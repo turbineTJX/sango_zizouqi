@@ -21,11 +21,34 @@ export function estimatedEmergencyDefense(c,view){
 }
 
 export function observedCityDefense(view,c,power,{emergency=true}={}){
- if(c.gold===null)return {field:MOVEMENT_RULES.vision.unknownDefense,emergencyMen:0,emergencyPower:0,walls:0,total:MOVEMENT_RULES.vision.unknownDefense};
- const local=power(view,cityForce(c))+view.armies.filter(a=>a.faction===c.owner&&!a.travel&&a.location===c.id&&!a.disbanded).reduce((n,a)=>n+power(view,a),0)+(c.garrison||0);
+ if(c.gold===null||(c.observedOwner&&c.observedOwner!==c.owner))return {field:MOVEMENT_RULES.vision.unknownDefense,emergencyMen:0,emergencyPower:0,walls:0,total:MOVEMENT_RULES.vision.unknownDefense};
+ const remembered=rememberedGarrison(view,c).reduce((n,r)=>n+(r.army?power(view,r.army):r.troops),0);
+ const local=power(view,cityForce(c))+view.armies.filter(a=>a.faction===c.owner&&!a.travel&&a.location===c.id&&!a.disbanded).reduce((n,a)=>n+power(view,a),0)+(c.garrison||0)+remembered;
  const muster=emergency?estimatedEmergencyDefense(c,view):{men:0,power:0};
  const walls=local+muster.power>0?gateDurability(c).hp/6:0;
  return {field:local,emergencyMen:muster.men,emergencyPower:muster.power,walls,total:local+muster.power+walls};
+}
+
+export function rememberedGarrison(view,c){
+ if(!c.observedArmies?.length||c.observedOwner&&c.observedOwner!==c.owner)return [];
+ const {day,vision,playerFaction}=view.campaign,record=vision?.factions[playerFaction];
+ const date=record?.cities[c.id]?.day;
+ if(!Number.isInteger(date)||date>day)return [];
+ const stationed=[];
+ for(const row of c.observedArmies){
+  // Visible columns are already evaluated at their current position.
+  if(view.armies.some(a=>a.id===row.id))continue;
+  const report=record.armies[row.id],recent=report?.day>=date&&report.day<=day&&report.receivedDay<=day;
+  const a=recent?report.data:null;
+  if(a&&(a.disbanded||a.faction!==c.owner||a.travel||a.location!==c.id))continue;
+  const latest=a?report.day:date;
+  // A later city sighting can outlive the bounded army-detail archive.
+  // Without finer ordering, equal-date aggregate reports get one stable home.
+  const elsewhere=Object.values(record.cities).some(other=>other.data&&other.data.id!==c.id&&other.day<=day&&
+   (other.day>latest||!a&&other.day===latest&&other.data.id<c.id)&&other.data.observedArmies?.some(r=>r.id===row.id));
+  if(!elsewhere)stationed.push({army:a,troops:row.troops});
+ }
+ return stationed;
 }
 
 // A city can be relieved during the approach AND the ensuing battle. Observed
@@ -33,26 +56,37 @@ export function observedCityDefense(view,c,power,{emergency=true}={}){
 export function assessStrategicOpposition(s,{faction,target,approachDays,siegeDays,power,arrivalDays}){
  const view=intelligenceWorld(s,faction),c=view.cities.find(c=>c.id===target.id),rules=PLANNING.opposition;
  const local=observedCityDefense(view,c,power),window=approachDays+Math.min(rules.maxBattleDays,Math.max(rules.minimumBattleDays,siegeDays));
- const rows=[],contenders={};
+ const potential=[];
  for(const a of [...view.armies.filter(a=>!a.disbanded),...view.cities.filter(c=>c.id!==target.id&&c.units.some(u=>u.troops>0)).map(cityForce)]){
   if(a.faction===faction||a.faction==='neutral'||!a.units.some(u=>u.troops>0))continue;
-  if(!a.travel&&a.location===target.id)continue;
   if(view.campaign.battles.some(b=>!b.settled&&b.armyIds.includes(a.id)))continue;
   const defender=a.faction===c.owner,contesting=c.owner==='neutral'&&factionsHostile(s,a.faction,faction);
   if(!defender&&!contesting)continue;
-  const eta=arrivalDays(view,a,target.id)+(a.cityForce?rules.cityResponseDays:0);
+  const present=!a.travel&&a.location===target.id;
+  if(defender&&present)continue; // Included in the local garrison.
+  const eta=present?0:arrivalDays(view,a,target.id)+(a.cityForce?rules.cityResponseDays:0);
   const deadline=contesting?approachDays+rules.neutralContestDays:window;
   if(!Number.isFinite(eta)||eta>deadline)continue;
   const incoming=!!a.travel&&a.travel.to===target.id;
-  const share=incoming?1:a.cityForce?rules.citySupportShare:rules.fieldSupportShare;
+  const share=present||incoming?1:a.cityForce?rules.citySupportShare:rules.fieldSupportShare;
   const strength=power(view,a)*share;if(strength<=0)continue;
   const row={id:a.id,faction:a.faction,eta,power:strength,kind:incoming?'approaching':a.cityForce?'city':'field'};
-  if(defender)rows.push(row);else (contenders[a.faction]??=[]).push(row);
+  potential.push(row);
+ }
+ // An undefended city changes hands on contact. Only a force which can
+ // already be there can open a battle and give later relief time to join.
+ const arrived=new Set(potential.filter(r=>r.eta<=approachDays).map(r=>r.faction));
+ const opensBattle=local.total>0||arrived.size>0;
+ const rows=[],contenders={};
+ if(opensBattle)for(const row of potential){
+  if(c.owner==='neutral'&&local.total===0&&!arrived.has(row.faction))continue;
+  if(row.faction===c.owner)rows.push(row);else (contenders[row.faction]??=[]).push(row);
  }
  const reinforcementPower=rows.reduce((n,r)=>n+r.power,0);
  const contest=Object.entries(contenders).map(([faction,rows])=>({faction,rows,power:rows.reduce((n,r)=>n+r.power,0)})).sort((a,b)=>b.power-a.power||a.faction.localeCompare(b.faction))[0];
  const contestingPower=contest?.power||0,wallPower=local.walls||((reinforcementPower+contestingPower)>0?gateDurability(c).hp/6:0);
  const intel=cityIntelligence(s,target.id,faction),age=intel.day===null?rules.maxStaleMargin:Math.min(rules.maxStaleMargin,Math.max(0,s.campaign.day-intel.day-PLANNING.recovery.freshIntelligenceDays)*rules.staleMarginPerDay);
  const base=local.field+local.emergencyPower+wallPower+reinforcementPower+contestingPower;
- return {...local,walls:wallPower,reinforcementPower,contestingPower,reinforcements:rows,contenders:contest?.rows||[],window,staleMargin:age,total:base*(1+age)};
+ const lateArrivals=potential.filter(r=>r.eta>approachDays&&r.eta<=approachDays+rules.minimumBattleDays&&!rows.includes(r)&&!contest?.rows.includes(r));
+ return {...local,walls:wallPower,reinforcementPower,contestingPower,reinforcements:rows,contenders:contest?.rows||[],lateArrivals,window:opensBattle?window:approachDays,staleMargin:age,total:base*(1+age)};
 }

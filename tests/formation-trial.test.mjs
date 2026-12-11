@@ -1,0 +1,312 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hexDistance, insideHexGrid, sideCell} from '../hex-grid.mjs';
+import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, SKILL_MS, ATTACK_MS, VOLLEY_MS, stepTrial, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_OPPONENTS, trialDeployment, trialGround, unassignedTrialTroops} from '../formation-trial.mjs';
+
+const make = (id,side,type,x,y) => ({id,side,type,x,y});
+function finish(b) {
+  while (b.result === null) stepTrial(b);
+  return b;
+}
+const matches = (b,actor,kind,target) => b.events.filter(e =>
+  e.actor === actor && e.kind === kind && (target === undefined || e.target === target));
+const hits = (b,actor,target) => b.events.filter(e => e.actor === actor && e.target === target && e.amount > 0);
+
+test('simultaneous lethal blows land for both sides in either roster order',() => {
+  const r = [{...make('a',0,'spear',3,3),troops:5},{...make('b',1,'cavalry',4,3),troops:7}];
+  for (const roster of [r,r.toReversed()]) {
+    const b = createTrialBattle(roster);
+    stepTrial(b);
+    assert.equal(b.result,'draw');
+    assert.equal(hits(b,'a','b')[0].amount,7);
+    assert.equal(hits(b,'b','a')[0].amount,5);
+    assert.equal(hits(b,'a','b')[0].timeMs,hits(b,'b','a')[0].timeMs);
+  }
+});
+
+test('attacks and movement have independent clocks and elapsed-time chunks do not affect play',() => {
+  const r = [make('spear',0,'spear',3,1),make('horse',1,'cavalry',4,1),
+    make('wing',0,'cavalry',2,6),make('foot',1,'spear',11,5)];
+  const b = createTrialBattle(r), copy = createTrialBattle(r);
+  advanceTrial(b,3500);
+  for (const ms of [23,142,605,1580,1150]) advanceTrial(copy,ms);
+  assert.deepEqual(b,copy);
+  assert.equal(matches(b,'wing','move')[0].timeMs,1000);
+  const attacks = hits(b,'spear','horse');
+  assert.ok(attacks.length >= 3);
+  assert.equal(attacks[1].timeMs-attacks[0].timeMs,ATTACK_MS);
+  assert.ok(attacks[1].timeMs < 1000 && attacks[2].timeMs > 1000);
+});
+
+test('opposing movers contest the same empty hex without a side or roster advantage',() => {
+  const r = [make('a',0,'spear',5,3),make('b',1,'spear',7,3)];
+  for (const roster of [r,r.toReversed()]) {
+    const b = createTrialBattle(roster);
+    advanceTrial(b,1300);
+    assert.deepEqual(b.units.filter(u => u.x === 6 && u.y === 3).map(u => u.id),['a']);
+    assert.equal(matches(b,'b','move').length,0);
+    finish(b);
+    assert.ok(b.events.some(e => e.kind === 'move') && b.events.some(e => e.amount));
+    assert.ok(b.timeMs < 78000);
+  }
+});
+
+test('all selectable fields support existing deployment drafts on both banks and every mixed roster',() => {
+  for (const field of Object.keys(TRIAL_FIELDS)) {
+    for (const side of [0,1]) for (let x=0;x<DEPLOY_DEPTH;x++) for (let y=0;y<8;y++) {
+      const p=sideCell({x,y},side);
+      assert.ok(canEnterTrialCell(field,p.x,p.y));
+    }
+    for (const army of Object.keys(TRIAL_ARMIES)) for (const enemy of Object.keys(TRIAL_OPPONENTS)) {
+      const roster = trialDeployment(enemy,army), b = createTrialBattle(roster,field);
+      assert.equal(new Set(roster.map(u => u.x+','+u.y)).size,roster.length);
+      assert.deepEqual(b.units.map(u => u.hp),roster.map(u => u.troops));
+    }
+  }
+});
+
+test('the last two melee pursuers close on the same bridge instead of reversing at opposite crossings',() => {
+  const roster = [{...make('a',0,'spear',8,2),troops:92},{...make('b',1,'spear',5,5),troops:12}];
+  for (const swap of [0,1]) {
+    const units = roster.map(v => ({...v,side:v.side^swap,...sideCell(v,swap)}));
+    const b = finish(createTrialBattle(units,'river-twin-bridges',Boolean(swap)));
+    assert.ok(hits(b,'a','b').length && hits(b,'b','a').length);
+    assert.equal(b.result,swap);
+  }
+});
+
+test('reordering a mixed roster preserves every timestamped move, cast, hit and casualty',() => {
+  const roster = trialDeployment('column','spears');
+  // Events committed at the same instant may be listed in either order.
+  const records = b => b.events.map(e => JSON.stringify(e)).sort();
+  for (const field of Object.keys(TRIAL_FIELDS)) {
+    const a = finish(createTrialBattle(roster,field)), b = finish(createTrialBattle(roster.toReversed(),field));
+    assert.deepEqual(records(b),records(a),field);
+    assert.deepEqual(b.units.map(u => u.hp).reverse(),a.units.map(u => u.hp),field);
+  }
+});
+
+test('forest delays an unobstructed flank and replay preserves fractional movement',() => {
+  const r = [make('rider',0,'cavalry',3,1),make('foe',1,'halberd',12,4)];
+  for (const [field,ms] of [['open',1000],['forest-belt',1550]]) {
+    const b = createTrialBattle(r,field);
+    stepTrial(b);
+    const copy = structuredClone(b);
+    finish(b);
+    assert.deepEqual(b,finish(copy));
+    assert.equal(matches(b,'rider','move')[0].timeMs,ms);
+  }
+});
+
+test('rotating the ground with the armies preserves the actual moves, attacks and losses',() => {
+  for (const field of Object.keys(TRIAL_FIELDS)) {
+    const r = trialDeployment('column','riders');
+    const mirrored = r.map(v => ({...v,side:1-v.side,...sideCell(v,1)}));
+    const normal = finish(createTrialBattle(r,field));
+    const swapped = finish(createTrialBattle(mirrored,field,true));
+    const events = swapped.events.map(e => e.x === undefined ? e : {...e,...sideCell(e,1)});
+    assert.deepEqual(events,normal.events,field);
+    assert.deepEqual(swapped.units.map(v => v.hp),normal.units.map(v => v.hp),field);
+  }
+});
+
+test('a charge cannot cross water or rock, and a closed flank uses a passable approach',() => {
+  for (const [field,from,middle,to] of [
+    ['hill-pass',[7,4],[7,5],[8,6]],['river-twin-bridges',[5,3],[6,4],[6,5]],
+  ]) {
+    assert.throws(() => createTrialBattle([make('bad',0,'spear',...middle)],field),RangeError);
+    const roster = [make('horse',0,'cavalry',...from),make('bow',1,'archer',...to)];
+    for (const ground of ['open',field]) {
+      const b = finish(createTrialBattle(roster,ground));
+      const firstMove = matches(b,'horse','move')[0];
+      const charged = matches(b,'horse','charge').some(e => e.timeMs === firstMove.timeMs);
+      assert.equal(charged,ground === 'open');
+      assert.ok(b.events.filter(e => e.kind === 'move').every(e => canEnterTrialCell(ground,e.x,e.y)));
+    }
+    const through = finish(createTrialBattle([make('wing',0,'cavalry',3,0),make('enemy',1,'archer',11,0),
+      make('front',1,'halberd',10,4)],field));
+    const moves = matches(through,'wing','move');
+    assert.ok(moves.some(p => p.y >= 2));
+    assert.ok(moves.every(p => canEnterTrialCell(field,p.x,p.y)));
+    assert.notEqual(through.result,'draw');
+    if (field === 'river-twin-bridges') assert.ok(moves.some(p => trialGround(field,p.x,p.y) === 'bridge'));
+  }
+});
+
+test('starting strength comes from the roster and assigning reserves conserves each army',() => {
+  const roster = trialDeployment('column'), original = structuredClone(roster);
+  assert.ok(roster.every(v => v.troops === 100));
+  for (const [id,n] of [['absent',2],['0-0',101],['0-0',0],['0-0',1.5],['0-0',NaN]]) {
+    assert.equal(assignTrialTroops(roster,id,n),false);
+  }
+  assert.deepEqual(roster,original);
+  assert.ok(assignTrialTroops(roster,'0-0',1));
+  assert.equal(unassignedTrialTroops(roster,0),99);
+  assert.equal(assignTrialTroops(roster,'1-3',101),false);
+  const partial = createTrialBattle(roster);
+  assert.equal(partial.units.filter(v => v.side === 0).reduce((sum,u) => sum+u.hp,0),401);
+  assert.ok(assignTrialTroops(roster,'0-2',199));
+  assert.ok(assignTrialTroops(roster,'1-0',60));
+  assert.ok(assignTrialTroops(roster,'1-3',140));
+  const b = createTrialBattle(roster);
+  assert.deepEqual(b.units.map(u => u.hp),roster.map(u => u.troops));
+  assert.equal(b.units.find(u => u.id === '0-2').hp,199);
+  for (const side of [0,1]) assert.equal(b.units.filter(u => u.side === side).reduce((n,u) => n+u.hp,0),side ? 600 : 500);
+  finish(b);
+  assert.deepEqual(createTrialBattle(roster).units.map(u => u.hp),b.units.map(u => u.troops));
+  assert.throws(() => createTrialBattle([{...roster[0],troops:0}]),RangeError);
+});
+
+test('moving only the spear changes its role, on the same legal deployment',() => {
+  const r = trialDeployment(), original = structuredClone(r), id = '0-3';
+  assert.equal(createTrialBattle(r).units.find(v => v.id === id).partner,'0-2');
+  for (const args of [[id,-1,2],[id,4,1],[id,3,3],['1-3',0,0],[id,0,8]]) assert.equal(deployTrialUnit(r,...args),false);
+  assert.deepEqual(r,original);
+  assert.equal(deployTrialUnit(r,id,3,2),true);
+  assert.deepEqual(r.filter(v => v.id !== id),original.filter(v => v.id !== id));
+  assert.equal(createTrialBattle(r).units.find(v => v.id === id).role,'front');
+  assert.equal(deployTrialUnit(r,id,2,2),true);
+  assert.equal(createTrialBattle(r).units.find(v => v.id === id).role,'front','a spear in front of the adjacent bow advances');
+  assert.equal(deployTrialUnit(r,'0-4',2,4),true);
+  assert.equal(createTrialBattle(r).units.find(v => v.id === '0-4').role,'front');
+});
+
+test('both sides keep the same formation relationships across three start distances',() => {
+  for (const gap of [0,1,2]) for (const swap of [0,1]) {
+    const run = guard => {
+      let r = trialDeployment();
+      if (!guard) assert.ok(deployTrialUnit(r,'0-3',3,2));
+      for (const u of r) {
+        if (gap >= 1 && u.side === 0) u.x--;
+        if (gap === 2 && u.side === 1) u.x++;
+      }
+      if (swap) r = r.map(u => ({...u,side:1-u.side,...sideCell(u,1)}));
+      const b = createTrialBattle(r);
+      let line = null;
+      while (b.result === null) {
+        stepTrial(b);
+        if (!line && b.events.some(e => ['0-0','0-1'].includes(e.actor) && e.amount)) {
+          line = b.units.filter(u => ['0-0','0-1'].includes(u.id)).map(u => sideCell(u,swap));
+          const bow = sideCell(b.units.find(u => u.id === '0-2'),swap);
+          assert.ok(line.every(front => bow.x < front.x),'the deployed bow is behind the two engaging halberds');
+        }
+      }
+      assert.ok(line && line[0].y === 3 && line[1].y === 4 && Math.abs(line[0].x-line[1].x) <= 1);
+      assert.notEqual(b.result,'draw');
+      assert.ok(b.events.some(e => e.actor === '0-2' && ['aim','hit'].includes(e.kind)));
+      assert.ok(hits(b,'0-4','1-2').length,'open wing reaches opposing bow');
+      return b;
+    };
+    const guarded = run(true), advanced = run(false);
+    assert.equal(matches(guarded,'0-3','intercept','1-4').length,1);
+    assert.equal(matches(advanced,'0-3','intercept').length,0);
+    assert.equal(hits(guarded,'1-4','0-2').length,0);
+    assert.ok(hits(advanced,'1-4','0-2').length > 0);
+  }
+});
+
+test('movement is adjacent and exclusive, cooldown and continuation use only battle state',() => {
+  const b = createTrialBattle(), previous = new Map(b.units.map(u => [u.id,{...u}]));
+  const skillTimes = new Map(), lastMove = new Map();
+  while (b.result === null && !b.units.some(v => v.volley)) stepTrial(b);
+  assert.ok(b.units.some(v => v.volley));
+  const copy = structuredClone(b);
+  finish(b);
+  assert.deepEqual(b,finish(copy));
+  for (const e of b.events) {
+    if (e.kind === 'rout') previous.delete(e.actor);
+    if (e.kind === 'move') {
+      assert.ok(insideHexGrid(e.x,e.y));
+      assert.equal(hexDistance(previous.get(e.actor),e),1);
+      assert.ok(![...previous.values()].some(p => p.x === e.x && p.y === e.y));
+      assert.notEqual(lastMove.get(e.actor),e.timeMs);
+      previous.set(e.actor,e);
+      lastMove.set(e.actor,e.timeMs);
+    }
+    if (['brace','sweep','charge','aim'].includes(e.kind)) {
+      const last = skillTimes.get(e.actor);
+      if (e.kind !== 'sweep' || last !== e.timeMs) assert.ok(last === undefined || e.timeMs-last >= SKILL_MS);
+      skillTimes.set(e.actor,e.timeMs);
+    }
+  }
+  const count = b.events.length;
+  stepTrial(b);
+  assert.equal(b.events.length,count);
+});
+
+test('a busy guard holds the first charge, the next rider can strike the bow',() => {
+  const b = finish(createTrialBattle([
+    make('bow',0,'archer',5,4),make('guard',0,'spear',5,3),
+    make('first',1,'cavalry',7,3),make('next',1,'cavalry',8,4),
+  ]));
+  const stopped = matches(b,'guard','intercept','first')[0];
+  assert.ok(stopped && matches(b,'first','charge')[0].timeMs === stopped.timeMs);
+  assert.ok(!matches(b,'first','impact').some(e => e.timeMs === stopped.timeMs));
+  assert.ok(matches(b,'guard','brace','first').length && matches(b,'first','miss','guard').length);
+  assert.equal(matches(b,'guard','intercept','next').length,0);
+  const second = matches(b,'next','impact','bow')[0];
+  assert.ok(second && hits(b,'guard','first').some(e => e.timeMs >= second.timeMs));
+});
+
+test('ordinary hits do not pull a melee unit from its lane, or cause a bow to kite',() => {
+  const b = createTrialBattle([make('line',0,'halberd',5,3),make('melee',1,'halberd',6,3),make('bow',1,'archer',6,2)]);
+  for (let i=0; i<4; i++) {
+    advanceTrial(b,ATTACK_MS);
+    assert.equal(b.units[0].target,'melee');
+  }
+  assert.equal(matches(b,'bow','hit','line').length,4);
+  assert.equal(matches(b,'bow','move').length,0);
+  assert.equal(matches(b,'line','sweep').length,2);
+  assert.equal(matches(b,'line','hit','melee').length,3);
+});
+
+test('outside cavalry engages the unit physically blocking its file; an ally cannot be charged through',() => {
+  const blocked = createTrialBattle([make('wing',0,'cavalry',4,1),make('block',1,'halberd',5,1),make('bow',1,'archer',8,0)]);
+  stepTrial(blocked);
+  assert.equal(blocked.units[0].target,'block');
+  assert.equal(matches(blocked,'wing','move').length,0);
+  const b = createTrialBattle([make('horse',0,'cavalry',5,3),make('own',0,'halberd',6,3),make('foe',1,'halberd',7,3)]);
+  advanceTrial(b,1000);
+  assert.equal(matches(b,'horse','charge').length,0);
+  assert.equal(b.units[0].ready,0,'no cooldown paid without a legal charge');
+});
+
+test('volley resolves on the marked cells after the windup; a living rider that moves away escapes',() => {
+  const b = createTrialBattle([make('bow',0,'archer',4,3),make('front',0,'halberd',6,5),
+    make('a',1,'spear',7,2),make('b',1,'cavalry',8,3),make('c',1,'halberd',8,4)]);
+  const pos = new Map(b.units.map(v => [v.id,{...v}]));
+  finish(b);
+  let atAim, mark, escaped = false;
+  const within = area => [...pos.values()].filter(v => v.side === 1 && hexDistance(v,area) <= 1).map(v => v.id);
+  for (const e of b.events) {
+    if (e.kind === 'move') Object.assign(pos.get(e.actor),{x:e.x,y:e.y});
+    if (e.kind === 'rout') pos.delete(e.actor);
+    if (e.kind === 'aim') { mark = e; atAim = within(mark); }
+    if (e.kind === 'release') {
+      assert.deepEqual([e.timeMs,e.x,e.y],[mark.timeMs+VOLLEY_MS,mark.x,mark.y]);
+      const current = within(e);
+      assert.deepEqual(matches(b,'bow','volley').filter(v => v.timeMs === e.timeMs).map(v => v.target).sort(),current.sort());
+      if (atAim.includes('b') && pos.has('b') && !current.includes('b')) escaped = true;
+    }
+  }
+  assert.ok(escaped);
+});
+
+test('a unit moving into a marked volley area before release takes damage',() => {
+  const b = createTrialBattle([make('front',0,'halberd',4,4),make('bow',0,'archer',3,1),
+    make('spear',1,'spear',8,3),make('bait',1,'halberd',6,3),make('red-bow',1,'archer',7,1)]);
+  let pos = {...b.units.find(v => v.id === 'spear')}, mark, outside, entered = false;
+  for (const e of finish(b).events) {
+    if (e.actor === 'spear' && e.kind === 'move') pos = e;
+    if (e.kind === 'aim' && e.actor === 'bow') {
+      mark = e;
+      outside = hexDistance(pos,mark) > 1;
+    }
+    if (e.kind === 'volley' && e.actor === 'bow' && e.target === 'spear' && outside) {
+      assert.ok(hexDistance(pos,mark) <= 1);
+      assert.equal(e.timeMs,mark.timeMs+VOLLEY_MS);
+      entered = true;
+    }
+  }
+  assert.ok(entered);
+});

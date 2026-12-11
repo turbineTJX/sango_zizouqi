@@ -14,4 +14,4 @@ export const INTENT_STATE = Object.freeze({defeatLoss:20,nearbyDefeatLoss:10,def
 // it never overrides contact, taunt, focus or a legal nearby finishing blow.
 export const TARGETING = Object.freeze({distance:9,health:7,civilianBuilding:32,continuity:4,tower:36,music:24,medical:24,siegeEquipment:16});
 export const FORMATION = Object.freeze({maxMove:1,hasteMove:.25,localRange:3,nearEnemy:3,flankDetour:4,retargetMargin:2});
-export const RULES_VERSION = 153;
+export const RULES_VERSION = 154;

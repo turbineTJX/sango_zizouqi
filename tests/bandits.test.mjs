@@ -13,6 +13,9 @@ import {banditMarkup,banditMapMarkup} from '../bandit-view.mjs';
 import {mapNode} from '../map-node-data.mjs';
 import {issueCommand} from '../engine.mjs';
 import {finishDomesticDay} from '../domestic.mjs';
+import {domesticAlertsMarkup} from '../domestic-feedback.mjs';
+import {activityReportMarkup,outcomeReportData,reportTone} from '../reward-presentation.mjs';
+import {campaignReportMarkup} from '../battle-report-view.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function fixture(nodeId='junction:chenliu:xuchang'){
  const s=newCampaign(521200,'guandu-200'),camp=s.campaign.bandits.camps.find(c=>c.nodeId===nodeId),city=s.cities.find(c=>c.id==='xuchang');return {s,camp,city};
@@ -56,7 +59,16 @@ test('real bandit contact uses the common battlefield and deterministic save con
 });
 test('bandit spoils conserve real stock, follow the survivors and credit a city once on return',()=>{
  const {s,camp,r}=contact();tick(s,()=>r.settled);const loot=r.report.banditLoot,carrier=s.armies.flatMap(a=>a.units).find(u=>u.spoilsGold>0);assert.ok(carrier);assert.equal(carrier.spoilsGold,loot.gold);assert.equal(carrier.spoilsGrain,loot.grain);assert.equal(camp.gold,0);assert.equal(camp.grain,0);assert.equal(loot.gold+loot.lostGold,loot.beforeGold);assert.equal(loot.grain+loot.lostGrain,loot.beforeGrain);
+ const events=s.campaign.activity.nodes.filter(n=>n.faction==='cao'&&(n.result.banditLoot?.battleId===r.id||n.phase==='settled'&&n.result.battleId===r.id));
+ assert.equal(events.length,2);
+ const markup=domesticAlertsMarkup(s,events),report=campaignReportMarkup(s,r);
+ assert.ok(markup.includes(report));assert.equal(markup.match(/aria-label="本场战果"/g).length,1);
+ for(const e of events){assert.ok(activityReportMarkup(s,e).includes(report));assert.equal(reportTone(e),'notice');}
+ for(const u of r.battle.sides.flatMap(t=>t.units))assert.ok(report.includes('<th scope="row">'+u.name+'</th>'));
+ assert.doesNotMatch(markup,/本方败退/);
  const saved=serializeCampaign(s);settleBanditBattle(s,r);assert.equal(serializeCampaign(s),saved);tick(s,()=>s.campaign.activity.nodes.some(n=>n.phase==='bandit-delivery'));
+ const receipt=s.campaign.activity.nodes.find(n=>n.phase==='bandit-delivery');
+ assert.equal(outcomeReportData(s,receipt).title,'战利品入库');assert.equal(reportTone(receipt),'notice');
  const receipts=s.campaign.activity.nodes.filter(n=>n.phase==='bandit-delivery');assert.equal(receipts.reduce((n,x)=>n+x.result.gold,0)+(carrier.spoilsGold||0),loot.gold);assert.equal(receipts.reduce((n,x)=>n+x.result.grain,0)+(carrier.spoilsGrain||0),loot.grain);const before=s.gold;deliverBanditLoot(s);assert.equal(s.gold,before);restore(s);
 });
 test('bandit AI uses only observed camps and the same paid real expedition, retaining a garrison',()=>{

@@ -1,9 +1,9 @@
 {
   "date": "2026-11-01",
-  "workflows": 112,
+  "workflows": 113,
   "chapters": 14,
-  "screenshots": 241,
-  "referenceHash": "4390876c8e2da5c19ff5a8aa98030f5dc4a679992d1896243bd4fe0ae4effaaf",
+  "screenshots": 245,
+  "referenceHash": "d5748d946ca0db51f598cbe8a059d8a72d3e84bf16915ee6104f8f15d73ec67d",
   "items": [
     {
       "id": "action-85",
@@ -14,6 +14,16 @@
         "faction",
         "opening-scout",
         "opening-scout-report"
+      ]
+    },
+    {
+      "id": "action-113",
+      "name": "四兵种布阵试玩",
+      "screenshots": [
+        "trial-setup",
+        "trial-crossings",
+        "trial-contact",
+        "trial-compare"
       ]
     },
     {

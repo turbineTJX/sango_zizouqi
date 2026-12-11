@@ -30,6 +30,7 @@ export function modeLobby() {
       <nav class="mode-selection title-modes" aria-label="游戏主菜单">
         <button class="title-mode" data-action="strategy">${icon('map')}普通模式${icon('chevron')}</button>
         <button class="title-mode" data-action="campaign-lobby">${icon('flag')}战役模式${icon('chevron')}</button>
+        <button class="title-mode" data-action="formation-trial">${icon('sword')}四兵种布阵试玩${icon('chevron')}</button>
       </nav>
     </section>
     <footer class="title-footer">

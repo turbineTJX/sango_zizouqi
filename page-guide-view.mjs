@@ -3,38 +3,33 @@ import {resolveGuideTargets,visibleGuideRect,placeGuideCard} from './page-guide-
 import {icon} from './ui-icons.mjs';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const mapCaptions=[
- ['先点一座自己的城','城市“委任”安排六个方向的负责人，军事与人事也从本城进入。'],
- ['把本旬的事安排好','主界面的内政、外交和侦察统管本势力事务；安排妥当后再推进时间。'],
- ['准备好了，就点“进行”','每旬十天，按日执行。途中可暂停，重要奏报和战前准备也会暂停。'],
- ['拖动巡视，滚轮缩放','“全国”查看版图，“操作中心”回到当前城池或军团。']
-];
 const coachLines={
- factions:['先点一位想执掌的君主，也可以点地图上的城池。','这里是这位君主的城池和武将。选定后，点右下方“开始”。','准备好了吗？点“开始”，进入你的天下。'],
- domestic:['先选择一个委任方向，再从岗位中安排负责人。','点空岗位选择本城人选；已任岗位可查看负责人和当前事务。','需要调整人选时，可解除或改任；影响在办事务时选择执行时机。','岗位中可查看工作进度，提案与内政纪事从主界面“内政”集中处理。'],
- appoint:['先点要委任的方向。已经选好方向，就继续选人。','从名单里点一位武将，优先比较这个方向所需的能力和特性。','人选确定后，点下面的“确认”。'],
- city:['先看看这座城的钱粮和人手，再安排事情。','回到地图，点本城信息卡中的“委任”安排负责人；也可用地图“查找”选择本城。','收起指引，在地图“查找”中选择本城，再点信息卡的“军事→出征”；管理侧栏中没有这个按钮。','进入详情的“收支预算”，看看本城还能承担多少支出。'],
- scouting:['从主界面“侦察”进入，先打开城市表选择派出城市。','接下来选本城执行人，比较智力与当前任职、事务。','从终点表或地图选择本城周边的侦察地点。','预览路线，按需拖动中转点调整，再确认派遣。','已派出的斥候和报告在这里，留意情报日期和视野期限。'],
- troops:['点“新增部队”挑选主将；已有部队可以直接编辑。','选兵种，再用输入框或滑条分配兵力。','核对名单和费用，确认后保存这支部队。'],
- commanders:['先点军团长的人选。','再选军师，留意可用的军略。','核对部队和任命，确认后继续。'],
- proposals:['先看这份提案的用度、地点和工期。','同意就点“同意”；暂时不办就点“暂缓”。','先从城市“人事”任命太守，再到主界面“内政”的城市审批表开启本城委托。'],
- routes:['先在地图上选择终点。','拖动路线上的中转点改线；重置可恢复默认路线。','路线选好后，核对军令，再确认下令。']
+ map:['点己方城池打开命令。','在主界面安排内政、外交和侦察。','点“进行”推进日期，每旬十天。','拖动地图，滚轮缩放。点“定位”回到所选对象。'],
+ factions:['点君主头像或所属城池。','查看领地和麾下武将。','点“开始”进入剧本。'],
+ domestic:['选择委任方向。','点空缺岗位选人。','点在任武将可换人或解除任职。','点岗位查看事务进度。'],
+ appoint:['选择空缺的方向。','按岗位所需能力挑选武将。','确认任命。'],
+ city:['查看本城库存和驻军。','在地图上选中本城，点“委任”。','从本城信息卡进入“军事”，选择“出征”。','在据点详情打开“收支预算”。'],
+ scouting:['选择派出城市。','从本城武将中选择执行人。','在列表或地图上选终点。','拖动中转点改线，再确认派遣。','查看斥候位置和探报日期。'],
+ troops:['点“新增部队”选主将。','选择兵种，分配兵力。','核对费用，再确认编制。'],
+ commanders:['从本军选一位军团长。','选择军师，查看可用军略。','确认本军任命。'],
+ proposals:['查看用度、地点和工期。','本旬暂不办理时选“暂缓”。','在城市“人事”任命太守，再到“内政”的城市审批表开启委托。'],
+ routes:['在地图上选终点。','拖动中转点改线。','核对路线，确认下令。']
 };
 // Built-in illustration also works when the optional portrait pack is absent.
 const advisor=`<svg viewBox="0 0 100 132" aria-hidden="true"><path fill="#263d38" d="M8 132l4-40 24-14h28l24 14 5 40z"/><path fill="#e0c59d" d="M38 68h24v25H38z"/><path fill="#af8d60" d="M38 69h24v12L43 85z"/><path fill="#e8cca6" d="M29 34q21-17 42 0l-3 28q-3 17-18 20-16-4-19-20z"/><path fill="#423a31" d="M28 39l-3-17 13-8h24l14 8-5 17-7-7H36z"/><path fill="#24332f" d="M22 27l8-15h40l8 15-7 9H29zM39 12L37 3h26l-2 9z"/><path stroke="#a89565" stroke-width="2" fill="none" d="M28 28h44M42 8h16"/><path stroke="#4f3b29" stroke-width="2" fill="none" stroke-linecap="round" d="M36 46l7-2m14 0 7 2M38 51h3m18 0h3m-12 2-2 8h5"/><path fill="#4c392a" d="M42 66q8-6 16 0l5 4-11-2-2 3-2-3-11 2zM39 72q11 10 22 0l-3 19-8 10-8-10z"/><path fill="#f0e0bd" d="M35 81l15 20 15-20 6 8-21 32-21-32z"/><path fill="#35534a" d="M17 99l13-9 20 31 20-31 14 9 5 33H11z"/><path stroke="#a89565" fill="none" stroke-width="2" d="M30 91l20 31 20-31M50 122v10"/></svg>`;
 export function guideMarkup(id,step=0){
  const g=PAGE_GUIDES[id];if(!g)return '';
  step=Number.isInteger(step)?Math.max(0,Math.min(step,g.steps.length-1)):0;
- const [title,description]=id==='map'?mapCaptions[step]:g.steps[step],body=coachLines[id]?.[step]||description;
+ const [title,description]=g.steps[step],body=coachLines[id]?.[step]||description;
  return `<div class="page-guide-tour">
   <div class="page-guide-highlights" aria-hidden="true"></div>
   <aside class="page-guide-coach" role="region" aria-labelledby="page-guide-title" aria-describedby="page-guide-description" tabindex="-1" data-guide-topic="${esc(id)}" data-guide-step="${step}">
   <div class="page-guide-advisor" data-art-portrait="jia" data-art-scene="roster">${advisor}</div><div class="page-guide-speech">
-  <header class="page-guide-header"><div><span class="page-guide-eyebrow">参谋 · <span id="page-guide-title">${esc(g.title)}</span></span></div><button type="button" data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header>
+  <header class="page-guide-header"><div><span class="page-guide-eyebrow" id="page-guide-title">${esc(g.title)}</span></div><button type="button" data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header>
   <div class="page-guide-body page-guide-coach-body">
    <div class="page-guide-current" aria-live="polite" aria-atomic="true"><h3>${esc(title)}</h3><p id="page-guide-description">${esc(body)}</p></div>
    <p class="page-guide-target-note" hidden></p>
-   <details class="page-guide-details"><summary>详细说明</summary><div><p class="page-guide-summary">${esc(g.summary)}</p><ol class="page-guide-steps">${g.steps.map(([label,description])=>`<li><h4>${esc(label)}</h4><p>${esc(description)}</p></li>`).join('')}</ol><section class="page-guide-tips"><h3>留意这些</h3><ul>${g.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section></div></details>
+   <details class="page-guide-details"><summary>详细说明</summary><div><p class="page-guide-summary">${esc(g.summary)}</p><ol class="page-guide-steps">${g.steps.map(([label,description])=>`<li><h4>${esc(label)}</h4><p>${esc(description)}</p></li>`).join('')}</ol><section class="page-guide-tips"><ul>${g.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section></div></details>
   </div>
   <footer class="page-guide-footer"><nav class="page-guide-stage-nav" aria-label="操作步骤">${g.steps.map(([label],i)=>`<button type="button" data-guide-action="step" data-guide-index="${i}" aria-label="${esc(label)}" title="${esc(label)}" ${i===step?'aria-current="step"':''}>${i+1}</button>`).join('')}</nav><div><button type="button" data-guide-action="previous" aria-label="上一步" ${step===0?'disabled':''}>←</button><button type="button" data-guide-action="next" aria-label="下一步" ${step===g.steps.length-1?'disabled':''}>→</button><button type="button" data-guide-action="close" data-guide-done>收起</button></div></footer>
  </div></aside></div>`;
@@ -58,7 +53,7 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   const card=root.querySelector('.page-guide-coach'),note=root.querySelector('.page-guide-target-note');
   if(!card)return;
   note.hidden=rects.length>0;
-  const message=active.id===getTopic()?'这项操作还未显示，完成前面的选择后可再查看。':`请在“${PAGE_GUIDES[active.id].title}”页面打开指引，即可框出操作位置。`;
+  const message=active.id===getTopic()?'当前页面尚无此操作。':`操作位置见“${PAGE_GUIDES[active.id].title}”。`;
   if(!rects.length&&note.textContent!==message)note.textContent=message;
   const key=JSON.stringify(rects.map(r=>Object.values(r).map(n=>Math.round(n*10)/10)));
   if(key!==layoutKey){

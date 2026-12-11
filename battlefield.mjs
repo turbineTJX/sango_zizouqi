@@ -1,6 +1,7 @@
 import {combatFamily} from './troop-equipment.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {battleMap} from './data/design/battle-maps.mjs';
+import {groundMoveFactor,traversableGround} from './data/design/battle-terrain.mjs';
 export {BATTLE_TERRAINS,TERRAIN_NAMES,TERRAIN_HELP} from './data/design/battle-terrain.mjs';
 // Every consumer, including movement and rendering, reads the same authored map.
 export function terrainAt(b,x,y){
@@ -11,12 +12,7 @@ export function unitTerrain(b,u){
   return ground==='bridge'&&combatFamily(u)==='ship'?'water':ground;
 }
 export function terrainMoveFactor(b,u){
-  const ground=unitTerrain(b,u);
-  if(ground==='forest')return combatFamily(u)==='cavalry'?.65:combatFamily(u)==='siege'?.75:.9;
-  if(ground==='hill')return .85;
-  if(ground==='marsh')return .6;
-  if(ground==='bridge'&&combatFamily(u)==='cavalry')return .8;
-  return 1;
+  return groundMoveFactor(unitTerrain(b,u),combatFamily(u));
 }
 export function canOccupy(b,u,x,y){
   return canTraverseTerrain(b,u,x,y)&&!blockedTerrain(b,x,y);
@@ -24,7 +20,7 @@ export function canOccupy(b,u,x,y){
 export function canTraverseTerrain(b,u,x,y){
   if(x<0||x>=14||y<0||y>=8)return false;
   const ground=terrainAt(b,x,y);
-  return ground!=='rock'&&(ground!=='water'||!!u.equipment?.ship);
+  return traversableGround(ground,!!u.equipment?.ship);
 }
 // Buildings occupy cells independently of the six troop slots.
 export function blockedTerrain(b, x, y) {

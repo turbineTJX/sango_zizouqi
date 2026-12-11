@@ -5,16 +5,16 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export const BATTLE_HELP_TOPICS={basics:'入门',controls:'操作',tactics:'用兵',statuses:'状态'};
 const row=(symbol,name,operation,effect)=>`<div class="battle-help-row"><span class="battle-help-symbol" aria-hidden="true">${symbol}</span><div><h3>${esc(name)}</h3><p>${esc(operation)}</p>${effect?`<small>${esc(effect)}</small>`:''}</div></div>`;
 const control=(symbol,...args)=>row(icon(symbol),...args);
-export function battleHelpMarkup(topic='basics',{deploying=false,guided=false}={}){
+export function battleHelpMarkup(topic='basics',{guided=false}={}){
  if(!Object.hasOwn(BATTLE_HELP_TOPICS,topic))topic='basics';
  const pages={
-  basics:()=>`<p class="info-strip">你负责布阵与军略时机。部队会自动移动、普攻和施放战法。</p><ol class="battle-help-steps">
-   <li><h3>布阵</h3><p>点模型或头像查看部队。战前拖到空格调整站位，拖到友军交换；松手后确认，才会换位。</p></li>
-   <li><h3>后备</h3><p>首发有空缺时，把后备拖到空格即可上阵。满编时，把后备拖到要换下的友军身上，确认后两队对调。也可先把首发拖回后备席，再选空格补人。左右滑动查看后备，拖动调整出场顺序。“待援”部队抵达后才能上阵。</p></li>
-   <li><h3>开战</h3><p>点“开战”后不能再调整站位和意图。点暂停或按空格停下观察，点倍率切换速度。查看部队也会暂停。</p></li>
-   <li><h3>军略</h3><p>底部军略条蓄满后，选择军略。范围军略先选落点、查看覆盖，再确认；全军军略点选即施放。取消不消耗进度。</p></li>
-   <li><h3>战况</h3><p>点部队看伤兵、护盾、状态和战法次数；点卷轴看战斗日志。关闭详情后仍暂停，点“继续战斗”恢复。</p></li>
-  </ol>${guided?'':'<button class="button secondary" data-action="battle-help-tour">跟随指引</button>'}<p class="muted">${deploying?'准备好后，点“开战”。':'部队正在自动作战。'}</p>`,
+  basics:()=>`<ol class="battle-help-steps">
+   <li><h3>布阵</h3><p>拖到空格换位，拖到友军身上交换，松手后确认。</p></li>
+   <li><h3>后备</h3><p>将后备拖上空格或与首发交换。拖动后备可调整出场顺序。待援部队抵达后才能上阵。</p></li>
+   <li><h3>开战</h3><p>开战后锁定站位和意图，部队自动接敌、施放战法。按空格暂停，点倍率变速。</p></li>
+   <li><h3>军略</h3><p>军略条蓄满后可施放。范围军略需确认落点，全军军略选中即施放。</p></li>
+   <li><h3>战况</h3><p>点部队暂停并查看详情，点卷轴查日志。关闭详情后点“继续战斗”。</p></li>
+  </ol>${guided?'':'<button class="button secondary" data-action="battle-help-tour">跟随指引</button>'}`,
   controls:()=>[
    control('play','开战与继续','点底部三角按钮开始战斗或继续。','开战前请检查首发和站位。'),
    control('pause','暂停','点暂停或按空格，停下查看战况、考虑军略。','暂停时，状态剩余回合也停止减少。'),
@@ -49,5 +49,5 @@ export function battleHelpMarkup(topic='basics',{deploying=false,guided=false}={
    <ol class="battle-help-steps"><li><h3>效果与来源</h3><p>同样的图标可能代表不同效果，请看状态名称和说明。来源列出施加者或能力；缺粮等状态另有解除条件。</p></li><li><h3>回合与次数</h3><p>“剩余 N 战斗回合”随战斗推进减少，暂停时不变。强化普攻看剩余次数；护盾可能在到期前被打破。</p></li><li><h3>属性变化</h3><p>展开“属性变化”，比较有无此状态时的属性。常驻特性、羁绊和其他属性在“详细情报”中。</p></li></ol>
    <details class="profile-disclosure"><summary>状态图例</summary><p class="muted">图例列出基础效果；部队身上的数值和期限请看详情。</p>${Object.entries(STATUS_DISPLAY).map(([key,s])=>row(statusIcon(key),s.name,s.description,'')).join('')}</details>`
  };
- return `<div class="battle-help">${guided?`<p class="info-strip">${topic==='basics'||topic==='controls'?'先熟悉布阵和操作，开战后再介绍用兵与状态。':'接着介绍用兵与状态。'} 点关闭或按 Esc 可跳过剩余指引。</p>`:`<nav class="directory-tabs" aria-label="战场指引主题">${Object.entries(BATTLE_HELP_TOPICS).map(([key,name])=>`<button class="button secondary" data-action="battle-help-topic" data-topic="${key}" aria-pressed="${key===topic}">${name}</button>`).join('')}</nav>`}<section class="battle-help-content" aria-label="${BATTLE_HELP_TOPICS[topic]}">${pages[topic]()}</section></div>`;
+ return `<div class="battle-help">${guided?'':`<nav class="directory-tabs" aria-label="战场指引主题">${Object.entries(BATTLE_HELP_TOPICS).map(([key,name])=>`<button class="button secondary" data-action="battle-help-topic" data-topic="${key}" aria-pressed="${key===topic}">${name}</button>`).join('')}</nav>`}<section class="battle-help-content" aria-label="${BATTLE_HELP_TOPICS[topic]}">${pages[topic]()}</section></div>`;
 }

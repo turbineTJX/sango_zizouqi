@@ -11,7 +11,9 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
   return [f,{mode:context.hostile[f]?'defend':'peace',pressure,reason:context.hostile[f]?'保留边境守备':'维持现有和平关系'}];}));
  const ownPower=context.ownCities.reduce((n,c)=>n+(c.power??c.troops),0),pressure=context.enemies.reduce((n,a)=>n+a.power,0);
  let goals=candidates.map(c=>({...c}));
- const threatened=context.ownCities.filter(c=>c.besieged||context.enemies.some(a=>a.next===c.id||a.location===c.id)).sort((a,b)=>Number(b.besieged)-Number(a.besieged)||a.id.localeCompare(b.id));
+ const threatened=context.ownCities.filter(c=>c.besieged||(context.defenseShortfalls?.includes(c.id)??context.enemies.some(a=>(a.next||a.location)===c.id))).sort((a,b)=>Number(b.besieged)-Number(a.besieged)||a.id.localeCompare(b.id));
+ const reserved=new Set(threatened.map(c=>c.id));
+ goals=goals.filter(g=>g.kind!=='capture'||!reserved.has(g.staging)&&!g.requirements?.some(r=>reserved.has(r.cityId)));
  if(threatened.length)goals.push({kind:'defend',targetFaction:null,targetCity:threatened[0].id,staging:threatened[0].id,ready:true,
   score:R.defensePriority,reason:'实际来袭或围城，优先保境'});
  if(!activePlan&&pressure>ownPower*R.peacePressureRatio&&context.neighbors.some(f=>context.hostile[f])){
@@ -34,7 +36,7 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  let best=goals.find(g=>g.id===selectedId);
  // The fallback has no committed operation to protect. Do not let a previous
  // development/recovery choice suppress a better lawful military candidate.
- if(!force&&incumbent&&!['develop','recover'].includes(incumbent.kind)&&best.utility<incumbent.utility+R.switchMargin)best=incumbent;
+ if(!force&&!threatened.length&&incumbent&&!['develop','recover','defend'].includes(incumbent.kind)&&best.utility<incumbent.utility+R.switchMargin)best=incumbent;
  if(activePlan)best={id:previous.goal?.planId===activePlan.id?previous.goal.candidateId:'plan:'+activePlan.id,kind:'capture',targetFaction:context.territory.cities.find(c=>c.id===activePlan.target)?.owner||null,
   targetCity:activePlan.target,staging:activePlan.staging,ready:true,utility:previous.goal?.planId===activePlan.id?previous.goal.score:0,score:previous.goal?.planId===activePlan.id?previous.goal.score:0,reason:activePlan.reason,requirements:activePlan.requirements,forecast:previous.goal?.planId===activePlan.id?previous.goal.forecast:null,victoryValue:previous.goal?.planId===activePlan.id?previous.goal.victoryValue:null,military:activePlan.military};
  if(best.kind==='capture'){

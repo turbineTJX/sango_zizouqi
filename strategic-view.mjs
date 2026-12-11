@@ -1,12 +1,9 @@
+import {campaignReportMarkup} from './battle-report-view.mjs';
 import {integerText} from './number-rules.mjs';
 import {planningRestriction,supplyDuration} from './information-display.mjs';
 import {isRoutineMerit} from './journal-record.mjs';
-import {woundedCaptureMarkup} from './battle-aftermath.mjs';
 import {armyInfoCounts,armySupplyRouteMarkup} from './army-details.mjs';
 import {domesticStaffing} from './domestic-staffing.mjs';
-import {battleReviewMarkup} from './battle-review.mjs';
-import {battleAppointmentsMarkup} from './battle-appointments-view.mjs';
-import {banditLootMarkup} from './bandit-view.mjs';
 import {gateDurability,buildingDurability,DURABLE_BUILDINGS} from './building-durability.mjs';
 import {technologyMarkup} from './technology-view.mjs';
 import {citySoldierLabel} from './city-budget.mjs';
@@ -18,12 +15,12 @@ import {pendingDomesticProposals} from './domestic.mjs';
 import {intelligenceWorld,cityVisible,visionEnabled,fogMarkup,armyVisionRadius} from './strategic-vision.mjs';
 import {campaignInfoDetail,campaignInfoSections} from './campaign-info.mjs';
 import {diplomacyMarkup} from './diplomacy-view.mjs';
-import {replayFrames,replayFrame} from './campaign-replay.mjs';
+import {replayFrames,replayFrame,replayLineupAt} from './campaign-replay.mjs';
 import {battleMapArtwork} from './battle-map-view.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {ENVIRONMENT_WIDTH,ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
 import {hexCenter} from './hex-grid.mjs';
-import {battleDays} from './player-time.mjs';
+import {battleDay,battleDays} from './player-time.mjs';
 import {strategicHUD} from './strategic-hud.mjs';
 import {marchModes} from './strategic-traits.mjs';
 import {FACTION_DIRECTORIES,factionDirectoryRows,mapQuickDirectory} from './faction-directory.mjs';
@@ -37,7 +34,6 @@ import {mapNode,isJunction} from './road-network.mjs';
 import {grainCapacity} from './domestic.mjs';
 
 import {metropolitanCenter,metropolitanMembers,buildingLocations,buildingSiteName,constructionSiteAvailable} from './metropolitan-areas.mjs';
-import {contributionText} from './progression.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
 import {sortRows,sortHeader} from './list-sort.mjs';
 import {armyMapMarkers,battleMapMarkers} from './strategic-army-markers.mjs';
@@ -173,8 +169,8 @@ function cityPanel(s,c,ui){
   if(!cityVisible(s,c.id))return '<div class="strategy-panel-body"><h2>'+esc(c.name)+'</h2>'+campaignInfoSections(campaignInfoDetail(s,'city',c.id))+'</div>';
   const own=isPlayerControlled(s,c.owner),editable=isPlanning(s)&&own,officers=cityPersonnel(s,c.id);
   const military=cityMilitary(s,c),opening=siegeOpening(c,s.campaign.day,s);
-  return `<div class="strategy-panel-body"><div class="panel-title"><span class="eyebrow">${FACTIONS[c.owner].name} · ${c.province}</span><h2>${c.name}</h2>${infoLink('city',c.id,'详情')}</div><div class="strategy-stats"><span>本城金<b>${fmt(c.gold)}</b></span><span>存粮<b>${fmt(c.grain)} / ${fmt(grainCapacity(c))}</b>${c.pendingArmyGrain?`<small>待入仓军粮 ${fmt(c.pendingArmyGrain)}</small>`:''}</span><span>预备兵<b>${fmt(c.manpower)}</b><small>已预留 ${fmt(c.domestic.reserved)}</small></span><span>城内士兵<b>${fmt(military.troops)}</b><small>${military.units}支部队</small></span><span>城内伤兵<b>${fmt(military.wounded)}</b><small>共用伤兵池 · 恢复后进入预备兵</small></span><span>城门耐久<b>${fmt(gateDurability(c).hp)} / ${fmt(gateDurability(c).maxHp)}</b></span><span>守城首发<b>战意 +${Math.floor(opening.intent)} · 护盾 ${Math.round(opening.shield*100)}%</b></span></div>${own?infoLink('city',c.id,'收支预算','收支预算'):''}
-  ${own?`<details class="city-affairs" data-city-disclosure="${c.id}:offices" ${ui.cityDisclosures?.[c.id+':offices']?'open':''}><summary>太守</summary><div class="governor-slot"><div><small>太守</small><b>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</b></div>${button('campaign-pick','任命',!editable,`data-task="governor" data-town="${c.id}"`)}${c.governor?button('campaign-clear-governor','解除',!editable,`data-town="${c.id}"`):''}</div>
+  return `<div class="strategy-panel-body"><div class="panel-title"><span class="eyebrow">${FACTIONS[c.owner].name} · ${c.province}</span><h2>${c.name}</h2>${infoLink('city',c.id,'详情')}</div><div class="strategy-stats"><span>本城金<b>${fmt(c.gold)}</b></span><span>存粮<b>${fmt(c.grain)} / ${fmt(grainCapacity(c))}</b>${c.pendingArmyGrain?`<small>待入仓军粮 ${fmt(c.pendingArmyGrain)}</small>`:''}</span><span>预备兵<b>${fmt(c.manpower)}</b><small>已预留 ${fmt(c.domestic.reserved)}</small></span><span>城内士兵<b>${fmt(military.troops)}</b><small>${military.units}支部队</small></span><span>城内伤兵<b>${fmt(military.wounded)}</b></span><span>城门耐久<b>${fmt(gateDurability(c).hp)} / ${fmt(gateDurability(c).maxHp)}</b></span><span>守城首发<b>战意 +${Math.floor(opening.intent)} · 护盾 ${Math.round(opening.shield*100)}%</b></span></div>${own?infoLink('city',c.id,'收支预算','收支预算'):''}
+  ${own?`<details class="city-affairs" data-city-disclosure="${c.id}:offices" ${ui.cityDisclosures?.[c.id+':offices']?'open':''}><summary>太守</summary><div class="governor-slot"><div><b>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</b></div>${button('campaign-pick','任命',!editable,`data-task="governor" data-town="${c.id}"`)}${c.governor?button('campaign-clear-governor','解除',!editable,`data-town="${c.id}"`):''}</div>
   ${governorApprovalControl(s,c)}${domesticReference()}${governorSkillList(s,c).map(p=>abilityButton('trait',p.id,p.name)).join('')}
 
   </details><details class="city-affairs" data-city-disclosure="${c.id}:affairs" ${ui.cityDisclosures?.[c.id+':affairs']?'open':''}><summary>内政</summary>${domesticDirections(s,c,officers,editable)}</details>
@@ -230,13 +226,13 @@ export function battlesPanel(s,planning){
  };
  return `<div class="strategy-panel-body"><div class="battle-table-wrap"><table class="battle-overview"><thead><tr><th>战役</th><th>状态</th><th>双方</th><th>日期</th><th>战果</th><th>操作</th></tr></thead><tbody>${records.map(row).join('')||'<tr><td colspan="6">暂无战役</td></tr>'}${(s.campaign.archive||[]).map(r=>`<tr><td>${esc(campaignBattleName(r))}</td><td>已归档</td><td>—</td><td>${dates(r)}</td><td>${esc(campaignBattleOutcome(r))}</td><td>${button('campaign-archive','进入',false,`data-battle="${r.id}"`)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
-function battlefieldOverview(b,{observing=false}={}){
+function battlefieldOverview(b,{observing=false,labels=b.sides.map(t=>FACTIONS[t.faction].name+'军')}={}){
  const units=b.sides.flatMap(side=>side.units).filter(u=>u.status==='active'&&(!observing||!hidden(b,u))).map(u=>{
   const p=hexCenter(u.x,u.y),color=FACTIONS[b.sides[u.side].faction].color;
   return `<g transform="translate(${p.x*ENVIRONMENT_WIDTH} ${p.y*ENVIRONMENT_HEIGHT})" style="--replay-faction:${color}" data-replay-unit="${esc(u.id)}"><rect class="replay-unit-card" x="-35" y="-20" width="70" height="38" rx="2"/><text class="replay-unit-name" y="-3" text-anchor="middle">${esc(u.name)}</text><rect class="replay-unit-track" x="-29" y="5" width="58" height="6"/><rect class="replay-unit-health" x="-29" y="5" width="${58*u.hp/Math.max(1,u.maxHp)}" height="6"/><title>${esc(u.name)} · ${fmt(u.hp)}人 · 战意${Math.floor(u.intent)}</title></g>`;
  }).join('');
  const gate=b.siege?.gate;
- const summary=b.sides.map(side=>`${esc(FACTIONS[side.faction].name)}军 ${fmt(side.units.reduce((n,u)=>n+u.hp,0))}人`).join(' · ')+(gate?` · 城门 ${fmt(gate.hp)} / ${fmt(gate.maxHp)}`:'');
+ const summary=b.sides.map((side,i)=>`${esc(labels[i])} ${fmt(side.units.reduce((n,u)=>n+u.hp,0))}人`).join(' · ')+(gate?` · 城门 ${fmt(gate.hp)} / ${fmt(gate.maxHp)}`:'');
  return {units,summary};
 }
 export function observedBattleView(r){
@@ -245,25 +241,27 @@ export function observedBattleView(r){
 export function observedBattleMarkup(s,r,paused){
  const view=observedBattleView(r);
  const takeOver=canCommandCampaignBattle(s,r)?button('campaign-focus','接管战场',false,`data-battle="${esc(r.id)}"`):'';
- return `${campaignBattleBar(s,r)}<main class="observed-battle" data-observed-battle="${esc(r.id)}"><div class="battle-rotate-notice"><h2>请横屏游玩</h2><p>战斗已暂停，旋转手机后继续。</p></div><header><div><h1>${esc(r.name)} · 观战</h1><p data-observed-summary>${view.summary}</p></div>${takeOver}${button('campaign-run',paused?'继续':'暂停')}</header><div class="replay-field"><svg viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}" role="img" aria-label="当前可见战场">${battleMapArtwork(r.battle,{prefix:'observed-terrain'})}<g data-observed-units>${view.units}</g></svg></div></main>`;
+ return `${campaignBattleBar(s,r)}<main class="observed-battle" data-observed-battle="${esc(r.id)}"><div class="battle-rotate-notice"><h2>请横屏游玩</h2><p>战斗已暂停</p></div><header><div><h1>${esc(r.name)} · 观战</h1><p data-observed-summary>${view.summary}</p></div>${takeOver}${button('campaign-run',paused?'继续':'暂停')}</header><div class="replay-field"><svg viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}" role="img" aria-label="当前可见战场">${battleMapArtwork(r.battle,{prefix:'observed-terrain'})}<g data-observed-units>${view.units}</g></svg></div></main>`;
 }
 export function replayView(s,r,index){
  const frame=replayFrame(r,index);if(!frame)return null;const b=frame.battle;
  const hour=frame.tick===undefined?'':` ${String(frame.tick%24).padStart(2,'0')}:00`;
- const position=`回放：${campaignDate(s,{day:frame.day})}${hour}${frame.final?' · 最终战果':frame.tick===undefined?' · 日初快照':''}`;
- const {units,summary}=battlefieldOverview(b);
- return {frame,position,units,summary:summary+(frame.final&&b.result?` · ${esc(campaignBattleOutcome(r))}`:'')};
+ const date=r.standalone?'交战第 '+(frame.final?Math.max(1,battleDays(frame.tick)):battleDay(frame.tick))+' 天':campaignDate(s,{day:frame.day});
+ const position=`回放：${date}${r.standalone?'':hour}${frame.final?' · 最终战果':frame.tick===undefined?' · 日初快照':''}`;
+ const labels=r.standalone?['我军','敌军']:b.sides.map(t=>FACTIONS[t.faction].name+'军');
+ const {units,summary}=battlefieldOverview(b,{labels});
+ const change=replayLineupAt(r,index);
+ const lineup=change?'第 '+change.tick+' 回合 · '+change.entries.map(e=>labels[e.side]+' '+e.name+' '+e.action).join('、'):'';
+ return {frame,position,units,lineup,summary:summary+(frame.final&&b.result?` · ${esc(r.standalone?r.report.reason:campaignBattleOutcome(r))}`:'')};
 }
 export function replayMarkup(s,r,index,playing,speed=1){
  if(!r.settled)return '<p>交战中</p>';
  const frames=replayFrames(r),view=replayView(s,r,index);if(!view)return '<p>暂无回放记录。</p>';
- return `<section class="campaign-replay"><p data-replay-position>${view.position}</p><div class="replay-controls">${button('replay-prev','上一段',index<=0)}${button('replay-toggle',playing?'暂停回放':'播放回放',index>=frames.length-1)}${button('replay-next','下一段',index>=frames.length-1)}${button('replay-reset','重播')}<label>回放速度 <select id="campaign-replay-speed">${[.5,1,2,4].map(v=>`<option value="${v}" ${speed===v?'selected':''}>${v}×</option>`).join('')}</select></label><label class="replay-timeline">回放进度 <input id="campaign-replay-frame" aria-label="回放时间条" type="range" min="0" max="${frames.length-1}" value="${index}"></label></div><div class="replay-field"><svg viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}" role="img" aria-label="已结束战场的历史画面">${battleMapArtwork(view.frame.battle,{prefix:'replay-terrain'})}<g data-replay-units>${view.units}</g></svg></div><p data-replay-summary>${view.summary}</p>${r.replay?'':''}<details class="replay-result" open><summary>战后战报与部队详情</summary>${snapshotMarkup(s,r,r.endedDay,{},r.battle)}</details></section>`;
+ return `<section class="campaign-replay"><p data-replay-position>${view.position}</p><div class="replay-controls">${button('replay-prev','上一段',index<=0)}${button('replay-toggle',playing?'暂停回放':'播放回放',index>=frames.length-1)}${button('replay-next','下一段',index>=frames.length-1)}${button('replay-reset','重播')}<label>回放速度 <select id="campaign-replay-speed">${[.5,1,2,4].map(v=>`<option value="${v}" ${speed===v?'selected':''}>${v}×</option>`).join('')}</select></label><label class="replay-timeline">回放进度 <input id="campaign-replay-frame" aria-label="回放时间条" type="range" min="0" max="${frames.length-1}" value="${index}"></label></div><div class="replay-field"><svg viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}" role="img" aria-label="已结束战场的历史画面">${battleMapArtwork(view.frame.battle,{prefix:'replay-terrain'})}<g data-replay-units>${view.units}</g></svg></div><p data-replay-summary>${view.summary}</p><p data-replay-lineup>${esc(view.lineup)}</p>${r.standalone?'':`<details class="replay-result"><summary>战后战报与部队详情</summary>${campaignReportMarkup(s,r)}</details>`}</section>`;
 }
 export function snapshotMarkup(s,r,requestedDay,sorting={},replayBattle=null){
   const day=r.snapshots.some(x=>x.day===Number(requestedDay))?Number(requestedDay):r.snapshots.at(-1).day,b=replayBattle||readDailySnapshot(r,day);
-  const ownSide=r.battle.sides.findIndex(team=>team.faction===playerFaction(s));
-  const review=r.report&&ownSide>=0?battleReviewMarkup(r.report,r.battle.moments,ownSide,r.battle.sides.map(team=>FACTIONS[team.faction].name)):'';
-  return `${review?`<h3>${esc(campaignBattleOutcome(r))}</h3>${review}`:''}${replayBattle?'':`<p>${campaignDate(s,{day})}${r.settled?' · 已结束':''}</p><label class="strategy-field">选择日期<select id="campaign-snapshot-day">${r.snapshots.map(x=>`<option value="${x.day}" ${x.day===day?'selected':''}>${campaignDate(s,{day:x.day})}</option>`).join('')}</select></label>`}<div class="snapshot-board">${b.sides.flatMap(x=>x.units).filter(u=>u.status==='active').map(u=>`<span class="side-${u.side}" style="grid-column:${u.x+1};grid-row:${u.y+1}" title="${esc(u.name)}，${u.hp}人">${esc(u.name)}<small>${fmt(u.hp)}</small></span>`).join('')}</div><div class="snapshot-tables">${b.sides.map(side=>`<section><h3>${FACTIONS[side.faction].name}</h3><table><thead><tr>${[['name','部队'],['hp','余兵'],['intent','战意'],['status','状态']].map(([k,n])=>sortHeader('snapshot',k,n,sorting.sort,sorting.direction)).join('')}</tr></thead><tbody>${(sorting.sort?sortRows(side.units,sorting.sort,sorting.direction,(u,k)=>k==='status'?({active:'在场',reserve:'预备',defeated:'溃败',withdrawn:'撤离'})[u.status]:u[k]):side.units).map(u=>`<tr><td>${esc(u.name)}</td><td>${fmt(u.hp)}</td><td>${u.intent}</td><td>${({active:'在场',reserve:'预备',defeated:'溃败',withdrawn:'撤离'})[u.status]}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>${r.report?`<h3>最终战果 · ${esc(campaignBattleOutcome(r))}</h3>${banditLootMarkup(r.report.banditLoot)}${woundedCaptureMarkup(r.report.woundedCapture)}${(r.report.growth||[]).map(g=>`<p><b>${esc(g.name)}</b> · 功绩 ${g.gained>=0?'+':'−'}${Math.abs(g.gained)} · ${g.after!==g.before?`${g.before} → ${g.after}级`:`${g.after}级`}<br><small>${esc(contributionText(g.contribution))} · 奖励 ${g.award}，扣罚 ${g.penalty||0}${g.unlocked.length?` · 习得：${g.unlocked.map(esc).join("、")}`:""}</small></p>`).join('')}${r.report.stats.map(x=>`<p>${FACTIONS[x.faction].name}：余兵 ${fmt(x.remaining)}，收回伤兵 ${fmt(x.retainedWounded??x.wounded)}，阵亡 ${fmt(x.killed)}，逃散 ${fmt(x.escaped)}</p>`).join('')}${battleAppointmentsMarkup(r.report.appointments,r.armies)}`:''}<div class="battle-logs">${b.logs.slice(0,8).map(x=>`<p>${esc(x.text)}</p>`).join('')}</div>`;
+  return `${replayBattle?'':`<p>${campaignDate(s,{day})}${r.settled?' · 已结束':''}</p><label class="strategy-field">选择日期<select id="campaign-snapshot-day">${r.snapshots.map(x=>`<option value="${x.day}" ${x.day===day?'selected':''}>${campaignDate(s,{day:x.day})}</option>`).join('')}</select></label>`}<div class="snapshot-board">${b.sides.flatMap(x=>x.units).filter(u=>u.status==='active').map(u=>`<span class="side-${u.side}" style="grid-column:${u.x+1};grid-row:${u.y+1}" title="${esc(u.name)}，${u.hp}人">${esc(u.name)}<small>${fmt(u.hp)}</small></span>`).join('')}</div><div class="snapshot-tables">${b.sides.map(side=>`<section><h3>${FACTIONS[side.faction].name}</h3><table><thead><tr>${[['name','部队'],['hp','余兵'],['intent','战意'],['status','状态']].map(([k,n])=>sortHeader('snapshot',k,n,sorting.sort,sorting.direction)).join('')}</tr></thead><tbody>${(sorting.sort?sortRows(side.units,sorting.sort,sorting.direction,(u,k)=>k==='status'?({active:'在场',reserve:'预备',defeated:'溃败',withdrawn:'撤离'})[u.status]:u[k]):side.units).map(u=>`<tr><td>${esc(u.name)}</td><td>${fmt(u.hp)}</td><td>${u.intent}</td><td>${({active:'在场',reserve:'预备',defeated:'溃败',withdrawn:'撤离'})[u.status]}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>${r.report?campaignReportMarkup(s,r):''}<div class="battle-logs">${b.logs.slice(0,8).map(x=>`<p>${esc(x.text)}</p>`).join('')}</div>`;
 }
 
 function nodePanel(s,n){

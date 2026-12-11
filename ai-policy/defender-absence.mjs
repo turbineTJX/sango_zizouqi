@@ -26,7 +26,7 @@ export function friendlyArrivals(s,c){
    const from=a.travel?.to||a.location,path=a.travel?a.route.slice(1):a.route;
    days=remainingMarchDays(s,a)+strategicTravelDays(s,a,path,from);
   }else continue;
-  rows.push({days,power:strategicPower(s,a)});
+  rows.push({days,power:strategicPower(s,a),officerIds:a.units.map(u=>u.id)});
  }
  return rows;
 }

@@ -1,6 +1,11 @@
 // Player-facing page help. Opening help never issues a game command.
 const guide=(title,group,summary,steps,tips,{autoShow=true}={})=>({title,group,summary,steps,tips,autoShow});
 export const PAGE_GUIDES={
+ 'formation-trial':guide('四兵种布阵试玩','开始游戏','观察同一敌阵下的接战阵型。',[
+  ['布阵与配兵','选一队青军，再点部署区空格换位。调整出战人数后点“确认配兵”，余兵可分给其他队。'],
+  ['接战','暂停后可推进 0.5 秒，查看拦截和射击。'],
+  ['对照','点“同局重试”，只调整枪兵位置。接战观察会并列显示两次的骑击次数。']
+ ],['页底“行动规则”列出地形影响和各兵种的接敌方式。'],{autoShow:false}),
  officers:guide('武将编辑器','开始游戏','编辑现有武将或新建人物。',[['选择人物','查找并选择武将，或使用“新建武将”“复制新建”。'],['修改资料','填写五项能力、四种兵种适性、性格、生卒年与生平。空白年份表示未载。'],['保存与使用','保存用于之后的新局。自建武将可在战役选用，也会进入普通模式的人才池。导入须确认同编号覆盖，可导出备份。']],['已有游戏保留开局时的资料。','普通战法由能力和适性确定；专属战法、军略与独立特性保留固定分配。自建武将使用通用能力。'],{autoShow:false}),
  'treasure-editor':guide('宝物编辑器','开始游戏','修改宝物的初始配置。',[['选择宝物','按类别筛选或查找名称，选择要编辑的宝物。'],['修改效果','可修改名称和羁绊。武器可改常驻属性与增幅，坐骑和其它宝物可改入场增益与持续回合；撤销、重做或恢复默认可回退修改。'],['保存配置','保存后用于新开局；已有存档保留开局配置。导入后须保存，导出可备份当前配置。']],['70件宝物保留编号、装备类别与全局唯一规则。'],{autoShow:false}),
  maps:guide('战场地图编辑器','开始游戏','按战场用途组织地图，每个格子的地形独立绘制。',[
@@ -21,6 +26,7 @@ export const PAGE_GUIDES={
  modes:guide('选择游戏模式','开始游戏','从经营天下或独立对战开始，按自己的兴趣选择。',[
   ['普通模式','选择剧本与势力，管理城池、人员和钱粮，再沿大地图道路出征。'],
   ['战役模式','历史战役按关学习布阵与用兵，胜后可继续下一战；选择“调整剧本”可自定义军团。'],
+  ['四兵种布阵试玩','在同一敌阵前调动枪、戟、骑、弓，观察不同站位怎样改变接战。'],
   ['继续游戏','已有进度可从读取存档进入；新开一局前可在设置中保存命名存档。']
  ],['普通模式与战役模式共用部队、布阵和战斗规则。','开局选择不自动弹出指引；需要说明时可点击“指引”或按 F1。'],{autoShow:false}),
  scenarios:guide('选择剧本','开始游戏','剧本决定开局年代、城市归属与人物驻地。',[
@@ -288,6 +294,7 @@ export function pageGuideId(ui,state){
  if(['split','merge'].includes(modal))return 'armies';
  if(['reset','archive-confirm'].includes(modal))return 'saves';
  if(modal)return modals[modal]||null;
+ if(ui.mode==='lobby'&&ui.lobbyPage==='formation-trial')return 'formation-trial';
  if(ui.mode==='lobby')return ui.lobbyPage==='officers'?'officers':ui.lobbyPage==='treasure-editor'?'treasure-editor':ui.lobbyPage==='maps'?'maps':['campaign','custom'].includes(ui.lobbyPage)?'custom':ui.lobbyPage==='national'?(ui.nationalDraft?.step==='faction'?'factions':'scenarios'):'modes';
  if(state.campaign&&state.finished&&!ui.endingMap)return 'ending';
  if(state.battle)return state.battle.reinforcementCouncil?'reinforcements':!state.battle.deploymentLocked?'deployment':'combat';

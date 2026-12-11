@@ -125,7 +125,7 @@
 .battle-events{padding:10px 14px;border-top:1px solid #adc3b322;border-bottom:1px solid #adc3b322;background:#132226}
 .battle-events-heading{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:10px;color:#abd6c6;margin-bottom:7px}.battle-events-heading span+span{color:#e7af9f}
 .battle-events .skill-feed{position:static;transform:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(2,38px);grid-auto-flow:column;align-items:stretch;gap:4px 12px;min-height:80px}
-.battle-events .skill-feed:empty:before{content:'战法发动后在此记录实际伤害、治疗与状态变化';grid-column:1/-1;color:#859a91;font-size:11px;padding-top:10px}
+.battle-events .skill-feed:empty:before{content:'暂无战法记录';grid-column:1/-1;color:#859a91;font-size:11px;padding-top:10px}
 .battle-events .skill-announcement,.battle-events .skill-announcement.combo-announcement{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:1px 6px;min-width:0;max-width:100%;margin:0;padding:3px 7px;border:0;border-left:2px solid #92cdb8;border-radius:2px;background:#8dc5ae09;box-shadow:none;animation:none}
 .battle-events .skill-announcement.side-0{grid-column:1}.battle-events .skill-announcement.side-1{grid-column:2;border-left-color:#dd9d8d;background:#cf917809}
 .battle-events .skill-seal{grid-column:1;grid-row:1/3;align-self:center;writing-mode:horizontal-tb;font:10px var(--sans);letter-spacing:0;border:0;padding:0;color:#a9d9c7}
@@ -399,3 +399,10 @@ button.info-portrait{width:calc(100% + 28px);padding:0;border:0;cursor:pointer}
 .deployment-support-info[hidden]{display:none}
 .support-preview-skills{display:flex;gap:4px;flex-wrap:wrap}.support-preview-skills button{min-height:42px;padding:4px 8px;font-size:13px}.support-preview-skills button[aria-pressed="true"]{background:var(--ui-selected);border-color:var(--ui-accent)}
 @media(max-height:550px){.deployment-support-info{top:55px;right:8px;max-width:250px}}
+
+.battle-report .battle-report-units{display:block;max-width:100%;overflow-x:auto}
+.battle-report-units .report-table{margin:12px 0 22px;min-width:max-content}
+.battle-report-units caption{text-align:left;font-weight:600;color:var(--gold)}
+.battle-report-units .report-table :is(th,td){padding:6px 9px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.battle-report-units .report-table th:first-child{position:sticky;left:0;text-align:left;background:#18262a}
+.battle-report-units small{display:block}

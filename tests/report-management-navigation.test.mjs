@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
-const source=name=>{const match=app.match(new RegExp('function '+name+'\\(\\)\\{[\\s\\S]*?\\n\\}'));assert.ok(match,name);return match[0];};
+const source=name=>{const match=app.match(new RegExp('function '+name+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'));assert.ok(match,name);return match[0];};
 function fixture(fromReport){
  const ui={mode:'map',modal:'campaign-info',infoReturn:fromReport?'domestic-alerts':'faction-directory',infoHistory:[{id:'chenliu'}],paused:false,textDetails:null};
  const events=[{id:12},{id:13}];let clears=0;
  const context=vm.createContext({ui,state:{campaign:{}},detailPanels:{clear(){clears++;}},pendingDomesticAlerts:()=>events,pendingDomesticProposals:()=>[]});
- vm.runInContext(source('leaveDetailForMapManagement')+'\n'+source('presentDomesticAlerts'),context);
+ vm.runInContext(['leaveDetailForMapManagement','showDomesticReview','presentDomesticAlerts'].map(source).join('\n'),context);
  return {ui,events,context,clears:()=>clears};
 }
 test('report management opens a paused map without consuming unread reports',()=>{

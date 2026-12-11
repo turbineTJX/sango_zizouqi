@@ -269,16 +269,17 @@
 #app .national-lobby .scenario-scroll { padding: 0 4px 4px; max-height: none; overflow: visible; }
 #app .national-lobby .scenario-ribbon {
   position: relative; display: grid; align-items: baseline;
-  grid-template-columns: 66px minmax(0,1fr) auto; gap: 4px 16px; min-height: 76px; margin: 0;
+  grid-template-columns: 66px minmax(0,1fr) auto; gap: 2px 16px; min-height: 56px; margin: 0;
   padding: 12px 30px 12px 10px; border: 0; border-bottom: 1px solid var(--ui-line-soft);
   border-radius: 0; color: var(--ui-text); background: none; box-shadow: none;
 }
 #app .national-lobby .scenario-ribbon::after { content: ''; position: absolute; right: 9px; top: 48%; width: 6px; height: 6px; border: solid var(--ui-muted); border-width: 1px 1px 0 0; transform: rotate(45deg); }
-#app .national-lobby .scenario-ribbon time { grid-row: 1 / 3; align-self: center; color: var(--ui-accent); font-size: var(--ui-text-base); font-variant-numeric: tabular-nums; }
+#app .national-lobby .scenario-ribbon time { grid-row: 1; align-self: center; color: var(--ui-accent); font-size: var(--ui-text-base); font-variant-numeric: tabular-nums; }
 #app .national-lobby .scenario-ribbon strong { font: var(--ui-weight-label) clamp(19px,1.7vw,25px)/1.35 var(--ui-font-title); letter-spacing: .05em; }
 #app .national-lobby .scenario-ribbon small, #app .national-lobby .scenario-ribbon em, #app .national-lobby .scenario-ribbon>span { padding: 0; margin: 0; border: 0; background: none; font: var(--ui-text-sm)/1.5 var(--ui-font-body); color: var(--ui-muted); }
 #app .national-lobby .scenario-ribbon :is(span,em) { justify-self: end; }
-#app .national-lobby .scenario-ribbon small { grid-column: 2; }
+#app .national-lobby .scenario-ribbon small { grid-column: 2 / -1; overflow-wrap: anywhere; }
+#app .national-lobby .scenario-ribbon em { grid-column: 3; }
 #app .national-lobby .scenario-ribbon[aria-current=true] { box-shadow: inset 3px 0 var(--ui-accent); background: var(--ui-selected); }
 #app .national-lobby .scenario-ribbon:is(:hover,:focus-visible) { color: var(--ui-text); background: var(--ui-panel); outline: 0; box-shadow: inset 3px 0 var(--ui-edge); }
 #app .national-lobby .scenario-ribbon:active { background: var(--ui-selected); box-shadow: inset 3px 0 var(--ui-accent); }
@@ -331,7 +332,7 @@
   #app .national-lobby .selection-header { gap: 8px; margin-bottom: 12px; }
   #app .national-lobby .selection-header h1 { font-size: 27px; }
   #app .national-lobby .selection-context { gap: 3px 8px; }
-  #app .national-lobby .scenario-ribbon { min-height: 70px; }
+  #app .national-lobby .scenario-ribbon { min-height: 48px; }
   #app .national-lobby .force-showcase.has-ruler { grid-template-columns: minmax(95px,.6fr) minmax(0,1fr); }
 }
 #app .national-lobby .force-showcase:not(.has-ruler) { min-height: 100px; background: none; }

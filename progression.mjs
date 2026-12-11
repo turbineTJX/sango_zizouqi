@@ -20,8 +20,9 @@ export function battleMerit(u,won) {
   const score=Math.round(Object.entries(PROGRESSION.battleWeights).reduce((n,[key,weight])=>n+contribution[key]*weight,0));
   return {contribution,score,award:score>0?Math.max(1,Math.round(score/PROGRESSION.battleDivisor*(won?PROGRESSION.winFactor:1))):0};
 }
+export const CONTRIBUTION_LABELS={damage:'杀伤',taken:'承伤',healing:'救治',siege:'攻城／修缮',protection:'护盾承伤',support:'支援',control:'有效控制'};
 export function contributionText(c) {
-  return Object.entries({damage:'杀伤',taken:'承伤',healing:'救治',siege:'攻城／修缮',protection:'护盾承伤',support:'支援',control:'有效控制'}).filter(([key])=>c?.[key]>0).map(([key,label])=>`${label} ${c[key]}`).join(' · ')||'无有效贡献';
+  return Object.entries(CONTRIBUTION_LABELS).filter(([key])=>c?.[key]>0).map(([key,label])=>`${label} ${c[key]}`).join(' · ')||'无有效贡献';
 }
 export const meritNeeded = level => level>=10?0:PROGRESSION.costs[level-1];
 export const meritFloor = level => PROGRESSION.costs.slice(0,level-1).reduce((n,cost)=>n+cost,0);

@@ -4,12 +4,13 @@ const action=name=>`[data-action="${name}"]`;
 const actions=(...names)=>names.map(action);
 const together=(...groups)=>({groups});
 export const PAGE_GUIDE_TARGETS={
+ 'formation-trial':['.trial-board','[data-trial="play"]','[data-trial="retry"]'],
  officers:['.officer-editor-library','.officer-editor-form','.officer-editor-footer'],
  'treasure-editor':['.treasure-editor-library','.treasure-editor-form','.treasure-editor-toolbar'],
  maps:['.map-editor-library',['.map-ground-palette','.map-editor-board'],['[data-map-editor-action="apply"]','[data-map-editor-action="save"]']],
  bandits:['.modal-body details','.command-choices [data-bandit-target]',action('close')],
  ending:['.ending-stats',action('ending-export'),action('ending-new')],
- modes:[action('strategy'),action('campaign-lobby'),action('load')],
+ modes:[action('strategy'),action('campaign-lobby'),action('formation-trial'),action('load')],
  scenarios:[['.scenario-ribbon p','.scenario-ribbon'],'.scenario-ribbon',action('continue-national')],
  factions:['.ruler-strip','.force-summary',action('launch-national')],
  map:[['.strategy-city.selected [data-map-glyph]','.map-metropolis.selected [data-map-glyph]','.self-city-navigation'],'.world-commands','.turn-seal','.national-map-tools'],

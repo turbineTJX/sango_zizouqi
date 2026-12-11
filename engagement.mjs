@@ -6,6 +6,15 @@ import {hidden,statusOn,detected} from './battle-status-rules.mjs';
 import {bondSwiftEffect} from './bonds.mjs';
 
 export const isTargetable = (b,u) => !statusOn(b,u,'stasis')&&!hidden(b,u)&&(!u.isDecoy||!detected(b,u));
+export function knownOccupiedCells(b,mover,observerSide=mover.side){
+  const cells=new Set();
+  for(const side of b.sides)for(const unit of side.units){
+    if(unit===mover||unit.status!=='active'||unit.hp<=0)continue;
+    if(unit.side!==observerSide&&unit.statuses?.stealth&&hidden(b,unit))continue;
+    cells.add(unit.x+','+unit.y);
+  }
+  return cells;
+}
 export const isMelee = u => TROOP_DESIGNS[combatType(u)]?.range===1;
 // Physical presence controls adjacent hexes. Disabled or withdrawing troops
 // still occupy their hex, but cannot pin another unit in melee.

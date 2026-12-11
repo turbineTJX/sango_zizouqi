@@ -1,0 +1,84 @@
+.formation-trial {
+  margin: 0 auto; max-width: 1380px; min-height: 100svh; padding: clamp(16px,3vw,44px);
+  color: #303b35; background: #f5efdf; font-family: var(--sans, sans-serif);
+}
+.formation-trial [hidden] {display:none!important}
+.trial-heading,.trial-legend,.trial-controls,.trial-posts {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.trial-heading {justify-content:space-between; padding-bottom:16px; border-bottom:2px solid #857954; margin-bottom:20px}
+.trial-heading h1 {font:600 clamp(23px,3vw,38px)/1.25 var(--serif,serif); margin:0}
+.trial-matchup,.formation-trial small {color:#5b6358; font-size:13px}
+.trial-matchup {display:flex; gap:6px 14px; align-items:center; flex-wrap:wrap; margin-top:6px}
+.trial-matchup label {white-space:nowrap}
+.trial-matchup select {width:auto; padding:5px 9px; font:inherit; color:#303b35; background:#f5efdf; border:1px solid #b4a789}
+.trial-allocation {display:flex; align-items:end; flex-wrap:wrap; gap:6px; margin-top:10px}
+.trial-allocation label {display:grid; gap:2px; font-size:12px}
+.trial-allocation input {padding:4px; min-height:32px; font:inherit; width:7em}
+.trial-allocation small {flex-basis:100%}
+.trial-layout {display:grid; grid-template-columns:minmax(0,2.4fr) minmax(240px,1fr); gap:clamp(16px,2.6vw,40px); align-items:start}
+.trial-legend {font-size:13px; margin-bottom:8px}
+.trial-legend span {display:inline-flex; align-items:center; gap:5px}
+.trial-legend b {margin-left:auto; font-weight:600}
+.trial-legend i {height:10px; width:10px; border-radius:2px}
+.trial-own,.trial-piece.own {background:#225e55}
+.trial-foe,.trial-piece.foe {background:#903f32}
+.trial-board {position:relative; width:100%; aspect-ratio:2.009; background:#b9ad8d; border:4px solid #766b51; box-shadow:0 3px 12px #51452f26}
+.formation-trial .trial-cell {
+  position:absolute; left:var(--cx); top:var(--cy); transform:translate(-50%,-50%);
+  width:6.82%; height:15.72%; display:grid; place-items:center; border:0; padding:0;
+  background:#e7dfc9; color:#fff8e4; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+}
+.formation-trial .trial-cell:disabled {opacity:1; cursor:default; filter:none}
+.formation-trial .trial-cell.deployable {background:#c4daca}
+.formation-trial .trial-cell[data-ground=forest] {background:#a6bb94; color:#364c37}
+.formation-trial .trial-cell[data-ground=hill] {background:#d0bc96; color:#665032}
+.formation-trial .trial-cell[data-ground=marsh] {background:#a6b7a7; color:#384c42}
+.formation-trial .trial-cell[data-ground=bridge] {background:#d9b885; color:#584127}
+.formation-trial .trial-cell[data-ground=water] {background:#98bfcb; color:#305466}
+.formation-trial .trial-cell[data-ground=rock] {background:#88877c; color:#252c28}
+.formation-trial .trial-cell[data-ground]:not([data-ground=land]) {font-size:clamp(9px,1vw,14px)}
+.formation-trial .trial-cell.deployable:not([data-ground=land]) {box-shadow:inset 0 0 0 4px #678e77}
+.formation-trial .trial-cell.marked {background:#d99d66}
+.formation-trial .trial-cell.partner {background:#87baa3}
+.formation-trial .trial-cell.selected,.formation-trial .trial-cell:focus-visible {background:#c2973c}
+.formation-trial .trial-cell:enabled:hover {box-shadow:inset 0 0 0 4px #8c7b4a; filter:brightness(1.06)}
+.trial-piece {position:absolute; left:var(--cx); top:var(--cy); transform:translate(-50%,-50%); pointer-events:none;
+  display:grid; place-items:center; width:5.32%; height:10.69%; border:1px solid #fff4da99;
+  border-radius:7px; color:#fff8e4; overflow:hidden; box-shadow:0 2px 3px #3c36274d;
+  font:600 clamp(14px,2vw,30px)/1 var(--serif,serif)}
+.trial-piece i {position:absolute; bottom:0; left:0; height:3px; background:#ffe8a6}
+@media(prefers-reduced-motion:no-preference) {
+  .trial-board.playing .trial-piece {transition:left 200ms linear,top 200ms linear}
+}
+.trial-controls,.trial-posts {margin-top:12px; gap:8px}
+.trial-posts button {background:#efe4ce; border:1px solid #a69573; border-radius:3px; padding:7px 12px; color:#354036}
+.trial-posts button:disabled {opacity:.55}
+.formation-trial aside {border-left:1px solid #b4a789; padding-left:clamp(14px,2vw,30px)}
+.formation-trial aside section + section {border-top:1px solid #cec3aa; margin-top:14px; padding-top:14px}
+.formation-trial h2 {font:600 19px/1.4 var(--serif,serif); margin:0 0 6px}
+.trial-unit {display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.trial-unit span,.trial-stats dt {color:#51594f; font-size:14px}
+.trial-stats {margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px}
+.trial-stats div {display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 6px}
+.trial-stats dd {margin:0; font-size:14px; font-variant-numeric:tabular-nums}
+.trial-rules p {font-size:14px; line-height:1.65; margin:6px 0}
+.formation-trial table {border-collapse:collapse; font-size:13px; width:100%}
+.formation-trial td,.formation-trial th {padding:3px 4px; text-align:right; font-weight:400}
+.formation-trial th:first-child {text-align:left}
+.formation-trial thead {color:#5b6358; border-bottom:1px solid #cec3aa}
+.trial-log {list-style:none; padding:0; margin:10px 0 0; font-size:12px; line-height:1.65}
+.trial-log span {color:#65654e; margin-right:7px}
+.trial-rules {border-top:1px solid #b4a789; margin-top:18px; padding-top:12px}
+.trial-rules summary {cursor:pointer; font-weight:600}
+@media(max-width:850px) {
+  .trial-layout {grid-template-columns:1fr}
+  .formation-trial aside {border-left:0; padding-left:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px}
+  .formation-trial aside section + section {border-top:0; margin:0; padding:0}
+}
+@media(max-width:540px) and (orientation:portrait) {
+  .trial-heading {margin-bottom:12px; padding-bottom:10px}
+  .trial-board {width:min(100%,32svh); aspect-ratio:0.498; margin:auto}
+  .formation-trial .trial-cell {left:var(--cy); top:calc(100% - var(--cx)); width:15.72%; height:6.82%;
+    clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%)}
+  .trial-piece {left:var(--cy); top:calc(100% - var(--cx)); width:10.69%; height:5.32%}
+  .trial-controls .button {min-height:40px; padding:6px 12px}
+}

@@ -2,12 +2,12 @@ import {hexDistance,approachNeighbors,insideHexGrid,sideCell} from './hex-grid.m
 import {canOccupy,canTraverseTerrain,terrainMoveFactor} from './battlefield.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {unitAttributes} from './unit-stats.mjs';
-import {isTargetable,canStrikeFrom,interceptorsAt,holdsLine} from './engagement.mjs';
+import {isTargetable,canStrikeFrom,interceptorsAt,holdsLine,knownOccupiedCells} from './engagement.mjs';
 import {defenseLine,insideDefenseLine} from './defense-line.mjs';
 import {formationPeer} from './formation-behavior.mjs';
 const active=u=>u.status==='active'&&u.hp>0&&!u.withdrawing;
-export function planBattleRoute(b,u,target,{retreat=false,supportRange=null,ignoredBuildings=null,returning=false,range=unitAttributes(u,b).range,goalOverride=null}={}){
- const stats=unitAttributes(u,b),occupied=new Set(b.sides.flatMap(s=>s.units).filter(v=>v!==u&&v.status==='active').map(v=>v.x+','+v.y));
+export function planBattleRoute(b,u,target,{retreat=false,supportRange=null,ignoredBuildings=null,returning=false,range=unitAttributes(u,b).range,goalOverride=null,observerSide=u.side}={}){
+ const stats=unitAttributes(u,b),occupied=knownOccupiedCells(b,u,observerSide);
  const inLine=retreat?()=>true:returning?p=>u.side===0?p.x<=Math.max(4,u.x):p.x>=Math.min(9,u.x):defenseLine(b,u,target);
  const goal=goalOverride|| (returning?p=>insideDefenseLine(u,p):retreat?p=>p.x===(u.side===0?0:13):p=>inLine(p)&&hexDistance(p,target)<=(supportRange??range)&&(supportRange!==null||hexDistance(p,target)>=(stats.minRange||0)&&canStrikeFrom(b,u,target,p)));
  const queue=[{x:u.x,y:u.y,path:[],cost:0}],costs=new Map([[u.x+','+u.y,0]]);
@@ -40,12 +40,13 @@ export function routeMovementCost(b,u,path){
 export function formationGuardOrder(b,u){
  const protectedUnit=formationPeer(b,u,'guard');if(!protectedUnit)return null;
  const threats=b.sides[1-u.side].units.filter(e=>active(e)&&isTargetable(b,e)&&hexDistance(e,protectedUnit)<=2)
-  .map(target=>({target,path:planBattleRoute(b,target,protectedUnit)}))
+  .map(target=>({target,path:planBattleRoute(b,target,protectedUnit,{observerSide:u.side})}))
   .filter(p=>p.path.route!==null||hexDistance(u,p.target)===1)
   .sort((a,c)=>a.path.cost-c.path.cost||hexDistance(u,a.target)-hexDistance(u,c.target)||a.target.id.localeCompare(c.target.id));
  const range=unitAttributes(u,b).range;
  const canHit=(cell,target)=>hexDistance(cell,target)<=range&&canStrikeFrom(b,u,target,cell);
- const inReach=threats.find(({target})=>canHit(u,target));
+ const inReach=threats.find(({target})=>target.id===u.passiveState?.targetId&&canHit(u,target))
+  ||threats.find(({target})=>canHit(u,target));
  if(inReach)return {target:inReach.target,route:[],protectedUnit};
  for(const {target} of threats){
   const path=planBattleRoute(b,u,target,{goalOverride:p=>hexDistance(p,protectedUnit)<=1&&canHit(p,target)});

@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 153,
+  "rulesVersion": 154,
   "files": [
     "docs/布阵与自动战斗重设计.md",
     "docs/军略组合与代价.md",
@@ -129,7 +129,7 @@
     "docs/后期进攻停滞诊断-20261104.md"
   ],
   "runtimeVersions": {
-    "rules": 153,
+    "rules": 154,
     "campaign": 74,
     "ai": 23,
     "strategy": 14,

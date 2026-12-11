@@ -58,7 +58,8 @@ await mkdir(out,{recursive:true});await mkdir('outputs/action-guide',{recursive:
 const manifestPath=`${out}/captures.json`,manifest=JSON.parse(await readFile(manifestPath,'utf8').catch(()=>'{}'));
  const files=['battle-onboarding.mjs','battle-help.mjs','page-guide-view.mjs','app.js','military-flow.mjs','city-budget.mjs','page-guides.mjs','strategic-command.mjs','battle-council.mjs','army-appointments-view.mjs','combat-comparison.mjs','status-display.mjs','battle-presentation.css','battle-labels.mjs','battle-health-view.mjs','battle-effects.mjs','battle-info.mjs','battle-inspection-view.mjs','art-battle.mjs','art-models.mjs','strategic.css','faction-directory.mjs','detail-panels.mjs','map-object-menu.mjs','strategic-workspace.css','management-ui.css','assignment-picker.mjs','scouting-view.mjs','diplomacy-view.mjs'];
 if(group==='treasure-editor')files.push('treasure-editor.mjs','treasure-editor.css','treasure-catalog.mjs','data/design/treasures.mjs');
-if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','battle-review.mjs','battle-log.mjs','opening-scout-lesson.mjs','national-lobby.mjs','strategic-hud.mjs','scouting.mjs');
+if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','battle-report-view.mjs','battle-log.mjs','opening-scout-lesson.mjs','national-lobby.mjs','strategic-hud.mjs','scouting.mjs');
+if(group==='formationTrial')files.push('formation-trial.mjs','formation-trial-view.mjs','formation-trial.css','hex-grid.mjs','campaign-lobby.mjs','data/design/battle-maps.mjs','data/design/battle-terrain.mjs');
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
 if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
@@ -120,18 +121,120 @@ async function info(kind,id,scope='self'){await click('campaign-info');if(scope!
 async function military(kind){await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="army"]').click();await page.locator('[data-action="map-quick-select"][data-kind="army"]').first().click();await page.locator('.map-selection-card [data-action="map-object-manage"]').click();await click('army');await page.locator(`[data-action="military-purpose"][data-kind="${kind}"]`).click();}
 
 const groups={
+ async formationTrial(){
+  await load(null,'四兵种同一敌阵，第一场留枪护弓，第二场只将枪前置');
+  await shot('lobby','游戏主菜单');
+  await click('formation-trial');
+  const control=id=>page.locator('[data-trial="'+id+'"]');
+  const status=page.locator('[data-trial-status]');
+  const spear=page.locator('[data-unit="0-3"]');
+  const cell=(x,y)=>page.locator('.trial-cell[data-x="'+x+'"][data-y="'+y+'"]');
+  const count=page.getByLabel('本队出战人数'),confirmTroops=page.getByRole('button',{name:'确认配兵'});
+  const allocate=async(id,amount)=>{
+   await page.locator('[data-unit="'+id+'"]').click();await count.fill(String(amount));await confirmTroops.click();
+  };
+  await spear.click();await cell(3,2).click();
+  assert.match(await page.locator('[data-trial-unit]').innerText(),/前列/);
+  await control('guard').click();assert.match(await page.locator('[data-trial-unit]').innerText(),/护卫/);
+  await shot('trial-setup','枪兵与受护弓兵的部署');
+  const pauseAt=async seconds=>{
+   await control('play').click();
+   await page.waitForFunction(()=>parseFloat(document.querySelector('[data-trial-status]').textContent)>=0.2);
+   await control('play').click();
+   const paused=await status.innerText();
+   await page.waitForTimeout(150);assert.equal(await status.innerText(),paused);
+   await control('step').click();
+   assert.equal(Math.round((parseFloat(await status.innerText())-parseFloat(paused))*1000),500);
+   while(parseFloat(await status.innerText())<seconds && await control('step').isEnabled())await control('step').click();
+  };
+  await pauseAt(6);await shot('trial-contact','双戟接战与守枪拦骑');
+  const finish=async()=>{
+   while(await control('step').isEnabled())await control('step').click();
+  };
+  await finish();const metric=index=>page.locator('[data-trial-observations] tbody tr').nth(index).locator('td').first().innerText();
+  assert.equal(await metric(0),'1 次');assert.equal(await metric(1),'0 次');
+  await control('retry').click();await control('advance').click();await pauseAt(7);await finish();
+  assert.equal(await metric(0),'0 次');assert.ok(parseInt(await metric(1))>0);
+  await shot('trial-compare','枪兵前置后的同敌阵对照');
+  const opponent=page.getByLabel('赤军阵容');
+  assert.ok(await opponent.isDisabled());
+  await control('retry').click();
+  for(const id of ['riders','bows','pikes','column']){
+   await opponent.selectOption(id);
+   assert.equal(await page.locator('.trial-piece.foe').count(),id==='column'?6:5);
+   assert.equal(await spear.getAttribute('data-x'),'3');
+   assert.equal(await page.locator('[data-trial-observations] thead th').count(),2);
+  }
+  await control('default').click();
+  assert.equal(await opponent.inputValue(),'column');
+  assert.equal(await page.locator('[data-trial-own]').innerText(),'500 人');
+  assert.equal(await page.locator('[data-trial-foe]').innerText(),'600 人');
+  await pauseAt(6);await finish();
+  const outcome=await status.innerText();
+  assert.match(outcome,/[青赤]军胜/);
+  const defeated=outcome.includes('青军胜')?'foe':'own';
+  assert.equal(await page.locator('[data-trial-'+defeated+']').innerText(),'0 人');
+  await control('retry').click();assert.equal(await opponent.inputValue(),'column');
+  await opponent.selectOption('tutorial');await control('default').click();
+  await allocate('0-1',70);
+  assert.equal(await page.locator('[data-trial-own]').innerText(),'470 人');
+  await allocate('0-0',130);
+  assert.match(await page.locator('[data-trial-stats]').innerText(),/130\/130/);
+  assert.equal(await page.locator('[data-trial-own]').innerText(),'500 人');
+  await page.locator('[data-unit="1-1"]').click();assert.ok(await confirmTroops.isHidden());
+  await opponent.selectOption('bows');await control('default').click();
+  await page.locator('[data-unit="0-1"]').click();assert.match(await page.locator('[data-trial-stats]').innerText(),/70\/70/);
+  const field=page.getByLabel('地形',{exact:true}),army=page.getByLabel('青军阵容');
+  for(const [id,ground] of [['forest-belt','forest'],['hill-pass','rock'],['marsh-flats','marsh'],['river-twin-bridges','water']]){
+   await field.selectOption(id);
+   assert.ok(await page.locator('.trial-cell[data-ground="'+ground+'"]').count()>0);
+  }
+  assert.equal(await page.locator('.trial-cell[data-ground="bridge"]').count(),4);
+  await spear.click();await cell(0,1).click();
+  for(const [id,type] of [['riders','骑'],['spears','枪'],['bows','弓']]){
+   await army.selectOption(id);
+   assert.equal(await page.locator('.trial-piece.own').filter({hasText:type}).count(),2);
+   await page.locator('[data-unit="0-1"]').click();assert.match(await page.locator('[data-trial-stats]').innerText(),/70\/70/);
+  }
+  await opponent.selectOption('pikes');
+  await shot('trial-crossings','双弓混编在南北双桥面对四队枪戟');
+  await pauseAt(2);
+  assert.ok(await field.isDisabled() && await army.isDisabled());
+  await finish();assert.match(await status.innerText(),/[青赤]军胜/);
+  assert.match(await metric(3),/[\d.]+ 秒/);assert.match(await metric(4),/[\d.]+ 秒/);
+  await control('retry').click();assert.equal(await field.inputValue(),'river-twin-bridges');
+  await army.selectOption('line');assert.equal(await spear.getAttribute('data-x'),'0');
+  assert.equal(await page.locator('[data-trial-observations] thead th').count(),2);
+  await opponent.selectOption('bows');
+  await control('advance').click();await pauseAt(1.5);assert.ok(await confirmTroops.isHidden());
+  await page.setViewportSize({width:390,height:844});
+  await control('retry').click();await allocate('0-0',100);await allocate('0-1',100);
+  assert.match(await page.locator('[data-trial-stats]').innerText(),/100\/100/);
+  await spear.click();await cell(1,1).click();
+  assert.match(await page.locator('[data-trial-unit]').innerText(),/护卫/);
+  await field.selectOption('hill-pass');await army.selectOption('riders');
+  assert.ok(await page.locator('.trial-cell[data-ground="rock"]').first().isDisabled());
+  await pauseAt(2);await control('retry').click();
+  assert.equal(await field.inputValue(),'hill-pass');assert.equal(await army.inputValue(),'riders');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await click('lobby');await click('formation-trial');
+  assert.equal(await status.innerText(),'布阵中');
+ },
  async lessons(){
   await load(null,'从历史战役目录进入合肥，以默认阵容和真实结算守城',false,false,true);
   await click('campaign-lobby');await shot('lesson-catalog','从合肥开始的六场教学战役');
   await page.locator('[data-lesson="hefei"]').click();
-  await page.locator('.lesson-instruction').waitFor();await shot('lesson-deploy','合肥布阵与守城目标');
+  await page.locator('.lesson-instruction').waitFor();
+  assert.equal(await a('lesson-hints').getAttribute('aria-expanded'),'false');
+  assert.ok(await page.locator('.lesson-instruction strong').isVisible());
+  await shot('lesson-deploy','合肥布阵与守城目标');
   await page.reload();await page.locator('.lesson-instruction').waitFor();
   assert.equal(await page.getByText('关闭全部新手指引',{exact:true}).count(),0);
   const from=await page.locator('.battle-unit[data-unit="person-70"]').boundingBox(),to=await page.locator('[data-deploy-x="2"][data-deploy-y="3"]').boundingBox();
   await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();
   await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});await page.mouse.up();await click('deployment-confirm');
-  await page.getByText(/乐进和李典已相邻/).waitFor();
-  await page.reload();await page.getByText(/乐进和李典已相邻/).waitFor();
+  await click('lesson-hints');await page.getByText(/乐进和李典已相邻/).waitFor();
+  await page.reload();await click('lesson-hints');await page.getByText(/乐进和李典已相邻/).waitFor();
   await page.setViewportSize({width:844,height:390});await click('lesson-hints');
   assert.equal(await page.locator('.lesson-instruction span').count(),0);await click('lesson-hints');
   assert.ok(await page.locator('.lesson-instruction span').isVisible());
@@ -139,8 +242,8 @@ const groups={
   await page.setViewportSize({width:1440,height:900});
   await click('speed');await click('speed');await click('pause');
   await a('retry-scenario').filter({visible:true}).first().waitFor({timeout:120000});
-  assert.ok(await page.locator('.battle-review li').count()>0);
-  await shot('lesson-review','合肥七日战果、关键战况与下一战');
+  assert.equal(await page.locator('.battle-report-units tbody tr').count(),23);
+  await shot('lesson-review','合肥七日战果、双方逐队贡献与下一战');
   await page.reload();await page.locator('.modal-footer [data-action="begin-lesson"][data-lesson="xiapi"]').click();
   await page.locator('.lesson-instruction').waitFor();
   assert.match(await page.locator('.lesson-instruction').innerText(),/首发与后备/);
@@ -231,11 +334,11 @@ const groups={
   await click('close-battle-panel');await click('pause');
   await click('battle-reinforcement-continue');await click('choose-stratagem');
   await page.locator('.modal [data-command="retreat"]').click();
-  const participation=page.locator('.modal .participation-report');
+  const participation=page.locator('.modal .battle-report-units');
   await participation.waitFor({timeout:90000});
-  assert.match(await participation.innerText(),/已到未上阵[\s\S]*未抵达[\s\S]*程昱/);
+  assert.match(await participation.innerText(),/程昱/);
   sample='赤壁刘备追击军抵达后下达全军撤退，结算时曹军后续船队仍在途中';
-  await shot('reinforcement-report','撤退战报分别列出已到未上阵与未抵达的部队','.participation-report');
+  await shot('reinforcement-report','撤退战报列出双方全部部队的战斗贡献','.battle-report-units');
  },
  async 'battle-archives'(){
   const guandu=generateBattle(historicalBattleDraft('guandu'));

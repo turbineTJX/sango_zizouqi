@@ -1,4 +1,5 @@
 import {completeDaysText} from './number-rules.mjs';
+import {campaignReportMarkup} from './battle-report-view.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {DOMESTIC_INCIDENTS} from './data/design/domestic-incidents.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -23,7 +24,7 @@ const link=(action,label,extra='')=>`<button class="dispatch-link" data-action="
 export function reportTone(e){
  if(e.phase==='merit'&&e.result?.growth){const growth=e.result.growth;return growth.after<growth.before?'concern':'notice';}
  if(e.phase==='incident'&&DOMESTIC_INCIDENTS[e.result?.incident?.code]?.relationDelta<0)return 'concern';
- if(e.result?.lost||e.result?.loss>0||e.category==='occupation'&&e.phase==='lost'||e.category==='battle'&&e.result?.winner!==null&&e.result?.winner!==e.faction)return 'concern';
+ if(e.result?.lost||e.result?.loss>0||e.category==='occupation'&&e.phase==='lost'||e.category==='battle'&&e.phase==='settled'&&e.result?.winner!=null&&e.result.winner!==e.faction)return 'concern';
  if(e.result?.reward)return 'reward';
  if(['discovered','project-resumed','loyalty-restored'].includes(e.phase))return 'notice';
  return ['budget-warning','failure','pause','cancel','offer-paused','loyalty-low','resigned','changed-side','DEAD','CAPTIVE','TRANSPORT_LOST'].includes(e.phase)||e.result?.lost?'concern':'notice';
@@ -56,7 +57,11 @@ export function outcomeReportData(s,e){
   for(const [key,label]of resources.slice(0,2)){
    number('报事时存'+label,b.stocks?.[key]);number(`未来${b.days}天预计${label}收入`,b.income?.[key]);number(`未来${b.days}天预计${label}支出`,b.costs?.[key]);number('已预留'+label,b.reserve?.[key]);
   }
- }else if(e.category==='battle'){
+ }else if(e.phase==='bandit-loot'&&r.banditLoot){
+  title='讨贼缴获';number('缴获金',r.banditLoot.gold,'金');number('缴获粮',r.banditLoot.grain,'粮');
+ }else if(e.phase==='bandit-delivery'){
+  title='战利品入库';number('实际入库金',r.gold,'金');number('实际入库粮',r.grain,'粮');
+ }else if(e.category==='battle'&&e.phase==='settled'){
   title=r.winner===null?'双方收兵':r.winner===e.faction?'本方获胜':'本方败退';
   for(const [key,label]of [['remaining','本方余兵'],[r.stats?.retainedWounded===undefined?'wounded':'retainedWounded',r.stats?.retainedWounded===undefined?'本方伤兵':'本方收回伤兵'],['killed','本方阵亡'],['initial','本方参战'],['escaped','本方逃散']])number(label,r.stats?.[key],'人');
  }else if(e.category==='occupation'){
@@ -121,15 +126,17 @@ function reportFactsMarkup(facts,compact=false){
 function reportContextMarkup(s,e){
  return `<dl class="report-context"><div><dt>日期</dt><dd>${esc(campaignDate(s,{day:e.day}))}</dd></div>${e.siteId?`<div><dt>地点</dt><dd>${esc(mapNode(s,e.siteId)?.name||'未知地点')}</dd></div>`:''}</dl>`;
 }
-function reportActions(s,e,detail=false){
+function reportActions(s,e,detail=false,battleId=e.result?.battleId){
  const ownCity=s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s),r=e.result||{};
  return (detail&&r.reward?.kind==='officer'?link('campaign-info-detail','查看武将',`data-kind="officer" data-id="${esc(r.reward.officerId)}"`):'')+
  (e.category==='diplomacy'&&e.phase==='pending'&&s.campaign.diplomacy.proposals.some(p=>p.id===r.proposalId&&p.status==='pending')?`<button class="button primary" data-action="diplomacy-review" data-proposal="${r.proposalId}">核阅方案</button>`:'')+
- (e.category==='battle'&&s.campaign.battles.some(b=>b.id===r.battleId&&b.settled)?link('campaign-replay','战场回放',`data-battle="${esc(r.battleId)}"`):'')+
+ (e.category==='battle'&&s.campaign.battles.some(b=>b.id===battleId&&b.settled)?link('campaign-replay','战场回放',`data-battle="${esc(battleId)}"`):'')+
  (ownCity&&(detail||!r.reward||r.reward.kind==='building')?link('campaign-info-detail','查看'+esc(mapNode(s,e.cityId).name),`data-kind="city" data-id="${esc(e.cityId)}"`):'');
 }
 export function activityReportMarkup(s,e){
  if(!e||e.faction!==playerFaction(s))return '<p class="muted">事项已结束</p>';
+ const battle=settledReportRecord(s,e);
+ if(battle)return battleDispatch(s,e,battle,true);
  const {title,facts}=outcomeReportData(s,e),names=(e.officerIds||[]).map(id=>OFFICER_BY_ID[id]?.name).filter(Boolean);
  const reward=e.result?.reward,person=reward?.kind==='officer'?`<dl class="reward-attributes">${attrs.map(([key,label])=>`<div><dt>${label}</dt><dd>${fmt(reward.stats[key])}</dd></div>`).join('')}</dl>${reward.traits.length?`<div class="reward-traits">${reward.traits.map(t=>link('ability-reference',esc(t.name),`data-kind="trait" data-id="${esc(t.id)}"`)).join('')}</div>`:''}`:'';
  return `<section class="activity-report-detail" data-activity-node="${esc(e.id)}"><h3>${esc(title)}</h3>${reportContextMarkup(s,e)}${person}${reportFactsMarkup(facts)}<p class="report-narrative">${reportText(e.text,names)}</p><div class="report-actions">${reward?.kind==='building'?link('reward-show-building','查看设施',`data-node="${esc(e.id)}"`):''}${reportActions(s,e,true)}</div></section>`;
@@ -151,7 +158,18 @@ function rewardBody(s,e){
  }
  return '';
 }
+function settledReportRecord(s,e){
+ if(e.category!=='battle'||e.faction!==playerFaction(s))return null;
+ const id=e.phase==='settled'?e.result?.battleId:e.result?.banditLoot?.battleId;
+ return id&&s.campaign.battles?.find(b=>b.id===id&&b.settled&&b.report);
+}
+function battleDispatch(s,e,battle,detail){
+ const actions=reportActions(s,e,detail,battle.id);
+ return `<article class="battle-dispatch" data-report-node="${esc(e.id)}">${reportContextMarkup(s,e)}${campaignReportMarkup(s,battle)}<div class="report-actions">${detail?'':link('activity-alert-record','查看事项 ↗',`data-node="${esc(e.id)}"`)}${actions}</div></article>`;
+}
 export function outcomeReportMarkup(s,e){
+ const battle=settledReportRecord(s,e);
+ if(battle)return battleDispatch(s,e,battle,false);
  const officer=OFFICER_BY_ID[e.officerId],name=officer?.name||'纪事',reward=e.result?.reward,body=rewardBody(s,e),data=outcomeReportData(s,e);
  const portrait=reward?.kind==='building'?`<svg class="reward-building-art" viewBox="-70 -105 140 130" role="img" aria-label="${esc(BUILDINGS[reward.buildingKey].name)}">${townSprite(reward.buildingKey,{width:130,id:e.id+'-reward'})}</svg>`:`<div class="report-portrait" ${officer?`data-art-portrait="${esc(e.officerId)}" data-art-scene="${reward?.kind==='officer'?'detail':reportArtScene(e)}"`:''}><span>${esc(name.slice(0,1))}</span></div>`;
  const original=`<p>${reportText(e.text,e.officerIds?.map(id=>OFFICER_BY_ID[id]?.name).filter(Boolean)|| (officer?[name]:[]))}</p>`+(e.phase==='loyalty-low'&&s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s)?link('domestic-direction-open','人才事务',`data-town="${esc(e.cityId)}" data-direction="talent"`):'');

@@ -8,20 +8,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T14:34:24.875Z",
-    "sourceHash": "d2264e7acfbae406281c6fded10e2e43850189b7903556efc0c84ab8519af59c"
+    "capturedAt": "2026-12-11T09:46:17.493Z",
+    "sourceHash": "aaaed9a614b7ffab0c72eb1f9a3cba9d482fdbd14c581adbcb9fa0a96c213e05"
   },
   "city-menu": {
-    "title": "城市委任、军事、人事与详情",
+    "title": "城市现役、预备、伤兵与城防耐久",
     "file": "images/player-actions/city-menu.webp",
-    "group": "appointments",
+    "group": "cityStats",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:56:43.104Z",
-    "sourceHash": "f1f20ddaf7f850af072bb534eb2010ade659e6715a253179c116a90bcde4921a"
+    "capturedAt": "2026-12-11T09:51:05.061Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "domestic": {
     "title": "城市委任的六个方向与岗位",
@@ -854,14 +854,14 @@
   "lobby": {
     "title": "游戏主菜单",
     "file": "images/player-actions/lobby.webp",
-    "group": "interface",
-    "sample": "首次进入游戏",
+    "group": "formationTrial",
+    "sample": "四兵种同一敌阵，第一场留枪护弓，第二场只将枪前置",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T14:34:15.607Z",
-    "sourceHash": "d2264e7acfbae406281c6fded10e2e43850189b7903556efc0c84ab8519af59c"
+    "capturedAt": "2026-12-11T10:01:17.368Z",
+    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
   },
   "scenarios": {
     "title": "普通模式剧本",
@@ -872,8 +872,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T14:34:16.102Z",
-    "sourceHash": "d2264e7acfbae406281c6fded10e2e43850189b7903556efc0c84ab8519af59c"
+    "capturedAt": "2026-12-11T09:46:09.841Z",
+    "sourceHash": "aaaed9a614b7ffab0c72eb1f9a3cba9d482fdbd14c581adbcb9fa0a96c213e05"
   },
   "faction": {
     "title": "选择曹操与可选首旬目标",
@@ -884,8 +884,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-07T14:22:30.513Z",
-    "sourceHash": "9c50ec7c31a01a1d9c9cf51d937ac84a4636095a2e482f15caa184073da04123"
+    "capturedAt": "2026-12-11T09:54:17.127Z",
+    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
   },
   "custom": {
     "title": "历史模板与自定义战役",
@@ -896,8 +896,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T14:34:18.442Z",
-    "sourceHash": "d2264e7acfbae406281c6fded10e2e43850189b7903556efc0c84ab8519af59c"
+    "capturedAt": "2026-12-11T09:46:12.194Z",
+    "sourceHash": "aaaed9a614b7ffab0c72eb1f9a3cba9d482fdbd14c581adbcb9fa0a96c213e05"
   },
   "custom-army": {
     "title": "自定义战役单军编制",
@@ -968,8 +968,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T14:34:29.328Z",
-    "sourceHash": "d2264e7acfbae406281c6fded10e2e43850189b7903556efc0c84ab8519af59c"
+    "capturedAt": "2026-12-11T09:46:22.313Z",
+    "sourceHash": "aaaed9a614b7ffab0c72eb1f9a3cba9d482fdbd14c581adbcb9fa0a96c213e05"
   },
   "council": {
     "title": "军议设置与底部后备席",
@@ -1226,14 +1226,14 @@
   "settings": {
     "title": "声音表现与存档设置",
     "file": "images/player-actions/settings.webp",
-    "group": "interface",
+    "group": "system",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T14:34:27.443Z",
-    "sourceHash": "d2264e7acfbae406281c6fded10e2e43850189b7903556efc0c84ab8519af59c"
+    "capturedAt": "2026-12-11T09:50:28.430Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "save-create": {
     "title": "命名并新建手动存档",
@@ -1244,8 +1244,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T18:11:25.362Z",
-    "sourceHash": "95fc7380a6dd97cab9113490a963d91d595226c52d7c16d4320aee471200a866"
+    "capturedAt": "2026-12-11T09:50:29.733Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "saves": {
     "title": "自动档手动档与读取",
@@ -1256,8 +1256,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T18:11:26.684Z",
-    "sourceHash": "95fc7380a6dd97cab9113490a963d91d595226c52d7c16d4320aee471200a866"
+    "capturedAt": "2026-12-11T09:50:30.430Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "save-overwrite": {
     "title": "覆盖指定存档前核对名称",
@@ -1268,8 +1268,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T18:11:27.177Z",
-    "sourceHash": "95fc7380a6dd97cab9113490a963d91d595226c52d7c16d4320aee471200a866"
+    "capturedAt": "2026-12-11T09:50:30.925Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "save-delete": {
     "title": "删除存档前确认",
@@ -1280,8 +1280,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T18:11:28.000Z",
-    "sourceHash": "95fc7380a6dd97cab9113490a963d91d595226c52d7c16d4320aee471200a866"
+    "capturedAt": "2026-12-11T09:50:31.716Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "city-interior": {
     "title": "近看城内建筑与施工",
@@ -1376,20 +1376,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:31:34.137Z",
-    "sourceHash": "8a2463d117e49e02d1994f2a2f80cf803f404dde5753c21041ae9b92eec9ee7a"
+    "capturedAt": "2026-12-11T09:50:33.034Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "guide": {
-    "title": "按需查看当前页面指引",
+    "title": "按需查看主界面与城市委任指引",
     "file": "images/player-actions/guide.webp",
-    "group": "system",
+    "group": "appointmentHelp",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:31:36.829Z",
-    "sourceHash": "8a2463d117e49e02d1994f2a2f80cf803f404dde5753c21041ae9b92eec9ee7a"
+    "capturedAt": "2026-12-11T09:53:31.214Z",
+    "sourceHash": "cc09386864333a6670a15ee6c52279dfd29cee1e4bdd4520e2fad163371c3f80"
   },
   "ending": {
     "title": "整局结果与地图回看",
@@ -1400,8 +1400,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-03T16:00:07.185Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-11T09:50:37.380Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "march-mode": {
     "title": "行军方式速度代价与确认",
@@ -1808,8 +1808,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:58:31.639Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:16.037Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-help-controls": {
     "title": "战场指引 · 操作",
@@ -1820,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:58:32.137Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:16.530Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-help-tactics": {
     "title": "战场指引 · 用兵",
@@ -1832,8 +1832,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:58:32.629Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:17.021Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1844,8 +1844,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:58:33.102Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:17.495Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-buffs": {
     "title": "悬停状态名直接查看效果、来源与剩余期限",
@@ -1856,8 +1856,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:58:35.589Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:20.244Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-buffs-landscape": {
     "title": "横屏点击状态名固定展开说明",
@@ -1868,8 +1868,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-01T16:58:36.157Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:20.809Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-help-first": {
     "title": "首次战斗自动显示操作入门与直接关闭入口",
@@ -1880,8 +1880,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:58:27.200Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:11.325Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-help-first-landscape": {
     "title": "手机横屏首次战斗指引",
@@ -1892,8 +1892,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-01T16:58:27.652Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:11.819Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-help-first-combat": {
     "title": "开战后的实战与状态指引",
@@ -1904,8 +1904,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:58:29.036Z",
-    "sourceHash": "3756828302efa623cdb7717250ab3d9a38e78b4eca181d1b164bee20cb36f0a1"
+    "capturedAt": "2026-12-11T09:58:13.193Z",
+    "sourceHash": "3b872e0d9a55c8bc7310ca86870c0390c13055c041be79b5d89d66ca6c4cf273"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",
@@ -2024,8 +2024,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:55:18.418Z",
-    "sourceHash": "f1f20ddaf7f850af072bb534eb2010ade659e6715a253179c116a90bcde4921a"
+    "capturedAt": "2026-12-11T09:51:06.255Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "domestic-landscape": {
     "title": "手机横屏选择六个委任方向",
@@ -2816,8 +2816,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T18:14:28.658Z",
-    "sourceHash": "8d25eef30c5a6eb17dd65845e5dd77ad9f00dffa367137c8cac4b38aaa6ebf0e"
+    "capturedAt": "2026-12-11T09:50:53.208Z",
+    "sourceHash": "0f02b5c029fec1d2473ed0e2aff5847e6a4a864506bafb5bc3ed1f6274282f7b"
   },
   "historical-resume": {
     "title": "战役列表显示最近战役的地图、进度与继续入口",
@@ -2828,8 +2828,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T18:14:25.620Z",
-    "sourceHash": "8d25eef30c5a6eb17dd65845e5dd77ad9f00dffa367137c8cac4b38aaa6ebf0e"
+    "capturedAt": "2026-12-11T09:50:51.012Z",
+    "sourceHash": "0f02b5c029fec1d2473ed0e2aff5847e6a4a864506bafb5bc3ed1f6274282f7b"
   },
   "save-unreadable-backup": {
     "title": "在读取列表备份无法读取的存档原件",
@@ -2840,8 +2840,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:18:51.462Z",
-    "sourceHash": "ccf069db15b05631ed3a4e091ab388fbc033f858fe07ee064a56fb262e4dca76"
+    "capturedAt": "2026-12-11T09:50:39.723Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "archive-export-selection": {
     "title": "在首页按剧本、势力和日期选择导出存档",
@@ -2852,8 +2852,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:31:48.462Z",
-    "sourceHash": "8a2463d117e49e02d1994f2a2f80cf803f404dde5753c21041ae9b92eec9ee7a"
+    "capturedAt": "2026-12-11T09:50:42.428Z",
+    "sourceHash": "b542ab7a2b7a31b4570015d7ef7eb55d11856e0371d1acf7a0ca5f80f1bd5d33"
   },
   "reinforcement-arrival": {
     "title": "普通模式当前战场收到援军，可进入军议或继续作战",
@@ -2972,8 +2972,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-07T14:21:41.112Z",
-    "sourceHash": "9c50ec7c31a01a1d9c9cf51d937ac84a4636095a2e482f15caa184073da04123"
+    "capturedAt": "2026-12-11T09:53:35.040Z",
+    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
   },
   "lesson-deploy": {
     "title": "合肥布阵与守城目标",
@@ -2984,11 +2984,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-07T14:21:43.511Z",
-    "sourceHash": "9c50ec7c31a01a1d9c9cf51d937ac84a4636095a2e482f15caa184073da04123"
+    "capturedAt": "2026-12-11T09:53:36.517Z",
+    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
   },
   "lesson-review": {
-    "title": "合肥七日战果、关键战况与下一战",
+    "title": "合肥七日战果、双方逐队贡献与下一战",
     "file": "images/player-actions/lesson-review.webp",
     "group": "lessons",
     "sample": "从历史战役目录进入合肥，以默认阵容和真实结算守城",
@@ -2996,8 +2996,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-07T14:22:26.040Z",
-    "sourceHash": "9c50ec7c31a01a1d9c9cf51d937ac84a4636095a2e482f15caa184073da04123"
+    "capturedAt": "2026-12-11T09:54:13.596Z",
+    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
   },
   "opening-scout": {
     "title": "官渡曹操的可选首旬侦察目标",
@@ -3008,8 +3008,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-07T14:22:35.609Z",
-    "sourceHash": "9c50ec7c31a01a1d9c9cf51d937ac84a4636095a2e482f15caa184073da04123"
+    "capturedAt": "2026-12-11T09:54:21.155Z",
+    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
   },
   "opening-scout-report": {
     "title": "带观察日期的沿途探报",
@@ -3020,8 +3020,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-07T14:23:00.769Z",
-    "sourceHash": "9c50ec7c31a01a1d9c9cf51d937ac84a4636095a2e482f15caa184073da04123"
+    "capturedAt": "2026-12-11T09:54:38.240Z",
+    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
   },
   "defense-roster-review": {
     "title": "临时编制核对：本场守军一队一千人",
@@ -3046,5 +3046,53 @@
     },
     "capturedAt": "2026-12-08T16:00:35.449Z",
     "sourceHash": "4367f3633a57f983e569d5f1ec5cb5c23c0b650bdb8c2b59e339963b42187221"
+  },
+  "trial-setup": {
+    "title": "枪兵与受护弓兵的部署",
+    "file": "images/player-actions/trial-setup.webp",
+    "group": "formationTrial",
+    "sample": "四兵种同一敌阵，第一场留枪护弓，第二场只将枪前置",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-11T10:01:18.104Z",
+    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
+  },
+  "trial-contact": {
+    "title": "双戟接战与守枪拦骑",
+    "file": "images/player-actions/trial-contact.webp",
+    "group": "formationTrial",
+    "sample": "四兵种同一敌阵，第一场留枪护弓，第二场只将枪前置",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-11T10:01:19.398Z",
+    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
+  },
+  "trial-compare": {
+    "title": "枪兵前置后的同敌阵对照",
+    "file": "images/player-actions/trial-compare.webp",
+    "group": "formationTrial",
+    "sample": "四兵种同一敌阵，第一场留枪护弓，第二场只将枪前置",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-11T10:01:21.537Z",
+    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
+  },
+  "trial-crossings": {
+    "title": "双弓混编在南北双桥面对四队枪戟",
+    "file": "images/player-actions/trial-crossings.webp",
+    "group": "formationTrial",
+    "sample": "四兵种同一敌阵，第一场留枪护弓，第二场只将枪前置",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-11T10:01:23.984Z",
+    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
   }
 }

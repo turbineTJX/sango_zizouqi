@@ -913,7 +913,14 @@ function archiveCampaignBattles(s){
   c.archive.sort((a,b)=>b.endedDay-a.endedDay||a.id.localeCompare(b.id));c.archive=c.archive.slice(0,100);
   c.battles=c.battles.filter(r=>!ids.has(r.id));if(ids.has(c.resumeId))c.resumeId=null;
 }
-export function readDailySnapshot(r,day){const snapshot=r.snapshots.find(x=>x.day===day);if(!snapshot)return null;const b=copy(snapshot.data);b.sides.forEach(side=>side.units=side.units.map(u=>restoreRecordedUnit(r.templates[u.id],u)));return b;}
+export function readDailySnapshot(r,day){
+ const snapshot=r.snapshots.find(x=>x.day===day);
+ if(!snapshot)return null;
+ const b=copy(snapshot.data);
+ // A foreign observation contains the current visible units in full.
+ if(snapshot.data!==r.battle)for(const side of b.sides)side.units=side.units.map(u=>restoreRecordedUnit(r.templates[u.id],u));
+ return b;
+}
 export function chooseEncounter(s,id,manual){
   if(s.campaign.allAI&&manual)return '全 AI 观战由 AI 指挥，请查看战役回放';
   const r=battleRecord(s,id);if(!r||r.settled||!r.awaiting)return '该遭遇已处理';

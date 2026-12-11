@@ -57,4 +57,9 @@ export function importantDomesticEvent(phase,key,result={}){
 }
 export const pendingDomesticAlerts=pendingActivityReports;
 export const acknowledgeDomesticAlerts=acknowledgeActivityReports;
-export function domesticAlertsMarkup(s,events){return `<div class="domestic-alert-list report-dispatches">${events.map(e=>outcomeReportMarkup(s,e)).join('')}</div>`;}
+export function domesticAlertsMarkup(s,events){
+ const settlements=new Set(events.filter(e=>e.phase==='settled'&&e.category==='battle').map(e=>e.result.battleId));
+ const visible=events.filter(e=>e.phase!=='bandit-loot'||!settlements.has(e.result?.banditLoot?.battleId)||
+  !s.campaign.battles.some(b=>b.id===e.result.banditLoot.battleId&&b.report?.banditLoot));
+ return `<div class="domestic-alert-list report-dispatches">${visible.map(e=>outcomeReportMarkup(s,e)).join('')}</div>`;
+}

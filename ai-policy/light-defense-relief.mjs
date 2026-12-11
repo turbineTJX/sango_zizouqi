@@ -13,12 +13,11 @@ import {intelligenceWorld} from '../strategic-vision.mjs';
 import {strategicArrivalDays,strategicPower,strategicTravelDays,safeStrategicTransportRoute,strategicDepartureError} from '../strategic-ai.mjs';
 import {findCampaignRoute} from '../strategic-campaign.mjs';
 import {roadDistance,roadCost,remainingMarchDays,threatenedTransportRoute} from '../strategic-movement.mjs';
-import {gateDurability} from '../building-durability.mjs';
 import {siegeDefensePlan} from '../siege-defense.mjs';
 import {basicRearStaff} from './faction-demand.mjs';
 import {friendlyArrivals} from './envoy-city-defense.mjs';
 import {projectDefenseMuster} from './local-defense-muster.mjs';
-import {macroDefenseThreats,requiredMacroDefensePower} from './macro-defense.mjs';
+import {macroDefenseThreats,requiredGarrisonPower} from './macro-defense.mjs';
 
 // Only officers already unladen when this planning call began qualify. City
 // consolidation during this review can hand a unit's wounded to the city pool.
@@ -35,7 +34,7 @@ export function assignCityRelief(s,c,ids,days){
  }else ai.supports.push({id:ai.nextSupportId++,faction:c.owner,kind:'city-relief',target:c.id,battleId:null,officerIds:ids,createdDay:day,lastNeededDay:day,deadline});
 }
 
-function committedAid(s,c,view){
+export function committedAid(s,c,view){
  const arrivals=friendlyArrivals(s,c).filter(a=>a.days>0);
  for(const q of s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&['march','expedition'].includes(q.kind)&&q.target===c.id)){
   const wait=Math.max(0,(q.notBeforeDay||0)-s.campaign.day,...(q.waits||[]).map(w=>assignmentFor(s,w.officerId)?.action?.remaining||0));
@@ -45,7 +44,7 @@ function committedAid(s,c,view){
    const t=a.travel,leg=q.reverse&&t?{...t,from:t.to,to:t.from,progress:roadDistance(view,t.from,t.to)-t.progress}:t;
    const from=leg?.to||a.location,force={...a,travel:leg,roadPolicy:q.policy};
    const route=q.route||findCampaignRoute(view,from,c.id,c.owner,q.policy);
-   if(route)arrivals.push({days:wait+remainingMarchDays(view,force)+strategicTravelDays(view,force,route,from),power:strategicPower(s,a)});
+   if(route)arrivals.push({days:wait+remainingMarchDays(view,force)+strategicTravelDays(view,force,route,from),power:strategicPower(s,a),officerIds:a.units.map(u=>u.id)});
    continue;
   }
   const from=s.cities.find(x=>x.id===q.cityId&&x.owner===c.owner);
@@ -54,7 +53,7 @@ function committedAid(s,c,view){
   const route=q.route||findCampaignRoute(view,from.id,c.id,c.owner,q.policy);
   if(!route?.length)continue;
   const force={...cityForce(from,{units,leader:q.leader,advisor:q.advisor}),roadPolicy:q.policy},days=wait+strategicTravelDays(view,force,route);
-  arrivals.push({days,power:strategicPower(s,force)});
+  arrivals.push({days,power:strategicPower(s,force),officerIds:q.officerIds});
  }
  return arrivals;
 }
@@ -111,15 +110,17 @@ function lightCandidates(s,c,view,eligible){
  return rows.sort((a,b)=>a.days-b.days||b.unit.leadership-a.unit.leadership||a.unit.id.localeCompare(b.unit.id));
 }
 
-export function dispatchLightDefense(s,c,threats,field,record,eligible){
- const view=intelligenceWorld(s,c.owner),walls=gateDurability(c).hp/6;
+// Without a dispatch request this is a read-only estimate of relief already
+// moving or under orders. Never spend against a projected reinforcement.
+function cityReliefCoverage(s,c,threats,field,dispatch){
+ const view=intelligenceWorld(s,c.owner);
  const waves=threats.map(t=>({day:strategicArrivalDays(view,t.army,c.id),power:t.power})).filter(t=>Number.isFinite(t.day)).sort((a,b)=>a.day-b.day);
  const aid=committedAid(s,c,view),coverage={waves,committed:aid.filter(a=>Number.isFinite(a.days)).reduce((n,a)=>n+a.power,0)};
  let enemy=0;
  for(const w of waves){
   enemy+=w.power;
   const timely=aid.filter(a=>a.days<w.day).reduce((n,a)=>n+a.power,0);
-  w.gap=Math.max(0,Math.max(1,requiredMacroDefensePower(enemy)-walls)-field-(c.garrison||0)-timely);
+  w.gap=Math.max(0,requiredGarrisonPower(c,enemy)-field-(c.garrison||0)-timely);
  }
  if(!c.manpower||!c.gold||besieged(s,c.id)||!waves.some(w=>w.gap>0))return coverage;
  const selected=[];
@@ -141,20 +142,26 @@ export function dispatchLightDefense(s,c,threats,field,record,eligible){
   if(diplomaticAssignment(s,o.unit.id)||pendingDomesticOrder(s,o.unit.id)||claims.some(r=>r.kind!=='support'||r.owner.kind!=='city-relief'||r.target!==c.id))continue;
   const days=remainingPersonnelDays(s,o);
   consider(o.unit,days,()=>{
-   if(!claims.length)assignCityRelief(s,c,[o.unit.id],days);
+   if(dispatch&&!claims.length)assignCityRelief(s,c,[o.unit.id],days);
    return true;
   });
  }
- if(!waves.some(w=>w.gap>0))return coverage;
- for(const {unit,days,command} of lightCandidates(s,c,view,eligible)){
+ if(!dispatch||!waves.some(w=>w.gap>0))return coverage;
+ for(const {unit,days,command} of lightCandidates(s,c,view,dispatch.eligible)){
   if(!waves.some(w=>w.gap>0))break;
   consider(unit,days,()=>{
    const result=requestFactionOrder(s,c.owner,command,'now');
    if(!result.applied)return false;
    assignCityRelief(s,c,[unit.id],days);
-   record(s,'city-force:'+command.cityId,'transfer',c.id,`调${unit.name}轻装赴${c.name}，到城后使用当地预备兵守城`);
+   dispatch.record(s,'city-force:'+command.cityId,'transfer',c.id,`调${unit.name}轻装赴${c.name}，到城后使用当地预备兵守城`);
    return true;
   });
  }
  return coverage;
+}
+export function committedCityRelief(s,c,threats,field){
+ return cityReliefCoverage(s,c,threats,field,null);
+}
+export function dispatchLightDefense(s,c,threats,field,record,eligible){
+ return cityReliefCoverage(s,c,threats,field,{record,eligible});
 }

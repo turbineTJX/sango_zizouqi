@@ -5,7 +5,7 @@ const freeze = value => {
 };
 
 export const RULES = freeze({
-  version: 6,
+  version: 7,
   budgetHours: 8,
   maximumCandidatesPerRound: 8,
   consecutiveRejectionsBeforeStop: 3,
@@ -36,7 +36,7 @@ export const RULES = freeze({
   // Curated starting search surface. New policy modules can be added freely.
   // Common rules, tests, datasets, evaluator and manifests remain protected.
   editableFiles: [
-    'strategic-ai.mjs', 'strategic-planner.mjs', 'strategic-policy.mjs',
+    'strategic-ai.mjs', 'strategic-planner.mjs', 'strategic-policy.mjs', 'strategic-opposition.mjs',
     'strategic-algorithm-defaults.mjs', 'strategic-algorithms.mjs',
     'strategic-scouting-ai.mjs', 'strategic-support-ai.mjs',
     'strategic-management-ai.mjs', 'strategic-staffing.mjs',

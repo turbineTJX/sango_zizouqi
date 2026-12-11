@@ -29,7 +29,7 @@ export function nationalLobby(resume,draft={},customDocuments=[]){
 function scenarioRow(s,current){
  const kind=s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编';
  return `<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"${current?' aria-current="true"':''}>
-  <time>${s.year} 年</time><strong>${esc(s.name)}</strong><span>${kind}</span><small>${esc(s.era)}</small><em>${esc(s.difficulty)}</em>
+  <time>${s.year} 年</time><strong>${esc(s.name)}</strong><span>${kind}</span>${s.customDocument?.description?`<small>${esc(s.customDocument.description)}</small>`:''}${s.difficulty==='推荐入门'?'<em>推荐入门</em>':''}
  </button>`;
 }
 export function bindScenarioPreviews(root){

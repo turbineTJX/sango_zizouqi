@@ -38,12 +38,12 @@ export function scoutLessonStage(s){
 export function scoutLessonMarkup(s){
  const stage=scoutLessonStage(s);
  if(!stage)return '';
- const messages={dispatch:'从许昌选一名武将，派斥候前往陈留。',queued:'侦察军令已排定，等待执行人出发。',outbound:'斥候正前往陈留，推进日期等待探报。',paused:'许昌正被围攻，侦察暂停。解围后斥候会继续前进。',lost:'许昌已经易主，收复后可重新安排侦察。',wait:'下旬筹划时可从许昌派出斥候。',report:'许昌派往陈留的斥候已完成侦察。'};
+ const messages={dispatch:'许昌待派斥候',queued:'等待出发',outbound:'斥候在途',paused:'许昌被围，侦察暂停',lost:'许昌已失守',wait:'下旬可从许昌派遣',report:'侦察完成'};
  const open=stage==='dispatch'?'<button data-action="scout-open" data-town="xuchang">安排侦察</button>':
   stage==='report'?'<button data-action="opening-scout-report">查看探报</button>':'';
  return `<aside class="opening-scout-lesson" aria-label="首旬目标"><strong>首旬目标 · 侦察陈留</strong><span>${messages[stage]}</span><div>${open}<button data-action="dismiss-scout-lesson">${stage==='report'?'结束目标':'跳过目标'}</button></div></aside>`;
 }
 export function scoutLessonReport(lesson,date){
  return `<p>${esc(date(lesson.day))} · 许昌至陈留侦察完成</p>${lesson.contacts.map(r=>
-  '<p>'+esc(r.name)+' · '+esc(date(r.day))+(r.troops===null?' · 已查勘':' · '+(r.kind==='bandit'?'守兵':'兵力')+' '+r.troops.toLocaleString('zh-CN')+' 人')+'</p>').join('')||'<p>沿途没有新的接触记录。</p>'}<p>结合沿途情报和许昌兵粮，决定下旬出征或继续整备。</p>`;
+  '<p>'+esc(r.name)+' · '+esc(date(r.day))+(r.troops===null?' · 已查勘':' · '+(r.kind==='bandit'?'守兵':'兵力')+' '+r.troops.toLocaleString('zh-CN')+' 人')+'</p>').join('')||'<p>沿途没有新的接触记录。</p>'}`;
 }

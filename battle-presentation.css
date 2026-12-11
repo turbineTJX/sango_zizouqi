@@ -533,11 +533,13 @@ body.battle-view{overflow:hidden}
   padding-inline: var(--ui-space-2); font-size: var(--ui-text-sm);
 }
 .lesson-unit-name { position: absolute; left: 50%; top: 46%; transform: translateX(-50%); padding-inline: var(--ui-space-1); background: var(--ui-panel-fill); color: var(--ui-text); font-size: var(--ui-text-sm); white-space: nowrap; pointer-events: none; }
+.lesson-instruction strong { white-space: nowrap; }
 .lesson-instruction button { pointer-events: auto; flex: none; color: var(--ui-accent); }
+.lesson-instruction button::after { content: ""; display: inline-block; width: .45em; height: .45em; margin: 0 .2em .2em .55em; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.lesson-instruction button[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
 .review-contributions { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); }
 .battle-review li { margin-block: var(--ui-space-1); }
 .battle-review { padding-block: var(--ui-space-2); }
-.lesson-debrief { color: var(--ui-accent); }
 
 .arena-page.battle-page {
   background: var(--ui-canvas-fill);

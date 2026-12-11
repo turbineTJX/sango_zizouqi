@@ -6,15 +6,71 @@ import {issueCommand,lockDeployment,stepBattle,validateSave,unitAttributes} from
 import {deployBattleUnit} from '../battle-deployment.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {hexDistance,sideCell} from '../hex-grid.mjs';
-import {hasStatus,setStatus,unitTactics,basicSupportTargets,TACTICS_BOOK} from '../tactics.mjs';
+import {hasStatus,setStatus,unitTactics,basicSupportTargets,TACTICS_BOOK,routeTo,openCell} from '../tactics.mjs';
 import {canStrikeFrom,interceptorsAt,meleeTargetPool} from '../engagement.mjs';
 import {deploymentBehaviorFor} from '../formation-behavior.mjs';
+import {planBattleRoute} from '../battle-path-planning.mjs';
 import {deploymentSupportModel,deploymentSupportOverlay} from '../deployment-support.mjs';
 import {currentBattle,readyCurrent,resumeCurrent} from './helpers/current-battle.mjs';
 const id=name=>OFFICER_CATALOG.find(u=>u.name===name).id;
 const own=[['周瑜','archer',5000],['王粲','archer',2000],['文聘','halberd',3000],['陈武','halberd',3000],['李典','spear',2500],['曹性','archer',2500]];
 const foe=[['张绣','cavalry',3000],['臧霸','cavalry',3000],['张任','spear',3000],['韩当','archer',3000],['严颜','archer',3000],['陈登','archer',3000]];
 const points=[[3,3],[2,3],[4,2],[4,4],[3,4],[2,5]];
+test('incoming fire and a nearby wounded attacker preserve the engagement until a real taunt or loss of target',()=>{
+ for(const side of [0,1]){
+  const {b,u,ally,target,rear}=currentBattle('rally','archer',{side,enemyTypes:['archer','archer']});
+  const cell=(x,y)=>sideCell({x,y},side);
+  Object.assign(u,cell(3,3));Object.assign(ally,cell(0,0));
+  Object.assign(target,cell(5,3));Object.assign(rear,cell(6,3));
+  for(const v of [u,ally,target,rear])setStatus(b,v,'root',30);
+  const shoot=()=>{
+   u.cooldown=0;stepBattle(b,{aiSides:[]});
+   return b.effects.filter(e=>e.from===u.id&&!e.skill&&e.damage>0).map(e=>e.to);
+  };
+  assert.deepEqual(shoot(),[target.id]);
+  Object.assign(rear,{...cell(4,2),hp:Math.floor(rear.maxHp/10),cooldown:0});
+  assert.deepEqual(shoot(),[target.id]);
+  assert.ok(b.effects.some(e=>e.from===rear.id&&e.to===u.id&&!e.skill&&e.damage>0));
+  assert.deepEqual(shoot(),[target.id]);
+  setStatus(b,u,'taunt',5,{sourceId:rear.id});assert.deepEqual(shoot(),[rear.id]);
+  setStatus(b,rear,'stasis',5);assert.deepEqual(shoot(),[target.id]);
+ }
+});
+test('ordinary advance and charge plan the same approach past an unobserved ambush on either side',()=>{
+ for(const side of [0,1]){
+  const {b,u,target,rear,ally}=currentBattle('rush','cavalry',{side,enemyTypes:['archer','archer']});
+  const cell=(x,y)=>sideCell({x,y},side);
+  Object.assign(u,cell(3,3));Object.assign(ally,cell(0,0));
+  Object.assign(target,cell(7,3));Object.assign(rear,cell(10,7));
+  const routes=()=>[planBattleRoute(b,u,target).route,routeTo(b,u,target,3)];
+  const before=routes(),blocker=before[0][1];assert.ok(blocker);
+  setStatus(b,rear,'stealth',12);Object.assign(rear,blocker);
+  assert.equal(openCell(b,blocker.x,blocker.y,u),false);
+  assert.deepEqual(routes(),before);
+  setStatus(b,u,'insight',8,{range:4});
+  for(const path of routes())assert.ok(!path?.some(p=>p.x===blocker.x&&p.y===blocker.y));
+ }
+});
+test('a paid charge meets a hidden blocker only when stepping into its real hex',()=>{
+ for(const side of [0,1]){
+  const x=currentBattle('rush','cavalry',{side,enemyTypes:['archer','archer']});
+  const {b,u,target,rear,ally}=x,cell=(col,row)=>sideCell({x:col,y:row},side);
+  Object.assign(u,cell(3,3));Object.assign(ally,cell(0,0));Object.assign(target,cell(7,3));
+  Object.assign(rear,cell(5,3));
+  setStatus(b,target,'root',20);setStatus(b,rear,'stun',20);setStatus(b,rear,'stealth',20);
+  readyCurrent(x,'rush');stepBattle(b,{aiSides:[]});
+  assert.equal(u.movementAim?.targetId,target.id);assert.ok(hasStatus(b,rear,'stealth'));
+  const copy=validateSave(structuredClone(x.state)),hp=target.hp;
+  while(u.movementAim){
+   stepBattle(b,{aiSides:[]});stepBattle(copy.battle,{aiSides:[]});
+   assert.ok(b.tick<20);assert.ok(hexDistance(u,rear)>0);
+  }
+  assert.equal(hexDistance(u,cell(4,3)),0);assert.equal(hasStatus(b,rear,'stealth'),false);
+  assert.equal(u.tacticCasts.rush,1);assert.equal(target.hp,hp);
+  assert.ok(b.effects.some(e=>e.from===u.id&&e.missed));
+  assert.deepEqual(copy.battle,b);
+ }
+});
 function scene(side=0,locked=true){
  const entry=([name,type,troops])=>({id:id(name),type,troops,level:10,retreatAt:null});
  const state=generateBattle({...defaultCustomBattle(),seed:719221,limit:480,mapId:'plain-open',events:[],shieldPercent:0,ownTroopBudget:18000,ownTeam:(side?foe:own).map(entry),enemyTeam:(side?own:foe).map(entry)});
@@ -55,6 +111,31 @@ test('intent support reaches its positional mage even when a frontliner is close
 test('a rear spear stays with its mage instead of joining the initial advance',()=>{
  const x=scene();pauseSkills(x.b);
  for(let i=0;i<8;i++){stepBattle(x.b,{aiSides:[]});assert.match(x.guard.action,/留守/);assert.ok(x.guard.x<=x.main.x);assert.ok(hexDistance(x.guard,x.main)<=2);}
+});
+test('a rear spear takes ordinary arrows in place and engages a rider entering its guard area',()=>{
+ for(const side of [0,1]){
+  const own=[['李典','spear'],['周瑜','archer']],foe=[['臧霸','cavalry'],['韩当','archer']];
+  const entries=team=>team.map(([name,type])=>({id:id(name),type,troops:3000,level:10,retreatAt:null}));
+  const {battle:b}=generateBattle({...defaultCustomBattle(),seed:79123,mapId:'plain-open',events:[],shieldPercent:0,
+   ownTeam:entries(side?foe:own),enemyTeam:entries(side?own:foe)});
+  const [guard,ward]=b.sides[side].units,[rider,bow]=b.sides[1-side].units;
+  const cell=(x,y)=>sideCell({x,y},side);
+  for(const [u,y] of [[guard,3],[ward,4]]){
+   const p=cell(3,y);assert.equal(deployBattleUnit(b,u.id,p.x,p.y,side),null);
+  }
+  assert.equal(lockDeployment(b),null);assert.equal(guard.deploymentBehavior.guardId,ward.id);
+  Object.assign(bow,cell(3,0));Object.assign(rider,cell(10,6));
+  pauseSkills(b);bow.cooldown=0;guard.moveProgress=.99;
+  for(const v of [ward,rider,bow])setStatus(b,v,'root',20);
+  stepBattle(b,{aiSides:[]});
+  assert.ok(b.effects.some(e=>e.from===bow.id&&e.to===guard.id&&!e.skill&&e.damage>0));
+  stepBattle(b,{aiSides:[]});
+  assert.equal(hexDistance(guard,cell(3,3)),0);assert.equal(guard.passiveState.targetId,null);
+  Object.assign(rider,cell(2,3));guard.cooldown=0;
+  stepBattle(b,{aiSides:[]});
+  assert.ok(b.effects.some(e=>e.from===guard.id&&e.to===rider.id&&!e.skill&&e.damage>0));
+  assert.equal(hexDistance(guard,ward),1);
+ }
 });
 test('a rear guard strikes an exposed rider before moving to engage another threat',()=>{
  const entry=(id,type)=>({id,type,troops:3000,level:5,retreatAt:null});

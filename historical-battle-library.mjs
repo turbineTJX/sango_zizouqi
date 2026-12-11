@@ -7,6 +7,7 @@ import {validateCustomBattle,customBattleTotals,customParticipants,customRoles} 
 import {terrainAreaPath,ENVIRONMENT_WIDTH,ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
 import {hexCenter} from './hex-grid.mjs';
 import {campaignLessons} from './campaign-lessons.mjs';
+import {battleDays} from './player-time.mjs';
 export {HISTORICAL_BATTLES};
 export function historicalBattleDraft(id){const b=HISTORICAL_BATTLES.find(b=>b.id===id);if(!b)throw Error('未知历史战役');return validateCustomBattle(structuredClone(b.draft));}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,7 +56,7 @@ export function historicalBattleLibrary(completed=[]){
      ${d.reinforcements.map(a=>`<section><b>${esc(a.name)}</b><p>${esc(a.side?h.enemyName:h.ownName)}</p><p>${esc(arrivalLabel(a,units,armies))}</p><p>${names(a.team)}</p></section>`).join('')}
      ${d.events.map(e=>`<p>${esc(battleEventSummary(e))}</p>`).join('')}
     </details>
-    <div class="history-course-actions"><p>${lesson.goal}</p><button class="button primary" data-action="begin-lesson" data-lesson="${h.id}" aria-label="进入${esc(h.name)}布阵">进入布阵</button><button class="text-button" data-action="historical-template" data-history="${h.id}" aria-label="调整${esc(h.name)}剧本">调整剧本</button></div>
+    <div class="history-course-actions">${d.holdUntil?`<p>守住城门 ${battleDays(d.holdUntil)} 天</p>`:''}<button class="button primary" data-action="begin-lesson" data-lesson="${h.id}" aria-label="进入${esc(h.name)}布阵">进入布阵</button><button class="text-button" data-action="historical-template" data-history="${h.id}" aria-label="调整${esc(h.name)}剧本">调整剧本</button></div>
    </div></article>`;
  }).join('');
  return `<section class="historical-library" aria-label="历史战役地图"><h1>历史战役</h1><div class="historical-map-grid">${cards}</div></section>`;

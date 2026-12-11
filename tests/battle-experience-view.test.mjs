@@ -1,9 +1,13 @@
+import {battleReportMarkup} from '../battle-report-view.mjs';
+import {emptyContribution} from '../progression.mjs';
+import {recordScenarioFrame,scenarioReplayRecord} from '../campaign-recording.mjs';
+import {replayFrame,replayLineupAt} from '../campaign-replay.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {lockDeployment,stepBattle,confirmReinforcementCouncil,validateSave,settleBattle} from '../engine.mjs';
-import {councilArrivals,reinforcementArrivalMarkup,reinforcementWaveText,appointmentResultMarkup,battleStrength,participationMarkup} from '../battle-experience-view.mjs';
+import {councilArrivals,reinforcementArrivalMarkup,reinforcementWaveText,appointmentResultMarkup,battleStrength} from '../battle-experience-view.mjs';
 import {historicalBattleDraft} from '../historical-battle-library.mjs';
 import {waveSummary} from '../battlefield.mjs';
 import {battleCouncilMarkup,battleReserveBenchMarkup} from '../battle-council.mjs';
@@ -77,7 +81,40 @@ test('battle strength separates pending reinforcements and saved results disting
  assert.equal(strength.pending,3000);assert.equal(strength.hp,strength.active+strength.reserve+strength.pending+strength.withdrawn);assert.equal(JSON.stringify(b),before);
  lockDeployment(b);for(let i=0;i<1000&&!b.result;i++)stepBattle(b);
  assert.ok(b.result);settleBattle(s);
- const unit=s.report.participation[0].find(u=>u.id==='person-246');assert.deepEqual(unit,{id:'person-246',name:OFFICER_BY_ID['person-246'].name,entered:false,arrived:false});
- assert.match(participationMarkup(s.report),/未抵达/);assert.deepEqual(validateSave(structuredClone(s)).report,s.report);
+ const unit=s.report.participation[0].find(u=>u.id==='person-246');assert.deepEqual(unit,{id:'person-246',name:OFFICER_BY_ID['person-246'].name,contribution:emptyContribution(),entered:false,arrived:false});
+ assert.match(battleReportMarkup(s.report),/周瑜<\/th>(<td>0<\/td>){7}/);assert.doesNotMatch(battleReportMarkup(s.report),/投入与后备|关键战况/);assert.deepEqual(validateSave(structuredClone(s)).report,s.report);
  const broken=structuredClone(s);broken.report.participation[0].find(u=>u.id===unit.id).entered=true;assert.throws(()=>validateSave(broken));
+});
+
+test('standalone playback seeks actual entries and exits after a save; the report retains every unit total',()=>{
+ const state=generateBattle(historicalBattleDraft('xiapi')),b=state.battle;
+ lockDeployment(b);recordScenarioFrame(state);
+ let resumed,firstExit;
+ while(!b.result){
+  const before=new Map(b.sides.flatMap(t=>t.units.map(u=>[u.id,u.status])));
+  stepBattle(b,{pauseForReinforcements:false});recordScenarioFrame(state);
+  if(!firstExit){
+   const unit=b.sides.flatMap(t=>t.units).find(u=>before.get(u.id)==='active'&&u.status==='defeated');
+   if(unit)firstExit={tick:b.tick,id:unit.id,name:unit.name};
+  }
+  if(b.tick===10)resumed=validateSave(structuredClone(state));
+ }
+ while(!resumed.battle.result){stepBattle(resumed.battle,{pauseForReinforcements:false});recordScenarioFrame(resumed);}
+ assert.deepEqual(resumed.testScenario.replay,state.testScenario.replay);
+ settleBattle(state);const saved=JSON.stringify(state),loaded=validateSave(JSON.parse(saved));
+ const record=scenarioReplayRecord(loaded),{tick,id,name}=firstExit;
+ const statusAt=i=>replayFrame(record,i).battle.sides.flatMap(t=>t.units).find(u=>u.id===id).status;
+ assert.equal(statusAt(tick),'defeated');assert.equal(statusAt(tick-1),'active');
+ assert.ok(replayLineupAt(record,tick).entries.some(e=>e.name===name&&e.action==='溃败'));
+ assert.ok(replayLineupAt(record,0).entries.every(e=>e.action==='首发'));
+ assert.ok(record.replay.frames.some((_,i)=>replayLineupAt(record,i)?.entries.some(e=>e.action==='上阵')));
+ const report=battleReportMarkup(loaded.report);
+ assert.equal((report.match(/<th scope="row">/g)||[]).length,4+b.sides.flatMap(t=>t.units).length);
+ for(const [side,team] of b.sides.entries())for(const u of team.units){
+  assert.deepEqual(loaded.report.participation[side].find(row=>row.id===u.id).contribution,u.contribution);
+ }
+ assert.doesNotMatch(report,/关键战况|补入战线/);assert.equal(JSON.stringify(loaded),saved);
+ const broken=structuredClone(loaded);broken.testScenario.replay.frames[1].tick=99;assert.throws(()=>validateSave(broken),/回放/);
+ delete loaded.testScenario.replay;for(const team of loaded.report.participation)for(const u of team)delete u.contribution;
+ assert.doesNotThrow(()=>validateSave(loaded));assert.equal(scenarioReplayRecord(loaded),null);
 });

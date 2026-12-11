@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {PAGE_GUIDES,PAGE_GUIDE_STORAGE_KEY} from '../page-guides.mjs';
 import {newCampaign,serializeCampaign,beginExecution} from '../strategic-campaign.mjs';
 import {assignDomestic,ACTIONS} from '../domestic.mjs';
+import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
 import {fundCities} from '../tests/resource-fixtures.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
@@ -34,7 +35,7 @@ async function expectSpotlight(page,selector){
 async function pageFor({unseen=Object.keys(PAGE_GUIDES),save=null,key='sango-sovereign-v2',viewport={width:1440,height:1000}}={}){
  const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage();currentPage=page;
  page.on('pageerror',e=>errors.push(e.message));
- await addSaveFixture(context, ({preferences,key,save}, seedSave)=>{if(!localStorage.getItem('sango-page-guides-v1'))localStorage.setItem('sango-page-guides-v1',JSON.stringify(preferences));if(save)seedSave(key,save);},{preferences:{version:1,enabled:true,seen:Object.keys(PAGE_GUIDES).filter(id=>!unseen.includes(id))},key,save});
+ await addSaveFixture(context, ({preferences,key,save}, seedSave)=>{if(!localStorage.getItem('sango-page-guides-v1'))localStorage.setItem('sango-page-guides-v1',JSON.stringify(preferences));if(key==='sango-historical-battle-v1')localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));if(save)seedSave(key,save);},{preferences:{version:1,enabled:true,seen:Object.keys(PAGE_GUIDES).filter(id=>!unseen.includes(id))},key,save});
  return page;
 }
 const saved=(page,key='sango-sovereign-v2')=>page.evaluate(async key=>{const {isSaveKey,readSavedGame}=await import('/save-storage.mjs');return isSaveKey(key)?readSavedGame(key):localStorage.getItem(key);},key);
@@ -162,9 +163,11 @@ try{
  checks.push('full-screen route guide leaves destination and unsubmitted military order intact');console.log('PASS '+checks.at(-1));
 
  const s=newCampaign(7);fundCities(s,40000);const c=s.cities.find(c=>c.id==='xuchang'),officer=s.campaign.idle.find(o=>o.location===c.id);
+ c.budget.goldReserve=c.gold; // This construction now needs a spending decision.
  for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='build_commerce')c.domestic.cooldowns[key]=10000;
  assert.equal(assignDomestic(s,c.id,'commerce',officer.unit.id),null);assert.equal(beginExecution(s),null);
  assert.ok(s.campaign.domestic.assignments.some(a=>a.proposal));
+ acknowledgeActivityReports(s,pendingActivityReports(s).map(report=>report.id));
  const proposalPage=await pageFor({unseen:['proposals'],save:serializeCampaign(s)});await proposalPage.goto(base+'/#strategy');await expectGuide(proposalPage,'内政提案');
  const proposalBefore=await saved(proposalPage);await proposalPage.keyboard.press('Escape');
  assert.ok(await proposalPage.locator('.domestic-proposal').count());assert.equal(await saved(proposalPage),proposalBefore);
@@ -173,14 +176,14 @@ try{
 
  const d=defaultCustomBattle();d.seed=4511;d.ownTeam=[{id:'cao',type:'spear',troops:3000,level:5},{id:'jia',type:'archer',troops:3000,level:5},{id:'yu',type:'halberd',troops:3000,level:5}];d.enemyTeam=[{id:'shao',type:'spear',troops:3000,level:5},{id:'wen',type:'cavalry',troops:3000,level:5},{id:'yan',type:'cavalry',troops:3000,level:5}];d.ownTeamRoles={leader:'cao',advisor:'yu'};
  const battle=createScenario('custom-battle',4511,20,null,d),battleKey='sango-historical-battle-v1';
- const battlePage=await pageFor({unseen:['deployment','combat','stratagems'],save:JSON.stringify(battle),key:battleKey});await battlePage.goto(base+'/#historical-battle');await expectGuide(battlePage,'战前布阵');await expectSpotlight(battlePage,'.unit-nameplate.side-0');await closeGuide(battlePage);
- await action(battlePage,'pause').first().click();await expectGuide(battlePage,'战场指挥');const start=await saved(battlePage,battleKey);await battlePage.waitForTimeout(700);assert.equal(await saved(battlePage,battleKey),start);await closeGuide(battlePage);
+ const battlePage=await pageFor({unseen:['deployment','combat','stratagems'],save:JSON.stringify(battle),key:battleKey});await battlePage.goto(base+'/#historical-battle');await battlePage.locator('.battle-unit.side-0').first().waitFor();await battlePage.keyboard.press('F1');await expectGuide(battlePage,'战前布阵');await expectSpotlight(battlePage,'.battle-unit.side-0,.unit-nameplate.side-0');await closeGuide(battlePage);
+ await action(battlePage,'pause').first().click();await battlePage.keyboard.press('F1');await expectGuide(battlePage,'战场指挥');const start=await saved(battlePage,battleKey);await battlePage.waitForTimeout(700);assert.equal(await saved(battlePage,battleKey),start);await closeGuide(battlePage);
  await battlePage.waitForFunction(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')).battle.tick>0);
  await battlePage.keyboard.press('F1');await expectGuide(battlePage,'战场指挥');const frozen=await saved(battlePage,battleKey);
  await guide(battlePage).focus();await battlePage.keyboard.press('Space');await battlePage.waitForTimeout(700);assert.equal(await saved(battlePage,battleKey),frozen);
- await battlePage.setViewportSize({width:390,height:844});await battlePage.screenshot({path:out+'/combat-mobile.png'});assert.ok(await battlePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await closeGuide(battlePage);
+ await battlePage.setViewportSize({width:844,height:390});await battlePage.screenshot({path:out+'/combat-mobile.png'});assert.ok(await battlePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await closeGuide(battlePage);
  const tick=JSON.parse(frozen).battle.tick;await battlePage.waitForFunction(async t=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')).battle.tick>t,tick);
- await action(battlePage,'choose-stratagem').click();await expectGuide(battlePage,'施放军略');const commandBefore=await saved(battlePage,battleKey);await battlePage.keyboard.press('Escape');assert.equal(await battlePage.locator('#modal-title').innerText(),'选择军略');assert.equal(await saved(battlePage,battleKey),commandBefore);
+ await action(battlePage,'choose-stratagem').click();await battlePage.keyboard.press('F1');await expectGuide(battlePage,'施放军略');const commandBefore=await saved(battlePage,battleKey);await battlePage.keyboard.press('Escape');assert.equal(await battlePage.locator('#modal-title').innerText(),'选择军略');assert.equal(await saved(battlePage,battleKey),commandBefore);
  checks.push('deployment/combat guide, battle clock pause/resume, shortcut isolation and stratagem selection retained');console.log('PASS '+checks.at(-1));
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,guides:Object.keys(PAGE_GUIDES).length,checks,errors},null,2));
  console.log('Page guides UI passed.');

@@ -1,3 +1,4 @@
+import {scenarioReplayRecord,validateCampaignRecording} from './campaign-recording.mjs';
 import {integerText} from './number-rules.mjs';
 import {battleStratagemProfile} from './stratagems.mjs';
 import {providerStratagemPoint} from './stratagem-area.mjs';
@@ -670,6 +671,7 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
     if(!reachable)ordered=null;
   }
   const pinned=interceptorsAt(b,unit);
+  const currentId=unit.passiveState?.targetId;
   const breakthrough=hasStatus(b,unit,'phase')||bondSwiftEffect(b,unit)||hasStatus(b,unit,'rapidAdvance');
   const flank=combatFamily(unit)==='cavalry'&&unit.deploymentBehavior?.flank;
   if(!forced&&!ordered&&!pinned.length&&(breakthrough||flank)){
@@ -678,7 +680,7 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
     const budget=flank?frontCost+FORMATION.flankDetour:Math.max(0,until-b.tick)*stats.move+(unit.moveProgress||0);
     const rear=enemies.filter(e=>!e.isDecoy&&isRear(e)&&(stats.move>0||inReach(e)))
       .map(target=>({target,...pathTo(target)})).filter(p=>p.route!==null&&(inReach(p.target)||p.cost<=budget))
-      .sort((a,c)=>a.cost-c.cost||distance(unit,a.target)-distance(unit,c.target)||a.target.id.localeCompare(c.target.id))[0]?.target;
+      .sort((a,c)=>Number(c.target.id===currentId&&inReach(c.target))-Number(a.target.id===currentId&&inReach(a.target))||a.cost-c.cost||distance(unit,a.target)-distance(unit,c.target)||a.target.id.localeCompare(c.target.id))[0]?.target;
     if(rear)return inRangeOnly&&!inReach(rear)?null:rear;
   }
   if(hasStatus(b,unit,'stealth')){
@@ -695,10 +697,17 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
   const chaseTarget=!focused&&(pursuitTarget(b,unit,enemies)||flankingTarget(b,unit,enemies));
   const chase=chaseTarget&&(unitAttributes(unit,b).move>0||inReach(chaseTarget))?chaseTarget:null;
   const finishers=pool.filter(t=>inReach(t)&&distance(unit,t)<=2&&t.hp/t.maxHp<=.1&&(t.type!=='building'||buildingValue(t)>0));
-  const current=pool.find(t=>t.id===unit.passiveState?.targetId&&inReach(t));
+  const current=pool.find(t=>t.id===currentId&&inReach(t));
   const screen=formationPeer(b,unit,'screen'),shared=screen&&pool.find(t=>t.id===screen.passiveState?.targetId&&inReach(t));
   const nearby=pool.filter(inReach);
-  let candidates=(forced?[forced]:!focused&&finishers.length?finishers:current?[current]:shared?[shared]:chase&&(!inRangeOnly||inReach(chase))?[chase]:nearby.length?nearby:pool).filter(t=>!inRangeOnly||inReach(t));
+  let candidates;
+  if(forced)candidates=[forced];
+  else if(current)candidates=[current];
+  else if(!focused&&finishers.length)candidates=finishers;
+  else if(shared)candidates=[shared];
+  else if(chase&&(!inRangeOnly||inReach(chase)))candidates=[chase];
+  else candidates=nearby.length?nearby:pool;
+  if(inRangeOnly)candidates=candidates.filter(inReach);
   if(structureBattle&&!forced){
     const militaryTarget=enemies.some(t=>(t.type!=='building'||buildingValue(t)>0)&&(stats.move>0||inReach(t))&&pathTo(t).route!==null);
     if(!militaryTarget&&stats.move>0){
@@ -769,10 +778,23 @@ function moveUnit(b, unit, target, retreat = false, supportRange = null, returni
 }
 function advanceRoute(b,u,route,label,target=null){
  const speed=unitAttributes(u,b).move;if(speed<=0){u.action='无法移动';return false;}
- const next=route[0];if(!next||!openCell(b,next.x,next.y,u)){u.action='路线受阻';return false;}
+ const next=route[0];if(!next)return false;
+ const blocked=!openCell(b,next.x,next.y,u);
+ const ambusher=blocked&&b.sides[1-u.side].units.find(v=>v.status==='active'&&v.hp>0&&v.x===next.x&&v.y===next.y&&hidden(b,v));
+ if(blocked&&!ambusher){
+  u.action='路线受阻';
+  if(u.movementAim)interruptMovement(b,u);
+  return false;
+ }
  const total=(u.moveProgress||0)+Math.min(FORMATION.maxMove,speed),steps=Math.floor(total+1e-9);
  u.moveProgress=Math.max(0,total-steps);
  if(!steps){u.action=label+' · 行进';return false;}
+ if(ambusher){
+  breakStealth(b,ambusher,'行军相遇');
+  u.action='路线受阻';
+  if(u.movementAim)interruptMovement(b,u);
+  return false;
+ }
  const from={x:u.x,y:u.y};u.x=next.x;u.y=next.y;moved(b,u,from,target);u.disengage=null;u.action=label;
  if(label!=='撤离')ambushContact(b,u);return true;
 }
@@ -1239,7 +1261,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     case 'gallop':{
       status(u,'ward',6,{percent:25});
       status(u,'phase',4);
-      const nearest=activeUnits(b,1-u.side).sort((a,c)=>distance(u,a)-distance(u,c)||a.id.localeCompare(c.id))[0];
+      const nearest=activeUnits(b,1-u.side).filter(e=>isTargetable(b,e)).sort((a,c)=>distance(u,a)-distance(u,c)||a.id.localeCompare(c.id))[0];
       if(nearest&&routeTo(b,u,nearest,14)?.length)status(u,'haste',6);
       signal(u,'奔袭 · 无视拦截');break;
     }
@@ -1273,7 +1295,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     }
     case 'protect': {
       status(target,'shield',8,{amount:boosted(target.maxHp*.12,target,'shield')});
-      const enemy=activeUnits(b,1-u.side).find(e=>distance(target,e)===1);
+      const enemy=activeUnits(b,1-u.side).find(e=>distance(target,e)===1&&isTargetable(b,e));
       const next=enemy?hexBeyond(target,enemy):null;
       if(enemy && !hasStatus(b,enemy,'phalanx') && openCell(b,next.x,next.y,enemy) && attempt(enemy,'knockback')) {
         const from={x:enemy.x,y:enemy.y};
@@ -1372,7 +1394,7 @@ function advanceMovementAim(b,u){
  if(movementInterrupted(b,u)){interruptMovement(b,u);return;}
  const contact=()=>target&&target.hp>0&&target.status==='active'&&isTargetable(b,target)&&distance(u,target)<=attackRange(b,u)&&canStrikeFrom(b,u,target)&&[a.point,...a.path.slice(a.index)].some(p=>p.x===target.x&&p.y===target.y);
  if(contact()){u.movementAim=null;finishTactic(b,u,s,target,{movement:true,origin:a.origin,path:a.path.slice(0,a.index)});return;}
- if(!openCell(b,a.path[a.index].x,a.path[a.index].y,u)||interceptorsAt(b,u).length){interruptMovement(b,u);return;}
+ if(interceptorsAt(b,u).length){interruptMovement(b,u);return;}
  if(!advanceRoute(b,u,a.path.slice(a.index),s.name+' · 推进',target))return;
  a.index++;
  if(a.index<a.path.length){u.action=s.name+' · 推进';return;}
@@ -1529,9 +1551,9 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
       continue;
     }
     const repairBuilding=unitTactics(unit).some(s=>s.effect==='repair')&&repairTarget(b,unit,Infinity);
-    if(repairBuilding&&unit.intent>=TACTICS_BOOK.camp.threshold&&(unit.skillReady.camp||0)<=b.tick&&distance(unit,repairBuilding)>2&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=1)){moveUnit(b,unit,repairBuilding,false,2);continue;}
+    if(repairBuilding&&unit.intent>=TACTICS_BOOK.camp.threshold&&(unit.skillReady.camp||0)<=b.tick&&distance(unit,repairBuilding)>2&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=1&&isTargetable(b,e))){moveUnit(b,unit,repairBuilding,false,2);continue;}
     const breachGate=gateTarget(b,unit);
-    if(breachGate&&combatFamily(unit)==='siege'&&unitTactics(unit).some(s=>s.id==='ram'&&tacticUsesLeft(unit,s)>0)&&unit.intent>=TACTICS_BOOK.ram.threshold&&(unit.skillReady.ram||0)<=b.tick&&!tauntTarget(b,unit,attackRange(b,unit))&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=2)&&distance(unit,breachGate)>2){moveUnit(b,unit,breachGate,false,2);continue;}
+    if(breachGate&&combatFamily(unit)==='siege'&&unitTactics(unit).some(s=>s.id==='ram'&&tacticUsesLeft(unit,s)>0)&&unit.intent>=TACTICS_BOOK.ram.threshold&&(unit.skillReady.ram||0)<=b.tick&&!tauntTarget(b,unit,attackRange(b,unit))&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=2&&isTargetable(b,e))&&distance(unit,breachGate)>2){moveUnit(b,unit,breachGate,false,2);continue;}
     const guard=!tauntTarget(b,unit,attackRange(b,unit))&&!interceptorsAt(b,unit).length&&formationGuardOrder(b,unit);
     if(guard){
       if(guard.target&&distance(unit,guard.target)<=attackRange(b,unit)&&canStrikeFrom(b,unit,guard.target)){
@@ -1644,7 +1666,7 @@ export function settleBattle(state) {
   log(state, `${city.name}之战${b.result.winner === 0 ? '告捷' : b.result.winner === 1 ? '失利' : '未分胜负'}，我军阵亡 ${stats[0].killed} 人，伤兵 ${stats[0].wounded} 人。`, b.result.winner === 0 ? 'good' : 'war');
   if(b.moments)state.report.moments=structuredClone(b.moments);
   if(state.testScenario)state.report.logs=structuredClone(b.logs);
-  if(state.testScenario)state.report.participation=b.sides.map(side=>side.units.map(u=>({id:u.id,name:u.name,entered:!!u.entryStatusesApplied,arrived:u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick})));
+  state.report.participation=b.sides.map(side=>side.units.map(u=>({id:u.id,name:u.name,contribution:{...u.contribution},entered:!!u.entryStatusesApplied,arrived:u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick})));
   if (b.siege) state.report.gate = { remaining:b.siege.gate.hp, initial:b.siege.gate.maxHp, side:b.siege.gate.side };
   preparePostbattleAppointments(state,b,[...context.attackingIds,...context.defenderIds]);
   state.battle = null;
@@ -2007,8 +2029,12 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
     else require(r.gate === undefined && r.reason !== '城门失守', '城门战报无效');
     for (const s of r.stats) { require(s && faction(s.faction)); for (const key of ['initial', 'remaining', 'wounded', 'killed']) require(number(s[key])); require(s.initial === s.remaining + s.wounded + s.killed); }
     require(validBattleMoments(r.moments,r.tick)&&(scenario?validBattleLogs(r.logs,r.tick):r.logs===undefined),'战后日志无效');
-    if(scenario)require(Array.isArray(r.participation)&&r.participation.length===2&&r.participation.every(team=>Array.isArray(team)&&team.length<=60&&new Set(team.map(u=>u.id)).size===team.length&&team.every(u=>Object.hasOwn(OFFICER_BY_ID,u.id)&&text(u.name,20)&&typeof u.entered==='boolean'&&typeof u.arrived==='boolean'&&(!u.entered||u.arrived))),'上阵战报无效');
+    if(scenario)require(Array.isArray(r.participation)&&r.participation.length===2&&r.participation.every(team=>Array.isArray(team)&&team.length<=60&&new Set(team.map(u=>u.id)).size===team.length&&team.every(u=>Object.hasOwn(OFFICER_BY_ID,u.id)&&text(u.name,20)&&(u.contribution===undefined||u.contribution&&Object.keys(emptyContribution()).every(key=>number(u.contribution[key])))&&typeof u.entered==='boolean'&&typeof u.arrived==='boolean'&&(!u.entered||u.arrived))),'上阵战报无效');
     require(Array.isArray(r.growth)&&r.growth.length<=(scenario?60:15)&&new Set(r.growth.map(g=>g?.id)).size===r.growth.length&&r.growth.every(g=>validMeritGrowth(g)&&Object.hasOwn(OFFICER_BY_ID,g.id)&&text(g.name,20)&&[0,1].includes(g.side)&&number(g.before,10)&&g.before>=1&&number(g.after,10)&&g.after>=1&&Number.isSafeInteger(g.gained)&&g.contribution&&Object.keys(emptyContribution()).every(key=>number(g.contribution[key]))&&number(g.score)&&number(g.award)&&Array.isArray(g.unlocked)&&g.unlocked.length<=100&&g.unlocked.every(s=>text(s,20))),'成长战报无效');
+  }
+  if(value.testScenario?.replay!==undefined){
+    require(value.battle||value.report,'独立战役回放缺少战局');
+    validateCampaignRecording(scenarioReplayRecord(value),require);
   }
   return value;
 }

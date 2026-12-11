@@ -21,6 +21,11 @@
   ],
   "groups": [
     {
+      "name": "四兵种布阵试玩",
+      "actions": ["四兵种布阵试玩"],
+      "sources": ["formation-trial.mjs", "formation-trial-view.mjs", "formation-trial.css", "hex-grid.mjs", "campaign-lobby.mjs", "data/design/battle-maps.mjs", "data/design/battle-terrain.mjs"]
+    },
+    {
       "name": "电脑版图文手册",
       "actions": [
         "查阅指引"
@@ -35,7 +40,7 @@
     {
       "name": "历史战役教学、战果与首旬目标",
       "actions": ["开始历史战役", "开始普通模式", "核阅战果"],
-      "sources": ["campaign-lessons.mjs", "battle-review.mjs", "opening-scout-lesson.mjs"]
+      "sources": ["campaign-lessons.mjs", "battle-report-view.mjs", "opening-scout-lesson.mjs"]
     },
     {
       "name": "地图与查询",

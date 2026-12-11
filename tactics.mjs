@@ -18,7 +18,7 @@ import {formationUnitView,deploymentBehaviorFor,formationPeer} from './formation
 import {mergeTreasureStatus} from './treasure-statuses.mjs';
 import {tacticPowerProfile,tacticPowerDescription,tacticPowerValue} from './tactic-power.mjs';
 import {terrainTacticDescription} from './terrain-rules.mjs';
-import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,isMelee} from './engagement.mjs';
+import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,isMelee,knownOccupiedCells} from './engagement.mjs';
 import {FAMOUS_OFFICERS,famousTacticId,famousTacticDescription} from './famous-officers.mjs';
 // Design table stores final combat parameters; no hidden second tuning pass.
 import {TACTIC_DESIGNS} from './data/design/tactics.mjs';
@@ -139,6 +139,7 @@ export function openCell(b,x,y,actor=null) {
 }
 export function routeTo(b,u,target,max=3,{range=1,charging=true,ignoreZoc=false,requireStrike=true}={}) {
   const inLine=defenseLine(b,u,target);
+  const occupied=knownOccupiedCells(b,u);
   const queue=[{x:u.x,y:u.y,path:[]}],seen=new Set([`${u.x},${u.y}`]);
   while(queue.length) {
     const p=queue.shift();
@@ -148,7 +149,7 @@ export function routeTo(b,u,target,max=3,{range=1,charging=true,ignoreZoc=false,
     for(const [x,y] of approachNeighbors(p,target,u.side)) {
       const key=`${x},${y}`;
       const inDefenseLine=inLine({x,y});
-      if(!seen.has(key)&&inDefenseLine&&openCell(b,x,y,u)) {seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]});}
+      if(!seen.has(key)&&inDefenseLine&&!occupied.has(key)&&canOccupy(b,u,x,y)) {seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]});}
     }
   }
   return null;

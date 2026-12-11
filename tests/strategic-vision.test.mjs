@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign,disbandCityUnits} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign,disbandCityUnits,readDailySnapshot} from './helpers/auto-domestic-campaign.mjs';
 import {scoutSelection,scoutingMarkup,scoutingReportMarkup} from '../scouting-view.mjs';
 import {mapTargetCandidates} from '../map-target-picker.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
@@ -235,8 +235,12 @@ test('foreign battle observations do not disclose unseen history or later outcom
  const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.owner==='cao');
  const r={id:'fog-battle',name:'观察战役',startedDay:1,settled:false,point:{x:home.x,y:home.y},battle:{tick:3,logs:[{text:'侦察前的秘密战况'}],sides:[{faction:'yuan',units:[]},{faction:'wu',units:[]}]},templates:{},snapshots:[{day:1,tick:0,data:{secret:true}}],report:null};
  r.replay={version:1,frames:[{tick:0,units:[['unseen-history']]}]};
+ r.battle.sides[0].units.push({id:'shao',name:'袁绍',hp:1200});
  s.campaign.battles.push(r);updateVision(s);const before=serializeCampaign(s),observed=intelligenceWorld(s).campaign.battles.find(b=>b.id===r.id);
  assert.equal(observed.replay,undefined,'foreign observations must not reveal prior recorded frames');
+ const snapshot=readDailySnapshot(observed,s.campaign.day);
+ assert.deepEqual(snapshot.sides,observed.battle.sides);snapshot.sides[0].units[0].hp=0;
+ assert.equal(r.battle.sides[0].units[0].hp,1200);
  assert.equal(observed.snapshots.length,1);assert.equal(observed.snapshots[0].data.secret,undefined);assert.deepEqual(observed.battle.logs,[]);assert.equal(serializeCampaign(s),before);
  assert.ok(!s.campaign.vision.factions.cao.battles.includes(r.id));
  r.point={x:2000,y:2000};r.settled=true;r.report={reason:'击溃',winner:0,growth:[],stats:[]};
