@@ -28,7 +28,34 @@ test('metropolis details show their actual members without duplicating counts on
 });
 import {factionFinance,cityFinanceMarkup,factionFinanceMarkup} from '../finance-view.mjs';
 import {cityBudget} from '../city-budget.mjs';
-import {serializeCampaign,validateCampaign,liveSoldiers} from '../strategic-campaign.mjs';
+import {serializeCampaign,validateCampaign,liveSoldiers,holdCampaignArmy} from '../strategic-campaign.mjs';
+test('army, unit and officer directories locate columns at gates and on the observed road even after a hold',()=>{
+ const s=newCampaign(203,'guandu-200');
+ const own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'town-4');
+ const from='town-45',to='town-46';
+ const directory=(type,query)=>campaignInfoMarkup(s,{type,scope:'all',query}).body.split('<tbody>')[1].split('</tbody>')[0];
+ const overview=army=>campaignInfoDetail(s,'army',army.id).sections.find(row=>row.id==='overview').html;
+ own.location=from;
+ for(const [type,id] of [['army',own.id],['unit',own.leader],['officer',own.leader]]){
+  assert.ok(directory(type,'潼关').includes(`data-id="${id}"`));
+ }
+ for(const army of [own,enemy])Object.assign(army,{location:from,travel:{from,to,road:'main',progress:1},route:[to],target:to,task:'出征'});
+ for(const type of ['army','unit','officer']){
+  const rows=directory(type,'函谷关');
+  for(const army of [own,enemy])assert.ok(rows.includes(`data-id="${type==='army'?army.id:army.leader}"`));
+  assert.match(rows,/>潼关 → 函谷关</);
+ }
+ assert.match(overview(enemy),/<dt>状态<\/dt><dd>行军中<\/dd>/);
+ assert.match(overview(enemy),/<dt>目的地<\/dt><dd>未知<\/dd>/);
+ assert.equal(holdCampaignArmy(s,own.id),null);
+ const row=directory('army',own.name);
+ assert.match(row,/>潼关 → 函谷关</);assert.match(row,/>驻守</);
+ assert.match(overview(own),/<dt>状态<\/dt><dd>驻守<\/dd>/);
+ assert.match(overview(own),/<dt>目的地<\/dt><dd>无<\/dd>/);
+ Object.assign(enemy,{location:'town-4',travel:null,route:[],target:null,task:'驻守'});
+ assert.ok(!directory('army','函谷关').includes(`data-id="${enemy.id}"`));
+ assert.equal(campaignInfoDetail(s,'army',enemy.id).sections.length,0);
+});
 test('all campaign information is read only and city units are not armies',()=>{
  const s=newCampaign(203,'guandu-200'),before=JSON.stringify(s),ix=campaignInfoIndex(s);
  assert.equal(ix.city.length,s.cities.length);assert.equal(ix.army.length,0);assert.ok(ix.unit.length>0);

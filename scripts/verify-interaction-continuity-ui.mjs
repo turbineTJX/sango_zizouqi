@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -17,7 +18,7 @@ try{
  page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});
  page.on('pageerror',e=>errors.push(e.message));
  const state=newCampaign(203,'guandu-200');
- await page.addInitScript(raw=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!sessionStorage.getItem('continuity-seeded')){localStorage.setItem('sango-sovereign-v2',raw);sessionStorage.setItem('continuity-seeded','1');}},serializeCampaign(state));
+ await addSaveFixture(page, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!sessionStorage.getItem('continuity-seeded')){seedSave('sango-sovereign-v2',raw);sessionStorage.setItem('continuity-seeded','1');}},serializeCampaign(state));
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
  if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').click();
  const action=id=>page.locator(`[data-action="${id}"]`),saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
@@ -27,7 +28,7 @@ try{
   await page.locator('#national-city-search').selectOption(city);
   await page.locator(`[data-action="map-city-commands"][data-group="${group}"]`).click();await page.locator(`.city-command-grid [data-task="${task}"]`).click();
  };
- await open('luoyang','personnel','transfer');await page.locator('[data-personnel-choice="person-195"]').check();await action('campaign-command-next').click();await chooseCommandTarget(page,'chenliu');
+ await open('luoyang','personnel','transfer');await page.locator('[data-personnel-choice]:enabled').first().check();await action('campaign-command-next').click();await chooseCommandTarget(page,'chenliu');
  const grain=page.locator('[data-transfer-cargo="grain"]');
  await grain.fill('47.5');assert.ok(await action('campaign-command-next').isDisabled(),'fractional cargo must disable Next while typing, before blur');
  assert.match(await page.locator('#command-readiness').innerText(),/整数/);

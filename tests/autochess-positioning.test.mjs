@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
-import {lockDeployment,stepBattle,validateSave,planBattleCouncilAI} from '../engine.mjs';
+import {lockDeployment,stepBattle,validateSave,planBattleCouncilAI,configureBattleTerrain} from '../engine.mjs';
 import {unitTactics,setStatus,TACTICS_BOOK,basicSupportTargets,famousTargets} from '../tactics.mjs';
 import {tacticHolder} from './helpers/current-battle.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
@@ -46,10 +46,19 @@ test('locked longbow ray damages three aligned troops but leaves an off-line tro
 test('a target leaving a locked area makes the tactic miss without refund or homing',()=>{
  const p=scene('longbow-shot','longbow',{enemies:1});launch(p,'longbow-shot');
  const aim=structuredClone(p.u.tacticAim),ready=p.u.skillReady['longbow-shot'],hp=p.foes[0].hp;
- Object.assign(p.foes[0],{x:8,y:6});settle(p);
+ Object.assign(p.foes[0],{x:8,y:6});
+ const resumed=validateSave(structuredClone(p.state));
+ while(p.u.tacticAim&&!p.b.result){
+  stepBattle(p.b,{aiSides:[]});stepBattle(resumed.battle,{aiSides:[]});
+ }
+ assert.deepEqual(resumed.battle,p.b);
  assert.equal(p.foes[0].hp,hp);assert.ok(p.b.effects.some(e=>e.from===p.u.id&&e.missed&&e.text==='落空'));
  assert.equal(p.u.skillReady['longbow-shot'],ready);assert.equal(p.u.tacticCasts['longbow-shot'],1);
- assert.deepEqual(p.b.effects.find(e=>e.missed).tacticGeometry.cells,aim.cells);resume(p);
+ assert.deepEqual(p.b.effects.find(e=>e.missed).tacticGeometry.cells,aim.cells);
+ const forged=structuredClone(p.state);
+ delete forged.battle.effects.find(e=>e.missed).tacticGeometry;
+ assert.throws(()=>validateSave(forged),/战法落空记录无效/);
+ resume(p);
 });
 test('a different enemy entering the locked ray can be hit while the original target escapes',()=>{
  const p=scene('longbow-shot','longbow',{enemies:2});Object.assign(p.foes[1],{x:8,y:6});launch(p,'longbow-shot');
@@ -122,9 +131,9 @@ test('a ray stops at real blocked terrain and does not turn toward extra targets
  const before=structuredClone(p.b),seed=p.b.seed;tacticShapeTargets(p.b,p.u,s,p.foes[0],p.foes,5);assert.deepEqual(p.b,before);assert.equal(p.b.seed,seed);
 });
 
-function reserveScene(){
+function reserveScene(mapId='plain-open'){
  const ids=OFFICER_CATALOG.filter(o=>o.id!=='cao').slice(0,14).map(o=>o.id),entry=id=>({id,type:'spear',troops:3000,level:10});
- const state=generateBattle({...defaultCustomBattle(),seed:92113,terrain:'land',mapId:'plain-open',events:[],ownTeam:ids.slice(0,8).map(entry),enemyTeam:ids.slice(8).map(entry)});
+ const state=generateBattle({...defaultCustomBattle(),seed:92113,terrain:'land',mapId,events:[],ownTeam:ids.slice(0,8).map(entry),enemyTeam:ids.slice(8).map(entry)});
  return {state,b:state.battle};
 }
 test('reserve entry preview and rejection do not change soldiers, order or an active troop',()=>{
@@ -147,6 +156,19 @@ test('a real retreat opens a slot and the next reserve enters at its saved posit
   if(blocked)assert.notDeepEqual({x:u.x,y:u.y},point);else assert.deepEqual({x:u.x,y:u.y},point);
   assert.deepEqual(u.reserveEntry,point);assert.equal(own.reduce((n,v)=>n+v.hp,0),troops);resume(p);
  }
+});
+test('changing terrain keeps legal reserve orders and clears only impassable entries',()=>{
+ const {state,b}=reserveScene(null),[shore,inland]=b.sides[0].units.filter(u=>u.status==='reserve');
+ const legal={x:1,y:0},flooded={x:1,y:3};
+ assert.equal(configureReserveEntry(b,shore.id,legal),null);
+ assert.equal(configureReserveEntry(b,inland.id,flooded),null);
+ const order=b.sides[0].units.map(u=>u.id);
+ assert.equal(configureBattleTerrain(b,'river'),null);
+ assert.equal(terrainAt(b,flooded.x,flooded.y),'water');
+ assert.deepEqual(shore.reserveEntry,legal);
+ assert.equal(inland.reserveEntry,null);
+ assert.deepEqual(b.sides[0].units.map(u=>u.id),order);
+ assert.deepEqual(validateSave(structuredClone(state)).battle,b);
 });
 test('AI reserve entry uses the shared legal operation and does not consult bond points or random state',()=>{
  for(const side of [0,1]){

@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile,readdir,readFile} from 'node:fs/promises';
 import {resolve,join,dirname} from 'node:path';
@@ -13,8 +14,8 @@ const errors=[],initial=serializeCampaign(newCampaign(7));let expected;
 async function launch(){const application=await _electron.launch({executablePath,env:environment,timeout:60000}),page=await application.firstWindow();page.on('pageerror',error=>errors.push(error.message));await page.locator('#app [data-action]').first().waitFor({timeout:60000});return {application,page};}
 let current;
 try{
- current=await launch();await current.application.context().addInitScript(raw=>{
-  if(!localStorage.getItem('native-verification-fixture')){localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem('native-verification-fixture','1');}
+ current=await launch();await addSaveFixture(current.application.context(), (raw, seedSave)=>{
+  if(!localStorage.getItem('native-verification-fixture')){localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',raw);localStorage.setItem('native-verification-fixture','1');}
  },initial);
  await current.page.goto('sango://game/#strategy');await current.page.reload();await current.page.locator('.sovereign-hud').waitFor({timeout:60000});
  assert.equal(await current.page.evaluate(()=>location.origin),'sango://game');

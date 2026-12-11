@@ -4,6 +4,7 @@ import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCam
 import {appendActivityNode,pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
 import {settleOfficerMerit} from '../campaign-merit.mjs';
 import {changeMerit,totalMerit,meritFloor} from '../progression.mjs';
+import {compactActivityState} from '../activity-retention.mjs';
 
 function fixture(){
  const s=newCampaign(81),c=s.cities.find(c=>c.id==='xuchang'),u=c.units[0];
@@ -18,12 +19,6 @@ test('a completed work upgrade is reported once, remains in the ledger, and ackn
  assert.deepEqual(pendingActivityReports(s).map(n=>n.id),[result.id]);assert.equal(serializeCampaign(s),before);
  acknowledgeActivityReports(s,[result.id]);assert.ok(merit.read&&result.read);assert.ok(s.campaign.activity.nodes.includes(merit));
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));assert.deepEqual(pendingActivityReports(copy),[]);
-});
-test('legacy receipts and unique ledger growth identify old upgrades; conflicting receipts remain visible',()=>{
- const {s,merit,result}=fixture();delete result.result.meritSourceId;
- assert.deepEqual(pendingActivityReports(s).map(n=>n.id),[result.id]);
- s.campaign.domestic.events=[{id:500,actionId:99}];assert.deepEqual(pendingActivityReports(s).map(n=>n.id),[result.id]);
- s.campaign.domestic.events[0].actionId=100;assert.ok(pendingActivityReports(s).includes(merit));
 });
 test('independent merit and non-important failed outcomes retain their upgrade report',()=>{
  const {s,c,u,merit,result}=fixture();
@@ -53,8 +48,19 @@ test('real daily cash work attaches its merit receipt to the outcome',()=>{
  }assert.ok(successes>0);
 });
 
-test('ambiguous historical ledger matches preserve both upgrade reports',()=>{
+test('unlinked upgrades stay visible even when their officer and date match',()=>{
  const {s,merit,result}=fixture();delete result.result.meritSourceId;
  appendActivityNode(s,{...merit,sourceId:'merit:domestic:100:1:'+merit.officerId});
  assert.ok(pendingActivityReports(s).includes(merit));
+});
+
+test('a completion and its linked upgrade stay quiet and compact together after the harvest expires',()=>{
+ const {s,c,u,merit,result}=fixture();
+ result.key='research';result.result.reward={kind:'technology',technologyId:'taxation'};
+ assert.deepEqual(pendingActivityReports(s),[]);
+ assert.ok(!merit.read&&!result.read);
+ assert.deepEqual(pendingActivityReports(validateCampaign(JSON.parse(serializeCampaign(s)))),[]);
+ s.campaign.day=81;s.turn=9;compactActivityState(s);
+ assert.ok(!s.campaign.activity.nodes.includes(result)&&!s.campaign.activity.nodes.includes(merit));
+ assert.equal(s.campaign.activity.meritTotals[c.owner][u.id].domestic,merit.result.growth.gained);
 });

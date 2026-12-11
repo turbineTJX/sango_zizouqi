@@ -7,6 +7,8 @@ import {troopCapacity} from '../troop-capacity.mjs';
 import {learnedTacticIds} from '../tactic-learning.mjs';
 import {validateSave,COMMAND_RESOURCE} from '../engine.mjs';
 import {sideBonds} from '../bonds.mjs';
+import {terrainAt} from '../battlefield.mjs';
+import {validFrontline} from '../army-trait-rules.mjs';
 
 test('historical perspectives preserve real rosters, commanders, map and defender goals',()=>{
  for(const c of PLAYER_CASES){
@@ -24,6 +26,10 @@ test('all proposed player formations use only original officers, real kits and e
  for(const c of PLAYER_CASES)for(const plan of CANDIDATES[c.id])for(const ratio of [1,c.pressure]){
   const draft=playerDraft(c.id,HIST_DEV_SEEDS[0]),state=historicalPlayerState(c.id,plan,HIST_DEV_SEEDS[0],{ratio,lock:false}),b=state.battle;
   assert.deepEqual(b.sides[0].units.map(u=>u.id).sort(),customSideEntries(draft,0).map(u=>u.id).sort());
+  const starters=b.sides[0].units.filter(u=>u.status==='active');
+  assert.deepEqual(starters.map(u=>u.id).sort(),[...plan.starters].sort());
+  assert.ok(validFrontline(b,0,starters));
+  if(plan.formation==='naval')assert.ok(starters.every(u=>u.equipment.ship&&terrainAt(b,u.x,u.y)==='water'));
   assert.equal(b.sides[0].units.reduce((n,u)=>n+u.hp,0),Math.round(customBattleTotals(draft,0).troops*ratio/100)*100);
   assert.equal(b.sides[1].units.reduce((n,u)=>n+u.hp,0),customBattleTotals(draft,1).troops);
   for(const u of b.sides.flatMap(s=>s.units)){assert.ok(u.initial>=1000&&u.initial<=troopCapacity(u));assert.deepEqual(u.tactics,learnedTacticIds(u));}

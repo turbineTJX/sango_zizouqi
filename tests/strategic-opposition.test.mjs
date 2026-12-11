@@ -1,3 +1,4 @@
+import {cityReportData} from '../city-military.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planningFront} from './helpers/strategic-planning.mjs';
@@ -26,13 +27,13 @@ function relief(f,{troops=6000,moving=false}={}){
  s.armies.push(a);return a;
 }
 
-test('paid emergency defense is estimated from observed gold reserves and quota without creating soldiers',()=>{
+test('paid emergency defense is estimated from observed gold and reserves without creating soldiers',()=>{
  const f=front(),{s,target,home}=f;target.units=[];target.gold=500;target.manpower=9000;
  const before=serializeCampaign(s),muster=estimatedEmergencyDefense(target),result=evaluateOffensive(s,proposal(f,home.units.slice(0,1)));
  assert.equal(muster.men,2000);assert.equal(result.opposition.emergencyMen,2000);
  assert.ok(result.estimatedLosses>0);assert.equal(result.accepted,false);assert.equal(serializeCampaign(s),before);
  for(const resource of ['gold','manpower']){const old=target[resource];target[resource]=0;assert.equal(estimatedEmergencyDefense(target).men,0);target[resource]=old;}
- target.drafted=3000;assert.equal(estimatedEmergencyDefense(target).men,0);
+ target.drafted=9000;assert.equal(estimatedEmergencyDefense(target).men,muster.men);
 });
 
 test('timely nearby field reinforcements raise defense losses and can veto a previously viable attack',()=>{
@@ -72,7 +73,7 @@ test('a known neutral objective includes a timely competing hostile force before
 
 test('opposition estimates cannot read hidden city resources officers secret orders or random outcomes',()=>{
  const f=front(),{s,target,rear}=f;target.x=500;rear.x=510;initializeVision(s);
- s.campaign.vision.factions.yuan.cities[target.id]={day:1,owner:'cao',data:structuredClone(target)};
+ s.campaign.vision.factions.yuan.cities[target.id]={day:1,owner:'cao',data:structuredClone(cityReportData(s,target))};
  const initial=offensiveFacts(s,proposal(f));
  target.gold=900000;target.manpower=900000;target.units.forEach(u=>u.troops*=8);rear.units.push(makeOfficer('gao',6000,0,3));
  s.campaign.idle.push({faction:'cao',location:target.id,unit:makeOfficer('person-72',0,0,3)});

@@ -1,4 +1,9 @@
 // Authoritative design data. Edit here; no generated overview edits.
+import {ECONOMY_RULES} from './economy-rules.mjs';
+const {income,wounded}=ECONOMY_RULES;
+const farmIncome=`每级增加${income.grain.perFarm}粮／旬`;
+const barracksIncome=`每级增加${income.manpower.perBarracks}预备兵／旬，全城每日多治${wounded.treatmentPlaces*wounded.perBarracks}名伤兵`;
+const clinicRecovery=`每级使全城每日多治${wounded.treatmentPlaces*wounded.perClinic}名伤兵，建成后可安排常规救治`;
 export const BUILDING_DESIGNS = {
   "commerce": {
     "name": "市场",
@@ -15,9 +20,9 @@ export const BUILDING_DESIGNS = {
     "direction": "agriculture",
     "cost": 500,
     "days": 10,
-    "description": "每级增加1200粮／旬",
+    "description": farmIncome,
     "projectName": "开垦农田",
-    "projectDescription": "每级增加 770 粮／旬",
+    "projectDescription": farmIncome,
     "durability": 1000
   },
   "granary": {
@@ -45,9 +50,9 @@ export const BUILDING_DESIGNS = {
     "direction": "military",
     "cost": 500,
     "days": 10,
-    "description": "预备兵收入+294／旬、征募额度+1000",
+    "description": barracksIncome,
     "projectName": "修建兵营",
-    "projectDescription": "每级增加 294 兵源／旬，提高整补额度",
+    "projectDescription": barracksIncome,
     "durability": 1000
   },
   "clinic": {
@@ -55,9 +60,9 @@ export const BUILDING_DESIGNS = {
     "direction": "technology",
     "cost": 500,
     "days": 10,
-    "description": "每级每队每日额外恢复6名真实伤兵",
+    "description": clinicRecovery,
     "projectName": "建设医馆",
-    "projectDescription": "每级每队每日额外恢复6名真实伤兵",
+    "projectDescription": clinicRecovery,
     "durability": 1000
   },
   "drill": {

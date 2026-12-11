@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -18,7 +19,7 @@ try{
  for(const mobile of [false,true]){
   const s=newCampaign(203,'guandu-200'),home='xuchang',target='runan',officer=scoutCandidates(s,home)[0].unit.id,city=s.cities.find(c=>c.id===home),trip=scoutJourney(s,home,scoutRoute(s,home,target)),gold=city.gold;
   const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:900},serviceWorkers:'block'});page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
-  await context.addInitScript(raw=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!sessionStorage.getItem('scout-once-seeded')){localStorage.setItem('sango-sovereign-v2',raw);sessionStorage.setItem('scout-once-seeded','1');}},serializeCampaign(s));
+  await addSaveFixture(context, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!sessionStorage.getItem('scout-once-seeded')){seedSave('sango-sovereign-v2',raw);sessionStorage.setItem('scout-once-seeded','1');}},serializeCampaign(s));
   await page.goto(base+'/#strategy');await page.locator('.national-world').waitFor();
   const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
   await page.locator('.world-commands [data-action="scout-open"]').click();await chooseAssignment(page,'#scout-city',home);await chooseAssignment(page,'#scout-officer',officer);await chooseAssignment(page,'#scout-target',target);
@@ -39,7 +40,7 @@ try{
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-completed.png`,fullPage:true});
   await context.close();
   const poor=newCampaign(203,'guandu-200');poor.cities.find(c=>c.id===home).gold=trip.gold-1;syncResourceTotals(poor);
-  const low=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:900},serviceWorkers:'block'});page=await low.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));await low.addInitScript(raw=>localStorage.setItem('sango-sovereign-v2',raw),serializeCampaign(poor));
+  const low=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:900},serviceWorkers:'block'});page=await low.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));await addSaveFixture(low, (raw, seedSave)=>seedSave('sango-sovereign-v2',raw),serializeCampaign(poor));
   await page.goto(base+'/#strategy');await page.locator('.national-world').waitFor();await page.locator('.world-commands [data-action="scout-open"]').click();await chooseAssignment(page,'#scout-city',home);await chooseAssignment(page,'#scout-officer',officer);await chooseAssignment(page,'#scout-target',target);assert.ok(await page.locator('[data-action="scout-dispatch"]').isDisabled());assert.match(await page.locator('#scout-readiness').innerText(),/本城金不足/);await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-insufficient.png`,fullPage:true});await low.close();
   console.log(`PASS ${mobile?'mobile':'desktop'} preview, paid dispatch, reload, actual arrival removes scout, officer release and insufficient funds`);
  }

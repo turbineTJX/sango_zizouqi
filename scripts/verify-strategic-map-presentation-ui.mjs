@@ -1,3 +1,4 @@
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {resumePlayerTime,pausePlayerTime} from './time-control-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -5,7 +6,6 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {newCampaign,launchExpedition,beginExecution,advanceCampaignDay,activeBattles,serializeCampaign} from '../tests/helpers/auto-domestic-campaign.mjs';
 import {fieldFromCity,approachFieldContact} from '../tests/helpers/field-campaign.mjs';
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {metropolitanCenter,metropolitanMembers} from '../metropolitan-areas.mjs';
 import {metropolitanSiteName} from '../city-classification.mjs';
 
@@ -23,7 +23,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);});
  browser=await chromium.launch({channel:'msedge',headless:true});
  page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>{localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(march));
+ await addSaveFixture(page, (save, seedSave)=>{seedSave('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(march));
  await page.goto('http://127.0.0.1:4327/#strategy');await page.locator('.national-world').waitFor();
  assert.equal(await page.locator('.sovereign-identity small').textContent(),'200年1月1日');
  assert.equal(await page.locator('#map-season,[data-map-view="in"],[data-map-view="out"],.strategy-notice').count(),0);

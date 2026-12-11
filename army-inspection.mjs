@@ -1,8 +1,8 @@
 import {integerText} from './number-rules.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {cityStaffStatus} from './domestic-feedback.mjs';
-import {intelligenceWorld,cityIntelligence,intelligenceLabel,cityVisible,armyVisionRadius} from './strategic-vision.mjs';
-import {cityMilitary} from './domestic.mjs';
+import {intelligenceWorld,armyVisionRadius} from './strategic-vision.mjs';
+import {cityInformation} from './information-display.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {unitAttributes} from './unit-stats.mjs';
 import {TROOPS,FACTIONS} from './engine.mjs';
@@ -21,9 +21,9 @@ export function unitVisualSummary(u){return `<section class="unit-visual-summary
 const summaryHeader=(name,faction)=>`<header><b>${esc(name)}</b></header><div class="hover-faction"><i style="background:${FACTIONS[faction]?.color}"></i><span>${esc(FACTIONS[faction]?.name)}</span></div>`;
 const summaryTable=rows=>`<table class="hover-ledger"><tbody>${rows.map(([label,value])=>`<tr><th scope="row">${esc(label)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table>`;
 export function cityHoverMarkup(s,c){
- s=intelligenceWorld(s);c=s.cities.find(x=>x.id===c.id);const i=cityIntelligence(s,c.id);
- if(!cityVisible(s,c.id))return summaryHeader(c.name,c.owner)+summaryTable([['情报',intelligenceLabel(s,c.id)],['兵粮',i.data?num(c.grain):'未确认'],['驻军',i.data?num(c.units.reduce((n,u)=>n+u.troops,0)):'未确认'],['城防',i.data?num(gateDurability(c).hp):'未确认']]);
- const m=cityMilitary(s,c),staff=cityStaffStatus(s,c),own=c.owner===playerFaction(s);
+ s=intelligenceWorld(s);c=s.cities.find(x=>x.id===c.id);const i=cityInformation(s,c.id),m=i.military;
+ if(!i.visible)return summaryHeader(c.name,c.owner)+summaryTable([['情报',i.label],['兵粮',i.data?num(c.grain):'未确认'],['驻军',m?num(m.troops):'未确认'],['城防',i.data?num(gateDurability(c).hp):'未确认']]);
+ const staff=cityStaffStatus(s,c),own=c.owner===playerFaction(s);
  return summaryHeader(c.name,c.owner)+summaryTable([
  ['太守',staff.governor?.name||'—'],['兵粮',num(Math.floor(c.grain))],['士兵',num(m.troops)],['预备',num(c.manpower)],['城防',num(gateDurability(c).hp)],
  ...(own?[['任职',staff.filled+'/'+staff.total],['空闲',staff.idle.length]]:[])

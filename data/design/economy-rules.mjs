@@ -1,6 +1,6 @@
 // Authoritative shared economy; players and AI use the same income and costs.
 export const ECONOMY_RULES = {
-  "wounded": {"treatmentPlaces": 6, "basePerPlace": 18, "perBarracks": 6, "perClinic": 6},
+  "wounded": {"treatmentPlaces": 6, "basePerPlace": 18, "perBarracks": 6, "perClinic": 12},
   // Opening headroom is local, so a large realm does not dilute every city.
   "opening": {
     "gold": {"large": 10000, "small": 5000},
@@ -64,12 +64,9 @@ export const ECONOMY_RULES = {
   },
   "capacity": {
     "armyFoodDays": 30,
-    "minimumUnitGrain": 900,
     "grainBase": 10000,
     "grainPerGranary": 10000,
-    "manpowerMax": 30000,
-    "recruitmentBase": 2000,
-    "recruitmentPerBarracks": 1000
+    "manpowerMax": 30000
   },
   "ai": {
     "foodReserveDays": 20,

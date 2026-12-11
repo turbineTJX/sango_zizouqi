@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
@@ -42,7 +43,7 @@ try{
  while(!fixture.battle.reinforcementCouncil&&!fixture.battle.result){before=structuredClone(fixture);stepBattle(fixture.battle);}
  assert.equal(fixture.battle.reinforcementCouncil,'pending');validateSave(before);
  const arrival=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});arrival.on('pageerror',e=>errors.push(e.message));
- await arrival.addInitScript(raw=>{if(!sessionStorage.getItem('conditional-arrival')){localStorage.setItem('sango-historical-battle-v1',raw);sessionStorage.setItem('conditional-arrival','1');}},JSON.stringify(before));
+ await addSaveFixture(arrival, (raw, seedSave)=>{if(!sessionStorage.getItem('conditional-arrival')){seedSave('sango-historical-battle-v1',raw);sessionStorage.setItem('conditional-arrival','1');}},JSON.stringify(before));
  await arrival.goto('http://127.0.0.1:4219/#historical-battle');await arrival.locator('[data-action="pause"]').first().click();
  await arrival.locator('[data-action="battle-reinforcement-council"]').click();assert.match(await arrival.locator('.battle-council').innerText(),/援军军议/);
  const getBattleSave=()=>arrival.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')));

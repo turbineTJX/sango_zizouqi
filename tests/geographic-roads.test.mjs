@@ -10,6 +10,9 @@ import {chosenRoad,roadCost,marchItinerary,validMapRoute} from '../strategic-mov
 import {geographicRoute,geographicRiverCrossings,GEOGRAPHIC_CORRIDORS} from '../scripts/audit-geographic-roads.mjs';
 import {newCampaign,findCampaignRoute,orderCampaignArmy,serializeCampaign,validateCampaign,advanceCampaignDay,beginExecution,activeBattles,chooseEncounter} from './helpers/auto-domestic-campaign.mjs';
 import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
+import {campaignCurrentStatus} from '../campaign-info-status.mjs';
+import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {newCommand,commandRoute,selectCommandPoint} from '../strategic-command.mjs';
 
 const world=nationalWorld('guandu-200');
 for(const [name,from,to,blocked] of GEOGRAPHIC_CORRIDORS)test(`${name}: blockade requires at least twice the road cost or makes the route unreachable`,()=>{
@@ -56,6 +59,58 @@ test('real water marching keeps the arrival port when a mid-river order changes 
  assert.ok(orderCampaignArmy(s,a.id,'town-23','auto',{path:['town-23']}));assert.equal(a.route[0],'town-71');
  const restored=validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(serializeCampaign(restored),serializeCampaign(s));
  const old=JSON.parse(serializeCampaign(s));old.campaign.version=64;assert.throws(()=>validateCampaign(old),/重新开始/);
+});
+test('an army missing ships stays on its departure bank and can march back by land next turn',()=>{
+ const s=newCampaign(617,'guandu-200'),home='town-9',port='town-60',across='town-71';
+ const unit=mapNode(s,home).units.find(u=>u.troops>0&&!u.equipment.ship);
+ assert.ok(unit);
+ assert.deepEqual(requestStrategicOrder(s,{kind:'expedition',cityId:home,officerIds:[unit.id],leader:unit.id,advisor:unit.id,target:across,route:[port,across]},'now'),{applied:true});
+ const armyId=s.armies.find(a=>a.units.some(u=>u.id===unit.id)).id;
+ const army=s.armies.find(a=>a.id===armyId);
+ for(let day=0;day<60;day++){
+  if(s.campaign.phase==='planning'){
+   if(army.task.includes('缺少船只'))break;
+   s.campaign.ai.lastPlanDay=s.campaign.day;
+   assert.equal(beginExecution(s),null);
+  }
+  assert.ok(advanceCampaignDay(s).dayEnded);
+ }
+ assert.equal(s.campaign.phase,'planning');
+ assert.match(army.task,/缺少船只/);
+ assert.equal(army.location,port);
+ assert.deepEqual(army.route,[across]);
+ assert.equal(army.travel,null);
+ const before=serializeCampaign(s),fields=Object.fromEntries(campaignCurrentStatus(s,'army',army));
+ assert.equal(fields['动向'],army.task);
+ assert.equal(fields['剩余行程'],'当前无法通行');
+ assert.equal(fields['位置'],mapNode(s,port).name);
+ assert.equal(serializeCampaign(s),before);
+
+ const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
+ for(const state of [s,restored]){
+  const draft=newCommand(state,'march',port,{armyId});
+  assert.equal(selectCommandPoint(state,draft,home),null);
+  assert.deepEqual(commandRoute(state,draft).route,[home]);
+  assert.deepEqual(requestStrategicOrder(state,{kind:'march',armyId,target:home,route:draft.route},'now'),{applied:true});
+  state.campaign.ai.lastPlanDay=state.campaign.day;
+  assert.equal(beginExecution(state),null);
+  assert.ok(advanceCampaignDay(state).dayEnded);
+  const moving=state.armies.find(a=>a.id===armyId);
+  assert.equal(moving.travel.from,port);
+  assert.equal(moving.travel.to,home);
+  assert.ok(moving.travel.progress>0);
+  const fields=Object.fromEntries(campaignCurrentStatus(state,'army',moving));
+  assert.equal(fields['动向'],'沿道路行军');
+  assert.match(fields['剩余行程'],/约 \d+ 天/);
+ }
+ assert.equal(serializeCampaign(s),serializeCampaign(restored));
+});
+test('a save cannot place an unequipped army on a water road',()=>{
+ const s=newCampaign(617,'guandu-200'),army=fieldFromCity(s,'town-9');
+ army.location='town-60';
+ assert.equal(orderCampaignArmy(s,army.id,'town-71'),null);
+ army.travel={from:army.location,to:'town-71',progress:0,road:'main'};
+ assert.throws(()=>validateCampaign(JSON.parse(serializeCampaign(s))),/行军位置/);
 });
 test('an enemy holding the landing port forces a real harbor battle before the army can reach land',()=>{
  const s=newCampaign(617,'guandu-200'),a=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye');

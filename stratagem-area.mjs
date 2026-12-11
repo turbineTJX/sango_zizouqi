@@ -7,15 +7,27 @@ import {STRATAGEMS,availableBattleCommanders,selectStratagemSource,battleStratag
 import {combinationHasEffect,combinationAiTarget} from './stratagem-combinations.mjs';
 import {unitAttributes} from './unit-stats.mjs';
 import {combatFamily} from './troop-equipment.mjs';
+import {recoverableWounded} from './tactics.mjs';
+import {statusFraction} from './tactic-power.mjs';
 
 // The preview and actual burn share the same budget, including enemies outside
 // the selected rectangle. This is raw damage before each victim's mitigation.
 export function firestormAmount(b,s,profile,side,target){
  const active=units=>units.filter(u=>u.status==='active'&&u.hp>0);
  const power=active(b.sides[side].units).reduce((sum,u)=>sum+unitAttributes(u,b).strategyPower,0);
- const count=active(b.sides[1-side].units).filter(u=>isTargetable(b,u)).length;
+ const count=active(b.sides[1-side].units).filter(u=>isTargetable(b,u)&&stratagemHasEffect(b,s,u,profile)).length;
  const amount=Math.max(0,Math.floor(power*(18/280)*profile.strength/Math.max(1,count)));
  return Math.floor(amount*(1+(combatFamily(target)==='ship'?(s.shipFireBonus||0):0)));
+}
+
+export function stratagemHealing(b,target,profile){
+ if(!profile)return 0;
+ const wounded=recoverableWounded(target);
+ const treatment=statusOn(b,target,'plague')?Math.max(0,1-statusFraction(target,'plague',.5)):1;
+ const cap=Math.floor(target.maxHp*profile.strength*treatment);
+ const amount=wounded*profile.woundedRecovery*treatment;
+ // A positive fraction can treat the last wounded soldier, within the hard cap.
+ return Math.min(wounded,cap,amount>0?Math.max(1,Math.round(amount)):0);
 }
 
 export const AREA_HEIGHT=HEX_GRID.height*2/Math.sqrt(3);
@@ -36,10 +48,13 @@ export function stratagemScopeText(s){
  if(r?.shape==='rectangle')return `矩形${r.width}×${r.height}格，可旋转`;
  return r?.shape==='battlefield'?'全战场 · 不分敌我':r?.shape==='reserve'?'已抵达后备部队':'全军效果';
 }
+export function stratagemAreaUnits(b,s,side=0){
+ return b.sides[s.side===1?1-side:side].units.filter(u=>u.status==='active'&&u.hp>0&&insideHexGrid(u.x,u.y)&&(!s.combination||!u.withdrawing)&&!statusOn(b,u,'stasis')&&(s.side!==1||isTargetable(b,u)));
+}
 export function stratagemAreaTargets(b,s,point,side=0){
  if(s.scope.anchor==='provider')point=providerStratagemPoint(b,s,side);
  if(!validStratagemPoint(point))return [];
- return b.sides[s.side===1?1-side:side].units.filter(u=>u.status==='active'&&u.hp>0&&(!s.combination||!u.withdrawing)&&!statusOn(b,u,'stasis')&&(s.side!==1||isTargetable(b,u))&&stratagemAreaContains(s,point,u));
+ return stratagemAreaUnits(b,s,side).filter(u=>stratagemAreaContains(s,point,u));
 }
 export const stratagemNeedsCleanse=(b,u)=>Object.keys(STATUS_DEFINITIONS).some(k=>k!=='hunger'&&['debuff','control','damage'].includes(STATUS_DEFINITIONS[k].tone)&&statusOn(b,u,k));
 export function stratagemHasEffect(b,s,u,profile=null){
@@ -50,11 +65,12 @@ export function stratagemHasEffect(b,s,u,profile=null){
  if(s.effect==='ambush')return !statusOn(b,u,'stealth');
  if(s.effect==='shield')return (u.statuses?.shield?.layers||[]).filter(l=>l.until>b.tick&&l.amount>0).reduce((n,l)=>n+l.amount,0)<u.maxHp;
  if(s.effect==='cleanse')return stratagemNeedsCleanse(b,u)||!statusOn(b,u,'resolve');
+ if(s.effect==='firestorm'&&(u.isDecoy||traitImmune(u,'burn')))return false;
  if(s.side===1&&statusOn(b,u,'magicImmune'))return false;
- if(s.side===1){const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name),source=selectStratagemSource(availableBattleCommanders(b.sides[1-u.side],b.tick),key);if(source&&bondBlocksEffect(b,u,source))return false;}
+ if(s.side===1){const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name),source=profile||selectStratagemSource(availableBattleCommanders(b.sides[1-u.side],b.tick),key);if(source&&bondBlocksEffect(b,u,source))return false;}
  if(s.effect==='stun')return !statusOn(b,u,'stun')&&!statusOn(b,u,'resolve')&&!traitImmune(u,'stun');
  if(s.zone)return zoneStatusChoices(b,s,u).length>0;
- if(s.effect==='heal')return u.hp<u.maxHp&&Math.floor(((u.battleDamage??u.initial-u.hp)-(u.battleDeserted||0))*.35)>(u.healed||0);
+ if(s.effect==='heal')return stratagemHealing(b,u,profile||battleStratagemProfile(b,'heal',u.side))>0;
  return true;
 }
 export function zoneStatusChoices(b,s,u){
@@ -65,7 +81,7 @@ export function zoneStatusChoices(b,s,u){
 // Useful unit count, never troop strength or damage prediction; ties keep stable order.
 export function chooseStratagemPoint(b,s,side){
  if(!isAreaStratagem(s))return null;
- const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name),profile=s.combination?battleStratagemProfile(b,key,side):null;
+ const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name),profile=s.combination||s.effect==='heal'?battleStratagemProfile(b,key,side):null;
  if(s.combination&&!profile)return null;
  const units=b.sides[s.side===1?1-side:side].units;
  const useful=units.filter(u=>u.status==='active'&&u.hp>0&&(!s.combination||!u.withdrawing)&&insideHexGrid(u.x,u.y)&&!statusOn(b,u,'stasis')&&(s.side!==1||isTargetable(b,u))&&stratagemHasEffect(b,s,u,profile)&&(!s.combination||combinationAiTarget(b,s,u))&&

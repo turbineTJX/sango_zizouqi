@@ -15,9 +15,13 @@ import {domesticStaffingLimit} from '../domestic-staffing.mjs';
 
 test('small cities, rich centers and large metropolises have different physical development ceilings',()=>{
  const s=newCampaign(417,'guandu-200'),city=id=>s.cities.find(c=>c.id===id);
+ const xuchang=city('xuchang'),outer=metropolitanMembers(s,xuchang).filter(n=>n.id!==xuchang.id);
+ assert.deepEqual(outer.map(n=>n.kind),['junction']);
  for(const key of ['commerce','farm','barracks']){
   assert.equal(buildingLimit(s,city('town-1'),key),2);
-  assert.equal(buildingLimit(s,city('xuchang'),key),12);
+  assert.equal(localBuildingLimit(s,xuchang,key,xuchang.id),6);
+  assert.equal(localBuildingLimit(s,xuchang,key,outer[0].id),2);
+  assert.equal(buildingLimit(s,xuchang,key),8);
   assert.equal(buildingLimit(s,city('town-31'),key),12);
  }
  const big=city('jinyang'),small=metropolitanMembers(s,big).find(n=>n.citySize==='small');

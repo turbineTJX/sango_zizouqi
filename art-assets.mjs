@@ -95,7 +95,6 @@ export const art={pack:{...builtin},_officers:{},generatedOfficers:new Map(),has
    const img=document.createElement('img');img.src=url;img.alt=el.getAttribute('aria-label')||'';img.loading='lazy';img.decoding='async';img.onerror=()=>img.remove();el.replaceChildren(img);
   }
   for(const [el] of this.cropFrames)if(!el.isConnected){this.cropObserver?.unobserve(el);this.cropFrames.delete(el);}
-  const lobby=root.querySelector('.mode-selection');if(lobby&&this.active&&this.pack.backgrounds.lobby){lobby.style.setProperty('--art-background',`url("${this.pack.backgrounds.lobby}")`);lobby.classList.add('has-art-background');}
   for(const el of root.querySelectorAll('[data-art-portrait]')){
    const scene=el.dataset.artScene||'roster',entry=this.resolvePortrait(el.dataset.artPortrait,scene),url=entry?.url,old=el.querySelector('img[data-officer-art]'),renderKey=url+'|'+scene+'|'+JSON.stringify(entry?.view);
    if(old?.dataset.renderKey===renderKey)continue;

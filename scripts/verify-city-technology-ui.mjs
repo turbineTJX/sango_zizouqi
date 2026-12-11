@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {completeTechnologyBuilding} from '../building-durability.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -16,7 +17,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'42
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>localStorage.setItem('sango-sovereign-v2',save),save);await page.goto('http://127.0.0.1:4238/#strategy');
+ await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),save);await page.goto('http://127.0.0.1:4238/#strategy');
  if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();
  await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();await page.locator('[data-action="map-quick-manage"][data-id="xuchang"]').click();
  await page.locator('[data-city-disclosure="xuchang:technology"]>summary').click();

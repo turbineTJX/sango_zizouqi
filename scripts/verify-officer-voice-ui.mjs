@@ -1,3 +1,4 @@
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -5,7 +6,6 @@ import {audioBrowser} from './audio-browser.mjs';
 import {newCampaign,serializeCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {assignDomestic,ACTIONS,decideDomesticProposal} from '../domestic.mjs';
 import {cityStaffStatus,pendingDomesticAlerts,acknowledgeDomesticAlerts} from '../domestic-feedback.mjs';
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {allOfficerVoiceLines} from '../officer-voice-lines.mjs';
 
 const host=await audioBrowser(4316),out=fileURLToPath(new URL('../.local/officer-voice-ui/',import.meta.url)),errors=[];
@@ -85,7 +85,7 @@ try{
  city.budget.goldReserve=reserve;
  acknowledgeDomesticAlerts(s,pendingDomesticAlerts(s).map(n=>n.id));
  const context=await host.browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'}),map=await context.newPage();
- await map.addInitScript(guide);await map.addInitScript(raw=>{if(!localStorage.getItem('voice-fixture-seeded')){localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem('voice-fixture-seeded','1');}},serializeCampaign(s));
+ await map.addInitScript(guide);await addSaveFixture(map, (raw, seedSave)=>{if(!localStorage.getItem('voice-fixture-seeded')){seedSave('sango-sovereign-v2',raw);localStorage.setItem('voice-fixture-seeded','1');}},serializeCampaign(s));
  await map.goto(host.url+'/#strategy');await map.locator('.domestic-proposal').first().waitFor();await instrument(map);
  await map.locator('[data-action="domestic-proposal-approve"]').first().click();await map.waitForFunction(()=>heardExpectedVoice('acknowledge'));
  assert.equal(decideDomesticProposal(s,assignment.proposal.id,true),null);

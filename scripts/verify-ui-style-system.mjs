@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 // Cross-page visual contract: readability, matching dialog chrome, viewport bounds
 // and unchanged saves. Screenshots are part of the review, not a replacement for it.
 import assert from 'node:assert/strict';
@@ -51,11 +52,14 @@ try{
  browser=await chromium.launch(existsSync(edge)?{executablePath:edge,headless:true}:{channel:'msedge',headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
  page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0})));
+ await page.addInitScript(gameOrigin=>{if(window===top&&location.origin===gameOrigin)localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));},origin);
  await page.goto(origin);await page.locator('.mode-selection').waitFor();
  await page.evaluate(async()=>{for(const src of ['/ui-materials/cloud-jade-frame.png','/ui-materials/ink-silk-panel.png']){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth)throw Error('Missing dialog artwork: '+src);}});
  await shot('01-lobby');
- await a('settings').click();await inspect('02-settings');await close();
+ const titleActions=await page.locator('.title-entry [data-action],.title-footer [data-action]').evaluateAll(items=>items.map(el=>el.dataset.action));
+ assert.deepEqual(titleActions,['strategy','campaign-lobby','officer-editor','scenario-editor','treasure-editor','load','exit-game']);
+ await a('settings').focus();await page.keyboard.press('Enter');await inspect('02-settings');await close();
+ assert.ok(await a('settings').evaluate(el=>el===document.activeElement),'Closing settings restores the title-screen keyboard focus');
  await a('strategy').click();await page.locator('.scenario-ribbon').first().waitFor();await page.waitForTimeout(600);await shot('03-scenarios');
  await a('lobby').click();await a('campaign-lobby').click();
  const contrast=await page.locator('.historical-map-card').first().evaluate(el=>{
@@ -67,7 +71,7 @@ try{
  await close();await shot('08-battle-landscape');
  await context.close();
  const campaign=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',hasTouch:true});
- await campaign.addInitScript(raw=>{localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(newCampaign(203,'guandu-200')));
+ await addSaveFixture(campaign, ({raw,origin}, seedSave)=>{if(window!==top||location.origin!==origin)return;seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},{raw:serializeCampaign(newCampaign(203,'guandu-200')),origin});
  page=await campaign.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/#strategy');await page.locator('.national-world').waitFor();await shot('09-map');
  const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));

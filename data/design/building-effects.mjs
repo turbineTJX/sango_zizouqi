@@ -1,4 +1,5 @@
 // 可编辑效果说明底稿；运行参数取 buildings.mjs。
+import {BUILDING_DESIGNS} from './buildings.mjs';
 export default {
   "schemaVersion": 1,
   "id": "building-effects",
@@ -19,7 +20,7 @@ export default {
       "id": "farm",
       "name": "农田",
       "parameters": {
-        "description": "每级增加1200粮／旬"
+        "description": BUILDING_DESIGNS.farm.description
       },
       "source": "strategic-campaign.mjs",
       "todo": "将说明拆成有单位的效果系数，逐项核对实际结算；费用和工期仍引用建筑表"
@@ -46,7 +47,7 @@ export default {
       "id": "barracks",
       "name": "兵营",
       "parameters": {
-        "description": "预备兵收入+294／旬、征募额度+1000"
+        "description": BUILDING_DESIGNS.barracks.description
       },
       "source": "strategic-campaign.mjs",
       "todo": "将说明拆成有单位的效果系数，逐项核对实际结算；费用和工期仍引用建筑表"
@@ -55,7 +56,7 @@ export default {
       "id": "clinic",
       "name": "医馆",
       "parameters": {
-        "description": "每级每队每日额外恢复6名真实伤兵"
+        "description": BUILDING_DESIGNS.clinic.description
       },
       "source": "strategic-campaign.mjs",
       "todo": "将说明拆成有单位的效果系数，逐项核对实际结算；费用和工期仍引用建筑表"

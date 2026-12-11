@@ -65,11 +65,15 @@ export function prepareMapCameraPreview(svg){
    const use=document.createElementNS(ns,'use');for(const attribute of node.attributes)if(attribute.name!=='href')use.setAttribute(attribute.name,attribute.value);use.setAttribute('href','#'+id);node.replaceWith(use);
   }
   if(disposed)return;
-  const source=new Image();source.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(copy));await source.decode();
-  const bitmap=typeof createImageBitmap==='function'?await createImageBitmap(source).catch(()=>null):null;
-  await idle();if(disposed){bitmap?.close();return;}
+  const source=new Image(),svgURL=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
   const canvas=document.createElement('canvas');canvas.width=canvas.height=2048;
-  canvas.getContext('2d').drawImage(bitmap||source,0,0,2048,2048);bitmap?.close();
+  let bitmap;
+  try{
+   source.src=svgURL;await source.decode();if(disposed)return;
+   bitmap=typeof createImageBitmap==='function'?await createImageBitmap(source).catch(()=>null):null;
+   await idle();if(disposed)return;
+   canvas.getContext('2d').drawImage(bitmap||source,0,0,2048,2048);
+  }finally{bitmap?.close();URL.revokeObjectURL(svgURL);}
   const blob=await new Promise(resolve=>canvas.toBlob(resolve));canvas.width=canvas.height=0;
   if(disposed||!blob)return;
   url=URL.createObjectURL(blob);const decoded=new Image();decoded.src=url;await decoded.decode();

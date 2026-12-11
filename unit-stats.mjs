@@ -7,6 +7,8 @@ import {terrainMoveFactor,unitTerrain,TERRAIN_NAMES} from './battlefield.mjs';
 // Shared, derived battle attributes. Never store a second mutable copy in saves.
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
+import {treasureInSlot} from './treasure-equipment.mjs';
+import {treasureDesign} from './data/design/treasures.mjs';
 import {FORMATION} from './combat-rules.mjs';
 export const TROOPS = structuredClone(TROOP_DESIGNS);
 export const isRear=u=>['archer','siege'].includes(combatFamily(u))&&TROOPS[combatType(u)].range>1;
@@ -23,12 +25,14 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  const t=TROOPS[combatType(u)],tick=b?.tick||0,side=b?.sides?.[u.side]||{};
  const on=k=>statusOn(b||{tick},u,k);
  const breakdown={},out={breakdown},passives=ignoreBonds?{}:passiveAttributes(b,u);
+ const weapon=treasureDesign(treasureInSlot(u,'weapon'),u);
  const soldiers=Math.max(0,u.hp??u.troops??0);
  const troopAttributes=new Set(['attack','martialPower','strategyPower','supportPower']);
  function stat(key,base,officer,source,mods=[]) {
    // Offense is the sum of current soldiers' contributions, shared by panel and combat.
    if(troopAttributes.has(key)){base=base/3000*soldiers;officer=officer/3000*soldiers;source+=`（现役 ${soldiers} 人）`;}
    mods=[...(passives[key]||[]),...mods];
+   if(weapon?.attribute===key)mods.push({label:weapon.name,factor:1+weapon.percent/100});
    let value=base+officer;for(const m of mods)value=m.add!==undefined?value+m.add:value*m.factor;
    value=Math.max(0,value);out[key]=value;breakdown[key]={base,officer,source,modifiers:mods,value};return value;
  }
@@ -64,7 +68,10 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  if(!u.formType&&u.equipment?.siege&&t.move>TROOPS[u.equipment.siege].move)move.push({label:'携带兵器',factor:TROOPS[u.equipment.siege].move/t.move});
  stat('move',t.move,0,'兵种决定',move);if(out.move>FORMATION.maxMove){breakdown.move.modifiers.push({label:'每回合逐格移动上限',factor:FORMATION.maxMove/out.move});out.move=FORMATION.maxMove;breakdown.move.value=out.move;}stat('range',t.range,0,'兵种决定',range);stat('siege',out.attack*t.siegeFactor,0,`${t.name}攻城系数 × ${Math.round(t.siegeFactor*100)}%（已计入基础）`);
  const intervalFactor=(on('attackSlow')?1+statusValue(u,'attackSlow','fraction'):1)*(1-Math.max(on('attackHaste')?statusValue(u,'attackHaste','fraction'):0,on('rapidAdvance')?statusValue(u,'rapidAdvance','attackFraction'):0));
- stat('attackSpeed',1000/(700*t.interval),0,'兵种攻击间隔 '+Math.round(t.interval*700)+' 毫秒',[{label:'攻速状态',factor:1/intervalFactor}]);out.attackInterval=t.interval*intervalFactor/(passives.attackSpeed||[]).reduce((n,m)=>n*(m.factor??1),1);out.minRange=t.minRange||0;
+ stat('attackSpeed',1000/(700*t.interval),0,'兵种攻击间隔 '+Math.round(t.interval*700)+' 毫秒',[{label:'攻速状态',factor:1/intervalFactor}]);
+ const speedFactors=(passives.attackSpeed||[]).reduce((factor,m)=>factor*(m.factor??1),1);
+ const weaponSpeed=weapon?.attribute==='attackSpeed'?1+weapon.percent/100:1;
+ out.attackInterval=t.interval*intervalFactor/(speedFactors*weaponSpeed);out.minRange=t.minRange||0;
  stat('discipline',t.discipline,politics*.8,'政治 × 80%',discipline);
  stat('martialPower',80,(u.force||0)*2,'武力 × 2',martial);
  stat('strategyPower',80,(u.intellect||0)*2,'智力 × 2',strategy);

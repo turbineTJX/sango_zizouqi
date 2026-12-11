@@ -57,6 +57,20 @@ test('full Valor blocks real attacks on both sides only with at least a 25 point
  }
 });
 
+test('immune shots still let an attacker close the 25-intent Valor gap before a later hit',()=>{
+ for(const side of [0,1]){
+  const x=scene(full,side);x.enemy.cooldown=0;
+  const shots=[];
+  for(let i=0;i<6;i++){
+   stepBattle(x.b,{aiSides:[]});
+   const hit=x.b.effects.find(e=>e.from===x.enemy.id&&e.to===x.u.id&&!e.skill);
+   if(hit)shots.push({tick:x.b.tick,attackerIntent:x.enemy.intent,landed:hit.damage>0});
+  }
+  assert.deepEqual(shots,[{tick:1,attackerIntent:63,landed:false},{tick:4,attackerIntent:66,landed:false},{tick:6,attackerIntent:69,landed:true}]);
+  assert.doesNotThrow(()=>validateSave(structuredClone(x.state)));
+ }
+});
+
 test('Valor damage amplification affects actual basic and ongoing damage without increasing unit stats',()=>{
  for(const names of [['吕布'],['吕布','赵云','典韦'],full]){
   const x=scene(names);x.u.cooldown=0;const baseline=structuredClone(x.state);

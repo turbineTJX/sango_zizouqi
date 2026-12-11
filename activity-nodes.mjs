@@ -6,6 +6,7 @@ import {playerFaction} from './player-faction.mjs';
 import {validMeritGrowth,PROGRESSION} from './progression.mjs';
 import {activityBySource} from './activity-query-index.mjs';
 import {governorApprover} from './city-governance.mjs';
+import {validGrainTradeReceipt} from './grain-trade-receipts.mjs';
 
 // Factual outcomes live in the daily ledger. Reports only select these nodes.
 export function appendActivityNode(s,{sourceId,category,phase,faction,officerId=null,officerIds=[],cityId=null,siteId=cityId,key=null,text,result={}}){
@@ -16,7 +17,11 @@ export function appendActivityNode(s,{sourceId,category,phase,faction,officerId=
  const sequence=ledger.nextSequence++,node={id:'activity:'+sequence,sourceId,sequence,day:s.campaign.day,category,phase,faction:faction||'neutral',officerId,officerIds:[...new Set([officerId,...officerIds].filter(Boolean))],cityId,siteId,key,text,result:structuredClone(result),read:false};
  ledger.nodes.push(node);return node;
 }
+function harvestCompletion(n){
+ return n.category==='domestic'&&n.phase==='complete'&&['building','technology'].includes(n.result?.reward?.kind);
+}
 export function importantActivityNode(n){
+ if(harvestCompletion(n))return false;
  // Stamp delegation when the outcome happens, so toggling it cannot hide old
  // reports or make completed ordinary work interrupt again after a reload.
  if(n.result?.governorApprover){
@@ -43,20 +48,14 @@ export function importantActivityNode(n){
  if(n.category==='talent')return ['discovered','signed','loyalty-low','resigned','changed-side','offer-paused','project-closed','displaced'].includes(n.phase);
  const kind=ACTIONS[n.key]?.kind,r=n.result;
  if(['hire','persuade'].includes(kind)&&['complete','failure'].includes(n.phase)&&!r?.leveled)return false;
- return ['budget-warning','event','pause','order-cancel','cancel'].includes(n.phase)||n.phase==='failure'&&['build','rescue'].includes(kind)||n.phase==='complete'&&(kind==='build'||kind==='research'&&r?.reward?.kind==='technology'||kind==='rescue'&&r.changed||r.leveled);
+ return ['budget-warning','event','pause','order-cancel','cancel'].includes(n.phase)||n.phase==='failure'&&['build','rescue'].includes(kind)||n.phase==='complete'&&(kind==='rescue'&&r.changed||r.leveled);
 }
 // Keep both ledger entries, but show the outcome that already includes the same upgrade.
 function reportedMeritPairs(s){
- const nodes=s.campaign?.activity?.nodes||[],bySource=new Map(nodes.map(n=>[n.sourceId,n])),events=new Map((s.campaign?.domestic?.events||[]).map(e=>['domestic:'+e.id,e])),pairs=new Map();
- const signature=n=>JSON.stringify([n.faction,n.officerId,n.day,n.cityId,n.result.growth]),legacyMerits=new Map(),legacyOutcomes=new Map();
+ const nodes=s.campaign.activity.nodes,bySource=new Map(nodes.map(n=>[n.sourceId,n])),pairs=new Map();
  for(const n of nodes){
-  const merit=n.phase==='merit'&&n.sourceId.startsWith('merit:domestic:'),outcome=n.category==='domestic'&&['complete','failure'].includes(n.phase)&&n.result?.leveled&&importantActivityNode(n);
-  if(!merit&&!outcome)continue;const index=merit?legacyMerits:legacyOutcomes,key=signature(n);index.set(key,[...(index.get(key)||[]),n]);
- }
- for(const n of nodes){
-  if(n.category!=='domestic'||!['complete','failure'].includes(n.phase)||!n.result?.leveled||!importantActivityNode(n))continue;
-  // Older saves can recover the exact work identity from the existing event receipt.
-  const e=events.get(n.sourceId),source=n.result.meritSourceId||(e?.actionId!=null?`merit:domestic:${e.actionId}:${n.day}:${n.officerId}`:null),matches=legacyMerits.get(signature(n))||[],m=source?bySource.get(source):matches.length===1&&legacyOutcomes.get(signature(n))?.length===1?matches[0]:null;
+  if(n.category!=='domestic'||!['complete','failure'].includes(n.phase)||!n.result.leveled||!(harvestCompletion(n)||importantActivityNode(n)))continue;
+  const m=bySource.get(n.result.meritSourceId);
   if(m?.phase==='merit'&&m.faction===n.faction&&m.officerId===n.officerId&&m.day===n.day&&m.cityId===n.cityId&&JSON.stringify(m.result.growth)===JSON.stringify(n.result.growth))pairs.set(n.id,m.id);
  }
  return pairs;
@@ -83,6 +82,7 @@ export function validateActivityNodes(s,fail){
   fail((n.officerId===null||!!OFFICER_BY_ID[n.officerId])&&Array.isArray(n.officerIds)&&n.officerIds.every(id=>!!OFFICER_BY_ID[id])&&new Set(n.officerIds).size===n.officerIds.length&&(n.officerId===null||n.officerIds.includes(n.officerId))&&[n.cityId,n.siteId].every(id=>id===null||!!mapNode(s,id))&&(n.key===null||!!ACTIONS[n.key]));
   const resourceKeys=['gold','grain','manpower'],resources=(r,signed=false)=>r&&Object.keys(r).sort().join(',')==='gold,grain,manpower'&&resourceKeys.every(k=>Number.isFinite(r[k])&&(signed||r[k]>=0)),r=n.result,reward=r.reward;
   if(r.resourceCredit)fail(resources(r.resourceCredit),'运营入库记录无效');
+  fail(validGrainTradeReceipt(n),'粮食交易回执与实收或费用不符');
   if(n.category==='occupation'&&r.resources){const receipt=r.resources;fail(['before','retained','lost'].every(key=>resources(receipt[key])&&resourceKeys.every(k=>Number.isSafeInteger(receipt[key][k])))&&resourceKeys.every(k=>receipt.before[k]===receipt.retained[k]+receipt.lost[k]),'占领资源交接记录无效');}
   if(n.phase==='merit'){
    fail(validMeritGrowth(r.growth)&&r.leveled===(r.growth.before!==r.growth.after),'功绩结算记录无效');

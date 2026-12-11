@@ -1,4 +1,4 @@
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -29,7 +29,7 @@ try{
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}assert.equal(serverError,'');
  const s=fixture(false),expected=s.campaign.domestic.incidents.events;assert.equal(expected[0].code,'marketAbuse');
  await context.addInitScript(key=>localStorage.setItem(key,JSON.stringify({version:1,enabled:false,seen:[]})),PAGE_GUIDE_STORAGE_KEY);
- await context.addInitScript(raw=>{if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);},serializeCampaign(s));await page.goto(base+'/#strategy');await page.locator('.sovereign-hud').waitFor();
+ await addSaveFixture(context, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);},serializeCampaign(s));await page.goto(base+'/#strategy');await page.locator('.sovereign-hud').waitFor();
  const card=page.locator('[data-report-node]').filter({hasText:'强夺市货'});await card.waitFor();assert.match(await card.innerText(),/荀彧.+夏侯惇强夺/);assert.doesNotMatch(await card.innerText(),/%|概率|undefined/);assert.match(await card.innerText(),/预备兵减少800.+友好度下降12/);
  await page.screenshot({animations:'disabled',path:out+'/cross-domain-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({animations:'disabled',path:out+'/cross-domain-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await card.locator('[data-action="activity-alert-record"]').click();await page.locator('.officer-activity-ledger').waitFor();assert.equal((await saved()).campaign.day,2);await action('close').last().click();await card.waitFor();

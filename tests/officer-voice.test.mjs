@@ -107,7 +107,7 @@ test('hidden speakers, hidden targets, decoys and ongoing effects stay silent; m
 test('strategic speech waits for a new important player report to be presented; routine scouting stays silent',()=>{
  const s=newCampaign(41,'guandu-200','cao'),r=new StrategicVoiceReader(),id=s.campaign.idle.find(o=>o.faction==='cao').unit.id;
  assert.deepEqual(r.read(s),[]);
- const add=(sourceId,faction='cao',category='domestic',phase='complete')=>appendActivityNode(s,{sourceId,category,phase,faction,officerId:id,cityId:'xuchang',key:category==='domestic'?Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='build'):null,text:'事项完成'});
+ const add=(sourceId,faction='cao',category='domestic',phase='complete')=>appendActivityNode(s,{sourceId,category,phase,faction,officerId:id,cityId:'xuchang',key:category==='domestic'?Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='rescue'):null,text:'事项完成',result:{changed:true}});
  const scout=add('voice-scout','cao','personnel','SCOUT_INTEL');assert.deepEqual(r.read(s,{reportIds:[scout.id]}),[]);
  const own=add('voice-own'),enemy=add('voice-enemy','yuan');const before=JSON.stringify(s);
  assert.deepEqual(r.read(s),[],'new ledger entries alone must not start speech');
@@ -137,6 +137,8 @@ test('report batches speak once and do not queue unseen, read or routine complet
  const read=add('already-read','talent','signed');r.read(s);read.read=true;assert.deepEqual(r.read(s,{reportIds:[read.id]}),[]);
  const routine=add('routine','domestic','complete',Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='cash'));
  assert.deepEqual(r.read(s,{reportIds:[routine.id]}),[]);
+ const facility=appendActivityNode(s,{sourceId:'facility',category:'domestic',phase:'complete',key:'build_commerce',faction:'cao',officerId:id,cityId:'xuchang',text:'市场完工',result:{reward:{kind:'building',buildingKey:'commerce'}}});
+ assert.deepEqual(r.read(s,{reportIds:[facility.id]}),[]);
  const unseen=add('unseen-before-background','talent','signed');r.read(s);r.read(s,{audible:false});assert.deepEqual(r.read(s,{reportIds:[unseen.id]}),[]);
 });
 

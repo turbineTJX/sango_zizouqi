@@ -17,11 +17,12 @@ test('short medical work has an early result, but no second ordinary action befo
  const summary=summarizeWork([r],ECONOMY_RULES.value)[1].commands[0];
  assert.equal(summary.perActiveDay,summary.perCalendarDay*2);
 });
-test('medical valuation records real saved replacement costs without creating reserve inventory',()=>{
+test('medical valuation counts recovered reserves once regardless of their original equipment',()=>{
  const spear=directWorkTrial(9001,60,'heal'),cavalry=directWorkTrial(9001,60,'heal',{patientType:'cavalry'});
- assert.equal(spear.healed,cavalry.healed);assert.equal(spear.delta.manpower,0);
- assert.equal(cavalry.avoidedReplacement.gold,spear.avoidedReplacement.gold*2);
- assert.ok(workValue(cavalry,ECONOMY_RULES.value)>workValue(spear,ECONOMY_RULES.value));
+ assert.equal(spear.healed,cavalry.healed);assert.ok(spear.healed>0);
+ assert.equal(spear.delta.manpower,spear.healed);
+ assert.deepEqual(cavalry.delta,spear.delta);
+ assert.equal(workValue(spear,ECONOMY_RULES.value),spear.healed*ECONOMY_RULES.value.manpower-30-200*ECONOMY_RULES.value.grain);
 });
 test('actual grain buying and selling retain a cash spread independently of demand valuation',()=>{
  const samples=collectWorkSamples(VALIDATION_SEEDS.slice(0,8),['buy','sell']),quotes=tradeQuoteRange(samples);

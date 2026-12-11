@@ -14,6 +14,7 @@ import {scoutCandidates,scoutTargets,dispatchScout,recallScout,advanceScouting} 
 import {createScenario} from './helpers/scenarios.mjs';
 import {setStatus,hasStatus} from '../tactics.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
+import {grainCapacity,syncResourceTotals} from '../city-resources.mjs';
 import {stratagemAiFixture,militaryResource} from './helpers/stratagem-ai.mjs';
 import {chooseStratagemPoint} from '../stratagem-area.mjs';
 import {STRATAGEMS} from '../stratagems.mjs';
@@ -103,4 +104,27 @@ test('actual ordinary failures deduct merit and can downgrade, while partial res
   validateCampaign(JSON.parse(serializeCampaign(s)));
  }
  assert.ok(failure&&partial);
+});
+
+for(const key of ['recruit','urgent'])test(`${key} replenishment earns merit for actual soldiers relative to a full assignment`,()=>{
+ const def=ACTIONS[key];
+ for(const missing of [1,def.value/2,def.value]){
+  const s=newCampaign(4),c=s.cities.find(t=>t.id==='xuchang');
+  // Leave a single recipient in Xuchang so each order has exactly the specified need.
+  s.cities.find(t=>t.id==='chenliu').units.push(...c.units.splice(1));
+  const recipient=c.units[0],worker=s.campaign.idle.find(o=>o.location===c.id&&o.faction===c.owner).unit;
+  recipient.wounded=0;recipient.troops=troopCapacity(recipient)-missing;
+  c.manpower=20000;c.grain=grainCapacity(c);c.gold=3000;syncResourceTotals(s);
+  for(const [other,action] of Object.entries(ACTIONS))if(action.direction==='military'&&other!==key)c.domestic.cooldowns[other]=1000;
+  const troops=recipient.troops,merit=totalMerit(worker);
+  assert.equal(assignDomestic(s,c.id,'military',worker.id),null);beginExecution(s);
+  const order=s.campaign.domestic.assignments.find(a=>a.officerId===worker.id).action;
+  assert.equal(order.recruitMode,'replenish');assert.equal(order.amount,missing);
+  for(let d=0;d<def.days;d++)advanceCampaignDay(s);
+  const report=s.campaign.activity.nodes.find(n=>n.officerId===worker.id&&n.key===key&&n.phase==='complete');
+  assert.equal(report.result.actual,missing);assert.equal(recipient.troops-troops,missing);
+  const expected=Math.round(def.days*6*missing/def.value);
+  assert.equal(report.result.earned,expected);assert.equal(totalMerit(worker)-merit,expected);
+  validateCampaign(JSON.parse(serializeCampaign(s)));
+ }
 });

@@ -1,5 +1,6 @@
 import {cityPersonnel} from '../city-personnel.mjs';
 import {assignmentFor,assignDomestic} from '../domestic.mjs';
+import {diplomaticAssignment} from '../diplomacy-relations.mjs';
 import {loyaltyWarningThreshold} from '../talent-core.mjs';
 import {cityNeedsAgriculture,cityNeedsCommerce} from '../economy.mjs';
 import {orderedDomesticRules} from './rule-match.mjs';
@@ -15,7 +16,13 @@ export function retentionNeeded(s,c){
 // extra free loyalty tick or a blanket release of the whole assembled force.
 export function preparePersonnelRetention(s,c){
  if(!retentionNeeded(s,c))return;
- const people=cityPersonnel(s,c.id).filter(o=>!o.army&&!o.destination&&!o.unit.mission&&!o.unit.scouting);
+ const orders=[...s.campaign.domestic.orders,...(s.campaign.diplomacy?.orders||[])];
+ const reserved=new Set(orders.flatMap(q=>q.officerIds));
+ const people=cityPersonnel(s,c.id).filter(({unit,army,destination})=>{
+  if(army||destination||unit.mission||unit.scouting||reserved.has(unit.id)||diplomaticAssignment(s,unit.id))return false;
+  const promise=s.campaign.ai.staffing.find(p=>p.officerId===unit.id);
+  return !promise||promise.phase==='work'&&promise.faction===c.owner&&promise.cityId===c.id&&promise.direction==='talent';
+ });
  const existing=people.find(o=>assignmentFor(s,o.unit.id)?.direction==='talent'&&!officerCommitments(s,o.unit.id).length);
  const retain=id=>{if(!s.campaign.ai.staffing.some(p=>p.officerId===id))s.campaign.ai.staffing.push({officerId:id,faction:c.owner,cityId:c.id,direction:'talent',phase:'work',createdDay:s.campaign.day,arrivedDay:s.campaign.day});};
  if(existing){retain(existing.unit.id);return;}

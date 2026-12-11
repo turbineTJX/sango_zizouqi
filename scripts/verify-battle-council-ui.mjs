@@ -48,10 +48,12 @@ try{
  const onField=page.locator('.battle-unit.side-0').first();const swapped=await onField.getAttribute('data-unit');
  await dragToPortrait(page.locator('.council-unit').nth(2),page.locator('[data-unit="'+swapped+'"] .map-portrait-row'));await page.locator('[data-action="deployment-confirm"]').click();assert.equal(await page.locator('.battle-unit.side-0').count(),6);assert.ok(await page.locator('[data-council-unit="'+swapped+'"]').count());
  await (await hoverPortrait(page.locator('.battle-unit.side-0 .map-portrait-row').first())).dragTo(page.locator('[data-reserve-bench]'));await page.locator('[data-action="deployment-confirm"]').click();assert.equal(await page.locator('.battle-unit.side-0').count(),5);
- const placeReserve=async y=>{await page.locator('.council-unit').first().click();await page.locator('[data-action="deployment-select"]').click();await page.locator('[data-deploy-x="0"][data-deploy-y="'+y+'"]').click();await page.locator('[data-action="deployment-confirm"]').click();};
- await placeReserve(0);await placeReserve(1);assert.equal(await page.locator('.battle-unit.side-0').count(),7);
- await page.locator('[data-action="pause"]').first().click();assert.ok(await page.locator('#deployment-bench').isVisible());assert.match(await page.locator('body').innerText(),/当前上阵 7 队/);
- await (await hoverPortrait(page.locator('.battle-unit.side-0 .map-portrait-row').first())).dragTo(page.locator('[data-reserve-bench]'));await page.locator('[data-action="deployment-confirm"]').click();assert.equal(await page.locator('.battle-unit.side-0').count(),6);
+ const previewReserve=async y=>{await page.locator('.council-unit').first().click();await page.locator('[data-action="deployment-select"]').click();await page.locator('[data-deploy-x="0"][data-deploy-y="'+y+'"]').click();};
+ await previewReserve(0);await page.locator('[data-action="deployment-confirm"]').click();
+ const sixStarters=await battleSave();
+ await previewReserve(1);assert.ok(await page.locator('[data-action="deployment-confirm"]').isDisabled());
+ assert.equal(await page.locator('.battle-unit.side-0').count(),6);assert.equal(await battleSave(),sixStarters);
+ await page.locator('[data-action="deployment-cancel"]').click();
  await page.screenshot({path:'outputs/battle-council/desktop.png',animations:'disabled'});await page.setViewportSize({width:844,height:390});await page.screenshot({path:'outputs/battle-council/mobile.png',fullPage:true,animations:'disabled'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  const mobileCard=page.locator('.council-unit').first(),mobileId=await mobileCard.getAttribute('data-council-unit');assert.ok((await mobileCard.boundingBox()).height>=44);await mobileCard.click();assert.equal(await page.locator('#inspect-unit').inputValue(),mobileId);assert.doesNotMatch(await page.locator('.modal').innerText(),/在场羁绊/);await page.screenshot({path:'outputs/battle-council/mobile-reserve-details.png',animations:'disabled'});await page.locator('.close-button').click();
  await page.locator('[data-action="pause"]').first().click();assert.ok(await page.locator('#deployment-guide').isHidden());assert.ok(await page.locator('#deployment-bench').isHidden());assert.deepEqual(errors,[]);console.log('Council UI passed: ten units, defending scene, strategy, order, desktop/mobile, battle lock.');

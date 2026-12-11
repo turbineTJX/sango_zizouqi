@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -15,7 +16,7 @@ try{
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
  page.on('pageerror',e=>errors.push(e.message));
  const campaign=newCampaign(203,'guandu-200');
- await page.addInitScript(save=>localStorage.setItem('sango-sovereign-v2',save),serializeCampaign(campaign));
+ await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(campaign));
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.sovereign-hud').waitFor();
  const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  const before=await saved(),tab=key=>page.locator(`[data-action="officer-directory-tab"][data-tab="${key}"]`);

@@ -5,8 +5,9 @@ import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {troopTypes,equipmentTypes,combatType,emptyEquipment} from '../troop-equipment.mjs';
 import {initializeTacticLearning,troopAptitude,allLearnedTacticIds} from '../tactic-learning.mjs';
-import {unitTactics} from '../tactics.mjs';
+import {setStatus,unitTactics} from '../tactics.mjs';
 import {tacticUsesLeft,tacticReadyAt} from '../tactic-tempo.mjs';
+import {battleTacticDetailMarkup} from '../battle-info.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle,validateCustomBattle} from '../custom-battle.mjs';
 import {newCampaign,prepareDepartureUnits,serializeCampaign,validateCampaign,changeCampaignTroop,orderCampaignArmy,beginExecution,advanceCampaignDay,activeBattles} from './helpers/auto-domestic-campaign.mjs';
@@ -14,7 +15,8 @@ import {fieldCampaign,fieldFromCity,approachDestination} from './helpers/field-c
 import {canTrain,TECHS} from '../domestic.mjs';
 import {newScenarioSetup,changeScenarioSetup,scenarioSetupDraft,scenarioSetupMarkup} from '../scenario-setup.mjs';
 import {newCommand,changeCommandUnit,prepareCommandFormation,commandMarkup} from '../strategic-command.mjs';
-import {hexBeyond} from '../hex-grid.mjs';
+import {sideCell} from '../hex-grid.mjs';
+import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 const upgrades=troopTypes().filter(id=>TROOP_DESIGNS[id].tier===1);
 const holder=type=>OFFICER_CATALOG.find(o=>troopAptitude(o,type)===3).id;
 function battle(type,{equipment=emptyEquipment(),kind='field',terrain='land',seed=17}={}){
@@ -54,10 +56,33 @@ test('great halberd displacement is a real, bounded movement and preserves conti
  for(let seed=1;seed<=12&&!moved;seed++){const x=battle('greatHalberd',{seed});Object.assign(x.u,{x:3,y:2,intent:100});Object.assign(x.target,{x:4,y:2});x.u.skillReady['halberd-shift']=0;stepBattle(x.b);assert.equal(x.u.tacticCasts['halberd-shift'],1);assert.ok(x.target.hp<3000);moved=x.target.x!==4||x.target.y!==2;const copy=validateSave(structuredClone(x.s));for(let i=0;i<4;i++){stepBattle(x.b);stepBattle(copy.battle);}assert.deepEqual(x.s,copy);}
  assert.ok(moved,'a legal hit must sometimes push the enemy');
 });
+test('great halberd pushes through successive open hexes and stops before an occupied hex',()=>{
+ for(const side of [0,1]){
+  for(const [blockerX,expectedX] of [[null,7],[6,5],[7,6]]){
+   const scene=currentBattle('halberd-shift','greatHalberd',{side,seed:41});
+   const {b,u,ally,target,rear}=scene;
+   const place=(unit,x,y)=>Object.assign(unit,sideCell({x,y},side));
+   place(u,4,3);
+   place(target,5,3);
+   place(ally,3,3);
+   place(rear,blockerX??6,blockerX===null?4:3);
+   setStatus(b,rear,'root',20);
+   readyCurrent(scene,'halberd-shift');
+   stepBattle(b,{aiSides:[]});
+   const effects=b.effects.filter(e=>e.from===u.id&&e.to===target.id);
+   assert.ok(effects.some(e=>e.damage>0));
+   assert.ok(effects.some(e=>e.resolution?.effect==='knockback'&&e.resolution.success));
+   const push=effects.find(e=>e.text==='击退');
+   if(expectedX===5)assert.equal(push,undefined);
+   else assert.deepEqual(sideCell(push,side),{x:expectedX,y:3});
+  }
+ }
+});
 test('water and siege forms preserve identity, casualties, intent and shared usage and cooldown',()=>{
  const x=battle('longbow',{equipment:{ship:'louShip',siege:'siege'},terrain:'river',kind:'siege'}),high=unitTactics(x.u).find(s=>s.learningTier==='high');
  x.u.tacticCasts[high.id]=1;x.u.skillReady={[high.id]:40};x.u.hp=2900;x.u.battleDamage=100;x.u.intent=67;
  Object.assign(x.u,{x:3,y:3});syncCombatForm(x.b,x.u);assert.equal(combatType(x.u),'louShip');assert.equal(x.u.type,'longbow');const shipHigh=unitTactics(x.u).find(s=>s.learningTier==='high');assert.equal(tacticUsesLeft(x.u,shipHigh),0);assert.equal(tacticReadyAt(x.u,shipHigh),40);
+ assert.match(battleTacticDetailMarkup(x.b,x.u,shipHigh),/<dt>冷却<\/dt><dd>冷却中<\/dd>/);
  Object.assign(x.u,{x:8,y:1});syncCombatForm(x.b,x.u,x.b.siege.gate);assert.equal(combatType(x.u),'siege');assert.ok(x.u.formReadyTick>x.b.tick);assert.deepEqual([x.u.hp,x.u.battleDamage,x.u.intent],[2900,100,67]);assert.equal(tacticUsesLeft(x.u,unitTactics(x.u).find(s=>s.learningTier==='high')),0);
  Object.assign(x.u,{x:1,y:0});syncCombatForm(x.b,x.u,x.target);assert.equal(combatType(x.u),'longbow');validateSave(x.s);
  const copy=validateSave(structuredClone(x.s));for(let i=0;i<12;i++){stepBattle(x.b);stepBattle(copy.battle);}assert.deepEqual(x.s,copy);

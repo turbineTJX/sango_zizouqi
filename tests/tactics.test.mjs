@@ -32,22 +32,22 @@ test('instant skills spend shared intent and recovery separates learned casts',(
  const {b,a}=scene();learnFixtureTactics(a,['thrust','phalanx']);a.skillReady.thrust=0;a.skillReady.phalanx=0;a.intent=100;
  stepBattle(b);assert.equal(a.tacticCasts.thrust,1);assert.equal(a.intent,100-TACTICS_BOOK.thrust.intentCost);assert.equal(a.skillCasts,1);
  while(b.tick<a.tacticRecoveryUntil-1){stepBattle(b);assert.equal(a.skillCasts,1);}
- stepBattle(b);assert.equal(a.tacticCasts.phalanx,1);assert.equal(a.skillCasts,2);assert.equal(a.cast,null);
+ stepBattle(b);assert.equal(a.tacticCasts.phalanx,1);assert.equal(a.skillCasts,2);
 });
 
 test('real intent loss clamps at zero and does not affect reserves',()=>{
   const {b,a,d}=scene();allowOnly(a,'thrust');a.intent=100;d.intent=30;
   const reserve={...structuredClone(d),id:'reserve-test',status:'reserve',x:-1,y:-1,intent:80};b.sides[1].units.push(reserve);
   lowerIntent(d,45);assert.equal(d.intent,0);assert.equal(reserve.intent,80);
-  stepBattle(b);assert.equal(a.tacticCasts.thrust,1);assert.equal(a.cast,null);
+  stepBattle(b);assert.equal(a.tacticCasts.thrust,1);
   lowerIntent(a,100);a.skillReady.thrust=0;stepBattle(b);assert.equal(a.tacticCasts.thrust,1);
 });
 test('expired cooldown and restored intent cannot replenish an exhausted advanced tactic',()=>{
   const {b,a,d}=scene();allowOnly(a,'thrust');complete(b,a);
   const ready=a.skillReady.thrust;lowerIntent(a,100);a.cooldown=999;d.cooldown=999;
   while(b.tick<ready+1)stepBattle(b);
-  assert.equal(a.cast,null);assert.equal(a.skillCasts,1);
-  a.intent=TACTICS_BOOK.thrust.threshold;stepBattle(b);assert.equal(a.tacticCasts.thrust,1);assert.equal(a.cast,null);assert.equal(a.intent,TACTICS_BOOK.thrust.threshold-TACTICS_BOOK.thrust.intentCost);
+  assert.equal(a.skillCasts,1);
+  a.intent=TACTICS_BOOK.thrust.threshold;stepBattle(b);assert.equal(a.tacticCasts.thrust,1);assert.equal(a.intent,TACTICS_BOOK.thrust.threshold-TACTICS_BOOK.thrust.intentCost);
 });
 test('fire burns without intent feedback and ranged skills have distinct real effects',()=>{
   const {b,a,d}=scene('archer',null,'fire');allowOnly(a,'fire');complete(b,a);assert.equal(d.statuses.burn,undefined);a.cooldown=0;stepBattle(b);

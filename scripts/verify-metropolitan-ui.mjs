@@ -1,3 +1,4 @@
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -26,8 +27,8 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{const save=sessionStorage.getItem('metro-fixture');if(save)localStorage.setItem('sango-sovereign-v2',save);});await page.goto(`http://127.0.0.1:${port}/#strategy`);
- const load=async save=>{await page.evaluate(save=>sessionStorage.setItem('metro-fixture',save),save);await page.reload();await page.locator('.national-world').waitFor();};
+ await page.goto(`http://127.0.0.1:${port}/#strategy`);
+ const load=async save=>{await importSaveFixture(page,save);await page.reload();await page.locator('.national-world').waitFor();};
  const focus=async id=>{await page.locator('[data-map-view="national"]').click();await page.locator('#national-city-search').selectOption(id);const close=page.locator('.modal [data-action="close"]');if(await close.count())await close.click();await page.locator('[data-map-view="city"]').click();};
  const pin=id=>page.locator(`.national-world [data-city="${id}"],.national-world [data-junction="${id}"]`);
  await load(construction);await focus(siteId);const scene=pin(siteId).locator('.map-city-scene');

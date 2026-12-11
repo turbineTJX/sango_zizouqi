@@ -79,6 +79,13 @@ for(const faction of ['cao','yuan'])test(`${faction} custody reveals current cap
  const before=serializeCampaign(s);assert.match(campaignInfoDetail(view,'officer',id).sections.find(x=>x.id==='attributes').html,/>99</);assert.equal(serializeCampaign(s),before);
  s.campaign.domestic.loyalty[id]=81;assert.equal(intelligenceWorld(s,faction).campaign.domestic.loyalty[id],81);
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(intelligenceWorld(copy,faction).campaign.domestic.loyalty[id],81);
+ const detained=copy.campaign.domestic.people.find(p=>p.id===id);
+ detained.diplomaticLock='signed-prisoner-exchange';
+ const sections=campaignInfoDetail(intelligenceWorld(copy,faction),'officer',id).sections;
+ assert.match(sections.find(x=>x.id==='status').html,/等待外交交接/);
+ assert.match(sections.find(x=>x.id==='custody').html,/外交条款交接/);
+ assert.doesNotMatch(sections.find(x=>x.id==='custody').html,/personnel-release|personnel-ransom|赎金/);
+ assert.match(releaseCaptive(copy,id,{faction}),/外交交接/);
  assert.equal(releaseCaptive(s,id,{scheduled:true,faction}),null);assert.equal(s.campaign.domestic.people.some(p=>p.id===id),false);
  // A foreign prison outside our sight has no continuing grant of visibility.
  const other=fixture(faction).s,foreign=other.campaign.idle.find(o=>o.faction===rival&&!isLord(other,o.unit.id,rival));

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign} from './helpers/auto-domestic-campaign.mjs';
-import {actionCandidates,cityFoodReserve} from '../domestic.mjs';
+import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
+import {ACTIONS,actionCandidates,assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,cityFoodReserve,finishDomesticDay} from '../domestic.mjs';
 import {advanceDiplomacy,validateDiplomacy,diplomaticAIPlan,diplomaticOfficerCandidates} from '../diplomacy.mjs';
-import {assignDomestic} from '../domestic.mjs';
 import {prepareEnemyDomestic} from '../talent-lifecycle.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityNeedsAgriculture,cityRecurringIncome} from '../economy.mjs';
-import {localBuildingLimit} from '../metropolitan-areas.mjs';
+import {localBuildingLimit,productiveBuildingLevel} from '../metropolitan-areas.mjs';
+import {campaignBattleBuildings,writeBattleBuildingDamage} from '../building-durability.mjs';
 
 test('a small AI roster assigns a farmer before filling optional departments',()=>{
  const s=newCampaign(417,'all-heroes-251'),c=s.cities.find(c=>c.id==='wan'),other=s.cities.find(x=>x.owner==='cao');
@@ -23,15 +23,8 @@ test('AI diplomacy leaves the last necessary resident farmer at work while expli
  assert.equal(assignDomestic(s,c.id,'agriculture',q.officerId,{scheduled:true,faction:'yuan'}),null);
  assert.ok(diplomaticOfficerCandidates(s,'yuan',q.direction).some(o=>o.unit.id===q.officerId));
  assert.ok(!diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
- // Legal local fields suffice after the other residents are stationed elsewhere.
- // Increasing a poor city's fields beyond its ceiling would hide its food needs.
- const destination=s.cities.find(t=>t.owner===c.owner&&t.id!==c.id);
- for(const o of cityPersonnel(s,c.id).filter(o=>o.unit.id!==q.officerId)){
-  o.unit.homeCity=destination.id;
-  if(o.cityUnit){c.units=c.units.filter(u=>u.id!==o.unit.id);destination.units.push(o.unit);}
-  else o.location=destination.id;
- }
- c.governor=null;c.farm=localBuildingLimit(s,c,'farm');assert.ok(!cityNeedsAgriculture(s,c));assert.ok(diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
+ // Vary farm capacity while keeping the city's available defenders in place.
+ c.farm=localBuildingLimit(s,c,'farm');assert.ok(!cityNeedsAgriculture(s,c));assert.ok(diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
 });
 test('food staffing forecasts domestic full-capacity replenishment beyond the strategic 4500 target',()=>{
  const s=newCampaign(417,'coalition-190'),c=s.cities.find(c=>c.id==='town-21');c.farm=2;
@@ -55,11 +48,69 @@ test('food below the work buffer makes cashless food production precede expansio
  const choices=actionCandidates(s,a),good=choices.filter(x=>x.score>=choices[0].score-14);
  assert.equal(choices[0].key,'cultivate');assert.ok(good.every(x=>['cultivate','buy'].includes(x.key)),JSON.stringify(good));
 });
+test('natural field and warehouse losses justify paid work only when the city needs the saved grain',()=>{
+ const cases=[
+  [2,'surplus',null,600],[16,'surplus',null,600],
+  [2,'damaged','irrigate',600],[5,'damaged','harvest',600],
+  [16,'damaged','irrigate',600],[50,'damaged','store',330],
+  [90,'damaged','store',0],[121,'damaged','harvest',0],
+  [90,'untreated','store',600],[121,'untreated','harvest',600]
+ ];
+ for(const [seed,mode,firstAction,expectedLoss] of cases){
+  const s=newCampaign(seed),c=s.cities.find(t=>t.id==='xuchang');
+  if(mode!=='surplus'){
+   c.grain=8000;
+   const field=campaignBattleBuildings(s,c.id,1).find(b=>b.kind==='farm'&&b.source.cityId===c.id);
+   assert.equal(c.farm,1);assert.equal(field.hp,field.maxHp);field.hp=0;
+   assert.equal(writeBattleBuildingDamage(s,{buildings:[field]}).length,1);
+   assert.equal(productiveBuildingLevel(s,c,'farm'),0);
+  }
+  assert.equal(assignDomestic(s,c.id,'commerce','dun'),null);
+  assert.equal(assignDomestic(s,c.id,'agriculture','liao'),null);beginExecution(s);
+  const a=assignmentFor(s,'liao'),event=c.domestic.opportunities.find(e=>['disaster','mold'].includes(e.kind));
+  assert.equal(event.amount,600);assert.equal(event.expires,20);
+  const key=event.kind==='disaster'?'harvest':'store',cost=key==='harvest'?40:30;
+  assert.equal(a.action?.key??null,firstAction);
+  if(mode==='surplus')assert.ok(!actionCandidates(s,a).some(x=>x.key===key));
+  if(firstAction===key){assert.equal(a.action.cost,cost);assert.equal(a.action.remaining,5);}
+  if(mode==='untreated')cancelDomestic(s,'liao','灾损对照');
+  validateCampaign(JSON.parse(serializeCampaign(s)));
+  for(let i=0;i<20;i++){
+   if(s.campaign.phase==='planning')beginExecution(s);
+   advanceCampaignDay(s);
+   if([6,11,21].includes(s.campaign.day))validateCampaign(JSON.parse(serializeCampaign(s)));
+   if(s.campaign.day===6&&mode==='damaged'&&firstAction===key){
+    const work=s.campaign.activity.nodes.find(n=>n.officerId==='liao'&&n.key===key&&['complete','failure'].includes(n.phase));
+    assert.equal(work.result.spent,cost);assert.equal(work.result.actual,0);
+   }
+  }
+  const loss=s.campaign.activity.nodes.find(n=>n.cityId===c.id&&n.day===event.expires&&n.phase==='event'&&n.result.loss!==undefined);
+  assert.equal(loss.result.loss,expectedLoss);
+ }
+});
+test('one timely reserve-grain specialist can cover two small risks and claims both once paid',()=>{
+ const s=newCampaign(417,'all-heroes-251'),c=s.cities.find(t=>t.id==='town-8'),specialist='person-35',other='person-389';
+ c.gold=10000;c.grain=2500;c.budget.grainReserve=2200;
+ c.domestic.opportunities=['disaster','mold'].map(kind=>({kind,amount:240,saved:0,expires:5}));
+ const options=id=>actionCandidates(s,{cityId:c.id,direction:'agriculture',officerId:id,lastKey:null,failures:0}).filter(x=>ACTIONS[x.key].kind==='rescue').map(x=>x.key);
+ assert.deepEqual(options(other),[]);assert.deepEqual(options(specialist).sort(),['harvest','store']);
+ for(const e of c.domestic.opportunities)e.expires=4;
+ assert.deepEqual(options(specialist),[]);
+ for(const e of c.domestic.opportunities){e.expires=5;e.amount=600;}
+ assert.ok(options(other).includes('harvest'));
+ for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='agriculture'&&key!=='store')c.domestic.cooldowns[key]=1000;
+ assert.equal(assignDomestic(s,c.id,'agriculture',specialist,{scheduled:true,faction:c.owner}),null);
+ beginDomesticTurn(s);assert.equal(assignmentFor(s,specialist).action.key,'store');
+ delete c.domestic.cooldowns.harvest;assert.deepEqual(options(other),[]);
+ for(let day=1;day<=5;day++){s.campaign.day=day;finishDomesticDay(s);}
+ const losses=s.campaign.domestic.events.filter(e=>e.cityId===c.id&&e.day===5&&e.result.loss!==undefined);
+ assert.deepEqual(losses.map(e=>e.result.loss),[0,0]);
+});
 test('reused couriers credit only their current contract and cargo resource',()=>{
  const s=newCampaign(417,'guandu-200'),d=s.campaign.diplomacy,from=s.cities.find(c=>c.owner==='yuan'),to=s.cities.find(c=>c.owner==='sunce'),o=s.campaign.idle.find(o=>o.faction==='yuan'&&!o.unit.troops&&!o.unit.wounded);
  assert.ok(o);d.lastAIReview=1;d.nextId=3;d.assignments=[];
  const clause=(id,kind,fromFaction,toFaction,extra={})=>({id,kind,from:fromFaction,to:toFaction,status:'active',effectiveDay:1,untilDay:91,delivered:0,remaining:0,...extra});
- const contract=(id,clauses)=>{const sites={yuan:from.id,sunce:to.id},approved=clauses.map(({status,effectiveDay,untilDay,delivered,remaining,carrierId,...terms})=>terms),signedTerms=JSON.stringify({version:1,sites,clauses:approved});return {id,version:1,factions:['yuan','sunce'],officerId:o.unit.id,direction:'commerce',goal:'sellGrain',sites,status:'signed',clauses,createdDay:1,expiresDay:21,signedDay:1,deadline:91,signedTerms,approvals:{yuan:{version:1,day:1,controller:'ai',terms:signedTerms},sunce:{version:1,day:1,controller:'ai',terms:signedTerms}},progress:5,workDays:5,escrow:[],receivers:{}};};
+ const contract=(id,clauses)=>{const sites={yuan:from.id,sunce:to.id},approved=clauses.map(({status,effectiveDay,untilDay,delivered,remaining,carrierId,...terms})=>terms),signedTerms=JSON.stringify({version:1,sites,clauses:approved});return {id,version:1,factions:['yuan','sunce'],officerId:o.unit.id,direction:'commerce',goal:'sellGrain',sites,status:'signed',clauses,createdDay:1,expiresDay:21,signedDay:1,meritAwards:{effective:null,fulfilled:null},deadline:91,signedTerms,approvals:{yuan:{version:1,day:1,controller:'ai',terms:signedTerms},sunce:{version:1,day:1,controller:'ai',terms:signedTerms}},progress:5,workDays:5,escrow:[],receivers:{}};};
  const oldCargo=clause(1,'grain','yuan','sunce',{status:'done',untilDay:null,amount:700,delivered:700,carrierId:o.unit.id});
  const old=contract(1,[oldCargo,clause(2,'tradePass','sunce','yuan')]);
  const newCargo=clause(1,'grain','yuan','sunce',{status:'waiting',untilDay:null,amount:3000,remaining:3000,carrierId:o.unit.id});

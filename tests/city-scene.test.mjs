@@ -4,12 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {assignDomestic,cancelDomestic,ACTIONS} from '../domestic.mjs';
-import {cityStaffStatus} from '../domestic-feedback.mjs';
+import {cityStaffStatus,constructionProjectStatus} from '../domestic-feedback.mjs';
+import {beginBuildingWork,buildingWorkQuote,restoreBuilding} from '../building-durability.mjs';
 import {citySceneState,citySceneMarkup,cityCompactMarkup,cityBuildingInfo} from '../city-scene.mjs';
 import {clampMapView,operationMapView,MIN_MAP_SIZE} from '../strategic-map-camera.mjs';
 import {nationalArtMap} from '../national-map-view.mjs';
 import {peacefulCities} from './helpers/field-campaign.mjs';
-import {cityIntelligence} from '../strategic-vision.mjs';
+import {cityIntelligence,updateVision} from '../strategic-vision.mjs';
 
 function construction(){
  const s=peacefulCities(newCampaign(81)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,40000);
@@ -32,6 +33,30 @@ test('interrupted construction keeps its real progress and never looks completed
  const before=citySceneState(s,c);assert.ok(before.project.progress>0);cancelDomestic(s,u.id);
  const paused=citySceneState(s,c);assert.equal(paused.project.paused,true);assert.equal(paused.project.progress,before.project.progress);assert.equal(paused.levels.commerce,before.levels.commerce);
  assert.match(citySceneMarkup(paused),/is-paused/);assert.match(cityBuildingInfo(paused,'commerce').rows.find(r=>r[0]==='工程')[1],/停工/);
+});
+test('a retained remote farm distinguishes its own progress and next worker from all durability at the site',()=>{
+ const s=newCampaign(7,'red-cliffs-208','sunquan'),origin=s.cities.find(c=>c.id==='atlas-yuzhang'),site=s.cities.find(c=>c.id==='atlas-linchuan');
+ const quote=buildingWorkQuote(origin,'farm',site.id,500,10);
+ beginBuildingWork(origin,'farm',site.id,quote,{domestic:true,actionId:null});
+ restoreBuilding(origin,'farm',site.id,500);
+ origin.domestic.suspended={key:'build_farm',cost:500,remaining:5,paused:true};
+ const before=JSON.stringify(s),rows=Object.fromEntries(cityBuildingInfo(citySceneState(s,site),'farm').rows);
+ assert.match(rows.工程,/停工 · 待农业负责人接续 · 500 \/ 1,000 · 50%/);
+ assert.equal(rows.耐久,'1,500 / 2,000');
+ assert.equal(rows.建设城市,'豫章');assert.match(rows.续工,/豫章.*农业负责人.*无需再付费/);
+ assert.match(rows.工期与费用,/已付 500 金 · 余 5 个工作日/);assert.equal(JSON.stringify(s),before);
+ site.owner='cao';updateVision(s);
+ assert.match(constructionProjectStatus(s,origin).label,/工地未在己方控制/);
+ s.campaign.playerFaction='cao';
+ const foreign=constructionProjectStatus(s,origin);assert.equal(foreign.terms,'');assert.equal(foreign.next,'');assert.equal(foreign.label,'在建工程');
+});
+test('a paid expansion without a domestic appointee starts at zero progress and keeps running',()=>{
+ const s=newCampaign(7,'red-cliffs-208','sunquan'),c=s.cities.find(c=>c.id==='atlas-yuzhang');
+ beginBuildingWork(c,'farm',c.id,buildingWorkQuote(c,'farm',c.id,500,10));
+ const start=constructionProjectStatus(s,c);assert.equal(start.progress,0);assert.equal(start.paused,false);
+ restoreBuilding(c,'farm',c.id,300);
+ const next=constructionProjectStatus(s,c);assert.equal(next.completed,300);assert.equal(next.required,1000);assert.equal(next.progress,.3);
+ assert.match(citySceneMarkup(citySceneState(s,c)),/300\/1,000 · 2级/);
 });
 test('all twelve facilities reflect real levels, stocks, gate damage and active income effects without modifying state',()=>{
  const s=newCampaign(1,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang');c.grain=0;setBuildingLevel(c,'walls',c.walls,c.id,{hp:500});setBuildingLevel(c,'commerce',5);setBuildingLevel(c,'farm',4);

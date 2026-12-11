@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
-import {dispatchScout,scoutCandidates,scoutRoute,scoutJourney,advanceScouting,recallScout,scoutAssignment} from '../scouting.mjs';
-import {scoutingMarkup} from '../scouting-view.mjs';
+import {dispatchScout,scoutCandidates,scoutRoute,scoutJourney,advanceScouting,reconcileScouting,recallScout,scoutAssignment} from '../scouting.mjs';
+import {scoutingMarkup,scoutingReportMarkup} from '../scouting-view.mjs';
 import {assignmentCandidates} from '../assignment-picker.mjs';
 import {mapTargetSummary} from '../map-target-picker.mjs';
 import {cityVisible,cityIntelligence,updateVision} from '../strategic-vision.mjs';
@@ -33,6 +33,23 @@ test('dispatch deducts the quoted fee once from the actual source city and save/
  assert.equal(serializeCampaign(s),serializeCampaign(copy));
 });
 
+test('scout alerts identify surveyed prefectures and show the observed bandit garrison',()=>{
+ const {s,home,target,officer}=fixture();
+ const targets=assignmentCandidates(s,{kind:'scout-target',city:home.id,officer:officer.unit.id});
+ assert.equal(targets.find(n=>n.name==='鄢陵').kind,'府');
+ assert.equal(dispatchScout(s,home.id,officer.unit.id,target.id),null);
+ advanceScouting(s);
+ const task=scoutAssignment(s,officer.unit.id);
+ const prefecture=task.contacts.find(c=>c.name==='鄢陵'),camp=task.contacts.find(c=>c.kind==='bandit');
+ const alert=c=>s.campaign.personnelEvents.find(e=>e.id===`scout:${task.id}:${c.key}:intel`).text;
+ const detail=c=>scoutingReportMarkup(s,{task:task.id,key:c.key}).body;
+ assert.ok(alert(prefecture).includes('鄢陵（府）'));
+ assert.match(detail(prefecture),/<dt>类型<\/dt><dd>府<\/dd>/);
+ const troops=camp.report.data.units.reduce((sum,u)=>sum+u.troops,0);
+ assert.ok(alert(camp).includes(`${camp.name}，守兵${troops}人`));
+ assert.match(detail(camp),/<h3>贼寨守军<\/h3>/);
+});
+
 test('insufficient source funds reject before interrupting old work or spending another city treasury',()=>{
  const {s,home,target,officer}=fixture();assert.equal(assignDomestic(s,home.id,'commerce',officer.unit.id),null);home.gold=39;syncResourceTotals(s);const before=serializeCampaign(s);
  const result=requestStrategicOrder(s,{kind:'scout',cityId:home.id,officerIds:[officer.unit.id],target:target.id},'now');assert.match(result.error,/金不足/);assert.equal(serializeCampaign(s),before);
@@ -57,6 +74,19 @@ test('arrival scans the destination then removes the scout and releases the offi
 
 test('stopping a dispatched scout releases the officer without refunding its paid expense or creating vision',()=>{
  const {s,home,target,officer}=fixture(),gold=home.gold;assert.equal(dispatchScout(s,home.id,officer.unit.id,target.id),null);assert.equal(recallScout(s,officer.unit.id),null);assert.equal(home.gold,gold-40);assert.equal(officer.unit.scouting,undefined);assert.equal(s.campaign.vision.factions.cao.scouted.length,0);
+});
+
+test('an executing scout keeps its paid order unless its dispatch city is actually lost',()=>{
+ const {s,home,target,officer}=fixture(),id=officer.unit.id;
+ assert.equal(dispatchScout(s,home.id,id,target.id),null);
+ s.campaign.phase='executing';advanceScouting(s);
+ const before=serializeCampaign(s),wards=structuredClone(s.campaign.vision.factions.cao.scouted);
+ assert.ok(wards.length);
+ assert.match(scoutingMarkup(s),/data-action="scout-recall"[^>]*disabled/);
+ assert.match(recallScout(s,id),/旬初/);assert.equal(serializeCampaign(s),before);
+ home.owner='yuan';reconcileScouting(s);
+ assert.equal(scoutAssignment(s,id),undefined);assert.equal(officer.unit.scouting,undefined);
+ assert.deepEqual(s.campaign.vision.factions.cao.scouted,wards);
 });
 
 test('the actual arrival day counts as work after the scouting post is released and the next idle day stays idle',()=>{

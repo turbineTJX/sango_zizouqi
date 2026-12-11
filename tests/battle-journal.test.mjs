@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
-import {recordBattleEffects} from '../battle-journal.mjs';
+import {recordBattleEffects,recordRoutIntent} from '../battle-journal.mjs';
 import {appendBattleLog,BATTLE_LOG_LIMIT} from '../battle-log.mjs';
 import {unitTactics,setStatus} from '../tactics.mjs';
+import {createDecoy,decoyTargets,hitDecoy} from '../battle-status-rules.mjs';
 function scene(){
  const entry=(id,type)=>({id,type,troops:3000,level:1,retreatAt:null});
  const s=createScenario('custom-battle',14,20,null,{seed:14,terrain:'land',ownTeam:[entry('person-668','crossbow')],enemyTeam:[entry('shao','spear')]});
@@ -27,4 +28,18 @@ test('journal bounds are shared by routine battle messages and structured result
 test('hidden enemy trait is not disclosed in persistent journal',()=>{
  const {b,d}=scene();setStatus(b,d,'stealth',20);b.effects=[{from:d.id,to:d.id,side:1,skill:true,abilityKind:'trait',traitEffective:true,name:d.name,label:'锦帆',damage:0}];
  const before=b.logs.length;recordBattleEffects(b);assert.equal(b.logs.length,before);
+});
+test('a visible decoy taking durability damage is identified independently of its hidden owner',()=>{
+ const {b,a,d}=scene();assert.ok(createDecoy(b,d));setStatus(b,d,'stealth',20);
+ hitDecoy(b,a,decoyTargets(b,1)[0],12);
+ const packet=b.effects.at(-1);recordBattleEffects(b);
+ const row=b.logs.find(l=>l.kind==='attack'&&l.text.includes('疑兵承伤 '+packet.decoyDamage));
+ assert.ok(row.text.includes('→ 疑兵'));assert.ok(!row.text.includes(d.name));
+});
+test('an unobserved defeat source remains anonymous and fully hidden losses add no report',()=>{
+ const {b,d}=scene(),peer={...d,id:'ally',name:'同袍',statuses:{},intent:12};
+ setStatus(b,d,'stealth',20);
+ recordRoutIntent(b,d,[{unit:d,amount:20},{unit:peer,amount:8}]);
+ assert.equal(b.logs[0].text,'敌军一队溃败 · 战意下降 同袍 −8（20→12）');
+ const before=structuredClone(b.logs);recordRoutIntent(b,d,[{unit:d,amount:7}]);assert.deepEqual(b.logs,before);
 });

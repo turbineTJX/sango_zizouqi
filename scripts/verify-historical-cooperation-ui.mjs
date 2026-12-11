@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -21,7 +22,7 @@ try{
  await mkdir(out,{recursive:true});browser=await chromium.launch({channel:'msedge',headless:true});const errors=[];
  for(const [label,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
   const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(s=>{localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},state);
+  await addSaveFixture(page, (s, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(s));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},state);
   await page.goto('http://127.0.0.1:'+port+'/#historical-battle');await page.locator('#battle-bonds').waitFor();
   await page.evaluate(async({event})=>{const {BattleEffects}=await import('./battle-effects.mjs');const {relationshipEditorMarkup}=await import('./officer-roster.mjs');const box=document.createElement('div');box.id='cooperation-help-fixture';box.className='modal';box.style.cssText='position:fixed;top:8%;left:5%;width:90%;max-width:800px;max-height:85%;overflow:auto;z-index:1000;padding:20px;background:#172b2a;color:#eee;border:1px solid #9ab6a8';box.innerHTML='<h2>已结算连携与关系说明</h2><div class="battle-events"></div>'+relationshipEditorMarkup('person-396','person-487');document.body.append(box);const feed=box.querySelector('.battle-events');const canvas=document.createElement('canvas');canvas.style.cssText='width:1px;height:1px;position:absolute';box.append(canvas);const fx=new BattleEffects(canvas,feed);fx.notice([event]);fx.notices=[];fx.destroy();}, {event});
   const help=await page.locator('#cooperation-help-fixture').innerText();assert.match(help,/支援接续/);assert.match(help,/第1天/);assert.doesNotMatch(help,/undefined|NaN/);assert.match(help,/2格.*真实受益者/);

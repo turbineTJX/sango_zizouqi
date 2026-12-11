@@ -8,7 +8,7 @@ import {beginUnitRetreat} from '../battle-retreat.mjs';
 import {lockDeployment,stepBattle,validateSave,battleCommanders,commandIntellect,fillSlots} from '../engine.mjs';
 import {holdsLine,isTargetable} from '../engagement.mjs';
 import {readyTactic} from '../tactics.mjs';
-import {newCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,setArmyMarchMode} from './helpers/auto-domestic-campaign.mjs';
 import {fieldFromCity,approachFieldContact} from './helpers/field-campaign.mjs';
 import {deployUnit,combatUnit,makeOfficer,issueCommand} from '../engine.mjs';
 import {retreatDestinations,configureRetreatDestination,dispatchWithdrawn} from '../strategic-retreat.mjs';
@@ -149,13 +149,66 @@ test('departure dispatches once, moves on its first world step, and resumes dete
  for(let i=0;i<6;i++){advanceCampaignStep(s);advanceCampaignStep(restored);}
  assert.equal(serializeCampaign(s),serializeCampaign(restored));
 });
-test('retreat uses transport interception and cannot shelter in an enemy destination',()=>{
- const {s,r,b}=campaignEncounter(),u=b.sides[0].units[0];lockDeployment(b);quiet(b);u.x=0;u.y=0;u.retreatAt=u.hp;
- advanceCampaignStep(s);const o=s.campaign.idle.find(o=>o.unit.id===u.id);assert.ok(o);
- const next=o.journey.route[0],p=o.journey.progress/roadCost(s,o.location,next);
- const traffic=[{id:'fresh-enemy',faction:b.sides[1].faction,location:o.location,edge:{from:o.location,to:next,p0:p,p1:p,road:'main',until:1}}];
- advancePersonnel(s,o,traffic,1/24);
- assert.ok(!s.campaign.idle.includes(o));assert.ok(s.campaign.personnelEvents.some(e=>e.type==='TRANSPORT_LOST'&&e.officerId===u.id));
+for(const light of [false,true])test(`a withdrawing team takes its share of its own column's rations (${light?'light march':'normal march'})`,()=>{
+ const s=newCampaign(1),a=fieldFromCity(s,'xuchang',{ids:['liao','cao'],target:'guandu'}),enemy=fieldFromCity(s,'guandu',{target:'xuchang'});
+ a.units[1].troops=1000;a.supplyCapacity=1200;a.supply=1200;
+ if(light)assert.equal(setArmyMarchMode(s,a.id,'light'),null);
+ approachFieldContact(s,a,enemy);beginExecution(s);
+ for(let i=0;i<30&&!activeBattles(s).length;i++)advanceCampaignDay(s);
+ const r=activeBattles(s)[0];chooseEncounter(s,r.id,true);const b=r.battle;
+ lockDeployment(b);quiet(b);
+ const departing=b.sides[0].units.find(u=>u.id==='cao'),staying=b.sides[0].units.find(u=>u.id==='liao');
+ if(light){
+  // Current rations include field wounds and both teams' battle casualties.
+  a.units[1].wounded=50;wound(departing,.6);wound(staying,.8);
+ }
+ Object.assign(departing,{x:0,y:0,retreatAt:departing.hp});
+ const before=a.supply,capacity=a.supplyCapacity;
+ advanceCampaignStep(s);assert.ok(departing.retreatDispatched);
+ const convoy=s.campaign.idle.find(o=>o.unit.id==='cao');
+ // Light case: Cao has 600 active and 190 wounded, Zhang Liao 2400 active and 210 wounded.
+ const weight=light?695:1000,total=light?3200:4000,expectedGrain=Math.floor(before*weight/total);
+ assert.equal(convoy.cargo.grain,expectedGrain);assert.equal(a.supply,before-expectedGrain);
+ const expectedCapacity=light?195:300;
+ assert.equal(convoy.retreatFormation.capacity,expectedCapacity);assert.equal(a.supplyCapacity,capacity-expectedCapacity);
+ if(light){assert.equal(a.fullSupplyCapacity,940);assert.equal(a.supplyCapacity,Math.floor(a.fullSupplyCapacity*.75));}
+ const saved=serializeCampaign(s),restored=validateCampaign(JSON.parse(saved));assert.equal(serializeCampaign(restored),saved);
+ dispatchWithdrawn(s,r);assert.equal(serializeCampaign(s),saved);
+ const city=s.cities.find(c=>c.id===convoy.destination),stock=city.grain;
+ for(let i=0;i<100&&convoy.destination;i++)advancePersonnel(s,convoy);
+ assert.equal(convoy.destination,null);assert.equal(city.grain,stock+expectedGrain);
+});
+for(const intercepted of [false,true])test(intercepted
+ ? 'an intercepted retreat loses its wounded even when the officer escapes and arrives home'
+ : 'an uninterrupted retreat delivers its troops, wounded and grain to the city',()=>{
+ const {s,b}=campaignEncounter(),u=b.sides[0].units.find(u=>u.id==='cao');
+ lockDeployment(b);quiet(b);wound(u,.5);Object.assign(u,{x:0,y:0,retreatAt:u.hp});
+ advanceCampaignStep(s);
+ const convoy=s.campaign.idle.find(o=>o.unit.id===u.id);
+ assert.ok(convoy?.retreating);
+ const home=s.cities.find(c=>c.id===convoy.destination),troops=convoy.unit.troops,wounded=convoy.unit.wounded,grain=convoy.cargo.grain;
+ assert.ok(troops>0&&wounded>0&&grain>0);
+ const initialWounded=home.wounded,initialGrain=home.grain;
+ let traveler=convoy;
+ if(intercepted){
+  const next=convoy.journey.route[0],p=convoy.journey.progress/roadCost(s,convoy.location,next);
+  const traffic=[{id:'fresh-enemy',faction:b.sides[1].faction,location:convoy.location,edge:{from:convoy.location,to:next,p0:p,p1:p,road:'main',until:1}}];
+  advancePersonnel(s,convoy,traffic,1/24);
+  assert.ok(!s.campaign.idle.includes(convoy));
+  assert.ok(s.campaign.personnelEvents.some(e=>e.type==='TRANSPORT_LOST'&&e.officerId===u.id));
+  assert.ok(s.campaign.personnelEvents.some(e=>e.type==='ESCAPED'&&e.officerId===u.id));
+  traveler=s.campaign.idle.find(o=>o.unit.id===u.id);
+  assert.ok(traveler?.returningHome);
+  assert.equal(traveler.destination,home.id);
+  assert.equal(traveler.unit.troops,0);
+  assert.equal(traveler.unit.wounded,0);
+ }
+ for(let i=0;i<100&&traveler.destination;i++)advancePersonnel(s,traveler);
+ assert.equal(traveler.destination,null);
+ assert.equal(traveler.location,home.id);
+ assert.equal(traveler.unit.troops,intercepted?0:troops);
+ assert.equal(home.wounded,initialWounded+(intercepted?0:wounded));
+ assert.equal(home.grain,initialGrain+(intercepted?0:grain));
 });
 
 test('all units leaving removes the empty army and settlement never duplicates a returning officer',()=>{

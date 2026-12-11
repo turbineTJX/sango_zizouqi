@@ -1,5 +1,5 @@
 import {MAP_CATEGORIES,MAP_GROUNDS,mapSceneTerrain,createMapDocument,validateMapDocument,validateMapCategory,mapLayoutErrors,mapDocumentKey} from './battle-map-document.mjs';
-import {emptyMapLibrary,mapCatalog,mapCategories,openMapLibrary,importMapPack,validateMapPack} from './battle-map-library.mjs';
+import {emptyMapLibrary,mapCatalog,mapCategories,openMapLibrary,importMapPack} from './battle-map-library.mjs';
 import {battleMapPreview} from './battle-map-view.mjs';
 import {hexNeighbors,insideHexGrid} from './hex-grid.mjs';
 import {exportSaveFile} from './runtime-platform.mjs';
@@ -9,6 +9,14 @@ const colors={land:'#9aa36d',forest:'#397458',hill:'#a79066',marsh:'#708f83',wat
 const glyphs={land:'',forest:'林',hill:'丘',marsh:'泽',water:'水',bridge:'桥',rock:'岩'};
 const center=(x,y)=>[x*60+(y%2)*30+35,y*52+35];
 const polygon=(x,y)=>{const[cx,cy]=center(x,y);return [[0,-32],[29,-16],[29,16],[0,32],[-29,16],[-29,-16]].map(([a,b])=>`${cx+a},${cy+b}`).join(' ');};
+function checkSavedMap(library,id,expected){
+ const current=library.maps.find(map=>map.id===id);
+ if(mapDocumentKey(current)!==mapDocumentKey(expected)){
+  const error=Error('这张地图已在其他窗口更改。可重新选取最新地图，或将当前草稿另存副本。');
+  error.latestLibrary=library;
+  throw error;
+ }
+}
 export function editMapCell(map,x,y,ground,{fill=false}={}){
  if(!insideHexGrid(x,y)||!Object.hasOwn(MAP_GROUNDS,ground))return false;
  const old=map.tiles[y][x];if(old===ground)return false;
@@ -19,29 +27,51 @@ export function editMapCell(map,x,y,ground,{fill=false}={}){
 export class BattleMapEditor{
  constructor({library=emptyMapLibrary(),storage=null,onRender=()=>{},onApply=()=>{},onBack=()=>{},onMessage=()=>{},warning=''}={}){
   Object.assign(this,{library,storage,onRender,onApply,onBack,onMessage,warning});this.draft=structuredClone(library.draft||createMapDocument());this.tool='paint';this.brush='forest';this.filter='all';this.preview=false;this.history=[];this.future=[];this.road=[];this.writeQueue=Promise.resolve();this.opened=false;
+  this.selectDraftSource();this.lastDraftKey=mapDocumentKey(this.draft);
  }
+ selectDraftSource(){this.draftSource={id:this.draft.id,saved:this.library.maps.find(map=>map.id===this.draft.id)};}
  open(input){if(!this.opened&&!this.library.draft&&input?.mapId){const record=mapCatalog(this.library,input.mapData).find(m=>m.id===input.mapId);if(record)this.load(record.id,input.mapData);}this.opened=true;}
  async mutate(operation){
-  const task=this.writeQueue.catch(()=>{}).then(async()=>{if(!this.storage)throw Error(this.warning||'本机地图存储不可用，请导出地图保留作品');const next=validateMapPack(operation(this.library),{draft:true});await this.storage.write(next);this.library=next;});this.writeQueue=task;return task;
+  const task=this.writeQueue.catch(()=>{}).then(async()=>{
+   if(!this.storage)throw Error(this.warning||'本机地图存储不可用，请导出地图保留作品');
+   try{this.library=await this.storage.update(operation);}
+   catch(error){if(error.latestLibrary)this.library=error.latestLibrary;throw error;}
+  });
+  this.writeQueue=task;return task;
  }
- async persistDraft(){clearTimeout(this.draftTimer);const draft=validateMapDocument(this.draft,{layout:false});await this.mutate(l=>({...l,draft}));}
+ async persistDraft(){
+  clearTimeout(this.draftTimer);
+  const draft=validateMapDocument(this.draft,{layout:false}),key=mapDocumentKey(draft),source=this.draftSource;
+  if(key===this.lastDraftKey)return;
+  await this.mutate(library=>{checkSavedMap(library,draft.id,source.saved);return {...library,draft};});
+  if(source===this.draftSource)this.lastDraftKey=key;
+ }
  changed(before){if(mapDocumentKey(before)===mapDocumentKey(this.draft))return;this.history.push(before);if(this.history.length>60)this.history.shift();this.future=[];this.queueDraft();}
  queueDraft(){clearTimeout(this.draftTimer);this.draftTimer=setTimeout(()=>{try{validateMapDocument(this.draft,{layout:false});}catch{return;}void this.persistDraft().catch(e=>{this.warning=e.message;this.onRender();});},350);}
- load(id,current=null){const m=mapCatalog(this.library,current).find(m=>m.id===id);if(!m)return;const {source,...document}=m;this.draft=m.format==='sango-battle-map'?validateMapDocument(document):createMapDocument(m,m.category);this.history=[];this.future=[];this.road=[];this.preview=false;this.queueDraft();}
+ load(id,current=null){const m=mapCatalog(this.library,current).find(m=>m.id===id);if(!m)return;const {source,...document}=m;this.draft=m.format==='sango-battle-map'?validateMapDocument(document):createMapDocument(m,m.category);this.selectDraftSource();if(source==='当前战役'&&this.draftSource.saved)this.draftSource.saved=this.draft;this.history=[];this.future=[];this.road=[];this.preview=false;this.warning='';this.queueDraft();}
  paint(x,y){const before=structuredClone(this.draft);if(this.tool==='sample'){this.brush=this.draft.tiles[y][x];this.tool='paint';return;}
   if(this.tool==='road'){if(!this.road.some(p=>p[0]===x&&p[1]===y))this.road.push([x,y]);return;}
   editMapCell(this.draft,x,y,this.brush,{fill:this.tool==='fill'});this.changed(before);
  }
  finishRoad(){if(this.road.length<2){this.road=[];return;}const before=structuredClone(this.draft);this.draft.roads.push(this.road);this.road=[];this.changed(before);}
- async saveMap(){this.finishRoad();const map=validateMapDocument(this.draft);await this.mutate(l=>({...l,categories:mapCategories(l).some(c=>c.id===map.category.id)?l.categories:[...l.categories,map.category],draft:map,maps:[...l.maps.filter(m=>m.id!==map.id),map]}));this.warning='';this.onMessage('地图已保存');}
+ async saveMap(){
+  this.finishRoad();const map=validateMapDocument(this.draft),source=this.draftSource;clearTimeout(this.draftTimer);
+  await this.mutate(library=>{
+   checkSavedMap(library,map.id,source.saved);
+   const categories=mapCategories(library).some(c=>c.id===map.category.id)?library.categories:[...library.categories,map.category];
+   return {...library,categories,draft:map,maps:[...library.maps.filter(m=>m.id!==map.id),map]};
+  });
+  source.saved=map;if(source===this.draftSource)this.lastDraftKey=mapDocumentKey(map);
+  this.warning='';this.onMessage('地图已保存');return map;
+ }
  async action(action,el,root){
   try{
    if(action==='back'){try{await this.persistDraft();}catch(e){this.onMessage(e.message);}this.onBack();return;}
-   if(action==='apply'){await this.saveMap();this.onApply(validateMapDocument(this.draft));return;}
+   if(action==='apply'){this.onApply(await this.saveMap());return;}
    if(action==='save')await this.saveMap();
-   if(action==='new'){this.draft=createMapDocument(null,this.filter==='all'?MAP_CATEGORIES.field:mapCategories(this.library).find(c=>c.id===this.filter));this.history=[];this.future=[];this.road=[];this.preview=false;this.queueDraft();}
+   if(action==='new'){this.draft=createMapDocument(null,this.filter==='all'?MAP_CATEGORIES.field:mapCategories(this.library).find(c=>c.id===this.filter));this.selectDraftSource();this.history=[];this.future=[];this.road=[];this.preview=false;this.warning='';this.queueDraft();}
    if(action==='load')this.load(el.dataset.id);
-   if(action==='copy'){this.draft=createMapDocument(this.draft,this.draft.category);this.history=[];this.future=[];this.queueDraft();}
+   if(action==='copy'){this.draft=createMapDocument(this.draft,this.draft.category);this.selectDraftSource();this.history=[];this.future=[];this.warning='';this.queueDraft();}
    if(action==='brush'){this.brush=el.dataset.ground;this.tool='paint';}
    if(action==='tool')this.tool=el.dataset.tool;
    if(action==='cell'){this.paint(Number(el.dataset.x),Number(el.dataset.y));}
@@ -56,12 +86,20 @@ export class BattleMapEditor{
     await this.mutate(l=>({...l,categories:[...l.categories,c]}));const before=structuredClone(this.draft);this.draft.category=c;this.draft.terrain=mapSceneTerrain(scene);this.changed(before);this.filter=c.id;
    }
    if(action==='delete'){
-    const id=el.dataset.id;await this.mutate(l=>({...l,maps:l.maps.filter(m=>m.id!==id)}));this.onMessage('已删除，当前草稿仍可重新保存');
+    const id=el.dataset.id,expected=(this.listedMaps||this.library.maps).find(map=>map.id===id);
+    await this.mutate(l=>{checkSavedMap(l,id,expected);return {...l,maps:l.maps.filter(m=>m.id!==id)};});
+    if(this.draftSource.id===id)this.draftSource.saved=undefined;
+    this.warning='';this.onMessage('已删除，当前草稿仍可重新保存');
    }
    if(action==='import'){root.querySelector('[data-map-import]').click();return;}
-   if(action==='export'||action==='export-pack'){
-    this.finishRoad();const map=validateMapDocument(this.draft),pack=action==='export'?map:{format:'sango-battle-map-pack',version:1,categories:this.library.categories,maps:this.library.maps};
-    if(action==='export-pack')validateMapPack(pack);await exportSaveFile(action==='export'?'战场-'+map.name+'.json':'战场地图包.json',JSON.stringify(pack,null,2));
+   if(action==='export'){
+    this.finishRoad();const map=validateMapDocument(this.draft);
+    await exportSaveFile('战场-'+map.name+'.json',JSON.stringify(map,null,2));
+   }
+   if(action==='export-pack'){
+    await this.writeQueue.catch(()=>{});if(this.storage)this.library=await this.storage.read();
+    const {format,version,categories,maps}=this.library;
+    await exportSaveFile('战场地图包.json',JSON.stringify({format,version,categories,maps},null,2));
    }
    this.onRender();
   }catch(e){this.warning=e.message;this.onMessage(e.message);this.onRender();}
@@ -93,6 +131,7 @@ export class BattleMapEditor{
   this.cleanup=()=>{root.removeEventListener('click',click);root.removeEventListener('change',change);root.removeEventListener('input',input);root.removeEventListener('pointerdown',down);root.removeEventListener('pointermove',move);root.removeEventListener('keydown',key);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);};
  }
  markup(){
+  this.listedMaps=this.library.maps;
   const d=this.draft,categories=[...new Map([...mapCategories(this.library),d.category].map(c=>[c.id,c])).values()],catalog=mapCatalog(this.library),issues=mapLayoutErrors(d),saved=this.library.maps.some(m=>m.id===d.id&&mapDocumentKey(m)===mapDocumentKey(d));
   const button=(action,label,attributes='')=>`<button class="button secondary" data-map-editor-action="${action}" ${attributes}>${label}</button>`;
   const grid=`<svg class="map-paint-grid" viewBox="0 0 910 450" aria-label="战场地形编辑区">${d.tiles.map((row,y)=>row.map((ground,x)=>{const[cx,cy]=center(x,y);return `<polygon points="${polygon(x,y)}" fill="${colors[ground]}" data-map-cell="${x}:${y}" data-map-editor-action="cell" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${x+1}列${y+1}行 ${MAP_GROUNDS[ground]}"/><text x="${cx}" y="${cy+4}" data-map-glyph="${x}:${y}">${glyphs[ground]}</text>`;}).join('')).join('')}${[...d.roads,...(this.road.length?[this.road]:[])].map(p=>`<polyline class="map-editor-road" points="${p.map(([x,y])=>center(x,y).join(',')).join(' ')}"/>`).join('')}${d.category.scene==='siege'?[1,12].map(x=>`<text class="map-gate-anchor" x="${center(x,4)[0]}" y="${center(x,4)[1]+17}">城门</text>`).join(''):''}</svg>`;

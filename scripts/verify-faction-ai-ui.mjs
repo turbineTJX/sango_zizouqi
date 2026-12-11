@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(new Error('server '+code)));});
  const s=newCampaign(417,'heroes-251');beginExecution(s);validateCampaign(JSON.parse(serializeCampaign(s)));assert.ok(s.campaign.ai.plans.length);
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(raw=>{if(!sessionStorage.getItem('ai-fixture')){localStorage.setItem('sango-sovereign-v2',raw);sessionStorage.setItem('ai-fixture','1');}},serializeCampaign(s));
+ await addSaveFixture(page, (raw, seedSave)=>{if(!sessionStorage.getItem('ai-fixture')){seedSave('sango-sovereign-v2',raw);sessionStorage.setItem('ai-fixture','1');}},serializeCampaign(s));
  await page.goto('http://127.0.0.1:4207/#strategy');await page.locator('.faction-plans').waitFor();await page.locator('.faction-plans summary').click();
  assert.match(await page.locator('.faction-plans').innerText(),/筹备|集结|出征交战/);
  const out='outputs/faction-ai-ui';await mkdir(out,{recursive:true});await page.locator('.faction-plans').screenshot({path:out+'/desktop.png'});

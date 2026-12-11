@@ -1,3 +1,4 @@
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -6,7 +7,6 @@ import sharp from 'sharp';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {planBattleCouncilsAI,lockDeployment} from '../engine.mjs';
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 const out='outputs/ui-performance-fix-20261027',port='4368';await mkdir(out,{recursive:true});
 const raw=serializeCampaign(newCampaign(81,'guandu-200'));
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'off'},stdio:'pipe',windowsHide:true});let browser;
@@ -14,7 +14,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
- await page.addInitScript(raw=>{localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},raw);
+ await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},raw);
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.cameraPreviewReady==='true');
  await page.evaluate(async()=>{
   const {patchMarkup}=await import('/strategic-dom.mjs'),root=document.createElement('div');

@@ -7,13 +7,19 @@ export class ArchiveReader {
  constructor({runner=new CampaignRunner(),background=typeof Worker!=='undefined'}={}){this.runner=runner;this.background=background;this.tail=Promise.resolve();this.generation=0;}
  inspect(raw,manual=false,includeState=false){
   const generation=this.generation;
-  const next=this.tail.catch(()=>{}).then(async()=>{
+  const next=this.tail.then(async()=>{
    if(generation!==this.generation)throw Error('存档读取已取消');
-   if(!this.background)return inspectArchiveRaw(raw,manual,validateGameSave);
+   if(!this.background){
+    const archive=inspectArchiveRaw(raw,manual,validateGameSave);
+    if(!includeState)delete archive.state;
+    return archive;
+   }
    const result=await this.runner.inspectArchive(raw,manual,includeState);
    if(!result||generation!==this.generation)throw Error('存档读取已取消');
    return result.archive;
-  });this.tail=next;return next;
+  });
+  // The queue waits for completion without retaining a loaded campaign.
+  this.tail=next.then(()=>{},()=>{});return next;
  }
  destroy(){this.generation++;this.runner.destroy();}
 }

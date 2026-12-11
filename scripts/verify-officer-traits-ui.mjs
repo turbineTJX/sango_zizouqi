@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ try{
  const count=await traits.locator('.passive-skill').count();assert.equal(count,5);
  const unit=(id,type)=>({id,type,troops:3000,level:1});
  const state=createScenario('custom-battle',49,20,null,{seed:49,terrain:'land',ownTeam:[unit('cao','spear'),unit('yu','crossbow')],enemyTeam:[unit('jin','spear')]});lockDeployment(state.battle);
- await page.addInitScript(data=>localStorage.setItem('sango-historical-battle-v1',JSON.stringify(data)),state);
+ await addSaveFixture(page, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),state);
  await page.setViewportSize({width:1440,height:1000});await page.goto('http://127.0.0.1:4173/?traits-ui=49#historical-battle');await page.locator('[data-action="unit-stats"]').first().click();await page.locator('.modal [data-action="unit-officer"]').click();
  const battle=page.locator('.modal .passive-panel');assert.match(await battle.textContent(),/开局即可使用/);assert.doesNotMatch(await battle.textContent(),/级解锁|负面|急躁/);assert.equal(await battle.locator('.locked').count(),0);
  await battle.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/traits-battle-desktop.png'});

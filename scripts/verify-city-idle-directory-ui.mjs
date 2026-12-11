@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -16,7 +17,7 @@ const out='outputs/city-idle-directory',port='4221';mkdirSync(out,{recursive:tru
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'off'},stdio:'pipe',windowsHide:true});let browser;
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>{if(!localStorage.getItem('idle-directory-seeded')){localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('idle-directory-seeded','1');}},serializeCampaign(s));
+ await addSaveFixture(page, (save, seedSave)=>{if(!localStorage.getItem('idle-directory-seeded')){seedSave('sango-sovereign-v2',save);localStorage.setItem('idle-directory-seeded','1');}},serializeCampaign(s));
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();const before=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  await page.locator('.faction-navigation [data-kind="city"]').click();const list=page.locator('.map-quick-directory');await list.waitFor({state:'visible'});assert.equal(await list.locator('[data-action="map-quick-select"]').count(),own.length);
  const grayRow=list.locator(`[data-action="map-quick-select"][data-id="${gray.id}"]`),targetRow=list.locator(`[data-action="map-quick-select"][data-id="${target.id}"]`);assert.ok((await grayRow.getAttribute('class')).includes('city-fully-assigned'));assert.equal(await targetRow.getAttribute('data-idle-count'),'1');

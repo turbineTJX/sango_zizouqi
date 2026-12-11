@@ -1,4 +1,4 @@
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -22,7 +22,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'42
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>{const next=sessionStorage.getItem('feedback-next');if(next){localStorage.setItem('sango-sovereign-v2',next);sessionStorage.removeItem('feedback-next');}else if(!localStorage.getItem('feedback-seeded')){localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('feedback-seeded','1');}},serializeCampaign(s));
+ await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(s));
  await page.goto('http://127.0.0.1:4204/#strategy');await page.locator('.national-world').waitFor();
  assert.equal(await page.locator('.map-staff-status').count(),s.cities.filter(c=>c.owner==='cao').length);
  assert.match(await page.locator('[data-city="xuchang"] .map-staff-status').textContent(),/1\/6/);

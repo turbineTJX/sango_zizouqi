@@ -104,6 +104,22 @@ test('concentration validation rejects fractional requirements duplicate claims 
  const copy=structuredClone(s),p=activeConcentration(copy,'yuan');copy.campaign.ai.concentrations.push(structuredClone(p));assert.throws(()=>validateStrategicAI(copy),/战略AI/);
 });
 
+test('a later partial forecast can be saved with the original full assembly roster and its journeys',()=>{
+ const {s,home,target}=concentratedFront({rearDistance:40});
+ planStrategicAI(s);
+ const plan=activeConcentration(s,'yuan');
+ assert.ok(plan.full&&plan.intendedIds.length>6);
+ const intendedIds=[...plan.intendedIds],journeys=structuredClone(s.campaign.idle);
+ adoptConcentration(s,'yuan',{staging:home.id,targetCity:target.id,score:plan.score,reason:plan.reason,
+  requirements:plan.requirements,concentration:{full:false,intendedIds}});
+ const restored=JSON.parse(serializeCampaign(s));
+ validateStrategicAI(restored);
+ const reviewed=activeConcentration(restored,'yuan');
+ assert.equal(reviewed.full,false);
+ assert.deepEqual(reviewed.intendedIds,intendedIds);
+ assert.deepEqual(restored.campaign.idle,journeys);
+});
+
 // Long-range fixtures that fit the former express speed no longer fit two turns.
 test('distant rear troops cannot create a concentration that misses its fixed arrival window',()=>{
  const {s,target}=concentratedFront({rearDistance:1600});target.units.forEach(u=>u.troops=8000);updateVision(s);planStrategicAI(s);

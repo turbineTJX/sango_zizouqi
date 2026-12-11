@@ -1,16 +1,24 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
-import {syncResourceTotals} from '../city-resources.mjs';
-import {updateCityBudgetAlerts} from '../city-budget.mjs';
+import {grainCapacity,syncResourceTotals} from '../city-resources.mjs';
+import {cityBudget,updateCityBudgetAlerts} from '../city-budget.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const s=newCampaign(41),c=s.cities.find(c=>c.id==='xuchang');
 const excess=c.units.splice(1);s.campaign.idle.push(...excess.map(unit=>({unit:{...unit,troops:0,wounded:0},faction:c.owner,location:c.id,destination:null,remainingDays:0})));c.units[0].troops=3000;c.units[0].wounded=500;c.manpower=6000;c.gold=200;c.grain=80;
 syncResourceTotals(s);updateCityBudgetAlerts(s);const raw=serializeCampaign(s);validateCampaign(JSON.parse(raw));
 const out='outputs/city-budget-ui';await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4297',SANGO_ART:'off'},stdio:'pipe',windowsHide:true});let browser,page;
+async function openBudget(tab){
+ await tab.locator('[data-action="campaign-info"]').click();
+ await tab.locator('[data-action="info-menu-list"][data-kind="city"]').click();
+ await tab.locator('.info-directory [data-action="campaign-info-detail"][data-kind="city"][data-id="xuchang"]').click();
+ await tab.locator('[data-action="campaign-info-page"][data-page="收支预算"]').click();
+ const section=tab.locator('.info-dossier [data-city-budget="xuchang"]');await section.waitFor();return section;
+}
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('UI server exited: '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -23,17 +31,24 @@ try{
  const openingSave=await opening.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
  assert.ok(openingSave.cities.filter(c=>c.owner==='cao').every(c=>c.gold>=5000&&c.gold>c.budget.goldReserve));assert.ok(!openingSave.campaign.activity.nodes.some(n=>n.phase==='budget-warning'));
  await opening.screenshot({path:out+'/opening-desktop.png'});await opening.setViewportSize({width:390,height:844});await opening.screenshot({path:out+'/opening-mobile.png'});
- await opening.reload();await opening.locator('.sovereign-hud').waitFor();assert.equal(await opening.locator('.modal-backdrop').count(),0);await opening.close();
+ await opening.reload();await opening.locator('.sovereign-hud').waitFor();assert.equal(await opening.locator('.modal-backdrop').count(),0);
+ await opening.setViewportSize({width:1440,height:1000});
+ const town=openingSave.cities.find(c=>c.id==='xuchang'),forecast=cityBudget(openingSave,town);
+ const full=await openBudget(opening),grainRow=full.locator('tbody tr').filter({has:opening.getByRole('rowheader',{name:'粮',exact:true})});
+ const displayed=async label=>Number((await grainRow.locator('[data-label="'+label+'"]').innerText()).replaceAll(',',''));
+ assert.equal(await displayed('现存'),grainCapacity(town));assert.equal(await displayed('收入'),forecast.costs.grain);
+ assert.equal(await displayed('结余'),grainCapacity(town));assert.ok(forecast.grainProduction>forecast.income.grain);
+ assert.ok((await full.locator('.budget-status').innerText()).includes((forecast.grainProduction-forecast.income.grain).toLocaleString('zh-CN')));
+ await full.screenshot({path:out+'/full-granary.png'});await opening.close();
  await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
- await page.addInitScript(raw=>{if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);},raw);
+ await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);},raw);
  await page.goto('http://127.0.0.1:4297/#strategy');await page.locator('.strategy-world').waitFor();
  assert.match(await page.locator('.sovereign-resources').innerText(),/各城金/);
  assert.match(await page.locator('.city-budget-alerts').innerText(),/许昌/);assert.equal(await page.locator('.city-budget-alerts').isVisible(),true);
  assert.equal(await page.locator('.strategy-world [data-city="xuchang"] .map-city-soldiers text').textContent(),'3,000 / 9,000');
  if(await page.locator('.modal-backdrop').isVisible()){assert.match(await page.locator('.modal-backdrop').innerText(),/钱粮预算不足/);await page.screenshot({path:out+'/report.png'});await page.locator('.modal-backdrop [data-action="close"]').last().click();}
- await page.locator('[data-action="campaign-info"]').click();await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();await page.locator('.info-directory [data-action="campaign-info-detail"][data-kind="city"][data-id="xuchang"]').click();await page.locator('[data-action="campaign-info-page"][data-page="收支预算"]').click();
- const budget=page.locator('.info-dossier [data-city-budget="xuchang"]');await budget.waitFor();
- assert.match(await budget.innerText(),/预计收入/);assert.match(await budget.innerText(),/预留金尚差/);assert.match(await budget.innerText(),/粮不足/);assert.match(await budget.locator('.budget-payroll').innerText(),/俸禄.*人.*金／旬/);
+ const budget=await openBudget(page);
+ assert.equal(await budget.locator('tbody tr').count(),2);assert.match(await budget.innerText(),/预留金尚差/);assert.match(await budget.innerText(),/粮不足/);assert.match(await budget.locator('.budget-payroll').innerText(),/俸禄.*人.*金／旬/);
  const stored=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await page.screenshot({path:out+'/desktop.png'});await budget.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/desktop-budget.png'});
  await page.setViewportSize({width:390,height:844});await budget.scrollIntoViewIfNeeded();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);await page.screenshot({path:out+'/mobile.png'});

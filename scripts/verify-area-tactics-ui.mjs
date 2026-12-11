@@ -5,7 +5,7 @@ import {chromium} from 'playwright';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
-import {unitTactics,setStatus} from '../tactics.mjs';
+import {TACTICS_BOOK,unitTactics,setStatus} from '../tactics.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 const id=name=>OFFICER_CATALOG.find(u=>u.name===name).id;
 const own=[['陆逊','archer'],['赵云','cavalry'],['魏延','spear'],['严颜','halberd'],['邓芝','archer'],['诸葛瑾','archer'],['法正','archer'],['陈到','baier']];
@@ -37,7 +37,7 @@ try{
  assert.ok(await page.locator('[data-tactic-aim="'+shooter.id+'"]').count()>0);
  await page.screenshot({path:out+'/desktop-locked-area.png',fullPage:true});
  await page.locator('[data-action="pause"]').first().click();
- await page.waitForFunction(()=>positioningBattle.logs.some(l=>l.text.includes('火烧连营')&&l.text.includes('落空')));
+ await page.waitForFunction(name=>positioningBattle.logs.some(l=>l.text.includes(name)&&l.text.includes('锁定区域：落空')),TACTICS_BOOK[shooter.tacticAim.skillId].name);
  if((await page.locator('[data-action="pause"]').first().getAttribute('aria-label')).includes('暂停'))await page.locator('[data-action="pause"]').first().click();
  await page.locator('[data-action="battle-panel"][data-panel="events"]').first().click();
  assert.match(await page.locator('#battle-journal').innerText(),/落空/);await page.screenshot({path:out+'/desktop-miss.png',fullPage:true});

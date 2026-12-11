@@ -1,7 +1,9 @@
 import {hexDistance,insideHexGrid} from './hex-grid.mjs';
 import {tacticShapeCells} from './tactic-positioning.mjs';
 import {isTargetable} from './engagement.mjs';
-import {decoyTargets} from './battle-status-rules.mjs';
+import {decoyTargets,statusOn,statusValue,STATUS_DEFINITIONS} from './battle-status-rules.mjs';
+import {bondBlocksEffect} from './bonds.mjs';
+import {traitImmune} from './trait-mechanics.mjs';
 
 export function createTacticAim(b,u,s,target,range){
  const point={x:target.x,y:target.y},origin={x:u.x,y:u.y};
@@ -9,8 +11,13 @@ export function createTacticAim(b,u,s,target,range){
 }
 export function tacticAimTargets(b,u,aim,s){
  const keys=new Set(aim.cells.map(p=>`${p.x},${p.y}`));
- return b.sides[1-u.side].units.concat(decoyTargets(b,1-u.side)).filter(t=>t.status==='active'&&t.hp>0&&isTargetable(b,t)&&keys.has(`${t.x},${t.y}`))
-  .sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,s.geometry.maxTargets);
+ let targets=b.sides[1-u.side].units.concat(decoyTargets(b,1-u.side)).filter(t=>t.status==='active'&&t.hp>0&&isTargetable(b,t)&&keys.has(`${t.x},${t.y}`));
+ if(s.effect==='status'&&s.statusKey==='link'){
+  targets=targets.filter(t=>!t.isDecoy&&!statusOn(b,t,'magicImmune')&&!traitImmune(t,'link')&&!bondBlocksEffect(b,t,u)
+   &&(!statusOn(b,t,'link')||statusValue(t,'link','fraction')<STATUS_DEFINITIONS.link.fraction));
+  if(targets.length<2)return [];
+ }
+ return targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,s.geometry.maxTargets);
 }
 export function validTacticAim(b,u,aim,book){
  if(aim===undefined||aim===null)return true;

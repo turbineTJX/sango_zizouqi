@@ -5,11 +5,11 @@ import {roadEdgeForArmy,removeOfficer} from './officer-fates.mjs';
 import {battleWounded,isBattleCouncil} from './engine.mjs';
 import {diplomaticPassage} from './diplomacy-relations.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
+import {baggagePortion,rationStrength} from './army-supply.mjs';
 
 // One weighted search from the exact road position, considering both directions.
-function retreatPaths(s,faction,location,edge,withdrawal=[]){
- const nodes=mapNodes(s),safe=new Set(nodes.filter(n=>canRallyAt(s,n.id,faction)).map(n=>n.id)),transit=new Set(nodes.filter(n=>safe.has(n.id)||withdrawal.includes(n.owner)||diplomaticPassage(s,faction,n.id)).map(n=>n.id));
- const paths=new Map(),todo=new Set(nodes.map(n=>n.id));
+function pathsFromPosition(s,location,edge,transit){
+ const paths=new Map(),todo=new Set(mapNodes(s).map(n=>n.id));
  for(const end of edge?[edge.from,edge.to]:[location]){
   if(edge&&!transit.has(end))continue;
   if(edge){
@@ -26,7 +26,18 @@ function retreatPaths(s,faction,location,edge,withdrawal=[]){
    if(cost<(paths.get(next)?.cost??Infinity))paths.set(next,{...path,route:[...path.route,next],cost});
   }
  }
- return new Map([...paths].filter(([id])=>safe.has(id)));
+ return paths;
+}
+function retreatPaths(s,faction,location,edge,withdrawal=[]){
+ const nodes=mapNodes(s),safe=new Set(nodes.filter(n=>canRallyAt(s,n.id,faction)).map(n=>n.id)),transit=new Set(nodes.filter(n=>safe.has(n.id)||withdrawal.includes(n.owner)||diplomaticPassage(s,faction,n.id)).map(n=>n.id));
+ return new Map([...pathsFromPosition(s,location,edge,transit)].filter(([id])=>safe.has(id)));
+}
+export function nearestTransportCity(s,faction,location,edge){
+ const transit=new Set(mapNodes(s).filter(n=>diplomaticPassage(s,faction,n.id,'trade')).map(n=>n.id));
+ const paths=pathsFromPosition(s,location,edge,transit);
+ return s.cities.filter(c=>c.owner===faction&&paths.has(c.id)&&canRallyAt(s,c.id,faction))
+  .map(c=>({id:c.id,path:paths.get(c.id)}))
+  .sort((a,b)=>a.path.cost-b.path.cost||a.id.localeCompare(b.id))[0]||null;
 }
 function routeFrom(s,faction,location,edge,destination){return retreatPaths(s,faction,location,edge).get(destination)||null;}
 export function nearestRetreat(s,faction,location,edge=null){
@@ -64,6 +75,18 @@ export function redirectRetreat(s,o){
  if(changed)s.campaign.lastNotice=`${o.unit.name}撤离改道至${mapNode(s,best.id).name}。`;
  return true;
 }
+function takeRetreatSupplies(a,side,source){
+ const remaining=a.units.filter(v=>v!==source).map(v=>{
+  const combat=side.units.find(u=>u.armyId===a.id&&u.id===v.id);
+  return combat?{troops:combat.hp,wounded:v.wounded+battleWounded(combat)}:v;
+ });
+ const weight=rationStrength([source]),total=weight+rationStrength(remaining);
+ const {supply,supplyCapacity,fullSupplyCapacity}=remaining.length?baggagePortion(a,weight,total||1):a;
+ a.supply-=supply;a.supplyCapacity-=supplyCapacity;
+ // A surviving light column can have zero carrying capacity with one unit of full-load capacity.
+ if(a.marchMode==='light')a.fullSupplyCapacity=Math.max(1,a.fullSupplyCapacity-fullSupplyCapacity);
+ return {grain:supply,capacity:supplyCapacity};
+}
 export function dispatchWithdrawn(s,r){
  for(const side of r.battle.sides)for(const u of side.units){
   if(u.status!=='withdrawn'||u.retreatDispatched)continue;
@@ -71,10 +94,8 @@ export function dispatchWithdrawn(s,r){
   // Anonymous city guards are not recruitable officers or strategic formations.
   if(!source){u.retreatDispatched=true;continue;}
   const edge=roadEdgeForArmy(s,a),location=a.location;
-  const grain=Math.floor(a.supply/Math.max(1,a.units.length));a.supply-=grain;
-  const capacity=Math.floor(a.supplyCapacity/a.units.length);a.supplyCapacity-=capacity;
-  if(a.marchMode==='light')a.fullSupplyCapacity=a.supplyCapacity*2;
   source.troops=u.hp;source.wounded+=battleWounded(u);
+  const {grain,capacity}=takeRetreatSupplies(a,side,source);
   const original=r.armies.find(x=>x.id===a.id)||a;
   const retreatFormation={id:r.id+':'+a.id,name:original.name,capacity,homeCity:original.homeCity||source.homeCity||a.location,
    leader:original.leader,advisor:original.advisor,morale:a.morale,tactic:a.tactic};

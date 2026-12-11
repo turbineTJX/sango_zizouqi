@@ -11,7 +11,7 @@ import { TACTICS_BOOK, unitTactics, availableTactics, defaultTacticIds, configur
 function encounter(leader='cao',advisor='jia') {const state=newGame();appointTestCommanders(state,leader,advisor);orderArmy(state,'a1','guandu');advanceTurn(state);startBattle(state);return state;}
 function scenario(type,id) {const x=currentBattle(id,type);assert.equal(learnFixtureTactics(x.u,[id]),null);readyCurrent(x,id);return {state:x.state,b:x.b,a:x.u,d:x.target};}
 function complete(x) {const count=x.a.skillCasts;for(let i=0;i<12&&x.a.skillCasts===count;i++)stepBattle(x.b);assert.equal(x.a.skillCasts,count+1);}
-function ally(x) {const u={...structuredClone(x.a),id:'ally',x:3,y:3,intent:0,hp:1500,battleDamage:x.a.maxHp-1500,cast:null,statuses:{}};u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));x.b.sides[0].units.push(u);return u;}
+function ally(x) {const u={...structuredClone(x.a),id:'ally',x:3,y:3,intent:0,hp:1500,battleDamage:x.a.maxHp-1500,statuses:{}};u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));x.b.sides[0].units.push(u);return u;}
 
 test('each troop has three small and three large choices except one siege large; only listed owners have exclusives',()=>{for(const type of LEARNING_TROOPS){const p=tacticPools(type);assert.equal(p.low.length,3);assert.equal(p.high.length,TROOP_DESIGNS[type].equipmentSlot==='siege'?1:3);}assert.equal(SPECIAL_TACTICS.jin,undefined);assert.ok(SPECIAL_TACTICS.cao);});
 test('learned loadouts persist, ordering works and unlearned additions fail without mutation',()=>{

@@ -4,7 +4,8 @@ export {roadDistance,campaignRoads,chosenRoad,roadCost} from './road-metrics.mjs
 
 import {mapNode,roadSegment,isJunction,junctionBlocked} from './road-network.mjs';
 import {MOVEMENT_RULES as RULES} from './data/design/movement-rules.mjs';
-import {curvedRoadPoint,roadCurve} from './road-geometry.mjs';
+import {roadPoint,roadCurve} from './road-geometry.mjs';
+export {roadPoint} from './road-geometry.mjs';
 import {diplomaticPassage,factionsHostile} from './diplomacy-relations.mjs';
 // Road variants are deterministic map data, shared by both factions.
 const node=mapNode;
@@ -44,13 +45,6 @@ export function threatenedTransportRoute(s,from,path,faction){
   at=next;
  }
  return false;
-}
-export function roadPoint(from,to,p,road='main'){
-  const curve=curvedRoadPoint(from,to,p);if(curve)return curve;
-  // Canonical orientation keeps both directions on the same physical curve.
-  const sign=from.id<to.id?1:-1,dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy)||1;
-  const bend=2*p*(1-p)*(RULES.roadVariants[road]||RULES.roadVariants.main).offset*sign;
-  return {x:from.x+dx*p-dy/length*bend,y:from.y+dy*p+dx/length*bend};
 }
 export function roadPath(from,to,road='main',start=0){
   const curve=roadCurve(from,to);

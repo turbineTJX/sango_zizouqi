@@ -8,7 +8,7 @@ import {trainingCost} from '../troop-training.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,actionCandidates,beginDomesticTurn,finishDomesticDay,cityFoodReserve} from '../domestic.mjs';
 import {economicWorkScale,cityMaintenance,supportedSoldiers,resourceValue} from '../economy.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
-import {compareEconomicWork,directWorkTrial} from '../scripts/economy-balance-lib.mjs';
+import {compareEconomicWork} from '../scripts/economy-balance-lib.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {cityDomesticMarkup} from '../strategic-view.mjs';
 
@@ -32,11 +32,18 @@ test('equal-cost farms and barracks support the increased wartime output',()=>{
  assert.ok(resourceValue({manpower:p.manpower.perBarracks})>resourceValue({gold:p.gold.perCommerce}));
  assert.equal(ACTIONS.build_commerce.cost,ACTIONS.build_farm.cost);assert.equal(ACTIONS.build_commerce.cost,ACTIONS.build_barracks.cost);
 });
-test('medical net savings stay near equal-ability commerce with sufficient actual wounds',()=>{
- const seeds=Array.from({length:32},(_,i)=>1709+i*97);
- for(const ability of [30,60,90]){
-  const mean=key=>seeds.reduce((n,seed)=>n+directWorkTrial(seed,ability,key).value,0)/seeds.length,commercial=mean('fair');
-  for(const key of ['heal','recover'])assert.ok(Math.abs(mean(key)/commercial-1)<.2,key+' '+ability);
+test('paid medical work recovers extra reserves beyond natural healing over the same days',()=>{
+ for(const key of ['heal','recover']){
+  const {s,c,a}=fixture(key);setBuildingLevel(c,'clinic',1);c.wounded=5000;
+  const control=structuredClone(s),other=control.cities.find(t=>t.id===c.id);
+  beginDomesticTurn(s);assert.equal(a.action.key,key);
+  for(let i=0;i<ACTIONS[key].days;i++){
+   dailySupply(s);dailySupply(control);finishDomesticDay(s);s.campaign.day++;control.campaign.day++;
+  }
+  const receipt=s.campaign.domestic.events.find(e=>e.result.factor!==undefined&&e.officerId===a.officerId).result;
+  assert.ok(receipt.actual>0);assert.equal(c.manpower-other.manpower,receipt.actual);
+  assert.equal(other.wounded-c.wounded,receipt.actual);assert.equal(other.gold-c.gold,ACTIONS[key].cost);
+  assert.equal(other.grain-c.grain,200);
  }
 });
 test('an empty treasury and undeveloped economy still allow real recovery work',()=>{
@@ -89,9 +96,11 @@ test('safe-city source work prefers the routine order instead of a random emerge
  assert.ok(regular&&urgent);assert.ok(regular.score-urgent.score>14);beginDomesticTurn(s);assert.equal(a.action.key,'recruit');
 });
 test('one medical assignment has one shared wound budget regardless of number of units',()=>{
- const {s,c,o,a}=fixture('heal');c.clinic=1;for(const u of c.units){u.troops-=1000;u.wounded+=1000;}
+ const {s,c,o,a}=fixture('heal');setBuildingLevel(c,'clinic',1);for(const u of c.units){u.troops-=1000;u.wounded+=1000;}
  beginDomesticTurn(s);assert.equal(a.action.key,'heal');days(s,5);
  const result=s.campaign.domestic.events.find(e=>e.actionId&&e.result.factor!==undefined);
  assert.ok(result.result.actual>0);assert.ok(result.result.actual<=Math.ceil(ACTIONS.heal.value*1.2*economicWorkScale(o.unit.intellect)*1.5));
- assert.equal(c.units.reduce((n,u)=>n+u.wounded,0),c.units.length*1000-result.result.actual);
+ assert.equal(c.wounded,c.units.length*1000-result.result.actual);
+ assert.equal(c.manpower,result.result.actual);
+ assert.ok(c.units.every(u=>u.wounded===0));
 });

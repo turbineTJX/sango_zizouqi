@@ -3,7 +3,7 @@ import {fundCities} from './resource-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,chooseEncounter,validateCampaign,serializeCampaign,launchExpedition} from './helpers/auto-domestic-campaign.mjs';
-import {assignDiplomat,setDiplomaticGoal,diplomaticOfficerCandidates,diplomaticCandidates,approveDiplomaticProposal,decideDiplomaticProposal,lordCity,evaluateDiplomaticProposal} from '../diplomacy.mjs';
+import {assignDiplomat,dismissDiplomat,setDiplomaticGoal,diplomaticOfficerCandidates,diplomaticCandidates,approveDiplomaticProposal,decideDiplomaticProposal,lordCity,evaluateDiplomaticProposal} from '../diplomacy.mjs';
 import {factionsHostile} from '../diplomacy-relations.mjs';
 import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
 import {cityStaffStatus} from '../domestic-feedback.mjs';
@@ -28,8 +28,38 @@ test('envoy walks actual roads; final offer and read acknowledgement never sign 
  const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id);assert.notEqual(o.unit.mission.location,o.location);assert.equal(p.approvals.cao,undefined);assert.equal(s.campaign.diplomacy.contracts.some(c=>c.id===p.id),false);assert.ok(pendingActivityReports(s).some(n=>n.result.proposalId===p.id));acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));assert.equal(p.status,'pending');assert.equal(p.approvals.cao,undefined);validateCampaign(JSON.parse(serializeCampaign(s)));
 });
 
+test('pending offers survive mid-turn inspection and reload, allow replies in planning, and expire if deferred',()=>{
+ const s=fresh(),officer=appoint(s);
+ const proposal=state=>state.campaign.diplomacy.proposals.find(p=>p.officerId===officer.unit.id);
+ waitFor(s,()=>s.campaign.phase==='executing'&&proposal(s)?.status==='pending');
+ const pending=proposal(s),expires=pending.expiresDay,terms=structuredClone(pending.clauses);
+ const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
+ for(const state of [s,restored]){
+  const p=proposal(state),before=serializeCampaign(state);
+  for(const side of [{faction:'cao'},{faction:p.factions.find(f=>f!=='cao'),automatic:true}]){
+   assert.match(approveDiplomaticProposal(state,p.id,p.version,side),/旬初筹划/);
+   for(const decision of ['renegotiate','reject'])assert.match(decideDiplomaticProposal(state,p.id,decision,side),/旬初筹划/);
+  }
+  assert.equal(serializeCampaign(state),before);
+ }
+ acknowledgeActivityReports(restored,pendingActivityReports(restored).map(n=>n.id));
+ waitFor(restored,()=>restored.campaign.phase==='planning');
+ const ready=proposal(restored);
+ assert.equal(ready.id,pending.id);assert.equal(ready.expiresDay,expires);assert.deepEqual(ready.clauses,terms);
+ for(const decision of ['approve','renegotiate','reject']){
+  const state=validateCampaign(JSON.parse(serializeCampaign(restored))),p=proposal(state),stocks=state.cities.map(c=>c.gold);
+  assert.equal(decision==='approve'?approveDiplomaticProposal(state,p.id,p.version):decideDiplomaticProposal(state,p.id,decision),null);
+  assert.deepEqual(state.cities.map(c=>c.gold),stocks);
+  if(decision==='approve')assert.equal(p.approvals.cao.day,state.campaign.day);
+  else assert.equal(p.status,decision==='reject'?'rejected':'negotiating');
+ }
+ waitFor(restored,()=>restored.campaign.day>expires+1);
+ assert.equal(ready.status,'expired');assert.equal(ready.approvals.cao,undefined);
+ assert.ok(!restored.campaign.diplomacy.contracts.some(c=>c.id===ready.id));
+});
+
 test('player and AI approval use the same final proposal, version and lawful preflight without paying early',()=>{
- const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));
+ const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.phase==='planning'&&s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));
  const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id),ai=structuredClone(s);ai.campaign.allAI=true;
  const before=structuredClone(s.cities);
  const site=p.sites.cao;p.sites.cao=s.cities.find(c=>c.owner==='cao'&&c.id!==site).id;
@@ -43,17 +73,40 @@ test('player and AI approval use the same final proposal, version and lawful pre
  const automatic=ai.campaign.diplomacy.proposals.find(q=>q.id===p.id);
  assert.deepEqual(automatic.approvals.cao.terms,p.approvals.cao.terms);assert.equal(automatic.approvals.cao.controller,'ai');assert.equal(p.approvals.cao.controller,'player');
  assert.deepEqual(s.cities,before);assert.deepEqual(ai.cities,before);assert.equal(automatic.status,p.status);
- assert.match(approveDiplomaticProposal(ai,p.id,p.version,{faction:'cao',automatic:true}),/失效/);
+ assert.match(approveDiplomaticProposal(ai,p.id,p.version,{faction:'cao',automatic:true}),/本方已批准/);
 });
 test('approved trade escrows real assets then unloads at the confirmed ruler city exactly once',()=>{
- const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id),gold=p.clauses.find(c=>c.kind==='gold'),grain=p.clauses.find(c=>c.kind==='grain');assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.match(approveDiplomaticProposal(s,p.id,p.version),/失效/);
+ const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.phase==='planning'&&s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id),gold=p.clauses.find(c=>c.kind==='gold'),grain=p.clauses.find(c=>c.kind==='grain');assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.match(approveDiplomaticProposal(s,p.id,p.version),/本方已批准/);
  waitFor(s,()=>s.campaign.diplomacy.contracts.some(c=>c.id===p.id));assert.equal(p.status,'signed');assert.equal(p.escrow.find(e=>e.kind==='gold').amount,gold.amount);assert.equal(gold.delivered,0);assert.equal(p.sites.cao,lordCity(s,'cao').id);waitFor(s,()=>grain.status==='done',130);assert.equal(grain.delivered,grain.amount);assert.equal(gold.delivered,gold.amount);assert.equal(p.escrow.find(e=>e.kind==='gold').amount,0);const count=s.campaign.activity.nodes.filter(n=>n.sourceId.includes(`diplomacy:${p.id}:delivery:cao`)&&n.result.clauseId===grain.id).length;
  const meritNodes=()=>s.campaign.activity.nodes.filter(n=>n.officerId===o.unit.id&&[`merit:diplomacy-effective:${p.id}:${o.unit.id}`,`merit:diplomacy-fulfilled:${p.id}:${o.unit.id}`].includes(n.sourceId));
  assert.deepEqual(meritNodes().map(n=>n.result.growth.gained),[30,60]);
  nextDay(s);assert.equal(s.campaign.activity.nodes.filter(n=>n.sourceId.includes(`diplomacy:${p.id}:delivery:cao`)&&n.result.clauseId===grain.id).length,count);assert.equal(meritNodes().length,2);
 });
 test('returning a final offer invalidates approval version and denial does not count as breach',()=>{
- const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id),version=p.version;assert.equal(decideDiplomaticProposal(s,p.id,'renegotiate'),null);assert.match(approveDiplomaticProposal(s,p.id,version),/失效/);waitFor(s,()=>p.status==='pending');const credit=JSON.stringify(s.campaign.diplomacy.credit);assert.equal(decideDiplomaticProposal(s,p.id,'reject'),null);assert.equal(JSON.stringify(s.campaign.diplomacy.credit),credit);assert.equal(p.status,'rejected');assert.equal(o.unit.mission.phase,'return');
+ const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.phase==='planning'&&s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id),version=p.version;assert.equal(decideDiplomaticProposal(s,p.id,'renegotiate'),null);assert.match(approveDiplomaticProposal(s,p.id,version),/失效/);waitFor(s,()=>p.status==='pending'&&s.campaign.phase==='planning');const credit=JSON.stringify(s.campaign.diplomacy.credit);assert.equal(decideDiplomaticProposal(s,p.id,'reject'),null);assert.equal(JSON.stringify(s.campaign.diplomacy.credit),credit);assert.equal(p.status,'rejected');assert.equal(o.unit.mission.phase,'return');
+});
+test('recalling an envoy at planning closes the unsigned offer before either ruler can sign',()=>{
+ const s=fresh(),o=appoint(s);
+ const pending=()=>s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id&&p.status==='pending');
+ waitFor(s,()=>s.campaign.phase==='planning'&&pending());
+ const p=pending(),saved=serializeCampaign(s);
+ for(const approved of [false,true]){
+  const replay=validateCampaign(JSON.parse(saved)),d=replay.campaign.diplomacy;
+  const proposal=d.proposals.find(q=>q.id===p.id);
+  if(approved){
+   for(const faction of p.factions)if(!proposal.approvals[faction])assert.equal(approveDiplomaticProposal(replay,p.id,p.version,{faction,automatic:faction!=='cao'}),null);
+   assert.equal(proposal.status,'approved');
+  }
+  assert.equal(dismissDiplomat(replay,o.unit.id),null);
+  assert.equal(proposal.status,'cancelled','recall must end the proposal at the point of command');
+  assert.ok(approveDiplomaticProposal(replay,p.id,p.version));
+  assert.ok(!pendingActivityReports(replay).some(n=>n.result.proposalId===p.id&&n.phase==='pending'));
+  const restored=validateCampaign(JSON.parse(serializeCampaign(replay)));
+  assert.equal(dismissDiplomat(restored,o.unit.id),null);
+  waitFor(restored,()=>!restored.campaign.diplomacy.assignments.some(a=>a.officerId===o.unit.id));
+  assert.ok(!restored.campaign.diplomacy.contracts.some(q=>q.id===p.id));
+  assert.equal(restored.campaign.activity.nodes.filter(n=>n.result.proposalId===p.id&&n.phase==='cancelled').length,1);
+ }
 });
 test('AI uses real candidates and ruler valuation, never supplies player approval',()=>{
  const s=fresh();
@@ -63,7 +116,7 @@ test('AI uses real candidates and ruler valuation, never supplies player approva
  nextDay(s);assert.ok(s.campaign.diplomacy.assignments.some(a=>a.faction!=='cao'));waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.factions.includes('cao')),100);const p=s.campaign.diplomacy.proposals.find(p=>p.status==='pending'&&p.factions.includes('cao'));assert.equal(p.approvals.cao,undefined);const f=p.factions.find(f=>f!=='cao'),bad=structuredClone(p);bad.clauses=[{id:1,kind:'gold',from:f,to:'cao',amount:50000}];assert.equal(evaluateDiplomaticProposal(s,bad,f).approve,false);assert.match(diplomacyMarkup(s),/待批准/);
 });
 test('ruler move or exhausted inventory stops signing an already approved version',()=>{
- const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id);assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.equal(approveDiplomaticProposal(s,p.id,p.version,{faction:p.factions.find(f=>f!=='cao'),automatic:true}),null);fundCities(s,500);nextDay(s);assert.equal(p.status,'cancelled');assert.equal(s.campaign.diplomacy.contracts.some(c=>c.id===p.id),false);assert.match(p.failure||s.campaign.activity.nodes.findLast(n=>n.result.proposalId===p.id&&n.phase==='failed').text,/不足/);
+ const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.phase==='planning'&&s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id);assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.equal(approveDiplomaticProposal(s,p.id,p.version,{faction:p.factions.find(f=>f!=='cao'),automatic:true}),null);fundCities(s,500);nextDay(s);assert.equal(p.status,'cancelled');assert.equal(s.campaign.diplomacy.contracts.some(c=>c.id===p.id),false);assert.match(p.failure||s.campaign.activity.nodes.findLast(n=>n.result.proposalId===p.id&&n.phase==='failed').text,/不足/);
 });
 
 test('incoming trade labels follow the viewer resource flow rather than the initiator goal',()=>{

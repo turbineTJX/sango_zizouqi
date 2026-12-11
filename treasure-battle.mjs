@@ -2,7 +2,12 @@ import {TREASURE_RULES,treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
 export function treasureBondBonuses(u,levels){
  const bonuses=[],base=Object.values(levels).reduce((a,b)=>a+b,0);
- for(const id of equippedTreasureIds(u)){const d=treasureDesign(id,u),n=d?.kind==='bond'?levels[d.bondId]||0:0;if(n>0&&n<TREASURE_RULES.bondCap&&base+bonuses.length<TREASURE_RULES.totalBondCap)bonuses.push({id:d.bondId,points:1});}
+ for(const id of equippedTreasureIds(u)){
+  if(base+bonuses.length>=TREASURE_RULES.totalBondCap)break;
+  const d=treasureDesign(id,u);
+  if(d?.kind!=='bond'||!levels[d.bondId]||levels[d.bondId]>=TREASURE_RULES.bondCap||bonuses.some(b=>b.id===d.bondId))continue;
+  bonuses.push({id:d.bondId,points:1});
+ }
  return bonuses;
 }
 export const treasureBondBonus=(u,levels)=>treasureBondBonuses(u,levels)[0]||null;

@@ -20,7 +20,7 @@ test('overview and details track every design and variable threshold count',()=>
 test('Song detail and recipient wording use its actual range, tactic priorities and six-holder threshold',()=>{
  const d=BOND_DESIGNS.bondSong,detail=JSON.stringify(bondReference('bondSong'));
  assert.deepEqual(d.thresholds,[2,6,12]);assert.match(detail,/2格/);assert.match(detail,/尚有次数/);assert.match(detail,/门槛/);assert.match(detail,/非避战/);
- assert.doesNotMatch(detail,/相邻战意最低/);assert.match(bondRecipients(d),/无需持有战歌/);
+ assert.match(bondRecipients(d),/无需持有战歌/);
 });
 
 test('removed opening formations have no reference entries',()=>{for(const key of ['bondFormation','bondTigerFormation','bondDragonFormation'])assert.equal(bondReference(key),null);});

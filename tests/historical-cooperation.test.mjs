@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
 import {newGame,lockDeployment,stepBattle,validateSave,COMBO} from '../engine.mjs';
-import {cooperatingUnit,tacticSupportRecipients} from '../tactic-cooperation.mjs';
+import {cooperatingUnit,cooperationCandidate,tacticSupportRecipients} from '../tactic-cooperation.mjs';
 import {snapshotTactic} from '../tactic-outcomes.mjs';
 import {unitTactics,setStatus,shieldAmount} from '../tactics.mjs';
 import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';
@@ -57,23 +57,35 @@ test('曹操真实支援接续许褚、典韦或郭嘉的合法进攻，双方�
  }
 });
 
-test('赵云邓芝与法正黄忠通过普通鼓舞接续真实大战法，不依赖指定姓名',()=>{
- for(const side of [0,1])for(const [main,support,type,tactic] of [['赵云','邓芝','cavalry','unique-person-396'],['黄忠','法正','archer','unique-person-186'],['张辽','王粲','cavalry','terror']]){
+test('邓芝和王粲实际携带的振旅可分别接续赵云、张辽的进攻',()=>{
+ for(const side of [0,1])for(const [main,support,type,tactic] of [['赵云','邓芝','cavalry','unique-person-396'],['张辽','王粲','cavalry','terror']]){
   const x=scene([[support,'archer'],[main,type,5000]],side);x.us[1].intent=0;cast(x,x.us[0],'rally');
   assert.ok(x.us[1].intent>0);const e=cast(x,x.us[1],tactic)[0];assert.equal(e.combo.kind,'supported');assert.equal(e.combo.actors[0].id,x.us[0].id);assert.ok(dealt(x,x.us[1])>0);resume(x);
  }
 });
 
+test('法正毒矢与黄忠百步穿杨实际命中同一目标时形成集火连携',()=>{
+ for(const side of [0,1]){
+  const x=scene([['法正','archer'],['黄忠','archer',5000]],side);
+  Object.assign(x.es[1],{x:11,y:6});
+  cast(x,x.us[0],'poisonShot');
+  assert.ok(dealt(x,x.us[0])>0);
+  const y=control(x),event=cast(x,x.us[1],'unique-person-186')[0];cast(y,y.us[1],'unique-person-186');
+  assert.equal(event.combo.kind,'focus');assert.equal(event.to,x.es[0].id);
+  assert.ok(dealt(x,x.us[1])>dealt(y,y.us[1]));resume(x);
+ }
+});
+
 test('真实攻击后的友军鼓舞形成接应掩护，增量对照成立',()=>{
  for(const side of [0,1]){
-  const x=scene([['许褚','spear',5000],['郭嘉','archer']],side);Object.assign(x.us[0],{x:4,y:3});Object.assign(x.us[1],{x:3,y:3});
+  const x=scene([['许褚','spear',5000],['王粲','archer']],side);Object.assign(x.us[0],{x:4,y:3});Object.assign(x.us[1],{x:3,y:3});
   cast(x,x.us[0],'thrust');const firstHit=x.b.tick;x.us[0].intent=0;const y=control(x),e=cast(x,x.us[1],'rally')[0];cast(y,y.us[1],'rally');
   assert.equal(e.combo.kind,'cover');assert.ok(x.us[0].intent>y.us[0].intent);assert.equal(x.b.comboWindows[0].tick,firstHit);resume(x);
  }
 });
 
 test('进攻击败原目标后仍可真实接应发动者，实际补次也记录为支援',()=>{
- const x=scene([['许褚','spear',5000],['郭嘉','archer']]);Object.assign(x.us[0],{x:4,y:3});Object.assign(x.us[1],{x:3,y:3});x.es[0].hp=1;x.es[0].battleDamage=x.es[0].initial-1;
+ const x=scene([['许褚','spear',5000],['王粲','archer']]);Object.assign(x.us[0],{x:4,y:3});Object.assign(x.us[1],{x:3,y:3});x.es[0].hp=1;x.es[0].battleDamage=x.es[0].initial-1;
  cast(x,x.us[0],'thrust');assert.equal(x.es[0].status,'defeated');x.us[0].intent=0;const event=cast(x,x.us[1],'rally')[0];assert.equal(event.combo.kind,'cover');resume(x);
  const y=scene([['郭嘉','archer'],['许褚','spear']]);const before=snapshotTactic(y.b);assert.deepEqual(tacticSupportRecipients(y.b,y.us[0],before,[{from:y.us[0].id,to:y.us[1].id,tacticUseChange:{id:'thrust',mode:'refresh',amount:1}}]),[y.us[1].id]);assert.deepEqual(tacticSupportRecipients(y.b,y.us[0],before,[{from:y.us[0].id,to:y.us[1].id,tacticUseChange:{id:'thrust',mode:'refresh',amount:0}}]),[]);
 });
@@ -81,19 +93,25 @@ test('进攻击败原目标后仍可真实接应发动者，实际补次也记�
 test('支援可接续三连携但不延长首发窗口，超过窗口及自身重复不续链',()=>{
  const x=scene([['曹操','spear'],['许褚','spear'],['典韦','halberd']]);Object.assign(x.us[2],{x:5,y:2});cast(x,x.us[0],'unique-cao');primeTactic(x.us[1],'thrust');primeTactic(x.us[2],'cleave');stepBattle(x.b);stepBattle(x.b);const e=x.b.effects.find(e=>e.from===x.us[2].id&&e.combo);assert.equal(e.combo.level,3);assert.equal(e.combo.bonus,40);assert.equal(x.b.comboWindows[0].tick,1);
  const y=scene([['曹操','spear'],['许褚','spear']]);cast(y,y.us[0],'unique-cao');for(let i=0;i<COMBO.window;i++)stepBattle(y.b);assert.equal(cast(y,y.us[1],'thrust').length,0);
- const z=scene([['郭嘉','archer'],['赵云','cavalry']]);cast(z,z.us[0],'rally');assert.equal(cast(z,z.us[0],'rally').length,0);
+ const z=scene([['王粲','archer'],['赵云','cavalry']]);cast(z,z.us[0],'rally');
+ assert.ok(z.b.comboWindows[0].supportIds.includes(z.us[1].id));
+ const rally=unitTactics(z.us[0]).find(t=>t.id==='rally');
+ assert.equal(cooperationCandidate(z.b,z.us[0],rally,z.us[1],COMBO),null);
 });
 
 test('支援排除无收益、三格外、后备、避战、撤离与已败提供者',()=>{
- const empty=scene([['郭嘉','archer'],['许褚','spear']]);empty.us.forEach(u=>u.intent=100);cast(empty,empty.us[0],'rally');assert.equal(empty.b.comboWindows.length,0);
+ const empty=scene([['王粲','archer'],['许褚','spear']]);empty.us.forEach(u=>u.intent=100);cast(empty,empty.us[0],'rally');assert.equal(empty.b.comboWindows.length,0);
  const separating=scene([['曹操','spear'],['许褚','spear']]);separating.us[0].disengage={readyTick:2,targetId:separating.es[0].id,guards:[separating.es[0].id]};assert.equal(cooperatingUnit(separating.b,separating.us[0]),false);separating.us[0].disengage=null;separating.us[0].status='reserve';assert.equal(cooperatingUnit(separating.b,separating.us[0]),false);
- for(const condition of ['far','stasis','withdraw','defeated']){
+ for(const condition of ['two-hex','three-hex','stasis','withdraw','defeated']){
   const x=scene([['曹操','spear'],['许褚','spear']]);cast(x,x.us[0],'unique-cao');
-  if(condition==='far')Object.assign(x.us[0],{x:1,y:0});
+  if(condition==='two-hex'||condition==='three-hex')Object.assign(x.us[0],{x:condition==='two-hex'?2:1,y:3});
   if(condition==='stasis')setStatus(x.b,x.us[0],'stasis',9);
   if(condition==='withdraw')x.us[0].withdrawing=true;
-  if(['defeated','reserve'].includes(condition))x.us[0].status=condition;
-  assert.equal(cast(x,x.us[1],'thrust').length,0,condition);
+  if(condition==='defeated')x.us[0].status='defeated';
+  const events=cast(x,x.us[1],'thrust');
+  assert.equal(x.us[1].tacticCasts.thrust,1);
+  if(condition==='two-hex')assert.equal(events[0]?.combo.kind,'supported');
+  else assert.equal(events.length,0,condition);
  }
 });
 

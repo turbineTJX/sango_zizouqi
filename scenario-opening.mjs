@@ -5,8 +5,7 @@ import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
 import {assignDomestic} from './domestic.mjs';
 
 export function configuredScenarioOfficer(entry,troops,index,level,seed){
- const u=makeOfficer(entry.id,entry.troops??troops,index,entry.level??level,seed);
- if(entry.type)u.type=entry.type;
+ const u=makeOfficer(entry.id,entry.troops??troops,index,entry.level??level,seed,entry.type);
  u.wounded=entry.wounded??0;u.merit=entry.merit??0;return u;
 }
 export function applyScenarioCities(s){

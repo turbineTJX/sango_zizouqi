@@ -1,30 +1,41 @@
-import {learnFixtureTactics,syncFixtureLearning} from './helpers/learn-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
+import {deployBattleUnit} from '../battle-deployment.mjs';
 import {TACTICS_BOOK,SPECIAL_TACTICS} from '../tactics.mjs';
 
-test('cheap setup precedes 100-intent finishers in real zero-intent combat and resumes deterministically',()=>{
-  const heroes=['person-661','person-246','person-603','person-99'];
-  const state=createScenario('officer-lab',17,20,[...heroes,'yu','shao']),b=state.battle;
-  for(const u of b.sides[0].units.filter(u=>heroes.includes(u.id))){const setup={spear:'phalanx',cavalry:'gallop',archer:'fire',crossbow:'pierce',ship:'anchor',halberd:'bulwark',siege:'emplace'}[u.type];learnFixtureTactics(u,[setup,'unique-'+u.id]);}
-  syncFixtureLearning(state);lockDeployment(b);
+test('natural cheap setups precede 100-intent finishers, with the forward archer receiving rally on either deployment',()=>{
+ const luBu='person-661',zhouYu='person-246',luXun='person-603',guanYu='person-99';
+ for(const front of [zhouYu,luXun]){
+  const state=createScenario('officer-lab',17,20,[luBu,zhouYu,luXun,guanYu,'yu','shao']),b=state.battle;
+  const unit=id=>b.sides[0].units.find(u=>u.id===id);
+  const back=front===zhouYu?luXun:zhouYu;
+  if(front===luXun)assert.equal(deployBattleUnit(b,luXun,unit(zhouYu).x,unit(zhouYu).y),null);
+  assert.equal(lockDeployment(b),null);
+  assert.equal(unit(back).deploymentBehavior.intentId,front);
   assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
-  const first=new Map();let resumed=null;
+
+  const firstCast=new Map();
+  let firstSupport=null,saved=null;
   while(!b.result){
-    stepBattle(b);if(resumed)stepBattle(resumed.battle);
-    for(const u of b.sides[0].units)for(const [id,count]of Object.entries(u.tacticCasts)){
-      const key=u.id+':'+id;if(count&&!first.has(key))first.set(key,b.tick);
-    }
-    if(!resumed&&first.has('person-661:unique-person-661'))resumed=validateSave(structuredClone(state));
+   stepBattle(b);
+   if(saved)stepBattle(saved.battle);
+   for(const u of b.sides[0].units)for(const [skill,uses] of Object.entries(u.tacticCasts)){
+    const key=u.id+':'+skill;
+    if(uses&&!firstCast.has(key))firstCast.set(key,b.tick);
+   }
+   if(firstSupport===null&&b.effects.some(e=>e.from===back&&e.to===front&&e.intentRestored>0)){
+    firstSupport=b.tick;saved=validateSave(structuredClone(state));
+   }
   }
-  for(const hero of heroes){
-    const id=SPECIAL_TACTICS[hero];
-    assert.equal(TACTICS_BOOK[id].threshold,100);
-    assert.ok(first.has(hero+':'+id),`${id} can reach its threshold before combat ends`);
-    const u=b.sides[0].units.find(u=>u.id===hero);
-    assert.ok(u.tactics.some(key=>TACTICS_BOOK[key].threshold<=35&&first.get(hero+':'+key)<first.get(hero+':'+id)),'each officer uses its own low-intent setup before its finisher');
+  for(const id of [luBu,front,guanYu]){
+   const finisher=SPECIAL_TACTICS[id],tick=firstCast.get(id+':'+finisher);
+   assert.equal(TACTICS_BOOK[finisher].threshold,100);
+   assert.ok(tick,`${unit(id).name} used its 100-intent tactic`);
+   assert.ok(unit(id).tactics.some(s=>TACTICS_BOOK[s].threshold<=35&&firstCast.get(id+':'+s)<tick));
   }
-  assert.deepEqual(resumed.battle,b);
+  assert.ok(firstSupport!==null&&firstSupport<firstCast.get(front+':'+SPECIAL_TACTICS[front]));
+  assert.deepEqual(saved.battle,b);
+ }
 });

@@ -23,10 +23,10 @@ function scene(names,side=0){
 function resume(x){const copy=validateSave(structuredClone(x.s));for(let i=0;i<8&&!x.b.result;i++){stepBattle(x.b);stepBattle(copy.battle);}assert.deepEqual(x.s,copy);}
 const exhaust=u=>{for(const t of unitTactics(u))u.tacticCasts[t.id]=tacticUseLimit(u,t);};
 
-test('美女与李典使用正式两种羁绊，郭淮保留克骑并实际获得护卫',()=>{
+test('小乔、大乔、甄氏兼有倾国与战歌，郭淮兼有护卫与克骑，李典保留克骑',()=>{
  for(const n of ['小乔','大乔','甄氏'])assert.deepEqual(A[id(n)],{bondBeauty:1,bondSong:2});
  assert.deepEqual(A[id('郭淮')],{bondEscort:1,bondAntiHorse:3});
- assert.deepEqual(A[id('李典')],{bondGuard:1,bondAntiHorse:1});
+ assert.deepEqual(A[id('李典')],{bondAntiHorse:1});
  assert.deepEqual(A[id('貂蝉')],{bondBeauty:2});
 });
 

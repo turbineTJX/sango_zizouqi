@@ -23,7 +23,7 @@ function encounter(){
  const r=activeBattles(s)[0];assert.ok(r);assert.equal(chooseEncounter(s,r.id,true),null);lockDeployment(r.battle);
  return {s,r,b:r.battle,a:s.armies.find(a=>a.id===r.armyIds.find(id=>s.armies.find(a=>a.id===id)?.faction==='cao'))};
 }
-function defeat(u){u.battleDamage+=u.hp;u.hp=0;u.status='defeated';u.cast=null;}
+function defeat(u){u.battleDamage+=u.hp;u.hp=0;u.status='defeated';}
 function quiet(b){for(const u of b.sides.flatMap(s=>s.units)){u.cooldown=999;u.skillReady=Object.fromEntries(u.tactics.map(id=>[id,999]));}}
 
 test('only two army appointments remain in constructors, editor, attribute rules and current saves',()=>{

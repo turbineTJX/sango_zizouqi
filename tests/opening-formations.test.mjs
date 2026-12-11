@@ -11,12 +11,15 @@ import {bondAttributes,grantBondEntries} from '../bonds.mjs';
 import {formationMarkers} from '../bond-battlefield.mjs';
 import {bondsMarkup} from '../bond-display.mjs';
 import {TACTICS_BOOK} from '../tactics.mjs';
+import {TROOP_TACTIC_REPERTOIRES} from '../data/design/assignments.mjs';
 import {STRATAGEMS} from '../engine.mjs';
 const removed=['bondGuard','bondTigerFormation','bondDragonFormation'];
 const scene=()=>generateBattle({...defaultCustomBattle(),seed:671828,mapId:'plain-open',ownTeam:OFFICER_CATALOG.slice(0,6).map(u=>({id:u.id,type:'spear',troops:3000,level:10})),enemyTeam:OFFICER_CATALOG.slice(6,12).map(u=>({id:u.id,type:'archer',troops:3000,level:10}))});
 test('formation bonds and treasure references are removed; eight formations and phalanx remain',()=>{
  for(const id of removed){assert.equal(BOND_DESIGNS[id],undefined);assert.ok(Object.values(BOND_ASSIGNMENTS).every(a=>a[id]===undefined));assert.ok(Object.values(TREASURE_DESIGNS).every(a=>a.bondId!==id));}
- assert.equal(STRATAGEMS['zhuge-eight']?.effect,'eightFormation');assert.ok(Object.values(TACTICS_BOOK).some(s=>s.name==='方阵'));
+ assert.equal(STRATAGEMS['zhuge-eight']?.effect,'eightFormation');
+ assert.equal(TACTICS_BOOK.phalanx.effect,'phalanx');
+ assert.ok(TROOP_TACTIC_REPERTOIRES.spear.small.includes('phalanx'));
 });
 test('deployment, first entry and reload never grant formation markers, attributes or shields',()=>{
  const state=scene(),b=state.battle;

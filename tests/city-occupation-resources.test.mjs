@@ -9,7 +9,6 @@ import {STRATEGIC_PLANNING_RULES} from '../data/design/strategic-planning-rules.
 import {siegeMobilizationFixture} from './helpers/siege-mobilization.mjs';
 import {transferOfficer} from '../strategic-campaign.mjs';
 import {siegeDefenseCandidates} from '../siege-defense.mjs';
-import {recruitmentLimit} from '../domestic.mjs';
 
 const stocks=c=>Object.fromEntries(['gold','grain','manpower'].map(k=>[k,c[k]]));
 const receiptAt=(s,id)=>s.campaign.activity.nodes.find(n=>n.category==='occupation'&&n.cityId===id&&n.phase==='captured')?.result.resources;
@@ -47,7 +46,7 @@ for(const owner of ['neutral','enemy'])for(const allAI of [false,true])test(`${o
 
 test('an autonomous siege applies the same stock losses only after the attacker actually wins',()=>{
  const {s,c,a}=siegeMobilizationFixture({zeroPrepared:true});
- c.units[0].troops=1000;c.drafted=recruitmentLimit(c);Object.assign(c,{gold:10001,grain:17003,manpower:19007});syncResourceTotals(s);
+ c.units[0].troops=1000;Object.assign(c,{gold:10001,grain:17003,manpower:907});syncResourceTotals(s);
  advanceCampaignStep(s);const battle=s.campaign.battles.find(r=>r.cityId===c.id);assert.ok(battle);assert.equal(c.owner,'yuan');assert.equal(receiptAt(s,c.id),undefined);
  for(let step=0;!battle.settled&&step<1000;step++){
   s.campaign.ai.lastPlanDay=s.campaign.day;s.campaign.diplomacy.lastDay=s.campaign.day;

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BOND_DESIGNS as D} from '../data/design/bonds.mjs';
-import {BOND_ASSIGNMENTS as A} from '../data/design/bond-assignments.mjs';
+import {BOND_ASSIGNMENTS as A,EARLY_CRUSHER_OFFICERS} from '../data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';
 import {createScenario} from '../scenarios.mjs';
+import {newCampaign} from '../strategic-campaign.mjs';
 import {lockDeployment,stepBattle,validateSave,fillSlots} from '../engine.mjs';
-import {sideBonds,grantBondEntries} from '../bonds.mjs';
+import {advanceBonds,validBondGrowth,sideBonds,grantBondEntries} from '../bonds.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {unitTactics,setStatus,hasStatus} from '../tactics.mjs';
 import {remedy} from '../battle-status-rules.mjs';
@@ -29,6 +30,46 @@ const step=b=>stepBattle(b,{aiSides:[],pauseForReinforcements:false});
 const equivalent=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`);
 const withdraw=u=>Object.assign(u,{status:'withdrawn',x:-1,y:-1});
 const roundTrip=state=>validateSave(JSON.parse(JSON.stringify(state)));
+
+test('ordinary Crusher partners learn one early point and still need a second contributor',()=>{
+ const levels=new Set();
+ for(const person of EARLY_CRUSHER_OFFICERS){
+  assert.equal(A[person].bondCrusher,1);
+  for(const seed of [521200,521201,521202]){
+   const u={id:person,level:4};advanceBonds(u,seed);
+   const first=u.bondGrowth.history.findIndex(row=>row.bondCrusher)+1;
+   assert.ok(first>=2&&first<=4);levels.add(first);
+   assert.equal(u.bondGrowth.levels.bondCrusher,1);assert.ok(validBondGrowth(u));
+  }
+ }
+ assert.deepEqual([...levels].sort(),[2,3,4]);
+ const units=['凌操','吴景'].map(name=>{const u={id:id(name),level:4,status:'active',hp:1};advanceBonds(u,521200);return u;});
+ assert.equal(sideBonds({sides:[{units:units.slice(0,1)}]},0).bondCrusher.tier,0);
+ assert.equal(sideBonds({sides:[{units}]},0).bondCrusher.tier,1);
+ assert.deepEqual(D.bondCrusher.thresholds,[2,6,11]);
+ assert.deepEqual(Object.values(A).map(a=>a.bondCrusher).filter(n=>n>1).sort(),[2,2,2,3]);
+ // Ling Cao's pre-existing Fire point arrives at level eight on this seed.
+ assert.equal(units[0].bondGrowth.history.findIndex(row=>row.bondFire)+1,8);
+});
+
+test('Sun Jian can deploy two ordinary officers from the same opening city for first-tier Crusher',()=>{
+ const seed=521202,campaign=newCampaign(seed,'coalition-190','cao'),names=['凌操','吴景'];
+ const people=[
+  ...campaign.cities.flatMap(c=>c.units.map(u=>({u,location:c.id,faction:c.owner}))),
+  ...campaign.armies.flatMap(a=>a.units.map(u=>({u,location:a.location,faction:a.faction}))),
+  ...campaign.campaign.idle.map(p=>({u:p.unit,location:p.location,faction:p.faction})),
+ ];
+ const pair=names.map(name=>people.find(p=>p.u.id===id(name)));
+ assert.ok(pair.every(p=>p?.u.bondGrowth.levels.bondCrusher===1));
+ assert.equal(pair[0].faction,pair[1].faction);assert.equal(pair[0].location,pair[1].location);
+ const ownTeam=pair.map(({u})=>({id:u.id,type:'spear',level:u.level,troops:2000}));
+ const enemyTeam=[{id:id('刘禅'),type:'archer',level:3,troops:2000}];
+ const state=createScenario('custom-battle',seed,0,null,{seed,terrain:'land',ownTeam,enemyTeam});
+ lockDeployment(state.battle);
+ const cast=state.battle.sides[0].bondDebuffCasts.find(c=>c.id==='bondCrusher');
+ assert.equal(cast?.tier,1);assert.equal(cast.castTick,0);
+ assert.equal(state.battle.sides[1].units[0].statuses.armorBreak.fraction,.08);
+});
 
 test('new common rosters remain bounded and opening debuffs have a long, finite deterministic window',()=>{
  assert.deepEqual(validateDesignTables(),[]);

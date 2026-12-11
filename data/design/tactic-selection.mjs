@@ -16,6 +16,6 @@ export const TACTIC_STAT_PREFERENCES={
 export const TACTIC_ROLE_GROUPS={
  assault:['fire','pierce','valor','gallop','thrust','cleave','rush','scatter','repeat','siegeVolley','ram','bombard','emplace','navalRam','broadside','anchor','qingzhou-fight','halberd-shift','tiger-charge','horse-volley','longbow-shot'],
  guard:['phalanx','bulwark','bodyguard','antiMagic','riposte','baier-guard','rattan-wall','screen','cleanse','retreatShot'],
- control:['ward','curse','disarm','bind','seal','suppress','harass','cutRange','chain','blight','tremor','doubt','smoke','lure','wildfire','plague','undertow','breakFormation'],
+ control:['ward','curse','disarm','bind','seal','suppress','harass','cutRange','chain','blight','poisonShot','tremor','doubt','smoke','lure','wildfire','plague','undertow','breakFormation'],
  support:['rally','cleanse','relay','screen','purify','boarding','quench','bandage','camp','regrowth','quickAttack','bodyguard','relief','fortify','regroup','stockpile','refit','baier-guard'],
 };

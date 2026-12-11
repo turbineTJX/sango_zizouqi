@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -56,7 +57,7 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
  // Mobile opening and reduced-motion use the actual deployment transition too.
  const mobile=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});mobile.on('pageerror',e=>errors.push(e.message));
- await mobile.addInitScript(s=>{localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},state);
+ await addSaveFixture(mobile, (s, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(s));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},state);
  await mobile.goto(`http://127.0.0.1:${port}/#historical-battle`);await hook(mobile);await mobile.locator('#battle-board').waitFor();
  await mobile.clock.install({time:new Date('2026-10-28T01:00:00Z')});await mobile.clock.pauseAt(new Date('2026-10-28T01:01:00Z'));await mobile.locator('[data-action="pause"]').click();await mobile.clock.runFor(280);
  assert.equal(await mobile.evaluate(()=>fx.reduced),true);assert.ok(await mobile.evaluate(()=>fx.bonds.items.some(e=>e.kind==='opening')));await mobile.screenshot({path:out+'/mobile-opening-reduced.png',fullPage:true});

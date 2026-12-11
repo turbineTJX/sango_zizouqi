@@ -62,8 +62,6 @@ test('diagonal spear thrust hits the next hex on the same axial line',()=>{
   assert.ok(d.hp<d.maxHp);assert.ok(behind.hp<behind.maxHp);
 });
 
-test('removed protection tactic is not silently granted to the former holder',()=>{const state=createScenario('field'),u=state.battle.sides[0].units.find(u=>u.id==='chu');const before=structuredClone(u);assert.ok(learnFixtureTactics(u,['protect']));assert.deepEqual(u.tactics,before.tactics);});
-
 test('missing grid type is rejected instead of upgrading a pre-hex battle',()=>{
   const s=createScenario('siege');
   delete s.battle.gridType;

@@ -68,7 +68,7 @@ test('delegation is revoked by replacing the governor, departure or capture and 
 });
 test('delegated normal outcomes stay in the ledger while actual problems still report; toggling is not retroactive',()=>{
  const {s,c}=fixture(),node=(id,phase,result={},category='domestic')=>appendActivityNode(s,{sourceId:id,category,phase,faction:c.owner,cityId:c.id,key:'research',text:id,result});
- const prior=node('before-delegation','complete',{reward:{kind:'technology'}});setGovernorApproval(s,c.id,true);
+ const prior=node('before-delegation','discovered',{},'talent');setGovernorApproval(s,c.id,true);
  const normal=node('delegated-completion','complete',{reward:{kind:'technology'}}),problem=node('delegated-interruption','pause');
  assert.ok(s.campaign.activity.nodes.includes(normal));assert.ok(!pendingActivityReports(s).includes(normal));assert.ok(pendingActivityReports(s).includes(prior));assert.ok(pendingActivityReports(s).includes(problem));
  setGovernorApproval(s,c.id,false);assert.ok(!pendingActivityReports(s).includes(normal));

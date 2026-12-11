@@ -7,11 +7,12 @@ import {validMapRoute} from "./strategic-movement.mjs";
 import {armySupplyCapacity} from './army-supply.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {mapNode} from './road-network.mjs';
-import {playerFaction,isAIControlled} from './player-faction.mjs';
+import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.mjs';
 import {strategicDepartureError} from './strategic-ai.mjs';
+import {lastFrontlineDefender} from './ai-policy/frontline-garrison.mjs';
 import {threatenedTransportRoute} from './strategic-movement.mjs';
 import {missionOfficer,missionUnits,recallOfficerMission,missionStatus} from './officer-missions.mjs';
-import {residentOfficer} from './city-personnel.mjs';
+import {residentOfficer,queuedMarchArmy} from './city-personnel.mjs';
 import {isTransport} from './personnel-movement.mjs';
 import {DIRECTIONS,TECHS,assignmentFor,assignDomestic,dismissDomestic,actionName,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic.mjs';
 import {appointGovernor,prepareDepartureUnits,expeditionError,launchExpedition,isPlanning,armyBattle,findCampaignRoute,orderCampaignArmy,holdCampaignArmy,transferOfficer} from './strategic-campaign.mjs';
@@ -43,9 +44,16 @@ function normalize(s,command){
  return {kind:command.kind,cityId:command.cityId,officerIds:[...new Set(command.officerIds||[])],...(command.kind==='assign'?{direction:command.direction}:command.kind==='transfer'?{target:command.target,cargo:{gold:0,grain:0,manpower:0,...command.cargo},relay:command.relay||null,cycles:command.cycles||0,safeOnly:command.safeOnly===true,...(command.route?{route:[...command.route]}:{})}:{})};
 }
 function check(s,q){
+ if(q.kind==='transfer'&&q.target!==q.cityId&&q.officerIds.length===1&&isAIControlled(s,q.faction)){
+  const from=town(s,q.cityId);
+  if(from?.owner===q.faction&&lastFrontlineDefender(s,from,q.officerIds[0],q.cargo))return '前线尚无其他可接防的守军，暂缓调任';
+ }
+ return checkEligibility(s,q);
+}
+function checkEligibility(s,q){
  const faction=q.faction;
  if(q.kind==='scout')return q.officerIds.length!==1?'请选择一名执行人':scoutDispatchError(s,q.cityId,q.officerIds[0],q.target,{faction,scheduled:true,route:q.route,reassign:true});
- if(q.officerIds.some(id=>missionOfficer(s,id))){const local=structuredClone(s);for(const u of missionUnits(local))delete u.mission;return check(local,q);}
+ if(q.officerIds.some(id=>missionOfficer(s,id))){const local=structuredClone(s);for(const u of missionUnits(local))delete u.mission;return checkEligibility(local,q);}
  if(s.finished)return '本局已结束';
  if(!['assign','march','expedition','transfer','dismiss','scout'].includes(q.kind)||!q.officerIds.length)return '命令或武将无效';
  if(q.officerIds.some(id=>residentOfficer(s,id)?.unit.scouting))return '该武将正在负责侦察，请先停止侦察';
@@ -114,6 +122,14 @@ export function preparePlayerReassignment(s,ids){
   if(labels.length)duties.push({officerId:id,name:o.unit.name,titles:labels});
  }
  return duties;
+}
+export function canPlayerCancelOrder(s,order){
+ return !!order&&isPlanning(s)&&isPlayerControlled(s,order.faction);
+}
+export function cancelPlayerOrder(s,id){
+ const order=s.campaign.domestic.orders.find(q=>q.id===id);
+ if(!canPlayerCancelOrder(s,order))return false;
+ return removeDomesticOrder(s,id,'玩家取消等待');
 }
 export function requestStrategicOrder(s,command,choice=null){
  if(s.campaign.allAI)return {error:'全 AI 观战由 AI 安排军政事务'};
@@ -212,7 +228,7 @@ export function validateStrategicOrders(s){
   if(q.kind==='scout')fail(q.officerIds.length===1&&(q.route?validScoutRoute(s,q.cityId,q.target,q.route):scoutRoute(s,q.cityId,q.target)?.length));
   if(q.kind==='expedition')fail(Number.isSafeInteger(q.minSupply)&&q.minSupply>=0&&q.minSupply<=requestedCarry(s,q)&&q.officerIds.length<=10&&q.officerIds.includes(q.leader)&&q.officerIds.includes(q.advisor)&&!Object.hasOwn(q,'deputy')&&town(s,q.target)&&q.target!==q.cityId&&['auto','main'].includes(q.policy));
   if(q.kind==='assign')fail(!!DIRECTIONS[q.direction]&&!domesticAssignmentError(s,q.cityId,q.direction,q.officerIds));
-  if(q.kind==='march'){const a=s.armies.find(a=>a.id===q.armyId);fail(a&&!a.travel&&!a.route.length&&a.units.filter(u=>u.troops>0).length<=10&&a.units.length===q.officerIds.length&&a.units.every(u=>q.officerIds.includes(u.id))&&town(s,q.target)&&q.target!==q.cityId&&['auto','main'].includes(q.policy));}
+  if(q.kind==='march'){const a=queuedMarchArmy(s,q);fail(a&&a.units.filter(u=>u.troops>0).length<=10&&town(s,q.target)&&q.target!==q.cityId&&['auto','main'].includes(q.policy));}
   if(q.kind==='transfer'){fail(typeof q.safeOnly==='boolean'&&q.cargo&&['gold','grain','manpower'].every(k=>Number.isSafeInteger(q.cargo[k])&&q.cargo[k]>=0));} if(q.cycles!==undefined)fail(Number.isInteger(q.cycles)&&q.cycles>=0&&q.cycles<=5&&q.cycles!==1);
   if(q.relay)fail(q.kind==='transfer'&&town(s,q.relay)&&q.relay!==q.target&&q.relay!==q.cityId);
   if(q.kind==='transfer')fail(q.officerIds.length===1&&town(s,q.target)&&q.target!==q.cityId&&!(residentOfficer(s,q.officerIds[0])||missionOfficer(s,q.officerIds[0])).army);

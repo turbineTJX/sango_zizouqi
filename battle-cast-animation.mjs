@@ -1,4 +1,4 @@
-import {battleActionKind} from './battle-presentation.mjs';
+import {battleActionKind,interruptedTacticArea} from './battle-presentation.mjs';
 import {troopBodyAnchors} from './battle-unit-motion.mjs';
 
 const clamp=n=>Math.max(0,Math.min(1,n));
@@ -51,7 +51,7 @@ export function castVisualEvents(events){
 export function castPalette(e){return PALETTES[e.presentationKind||battleActionKind(e)]||PALETTES.strike;}
 export function unitCastAction(actions,id){
  for(const action of actions){
-  const event=action.events.find(e=>e.from===id&&(e.militaryOrder||!e.ongoing&&e.damageKind!=='dot'&&!e.enchantment)&&(e.skill||e.damage>0||e.shieldAbsorbed>0||e.skill===false&&!e.abilityKind));
+  const event=action.events.find(e=>e.from===id&&!interruptedTacticArea(e)&&(e.militaryOrder||!e.ongoing&&e.damageKind!=='dot'&&!e.enchantment)&&(e.skill||e.damage>0||e.shieldAbsorbed>0||e.skill===false&&!e.abilityKind));
   if(event)return {action,event};
   const combo=action.events.find(e=>e.combo?.actors?.some(a=>a.id===id));
   if(combo)return {action,event:{...combo,from:id,skill:true,presentationKind:'support',partnerIndex:combo.combo.actors.findIndex(a=>a.id===id)}};

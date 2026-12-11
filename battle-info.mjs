@@ -1,12 +1,13 @@
 import {roundResult} from './number-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
-import {isDeploying,attackRange} from './engine.mjs';
+import {isDeploying,isReinforcementCouncil,attackRange} from './engine.mjs';
 import {battleHealth} from './battle-health-view.mjs';
-import {hasStatus,unitTactics,readyTactic} from './tactics.mjs';
+import {hasStatus,unitTactics,readyTactic,TACTICS_BOOK} from './tactics.mjs';
 import {tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
 import {TERRAIN_NAMES,unitTerrain} from './battlefield.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {battleArrivalLabel} from './reinforcement-arrival.mjs';
+import {ROUT_INTENT_LABEL} from './battle-log.mjs';
 import {frontlineCapacity} from './army-trait-rules.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>roundResult(v||0);
@@ -14,15 +15,33 @@ import {retreatLabel} from './battle-retreat.mjs';
 const stateNames={active:'在场',reserve:'预备队',defeated:'已溃败',withdrawn:'已撤离'};
 const fieldNames={'战场位置':'位置','当前行动':'行动','本场伤兵':'伤兵','当前战意':'战意','当前可用情况':'施放条件','按当前局面可施放的目标':'目标','最近作用对象':'作用目标'};
 const fields=rows=>`<dl class="battle-info-fields">${rows.flatMap(([label,value])=>label==='阵营 / 状态'?[['阵营',String(value).split(' · ')[0]],['状态',String(value).split(' · ').slice(1).join(' · ')]]:[[fieldNames[label]||label,value]]).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+function activeTacticLabel(u){
+ const aim=u.tacticAim||u.movementAim;
+ return aim?TACTICS_BOOK[aim.skillId].name+' · '+(u.tacticAim?'蓄势':'推进'):'';
+}
+function tacticActionBlocks(b,u){
+ const reasons=[];
+ if(isReinforcementCouncil(b))reasons.push('援军军议中');
+ if(b.sides[u.side].retreat)reasons.push('全军撤退中');
+ else if(u.withdrawing)reasons.push('部队撤离中');
+ for(const [key,label]of [['stasis','避战'],['stun','眩晕'],['confuse','混乱'],['seal','封技'],['stealth','伏兵']]){
+  if(hasStatus(b,u,key))reasons.push(label+'中');
+ }
+ if(u.disengage)reasons.push('脱战准备');
+ if(u.formReadyTick>b.tick)reasons.push('兵器展开中');
+ return reasons;
+}
 export function battleTacticConditions(b,u,s){
  const reasons=[];
  if(b.result)reasons.push('战斗已结束');
  else if(isDeploying(b))reasons.push('战前布阵，尚未开战');
  if(u.status!=='active'||u.hp<=0)reasons.push((stateNames[u.status]||'不在场')+'，不能施放');
- if(b.sides[u.side].retreat)reasons.push('全军撤退中');
- else if(u.withdrawing)reasons.push('部队撤离中');
- for(const [key,label]of [['confuse','混乱'],['seal','封技'],['stealth','伏兵']])if(hasStatus(b,u,key))reasons.push(label+'中');
  if(s.passive)return [hasStatus(b,u,'stealth')?'伏兵中，首击破隐':u.entryStatusesApplied?'入场效果已使用':'首次入场时触发'];
+ if(!b.result&&u.status==='active'&&u.hp>0){
+  const casting=activeTacticLabel(u);
+  reasons.push(...tacticActionBlocks(b,u));
+  if(casting)return [...reasons,casting];
+ }
  if(tacticUsesLeft(u,s)<=0)reasons.push('本场次数已用尽');
  if((u.intent||0)<Math.max(s.threshold,s.intentCost))reasons.push('战意不足，还差 '+num(Math.max(s.threshold,s.intentCost)-(u.intent||0)));
  const cd=Math.max(0,tacticReadyAt(u,s)-b.tick),recovery=Math.max(0,(u.tacticRecoveryUntil||0)-b.tick);
@@ -49,21 +68,47 @@ export function battleUnitSummary(b,u){
  }
  if(u.status==='active'&&!b.result&&!isDeploying(b)){
   const skills=unitTactics(u).filter(s=>!s.passive),remaining=skills.filter(s=>tacticUsesLeft(u,s)>0);
-  let tactic=!skills.length?'无主动战法':!remaining.length?'次数已用尽，继续普攻':u.tacticRecoveryUntil>b.tick?'调息中':null;
-  if(!tactic){const ready=readyTactic(b,u,attackRange(b,u));tactic=ready?'待施放：'+ready.skill.name:battleTacticConditions(b,u,remaining[0]).join('；')||'等待目标';}
+  let tactic=tacticActionBlocks(b,u)[0]||activeTacticLabel(u);
+  if(!tactic){
+   if(!skills.length)tactic='无主动战法';
+   else if(!remaining.length)tactic='次数已用尽，继续普攻';
+   else if(u.tacticRecoveryUntil>b.tick)tactic='调息中';
+   else{
+    const ready=readyTactic(b,u,attackRange(b,u));
+    tactic=ready?(ready.approach?'接近支援对象 · ':'待施放：')+ready.skill.name:battleTacticConditions(b,u,remaining[0]).join('；')||'等待目标';
+   }
+  }
   rows.push(['攻击',u.cooldown>0?'准备中':'就绪'],['战法',tactic]);
  }
- const targets=[...new Set((b.effects||[]).filter(e=>e.from===u.id&&e.phase==='impact').map(e=>e.to))];
- if(targets.length)rows.push(['最近作用对象',targets.map(id=>b.sides.flatMap(s=>s.units).find(x=>x.id===id)?.name||b.buildings?.find(a=>a.id===id)?.name||(id===b.siege?.gate.id?'城门':id)).join('、')]);
+ const impacts=(b.effects||[]).filter(e=>e.from===u.id&&e.phase==='impact'&&!e.missed&&e.label!==ROUT_INTENT_LABEL);
+ const units=b.sides.flatMap(s=>s.units),names=[];
+ for(const id of new Set(impacts.map(e=>e.to))){
+  if(!id)continue;
+  const target=units.find(x=>x.id===id);
+  if(target?.side===1&&hidden(b,target))continue;
+  const name=target?.name||b.buildings?.find(a=>a.id===id)?.name||(id===b.siege?.gate.id?'城门':id);
+  if(name)names.push(name);
+ }
+ if(names.length)rows.push(['最近作用对象',names.join('、')]);
  return rows;
 }
 export function battleUnitSummaryMarkup(b,u){return `<section class="battle-info-current" data-battle-info="current"><h3>战况</h3>${fields(battleUnitSummary(b,u))}</section>`;}
-export function battleTacticDetailMarkup(b,u,s){
+export function battleTacticAvailability(b,u,s){
  const reasons=battleTacticConditions(b,u,s),equipped=unitTactics(u).some(t=>t.id===s.id);
  if(!equipped)reasons.unshift('本场未携带');
  let state=reasons.join('；'),target='—';
- if(equipped&&!reasons.length&&!s.passive){const ready=readyTactic(b,u,attackRange(b,u));state=ready?.skill.id===s.id?'等待施放':ready?'优先施放「'+ready.skill.name+'」':'暂无目标';if(ready?.skill.id===s.id)target=ready.target.name;}
- const rows=[['当前可用情况',state||'持续光环'],['按当前局面可施放的目标',target]];
- if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${s.threshold} / ${s.intentCost}`],['冷却',(u.skillReady?.[s.id]||0)>b.tick?'冷却中':'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?'调息中':'就绪']);
+ if(equipped&&!reasons.length&&!s.passive){
+  const ready=readyTactic(b,u,attackRange(b,u));
+  if(ready?.skill.id===s.id){
+   state=ready.approach?'接近支援对象':'等待施放';target=ready.target.name;
+  }else if(ready?.approach)state='接近支援对象 · '+ready.skill.name;
+  else state=ready?'优先施放「'+ready.skill.name+'」':'暂无目标';
+ }
+ return {state:state||'持续光环',target};
+}
+export function battleTacticDetailMarkup(b,u,s){
+ const {state,target}=battleTacticAvailability(b,u,s);
+ const rows=[['当前可用情况',state],['按当前局面可施放的目标',target]];
+ if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${s.threshold} / ${s.intentCost}`],['冷却',tacticReadyAt(u,s)>b.tick?'冷却中':'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?'调息中':'就绪']);
  return `<section class="battle-info-current" data-battle-info="tactic"><h3>战法</h3>${fields(rows)}</section>`;
 }

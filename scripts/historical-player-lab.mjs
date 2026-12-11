@@ -4,10 +4,9 @@ import {historicalBattleDraft,HISTORICAL_BATTLES} from '../historical-battle-lib
 import {generateBattle} from '../battle-generator.mjs';
 import {deployUnit,reserveDeploymentUnit,lockDeployment,stepBattle,configureBattleIntent,validateSave,issueCommand,battleStratagems,STRATAGEMS,COMMAND_RESOURCE} from '../engine.mjs';
 import {frontlineCapacity} from '../army-trait-rules.mjs';
-import {canOccupy} from '../battlefield.mjs';
+import {canOccupy,terrainAt} from '../battlefield.mjs';
 import {hexDistance} from '../hex-grid.mjs';
 import {sideBonds} from '../bonds.mjs';
-import {formationCells} from '../bond-battlefield.mjs';
 import {needsRemedy,statusOn} from '../battle-status-rules.mjs';
 import {isTargetable,isMelee} from '../engagement.mjs';
 import {chooseStratagemPoint,isAreaStratagem} from '../stratagem-area.mjs';
@@ -41,13 +40,13 @@ export const CANDIDATES={
   make('guandu','散阵谋士',['he','yan','ju','tian','shen','shao'],{formation:'spread'}),
   focused('guandu','骑兵双核',['he','yan','wen','gao','ju','tian'],{types:types('guandu',{he:'cavalry',gao:'cavalry',ju:'archer',tian:'spear'}),formation:'north',policy:'attack'}),
   focused('guandu','骑兵中路',['he','yan','wen','gao','ju','tian'],{types:types('guandu',{he:'cavalry',gao:'cavalry',ju:'archer',tian:'spear'}),policy:'attack'}),
-  focused('guandu','军阵散阵',['he','yan','ju','tian','shen','shao'],{types:types('guandu',{he:'cavalry',ju:'archer',tian:'spear',shen:'halberd'}),formation:'formation',policy:'sustain'}),
+  focused('guandu','军阵散阵',['he','yan','ju','tian','shen','shao'],{types:types('guandu',{he:'cavalry',ju:'archer',tian:'spear',shen:'halberd'}),formation:'spread',policy:'sustain'}),
   focused('guandu','军阵南路',['he','yan','ju','tian','shen','shao'],{types:types('guandu',{he:'cavalry',ju:'archer',tian:'spear',shen:'halberd'}),formation:'south',policy:'attack'}),
  ],
  chibi:[
   make('chibi','水军换首发',['cao','liao','xu','he','jin','hong','yu'],{formation:'naval'}),
   focused('chibi','水军集中',['cao','liao','xu','he','jin','hong','yu'],{formation:'naval',policy:'sustain'}),
-  focused('chibi','水军军阵',['cao','ren','liao','jin','man','dian','yu'],{formation:'formation',policy:'sustain'}),
+  focused('chibi','水军军阵',['cao','ren','liao','jin','man','dian','yu'],{formation:'naval',policy:'sustain'}),
   focused('chibi','岸上混编',['cao','liao','ren','he','xu','jin','yu'],{types:types('chibi',{cao:'spear',liao:'halberd',ren:'halberd',he:'cavalry',xu:'halberd',jin:'spear',yu:'archer',hong:'spear',dian:'archer',man:'halberd'}),formation:'north',policy:'sustain'}),
   focused('chibi','岸上中路',['cao','liao','ren','he','xu','jin','yu'],{types:types('chibi',{cao:'spear',liao:'halberd',ren:'halberd',he:'cavalry',xu:'halberd',jin:'spear',yu:'archer',hong:'spear',dian:'archer',man:'halberd'}),policy:'control'}),
  ],
@@ -55,20 +54,20 @@ export const CANDIDATES={
   make('yiling','前军首发',['liu','feng','nan','sha','wu','ma']),
   focused('yiling','前军双核',['liu','feng','nan','sha','wu','ma'],{types:types('yiling',{sha:'halberd',wu:'spear',ma:'archer'}),policy:'sustain'}),
   focused('yiling','前军北路',['liu','feng','nan','sha','wu','ma'],{types:types('yiling',{sha:'halberd',wu:'spear',ma:'archer'}),formation:'north',policy:'sustain'}),
-  focused('yiling','后备换阵',['liu','fu','nan','liao','wu','ma'],{types:types('yiling',{nan:'spear',wu:'spear',ma:'archer'}),formation:'formation',policy:'sustain'}),
+  focused('yiling','后备换阵',['liu','fu','nan','liao','wu','ma'],{types:types('yiling',{nan:'spear',wu:'spear',ma:'archer'}),policy:'sustain'}),
   focused('yiling','开阔阵线',['liu','sha','feng','chen','nan','liao'],{types:types('yiling',{feng:'spear',sha:'halberd',nan:'archer'}),formation:'south',policy:'attack'}),
  ],
  wuzhang:[
   make('wuzhang','吴懿首发',['zhu','wei','jiang','wang','dai','wu']),
   focused('wuzhang','弓阵双核',['zhu','wei','jiang','wang','wu','dai'],{types:types('wuzhang',{wei:'halberd',jiang:'spear',wang:'archer'}),policy:'control'}),
   focused('wuzhang','弓阵北路',['zhu','wei','jiang','wang','wu','dai'],{types:types('wuzhang',{wei:'halberd',jiang:'spear',wang:'archer'}),formation:'north',policy:'control'}),
-  focused('wuzhang','军阵克骑',['zhu','wei','jiang','wang','ni','yi'],{types:types('wuzhang',{wei:'halberd',jiang:'spear',wang:'archer',yi:'archer'}),formation:'formation',policy:'control'}),
+  focused('wuzhang','军阵克骑',['zhu','wei','jiang','wang','ni','yi'],{types:types('wuzhang',{wei:'halberd',jiang:'spear',wang:'archer',yi:'archer'}),policy:'control'}),
   focused('wuzhang','聚势轮替',['zhu','wei','jiang','yi','liao','dai'],{types:types('wuzhang',{wei:'halberd',jiang:'spear',yi:'archer'}),policy:'sustain'}),
  ],
  hefei:[
   make('hefei','三将中路',['liao','jin','dian'],{intent:'hold',policy:'sustain'}),
   focused('hefei','张辽主核',['liao','jin','dian'],{types:types('hefei',{liao:'halberd',dian:'archer'}),intent:'hold',policy:'sustain'}),
-  focused('hefei','三将军阵',['jin','liao','dian'],{types:types('hefei',{liao:'halberd',dian:'archer'}),formation:'formation',intent:'hold',policy:'sustain'}),
+  focused('hefei','三将军阵',['jin','liao','dian'],{types:types('hefei',{liao:'halberd',dian:'archer'}),intent:'hold',policy:'sustain'}),
   focused('hefei','北岸牵制',['liao','jin','dian'],{types:types('hefei',{dian:'archer'}),formation:'north',intent:'hold',policy:'sustain'}),
   make('hefei','分散守备',['liao','jin','dian'],{formation:'spread',intent:'hold',policy:'sustain'}),
  ],
@@ -102,20 +101,19 @@ function setupFormation(b,plan){
  const freed=[...original].filter(([id])=>!ids.includes(id)).map(([,p])=>p);
  for(const u of b.sides[0].units.filter(u=>u.status==='active'))assert.equal(reserveDeploymentUnit(b,u.id),null);
  const units=ids.map(id=>b.sides[0].units.find(u=>u.id===id));assert.ok(units.every(Boolean));
- const occupied=new Set(),marks=formationCells(b,0);
- const sorted=plan.formation==='formation'?[...units].sort((a,c)=>(c.bondGrowth.levels.bondGuard||0)-(a.bondGrowth.levels.bondGuard||0)||ids.indexOf(a.id)-ids.indexOf(c.id)):units;
+ const occupied=new Set();
  let front=0,rear=0,ship=0;
- for(const [i,u]of sorted.entries()){
-  const ranged=!isMelee(u)&&u.type!=='ship';
+ for(const [i,u]of units.entries()){
+  const afloat=plan.formation==='naval'&&!!u.equipment?.ship;
+  const ranged=!isMelee(u)&&!afloat;
   let x=ranged?2:4,y=ranged?[3,4,0,7][rear++%4]:[3,4,2,5,0,7][front++%6];
   if(plan.formation==='north'){x=ranged?2:4;y=ranged?[0,2,3][(rear-1)%3]:[0,1,2,3,4,5][(front-1)%6];}
   if(plan.formation==='south'){x=ranged?2:4;y=ranged?[7,5,4][(rear-1)%3]:[7,6,5,4,3,2][(front-1)%6];}
   if(plan.formation==='spread'){x=i%2?2:4;y=[0,3,7,5,1,4,6][i];}
-  if(u.type==='ship'){x=ship<4?4:3;y=[2,3,4,5][ship++%4];}
+  if(afloat){x=ship<4?4:3;y=[2,3,4,5][ship++%4];}
   if(plan.formation==='original'){const p=original.get(u.id)||freed.shift();assert.ok(p);x=p.x;y=p.y;}
-  if(plan.formation==='formation'&&i<3){x=marks[i].x;y=marks[i].y;}
   const cells=[];
-  for(let cx=0;cx<5;cx++)for(let cy=0;cy<8;cy++)if(canOccupy(b,u,cx,cy)&&!occupied.has(cx+','+cy))cells.push({x:cx,y:cy,score:4*Math.abs(cx-x)+2*Math.abs(cy-y)});
+  for(let cx=0;cx<5;cx++)for(let cy=0;cy<8;cy++)if(canOccupy(b,u,cx,cy)&&(!afloat||terrainAt(b,cx,cy)==='water')&&!occupied.has(cx+','+cy))cells.push({x:cx,y:cy,score:4*Math.abs(cx-x)+2*Math.abs(cy-y)});
   cells.sort((a,c)=>a.score-c.score||c.x-a.x||a.y-c.y);assert.ok(cells.length);const p=cells[0];
   assert.equal(deployUnit(b,u.id,p.x,p.y),null);occupied.add(p.x+','+p.y);
  }

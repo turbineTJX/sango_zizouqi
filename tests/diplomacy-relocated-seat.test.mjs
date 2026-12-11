@@ -9,7 +9,7 @@ import {factionLord,servingPeople} from '../talent-core.mjs';
 test('a recipient renegotiates at its current seat through actual envoy travel, without paying or teleporting',()=>{
  const s=newCampaign(281,'guandu-200');fundCities(s,9000);
  const {p,o}=proposeDiplomatic(s);
- untilDiplomatic(s,()=>p.status==='pending');
+ untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
  // Mechanism fixture: the pending offer and waiting envoy retain an older seat.
  // The recipient's actual current lord and city remain unchanged.
  const current=lordCity(s,'sunce'),old=s.cities.find(c=>c.owner==='sunce'&&c.id!==current.id);
@@ -29,7 +29,7 @@ test('a recipient renegotiates at its current seat through actual envoy travel, 
  assert.equal(p.version,version+1);assert.deepEqual(p.approvals,{});
  assert.deepEqual(s.cities.map(c=>c.gold),gold,'request must not sign or pay');
  validateCampaign(JSON.parse(serializeCampaign(s)));
- untilDiplomatic(s,()=>p.status==='pending');
+ untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
  assert.equal(o.unit.mission.location,current.id);
  assert.equal(diplomaticApprovalError(s,p.id,p.version),null);
 });
@@ -37,7 +37,7 @@ test('a recipient renegotiates at its current seat through actual envoy travel, 
 test('the initiating player refreshes only its own settlement city and preserves the envoy position',()=>{
  const s=newCampaign(282,'guandu-200');fundCities(s,9000);
  const {p,o}=proposeDiplomatic(s);
- untilDiplomatic(s,()=>p.status==='pending');
+ untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
  const current=lordCity(s,'cao'),old=s.cities.find(c=>c.owner==='cao'&&c.id!==current.id);
  p.sites.cao=old.id;
  const mission=structuredClone(o.unit.mission),foreignSite=p.sites.sunce,gold=s.cities.map(c=>c.gold);
@@ -54,6 +54,6 @@ test('the initiating player refreshes only its own settlement city and preserves
  assert.deepEqual(s.cities.map(c=>c.gold),gold);
  assert.equal(p.status,'negotiating');
  validateCampaign(JSON.parse(serializeCampaign(s)));
- untilDiplomatic(s,()=>p.status==='pending');
+ untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
  assert.equal(diplomaticApprovalError(s,p.id,p.version),null);
 });

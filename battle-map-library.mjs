@@ -1,4 +1,5 @@
 import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
+import {openEditorLibrary} from './editor-library-storage.mjs';
 import {BUILTIN_MAP_CATEGORIES} from './data/design/battle-map-categories.mjs';
 import {MAP_CATEGORIES,validateMapCategory,validateMapDocument,newMapId} from './battle-map-document.mjs';
 export const MAP_LIBRARY_KEY='library';
@@ -41,9 +42,6 @@ export function importMapPack(library,input){
 }
 // A separate IndexedDB keeps authored work out of game slots and small preferences.
 export async function openMapLibrary({indexedDB:factory=globalThis.indexedDB,database='sango-battle-maps'}={}){
- if(!factory)throw Error('本机地图存储不可用，请导出地图保留作品');
- const db=await new Promise((ok,no)=>{const r=factory.open(database,1);r.onupgradeneeded=()=>r.result.createObjectStore('maps');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('请关闭其它地图编辑窗口后重试'));});
- const transact=(mode,operation)=>new Promise((ok,no)=>{const tx=db.transaction('maps',mode,mode==='readwrite'?{durability:'strict'}:undefined),request=operation(tx.objectStore('maps'));tx.oncomplete=()=>ok(request.result);tx.onabort=()=>no(tx.error||Error('地图写入失败，原作品已保留'));tx.onerror=()=>{};});
- db.onversionchange=()=>db.close();
- return {async read(){const value=await transact('readonly',s=>s.get(MAP_LIBRARY_KEY));return value?validateMapPack(value,{draft:true}):emptyMapLibrary();},async write(value){const valid=validateMapPack(value,{draft:true});await transact('readwrite',s=>s.put(valid,MAP_LIBRARY_KEY));},close(){db.close();}};
+ return openEditorLibrary({factory,database,storeName:'maps',key:MAP_LIBRARY_KEY,empty:emptyMapLibrary,validate:value=>validateMapPack(value,{draft:true}),
+  unavailable:'本机地图存储不可用，请导出地图保留作品',blocked:'请关闭其它地图编辑窗口后重试',failed:'地图写入失败，原作品已保留'});
 }

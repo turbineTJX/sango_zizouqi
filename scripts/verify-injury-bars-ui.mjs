@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -15,7 +16,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'42
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);});browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(raw=>{localStorage.setItem('sango-historical-battle-v1',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},JSON.stringify(s));
+ await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-historical-battle-v1',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},JSON.stringify(s));
  await page.goto('http://127.0.0.1:4208/#historical-battle');
  await page.waitForFunction(()=>{const b=document.querySelector('#battle-board');return b?.dataset.modelStatus==='ready'&&Number(b.dataset.modelCount)>=b.querySelectorAll('[data-unit]').length;});
  const output='outputs/injury-bars';await mkdir(output,{recursive:true});const results=[];

@@ -23,7 +23,12 @@ function findActiveClause(s,accept){
   for(const c of p.clauses)if(activeDiplomaticClause(s,p,c)&&accept(p,c))return {p,c};
  }
 }
-export function diplomaticProtection(s,a,b){return findActiveClause(s,(p,c)=>((c.from===a&&c.to===b)||(['peace','alliance'].includes(c.kind)&&c.from===b&&c.to===a))&&['peace','nonaggression','alliance'].includes(c.kind));}
+export function clausePreventsWar(c,from,to){
+ if(c.kind==='nonaggression')return c.from===from&&c.to===to;
+ return (c.kind==='peace'||c.kind==='alliance')&&
+  (c.from===from&&c.to===to||c.from===to&&c.to===from);
+}
+export function diplomaticProtection(s,a,b){return findActiveClause(s,(p,c)=>clausePreventsWar(c,a,b));}
 export function factionsHostile(s,a,b){
  if(a===b)return false;if(!s.campaign?.diplomacy)return true;
  if(a==='neutral'||b==='neutral')return true;

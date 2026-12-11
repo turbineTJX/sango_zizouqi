@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -17,7 +18,7 @@ try{
  await mkdir(out,{recursive:true});browser=await chromium.launch({channel:'msedge',headless:true});const errors=[];
  for(const [label,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
   const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(s=>{localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},state);
+  await addSaveFixture(page, (s, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(s));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},state);
   await page.goto('http://127.0.0.1:'+port+'/#historical-battle');
   await page.locator('#battle-bonds [data-id="bondSong"]').first().click();
   const text=await page.locator('.modal').innerText();for(const word of ['战歌','2格','门槛','12'])assert.ok(text.includes(word),'Song missing '+word);

@@ -17,7 +17,10 @@ test('depot view preserves canonical fog, dated city and army observations witho
   enemy.location=location;enemy.route=['secret-order'];enemy.target='hidden-target';s.campaign.day++;updateVision(s);
   const before=serializeCampaign(s);
   for(const faction of ['cao','yuan'])withCitySupplyQueries(s,()=>{
+   const narrow=supplyRoutingWorld(s,faction,{blockadesOnly:true});
    const full=intelligenceWorld(s,faction),routing=supplyRoutingWorld(s,faction);
+   const blockers=a=>[a.id,a.faction,a.location,a.travel,a.units.map(u=>[u.id,u.troops])];
+   assert.deepEqual(narrow.armies.map(blockers),full.armies.map(blockers));
    assert.deepEqual(routing.cities,full.cities);assert.deepEqual(routing.armies,full.armies);assert.deepEqual(routing.campaign.battles,full.campaign.battles);
    assert.equal(routing.campaign.diplomacy,full.campaign.diplomacy);assert.equal(routing.campaign.playerFaction,faction);
    for(const key of ['domestic','idle','activity','personnelEvents','ai','vision'])assert.equal(Object.hasOwn(routing.campaign,key),false);

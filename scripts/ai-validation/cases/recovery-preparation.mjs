@@ -39,7 +39,7 @@ export async function exercise({source,save}){
  checks.deterministic=JSON.stringify(evaluateOffensive(copy,q))===JSON.stringify(blocked);
  // Missing future capacity and unknown enemies cannot be repaired by a label.
  home.manpower=0;home.gold=0;const poor=evaluateOffensive(s,p);checks.poorNeverLaunches=!poor.accepted;
- const impossible=assessRecoveryCapacity({...facts.recoveryInputs,cities:facts.recoveryInputs.cities.map(c=>({...c,quota:0,nextQuota:0}))},blocked.estimatedLosses);
- checks.quotaStillBinding=!impossible.feasible&&impossible.rows.some(r=>!r.repairable);
+ const impossible=assessRecoveryCapacity({...facts.recoveryInputs,cities:facts.recoveryInputs.cities.map(c=>({...c,grain:0,grainCapacity:0,dailyFood:100}))},blocked.estimatedLosses);
+ checks.storageStillBinding=!impossible.feasible&&impossible.rows.some(r=>!r.repairable);
  return checks;
 }

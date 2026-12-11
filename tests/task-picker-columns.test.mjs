@@ -72,8 +72,8 @@ test('command appointments prioritize the role attribute and retain both stratag
 test('splitting compares fighting composition while replenishment compares real troop shortages',()=>{
  const s=scene(),army=fieldFromCity(s,'xuchang'),before=JSON.stringify(s);
  const split=heads(militaryFlowMarkup(s,newMilitaryFlow(s,army.id,'split')).body),recruit=heads(militaryFlowMarkup(s,newMilitaryFlow(s,army.id,'recruit')).body);
- assert.ok(split.includes('统／武／智'));assert.ok(split.includes('羁绊'));assert.ok(!split.includes('可补兵员'));
- assert.ok(recruit.includes('现役'));assert.ok(recruit.includes('伤兵'));assert.ok(recruit.includes('可补兵员'));assert.ok(!recruit.includes('羁绊'));
+ assert.ok(split.includes('统／武／智'));assert.ok(split.includes('羁绊'));assert.ok(!split.includes('本次补入'));
+ assert.ok(recruit.includes('现役'));assert.ok(recruit.includes('伤兵'));assert.ok(recruit.includes('编制缺额')&&recruit.includes('本次补入'));assert.ok(!recruit.includes('羁绊'));
  assert.equal(JSON.stringify(s),before);
 });
 

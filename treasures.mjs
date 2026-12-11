@@ -92,6 +92,7 @@ function shared_grantTreasure(s,id,recipientId,{replace=false,faction=playerFact
  const error=treasureDistributionError(s,id,faction);if(error)return error;
  const to=treasureRecipient(s,recipientId,faction);if(!to)return '只能授予本势力未出征的武将，参战或撤离者不可选择';
  const t=treasureRecord(s,id);
+ if(t.state==='person'&&t.holderId===recipientId)return '该武将已持有此宝物';
   if(checkOnly)return null;
   const previous=state(s).items.find(item=>item.holderId===recipientId&&item.id!==id&&item.state==='person'&&treasureSlot(item.id)===treasureSlot(id));
   if(previous&&!replace)return '须确认替换现有宝物：'+treasureDesign(previous.id,s).name+'；原宝物将归还国库';

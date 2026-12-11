@@ -1,3 +1,4 @@
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -9,11 +10,13 @@ import {cityPersonnel} from '../city-personnel.mjs';
 import {expandDomesticStaffing} from '../domestic-staffing.mjs';
 import {setBuildingLevel} from '../tests/building-fixtures.mjs';
 import {PAGE_GUIDE_STORAGE_KEY} from '../page-guides.mjs';
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const port='4337',out='outputs/domestic-staffing-ui',errors=[];
-const s=newCampaign(7,'heroes-251','sunce'),c=s.cities.find(c=>c.id==='town-9'),ids=['person-420',...cityPersonnel(s,c.id).map(o=>o.unit.id).filter(id=>id!=='person-420')];
+const s=newCampaign(7,'guandu-200','sunce'),firstOfficer='person-420';
+const c=s.cities.find(c=>c.owner==='sunce'&&cityPersonnel(s,c.id).some(o=>o.unit.id===firstOfficer));
+assert.ok(c,'张昭应当为孙策效力且仍在城中');
+const ids=[firstOfficer,...cityPersonnel(s,c.id).map(o=>o.unit.id).filter(id=>id!==firstOfficer)];
 for(const id of ids.slice(0,2))assert.equal(assignDomestic(s,c.id,'commerce',id),null);
 setDomesticAutoApprove(s,true);beginDomesticTurn(s);setDomesticAutoApprove(s,false);
 validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -24,7 +27,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  await mkdir(out,{recursive:true});browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
  page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(({raw,key})=>{if(!localStorage.getItem('staffing-fixture')){localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem('staffing-fixture','1');}localStorage.setItem(key,JSON.stringify({version:1,enabled:false,seen:[]}));},{raw:serializeCampaign(s),key:PAGE_GUIDE_STORAGE_KEY});
+ await addSaveFixture(page, ({raw,key}, seedSave)=>{if(!localStorage.getItem('staffing-fixture')){seedSave('sango-sovereign-v2',raw);localStorage.setItem('staffing-fixture','1');}localStorage.setItem(key,JSON.stringify({version:1,enabled:false,seen:[]}));},{raw:serializeCampaign(s),key:PAGE_GUIDE_STORAGE_KEY});
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
  const openCity=async(id=c.id)=>{if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('[data-action="close"]').last().click();const list=page.locator('.map-quick-directory');if(!await list.isVisible())await page.locator('.faction-navigation [data-kind="city"]').click();await list.locator(`[data-action="map-quick-select"][data-id="${id}"]`).click();const menu=page.locator('.city-command-menu [data-action="city-domestic"]');if(await menu.isVisible())await menu.click();else await list.getByRole('button',{name:'安排事务',exact:true}).click();await page.locator('.domestic-workbench').waitFor();};
  const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));

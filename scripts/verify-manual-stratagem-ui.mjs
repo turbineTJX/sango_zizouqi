@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -16,8 +17,8 @@ const fixture=leader=>{
 const snapshot=page=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')));
 async function load(s,viewport){
  const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(s=>{
-  localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s));
+ await addSaveFixture(context, (s, seedSave)=>{
+  seedSave('sango-historical-battle-v1',JSON.stringify(s));
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
   localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));
  },s);

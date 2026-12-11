@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ try{
    else {const {resolveOfficerLoss,fateRoll,officerLossResult}=await import('/officer-fates.mjs');const unit=c.units[0];id=unit.id;let eventId;for(let i=0;i<10000;i++){const k='ui:'+i,r=fateRoll(s,k);if(officerLossResult(r,'yuan')==='CAPTIVE'){eventId=k;break;}}resolveOfficerLoss(s,{unit,faction:'cao',location:'guandu',enemy:'yuan',eventId});}
    return {s,id};
   },kind);
-  await page.addInitScript(s=>{if(!sessionStorage.getItem('fixture')){localStorage.setItem('sango-sovereign-v2',JSON.stringify(s));sessionStorage.setItem('fixture','1');}},fixture.s);await page.reload();
+  await addSaveFixture(page, (s, seedSave)=>{if(!sessionStorage.getItem('fixture')){seedSave('sango-sovereign-v2',JSON.stringify(s));sessionStorage.setItem('fixture','1');}},fixture.s);await page.reload();
   await page.locator('[data-action="campaign-info"]').click();await page.locator('[data-action="campaign-info-tab"][data-kind="officer"]').click();await page.locator(`.info-directory [data-id="${fixture.id}"]`).click();
   const status=page.locator('#overlay-root [data-info-section="status"]');assert.match(await status.innerText(),kind==='mission'?/赴访途中/:/被俘/);await page.screenshot({path:`outputs/officer-mobility-ui/${kind}-desktop.png`,animations:'disabled'});
   if(kind==='captive'){await page.locator('[data-action="personnel-ransom"]').click();await page.locator('[data-action="campaign-confirm-action"]').click();assert.match(await status.innerText(),/赎回返城/);const saved=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));assert.ok(saved.gold<fixture.s.gold);assert.ok(saved.campaign.idle.find(o=>o.unit.id===fixture.id)?.destination);await page.reload();await page.locator('[data-action="campaign-info"]').click();await page.locator('[data-action="campaign-info-tab"][data-kind="officer"]').click();await page.locator(`.info-directory [data-id="${fixture.id}"]`).click();assert.match(await status.innerText(),/赎回返城/);}

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,settleCityEconomy,changeCityTroop,equipCityUnit,recruitLocalUnits,transferOfficer,validateCampaign,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,settleCityEconomy,dailySupply,changeCityTroop,equipCityUnit,recruitLocalUnits,transferOfficer,validateCampaign,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {cityBudget,cityBudgetMarkup,updateCityBudgetAlerts,setCityBudget,citySoldierCounts,citySoldierLabel} from '../city-budget.mjs';
-import {syncResourceTotals,factionGold} from '../city-resources.mjs';
+import {syncResourceTotals,factionGold,grainCapacity} from '../city-resources.mjs';
 import {advancePersonnel,isTransport} from '../personnel-movement.mjs';
 import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
 import {campaignInfoMarkup} from '../campaign-info.mjs';
@@ -15,6 +15,34 @@ import {NATIONAL_SCENARIOS} from '../national-scenarios.mjs';
 import {appendActivityNode} from '../activity-nodes.mjs';
 const town=(s,id)=>s.cities.find(c=>c.id===id);
 const setup=()=>{const s=newCampaign(41),c=town(s,'xuchang'),other=town(s,'chenliu');return {s,c,other};};
+
+test('the opening Xuchang grain budget matches the real stored harvest after ten daily rations',()=>{
+ const s=newCampaign(20261202,'guandu-200'),c=town(s,'xuchang');
+ const budget=cityBudget(s,c),capacity=grainCapacity(c);
+ assert.equal(c.grain,capacity);
+ assert.ok(budget.grainProduction>budget.income.grain);
+ assert.ok(cityBudgetMarkup(s,c).includes('仓满预计少收 '+(budget.grainProduction-budget.income.grain).toLocaleString('zh-CN')+' 粮'));
+ for(let day=1;day<=10;day++){s.campaign.day=day;dailySupply(s);}
+ const before=c.grain;
+ settleCityEconomy(s,c);
+ assert.equal(budget.income.grain,c.grain-before);
+ assert.equal(budget.projected.grain,c.grain);
+});
+
+test('only remaining pre-harvest withdrawals free space, and reserved or waiting grain is not an empty slot',()=>{
+ const {s,c}=setup(),cap=grainCapacity(c);
+ c.grain=cap;c.budget.grainReserve=1000;
+ s.campaign.day=10;
+ const before=cityBudget(s,c);
+ assert.ok(before.income.grain>0&&before.income.grain<before.costs.grain);
+ s.campaign.dayPrepared=true;
+ assert.equal(cityBudget(s,c).income.grain,0);
+ s.campaign.dayPrepared=false;c.pendingArmyGrain=before.costs.grain;
+ const waiting=cityBudget(s,c);
+ assert.equal(waiting.income.grain,0);
+ assert.equal(waiting.stocks.grain,cap);
+ assert.equal(waiting.reserve.grain,1000);
+});
 
 test('every original scenario and playable faction starts without false reserve alerts',()=>{
  for(const spec of NATIONAL_SCENARIOS)for(const faction of spec.factions){

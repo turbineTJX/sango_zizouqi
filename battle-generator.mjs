@@ -1,3 +1,4 @@
+import {scenarioSiege} from './scenario-deployment.mjs';
 import {equippedTreasureIds,validTreasureLoadout,treasureSlot,treasureInSlot,setTreasureEquipment} from './treasure-equipment.mjs';
 import {installTreasureCatalog} from './treasure-catalog.mjs';
 import {newGame,makeOfficer,startBattle,configureBattleTerrain,fillSlots} from './engine.mjs';
@@ -6,6 +7,7 @@ import {initializeTacticLearning} from './tactic-learning.mjs';
 import {setStatus} from './tactics.mjs';
 import {planEnemyArmy} from './battle-ai.mjs';
 import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
+import {customArmyColumns} from './reinforcement-arrival.mjs';
 
 // The only standalone battle constructor. Presets and editor drafts both enter
 // through the same validation, officer creation, learning and deployment rules.
@@ -14,6 +16,8 @@ export function generateBattle(input,{id='custom-battle',name='自由对战',off
   if(draft.mapId)name=(draft.mapData||BATTLE_MAPS[draft.mapId]).name;
   state.testScenario={id,seed:draft.seed,shieldPercent:draft.shieldPercent,customBattle:structuredClone(draft),...(officerIds?{officerIds}:{})};
   const [own,enemy]=state.armies;
+  const [ownColumn,enemyColumn]=customArmyColumns(draft);
+  own.name=ownColumn.name;enemy.name=enemyColumn.name;
   const columns=[{army:own,key:'ownTeam',side:0},{army:enemy,key:'enemyTeam',side:1},...draft.reinforcements.map((a,i)=>({army:{...structuredClone(a.side===0?own:enemy),id:'a'+(i+3),name:a.name},key:a.side===0?'ownTeam':'enemyTeam',side:a.side,reinforcement:a,index:i}))];
   state.armies=columns.map(({army,key,reinforcement,index})=>{
     const entries=reinforcement?.team||draft[key],roles=reinforcement?.roles||customRoles(draft,key);
@@ -41,12 +45,13 @@ export function generateBattle(input,{id='custom-battle',name='自由对战',off
     index+=wave.count;
   });
   if(draft.mapId){b.mapId=draft.mapId;if(draft.mapData)b.mapData=structuredClone(draft.mapData);b.terrain=null;}
+  if(draft.battleKind!=='field')b.siege=scenarioSiege(draft);
+  // Configure deployment on the final board, including the occupied gate cell.
   configureBattleTerrain(b,draft.terrain);b.maxTicks=draft.limit;
   if(draft.holdUntil)b.holdUntil=draft.holdUntil;
-  if(draft.battleKind!=='field'){
-    const side=defending?0:1;
-    b.siege={attackerSide:1-side,gate:{id:'siege-gate',name:'城门',type:'gate',side,x:side===0?1:12,y:4,hp:draft.gateHp,maxHp:draft.gateHp}};
-    const occupant=b.sides[side].units.find(u=>u.status==='active'&&u.x===b.siege.gate.x&&u.y===4);
+  if(b.siege){
+    const gate=b.siege.gate;
+    const occupant=b.sides[gate.side].units.find(u=>u.status==='active'&&u.x===gate.x&&u.y===gate.y);
     if(occupant){occupant.status='reserve';occupant.x=-1;occupant.y=-1;}
     fillSlots(b,0);
   }

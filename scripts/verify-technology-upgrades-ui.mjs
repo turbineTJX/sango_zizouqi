@@ -1,4 +1,4 @@
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -23,7 +23,7 @@ try{
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('sango-custom-draft-v46')));validateCustomBattle(saved);assert.equal(saved.ownTeam[0].type,'whiteHorse');assert.deepEqual(saved.ownTeam[0].equipment,{ship:'louShip',siege:'tower'});
  const campaign=newCampaign(33,'heroes-251','force-2'),city=campaign.cities.find(c=>c.id==='atlas-fuling'),unit=city.units[0];city.gold=100000;city.domestic.techs.push('militaryRegistry','crossbow','efficientConstruction','siegeEngineering','shipbuilding');syncResourceTotals(campaign);
  validateCampaign(JSON.parse(serializeCampaign(campaign)));
- await page.addInitScript(save=>{if(location.search.includes('equipment-city=1'))localStorage.setItem('sango-sovereign-v2',save);},serializeCampaign(campaign));
+ await addSaveFixture(page, (save, seedSave)=>{if(location.search.includes('equipment-city=1'))seedSave('sango-sovereign-v2',save);},serializeCampaign(campaign));
  await importSaveFixture(page,serializeCampaign(campaign));await page.goto('http://127.0.0.1:4237/?equipment-city=1#strategy');
  if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();
 

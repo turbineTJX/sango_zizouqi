@@ -52,7 +52,7 @@ function definitions(id){
  }).join('');
  const grasses=Array.from({length:4},(_,v)=>`<g id="${id}-grass-${v}" fill="none" stroke-linecap="round"><path d="M0 0q-1 -6 -4 -10M0 0q2 -9 5 -12M0 0q5 -5 9 -6M-1 1q-5 -3 -7 -3" stroke="${['#8d9a61','#a8a370','#667d4f','#b1ad7a'][v]}" stroke-width="1.15" opacity=".54"/><path d="M0 0l1 -8" stroke="#46583b" stroke-width="1.5"/></g>`).join('');
  const rocks=Array.from({length:3},(_,v)=>`<g id="${id}-stone-${v}"><ellipse cx="7" cy="7" rx="30" ry="13" fill="#202b24" opacity=".32"/><path d="M-28 6Q-33 -5 -20 -18L-7 -30Q6 -33 18 -19L29 -4Q32 10 13 16L-14 15Z" fill="url(#${id}-stone)"/><path d="M-20 -18L-3 -10L-7 -30M-3 -10L13 16M-3 -10L18 -19L29 -4" stroke="#454b40" stroke-width="1.7" opacity=".7" fill="none"/><path d="M-24 -7L-18 -16L-8 -24M2 -23L15 -16" stroke="#c3b99a" opacity=".5" fill="none" stroke-width="1.7"/><path d="M-19 10q10 -4 18 3" stroke="#60704d" stroke-width="4" opacity=".7"/></g>`).join('');
- return gradient('ground',[['0%','#727b4b'],['38%','#626f43'],['100%','#4d613e']])+gradient('soil',[['0%','#aea17b'],['100%','#847d59']])+gradient('hill',[['0%','#b5b17c',.7],['42%','#8b9560',.45],['100%','#314e35',.35]],true)+gradient('water',[['0%','#71958d'],['38%','#467774'],['100%','#2b555a']])+gradient('stone',[['0%','#a29e82'],['42%','#797e65'],['100%','#454f42']])+gradient('leaf-0',[['0%','#8d9c60'],['45%','#586f40'],['100%','#2d4b32']],true)+gradient('leaf-1',[['0%','#a0a36a'],['45%','#6a7e48'],['100%','#355538']],true)+gradient('leaf-2',[['0%','#71864e'],['45%','#47673c'],['100%','#284934']],true)+gradient('edge',[['0%','#121e1b',0],['68%','#17271e',0],['100%','#14241c',.42]],true)+
+ return gradient('ground',[['0%','#727b4b'],['38%','#626f43'],['100%','#4d613e']])+gradient('soil',[['0%','#aea17b'],['100%','#847d59']])+gradient('hill',[['0%','#b5b17c',.7],['42%','#8b9560',.45],['100%','#314e35',.35]],true)+gradient('water',[['0%','#789b93'],['38%','#537d78'],['100%','#345c5b']])+gradient('stone',[['0%','#a29e82'],['42%','#797e65'],['100%','#454f42']])+gradient('leaf-0',[['0%','#8d9c60'],['45%','#586f40'],['100%','#2d4b32']],true)+gradient('leaf-1',[['0%','#a0a36a'],['45%','#6a7e48'],['100%','#355538']],true)+gradient('leaf-2',[['0%','#71864e'],['45%','#47673c'],['100%','#284934']],true)+gradient('edge',[['0%','#121e1b',0],['68%','#17271e',0],['100%','#14241c',.42]],true)+
  `<filter id="${id}-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".085" numOctaves="3" seed="17" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>`+
  `<filter id="${id}-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>`+trees+grasses+rocks;
 }
@@ -62,13 +62,19 @@ function bridgeDetail(tiles,x,y){
  return `<g transform="rotate(${angle})"><ellipse cx="7" cy="12" rx="58" ry="23" fill="#213b32" opacity=".35"/><path d="M-57 -17L57 -17V18L-57 18Z" fill="#584e39"/><path d="M-57 -20L57 -20V12L-57 12Z" fill="#aa9870"/>${Array.from({length:18},(_,i)=>`<path d="M${-54+i*6} -19v30m1 -25v16" stroke="${i%3?'#685f47':'#d0ba8c'}" stroke-width="1.2"/>`).join('')}<path d="M-58 13H58M-58 -19H58" stroke="#493e2c" stroke-width="3"/>${[-54,-32,-10,12,34,56].flatMap(px=>[-23,17].map(py=>`<path d="M${px} ${py+4}v-16" stroke="#534835" stroke-width="3"/><path d="M${px-1} ${py-11}h3" stroke="#c3ac7d" stroke-width="2"/>`)).join('')}<path d="M-57 -34H57M-57 6H57" stroke="#b2a078" stroke-width="3"/></g>`;
 }
 
+// XHTML backgrounds let the shared stylesheet package the small painted atlas both
+// for source play and the release bundle. Standalone SVG retains the vector tree.
+function paintedTree(id,variant){
+ return `<use class="environment-tree-fallback" href="#${id}-tree-${variant}"/><foreignObject x="-27" y="-56" width="54" height="60"><div class="environment-canopy canopy-${variant}"></div></foreignObject>`;
+}
+
 function terrainDetails(ground,x,y,tiles,id,seed){
  const r=i=>sample(seed,i),use=(name,dx,dy,s=1,angle=0)=>`<use href="#${id}-${name}" transform="translate(${f(dx)} ${f(dy)}) rotate(${f(angle)}) scale(${f(s)})"/>`;
  let result='';
- if(!['water','bridge','rock'].includes(ground))for(let i=0;i<(ground==='forest'?5:11);i++)result+=use('grass-'+i%4,(r(i*4)-.5)*86,(r(i*4+1)-.5)*76,.5+r(i*4+2)*.55);
+ if(!['water','bridge','rock'].includes(ground))for(let i=0;i<(ground==='forest'?2:4);i++)result+=use('grass-'+i%4,(r(i*4)-.5)*86,(r(i*4+1)-.5)*76,.5+r(i*4+2)*.55);
  if(ground==='forest'){
-  const trees=Array.from({length:5},(_,i)=>({x:(r(70+i*3)-.5)*68,y:(r(71+i*3)-.5)*56,s:.72+r(72+i*3)*.36})).sort((a,b)=>a.y-b.y);
-  result+=trees.map((t,i)=>use('tree-'+(x+y+i)%4,t.x,t.y,t.s)).join('');
+  const trees=Array.from({length:4},(_,i)=>({x:(r(70+i*3)-.5)*78,y:(r(71+i*3)-.5)*62,s:.82+r(72+i*3)*.45})).sort((a,b)=>a.y-b.y);
+  result+=trees.map((t,i)=>`<g transform="translate(${f(t.x)} ${f(t.y)}) scale(${f(t.s)})"><ellipse cx="7" cy="2" rx="18" ry="5" fill="#263225" opacity=".24"/>${paintedTree(id,(x+y+i)%3)}</g>`).join('');
  }else if(ground==='hill'){
   result+=`<path d="M-38 17Q-6 -13 34 -4" stroke="#c2bd83" stroke-width="2" opacity=".16" fill="none"/>`;
   for(let i=0;i<3;i++)result+=use('stone-'+i%3,(r(110+i*2)-.5)*68,(r(111+i*2)-.5)*50,.12+r(120+i)*.11);
@@ -87,7 +93,17 @@ function terrainDetails(ground,x,y,tiles,id,seed){
 }
 
 function roadPath(path){
- const pts=path.map(([x,y])=>point(x,y));if(pts.length<2)return '';
+ const anchors=path.map(([x,y])=>point(x,y));if(anchors.length<2)return '';
+ const seed=hash(JSON.stringify(path)),pts=[];
+ for(let i=0;i<anchors.length;i++){
+  const a=anchors[i],b=anchors[i+1];
+  pts.push(a);
+  if(!b)continue;
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+  if(len<150)continue;
+  const bend=(sample(seed,i)-.5)*22;
+  pts.push([f((a[0]+b[0])/2-dy/len*bend),f((a[1]+b[1])/2+dx/len*bend)]);
+ }
  let result='M'+pair(pts[0]);
  for(let i=0;i<pts.length-1;i++){
   const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[Math.min(pts.length-1,i+2)];
@@ -103,8 +119,13 @@ export function battleEnvironmentArtwork(map,{prefix='battlefield'}={}){
  const patches=Array.from({length:95},(_,i)=>`<ellipse cx="${f(sample(seed,i*4)*ENVIRONMENT_WIDTH)}" cy="${f(sample(seed,i*4+1)*ENVIRONMENT_HEIGHT)}" rx="${f(15+sample(seed,i*4+2)*85)}" ry="${f(7+sample(seed,i*4+3)*24)}" fill="${i%3?'#bcc18a':'#324f33'}" opacity="${i%3?'.07':'.11'}"/>`).join('');
  const slopes=cells.filter(c=>c.ground==='hill').map(c=>`<ellipse cx="${f(point(c.x,c.y)[0]-12)}" cy="${f(point(c.x,c.y)[1]-9)}" rx="78" ry="56" fill="url(#${id}-hill)"/>`).join('');
  const details=cells.map(({ground,x,y})=>`<g data-map-terrain="${ground}" data-map-x="${x}" data-map-y="${y}" transform="translate(${pair(point(x,y))})">${terrainDetails(ground,x,y,map.tiles,id,seed^hash(x+':'+y))}</g>`).join('');
- const ripples=water?`<g class="environment-ripples" clip-path="url(#${id}-water)" opacity=".12" stroke="#b3d3c1" stroke-width="1" fill="none">${Array.from({length:45},(_,i)=>`<path d="M0 ${i*17}q180 -12 360 0t360 0t360 0t400 0"/>`).join('')}</g>`:'';
- return `<g class="battle-map-art battle-environment" pointer-events="none"><defs>${definitions(id)}<clipPath id="${id}-frame"><rect width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}"/></clipPath><clipPath id="${id}-dry"><path d="${dry}"/></clipPath><clipPath id="${id}-water"><path d="${water}"/></clipPath></defs><g clip-path="url(#${id}-frame)"><rect class="environment-ground" width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}" fill="url(#${id}-ground)" filter="url(#${id}-grain)"/>${patches}<path d="${forest}" fill="#294e32" opacity=".5" filter="url(#${id}-soft)"/><path d="${hills}" fill="#79885a" opacity=".6" filter="url(#${id}-soft)"/><g filter="url(#${id}-soft)">${slopes}</g><path d="${marsh}" fill="#6b8261" opacity=".65" filter="url(#${id}-soft)"/><path d="${rock}" fill="#5d6953" stroke="#344b36" stroke-width="15" stroke-opacity=".3"/><path d="${water}" fill="url(#${id}-water)" stroke="#7d8b68" stroke-width="10"/><path d="${water}" fill="none" stroke="#aeb696" stroke-width="1.5" opacity=".25"/>${ripples}<g clip-path="url(#${id}-dry)" stroke-linecap="round" fill="none" stroke-linejoin="round"><g stroke="#3e5034" stroke-width="33" opacity=".22">${roads}</g><g stroke="#918d64" stroke-width="24" opacity=".7">${roads}</g><g stroke="url(#${id}-soil)" stroke-width="18">${roads}</g><g stroke="#6c6a4e" stroke-width="1.4" stroke-dasharray="23 9 8 19" opacity=".34" transform="translate(0 5)">${roads}</g><g stroke="#d2c39b" stroke-width="1" opacity=".28" transform="translate(0 -5)">${roads}</g></g>${details}<rect width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}" fill="url(#${id}-edge)"/></g></g>`;
+ const waterStrokes=Array.from({length:160},(_,i)=>{
+  const x=f(sample(seed,780+i*3)*ENVIRONMENT_WIDTH),y=f(sample(seed,781+i*3)*ENVIRONMENT_HEIGHT);
+  const length=f(8+sample(seed,782+i*3)*36);
+  return `<path d="M${x} ${y}q${f(length*.36)} -2 ${length} -1"/>`;
+ }).join('');
+ const ripples=water?`<g class="environment-ripples" clip-path="url(#${id}-water-area)" opacity=".32" stroke="#c6d4c6" stroke-width="1" fill="none">${waterStrokes}</g>`:'';
+ return `<g class="battle-map-art battle-environment" pointer-events="none"><defs>${definitions(id)}<clipPath id="${id}-frame"><rect width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}"/></clipPath><clipPath id="${id}-dry"><path d="${dry}"/></clipPath><clipPath id="${id}-water-area"><path d="${water}"/></clipPath></defs><g clip-path="url(#${id}-frame)"><rect class="environment-ground" width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}" fill="url(#${id}-ground)" filter="url(#${id}-grain)"/><foreignObject width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}" aria-hidden="true"><div class="environment-dry-ground"></div></foreignObject><g opacity=".42">${patches}</g><path d="${forest}" fill="#465b3c" opacity=".46" filter="url(#${id}-soft)"/><path d="${hills}" fill="#79885a" opacity=".6" filter="url(#${id}-soft)"/><g filter="url(#${id}-soft)">${slopes}</g><path d="${marsh}" fill="#6b8261" opacity=".65" filter="url(#${id}-soft)"/><path d="${rock}" fill="#5d6953" stroke="#344b36" stroke-width="15" stroke-opacity=".3"/><path d="${water}" fill="url(#${id}-water)" stroke="#8e9475" stroke-width="7"/><g clip-path="url(#${id}-water-area)"><foreignObject width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}"><div class="environment-water-surface"></div></foreignObject></g><path d="${water}" fill="none" stroke="#aeb696" stroke-width="1.5" opacity=".25"/>${ripples}<g clip-path="url(#${id}-dry)" stroke-linecap="round" fill="none" stroke-linejoin="round"><g stroke="#3e5034" stroke-width="29" opacity=".14">${roads}</g><g stroke="#918d64" stroke-width="20" opacity=".62">${roads}</g><g stroke="url(#${id}-soil)" stroke-width="14" opacity=".84">${roads}</g><g stroke="#6c6a4e" stroke-width="1.4" stroke-dasharray="23 9 8 19" opacity=".34" transform="translate(0 5)">${roads}</g><g stroke="#d2c39b" stroke-width="1" opacity=".28" transform="translate(0 -5)">${roads}</g></g>${details}<rect width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}" fill="url(#${id}-edge)"/></g></g>`;
 }
 
 export function battleBuildingArtwork(g){

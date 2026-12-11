@@ -12,6 +12,7 @@ import {officerRecommendation,compareRecommendations} from './officer-recommenda
 import {domesticDirectionTraitCatalog} from './officer-traits.mjs';
 import {missionStatus} from './officer-missions.mjs';
 import {isTransport,remainingPersonnelDays} from './personnel-movement.mjs';
+import {personnelPosition} from './campaign-info-status.mjs';
 import {cityUnitRows} from './city-units.mjs';
 import {TROOPS} from './engine.mjs';
 import {troopAptitude} from './tactic-learning.mjs';
@@ -40,7 +41,8 @@ export function campaignOfficers(s){
  const idle=[...s.campaign.idle,...s.armies.filter(a=>a.disbanded).flatMap(a=>a.returningOfficers||[])];
  for(const o of idle.filter(o=>o.faction===playerFaction(s))){
   const duty=assignmentFor(s,o.unit.id),governor=s.cities.find(c=>c.governor===o.unit.id),returning=!s.campaign.idle.includes(o);
-  rows.set(o.unit.id,{unit:o.unit,location:o.destination||o.retreating||returning?null:o.location,home:o.unit.homeCity,place:o.destination?`${town(o.location)} → ${town(o.destination)}（${remainingPersonnelDays(s,o)}天）`:town(o.location),status:returning?'待返城':o.retreating?(o.journey?.blocked||'撤离'):o.destination?(isTransport(o)?'运输':'调任'):governor?'太守':duty?'内政':'待命',duty:[governor?'太守':'',duty?DIRECTIONS[duty.direction]+'负责人':''].filter(Boolean).join(' · ')||'—',appointments:appointments(o.unit.id),idle:o,returning});
+  const place=o.journey?.blocked?personnelPosition(o,town):o.destination?`${town(o.location)} → ${town(o.destination)}（${remainingPersonnelDays(s,o)}天）`:town(o.location);
+  rows.set(o.unit.id,{unit:o.unit,location:o.destination||o.retreating||returning?null:o.location,home:o.unit.homeCity,place,status:returning?'待返城':o.retreating?(o.journey?.blocked||'撤离'):o.destination?(isTransport(o)?'运输':'调任'):governor?'太守':duty?'内政':'待命',duty:[governor?'太守':'',duty?DIRECTIONS[duty.direction]+'负责人':''].filter(Boolean).join(' · ')||'—',appointments:appointments(o.unit.id),idle:o,returning});
  }
  for(const r of rows.values())if(r.unit.mission){const m=r.unit.mission;r.location=m.route.length?null:m.location;r.place=town(m.location)+(m.route.length?' → '+town(m.route[0]):'');r.status=missionStatus(m);r.duty=m.type==='diplomacy'?'外交事务':'外出人才任务';}
  for(const r of rows.values()){const t=scoutAssignment(s,r.unit.id);if(t){r.status='工作中 · 侦察';r.duty='侦察负责人 · '+town(t.targetCity);}}
@@ -49,7 +51,10 @@ export function campaignOfficers(s){
   r.availableIdle=idleIds.has(r.unit.id);
   if(r.unit.mission||r.unit.scouting||r.army)continue;
   if(r.returning)r.duty='返城';
-  else if(r.idle?.destination||r.idle?.retreating)r.duty=r.idle.retreating?'撤离':isTransport(r.idle)?'运输':'调任';
+  else if(r.idle?.destination||r.idle?.retreating){
+   const kind=r.idle.retreating?'撤离':isTransport(r.idle)?'运输':'调任';
+   r.duty=r.idle.journey?.blocked?kind+' · '+r.idle.journey.blocked:kind;
+  }
   else r.duty=r.appointments.join(' · ')||(r.availableIdle?'空闲':s.campaign.domestic.orders.some(q=>q.officerIds.includes(r.unit.id))?'待执行命令':'待出征');
  }
  return [...rows.values()];

@@ -43,7 +43,7 @@ export const TROOP_DESIGNS = {
     "siegeFactor": 0.5,
     "beats": "archer",
     "family": "cavalry",
-    "goldPerThousand": 500,
+    "goldPerThousand": 450,
     "category": "troop",
     "tier": 0
   },

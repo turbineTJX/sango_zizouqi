@@ -71,8 +71,9 @@ export function validateConcentrations(s,fail,claimed){
   fail(typeof p.full==='boolean'&&Number.isFinite(p.score)&&typeof p.reason==='string'&&p.reason.length<=120);
   fail(p.purpose===undefined||p.purpose==='mobilize');
   fail(Array.isArray(p.officerIds)&&p.officerIds.length<=Object.keys(OFFICER_BY_ID).length&&new Set(p.officerIds).size===p.officerIds.length&&p.officerIds.every(id=>OFFICER_BY_ID[id]));
+  // The roster is fixed at creation. A later forecast can become partial while
+  // officers from the original full preparation are still travelling.
   fail(Array.isArray(p.intendedIds)&&p.intendedIds.length>0&&p.intendedIds.length<=Object.keys(OFFICER_BY_ID).length&&new Set(p.intendedIds).size===p.intendedIds.length&&p.intendedIds.every(id=>OFFICER_BY_ID[id])&&p.officerIds.every(id=>p.intendedIds.includes(id)));
-  fail(p.full||p.intendedIds.length<=R.concentration.partialUnits);
   fail(Array.isArray(p.arrivedIds)&&new Set(p.arrivedIds).size===p.arrivedIds.length&&p.arrivedIds.every(id=>p.officerIds.includes(id)));
   fail(Array.isArray(p.requirements)&&p.requirements.length===1&&p.requirements[0].cityId===p.staging&&['gold','grain','manpower','defensePower'].every(k=>int(p.requirements[0][k]))&&p.requirements[0].defensePower>0);
   if(p.status==='active'){fail(!active.has(p.faction));active.add(p.faction);for(const id of p.officerIds){fail(!claimed.has(id));claimed.add(id);}}

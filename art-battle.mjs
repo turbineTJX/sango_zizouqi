@@ -7,6 +7,7 @@ import {hexCenter} from './hex-grid.mjs';
 import {unitSpriteClips,unitModelKey} from './unit-appearance.mjs';
 import {castFrame,castPose,unitCastAction,actorCastProgress} from './battle-cast-animation.mjs';
 import {unitStatusMotion,troopFormation,troopAttackFrame,casualtyFrame} from './battle-unit-motion.mjs';
+import {interruptedTacticArea} from './battle-presentation.mjs';
 import {presentationStyle} from './presentation-style.mjs';
 import {transitionFrame} from './battle-transitions.mjs';
 
@@ -64,7 +65,7 @@ export class BattleArt {
    const old=this.units.get(u.id),pos=hexCenter(u.x,u.y),moved=old&&(old.x!==u.x||old.y!==u.y);
    const next={...old,id:u.id,type:combatType(u),baseType:u.type,treasureIds:[...equippedTreasureIds(u)],side:u.side,x:u.x,y:u.y,pos,hp:u.hp,maxHp:u.maxHp};
    if(moved){next.from=paused?undefined:this.position(old);next.moveAt=paused?undefined:this.clock;next.facing=facingRow(pos.x-old.pos.x,pos.y-old.pos.y,u.side);}
-   const hit=localEvents.find(e=>e.from===u.id&&!e.ongoing&&e.damageKind!=='dot'&&!e.enchantment&&(e.skill||e.damage>0||e.shieldAbsorbed>0||e.skill===false&&!e.abilityKind));
+   const hit=localEvents.find(e=>e.from===u.id&&!interruptedTacticArea(e)&&!e.ongoing&&e.damageKind!=='dot'&&!e.enchantment&&(e.skill||e.damage>0||e.shieldAbsorbed>0||e.skill===false&&!e.abilityKind));
    if(hit){next.attackAt=this.clock;next.target=hexCenter(hit.x,hit.y);next.facing=facingRow(next.target.x-pos.x,next.target.y-pos.y,u.side);}
    const received=localEvents.find(e=>e.to===u.id&&e.damage>0);
    if(received){next.hitAt=this.clock;next.hitFrom=hexCenter(received.fromX??u.x,received.fromY??u.y);}

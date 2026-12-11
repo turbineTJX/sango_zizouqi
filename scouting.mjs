@@ -1,17 +1,21 @@
 import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
-import {mapNode,mapNodes} from './map-node-data.mjs';
+import {mapNode,mapNodes,nodeKindName} from './map-node-data.mjs';
 import {observeBanditCamps,knownBanditCamps,banditCamp} from './bandit-state.mjs';
 import {roadCost} from './road-metrics.mjs';
+import {roadCurve} from './road-geometry.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {CAMPAIGN_TIME} from './combat-rules.mjs';
+import {isCampaignPlanning} from './ai-turn.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {finishScoutLesson} from './opening-scout-lesson.mjs';
 import {personnelEvent} from './officer-fates.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
 import {PROGRESSION} from './progression.mjs';
 import {settleOfficerMerit} from './campaign-merit.mjs';
-import {updateVision,visionPosition,armyObservation,directPointVisible} from './strategic-vision.mjs';
+import {updateVision,visionPosition,armyObservation,directPointVisible,armyReportLimit,excessArmyReports,validArmyReport,validObservedArmyId,validCityArmyReport} from './strategic-vision.mjs';
+import {cityReportData,reportedCityMilitary} from './city-military.mjs';
 import {cityPersonnel,residentOfficer} from './city-personnel.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {scoutAssignments,scoutAssignment,scoutOperator,scoutingPosition,scoutVisionProxy,scoutRoute,scoutingNeighborhood,validScoutRoute} from './scouting-state.mjs';
@@ -50,9 +54,8 @@ export function scoutDispatchError(s,cityId,officerId,target,{faction=playerFact
  const trip=scoutJourney(s,cityId,route);
  return mapNode(s,cityId).gold<trip.gold?`本城金不足，侦察需${trip.gold}金`:null;
 }
-function observedCity(c){return {...copy(c),units:copy(c.units.filter(u=>!u.mission))};}
-function illuminate(s,t){
- const record=s.campaign.vision.factions[t.faction],p=scoutingPosition(s,t),radius=MOVEMENT_RULES.vision.scout;
+function illuminate(s,t,p){
+ const record=s.campaign.vision.factions[t.faction],radius=MOVEMENT_RULES.vision.scout;
  // Trail sight stays at the actual place where it was established. Nearby
  // samples may share its coverage, but must never drag or renew that ward.
  let spot=record.scouted.find(v=>Math.hypot(v.x-p.x,v.y-p.y)<.000001);
@@ -62,10 +65,29 @@ function illuminate(s,t){
  if(!spot){spot={id:record.nextSightId++,...p,...proxy,officerId:t.officerId,seenDay:s.campaign.day,expiresDay:s.campaign.day+duration};record.scouted.push(spot);}
  else Object.assign(spot,{officerId:t.officerId,seenDay:s.campaign.day,expiresDay:Math.max(spot.expiresDay,s.campaign.day+duration)});
 }
+function trimArmyContacts(t){
+ const excess=new Set(excessArmyReports(t.contacts.filter(c=>c.kind==='army').map(c=>c.report)));
+ if(!excess.size)return;
+ // A live assignment needs only the first sighting date to avoid announcing
+ // an evicted army a second time. These receipts leave with the assignment.
+ t.forgottenArmyDays??={};
+ t.contacts=t.contacts.filter(c=>{
+  if(!excess.has(c.report))return true;
+  t.forgottenArmyDays[c.id]=c.firstDay;
+  return false;
+ });
+}
 function storeContact(s,t,kind,id,data){
- const key=kind+':'+id;let contact=t.contacts.find(c=>c.key===key),first=!contact;
- if(first){contact={key,kind,id,name:data.name,firstDay:s.campaign.day,report:null};t.contacts.push(contact);}
+ const key=kind+':'+id,firstDay=kind==='army'?t.forgottenArmyDays?.[id]:undefined;
+ let contact=t.contacts.find(c=>c.key===key);
+ const first=!contact&&firstDay===undefined;
+ if(!contact){
+  contact={key,kind,id,name:data.name,firstDay:firstDay??s.campaign.day,report:null};t.contacts.push(contact);
+  if(firstDay!==undefined)delete t.forgottenArmyDays[id];
+ }
  contact.report={day:s.campaign.day,receivedDay:s.campaign.day,data};
+ if(kind==='army')s.campaign.vision.factions[t.faction].armies[id]=contact.report;
+ if(kind==='city')s.campaign.vision.factions[t.faction].cities[id]={day:s.campaign.day,owner:data.owner,data};
  if(kind!=='node'&&!directPointVisible(s,kind==='army'?visionPosition(s,data):mapNode(s,kind==='bandit'?data.nodeId:id),t.faction)){
   const day=s.campaign.day,r=PROGRESSION.scouting,turn=Math.floor((day-1)/10),nodes=s.campaign.activity.nodes;
   const previous=activitySinceDay(nodes,day-r.freshDays+1).filter(n=>n.result.scouting?.faction===t.faction&&n.result.scouting.key===key);
@@ -74,13 +96,22 @@ function storeContact(s,t,kind,id,data){
    if(amount){settleOfficerMerit(s,scoutOperator(s,t).unit,{sourceId:`scout-information:${t.faction}:${key}:${day}`,amount,faction:t.faction,cityId:t.homeCity,reason:`取得${data.name}有效情报`});nodes.at(-1).result.scouting={faction:t.faction,key,turn};}
   }
  }
- if(first){const u=scoutOperator(s,t).unit,details=kind==='city'?`主将在城兵力${data.units.reduce((n,u)=>n+u.troops,0)}人，存粮${Math.floor(data.grain)}。`:kind==='army'?`兵力${data.units.reduce((n,u)=>n+u.troops,0)}人。`:'';
-  personnelEvent(s,`scout:${t.id}:${key}:intel`,'SCOUT_INTEL',u,`${u.name}收到${contact.name}的侦察情报：${details}`);
+ if(first){
+  const u=scoutOperator(s,t).unit;
+  let message;
+  if(kind==='node')message=`${u.name}所派斥候已查勘${contact.name}（${nodeKindName(data)}）。`;
+  else if(kind==='city')message=`${u.name}收到${contact.name}的侦察情报：主将在城兵力${reportedCityMilitary(data).troops}人，存粮${Math.floor(data.grain)}。`;
+  else{
+   const troops=data.units.reduce((sum,unit)=>sum+unit.troops,0);
+   message=kind==='bandit'?`${u.name}所派斥候发现${contact.name}，守兵${troops}人。`:`${u.name}收到${contact.name}的侦察情报：兵力${troops}人。`;
+  }
+  personnelEvent(s,`scout:${t.id}:${key}:intel`,'SCOUT_INTEL',u,message);
  }
 }
 function scan(s,t){
- illuminate(s,t);const p=scoutingPosition(s,t),radius=MOVEMENT_RULES.vision.scout,near=v=>Math.hypot(p.x-v.x,p.y-v.y)<=radius;
- for(const c of mapNodes(s))if(near(c)&&c.owner!==t.faction)storeContact(s,t,c.units?'city':'node',c.id,c.units?observedCity(c):copy(c));
+ const p=scoutingPosition(s,t),radius=MOVEMENT_RULES.vision.scout,near=v=>Math.hypot(p.x-v.x,p.y-v.y)<=radius;
+ illuminate(s,t,p);
+ for(const c of mapNodes(s))if(near(c)&&c.owner!==t.faction)storeContact(s,t,c.units?'city':'node',c.id,copy(c.units?cityReportData(s,c):c));
  for(const a of s.armies)if(!a.disbanded&&a.faction!==t.faction&&near(visionPosition(s,a)))storeContact(s,t,'army',a.id,armyObservation(s,a));
  observeBanditCamps(s,t.faction,near);
  for(const c of knownBanditCamps(s,t.faction))if(c.clearedDay===null&&near(mapNode(s,c.nodeId)))storeContact(s,t,'bandit',c.id,copy(c));
@@ -95,17 +126,18 @@ function shared_dispatchScout(s,cityId,officerId,target,{faction=playerFaction(s
  personnelEvent(s,`scout:${t.id}:out`,'SCOUT_OUT',o.unit,`${o.unit.name}留在${mapNode(s,cityId).name}负责侦察，派出斥候沿路前往${mapNode(s,target).name}，预计${trip.days}天，已付${trip.gold}金。`);
  recordOfficerActivities(s);updateVision(s);return null;
 }
-function shared_recallScout(s,officerId,{faction=playerFaction(s)}={}){
+function shared_recallScout(s,officerId,{faction=playerFaction(s),scheduled=false}={}){
+ if(!scheduled&&!isCampaignPlanning(s))return '请在旬初筹划时停止侦察';
  const t=scoutAssignment(s,officerId);if(!t||t.faction!==faction)return '该武将没有负责的侦察工作';
  const o=scoutOperator(s,t),lost=s.campaign.domestic.people.find(p=>p.id===officerId)?.unit;if(o)delete o.unit.scouting;if(lost)delete lost.scouting;
  s.campaign.scouting.tasks=s.campaign.scouting.tasks.filter(x=>x!==t);
- if(o)personnelEvent(s,`scout:${t.id}:stop`,'SCOUT_RECALL',o.unit,`${o.unit.name}停止负责侦察，恢复在城待命。`);
+ if(o)personnelEvent(s,`scout:${t.id}:stop`,'SCOUT_RECALL',o.unit,`${o.unit.name}停止负责${mapNode(s,t.homeCity).name}派出的侦察任务。`);
  recordOfficerActivities(s);updateVision(s);return null;
 }
 export function reconcileScouting(s){
  for(const t of [...scoutAssignments(s)]){
   const o=scoutOperator(s,t);
-  if(!o||o.faction!==t.faction||o.location!==t.homeCity||o.destination||o.retreating||o.unit.mission||mapNode(s,t.homeCity).owner!==t.faction){recallScout(s,t.officerId,{faction:t.faction});continue;}
+  if(!o||o.faction!==t.faction||o.location!==t.homeCity||o.destination||o.retreating||o.unit.mission||mapNode(s,t.homeCity).owner!==t.faction){recallScout(s,t.officerId,{faction:t.faction,scheduled:true});continue;}
   t.paused=s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===t.homeCity);
  }
 }
@@ -114,15 +146,21 @@ export function advanceScouting(s){
  for(const t of [...scoutAssignments(s)]){
   if(t.lastDay===s.campaign.day)continue;
   const o=scoutOperator(s,t);
-  if(!o||o.faction!==t.faction||o.location!==t.homeCity||o.destination||o.retreating||o.unit.mission||mapNode(s,t.homeCity).owner!==t.faction){recallScout(s,t.officerId,{faction:t.faction});continue;}
+  if(!o||o.faction!==t.faction||o.location!==t.homeCity||o.destination||o.retreating||o.unit.mission||mapNode(s,t.homeCity).owner!==t.faction){recallScout(s,t.officerId,{faction:t.faction,scheduled:true});continue;}
   t.paused=s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===t.homeCity);if(t.paused)continue;
   t.lastDay=s.campaign.day;
   scan(s,t);let budget=MOVEMENT_RULES.scouting.speed;
-  while(t.route.length&&budget>0){const to=t.route[0],a=mapNode(s,t.location),b=mapNode(s,to),cost=roadCost(s,t.location,to),sample=cost*MOVEMENT_RULES.vision.scout/2/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));const used=Math.min(budget,sample,cost-t.progress);t.progress+=used;budget-=used;scan(s,t);
+  while(t.route.length&&budget>0){
+   const to=t.route[0],a=mapNode(s,t.location),b=mapNode(s,to),cost=roadCost(s,t.location,to);
+   const mapLength=roadCurve(a,b)?.length??Math.hypot(a.x-b.x,a.y-b.y);
+   const sample=cost*MOVEMENT_RULES.vision.scout/2/Math.max(1,mapLength);
+   const used=Math.min(budget,sample,cost-t.progress);t.progress+=used;budget-=used;scan(s,t);
    if(t.progress>=cost){t.location=to;t.route.shift();t.progress=0;scan(s,t);}
   }
-  if(!t.route.length){
+  if(t.route.length)trimArmyContacts(t);
+  else{
    delete o.unit.scouting;s.campaign.scouting.tasks=s.campaign.scouting.tasks.filter(x=>x!==t);
+   finishScoutLesson(s,t);
    personnelEvent(s,`scout:${t.id}:complete`,'SCOUT_COMPLETE',o.unit,`${mapNode(s,t.targetCity).name}侦察完成，斥候结束行动，${o.unit.name}恢复在城待命。`,{faction:t.faction,siteId:t.homeCity});
    recordOfficerActivities(s);
   }
@@ -140,10 +178,21 @@ export function validateScouting(s){
   fail(integer(t.plannedDays,1)&&integer(t.paidGold,1)&&t.paidGold===t.plannedDays*MOVEMENT_RULES.scouting.goldPerDay);
   fail(t.route.length>0&&validScoutRoute(s,t.homeCity,t.targetCity,t.route,t.location)&&t.phase==='outbound'&&t.progress<roadCost(s,t.location,t.route[0]));
   fail(!s.campaign.domestic.assignments.some(a=>a.officerId===t.officerId)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(t.officerId))&&!s.campaign.diplomacy.assignments.some(a=>a.officerId===t.officerId)&&!s.cities.some(c=>c.governor===t.officerId));
-  fail(Array.isArray(t.contacts)&&t.contacts.length<=mapNodes(s).length+200&&new Set(t.contacts.map(c=>c.key)).size===t.contacts.length);
-  for(const c of t.contacts){fail(['city','node','army','bandit'].includes(c.kind)&&c.key===c.kind+':'+c.id&&typeof c.name==='string'&&integer(c.firstDay,1,s.campaign.day)&&(c.kind==='army'?typeof c.id==='string'&&/^a\d+$/.test(c.id):c.kind==='bandit'?!!banditCamp(s,c.id):!!mapNode(s,c.id))&&c.report);
-   for(const r of [c.report]){fail(integer(r.day,c.firstDay,s.campaign.day)&&r.data?.id===c.id&&typeof r.data.name==='string');if(c.kind==='army')fail(Array.isArray(r.data.units)&&r.data.route?.length===0&&r.data.target===null&&r.data.supplyLine===null);else if(c.kind==='city')fail(Array.isArray(r.data.units)&&Number.isFinite(r.data.grain));}
-   if(c.report)fail(integer(c.report.receivedDay,c.report.day,s.campaign.day));
+  fail(Array.isArray(t.contacts)&&t.contacts.filter(c=>c?.kind==='army').length<=armyReportLimit);const keys=new Set();
+  for(const c of t.contacts){
+   fail(c&&['city','node','army','bandit'].includes(c.kind)&&typeof c.id==='string'&&c.key===c.kind+':'+c.id&&!keys.has(c.key)&&typeof c.name==='string'&&integer(c.firstDay,1,t.lastDay));keys.add(c.key);
+   const r=c.report;
+   fail(r&&integer(r.day,c.firstDay,t.lastDay)&&integer(r.receivedDay,r.day,s.campaign.day)&&r.data?.id===c.id&&typeof r.data.name==='string');
+   if(c.kind==='army')fail(validArmyReport(s,t.faction,c.id,r));
+   else if(c.kind==='bandit')fail(!!banditCamp(s,c.id));
+   else if(c.kind==='city')fail(s.cities.some(city=>city.id===c.id)&&Array.isArray(r.data.units)&&Number.isFinite(r.data.grain)&&validCityArmyReport(s,r.data));
+   else fail(s.junctions?.some(node=>node.id===c.id));
+  }
+  if(t.forgottenArmyDays!==undefined){
+   fail(t.forgottenArmyDays&&typeof t.forgottenArmyDays==='object'&&!Array.isArray(t.forgottenArmyDays));
+   for(const [id,day]of Object.entries(t.forgottenArmyDays)){
+    fail(validObservedArmyId(s,id)&&integer(day,1,t.lastDay)&&!keys.has('army:'+id));
+   }
   }
  }
  for(const u of [...s.cities.flatMap(c=>c.units),...s.armies.flatMap(a=>a.units),...s.campaign.idle.map(o=>o.unit)])fail(!u.scouting||ids.has(u.scouting)&&officers.has(u.id));

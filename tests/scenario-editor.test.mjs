@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {NATIONAL_SCENARIOS,nationalWorld,nationalRoster,nationalScenario,registerCustomScenario,scenarioOfficerEligible} from '../national-scenarios.mjs';
 import {createScenarioDocument,validateScenarioDocument,scenarioRuntimeId,scenarioPeople} from '../scenario-document.mjs';
 import {emptyScenarioLibrary,validateScenarioLibrary,importScenarioDocument} from '../scenario-library.mjs';
 import {ScenarioEditor} from '../scenario-editor.mjs';
+
+import {troopAptitude} from '../tactic-learning.mjs';
 import {OFFICER_BY_ID,activateOfficerLibrary} from '../officer-catalog.mjs';
 import {emptyOfficerLibrary,newOfficerDocument} from '../officer-library-data.mjs';
 import {factionLord,servingPeople} from '../talent-core.mjs';
@@ -54,12 +57,61 @@ test('custom saves restore in a fresh process without the editor library and rej
  const altered=JSON.parse(raw);altered.campaign.scenarioDocument.name='改变快照';assert.throws(()=>validateCampaign(altered),/不匹配/);
 });
 
+test('a fresh campaign worker uses the saved custom factions on its first planning turn',()=>{
+ const document=createScenarioDocument('guandu-200');document.month=3;document.day=12;
+ document.forces.find(f=>f.id==='cao').name='许昌军';
+ const state=newCampaign(217,registerCustomScenario(document),'cao'),raw=serializeCampaign(state);
+ const digest=s=>createHash('sha256').update(serializeCampaign(s)).digest('hex');
+ beginExecution(state);const begun=digest(state);advanceCampaignDay(state);
+ const script=`
+  import {readFileSync} from 'node:fs';
+  import {createHash} from 'node:crypto';
+  import {serializeCampaign} from './strategic-campaign.mjs';
+  let reply,state=JSON.parse(readFileSync(0,'utf8'));const hashes=[];
+  globalThis.self={postMessage:message=>{reply=message;}};
+  await import('./campaign-worker.mjs');
+  for(const operation of ['begin','day']){
+   await self.onmessage({data:{id:hashes.length+1,state,operation}});
+   if(reply.error)throw Error(reply.error);
+   state=reply.state;hashes.push(createHash('sha256').update(serializeCampaign(state)).digest('hex'));
+  }
+  console.log(JSON.stringify(hashes));`;
+ const child=spawnSync(process.execPath,['--input-type=module','-e',script],{cwd:new URL('..',import.meta.url),input:raw,encoding:'utf8',windowsHide:true});
+ assert.equal(child.status,0,child.stderr);assert.deepEqual(JSON.parse(child.stdout),[begun,digest(state)]);
+});
+
 test('library imports keep collisions as copies and reject malformed imports atomically',()=>{
  const empty=emptyScenarioLibrary(),d=createScenarioDocument(),first=importScenarioDocument(empty,d),second=importScenarioDocument(first,d);
  assert.equal(empty.scenarios.length,0);assert.equal(second.scenarios.length,2);assert.notEqual(second.scenarios[0].id,second.scenarios[1].id);
  const before=structuredClone(first),bad=structuredClone(d);bad.officers.push(bad.officers[0]);assert.throws(()=>importScenarioDocument(first,bad));assert.deepEqual(first,before);
  assert.throws(()=>validateScenarioLibrary({...first,scenarios:[d,d]}),/重复/);
  assert.throws(()=>validateScenarioLibrary({...empty,scenarios:Array(65).fill(d)}),/64/);
+});
+
+test('Guandu troop edits and imported scenarios open with Guo Jia’s fixed tactics for the chosen troop',async t=>{
+ const editor=new ScenarioEditor({storage:{write:async()=>{}}});
+ t.after(()=>clearTimeout(editor.timer));
+ editor.load('guandu-200');
+ editor.officerId='jia';
+ editor.change('officer-troops','1600');
+ const original=servingPeople(newCampaign(217,'guandu-200','cao')).get('jia').unit;
+ assert.equal(original.type,'archer');
+ for(const type of ['spear','cavalry','halberd','']){
+  editor.change('officer-type',type);
+  const saved=await editor.save();
+  const document=type==='cavalry'?importScenarioDocument(emptyScenarioLibrary(),JSON.parse(JSON.stringify(saved))).scenarios[0]:saved;
+  const campaign=newCampaign(217,registerCustomScenario(document),'cao');
+  const unit=campaign.cities.find(c=>c.id==='xuchang').units.find(u=>u.id==='jia');
+  const expectedType=type||original.type;
+  const choices=original.tacticLearning.byTroop[expectedType];
+  assert.equal(unit.type,expectedType);
+  assert.equal(unit.troops,1600);
+  assert.equal(troopAptitude(unit),troopAptitude(original,expectedType));
+  assert.deepEqual(unit.tacticLearning,original.tacticLearning);
+  assert.deepEqual(unit.tactics,['undermine',...choices.low,...choices.high]);
+  const restored=validateCampaign(JSON.parse(serializeCampaign(campaign)));
+  assert.deepEqual(servingPeople(restored).get('jia').unit,unit);
+ }
 });
 
 test('storage failures retain both saved work and draft edits; subsequent writes recover',async t=>{
@@ -127,12 +179,74 @@ test('debut and wild availability dates activate exactly once and survive a save
  advanceCampaignDay(s);assert.equal([...servingPeople(s).keys()].filter(id=>id===future.id).length,1);validateCampaign(JSON.parse(serializeCampaign(s)));
 });
 
-test('a mid-month opening preserves calendar turn boundaries and initial treaties expire through the common processor',()=>{
- const d=createScenarioDocument();d.month=5;d.day=20;d.diplomacy=[{a:d.factions[0],b:d.factions[1],state:'alliance',relation:73,days:2}];
- const id=preflightScenario(d),s=newCampaign(4,id,'cao',{allAI:true}),[a,b]=nationalScenario(id).factions;
- assert.equal(campaignDate(s),'200年5月20日');assert.equal(factionsHostile(s,a,b),false);assert.ok(diplomaticProtection(s,a,b));assert.equal(s.campaign.diplomacy.relations[[a,b].sort().join(':')],73);
- beginExecution(s);advanceCampaignDay(s);assert.equal(campaignDate(s),'200年5月21日');assert.equal(s.campaign.phase,'planning');validateCampaign(JSON.parse(serializeCampaign(s)));
- beginExecution(s);advanceCampaignDay(s);advanceCampaignDay(s);assert.equal(diplomaticProtection(s,a,b),undefined);validateCampaign(JSON.parse(serializeCampaign(s)));
+for(const allAI of [false,true])test('a mid-month opening preserves calendar turn boundaries and initial treaties expire through the common processor ('+(allAI?'all AI':'player')+')',()=>{
+ const d=createScenarioDocument('guandu-200');
+ d.month=5;d.day=20;
+ d.diplomacy=[{a:d.factions[0],b:d.factions[1],state:'alliance',relation:73,days:2}];
+ const id=preflightScenario(d),s=newCampaign(4,id,'cao',{allAI}),[a,b]=nationalScenario(id).factions;
+ assert.equal(campaignDate(s),'200年5月20日');
+ assert.equal(s.turn,14);
+ assert.equal(factionsHostile(s,a,b),false);
+ assert.ok(diplomaticProtection(s,a,b));
+ assert.equal(s.campaign.diplomacy.relations[[a,b].sort().join(':')],73);
+ assert.equal(beginExecution(s),null);
+ assert.equal(s.campaign.ai.coordination.reviewDay,140);
+ assert.equal(s.campaign.ai.coordination.turnPlan.day,140);
+ validateCampaign(JSON.parse(serializeCampaign(s)));
+
+ advanceCampaignDay(s);
+ assert.equal(campaignDate(s),'200年5月21日');
+ assert.equal(s.turn,15);
+ assert.equal(s.campaign.phase,'planning');
+ assert.equal(s.campaign.ai.coordination.reviewDay,140);
+ assert.ok(diplomaticProtection(s,a,b));
+ const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
+ for(const world of [s,restored]){
+  if(!allAI)assert.equal(beginExecution(world),null);
+  advanceCampaignDay(world);
+  assert.equal(campaignDate(world),'200年5月22日');
+  assert.equal(world.campaign.ai.coordination.reviewDay,141);
+  assert.equal(world.campaign.ai.coordination.turnPlan.day,141);
+  assert.equal(diplomaticProtection(world,a,b),undefined);
+  advanceCampaignDay(world);
+  assert.equal(campaignDate(world),'200年5月23日');
+  assert.equal(world.campaign.ai.coordination.reviewDay,141);
+  const treaty=world.campaign.diplomacy.contracts.find(p=>p.initial&&p.factions.includes(a)&&p.factions.includes(b));
+  assert.equal(treaty.status,'completed');
+  assert.ok(treaty.clauses.every(c=>c.status==='expired'));
+ }
+ const raw=serializeCampaign(s);
+ assert.equal(serializeCampaign(restored),raw);
+ validateCampaign(JSON.parse(raw));
+ if(!allAI)for(const reviewDay of [131,142,151]){
+  const bad=JSON.parse(raw);
+  bad.campaign.ai.coordination.reviewDay=reviewDay;
+  assert.throws(()=>validateCampaign(bad),/战略AI存档无效/);
+ }
+});
+
+test('a first-of-month opening keeps the regular ten-day planning interval',()=>{
+ const d=createScenarioDocument('guandu-200');d.month=5;d.day=1;
+ const s=newCampaign(4,registerCustomScenario(d),'cao');
+ assert.equal(campaignDate(s),'200年5月1日');
+ assert.equal(s.turn,13);
+ assert.equal(beginExecution(s),null);
+ const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
+ for(const world of [s,restored]){
+  for(let i=0;i<10;i++){
+   assert.equal(world.campaign.phase,'executing');
+   assert.equal(world.campaign.ai.coordination.reviewDay,121);
+   advanceCampaignDay(world);
+  }
+  assert.equal(campaignDate(world),'200年5月11日');
+  assert.equal(world.turn,14);
+  assert.equal(world.campaign.phase,'planning');
+  assert.equal(beginExecution(world),null);
+  assert.equal(world.campaign.ai.coordination.reviewDay,131);
+ }
+ const raw=serializeCampaign(s);
+ assert.equal(serializeCampaign(restored),raw);
+ validateCampaign(JSON.parse(raw));
 });
 
 test('captives and excluded people keep their configured identities without appearing as serving or free officers',()=>{
@@ -153,4 +267,19 @@ test('dates before the opening mean already available, while future captive iden
  const captive=d.officers.find(o=>o.id==='jia');Object.assign(captive,{state:'captive',captor:'yuan',cityId:d.cities.find(c=>c.owner==='yuan').id,debutDate:{year:200,month:1,day:2},troops:0});
  const s=newCampaign(18,preflightScenario(d),'cao');assert.equal(s.campaign.domestic.people.find(p=>p.id===free.id).status,'FREE');assert.equal(s.campaign.domestic.people.find(p=>p.id==='jia').status,'NOT_DEBUTED');
  beginExecution(s);advanceCampaignDay(s);assert.equal(s.campaign.domestic.people.find(p=>p.id==='jia').status,'CAPTIVE');validateCampaign(JSON.parse(serializeCampaign(s)));
+});
+
+test('剧本编辑窗口保存各自作品，旧草稿、同本保存和过期删除均保留另一窗的修改',async t=>{
+ let stored=emptyScenarioLibrary();
+ const storage={async update(operation){stored=validateScenarioLibrary(operation(structuredClone(stored)));return structuredClone(stored);}};
+ const open=()=>{const e=new ScenarioEditor({storage,library:structuredClone(stored)});t.after(()=>clearTimeout(e.timer));return e;};
+ const a=open(),b=open();a.change('name','甲窗作品');await a.persistDraft();
+ b.change('name','乙窗作品');await assert.rejects(b.persistDraft(),/待保存草稿/);
+ await b.save();assert.equal(stored.draft.name,'甲窗作品');assert.deepEqual(stored.scenarios.map(d=>d.name),['乙窗作品']);
+ await a.save();const old=open();await old.action('delete',{dataset:{id:a.draft.id}});
+ a.change('name','甲窗第二次保存');await a.save();await old.action('confirm-delete');
+ assert.match(old.warning,/其他窗口更改/);assert.equal(stored.scenarios.length,2);
+ old.change('name','旧窗口仍在编辑');await assert.rejects(old.save(),/其他窗口更改/);
+ await old.action('copy');await old.save();assert.ok(stored.scenarios.some(d=>d.name==='旧窗口仍在编辑 副本'));
+ assert.ok(stored.scenarios.some(d=>d.name==='甲窗第二次保存'));
 });

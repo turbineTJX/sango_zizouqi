@@ -4,6 +4,7 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
+import {newlySettledBattles} from './war-tempo-report.mjs';
 
 // A headless observer of the ordinary game. Never modifies decisions, stock,
 // fog, incidents, movement, daily records, battles or the victory condition.
@@ -20,7 +21,7 @@ const {isAIControlled}=await load('player-faction.mjs');
 const {RULES_VERSION}=await load('combat-rules.mjs');
 const files=(await readdir(root)).filter(f=>f.endsWith('.mjs'));
 async function walk(folder){for(const entry of await readdir(join(root,folder),{withFileTypes:true})){const file=join(folder,entry.name);if(entry.isDirectory())await walk(file);else if(/\.(mjs|json)$/.test(file))files.push(file);}}
-await walk('data');files.sort();
+await walk('data');await walk('ai-policy');files.sort();
 const digest=async file=>createHash('sha256').update(await readFile(join(root,file))).digest('hex');
 const sourceHashes=Object.fromEntries(await Promise.all(files.map(async file=>[file,await digest(file)])));
 const sourceHash=createHash('sha256').update(JSON.stringify(sourceHashes)).digest('hex');
@@ -32,6 +33,8 @@ const referenceText=args.reference?await readFile(resolve(args.reference),'utf8'
 const referenceDay=referenceText?JSON.parse(referenceText).campaign.day:null;
 let referenceMatched=false;
 const owners=new Map(s.cities.map(c=>[c.id,c.owner])),seenArmies=new Set(s.armies.map(a=>a.id)),seenBattles=new Set(),revisions=new Map();
+// Only settlements witnessed after the opening snapshot belong to this window.
+newlySettledBattles(s.campaign,seenBattles);
 const captures=[],departures=[],battles=[],hungerExamples=[],checkpoints=[],admissions=[],territoryHistory=[];
 let cityHungerDays=0,armyHungerDays=0,lastCaptureDay=startDay,lastBattleDay=startDay,lastDepartureDay=startDay,lastProgressDay=0,maxQuietDays=0;
 const dailyPerformance=[],storagePerformance=[];
@@ -52,7 +55,7 @@ function inspect(){
   if(!seenArmies.has(a.id)){seenArmies.add(a.id);departures.push({day:s.campaign.day,id:a.id,name:a.name,faction:a.faction,home:a.homeCity,target:a.target,task:a.task,units:a.units.length,troops:a.units.reduce((n,u)=>n+u.troops,0)});lastDepartureDay=s.campaign.day;}
   if(a.hunger>0){armyHungerDays++;if(hungerExamples.length<100)hungerExamples.push({day:s.campaign.day,kind:'army',id:a.id,faction:a.faction,hunger:a.hunger});}
  }
- for(const r of [...s.campaign.battles,...s.campaign.archive])if((r.settled||r.endedDay)&&!seenBattles.has(r.id)){seenBattles.add(r.id);battles.push({id:r.id,name:r.name,startedDay:r.startedDay,endedDay:r.endedDay,reason:r.report?.reason||r.reason});lastBattleDay=s.campaign.day;}
+ for(const r of newlySettledBattles(s.campaign,seenBattles)){battles.push({id:r.id,name:r.name,startedDay:r.startedDay,endedDay:r.endedDay,reason:r.report?.reason||r.reason});lastBattleDay=s.campaign.day;}
  for(const [f,p]of Object.entries(s.campaign.ai.factions))if(revisions.get(f)!==p.strategy.revision){revisions.set(f,p.strategy.revision);const t=p.strategy.trace.at(-1);if(t)admissions.push({day:s.campaign.day,faction:f,goal:structuredClone(p.strategy.goal),admission:structuredClone(t.admission)});}
  const quiet=s.campaign.day-Math.max(lastCaptureDay,lastBattleDay,lastDepartureDay);maxQuietDays=Math.max(maxQuietDays,quiet);
  if(s.finished){assert.equal(s.finished,'victory');assert.notEqual(s.cities[0].owner,'neutral');assert.ok(s.cities.every(c=>c.owner===s.cities[0].owner));}

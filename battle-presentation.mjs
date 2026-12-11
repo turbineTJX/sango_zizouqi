@@ -6,6 +6,9 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
 // All inputs are completed, observable engine events. No target prediction,
 // random draws or writes to battle state belong in the presentation layer.
+export const missedTacticArea=e=>!!(e?.skill&&e.missed&&e.tacticGeometry);
+export const interruptedTacticArea=e=>missedTacticArea(e)&&e.text==='蓄势中断';
+
 export function battleActionKind(e){
  const s=byName.get(e.label);
  if(e.healing>0)return 'heal';
@@ -57,8 +60,9 @@ export function scheduleBattleActions(events,{clock=0,speed=1,isMajor=()=>false}
 
 export function observedUnitAction(b,u){
  const visible=b.sides.flatMap(s=>s.units).filter(t=>t.status==='active'&&(t.side===0||!hidden(b,t)));
- const events=(b.effects||[]).filter(e=>e.from===u.id&&!e.ongoing&&e.damageKind!=='dot'&&!e.intentOnly&&e.phase!=='cast');
+ const events=(b.effects||[]).filter(e=>e.from===u.id&&!e.ongoing&&e.damageKind!=='dot'&&e.phase!=='cast');
  const event=events.find(e=>e.skill)||events.find(e=>e.damage>0||e.healing>0||e.shieldAbsorbed>0);
+ if(missedTacticArea(event))return {text:event.label+' · '+event.text};
  const target=visible.find(t=>t.id===event?.to);
  if(event)return {text:event.skill?event.label:event.healing?'救治':'攻击',targetId:target?.id,targetName:target?.name};
  const moving=visible.find(t=>u.action===`接近${t.name}`);

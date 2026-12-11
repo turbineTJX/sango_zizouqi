@@ -7,7 +7,7 @@ import {residentOfficer} from '../city-personnel.mjs';
 import {cityStaffStatus} from '../domestic-feedback.mjs';
 import {assignDomestic,cancelDomestic,finishDomesticDay} from '../domestic.mjs';
 import {finishTalentDay} from '../talent-lifecycle.mjs';
-import {cityVisible,cityIntelligence,intelligenceWorld,updateVision,visionSources,visionPosition,armyVisionRadius,armyVisible,armyIntelligence,directPointVisible,fogMarkup} from '../strategic-vision.mjs';
+import {cityVisible,cityIntelligence,intelligenceWorld,updateVision,visionSources,visionPosition,armyVisionRadius,armyVisible,armyIntelligence,directPointVisible,fogMarkup,observedArmies,withIntelligenceQueries} from '../strategic-vision.mjs';
 import {scoutCandidates,scoutTargets,dispatchScout,recallScout,scoutRoute,scoutAssignment,scoutingDurationRange,advanceScouting} from '../scouting.mjs';
 import {campaignInfoIndex,campaignInfoDetail,campaignInfoMarkup,campaignInfoSections} from '../campaign-info.mjs';
 import {nationalArtMap} from '../national-map-view.mjs';
@@ -53,6 +53,27 @@ function armySightFixture(faction){
  own.location=from.id;own.route=[target.id];own.target=target.id;own.travel={from:from.id,to:target.id,road:'main',progress:length*(1-28/distance)};
  return {s,own,enemy,target,from,length,distance};
 }
+
+test('同一批军情查询分别核对每个势力的视野，离开查询后阵容和命令重新取值',()=>{
+ const {s,enemy,target}=armySightFixture('cao');
+ const observers=Object.keys(s.campaign.vision.factions).filter(f=>f!==enemy.faction&&f!=='cao'&&!armyVisible(s,enemy,f));
+ assert.ok(observers.length>=2);
+ const [scout,hidden]=observers,record=s.campaign.vision.factions[scout];
+ record.scouted.push({x:target.x,y:target.y,location:target.id,travel:null,expiresDay:s.campaign.day+1});
+ const find=f=>observedArmies(s,f).find(a=>a.id===enemy.id);
+ const initial=enemy.units[0].troops;
+ withIntelligenceQueries(s,()=>{
+  for(const f of ['cao',scout]){
+   const seen=find(f);assert.equal(seen.units[0].troops,initial);assert.equal(seen.target,null);assert.deepEqual(seen.route,[]);
+  }
+  assert.equal(find(hidden),undefined);assert.equal(find(enemy.faction),enemy);
+ });
+ record.scouted=[];enemy.units[0].troops--;
+ withIntelligenceQueries(s,()=>{
+  assert.equal(find(scout),undefined);assert.equal(find(hidden),undefined);
+  assert.equal(find('cao').units[0].troops,initial-1);
+ });
+});
 
 test('army sight uses the higher actual leader/advisor intellect, follows appointments and shares map/detail rules',()=>{
  const {s,own}=armySightFixture('cao');
@@ -153,15 +174,20 @@ test('custom scouting routes persist, use real scout speed, and retain sight thr
  assert.match(markup,new RegExp('预计用时</dt><dd class="scout-route">'+Math.ceil(cost/speed)+' 天'));
  assert.equal(dispatchScout(s,city.id,officer.unit.id,target,{route}),null);assert.deepEqual(scoutAssignment(s,officer.unit.id).route,route);
  const saved=serializeCampaign(s),resumed=validateCampaign(JSON.parse(saved));assert.deepEqual(scoutAssignment(resumed,officer.unit.id).route,route);
- const step=state=>{advanceScouting(state);state.campaign.day++;updateVision(state);};
+ const step=state=>{state.campaign.phase='executing';advanceScouting(state);state.campaign.day++;updateVision(state);};
  step(s);step(resumed);assert.equal(serializeCampaign(s),serializeCampaign(resumed));
  const task=scoutAssignment(s,officer.unit.id),spot={...s.campaign.vision.factions.cao.scouted[0]};
  let remaining=speed,location=city.id;for(const to of route){const leg=roadCost(s,location,to);if(remaining<leg)break;remaining-=leg;location=to;}
  assert.equal(task.location,location);assert.equal(scoutAssignment(s,officer.unit.id)?.phase,location===target?undefined:'outbound');
  assert.equal(task.progress,location===target?0:remaining,'daily points carry across real road nodes');
- assert.equal(recallScout(s,officer.unit.id),null);assert.equal(recallScout(resumed,officer.unit.id),null);
+ for(const state of [s,resumed]){
+  const beforeRecall=serializeCampaign(state);
+  assert.match(recallScout(state,officer.unit.id),/旬初/);
+  assert.equal(serializeCampaign(state),beforeRecall);
+ }
  for(let i=0;i<10;i++){step(s);step(resumed);}
- assert.equal(serializeCampaign(s),serializeCampaign(resumed));assert.ok(s.campaign.vision.factions.cao.scouted.some(v=>v.id===spot.id),'sight survives the next planning turn after the scout stops');
+ assert.equal(scoutAssignment(s,officer.unit.id),undefined,'the scout has arrived and released its officer');
+ assert.equal(serializeCampaign(s),serializeCampaign(resumed));assert.ok(s.campaign.vision.factions.cao.scouted.some(v=>v.id===spot.id),'the first ward survives after the entire route finishes');
 });
 
 test('scouting a port road endpoint clamps floating point progress and retains a valid, deterministic save',()=>{

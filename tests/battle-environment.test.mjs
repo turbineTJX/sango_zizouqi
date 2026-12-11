@@ -13,6 +13,8 @@ test('all authored environments are deterministic, keep actual cells and leave s
  for(const [mapId,map]of Object.entries(BATTLE_MAPS)){
   const before=structuredClone(map),art=battleEnvironmentArtwork(map,{prefix:'verify-'+mapId});
   assert.equal(art,battleEnvironmentArtwork(map,{prefix:'verify-'+mapId}));assert.deepEqual(map,before);
+  const paintIds=[...art.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(new Set(paintIds).size,paintIds.length,'terrain fills and their clipping masks need distinct SVG IDs');
   assert.equal((art.match(/data-map-terrain=/g)||[]).length,112);
   for(const ground of new Set(map.tiles.flat()))assert.equal((art.match(new RegExp('data-map-terrain="'+ground+'"','g'))||[]).length,map.tiles.flat().filter(t=>t===ground).length);
   assert.doesNotMatch(art,/NaN|Infinity|<animate|<script|https?:|Math\.random/);

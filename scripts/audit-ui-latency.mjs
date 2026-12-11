@@ -1,3 +1,4 @@
+import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {runCampaignDay} from './time-control-ui-helpers.mjs';
 // Measure real UI handlers in an isolated browser profile. Timing wrappers are
 // served through test routes; production modules and user saves are not edited.
@@ -8,7 +9,6 @@ import {chromium} from 'playwright';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {planBattleCouncilsAI,lockDeployment} from '../engine.mjs';
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 const mode=process.argv.find(a=>a.startsWith('--mode='))?.slice(7)||'all';
 const out=process.argv.find(a=>a.startsWith('--out='))?.slice(6)||'outputs/ui-latency-audit-20261027'+(mode==='all'?'':'/'+mode),port='4367';await mkdir(out,{recursive:true});
 const initial=newCampaign(81,'guandu-200');initial.campaign.domestic.autoApprove=true;
@@ -50,8 +50,8 @@ try{
  async function open(raw,route,key){
   const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'}),page=await context.newPage();
   await context.route('**/*',async request=>{const file=new URL(request.request().url()).pathname.slice(1);if(sources[file])await request.fulfill({body:sources[file],contentType:'text/javascript'});else await request.continue();});
-  await page.addInitScript(({raw,key})=>{
-   localStorage.setItem(key,raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  await addSaveFixture(page, ({raw,key}, seedSave)=>{
+   seedSave(key,raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
    const a=globalThis.__uiAudit={tag:'initial',calls:[],longTasks:[],frames:[],stack:[],renderer:null,modelInfo:null};
    a.call=(name,fn,args,receiver)=>{
     const frame={children:0},start=performance.now(),tag=a.tag;a.stack.push(frame);let value;

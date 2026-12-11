@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
-import {lockDeployment,stepBattle,issueCommand,validateSave,COMMAND_RESOURCE,activeUnits,fillSlots} from '../engine.mjs';
+import {lockDeployment,stepBattle,issueCommand,commandUnavailableReason,validateSave,COMMAND_RESOURCE,activeUnits,fillSlots} from '../engine.mjs';
 import {frontlineCapacity,validFrontline} from '../army-trait-rules.mjs';
 import {STRATAGEMS,stratagemProfile} from '../stratagems.mjs';
 import {needsCommandRefresh,commandRefresh} from '../stratagem-events.mjs';
@@ -27,7 +27,7 @@ for(const side of [0,1])test('real reserves exceed the shared cap once, obey que
 });
 test('future reinforcements cannot enter early; lack of reserves consumes neither gauge nor RNG',()=>{
  const s=scene('reinforce'),b=s.battle;for(const u of b.sides[0].units.filter(u=>u.status==='reserve')){u.arrivalTick=b.tick+100;u.arrivalConfirmed=false;}
- const before=structuredClone(b);assert.match(issueCommand(b,'reinforce'),/已经抵达/);assert.deepEqual(b,before);
+ const before=structuredClone(b);assert.match(commandUnavailableReason(b,'reinforce'),/已经抵达/);assert.match(issueCommand(b,'reinforce'),/已经抵达/);assert.deepEqual(b,before);
 });
 for(const side of [0,1])test('whole army refresh restores legal active tactics without erasing casts, intent or recovery; deterministic reload, side '+side,()=>{
  const s=scene('refresh',side),b=s.battle,own=b.sides[side],used=own.units.filter(needsCommandRefresh);assert.ok(used.length);

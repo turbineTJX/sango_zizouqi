@@ -7,7 +7,8 @@ import {cityVisionRadius} from './city-technology.mjs';
 import {TOWN_ART,TOWN_TERRAINS,TOWN_FOUNDATIONS,TOWN_FRAME,townSprite} from './town-art.mjs';
 import {townLayout,TOWN_MAP_SCALE} from './town-layout.mjs';
 import {prefectureVillageMarkup} from './prefecture-village.mjs';
-import {metropolitanCenter,localBuildingLevel,projectSiteId,constructionSiteAvailable,localBuildingLimit} from './metropolitan-areas.mjs';
+import {metropolitanCenter,localBuildingLevel,projectSiteId,localBuildingLimit} from './metropolitan-areas.mjs';
+import {constructionProjectStatus} from './domestic-feedback.mjs';
 import {SETTLEMENT_DETAIL_THRESHOLD} from './map-detail-level.mjs';
 import {officerActivities,domesticWorkplace as jobSite} from './officer-activity.mjs';
 
@@ -25,10 +26,8 @@ export function citySceneState(s,c,{activities=officerActivities(s,{all:false})}
  const turn=Math.floor(((s.campaign?.day||1)-1)/10)+1;
  const projectOwner=sources.find(source=>source.project&&DURABLE_BUILDINGS[source.project.key]&&projectSiteId(source)===c.id);
  const project=projectOwner?.project;
- const work=project&&(assignments.find(a=>a.action?.id===project.actionId)?.action||projectOwner.domestic?.suspended);
- const projectDurability=project?siteBuildingDurability(s,c.id,project.key):null;
- const progress=project?clamp(projectDurability.hp/projectDurability.maxHp,0,1):0;
- const paused=!!project&&(!work||work.paused||project.actionId===null||project.domestic&&!constructionSiteAvailable(s,projectOwner,c.id));
+ const details=project?constructionProjectStatus(s,projectOwner):null;
+ const progress=details?.progress||0,paused=!!details?.paused;
  const effects=sources.flatMap(source=>(source.domestic?.effects||[]).filter(e=>e.untilTurn>=turn));
  const levels=Object.fromEntries(Object.keys(BUILDINGS).map(k=>[k,sources.reduce((n,source)=>n+localBuildingLevel(source,k,c.id),0)]));
  const center=metropolitanCenter(s,c),resourceCity=c.kind==='junction'?center:c,grain=Number.isFinite(resourceCity.grain)?Math.floor(resourceCity.grain):c.kind==='junction'?null:0;
@@ -37,7 +36,7 @@ export function citySceneState(s,c,{activities=officerActivities(s,{all:false})}
  const districts=Object.entries(BUILDINGS).map(([key,b])=>{
   const jobs=assignments.filter(a=>a.action&&(a.action.siteId||a.cityId)===c.id&&ACTIONS[a.action.key]?.kind!=='build'&&jobSite(ACTIONS[a.action.key])===key);
   const durability=siteBuildingDurability(s,c.id,key);
-  const buildingProject=project?.key===key?{progress,paused,mode:project.mode,hp:durability.hp,maxHp:durability.maxHp,targetLevel:levels[key]+(project.mode==='build'?1:0),cityId:projectOwner.id,cityName:projectOwner.name}:null;
+  const buildingProject=project?.key===key?{...details,mode:project.mode,targetLevel:levels[key]+(project.mode==='build'?1:0),cityId:projectOwner.id,cityName:projectOwner.name}:null;
   const administrators=sources.map(source=>({id:source.id,name:source.name,level:localBuildingLevel(source,key,c.id)})).filter(source=>source.level>0);
   const officers=[...activities.values()].filter(o=>o.siteId===c.id&&o.buildingKey===key).map(o=>({id:o.id,name:o.name,action:o.action,paused:o.paused,artScene:workArtScene({...o,kind:ACTIONS[assignments.find(a=>a.officerId===o.id)?.action?.key]?.kind})}));
   return {key,...b,...durability,condition:durability.maxHp?durability.hp/durability.maxHp:1,level:levels[key],limit:localBuildingLimit(s,s.cities.find(t=>t.id===c.id)||metropolitanCenter(s,c),key,c.id),administrators,officers,jobs:jobs.map(a=>({name:ACTIONS[a.action.key].name,paused:!!a.action.paused})),project:buildingProject,
@@ -69,11 +68,11 @@ export function cityLocationMarkup(c){
 }
 export const sceneDistricts=model=>model.districts.filter(d=>d.limit>0||d.level>0||d.project||d.officers?.length);
 function constructionMarkup(project,width,compact){
- return '<g class="'+(compact?'city-compact-scaffold':'city-scaffold')+' '+(project.paused?'is-paused':'')+'"><image href="'+TOWN_ART.construction+'" x="'+(-width*.45)+'" y="'+(-width*.76)+'" width="'+width*.9+'" height="'+width*.9+'" pointer-events="none"/>'+(compact?'':'<g class="city-construction-label" transform="translate(0 -17)"><rect x="-36" y="-7" width="72" height="15" rx="2"/><text y="3">'+(project.paused?'停工':num(project.hp)+'/'+num(project.maxHp))+' · '+project.targetLevel+'级</text></g>')+'</g>';
+ return '<g class="'+(compact?'city-compact-scaffold':'city-scaffold')+' '+(project.paused?'is-paused':'')+'"><image href="'+TOWN_ART.construction+'" x="'+(-width*.45)+'" y="'+(-width*.76)+'" width="'+width*.9+'" height="'+width*.9+'" pointer-events="none"/>'+(compact?'':'<g class="city-construction-label" transform="translate(0 -17)"><rect x="-36" y="-7" width="72" height="15" rx="2"/><text y="3">'+(project.paused?'停工':num(project.completed)+'/'+num(project.required))+' · '+project.targetLevel+'级</text></g>')+'</g>';
 }
 function districtMarkup(d,model,compact=false){
  const site=model.layout.sites[d.key],width=site.width*(.82+d.level*.085),level=d.level,id=model.id+(compact?'-compact':'');
- const status=d.project?(d.project.paused?'停工':d.project.mode==='repair'?'修复中':'施工中'):level?(d.hp===0?'已损毁':d.hp<d.maxHp?'受损':level+'级'):'未建';
+ const status=d.project?d.project.label.split(' · ')[0]:level?(d.hp===0?'已损毁':d.hp<d.maxHp?'受损':level+'级'):'未建';
  const durabilityText=d.maxHp?num(d.hp)+'/'+num(d.maxHp):'0/'+num(d.durability);
  let art='';
  // An annex is added at levels 3 and 5; expansion follows real completed levels.
@@ -115,8 +114,10 @@ export function cityBuildingInfo(model,key){
  const rows=[['等级',d.level+' / '+d.limit],['方向',DIRECTIONS[d.direction]],['地点',model.name],['都市圈',model.metropolis.name]];
  if(d.administrators.length)rows.push(['所属',d.administrators.map(source=>source.name+' '+source.level+'级').join('、')]);
  if(d.technology){const tech=TECHNOLOGIES.records.find(t=>t.id===d.technology);rows.push(['解锁技术',tech.name+(model.techs.includes(d.technology)?' · 已掌握':' · 尚未掌握')]);}
- if(d.project)rows.push(['工程',`${d.project.paused?'停工':'施工中'} · ${num(d.hp)} / ${num(d.maxHp)} · ${Math.floor(d.project.progress*100)}% · ${d.project.mode==='repair'?'修复后':'建成后'}${d.project.targetLevel}级`]);
+ if(d.project)rows.push(['工程',`${d.project.label} · ${num(d.project.completed)} / ${num(d.project.required)} · ${Math.floor(d.project.progress*100)}% · ${d.project.mode==='repair'?'修复后':'建成后'}${d.project.targetLevel}级`]);
  if(d.project)rows.push(['建设城市',d.project.cityName]);
+ if(d.project?.terms)rows.push(['工期与费用',d.project.terms]);
+ if(d.project?.next)rows.push(['续工',d.project.next]);
  if(model.kind==='junction'&&!d.project)rows.push(['建设城市',model.metropolis.name]);
  if(key==='granary')rows.push([model.kind==='junction'?model.resourceCity.name+'库存':'库存',model.grain===null?'未知':`${num(model.grain)} / ${num(model.capacity)}`]);
  rows.push(['耐久',`${num(d.hp)} / ${num(d.maxHp||d.durability)}`]);

@@ -21,18 +21,21 @@ test('军略不检查接敌距离，远近均按固定条件施放',()=>{
   assert.equal(chooseEnemyCommand(b,['fortify'],STRATAGEMS),'fortify');
 });
 
-test('伤兵数量不改变军略固定顺序，进攻冷却时触发救疗',()=>{
-  const b=createScenario('field',123).battle;lockDeployment(b);
+test('伤兵多少都优先使用可用的抚军安众，救疗冷却时再施放护盾',()=>{
+  const unit=id=>({id,type:'spear',troops:3000,level:5});
+  const b=createScenario('custom-battle',123,20,null,{seed:123,terrain:'land',ownTeam:[unit('cao')],
+    enemyTeam:[unit('shao'),unit('person-668')],enemyTeamRoles:{leader:'shao',advisor:'person-668'}}).battle;
+  lockDeployment(b);
   const allies=b.sides[1].units.filter(u=>u.status==='active');
   const enemy=b.sides[0].units.find(u=>u.status==='active');
   Object.assign(enemy,{x:7,y:3});
   Object.assign(allies[0],{x:8,y:3});
   for(const u of allies){u.battleDamage=10;u.battleDeserted=0;u.healed=0;u.hp=u.maxHp-10;}
-  assert.equal(chooseEnemyCommand(b,['fortify','heal','cleanse'],STRATAGEMS),'heal');
+  assert.equal(chooseEnemyCommand(b,['fortify','heal'],STRATAGEMS),'heal');
   for(const u of allies){u.battleDamage=u.initial*.7;u.hp=u.initial*.3;}
-  assert.equal(chooseEnemyCommand(b,['fortify','heal','cleanse'],STRATAGEMS),'heal');
+  assert.equal(chooseEnemyCommand(b,['fortify','heal'],STRATAGEMS),'heal');
   b.enemyCommand.commandReady.heal=b.tick+10;
-  assert.equal(chooseEnemyCommand(b,['fortify','cleanse','heal'],STRATAGEMS),'fortify');
+  assert.equal(chooseEnemyCommand(b,['fortify','heal'],STRATAGEMS),'fortify');
 });
 
 for(const id of ['field','terrain','river'])test(`${id}：玩家全程不下军略，电脑自然充能并主动施放，读档一致`,()=>{

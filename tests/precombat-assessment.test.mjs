@@ -8,6 +8,7 @@ import {assessCombatForce,estimateCombatLossFraction} from '../strategic-combat-
 import {strategicCapabilities,strategicPower,offensiveFacts,evaluateOffensive} from '../strategic-ai.mjs';
 import {planningFront} from './helpers/strategic-planning.mjs';
 import {initializeVision} from '../strategic-vision.mjs';
+import {movementPoints} from '../strategic-movement.mjs';
 
 function force(ids,{type='spear',men=3000,level=5}={}){
  const units=ids.map((id,i)=>{const u=makeOfficer(id,men,i,level);u.type=type;return initializeTacticLearning(u,55);});
@@ -18,6 +19,12 @@ test('identical observed armies have symmetric ratings and one shared capability
  b.id='opponent';b.faction='other';
  const left=assessCombatForce(a,{opponents:b.units}),right=assessCombatForce(b,{opponents:a.units});
  assert.deepEqual(left,right);assert.equal(strategicPower(s,a),strategicCapabilities(s,a).field);
+});
+test('morale changes march speed while equal forces retain equal field strength',()=>{
+ const army=force(['cao','dun','liao']),low={...army,morale:25},high={...army,morale:100};
+ assert.deepEqual(assessCombatForce(low),assessCombatForce(high));
+ assert.ok(movementPoints(low)<movementPoints(high));
+ assert.ok(assessCombatForce({...high,hunger:3}).power<assessCombatForce(high).power);
 });
 test('real troop counters and public terrain change the same force assessment',()=>{
  const spear=force(['yan','wen']),horse=force(['cao','dun'],{type:'cavalry'}),bow=force(['cao','dun'],{type:'archer'});
@@ -35,6 +42,32 @@ test('known reserves add discounted strength rather than simultaneous full front
  const a=force(['shao','yan','wen','he','ju','tian','gao','person-72']),first={...a,units:a.units.slice(0,6)},reserves={...a,units:a.units.slice(6),leader:'gao',advisor:'person-72'};
  const all=assessCombatForce(a),front=assessCombatForce(first),extra=assessCombatForce(reserves);
  assert.equal(all.capacity,6);assert.equal(all.reserveUnits,2);assert.ok(all.power>front.power);assert.ok(all.power<front.power+extra.power);
+});
+test('great halberd direct damage contributes while its major tactic has a use left',()=>{
+ const army=force(['person-1'],{type:'greatHalberd'});
+ const unit=army.units[0],shift=unitTactics(unit).find(t=>t.id==='halberd-shift');
+ assert.ok(shift);
+ const ready=assessCombatForce(army);
+ unit.tacticCasts={[shift.id]:shift.maxUses};
+ const spent=assessCombatForce(army);
+ assert.ok(ready.tacticOutput>spent.tacticOutput);
+ assert.ok(ready.power>spent.power);
+});
+test('rally contributes only when its archer has a living ally',()=>{
+ const army=force(['person-2'],{type:'archer'});
+ const archer=army.units[0],rally=unitTactics(archer).find(t=>t.id==='rally');
+ assert.ok(rally);
+ const solo=assessCombatForce(army);
+ assert.equal(solo.tacticOutput,0);
+ archer.tacticCasts={[rally.id]:rally.maxUses};
+ assert.deepEqual(assessCombatForce(army),solo);
+ const ally=force(['jin']).units[0];
+ army.units.push(ally);
+ const spent=assessCombatForce(army);
+ archer.tacticCasts={};
+ assert.ok(assessCombatForce(army).tacticOutput>spent.tacticOutput);
+ ally.troops=0;
+ assert.deepEqual(assessCombatForce(army),solo);
 });
 test('only selected actual commanders contribute appointment stats and frontage',()=>{
  const a=force(['cao','dun','liao','chu','jia','yu','jin']);

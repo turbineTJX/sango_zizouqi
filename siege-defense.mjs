@@ -14,7 +14,7 @@ export function siegeDefenseCandidates(s,cityId){
 }
 
 // Read-only default for the AI and the player's automatic muster button.
-// Each target passes the same treasury, reserve, quota and wounded limits as manual muster.
+// Each target passes the same treasury, reserve and wounded limits as manual muster.
 export function siegeDefensePlan(s,cityId){
  const c=s.cities.find(c=>c.id===cityId),ids=[],types={},troops={};
  if(!c||s.finished)return {officerIds:ids,types,troops,gold:0,men:0};

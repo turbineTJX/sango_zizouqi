@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
@@ -28,7 +29,7 @@ try{
  draft.events=[{kind:'supply-cut',side:1,tick:24,duration:48},{kind:'ambush',side:1,tick:24,duration:24}];draft.reinforcements=[{side:0,name:'日期检查后援',tick:26,team:[{id:'cao',type:'spear',troops:3000,level:10}]}];
  const fixture=generateBattle(draft);lockDeployment(fixture.battle);for(let n=0;n<23;n++)stepBattle(fixture.battle);assert.equal(fixture.battle.tick,23);validateSave(fixture);
  const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'}),battle=await context.newPage();battle.on('pageerror',e=>errors.push(e.message));
- await battle.addInitScript(raw=>{if(!sessionStorage.getItem('events-fixture')){localStorage.setItem('sango-historical-battle-v1',raw);sessionStorage.setItem('events-fixture','1');}},JSON.stringify(fixture));
+ await addSaveFixture(battle, (raw, seedSave)=>{if(!sessionStorage.getItem('events-fixture')){seedSave('sango-historical-battle-v1',raw);sessionStorage.setItem('events-fixture','1');}},JSON.stringify(fixture));
  await battle.goto('http://127.0.0.1:4223/#historical-battle');await battle.locator('[data-action="pause"]').first().click();await battle.locator('[data-action="battle-reinforcement-council"]').waitFor();
  const getBattle=()=>battle.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')));let s=await getBattle();validateSave(s);assert.equal(s.battle.tick,26);assert.ok(s.battle.battleEvents.every(e=>e.triggeredAt===24));assert.equal(s.battle.logs.filter(l=>l.text.includes('事件触发')).length,2);
  const enemy=s.battle.sides[1].units[0];assert.ok(enemy.statuses.hunger);assert.ok(enemy.statuses.confuse);assert.ok(enemy.statuses.disrupted);

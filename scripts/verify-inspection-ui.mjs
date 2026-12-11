@@ -1,8 +1,9 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {createScenario} from '../scenarios.mjs';
+import {createScenario} from '../tests/helpers/scenarios.mjs';
 import {stepBattle,validateSave} from '../engine.mjs';
 import {inspectionStatuses,statusAttributeChanges} from '../status-display.mjs';
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -22,8 +23,8 @@ try{
   browser=await chromium.launch({channel:'msedge',headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(data=>localStorage.setItem('sango-battle-lab-v1',JSON.stringify(data)),state);
-  await page.goto('http://127.0.0.1:4193/#battle-lab');
+  await addSaveFixture(page, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),state);
+  await page.goto('http://127.0.0.1:4193/#historical-battle');
   const unit=()=>page.locator(`[data-unit="${selected.id}"]`).first();
   const action=name=>page.locator(`[data-action="${name}"]`);
   await unit().click({button:'right'});
@@ -67,8 +68,8 @@ try{
   await page.close();
   const deployment=await browser.newPage({viewport:{width:1440,height:1000}});
   deployment.on('pageerror',e=>errors.push(e.message));
-  await deployment.addInitScript(data=>localStorage.setItem('sango-battle-lab-v1',JSON.stringify(data)),createScenario('field'));
-  await deployment.goto('http://127.0.0.1:4193/#battle-lab');
+  await addSaveFixture(deployment, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),createScenario('field'));
+  await deployment.goto('http://127.0.0.1:4193/#historical-battle');
   await deployment.locator('[data-action="loadout"]').first().click();
   assert.equal(await deployment.locator('.compact-loadout').count(),3);
   assert.equal(await deployment.locator('.compact-loadout p').count(),0);

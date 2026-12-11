@@ -18,10 +18,14 @@ export class BattleSignals {
  update(b,clock){
   const fresh=this.id!==b.id;
   if(fresh){this.id=b.id;this.orders=[];this.intentSignals=[];this.effectBatch=null;this.effectCount=0;this.serials=[b.commandSerial||0,b.enemyCommand?.commandSerial||0];}
-  const batch=b.id+':'+b.tick;if(batch!==this.effectBatch){this.effectBatch=batch;this.effectCount=0;}
-  for(const e of (b.effects||[]).slice(this.effectCount)){if(e.intentDrained>0||e.intentDenied>0){const u=b.sides.flatMap(s=>s.units).find(u=>u.id===e.to);if(!u||u.status==='active')this.intentSignals.push({id:e.to,x:e.x,y:e.y,denied:!!e.intentDenied,start:clock});}}
-  this.effectCount=(b.effects||[]).length;this.intentSignals=this.intentSignals.slice(-24);
-  this.units=b.sides.flatMap(s=>s.units).filter(u=>u.status==='active'&&(u.side===0||!hidden(b,u))).map(u=>({id:u.id,x:u.x,y:u.y,side:u.side,type:u.type,statuses:battlefieldStatuses(b,u)}));
+  const all=b.sides.flatMap(s=>s.units),unseen=new Set(all.filter(u=>u.status!=='active'||u.side===1&&hidden(b,u)).map(u=>u.id));
+  this.units=all.filter(u=>!unseen.has(u.id)).map(u=>({id:u.id,x:u.x,y:u.y,side:u.side,type:u.type,statuses:battlefieldStatuses(b,u)}));
+  const effects=b.effects||[],batch=b.id+':'+b.tick;
+  if(batch!==this.effectBatch){this.effectBatch=batch;this.effectCount=0;}
+  for(const e of effects.slice(this.effectCount))if(!(fresh&&e.journaled)&&!unseen.has(e.to)&&(e.intentDrained>0||e.intentDenied>0)){
+   this.intentSignals.push({id:e.to,x:e.x,y:e.y,denied:!!e.intentDenied,start:clock});
+  }
+  this.effectCount=effects.length;this.intentSignals=this.intentSignals.filter(e=>!unseen.has(e.id)).slice(-24);
   for(const side of [0,1]){
    const resource=side?b.enemyCommand:b,last=resource?.lastCommand,serial=resource?.commandSerial||0;
    if(!fresh&&last&&serial!==this.serials[side]&&STRATAGEMS[last.key]){

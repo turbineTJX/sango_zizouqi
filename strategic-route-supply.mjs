@@ -20,6 +20,15 @@ export function forecastRouteSupply(s,army,path,days,{attack=false}={}){
  let view=scope?.views.get(army.faction);if(!view){view=intelligenceWorld(s,army.faction);scope?.views.set(army.faction,view);}
  const result=forecast(view,army,path,days,attack,scope);scope?.forecasts.set(key,result);return result;
 }
+// A player's selected route can leave with a partial load and a chosen road policy.
+// Count only today's observed depots. Occupying the destination is a separate outcome.
+export function forecastDepartureSupply(s,army,path,outwardDays,roundTripDays){
+ return withRouteSupplyQueries(s,()=>{
+  const scope=scopes.get(s),view=intelligenceWorld(s,army.faction);
+  const estimate=(days,returnTrip)=>days<=180?forecast(view,army,path,days,true,scope,null,0,{returnTrip,loaded:army.supply}).feasible:null;
+  return {outward:estimate(outwardDays,false),roundTrip:estimate(roundTripDays,true)};
+ });
+}
 // Columns share one stock and road ledger. Checking them independently would
 // promise the same depot grain and the same daily road throughput twice.
 export function forecastCoordinatedSupply(s,columns){
@@ -46,9 +55,10 @@ export function forecastCoordinatedSupply(s,columns){
  }
  return {feasible:true,delivered,sourceRequirements:[...required].map(([cityId,grain])=>({cityId,grain}))};
 }
-function forecast(view,army,path,days,attack,scope,joint=null,offset=0){
+function forecast(view,army,path,days,attack,scope,joint=null,offset=0,departure=null){
  const need=foodConsumption(army.units.reduce((n,u)=>n+u.troops,0),army.units.reduce((n,u)=>n+u.wounded,0)),capacity=army.cityForce?armySupplyCapacity(army.units):army.supplyCapacity??armySupplyCapacity(army.units);
- days=Math.ceil(days);const base={feasible:!joint&&need*days<=capacity,delivered:0,sourceRequirements:[]};
+ const loaded=departure?.loaded??capacity;
+ days=Math.ceil(days);const base={feasible:!joint&&need*days<=loaded,delivered:0,sourceRequirements:[]};
  if(!joint&&base.feasible||!Number.isFinite(days)||days>180||!path)return base;
  const from=army.location,to=path.at(-1)||from,options={siegeEndpoint:attack?to:null},samples=[],positions=new Map();
  // A camp's connection is constant within this read-only query. Daily draw,
@@ -65,22 +75,22 @@ function forecast(view,army,path,days,attack,scope,joint=null,offset=0){
   for(let d=1;d<=legDays;d++)positions.push(d===legDays?{location:next}:{location:current,travel:{from:current,to:next,road:road.id,progress:length*Math.min(1,d*speed/road.cost)}});
   current=next;
  }return positions;};
- const outward=journey(from,path),back=attack?journey(to,[...path.slice(0,-1).reverse(),from]):[];
+ const outward=journey(from,path),back=(departure?.returnTrip??attack)?journey(to,[...path.slice(0,-1).reverse(),from]):[];
  if(!outward||!back||outward.length+back.length>days)return base;
  const schedule=[...outward,...Array.from({length:days-outward.length-back.length},()=>({location:to})),...back];
  for(const p of schedule)at(p.location,p.travel||null);
  const existingKey=army.faction+':'+days;
  let existing=joint?.existing||scope?.existing.get(existingKey);if(!existing){existing=forecastArmySupply(view,{days,supplies:citySupplyBudgets(view)});scope?.existing.set(existingKey,existing);}
  const sourceIds=[...new Set(samples.filter(x=>x.link).map(x=>x.link.source))],remaining=joint?.remaining||new Map(),required=new Map(sourceIds.map(id=>[id,0])),leaving=new Set(army.units.map(u=>u.id));
- if(!joint)for(const id of sourceIds){const c=view.cities.find(c=>c.id===id),staying={...c,units:c.units.filter(u=>!leaving.has(u.id))};remaining.set(id,Math.max(0,c.grain-localFoodUse(staying)*(days+2)-(c.budget?.grainReserve||0)-existing.cities[id].grain-(id===from?capacity:0)));}
+ if(!joint)for(const id of sourceIds){const c=view.cities.find(c=>c.id===id),staying={...c,units:c.units.filter(u=>!leaving.has(u.id))};remaining.set(id,Math.max(0,c.grain-localFoodUse(staying)*(days+2)-(c.budget?.grainReserve||0)-existing.cities[id].grain-(id===from?loaded:0)));}
  const roadUse=existing.armies.map(x=>({...x,keys:new Set(x.link?supplyRoadKeys(x.army,x.link):[])}));
  const links=samples.map(x=>({...x,keys:x.link?supplyRoadKeys(x.a,x.link):[]}));
- let stock=capacity,delivered=0;
+ let stock=loaded,delivered=0;
  for(let day=0;day<days;day++){
   let rate=0;const {a,link,keys}=links[day];
   if(link){
-   const date=day+offset,c=view.cities.find(c=>c.id===link.source),sourceRate=citySupplyCapacity(c)-existing.cities[c.id].daily[date]-(joint?.cities[date].get(c.id)||0);
-   const edgeRate=Math.min(360,...keys.map(key=>360-roadUse.reduce((n,x)=>n+(x.keys.has(key)?x.daily[date]:0),0)-(joint?.roads[date].get(key)||0)));
+   const date=day+offset,c=view.cities.find(c=>c.id===link.source),sourceRate=citySupplyCapacity(c,view)-existing.cities[c.id].daily[date]-(joint?.cities[date].get(c.id)||0);
+   const edgeRate=Math.min(departure?Infinity:360,...keys.map(key=>360-roadUse.reduce((n,x)=>n+(x.keys.has(key)?x.daily[date]:0),0)-(joint?.roads[date].get(key)||0)));
    rate=Math.min(link.rate,sourceRate,edgeRate,remaining.get(link.source));
   }
   const amount=Math.max(0,Math.floor(Math.min(capacity-stock,rate)));stock+=amount;delivered+=amount;

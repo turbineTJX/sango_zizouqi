@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
@@ -11,7 +12,7 @@ try{
  const s=newCampaign(33,'guandu-200'),u=s.cities.find(c=>c.id==='xuchang').units[0];
  for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  const context=await browser.newContext({viewport,serviceWorkers:'block'});page=await context.newPage();
- await page.addInitScript(save=>localStorage.setItem('sango-sovereign-v2',save),serializeCampaign(s));
+ await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(s));
  await page.goto('http://127.0.0.1:4393/#strategy');
  await page.locator('.faction-navigation [data-kind="city"]').click();
  await page.locator('.city-directory-item[data-id="xuchang"]').click();

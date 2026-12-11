@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -14,7 +15,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);});browser=await chromium.launch({channel:'msedge',headless:true});const results=[],errors=[];
  for(const [name,viewport]of [['desktop',{width:1440,height:900}],['mobile',{width:844,height:390}],['small-mobile',{width:667,height:375}]]){
   const context=await browser.newContext({viewport,hasTouch:true,serviceWorkers:'block'}),page=await context.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(raw=>{localStorage.setItem('sango-historical-battle-v1',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));},JSON.stringify(s));
+  await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-historical-battle-v1',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));},JSON.stringify(s));
   await page.goto('http://127.0.0.1:4214/#historical-battle');await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready');assert.equal(await page.locator('[data-action="step-scenario"],[data-action="campaign-day"]').count(),0);
   await page.evaluate(async()=>{const {BattleEffects}=await import('/battle-effects.mjs'),update=BattleEffects.prototype.update;BattleEffects.prototype.update=function(b,...args){window.inspectionBattleSnapshot=b;return update.call(this,b,...args);};});
   const clickUnit=async id=>{const el=page.locator(`[data-unit="${id}"] .map-portrait-row`),r=await el.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await el.tap();};

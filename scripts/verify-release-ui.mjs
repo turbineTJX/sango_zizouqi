@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -18,7 +19,7 @@ const server=spawn(process.execPath,[join(code,'server.mjs')],{cwd:code,env:{...
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true}),context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:960}}),page=await context.newPage(),errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 const state=newCampaign(7),initial=serializeCampaign(state);
-async function preferences(context){await context.addInitScript(raw=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);},initial);}
+async function preferences(context){await addSaveFixture(context, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',raw);},initial);}
 async function workerDay(){return page.evaluate(raw=>new Promise((resolve,reject)=>{
  const worker=new Worker(new URL('./campaign-worker.mjs',location.href),{type:'module'});
  worker.onerror=event=>{worker.terminate();reject(Error(event.message));};
@@ -62,7 +63,7 @@ try{
  const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});await preferences(mobile);const phone=await mobile.newPage();phone.on('pageerror',error=>errors.push(error.message));await phone.goto(base+'/#strategy');await phone.locator('.sovereign-hud').waitFor();
  assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await phone.screenshot({path:join(directory,'mobile.png'),fullPage:true});await mobile.close();
  const broken=await browser.newContext({serviceWorkers:'block'});await preferences(broken);await broken.route('**/game-data.bin',async route=>{const bytes=Buffer.from(pack.bytes);bytes[30]^=1;await route.fulfill({status:200,body:bytes,contentType:'application/octet-stream'});});
- const failed=await broken.newPage();await failed.goto(base);await failed.getByText('游戏文件缺失、损坏或版本不一致，请重新安装。已有存档仍保留。',{exact:false}).waitFor();assert.equal(await failed.evaluate(()=>localStorage.getItem('sango-sovereign-v2')),initial);await broken.close();
+ const failed=await broken.newPage();await failed.goto(base);await failed.getByText('游戏文件缺失、损坏或版本不一致，请重新安装。已有存档仍保留。',{exact:false}).waitFor();assert.equal(await failed.evaluate(async()=>(await import('./save-storage.mjs')).readSavedGame('sango-sovereign-v2')),initial);await broken.close();
  assert.deepEqual(errors,[]);await writeFile(join(directory,'result.json'),JSON.stringify({passed:true,revision:manifest.revision,checks:['source / packed campaign parity','packed background begin/day parity','background archive summary, exact load and corrupt rejection online / offline','export and import','reload persistence','offline reload and new background worker','touch viewport','corrupt data rejected without losing saves'],errors},null,2));
  console.log('Packed release UI passed (simulation and deterministic continuation included): '+directory);
 }finally{await browser.close();server.kill();}

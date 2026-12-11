@@ -10,6 +10,7 @@ import {attackOrbDescription} from './attack-orbs.mjs';
 import {EXPANDED_ROLES} from './expanded-tactics.mjs';
 import {hexDistance, hexNeighbors, hexBeyond, approachNeighbors} from './hex-grid.mjs';
 import {tacticShapeTargets,positionedSupportTargets,supportPositionRank} from './tactic-positioning.mjs';
+import {createTacticAim,tacticAimTargets} from './tactic-aim.mjs';
 import {unitAttributes,isRear} from './unit-stats.mjs';
 import {blockedTerrain,canOccupy,gateTarget} from './battlefield.mjs';
 import {COMBAT,FORMATION} from './combat-rules.mjs';
@@ -206,12 +207,26 @@ export function supportApproach(b,u) {
   const front=candidates.filter(p=>isMelee(p.target));
   return (front.length?front:candidates).sort((a,c)=>Number(threatened(b,c.target))-Number(threatened(b,a.target))||recoverableWounded(c.target)-recoverableWounded(a.target)||distance(u,a.target)-distance(u,c.target)||idOrder(a.target,c.target)||c.range-a.range)[0]||null;
 }
-export function intentSupportNeed(u){
- const skills=unitTactics(u).filter(s=>!s.passive&&tacticUsesLeft(u,s)>0),gaps=skills.map(s=>Math.max(s.threshold,s.intentCost)-u.intent).filter(n=>n>0);
+const remainingIntentTactics=u=>unitTactics(u).filter(s=>!s.passive&&tacticUsesLeft(u,s)>0);
+export function intentSupportNeed(u,skills=remainingIntentTactics(u)){
+ const gaps=skills.map(s=>Math.max(s.threshold,s.intentCost)-u.intent).filter(n=>n>0);
  // Help a remaining tactic cross its gate; already-ready allies are fallback.
  return gaps.length?Math.min(...gaps):Infinity;
 }
 export const hasRemainingTactics=u=>unitTactics(u).some(s=>!s.passive&&tacticUsesLeft(u,s)>0);
+function intentSupportTargets(b,u,s,allies){
+ const candidates=[];
+ for(const unit of allies){
+  if(unit===u||unit.intent>COMBAT.intentCap-15)continue;
+  const skills=remainingIntentTactics(unit);if(!skills.length)continue;
+  const gap=intentSupportNeed(unit,skills);
+  candidates.push({unit,gap,needsIntent:Number.isFinite(gap)||skills.some(skill=>skill.intentCost>0)});
+ }
+ // A fully funded, zero-cost repertoire can keep its reserve when nobody else needs a boost.
+ const inNeed=candidates.filter(candidate=>candidate.needsIntent);
+ const ordered=(inNeed.length?inNeed:candidates).sort((a,c)=>a.gap-c.gap||idOrder(a.unit,c.unit)).map(candidate=>candidate.unit);
+ return positionedSupportTargets(formationUnitView(b,u),s,ordered).slice(0,1);
+}
 // Shared structural eligibility for real selection and deployment previews.
 // Preview omits transient need (wounds/intent), never range, side or presence.
 export function supportCandidates(b,u,s){
@@ -226,14 +241,14 @@ export function supportPositionPreview(b,u){
  if(!u||u.status!=='active'||u.hp<=0||u.withdrawing||u.disengage||u.isDecoy)return [];
  return unitTactics(u).filter(s=>s.supportPosition&&tacticUsesLeft(u,s)>0).map(s=>{
   const candidates=positionedSupportTargets(formationUnitView(b,u),s,supportCandidates(b,u,s).sort(idOrder));
-  const actual=['status','remedy'].includes(s.effect)?genericSupportTargets(b,u,s):s.effect==='famous'?famousTargets(b,u,s):['rally','relay','screen','cleanse'].includes(s.effect)?basicSupportTargets(b,u,s):expandedSupportTargets(b,u,s);
+  const actual=['status','remedy'].includes(s.effect)?genericSupportTargets(b,u,s).slice(0,1):s.effect==='famous'?famousTargets(b,u,s):['rally','relay','screen','cleanse'].includes(s.effect)?basicSupportTargets(b,u,s):expandedSupportTargets(b,u,s);
   return {skill:s,candidates,preferred:candidates.filter(a=>supportPositionRank(formationUnitView(b,u),s,a)===supportPositionRank(formationUnitView(b,u),s,candidates[0])),eligible:actual};
  });
 }
 export function basicSupportTargets(b,u,s) {
   const allies=supportCandidates(b,u,s);
   if(s.effect==='cleanse')return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>needsRemedy(b,a,'calm')||threatened(b,a)&&!shieldLayers(b,a).some(l=>l.source===u.id+':'+s.id)).sort((a,c)=>Number(needsRemedy(b,c,'calm'))-Number(needsRemedy(b,a,'calm'))||idOrder(a,c))).slice(0,1);
-  if(s.effect==='rally')return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>a!==u&&a.intent<=COMBAT.intentCap-15&&hasRemainingTactics(a)).sort((a,c)=>intentSupportNeed(a)-intentSupportNeed(c)||idOrder(a,c))).slice(0,1);
+  if(s.effect==='rally')return intentSupportTargets(b,u,s,allies);
   if(s.effect==='relay'){
     const value=a=>recoverableWounded(a)/20+unitTactics(a).filter(k=>tacticUsesLeft(a,k)>0).reduce((n,k)=>n+Math.min(2,Math.max(0,(a.skillReady?.[k.id]||0)-b.tick)),0);
     return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>a!==u&&value(a)>0).sort((a,c)=>value(c)-value(a)||idOrder(a,c))).slice(0,1);
@@ -321,7 +336,7 @@ export function expandedSupportTargets(b,u,s){
     case 'bandage': allies=allies.filter(a=>wound(a)>=a.maxHp*.02||needsRemedy(b,a,'aid'));break;
     case 'regrowth':allies=allies.filter(a=>wound(a)>=a.maxHp*.02&&!hasStatus(b,a,'regrowth'));break;
     case 'purify':allies=allies.filter(a=>negative(a)||wound(a)>=a.maxHp*.02);break;
-    case 'supply':return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>a!==u&&a.intent<=COMBAT.intentCap-15&&hasRemainingTactics(a)).sort((a,c)=>intentSupportNeed(a)-intentSupportNeed(c)||idOrder(a,c))).slice(0,1);
+    case 'supply':return intentSupportTargets(b,u,s,allies);
     case 'camp':case 'mirage':case 'mist':allies=allies.filter(a=>threatened(b,a)&&(!hasStatus(b,a,s.effect==='camp'?'camp':'decoy')||(s.stasisDays&&a.hp/a.maxHp<=s.stasisHealth&&!hasStatus(b,a,'stasisLock'))));break;
     case 'boarding':allies=allies.filter(a=>a!==u&&combatFamily(a)==='ship'&&(wound(a)>=a.maxHp*.02||a.intent<=COMBAT.intentCap-20));break;
     case 'nexus':return positionedSupportTargets(formationUnitView(b,u),s,allies.filter(a=>a!==u&&!hasStatus(b,a,'nexus')&&(threatened(b,a)||unitTactics(a).some(t=>t.category==='intellect'))).sort((a,c)=>unitAttributes(c,b).strategyPower-unitAttributes(a,b).strategyPower||idOrder(a,c))).slice(0,1);
@@ -348,6 +363,18 @@ export function tacticTarget(b,u,s,range) {
     const friendly=s.mode==='support',forced=friendly?null:tauntTarget(b,u,s.range);
     const candidates=(forced?[forced]:living(b,friendly?u.side:1-u.side)).filter(t=>(friendly?!t.withdrawing&&!t.disengage&&!b.sides[t.side].retreat:isTargetable(b,t))&&distance(u,t)<=s.range);
     if(s.effect==='remedy')return candidates.find(t=>needsRemedy(b,t,s.remedy))||null;
+    if(s.statusKey==='link'){
+      let best=0,anchors=[];
+      for(const target of candidates){
+        const aim=createTacticAim(b,u,s,target,s.range);
+        if(!aim.cells.some(p=>p.x===target.x&&p.y===target.y))continue;
+        const count=tacticAimTargets(b,u,aim,s).length;
+        if(!count||count<best)continue;
+        if(count>best){best=count;anchors=[];}
+        anchors.push(target);
+      }
+      return swiftTacticTargets(b,u,anchors).sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp||idOrder(a,c))[0]||null;
+    }
     const eligible=candidates.filter(t=>(!CONTROL_STATUSES.includes(s.statusKey)||!hasStatus(b,t,'resolve'))&&(!['longRange','shortRange'].includes(s.statusKey)||unitAttributes(t,b).range>1)&&!hasStatus(b,t,s.statusKey)&&(!s.excludeSelf||t!==u));
     return (friendly||forced?eligible:swiftTacticTargets(b,u,eligible)).sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp||idOrder(a,c))[0]||null;
   }

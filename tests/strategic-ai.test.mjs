@@ -65,12 +65,21 @@ test('lord judgment bounds enemy estimate error without rerolls or changing actu
 });
 
 test('a winnable attack is refused when casualty replacement is unaffordable',()=>{
- const setup=scene(),{s,home}=setup;assert.ok(assess(setup).accepted);
+ const setup=scene(),{home}=setup;assert.ok(assess(setup).accepted);
  home.manpower=0;const replenishable=assess(setup);assert.ok(replenishable.estimatedLosses>0);assert.equal(replenishable.recovery.feasible,true);
  // Current recruitment can cover an empty reserve before the actual return.
  // Remove that production capacity to exercise an unaffordable replacement.
  home.barracks=0;const result=assess(setup);assert.equal(result.accepted,false);assert.match(result.reason,/预备兵/);
- home.manpower=20000;home.gold=500;assert.match(assess(setup).reason,/补兵金/);
+ home.manpower=20000;
+ home.gold=600;
+ const funded=assess(setup);
+ assert.equal(funded.accepted,true);
+ assert.ok(funded.replacementGold>0);
+ home.commerce=0;
+ const unfunded=assess(setup);
+ assert.equal(unfunded.replacementGold,funded.replacementGold);
+ assert.equal(unfunded.accepted,false);
+ assert.match(unfunded.reason,/补兵金/);
 });
 
 test('valuable civil workers and a development-minded lord increase the opportunity cost',()=>{
@@ -202,9 +211,9 @@ test('hungry marching columns reverse continuous road progress once without tele
  const a=s.armies[0],length=roadLength(s,home.id,target.id);Object.assign(a,{hunger:1,supply:0,travel:{from:home.id,to:target.id,progress:length/2,road:'main'}});planStrategicAI(s);
  assert.deepEqual(a.travel,{from:target.id,to:home.id,progress:length/2,road:'main'});assert.deepEqual(a.route,[home.id]);const returning=structuredClone(a.travel);next(s);assert.deepEqual(a.travel,returning);
 });
-test('shared recruitment spends one city quota and the AI treasury only, preserving planned grain',()=>{
+test('shared recruitment spends real city reserves and the AI treasury while preserving planned grain',()=>{
  const {s,home}=scene();home.units.forEach(u=>u.troops=1000);const before={men:men(s),gold:home.gold,player:s.gold,grain:home.grain,pop:home.manpower,equipment:Object.fromEntries(home.units.map(u=>[u.id,structuredClone(u.equipment)]))};manageStrategicEconomy(s);
- const recruited=men(s)-before.men,equipped=home.units.reduce((n,u)=>n+equipmentCost(u.equipment,before.equipment[u.id],1000,home),0);assert.equal(recruited,3000);assert.equal(home.drafted,recruited);assert.equal(home.grain,before.grain);assert.equal(home.manpower,before.pop-recruited);assert.equal(home.gold,before.gold-Math.ceil(recruited/4)-equipped);assert.equal(s.gold,before.player);
+ const recruited=men(s)-before.men,equipped=home.units.reduce((n,u)=>n+equipmentCost(u.equipment,before.equipment[u.id],1000,home),0);assert.ok(recruited>3000);assert.equal(home.drafted,recruited);assert.equal(home.grain,before.grain);assert.equal(home.manpower,before.pop-recruited);assert.equal(home.gold,before.gold-Math.ceil(recruited/4)-equipped);assert.equal(s.gold,before.player);
  const snapshot=serializeCampaign(s);manageStrategicEconomy(s);assert.equal(serializeCampaign(s),snapshot);
 });
 test('a persisted common AI order waits for real domestic work and never creates an army early',()=>{

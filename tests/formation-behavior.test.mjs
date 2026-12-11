@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
-import {lockDeployment,stepBattle,validateSave,unitAttributes} from '../engine.mjs';
+import {issueCommand,lockDeployment,stepBattle,validateSave,unitAttributes} from '../engine.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {hexDistance,sideCell} from '../hex-grid.mjs';
 import {hasStatus,setStatus,unitTactics,basicSupportTargets,TACTICS_BOOK} from '../tactics.mjs';
-import {interceptorsAt,meleeTargetPool} from '../engagement.mjs';
+import {canStrikeFrom,interceptorsAt,meleeTargetPool} from '../engagement.mjs';
 import {deploymentBehaviorFor} from '../formation-behavior.mjs';
 import {deploymentSupportModel,deploymentSupportOverlay} from '../deployment-support.mjs';
-import {currentBattle} from './helpers/current-battle.mjs';
+import {currentBattle,readyCurrent,resumeCurrent} from './helpers/current-battle.mjs';
 const id=name=>OFFICER_CATALOG.find(u=>u.name===name).id;
 const own=[['周瑜','archer',5000],['王粲','archer',2000],['文聘','halberd',3000],['陈武','halberd',3000],['李典','spear',2500],['曹性','archer',2500]];
 const foe=[['张绣','cavalry',3000],['臧霸','cavalry',3000],['张任','spear',3000],['韩当','archer',3000],['严颜','archer',3000],['陈登','archer',3000]];
@@ -56,6 +56,31 @@ test('a rear spear stays with its mage instead of joining the initial advance',(
  const x=scene();pauseSkills(x.b);
  for(let i=0;i<8;i++){stepBattle(x.b,{aiSides:[]});assert.match(x.guard.action,/留守/);assert.ok(x.guard.x<=x.main.x);assert.ok(hexDistance(x.guard,x.main)<=2);}
 });
+test('a rear guard strikes an exposed rider before moving to engage another threat',()=>{
+ const entry=(id,type)=>({id,type,troops:3000,level:5,retreatAt:null});
+ for(const side of [0,1]){
+  for(const [riderNear,bowNear] of [[true,false],[true,true],[false,true]]){
+   const defenders=[entry('dun','spear'),entry('jin','archer')];
+   const attackers=[entry('liao','cavalry'),entry('yuanxia','archer')];
+   const {battle:b}=generateBattle({...defaultCustomBattle(),seed:5413,mapId:'plain-open',events:[],shieldPercent:0,
+    ownTeam:side?attackers:defenders,enemyTeam:side?defenders:attackers});
+   const [guard,ward]=b.sides[side].units,[rider,bow]=b.sides[1-side].units;
+   const cell=(x,y)=>sideCell({x,y},side);
+   for(const [u,x] of [[guard,3],[ward,4]]){
+    const p=cell(x,3);assert.equal(deployBattleUnit(b,u.id,p.x,p.y,side),null);
+   }
+   assert.equal(lockDeployment(b),null);assert.equal(guard.deploymentBehavior.guardId,ward.id);
+   Object.assign(rider,cell(riderNear?2:9,3));Object.assign(bow,cell(3,bowNear?1:7));
+   pauseSkills(b);setStatus(b,rider,'disrupted',20);
+   guard.cooldown=0;guard.moveProgress=.99;
+   stepBattle(b,{aiSides:[]});
+   const strikes=b.effects.filter(e=>e.from===guard.id&&e.damage>0&&!e.skill);
+   assert.deepEqual(strikes.map(e=>e.to),riderNear?[rider.id]:[]);
+   assert.equal(hexDistance(guard,cell(3,3)),riderNear?0:1);
+   assert.equal(hexDistance(guard,ward),1);
+  }
+ }
+});
 test('spear interception stops a charging cavalry while ordinary halberd interception can be bypassed',()=>{
  for(const side of [0,1]){
   const x=scene(side),rider=x.b.sides[1-side].units[0],spear=x.guard,halberd=x.units.find(u=>u.id===id('文聘'));
@@ -63,6 +88,36 @@ test('spear interception stops a charging cavalry while ordinary halberd interce
   assert.ok(interceptorsAt(x.b,rider).some(u=>u.id===spear.id));
   assert.deepEqual(meleeTargetPool(x.b,rider,[spear,halberd]).map(u=>u.id),[spear.id]);
   setStatus(x.b,spear,'disrupted',5);assert.ok(!interceptorsAt(x.b,rider).some(u=>u.id===spear.id));
+ }
+});
+test('a flank horse archer must shoot an adjacent holding spear before the bow behind it',()=>{
+ const entry=(id,type)=>({id,type,troops:3000,level:5,retreatAt:null});
+ for(const side of [0,1]){
+  for(const [riderType,guardType,disrupted,pinned] of [
+   ['whiteHorse','spear',false,true],['whiteHorse','qingzhou',false,true],
+   ['whiteHorse','halberd',false,false],['whiteHorse','spear',true,false],['archer','spear',false,false]
+  ]){
+   const riders=[entry('jin',riderType),entry('dun','halberd')];
+   const defenders=[entry('liao',guardType),entry('yuanxia','archer')];
+   const {battle:b}=generateBattle({...defaultCustomBattle(),seed:513,events:[],mapId:'plain-open',shieldPercent:0,
+    ownTeam:side?defenders:riders,enemyTeam:side?riders:defenders});
+   const [rider,front]=b.sides[side].units,[guard,bow]=b.sides[1-side].units;
+   for(const [unit,y] of [[rider,2],[front,4]]){
+    const pos=sideCell({x:4,y},side);
+    assert.equal(deployBattleUnit(b,unit.id,pos.x,pos.y,side),null);
+   }
+   assert.equal(lockDeployment(b),null);
+   for(const [unit,x,y] of [[rider,6,3],[front,2,6],[guard,7,3],[bow,8,3]])Object.assign(unit,sideCell({x,y},side));
+   pauseSkills(b);
+   rider.cooldown=0;
+   if(disrupted)setStatus(b,guard,'disrupted',8);
+   assert.deepEqual(interceptorsAt(b,rider).map(u=>u.id),pinned?[guard.id]:[]);
+   assert.equal(canStrikeFrom(b,rider,bow),!pinned);
+   stepBattle(b,{aiSides:[]});
+   const hits=b.effects.filter(e=>e.from===rider.id&&e.damage>0&&!e.skill);
+   const target=riderType==='archer'||pinned?guard:bow;
+   assert.deepEqual(hits.map(e=>e.to),[target.id]);
+  }
  }
 });
 test('ordinary ranged attacks select a nearer frontliner before a reachable rear',()=>{
@@ -96,6 +151,22 @@ test('an interrupted rush does not refund its charge or hit the old target',()=>
  stepBattle(x.b,{aiSides:[]});assert.ok(x.u.movementAim);const hp=x.target.hp;setStatus(x.b,x.u,'root',4);
  stepBattle(x.b,{aiSides:[]});assert.equal(x.u.movementAim,null);assert.equal(x.u.tacticCasts.rush,1);assert.equal(x.target.hp,hp);
  assert.ok(x.b.effects.some(e=>e.from===x.u.id&&e.missed&&e.text==='突进中断'));
+});
+for(const [skill,type] of [['rush','cavalry'],['terror','cavalry'],['tiger-charge','tigerCavalry'],['navalRam','mengchong']])test(skill+' reaches its route end and saves a miss when the target retreats',()=>{
+ const x=currentBattle(skill,type),hp=x.target.hp;
+ x.u.x=2;x.ally.x=1;x.target.moveProgress=.9;
+ assert.equal(issueCommand(x.b,'retreat',null,1),null);
+ readyCurrent(x,skill);stepBattle(x.b,{aiSides:[]});
+ const aim=x.u.movementAim;
+ assert.equal(aim?.targetId,x.target.id);
+ for(let i=0;i<12&&x.u.movementAim;i++)stepBattle(x.b,{aiSides:[]});
+ assert.equal(x.u.movementAim,null);
+ assert.equal(hexDistance(x.u,aim.path.at(-1)),0);
+ assert.ok(hexDistance(x.target,aim.point)>0);
+ const miss=x.b.effects.find(e=>e.from===x.u.id&&e.to===x.target.id&&e.missed);
+ assert.equal(miss?.text,'突进落空');assert.equal(miss.damage,0);assert.equal(miss.tacticGeometry,undefined);
+ assert.equal(x.target.hp,hp);assert.equal(x.u.tacticCasts[skill],1);
+ resumeCurrent(x,2);
 });
 test('save rejects a forged cross-side formation peer and a nonadjacent rush path',()=>{
  const x=scene(),copy=structuredClone(x.state);copy.battle.sides[0].units[0].deploymentBehavior.screenId=copy.battle.sides[1].units[0].id;

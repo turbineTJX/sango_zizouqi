@@ -121,7 +121,10 @@ test('Lure does not chase an empty region, and cancels when the source exits or 
   if(mode==='downgrade')x.us.at(-1).status='reserve';
   if(mode==='immune'){Object.assign(x.es[1],{x:7,y:3});setStatus(x.b,x.es[1],'magicImmune',6);}
   stepBattle(x.b);assert.ok(x.es.every(u=>!hasStatus(x.b,u,'slow')));assert.equal(x.u.lureAims.length,0);
-  if(mode==='miss')assert.ok(x.b.effects.some(e=>e.label==='诱敌'&&e.missed&&e.bondSpread));
+  if(mode==='miss'){
+   assert.ok(x.b.effects.some(e=>e.label==='诱敌'&&e.missed&&e.bondSpread));
+   validateSave(structuredClone(x.state));
+  }
  }
 });
 
@@ -151,7 +154,9 @@ test('Fire procs use the shared bounded burn and top-tier spread preserves origi
 
 test('Chain links burning enemies through actual hits then conserves one transmission budget without recursion or DOT transmission',()=>{
  for(const side of [0,1]){const x=scene('chain',side),u=x.us[1];Object.assign(x.u,{x:0,y:0});Object.assign(u,{x:4,y:3});Object.assign(x.es[1],{x:7,y:3});Object.assign(x.es[2],{x:6,y:4});setStatus(x.b,x.enemy,'burn',10,{...source(x.u),amount:1});basic(x,u);assert.ok(x.es.slice(0,3).every(v=>hasStatus(x.b,v,'link')));assert.equal(new Set(x.es.slice(0,3).map(v=>v.statuses.link.group)).size,1);assert.equal(u.bondState.linkReady,x.b.tick+5);
+  assert.equal(u.contribution.control,3,'each of the three actual links earns one control contribution');
   const direct=basic(x,u).find(e=>e.to===x.enemy.id),transfers=x.b.effects.filter(e=>e.text==='连环传导');assert.equal(transfers.length,2);assert.equal(transfers.reduce((n,e)=>n+e.damage,0),Math.round(direct.damage*.4));assert.ok(Math.abs(transfers[0].damage-transfers[1].damage)<=1);
+  assert.equal(u.contribution.control,3,'active links and damage transmissions earn no additional control');
   stepBattle(x.b);assert.ok(!x.b.effects.some(e=>e.text==='连环传导'));assert.doesNotThrow(()=>validateSave(structuredClone(x.state)));
  }
 });

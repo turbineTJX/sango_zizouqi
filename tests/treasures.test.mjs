@@ -32,6 +32,23 @@ test('catalogue is bounded and seven new worlds have one physical record per tre
  for(const [slot,n] of Object.entries({weapon:30,mount:10,other:30}))assert.equal(Object.keys(TREASURE_DESIGNS).filter(id=>treasureSlot(id)===slot).length,n);
  for(const spec of NATIONAL_SCENARIO_DESIGNS){const s=newCampaign(23,spec.id,'cao');assert.equal(s.campaign.treasures.items.length,70);assert.equal(new Set(s.campaign.treasures.items.map(t=>t.id)).size,70);restore(s);}
 });
+test('every weapon supplies one lasting stat or one learned bond while equipped',()=>{
+ const weapons=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.category==='weapon');
+ assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,21);
+ assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,9);
+ for(const [id,d] of weapons){
+  const b=battle(id).battle,u=b.sides[0].units[0];assert.equal(u.treasureEntries?.[id],undefined);
+  const bare={...u,treasureIds:[]};
+  for(const tick of [0,20,180]){
+   b.tick=tick;
+   if(d.kind==='bond'){assert.deepEqual(treasureBondBonuses(u,{[d.bondId]:1}),[{id:d.bondId,points:1}]);continue;}
+   const withWeapon=unitAttributes(u,b),without=unitAttributes(bare,b);
+   assert.ok(Math.abs(withWeapon[d.attribute]/without[d.attribute]-(1+d.percent/100))<1e-9,d.name);
+   if(d.attribute==='attackSpeed')assert.ok(Math.abs(without.attackInterval/withWeapon.attackInterval-(1+d.percent/100))<1e-9,d.name);
+  }
+  removeTreasureEquipment(u,id);assert.deepEqual(unitAttributes(u,b),unitAttributes(bare,b));
+ }
+});
 test('every catalogue item uses the shared grant path and replaces only its own category',()=>{
  const s=newCampaign(7),u=s.cities.find(c=>c.id==='chenliu').units[0];
  for(const id of Object.keys(TREASURE_DESIGNS)){
@@ -69,6 +86,48 @@ test('grant always equips one item, replacement requires confirmation and return
  assert.equal(grantTreasure(s,'artOfWar',u.id,{replace:true}),null);assert.equal(equippedTreasureIds(u).at(-1),'artOfWar');assert.equal(treasureRecord(s,'brightArmor').state,'treasury');assert.equal(treasureRecord(s,'brightArmor').factionId,'cao');restore(s);
  fieldFromCity(s,c.id,{ids:[u.id]});assert.match(storeTreasure(s,'artOfWar'),/锁定/);assert.match(grantTreasure(s,'artOfWar','cao'),/锁定/);assert.ok(equipTreasure(s,u.id,null));assert.match(treasuresMarkup(s),/随军.*锁定/);restore(s);
 });
+test('Guandu records only real Blue Steel grants, including a later grant back to its opening holder',()=>{
+ const s=newCampaign(290221,'guandu-200','cao');
+ const sword=treasureRecord(s,'blueSteel');
+ const cao=treasureResident(s,'cao','cao').unit;
+ const dun=treasureResident(s,'dun','cao').unit;
+ function assertGrantHistory(recipients){
+  const events=s.campaign.treasures.events.filter(e=>e.kind==='grant'&&e.treasureId===sword.id);
+  const nodes=s.campaign.activity.nodes.filter(n=>n.phase==='granted'&&n.result.treasureId===sword.id);
+  assert.deepEqual(events.map(e=>e.officerId),recipients);
+  assert.deepEqual(nodes.map(n=>n.officerId),recipients);
+ }
+ assert.equal(s.campaign.day,1);
+ assert.equal(sword.holderId,cao.id);
+ assert.deepEqual(equippedTreasureIds(cao),['blueSteel','yellowLightning','mengde']);
+ const opening=serializeCampaign(s);
+ for(const options of [{},{replace:true},{checkOnly:true}]){
+  const error=grantTreasure(s,sword.id,cao.id,options);
+  assertGrantHistory([]);
+  assert.ok(error);
+  assert.equal(serializeCampaign(s),opening);
+ }
+
+ assert.equal(grantTreasure(s,sword.id,dun.id),null);
+ assert.equal(sword.holderId,dun.id);
+ assert.deepEqual(equippedTreasureIds(cao),['yellowLightning','mengde']);
+ assert.ok(equippedTreasureIds(dun).includes(sword.id));
+ assert.equal(equipTreasure(s,dun.id,sword.id),null);
+ const transferred=serializeCampaign(s);
+ assert.ok(grantTreasure(s,sword.id,dun.id,{replace:true}));
+ assert.equal(serializeCampaign(s),transferred);
+ assertGrantHistory([dun.id]);
+
+ assert.equal(storeTreasure(s,sword.id),null);
+ assert.equal(sword.state,'treasury');
+ assert.equal(sword.holderId,null);
+ assert.ok(!equippedTreasureIds(dun).includes(sword.id));
+ assert.equal(grantTreasure(s,sword.id,cao.id),null);
+ assert.equal(sword.holderId,cao.id);
+ assert.deepEqual(equippedTreasureIds(cao),['blueSteel','yellowLightning','mengde']);
+ assertGrantHistory([dun.id,cao.id]);
+ restore(s);
+});
 test('officer and troop dossiers expose the common treasure manager without revealing hidden items',()=>{
  const s=newCampaign(7),id=s.cities.find(c=>c.id==='xuchang').units[0].id;
  for(const type of ['unit','officer']){const detail=campaignInfoDetail(s,type,id);assert.ok(detail.sections.some(x=>x.id==='treasure'&&x.html.includes('treasure-open')));assert.match(campaignInfoMarkup(s,{type,id,objectOnly:true}).body,/treasure-open/);}
@@ -104,8 +163,8 @@ test('first real entry grants each status once; preview, reserves and save reloa
  }
 });
 test('stronger ordinary status expires independently and withdrawal preserves other sources',()=>{
- const s=battle(),b=s.battle,u=b.sides[0].units[0];setStatus(b,u,'valor',2,{potency:2,sourceId:u.id,sourceSkillName:'奋战测试'});assert.equal(u.statuses.valor.potency,2);b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.valor.sourceTreasure,'skyHalberd');assert.equal(u.statuses.valor.until,7);
- setStatus(b,u,'valor',10,{potency:2,sourceId:u.id,sourceSkillName:'常规奋战'});u.withdrawing=true;refreshTreasureStatuses(b,u);assert.equal(u.statuses.valor.sourceSkillName,'常规奋战');assert.equal(u.statuses.valor.sources,undefined);assert.equal(firstEntry(u).removed,true);
+ const s=battle('liangzhou'),b=s.battle,u=b.sides[0].units[0];setStatus(b,u,'camp',2,{potency:2,sourceId:u.id,sourceSkillName:'营垒测试'});assert.equal(u.statuses.camp.potency,2);b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.camp.sourceTreasure,'liangzhou');assert.equal(u.statuses.camp.until,7);
+ setStatus(b,u,'camp',10,{potency:2,sourceId:u.id,sourceSkillName:'常规营垒'});u.withdrawing=true;refreshTreasureStatuses(b,u);assert.equal(u.statuses.camp.sourceSkillName,'常规营垒');assert.equal(u.statuses.camp.sources,undefined);assert.equal(firstEntry(u).removed,true);
 });
 test('regrowth uses only real wounds and a saved total budget; treasure shield is independent',()=>{
  const s=battle('medicineBook'),b=s.battle,u=b.sides[0].units[0];for(let i=0;i<3;i++)stepBattle(b,{aiSides:[]});assert.equal(firstEntry(u).healed,0);
@@ -114,7 +173,7 @@ test('regrowth uses only real wounds and a saved total budget; treasure shield i
 });
 test('custom uniqueness spans both sides and reinforcements; malformed entry sources are rejected',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureId='skyHalberd';d.enemyTeam[0].treasureId='skyHalberd';assert.throws(()=>validateCustomBattle(d),/宝物/);
- const s=battle(),u=s.battle.sides[0].units[0];u.statuses.valor.until++;assert.throws(()=>validateSave(s),/宝物/);
+ const s=battle('liangzhou'),u=s.battle.sides[0].units[0];u.statuses.camp.until++;assert.throws(()=>validateSave(s),/宝物/);
  const c=newCampaign(7);c.campaign.treasures.items.push({...c.campaign.treasures.items[0]});assert.throws(()=>restore(c),/宝物/);
 });
 test('domestic discovery commits the one turn roll and shared 30 day interval without rerolls',()=>{

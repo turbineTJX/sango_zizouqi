@@ -1,6 +1,5 @@
 import {cityInformation,planningRestriction} from './information-display.mjs';
 import {intelligenceWorld,cityVisible} from './strategic-vision.mjs';
-import {cityMilitary} from './domestic.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {armyInfoCounts,armySupplyInfo} from './army-details.mjs';
 import {mapNode} from './road-network.mjs';
@@ -58,7 +57,7 @@ function cityCommandMenu(s,city,menu){
  if(group==='military')choices=command('draft','编制')+command('expedition','出征');
  else if(group==='personnel')choices=action('campaign-city-personnel','武将',`data-town="${id}"`)+command('transfer','调任')+command('governor','太守');
  else choices=(own?action('city-domestic','委任',`data-town="${id}"`)+action('map-city-commands','军事','data-group="military"')+action('map-city-commands','人事','data-group="personnel"'):'')+action('campaign-info-detail','详情',`data-kind="city" data-id="${id}" aria-label="城市情报"`);
- const intel=cityInformation(s,city.id),military=intel.data?cityMilitary(s,city):null,durability=gateDurability(city);
+ const intel=cityInformation(s,city.id),military=intel.military,durability=gateDurability(city);
  const body=`<p class="map-object-meta">${esc(intel.state==='unknown'?'未知':FACTIONS[city.owner]?.name)}${intel.state==='stale'?' · '+esc(intel.label):''}</p>`+(intel.data?stats([['现役兵',fmt(military.troops)],['预备兵',fmt(city.manpower)],['伤兵',fmt(military.wounded)],['金',fmt(city.gold)],['粮草',fmt(city.grain)],['城防耐久',`${fmt(durability.hp)} / ${fmt(durability.maxHp)}`]]):'');
  const hint=!visible&&intel.data?'兵力不含主将外出留城兵':group&&!enabled?planningRestriction(s):'';
  return selectionCard(city,menu,body,choices,{group,hint});

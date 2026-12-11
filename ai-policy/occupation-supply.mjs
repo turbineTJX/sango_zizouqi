@@ -6,6 +6,16 @@ import {cityBaseIncome} from '../economy.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
 import {forecastRouteSupply as forecastOutbound,forecastCoordinatedSupply as forecastOutboundColumns} from './occupation-route-supply.mjs';
 
+// Only a successful occupation can release these stores. Route funding is
+// settled separately from current baggage and friendly warehouses.
+export function canProvisionOccupation(s,faction,target,use,intelligence,day){
+ const fresh=intelligence.known&&intelligence.observedDay!==null&&day-intelligence.observedDay<=R.recovery.freshIntelligenceDays;
+ if(!fresh||!target)return false;
+ const retained=cityCaptureResources(target).retained.grain;
+ const production=Math.floor(cityBaseIncome(intelligenceWorld(s,faction),target).grain*R.recovery.horizonDays/10*.25);
+ return retained+production>=use*R.recovery.horizonDays;
+}
+
 // First check the independent home-funded round trip. If that is impossible,
 // a known provisioned objective may support an occupation operation instead.
 // Real current depots must cover approach, estimated siege AND a full extra
@@ -18,15 +28,9 @@ export function occupationSupply(s,{force,path,target,columns,approachDays,siege
   :(round?forecastRouteSupply:forecastOutbound)(s,force,path,days,{attack:true});
  const full=forecast(roundDays,true);
  if(full.feasible)return {supply:full,days:roundDays,conditional:false};
- const fresh=intelligence.known&&intelligence.observedDay!==null&&day-intelligence.observedDay<=R.recovery.freshIntelligenceDays;
  const use=foodConsumption(force.units.reduce((n,u)=>n+u.troops,0),force.units.reduce((n,u)=>n+u.wounded,0));
- // This branch is explicitly conditional on capturing the city: use the
- // common occupation loss once. Utility discounts are not a second physical
- // destruction of the same food. Departure still cannot draw any of it.
- const retained=fresh?cityCaptureResources(target).retained.grain:0;
  const days=approachDays+siegeDays+R.tempo.executionBufferDays;
- const production=fresh?Math.floor(cityBaseIncome(intelligenceWorld(s,force.faction),target).grain*R.recovery.horizonDays/10*.25):0;
- if(days>=roundDays||retained+production<use*R.recovery.horizonDays)return {supply:full,days:roundDays,conditional:false};
+ if(days>=roundDays||!canProvisionOccupation(s,force.faction,target,use,intelligence,day))return {supply:full,days:roundDays,conditional:false};
  const outbound=forecast(days,false);
  return outbound.feasible?{supply:outbound,days,conditional:true}:{supply:full,days:roundDays,conditional:false};
 }

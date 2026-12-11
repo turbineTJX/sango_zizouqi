@@ -1,4 +1,5 @@
 import {DIRECTIONS,DIRECTION_STATS} from '../domestic-designs.mjs';
+import {setBuildingLevel} from './building-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign} from './helpers/auto-domestic-campaign.mjs';
@@ -27,7 +28,7 @@ test('helper effectiveness and recommendation ignore secondary stats for all fiv
  for(const [key,def] of Object.entries(ACTIONS)){
   const direction=def.direction;
   c.domestic.cooldowns=Object.fromEntries(Object.keys(ACTIONS).filter(k=>k!==key).map(k=>[k,10000]));
-  c.drill=1;c.walls=1;c.clinic=1;c.grain=10000;
+  setBuildingLevel(c,'drill',1);c.walls=1;setBuildingLevel(c,'clinic',1);c.grain=10000;
   Object.assign(u,Object.fromEntries(stats.map(k=>[k,60])));Object.assign(helper,Object.fromEntries(stats.map(k=>[k,60])));
   const p={task:'domestic',city:c.id,direction},before=officerRecommendation(s,u,p),choices=actionCandidates(s,{cityId:c.id,direction,officerId:u.id,lastKey:null,failures:0}),coop=cooperationProfile(s,u,helper,def);
   for(const key of stats.filter(k=>k!==def.stat)){u[key]=95;helper[key]=95;}

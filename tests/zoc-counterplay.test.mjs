@@ -10,19 +10,19 @@ import {holdsLine,interceptorsAt,zocCells} from '../engagement.mjs';
 import {primeTactic} from './helpers/prime-tactic.mjs';
 import {syncFixtureLearning} from './helpers/learn-tactics.mjs';
 
-function scene(skill='harass'){
+function scene(skill='harass',frontType='spear'){
  const type='cavalry',supportId=tacticHolder(skill,type),chargerId=tacticHolder('gallop','cavalry',[supportId]);
  const entry=(id,type)=>({id,type,troops:3000,level:1,retreatAt:null});
  const enemyId=tacticHolder('rally','archer',[supportId,chargerId]);
- const state=createScenario('custom-battle',1,20,null,{seed:1,terrain:'land',ownTeam:[entry(supportId,type),entry(chargerId,'cavalry')],enemyTeam:[entry('cao','spear'),entry(enemyId,'archer')],enemyTeamRoles:{leader:'cao',advisor:enemyId}});
+ const state=createScenario('custom-battle',1,20,null,{seed:1,terrain:'land',ownTeam:[entry(supportId,type),entry(chargerId,'cavalry')],enemyTeam:[entry('cao',frontType),entry(enemyId,'archer')],enemyTeamRoles:{leader:'cao',advisor:enemyId}});
  const b=state.battle;lockDeployment(b);const [support,charger]=b.sides[0].units,[front,rear]=b.sides[1].units;
  Object.assign(support,{x:3,y:3});Object.assign(charger,{x:4,y:3});Object.assign(front,{x:5,y:3});Object.assign(rear,{x:7,y:3});
  for(const u of [support,charger,front,rear]){u.cooldown=999;u.intent=0;u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));u.statuses={phalanx:{until:999}};}
  return {state,b,support,charger,front,rear};
 }
 
-test('real gallop bypasses live ZOC without removing enemy coverage and expires',()=>{
-  const {b,charger,front,rear}=scene();primeTactic(charger,'gallop');
+test('real gallop bypasses ordinary halberd ZOC without removing enemy coverage and expires',()=>{
+  const {b,charger,front,rear}=scene('harass','halberd');primeTactic(charger,'gallop');
   assert.equal(routeTo(b,charger,rear,3),null);stepBattle(b);
   assert.equal(charger.tacticCasts.gallop,1);assert.ok(hasStatus(b,charger,'phase'));
   assert.ok(holdsLine(b,front));assert.ok(zocCells(b).some(c=>c.counts[1]));
@@ -53,11 +53,11 @@ test('overlapping interception remains after harass disables one owner',()=>{
   stepBattle(b);assert.equal(interceptorsAt(b,charger).length,1);
 });
 
-test('basic fire prefers a ranged enemy within range over a closer front',()=>{
+test('basic fire prioritizes a nearer front even with the rear in range',()=>{
   const {b,support,front,rear}=scene();Object.assign(support,{type:'archer',cooldown:0});
   stepBattle(b);
-  assert.ok(b.effects.some(e=>e.from===support.id&&e.to===rear.id&&!e.skill&&e.damage>0));
-  assert.ok(!b.effects.some(e=>e.from===support.id&&e.to===front.id&&!e.skill&&e.damage>0));
+  assert.ok(b.effects.some(e=>e.from===support.id&&e.to===front.id&&!e.skill&&e.damage>0));
+  assert.ok(!b.effects.some(e=>e.from===support.id&&e.to===rear.id&&!e.skill&&e.damage>0));
 });
 
 test('out-of-range rear does not displace an attackable front',()=>{
@@ -70,11 +70,11 @@ test('real Wei Wu command restores interception without waiting for disruption e
  b.enemyCommand.commandProgress=COMMAND_RESOURCE.capacity;assert.equal(issueCommand(b,'cao-wuchao',null,1),null);assert.equal(hasStatus(b,front,'disrupted'),false);assert.ok(holdsLine(b,front));
 });
 
-test('focus command overrides ranged priority and ordinary melee remains pinned',()=>{
+test('focus can send a ranged attack past the nearest target while ordinary melee remains pinned',()=>{
   {
-    const {b,support,front}=scene();Object.assign(support,{type:'archer',cooldown:0});
-    Object.assign(b.sides[0],{focus:front.id,focusUntil:99});stepBattle(b);
-    assert.ok(b.effects.some(e=>e.from===support.id&&e.to===front.id&&!e.skill&&e.damage>0));
+    const {b,support,rear}=scene();Object.assign(support,{type:'archer',cooldown:0});
+    Object.assign(b.sides[0],{focus:rear.id,focusUntil:99});stepBattle(b);
+    assert.ok(b.effects.some(e=>e.from===support.id&&e.to===rear.id&&!e.skill&&e.damage>0));
   }
   {
     const {b,charger,front,rear}=scene();Object.assign(rear,{x:4,y:4});charger.cooldown=0;

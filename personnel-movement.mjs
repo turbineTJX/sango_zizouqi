@@ -1,9 +1,10 @@
 import {plannedGrain} from './strategic-intent.mjs';
 import {admitCityWounded} from './city-wounded.mjs';
 import {armyStrategicTrait,hasStrategicTrait} from './strategic-traits.mjs';
-import {redirectRetreat} from './strategic-retreat.mjs';
+import {nearestTransportCity,redirectRetreat} from './strategic-retreat.mjs';
 import {rallyWithdrawn} from './army-rally.mjs';
 import {TACTICS} from './engine.mjs';
+import {appendActivityNode} from './activity-nodes.mjs';
 import {addCityGold} from './city-resources.mjs';
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
@@ -55,7 +56,14 @@ export function remainingPersonnelDays(s,o){
 function updatePersonnelETA(s,o){o.remainingDays=Math.max(1,personnelRouteDays(s,o,o.journey.route,{progress:o.journey.progress}));}
 function handoffGrain(s,o,traffic,t0=0,t1=1){
  if(!o.cargo?.grain||o.journey.progress!==0||transportEnemy(s,o,o.location,0,0,t0,t1,traffic))return;
- for(const a of s.armies.filter(a=>a.faction===o.faction&&!a.disbanded&&!a.travel&&a.location===o.location&&armyStrategicTrait(a,'receiveGrain')&&!s.campaign.battles.some(r=>!r.settled&&r.armyIds.includes(a.id))).sort((a,b)=>a.id.localeCompare(b.id))){const n=Math.max(0,Math.min(o.cargo.grain,a.supplyCapacity-a.supply));a.supply+=n;o.cargo.grain-=n;}
+ const recipients=[];
+ for(const a of s.armies.filter(a=>a.faction===o.faction&&!a.disbanded&&!a.travel&&a.location===o.location&&armyStrategicTrait(a,'receiveGrain')&&!s.campaign.battles.some(r=>!r.settled&&r.armyIds.includes(a.id))).sort((a,b)=>a.id.localeCompare(b.id))){
+  const n=Math.max(0,Math.min(o.cargo.grain,a.supplyCapacity-a.supply));if(!n)continue;
+  a.supply+=n;o.cargo.grain-=n;
+  if(o.faction===playerFaction(s))recipients.push(`${a.name}收到 ${n} 粮`);
+  if(!o.cargo.grain)break;
+ }
+ if(recipients.length)appendActivityNode(s,{sourceId:`grain-handoff:${o.unit.id}:${s.campaign.activity?.nextSequence}`,category:'personnel',phase:'GRAIN_HANDOFF',faction:o.faction,officerId:o.unit.id,siteId:o.location,text:`${o.unit.name}运输队在${town(s,o.location).name}交粮，${recipients.join('、')}，车上余粮 ${o.cargo.grain}。`});
 }
 // Position uses the same normalized road distance as army map projections.
 export function transportProxy(s,o){
@@ -64,24 +72,43 @@ export function transportProxy(s,o){
   travel:to?{from:o.location,to,road:'main',progress:roadDistance(s,o.location,to)*o.journey.progress/cost}:null,
   transport:o,task:o.journey?.blocked||(o.retreating?'撤离':'运输')};
 }
+const waitingForTransportCity='无可达己方收货城，原地等候';
+function redirectTransport(s,o){
+ const j=o.journey;
+ if(town(s,o.destination)?.owner===o.faction&&(!o.relayDestination||town(s,o.relayDestination)?.owner===o.faction)&&j.blocked!==waitingForTransportCity)return true;
+ const next=j.route[0],edge=next&&j.progress>0?{from:o.location,to:next,fraction:j.progress/roadCost(s,o.location,next)}:null;
+ const best=nearestTransportCity(s,o.faction,o.location,edge);
+ delete o.relayDestination;delete o.relayRoute;delete o.convoyCycle;
+ j.transport=true;
+ if(!best){j.blocked=waitingForTransportCity;o.remainingDays=1;return false;}
+ o.destination=best.id;o.location=best.path.location;
+ Object.assign(j,{route:best.path.route,progress:best.path.progress,blocked:''});
+ if(o.faction===playerFaction(s))s.campaign.lastNotice=`${o.unit.name}运输改道至${town(s,best.id).name}。`;
+ return true;
+}
 export function advancePersonnel(s,o,traffic=[],dayFraction=1){
  if(!o.destination&&!o.retreating)return false;
- if(o.returningHome&&town(s,o.destination)?.owner!==o.faction){
-  const next=o.journey.route[0],edge=next?{from:o.location,to:next,fraction:o.journey.progress/roadCost(s,o.location,next)}:null;
-  s.campaign.idle=s.campaign.idle.filter(x=>x!==o);sendOfficerHome(s,o.unit,o.faction,o.location,{edge,reason:'原归城失守，改道返城'});return false;
- }
- if(o.retreating&&!redirectRetreat(s,o)){
+ const hasDestination=o.retreating?redirectRetreat(s,o):!isTransport(o)||redirectTransport(s,o);
+ if(!hasDestination){
   const next=o.journey.route[0]||o.location,p=next===o.location?0:o.journey.progress/roadCost(s,o.location,next);
   const hit=transportEnemy(s,o,next,p,p,0,dayFraction,traffic);
   if(hit)loseTransport(s,o,hit,next,p);else delete o.retreatOrigin;
   return false;
  }
- if(isTransport(o)&&!o.journey.route.length){const enemy=s.armies.find(a=>!a.disbanded&&a.faction!==o.faction&&!a.travel&&a.location===o.location&&a.units.some(u=>u.troops>0)),owner=town(s,o.location).owner;
-  if(enemy||owner!==o.faction&&!(o.retreating&&isJunction(s,o.location))){loseTransport(s,o,{faction:enemy?.faction||owner},o.location,0);return false;}}
+ if(isTransport(o)&&!o.journey.route.length){
+  const hit=transportEnemy(s,o,o.location,0,0,0,dayFraction,traffic);
+  if(hit){loseTransport(s,o,hit,o.location,0);return false;}
+ }
  const j=o.journey; j.blocked='';
  handoffGrain(s,o,traffic,0,dayFraction);
 
- if(town(s,o.destination).owner!==o.faction&&!isTransport(o)){const edge=j.route.length?{from:o.location,to:j.route[0],fraction:j.progress/roadCost(s,o.location,j.route[0])}:null;s.campaign.idle=s.campaign.idle.filter(x=>x!==o);sendOfficerHome(s,o.unit,o.faction,o.location,{edge,reason:o.movementReason||'改道返城'});return false;}
+ if(!isTransport(o)&&town(s,o.destination)?.owner!==o.faction){
+  const next=j.route[0],edge=next?{from:o.location,to:next,fraction:j.progress/roadCost(s,o.location,next)}:null;
+  const reason=o.returningHome?'原归城失守，改道返城':o.movementReason||'改道返城';
+  s.campaign.idle=s.campaign.idle.filter(x=>x!==o);
+  sendOfficerHome(s,o.unit,o.faction,o.location,{edge,reason,transferOrigin:o.transferOrigin});
+  return false;
+ }
  if(!j.route.length&&o.location!==o.destination)startPersonnelJourney(s,o,o.returningHome?findCampaignRoute(s,o.location,o.destination):null);
  const move=o.journey;
  const convoy=isTransport(o),speed=currentPersonnelSpeed(s,o);let budget=speed*dayFraction;
@@ -120,6 +147,7 @@ export function advancePersonnel(s,o,traffic=[],dayFraction=1){
   if(o.convoyCycle&&--o.convoyCycle.remaining>0){const plan=o.convoyCycle,route=plan.route?[...plan.route].reverse().slice(1):findCampaignRoute(s,o.location,plan.source,o.faction);if(town(s,plan.source)?.owner===o.faction&&route&&validMapRoute(s,o.location,plan.source,route,o.faction,'trade')&&!threatenedTransportRoute(intelligenceWorld(s,o.faction),o.location,route,o.faction)){delete o.meritTransport;o.destination=plan.source;plan.leg='return';startPersonnelJourney(s,o,route);return false;}}
   delete o.convoyCycle;
   o.destination=null;o.remainingDays=0;o.unit.homeCity=c.id;delete o.journey;delete o.cargo;delete o.retreating;delete o.retreatOrigin;delete o.retreatFormation;delete o.returningHome;
+  delete o.transferOrigin;
   delete o.meritTransport;
   if(o.unit.troops>0||o.unit.wounded>0){c.units.push(o.unit);s.campaign.idle=s.campaign.idle.filter(x=>x!==o);}
   settleMeritCapacity(s);
@@ -132,10 +160,15 @@ function loseTransport(s,o,hit,next,from){
  const fraction=hit.fraction??from;
  if(o.meritTransport){const m=o.meritTransport;transportMerit(s,o.unit,o.faction,m.source,m.target,{...o.cargo,manpower:(o.cargo?.manpower||0)+o.unit.troops+o.unit.wounded},{sourceId:m.id+':loss',failed:true,reason:'运输遇敌损失'});}
  personnelEvent(s,`transport-loss:${o.unit.id}:${s.campaign.day}`,'TRANSPORT_LOST',o.unit,`${o.unit.name}${o.retreating?'撤离队':'运输队'}遭遇敌军，部队、伤兵及物资全部损失。`);
- resolveOfficerLoss(s,{unit:o.unit,faction:o.faction,location:o.location,enemy:hit.faction,eventId:`transport-fate:${o.unit.id}:${s.campaign.day}`,edge:next!==o.location?{from:o.location,to:next,fraction}:null,reason:o.retreating?'撤离队遇敌':'运输队遇敌',context:'transport'});
+ resolveOfficerLoss(s,{unit:o.unit,faction:o.faction,location:o.location,enemy:hit.faction,eventId:`transport-fate:${o.unit.id}:${s.campaign.day}`,edge:next!==o.location?{from:o.location,to:next,fraction}:null,reason:o.retreating?'撤离队遇敌':'运输队遇敌',context:'transport',transferOrigin:o.transferOrigin});
 }
 export function validatePersonnelJourney(s,o){
  const fail=ok=>{if(!ok)throw new Error('人才移动或运输存档无效');};
+ if(o.cargo&&!o.retreating||o.transferOrigin!==undefined){
+  fail(!!o.destination&&!o.retreating&&(o.cargo||o.returningHome)&&s.cities.some(c=>c.id===o.transferOrigin));
+  if(o.convoyCycle)fail(o.convoyCycle.source===o.transferOrigin);
+  if(o.meritTransport)fail(o.meritTransport.source===o.transferOrigin);
+ }
  if(o.returningHome!==undefined)fail(o.returningHome===true&&!!o.destination&&!o.retreating&&!o.cargo&&!o.unit.troops);
  if(o.meritTransport){const m=o.meritTransport;fail(!!o.destination&&!o.retreating&&typeof m.id==='string'&&m.id.startsWith('transport:')&&town(s,m.source)&&town(s,m.target)&&m.source!==m.target&&typeof m.troopsCredited==='boolean');}
  if(o.convoyCycle){const p=o.convoyCycle;fail(hasStrategicTrait(o.unit,'cycleCargo')&&!o.unit.troops&&!o.unit.wounded&&!!o.cargo&&!!o.destination&&['out','return'].includes(p.leg)&&town(s,p.source)&&town(s,p.target)&&p.source!==p.target&&Number.isSafeInteger(p.batch)&&p.batch>0&&Number.isInteger(p.remaining)&&p.remaining>0&&p.remaining<=5&&o.destination===(p.leg==='out'?p.target:p.source)&&o.cargo.manpower===0&&o.cargo.grain<=p.batch);}
@@ -167,7 +200,7 @@ export function transportEnemy(s,o,next,p0,p1,t0,t1,traffic=[]){
   }
   if(!e.edge){if(e.location===from&&p0===0)hits.push({faction:e.faction,time:t0,fraction:0});if(e.location===next&&p1>=1)hits.push({faction:e.faction,time:t1,fraction:1});continue;}
   const x=e.edge;
-  if(from===next&&p0===0&&p1===0&&x.to===from&&x.p1>=1&&x.until<=t1){hits.push({faction:e.faction,time:Math.max(t0,x.until),fraction:0});continue;}
+  if(p0===0&&p1===0&&x.to===from&&x.p1>=1&&x.until<=t1){hits.push({faction:e.faction,time:Math.max(t0,x.until),fraction:0});continue;}
   // A convoy can meet a force arriving from a different branch at their shared junction.
   if(x.p1>=1){
    if(x.to===next&&p1>=1&&t1>=x.until)hits.push({faction:e.faction,time:t1,fraction:1});

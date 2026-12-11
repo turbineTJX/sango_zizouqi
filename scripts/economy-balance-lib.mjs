@@ -1,12 +1,11 @@
 import {resourceRecipe} from './resource-recipe.mjs';
 import {BUILDING_DESIGNS} from '../data/design/buildings.mjs';
-import {completeTechnologyBuilding} from '../building-durability.mjs';
+import {completeTechnologyBuilding,initializeBuildingDurability} from '../building-durability.mjs';
 import {newCampaign,settleCityEconomy} from './automatic-domestic-campaign.mjs';
 import {makeOfficer} from '../engine.mjs';
 import {initializeTalent} from '../talent-lifecycle.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay} from '../domestic.mjs';
 import {resourceValue,cityBaseIncome,cityWorkLimit} from '../economy.mjs';
-import {trainingRate} from '../troop-training.mjs';
 import {addCityGold} from '../talent-core.mjs';
 import {officerSalary} from '../officer-salaries.mjs';
 
@@ -20,7 +19,7 @@ export function directWorkTrial(seed,ability,key,{patientType='spear',cityId='xu
  for(const town of s.cities){town.units=[];town.governor=null;}
  initializeTalent(s);c.granary=5;if(prepareCity)prepareCity(s,c);else {c.farm=6;c.commerce=6;c.barracks=6;}c.grain=8000;c.manpower=0;addCityGold(s,c,10000-c.gold);
  let patient=null;
- if(ACTIONS[key].kind==='heal'){patient=makeOfficer('person-716',0,0,1);resourceRecipe(patient,patientType);patient.leadership=100;patient.wounded=5000;patient.homeCity=c.id;c.units=[patient];c.clinic=1;initializeTalent(s);}
+ if(ACTIONS[key].kind==='heal'){patient=makeOfficer('person-716',0,0,1);resourceRecipe(patient,patientType);patient.leadership=100;patient.wounded=5000;patient.homeCity=c.id;c.units=[patient];c.clinic=1;initializeBuildingDurability(c);initializeTalent(s);}
  if(key==='buy')c.grain=0;
  for(const [id,def] of Object.entries(ACTIONS))if(def.direction===ACTIONS[key].direction&&id!==key)c.domestic.cooldowns[id]=10000;
  const before={gold:c.gold,grain:c.grain,manpower:c.manpower};
@@ -28,14 +27,13 @@ export function directWorkTrial(seed,ability,key,{patientType='spear',cityId='xu
  beginDomesticTurn(s);const a=assignmentFor(s,u.id);if(a.action?.key!==key)throw Error('Command did not start: '+key);
  for(let i=0;i<ACTIONS[key].days;i++){finishDomesticDay(s);s.campaign.day++;}
  const delta={gold:c.gold-before.gold,grain:c.grain-before.grain,manpower:c.manpower-before.manpower};
- const healed=patient?5000-patient.wounded:0;
  const event=s.campaign.domestic.events.find(e=>e.result.factor!==undefined);
  if(!event||a.action)throw Error('Command did not finish: '+key);
+ const healed=patient?event.result.actual:0;
  beginDomesticTurn(s);const sameTurnRestarted=!!a.action;
- // Reference cost of forming the restored troop count; this is not minted
- // inventory or guaranteed savings from every subsequent player decision.
- const avoidedReplacement={manpower:healed,grain:0,gold:healed*(patient?trainingRate(patient):0)};
- return {seed,ability,key,delta,healed,avoidedReplacement,activeDays:ACTIONS[key].days,cycleDays:Math.ceil(ACTIONS[key].days/10)*10,sameTurnRestarted,value:resourceValue(delta)+resourceValue(avoidedReplacement),factor:event.result.factor};
+ // Hospital discharge already credits the reserve delta. Equipping those
+ // soldiers is a separate paid decision, whatever their original troop type.
+ return {seed,ability,key,delta,healed,activeDays:ACTIONS[key].days,cycleDays:Math.ceil(ACTIONS[key].days/10)*10,sameTurnRestarted,value:resourceValue(delta),factor:event.result.factor};
 }
 export function compareEconomicWork(seeds){
  return [30,60,90].map(ability=>{

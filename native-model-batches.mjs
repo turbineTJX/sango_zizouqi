@@ -6,7 +6,7 @@ const visible=node=>{for(let p=node;p;p=p.parent)if(!p.visible)return false;retu
 // hierarchy for poses, body anchors and hit testing. Flashing/fading actors and
 // transparent parts keep their original materials and ordinary draw path.
 export class NativeModelBatches {
- constructor(scene){this.scene=scene;this.enabled=true;this.nodes=new WeakMap();this.batches=new Map();this.geometryKeys=new WeakMap();this.geometries=new Map();}
+ constructor(scene){this.scene=scene;this.enabled=true;this.nodes=new WeakMap();this.batches=new Map();this.geometryKeys=new WeakMap();this.geometries=new Map();this.frustum=new T.Frustum();this.projectionView=new T.Matrix4();}
  async prepare(model,stopped=()=>false){
   const geometries=new Set();model.traverse(node=>{if(node.isMesh)geometries.add(node.geometry);});
   let start=performance.now();for(const geometry of geometries){if(stopped())return;this.geometryKey(geometry);if(performance.now()-start>4){await new Promise(resolve=>setTimeout(resolve,0));start=performance.now();}}
@@ -21,8 +21,13 @@ export class NativeModelBatches {
   let match=list.find(equal);if(!match){match={id:geometry.uuid,arrays};list.push(match);}
   this.geometryKeys.set(geometry,match.id);return match.id;
  }
- update(objects){
+ update(objects,camera){
   const groups=new Map();
+  if(this.enabled&&camera){
+   camera.updateMatrixWorld();
+   this.projectionView.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   this.frustum.setFromProjectionMatrix(this.projectionView,camera.coordinateSystem,camera.reversedDepth);
+  }
   for(const obj of objects.values()){
    if(!obj.model?.userData.nativeTroop)continue;
    let nodes=this.nodes.get(obj);
@@ -31,8 +36,12 @@ export class NativeModelBatches {
    for(const {mesh,layers}of nodes){
     mesh.layers.mask=layers;
     if(!eligible||mesh.material.transparent||!visible(mesh))continue;
+    // Each articulated part uses its ordinary world-space bound at the edge of the board.
+    if(camera&&!mesh.layers.test(camera.layers))continue;
+    mesh.layers.disableAll();
+    if(camera&&mesh.frustumCulled&&!this.frustum.intersectsObject(mesh))continue;
     const key=this.geometryKey(mesh.geometry)+'|'+materialKey(mesh.material);
-    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(mesh);mesh.layers.set(1);
+    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(mesh);
    }
   }
   for(const [key,batch]of this.batches)if(!groups.has(key)){batch.mesh.count=0;batch.sources=[];}

@@ -2,7 +2,7 @@ import {remainingDaysText} from './number-rules.mjs';
 import {governorApprover} from './city-governance.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {DIRECTIONS,ACTIONS,TECHS,actionName} from './domestic.mjs';
+import {DIRECTIONS,ACTIONS,TECHS,actionName,recruitmentPlanText} from './domestic.mjs';
 import {buildingSiteName} from './metropolitan-areas.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,7 +21,7 @@ export function domesticWorkMarkup(s,{cityId=null}={}){
  const rows=cities.flatMap(c=>s.campaign.domestic.assignments.filter(a=>a.cityId===c.id).map(a=>{
   const x=a.action,p=a.proposal,pick=x||p?.pick,def=ACTIONS[pick?.key],site=x?.siteId||p?.siteId||c.id;
   const target=pick?.targetId&&(TECHS[pick.targetId]?.name||OFFICER_BY_ID[pick.targetId]?.name);
-  const work=pick?actionName(c,pick.key)+(target?' · '+target:''):a.waiting||'待命';
+  const work=pick?[actionName(c,pick.key),target,recruitmentPlanText(pick)].filter(Boolean).join(' · '):a.waiting||'待命';
   const costs=pick?`${fmt(pick.cost)} 金${x?"（已付）":"（待支用）"}${def.kind==='heal'?' · 完成时支用 200 粮':''}${pick.key==='sell'?' · 成交时支用 '+fmt(pick.amount)+' 粮':''}${pick.recruitMode==='replenish'?' · 预留 '+fmt(pick.amount)+' 预备兵':''}`:'—';
   const days=x?remainingDaysText(x.remaining)+' 天':p?fmt(p.days)+' 天':'—';
   const status=x?(x.paused?'暂停':'办理中'):p?'待裁决':'待命';

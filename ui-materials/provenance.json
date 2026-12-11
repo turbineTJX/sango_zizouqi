@@ -1,6 +1,6 @@
 {
   "createdOn": "2026-10-30",
-  "purpose": "Shared dialog artwork for the Sango interface; original generated assets inspired by classic Three Kingdoms game UI craftsmanship.",
+  "purpose": "Original artwork, terrain derivatives and shared dialog materials for the Sango interface.",
   "generator": "Built-in image_gen tool",
   "referenceImagesUsedAsInput": [],
   "assets": [
@@ -14,6 +14,36 @@
       "file": "ink-silk-panel.png",
       "role": "Quiet grey-blue ink and silk substrate; CSS glaze controls intensity and text contrast.",
       "originalGeneration": "exec-4c0594d4-afae-447f-9ae9-f98caacac3ac.png"
+    },
+    {
+      "file": "river-command.webp",
+      "role": "Title-screen painting. The game draws the title, seal and controls as live text.",
+      "originalGeneration": "exec-530405b9-8208-43a6-bf94-36845d22f78e.png",
+      "generator": "Built-in image_gen tool",
+      "prompt": "Use case: historical-scene. Original key art background for the full-screen title of a refined Chinese Three Kingdoms strategy game. Very wide landscape 16:9 composition. A luminous antique ivory silk handscroll, sweeping monumental Chinese shan shui mountains and broad river in mineral ink and muted malachite. Main subject on the RIGHT third: a single late Eastern Han mounted commander seen from behind in three-quarter profile, looking left into a deep winding river valley. The dark charcoal horse and windswept, long, faded cinnabar red cloak are the striking foreground silhouette; both must have beautiful anatomy and confident expressive brush drawing. A few tiny marching horsemen and a single slender banner on the lower right ridge, a distant Han walled settlement and exceptionally fine boats by the river for scale. Towering layered misty mountain forms in the middle distance; strong dry black brushwork and thoughtfully left empty silk in the sky and water. Asymmetric museum-quality Chinese painted landscape, finely controlled gongbi details with bold, suggestive free ink brushstrokes. Horizon high enough to show deep perspective, view from a mountain ledge. Deliberately keep the LEFT 38 percent bathed in pale parchment mist with very few markings to receive a dark title and menu in the application. Confine darkest tree and mountain silhouettes, horseman's head, and vermilion cloth to x=65–88%, y=27–82%. Warm luminous quiet, fine paper tooth, rich black brush contrast on the right, desaturated blue-green mineral washes and restrained red, atmospheric and majestic. Edge to edge painting, unframed. Absolutely no typography, seals, lettering, labels, logos, written characters, border, UI, or watermark. No fantastical armor or modern equipment."
+    },
+    {
+      "file": "battle-ground.webp",
+      "role": "Battlefield ground texture from the open earth in the project's plains painting.",
+      "source": "assets/town/han-terrain-plain.webp",
+      "generationRecord": "assets/town/terrain-generation.json"
+    },
+    {
+      "file": "battle-trees.webp",
+      "role": "Three tree cutouts from the plains painting, used for forest terrain.",
+      "source": "assets/town/han-terrain-plain.webp",
+      "generationRecord": "assets/town/terrain-generation.json"
+    },
+    {
+      "file": "battle-water.webp",
+      "role": "Tiling water surface from the central area of the project's river painting.",
+      "source": "assets/town/han-terrain-river.webp",
+      "generationRecord": "assets/town/terrain-generation.json"
+    },
+    {
+      "file": "selection-atlas.webp",
+      "role": "National scenario selection cartographic background. City positions, ownership and names are drawn live.",
+      "source": "Original summer terrain from ancient-atlas-terrain.mjs, rendered without text at 1200 by 1200, WebP quality 86."
     }
   ],
   "constraints": "No official game pixels, characters, branding or lettering are included. UI text remains live HTML. These files ship with code and must be available offline."

@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -11,7 +12,7 @@ page.on('pageerror',e=>errors.push(e.message));
 const action=x=>page.locator(`[data-action="${x}"]`),out='outputs/departure-priority-ui';
 await mkdir(out,{recursive:true});
 try{
- await page.addInitScript(save=>localStorage.setItem('sango-sovereign-v2',save),serializeCampaign(s));
+ await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(s));
  await page.goto((process.env.GAME_URL||'http://127.0.0.1:4173')+'/#strategy');
  const before=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  await page.locator('.city-directory-item[data-city="xuchang"]').click();

@@ -20,17 +20,18 @@ export function reliefMarkup(season='summer'){
  }
  ridges.sort((a,b)=>a.y-b.y);
  const html=`<defs>
- <linearGradient id="relief-light" x2=".8" y2="1"><stop stop-color="${winter?'#d4d6c5':'#bcb08c'}"/><stop offset=".48" stop-color="#9d987a"/><stop offset="1" stop-color="#8f9477" stop-opacity=".35"/></linearGradient>
- <linearGradient id="relief-dark" x2=".9" y2=".8"><stop stop-color="#89856b"/><stop offset="1" stop-color="#6c775e" stop-opacity=".25"/></linearGradient>
+ <linearGradient id="relief-light" x2=".45" y2="1"><stop stop-color="${winter?'#dfdfd1':'#c5c5a8'}"/><stop offset=".46" stop-color="#96a38c"/><stop offset="1" stop-color="#a2ac90" stop-opacity=".05"/></linearGradient>
+ <linearGradient id="relief-dark" x2=".25" y2="1"><stop stop-color="#627b70"/><stop offset=".55" stop-color="#788f7e" stop-opacity=".72"/><stop offset="1" stop-color="#91a58c" stop-opacity=".06"/></linearGradient>
  <radialGradient id="relief-foot"><stop stop-color="#727c5a" stop-opacity=".3"/><stop offset="1" stop-color="#8a8866" stop-opacity="0"/></radialGradient>
  </defs><g class="terrain-relief" pointer-events="none">
  ${MOUNTAINS.map(m=>`<path d="${polyline(m.points)}" stroke="#8b9372" stroke-opacity=".12" stroke-width="${m.width*2.3}" stroke-linecap="round" fill="none"/>`).join('')}
  ${ridges.map(({x,y,w,h,snow})=>{
   const strokes=Array.from({length:5},(_,i)=>{const t=(i+1)/7;return `<path d="M${-w*(1-t)} ${4-t*h*.55}Q${-w*(.55-t*.4)} ${-h*(.25+t*.45)} ${-w*.08} ${-h*(.6+t*.35)}"/>`;}).join('');
-  return `<g transform="translate(${x} ${y})"><ellipse cy="3" rx="${w*1.8}" ry="${w*.8}" fill="url(#relief-foot)"/>
+  const lean=round(16*Math.sin(x*.41+y*.17));
+  return `<g transform="translate(${x} ${y}) skewX(${lean})"><ellipse cy="3" rx="${w*1.8}" ry="${w*.8}" fill="url(#relief-foot)"/>
   <path d="M${-w*1.2} 6Q${-w*.8} ${-h*.18} ${-w*.48} ${-h*.48}C${-w*.22} ${-h*.57} ${-w*.2} ${-h*.96} 0 ${-h}Q${w*.22} ${-h*.98} ${w*.36} ${-h*.55}Q${w*.72} ${-h*.25} ${w*1.15} 6Q0 10 ${-w*1.2} 6" fill="url(#relief-light)"/>
   <path d="M0 ${-h}Q${w*.22} ${-h*.98} ${w*.36} ${-h*.55}Q${w*.72} ${-h*.25} ${w*1.15} 6Q${w*.3} 6 ${w*.14} 2Q${-w*.13} ${-h*.18} 0 ${-h}" fill="url(#relief-dark)"/>
-  <g fill="none" stroke="#ddd0ac" stroke-opacity=".28" stroke-width=".35">${strokes}</g>
+  <g fill="none" stroke="#62776b" stroke-opacity=".34" stroke-width=".23">${strokes}</g>
   <path d="M${w*.12} ${-h*.63}q${w*.08} ${h*.25} ${w*.3} ${h*.38}m${-w*.05} ${-h*.08}l${w*.17} ${h*.23}" fill="none" stroke="#667057" stroke-opacity=".3" stroke-width=".4"/>
   ${snow?`<path d="M${-w*.22} ${-h*.66}Q${-w*.1} ${-h} 0 ${-h}Q${w*.15} ${-h*.9} ${w*.22} ${-h*.67}L${w*.06} ${-h*.73} ${-w*.03} ${-h*.62}Z" fill="#e2e4d5" opacity=".8"/>`:''}</g>`;
  }).join('')}</g>`;

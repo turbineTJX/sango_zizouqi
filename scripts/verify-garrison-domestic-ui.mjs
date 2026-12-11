@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseCommandTarget} from './map-target-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -7,7 +8,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'
 const browser=await chromium.launch({channel:'msedge',headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],s=newCampaign(521200);
 const town='xuchang',armed=s.armies.find(a=>a.faction==='cao'&&a.location===town).units[1].id,idle=s.campaign.idle.find(o=>o.location===town).unit.id;
-await page.addInitScript(raw=>{if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);},serializeCampaign(s));
+await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);},serializeCampaign(s));
 page.on('pageerror',e=>errors.push(e.message));
 const out='outputs/garrison-domestic-ui';await mkdir(out,{recursive:true});
 const action=x=>page.locator(`[data-action="${x}"]`),saved=()=>page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));

@@ -1,3 +1,4 @@
+import {initializeBuildingDurability} from '../building-durability.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,findCampaignRoute,supplyConnection,armyBattle,campaignBattleSide,liveSoldiers,roadLength,CAMPAIGN,advanceCampaignStep} from '../strategic-campaign.mjs';
@@ -57,6 +58,13 @@ function originalSupply(s,a){
 test('optimized route queries retain costs, tie order, ownership and current road changes',()=>{
  const s=newCampaign(217,'guandu-200'),nodes=mapNodes(s),pairs=Array.from({length:16},(_,i)=>[nodes[i*11%nodes.length].id,nodes[(i*19+7)%nodes.length].id]);
  pairs.push(['xuchang','xuchang'],['xuchang','ye'],s.roads[0]);
+ withPlanningQueries(s,()=>{
+  const [from,to]=s.roads[0],expected=originalRoute(s,from,to,null,'auto');
+  findCampaignRoute(s,from,to).push('caller-selected-waypoint');
+  assert.deepEqual(findCampaignRoute(s,from,to),expected);
+  assert.deepEqual(findCampaignRoute(s,from,from),[]);
+  assert.equal(findCampaignRoute(s,'unknown-node',to),null);
+ });
  for(const faction of [null,'cao','yuan'])for(const policy of ['auto','main'])for(const [from,to]of pairs)assert.deepEqual(findCampaignRoute(s,from,to,faction,policy),originalRoute(s,from,to,faction,policy));
  const from=s.roads[0][0],to=s.roads[0][1];s.roads.splice(0,1);mapNode(s,'chenliu').owner='yuan';
  for(const faction of [null,'cao','yuan'])assert.deepEqual(findCampaignRoute(s,from,to,faction),originalRoute(s,from,to,faction,'auto'));
@@ -66,6 +74,7 @@ test('depot branch pruning preserves original equal-cost paths and road variants
  for(let seed=1;seed<=12;seed++){
   const s=newCampaign(seed,'guandu-200'),template=s.cities[0];s.armies=[];s.junctions=[];s.roadSegments={};
   s.cities=Array.from({length:8},(_,i)=>({...template,id:'tie-'+i,x:i,y:0,owner:'cao',grain:10000,granary:i%3,units:[]}));
+  for(const city of s.cities)initializeBuildingDurability(city);
   s.roads=[];let random=seed;const next=()=>((random=Math.imul(random,1664525)+1013904223>>>0)%5);
   for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(b===a+1||next()<2){const edge=[s.cities[a].id,s.cities[b].id];s.roads.push(edge);s.roadSegments[[...edge].sort().join(':')]={distance:1+next(),costFactor:1};}
   for(const city of s.cities){const army={id:'tie-army',faction:'cao',location:city.id,travel:null,units:[]};assert.deepEqual(supplyConnection(s,army),originalSupply(s,army),'seed '+seed+' target '+city.id);}
@@ -75,6 +84,7 @@ test('depot branch pruning preserves original equal-cost paths and road variants
 test('cached depot geometry respects each force treaty cap, detaches paths and expires before a treaty changes',()=>{
  const s=newCampaign(217,'guandu-200'),template=s.cities[0],unit=template.units[0]||s.cities.find(c=>c.units.length).units[0];s.armies=[];s.junctions=[];
  s.cities=['query-a','query-b','query-c'].map((id,i)=>({...template,id,x:i,y:0,owner:i===1?'cao':'yuan',grain:i===0?10000:0,units:[]}));
+ for(const city of s.cities)initializeBuildingDurability(city);
  s.roads=[['query-a','query-b'],['query-b','query-c']];s.roadSegments=Object.fromEntries(s.roads.map(e=>[[...e].sort().join(':'),{distance:10}]));
  const contract={id:'query-passage',status:'signed',clauses:[{kind:'militaryPass',status:'active',effectiveDay:1,untilDay:null,from:'cao',to:'yuan',troopCap:6000}]};s.campaign.diplomacy.contracts.push(contract);
  const force=troops=>({id:'query-army',faction:'yuan',location:'query-c',travel:null,units:[{...unit,troops}]}),small=force(4000),large=force(8000),expected=originalSupply(s,small);assert.ok(expected);assert.equal(originalSupply(s,large),null);

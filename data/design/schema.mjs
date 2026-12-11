@@ -1,7 +1,7 @@
 // Supported fields and implemented effect handlers; extend together with the engine.
 export const DESIGN_SCHEMA_VERSION=1;
 export const DESIGN_FIELDS={
-  treasures:['name','kind','bondId','bonus','category','description','status','steps','fraction','cap','totalFraction','totalCap'],
+  treasures:['name','kind','bondId','bonus','category','description','attribute','percent','status','steps','fraction','cap','totalFraction','totalCap'],
   "traits": [
     "diplomacy",
     "work",
@@ -96,6 +96,7 @@ export const DESIGN_FIELDS={
     "scope",
     "disciplineDuration",
     "baseStrength",
+    "woundedRecovery",
     "cost",
     "description",
     "duration",

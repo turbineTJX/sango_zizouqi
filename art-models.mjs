@@ -128,7 +128,7 @@ export class ModelLayer {
    }
   }
   this.board.classList.toggle('has-gate-model',this.objects.has('gate'));
-  this.scene.updateMatrixWorld(true);this.batches?.update(this.objects);
+  this.scene.updateMatrixWorld(true);this.batches?.update(this.objects,this.camera);
   this.renderer.render(this.scene,this.camera);
  }
  destroy(){this.dead=true;this.resize?.disconnect();this.batches?.destroy();for(const promise of this.cache.values())promise.then(obj=>{if(obj)dispose(obj);});for(const obj of this.objects.values())obj.flashMaterials?.forEach(f=>f.material.dispose());this.objects.clear();this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();}

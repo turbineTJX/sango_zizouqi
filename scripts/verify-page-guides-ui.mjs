@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -33,10 +34,10 @@ async function expectSpotlight(page,selector){
 async function pageFor({unseen=Object.keys(PAGE_GUIDES),save=null,key='sango-sovereign-v2',viewport={width:1440,height:1000}}={}){
  const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage();currentPage=page;
  page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(({preferences,key,save})=>{if(!localStorage.getItem('sango-page-guides-v1'))localStorage.setItem('sango-page-guides-v1',JSON.stringify(preferences));if(save&&!localStorage.getItem(key))localStorage.setItem(key,save);},{preferences:{version:1,enabled:true,seen:Object.keys(PAGE_GUIDES).filter(id=>!unseen.includes(id))},key,save});
+ await addSaveFixture(context, ({preferences,key,save}, seedSave)=>{if(!localStorage.getItem('sango-page-guides-v1'))localStorage.setItem('sango-page-guides-v1',JSON.stringify(preferences));if(save)seedSave(key,save);},{preferences:{version:1,enabled:true,seen:Object.keys(PAGE_GUIDES).filter(id=>!unseen.includes(id))},key,save});
  return page;
 }
-const saved=(page,key='sango-sovereign-v2')=>page.evaluate(async key=>{const {AUTOMATIC_KEYS,readSavedGame}=await import('/save-storage.mjs');return AUTOMATIC_KEYS.includes(key)||key.startsWith('sango-manual-save-v1:')?readSavedGame(key):localStorage.getItem(key);},key);
+const saved=(page,key='sango-sovereign-v2')=>page.evaluate(async key=>{const {isSaveKey,readSavedGame}=await import('/save-storage.mjs');return isSaveKey(key)?readSavedGame(key):localStorage.getItem(key);},key);
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Server exited '+code)));});
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});

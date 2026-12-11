@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -23,8 +24,8 @@ try{
  for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:844,height:390}]]){
   const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
-  await page.addInitScript(raw=>{
-   localStorage.setItem('sango-historical-battle-v1',raw);
+  await addSaveFixture(page, (raw, seedSave)=>{
+   seedSave('sango-historical-battle-v1',raw);
    localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
    localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
   },JSON.stringify(state));

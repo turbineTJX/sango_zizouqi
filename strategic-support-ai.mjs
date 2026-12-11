@@ -1,7 +1,7 @@
 import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {frontlineMissions,closeFrontlineMission,withFactionTask} from './ai-policy/faction-coordination.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
-import {macroDefenseGuardObjectives} from './ai-policy/macro-defense.mjs';
+import {macroDefenseGuardObjectives,macroDefenseThreats} from './ai-policy/macro-defense.mjs';
 import {STRATEGIC_SUPPORT_RULES as R} from './data/design/strategic-support-rules.mjs';
 import {armySupplyCapacity} from './army-supply.mjs';
 import {intelligenceWorld,cityObservation} from './strategic-vision.mjs';
@@ -16,6 +16,7 @@ import {chosenRoad,roadCost} from './strategic-movement.mjs';
 import {canEquip,equipmentTypes,equipmentCost} from './troop-equipment.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
+import {isTransport} from './personnel-movement.mjs';
 
 const food=units=>units.reduce((n,u)=>n+u.troops/100+u.wounded/200,0);
 const inBattle=(s,a)=>s.campaign.battles.some(r=>!r.settled&&r.armyIds.includes(a.id));
@@ -104,6 +105,21 @@ function releasableSupportPlan(s,faction,q,availableUnits){
  }
  return null;
 }
+
+// A light reinforcement travels on the personnel roster. On arrival an
+// unformed officer stays there until a funded muster moves them into city.units.
+function cityReliefPersonnel(s,q){
+ const city=s.cities.find(c=>c.id===q.target&&c.owner===q.faction);
+ if(!city)return [];
+ const siege=s.campaign.battles.some(b=>b.kind==='siege'&&!b.settled&&b.cityId===city.id);
+ if(!siege&&!macroDefenseThreats(s,city).length)return [];
+ const residents=city.units.filter(u=>!u.mission&&!u.scouting).map(u=>u.id);
+ const travelers=s.campaign.idle.filter(o=>o.faction===q.faction&&!o.retreating&&!o.returningHome&&!o.unit.mission&&!o.unit.scouting
+  &&(o.destination===city.id&&o.journey&&!isTransport(o)||!o.destination&&o.location===city.id)).map(o=>o.unit.id);
+ const eligible=new Set([...residents,...travelers]);
+ return q.officerIds.filter(id=>eligible.has(id));
+}
+
 function policy_planStrategicSupport(s,faction,{availableUnits,commandUnits,retreatArmy,cancelPlan},released=false){
  if(!isAITurnStart(s))return;
  const ai=s.campaign.ai,day=s.campaign.day,objectives=strategicSupportObjectives(s,faction),byKey=new Map(objectives.map(q=>[key(q),q]));
@@ -113,9 +129,10 @@ function policy_planStrategicSupport(s,faction,{availableUnits,commandUnits,retr
   if(cityObservation(s,a.target,faction)?.owner!==faction&&!ai.supports.some(q=>q.kind==='city-relief'&&q.officerIds.some(id=>a.units.some(u=>u.id===id))))retreatArmy(s,a,'增援目标已失守，本旬结束增援并沿道路撤回');
  for(const q of [...ai.supports].filter(q=>q.faction===faction)){
   const armies=s.armies.filter(a=>a.faction===faction&&a.units.some(u=>q.officerIds.includes(u.id))),waiting=s.campaign.domestic.orders.filter(o=>o.kind==='expedition'&&o.faction===faction&&o.officerIds.some(id=>q.officerIds.includes(id)));
-  const present=new Set([...armies.flatMap(a=>a.units.map(u=>u.id)),...waiting.flatMap(o=>o.officerIds)]);q.officerIds=q.officerIds.filter(id=>present.has(id));
-  if(byKey.has(key(q)))q.lastNeededDay=day;
   const cityRelief=q.kind==='city-relief',lost=cityRelief&&cityObservation(s,q.target,faction)?.owner!==faction;
+  const personnel=new Set(cityRelief&&!lost?cityReliefPersonnel(s,q):[]);
+  const present=new Set([...personnel,...armies.flatMap(a=>a.units.map(u=>u.id)),...waiting.flatMap(o=>o.officerIds)]);q.officerIds=q.officerIds.filter(id=>present.has(id));
+  if(byKey.has(key(q))||personnel.size)q.lastNeededDay=day;
   const ended=q.kind==='reinforce'&&!s.campaign.battles.some(r=>r.id===q.battleId&&!r.settled),unneeded=q.kind==='guard'&&!byKey.has(key(q));
   if((!armies.length&&!waiting.length)||armies.length&&armies.every(a=>a.task==='回城补给'&&!inBattle(s,a))||lost||ended||unneeded){
    const reason=lost?'增援目标已失守，本旬结束增援并沿道路撤回':'增援或护路任务结束，沿真实道路回城';
@@ -124,7 +141,7 @@ function policy_planStrategicSupport(s,faction,{availableUnits,commandUnits,retr
    // Fighting troops finish through shared battle rules. Failed return orders
    // retain their commitment so the next turn may try a real route again.
    const keep=cityRelief&&lost?armies.filter(a=>inBattle(s,a)||a.task!=='回城补给'):[];
-   q.officerIds=q.officerIds.filter(id=>keep.some(a=>a.units.some(u=>u.id===id)));
+   q.officerIds=q.officerIds.filter(id=>personnel.has(id)||keep.some(a=>a.units.some(u=>u.id===id)));
    if(!q.officerIds.length)ai.supports=ai.supports.filter(x=>x!==q);
   }
  }

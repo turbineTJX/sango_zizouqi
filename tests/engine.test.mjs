@@ -187,7 +187,7 @@ test('a ready shaped skill spends its use before damage resolves at the saved ai
   for(const u of b.sides.flatMap(s=>s.units))u.statuses.root={until:999};
   a.intent=100;a.cooldown=99;a.skillReady.thrust=0;const hp=d.hp;
   stepBattle(b);
-  assert.equal(a.cast,null);assert.equal(a.skillCasts,1);assert.equal(d.hp,hp);assert.ok(a.tacticAim);
+  assert.equal(a.skillCasts,1);assert.equal(d.hp,hp);assert.ok(a.tacticAim);
   assert.equal(a.skillReady.thrust,b.tick+TACTICS_BOOK.thrust.cooldown);
   const resume=validateSave(structuredClone(syncFixtureLearning(s))),deadline=a.tacticAim.resolveAt;
   while(b.tick<deadline){stepBattle(b);stepBattle(resume.battle);}
@@ -250,22 +250,22 @@ test('a ready tactic casts with fixed intent expenditure, regardless of morale o
   const intent=unitTactics(a).find(s=>s.id==='thrust').threshold+17;
   a.intent=intent;a.morale=0;a.cooldown=99;a.skillCooldown=999;
   stepBattle(b);
-  assert.equal(a.cast,null);assert.equal(a.tacticCasts.thrust,1);assert.equal(a.intent,intent-TACTICS_BOOK.thrust.intentCost);
+  assert.equal(a.tacticCasts.thrust,1);assert.equal(a.intent,intent-TACTICS_BOOK.thrust.intentCost);
 });
 test('no valid target preserves intent and leaving range cannot duplicate an instant hit', () => {
   const s=duel(),b=s.battle,a=b.sides[0].units[0],d=b.sides[1].units[0];
   a.intent=skillThreshold(a);a.x=0;d.x=13;
-  stepBattle(b);assert.equal(a.cast,null);assert.equal(a.intent,skillThreshold(a));
+  stepBattle(b);assert.equal(a.intent,skillThreshold(a));
   a.x=4;d.x=5;stepBattle(b);assert.equal(a.skillCasts,1);
   d.x=13;
   stepBattle(b);
-  assert.equal(a.cast,null);assert.equal(a.intent,skillThreshold(a)-TACTICS_BOOK.phalanx.intentCost);assert.equal(a.skillCasts,1);
+  assert.equal(a.intent,skillThreshold(a)-TACTICS_BOOK.phalanx.intentCost);assert.equal(a.skillCasts,1);
 });
 test('each skill has its own threshold, and intent below threshold cannot cast', () => {
   const s=duel(),b=s.battle,a=b.sides[0].units[0];
   assert.equal(unitTactics(a).find(s=>s.id==='thrust').threshold,45);
   assert.equal(TACTICS_BOOK.undermine.threshold,35);
-  a.intent=skillThreshold(a)-1;a.cooldown=99;stepBattle(b);assert.equal(a.cast,null);assert.equal(a.skillCasts,0);
+  a.intent=skillThreshold(a)-1;a.cooldown=99;stepBattle(b);assert.equal(a.skillCasts,0);
 });
 test('deployment can move, swap, reset and persist without advancing time', () => {
   const s=newGame();orderArmy(s,'a1','guandu');advanceTurn(s);startBattle(s);const b=s.battle;

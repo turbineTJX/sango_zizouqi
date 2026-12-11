@@ -23,8 +23,8 @@ export function cooperatingUnit(b,u) {
 export function cooperationCandidate(b,u,s,target,rules) {
   if(s.attackOrb||s.effect==='repair'||['phalanx','gallop','valor','bulwark','riposte','anchor','emplace'].includes(s.effect))return null;
   const units=b.sides[u.side].units;
-  if((b.comboWindows||[]).some(c=>c.side===u.side&&c.targetId===target.id&&b.tick-c.tick<=rules.window&&c.actors.some(a=>a.id===u.id&&cooperatingUnit(b,u))))return null;
-  const candidates=(b.comboWindows||[]).filter(c=>c.side===u.side&&b.tick-c.tick<=rules.window).map(c=>{
+  if(b.comboWindows.some(c=>c.side===u.side&&c.targetId===target.id&&b.tick-c.tick<=rules.window&&c.actors.some(a=>a.id===u.id&&cooperatingUnit(b,u))))return null;
+  const candidates=b.comboWindows.filter(c=>c.side===u.side&&b.tick-c.tick<=rules.window).map(c=>{
     const actors=c.actors.filter(a=>cooperatingUnit(b,units.find(v=>v.id===a.id)));
     if(!actors.length||actors.some(a=>a.id===u.id))return null;
     const partner=units.find(v=>v.id===actors.at(-1).id);

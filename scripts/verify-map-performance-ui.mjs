@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -22,7 +23,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  if(process.env.MAP_PROFILE_MODULE){const body=readFileSync(process.env.MAP_PROFILE_MODULE,'utf8');await page.route('**/art-strategic-map.mjs',route=>route.fulfill({body,contentType:'text/javascript'}));}
- await page.addInitScript(save=>{localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},save);
+ await addSaveFixture(page, (save, seedSave)=>{seedSave('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},save);
  await page.goto(`http://127.0.0.1:${port}/#strategy`);
  const main=page.locator('.national-world');await main.waitFor();
  if(process.env.MAP_PROFILE_CSS)await page.addStyleTag({content:process.env.MAP_PROFILE_CSS});

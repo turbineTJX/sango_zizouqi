@@ -3,16 +3,60 @@ import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {arrivalLabel,customArmyColumns} from './reinforcement-arrival.mjs';
 import {battleEventSummary} from './battle-events.mjs';
-import {validateCustomBattle,customBattleTotals,customParticipants} from './custom-battle.mjs';
+import {validateCustomBattle,customBattleTotals,customParticipants,customRoles} from './custom-battle.mjs';
+import {terrainAreaPath,ENVIRONMENT_WIDTH,ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
+import {hexCenter} from './hex-grid.mjs';
+import {campaignLessons} from './campaign-lessons.mjs';
 export {HISTORICAL_BATTLES};
 export function historicalBattleDraft(id){const b=HISTORICAL_BATTLES.find(b=>b.id===id);if(!b)throw Error('未知历史战役');return validateCustomBattle(structuredClone(b.draft));}
-const colors={land:'#b69c69',forest:'#46654b',hill:'#877456',marsh:'#617c70',water:'#375d75',bridge:'#d4b47b'};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function historicalBattleLibrary(){
- return '<section class="historical-library" aria-label="历史战役地图"><h2>历史战役地图</h2><div class="historical-map-grid">'+HISTORICAL_BATTLES.map(h=>{
-  const m=BATTLE_MAPS[h.id],d=historicalBattleDraft(h.id),names=team=>team.map(u=>OFFICER_BY_ID[u.id].name).join('、'),units=customParticipants(d).map(u=>({...u,name:OFFICER_BY_ID[u.id].name})),armies=customArmyColumns(d);
-  const map='<svg viewBox="0 0 140 80" role="img" aria-label="'+m.name+'地形预览">'+m.tiles.flatMap((row,y)=>row.map((t,x)=>'<rect x="'+x*10+'" y="'+y*10+'" width="10" height="10" fill="'+colors[t]+'"/>')).join('')+'</svg>';
-  const forces=[0,1].map(side=>{const f=customBattleTotals(d,side);return '<p><b>'+esc(side?h.enemyName:h.ownName)+'</b> · '+f.troops.toLocaleString()+'人 · '+f.units+'队 · 援军'+f.reinforcementUnits+'队</p>';}).join('');
-  return '<article class="historical-map-card">'+map+'<div><small>公元'+h.year+'年 · '+(d.battleKind==='defense'?'守城':'野战')+'</small><h3>'+h.name+'</h3>'+forces+'<details><summary>军团与事件</summary><p>'+h.ownName+'：'+names(d.ownTeam)+'</p><p>'+h.enemyName+'：'+names(d.enemyTeam)+'</p>'+d.reinforcements.map(a=>'<p>'+esc((a.side?h.enemyName:h.ownName)+' · '+a.name+' · '+arrivalLabel(a,units,armies)+'：'+names(a.team))+'</p>').join('')+d.events.map(e=>'<p>'+esc(battleEventSummary(e))+'</p>').join('')+'</details><button class="button primary" data-action="historical-template" data-history="'+h.id+'">载入</button></div></article>';
- }).join('')+'</div></section>';
+const terrainInks={forest:'#566e55',hill:'#9b8b65',rock:'#786c58',marsh:'#86978a',water:'#638a8a',bridge:'#e3cb9c'};
+const maps=new Map();
+
+function terrainPreview(id){
+ if(maps.has(id))return maps.get(id);
+ const map=BATTLE_MAPS[id];
+ const patches=Object.entries(terrainInks).map(([type,fill])=>{
+  const path=terrainAreaPath(map.tiles,[type]);
+  return path?`<path d="${path}" fill="${fill}"/>`:'';
+ }).join('');
+ const paths=map.roads.map(road=>{
+  const points=road.map(([x,y])=>{
+   const point=hexCenter(x,y);
+   return `${Math.round(point.x*ENVIRONMENT_WIDTH)},${Math.round(point.y*ENVIRONMENT_HEIGHT)}`;
+  }).join(' ');
+  return `<polyline points="${points}" fill="none" stroke="#725d40" stroke-width="5" stroke-dasharray="12 9"/>`;
+ }).join('');
+ const art=`<svg viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}" aria-hidden="true"><g id="history-terrain-${id}"><rect width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}" fill="#c8b991"/>${patches}${paths}</g></svg>`;
+ maps.set(id,art);
+ return art;
+}
+
+export function historicalBattleLibrary(completed=[]){
+ const cards=campaignLessons.map((lesson,index)=>{
+  const h=HISTORICAL_BATTLES.find(b=>b.id===lesson.id);
+  const d=historicalBattleDraft(h.id),commander=customRoles(d,'ownTeam').leader;
+  const names=team=>team.map(u=>esc(OFFICER_BY_ID[u.id].name)).join('、');
+  const units=customParticipants(d).map(u=>({...u,name:OFFICER_BY_ID[u.id].name})),armies=customArmyColumns(d);
+  const forces=[h.ownName,h.enemyName].map((name,side)=>{
+   const f=customBattleTotals(d,side);
+   return `<tr><th scope="row">${esc(name)}</th><td>${f.troops.toLocaleString()}</td><td>${f.units}</td><td>${f.reinforcementUnits}</td></tr>`;
+  }).join('');
+  return `<article class="historical-map-card">
+   <header class="history-cover" data-land="${BATTLE_MAPS[h.id].terrain}">
+    <div class="history-cover-map" aria-hidden="true">${terrainPreview(h.id)}</div>
+    <div class="history-commander" data-art-portrait="${commander}" data-art-scene="portrait" aria-hidden="true"></div>
+    <div class="history-title"><time>第 ${index+1} 战 · ${h.year} 年</time><h3>${esc(h.name)}</h3><span>${lesson.skill}${completed.includes(h.id)?' · 已通关':''}</span></div>
+   </header>
+   <div class="history-ledger">
+    <table><thead><tr><th scope="col">军团</th><th scope="col">兵力</th><th scope="col">部队</th><th scope="col">援军</th></tr></thead><tbody>${forces}</tbody></table>
+    <details><summary>军团与事件</summary><div class="history-map-detail"><svg viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}" role="img" aria-label="${esc(BATTLE_MAPS[h.id].name)}地形预览"><use href="#history-terrain-${h.id}"/></svg><b>${esc(BATTLE_MAPS[h.id].name)}</b></div>
+     <p><b>${esc(h.ownName)}</b>　${names(d.ownTeam)}</p><p><b>${esc(h.enemyName)}</b>　${names(d.enemyTeam)}</p>
+     ${d.reinforcements.map(a=>`<section><b>${esc(a.name)}</b><p>${esc(a.side?h.enemyName:h.ownName)}</p><p>${esc(arrivalLabel(a,units,armies))}</p><p>${names(a.team)}</p></section>`).join('')}
+     ${d.events.map(e=>`<p>${esc(battleEventSummary(e))}</p>`).join('')}
+    </details>
+    <div class="history-course-actions"><p>${lesson.goal}</p><button class="button primary" data-action="begin-lesson" data-lesson="${h.id}" aria-label="进入${esc(h.name)}布阵">进入布阵</button><button class="text-button" data-action="historical-template" data-history="${h.id}" aria-label="调整${esc(h.name)}剧本">调整剧本</button></div>
+   </div></article>`;
+ }).join('');
+ return `<section class="historical-library" aria-label="历史战役地图"><h1>历史战役</h1><div class="historical-map-grid">${cards}</div></section>`;
 }

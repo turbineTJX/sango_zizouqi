@@ -14,6 +14,9 @@ self.onmessage=async({data})=>{
   }
   const start=performance.now();
   const {activateOfficerLibrary}=await import('./officer-catalog.mjs');activateOfficerLibrary(state.officerLibrary);
+  if(state.campaign?.scenarioDocument){
+   const {restoreCustomScenario}=await import('./national-scenarios.mjs');restoreCustomScenario(state.campaign);
+  }
   const result=operation==='begin'?engine.beginExecution(state):engine.advanceCampaignDay(state);
   self.postMessage({id,state,result,computeMs:performance.now()-start});
  }catch(error){self.postMessage({id,error:error?.message||String(error)});}

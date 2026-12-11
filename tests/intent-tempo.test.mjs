@@ -22,7 +22,7 @@ test('repeating shots grant one surviving-hit award and no caster recharge',()=>
   const {b,a,d}=duel();d.intent=50;primeTactic(a,'repeat');stepBattle(b);
   assert.equal(b.effects.filter(e=>e.from===a.id&&e.damage>0).length,2);
   assert.equal(a.intent,TACTICS_BOOK.repeat.threshold-TACTICS_BOOK.repeat.intentCost);assert.equal(d.intent,51);
-  a.cooldown=0;stepBattle(b);assert.equal(a.intent,TACTICS_BOOK.repeat.threshold-TACTICS_BOOK.repeat.intentCost+5);assert.equal(d.intent,52);
+  a.cooldown=0;stepBattle(b);assert.equal(a.intent,TACTICS_BOOK.repeat.threshold-TACTICS_BOOK.repeat.intentCost+3);assert.equal(d.intent,52);
 });
 
 test('a fully blocked first segment does not consume the surviving-hit award',()=>{
@@ -36,7 +36,7 @@ test('a fully blocked first segment does not consume the surviving-hit award',()
 test('separate attacks grant reduced surviving-hit awards',()=>{
   const {b,a,d}=duel(),ally={...structuredClone(a),id:'ally',y:3,cooldown:0};
   b.sides[0].units.push(ally);a.cooldown=0;d.intent=50;stepBattle(b);
-  assert.equal(a.intent,5);assert.equal(ally.intent,5);assert.equal(d.intent,52);
+  assert.equal(a.intent,3);assert.equal(ally.intent,3);assert.equal(d.intent,52);
 });
 
 test('damage tactics against a gate do not charge the caster, basic siege attacks do',()=>{

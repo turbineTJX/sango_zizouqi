@@ -3,6 +3,9 @@ import {RIVERS,MOUNTAINS,isLandPoint} from './national-geography.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {ROAD_NETWORK_DESIGN} from './data/design/road-network.mjs';
 import {crossingNodes,crossingRoadSection} from './road-crossings.mjs';
+import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
+import {mapNode} from './map-node-data.mjs';
+import {roadDistance} from './road-metrics.mjs';
 const places=[...CITY_DESIGNS,...Object.entries(ROAD_NETWORK_DESIGN.nodePositions).map(([key,[x,y]])=>({id:'junction:'+key,x,y,kind:'junction'}))];
 const atlas=new Map([...places,...crossingNodes].map(p=>[p.id,p])),cache=new Map(),baseCurves=new Map();
 function baseCurve(a,b){
@@ -78,4 +81,16 @@ export function curvedRoadPoint(from,to,progress){
  let i=1;while(i<curve.lengths.length-1&&curve.lengths[i]<distance)i++;
  const a=curve.points[i-1],b=curve.points[i],p=(distance-curve.lengths[i-1])/(curve.lengths[i]-curve.lengths[i-1]||1);
  return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
+}
+export function roadPoint(from,to,p,road='main'){
+ const curve=curvedRoadPoint(from,to,p);if(curve)return curve;
+ // Canonical orientation keeps both directions on the same physical curve.
+ const sign=from.id<to.id?1:-1,dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy)||1;
+ const bend=2*p*(1-p)*(MOVEMENT_RULES.roadVariants[road]||MOVEMENT_RULES.roadVariants.main).offset*sign;
+ return {x:from.x+dx*p-dy/length*bend,y:from.y+dy*p+dx/length*bend};
+}
+export function travelPosition(s,{location,travel}){
+ if(!travel){const {x,y}=mapNode(s,location);return {x,y};}
+ const {from,to,road,progress}=travel;
+ return roadPoint(mapNode(s,from),mapNode(s,to),progress/roadDistance(s,from,to),road);
 }

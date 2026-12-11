@@ -4,6 +4,7 @@ import {OFFICER_FATE_RULES} from '../data/design/officer-fate-rules.mjs';
 import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-rules.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {cityWoundedRecovery} from '../city-wounded.mjs';
+import {cityMilitary,reportedCityMilitary} from '../city-military.mjs';
 import {foodConsumption} from '../army-supply.mjs';
 import {battleWounded} from '../engine.mjs';
 
@@ -22,7 +23,8 @@ export function occupationPayoff(view,target,{intelligence,day,units,foodUse,app
  const buildingConfidence=known?(visible?.5:.25):0;
  const production=Object.fromEntries(Object.entries(base).map(([k,n])=>[k,Math.floor(n*horizon/10*buildingConfidence)]));
  production.grain=Math.max(0,production.grain-Math.ceil(foodUse*horizon));
- const observedMen=known?target.units.reduce((n,u)=>n+u.troops,0):0;
+ const knownGarrison=known&&(target.observedOwner??target.owner)===target.owner;
+ const observedMen=knownGarrison?(visible?cityMilitary(view,target):reportedCityMilitary(target)).troops:0;
  // Losing troops may escape or be healed. Half the observed soldiers is a
  // conservative policy scenario, not a promised battle outcome or win rate.
  const woundedUpper=Math.floor(battleWounded({initial:observedMen,hp:0})*OFFICER_FATE_RULES.woundedCaptureRate);
@@ -31,7 +33,7 @@ export function occupationPayoff(view,target,{intelligence,day,units,foodUse,app
  // pool and newly captured battle casualties are conditional receipts.
  const observedPool=known?cityCaptureResources(target).wounded.retained:0;
  const capturedWounded=Math.floor((woundedUpper*.5+observedPool)*confidence);
- const healingPerDay=known?cityWoundedRecovery(target):0;
+ const healingPerDay=known?cityWoundedRecovery(target,view):0;
  const ownWounded=ownBattleWounded+units.reduce((n,u)=>n+u.wounded,0);
  const expectedHealingFood=Math.max(0,expected.grain+base.grain*horizon/10*buildingConfidence-Math.ceil(foodUse*horizon));
  const woundedFood=foodConsumption(0,capturedWounded+ownWounded)*horizon;

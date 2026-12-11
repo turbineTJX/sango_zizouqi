@@ -34,16 +34,20 @@ test('a home falls during travel: redirect from the exact road position, preserv
  advancePersonnel(s,o,[],.01);const redirected=s.campaign.idle.find(p=>p.unit.id===unit.id);assert.equal(redirected.destination,'guandu');assert.equal(unit.homeCity,'baima');assert.equal(unit.wounded,100);
  const after=armyPosition(s,transportProxy(s,redirected));assert.ok(Math.hypot(point.x-after.x,point.y-after.y)<1e-8);
  const copy=restore(s),other=copy.campaign.idle.find(p=>p.unit.id===unit.id);
+ const destination=s.cities.find(c=>c.id===redirected.destination),before=destination.wounded;
  for(let i=0;i<200&&redirected.destination;i++){advancePersonnel(s,redirected,[],.1);advancePersonnel(copy,other,[],.1);}
- assert.equal(redirected.destination,null);assert.equal(unit.homeCity,'guandu');assert.equal(unit.wounded,100);assert.equal(redirected.returningHome,undefined);assert.equal(serializeCampaign(s),serializeCampaign(copy));restore(s);
+ assert.equal(redirected.destination,null);assert.equal(unit.homeCity,'guandu');assert.equal(unit.wounded,0);
+ assert.equal(destination.wounded,before+100);assert.equal(redirected.returningHome,undefined);assert.equal(serializeCampaign(s),serializeCampaign(copy));restore(s);
 });
 test('a returning officer follows personnel rules through hostile cities and troops even with surviving own wounds',()=>{
  const {s,unit}=fixture();detach(s,unit);unit.wounded=100;
  s.roads=[['xuchang','guandu'],['guandu','baima']];s.cities.find(c=>c.id==='guandu').owner='cao';
  const o=sendOfficerHome(s,unit,'yuan','xuchang');assert.deepEqual(o.journey.route,['guandu','baima']);assert.equal(isTransport(o),false);assert.equal(personnelSpeed(o),PERSONNEL_SPEED);
  const hostile={faction:'cao',location:'guandu'};
- for(let i=0;i<100&&o.destination;i++)advancePersonnel(s,o,[hostile]);
- assert.equal(o.destination,null);assert.equal(o.unit.homeCity,'baima');assert.equal(o.unit.wounded,100);assert.ok(!s.campaign.personnelEvents.some(e=>e.type==='TRANSPORT_LOST'));
+ const destination=s.cities.find(c=>c.id===o.destination),before=destination.wounded;
+ for(let i=0;i<100&&o.destination;i++){assert.equal(o.unit.wounded,100);advancePersonnel(s,o,[hostile]);}
+ assert.equal(o.destination,null);assert.equal(o.unit.homeCity,'baima');assert.equal(o.unit.wounded,0);
+ assert.equal(destination.wounded,before+100);assert.ok(!s.campaign.personnelEvents.some(e=>e.type==='TRANSPORT_LOST'));
 });
 test('light transfer previews, direct orders and scheduled orders can all cross a hostile city',()=>{
  for(const mode of ['direct','scheduled']){

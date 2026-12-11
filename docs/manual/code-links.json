@@ -33,6 +33,11 @@
       ]
     },
     {
+      "name": "历史战役教学、战果与首旬目标",
+      "actions": ["开始历史战役", "开始普通模式", "核阅战果"],
+      "sources": ["campaign-lessons.mjs", "battle-review.mjs", "opening-scout-lesson.mjs"]
+    },
+    {
       "name": "地图与查询",
       "chapters": [
         "地图与查询"
@@ -70,6 +75,7 @@
         "strategic.css",
         "strategic-workspace.css",
         "strategic-dom.mjs",
+        "strategic-page.mjs",
         "strategic-context.mjs",
         "map-target-picker.mjs",
         "map-route-editor.mjs",
@@ -87,7 +93,9 @@
         "road-crossings.mjs",
         "data/design/road-crossings.mjs",
         "data/design/historical-road-plan.mjs",
-        "data/design/road-link-policy.mjs"
+        "data/design/road-link-policy.mjs",
+        "map-camera-preview.mjs",
+        "ancient-atlas-terrain.mjs"
       ]
     },
     {
@@ -184,6 +192,17 @@
       ]
     },
     {
+      "name": "出征去程与回程粮需",
+      "actions": [
+        "从现有部队出征"
+      ],
+      "sources": [
+        "strategic-route-supply.mjs",
+        "army-supply.mjs",
+        "city-logistics.mjs"
+      ]
+    },
+    {
       "name": "贼寨讨伐",
       "actions": [
         "讨伐贼寨"
@@ -238,7 +257,9 @@
         "strategic-orders.mjs",
         "strategic-order-view.mjs",
         "decision-summary-view.mjs",
-        "command-protection.mjs"
+        "command-protection.mjs",
+        "campaign-worker.mjs",
+        "campaign-runner.mjs"
       ]
     },
     {
@@ -291,7 +312,22 @@
         "defense-line.mjs",
         "scenario-setup.mjs",
         "army-setup-view.mjs",
-        "data/design/formation-deployment.mjs"
+        "data/design/formation-deployment.mjs",
+        "battle-combat-form.mjs",
+        "native-model-batches.mjs",
+        "art-models.mjs"
+      ]
+    },
+    {
+      "name": "援军到达与接管",
+      "actions": [
+        "任命参战指挥",
+        "援军抵达军议"
+      ],
+      "sources": [
+        "strategic-campaign.mjs",
+        "battle-experience-view.mjs",
+        "reinforcement-arrival.mjs"
       ]
     },
     {
@@ -323,7 +359,14 @@
         "battle-log.mjs",
         "campaign-replay.mjs",
         "campaign-recording.mjs",
-        "battle-journal.mjs"
+        "battle-journal.mjs",
+        "battle-combat-form.mjs",
+        "battle-cast-animation.mjs",
+        "art-battle.mjs",
+        "art-models.mjs",
+        "native-model-batches.mjs",
+        "audio-events.mjs",
+        "officer-voice-events.mjs"
       ]
     },
     {
@@ -360,6 +403,7 @@
         "data/design/reference-scenario.mjs",
         "scenario-document.mjs",
         "scenario-library.mjs",
+        "editor-library-storage.mjs",
         "scenario-editor.mjs",
         "scenario-editor.css",
         "scenario-editor-panels.mjs",
@@ -373,7 +417,11 @@
         "historical-battle-library.mjs",
         "scenario-catalog.mjs",
         "army-setup-view.mjs",
-        "data/design/historical-battles.mjs"
+        "data/design/historical-battles.mjs",
+        "ancient-atlas-terrain.mjs",
+        "archive-reader.mjs",
+        "campaign-runner.mjs",
+        "campaign-worker.mjs"
       ]
     },
     {
@@ -386,6 +434,7 @@
         "battle-map-editor.mjs",
         "battle-map-editor.css",
         "battle-map-library.mjs",
+        "editor-library-storage.mjs",
         "battle-map-document.mjs",
         "battle-map-validation.mjs",
         "battle-map-view.mjs",
@@ -412,7 +461,10 @@
         "campaign-ending.css",
         "battle-journal.mjs",
         "campaign-replay.mjs",
-        "campaign-recording.mjs"
+        "campaign-recording.mjs",
+        "campaign-worker.mjs",
+        "campaign-runner.mjs",
+        "grain-trade-receipts.mjs"
       ]
     },
     {
@@ -424,10 +476,14 @@
         "save-storage.mjs",
         "save-archives.mjs",
         "game-save-validation.mjs",
+        "save-validation.mjs",
         "runtime-platform.mjs",
         "game-audio.mjs",
         "audio.css",
-        "presentation-style.mjs"
+        "presentation-style.mjs",
+        "archive-reader.mjs",
+        "campaign-runner.mjs",
+        "campaign-worker.mjs"
       ]
     },
     {
@@ -452,6 +508,7 @@
       ],
       "sources": [
         "treasure-editor.mjs",
+        "editor-library-storage.mjs",
         "treasure-editor.css",
         "treasure-catalog.mjs",
         "treasure-equipment.mjs",
@@ -461,7 +518,6 @@
         "treasure-art.mjs",
         "data/design/treasures.mjs",
         "data/design/bonds.mjs",
-        "scenarios.mjs",
         "scenario-setup.mjs",
         "battle-generator.mjs",
         "campaign-lobby.mjs"

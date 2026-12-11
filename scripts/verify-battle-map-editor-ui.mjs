@@ -6,11 +6,11 @@ import {validateMapDocument} from '../battle-map-document.mjs';
 import {validateSave} from '../engine.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const out='outputs/battle-map-editor',port=4276;mkdirSync(out,{recursive:true});
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'pipe',windowsHide:true});let browser;
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'pipe',windowsHide:true});let browser,page;
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('Server exited '+c)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
- const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block',acceptDownloads:true}),page=await context.newPage(),errors=[];
+ const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block',acceptDownloads:true}),errors=[];page=await context.newPage();
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
  const action=a=>page.locator(`[data-action="${a}"]`),edit=a=>page.locator(`[data-map-editor-action="${a}"]`),field=f=>page.locator(`[data-map-editor-field="${f}"]`),cell=(x,y)=>page.locator(`[data-map-cell="${x}:${y}"]`);
@@ -39,11 +39,29 @@ try{
  await page.screenshot({path:out+'/desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile editor overflow');await page.screenshot({path:out+'/mobile.png',fullPage:true});
  await page.reload();await open();assert.equal(await field('name').inputValue(),'山谷港岸测试');assert.match(await cell(6,3).getAttribute('aria-label'),/山壁/);
- await page.locator('[data-map-import]').setInputFiles(out+'/map.json');await page.waitForFunction(async()=>{const s=await(await import('/battle-map-library.mjs')).openMapLibrary();try{return(await s.read()).maps.length===2;}finally{s.close();}});
+ await page.locator('[data-map-import]').setInputFiles(out+'/map.json');await page.locator('[data-map-editor-action="load"]').filter({hasText:'山谷港岸测试 副本'}).waitFor();assert.equal((await library()).maps.length,2);
  const bad={...exported,tiles:[]};await page.locator('[data-map-import]').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});await page.locator('.map-editor-error').filter({hasText:/14×8/}).waitFor();assert.equal((await library()).maps.length,2);
  const packDl=page.waitForEvent('download');await edit('export-pack').click();await(await packDl).saveAs(out+'/pack.json');assert.equal(JSON.parse(readFileSync(out+'/pack.json','utf8')).maps.length,2);
+ // Editing a second map in a sibling window must preserve the first window's saved work.
+ const sibling=await context.newPage();await sibling.goto(`http://127.0.0.1:${port}`);
+ await sibling.locator('[data-action="campaign-lobby"]').click();await sibling.locator('[data-action="battle-map-editor"]').first().click();
+ const siblingEdit=name=>sibling.locator(`[data-map-editor-action="${name}"]`);
+ await siblingEdit('new').click();await sibling.locator('[data-map-editor-field="name"]').fill('北岸会战');await siblingEdit('save').click();
+ await sibling.locator('[data-map-save-status]').filter({hasText:'已保存'}).waitFor();
+ await field('name').fill('');const freshPack=page.waitForEvent('download');await edit('export-pack').click();
+ const packFile=await freshPack;assert.deepEqual(JSON.parse(readFileSync(await packFile.path(),'utf8')).maps.map(m=>m.name).sort(),['北岸会战','山谷港岸测试','山谷港岸测试 副本'].sort());
+ await field('name').fill('山谷港岸测试');
+ const originalMap=(await library()).maps.find(m=>m.name==='山谷港岸测试');
+ await siblingEdit('load').and(sibling.locator(`[data-id="${originalMap.id}"]`)).click();
+ await sibling.locator('.map-editor-description > summary').click();
+ await sibling.locator('[data-map-editor-field="description"]').fill('北岸设防');await siblingEdit('save').click();
+ await sibling.locator('[data-map-save-status]').filter({hasText:'已保存'}).waitFor();
+ await edit('save').click();await page.locator('.map-editor-error').filter({hasText:'其他窗口'}).waitFor();
+ assert.equal((await library()).maps.find(m=>m.id===originalMap.id).description,'北岸设防');
+ await edit('load').and(page.locator(`[data-id="${originalMap.id}"]`)).click();await sibling.close();
  await edit('apply').click();await page.locator('.custom-battle').waitFor();assert.match(await page.locator('.battle-map-preview').innerText(),/山谷港岸测试/);assert.equal(await page.locator('[data-custom-option="mapId"] optgroup[label="山谷阻击"]').count(),1);
- await action('launch-custom').click();await action('scenario-launch-confirm').click();await page.locator('#battle-board').waitFor();
+ await action('launch-custom').click();await action('scenario-launch-confirm').click();await page.locator('.battle-rotate-notice').waitFor();
+ await page.setViewportSize({width:844,height:390});await page.locator('#battle-board').waitFor();
  const game=await page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')));validateSave(game);assert.equal(game.battle.mapData.tiles[3][6],'rock');
  await page.evaluate(async()=>{const s=await(await import('/battle-map-library.mjs')).openMapLibrary();try{const l=await s.read();l.maps=[];await s.write(l);}finally{s.close();}});
  await page.reload();await page.locator('#battle-board').waitFor();assert.equal(await page.locator('#battle-board [data-map-terrain="rock"]').count(),1);assert.match(await page.locator('.battlefield-name').innerText(),/山谷港岸测试/);
@@ -58,4 +76,4 @@ try{
  await page.reload();await page.locator('#battle-board').waitFor();assert.deepEqual(errors,[]);
  writeFileSync(out+'/result.json',JSON.stringify({passed:true,builtinMaps:21,purposes:['野战','攻城','关卡','港口','水战'],checks:['paint','drag','keyboard','undo-redo','roads','preview','categories','indexeddb-reload','export-import','invalid-import-atomicity','mobile','launch','snapshot-after-library-deletion','corrupt-library-preserved'],errors},null,2));
  console.log('PASS battlefield editor drawing, library persistence, purpose categories, JSON, mobile, actual launch and frozen battle snapshot');
-}catch(e){console.error(e);process.exitCode=1;}finally{await browser?.close();server.kill();}
+}catch(e){console.error(e,await page?.locator('.map-editor-validation').allTextContents());await page?.screenshot({path:out+'/failure.png'});process.exitCode=1;}finally{await browser?.close();server.kill();}

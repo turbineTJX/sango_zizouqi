@@ -7,7 +7,7 @@ if(sourceHash()!==m.hash)throw Error('Source changed');
 const records=[];
 for(const spec of m.cases.filter(c=>c.hero==='jia'))for(const seed of m.seedGroups.validation)for(const level of [5,10])for(const swapped of [false,true]){
  let before;const hits=[];
- const snapshot=u=>({id:u.id,name:BY[u.id]?.name,status:u.status,intent:u.intent,hp:u.hp,cast:u.cast,tactics:unitTactics(u).map(s=>({id:s.id,name:s.name,left:tacticUsesLeft(u,s),ready:u.skillReady[s.id]||0,threshold:s.threshold,casts:u.tacticCasts[s.id]||0}))});
+ const snapshot=u=>({id:u.id,name:BY[u.id]?.name,status:u.status,intent:u.intent,hp:u.hp,tactics:unitTactics(u).map(s=>({id:s.id,name:s.name,left:tacticUsesLeft(u,s),ready:u.skillReady[s.id]||0,threshold:s.threshold,casts:u.tacticCasts[s.id]||0}))});
  const r=simulate(spec,{seed,level,swapped,observe:(b,phase)=>{
   if(phase==='before'){before=Object.fromEntries(b.sides.flatMap(s=>s.units).map(u=>[u.id,snapshot(u)]));return;}
   for(const e of b.effects.filter(e=>e.from==='jia'&&e.label==='十胜奇谋'&&e.intentDrained!==undefined)){

@@ -55,6 +55,43 @@ test('all primary effects respond to caster attributes; 20 points double the mai
   assert.deepEqual(stratagemProfile(key,{id,force:1,politics:1,charm:1}),stratagemProfile(key,{id,force:100,politics:100,charm:100}));
  }
 });
+test('ordinary wounds distinguish actual healers, respect plague and use the remaining wounded on repeat casts',()=>{
+ const expectedByHolder={'person-443':[164,82],'person-668':[350,175]};
+ for(const [holder,[normal,reduced]] of Object.entries(expectedByHolder)){
+  const {battle:b}=charged(pairs.heal,holder),u=b.sides[0].units.find(v=>v.id==='dun');
+  const point={x:u.x,y:u.y};
+  u.hp-=1000;u.battleDamage=1000;
+  const withPlague=structuredClone(b),infected=withPlague.sides[0].units.find(v=>v.id===u.id);
+  setStatus(withPlague,infected,'plague',20,{sourceId:withPlague.sides[1].units[0].id,amount:1});
+  assert.equal(issueCommand(withPlague,'heal',point),null);
+  assert.equal(infected.healed,reduced);
+  assert.equal(issueCommand(b,'heal',point),null);
+  assert.equal(u.healed,normal);assert.equal(battleWounded(u),350-normal);
+  b.tick=b.commandReady.heal;b.commandProgress=COMMAND_RESOURCE.capacity;
+  if(normal===350){
+   assert.equal(chooseStratagemPoint(b,STRATAGEMS.heal,0),null);
+   assert.ok(issueCommand(b,'heal',point));assert.equal(b.commandProgress,COMMAND_RESOURCE.capacity);
+  }else{
+   assert.equal(issueCommand(b,'heal',point),null);
+   assert.equal(u.healed,normal+87);assert.equal(battleWounded(u),99);
+  }
+ }
+});
+test('one real wounded soldier is highlighted, treated once, and removed from AI targets',()=>{
+ const {battle:b}=charged(pairs.heal,'person-443'),u=b.sides[0].units.find(v=>v.id==='dun'),point={x:u.x,y:u.y};
+ u.hp-=3;u.battleDamage=3;assert.equal(battleWounded(u),1);
+ assert.deepEqual(areaPreview(b,STRATAGEMS.heal,{point}).targetIds,[u.id]);
+ assert.ok(chooseStratagemPoint(b,STRATAGEMS.heal,0));assert.equal(issueCommand(b,'heal',point),null);
+ assert.equal(u.healed,1);assert.equal(battleWounded(u),0);
+ assert.deepEqual(areaPreview(b,STRATAGEMS.heal,{point}).targetIds,[]);
+ assert.equal(chooseStratagemPoint(b,STRATAGEMS.heal,0),null);
+});
+test('healing design validates wounded recovery and the original troop cap',()=>{
+ for(const [field,invalid] of [['woundedRecovery',0],['woundedRecovery',1.01],['woundedRecovery',undefined],['baseStrength',0],['baseStrength',2]]){
+  const d=structuredClone(DESIGN_TABLES);d.stratagems.heal[field]=invalid;
+  assert.ok(validateDesignTables(d).some(e=>e.includes('stratagems.heal')));
+ }
+});
 test('same command selects the stronger actual advisor, while already cast effects retain their source and duration',()=>{
  const state=charged(pairs.ward,'person-520',0,'person-226'),b=state.battle,own=b.sides[0];
  const strong=own.units.find(u=>u.id==='person-226');

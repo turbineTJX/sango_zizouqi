@@ -66,7 +66,11 @@ export function patchStrategicDOM(root,markup){
  if(!next?.classList.contains('strategy-map-first'))return false;
  patch(current,next,false,previousTrees.get(root));previousTrees.set(root,next);return true;
 }
-export function rememberStrategicDOM(root){const node=root.firstElementChild,source=node?.cloneNode(true);previousTrees.set(root,source);if(node)rememberNodes(node,source);}
+export function rememberStrategicDOM(root){
+ const node=root.firstElementChild;
+ if(!node?.classList.contains('strategy-map-first')){previousTrees.delete(root);return;}
+ const source=node.cloneNode(true);previousTrees.set(root,source);rememberNodes(node,source);
+}
 export function forgetMarkup(root){previousTrees.delete(root);}
 export function patchMarkup(root,markup){
  if(!root)return false;

@@ -58,10 +58,10 @@ try{
   const ready=council.waitForResponse(response=>response.url().endsWith('/assets/officers/manifest.json'));
   await council.goto(base);await importSaveFixture(council,fixture);await council.locator('.retreat-council>summary').click();await council.locator('[data-retreat-batch]').fill('123');
   await council.locator('[data-retreat-batch]').evaluate(el=>{globalThis.draftBeforeArt=el;});
-  const saved=await council.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-battle-lab-v1'));
+  const saved=await council.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1'));
   await ready;await council.waitForTimeout(150);
   result.lateCatalogPreservesCouncil=await council.evaluate(()=>draftBeforeArt===document.querySelector('[data-retreat-batch]')&&draftBeforeArt.value==='123'&&draftBeforeArt.closest('details').open);assert.ok(result.lateCatalogPreservesCouncil);
-  assert.equal(await council.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-battle-lab-v1')),saved);await council.close();
+  assert.equal(await council.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')),saved);await council.close();
  }
  {
   const map=await context.newPage();

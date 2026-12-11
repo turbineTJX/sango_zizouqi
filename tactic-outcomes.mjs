@@ -57,29 +57,30 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
     return [{id:u.id,name:u.name,damage,healing,repaired,absorbed,changes:attributed,defeated:damage>0&&u.hp<=0}];
   });
 }
-export function outcomeLines(events, compact=false) {
+export function outcomeLines(events, compact=false, structureIds) {
   if(events[0]?.abilityKind==='trait'&&events[0].traitEffective===false)return events.map(e=>`${e.targetName||e.name}：${/未触发|未成功/.test(e.text||'')?e.text:'未产生新效果'}`);
   if(events.some(e=>e.commandRestored>0))return events.filter(e=>e.commandRestored>0).map(e=>`${e.name}：${e.text}`);
   const result=events.find(e=>e.outcome)?.outcome;
   if(result)return result.map(t=>{
     const parts=[];
-    if(t.damage)parts.push(`实际损兵 ${t.damage}`);
+    const structure=structureIds?.has(t.id);
+    if(t.damage)parts.push((structure?'损失耐久 ':'实际损兵 ')+t.damage);
     if(t.repaired)parts.push(`修复耐久 ${t.repaired}`);
     if(t.healing)parts.push(`恢复 ${t.healing}`);
     if(t.absorbed)parts.push(`护盾吸收 ${t.absorbed}`);
     parts.push(...t.changes.map(s=>compact?s.split('：')[0]:s));
-    if(t.defeated)parts.push('溃败');
+    if(t.defeated)parts.push(structure?'摧毁':'溃败');
     return `${t.name}：${parts.join('；')||'无即时数值变化'}`;
   });
   const targets=new Map();
   for(const e of events){
     const key=e.to||e.targetName||e.name;
-    const t=targets.get(key)||{name:e.targetName||e.name||'目标',damage:0,healing:0,absorbed:0,texts:new Set()};
+    const t=targets.get(key)||{name:e.targetName||e.name||'目标',structure:structureIds?.has(e.to),damage:0,healing:0,absorbed:0,texts:new Set()};
     t.damage+=e.damage||0;t.healing+=e.healing||0;
     t.absorbed+=e.shieldAbsorbed||0;
     if(e.text&&!e.healing)t.texts.add(e.text);
     if(e.intentBlock)t.texts.add(e.intentBlock);
     targets.set(key,t);
   }
-  return [...targets.values()].map(t=>`${t.name}：${[t.damage?'实际损兵 '+t.damage:'',t.healing?'恢复 '+t.healing:'',t.absorbed?'护盾吸收 '+t.absorbed:'',...t.texts].filter(Boolean).join('；')||'无即时数值变化'}`);
+  return [...targets.values()].map(t=>`${t.name}：${[t.damage?(t.structure?'损失耐久 ':'实际损兵 ')+t.damage:'',t.healing?'恢复 '+t.healing:'',t.absorbed?'护盾吸收 '+t.absorbed:'',...t.texts].filter(Boolean).join('；')||'无即时数值变化'}`);
 }

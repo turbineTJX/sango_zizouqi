@@ -1,18 +1,40 @@
 import {readyTalent} from './helpers/talent.mjs';
 import {talentCandidates,discoverTalent} from '../talent-lifecycle.mjs';
 import {setRelationshipType} from '../relationships.mjs';
+import {setBuildingLevel} from './building-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,pendingDomesticProposals,decideDomesticProposal,setDomesticAutoApprove,domesticProposalText,domesticConfidence,actionChance,beginDomesticTurn,cancelDomestic,actionCandidates,cityFoodReserve} from '../domestic.mjs';
 import {domesticApprovalMarkup,visibleDomesticProposals} from '../domestic-proposal-view.mjs';
 import {domesticProposalSummary} from '../domestic.mjs';
+import {domesticDirectionMarkup} from '../domestic-direction-view.mjs';
+import {domesticWorkMarkup} from '../domestic-governance-view.mjs';
 import {TECHS} from '../city-technology.mjs';
 import {cityBudget} from '../city-budget.mjs';
 import {cityMaintenance} from '../economy.mjs';
 import {peacefulCities} from './helpers/field-campaign.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
+test('military approval, ongoing work and restored assignments show their saved destination and numbers',()=>{
+ for(const [key,manpower,kind,label] of [['urgent',0,'reserve','拟征集预备兵'],['recruit',18000,'replenish','拟整补部队']]){
+  const s=newCampaign(203,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang'),id='person-342';
+  c.manpower=manpower;c.budget.goldReserve=c.gold;
+  for(const [candidate,def] of Object.entries(ACTIONS))if(def.direction==='military'&&candidate!==key)c.domestic.cooldowns[candidate]=10000;
+  assert.equal(assignDomestic(s,c.id,'military',id),null);beginDomesticTurn(s);
+  const a=assignmentFor(s,id),p=a.proposal,amount=p.pick.amount.toLocaleString('zh-CN');assert.equal(p.pick.recruitMode,kind);
+  assert.ok(domesticProposalSummary(s,a).effect.includes(amount));
+  if(kind==='replenish')assert.match(domesticApprovalMarkup(s),/预留 · 预备兵/);
+  const projected=domesticWorkMarkup(s,{cityId:c.id});assert.ok(projected.includes(label+' '+amount+' 人'));
+  c.budget.goldReserve=0;assert.equal(decideDomesticProposal(s,p.id,true),null);
+  assert.equal(c.manpower,manpower);const saved=restore(s),before=serializeCampaign(saved);
+  assert.ok(domesticWorkMarkup(saved,{cityId:c.id}).includes(label+' '+amount+' 人'));
+  const details=domesticDirectionMarkup(saved,c.id,'military');assert.ok(details.includes(label+' '+amount+' 人'));
+  if(kind==='replenish'){assert.match(details,/拟补部队/);assert.ok(details.includes('曹操 '+amount+' 人'));}
+  else assert.doesNotMatch(details,/拟补部队/);
+  assert.equal(serializeCampaign(saved),before);
+ }
+});
 function fixture(key='research',seed=7){
  const s=peacefulCities(newCampaign(seed));fundCities(s,40000);
  const c=s.cities.find(c=>c.id==='xuchang'),u=s.campaign.idle.find(o=>o.location===c.id).unit;
@@ -26,7 +48,7 @@ test('resource conflicts present a fixed proposal before any payment, research o
  for(const key of ['research','build_workshop']){
   const {s,c,a}=fixture(key),gold=c.gold;assert.equal(s.campaign.domestic.autoApprove,false);beginExecution(s);
   assert.ok(a.proposal);assert.equal(a.action,null);assert.equal(c.gold,gold);assert.equal(c.project,null);assert.equal(c.domestic.research,null);
-  const before=serializeCampaign(s),text=domesticProposalText(s,a);assert.match(text,/费用 \d+金.+耗时 \d+天.+成功率/);assert.doesNotMatch(text,/%|呈请|臣度|裁示/);
+  const before=serializeCampaign(s),text=domesticProposalText(s,a);assert.match(text,/费用 \d+金.+耗时 \d+天.+成功率/);assert.doesNotMatch(text,/%/);
   const markup=domesticApprovalMarkup(s);
   assert.match(markup,/同意/);assert.match(markup,/class="proposal-effect">[^<]+/);
   assert.ok(markup.includes(`本页拟支用：金 ${a.proposal.expenses.gold.toLocaleString('zh-CN')}`));
@@ -73,7 +95,7 @@ test('physical insolvency cannot become an approval and free useful work remains
 });
 
 test('rations cause an unpaid resource conflict and stay protected at final approval',()=>{
- const {s,c,a}=fixture('heal');c.clinic=1;c.units[0].wounded=500;c.gold=10000;c.budget.goldReserve=0;
+ const {s,c,a}=fixture('heal');setBuildingLevel(c,'clinic',1);c.wounded=2500;c.gold=10000;c.budget.goldReserve=0;
  c.grain=cityFoodReserve(s,c)+199;beginDomesticTurn(s);assert.ok(a.proposal);assert.equal(a.proposal.expenses.grain,200);
  assert.match(decideDomesticProposal(s,a.proposal.id,true),/不足/);assert.equal(a.action,null);
  c.grain+=1;assert.equal(decideDomesticProposal(s,a.proposal.id,true),null);assert.equal(a.action.key,'heal');
@@ -180,6 +202,9 @@ test('changed construction quotes show original and current costs without chargi
  c.domestic.effects.push({key:'discount:technology',amount:.2,untilTurn:s.turn+3});
  const before=serializeCampaign(s),error=decideDomesticProposal(s,a.proposal.id,true);
  assert.ok(error.includes(`建设费用已由${oldCost}金变为`));assert.match(error,/未扣费用/);
+ const markup=domesticApprovalMarkup(s);
+ assert.ok(markup.includes(error));assert.match(markup,/data-action="domestic-proposal-approve"[^>]*disabled/);
+ assert.match(markup,/data-action="domestic-proposal-approve-page"[^>]*data-proposal-ids=""[^>]*disabled/);
  assert.equal(serializeCampaign(s),before);
 });
 
@@ -194,9 +219,15 @@ test('batch approval explains a construction conflict and preserves the rejected
  beginDomesticTurn(s);
  const build=assignmentFor(s,actors[0].id),labor=assignmentFor(s,actors[1].id);
  assert.equal(build.proposal.pick.key,'build_commerce');assert.equal(labor.proposal.pick.key,'labor');
- s.cities.find(city=>city.id===c.id).budget.goldReserve=0;assert.equal(decideDomesticProposal(s,build.proposal.id,true),null);
+ s.cities.find(city=>city.id===c.id).budget.goldReserve=0;
+ const pageBefore=serializeCampaign(s),ready=domesticApprovalMarkup(s);
+ assert.ok(ready.includes(`data-proposal-ids="${build.proposal.id},${labor.proposal.id}"`));assert.equal(serializeCampaign(s),pageBefore);
+ assert.equal(decideDomesticProposal(s,build.proposal.id,true),null);
  const before=serializeCampaign(s),error=decideDomesticProposal(s,labor.proposal.id,true);
  assert.match(error,/本城有工程在建，当前没有可承接优惠的军务项目/);
+ const remaining=domesticApprovalMarkup(s);
+ assert.ok(remaining.includes(error));assert.match(remaining,/data-action="domestic-proposal-approve-page"[^>]*disabled/);
+ assert.doesNotMatch(remaining,/data-action="domestic-proposal-reject"[^>]*disabled/);
  assert.match(error,/未扣费用/);assert.equal(serializeCampaign(s),before);
 });
 

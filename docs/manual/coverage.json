@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 112,
   "chapters": 14,
-  "screenshots": 217,
-  "referenceHash": "38bff6240bfd093f5e5cdce7a699597c46c8f4b16a6ffa9af6ef4be8bdde29c6",
+  "screenshots": 241,
+  "referenceHash": "4390876c8e2da5c19ff5a8aa98030f5dc4a679992d1896243bd4fe0ae4effaaf",
   "items": [
     {
       "id": "action-85",
@@ -11,7 +11,9 @@
       "screenshots": [
         "lobby",
         "scenarios",
-        "faction"
+        "faction",
+        "opening-scout",
+        "opening-scout-report"
       ]
     },
     {
@@ -27,8 +29,10 @@
       "id": "action-87",
       "name": "开始历史战役",
       "screenshots": [
-        "custom",
-        "custom-review"
+        "lesson-catalog",
+        "lesson-deploy",
+        "lesson-review",
+        "historical-resume"
       ]
     },
     {
@@ -109,7 +113,8 @@
       "id": "action-92",
       "name": "重试战役",
       "screenshots": [
-        "standalone-report"
+        "standalone-report",
+        "standalone-retry-deployment"
       ]
     },
     {
@@ -173,7 +178,9 @@
       "screenshots": [
         "city-interior",
         "building-detail",
-        "node-panel"
+        "node-panel",
+        "construction-site",
+        "construction-progress"
       ]
     },
     {
@@ -293,6 +300,7 @@
         "loyalty-talent",
         "loyalty-appointment",
         "loyalty-assigned",
+        "talent",
         "loyalty-roster"
       ]
     },
@@ -371,6 +379,7 @@
         "expedition-roles",
         "expedition-route",
         "expedition-review",
+        "expedition-long-route",
         "expedition-landscape"
       ]
     },
@@ -681,7 +690,8 @@
       "screenshots": [
         "defense",
         "defense-manual",
-        "troop-edit"
+        "troop-edit",
+        "defense-roster-review"
       ]
     },
     {
@@ -721,6 +731,7 @@
       "id": "action-69",
       "name": "调整首发站位",
       "screenshots": [
+        "battle-support",
         "battle-unit",
         "deployment-preview"
       ]
@@ -730,7 +741,8 @@
       "name": "设置后备入场位置",
       "screenshots": [
         "battlefield",
-        "reserve-position"
+        "reserve-position",
+        "reserve-entry-change"
       ]
     },
     {
@@ -773,6 +785,7 @@
       "id": "action-76",
       "name": "查看战场与部队",
       "screenshots": [
+        "reinforcement-intel",
         "battlefield",
         "battle-unit",
         "battle-attributes",
@@ -809,6 +822,7 @@
       "name": "施放全军型军略",
       "screenshots": [
         "stratagem-army",
+        "stratagem-cooldowns",
         "stratagem-army-result"
       ]
     },
@@ -828,15 +842,18 @@
       "id": "action-80",
       "name": "全军撤退",
       "screenshots": [
-        "stratagem-army"
+        "stratagem-army",
+        "reinforcement-report"
       ]
     },
     {
       "id": "action-81",
       "name": "援军抵达军议",
       "screenshots": [
+        "reinforcement-arrival",
         "reinforcement",
-        "reinforcement-roles"
+        "reinforcement-roles",
+        "reinforcement-queue"
       ]
     },
     {
@@ -852,15 +869,19 @@
       "id": "action-83",
       "name": "核阅战果",
       "screenshots": [
+        "lesson-review",
         "battle-report",
-        "standalone-report"
+        "reinforcement-report",
+        "standalone-journal"
       ]
     },
     {
       "id": "action-84",
       "name": "战后补任",
       "screenshots": [
-        "postbattle-roles"
+        "postbattle-roles",
+        "standalone-appointments",
+        "standalone-journal"
       ]
     },
     {
@@ -883,7 +904,8 @@
       "id": "action-95",
       "name": "查看旬收获",
       "screenshots": [
-        "harvest"
+        "harvest",
+        "harvest-outcomes"
       ]
     },
     {
@@ -916,14 +938,17 @@
       "screenshots": [
         "settings",
         "save-create",
-        "saves"
+        "saves",
+        "historical-archives"
       ]
     },
     {
       "id": "action-100",
       "name": "读取存档",
       "screenshots": [
-        "saves"
+        "saves",
+        "historical-archives",
+        "save-unreadable-backup"
       ]
     },
     {
@@ -939,7 +964,8 @@
       "id": "action-102",
       "name": "导出当前进度",
       "screenshots": [
-        "save-transfer"
+        "save-transfer",
+        "archive-export-selection"
       ]
     },
     {

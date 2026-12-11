@@ -1,6 +1,6 @@
 import {cityGoldCommitment} from './city-budget.mjs';
 import {cityTroopUnlocked,technologyIncomeBonus} from './city-technology.mjs';
-import {cityDailyFood,citySupplyBudgets} from './city-logistics.mjs';
+import {cityDailyFood} from './city-logistics.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {battleWounded} from './engine.mjs';
@@ -90,15 +90,16 @@ export const reserveRecruitmentTarget=(s,c)=>Math.min(ECONOMY_RULES.capacity.man
 // rather than assuming opening stocks or temporarily unfilled units last forever.
 // Temporary income effects cannot replace a resident food producer.
 export function cityNeedsAgriculture(s,c){
- const people=cityPersonnel(s,c.id),supplies=s.armies.some(a=>!a.disbanded&&a.faction===c.owner)?citySupplyBudgets(s):[];
+ if(c.hunger>0)return true;
+ const people=cityPersonnel(s,c.id);
  // Strategic recruiting initially aims at 4500, but domestic replenishment
  // legally fills the officer's true capacity. Forecast both actual paths.
  const gap=u=>Math.max(0,troopCapacity(u)-u.troops-u.wounded);
  const idle=people.filter(o=>!o.cityUnit&&!o.army&&cityTroopUnlocked(c,o.unit.type)).slice(0,Math.max(0,6-c.units.length));
  const prepared=people.filter(o=>o.cityUnit||o.army).map(o=>o.unit);
  const added=prepared.reduce((n,u)=>n+gap(u),0)+idle.reduce((n,o)=>n+gap(o.unit),0);
- const grain=cityRecurringIncome(s,c).grain;
- return c.hunger>0||(cityDailyFood(s,c,{supplies})+added/100)*10>grain||c.grain<cityDailyFood(s,c,{supplies})*ECONOMY_RULES.ai.foodReserveDays;
+ const grain=cityRecurringIncome(s,c).grain,daily=cityDailyFood(s,c);
+ return (daily+added/100)*10>grain||c.grain<daily*ECONOMY_RULES.ai.foodReserveDays;
 }
 
 export function cityNeedsCommerce(s,c){

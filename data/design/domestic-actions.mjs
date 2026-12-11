@@ -164,7 +164,7 @@ export const DOMESTIC_ACTION_DESIGNS = {
   "harvest": {
     "name": "抢收保粮",
     "direction": "agriculture",
-    "cost": 100,
+    "cost": 40,
     "days": 5,
     "kind": "rescue",
     "value": "disaster",
@@ -174,7 +174,7 @@ export const DOMESTIC_ACTION_DESIGNS = {
   "store": {
     "name": "整理仓储",
     "direction": "agriculture",
-    "cost": 80,
+    "cost": 30,
     "days": 5,
     "kind": "rescue",
     "value": "mold",

@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {siegeMobilizationFixture} from './helpers/siege-mobilization.mjs';
+import {setBuildingLevel} from './building-fixtures.mjs';
+import {campaignBattleBuildings,restoreBuilding,writeBattleBuildingDamage} from '../building-durability.mjs';
+import {metropolitanMembers,canExpandBuilding} from '../metropolitan-areas.mjs';
+import {lockDeployment} from '../engine.mjs';
 import {siegeDefenseCandidates,siegeDefensePlan} from '../siege-defense.mjs';
 import {advanceCampaignStep,advanceCampaignDay,activeBattles,prepareAutoSiegeDefense,prepareSiegeUnits,chooseEncounter,needsSiegeDefense,relinquishSiegeDefense,serializeCampaign,validateCampaign,transferOfficer} from '../strategic-campaign.mjs';
 import {campaignOfficers,pickerReason,canPrepareSiegeDefense} from '../strategic-roster.mjs';
 import {encounterFlowMarkup} from '../military-flow.mjs';
-import {assignDomestic,assignmentFor,beginDomesticTurn} from '../domestic.mjs';
+import {ACTIONS,actionCandidates,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,siegeOpening} from '../domestic.mjs';
+import {newCampaign,beginExecution} from './helpers/auto-domestic-campaign.mjs';
 import {currentDomesticWork} from '../strategic-orders.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
 import {trainingCost} from '../troop-training.mjs';
@@ -16,6 +21,85 @@ import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 import {newCommand,commandMarkup,changeCommandUnit,removeCommandUnit,prepareCommandFormation} from '../strategic-command.mjs';
 const reload=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 const pending=s=>activeBattles(s).find(r=>r.kind==='siege');
+
+test('metropolitan drill grounds grant at most 15 opening intent and leave defensive preparation effective',()=>{
+ const {s,c}=siegeMobilizationFixture({allAI:false,target:'ye'});
+ setBuildingLevel(c,'drill',5);
+ const site=metropolitanMembers(s,c).find(n=>n.kind==='junction'&&canExpandBuilding(s,c,'drill',n.id));
+ for(let level=1;level<=3;level++){
+  assert.ok(canExpandBuilding(s,c,'drill',site.id));setBuildingLevel(c,'drill',level,site.id);
+ }
+ for(const preparation of [0,12]){
+  const world=structuredClone(s),city=world.cities.find(t=>t.id===c.id);
+  if(preparation)city.domestic.preparation.intent={amount:preparation,until:100,actionId:1};
+  advanceCampaignStep(world);const r=pending(world);assert.ok(r);
+  assert.equal(chooseEncounter(world,r.id,true),null);lockDeployment(r.battle);
+  const defense=r.battle.sides[1-r.attackSide].units.filter(u=>u.status==='active');
+  assert.ok(defense.length);assert.ok(defense.every(u=>u.intent===15+preparation));reload(world);
+ }
+});
+
+test('additional drill grounds do not consume the share earned by a paid defensive exercise',()=>{
+ const s=newCampaign(2,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
+ setBuildingLevel(c,'drill',5);
+ const site=metropolitanMembers(s,c).find(n=>n.kind==='junction'&&canExpandBuilding(s,c,'drill',n.id));
+ setBuildingLevel(c,'drill',3,site.id);
+ for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='martial'&&key!=='exercise')c.domestic.cooldowns[key]=100;
+ assert.equal(assignDomestic(s,c.id,'martial','dun'),null);
+ s.campaign.ai.lastPlanDay=s.campaign.day;assert.equal(beginExecution(s),null);
+ const exercise=assignmentFor(s,'dun').action;assert.equal(exercise.key,'exercise');assert.equal(exercise.cost,120);
+ for(let day=0;day<10;day++)assert.ok(advanceCampaignDay(s).dayEnded);
+ assert.equal(c.domestic.preparation.intent.amount,12);
+ assert.equal(siegeOpening(c,s.campaign.day,s).intent,27);reload(s);
+});
+
+test('siege opening counts only intact and connected drill grounds, preserving preparations already earned',()=>{
+ const {s,c}=siegeMobilizationFixture({allAI:false,target:'ye'});
+ const site=metropolitanMembers(s,c).find(n=>n.kind==='junction'&&canExpandBuilding(s,c,'drill',n.id));
+ setBuildingLevel(c,'drill',2);setBuildingLevel(c,'drill',3,site.id);
+ c.domestic.preparation.intent={amount:12,until:100,actionId:1};
+ for(const [condition,expected] of [['intact',27],['cityRuined',21],['allRuined',12],['outsideBlocked',18],['repaired',27]]){
+  const world=structuredClone(s),city=world.cities.find(t=>t.id===c.id);
+  if(['cityRuined','allRuined','repaired'].includes(condition)){
+   for(const id of condition==='cityRuined'?[city.id]:[city.id,site.id]){
+    const ground=campaignBattleBuildings(world,id,0).find(b=>b.kind==='drill');
+    ground.hp=0;assert.equal(writeBattleBuildingDamage(world,{buildings:[ground]}).length,1);
+    if(condition==='repaired')assert.equal(restoreBuilding(city,'drill',id,ground.maxHp),ground.maxHp);
+   }
+  }
+  if(condition==='outsideBlocked'){
+   const home=world.cities.find(t=>t.owner==='cao'&&t.units.some(u=>u.troops>0));
+   fieldFromCity(world,home.id).location=site.id;
+  }
+  assert.equal(siegeOpening(city,world.campaign.day,world).intent,expected,condition+' preview');
+  advanceCampaignStep(world);const battle=pending(world);assert.ok(battle);
+  assert.equal(chooseEncounter(world,battle.id,true),null);lockDeployment(battle.battle);
+  const defenders=battle.battle.sides[1-battle.attackSide].units.filter(u=>u.status==='active');
+  assert.ok(defenders.length);assert.ok(defenders.every(u=>u.intent===expected),condition);
+ }
+});
+
+test('a drill-ground loss prevents new exercises and completion of a paid exercise until repair',()=>{
+ const s=newCampaign(2,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
+ setBuildingLevel(c,'drill',1);
+ for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='martial'&&key!=='exercise')c.domestic.cooldowns[key]=100;
+ assert.equal(assignDomestic(s,c.id,'martial','dun'),null);
+ s.campaign.ai.lastPlanDay=s.campaign.day;assert.equal(beginExecution(s),null);
+ const job=assignmentFor(s,'dun').action;assert.equal(job.key,'exercise');
+ const building=campaignBattleBuildings(s,c.id,0).find(b=>b.kind==='drill');
+ building.hp=0;assert.equal(writeBattleBuildingDamage(s,{buildings:[building]}).length,1);
+ const days=job.remaining;
+ for(let i=0;i<days;i++){finishDomesticDay(s);s.campaign.day++;}
+ assert.equal(c.domestic.preparation.intent,null);
+ const end=s.campaign.activity.nodes.find(n=>n.key==='exercise'&&n.phase==='failure'&&n.officerId==='dun');
+ assert.equal(end.result.earned,0);
+ c.domestic.cooldowns.exercise=0;
+ const a=assignmentFor(s,'dun');
+ const options=direction=>actionCandidates(s,{...a,direction,action:null,lastKey:null}).map(p=>p.key);
+ assert.ok(!options('martial').includes('exercise'));assert.ok(!options('military').includes('mobilize'));
+ restoreBuilding(c,'drill',c.id,1000);
+ assert.ok(options('martial').includes('exercise'));assert.ok(options('military').includes('mobilize'));
+});
 
 test('a city wounded pool does not occupy officers troop capacity or prevent funded defense',()=>{
  const {s,c,a}=siegeMobilizationFixture();c.wounded=20000;
@@ -36,7 +120,7 @@ test('AI mobilizes real reserves on arrival before empty occupation, without wai
  const guard=s.armies.find(a=>a.defense&&r.armyIds.includes(a.id));assert.ok(guard);
  assert.deepEqual(guard.units.map(u=>u.id),plan.officerIds);assert.deepEqual(Object.fromEntries(guard.units.map(u=>[u.id,u.troops])),plan.troops);
  assert.equal(before.gold-c.gold,plan.gold);assert.equal(before.men-c.manpower,plan.men);assert.equal(c.drafted-before.drafted,plan.men);
- assert.equal(guard.supply,guard.units.length*900);assert.equal(new Set(s.armies.flatMap(a=>a.units.map(u=>u.id))).size,s.armies.reduce((n,a)=>n+a.units.length,0));reload(s);
+ assert.equal(guard.supply,Math.ceil(plan.men/100)*30);assert.equal(new Set(s.armies.flatMap(a=>a.units.map(u=>u.id))).size,s.armies.reduce((n,a)=>n+a.units.length,0));reload(s);
 });
 
 test('human city receives a saved paused council; automatic muster uses the same paid default as AI',()=>{
@@ -49,7 +133,7 @@ test('human city receives a saved paused council; automatic muster uses the same
  for(const world of [s,copy]){assert.deepEqual(advanceCampaignStep(world),{encounter:true});assert.deepEqual(siegeDefensePlan(world,c.id),plan);}
  assert.equal(serializeCampaign(s),original);
  const result=prepareAutoSiegeDefense(s,r.id),same=prepareAutoSiegeDefense(copy,r.id);assert.equal(result.error,undefined);assert.equal(serializeCampaign(result.state),serializeCampaign(same.state));assert.equal(serializeCampaign(s),original);
- assert.equal(result.gold,plan.gold);assert.equal(result.men,plan.men);assert.equal(result.grain,plan.officerIds.length*900);
+ assert.equal(result.gold,plan.gold);assert.equal(result.men,plan.men);assert.equal(result.grain,Math.ceil(plan.men/100)*30);
  const next=result.state,updated=pending(next);assert.equal(needsSiegeDefense(updated),false);assert.equal(updated.awaiting,true);
  assert.deepEqual(next.armies.find(a=>a.defense).units.map(u=>u.id),plan.officerIds);reload(next);
  assert.equal(chooseEncounter(next,r.id,false),null);assert.ok(prepareAutoSiegeDefense(next,r.id).error);
@@ -73,7 +157,7 @@ test('zero-strength prepared units remain in the city and can be replenished bef
  assert.ok(c.units.every(u=>u.troops===0));assert.ok(canPrepareSiegeDefense(s,r));
  const id=ids[0],row=campaignOfficers(s).find(o=>o.unit.id===id);assert.equal(pickerReason(s,row,{task:'defense',city:c.id}),'');
  const before=serializeCampaign(s),result=prepareSiegeUnits(s,r.id,[id],{},false,{[id]:1000});assert.equal(result.error,undefined);assert.equal(serializeCampaign(s),before);
- assert.equal(result.men,1000);assert.equal(result.gold,trainingCost(row.unit,1000,c));assert.equal(result.grain,900);
+ assert.equal(result.men,1000);assert.equal(result.gold,trainingCost(row.unit,1000,c));assert.equal(result.grain,300);
  assert.equal(result.state.cities.find(x=>x.id===c.id).units.filter(u=>u.troops===0).length,ids.length-1);reload(result.state);
 });
 
@@ -93,7 +177,7 @@ test('the defense editor lists actual temporary guards and can edit or disband t
  assert.equal(changeCommandUnit(next,p,id,'troops',1000),null);const edit=prepareCommandFormation(next,p);assert.equal(edit.error,undefined);assert.equal(edit.state.armies.find(a=>a.defense).units[0].troops,1000);
  assert.equal(serializeCampaign(next),source);reload(edit.state);
  const disband={...newCommand(next,'defense',c.id),battleId:r.id};assert.equal(removeCommandUnit(next,disband,id),'');assert.deepEqual(disband.disbandIds,[id]);
- const result=prepareCommandFormation(next,disband);assert.equal(result.error,undefined);assert.equal(result.gold,0);assert.equal(result.men,-guard.units[0].troops);assert.ok(needsSiegeDefense(pending(result.state)));assert.equal(serializeCampaign(next),source);reload(result.state);
+ const result=prepareCommandFormation(next,disband);assert.equal(result.error,undefined);assert.equal(result.gold,0);assert.equal(result.men,-guard.units[0].troops);assert.equal(needsSiegeDefense(pending(result.state)),guard.units.length===1);assert.ok(!result.state.armies.some(a=>a.defense&&a.units.some(u=>u.id===id)));assert.equal(serializeCampaign(next),source);reload(result.state);
 });
 
 test('a newly selected resident can change troop count before confirming its initial formation',()=>{
@@ -109,13 +193,12 @@ test('player may relinquish an unmustered city without a ghost battle, casualtie
  assert.equal(s.armies.some(x=>x.defense),false);assert.ok(relinquishSiegeDefense(s,r.id));reload(s);
 });
 
-test('no officers, reserves, treasury, or quota still means direct empty occupation',()=>{
- for(const reason of ['officers','reserves','gold','quota']){
+test('no officers, reserves or treasury still means direct empty occupation',()=>{
+ for(const reason of ['officers','reserves','gold']){
   const {s,c,a}=siegeMobilizationFixture();
   if(reason==='officers'){c.governor=null;for(const o of siegeDefenseCandidates(s,c.id))assert.equal(transferOfficer(s,o.unit.id,'jinyang',{scheduled:true,faction:c.owner}),null);}
   if(reason==='reserves')c.manpower=0;
   if(reason==='gold')c.gold=0;
-  if(reason==='quota')c.drafted=2000+c.barracks*1000;
   syncResourceTotals(s);assert.equal(siegeDefensePlan(s,c.id).officerIds.length,0,reason);advanceCampaignStep(s);
   assert.equal(c.owner,a.faction,reason);assert.equal(pending(s),undefined,reason);reload(s);
  }

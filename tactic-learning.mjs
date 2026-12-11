@@ -47,8 +47,18 @@ export function tacticLearningLimits(u,type=u.type){
  const apt=troopAptitude(u,type);
  return {low:LEARNING_RULES.lowLimit[apt],high:LEARNING_RULES.highLimit[apt]};
 }
+const catalogLearning=new WeakMap();
+function learningRecord(u){
+ const officer=OFFICER_BY_ID[u.id];
+ if(officer&&catalogLearning.has(officer))return catalogLearning.get(officer);
+ const record=JSON.stringify({byTroop:Object.fromEntries(LEARNING_TROOPS.map(type=>[type,selectedTactics(u,type)])),special:!!SPECIAL_TACTICS[u.id]});
+ // Edited catalogue entries have their own identity. Generated officers use
+ // their saved personal attributes and must be evaluated individually.
+ if(officer)catalogLearning.set(officer,record);
+ return record;
+}
 export function createTacticLearning(u){
- return {byTroop:Object.fromEntries(LEARNING_TROOPS.map(type=>[type,selectedTactics(u,type)])),special:!!SPECIAL_TACTICS[u.id]};
+ return JSON.parse(learningRecord(u));
 }
 export function learnedTacticIds(u){
  if(!u.tacticLearning)return [];
@@ -69,7 +79,7 @@ export function advanceTacticLearning(u){
  return [];
 }
 export function validTacticLearning(u){
- return JSON.stringify(u.tacticLearning)===JSON.stringify(createTacticLearning(u));
+ return JSON.stringify(u.tacticLearning)===learningRecord(u);
 }
 
 export function allLearnedTacticIds(u){return [...new Set(allowedFormTypes(u).flatMap(type=>learnedTacticIds({...u,formType:type===u.type?null:type})))];}

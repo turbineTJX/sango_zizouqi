@@ -2,7 +2,8 @@ import {frontlineCapacity,validFrontline} from '../army-trait-rules.mjs';
 import {appointTestCommanders} from './helpers/commanders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCENARIOS, createScenario } from './helpers/scenarios.mjs';
+import { SCENARIOS, createScenario, scenarioDraft } from './helpers/scenarios.mjs';
+import { generateBattle } from '../battle-generator.mjs';
 import { startBattle, activeUnits, stepBattle, settleBattle, validateSave, issueCommand, deployUnit, resetDeployment, lockDeployment } from '../engine.mjs';
 import { shieldAmount, absorbShield, openCell, routeTo } from '../tactics.mjs';
 import { blockedTerrain } from '../battlefield.mjs';
@@ -75,17 +76,26 @@ test('sieges add an independent gate and shields only to defending starters', ()
 });
 
 test('gate takes ordinary attacks and its destruction ends battle immediately with defenders remaining', () => {
-  const state=createScenario('siege'),b=state.battle,gate=b.siege.gate,attacker=b.sides[0].units[0];
-  gate.hp=1; attacker.x=13;attacker.y=4;
-  stepBattle(b);
-  assert.equal(gate.hp,0);
-  assert.deepEqual(b.result,{winner:0,reason:'城门失守'});
-  assert.equal(b.sides[1].units.filter(u=>u.hp>0).length,10);
-  assert.ok(b.effects.some(e=>e.to===gate.id&&e.damage===1));
+  const state = generateBattle({...scenarioDraft('siege'), gateHp: 1, waves: [{tick: 210, count: 4}]});
+  const b = state.battle, gate = b.siege.gate;
+  assert.equal(lockDeployment(b), null);
   validateSave(structuredClone(state));
-  const before=JSON.stringify(b);stepBattle(b);assert.equal(JSON.stringify(b),before);
-  const r=settleBattle(state);assert.equal(r.gate.remaining,0);
-  assert.equal(r.stats[1].initial,10*1800); // Buildings never inflate casualties.
+  assert.equal(gate.hp, 1);
+  for (let i = 0; i < b.maxTicks && gate.hp > 0 && !b.result; i++) stepBattle(b);
+
+  assert.equal(gate.hp, 0);
+  assert.ok(b.effects.some(e => e.side === 0 && e.to === gate.id && e.skill === false && e.damage === 1));
+  assert.deepEqual(b.result, {winner: 0, reason: '城门失守'});
+  assert.equal(b.sides[1].units.filter(u => u.hp > 0).length, 4);
+  validateSave(structuredClone(state));
+  const before = JSON.stringify(b);
+  stepBattle(b);
+  assert.equal(JSON.stringify(b), before);
+
+  const report = settleBattle(state), defenders = report.stats[1];
+  assert.equal(report.gate.remaining, 0);
+  assert.equal(defenders.initial, 10 * 1800);
+  assert.equal(defenders.remaining + defenders.wounded + defenders.killed, defenders.initial);
   validateSave(structuredClone(state));
 });
 

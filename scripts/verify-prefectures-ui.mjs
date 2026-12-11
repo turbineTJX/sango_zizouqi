@@ -1,3 +1,4 @@
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -32,10 +33,10 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Map server exited: '+code)));server.stderr.on('data',data=>process.stderr.write(data));});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));const raw=sessionStorage.getItem('prefecture-fixture');if(raw)localStorage.setItem('sango-sovereign-v2',raw);});
+ await page.addInitScript(()=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));});
  await page.goto(`http://127.0.0.1:${port}/#strategy`);
  const main=page.locator('.national-world'),pref=main.locator(`[data-junction="${siteId}"]`);
- const load=async raw=>{await page.evaluate(raw=>sessionStorage.setItem('prefecture-fixture',raw),raw);await page.reload();await main.waitFor();};
+ const load=async raw=>{await importSaveFixture(page,raw);await page.reload();await main.waitFor();};
  const onMap=async locator=>{
   const result=await locator.evaluate(el=>{
    const hidden=[];let opacity=1;for(let p=el;p&&p instanceof Element;p=p.parentElement){const style=getComputedStyle(p);if(style.display==='none'||style.visibility==='hidden'||+style.opacity<1)hidden.push({tag:p.tagName,classes:p.getAttribute('class'),display:style.display,visibility:style.visibility,opacity:style.opacity});opacity*=+style.opacity;}

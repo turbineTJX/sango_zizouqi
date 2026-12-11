@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
-import {lockDeployment,stepBattle,validateSave,planBattleCouncilAI} from '../engine.mjs';
+import {lockDeployment,stepBattle,validateSave,planBattleCouncilAI,syncCombatForm} from '../engine.mjs';
 import {unitTactics,setStatus,TACTICS_BOOK,tacticOpening,basicSupportTargets,famousTargets} from '../tactics.mjs';
 import {tacticHolder} from './helpers/current-battle.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
@@ -46,7 +46,10 @@ for(const skill of ['unique-person-433','unique-person-516','unique-person-290',
   Object.assign(p.foes[0],{x:p.x(11),y:7});if(replace)Object.assign(p.foes[1],aim.point);
   settle(p);assert.equal(p.foes[0].hp,p.foes[0].initial);assert.equal(p.foes[0].intent,100);
   if(replace){if(skill==='undermine')assert.ok(p.foes[1].intent<100);else assert.ok(p.foes[1].hp<p.foes[1].initial);}
-  else assert.ok(p.b.effects.some(e=>e.from===p.u.id&&e.missed));
+  else {
+   assert.ok(p.b.effects.some(e=>e.from===p.u.id&&e.missed));
+   assert.ok(p.b.logs.some(l=>l.kind==='tactic'&&l.text.includes(s.name)&&l.text.includes('锁定区域：落空')));
+  }
   assert.equal(p.u.tacticCasts[skill],1);resume(p);
  }
 });
@@ -75,4 +78,98 @@ for(const [skill,type]of [['bombard','siege'],['broadside','ship']])test(skill+'
  assert.ok(destinations.length);Object.assign(target,destinations.at(-1));
  while(u.tacticAim)stepBattle(b,{aiSides:[]});assert.equal(target.hp,hp);assert.equal(u.tacticCasts[skill],1);
  assert.ok(!b.effects.some(e=>e.from===u.id&&e.to===target.id&&e.damage>0));
+});
+
+function shipChain(side,positions){
+ const x=currentBattle('chain','fightingShip',{side,seed:945891,enemyTypes:Array(positions.length).fill('ship')});
+ const foes=x.b.sides[1-side].units;
+ foes.forEach((t,i)=>Object.assign(t,{x:positions[i][0],y:positions[i][1]}));
+ for(const t of [x.u,x.ally,...foes]){
+  assert.ok(canOccupy(x.b,t,t.x,t.y));
+  syncCombatForm(x.b,t);
+  setStatus(x.b,t,'root',99);
+ }
+ readyCurrent(x,'chain');
+ x.u.intent=TACTICS_BOOK.chain.threshold;
+ return {...x,foes};
+}
+function lockChain(x){
+ stepBattle(x.b,{aiSides:[]});
+ assert.equal(x.u.tacticCasts.chain,1);
+ assert.equal(x.u.tacticAim.skillId,'chain');
+ return x.u.tacticAim;
+}
+test('斗舰连锁优先三队，其次两队，单个残兵不能抢占选区',()=>{
+ for(const side of [0,1])for(const useThree of [true,false]){
+  const positions=useThree?[[2,3],[2,4],[6,3],[6,4],[5,4]]:[[2,3],[6,3],[6,4]];
+  const x=shipChain(side,positions),group=x.foes.slice(useThree?2:1);
+  x.foes[0].hp-=100;x.foes[0].battleDamage=100;
+  const aim=lockChain(x);
+  assert.ok(group.some(t=>t.id===aim.targetId));
+  settle(x);
+  assert.deepEqual(x.foes.filter(t=>t.statuses.link),group);
+  assert.equal(new Set(group.map(t=>t.statuses.link.group)).size,1);
+  assert.ok(group.every(t=>t.statuses.link.until===x.b.tick+TACTICS_BOOK.chain.steps+1));
+ }
+});
+test('斗舰连锁后普攻组内成员向另一队传导20%，攻击组外目标不传导',()=>{
+ for(const side of [0,1])for(const attackMember of [true,false]){
+  const x=shipChain(side,[[2,3],[6,3],[6,4]]);
+  const [isolated,member,other]=x.foes,target=attackMember?member:isolated;
+  target.hp-=100;target.battleDamage=100;
+  lockChain(x);settle(x);
+  x.u.cooldown=0;stepBattle(x.b,{aiSides:[]});
+  const hits=x.b.effects.filter(e=>e.from===x.u.id&&e.damage>0);
+  const direct=hits.find(e=>e.to===target.id&&e.text!=='连环传导');
+  assert.ok(direct);
+  const transfers=hits.filter(e=>e.text==='连环传导');
+  assert.deepEqual(transfers.map(e=>[e.to,e.damage]),attackMember?[[other.id,Math.round(direct.damage*.2)]]:[]);
+ }
+});
+test('斗舰连锁在锁区内重新计算成员，移出或获得魔免后只剩一队则落空',()=>{
+ for(const side of [0,1])for(const result of ['leave','replace','immune']){
+  const x=shipChain(side,[[2,3],[6,3],[6,4]]),aim=lockChain(x);
+  const anchor=x.foes.find(t=>t.id===aim.targetId),partner=x.foes.find(t=>t!==x.foes[0]&&t!==anchor);
+  if(result==='immune')setStatus(x.b,anchor,'magicImmune',10);
+  else{
+   Object.assign(anchor,{x:8,y:3});syncCombatForm(x.b,anchor);
+   if(result==='replace'){Object.assign(x.foes[0],aim.point);syncCombatForm(x.b,x.foes[0]);}
+  }
+  settle(x);assert.equal(x.u.tacticCasts.chain,1);assert.ok(!anchor.statuses.link);
+  if(result==='replace'){
+   assert.ok(partner.statuses.link);assert.equal(partner.statuses.link.group,x.foes[0].statuses.link.group);
+  }else{
+   assert.ok(x.foes.every(t=>!t.statuses.link));
+   assert.ok(x.b.effects.some(e=>e.from===x.u.id&&e.missed&&e.text==='落空'));
+  }
+ }
+});
+test('斗舰连锁只给可受影响者占用名额，可覆盖弱旧组，等强或更强旧组保留',()=>{
+ for(const protection of ['immune','equal','strong']){
+  const x=shipChain(0,[[6,3],[5,3],[6,4],[7,3]]);
+  const [anchor,weak,second,third]=x.foes;
+  if(protection==='immune')setStatus(x.b,anchor,'magicImmune',40);
+  else setStatus(x.b,anchor,'link',40,{group:'old',...(protection==='strong'?{fraction:.4}:{})});
+  const old=structuredClone(anchor.statuses.link);
+  setStatus(x.b,weak,'link',40,{group:'weak',fraction:.1});
+  setStatus(x.b,third,'peachInvincible',10);
+  setStatus(x.b,x.u,'taunt',10,{sourceId:anchor.id});
+  assert.equal(lockChain(x).targetId,anchor.id);settle(x);
+  assert.deepEqual(anchor.statuses.link,old);
+  assert.ok(weak.statuses.link);assert.notEqual(weak.statuses.link.group,'weak');
+  assert.equal(weak.statuses.link.until,x.b.tick+TACTICS_BOOK.chain.steps+1);
+  assert.equal(weak.statuses.link.group,second.statuses.link.group);
+  assert.equal(weak.statuses.link.group,third.statuses.link.group);
+ }
+});
+test('斗舰连锁遇到孤立嘲讽或只有一个有效成员时保留次数',()=>{
+ for(const side of [0,1])for(const restriction of ['taunt','immune','existing']){
+  const x=shipChain(side,[[2,3],[6,3],[6,4]]),[isolated,,partner]=x.foes;
+  if(restriction==='taunt')setStatus(x.b,x.u,'taunt',10,{sourceId:isolated.id});
+  else if(restriction==='immune')setStatus(x.b,partner,'magicImmune',10);
+  else setStatus(x.b,partner,'link',10,{group:'old'});
+  stepBattle(x.b,{aiSides:[]});
+  assert.equal(x.u.tacticCasts.chain||0,0);
+  assert.ok(!x.u.tacticAim);assert.equal(x.u.skillReady.chain,0);
+ }
 });

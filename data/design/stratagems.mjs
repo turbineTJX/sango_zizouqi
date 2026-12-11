@@ -38,7 +38,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 0,
     "cooldown": 24,
-    "description": "圆形半径2格；立即救治选区内在场友军本场伤兵，每队基准上限为兵力上限40%，按施放者统率与智力折算；不复活、不凭空补兵",
+    "description": "圆形半径2格。每队立即救回本场可救伤兵的75%，单次上限为该队兵力上限的40%。两项基准按施放者统率与智力折算，疫病降低实际救治量。",
     "side": 0,
     "effect": "heal",
     "icon": "home",
@@ -47,6 +47,7 @@ export const STRATAGEM_DESIGNS = {
       "radius": 2
     },
     "baseStrength": 0.4,
+    "woundedRecovery": 0.75,
     "roster": [
       "person-668",
       "person-255",

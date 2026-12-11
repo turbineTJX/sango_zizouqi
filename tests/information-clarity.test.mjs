@@ -1,3 +1,4 @@
+import {cityReportData} from '../city-military.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
@@ -7,6 +8,9 @@ import {mapObjectMenu} from '../map-object-menu.mjs';
 import {campaignInfoDetail,campaignInfoMarkup,campaignInfoIndex} from '../campaign-info.mjs';
 import {newCommand,commandMarkup,changeCommandUnit} from '../strategic-command.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
+import {observeFixtureCity} from './helpers/observed-city.mjs';
+import {cityHoverMarkup} from '../army-inspection.mjs';
+import {citySoldierLabel} from '../city-budget.mjs';
 import {armyInfoCounts} from '../army-details.mjs';
 const fields=html=>Object.fromEntries([...html.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(m=>[m[1],m[2]]));
 const sections=detail=>detail.sections.map(x=>x.html).join('');
@@ -24,7 +28,7 @@ test('unobserved ownership is unknown on the card, detail and city directory',()
 test('lost sight retains the same dated values across card, detail, directory and save round trip',()=>{
  const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.owner!=='cao'&&!cityVisible(s,c.id));
  const saved=s.campaign.vision.factions.cao.cities[c.id];
- saved.day=s.campaign.day;saved.data=structuredClone(c);saved.data.gold=4321;
+ saved.day=s.campaign.day;saved.data=structuredClone(cityReportData(s,c));saved.data.gold=4321;
  c.gold=9123;
  const before=serializeCampaign(s);
  for(const value of [s,validateCampaign(JSON.parse(before))]){
@@ -35,6 +39,39 @@ test('lost sight retains the same dated values across card, detail, directory an
   assert.match(list,/>4,321</);assert.doesNotMatch(card+sections(detail)+list,/9,123/);
  }
  assert.equal(serializeCampaign(s),before);
+});
+
+test('city directory, map label and hover show the last observed garrison including the army still in town',()=>{
+ const s=newCampaign(293011,'guandu-200','cao'),c=s.cities.find(c=>c.id==='town-4');
+ const directoryTroops=()=>{
+  const html=campaignInfoMarkup(s,{type:'city',query:c.name,scope:'all'}).body;
+  const columns=[...html.matchAll(/<th\b[^>]*>(.*?)<\/th>/g)];
+  const index=columns.findIndex(m=>m[1].includes('data-sort-key="troops"'));
+  assert.ok(index>=0,'city directory includes active troops');
+  const cells=[...html.matchAll(/<td\b[^>]*>(.*?)<\/td>/g)];
+  return cells[index][1];
+ };
+ assert.equal(cityInformation(s,c.id).state,'unknown');
+ assert.equal(directoryTroops(),'—');
+ assert.match(cityHoverMarkup(s,c),/驻军<\/th><td>未确认</);
+ assert.equal(citySoldierLabel(s,c),'');
+
+ const officers=c.units.filter(u=>u.id!==c.governor&&u.troops>0).slice(0,3);
+ const army=fieldFromCity(s,c.id,{ids:officers.map(u=>u.id)});
+ observeFixtureCity(s,c.id,'cao',1);
+ assert.equal(directoryTroops(),'15,000');
+ assert.match(cityHoverMarkup(s,c),/士兵<\/th><td>15,000</);
+ assert.match(citySoldierLabel(s,c),/士兵 15,000 \/ 总兵源 33,000/);
+
+ s.campaign.day++;
+ assert.equal(cityInformation(s,c.id).state,'stale');
+ army.units[0].troops-=500;
+ c.units[0].troops-=300;c.manpower+=700;
+ assert.equal(directoryTroops(),'15,000');
+ const hover=cityHoverMarkup(s,c);
+ assert.match(hover,/驻军<\/th><td>15,000</);
+ for(const u of army.units)assert.ok(!hover.includes(u.name));
+ assert.match(citySoldierLabel(s,c),/士兵 15,000 \/ 总兵源 33,000/);
 });
 
 test('foreign faction totals explicitly describe partial knowledge and own confirmed totals stay unqualified',()=>{

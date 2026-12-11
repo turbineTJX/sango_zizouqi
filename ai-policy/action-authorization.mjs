@@ -37,6 +37,8 @@ export function ownershipError(s,intent){
    if(row.kind==='staffing'&&intent.kind==='assign'&&intent.cityId===p.cityId&&intent.direction===p.direction)continue;
    if(row.kind==='concentration'&&intent.kind==='transfer'&&intent.target===p.staging)continue;
    if(row.kind==='frontline'&&intent.name==='prepareCityUnits'&&intent.cityId===p.cityId)continue;
+   if(row.kind==='support'&&p.kind==='city-relief'&&intent.cityId===p.target
+    &&['prepareDepartureUnits','prepareCityUnits'].includes(intent.name))continue;
    if(row.kind==='support'&&intent.kind==='march'&&(intent.target===p.target||s.cities.some(c=>c.id===intent.target&&c.owner===p.faction)))continue;
   }
   if(row.kind==='staffing'&&intent.name==='startDomesticAction'&&intent.cityId===p.cityId)continue;

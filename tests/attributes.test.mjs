@@ -34,7 +34,7 @@ test('attribute breakdown reproduces effective values, statuses expire and offen
 });
 test('troop attack speed changes actual basic attack cadence but not tactic cooldown',()=>{
  for(const type of ['archer','crossbow']){const {a,b}=scene(type);stepBattle(b);assert.equal(a.cooldown,TROOPS[type].interval);for(let i=0;i<TROOPS[type].interval-1;i++){stepBattle(b);assert.equal(b.effects.filter(e=>e.from===a.id&&e.damage).length,0);}stepBattle(b);assert.ok(b.effects.some(e=>e.from===a.id&&e.damage));}
- const {a,d,b}=scene();a.cooldown=10;a.intent=100;a.skillReady.repeat=0;stepBattle(b);assert.equal(a.cast,null);assert.equal(a.skillReady.repeat,b.tick+22);assert.equal(a.cooldown,9);
+ const {a,d,b}=scene();a.cooldown=10;a.intent=100;a.skillReady.repeat=0;stepBattle(b);assert.equal(a.skillReady.repeat,b.tick+22);assert.equal(a.cooldown,9);
 });
 test('slow movement retains fractional progress and active haste cannot stack twice',()=>{
  const {a,d,b}=scene('spear');a.x=0;d.x=10;d.statuses.phalanx={until:99};setStatus(b,a,'slow',99);

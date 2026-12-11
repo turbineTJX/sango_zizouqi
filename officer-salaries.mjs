@@ -12,9 +12,10 @@ function readCityPayroll(s,c){
  const owned=s.cities.filter(t=>t.owner===c.owner),ids=new Set(owned.map(t=>t.id)),officers=[];
  for(const o of servingPeople(s).values()){
   if(o.faction!==c.owner)continue;
-  const u=o.unit,home=u.mission?.homeCity||u.homeCity||o.army?.homeCity;
-  const resident=!o.army&&!u.mission&&ids.has(o.location)?o.location:null;
-  const cityId=resident||(ids.has(home)?home:owned[0]?.id);
+  const u=o.unit;
+  const resident=!o.army&&!u.mission&&!o.destination&&!o.retreating&&ids.has(o.location);
+  const home=resident?o.location:u.mission?.homeCity??o.transferOrigin??u.homeCity??o.army?.homeCity;
+  const cityId=ids.has(home)?home:owned[0]?.id;
   if(cityId===c.id)officers.push({id:u.id,name:u.name,level:u.level,gold:officerSalary(u)});
  }
  return {officers,gold:officers.reduce((n,o)=>n+o.gold,0),arrears:c.payroll.arrears};

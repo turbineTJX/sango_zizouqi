@@ -1,3 +1,4 @@
+import {initializeBuildingDurability} from '../building-durability.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,supplyConnection,CAMPAIGN} from '../strategic-campaign.mjs';
@@ -10,6 +11,7 @@ test('bounded depot search matches an independent all-pairs distance oracle acro
  for(let seed=1;seed<=64;seed++){
   let state=seed;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state;};
   s.cities=Array.from({length:8},(_,i)=>({...template,id:'depot-'+i,owner:'cao',grain:random()%4?10000:0,granary:random()%7,units:[]}));
+  for(const city of s.cities)initializeBuildingDurability(city);
   s.roads=[];s.roadSegments={};const edges=new Set(),add=(i,j)=>{const ids=['depot-'+i,'depot-'+j],key=[...ids].sort().join(':');if(edges.has(key))return;edges.add(key);s.roads.push(ids);s.roadSegments[key]={distance:1+random()%250,terrain:'land'};};
   for(let i=0;i<8;i++)add(i,(i+1)%8);for(let i=0;i<8;i++)for(let j=i+2;j<8;j++)if(random()%4===0)add(i,j);
   const distance=Array.from({length:8},(_,i)=>Array.from({length:8},(_,j)=>i===j?0:Infinity));

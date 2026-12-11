@@ -1,3 +1,4 @@
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -20,9 +21,8 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'42
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{const save=sessionStorage.getItem('building-ui-fixture');if(save)localStorage.setItem('sango-sovereign-v2',save);});
  await page.goto('http://127.0.0.1:4249/#strategy');
- const load=async(save,hash='#strategy')=>{await page.evaluate(save=>sessionStorage.setItem('building-ui-fixture',save),save);await page.goto('http://127.0.0.1:4249/'+hash);await page.reload();if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();};
+ const load=async save=>{await importSaveFixture(page,save);await page.reload();if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();};
  await load(citySave);if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();
  await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();await page.locator('[data-action="map-quick-manage"][data-id="xuchang"]').click();
  const tree=page.locator('[data-city-technology="xuchang"]');await tree.waitFor();

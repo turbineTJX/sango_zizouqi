@@ -1,6 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {warTempoReport,observedJointParticipation,observedOffensiveBattle,mergeCampaignWindows} from '../scripts/war-tempo-report.mjs';
+import {newlySettledBattles,recordObservedDecisions,warTempoReport,observedJointParticipation,observedOffensiveBattle,mergeCampaignWindows} from '../scripts/war-tempo-report.mjs';
+
+test('a continuation counts a previously active battle once when it actually settles',()=>{
+ const ongoing={id:'siege',startedDay:31,settled:false};
+ const ended={id:'field',settled:true,endedDay:29},archived={id:'defense',endedDay:28};
+ const campaign={battles:[ongoing,ended],archive:[archived]},seen=new Set();
+ newlySettledBattles(campaign,seen);
+ assert.deepEqual(newlySettledBattles(campaign,seen),[]);
+ ongoing.settled=true;ongoing.endedDay=34;
+ campaign.archive.push(ended);
+ assert.deepEqual(newlySettledBattles(campaign,seen),[ongoing]);
+ campaign.battles=[];campaign.archive.push(ongoing);
+ assert.deepEqual(newlySettledBattles(campaign,seen),[]);
+});
+
+test('national decision history retains the observed order when later reviews reuse its slot',()=>{
+ const history=new Map();
+ const slot={day:1,armyId:'a1',faction:'yuan',kind:'reinforce',target:'ye',reason:'visible threat'};
+ const first=structuredClone(slot);
+ recordObservedDecisions(history,[slot]);
+ Object.assign(slot,{day:11,kind:'retreat',target:'town-8',reason:'relief target lost'});
+ recordObservedDecisions(history,[slot,first]);
+ assert.deepEqual([...history.values()],[first,slot]);
+ slot.target='new destination';
+ assert.equal([...history.values()][1].target,'town-8');
+});
 
 test('offensive classification uses actual attacking orders, including shared expedition orders',()=>{
  const r={attackSide:0,battle:{sides:[{units:[{armyId:'a1'}]},{units:[{armyId:'a2'}]}]},armies:[{id:'a1',task:'出征'},{id:'a2',task:'择敌出征'}]};

@@ -65,6 +65,13 @@ export function registerCustomScenario(input){
  customScenarios.set(id,freezeAudit({...structuredClone(base),id,name:document.name,year:document.year,month:document.month,day:document.day,kind:document.kind,era:document.description||'自建剧本',difficulty:'自定义',factions:document.factions.map(f=>factionMap[f]),factionMap,rosterDistribution:'reference',customDocument:document}));return id;
 }
 export const nationalScenario=id=>NATIONAL_SCENARIOS.find(s=>s.id===id)||auditScenarios.get(id)?.spec||customScenarios.get(id);
+// A validated world may cross into a fresh worker or return from an archive
+// worker. Each realm needs the scenario and its factions before using the world.
+export function restoreCustomScenario(campaign){
+ if(campaign?.scenarioDocument&&!customScenarios.has(campaign.scenarioId)){
+  if(registerCustomScenario(campaign.scenarioDocument)!==campaign.scenarioId)throw Error('剧本快照与存档不匹配');
+ }
+}
 // Talent uses catalogue dates only in historical campaigns. No fabricated dates
 // or locations are assigned to the timeless heroes scenario.
 export function talentScenarioEntry(id,u,cities){

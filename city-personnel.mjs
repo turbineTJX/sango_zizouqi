@@ -5,6 +5,12 @@ export function residentArmy(s,a){
  const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
  return !battle||battle.kind==='siege'&&battle.cityId===a.location&&battle.battle.sides[1-battle.attackSide].faction===a.faction;
 }
+export function queuedMarchArmy(s,order){
+ const army=s.armies.find(a=>a.id===order.armyId);
+ if(!army||army.faction!==order.faction||army.location!==order.cityId||!residentArmy(s,army))return null;
+ const ids=new Set(order.officerIds);
+ return ids.size===order.officerIds.length&&ids.size===army.units.length&&army.units.every(u=>ids.has(u.id))?army:null;
+}
 export function residentOfficer(s,id){
  for(const c of s.cities){const unit=c.units.find(u=>u.id===id);if(!unit)continue;if(!unit.mission)return {unit,faction:c.owner,location:c.id,destination:null,cityUnit:true};break;}
  const idle=s.campaign.idle.find(o=>o.unit.id===id&&!o.destination&&!o.retreating&&!o.unit.mission);

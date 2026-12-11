@@ -1,29 +1,122 @@
-import {runCampaignDay} from './time-control-ui-helpers.mjs';
-import {chooseCommandTarget} from './map-target-ui-helpers.mjs';
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
+import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {busyFixture} from '../tests/helpers/domestic-orders.mjs';
-import {serializeCampaign} from '../strategic-campaign.mjs';
+import {serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {acknowledgeActivityReports,pendingActivityReports} from '../activity-nodes.mjs';
+import {requestFactionOrder} from '../strategic-orders.mjs';
+
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const browser=await chromium.launch({channel:'msedge',headless:true}),out='outputs/domestic-orders-ui',errors=[];await mkdir(out,{recursive:true});
-let page;
-const saved=()=>page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))),action=name=>page.locator(`[data-action="${name}"]`);
-async function open(){const fixture=busyFixture(),context=await browser.newContext({viewport:{width:1440,height:1000}});page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await context.addInitScript(raw=>{if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);},serializeCampaign(fixture.s));await page.goto((process.env.GAME_URL||'http://127.0.0.1:4173')+'/#strategy');await page.locator('.strategy-clock').waitFor();return fixture;}
-async function execute(){await action('campaign-begin').click();if(await action('campaign-run').count()&&await action('campaign-run').innerText()==='暂停世界')await action('campaign-run').click();}
+const url=process.env.GAME_URL||'http://127.0.0.1:4347',out='outputs/domestic-orders-ui';
+const server=process.env.GAME_URL?null:spawn(process.execPath,['server.mjs'],{
+ env:{...process.env,PORT:'4347',SANGO_ART:'off'},stdio:'pipe',windowsHide:true
+});
+const ready=server?new Promise((resolve,reject)=>{
+ server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('server '+code)));
+}):Promise.resolve();
+const errors=[];
+let browser,page;
+const action=name=>page.locator(`[data-action="${name}"]`);
+const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
+const clickCity=()=>page.locator('.strategy-world [data-city="xuchang"]').click();
+async function open(fixture=busyFixture()){
+ await page?.context().close();
+ acknowledgeActivityReports(fixture.s,pendingActivityReports(fixture.s).map(node=>node.id));
+ const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
+ page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
+ await addSaveFixture(page, (raw, seedSave)=>{
+  if(sessionStorage.getItem('orders-fixture'))return;
+  seedSave('sango-sovereign-v2',raw);
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  sessionStorage.setItem('orders-fixture','1');
+ },serializeCampaign(validateCampaign(fixture.s)));
+ await page.goto(url+'/#strategy');await page.locator('.world-turn').waitFor();return fixture;
+}
+async function openDeparture(ids){
+ await clickCity();await page.locator('.map-selection-card [data-group="military"]').click();
+ await page.locator('.city-command-grid [data-task="expedition"]').click();
+ for(const id of ids)await page.locator(`[data-command-army-unit="${id}"]`).check();
+ await action('campaign-command-next').click();await action('campaign-command-next').click();
+ await page.locator('[data-command-city="chenliu"]').press('Enter');
+ await page.locator('.map-route-editor [data-route-handle]').first().waitFor();
+ await action('campaign-command-next').click();await action('campaign-pick-confirm').click();
+}
+async function openAppointmentConflict(id){
+ await clickCity();await action('city-domestic').click();
+ await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();
+ await page.locator('.domestic-slots .empty:not(:disabled)').first().click();
+ const selected=page.locator(`[data-personnel-choice="${id}"]`);
+ await selected.check();await action('campaign-pick-confirm').click();return selected;
+}
 try{
- const {id}=await open();const before=await saved();await page.locator('.city-affairs').filter({hasText:'查看内政'}).locator('summary').first().click();
- await page.locator('[data-action="campaign-pick"][data-direction="commerce"]').click();await page.locator(`[data-personnel-choice="${id}"]`).check();await action('campaign-command-next').click();await action('campaign-pick-confirm').click();
- assert.match(await page.locator('.modal-body').innerText(),/工坊/);assert.match(await page.locator('.modal-body').innerText(),/剩余/);assert.deepEqual(await saved(),before);await action('campaign-command-return').click();assert.match(await page.locator('.command-decree').innerText(),/商业/);await action('campaign-pick-confirm').click();assert.deepEqual(await saved(),before);
+ await ready;await mkdir(out,{recursive:true});
+ browser=await chromium.launch({channel:'msedge',headless:true});
+ const {id,c}=await open(),before=await saved();
+ const selected=await openAppointmentConflict(id);
+ assert.match(await page.locator('.work-conflicts').innerText(),/工坊/);assert.match(await page.locator('.work-conflicts').innerText(),/剩余/);
+ assert.deepEqual(await saved(),before);
+ await action('campaign-command-return').click();assert.ok(await selected.isChecked());
+ await action('campaign-pick-confirm').click();assert.deepEqual(await saved(),before);
  await page.screenshot({path:out+'/interruption-desktop.png',animations:'disabled'});
- await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();assert.equal((await saved()).campaign.domestic.orders.length,1);assert.equal((await saved()).campaign.domestic.assignments.find(a=>a.officerId===id).direction,'technology');
- await page.reload();await page.locator('.pending-orders').waitFor();await page.screenshot({path:out+'/queued-after-reload.png',animations:'disabled'});
- for(let i=0;i<60&&(await saved()).campaign.domestic.orders.length;i++){if((await saved()).campaign.phase==='planning')await execute();else await runCampaignDay(page);}
- let state=await saved();assert.equal(state.campaign.domestic.orders.length,0);assert.equal(state.campaign.domestic.assignments.find(a=>a.officerId===id).direction,'commerce');assert.equal(state.campaign.domestic.workHistory[id][0].status,'completed');
- await action('campaign-personnel').first().click();await page.locator(`[data-action="campaign-person-detail"][data-officer="${id}"]`).click();await page.locator('.officer-work details').evaluate(el=>el.open=true);assert.match(await page.locator('.officer-work').innerText(),/工坊/);await page.screenshot({path:out+'/personal-work-history.png',animations:'disabled'});
- const next=await open();await page.locator('[data-action="campaign-tab"][data-tab="army"]').click();await action('campaign-order').click();await chooseCommandTarget(page,'chenliu');await action('campaign-command-next').click();await action('campaign-pick-confirm').click();assert.match(await page.locator('.modal-body').innerText(),/全军等/);
- await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();state=await saved();assert.equal(state.armies.find(a=>a.id===next.army.id).route.length,0);assert.equal(state.campaign.domestic.orders[0].kind,'march');
- await action('campaign-order').click();await chooseCommandTarget(page,'chenliu');await action('campaign-command-next').click();await action('campaign-pick-confirm').click();await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:out+'/interruption-mobile.png',animations:'disabled'});
- await page.locator('[data-action="campaign-order-choice"][data-choice="now"]').click();state=await saved();assert.equal(state.campaign.domestic.orders.length,0);assert.ok(state.armies.find(a=>a.id===next.army.id).route.length);assert.equal(state.campaign.domestic.workHistory[next.id][0].status,'interrupted');
- await page.reload();await page.locator('.strategy-clock').waitFor();assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,errors},null,2));console.log('Domestic order UI passed: side-effect-free prompt, delayed assignment, queued reload, real completion, personal history, departure wait, immediate replacement, mobile.');
-}catch(e){console.error(errors);await page?.screenshot({path:out+'/failure.png'});throw e;}finally{await browser.close();}
+ await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();
+ const queued=await saved();assert.equal(queued.campaign.domestic.orders.length,1);
+ assert.equal(queued.campaign.domestic.assignments.find(a=>a.officerId===id).direction,'technology');
+ await page.reload();await page.locator('.world-turn').waitFor();assert.deepEqual(await saved(),queued);
+ await action('journal').click();await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
+ assert.match(await page.locator('.pending-orders').innerText(),/工坊/);await page.screenshot({path:out+'/queued-after-reload.png',animations:'disabled'});
+ await page.locator('.modal-header [data-action="close"]').click();await action('campaign-begin').click();
+ // Ten days of already funded construction end at the next planning boundary.
+ const deadline=Date.now()+120000;
+ while((await saved()).campaign.day<21){
+  if(Date.now()>=deadline)throw Error('The running campaign did not reach day 21');
+  if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.getByRole('button',{name:'确认',exact:true}).click();
+  else if(await page.locator('.world-turn[aria-busy="false"] [data-running="false"]').isVisible())await page.locator('.turn-seal').click();
+  await page.waitForTimeout(250);
+ }
+ let state=await saved();assert.equal(state.campaign.day,21);assert.equal(state.campaign.domestic.orders.length,0);
+ assert.equal(state.campaign.domestic.assignments.find(a=>a.officerId===id).direction,'commerce');
+ assert.equal(state.campaign.domestic.workHistory[id][0].status,'completed');
+ assert.equal(state.cities.find(city=>city.id===c.id).workshop,c.workshop+1);
+ if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').click();
+ await clickCity();await action('city-domestic').click();
+ await page.locator(`.domestic-direction[data-direction="commerce"] [data-domestic-officer="${id}"]`).click();
+ await page.locator('.officer-work details summary').click();assert.match(await page.locator('.officer-work').innerText(),/工坊/);
+ await page.screenshot({path:out+'/personal-work-history.png',animations:'disabled'});
+ // A saved faction order can reserve a departure until construction finishes.
+ // A player's new expedition instead offers return or immediate execution.
+ const next=busyFixture(),group=[next.id,next.army.units.find(u=>u.id!==next.id).id];
+ const reserved=requestFactionOrder(next.s,next.s.campaign.playerFaction,{
+  kind:'expedition',cityId:next.c.id,officerIds:group,leader:group[0],advisor:group[0],target:'chenliu',policy:'auto'
+ },'after');
+ assert.equal(reserved.queued,true);await open(next);
+ state=await saved();assert.ok(!state.armies.some(a=>a.units.some(u=>group.includes(u.id))));
+ assert.ok(group.every(id=>state.cities.find(city=>city.id===next.c.id).units.some(u=>u.id===id)));
+ const order=state.campaign.domestic.orders[0];assert.equal(order.kind,'expedition');assert.deepEqual(new Set(order.officerIds),new Set(group));
+ await action('journal').click();await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
+ const pending=page.locator('.pending-orders');assert.match(await pending.innerText(),/工坊/);
+ await pending.locator(`[data-action="campaign-cancel-order"][data-order="${order.id}"]`).click();
+ assert.equal((await saved()).campaign.domestic.orders.length,0);await page.reload();await page.locator('.world-turn').waitFor();
+ await page.getByText(/待执行命令已取消/).first().waitFor();await page.getByRole('button',{name:'确认',exact:true}).click();
+ await openAppointmentConflict(next.id);await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();
+ await page.reload();await page.locator('.world-turn').waitFor();state=await saved();
+ assert.equal(state.campaign.domestic.orders[0].kind,'assign');
+ await openDeparture(group);
+ assert.match(await page.locator('.work-conflicts').innerText(),/工坊/);
+ assert.equal(await page.getByRole('button',{name:'办完执行'}).count(),0);
+ assert.match(await page.locator('.modal-body').innerText(),/替换已有后续命令/);
+ await action('campaign-command-return').click();assert.deepEqual(await saved(),state);
+ await action('campaign-pick-confirm').click();assert.deepEqual(await saved(),state);
+ await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ await page.screenshot({path:out+'/interruption-mobile.png',animations:'disabled'});
+ await page.locator('[data-action="campaign-order-choice"][data-choice="now"]').click();
+ state=await saved();assert.equal(state.campaign.domestic.orders.length,0);
+ const departed=state.armies.find(a=>a.target==='chenliu'&&a.units.some(u=>u.id===next.id));
+ assert.ok(departed?.route.length);assert.deepEqual(new Set(departed.units.map(u=>u.id)),new Set(group));
+ assert.equal(state.campaign.domestic.workHistory[next.id][0].status,'interrupted');
+ await page.reload();await page.locator('.world-turn').waitFor();assert.deepEqual(await saved(),state);assert.deepEqual(errors,[]);
+ await writeFile(out+'/result.json',JSON.stringify({passed:true,errors},null,2));
+ console.log('Domestic order UI passed: side-effect-free prompt, delayed assignment, queued reload, completed workshop, personal history, waiting expedition, immediate replacement, mobile and reload.');
+}catch(error){await page?.screenshot({path:out+'/failure.png'});throw error;}
+finally{await browser?.close();server?.kill();}

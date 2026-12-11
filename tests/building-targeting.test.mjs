@@ -33,6 +33,7 @@ for(const side of [0,1]){
   const {state,b,u,foe,place,building}=fixture(side,'spear');place(foe,7,3);
   const tower=building('arrowTower','tower',4,3),civil=building('commerce','market',4,4);civil.hp=50;
   step(b);assert.ok(hit(b,u,tower));assert.equal(civil.hp,50);assert.equal(u.passiveState.targetId,tower.id);validateSave(state);
+  assert.ok(b.logs.some(l=>l.kind==='attack'&&l.text.includes(u.name+'「普攻」')&&l.text.includes(tower.name+'：损失耐久 '+(1000-tower.hp))));
  });
  test(`侧${side}：附近市场不会遮蔽正在接近的前排敌军`,()=>{
   const {b,u,foe,building}=fixture(side,'spear','spear');const market=building('commerce','market',4,3);
@@ -58,6 +59,7 @@ for(const side of [0,1]){
   Object.assign(u,{x:gate.x+(side?1:-1),y:4,cooldown:0,intent:0,skillReady:Object.fromEntries(allLearnedTacticIds(u).map(id=>[id,999]))});Object.assign(foe,{x:7,y:0});setStatus(b,foe,'stasis',100,{sourceId:foe.id,sourceName:foe.name});
   const market={id:'market',name:'市集',type:'building',kind:'commerce',side:1-side,x:gate.x,y:3,hp:1000,maxHp:1000};b.buildings=[market];step(b);
   assert.ok(hit(b,u,gate));assert.equal(market.hp,1000);validateSave(state);
+  assert.ok(b.logs.some(l=>l.kind==='attack'&&l.text.includes(gate.name+'：损失耐久 '+(gate.maxHp-gate.hp))));
  });
  for(const kind of ['musicStage','aidCamp'])for(const useful of [false,true])test(`侧${side}：${kind}仅在当前确有${useful?'有效':'无效'}支援时改变攻击优先级`,()=>{
   const {state,b,u,foe,building}=fixture(side);const a=building(kind,'support',4,3);

@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -17,9 +18,9 @@ try{
  page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});
  page.on('pageerror',e=>errors.push(e.message));
  const initial=newCampaign(203,'guandu-200');
- await page.addInitScript(save=>{
+ await addSaveFixture(page, (save, seedSave)=>{
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
-  if(!sessionStorage.getItem('interaction-seeded')){localStorage.setItem('sango-sovereign-v2',save);sessionStorage.setItem('interaction-seeded','1');}
+  if(!sessionStorage.getItem('interaction-seeded')){seedSave('sango-sovereign-v2',save);sessionStorage.setItem('interaction-seeded','1');}
  },serializeCampaign(initial));
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
  if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').click();

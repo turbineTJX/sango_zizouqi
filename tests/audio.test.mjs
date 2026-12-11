@@ -1,10 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {AUDIO_TRACKS,scorePulse,SOUND_CUES} from '../audio-score.mjs';
+import {BattleVoiceReader} from '../officer-voice-events.mjs';
 import {BattleAudioReader} from '../audio-events.mjs';
 import {GameAudio,audioPreferences} from '../game-audio.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {lockDeployment,stepBattle} from '../engine.mjs';
+
+test('a released area can sound over empty ground, while an interrupted cast stays silent',()=>{
+ const b=createScenario('custom-battle',521).battle;lockDeployment(b);
+ const source=b.sides[0].units.find(u=>u.status==='active'),target=b.sides[1].units.find(u=>u.status==='active');
+ const readers=[new BattleAudioReader(),new BattleVoiceReader()];for(const reader of readers)reader.read(b);
+ for(const text of ['落空','蓄势中断']){
+  b.tick++;target.statuses.stealth={until:b.tick+5};
+  b.effects=[{from:source.id,to:target.id,side:0,label:'神火燎原',skill:true,visual:'fire',phase:'impact',damage:0,x:7,y:3,missed:true,text,tacticGeometry:{kind:'burst',cells:[{x:7,y:3}]}}];
+  for(const reader of readers)assert.equal(reader.read(b).filter(c=>c.from===source.id).length,text==='落空'?1:0);
+ }
+});
 
 test('audio presentation observes a complete real battle without changing its state or random sequence',()=>{
  const observed=createScenario('custom-battle',521),silent=structuredClone(observed),reader=new BattleAudioReader(),heard=new Set();

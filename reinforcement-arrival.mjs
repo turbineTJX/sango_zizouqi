@@ -1,8 +1,18 @@
 import {battleDays} from './player-time.mjs';
+import {HISTORICAL_BATTLES} from './data/design/historical-battles.mjs';
 
 export function customArmyColumns(draft){
- return [{id:'a1',side:0,name:'我军先遣军团',team:draft.ownTeam},
-  {id:'a2',side:1,name:'敌军先遣军团',team:draft.enemyTeam},
+ const history=HISTORICAL_BATTLES.find(b=>b.id===draft.mapId);
+ const primaryName=(team,fallback)=>{
+  if(history&&team?.length){
+   for(const [members,name] of [[history.draft.ownTeam,history.ownName],[history.draft.enemyTeam,history.enemyName]]){
+    if(members.length===team.length&&members.every(m=>team.some(u=>u.id===m.id)))return name;
+   }
+  }
+  return fallback;
+ };
+ return [{id:'a1',side:0,name:primaryName(draft.ownTeam,'我军先遣军团'),team:draft.ownTeam},
+  {id:'a2',side:1,name:primaryName(draft.enemyTeam,'敌军先遣军团'),team:draft.enemyTeam},
   ...(draft.reinforcements||[]).map((a,i)=>({...a,id:'a'+(i+3)}))];
 }
 
@@ -49,6 +59,10 @@ export function arrivalLabel(value,units=[],armies=[]){
  if(c?.type==='army-defeated')return (armies.find(a=>a.id===c.armyId)?.name||'指定军团')+'全灭后';
  const days=battleDays(value.tick??value.arrivalTick??0);
  return days?'开战后 '+days+' 天':'开局到达';
+}
+
+export function hasArrivedAtBattle(b,u){
+ return u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick;
 }
 
 export function battleArrivalLabel(b,value,knownArmies=[]){

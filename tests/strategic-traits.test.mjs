@@ -3,8 +3,12 @@ import {fundCities} from './resource-fixtures.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,activeBattles,chooseEncounter,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign,setArmyMarchMode,transferOfficer,orderCampaignArmy} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,activeBattles,chooseEncounter,beginExecution,advanceCampaignStep,advanceCampaignDay,serializeCampaign,validateCampaign,setArmyMarchMode,transferOfficer,orderCampaignArmy} from './helpers/auto-domestic-campaign.mjs';
 import {TECHS,ACTIONS,assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,actionCandidates} from '../domestic.mjs';
+import {admitCityWounded} from '../city-wounded.mjs';
+import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
+import {economicWorkScale} from '../economy.mjs';
+import {workDuration,workProfile,workQuantity,workTraitIds} from '../work-traits.mjs';
 import {makeOfficer,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
@@ -70,12 +74,69 @@ test('continuous convoys reload each batch from real source stock and cannot dup
  }
  assert.equal(o.location,destination.id);assert.equal(o.destination,null);
 });
-test('healing remainder reaches only real new wounded and never creates soldiers',()=>{
- let verified=false;
- for(let seed=1;seed<=12&&!verified;seed++){
-  const {s,c,units}=setup(['person-529'],seed),first=c.units.find(u=>u.id!==units[0].id),other=c.units.find(u=>u.id!==units[0].id&&u!==first);first.troops-=300;first.wounded=300;only(c,'technology',['heal']);assignDomestic(s,c.id,'technology',units[0].id);beginDomesticTurn(s);const a=assignmentFor(s,units[0].id);assert.equal(a.action.key,'heal');
-  first.troops+=first.wounded;first.wounded=0;other.troops-=300;other.wounded=300;const before=other.troops;days(s,5);if(other.troops>before){verified=true;assert.ok(other.troops-before<=300);assert.equal(other.wounded,300-(other.troops-before));restore(s);}
- }assert.ok(verified);
+for(const [limit,officerId,newWounded,reserveRoom] of [
+ ['opening pool without the trait','jia',2600,4000],
+ ['treatment amount','person-529',2600,4000],
+ ['reserve space','person-529',2600,800],
+ ['actual new wounded','person-529',600,4000],
+])test(`healing remainder respects the ${limit} when new wounded enter the city`,()=>{
+ const {s,c,units:[healer]}=setup([officerId]);
+ const first=c.units.find(u=>u.id==='cao'),later=c.units.find(u=>u.id==='dun');
+ // A recent food shortage leaves two funded natural treatment days before
+ // completion. One clinic cannot clear this pool in those two days.
+ c.hunger=workDuration(ACTIONS.heal.days,workProfile(workTraitIds(healer),ACTIONS.heal))-1.5;
+ const firstTroops=first.troops,laterTroops=later.troops,openingWounded=500;
+ c.manpower=ECONOMY_RULES.capacity.manpowerMax-reserveRoom-openingWounded;
+ first.troops-=openingWounded;
+ first.wounded+=openingWounded;
+ assert.equal(admitCityWounded(c,[first]),openingWounded);
+ only(c,'technology',['heal']);
+ assert.equal(assignDomestic(s,c.id,'technology',officerId),null);
+ const openingGold=c.gold,openingGrain=c.grain;
+ beginDomesticTurn(s);
+ const {action}=assignmentFor(s,officerId);
+ assert.equal(action.key,'heal');
+ assert.equal(action.poolWounded,openingWounded);
+ assert.equal(c.gold,openingGold-ACTIONS.heal.cost);
+ assert.equal(c.grain,openingGrain);
+ // A newly finished clinic changes the recovery forecast after work starts.
+ c.clinic++;initializeBuildingDurability(c);
+
+ // Admit the second unit's wounded after daily supply on the final workday.
+ // Natural recovery has already transferred the entire opening pool to reserves.
+ days(s,action.remaining-1);
+ advanceCampaignStep(s);
+ assert.equal(action.remaining,1);
+ assert.equal(c.wounded,0);
+ assert.equal(ECONOMY_RULES.capacity.manpowerMax-c.manpower,reserveRoom);
+ const reserve=c.manpower,grain=c.grain;
+ later.troops-=newWounded;
+ later.wounded+=newWounded;
+ assert.equal(admitCityWounded(c,[later]),newWounded);
+ assert.equal(c.wounded,newWounded);
+ const copy=restore(s);
+ days(s,1);
+ days(copy,1);
+
+ const receipt=s.campaign.domestic.events.find(e=>e.actionId===action.id&&e.phase==='complete').result;
+ assert.equal(receipt.factor,1);
+ const quantity=workQuantity(receipt.factor,workProfile(action.traitIds,ACTIONS.heal));
+ const treatment=Math.floor(ACTIONS.heal.value*economicWorkScale(healer.intellect)*quantity);
+ const actual=c.manpower-reserve;
+ if(officerId==='jia')assert.equal(actual,openingWounded);
+ else {
+  assert.ok(treatment>800&&treatment<2600,'the fixture exercises each treatment limit separately');
+  assert.equal(actual,Math.min(treatment,reserveRoom,newWounded));
+  assert.ok(actual>openingWounded);
+ }
+ assert.equal(receipt.actual,actual);
+ assert.equal(c.wounded,newWounded-actual);
+ assert.deepEqual([first.troops,later.troops],[firstTroops-openingWounded,laterTroops-newWounded]);
+ assert.deepEqual([first.wounded,later.wounded],[0,0]);
+ assert.equal(receipt.spent,ACTIONS.heal.cost);
+ assert.equal(c.gold,openingGold-ACTIONS.heal.cost);
+ assert.equal(c.grain,grain-200);
+ assert.equal(serializeCampaign(s),serializeCampaign(copy));
 });
 test('research continuation starts the next paid timed project and waiting orders suppress chains',()=>{
  let verified=false;for(let seed=1;seed<12&&!verified;seed++){

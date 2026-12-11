@@ -11,9 +11,27 @@ function actor(scene,id){
 test('identical independent geometry batches preserve all articulated world transforms',()=>{
  const scene=new T.Scene(),objects=new Map([[1,actor(scene,1)],[2,actor(scene,2)]]),batches=new NativeModelBatches(scene);scene.updateMatrixWorld(true);batches.update(objects);
  assert.equal(batches.batches.size,1);const batch=[...batches.batches.values()][0];assert.equal(batch.mesh.count,6);
- const actual=new T.Matrix4();batch.sources.forEach((source,i)=>{batch.mesh.getMatrixAt(i,actual);assert.deepEqual(actual.elements,source.matrixWorld.elements);assert.equal(source.layers.mask,2);});
+ const actual=new T.Matrix4();batch.sources.forEach((source,i)=>{batch.mesh.getMatrixAt(i,actual);assert.deepEqual(actual.elements,source.matrixWorld.elements);assert.equal(source.layers.mask,0);});
  objects.get(1).model.children[0].rotation.x=.5;scene.updateMatrixWorld(true);batches.update(objects);batch.mesh.getMatrixAt(0,actual);
  actual.elements.forEach((v,i)=>assert.ok(Math.abs(v-batch.sources[0].matrixWorld.elements[i])<1e-6));batches.destroy();
+});
+test('camera-edge instances use each posed part’s ordinary culling and return when visible',()=>{
+ const scene=new T.Scene(),unit=actor(scene,0),objects=new Map([[0,unit]]),batches=new NativeModelBatches(scene);
+ const camera=new T.OrthographicCamera(-1,1,1,-1,.1,20);
+ camera.position.set(0,3,10);
+ const [center,edge,outside]=unit.model.children;
+ scene.updateMatrixWorld(true);batches.update(objects,camera);
+ const currentBatch=()=>batches.batches.values().next().value;
+ const sourceIds=()=>currentBatch().sources.map(part=>part.id);
+ assert.deepEqual(sourceIds(),[center.id,edge.id]);
+ camera.position.x=3;batches.update(objects,camera);
+ assert.deepEqual(sourceIds(),[outside.id]);
+ center.frustumCulled=false;
+ edge.position.x=2.5;scene.updateMatrixWorld(true);batches.update(objects,camera);
+ assert.deepEqual(sourceIds(),[center.id,edge.id,outside.id]);
+ batches.enabled=false;batches.update(objects,camera);
+ assert.equal(currentBatch().mesh.count,0);assert.ok(unit.model.children.every(mesh=>mesh.layers.test(camera.layers)));
+ batches.destroy();
 });
 test('flash and opacity changes retain ordinary materials, while hide/remove/disable update real instances',()=>{
  const scene=new T.Scene(),a=actor(scene,1),b=actor(scene,2),objects=new Map([[1,a],[2,b]]),batches=new NativeModelBatches(scene);scene.updateMatrixWorld(true);batches.update(objects);

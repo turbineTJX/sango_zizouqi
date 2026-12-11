@@ -1,6 +1,7 @@
 // Domain-restricted chronicles: explicit intervals, causal dependencies and
 // cumulative resources. No world mutation, random sampling or battle rollouts.
 import {validateTurnPlan} from './task-ledger.mjs';
+import {isCampaignPlanningDay} from '../ai-turn.mjs';
 const terminal = new Set(['complete', 'cancelled', 'failed']);
 export const liveChronicle = t => !terminal.has(t.status);
 export const newCoordination = () => ({version:3, nextId:1, missions:[], search:{}, events:[],turnPlan:null,reviewDay:0});
@@ -67,8 +68,9 @@ export function handoffChronicle(tasks,fromId,to,{revision,facts,capacities={}})
  return tasks.map(t=>t===from?{...t,status:'complete',revision:t.revision+1}:t).concat(structuredClone(to));
 }
 
-export function validateCoordination(v,day,validOfficer,validCity,validFaction,fail){
- fail(v?.version===3&&integer(v.nextId)&&v.nextId>0&&Array.isArray(v.missions)&&v.missions.length<=256&&Array.isArray(v.events)&&v.events.length<=80&&v.search&&typeof v.search==='object'&&integer(v.reviewDay)&&v.reviewDay<=day&&(v.reviewDay===0||(v.reviewDay-1)%10===0));
+export function validateCoordination(v,day,validOfficer,validCity,validFaction,fail,startDay){
+ fail(v?.version===3&&integer(v.nextId)&&v.nextId>0&&Array.isArray(v.missions)&&v.missions.length<=256&&Array.isArray(v.events)&&v.events.length<=80&&v.search&&typeof v.search==='object');
+ fail(integer(v.reviewDay)&&v.reviewDay<=day&&(v.reviewDay===0||isCampaignPlanningDay(v.reviewDay,startDay)));
  fail(v.turnPlan===null||v.turnPlan&&typeof v.turnPlan==='object');
  if(v.turnPlan)validateTurnPlan(v.turnPlan,day,fail);
  const ids=new Set(),claimed=new Set();

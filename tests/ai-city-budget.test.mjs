@@ -1,7 +1,8 @@
 import {gateDurability} from '../building-durability.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,dailySupply,supplyConnection,settleCityEconomy,serializeCampaign,launchExpedition,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,dailyConsumption,roadLength} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,dailySupply,supplyConnection,settleCityEconomy,serializeCampaign,launchExpedition,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,dailyConsumption,roadLength,consolidateCityArmies} from './helpers/auto-domestic-campaign.mjs';
+import {grainCapacity} from '../city-resources.mjs';
 import {initializeStrategicAI,manageStrategicEconomy,planStrategicAI,strategicCityBudget,factionStrategicProfile} from '../strategic-ai.mjs';
 import {drawFactionTemperament} from '../strategic-temperament.mjs';
 import {cityBudget,cityGoldCommitment} from '../city-budget.mjs';
@@ -51,6 +52,24 @@ test('multiple armies share depot and road budgets in forecasts and actual settl
   assert.ok(f.cities[source.id].daily.every(n=>n<=Math.min(360,240+120*granary)));
   for(let i=0;i<10;i++)dailySupply(s);
   assert.equal(stock-source.grain,f.cities[source.id].grain);assert.ok(s.armies.every(a=>a.hunger===0));
+ }
+});
+test('funded supply forecasts unload returned grain before rations and again before harvest',()=>{
+ for(const startFull of [false,true]){
+  const {s,source,front}=scene(),a=field(s,source,front,'yan',4000,0);
+  a.route=[source.id];a.target=source.id;
+  s.campaign.day=9;source.grain=startFull?grainCapacity(source):0;source.pendingArmyGrain=startFull?600:1500;
+  const before=serializeCampaign(s),f=forecastArmySupply(s,{days:3,funded:true}),row=f.armies.find(r=>r.army.id===a.id);
+  assert.equal(serializeCampaign(s),before);
+  assert.equal(row.link.source,source.id); // The nearby empty depot can unload before today's dispatch.
+  for(let d=0;d<3;d++){
+   dailySupply(s);consolidateCityArmies(s);
+   assert.equal(a.supplyIn,row.daily[d]);assert.equal(a.supply,row.stocks[d]);
+   if(s.campaign.day%10===0)settleCityEconomy(s,source);
+   s.campaign.day++;
+  }
+  assert.equal(source.grain,f.cities[source.id].stock);
+  assert.equal(row.daily.reduce((total,n)=>total+n,0),f.cities[source.id].grain);
  }
 });
 test('road capacity shortages remain visible even with a full city warehouse',()=>{

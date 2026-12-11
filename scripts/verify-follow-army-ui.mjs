@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -24,7 +25,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'41
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(!sessionStorage.getItem('follow-fixture')){localStorage.setItem('sango-sovereign-v2',save);sessionStorage.setItem('follow-fixture','1');}},serializeCampaign(s));
+ await addSaveFixture(page, (save, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(!sessionStorage.getItem('follow-fixture')){seedSave('sango-sovereign-v2',save);sessionStorage.setItem('follow-fixture','1');}},serializeCampaign(s));
  await page.goto('http://127.0.0.1:4196/#strategy');
  const openOfficer=async()=>{await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();await page.locator('[data-action="faction-object"][data-kind="officer"]').filter({hasText:'曹操'}).first().click();};
  await openOfficer();assert.match(await page.locator('[data-info-section="status"]').innerText(),/返城|返回|移动|运输/g);

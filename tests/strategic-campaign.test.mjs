@@ -119,8 +119,8 @@ test('split and merge conserve supply and capacity, and reject duplicated office
   assert.equal(a.supply+b.supply,before.supply);assert.equal(a.supplyCapacity+b.supplyCapacity,before.capacity);assert.equal(mergeCampaignArmies(s,a.id,b.id),null);assert.equal(armyTroops(a),before.troops);
   const fake={...structuredClone(a),id:'a99',units:[...a.units,...a.units]};s.armies.push(fake);assert.match(mergeCampaignArmies(s,a.id,fake.id),/重复/);
 });
-test('recruitment consumes local manpower and grain and is limited across splits',()=>{
-  const s=newCampaign(),a=s.armies[0],c=s.cities.find(c=>c.id===a.location),before=c.manpower;assert.equal(recruitCampaign(s,a.id),null);assert.equal(c.manpower,before-3000);assert.equal(c.drafted,3000);assert.ok(recruitCampaign(s,a.id));
+test('recruitment spends local manpower across splits',()=>{
+  const s=newCampaign(),a=s.armies[0],c=s.cities.find(c=>c.id===a.location),before=c.manpower;assert.equal(recruitCampaign(s,a.id),null);assert.ok(c.drafted>3000);assert.equal(c.manpower,before-c.drafted);assert.ok(recruitCampaign(s,a.id));
   splitCampaignArmy(s,a.id,[a.units.at(-1).id]);assert.ok(recruitCampaign(s,s.armies.at(-1).id));resume(s);
 });
 test('supply reroutes around an occupied road and is cut when both roads are occupied',()=>{

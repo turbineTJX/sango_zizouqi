@@ -1,4 +1,4 @@
-import {combatType} from './troop-equipment.mjs';
+import {combatFamily,combatType} from './troop-equipment.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {traitIgnoresZoc} from './trait-mechanics.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid} from './hex-grid.mjs';
@@ -14,11 +14,12 @@ export function holdsLine(b,u) {
     &&!u.isDecoy&&!['stealth','stun','confuse','disrupted'].some(k=>statusOn(b,u,k));
 }
 export function interceptorsAt(b,u,cell=u,charging=false) {
-  const ignores=traitIgnoresZoc(b,u)||statusOn(b,u,'rapidAdvance')||bondSwiftEffect(b,u)||statusOn(b,u,'phase')&&!statusOn(b,u,'stealth');
-  if(!charging&&!isMelee(u)&&!statusOn(b,u,'stealth'))return [];
-  return (b.sides[1-u.side]?.units||[]).filter(e=>holdsLine(b,e)&&hexDistance(cell,e)===1&&(!ignores||strongInterceptor(e,u)));
+  const rangedAttack=!charging&&!isMelee(u)&&!statusOn(b,u,'stealth');
+  if(rangedAttack&&combatFamily(u)!=='cavalry')return [];
+  const ignoresOrdinary=rangedAttack||traitIgnoresZoc(b,u)||statusOn(b,u,'rapidAdvance')||bondSwiftEffect(b,u)||statusOn(b,u,'phase')&&!statusOn(b,u,'stealth');
+  return (b.sides[1-u.side]?.units||[]).filter(e=>holdsLine(b,e)&&hexDistance(cell,e)===1&&(!ignoresOrdinary||strongInterceptor(e,u)));
 }
-export const strongInterceptor=(guard,mover)=>TROOP_DESIGNS[combatType(guard)]?.family==='spear'&&TROOP_DESIGNS[combatType(mover)]?.family==='cavalry';
+export const strongInterceptor=(guard,mover)=>combatFamily(guard)==='spear'&&combatFamily(mover)==='cavalry';
 export function canStrikeFrom(b,u,target,cell=u,charging=false) {
   const guards=interceptorsAt(b,u,cell,charging);
   return !guards.length||guards.some(e=>e.id===target.id);

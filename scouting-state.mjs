@@ -1,5 +1,6 @@
 import {mapNode,mapNodes} from './map-node-data.mjs';
 import {roadCost,roadDistance} from './road-metrics.mjs';
+import {travelPosition} from './road-geometry.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 export const scoutAssignments=s=>s.campaign?.scouting?.tasks||[];
 export const scoutAssignment=(s,id)=>scoutAssignments(s).find(t=>t.officerId===id);
@@ -14,8 +15,7 @@ export function scoutVisionProxy(s,t){
  return {location:t.location,travel:to?{from:t.location,to,road:'main',progress:roadDistance(s,t.location,to)*fraction}:null};
 }
 export function scoutingPosition(s,t){
- const p=scoutVisionProxy(s,t);if(!p.travel){const n=mapNode(s,p.location);return {x:n.x,y:n.y};}
- const a=mapNode(s,p.travel.from),b=mapNode(s,p.travel.to),f=p.travel.progress/roadDistance(s,a.id,b.id);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+ return travelPosition(s,scoutVisionProxy(s,t));
 }
 export const scoutStatus=t=>t.paused?'侦察暂停':t.lastDay===0?'斥候待出发':'斥候沿路侦察';
 export function scoutJourney(s,from,route,progress=0){

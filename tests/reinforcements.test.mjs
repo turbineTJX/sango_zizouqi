@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {reinforcementCampaign} from './helpers/reinforcement-campaign.mjs';
 import {advanceCampaignDay,advanceCampaignStep,takeOverBattle,serializeCampaign,validateCampaign,viewCampaignMap} from '../strategic-campaign.mjs';
 import {activeUnits,confirmReinforcementCouncil,stepBattle,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleIntent,configureBattleTerrain} from '../engine.mjs';
-import {changeBattleCouncil,configureCouncilRetreat,battleCouncilMarkup} from '../battle-council.mjs';
+import {changeBattleCouncil,configureCouncilRetreat,battleCouncilMarkup,syncCouncilDeployment} from '../battle-council.mjs';
 import {configureRetreatDestination,retreatDestinations} from '../strategic-retreat.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function arrive(s,r){
@@ -38,6 +38,11 @@ test('reinforcement council edits reserves and withdrawal while preserving all l
  stepBattle(b);assert.deepEqual(advanceCampaignStep(s),{reinforcement:true});
  assert.deepEqual(activeUnits(b,0),fronts);assert.deepEqual({day:s.campaign.day,tick:b.tick,seed:b.seed,progress:b.commandProgress},time);
  assert.equal(configureCouncilRetreat(b,[last.id],100),null);
+ const army=s.armies.find(a=>a.id===last.armyId);
+ const flags=new Map(army.units.map(u=>[u.id,u.first]));
+ syncCouncilDeployment(s,r.armies);
+ assert.deepEqual(new Map(army.units.map(u=>[u.id,u.first])),flags);
+ assert.equal(army.units.find(u=>u.id===last.id).retreatAt,100);
  const destination=retreatDestinations(s,b)[0];assert.ok(destination);assert.equal(configureRetreatDestination(s,b,destination.id),null);
  assert.match(battleCouncilMarkup(b),/援军军议/);assert.doesNotMatch(battleCouncilMarkup(b),/拖回此处/);
  const loaded=restore(s);assert.equal(loaded.battle.reinforcementCouncil,'open');assert.equal(confirmReinforcementCouncil(b),null);confirmReinforcementCouncil(loaded.battle);

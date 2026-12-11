@@ -13,6 +13,8 @@ try{
  await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));page.on('pageerror',e=>errors.push(e.message));await page.goto(base);
  // Enter an ordinary new game before using the real import UI.
  await page.locator('[data-action="strategy"]').click();await page.locator('[data-action="select-national-scenario"][data-scenario="guandu-200"]').click();await page.locator('button[data-action="select-national-faction"][data-faction="cao"]').click();await page.locator('[data-action="launch-national"]').click();
+ await page.locator('.sovereign-hud').waitFor();
+ await page.locator('dialog.scene-loading[open]').waitFor({state:'hidden'});
  for(const kind of ['victory','defeat','observer']){
   const fixture=endingCampaign(kind);await importSaveFixture(page,fixture);await page.locator('.campaign-ending').waitFor();
   assert.match(await page.locator('#ending-title').innerText(),kind==='victory'?/天下一统/:kind==='defeat'?/征途落幕/:/袁绍.*统一天下/);

@@ -2,13 +2,14 @@ import {integerText} from './number-rules.mjs';
 import {ATTACK_ORBS} from './attack-orbs.mjs';
 import {hexCenter, HEX_GRID} from './hex-grid.mjs';
 import {outcomeLines} from './tactic-outcomes.mjs';
+import {ROUT_INTENT_LABEL} from './battle-log.mjs';
 import {drawFeaturedBanner,drawBattleAtmosphere,cinematicViewport} from './battle-cinematic.mjs';
 import {BattleSignals} from './battle-signals.mjs';
 import {TACTICS_BOOK} from './tactics.mjs';
 import {AbilityCues,isHighlightedAbility} from './ability-cues.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {battleDay} from './player-time.mjs';
-import {scheduleBattleActions,observedUnitAction} from './battle-presentation.mjs';
+import {scheduleBattleActions,observedUnitAction,missedTacticArea,interruptedTacticArea} from './battle-presentation.mjs';
 import {castPalette,castVisualEvents,drawCastSource,drawCastTarget,actorCastProgress} from './battle-cast-animation.mjs';
 import {BattleFeedback} from './battle-feedback.mjs';
 import {battleMapStatusMarkup} from './battle-labels.mjs';
@@ -30,7 +31,7 @@ const damageLabel = e => `${e.critical?'暴击 ':''}−${e.damage}`;
 const healthSnapshot=u=>({hp:u.hp,maxHp:u.maxHp,initial:u.initial??u.maxHp,type:u.type,battleDamage:u.battleDamage??(u.initial??u.maxHp)-u.hp,healed:u.healed||0,battleDeserted:u.battleDeserted||0});
 
 const majorTactics = new Set(Object.values(TACTICS_BOOK).filter(s=>s.threshold>=100).map(s=>s.name));
-export const isMajorCast = events => events.some(e=>!e.ongoing&&e.skill&&(majorTactics.has(e.label)||e.comboLevel>=2||e.combo?.level>=2));
+export const isMajorCast = events => events.some(e=>!e.ongoing&&e.skill&&!missedTacticArea(e)&&(majorTactics.has(e.label)||e.comboLevel>=2||e.combo?.level>=2));
 
 export class BattleEffects {
   constructor(canvas, feed, result = null, cues = null) {
@@ -61,7 +62,8 @@ export class BattleEffects {
     this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);this.invalidate();
   }
   update(battle, { paused, speed, mode = 'clear' }) {
-    if (this.battleId !== battle.id) {
+    const entering=this.battleId!==battle.id;
+    if (entering) {
       this.items = []; this.cinematics = []; this.actions=[];this.sounds=[];this.healthFrom=null;this.healthTo=null;this.focusedUnit=null; this.batch = null;
       this.feedback.reset();
       this.bonds.reset();
@@ -103,11 +105,13 @@ export class BattleEffects {
     }
     const casts = new Map(),traits = new Map(),fresh=[];
     for (const event of added) {
-      if(event.phase==='cast'||event.intentOnly) continue; // Ignore obsolete windup events restored from older saves.
+      if(event.phase==='cast')continue; // A windup has no resolved hit to present.
       const source = battle.sides.flatMap(s => s.units).find(u => u.id === event.from);
-      if(event.abilityKind==='trait'&&source?.side===1&&hidden(battle,source))continue;
-      const target = battle.sides.flatMap(s => s.units).find(u => u.id === event.to) || (battle.siege?.gate.id === event.to ? battle.siege.gate : null);
-      const e = { ...event, ...(event.intentDrained!==undefined?{text:''}:{}), tick:battle.tick, targetSide:target?.side,targetInitial:target?.initial||target?.maxHp,targetName:target?.name || event.combo?.targetName || '', fromX: event.fromX ?? source?.x ?? event.x, fromY: event.fromY ?? source?.y ?? event.y, visual: event.visual || 'slash', name: event.name || source?.name || '', label: event.label || source?.skill || '', side: event.side ?? source?.side ?? 0, troop: event.troop || source?.type || 'spear', phase: event.phase || 'impact', start: this.clock };
+      const missedArea=missedTacticArea(event);
+      if((event.abilityKind==='trait'||missedArea)&&source?.side===1&&hidden(battle,source))continue;
+      const target = missedArea?null:battle.sides.flatMap(s => s.units).find(u => u.id === event.to) || (battle.siege?.gate.id === event.to ? battle.siege.gate : null);
+      if(event.label===ROUT_INTENT_LABEL&&event.intentDrained>0&&(entering&&event.journaled||target?.side===1&&hidden(battle,target)||source?.side===1&&hidden(battle,source)))continue;
+      const e = { ...event, ...(missedArea?{to:null}:{}), ...(event.intentDrained!==undefined?{text:''}:{}), tick:battle.tick, targetSide:target?.side,targetInitial:target?.initial||target?.maxHp,targetName:missedArea?'锁定区域':target?.name || event.combo?.targetName || '', fromX: event.fromX ?? source?.x ?? event.x, fromY: event.fromY ?? source?.y ?? event.y, visual: event.visual || 'slash', name: event.name || source?.name || '', label: event.label || source?.skill || '', side: event.side ?? source?.side ?? 0, troop: event.troop || source?.type || 'spear', phase: event.phase || 'impact', start: this.clock };
       e.duration = (e.combo ? 1000 : 650) / speed;
       if(e.damageKind==='dot')e.ongoing=true;
       e.tacticalNote=tacticalNotes.get(`${e.from}:${e.label}`);
@@ -217,7 +221,7 @@ export class BattleEffects {
     const key = `${e.tick}:${e.side}:${e.from}:${e.label}:${e.phase}:${!!e.combo}`;
     if (this.notices.some(n => n.key === key)) return;
     const item = document.createElement('div'); item.className = `skill-announcement side-${e.side} fx-${e.visual}${e.combo?' combo-announcement':''}`;
-    const badge = document.createElement('span'); badge.className = 'skill-seal'; badge.textContent = e.abilityKind==='trait'?'特性':e.enchantment?'装填':e.combo ? e.label : '施放';
+    const badge = document.createElement('span'); badge.className = 'skill-seal'; badge.textContent = missedTacticArea(e)?e.text:e.abilityKind==='trait'?'特性':e.enchantment?'装填':e.combo ? e.label : '施放';
     const name = document.createElement('span'); name.className = 'skill-officer'; name.textContent = `${e.side ? '敌' : '我'} · 第${battleDay(e.tick)}天 · ${e.combo ? e.combo.actors.map(a=>a.name).join(' + ')+' → '+e.combo.targetName : e.name + (e.targetName && e.to !== e.from ? ' → '+e.targetName : '')}`;
     const title = document.createElement('strong'); title.textContent = e.combo ? ({focus:'协同集火',supported:'支援接续',cover:'接应掩护'}[e.combo.kind]||'连携')+' · 效果 +'+e.combo.bonus+'%' : e.label+(e.tacticalNote?' · '+e.tacticalNote:'')+(e.terrainNote?' · '+e.terrainNote:'');
     item.title = `${name.textContent} · ${badge.textContent} · ${title.textContent}`;
@@ -361,6 +365,12 @@ export class BattleEffects {
     }
   }
   drawLocalSkill(e,p,from,to,cell){
+    if(missedTacticArea(e)){
+      const interrupted=interruptedTacticArea(e),point=interrupted?from:to;
+      if(!interrupted&&p<.52)drawCastTarget(this,e,p,from,to,cell);
+      if(p>=.32)this.label(e.text,point.x,point.y-cell*.42,'#eadcc0',Math.min(1,(1-p)*3),12);
+      return;
+    }
     drawCastTarget(this,e,p,from,to,cell);
     const [color]=castPalette(e),fade=Math.min(1,(1-p)*2);
     if(e.showCastLabel&&this.focusedUnit===e.from)this.label(e.label,from.x,from.y-cell*.72,color,fade,10);
@@ -447,7 +457,7 @@ export class BattleEffects {
       if(e.enchantment||e.attackOrb)this.drawOrb(e,p,from,to,cell,false);
       else if(e.skill&&!e.cinematic&&!e.combo&&!e.ongoing){
         const key=[e.from,e.label,e.start].join(':');
-        if(!castSources.has(key)){drawCastSource(this,e,p,from,cell);castSources.add(key);}
+        if(!interruptedTacticArea(e)&&!castSources.has(key)){drawCastSource(this,e,p,from,cell);castSources.add(key);}
         this.drawLocalSkill(e,p,from,to,cell);
       }
       else if (clear || e.abilityKind==='trait'&&!isHighlightedAbility(e)) {

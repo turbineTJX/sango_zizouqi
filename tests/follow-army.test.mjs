@@ -6,7 +6,7 @@ import {fundCities} from './resource-fixtures.mjs';
 import {transportProxy} from '../personnel-movement.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,beginExecution,advanceCampaignStep,advanceCampaignDay,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,armyPosition,orderCampaignArmy,recruitCityUnits} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,beginExecution,advanceCampaignStep,advanceCampaignDay,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,armyPosition,orderCampaignArmy,prepareCityUnits,recruitCityUnits} from './helpers/auto-domestic-campaign.mjs';
 import {newGame,startBattle,deployUnit,lockDeployment,issueCommand,armyCommanders,armyStratagems,battleStratagems} from '../engine.mjs';
 import {fieldFromCity,approachFieldContact} from './helpers/field-campaign.mjs';
 import {fateRoll,officerLossResult,resolveOfficerLoss} from '../officer-fates.mjs';
@@ -65,8 +65,12 @@ test('Cao survives with his learned abilities, while battle settlement appoints 
  const count=s.campaign.personnelEvents.length;advanceCampaignStep(s);assert.equal(s.campaign.personnelEvents.length,count);restore(s);
  // The escaped officer returns independently; legal city recruitment restores
  // actual manpower without changing learned abilities.
- run(s,r,()=>s.cities.find(c=>c.id==='xuchang').units.some(u=>u.id==='cao'));run(s,r,()=>s.campaign.phase==='planning');
- const c=s.cities.find(c=>c.id==='xuchang');assert.ok(c.units.includes(cao));c.manpower=10000;c.grain=20000;c.drafted=0;fundCities(s,10000);
+ const c=s.cities.find(c=>c.id==='xuchang'),poolBefore=c.wounded,returningWounded=cao.wounded;
+ run(s,r,()=>s.campaign.idle.some(o=>o.unit===cao&&o.location===c.id&&!o.destination));
+ assert.ok(returningWounded>0);assert.equal(c.wounded,poolBefore+returningWounded);assert.equal(cao.wounded,0);
+ run(s,r,()=>s.campaign.phase==='planning');
+ c.manpower=10000;c.grain=20000;c.drafted=0;fundCities(s,10000);
+ assert.equal(prepareCityUnits(s,c.id,['cao']),null);assert.ok(c.units.includes(cao));
  assert.equal(recruitCityUnits(s,c.id,['cao']),null);assert.ok(cao.troops>0);assert.ok(c.manpower<10000);
  assert.deepEqual(cao.tacticLearning,learning);
  const reformed={...a,units:[cao],leader:'cao',advisor:'cao',};

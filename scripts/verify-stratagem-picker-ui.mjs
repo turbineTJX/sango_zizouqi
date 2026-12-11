@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -17,8 +18,9 @@ try{
  const keys=battleStratagems(state.battle),errors=[];
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(data=>{if(!localStorage.getItem('sango-historical-battle-v1'))localStorage.setItem('sango-historical-battle-v1',JSON.stringify(data));},state);
+ await addSaveFixture(page, (data, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(data));},state);
  await page.goto('http://127.0.0.1:4329/#historical-battle');
+ await page.getByRole('button',{name:'关闭全部新手指引'}).click();
  await page.locator('#command-cue').click();
  const dialog=page.getByRole('dialog',{name:'选择军略'});await dialog.waitFor();
  assert.equal(await dialog.locator('[data-action="command-category"]').count(),0);
@@ -50,8 +52,8 @@ try{
  const emptyState=createScenario('custom-battle',4511,20,null,{seed:4511,terrain:'land',ownTeam:[unit('person-472'),unit('chu')],enemyTeam:[unit('shao')],ownTeamRoles:{leader:'person-472',advisor:'chu'}});
  lockDeployment(emptyState.battle);
  const emptyPage=await browser.newPage({viewport:{width:844,height:390}});emptyPage.on('pageerror',e=>errors.push(e.message));
- await emptyPage.addInitScript(data=>localStorage.setItem('sango-historical-battle-v1',JSON.stringify(data)),emptyState);
- await emptyPage.goto('http://127.0.0.1:4329/#historical-battle');await emptyPage.locator('#command-cue').click();
+ await addSaveFixture(emptyPage, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),emptyState);
+ await emptyPage.goto('http://127.0.0.1:4329/#historical-battle');await emptyPage.getByRole('button',{name:'关闭全部新手指引'}).click();await emptyPage.locator('#command-cue').click();
  const emptyDialog=emptyPage.getByRole('dialog',{name:'选择军略'});
  assert.equal(await emptyDialog.locator('.stratagem-options [data-command]').count(),0);
  assert.ok((await emptyDialog.innerText()).includes('暂无可用军略'));

@@ -21,7 +21,7 @@ import {cityBudget} from './city-budget.mjs';
 import {citySupplyBudgets,forecastArmySupply,cityFoodRequirement,localFoodUse,withCitySupplyQueries} from './city-logistics.mjs';
 import {economicStaffingError,cityNeedsAgriculture,cityNeedsCommerce} from './economy.mjs';
 import {domesticStaffing} from './domestic-staffing.mjs';
-import {personnelCityProfile,staffingDepartureError,personnelRoleScore} from './strategic-personnel.mjs';
+import {personnelCityBorder,personnelCityRole,personnelCityProfile,staffingDepartureError,personnelRoleScore} from './strategic-personnel.mjs';
 import {personnelRouteDays} from './personnel-movement.mjs';
 import {troopTypes,equipmentTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
 import {cityIntelligence,cityObservation,visionEnabled,cityVisible,intelligenceWorld} from './strategic-vision.mjs';
@@ -44,10 +44,11 @@ import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {cityForce,cityForces} from './city-units.mjs';
 import {cityPersonnel,residentOfficer} from './city-personnel.mjs';
 import {chosenRoad,roadCost,movementPoints,roadDistance,threatenedTransportRoute,remainingMarchDays} from './strategic-movement.mjs';
-import {canTrain,assignmentFor,pendingDomesticOrder,removeDomesticOrder,reservedMen,cityFoodReserve,recruitmentLimit,DIRECTIONS,ACTIONS} from './domestic.mjs';
+import {canTrain,assignmentFor,pendingDomesticOrder,removeDomesticOrder,reservedMen,cityFoodReserve,DIRECTIONS,ACTIONS} from './domestic.mjs';
 import {nationalScenario} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {requestFactionOrder} from './strategic-orders.mjs';
+import {armyWaitingOrder,requestFactionOrder} from './strategic-orders.mjs';
+import {lightReliefOfficers} from './ai-policy/light-defense-relief.mjs';
 import {prepareCityUnits,disbandCityUnits,recruitLocalUnits,findCampaignRoute,orderCampaignArmy,consolidateCityArmies,expeditionError,campaignBattleSide,CAMPAIGN} from './strategic-campaign.mjs';
 import {factionLord,cityReserve} from './talent-core.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
@@ -55,14 +56,15 @@ import {orderedDomesticRules} from './ai-policy/rule-match.mjs';
 import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
 import {inheritRoadQueries} from './road-network.mjs';
 import {activePlans,offensivePlans,plannedOfficer,plannedGrain,plannedCargo,domesticIntentWeight} from './strategic-intent.mjs';
-import {factionsHostile,diplomaticAssignment,diplomaticProtection} from './diplomacy-relations.mjs';
-import {declareDiplomaticWar} from './diplomacy.mjs';
+import {factionsHostile,diplomaticAssignment,diplomaticProtection,diplomaticPassage} from './diplomacy-relations.mjs';
+import {declareDiplomaticWar,diplomaticRoute} from './diplomacy.mjs';
 import {planStrategicSupport} from './strategic-support-ai.mjs';
 import {STRATEGIC_SUPPORT_RULES as SUPPORT} from './data/design/strategic-support-rules.mjs';
 import {hasStrategicTrait,armyStrategicTrait} from './strategic-traits.mjs';
 import {assessRecoveryCapacity,recoveryCityFacts} from './ai-policy/pool-recovery.mjs';
 import {fundedOperationAdvantage} from './ai-policy/operation-risk.mjs';
 import {occupationSupply} from './ai-policy/occupation-supply.mjs';
+import {reviewExpeditionSupply} from './ai-policy/expedition-march-supply.mjs';
 import {cityBaseIncome as observedBaseIncome} from './economy.mjs';
 import {withRouteSupplyQueries as withOccupationSupplyQueries} from './ai-policy/occupation-route-supply.mjs';
 import {strategicContext,victoryContext} from './strategic-context.mjs';
@@ -318,9 +320,40 @@ export function observeStrategicThreat(s,c,{prospectiveFaction=null}={}){
  }
  return {power:rows.reduce((n,x)=>n+x.power,0),eta:Math.min(Infinity,...rows.map(x=>x.eta)),nearby:Math.max(0,...Object.values(nearby))};
 }
+function defenseObjective(s,c,t,defenseTarget=null){
+ return Math.max(0,Math.max(0,t.power-interceptedPower(s,c,defenseTarget))*1.1,t.nearby*style(s,c.owner).reserve);
+}
+function stationedArmies(s,c){
+ return s.armies.filter(a=>a.faction===c.owner&&!a.disbanded&&!a.travel&&!a.route.length&&a.location===c.id&&!fighting(s,a.id));
+}
 function reserveNeed(s,c,t=observeStrategicThreat(s,c),defenseTarget=null){
- const stationed=s.armies.filter(a=>a.faction===c.owner&&!a.disbanded&&!a.travel&&!a.route.length&&a.location===c.id&&!fighting(s,a.id)).reduce((n,a)=>n+strategicPower(s,a),0);
- return Math.max(0,Math.max(0,t.power-interceptedPower(s,c,defenseTarget))*1.1,t.nearby*style(s,c.owner).reserve)-gateDurability(c).hp/6-stationed;
+ const stationed=stationedArmies(s,c).reduce((n,a)=>n+strategicPower(s,a),0);
+ return defenseObjective(s,c,t,defenseTarget)-gateDurability(c).hp/6-stationed;
+}
+function occupationGuardReady(s,c,units){
+ const required=defenseObjective(s,c,observeStrategicThreat(s,c));
+ if(required===0)return true;
+ const stationed=stationedArmies(s,c).filter(a=>!a.diplomaticTask&&!armyWaitingOrder(s,a.id));
+ const field=strategicPower(s,cityForce({...c,units}))+(c.garrison||0)+stationed.reduce((n,a)=>n+strategicPower(s,a),0);
+ return field>0&&field+gateDurability(c).hp/6>=required;
+}
+function occupationRoster(s,c){
+ const outgoing=s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&q.cityId===c.id&&q.target!==c.id&&['transfer','expedition','march'].includes(q.kind));
+ const leaving=new Set([...outgoing,...offensivePlans(s).filter(p=>p.faction===c.owner)].flatMap(p=>p.officerIds));
+ return c.units.filter(u=>!u.mission&&!leaving.has(u.id));
+}
+function occupationReinforcements(s,c){
+ const personnel=s.campaign.idle.filter(o=>o.faction===c.owner&&(o.relayDestination||o.destination)===c.id
+  &&o.journey&&!o.journey.blocked&&!o.convoyCycle&&!o.retreating).map(o=>o.unit);
+ const orders=s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&q.target===c.id);
+ const queues=orders.filter(q=>q.kind==='expedition'||q.kind==='transfer'&&!q.cycles)
+  .flatMap(q=>town(s,q.cityId)?.units.filter(u=>q.officerIds.includes(u.id))||[]);
+ const armies=s.armies.filter(a=>{
+  if(a.faction!==c.owner||a.disbanded||a.diplomaticTask||fighting(s,a.id))return false;
+  const march=armyWaitingOrder(s,a.id);
+  return march?march.target===c.id:a.target===c.id&&(a.route.length||a.travel);
+ }).flatMap(a=>a.units);
+ return [...new Map([...personnel,...queues,...armies].map(u=>[u.id,u])).values()];
 }
 // Recheck the actual departure, including a previously queued order. A past
 // planning snapshot must not authorize stripping a newly threatened city.
@@ -360,16 +393,22 @@ function availableUnits(s,c,{ignoreConcentration=false,militaryRank=false,defens
 }
 // Check physical presence before examining work. A home-city registration on an
 // officer's away mission is not evidence that they can depart from that city.
-export function expeditionTiming(s,cityId,officerIds,{arrivalDeadline=null,travelDays=0}={}){
+export function expeditionTiming(s,cityId,officerIds,{arrivalDeadline=null,travelDays=0,assaultTarget=null}={}){
  const c=town(s,cityId),people=officerIds.map(id=>residentOfficer(s,id));
  if(!c||!officerIds.length||people.some(o=>!o||o.location!==cityId||o.faction!==c.owner||o.unit.mission))return {error:'参战武将尚未实际驻扎本据点',choice:null};
  if(people.some(o=>o.unit.scouting))return {error:'参战武将正在负责侦察工作',choice:null};
- const work=people.map(o=>({id:o.unit.id,action:assignmentFor(s,o.unit.id)?.action})).filter(x=>x.action);
- if(!work.length)return {choice:'now',reason:'参战武将均在据点且没有正在办理的事务'};
- const remaining=Math.max(...work.map(x=>x.action.remaining));
+ const assigned=people.map(o=>assignmentFor(s,o.unit.id)?.action).filter(Boolean);
+ if(!assigned.length)return {choice:'now',reason:'参战武将均在据点且没有正在办理的事务'};
+ // A paid city project survives its worker's departure. When this operation
+ // must recover the site, its remaining work cannot finish before the march.
+ const project=c.project;
+ const site=assaultTarget&&project?.domestic&&project.siteId===assaultTarget?cityObservation(s,assaultTarget,c.owner):null;
+ const work=assigned.filter(a=>!(site&&site.owner!==c.owner&&a.paused&&a.id===project.actionId&&a.siteId===assaultTarget));
+ if(!work.length)return {choice:'now',reason:'须先收复停工地点，原城保留已付工程与进度'};
+ const remaining=Math.max(...work.map(a=>a.remaining));
  if(arrivalDeadline!==null&&travelDays<=arrivalDeadline-s.campaign.day&&remaining+travelDays>arrivalDeadline-s.campaign.day)return {choice:'now',reason:'等待事务结束将错过救援时限，立即出征'};
- if(work.some(x=>x.action.remaining<=2))return {choice:'after',reason:'当前事务已近完成，短暂等待后出征'};
- if(work.some(x=>{const a=x.action,total=Math.max(1,ACTIONS[a.key]?.days||s.campaign.day-a.startedDay+a.remaining);return a.cost>=500&&a.remaining/total<=.3;}))return {choice:'after',reason:'高投入事务已完成大半，完成后再出征'};
+ if(work.some(a=>a.remaining<=2))return {choice:'after',reason:'当前事务已近完成，短暂等待后出征'};
+ if(work.some(a=>{const total=Math.max(1,ACTIONS[a.key]?.days||s.campaign.day-a.startedDay+a.remaining);return a.cost>=500&&a.remaining/total<=.3;}))return {choice:'after',reason:'高投入事务已完成大半，完成后再出征'};
  return {choice:'now',reason:'出征优先于尚需较长时间的内政事务，立即执行'};
 }
 function commandUnits(s,c,units,target,kind,reason,timingOptions={}){
@@ -445,7 +484,10 @@ function policy_manageStrategicEconomy(s){
   const siegeTargets=plan?[plan.target]:front;
   const siegeType=equipmentTypes('siege').filter(id=>canEquip(c,id)).sort((a,b)=>TROOP_DESIGNS[b].tier-TROOP_DESIGNS[a].tier||TROOP_DESIGNS[a].goldPerThousand-TROOP_DESIGNS[b].goldPerThousand)[0]||null;
   const usefulSiege=needsSiege&&usefulSiegeEquipment(s,c,siegeOfficer,siegeType,siegeRoster,siegeTargets);
-  for(const u of c.units.filter(u=>u.troops>0&&!u.mission)){
+  // These optional upgrades outfit expeditions. A committed local defender
+  // retains the paid muster configuration and still receives ordinary refills.
+  const guards=new Set(ai.supports.filter(q=>q.faction===c.owner&&q.kind==='city-relief'&&q.target===c.id).flatMap(q=>q.officerIds));
+  for(const u of c.units.filter(u=>u.troops>0&&!u.mission&&!guards.has(u.id))){
    const family=TROOP_DESIGNS[u.type].family,preferred={spear:u.force>=u.intellect?'qingzhou':'baier',halberd:u.force>u.leadership?'greatHalberd':'rattan',cavalry:u.force>=u.intellect?'tigerCavalry':'whiteHorse',archer:u.force>=u.intellect?'longbow':'crossbow'}[family];
    const options=troopTypes().filter(id=>TROOP_DESIGNS[id].family===family&&TROOP_DESIGNS[id].tier===1&&canTrain(c,id)),target=options.includes(preferred)?preferred:options[0];
    if(TROOP_DESIGNS[u.type].tier===0&&target&&c.gold-trainingCost(target,u.troops+u.wounded,c)>=floors[c.id])changeCityTroop(s,c.id,u.id,target,{scheduled:true,faction:c.owner});
@@ -460,7 +502,7 @@ function policy_manageStrategicEconomy(s){
    if(arrivals.length)withFactionTask(s,duty,()=>prepareCityUnits(s,c.id,arrivals.map(o=>o.unit.id),{scheduled:true,faction:c.owner}));
   }
   const expanded=!budgets.get(c.id).budget.shortages.gold&&!budgets.get(c.id).budget.shortages.grain&&c.units.filter(u=>u.troops>0&&!u.mission).length>=PLANNING.tempo.campaignUnits;
-  const rear=personnelCityProfile(s,c).role==='rear'&&!activeConcentration(s,c.owner)?.intendedIds.some(id=>c.units.some(u=>u.id===id))&&observeStrategicThreat(s,c).power===0;
+  const rear=personnelCityRole(s,c)==='rear'&&!activeConcentration(s,c.owner)?.intendedIds.some(id=>c.units.some(u=>u.id===id))&&observeStrategicThreat(s,c).power===0;
   const unitTarget=rear?ECONOMY_RULES.ai.rearUnitTarget:expanded?Math.min(20,Math.max(6,...neighbors(s,c.id).filter(id=>town(view,id).owner!==c.owner).map(id=>town(view,id).units.filter(u=>u.troops>0).length+4))):6;
   if(idle.length&&c.units.length<unitTarget&&c.gold>=500&&c.manpower>1000&&c.grain>2500){
    const candidates=rankOfficerCandidates(s,idle.map(o=>o.unit),{task:'draft',city:c.id});
@@ -508,13 +550,84 @@ function cancelPlan(s,p,reason){
  record(s,`city-force:${p.staging}`,'hold',p.target,reason);
  if(operational)for(const a of s.armies.filter(a=>a.faction===p.faction&&a.units.some(u=>p.officerIds.includes(u.id))&&!fighting(s,a.id)))retreatArmy(s,a,reason);
 }
-function retreatArmy(s,a,reason){
+function nearestReturnDepot(s,a,canSupply){
+ return withPlanningQueries(s,()=>{
+  const view=intelligenceWorld(s,a.faction),t=a.travel;
+  const depots=s.cities.filter(c=>c.owner===a.faction&&!besieged(s,c.id)&&canSupply(c));
+  let best=null;
+  function consider(from,legDays,reverse,canPass=null){
+   for(const c of depots){
+    const path=findCampaignRoute(view,from,c.id,a.faction);
+    if(!path||canPass&&!path.every(canPass))continue;
+    const days=legDays+strategicTravelDays(view,a,path,from);
+    if(!Number.isFinite(days))continue;
+    if(!best||days<best.days||days===best.days&&reverse===best.reverse&&c.id.localeCompare(best.c.id)<0)
+     best={c,path,days,reverse};
+   }
+  }
+  if(!t){consider(a.location,0,false);return best;}
+
+  const reversed={...t,from:t.to,to:t.from,progress:Math.max(0,roadDistance(s,t.from,t.to)-t.progress)};
+  consider(t.from,remainingMarchDays(s,{...a,travel:reversed}),true);
+  // Continuing the current leg must not turn a withdrawal into an attack.
+  // Only its observed endpoint and lawful transit are available to the AI.
+  const blocked=new Set(view.armies.filter(e=>!e.disbanded&&!e.travel&&factionsHostile(view,a.faction,e.faction)&&e.units.some(u=>u.troops>0)).map(e=>e.location));
+  for(const battle of view.campaign.battles)if(!battle.settled)blocked.add(battle.cityId);
+  const canPass=id=>{
+   if(blocked.has(id))return false;
+   const owner=town(view,id)?.owner;
+   if(isJunction(view,id)||owner===a.faction)return true;
+   return !!owner&&owner!=='neutral'&&diplomaticPassage(view,a.faction,id,'military',null,a);
+  };
+  if(canPass(t.to))consider(t.to,remainingMarchDays(s,a),false,canPass);
+  return best;
+ });
+}
+function returnDepotEligibility(s,a){
+ const view=intelligenceWorld(s,a.faction),days=ECONOMY_RULES.budget.criticalFoodDays;
+ const supplies=citySupplyBudgets(view).filter(x=>x.army.id!==a.id);
+ const armyNeed=foodUse(a.units)*days,eligible=new Map();
+ return c=>{
+  if(!eligible.has(c.id))eligible.set(c.id,c.grain>=Math.max(500,cityFoodRequirement(view,c,days,{supplies})+armyNeed));
+  return eligible.get(c.id);
+ };
+}
+function retreatArmy(s,a,reason,originalDepot=null){
  if(a.task==='回城补给'&&a.route.length&&town(s,a.target)?.owner===a.faction)return;
- const from=a.travel?.from||a.location,homes=s.cities.filter(c=>c.owner===a.faction&&!besieged(s,c.id)).map(c=>({c,path:perceivedRoute(s,from,c.id,a.faction)})).filter(x=>x.path&&x.c.grain>=Math.max(500,cityFoodRequirement(s,x.c,ECONOMY_RULES.budget.criticalFoodDays,{supplies:citySupplyBudgets(s).filter(x=>x.army.id!==a.id)})+foodUse(a.units)*ECONOMY_RULES.budget.criticalFoodDays)).map(x=>({...x,days:strategicTravelDays(s,a,x.path,from)})).sort((x,y)=>x.days-y.days||x.c.id.localeCompare(y.c.id));
- if(!homes.length){record(s,a.id,'hold',a.location,'没有可达粮仓，保持现有位置');return;}
- const home=homes[0];
- const error=orderCampaignArmy(s,a.id,home.c.id,'auto',{scheduled:true,faction:a.faction,reverse:!!a.travel,...(home.path.length?{path:home.path}:{})});
+ const canSupply=returnDepotEligibility(s,a);
+ let home;
+ if(originalDepot){
+  if(originalDepot.owner!==a.faction||besieged(s,originalDepot.id)||!canSupply(originalDepot))return;
+  // A return order leads to our own depot; third-party towns and military
+  // obstacles on the route must pass the current faction's passage checks.
+  const view=intelligenceWorld(s,a.faction),path=diplomaticRoute(view,a.location,originalDepot.id,a.faction,null,'military');
+  if(!path?.length||!path.every(id=>isJunction(view,id)||town(view,id)?.owner===a.faction||diplomaticPassage(view,a.faction,id,'military',null,a)))return;
+  home={c:originalDepot,path,reverse:false};
+ }else home=nearestReturnDepot(s,a,canSupply);
+ if(!home){record(s,a.id,'hold',a.location,'没有可达粮仓，保持现有位置');return;}
+ const error=orderCampaignArmy(s,a.id,home.c.id,'auto',{scheduled:true,faction:a.faction,reverse:home.reverse,...(home.path.length?{path:home.path}:{})});
  if(!error){a.task='回城补给';record(s,a.id,'retreat',home.c.id,reason);}
+}
+function interruptedReturnDepot(s,a){
+ if(a.task!=='整队'||a.stationary||a.travel||a.target||a.route.length||s.campaign.day<a.cooldownDay
+  ||a.diplomaticTask||a.diplomaticWithdrawal||town(s,a.location)?.owner===a.faction)return null;
+ const battle=s.campaign.battles.findLast(b=>b.armyIds.includes(a.id));
+ if(!battle?.settled||battle.kind!=='field'||battle.endedDay+2!==a.cooldownDay
+  ||battle.report?.winner!==campaignBattleSide(s,battle,a))return null;
+ // Settlement is the sole writer of this regroup/cooldown pair. Use the
+ // latest battle's real incoming order and the army's current position.
+ const before=battle.armies.find(row=>row.id===a.id);
+ if(before?.faction!==a.faction||before.location!==a.location||before.task!=='回城补给'
+  ||!before.target||before.route?.at(-1)!==before.target)return null;
+ if(armyWaitingOrder(s,a.id)||a.units.some(u=>plannedOfficer(s,u.id))
+  ||s.campaign.diplomacy.orders.some(q=>q.officerIds.some(id=>a.units.some(u=>u.id===id))))return null;
+ return s.cities.find(c=>c.id===before.target&&c.owner===a.faction);
+}
+function followsApprovedAssault(s,a,p){
+ return p?.phase==='attack'&&!p.columns&&p.faction===a.faction&&p.target===a.target
+  &&a.route.at(-1)===p.target&&!a.diplomaticTask&&!a.diplomaticWithdrawal&&!armyWaitingOrder(s,a.id)
+  &&p.officerIds.length===a.units.length&&a.units.every(u=>p.officerIds.includes(u.id))
+  &&p.tasks.some(t=>t.kind==='assault'&&t.status==='running'&&t.refs.includes('army:'+a.id));
 }
 function emergencyOrders(s){
  const ai=s.campaign.ai,reviewDays=CAMPAIGN_TIME.daysPerTurn,forecast=forecastArmySupply(s,{days:ECONOMY_RULES.ai.foodReserveDays+reviewDays,funded:true});
@@ -524,22 +637,29 @@ function emergencyOrders(s){
    continue;
   }
   if(a.diplomaticWithdrawal&&(a.travel||a.route.length||town(s,a.location)?.owner!==a.faction))continue;
+  const interrupted=interruptedReturnDepot(s,a);
+  if(interrupted){
+   retreatArmy(s,a,'野战获胜，继续原回城补给军令',interrupted);
+   if(a.task==='回城补给')continue;
+  }
   if(a.diplomaticTask&&a.hunger<1&&a.supply>=foodUse(a.units)*2)continue;
-  const predicted=forecast.armies.find(x=>x.army.id===a.id),homes=withPlanningQueries(s,()=>s.cities.filter(c=>c.owner===a.faction&&!besieged(s,c.id)).map(c=>({c,path:perceivedRoute(s,a.travel?.from||a.location,c.id,a.faction)})).filter(x=>x.path&&x.c.grain>=foodUse(a.units)*3).map(x=>({...x,days:strategicTravelDays(s,a,x.path,a.travel?.from||a.location)})));
-  const reverseDays=a.travel?remainingMarchDays(s,{...a,travel:{...a.travel,from:a.travel.to,to:a.travel.from,progress:Math.max(0,roadDistance(s,a.travel.from,a.travel.to)-a.travel.progress)}}):0;
-  const returnDays=reverseDays+Math.min(Infinity,...homes.map(x=>x.days));
-  // The next chance to order a withdrawal is a whole strategic turn away.
-  // Carry must cover that wait as well as the actual reversed road leg and
-  // homeward journey. No new retreat decision is made between turn starts.
-  const risk=predicted?.firstShortDay!=null&&predicted.firstShortDay<=reviewDays+returnDays+ECONOMY_RULES.budget.criticalFoodDays;
-  if(a.hunger>=1||risk||a.supply<foodUse(a.units)*2&&town(s,a.location)?.owner!==a.faction){
-   const p=offensivePlans(s).find(p=>p.faction===a.faction&&p.officerIds.some(id=>a.units.some(u=>u.id===id)));
-   if(p)cancelPlan(s,p,'军团预计无法维持补给，取消进攻并提前回撤');
-   else {
-    const support=ai.supports.find(q=>q.faction===a.faction&&q.officerIds.some(id=>a.units.some(u=>u.id===id)));
-    const retreat=()=>retreatArmy(s,a,'携粮或粮道预算不足，沿道路提前回城补给');
-    if(support)withFactionTask(s,support,retreat);else retreat();
-   }
+  const consumption=foodUse(a.units),predicted=forecast.armies.find(x=>x.army.id===a.id);
+  const urgent=a.hunger>=1||a.supply<consumption*2&&town(s,a.location)?.owner!==a.faction;
+  const p=offensivePlans(s).find(p=>p.faction===a.faction&&p.officerIds.some(id=>a.units.some(u=>u.id===id)));
+  if(!urgent){
+   // The active assault has its own turn review using its remaining march,
+   // the estimated siege and a lawful withdrawal from its actual position.
+   if(followsApprovedAssault(s,a,p))continue;
+   if(predicted?.firstShortDay==null)continue;
+   // Cover the wait until the next review and the actual journey to a depot.
+   const home=nearestReturnDepot(s,a,c=>c.grain>=consumption*3);
+   if(predicted.firstShortDay>reviewDays+(home?.days??Infinity)+ECONOMY_RULES.budget.criticalFoodDays)continue;
+  }
+  if(p)cancelPlan(s,p,'军团预计无法维持补给，取消进攻并提前回撤');
+  else {
+   const support=ai.supports.find(q=>q.faction===a.faction&&q.officerIds.some(id=>a.units.some(u=>u.id===id)));
+   const retreat=()=>retreatArmy(s,a,'携粮或粮道预算不足，沿道路提前回城补给');
+   if(support)withFactionTask(s,support,retreat);else retreat();
   }
  }
 }
@@ -857,17 +977,45 @@ function prepareCityGarrison(s,faction,r,concentration=null){
   }
   return false;
  }
- const queued=s.campaign.domestic.orders.filter(q=>q.faction===faction&&q.kind==='transfer'&&q.target===c.id).flatMap(q=>town(s,q.cityId)?.units.filter(u=>q.officerIds.includes(u.id))||[]);
- const incoming=s.campaign.idle.filter(o=>o.faction===faction&&o.destination===c.id&&!o.journey?.blocked).map(o=>o.unit);
- if(strategicPower(s,cityForce({...c,units:[...c.units,...incoming,...queued]}))>=Math.max(r.defensePower,reserveNeed(s,c)))return;
+ const occupation=r.purpose==='occupation';
+ const roster=occupation?occupationRoster(s,c):c.units;
+ let expected;
+ if(occupation)expected=occupationReinforcements(s,c);
+ else{
+  const queued=s.campaign.domestic.orders.filter(q=>q.faction===faction&&q.kind==='transfer'&&q.target===c.id).flatMap(q=>town(s,q.cityId)?.units.filter(u=>q.officerIds.includes(u.id))||[]);
+  const incoming=s.campaign.idle.filter(o=>o.faction===faction&&o.destination===c.id&&!o.journey?.blocked).map(o=>o.unit);
+  expected=[...incoming,...queued];
+ }
+ const projected=[...roster,...expected];
+ if(occupation){
+  if(occupationGuardReady(s,c,projected))return;
+ }else if(strategicPower(s,cityForce({...c,units:projected}))>=Math.max(r.defensePower,reserveNeed(s,c)))return;
+ const grainFloor=occupation?strategicCityBudget(s,c).grainNeed:0;
  const view=intelligenceWorld(s,faction),donors=s.cities.filter(x=>x.owner===faction&&x.id!==c.id&&!besieged(s,x.id)).map(from=>({from,units:availableUnits(s,from,{ignoreConcentration:!!concentration}).filter(recovered).filter(u=>u.id!==from.governor),path:safeStrategicTransportRoute(view,from.id,c.id,faction)})).filter(x=>x.units.length&&x.path).sort((a,b)=>a.path.length-b.path.length||a.from.id.localeCompare(b.from.id));
- for(const {from,units,path}of donors){const u=units.find(u=>(!concentration||concentration.intendedIds.includes(u.id)));if(!u)continue;const days=personnelRouteDays(view,{unit:u,location:from.id,destination:c.id,cargo:{gold:0,grain:0,manpower:0}},path);if(!Number.isFinite(days))continue;
-  if(concentration){const extra=[...incoming,...queued,u],daysLeft=days+(assignmentFor(s,u.id)?.action?.remaining||0);if(c.grain<homeFood(s,c)+foodUse(extra)*daysLeft+armySupplyCapacity(extra))continue;}
-  const timing=expeditionTiming(s,from.id,[u.id],{travelDays:days});if(timing.error)continue;
-  const transfer=()=>requestFactionOrder(s,faction,{kind:'transfer',cityId:from.id,officerIds:[u.id],target:c.id,cargo:{gold:0,grain:0,manpower:0},route:path,safeOnly:true},timing.choice);
-  if(concentration&&!assemblyOfficerCompatible(s,faction,u,c,town(s,concentration.target)))continue;
-  const result=concentration?transferFrontlineToConcentration(s,concentration,u.id,transfer):transfer();
-  if(!result.error){if(concentration){if(!concentration.officerIds.includes(u.id))concentration.officerIds.push(u.id);concentration.lastProgressDay=s.campaign.day;}record(s,'city-force:'+from.id,'transfer',c.id,'按主攻准备调运现役部队补齐集结地守备，实际到达后重评');return true;}
+ for(const {from,units,path}of donors){
+  const remaining=occupation?occupationRoster(s,from):[];
+  const choices=occupation?units:units.filter(u=>!concentration||concentration.intendedIds.includes(u.id)).slice(0,1);
+  for(const u of choices){
+   const work=assignmentFor(s,u.id)?.action;
+   if(occupation){
+    if(work||c.grain<grainFloor+foodUse([...expected,u])*OFFENSIVE.homeFoodDays)continue;
+    if(!occupationGuardReady(s,from,remaining.filter(v=>v.id!==u.id)))continue;
+   }
+   const days=personnelRouteDays(view,{unit:u,location:from.id,destination:c.id,cargo:{gold:0,grain:0,manpower:0}},path);
+   if(!Number.isFinite(days))continue;
+   if(concentration){const extra=[...expected,u],daysLeft=days+(work?.remaining||0);if(c.grain<homeFood(s,c)+foodUse(extra)*daysLeft+armySupplyCapacity(extra))continue;}
+   const timing=expeditionTiming(s,from.id,[u.id],{travelDays:days});if(timing.error)continue;
+   // A resumed research job can have a zero charge on this work attempt.
+   const research=from.domestic.research;
+   const paidWork=work&&(work.cost>0||ACTIONS[work.key].kind==='research'&&research?.type===work.targetId&&research.spent>0);
+   const transfer=()=>requestFactionOrder(s,faction,{kind:'transfer',cityId:from.id,officerIds:[u.id],target:c.id,cargo:{gold:0,grain:0,manpower:0},route:path,safeOnly:true},paidWork?'after':timing.choice);
+   if(concentration&&!assemblyOfficerCompatible(s,faction,u,c,town(s,concentration.target)))continue;
+   const result=concentration?transferFrontlineToConcentration(s,concentration,u.id,transfer):transfer();
+   if(result.error)continue;
+   if(concentration){if(!concentration.officerIds.includes(u.id))concentration.officerIds.push(u.id);concentration.lastProgressDay=s.campaign.day;}
+   record(s,'city-force:'+from.id,'transfer',c.id,occupation?'调现役部队接防新占据点，抵达后复核守备':'按主攻准备调运现役部队补齐集结地守备，实际到达后重评');
+   return true;
+  }
  }
 }
 function waitForPlanRepair(s,p,reason){
@@ -929,7 +1077,7 @@ function progressCoordinatedPlan(s,p,actors,staging,target){
  if(p.columns.every(c=>c.departureDay===null)){
   if(actors.some(o=>o.army||o.location!==p.origins.find(g=>g.officerIds.includes(o.unit.id)).cityId||!recovered(o.unit))){waitForPlanRepair(s,p,'参战部队尚未在本地整补就绪');return;}
   if(waitingForStrategicScout(s,p.faction,p.target)){p.reason='等待斥候更新目标情报后安排协同接敌';return;}
-  for(const g of groups){const timing=expeditionTiming(s,g.c.id,g.units.map(u=>u.id));if(timing.error||timing.choice==='after'){p.reason=timing.error||timing.reason;return;}}
+  for(const g of groups){const timing=expeditionTiming(s,g.c.id,g.units.map(u=>u.id),{assaultTarget:p.target});if(timing.error||timing.choice==='after'){p.reason=timing.error||timing.reason;return;}}
   const approach=Math.max(...columns.map(c=>c.days)),cap=strategicCapabilities(s,plannedCombatForce(s,staging,actors.map(o=>o.unit))),siegeDays=Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,cap.siege)));
   const assessment=evaluateOffensive(s,{faction:p.faction,staging,target,groups,columns,assaultDays:approach,siegeDays,temperament:p.military.temperament});p.military=structuredClone(assessment.military);
   if(!assessment.accepted){handlePreparationFailure(s,p,assessment);return;}
@@ -949,9 +1097,9 @@ function progressCoordinatedPlan(s,p,actors,staging,target){
   if(units.some(u=>!u)){cancelPlan(s,p,'协同军团人员离开原出发地');return;}
   const path=perceivedRoute(s,c.id,p.target,p.faction),force=plannedCombatForce(s,c,units);
   if(!path||JSON.stringify(path)!==JSON.stringify(column.route)||column.departureDay+strategicColumnTravelDays(s,force,path)>p.updatedDay+Math.max(...p.columns.map(c=>c.days))+PLANNING.tempo.contactWindowDays){cancelPlan(s,p,'协同路线或速度变化，无法在约定窗口接敌');return;}
-  const timing=expeditionTiming(s,c.id,column.officerIds);if(timing.error||timing.choice==='after'){cancelPlan(s,p,'协同出发条件变化，无法按约接敌');return;}
+  const timing=expeditionTiming(s,c.id,column.officerIds,{assaultTarget:p.target});if(timing.error||timing.choice==='after'){cancelPlan(s,p,'协同出发条件变化，无法按约接敌');return;}
   const grainBefore=c.grain;
-  if(c.grain<homeFood(s,c)+plannedGrain(s,c.id)||!commandUnits(s,c,units,p.target,'attack','旬初保存各军团的接敌时间、路线、人员与任命',{notBeforeDay:column.departureDay,coordinatedOfficerIds:p.officerIds})){cancelPlan(s,p,'协同出发的实际粮草或共同军令复核失败');return;}
+  if(c.grain<homeFood(s,c)+plannedGrain(s,c.id)||!commandUnits(s,c,units,p.target,'attack','旬初保存各军团的接敌时间、路线、人员与任命',{notBeforeDay:column.departureDay,coordinatedOfficerIds:p.officerIds,assaultTarget:p.target})){cancelPlan(s,p,'协同出发的实际粮草或共同军令复核失败');return;}
   const remaining=c.units.filter(u=>p.officerIds.includes(u.id));if(remaining.length)p.reserves[c.id]=armySupplyCapacity(remaining);else delete p.reserves[c.id];
   const r=p.requirements.find(r=>r.cityId===c.id);if(r)r.grain=Math.ceil(Math.max(homeFood(s,c)+(p.reserves[c.id]||0),r.grain-(grainBefore-c.grain)));
  }
@@ -997,6 +1145,18 @@ function continueOperation(s,p,actors,staging,target){
   p.military={model:'static-v2-no-bonds',attackOutput:cap.assessment.output,attackDurability:cap.assessment.durability,attackPower:cap.field,defensePower:defense,requiredAdvantage:required,estimatedLosses:losses,emergencyMen:opposition.emergencyMen,reinforcementPower:opposition.reinforcementPower,contestingPower:opposition.contestingPower,staleMargin:opposition.staleMargin,observedDay:intel.day,recovery,temperament:structuredClone(temperament)};
   if(cap.field<defense*required){cancelPlan(s,p,'新情报显示敌军动员或增援后优势不足，保存部队');return false;}
   if(!recovery.feasible){cancelPlan(s,p,recoveryFailureReason(recovery)+'，保存部队');return false;}
+  const a=armies[0];
+  if(a&&followsApprovedAssault(s,a,p)){
+   const canSupply=returnDepotEligibility(s,a);
+   const supply=reviewExpeditionSupply(s,a,{target,siegeDays,reviewDays:CAMPAIGN_TIME.daysPerTurn,
+    returnDepot:position=>nearestReturnDepot(s,position,canSupply)});
+   if(!supply.advance.feasible&&(!supply.advance.funded||!supply.delayedRetreat?.feasible)){
+    const reason=supply.retreat.feasible
+     ?'现有粮道难以支持接敌后驻守或返仓，趁归路粮草尚足回撤'
+     :'现有粮道不足以维持本次进攻，回城补给';
+    cancelPlan(s,p,reason);return false;
+   }
+  }
  }
  if(!actors.some(o=>o.army&&(o.army.route.length||o.army.travel||fighting(s,o.army.id)))){cancelPlan(s,p,'进攻部队已撤回，结束本次计划');return false;}
  return true;
@@ -1007,7 +1167,15 @@ function executeCapturePlan(s,p){
  if(p.phase==='consolidate'&&target.owner!==p.faction){cancelPlan(s,p,'原占领城市失守，结束当地巩固');return;}
  if(target.owner!==p.faction&&!factionsHostile(s,p.faction,target.owner)){cancelPlan(s,p,'外交约定已改变敌对关系，撤销未执行的进攻');return;}
  if(target.owner===p.faction){if(p.phase!=='consolidate'){p.phase='consolidate';p.updatedDay=day;p.reserves={};p.repairSince=null;p.reason='目标已占领，恢复守备与粮道';}
-  if(!besieged(s,target.id)&&target.grain>=homeFood(s,target)&&target.units.every(recovered)&&cityDefense(s,target)>=Math.max(0,reserveNeed(s,target))){p.phase='complete';p.updatedDay=day;if(s.campaign.ai.factions[p.faction].strategy.goal?.planId===p.id)s.campaign.ai.factions[p.faction].stance='develop';}return;
+  if(besieged(s,target.id))p.reason='新占据点正受围攻，继续巩固';
+  else if(!occupationGuardReady(s,target,occupationRoster(s,target)))p.reason='新占据点实际守备不足，等待接防';
+  else if(target.grain<homeFood(s,target))p.reason='新占据点留粮不足，等待补给';
+  else if(!target.units.every(recovered))p.reason='新占据点驻军尚待休整';
+  else{
+   p.phase='complete';p.updatedDay=day;p.reason='新占据点守备与留粮已落实，完成巩固';
+   if(s.campaign.ai.factions[p.faction].strategy.goal?.planId===p.id)s.campaign.ai.factions[p.faction].stance='develop';
+  }
+  return;
  }
  if(staging.owner!==p.faction){cancelPlan(s,p,'集结地失守，撤销作战计划');return;}
  const actors=p.officerIds.map(id=>{const o=residentOfficer(s,id),a=ownArmy(s,p.faction,id);return o?.faction===p.faction?o:a?{unit:a.units.find(u=>u.id===id),army:a,location:a.location,faction:p.faction}:null;}).filter(Boolean);
@@ -1029,7 +1197,7 @@ function executeCapturePlan(s,p){
   const units=c.units.filter(u=>g.officerIds.includes(u.id)&&!u.mission&&!u.scouting&&!pendingDomesticOrder(s,u.id));if(!units.length)continue;
   if(!perceivedRoute(s,c.id,p.staging,p.faction)){cancelPlan(s,p,'集结通道失去控制');return;}
   if(c.grain<g.grain+homeFood(s,c))continue;
-  if(commandUnits(s,c,units,p.staging,'stage','按势力计划赴前线集结')){dispatched=true;if(!c.units.some(u=>g.officerIds.includes(u.id)))releaseSourceCarry(s,p,c);}
+  if(commandUnits(s,c,units,p.staging,'stage','按势力计划赴前线集结',{assaultTarget:p.target})){dispatched=true;if(!c.units.some(u=>g.officerIds.includes(u.id)))releaseSourceCarry(s,p,c);}
  }
  if(dispatched){p.repairSince=null;if(p.phase==='prepare'){p.phase='assemble';p.updatedDay=day;}}
  const ready=actors.every(o=>!o.army&&!o.unit.mission&&!o.unit.scouting&&o.location===p.staging&&staging.units.includes(o.unit)&&!pendingDomesticOrder(s,o.unit.id));
@@ -1040,7 +1208,7 @@ function executeCapturePlan(s,p){
  if(staging.grain<plannedGrain(s,staging.id)+homeFood(s,staging)){p.reason='保留本城口粮后出征粮草不足，等待实际运输到达';return;}
  // Evaluate the whole assembled force before interrupting anybody or launching
  // a column, so a protected worker cannot cause a partial assault.
- const timing=expeditionTiming(s,staging.id,units.map(u=>u.id));
+ const timing=expeditionTiming(s,staging.id,units.map(u=>u.id),{assaultTarget:p.target});
  if(timing.error||timing.choice==='after'){p.reason=timing.error||timing.reason;return;}
  const cap=strategicCapabilities(s,{...cityForce(staging),units}),defense=cityDefense(s,target,p.faction);
  const assaultDays=strategicTravelDays(s,{...cityForce(staging),units},[target.id]);
@@ -1054,7 +1222,7 @@ function executeCapturePlan(s,p){
  if(!assessment.accepted){handlePreparationFailure(s,p,assessment);return;}
  if(s.armies.length+formations.length>CAMPAIGN.maxArmies)return;
  for(const f of formations){const ids=f.units.map(u=>u.id);if(expeditionError(s,{cityId:staging.id,officerIds:ids,leader:ids[0],advisor:ids[0],target:p.target,policy:'auto'},{scheduled:true,faction:p.faction}))return;}
- let sent=0;for(const f of formations)if(commandUnits(s,staging,f.units,p.target,'attack',assessment.reason,{coordinatedOfficerIds:p.officerIds}))sent++;
+ let sent=0;for(const f of formations)if(commandUnits(s,staging,f.units,p.target,'attack',assessment.reason,{coordinatedOfficerIds:p.officerIds,assaultTarget:p.target}))sent++;
  if(sent){p.phase='attack';p.updatedDay=day;p.reserves={};p.repairSince=null;p.reason=assessment.reason;
   const b=strategicCityBudget(s,staging);
   const own=recoveryCityFacts(s,staging,units,b,strategicContext(s,p.faction)),returnDays=assessment.supplyDays;
@@ -1093,7 +1261,7 @@ function logistics(s,faction){
   // Share read-only depot forecasts within this scan; release the scope before
   // ranking or dispatch can appoint a courier, spend stock or queue an order.
   const sources=withCitySupplyQueries(s,()=>cities.filter(x=>x.id!==c.id).flatMap(x=>{
-   const units=cityPersonnel(s,x.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.wounded&&o.unit.id!==x.governor&&!busy(s,o.unit.id,emergency)&&!economicStaffingError(s,x,[o.unit.id])&&(!o.unit.troops||!strategicDepartureError(s,{faction,cityId:x.id,target:c.id,officerIds:[o.unit.id]})&&(!personnelCityProfile(s,x).border||personnelCityProfile(s,c).border||emergency))).map(o=>o.unit);if(!units.length)return [];
+   const units=cityPersonnel(s,x.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.wounded&&o.unit.id!==x.governor&&!busy(s,o.unit.id,emergency)&&!economicStaffingError(s,x,[o.unit.id])&&(!o.unit.troops||!strategicDepartureError(s,{faction,cityId:x.id,target:c.id,officerIds:[o.unit.id]})&&(!personnelCityBorder(s,x)||personnelCityBorder(s,c)||emergency))).map(o=>o.unit);if(!units.length)return [];
    const sourceBudget=budgetFor(x),cargo={gold:Math.floor(Math.max(0,Math.min(need.gold,x.gold-Math.max(sourceBudget.goldNeed,ai.cities[x.id]?.goldNeed||0)-1000))),grain:Math.floor(Math.max(0,Math.min(need.grain,x.grain-Math.max(3500,sourceBudget.grainNeed,ai.cities[x.id]?.grainNeed||0)))),manpower:Math.floor(Math.max(0,Math.min(need.manpower,x.manpower-reservedMen(x)-Math.max(2500,ai.cities[x.id]?.manpowerNeed||0)-outbound(x.id,'manpower'))))};
    if(cargo.gold<100&&cargo.grain<300&&cargo.manpower<300)return [];
    const path=safeStrategicTransportRoute(routeView,x.id,c.id,faction);return path?[{c:x,path,units,sourceBudget,cargo}]:[];
@@ -1157,7 +1325,7 @@ function logistics(s,faction){
 function policy_planStrategicPersonnel(s,faction){
  if(!isAITurnStart(s))return;
  const cities=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id));
- const roles=new Map(cities.map(c=>[c.id,personnelCityProfile(s,c).role]));
+ const roles=new Map(cities.map(c=>[c.id,personnelCityRole(s,c)]));
  const residents=c=>cityPersonnel(s,c.id).filter(o=>!o.unit.scouting&&!busy(s,o.unit.id));
  const needs=new Set(frontlineDemand(s,faction).map(c=>c.id));
  for(const c of [...cities].sort((a,b)=>Number(needs.has(b.id))-Number(needs.has(a.id))||residents(a).length-residents(b).length||a.id.localeCompare(b.id))){
@@ -1248,6 +1416,7 @@ function prepareStrategicTurn(s){
 }
 function policy_planStrategicAI(s){
  if(!isAITurnStart(s)||s.campaign.ai.lastPlanDay===s.campaign.day)return;
+ const lightOfficers=lightReliefOfficers(s);
  prepareStrategicTurn(s);const concentrationChecks=concentrationChecksFor(s);
  const ai=s.campaign.ai;ai.lastPlanDay=s.campaign.day;
  for(const faction of Object.keys(ai.factions)){
@@ -1256,10 +1425,13 @@ function policy_planStrategicAI(s){
   });
   const policy=ai.factions[faction],review=policy.lastReviewTurn!==s.turn;policy.style=factionStrategicProfile(s,faction).style;
   runDecisionModule('defendAndFulfilCommitments',[s,faction],()=>{
-  if(review)reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record});
+  if(review)reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record},lightOfficers);
   refreshCityIntents(s,faction);
   planStrategicSupport(s,faction,{availableUnits,commandUnits,retreatArmy,cancelPlan});
   for(const p of activePlans(s).filter(p=>p.faction===faction))progressPlan(s,p);
+  for(const p of activePlans(s).filter(p=>p.faction===faction&&p.phase==='consolidate')){
+   prepareCityGarrison(s,faction,{cityId:p.target,purpose:'occupation'});
+  }
   });
   // All strategic policies run once at the ten-day planning boundary.
   // Daily simulation only executes the orders saved during this review.
@@ -1285,7 +1457,7 @@ export function validateStrategicAI(s){
  strategicAlgorithmProfile(ai.algorithms);
  fail(int(ai.temperamentSeed,0xffffffff)&&int(ai.lastPlanDay,s.campaign.day)&&int(ai.lastEconomyTurn,s.turn)&&Array.isArray(ai.decisions)&&ai.decisions.length<=80);
  fail(ai.factions&&Object.keys(ai.factions).length===factions.length&&factions.every(f=>{const p=ai.factions[f];return p&&Object.hasOwn(STYLES,p.style)&&int(p.lastReviewTurn,s.turn)&&validTemperament(p.temperament,s.turn,id=>!!OFFICER_BY_ID[id])&&(p.lastReviewTurn===0?p.temperament===null:p.temperament?.turn===p.lastReviewTurn)&&['develop','attack'].includes(p.stance)&&!Object.hasOwn(p,'nextOffensiveDay');}));
- validateCoordination(ai.coordination,s.campaign.day,id=>!!OFFICER_BY_ID[id],id=>!!town(s,id),f=>factions.includes(f),fail);
+ validateCoordination(ai.coordination,s.campaign.day,id=>!!OFFICER_BY_ID[id],id=>!!town(s,id),f=>factions.includes(f),fail,s.campaign.startDay);
  validateStrategicStaffing(s,fail);
  for(const f of factions)validateFactionStrategy(ai.factions[f].strategy,s,f,fail);
  fail(ai.cities&&Object.entries(ai.cities).every(([id,c])=>town(s,id)&&factions.includes(c.faction)&&['front','staging','rear','recovery','talent'].includes(c.role)&&int(c.defenseNeed)&&int(c.goldNeed)&&int(c.grainNeed)&&int(c.manpowerNeed)&&int(c.updatedDay,s.campaign.day)));

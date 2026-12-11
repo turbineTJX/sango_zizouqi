@@ -18,7 +18,7 @@ function actualFinanceMarkup(s,city=null){
  const r=receipt.result,row=city?r.cities.find(c=>c.id===city.id):null;
  if(city&&!row)return `<section class="finance-actual"><h3>${campaignDate(s,{turn:r.turn,period:true})}结算</h3><p class="muted">暂无本城结算记录。</p></section>`;
  const credited=city?row.credited:r.recurring,work=city?row.work:r.work;
- const table=`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>旬末入库</th><th title="运营与纪事完成时入库">即时入库</th><th>合计</th></tr></thead><tbody>${resources.map(([key,name])=>`<tr><th>${name}</th><td>${fmt(credited[key])}</td><td>${fmt(work[key])}</td><td>${fmt(credited[key]+work[key])}</td></tr>`).join('')}</tbody></table></div>`;
+ const table=`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>旬末入库</th><th title="经营、粮食交易与纪事实际入库">即时入库</th><th>合计</th></tr></thead><tbody>${resources.map(([key,name])=>`<tr><th>${name}</th><td>${fmt(credited[key])}</td><td>${fmt(work[key])}</td><td>${fmt(credited[key]+work[key])}</td></tr>`).join('')}</tbody></table></div>`;
  const payroll=city&&city.payroll.lastTurn===r.turn?`<p>官员俸禄实发 ${fmt(city.payroll.lastPaid)} 金 · 欠俸 ${fmt(city.payroll.arrears)} 金</p>`:'';
  const net=!city&&r.net?`<p class="finance-net">城仓净变化：${resources.map(([key,name])=>`${name} ${signed(r.net[key])}`).join(' · ')}</p>`:'';
  const report=!city?s.campaign.turnReports.find(report=>report.turn===r.turn):null;
@@ -29,7 +29,7 @@ function actualFinanceMarkup(s,city=null){
 export function cityProductionMarkup(s,c){
  const income=cityIncomeBreakdown(s,c),format=row=>resources.map(([key,name])=>fmt(row[key])+' '+name).join(' · ');
  const operations=Object.fromEntries(resources.map(([key])=>[key,income.governor[key]+income.management[key]]));
- return `<details class="finance-production"><summary>产出明细</summary><p>建设收入／旬：${format(income.base)}</p><p>经营加成／旬：${format(operations)}</p><p>本旬运营入库：${format(income.work)}</p><p>本旬剩余产能：${resources.map(([key,name])=>fmt(cityWorkRemaining(s,c,key))+' / '+fmt(cityWorkLimit(s,c,key))+' '+name).join(' · ')}</p></details>`;
+ return `<details class="finance-production"><summary>产出明细</summary><p>建设收入／旬：${format(income.base)}</p><p>经营加成／旬：${format(operations)}</p><p>本旬运营入库（占用产能）：${format(income.work)}</p><p>本旬剩余产能：${resources.map(([key,name])=>fmt(cityWorkRemaining(s,c,key))+' / '+fmt(cityWorkLimit(s,c,key))+' '+name).join(' · ')}</p></details>`;
 }
 
 export function cityFinanceMarkup(s,c){

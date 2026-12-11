@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {fieldFromCity} from '../tests/helpers/field-campaign.mjs';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'
 const browser=await chromium.launch({channel:'msedge',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));const out='outputs/siege-preparation-ui';await mkdir(out,{recursive:true});
 try{
- await page.addInitScript(value=>localStorage.setItem('sango-sovereign-v2',value),serializeCampaign(s));await page.goto('http://127.0.0.1:4173/#strategy');
+ await addSaveFixture(page, (value, seedSave)=>seedSave('sango-sovereign-v2',value),serializeCampaign(s));await page.goto('http://127.0.0.1:4173/#strategy');
  const open=()=>page.locator(`[data-action="campaign-defense-prepare"][data-battle="${r.id}"]`).first().click();
  await open();await page.locator(`[data-personnel-choice="${id}"]`).check();await page.locator('[data-action="campaign-command-next"]').click();await page.locator('#command-reinforce').check();
  await page.screenshot({path:out+'/formation.png',fullPage:true});await page.locator('[data-action="campaign-command-cancel"]').click();

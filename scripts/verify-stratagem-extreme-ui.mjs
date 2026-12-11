@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -20,7 +21,7 @@ try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});await mkdir(out,{recursive:true});browser=await chromium.launch({channel:'msedge',headless:true});const errors=[],results=[];
  for(const key of ['reinforce','refresh','storm']){
   const state=stateFor(key),page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(data=>{if(!localStorage.getItem('sango-historical-battle-v1'))localStorage.setItem('sango-historical-battle-v1',JSON.stringify(data));},state);
+  await addSaveFixture(page, (data, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(data));},state);
   await page.goto('http://127.0.0.1:'+port+'/#historical-battle');await page.locator('#command-cue').click();const dialog=page.getByRole('dialog',{name:'选择军略'}),card=dialog.locator('[data-command="'+key+'"]');
   const text=await card.innerText();assert.ok(text.includes(STRATAGEMS[key].name)&&text.includes('每场1次'));assert.ok(!text.includes('基础军略')&&!text.includes('专属军略'));if(key==='storm')assert.ok(text.includes('敌我皆受影响'));
   await page.screenshot({path:out+'/'+key+'-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));await page.screenshot({path:out+'/'+key+'-mobile.png',fullPage:true});

@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const skipOnboarding=page=>page.addInitScript(()=>{
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4196'},stdio:'pipe',windowsHide:true});
 let browser;
 try {
@@ -12,9 +15,22 @@ try {
   browser=await chromium.launch({channel:'msedge',headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
+  await skipOnboarding(page);
   await page.goto('http://127.0.0.1:4196');
   await page.locator('[data-action="campaign-lobby"]').click();
   await page.locator('[data-history="xiapi"]').click();await page.locator('[data-action="launch-custom"]').click();await page.locator('[data-action="scenario-launch-confirm"]').click();
+  const councilToggle=page.locator('#battle-playback [data-action="show-council"]');
+  await councilToggle.click();
+  for(const section of ['.council-appointments','.retreat-council']){
+    const details=page.locator(section),summary=details.locator('summary');
+    await summary.press('Space');
+    assert.equal(await details.evaluate(el=>el.open),true,'Space opens the focused council section');
+    await summary.press('Space');
+    assert.equal(await details.evaluate(el=>el.open),false,'Space closes the focused council section');
+    assert.ok(await page.locator('.arena-page.is-deploying').isVisible(),'using a council control keeps deployment open');
+  }
+  await councilToggle.click();
+  await page.getByRole('button',{name:'收起羁绊',exact:true}).click();
   const first=page.locator('.battle-unit.side-0').first();
   const id=await first.getAttribute('data-unit');
   const unit=page.locator(`[data-unit="${id}"]`);
@@ -43,7 +59,13 @@ try {
   assert.deepEqual(await position(unit),await position(cell(3,0)),'mobile click placement');
   await page.locator('#battle-playback [data-action="show-council"]').click();
   const reserve=page.locator('.council-unit').first(),reserveId=await reserve.getAttribute('data-inspect'),fieldPosition=await position(unit);await reserve.click();await page.locator('.modal [data-action="deployment-select"]').click();await clickPortrait(id);await page.locator('[data-action="deployment-confirm"]').click();assert.deepEqual(await position(page.locator('[data-unit="'+reserveId+'"]')),fieldPosition,'explicit mobile placement swaps reserve with active unit');assert.ok(await page.locator('.council-unit[data-inspect="'+id+'"]').count());
-  await page.locator('[data-action="pause"]').click();
+  await page.evaluate(()=>document.activeElement.blur());
+  await page.keyboard.down('Space');
+  await page.keyboard.down('Space');
+  await page.keyboard.up('Space');
+  assert.match(await page.locator('#battle-playback [data-action="pause"]').innerText(),/暂停/,'holding the battlefield shortcut starts combat once');
+  await page.keyboard.press('Space');
+  assert.match(await page.locator('#battle-playback [data-action="pause"]').innerText(),/继续/,'pressing Space again pauses combat');
   assert.equal(await page.locator('.battle-unit.side-0').first().getAttribute('draggable'),'false','deployment locks after battle starts');
   assert.deepEqual(errors,[]);
   console.log('Deployment UI passed: hit testing, drag, swap, click, missing art, mobile, battle lock.');
@@ -51,6 +73,7 @@ try {
   // A narrow mouse viewport cannot exercise touch input. Send real touch events.
   const mobile=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2,serviceWorkers:'block'});
   const touch=await mobile.newPage(),touchErrors=[];touch.on('pageerror',e=>touchErrors.push(e.message));
+  await skipOnboarding(touch);
   await touch.addInitScript(()=>{window.touchTrace=[];for(const type of ['pointerdown','pointerup','click','pointercancel','lostpointercapture','dragstart','dragend'])document.addEventListener(type,e=>{if(type==='pointerdown')window.touchDown=e.target;window.touchTrace.push({type,id:e.pointerId,target:e.target.closest?.('[data-action],[data-unit]')?.outerHTML.slice(0,180)||e.target.tagName,x:e.clientX,y:e.clientY,time:Math.round(performance.now()),same:window.touchDown===e.target,connected:window.touchDown?.isConnected});window.touchTrace=window.touchTrace.slice(-25);},true);});
   await touch.goto('http://127.0.0.1:4196');await touch.locator('[data-action="campaign-lobby"]').tap();await touch.locator('[data-history="xiapi"]').tap();await touch.locator('[data-action="launch-custom"]').tap();await touch.locator('[data-action="scenario-launch-confirm"]').tap();
   const input=await mobile.newCDPSession(touch),point=async locator=>{await locator.scrollIntoViewIfNeeded();return locator.evaluate(el=>{const r=el.getBoundingClientRect();for(const y of [.5,.25,.75,.1,.9])for(const x of [.5,.25,.75,.1,.9]){const p={x:r.x+r.width*x,y:r.y+r.height*y},hit=document.elementFromPoint(p.x,p.y);if(!el.matches('.battle-unit,.unit-nameplate')||hit&&el.contains(hit))return p;}throw Error('No exposed touch target for '+(el.dataset.unit||el.dataset.inspect));});};

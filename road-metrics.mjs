@@ -13,6 +13,20 @@ export function withRoadMetricQueries(s,evaluate){
  scopes.set(s,scopes.get(projections.get(s))||{edges:new Set(s.roads.map(([a,b])=>edge(a,b))),nodes:new Map([...s.cities,...(s.junctions||[])].map(n=>[n.id,n])),variants:new Map()});
  try{return evaluate();}finally{scopes.delete(s);}
 }
+// The map order breaks ties between equal-cost routes. Only physical adjacency
+// is shared in a read scope; each search checks its own passage and blockade rules.
+export function roadNeighborMap(s){
+ const scope=scopes.get(s);
+ if(scope?.neighbors)return scope.neighbors;
+ const neighbors=new Map();
+ for(const [from,to] of s.roads){
+  if(!neighbors.has(from))neighbors.set(from,[]);
+  if(!neighbors.has(to))neighbors.set(to,[]);
+  neighbors.get(from).push(to);neighbors.get(to).push(from);
+ }
+ if(scope)scope.neighbors=neighbors;
+ return neighbors;
+}
 function variants(s,a,b){
  const scope=scopes.get(s),key=edge(a,b);if(scope?.variants.has(key))return scope.variants.get(key);
  const value=calculateRoads(s,a,b);scope?.variants.set(key,value);return value;

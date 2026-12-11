@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ assignDomestic(s,'xuchang','talent',officer.unit.id);beginExecution(s);while(s.c
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],out='outputs/talent-ui';await mkdir(out,{recursive:true});
 page.on('pageerror',e=>errors.push(e.message));
 try{
- await page.addInitScript(value=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',value);},serializeCampaign(s));await page.goto((process.env.GAME_URL||'http://127.0.0.1:4285')+'/#strategy');
+ await addSaveFixture(page, (value, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',value);},serializeCampaign(s));await page.goto((process.env.GAME_URL||'http://127.0.0.1:4285')+'/#strategy');
  const saved=()=>page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  const open=async()=>{await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();await page.locator('.talent-panel > summary').click();};
  await page.locator('.sovereign-hud').waitFor();const before=await saved();await open();const panel=page.locator('.talent-panel');await panel.scrollIntoViewIfNeeded();

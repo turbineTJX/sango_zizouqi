@@ -1,14 +1,16 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {chromium} from 'playwright';
-import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
+import {chromium,devices} from 'playwright';
+import {holdCampaignArmy,newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {fieldFromCity} from '../tests/helpers/field-campaign.mjs';
 const out='outputs/information-panels-ui',port='4397',checks=[],errors=[];await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'off'},stdio:'pipe',windowsHide:true});let browser,page;
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(raw=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-sovereign-v2',raw);},serializeCampaign(newCampaign(203,'guandu-200')));
+ await addSaveFixture(page, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',raw);},serializeCampaign(newCampaign(203,'guandu-200')));
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
  const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  const before=await saved(),action=name=>page.locator(`[data-action="${name}"]`),tab=kind=>page.locator(`[data-action="campaign-info-tab"][data-kind="${kind}"]`);
@@ -52,5 +54,44 @@ try{
  assert.ok(await page.locator('.faction-directory>.personnel-table-wrap').evaluate(el=>el.clientHeight>=130));await page.screenshot({path:`${out}/units-landscape.png`});
  await page.locator('.close-button').click();assert.equal(await saved(),before);assert.deepEqual(errors,[]);
  checks.push('own troop list uses remaining height; all inspection leaves save unchanged');
+ const world=newCampaign(203,'guandu-200'),own=fieldFromCity(world,'xuchang'),foreign=fieldFromCity(world,'town-4');
+ const from='town-45',to='town-46';
+ for(const army of [own,foreign])Object.assign(army,{location:from,travel:{from,to,road:'main',progress:1},route:[to],target:to,task:'出征'});
+ assert.equal(holdCampaignArmy(world,own.id),null);
+ const roadSave=serializeCampaign(world);validateCampaign(JSON.parse(roadSave));
+ for(const [name,device] of [['laptop',{viewport:{width:1366,height:768}}],['android-landscape',devices['Pixel 7 landscape']]]){
+  const context=await browser.newContext({...device,serviceWorkers:'block'});
+  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await addSaveFixture(page, (raw, seedSave)=>{
+   seedSave('sango-sovereign-v2',raw);
+   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  },roadSave);
+  await page.goto(`http://127.0.0.1:${port}/#strategy`);
+  const use=locator=>device.hasTouch?locator.tap():locator.click();
+  await use(action('campaign-info'));
+  await use(page.locator('[data-action="info-menu-scope"][data-scope="all"]'));
+  await use(page.locator('[data-action="info-menu-list"][data-kind="army"]'));
+  const unchanged=await saved(),row=id=>page.locator('.info-directory tbody tr').filter({has:page.locator(`button[data-id="${id}"]`)});
+  for(const type of ['army','unit','officer']){
+   if(type!=='army')await use(tab(type));
+   await page.locator('#campaign-info-query').fill('函谷关');
+   for(const army of [own,foreign])await row(type==='army'?army.id:army.leader).getByRole('cell',{name:'潼关 → 函谷关',exact:true}).waitFor();
+   if(type==='army'){
+    assert.match(await row(own.id).innerText(),/驻守/);
+    assert.match(await row(foreign.id).innerText(),/行军中/);
+    await page.screenshot({path:`${out}/road-columns-${name}.png`});
+    await use(row(foreign.id).locator('button'));
+    const overview=page.locator('.modal [data-info-section="overview"]');
+    await overview.getByText('未知',{exact:true}).waitFor();
+    assert.match(await overview.innerText(),/目的地\s+未知/);
+    await use(action('campaign-info-back'));
+    assert.equal(await page.locator('#campaign-info-query').inputValue(),'函谷关');
+   }
+  }
+  assert.equal(await saved(),unchanged);
+  await context.close();
+ }
+ assert.deepEqual(errors,[]);
+ checks.push('laptop and Android landscape: find road columns and their members, inspect visible enemy orders, and return to the retained search');
  await writeFile(`${out}/result.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log(checks.map(c=>'PASS '+c).join('\n'));
 }catch(e){await page?.screenshot({path:`${out}/failure.png`});throw e;}finally{await browser?.close();server.kill();}

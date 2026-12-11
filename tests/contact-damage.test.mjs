@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
-import {stepBattle,lockDeployment,validateSave,makeOfficer} from '../engine.mjs';
+import {stepBattle,lockDeployment,validateSave,makeOfficer,issueCommand,COMMAND_RESOURCE} from '../engine.mjs';
 import {hexNeighbors} from '../hex-grid.mjs';
 import {configureTactics,roleTacticIds,unitTactics,TACTICS_BOOK,setStatus} from '../tactics.mjs';
 import {intentIncome} from '../passives.mjs';
@@ -16,6 +16,34 @@ function scene(count=3,type='spear'){
   return {state,b,u,targets};
 }
 const hits=x=>x.b.effects.filter(e=>e.from===x.u.id&&!e.skill);
+
+test('an invincible formation blocks damage without changing an archer’s charge or shot interval',()=>{
+  const seed=18027,entry=(id,type)=>({id,type,troops:3000,level:1});
+  const state=createScenario('custom-battle',seed,0,null,{seed,terrain:'land',ownTeam:[entry('person-234','archer')],
+    enemyTeam:[entry('person-578','spear'),entry('person-70','spear')],enemyTeamRoles:{leader:'person-578',advisor:'person-578'}});
+  const b=state.battle;lockDeployment(b);
+  for(const v of b.sides.flatMap(side=>side.units)){
+    v.cooldown=999;setStatus(b,v,'root',999);v.skillReady=Object.fromEntries(unitTactics(v).map(s=>[s.id,999]));
+  }
+  const archer=b.sides[0].units[0],[caster,ally]=b.sides[1].units;
+  Object.assign(archer,{x:6,y:3});Object.assign(caster,{x:7,y:3});Object.assign(ally,{x:8,y:3});
+  while(b.enemyCommand.commandProgress<COMMAND_RESOURCE.capacity&&!b.result)stepBattle(b,{aiSides:[]});
+  assert.equal(issueCommand(b,'invincible',{x:caster.x,y:caster.y},1,{ai:false}),null);
+  archer.cooldown=0;
+  for(const split of [false,true]){
+    const battle=validateSave(structuredClone(state)).battle,attacker=battle.sides[0].units[0],defenders=battle.sides[1].units;
+    if(split)Object.assign(defenders[1],{x:6,y:4});
+    const start=battle.tick,shots=[];
+    while(battle.tick+1<defenders[0].statuses.commandInvincible.until){
+      stepBattle(battle,{aiSides:[]});
+      const events=battle.effects.filter(e=>e.from===attacker.id&&!e.skill&&e.text==='无敌');
+      if(events.length){assert.equal(events.length,split?2:1);shots.push(battle.tick-start);}
+    }
+    assert.deepEqual(shots,[1,4,6]);
+    assert.equal(attacker.intent,shots.length*intentIncome(attacker,battle).attack);
+    assert.ok(defenders.every(v=>v.hp===3000&&v.intent===0));
+  }
+});
 
 test('two, three and six adjacent enemies share one normal attack budget',()=>{
   const single=scene(1);stepBattle(single.b);const full=hits(single)[0].damage;

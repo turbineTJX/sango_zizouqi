@@ -10,8 +10,9 @@ import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {canEditArmy,needsSiegeDefense} from './strategic-campaign.mjs';
 import {siegeDefensePlan} from './siege-defense.mjs';
 import {TROOPS} from './engine.mjs';
-import {canTrain} from './domestic.mjs';
-import {troopCapacity} from './troop-capacity.mjs';
+import {canTrain,canRefill,reservedMen} from './domestic.mjs';
+import {integerText} from './number-rules.mjs';
+import {troopCapacity,formedUnitCount,MAX_ARMY_UNITS} from './troop-capacity.mjs';
 import {decisionFacts,decisionDetails,armyChanges} from './decision-summary-view.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,24 +22,50 @@ const button=(action,label,extra='')=>`<button class="button secondary" data-act
 export function militaryFlowMarkup(s,p){
  const a=s.armies.find(a=>a.id===p.armyId);if(!a)return {title:'军团',body:'已离开',footer:button('military-cancel','返回')};
  const names={purpose:'整军',adjust:'调整编制',split:'拆分军团',merge:'合并军团',recruit:'征募整补'},steps=militarySteps(p),i=steps.indexOf(p.step),selected=['split','recruit'].includes(p.kind)?a.units.filter(u=>p.selected.includes(u.id)):a.units,c=mapNode(s,a.location);
+ const choosingRecruits=p.kind==='recruit'&&p.step==='select'&&!isJunction(s,a.location);
+ const preview=['review','configure','commanders'].includes(p.step)||choosingRecruits&&selected.length?previewMilitaryFlow(s,p):null;
  let body=`<div class="command-flow"><p class="decision-context">${esc(a.name)} · ${esc(c.name)}</p>`;
  if(p.step==='purpose')body+=`<div class="command-choices">${(isJunction(s,a.location)?['adjust','split','merge']:['adjust','split','merge','recruit']).map(k=>button('military-purpose',names[k],`data-kind="${k}"`)).join('')}</div>`;
+ let recruitmentBlock='';
+ if(choosingRecruits){
+  const reserved=reservedMen(c),available=Math.max(0,c.manpower-reserved);
+  recruitmentBlock=!available?'本城没有可用预备兵':!c.gold?'本城没有可用于整补的金':'';
+  const budget=[['本城金',integerText(c.gold)],['可用预备兵',integerText(available)]];
+  if(preview?.reinforcements)budget.push(['本次用金',integerText(preview.gold)]);
+  body+=decisionFacts(budget);
+ }
  if(p.step==='select'){
-  if(p.kind==='merge')body+=s.armies.filter(b=>b.id!==a.id&&b.faction===playerFaction(s)&&b.location===a.location&&canEditArmy(s,b)).map(b=>`<label class="command-reinforce"><input type="radio" name="military-target" data-military-target="${b.id}" ${p.target===b.id?'checked':''}>${esc(b.name)} · ${b.units.length} 队 · 合并后 ${a.units.length+b.units.length} 队</label>`).join('')||'<p>此地暂无可合并军团。</p>';
-  else body+='<div class="combat-comparison"><table class="personnel-table"><thead><tr><th>选择</th><th>武将</th><th>兵种</th><th>现役</th><th>伤兵</th>'+(p.kind==='split'?'<th>统／武／智</th><th>羁绊</th>':'<th>带兵上限</th><th>可补兵员</th>')+'</tr></thead><tbody>'+rankOfficerCandidates(s,a.units,{task:p.kind,city:c.id}).map(({unit:u})=>`<tr><td><input type="checkbox" data-military-unit="${u.id}" ${p.selected.includes(u.id)?'checked':''}></td><td>${button('military-detail',esc(u.name),`data-id="${u.id}"`)}</td><td>${TROOPS[u.type].name}${p.kind==='split'?' · '+['C','B','A','S'][troopAptitude(u,u.type)]:''}</td><td>${u.troops}</td><td>${u.wounded}</td>${p.kind==='split'?`<td>${u.leadership} / ${u.force} / ${u.intellect}</td><td>${personalBondsMarkup(u,null,{compact:true})}</td>`:`<td>${troopCapacity(u)}</td><td>${Math.max(0,troopCapacity(u)-u.troops-u.wounded)}</td>`}</tr>`).join('')+'</tbody></table></div>';
+  const formed=formedUnitCount(a.units);
+  if(p.kind==='merge')body+=s.armies.filter(b=>b.id!==a.id&&b.faction===playerFaction(s)&&b.location===a.location&&canEditArmy(s,b)).map(b=>{
+   const other=formedUnitCount(b.units),total=formed+other,followers=a.units.length+b.units.length-total;
+   return `<label class="command-reinforce"><input type="radio" name="military-target" data-military-target="${b.id}" ${p.target===b.id?'checked':''}>${esc(b.name)} · ${other} 队 · 合并后 ${total} 队${followers?' · 随军待整编 '+followers+' 人':''}${total>MAX_ARMY_UNITS?'（超过十队上限）':''}</label>`;
+  }).join('')||'<p>此地暂无可合并军团。</p>';
+  else body+='<div class="combat-comparison"><table class="personnel-table"><thead><tr><th>选择</th><th>武将</th><th>兵种</th><th>现役</th><th>伤兵</th>'+(p.kind==='split'?'<th>统／武／智</th><th>羁绊</th>':'<th>带兵上限</th><th>编制缺额</th><th>本次补入</th>')+'</tr></thead><tbody>'+rankOfficerCandidates(s,a.units,{task:p.kind,city:c.id}).map(({unit:u})=>{
+   const chosen=p.selected.includes(u.id),shortage=Math.max(0,troopCapacity(u)-u.troops-u.wounded);
+   const unavailable=choosingRecruits&&(!canRefill(c,u)?'本城未掌握技术':!u.troops&&formed>=MAX_ARMY_UNITS?'军团现役部队已满十队':'');
+   const added=unavailable||(chosen?integerText(preview?.reinforcements?.[u.id]||0):'—');
+   return `<tr><td><input type="checkbox" data-military-unit="${u.id}" ${chosen?'checked':''} ${choosingRecruits&&(recruitmentBlock||!shortage||unavailable)?'disabled':''}></td><td>${button('military-detail',esc(u.name),`data-id="${u.id}"`)}</td><td>${TROOPS[u.type].name}${p.kind==='split'?' · '+['C','B','A','S'][troopAptitude(u,u.type)]:''}</td><td>${u.troops}</td><td>${u.wounded}</td>${p.kind==='split'?`<td>${u.leadership} / ${u.force} / ${u.intellect}</td><td>${personalBondsMarkup(u,null,{compact:true})}</td>`:`<td>${troopCapacity(u)}</td><td>${shortage}</td><td>${added}</td>`}</tr>`;
+  }).join('')+'</tbody></table></div>';
  }
  const configured=selected.map(u=>({...u,...p.units[u.id]}));
  if(p.step==='configure')body+=unitMusterMarkup(configured,{editTroop:!isJunction(s,a.location),equipmentCity:c,types:isJunction(s,a.location)?[]:Object.keys(TROOPS).filter(type=>canTrain(c,type)||TROOPS[type].category==='troop'&&selected.some(u=>u.type===type)),typeAttribute:'data-military-type',detailAction:'military-detail',detailAttribute:'data-id'});
- const preview=['review','configure','commanders'].includes(p.step)?previewMilitaryFlow(s,p):null;
  if(p.step==='configure'&&preview?.army)body+=decisionDetails('部队与属性',unitReviewMarkup(preview.army.units,{detailAction:'military-detail',detailAttribute:'data-id'}));
  if(p.step==='commanders')body+=commanderSetupMarkup(s,preview?.army?.units||configured,p.roles,{attribute:'data-military-role',city:c.id});
  if(p.step==='review'&&preview?.state){
   const before=p.kind==='merge'?[a,s.armies.find(b=>b.id===p.target)].filter(Boolean):[a],after=p.kind==='split'?[preview.state.armies.find(b=>b.id===a.id),preview.army]:[preview.army];
-  body+=armyChanges(before,after)+decisionFacts([['消耗金',preview.gold],['消耗粮',preview.grain]])+decisionDetails('部队与属性',armyDetailsMarkup(preview.army)+combatComparison(s,preview.army.units,preview.army));
+  const costs=p.kind==='recruit'
+   ?[['补入预备兵',integerText(preview.men)+' 人'],['消耗金',integerText(preview.gold)],['逐队补员',selected.map(u=>u.name+' +'+integerText(preview.reinforcements[u.id])).join('、')]]
+   :[['消耗金',preview.gold],['消耗粮',preview.grain]];
+  body+=armyChanges(before,after)+decisionFacts(costs)+decisionDetails('部队与属性',armyDetailsMarkup(preview.army)+combatComparison(s,preview.army.units,preview.army));
  }
- if(p.step==='select'&&p.kind!=='merge'&&selected.length)body+=decisionDetails('已选部队 · '+selected.length+' 队',combatComparison(s,selected,null,{only:['relations']})+unitReviewMarkup(selected,{detailAction:'military-detail',detailAttribute:'data-id'}));
- if(preview?.error)body+=`<p role="alert">${esc(preview.error)}</p>`;
- return {title:names[p.kind],body:body+'</div>',footer:button('military-cancel','取消')+(i>0?button('military-back','上一步'):'')+(p.step==='purpose'?'':button(p.step==='review'?'military-confirm':'military-next',p.step==='review'?'确认':'下一步',preview?.error||p.step==='select'&&militarySelectionError(s,p)?'disabled':''))};
+ if(p.step==='select'&&p.kind!=='merge'&&selected.length){
+  const count=p.kind==='split'?formedUnitCount(selected):selected.length,followers=selected.length-count;
+  body+=decisionDetails('已选部队 · '+count+' 队'+(followers?' · 随军待整编 '+followers+' 人':''),combatComparison(s,selected,null,{only:['relations']})+unitReviewMarkup(selected,{detailAction:'military-detail',detailAttribute:'data-id'}));
+ }
+ const selectionError=p.step==='select'?militarySelectionError(s,p):null;
+ const error=recruitmentBlock||preview?.error||(p.kind==='split'&&selected.length?selectionError:null);
+ if(error)body+=`<p role="alert">${esc(error)}</p>`;
+ return {title:names[p.kind],body:body+'</div>',footer:button('military-cancel','取消')+(i>0?button('military-back','上一步'):'')+(p.step==='purpose'?'':button(p.step==='review'?'military-confirm':'military-next',p.step==='review'?'确认':'下一步',error||selectionError?'disabled':''))};
 }
 
 export function siegeDefenseOptionsMarkup(s,r){

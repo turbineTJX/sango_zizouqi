@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  await mkdir(out,{recursive:true});browser=await chromium.launch({channel:'msedge',headless:true});
  page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>{if(!localStorage.getItem('generic-seeded')){localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('generic-seeded','1');}localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(s));
+ await addSaveFixture(page, (save, seedSave)=>{if(!localStorage.getItem('generic-seeded')){seedSave('sango-sovereign-v2',save);localStorage.setItem('generic-seeded','1');}localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(s));
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
  await page.waitForFunction(async()=>{const {art}=await import('/art-assets.mjs');return art.pack.generatedPortraits.male.length===100&&art.pack.generatedPortraits.female.length===74;});
  if(await page.locator('#modal-title').count())await page.locator('.modal-header [data-action="close"]').click();

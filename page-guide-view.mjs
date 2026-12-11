@@ -129,7 +129,7 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   if(!button){
    if(active?.id&&!root.contains(event.target)){
     const control=event.target.closest?.('button,a,input,select,summary,[role="button"],[data-action]');
-    if(['pause','campaign-begin','campaign-run','next-turn','start-battle','launch-national','launch-custom'].includes(control?.dataset.action)){close();return;}
+    if(['pause','campaign-begin','campaign-run','start-battle','launch-national','launch-custom'].includes(control?.dataset.action)){close();return;}
     if(control&&targets.some(target=>target===control||target.contains(control))){const current=active;queueMicrotask(()=>{if(active===current&&getTopic()===current.context)changeStep(current.step+1,'background');});}
    }
    return;

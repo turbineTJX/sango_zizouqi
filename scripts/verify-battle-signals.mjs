@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -56,7 +57,7 @@ try{
  for(const key of ['stun','confuse','burn','shield']){
   // Isolated pages prevent the previous battle's unload autosave replacing the snapshot.
   const shot=await browser.newPage({viewport:{width:1440,height:1000}});shot.on('pageerror',e=>errors.push(e.message));
-  await shot.addInitScript(s=>localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s)),snapshots[key]);
+  await addSaveFixture(shot, (s, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(s)),snapshots[key]);
   await shot.goto('http://127.0.0.1:4299/#historical-battle');await shot.locator('#battle-board').waitFor();
   await shot.waitForFunction(()=>document.querySelectorAll('.has-unit-art').length>0);await shot.waitForTimeout(200);
   const name={stun:'眩晕',confuse:'混乱',burn:'灼烧',shield:'护盾'}[key];assert.ok(await shot.locator(`.status-badge[title^="${name}"]`).count()>0,key+' must be loaded on a real unit');

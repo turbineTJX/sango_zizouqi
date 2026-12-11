@@ -2,7 +2,7 @@ import {grantReserveEntries,syncPeach} from './bond-reserves-peach.mjs';
 import {grantBondEquipment,validBondEquipment} from './bond-equipment.mjs';
 import {routDamageBonus,routSpeedBonus} from './bond-battlefield.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
-import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
+import {BOND_ASSIGNMENTS,EARLY_CRUSHER_OFFICERS} from './data/design/bond-assignments.mjs';
 import {troopFamily} from './troop-training.mjs';
 import {TREASURE_RULES} from './data/design/treasures.mjs';
 import {treasureBondBonuses,grantTreasureEntries} from './treasure-battle.mjs';
@@ -15,14 +15,18 @@ function random(g){g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.se
 export function advanceBonds(u,seed=0){
  if(!u.bondGrowth){
   const g={level:1,seed:hash(`${seed}:${u.id}`),levels:{},history:[{}]};
+  // Assign only the new point on a separate roll, preserving existing growth histories.
+  const earlyCrusherLevel=EARLY_CRUSHER_OFFICERS.has(u.id)?2+hash(`${seed}:${u.id}:bondCrusher`)%3:0;
+  const regularCaps=Object.entries(bondCaps(u)).filter(([id])=>!earlyCrusherLevel||id!=='bondCrusher');
   while(g.level<10){
    g.level++;
   // Each missing point has equal probability of arriving at any remaining level.
   const probability=1/(11-g.level);
-  for(const [id,cap] of Object.entries(bondCaps(u))){
+  for(const [id,cap] of regularCaps){
    const missing=cap-(g.levels[id]||0);
    for(let i=0;i<missing;i++)if(random(g)<probability)g.levels[id]=(g.levels[id]||0)+1;
   }
+   if(g.level===earlyCrusherLevel)g.levels.bondCrusher=1;
    g.history.push({...g.levels});
   }
   g.level=1;g.levels={};u.bondGrowth=g;
@@ -38,6 +42,7 @@ export function bondLevels(u){
 }
 export function validBondGrowth(u){
  const g=u.bondGrowth,caps=bondCaps(u);
+ if(EARLY_CRUSHER_OFFICERS.has(u.id)&&g?.history?.[3]?.bondCrusher!==1)return false;
  const valid=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([id,n])=>Number.isInteger(n)&&n>0&&n<=(caps[id]||0));
  return !!g&&g.level===(u.level??1)&&Number.isInteger(g.seed)&&g.seed>=0&&g.seed<=0xffffffff&&valid(g.levels)&&Array.isArray(g.history)&&g.history.length===10&&g.history.every((x,i)=>valid(x)&&(i===0?Object.keys(x).length===0:Object.entries(g.history[i-1]).every(([id,n])=>(x[id]||0)>=n)))&&Object.entries(caps).every(([id,n])=>g.history[9][id]===n)&&JSON.stringify(g.levels)===JSON.stringify(g.history[g.level-1]);
 }

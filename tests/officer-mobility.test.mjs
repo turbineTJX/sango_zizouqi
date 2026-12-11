@@ -25,10 +25,14 @@ test('an immediate new order recalls the recruiter physically before execution',
  const {s,o}=mission();advance(s,11);const command={kind:'transfer',cityId:'xuchang',officerIds:[o.unit.id],target:'chenliu',cargo:{grain:0,manpower:0}};assert.ok(requestStrategicOrder(s,command).confirmation);assert.ok(requestStrategicOrder(s,command,'now').queued);assert.equal(o.unit.mission.phase,'return');assert.equal(o.destination,null);const copy=restore(s);advance(s,21);advance(copy,21);assert.equal(serializeCampaign(s),serializeCampaign(copy));assert.equal(o.location,'chenliu');restore(s);
 });
 test('express transports outrun armies but swept enemy crossings cause total loss without a battle',()=>{
- const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),id=c.units.find(u=>u.id!==c.governor).id;
+ const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),id='dun';
  assert.equal(transferOfficer(s,id,'chenliu',{cargo:{grain:500,manpower:200}}),null);const o=s.campaign.idle.find(o=>o.unit.id===id);assert.equal(personnelSpeed(o),TRANSPORT_SPEED);
+ // Represent wounds on the road, after the city has handed off the formation.
+ o.unit.troops-=100;o.unit.wounded=100;
  const next=o.journey.route[0],traffic=[{faction:'yuan',edge:{from:next,to:c.id,p0:0,p1:1,until:1}}];assert.ok(transportEnemy(s,o,next,0,1,0,1,traffic));assert.equal(transportEnemy(s,o,next,0,.2,.5,1,[{faction:'yuan',edge:{from:c.id,to:next,p0:.3,p1:1,until:.4}}]),undefined);
  const before=s.campaign.battles.length;advancePersonnel(s,o,traffic);assert.equal(s.campaign.battles.length,before);assert.ok(!s.campaign.idle.includes(o));assert.ok(s.campaign.personnelEvents.some(e=>e.type==='TRANSPORT_LOST'));assert.ok(!s.cities.some(c=>c.units.some(u=>u.id===id)));restore(s);
+ const escaped=s.campaign.idle.find(p=>p.unit.id===id);
+ assert.ok(escaped?.returningHome);assert.equal(escaped.unit.troops,0);assert.equal(escaped.unit.wounded,0);
 });
 test('death, captivity and escape preserve exactly one person; ransom is paid once and return takes time',()=>{
  for(const kind of ['DEAD','CAPTIVE','ESCAPED']){const s=newCampaign(23),c=s.cities.find(c=>c.id==='xuchang'),unit=c.units[0];let key;for(let i=0;i<10000;i++){const k='case:'+i,r=fateRoll(s,k);if(officerLossResult(r,'yuan')===kind){key=k;break;}}assert.ok(key);

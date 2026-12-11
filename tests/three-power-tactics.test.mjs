@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {createScenario} from '../scenarios.mjs';
-import {stepBattle,lockDeployment,validateSave,unitAttributes,makeOfficer} from '../engine.mjs';
+import {stepBattle,lockDeployment,validateSave,unitAttributes,makeOfficer,syncCombatForm} from '../engine.mjs';
 import {TACTICS_BOOK,unitTactics,setStatus,hasStatus,statusPower,famousTargets,supportPositionPreview,tacticTarget} from '../tactics.mjs';
 import {tacticUsesLeft,tacticSlot,tacticReadyAt,recoverTacticUses} from '../tactic-tempo.mjs';
 import {selectedTactics,troopAptitude,advanceTacticLearning} from '../tactic-learning.mjs';
@@ -18,8 +18,8 @@ function scene(id,side=0,politics=null,force=null,intellect=null){
  const own=[equipmentEntry(holder,type),...ids.slice(0,2).map(i=>equipmentEntry(i,friend))],enemy=ids.slice(2).map(i=>equipmentEntry(i,type==='ship'?'ship':'spear'));
  const state=createScenario('custom-battle',188151,20,null,{seed:188151,terrain:type==='ship'?'river':'land',ownTeam:side?enemy:own,enemyTeam:side?own:enemy});
  const b=state.battle;lockDeployment(b);const [u,a,c]=b.sides[side].units,[target,rear]=b.sides[1-side].units;
- for(const v of b.sides.flatMap(s=>s.units)){v.cooldown=999;v.intent=0;v.skillReady=Object.fromEntries(unitTactics(v).map(s=>[s.id,999]));setStatus(b,v,'root',30);}
  Object.assign(u,{x:4,y:3,...(politics===null?{}:{politics,force,intellect})});Object.assign(a,{x:4,y:4,hp:1800,battleDamage:1200});Object.assign(c,{x:5,y:3,hp:1800,battleDamage:1200});Object.assign(target,{x:6,y:3});Object.assign(rear,{x:8,y:3});
+ for(const v of b.sides.flatMap(s=>s.units)){syncCombatForm(b,v);v.cooldown=999;v.intent=0;v.skillReady=Object.fromEntries(unitTactics(v).map(s=>[s.id,999]));setStatus(b,v,'root',30);}
  for(const v of [a,c]){setStatus(b,v,'despair',20);setStatus(b,v,'burn',20,{sourceId:target.id,amount:0});}
  // A real pending cooldown makes the group preparation useful before it heals.
  return {state,b,u,a,c,target,rear,ally:a};
@@ -29,6 +29,7 @@ for(const [id,type] of Object.entries(cases))for(const side of [0,1])test(`${id}
  const x=scene(id,side),s=TACTICS_BOOK[id];
  const expected=famousTargets(x.b,x.u,s),preview=supportPositionPreview(x.b,x.u).find(p=>p.skill.id===id);
  assert.equal(expected.length,2);assert.deepEqual(preview.eligible,expected);assert.equal(tacticTarget(x.b,x.u,s,1),expected[0]);
+ if(id==='refit'){assert.deepEqual([x.u,x.a,x.c].map(v=>v.formType),['ship','ship','ship']);assert.deepEqual(new Set(expected),new Set([x.a,x.c]));}
  const p=statusPower(x.u,s,x.b);assert.equal(p,unitAttributes(x.u,x.b).supportPower);readyCurrent(x,id);stepBattle(x.b);
  assert.equal(x.u.tacticCasts[id],1);assert.equal(tacticUsesLeft(x.u,s),0);
  for(const v of [x.a,x.c]){

@@ -15,10 +15,12 @@ const direct=R.damageEffects,healing=R.healingEffects,protection=R.protectionEff
 function tacticBudget(u,p,count,enemyCount){
  let physical=0,magical=0,heal=0,guard=0,control=0;const slots=new Map();
  for(const t of unitTactics(u)){
+  if(count===1&&(t.excludeSelf||['protect','boarding','supply','rally','relay','nexus'].includes(t.effect)))continue;
   const power=tacticPowerValue(p,t);
   const reach=clamp((u.intent||0)+(TROOP_INTENT[combatType(u)].attack/p.attackInterval+TROOP_INTENT[combatType(u)].hit*.2)*R.horizonSteps,0,100);
   const availability=t.passive?1:clamp(reach/Math.max(1,t.threshold),0,1)*Math.min(tacticUsesLeft(u,t),1+R.horizonSteps/Math.max(1,t.cooldown))*.7;
   let damage=(direct[t.effect]||0)*power,healingFraction=healing[t.effect]||0,shield=protection[t.effect]||0,disable=disruption[t.effect]||0;
+  if(t.effect==='displace')damage=t.scale*power;
   if(['cleave','scatter','bombard','broadside','undertow','wildfire'].includes(t.effect))damage*=Math.min(2,enemyCount)/2;
   if(t.attackOrb)damage=power*(t.effect==='curse'?1.2:1.05);
   if(t.effect==='famous'){
@@ -28,7 +30,6 @@ function tacticBudget(u,p,count,enemyCount){
    shield=(t.shield||0)+Object.values(t.buffs||{}).reduce((n,v)=>n+v*.03,0)*targets;
    disable=t.mode==='attack'&&t.steps?Math.min(.12,t.steps*.015):0;
   }
-  if(count===1&&['protect','boarding','supply','rally','relay','nexus'].includes(t.effect)){damage=0;healingFraction=0;shield=0;}
   if(t.effect==='status'){disable=t.mode==='attack'?.05:0;shield=t.mode==='support'?.04:0;}
   if(t.effect==='remedy'||t.effect==='cleanse')shield=.025;
   if(['valor','emplace','nexus','supply','rally','relay','anchor'].includes(t.effect))damage+=p.attack*1.1;
@@ -68,7 +69,7 @@ export function assessCombatForce(army,{opponents=[],terrain='land',tick=0}={}){
  const opponentMen=opponents.reduce((n,u)=>n+(u.hp??u.troops??0),0);
  const intellectShare=opponentMen?opponents.reduce((n,u)=>n+(u.hp??u.troops??0)*Math.min(.25,unitTactics(u).filter(t=>t.category==='intellect'&&t.mode!=='support').length*.07),0)/opponentMen:.1;
  let men=0,output=0,durability=0,tacticOutput=0,sustain=0,control=0;
- const morale=.7+(army.morale??80)/250,hunger=1-Math.min(.4,(army.hunger||0)*.1);
+ const hunger=1-Math.min(.4,(army.hunger||0)*.1);
  for(const u of measured){
   const p=unitAttributes(u,context,{ignoreBonds:true}),t=tacticBudget(u,p,Math.min(capacity,units.length),opponents.length?Math.min(6,opponents.length):6),type=combatType(u);
   const reserve=u.status==='reserve'?R.reserveShare:1;
@@ -77,7 +78,7 @@ export function assessCombatForce(army,{opponents=[],terrain='land',tick=0}={}){
   const hp=u.hp*(100+p.defense*(1-intellectShare)+p.discipline*intellectShare)/250*(1+t.sustain);
   men+=u.hp;output+=offense*reserve;durability+=hp*reserve;tacticOutput+=skills*reserve;sustain+=u.hp*t.sustain;control+=u.hp*t.control;
  }
- const power=Math.sqrt(Math.max(0,output*R.powerScale*durability))*morale*hunger;
+ const power=Math.sqrt(Math.max(0,output*R.powerScale*durability))*hunger;
  return {power,men,output,durability,tacticOutput,sustain:men?sustain/men:0,control:men?control/men:0,capacity,reserveUnits:Math.max(0,units.length-capacity)};
 }
 

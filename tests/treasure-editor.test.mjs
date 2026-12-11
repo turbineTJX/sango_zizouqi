@@ -6,6 +6,7 @@ import {TreasureEditor} from '../treasure-editor.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
+import {unitAttributes} from '../unit-stats.mjs';
 import {hasStatus} from '../tactics.mjs';
 import {newCampaign,validateCampaign,serializeCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {grantTreasure,treasureRecord,treasureOfficerRows} from '../treasures.mjs';
@@ -13,26 +14,29 @@ import {removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {fieldFromCity,approachFieldContact} from './helpers/field-campaign.mjs';
 import {activeBattles,chooseEncounter} from '../strategic-campaign.mjs';
 import {TREASURE_EFFECTS} from '../treasure-catalog.mjs';
-const custom=()=>{const p=defaultTreasurePack();p.treasures.skyHalberd=changeTreasureEffect({...p.treasures.skyHalberd,name:'试制画戟'},'entry','resolve',2);return p;};
+const custom=()=>{const p=defaultTreasurePack();p.treasures.skyHalberd=changeTreasureEffect({...p.treasures.skyHalberd,name:'试制画戟'},'attribute','discipline',9);return p;};
 test('treasure editor rejects malformed catalogues and unsupported powers without changing its saved pack',async()=>{
  const p=custom();validateTreasurePack(p);
- for(const mutate of [p=>delete p.treasures.redHare,p=>p.treasures.skyHalberd.name='画戟&试制',p=>p.treasures.redHare.name=p.treasures.dillu.name,p=>p.treasures.skyHalberd.steps=9,p=>p.treasures.skyHalberd.steps=1.5,p=>p.treasures.skyHalberd.status='invincible',p=>p.treasures.skyHalberd.category='horse',p=>p.treasures.brightArmor.fraction=.5,p=>p.treasures.redFirmament.bondId='bondPeach',p=>p.treasures.redFirmament.bonus=2,p=>p.treasures.skyHalberd.unknown=true]){const bad=structuredClone(p);mutate(bad);assert.throws(()=>validateTreasurePack(bad));}
+ for(const mutate of [p=>delete p.treasures.redHare,p=>p.treasures.skyHalberd.name='画戟&试制',p=>p.treasures.redHare.name=p.treasures.dillu.name,p=>p.treasures.skyHalberd.percent=16,p=>p.treasures.skyHalberd.percent=1.5,p=>p.treasures.skyHalberd.attribute='invincible',p=>p.treasures.skyHalberd.category='horse',p=>p.treasures.brightArmor.fraction=.5,p=>p.treasures.redFirmament.bondId='bondPeach',p=>p.treasures.redFirmament.bonus=2,p=>p.treasures.skyHalberd.unknown=true]){const bad=structuredClone(p);mutate(bad);assert.throws(()=>validateTreasurePack(bad));}
  const editor=new TreasureEditor({storage:{async write(){throw Error('disk full');}}});editor.selected='skyHalberd';editor.change('name','本机画戟');const saved=structuredClone(editor.pack);await assert.rejects(editor.save(),/disk full/);assert.deepEqual(editor.pack,saved);assert.equal(editor.draft.treasures.skyHalberd.name,'本机画戟');
  await editor.importFile({size:1,async text(){return '{bad';}});assert.equal(editor.draft.treasures.skyHalberd.name,'本机画戟');
 });
 test('treasure editor saves, switches effects, imports atomically and supports undo and reset',async()=>{
- let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';e.change('kind','bond');e.change('effect','bondGuard');assert.equal(e.draft.treasures.skyHalberd.bondId,'bondGuard');assert.equal(e.draft.treasures.skyHalberd.status,undefined);
- e.change('kind','entry');e.change('effect','regrowth');assert.equal(e.draft.treasures.skyHalberd.totalCap,600);e.change('steps',3);e.change('effect','valor');assert.equal(e.draft.treasures.skyHalberd.cap,undefined);await e.save();assert.deepEqual(stored,e.pack);assert.equal(e.saved,true);
+ let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';e.change('kind','bond');e.change('effect','bondEscort');assert.equal(e.draft.treasures.skyHalberd.bondId,'bondEscort');assert.equal(e.draft.treasures.skyHalberd.status,undefined);
+ e.change('kind','attribute');e.change('effect','attackSpeed');e.change('percent',9);assert.equal(e.draft.treasures.skyHalberd.bondId,undefined);await e.save();assert.deepEqual(stored,e.pack);assert.equal(e.saved,true);
  await e.action('reset',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);await e.action('undo',{},null);assert.equal(e.saved,true);await e.action('redo',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);
  await e.importFile({size:100,async text(){return JSON.stringify(custom());}});assert.equal(e.draft.treasures.skyHalberd.name,'试制画戟');assert.notDeepEqual(e.draft,e.pack);
 });
-test('edited entry effects execute in real battles and survive deterministic save reload independently of the editor',()=>{
- const pack=custom(),draft=defaultCustomBattle();draft.ownTeam[0].treasureIds=['skyHalberd'];const s=generateBattle(draft,{treasureDesigns:pack.treasures}),u=s.battle.sides[0].units[0];lockDeployment(s.battle);
- assert.equal(hasStatus(s.battle,u,'resolve'),true);assert.equal(hasStatus(s.battle,u,'valor'),false);assert.equal(u.statuses.resolve.sourceSkillName,'试制画戟');assert.equal(u.treasureEntries.skyHalberd.until,3);
- const restored=validateSave(JSON.parse(JSON.stringify(s)));pack.treasures.skyHalberd.name='编辑器后来修改';assert.equal(treasureDesign('skyHalberd',restored.battle.sides[0].units[0]).name,'试制画戟');
- for(let i=0;i<4;i++){stepBattle(s.battle);stepBattle(restored.battle);}assert.deepEqual(restored,s);assert.equal(hasStatus(s.battle,u,'resolve'),false);
- const base=generateBattle(draft);lockDeployment(base.battle);assert.equal(hasStatus(base.battle,base.battle.sides[0].units[0],'valor'),true);
- const bad=JSON.parse(JSON.stringify(s));bad.battle.sides[0].units[0].treasureDesigns.skyHalberd.steps=8;assert.throws(()=>validateSave(bad),/宝物配置/);
+test('edited equipment uses the saved attribute throughout combat',()=>{
+ const pack=custom(),draft=defaultCustomBattle();draft.ownTeam[0].treasureIds=['skyHalberd'];
+ const s=generateBattle(draft,{treasureDesigns:pack.treasures}),u=s.battle.sides[0].units[0];
+ const boost=()=>unitAttributes(u,s.battle).breakdown.discipline.modifiers.find(m=>m.label==='试制画戟')?.factor;
+ assert.equal(boost(),1.09);lockDeployment(s.battle);assert.equal(u.treasureEntries?.skyHalberd,undefined);
+ const restored=validateSave(structuredClone(s));pack.treasures.skyHalberd.name='编辑器后来修改';
+ for(let i=0;i<20;i++){stepBattle(s.battle);stepBattle(restored.battle);}
+ assert.deepEqual(restored,s);assert.equal(boost(),1.09);
+ const bad=structuredClone(s);bad.battle.sides[0].units[0].treasureDesigns.skyHalberd.percent=8;assert.throws(()=>validateSave(bad),/宝物配置/);
+ removeTreasureEquipment(u,'skyHalberd');assert.equal(boost(),undefined);
 });
 test('normal-mode grants, replacement and day execution preserve the saved treasure configuration',()=>{
  const s=newCampaign(7,null,'cao',{treasureDesigns:custom().treasures}),u=s.cities.find(c=>c.id==='chenliu').units[0];
@@ -43,8 +47,8 @@ test('normal-mode grants, replacement and day execution preserve the saved treas
 });
 test('all supported edited entry effects use their bounded real battle handlers',()=>{
  for(const status of Object.keys(TREASURE_EFFECTS)){
-  const pack=custom();pack.treasures.skyHalberd=changeTreasureEffect(pack.treasures.skyHalberd,'entry',status,2);
-  const draft=defaultCustomBattle();draft.ownTeam[0].treasureIds=['skyHalberd'];const s=generateBattle(draft,{treasureDesigns:pack.treasures});lockDeployment(s.battle);
+  const pack=custom();pack.treasures.redHare=changeTreasureEffect(pack.treasures.redHare,'entry',status,2);
+  const draft=defaultCustomBattle();draft.ownTeam[0].treasureIds=['redHare'];const s=generateBattle(draft,{treasureDesigns:pack.treasures});lockDeployment(s.battle);
   assert.equal(hasStatus(s.battle,s.battle.sides[0].units[0],status),true,status);validateSave(JSON.parse(JSON.stringify(s)));
  }
 });
@@ -56,4 +60,22 @@ test('normal-mode actual encounter carries the custom catalogue into live and sa
  const own=fieldFromCity(s,'xuchang',{target:'guandu'}),enemy=fieldFromCity(s,'guandu',{target:'xuchang'});approachFieldContact(s,own,enemy);beginExecution(s);
  let r;for(let i=0;i<25&&!r;i++){advanceCampaignDay(s);r=activeBattles(s)[0];}assert.ok(r);chooseEncounter(s,r.id,false);
  const restored=validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(restored.campaign.battles[0].battle.treasureDesigns.skyHalberd.name,'试制画戟');
+});
+test('treasure imports accept the current pack format and legal weapon effects',()=>{
+ const pack=custom();pack.version=1;
+ assert.throws(()=>validateTreasurePack(pack),/版本/);
+ pack.version=2;
+ pack.treasures.skyHalberd={...changeTreasureEffect(pack.treasures.redHare,'entry','resolve',2),name:'试制画戟',category:'weapon'};
+ assert.throws(()=>validateTreasurePack(pack),/入场增益/);
+});
+test('不同宝物的两窗修改可合并与撤销，同一件的冲突保留已保存配置及本窗草稿',async()=>{
+ let stored=defaultTreasurePack();
+ const storage={async update(operation){stored=validateTreasurePack(operation(structuredClone(stored)));return structuredClone(stored);}};
+ const a=new TreasureEditor({storage,pack:structuredClone(stored)}),b=new TreasureEditor({storage,pack:structuredClone(stored)});
+ a.selected='redFirmament';b.selected='darkSteel';const original=stored.treasures.darkSteel.name;
+ a.change('name','甲窗之剑');await a.save();b.change('name','乙窗之剑');await b.save();
+ assert.equal(stored.treasures.redFirmament.name,'甲窗之剑');assert.equal(stored.treasures.darkSteel.name,'乙窗之剑');
+ await b.action('undo');await b.save();assert.equal(stored.treasures.redFirmament.name,'甲窗之剑');assert.equal(stored.treasures.darkSteel.name,original);
+ a.change('name','甲窗再改');await a.save();b.selected='redFirmament';b.change('name','乙窗保留');
+ await assert.rejects(b.save(),/其他窗口更改/);assert.equal(b.draft.treasures.redFirmament.name,'乙窗保留');assert.equal(stored.treasures.redFirmament.name,'甲窗再改');
 });

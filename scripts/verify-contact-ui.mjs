@@ -1,8 +1,9 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {createScenario} from '../scenarios.mjs';
+import {createScenario} from '../tests/helpers/scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4298'},stdio:'pipe',windowsHide:true});
@@ -24,17 +25,17 @@ try{
  // Real combat snapshot exercises dense contact and deterministic save loading.
  const state=createScenario('field',83);lockDeployment(state.battle);for(let i=0;i<20;i++)stepBattle(state.battle);validateSave(structuredClone(state));
  const dense=await browser.newPage({viewport:{width:1440,height:1000}});dense.on('pageerror',e=>errors.push(e.message));
- await dense.addInitScript(s=>localStorage.setItem('sango-battle-lab-v1',JSON.stringify(s)),state);
- await dense.goto('http://127.0.0.1:4298/#battle-lab');await dense.locator('.unit-nameplate').first().waitFor();await dense.waitForTimeout(700);
+ await addSaveFixture(dense, (s, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(s)),state);
+ await dense.goto('http://127.0.0.1:4298/#historical-battle');await dense.locator('.unit-nameplate').first().waitFor();await dense.waitForTimeout(700);
  const overlap=await dense.evaluate(()=>{const labels=[...document.querySelectorAll('.unit-nameplate')].map(e=>e.getBoundingClientRect());let count=0;for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){const a=labels[i],b=labels[j];if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)count++;}return count;});
  assert.equal(overlap,0,'roster cards must not overlap');
  assert.equal(await dense.locator('.unit-nameplate').count(),await dense.locator('[data-unit]').count(),'one portrait per live unit');
- assert.equal(await dense.locator('#battle-board .unit-nameplate,#battle-label-lines').count(),0,'portrait cards and tethers no longer cover the map');
+ assert.equal(await dense.locator('#battle-board .unit-nameplate,#historical-battleel-lines').count(),0,'portrait cards and tethers no longer cover the map');
  await dense.locator('.unit-nameplate').first().hover();assert.equal(await dense.locator('.battle-unit.roster-highlight').count(),1);
  await dense.screenshot({path:out+'/desktop-contact.png'});
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(e.message));
- await mobile.addInitScript(s=>localStorage.setItem('sango-battle-lab-v1',JSON.stringify(s)),state);
- await mobile.goto('http://127.0.0.1:4298/#battle-lab');await mobile.locator('.unit-nameplate').first().waitFor();
+ await addSaveFixture(mobile, (s, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(s)),state);
+ await mobile.goto('http://127.0.0.1:4298/#historical-battle');await mobile.locator('.unit-nameplate').first().waitFor();
  const label=mobile.locator('.unit-nameplate.side-1').first();await label.scrollIntoViewIfNeeded();
  const scrollBefore=await mobile.locator('.arena-stage').evaluate(el=>el.scrollLeft);
  assert.ok((await label.boundingBox()).height>=44);await mobile.screenshot({path:out+'/mobile-map.png'});

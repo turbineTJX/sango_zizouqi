@@ -22,8 +22,16 @@ test('background archive validation matches the foreground, queues complete read
  await assert.rejects(reader.inspect('{',false));const old=JSON.parse(raw);old.campaign.version=0;await assert.rejects(reader.inspect(JSON.stringify(old),false));
  assert.equal((await reader.inspect(raw,false,true)).state.campaign.day,1);
 });
+test('foreground reader keeps listing rows compact and can read again after a rejected file',async t=>{
+ const reader=new ArchiveReader({background:false});t.after(()=>reader.destroy());
+ const raw=serializeCampaign(newCampaign(81,'guandu-200'));
+ const [failed,summary,loaded]=await Promise.allSettled([reader.inspect('{'),reader.inspect(raw),reader.inspect(raw,false,true)]);
+ assert.equal(failed.status,'rejected');assert.equal(summary.value.state,undefined);
+ assert.equal(summary.value.summary.scenario,loaded.value.summary.scenario);
+ assert.equal(serializeCampaign(loaded.value.state),raw);
+});
 test('archive optional background path still validates before overwrite and returns complete load state',async()=>{
- const data=new Map(),storage={keys:()=>[...data.keys()],getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+ const data=new Map(),storage={entryVersions:()=>new Map([...data.keys()].map(k=>[k,1])),getItemWithVersion:key=>({raw:data.get(key),version:1}),setItem:(key,value)=>data.set(key,value)};
  let calls=0;const options={inspect:async(raw,manual)=>{calls++;return inspectArchiveRaw(raw,manual,validateGameSave);}},raw=serializeCampaign(newCampaign(2,'guandu-200'));
  const key=await writeArchive(storage,{name:'甲',data:raw},validateGameSave,options),bytes=data.get(key);
  assert.equal((await listArchives(storage,validateGameSave,options))[0].name,'甲');assert.equal(serializeCampaign(await readArchive(storage,key,validateGameSave,options)),raw);

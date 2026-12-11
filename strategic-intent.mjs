@@ -2,11 +2,17 @@
 import {officerCommitments} from './ai-policy/faction-coordination.mjs';
 import {resourceCommitments} from './ai-policy/resource-commitments.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
+import {isPlayerControlled} from './player-faction.mjs';
 export const activePlans=s=>(s.campaign.ai?.plans||[]).filter(p=>!['complete','cancelled'].includes(p.phase));
 export const offensivePlans=s=>activePlans(s).filter(p=>p.phase!=='consolidate');
 export const plannedOfficer=(s,id,options={})=>officerCommitments(s,id,options).length>0;
 export const plannedCargo=(s,cityId,key,options={})=>resourceCommitments(s,cityId,key,{...options,cargoOnly:true}).reduce((n,r)=>n+r.amount,0);
 export const plannedGrain=(s,cityId,options={})=>resourceCommitments(s,cityId,'grain',options).reduce((n,r)=>n+r.amount,0);
+// Player transfers are queued separately from AI and diplomatic reservations.
+export function committedCityGrain(s,cityId){
+ const transfers=s.campaign.domestic.orders.filter(q=>q.cityId===cityId&&q.kind==='transfer'&&isPlayerControlled(s,q.faction));
+ return plannedGrain(s,cityId)+transfers.reduce((total,q)=>total+(q.cargo?.grain||0),0);
+}
 export const cityIntent=(s,id)=>s.campaign.ai?.cities[id]||null;
 export function domesticIntentWeight(s,cityId,direction){
  const role=cityIntent(s,cityId)?.role;

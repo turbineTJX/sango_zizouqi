@@ -2,7 +2,7 @@ import {cityForce} from './city-units.mjs';
 import {cityIntelligence,intelligenceWorld} from './strategic-vision.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {trainingRate} from './troop-training.mjs';
-import {canTrain,recruitmentLimit} from './domestic.mjs';
+import {canTrain} from './domestic.mjs';
 import {troopTypes} from './troop-equipment.mjs';
 import {factionsHostile} from './diplomacy-relations.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
@@ -12,19 +12,18 @@ import {MIN_UNIT_TROOPS} from './troop-allocation.mjs';
 
 // A bounded prior for unobserved resident officers, not an inspection of their
 // actual whereabouts, jobs or later orders. Only dated city observations enter.
-export function estimatedEmergencyDefense(c){
+export function estimatedEmergencyDefense(c,view){
  if(c.owner==='neutral'||!Number.isFinite(c.gold)||!Number.isFinite(c.manpower))return {men:0,power:0};
  const rates=troopTypes().filter(type=>canTrain(c,type)).map(type=>trainingRate(type,c)).filter(rate=>rate>0);
  if(!rates.length)return {men:0,power:0};
- const quota=Math.max(0,recruitmentLimit(c)-(c.drafted||0)-(c.domestic?.reserved||0));
- const men=Math.floor(Math.min(ECONOMY_RULES.ai.cityTroopTarget,quota,Math.max(0,c.manpower-(c.domestic?.reserved||0)),Math.max(0,c.gold)/Math.min(...rates)));
+ const men=Math.floor(Math.min(ECONOMY_RULES.ai.cityTroopTarget,Math.max(0,c.manpower-(c.domestic?.reserved||0)),Math.max(0,c.gold)/Math.min(...rates)));
  return men<MIN_UNIT_TROOPS?{men:0,power:0}:{men,power:men*PLANNING.opposition.emergencyPowerPerMan};
 }
 
 export function observedCityDefense(view,c,power,{emergency=true}={}){
  if(c.gold===null)return {field:MOVEMENT_RULES.vision.unknownDefense,emergencyMen:0,emergencyPower:0,walls:0,total:MOVEMENT_RULES.vision.unknownDefense};
  const local=power(view,cityForce(c))+view.armies.filter(a=>a.faction===c.owner&&!a.travel&&a.location===c.id&&!a.disbanded).reduce((n,a)=>n+power(view,a),0)+(c.garrison||0);
- const muster=emergency?estimatedEmergencyDefense(c):{men:0,power:0};
+ const muster=emergency?estimatedEmergencyDefense(c,view):{men:0,power:0};
  const walls=local+muster.power>0?gateDurability(c).hp/6:0;
  return {field:local,emergencyMen:muster.men,emergencyPower:muster.power,walls,total:local+muster.power+walls};
 }

@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -16,7 +17,7 @@ async function saved(){return page.evaluate(async()=>await(await import('/save-s
 async function load(state,{seen=false}={}){
  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(({state,seen})=>{if(!sessionStorage.getItem('help-test-seeded')){localStorage.setItem('sango-historical-battle-v1',JSON.stringify(state));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(seen)localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));sessionStorage.setItem('help-test-seeded','1');}},{state,seen});
+ await addSaveFixture(context, ({state,seen}, seedSave)=>{if(!sessionStorage.getItem('help-test-seeded')){seedSave('sango-historical-battle-v1',JSON.stringify(state));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(seen)localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));sessionStorage.setItem('help-test-seeded','1');}},{state,seen});
  await page.goto(`http://127.0.0.1:${port}/#historical-battle`);await page.locator('.battle-board').waitFor();
  await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready');
  return context;

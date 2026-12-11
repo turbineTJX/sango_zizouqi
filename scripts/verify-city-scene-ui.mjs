@@ -26,7 +26,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));const save=sessionStorage.getItem('city-scene-fixture');if(save)localStorage.setItem('sango-sovereign-v2',save);});await page.goto(`http://127.0.0.1:${port}/#strategy`);
+ await page.addInitScript(()=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));});await page.goto(`http://127.0.0.1:${port}/#strategy`);
  const load=async save=>{await importSaveFixture(page,save);await page.reload();await page.locator('.national-world').waitFor();await page.evaluate(async()=>{const {assetCatalog}=await import('./asset-catalog.mjs');await Promise.all(Object.values(assetCatalog.town.art).map(async src=>{const image=new Image();image.src=src;await image.decode();if(image.naturalWidth<1000)throw Error('Town image did not load at its full resolution: '+src);}));});};
  const main=page.locator('.national-world'),city=page.locator('.national-world [data-city="xuchang"]');
  const view=()=>main.evaluate(s=>({width:s.viewBox.baseVal.width,height:s.viewBox.baseVal.height,x:s.viewBox.baseVal.x,y:s.viewBox.baseVal.y}));

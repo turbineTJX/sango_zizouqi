@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {panMapTo} from './map-target-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -14,8 +15,8 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),errors=[],results=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(raw=>{
-  localStorage.setItem('sango-sovereign-v2',raw);
+ await addSaveFixture(page, (raw, seedSave)=>{
+  seedSave('sango-sovereign-v2',raw);
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
  },serializeCampaign(s));
  const main=page.locator('.national-world');

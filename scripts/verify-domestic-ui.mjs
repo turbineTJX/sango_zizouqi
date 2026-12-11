@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {runCampaignDay} from './time-control-ui-helpers.mjs';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {createRequire} from 'node:module';
@@ -11,7 +12,7 @@ const base=process.env.GAME_URL||'http://127.0.0.1:4183',out='outputs/domestic-c
 const saved=()=>page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))),action=k=>page.locator(`[data-action="${k}"]`);
 async function pause(){if(await action('campaign-run').count()&&await action('campaign-run').innerText()==='暂停世界')await action('campaign-run').click();}
 try{
- await context.addInitScript(raw=>{if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);},serializeCampaign(newCampaign(521200)));
+ await addSaveFixture(context, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);},serializeCampaign(newCampaign(521200)));
  await page.goto(base+'/#strategy');await page.locator('.strategy-clock').waitFor();assert.equal(await page.locator('[data-action="campaign-pick"][data-task="domestic"]').count(),6);
  assert.match(await page.locator('.strategy-panel').innerText(),/预备兵/);assert.match(await page.locator('.strategy-panel').innerText(),/城内士兵/);
  await page.locator('[data-city-disclosure="xuchang:affairs"]>summary').click();await page.locator('[data-city-disclosure="xuchang:offices"]>summary').click();await page.locator('#domestic-reserve').fill('900');await page.locator('#domestic-reserve').press('Tab');assert.equal((await saved()).campaign.domestic.reserveGold,900);

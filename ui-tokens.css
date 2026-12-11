@@ -41,11 +41,17 @@
   --ui-canvas-fill: linear-gradient(#252426e0,#1d1d20ee), var(--ui-silk);
   --ui-panel-fill: linear-gradient(#454247d9,#353439e0), var(--ui-silk);
   --ui-header-fill: linear-gradient(100deg,#3e3c40ec,#2d2d31f0), var(--ui-silk);
-  --ui-control-fill: var(--ui-fine-grain), linear-gradient(#5f5c58,#49484a 38%,#38373b);
-  --ui-primary-fill: var(--ui-fine-grain), linear-gradient(#576952,#425b49 38%,#304535);
+  --ui-control-fill: var(--ui-fine-grain), linear-gradient(#504e4e,#454447);
+  --ui-primary-fill: var(--ui-fine-grain), linear-gradient(#4d6452,#3b5143);
   --ui-frame-shadow: inset 0 0 24px var(--ui-shadow-color), 0 9px 22px var(--ui-shadow-color);
-  --ui-control-shadow: inset 0 1px var(--ui-edge-light), inset 1px 0 var(--ui-edge-light), inset 0 -2px var(--ui-edge-dark), inset -1px 0 var(--ui-edge-dark), 0 1px 2px var(--ui-shadow-color);
+  --ui-control-shadow: inset 0 1px var(--ui-surface-light), 0 1px 2px var(--ui-shadow-color);
   --ui-title-shadow: 0 1px 1px var(--ui-edge-dark);
+  /* Light ink painting and the seal on the game's title screen. */
+  --ui-scroll-paper: #efdec0;
+  --ui-scroll-ink: #252c27;
+  --ui-scroll-rule: #695c4259;
+  --ui-seal: #923f30;
+  --ui-title-art: url("./ui-materials/river-command.webp");
   --ui-font-body: "Sango Serif", "Noto Serif SC", "Songti SC", "SimSun", serif;
   --ui-font-title: var(--ui-font-body);
   --ui-font-display: var(--ui-font-body);
@@ -72,7 +78,7 @@
   --ui-icon-size: 36px;
   --ui-touch-height: 42px;
   --ui-radius: 2px;
-  --ui-control-radius: 3px 9px 3px 9px;
+  --ui-control-radius: 2px;
   --ui-row-height: 38px;
   --ui-focus: 2px solid var(--ui-accent);
   --ui-speed: 120ms;

@@ -1,9 +1,9 @@
-import {completeTechnologyBuilding} from '../building-durability.mjs';
+import {campaignBattleBuildings,completeTechnologyBuilding,restoreBuilding,writeBattleBuildingDamage} from '../building-durability.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign,changeCityTroop,equipCityUnit,recruitCityUnits,activeBattles,chooseEncounter} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign,changeCityTroop,equipCityUnit,prepareDepartureUnits,recruitCityUnits,activeBattles,chooseEncounter} from './helpers/auto-domestic-campaign.mjs';
 import {lockDeployment} from '../engine.mjs';
-import {assignDomestic,assignmentFor,ACTIONS,cancelDomestic,canTrain,buildCost,actionCandidates} from '../domestic.mjs';
+import {assignDomestic,assignmentFor,ACTIONS,cancelDomestic,canTrain,buildCost,actionCandidates,researchDailyRate} from '../domestic.mjs';
 import {TECHS,canResearch,localTechnologies,technologyAllowed,cityTechnologyProfile,cityVisionRadius,technologyRequirements} from '../city-technology.mjs';
 import {cityIncomeBreakdown,cityWorkLimit} from '../economy.mjs';
 import {trainingCost} from '../troop-training.mjs';
@@ -11,12 +11,13 @@ import {canEquip,equipmentCost} from '../troop-equipment.mjs';
 import {technologyMarkup} from '../technology-view.mjs';
 import {visionSources,pointVisible} from '../strategic-vision.mjs';
 import {citySceneState,citySceneMarkup} from '../city-scene.mjs';
-import {peacefulCities,invadeFromGuandu} from './helpers/field-campaign.mjs';
+import {peacefulCities,invadeFromGuandu,fieldFromCity} from './helpers/field-campaign.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 import {syncResourceTotals} from '../city-resources.mjs';
 import {technologyResearchStaff} from '../technology-research-staff.mjs';
 import {setBuildingLevel} from './building-fixtures.mjs';
+import {metropolitanMembers,constructionSiteAvailable} from '../metropolitan-areas.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function fixture(seed=1){const s=peacefulCities(newCampaign(seed));fundCities(s,100000);const c=s.cities.find(c=>c.id==='xuchang'),u=s.campaign.idle.find(o=>o.location===c.id).unit;c.manpower=0;c.grain=20000;syncResourceTotals(s);for(const [k,d]of Object.entries(ACTIONS))if(d.direction==='technology'&&k!=='research')c.domestic.cooldowns[k]=1000;assert.equal(assignDomestic(s,c.id,'technology',u.id),null);return {s,c,u};}
 function days(s,n){for(let i=0;i<n;i++){if(s.campaign.phase==='planning')assert.equal(beginExecution(s),null);assert.ok(advanceCampaignDay(s).dayEnded);}}
@@ -99,6 +100,44 @@ test('technology increases completed real resource operations without a second h
  }
 });
 
+test('destroyed workshops lose their actual research speed bonus until repaired',()=>{
+ const {s,c,u}=fixture(1);setBuildingLevel(c,'workshop',3);beginExecution(s);
+ const progress={};
+ for(const state of ['intact','destroyed','absent','repaired']){
+  const world=restore(s),city=world.cities.find(t=>t.id===c.id),assignment=assignmentFor(world,u.id);
+  if(state==='absent')setBuildingLevel(city,'workshop',0);
+  if(state==='destroyed'||state==='repaired'){
+   const buildings=campaignBattleBuildings(world,city.id,0);
+   const workshop=buildings.find(b=>b.kind==='workshop');workshop.hp=0;writeBattleBuildingDamage(world,{buildings});
+   if(state==='repaired')restoreBuilding(city,'workshop',city.id,workshop.maxHp);
+  }
+  const remaining=Math.ceil(100/researchDailyRate(world,city,assignment));
+  assert.ok(technologyMarkup(world,city).includes('预计还需'+remaining+'个工作日'));
+  assert.equal(city.domestic.research.spent,200);days(world,1);
+  const firstDay=city.domestic.research.progress;
+  let elapsed=1;while(!city.domestic.techs.includes('militaryRegistry')&&elapsed<12){days(world,1);elapsed++;}
+  assert.ok(city.domestic.techs.includes('militaryRegistry'));assert.equal(elapsed,remaining);
+  progress[state]=[firstDay,elapsed];restore(world);
+ }
+ assert.deepEqual(progress.absent,[12.25,9]);assert.deepEqual(progress.intact,[15.925,7]);
+ assert.deepEqual(progress.destroyed,progress.absent);assert.deepEqual(progress.repaired,progress.intact);
+});
+
+test('a paid research project can only draw the bonus of reachable working external workshops',()=>{
+ const s=newCampaign(2,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
+ const site=metropolitanMembers(s,c).find(n=>n.kind==='junction');
+ s.campaign.ai.lastPlanDay=s.campaign.day;
+ for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='technology'&&key!=='research')c.domestic.cooldowns[key]=100;
+ assert.equal(assignDomestic(s,c.id,'technology','dun'),null);assert.equal(beginExecution(s),null);
+ const a=assignmentFor(s,'dun'),base=researchDailyRate(s,c,a);assert.ok(base>0);
+ setBuildingLevel(c,'workshop',3,site.id);
+ assert.ok(constructionSiteAvailable(s,c,site.id));assert.ok(Math.abs(researchDailyRate(s,c,a)-base*1.3)<1e-9);
+ const source=s.cities.find(t=>t.owner==='yuan'&&t.units.some(u=>u.troops>0)),enemy=fieldFromCity(s,source.id);
+ enemy.location=site.id;
+ assert.equal(constructionSiteAvailable(s,c,site.id),false);assert.equal(researchDailyRate(s,c,a),base);
+ enemy.location=source.id;assert.ok(Math.abs(researchDailyRate(s,c,a)-base*1.3)<1e-9);
+});
+
 test('an actual siege pauses daily research without losing the project or its payment',()=>{
  const {s,c}=fixture(1);beginExecution(s);days(s,2);invadeFromGuandu(s);let r;
  for(let i=0;i<8&&!r;i++){advanceCampaignDay(s);r=activeBattles(s).find(r=>r.kind==='siege'&&r.cityId===c.id);}
@@ -111,6 +150,30 @@ test('military and construction discounts affect paid city actions and preview c
  assert.equal(changeCityTroop(s,c.id,u.id,'baier'),null);assert.equal(c.gold,gold-cost);assert.equal(cost,Math.ceil((u.troops+u.wounded)*400*.75/1000));
  c.domestic.techs.push('efficientConstruction','siegeEngineering');const gear={siege:'tower',ship:null},fee=equipmentCost(gear,u.equipment,u.troops+u.wounded,c),before=c.gold;assert.equal(equipCityUnit(s,c.id,u.id,gear),null);assert.equal(c.gold,before-fee);
  assert.equal(buildCost(s,c,'commerce',u),400);u.troops=1000;const replenishGold=c.gold;assert.equal(recruitCityUnits(s,c.id,[u.id]),null);assert.equal(replenishGold-c.gold,trainingCost(u,u.troops-1000,c));restore(s);
+});
+
+test('forming and refilling ordinary cavalry both pay the designed local price and consume local reserves',()=>{
+ for(const [techs,openingCost,refillCost] of [[[],450,315],[['militaryRegistry','militarySupply'],338,237]]){
+  const state=newCampaign(41);
+  const city=state.cities.find(c=>c.id==='xuchang');
+  const remote=state.cities.find(c=>c.id==='chenliu');
+  const id=state.campaign.idle.find(o=>o.location===city.id&&o.unit.troops===0).unit.id;
+  const grain=city.grain;
+  const remoteStocks=[remote.gold,remote.manpower];
+  city.domestic.techs.push(...techs);
+  city.gold=openingCost+refillCost;
+  city.manpower=1700;
+  city.drafted=0;
+  syncResourceTotals(state);
+
+  assert.equal(prepareDepartureUnits(state,city.id,[id],{[id]:'cavalry'},false,{[id]:1000}),null);
+  const unit=city.units.find(u=>u.id===id);
+  assert.deepEqual([unit.type,unit.troops,city.manpower,city.gold],['cavalry',1000,700,refillCost]);
+  assert.equal(recruitCityUnits(state,city.id,[id]),null);
+  assert.deepEqual([unit.troops,city.manpower,city.drafted,city.gold,city.grain],[1700,0,1700,0,grain]);
+  assert.deepEqual([remote.gold,remote.manpower],remoteStocks);
+  restore(state);
+ }
 });
 
 test('umbrella gear technologies unlock their three local forms, with a real water condition',()=>{

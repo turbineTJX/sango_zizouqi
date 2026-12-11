@@ -7,9 +7,9 @@ import {recoveryCityFacts,strategicContext} from '../strategic-context.mjs';
 import {planStrategicAI,strategicCityBudget,validateStrategicAI,initializeStrategicAI,observedTargetStockValue} from '../strategic-ai.mjs';
 import {strategicDemand} from '../strategic-policy.mjs';
 import {planningFront} from './helpers/strategic-planning.mjs';
-import {serializeCampaign,beginExecution,advanceCampaignDay,launchExpedition} from '../strategic-campaign.mjs';
+import {serializeCampaign,beginExecution,advanceCampaignDay,launchExpedition,newCampaign,prepareDepartureUnits,dailyConsumption,splitCampaignArmy,mergeCampaignArmies} from '../strategic-campaign.mjs';
 import {observedJointParticipation} from '../scripts/war-tempo-report.mjs';
-import {armySupplyCapacity} from '../army-supply.mjs';
+import {armySupplyCapacity,baggagePortion} from '../army-supply.mjs';
 import {initializeVision,updateVision} from '../strategic-vision.mjs';
 import {makeOfficer} from '../engine.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
@@ -48,6 +48,31 @@ test('large troop formations carry real thirty day rations under the same player
  }
 });
 
+test('redistributing the same soldiers cannot increase expedition load or concentrate baggage on a skeleton detachment',()=>{
+ for(const sizes of [[3000,3000],[1000,1000,1000,1000,1000,1000],[2000,2000,2000,2000,2000,2000],[5500,2500,1000,1000,1000,1000]]){
+  const s=newCampaign(417,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang'),ids=c.units.slice(0,sizes.length).map(u=>u.id);
+  assert.equal(prepareDepartureUnits(s,c.id,ids,{},false,Object.fromEntries(ids.map((id,i)=>[id,sizes[i]]))),null);
+  const expected=sizes.reduce((n,v)=>n+v,0)*.3,before=c.grain;
+  assert.equal(launchExpedition(s,{cityId:c.id,officerIds:ids,target:'chenliu',leader:ids[0],advisor:ids[1],policy:'auto'}),null);
+  const army=s.armies.at(-1);
+  assert.equal(army.supplyCapacity,expected);assert.equal(army.supply,expected);assert.equal(before-c.grain,expected);
+  assert.equal(army.supply/dailyConsumption(s,army),30);
+  army.route=[];army.target=null;
+  assert.equal(splitCampaignArmy(s,army.id,ids.slice(-1)),null);
+  const detachment=s.armies.at(-1);
+  assert.equal(detachment.supply,sizes.at(-1)*.3);assert.equal(detachment.supplyCapacity,detachment.supply);
+  assert.equal(mergeCampaignArmies(s,army.id,detachment.id),null);
+  assert.equal(army.supply,expected);assert.equal(army.supplyCapacity,expected);
+ }
+ assert.equal(armySupplyCapacity([{troops:101,wounded:20},{troops:30,wounded:50}]),60);
+ assert.equal(armySupplyCapacity([]),0);
+ assert.deepEqual(baggagePortion({supply:100,supplyCapacity:100},58,100),{supply:58,supplyCapacity:58});
+ const light={supply:97,supplyCapacity:100,fullSupplyCapacity:134},part=baggagePortion(light,1,3);
+ assert.equal(Math.floor(part.fullSupplyCapacity*.75),part.supplyCapacity);
+ assert.equal(Math.floor((light.fullSupplyCapacity-part.fullSupplyCapacity)*.75),light.supplyCapacity-part.supplyCapacity);
+ assert.ok(part.supply<=part.supplyCapacity&&light.supply-part.supply<=light.supplyCapacity-part.supplyCapacity);
+});
+
 test('war capacity follows current funded forces regardless of calendar turn',()=>{
  const small=context(),early=assessWarTempo(small,pools(small,2));assert.equal(early.phase,'early');assert.equal(early.operationLimit,1);
  for(const turn of [1,20,21,60,61,400]){small.turn=turn;small.day=(turn-1)*10+1;assert.deepEqual(assessWarTempo(small,pools(small,2)),early);assert.equal(assessWarTempo(small,pools(small,3)).phase,'campaign');}
@@ -57,12 +82,12 @@ test('war capacity follows current funded forces regardless of calendar turn',()
  large.ownCities.forEach(c=>c.shortages.gold=0);large.critical=true;assert.equal(assessWarTempo(large,pools(large,3)).operationLimit,1);
 });
 
-test('current training reservations cannot consume every future turn recruitment quota',()=>{
+test('current training reservations exclude only reserved troops from available stocks',()=>{
  const {s,home}=planningFront();home.domestic.reserved=3000;
  const facts=recoveryCityFacts(s,home,home.units.slice(0,2),strategicCityBudget(s,home),strategicContext(s,'yuan'));
- assert.equal(facts.quota,0);assert.ok(facts.nextQuota>0);
+ assert.equal(facts.manpower,home.manpower-3000);
  const r=assessRecoveryCapacity({day:1,returnDays:12,cities:[{...facts,trainingRate:.5}]},1500);assert.equal(r.feasible,true);
- assert.ok(r.currentCoverage>0,'stored refill money and manpower survive a spent current quota');
+ assert.ok(r.currentCoverage>0,'unreserved stocks are available on return');
 });
 
 test('continuing an affordable attack tolerates bounded changes but never accepts a weaker army',()=>{

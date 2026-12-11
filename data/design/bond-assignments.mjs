@@ -2350,3 +2350,15 @@ export const BOND_ASSIGNMENTS = {
   }
 };
 export const BOND_TRIPLE_OFFICERS = ["person-119","person-246","person-290","cao","person-636","person-661"];
+
+// These ordinary frontline officers learn one Crusher point at level 2, 3 or 4.
+export const EARLY_CRUSHER_OFFICERS = new Set([
+  'person-126','person-658','person-645', // 曲义、吕翔、吕威璜
+  'person-651','person-196','person-210','person-163', // 凌操、吴景、吴班、吴懿
+  'person-635','person-395','person-573','person-409', // 刘磐、张允、俞涉、张勋
+  'person-324','person-313','person-528','person-536', // 单经、邹丹、潘凤、武安国
+  'person-349','person-343','person-206','person-507','person-465', // 曹豹、曹性、胡轸、马玩、程银
+  'person-580','person-162','person-398','person-530', // 杨昂、严舆、张英、卑衍
+  'person-560','person-142','person-156','person-275','person-552', // 鲍隆、许仪、牵弘、蒋班、忙牙长
+]);
+for(const id of EARLY_CRUSHER_OFFICERS) BOND_ASSIGNMENTS[id].bondCrusher=1;

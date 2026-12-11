@@ -14,13 +14,16 @@ import {peacefulCities,fieldFromCity,approachDestination} from './helpers/field-
 
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function buildFixture(){const s=peacefulCities(newCampaign(81)),c=s.cities.find(c=>c.id==='xuchang'),u=cityStaffStatus(s,c).idle[0].unit;fundCities(s,40000);for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='build_commerce')c.domestic.cooldowns[key]=1000;assignDomestic(s,c.id,'commerce',u.id);beginExecution(s);return {s,c,u};}
-test('reports select exact daily facts independently of the capped event queue, acknowledgement preserves the record',()=>{
+test('a construction receipt links the exact daily fact, survives reload and stays out of immediate reports',()=>{
  const {s,u}=buildFixture();assert.equal(pendingDomesticAlerts(s).filter(e=>e.officerId===u.id).length,0);
- for(let i=0;i<35&&!pendingDomesticAlerts(s).some(e=>e.officerId===u.id&&e.phase==='complete');i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
- const node=pendingDomesticAlerts(s).find(e=>e.officerId===u.id&&e.phase==='complete');assert.ok(node);assert.strictEqual(s.campaign.activity.nodes.find(n=>n.id===node.id),node);
+ const completed=e=>e.officerId===u.id&&e.result.reward?.kind==='building';
+ for(let i=0;i<35&&!s.campaign.activity.nodes.some(completed);i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
+ const node=s.campaign.activity.nodes.find(completed);assert.ok(node);
+ while(s.campaign.phase!=='planning')advanceCampaignDay(s);
+ assert.ok(s.campaign.activity.nodes.findLast(n=>n.phase==='harvest').result.nodeIds.includes(node.id));
  const day=officerActivityDays(s,u.id,{beforeDay:node.day}).rows[0];assert.equal(day.actions.find(a=>a.nodeId===node.id).action,node.text);
  assert.match(officerActivityMarkup(s,u.id,node.day,node.id),/activity-selected/);assert.match(domesticAlertsMarkup(s,[node]),/查看事项/);
- s.campaign.domestic.events=[];assert.ok(pendingDomesticAlerts(s).includes(node));
+ s.campaign.domestic.events=[];assert.ok(!pendingDomesticAlerts(s).includes(node));
  acknowledgeDomesticAlerts(s,pendingDomesticAlerts(s).map(e=>e.id));assert.ok(!pendingDomesticAlerts(s).length);
  const saved=restore(s);assert.ok(!pendingDomesticAlerts(saved).length);assert.equal(saved.campaign.activity.nodes.find(n=>n.id===node.id).text,node.text);
  const before=serializeCampaign(saved);officerActivityMarkup(saved,u.id,node.day,node.id);siteActivityMarkup(saved,node.siteId,node.day,node.id);assert.equal(serializeCampaign(saved),before);

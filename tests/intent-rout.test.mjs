@@ -6,6 +6,8 @@ import {createScenario} from '../scenarios.mjs';
 import {setStatus,unitTactics} from '../tactics.mjs';
 import {INTENT_STATE} from '../combat-rules.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
+import {BattleSignals} from '../battle-signals.mjs';
+import {recordBattleEffects} from '../battle-journal.mjs';
 
 function routScene(side=0,troops=[3000,3000,3000]){
  const own=[['cao','spear'],['jia','crossbow'],['yu','crossbow']],enemy=[['shao','halberd'],['tian','archer']];
@@ -95,6 +97,23 @@ test('ongoing damage can cause one defeat shock but never subtracts intent merel
  stepBattle(x.b);assert.equal(x.victim.status,'defeated');assert.equal(x.near.intent,20);assert.equal(x.far.intent,30);
  const saved=validateSave(structuredClone(x.state));for(let i=0;i<4;i++){stepBattle(x.b);stepBattle(saved.battle);}assert.deepEqual(saved.battle,x.b);
 });
+test('one journal entry per defeat shows the visible actual losses and survives reload without replay',()=>{
+ for(const side of [0,1]){
+  const x=routScene(side),visuals=new BattleSignals();x.near.intent=7;
+  if(side)setStatus(x.b,x.far,'stealth',30);
+  visuals.update(x.b,0);stepBattle(x.b,{aiSides:[]});visuals.update(x.b,100);
+  const lines=x.b.logs.filter(l=>l.text.includes('战意下降'));
+  assert.equal(lines.length,1);assert.equal(lines[0].kind,'event');assert.equal(lines[0].side,side);
+  assert.ok(lines[0].text.includes(x.victim.name+'所部溃败'));assert.ok(lines[0].text.includes(x.near.name+' −7（7→0）'));
+  assert.equal(lines[0].text.includes(x.far.name+' −20'),!side);
+  assert.deepEqual(visuals.intentSignals.map(s=>s.id),side?[x.near.id]:[x.near.id,x.far.id]);
+  assert.ok(!x.b.logs.some(l=>l.kind==='ongoing'&&l.text.includes('友军溃败')));
+  const copy=validateSave(JSON.parse(JSON.stringify(x.state))),saved=structuredClone(copy.battle.logs);
+  recordBattleEffects(copy.battle);assert.deepEqual(copy.battle.logs,saved);
+  const restored=new BattleSignals();restored.update(copy.battle,0);assert.deepEqual(restored.intentSignals,[]);
+  stepBattle(copy.battle,{aiSides:[]});assert.deepEqual(copy.battle.logs.filter(l=>l.text.includes('战意下降')),lines);
+ }
+});
 
 test('withdrawal and manually preexisting defeat never manufacture a new shock',()=>{
  for(const withdrawn of [false,true]){
@@ -119,5 +138,7 @@ test('multiple real defeats in one legal cleave apply once each after its damage
  stepBattle(b);assert.equal(u.tacticCasts.cleave,1);assert.ok(u.tacticAim);stepBattle(b);
  assert.equal(a.status,'defeated');assert.equal(d.status,'defeated');assert.equal(far.intent,10);
  const events=b.effects.filter(e=>e.label==='友军溃败');assert.equal(events.length,2);assert.ok(b.effects.indexOf(events[0])>b.effects.findLastIndex(e=>e.label==='浴血横扫'));
+ const shocks=b.logs.filter(l=>l.kind==='event'&&l.text.includes('战意下降'));
+ assert.equal(shocks.length,2);assert.ok([a,d].every(fallen=>shocks.some(l=>l.text.includes(fallen.name+'所部溃败')&&l.text.includes(far.name+' −20'))));
  validateSave(structuredClone(state));
 });

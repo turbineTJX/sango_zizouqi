@@ -9,26 +9,58 @@ import {preflightScenario} from './scenario-preflight.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,extra='',classes='button secondary')=>`<button class="${classes}" data-se-action="${action}" ${extra}>${label}</button>`;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-
+function checkSavedScenario(library,id,expected){
+ if(same(library.scenarios.find(d=>d.id===id),expected))return;
+ const error=Error('这份剧本已在其他窗口更改。可另存副本保留当前草稿，或重新载入已保存的剧本。');
+ error.latestLibrary=library;throw error;
+}
+function hasOtherDraft(library,previous,next){
+ const draft=library.draft;
+ return !!draft&&!same(draft,previous)&&!same(draft,next)&&!same(draft,library.scenarios.find(d=>d.id===draft.id));
+}
 
 export class ScenarioEditor{
  constructor({library=emptyScenarioLibrary(),storage=null,onRender=()=>{},onMessage=()=>{},onBack=()=>{},onPlay=()=>{},getOfficerLibrary=()=>currentOfficerLibrary(),warning=''}={}){
   Object.assign(this,{library,storage,onRender,onMessage,onBack,onPlay,getOfficerLibrary,warning});this.draft=structuredClone(library.draft||createScenarioDocument());this.tab='overview';this.query='';this.page=0;this.cityId=this.draft.cities[0].id;this.officerId=null;this.writeQueue=Promise.resolve();this.pending=null;this.busy=false;this.history=[];this.future=[];this.sort='name';this.direction='asc';
+  this.savedSource=library.scenarios.find(d=>d.id===this.draft.id);this.lastDraft=library.draft||structuredClone(this.draft);
  }
  get dirty(){return !same(this.draft,this.library.scenarios.find(d=>d.id===this.draft.id));}
  async mutate(operation){
-  const task=this.writeQueue.catch(()=>{}).then(async()=>{if(!this.storage)throw Error('本机剧本存储不可用，请导出保留作品');const next=validateScenarioLibrary(operation(this.library));await this.storage.write(next);this.library=next;});this.writeQueue=task;return task;
+  const task=this.writeQueue.catch(()=>{}).then(async()=>{
+   if(!this.storage)throw Error('本机剧本存储不可用，请导出保留作品');
+   try{
+    if(this.storage.update)this.library=await this.storage.update(operation);
+    else{const next=validateScenarioLibrary(operation(this.library));await this.storage.write(next);this.library=next;}
+   }catch(error){if(error.latestLibrary)this.library=error.latestLibrary;throw error;}
+  });this.writeQueue=task;return task;
  }
- async persistDraft(){clearTimeout(this.timer);const draft=validateScenarioDocument(this.draft,{playable:false});await this.mutate(l=>({...l,draft}));}
+ async persistDraft(){
+  clearTimeout(this.timer);const draft=validateScenarioDocument(this.draft,{playable:false}),source=this.savedSource;
+  if(same(draft,this.lastDraft))return;
+  await this.mutate(l=>{
+   checkSavedScenario(l,draft.id,source);
+   if(hasOtherDraft(l,this.lastDraft,draft))throw Error(l.draft.id===draft.id?'同一剧本在另一窗口已有待保存草稿。可另存副本保留本窗修改。':'另一个窗口已有待保存草稿。可点“保存”把本窗剧本收入目录，或继续编辑。');
+   return {...l,draft};
+  });this.lastDraft=draft;
+ }
  changed(){this.notice='';clearTimeout(this.timer);this.timer=setTimeout(()=>{void this.persistDraft().catch(e=>{this.warning=e.message;this.onRender();});},350);}
  remember(before){if(same(before,this.draft))return;this.history.push(before);if(this.history.length>60)this.history.shift();this.future=[];}
  async save(){
   clearTimeout(this.timer);const document=validateScenarioDocument(this.draft);
   preflightScenario(document);
-  await this.mutate(l=>({...l,draft:document,scenarios:[...l.scenarios.filter(d=>d.id!==document.id),document]}));this.draft=document;this.warning='';this.notice='已保存';this.onMessage('剧本已保存');return document;
+  const source=this.savedSource;
+  await this.mutate(l=>{
+   checkSavedScenario(l,document.id,source);
+   const keepOtherDraft=hasOtherDraft(l,this.lastDraft,document);
+   if(keepOtherDraft&&l.draft.id===document.id)throw Error('同一剧本在另一窗口已有待保存草稿。可另存副本保留本窗修改。');
+   return {...l,draft:keepOtherDraft?l.draft:document,scenarios:[...l.scenarios.filter(d=>d.id!==document.id),document]};
+  });
+  this.draft=document;this.savedSource=this.library.scenarios.find(d=>d.id===document.id);this.lastDraft=this.savedSource;
+  this.warning='';this.notice='已保存';this.onMessage('剧本已保存');return document;
  }
  load(id){
   this.draft=structuredClone(this.library.scenarios.find(d=>d.id===id)||createScenarioDocument(id));this.cityId=this.draft.cities[0].id;this.officerId=null;this.query='';this.page=0;this.pending=null;this.warning='';this.history=[];this.future=[];this.changed();
+  this.savedSource=this.library.scenarios.find(d=>d.id===this.draft.id);
  }
  change(field,value){
   if(['query','cityId','officerId'].includes(field)){this[field]=value;if(field==='query')this.page=0;return;}
@@ -43,7 +75,7 @@ export class ScenarioEditor{
    if(action==='leave'){this.onBack();return;}
    if(action==='save')await this.save();
    if(action==='play'){const document=await this.save();this.onPlay(registerCustomScenario(document));return;}
-   if(action==='copy'){this.draft={...structuredClone(this.draft),id:newScenarioId(),name:this.draft.name.slice(0,44)+' 副本'};this.history=[];this.future=[];this.changed();}
+   if(action==='copy'){this.draft={...structuredClone(this.draft),id:newScenarioId(),name:this.draft.name.slice(0,44)+' 副本'};this.savedSource=undefined;this.history=[];this.future=[];this.changed();}
    if(action==='undo'&&this.history.length){this.future.push(structuredClone(this.draft));this.draft=this.history.pop();this.changed();}
    if(action==='redo'&&this.future.length){this.history.push(structuredClone(this.draft));this.draft=this.future.pop();this.changed();}
    if(action==='sort'){this.direction=this.sort===el.dataset.key&&this.direction==='asc'?'desc':'asc';this.sort=el.dataset.key;this.page=0;}
@@ -54,8 +86,8 @@ export class ScenarioEditor{
    if(action==='city')this.cityId=el.dataset.id;
    if(action==='officer')this.officerId=el.dataset.id;
    if(action==='page')this.page=Math.max(0,this.page+Number(el.dataset.delta));
-   if(action==='delete')this.pending={type:'delete',id:el.dataset.id};
-   if(action==='confirm-delete'){const id=this.pending.id;await this.mutate(l=>({...l,scenarios:l.scenarios.filter(d=>d.id!==id)}));this.pending=null;this.notice='已删除，当前草稿仍可保存';}
+   if(action==='delete')this.pending={type:'delete',id:el.dataset.id,saved:this.library.scenarios.find(d=>d.id===el.dataset.id)};
+   if(action==='confirm-delete'){const {id,saved}=this.pending;await this.mutate(l=>{checkSavedScenario(l,id,saved);return {...l,scenarios:l.scenarios.filter(d=>d.id!==id)};});if(this.draft.id===id)this.savedSource=undefined;this.pending=null;this.notice='已删除，当前草稿仍可保存';}
    if(action==='cancel')this.pending=null;
    if(action==='import'){root.querySelector('[data-se-import]').click();return;}
    if(action==='export'){const d=validateScenarioDocument(this.draft);await exportSaveFile('剧本-'+d.name.replace(/[\\/:*?"<>|]/g,'_')+'.json',JSON.stringify(d,null,2));this.notice='已导出';}
@@ -63,7 +95,10 @@ export class ScenarioEditor{
   finally{if(root)root.inert=false;this.busy=false;this.onRender();}
  }
  async acceptImport(document){
-  await this.mutate(l=>importScenarioDocument(l,document));this.draft=structuredClone(this.library.draft);this.cityId=this.draft.cities[0].id;this.history=[];this.future=[];this.pending=null;this.warning='';this.changed();this.onMessage('剧本已导入');
+  let imported;
+  await this.mutate(l=>{const next=importScenarioDocument(l,document);imported=next.draft;if(hasOtherDraft(l,this.lastDraft,imported))next.draft=l.draft;return next;});
+  this.draft=structuredClone(imported);this.savedSource=imported;this.lastDraft=imported;
+  this.cityId=this.draft.cities[0].id;this.history=[];this.future=[];this.pending=null;this.warning='';this.changed();this.onMessage('剧本已导入');
  }
  async importFile(file){
   if(!file||this.busy)return;try{this.busy=true;if(file.size>2*1024*1024)throw Error('剧本文件不能超过2 MiB');const document=validateScenarioDocument(JSON.parse(await file.text()));if(this.dirty)this.pending={type:'import',document};else await this.acceptImport(document);}catch(e){this.warning=e.message;this.onMessage(e.message);}finally{this.busy=false;this.onRender();}
@@ -75,10 +110,23 @@ export class ScenarioEditor{
   const toggle=e=>{const i=details.indexOf(e.target);if(i>=0)this.detailStates[this.tab+':'+i]=e.target.open;};root.addEventListener('toggle',toggle,true);
   const refresh=()=>{let errors;try{validateScenarioDocument(this.draft,{playable:false});errors=scenarioDocumentErrors(this.draft);}catch(e){errors=[e.message];}for(const action of ['save','play','export']){const button=root.querySelector(`[data-se-action="${action}"]`);if(button)button.disabled=errors.length>0;}root.querySelector('[data-se-status]').textContent='草稿';const status=root.querySelector('.scenario-editor-errors');status.innerHTML=`<summary>${errors.length?'待修正 '+errors.length+' 项':'开局检查通过'}</summary>${errors.slice(0,12).map(e=>`<p role="alert">${esc(e)}</p>`).join('')}`;status.open=errors.length>0;if(['officers','factions'].includes(this.tab)){const template=document.createElement('template');template.innerHTML=scenarioEditorPanel(this);const table=root.querySelector('.scenario-editor-table'),nextTable=template.content.querySelector('.scenario-editor-table');if(table&&nextTable){const x=table.scrollLeft,y=table.scrollTop;table.innerHTML=nextTable.innerHTML;table.scrollLeft=x;table.scrollTop=y;}}};
   const click=e=>{const el=e.target.closest('[data-se-action]');if(!el)return;e.preventDefault();e.stopPropagation();void this.action(el.dataset.seAction,el,root);};
-  const change=e=>{if(e.target.matches('[data-se-import]')){void this.importFile(e.target.files[0]);return;}const field=e.target.dataset.seField;if(field){this.change(field,e.target.type==='checkbox'?e.target.checked:e.target.value);if(e.target.tagName==='SELECT'||e.target.type==='checkbox')this.onRender();else refresh();}};
-  const input=e=>{const field=e.target.dataset.seField;if(['name','description'].includes(field)){this.change(field,e.target.value);root.querySelector('[data-se-status]').textContent='草稿';}if(field==='query'){const at=e.target.selectionStart;this.change(field,e.target.value);this.onRender();const q=container.querySelector('[data-se-field="query"]');q?.focus();q?.setSelectionRange(at,at);}};
+  let composingQuery=false;
+  const filterQuery=field=>{
+   if(composingQuery||field.value===this.query)return;
+   this.change('query',field.value);
+   const next=document.createElement('template');
+   next.innerHTML=scenarioEditorPanel(this);
+   const selectors=this.tab==='cities'?['.scenario-editor-city-list']:['.scenario-editor-table','.scenario-editor-table + .scenario-editor-toolbar'];
+   for(const selector of selectors)root.querySelector(selector).replaceChildren(...next.content.querySelector(selector).childNodes);
+  };
+  const startComposition=e=>{if(e.target.dataset.seField==='query')composingQuery=true;};
+  const endComposition=e=>{if(e.target.dataset.seField==='query'){composingQuery=false;filterQuery(e.target);}};
+  const change=e=>{if(e.target.matches('[data-se-import]')){void this.importFile(e.target.files[0]);return;}const field=e.target.dataset.seField;if(field==='query'){filterQuery(e.target);return;}if(field){this.change(field,e.target.type==='checkbox'?e.target.checked:e.target.value);if(e.target.tagName==='SELECT'||e.target.type==='checkbox')this.onRender();else refresh();}};
+  const input=e=>{const field=e.target.dataset.seField;if(['name','description'].includes(field)){this.change(field,e.target.value);root.querySelector('[data-se-status]').textContent='草稿';}if(field==='query'&&!e.isComposing)filterQuery(e.target);};
   const key=e=>{const el=e.target.closest('g[data-se-action]');if(el&&['Enter',' '].includes(e.key)){e.preventDefault();void this.action(el.dataset.seAction,el,root);}};
-  root.addEventListener('click',click);root.addEventListener('change',change);root.addEventListener('input',input);root.addEventListener('keydown',key);this.cleanup=()=>{root.removeEventListener('click',click);root.removeEventListener('change',change);root.removeEventListener('input',input);root.removeEventListener('keydown',key);root.removeEventListener('toggle',toggle,true);};
+  const listeners={click,change,input,keydown:key,compositionstart:startComposition,compositionend:endComposition};
+  for(const [type,handler] of Object.entries(listeners))root.addEventListener(type,handler);
+  this.cleanup=()=>{for(const [type,handler] of Object.entries(listeners))root.removeEventListener(type,handler);root.removeEventListener('toggle',toggle,true);};
  }
  markup(){
   const d=this.draft;

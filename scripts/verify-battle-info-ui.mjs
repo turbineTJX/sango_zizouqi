@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ const state=createScenario('custom-battle',73000009,20,null,{seed:73000009,terra
 lockDeployment(state.battle);for(let i=0;i<45&&!state.battle.result;i++)stepBattle(state.battle);
 const browser=await chromium.launch({channel:'msedge',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],out='outputs/battle-info-ui';await mkdir(out,{recursive:true});page.on('pageerror',e=>errors.push(e.message));
 try{
- await page.addInitScript(data=>localStorage.setItem('sango-historical-battle-v1',JSON.stringify(data)),state);
+ await addSaveFixture(page, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),state);
  await page.goto('http://127.0.0.1:4173/#historical-battle');await page.locator('[data-action="unit-stats"]').first().click();
  const current=page.locator('[data-battle-info="current"]');assert.equal(await current.count(),1);assert.match(await current.textContent(),/战场位置/);
  await page.screenshot({path:out+'/unit-desktop.png',animations:'disabled'});

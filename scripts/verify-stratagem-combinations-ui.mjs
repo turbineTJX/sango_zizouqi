@@ -15,7 +15,7 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],results=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));});
- const read=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame(location.hash==='#historical-battle'?'sango-historical-battle-v1':location.hash==='#battle-lab'?'sango-battle-lab-v1':'sango-sovereign-v2')));
+ const read=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame(location.hash==='#historical-battle'?'sango-historical-battle-v1':'sango-sovereign-v2')));
  const load=async state=>{await page.goto('http://127.0.0.1:'+port);await page.locator('[data-action="settings"]').first().click();await page.locator('#import-file').setInputFiles({name:'combinations.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(state))});await page.locator('#battle-board').waitFor();};
  const point=async u=>{
   const board=page.locator('#battle-board'),center=r=>({x:r.x+(u.x+(u.y&1)*.5+.5)/14.5*r.width,y:r.y+(u.y*.75+.5)/6.25*r.height});

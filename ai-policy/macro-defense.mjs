@@ -9,10 +9,15 @@ import {prepareDepartureUnits,findCampaignRoute} from '../strategic-campaign.mjs
 import {strategicPower,strategicTravelDays,plannedCombatForce,strategicCityBudget} from '../strategic-ai.mjs';
 import {gateDurability} from '../building-durability.mjs';
 import {activePlans} from '../strategic-intent.mjs';
+import {cityPersonnel} from '../city-personnel.mjs';
+import {officerCommitments,withFactionTask} from './faction-coordination.mjs';
+import {applyDefenseMuster} from './local-defense-muster.mjs';
+import {assignCityRelief,dispatchLightDefense,lightReliefOfficers} from './light-defense-relief.mjs';
 
 const battleAt=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===id);
 const fighting=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.armyIds.includes(id));
 const SORTIE_RATIO=1.15;
+export const requiredMacroDefensePower=enemyPower=>enemyPower*1.1;
 const guardArmies=(s,q)=>s.armies.filter(a=>a.faction===q.faction&&!a.disbanded&&a.task!=='回城补给'&&a.units.some(u=>u.troops>0&&q.officerIds.includes(u.id))&&(a.target===q.target||!a.travel&&a.location===q.target));
 const guardOrders=(s,q)=>s.campaign.domestic.orders.filter(o=>o.faction===q.faction&&o.kind==='expedition'&&o.target===q.target&&o.officerIds.some(id=>q.officerIds.includes(id)));
 
@@ -62,13 +67,19 @@ export function macroDefenseThreats(s,c,{prospectiveFaction=null}={}){
 export function musterMacroDefense(s,faction){
  for(const c of s.cities.filter(c=>c.owner===faction&&!battleAt(s,c.id))){
   if(!macroDefenseThreats(s,c).length)continue;
+  const q=s.campaign.ai.supports.find(q=>q.kind==='city-relief'&&q.faction===faction&&q.target===c.id);
+  if(q){
+   const arrivals=cityPersonnel(s,c.id).filter(o=>!o.army&&q.officerIds.includes(o.unit.id)&&officerCommitments(s,o.unit.id).every(claim=>claim.owner===q));
+   withFactionTask(s,q,()=>applyDefenseMuster(s,c,arrivals.map(o=>o.unit)));
+  }
   const reserved=cityGoldCommitment(s,c).total;
   const cash=Math.max(0,c.gold-reserved),proxy={...s,cities:s.cities.map(x=>x===c?{...c,gold:cash}:x)};
   const plan=siegeDefensePlan(proxy,c.id);
   if(!plan.officerIds.length)continue;
   const men=c.units.reduce((n,u)=>n+u.troops+u.wounded/2,0)+plan.men;
   if(c.grain<Math.ceil(men/100*10)+c.budget.grainReserve)continue;
-  prepareDepartureUnits(s,c.id,plan.officerIds,plan.types,false,plan.troops,[],{},{scheduled:true,faction});
+  const muster=()=>prepareDepartureUnits(s,c.id,plan.officerIds,plan.types,false,plan.troops,[],{},{scheduled:true,faction});
+  if(q)withFactionTask(s,q,muster);else muster();
  }
 }
 // An outgoing guard may meet a visible threat at a road node. The remaining
@@ -79,7 +90,7 @@ export function interceptedPower(s,c,target){
 function localPower(s,c){
  return strategicPower(s,cityForce(c))+s.armies.filter(a=>a.faction===c.owner&&!a.travel&&a.location===c.id&&!a.disbanded).reduce((n,a)=>n+strategicPower(s,a),0);
 }
-export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record}){
+export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record},lightOfficers=lightReliefOfficers(s)){
  musterMacroDefense(s,faction);
  const cities=s.cities.filter(c=>c.owner===faction).map(c=>({c,rows:macroDefenseThreats(s,c)})).filter(x=>x.rows.length).sort((a,b)=>b.rows.reduce((n,r)=>n+r.power,0)-a.rows.reduce((n,r)=>n+r.power,0)||a.c.id.localeCompare(b.c.id));
  for(const {c,rows} of cities){
@@ -87,26 +98,24 @@ export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancel
   // Release only troops still in this threatened town. A distant active
   // offensive is not recalled to preserve strength or to supply imaginary aid.
   for(const p of activePlans(s).filter(p=>p.faction===faction&&['prepare','assemble'].includes(p.phase)&&p.officerIds.some(id=>c.units.some(u=>u.id===id))&&p.officerIds.every(id=>s.cities.some(from=>from.owner===faction&&from.units.some(u=>u.id===id)))))cancelPlan(s,p,`${c.name}本旬优先编兵防守`);
-  let need=Math.max(0,enemy*1.1-field-walls);
-  const incoming=s.armies.filter(a=>a.faction===faction&&a.target===c.id&&a.homeCity!==c.id&&!fighting(s,a.id));
-  need-=incoming.reduce((n,a)=>n+strategicPower(s,a),0);
-  const queued=s.campaign.domestic.orders.filter(q=>q.faction===faction&&q.kind==='expedition'&&q.target===c.id&&q.cityId!==c.id);
-  for(const q of queued){const from=s.cities.find(x=>x.id===q.cityId),units=from?.units.filter(u=>q.officerIds.includes(u.id));if(units?.length)need-=strategicPower(s,plannedCombatForce(s,from,units));}
+  let need=Math.max(0,requiredMacroDefensePower(enemy)-field-walls-(c.garrison||0));
+  const coverage=need>0?dispatchLightDefense(s,c,rows,field,record,lightOfficers):{waves:[],committed:0};
+  need-=coverage.committed;
   const neighbors=new Set(cityRoads(s).flatMap(([a,b])=>a===c.id?[b]:b===c.id?[a]:[]));
   const donors=s.cities.filter(from=>from.owner===faction&&from.id!==c.id&&neighbors.has(from.id)&&!battleAt(s,from.id)).map(from=>({from,path:findCampaignRoute(intelligenceWorld(s,faction),from.id,c.id,faction)})).filter(x=>x.path).map(x=>({...x,units:availableUnits(s,x.from).slice(0,10)})).filter(x=>x.units.length).map(x=>({...x,days:strategicTravelDays(s,plannedCombatForce(s,x.from,x.units),x.path)})).sort((a,b)=>a.days-b.days||a.from.id.localeCompare(b.from.id));
   for(const {from,units:options,days} of donors){
-   if(need<=0)break;if(!Number.isFinite(days))continue;
-   const units=[];for(const u of options){units.push(u);if(strategicPower(s,plannedCombatForce(s,from,units))>=need)break;}
+   if(!Number.isFinite(days))continue;
+   const shortage=Math.max(need,...coverage.waves.filter(w=>days<w.day).map(w=>w.gap));
+   if(shortage<=0)continue;
+   const units=[];for(const u of options){units.push(u);if(strategicPower(s,plannedCombatForce(s,from,units))>=shortage)break;}
    if(!units.length)continue;
    const budget=strategicCityBudget(s,from),food=Math.ceil(units.reduce((n,u)=>n+u.troops/100+u.wounded/200,0)*(days+4));
    if(from.grain<food+budget.grainNeed)continue;
    const power=strategicPower(s,plannedCombatForce(s,from,units));
    if(commandUnits(s,from,units,c.id,'reinforce','本旬按守备实力缺口调动邻城增援')){
     need-=power;
-    const ai=s.campaign.ai,ids=units.map(u=>u.id),mission=ai.supports.find(q=>q.faction===faction&&q.kind==='city-relief'&&q.target===c.id);
-    const deadline=s.campaign.day+Math.max(SUPPORT.missionDays,days+10);
-    if(mission){mission.officerIds=[...new Set([...mission.officerIds,...ids])];mission.lastNeededDay=s.campaign.day;mission.deadline=Math.max(mission.deadline,deadline);}
-    else ai.supports.push({id:ai.nextSupportId++,faction,kind:'city-relief',target:c.id,battleId:null,officerIds:ids,createdDay:s.campaign.day,lastNeededDay:s.campaign.day,deadline});
+    for(const w of coverage.waves)if(days<w.day)w.gap-=power;
+    assignCityRelief(s,c,units.map(u=>u.id),days);
    }
   }
   const point=rows[0].point;

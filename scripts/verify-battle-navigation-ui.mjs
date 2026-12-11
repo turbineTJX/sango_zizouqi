@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
@@ -29,9 +30,9 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
  page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>{
+ await addSaveFixture(page, (save, seedSave)=>{
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
-  if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',save);
+  seedSave('sango-sovereign-v2',save);
  },save);
  await page.route('**/art-models.mjs',async route=>{await new Promise(r=>setTimeout(r,700));await route.continue();});
  await page.goto(origin+'/#strategy');await page.locator('dialog.scene-loading[open]').waitFor();

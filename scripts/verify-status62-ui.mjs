@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ for(const u of [own,enemy]){learnFixtureTactics(u,['concealment']);u.entryStatus
 syncFixtureLearning(state);lockDeployment(b);createDecoy(b,b.sides[0].units[1]);setStatus(b,own,'attackHaste',6);validateSave(structuredClone(state));
 const browser=await chromium.launch({channel:'msedge',headless:true}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],out='outputs/status62-ui';await mkdir(out,{recursive:true});page.on('pageerror',e=>errors.push(e.message));
 try{
- await page.addInitScript(data=>localStorage.setItem('sango-historical-battle-v1',JSON.stringify(data)),state);
+ await addSaveFixture(page, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),state);
  await page.goto('http://127.0.0.1:4173/#historical-battle');
  await page.locator('.decoy-marker').waitFor();assert.equal(await page.locator('.decoy-marker').count(),1);assert.equal(await page.locator(`[data-unit="${enemy.id}"]`).count(),0);assert.equal(await page.locator(`[data-unit="${own.id}"].status-stealth`).count(),1);
  await page.screenshot({path:out+'/desktop.png',animations:'disabled'});

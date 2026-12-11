@@ -23,7 +23,7 @@ function status(b,u,target,key,steps,d,api,extra={}){
  const source={...origin(u,d.name),...extra};
  if(CONTROL_STATUSES.includes(key))api.control(target,steps,key,source);else setStatus(b,target,key,steps,source);
  if(!hasStatus(b,target,key))return false;
- recordContribution(u,'control',steps);api.signal(u,target,d.name,{text:d.name+' · '+STATUS_DEFINITIONS[key].name});statusNotice(b,target,d.name+' · '+STATUS_DEFINITIONS[key].name);return true;
+ recordContribution(u,'control',1);api.signal(u,target,d.name,{text:d.name+' · '+STATUS_DEFINITIONS[key].name});statusNotice(b,target,d.name+' · '+STATUS_DEFINITIONS[key].name);return true;
 }
 function shield(b,u,target,amount,steps,name,extra={}){
  const source='bond:'+name,prior=shieldLayers(b,target).find(l=>l.source===source);

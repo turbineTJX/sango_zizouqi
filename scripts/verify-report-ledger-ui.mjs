@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -11,7 +12,7 @@ lockDeployment(s.battle);for(let i=0;i<35&&!s.battle.result;i++)stepBattle(s.bat
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4206'},stdio:'pipe',windowsHide:true});let browser;
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(s=>localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s)),s);await page.goto('http://127.0.0.1:4206/#historical-battle');await page.locator('#battle-board').waitFor();
+ await addSaveFixture(page, (s, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(s)),s);await page.goto('http://127.0.0.1:4206/#historical-battle');await page.locator('#battle-board').waitFor();
  await page.locator('.arena-dock [data-action="battle-panel"][data-panel="events"]').first().click();await page.locator('.compact-journal-row').first().waitFor();
  assert.equal(await page.locator('.compact-journal-row').count(),s.battle.logs.length);assert.ok(await page.locator('.report-person').count()>0);assert.ok(await page.locator('.report-value').count()>0);
  mkdirSync('outputs/report-ledger',{recursive:true});await page.screenshot({path:'outputs/report-ledger/battle-desktop.png',fullPage:true});

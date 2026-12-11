@@ -12,18 +12,20 @@ import {assignmentFor,cancelDomestic} from './domestic.mjs';
 import {STRATEGIC_SCOUTING_RULES as RULES} from './data/design/strategic-scouting-rules.mjs';
 import {staffingOfficer} from './strategic-staffing.mjs';
 import {cityGoldCommitment} from './city-budget.mjs';
+import {scoutNeedsGarrison} from './ai-policy/frontline-garrison.mjs';
 
 const adjacent=(s,id)=>cityRoads(s).flatMap(([a,b])=>a===id?[b]:b===id?[a]:[]);
 const besieged=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===id);
 const localWorkers=(s,c)=>cityPersonnel(s,c.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.scouting&&!diplomaticAssignment(s,o.unit.id)&&!plannedOfficer(s,o.unit.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id))).length;
 function availableScout(s,c,faction){
  if(localWorkers(s,c)<=RULES.minimumLocalWorkers)return null;
- const free=scoutCandidates(s,c.id,faction)[0];if(free)return free;
+ const available=o=>!scoutNeedsGarrison(s,c,o.unit.id);
+ const free=scoutCandidates(s,c.id,faction).find(available);if(free)return free;
  const d=s.campaign.domestic,waiting=new Set(d.assignments.filter(a=>a.cityId===c.id&&!a.action&&!staffingOfficer(s,a.officerId)&&!['agriculture','commerce'].includes(a.direction)).map(a=>a.officerId));
  if(!waiting.size)return null;
  // Assess shared eligibility after releasing an unstarted optional appointment.
  const candidateWorld={...s,campaign:{...s.campaign,domestic:{...d,assignments:d.assignments.filter(a=>!waiting.has(a.officerId))}}};
- return scoutCandidates(candidateWorld,c.id,faction)[0];
+ return scoutCandidates(candidateWorld,c.id,faction).find(available);
 }
 function priority(s,faction,target,frontier,planned){
  const i=cityIntelligence(s,target,faction);

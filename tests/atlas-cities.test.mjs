@@ -19,7 +19,11 @@ test('reference cities extend the real city roster and same-city labels keep one
   for(const entry of ATLAS_CITY_ADDITIONS){const c=s.cities.find(c=>c.id===entry.id);assert.ok(c);assert.ok(c.domestic&&c.grain>=0&&c.manpower>=0);assert.ok(findCampaignRoute(s,'xuchang',c.id));assert.ok(!s.junctions.some(n=>n.id===entry.id));}
   for(const gate of ATLAS_GATE_ADDITIONS){assert.ok(world.junctions.some(n=>n.id===gate.id));assert.ok(!world.cities.some(n=>n.id===gate.id));}
  }
- assert.match(nationalLobby(null),/76 座城市/);assert.match(nationalLobby(null),/54 大城 · 22 小城 · 12 关隘 · 41 港口/);
+ const lobby=nationalLobby(null);
+ assert.match(lobby,/76 座城市/);
+ for(const [kind,count] of [['大城',54],['小城',22],['关隘',12],['港口',41]]){
+  assert.ok(lobby.includes(`<dt>${kind}</dt><dd>${count}</dd>`));
+ }
 });
 test('opening main cities override the atlas legend, while other circles including Jingxing stay small',()=>{
  const s=newCampaign(217,'guandu-200');

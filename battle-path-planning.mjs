@@ -43,9 +43,12 @@ export function formationGuardOrder(b,u){
   .map(target=>({target,path:planBattleRoute(b,target,protectedUnit)}))
   .filter(p=>p.path.route!==null||hexDistance(u,p.target)===1)
   .sort((a,c)=>a.path.cost-c.path.cost||hexDistance(u,a.target)-hexDistance(u,c.target)||a.target.id.localeCompare(c.target.id));
+ const range=unitAttributes(u,b).range;
+ const canHit=(cell,target)=>hexDistance(cell,target)<=range&&canStrikeFrom(b,u,target,cell);
+ const inReach=threats.find(({target})=>canHit(u,target));
+ if(inReach)return {target:inReach.target,route:[],protectedUnit};
  for(const {target} of threats){
-  if(hexDistance(u,target)<=unitAttributes(u,b).range&&canStrikeFrom(b,u,target))return {target,route:[],protectedUnit};
-  const path=planBattleRoute(b,u,target,{goalOverride:p=>hexDistance(p,protectedUnit)<=1&&hexDistance(p,target)<=unitAttributes(u,b).range&&canStrikeFrom(b,u,target,p)});
+  const path=planBattleRoute(b,u,target,{goalOverride:p=>hexDistance(p,protectedUnit)<=1&&canHit(p,target)});
   if(path.route?.length)return {target,route:path.route,protectedUnit};
  }
  if(hexDistance(u,protectedUnit)>1){const p=planBattleRoute(b,u,protectedUnit,{supportRange:1});return {target:null,route:p.route||[],protectedUnit};}

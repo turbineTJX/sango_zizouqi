@@ -1,3 +1,4 @@
+import {missedTacticArea,interruptedTacticArea} from './battle-presentation.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {officerVoiceLine} from './officer-voice-lines.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -33,9 +34,9 @@ export class BattleVoiceReader{
   }
   const seen=new Set();
   for(const e of effects.slice(old.tick===b.tick?old.count:0)){
-   if(!e.skill||e.ongoing||e.damageKind==='dot'||e.enchantment||e.intentOnly||e.phase==='cast'||e.militaryOrder||e.abilityKind==='trait'||e.combo)continue;
+   if(!e.skill||e.ongoing||e.damageKind==='dot'||e.enchantment||e.phase==='cast'||e.militaryOrder||e.abilityKind==='trait'||e.combo)continue;
    const u=units.find(u=>u.id===e.from),target=units.find(u=>u.id===e.to),key=e.from+':'+e.label;
-   if(!visible(b,u)||target&&!visible(b,target)||seen.has(key))continue;
+   if(interruptedTacticArea(e)||!visible(b,u)||target&&!missedTacticArea(e)&&!visible(b,target)||seen.has(key))continue;
    seen.add(key);push(u,e.healing>0?'heal':'tactic',{from:e.from,label:e.label,variant:b.tick,signature:e.label===u.skill,priority:e.label===u.skill?7:5});
   }
   if(b.result&&!old.result){

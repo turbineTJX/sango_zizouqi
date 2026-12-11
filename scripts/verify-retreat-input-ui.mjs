@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -13,8 +14,8 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  page=await browser.newPage({viewport:{width:844,height:390},serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(state=>{
-  localStorage.setItem('sango-historical-battle-v1',JSON.stringify(state));
+ await addSaveFixture(page, (state, seedSave)=>{
+  seedSave('sango-historical-battle-v1',JSON.stringify(state));
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
   localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
  },generateBattle(defaultCustomBattle()));

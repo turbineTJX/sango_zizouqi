@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
@@ -13,6 +13,9 @@ const entry=(id,type='spear')=>({id,type,troops:3000,level:10});
 const state=generateBattle({...defaultCustomBattle(),seed:617182,mapId:'plain-open',ownTeam:[entry(caster,'archer'),...ids.slice(0,4).map(id=>entry(id))],enemyTeam:ids.slice(4,10).map(id=>entry(id))});
 const b=state.battle,points=[[2,3],[4,3],[3,4],[1,1],[2,6]];
 for(let i=0;i<points.length;i++)assert.equal(deployBattleUnit(b,b.sides[0].units[i].id,...points[i]),null);
+const [,preferred,recipient]=b.sides[0].units;
+for(const unit of b.sides[0].units)unit.intent=100;
+recipient.intent=0;
 validateSave(structuredClone(state));
 const out='work/position-support-ui',port=4348;await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'pipe',windowsHide:true});let browser;
@@ -31,11 +34,13 @@ try{
  await page.locator(`.battle-unit[data-unit="${caster}"]`).hover();
  assert.equal(await page.locator('#deployment-support-info').isVisible(),false);
  assert.equal(await page.locator('#deployment-support-overlay').innerText(),'');
- assert.ok(await page.locator('[data-support-preferred="true"]').count()>0);
+ assert.equal(await page.locator(`[data-support-target="${preferred.id}"][data-support-preferred="true"]:not(.support-current)`).count(),1);
+ const current=page.locator('.support-current[data-support-target]');
+ assert.deepEqual(await current.evaluateAll(nodes=>nodes.map(n=>n.dataset.supportTarget)),[recipient.id]);
+ assert.equal(await current.evaluate(el=>getComputedStyle(el,'::after').borderTopStyle),'solid');
  assert.equal(await page.locator('.hex-formation,.formation-cell-label').count(),0);
  assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
- await page.locator('.toast').waitFor({state:'hidden'}).catch(()=>{});
- await page.screenshot({path:out+'/desktop.png',fullPage:true});
+ await page.screenshot({path:out+'/desktop.png',fullPage:true,style:'#toast{visibility:hidden}'});
  // Mouse drag previews the hypothetical position, cancellation leaves save intact.
  const from=await page.locator(`.battle-unit[data-unit="${caster}"]`).boundingBox(),to=await page.locator('[data-deploy-x="1"][data-deploy-y="3"]').boundingBox();
  await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});await page.mouse.up();
@@ -43,13 +48,41 @@ try{
  assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
  await page.screenshot({path:out+'/drag-preview.png',fullPage:true});
  await page.locator('[data-action="deployment-cancel"]').click();assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
+ await page.locator(`.battle-unit[data-unit="${caster}"]`).dragTo(page.locator('[data-reserve-bench]'));
+ await page.locator('[data-action="deployment-confirm"]:enabled').waitFor();
+ assert.equal(await page.locator('#deployment-support-overlay > *').count(),0);
+ assert.equal(await page.locator('#deployment-support-info').isVisible(),false);
+ assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
+ await page.locator('[data-action="deployment-cancel"]').click();
+ await page.locator(`.battle-unit[data-unit="${caster}"]`).hover();
+ assert.ok(await page.locator('[data-support-preferred="true"]').count()>0);
  await page.setViewportSize({width:844,height:390});
+ await page.locator(`.battle-unit[data-unit="${caster}"]`).hover();
+ assert.ok(await current.isVisible());
  await page.locator(`.battle-unit[data-unit="${caster}"]`).click();
  assert.equal(await page.locator('.battle-support-brief').count(),0);
  assert.doesNotMatch(await page.locator('.modal-backdrop').innerText(),/支援预览|优先候选|当前有需要|同组按需要/);
  await page.screenshot({path:out+'/mobile-detail.png',fullPage:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
+ await page.locator('[data-action="deployment-select"]').click();
+ await page.locator('[data-deploy-x="1"][data-deploy-y="3"]').click();
+ assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
+ await page.locator('[data-action="deployment-confirm"]:enabled').click();
+ assert.deepEqual(await page.evaluate(id=>{
+  const unit=supportBattle.sides[0].units.find(u=>u.id===id);
+  return [unit.x,unit.y];
+ },caster),[1,3]);
+ assert.deepEqual(errors,[]);
+ if(process.argv.includes('--manual')){
+  const {default:sharp}=await import('sharp'),{runtimeSources,sha}=await import('./player-manual-sync.mjs');
+  const sourceHash=sha(JSON.stringify(await runtimeSources(process.cwd())));
+  const file='images/player-actions/battle-support.webp',path='docs/images/player-actions/captures.json';
+  await sharp(out+'/desktop.png').webp({quality:88}).toFile('docs/'+file);
+  const captures=JSON.parse(await readFile(path,'utf8'));
+  captures['battle-support']={title:'振旅的站位优先对象与当前受援对象',file,group:'position-support',sample:'布阵演示：前方友军已满战意，右下方友军仍需战意。',viewport:{width:1600,height:1000},capturedAt:new Date().toISOString(),sourceHash};
+  await writeFile(path,JSON.stringify(captures,null,2)+'\n');
+ }
  await writeFile(out+'/result.json',JSON.stringify({passed:true,errors,previewsReadOnly:true,formationMarkers:0},null,2));
- console.log('PASS support preview, drag/cancel, mobile details, no formation markers, unchanged battle');
+ console.log('PASS positional and current support highlights, read-only previews, cancellation and confirmed placement');
 }finally{await browser?.close();server.kill();}

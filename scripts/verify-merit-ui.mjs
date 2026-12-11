@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -20,7 +21,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('Server exited '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
- await context.addInitScript(({battle,campaign})=>{if(!localStorage.getItem('sango-historical-battle-v1'))localStorage.setItem('sango-historical-battle-v1',battle);if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',campaign);},{battle:JSON.stringify(battle),campaign:serializeCampaign(campaign)});
+ await addSaveFixture(context, ({battle,campaign}, seedSave)=>{seedSave('sango-historical-battle-v1',battle);seedSave('sango-sovereign-v2',campaign);},{battle:JSON.stringify(battle),campaign:serializeCampaign(campaign)});
  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/#historical-battle');await page.locator('.growth-report').waitFor();
  const growthText=await page.locator('.growth-report').innerText();assert.ok(growthText.includes(`${decreased.before} → ${decreased.after} 级`));assert.match(growthText,/功绩 −\d+/);assert.match(growthText,/奖励 \d+，扣罚 \d+/);

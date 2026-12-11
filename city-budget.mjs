@@ -1,12 +1,14 @@
 import {completeDaysText} from './number-rules.mjs';
 import {cityRecurringIncome,cityMaintenance} from './economy.mjs';
-import {actionCandidates,cityMilitary,ACTIONS,pendingDomesticOrder} from './domestic.mjs';
+import {actionCandidates,ACTIONS,pendingDomesticOrder} from './domestic.mjs';
+import {cityInformation} from './information-display.mjs';
+import {grainCapacity} from './city-resources.mjs';
 import {citySupplyBudgets,forecastArmySupply,localFoodUse} from './city-logistics.mjs';
 export {citySupplyBudgets} from './city-logistics.mjs';
-import {plannedGrain,plannedOfficer} from './strategic-intent.mjs';
+import {committedCityGrain,plannedOfficer} from './strategic-intent.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
-import {playerFaction,isPlayerControlled} from './player-faction.mjs';
+import {playerFaction} from './player-faction.mjs';
 import {diplomaticAssetReserve} from './diplomacy-relations.mjs';
 import {trainingCost} from './troop-training.mjs';
 import {DIPLOMACY_RULES,DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
@@ -77,17 +79,21 @@ export function cityBudget(s,c,{supplies=citySupplyBudgets(s),supplyForecast=for
 function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
  const days=ECONOMY_RULES.budget.days,toHarvest=10-(s.campaign.day-1)%10;
  const besieged=s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===c.id);
- const income=besieged?{gold:0,grain:0,manpower:0}:cityRecurringIncome(s,c);
- const {work,fees,training,cargo,debt,orders,contactFees,farePerDay,debtBefore,maintenance,payroll,goldBuffer,goldReserved}=cityGoldCommitment(s,c,{includeWork,workPolicy});
- const localDaily=localFoodUse(c),supply=supplyForecast.cities[c.id].grain,supplyBefore=supplyForecast.cities[c.id].daily.slice(0,toHarvest).reduce((n,x)=>n+x,0);
- const grainOrders=orders.filter(q=>q.kind==='transfer'&&isPlayerControlled(s,q.faction)).reduce((n,q)=>n+(q.cargo?.grain||0),0);
- // Planned grain includes AI, diplomatic and non-player transport reservations.
- const grainReserved=plannedGrain(s,c.id)+grainOrders+c.budget.grainReserve;
- const costs={gold:Math.ceil(work+fees+training+cargo+debt+maintenance),grain:Math.ceil(localDaily*days+supply)};
+ const production=besieged?{gold:0,grain:0,manpower:0}:cityRecurringIncome(s,c);
+ const {work,fees,training,cargo,debt,contactFees,farePerDay,debtBefore,maintenance,payroll,goldBuffer,goldReserved}=cityGoldCommitment(s,c,{includeWork,workPolicy});
+ const localDaily=localFoodUse(c),supply=supplyForecast.cities[c.id];
+ const remainingRations=toHarvest-(s.campaign.dayPrepared?1:0);
+ const grainBeforeHarvest=localDaily*remainingRations+supply.daily.slice(0,remainingRations).reduce((n,x)=>n+x,0);
+ // Returned baggage fills space before the harvest, but is spendable only after unloading.
+ const waiting=remainingRations>0?(c.pendingArmyGrain||0):0;
+ const grainAtHarvest=Math.max(0,c.grain+waiting-grainBeforeHarvest);
+ const income={...production,grain:Math.min(production.grain,Math.max(0,grainCapacity(c)-grainAtHarvest))};
+ const grainReserved=committedCityGrain(s,c.id)+c.budget.grainReserve;
+ const costs={gold:Math.ceil(work+fees+training+cargo+debt+maintenance),grain:Math.ceil(localDaily*days+supply.grain)};
  const reserve={gold:goldReserved,grain:grainReserved};
  const projected={gold:c.gold+income.gold-costs.gold-reserve.gold,grain:c.grain+income.grain-costs.grain-reserve.grain};
  // Upkeep is paid at the same settlement as recurring income, not before it.
- const beforeHarvest={gold:c.gold-Math.ceil(work+contactFees+farePerDay*toHarvest+training+cargo+debtBefore)-reserve.gold,grain:c.grain-Math.ceil(localDaily*toHarvest+supplyBefore)-reserve.grain};
+ const beforeHarvest={gold:c.gold-Math.ceil(work+contactFees+farePerDay*toHarvest+training+cargo+debtBefore)-reserve.gold,grain:c.grain-grainBeforeHarvest-reserve.grain};
  const shortages={gold:Math.ceil(Math.max(0,-projected.gold,-beforeHarvest.gold)),grain:Math.ceil(Math.max(0,-projected.grain,-beforeHarvest.grain))};
  // A savings target is not a bill. Keep it in planning budgets, but report only
  // uncovered use and commitments; promised cargo and assets remain reserved.
@@ -95,7 +101,7 @@ function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
  const fundingShortages=Object.fromEntries(['gold','grain'].map(k=>[k,Math.max(0,shortages[k]-buffer[k])]));
  const reserveGaps=Object.fromEntries(['gold','grain'].map(k=>[k,shortages[k]-fundingShortages[k]]));
  const fundingDaysSupply=costs.grain?Math.max(0,c.grain-reserve.grain+buffer.grain)/(costs.grain/days):null;
- return {days,toHarvest,stocks:{gold:c.gold,grain:c.grain},income,costs,reserve,projected,beforeHarvest,shortages,fundingShortages,reserveGaps,fundingDaysSupply,dailyGrain:costs.grain/days,daysSupply:costs.grain?Math.max(0,c.grain-reserve.grain)/(costs.grain/days):null,work,fees,training,cargo,debt,payroll};
+ return {days,toHarvest,stocks:{gold:c.gold,grain:c.grain},income,grainProduction:production.grain,costs,reserve,projected,beforeHarvest,shortages,fundingShortages,reserveGaps,fundingDaysSupply,dailyGrain:costs.grain/days,daysSupply:costs.grain?Math.max(0,c.grain-reserve.grain)/(costs.grain/days):null,work,fees,training,cargo,debt,payroll};
 }
 export function setCityBudget(s,cityId,key,value,{faction=playerFaction(s),scheduled=false}={}){
  const c=s.cities.find(c=>c.id===cityId);
@@ -126,17 +132,22 @@ export function validateCityBudget(c,fail){
 export function cityBudgetMarkup(s,c,{editable=false}={}){
  const b=cityBudget(s,c),short=b.shortages.gold||b.shortages.grain;
  const funding=b.fundingShortages.gold||b.fundingShortages.grain;
- const status=funding?`${b.fundingShortages.gold?'金不足约 '+fmt(b.fundingShortages.gold)+'；':''}${b.fundingShortages.grain?'粮不足约 '+fmt(b.fundingShortages.grain)+'；':''}`:'钱粮充足';
+ const overflow=b.grainProduction-b.income.grain;
+ const fundingStatus=funding?[['gold','金'],['grain','粮']].filter(([k])=>b.fundingShortages[k]).map(([k,label])=>label+'不足约 '+fmt(b.fundingShortages[k])).join(' · '):'钱粮充足';
+ const status=fundingStatus+(overflow>0?` · 仓满预计少收 ${fmt(overflow)} 粮`:'');
  const bufferStatus=[['gold','金'],['grain','粮']].filter(([k])=>b.reserveGaps[k]).map(([k,label])=>` · 预留${label}尚差 ${fmt(b.reserveGaps[k])}`).join('');
  const payrollStatus=`俸禄 ${b.payroll.count} 人 · ${fmt(b.payroll.gold)} 金／旬${b.payroll.arrears?' · 欠俸 '+fmt(b.payroll.arrears)+' 金':''}`;
  return `<section class="city-budget ${short?'budget-shortage':''}" data-city-budget="${c.id}"><h3>钱粮预算（未来一旬）</h3><div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>现存</th><th>收入</th><th>支出</th><th>预留</th><th>结余</th></tr></thead><tbody>${[['gold','金'],['grain','粮']].map(([k,label])=>`<tr><th>${label}</th><td data-label="现存">${fmt(b.stocks[k])}</td><td data-label="收入">${fmt(b.income[k])}</td><td data-label="支出">${fmt(b.costs[k])}</td><td data-label="预留">${fmt(b.reserve[k])}</td><td data-label="结余">${fmt(b.projected[k])}</td></tr>`).join('')}</tbody></table></div><p class="budget-status" role="status">${status}${bufferStatus}${b.fundingDaysSupply===null?'':` · 口粮约 ${completeDaysText(b.fundingDaysSupply)} 天`}</p><p class="budget-payroll">${payrollStatus}</p>${editable?`<div class="city-budget-settings">${[['goldReserve','保留金'],['grainReserve','保留粮']].map(([key,label])=>`<label class="strategy-field">${label}<input type="number" min="0" max="1000000" step="1" inputmode="numeric" data-city-budget-key="${key}" data-city-budget-id="${c.id}" value="${c.budget[key]}"></label>`).join('')}<button class="button secondary" data-action="city-budget-save" data-city="${c.id}">保存预算</button><button class="text-button" data-action="city-budget-reset" data-city="${c.id}">重置</button><span data-budget-draft-status="${c.id}" role="status"></span></div>`:''}</section>`;
 }
 export function citySoldierCounts(s,c){
- const troops=Math.floor(cityMilitary(s,c).troops),total=troops+c.manpower;
- return {troops,total};
+ const intel=cityInformation(s,c.id);
+ if(!intel.data)return {troops:null,total:null};
+ const troops=Math.floor(intel.military.troops);
+ return {troops,total:troops+intel.data.manpower};
 }
 export function citySoldierLabel(s,c,y=-25){
  if(c.manpower===null||c.intelligenceHidden)return '';
  const n=citySoldierCounts(s,c);
+ if(n.troops===null)return '';
  return `<g class="map-city-soldiers" aria-label="士兵 ${fmt(n.troops)} / 总兵源 ${fmt(n.total)}"><rect x="-45" y="${y-10}" width="90" height="15" rx="3"/><text class="map-city-strength" y="${y}">${fmt(n.troops)} / ${fmt(n.total)}</text></g>`;
 }

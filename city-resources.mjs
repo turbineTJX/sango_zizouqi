@@ -4,6 +4,18 @@ import {OFFICER_FATE_RULES} from './data/design/officer-fate-rules.mjs';
 
 // City stores are authoritative. The HUD totals are only a projection.
 export const factionGold=(s,faction)=>s.cities.filter(c=>c.owner===faction).reduce((n,c)=>n+c.gold,0);
+export const grainCapacity=c=>ECONOMY_RULES.capacity.grainBase+c.granary*ECONOMY_RULES.capacity.grainPerGranary;
+
+// The city holds any returned baggage that cannot yet fit into spendable stores.
+export function unloadArmyGrain(c,incoming=0){
+ if(!incoming&&c.pendingArmyGrain===undefined)return;
+ const waiting=(c.pendingArmyGrain??0)+incoming;
+ const space=Math.max(0,Math.floor(grainCapacity(c)-c.grain));
+ const delivered=Math.min(waiting,space);
+ c.grain+=delivered;
+ if(delivered<waiting)c.pendingArmyGrain=waiting-delivered;
+ else delete c.pendingArmyGrain;
+}
 export function syncResourceTotals(s){
  const cities=s.cities.filter(c=>c.owner===playerFaction(s));
  s.gold=cities.reduce((n,c)=>n+c.gold,0);
@@ -23,15 +35,23 @@ export function openingCityResources(c){
  return Object.fromEntries(['gold','grain','manpower'].map(key=>[key,opening[key][size]]));
 }
 // Shared by lawful intelligence estimates and actual military occupation.
-// The receipt only covers city stocks, never a marching army or convoy's cargo.
+// Stock already entrusted to the city shares its fate, including unopened baggage.
 export function cityCaptureResources(c){
  const keys=['gold','grain','manpower'],before=Object.fromEntries(keys.map(key=>[key,c[key]||0])),limit=c.owner==='neutral'?openingCityResources(c):null;
+ before.grain+=c.pendingArmyGrain??0;
  const retained=Object.fromEntries(keys.map(key=>[key,Math.floor(Math.min(before[key],limit?.[key]??before[key])*ECONOMY_RULES.occupation[key+'Retention'])]));
  const wounds=c.wounded||0,kept=Math.floor(wounds*OFFICER_FATE_RULES.woundedCaptureRate);
  return {before,retained,lost:Object.fromEntries(keys.map(key=>[key,before[key]-retained[key]])),wounded:{before:wounds,retained:kept,lost:wounds-kept}};
 }
 export function settleCityCaptureResources(c){
- const receipt=cityCaptureResources(c);c.wounded=receipt.wounded.retained;Object.assign(c,receipt.retained);return receipt;
+ const receipt=cityCaptureResources(c);
+ c.wounded=receipt.wounded.retained;
+ c.gold=receipt.retained.gold;
+ c.manpower=receipt.retained.manpower;
+ c.grain=0;
+ delete c.pendingArmyGrain;
+ unloadArmyGrain(c,receipt.retained.grain);
+ return receipt;
 }
 export function addCityGold(s,c,amount){
  if(!c||!s.cities.includes(c)||!Number.isSafeInteger(amount)||!Number.isSafeInteger(c.gold+amount)||c.gold+amount<0)throw new Error('本城金不足或金额无效');

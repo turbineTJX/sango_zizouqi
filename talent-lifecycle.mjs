@@ -268,7 +268,7 @@ export function resolveTalentResignations(s,cancel){
    let leaving=o;
    // Return all real troops through the shared disband operation first.
    if(o.cityUnit){if(disbandCityUnits(s,o.location,[o.unit.id],{scheduled:true,faction:o.faction}))continue;leaving=s.campaign.idle.find(x=>x.unit.id===o.unit.id);}
-   if(o.unit.scouting)recallScout(s,o.unit.id,{faction:o.faction});
+   if(o.unit.scouting)recallScout(s,o.unit.id,{faction:o.faction,scheduled:true});
    if(diplomaticAssignment(s,o.unit.id))dismissDiplomat(s,o.unit.id,{scheduled:true,faction:o.faction});
    cancel(s,o.unit.id,'辞官');for(const c of s.cities)if(c.governor===o.unit.id){c.governor=null;c.domestic.approvalGovernor=null;}freeOfficer(s,leaving);
   }
@@ -329,8 +329,15 @@ export function refreshTalentProjects(s){
 export {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
 export function talentSummary(s,faction=playerFaction(s)){
  const context=talentContext(s),f=context.factions[faction]||{N:0,D:1},t=data(s);
- return {N:f.N,D:f.D,people:Object.entries(t.knowledge[faction]||{}).map(([id,k])=>{
-  const p=t.projects[talentKey(id,faction)],w=willingness(s,id,faction,context),r=t.records[id];return {id,...k,W:Math.round(w.W),H:w.H,phase:r.phase,progress:p?.progress||0,need:projectNeed(id,p?.mode),reason:p?.reason||k.lastReportedAttitude};
+ const knowledge=t.knowledge[faction]||{},ids=new Set(Object.keys(knowledge));
+ for(const p of Object.values(t.projects))if(p.factionId===faction)ids.add(p.personId);
+ return {N:f.N,D:f.D,people:[...ids].map(id=>{
+  const k=knowledge[id],p=t.projects[talentKey(id,faction)];
+  const row={id,progress:p?.progress||0,need:projectNeed(id,p?.mode),reason:p?.reason||k?.lastReportedAttitude};
+  if(p?.mode==='persuade')return {...row,mode:p.mode};
+  if(!k?.locationConfirmed)return {...row,...k};
+  const w=willingness(s,id,faction,context);
+  return {...row,...k,W:Math.round(w.W),H:w.H,phase:t.records[id].phase};
  }),reports:t.reports.filter(r=>r.faction===faction).slice(0,16)};
 }
 export function validateTalent(s){
@@ -350,6 +357,7 @@ export function validateTalent(s){
   fail(OFFICER_BY_ID[p.id]&&!seen.has(p.id)&&city(p.cityId)&&['FREE','NOT_DEBUTED','CAPTIVE','DEAD','EXCLUDED'].includes(p.status)&&int(p.debutDay),'人才身份或唯一性无效');seen.add(p.id);
   if(p.travel){fail(p.status==='FREE'&&Array.isArray(p.travel.path)&&p.travel.path.length>0&&p.travel.path.length<=mapNodes(s).length&&int(p.travel.remainingDays,100)&&p.travel.remainingDays>0&&Number.isFinite(p.travel.progress)&&p.travel.progress>=0&&p.travel.progress<roadCost(s,p.cityId,p.travel.path[0]));let from=p.cityId;for(const to of p.travel.path){fail(city(to)&&s.roads.some(([a,b])=>a===from&&b===to||b===from&&a===to));from=to;}}
   if(p.fate){fail(['CAPTIVE','DEAD'].includes(p.status)&&factions.has(p.fate.originalFaction)&&(p.status==='DEAD'?p.fate.captor===null:factions.has(p.fate.captor))&&int(p.fate.day,day(s))&&typeof p.fate.eventId==='string'&&typeof p.fate.reason==='string');}
+  if(p.fate?.transferOrigin!==undefined)fail(p.status==='CAPTIVE'&&s.cities.some(c=>c.id===p.fate.transferOrigin));
   if(p.custody){const t=p.custody;fail(p.status==='CAPTIVE'&&p.fate&&city(t.destination)&&Array.isArray(t.route)&&t.route.length>0&&t.route.length<=mapNodes(s).length&&Number.isFinite(t.progress)&&t.progress>=0&&t.progress<roadCost(s,p.cityId,t.route[0]));let from=p.cityId;for(const to of t.route){fail(Number.isFinite(roadCost(s,from,to)));from=to;}fail(from===t.destination);}
   if(p.unit){fail(p.unit.id===p.id&&city(p.unit.homeCity));const proxy=newGame();proxy.armies=[{...proxy.armies[0],units:[p.unit],leader:p.id,advisor:p.id,}];validateSave(proxy);}
  }

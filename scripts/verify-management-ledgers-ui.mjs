@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -13,9 +14,9 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',hasTouch:true});page=await context.newPage();
  page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(raw=>{
+ await addSaveFixture(context, (raw, seedSave)=>{
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
-  if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);
+  seedSave('sango-sovereign-v2',raw);
  },serializeCampaign(newCampaign(203,'guandu-200')));
  const url=`http://127.0.0.1:${port}/#strategy`,action=k=>page.locator(`[data-action="${k}"]`);
  const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));

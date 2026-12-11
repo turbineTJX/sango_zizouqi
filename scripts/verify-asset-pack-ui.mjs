@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:net';
 import {spawn} from 'node:child_process';
@@ -33,7 +34,7 @@ try{
   try{
    await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('Release server exited: '+code)));});
    const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
-   await page.addInitScript(save=>{localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},save);
+   await addSaveFixture(page, (save, seedSave)=>{seedSave('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},save);
    await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
    const catalog=await page.evaluate(async()=>structuredClone((await import('./asset-catalog.mjs')).assetCatalog));
    assert.equal(catalog.id==='none',!hasArt);

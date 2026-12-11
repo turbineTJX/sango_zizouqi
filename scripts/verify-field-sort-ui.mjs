@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -9,7 +10,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true}),page=await
 page.on('pageerror',e=>errors.push(e.message));
 await mkdir('outputs/field-sort-ui',{recursive:true});
 try{
- await page.addInitScript(value=>localStorage.setItem('sango-sovereign-v2',value),serializeCampaign(state));
+ await addSaveFixture(page, (value, seedSave)=>seedSave('sango-sovereign-v2',value),serializeCampaign(state));
  await page.goto('http://127.0.0.1:4173/#strategy');
  await page.locator('[data-action="campaign-info"]').first().click();
  for(const type of ['city','officer','unit','army','faction']){

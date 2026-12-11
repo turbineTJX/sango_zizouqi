@@ -94,7 +94,7 @@ body:has(.campaign-lobby) {
 .historical-objective>b { color: #963e2d; }
 .history-waves, .history-save-note { color: #796549; }
 .lobby-resume { border-color: #79806055; background: #7d8c6410; }
-.lobby-resume>div>span:last-child { color: #657052; }
+.lobby-resume>div>span:last-child { color: var(--ui-muted); }
 .campaign-lobby .button.secondary { color: #67553a; border-color: #8f744d70; }
 .lobby-howto { color: #69624f; border-color: var(--paper-line); }
 .lobby-howto b { color: #963e2d; }

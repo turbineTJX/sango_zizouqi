@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {HISTORICAL_BATTLES,historicalBattleDraft,historicalBattleLibrary} from '../historical-battle-library.mjs';
 import {BATTLE_MAPS} from '../data/design/battle-maps.mjs';
+import {validateGameSave} from '../game-save-validation.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {validateCustomBattle,swapCustomBattle,customParticipants,customBattleTotals,customSideEntries} from '../custom-battle.mjs';
 import {lockDeployment,stepBattle,validateSave,planBattleCouncilsAI} from '../engine.mjs';
@@ -50,4 +51,21 @@ test('unknown, incompatible and forged map identities are rejected',()=>{
  const d=historicalBattleDraft('chibi');assert.throws(()=>validateCustomBattle({...d,mapId:'missing'}));assert.throws(()=>validateCustomBattle({...d,terrain:'land'}));
  const s=generateBattle(historicalBattleDraft('guandu'));s.battle.mapId='yiling';assert.throws(()=>validateSave(s));
  assert.equal(terrainAt({terrain:'land',mapId:'chibi'},1,2),'water');
+});
+test('historical main armies keep their side identities through switching, deployment and reload',()=>{
+ for(const history of HISTORICAL_BATTLES){
+  const draft=historicalBattleDraft(history.id);
+  for(const swapped of [false,true]){
+   const state=generateBattle(swapped?swapCustomBattle(draft):draft);
+   const names=swapped?[history.enemyName,history.ownName]:[history.ownName,history.enemyName];
+   assert.deepEqual(state.armies.slice(0,2).map(a=>a.name),names);
+   assert.deepEqual(state.armies.slice(2).map(a=>a.name),draft.reinforcements.map(a=>a.name));
+   validateSave(structuredClone(state));
+   assert.equal(lockDeployment(state.battle),null);validateSave(structuredClone(state));
+   assert.deepEqual(validateGameSave(structuredClone(state)).armies,state.armies);
+  }
+ }
+ const edited=historicalBattleDraft('hefei');edited.ownTeam=edited.ownTeam.slice(0,1);
+ const id=edited.ownTeam[0].id;edited.ownTeamRoles={leader:id,advisor:id};
+ const state=generateBattle(edited);assert.equal(state.armies[0].name,'我军先遣军团');assert.equal(state.armies[1].name,'孙权军');
 });

@@ -23,7 +23,7 @@ export default {
         "minimum": 30,
         "base": 240,
         "perGranary": 120,
-        "formula": "max(30,floor((240+granary*120)/(1+distance/90)))"
+        "formula": "max(30,floor((240+有效粮仓等级*120)/(1+distance/90)))"
       },
       "source": "strategic-campaign.mjs",
       "todo": "细化字段并接入对应处理器"

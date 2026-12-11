@@ -175,10 +175,10 @@ test('prepared garrison strength alone is idle employment while a real appointme
 
 test('an idle prepared officer resignation returns every soldier and wounded man without freeing a duplicate',()=>{
  const s=scene(),c=s.cities.find(c=>c.id==='xuchang'),u=c.units.find(u=>!isLord(s,u.id,c.owner)&&u.id!==c.governor&&!assignmentFor(s,u.id));assert.ok(u);
- u.wounded=17;const men=u.troops+u.wounded,before=c.manpower,r=s.campaign.talent.records[u.id];
+ u.wounded=17;const troops=u.troops,wounded=u.wounded,before=c.manpower,cityWounded=c.wounded,r=s.campaign.talent.records[u.id];
  Object.assign(r,{graceUntilDay:1,idleDays:240,idleTurns:24});s.campaign.domestic.loyalty[u.id]=10;s.campaign.day=10;s.campaign.talent.seed=1972;
  const copy=JSON.parse(serializeCampaign(s));for(const world of [s,copy])resolveTalentResignations(world,cancelDomestic);
- assert.equal(serializeCampaign(s),serializeCampaign(copy));assert.equal(c.manpower,before+men);assert.equal(servingPeople(s).has(u.id),false);
+ assert.equal(serializeCampaign(s),serializeCampaign(copy));assert.equal(c.manpower,before+troops);assert.equal(c.wounded,cityWounded+wounded);assert.equal(servingPeople(s).has(u.id),false);
  const free=s.campaign.domestic.people.filter(p=>p.id===u.id);assert.equal(free.length,1);assert.equal(free[0].unit.troops,0);assert.equal(free[0].unit.wounded,0);
  assert.equal(s.campaign.idle.some(o=>o.unit.id===u.id),false);
 });

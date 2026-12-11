@@ -1,3 +1,4 @@
+import {cityReportData} from '../city-military.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gateDurability} from '../building-durability.mjs';
@@ -25,7 +26,7 @@ const ownTasks=s=>scoutAssignments(s).filter(t=>t.faction==='yuan');
 
 test('prospective front observation needs no troop growth and no approved offensive',()=>{
  const {s,home,targets}=front();for(const u of home.units)u.troops=500;
- for(const target of targets)s.campaign.vision.factions.yuan.cities[target.id]={day:1,owner:target.owner,data:structuredClone(target)};
+ for(const target of targets)s.campaign.vision.factions.yuan.cities[target.id]={day:1,owner:target.owner,data:structuredClone(cityReportData(s,target))};
  planStrategicScouting(s,'yuan');assert.equal(ownTasks(s).length,0);
  const troops=home.units.map(u=>u.troops);
  planStrategicScouting(s,'yuan',{prospectiveTargets:targets.slice(0,2).map(c=>c.id)});

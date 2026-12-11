@@ -11,6 +11,7 @@ import {peacefulCities} from './helpers/field-campaign.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {observeFixtureCity} from './helpers/observed-city.mjs';
+import {talentPanel} from '../talent-view.mjs';
 
 function fixture(faction='cao'){
  const s=peacefulCities(newCampaign(15));fundCities(s,100000);
@@ -56,6 +57,9 @@ test('an actual paid persuasion journey rejects a loyal target, saves its respon
  assert.ok(actionCandidates(s,assignmentFor(s,actor.unit.id)).some(p=>p.targetId===target.unit.id));
  assert.equal(persuasionEligibility(s,target.unit.id,'cao',home.id).ok,true);
  assert.equal(beginExecution(s),null);const project=s.campaign.talent.projects[talentKey(target.unit.id,'cao')];assert.ok(project);assert.ok(project.spent>0);assert.ok(actor.unit.mission,'the invitation uses a real journey');
+ const active=talentPanel(s);
+ assert.ok(active.includes(target.unit.name));assert.match(active,/劝说周边人才<br>接洽 0\/\d+ · 正在接洽/);
+ assert.doesNotMatch(active,/暂不求仕|旧主顾虑|忠诚65/);
  s.campaign.domestic.loyalty[target.unit.id]=99; // Actual acceptance is rechecked after departure.
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));
  for(let i=0;i<60&&project.nextAttemptDay===0;i++){
@@ -63,6 +67,7 @@ test('an actual paid persuasion journey rejects a loyal target, saves its respon
   assert.equal(serializeCampaign(copy),serializeCampaign(s));
  }
  assert.equal(project.reason,'loyal');assert.equal(project.progress,0);assert.equal(project.attempts,1);assert.ok(project.nextAttemptDay>s.campaign.day);
+ assert.match(talentPanel(copy),/劝说周边人才<br>接洽 0\/\d+ · 忠诚稳定，不接受劝说/);
  assert.equal(talentCandidates(s,home,'persuade').some(p=>p.id===target.unit.id),false);
  const knowledge=structuredClone(project);s.campaign.domestic.loyalty[target.unit.id]=1;refreshTalentProjects(s);
  assert.equal(project.progress,knowledge.progress);assert.equal(project.spent,knowledge.spent);assert.equal(project.attempts,knowledge.attempts);assert.equal(project.nextAttemptDay,knowledge.nextAttemptDay);

@@ -1,5 +1,23 @@
 export const strategicTurn=day=>Math.floor((day-1)/10)+1;
 
+export function newlySettledBattles(campaign,seen){
+ const records=[];
+ for(const record of [...campaign.battles,...campaign.archive]){
+  if((!record.settled&&!record.endedDay)||seen.has(record.id))continue;
+  seen.add(record.id);
+  records.push(record);
+ }
+ return records;
+}
+
+export function recordObservedDecisions(history,decisions){
+ // The planner reuses live decision slots on the next review.
+ for(const decision of decisions){
+  const key=JSON.stringify(decision);
+  if(!history.has(key))history.set(key,structuredClone(decision));
+ }
+}
+
 // Read the order retained in the real battle-start snapshot. A new army alone
 // is not evidence of an offensive: it may be a transfer or a temporary defense.
 export function observedOffensiveBattle(record,departures=new Map()){

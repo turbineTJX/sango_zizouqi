@@ -1,6 +1,22 @@
 import {readdirSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,relative} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
-const files=[];
-function collect(dir){for(const e of readdirSync(dir||'.',{withFileTypes:true})){const path=dir?join(dir,e.name):e.name;if(e.isDirectory()){if(dir||['scripts','packaging'].includes(e.name))collect(path);}else if(/\.(?:mjs|cjs|js)$/.test(path))files.push(path);}}
-collect('');for(const path of files)execFileSync(process.execPath,['--check',path],{stdio:'pipe',windowsHide:true});console.log('Module syntax passed: '+files.length+' files');
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const sourceDirectories=['ai-policy','data','packaging','scripts','tests'];
+
+function* modules(directory){
+ for(const entry of readdirSync(directory,{withFileTypes:true})){
+  const path=join(directory,entry.name);
+  if(entry.isDirectory()&&(directory!==root||sourceDirectories.includes(entry.name)))yield* modules(path);
+  if(entry.isFile()&&/\.(?:mjs|cjs|js)$/.test(entry.name))yield path;
+ }
+}
+
+let count=0;
+for(const file of modules(root)){
+ execFileSync(process.execPath,['--check',relative(root,file)],{cwd:root,stdio:'inherit',windowsHide:true});
+ count++;
+}
+console.log('Module syntax passed: '+count+' files');

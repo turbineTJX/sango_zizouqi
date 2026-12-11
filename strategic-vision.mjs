@@ -1,12 +1,14 @@
 import {isRoutineMerit} from './journal-record.mjs';
 import {observeBanditCamps,knownBanditCamps} from './bandit-state.mjs';
-import {generatedOfficer,validGeneratedOfficer} from './generated-officers.mjs';
+import {validGeneratedOfficer} from './generated-officers.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
 import {cityVisionRadius} from './city-technology.mjs';
 import {roadDistance,roadCost} from './road-metrics.mjs';
+import {travelPosition} from './road-geometry.mjs';
 import {inheritRoadQueries} from './road-network.mjs';
+import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
@@ -15,25 +17,34 @@ import {scoutAssignments,scoutVisionProxy} from './scouting-state.mjs';
 import {activityByFaction,activityByDay} from './activity-query-index.mjs';
 import {metropolitanRegions,regionContains} from './metropolitan-region-data.mjs';
 import {regionalWatchtower} from './regional-watchtower.mjs';
+import {cityReportData} from './city-military.mjs';
 
 const perspective=Symbol('intelligence perspective');
 const origin=Symbol('intelligence origin');
 const observationSignatures=new WeakMap();
 const queryScopes=new WeakMap();
+export const armyReportLimit=200;
+
+// Retain observations independently of the hidden, current army roster.
+export function excessArmyReports(reports){
+ if(reports.length<=armyReportLimit)return [];
+ const newestFirst=(a,b)=>b.day-a.day||Number(b.data.id.slice(1))-Number(a.data.id.slice(1));
+ return reports.slice().sort(newestFirst).slice(armyReportLimit);
+}
+function trimArmyMemory(armies){
+ for(const report of excessArmyReports(Object.values(armies)))delete armies[report.data.id];
+}
 // Sharing is limited to one synchronous, read-only evaluation. Never retain a
 // projected world across an appointment, payment, movement or observation.
 export function withIntelligenceQueries(s,evaluate){
  s=s[origin]||s;if(queryScopes.has(s))return evaluate();
- queryScopes.set(s,{sources:new Map(),views:new Map(),supplyViews:new Map(),armies:new Map(),unknown:new Map()});
+ queryScopes.set(s,{sources:new Map(),views:new Map(),supplyViews:new Map(),blockadeViews:new Map(),armies:new Map(),armyFacts:new WeakMap(),unknown:new Map(),areas:null});
  try{return evaluate();}finally{queryScopes.delete(s);}
 }
 const clone=x=>structuredClone(x);
 export const visionEnabled=s=>!!s.campaign?.vision;
 export function visionPosition(s,o){
- const t=o.travel;
- if(!t)return mapNode(s,o.location);
- const a=mapNode(s,t.from),b=mapNode(s,t.to),p=t.progress/roadDistance(s,t.from,t.to);
- return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
+ return o.travel?travelPosition(s,o):mapNode(s,o.location);
 }
 export function missionVisionProxy(s,u){
  const m=u.mission,to=m.route[0];
@@ -43,12 +54,22 @@ export function armyVisionRadius(a){
  const intellect=Math.max(0,...a.units.filter(u=>u.id===a.leader||u.id===a.advisor).map(u=>u.intellect));
  return MOVEMENT_RULES.vision.army+intellect*MOVEMENT_RULES.vision.armyIntellectPerPoint;
 }
-export function visionSources(s,faction=playerFaction(s)){
- s=s[origin]||s;const scope=queryScopes.get(s);if(scope?.sources.has(faction))return scope.sources.get(faction);
- const rules=MOVEMENT_RULES.vision,sources=[],areas=new Map();
+function sightRegionsByCity(s){
+ const areas=new Map();
  if(s.campaign.scenarioId)for(const region of metropolitanRegions(s)){
-  if(!areas.has(region.ownerId))areas.set(region.ownerId,[]);areas.get(region.ownerId).push(region);
+  if(!areas.has(region.ownerId))areas.set(region.ownerId,[]);
+  areas.get(region.ownerId).push(region);
  }
+ return areas;
+}
+export function visionSources(s,faction=playerFaction(s)){
+ return collectVisionSources(s,faction,null);
+}
+function collectVisionSources(s,faction,areas){
+ s=s[origin]||s;const scope=queryScopes.get(s);if(scope?.sources.has(faction))return scope.sources.get(faction);
+ const rules=MOVEMENT_RULES.vision,sources=[];
+ areas??=scope?.areas||sightRegionsByCity(s);
+ if(scope)scope.areas=areas;
  for(const c of s.cities)if(c.owner===faction){
   const tower=regionalWatchtower(c);
   sources.push({...c,radius:tower?rules.city:cityVisionRadius(c,rules.city),kind:'city',regions:areas.get(c.id)||[]});
@@ -59,7 +80,12 @@ export function visionSources(s,faction=playerFaction(s)){
  for(const v of s.campaign.vision?.factions[faction]?.scouted||[])if(v.expiresDay>s.campaign.day)sources.push({...v,radius:rules.scout,kind:'scout',object:{location:v.location,travel:v.travel}});
  scope?.sources.set(faction,sources);return sources;
 }
-const sourceContains=(v,p)=>Math.hypot(p.x-v.x,p.y-v.y)<=v.radius||v.regions?.some(r=>regionContains(r,p));
+function sourceContains(v,p){
+ const dx=p.x-v.x,dy=p.y-v.y;
+ if(Math.abs(dx)<=v.radius&&Math.abs(dy)<=v.radius&&Math.hypot(dx,dy)<=v.radius)return true;
+ if(v.regions)for(const region of v.regions)if(regionContains(region,p))return true;
+ return false;
+}
 export function pointVisible(s,point,faction=playerFaction(s),sources=null){
  if(!visionEnabled(s))return true;
  return !!point&&(sources||visionSources(s,faction)).some(v=>sourceContains(v,point));
@@ -83,25 +109,29 @@ export function initializeVision(s){
 }
 export function updateVision(s){
  const vision=s.campaign.vision;if(!vision)return;
- let signatures=observationSignatures.get(s);if(!signatures){signatures=new Map();observationSignatures.set(s,signatures);}
  const today=activityByDay(s.campaign.activity?.nodes||[],s.campaign.day);
- const observedCities=new Map();
+ const observedCities=new Map(),areas=sightRegionsByCity(s);
  for(const [f,record]of Object.entries(vision.factions)){
   record.scouted=record.scouted.filter(v=>v.expiresDay>s.campaign.day);
-  const sources=visionSources(s,f),visible=p=>pointVisible(s,p,f,sources);
+  const sources=collectVisionSources(s,f,areas),visible=p=>pointVisible(s,p,f,sources);
   observeBanditCamps(s,f,p=>sources.some(v=>['army','scout'].includes(v.kind)&&Math.hypot(v.x-p.x,v.y-p.y)<=v.radius));
   for(const c of s.cities){const tower=regionalWatchtower(c);if(tower&&(c.owner===f||visible(tower)))record.towers[c.id]={day:s.campaign.day,data:clone(tower)};
    else if(record.towers?.[c.id]?.data.owner===f)record.towers[c.id]={day:s.campaign.day,data:{...record.towers[c.id].data,owner:c.owner}};
   }
   for(const c of s.cities)if(c.owner===f||visible(c)){
    let observed=observedCities.get(c.id);
-   if(!observed){const data={...c,units:c.units.filter(u=>!u.mission)};observed={data,signature:JSON.stringify([s.campaign.day,data])};observedCities.set(c.id,observed);}
-   const key=f+':'+c.id,signature=observed.signature;
-   if(signatures.get(key)===signature&&record.cities[c.id]?.day===s.campaign.day)continue;signatures.set(key,signature);
-   record.cities[c.id]={day:s.campaign.day,owner:c.owner,data:clone(observed.data)};
+   if(!observed){const data=cityReportData(s,c);observed={data,signature:JSON.stringify([s.campaign.day,data])};observedCities.set(c.id,observed);}
+   if(observationSignatures.get(record.cities[c.id])===observed.signature)continue;
+   const report={day:s.campaign.day,owner:c.owner,data:clone(observed.data)};
+   record.cities[c.id]=report;observationSignatures.set(report,observed.signature);
   }
-  else if(record.cities[c.id]?.owner===f){const old=record.cities[c.id];record.cities[c.id]={...old,day:s.campaign.day,owner:c.owner,data:old.data?{...old.data,owner:c.owner}:null};}
+  else if(record.cities[c.id]?.owner===f){
+   // Losing our own city confirms the new owner without observing its new garrison.
+   const old=record.cities[c.id];
+   record.cities[c.id]={...old,owner:c.owner,data:old.data?{...old.data,owner:c.owner,observedOwner:f}:null};
+  }
   for(const a of s.armies)if(!a.disbanded&&a.faction!==f&&visible(visionPosition(s,a)))record.armies[a.id]={day:s.campaign.day,receivedDay:s.campaign.day,data:armyObservation(s,a)};
+  trimArmyMemory(record.armies);
   // A glimpse of a foreign battle does not reveal its later, unseen outcome.
   for(const r of s.campaign.battles)if((r.battle.sides.some(x=>x.faction===f)||r.settled&&visible(r.point))&&!record.battles.includes(r.id))record.battles.push(r.id);
   record.battles=record.battles.filter(id=>s.campaign.battles.some(r=>r.id===id)||s.campaign.archive?.some(r=>r.id===id));
@@ -112,21 +142,28 @@ export function updateVision(s){
 }
 export function cityIntelligence(s,id,faction=playerFaction(s)){
  const base=s[origin]||s,c=mapNode(base,id),live=cityVisible(base,id,faction),record=base.campaign.vision?.factions[faction]?.cities[id];
- return {visible:live,day:live?base.campaign.day:record?.day??null,owner:live?c?.owner:record?.owner||'neutral',data:live?c:record?.data||null};
+ return {visible:live,day:live?base.campaign.day:record?.day??null,owner:live?c?.owner:record?.owner||'neutral',data:live?c:record?.data??null};
 }
 export function intelligenceLabel(s,id){const i=cityIntelligence(s,id);if(i.visible){const base=s[origin]||s,p=mapNode(base,id),until=Math.max(0,...(base.campaign.vision.factions[playerFaction(s)]?.scouted||[]).filter(v=>Math.hypot(v.x-p.x,v.y-p.y)<=MOVEMENT_RULES.vision.scout).map(v=>v.expiresDay));return !directPointVisible(base,p)&&until>base.campaign.day?`当前视野 · 侦察视野剩余 ${until-base.campaign.day} 天`:'当前视野';}return i.day===null?'尚未侦察':`${campaignDate(s,{day:i.day})}情报 · 已失去视野`;}
+function observeArmyCasualties(s,a,units){
+ const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
+ if(!battle)return;
+ const fighting=battle.battle.sides.flatMap(side=>side.units).filter(u=>u.armyId===a.id);
+ for(const unit of units){const live=fighting.find(u=>u.id===unit.id);if(live)unit.troops=live.hp;}
+}
 export function armyObservation(s,a){
- const data=clone(a),battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
- if(battle)for(const u of data.units){const live=battle.battle.sides.flatMap(side=>side.units).find(x=>x.id===u.id&&x.armyId===a.id);if(live)u.troops=live.hp;}
+ const data=clone(a);
+ observeArmyCasualties(s,a,data.units);
  return {...data,route:[],target:null,supplyLine:null,task:a.travel&&a.route.length?'行军中':'驻扎'};
 }
 export function armyIntelligence(s,id,faction=playerFaction(s)){
- const base=s[origin]||s,a=base.armies.find(a=>a.id===id),live=a&&(a.faction===faction||pointVisible(base,visionPosition(base,a),faction));
+ const base=s[origin]||s,a=base.armies.find(a=>a.id===id),live=a&&armyVisible(base,a,faction);
  return live?{day:base.campaign.day,receivedDay:base.campaign.day,data:a.faction===faction?a:armyObservation(base,a)}:base.campaign.vision?.factions[faction]?.armies[id]||null;
 }
 function unknownCity(c,owner,scope=null){
  const key=c.id+':'+owner;if(scope?.unknown.has(key))return scope.unknown.get(key);
- const data={...c,owner,units:[],governor:null,project:null,domestic:null,buildings:null,payroll:null};
+ const data={...c,owner,units:[],observedArmies:[],governor:null,project:null,domestic:null,buildings:null,payroll:null};
+ delete data.pendingArmyGrain;
  for(const key of ['gold','grain','manpower','wounded',...Object.keys(BUILDING_DESIGNS),'order','hunger','garrison'])data[key]=null;
  scope?.unknown.set(key,data);return data;
 }
@@ -145,7 +182,7 @@ export function cityObservation(s,id,faction=playerFaction(s)){
 function observedBattle(s,r,faction){
  if(r.battle.sides.some(x=>x.faction===faction))return r;
  // Foreign battles expose the present observation, not earlier unseen days.
- const battle={...r.battle,logs:[]};
+ const battle={...r.battle,logs:[],moments:[]};
  return {...r,battle,replay:undefined,templates:{},snapshots:[{day:s.campaign.day,tick:battle.tick,data:battle}],report:r.report?{reason:r.report.reason,winner:r.report.winner,growth:[],stats:[]}:null};
 }
 function observedBattles(s,faction,sources){return s.campaign.battles.filter(r=>battleVisible(s,r,faction,sources)).map(r=>observedBattle(s,r,faction));}
@@ -156,25 +193,44 @@ export function observedArmies(s,faction=playerFaction(s)){
  s=s[origin]||s;if(!s.armies.length)return s.armies;
  const scope=queryScopes.get(s);if(scope?.armies.has(faction))return scope.armies.get(faction);
  const sources=visionSources(s,faction);
- const result=s.armies.filter(a=>armyVisible(s,a,faction,sources)).map(a=>a.faction===faction?a:armyObservation(s,a));scope?.armies.set(faction,result);return result;
+ const result=s.armies.filter(a=>armyVisible(s,a,faction,sources)).map(a=>{
+  if(a.faction===faction)return a;
+  if(scope?.armyFacts.has(a))return scope.armyFacts.get(a);
+  // Observers see the same present facts only after passing their own visibility check.
+  const observed=armyObservation(s,a);
+  scope?.armyFacts.set(a,observed);return observed;
+ });
+ scope?.armies.set(faction,result);return result;
 }
 // Depot routing reads geography, legal city/army observations, battles and
 // passage permissions. It never needs a personnel directory or work history.
 // Keep this contract narrow; it is not a world for decisions or execution.
-export function supplyRoutingWorld(s,faction){
+export function supplyRoutingWorld(s,faction,{blockadesOnly=false}={}){
  if(!visionEnabled(s)||s[perspective]===faction)return s;
- return withIntelligenceQueries(s,()=>readSupplyRoutingWorld(s,faction));
+ return withIntelligenceQueries(s,()=>readSupplyRoutingWorld(s,faction,blockadesOnly));
 }
-function readSupplyRoutingWorld(s,faction){
+function observedBlockades(s,faction,sources,scope){
+ if(scope.armies.has(faction))return scope.armies.get(faction);
+ return s.armies.filter(a=>armyVisible(s,a,faction,sources)).map(a=>{
+  if(a.faction===faction)return a;
+  if(scope.armyFacts.has(a))return scope.armyFacts.get(a);
+  const units=a.units.map(u=>({id:u.id,troops:u.troops}));
+  observeArmyCasualties(s,a,units);
+  return {id:a.id,faction:a.faction,disbanded:a.disbanded,location:a.location,travel:a.travel,units};
+ });
+}
+function readSupplyRoutingWorld(s,faction,blockadesOnly){
  const base=s[origin]||s,scope=queryScopes.get(base);
- if(scope?.supplyViews.has(faction))return scope.supplyViews.get(faction);
+ const cache=blockadesOnly?scope.blockadeViews:scope.supplyViews;
+ if(cache.has(faction))return cache.get(faction);
  const sources=visionSources(base,faction),result={
-  cities:base.cities.map(c=>projectedCity(base,c,faction,c.owner===faction||pointVisible(base,c,faction,sources),scope)),armies:observedArmies(s,faction),
+  cities:base.cities.map(c=>projectedCity(base,c,faction,c.owner===faction||pointVisible(base,c,faction,sources),scope)),
+  armies:blockadesOnly?observedBlockades(base,faction,sources,scope):observedArmies(s,faction),
   roads:base.roads,junctions:base.junctions,roadSegments:base.roadSegments,
   campaign:{day:base.campaign.day,scenarioId:base.campaign.scenarioId,playerFaction:faction,
    battles:s[perspective]===faction?s.campaign.battles:observedBattles(base,faction,sources),diplomacy:base.campaign.diplomacy}
  };
- inheritRoadQueries(base,result);scope?.supplyViews.set(faction,result);return result;
+ inheritRoadQueries(base,result);inheritMetropolitanTopology(base,result);cache.set(faction,result);return result;
 }
 // All UI consumers use this read-only projection; never pass it to a mutation.
 export function intelligenceWorld(s,faction=playerFaction(s)){
@@ -182,7 +238,7 @@ export function intelligenceWorld(s,faction=playerFaction(s)){
  s=s[origin]||s;const scope=queryScopes.get(s);if(scope?.views.has(faction))return scope.views.get(faction);
  const record=s.campaign.vision.factions[faction],sources=visionSources(s,faction),visibleCities=new Set(s.cities.filter(c=>cityVisible(s,c.id,faction,sources)).map(c=>c.id));
  const cities=s.cities.map(c=>projectedCity(s,c,faction,visibleCities.has(c.id),scope));
- const armies=s.armies.filter(a=>armyVisible(s,a,faction,sources)).map(a=>a.faction===faction?a:armyObservation(s,a));
+ const armies=observedArmies(s,faction);
  const idle=s.campaign.idle.filter(o=>o.faction===faction||!o.unit.mission&&!o.destination&&!o.retreating&&visibleCities.has(o.location));
  const ownIds=new Set([...s.cities.filter(c=>c.owner===faction).flatMap(c=>c.units),...s.armies.filter(a=>a.faction===faction).flatMap(a=>a.units),...s.campaign.idle.filter(o=>o.faction===faction).map(o=>o.unit)].map(u=>u.id));
  // Officer details are live sight, never a dated personnel report. Hidden city
@@ -200,7 +256,9 @@ export function intelligenceWorld(s,faction=playerFaction(s)){
   personnelEvents:s.campaign.personnelEvents.filter(e=>ownIds.has(e.officerId)),ai:s.campaign.ai?{...s.campaign.ai,factions:{},plans:[],supports:[],decisions:[]}:undefined,
   domestic:{...s.campaign.domestic,loyalty:Object.fromEntries(Object.entries(s.campaign.domestic.loyalty).filter(([id])=>knownLoyaltyIds.has(id))),priorities:{[faction]:s.campaign.domestic.priorities[faction]},orders:s.campaign.domestic.orders.filter(q=>q.faction===faction),assignments:s.campaign.domestic.assignments.filter(a=>ownIds.has(a.officerId)),people:s.campaign.domestic.people.filter(p=>p.fate&&(p.fate.originalFaction===faction||p.fate.captor===faction))},
   activity:projectedActivity};
- const result={...s,cities,armies,campaign,logs:record?.chronicle||[]};result[perspective]=faction;result[origin]=s;inheritRoadQueries(s,result);scope?.views.set(faction,result);return result;
+ if(faction!==s.campaign.playerFaction)delete campaign.openingScoutLesson;
+ const result={...s,cities,armies,campaign,logs:record?.chronicle||[]};result[perspective]=faction;result[origin]=s;
+ inheritRoadQueries(s,result);inheritMetropolitanTopology(s,result);scope?.views.set(faction,result);return result;
 }
 export function fogMarkup(s,id='world-fog',project=null){
  if(!visionEnabled(s))return '';
@@ -213,10 +271,45 @@ export function watchtowerObservations(s,faction=playerFaction(s)){
  for(const c of base.cities){const tower=regionalWatchtower(c);if(tower&&(c.owner===faction||visible(tower)))result.set(c.id,{day:base.campaign.day,data:tower});}
  return [...result.values()].map(r=>({...r,visible:base.cities.find(c=>c.id===r.data.cityId)?.owner===faction||visible(r.data)}));
 }
+export function validObservedArmyId(s,id){
+ if(typeof id!=='string')return false;
+ const serial=Number(id.slice(1));
+ return Number.isSafeInteger(serial)&&serial>0&&id==='a'+serial&&serial<s.nextId;
+}
+export function validCityArmyReport(s,data){
+ const rows=data.observedArmies;
+ if(!Array.isArray(rows))return false;
+ const seen=new Set();
+ for(const row of rows){
+  if(!row||!validObservedArmyId(s,row.id)||seen.has(row.id)||Object.keys(row).length!==4)return false;
+  if(!Number.isSafeInteger(row.units)||row.units<=0||!Number.isSafeInteger(row.troops)||row.troops<0||
+     !Number.isSafeInteger(row.wounded)||row.wounded<0)return false;
+  seen.add(row.id);
+ }
+ return true;
+}
+export function validArmyReport(s,observer,id,report){
+ const data=report?.data;
+ if(!validObservedArmyId(s,id)||data?.id!==id||typeof data.faction!=='string'||data.faction===observer||
+    !(data.faction==='neutral'||Object.hasOwn(s.campaign.vision.factions,data.faction)))return false;
+ if(!Number.isSafeInteger(report.day)||report.day<1||!Number.isSafeInteger(report.receivedDay)||
+    report.receivedDay<report.day||report.receivedDay>s.campaign.day)return false;
+ if(!Array.isArray(data.route)||data.route.length||data.target!==null||data.supplyLine!==null||
+    !mapNode(s,data.location)||typeof data.name!=='string')return false;
+ const travel=data.travel;
+ if(travel!=null){
+  const road=travel.road??'main';
+  if(travel.from!==data.location||!Object.hasOwn(MOVEMENT_RULES.roadVariants,road)||!Number.isFinite(roadCost(s,travel.from,travel.to,road)))return false;
+  if(!Number.isFinite(travel.progress)||travel.progress<0||travel.progress>roadDistance(s,travel.from,travel.to))return false;
+ }
+ return Array.isArray(data.units)&&data.units.every(u=>typeof u?.id==='string'&&
+  (Object.hasOwn(OFFICER_BY_ID,u.id)||validGeneratedOfficer(u))&&Number.isFinite(u.troops)&&u.troops>=0);
+}
 export function validateVision(s){
  const v=s.campaign.vision,fail=x=>{if(!x)throw Error('战争迷雾情报存档无效');};
  fail(v?.version===3&&v.explored==='national'&&v.factions&&typeof v.factions==='object'&&!Array.isArray(v.factions));
  fail(Object.keys(v.factions).length>0&&Object.keys(v.factions).length<=Object.keys(FACTIONS).length);
+ fail(s.cities.every(c=>c.observedArmies===undefined&&c.observedOwner===undefined));
  for(const [f,r]of Object.entries(v.factions)){
   fail(r.towers&&typeof r.towers==='object'&&!Array.isArray(r.towers)&&Object.keys(r.towers).length<=s.cities.length);
   for(const [id,t]of Object.entries(r.towers||{})){
@@ -225,13 +318,17 @@ export function validateVision(s){
   }
   fail(Object.hasOwn(FACTIONS,f)&&r&&r.cities&&Object.keys(r.cities).length===s.cities.length&&Array.isArray(r.battles)&&new Set(r.battles).size===r.battles.length&&r.battles.length<=1100&&r.battles.every(id=>s.campaign.battles.some(b=>b.id===id)||s.campaign.archive?.some(b=>b.id===id))&&Array.isArray(r.chronicle)&&r.chronicle.length<=300);
   for(const c of s.cities){const i=r.cities[c.id];fail(i&&(i.owner==='neutral'||Object.hasOwn(FACTIONS,i.owner))&&(i.day===null?i.data===null:Number.isSafeInteger(i.day)&&i.day>=1&&i.day<=s.campaign.day&&i.data?.id===c.id&&i.data.owner===i.owner));
+   if(i.data?.pendingArmyGrain!==undefined)fail(Number.isSafeInteger(i.data.pendingArmyGrain)&&i.data.pendingArmyGrain>=0&&Number.isSafeInteger(i.data.grain+i.data.pendingArmyGrain));
+   if(i.data?.observedOwner!==undefined)fail(i.data.observedOwner===f&&i.owner!==f);
+   if(i.data)fail(validCityArmyReport(s,i.data));
    if(i.data){const d=i.data;fail(d.x===c.x&&d.y===c.y&&Number.isSafeInteger(d.wounded)&&d.wounded>=0&&Array.isArray(d.units)&&d.units.length<=Object.keys(OFFICER_BY_ID).length&&d.units.every(u=>Object.hasOwn(OFFICER_BY_ID,u.id)&&Number.isFinite(u.troops)&&u.troops>=0&&!u.mission));for(const k of ['gold','grain','manpower','walls','granary','farm','commerce','barracks'])fail(Number.isFinite(d[k])&&d[k]>=0);}
   }
   fail(Array.isArray(r.scouted)&&r.scouted.length<=10000&&Number.isSafeInteger(r.nextSightId)&&r.nextSightId>=1&&new Set(r.scouted.map(v=>v.id)).size===r.scouted.length);
   for(const sight of r.scouted)fail(Number.isSafeInteger(sight.id)&&sight.id>=1&&sight.id<r.nextSightId&&Object.hasOwn(OFFICER_BY_ID,sight.officerId)&&Number.isFinite(sight.x)&&Number.isFinite(sight.y)&&Number.isSafeInteger(sight.seenDay)&&sight.seenDay>=1&&sight.seenDay<=s.campaign.day&&Number.isSafeInteger(sight.expiresDay)&&sight.expiresDay>sight.seenDay&&sight.expiresDay<=s.campaign.day+MOVEMENT_RULES.scouting.baseMaximumDays+MOVEMENT_RULES.scouting.intellectExtension&&mapNode(s,sight.location)&&(!sight.travel||Number.isFinite(roadCost(s,sight.travel.from,sight.travel.to))&&sight.travel.from===sight.location&&Number.isFinite(sight.travel.progress)&&sight.travel.progress>=0&&sight.travel.progress<=roadDistance(s,sight.travel.from,sight.travel.to)));
-  fail(r.armies&&typeof r.armies==='object'&&!Array.isArray(r.armies)&&Object.keys(r.armies).length<=200);
-  for(const [id,i]of Object.entries(r.armies))fail(/^a\d+$/.test(id)&&Number.isSafeInteger(i.day)&&i.day>=1&&i.day<=s.campaign.day&&Number.isSafeInteger(i.receivedDay)&&i.receivedDay>=i.day&&i.receivedDay<=s.campaign.day&&i.data?.id===id&&(i.data.faction==='neutral'||Object.hasOwn(FACTIONS,i.data.faction))&&Array.isArray(i.data.units)&&i.data.units.every(u=>(Object.hasOwn(OFFICER_BY_ID,u.id)||validGeneratedOfficer(u))&&Number.isFinite(u.troops)&&u.troops>=0)&&i.data.route?.length===0&&i.data.target===null&&i.data.supplyLine===null);
+  fail(r.armies&&typeof r.armies==='object'&&!Array.isArray(r.armies)&&Object.keys(r.armies).length<=armyReportLimit);
+  for(const [id,report]of Object.entries(r.armies))fail(validArmyReport(s,f,id,report));
   fail(r.chronicle.every(l=>Number.isSafeInteger(l.turn)&&l.turn>=1&&typeof l.type==='string'&&typeof l.text==='string'&&l.text.length<2000&&(l.day===undefined||Number.isSafeInteger(l.day)&&l.day>=1&&l.day<=s.campaign.day)&&(l.routineMerit===undefined||typeof l.routineMerit==='boolean')));
  }
  fail(s.cities.every(c=>c.owner==='neutral'||Object.hasOwn(v.factions,c.owner)));
+
 }

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from './helpers/auto-domestic-campaign.mjs';
-import {DIRECTIONS,assignDomestic,assignmentFor,cancelDomestic,removeDomesticOrder,beginDomesticTurn,finishDomesticDay,ACTIONS,reconcileDomestic} from '../domestic.mjs';
+import {DIRECTIONS,assignDomestic,assignmentFor,cancelDomestic,beginDomesticTurn,finishDomesticDay,ACTIONS,reconcileDomestic} from '../domestic.mjs';
 import {domesticStaffing,domesticStaffingLimit,expandDomesticStaffing} from '../domestic-staffing.mjs';
-import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {cancelPlayerOrder,requestStrategicOrder} from '../strategic-orders.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityDomesticMarkup} from '../strategic-view.mjs';
 import {newCommand,commandCanAdvance} from '../strategic-command.mjs';
@@ -65,7 +65,7 @@ test('cancelled and replaced waiting changes release only their target reservati
  assert.ok(requestStrategicOrder(s,{kind:'assign',cityId:c.id,direction:'commerce',officerIds:[id]},'after').queued);
  assert.ok(requestStrategicOrder(s,{kind:'assign',cityId:c.id,direction:'agriculture',officerIds:[id]},'after').queued);
  assert.equal(domesticStaffing(s,c.id,'commerce').remaining,1);assert.equal(domesticStaffing(s,c.id,'agriculture').reserved,1);
- removeDomesticOrder(s,s.campaign.domestic.orders[0].id);assert.equal(domesticStaffing(s,c.id,'agriculture').reserved,0);assert.ok(assignmentFor(s,id).action);restore(s);
+ assert.equal(cancelPlayerOrder(s,s.campaign.domestic.orders[0].id),true);assert.equal(domesticStaffing(s,c.id,'agriculture').reserved,0);assert.ok(assignmentFor(s,id).action);restore(s);
 });
 
 test('completed facility and technology milestones expand all directions independently up to ten',()=>{
@@ -131,7 +131,9 @@ test('picker shows total occupancy once while checked officers remain removable 
 test('direction detail shows real portraits, work, traits, reservations and vacancies without changing saves',()=>{
  const s=newCampaign(7),c=s.cities.find(c=>c.id==='xuchang'),id='person-255';assert.equal(assignDomestic(s,c.id,'commerce',id),null);beginDomesticTurn(s);
  const before=serializeCampaign(s),html=domesticDirectionMarkup(s,c.id,'commerce'),upper=cityDomesticMarkup(s,c.id);
- assert.match(html,new RegExp('data-art-portrait="'+id+'"'));assert.match(html,new RegExp('data-domestic-officer="'+id+'"'));assert.match(html,/相关特性/);assert.match(html,new RegExp(actionNameForTest(s,id)));
+ assert.match(html,new RegExp('data-art-portrait="'+id+'"'));assert.match(html,new RegExp('data-domestic-officer="'+id+'"'));
+ assert.match(html,/class="domestic-slot-traits"><button[^>]*data-action="ability-reference"[^>]*data-kind="trait"[^>]*data-id="taxOrder"[^>]*>理税<\/button>/);
+ assert.match(html,new RegExp(actionNameForTest(s,id)));
  assert.equal((html.match(/data-domestic-slot=/g)||[]).length,3);assert.equal((html.match(/class="domestic-slot empty"/g)||[]).length,2);
  assert.doesNotMatch(upper,/data-art-portrait=|data-action="domestic-dismiss"|domestic-slot-work|domestic-proposals|domestic-auto-approve/);assert.equal(serializeCampaign(s),before);
  const busy=busyFixture(),ids=cityPersonnel(busy.s,busy.c.id).map(o=>o.unit.id).filter(x=>x!==busy.id);appoint(busy.s,busy.c,'commerce',ids.slice(0,2));

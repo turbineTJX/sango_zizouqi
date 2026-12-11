@@ -2,12 +2,42 @@ import {scoutAssignment} from './scouting-state.mjs';
 import {outcomeReportMarkup} from './reward-presentation.mjs';
 import {METRIC_ICONS} from './map-metrics.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
-import {DIRECTIONS} from './domestic-designs.mjs';
+import {ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
+import {buildingDurability,buildingUnitHp} from './building-durability.mjs';
+import {constructionSiteAvailable,projectSiteId} from './metropolitan-areas.mjs';
+import {intelligenceWorld} from './strategic-vision.mjs';
+import {remainingDaysText} from './number-rules.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {importantActivityNode,pendingActivityReports,acknowledgeActivityReports} from './activity-nodes.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function constructionProjectStatus(s,c){
+ const p=c.project,siteId=projectSiteId(c),{hp,maxHp}=buildingDurability(c,p.key,siteId);
+ const startHp=p.mode==='build'?Math.max(0,maxHp-buildingUnitHp(p.key)):p.startedHp??p.meritOriginHp??0;
+ const required=Math.max(0,maxHp-startHp),completed=Math.min(required,Math.max(0,hp-startHp));
+ const progress=required?completed/required:0;
+ const label=p.mode==='repair'?'修复中':'施工中';
+ const status={hp,maxHp,completed,required,progress,paused:false,label,terms:'',next:''};
+ if(c.owner!==playerFaction(s))return {...status,label:'在建工程'};
+ const known=intelligenceWorld(s),source=known.cities.find(t=>t.id===c.id),site=known.cities.find(t=>t.id===siteId);
+ const suspended=c.domestic?.suspended;
+ const work=suspended||known.campaign.domestic.assignments.find(a=>a.cityId===c.id&&a.action?.id===p.actionId)?.action;
+ const waiting=!!suspended||p.domestic&&p.actionId===null;
+ const direction=DIRECTIONS[ACTIONS[work?.key]?.direction];
+ const siege=known.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===c.id);
+ let reason='';
+ if(site&&site.owner!==c.owner)reason='工地未在己方控制';
+ else if(siege)reason=c.name+'被围';
+ else if(!constructionSiteAvailable(known,source,siteId))reason='工地或道路受阻';
+ else if(waiting)reason='待'+(direction||'')+'负责人接续';
+ else if(work?.paused)reason='上次施工受阻，等待复工';
+ if(reason){status.paused=true;status.label='停工 · '+reason;}
+ if(work)status.terms='已付 '+work.cost+' 金 · 余 '+remainingDaysText(work.remaining)+' 个工作日';
+ if(waiting&&direction)status.next=c.name+'空闲的'+direction+'负责人可接续，无需再付费';
+ else if(status.paused&&work)status.next='恢复施工条件后由原负责人接续，无需再付费';
+ return status;
+}
 export function cityStaffStatus(s,c){
  const people=cityPersonnel(s,c.id).filter(o=>o.faction===c.owner&&!o.unit.mission),ids=new Set(people.map(o=>o.unit.id));
  const assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&ids.has(a.officerId));

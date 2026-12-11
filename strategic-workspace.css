@@ -522,3 +522,103 @@ body:has(.strategy-map-first){overflow:hidden}
 .bandit-officer-heading{display:inline-flex;align-items:center;gap:10px;vertical-align:middle;max-width:calc(100% - 20px)}
 .bandit-officer-heading .workbench-portrait{flex:none}
 .map-command-screen :is([data-command-scout],[data-command-army],[data-command-transport],[data-command-battle],[data-command-bandit]),.map-command-screen :is([data-command-scout],[data-command-army],[data-command-transport],[data-command-battle],[data-command-bandit]) *{pointer-events:none!important}
+
+/* Keep the daily orders in one narrow column. The document-like header and
+   map controls dock to the edges, leaving the middle of the atlas available. */
+.strategy-map-first { --map-margin: 18px; --order-width: 100px; --ruler-height: 86px; }
+.strategy-map-first .national-map-stage,.strategy-map-first .national-map-stage>.national-world { background: var(--ui-canvas-fill); }
+.strategy-map-first .sovereign-hud {
+  inset: var(--map-margin) auto auto var(--map-margin);
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  width: max-content; max-width: 40%; height: var(--ruler-height); min-height: 0;
+  gap: var(--ui-space-4); padding: 0 var(--ui-space-4) 0 0;
+}
+.strategy-map-first .sovereign-portrait { position: relative; inset: auto; width: 66px; height: 100%; font-size: 42px; }
+.strategy-map-first .sovereign-identity { min-width: 0; }
+.strategy-map-first .sovereign-identity small { font: var(--ui-weight-body) var(--ui-text-sm)/1.4 var(--ui-font-body); letter-spacing: .04em; }
+.strategy-map-first .sovereign-identity h1 { margin: 3px 0 0; font: var(--ui-weight-title) var(--ui-text-page)/1.3 var(--ui-font-display); letter-spacing: .1em; }
+.strategy-map-first .sovereign-resources { display: grid; gap: 5px; padding-inline-start: var(--ui-space-3); }
+.strategy-map-first .sovereign-resources>span { display: grid; grid-template-columns: 16px auto 1fr; align-items: center; column-gap: 6px; white-space: nowrap; font-size: var(--ui-text-xs); }
+.strategy-map-first .sovereign-resources .icon { width: 16px; height: 16px; }
+.strategy-map-first .sovereign-resources b { margin: 0; font: var(--ui-weight-strong) var(--ui-text-base)/1.4 var(--ui-font-body); text-align: end; font-variant-numeric: tabular-nums; }
+.strategy-map-first .world-turn { top: calc(var(--map-margin) + var(--ruler-height) + 10px); left: var(--map-margin); width: var(--order-width); padding: 2px; }
+.strategy-map-first .turn-seal { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; gap: var(--ui-space-2); border-radius: 0; font: var(--ui-weight-title) var(--ui-text-section)/1 var(--ui-font-title); }
+.strategy-map-first .turn-seal::before { content: ""; width: 10px; height: 12px; background: currentColor; clip-path: polygon(0 0,100% 50%,0 100%); }
+.strategy-map-first .turn-seal[data-running=true]::before { clip-path: none; background: linear-gradient(to right,currentColor 36%,transparent 36% 64%,currentColor 64%); }
+.strategy-map-first .world-commands {
+  inset: calc(var(--map-margin) + var(--ruler-height) + 66px) auto auto var(--map-margin);
+  width: var(--order-width); padding: 2px 6px; gap: 0;
+}
+.strategy-map-first .world-commands button:nth-child(n) { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 0 7px; min-height: 42px; white-space: nowrap; font-size: var(--ui-text-base); }
+.strategy-map-first .world-commands button::after { content: ""; width: 6px; height: 6px; flex: none; border-block-start: 1px solid currentColor; border-inline-end: 1px solid currentColor; transform: rotate(45deg); opacity: .45; }
+.strategy-map-first .world-commands button:is(:hover,:focus-visible)::after { opacity: 1; }
+.strategy-map-first .world-toolbar { top: var(--map-margin); right: var(--map-margin); gap: 0; padding: 1px; }
+.strategy-map-first .world-toolbar button.toolbar-icon-button { min-height: 42px; min-width: 42px; width: 42px; height: 42px; padding: 10px; }
+.strategy-map-first .faction-navigation { top: calc(var(--map-margin) + 54px); right: var(--map-margin); }
+.strategy-map-first .faction-navigation button { padding: 6px 12px; font-size: var(--ui-text-sm); min-height: 46px; line-height: 1.45; }
+.strategy-map-first .faction-navigation button b { font: var(--ui-weight-label) var(--ui-text-xs)/1.5 var(--ui-font-body); font-variant-numeric: tabular-nums; margin-top: 1px; }
+.strategy-map-first .map-information, .strategy-page.strategy-map-first .national-map-tools {
+  top: auto; bottom: var(--map-margin); width: auto; max-width: none; padding: 2px; gap: 0;
+}
+.strategy-map-first .map-information { left: var(--map-margin); right: auto; }
+.strategy-page.strategy-map-first .national-map-tools { left: auto; right: var(--map-margin); }
+.strategy-map-first .national-map-tools>div:last-child { display: flex; flex-flow: row nowrap; gap: 0; }
+.strategy-map-first .map-information>details { border: 0; }
+.strategy-page.strategy-map-first .map-information>details>summary, .strategy-map-first .national-map-tools button { display: grid; place-items: center; min-width: 50px; min-height: 38px; padding: 4px 10px; font-size: var(--ui-text-sm); }
+.strategy-map-first .map-information .national-search,.strategy-map-first .map-information .national-legend>div { max-width: calc(100vw - 2 * var(--map-margin)); }
+
+.national-world .map-metropolises .map-metropolis .metropolis-label { fill: #f3e8ca; stroke: #7c725d; stroke-width: .75; stroke-opacity: .8; }
+.national-world .map-metropolises .map-metropolis .metropolis-name { font-weight: 700; fill: #3d382f; }
+.national-world .map-metropolises .map-metropolis .metropolis-halo { fill: #49483b; stroke: var(--force-color); stroke-width: 2; }
+.national-world .map-metropolises .map-metropolis:is(.selected,:hover,:focus-visible) .metropolis-label { fill: #3e4c40; stroke: #efdeb0; stroke-width: 1.5; }
+.national-world .map-metropolises .map-metropolis:is(.selected,:hover,:focus-visible) .metropolis-name { fill: #fff3d2; }
+.national-world .national-node:is(.selected,:focus-visible,:hover) .map-city-banner { stroke: #f2dd9e; stroke-width: 1.6; stroke-opacity: 1; }
+.national-world .map-locate-mark { fill: none; stroke: #493c2b; stroke-width: 5; stroke-linecap: square; pointer-events: none; }
+.national-world .map-locate-mark path:last-child { stroke: #f6e5a9; stroke-width: 2; }
+
+@media(max-width:1000px) {
+  .strategy-map-first { --map-margin: 12px; --ruler-height: 72px; --order-width: 86px; }
+  .strategy-map-first .sovereign-hud { gap: 10px; }
+  .strategy-map-first .sovereign-resources { display: none; }
+  .strategy-map-first .sovereign-portrait { width: 55px; }
+  .strategy-map-first .sovereign-identity h1 { font-size: var(--ui-text-title); }
+  .strategy-map-first .faction-navigation button { padding: 5px 8px; }
+}
+@media(max-width:700px) {
+  .strategy-map-first { --map-margin: 8px; --ruler-height: 76px; --order-width: 78px; }
+  .strategy-map-first .sovereign-hud { grid-template-columns: auto minmax(0,1fr); max-width: calc(100% - 152px); padding-right: 9px; gap: 8px; }
+  .strategy-map-first .sovereign-identity h1 { white-space: normal; font-size: var(--ui-text-title-compact); }
+  .strategy-map-first .sovereign-identity small { font-size: var(--ui-text-xs); }
+  .strategy-map-first .world-toolbar { grid-template-columns: repeat(3,42px); grid-auto-rows: 42px; }
+  .strategy-map-first .faction-navigation { top: 104px; }
+  .strategy-map-first .faction-navigation button { padding: 5px; font-size: var(--ui-text-xs); }
+  .strategy-map-first .faction-navigation button b { font-size: var(--ui-text-xs); }
+  .strategy-map-first .world-commands button:nth-child(n) { font-size: var(--ui-text-sm); padding-inline: 3px; }
+  .strategy-map-first .national-map-tools button,.strategy-page.strategy-map-first .map-information>details>summary { min-height: 42px; min-width: 43px; padding-inline: 6px; }
+}
+@media(orientation:landscape) and (max-height:580px) {
+  .strategy-map-first { --map-margin: 8px; --order-width: 82px; --ruler-height: 54px; }
+  .strategy-map-first .sovereign-hud { grid-template-columns: auto minmax(0,1fr); padding-right: 10px; gap: 9px; }
+  .strategy-map-first .sovereign-portrait { width: 44px; }
+  .strategy-map-first .sovereign-resources { display: none; }
+  .strategy-map-first .sovereign-identity h1 { font-size: var(--ui-text-title-compact); margin: 0; }
+  .strategy-map-first .sovereign-identity small { font-size: var(--ui-text-xs); }
+  .strategy-map-first .world-turn { top: calc(var(--map-margin) + var(--ruler-height) + 5px); }
+  .strategy-map-first .turn-seal { height: 38px; font-size: var(--ui-text-base); }
+  .strategy-map-first .world-commands { top: calc(var(--map-margin) + var(--ruler-height) + 53px); bottom: auto; max-height: calc(100dvh - var(--ruler-height) - 72px); overflow-y: auto; }
+  .strategy-map-first .world-commands button:nth-child(n) { min-height: 37px; font-size: var(--ui-text-sm); }
+  .strategy-map-first .world-toolbar { display: flex; }
+  .strategy-map-first .faction-navigation { top: 56px; }
+  .strategy-map-first .map-information { left: calc(2 * var(--map-margin) + var(--order-width)); }
+}
+.opening-scout-lesson {
+  position: absolute; z-index: 5; inset-inline-start: 50%; transform: translateX(-50%);
+  bottom: max(var(--ui-space-3), env(safe-area-inset-bottom));
+  display: grid; gap: var(--ui-space-1); max-width: min(410px, 80vw); width: max-content;
+  padding: var(--ui-space-2) var(--ui-space-3); color: var(--ui-text);
+  background: var(--ui-panel-fill); border: 1px solid var(--ui-edge); font-size: var(--ui-text-sm);
+}
+.opening-scout-lesson div { display: flex; gap: var(--ui-space-2); }
+@media (max-width: 680px) {
+  .opening-scout-lesson { bottom: 58px; }
+}

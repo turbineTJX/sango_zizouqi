@@ -3,15 +3,17 @@ import {actionIntent,ownershipError} from './action-authorization.mjs';
 import {chronicleError} from './chronicle.mjs';
 import {projectFactionTasks,validateTurnPlan} from './task-ledger.mjs';
 import {installWorld} from './planning-transaction.mjs';
+import {personnelDepartureError} from './frontline-garrison.mjs';
 const runtimes=new WeakMap(),proposals=new WeakMap();
 const fingerprint=s=>JSON.stringify(s);
 const stocks=s=>s.cities.map(c=>[c.id,c.gold,c.grain,c.manpower]);
 export function recordFactionMethod(s,method){const r=runtimes.get(s);if(r)r.methods.push(structuredClone(method));}
 const stockChanges=(s,before)=>s.cities.flatMap(c=>{const old=before.find(x=>x[0]===c.id);return ['gold','grain','manpower'].flatMap((key,k)=>old&&c[key]!==old[k+1]?[{cityId:c.id,key,delta:c[key]-old[k+1]}]:[]);});
 export function runCoordinatedAction(name,args,execute){
- const s=args[0],r=runtimes.get(s);if(!r)return execute();
+ const s=args[0],r=runtimes.get(s),departure=personnelDepartureError(name,args);
+ if(!r)return departure||execute();
  if(r.calls++>=32768)throw Error('势力规划超过确定性行动检查预算');
- const intent=actionIntent(name,args),error=ownershipError(s,intent);
+ const intent=actionIntent(name,args),error=departure||ownershipError(s,intent);
  if(error){r.rejected.push({module:r.stack.at(-1)||'root',...intent,reason:error});return ['assignDiplomat','applyMilitaryFlow'].includes(name)?{error}:error;}
  const before=stocks(s),sequence=r.nextAction++,parent=r.actionStack.at(-1)??null;
  r.actionStack.push(sequence);let result;

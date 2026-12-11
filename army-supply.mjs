@@ -1,14 +1,33 @@
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
+import {TRAIT_DESIGNS} from './data/design/traits.mjs';
+import {productiveBuildingLevel} from './metropolitan-areas.mjs';
 // The existing strategic hunger thresholds, shared by campaign supply and
 // standalone abstractions. This does not advance food or invent a supply route.
 export const hungerPenalty=army=>army.hunger>=3?.35:army.hunger>=1?.2:army.hunger>0?.1:0;
 // Actual settlement and read-only forecasts share dispatch and road limits.
-export const citySupplyCapacity=c=>240+c.granary*120;
+export const citySupplyCapacity=(c,s)=>240+productiveBuildingLevel(s,c,'granary')*120;
+export const depotDeliveryRate=(capacity,distance)=>Math.max(30,Math.floor(capacity/(1+distance/90)));
 // Grain is a whole-unit resource; round the combined daily ration up once.
 export const foodConsumption=(troops,wounded=0)=>Math.ceil(troops/100+wounded/200);
-// Baggage for a newly formed force scales with its actual ration consumers.
-// This is empty capacity; loading always withdraws real grain from its city.
-export const armySupplyCapacity=units=>units.reduce((n,u)=>n+Math.max(ECONOMY_RULES.capacity.minimumUnitGrain,foodConsumption(u.troops,u.wounded)*ECONOMY_RULES.capacity.armyFoodDays),0);
+// A wounded soldier consumes half of an active soldier's ration.
+export const rationStrength=units=>units.reduce((total,u)=>total+u.troops+(u.wounded||0)/2,0);
+// Round the whole army's daily ration exactly as dailyConsumption does.
+export const armySupplyCapacity=units=>foodConsumption(rationStrength(units))*ECONOMY_RULES.capacity.armyFoodDays;
+// Reorganization divides the baggage already present. Light-march groups must
+// also retain enough full-load capacity to restore their original equipment.
+export function baggagePortion(army,weight,totalWeight){
+ let supplyCapacity=Math.floor(army.supplyCapacity*weight/totalWeight),fullSupplyCapacity;
+ if(army.fullSupplyCapacity!==undefined){
+  const rate=TRAIT_DESIGNS.lightMarch.strategic.capacity;
+  fullSupplyCapacity=Math.floor(army.fullSupplyCapacity*weight/totalWeight);
+  // Each quarter-load boundary permits an exact split of both integer totals.
+  while(fullSupplyCapacity>0&&Math.floor(fullSupplyCapacity*rate)+Math.floor((army.fullSupplyCapacity-fullSupplyCapacity)*rate)<army.supplyCapacity)fullSupplyCapacity--;
+  supplyCapacity=Math.floor(fullSupplyCapacity*rate);
+ }
+ const desired=Math.floor(army.supply*weight/totalWeight);
+ const supply=Math.min(supplyCapacity,Math.max(desired,army.supply-(army.supplyCapacity-supplyCapacity)));
+ return {supply,supplyCapacity,...(fullSupplyCapacity===undefined?{}:{fullSupplyCapacity})};
+}
 export function supplyRoadKeys(a,link){
  const legs=link.path.slice(1).map((id,i)=>[link.path[i],id].sort().join(':')+':'+link.roads[i]);
  if(a.travel)legs.push([a.travel.from,a.travel.to].sort().join(':')+':'+(a.travel.road||'main'));

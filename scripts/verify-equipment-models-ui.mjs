@@ -1,3 +1,4 @@
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -28,12 +29,11 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)));});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});const errors=[],results=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(async()=>{
-  const save=sessionStorage.getItem('equipment-model-fixture');if(save)localStorage.setItem('sango-historical-battle-v1',save);
   const {BattleArt}=await import('/art-battle.mjs'),original=BattleArt.prototype.update;
   BattleArt.prototype.update=function(...args){window.equipmentArt=this;return original.apply(this,args);};
  });
  await page.goto('http://127.0.0.1:4253/#historical-battle');
- const load=async save=>{await page.evaluate(save=>sessionStorage.setItem('equipment-model-fixture',save),save);await page.goto('http://127.0.0.1:4253/#historical-battle');await page.reload();await page.locator('#battle-board').waitFor();await page.waitForFunction(()=>window.equipmentArt);};
+ const load=async save=>{await importSaveFixture(page,save);await page.reload();await page.locator('#battle-board').waitFor();await page.waitForFunction(()=>window.equipmentArt);};
  for(const type of ['ram','siege','tower'])for(const side of [0,1]){
   const label=type+(side?'-enemy':''),saves=fixture(type,side);await load(saves.base);const unit=page.locator('[data-unit="dun"]');assert.equal(await unit.getAttribute('data-combat-type'),'halberd');assert.equal(await unit.locator('[data-model-type]').count(),0);
   for(const stage of ['deploying','ready']){
@@ -52,4 +52,4 @@ try{
   results.push({type,side,deploying:true,ready:true,desktop:true,mobile:true,fallback:true,recovered:true});
  }
  assert.deepEqual(errors,[]);writeFileSync(out+'/summary.json',JSON.stringify({results,errors},null,2));console.log('PASS equipment model transitions, specific silhouettes, fallback, recovery and desktop/mobile');
-}catch(error){if(page){await page.screenshot({path:out+'/failure.png'});console.log((await page.locator('body').innerText()).slice(-1800));console.log(await page.evaluate(async()=>{const raw=sessionStorage.getItem('equipment-model-fixture'),saved=await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1');let validation;try{const {validateSave}=await import('./engine.mjs');validateSave(JSON.parse(raw));validation='valid';}catch(e){validation=e.message;}return {hash:location.hash,fixtureBytes:raw?.length,savedBytes:saved?.length,validation};}));}throw error;}finally{await browser?.close();server.kill();}
+}catch(error){if(page){await page.screenshot({path:out+'/failure.png'});console.log((await page.locator('body').innerText()).slice(-1800));console.log(await page.evaluate(async()=>{const saved=await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1');return {hash:location.hash,savedBytes:saved?.length};}));}throw error;}finally{await browser?.close();server.kill();}

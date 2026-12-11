@@ -177,18 +177,26 @@ test('a severe visible threat can produce land for peace while a quiet opening a
  const {s,assignment,other}=borderFixture();s.campaign.diplomacy.relations['cao:yuan']=0;setDiplomaticGoal(s,'peace',other);
  const peace=()=>diplomaticCandidates(s,assignment).find(c=>c.goal==='peace');
  assert.ok(peace());assert.ok(peace().clauses.every(c=>c.kind!=='city'));
- // Mobilize an actual foreign unit and reduce our own garrisons without
+ // Mobilize actual foreign units and reduce our own garrisons without
  // creating soldiers; the removed men remain in their original city stocks.
  for(const c of s.cities.filter(c=>c.owner==='cao'))for(const u of c.units){const keep=Math.min(u.troops,10);c.manpower+=u.troops-keep;u.troops=keep;}
- const foreign=s.cities.find(c=>c.owner===other&&c.units.some(u=>u.id!==factionLord(s,other)&&u.troops>0)),unit=foreign.units.find(u=>u.id!==factionLord(s,other)&&u.troops>0),army=fieldFromCity(s,foreign.id,{ids:[unit.id]});
- army.location=lordCity(s,'cao').id;observeFixtureCity(s,army.location,'cao',100);
+ const forces=s.cities.filter(c=>c.owner===other).flatMap(city=>city.units.filter(u=>u.id!==factionLord(s,other)&&u.troops>0).map(unit=>({city,unit}))).slice(0,2);
+ assert.deepEqual(forces.map(f=>f.unit.troops),[3800,2500]);
+ const mobilize=({city,unit})=>{
+  const army=fieldFromCity(s,city.id,{ids:[unit.id]});army.location=lordCity(s,'cao').id;
+  observeFixtureCity(s,army.location,'cao',100);return army;
+ };
+ const first=mobilize(forces[0]);
+ assert.ok(peace().clauses.every(c=>c.kind!=='city'),'one 3800-strong column does not cover the price of Ye');
+ const second=mobilize(forces[1]);
  const saved=serializeCampaign(s),proposal=peace();assert.ok(proposal?.clauses.some(c=>c.kind==='city'));assert.equal(serializeCampaign(s),saved);
  const assessment=evaluateDiplomaticProposal(s,{...proposal,factions:['cao',other]},'cao');assert.ok(assessment.approve);
- army.location=foreign.id;s.campaign.vision.factions.cao.scouted=[];updateVision(s);
- assert.ok(!intelligenceWorld(s,'cao').armies.some(a=>a.id===army.id));assert.ok(peace().clauses.every(c=>c.kind!=='city'));
- army.location=lordCity(s,'cao').id;observeFixtureCity(s,army.location,'cao',100);
+ const armies=[first,second];armies.forEach((army,i)=>{army.location=forces[i].city.id;});
+ s.campaign.vision.factions.cao.scouted=[];updateVision(s);
+ assert.ok(!intelligenceWorld(s,'cao').armies.some(a=>armies.some(army=>army.id===a.id)));assert.ok(peace().clauses.every(c=>c.kind!=='city'));
+ for(const army of armies)army.location=lordCity(s,'cao').id;observeFixtureCity(s,first.location,'cao',100);
  s.campaign.diplomacy.wars['cao:yuan'].active=false;assert.equal(peace(),undefined);
- s.campaign.diplomacy.wars['cao:yuan'].active=true;army.faction='neutral';assert.ok(peace().clauses.every(c=>c.kind!=='city'));
+ s.campaign.diplomacy.wars['cao:yuan'].active=true;for(const army of armies)army.faction='neutral';assert.ok(peace().clauses.every(c=>c.kind!=='city'));
 });
 
 test('city transactions use value and compensation rather than a hard friendship threshold',()=>{

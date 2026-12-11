@@ -24,6 +24,19 @@ test('a preview with changed center sizes falls back to its own metropolitan cal
  for(const c of view.cities)assert.equal(metropolitanCenter(view,c).id,metropolitanCenter(plain,plain.cities.find(n=>n.id===c.id)).id);
 });
 
+test('projected sites follow their own kind and replacement road lengths',()=>{
+ const town=(id,x,citySize)=>({id,x,y:0,kind:'city',citySize});
+ const s={cities:[town('east',2,'large'),town('west',0,'large'),town('site',1,'small')],junctions:[],
+  roads:[['east','site'],['west','site']],roadSegments:{'east:site':{distance:1},'site:west':{distance:3}}};
+ const site=s.cities[2];
+ assert.equal(metropolitanCenter(s,site).id,'east');
+ const view=inheritMetropolitanTopology(s,{...s,cities:s.cities.map(c=>c===site?{...c,kind:'camp'}:c)});
+ assert.deepEqual(metropolitanMembers(view,view.cities[0]).map(c=>c.id),['east']);
+ s.roadSegments={...s.roadSegments,'east:site':{distance:5}};
+ assert.equal(metropolitanCenter(s,site).id,'west');
+ assert.equal(metropolitanCenter(view,view.cities[2]).id,'east');
+});
+
 test('contact queries separate worlds and expire before a new blockade or exception',()=>{
  const s=newCampaign(217,'guandu-200'),enemy=fieldFromCity(s,'ye'),path=adjacentCityPath(s,'xuchang','chenliu');assert.ok(path);
  assert.equal(withReadQueries(()=>localContact(s,'xuchang','chenliu')),true);

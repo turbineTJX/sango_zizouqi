@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BattleEffects } from '../battle-effects.mjs';
+import {unitCastAction} from '../battle-cast-animation.mjs';
+import {observedUnitAction} from '../battle-presentation.mjs';
+import {battleUnitSummary} from '../battle-info.mjs';
 import { TACTICS_BOOK } from '../tactics.mjs';
 import {createScenario} from './helpers/scenarios.mjs';
 import {lockDeployment,issueCommand,COMMAND_RESOURCE} from '../engine.mjs';
@@ -25,9 +28,37 @@ function scene(t, reduced = false) {
   return { fx, feed, canvas, disconnected: () => disconnected };
 }
 function event(phase = 'impact') {
-  return { from:'liao', to:'shao', damage:phase === 'cast' ? 0 : 315, skill:true, phase, visual:'charge', troop:'cavalry', side:0, name:'张辽', label:'八百破阵', fromX:4, fromY:3, x:5, y:3 };
+  return { from:'liao', to:'shao', damage:phase==='cast'?0:315, skill:true, phase, visual:'charge', troop:'cavalry', side:0, name:'张辽', label:'八百破阵', fromX:4, fromY:3, x:5, y:3 };
 }
 function battle(e = event()) { return { id:'test', tick:1, sides:[{units:[]},{units:[]}], effects:[e] }; }
+
+test('a missed locked area labels the ground and never targets the departed or hidden original unit',t=>{
+ const {fx}=scene(t);fx.result={textContent:'',disabled:true};
+ const b=createScenario('custom-battle',521).battle;lockDeployment(b);
+ const source=b.sides[0].units.find(u=>u.status==='active'),original=b.sides[1].units.find(u=>u.status==='active');
+ const area={kind:'burst',cells:[{x:6,y:3}]},label='神火燎原';
+ const entry={...event(),from:source.id,name:source.name,to:original.id,label,visual:'fire',damage:0,x:6,y:3,missed:true,tacticGeometry:area};
+ fx.update(b,{paused:true,speed:1});
+ for(const text of ['落空','蓄势中断']){
+  b.tick++;original.statuses.stealth={until:b.tick+2};b.effects=[{...entry,text}];
+  const before=structuredClone(b.effects);fx.update(b,{paused:false,speed:1});
+  const e=fx.items.findLast(v=>v.tick===b.tick&&v.label===label),action=fx.actions.find(a=>a.events.includes(e));
+  assert.equal(action.major,false);assert.equal(e.to,null);assert.equal(e.targetName,'锁定区域');
+  assert.equal(!!unitCastAction([action],source.id),text==='落空');
+  assert.deepEqual(observedUnitAction(b,source),{text:label+' · '+text});
+  assert.ok(!battleUnitSummary(b,source).some(([key])=>key==='最近作用对象'));
+  fx.showResult([e]);assert.ok(fx.result.textContent.includes('锁定区域：'+text));assert.ok(!fx.result.textContent.includes(original.name));
+  const labels=[];fx.label=(...args)=>labels.push(args);fx.bodyAnchors=()=>assert.fail('no unit receives a missed impact');
+  fx.drawLocalSkill(e,.7,{x:20,y:30},{x:70,y:90},10);
+  assert.equal(labels[0][0],text);assert.equal(labels[0][1],text==='落空'?70:20);
+  assert.deepEqual(b.effects,before);
+ }
+ // A hidden enemy whose cast was interrupted gives away neither its name nor its original cell.
+ b.tick++;original.statuses.stealth={until:b.tick+2};
+ b.effects=[{...entry,side:1,from:original.id,to:source.id,name:original.name,text:'蓄势中断'}];
+ fx.update(b,{paused:false,speed:1});
+ assert.ok(!fx.items.some(e=>e.from===original.id&&e.tick===b.tick));
+});
 
 test('transition audio shares the fatal impact and pause; local transitions do not stop the whole battle',t=>{
  const {fx}=scene(t),u={id:'shao',side:1,name:'袁绍',type:'spear',x:5,y:3,status:'active',hp:315,maxHp:315,statuses:{}};
@@ -128,7 +159,7 @@ test('multi-target terrain modifiers share one readable cast announcement',t=>{
   assert.match(feed.children[0].children[2].textContent,/林地：伤害 \+30%.*水面：伤害 −40%/);
 });
 
-test('legacy windup events never display a preparation animation or log row',t=>{
+test('a windup waits for impact before its animation and log row',t=>{
   const {fx,feed}=scene(t),b=battle(event('cast'));
   fx.update(b,{paused:true,speed:1});
   assert.equal(fx.items.length,0);assert.equal(feed.children.length,0);
@@ -136,6 +167,7 @@ test('legacy windup events never display a preparation animation or log row',t=>
   assert.equal(fx.items.length,1);assert.equal(feed.children.length,1);
   assert.equal(feed.children[0].children[0].textContent,'施放');
 });
+
 test('pause freezes effect time and speed/focus redraws never duplicate effects', t => {
   const {fx,feed,canvas} = scene(t), b = battle(event());
   fx.update(b,{paused:true,speed:1}); fx.draw(100); fx.draw(200);

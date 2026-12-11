@@ -1,5 +1,5 @@
 import {mapNode,mapNodes} from './map-node-data.mjs';
-export {mapNode,mapNodes} from './map-node-data.mjs';
+export {mapNode,mapNodes,nodeKindName} from './map-node-data.mjs';
 import {ROAD_NETWORK_DESIGN as DESIGN} from './data/design/road-network.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {NATIONAL_ROAD_DESIGNS} from './data/design/roads.mjs';
@@ -12,8 +12,7 @@ import {UNPLACED_ROAD_LINKS} from './data/design/road-link-policy.mjs';
 export const edgeKey=(a,b)=>typeof a==='string'&&typeof b==='string'?(a<b?a+':'+b:b+':'+a):[a,b].sort().join(':');
 export const roadSegment=(s,a,b)=>s.roadSegments?.[edgeKey(a,b)];
 // All non-city locations share node rules; their kind selects the battlefield.
-export const isJunction=(s,id)=>!!s.junctions?.some(n=>n.id===id);
-export const nodeKindName=n=>({port:'港口',gate:'关卡',junction:'府'}[n?.kind]||'城市');
+export const isJunction=(s,id)=>pathScope(s)?.junctions.has(id)??!!s.junctions?.some(n=>n.id===id);
 const cityRoadCache=new WeakMap();
 const pathQueryScopes=new WeakMap();
 const queryOrigins=new WeakMap();
@@ -58,7 +57,7 @@ export function adjacentCityPath(s,a,b){
   scope?.paths.set(key,null);
   return null;
 }
-export const junctionBlocked=(s,id,faction)=>isJunction(s,id)&&s.armies.some(a=>!a.disbanded&&factionsHostile(s,a.faction,faction)&&!a.travel&&a.location===id&&a.units.some(u=>u.troops>0));
+export const junctionBlocked=(s,id,faction)=>isJunction(s,id)&&s.armies.some(a=>!a.disbanded&&!a.travel&&a.location===id&&factionsHostile(s,a.faction,faction)&&a.units.some(u=>u.troops>0));
 
 // Nodes have no independent economy; metropolitan construction is saved by cities.
 // The neutral label is solely for shared map labels; they never enter cities[].

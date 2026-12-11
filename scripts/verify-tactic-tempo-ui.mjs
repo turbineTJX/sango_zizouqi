@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -14,7 +15,7 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(data=>{if(!localStorage.getItem('sango-historical-battle-v1'))localStorage.setItem('sango-historical-battle-v1',JSON.stringify(data));},state);
+ await addSaveFixture(page, (data, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(data));},state);
  await page.goto('http://127.0.0.1:4313/#historical-battle');
  await page.locator('[data-action="loadout"]').first().click();
  await page.locator('#loadout-unit').selectOption('person-396');

@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -25,7 +26,7 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  for(const [name,width,height]of [['desktop',1440,900],['landscape',844,390]].filter(([name])=>!process.env.MAP_SELECTION_LAYOUT||process.env.MAP_SELECTION_LAYOUT===name)){
   const context=await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion:'reduce'});
-  await context.addInitScript(raw=>{localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));},raw);
+  await addSaveFixture(context, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));},raw);
   page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();await page.evaluate(()=>document.fonts.ready);
   const card=page.locator('.map-selection-card'),saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),before=await saved();
@@ -47,7 +48,7 @@ try{
   const readFields=locator=>locator.locator('dl>div').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('dt')?.textContent,row.querySelector('dd')?.textContent])));
   const cityFields=await readFields(card);for(const [key,value]of Object.entries(expectedCity))assert.equal(cityFields[key],value);
   const clipped=await card.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.map-object-stats dd,.city-command-grid button')].filter(n=>{const b=n.getBoundingClientRect();return b.bottom>r.bottom||b.right>r.right||n.scrollWidth>n.clientWidth+1;}).map(n=>n.textContent);});assert.deepEqual(clipped,[],'important city quantities and commands remain visible');
-  await locate(node.id);await inspect('node',node.id);assert.match(await card.innerText(),/隶属许昌/);
+  await locate(node.id);await inspect('node',node.id);assert.match(await card.innerText(),/隶属陈留/);
   await card.locator('[data-action="map-object-close"]').click();
   const legion=page.locator(`.national-world [data-campaign-army="${army.id}"] [data-map-army-card]`);
   await legion.hover();assert.equal(await card.count(),0);assert.equal(await page.locator('.army-hover-card').count(),0);

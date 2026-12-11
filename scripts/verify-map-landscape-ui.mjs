@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
@@ -24,8 +25,8 @@ try{
  for(const [name,viewport]of [['desktop',{width:1440,height:1000}],['mobile',{width:844,height:390}],['portrait',{width:390,height:844}]]){
   if(process.argv.includes('--desktop-only')&&name!=='desktop')continue;
   page=await browser.newPage({viewport,reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(raw=>{
-   localStorage.setItem('sango-sovereign-v2',raw);
+  await addSaveFixture(page, (raw, seedSave)=>{
+   seedSave('sango-sovereign-v2',raw);
    localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
   },serializeCampaign(newCampaign(81,'guandu-200')));
   await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();

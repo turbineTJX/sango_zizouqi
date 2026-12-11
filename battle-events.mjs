@@ -22,7 +22,7 @@ export function applyBattleEvents(b){
  for(const [index,e] of (b.battleEvents||[]).entries()){
   if(b.tick<e.tick)continue;
   const d=BATTLE_EVENTS[e.kind],first=e.triggeredAt===null,until=e.tick+e.duration+1;
-  if(first){e.triggeredAt=b.tick;appendBattleLog(b,`${e.side?'敌军':'我军'} · ${d.name}事件触发，${d.description}`);}
+  if(first){e.triggeredAt=b.tick;appendBattleLog(b,`${e.side?'敌军':'我军'} · ${d.name}事件触发，${d.description}`,'event',e.side,'event',`${e.side?'敌军':'我军'}遭遇${d.name}。`);}
   if(!first&&e.kind!=='supply-cut'||b.tick>=until)continue;
   for(const u of b.sides[e.side].units){
    if(u.hp<=0||u.withdrawing||u.arrivalConfirmed===false||!['active','reserve'].includes(u.status)||(u.arrivalTick??0)>b.tick||e.kind==='ambush'&&u.status!=='active')continue;

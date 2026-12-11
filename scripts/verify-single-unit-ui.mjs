@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -8,7 +9,7 @@ page.on('pageerror',e=>errors.push(e.message));
 const action=x=>page.locator(`[data-action="${x}"]`);
 await mkdir('outputs/single-unit-ui',{recursive:true});
 try{
- await page.addInitScript(save=>localStorage.setItem('sango-sovereign-v2',save),serializeCampaign(newCampaign(33,'guandu-200')));
+ await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(newCampaign(33,'guandu-200')));
  await page.goto((process.env.GAME_URL||'http://127.0.0.1:4173')+'/#strategy');
  await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();await page.locator('[data-action="map-quick-manage"][data-id="xuchang"]').click();
  await page.locator('.city-command-hub [data-task="draft"]').click();

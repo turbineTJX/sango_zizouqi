@@ -10,13 +10,14 @@ import {abilityButton} from './ability-reference.mjs';
 import {sortRows,sortHeader} from './list-sort.mjs';
 import {cityStaffStatus} from './domestic-feedback.mjs';
 import {CAMPAIGN_TIME} from './combat-rules.mjs';
+import {nodeKindName} from './map-node-data.mjs';
 import {treasureRecipient,grantTreasure} from './treasures.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const assignmentField=(id,label,value,{kind,direction='',disabled=false,selection=''}={})=>`<label class="strategy-field">${label}<button type="button" id="${id}" class="button secondary map-target-field" data-action="assignment-picker-open" data-kind="${kind}" data-selected="${esc(selection)}" data-direction="${direction}" aria-haspopup="dialog" ${disabled?'disabled':''}>${esc(value||'选择'+(kind.endsWith('officer')?'武将':kind.endsWith('target')?'终点':'城市'))}</button></label>`;
 export function assignmentCandidates(s,p){
  const own=playerFaction(s),roster=campaignOfficers(s);
  if(p.kind.endsWith('city'))return s.cities.filter(c=>c.owner===own).map(c=>({id:c.id,name:c.name,people:roster.filter(r=>r.location===c.id).length,idle:cityStaffStatus(s,c).idle.length,reason:''}));
- if(p.kind==='scout-target')return scoutCandidates(s,p.city,own,{reassign:true}).some(o=>o.unit.id===p.officer)?scoutTargets(s,p.city).map(n=>{const trip=scoutJourney(s,p.city,scoutRoute(s,p.city,n.id));return {id:n.id,name:n.name,kind:n.units?'城市':({port:'港口',gate:'关卡',junction:'路口'})[n.kind]||'据点',days:trip.days,gold:trip.gold,reason:''};}):[];
+ if(p.kind==='scout-target')return scoutCandidates(s,p.city,own,{reassign:true}).some(o=>o.unit.id===p.officer)?scoutTargets(s,p.city).map(n=>{const trip=scoutJourney(s,p.city,scoutRoute(s,p.city,n.id));return {id:n.id,name:n.name,kind:nodeKindName(n),days:trip.days,gold:trip.gold,reason:''};}):[];
  if(p.kind==='treasure-officer')return roster.map(r=>({...r,id:r.unit.id,name:r.unit.name,reason:!treasureRecipient(s,r.unit.id,own)?'随军锁定':grantTreasure(s,p.treasureId,r.unit.id,{checkOnly:true})||''}));
  const eligible=p.kind==='diplomacy-officer'?new Set(diplomaticOfficerCandidates(s,own,p.direction).map(o=>o.unit.id)):null;
  return roster.filter(r=>r.location===p.city).map(r=>{

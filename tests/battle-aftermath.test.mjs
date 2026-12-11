@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OFFICER_FATE_RULES as RULES} from '../data/design/officer-fate-rules.mjs';
 import {officerLossResult,cityCaptureContext,displaceCityOfficers,fateRoll} from '../officer-fates.mjs';
-import {settleCapturedWounded,validWoundedCapture,woundedCaptureMarkup} from '../battle-aftermath.mjs';
+import {settleCapturedWounded,validWoundedCapture,battleWoundCustody,restoreReportedWounds,woundedCaptureMarkup} from '../battle-aftermath.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
 import {makeOfficer,battleWounded} from '../engine.mjs';
 import {newCampaign,beginExecution,advanceCampaignStep,activeBattles,chooseEncounter,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
@@ -45,11 +45,33 @@ function woundFixture(winner=0){
 for(const winner of [0,1])test(`winner on side ${winner} transfers only actual new wounds, preserving preexisting wounds and total men`,()=>{
  const {s,r,target,donor}=woundFixture(winner),before=target.wounded+donor.wounded;
  const receipt=settleCapturedWounded(s,r);assert.equal(receipt.available,350);assert.equal(receipt.received,87);
+ r.armies=[{id:'winner',faction:'cao'},{id:'loser',faction:'yuan'}];
+ r.battle.sides[winner].faction='cao';r.battle.sides[1-winner].faction='yuan';
+ const held=battleWoundCustody(r,()=>Infinity);
+ assert.equal(held.totals[winner],battleWounded(r.battle.sides[winner].units[0])+87);assert.equal(held.totals[1-winner],263);
+ assert.equal(battleWoundCustody(r,u=>u.id===donor.id?0:Infinity).byFaction.get('yuan'),0);
+ const allied=structuredClone(r);allied.woundedCapture.poolCityId='ye';allied.woundedCapture.poolFaction='ally';
+ const pooled=battleWoundCustody(allied,()=>Infinity);
+ assert.equal(pooled.byFaction.get('ally'),87);assert.equal(pooled.byFaction.get('cao'),350);
  assert.equal(target.troops,3000);assert.equal(target.wounded,287);assert.equal(donor.wounded,363);assert.equal(target.wounded+donor.wounded,before);
  assert.ok(validWoundedCapture(r));assert.match(woundedCaptureMarkup(receipt),/87.*仍须休养/);
  const resumed=structuredClone({s,r});assert.deepEqual(settleCapturedWounded(resumed.s,resumed.r),receipt);assert.equal(resumed.s.armies[0].units[0].wounded,287);
  assert.equal(settleCapturedWounded(s,r),receipt);assert.equal(target.wounded,287);
  const bad=structuredClone(r);bad.woundedCapture.transfers[0].amount++;assert.equal(validWoundedCapture(bad),false);
+});
+
+test('older reports use encounter fates and transfers, and archived raw casualties are omitted',()=>{
+ const {r}=woundFixture(1);
+ r.id='b1';r.armies=[{id:'winner',faction:'cao'},{id:'loser',faction:'yuan'}];
+ r.battle.sides[0].faction='yuan';r.battle.sides[1].faction='cao';r.settled=true;
+ r.woundedCapture={received:87,transfers:[{from:'shao',to:'cao',amount:87}]};
+ r.report={stats:[{wounded:350},{wounded:350}]};
+ const node=id=>({category:'battle',faction:'yuan',sourceId:'battle:'+id+':yuan',result:{battleId:id,stats:{wounded:350}},text:'余兵0，伤兵350，阵亡650。'});
+ const current=node('b1'),archived=node('older');
+ const world={campaign:{archive:[{id:'older'}],battles:[r],activity:{nodes:[current,archived]},personnelEvents:[{id:'b1:shao',officerId:'shao',type:'CAPTIVE',text:'被俘'}]}};
+ restoreReportedWounds(world);restoreReportedWounds(world);
+ assert.deepEqual(r.report.stats.map(st=>st.retainedWounded),[0,437]);assert.equal(current.result.stats.retainedWounded,0);assert.equal(archived.result.stats.retainedWounded,null);
+ assert.doesNotMatch(archived.text,/伤兵350/);
 });
 
 test('captured wounds respect troop capacity, exclude successful withdrawals, missing and unarrived units, and never reward a draw or ceasefire',()=>{

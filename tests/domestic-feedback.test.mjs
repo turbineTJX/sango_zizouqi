@@ -18,14 +18,15 @@ test('staff counts prepared residents, distinct directions, and excludes actual 
  const fourth=cityStaffStatus(s,c).idle[0];fourth.unit.mission={};assert.ok(!cityStaffStatus(s,c).idle.some(o=>o.unit.id===fourth.unit.id));
  assert.equal(cityStaffBadge(s,s.cities.find(c=>c.owner!=='cao')),'');assert.ok(people.length>0);
 });
-test('real domestic completion produces a persistent report, acknowledgement prevents replay',()=>{
+test('completed construction survives reload while only its failures interrupt',()=>{
  const s=peacefulCities(newCampaign(81)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,40000);
  const u=cityStaffStatus(s,c).idle[0].unit;
  const key=Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='build'&&ACTIONS[k].direction==='commerce');
  for(const [k,d]of Object.entries(ACTIONS))if(d.direction==='commerce'&&k!==key)c.domestic.cooldowns[k]=1000;
  assignDomestic(s,c.id,'commerce',u.id);beginExecution(s);
- for(let i=0;i<ACTIONS[key].days*4&&!pendingDomesticAlerts(s).some(e=>e.officerId===u.id&&['complete','failure'].includes(e.phase));i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
- const events=pendingDomesticAlerts(s);assert.ok(events.some(e=>e.officerId===u.id&&['complete','failure'].includes(e.phase)));
+ const finished=e=>e.officerId===u.id&&e.key===key&&['complete','failure'].includes(e.phase);
+ for(let i=0;i<ACTIONS[key].days*4&&!s.campaign.activity.nodes.some(finished);i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
+ const event=s.campaign.activity.nodes.find(finished),events=pendingDomesticAlerts(s);assert.ok(event);assert.equal(events.includes(event),event.phase==='failure');
  const restored=validateCampaign(JSON.parse(serializeCampaign(s)));assert.deepEqual(pendingDomesticAlerts(restored),events);
  acknowledgeDomesticAlerts(restored,events.map(e=>e.id));assert.equal(pendingDomesticAlerts(validateCampaign(JSON.parse(serializeCampaign(restored)))).length,0);
  assert.ok(!restored.campaign.domestic.events.some(e=>e.phase==='start'&&e.day<Math.floor((restored.campaign.day-1)/10)*10-1));
@@ -37,7 +38,8 @@ test('rescue completion reports remaining potential loss without claiming an imm
  for(const kind of ['disaster','mold'])for(const seed of [1,2,3]){
   const s=peacefulCities(newCampaign(seed)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,40000);
   const u=cityStaffStatus(s,c).idle[0].unit,key=Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='rescue'&&ACTIONS[k].value===kind);
-  c.domestic.opportunities.push({kind,expires:20,amount:601,saved:.25});
+  c.grain=5000;
+  c.domestic.opportunities.push({kind,expires:8,amount:600,saved:.25});
   for(const [k,d]of Object.entries(ACTIONS))if(d.direction===ACTIONS[key].direction&&k!==key)c.domestic.cooldowns[k]=1000;
   assert.equal(assignDomestic(s,c.id,ACTIONS[key].direction,u.id),null);beginExecution(s);
   assert.equal(s.campaign.domestic.assignments.find(a=>a.officerId===u.id).action.key,key);
@@ -45,7 +47,7 @@ test('rescue completion reports remaining potential loss without claiming an imm
   for(let i=0;i<8&&!event;i++){advanceCampaignDay(s);event=s.campaign.domestic.events.find(e=>e.officerId===u.id&&['complete','failure'].includes(e.phase));}
   assert.ok(event);
   if(event.result.factor>0){
-   const hazard=c.domestic.opportunities.find(e=>e.kind===kind),after=Math.floor(601*(1-hazard.saved));
+   const hazard=c.domestic.opportunities.find(e=>e.kind===kind),after=Math.floor(600*(1-hazard.saved));
    assert.ok(event.text.includes(`预计损失上限450→${after}粮`));assert.match(event.text,/结束时按实际库存结算/);
    assert.equal(event.result.actual,0);assert.equal(event.result.resourceCredit,undefined);reported++;
   }else assert.match(event.text,/未挽回额外损失/);

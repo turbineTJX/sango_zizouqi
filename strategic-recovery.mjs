@@ -13,7 +13,7 @@ export function assessRecoveryCapacity({day,returnDays,cities},estimatedLosses){
   const gold=Math.ceil(men*c.trainingRate),currentCoverage=Math.min(coverage(c.gold,gold),coverage(c.manpower,men));
   const stocks={gold:Math.floor(c.gold),manpower:Math.floor(c.manpower),grain:Math.floor(c.grain)};
   function project(initial,{diagnostic=false}={}){
-  let cash=initial.gold,reserves=initial.manpower,food=initial.grain,quota=c.quota,harvests=0,readyDay=null,projectedCoverage=0,refilled=0,insolvent=false;
+  let cash=initial.gold,reserves=initial.manpower,food=initial.grain,harvests=0,readyDay=null,projectedCoverage=0,refilled=0,insolvent=false;
   const minimum={...initial};
   const measure=()=>{minimum.gold=Math.min(minimum.gold,cash);minimum.grain=Math.min(minimum.grain,food);minimum.manpower=Math.min(minimum.manpower,reserves);if(food<0||cash<0||reserves<0)insolvent=true;};
   const allowances={...c.workRemaining};
@@ -26,17 +26,15 @@ export function assessRecoveryCapacity({day,returnDays,cities},estimatedLosses){
     if((day+offset-1)%10===0){
      // The current turn's bills were already retained in the initial free gold.
      cash+=c.income.gold-(harvests?c.recurringGold:0);food+=c.income.grain;reserves+=c.income.manpower;
-     quota=c.nextQuota;Object.assign(allowances,c.workLimit);harvests++;
+     Object.assign(allowances,c.workLimit);harvests++;
     }
     reserves=Math.min(Math.max(c.manpower,c.manpowerCapacity),reserves);food=Math.min(c.grainCapacity,food);
    }
    measure();
    if(offset>=Math.ceil(returnDays)){
-    // A diagnostic ledger records the stock needed to use real recruitment
-    // quotas. It never declares those hypothetical resources available.
-    const amount=Math.max(0,Math.min(men-refilled,quota,...(diagnostic?[]:[reserves,c.trainingRate?Math.floor(cash/c.trainingRate):men-refilled])));
-    cash-=Math.ceil(amount*c.trainingRate);reserves-=amount;quota-=amount;refilled+=amount;
-    const ratio=Math.min(coverage(cash+Math.ceil(refilled*c.trainingRate),gold),coverage(reserves+refilled,men),coverage(quota+refilled,men));
+    const amount=diagnostic?men-refilled:Math.max(0,Math.min(men-refilled,reserves,c.trainingRate?Math.floor(cash/c.trainingRate):men-refilled));
+    cash-=Math.ceil(amount*c.trainingRate);reserves-=amount;refilled+=amount;
+    const ratio=Math.min(coverage(cash+Math.ceil(refilled*c.trainingRate),gold),coverage(reserves+refilled,men));
     projectedCoverage=Math.max(projectedCoverage,ratio);
     if(readyDay===null&&refilled>=men)readyDay=day+offset;
     measure();
@@ -47,7 +45,7 @@ export function assessRecoveryCapacity({day,returnDays,cities},estimatedLosses){
   }
   const actual=project(stocks),needed=actual.readyDay===null?project(stocks,{diagnostic:true}):actual;
   const required=needed.required,shortfall=Object.fromEntries(Object.keys(stocks).map(k=>[k,Math.max(0,required[k]-stocks[k])]));
-  // Capacity truncation and recruitment quotas cannot be fixed by promising
+  // Capacity truncation cannot be fixed by promising
   // more stock. Recheck the proposed budget through the same capped ledger.
   const repairable=actual.readyDay!==null||needed.refilled>=men&&project(Object.fromEntries(Object.keys(stocks).map(k=>[k,stocks[k]+shortfall[k]]))).readyDay!==null;
   rows.push({cityId:c.cityId,men,gold,currentCoverage:Math.max(0,currentCoverage),projectedCoverage:actual.projectedCoverage,readyDay:actual.readyDay,required,shortfall,repairable});

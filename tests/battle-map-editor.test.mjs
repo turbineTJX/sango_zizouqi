@@ -26,7 +26,7 @@ test('map purposes include siege, gate and port; every purpose permits independe
 });
 
 test('painting, hex flood fill and undo/redo change actual cells and preserve grouped strokes',async t=>{
- const editor=new BattleMapEditor({storage:{write:async()=>{}}});t.after(()=>clearTimeout(editor.draftTimer));
+ const editor=new BattleMapEditor();t.after(()=>clearTimeout(editor.draftTimer));
  editor.paint(6,3);assert.equal(editor.draft.tiles[3][6],'forest');
  await editor.action('undo');assert.equal(editor.draft.tiles[3][6],'land');
  await editor.action('redo');assert.equal(editor.draft.tiles[3][6],'forest');
@@ -59,7 +59,7 @@ test('map pack import is atomic, extends purpose categories and retains collidin
 });
 
 test('storage failure preserves committed library; queued edits and deletion retain draft work',async t=>{
- let stored=emptyMapLibrary(),fail=false;const editor=new BattleMapEditor({storage:{write:async data=>{if(fail)throw Error('模拟存储失败');stored=structuredClone(data);}}});
+ let stored=emptyMapLibrary(),fail=false;const editor=new BattleMapEditor({storage:{update:async operation=>{if(fail)throw Error('模拟存储失败');return stored=validateMapPack(operation(stored),{draft:true});}}});
  t.after(()=>clearTimeout(editor.draftTimer));await editor.saveMap();const before=structuredClone(stored);
  editor.paint(6,3);fail=true;await assert.rejects(()=>editor.saveMap(),/存储失败/);assert.deepEqual(editor.library,before);assert.deepEqual(stored,before);
  fail=false;await editor.saveMap();assert.equal(stored.maps[0].tiles[3][6],'forest');
@@ -70,8 +70,8 @@ test('storage failure preserves committed library; queued edits and deletion ret
 });
 
 test('a map from a self-contained battle can restore its absent category into a fresh library',async t=>{
- const category={id:'map-category:orphan',name:'失而复得',scene:'field'},map=createMapDocument(null,category);let stored;
- const editor=new BattleMapEditor({storage:{write:async data=>{stored=structuredClone(data);}}});t.after(()=>clearTimeout(editor.draftTimer));
+ const category={id:'map-category:orphan',name:'失而复得',scene:'field'},map=createMapDocument(null,category);let stored=emptyMapLibrary();
+ const editor=new BattleMapEditor({storage:{update:async operation=>stored=validateMapPack(operation(stored),{draft:true})}});t.after(()=>clearTimeout(editor.draftTimer));
  editor.load(map.id,map);assert.match(editor.markup(),/失而复得/);await editor.saveMap();assert.deepEqual(stored.categories,[category]);assert.equal(stored.maps[0].id,map.id);
 });
 

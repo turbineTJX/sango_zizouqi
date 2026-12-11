@@ -4,10 +4,23 @@ import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
 
 const topologyCache=new WeakMap();
+const topologyOrigins=new WeakMap();
 const nodes=s=>[...s.cities,...(s.junctions||[])];
 const edgeKey=(a,b)=>[a,b].sort().join(':');
+function sameCityGeography(c,v){
+ return c.id===v.id&&c.x===v.x&&c.y===v.y&&c.citySize===v.citySize&&c.kind===v.kind;
+}
 function topology(s){
- let result=topologyCache.get(s);if(result?.roads===s.roads&&result.cities===s.cities&&result.junctions===s.junctions)return result;
+ let result=topologyCache.get(s);
+ if(result&&result.roads===s.roads&&result.roadSegments===s.roadSegments&&result.cities===s.cities&&result.junctions===s.junctions)return result;
+ const origin=topologyOrigins.get(s);
+ topologyOrigins.delete(s);
+ if(origin&&origin.roads===s.roads&&origin.roadSegments===s.roadSegments&&origin.junctions===s.junctions&&
+    origin.cities.length===s.cities.length&&origin.cities.every((c,i)=>sameCityGeography(c,s.cities[i]))){
+  const shared=topology(origin),byId=new Map(nodes(s).map(n=>[n.id,n]));
+  const members=new Map([...shared.members].map(([id,list])=>[id,list.map(n=>byId.get(n.id))]));
+  result={...shared,byId,members,cities:s.cities};topologyCache.set(s,result);return result;
+ }
  const all=nodes(s),byId=new Map(all.map(n=>[n.id,n])),adj=new Map(all.map(n=>[n.id,[]]));
  for(const [a,b] of s.roads){const x=byId.get(a),y=byId.get(b);if(!x||!y)continue;
   const distance=s.roadSegments?.[edgeKey(a,b)]?.distance??Math.hypot(x.x-y.x,x.y-y.y);
@@ -22,16 +35,13 @@ function topology(s){
  const members=new Map(centers.map(c=>[c.id,[]]));
  for(const n of all){const center=nearest.get(n.id)?.center;if(members.has(center)&&(n.id===center||RULES.siteKinds.includes(n.kind)))members.get(center).push(n);}
  for(const [center,list] of members)list.sort((a,b)=>Number(b.id===center)-Number(a.id===center)||(nearest.get(a.id)?.distance||0)-(nearest.get(b.id)?.distance||0)||a.id.localeCompare(b.id));
- result={byId,adj,nearest,members,cityIds:new Set(s.cities.map(c=>c.id)),roads:s.roads,cities:s.cities,junctions:s.junctions};topologyCache.set(s,result);return result;
+ result={byId,adj,nearest,members,cityIds:new Set(s.cities.map(c=>c.id)),roads:s.roads,roadSegments:s.roadSegments,cities:s.cities,junctions:s.junctions};topologyCache.set(s,result);return result;
 }
-// Personnel previews change rosters, not public geography. Share the expensive
-// nearest-center calculation, but bind every member to this preview's own city
-// objects so ownership, construction and resource checks remain independent.
+// Bind only when the projection first needs a site. Its members must reflect
+// its own city reports, including observations that have since gone stale.
 export function inheritMetropolitanTopology(origin,view){
- if(origin.roads!==view.roads||origin.roadSegments!==view.roadSegments||origin.junctions!==view.junctions||origin.cities.length!==view.cities.length||
-  origin.cities.some((c,i)=>{const v=view.cities[i];return c.id!==v.id||c.x!==v.x||c.y!==v.y||c.citySize!==v.citySize;}))return view;
- const shared=topology(origin),byId=new Map(nodes(view).map(n=>[n.id,n])),members=new Map([...shared.members].map(([id,list])=>[id,list.map(n=>byId.get(n.id))]));
- topologyCache.set(view,{...shared,byId,members,cities:view.cities});return view;
+ if(view!==origin)topologyOrigins.set(view,origin);
+ return view;
 }
 export function metropolitanCenter(s,node){
  const t=topology(s);return t.byId.get(t.nearest.get(node.id)?.center)||node;
@@ -63,11 +73,17 @@ export const buildingLimit=(s,c,key)=>Math.min(ECONOMY_RULES.development.metropo
 export const canExpandBuilding=(s,c,key,siteId)=>c[key]<buildingLimit(s,c,key)&&
  constructionSites(s,c).some(n=>n.id===siteId)&&
  s.cities.reduce((n,source)=>n+localBuildingLevel(source,key,siteId),0)<localBuildingLimit(s,c,key,siteId);
-export function productiveBuildingLevel(s,c,key){
- return constructionSites(s,c).reduce((n,site)=>n+(site.id===c.id||constructionSiteAvailable(s,c,site.id)? (buildingDurability(c,key,site.id).hp>0?localBuildingLevel(c,key,site.id):0):0),0);
+export function productiveBuildingLevel(s,c,key,access){
+ const external=c.domestic?.buildingSites?.[key]||[];
+ let level=buildingDurability(c,key).hp>0?Math.max(0,(c[key]||0)-external.length):0;
+ if(!external.length)return level;
+ for(const site of new Set(external)){
+  if(s&&buildingDurability(c,key,site).hp>0&&constructionSiteAvailable(s,c,site,access))level+=localBuildingLevel(c,key,site);
+ }
+ return level;
 }
 // A site is reachable only through this metropolis's friendly, unblocked roads.
-export function constructionSiteAvailable(s,c,siteId,{busy=false}={}){
+export function constructionSiteAvailable(s,c,siteId,{busy=false,allowOccupiedOrigin=false}={}){
  if(!constructionSites(s,c).some(n=>n.id===siteId))return false;
  if(busy&&s.cities.some(n=>n.project&&projectSiteId(n)===siteId))return false;
  const t=topology(s),center=metropolitanCenter(s,c).id;
@@ -76,8 +92,9 @@ export function constructionSiteAvailable(s,c,siteId,{busy=false}={}){
   (!t.cityIds.has(id)||n.owner===c.owner)&&
   !(s.campaign?.battles||[]).some(b=>!b.settled&&b.cityId===id)&&
   !s.armies.some(a=>!a.disbanded&&a.faction!==c.owner&&!a.travel&&a.location===id&&a.units.some(u=>u.troops>0));};
- const clearRoad=(from,to)=>!s.armies.some(a=>!a.disbanded&&a.faction!==c.owner&&a.travel&&a.units.some(u=>u.troops>0)&&edgeKey(a.travel.from,a.travel.to)===edgeKey(from,to));
- if(!clear(c.id)||!clear(siteId))return false;
+ const clearRoad=(from,to)=>!s.armies.some(a=>!a.disbanded&&a.faction!==c.owner&&a.travel&&
+  ((a.travel.from===from&&a.travel.to===to)||(a.travel.from===to&&a.travel.to===from))&&a.units.some(u=>u.troops>0));
+ if((!allowOccupiedOrigin&&!clear(c.id))||!clear(siteId))return false;
  const queue=[c.id],seen=new Set(queue);
  while(queue.length){const id=queue.shift();if(id===siteId)return true;
   for(const next of t.adj.get(id)||[])if(!seen.has(next.id)&&clear(next.id)&&clearRoad(id,next.id)){seen.add(next.id);queue.push(next.id);}

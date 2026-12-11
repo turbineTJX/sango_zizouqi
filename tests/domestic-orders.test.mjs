@@ -1,13 +1,57 @@
-import {expeditionFrom,invadeFromGuandu} from './helpers/field-campaign.mjs';
+import {expeditionFrom,invadeFromGuandu,fieldFromCity} from './helpers/field-campaign.mjs';
 import {busyFixture} from './helpers/domestic-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,splitCampaignArmy,mergeCampaignArmies} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,splitCampaignArmy,mergeCampaignArmies,setObserverFaction} from './helpers/auto-domestic-campaign.mjs';
 import {issueCommand} from '../engine.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,cancelDomestic,removeDomesticOrder,beginDomesticTurn} from '../domestic.mjs';
-import {requestStrategicOrder,requestFactionOrder,resolveStrategicOrders} from '../strategic-orders.mjs';
+import {cancelPlayerOrder,requestStrategicOrder,requestFactionOrder,resolveStrategicOrders,strategicOrderLabel} from '../strategic-orders.mjs';
+import {pendingOrdersMarkup} from '../strategic-order-view.mjs';
+import {domesticDirectionMarkup} from '../domestic-direction-view.mjs';
+import {projectFactionTasks} from '../ai-policy/task-ledger.mjs';
+import {chronicleError} from '../ai-policy/chronicle.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function advance(s,target){for(let i=0;i<500&&s.campaign.day<target;i++){if(s.campaign.phase==='planning')beginExecution(s);for(const r of activeBattles(s).filter(r=>r.awaiting))chooseEncounter(s,r.id,false);advanceCampaignDay(s);}assert.equal(s.campaign.day,target);}
+test('a resident army waiting for a paid project can begin the turn, reload and march once after completion',()=>{
+ const s=newCampaign(203,'guandu-200'),home='xuchang',id='dun',city=()=>s.cities.find(c=>c.id===home);
+ for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='build_commerce')city().domestic.cooldowns[key]=10000;
+ assert.equal(assignDomestic(s,home,'commerce',id),null);s.campaign.ai.lastPlanDay=s.campaign.day;advance(s,11);
+ const level=city().commerce,army=fieldFromCity(s,home,{ids:[id,'liao']}),project=assignmentFor(s,id).action;
+ const command={kind:'march',armyId:army.id,target:'chenliu'};
+ const before=serializeCampaign(s),gold=city().gold,timing=requestStrategicOrder(s,command);
+ assert.ok(timing.confirmation.work.some(w=>w.actionId===project.id));assert.equal(serializeCampaign(s),before);
+ assert.ok(requestStrategicOrder(s,command,'after').queued);
+ assert.equal(city().gold,gold);assert.equal(assignmentFor(s,id).action.cost,project.cost);
+ const order=s.campaign.domestic.orders.find(q=>q.armyId===army.id),ledger=projectFactionTasks(s),parent=ledger.tasks.find(t=>t.id==='army:'+army.id);
+ assert.equal(chronicleError(ledger.tasks,ledger.capacities),null);
+ assert.deepEqual(ledger.steps.find(t=>t.id==='order:'+order.id).parents,[parent.id]);
+ assert.ok(parent.conditions.some(c=>c.key==='work-complete:'+id&&parent.after.includes(c.source)));
+ assert.equal(ledger.tasks.filter(t=>t.id==='order:'+order.id).length,0);
+ // A different army, crew, faction, or second command cannot borrow this reservation.
+ for(const edit of [
+  q=>{q.armyId='wrong-army';},q=>{q.officerIds.pop();},q=>{q.faction='yuan';},
+  (q,w)=>{w.campaign.domestic.orders.push({...q,id:w.campaign.domestic.nextId++,target:'luoyang'});},
+ ]){
+  const bad=structuredClone(s),q=bad.campaign.domestic.orders.find(q=>q.id===order.id);edit(q,bad);
+  const projected=projectFactionTasks(bad);assert.match(chronicleError(projected.tasks,projected.capacities),/resource-conflict:officer:/);assert.throws(()=>restore(bad));
+ }
+ const diverted=structuredClone(s);diverted.campaign.ai.supports.push({id:4242,faction:'cao',target:'luoyang',officerIds:[id]});
+ const competing=projectFactionTasks(diverted);assert.match(chronicleError(competing.tasks,competing.capacities),/resource-conflict:officer:/);
+ let copy=restore(s),moved=false;
+ for(let day=0;day<35&&!moved;day++){
+  for(const world of [s,copy]){
+   if(world.campaign.phase==='planning')assert.equal(beginExecution(world),null);
+   for(const b of activeBattles(world).filter(b=>b.awaiting))chooseEncounter(world,b.id,false);
+   assert.ok(advanceCampaignDay(world).dayEnded);
+   const current=world.armies.find(a=>a.id===army.id);
+   if(world.campaign.domestic.orders.some(q=>q.id===order.id)){assert.equal(current.travel,null);assert.deepEqual(current.route,[]);}
+  }
+  assert.equal(serializeCampaign(copy),serializeCampaign(s));copy=restore(s);
+  moved=!!s.armies.find(a=>a.id===army.id)?.travel?.progress;
+ }
+ assert.ok(moved);assert.equal(city().commerce,level+1);assert.ok(!s.campaign.domestic.orders.some(q=>q.id===order.id));
+ assert.equal(s.campaign.domestic.events.filter(e=>e.phase==='order-done'&&e.text.includes('陈留')).length,1);
+});
 test('interruption prompt has no side effects; immediate reassignment archives the interrupted work',()=>{
  const {s,id}=busyFixture(),command={kind:'assign',cityId:'xuchang',officerIds:[id],direction:'commerce'},before=serializeCampaign(s),action=assignmentFor(s,id).action;
  const result=requestStrategicOrder(s,command);assert.equal(result.confirmation.work[0].actionId,action.id);assert.equal(serializeCampaign(s),before);
@@ -36,9 +80,67 @@ test('waiting departure prevents idle members from picking new work across turns
 });
 test('cancelling or replacing a queued order leaves active work unchanged until explicitly interrupted',()=>{
  const {s,id}=busyFixture(),command={kind:'assign',cityId:'xuchang',officerIds:[id],direction:'commerce'},action=assignmentFor(s,id).action;
- requestStrategicOrder(s,command,'after');removeDomesticOrder(s,s.campaign.domestic.orders[0].id);assert.strictEqual(assignmentFor(s,id).action,action);
+ assert.equal(requestStrategicOrder(s,command,'after').queued,true);
+ const orderId=s.campaign.domestic.orders[0].id;
+ assert.match(pendingOrdersMarkup(s),/data-action="campaign-cancel-order"/);
+ assert.equal(cancelPlayerOrder(s,orderId),true);
+ assert.equal(cancelPlayerOrder(s,orderId),false);
+ const saved=restore(s);
+ assert.equal(saved.campaign.domestic.orders.length,0);
+ const events=saved.campaign.domestic.events.filter(e=>e.phase==='order-cancel'&&e.result.orderId===orderId);
+ assert.equal(events.length,1);assert.match(events[0].text,/玩家取消等待/);
+ assert.strictEqual(assignmentFor(s,id).action,action);
  requestStrategicOrder(s,command,'after');const next={...command,direction:'agriculture'};assert.equal(requestStrategicOrder(s,next).confirmation.replacing.length,1);requestStrategicOrder(s,next,'after');assert.equal(s.campaign.domestic.orders.length,1);assert.equal(s.campaign.domestic.orders[0].direction,'agriculture');
  cancelDomestic(s,id,'测试离岗');assert.equal(s.campaign.domestic.orders.length,0);restore(s);
+});
+function queueYuanExpedition(s){
+ const command={kind:'expedition',cityId:'ye',officerIds:['yan'],leader:'yan',advisor:'yan',target:'baima',notBeforeDay:2};
+ assert.equal(requestFactionOrder(s,'yuan',command,'after').queued,true);
+ return s.campaign.domestic.orders.find(q=>q.faction==='yuan');
+}
+test('all-AI observation can read a pending order after switching perspectives without gaining control',()=>{
+ const s=newCampaign(73,'guandu-200','cao',{allAI:true}),order=queueYuanExpedition(s);
+ assert.equal(s.campaign.phase,'planning');
+ for(const viewer of ['cao','yuan','cao','yuan']){
+  assert.equal(setObserverFaction(s,viewer),null);
+  const before=serializeCampaign(s),ledger=pendingOrdersMarkup(s);
+  assert.equal(ledger.includes(strategicOrderLabel(s,order)),viewer==='yuan');
+  assert.doesNotMatch(ledger,/data-action="campaign-cancel-order"/);
+  assert.equal(cancelPlayerOrder(s,order.id),false);
+  assert.equal(removeDomesticOrder(s,order.id),false);
+  assert.equal(serializeCampaign(s),before);
+ }
+ assert.deepEqual(restore(s).campaign.domestic.orders,[order]);
+});
+test('a human cannot cancel a foreign order in planning, or their own during execution or after game over',()=>{
+ const player=newCampaign(73,'guandu-200','cao'),foreign=queueYuanExpedition(player);
+ const original=serializeCampaign(player);
+ assert.equal(cancelPlayerOrder(player,foreign.id),false);
+ assert.equal(serializeCampaign(player),original);
+
+ const {s,c,id}=busyFixture();
+ assert.equal(requestStrategicOrder(s,{kind:'assign',cityId:c.id,officerIds:[id],direction:'commerce'},'after').queued,true);
+ const order=s.campaign.domestic.orders[0],finished=restore(s);
+ finished.finished='victory';
+ beginExecution(s);assert.equal(s.campaign.phase,'executing');
+ for(const world of [s,finished]){
+  const before=serializeCampaign(world),ledger=pendingOrdersMarkup(world);
+  assert.ok(ledger.includes(strategicOrderLabel(world,order)));
+  assert.doesNotMatch(ledger,/data-action="campaign-cancel-order"/);
+  const slot=domesticDirectionMarkup(world,c.id,'commerce');
+  assert.match(slot,/data-action="campaign-cancel-order"[^>]*disabled/);
+  assert.equal(cancelPlayerOrder(world,order.id),false);
+  assert.equal(serializeCampaign(world),before);
+ }
+});
+test('the execution resolver cancels an invalid AI order with its actual cause while observing',()=>{
+ const s=newCampaign(73,'guandu-200','yuan',{allAI:true}),order=queueYuanExpedition(s);
+ s.campaign.phase='executing';s.campaign.day=order.notBeforeDay;
+ s.cities.find(c=>c.id===order.cityId).units.find(u=>u.id===order.leader).troops=0;
+ resolveStrategicOrders(s);
+ assert.equal(s.campaign.domestic.orders.some(q=>q.id===order.id),false);
+ const events=s.campaign.domestic.events.filter(e=>e.phase==='order-cancel'&&e.result.orderId===order.id);
+ assert.equal(events.length,1);assert.match(events[0].text,/有兵力的部队/);
 });
 test('forged pending action references and duplicate officers are rejected',()=>{
  const {s,id}=busyFixture();requestStrategicOrder(s,{kind:'assign',cityId:'xuchang',officerIds:[id],direction:'commerce'},'after');

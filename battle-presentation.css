@@ -329,7 +329,8 @@ body.battle-view{overflow:hidden}
 .arena-page .deployment-bench .reserve-waiting .unit-label-copy>span{visibility:hidden}
 .deployment-bench .reserve-waiting-label{position:absolute;bottom:4px;right:5px;font:9px/12px var(--sans);color:#ecd9a2}
 .arena-page .deployment-bench .reserve-new-arrival .council-unit{border-color:#e0c780}
-.deployment-bench .reserve-empty-slot{flex:1 0 44px;min-width:44px;height:44px;border:1px dashed #8aa88b66;border-radius:3px;background:#aacb9710}
+.deployment-bench .reserve-empty-slot{flex:0 0 44px;min-width:44px;height:44px}
+.arena-page.deployment-selecting .reserve-empty-slot{border:1px dashed var(--ui-bronze);background:var(--ui-panel-recessed);border-radius:var(--ui-radius)}
 /* Tiny identities travel with their troops; bonds use compact symbols. */
 .arena-page .battle-board #battle-units .battle-unit{pointer-events:none}
 #battle-units .battle-unit.caption-priority{z-index:40}
@@ -403,7 +404,7 @@ body.battle-view{overflow:hidden}
 .arena-page #battle-unit-labels .battle-bonds{display:flex;flex:1;min-height:0}
 .arena-page #battle-unit-labels .bond-list{gap:3px}
 .arena-page.deployment-selecting #battle-unit-labels{opacity:0;pointer-events:none}
-.arena-page.deployment-selecting #battle-header{opacity:.2}
+
 /* Inspection is a short battlefield brief; expanded material scrolls inside it. */
 #overlay-root .battle-inspection:has(.battle-unit-inspection){padding:var(--ui-space-2)}
 #overlay-root .battle-inspection:has(.battle-unit-inspection) .modal{width:min(400px,calc(100vw - 16px));height:auto;align-self:flex-start;max-height:100%}
@@ -489,6 +490,12 @@ body.battle-view{overflow:hidden}
 .campaign-replay .replay-timeline input{flex:1;min-width:0;touch-action:pan-y}
 .replay-field{width:100%;margin-top:var(--ui-space-3);overflow:hidden}
 .replay-field>svg{width:100%;display:block}
+.observed-battle{flex:1;min-height:0;display:flex;flex-direction:column;padding:var(--ui-space-2);gap:var(--ui-space-2)}
+.observed-battle>header{display:flex;align-items:center;gap:var(--ui-space-3);flex-wrap:wrap}
+.observed-battle h1,.observed-battle p{margin:0}
+.observed-battle h1{font-size:var(--ui-text-page)}
+.observed-battle .replay-field{flex:1;min-height:0;margin:0}
+.observed-battle .replay-field>svg{height:100%}
 .replay-result .snapshot-board{display:none}
 #overlay-root .modal:has(.campaign-replay){width:min(1200px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
 .campaign-replay [data-replay-position],.campaign-replay [data-replay-summary]{margin:var(--ui-space-2) 0}
@@ -500,4 +507,271 @@ body.battle-view{overflow:hidden}
  .campaign-replay .replay-field{grid-column:2;grid-row:1/4;margin:0;height:max(180px,calc(100dvh - 150px))}
  .campaign-replay .replay-field>svg{height:100%}
  .campaign-replay [data-replay-summary],.campaign-replay .replay-result{grid-column:1/-1}
+}
+
+/* The battlefield uses painted ground throughout. Hex boundaries and both
+   armies' markers remain independent foreground layers. */
+.environment-dry-ground {
+  width: 100%;
+  height: 100%;
+  background: url("./ui-materials/battle-ground.webp") center / 100% 100% no-repeat;
+  opacity: .78;
+}
+.environment-canopy {
+  width: 100%;
+  height: 100%;
+  background: url("./ui-materials/battle-trees.webp") left center / 300% 100% no-repeat;
+}
+.environment-canopy.canopy-1 { background-position: center; }
+.environment-canopy.canopy-2 { background-position: right center; }
+.environment-tree-fallback { display: none; }
+
+.lesson-instruction {
+  display: flex; gap: var(--ui-space-2); align-items: center;
+  width: fit-content; max-width: calc(100% - 120px); margin: 0 auto;
+  background: var(--ui-panel-fill); color: var(--ui-text);
+  padding-inline: var(--ui-space-2); font-size: var(--ui-text-sm);
+}
+.lesson-unit-name { position: absolute; left: 50%; top: 46%; transform: translateX(-50%); padding-inline: var(--ui-space-1); background: var(--ui-panel-fill); color: var(--ui-text); font-size: var(--ui-text-sm); white-space: nowrap; pointer-events: none; }
+.lesson-instruction button { pointer-events: auto; flex: none; color: var(--ui-accent); }
+.review-contributions { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); }
+.battle-review li { margin-block: var(--ui-space-1); }
+.battle-review { padding-block: var(--ui-space-2); }
+.lesson-debrief { color: var(--ui-accent); }
+
+.arena-page.battle-page {
+  background: var(--ui-canvas-fill);
+}
+.arena-page .battle-board:has(.battle-environment) > .hex-grid {
+  border-radius: 0;
+}
+.arena-page .arena-stage .battle-board:has(.battle-environment) {
+  box-shadow: 0 0 0 1px var(--ui-line-soft), 0 8px 32px var(--ui-shadow-color);
+}
+.arena-page #battle-header {
+  inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  top: env(safe-area-inset-top);
+}
+#app .arena-page .arena-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: auto;
+  min-height: 62px;
+  padding: 3px clamp(12px, 1.7vw, 28px);
+  border-bottom: 1px solid var(--ui-bronze);
+  background: var(--ui-header-fill);
+  box-shadow: 0 2px 6px var(--ui-shadow-color);
+  text-shadow: none;
+}
+.arena-page .arena-title {
+  display: block;
+  min-width: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--ui-bronze);
+}
+.arena-page .arena-title h1 {
+  overflow: hidden;
+  color: var(--ui-text);
+  font: var(--ui-weight-title) clamp(17px, 1.7vw, 25px)/1.25 var(--ui-font-title);
+  letter-spacing: .06em;
+  text-overflow: ellipsis;
+}
+.arena-page .arena-strength {
+  justify-content: center;
+  gap: clamp(16px, 3vw, 48px);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.arena-page .arena-strength > span {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto 2px;
+  align-content: center;
+  justify-content: start;
+  gap: 2px 10px;
+  min-width: 0;
+}
+.arena-page .arena-strength .strength-side {
+  align-self: center;
+  font: var(--ui-weight-label) var(--ui-text-sm)/1.1 var(--ui-font-body);
+}
+.arena-page .arena-strength b {
+  font: var(--ui-weight-title) 23px/1 var(--ui-font-title);
+  color: var(--ui-text);
+}
+.arena-page .arena-strength b small {
+  font: var(--ui-weight-body) var(--ui-text-xs)/1 var(--ui-font-body);
+  color: var(--ui-muted);
+}
+.arena-page .arena-strength .strength-breakdown {
+  display: flex;
+  align-items: baseline;
+  grid-column: 1 / -1;
+  gap: 12px;
+  color: var(--ui-muted);
+  font: var(--ui-weight-body) var(--ui-text-xs)/1.2 var(--ui-font-body);
+}
+.arena-page .strength-breakdown em {
+  display: inline;
+  font-style: normal;
+  background: none;
+}
+.arena-page .arena-strength i { height: 2px; margin: 0; }
+.arena-page .battle-header-tools { justify-self: end; }
+#app .arena-page .battle-header-tools .button,
+#app .arena-page .arena-dock .button.secondary {
+  border-radius: var(--ui-radius);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+#app .arena-page .battle-header-tools .button:is(:hover,:focus-visible),
+#app .arena-page .arena-dock .button.secondary:is(:hover,:focus-visible) {
+  background: var(--ui-row-hover);
+  border-color: var(--ui-bronze);
+}
+#app .arena-page .arena-dock {
+  min-height: 57px;
+  padding: 4px max(12px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  border-top: 1px solid var(--ui-bronze);
+  background: var(--ui-header-fill);
+  box-shadow: 0 -2px 6px var(--ui-shadow-color);
+}
+.arena-page .arena-dock .battle-playback { gap: 2px; }
+.arena-page .arena-context {
+  padding-inline: max(12px, env(safe-area-inset-left));
+  background: var(--ui-canvas);
+}
+.arena-page .battle-bond-dock #battle-bond-side {
+  white-space: nowrap;
+  padding: 0;
+  font-size: var(--ui-text-xs);
+}
+.arena-page #battle-unit-labels.battle-bond-dock {
+  top: 70px;
+  left: max(8px, env(safe-area-inset-left));
+  max-height: calc(100% - 74px);
+}
+.arena-page #battle-unit-labels .bond-dock-panel {
+  max-height: calc(100dvh - 186px);
+}
+.arena-page #battle-unit-labels .bond-list { gap: 2px; }
+.arena-page #battle-unit-labels .bond-row {
+  background: color-mix(in srgb, var(--ui-panel-recessed) 89%, transparent);
+  border: 1px solid var(--ui-line-soft);
+  border-radius: var(--ui-radius);
+}
+.arena-page #battle-unit-labels .bond-row.bond-lit {
+  border-inline-start: 3px solid var(--bond-color);
+}
+.arena-page #battle-unit-labels .bond-row:is(:hover,:focus-visible) {
+  border-color: var(--ui-accent);
+  background: var(--ui-panel-raised);
+}
+.arena-page #battle-unit-labels .bond-points { color: var(--ui-text); }
+
+/* Brackets follow the chosen formation; the hollow lozenge is the proposed cell.
+   The central map and unit portraits remain available for pointing and dragging. */
+.arena-page .battle-unit.deploy-selected { outline: 0; }
+.arena-page .battle-unit.deploy-selected::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ui-accent) 0 0) top left / 28% 2px,
+    linear-gradient(var(--ui-accent) 0 0) top left / 2px 24%,
+    linear-gradient(var(--ui-accent) 0 0) bottom right / 28% 2px,
+    linear-gradient(var(--ui-accent) 0 0) bottom right / 2px 24%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 1px var(--ui-edge-dark));
+}
+.arena-page .deployment-targeting .deployment-cell {
+  cursor: crosshair;
+  background-color: color-mix(in srgb, var(--ui-success) 16%, transparent);
+}
+.arena-page .deployment-targeting .deployment-cell:is(:hover,:focus-visible,.touch-drop-target),
+.arena-page .deployment-cell.deploy-preview {
+  background-color: color-mix(in srgb, var(--ui-accent) 40%, transparent);
+}
+.arena-page .deployment-targeting .deployment-cell:is(:hover,:focus-visible,.touch-drop-target)::after,
+.arena-page .deployment-cell.deploy-preview::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 16%;
+  aspect-ratio: 1;
+  transform: translate(-50%,-50%) rotate(45deg);
+  border: 2px solid var(--ui-text);
+  box-shadow: 0 0 0 1px var(--ui-edge-dark), inset 0 0 0 1px var(--ui-edge-dark);
+}
+.arena-page .deployment-cell.deploy-preview::after {
+  background: var(--ui-accent);
+}
+.arena-page .deployment-cell[aria-current="location"]::before {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  border: 3px solid var(--ui-success);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ui-edge-dark), inset 0 0 0 1px var(--ui-edge-dark);
+}
+.arena-page .arena-dock [data-action="pause"][aria-label="继续战斗"] {
+  border-color: var(--ui-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arena-page .deployment-cell { transition: background-color 100ms ease; }
+  .arena-page .deployment-preview,
+  .arena-page .battle-unit.deploy-selected::before {
+    animation: battle-placement-in 130ms ease-out;
+  }
+  @keyframes battle-placement-in {
+    from { opacity: .25; translate: 0 2px; }
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #app .arena-page .arena-header {
+    min-height: 38px;
+    gap: 6px;
+    padding: 0 max(4px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  }
+  .arena-page .arena-title { padding-inline-start: 6px; }
+  .arena-page .arena-title h1 { font-size: 15px; }
+  .arena-page .arena-strength { gap: 14px; }
+  .arena-page .arena-strength > span {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .arena-page .arena-strength .strength-side,
+  .arena-page .arena-strength b small { font-size: 11px; }
+  .arena-page .arena-strength b { font-size: 16px; }
+  .arena-page .arena-strength .strength-breakdown, .arena-page .arena-strength i { display: none; }
+  #app .arena-page .arena-dock {
+    min-height: 44px;
+    padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
+  }
+  .arena-page #battle-unit-labels.battle-bond-dock { top: 42px; left: max(4px, env(safe-area-inset-left)); }
+  .arena-page #battle-unit-labels .bond-dock-panel { max-height: calc(100dvh - 134px); }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .battle-view .battle-rotate-notice { background: var(--ui-canvas-fill); color: var(--ui-text); }
+  .battle-view .battle-rotate-notice .rotate-device { color: var(--ui-accent); }
+}
+
+.environment-water-surface {
+  width: 100%;
+  height: 100%;
+  background: url("./ui-materials/battle-water.webp") center / 154px 86px repeat;
+  opacity: .65;
+}
+.arena-page .deployment-targeting .deployment-cell.deploy-unavailable {
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--ui-edge-dark) 28%, transparent);
+}
+.arena-page .deployment-targeting .deployment-cell.deploy-unavailable:is(:hover,:focus-visible,.touch-drop-target) {
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--ui-danger) 44%, transparent) 6px 8px);
+}
+.arena-page .deployment-targeting .deployment-cell.deploy-unavailable::after {
+  content: none;
 }

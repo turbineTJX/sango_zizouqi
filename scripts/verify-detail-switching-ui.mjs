@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {mkdir} from 'node:fs/promises';
@@ -23,7 +24,7 @@ try{
  const ids=Object.keys(OFFICER_BY_ID).filter(id=>id!=='shao').slice(0,10),team=ids.map(id=>({id,type:'spear',level:5,troops:3000}));
  const state=createScenario('custom-battle',3,20,null,{seed:3,terrain:'land',ownTeam:team,enemyTeam:[{id:'shao',type:'spear',level:5,troops:3000}]});
  const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(s=>localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s)),state);await page.goto('http://127.0.0.1:4204/#historical-battle');
+ await addSaveFixture(page, (s, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(s)),state);await page.goto('http://127.0.0.1:4204/#historical-battle');
  const first=page.locator('.battle-unit.side-0').first(),second=page.locator('.battle-unit.side-0').nth(1),secondId=await second.getAttribute('data-unit');
  await page.waitForFunction(()=>['ready','fallback'].includes(document.querySelector('#battle-board')?.dataset.modelStatus));
  const freshToken=page.locator('.battle-unit.side-0').first(),freshId=await freshToken.getAttribute('data-unit'),freshPosition=await fieldPosition(freshToken);await clickFieldUnit(freshToken);assert.equal(await page.locator('#inspect-unit').inputValue(),freshId);assert.deepEqual(await fieldPosition(freshToken),freshPosition);assert.equal(await page.locator('.battle-unit.deploy-selected').count(),0);await page.locator('.close-button').click();
@@ -46,7 +47,7 @@ try{
  await page.setViewportSize({width:844,height:390});await clickFieldUnit(first);await clickFieldUnit(second);assert.equal(await page.locator('#inspect-unit').inputValue(),secondId);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:out+'/battle-mobile.png',animations:'disabled'});
 
  const campaign=newCampaign(1,'guandu-200'),strategy=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});strategy.on('pageerror',e=>errors.push(e.message));
- await strategy.addInitScript(save=>localStorage.setItem('sango-sovereign-v2',save),serializeCampaign(campaign));await strategy.goto('http://127.0.0.1:4204/#strategy');
+ await addSaveFixture(strategy, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(campaign));await strategy.goto('http://127.0.0.1:4204/#strategy');
  await strategy.locator('[data-action="campaign-info"]').first().click();await strategy.locator('[data-action="info-menu-list"][data-kind="officer"]').click();
  const people=strategy.locator('.info-directory [data-action="campaign-info-detail"][data-kind="officer"]');assert.ok(await people.count()>2);
  const a=await people.nth(0).getAttribute('data-id'),b=await people.nth(1).getAttribute('data-id');await people.nth(0).click();

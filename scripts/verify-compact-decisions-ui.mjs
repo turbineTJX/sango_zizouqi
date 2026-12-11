@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -14,7 +15,7 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const seed=async s=>{
   await page?.close();page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(save=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!sessionStorage.getItem('compact-seeded')){localStorage.setItem('sango-sovereign-v2',save);sessionStorage.setItem('compact-seeded','1');}},serializeCampaign(s));
+  await addSaveFixture(page, (save, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));if(!sessionStorage.getItem('compact-seeded')){seedSave('sango-sovereign-v2',save);sessionStorage.setItem('compact-seeded','1');}},serializeCampaign(s));
   await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
   if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').click();
  };

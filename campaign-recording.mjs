@@ -1,4 +1,4 @@
-import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
+import {equippedTreasureIds,removeTreasureEquipment,validTreasureLoadout} from './treasure-equipment.mjs';
 // Record resolved presentation facts. Playback never simulates an alternative battle.
 const states=new WeakMap();
 const row=u=>[u.id,u.side,u.x,u.y,u.hp,u.maxHp,u.intent,u.status,equippedTreasureIds(u).join(',')];
@@ -29,11 +29,19 @@ export function recordCampaignFrame(r){
  if(same)recording.frames[recording.frames.length-1]=frame;else recording.frames.push(frame);
  states.set(recording,{last:frame,current,before:base});
 }
+// A recorded loadout supersedes the template, including confiscated custom designs.
+export function restoreRecordedUnit(template,changes){
+ const unit=structuredClone(template);
+ if(changes.treasureIds)for(const id of equippedTreasureIds(unit)){
+  if(!changes.treasureIds.includes(id))removeTreasureEquipment(unit,id);
+ }
+ return Object.assign(unit,changes);
+}
 export function readRecordedBattle(r,index,base){
  const frame=r.replay?.frames[index];if(!frame||!base)return null;
  const current=stateAt(r.replay,index),b=structuredClone(base);
  b.tick=frame.tick;b.effects=[];b.logs=[];b.result=null;
- b.sides.forEach((side,i)=>{side.units=[...current.rows.values()].filter(v=>v[1]===i).map(v=>({...structuredClone(r.templates[v[0]]),id:v[0],side:v[1],x:v[2],y:v[3],hp:v[4],maxHp:v[5],intent:v[6],status:v[7],treasureIds:v[8]?v[8].split(','):[],treasureId:undefined}));});
+ b.sides.forEach((side,i)=>{side.units=[...current.rows.values()].filter(v=>v[1]===i).map(v=>restoreRecordedUnit(r.templates[v[0]],{id:v[0],side:v[1],x:v[2],y:v[3],hp:v[4],maxHp:v[5],intent:v[6],status:v[7],treasureIds:v[8]?v[8].split(','):[],treasureId:undefined}));});
  if(b.siege?.gate&&current.gateHp!==null)b.siege.gate.hp=current.gateHp;
  for(const [id,hp]of current.buildings){const building=b.buildings?.find(x=>x.id===id);if(building)building.hp=hp;}
  return b;

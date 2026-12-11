@@ -2,8 +2,35 @@ import {frontlineMissions} from './faction-coordination.mjs';
 import {resourceCommitments} from './resource-commitments.mjs';
 import {chronicleError} from './chronicle.mjs';
 import {validOccupationPayoff} from './campaign-payoff.mjs';
+import {missionUnits} from '../officer-missions.mjs';
+import {OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {queuedMarchArmy} from '../city-personnel.mjs';
 const endOfLease=1000000000;
 const task=(id,start,end,ids,extra={})=>({id,start,end,after:[],claims:ids.map(id=>({resource:'officer:'+id,amount:1})),conditions:[],effects:[],...extra});
+
+export function defendingDiplomaticPost(s,army,homeCity){
+ return army?.defense&&!army.disbanded&&army.location===homeCity
+  &&s.campaign.battles.some(b=>!b.settled&&b.armyIds.includes(army.id));
+}
+
+function executesContractClause(s,unit){
+ const m=unit.mission;
+ if(m.type!=='diplomacy'||m.clauseId==null)return false;
+ const contract=s.campaign.diplomacy.contracts.find(p=>p.id===m.projectId);
+ const clause=contract?.clauses.find(c=>c.id===m.clauseId);
+ if(!clause)return false;
+ const purpose=m.purpose.replace(/^collect-/,'');
+ if(purpose==='handover')return clause.kind==='city'&&clause.to===m.faction&&contract.receivers[clause.id]===unit.id;
+ if(clause.from!==m.faction)return false;
+ if(purpose==='evacuation'){
+  // The carrier is dispatched for one captive of the ceded city. The captive
+  // loses the escort link at delivery while the same officer travels home.
+  if(clause.kind!=='city'||clause.cityId!==m.sourceCity||!Object.hasOwn(OFFICER_BY_ID,m.evacuationId))return false;
+  return m.phase==='return'||s.campaign.domestic.people.some(t=>t.id===m.evacuationId&&t.diplomaticEscort===unit.id&&t.diplomaticLock===contract.id);
+ }
+ if(clause.carrierId!==unit.id)return false;
+ return purpose==='prisoner'&&clause.kind==='prisoner'||purpose==='cargo'&&['grain','manpower'].includes(clause.kind);
+}
 
 // Execution records are the only authority. This projection contains no
 // synthetic soldiers, speculative receipts or separately mutable inventories.
@@ -34,24 +61,50 @@ export function projectFactionTasks(s){
   if(independent.length)add(id,independent,kind,refs);
  };
  for(const t of s.campaign.scouting.tasks)execution('scout:'+t.id,[t.officerId],'scout',{faction:t.faction,cityId:t.homeCity,target:t.targetCity,route:[t.location,...t.route]});
+ const missions=missionUnits(s),deliveries=new Map();
+ for(const u of missions)if(executesContractClause(s,u)){
+  const m=u.mission,target=m.phase==='return'?m.homeCity:m.targetCity;
+  const t=add('delivery:'+m.projectId+':'+m.clauseId+':'+u.id,[u.id],'diplomatic-delivery',{
+   faction:m.faction,cityId:m.homeCity,target,projectId:m.projectId,clauseId:m.clauseId,
+   purpose:m.purpose,phase:m.phase,route:[m.location,...m.route],
+  });
+  deliveries.set(u.id,t);
+ }
  const suspendedDiplomats=[];
  for(const a of s.campaign.diplomacy.assignments){
-  const defender=!a.projectId&&s.armies.find(b=>b.defense&&!b.disbanded&&b.location===a.homeCity&&b.units.some(u=>u.id===a.officerId)&&s.campaign.battles.some(v=>!v.settled&&v.armyIds.includes(b.id)));
+  const delivery=deliveries.get(a.officerId);
+  if(!a.projectId&&delivery?.faction===a.faction){
+   steps.push({id:'diplomat:'+a.id,kind:'suspended-diplomat',officerIds:[a.officerId],parents:[delivery.id],cityId:a.homeCity,target:null});
+   continue;
+  }
+  const defender=!a.projectId&&s.armies.find(b=>defendingDiplomaticPost(s,b,a.homeCity)&&b.units.some(u=>u.id===a.officerId));
   // Shared siege mobilisation temporarily suspends an unstarted embassy.
   // Preserve its appointment as a dependent continuation, not concurrent work.
   if(defender)suspendedDiplomats.push({id:'diplomat:'+a.id,kind:'suspended-diplomat',officerIds:[a.officerId],armyId:defender.id,cityId:a.homeCity,target:null});
   else execution('diplomat:'+a.id,[a.officerId],'diplomat',{faction:a.faction,cityId:a.homeCity,target:null,projectId:a.projectId});
  }
  for(const o of s.campaign.idle.filter(o=>o.destination))execution('travel:'+o.unit.id,[o.unit.id],'travel',{faction:o.faction,cityId:o.location,target:o.relayDestination||o.destination,route:[o.location,...(o.journey?.route||[])]},p=>[p.cityId,p.target].includes(o.relayDestination||o.destination));
- for(const c of s.cities)for(const u of c.units.filter(u=>u.mission))execution('envoy:'+u.id,[u.id],'envoy',{faction:c.owner,cityId:c.id,target:u.mission.targetCity||u.mission.target||u.mission.destination||null},p=>p.kind==='diplomat'&&u.mission.type==='diplomacy'&&p.projectId===u.mission.projectId||p.kind==='staffing'&&p.cityId===c.id);
+ for(const u of missions)if(!deliveries.has(u.id)){
+  const m=u.mission;
+  execution('envoy:'+u.id,[u.id],'envoy',{faction:m.faction,cityId:m.homeCity,target:m.targetCity||m.target||m.destination||null},p=>
+   m.type==='diplomacy'?m.purpose==='envoy'&&p.kind==='diplomat'&&p.faction===m.faction&&p.projectId===m.projectId:p.kind==='staffing'&&p.cityId===m.homeCity);
+ }
  for(const a of s.armies.filter(a=>!a.disbanded))execution('army:'+a.id,a.units.map(u=>u.id),'army',{faction:a.faction,cityId:a.location,target:a.target,route:[a.travel?.from||a.location,...a.route]},p=>['capture','support','diplomatic-deploy'].includes(p.kind));
  for(const d of suspendedDiplomats)steps.push({...d,parents:[...new Set(d.officerIds.flatMap(id=>(owners.get(id)||[]).map(p=>p.id)))]});
+ const orderedArmies=new Set();
  for(const q of s.campaign.domestic.orders){
   const parents=q.officerIds.flatMap(id=>owners.get(id)||[]);
   // A concrete saved child command realizes its parent's reservation once.
-  const inherited=parents.length&&q.officerIds.every(id=>(owners.get(id)||[]).some(t=>[t.cityId,t.target].includes(q.target)));
+  const march=q.kind==='march',army=march&&q.waits?.length?queuedMarchArmy(s,q):null;
+  const compatible=t=>{
+   if(march&&t.faction!==q.faction)return false;
+   if(march&&t.kind==='army')return army&&t.id==='army:'+army.id;
+   return [t.cityId,t.target].includes(q.target);
+  };
+  const inherited=(!march||army&&!orderedArmies.has(army.id))&&parents.length&&q.officerIds.every(id=>(owners.get(id)||[]).some(compatible));
+  if(army)orderedArmies.add(army.id);
   if(!inherited)add('order:'+q.id,q.officerIds,'order',{faction:q.faction,cityId:q.cityId,target:q.target||null});
-  else steps.push({id:'order:'+q.id,kind:'order',officerIds:q.officerIds,parents:[...new Set(parents.map(p=>p.id))],cityId:q.cityId,target:q.target||null});
+  else steps.push({id:'order:'+q.id,kind:'order',officerIds:q.officerIds,parents:[...new Set((march?parents.filter(compatible):parents).map(p=>p.id))],cityId:q.cityId,target:q.target||null});
  }
  for(const a of s.campaign.domestic.assignments){
   if(!a.action)continue;

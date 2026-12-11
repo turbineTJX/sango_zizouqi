@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -25,7 +26,7 @@ try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('UI server exited: '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
  page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(raw=>{if(!localStorage.getItem('sango-sovereign-v2'))localStorage.setItem('sango-sovereign-v2',raw);},raw);
+ await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);},raw);
  const showCity=async()=>{await page.locator('.strategy-world').waitFor();if(!await page.locator('.strategy-panel').isVisible())await page.locator('[data-action="map-panel-toggle"]').first().click();await page.locator('.strategy-panel').waitFor();};
  await page.goto('http://127.0.0.1:4288/#strategy');await showCity();
  const checks=async()=>{

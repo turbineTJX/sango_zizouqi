@@ -12,7 +12,7 @@ export const RESOURCE_COMMANDS=[...CORE_COMMANDS,'urgent','heal','recover','buy'
 export const collectWorkSamples=(seeds,keys=RESOURCE_COMMANDS)=>[30,60,90].flatMap(ability=>keys.flatMap(key=>seeds.map(seed=>directWorkTrial(seed,ability,key))));
 const mean=(rows,get)=>rows.reduce((sum,row)=>sum+get(row),0)/rows.length;
 const value=(resources,weights)=>Object.entries(resources).reduce((sum,[key,n])=>sum+n*weights[key],0);
-export const workValue=(sample,weights)=>value(sample.delta,weights)+value(sample.avoidedReplacement,weights);
+export const workValue=(sample,weights)=>value(sample.delta,weights);
 export function summarizeWork(samples,weights){
  return [30,60,90].map(ability=>{
   const selected=samples.filter(row=>row.ability===ability),keys=[...new Set(selected.map(row=>row.key))];

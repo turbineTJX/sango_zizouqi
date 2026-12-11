@@ -19,6 +19,18 @@ test('bandit expedition keeps its known camp name in target and final review wit
  delete s.campaign.bandits.observations[s.campaign.playerFaction]['test-camp'];
  for(const step of ['target','review']){p.step=step;assert.doesNotMatch(commandMarkup(s,{officerPick:p,personnel:{}},'').body,/陈留贼寨/);}
 });
+test('Xuchang review distinguishes one edited commander from the whole garrison and can refill another unit this turn',()=>{
+ const s=newCampaign(203,'guandu-200'),p=newCommand(s,'draft','xuchang');
+ changeCommandUnit(s,p,'cao','troops',5500);p.step='review';
+ const review=commandMarkup(s,{officerPick:p});
+ assert.match(review.body,/曹操 · 2,500 → 5,500 人/);
+ assert.match(review.body,/6 队 · 18,000 人/);
+ assert.match(review.body,/剩余预备兵<\/dt><dd>15,000 人/);
+ const next=prepareCommandFormation(s,p).state,second=newCommand(next,'draft','xuchang');
+ changeCommandUnit(next,second,'dun','troops',5500);
+ const city=prepareCommandFormation(next,second).state.cities.find(c=>c.id==='xuchang');
+ assert.equal(city.manpower,12000);assert.equal(city.units.find(u=>u.id==='dun').troops,5500);
+});
 test('inline city roster edits enlist existing units and validate the same allocation on a copy',()=>{
  const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),u=c.units[0],p=newCommand(s,'draft',c.id),before=serializeCampaign(s);
  assert.equal(changeCommandUnit(s,p,u.id,'troops',1000),null);
@@ -91,19 +103,49 @@ test('army composition displays current work and puts idle units first without c
 test('disband drafts return soldiers without refund or lost appointments and remain cancellable',()=>{
  const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),u=c.units[0];
  assert.ok(u);u.wounded=120;assert.equal(assignDomestic(s,c.id,'commerce',u.id),null);
- const p=newCommand(s,'draft',c.id),before=serializeCampaign(s),gold=s.gold,men=c.manpower,count=u.troops+u.wounded;
+ const p=newCommand(s,'draft',c.id),before=serializeCampaign(s),gold=s.gold,men=c.manpower;
  p.selected=[u.id];p.formationPool=[u.id];p.armySelection=[u.id];p.leader=u.id;
  assert.equal(removeCommandUnit(s,p,u.id),'');assert.deepEqual(p.selected,[]);assert.equal(p.leader,null);
  assert.equal(serializeCampaign(s),before);assert.ok(commandCanAdvance(s,p));
- const html=commandMarkup(s,{officerPick:p,personnel:{}},'').body;assert.match(html,new RegExp('预备兵：'+men));assert.match(html,/编制金不返还/);
+ const html=commandMarkup(s,{officerPick:p,personnel:{}},'').body;assert.match(html,new RegExp('预备兵：'+men));assert.match(html,/编制金不返还/);assert.ok(html.includes(`解散返还预备兵 ${u.troops} 人`));assert.ok(html.includes(`转入城内伤兵池 ${u.wounded} 人`));
  const result=prepareCommandFormation(s,p);assert.equal(result.error,undefined);
- assert.equal(result.state.gold,gold);assert.equal(result.state.cities.find(x=>x.id===c.id).manpower,men+count);
- assert.ok(!result.state.cities.find(x=>x.id===c.id).units.some(x=>x.id===u.id));
+ const preparedCity=result.state.cities.find(x=>x.id===c.id);
+ assert.equal(result.state.gold,gold);assert.equal(preparedCity.manpower,men+u.troops);
+ assert.equal(preparedCity.wounded,c.wounded+u.wounded);
+ assert.ok(!preparedCity.units.some(x=>x.id===u.id));
  const officer=result.state.campaign.idle.find(x=>x.unit.id===u.id);assert.equal(officer.unit.troops,0);assert.equal(officer.unit.wounded,0);assert.equal(officer.location,c.id);
  assert.deepEqual(officer.unit.tacticLearning,u.tacticLearning);assert.ok(assignmentFor(result.state,u.id));
  assert.ok(validateCampaign(JSON.parse(serializeCampaign(result.state))));assert.equal(serializeCampaign(s),before);
  assert.ok(prepareCommandFormation(result.state,p).error);
 });
+test('a disbanded unit only lends active troops to the same city draft slider and execution',()=>{
+ const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),dun=c.units.find(u=>u.id==='dun'),receiver=c.units.find(u=>u.id==='cao');
+ dun.troops-=800;dun.wounded=800;c.manpower=0;
+ const p=newCommand(s,'draft',c.id),before=serializeCampaign(s);
+ assert.equal(removeCommandUnit(s,p,dun.id),'');p.step='formation';p.unitOfficer=receiver.id;
+ const maximum=dun.troops+receiver.troops,html=commandMarkup(s,{officerPick:p,personnel:{}},'').body;
+ assert.match(html,new RegExp('type="number"[^>]+max="'+maximum+'"[^>]+data-command-troops="cao"'));assert.ok(!html.includes('含伤兵'));
+ changeCommandUnit(s,p,receiver.id,'troops',maximum);
+ assert.equal(commandReadinessError(s,p),'');
+ const result=prepareCommandFormation(s,p),after=result.state.cities.find(x=>x.id===c.id);
+ assert.equal(after.wounded,c.wounded+800);assert.equal(after.manpower,0);assert.equal(after.units.find(u=>u.id===receiver.id).troops,maximum);
+ assert.equal(result.gold,425);assert.equal(serializeCampaign(s),before);
+});
+
+test('original Hanzhong garrison can keep or reduce its siege-equipped strength and only refill a supported draft',()=>{
+ const s=newCampaign(203,'hanzhong-219'),c=s.cities.find(c=>c.id==='ye'),u=c.units.find(u=>u.id==='person-299'),p=newCommand(s,'draft',c.id);
+ const before=serializeCampaign(s);p.step='formation';p.unitOfficer=u.id;
+ const form=()=>commandMarkup(s,{officerPick:p,personnel:{}},'').body;
+ assert.equal(u.equipment.siege,'siege');assert.match(form(),/投石车补兵/);assert.match(form(),/type="number"[^>]+max="2500"[^>]+data-command-troops="person-299"/);
+ changeCommandUnit(s,p,u.id,'troops',2300);assert.equal(commandReadinessError(s,p),'');
+ assert.equal(prepareCommandFormation(s,p).state.cities.find(x=>x.id===c.id).manpower,c.manpower+200);
+ changeCommandUnit(s,p,u.id,'troops',2501);assert.match(commandReadinessError(s,p),/未掌握/);
+ changeCommandUnit(s,p,u.id,'siege','');assert.doesNotMatch(form(),/投石车补兵/);
+ assert.match(form(),/type="number"[^>]+max="5500"/);changeCommandUnit(s,p,u.id,'troops',5500);
+ const preview=prepareCommandFormation(s,p);assert.equal(preview.gold,750);assert.equal(preview.men,3000);assert.equal(serializeCampaign(s),before);
+});
+
+
 test('removing an uncommitted new unit does not create a reserve refund',()=>{
  const s=newCampaign(203,'guandu-200'),p=newCommand(s,'draft','xuchang');const row=campaignOfficers(s).find(r=>!pickerReason(s,r,p));
  p.selected=[row.unit.id];p.troops[row.unit.id]=1000;const before=serializeCampaign(s);

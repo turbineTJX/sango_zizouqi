@@ -8,7 +8,9 @@ export {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES};
 export const effectiveStatus=(b,u,key)=>{const s=u.statuses?.[key];return (s?.sources||[s]).find(v=>v?.until>b.tick&&!bondBlocksEffect(b,u,v,{beneficial:STATUS_DEFINITIONS[key]?.tone==='buff'}));};
 export const statusOn=(b,u,key)=>!!effectiveStatus(b,u,key);
 export const statusValue=(u,key,field)=>u.statuses?.[key]?.[field]??STATUS_DEFINITIONS[key]?.[field];
-export const statusNotice=(b,u,text)=>appendBattleLog(b,u.name+' · '+text);
+export function statusNotice(b,u,text){
+ if(u.side!==1||!hidden(b,u))appendBattleLog(b,u.name+' · '+text);
+}
 export function detected(b,u,side=1-u.side){
  return (b.sides[side]?.units||[]).some(v=>v.status==='active'&&v.hp>0&&!v.withdrawing&&!b.sides[side]?.retreat&&statusOn(b,v,'insight')&&!['stun','confuse','stasis','stealth'].some(k=>statusOn(b,v,k))&&hexDistance(u,v)<=statusValue(v,'insight','range'));
 }

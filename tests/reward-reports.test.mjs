@@ -41,6 +41,7 @@ test('turn receipt uses actual capped credits and treasury delta, persists and c
  beginExecution(s);const start=s.campaign.activity.nodes.find(n=>n.phase==='harvest-start');while(s.campaign.day<11)advanceCampaignDay(s);
  const receipt=s.campaign.activity.nodes.find(n=>n.phase==='harvest'),row=receipt.result.cities.find(row=>row.id===c.id);
  assert.equal(row.credited.grain,0);assert.equal(row.credited.manpower,0);
+ assert.ok(s.campaign.turnReports[0].items.some(text=>text.includes(`${c.name}：旬末入库${row.credited.gold}金、0粮、0预备兵`)));
  assert.deepEqual(receipt.result.stocks,harvestStocks(s));assert.equal(receipt.result.net.gold,s.gold-start.result.stocks.gold);
  assert.equal(pendingDomesticAlerts(s).some(n=>n.id===receipt.id),false);
  const saved=serializeCampaign(s),markup=harvestStripMarkup(s);assert.match(markup,/200年1月上旬收获/);assert.match(markup,/各城金净变化/);assert.equal(serializeCampaign(s),saved);
@@ -53,16 +54,16 @@ test('routine persuasion progress and unsuccessful contacts remain recorded with
  assert.equal(importantActivityNode({category:'talent',phase:'loyalty-restored',result:{}}),false);
  assert.equal(importantActivityNode({category:'domestic',phase:'failure',key:'build_commerce',result:{}}),true);
 });
-test('daily research completion creates an important technology card and one harvest gain; partial progress stays quiet',()=>{
+test('daily research completion creates a technology card in the harvest receipt; partial progress stays quiet',()=>{
  const s=scene(),c=s.cities.find(c=>c.id==='xuchang'),u=cityStaffStatus(s,c).idle[0].unit;
  for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='technology'&&key!=='research')c.domestic.cooldowns[key]=10000;
  assert.equal(assignDomestic(s,c.id,'technology',u.id),null);beginExecution(s);
  const assignment=s.campaign.domestic.assignments.find(a=>a.officerId===u.id),targetId=assignment.action.targetId;
  let event;for(let i=0;i<40&&!event;i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);event=s.campaign.activity.nodes.find(n=>n.result.reward?.technologyId===targetId&&n.cityId===c.id&&n.faction==='cao');}
  assert.ok(event);assert.ok(c.domestic.techs.includes(targetId));
- assert.equal(importantActivityNode({...event,result:{...event.result,leveled:false}}),true);
+ assert.equal(importantActivityNode({...event,result:{...event.result,leveled:false}}),false);
  assert.equal(importantActivityNode({...event,result:{actual:40,leveled:false,changed:false}}),false);
- assert.ok(pendingDomesticAlerts(s).some(n=>n.id===event.id));
+ assert.ok(!pendingDomesticAlerts(s).some(n=>n.id===event.id));
  const saved=serializeCampaign(s),markup=domesticAlertsMarkup(s,[event]);assert.ok(markup.includes(TECHS[targetId].name));assert.ok(markup.includes(TECHS[targetId].description));assert.equal(serializeCampaign(s),saved);restore(s);
  const bad=JSON.parse(saved);bad.campaign.activity.nodes.find(n=>n.id===event.id).result.reward.technologyId='missing-technology';assert.throws(()=>validateCampaign(bad));
  while(s.campaign.phase!=='planning')advanceCampaignDay(s);
@@ -71,5 +72,5 @@ test('daily research completion creates an important technology card and one har
 });
 test('commissioned projects also produce factual facility cards and receipt counts',()=>{
  const s=scene();assert.equal(commissionProject(s,'xuchang','farm'),null);beginExecution(s);while(s.campaign.day<11)advanceCampaignDay(s);
- const event=s.campaign.activity.nodes.find(n=>n.result?.reward?.buildingKey==='farm');assert.ok(event);assert.equal(event.officerId,null);assert.match(domesticAlertsMarkup(s,[event]),/农田/);assert.equal(s.campaign.activity.nodes.find(n=>n.phase==='harvest').result.counts.buildings,1);restore(s);
+ const event=s.campaign.activity.nodes.find(n=>n.result?.reward?.buildingKey==='farm');assert.ok(event);assert.equal(event.officerId,null);assert.ok(!pendingDomesticAlerts(s).includes(event));assert.match(domesticAlertsMarkup(s,[event]),/农田/);assert.equal(s.campaign.activity.nodes.find(n=>n.phase==='harvest').result.counts.buildings,1);restore(s);
 });

@@ -1,21 +1,30 @@
 import {supportPositionPreview} from './tactics.mjs';
 import {hexCellStyle,hexDistance} from './hex-grid.mjs';
 import {deployBattleUnit} from './battle-deployment.mjs';
+import {reserveDeploymentUnit} from './engine.mjs';
 import {deploymentBehaviorFor} from './formation-behavior.mjs';
 import {zocCells} from './engagement.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Only positions in a disposable view change; no random, charge or save is touched.
+// Preview the same placement or bench operation on detached unit records.
 export function supportDeploymentView(b,draft){
- if(!draft||draft.battleId!==b.id||draft.kind)return b;
+ if(!draft||draft.battleId!==b.id||(draft.kind&&draft.kind!=='reserve'))return b;
  const view={...b,sides:b.sides.map(s=>({...s,units:s.units.map(u=>({...u}))}))};
- return deployBattleUnit(view,draft.unitId,draft.x,draft.y)?b:view;
+ const error=draft.kind==='reserve'?reserveDeploymentUnit(view,draft.unitId,draft.toId):deployBattleUnit(view,draft.unitId,draft.x,draft.y);
+ return error?b:view;
 }
 export function deploymentSupportModel(b,id,skillId=null,draft=null){
  const view=supportDeploymentView(b,draft),unit=view.sides[0].units.find(u=>u.id===id);
  if(!unit||unit.status!=='active')return null;
  const rows=supportPositionPreview(view,unit),row=rows.find(r=>r.skill.id===skillId)||rows[0];
- const incoming=view.sides[0].units.filter(u=>u!==unit).flatMap(u=>supportPositionPreview(view,u).filter(r=>r.preferred.some(a=>a.id===unit.id)).map(r=>({unit:u,skill:r.skill})));
+ const incoming=[];
+ if(!row)for(const source of view.sides[0].units){
+  if(source===unit)continue;
+  const support=supportPositionPreview(view,source);
+  const preferred=support.some(r=>r.preferred.includes(unit));
+  const current=support.some(r=>r.eligible.includes(unit));
+  if(preferred||current)incoming.push({unit:source,preferred,current});
+ }
  return {unit,rows,row,incoming,view,behavior:deploymentBehaviorFor(view,unit)};
 }
 export function deploymentSupportInfo(model){
@@ -34,9 +43,12 @@ export function deploymentSupportOverlay(model){
  }
  if(row){
   for(let y=0;y<8;y++)for(let x=0;x<14;x++)if(hexDistance(unit,{x,y})<=row.skill.range)marks.push(`<i class="support-range-cell" style="${hexCellStyle(x,y)}"></i>`);
-  for(const target of row.candidates){const preferred=row.preferred.includes(target);marks.push(`<span class="support-target-cell${preferred?' support-preferred':''}" data-support-target="${esc(target.id)}" data-support-preferred="${preferred}" style="${hexCellStyle(target.x,target.y)}"></span>`);}
+  for(const target of row.candidates){
+   const preferred=row.preferred.includes(target),current=row.eligible.includes(target);
+   marks.push(`<span class="support-target-cell${preferred?' support-preferred':''}${current?' support-current':''}" data-support-target="${esc(target.id)}" data-support-preferred="${preferred}" style="${hexCellStyle(target.x,target.y)}"></span>`);
+  }
  }
  marks.push(`<span class="support-source-cell" data-support-source="${esc(unit.id)}" style="${hexCellStyle(unit.x,unit.y)}"></span>`);
- if(!row)for(const {unit:source} of incoming)marks.push(`<span class="support-target-cell support-preferred" style="${hexCellStyle(source.x,source.y)}"></span>`);
+ for(const {unit:source,preferred,current} of incoming)marks.push(`<span class="support-target-cell${preferred?' support-preferred':''}${current?' support-current':''}" data-support-provider="${esc(source.id)}" style="${hexCellStyle(source.x,source.y)}"></span>`);
  return marks.join('');
 }

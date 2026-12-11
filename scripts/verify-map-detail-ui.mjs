@@ -12,7 +12,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));const save=sessionStorage.getItem('detail-fixture');if(save)localStorage.setItem('sango-sovereign-v2',save);});await page.goto(`http://127.0.0.1:${port}/#strategy`);
+ await page.addInitScript(()=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));});await page.goto(`http://127.0.0.1:${port}/#strategy`);
  const load=async state=>{await importSaveFixture(page,serializeCampaign(state));await page.reload();await page.locator('.national-world').waitFor();};
  const main=page.locator('.national-world'),level=()=>main.getAttribute('data-map-detail');
  const pin=id=>page.locator(`.national-world [data-city="${id}"],.national-world [data-junction="${id}"]`);

@@ -52,7 +52,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  check(bandits&&['minTroops','maxTroops','goldMinimum','goldMaximum','grainMinimum','grainMaximum','aiMaximumUnits','aiMaximumDays','aiReserveUnits'].every(k=>Number.isSafeInteger(bandits[k])&&bandits[k]>0)&&bandits.goldMaximum>=bandits.goldMinimum&&bandits.grainMaximum>=bandits.grainMinimum&&numeric(bandits.aiAdvantage,1,3),'bandits','兵力、库存和AI预算限制须为有界整数');
  const opening=tables.economy?.opening;
  const baggage=tables.economy?.capacity;
- check(Number.isSafeInteger(baggage?.armyFoodDays)&&numeric(baggage.armyFoodDays,10,40)&&Number.isSafeInteger(baggage?.minimumUnitGrain)&&numeric(baggage.minimumUnitGrain,100,3000),'economy.capacity','军团携粮窗口和最低容量须为有界整数');
+ check(Number.isSafeInteger(baggage?.armyFoodDays)&&numeric(baggage.armyFoodDays,10,40),'economy.capacity','军团携粮天数须为有界整数');
  const salaries=tables.economy?.maintenance?.officerSalaryByLevel;
  check(Array.isArray(salaries)&&salaries.length===10&&salaries.every((n,i)=>Number.isSafeInteger(n)&&n>0&&(!i||n>salaries[i-1])),'economy.maintenance.officerSalaryByLevel','须为1至10级严格递增的正整数旬俸');
  check(opening&&Object.keys(opening).sort().join(',')==='gold,grain,manpower','economy.opening','开局资源须配置金粮兵');
@@ -220,6 +220,8 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   const scaledEffect=['shield','heal','firestorm','tacticRefresh','catastrophe'].includes(s.effect)?'strength':s.effect==='forceReserve'?'count':s.effect==='cleanse'?'resolve':s.disciplineDuration?'disciplineDuration':'duration';
   check(s.weights&&Object.keys(s.weights).sort().join(',')==='intellect,leadership'&&Object.values(s.weights).every(w=>numeric(w,0,1))&&Math.abs(s.weights.leadership+s.weights.intellect-1)<1e-9,'stratagems.'+id+'.weights','军略须按施放者统率与智力折算');
   check(s.scaling===scaledEffect,'stratagems.'+id+'.scaling','军略属性须改变实际主要效果');
+  if(s.effect==='heal')check(numeric(s.woundedRecovery,0,1)&&s.woundedRecovery>0&&numeric(s.baseStrength,0,1)&&s.baseStrength>0,'stratagems.'+id,'救治伤兵比例及单次兵力上限须大于0且至多100%');
+  else check(s.woundedRecovery===undefined,'stratagems.'+id,'该军略未接入伤兵救治比例');
   check(['support','offense','control'].includes(s.group),'stratagems.'+id+'.group','军略表现组无效');
   check(r&&['army','reserve','battlefield','circle','rectangle','unit'].includes(r.shape),path,'必须明确施放范围');
   if(r?.shape==='circle')check(numeric(r.radius,.1,10)&&Object.keys(r).every(k=>['shape','radius','anchor'].includes(k))&&(r.anchor===undefined||s.effect==='selflessGuard'&&r.anchor==='provider'),path,'圆形半径或字段无效');

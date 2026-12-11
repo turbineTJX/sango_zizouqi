@@ -1,3 +1,4 @@
+import {cityReportData} from '../city-military.mjs';
 import {gateDurability} from '../building-durability.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -80,7 +81,7 @@ test('ordinary scouting covers a more useful unknown border at the next planning
 test('completed exploration releases staff and does not repeat a known border merely because its report is old',()=>{
  const {s,targets}=front();planStrategicScouting(s,'yuan');advanceScouting(s);
  const next=targets.find(c=>!ownTasks(s).some(t=>t.targetCity===c.id));
- s.campaign.vision.factions.yuan.cities[next.id]={day:1,owner:next.owner,data:structuredClone(next)};
+ s.campaign.vision.factions.yuan.cities[next.id]={day:1,owner:next.owner,data:structuredClone(cityReportData(s,next))};
  s.campaign.day=3;advanceScouting(s);planStrategicScouting(s,'yuan');assert.ok(!ownTasks(s).some(t=>t.targetCity===next.id),'two-day-old report is still fresh');
  arrive(s);s.campaign.day=30;advanceScouting(s);planStrategicScouting(s,'yuan');assert.ok(!ownTasks(s).some(t=>t.targetCity===next.id));nextPlanning(s);planStrategicScouting(s,'yuan');assert.equal(ownTasks(s).length,0);
  assert.equal(waitingForStrategicScout(s,'yuan',next.id),false,'an existing report is assessed with its uncertainty rather than an age-triggered mandatory wait');

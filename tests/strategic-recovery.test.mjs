@@ -1,3 +1,4 @@
+import {cityReportData} from '../city-military.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assessRecoveryCapacity,recoveryAdvantageRequirement,recoveryFailureReason,addRecoveryRequirements,validRecoveryEvidence} from '../strategic-recovery.mjs';
@@ -13,24 +14,24 @@ import {makeOfficer} from '../engine.mjs';
 import {armySupplyCapacity} from '../army-supply.mjs';
 
 function depot(changes={}){return {cityId:'ye',men:6000,trainingRate:.5,gold:0,manpower:0,grain:20000,dailyFood:100,income:{gold:1000,grain:2000,manpower:1000},recurringGold:100,
- quota:1000,nextQuota:1000,manpowerCapacity:30000,grainCapacity:30000,operations:[],incoming:[],workRemaining:{gold:500,grain:3000,manpower:1500},workLimit:{gold:500,grain:3000,manpower:1500},...changes};}
+ manpowerCapacity:30000,grainCapacity:30000,operations:[],incoming:[],workRemaining:{gold:500,grain:3000,manpower:1500},workLimit:{gold:500,grain:3000,manpower:1500},...changes};}
 const recovery=(city,loss=2000,returnDays=2)=>assessRecoveryCapacity({day:1,returnDays,cities:[city]},loss);
 const proposal=f=>({faction:'yuan',staging:f.home,target:f.target,groups:[{c:f.home,units:f.home.units.slice(0,3),days:0}],assaultDays:1,siegeDays:2});
 
-test('recovery forecasts use actual later income and quota without spending current stocks',()=>{
+test('recovery forecasts use actual later income without spending current stocks',()=>{
  const city=depot(),before=structuredClone(city),result=recovery(city);
  assert.equal(result.currentCoverage,0);assert.equal(result.feasible,true);assert.equal(result.readyDay,21);assert.ok(result.projectedCoverage>=1);assert.deepEqual(city,before);
  const poor=recovery({...city,income:{gold:0,grain:2000,manpower:0}});assert.equal(poor.feasible,false);
 });
-test('unused recruitment quotas do not accumulate before the army really returns',()=>{
- const result=recovery(depot({gold:10000,manpower:10000,income:{gold:0,grain:2000,manpower:0},quota:0,nextQuota:1000}),3500,32);
- assert.equal(result.feasible,false,'the current remaining quota plus two new quotas cannot replace 3500 men');
- const small=recovery(depot({gold:10000,manpower:10000,quota:0,nextQuota:1000}),2000,32);assert.equal(small.readyDay,41);
+test('stocked depots can replace the full loss on the real return day',()=>{
+ const result=recovery(depot({gold:10000,manpower:10000,income:{gold:0,grain:2000,manpower:0}}),3500,32);
+ assert.equal(result.feasible,true);assert.equal(result.readyDay,33);
+ const small=recovery(depot({gold:10000,manpower:10000}),2000,32);assert.equal(small.readyDay,33);
 });
 test('recovery reports the full sustained grain deficit and preparation cannot mistake it for recruitment money',()=>{
  // Detached own-depot measurements from the natural day-201 Suifang case.
  const city=depot({cityId:'atlas-suifang',men:22500,trainingRate:1114/1954,gold:1705,manpower:7548,grain:6508,dailyFood:270,
-  income:{gold:200,grain:1070,manpower:394},recurringGold:111,quota:3000,nextQuota:3000,grainCapacity:20000,
+  income:{gold:200,grain:1070,manpower:394},recurringGold:111,grainCapacity:20000,
   workRemaining:{gold:225,grain:1730,manpower:661},workLimit:{gold:225,grain:1730,manpower:661}});
  const inputs={day:201,returnDays:20,cities:[city]},before=structuredClone(inputs),result=assessRecoveryCapacity(inputs,1954),row=result.rows[0];
  assert.equal(result.feasible,false);assert.equal(row.repairable,true);
@@ -49,12 +50,11 @@ test('recovery reports the full sustained grain deficit and preparation cannot m
  assert.deepEqual(inputs,before);assert.equal(validRecoveryEvidence(result,201,id=>id===city.cityId),true);
  const old=structuredClone(result);old.version=1;assert.equal(validRecoveryEvidence(old,201,()=>true),false);
 });
-test('recovery separates stock shortages from quota and capacity limits without fictional work',()=>{
- const ample=depot({gold:5000,manpower:5000,quota:5000,nextQuota:5000});
+test('recovery separates stock shortages from capacity limits without fictional work',()=>{
+ const ample=depot({gold:5000,manpower:5000});
  for(const [key,changes]of [['gold',{gold:0,income:{gold:0,grain:2000,manpower:1000}}],['manpower',{manpower:0,income:{gold:1000,grain:2000,manpower:0}}]]){
   const result=recovery({...ample,...changes});assert.equal(result.feasible,false);assert.ok(result.rows[0].shortfall[key]>0);assert.equal(result.rows[0].repairable,true);
  }
- const quota=recovery({...ample,quota:0,nextQuota:0});assert.equal(quota.rows[0].repairable,false);assert.match(recoveryFailureReason(quota),/期限或仓储容量/);
  const capacity=recovery({...ample,grain:100,grainCapacity:100,dailyFood:100,income:{gold:1000,grain:1000,manpower:1000}});
  assert.equal(capacity.feasible,false);assert.equal(capacity.rows[0].repairable,false,'a full but tiny granary cannot bridge the gap between harvests');
 });
@@ -68,7 +68,7 @@ test('candidate and committed recovery forecasts deduct the same real departure 
  assert.deepEqual(assessRecoveryCapacity(committed,1500),assessRecoveryCapacity(initial,1500));
 });
 test('replacement capacity includes grain survival, commitments, real prices and shared work limits',()=>{
- const base=depot({gold:5000,manpower:5000,quota:5000,nextQuota:5000});assert.equal(recovery(base).feasible,true);
+ const base=depot({gold:5000,manpower:5000});assert.equal(recovery(base).feasible,true);
  assert.equal(recovery({...base,grain:100,income:{...base.income,grain:0}}).feasible,false);
  assert.equal(recovery({...base,gold:0,income:{...base.income,gold:100},recurringGold:500}).feasible,false);
  assert.equal(recovery({...base,payments:[{afterDays:21,gold:20000}]}).feasible,false,'signed later debts cannot be spent on a new campaign');
@@ -77,7 +77,7 @@ test('replacement capacity includes grain survival, commitments, real prices and
  assert.equal(recovery({...base,gold:1200,trainingRate:2,income:{...base.income,gold:0}}).feasible,false);
 });
 test('economic depth changes risk tolerance but never gives unknown or stale opponents a discount',()=>{
- const rich=recovery(depot({gold:10000,manpower:10000,quota:10000,nextQuota:10000})),fresh={known:true,observedDay:1};
+ const rich=recovery(depot({gold:10000,manpower:10000})),fresh={known:true,observedDay:1};
  assert.equal(recoveryAdvantageRequirement(1.7,rich,fresh,1),1.2);
  assert.equal(recoveryAdvantageRequirement(1.7,rich,{known:false,observedDay:null},1),1.7);
  assert.equal(recoveryAdvantageRequirement(1.7,rich,fresh,32),1.7);
@@ -98,7 +98,7 @@ test('equal soldier counts reflect observed officer quality throughout strategic
  f.target.units=weak;initializeVision(f.s);const first=strategicContext(f.s,'yuan').reports.find(c=>c.id===f.target.id).power;
  f.target.units=strong;initializeVision(f.s);const second=strategicContext(f.s,'yuan').reports.find(c=>c.id===f.target.id).power;assert.ok(second>first);
  // The stronger hidden replacement must not overwrite the stored weak report.
- f.target.units=weak;f.target.x=500;initializeVision(f.s);f.s.campaign.vision.factions.yuan.cities[f.target.id]={day:1,owner:'cao',data:structuredClone(f.target)};
+ f.target.units=weak;f.target.x=500;initializeVision(f.s);f.s.campaign.vision.factions.yuan.cities[f.target.id]={day:1,owner:'cao',data:structuredClone(cityReportData(f.s,f.target))};
  const observation=offensiveFacts(f.s,proposal(f));f.target.units=strong;f.target.gold=999999;f.s.seed+=999;
  assert.deepEqual(offensiveFacts(f.s,proposal(f)),observation);
 });

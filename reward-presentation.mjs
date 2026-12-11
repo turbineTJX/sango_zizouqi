@@ -21,6 +21,7 @@ const resources=[['gold','金','staff'],['grain','粮','grain'],['manpower','预
 const attrs=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
 const link=(action,label,extra='')=>`<button class="dispatch-link" data-action="${action}" ${extra}>${label}</button>`;
 export function reportTone(e){
+ if(e.phase==='merit'&&e.result?.growth){const growth=e.result.growth;return growth.after<growth.before?'concern':'notice';}
  if(e.phase==='incident'&&DOMESTIC_INCIDENTS[e.result?.incident?.code]?.relationDelta<0)return 'concern';
  if(e.result?.lost||e.result?.loss>0||e.category==='occupation'&&e.phase==='lost'||e.category==='battle'&&e.result?.winner!==null&&e.result?.winner!==e.faction)return 'concern';
  if(e.result?.reward)return 'reward';
@@ -34,7 +35,10 @@ export function outcomeReportData(s,e){
  const add=(label,value)=>{if(value!==undefined&&value!==null&&value!=='')facts.push({label,value:String(value)});};
  const number=(label,n,suffix='')=>{if(Number.isFinite(n))add(label,fmt(n)+suffix);};
  let title='事项通知';
- if(reward?.kind==='building'){
+ if(e.phase==='merit'&&r.growth){
+  const {before,after}=r.growth;
+  title=person+(after===before?'功绩结算':after>before?'等级提升':'等级下降');
+ }else if(reward?.kind==='building'){
   title=BUILDINGS[reward.buildingKey].name+(reward.mode==='repair'?'修复':reward.beforeLevel?'扩建完成':'建成');
   add('建设地点',place(reward.siteId));add('设施等级',`${reward.beforeLevel} → ${reward.afterLevel}级`);
   if(Number.isFinite(reward.afterHp))add('耐久',`${fmt(reward.beforeHp)} → ${fmt(reward.afterHp)} / ${fmt(reward.maxHp)}`);
@@ -54,7 +58,7 @@ export function outcomeReportData(s,e){
   }
  }else if(e.category==='battle'){
   title=r.winner===null?'双方收兵':r.winner===e.faction?'本方获胜':'本方败退';
-  for(const [key,label]of [['remaining','本方余兵'],['wounded','本方伤兵'],['killed','本方阵亡'],['initial','本方参战'],['escaped','本方逃散']])number(label,r.stats?.[key],'人');
+  for(const [key,label]of [['remaining','本方余兵'],[r.stats?.retainedWounded===undefined?'wounded':'retainedWounded',r.stats?.retainedWounded===undefined?'本方伤兵':'本方收回伤兵'],['killed','本方阵亡'],['initial','本方参战'],['escaped','本方逃散']])number(label,r.stats?.[key],'人');
  }else if(e.category==='occupation'){
   title=place(e.cityId)+(e.phase==='lost'?'失守':'已占领');add('归属',faction(r.previous)+' → '+faction(r.owner));
   for(const [key,label]of resources)if(r.resources){number('接收'+label,r.resources.retained?.[key]);number('散失'+label,r.resources.lost?.[key]);}
@@ -70,10 +74,8 @@ export function outcomeReportData(s,e){
   title=person+({DEAD:'战死',CAPTIVE:'被俘',ESCAPED:'脱身',TRANSPORT_LOST:'运输受损',RANSOM:'获赎',RELEASE:'获释',SCOUT_INTEL:'侦察发现'}[e.phase]||'人员消息');
  }else if(e.category==='domestic'){
   title=(task?.name||'事务')+({complete:'完成',failure:r.result==='部分达成'?'部分达成':'受阻',pause:'暂停',cancel:'中止','order-cancel':'取消',merit:'功绩结算',event:'消息'}[e.phase]||'');
-  if(e.phase==='merit')title=person+(r.leveled?'等级提升':'功绩结算');
   if(e.phase==='event'&&r.opportunity)title={master:'名匠来访',disaster:'田间灾情',mold:'仓储霉变隐患'}[r.opportunity]||title;
- }
- if(e.category==='diplomacy'){
+ }else if(e.category==='diplomacy'){
   title={pending:'外交方案待批准',signed:'外交方案已签署',fulfilled:'条约已履行',blocked:'外交履约受阻',failed:'外交失败',war:'战事变化',city:'领土交接',prisoner:'俘虏交接',aid:'援军消息','aid-end':'援军结束',withdrawal:'退兵消息',effective:'条约生效',expired:'条约到期',expiring:'条约即将到期'}[e.phase]||'外交消息';
   const p=[...(s.campaign.diplomacy?.proposals||[]),...(s.campaign.diplomacy?.contracts||[])].find(p=>p.id===r.proposalId&&p.version===r.version&&p.factions.includes(e.faction));
   if(p){
@@ -97,14 +99,17 @@ export function outcomeReportData(s,e){
     if(c.after?.length)add(action+'生效条件','前置交付完成');
    }
   }
- }
- if(e.category==='treasure'){
+ }else if(e.category==='treasure'){
   title=e.phase==='delivered'?'宝物已送达':'获得宝物';
   const catalog=treasureCatalog(s);for(const id of r.treasureIds||[r.treasureId])if(catalog[id]){add('宝物',catalog[id].name);add('效果',catalog[id].description);}
  }
+ if(e.key==='buy')number('预付费用',r.prepaid,'金');
+ if(e.key==='sell'&&r.saleGross!==undefined){
+  number('售出粮食',r.actual,'粮');number('货款',r.saleGross,'金');number('扣除手续费',r.spent,'金');
+ }
  if(r.resourceCredit)for(const [key,label]of resources)if(r.resourceCredit[key]||key===({cash:'gold',grain:'grain',recruit:'manpower'}[task?.kind]))number('实际入库'+label,r.resourceCredit[key]);
  if(!reward&&['heal','repair'].includes(task?.kind))number(task.kind==='heal'?'恢复伤兵':'恢复耐久',r.actual,task.kind==='heal'?'人':'');
- if(reward?.kind!=='officer')number('本次净费用',r.spent,'金');
+ if(reward?.kind!=='officer'&&r.saleGross===undefined)number('本次净费用',r.spent,'金');
  number('退回费用',r.refund,'金');
  if(r.growth){add('功绩',signed(r.growth.gained));add('等级',`${r.growth.before} → ${r.growth.after}级`);if(r.growth.unlocked?.length)add('新获能力',r.growth.unlocked.join('、'));}
  return {title,facts};

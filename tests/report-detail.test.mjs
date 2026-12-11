@@ -58,6 +58,19 @@ test('detail refuses other faction nodes, escapes text, and does not invent cost
  const card=outcomeReportMarkup(s,e);assert.ok(card.includes('data-action="activity-alert-record"'));assert.equal(serializeCampaign(s),before);
 });
 
+test('merit reports from every activity use the recorded level change for their title and tone',()=>{
+ const s=scene();
+ for(const category of ['domestic','battle','diplomacy','talent','personnel']){
+  for(const [before,after,gained,title,tone] of [[2,3,20,'等级提升','notice'],[3,2,-20,'等级下降','concern'],[2,2,5,'功绩结算','notice']]){
+   const e=node(s,category,'merit',{leveled:before!==after,growth:{before,after,gained}},{officerId:'cao'});
+   assert.equal(outcomeReportData(s,e).title,'曹操'+title);
+   assert.equal(reportTone(e),tone);
+   assert.ok(outcomeReportMarkup(s,e).includes('曹操'+title));
+   assert.ok(activityReportMarkup(s,e).includes('曹操'+title));
+  }
+ }
+});
+
 test('diplomacy shows both directions of an exact offer without treating promised resources as delivered',()=>{
  const s=scene(),clauses=[{id:'gold',kind:'gold',from:'cao',to:'yuan',amount:100},{id:'grain',kind:'grain',from:'yuan',to:'cao',amount:500}];
  const p={id:999,version:1,factions:['cao','yuan'],clauses,approvals:{},status:'pending'};s.campaign.diplomacy.proposals.push(p);

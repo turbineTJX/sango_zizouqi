@@ -77,7 +77,7 @@ export async function buildCodeRelease(out){
  const original=await readFile(resolve(ROOT,'index.html'),'utf8');
  const styles=[...original.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)].map(match=>match[1]);
  await build({stdin:{contents:styles.map(path=>`@import ${JSON.stringify(path)};`).join('\n'),resolveDir:ROOT,loader:'css'},
-  bundle:true,minify:true,outfile:resolve(out,'app.css'),loader:{'.svg':'file','.png':'file','.woff2':'file'},assetNames:'[name]',legalComments:'external'});
+  bundle:true,minify:true,outfile:resolve(out,'app.css'),loader:{'.svg':'file','.png':'file','.webp':'file','.woff2':'file'},assetNames:'[name]',legalComments:'external'});
  let html=original.replace(/\s*<link[^>]*rel="stylesheet"[^>]*>/g,'').replace(/\s*<script type="importmap">.*?<\/script>/s,'');
  html=html.replace('</head>','<link rel="stylesheet" href="./app.css">\n</head>').replace('src="./app.js"','src="./bootstrap.js"');
  html=html.replace('<div id="app"></div>','<div id="app" role="status">正在载入游戏…</div>');

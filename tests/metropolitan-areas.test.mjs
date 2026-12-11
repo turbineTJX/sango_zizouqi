@@ -3,7 +3,8 @@ import {fundCities} from './resource-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter} from './helpers/auto-domestic-campaign.mjs';
-import {assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,cancelDomestic,reconcileDomestic,ACTIONS} from '../domestic.mjs';
+import {assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,cancelDomestic,reconcileDomestic,ACTIONS,actionCandidates} from '../domestic.mjs';
+import {gateDurability} from '../building-durability.mjs';
 import {metropolitanCenter,metropolitanMembers,availableConstructionSites,chooseConstructionSite,localBuildingLevel,constructionSiteAvailable} from '../metropolitan-areas.mjs';
 import {citySceneState,citySceneMarkup,cityBuildingInfo} from '../city-scene.mjs';
 import {cityStaffStatus} from '../domestic-feedback.mjs';
@@ -18,6 +19,19 @@ function fixture(seed=13){
  assert.equal(assignDomestic(s,c.id,'technology',u.id),null);
  beginDomesticTurn(s);return {s,c,u,a:assignmentFor(s,u.id)};
 }
+
+test('都市圈成员的军务修缮共用实际工地，远端停工仍占位，其他地点可正常修缮',()=>{
+ const s=newCampaign(7,'red-cliffs-208','sunquan'),c=mapNode(s,'town-27'),center=metropolitanCenter(s,c);
+ const officer=cityPersonnel(s,c.id).find(p=>p.unit.id!==c.governor&&!p.unit.mission).unit;
+ const assignment={cityId:c.id,faction:c.owner,direction:'military',officerId:officer.id};
+ const repairs=()=>actionCandidates(s,assignment,{ignoreFunds:true}).filter(p=>ACTIONS[p.key].kind==='repair').map(p=>p.key).sort();
+ gateDurability(c).hp-=600;
+ const expected=['inspect','repair','rush'];assert.deepEqual(repairs(),expected);
+ center.project={key:'farm',mode:'build',siteId:c.id,actionId:null,domestic:true};
+ assert.deepEqual(repairs(),[]);
+ center.project.siteId=center.id;assert.deepEqual(repairs(),expected);
+ center.project=null;assert.deepEqual(repairs(),expected);
+});
 function daily(s){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);for(const battle of activeBattles(s).filter(b=>b.awaiting))chooseEncounter(s,battle.id,false);}
 let externalBase;
 function externalFixture(){

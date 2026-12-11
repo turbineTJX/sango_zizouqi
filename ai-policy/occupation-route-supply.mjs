@@ -81,7 +81,7 @@ function forecast(view,army,path,days,attack,scope,joint=null,offset=0){
  for(let day=0;day<days;day++){
   let rate=0;const {a,link,keys}=links[day];
   if(link){
-   const date=day+offset,c=view.cities.find(c=>c.id===link.source),sourceRate=citySupplyCapacity(c)-existing.cities[c.id].daily[date]-(joint?.cities[date].get(c.id)||0);
+   const date=day+offset,c=view.cities.find(c=>c.id===link.source),sourceRate=citySupplyCapacity(c,view)-existing.cities[c.id].daily[date]-(joint?.cities[date].get(c.id)||0);
    const edgeRate=Math.min(360,...keys.map(key=>360-roadUse.reduce((n,x)=>n+(x.keys.has(key)?x.daily[date]:0),0)-(joint?.roads[date].get(key)||0)));
    rate=Math.min(link.rate,sourceRate,edgeRate,remaining.get(link.source));
   }

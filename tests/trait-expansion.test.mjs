@@ -25,7 +25,10 @@ function fixture(key,id,seed=71){
  if(key==='buy')c.grain=1000;
  if(['research','breakthrough','craftsmen','master','imitate'].includes(key)){c.domestic.techs=['efficientConstruction'];c.workshop=3;c.domestic.research={type:'siegeEngineering',progress:0,spent:600,workedDays:0};}
  if(ACTIONS[key].opportunity)c.domestic.opportunities.push({kind:ACTIONS[key].opportunity,expires:100,saved:0,amount:600});
- if(ACTIONS[key].kind==='rescue')c.domestic.opportunities.push({kind:ACTIONS[key].value,expires:100,saved:0,amount:600});
+ if(ACTIONS[key].kind==='rescue'){
+  c.grain=4000;c.budget.grainReserve=4000;
+  c.domestic.opportunities.push({kind:ACTIONS[key].value,expires:8,saved:0,amount:600});
+ }
  for(const [k,d]of Object.entries(ACTIONS))if(d.direction===ACTIONS[key].direction&&k!==key)c.domestic.cooldowns[k]=1000;
  initializeBuildingDurability(c);gateDurability(c).hp=ACTIONS[key].kind==='repair'?1000:gateDurability(c).maxHp;
  assert.equal(assignDomestic(s,c.id,ACTIONS[key].direction,id),null);const candidates=actionCandidates(s,assignmentFor(s,id));assert.ok(candidates.every(p=>Number.isFinite(p.score)),key+' finite candidates '+JSON.stringify(candidates));beginDomesticTurn(s);const a=assignmentFor(s,id);assert.equal(a.action?.key,key,`${key} starts legally`);

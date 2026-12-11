@@ -10,13 +10,42 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 const errors=[],checks=[];
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)));});
- browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});page.on('pageerror',e=>errors.push(e.message));
+ browser=await chromium.launch({channel:'msedge',headless:true});
+ const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+ page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  const a=name=>page.locator(`[data-se-action="${name}"]`),field=name=>page.locator(`[data-se-field="${name}"]`),tab=name=>page.locator(`[data-se-action="tab"][data-tab="${name}"]`);
  const shot=async name=>{await page.evaluate(()=>document.fonts.ready);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'viewport overflow '+name);if(await page.locator('.scenario-editor').count())assert.doesNotMatch(await page.locator('.scenario-editor').innerText(),/undefined|NaN/);await page.screenshot({path:`${out}/${name}.png`,fullPage:true,style:'#toast { visibility: hidden; }'});};
  const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
  await page.goto(`http://127.0.0.1:${port}/`);await page.locator('[data-action="strategy"]').click();assert.equal(await page.locator('[data-action="select-national-scenario"]').count(),7);await shot('scenarios');await page.locator('[data-action="scenario-editor"]').click();
  await tab('officers').click();await field('query').fill('诸葛亮');await a('officer').filter({hasText:'诸葛亮'}).click();assert.equal(await field('officer-state').inputValue(),'free');assert.equal(await field('officer-debutDate').inputValue(),'208-01-01');assert.equal(await field('officer-freeDate').inputValue(),'208-01-01');await shot('reference-person-schedule');checks.push('reference allegiance and debut dates are populated');await tab('overview').click();
  await field('name').fill('编辑器验收剧本');await field('name').blur();await field('level').fill('5');await field('level').blur();await a('save').click();await page.locator('.scenario-editor-toolbar [role=status]').filter({hasText:'已保存'}).waitFor();await shot('overview');
+ const ime=await page.context().newCDPSession(page);
+ const compose=text=>ime.send('Input.imeSetComposition',{text,selectionStart:text.length,selectionEnd:text.length});
+ for(const [panel,result,syllables,name] of [
+  ['officers','.scenario-editor-table [data-se-action="officer"]',['guo','jia'],'郭嘉'],
+  ['cities','.scenario-editor-city-list [data-se-action="city"]',['xu','chang'],'许昌']
+ ]){
+  await tab(panel).click();
+  const query=field('query'),rows=page.locator(result);
+  await query.focus();
+  const focused=await query.elementHandle();
+  for(const [index,syllable] of syllables.entries()){
+   const prior=await rows.allTextContents();
+   await compose(syllable[0]);await compose(syllable);
+   assert.ok(await focused.evaluate(el=>el===document.activeElement),'composition keeps the original input focused');
+   assert.deepEqual(await rows.allTextContents(),prior,'composition keeps the committed results visible');
+   await ime.send('Input.insertText',{text:name[index]});
+   assert.equal(await query.inputValue(),name.slice(0,index+1));
+  }
+  const filtered=await rows.allTextContents();
+  assert.equal(filtered.length,1);assert.ok(filtered[0].includes(name));
+  await compose('a');await compose('');
+  assert.equal(await query.inputValue(),name);assert.deepEqual(await rows.allTextContents(),filtered);
+  await query.blur();
+  assert.equal(await page.locator('[data-se-status]').innerText(),'已保存','searching leaves the saved scenario clean');
+  await focused.dispose();
+ }
+ await ime.detach();checks.push('Chinese IME commits and cancellation preserve search focus, results and saved status');
  await tab('cities').click();await page.locator('g[data-se-action="city"][data-id="xuchang"]').click();await field('city-gold').fill('12345');await field('city-gold').blur();await field('city-grain').fill('9876');await field('city-grain').blur();await shot('cities');
  await a('undo').click();assert.equal(await field('city-grain').inputValue(),'');await a('redo').click();assert.equal(await field('city-grain').inputValue(),'9876');checks.push('undo redo');
  await tab('officers').click();await field('query').fill('郭嘉');await page.locator('[data-se-action="officer"][data-id="jia"]').click();await field('officer-city').selectOption('chenliu');await a('save').click();await page.locator('.scenario-editor-toolbar [role=status]').filter({hasText:'已保存'}).waitFor();await shot('officers');
@@ -32,8 +61,12 @@ try{
  const roster=[...state.cities.flatMap(c=>c.units.map(u=>({id:u.id,city:c.id}))),...state.campaign.idle.map(o=>({id:o.unit.id,city:o.location}))];assert.equal(roster.find(o=>o.id==='jia').city,'chenliu');await shot('campaign');checks.push('real opening');
  await page.reload();await page.locator('.national-world').waitFor();assert.equal((await saved()).campaign.scenarioId,state.campaign.scenarioId);checks.push('reload');
  // Delete both source documents in an isolated editor tab, then reload the game.
- const editorPage=await browser.newPage({viewport:{width:1440,height:1000}});await editorPage.goto(`http://127.0.0.1:${port}/`);await editorPage.locator('[data-action="lobby"]').first().click();await editorPage.locator('[data-action="strategy"]').click();await editorPage.locator('[data-action="scenario-editor"]').click();
- while(await editorPage.locator('[data-se-action="delete"]').count()){await editorPage.locator('[data-se-action="delete"]').first().click();await editorPage.locator('[data-se-action="confirm-delete"]').click();}
+ const editorPage=await context.newPage();await editorPage.goto(`http://127.0.0.1:${port}/`);await editorPage.locator('[data-action="strategy"]').click();await editorPage.locator('[data-action="scenario-editor"]').click();
+ assert.equal(await editorPage.locator('[data-se-action="delete"]').count(),2);
+ for(const id of await editorPage.locator('[data-se-action="delete"]').evaluateAll(buttons=>buttons.map(b=>b.dataset.id))){
+  const remove=editorPage.locator('[data-se-action="delete"][data-id="'+id+'"]');await remove.click();
+  await editorPage.locator('[data-se-action="confirm-delete"]').click();await remove.waitFor({state:'detached'});
+ }
  await editorPage.close();await page.reload();await page.locator('.national-world').waitFor();assert.equal((await saved()).campaign.scenarioId,state.campaign.scenarioId);checks.push('library deletion keeps campaign');
  assert.deepEqual(errors,[]);await writeFile(`${out}/result.json`,JSON.stringify({passed:true,checks,errors},null,2));console.log('PASS scenario editor:',checks.join(', '));
  if(process.argv.includes('--manual')){

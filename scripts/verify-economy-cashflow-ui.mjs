@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
@@ -17,7 +18,7 @@ let browser,page;const errors=[];
 try{
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
  browser=await chromium.launch({channel:'msedge',headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(({raw,key})=>{localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem(key,JSON.stringify({version:1,enabled:false,seen:[]}));},{raw:serializeCampaign(s),key:PAGE_GUIDE_STORAGE_KEY});
+ await addSaveFixture(context, ({raw,key}, seedSave)=>{seedSave('sango-sovereign-v2',raw);localStorage.setItem(key,JSON.stringify({version:1,enabled:false,seen:[]}));},{raw:serializeCampaign(s),key:PAGE_GUIDE_STORAGE_KEY});
  await page.goto(base+'/#strategy');await page.locator('.sovereign-hud').waitFor();
  if(!await page.locator('.domestic-proposal').count())await page.locator('[data-action="domestic-proposals"]').first().click();
  const card=page.locator('.domestic-proposal').filter({hasText:'出售余粮'});await card.waitFor();assert.match(await card.innerText(),/成交后.*30金手续费/);

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {lockDeployment,stepBattle,confirmReinforcementCouncil,validateSave,settleBattle} from '../engine.mjs';
-import {councilArrivals,reinforcementArrivalMarkup,appointmentResultMarkup,battleStrength,participationMarkup} from '../battle-experience-view.mjs';
+import {councilArrivals,reinforcementArrivalMarkup,reinforcementWaveText,appointmentResultMarkup,battleStrength,participationMarkup} from '../battle-experience-view.mjs';
+import {historicalBattleDraft} from '../historical-battle-library.mjs';
+import {waveSummary} from '../battlefield.mjs';
 import {battleCouncilMarkup,battleReserveBenchMarkup} from '../battle-council.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 
@@ -36,6 +38,20 @@ test('the visible bench separates reserves from settings and marks future arriva
  assert.equal(JSON.stringify(b),before);
  lockDeployment(b);assert.equal(battleReserveBenchMarkup(b),'');
  b.reinforcementCouncil='open';assert.match(battleReserveBenchMarkup(b),/data-reserve-bench/);
+});
+
+test('Red Cliffs reports partial reinforcement deployment and distinguishes the next wave before and after arrival',()=>{
+ const s=generateBattle(historicalBattleDraft('chibi')),b=s.battle;
+ lockDeployment(b);
+ while(b.tick<71)stepBattle(b);
+ const label=(side,id)=>reinforcementWaveText(waveSummary(b,side).find(w=>w.armyId===id),b.sides.flatMap(s=>s.units),s.armies);
+ assert.equal(label(1,'a4'),'2队在场 · 2队等候补位');
+ assert.match(label(0,'a3'),/待抵达/);
+ assert.equal(battleStrength(b,0).pending,13500);
+ stepBattle(b);stepBattle(b);
+ assert.equal(b.reinforcementCouncil,'pending');
+ assert.equal(label(0,'a3'),'3队等候补位');
+ assert.equal(battleStrength(b,0).pending,0);
 });
 
 test('required appointment summary shows recorded outcomes and both sides actual survivors',()=>{

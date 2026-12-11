@@ -1,8 +1,9 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {createScenario} from '../scenarios.mjs';
+import {createScenario} from '../tests/helpers/scenarios.mjs';
 import {stepBattle,validateSave} from '../engine.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4194'},stdio:'pipe',windowsHide:true});
@@ -15,8 +16,8 @@ try{
   browser=await chromium.launch({channel:'msedge',headless:true});
   const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await context.addInitScript(data=>localStorage.setItem('sango-battle-lab-v1',JSON.stringify(data)),state);
-  await page.goto('http://127.0.0.1:4194/#battle-lab');
+  await addSaveFixture(context, (data, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(data)),state);
+  await page.goto('http://127.0.0.1:4194/#historical-battle');
   await page.locator(`[data-unit="${actor.id}"]`).click({button:'right'});
   const orb=page.locator('[data-status="attackOrb"]');
   assert.match(await orb.innerText(),/3 次/);assert.ok((await orb.innerText()).includes(actor.statuses.attackOrb.sourceSkillName));

@@ -1,4 +1,3 @@
-import {fundCities} from './resource-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
@@ -7,6 +6,7 @@ import {frontlineCapacity,validFrontline,armyMarchMultiplier} from '../army-trai
 import {movementPoints} from '../strategic-movement.mjs';
 import {newCampaign,launchExpedition,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from './helpers/auto-domestic-campaign.mjs';
 import {assignDomestic,assignmentFor,actionCandidates,ACTIONS} from '../domestic.mjs';
+import {receiveResidentWounded} from '../city-wounded.mjs';
 import {setStatus,unitTactics} from '../tactics.mjs';
 
 const entry=id=>({id,type:'spear',troops:2000,level:1,retreatAt:null});
@@ -48,20 +48,58 @@ test('removed speed traits do not alter actual army movement',()=>{
  a.leader='cao';assert.equal(armyMarchMultiplier(a),1);a.leader='yuanxia';a.units[0].troops=0;assert.equal(armyMarchMultiplier(a),1);
 });
 test('Qingnang enables actual clinic-free treatment but preserves grain and real-wound limits',()=>{
- const s=newCampaign(91),c=s.cities.find(c=>c.id==='xuchang'),id='person-705';
- s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==id);
- s.campaign.idle.push({unit:{...makeOfficer(id,0),homeCity:c.id},faction:c.owner,location:c.id,destination:null,remainingDays:0});
- c.clinic=0;c.grain=10000;fundCities(s,20000);
- const patient=c.units[0];patient.troops-=500;patient.wounded=500;
- assert.equal(assignDomestic(s,c.id,'technology',id),null);
- const a=assignmentFor(s,id);assert.ok(actionCandidates(s,a).some(p=>p.key==='heal'));
- const doctor=s.campaign.idle.find(o=>o.unit.id===id);doctor.unit.id='plain';a.officerId='plain';assert.ok(!actionCandidates(s,a).some(p=>ACTIONS[p.key].kind==='heal'));doctor.unit.id=id;a.officerId=id;
- c.grain=199;assert.ok(!actionCandidates(s,a).some(p=>ACTIONS[p.key].kind==='heal'));c.grain=10000;
- for(const [key,d] of Object.entries(ACTIONS))if(d.direction==='technology'&&key!=='heal')c.domestic.cooldowns[key]=1000;
- beginExecution(s);assert.equal(a.action.key,'heal');a.action.chance=1;
- const before=patient.troops,grain=c.grain;for(let i=0;i<5;i++)advanceCampaignDay(s);
- assert.ok(patient.troops>before&&patient.troops<=before+500);assert.equal(patient.troops-before,500-patient.wounded);assert.ok(c.grain<=grain-200);
- validateCampaign(JSON.parse(serializeCampaign(s)));
+ const s=newCampaign(93),c=s.cities.find(c=>c.id==='xuchang'),doctorId='person-705';
+ s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==doctorId);
+ s.campaign.idle.push({unit:{...makeOfficer(doctorId,0),homeCity:c.id},faction:c.owner,location:c.id,destination:null,remainingDays:0});
+ c.clinic=0;
+ // Isolate treatment from other technology work that could spend city resources.
+ for(const [key,def] of Object.entries(ACTIONS)){
+  if(def.direction==='technology'&&def.kind!=='heal')c.domestic.cooldowns[key]=1000;
+ }
+ const wounded=2300,patient=c.units.find(u=>u.troops>=wounded);
+ patient.troops-=wounded;patient.wounded+=wounded;
+ receiveResidentWounded(s);
+ assert.equal(c.wounded,wounded);
+ assert.equal(patient.wounded,0);
+ const control=structuredClone(s),ordinaryCity=control.cities.find(city=>city.id===c.id);
+ const troopCounts=city=>city.units.map(u=>[u.id,u.troops]);
+ const troops=troopCounts(c),reserve=c.manpower,grain=c.grain,gold=c.gold;
+
+ assert.equal(assignDomestic(s,c.id,'technology',doctorId),null);
+ assert.equal(assignDomestic(control,c.id,'technology','dun'),null);
+ const doctor=assignmentFor(s,doctorId),ordinary=assignmentFor(control,'dun');
+ const canTreat=(state,assignment)=>actionCandidates(state,assignment).some(p=>ACTIONS[p.key].kind==='heal');
+ assert.equal(canTreat(control,ordinary),false);
+ c.grain=199;
+ assert.equal(canTreat(s,doctor),false);
+ c.grain=grain;c.wounded=0;
+ assert.equal(canTreat(s,doctor),false);
+ c.wounded=wounded;
+ assert.equal(canTreat(s,doctor),true);
+
+ assert.equal(beginExecution(control),null);
+ assert.equal(beginExecution(s),null);
+ assert.equal(ordinary.action,null);
+ assert.equal(doctor.action.key,'heal');
+ assert.equal(doctor.action.remaining,5);
+ assert.equal(c.gold,gold-30);
+ for(let day=1;day<=5;day++){
+  assert.ok(advanceCampaignDay(control).dayEnded);
+  assert.ok(advanceCampaignDay(s).dayEnded);
+  if(day<5)assert.deepEqual([c.wounded,c.manpower,c.grain],[ordinaryCity.wounded,ordinaryCity.manpower,ordinaryCity.grain]);
+ }
+ const completed=s.campaign.activity.nodes.filter(n=>n.cityId===c.id&&n.key==='heal'&&n.phase==='complete');
+ assert.deepEqual(completed.map(n=>[n.day,n.result.actual]),[[5,1580]]);
+ assert.equal(ordinaryCity.wounded,1580);
+ assert.equal(c.wounded,0);
+ assert.equal(c.manpower-ordinaryCity.manpower,1580);
+ assert.equal(ordinaryCity.gold-c.gold,30);
+ assert.equal(ordinaryCity.grain-c.grain,200);
+ for(const city of [ordinaryCity,c]){
+  assert.equal(city.manpower-reserve,wounded-city.wounded);
+  assert.deepEqual(troopCounts(city),troops);
+ }
+ for(const state of [control,s])validateCampaign(JSON.parse(serializeCampaign(state)));
 });
 
 

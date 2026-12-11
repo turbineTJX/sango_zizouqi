@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {setBuildingLevel} from '../tests/building-fixtures.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -21,7 +22,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(save=>{localStorage.setItem('sango-sovereign-v2',sessionStorage.getItem('officer-activity-fixture')||save);},save);
+ await addSaveFixture(page, (save, seedSave)=>{seedSave('sango-sovereign-v2',save);},save);
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();await page.locator('[data-map-view="city"]').click();
  const city=page.locator('.national-world [data-city="xuchang"]');assert.equal(await city.locator('[data-city-officer]').count(),1);assert.equal(await city.locator('.town-officer-overflow').count(),0);
  const portrait=city.locator('[data-city-officer]').first();

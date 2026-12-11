@@ -1,5 +1,4 @@
-import {importantActivityNode} from './activity-nodes.mjs';
-import {isPlayerControlled} from './player-faction.mjs';
+import {pendingActivityReports} from './activity-nodes.mjs';
 import {PROGRESSION} from './progression.mjs';
 
 // Keep operational receipts, pending reports and battle facts. Civil history is
@@ -10,9 +9,10 @@ export function compactActivityState(s){
  const from=Math.min(Math.floor((day-1)/10)*10+1,Math.max(1,day-PROGRESSION.scouting.freshDays+1));
  const latestHarvest=ledger.nodes.findLast(n=>n.phase==='harvest');
  const keepIds=new Set(latestHarvest?[latestHarvest.id,...latestHarvest.result.nodeIds]:[]);
+ if(!s.campaign.allAI)for(const n of pendingActivityReports(s))keepIds.add(n.id);
  const domestic=s.campaign.domestic;
  const activeIncidents=new Set([...domestic.assignments.map(a=>a.action?.incidentId),...s.cities.map(c=>c.domestic.suspended?.incidentId)].filter(id=>id!=null));
- const keep=n=>n.day>=from||['battle','occupation'].includes(n.category)||keepIds.has(n.id)||n.phase==='incident'&&activeIncidents.has(n.result.incident.id)||isPlayerControlled(s,n.faction)&&importantActivityNode(n)&&!n.read;
+ const keep=n=>n.day>=from||['battle','occupation'].includes(n.category)||keepIds.has(n.id)||n.phase==='incident'&&activeIncidents.has(n.result.incident.id);
  const removed=ledger.nodes.filter(n=>!keep(n));
  for(const n of removed)if(n.phase==='merit'&&n.officerId){
   const faction=ledger.meritTotals[n.faction]??={},row=faction[n.officerId]??={battle:0,domestic:0,other:0};

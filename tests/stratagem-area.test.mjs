@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,orderArmy,advanceTurn,startBattle,lockDeployment,issueCommand,COMMAND_RESOURCE,validateSave,stepBattle} from '../engine.mjs';
+import {newGame,orderArmy,advanceTurn,startBattle,lockDeployment,issueCommand,commandUnavailableReason,COMMAND_RESOURCE,validateSave,stepBattle} from '../engine.mjs';
+import {setStatus} from '../tactics.mjs';
 import {STRATAGEMS,OFFICER_STRATAGEMS} from '../stratagems.mjs';
 import {stratagemAreaContains,chooseStratagemPoint} from '../stratagem-area.mjs';
 import {areaPreview,stratagemTargetIds} from '../stratagem-area-view.mjs';
@@ -24,6 +25,25 @@ test('missing, malformed and empty selection leave resources and effects unchang
   const before=structuredClone(b);assert.ok(issueCommand(b,'zhou-redcliffs',p));assert.deepEqual(b,before);
  }
 });
+test('selection respects visible targets while allowing a formation on empty ground',()=>{
+ const b=scene('person-246','person-290').battle;
+ for(const u of b.sides[1].units.filter(u=>u.status==='active'))setStatus(b,u,'stealth',20);
+ const before=structuredClone(b);
+ assert.ok(commandUnavailableReason(b,'zhou-redcliffs'));
+ assert.equal(commandUnavailableReason(b,'zhuge-eight'),null);assert.deepEqual(b,before);
+ assert.equal(issueCommand(b,'zhuge-eight',{x:6,y:0}),null);
+});
+test('奇阵只在选区时标出候选，布阵当回合以地面区域反馈',()=>{
+ const b=scene('person-246','person-290').battle,key='zhuge-eight',strategy=STRATAGEMS[key];
+ const enemy=b.sides[1].units.find(u=>u.status==='active'),point={x:enemy.x,y:enemy.y};
+ const preview=areaPreview(b,strategy,{point}),before=b.sides[1].units.map(u=>structuredClone(u.statuses));
+ assert.ok(preview.targetIds.includes(enemy.id));
+ assert.match(preview.controls,new RegExp('阵内可判定 '+preview.targetIds.length+' 队'));
+ assert.equal(issueCommand(b,key,point),null);
+ assert.deepEqual(stratagemTargetIds(b,key,point,{cast:true,fallback:preview.targetIds}),[]);
+ assert.equal(b.stratagemZones[0].castTick,b.tick);
+ assert.deepEqual(b.sides[1].units.map(u=>u.statuses),before);
+});
 test('fire only applies inside rectangle and does not concentrate excluded target budget',()=>{
  const s=scene(),b=s.battle,enemy=b.sides[1].units.filter(u=>u.status==='active');
  const p={x:enemy[0].x,y:enemy[0].y};
@@ -42,8 +62,10 @@ test('fire only applies inside rectangle and does not concentrate excluded targe
 });
 test('healing uses real wounded budget, excludes reserve and outside allies; AI chooses first wounded',()=>{
  const b=scene('person-246','person-668').battle,units=b.sides[0].units.filter(u=>u.status==='active'),a=units[0],z=units.at(-1);
+ assert.match(commandUnavailableReason(b,'heal'),/伤兵/);
  a.x=2;a.y=2;z.x=10;z.y=6;
  for(const u of [a,z]){u.hp-=1000;u.battleDamage+=1000;}
+ assert.equal(commandUnavailableReason(b,'heal'),null);
  assert.deepEqual(chooseStratagemPoint(b,STRATAGEMS.heal,0),{x:2,y:2,rotation:0});
  assert.equal(issueCommand(b,'heal',{x:2,y:2}),null);assert.ok(a.healed>0&&a.healed<=350);assert.equal(z.healed,0);
 });
@@ -81,4 +103,20 @@ test('all-army target feedback excludes reserves and already protected troops',(
  assert.equal(issueCommand(b,'cao-wuchao'),null);
  assert.deepEqual(stratagemTargetIds(b,'cao-wuchao',null,{cast:true,fallback:ids}),ids);
  assert.deepEqual(stratagemTargetIds(b,'cao-wuchao'),[]);
+});
+test('火烧连营只由全场可灼烧敌军分摊，区外合法者也占一份',()=>{
+ const b=scene().battle,point={x:3,y:6},enemies=b.sides[1].units.filter(u=>u.status==='active');
+ enemies.forEach((u,i)=>Object.assign(u,i?{x:11,y:i-1}:point));
+ const cast=(status,count)=>{
+  const x=structuredClone(b),active=x.sides[1].units.filter(u=>u.status==='active');
+  for(const u of active.slice(count))setStatus(x,u,status,20);
+  const preview=areaPreview(x,STRATAGEMS['zhou-redcliffs'],{point});
+  assert.deepEqual(preview.targetIds,[active[0].id]);assert.equal(issueCommand(x,'zhou-redcliffs',point),null);
+  const amount=active[0].statuses.burn.amount;
+  assert.match(preview.controls,new RegExp('每队基础灼伤 '+amount+'/回合'));assert.ok(active.slice(1).every(u=>!u.statuses.burn));
+  return amount;
+ };
+ const single=cast('stasis',1);assert.ok(single>0);
+ assert.equal(cast('magicImmune',1),single);
+ const split=cast('magicImmune',2);assert.ok(single-2*split>=0&&single-2*split<=1);
 });

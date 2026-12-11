@@ -16,7 +16,7 @@ try{
  await mkdir(out,{recursive:true});browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],results=[];page.on('pageerror',e=>errors.push(e.message));
  // This fixture tests command controls; the first-battle tutorial is covered separately.
  await page.addInitScript(()=>{localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));});
- const read=()=>page.evaluate(async()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame(location.hash==='#historical-battle'?'sango-historical-battle-v1':location.hash==='#battle-lab'?'sango-battle-lab-v1':'sango-sovereign-v2')));
+ const read=()=>page.evaluate(async()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame(location.hash==='#historical-battle'?'sango-historical-battle-v1':'sango-sovereign-v2')));
  const load=async(data=state)=>{await page.goto('http://127.0.0.1:'+port);await page.locator('[data-action="settings"]').first().click();await page.locator('#import-file').setInputFiles({name:'impact.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.locator('#battle-board').waitFor();};
  const point=async u=>{
   await page.locator('#battle-board [data-unit="'+u.id+'"]').first().scrollIntoViewIfNeeded();

@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -12,7 +13,7 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1600,height:1050}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const save=serializeCampaign(newCampaign(217,'guandu-200'));
- await page.addInitScript(save=>{if(!sessionStorage.getItem('atlas-fixture')){localStorage.setItem('sango-sovereign-v2',save);sessionStorage.setItem('atlas-fixture','1');}},save);
+ await addSaveFixture(page, (save, seedSave)=>{if(!sessionStorage.getItem('atlas-fixture')){seedSave('sango-sovereign-v2',save);sessionStorage.setItem('atlas-fixture','1');}},save);
  await page.goto(`http://127.0.0.1:${port}/#strategy`);const main=page.locator('.national-world');await main.waitFor();
  assert.equal(await main.locator('[data-city]').count(),76);assert.equal(await main.locator('[data-junction]').count(),70);
  assert.equal(await main.locator('[data-city-size="large"] rect.city-size-mark').count(),42);assert.equal(await main.locator('[data-city-size="small"] circle.city-size-mark').count(),34);

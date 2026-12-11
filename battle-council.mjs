@@ -1,16 +1,16 @@
 import {mapTargetField} from './map-target-picker.mjs';
 import {battleAppointmentCandidates} from './battle-appointments.mjs';
 import {appointmentFields} from './army-appointments-view.mjs';
-import {frontlineCapacity} from './army-trait-rules.mjs';
-import {isBattleCouncil,isReinforcementCouncil,fillSlots,reserveDeploymentUnit} from './engine.mjs';
+import {armyFrontlineCapacity,frontlineCapacity,validFrontline} from './army-trait-rules.mjs';
+import {isBattleCouncil,isDeploying,isReinforcementCouncil,fillSlots,reserveDeploymentUnit} from './engine.mjs';
 import {shieldLayers,refreshShield,setStatus} from './tactics.mjs';
 import {validRetreatAt} from './battle-retreat.mjs';
 import {battleLabelMarkup} from './battle-labels.mjs';
-import {battleArrivalLabel} from './reinforcement-arrival.mjs';
+import {battleArrivalLabel,hasArrivedAtBattle} from './reinforcement-arrival.mjs';
 import {councilArrivals} from './battle-experience-view.mjs';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function reserveBenchUnitMarkup(u,b,armies,index){
- const waiting=u.arrivalConfirmed===false||(u.arrivalTick||0)>b.tick,p=u.reserveEntry;
+ const waiting=!hasArrivedAtBattle(b,u),p=u.reserveEntry;
  const arrival=waiting?`待援 · ${battleArrivalLabel(b,u,armies)}`:p?`入场位置 ${p.x+1}列 ${p.y+1}行`:'自动入场';
  return `<div class="reserve-card${waiting?' reserve-waiting':''}${councilArrivals(b).some(v=>v.id===u.id)?' reserve-new-arrival':''}"><button type="button" class="council-unit unit-nameplate side-0" draggable="true" data-council-unit="${esc(u.id)}" data-action="unit-stats" data-inspect="${esc(u.id)}" title="${esc(u.name+' · '+arrival)}" aria-label="后备第${index+1}队，${esc(u.name)}，兵力 ${Math.round(u.hp)}，${esc(arrival)}，查看部队属性"><small class="reserve-order" aria-hidden="true">${index+1}</small>${battleLabelMarkup(u,b)}${waiting?'<small class="reserve-waiting-label">待援</small>':''}</button></div>`;
 }
@@ -18,6 +18,42 @@ export function battleReserveBenchMarkup(b,{armies=[]}={}){
  if(!isBattleCouncil(b))return '';
  const units=b.sides[0].units.filter(u=>u.status==='reserve'&&u.hp>0);
  return `<span class="reserve-bench-heading"><b>后备</b><small>${units.length}</small></span><div class="reserve-bench" data-reserve-bench aria-label="后备部队，按入场顺序排列">${units.map((u,i)=>reserveBenchUnitMarkup(u,b,armies,i)).join('')}<span class="reserve-empty-slot" aria-hidden="true"></span></div>`;
+}
+// The battle saves its exact lineup. Copy starters to the army's reusable
+// roster only when that roster can represent the opening deployment.
+export function syncCouncilDeployment(state,originalArmies=state.armies){
+ const b=state.battle,side=b.sides[0],draft=state.testScenario?.customBattle;
+ const deploying=isDeploying(b)&&validFrontline(b,0);
+ const teams=new Map();
+ if(draft){
+  draft.ownTeamTactic=side.tactic;
+  teams.set('a1',draft.ownTeam);
+  draft.reinforcements?.forEach((wave,i)=>{if(wave.side===0)teams.set('a'+(i+3),wave.team);});
+ }
+ for(const army of state.armies){
+  const members=side.units.filter(u=>u.armyId===army.id);
+  if(!members.length)continue;
+  const byId=new Map(members.map((u,i)=>[u.id,{unit:u,index:i}]));
+  const count=members.filter(u=>u.status==='active').length;
+  const original=originalArmies.find(a=>a.id===army.id)||army;
+  const arrived=members.some(u=>u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick);
+  const copyStarters=deploying&&arrived&&count<=armyFrontlineCapacity(original);
+  army.tactic=side.tactic;
+  army.units.sort((a,b)=>(byId.get(a.id)?.index??-1)-(byId.get(b.id)?.index??-1));
+  for(const u of army.units){
+   const live=byId.get(u.id)?.unit;
+   if(copyStarters)u.first=live?.status==='active';
+   if(live)u.retreatAt=live.retreatAt;
+  }
+  for(const entry of teams.get(army.id)||[]){
+   const live=byId.get(entry.id)?.unit;
+   if(!live)continue;
+   // Custom battle setup requires a starter in its main army even while
+   // the player has everyone on the bench to rearrange this battle.
+   if(copyStarters&&(army.id!=='a1'||count>0))entry.first=live.status==='active';
+   entry.retreatAt=live.retreatAt;
+  }
+ }
 }
 export function retreatCouncilMarkup(b,{selected=[],retreatOpen=false,destinations=[]}={}){
  const units=b.sides[0].units.filter(u=>u.hp>0&&['active','reserve'].includes(u.status)&&!u.withdrawing),picked=new Set(selected);

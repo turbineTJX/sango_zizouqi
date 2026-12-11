@@ -12,7 +12,8 @@ import {TOWN_FRAME} from './town-art.mjs';
 import {mapDetailBlend,overviewSymbolBlend} from './map-detail-level.mjs';
 import {armyMapMarkers,battleMapMarkers,ARMY_CARD} from './strategic-army-markers.mjs';
 import {renderRoads,renderMarchRoute,roadPoint,renderSupplyRoute} from './strategic-movement.mjs';
-import {nationalArtMap,nationalTerrain} from './national-map-view.mjs';
+import {nationalArtMap} from './national-map-view.mjs';
+import {atlasTerrainLayers} from './ancient-atlas-terrain.mjs';
 import {art} from './art-assets.mjs';
 import {MAP_CITIES,terrainDrawing,cityDrawing} from './strategic-map-art.mjs';
 import {roadLength,supplyConnection} from './strategic-campaign.mjs';
@@ -28,31 +29,25 @@ function prepareTerrain(svg){
  const terrain=svg.querySelector('.ancient-atlas-terrain');if(!terrain)return;
  const season=terrain.dataset.season;
  if(!terrainLayers.has(season)){
-  const serialize=node=>new XMLSerializer().serializeToString(node),copy=terrain.cloneNode(true);
-  const defs=[...copy.querySelectorAll('defs')].map(serialize).join('');
-  const clipped=copy.querySelector('g[clip-path="url(#terrain-land-clip)"]'),foreground=copy.cloneNode(true);
-  const baseCount=[...clipped.children].indexOf(copy.querySelector('.terrain-landscape'));
-  const foregroundLand=foreground.querySelector('g[clip-path="url(#terrain-land-clip)"]');
-  const provinces=copy.querySelector('.atlas-province-labels');provinces.remove();
-  foreground.querySelector('.atlas-province-labels').remove();
-  // Water and paper remain above the relief, exactly as in the source atlas.
-  while(foregroundLand.firstElementChild){const child=foregroundLand.firstElementChild;child.remove();if(child.classList.contains('terrain-relief'))break;}
-  for(const child of [...foreground.children]){if(child===foregroundLand)break;if(child.tagName!=='defs')child.remove();}
-  const layers=['terrain-landscape','terrain-relief'].map(cls=>{
-   const node=copy.querySelector('.'+cls);node.remove();
-   return {cls,markup:defs+'<g clip-path="url(#terrain-land-clip)">'+serialize(node)+'</g>'};
+  const {layers,provinces}=atlasTerrainLayers(season);
+  const images=layers.map(({cls,markup})=>{
+   const svgMarkup='<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'+markup+'</svg>';
+   return {cls,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgMarkup)};
   });
-  for(const node of [...clipped.children].slice(baseCount))node.remove();
-  while(clipped.nextElementSibling)clipped.nextElementSibling.remove();
-  layers.unshift({cls:'terrain-base',markup:serialize(copy)});
-  layers.push({cls:'terrain-foreground',markup:serialize(foreground)});
-  terrainLayers.set(season,{layers:layers.map(({cls,markup})=>({cls,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'+markup+'</svg>')})),provinces:serialize(provinces)});
+  terrainLayers.set(season,{layers:images,provinces});
  }
  const cached=terrainLayers.get(season);
  // Retain vector detail in isolated SVG images. The browser can reuse their
  // rendering without relaying out thousands of decorative paths on zoom.
  if(terrain.dataset.isolated!=='true'){
-  terrain.innerHTML=cached.layers.map(({cls,url})=>`<g class="${cls}"><image href="${url}" width="1024" height="1024" pointer-events="none"/></g>`).join('')+cached.provinces;
+  terrain.innerHTML=cached.provinces;
+  const labels=terrain.firstElementChild;
+  for(const {cls,url} of cached.layers){
+   const layer=document.createElementNS(svg.namespaceURI,'g'),image=document.createElementNS(svg.namespaceURI,'image');
+   layer.setAttribute('class',cls);
+   image.setAttribute('width','1024');image.setAttribute('height','1024');image.setAttribute('pointer-events','none');
+   image.setAttribute('href',url);layer.append(image);terrain.insertBefore(layer,labels);
+  }
   terrain.dataset.isolated='true';
  }
  const images=[...terrain.querySelectorAll('image')];
@@ -121,6 +116,22 @@ export function attachStrategicMap(root,ui,onFailure){
  const restoreEffects=national?prepareMapEffects(svg):null;
  let buildingCard=null;
  const closeBuilding=()=>{buildingCard?.remove();buildingCard=null;};
+ let locateMark=null,locateTimer;
+ const clearLocateMark=()=>{clearTimeout(locateTimer);locateMark?.remove();locateMark=null;};
+ const markCameraFocus=()=>{
+  if(!national||!workspace)return;
+  clearLocateMark();
+  const scale=1/svg.getScreenCTM()?.a;
+  if(!Number.isFinite(scale))return;
+  const ns=svg.namespaceURI,brackets=document.createElementNS(ns,'path');
+  brackets.setAttribute('d','M-11-20H-20V-11 M11-20H20V-11 M20 11V20H11 M-20 11V20H-11');
+  locateMark=document.createElementNS(ns,'g');
+  locateMark.setAttribute('class','map-locate-mark');locateMark.setAttribute('aria-hidden','true');
+  locateMark.setAttribute('transform',`translate(${svg.dataset.focusX} ${svg.dataset.focusY}) scale(${scale})`);
+  locateMark.append(brackets,brackets.cloneNode());svg.append(locateMark);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)locateMark.animate([{opacity:1,offset:0},{opacity:1,offset:.6},{opacity:0}],{duration:1000,fill:'forwards'});
+  locateTimer=setTimeout(clearLocateMark,1000);
+ };
  const [x,y,width,height]=svg.getAttribute('viewBox').split(/\s+/).map(Number);
  let view={x,y,width,height},drag=null,frame=0,animation=null,previewTimer=0,cameraPreview=null,previewClick=null;
  const commandMap=!!svg.closest('.map-command-screen'),workspace=svg.closest('.strategy-map-first');
@@ -318,6 +329,7 @@ export function attachStrategicMap(root,ui,onFailure){
   }
  };
  const scheduleApply=()=>{
+  if(locateMark)clearLocateMark();
   if(national)view=clampMapView(view);
   ui.mapCameraManual=true;ui.strategicMapView={...view};
   const restore=()=>{if(!svg.isConnected)return;if(drag||frame){previewTimer=setTimeout(restore,180);return;}apply(true,false,false);};
@@ -347,7 +359,7 @@ export function attachStrategicMap(root,ui,onFailure){
  const focus=()=>{
   if(national&&commandMap){view=centeredMapView({x:+svg.dataset.focusX,y:+svg.dataset.focusY},360,360);delete ui.commandMapViewport;fitCommandViewport();}
   else if(national)view=metropolitanOverviewView({x:+svg.dataset.focusX,y:+svg.dataset.focusY},bounds.width/bounds.height);
-  else {view={...THEATER_VIEW};fitTheater();}ui.mapCameraManual=false;apply(false);
+  else {view={...THEATER_VIEW};fitTheater();}ui.mapCameraManual=false;apply(false);markCameraFocus();
  };
  const nearestPlace=()=>{
   const sites=[...svg.querySelectorAll('.node-city,.node-metropolitan-site')],cx=view.x+view.width/2,cy=view.y+view.height/2;
@@ -375,6 +387,7 @@ export function attachStrategicMap(root,ui,onFailure){
  };
  listen(svg,'map-inspect-city',event=>inspectCity(event.detail?.id));
  for(const b of root.querySelectorAll('[data-map-view]'))listen(b,'click',()=>{
+  clearLocateMark();
   const key=b.dataset.mapView;if(key==='in'||key==='out')zoom(key==='in'?.8:1.25);
   else if(key==='city')inspectCity(placeId(selectedPlace()));
   else if(key==='settlements'){const metro=metropolisForSelection();if(metro)expandMetropolis(metro.dataset.metropolisFocus);}
@@ -445,6 +458,6 @@ export function attachStrategicMap(root,ui,onFailure){
  if(national)cameraPreview=prepareMapCameraPreview(svg);
  const sizeObserver=new ResizeObserver(()=>{if(!svg.isConnected)sizeObserver.disconnect();else {bounds=svg.getBoundingClientRect();if(!national)fitTheater();else if(commandMap)fitCommandViewport();apply(false);}});
  sizeObserver.observe(svg);
- mapControllers.set(root,()=>{bindings.abort();sizeObserver.disconnect();cancelAnimationFrame(frame);clearTimeout(previewTimer);animation?.remove();cameraPreview?.destroy();restoreEffects?.();closeBuilding();});
+ mapControllers.set(root,()=>{bindings.abort();sizeObserver.disconnect();cancelAnimationFrame(frame);clearTimeout(previewTimer);animation?.remove();clearLocateMark();cameraPreview?.destroy();restoreEffects?.();closeBuilding();});
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)svg.querySelectorAll('animateTransform').forEach(n=>n.remove());
 }

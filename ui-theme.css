@@ -62,7 +62,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--ui-text); background: var(--ui-row-hover); border-color: var(--ui-edge); filter: none;
 }
 :is(#app,#overlay-root) :is(.button.primary,.ui-button.primary):hover:not(:disabled), #overlay-root :is(.modal,.detail-source-panel) .button.primary:hover:not(:disabled) { background: var(--ui-primary-hover); }
-:is(#app,#overlay-root) :is(.button,.ui-button):active:not(:disabled) { box-shadow: inset 0 2px 3px var(--ui-shadow-color); }
+:is(#app,#overlay-root) :is(.button,.ui-button):active:not(:disabled),
+#overlay-root :is(.modal,.detail-source-panel) :is(.button,.ui-button,.close-button):active:not(:disabled) {
+  color: var(--ui-text); background: var(--ui-panel-recessed); border-color: var(--ui-accent);
+  box-shadow: inset 0 2px 4px var(--ui-shadow-color); transition-duration: 0s;
+}
 :is(#app,#overlay-root) :is(.button,.ui-button):disabled, #overlay-root .management-window .button:disabled {
   color: var(--ui-disabled); background: var(--ui-disabled-bg); opacity: .65; box-shadow: none; cursor: not-allowed;
 }
@@ -175,14 +179,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #app .historical-map-card summary { min-height: var(--ui-control-height); display: list-item; padding: 6px 0; font-size: var(--ui-text-base); }
 /* Strategic and combat chrome share the jade material; faction and bond hues stay semantic. */
 #app :is(.sovereign-hud,.strategy-map-first .faction-navigation,.city-command-menu,.arena-header,.arena-dock,.arena-controls) { color: var(--ui-text); background: var(--ui-panel-fill); border-color: var(--ui-edge); box-shadow: var(--ui-frame-shadow); }
-#app .sovereign-hud { border-radius: var(--ui-radius); }
-#app .sovereign-portrait { border-radius: var(--ui-radius); border-color: var(--ui-edge); }
-#app :is(.world-toolbar button,.world-commands button,.national-map-tools button,.map-search>summary,.national-legend>summary) {
+#app .sovereign-hud { border-radius: var(--ui-radius); border-left: 3px solid var(--ui-bronze); }
+#app .sovereign-portrait { border: 0; border-radius: 0; background: var(--ui-header-fill); color: var(--ui-accent); }
+#app .sovereign-resources { border-inline-start: 1px solid var(--ui-line-soft); }
+#app .sovereign-resources .icon { color: var(--ui-accent); }
+#app .national-map-tools button {
   color: var(--ui-text); background: var(--ui-header-fill); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); box-shadow: var(--ui-control-shadow);
   font-family: var(--ui-font-body); font-size: var(--ui-text-base); letter-spacing: 0; min-height: var(--ui-control-height);
 }
-#app :is(.world-commands button,.world-toolbar button):hover:not(:disabled) { color: var(--ui-text); background: var(--ui-selected); transform: none; }
-#app .turn-seal { color: var(--ui-text); background: var(--ui-header-fill); border-color: var(--ui-edge); box-shadow: var(--ui-frame-shadow); }
+#app .strategy-map-first :is(.world-turn,.world-toolbar,.world-commands,.map-information,.national-map-tools) {
+  background: var(--ui-header-fill); color: var(--ui-text); border: 1px solid var(--ui-line); border-radius: var(--ui-radius);
+  box-shadow: 0 3px 10px var(--ui-shadow-color);
+}
+#app .strategy-map-first :is(.world-commands button,.world-toolbar button,.national-map-tools button,.map-information>details>summary) {
+  color: var(--ui-text); background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  font-family: var(--ui-font-body); font-weight: var(--ui-weight-label); letter-spacing: var(--ui-tracking-label);
+}
+#app .world-commands button+button { border-top: 1px solid var(--ui-line-soft); }
+#app .world-commands button { text-align: start; }
+#app .world-turn .turn-seal { color: var(--ui-text); background: var(--ui-primary-fill); border: 0; box-shadow: inset 0 0 0 1px var(--ui-edge-light); }
+#app .strategy-map-first :is(.self-city-navigation,.self-city-navigation.has-idle) { background: transparent; box-shadow: none; }
+#app .strategy-map-first .self-city-navigation.has-idle b { color: var(--ui-accent); }
+#app .strategy-map-first :is(.world-commands button,.world-toolbar button,.faction-navigation button,.national-map-tools button,.map-information summary):hover:not(:disabled) { color: var(--ui-text); background: var(--ui-row-hover); transform: none; }
+#app .strategy-map-first :is(.faction-navigation [aria-expanded=true],.national-map-tools [aria-pressed=true],.map-information details[open]>summary) { background: var(--ui-selected); color: var(--ui-text); box-shadow: inset 0 -2px var(--ui-accent); }
+#app .world-turn .turn-seal:hover:not(:disabled) { background: var(--ui-primary-hover); }
+#app .strategy-map-first :is(.world-turn button,.world-commands button,.world-toolbar button,.faction-navigation button,.national-map-tools button,.map-information summary):active:not(:disabled) { background: var(--ui-jade-deep); box-shadow: inset 0 2px 5px var(--ui-shadow-color); }
+#app .strategy-map-first :is(.world-turn button,.world-commands button,.world-toolbar button,.faction-navigation button,.national-map-tools button,.map-information summary):focus-visible { outline: var(--ui-focus); outline-offset: -3px; }
 #app :is(.sovereign-identity h1,.sovereign-resources b,.faction-navigation button) { color: var(--ui-text); }
 #app :is(.sovereign-resources,.faction-navigation button b,.sovereign-identity small) { color: var(--ui-muted); }
 #app :is(.map-object-menu,.map-quick-directory,.strategy-panel,.army-hover-card,.national-map-tools) { color: var(--ui-text); background: var(--ui-panel-fill); border: 1px solid var(--ui-edge); border-radius: var(--ui-radius); box-shadow: var(--ui-frame-shadow); backdrop-filter: none; }
@@ -192,6 +214,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #app .arena-page .council-close { color: var(--ui-muted); background: var(--ui-control-fill); border: 1px solid var(--ui-line-soft); border-radius: var(--ui-radius); }
 #app .map-object-menu button { color: var(--ui-text); background: var(--ui-control-fill); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); min-height: var(--ui-control-height); font-family: var(--ui-font-body); }
 #app .map-object-menu button:hover:not(:disabled) { background: var(--ui-row-hover); border-color: var(--ui-edge); }
+#app .map-selection-card .city-command-grid { border-top: 1px solid var(--ui-bronze); gap: 0; }
+#app .map-selection-card .city-command-grid button {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-inline: var(--ui-space-3); color: var(--ui-text); background: transparent;
+  border: 0; border-bottom: 1px solid var(--ui-line-soft); border-radius: 0; box-shadow: none;
+}
+#app .map-selection-card .city-command-grid button:nth-child(odd) { border-right: 1px solid var(--ui-line-soft); }
+#app .map-selection-card .city-command-grid button:only-child { grid-column: 1/-1; border-right: 0; }
+#app .map-selection-card .city-command-grid :is([data-group],[data-action="campaign-info-detail"])::after {
+  content: ""; width: 6px; height: 6px; border-block-start: 1px solid var(--ui-muted); border-inline-end: 1px solid var(--ui-muted); transform: rotate(45deg);
+}
+#app .map-selection-card .city-command-grid button:hover:not(:disabled) { background: var(--ui-row-hover); }
+#app .map-selection-card .city-command-grid button:active:not(:disabled) { background: var(--ui-selected); }
+#app .map-selection-card .city-command-grid button:focus-visible { outline: var(--ui-focus); outline-offset: -2px; }
 #app .map-quick-directory .city-directory-item { color: var(--ui-text); background: var(--ui-row); border-color: var(--ui-line-soft); }
 #app .map-quick-directory .city-directory-item.selected { background: var(--ui-selected); border-color: var(--ui-accent); }
 #app .map-quick-directory nav button { color: var(--ui-muted); background: var(--ui-panel-recessed); border-color: var(--ui-line); }
@@ -218,7 +254,53 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #overlay-root .report-portrait { background: var(--ui-panel); border: 1px solid var(--ui-edge); }
 #overlay-root .dispatch-link { color: var(--ui-accent); font-family: var(--ui-font-body); }
 :is(#app,#page-guide-root) .page-guide-trigger { color: var(--ui-text); background: var(--ui-control-fill); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); font: var(--ui-text-base) var(--ui-font-body); min-height: var(--ui-control-height); }
-#toast { color: var(--ui-text); background: var(--ui-panel); border: 1px solid var(--ui-edge); border-radius: var(--ui-radius); box-shadow: var(--ui-frame-shadow); }
+#toast {
+  --notice-ink: var(--ui-accent); display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: min(40em,calc(100vw - 28px)); text-align: start; overflow-wrap: anywhere;
+  padding: 10px 16px; color: var(--ui-text); background: var(--ui-panel-recessed);
+  border: 1px solid var(--ui-line); border-inline-start: 3px solid var(--notice-ink); border-radius: var(--ui-radius);
+  box-shadow: 0 3px 14px var(--ui-shadow-color); font: var(--ui-weight-label) var(--ui-text-base)/1.5 var(--ui-font-body);
+}
+#toast[data-cue=error] { --notice-ink: var(--ui-danger); }
+#toast[data-cue=confirm] { --notice-ink: var(--ui-success); }
+#toast .toast-symbol { display: flex; color: var(--notice-ink); }
+#toast .icon { width: 20px; height: 20px; }
+
+/* Keep file actions together as a short command strip. The guide preference
+   has a two-position indicator tied to its actual aria-pressed state. */
+#overlay-root .settings-section-title { margin: 0 0 8px; font-size: var(--ui-text-section); }
+#overlay-root .settings-actions {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0;
+  border-block: 1px solid var(--ui-line-soft); background: var(--ui-panel-recessed);
+}
+#overlay-root .settings-actions button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 6px; font-size: var(--ui-text-base); font-weight: var(--ui-weight-label);
+  border: 0; border-radius: 0; box-shadow: none; color: var(--ui-text); background: transparent;
+}
+#overlay-root .settings-actions button+button { border-inline-start: 1px solid var(--ui-line-soft); }
+#overlay-root .settings-actions button .icon { margin: 0; color: var(--ui-accent); }
+#overlay-root .settings-actions button:disabled { color: var(--ui-disabled); opacity: .6; }
+#overlay-root .settings-actions button:disabled .icon { color: inherit; }
+#overlay-root .settings-actions button:hover:enabled { background: var(--ui-row-hover); }
+#overlay-root .settings-actions button:active:enabled { background: var(--ui-jade-deep); box-shadow: inset 0 2px 4px var(--ui-shadow-color); }
+#overlay-root .settings-divider { display: none; }
+#overlay-root .reset-row { padding: 12px 0; margin: 0; }
+#overlay-root .reset-row b { font-size: var(--ui-text-base); }
+#overlay-root .page-guide-settings { border-color: var(--ui-line-soft); }
+#overlay-root .page-guide-settings button { color: var(--ui-text); min-height: 42px; padding: 4px 8px; font-size: var(--ui-text-sm); }
+#overlay-root .page-guide-settings button:hover { color: var(--ui-accent); }
+#overlay-root .page-guide-settings [data-guide-action=toggle] { display: inline-flex; align-items: center; gap: 8px; }
+#overlay-root .page-guide-settings [data-guide-action=toggle]::before {
+  content: ''; width: 28px; height: 16px; flex: none; border: 1px solid var(--ui-line); border-radius: 12px;
+  background: radial-gradient(circle at 7px center,var(--ui-muted) 4px,transparent 5px),var(--ui-panel-recessed);
+}
+#overlay-root .page-guide-settings [aria-pressed=true]::before {
+  border-color: var(--ui-success);
+  background: radial-gradient(circle at 19px center,var(--ui-text) 4px,transparent 5px),var(--ui-selected);
+}
+#overlay-root .audio-settings { border-color: var(--ui-line-soft); padding: 16px 0 0; background: transparent; }
+#overlay-root .audio-slider output { color: var(--ui-text); text-align: end; font-variant-numeric: tabular-nums; }
 #page-guide-root :is(.page-guide-dialog,.page-guide-speech) { color: var(--ui-text); background: var(--ui-panel-fill); background-clip: padding-box; border: 6px solid var(--ui-edge); border-image: var(--ui-frame-art) var(--ui-frame-slice) / 28px / 2px stretch; border-radius: var(--ui-radius); box-shadow: var(--ui-frame-shadow); }
 #page-guide-root .page-guide-coach { color: var(--ui-text); background: transparent; border: 0; box-shadow: none; }
 #page-guide-root .page-guide-speech::before { background: var(--ui-panel); border-color: var(--ui-edge); }

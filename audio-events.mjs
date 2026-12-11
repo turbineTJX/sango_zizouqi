@@ -1,3 +1,4 @@
+import {missedTacticArea,interruptedTacticArea} from './battle-presentation.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {BattleTransitionReader} from './battle-transition-events.mjs';
@@ -20,7 +21,7 @@ export class BattleAudioReader{
   for(const side of [0,1])if(current.serials[side]>old.serials[side])cues.push({key:'order',pan:side?.35:-.35,priority:7,side,serial:current.serials[side]});
   const seen=new Set();
   for(const e of effects.slice(old.tick===b.tick?old.count:0)){
-   if(e.ongoing||e.intentOnly||e.enchantment||e.phase==='cast'||!visible(byId.get(e.from))||!visible(byId.get(e.to)))continue;
+   if(e.ongoing||e.enchantment||e.phase==='cast'||interruptedTacticArea(e)||!visible(byId.get(e.from))||!missedTacticArea(e)&&!visible(byId.get(e.to)))continue;
    const pan=Number.isFinite(e.x)?Math.max(-.65,Math.min(.65,(e.x/13-.5)*1.2)):0;
    let key;
    if(e.skill||e.combo)key=e.healing>0?'heal':e.visual==='fire'?'fire':'tactic';

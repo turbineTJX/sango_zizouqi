@@ -1,3 +1,4 @@
+import {cityReportData} from '../city-military.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
@@ -36,7 +37,7 @@ test('cities, prefectures and armies share compact selection cards and respect f
   const html=mapObjectMenu(s,{kind,id});assert.match(html,/map-selection-card/);assert.ok(html.includes(`data-map-object-kind="${kind}"`));assert.match(html,/map-object-close/);assert.doesNotMatch(html,/NaN|undefined|野外战场|都市圈/);
  }
  const city=mapObjectMenu(s,{kind:'city',id:home.id});assert.match(city,/map-object-stats/);assert.match(city,/<dt>现役兵<\/dt>/);
- const prefecture=mapObjectMenu(s,{kind:'node',id:node.id});assert.match(prefecture,/隶属许昌/);assert.ok(prefecture.includes(army.name));assert.match(prefecture,/查看建筑/);
+ const prefecture=mapObjectMenu(s,{kind:'node',id:node.id});assert.match(prefecture,/隶属陈留/);assert.ok(prefecture.includes(army.name));assert.match(prefecture,/查看建筑/);
  const column=mapObjectMenu(s,{kind:'army',id:army.id});assert.match(column,/campaign-order/);assert.match(column,/campaign-info-detail/);assert.match(column,/<dt>携粮<\/dt>/);assert.match(column,/<dt>伤兵<\/dt><dd>0<\/dd>/);
  const unknown=s.cities.find(c=>c.owner!=='cao'&&!cityVisible(s,c.id)),hidden=mapObjectMenu(s,{kind:'city',id:unknown.id});assert.doesNotMatch(hidden,/map-object-stats|未侦察|city-domestic/);assert.match(hidden,/campaign-info-detail/);
  assert.equal(serializeCampaign(s),before);
@@ -56,7 +57,7 @@ test('city cards and details distinguish active, reserve and wounded troops and 
   assert.equal(serializeCampaign(s),before);
  }
  const foreign=s.cities.find(c=>c.owner!=='cao'&&c.units.length&&!cityVisible(s,c.id)),report=s.campaign.vision.factions.cao.cities[foreign.id];
- report.day=s.campaign.day;report.data=structuredClone(foreign);report.data.units[0].troops-=54;report.data.units[0].wounded=54;
+ report.day=s.campaign.day;report.data=structuredClone(cityReportData(s,foreign));report.data.units[0].troops-=54;report.data.units[0].wounded=54;
  const expectedOld={'现役兵':fmt(report.data.units.reduce((n,u)=>n+u.troops,0)),'预备兵':fmt(report.data.manpower),'伤兵':'54','城防耐久':`${fmt(gateDurability(report.data).hp)} / ${fmt(gateDurability(report.data).maxHp)}`};
  foreign.units[0].troops-=100;foreign.units[0].wounded+=100;foreign.manpower--;gateDurability(foreign).hp--;
  const before=serializeCampaign(s),card=fields(mapObjectMenu(s,{kind:'city',id:foreign.id})),detail=fields(campaignInfoDetail(s,'city',foreign.id).sections.find(s=>s.id==='resources').html);

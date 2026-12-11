@@ -1,7 +1,8 @@
 
 import test from 'node:test';import assert from 'node:assert/strict';
+import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {newCampaign} from './helpers/auto-domestic-campaign.mjs';
-import {factionDirectoryRows,factionDirectoryMarkup,FACTION_DIRECTORIES} from '../faction-directory.mjs';
+import {factionDirectoryRows,factionDirectoryMarkup,mapQuickDirectory,FACTION_DIRECTORIES} from '../faction-directory.mjs';
 import {campaignOfficers} from '../strategic-roster.mjs';
 import {strategicView} from '../strategic-view.mjs';
 import {assignDomestic,assignmentFor} from '../domestic.mjs';
@@ -61,5 +62,21 @@ test('unit directory separates stationed soldiers from an absent commander',()=>
  u.mission={homeCity:home.id,faction:home.owner,targetCity:'town-26',location:'town-26',route:[],progress:0,phase:'work'};
  const before=JSON.stringify(s),row=factionDirectoryRows(s,'unit').find(r=>r.id===u.id);
  assert.equal(row.place,home.name);assert.match(row.army,/主将外出/);assert.equal(row.troops,u.troops);
+ assert.equal(JSON.stringify(s),before);
+});
+
+test('army lists follow current surviving and reserve troops throughout an unsettled battle',()=>{
+ const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'xuchang'),row=()=>factionDirectoryRows(s,'army').find(r=>r.id===army.id);
+ assert.equal(row().count,army.units.length);
+ assert.equal(row().troops,army.units.reduce((sum,u)=>sum+u.troops,0));
+ const units=army.units.map(u=>({id:u.id,armyId:army.id,initial:u.troops,hp:u.troops,status:'active'}));
+ units[0].hp=0;units[0].status='defeated';
+ units[1].status='withdrawn';units[1].retreatDispatched=true;
+ units[2].status='reserve';units[3].hp-=100;
+ s.campaign.battles.push({id:'current',armyIds:[army.id],battle:{sides:[{faction:army.faction,units}]}});
+ const before=JSON.stringify(s),count=units.length-2,soldiers=units.slice(2).reduce((sum,u)=>sum+u.hp,0);
+ assert.equal(row().count,count);assert.equal(row().troops,soldiers);
+ assert.ok(mapQuickDirectory(s,{mapQuickKind:'army'}).includes(count+' 队 · '+soldiers+' 人'));
+ assert.ok(factionDirectoryMarkup(s,'army').includes('<td class="numeric">'+count+'</td><td class="numeric">'+soldiers+'</td>'));
  assert.equal(JSON.stringify(s),before);
 });

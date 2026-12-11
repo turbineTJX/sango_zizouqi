@@ -8,7 +8,7 @@ assert.ok(relative(root,out)&&!relative(root,out).startsWith('..'),'Use an outpu
 assert.ok(!existsSync(out),'A validation snapshot is immutable; choose a fresh directory');
 const files=readdirSync(root).filter(p=>p.endsWith('.mjs'));
 function scan(folder){for(const entry of readdirSync(join(root,folder),{withFileTypes:true})){const path=folder+'/'+entry.name;if(entry.isDirectory())scan(path);else if(/\.(mjs|json)$/.test(path))files.push(path);}}
-scan('data');scan('scripts');files.push('package.json');files.sort();
+scan('data');scan('ai-policy');scan('scripts');files.push('package.json');files.sort();
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex'),hashes={};
 for(const path of files){const bytes=readFileSync(join(root,path)),target=join(out,'runtime',path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,bytes);hashes[path]=sha(bytes);}
 for(const path of files)assert.equal(sha(readFileSync(join(root,path))),hashes[path],'Concurrent source change: '+path);

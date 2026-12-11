@@ -4,7 +4,7 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
-import {strategicTurn,warTempoReport,observedJointParticipation,observedOffensiveBattle} from './war-tempo-report.mjs';
+import {strategicTurn,warTempoReport,recordObservedDecisions,observedJointParticipation,observedOffensiveBattle} from './war-tempo-report.mjs';
 
 const args=Object.fromEntries(process.argv.slice(2).map(a=>a.replace(/^--/,'').split('=')));
 const root=resolve(args.source||'.'),out=resolve(args.out||'work/all-ai-decisions');await mkdir(out,{recursive:true});
@@ -59,7 +59,7 @@ function inspect(eventDay=s.campaign.day){
   battleStarts.set(b.id,{...record,...(b.settled?{endedDay:b.endedDay}:{})});
   if(b.settled&&!battles.has(b.id))battles.set(b.id,{...record,endedDay:b.endedDay,report:b.report});
  }
- for(const d of s.campaign.ai.decisions)decisions.set(JSON.stringify(d),d);
+ recordObservedDecisions(decisions,s.campaign.ai.decisions);
  for(const e of s.campaign.domestic.events){const reward=e.result?.reward;if(reward?.kind==='building'&&reward.mode==='build')buildingCompletions.set(e.id,{day:e.day,turn:strategicTurn(e.day),cityId:e.cityId,faction:e.faction,actionId:e.actionId,...reward});}
  for(const p of [...s.campaign.diplomacy.proposals,...s.campaign.diplomacy.contracts])diplomaticOffers.set(p.id,{id:p.id,createdDay:p.createdDay,createdTurn:strategicTurn(p.createdDay),factions:[...p.factions],goal:p.goal,workDays:p.workDays,status:p.status,cities:p.clauses.filter(c=>c.kind==='city').map(c=>({from:c.from,to:c.to,cityId:c.cityId}))});
  for(const p of s.campaign.ai.plans){
