@@ -17,6 +17,14 @@ function scene(count=3,type='spear'){
 }
 const hits=x=>x.b.effects.filter(e=>e.from===x.u.id&&!e.skill);
 
+test('bow troops lose basic attack power against an adjacent target',()=>{
+  const adjacent=scene(1,'archer'),distant=scene(1,'archer');
+  Object.assign(distant.targets[0],{x:8,y:3});
+  stepBattle(adjacent.b);stepBattle(distant.b);
+  const close=hits(adjacent)[0].damage,far=hits(distant)[0].damage;
+  assert.ok(far>0&&Math.abs(close-far*.55)<=1,`${close} / ${far}`);
+});
+
 test('two, three and six adjacent enemies share one normal attack budget',()=>{
   const single=scene(1);stepBattle(single.b);const full=hits(single)[0].damage;
   for(const n of [2,3,6]){

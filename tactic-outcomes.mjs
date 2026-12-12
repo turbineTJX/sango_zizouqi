@@ -15,7 +15,7 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
   const units=[...b.sides.flatMap(s=>s.units),...battleBuildings(b)];
   return units.flatMap(u=>{
     const old=before.get(u.id),own=hits.filter(e=>e.to===u.id),changes=[];
-    changes.push(...own.filter(e=>e.tacticUseChange).map(e=>e.text));
+    changes.push(...own.filter(e=>e.tacticUseChange||(e.openingTrigger&&!e.intentDrained)).map(e=>e.text));
     if(old){
       for(const [key,s] of Object.entries(u.statuses)){
         if(s.until<=b.tick || JSON.stringify(s)===JSON.stringify(old.statuses[key]))continue;

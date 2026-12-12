@@ -195,6 +195,8 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   const namedStatuses=[t.statusKey,t.debuff,...(t.debuffs||[]),t.control,t.selfStatus,...Object.keys(t.buffs||{}),...(t.exploit?.statuses||[]),...(t.regrowthFraction?['regrowth']:[]),...(t.link?['link']:[])].filter(Boolean);
   for(const key of namedStatuses)check(!!STATUS_DEFINITIONS[key]&&t.description.includes(STATUS_DEFINITIONS[key].name),'tactics.'+id+'.description','须使用正式状态名称 '+key);
   if(t.targetRear!==undefined)check(typeof t.targetRear==='boolean'&&numeric(t.range,1),'tactics.'+id+'.targetRear','后排偏好须有明确射程');
+  if(t.effect==='terror'||t.flankScale!==undefined)check(t.effect==='terror'&&numeric(t.flankScale,1,12),'tactics.'+id+'.flankScale','破阵侧击倍率无效');
+  if(t.holdLine){const h=t.holdLine;check(t.special&&t.effect==='famous'&&t.geometry?.kind==='fan'&&Number.isInteger(h.targets)&&numeric(h.targets,2,t.geometry.maxTargets)&&numeric(h.threshold,t.intentCost,t.threshold)&&numeric(h.scale,t.scale)&&numeric(h.ward,t.selfWard,100)&&Number.isInteger(h.steps)&&h.steps>0,'tactics.'+id+'.holdLine','拒敌多队的覆盖、战意或减伤无效');}
   if(t.meleeSustain!==undefined){const s=t.meleeSustain;check(s&&Object.keys(s).every(k=>['heal','shield','cap','steps'].includes(k))&&numeric(s.heal,0,1)&&numeric(s.shield,0,1)&&numeric(s.cap,0,1)&&Number.isInteger(s.steps)&&s.steps>0,'tactics.'+id+'.meleeSustain','近战吸血护盾参数无效');}
   if(t.effect==='status')check(Object.hasOwn(STATUS_DEFINITIONS,t.statusKey)&&numeric(t.steps,1),'tactics.'+id,'状态处理器或持续无效');
   if(t.effect==='remedy')check(Object.hasOwn(REMEDIES,t.remedy),'tactics.'+id,'解除动作无效');
@@ -207,6 +209,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   check(t.passive?t.maxUses===0:t.maxUses>0,'tactics.'+id+'.maxUses','主动战法须有限次，常驻光环须为0');
  }
  for(const [id,s] of Object.entries(tables.stratagems)){
+  if(s.effect==='firestorm'||s.openGroundFactor!==undefined)check(s.effect==='firestorm'&&numeric(s.openGroundFactor,0,1),'stratagems.'+id+'.openGroundFactor','普通目标火势比例无效');
   const r=s.scope,path='stratagems.'+id+'.scope';
   check(typeof s.ai==='string'&&DESIGN_EFFECTS.stratagems.includes(s.ai)&&s.ai===s.effect,'stratagems.'+id+'.ai','每项军略须明确配置已实现的简单AI触发类型');
   const scaledEffect=['shield','heal','firestorm','tacticRefresh','catastrophe'].includes(s.effect)?'strength':s.effect==='forceReserve'?'count':s.effect==='cleanse'?'resolve':s.disciplineDuration?'disciplineDuration':'duration';

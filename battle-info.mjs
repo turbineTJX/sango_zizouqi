@@ -1,7 +1,7 @@
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {isDeploying,attackRange} from './engine.mjs';
 import {battleHealth} from './battle-health-view.mjs';
-import {hasStatus,unitTactics,readyTactic} from './tactics.mjs';
+import {hasStatus,unitTactics,readyTactic,openingTacticTarget} from './tactics.mjs';
 import {tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
 import {TERRAIN_NAMES,unitTerrain} from './battlefield.mjs';
 import {hidden} from './battle-status-rules.mjs';
@@ -13,6 +13,10 @@ import {retreatLabel} from './battle-retreat.mjs';
 const stateNames={active:'在场',reserve:'预备队',defeated:'已溃败',withdrawn:'已撤离'};
 const fieldNames={'战场位置':'位置','当前行动':'行动','本场伤兵':'伤兵','当前战意':'战意','当前可用情况':'施放条件','按当前局面可施放的目标':'目标','最近作用对象':'作用目标'};
 const fields=rows=>`<dl class="battle-info-fields">${rows.flatMap(([label,value])=>label==='阵营 / 状态'?[['阵营',String(value).split(' · ')[0]],['状态',String(value).split(' · ').slice(1).join(' · ')]]:[[fieldNames[label]||label,value]]).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+function currentIntentThreshold(b,u,s){
+ if((s.flankScale||s.holdLine)&&u.hp>0&&u.status==='active'&&openingTacticTarget(b,u,s,attackRange(b,u)))return s.holdLine?.threshold??s.intentCost;
+ return Math.max(s.threshold,s.intentCost);
+}
 export function battleTacticConditions(b,u,s){
  const reasons=[];
  if(b.result)reasons.push('战斗已结束');
@@ -23,7 +27,8 @@ export function battleTacticConditions(b,u,s){
  for(const [key,label]of [['confuse','混乱'],['seal','封技'],['stealth','伏兵']])if(hasStatus(b,u,key))reasons.push(label+'中');
  if(s.passive)return [hasStatus(b,u,'stealth')?'伏兵中，首击破隐':u.entryStatusesApplied?'入场效果已使用':'首次入场时触发'];
  if(tacticUsesLeft(u,s)<=0)reasons.push('本场次数已用尽');
- if((u.intent||0)<Math.max(s.threshold,s.intentCost))reasons.push('战意不足，还差 '+num(Math.max(s.threshold,s.intentCost)-(u.intent||0)));
+ const threshold=currentIntentThreshold(b,u,s);
+ if((u.intent||0)<threshold)reasons.push('战意不足，还差 '+num(threshold-(u.intent||0)));
  const cd=Math.max(0,tacticReadyAt(u,s)-b.tick),recovery=Math.max(0,(u.tacticRecoveryUntil||0)-b.tick);
  if(cd)reasons.push('冷却中');
  if(recovery)reasons.push('调息中');
@@ -63,6 +68,6 @@ export function battleTacticDetailMarkup(b,u,s){
  let state=reasons.join('；'),target='—';
  if(equipped&&!reasons.length&&!s.passive){const ready=readyTactic(b,u,attackRange(b,u));state=ready?.skill.id===s.id?'等待施放':ready?'优先施放「'+ready.skill.name+'」':'暂无目标';if(ready?.skill.id===s.id)target=ready.target.name;}
  const rows=[['当前可用情况',state||'持续光环'],['按当前局面可施放的目标',target]];
- if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${s.threshold} / ${s.intentCost}`],['冷却',(u.skillReady?.[s.id]||0)>b.tick?'冷却中':'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?'调息中':'就绪']);
+ if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${currentIntentThreshold(b,u,s)} / ${s.intentCost}`],['冷却',(u.skillReady?.[s.id]||0)>b.tick?'冷却中':'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?'调息中':'就绪']);
  return `<section class="battle-info-current" data-battle-info="tactic"><h3>战法</h3>${fields(rows)}</section>`;
 }

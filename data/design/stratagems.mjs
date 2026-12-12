@@ -241,10 +241,11 @@ export const STRATAGEM_DESIGNS = {
   },
   "zhou-redcliffs": {
     "name": "火烧连营",
+    "openGroundFactor": 0.5,
     "group": "control",
     "cost": 1,
     "duration": 16,
-    "description": "矩形4×3格，可旋转；按我军在场谋略威力生成基准160%总火势，强度按施放者统率与智力折算；以全部合法在场敌军数分摊，仅向选区内敌军施加灼烧16回合；对舰船火势提高25%；可扑火解除、护盾吸收，不产生战意",
+    "description": "矩形4×3格，可旋转。按我军在场谋略威力生成基准160%总火势，以全部合法在场敌军数分摊。选区内已有灼烧、迟滞、定身或眩晕的部队承受完整火势，其余承受一半。灼烧16回合，对舰船火势提高25%，可扑火、护盾吸收",
     "side": 1,
     "icon": "wind",
     "effect": "firestorm",

@@ -430,6 +430,18 @@ export function tacticTarget(b,u,s,range) {
 export function lureCell(b,u,target) {
   return hexNeighbors(target).map(([x,y])=>({x,y})).filter(p=>openCell(b,p.x,p.y,target)&&distance(p,u)<distance(target,u)).sort((a,c)=>distance(a,u)-distance(c,u))[0];
 }
+export function flankStrike(u,s,target) {
+  return Boolean(s.flankScale && u.deploymentBehavior?.flank && combatFamily(u)==='cavalry' && target && combatFamily(target)==='archer');
+}
+export function holdsMultipleTargets(s,targets){
+  return Boolean(s.holdLine&&targets.filter(t=>!t.isDecoy&&t.hp>0).length>=s.holdLine.targets);
+}
+export function openingTacticTarget(b,u,s,range) {
+  if(!s.holdLine&&!(s.flankScale&&u.deploymentBehavior?.flank&&combatFamily(u)==='cavalry'))return null;
+  const target=tacticTarget(b,u,s,range);
+  if(target&&(flankStrike(u,s,target)||s.holdLine&&holdsMultipleTargets(s,famousTargets(b,u,s,target))))return target;
+  return null;
+}
 export function readyTactic(b,u,range) {
   if(u.tacticAim)return null;
   if(hasStatus(b,u,'stun'))return null;
@@ -437,9 +449,11 @@ export function readyTactic(b,u,range) {
   if(hasStatus(b,u,'seal') || hasStatus(b,u,'stealth') || (u.tacticRecoveryUntil||0)>b.tick)return null;
   // Player slot order is the priority; blocked tactics never block a later legal one.
   for(const s of unitTactics(u)) {
-    if(tacticUsesLeft(u,s)<=0 || u.intent<Math.max(s.threshold,s.intentCost) || tacticReadyAt(u,s)>b.tick)continue;
+    if(tacticUsesLeft(u,s)<=0 || u.intent<s.intentCost || tacticReadyAt(u,s)>b.tick)continue;
+    const early=u.intent<s.threshold&&u.intent>=(s.holdLine?.threshold??s.intentCost)?openingTacticTarget(b,u,s,range):null;
+    if(u.intent<s.threshold&&!early)continue;
     const approach=formationSupportApproach(b,u,s);if(approach)return {skill:s,target:approach.target,approach:true,range:s.range};
-    const target=tacticTarget(b,u,s,range);
+    const target=early||tacticTarget(b,u,s,range);
     if(hasStatus(b,u,'phase')){const rear=flankingTarget(b,u,living(b,1-u.side).filter(e=>isTargetable(b,e)));if(rear&&(!target||target.side===u.side||!isRear(target)))continue;}
     if(target)return {skill:s,target};
   }

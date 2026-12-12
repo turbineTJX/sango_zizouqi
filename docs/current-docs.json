@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 151,
+  "rulesVersion": 152,
   "files": [
     "docs/主城与府分层设计候选.md",
     "docs/布阵与自动战斗重设计.md",
@@ -127,7 +127,7 @@
     "docs/design-tables/固定贼寨与随机贼将一览表.md"
   ],
   "runtimeVersions": {
-    "rules": 151,
+    "rules": 152,
     "campaign": 73,
     "ai": 20,
     "strategy": 14,

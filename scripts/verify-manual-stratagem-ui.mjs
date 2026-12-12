@@ -19,6 +19,7 @@ async function load(s,viewport){
  await context.addInitScript(s=>{
   localStorage.setItem('sango-historical-battle-v1',JSON.stringify(s));
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
   localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));
  },s);
  await page.goto(`http://127.0.0.1:${port}/#historical-battle`);

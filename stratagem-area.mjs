@@ -14,7 +14,9 @@ export function firestormAmount(b,s,profile,side,target){
  const active=units=>units.filter(u=>u.status==='active'&&u.hp>0);
  const power=active(b.sides[side].units).reduce((sum,u)=>sum+unitAttributes(u,b).strategyPower,0);
  const count=active(b.sides[1-side].units).filter(u=>isTargetable(b,u)).length;
- const amount=Math.max(0,Math.floor(power*(18/280)*profile.strength/Math.max(1,count)));
+ const trapped=['burn','slow','root','stun'].some(key=>statusOn(b,target,key));
+ const fireFactor=trapped?1:s.openGroundFactor;
+ const amount=Math.max(0,Math.floor(power*(18/280)*profile.strength*fireFactor/Math.max(1,count)));
  return Math.floor(amount*(1+(combatFamily(target)==='ship'?(s.shipFireBonus||0):0)));
 }
 

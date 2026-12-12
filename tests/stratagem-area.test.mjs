@@ -5,6 +5,7 @@ import {STRATAGEMS,OFFICER_STRATAGEMS} from '../stratagems.mjs';
 import {stratagemAreaContains,chooseStratagemPoint} from '../stratagem-area.mjs';
 import {areaPreview,stratagemTargetIds} from '../stratagem-area-view.mjs';
 import {appointTestCommanders} from './helpers/commanders.mjs';
+import {setStatus} from '../tactics.mjs';
 function scene(leader='person-246',advisor='yu'){
  const s=newGame();appointTestCommanders(s,leader,advisor);orderArmy(s,'a1','guandu');advanceTurn(s);startBattle(s);lockDeployment(s.battle);s.battle.commandProgress=COMMAND_RESOURCE.capacity;return s;
 }
@@ -39,6 +40,22 @@ test('fire only applies inside rectangle and does not concentrate excluded targe
  for(const u of enemy)assert.equal(!!u.statuses.burn,stratagemAreaContains(STRATAGEMS['zhou-redcliffs'],p,u));
  const saved=validateSave(structuredClone(s));for(let i=0;i<8;i++){stepBattle(b);stepBattle(saved.battle);}assert.deepEqual(b,saved.battle);
  const broken=structuredClone(s);broken.battle.lastCommand.target.rotation=45;assert.throws(()=>validateSave(broken));
+});
+test('fire uses each target’s condition before ignition and the preview quotes the same damage',()=>{
+ const b=scene().battle,s=STRATAGEMS['zhou-redcliffs'],units=b.sides[1].units.filter(u=>u.status==='active');
+ const [free,trapped]=units;
+ Object.assign(free,{x:8,y:2});Object.assign(trapped,{x:8,y:3});
+ const point={x:8,y:3};
+ for(const key of ['slow','root','stun','burn']){
+   const copy=structuredClone(b),enemy=copy.sides[1].units.find(u=>u.id===trapped.id);
+   setStatus(copy,enemy,key,5,key==='burn'?{amount:1,sourceId:free.id}:{});
+   const preview=areaPreview(copy,s,{point});
+   assert.equal(issueCommand(copy,'zhou-redcliffs',point),null);
+   const half=copy.sides[1].units.find(u=>u.id===free.id).statuses.burn.baseAmount;
+   const full=enemy.statuses.burn.baseAmount;
+   assert.ok(full>=half*2&&full<=half*2+1&&half>0,key);
+   assert.ok(preview.controls.includes(half+'～'+full+'/回合'),key);
+ }
 });
 test('healing uses real wounded budget, excludes reserve and outside allies; AI chooses first wounded',()=>{
  const b=scene('person-246','person-668').battle,units=b.sides[0].units.filter(u=>u.status==='active'),a=units[0],z=units.at(-1);
