@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "original-sango",
-  "revision": "1-music-epic1-e1bada08-gate2-24eec2ea-treasures-v2-70-voice-ea514887",
+  "revision": "1-music-epic1-e1bada08-gate2-24eec2ea-treasures-v2-70-voice-ea514887-battlefield-realism-v1-1f829240a906f5b7-36cfafd78f319484",
   "officers": "./assets/officers/manifest.json",
   "town": {
     "art": {
@@ -15,13 +15,15 @@
     "terrains": {
       "plain": "./assets/town/han-terrain-plain.webp",
       "mountain": "./assets/town/han-terrain-mountain.webp",
+      "gorge": "./assets/town/han-gorge-rock-v1.png",
+      "pineGorge": "./assets/town/han-gorge-pine-v1.png",
       "river": "./assets/town/han-terrain-river.webp",
       "frontier": "./assets/town/han-terrain-frontier.webp"
     },
     "foundations": {
       "large": "./assets/town/han-space-large.webp",
       "small": "./assets/town/han-space-small.webp",
-      "gate": "./assets/town/han-space-gate-v2.webp",
+      "gate": "./assets/town/han-space-gate-v3.png",
       "port": "./assets/town/han-space-port.webp"
     }
   },
@@ -2754,5 +2756,11 @@
     "phoenixRobe": "./assets/treasures/phoenixRobe-v2.webp",
     "imperialSeal": "./assets/treasures/imperialSeal-v2.webp",
     "bronzeBird": "./assets/treasures/bronzeBird-v2.webp"
-  }
+  },
+  "battlefield": {
+    "ground": "./assets/battlefield/grass-v1.webp",
+    "tree": "./assets/battlefield/elm-v1.webp"
+  },
+  "mapGPU": "./assets/map/gpu/621ab2cba5d33ee3cd95/manifest.json",
+  "mapModels": "./assets/models/han-0309f41d4d6da0d8.json"
 }

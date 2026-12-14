@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {chromium} from 'playwright';
+import {campaignEnding} from '../campaign-ending.mjs';
 import {endingCampaign} from '../tests/helpers/ending-campaign.mjs';
 import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 const out=resolve('.local/campaign-ending-'+Date.now()),base=process.env.GAME_URL||'http://127.0.0.1:4338';await mkdir(out,{recursive:true});
@@ -17,7 +18,7 @@ try{
  await page.locator('dialog.scene-loading[open]').waitFor({state:'hidden'});
  for(const kind of ['victory','defeat','observer']){
   const fixture=endingCampaign(kind);await importSaveFixture(page,fixture);await page.locator('.campaign-ending').waitFor();
-  assert.match(await page.locator('#ending-title').innerText(),kind==='victory'?/天下一统/:kind==='defeat'?/征途落幕/:/袁绍.*统一天下/);
+  assert.equal(await page.locator('#ending-title').innerText(),campaignEnding(fixture).title);
   if(kind==='victory'){await page.locator('.ending-toolbar [data-guide-action="open"]').click();await page.locator('.page-guide-coach[data-guide-topic="ending"]').waitFor();assert.equal(await page.locator('#page-guide-title').innerText(),'整局回顾');await page.locator('[data-guide-action="close"]').first().click();await page.locator('.campaign-ending').waitFor();}
   await page.reload();await page.locator('.campaign-ending').waitFor();
   const downloaded=page.waitForEvent('download');await page.locator('[data-action="ending-export"]').click();const file=join(out,kind+'.json');await (await downloaded).saveAs(file);assert.equal(JSON.parse(await readFile(file,'utf8')).finished,fixture.finished);

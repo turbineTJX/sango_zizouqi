@@ -4,7 +4,7 @@ import {troopBodyAnchors} from './battle-unit-motion.mjs';
 const clamp=n=>Math.max(0,Math.min(1,n));
 const ease=n=>1-(1-clamp(n))**3;
 const TAU=Math.PI*2;
-const FONT='"STKaiti","KaiTi","Noto Serif SC",serif';
+const FONT='"Sango Serif","Noto Serif SC","Songti SC",serif';
 
 // The portrait clears before the shared .52 impact. All movement uses the
 // presentation clock, so pausing or changing speed cannot skip the reveal.
@@ -30,7 +30,7 @@ export function drawBattleAtmosphere(fx,p,color){
  const c=fx.ctx,f=cinematicFrame(p),v=cinematicViewport(fx);
  c.save();
  const shade=c.createLinearGradient(0,0,0,v.height);
- shade.addColorStop(0,'#030b13');shade.addColorStop(.5,'#061218');shade.addColorStop(1,'#030a12');
+ shade.addColorStop(0,'#0b0a1000');shade.addColorStop(.19,'#110e10');shade.addColorStop(.69,'#161415');shade.addColorStop(1,'#130e1000');
  c.globalAlpha=f.shade*.42;c.fillStyle=shade;c.fillRect(v.left,0,v.width,v.height);
  // Brief, soft light at the actual impact; no full-screen white flash.
  const pulse=Math.max(0,1-Math.abs(p-.54)/.055);
@@ -38,54 +38,92 @@ export function drawBattleAtmosphere(fx,p,color){
  c.restore();
 }
 
+// A dry-brush silhouette with fixed bristle lengths. Varying the reveal
+// instead of the contour keeps the ink stationary on repeated/paused frames.
+function inkShape(c,w,h,top,bottom,seed){
+ c.beginPath();
+ for(let j=0;j<2;j++)for(let i=0;i<=64;i++){
+  const u=j?1-i/64:i/64,fray=(Math.abs(u-.5)*2)**4;
+  const edge=(Math.sin(i*2.37+seed)+Math.sin(i*7.4))*(.007+.025*fray);
+  const y=(j?bottom:top)+edge-.086*u+.028*Math.sin(u*5+seed);
+  const x=u+Math.sin(i*23+seed)*fray*.036;
+  if(!i&&!j)c.moveTo(x*w,y*h);else c.lineTo(x*w,y*h);
+ }
+ c.closePath();
+}
+
 export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtitle='',color='#ffe0a0',accent='#c59a55'},progress){
  if(fx.reduced||fx.mode==='clear')return;
  const f=cinematicFrame(progress);if(f.banner<=0)return;
- const c=fx.ctx,v=cinematicViewport(fx),w=v.width,h=Math.min(v.height*.3,w<500?112:144);
- const top=v.height*.17-f.leave*v.height*.1,shift=(1-f.enter)*w*.14-f.leave*w*.04;
+ const c=fx.ctx,v=cinematicViewport(fx),w=Math.min(1020,v.width*.98);
+ const h=Math.min(202,v.height*.36,w*.29),left=v.left+(v.width-w)/2;
  const entry=art.resolvePortrait(id,'battle'),portrait=art.image(entry?.url),view=entry?.view;
- const artW=w*.43,cut=w*.49;
- c.save();c.translate(v.left+shift,top);c.globalAlpha=f.banner;
- const bg=c.createLinearGradient(0,0,w,0);
- bg.addColorStop(0,side?'#491c27':'#153b41');bg.addColorStop(.53,'#0a1b25');bg.addColorStop(1,'#08151aee');
- c.fillStyle=bg;c.beginPath();
- c.moveTo(0,h*.08);c.lineTo(w*.29,0);c.lineTo(w,h*.05);c.lineTo(w,h*.88);c.lineTo(w*.67,h);c.lineTo(0,h*.94);c.closePath();c.fill();
- // Irregular ink edges and fine gold strokes use deterministic geometry.
- for(let i=0;i<17;i++){
-  c.globalAlpha=f.banner*(i%3===0?.35:.14);c.strokeStyle=i%3===0?accent:color;c.lineWidth=i%3===0?2:1;
-  const y=h*(.08+i*.052),dx=fx.reduced?0:f.enter*16;
-  c.beginPath();c.moveTo(w*.37+Math.sin(i*3)*17,y);c.lineTo(w-dx,y-h*.09);c.stroke();
+ const press=ease((f.p-.038)/.13),lift=ease((f.p-.376)/.124);
+ c.save();c.translate(left,v.height*.17-h*.09*lift);
+ c.beginPath();c.rect(-w*.07,-h*.3,w*(.05+1.07*f.enter),h*1.65);c.clip();
+ const base=c.createLinearGradient(0,0,w,0);
+ base.addColorStop(0,'#16131800');base.addColorStop(.12,side?'#6f2820':'#234441');
+ base.addColorStop(.42,'#1b1919');base.addColorStop(.8,'#141516f8');base.addColorStop(1,'#18141400');
+ c.globalAlpha=f.banner*.56;c.fillStyle=base;inkShape(c,w,h,.09,1.1,1.5);c.fill();
+ c.globalAlpha=f.banner;c.fillStyle=base;inkShape(c,w,h,.06,1.01,3);c.fill();
+ for(let i=0;i<13;i++){
+  const y=h*(i%2?.047:1.045)+Math.sin(i*11)*h*.035;
+  c.strokeStyle=i%3?'#201b18':'#deb677';c.globalAlpha=f.banner*(i%3?.68:.48);
+  c.lineWidth=i%3?1.75:.85;
+  c.beginPath();c.moveTo(w*(.05+.13*Math.sin(i)),y);
+  c.quadraticCurveTo(w*.36,y+h*.058,w*(.86+.12*Math.sin(i*1.8)),y-h*.13);c.stroke();
  }
- c.globalAlpha=f.banner;c.save();c.beginPath();
- c.moveTo(0,0);c.lineTo(cut,0);c.lineTo(artW,h);c.lineTo(0,h);c.closePath();c.clip();
+ c.save();c.globalAlpha=f.banner;
+ inkShape(c,w,h,.06,1.01,3);c.clip();
+ const px=w*(.286-(1-f.enter)*.083+f.p*.023);
  if(portrait&&view){
   const [x,y,cw,ch]=view.crop,sw=portrait.width*cw,sh=portrait.height*ch;
   const wide=view.width>view.height*1.15;
-  const scale=(wide?Math.min:Math.max)(cut/sw,h/sh)*(1+(1-f.enter)*.08),iw=sw*scale,ih=sh*scale;
-  c.drawImage(portrait,portrait.width*x,portrait.height*y,sw,sh,(cut-iw)/2,(h-ih)/2,iw,ih);
+  const scale=Math.min(h*1.25/sh,w*(wide?.43:.365)/sw);
+  const iw=sw*scale,ih=sh*scale;
+  // Legacy portrait plates are opaque. Feather their edges into the
+  // same ink, including the lower edge of short, wide compositions.
+  const x0=px-iw*(wide?.35:.5),y0=ih>h?-.025*h:(h-ih)/2;
+  c.drawImage(portrait,portrait.width*x,portrait.height*y,sw,sh,x0,y0,iw,ih);
+  const wash=c.createLinearGradient(x0,0,x0+iw,0);
+  wash.addColorStop(0,side?'#602621':'#213c39');wash.addColorStop(.24,'#19171800');
+  wash.addColorStop(.68,'#19171800');wash.addColorStop(1,'#1b1919');
+  c.fillStyle=wash;c.fillRect(x0-1,y0,iw+2,ih);
+  const heel=c.createLinearGradient(0,h*.74,0,h);
+  heel.addColorStop(0,'#17151700');heel.addColorStop(1,'#171517ba');
+  c.fillStyle=heel;c.fillRect(x0,h*.74,iw,h*.29);
  }else{
-  c.fillStyle=side?'#622b32':'#29585a';c.fillRect(0,0,cut,h);
-  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font=`bold ${h*.56}px ${FONT}`;
-  c.fillText((name||'军令').slice(0,1),artW*.5,h*.5);
+  c.font=`700 ${h*.79}px ${FONT}`;c.fillStyle='#f7dfa4';c.textAlign='center';c.textBaseline='middle';
+  c.fillText((name||'军令')[0],px,h*.5);
  }
  c.restore();
- const shade=c.createLinearGradient(artW*.65,0,cut+20,0);
- shade.addColorStop(0,'#08182000');shade.addColorStop(1,'#081820');c.fillStyle=shade;c.fillRect(artW*.65,0,cut+20-artW*.65,h);
- c.strokeStyle=accent;c.lineWidth=1.5;
- c.beginPath();c.moveTo(0,h*.08);c.lineTo(w*.29,0);c.lineTo(w,h*.05);c.moveTo(0,h*.94);c.lineTo(w*.67,h);c.lineTo(w,h*.88);c.stroke();
- const textX=w*.7,textW=w*.52;
- c.textAlign='center';c.textBaseline='middle';
- c.font=`${Math.max(10,Math.min(12,w*.023))}px "Microsoft YaHei",sans-serif`;c.fillStyle='#ded4b9';
- c.fillText(`${side?'敌军':'我军'} · ${name||'军令'}`,textX,h*.22,textW);
- c.font=`bold ${Math.min(w<500?22:30,textW/Math.max(1,title.length))}px ${FONT}`;
- c.fillStyle=color;c.shadowColor='#000';c.shadowBlur=8;c.shadowOffsetY=3;
- c.fillText(title,textX,h*.52,textW);c.shadowBlur=0;c.shadowOffsetY=0;
- c.font=`${Math.max(9,Math.min(11,w*.025))}px ${FONT}`;c.fillStyle='#cbb88a';
- c.fillText(subtitle||kind,textX,h*.79,textW);
- // Vermilion seal distinguishes a military order from an officer's tactic.
- const seal=Math.min(23,h*.2),sx=w-seal-11,sy=h*.13;
- c.fillStyle='#903f31';c.fillRect(sx,sy,seal,seal);c.strokeStyle='#d79a6b';c.lineWidth=1;c.strokeRect(sx+3,sy+3,seal-6,seal-6);
- c.fillStyle='#ffe6bb';c.font=`${seal*.52}px ${FONT}`;c.fillText(kind[0],sx+seal/2,sy+seal*.53);
+ for(let i=1;i<=38;i++){
+  const u=(i*.618+f.p*.22)%1,r=h*(.003+i%3*.002);
+  c.globalAlpha=f.banner*(.22+.46*Math.sin(i+f.p*6)**2);c.fillStyle=i%3?'#e5bf77':accent;
+  c.fillRect(u*w,h*((i*.372)%1-f.p*.2),r*1.9,r);
+ }
+ c.translate(w*(.63+.04*(1-press)+lift*.05),0);
+ c.textAlign='center';c.textBaseline='middle';c.globalAlpha=f.banner*press;
+ c.fillStyle=side?'#ffc3a2':'#baddce';
+ c.font=`600 ${Math.max(11,h*.103)}px ${FONT}`;
+ c.fillText(`${side?'敌军':'我军'} · ${name||'军令'}`,0,h*.202,w*.39);
+ const titleSize=Math.min(h*.305,w*.393/Math.max(1,title.length));
+ const gold=c.createLinearGradient(0,h*.35,0,h*.7);
+ gold.addColorStop(0,'#fffae9');gold.addColorStop(.6,'#fbe0a8');gold.addColorStop(1,'#d7a75d');
+ c.fillStyle=gold;c.shadowColor='#050304';c.shadowOffsetY=2;c.shadowBlur=4;
+ c.font=`700 ${titleSize}px ${FONT}`;c.letterSpacing=titleSize*.1+'px';
+ c.fillText(title,titleSize*.04,h*.488,w*.41);c.shadowBlur=0;c.shadowOffsetY=0;
+ c.letterSpacing='0px';c.font=`600 ${Math.max(10,h*.085)}px ${FONT}`;c.fillStyle='#e4cb9d';
+ c.fillText(subtitle||kind,0,h*.793,w*.24);
+ for(const dir of [-1,1]){
+  c.strokeStyle='#ba955c';c.lineWidth=.9;c.beginPath();c.moveTo(w*.115*dir,h*.79);c.lineTo(w*.18*dir,h*.79);c.stroke();
+ }
+ const seal=Math.min(h*.14,w*.037),stamp=ease((f.p-.08)/.08);
+ c.globalAlpha=f.banner*stamp;c.translate(w*.246,h*.465);c.rotate(.07);c.scale(1.35-.35*stamp,1.35-.35*stamp);
+ c.fillStyle='#942c1f';c.fillRect(-seal*.7,-seal*1.32,seal*1.4,seal*2.64);
+ c.strokeStyle='#e8ad7c';c.strokeRect(-seal*.62,-seal*1.24,seal*1.24,seal*2.48);
+ c.fillStyle='#fff2ce';c.font=`700 ${seal*.9}px ${FONT}`;
+ [...kind].slice(0,2).forEach((s,i)=>c.fillText(s,0,(i-.5)*seal));
  c.restore();
 }
 

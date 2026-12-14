@@ -5,7 +5,7 @@ import {METROPOLITAN_DETAIL_THRESHOLD} from './map-detail-level.mjs';
 export {METROPOLITAN_DETAIL_THRESHOLD,SETTLEMENT_DETAIL_THRESHOLD,MAP_DETAIL_NAMES,mapDetailLevel} from './map-detail-level.mjs';
 
 export const LOCAL_MAP_SIZE=560;
-export const MIN_MAP_SIZE=32;
+export const MIN_MAP_SIZE=9;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function clampMapView(view){
  const width=clamp(view.width,MIN_MAP_SIZE,1024),height=clamp(view.height,MIN_MAP_SIZE,1024);

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 80" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity=".25"/><stop offset=".14" stop-color="white"/>
+      <stop offset=".8" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".18"/>
+    </linearGradient>
+    <filter id="edge" x="-5%" width="110%" y="-10%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".046 .48" numOctaves="3" seed="8" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g fill="url(#fade)" filter="url(#edge)">
+    <path d="M32 12Q205 2 431 10L393 13 452 14 432 19 468 20 409 25 454 27 440 30 471 31 422 35 457 39 423 44 441 48 419 52 457 54 398 58 452 61 417 63 432 66Q182 77 42 69L67 65 21 65 64 61 23 59 45 54 7 53 44 49 18 44 28 37 17 33 25 29 12 24 51 20 24 19 73 15Z"/>
+    <path d="M9 14Q87 5 187 6L65 12ZM199 72Q333 67 463 64L362 71ZM26 73L177 72 247 75ZM253 5L386 5 465 11Z"/>
+    <path opacity=".65" d="M16 19L180 8 139 62 33 73ZM263 8L471 16 314 27 477 35 288 46 474 53 379 68 306 62Z"/>
+  </g>
+  <g fill="none" stroke="white" opacity=".68">
+    <path d="M2 24L136 15M16 55L120 57M12 62L97 63M355 60L469 54M354 26L478 22M310 11L448 11M415 45L466 43"/>
+  </g>
+</svg>

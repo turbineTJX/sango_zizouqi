@@ -1,3 +1,4 @@
+import {rosterSummary} from './roster-view.mjs';
 import {campaignReportMarkup,battleReportMarkup} from './battle-report-view.mjs';
 import {battleLabelMarkup} from './battle-labels.mjs';
 import {arrivalLabel,hasArrivedAtBattle} from './reinforcement-arrival.mjs';
@@ -17,7 +18,7 @@ export function reinforcementArrivalMarkup(b,armies=[]){
  const units=councilArrivals(b);
  return `<div class="reinforcement-arrivals">${[...new Set(units.map(u=>u.armyId))].map(id=>{
   const team=units.filter(u=>u.armyId===id),leader=b.sides[0].commanders.find(c=>c.armyId===id&&c.role==='leader');
-  return `<article><h3>${esc(armies.find(a=>a.id===id)?.name||(leader?.name||'援军')+'军团')}<small>后备 · ${team.length} 队 · ${fmt(team.reduce((n,u)=>n+u.hp,0))} 人</small></h3><div class="arrival-units">${team.map(u=>`<div class="unit-nameplate side-0">${battleLabelMarkup(u,b)}</div>`).join('')}</div></article>`;
+  return `<article><h3>${esc(armies.find(a=>a.id===id)?.name||(leader?.name||'援军')+'军团')}<small class="army-strength"><span>后备 ${team.length} 队</span><span>${fmt(team.reduce((n,u)=>n+u.hp,0))} 人</span></small></h3><div class="arrival-units">${team.map(u=>`<div class="unit-nameplate side-0">${battleLabelMarkup(u,b)}</div>`).join('')}</div></article>`;
  }).join('')}</div>`;
 }
 
@@ -32,6 +33,15 @@ export function battleStrength(b,side){
  const sum=list=>list.reduce((n,u)=>n+u.hp,0);
  const waiting=u=>!hasArrivedAtBattle(b,u);
  return {hp:sum(alive),total:units.reduce((n,u)=>n+u.initial,0),active:sum(alive.filter(u=>u.status==='active')),reserve:sum(alive.filter(u=>u.status==='reserve'&&!waiting(u))),pending:sum(alive.filter(u=>waiting(u))),withdrawn:sum(alive.filter(u=>u.status==='withdrawn'&&!waiting(u)))};
+}
+
+export function participationMarkup(r){
+ if(!r.participation)return '';
+ return `<section class="participation-report"><h3>投入与后备</h3>${r.participation.map((team,side)=>{
+  const bench=team.filter(u=>!u.entered),unarrived=bench.filter(u=>!u.arrived),waiting=bench.filter(u=>u.arrived);
+  const group=(label,units)=>units.length?`<div class="roster-group"><b>${label}</b>${rosterSummary(units.map(u=>u.name),'队')}</div>`:'';
+  return `<div class="participation-side"><p class="unit-facts"><b>${side?'敌军':'我军'}</b><span>上阵 ${team.filter(u=>u.entered).length} 队</span></p>${group('已到未上阵',waiting)}${group('未抵达',unarrived)}</div>`;
+ }).join('')}</section>`;
 }
 
 export function appointmentResultMarkup(s,pending,scenarioName=''){

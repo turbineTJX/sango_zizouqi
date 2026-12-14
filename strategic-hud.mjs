@@ -15,6 +15,16 @@ export function campaignTurnControl(s,ui){
  const planning=isPlanning(s),running=!ui.paused&&(ui.campaignComputing||!planning);
  return {action:planning&&!ui.campaignComputing?'campaign-begin':'campaign-run',running:!!running,label:running?'暂停':'进行'};
 }
+
+// While the worker starts a turn, the committed world still says "planning".
+export function mapPlayback(s,ui){
+ const running=!s.finished&&(!!ui.campaignComputing||ui.paused===false);
+ return {running,action:!running&&isPlanning(s)?'campaign-begin':'campaign-run',label:running?'暂停':'进行'};
+}
+export function factionNavigation(s){
+ const cities=factionDirectoryRows(s,'city'),idleCities=cities.filter(c=>c.idle>0).length;
+ return `<nav class="faction-navigation" aria-label="本势力总览">${Object.entries(FACTION_DIRECTORIES).map(([kind,label])=>button(['city','army','battle'].includes(kind)?'map-quick-open':'faction-directory',kind==='city'?`自辖城市<b><span class="city-total-count">${cities.length} 城 · </span>${idleCities?`${idleCities} 城有空闲`:'无空闲武将'}</b>`:`${label}<b>${factionDirectoryRows(s,kind).length}</b>`,`data-kind="${kind}" ${kind==='city'?`class="self-city-navigation ${idleCities?'has-idle':''}"`:''}`)).join('')}</nav>`;
+}
 export function strategicHUD(s,ui){
  const faction=FACTIONS[playerFaction(s)],leader=Object.values(OFFICER_BY_ID).find(o=>o.sourceId===faction.leaderSourceId),battles=activeBattles(s),blocked=!!s.finished||battles.some(b=>b.awaiting);
  const cities=factionDirectoryRows(s,'city'),idleCities=cities.filter(c=>c.idle>0).length;

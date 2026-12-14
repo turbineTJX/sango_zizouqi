@@ -76,7 +76,7 @@ import {snapshotTactic,tacticOutcome} from './tactic-outcomes.mjs';
 import {cooperationCandidate,tacticSupportRecipients,cooperatingUnit} from './tactic-cooperation.mjs';
 import {tacticPowerValue,powerFactor,powerDuration,effectChance,criticalChance,statusFraction,DURATION_POWER_STATUSES,CHANCE_EFFECT_NAMES,POWER_RULES} from './tactic-power.mjs';
 import {FAMOUS_OFFICERS} from './famous-officers.mjs';
-import {famousTargets, famousIntentTargets, tacticOpening, undermineTargets, expandedSupportTargets, basicSupportTargets, areaTacticTargets, exposedTarget, tauntTarget, pursuitTarget, flankingTarget, supportApproach, repairTarget} from './tactics.mjs';
+import {famousTargets, famousIntentTargets, tacticOpening, undermineTargets, expandedSupportTargets, basicSupportTargets, areaTacticTargets, exposedTarget, tauntTarget, pursuitTarget, flankingTarget, flankStrike, holdsMultipleTargets, supportApproach, repairTarget} from './tactics.mjs';
 export { TROOPS, unitAttributes, disciplineDuration, isRear } from './unit-stats.mjs';
 // The simulation has no DOM, network, clock, or storage dependencies.
 import { TACTICS_BOOK, unitTactics, readyTactic, hasStatus, setStatus, routeTo, retreatCell, openCell, configureTactics, validLoadout, defaultTacticIds, recommendedTacticIds, NEGATIVE_STATUSES, statusPower, lureCell, absorbShield, refreshShield, shieldAmount } from './tactics.mjs';
@@ -583,7 +583,7 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         const u=ai?rankEnemyReserves(b,waiting,side)[0]:waiting[0];waiting.splice(waiting.indexOf(u),1);
         if(!spawn(b,u))continue;entered.push(u.id);battleLog(b,`${strategy.name}：${u.name}额外投入战线。`);
       }
-      if(!entered.length)return '战场没有可供后备部队出场的合法空位';
+      if(!entered.length)return '后备部队没有可用的出场位置';
       b.sides[side].stratagemEvents.push({key:command,source:{...profile},castTick:b.tick,units:entered});
       grantBondEntries(b,side,entered);recordContribution(provider,'support',entered.length);
     }
@@ -803,7 +803,7 @@ function ambushContact(b,u){
   const guard=interceptorsAt(b,u).sort((a,c)=>a.id.localeCompare(c.id))[0];if(!guard)return false;
   const stats=unitAttributes(u,b);
   if(!u.cooldown&&!hasStatus(b,u,'disarm')&&stats.minRange<=1&&stats.range>=1)basicAttack(b,u,guard,[]);
-  else {breakStealth(b,u,'接触敌方ZOC');u.action='接敌显形';}
+  else {breakStealth(b,u,'遭敌军拦截');u.action='接敌显形';}
   return true;
 }
 function combatEffect(b, attacker, target, skill, damage, phase = 'impact', definition=null, extra={}) {
@@ -861,7 +861,10 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   }
   const kind=intellectual?'intellect':skill?'force':'basic';
   const power=skill?tacticPowerValue(own,definition):orb?(orb.skillId==='curse'?own.strategyPower:own.attack+own.martialPower*orbProfile.bonus*(orbTerrain?.damage??1)):intellectual?own.strategyPower*.8:own.attack;
-  const resistance=intellectual?enemy.discipline:enemy.defense*(1-bondDefenseIgnore(b,attacker,target,kind));
+  const adjacent=distance(attacker,target)===1;
+  const bowInMelee=adjacent&&combatFamily(attacker)==='archer'&&!skill;
+  const exposedBow=adjacent&&TROOPS[combatType(attacker)]?.range===1&&combatFamily(target)==='archer';
+  const resistance=intellectual?enemy.discipline:enemy.defense*(exposedBow ? 0.5 : 1)*(1-bondDefenseIgnore(b,attacker,target,kind));
   const counter=counters(combatType(attacker),combatType(target))?1.28:counters(combatType(target),combatType(attacker))?.84:1;
   const pursuitBonus=!skill&&hasStatus(b,attacker,'pursuit')&&isRear(target)?1.35:1;
   const base=power*counter*100/(100+resistance)*(1-enemy.damageReduction)*passiveDamageMultiplier(b,attacker,target,kind,!skill)*passiveDamageTaken(b,target,kind,!skill)*pursuitBonus;
@@ -869,7 +872,7 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const heavyBonus=!skill&&allowCounter&&!intellectual&&!target.isDecoy?(heavyRule(b,attacker)?.bonus||0):0;
   const bondCriticalChance=!skill&&allowCounter?bondFinisherCritical(b,attacker,target):0;
   const bondCritical=bondCriticalChance>0&&(bondCriticalChance===1||random(b)<bondCriticalChance);
-  const raw=base*(1+heavyBonus)*(attack?.roll??(.9+random(b)*.2))*COMBAT.damageScale*(terrain?.damage??1)*(definition?.critical||bondCritical?POWER_RULES.criticalMultiplier:1);
+  const raw=base*(bowInMelee ? 0.55 : 1)*(1+heavyBonus)*(attack?.roll??(.9+random(b)*.2))*COMBAT.damageScale*(terrain?.damage??1)*(definition?.critical||bondCritical?POWER_RULES.criticalMultiplier:1);
   let damage;
   if(attack){
     // Round the combined budget, not each target's minimum-one share.
@@ -1190,6 +1193,8 @@ function finishTacticInner(b,u,s,target,impact=null) {
     case 'famous': {
       const targets=impact?.targets||famousTargets(b,u,s,target);
       if(!targets.length)return false;
+      const stand=holdsMultipleTargets(s,targets)?s.holdLine:null;
+      if(stand)signal(u,'当先拒敌',{openingTrigger:'holdLine'});
       if(s.selfCost){
         const loss=takeCasualties(b,u,Math.min(u.hp-1,Math.floor(u.hp*s.selfCost)));
         if(loss)combatEffect(b,u,u,true,loss,'impact',s,{text:'自损'});
@@ -1200,7 +1205,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
         if(s.mode==='attack'){
           // Snapshot conditions before this cast applies its own hit intent or debuffs.
           const opening=tacticOpening(b,s,t);
-          const scale=(s.scale+(s.execute&&t.hp/t.maxHp<.4?s.execute:0)+opening.scale)*(s.geometry&&t!==target?s.geometry.secondaryScale??1:1);
+          const scale=((stand?.scale??s.scale)+(s.execute&&t.hp/t.maxHp<.4?s.execute:0)+opening.scale)*(s.geometry&&t!==target?s.geometry.secondaryScale??1:1);
           if(opening.setup||opening.highIntent)signal(t,opening.setup?'乘隙追击':'高战意反制',{openingTrigger:opening.setup?'setup':'highIntent'});
           for(let i=0;i<(s.hits||1)&&t.hp>0;i++){hit(t,scale,!charged);charged=true;}
           if(t.hp<=0)continue;
@@ -1231,7 +1236,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
       }
       if(s.selfStatus)status(u,s.selfStatus,s.selfStatusSteps);
       if(s.selfCleanse){remedy(b,u,'calm');status(u,'resolve',3);}
-      if(s.selfWard)status(u,'ward',s.selfWardSteps||5,{percent:s.selfWard});
+      if(s.selfWard)status(u,'ward',stand?.steps??s.selfWardSteps??5,{percent:stand?.ward??s.selfWard});
       if(s.selfRiposte)status(u,'riposte',s.selfRiposte,{lastTick:0});
       if(s.allyIntent)for(const ally of famousIntentTargets(b,u,s)){
         gainIntent(ally,boosted(s.allyIntent,ally,'intent'),u);signal(ally,`鼓舞 · 战意 +${boosted(s.allyIntent,ally,'intent')}`);
@@ -1283,15 +1288,22 @@ function finishTacticInner(b,u,s,target,impact=null) {
     }
     case 'rush':case 'terror': {
       const route=impact?.movement?impact.path:[];if(!impact?.movement&&distance(u,target)>attackRange(b,u))return false;
-      hit(target,s.effect==='terror'?2.7:isRear(target)?2.2:1.6);
+      const breakthrough=flankStrike(u,s,target);
+      let scale=s.effect==='terror'?2.7:isRear(target)?2.2:1.6;
+      if(breakthrough){
+        const advantage=Math.max(0,Math.min(1,u.hp/target.hp-1));
+        scale+=(s.flankScale-scale)*advantage;
+      }
+      const damage=hit(target,scale);
       // Keep the original path in the visual event even after moving the simulation unit.
       Object.assign(b.effects.at(-1),{fromX:start.x,fromY:start.y});
+      if(breakthrough&&damage>0)signal(target,'侧翼破阵',{openingTrigger:'flank'});
       if(route.length&&isRear(target)){
         if(combatFamily(u)==='cavalry')status(u,'pursuit',8,{targetId:target.id});
         signal(u,'突入后阵');
         battleLog(b,`${u.name}「${s.name}」沿${route.length}格空隙突入后阵，攻击${target.name}。`);
       }
-      if(s.effect==='terror' && target.hp>0)control(target,2);break;
+      if(s.effect==='terror' && target.hp>0)control(target,breakthrough?5:2);break;
     }
     case 'protect': {
       status(target,'shield',8,{amount:boosted(target.maxHp*.12,target,'shield')});
@@ -2011,7 +2023,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
       if(e.repaired!==undefined)require(number(e.repaired),'修缮表现数值无效');
       if(e.intentRestored!==undefined)require(number(e.intentRestored,COMBAT.intentCap),'恢复战意数值无效');
       if(e.intentDrained!==undefined)require(number(e.intentDrained,COMBAT.intentCap),'削减战意记录无效');
-      if(e.openingTrigger!==undefined)require(['setup','highIntent'].includes(e.openingTrigger),'战法条件记录无效');
+      if(e.openingTrigger!==undefined)require(['setup','highIntent','flank','holdLine'].includes(e.openingTrigger),'战法条件记录无效');
       if(e.intentPayment!==undefined){const p=e.intentPayment;require(p&&number(p.before,COMBAT.intentCap)&&number(p.cost,COMBAT.intentCap)&&number(p.after,COMBAT.intentCap)&&p.after===Math.max(0,p.before-p.cost),'战意消耗记录无效');}
       if(e.intentDenied!==undefined||e.intentBlock!==undefined)require(number(e.intentDenied,10)&&e.intentDenied>0&&['截气','断势'].includes(e.intentBlock),'战意压制表现无效');
       if(e.damageKind!==undefined)require(['force','intellect','dot'].includes(e.damageKind),'伤害类型无效');

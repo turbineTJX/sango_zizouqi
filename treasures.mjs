@@ -106,7 +106,7 @@ function shared_grantTreasure(s,id,recipientId,{replace=false,faction=playerFact
 function shared_equipTreasure(s,officerId,id,{faction=playerFaction(s),automatic=false}={}){
  if(!editable(s,faction,automatic))return '须在筹划阶段装备宝物';
  const o=treasureRecipient(s,officerId,faction);if(!o)return '出征、参战或撤离期间不能换装';
- if(id){const t=treasureRecord(s,id);if(t?.state!=='person'||t.holderId!==officerId)return '只能装备本人实际携带的宝物';}
+ if(id){const t=treasureRecord(s,id);if(t?.state!=='person'||t.holderId!==officerId)return '只能装备本人携带的宝物';}
  if(!id){for(const held of [...equippedTreasureIds(o.unit)]){const error=storeTreasure(s,held,{faction,automatic});if(error)return error;}return null;}
  setTreasureEquipment(o.unit,id,s);return null;
 }

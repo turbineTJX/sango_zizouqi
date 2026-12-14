@@ -38,7 +38,7 @@ export function campaignEnding(s){
  const wins=[...battles.values()].filter(n=>n.result.winner===faction).length;
  const draws=[...battles.values()].filter(n=>!n.result.winner).length;
  return {outcome:s.finished,observer,winner,faction,factionName:FACTIONS[faction]?.name||faction,
-  title:observer?`${FACTIONS[winner]?.name||winner}统一天下`:s.finished==='victory'?'天下一统':'征途落幕',
+  title:observer?`${FACTIONS[winner]?.name||winner}统一天下`:s.finished==='victory'?'天下一统':'势力覆灭',
   scenario:nationalScenario(s.campaign.scenarioId)?.name||s.campaign.scenarioId,
   days:Math.max(0,s.campaign.day-1),territory:{initial,controlled,captured,lost},
   battles:{total:battles.size,wins,draws,losses:battles.size-wins-draws},casualty,

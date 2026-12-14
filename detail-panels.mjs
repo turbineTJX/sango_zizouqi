@@ -9,8 +9,11 @@ export function captureInteractionFocus(root){
  return {el,tag:el.tagName,identity,start:el.selectionStart,end:el.selectionEnd};
 }
 export function restoreInteractionFocus(root,snapshot,{fallback=true}={}){
- const candidates=visibleFocusTargets(root);
- const match=snapshot&&(candidates.includes(snapshot.el)?snapshot.el:snapshot.identity.length?candidates.find(el=>el.tagName===snapshot.tag&&snapshot.identity.every(([key,value])=>el.getAttribute(key)===value)):null);
+ if(!snapshot&&!fallback)return;
+ const retained=snapshot?.el;
+ const matchInPlace=retained&&root.contains(retained)&&retained.matches(focusSelector)&&!retained.matches(':disabled,[tabindex="-1"]')&&!retained.closest('[inert]')&&retained.checkVisibility();
+ const candidates=matchInPlace?[]:visibleFocusTargets(root);
+ const match=matchInPlace?retained:snapshot?.identity.length?candidates.find(el=>el.tagName===snapshot.tag&&snapshot.identity.every(([key,value])=>el.getAttribute(key)===value)):null;
  // New panels start at an editable field or their close control, never at
  // a bulk approval or other state-changing button just because it comes first.
  const next=match||(fallback&&(candidates.find(el=>el.matches('input:not([type="file"]),select,textarea'))||candidates.find(el=>el.dataset.action==='close')||candidates[0]));

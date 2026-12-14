@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,beginExecution,advanceCampaignDay} from './automatic-domestic-campaign.mjs';
 import {assignDomestic,ACTIONS} from '../domestic.mjs';
 import {cityStaffStatus,pendingDomesticAlerts,acknowledgeDomesticAlerts} from '../domestic-feedback.mjs';
+import {nationalArtMap} from '../national-map-view.mjs';
 import {peacefulCities} from '../tests/helpers/field-campaign.mjs';
 import {addCityGold} from '../city-resources.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -24,8 +25,14 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(s));
  await page.goto('http://127.0.0.1:4204/#strategy');await page.locator('.national-world').waitFor();
- assert.equal(await page.locator('.map-staff-status').count(),s.cities.filter(c=>c.owner==='cao').length);
- assert.match(await page.locator('[data-city="xuchang"] .map-staff-status').textContent(),/1\/6/);
+ // Off-screen labels are culled. Check coverage before projection and the
+ // actual selected city in the live view.
+ const markup=nationalArtMap(s,{city:c.id},null,{preserveTerrain:true});
+ assert.equal(markup.match(/class="map-staff-status/g).length,s.cities.filter(c=>c.owner==='cao').length);
+ await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption(c.id);
+ await page.locator('[data-action="map-object-close"]').click();
+ await page.locator('[data-map-screen-labels] g').filter({hasText:'许昌'}).filter({has:page.locator('.map-staff-status')}).first().waitFor({state:'attached'});
+ assert.ok(await page.locator('[data-map-screen-labels] .map-staff-status').evaluateAll(nodes=>nodes.some(n=>n.parentNode.parentNode.textContent.includes('许昌')&&n.textContent.includes('1/6'))));
  mkdirSync('outputs/domestic-feedback',{recursive:true});
  await page.locator('[data-map-view="national"]').click();await page.screenshot({path:'outputs/domestic-feedback/city-status.png',fullPage:true});
  await page.locator('[data-action="campaign-run"]').click();

@@ -15,7 +15,7 @@ import {factionsHostile,diplomaticProtection} from '../diplomacy-relations.mjs';
 import {preflightScenario} from '../scenario-preflight.mjs';
 import {campaignDate} from '../national-scenarios.mjs';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from './helpers/auto-domestic-campaign.mjs';
-import {nationalLobby} from '../national-lobby.mjs';
+import {nationalLobby,nationalDetail} from '../national-lobby.mjs';
 
 const originalFaction=(s,f)=>Object.entries(nationalScenario(s.campaign.scenarioId)?.factionMap||{}).find(([,id])=>id===f)?.[0]||f;
 const freePerson=d=>d.officers.find(o=>o.state==='free'&&scenarioOfficerEligible({...d,year:199},OFFICER_BY_ID[o.id]));
@@ -152,7 +152,12 @@ test('custom rulers and their names, colors and people are portable and isolated
  t.after(()=>activateOfficerLibrary(emptyOfficerLibrary()));
  const d=createScenarioDocument(),person=newOfficerDocument('custom-'+'a'.repeat(32));person.name='新君主';d.officerLibrary.officers.push(person);
  const home=d.cities.find(c=>c.owner==='neutral'&&nationalWorld(d.sourceScenario).cities.find(t=>t.id===c.id).citySize==='large'),id='user-force-test';home.owner=id;d.factions.push(id);d.forces.push({id,name:'新汉',color:'#445566',leaderId:person.id,capitalId:home.id});d.officers.push({id:person.id,state:'serving',faction:id,cityId:home.id,level:7,merit:12,loyalty:96,troops:1300,wounded:50});
- const runtime=preflightScenario(d),s=newCampaign(11,runtime,id),f=s.campaign.playerFaction;
+ const runtime=preflightScenario(d),f=nationalScenario(runtime).factionMap[id];
+ const preview=nationalDetail({scenarioId:runtime,faction:f},'officers');
+ assert.equal(preview.name,'新汉');assert.equal(preview.officers[0].name,person.name);
+ assert.equal(preview.officers[0].place,preview.cities[0].name);assert.equal(preview.cities[0].count,1);
+ assert.equal(OFFICER_BY_ID[person.id],undefined);
+ const s=newCampaign(11,runtime,id);assert.equal(s.campaign.playerFaction,f);
  assert.equal(factionLord(s,f),person.id);assert.equal(nationalScenario(runtime).factions.includes(f),true);assert.equal(s.cities.find(c=>c.id===home.id).owner,f);assert.equal(s.cities.find(c=>c.id===home.id).units.find(u=>u.id===person.id).troops,1300);
  const raw=serializeCampaign(s),edited=structuredClone(d);edited.forces.at(-1).name='后来改名';const next=registerCustomScenario(edited);assert.notEqual(nationalScenario(next).factionMap[id],f);assert.equal(factionLord(s,f),person.id);
  activateOfficerLibrary(emptyOfficerLibrary());assert.doesNotThrow(()=>validateCampaign(JSON.parse(raw)));

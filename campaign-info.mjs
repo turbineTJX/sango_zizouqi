@@ -33,7 +33,7 @@ import {troopAptitude} from './tactic-learning.mjs';
 import {STRATAGEMS,officerStratagems} from './stratagems.mjs';
 import {currentDomesticWork,strategicOrderLabel} from './strategic-orders.mjs';
 import {DIRECTIONS,cityMilitary} from './domestic.mjs';
-import {armyBattle,liveSoldiers,dailyConsumption} from './strategic-campaign.mjs';
+import {armyBattle,liveSoldiers,dailyConsumption,isPlanning} from './strategic-campaign.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>Number.isFinite(v)?Math.round(v).toLocaleString('zh-CN'):'—';
 export const INFO_TYPES={city:'据点',army:'军团',unit:'部队',officer:'武将',faction:'势力'};
@@ -92,11 +92,11 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  }else {
   const cities=ix.city.filter(c=>c.owner===id&&cityInformation(s,c.id).state!=='unknown'),armies=ix.army.filter(a=>a.faction===id),people=ix.officer.filter(r=>r.faction===id&&!r.personFate),troops=ix.unit.filter(r=>r.faction===id);
   const partial=!administrationKnown(s,id),grain=cities.some(c=>Number.isFinite(c.grain))?cities.reduce((sum,c)=>sum+(c.grain??0),0):null;
-  sections=[section('overview','势力概况',fields([[partial?'已知据点':'据点',n(cities.length)],[partial?'可见军团':'军团',n(armies.length)],[partial?'可见部队':'部队',n(troops.length)],[partial?'可见武将':'武将',n(people.length)],[partial?'可见现役兵':'现役兵力',n(troops.reduce((sum,r)=>sum+r.unit.troops,0))],[partial?'已知存粮':'据点存粮',grain===null?'未知':n(grain)]])),section('cities','所属据点',links(cities,c=>city(c.id))),section('armies','出征军团',links(armies,a=>infoLink('army',a.id,a.name))),section('units','所属部队',units(troops)),section('officers','麾下武将',links(people,r=>person(r.unit.id)))];
+  sections=[section('overview','势力概况',fields([[partial?'已知据点':'据点',n(cities.length)],[partial?'可见军团':'军团',n(armies.length)],[partial?'可见部队':'部队',n(troops.length)],[partial?'可见武将':'武将',n(people.length)],[partial?'可见现役兵':'现役兵力',n(troops.reduce((sum,r)=>sum+r.unit.troops,0))],[partial?'已知存粮':'据点存粮',grain===null?'未知':n(grain)]])),section('cities',partial?'已知据点':'所属据点',links(cities,c=>city(c.id))),section('armies',partial?'可见军团':'出征军团',links(armies,a=>infoLink('army',a.id,a.name))),section('units',partial?'可见部队':'所属部队',units(troops)),section('officers',partial?'可见武将':'麾下武将',links(people,r=>person(r.unit.id)))];
  }
  if(type==='city'&&entry.owner===playerFaction(s))sections.push(section('finance','收支预算',finance?cityFinanceMarkup(s,entry):''));
  if(type==='faction'&&id===playerFaction(s))sections.push(section('finance','收支预算',finance?factionFinanceMarkup(s,id):''));
- if(type==='unit'||type==='officer')sections.push(section('treasure','宝物',treasureUnitMarkup(entry.unit,{manage:entry.faction===playerFaction(s)})));
+ if(type==='unit'||type==='officer')sections.push(section('treasure','宝物',treasureUnitMarkup(entry.unit,{manage:isPlanning(s)&&entry.faction===playerFaction(s)})));
  if(type==='officer')sections=sections.filter(section=>section.id!=='combat'&&(section.id!=='troops'||entry.prepared));
  if(type==='unit')sections.unshift(section('visual','部队能力',unitVisualSummary(entry.unit)));
  if(type==='officer'&&(!visionEnabled(s)||entry.faction===playerFaction(s)))sections.push(section('activity','动态',officerActivityMarkup(s,id,activityBefore)));

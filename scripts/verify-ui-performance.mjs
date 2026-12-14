@@ -29,9 +29,9 @@ try{
   patchMarkup(header,heading('first'));header.querySelector('header').insertAdjacentHTML('afterbegin','<button data-guide-action="open">指引</button>');
   patchMarkup(header,heading('second'));if(header.querySelectorAll('[data-action="close"]').length!==1||header.querySelector('[data-action="close"]').textContent!=='×')throw Error('runtime sibling replaced the logical close control');
  });
- await page.evaluate(()=>{globalThis.identity={svg:document.querySelector('.national-world'),terrain:document.querySelector('.ancient-atlas-terrain'),preview:document.querySelector('[data-camera-preview]')};});
+ await page.evaluate(()=>{globalThis.identity={svg:document.querySelector('.national-world'),terrain:document.querySelector('.ancient-atlas-terrain'),scene:document.querySelector('[data-map-camera-scene]')};});
  for(let i=0;i<3;i++){await page.locator('[data-action="journal"]').first().click();await page.locator('.modal-header [data-action="close"]').click();}
- assert.ok(await page.evaluate(()=>identity.svg===document.querySelector('.national-world')&&identity.terrain===document.querySelector('.ancient-atlas-terrain')&&identity.preview===document.querySelector('[data-camera-preview]')),'read-only close preserves the live map and its decoded texture');
+ assert.ok(await page.evaluate(()=>identity.svg===document.querySelector('.national-world')&&identity.terrain===document.querySelector('.ancient-atlas-terrain')&&identity.scene===document.querySelector('[data-map-camera-scene]')),'read-only close preserves the live map and its decoded texture');
  await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
  const query=page.locator('#faction-directory-query');await query.fill('曹');
  await page.waitForFunction(()=>{const text=document.querySelector('.modal-body tbody')?.textContent;return text?.includes('曹操')&&!text.includes('夏侯惇');});
@@ -47,8 +47,8 @@ try{
  await page.locator('.modal-header [data-action="close"]').click();await page.locator('[data-action="scout-open"]').click();
  await page.locator('.map-command-screen header [data-action="close"]').click();assert.equal(await page.locator('.national-world .ancient-atlas-terrain').count(),1,'return from a command page restores real terrain in one render');
  // Measure background save validation after the newly restored map has finished
- // preparing its unrelated movement texture.
- await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.cameraPreviewReady==='true');
+ // preparing its unrelated terrain and entity resources.
+ await page.waitForFunction(mapResourcesReady);
  const archives=await page.evaluate(async raw=>{
   const {ArchiveReader}=await import('/archive-reader.mjs'),{openSaveStorage}=await import('/save-storage.mjs'),{writeArchive,listArchives,readArchive}=await import('/save-archives.mjs'),{validateGameSave}=await import('/game-save-validation.mjs'),{serializeCampaign}=await import('/strategic-campaign.mjs');
   const reader=new ArchiveReader(),options={inspect:(...args)=>reader.inspect(...args)},store=await openSaveStorage({database:'sango-ui-performance-archives'});
@@ -69,7 +69,7 @@ try{
   const draw=ModelLayer.prototype.draw;globalThis.modelDraws=0;ModelLayer.prototype.draw=function(...args){modelDraws++;return draw.apply(this,args);};
  });
  await importSaveFixture(page,battle);
- const onboarding=page.getByRole('button',{name:'关闭全部新手指引',exact:true});if(await onboarding.isVisible())await onboarding.click();
+ const onboarding=page.locator('[data-skip-onboarding]');if(await onboarding.isVisible())await onboarding.click();
  await page.waitForFunction(()=>globalThis.artUnderTest?.models?.objects.size===12&&artUnderTest.models.batches.batches.size>0);await page.waitForTimeout(700);
  const before=await page.evaluate(()=>modelDraws);await page.waitForTimeout(700);assert.equal(await page.evaluate(()=>modelDraws),before,'paused models stop rendering after their invalidation frame');
  const batched=await page.evaluate(()=>({calls:artUnderTest.models.renderer.info.render.calls,triangles:artUnderTest.models.renderer.info.render.triangles}));

@@ -9,7 +9,7 @@ import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {highestAptitudeTroop,battleTroopTypes} from '../troop-choice.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4223'},stdio:'pipe',windowsHide:true});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4569'},stdio:'pipe',windowsHide:true});
 const output='outputs/army-muster/ui';mkdirSync(output,{recursive:true});let browser,page;
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
@@ -19,14 +19,14 @@ try{
  draft.ownTroopBudget=33000;draft.ownTeam=ids.map(id=>({id,type:highestAptitudeTroop(OFFICER_BY_ID[id],battleTroopTypes(draft.terrain)),troops:3000,level:10}));
  draft.reinforcements=[{name:'后援',side:0,tick:24,team:[{id:'liao',type:'cavalry',troops:1000,level:10}]}];validateCustomBattle(draft);
  await page.addInitScript(d=>{if(!sessionStorage.getItem('muster-fixture')){localStorage.setItem('sango-custom-draft-v46',JSON.stringify(d));sessionStorage.setItem('muster-fixture','1');}},draft);
- await page.goto('http://127.0.0.1:4223/');await action('campaign-lobby').click();
+ await page.goto('http://127.0.0.1:4569/');await action('campaign-lobby').click();
  const own=()=>page.locator('[data-action="scenario-setup-open"][data-team="ownTeam"]:not([data-reinforcement])');
  const number=id=>page.locator(`[data-scenario-troops="${id}"]`),row=id=>page.locator(`[data-muster-unit="${id}"]`),settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  await own().click();assert.equal(await page.locator('.unit-muster-row').count(),10);
  assert.equal(await number('cao').getAttribute('type'),'number');assert.equal(await number('cao').getAttribute('max'),'5000');
  await number('cao').fill('2345');await number('cao').press('Tab');await settle();
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'troop-min');assert.equal(await number('cao').inputValue(),'2345');
- assert.match(await page.locator('[data-scenario-budget]').innerText(),/可用 2,655 人/);
+ assert.equal(await page.locator('[data-scenario-budget] strong').last().innerText(),'2,655');
  await page.locator('[data-scenario-type="cao"]').focus();await page.locator('[data-scenario-type="cao"]').selectOption('archer');await settle();
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.scenarioType),'cao');
  await number('cao').fill('5500');await number('cao').press('Enter');await settle();assert.equal(await number('cao').inputValue(),'5500');assert.ok(await action('scenario-setup-next').isDisabled());

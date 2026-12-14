@@ -1,3 +1,5 @@
+import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
+import {officerTemplate} from './officer-catalog.mjs';
 import {grantReserveEntries,syncPeach} from './bond-reserves-peach.mjs';
 import {grantBondEquipment,validBondEquipment} from './bond-equipment.mjs';
 import {routDamageBonus,routSpeedBonus} from './bond-battlefield.mjs';
@@ -9,7 +11,7 @@ import {treasureBondBonuses,grantTreasureEntries} from './treasure-battle.mjs';
 import {setStatus} from './tactics.mjs';
 import {STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
 import {grantBondDebuffs} from './bond-debuffs.mjs';
-export const bondCaps=u=>BOND_ASSIGNMENTS[u.id]||{};
+export const bondCaps=u=>BOND_ASSIGNMENTS[u.id]||REGIONAL_BY_ID[u.id]?.bonds||officerTemplate(u.id)?.bonds||{};
 const hash=s=>{let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
 function random(g){g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.seed/4294967296;}
 export function advanceBonds(u,seed=0){

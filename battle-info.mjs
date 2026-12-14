@@ -2,7 +2,7 @@ import {roundResult} from './number-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {isDeploying,isReinforcementCouncil,attackRange} from './engine.mjs';
 import {battleHealth} from './battle-health-view.mjs';
-import {hasStatus,unitTactics,readyTactic,TACTICS_BOOK} from './tactics.mjs';
+import {hasStatus,unitTactics,readyTactic,openingTacticTarget,TACTICS_BOOK} from './tactics.mjs';
 import {tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
 import {TERRAIN_NAMES,unitTerrain} from './battlefield.mjs';
 import {hidden} from './battle-status-rules.mjs';
@@ -31,6 +31,10 @@ function tacticActionBlocks(b,u){
  if(u.formReadyTick>b.tick)reasons.push('兵器展开中');
  return reasons;
 }
+function currentIntentThreshold(b,u,s){
+ if((s.flankScale||s.holdLine)&&u.hp>0&&u.status==='active'&&openingTacticTarget(b,u,s,attackRange(b,u)))return s.holdLine?.threshold??s.intentCost;
+ return Math.max(s.threshold,s.intentCost);
+}
 export function battleTacticConditions(b,u,s){
  const reasons=[];
  if(b.result)reasons.push('战斗已结束');
@@ -43,7 +47,8 @@ export function battleTacticConditions(b,u,s){
   if(casting)return [...reasons,casting];
  }
  if(tacticUsesLeft(u,s)<=0)reasons.push('本场次数已用尽');
- if((u.intent||0)<Math.max(s.threshold,s.intentCost))reasons.push('战意不足，还差 '+num(Math.max(s.threshold,s.intentCost)-(u.intent||0)));
+ const threshold=currentIntentThreshold(b,u,s);
+ if((u.intent||0)<threshold)reasons.push('战意不足，还差 '+num(threshold-(u.intent||0)));
  const cd=Math.max(0,tacticReadyAt(u,s)-b.tick),recovery=Math.max(0,(u.tacticRecoveryUntil||0)-b.tick);
  if(cd)reasons.push('冷却中');
  if(recovery)reasons.push('调息中');
@@ -51,20 +56,20 @@ export function battleTacticConditions(b,u,s){
  return reasons;
 }
 export function battleUnitSummary(b,u){
- if(u.side===1&&!isDeploying(b)&&hidden(b,u))return [['阵营 / 状态','敌军 · 伏兵'],['战场位置','尚未识破'],['当前行动','无法观测']];
+ if(u.side===1&&!isDeploying(b)&&hidden(b,u))return [['阵营','敌军'],['状态','伏兵'],['战场位置','尚未识破'],['当前行动','无法观测']];
  const side=b.sides[u.side],reserve=u.status==='reserve',health=battleHealth(u);
- const location=u.status==='active'?`第 ${u.x+1} 列 / 第 ${u.y+1} 行 · ${TERRAIN_NAMES[unitTerrain(b,u)]}`:reserve?'场外预备区':u.status==='withdrawn'?'已离开战场':'已退出战斗';
+ const location=u.status==='active'?`第 ${u.x+1} 列 / 第 ${u.y+1} 行（${TERRAIN_NAMES[unitTerrain(b,u)]}）`:reserve?'场外预备区':u.status==='withdrawn'?'已离开战场':'已退出战斗';
  let action=b.result?'战斗已结束':isDeploying(b)?'等待确认布阵':u.status!=='active'?(stateNames[u.status]||'不在场'):side.retreat?'执行全军撤退':hasStatus(b,u,'confuse')?'混乱，阵位失序':u.action||'等待行动';
- const rows=[['阵营 / 状态',(u.side===0?'我军':'敌军')+' · '+(stateNames[u.status]||u.status)],['战场位置',location],['当前行动',action],['当前兵 / 可恢复上限 / 原上限',`${num(health.current)} / ${num(health.recoverable)} / ${num(health.maximum)}`],['本场伤兵',num(health.wounded)],['当前战意',num(u.intent)]];
- if((u.bondEntry?.zocUntil||0)>b.tick)rows.push(['骑将入场突破',`无视ZOC · 生效中`]);
- if((u.bondEntry?.powerUntil||0)>b.tick)rows.push(['先登入场',`武技威力 +${Math.round(u.bondEntry.power*100)}% · 生效中`]);
+ const rows=[['阵营',u.side===0?'我军':'敌军'],['状态',stateNames[u.status]||u.status],['战场位置',location],['当前行动',action],['当前兵 / 可恢复上限 / 原上限',`${num(health.current)} / ${num(health.recoverable)} / ${num(health.maximum)}`],['本场伤兵',num(health.wounded)],['当前战意',num(u.intent)]];
+ if((u.bondEntry?.zocUntil||0)>b.tick)rows.push(['骑将入场突破',`无视拦截（生效中）`]);
+ if((u.bondEntry?.powerUntil||0)>b.tick)rows.push(['先登入场',`武技威力 +${Math.round(u.bondEntry.power*100)}%（生效中）`]);
  const reserveReward=side.bondReserve?.awarded.find(a=>a.id===u.id);if(reserveReward){const d=BOND_DESIGNS.bondReserve,tier=side.bondReserve.tier-1;rows.push(['蓄锐入场',`已领取${d.intent[tier]}战意、${d.entrySteps[tier]}回合疾行与速攻及${Math.round(d.entryShield[tier]*100)}%护盾`+(reserveReward.skill?'；普通小战法额外一次额度':'')]);}
  for(const [key,label]of [['peachFury','桃园奋战'],['peachInvincible','桃园无敌']])if((u.statuses?.[key]?.until||0)>b.tick)rows.push([label,'生效中']);
  rows.push(['撤离',retreatLabel(u.retreatAt)]);
  if(u.withdrawing&&u.status==='active')rows.push(['撤离状态','前往己方出口，途中仍可受击；离场后本场不再入场']);
  if(reserve&&!b.result){
   const active=side.units.filter(v=>v.status==='active'&&v.hp>0).length;
-  rows.push(['入场条件',side.retreat?'撤退中，不再入场':u.arrivalConfirmed===false||(u.arrivalTick||0)>b.tick?'援军尚未抵达 · '+battleArrivalLabel(b,u):side.blockadeUntil>b.tick?'援路受阻':isDeploying(b)?'战前预备队':active>=frontlineCapacity(b,u.side)?`在场 ${active} 队，暂无出场名额；待撤离或溃败产生空缺`:'等待本军团出场名额及合法入口']);
+  rows.push(['入场条件',side.retreat?'撤退中，不再入场':u.arrivalConfirmed===false||(u.arrivalTick||0)>b.tick?'援军尚未抵达（'+battleArrivalLabel(b,u)+'）':side.blockadeUntil>b.tick?'援路受阻':isDeploying(b)?'战前预备队':active>=frontlineCapacity(b,u.side)?`在场 ${active} 队，暂无出场名额；待撤离或溃败产生空缺`:'等待出场名额和可用位置']);
  }
  if(u.status==='active'&&!b.result&&!isDeploying(b)){
   const skills=unitTactics(u).filter(s=>!s.passive),remaining=skills.filter(s=>tacticUsesLeft(u,s)>0);

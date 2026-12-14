@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,assignDomestic,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {NATIONAL_SCENARIOS} from '../national-scenarios.mjs';
 import {campaignOfficers} from '../strategic-roster.mjs';
-import {nationalLobby} from '../national-lobby.mjs';
+import {nationalLobby,nationalDetail} from '../national-lobby.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 // All source rulers are initialized and saved in reference-scenarios.test.mjs;
 // daily control here samples a different non-Cao ruler in each new layout.
@@ -22,6 +22,21 @@ for(const spec of NATIONAL_SCENARIOS)for(const faction of spec.factions.filter(f
  assert.equal(serializeCampaign(s),serializeCampaign(copy));restore(s);
  for(const r of activeBattles(s)){for(const side of r.battle.sides)for(const u of side.units){if(u.armyId.startsWith('city:'))continue;assert.equal(r.armies.find(a=>a.id===u.armyId)?.faction,side.faction);}if(r.armies.some(a=>a.faction===faction))assert.equal(r.battle.sides[0].faction,faction);}
 });
+test('the two preview directories agree with the opening garrisons for every scenario',()=>{
+ for(const {id:scenarioId,factions} of NATIONAL_SCENARIOS){
+  const faction=factions[0],game=newCampaign(732,scenarioId,faction);
+  const preview=nationalDetail({scenarioId,faction},'cities'),members=campaignOfficers(game);
+  assert.equal(preview.cities.length,game.cities.filter(c=>c.owner===faction).length);
+  for(const city of preview.cities){
+   const id=game.cities.find(c=>c.name===city.name).id;
+   const stationed=members.filter(r=>r.location===id).map(r=>r.unit.name).sort();
+   assert.equal(city.count,stationed.length);
+   assert.deepEqual(preview.officers.filter(o=>o.place===city.name).map(o=>o.name).sort(),stationed);
+  }
+  assert.equal(preview.officers.length,members.length);
+ }
+});
+
 test('lobby requires scenario then faction and invalid faction cannot start',()=>{
  assert.doesNotMatch(nationalLobby(null),/data-action="launch-national"/);
  assert.match(nationalLobby(null,{step:'faction',scenarioId:'guandu-200'}),/data-action="launch-national" disabled/);

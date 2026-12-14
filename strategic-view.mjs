@@ -71,7 +71,7 @@ export function strategicView(s,ui,options){
   return `<main class="campaign strategy-page strategy-map-first ${ui.paused?'map-paused':''} ${ui.mapPanelOpen?'panel-open':''} ${ui.mapDirectoryOpen?'directory-open':''}">${strategicHUD(s,ui)}
   ${s.cities.some(c=>c.owner===playerFaction(s)&&c.budget.warning)?`<aside class="city-budget-alerts" role="alert"><b>城市钱粮不足</b>${s.cities.filter(c=>c.owner===playerFaction(s)&&c.budget.warning).map(c=>`<button data-action="domestic-alert-city" data-town="${c.id}">${esc(c.name)} · ${c.budget.warning.includes("gold")?"金不足":""}${c.budget.warning.includes("grain")?" 粮不足":""}</button>`).join("")}</aside>`:""}
   ${pending.map(r=>`<section class="encounter-callout"><div><b>${esc(r.name)}</b></div><div>${siegeDefenseOptionsMarkup(s,r)}${button(r.battle.reinforcementCouncil?'campaign-focus':'campaign-prepare',r.battle.reinforcementCouncil?'部署':'开战',false,`data-battle="${r.id}"`)}${r.battle.reinforcementCouncil?button('reinforcement-continue','继续作战',false,`data-battle="${r.id}"`):''}</div></section>`).join('')}
-  <div class="strategy-layout">${mapQuickDirectory(s,ui)}<section class="strategy-map-panel"><div class="strategy-map-caption"><b>${s.campaign.scenarioId?'当前操作区域':'中原战区'}</b><span><i class="legend-own"></i>己方　<i class="legend-enemy"></i>敌军　<span class="supply-key">实线：道路 · 虚线：横向小路 · 蓝线：粮道</span></span></div>${map(s,ui,a,options)}<div class="strategy-map-caption"><b>${s.armies.filter(a=>a.route.length&&!armyBattle(s,a.id)).length} 支军团行军中</b></div></section>
+  <div class="strategy-layout">${mapQuickDirectory(s,ui)}<section class="strategy-map-panel" ${options?.retainMap?'data-retain-map':''}><div class="strategy-map-caption"><b>${s.campaign.scenarioId?'当前操作区域':'中原战区'}</b><span><i class="legend-own"></i>己方　<i class="legend-enemy"></i>敌军　<span class="supply-key">实线：道路 · 虚线：横向小路 · 蓝线：粮道</span></span></div>${options?.retainMap?'':map(s,ui,a,options)}<div class="strategy-map-caption"><b>${s.armies.filter(a=>a.route.length&&!armyBattle(s,a.id)).length} 支军团行军中</b></div></section>
   <aside class="strategy-panel"><button class="map-panel-close" data-action="map-panel-toggle">收起</button><nav class="strategy-tabs">${Object.entries(tabs).map(([key,label])=>`<button data-action="campaign-tab" data-tab="${key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</nav>${options?.deferHiddenPanel&&!ui.mapPanelOpen?'':tab==='node'?nodePanel(s,mapNode(s,ui.city)):tab==='city'?cityPanel(s,selected,ui):tab==='army'?armyPanel(s,a):tab==='officers'?officerPanel(s,selected):tab==='battles'?battlesPanel(s,planning):battlesPanel({...s,campaign:{...s.campaign,battles:s.campaign.battles.filter(r=>r.id===ui.directoryBattle),archive:[]}},planning)}</aside></div>
   ${pendingDomesticProposals(s).length?'<aside class="city-budget-alerts"><button data-action="domestic-proposals">待处理 '+pendingDomesticProposals(s).length+'</button></aside>':''}${mapObjectMenu(s,ui.mapObject)}</main>`;
 }
@@ -132,7 +132,7 @@ export const commandMap=(s,ui,a)=>map(intelligenceWorld(s),ui,a,{layeredTerrain:
 function map(s,ui,a,options){
   const artwork=strategicArtMap(s,ui,a,options);if(artwork)return artwork;
   const selected=ui.city;
-  return `<svg class="strategy-world" viewBox="100 25 820 760" aria-label="中原军团与粮道地图"><defs><pattern id="strategy-grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M35 0H0V35" fill="none" stroke="#899b85" stroke-opacity=".055"/></pattern></defs><rect x="100" y="25" width="820" height="760" fill="url(#strategy-grid)"/><path d="M150 175 Q280 130 400 220 T780 210 Q800 255 900 300" class="strategy-river"/><text x="610" y="208" class="river-label">黄 河</text><path d="M170 100l40-40 40 40m-30 0 45-60 45 60M150 410l35-50 35 50m-10 0 40-65 40 65" class="strategy-mountains"/>
+  return `<svg class="strategy-world" viewBox="100 25 820 760" aria-label="军团与粮道地图"><defs><pattern id="strategy-grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M35 0H0V35" fill="none" stroke="#899b85" stroke-opacity=".055"/></pattern></defs><rect x="100" y="25" width="820" height="760" fill="url(#strategy-grid)"/><path d="M150 175 Q280 130 400 220 T780 210 Q800 255 900 300" class="strategy-river"/><text x="610" y="208" class="river-label">黄 河</text><path d="M170 100l40-40 40 40m-30 0 45-60 45 60M150 410l35-50 35 50m-10 0 40-65 40 65" class="strategy-mountains"/>
   ${renderRoads(s)}
   ${renderMarchRoute(s,a)}
   ${armySupplyRouteMarkup(s,ui)}
@@ -181,7 +181,7 @@ function cityPanel(s,c,ui){
   </details>`:''}</div>`;
 }
 export function factionAffairsMarkup(s,tab='domestic',draft={},proposalOptions={}){
- if(tab==='diplomacy')return '<section class="faction-affairs">'+diplomacyMarkup(s,draft)+'</section>';
+ if(tab==='diplomacy')return '<section class="faction-affairs">'+diplomacyMarkup(s,draft,proposalOptions.proposalId)+'</section>';
  const editable=isPlanning(s)&&!s.finished&&!s.campaign.allAI;
  const priorities=domesticPriority(s);
  const incidents=s.cities.filter(c=>c.owner===playerFaction(s)).map(c=>{const html=cityIncidentMarkup(s,c);return html?`<section class="domestic-events"><h3>${esc(c.name)}</h3>${html}</section>`:'';}).join('');

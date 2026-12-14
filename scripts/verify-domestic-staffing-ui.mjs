@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {assignDomestic,beginDomesticTurn,setDomesticAutoApprove} from '../domestic.mjs';
 import {officerRecommendation} from '../officer-recommendation.mjs';
-import {cityPersonnel} from '../city-personnel.mjs';
+import {cityPersonnel,residentOfficer} from '../city-personnel.mjs';
 import {expandDomesticStaffing} from '../domestic-staffing.mjs';
 import {setBuildingLevel} from '../tests/building-fixtures.mjs';
 import {PAGE_GUIDE_STORAGE_KEY} from '../page-guides.mjs';

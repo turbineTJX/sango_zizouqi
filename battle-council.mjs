@@ -11,8 +11,8 @@ import {councilArrivals} from './battle-experience-view.mjs';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function reserveBenchUnitMarkup(u,b,armies,index){
  const waiting=!hasArrivedAtBattle(b,u),p=u.reserveEntry;
- const arrival=waiting?`待援 · ${battleArrivalLabel(b,u,armies)}`:p?`入场位置 ${p.x+1}列 ${p.y+1}行`:'自动入场';
- return `<div class="reserve-card${waiting?' reserve-waiting':''}${councilArrivals(b).some(v=>v.id===u.id)?' reserve-new-arrival':''}"><button type="button" class="council-unit unit-nameplate side-0" draggable="true" data-council-unit="${esc(u.id)}" data-action="unit-stats" data-inspect="${esc(u.id)}" title="${esc(u.name+' · '+arrival)}" aria-label="后备第${index+1}队，${esc(u.name)}，兵力 ${Math.round(u.hp)}，${esc(arrival)}，查看部队属性"><small class="reserve-order" aria-hidden="true">${index+1}</small>${battleLabelMarkup(u,b)}${waiting?'<small class="reserve-waiting-label">待援</small>':''}</button></div>`;
+ const arrival=waiting?`待援（${battleArrivalLabel(b,u,armies)}）`:p?`入场位置 ${p.x+1}列 ${p.y+1}行`:'自动入场';
+ return `<div class="reserve-card${waiting?' reserve-waiting':''}${councilArrivals(b).some(v=>v.id===u.id)?' reserve-new-arrival':''}"><button type="button" class="council-unit unit-nameplate side-0" draggable="true" data-council-unit="${esc(u.id)}" data-action="unit-stats" data-inspect="${esc(u.id)}" title="${esc(u.name+'，'+arrival)}" aria-label="后备第${index+1}队，${esc(u.name)}，兵力 ${Math.round(u.hp)}，${esc(arrival)}，查看部队属性"><small class="reserve-order" aria-hidden="true">${index+1}</small>${battleLabelMarkup(u,b)}${waiting?'<small class="reserve-waiting-label">待援</small>':''}</button></div>`;
 }
 export function battleReserveBenchMarkup(b,{armies=[]}={}){
  if(!isBattleCouncil(b))return '';
@@ -60,7 +60,7 @@ export function retreatCouncilMarkup(b,{selected=[],retreatOpen=false,destinatio
  return `<details class="retreat-council" ${retreatOpen?'open':''}><summary>撤离设置</summary>
  ${b.strategicRetreat?`<div>撤离地点 ${mapTargetField('retreat',destinations.find(n=>n.id===b.sides[0].retreatDestination)?.name||'选择撤离地点',{disabled:!destinations.length})}</div>`:'<p>撤离地点：本方战场出口</p>'}
  <div class="retreat-toolbar"><label><input type="checkbox" data-retreat-all ${units.every(u=>picked.has(u.id))?'checked':''}> 全选</label><label>兵力下限 <input type="number" min="0" step="1" data-retreat-batch aria-label="批量撤离人数" placeholder="留空不自动撤离"></label><button data-action="retreat-batch-apply">应用</button><span>已选 ${units.filter(u=>picked.has(u.id)).length} 队</span></div>
- <p>兵力≤下限时撤离</p><div class="retreat-units">${units.map(u=>`<div class="retreat-unit"><label><input type="checkbox" data-retreat-pick="${esc(u.id)}" ${picked.has(u.id)?'checked':''}> ${esc(u.name)} <small>${u.status==='active'?'首发':'后备'} · ${Math.round(u.hp)}</small></label><input type="number" min="0" step="1" data-unit-retreat="${esc(u.id)}" aria-label="${esc(u.name)}撤离人数" placeholder="不自动撤离" value="${u.retreatAt??''}"></div>`).join('')}</div></details>`;
+ <p>兵力≤下限时撤离</p><div class="retreat-units">${units.map(u=>`<div class="retreat-unit"><label><input type="checkbox" data-retreat-pick="${esc(u.id)}" ${picked.has(u.id)?'checked':''}> ${esc(u.name)} <small>${u.status==='active'?'首发':'后备'} ${Math.round(u.hp)} 人</small></label><input type="number" min="0" step="1" data-unit-retreat="${esc(u.id)}" aria-label="${esc(u.name)}撤离人数" placeholder="不自动撤离" value="${u.retreatAt??''}"></div>`).join('')}</div></details>`;
 }
 export function configureCouncilRetreat(b,ids,policy,side=0){
  if(!isBattleCouncil(b))return '只能在战前军议或援军军议调整撤离';

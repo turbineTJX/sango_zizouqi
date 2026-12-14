@@ -18,7 +18,7 @@ export function recommendArmyAppointments(army,{previous=army}={}){
 export function appointArmyRoles(army,roles){
  if(!army||!roles||Object.keys(roles).some(role=>!ARMY_ROLES.includes(role)))return '只支持军团长和军师任命';
  const units=armyAppointmentCandidates(army);
- if(ARMY_ROLES.some(role=>units.length?!units.some(u=>u.id===roles[role]):roles[role]!==null))return '请从本军团实际有兵力的武将中任命军团长和军师';
+ if(ARMY_ROLES.some(role=>units.length?!units.some(u=>u.id===roles[role]):roles[role]!==null))return '请从本军团尚有兵力的武将中任命军团长和军师';
  for(const role of ARMY_ROLES)army[role]=roles[role];
  return null;
 }

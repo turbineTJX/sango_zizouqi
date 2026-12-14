@@ -35,7 +35,7 @@ function patch(target,source,preserveScene=false,previous=null){
  const element=source.nodeType===1;
  if(!element&&source.nodeType!==11){if(target.nodeValue!==source.nodeValue)target.nodeValue=source.nodeValue;return;}
  // The terrain is immutable within a season. Retain its decoded image layers.
- if(element&&source.hasAttribute('data-preserve-terrain'))return;
+ if(element&&(source.hasAttribute('data-preserve-terrain')||source.hasAttribute('data-retain-map')))return;
  if(element&&source.hasAttribute('data-city-scene')&&preserveScene)return;
  const model=element&&source.matches('.node-city,.node-metropolitan-site')?source.querySelector(':scope>script[data-city-model]'):null;
  const keepScene=!!model&&model.textContent===target.querySelector(':scope>script[data-city-model]')?.textContent;
@@ -80,7 +80,10 @@ export function patchMarkup(root,markup){
 }
 export function patchElement(root,markup){
  if(!root)return;
- const template=document.createElement('template');template.innerHTML=markup;
- const next=template.content.firstElementChild;
+ let next=markup;
+ if(typeof markup==='string'){
+  const template=document.createElement('template');template.innerHTML=markup;
+  next=template.content.firstElementChild;
+ }
  if(compatible(root,next)){patch(root,next,false,previousTrees.get(root));previousTrees.set(root,next);}
 }

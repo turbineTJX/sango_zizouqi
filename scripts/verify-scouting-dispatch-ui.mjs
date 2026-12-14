@@ -27,16 +27,29 @@ try{
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-preview.png`,fullPage:true});
   await page.locator('[data-action="scout-dispatch"]').click();await page.locator('[data-action="scout-recall"]').waitFor();let after=await saved(),task=after.campaign.scouting.tasks.find(t=>t.officerId===officer);assert.equal(task.plannedDays,trip.days);assert.equal(task.paidGold,trip.gold);assert.equal(after.cities.find(c=>c.id===home).gold,gold-trip.gold);assert.equal(after.campaign.day,1);
   await page.locator('.scouting-screen [data-action="close"]').click();await page.reload();await page.locator('.national-world').waitFor();assert.equal((await saved()).cities.find(c=>c.id===home).gold,gold-trip.gold);
+  const reports=page.getByRole('heading',{name:'战略奏报',exact:true});
+  // A report may open between reading the clock and pressing its button.
+  await page.addLocatorHandler(reports,async()=>page.locator('.modal-header [data-action="close"]').last().click());
   const deadline=Date.now()+120000;
   while(Date.now()<deadline){
    after=await saved();if(!after.campaign.scouting.tasks.some(t=>t.id===task.id))break;
-   const reports=page.getByRole('heading',{name:'战略奏报',exact:true});
-   if(await reports.isVisible())await page.locator('.modal-header [data-action="close"]').last().click();else await resumePlayerTime(page);
+   await resumePlayerTime(page);
    await page.waitForTimeout(150);
   }
   await pausePlayerTime(page);after=await saved();assert.equal(after.campaign.scouting.tasks.some(t=>t.id===task.id),false,'actual time controls must finish the trip');assert.equal(residentOfficer(after,officer).unit.scouting,undefined);assert.equal(residentOfficer(after,officer).location,home);assert.ok(after.campaign.vision.factions.cao.scouted.length);assert.ok(after.campaign.personnelEvents.some(e=>e.type==='SCOUT_COMPLETE'&&e.officerId===officer));validateCampaign(after);
-  while(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').last().click();
-  assert.equal(await page.locator(`[data-scout-task="${task.id}"]`).count(),0);await page.locator('.world-commands [data-action="scout-open"]').click();assert.equal(await page.locator(`[data-action="scout-recall"][data-officer="${officer}"]`).count(),0);
+  assert.equal(await page.locator(`[data-scout-task="${task.id}"]`).count(),0);
+  // The faction command is only present in planning. Check the completed
+  // roster the next time it can actually be opened.
+  const open=page.locator('.world-commands [data-action="scout-open"]');
+  if(after.campaign.phase!=='planning'){
+   const nextTurn=Date.now()+120000;
+   while(!await open.isVisible()&&Date.now()<nextTurn){
+    await resumePlayerTime(page);
+    await page.waitForTimeout(200);
+   }
+   await pausePlayerTime(page);
+  }
+  await open.click();assert.equal(await page.locator(`[data-action="scout-recall"][data-officer="${officer}"]`).count(),0);
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-completed.png`,fullPage:true});
   await context.close();
   const poor=newCampaign(203,'guandu-200');poor.cities.find(c=>c.id===home).gold=trip.gold-1;syncResourceTotals(poor);

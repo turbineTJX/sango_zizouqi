@@ -3,7 +3,7 @@ export const TECHNOLOGY_AFFINITIES={trade:'商贸',farming:'农耕',garrison:'�
 const node=(id,name,branch,tier,description,parameters={})=>({id,name,parameters:{branch,tier,requiredProgress:100,cost:tier===1?200:600,days:tier===1?10:20,prerequisites:[],buildings:{},anyBuildings:[],order:0,researchers:tier===1?1:2,affinity:null,troopId:null,waterRequired:false,unlocks:[],income:{},militaryDiscount:0,constructionDiscount:0,visionRadius:0,description,...parameters},source:'city-technology.mjs',todo:''});
 export default {
  schemaVersion:1,id:'technologies',name:'科技与兵种装备解锁一览表',integration:'runtime',
- description:'城市科技树：四条分支、最多两层。固定地方资质决定研究范围，复合设施、治安和真实技术负责人决定开始条件；按实际工作日推进，完成即生效。',
+ description:'城市科技树：四条分支、最多两层。固定地方资质决定研究范围，复合设施、治安和技术负责人决定开始条件；按实际工作日推进，完成即生效。',
  records:[
   node('taxation','商税法','economy',1,'本城金收入提高20%。',{buildings:{commerce:1},income:{gold:.2}}),
   node('tradeLaw','通商法','economy',2,'本城金收入再提高30%，与商税法合计50%。',{prerequisites:['taxation'],buildings:{commerce:3,granary:2,workshop:2},order:70,affinity:'trade',income:{gold:.3}}),
@@ -19,7 +19,7 @@ export default {
   node('beaconNetwork','连烽法','defense',2,'原址升级区域瞭望塔，持续视野半径扩大至38。',{prerequisites:['watchtower'],buildings:{walls:3,workshop:2,drill:2},order:75,affinity:'frontier',visionRadius:38}),
   node('towerDefense','守备箭术','defense',2,'解锁箭塔建设与扩建，在原址战场射击敌军。',{prerequisites:['watchtower'],buildings:{workshop:2,walls:2,drill:2},order:70}),
   node('militaryMusic','军乐鼓吹','defense',2,'解锁军乐台建设与扩建，在原址战场鼓舞附近友军战意。',{prerequisites:['watchtower'],buildings:{drill:3,walls:2,granary:2},order:70}),
-  node('battlefieldMedicine','战地救护','defense',2,'解锁救护营建设与扩建，在原址战场救治附近友军真实伤兵。',{prerequisites:['watchtower'],buildings:{clinic:2,workshop:2,granary:2},order:70}),
+  node('battlefieldMedicine','战地救护','defense',2,'解锁救护营建设与扩建，在原址战场救治附近友军伤兵。',{prerequisites:['watchtower'],buildings:{clinic:2,workshop:2,granary:2},order:70}),
   ...[
    ['qingzhou','青州兵',{buildings:{drill:2,granary:2,workshop:2}}],['baier','白毦兵',{buildings:{drill:2,granary:3,clinic:1}}],
    ['rattan','藤甲兵',{buildings:{workshop:3,drill:2,granary:2}}],['greatHalberd','大戟士',{buildings:{drill:3,workshop:2,granary:2}}],

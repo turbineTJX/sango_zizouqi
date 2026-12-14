@@ -4,6 +4,24 @@
   "generator": "Built-in image_gen tool",
   "referenceImagesUsedAsInput": [],
   "assets": [
+    {"file":"menu-brush.svg","role":"Menu selection mask with dry brush edges","generator":"Original SVG paths and procedural displacement","createdOn":"2026-12-13"},
+    {"file":"roundel.svg","role":"Scalloped cloud motif for the campaign seal","generator":"Original SVG paths","createdOn":"2026-12-13"},
+    {
+      "file": "dawn-rider.webp",
+      "role": "Main menu silk painting",
+      "originalGeneration": "exec-084c4a26-c902-4734-b8e1-dc1fc19d4c8c.png",
+      "prompt": "Original painted key art for the title screen of an ambitious Chinese historical grand strategy game, set at the end of the Eastern Han. Very wide cinematic 16:9 landscape, a single EDGE TO EDGE painting with NO borders, absolutely NO lettering, calligraphy, writing, logos, seals, text or UI. A masterwork of traditional shan shui watercolor and bold dry ink on aged warm ivory silk with restrained mineral pigments, combined with the detailed confident character design and cinematic lighting of a premium historical game. Strong graphic silhouettes, restrained elegance, expressive brush edges, detailed handcrafted textures. A broad horizon of mist, the immense scale of a world on the edge of change.\n\nStrict asymmetrical composition: LEAVE THE ENTIRE LEFT 35% luminous pale warm ivory negative space with very faint misty mountain washes, all the way from top to bottom; I will place a title and controls there later. The main focal point is at 73% across the image: a powerful dark bay warhorse in profile facing LEFT, its whole body and all feet visible, standing on a rocky promontory at the bottom right. Riding it, one commanding anonymous adult Chinese general, seen from three-quarter back, beautifully proportioned, dark iron lamellar armor laced in dull gold, hair in a simple high knotted topknot, wearing a dramatic billowing long cinnabar red cloak that blows rightward out into a spectacular calligraphic stream of red. His head is roughly a quarter of the way down the painting, his horse's feet 90% down. He is contemplating the sunlit valley. No visible weapons. A few slender, torn, dark red military standards stand behind him on the far right, long streamers blowing towards the right, NO symbols. At 55% of the width a small diffuse vermilion sun in soft golden dawn haze backlights the rider, below it an ancient walled Chinese capital, watchtowers, a shining serpentine river and tiny marching columns fade into layers of mist. Watercolor washes of pale celadon and warm wheat gold recede towards distant blue-grey mountains. Rich darkest expressive ink shadows only near the right foreground. Focus on the grace and power of the rider, exquisite gold details and red fabric against silence and space. Tasteful, subtle, graphic, painterly, highly finished. No modern details, no 3D render, no anime, no high fantasy.",
+      "createdOn": "2026-12-13",
+      "generator": "Built-in image_gen tool"
+    },
+    {
+      "file": "junlin-ink.webp",
+      "role": "Transparent ink title lettering, 君临",
+      "originalGeneration": "exec-8cb5cf2c-6a57-49df-900f-3e47074829d4.png",
+      "prompt": "Create an original professional Chinese calligraphic logotype on a TRUE TRANSPARENT background. Single line, TWO Chinese characters ONLY, reading EXACTLY “君临” (simplified Chinese, jun lin, 君 on left and 临 on right). The first character is 君 and the second character is 临. Large black sumi ink calligraphy, textured feibai flying dry brush in black with natural bristle trails, masterful strong upright semi-cursive Chinese brushwork, majestic, dignified and extraordinarily elegant, vigorous controlled pressure changes thick to thin. This is the hand-painted main title of a premium Three Kingdoms era historical game. Strong and clearly legible. Near solid very dark ink. Centered across a WIDE 2:1 canvas. The two characters of approximately equal size should fill almost the entire width and height, full edges within frame. Isolated ink strokes only. There must be NO white border, absolutely NO background, no paper texture, NO seal, NO stamps, NO additional letters or text, no illustration, no frame, no shadow, no other marks.",
+      "createdOn": "2026-12-13",
+      "generator": "Built-in image_gen tool"
+    },
     {
       "file": "cloud-jade-frame.png",
       "role": "Transparent nine-slice border; raised ivory cloud scrolls, silver rims and grey-green jade inlay.",
@@ -46,5 +64,5 @@
       "source": "Original summer terrain from ancient-atlas-terrain.mjs, rendered without text at 1200 by 1200, WebP quality 86."
     }
   ],
-  "constraints": "No official game pixels, characters, branding or lettering are included. UI text remains live HTML. These files ship with code and must be available offline."
+  "constraints": "Original interface art. Only the decorative title is calligraphic artwork. Menu controls use live HTML. These files ship with code and must be available offline."
 }

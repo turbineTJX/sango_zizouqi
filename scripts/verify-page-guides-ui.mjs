@@ -33,6 +33,7 @@ async function expectSpotlight(page,selector){
  assert.equal(overlap,false,'coach stays clear of the highlighted control');
 }
 async function pageFor({unseen=Object.keys(PAGE_GUIDES),save=null,key='sango-sovereign-v2',viewport={width:1440,height:1000}}={}){
+ await currentPage?.context().close();
  const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage();currentPage=page;
  page.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(context, ({preferences,key,save}, seedSave)=>{if(!localStorage.getItem('sango-page-guides-v1'))localStorage.setItem('sango-page-guides-v1',JSON.stringify(preferences));if(key==='sango-historical-battle-v1')localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));if(save)seedSave(key,save);},{preferences:{version:1,enabled:true,seen:Object.keys(PAGE_GUIDES).filter(id=>!unseen.includes(id))},key,save});
@@ -165,6 +166,8 @@ try{
  const s=newCampaign(7);fundCities(s,40000);const c=s.cities.find(c=>c.id==='xuchang'),officer=s.campaign.idle.find(o=>o.location===c.id);
  c.budget.goldReserve=c.gold; // This construction now needs a spending decision.
  for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='build_commerce')c.domestic.cooldowns[key]=10000;
+ // Reserve the city's funds so the paid construction needs approval.
+ c.budget.goldReserve=c.gold;
  assert.equal(assignDomestic(s,c.id,'commerce',officer.unit.id),null);assert.equal(beginExecution(s),null);
  assert.ok(s.campaign.domestic.assignments.some(a=>a.proposal));
  acknowledgeActivityReports(s,pendingActivityReports(s).map(report=>report.id));

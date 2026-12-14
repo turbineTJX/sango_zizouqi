@@ -320,6 +320,7 @@
 
 .diplomatic-relations{min-width:0;margin-bottom:18px}.diplomatic-relations .personnel-table-wrap{max-width:100%;max-height:38dvh;overscroll-behavior:contain}.diplomatic-relations-table :is(th,td){padding:10px;text-align:center;white-space:nowrap}.diplomatic-relations-table th:first-child{position:sticky;left:0;z-index:2;text-align:left;background:#3e3e2f;min-width:76px}.diplomatic-relations-table thead th:first-child{z-index:3}.diplomatic-relations-table tbody th{top:auto;font-weight:normal;color:#e1d4b5;border-bottom:1px solid #ae956126}.diplomatic-relations-table .unlocked{color:#e6c16c}.diplomatic-relations-table .locked{color:#aaa18a}.diplomatic-action-cell span{display:inline-block;min-width:24px}.diplomatic-relations .personnel-table-wrap:focus-visible{outline:2px solid #e6c16c;outline-offset:2px}@media(max-width:700px){.diplomatic-relations-table :is(th,td){padding:8px;font-size:12px}.diplomatic-relations .personnel-table-wrap{max-height:32dvh}}
 
-#overlay-root :is(.modal,.detail-source-panel):has(.diplomatic-relations-table){width:min(1400px,96vw)}
+#overlay-root :is(.modal,.detail-source-panel):has(.diplomacy-panel){width:min(900px,96vw)}
+#overlay-root :is(.modal,.detail-source-panel):has(.diplomatic-relations[open]){width:min(1400px,96vw)}
 #overlay-root :is(.modal,.detail-source-panel) .diplomatic-relations-table td.unlocked{color:var(--ui-accent)}
 #overlay-root :is(.modal,.detail-source-panel) .diplomatic-relations-table td.locked{color:var(--ui-muted)}

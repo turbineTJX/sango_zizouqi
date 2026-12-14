@@ -5,6 +5,9 @@ import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
 import {cityVisionRadius} from './city-technology.mjs';
 import {TOWN_ART,TOWN_TERRAINS,TOWN_FOUNDATIONS,TOWN_FRAME,townSprite} from './town-art.mjs';
+import {townBuildingWidth} from './town-geometry.mjs';
+import {townSetting,townStructure,hasSetting} from './town-setting.mjs';
+import {approachWorkers} from './town-workers.mjs';
 import {townLayout,TOWN_MAP_SCALE} from './town-layout.mjs';
 import {prefectureVillageMarkup} from './prefecture-village.mjs';
 import {metropolitanCenter,localBuildingLevel,projectSiteId,localBuildingLimit} from './metropolitan-areas.mjs';
@@ -51,43 +54,48 @@ function towerMarkup(model){
  if(model.watchtowerPosition||!model.watchtower.maxHp)return '';
  return `<g class="city-watchtower ${model.watchtower.hp<model.watchtower.maxHp*.7?'town-damaged':''}" data-city-watchtower="${esc(model.id)}" data-watchtower-radius="${model.watchtowerRadius}" transform="translate(-172 -60)" pointer-events="none"><title>瞭望塔 · 耐久${model.watchtower.hp}/${model.watchtower.maxHp} · 视野半径${model.watchtowerRadius}</title><ellipse cy="6" rx="20" ry="8" fill="#182329" opacity=".5"/><path d="M-10 0V-37H10V0L0 6Z" fill="#b7986b" stroke="#584732" stroke-width="2"/><path d="M0-37H10V0L0 6Z" fill="#927548"/><path d="M-16-38V-48L0-56L16-48V-38Z" fill="#775332" stroke="#392e27" stroke-width="2"/><path d="M-20-47L0-60L20-47L0-51Z" fill="#35463e"/><path d="M-7-40V-46M6-40V-46M0-13V-22" stroke="#242d29" stroke-width="4"/><circle cy="-58" r="3" fill="${model.watchtowerRadius>=38?'#e4bd66':'#d38541'}"/></g>`;
 }
-function townFoundation(model){
+function townFoundation(model,compact=false){
  if(model.kind==='junction')return prefectureVillageMarkup(model.layout);
- const frame=TOWN_FRAME;
- return '<image class="town-foundation '+(model.gateCondition<.7?'town-damaged':'')+'" data-town-space="'+model.layout.kind+'" href="'+TOWN_FOUNDATIONS[model.layout.kind]+'" x="'+frame.x+'" y="'+frame.y+'" width="'+frame.width+'" height="'+frame.height+'" transform="'+(model.layout.flip?'scale(-1 1)':'')+'" preserveAspectRatio="none" pointer-events="none"/>';
+ const {kind,flip}=model.layout;
+ const id='foundation-'+model.id.replace(/[^a-zA-Z0-9_-]/g,'_')+(compact?'-map':'-interior');
+ return '<g transform="scale('+(flip?-1:1)+' 1)" pointer-events="none">'+townStructure(kind,TOWN_FOUNDATIONS[kind],id,model.gateCondition<.7)+'</g>';
 }
 function townGround(model,compact=false){
  const frame=TOWN_FRAME,prefix='ground-'+model.id.replace(/[^a-zA-Z0-9_-]/g,'_')+(compact?'-map':'-interior');
- const width=frame.width*1.4,height=frame.height*1.4,x=-width/2,y=-height*.53;
- return `<g class="town-ground" pointer-events="none"><defs><radialGradient id="${prefix}-fade" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="white" stop-opacity=".85"/><stop offset=".45" stop-color="white" stop-opacity=".55"/><stop offset=".78" stop-color="white" stop-opacity=".18"/><stop offset="1" stop-color="black"/></radialGradient><mask id="${prefix}-mask" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${width}" height="${height}"><rect x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${prefix}-fade)"/></mask></defs><image class="town-background" href="${TOWN_TERRAINS[model.layout.region]}" x="${x}" y="${y}" width="${width}" height="${height}" transform="${model.layout.flip?'scale(-1 1)':''}" mask="url(#${prefix}-mask)" preserveAspectRatio="none"/></g>`;
+ if(hasSetting(model.layout.kind))return '<g class="town-ground" transform="scale('+(model.layout.flip?-1:1)+' 1)">'+townSetting(model.layout,TOWN_TERRAINS[model.layout.region]||TOWN_TERRAINS.mountain,prefix)+'</g>';
+ const extent=compact?1.4:1.96,width=frame.width*extent,height=frame.height*extent,x=-width/2,y=-height*.53;
+ return `<g class="town-ground" pointer-events="none"><defs><radialGradient id="${prefix}-fade" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="white" stop-opacity=".85"/><stop offset=".58" stop-color="white" stop-opacity=".92"/><stop offset=".86" stop-color="white" stop-opacity=".74"/><stop offset="1" stop-color="black"/></radialGradient><mask id="${prefix}-mask" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${width}" height="${height}"><rect x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${prefix}-fade)"/></mask></defs><image class="town-background" href="${TOWN_TERRAINS[model.layout.region]}" x="${x}" y="${y}" width="${width}" height="${height}" transform="${model.layout.flip?'scale(-1 1)':''}" mask="url(#${prefix}-mask)" preserveAspectRatio="none"/></g>`;
 }
 // Known settlement geography without any observed facilities or live city data.
-export function cityLocationMarkup(c){
- const model={id:c.id,kind:c.kind,layout:townLayout(c),gateCondition:1};
- return `<g class="map-city-model city-location-model" data-model-scale="${model.layout.mapScale}" transform="scale(${model.layout.mapScale})" aria-hidden="true" pointer-events="none">${townGround(model,true)}${townFoundation(model)}</g>`;
+export function cityLocationMarkup(c,{gpu=false}={}){
+ const model={id:c.id,kind:c.kind,citySize:c.citySize,layout:townLayout(c),gateCondition:1,districts:[]};
+ return cityLocationModelMarkup(model,{gpu});
+}
+export function cityLocationModelMarkup(model,{gpu=false}={}){
+ return `<g class="map-city-model city-location-model" data-model-scale="${model.layout.mapScale}" transform="scale(${model.layout.mapScale})" aria-hidden="true" pointer-events="none">${gpu?'<script type="application/json" data-city-public-model>'+JSON.stringify(model).replaceAll('<','\\u003c')+'</script>':townGround(model,true)+townFoundation(model,true)}</g>`;
 }
 export const sceneDistricts=model=>model.districts.filter(d=>d.limit>0||d.level>0||d.project||d.officers?.length);
-function constructionMarkup(project,width,compact){
- return '<g class="'+(compact?'city-compact-scaffold':'city-scaffold')+' '+(project.paused?'is-paused':'')+'"><image href="'+TOWN_ART.construction+'" x="'+(-width*.45)+'" y="'+(-width*.76)+'" width="'+width*.9+'" height="'+width*.9+'" pointer-events="none"/>'+(compact?'':'<g class="city-construction-label" transform="translate(0 -17)"><rect x="-36" y="-7" width="72" height="15" rx="2"/><text y="3">'+(project.paused?'停工':num(project.completed)+'/'+num(project.required))+' · '+project.targetLevel+'级</text></g>')+'</g>';
+function constructionMarkup(project,width,compact,gpu=false){
+ return '<g class="'+(compact?'city-compact-scaffold':'city-scaffold')+' '+(project.paused?'is-paused':'')+'">'+(gpu?'':'<image href="'+TOWN_ART.construction+'" x="'+(-width*.45)+'" y="'+(-width*.76)+'" width="'+width*.9+'" height="'+width*.9+'" pointer-events="none"/>')+(compact?'':'<g class="city-construction-label" transform="translate(0 -17)"><rect x="-36" y="-7" width="72" height="15" rx="2"/><text y="3">'+(project.paused?'停工':num(project.hp)+'/'+num(project.maxHp))+' · '+project.targetLevel+'级</text></g>')+'</g>';
 }
-function districtMarkup(d,model,compact=false){
- const site=model.layout.sites[d.key],width=site.width*(.82+d.level*.085),level=d.level,id=model.id+(compact?'-compact':'');
- const status=d.project?d.project.label.split(' · ')[0]:level?(d.hp===0?'已损毁':d.hp<d.maxHp?'受损':level+'级'):'未建';
+function districtMarkup(d,model,compact=false,gpu=false){
+ const site=model.layout.sites[d.key],width=townBuildingWidth(site,d.level),level=d.level,id=model.id+(compact?'-compact':'');
+ const status=d.project?(d.project.paused?'停工':d.project.mode==='repair'?'修复中':'施工中'):level?(d.hp===0?'已损毁':d.hp<d.maxHp?'受损':level+'级'):'未建';
  const durabilityText=d.maxHp?num(d.hp)+'/'+num(d.maxHp):'0/'+num(d.durability);
  let art='';
  // An annex is added at levels 3 and 5; expansion follows real completed levels.
- if(level>=3)art+=townSprite(d.key,{id:id+'-'+d.key+'-annex-3',x:-width*.32,y:-width*.13,width:width*.53,extraClass:compact?'town-compact-annex':'town-annex'});
- if(level>=5)art+=townSprite(d.key,{id:id+'-'+d.key+'-annex-5',x:width*.29,y:-width*.15,width:width*.45,extraClass:compact?'town-compact-annex':'town-annex'});
- if(level)art+=townSprite(d.key,{id:id+'-'+d.key,width,extraClass:d.condition<.7?'town-damaged':''});
+ if(!gpu&&level>=3)art+=townSprite(d.key,{id:id+'-'+d.key+'-annex-3',x:-width*.32,y:-width*.13,width:width*.53,extraClass:compact?'town-compact-annex':'town-annex'});
+ if(!gpu&&level>=5)art+=townSprite(d.key,{id:id+'-'+d.key+'-annex-5',x:width*.29,y:-width*.15,width:width*.45,extraClass:compact?'town-compact-annex':'town-annex'});
+ if(!gpu&&level)art+=townSprite(d.key,{id:id+'-'+d.key,width,extraClass:d.condition<.7?'town-damaged':''});
  if(!level&&!d.project&&!compact)art='<ellipse class="town-empty-site" cy="-9" rx="'+width*.31+'" ry="'+width*.13+'"/><path class="town-empty-mark" d="M-4-9h8m-4-4v8"/>';
  if(d.key==='granary'&&level)art+='<g class="city-grain-stacks">'+Array.from({length:Math.ceil(model.grainFill*8)},(_,i)=>'<ellipse cx="'+(width*.24+i%3*2.8)+'" cy="'+(i<3?-2:i<6?-5:-8)+'" rx="3.8" ry="2.7" fill="#c4a669" stroke="#786443" stroke-width=".5"/>').join('')+'</g>';
  if(d.key==='walls'&&model.gateCondition<.7)art+='<g class="city-gate-crack" aria-label="城防受损"><path d="M-13-18l4 6-3 4 5 5M19-15l-4 5 3 4-6 5" fill="none" stroke="#352d25" stroke-width="1.3"/><path d="M-30 2l5-3 4 3-5 2Zm55-4 5-3 3 5-4 1Z" fill="#746954"/></g>';
  if(d.busy&&(level||d.project))art+='<g class="town-activity" transform="translate('+width*.31+' -12)"><circle r="3"/><circle r="5" class="activity-ring"/></g>';
- if(d.project)art+=constructionMarkup(d.project,width*.85,compact);
+ if(d.project)art+=constructionMarkup(d.project,width*.85,compact,gpu);
  if(compact){
   const visible=level>0||!!d.project,state=d.project?(d.project.paused?'paused':'construction'):d.hp===0?'destroyed':d.hp<d.maxHp?'damaged':'built';
-  const hit=visible?'<title>'+esc(d.name+' · '+status+' · '+durabilityText)+'</title><path class="map-building-hit" d="M'+(-width*.4)+' -'+width*.67+'H'+width*.4+'V'+width*.15+'H'+(-width*.4)+'Z"/>':'';
-  return '<g class="town-compact-district '+(visible?'map-building':'')+'" data-model-building="'+d.key+'" data-level="'+level+'" '+(visible?'data-map-building="'+d.key+'" data-building-state="'+state+'" data-building-progress="'+(d.project?d.project.progress:1)+'" role="button" tabindex="-1" aria-label="'+esc(d.name+' · '+status)+'"':'')+' transform="translate('+site.x+' '+site.y+')">'+hit+art+'</g>';
+  const hit=visible?'<title>'+esc(model.name+' · '+d.name+' · '+status+' · '+durabilityText+'（Shift + 单击查看设施）')+'</title><path class="map-building-hit" d="M'+(-width*.4)+' -'+width*.67+'H'+width*.4+'V'+width*.15+'H'+(-width*.4)+'Z"/>':'';
+  return '<g class="town-compact-district '+(visible?'map-building':'')+'" data-model-building="'+d.key+'" data-level="'+level+'" '+(visible?'data-map-building="'+d.key+'" data-building-state="'+state+'" data-building-progress="'+(d.project?d.project.progress:1)+'"':'')+' transform="translate('+site.x+' '+site.y+')">'+hit+art+'</g>';
  }
  return '<g class="city-district district-'+d.key+' '+(d.project?'under-construction':'')+' '+(d.busy?'district-busy':'')+'" data-city-building="'+d.key+'" data-level="'+level+'" tabindex="0" role="button" aria-label="'+esc(d.name)+'，'+esc(status+' · '+durabilityText)+'" transform="translate('+site.x+' '+site.y+')"><title>'+esc(d.name)+' · '+status+' · '+durabilityText+'</title><path class="city-district-hit" d="M'+(-width*.4)+' -'+width*.67+'H'+width*.4+'V'+width*.15+'H'+(-width*.4)+'Z"/>'+art+'</g>';
 }
@@ -97,16 +105,42 @@ function siteLabels(model){
 function siteOfficers(model){
  return '<g class="city-officers">'+sceneDistricts(model).map(d=>{
   const officers=d.officers||[],shown=officers.slice(0,3),{x,y}=model.layout.sites[d.key];
-  return '<g transform="translate('+x+' '+(y-5)+')">'+shown.map((o,i)=>`<foreignObject x="${i*23-shown.length*11.5}" y="0" width="23" height="30"><button xmlns="http://www.w3.org/1999/xhtml" type="button" class="town-officer ${o.paused?'is-paused':''}" data-city-officer="${esc(o.id)}" data-action="campaign-info-detail" data-kind="officer" data-page="当前动态" data-id="${esc(o.id)}" title="${esc(o.name+' · '+o.action)}" aria-label="查看${esc(o.name)}的当前动态"><span class="town-officer-face" data-art-portrait="${esc(o.id)}"><span>${esc(o.name.slice(-1))}</span></span><b>${esc(o.name)}</b></button></foreignObject>`).join('')+(officers.length>3?`<g class="town-officer-overflow" transform="translate(${shown.length*11.5+5} 11)" pointer-events="none"><circle r="7"/><text y="2">+${officers.length-3}</text><title>另有 ${officers.length-3} 人</title></g>`:'')+'</g>';
+  return '<g data-site-anchor="'+d.key+'" transform="translate('+x+' '+(y-5)+')">'+shown.map((o,i)=>`<foreignObject x="${i*23-shown.length*11.5}" y="0" width="23" height="30"><button xmlns="http://www.w3.org/1999/xhtml" type="button" class="town-officer ${o.paused?'is-paused':''}" data-city-officer="${esc(o.id)}" data-action="campaign-info-detail" data-kind="officer" data-page="当前动态" data-id="${esc(o.id)}" title="${esc(o.name+' · '+o.action)}" aria-label="查看${esc(o.name)}的当前动态"><span class="town-officer-face" data-art-portrait="${esc(o.id)}"><span>${esc(o.name.slice(-1))}</span></span><b>${esc(o.name)}</b></button></foreignObject>`).join('')+(officers.length>3?`<g class="town-officer-overflow" transform="translate(${shown.length*11.5+5} 11)" pointer-events="none"><circle r="7"/><text y="2">+${officers.length-3}</text><title>另有 ${officers.length-3} 人</title></g>`:'')+'</g>';
  }).join('')+'</g>';
 }
-export function citySceneMarkup(model,{season='summer'}={}){
- const districts=sceneDistricts(model).sort((a,b)=>model.layout.sites[a.key].y-model.layout.sites[b.key].y);
- return '<g class="city-scene town-panorama town-season-'+esc(season)+' town-region-'+model.layout.region+'" data-scene-city="'+esc(model.id)+'" data-grain-fill="'+model.grainFill.toFixed(2)+'" data-gate-condition="'+model.gateCondition.toFixed(2)+'">'+townGround(model)+townFoundation(model)+districts.map(d=>districtMarkup(d,model)).join('')+towerMarkup(model)+siteOfficers(model)+siteLabels(model)+'</g>';
+// Ambient figures are anonymous residents on public streets. Working staff
+// and construction still come exclusively from sceneDistricts and siteOfficers.
+function townLife({layout,gateCondition,districts}){
+ const {kind,flip}=layout,mirror=flip?-1:1;
+ const streets={
+  large:[[-144,15,286,0],[-103,-39,209,0],[-37,95,0,-174],[37,-78,0,170],[-123,91,206,0],[-4,203,3,-46]],
+  small:[[-95,11,180,0],[-22,95,0,-163],[51,-61,0,118]],
+  prefecture:[[-84,5,168,0],[2,93,0,-86]]
+ }[kind]||[];
+ const colors=['#a24a33','#38555a','#596936','#875434','#304158','#c08948'];
+ const people=hasSetting(kind)?approachWorkers(layout,districts):streets.map(([x,y,dx,dy],i)=>`<g transform="translate(${x} ${y})"><g class="street-walk" style="--walk-x:${dx}px;--walk-y:${dy}px;--pace:${Math.round(Math.hypot(dx,dy)/13)}s;--phase:-${i*4+3}s">
+ <ellipse cx="2.4" cy=".45" rx="3.7" ry="1.3" fill="#1c190e" opacity=".42"/>
+ <path class="street-stride" d="M-1 0l.8-4 1.4 4" stroke="#30231a" stroke-width="1.2" fill="none"/>
+ <g class="street-body"><path d="M-1.6-6.5Q0-8 1.6-6.5L2-1.7H-2Z" fill="${colors[i]}" stroke="#412f21" stroke-width=".45"/><path d="M-1.7-4H1.6M-1.2-6.4L.4-5" stroke="#d9b583" stroke-width=".6"/>
+ <circle cy="-7.8" r="1.45" fill="#a5704a"/><path d="M-2.4-8Q-1.3-11 .9-10L2.5-8Q1-7-2.4-8" fill="${i%2?'#d2ab68':'#332923'}" stroke="#59442a" stroke-width=".45"/></g></g></g>`).join('');
+ const flag=(x,y,i)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-27" stroke="#4a3020" stroke-width="1.35"/><circle cy="-27" r="1.3" fill="#e2af54"/><g transform="translate(0 -25)"><path class="gate-banner" style="animation-delay:-${i*.38}s" d="M0 0Q6-2 10 0T20-1L16 4L20 8Q14 11 9 9T0 10Z" fill="var(--force-color,#a33527)" stroke="#deb367" stroke-width=".85"/><path d="M4 2l2 2-2 2-2-2Z" fill="#ffe4a3"/></g></g>`;
+ const sentries=kind==='large'?[[-89,-150],[89,-150],[-234,-43],[234,-43]]:kind==='small'?[[-52,-109],[52,-109]]:[];
+ const smoke=kind==='large'?[[-122,-88],[150,-30],[-174,20],[97,-93]]:kind==='small'?[[-123,-40],[122,11]]:[];
+ const plumes=smoke.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path class="town-smoke" d="M0 0C-6-13 11-9 4-24S18-45 16-56" opacity=".25" fill="none" stroke="#fff3d9" stroke-width="5" stroke-linecap="round" style="animation-delay:-${i*1.8}s"/></g>`).join('');
+ const lamps=districts.filter(d=>d.level>0&&d.condition>0&&['commerce','hall','workshop','walls'].includes(d.key)).map(d=>{
+  const {x,y,width}=layout.sites[d.key];
+  return `<g data-site-anchor="${d.key}" transform="translate(${x} ${y-width*.21})">${[-1,1].map(side=>`<g transform="translate(${width*.18*side} 0)"><circle class="town-light" r="9" fill="#ff9a25" opacity=".23"/><circle r="1.6" fill="#ffdc77"/></g>`).join('')}</g>`;
+ }).join('');
+ return `<g class="town-life" aria-hidden="true" pointer-events="none"><g transform="scale(${mirror} 1)">${people}${plumes}${gateCondition>.25?sentries.map(([x,y],i)=>flag(x,y,i)).join(''):''}</g>${lamps}</g>`;
 }
-export function cityCompactMarkup(model,{season='summer'}={}){
+
+export function citySceneMarkup(model,{season='summer',gpu=false}={}){
  const districts=sceneDistricts(model).sort((a,b)=>model.layout.sites[a.key].y-model.layout.sites[b.key].y);
- return '<g class="map-city-model town-season-'+esc(season)+'" data-model-size="'+model.citySize+'" transform="scale('+model.layout.mapScale+')" pointer-events="none">'+townGround(model,true)+townFoundation(model)+districts.map(d=>districtMarkup(d,model,true)).join('')+towerMarkup(model)+'</g>';
+ return '<g class="city-scene town-panorama town-season-'+esc(season)+' town-region-'+model.layout.region+'" data-scene-city="'+esc(model.id)+'" data-grain-fill="'+model.grainFill.toFixed(2)+'" data-gate-condition="'+model.gateCondition.toFixed(2)+'">'+(gpu?'':townGround(model)+townFoundation(model))+districts.map(d=>districtMarkup(d,model,false,gpu)).join('')+towerMarkup(model)+townLife(model)+siteOfficers(model)+siteLabels(model)+'</g>';
+}
+export function cityCompactMarkup(model,{season='summer',gpu=false}={}){
+ const districts=sceneDistricts(model).sort((a,b)=>model.layout.sites[a.key].y-model.layout.sites[b.key].y);
+ return '<g class="map-city-model town-season-'+esc(season)+'" data-model-size="'+model.citySize+'" transform="scale('+model.layout.mapScale+')" pointer-events="none">'+(gpu?'':townGround(model,true)+townFoundation(model,true))+districts.map(d=>districtMarkup(d,model,true,gpu)).join('')+towerMarkup(model)+'</g>';
 }
 
 export function cityBuildingInfo(model,key){

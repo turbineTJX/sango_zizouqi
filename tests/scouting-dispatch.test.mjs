@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {dispatchScout,scoutCandidates,scoutRoute,scoutJourney,advanceScouting,reconcileScouting,recallScout,scoutAssignment} from '../scouting.mjs';
-import {scoutingMarkup,scoutingReportMarkup} from '../scouting-view.mjs';
+import {scoutingMarkup,scoutingReportMarkup,scoutSelection,scoutPointPlan,changeScoutRoute,undoScoutRoute} from '../scouting-view.mjs';
 import {assignmentCandidates} from '../assignment-picker.mjs';
 import {mapTargetSummary} from '../map-target-picker.mjs';
 import {cityVisible,cityIntelligence,updateVision} from '../strategic-vision.mjs';
@@ -24,6 +24,29 @@ test('route days and fees are shared by the endpoint table, map summary and alwa
  assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:selection}),/预计用时 4 天 · 费用 40 金/);
  const detour=scoutRoute(s,home.id,target.id,['junction:atlas-qiao:xuchang']);assert.ok(detour);const longer=scoutJourney(s,home.id,detour);assert.ok(longer.days>trip.days);assert.equal(longer.gold,longer.days*MOVEMENT_RULES.scouting.goldPerDay);
  const preview=scoutingMarkup(s,{...selection,route:detour});assert.ok(preview.includes(`${longer.days} 天 · ${longer.gold} 金`));assert.equal(serializeCampaign(s),before);
+});
+
+test('ordered scouting stops and a detour to an existing city quote the same trip without losing a draft',()=>{
+ const s=newCampaign(203,'coalition-190'),before=serializeCampaign(s),city='chenliu',officer='yu';
+ const w='junction:chenliu:xuchang',y='junction:atlas-qiao:xuchang',end='xuchang';
+ const pick=(draft,id)=>scoutPointPlan(s,draft,scoutSelection(s,draft),id);
+ for(const points of [[w,y,end],[end,y]]){
+  const draft={city,officer};
+  for(const id of points){
+   const next=pick(draft,id);assert.ok(next);changeScoutRoute(draft,next);
+  }
+  assert.deepEqual(draft.route,[w,y,end]);
+  const original=structuredClone(draft);
+  for(const id of [end,city,w,y,'missing','junction:chenliu:town-12'])assert.equal(pick(draft,id),null);
+  assert.deepEqual(draft,original);
+  const target=s.cities.find(c=>c.id===end);
+  assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:draft}),/尉氏 → 鄢陵 → 许昌.*7 天.*70 金/);
+  const row=assignmentCandidates(s,{kind:'scout-target',city,officer,draft}).find(n=>n.id===end);
+  assert.deepEqual([row.days,row.gold],[7,70]);
+  const picker={...draft};undoScoutRoute(picker);
+  assert.equal(picker.target,points.at(-2));assert.deepEqual(draft,original);
+ }
+ assert.equal(serializeCampaign(s),before);
 });
 
 test('dispatch deducts the quoted fee once from the actual source city and save/load or daily travel never charges again',()=>{

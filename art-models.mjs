@@ -8,12 +8,63 @@ import {terrainAt} from './battlefield.mjs';
 import {sampleCurve} from './art-assets.mjs';
 import {unitModelKey} from './unit-appearance.mjs';
 import {createSiegeModel} from './art-siege-models.mjs';
+import {createShipModel} from './art-ship-models.mjs';
 import {castPose,unitCastAction,actorCastProgress} from './battle-cast-animation.mjs';
 import {actionImpacts,feedbackReaction} from './battle-feedback.mjs';
 import {unitStatusMotion,casualtyFrame} from './battle-unit-motion.mjs';
 import {createTroopModel,animateTroopModel,troopModelAnchors} from './art-troop-models.mjs';
 import {transitionFrame} from './battle-transitions.mjs';
 const hitWhite=new T.Color(0xffffff);
+
+// Orthographic ground projection. Invert the model's camera tilt to recover
+// joint height, then project along the sunlight onto its own formation plane.
+// Unite opaque silhouettes on one low-resolution surface before compositing,
+// so crossing ranks never stack up into black patches.
+function paintCastShadows(ctx,objects,w,h){
+ ctx.clearRect(0,0,w,h);ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle=ctx.fillStyle='#211e16';
+ for(const o of objects.values()){
+  if(!o.root.visible)continue;
+  if(o.model.userData.nativeVehicle){
+   const width=o.width*o.root.scale.x;
+   ctx.globalAlpha=(o.flashMaterials[0]?.material.opacity??1)*.79;
+   ctx.beginPath();
+   ctx.ellipse(o.root.position.x+width*.035,h-o.root.position.y+o.height*o.root.scale.y*.185,width*.456,width*.194,0,0,Math.PI*2);
+   ctx.fill();continue;
+  }
+  if(!o.troopRig)continue;
+  const tilt=o.tilt.rotation.x,sin=Math.sin(tilt),cos=Math.cos(tilt),origin=o.root.position.y,scale=o.root.scale.x;
+  ctx.globalAlpha=o.flashMaterials[0]?.material.opacity??1;
+  const project=(node,y=0,z=0)=>{
+   const m=node.matrixWorld.elements,dy=m[13]+m[5]*y+m[9]*z-origin,dz=m[14]+m[6]*y+m[10]*z;
+   const up=Math.max(0,cos*dy+sin*dz),depth=cos*dz-sin*dy;
+   return [m[12]+m[4]*y+m[8]*z+up*.76,h-origin+depth*sin+up*.42];
+  };
+  const chain=(width,a,b,c)=>{
+   ctx.lineWidth=Math.max(.8,width*scale);
+   ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);if(c)ctx.lineTo(...c);ctx.stroke();
+  };
+  for(const r of o.troopRig){
+   if(!r.member.visible)continue;
+   const hip=project(r.body);
+   chain(.4,hip,project(r.body,.55));chain(.23,project(r.head),project(r.head,.19));
+   for(let i=0;i<2;i++){
+    chain(.145,hip,project(r.knees[i]),project(r.ankles[i]));
+    chain(.12,project(r.arms[i]),project(r.forearms[i]),project(r.forearms[i],-.24));
+   }
+   if(r.horse){
+    chain(.55,project(r.horse,.85,-.39),project(r.horse,.85,.37));
+    chain(.26,project(r.neck),project(r.neck,.51,.34));
+    for(const leg of r.horseLegs)chain(.105,project(leg),project(leg,-.76));
+   }
+  }
+  if(o.troopFlag){
+   const top=project(o.troopFlag);
+   chain(.035,project(o.troopFlag.parent),top);
+   chain(.28,project(o.troopFlag,-.23),project(o.flagSeams.at(-1),-.23));
+  }
+ }
+ ctx.globalAlpha=1;
+}
 
 export class ModelLayer {
  pending=new Map();
@@ -24,18 +75,24 @@ export class ModelLayer {
  }
  constructor(board,pack){
   this.board=board;this.pack=pack;this.scene=new T.Scene();this.cache=new Map();this.objects=new Map();this.wanted=new Map();this.batches=new NativeModelBatches(this.scene);this.scene.matrixWorldAutoUpdate=false;
-  this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));this.renderer.setClearColor(0,0);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.1;this.renderer.domElement.className='art-models';this.renderer.domElement.setAttribute('aria-hidden','true');board.prepend(this.renderer.domElement);
+  this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+  this.renderer.setClearColor(0,0);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.28;this.renderer.domElement.className='art-models';this.renderer.domElement.setAttribute('aria-hidden','true');board.prepend(this.renderer.domElement);
+  this.shade=document.createElement('canvas');this.shade.className='field-shadows';this.shade.setAttribute('aria-hidden','true');
+  this.shadowContext=this.shade.getContext('2d');board.prepend(this.shade);
   this.camera=new T.OrthographicCamera(0,1,1,0,.1,1000);this.camera.position.z=500;
-  this.scene.add(new T.HemisphereLight(0xf5eedb,0x555f4b,2));const sun=new T.DirectionalLight(0xffeed4,3);sun.position.set(-100,250,300);this.scene.add(sun);
-  const fill=new T.DirectionalLight(0xb9cbd1,.8);fill.position.set(200,60,-100);this.scene.add(fill);
-  this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.failed=true;this.board.dataset.modelStatus='fallback';this.board.classList.remove('has-gate-model');this.renderer.domElement.style.display='none';for(const o of this.objects.values())o.root.visible=false;});
-  this.measure=()=>{this.viewport={w:board.clientWidth,h:board.clientHeight,compact:(board.parentElement?.clientWidth||board.clientWidth)<600};this.onChange?.();};
+  this.scene.add(new T.HemisphereLight(0xf2f8ff,0xaca187,1.92));const sun=new T.DirectionalLight(0xffe5b4,3.2);sun.position.set(-210,310,155);this.scene.add(sun);
+  const fill=new T.DirectionalLight(0xb8e1ff,1.24);fill.position.set(185,42,-170);this.scene.add(fill);
+  this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.failed=true;this.board.dataset.modelStatus='fallback';this.board.classList.remove('has-gate-model');this.renderer.domElement.style.display='none';this.shade.hidden=true;for(const o of this.objects.values())o.root.visible=false;});
+  this.measure=()=>{this.viewport={w:board.clientWidth,h:board.clientHeight,compact:(board.parentElement?.clientWidth||board.clientWidth)<1000||board.clientHeight<480};this.onChange?.();};
   this.resize=new ResizeObserver(this.measure);this.resize.observe(board);if(board.parentElement)this.resize.observe(board.parentElement);this.measure();
  }
  async load(key){
   if(!this.cache.has(key))this.cache.set(key,(async()=>{
    if(key.startsWith('builtin:troop:')){const [, ,type,side,treasureId]=key.split(':'),model=createTroopModel(type,Number(side),treasureId);await this.batches.prepare(model,()=>this.dead);if(this.dead){dispose(model);return null;}return model;}
-   if(key.startsWith('builtin:'))return createSiegeModel(key.slice(8));
+   if(key.startsWith('builtin:')){
+    const type=key.slice(8);
+    return combatFamily({type})==='ship'?createShipModel(type):createSiegeModel(type);
+   }
    const def=this.pack.models[key];if(!def)return null;let obj;
    if(def.format==='glb'){const gltf=await new GLTFLoader().loadAsync(def.url);obj=gltf.scene;obj.animations=gltf.animations;}
    else{
@@ -59,23 +116,44 @@ export class ModelLayer {
   for(const [id,o]of this.objects)if(!wanted.has(id)||wanted.get(id).key!==o.key){this.scene.remove(o.root);o.flashMaterials?.forEach(m=>m.material.dispose());this.objects.delete(id);}
   for(const [id,def]of wanted){if(this.objects.has(id)||this.pending.has(id))continue;const job=this.load(def.key).then(source=>{
    if(!source||this.dead||!this.wanted.has(id)||this.wanted.get(id).key!==def.key||this.objects.has(id))return;
-   const model=cloneAnimatedModel(source),tilt=new T.Group(),root=new T.Group();tilt.add(model);tilt.rotation.x=model.userData.nativeTroop?.62:Math.PI/3;root.add(tilt);
+   const model=cloneAnimatedModel(source),tilt=new T.Group(),root=new T.Group();tilt.add(model);
+   tilt.rotation.x=model.userData.nativeTroop?.88:model.userData.nativeVehicle?.74:Math.PI/3;root.add(tilt);
    const flashMaterials=[],copies=new Map(),copy=m=>{
-    if(copies.has(m))return copies.get(m);const material=m.clone();copies.set(m,material);flashMaterials.push({material,color:material.color?.clone(),emissive:material.emissive?.clone(),intensity:material.emissiveIntensity,opacity:material.opacity,transparent:material.transparent});return material;
+    if(copies.has(m))return copies.get(m);
+    const material=m.clone();copies.set(m,material);
+    if(m.name==='vehicle-livery')material.color.set(def.unit.side===1?'#a63e2a':'#355e87');
+    flashMaterials.push({material,color:material.color?.clone(),emissive:material.emissive?.clone(),intensity:material.emissiveIntensity,opacity:material.opacity,transparent:material.transparent});return material;
    };
    if(def.unit)model.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(copy):copy(n.material);});
    const box=new T.Box3().setFromObject(tilt),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
-   if(model.userData.nativeTroop)tilt.position.set(-center.x,-box.min.y,-center.z);else tilt.position.sub(center);
+   if(model.userData.nativeVehicle){
+    // Centre the vehicle before its side-dependent half turn, including the bow
+    // or the overhanging roof. The cell anchor stays put when it changes side.
+    model.position.x-=center.x;tilt.position.y=-center.y;
+   }else if(!model.userData.nativeTroop)tilt.position.sub(center);
    const clips=model.animations||[],mixer=clips.length?new T.AnimationMixer(model):null;
-   this.scene.add(root);this.objects.set(id,{root,tilt,model,clips,mixer,key:def.key,width:size.x,height:size.y,flashMaterials});this.board.dataset.modelStatus='ready';this.board.dataset.modelCount=String(this.objects.size);this.onChange?.();
+   this.scene.add(root);this.objects.set(id,{root,tilt,model,clips,mixer,bannerOffset:def.x*1.63+def.y*2.21,key:def.key,width:size.x,height:size.y,headHeight:box.max.y,flashMaterials});this.board.dataset.modelStatus='ready';this.board.dataset.modelCount=String(this.objects.size);this.onChange?.();
   }).catch(()=>null).finally(()=>this.pending.delete(id));this.pending.set(id,job);}
  }
  hasUnit(id){return !this.failed&&this.objects.has('unit-'+id);}
- captionRise(id){const obj=this.objects.get('unit-'+id);return obj?this.h/6.25*.12+obj.height*obj.root.scale.y*(obj.model.userData.nativeTroop?1:.5):null;}
+ captionRise(id){const obj=this.objects.get('unit-'+id);return obj?obj.model.userData.nativeTroop?obj.headHeight*obj.root.scale.y:this.h/6.25*.12+obj.height*obj.root.scale.y*.5:null;}
  bodyAnchors(id){const obj=this.objects.get('unit-'+id);return obj?.model?.userData.nativeTroop?troopModelAnchors(obj,this.h):null;}
  draw(clock,presentation=null){
   if(this.dead||this.failed)return;const {w,h,compact} = this.viewport||{w:this.board.clientWidth,h:this.board.clientHeight,compact:(this.board.parentElement?.clientWidth||this.board.clientWidth)<600};if(!w||!h)return;
-  if(this.w!==w||this.h!==h){this.w=w;this.h=h;this.renderer.setSize(w,h,false);this.camera.right=w;this.camera.top=h;this.camera.updateProjectionMatrix();}
+  if(this.w!==w||this.h!==h||this.compact!==compact){
+   this.w=w;this.h=h;this.compact=compact;
+   if(this.shadowContext){
+    this.shade.width=Math.ceil(w*.72);this.shade.height=Math.ceil(h*.72);
+    this.shadowContext.setTransform(this.shade.width/w,0,0,this.shade.height/h,0,0);
+   }
+   // Thin crests and gilt edges are often subpixel on a desktop display.
+   // Only oversample the model canvas, with a ceiling on the extra work.
+   const nativeRatio=window.devicePixelRatio||1;
+   const ratio=Math.min(2,Math.max(nativeRatio,compact?1:Math.sqrt(3200000/(w*h))));
+   if(this.renderer.setDrawingBufferSize)this.renderer.setDrawingBufferSize(w,h,ratio);
+   else this.renderer.setSize(w,h,false);
+   this.camera.right=w;this.camera.top=h;this.camera.updateProjectionMatrix();
+  }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hits=presentation?.hits||actionImpacts(presentation?.actions||[]);
   for(const [id,obj]of this.objects){const d=this.wanted.get(id);if(!d)continue;let p=hexCenter(d.x,d.y);const u=d.unit;
@@ -87,8 +165,9 @@ export class ModelLayer {
    obj.root.visible=death<1;
    if(u&&presentation?.position)p=presentation.position(u);
    else if(moving&&u.from&&!reduced){const t=Math.max(0,Math.min(1,(clock-u.moveAt)/.48));p={x:u.from.x+(p.x-u.from.x)*t,y:u.from.y+(p.y-u.from.y)*t};}
-   const scale=Math.min(w/14.5/obj.width,h/6.25/obj.height)*d.size;obj.root.scale.setScalar(scale);obj.root.position.set(p.x*w,h-p.y*h+h/6.25*.12,0);
    const nativeTroop=!!obj.model?.userData.nativeTroop;
+   const scale=Math.min(w/14.5/obj.width,h/6.25/obj.height)*d.size;
+   obj.root.scale.setScalar(scale);obj.root.position.set(p.x*w,h-p.y*h+(nativeTroop?0:h/6.25*.12),0);
    if(u&&d.key.startsWith('builtin:')&&!nativeTroop)obj.tilt.rotation.y=(arrival?arrival.facing<0:u.target?u.target.x<p.x:u.side===1)?Math.PI:0;
    const curve=this.pack.animations?.move;obj.root.rotation.z=0;
    const status=unitStatusMotion(u?presentation?.statuses?.(u.id)||[]:[],(presentation?.clock??clock*1000)/1000,0,reduced);
@@ -112,7 +191,7 @@ export class ModelLayer {
      const progress=action?actorCastProgress((presentation.clock-action.start)/action.duration,event):1,walking=action?event?.presentationKind==='charge'&&progress>=.24&&progress<.52:moving;
      const moveProgress=arrival?.walking?arrival.p:action?(progress-.24)/.28:Math.max(0,Math.min(1,(clock-(u.moveAt??clock))/.48));
      const absorbed=hits.find(hit=>hit.to===u.id&&hit.absorbed>0&&!hit.damage&&presentation.clock>=hit.start&&presentation.clock<hit.start+180),guardImpact=absorbed?Math.sin((presentation.clock-absorbed.start)/180*Math.PI):0;
-     animateTroopModel(obj,{time:(presentation?.clock??clock*1000)/1000,progress,moving:walking,moveProgress,kind:event?.presentationKind||'strike',statuses:presentation?.statuses?.(u.id)||[],reduced,facing,death:u?.defeated===false?0:death,compact,reaction:reaction?.recoil||0,guardImpact});
+     animateTroopModel(obj,{time:(presentation?.clock??clock*1000)/1000,progress,moving:walking,moveProgress,kind:event?.presentationKind||'strike',statuses:presentation?.statuses?.(u.id)||[],reduced,facing,death:u?.defeated===false?0:death,compact,maxMembers:compact?(w<600?2:4):Infinity,reaction:reaction?.recoil||0,guardImpact});
     }
    }
    if(reaction&&!reduced){
@@ -128,10 +207,11 @@ export class ModelLayer {
    }
   }
   this.board.classList.toggle('has-gate-model',this.objects.has('gate'));
-  this.scene.updateMatrixWorld(true);this.batches?.update(this.objects,this.camera);
+  this.scene.updateMatrixWorld(true);this.batches?.update(this.objects);
+  if(this.shadowContext)paintCastShadows(this.shadowContext,this.objects,w,h);
   this.renderer.render(this.scene,this.camera);
  }
- destroy(){this.dead=true;this.resize?.disconnect();this.batches?.destroy();for(const promise of this.cache.values())promise.then(obj=>{if(obj)dispose(obj);});for(const obj of this.objects.values())obj.flashMaterials?.forEach(f=>f.material.dispose());this.objects.clear();this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();}
+ destroy(){this.dead=true;this.resize?.disconnect();this.batches?.destroy();for(const promise of this.cache.values())promise.then(obj=>{if(obj)dispose(obj);});for(const obj of this.objects.values())obj.flashMaterials?.forEach(f=>f.material.dispose());this.objects.clear();this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();this.shade.remove();}
 }
 export function cloneAnimatedModel(source){
  const clone=source.clone(true),original=[],copied=[];source.traverse(n=>original.push(n));clone.traverse(n=>copied.push(n));

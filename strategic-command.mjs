@@ -1,4 +1,5 @@
 import {departureGuardTroops,supplyDuration} from './information-display.mjs';
+import {nameList,rosterSummary} from './roster-view.mjs';
 import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
 import {mapTargetField,targetMapMarkup} from './map-target-picker.mjs';
 import {canEquip,emptyEquipment,equipmentCost} from './troop-equipment.mjs';
@@ -112,9 +113,10 @@ function routeItineraryMarkup(s,p,route,speed,departureRation=null){
  return `<p class="route-itinerary">${Number.isFinite(days)?`预计 ${days} 天抵达`:'当前路线无法抵达'}</p>${notice}${food}`;
 }
 export function commandRoute(s,p){
+ if(!p.destination)return null;
  s=intelligenceWorld(s);
  const a=s.armies.find(a=>a.id===p.armyId),from=p.task==='march'?commandMarchOrigin(a,p):p.city;
- if(!from||!p.destination)return null;
+ if(!from)return null;
  if(p.task==='transfer'&&p.relay){if(p.relay===from||p.relay===p.destination||town(s,p.relay)?.owner!==playerFaction(s))return null;const first=findCampaignRoute(s,from,p.relay,playerFaction(s)),last=findCampaignRoute(s,p.relay,p.destination,playerFaction(s));if(!first||!last)return null;let at=from,cost=0;const route=[...first,...last];for(const id of route){cost+=roadCost(s,at,id);at=id;}return {from,route,cost};}
  const officer=p.task==='transfer'?campaignOfficers(s).find(o=>o.unit.id===p.selected?.[0]):null,transport=officer&&isTransport({unit:officer.unit,destination:p.destination,cargo:p.cargo});
  const route=p.route?(validMapRoute(s,from,p.destination,p.route,transport?playerFaction(s):null,transport?'trade':'military')?p.route:null):findCampaignRoute(s,from,p.destination,transport?playerFaction(s):null,p.policy);
@@ -133,7 +135,7 @@ export function prepareCommandFormation(s,p){
  const c=town(next,p.city);
  return {state:next,cityId:c.id,gold:town(s,p.city).gold-town(next,p.city).gold,grain:town(s,p.city).grain-town(next,p.city).grain,men:town(s,p.city).manpower-town(next,p.city).manpower};
 }
-export function commandReadinessError(s,p){
+export function commandReadinessError(s,p,roster=null){
  if(p.step==='direction')return DIRECTIONS[p.direction]?'':'请选择委任方向';
  if(['unit-select','officers','commanders','target'].includes(p.step)&&p.task!=='march'){
   if(!p.selected.length)return p.task==='expedition'?'请选择出征部队':'请选择武将';
@@ -142,7 +144,7 @@ export function commandReadinessError(s,p){
  if(p.step==='unit-select')return prepareCommandFormation(s,p).error||'';
  if(p.step==='officers'){
   if(p.task==='domestic'){const error=domesticAssignmentError(s,p.city,p.direction,p.selected);if(error)return error;}
-  const rows=campaignOfficers(s);
+  const rows=roster??campaignOfficers(s);
   for(const id of p.selected){const row=rows.find(r=>r.unit.id===id);if(!row)return '所选武将已离开';const error=pickerReason(s,row,p);if(error)return `${row.unit.name}：${error}`;}
  }
  if(p.step==='commanders'||p.step==='target'&&p.task==='expedition'){
@@ -175,12 +177,12 @@ export function commandMarkup(s,ui,mapMarkup){
  // At dispatch the city accepts outstanding wounded before loading the army.
  const departing=expedition&&p.step!=='commanders'?cityForce(town(rosterState,p.city),{units:chosen.map(({unit})=>unit.wounded?{...unit,wounded:0}:unit),leader:p.leader,advisor:p.advisor}):null;
  const preparedIds=p.task==='defense'?siegeDefenseCandidates(s,p.city).filter(o=>o.cityUnit||o.army).map(o=>o.unit.id):(c?.units||[]).filter(u=>!u.mission).map(u=>u.id);
- const missing=commandReadinessError(s,p),canAdvance=!missing,selectionStep=['unit-select','officers'].includes(p.step);
+ const missing=commandReadinessError(s,p,rows),canAdvance=!missing,selectionStep=['unit-select','officers'].includes(p.step);
  const footerStatus=`<span class="command-selection-status" id="command-readiness" role="status">${esc(missing||(selectionStep?`已选 ${p.selected.length}${p.step==='unit-select'?' / 10 队':' 人'}`:''))}</span>`;
  let body='';
  if(p.step==='commanders')body=commanderSetupMarkup(s,chosen.map(r=>r.unit),p,{city:p.city});
- if(p.step==='direction')body=`<div class="command-choices">${Object.entries(DIRECTIONS).map(([id,name])=>{const slots=domesticStaffing(s,p.city,id),people=s.campaign.domestic.assignments.filter(x=>x.cityId===p.city&&x.direction===id);return button('campaign-command-direction',`<b>${name} · ${slots.used} / ${slots.limit} 人</b><small>${people.length?people.map(x=>rows.find(r=>r.unit.id===x.officerId)?.unit.name).join('、'):'尚无负责人'}</small>`,`data-direction="${id}"`);}).join('')}</div>`;
- if(p.step==='officers')body=campaignRosterMarkup(s,ui,p);
+ if(p.step==='direction')body=`<div class="command-choices">${Object.entries(DIRECTIONS).map(([id,name])=>{const slots=domesticStaffing(s,p.city,id),people=s.campaign.domestic.assignments.filter(x=>x.cityId===p.city&&x.direction===id);return button('campaign-command-direction',`<b class="unit-facts"><span>${name}</span><span>${slots.used} / ${slots.limit} 人</span></b><small>${people.length?nameList(people.map(x=>rows.find(r=>r.unit.id===x.officerId)?.unit.name)):'尚无负责人'}</small>`,`data-direction="${id}"`);}).join('')}</div>`;
+ if(p.step==='officers')body=campaignRosterMarkup(s,ui,p,null,rows);
  if(p.step==='target'){
   const route=commandRoute(s,p),observed=intelligenceWorld(s),eligible=(p.task==='transfer'?observed.cities:mapNodes(observed)).filter(x=>p.task!=='transfer'||x.owner===playerFaction(s)),destination=town(observed,p.destination);
   body=`<div class="command-target-layout"><div class="command-map">${targetMapMarkup(mapMarkup,eligible.filter(x=>p.task==='march'||x.id!==p.city).map(x=>x.id),p.destination)}</div><aside><h3>${esc(c?.name)} → ${esc(destination?.name||'选择终点')}</h3><p>${chosen.length} 名武将</p>${p.destination&&!route?'<p role="alert">目的地不可达</p>':''}</aside></div>`;
@@ -201,8 +203,10 @@ export function commandMarkup(s,ui,mapMarkup){
    if(departing)body+=routeItineraryMarkup(rosterState,p,route,departing,ration);
    if(units.length)body+=decisionDetails('部队与属性',departing?armyDetailsMarkup(departing)+combatComparison(s,units,departing):unitReviewMarkup(units));
   }else if(p.task==='march'&&a){body+=`<p>${trip}</p>`+decisionFacts([['兵力',a.units.reduce((n,u)=>n+u.troops,0)],['携粮',Math.floor(a.supply)],['每日耗粮',dailyConsumption(s,a)],['无补给续航',supplyDuration(a.supply,dailyConsumption(s,a))]])+routeItineraryMarkup(s,p,route,a)+decisionDetails('军团详情',armyDetailsMarkup(a));}
-  else if(p.task==='transfer')body+=`<p>${chosen.length} 名武将 · ${chosen.map(r=>esc(r.unit.name)).join('、')}</p>`;
-  else body+=`<p>${chosen.map(r=>esc(r.unit.name)).join('、')} · ${esc(p.task==='domestic'?DIRECTIONS[p.direction]:p.task==='governor'?'太守':commandTitle(p))}</p>`;
+  else {
+   const label=p.task==='transfer'?'调任武将':p.task==='domestic'?DIRECTIONS[p.direction]:p.task==='governor'?'太守':commandTitle(p);
+   body+=`<div class="roster-group"><b>${esc(label)}</b>${rosterSummary(chosen.map(r=>r.unit.name))}</div>`;
+  }
   body+=routeDetail+'</div>';
  }
  if(p.step==='unit-review'){const ids=[...new Set([...preparedIds,...p.selected])].filter(id=>!p.disbandIds?.includes(id));body=unitManagementMarkup(ids.map(id=>rows.find(r=>r.unit.id===id)?.unit).filter(Boolean).map(u=>({...u,type:p.types[u.id]||u.type,equipment:p.equipment?.[u.id]||u.equipment})),{troopsValue:u=>p.troops?.[u.id]??u.troops,equipmentCity:c,editAction:'campaign-unit-edit',disbandAction:'campaign-unit-disband',newAction:'campaign-unit-new',workbench:p.workbench,types:Object.keys(TROOPS).filter(type=>canTrain(c,type)||TROOPS[type].category==='troop'&&c.units.some(u=>u.type===type)),troopsAttribute:'data-command-troops',troopsLabel:'拟编',troopsMax:u=>commandTroopLimit(s,c,p,rows,u.id)})+(p.selected.length||p.disbandIds?.length?formationSummary(s,p):'');}

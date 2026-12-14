@@ -2,22 +2,27 @@ import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {newCampaign,launchExpedition,serializeCampaign} from '../strategic-campaign.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4239',SANGO_ART:'off'},stdio:'pipe',windowsHide:true});
 let browser;
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000},hasTouch:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await mkdir('outputs/scouting-route-march-ui',{recursive:true});await page.goto('http://127.0.0.1:4239/#strategy');
- const fixture=await page.evaluate(async()=>{
-  const {newCampaign,launchExpedition}=await import('/strategic-campaign.mjs');const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),ids=c.units.slice(0,2).map(u=>u.id);
-  const error=launchExpedition(s,{kind:'expedition',cityId:c.id,officerIds:ids,leader:ids[0],advisor:ids[0],target:'chenliu',policy:'auto'});if(error)throw Error(error);
-  return {state:s,id:s.armies[0].id,target:'chenliu',targetName:s.cities.find(n=>n.id==='chenliu').name,via:'junction:atlas-qiao:xuchang'};
- });
- await importSaveFixture(page,fixture.state);
- await page.reload();await page.locator('.national-world').waitFor();assert.equal(await page.locator('.national-world .strategy-junction.node-junction').count(),fixture.state.junctions.filter(n=>n.kind==='junction').length);
- await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption('xuchang');await page.locator('[data-campaign-army="'+fixture.id+'"]').press('Enter');await page.locator('[data-action="map-object-manage"]').click();await page.locator('.strategy-actions [data-action="campaign-order"]').click();
+ await mkdir('outputs/scouting-route-march-ui',{recursive:true});
+ const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),ids=c.units.slice(0,2).map(u=>u.id);
+ const error=launchExpedition(s,{kind:'expedition',cityId:c.id,officerIds:ids,leader:ids[0],advisor:ids[0],target:'chenliu',policy:'auto'});if(error)throw Error(error);
+ const fixture={state:s,id:s.armies[0].id,target:'chenliu',targetName:s.cities.find(n=>n.id==='chenliu').name,via:'junction:atlas-qiao:xuchang'};
+ await page.addInitScript(raw=>{if(!sessionStorage.getItem('loadedMarch')){localStorage.setItem('sango-sovereign-v2',raw);sessionStorage.setItem('loadedMarch','1');}},serializeCampaign(s));
+ await page.goto('http://127.0.0.1:4239/#strategy');await page.locator('.national-world').waitFor();
+ // Offscreen nodes are detached. All junctions remain in the search index.
+ const places=await page.locator('#national-city-search option').evaluateAll(nodes=>nodes.map(n=>n.value));
+ for(const n of s.junctions)assert.ok(places.includes(n.id));
+ const openMarch=async()=>{
+  await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption('xuchang');
+  await page.locator('[data-campaign-army="'+fixture.id+'"]').press('Enter');await page.locator('[data-action="campaign-order"]').click();
+ };
+ await openMarch();
  await page.locator('[data-command-city="'+fixture.target+'"]').press('Enter');assert.equal(await page.locator('.map-point-menu').count(),0);assert.equal(await page.locator('#overlay-root .modal').count(),0);assert.equal(await page.locator('.strategy-road').count(),fixture.state.roads.length);
  const marker=page.locator('[data-command-city="'+fixture.target+'"]');assert.equal(await marker.getAttribute('aria-pressed'),'true');assert.match(await page.locator('.command-target-layout > aside').innerText(),new RegExp(fixture.targetName));
  const point=selector=>page.locator(selector).evaluate(el=>{const m=el.getScreenCTM();return {x:m.e,y:m.f};});
@@ -27,7 +32,7 @@ try{
  await page.locator('[data-action="route-reset"]').click();assert.equal(await page.locator('.route-handle.pinned').count(),0);await drag();await page.locator('[data-action="campaign-command-next"]').click();assert.match(await page.locator('.command-decree').innerText(),new RegExp(fixture.targetName));
  await page.locator('[data-action="campaign-pick-confirm"]').click();
  const saved=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));assert.equal(saved.armies.find(a=>a.id===fixture.id).target,fixture.target);assert.ok(saved.armies.find(a=>a.id===fixture.id).route.includes(fixture.via));
- await page.reload();await page.locator('.national-world').waitFor();await page.setViewportSize({width:390,height:844});await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption('xuchang');await page.locator('[data-campaign-army="'+fixture.id+'"]').press('Enter');await page.locator('[data-action="map-object-manage"]').click();await page.locator('.strategy-actions [data-action="campaign-order"]').click();await page.locator('[data-command-city="'+fixture.target+'"]').press('Enter');
+ await page.reload();await page.locator('.national-world').waitFor();await page.setViewportSize({width:390,height:844});await openMarch();await page.locator('[data-command-city="'+fixture.target+'"]').press('Enter');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
  const touch=await page.context().newCDPSession(page),h=await point('[data-route-handle="0.5"]'),to=await point(`[data-command-city="${fixture.via}"]`);
  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:h.x,y:h.y,id:1}]});
@@ -36,7 +41,7 @@ try{
  await page.screenshot({path:'outputs/scouting-route-march-ui/target-mobile.png',fullPage:true});await page.locator('[data-action="campaign-command-cancel"]').click();assert.equal(await page.locator('.map-command-screen').count(),0);
  await page.setViewportSize({width:1440,height:1000});await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption('xuchang');
  const beforeDeparture=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
- await page.locator('[data-action="map-city-commands"][data-group="military"]').click();await page.locator('.city-command-grid [data-task="expedition"]').click();await page.locator('[data-action="campaign-command-next"]').click();
+ await page.locator('[data-action="map-city-commands"][data-group="military"]').click();await page.locator('.city-command-grid [data-task="expedition"]').click();
  await page.locator('[data-command-army-unit]').first().check();await page.locator('[data-action="campaign-command-next"]').click();await page.locator('[data-action="campaign-command-next"]').click();
  assert.equal(await page.locator('.map-command-screen').count(),1);
  await page.locator('[data-command-city="'+fixture.target+'"]').press('Enter');await drag();assert.equal(await page.locator('.route-handle.pinned').count(),1);

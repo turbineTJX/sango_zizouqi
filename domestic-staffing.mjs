@@ -1,6 +1,28 @@
 import {DOMESTIC_STAFFING_RULES as RULES,DOMESTIC_DIRECTIONS} from './data/design/domestic-actions.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
 
+// No focus record means manual management. Local preferences never replace the
+// faction-wide tie-break order or confer military command or spending authority.
+export const CITY_FOCUS=Object.freeze({
+ manual:'手动委任',balanced:'均衡发展',commerce:'重视商业',agriculture:'重视农业',
+ military:'重视军事',technology:'重视技术',talent:'重视人才'
+});
+export const cityFocus=c=>c?.domestic?.focus?.mode??'manual';
+export function focusDirections(mode){
+ return mode==='military'?['military','martial']:Object.hasOwn(DOMESTIC_DIRECTIONS,mode)?[mode]:[];
+}
+export function cityPriority(c,order){
+ const first=focusDirections(cityFocus(c));
+ return first.length?[...first,...order.filter(d=>!first.includes(d))]:order;
+}
+export function validCityFocus(c,officers){
+ const f=c.domestic.focus;
+ return f===undefined||!!f&&c.owner!=='neutral'&&typeof f.mode==='string'&&f.mode!=='manual'&&Object.hasOwn(CITY_FOCUS,f.mode)
+  &&Array.isArray(f.excluded)&&new Set(f.excluded).size===f.excluded.length&&f.excluded.every(id=>typeof id==='string'&&Object.hasOwn(officers,id));
+}
+export const manualDirection=(s,cityId,direction)=>s.campaign.domestic.assignments.some(a=>a.cityId===cityId&&a.direction===direction&&!a.automatic)
+ ||s.campaign.domestic.orders.some(q=>q.kind==='assign'&&q.cityId===cityId&&q.direction===direction);
+
 // Expansion is permanent municipal organization. Damage, a blocked road or the
 // loss of an external facility never removes an already unlocked appointment.
 export function domesticStaffingBonuses(c){

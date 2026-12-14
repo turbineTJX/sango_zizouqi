@@ -24,7 +24,7 @@ test('ordinary picker, formation and comparison views render without a strategic
  p.step='formation';assert.match(scenarioSetupMarkup(p).body,/command-formation/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role|data-scenario-first|combat-page/);
  p.step='unit-review';assert.match(scenarioSetupMarkup(p).body,/unit-muster/);assert.match(scenarioSetupMarkup(p).body,/data-scenario-troops/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role|combat-page/);
  p.step='unit-select';assert.match(scenarioSetupMarkup(p).body,/友好度/);
- p.step='commanders';assert.match(scenarioSetupMarkup(p).body,/data-scenario-role/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role="deputy"|友好度|data-scenario-formation|data-scenario-first/);
+ p.step='commanders';assert.equal((scenarioSetupMarkup(p).body.match(/class="bond-panel"/g)||[]).length,1);assert.match(scenarioSetupMarkup(p).body,/data-scenario-role/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/data-scenario-role="deputy"|友好度|data-scenario-formation|data-scenario-first/);
 });
 test('historical setup preserves scenario resources, enemy, learning and deterministic continuation',()=>{
  const s=createScenario('history-guandu'),before=JSON.stringify(s),p=newBattleSetup(s,s.armies[0].id),id=p.selected[0];
@@ -77,6 +77,6 @@ test('single-unit editor chooses one commander and adds only on unit confirmatio
 });
 
 test('custom unit management exposes disband and finite reserves, preset participants stay fixed',()=>{
- const p=newScenarioSetup(defaultCustomBattle(),'ownTeam');assert.match(scenarioSetupMarkup(p).body,/总预备兵 30,000 人/);assert.match(scenarioSetupMarkup(p).body,/可用 27,000 人/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/预备兵：inf/);assert.match(scenarioSetupMarkup(p).body,/scenario-unit-disband/);
+ const p=newScenarioSetup(defaultCustomBattle(),'ownTeam');assert.match(scenarioSetupMarkup(p).body,/总预备兵<\/dt><dd><strong>30,000<\/strong> 人/);assert.match(scenarioSetupMarkup(p).body,/可用<\/dt><dd><strong>27,000<\/strong> 人/);assert.doesNotMatch(scenarioSetupMarkup(p).body,/预备兵：inf/);assert.match(scenarioSetupMarkup(p).body,/scenario-unit-disband/);
  const s=createScenario('custom-battle'),locked=newBattleSetup(s,s.armies[0].id);assert.doesNotMatch(scenarioSetupMarkup(locked).body,/scenario-unit-disband/);
 });

@@ -15,14 +15,14 @@ function namedFootprint(site,view,scale){
 
 // National navigation uses public geography and the current selection only.
 // Suppress crowded symbols rather than moving them away from their real node.
-export function layoutOverviewSites(sites,{view,scale,selectedId,limit=28}){
+export function layoutOverviewSites(sites,{view,scale,selectedId,limit=28,occluders=[]}){
  const ordered=sites.filter(s=>s.kind!=='junction'&&(s.primary||s.id===selectedId||s.targetSelected)&&s.x>=view.x&&s.x<=view.x+view.width&&s.y>=view.y&&s.y<=view.y+view.height)
   .sort((a,b)=>Number(!!(b.id===selectedId||b.targetSelected))-Number(!!(a.id===selectedId||a.targetSelected))||a.id.localeCompare(b.id));
  const placed=new Map();
  for(const site of ordered){
   if(placed.size>=limit&&site.id!==selectedId&&!site.targetSelected)continue;
   const r=namedFootprint(site,view,scale);
-  if(site.id!==selectedId&&!site.targetSelected&&[...placed.values()].some(p=>overlaps(r,p,9*scale)))continue;
+  if(site.id!==selectedId&&!site.targetSelected&&([...placed.values()].some(p=>overlaps(r,p,9*scale))||occluders.some(p=>overlaps(r,p,2*scale))))continue;
   placed.set(site.id,r);
  }
  return placed;

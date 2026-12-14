@@ -4,6 +4,8 @@ import {STRATAGEMS as AREA_DESIGNS} from '../stratagems.mjs';
 import {appointBattleTestCommander} from './helpers/commanders.mjs';
 import {learnFixtureTactics,syncFixtureLearning} from './helpers/learn-tactics.mjs';
 import {primeTactic} from './helpers/prime-tactic.mjs';
+import {battleTacticConditions} from '../battle-info.mjs';
+import {readyTactic} from '../tactics.mjs';
 import {learnedTacticIds} from '../tactic-learning.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,6 +24,59 @@ function complete(b,a) {
   assert.equal(a.skillCasts,before+1);
   for(let i=0;i<20&&(a.tacticAim||a.movementAim);i++)stepBattle(b);
 }
+
+test('Zhang Liao can spend his one charge early only on an accessible bow from the flank',()=>{
+ const {b,u,target,rear}=currentBattle('terror','cavalry');
+ primeTactic(u,'terror');u.intent=0;
+ Object.assign(rear,{x:5,y:3});Object.assign(target,{x:10,y:5});
+ const s=TACTICS_BOOK.terror;
+ u.deploymentBehavior.flank=null;
+ assert.equal(readyTactic(b,u,1),null);
+ u.deploymentBehavior.flank='upper';
+ Object.assign(target,{x:4,y:2});
+ assert.equal(readyTactic(b,u,1),null);
+ target.x=10;target.y=5;
+ assert.equal(readyTactic(b,u,1)?.target,rear);
+ assert.ok(!battleTacticConditions(b,u,s).some(reason=>reason.includes('战意不足')));
+ stepBattle(b);
+ assert.equal(u.tacticCasts.terror,1);
+ assert.ok(b.effects.some(e=>e.from===u.id&&e.outcome?.some(t=>t.id===rear.id&&t.changes.includes('侧翼破阵'))));
+ assert.ok(battleTacticConditions(b,u,s).includes('本场次数已用尽'));
+});
+
+test('Zhang Liao gains flank damage only from a local troop advantage',()=>{
+ function strike(troops,flank){
+   const {b,u,target,rear}=currentBattle('terror','cavalry');
+   primeTactic(u,'terror');u.intent=100;u.hp=troops;u.maxHp=troops;
+   u.deploymentBehavior.flank=flank;
+   Object.assign(rear,{x:5,y:3});Object.assign(target,{x:10,y:5});
+   stepBattle(b);
+   const hit=b.effects.find(e=>e.from===u.id&&e.to===rear.id&&e.label==='八百破阵'&&e.damage>0);
+   assert.ok(hit);
+   return hit.damage;
+ }
+ assert.equal(strike(3000,'upper'),strike(3000,null));
+ assert.ok(strike(4500,'upper')>1.5*strike(4500,null));
+ assert.ok(strike(6000,'upper')>strike(6000,null));
+});
+
+test('Zhang Fei checks the locked fan again at impact before taking the stronger ward',()=>{
+ for(const dodge of [false,true]){
+   const {b,u,target,rear}=currentBattle('unique-person-433','spear');
+   const id='unique-person-433',s=TACTICS_BOOK[id];
+   primeTactic(u,id);u.intent=25;
+   Object.assign(rear,{x:10,y:3});
+   assert.equal(readyTactic(b,u,1),null);
+   Object.assign(rear,{x:5,y:2});setStatus(b,rear,'root',8);setStatus(b,target,'root',8);
+   assert.equal(readyTactic(b,u,1)?.skill,s);
+   stepBattle(b);assert.equal(u.tacticAim?.skillId,id);
+   if(dodge)Object.assign(rear,{x:10,y:3});
+   stepBattle(b);
+   assert.equal(u.statuses.ward.percent,dodge?s.selfWard:s.holdLine.ward);
+   assert.equal(b.effects.some(e=>e.from===u.id&&e.outcome?.some(t=>t.id===u.id&&t.changes.includes('当先拒敌'))),!dodge);
+   assert.equal(u.tacticCasts[id],1);
+ }
+});
 
 test('unlearned units have no tactics and each learned slot belongs to the current troop or owner',()=>{
  for(const type of Object.keys(TROOP_TACTICS))assert.deepEqual(unitTactics({id:'ordinary-test',type}),[]);

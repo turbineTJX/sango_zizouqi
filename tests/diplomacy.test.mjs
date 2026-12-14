@@ -7,7 +7,7 @@ import {assignDiplomat,dismissDiplomat,setDiplomaticGoal,diplomaticOfficerCandid
 import {factionsHostile} from '../diplomacy-relations.mjs';
 import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
 import {cityStaffStatus} from '../domestic-feedback.mjs';
-import {diplomacyMarkup} from '../diplomacy-view.mjs';
+import {diplomacyMarkup,diplomaticPlanPreview} from '../diplomacy-view.mjs';
 
 const fresh=()=>{const s=newCampaign(281,'guandu-200');fundCities(s,9000);for(const pair of Object.keys(s.campaign.diplomacy.wars))if(pair.split(':').includes('cao'))s.campaign.diplomacy.relations[pair]=90;return s;};
 // Isolate logistics from new military offensives. Diplomacy AI, economics,
@@ -20,6 +20,17 @@ function appoint(s,goal='buyGrain',direction='commerce'){
  assert.equal(setDiplomaticGoal(s,goal),null);const rows=diplomaticOfficerCandidates(s,'cao',direction),o=rows.find(o=>!o.work)||rows[0];assert.ok(o);assert.equal(assignDiplomat(s,o.unit.id,direction,{choice:'now'}).error,undefined);return o;
 }
 function waitFor(s,predicate,limit=90){for(let i=0;i<limit&&!predicate();i++)nextDay(s);assert.ok(predicate(),'expected diplomacy state within real travel/work time '+JSON.stringify(s.campaign.diplomacy.contracts.filter(p=>p.factions.includes('cao')).map(p=>({id:p.id,status:p.status,failure:p.failure,clauses:p.clauses.map(c=>({kind:c.kind,status:c.status,delivered:c.delivered,carrierId:c.carrierId})),escrow:p.escrow}))).slice(0,1800));}
+
+test('goal preview shows the matching assignment and the same threshold as saving without mutating policy',()=>{
+ const s=fresh();s.campaign.diplomacy.relations['cao:sunce']=29;
+ const before=serializeCampaign(s);
+ const preview=diplomaticPlanPreview(s,'buyGrain','sunce');
+ assert.ok(preview.changed);assert.equal(preview.direction,'commerce');assert.ok(preview.error);
+ assert.equal(preview.error,setDiplomaticGoal(s,'buyGrain','sunce'));
+ assert.equal(diplomaticPlanPreview(s,'peace','sunce').direction,'negotiation');
+ assert.equal(diplomaticPlanPreview(s,'friendship','sunce').direction,'friendship');
+ assert.equal(serializeCampaign(s),before);
+});
 
 test('direction appointment excludes actual idle staff and browsing does not mutate simulation',()=>{
  const s=fresh(),o=appoint(s);assert.ok(!cityStaffStatus(s,s.cities.find(c=>c.id===o.location)).idle.some(p=>p.unit.id===o.unit.id));const before=serializeCampaign(s);assert.match(diplomacyMarkup(s),/data-action="diplomacy-goal"/);assert.equal(serializeCampaign(s),before);assert.ok(diplomaticCandidates(s,s.campaign.diplomacy.assignments[0]).length);
@@ -113,7 +124,20 @@ test('AI uses real candidates and ruler valuation, never supplies player approva
  // Give autonomous sellers a real customer need; forming troops is no longer
  // an artificial grain sink that can create it in an otherwise stocked city.
  lordCity(s,'cao').grain=2000;s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));
- nextDay(s);assert.ok(s.campaign.diplomacy.assignments.some(a=>a.faction!=='cao'));waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.factions.includes('cao')),100);const p=s.campaign.diplomacy.proposals.find(p=>p.status==='pending'&&p.factions.includes('cao'));assert.equal(p.approvals.cao,undefined);const f=p.factions.find(f=>f!=='cao'),bad=structuredClone(p);bad.clauses=[{id:1,kind:'gold',from:f,to:'cao',amount:50000}];assert.equal(evaluateDiplomaticProposal(s,bad,f).approve,false);assert.match(diplomacyMarkup(s),/待批准/);
+ nextDay(s);assert.ok(s.campaign.diplomacy.assignments.some(a=>a.faction!=='cao'));waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.factions.includes('cao')),100);const p=s.campaign.diplomacy.proposals.find(p=>p.status==='pending'&&p.factions.includes('cao'));assert.equal(p.approvals.cao,undefined);const f=p.factions.find(f=>f!=='cao'),bad=structuredClone(p);bad.clauses=[{id:1,kind:'gold',from:f,to:'cao',amount:50000}];assert.equal(evaluateDiplomaticProposal(s,bad,f).approve,false);const approval=new RegExp(`data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}"`);
+ assert.match(diplomacyMarkup(s),approval);
+ if(s.campaign.phase!=='planning')assert.match(approveDiplomaticProposal(s,p.id,p.version),/旬初筹划/);
+ waitFor(s,()=>s.campaign.phase==='planning');
+ assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);
+ assert.equal(p.status,'pending');
+ const before=serializeCampaign(s),waiting=diplomacyMarkup(s);
+ assert.doesNotMatch(waiting,approval);
+ assert.match(waiting,new RegExp(`class="diplomatic-waiting"[\\s\\S]*?data-diplomatic-proposal="${p.id}"`));
+ assert.doesNotMatch(waiting,/方案已失效/);
+ assert.equal(serializeCampaign(s),before);
+ assert.equal(decideDiplomaticProposal(s,p.id,'renegotiate'),null);
+ assert.equal(p.approvals.cao,undefined);
+ assert.ok(['negotiating','outbound'].includes(p.status));
 });
 test('ruler move or exhausted inventory stops signing an already approved version',()=>{
  const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.phase==='planning'&&s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id);assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.equal(approveDiplomaticProposal(s,p.id,p.version,{faction:p.factions.find(f=>f!=='cao'),automatic:true}),null);fundCities(s,500);nextDay(s);assert.equal(p.status,'cancelled');assert.equal(s.campaign.diplomacy.contracts.some(c=>c.id===p.id),false);assert.match(p.failure||s.campaign.activity.nodes.findLast(n=>n.result.proposalId===p.id&&n.phase==='failed').text,/不足/);

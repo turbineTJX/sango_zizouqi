@@ -89,6 +89,42 @@ export function drawProjectile(fx,point,kind,cell,color,light,phase=0){
  c.restore();
 }
 
+// A brief crescent opens in the direction of the recorded hit. The
+// ballistic flecks are sampled from the same clock as the model flinch.
+function contact(c,e,from,hit,cell,kind,q,opacity){
+ const emphatic=!!(e.cinematic||e.critical||kind==='charge'),fire=kind==='fire';
+ const direction=hit.x>=from.x?1:-1,seed=(e.x||0)*31+(e.y||0)*13+(e.tick||0);
+ const size=cell*(emphatic?.76:.53),duration=kind==='volley'?.36:.54;
+ const u=clamp(q/duration),a=opacity*(1-u),angle=Math.atan2(hit.y-from.y,Math.abs(hit.x-from.x))*.34;
+ c.save();c.translate(hit.x,hit.y);c.scale(direction,1);
+ if(!fire&&kind!=='volley'&&u<1){
+  c.save();c.rotate(angle+(seed%2?.18:-.1));
+  const s=size*(.65+.55*(1-(1-u)**3));
+  c.translate(size*(u*.12-.035),0);
+  for(let i=0;i<2;i++){
+   const width=(i?.038:.104)*(1-u*.7);
+   c.fillStyle=i?'#fff7d5':emphatic?'#e79838':'#c4d5db';c.globalAlpha=a*(i?1:.58);
+   c.beginPath();c.moveTo(-s*.53,-s*.51);
+   c.quadraticCurveTo(-s*.14,s*(.08-width),s*.56,s*.245);
+   c.quadraticCurveTo(-s*.18,s*(.13+width),-s*.53,-s*.51);c.fill();
+  }
+  c.restore();
+ }
+ const count=emphatic?10:kind==='volley'?4:6;
+ for(let j=0;j<count;j++){
+  const t=clamp(q*(1.16+(j%3)*.29)),air=t*(1-.32*t);
+  const phase=seed+j*17.83,vx=Math.sin(phase)*.78+.28,vy=-.28-Math.abs(Math.cos(phase))*.91;
+  const x=size*vx*air,y=size*(vy*air+.85*t*t);
+  const trail=Math.atan2(vy*(1-.64*t)+1.7*t,vx*(1-.64*t));
+  streak(c,x,y,trail,size*(.035+.11*(1-t)),j%3===0?'#ffd285':fire?'#ff873d':'#fff5ce',opacity*(1-t),emphatic?1.8:1.25);
+ }
+ if(!fire&&kind!=='volley')for(let i=0;i<4;i++){
+  const t=clamp(q*1.3),x=(i-1.35)*size*(.05+.23*t),y=size*(.24-t*(.09+.03*(i%2)));
+  ellipse(c,x,y,size*(.03+.12*t),size*(.02+.055*t),i%2?'#c7aa77':'#ead4a4',opacity*(1-t)*.4,1,-.1,0,TAU,true);
+ }
+ c.restore();
+}
+
 export function drawCastSource(fx,e,progress,from,cell){
  const f=castFrame(progress);if(f.p>=.52||fx.reduced)return;
  const [color]=castPalette(e),anchors=troopBodyAnchors(fx,e.from,from,cell,e.troop);
@@ -117,23 +153,30 @@ export function drawCastTarget(fx,e,progress,from,to,cell){
  const q=f.impact,fade=f.fade*(1-q),failed=e.resolution&&!e.resolution.success||/免疫|未命中|未生效|无效|未触发|未成功/.test(e.text||'');
  const anchors=troopBodyAnchors(fx,e.to,to,cell);
  if(failed){for(const b of anchors.slice(0,2))streak(c,b.x,b.y-b.size*.4,-.7,b.size*.12,color,fade*.35,1);c.restore();return;}
+ const full=!fx.reduced&&fx.mode!=='clear';
+ if(full&&(e.damage>0||e.shieldAbsorbed>0)&&['fire','strike','charge','volley'].includes(kind))
+  contact(c,e,from,hit,cell,kind,q,fade);
  if(['heal','support','shield','control'].includes(kind)){
-  for(const b of anchors){
+  for(const [i,b] of anchors.entries()){
    const x=b.x+b.size*.12,y=b.y-b.size*(.3+(fx.reduced?0:q*.2));
    streak(c,x,y,kind==='control'?.6:-1.15,b.size*.13,color,fade*.45,1.4);
+   if(full&&i<5){
+    const t=clamp(q*1.3-i*.045),rise=Math.sin(t*Math.PI);
+    diamond(c,x+b.size*.14*Math.sin(t*4+i),y-b.size*.5*t,b.size*(.035+.06*rise),light,fade*rise*.95,t*.5);
+   }
   }
  }else if(kind==='fire'){
   for(const b of anchors.slice(0,4)){
-   const x=b.x,y=b.y,h=b.size*.4*Math.sin(q*Math.PI);
+   const x=b.x,y=b.y,h=b.size*(full?.77:.4)*Math.sin(q*Math.PI);
    c.globalAlpha=fade*.55;c.fillStyle=color;c.beginPath();c.moveTo(x-b.size*.08,y);c.quadraticCurveTo(x-b.size*.14,y-h*.5,x,y-h);c.quadraticCurveTo(x+b.size*.16,y-h*.3,x+b.size*.08,y);c.fill();
   }
  }else{
   if(kind==='volley')for(const b of anchors.slice(0,3))streak(c,b.x,b.y,-1.1,b.size*.25,'#c8bea2',fade,1.5);
-  else{
+  else if(!full){
    const x=hit.x,y=hit.y;c.globalAlpha=fade;c.strokeStyle=light;c.lineWidth=2;
    c.beginPath();c.moveTo(x-cell*.15,y-cell*.15);c.quadraticCurveTo(x+cell*.02,y-cell*.04,x+cell*.17,y+cell*.1);c.stroke();
   }
-  if(q<.32&&!fx.reduced)fx.particles(hit.x,hit.y,clamp(q*3),light,(e.x||0)+(e.y||0),e.cinematic?4:2,cell*.24);
+  // No second generic burst. Each recorded contact owns its local flecks.
  }
  c.restore();
 }

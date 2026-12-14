@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 245,
-  "referenceHash": "d5748d946ca0db51f598cbe8a059d8a72d3e84bf16915ee6104f8f15d73ec67d",
+  "screenshots": 246,
+  "referenceHash": "b0674fe1ba2e612c6009068965149c9af28f0ff36bd91451dcf0cf59f9773554",
   "items": [
     {
       "id": "action-85",
@@ -17,6 +17,15 @@
       ]
     },
     {
+      "id": "action-86",
+      "name": "全 AI 观察",
+      "screenshots": [
+        "scenarios",
+        "observer-faction",
+        "observer-map"
+      ]
+    },
+    {
       "id": "action-113",
       "name": "四兵种布阵试玩",
       "screenshots": [
@@ -24,15 +33,6 @@
         "trial-crossings",
         "trial-contact",
         "trial-compare"
-      ]
-    },
-    {
-      "id": "action-86",
-      "name": "全 AI 观察",
-      "screenshots": [
-        "scenarios",
-        "observer-faction",
-        "observer-map"
       ]
     },
     {
@@ -140,7 +140,8 @@
       "id": "action-2",
       "name": "查找空闲人员",
       "screenshots": [
-        "city-directory"
+        "city-directory",
+        "city-idle-officers"
       ]
     },
     {

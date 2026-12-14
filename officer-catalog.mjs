@@ -3,6 +3,7 @@ import {emptyOfficerLibrary,validateOfficerLibrary,customOfficerId} from './offi
 import {OFFICER_SOURCE} from './data/officers.mjs';
 import {OFFICER_PROFILE_OVERRIDES} from './data/officer-profile-overrides.mjs';
 import {FAMOUS_OFFICERS} from './famous-officers.mjs';
+import {RANDOM_OFFICER_TEMPLATES} from './data/design/random-officers.mjs';
 export {PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './data/officer-traits.mjs';
 // Keep existing save IDs. Source IDs, not names, identify homonymous officers.
 export const LEGACY_SOURCE_IDS={cao:344,dun:86,liao:440,chu:145,jia:64,yu:260,yuanxia:79,jin:7,shao:19,yan:124,wen:546,he:412,ju:354,tian:476,gao:192};
@@ -17,6 +18,8 @@ const sourceRowsById=Object.fromEntries(profileRows.map(row=>[sourceKey(row.kind
 export const BASE_OFFICER_CATALOG=Object.values(OFFICER_DESIGNS).map(u=>({...structuredClone(u),source:sourceRowsById[u.id]?.source,profileSource:sourceRowsById[u.id]?.profileSource}));
 export const OFFICER_CATALOG=[...BASE_OFFICER_CATALOG];
 export const OFFICER_BY_ID=Object.fromEntries(OFFICER_CATALOG.map(u=>[u.id,u]));
+// Abilities follow the active library snapshot. Never consult editor drafts or storage here.
+export const officerTemplate=id=>RANDOM_OFFICER_TEMPLATES[OFFICER_BY_ID[id]?.randomProfile?.template];
 let activeLibrary=emptyOfficerLibrary(),activeKey=JSON.stringify(activeLibrary);
 export let officerCatalogRevision=0;
 export const currentOfficerLibrary=()=>structuredClone(activeLibrary);

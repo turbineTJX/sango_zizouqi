@@ -5,17 +5,17 @@ import {resolve} from 'node:path';
 // One mapping per maintained workflow. Screens may be shared when actions use
 // the same page; the manual keeps only the player's steps, not design prose.
 const mapping=`
-打开城市命令|map city-menu city-detail|左键点己方城市 → 信息卡片 → 查看现役兵、预备兵、伤兵、城防耐久及金粮 → 选择委任、军事、人事等入口|城防耐久显示当前值／上限，伤兵为0也保留；完整详情使用同一兵员统计。城市、府和军团共用点选卡片，换选替换、空白或 Esc 收起。
-查找空闲人员|city-directory
+打开城市命令|map city-menu city-detail|在大地图上点己方城市，点到建筑或工地也会选中本城 → 信息卡片 → 查看现役兵、预备兵、伤兵、城防耐久及金粮 → 选择委任、军事、人事等入口|城防耐久显示当前值／上限，伤兵为0也保留；完整详情使用同一兵员统计。城市、府和军团共用点选卡片，换选替换、空白或 Esc 收起。
+查找空闲人员|city-directory city-idle-officers
 查找军团或战线|army-card army-detail army-units army-menu battle-history|地图点军团或本势力军团列表 → 信息卡片与当前粮道 → 驻守、变更目的地、详情或管理；战线列表 → 选择战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
 查阅人物与部队|personnel personnel-abilities personnel-aptitudes personnel-bonds personnel-tactics personnel-stratagems officer officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes
 查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
-委任内政负责人|domestic domestic-landscape direction appointment appointment-selected technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较本城人选 → 选择并确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|技术方向使用智力。进阶科技需要同城两名真实技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
+委任内政负责人|domestic domestic-landscape direction appointment appointment-selected technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较本城人选 → 选择并确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
 改任内政方向|direction appointment timing
 解除内政|direction-assigned timing
-任命或更换太守|governor-entry governor governor-assigned|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较政治、任职特性与当前事务 → 选择一名本城合法武将 → 确认|任命不会自动开启太守审批；更换人选会收回原审批委托。选人页可点“指引”或按 F1 查看操作。
+任命或更换太守|governor-entry governor governor-assigned|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较政治、任职特性与当前事务 → 选择一名本城可任职的武将 → 确认|任命不会自动开启太守审批；更换人选会收回原审批委托。选人页可点“指引”或按 F1 查看操作。
 解除太守|governor-assigned governor-removed|点击己方城市 → 详情 → 管理 → 展开太守 → 解除|解除任命同时收回该城太守审批委托；不解除其他内政职务。
 调整全势力内政优先级|affairs|内政 → 委任优先级 → 方向右侧上移或下移|每次调整即保存本势力顺序；关闭不回滚；首位不能上移，末位不能下移。
 补齐全势力委任|affairs|内政 → 查看委任优先级 → 表头统一委任|按当前优先级使用真实合法人选，反馈实际补齐数量。
@@ -35,8 +35,8 @@ const mapping=`
 从现有部队出征|expedition-select expedition-roles expedition-route expedition-review expedition-long-route expedition-landscape||核对拟携粮、每日耗粮、无补给续航、预计行程和可用守军。远征时查看去程与原路往返的粮需。陈留至汝南去程预计可供，若立即原路返回，现有粮仓和粮道预计不足。守军只计留城且主将在场的现役兵。确认立即出发会中止可解除的旧工作，外出人员须先返城。
 出征前临时编制|expedition-select troop-list troop-edit expedition-select|出征选队 → 编制 → 新增或调整部队 → 返回选队 → 任命并选路 → 下令
 移除已选部队|expedition-select expedition-landscape|已选部队条 → 点目标队的“×”|只取消本次选择，不解散部队。
-讨伐贼寨|bandit bandit-expedition expedition-roles expedition-review|已发现贼寨 → 查看武将与通用头像 → 选择派出城 → 选队与任命 → 核阅路线 → 下令
-增援与护路|expedition-select expedition-route march-route|选来源城或军团 → 出征或调动 → 选实际战场或道路节点 → 核阅下令|部队实际抵达后才参加增援或驻守。
+讨伐贼寨|bandit bandit-expedition expedition-roles expedition-review|已发现贼寨 → 查看武将与通用头像 → 选择派出城 → 选队与任命 → 核对路线 → 下令
+增援与护路|expedition-select expedition-route march-route|选来源城或军团 → 出征或调动 → 选战场或道路节点 → 确认军令|部队抵达后才参加增援或驻守。
 下达调动或改令|army-card march-route march-review
 返城或驻守节点|march-route march-review
 重置行军路线|march-route
@@ -48,7 +48,7 @@ const mapping=`
 纯人员调任|light-transfer-person light-transfer-target transfer-empty-review|来源城市 → 人事、调任 → 选择空身人员 → 地图选友城 → 物资留零 → 核阅下令|须未携带现役、伤兵与物资；武将已编制的部队会随行，此时属于运输队。
 携兵或携物资运输|transfer-person transport transport-review transport-running transport-detail transport-detail-landscape transport-landscape|来源城市 → 人事、调任 → 选人并核对随行部队 → 地图选友城 → 填金、粮、预备兵 → 核对预计抵达 → 下令 → 地图点运输队查看进度|运兵、运物资与混载同速，统一为常行步兵军团基准的1.5倍；沿实际道路逐段移动，每天至多完成一段。途中遇敌损失随行部队和物资。到城后先卸能入库的货物；粮仓满时，点运输队可查看等候地点与车上余粮。腾出仓位后继续卸粮。
 接力运输|transport-options transport-relay transport-review||具备转漕特性时可设置一个己方接力城；抵达后检查再继续，同样使用统一运输速度。
-分批运粮|transport-cycles|调任选一名往返运粮人员 → 选择目标和粮数 → 运输选项 → 选择批次 → 核阅下令|须具备漕运特性且无现役、伤兵；运粮与空车返程同速。每批从来源城实际库存装粮，库存不足、城池失守或道路不安全时停止继续装运。
+分批运粮|transport-cycles|调任选一名往返运粮人员 → 选择目标和粮数 → 运输选项 → 选择批次 → 确认军令|须具备漕运特性且无现役、伤兵；运粮与空车返程同速。每批从来源城库存装粮，库存不足、城池失守或道路不安全时停止继续装运。
 立即执行|timing
 完成后执行|timing waiting
 返回修改|timing

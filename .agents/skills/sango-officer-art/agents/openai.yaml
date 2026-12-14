@@ -1,4 +1,4 @@
 interface:
   display_name: "三国武将素材生产"
-  short_description: "按三国志11原头像制作站立、办事、指挥三母图，自动接续并复用裁剪"
-  default_prompt: "使用 $sango-officer-art 按已保存进度继续下一批武将：以本人三国志11原头像制作站立母图，再据此制作办事和指挥动作，审阅后接入游戏，跳过已完成素材。"
+  short_description: "云端续做、审核与返修武将三母图，整批通过后一次回传成品"
+  default_prompt: "使用 $sango-officer-art 在独立的 Codex 云端会话按进度续做武将三母图，跳过已通过项。云端完成审核和返修，中途只传文字，全部通过后一次性私下回传轻量成品包。本地 Codex 只制定验收标准和验收成品。"

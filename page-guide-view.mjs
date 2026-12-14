@@ -108,7 +108,7 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
    let button=host?.querySelector('[data-guide-current]');
    if(!id){button?.remove();continue;}
    if(!host)continue;
-   if(!button){button=doc.createElement('button');button.type='button';button.className='page-guide-trigger';button.dataset.guideAction='open';button.dataset.guideCurrent='';if(host.matches('.world-toolbar')){button.classList.add('toolbar-icon-button');button.innerHTML=icon('help');}else button.textContent='指引';host.insertBefore(button,host.querySelector('.close-button'));}
+   if(!button){button=doc.createElement('button');button.type='button';button.className='page-guide-trigger';button.dataset.guideAction='open';button.dataset.guideCurrent='';if(host.matches('.world-toolbar,.mode-lobby .lobby-nav,.modal-header')){button.classList.add('toolbar-icon-button');button.innerHTML=icon('help');}else button.textContent='指引';host.insertBefore(button,host.querySelector('.close-button'));}
    button.dataset.guideId=id;button.setAttribute('aria-label','查看'+PAGE_GUIDES[id].title+'指引');button.title='查看'+PAGE_GUIDES[id].title+'指引';
   }
   if(active){
@@ -163,7 +163,7 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
  doc.addEventListener('keydown',keydown,true);
  return {
   get isOpen(){return !!active;},preferences,schedule,open:show,close,
-  settingsMarkup(){return `<section class="page-guide-settings"><div><b>页面指引</b></div><div><button data-guide-action="toggle" aria-pressed="${preferences.enabled}">自动提示：${preferences.enabled?'开启':'关闭'}</button><button data-guide-action="reset">重置指引</button><button data-guide-action="catalogue">全部指引</button>${openManual?'<button data-guide-action="manual">操作手册</button>':''}</div></section>`;},
+  settingsMarkup(){return `<section class="page-guide-settings"><div><b>页面指引</b></div><div><button data-guide-action="toggle" aria-label="自动提示" aria-pressed="${preferences.enabled}">${preferences.enabled?'关闭自动提示':'开启自动提示'}</button><button data-guide-action="reset">清除已读记录</button><button data-guide-action="catalogue">全部指引</button>${openManual?'<button data-guide-action="manual">操作手册</button>':''}</div></section>`;},
   destroy(){close();doc.removeEventListener('click',click,true);doc.removeEventListener('keydown',keydown,true);}
  };
 }

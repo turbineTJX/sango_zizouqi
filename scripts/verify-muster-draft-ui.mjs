@@ -32,7 +32,7 @@ try{
  await page.locator(`[data-muster-unit="${u.id}"] [data-action="campaign-unit-edit"]`).click();
  assert.equal(await number().inputValue(),'2200','keyboard editing must survive clicking the editor without Enter');
  assert.match(await page.locator('.command-flow').innerText(),new RegExp(u.name+'：.*2200 人'));
- assert.match(await page.locator('.command-formation').innerText(),new RegExp('现役 '+u.troops+' ·'),'current troops must remain the actual count until the order is issued');
+ assert.match(await page.locator('.command-formation').innerText(),new RegExp('现役\\s*'+u.troops+'(?!\\d)'),'current troops must remain the actual count until the order is issued');
  await page.locator('[data-action="campaign-command-cancel"]').click();
  assert.equal(await page.evaluate(async()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),before);
  mkdirSync('outputs/muster-draft',{recursive:true});await page.screenshot({path:`outputs/muster-draft/${viewport.width}.png`});await context.close();

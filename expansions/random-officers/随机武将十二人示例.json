@@ -1,0 +1,354 @@
+{
+  "format": "sango-officer-library",
+  "version": 1,
+  "officers": [
+    {
+      "id": "custom-0c32e94f33f340658c35e55f88f4a7f5",
+      "name": "任允",
+      "courtesy": "景舒",
+      "leadership": 47,
+      "force": 42,
+      "intellect": 78,
+      "politics": 74,
+      "charm": 81,
+      "personality": 3,
+      "righteousness": 3,
+      "compatibility": 125,
+      "sex": 1,
+      "birthYear": 173,
+      "deathYear": 242,
+      "type": "archer",
+      "aptitudes": {
+        "spear": 0,
+        "halberd": 1,
+        "cavalry": 0,
+        "archer": 1
+      },
+      "biography": "早年跟随乡医四处行诊，遇到流民总愿伸手相助，后来随军照看伤员。",
+      "randomProfile": {
+        "template": "doctor",
+        "cityId": "atlas-panyu",
+        "portrait": 2155
+      }
+    },
+    {
+      "id": "custom-e3f0bf0f63534cd4a2f2f94762d13b02",
+      "name": "郑景恪",
+      "courtesy": "公瑾",
+      "leadership": 82,
+      "force": 60,
+      "intellect": 52,
+      "politics": 43,
+      "charm": 53,
+      "personality": 2,
+      "righteousness": 5,
+      "compatibility": 110,
+      "sex": 0,
+      "birthYear": 166,
+      "deathYear": 232,
+      "type": "spear",
+      "aptitudes": {
+        "spear": 2,
+        "halberd": 1,
+        "cavalry": 0,
+        "archer": 1
+      },
+      "biography": "由县中巡卒起家，熟悉沿途关津，常领乡勇轮番守城。",
+      "randomProfile": {
+        "template": "guard",
+        "cityId": "atlas-donglai",
+        "portrait": 2074
+      }
+    },
+    {
+      "id": "custom-55e93baa213a465a82342c33dce3d0f5",
+      "name": "张瑜",
+      "courtesy": "元和",
+      "leadership": 56,
+      "force": 45,
+      "intellect": 68,
+      "politics": 74,
+      "charm": 53,
+      "personality": 1,
+      "righteousness": 4,
+      "compatibility": 41,
+      "sex": 1,
+      "birthYear": 166,
+      "deathYear": 243,
+      "type": "spear",
+      "aptitudes": {
+        "spear": 1,
+        "halberd": 0,
+        "cavalry": 0,
+        "archer": 1
+      },
+      "biography": "熟悉转运与仓储，曾重查沿路粮簿，补回多处漏记的物资。",
+      "randomProfile": {
+        "template": "granary",
+        "cityId": "town-39",
+        "portrait": 2166
+      }
+    },
+    {
+      "id": "custom-daf6f0c981b944e4820ee991e81825e2",
+      "name": "孟容素",
+      "courtesy": "正云",
+      "leadership": 80,
+      "force": 68,
+      "intellect": 64,
+      "politics": 60,
+      "charm": 66,
+      "personality": 2,
+      "righteousness": 4,
+      "compatibility": 70,
+      "sex": 1,
+      "birthYear": 168,
+      "deathYear": 227,
+      "type": "halberd",
+      "aptitudes": {
+        "spear": 1,
+        "halberd": 2,
+        "cavalry": 2,
+        "archer": 1
+      },
+      "biography": "曾收拢流散的部众，按乡里重编队伍，军中很快恢复秩序。",
+      "randomProfile": {
+        "template": "captain",
+        "cityId": "town-27",
+        "portrait": 2161
+      }
+    },
+    {
+      "id": "custom-b173a992a2804fd582e583814ff848c5",
+      "name": "董信",
+      "courtesy": "公容",
+      "leadership": 55,
+      "force": 35,
+      "intellect": 80,
+      "politics": 65,
+      "charm": 67,
+      "personality": 4,
+      "righteousness": 4,
+      "compatibility": 139,
+      "sex": 1,
+      "birthYear": 166,
+      "deathYear": 229,
+      "type": "archer",
+      "aptitudes": {
+        "spear": 1,
+        "halberd": 1,
+        "cavalry": 0,
+        "archer": 2
+      },
+      "biography": "曾在郡中整理舆图与往来文书，后随军参议进退，善从细节发现疑点。",
+      "randomProfile": {
+        "template": "adviser",
+        "cityId": "town-40",
+        "portrait": 2126
+      }
+    },
+    {
+      "id": "custom-c0885877211442b6a88adf257bb31dc0",
+      "name": "潘威",
+      "courtesy": "文安",
+      "leadership": 49,
+      "force": 45,
+      "intellect": 67,
+      "politics": 75,
+      "charm": 86,
+      "personality": 1,
+      "righteousness": 2,
+      "compatibility": 43,
+      "sex": 0,
+      "birthYear": 170,
+      "deathYear": 225,
+      "type": "spear",
+      "aptitudes": {
+        "spear": 1,
+        "halberd": 0,
+        "cavalry": 0,
+        "archer": 1
+      },
+      "biography": "好与各地士人交游，曾访得隐居乡间的贤才，向郡府举荐。",
+      "randomProfile": {
+        "template": "envoy",
+        "cityId": "atlas-houguan",
+        "portrait": 2087
+      }
+    },
+    {
+      "id": "custom-21bcd2a4749f4f438009f30fe7189f06",
+      "name": "薛允",
+      "courtesy": "正平",
+      "leadership": 59,
+      "force": 37,
+      "intellect": 56,
+      "politics": 85,
+      "charm": 51,
+      "personality": 4,
+      "righteousness": 3,
+      "compatibility": 135,
+      "sex": 0,
+      "birthYear": 171,
+      "deathYear": 225,
+      "type": "halberd",
+      "aptitudes": {
+        "spear": 0,
+        "halberd": 1,
+        "cavalry": 1,
+        "archer": 0
+      },
+      "biography": "出身农家，熟悉土宜与节令，曾组织乡民疏渠垦荒，安置流户。",
+      "randomProfile": {
+        "template": "farmer",
+        "cityId": "atlas-fuling",
+        "portrait": 2044
+      }
+    },
+    {
+      "id": "custom-39b68bf0895647bcbc6230293e13a157",
+      "name": "崔言靖",
+      "courtesy": "士安",
+      "leadership": 34,
+      "force": 48,
+      "intellect": 66,
+      "politics": 83,
+      "charm": 62,
+      "personality": 3,
+      "righteousness": 4,
+      "compatibility": 137,
+      "sex": 0,
+      "birthYear": 158,
+      "deathYear": 238,
+      "type": "archer",
+      "aptitudes": {
+        "spear": 0,
+        "halberd": 0,
+        "cavalry": 1,
+        "archer": 1
+      },
+      "biography": "家中世代经商，对市价变化极为敏锐，入府后经管市集事务。",
+      "randomProfile": {
+        "template": "trader",
+        "cityId": "atlas-linshi",
+        "portrait": 2058
+      }
+    },
+    {
+      "id": "custom-586977ea8613476696a3f3c18d66c85f",
+      "name": "梅和平",
+      "courtesy": "敬昭",
+      "leadership": 69,
+      "force": 73,
+      "intellect": 57,
+      "politics": 52,
+      "charm": 57,
+      "personality": 1,
+      "righteousness": 4,
+      "compatibility": 98,
+      "sex": 1,
+      "birthYear": 160,
+      "deathYear": 227,
+      "type": "archer",
+      "aptitudes": {
+        "spear": 1,
+        "halberd": 0,
+        "cavalry": 1,
+        "archer": 2
+      },
+      "biography": "早年在山中巡猎，眼力出众，入军后负责教习射术。",
+      "randomProfile": {
+        "template": "archer",
+        "cityId": "town-36",
+        "portrait": 2112
+      }
+    },
+    {
+      "id": "custom-cef1642c9a374fea83d3ce1342832b9c",
+      "name": "罗容",
+      "courtesy": "景瑜",
+      "leadership": 74,
+      "force": 83,
+      "intellect": 40,
+      "politics": 31,
+      "charm": 67,
+      "personality": 2,
+      "righteousness": 2,
+      "compatibility": 12,
+      "sex": 0,
+      "birthYear": 162,
+      "deathYear": 239,
+      "type": "halberd",
+      "aptitudes": {
+        "spear": 1,
+        "halberd": 2,
+        "cavalry": 1,
+        "archer": 0
+      },
+      "biography": "起初在郡府宿卫，因护送百姓撤离有功，受命操练新兵。",
+      "randomProfile": {
+        "template": "shield",
+        "cityId": "atlas-pingyang",
+        "portrait": 2072
+      }
+    },
+    {
+      "id": "custom-a7b25f23e381416691ca43c539d99091",
+      "name": "贺远素",
+      "courtesy": "士晖",
+      "leadership": 43,
+      "force": 49,
+      "intellect": 72,
+      "politics": 64,
+      "charm": 33,
+      "personality": 4,
+      "righteousness": 1,
+      "compatibility": 34,
+      "sex": 1,
+      "birthYear": 162,
+      "deathYear": 227,
+      "type": "halberd",
+      "aptitudes": {
+        "spear": 0,
+        "halberd": 1,
+        "cavalry": 1,
+        "archer": 1
+      },
+      "biography": "曾参与修复水闸与桥梁，习惯把各项工序的成败记入册中。",
+      "randomProfile": {
+        "template": "maker",
+        "cityId": "atlas-pengcheng",
+        "portrait": 2123
+      }
+    },
+    {
+      "id": "custom-f281a00c53dd4cf9a690ceb349736060",
+      "name": "薛姝",
+      "courtesy": "彦明",
+      "leadership": 69,
+      "force": 73,
+      "intellect": 59,
+      "politics": 42,
+      "charm": 55,
+      "personality": 3,
+      "righteousness": 1,
+      "compatibility": 123,
+      "sex": 1,
+      "birthYear": 165,
+      "deathYear": 242,
+      "type": "cavalry",
+      "aptitudes": {
+        "spear": 1,
+        "halberd": 0,
+        "cavalry": 2,
+        "archer": 1
+      },
+      "biography": "出身牧户，长于骑术，曾在大雾中将失散的同袍带回营地。",
+      "randomProfile": {
+        "template": "rider",
+        "cityId": "atlas-yuzhang",
+        "portrait": 2128
+      }
+    }
+  ]
+}

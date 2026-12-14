@@ -1,7 +1,7 @@
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
-import {OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
+import {workTraitIds} from './work-traits.mjs';
 export const STRATEGIC_TRAIT_EFFECTS=['reserveGrain','provision','healRemainder','referral','chain','farmTroops','receiveGrain','resupplyStop','relayCargo','lightMarch','forcedMarch','crossCooperate','cycleCargo','treasureDiscovery','treasureCapture'];
-export const strategicTraits=(u,effect)=> (OFFICER_ASSIGNMENTS[u?.id]?.traits||[]).map(id=>({id,...TRAIT_DESIGNS[id]})).filter(t=>t.strategic&&(!effect||t.strategic.effect===effect));
+export const strategicTraits=(u,effect)=>workTraitIds(u).map(id=>({id,...TRAIT_DESIGNS[id]})).filter(t=>t.strategic&&(!effect||t.strategic.effect===effect));
 export const hasStrategicTrait=(u,effect)=>strategicTraits(u,effect).length>0;
 export const armyStrategicTrait=(a,effect)=>strategicTraits(a?.units.find(u=>u.id===a.leader&&u.troops>0),effect)[0];
 export const assignedTrait=(s,c,effect,direction)=>s.campaign.domestic.assignments.some(a=>a.cityId===c.id&&(!direction||a.direction===direction)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(a.officerId))&&[...c.units,...s.campaign.idle.filter(o=>o.location===c.id&&!o.destination&&o.faction===c.owner).map(o=>o.unit)].some(u=>u.id===a.officerId&&!u.mission&&hasStrategicTrait(u,effect)));

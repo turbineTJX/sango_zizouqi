@@ -4,13 +4,59 @@
 :root {
   /* RTK11 dialogue reference: neutral smoke ground, ivory edge/text,
      jade confined to selection and confirmation rather than every surface. */
-  --ui-canvas: #252426;
+  --ui-canvas: #1f1f20;
+  --ui-ink: #252425;
+  --ui-cinnabar: #912f1d;
+  --ui-russet: #af4128;
+  --ui-paper: #f5e2c4;
+  --ui-title-paint: url("./ui-materials/dawn-rider.webp");
+  --ui-title-ink: url("./ui-materials/junlin-ink.webp");
+  --ui-porcelain: #fff0d3;
+  --ui-gilding: #e4c68c;
+  --ui-hot-gold: #ffdfa3;
+  --ui-brass: #b78b52;
+  --ui-hairline: #d5ba865c;
+  --ui-hud-black: #141619;
+  --ui-hud-glass: #1d1e20e8;
+  --ui-hud-shadow: #1111138c;
+  --ui-hud-accent: #351b14;
+  --ui-fade: cubic-bezier(.22,.74,.22,1);
+  --ui-sweep: cubic-bezier(.14,.7,.17,1);
+  --ui-lobby-glow: radial-gradient(ellipse,#fff0bc70,transparent 68%);
+  --ui-daybreak: linear-gradient(90deg,#ffefd157,transparent 46%);
+  --ui-title-wash: linear-gradient(90deg,#f4dbb8 2%,#f4dbb8e3 27%,#f4dbb8a3 41%,transparent 73%);
+  --ui-atlas-mount: linear-gradient(90deg,#1c1f20ce,#202325ed 30% 70%,#1c1f20d4),var(--atlas-mountains, var(--ui-silk)) center/cover;
+  --ui-ink-wash: linear-gradient(90deg,#141518f5,#1b1a1de6 65%,#222023bc 85%,transparent);
+  --ui-menu-rule: linear-gradient(90deg,transparent,#cfac7059 35% 65%,transparent);
+  --ui-command-active: linear-gradient(90deg,#754a2588,#a36f3938,transparent);
+  --ui-coin-face: radial-gradient(ellipse at 45% 28%,#a0472cc7,#70251de6 65%,#3c1e18f2),var(--ui-silk);
+  --ui-seal-rim: linear-gradient(130deg,#f9e2ae 4%,#bc8648 35%,#eac992 68%,#956140);
+  --ui-seal-mark: url("./ui-materials/roundel.svg");
+  --ui-tool-rail: linear-gradient(90deg,#1a1818c7,#211f20f0 28% 72%,#1c1b1ccc),var(--ui-fine-grain);
+  --ui-tool-divider: linear-gradient(transparent 12%,#dec79b66 40% 60%,transparent 88%);
+  --ui-toolbar-shade: linear-gradient(180deg,#302e2ef5,#1a191afa),var(--ui-silk);
+  --ui-command-glow: radial-gradient(ellipse at 50% 95%,#e2bb7333,transparent 78%);
+  --ui-etched-line: linear-gradient(90deg, transparent, #dec49291 24%, #d6b579b0 50%, #dec49291 76%,transparent);
+  --ui-tip-bg: #1b1a1af7;
+  --ui-battle-veil: linear-gradient(#131417f5,#18171aec 36%,#15151879 73%,transparent);
+  --ui-selection-wash: linear-gradient(110deg,#201e20fc 4%,#262427e6 49%,#1b1b1cbd),var(--ui-title-paint);
+  --ui-portrait-wash: linear-gradient(transparent 73%,#19171a9c);
+  --ui-card-wash: linear-gradient(110deg,#393639f9,#242326db);
+  --ui-press: inset 0 -2px var(--ui-gilding);
+  --ui-hud-depth: 0 5px 14px #100d0b57;
+  --ui-copy-shadow: 0 1px 3px #171315,0 2px 5px #1212148a;
+  --ui-modal-scrim: radial-gradient(ellipse,#100e1066,#0e0e10b8);
+  --ui-menu-stroke: linear-gradient(95deg,#782013c4,#902918f5 38%,#791708f2 72%,#922615be),var(--ui-silk);
+  --ui-atlas-vignette: radial-gradient(ellipse 80% 89% at 50% 48%,transparent 42%,#16140d21 76%,#110f0b8a);
+  --ui-veil-top: linear-gradient(#161618fa,#1c1c1eda 57%,#17171800);
+  --ui-veil-bottom: linear-gradient(transparent,#161617d1 67%,#111113f2);
+  --ui-brush-stroke: url("./ui-materials/menu-brush.svg");
   --ui-panel: #424044;
   --ui-panel-raised: #514e52;
   --ui-panel-recessed: #302f33;
-  --ui-row: #3a393d;
-  --ui-row-alt: #403e42;
-  --ui-row-hover: #514f51;
+  --ui-row: #333234;
+  --ui-row-alt: #39383a;
+  --ui-row-hover: #4a4643;
   --ui-jade: #35473e;
   --ui-jade-deep: #23372e;
   --ui-selected: #40564a;
@@ -24,10 +70,11 @@
   --ui-primary: #425b49;
   --ui-primary-hover: #526c57;
   --ui-success: #aac8ad;
+  --ui-health: #c34b3c;
   --ui-danger: #e0a69a;
   --ui-disabled: #a39e96;
   --ui-disabled-bg: #39373b;
-  --ui-backdrop: #15141955;
+  --ui-backdrop: #100e10a3;
   --ui-shadow-color: #15131780;
   --ui-surface-light: #e8e2d31a;
   --ui-edge-light: #ebe5d047;
@@ -35,23 +82,42 @@
   --ui-silk: url("./ui-materials/ink-silk-panel.png");
   --ui-fine-grain: url("./ui-materials/ink-grain.svg");
   --ui-frame-art: url("./ui-materials/cloud-jade-frame.png");
+  --ui-field-edge: #c6b898;
+  --ui-field-fill: linear-gradient(108deg,#28282aa8,#211f22ac),var(--ui-panel-fill);
+  --ui-field-control: var(--ui-fine-grain),linear-gradient(150deg,#424143fa,#29292afa);
+  --ui-field-shadow: 0 5px 15px #0d141660,inset 0 0 0 2px #19191588,inset 0 0 0 3px #ceaf6b45;
+  --ui-turn-seal: radial-gradient(ellipse at 38% 24%,#ac5944,#79352d 60%,#491d1a 79%);
   --ui-frame-slice: 280;
   --ui-frame-width: 44px;
   --ui-frame-outset: 4px;
   --ui-canvas-fill: linear-gradient(#252426e0,#1d1d20ee), var(--ui-silk);
-  --ui-panel-fill: linear-gradient(#454247d9,#353439e0), var(--ui-silk);
-  --ui-header-fill: linear-gradient(100deg,#3e3c40ec,#2d2d31f0), var(--ui-silk);
-  --ui-control-fill: var(--ui-fine-grain), linear-gradient(#504e4e,#454447);
-  --ui-primary-fill: var(--ui-fine-grain), linear-gradient(#4d6452,#3b5143);
+  --ui-panel-fill: radial-gradient(ellipse at 18% 0%,#535054b5,transparent 72%),linear-gradient(#323134e8,#28272aee),var(--ui-silk);
+  --ui-header-fill: linear-gradient(105deg,#363439d4,#222225ea),var(--ui-silk);
+  --ui-control-fill: var(--ui-fine-grain),linear-gradient(165deg,#4a4846,#363536 85%);
+  --ui-control-hover: var(--ui-command-glow),var(--ui-fine-grain),linear-gradient(#544e48,#433d38);
+  --ui-primary-fill: linear-gradient(102deg,#31483cf2,#466451df 52%,#304a3bf2),var(--ui-silk);
+  --ui-primary-over: linear-gradient(102deg,#395843ed,#577661e6 52%,#3a5444f2),var(--ui-silk);
+  --ui-action-edge: #aa9367;
+  --ui-control-edge: #908578a6;
+  --ui-quiet: linear-gradient(120deg,#dfd4b516,#d3bd9410);
+  --ui-warning: #f4c5a5;
+  --ui-warning-fill: linear-gradient(115deg,#693532b3,#4829278c);
+  --ui-warning-edge: #b77d64;
+  --ui-tab-on: linear-gradient(transparent,#284436a1),var(--ui-selected);
+  --ui-tab-off: linear-gradient(transparent,#e6c3801f);
+  --ui-tab-edge: inset 0 -2px var(--ui-gilding),inset 0 1px var(--ui-edge-light);
+  --ui-knob: radial-gradient(circle,#f6dfad 25%,#a9834c 33%,#553e27 52%,#e3bc79 57%,#ad8a4f 70%);
+  --ui-field-shadow: inset 0 2px 6px #0b090950,0 1px #e8dcc01c;
+  --ui-slider-track: #161617;
+  --ui-slider-fill: #d6b578;
+  --ui-chip-fill: #201f2080;
+  --ui-pressed-shadow: inset 0 2px 6px #0a090986,inset 0 0 0 1px #0d0b0b45;
+  --ui-button-min: 94px;
+  --ui-control-motion: color 120ms ease,border-color 120ms ease,box-shadow 120ms ease,background-color 120ms ease;
   --ui-frame-shadow: inset 0 0 24px var(--ui-shadow-color), 0 9px 22px var(--ui-shadow-color);
-  --ui-control-shadow: inset 0 1px var(--ui-surface-light), 0 1px 2px var(--ui-shadow-color);
+  --ui-control-shadow: inset 0 1px var(--ui-surface-light),inset 0 -1px #1312116b,0 2px 4px #12111138;
+  --ui-primary-shadow: inset 0 0 0 2px #1a231f,inset 0 0 0 3px #c0b58d5c,0 2px 4px #0b09084d;
   --ui-title-shadow: 0 1px 1px var(--ui-edge-dark);
-  /* Light ink painting and the seal on the game's title screen. */
-  --ui-scroll-paper: #efdec0;
-  --ui-scroll-ink: #252c27;
-  --ui-scroll-rule: #695c4259;
-  --ui-seal: #923f30;
-  --ui-title-art: url("./ui-materials/river-command.webp");
   --ui-font-body: "Sango Serif", "Noto Serif SC", "Songti SC", "SimSun", serif;
   --ui-font-title: var(--ui-font-body);
   --ui-font-display: var(--ui-font-body);
@@ -82,6 +148,9 @@
   --ui-row-height: 38px;
   --ui-focus: 2px solid var(--ui-accent);
   --ui-speed: 120ms;
+}
+@media (prefers-reduced-motion:reduce) {
+  :root { --ui-control-motion:none; }
 }
 @media (pointer: coarse) {
   :root { --ui-control-height: var(--ui-touch-height); --ui-icon-size: var(--ui-touch-height); --ui-row-height: var(--ui-touch-height); }

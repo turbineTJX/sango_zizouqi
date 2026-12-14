@@ -27,14 +27,14 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('Help test server exited '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
  let context=await load(fixture());
- await page.getByRole('heading',{name:'首次战斗 · 1/4 · 入门',exact:true}).waitFor();const firstSave=await saved();
+ await page.locator('.battle-help[data-help-topic="basics"]').waitFor();const firstSave=await saved();
  await page.screenshot({path:out+'/first-battle.png'});await page.setViewportSize({width:844,height:390});await bounds();await page.screenshot({path:out+'/first-battle-mobile.png'});await page.setViewportSize({width:1440,height:900});
- await page.locator('[data-action="battle-onboarding-next"]').click();await page.getByRole('heading',{name:'首次战斗 · 2/4 · 操作',exact:true}).waitFor();
- await page.reload();await page.getByRole('heading',{name:'首次战斗 · 2/4 · 操作',exact:true}).waitFor();
+ await page.locator('[data-action="battle-onboarding-next"]').click();await page.locator('.battle-help[data-help-topic="controls"]').waitFor();
+ await page.reload();await page.locator('.battle-help[data-help-topic="controls"]').waitFor();
  await page.locator('[data-action="battle-onboarding-next"]').click();await page.locator('.battle-help').waitFor({state:'hidden'});
  assert.equal(await saved(),firstSave,'reading the prebattle topics preserves the save');
- await page.locator('[data-action="pause"]').click();await page.getByRole('heading',{name:'首次战斗 · 3/4 · 用兵',exact:true}).waitFor();
- const combatSave=await saved();await page.locator('[data-action="battle-onboarding-next"]').click();await page.getByRole('heading',{name:'首次战斗 · 4/4 · 状态',exact:true}).waitFor();
+ await page.locator('[data-action="pause"]').click();await page.locator('.battle-help[data-help-topic="tactics"]').waitFor();
+ const combatSave=await saved();await page.locator('[data-action="battle-onboarding-next"]').click();await page.locator('.battle-help[data-help-topic="statuses"]').waitFor();
  await page.setViewportSize({width:844,height:390});await bounds();await page.screenshot({path:out+'/first-battle-buffs-mobile.png'});await page.setViewportSize({width:1440,height:900});
  await page.locator('[data-action="battle-onboarding-next"]').click();assert.equal(await saved(),combatSave);await page.reload();await page.locator('.battle-board').waitFor();assert.equal(await page.locator('.battle-help').count(),0);
  checks.push('all four first-battle topics auto-show across the real deployment/combat boundary, persist after reload and finish once');
@@ -48,8 +48,12 @@ try{
  checks.push('close button, X and Esc skip every remaining first-battle topic without reopening after combat start or reload');
  context=await load(fixture(),{seen:true});const before=await saved();await page.locator('[data-action="battle-help"]').first().click();
  await page.locator('.battle-help').waitFor();
- for(const [topic,text]of [['basics','部队会自动'],['controls','战斗速度'],['tactics','前排顶住'],['statuses','剩余 N 战斗回合']]){
-  await page.locator(`[data-action="battle-help-topic"][data-topic="${topic}"]`).click();assert.ok((await page.locator('.battle-help-content').innerText()).includes(text));
+ for(const topic of ['basics','controls','tactics','statuses']){
+  await page.locator(`[data-action="battle-help-topic"][data-topic="${topic}"]`).click();const content=page.locator('.battle-help-content'),active=page.locator('.battle-help [aria-pressed="true"]');
+  assert.equal(await active.getAttribute('data-topic'),topic);
+  assert.equal(await page.locator('.battle-help').getAttribute('data-help-topic'),topic);
+  assert.equal(await content.getAttribute('aria-label'),await active.innerText());
+  assert.ok((await content.innerText()).trim().length);
   if(topic==='statuses'){await page.locator('.battle-help .profile-disclosure>summary').click();assert.ok(await page.locator('.battle-help .battle-help-row').count()>40);}
   await bounds();await page.screenshot({path:`${out}/${topic}-desktop.png`});
   await page.setViewportSize({width:844,height:390});await bounds();await page.screenshot({path:`${out}/${topic}-mobile.png`});await page.setViewportSize({width:1440,height:900});

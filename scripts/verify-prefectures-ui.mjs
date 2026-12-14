@@ -7,6 +7,7 @@ import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCam
 import {assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,ACTIONS} from '../domestic.mjs';
 import {cityStaffStatus,acknowledgeDomesticAlerts,pendingDomesticAlerts} from '../domestic-feedback.mjs';
 import {mapNode} from '../road-network.mjs';
+import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const out='outputs/prefectures-ui',port=process.env.PREFECTURES_UI_PORT||'4349';mkdirSync(out,{recursive:true});
 let fixture;
@@ -48,38 +49,64 @@ try{
  const overview=async(state,expected,name)=>{
   await load(state);await page.locator('[data-map-view="selected"]').click();assert.equal(await main.getAttribute('data-map-detail'),'metropolis');
   const building=pref.locator('.map-city-model [data-map-building="farm"]');assert.equal(await building.getAttribute('data-building-state'),expected);await onMap(building);
-  assert.ok(await building.locator('image').count()>0);assert.equal(await building.locator('.city-compact-scaffold').count(),expected==='built'?0:1);
+  assert.ok(await building.evaluate(el=>el.closest('svg').dataset.mapGPUReady==='true'||!!el.closest('.map-city-model').querySelector('[data-map-sprite]')||!!el.querySelector('image')));
+  assert.equal(await building.locator('.city-compact-scaffold').count(),expected==='built'?0:1);
   await onMap(main.locator('[data-city="xuchang"] .map-city-model [data-map-building="farm"]'));
   const before=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
-  await building.locator('.map-building-hit').click();assert.match(await page.locator('.city-building-card').innerText(),/农田/);assert.equal(await main.getAttribute('data-map-detail'),'metropolis');
+  await selectAt(building.locator('.map-building-hit'),siteId,name);
+  await building.locator('.map-building-hit').click({modifiers:['Shift']});assert.match(await page.locator('.city-building-card').innerText(),/农田/);assert.equal(await main.getAttribute('data-map-detail'),'metropolis');
   await page.screenshot({path:`${out}/${name}-overview-${expected}.png`});await page.locator('[data-city-card-close]').click();assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),before);
  };
  const inspect=async()=>{
-  await page.locator('#national-city-search').selectOption(siteId);assert.match(await page.locator('.map-selection-card').innerText(),/隶属许昌/);
+  await page.locator('.map-search>summary').click();await page.locator('#national-city-search').selectOption(siteId);assert.match(await page.locator('.map-selection-card').innerText(),/隶属许昌/);
   await page.locator('.map-selection-card [data-action="map-city-inspect"]').click();assert.match(await pref.getAttribute('class'),/is-town-focused/);
   assert.equal(await pref.locator('.map-city-scene .town-foundation').count(),0);
   await pref.locator('.map-city-scene [data-city-building="farm"] .city-district-hit').click();
   assert.match(await page.locator('.city-building-card').innerText(),/府内设施/);
  };
- for(const [name,viewport]of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
-  await page.setViewportSize(viewport);
+ for(const [name,size]of [['desktop',{width:1440,height:1000}],['landscape',{width:844,height:390}],['mobile',{width:390,height:844}]]){
+  viewport=size;
   await overview(construction,'construction',name);await overview(paused,'paused',name);await overview(completed,'built',name);
   await load(mainConstruction);await page.locator('[data-map-view="selected"]').click();
   const mainWork=main.locator('[data-city="xuchang"] .map-city-model [data-map-building="farm"]');assert.equal(await mainWork.getAttribute('data-building-state'),'construction');await onMap(mainWork);assert.equal(await mainWork.locator('.city-compact-scaffold').count(),1);
-  const mainSaved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await mainWork.locator('.map-building-hit').click();assert.match(await page.locator('.city-building-card').innerText(),/城内设施[\s\S]*施工中/);
+  const mainSaved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
+  const hit=mainWork.locator('.map-building-hit');
+  const city=main.locator('[data-city="xuchang"]');
+  await selectAt(city.locator('.map-town-hit'),c.id,name);
+  await selectAt(hit,c.id,name);
+  await hit.click({modifiers:['Shift']});assert.match(await page.locator('.city-building-card').innerText(),/城内设施[\s\S]*施工中/);
   await page.screenshot({path:`${out}/${name}-overview-city-construction.png`});await page.locator('[data-city-card-close]').click();assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),mainSaved);
+  await main.press('+');await main.press('+');assert.equal(await main.getAttribute('data-map-detail'),'settlements');
+  assert.equal(await main.locator('[data-map-building][tabindex="0"]').count(),0);
+  const roof=await hit.boundingBox(),x=roof.x+roof.width/2,y=roof.y+roof.height/2;
+  if(name==='desktop')await page.mouse.click(x,y);else await page.touchscreen.tap(x,y);
+  assert.equal(await page.locator('.map-selection-card').getAttribute('data-map-object-id'),c.id);
+  assert.equal(await page.locator('.city-building-card').count(),0);
+  await page.locator('[data-action="map-object-close"]').click();
+  const centeredRoof=await hit.boundingBox();
+  await page.mouse.dblclick(centeredRoof.x+centeredRoof.width/2,centeredRoof.y+centeredRoof.height/2);
+  assert.equal(await main.getAttribute('data-map-detail'),'interior');
+  assert.equal(await page.locator('.map-selection-card,.city-building-card').count(),0);
+  await main.locator('.is-town-focused [data-city-building="farm"] .city-district-hit').click();
+  assert.match(await page.locator('.city-building-card').innerText(),/施工中/);
+  await page.keyboard.press('Escape');
+  await main.locator('.is-town-focused [data-city-building="farm"]').press('Enter');
+  assert.match(await page.locator('.city-building-card').innerText(),/施工中/);
+  await main.press('Home');assert.equal(await page.locator('.city-building-card').count(),0);
+  await city.press('Enter');assert.equal(await page.locator('.map-selection-card').getAttribute('data-map-object-id'),c.id);
+  assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),mainSaved);
   await load(construction);const before=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
   await inspect();assert.equal(await pref.locator('.city-scaffold').count(),1);assert.match(await page.locator('.city-building-card').innerText(),/施工中/);
   await page.screenshot({path:`${out}/${name}-construction.png`});assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),before);
   await load(completed);const saved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
   await inspect();assert.equal(await pref.locator('.city-scaffold').count(),0);assert.equal(await pref.locator('.map-city-scene [data-city-building="farm"]').getAttribute('data-level'),'1');
   await page.screenshot({path:`${out}/${name}-completed.png`});await page.locator('[data-city-card-close]').click();
-  await page.locator('[data-map-view="metropolis"]').click();await page.locator('[data-metropolis-focus="xuchang"] .metropolis-halo').click();
+  await page.locator('[data-map-view="selected"]').click();await page.locator('[data-metropolis-focus="xuchang"] .metropolis-label').click();
   assert.equal(await main.locator('[data-region-kind="prefecture"]').count(),24);assert.equal(await main.locator(`[data-map-region="${siteId}"]`).getAttribute('data-region-metropolis'),'xuchang');
   await page.screenshot({path:`${out}/${name}-regions.png`});assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saved);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
  }
- assert.deepEqual(errors,[]);writeFileSync(out+'/result.json',JSON.stringify({passed:true,siteId,siteName:mapNode(s,siteId).name,constructionDay:JSON.parse(construction).campaign.day,completedDay:s.campaign.day,checks:['named regions form metropolis','real paid construction at a prefecture','ordinary map paints city buildings and prefecture construction/paused/completed facilities','ordinary city construction can be inspected','completed farm stays outside city','no invented city walls','building details','read-only inspection','desktop/mobile'],errors},null,2));
+ assert.deepEqual(errors,[]);writeFileSync(out+'/result.json',JSON.stringify({passed:true,siteId,siteName:mapNode(s,siteId).name,constructionDay:JSON.parse(construction).campaign.day,completedDay:s.campaign.day,checks:['named regions form metropolis','real paid construction at a prefecture','ordinary map paints city buildings and prefecture construction/paused/completed facilities','compact buildings and streets select the place','Shift-click inspects a compact facility','double click opens the city','keyboard selects places and interior facilities','completed farm stays outside city','no invented city walls','building details','read-only inspection','desktop/landscape touch/portrait touch'],errors},null,2));
  console.log('PASS prefecture regions, metropolis membership, ordinary-map buildings/worksites and desktop/mobile facility inspection');
 }catch(error){if(browser)await browser.contexts()[0]?.pages()[0]?.screenshot({path:out+'/failure.png'});throw error;}
 finally{await browser?.close();server.kill();}

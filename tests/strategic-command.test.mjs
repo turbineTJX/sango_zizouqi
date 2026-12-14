@@ -85,7 +85,7 @@ test('domestic appointment exposes six simple directions and keeps commerce and 
  assert.doesNotMatch(html,/command-steps|下令步骤/);
  for(const [id,name,stat] of [['commerce','商业','政治'],['agriculture','农业','政治'],['military','军务','统率'],['martial','武备','武力'],['technology','技术','智力'],['talent','人才','魅力']]){
   assert.equal((html.match(new RegExp('data-direction="'+id+'"','g'))||[]).length,1);
-  assert.match(html,new RegExp('<b>'+name+' · \\d+ / \\d+ 人</b>'));
+  assert.match(html,new RegExp('<b class="unit-facts"><span>'+name+'</span><span>\\d+ / \\d+ 人</span></b>'));
   assert.doesNotMatch(html,new RegExp(stat+'＋适用特性'));
  }
  assert.doesNotMatch(html,/当前重点|参考需求|成功把握|请选择具体事务/);

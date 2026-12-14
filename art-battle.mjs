@@ -4,6 +4,7 @@ import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {art} from './art-assets.mjs';
 import {hexCenter} from './hex-grid.mjs';
+import {terrainAt} from './battlefield.mjs';
 import {unitSpriteClips,unitModelKey} from './unit-appearance.mjs';
 import {castFrame,castPose,unitCastAction,actorCastProgress} from './battle-cast-animation.mjs';
 import {unitStatusMotion,troopFormation,troopAttackFrame,casualtyFrame} from './battle-unit-motion.mjs';
@@ -24,6 +25,51 @@ export function facingRow(dx,dy,side=0){
  // The source atlas has NW, SW, SE, NE views, in that order.
  return dx<0?(dy<0?0:1):(dy>0?2:3);
 }
+// Analytical particles can be sampled repeatedly while paused or scrubbing.
+// The origin follows the actual ground movement and only visible ranks emit.
+function marchTrail(c,u,p,age,w,h,cell,ground){
+ if(!u.from||age<0||age>.85||ground==='bridge'||ground==='rock')return;
+ const dx=(u.pos.x-u.from.x)*w,dy=(u.pos.y-u.from.y)*h,d=Math.hypot(dx,dy);
+ if(d<1)return;
+ const nx=dx/d,ny=dy/d,wet=ground==='water'||ground==='marsh',mounted=combatFamily(u)==='cavalry';
+ c.save();
+ c.translate(p.x*w,p.y*h);c.rotate(Math.atan2(ny,nx));
+ for(let i=0;i<(mounted?14:9);i++){
+  const t=(age-(i%5)*.082)/.5;if(t<0||t>1)continue;
+  const across=((i*13%17)/17-.5)*cell*.67,back=-cell*(.13+t*.44+Math.sin(i*42)*.09);
+  c.globalAlpha=Math.sin(t*Math.PI)*(mounted?.55:.38);
+  if(wet){
+   c.beginPath();c.ellipse(back,across,cell*(.04+t*.07),cell*(.05+t*.15),0,.4*Math.PI,1.6*Math.PI);
+   c.lineWidth=1.3;c.strokeStyle='#daf8eb';c.stroke();
+  }else{
+   const r=cell*(.048+t*(mounted?.23:.16)),x=back-ny*t*cell*.11,y=across-nx*t*cell*.11;
+   const cloud=c.createRadialGradient(x,y,0,x,y,r);
+   cloud.addColorStop(0,'#f7d7a2');cloud.addColorStop(1,'#c2955a00');c.fillStyle=cloud;c.fillRect(x-r,y-r,2*r,2*r);
+  }
+ }
+ c.restore();
+}
+function fieldAir(c,clock,w,h,water){
+ const cell=w/14.5;
+ c.save();
+ // Thin highlights travel down each patch of water, away from the banks.
+ for(const {x,y} of water){
+  for(let i=0;i<3;i++){
+   const t=clock*.63+i*2.37+x*89+y*13,dx=Math.sin(t)*.14+Math.cos(x*71+i)*.14,dy=Math.sin(y*63+i*4)*.21;
+   c.globalAlpha=.12+.35*Math.sin(t*1.7)**4;c.strokeStyle='#edfbe4';c.lineWidth=1.35;
+   c.beginPath();c.moveTo(x*w+dx*cell,y*h+dy*cell);c.lineTo(x*w+(dx+.09)*cell,y*h+dy*cell-.8);c.stroke();
+  }
+ }
+ // Wind across the field in screen space. No wall-clock timers or RNG.
+ c.fillStyle='#ffe6a5';
+ for(let i=0;i<42;i++){
+  const x=(i*.618033+clock*.016)%1,y=(i*.741+Math.sin(clock*.78+i)*.017+1)%1;
+  c.globalAlpha=.19+.38*Math.sin(i*12+clock*.88)**4;
+  c.beginPath();c.ellipse(x*w,y*h,cell*(.007+.007*(i%4)),cell*.006,Math.sin(i+clock)*.6,0,2*Math.PI);c.fill();
+ }
+ c.restore();
+}
+
 export class BattleArt {
  async whenReady(report){
   await this.modelReady;
@@ -41,6 +87,10 @@ export class BattleArt {
  update(b,{paused,speed}){
   if(this.modelPack!==art.pack){this.modelPack=art.pack;this.modelGeneration++;this.models?.destroy();this.models=null;this.modelLoading=false;}
   if(this.paused!==paused)this.resetClock=true;this.paused=paused;this.speed=speed;this.invalidate();
+  if(this.battleId!==b.id||!this.water){
+   this.water=[];
+   for(let y=0;y<8;y++)for(let x=0;x<14;x++)if(terrainAt(b,x,y)==='water')this.water.push(hexCenter(x,y));
+  }
   if(this.battleId!==b.id){this.units.clear();this.batch=null;this.battleId=b.id;this.consumed=0;}
   const batch=b.id+':'+b.tick,first=this.batch===null,changed=this.batch!==batch;
   if(changed)this.consumed=0;
@@ -107,6 +157,7 @@ export class BattleArt {
   const elements=new Map([...this.board.querySelectorAll('[data-unit]')].map(el=>[el.dataset.unit,el]));
   const units=[...this.units.values()].sort((a,b)=>a.pos.y-b.pos.y);
   const actions=this.fx?.currentActions()||[];
+  if(!this.reduced.matches)fieldAir(c,this.clock,w,h,this.water);
   for(const u of units){
    const dying=u.deadAt!==undefined,death=dying?u.deathFxAt!==undefined?clamp((this.fx.clock-u.deathFxAt)/(u.deathDuration||600)):clamp((this.clock-u.deadAt)/.6):0;
    const transition=this.fx?.transitions?.forUnit(u.id,this.fx.clock),arrival=transition?transitionFrame(transition,this.fx.clock,{reduced:this.reduced.matches}):null;
@@ -124,6 +175,9 @@ export class BattleArt {
    const clips=unitSpriteClips(art.pack,u),key=attacking?'attack':moving?'move':'idle',clip=clips?.[key]||clips?.idle;
    const img=art.image(clip?.url,this.onAssetReady),el=elements.get(u.id),model=this.models?.hasUnit(u.id);
    const visualPosition=this.position(u);
+   if(!this.reduced.matches&&!dying&&!state.rooted&&u.moveAt!==undefined){
+    marchTrail(c,u,visualPosition,this.clock-u.moveAt,w,h,cell,terrainAt(this.snapshot,u.x,u.y));
+   }
    presentationStyle(el,'translate',`${(visualPosition.x-u.pos.x)*w}px ${(visualPosition.y-u.pos.y)*h}px`);
    el?.classList.toggle('has-unit-art',!!img||!!model);
    // These CSS channels animate only the vector/portrait fallback. Models and
@@ -145,7 +199,7 @@ export class BattleArt {
    const size=cell*(combatFamily(u)==='cavalry'?.57:.5),sw=img.width/clip.columns,sh=img.height/clip.rows;
    const formation=troopFormation(combatFamily(u)),anchors=[];
    c.save();c.globalAlpha=casualty.opacity*state.opacity;
-   if(!this.reduced.matches&&moving){c.fillStyle='#cdbb8750';for(let j=0;j<4;j++){c.beginPath();c.ellipse(x-nx*cell*.3-j*3,y+cell*.05+Math.sin(this.clock*11+j)*3,4+j*2,2+j,0,0,Math.PI*2);c.fill();}}
+   
    for(let i=0;i<formation.length;i++){
     const [ox,oy]=formation[i],phase=i*.47,body=unitStatusMotion(statuses,bodyTime,i,this.reduced.matches);
     const elapsed=bodyTime*body.gait,sp=troopAttackFrame(ap,i),gesture=attacking?(actor?.skill?castPose(ap,actor.presentationKind):attackPose(ap,u.type)):null;

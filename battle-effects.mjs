@@ -205,7 +205,9 @@ export class BattleEffects {
   }
   clearVoiceAudio(){this.sounds=this.sounds.filter(sound=>!sound.voice);}
   syncCinematicState() {
-    this.canvas.parentElement?.classList.toggle('tactic-cinematic', this.isCinematicPlaying());
+    const cast=this.currentCinematic();
+    this.canvas.parentElement?.classList.toggle('tactic-cinematic', !!cast);
+    this.canvas.parentElement?.classList.toggle('tactic-portrait',!!cast&&!this.reduced&&this.mode!=='clear'&&this.clock<cast.start+cast.duration*.51);
   }
   showResult(events) {
     if(!this.result)return;
@@ -418,12 +420,11 @@ export class BattleEffects {
       if(text&&this.focusedUnit===hit.to)this.label(text,flag?flag.x+flag.width/2:to.x,flag?flag.y-9:to.y-cell*.82,'#d4c59e',fade,10);
     }
     if(this.mode!=='clear'&&!this.reduced&&p<.52)this.drawCutIn(cast,p,color,accent);
-    else if(this.mode!=='clear'&&!this.reduced){
-      const viewport=cinematicViewport(this);
-      const band=clamp(this.height*.1,38,56);
-      c.globalAlpha=fade*.9;c.fillStyle='#0b1d23';c.fillRect(viewport.left,0,viewport.width,band);
-      this.line(viewport.left,band,viewport.left+viewport.width,band,accent,1,fade);
-      this.label(`${e.name} · ${e.label}`,viewport.left+viewport.width/2,band*.5,color,fade,14);
+    // A short reprise fades into the field without covering the header.
+    else if(this.mode!=='clear'&&!this.reduced&&p<.81){
+      const v=cinematicViewport(this),center=v.left+v.width/2,y=this.height*.21;
+      const strength=Math.sin((p-.52)/.29*Math.PI);
+      this.label(`${e.name} · ${e.label}`,center,y,accent,strength,14);
     }
     c.restore();
   }
@@ -472,12 +473,14 @@ export class BattleEffects {
       }
       c.restore();
     }
-    const cinematic=this.currentCinematic();if(cinematic)this.drawCinematic(cinematic, cell);
-    else if(!this.paused&&!this.isPresentationPlaying())this.cues.draw(this,cell);
+    const cinematic=this.currentCinematic();
+    if(!cinematic&&!this.paused&&!this.isPresentationPlaying())this.cues.draw(this,cell);
     if(showTransient)this.feedback.draw(this,cell);
     this.bonds.draw(this,cell);
     this.signals.drawOrders(this,cell);
     this.transitions.draw(this,cell);
+    // Prior receipts can still be fading. Keep them behind the cut-in.
+    if(cinematic)this.drawCinematic(cinematic,cell);
     if(!this.paused)this.invalidate();
   }
 }

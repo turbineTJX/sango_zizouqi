@@ -1,7 +1,7 @@
 import {EYE_ACTIONS,TREASURE_RULES} from './treasures.mjs';
 export const TRAIT_DESIGNS = {
- treasureEye:{name:'眼力',tier:'普通',domain:'domestic',scope:'actor',kinds:[],strategic:{effect:'treasureDiscovery',chance:TREASURE_RULES.eyeChance,actions:EYE_ACTIONS},description:'本人主办合资格内政并取得真实成果，或实际参战有贡献且存活未被俘时，发现宝物的单次概率由2%提高到4%；不叠加、不缩短30日发现间隔。'},
- treasurePlunder:{name:'夺宝',tier:'普通',domain:'personnel',scope:'actor',kinds:[],strategic:{effect:'treasureCapture',chance:TREASURE_RULES.plunderChance,damage:TREASURE_RULES.plunderDamage},description:'本方获胜，本人实际参战、存活未被俘，并对候选宝物原持有者造成至少其初始兵力10%的真实伤害时，缴获概率由5%提高到10%；不改变战斗目标、不生成新宝物。'},
+ treasureEye:{name:'眼力',tier:'普通',domain:'domestic',scope:'actor',kinds:[],strategic:{effect:'treasureDiscovery',chance:TREASURE_RULES.eyeChance,actions:EYE_ACTIONS},description:'主办内政取得成果，或参战立功且生还、未被俘时，发现宝物的单次概率由2%提高到4%；不叠加、不缩短30日发现间隔。'},
+ treasurePlunder:{name:'夺宝',tier:'普通',domain:'personnel',scope:'actor',kinds:[],strategic:{effect:'treasureCapture',chance:TREASURE_RULES.plunderChance,damage:TREASURE_RULES.plunderDamage},description:'本方获胜且本人参战、生还、未被俘时，若本人使持宝者损失至少10%的初始兵力，缴获其宝物的概率由5%提高到10%。'},
   "hero-person-368": {
     "name": "碧眼",
     "tier": "专属",
@@ -92,7 +92,7 @@ export const TRAIT_DESIGNS = {
       "heal"
     ],
     "clinicIndependent": true,
-    "description": "本人青囊治疗时，不需医馆，本次实际治疗量提高100%；照付真实费用与粮食，只恢复实际伤兵。",
+    "description": "治疗量提高100%，无需医馆。仍须支付钱粮，只能救治伤兵。",
     "work": {
       "actions": [
         "heal",
@@ -114,7 +114,7 @@ export const TRAIT_DESIGNS = {
       "effect": "reserveGrain",
       "days": 20
     },
-    "description": "本人备荒办理抢收或仓储救灾时，部分成果足额兑现，失败保留60%，并同时保护本城另一类有效灾情；只减少真实灾损，原费用、机会和工期照常。",
+    "description": "本人备荒办理抢收或仓储救灾时，部分成果足额兑现，失败保留60%，并同时保护本城另一类有效灾情；只能减少灾害造成的损失，费用、时机和工期不变。",
     "work": {
       "actions": [
         "harvest",
@@ -136,7 +136,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "provision"
     },
-    "description": "本人筹粮购粮时，办理工期减半，部分成交足额兑现，失败保留60%成交；只购买已付货款范围内的粮，仍须道路、余仓和实际购粮需求。",
+    "description": "购粮工期减半。部分成交按全额计算，失败仍可买到60%。购粮须有需求、道路和仓储余量，购入量不超过已付货款对应的数量。",
     "work": {
       "actions": [
         "buy"
@@ -158,7 +158,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "healRemainder"
     },
-    "description": "本人抚伤治疗时，治疗量提高100%；原对象实际伤兵用尽后，剩余额度用于本城其他真实伤兵，包括办理中新增伤兵，仍只付一次原粮费。",
+    "description": "本人抚伤治疗时，治疗量提高100%；原部队的伤兵全部治愈后，剩余额度用于本城其他伤兵，包括办理中新增伤兵，仍只付一次原粮费。",
     "work": {
       "actions": [
         "heal",
@@ -183,7 +183,7 @@ export const TRAIT_DESIGNS = {
       "count": 2,
       "relation": 70
     },
-    "description": "本人成功搜索、招揽或劝说后，最多举荐两名关系至少70的真实未确认在野亲近者；取得实际所在地情报，仍须另行接洽和签约。"
+    "description": "本人成功搜索、招揽或劝说后，最多举荐两名关系至少70的尚未发现的在野亲友；获知其所在地，仍须另行接洽和签约。"
   },
   "calmChain": {
     "name": "安众",
@@ -196,7 +196,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "chain"
     },
-    "description": "本人安众时，原目标忠诚恢复提高50%；成功后可立即继续安抚另一名本城合法低忠诚目标，仍付原命令费用且不重复原对象。",
+    "description": "本人安众时，原目标忠诚恢复提高50%；成功后可立即继续安抚另一名本城符合条件的低忠诚武将，费用照付，不重复安抚同一人。",
     "work": {
       "actions": [
         "reassure"
@@ -216,7 +216,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "chain"
     },
-    "description": "本人续研时，本轮工期减半、每日进度按同倍提速；完成后有合法研究候选即可继续办理，既有项目接续不重复收费。",
+    "description": "本人续研时，本轮工期减半、每日进度按同倍提速；完成后有可研究的项目即可继续，既有项目接续不重复收费。",
     "work": {
       "actions": [
         "research",
@@ -266,7 +266,7 @@ export const TRAIT_DESIGNS = {
     "kinds": [
       "research"
     ],
-    "description": "任技术负责人，正常办理研究、攻坚、访匠、尊工或仿研时，本轮工期缩至55%、每日研究进度按同倍提速；仍只推进本城一个合法科技项目，支付正常费用并遵守机会期限。",
+    "description": "任技术负责人，正常办理研究、攻坚、访匠、尊工或仿研时，本轮工期缩至55%、每日研究进度按同倍提速；本城同时仍只研究一项科技，支付正常费用并遵守机会期限。",
     "work": {
       "actions": [
         "research",
@@ -288,7 +288,7 @@ export const TRAIT_DESIGNS = {
       "hire",
       "persuade"
     ],
-    "description": "任人才负责人，正常办理招揽或劝说时，实际接洽进度提高75%、工作工期减半；本人仍须真实到访，目标意愿与签约条件照常。外交负责亲善、交涉时，实际办理进度为普通的2倍，接洽费减少50%；路程、每日行资与双方批准照常。",
+    "description": "任人才负责人，正常办理招揽或劝说时，接洽进度提高75%、工作工期减半；本人须亲自拜访，目标意愿与签约条件照常。外交负责亲善、交涉时，办理进度为普通的2倍，接洽费减少50%；路程、每日行资与双方批准照常。",
     "work": {
       "actions": [
         "hire",
@@ -320,7 +320,7 @@ export const TRAIT_DESIGNS = {
       "requiredTroops": 1000,
       "bonus": 1
     },
-    "description": "本人屯田精耕时，同城实际投入满1000现役兵，每个实际工作日的军屯贡献使本次粮食成果最多提高100%，有界产能按实际贡献同比提高；出征、伤兵和有其他任务的部队不计。"
+    "description": "本人屯田精耕时，同城实际投入满1000现役兵，每个工作日的军屯贡献使本次粮食成果最多提高100%，产能上限按实际贡献同比提高；出征、伤兵和有其他任务的部队不计。"
   },
   "receiveGrain": {
     "name": "接粮",
@@ -342,7 +342,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "resupplyStop"
     },
-    "description": "任军团长且仍有兵力时，途经己方据点可装载该城口粮和军令预留以外的粮食；不超过携粮上限，不凭空生成补给。"
+    "description": "任军团长且仍有兵力时，途经己方据点可装载该城口粮和军令预留以外的粮食；补给从城仓扣除，不超过军团携粮上限。"
   },
   "relayCargo": {
     "name": "转漕",
@@ -366,7 +366,7 @@ export const TRAIT_DESIGNS = {
       "capacity": 0.75,
       "speed": 1.5
     },
-    "description": "任有兵力军团长时，可在己方城市切换轻装：携粮容量降至75%，实际行军速度提高50%；多余粮须真实卸入可容纳仓库。"
+    "description": "任军团长且仍有兵力时，可在己方城市改为轻装，携粮上限降至75%，行军速度提高50%。城仓须能存下多余粮草。"
   },
   "forcedMarch": {
     "name": "急行",
@@ -381,7 +381,7 @@ export const TRAIT_DESIGNS = {
       "speed": 1.65,
       "recovery": 1
     },
-    "description": "任有兵力军团长时，无缺粮且士气至少40可急行，速度提高65%，每个实际移动日消耗4士气；停止后休整1天。道路与实际口粮消耗照常。"
+    "description": "任军团长且仍有兵力、粮草充足、士气不低于40时，可下令急行。速度提高65%，每行军一天消耗4点士气，停止后休整1天。通行条件和粮耗不变。"
   },
   "xunTalent": {
     "name": "王佐",
@@ -398,7 +398,7 @@ export const TRAIT_DESIGNS = {
       "count": 4,
       "relation": 60
     },
-    "description": "本人成功搜索、招揽或劝说后，可从本人及本次接洽对象的真实关系中，举荐至多四名关系至少60的未确认在野人才；仍须另行接洽和签约。 外交负责亲善时，实际办理进度为普通的3倍；路程、每日行资与双方批准照常。",
+    "description": "本人成功搜索、招揽或劝说后，可从本人及本次接洽对象的亲友中，举荐至多四名关系至少60的未确认在野人才；仍须另行接洽和签约。 外交负责亲善时，办理进度为普通的3倍；路程、每日行资与双方批准照常。",
     "diplomacy": {
       "directions": [
         "friendship"
@@ -439,7 +439,7 @@ export const TRAIT_DESIGNS = {
       "bonus": 1.5,
       "garrison": 1
     },
-    "description": "本人军屯精耕时，可组织本城合法驻军；每个实际工作日满1000现役兵，本次粮食成果及有界产能最多提高150%。出征、伤兵、在办事务及等待军令人员不计。"
+    "description": "本人军屯精耕时，可组织本城符合条件的驻军；每个工作日满1000现役兵，本次粮食成果及产能上限最多提高150%。出征、伤兵、在办事务及等待军令人员不计。"
   },
   "maCraft": {
     "name": "巧思",
@@ -492,7 +492,7 @@ export const TRAIT_DESIGNS = {
       "quantity": 1,
       "capacityMultiplier": 2
     },
-    "description": "本人办理市集时，实际收入提高100%，可用本城商业每旬基础产能的两倍；全城共用已产出数，不按人数叠加额度。"
+    "description": "办理市集时收入提高100%，本城每旬商业收入上限可达基础值的两倍。全城共用上限，多人办理时不叠加。"
   },
   "merchantReach": {
     "name": "通商",
@@ -509,7 +509,7 @@ export const TRAIT_DESIGNS = {
       ],
       "duration": 2
     },
-    "description": "本人招引商旅取得非零成果时，商业增益覆盖五次旬末结算，比普通多两次；效果到期后才可重新办理。 外交负责经贸时，实际办理进度为普通的2倍；路程、每日行资与双方批准照常。",
+    "description": "本人招引商旅取得非零成果时，商业增益覆盖五次旬末结算，比普通多两次；效果到期后才可重新办理。 外交负责经贸时，办理进度为普通的2倍；路程、每日行资与双方批准照常。",
     "diplomacy": {
       "directions": [
         "commerce"
@@ -549,7 +549,7 @@ export const TRAIT_DESIGNS = {
       ],
       "price": 0.4
     },
-    "description": "本人售粮时，实际成交粮价提高40%；仍只出售真实余粮，保留公共口粮及计划用粮。 外交负责经贸时，实际办理进度为普通的2倍，接洽费减少25%；路程、每日行资与双方批准照常。",
+    "description": "本人售粮时，实际成交粮价提高40%；只能出售余粮，保留公共口粮及计划用粮。 外交负责经贸时，办理进度为普通的2倍，接洽费减少25%；路程、每日行资与双方批准照常。",
     "diplomacy": {
       "directions": [
         "commerce"
@@ -608,7 +608,7 @@ export const TRAIT_DESIGNS = {
       "quantity": 1,
       "capacityMultiplier": 2
     },
-    "description": "本人精耕时，实际入仓粮提高100%，可用本城农业每旬基础产能的两倍；全城共用已产出数，满仓仍截断。"
+    "description": "精耕收粮提高100%，本城每旬农业产量上限可达基础值的两倍。全城共用上限，超出粮仓容量的部分无法入库。"
   },
   "irrigationYield": {
     "name": "疏渠",
@@ -625,7 +625,7 @@ export const TRAIT_DESIGNS = {
       ],
       "effect": 0.75
     },
-    "description": "本人疏渠时，本次农业增益提高75%；只作用于既定有效期内的真实农业收入。"
+    "description": "本人疏渠时，本次农业增益提高75%；只作用于既定有效期内的农业收入。"
   },
   "purchaseFill": {
     "name": "丰籴",
@@ -644,7 +644,7 @@ export const TRAIT_DESIGNS = {
       "failureFloor": 0.6,
       "purchaseDiscount": 0.25
     },
-    "description": "本人购粮时，部分成果按足额兑现，失败仍保留60%实际成果；仍须原费用、合法目标与可用容量，失效目标不给成果。 本次购粮实际货款另减25%，联络费照付，退费只退已付未成交货款。"
+    "description": "本人购粮时，部分成果按足额兑现，失败仍保留60%成果。费用照付，受剩余容量限制，目标失效则无收益。 本次购粮实际货款另减25%，联络费照付，退费只退已付未成交货款。"
   },
   "harvestRescue": {
     "name": "抢收",
@@ -663,7 +663,7 @@ export const TRAIT_DESIGNS = {
       "failureFloor": 0.6,
       "durationFactor": 0.5
     },
-    "description": "本人抢收时，部分成果按足额兑现，失败仍保留60%实际成果；仍须原费用、合法目标与可用容量，失效目标不给成果。 本次救灾办理工期减半。"
+    "description": "本人抢收时，部分成果按足额兑现，失败仍保留60%成果。费用照付，受剩余容量限制，目标失效则无收益。 本次救灾办理工期减半。"
   },
   "storageRescue": {
     "name": "仓储",
@@ -682,7 +682,7 @@ export const TRAIT_DESIGNS = {
       "failureFloor": 0.6,
       "durationFactor": 0.5
     },
-    "description": "本人仓储救灾时，部分成果按足额兑现，失败仍保留60%实际成果；仍须原费用、合法目标与可用容量，失效目标不给成果。 本次救灾办理工期减半。"
+    "description": "本人仓储救灾时，部分成果按足额兑现，失败仍保留60%成果。费用照付，受剩余容量限制，目标失效则无收益。 本次救灾办理工期减半。"
   },
   "farmConstruction": {
     "name": "垦殖",
@@ -720,7 +720,7 @@ export const TRAIT_DESIGNS = {
       "capacityMultiplier": 2,
       "failureFloor": 0.6
     },
-    "description": "本人征募时，预备兵成果提高100%，军务产能上限提高至基础的两倍；部分成果足额兑现，失败保留60%。整补只使用已预留的真实兵源、军费和部队缺额。"
+    "description": "本人征募时，预备兵成果提高100%，军务产能上限提高至基础的两倍；部分成果足额兑现，失败保留60%。整补只使用已预留的兵源、军费和部队缺额。"
   },
   "urgentRisk": {
     "name": "速募",
@@ -741,7 +741,7 @@ export const TRAIT_DESIGNS = {
       "partialFloor": 1,
       "failureFloor": 0.6
     },
-    "description": "本人速募时，抵消15个百分点命令风险，预备兵成果及有界产能提高100%；部分成果足额兑现，失败保留60%。仍支付紧急费用并受真实兵源与整补预算限制。"
+    "description": "本人速募时，抵消15个百分点命令风险，预备兵成果及产能上限提高100%；部分成果足额兑现，失败保留60%。仍支付紧急费用并受可用兵源与整补预算限制。"
   },
   "wallRepair": {
     "name": "缮城",
@@ -758,7 +758,7 @@ export const TRAIT_DESIGNS = {
       ],
       "quantity": 0.75
     },
-    "description": "本人缮城时，每个实际工作日恢复的城墙或哨塔耐久提高75%；不超过建筑真实耐久缺额。"
+    "description": "本人缮城时，每个工作日恢复的城墙或哨塔耐久提高75%；最多恢复至耐久上限。"
   },
   "urgentRepair": {
     "name": "应急",
@@ -777,7 +777,7 @@ export const TRAIT_DESIGNS = {
       "quantity": 0.5,
       "failureFloor": 0.6
     },
-    "description": "本人应急修复时，每日耐久恢复提高50%，部分成果足额兑现，失败保留60%；只修复实际受损建筑。"
+    "description": "本人应急修复时，每日耐久恢复提高50%，部分成果足额兑现，失败保留60%；只能修复受损建筑。"
   },
   "wallInspection": {
     "name": "固防",
@@ -794,7 +794,7 @@ export const TRAIT_DESIGNS = {
       ],
       "quantity": 1
     },
-    "description": "本人固防巡检时，本次真实修复量提高100%；不增加完好建筑的耐久上限。"
+    "description": "本人固防巡检时，本次修复量提高100%；不增加完好建筑的耐久上限。"
   },
   "laborDeal": {
     "name": "工务",
@@ -899,7 +899,7 @@ export const TRAIT_DESIGNS = {
       ],
       "quantity": 1
     },
-    "description": "本人求精研究时，每个实际工作日的研究进度提高100%；只推进本城既有的一个科技项目。"
+    "description": "本人求精研究时，每个工作日的研究进度提高100%；只推进本城既有的一个科技项目。"
   },
   "focusedResearch": {
     "name": "攻坚",
@@ -918,7 +918,7 @@ export const TRAIT_DESIGNS = {
       "quantity": 0.75,
       "failureFloor": 0.3
     },
-    "description": "本人攻坚时，每日真实研究进度提高75%，部分成果足额兑现，失败保留30%；科技费用只支付一次。"
+    "description": "本人攻坚时，每日研究进度提高75%，部分成果足额兑现，失败保留30%；科技费用只支付一次。"
   },
   "craftsmanResearch": {
     "name": "访匠",
@@ -936,7 +936,7 @@ export const TRAIT_DESIGNS = {
       "riskReduction": 0.2,
       "quantity": 0.75
     },
-    "description": "本人访匠时，抵消20个百分点命令风险，每日真实研究进度提高75%；仍须实际匠人机会。"
+    "description": "本人访匠时，抵消20个百分点命令风险，每日研究进度提高75%；须有访匠机会。"
   },
   "masterResearch": {
     "name": "尊工",
@@ -953,7 +953,7 @@ export const TRAIT_DESIGNS = {
       ],
       "quantity": 1
     },
-    "description": "本人尊工时，每日真实研究进度提高100%；仍须有效大师机会，机会失效不继续增加进度。"
+    "description": "本人尊工时，每日研究进度提高100%；仍须有效大师机会，机会失效不继续增加进度。"
   },
   "capturedResearch": {
     "name": "仿研",
@@ -970,7 +970,7 @@ export const TRAIT_DESIGNS = {
       ],
       "quantity": 1.25
     },
-    "description": "本人仿研时，每日真实研究进度提高125%；仍须缴获机会，只推进实际选中的本城项目。"
+    "description": "本人仿研时，每日研究进度提高125%；仍须缴获机会，只推进本城选中的项目。"
   },
   "trialChance": {
     "name": "复验",
@@ -988,7 +988,7 @@ export const TRAIT_DESIGNS = {
       "chance": 0.2,
       "durationFactor": 0.7
     },
-    "description": "本人复验时，研究成功率提高20个百分点，并把本轮工期缩至70%、每日进度按同倍提速；高成功率下仍有进度收益，至多推进一个实际项目。"
+    "description": "本人复验时，研究成功率提高20个百分点，并把本轮工期缩至70%、每日进度按同倍提速；高成功率下仍有进度收益，每次只推进一个项目。"
   },
   "acuteHealing": {
     "name": "疗伤",
@@ -1005,7 +1005,7 @@ export const TRAIT_DESIGNS = {
       ],
       "quantity": 1.25
     },
-    "description": "本人疗伤时，本次实际治疗量提高125%；只恢复真实伤兵，粮费和医馆资格照常。"
+    "description": "疗伤时治疗量提高125%，只能救治伤兵。仍须满足医馆条件并消耗粮食。"
   },
   "longHealing": {
     "name": "养复",
@@ -1024,7 +1024,7 @@ export const TRAIT_DESIGNS = {
       "quantity": 0.75,
       "failureFloor": 0.4
     },
-    "description": "本人养复时，本次实际治疗量提高75%，部分成果至少90%，失败保留40%；不超过真实伤兵人数。"
+    "description": "本人养复时，本次实际治疗量提高75%，部分成果至少90%，失败保留40%；不超过伤兵人数。"
   },
   "talentHire": {
     "name": "好贤",
@@ -1042,7 +1042,7 @@ export const TRAIT_DESIGNS = {
       "chance": 0.25,
       "quantity": 0.5
     },
-    "description": "本人好贤接洽时，成功率提高25个百分点，实际招揽进度提高50%；仍需本人实际到达，目标接受意愿和签约条件照常。 外交负责亲善时，实际办理进度为普通的2倍；路程、每日行资与双方批准照常。",
+    "description": "本人好贤接洽时，成功率提高25个百分点，招揽进度提高50%；须本人到访，对方同意并满足签约条件后才能签约。 外交负责亲善时，办理进度为普通的2倍；路程、每日行资与双方批准照常。",
     "diplomacy": {
       "directions": [
         "friendship"
@@ -1091,7 +1091,7 @@ export const TRAIT_DESIGNS = {
       "secondaryTargets": 1,
       "secondaryFraction": 1
     },
-    "description": "本人抚众时，原目标实际忠诚恢复提高100%；成功后同时安抚另一名本城合法低忠诚目标，各目标仍受实际忠诚上限限制。"
+    "description": "本人抚众时，原目标恢复的忠诚提高100%；成功后同时安抚另一名本城符合条件的低忠诚武将，各目标仍受忠诚上限限制。"
   },
   "hallConstruction": {
     "name": "礼士",
@@ -1127,7 +1127,7 @@ export const TRAIT_DESIGNS = {
       "secondaryFraction": 1,
       "quantity": 0.5
     },
-    "description": "本人仁望安抚时，原目标恢复量提高50%；成功后最多另安抚三名本城合法目标，每人取得原目标实际恢复量的100%，仍受各自忠诚上限限制。"
+    "description": "本人仁望安抚时，原目标恢复量提高50%；成功后最多另安抚三名本城符合条件的武将，每人取得原目标实际恢复量的100%，仍受各自忠诚上限限制。"
   },
   "zhugeCoordination": {
     "name": "统筹",
@@ -1207,7 +1207,7 @@ export const TRAIT_DESIGNS = {
       ],
       "quantity": 1.5
     },
-    "description": "任技术负责人，正常办理任一合法研究事务时，每日真实进度提高150%；无需指定科技项目或研究方式。同类进度修正取强，与复验工期提速共同生效；仍只推进本城一个实际项目，支付正常费用并遵守机会期限。"
+    "description": "任技术负责人，办理任一研究事务时，每日进度提高150%；无需指定科技项目或研究方式。同类进度修正取强，与复验工期提速共同生效；本城仍只能同时研究一个项目，支付正常费用并遵守机会期限。"
   },
   "jiaContingency": {
     "name": "审势",
@@ -1227,6 +1227,6 @@ export const TRAIT_DESIGNS = {
       "quantity": 0.75,
       "partialFloor": 0.9
     },
-    "description": "本人审势办理攻坚或访匠时，每日真实研究进度提高75%；部分成果至少90%，失败仍保留75%进度，目标或机会失效不保底。"
+    "description": "本人审势办理攻坚或访匠时，每日研究进度提高75%；部分成果至少90%，失败仍保留75%进度，目标或机会失效不保底。"
   }
 };

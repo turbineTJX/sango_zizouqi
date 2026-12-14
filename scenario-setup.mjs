@@ -14,8 +14,9 @@ import {taskPickerMarkup} from './strategic-roster.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {sortRows} from './list-sort.mjs';
 import {unitManagementMarkup,unitCommanderField,unitFormationMarkup,unitReviewMarkup,commanderSetupMarkup,FORMATIONS} from './army-setup-view.mjs';
-import {bondsMarkup} from './bond-display.mjs';
 import {combatComparison} from './combat-comparison.mjs';
+import {customArmyColumns,arrivalLabel} from './reinforcement-arrival.mjs';
+import {armyStrengthMarkup,battleSideNames,sideFlag,troopBudgetMarkup,battleEventList} from './battle-briefing.mjs';
 import {commandersAt} from './battle-appointments.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,extra='')=>`<button class="button secondary" data-action="${action}" ${extra}>${label}</button>`;
@@ -98,6 +99,23 @@ export function scenarioSetupDraft(p){
  else{result[p.team]=entries;result[p.team+'Roles']={...p.roles};result[p.team+'Tactic']=p.tactic;}
  return validateCustomBattle(result);
 }
+export function scenarioReviewMarkup(draft){
+ const armies=customArmyColumns(draft),names=battleSideNames(draft);
+ armies[0].name=names[0]+'先遣军团';armies[1].name=names[1]+'先遣军团';
+ const units=customParticipants(draft).map(u=>({...u,name:OFFICER_BY_ID[u.id].name}));
+ const budget=troopBudgetMarkup(customTroopBudget(draft),customReserveTroops(draft));
+ return budget+battleEventList(draft.events,names)+armies.map((army,i)=>{
+  const main=i<2,team=army.side?'enemyTeam':'ownTeam';
+  const setup=newScenarioSetup(draft,team,main?null:i-2);
+  const name=sideFlag(army.side,names[army.side])+(main?'<span>先遣</span>':esc(army.name));
+  const arrival=main?'':`<small class="army-arrival">${esc(arrivalLabel(army,units,armies))}</small>`;
+  return `<section class="review-army">
+   <h3 class="briefing-army-heading">${name}${armyStrengthMarkup(army.team)}${arrival}</h3>
+   ${combatComparison({},scenarioSetupUnits(setup),setup.roles,{prefix:army.id})}
+  </section>`;
+ }).join('');
+}
+
 export function scenarioSetupMarkup(p,context={}){
  const steps=scenarioSetupSteps(p),index=steps.indexOf(p.step),units=scenarioSetupUnits(p),title=p.sourceArmy?.name||(p.team==='ownTeam'?'我军':'敌军')+'军团',error=scenarioSetupError(p);
  const available=scenarioAvailableTroops(p),canAdd=p.selected.length<10&&available>=1000;
@@ -117,21 +135,21 @@ export function scenarioSetupMarkup(p,context={}){
   rows.sort((a,b)=>Number(blocked.has(a.unit.id))-Number(blocked.has(b.unit.id)));
   const pages=Math.max(1,Math.ceil(rows.length/24)),page=Math.min(p.filter.page||0,pages-1);
   body+=taskPickerMarkup(context,{personnel:p.filter},pick,rows.slice(page*24,(page+1)*24),recs,p.filter.sort,{rows:all,title,limit:10,sortScope:'scenario',queryAttribute:'data-scenario-query',choiceAttribute:'data-scenario-choice',detailAction:'scenario-setup-detail',reason:r=>blocked.has(r.unit.id)?'已在另一方阵容':!p.selected.includes(r.unit.id)&&p.selected.length>=10?'已编满十队':''});
-  pagination=`<nav class="picker-row-pages" aria-label="候选武将翻页">${button('scenario-setup-page','上一页',`data-page="${page-1}" ${page===0?'disabled':''}`)}<span>共 ${rows.length} 人 · ${page+1} / ${pages}</span>${button('scenario-setup-page','下一页',`data-page="${page+1}" ${page+1>=pages?'disabled':''}`)}</nav>`;
+  pagination=`<nav class="picker-row-pages" aria-label="候选武将翻页">${button('scenario-setup-page','上一页',`data-page="${page-1}" ${page===0?'disabled':''}`)}<span>共 ${rows.length} 人</span><span>${page+1} / ${pages}</span>${button('scenario-setup-page','下一页',`data-page="${page+1}" ${page+1>=pages?'disabled':''}`)}</nav>`;
  }
  if(p.step==='formation'&&!p.choosingMain)body+=unitManagementMarkup(units,{detailAction:'scenario-setup-detail',unitDetailAction:'scenario-setup-unit-detail',editAction:'scenario-unit-edit',newAction:p.sourceArmy?null:'scenario-unit-new',canAdd,editorId:p.editorId,editorHtml:unitCommanderField(p.editorId?scenarioSetupOfficer(p,p.editorId):null,'scenario-unit-choose')+unitFormationMarkup(p.editorId?[scenarioSetupOfficer(p,p.editorId)]:[],{types:battleTroopTypes(p.terrain||p.draft.terrain),troopsMax:u=>scenarioTroopsMax(p,u),troopsValue:u=>p.entries[u.id].troops,typeAttribute:'data-scenario-type',levelAttribute:p.sourceArmy?null:'data-scenario-level',troopsAttribute:p.sourceArmy?null:'data-scenario-troops',detailAction:'scenario-setup-detail'})});
  if(p.step==='unit-review')body+=unitManagementMarkup(units,{detailAction:'scenario-setup-detail',unitDetailAction:'scenario-setup-unit-detail',editAction:'scenario-unit-edit',disbandAction:p.sourceArmy?null:'scenario-unit-disband',terrain:p.terrain||p.draft.terrain,newAction:p.sourceArmy?null:'scenario-unit-new',canAdd,workbench:p.workbench,types:battleTroopTypes(p.terrain||p.draft.terrain),typeAttribute:'data-scenario-type',troopsAttribute:p.sourceArmy?null:'data-scenario-troops',troopsMax:u=>scenarioTroopsMax(p,u),troopsValue:u=>p.entries[u.id].troops,levelAttribute:p.sourceArmy?null:'data-scenario-level'});
  if(!p.sourceArmy&&['formation','unit-review'].includes(p.step))body+='<section class="scenario-treasures"><h3>宝物配装</h3>'+units.map(u=>treasureOptions(u,'data-scenario-treasure',context.treasureDesigns)).join('')+'</section>';
  if(p.step==='unit-select')body+=combatComparison(context,units.filter(u=>armyIds(p).includes(u.id)),null,{only:['relations'],relationCandidates:units,relationPicker:{attribute:'data-scenario-army-unit',locked:!!p.sourceArmy}});
- if(p.step==='commanders')body+=bondsMarkup(units,{army:p.roles})+commanderSetupMarkup(context,units,p.roles,{attribute:'data-scenario-role'});
+ if(p.step==='commanders')body+=commanderSetupMarkup(context,units,p.roles,{attribute:'data-scenario-role'});
  if(p.step==='review')body+=armyDetailsMarkup({...p.sourceArmy,morale:p.sourceArmy?.morale??80,hunger:p.sourceArmy?.hunger??0,units,...p.roles})+combatComparison(context,units,p.roles,{showBonds:false});
  if(!p.sourceArmy){
   const total=customTroopBudget(p.originalDraft||p.draft);
-  body=(p.team==='ownTeam'?`<p class="command-reserves" data-scenario-budget>总预备兵 ${total.toLocaleString()} 人 · 已编制 ${(total-available).toLocaleString()} 人 · 可用 ${Math.max(0,available).toLocaleString()} 人</p>`:'<p class="command-reserves">预备兵：inf</p>')+body;
- }else if(p.troopBudget!==undefined)body=`<p class="command-reserves" data-scenario-budget>总预备兵 ${p.troopBudget.toLocaleString()} 人 · 可用 ${p.availableTroops.toLocaleString()} 人</p>`+body;
+  body=(p.team==='ownTeam'?troopBudgetMarkup(total,available,{setup:true}):'<p class="command-reserves">敌军预备兵不限</p>')+body;
+ }else if(p.troopBudget!==undefined)body=troopBudgetMarkup(p.troopBudget,p.availableTroops,{setup:true,showAssigned:false})+body;
  if(p.choosingMain)return {title:'选择主将',body,footer:pagination+button('scenario-unit-picker-back','返回')};
  if(editorError||error)body+=`<p role="alert">${esc(editorError||error)}</p>`;
- return {title:({'unit-select':'选择部队',formation:'编制部队','unit-review':'部队管理',commanders:'编组军团',review:'核阅结果'}[p.step])+' · '+title,body:`<div class="command-flow">${body}</div>`,footer:pagination+(!p.sourceArmy&&p.step!=='unit-review'?button('scenario-unit-new','新增部队',!canAdd?'disabled':''):'')+button('scenario-setup-cancel','取消')+(p.step==='formation'?button('scenario-unit-list','返回'):index>1?button('scenario-setup-back','上一步'):'')+button(p.step==='review'?'scenario-setup-confirm':p.step==='formation'?'scenario-unit-save':'scenario-setup-next',p.step==='review'?'确认':p.step==='formation'?'确认':p.step==='unit-review'?'编组':'下一步',(p.step==='formation'?!p.editorId||!!editorError:!!error)?'disabled':'')};
+ return {title:({'unit-select':'选择部队',formation:'编制部队','unit-review':'部队管理',commanders:'编组军团',review:'确认军团'}[p.step])+'<small class="setup-army-name">'+esc(title)+'</small>',body:`<div class="command-flow">${body}</div>`,footer:pagination+(!p.sourceArmy&&p.step!=='unit-review'?button('scenario-unit-new','新增部队',!canAdd?'disabled':''):'')+button('scenario-setup-cancel','取消')+(p.step==='formation'?button('scenario-unit-list','返回'):index>1?button('scenario-setup-back','上一步'):'')+button(p.step==='review'?'scenario-setup-confirm':p.step==='formation'?'scenario-unit-save':'scenario-setup-next',p.step==='review'?'确认编组':p.step==='formation'?'保存部队':p.step==='unit-review'?'编组':'下一步',(p.step==='formation'?!p.editorId||!!editorError:!!error)?'disabled':'')};
 }
 // A standalone battle owns its participants. No city resource or personnel
 // movement functions are called by this adapter.

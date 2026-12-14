@@ -15,6 +15,7 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));const action=id=>page.locator(`[data-action="${id}"]`);
  const d=defaultCustomBattle();d.ownTeam=[{id:'yu',type:'spear',troops:1000,level:1}];d.enemyTeam=[{id:'shao',type:'spear',troops:5000,level:10}];
  await page.addInitScript(d=>{if(!sessionStorage.getItem('conditional-fixture')){localStorage.setItem('sango-custom-draft-v46',JSON.stringify(d));sessionStorage.setItem('conditional-fixture','1');}},d);
+ await page.addInitScript(()=>localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0})));
  await page.goto('http://127.0.0.1:4219/');await action('campaign-lobby').click();await action('custom-reinforcement-add').click();
  const field=(name,index=0)=>page.locator(`[data-custom-reinforcement="${name}"][data-index="${index}"]`);
  await field('name').fill('荀攸后援');await field('name').press('Tab');await field('side').selectOption('0');
@@ -35,9 +36,12 @@ try{
  await page.locator('.custom-battle').screenshot({path:output+'/editor-desktop.png',animations:'disabled'});
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.locator('.custom-battle').screenshot({path:output+'/editor-mobile.png',animations:'disabled'});
- await action('launch-custom').click();assert.match(await page.locator('.modal').innerText(),/荀攸队被消灭后/);await action('scenario-launch-confirm').click();await page.locator('#battle-board').waitFor();
- assert.match(await page.locator('.reinforcement-panel').innerText(),/待抵达 · 荀攸队被消灭后/);
- assert.match(await page.locator('.battle-council').innerText(),/荀攸队被消灭后/);
+ await action('launch-custom').click();assert.match(await page.locator('.modal').innerText(),/荀攸队被消灭后/);await page.setViewportSize({width:844,height:390});await action('scenario-launch-confirm').click();await page.locator('#battle-board').waitFor();
+ await page.locator('[data-panel="intel"]').click();
+ const wave=page.locator('.reinforcement-wave').filter({hasText:'荀攸队被消灭后'});
+ assert.match(await wave.innerText(),/待抵达/);assert.ok(await wave.locator('svg').isVisible());
+ assert.match(await page.locator('.reserve-waiting .council-unit').first().getAttribute('title'),/荀攸队被消灭后/);
+ await page.screenshot({path:output+'/pending.png',animations:'disabled'});
  const initial=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')));validateSave(initial);
  const fixture=generateBattle(draft);lockDeployment(fixture.battle);let before;
  while(!fixture.battle.reinforcementCouncil&&!fixture.battle.result){before=structuredClone(fixture);stepBattle(fixture.battle);}

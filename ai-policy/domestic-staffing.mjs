@@ -31,6 +31,9 @@ function policy_prepareEnemyDomestic(s){
   if(s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===c.id))continue;
   preparePersonnelRetention(s,c);
   if(!c.governor){const best=rankOfficerCandidates(s,cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.mission&&!u.scouting&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id))),{task:'governor',city:c.id}).find(x=>x.recommendation.available);if(best)appointGovernor(s,c.id,best.unit.id,{scheduled:true,faction:c.owner});}
+  // A selected city focus uses the shared planner in beginDomesticTurn.
+  // Otherwise the AI keeps its existing adaptive staffing policy.
+  if(c.domestic.focus)continue;
   // Reuse a waiting optional worker when the city has lost its sole producer.
   // Paid active work continues; this is a real appointment, never free income.
   const {priorities,food}=withCitySupplyQueries(s,()=>({priorities:[cityNeedsAgriculture(s,c)?'agriculture':null,cityNeedsCommerce(s,c)?'commerce':null].filter(Boolean),food:cityFoodRelief(s,c)}));

@@ -1,17 +1,19 @@
+import {diplomaticAccessError,diplomaticRelation} from './diplomatic-access.mjs';
+import {rosterSummary} from './roster-view.mjs';
 import {diplomaticRelationsMarkup} from './diplomatic-matrix.mjs';
 import {diplomaticProposalLabel} from './diplomatic-labels.mjs';
 import {assignmentField} from './assignment-picker.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {DIPLOMACY_DIRECTIONS as DIRECTIONS,DIPLOMACY_GOALS as GOALS,DIPLOMACY_ACTIONS as ACTIONS,DIPLOMACY_STAT_NAMES as STATS} from './data/design/diplomacy-rules.mjs';
-import {lordCity,diplomaticOfficerCandidates,evaluateDiplomaticProposal,diplomaticApprovalError,diplomaticReplyError} from './diplomacy.mjs';
+import {lordCity,diplomaticOfficerCandidates,evaluateDiplomaticProposal,diplomaticApprovalError,diplomaticReplyError,diplomaticGoalsByDirection} from './diplomacy.mjs';
 import {diplomaticTraits,diplomaticTraitProfile} from './diplomatic-traits.mjs';
-import {playerFaction} from './player-faction.mjs';
+import {playerFaction,isPlayerControlled} from './player-faction.mjs';
 import {activityByFaction} from './activity-query-index.mjs';
 import {missionStatus} from './officer-missions.mjs';
 import {FACTIONS} from './engine.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {mapNode} from './map-node-data.mjs';
-import {strategicOrderLabel,currentDomesticWork} from './strategic-orders.mjs';
+import {strategicOrderLabel} from './strategic-orders.mjs';
 import {campaignOfficers,officerWorkMarkup} from './strategic-roster.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Math.floor(n||0).toLocaleString('zh-CN');
 const statuses={outbound:'出使中',negotiating:'谈判中',pending:'待批准',approved:'已批准，待签署',signed:'履约中',completed:'已完成',rejected:'未接受',expired:'已到期',cancelled:'已取消',failed:'履约中止',waiting:'待执行',active:'生效中',done:'已完成'};
@@ -35,8 +37,17 @@ function journeyStatus(s,m){
  if(!m.blocked&&m.purpose.startsWith('collect-'))return {'collect-prisoner':'前往接俘','collect-cargo':'前往取货','collect-handover':'前往接办城池交接','collect-evacuation':'前往接送俘虏'}[m.purpose]||missionStatus(m);
  return missionStatus(m);
 }
+// A proposal stays pending until *both* rulers have approved this version.
+function proposalState(s,p,own){
+ if(!['pending','approved'].includes(p.status))return {label:p.status==='signed'&&p.fulfilledDay?'交付完成':statuses[p.status]};
+ if(p.expiresDay<s.campaign.day)return {label:'已过期',expired:true};
+ if(p.status==='approved')return {label:'双方已批准，待签署'};
+ if(s.finished||!isPlayerControlled(s,own))return {label:s.finished?'已结束':'待君主答复'};
+ if(p.approvals[own]?.version===p.version)return {label:'我方已批准，等对方答复',waiting:true};
+ return {label:'待你答复',decision:true};
+}
 export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrivals=[]}={}){
- const own=playerFaction(s),other=p.factions.find(f=>f!==own),assessment=evaluateDiplomaticProposal(s,p,own),action=p.status==='pending'&&buttons;
+ const own=playerFaction(s),other=p.factions.find(f=>f!==own),assessment=evaluateDiplomaticProposal(s,p,own),action=buttons&&proposalState(s,p,own).decision;
  const escrowNote=c=>{const held=(p.escrow||[]).find(e=>e.clauseId===c.id&&e.faction===own&&e.kind==='gold')?.amount||0;return held>0?`<small>已扣出预留 ${fmt(held)} 金</small>`:'';};
  const clauseStatus=c=>c.status==='waiting'&&c.kind==='gold'?'待划付':c.status==='waiting'&&['grain','manpower','prisoner'].includes(c.kind)?'待交付':statuses[c.status]||c.status;
  const side=f=>p.clauses.filter(c=>c.from===f).map(c=>`<li>${esc(diplomaticClauseText(s,c))}${c.after?.length?'<small>待交付</small>':''}${c.status?`<small>${clauseStatus(c)}${c.amount?' · '+fmt(c.delivered)+' / '+fmt(c.amount):''}${c.untilDay?' · 至'+campaignDate(s,{day:c.untilDay}):''}${c.overdue?' · 债务逾期':''}</small>`:''}${escrowNote(c)}${c.cityId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="city" data-id="${esc(c.cityId)}">查看城市</button>`:''}${c.officerId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="officer" data-id="${esc(c.officerId)}">查看武将</button>`:''}${c.armyId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="army" data-id="${esc(c.armyId)}">查看军团</button>`:''}</li>`).join('');
@@ -46,7 +57,7 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
  const warning=approvalError||p.failure||p.clauses.some(c=>c.overdue)&&'债务逾期';
  const journeys=travellers.filter(u=>u.mission.projectId===p.id&&u.mission.faction===own).map(u=>`<p>${esc(u.name)} · ${esc(journeyStatus(s,u.mission))}</p>`).join('');
  const returned=arrivals.map(n=>`<p>${esc(OFFICER_BY_ID[n.officerId]?.name)}已返回${esc(mapNode(s,n.cityId)?.name)} · ${campaignDate(s,{day:n.day})}</p>`).join('');
- return `<article class="diplomatic-proposal ${p.status==='pending'?'needs-approval':''}" data-diplomatic-proposal="${p.id}"><header><h3>${esc(diplomaticProposalLabel(p,own))} · ${esc(FACTIONS[other].name)}</h3><b>${p.status==='signed'&&p.fulfilledDay?'交付完成':statuses[p.status]}</b></header>${action?`<div class="diplomatic-offer-summary"><p><b>我方给予</b>${summary(own)}</p><p><b>对方给予</b>${summary(other)}</p></div><small>期限 ${campaignDate(s,{day:p.expiresDay})}</small>`:''}${warning?`<p class="decision-risk" role="status">${esc(warning)}</p>`:''}<details class="decision-details diplomatic-clause-details"><summary>条款与进度</summary>${journeys}${returned}<p class="diplomatic-officer">${esc(OFFICER_BY_ID[p.officerId]?.name)} · ${campaignDate(s,{day:p.createdDay})}</p><div class="diplomatic-terms"><section><h4>我方给予</h4><p class="diplomatic-settlement-site">收支地点：${esc(mapNode(s,p.sites[own])?.name)}</p><ul>${side(own)||'<li>无</li>'}</ul></section><section><h4>对方给予</h4><p class="diplomatic-settlement-site">收支地点：${esc(mapNode(s,p.sites[other])?.name)}</p><ul>${side(other)||'<li>无</li>'}</ul></section></div><p>${esc(assessment.reason)}</p></details>${action?`<div class="diplomatic-decisions"><button class="button primary" data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}" ${approvalError?'disabled':''}>批准</button><button class="button secondary" data-action="diplomacy-renegotiate" data-proposal="${p.id}" ${replyError?'disabled':''}>交涉</button><button class="button secondary" data-action="diplomacy-reject" data-proposal="${p.id}" ${replyError?'disabled':''}>否决</button></div>`:''}</article>`;
+ return `<article class="diplomatic-proposal ${p.status==='pending'?'needs-approval':''}" data-diplomatic-proposal="${p.id}"><header><h3>${esc(diplomaticProposalLabel(p,own))} · ${esc(FACTIONS[other].name)}</h3><b>${proposalState(s,p,own).label}</b></header>${action?`<div class="diplomatic-offer-summary"><p><b>我方给予</b>${summary(own)}</p><p><b>对方给予</b>${summary(other)}</p></div><small>期限 ${campaignDate(s,{day:p.expiresDay})}</small>`:''}${warning?`<p class="decision-risk" role="status">${esc(warning)}</p>`:''}<details class="decision-details diplomatic-clause-details"><summary>条款与进度</summary>${journeys}${returned}<p class="diplomatic-officer">${esc(OFFICER_BY_ID[p.officerId]?.name)} · ${campaignDate(s,{day:p.createdDay})}</p><div class="diplomatic-terms"><section><h4>我方给予</h4><p class="diplomatic-settlement-site">收支地点：${esc(mapNode(s,p.sites[own])?.name)}</p><ul>${side(own)||'<li>无</li>'}</ul></section><section><h4>对方给予</h4><p class="diplomatic-settlement-site">收支地点：${esc(mapNode(s,p.sites[other])?.name)}</p><ul>${side(other)||'<li>无</li>'}</ul></section></div><p>${esc(assessment.reason)}</p></details>${action?`<div class="diplomatic-decisions"><button class="button primary" data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}" ${approvalError?'disabled':''}>批准</button><button class="button secondary" data-action="diplomacy-renegotiate" data-proposal="${p.id}" ${replyError?'disabled':''}>交涉</button><button class="button secondary" data-action="diplomacy-reject" data-proposal="${p.id}" ${replyError?'disabled':''}>否决</button></div>`:''}</article>`;
 }
 export function diplomaticSelection(s,draft,direction){
  const own=playerFaction(s),cities=s.cities.filter(c=>c.owner===own),city=cities.find(c=>c.id===draft['diplomacy-city-'+direction]);
@@ -64,8 +75,34 @@ function directionMarkup(s,key,def,draft,editable,people){
   return `<p><button class="personnel-name" data-action="campaign-info-detail" data-kind="officer" data-id="${a.officerId}">${esc(u.name)}</button> · ${esc(status)} <button class="button secondary" data-action="diplomacy-dismiss" data-officer="${a.officerId}" ${editable?'':'disabled'}>召回</button></p>`;}).join('')||'<p>未委任负责人</p>';
  return `<section class="diplomatic-direction"><h3>${def.name}</h3>${current}${assignmentField('diplomacy-city-'+key+'-button','派出城市',city?.name,{kind:'diplomacy-city',direction:key,disabled:!editable,selection:city?.id})}<input type="hidden" id="diplomacy-city-${key}" value="${esc(city?.id||'')}">${assignmentField('diplomacy-officer-'+key+'-button','执行人',officer?.unit.name,{kind:'diplomacy-officer',direction:key,disabled:!editable||!city,selection:officer?.unit.id})}<input type="hidden" id="diplomacy-officer-${key}" value="${esc(officer?.unit.id||'')}">${city&&!candidates.length?'<p>本城暂无可委任人员</p>':''}${officer?`${officer.work?.action?'':''}<dl class="info-fields"><div><dt>任职</dt><dd>${esc(people.get(officer.unit.id)?.duty||'空闲')}</dd></div><div><dt>事务</dt><dd>${officerWorkMarkup(s,officer.unit.id)}</dd></div></dl>`:''}<button class="button secondary" data-action="diplomacy-assign" data-direction="${key}" ${editable&&officer?'':'disabled'}>委任</button></section>`;
 }
-export function diplomacyMarkup(s,draft={}){
- const own=playerFaction(s),d=s.campaign.diplomacy,policy=d.policies[own],c=lordCity(s,own),editable=s.campaign.phase==='planning'&&!s.finished,pending=d.proposals.filter(p=>p.factions.includes(own)&&['pending','approved'].includes(p.status));
+export function diplomaticPlanPreview(s,goal,target){
+ const own=playerFaction(s),d=s.campaign.diplomacy,policy=d.policies[own];
+ const direction=Object.keys(DIRECTIONS).find(key=>diplomaticGoalsByDirection[key].includes(goal));
+ const assigned=d.assignments.filter(a=>a.faction===own&&!a.dismissed&&(!direction||a.direction===direction));
+ const changed=goal!==policy.goal||(target||null)!==(policy.target||null);
+ const relation=target?`与${FACTIONS[target]?.name}交情 ${diplomaticRelation(s,own,target)}。`:'';
+ const error=target&&diplomaticAccessError(s,{goal,factions:[own,target],clauses:[]});
+ const role=direction?DIRECTIONS[direction].name:'';
+ const next=assigned.length?`已有 ${assigned.length} 名${role}使臣，谈妥后由你批准。`:
+  role?`委任一名${role}使臣，谈妥后由你批准。`:'委任使臣后自动洽谈，谈妥后由你批准。';
+ return {direction,changed,error,hint:relation+(error?`${error}，可先改善关系或改选势力。`:changed?'目标未保存。'+next:next)};
+}
+function diplomaticGoals(policy){
+ const option=key=>`<option value="${key}" ${policy.goal===key?'selected':''}>${GOALS[key]}</option>`;
+ const groups=Object.entries(diplomaticGoalsByDirection).map(([key,list])=>`<optgroup label="${DIRECTIONS[key].name}">${list.map(option).join('')}</optgroup>`).join('');
+ return `<div class="diplomatic-goals">
+  <label class="strategy-field">外交目标<select id="diplomacy-goal">${option('auto')}${groups}</select></label>
+  <div class="strategy-field">重点势力（可选）<input type="hidden" id="diplomacy-target" value="${esc(policy.target||'')}">
+   <div class="diplomatic-target"><button class="button secondary map-target-field" data-action="map-target-open" data-kind="diplomacy"><span data-diplomacy-target-label>${esc(FACTIONS[policy.target]?.name||'地图选势力')}</span></button>
+   <button class="text-button" data-action="diplomacy-target-clear" ${policy.target?'':'hidden'}>清除</button></div>
+  </div>
+  <button class="button primary" data-action="diplomacy-goal">保存目标</button>
+ </div>`;
+}
+export function diplomacyMarkup(s,draft={},proposalId=null){
+ const own=playerFaction(s),d=s.campaign.diplomacy,policy=d.policies[own],c=lordCity(s,own);
+ const editable=s.campaign.phase==='planning'&&!s.finished&&isPlayerControlled(s,own);
+ const assigned=d.assignments.filter(a=>a.faction===own&&!a.dismissed);
  const people=new Map(campaignOfficers(s).map(r=>[r.unit.id,r]));
  const travellers=[...people.values()].map(row=>row.unit).filter(u=>u.mission?.type==='diplomacy');
  const returned=new Map();
@@ -76,11 +113,22 @@ export function diplomacyMarkup(s,draft={}){
  }
  const proposal=(p,buttons=false)=>diplomaticProposalMarkup(s,p,{buttons,travellers,arrivals:returned.get(p.id)});
  const directions=Object.entries(DIRECTIONS).map(([key,def])=>directionMarkup(s,key,def,draft,editable,people)).join('');
- const projects=d.proposals.filter(p=>p.factions.includes(own)&&!['pending','approved'].includes(p.status)),running=projects.filter(p=>['outbound','negotiating'].includes(p.status)),history=projects.filter(p=>!running.includes(p));const contracts=d.contracts.filter(p=>p.factions.includes(own));
+ const pending=[],waiting=[],running=[],history=[],contracts=d.contracts.filter(p=>p.factions.includes(own));
+ for(const p of d.proposals){
+  if(!p.factions.includes(own))continue;
+  const status=proposalState(s,p,own);
+  if(status.decision)pending.push(p);
+  else if(['pending','approved'].includes(p.status)&&!status.expired)waiting.push(p);
+  else if(['outbound','negotiating'].includes(p.status))running.push(p);
+  else history.push(p);
+ }
+ pending.sort((a,b)=>Number(b.id===proposalId)-Number(a.id===proposalId)||a.expiresDay-b.expiresDay);
  const locked=d.contracts.flatMap(p=>p.escrow).filter(e=>e.faction===own&&e.kind==='gold').reduce((n,e)=>n+e.amount,0);
  const risks=contracts.filter(p=>p.failure||p.clauses.some(c=>c.overdue)).map(p=>`<p class="decision-risk" role="status">${esc(FACTIONS[p.factions.find(f=>f!==own)]?.name)}：${esc(p.failure||'债务逾期')}</p>`).join('');
- const orders=d.orders.filter(q=>q.faction===own),after=orders.length?`<section class="strategy-ledger pending-orders"><h3>返城后安排 · ${orders.length}</h3>${orders.map(q=>`<article><div><b>${esc(strategicOrderLabel(s,q.command))}</b><small>${campaignDate(s,{day:q.requestedDay})} · ${q.choice==='now'?'召回中':'待返城'}</small><p>${q.officerIds.map(id=>esc(OFFICER_BY_ID[id]?.name)).join('、')}</p></div><button class="button secondary" data-action="diplomacy-cancel-order" data-order="${q.id}" ${editable?'':'disabled'}>取消安排</button></article>`).join('')}</section>`:'';
- const goals=`<div class="diplomatic-goals"><label class="strategy-field">目标<select id="diplomacy-goal" ${editable?'':'disabled'}>${Object.entries(GOALS).map(([key,name])=>`<option value="${key}" ${policy.goal===key?'selected':''}>${name}</option>`).join('')}</select></label><div class="strategy-field">势力<input type="hidden" id="diplomacy-target" value="${esc(policy.target||'')}"><button class="button secondary map-target-field" data-action="map-target-open" data-kind="diplomacy" ${editable?'':'disabled'}><span data-diplomacy-target-label>${esc(FACTIONS[policy.target]?.name||'自主选择')}</span></button><button class="text-button" data-action="diplomacy-target-clear" ${editable?'':'disabled'} ${policy.target?'':'hidden'}>自主选择</button></div><button class="button secondary" data-action="diplomacy-goal" ${editable?'':'disabled'}>确认</button></div>`;
+ const orders=d.orders.filter(q=>q.faction===own),after=orders.length?`<section class="strategy-ledger pending-orders"><h3>返城后安排 · ${orders.length}</h3>${orders.map(q=>`<article><div><b>${esc(strategicOrderLabel(s,q.command))}</b><small>${campaignDate(s,{day:q.requestedDay})} · ${q.choice==='now'?'召回中':'待返城'}</small>${rosterSummary(q.officerIds.map(id=>OFFICER_BY_ID[id]?.name))}</div><button class="button secondary" data-action="diplomacy-cancel-order" data-order="${q.id}" ${editable?'':'disabled'}>取消安排</button></article>`).join('')}</section>`:'';
+ const plan=diplomaticPlanPreview(s,draft['diplomacy-goal']||policy.goal,draft['diplomacy-target']??policy.target);
+ const goals=editable?diplomaticGoals(policy)+'<p class="strategy-muted" role="status">'+esc(plan.hint)+'</p>':'';
+ const readonly=s.finished?'本局已结束。':s.campaign.allAI?'观战中，由各势力自行安排外交。':'下一旬筹划时可调整目标和委任使臣。';
  const budgets=`<details class="diplomatic-budget-settings"><summary>经费与留存</summary><p>${esc(c?.name||'君主未驻城')} · 已锁定金 ${fmt(locked)}</p><div class="diplomatic-budgets">${[['feeBudget','每旬行资'],['goldReserve','保留金'],['grainReserve','保留粮'],['manpowerReserve','保留预备兵']].map(([key,name])=>`<label class="strategy-field">${name}<input id="diplomacy-${key}" type="number" min="0" step="1" value="${policy[key]}" ${editable?'':'disabled'}></label>`).join('')}</div><button class="button secondary" data-action="diplomacy-budget" ${editable?'':'disabled'}>保存</button></details>`;
- return `<section class="diplomacy-panel">${diplomaticRelationsMarkup(s)}<section class="diplomatic-pending"><h3>待处理 · ${pending.length}</h3>${pending.map(p=>proposal(p,true)).join('')||'<p class="strategy-muted">暂无待批方案</p>'}</section>${!c?'<p class="decision-risk">君主未驻城，资源交易暂停</p>':''}${goals}<details class="diplomatic-staff"><summary>负责人 · ${d.assignments.filter(a=>a.faction===own).length} 人</summary><div class="diplomatic-directions">${directions}</div></details>${budgets}${after}${running.length?`<section class="diplomatic-running"><h3>接洽中 · ${running.length}</h3>${running.map(p=>proposal(p)).join('')}</section>`:''}${risks}<details class="diplomatic-contracts"><summary>条约与履约 · ${contracts.length}</summary>${contracts.map(p=>proposal(p)).join('')||'<p>暂无条约</p>'}</details><details class="diplomatic-history"><summary>接洽记录 · ${history.length}</summary>${history.map(p=>proposal(p)).join('')||'<p>暂无记录</p>'}</details></section>`;
+ return `<section class="diplomacy-panel">${diplomaticRelationsMarkup(s)}<section class="diplomatic-pending"><h3>待处理 · ${pending.length}</h3>${pending.map(p=>proposal(p,true)).join('')||'<p class="strategy-muted">暂无待批方案</p>'}</section>${!c?'<p class="decision-risk">君主未驻城，资源交易暂停</p>':''}${waiting.length?`<section class="diplomatic-waiting"><h3>等待结果 · ${waiting.length}</h3>${waiting.map(p=>proposal(p)).join('')}</section>`:''}${goals}<details class="diplomatic-staff"><summary>负责人 · ${d.assignments.filter(a=>a.faction===own).length} 人</summary><div class="diplomatic-directions">${directions}</div></details>${budgets}${after}${running.length?`<section class="diplomatic-running"><h3>接洽中 · ${running.length}</h3>${running.map(p=>proposal(p)).join('')}</section>`:''}${risks}<details class="diplomatic-contracts"><summary>条约与履约 · ${contracts.length}</summary>${contracts.map(p=>proposal(p)).join('')||'<p>暂无条约</p>'}</details><details class="diplomatic-history"><summary>接洽记录 · ${history.length}</summary>${history.map(p=>proposal(p)).join('')||'<p>暂无记录</p>'}</details></section>`;
 }

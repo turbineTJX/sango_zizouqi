@@ -54,7 +54,7 @@ export const TACTIC_DESIGNS = {
     "range": 1,
     "effect": "riposte",
     "visual": "slash",
-    "description": "获得反击8回合：受到相邻敌军直接攻击后造成武技伤害，每回合最多一次；持续伤害不触发，不递归反击或额外获得战意",
+    "description": "获得反击8回合：受到相邻敌军直接攻击后造成武技伤害，每回合最多一次；持续伤害不触发，反击不会引发新的反击，也不额外增加战意",
     "role": "反击消耗",
     "tradeoff": "需要被近敌攻击；远射、持续伤害不触发",
     "learningTier": "high",
@@ -107,7 +107,7 @@ export const TACTIC_DESIGNS = {
     "range": 2,
     "effect": "mirage",
     "visual": "shockwave",
-    "description": "为一队接敌友军创造疑兵，耐久为初始兵力30%，承受200%伤害，无攻击力，持续6回合；吸引合法攻击，不占上场名额；兵力不超过10%时额外避战2回合，并获得避战间隔12回合，其间不能重复获得避战",
+    "description": "为一队接敌友军创造疑兵，耐久为初始兵力30%，承受200%伤害，无攻击力，持续6回合；吸引可对其发动的攻击，不占上场名额；兵力不超过10%时额外避战2回合，并获得避战间隔12回合，其间不能重复获得避战",
     "role": "幻象转火",
     "tradeoff": "洞察可识破，范围伤害仍可伤及本体",
     "learningTier": "low",
@@ -127,9 +127,9 @@ export const TACTIC_DESIGNS = {
     "range": 2,
     "effect": "bandage",
     "visual": "slash",
-    "description": "救治一队友军兵力上限 6% 的已有伤兵，随营务威力增强；施放后重置普攻间隔；解除疫伤；按站位优先同列友军，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "救治一队友军兵力上限 6% 的已有伤兵，随营务威力增强；施放后重置普攻间隔；解除疫伤；按站位优先同列友军，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "role": "即时救护",
-    "tradeoff": "仅救治真实伤兵，不复活",
+    "tradeoff": "只能救治伤兵，不能复活",
     "learningTier": "low",
     "tempoRole": "基础铺垫",
     "intentCost": 0,
@@ -145,7 +145,7 @@ export const TACTIC_DESIGNS = {
     "range": 2,
     "effect": "supply",
     "visual": "shockwave",
-    "description": "为一队其他友军增加 24 战意，随营务威力增强；战意缺口至少 15 时发动；按站位优先同排前方、其他前方，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为一队其他友军增加 24 战意，随营务威力增强；战意缺口至少 15 时发动；按站位优先同排前方、其他前方，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "role": "战意策应",
     "tradeoff": "不鼓舞自身，不治疗、不造成伤害",
     "learningTier": "low",
@@ -180,7 +180,7 @@ export const TACTIC_DESIGNS = {
     "range": 2,
     "effect": "regrowth",
     "visual": "slash",
-    "description": "为一队友军施加休整6回合，每回合救治伤兵，恢复量与友军兵力上限、营务威力有关；施放后重置普攻间隔；按站位优先同列友军，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为一队友军施加休整6回合，每回合救治伤兵，恢复量与友军兵力上限、营务威力有关；施放后重置普攻间隔；按站位优先同列友军，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "role": "持续救护",
     "tradeoff": "不能复活；受减疗和伤兵预算限制，重复施放不叠加",
     "learningTier": "high",
@@ -198,7 +198,7 @@ export const TACTIC_DESIGNS = {
     "range": 2,
     "effect": "purify",
     "visual": "shockwave",
-    "description": "为一队友军解除挫锐、定身、缴械、封技、失阵、迟滞、破甲、疲弱、缓攻、短射，并救治已有伤兵；按站位优先同列友军，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为一队友军解除挫锐、定身、缴械、封技、失阵、迟滞、破甲、疲弱、缓攻、短射，并救治已有伤兵；按站位优先同列友军，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "role": "镇静救急",
     "tradeoff": "没有护盾和坚定，不能预先施放",
     "learningTier": "low",
@@ -217,7 +217,7 @@ export const TACTIC_DESIGNS = {
     "range": 5,
     "effect": "bombard",
     "visual": "slash",
-    "description": "优先轰击2～5格内的后排敌军，波及其相邻最多两队（伤害较低）；无合法后排时攻击其他合法目标，仍遵守嘲讽与近战拦截",
+    "description": "优先轰击2～5格内的后排敌军，波及其相邻最多两队（伤害较低）；没有可攻击的后排时改攻其他目标，仍遵守嘲讽与近战拦截",
     "role": "远程轰击",
     "tradeoff": "近身不能发动，分散布阵能减少波及",
     "minRange": 2,
@@ -311,7 +311,7 @@ export const TACTIC_DESIGNS = {
     "range": 3,
     "effect": "nexus",
     "visual": "shockwave",
-    "description": "为一队其他友军施加阵枢8回合：谋略威力与军纪各提高20%；按站位优先同排前方、其他前方，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为一队其他友军施加阵枢8回合：谋略威力与军纪各提高20%；按站位优先同排前方、其他前方，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "role": "谋略增益",
     "tradeoff": "无直接伤害；需要谋攻或承伤队友兑现",
     "learningTier": "low",
@@ -331,7 +331,7 @@ export const TACTIC_DESIGNS = {
     "visual": "slash",
     "description": "按实际移速沿最多两格水路逐格冲击一队敌方舰船（武技伤害）；锁定路线，受控可中断，不能穿过部队或登岸",
     "role": "水上突击",
-    "tradeoff": "只能冲击舰船，需要真实空闲水路",
+    "tradeoff": "只能冲击舰船，需要畅通的水路",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -429,7 +429,7 @@ export const TACTIC_DESIGNS = {
     "range": 2,
     "effect": "boarding",
     "visual": "shockwave",
-    "description": "为两格内一队其他舰船救治兵力上限 10% 的伤兵，并增加 20 战意；重置普攻间隔；按站位优先同列友军，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为两格内一队其他舰船救治兵力上限 10% 的伤兵，并增加 20 战意；重置普攻间隔；按站位优先同列友军，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "role": "舰队补给",
     "tradeoff": "只能支援其他舰船，不能补充阵亡士兵",
     "learningTier": "low",
@@ -485,7 +485,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 28,
     "effect": "rally",
     "visual": "banner",
-    "description": "为2格内一队其他友军增加战意，优先同一横排前方有需要的友军，其次前方其他友军，再按实际站位与战意选择；恢复量与营务威力有关，仅在友军缺少至少15战意时发动；按站位优先同排前方、其他前方，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为2格内一队其他友军增加战意，优先同一横排前方有需要的友军，其次前方其他友军，再按实际站位与战意选择；恢复量与营务威力有关，仅在友军缺少至少15战意时发动；按站位优先同排前方、其他前方，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "supportPosition": "front",
     "category": "politics",
     "range": 2,
@@ -532,7 +532,7 @@ export const TACTIC_DESIGNS = {
     "maxUses": 2,
     "id": "ward",
     "role": "近距短控",
-    "tradeoff": "必须靠近敌军，短时控制可被抵挡；需要队友利用窗口，不附带伤害或减伤"
+    "tradeoff": "必须靠近敌军，短时控制可被抵挡；需要友军及时跟进，不附带伤害或减伤"
   },
   "taunt": {
     "name": "挑衅",
@@ -540,7 +540,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 30,
     "effect": "taunt",
     "visual": "banner",
-    "description": "嘲讽5格内一队敌军4回合：优先攻击或合法接近自身，可吸引弓弩；受坚定保护、可镇静，不越过有效ZOC；不附带减伤",
+    "description": "嘲讽5格内一队敌军4回合：优先攻击或沿可通行路线接近自身，可吸引弓弩；受坚定保护、可镇静，不越过敌军拦截；不附带减伤",
     "category": "intellect",
     "range": 5,
     "learningTier": "low",
@@ -592,7 +592,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 28,
     "effect": "harass",
     "visual": "banner",
-    "description": "降低3格内一队敌军的战意，并施加疲弱6回合、失阵4回合：攻击降低20%、失去ZOC，仍可行动；优先可拦截目标，失阵受坚定保护、可整军解除；不造成伤害",
+    "description": "降低3格内一队敌军的战意，并施加疲弱6回合、失阵4回合：攻击降低20%、失去拦截能力，仍可行动；优先可拦截目标，失阵受坚定保护、可整军解除；不造成伤害",
     "category": "intellect",
     "range": 3,
     "learningTier": "low",
@@ -661,7 +661,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 30,
     "effect": "screen",
     "visual": "banner",
-    "description": "为3格内一队合资格友军救治伤兵，优先同列其他友军；恢复量与友军兵力上限、营务威力有关，附加4%护盾6回合；无伤兵时仅保护接敌者，不复活；施放后重置普攻间隔；按站位优先同列友军，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为3格内一队合资格友军救治伤兵，优先同列其他友军；恢复量与友军兵力上限、营务威力有关，附加4%护盾6回合；无伤兵时仅保护接敌者，不复活；施放后重置普攻间隔；按站位优先同列友军，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "supportPosition": "column",
     "category": "politics",
     "range": 3,
@@ -805,7 +805,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 24,
     "effect": "rush",
     "visual": "charge",
-    "description": "按实际移速沿最多3格空闲路线逐格冲击，造成武技伤害，对弓弩更强，优先可达后排；锁定路线，受控可中断；命中后获得后阵追击8回合：优先追击后排，对弓弩普攻提高35%；不能穿过有效ZOC",
+    "description": "按实际移速沿最多3格空闲路线逐格冲击，造成武技伤害，对弓弩更强，优先可达后排；锁定路线，受控可中断；命中后获得后阵追击8回合：优先追击后排，对弓弩普攻提高35%；不能穿过敌军拦截",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -837,7 +837,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 22,
     "effect": "repeat",
     "visual": "volley",
-    "description": "优先射击2～5格内的后排敌军，对同一合法目标连续射击两次；无合法后排时攻击其他合法目标，遵守嘲讽与近战拦截。",
+    "description": "优先射击2～5格内的后排敌军，对同一目标连续射击两次；没有可攻击的后排时改攻其他目标，遵守嘲讽与近战拦截。",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -885,11 +885,12 @@ export const TACTIC_DESIGNS = {
   },
   "terror": {
     "name": "八百破阵",
+    "flankScale": 7,
     "threshold": 100,
     "cooldown": 34,
     "effect": "terror",
     "visual": "charge",
-    "description": "按实际移速沿最多3格锁定路线逐格突进，造成武技伤害并混乱目标2回合；受控可中断，不追踪移出路线的目标",
+    "description": "沿最多3格锁定路线逐格突进，造成2.7倍武技伤害并尝试混乱2回合。侧翼骑兵突击弓弩可提前出手，尝试混乱5回合。命中时现役兵力超过目标，武技倍率随兵力优势提高，达到目标两倍时为7倍。枪兵能拦截，目标移出路线可躲开",
     "special": true,
     "learningTier": "special",
     "tempoRole": "决胜专属",
@@ -955,7 +956,7 @@ export const TACTIC_DESIGNS = {
     "effect": "famous",
     "special": true,
     "visual": "banner",
-    "description": "为4格内最多3队其他友军施加奋战、营垒12回合：攻击提高20%、防御提高15%，幅度随谋略威力提高；增加20战意（受威力影响）；按站位优先同排前方、其他前方，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为4格内最多3队其他友军施加奋战、营垒12回合：攻击提高20%、防御提高15%，幅度随谋略威力提高；增加20战意（受威力影响）；按站位优先同排前方、其他前方，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "learningTier": "special",
     "tempoRole": "交锋专属",
     "intentCost": 0,
@@ -1021,6 +1022,7 @@ export const TACTIC_DESIGNS = {
   },
   "unique-person-433": {
     "name": "长坂怒喝",
+    "holdLine": { "threshold": 25, "targets": 2, "scale": 3.5, "ward": 50, "steps": 12 },
     "category": "force",
     "threshold": 65,
     "cooldown": 32,
@@ -1040,7 +1042,7 @@ export const TACTIC_DESIGNS = {
     "effect": "famous",
     "special": true,
     "visual": "shockwave",
-    "description": "攻击前方相邻扇形覆盖格中的敌军，最多3队，造成武技伤害并尝试施加混乱6回合，为友军追击创造机会；自身获得减伤6回合，直接伤害降低15%；控制遵守军纪与坚定规则",
+    "description": "攻击前方相邻扇形内最多3队敌军，尝试施加混乱6回合，自身获得15%减伤6回合。扇内有至少2队敌军时，25战意即可蓄势；命中时仍有至少2队，武技倍率由0.9升至3.5，自身减伤提升为50%、持续12回合",
     "learningTier": "special",
     "tempoRole": "决胜专属",
     "intentCost": 0,
@@ -1093,7 +1095,7 @@ export const TACTIC_DESIGNS = {
     "effect": "famous",
     "special": true,
     "visual": "slash",
-    "description": "攻击前方相邻扇形覆盖格中的敌军，最多2队，造成武技伤害并尝试施加定身2回合；定身不阻止普攻、战法或ZOC",
+    "description": "攻击前方相邻扇形覆盖格中的敌军，最多2队，造成武技伤害并尝试施加定身2回合；定身不阻止普攻、战法或拦截",
     "learningTier": "special",
     "tempoRole": "交锋专属",
     "intentCost": 0,
@@ -1119,7 +1121,7 @@ export const TACTIC_DESIGNS = {
     "effect": "famous",
     "special": true,
     "visual": "slash",
-    "description": "优先攻击5格内的后排敌军，造成武技伤害；目标兵力低于40%时伤害提高；无合法后排时攻击其他合法目标，仍遵守嘲讽与近战拦截",
+    "description": "优先攻击5格内的后排敌军，造成武技伤害；目标兵力低于40%时伤害提高；没有可攻击的后排时改攻其他目标，仍遵守嘲讽与近战拦截",
     "learningTier": "special",
     "tempoRole": "交锋专属",
     "intentCost": 0,
@@ -1524,7 +1526,7 @@ export const TACTIC_DESIGNS = {
     "range": 1,
     "steps": 6,
     "visual": "banner",
-    "description": "为一队相邻友军护卫6回合，由施放者分担25%直接伤害，不递归分担",
+    "description": "为一队相邻友军护卫6回合，由施放者分担25%直接伤害，分担的伤害不会再次分担",
     "learningTier": "low",
     "tempoRole": "基础铺垫",
     "intentCost": 0,
@@ -1608,7 +1610,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 23,
     "effect": "openingAmbush",
     "visual": "shockwave",
-    "description": "首次合法入场获得12回合伏兵：隐身，接触敌方ZOC即攻击拦截部队并显形，首击并使目标混乱1回合；受伤提前破隐，洞察可识破；每场一次",
+    "description": "首次上场获得12回合伏兵：隐身，进入敌方拦截范围即攻击拦截部队并显形，首击并使目标混乱1回合；受伤提前破隐，洞察可识破；每场一次",
     "category": "intellect",
     "range": 2,
     "learningTier": "low",
@@ -1660,7 +1662,7 @@ export const TACTIC_DESIGNS = {
     "targets": 2,
     "shield": 0.08,
     "ward": 20,
-    "description": "为2格内最多两队合资格友军提供兵力上限8%的护盾与减伤20%，优先同列其他友军；护盾持续8回合、减伤持续5回合。；按站位优先同列友军，再选附近友军，同组按实际需要选择，距离仅限制施放范围；无需要则跳过，自身最后考虑。",
+    "description": "为2格内最多两队合资格友军提供兵力上限8%的护盾与减伤20%，优先同列其他友军；护盾持续8回合、减伤持续5回合。按站位优先同列友军，再选附近友军，同组优先支援更需要帮助的部队，距离仅限制施放范围；无需支援时跳过，自身最后考虑。",
     "supportPosition": "column"
   },
   "rattan-wall": {
@@ -1709,7 +1711,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 24,
     "effect": "rush",
     "visual": "charge",
-    "description": "沿最多3格合法路线冲击敌军，优先可达后排；获得后阵追击8回合。仍受占位、嘲讽和近战牵制限制。",
+    "description": "沿最多3格可通行路线冲击敌军，优先可达后排；获得后阵追击8回合。仍受占位、嘲讽和近战牵制限制。",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -1759,7 +1761,7 @@ export const TACTIC_DESIGNS = {
     "range": 5,
     "scale": 2,
     "targetRear": true,
-    "description": "沿5格内目标方向贯穿射击，最多命中三队敌军，主目标以外的伤害为50%；优先合法后排，山壁截断射线，仍遵守嘲讽和近战拦截。",
+    "description": "沿5格内目标方向贯穿射击，最多命中三队敌军，主目标以外的伤害为50%；优先攻击可达的后排敌军，山壁截断射线，仍遵守嘲讽和近战拦截。",
     "geometry": {
       "kind": "line",
       "reach": 5,
@@ -1786,7 +1788,7 @@ export const TACTIC_DESIGNS = {
     "intentCost": 0,
     "maxUses": 2,
     "role": "短时御术",
-    "tradeoff": "只保护自身，窗口短，不能阻止物理普攻"
+    "tradeoff": "只保护自身，持续时间短，不能阻止物理普攻"
   },
   "siegeVolley": {
     "name": "攒射",
@@ -1794,7 +1796,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 22,
     "effect": "repeat",
     "visual": "volley",
-    "description": "优先射击2～5格内的后排敌军，对同一合法目标连续射击两次；使用当前武技威力与谋略威力各50%的合成威力，仍按物理伤害接受防御抵御；遵守嘲讽与近战拦截。",
+    "description": "优先射击2～5格内的后排敌军，对同一目标连续射击两次；使用当前武技威力与谋略威力各50%的合成威力，仍按物理伤害接受防御抵御；遵守嘲讽与近战拦截。",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -1829,7 +1831,7 @@ export const TACTIC_DESIGNS = {
     "heal": 0.12,
     "shield": 0.08,
     "cleanse": true,
-    "description": "为3格内最多两队友军救治兵力上限12%的已有伤兵，给予8%护盾8回合；解除混乱、嘲讽、丧志和抑气，并施加坚定3回合；救治受真实伤兵与疫伤限制；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组按实际需要选择，无需要则跳过，自身最后考虑"
+    "description": "为3格内最多两队友军救治兵力上限12%的已有伤兵，给予8%护盾8回合；解除混乱、嘲讽、丧志和抑气，并施加坚定3回合；救治量受伤兵人数和疫伤限制；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组优先支援更需要帮助的部队，无需支援时跳过，自身最后考虑"
   },
   "fortify": {
     "id": "fortify",
@@ -1854,7 +1856,7 @@ export const TACTIC_DESIGNS = {
       "camp": 0.8
     },
     "buffSteps": 8,
-    "description": "为2格内最多两队友军提供兵力上限12%的护盾8回合，并施加营垒8回合，基准提高20%防御；不提供伤兵救治；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组按实际需要选择，无需要则跳过，自身最后考虑"
+    "description": "为2格内最多两队友军提供兵力上限12%的护盾8回合，并施加营垒8回合，基准提高20%防御；不提供伤兵救治；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组优先支援更需要帮助的部队，无需支援时跳过，自身最后考虑"
   },
   "regroup": {
     "id": "regroup",
@@ -1881,7 +1883,7 @@ export const TACTIC_DESIGNS = {
       "haste": 1
     },
     "buffSteps": 6,
-    "description": "为3格内最多两队其他友军救治兵力上限8%的已有伤兵，缩短当前战法冷却4回合，并施加疾行6回合；不会恢复已用尽次数或取消施法间隔；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组按实际需要选择，无需要则跳过，自身最后考虑"
+    "description": "为3格内最多两队其他友军救治兵力上限8%的已有伤兵，缩短当前战法冷却4回合，并施加疾行6回合；不会恢复已用尽次数或取消施法间隔；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组优先支援更需要帮助的部队，无需支援时跳过，自身最后考虑"
   },
   "stockpile": {
     "id": "stockpile",
@@ -1908,7 +1910,7 @@ export const TACTIC_DESIGNS = {
       "longRange": 1
     },
     "buffSteps": 8,
-    "description": "为3格内最多两队其他远程友军施加速攻和远射8回合，基准普攻间隔缩短20%、普攻射程增加1；不改变战法射程，不与同类状态叠加；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组按实际需要选择，无需要则跳过，自身最后考虑"
+    "description": "为3格内最多两队其他远程友军施加速攻和远射8回合，基准普攻间隔缩短20%、普攻射程增加1；不改变战法射程，不与同类状态叠加；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组优先支援更需要帮助的部队，无需支援时跳过，自身最后考虑"
   },
   "refit": {
     "id": "refit",
@@ -1932,7 +1934,7 @@ export const TACTIC_DESIGNS = {
     "heal": 0.14,
     "shield": 0.08,
     "remedy": "quench",
-    "description": "为3格内最多两队舰船救治兵力上限14%的已有伤兵，解除灼烧并提供8%护盾8回合；只在真实舰船形态下接受效果，不恢复已损失且无法救治的兵力；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组按实际需要选择，无需要则跳过，自身最后考虑"
+    "description": "为3格内最多两队舰船救治兵力上限14%的已有伤兵，解除灼烧并提供8%护盾8回合；仅舰船可获得此效果，不恢复已损失且无法救治的兵力；效果量、幅度和适用状态时长随当前营务威力增强；按站位优先同列友军，同组优先支援更需要帮助的部队，无需支援时跳过，自身最后考虑"
   },
   "poisonShot": {
     "name": "毒矢",

@@ -29,7 +29,7 @@ try{
   await page.locator(`[data-action="domestic-direction-open"][data-direction="${direction}"]`).click();
   await action('campaign-pick').click();await page.locator('.task-personnel').waitFor();
  }
- for(const [city,direction,id,trait]of [['xuchang','agriculture','dun','farmYield'],['town-11','commerce','person-255','taxOrder']]){
+ for(const [city,direction,id,trait]of [['xuchang','agriculture','dun','farmYield'],['xuchang','commerce','person-255','taxOrder']]){
   await open(city,direction);const before=await saved(),cell=page.locator(`.task-personnel [data-personnel-choice="${id}"]`);await cell.check();
   assert.deepEqual(await page.locator('.task-personnel th [data-kind="trait"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),domesticDirectionTraitCatalog(Object.values(ACTIONS).filter(d=>d.direction===direction)).map(t=>t.id));
   await page.locator(`.task-personnel th [data-id="${trait}"]`).click();
@@ -44,7 +44,7 @@ try{
   await page.setViewportSize({width:1440,height:900});await action('campaign-pick-confirm').click();
   assert.ok((await saved()).campaign.domestic.assignments.some(a=>a.officerId===id&&a.direction===direction));
  }
- await open('xuchang','commerce');
+ await open('town-12','commerce');
  assert.deepEqual(await page.locator('.task-personnel th [data-kind="trait"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),domesticDirectionTraitCatalog(Object.values(ACTIONS).filter(d=>d.direction==='commerce')).map(t=>t.id));
  assert.ok(await page.locator('.task-trait-cell').count());assert.ok((await page.locator('.task-trait-cell').allTextContents()).every(t=>t===''));
  assert.doesNotMatch(await page.locator('.task-personnel').innerText(),/无适用特性/);await page.screenshot({path:`${out}/fixed-trait-columns.png`});
