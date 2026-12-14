@@ -21,7 +21,7 @@ import {TOWN_FRAME} from './town-art.mjs';
 import {mapDetailBlend,overviewSymbolBlend} from './map-detail-level.mjs';
 import {armyMapMarkers,battleMapMarkers,ARMY_CARD} from './strategic-army-markers.mjs';
 import {renderRoads,renderMarchRoute,roadPoint,renderSupplyRoute} from './strategic-movement.mjs';
-import {nationalArtMap,nationalTerrain} from './national-map-view.mjs';
+import {nationalArtMap,nationalTerrain,mapSeasonForDay} from './national-map-view.mjs';
 import {art} from './art-assets.mjs';
 import {MAP_CITIES,terrainDrawing,cityDrawing} from './strategic-map-art.mjs';
 import {roadLength,supplyConnection} from './strategic-campaign.mjs';
@@ -123,7 +123,10 @@ export function strategicArtMap(s,ui,army,options){
 }
 const mapControllers=new WeakMap();
 export function detachStrategicMap(root){mapControllers.get(root)?.destroy();mapControllers.delete(root);}
-export function canReuseMap(root){return !!mapControllers.get(root)?.ready();}
+export function canReuseMap(root,day,override){
+ const controller=mapControllers.get(root);
+ return !!controller?.ready()&&(day===undefined||controller.season===mapSeasonForDay(day,override));
+}
 export function updateMapView(root,world,ui,options){mapControllers.get(root).present(world,ui,options);}
 export function refreshMapStaff(root,s,city){return mapControllers.get(root)?.refreshStaff(s,city)??false;}
 export function attachStrategicMap(root,ui,onFailure){
@@ -132,11 +135,12 @@ export function attachStrategicMap(root,ui,onFailure){
  const listen=(node,event,handler,options={})=>node?.addEventListener(event,handler,{...options,signal:bindings.signal});
  const svg=root.querySelector('.strategy-world-art');if(!svg)return;
  const national=svg.dataset.national==='true';
+ const season=svg.querySelector('.ancient-atlas-terrain')?.dataset.season||ui.mapSeason||'summer';
  const deferResources=national&&art.catalogPending;
  if(deferResources)svg.classList.add('map-resource-pending');else svg.classList.remove('map-resource-pending');
  // Group the SVG once before the first layout read shared by camera and GPU.
  const camera=national?prepareMapCameraRenderer(svg):null;
- const gpu=national&&svg.dataset.mapGPUDisabled!=='true'?prepareMapGPU(root,svg,{season:ui.mapSeason||'summer',withPlaces:(read,changed)=>{
+ const gpu=national&&svg.dataset.mapGPUDisabled!=='true'?prepareMapGPU(root,svg,{season,withPlaces:(read,changed)=>{
   // Include culled places when projecting the text layer, even on a cold
   // start in a single city. Restore culling before the next paint.
   const detached=[];
@@ -149,8 +153,8 @@ export function attachStrategicMap(root,ui,onFailure){
   detachStrategicMap(root);const v=ui.strategicMapView;if(v)svg.setAttribute('viewBox',[v.x,v.y,v.width,v.height].join(' '));attachStrategicMap(root,ui);
  }}):null;
  if(national&&!gpu&&!deferResources&&svg.dataset.gpuMarkup==='true'){
-  const terrain=svg.querySelector('.national-map-terrain');if(terrain?.querySelector('[data-gpu-terrain]'))terrain.innerHTML=nationalTerrain(ui.mapSeason);
-  for(const place of svg.querySelectorAll('.node-city,.node-metropolitan-site')){const source=place.querySelector('[data-city-model],[data-city-public-model]'),compact=place.querySelector('.map-city-model');if(source&&compact){const model=JSON.parse(source.textContent);compact.outerHTML=source.matches('[data-city-public-model]')?cityLocationModelMarkup(model):cityCompactMarkup(model,{season:ui.mapSeason});}place.querySelector('[data-city-scene]')?.replaceChildren();}
+  const terrain=svg.querySelector('.national-map-terrain');if(terrain?.querySelector('[data-gpu-terrain]'))terrain.innerHTML=nationalTerrain(season);
+  for(const place of svg.querySelectorAll('.node-city,.node-metropolitan-site')){const source=place.querySelector('[data-city-model],[data-city-public-model]'),compact=place.querySelector('.map-city-model');if(source&&compact){const model=JSON.parse(source.textContent);compact.outerHTML=source.matches('[data-city-public-model]')?cityLocationModelMarkup(model):cityCompactMarkup(model,{season});}place.querySelector('[data-city-scene]')?.replaceChildren();}
   delete svg.dataset.gpuMarkup;
  }
  if(gpu){svg.classList.add('map-resource-pending');svg.classList.remove('map-camera-moving');}
@@ -196,7 +200,7 @@ export function attachStrategicMap(root,ui,onFailure){
   place.overviewArtBounds={x:ax,y:ay,w:aw,h:ah};
  }
  const placeByNode=new Map(places.map(place=>[place.node,place]));
- const registerSprite=(place,node,kind)=>sprites?.register(node,kind+'|'+(ui.mapSeason||'summer'),()=>{
+ const registerSprite=(place,node,kind)=>sprites?.register(node,kind+'|'+season,()=>{
   place.sites=[...place.node.querySelectorAll('[data-city-building]')];
   for(const site of place.sites){site.setAttribute('tabindex',place.interactive?'0':'-1');site.setAttribute('role',place.interactive?'button':'presentation');}
  });
@@ -337,7 +341,7 @@ export function attachStrategicMap(root,ui,onFailure){
     const display=show?'':'none';if(scene.style.display!==display)scene.style.display=display;
     const opacity=String(blend.interior);if(scene.style.opacity!==opacity)scene.style.opacity=opacity;
     let created=false;
-    if(show&&!scene.childElementCount){scene.innerHTML=citySceneMarkup(JSON.parse(source.textContent),{season:ui.mapSeason,gpu:!!gpu});art.decorate(scene);place.sites=[...scene.querySelectorAll('[data-city-building]')];registerSprite(place,scene.querySelector('.city-scene'),'interior');created=true;}
+    if(show&&!scene.childElementCount){scene.innerHTML=citySceneMarkup(JSON.parse(source.textContent),{season,gpu:!!gpu});art.decorate(scene);place.sites=[...scene.querySelectorAll('[data-city-building]')];registerSprite(place,scene.querySelector('.city-scene'),'interior');created=true;}
     const interactive=node===cityFocus&&!commandMap;
     if(created||interactive!==place.interactive){for(const site of place.sites){attr(site,'tabindex',interactive?'0':'-1');attr(site,'role',interactive?'button':'presentation');}place.interactive=interactive;}
    }
@@ -377,7 +381,7 @@ export function attachStrategicMap(root,ui,onFailure){
    const {dx,dy}=position||{dx:0,dy:-40};
    attr(glyph,'transform',`translate(${dx*pixelScale} ${(dy+58)*pixelScale}) scale(${pixelScale})`);
    const line=node.querySelector('.metropolis-location-line');
-   if(line){const nearX=clamp(0,(dx-item.width/2)*pixelScale,(dx+item.width/2)*pixelScale),nearY=dy<0?(dy+24)*pixelScale:dy*pixelScale;attr(line,'d',`M0 0L${nearX} ${nearY}`);line.style.display=position?'':'none';}
+   if(line){const nearX=clamp(0,(dx-item.width/2)*pixelScale,(dx+item.width/2)*pixelScale),nearY=clamp(0,dy,dy+24)*pixelScale;attr(line,'d',`M0 0L${nearX} ${nearY}`);line.style.display=position?'':'none';}
    item.hidden=!position;node.classList.toggle('is-label-hidden',item.hidden);node.classList.toggle('is-marker-hidden',item.hidden);attr(node,'aria-hidden',item.hidden);
    if(position)metroLabels.push(position);
   }
@@ -586,7 +590,7 @@ export function attachStrategicMap(root,ui,onFailure){
   if(gpu&&['map-catalog','catalog'].includes(event.detail))return;
   for(const place of places){
    if(!place.source||!place.compact)continue;
-   place.compact.outerHTML=cityCompactMarkup(JSON.parse(place.source.textContent),{season:ui.mapSeason});
+   place.compact.outerHTML=cityCompactMarkup(JSON.parse(place.source.textContent),{season});
    place.compact=place.node.querySelector('.map-city-model');place.scene?.replaceChildren();
    registerSprite(place,place.compact,'compact');
    place.sites=[];place.interactive=null;
@@ -687,6 +691,6 @@ export function attachStrategicMap(root,ui,onFailure){
   if(commandMap)fitCommandViewport();
   apply(false);
  }
- mapControllers.set(root,{ready,present,refreshStaff,destroy(){stopFlight();bindings.abort();sizeObserver.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(restoreFrame);clearTimeout(previewTimer);animation?.remove();sprites?.destroy();terrainPreview?.destroy?.();for(const [node,slot]of cullSlots){slot.after(node);slot.remove();}camera?.destroy();restoreEffects?.();closeBuilding();}});
+ mapControllers.set(root,{season,ready,present,refreshStaff,destroy(){stopFlight();bindings.abort();sizeObserver.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(restoreFrame);clearTimeout(previewTimer);animation?.remove();sprites?.destroy();terrainPreview?.destroy?.();for(const [node,slot]of cullSlots){slot.after(node);slot.remove();}camera?.destroy();restoreEffects?.();closeBuilding();}});
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)svg.querySelectorAll('animateTransform').forEach(n=>n.remove());
 }

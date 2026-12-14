@@ -50,10 +50,17 @@ in float light;
 in vec3 landscape;
 in float mist;
 uniform sampler2D ground;
+uniform bool painted;
 uniform float opacity;
 out vec4 pixel;
 void main(){
  vec4 tile=texture(ground,uv);
+ if(painted){
+  // The artist already supplied atmospheric perspective and ink edges.
+  // Retain a little grazing light from the same relief as the near tiles.
+  pixel=vec4(tile.rgb*mix(1.,light,.24),tile.a)*opacity;
+  return;
+ }
  // Preserve the tile's premultiplied coverage on transparent coastlines.
  vec3 c=tile.rgb/max(.001,tile.a);
  float v=inkValue(c);
@@ -102,6 +109,7 @@ out vec3 point;
 out vec3 shadow;
 out vec3 outline;
 out vec3 base;
+out float inward;
 flat out int material;
 void main(){
  vec3 p=position;
@@ -112,7 +120,8 @@ void main(){
  shadow=sunSpace(p)*.5+.5;
  outline=inkSpace(p)*.5+.5;
  base=pigment.rgb;
- material=int(pigment.w+.5);
+ material=int(abs(pigment.w)+.5);
+ inward=pigment.w<0.?1.:0.;
 }`;
 export const townFragment=header+brush+`
 precision highp sampler2DShadow;
@@ -122,11 +131,13 @@ uniform float lineWidth;
 uniform bool floorOnly;
 uniform bool detailed;
 uniform bool shadows;
+uniform bool winter;
 uniform float opacity;
 in vec3 point;
 in vec3 shadow;
 in vec3 outline;
 in vec3 base;
+in float inward;
 flat in int material;
 out vec4 pixel;
 float sunLight(){
@@ -161,6 +172,15 @@ void main(){
   pixel=vec4(vec3(.086,.14,.135)*a,a);return;
  }
  vec3 rgb=base;
+ float coverage=opacity;
+ // Thin earth washes sit between the road layer and the plaster walls.
+ // Let the grass and paths underneath show through, especially at the rim.
+ bool soil=material>=11;
+ if(soil){
+  float grain=bleed(point.xy*vec2(.093,.157));
+  float rim=material==12?.26:.44;
+  coverage*=smoothstep(0.,rim,inward*(.66+.72*grain))*(.36+.34*grain);
+ }
  if(detailed){
   vec3 n=abs(normalize(cross(dFdx(point),dFdy(point))));
   vec2 uv=n.z>max(n.x,n.y)?point.xy:vec2(n.x>n.y?point.y:point.x,point.z);
@@ -172,7 +192,9 @@ void main(){
   float grain=mix(noise2(floor(uv*.65)),.5,smoothstep(.5,1.8,footprint));
   float pool=bleed(uv*vec2(.08,.18));
   float k=.835+tex*.09+grain*.07+pool*.16;
-  if(material==1||material==5){
+  if(soil){
+   k+=.16*(bleed(uv*vec2(.17,.42))-.5);
+  }else if(material==1||material==5){
    vec2 brick=uv/(material==1?vec2(5.6,2.7):vec2(6.,4.));
    brick.x+=mod(floor(brick.y),2.)*.5;
    vec2 edge=abs(fract(brick)-.5);
@@ -186,7 +208,11 @@ void main(){
    k*=mix(tile,.99,smoothstep(.18,.93,fwidth(u)));
    rgb*=vec3(.92,.94,1.02);
    // Broken horizontal washes across the rows of tiles.
-   k+=.19*(bleed(vec2(u*.14,point.z*1.12))-.5);
+   k+=.27*(bleed(vec2(u*.14,point.z*1.12))-.5);
+   // Lighter washed ridges and dark seams between courses of pan tiles.
+   float course=fract(point.z*.48);
+   k+=(.12*smoothstep(.62,.9,course)-.16*(1.-smoothstep(.0,.22,course)))*(1.-smoothstep(.42,1.6,fwidth(point.z)));
+   if(winter)rgb=mix(rgb,vec3(.91,.91,.84),smoothstep(.22,.85,pool)*n.z*.74);
   }else if(material==3){
    k*=mix(.97+.065*sin(uv.y*5.+grain)-.12*step(.91,fract(uv.y*.45)),.96,smoothstep(.2,1.1,span.y));
   }else if(material==4){
@@ -210,11 +236,12 @@ void main(){
   rgb*=k*(1.-contact*.28);
  }
  rgb=inkWash(rgb,.77);
+ if(!detailed)rgb*=mix(.83,1.,smoothstep(0.,28.,point.z));
  rgb=mix(rgb*vec3(.59,.69,.74)+vec3(.03,.043,.048),rgb,light);
- if(shadows){
+ if(shadows&&!soil){
   float ink=contour()*(.53+.25*noise2(floor(point.xy*1.5)));
   rgb=mix(rgb,vec3(.054,.074,.071),ink);
  }
  rgb=mix(rgb,vec3(.965,.921,.795),.034+.074*smoothstep(10.,190.,-point.y));
- pixel=vec4(rgb*opacity,opacity);
+ pixel=vec4(rgb*coverage,coverage);
 }`;

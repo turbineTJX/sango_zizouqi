@@ -880,7 +880,7 @@ let parkedWorld=null,routeEditor=null;
 function clearRouteEditor(){routeEditor?.destroy();routeEditor=null;}
 function hasLiveWorld(){
  return renderedWorld===state&&!mapNeedsRefresh&&!ui.observedBattleId&&(!state.battle||ui.mapCommandView)&&state.campaign?.scenarioId&&
-  ui.mode!=='lobby'&&(!state.finished||ui.endingMap)&&canReuseMap($('#app'));
+  ui.mode!=='lobby'&&(!state.finished||ui.endingMap)&&canReuseMap($('#app'),state.campaign.day,ui.mapSeason);
 }
 function moveMapControls(from,to,anchor=null){
  for(const selector of ['.national-map-tools','.map-information','.national-map-stage']){

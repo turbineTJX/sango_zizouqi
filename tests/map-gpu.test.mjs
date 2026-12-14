@@ -11,6 +11,14 @@ import {ATLAS_PORT_WATERS} from '../data/design/atlas-cities.mjs';
 import {nearestWaterPoint} from '../national-geography.mjs';
 import {passLandforms,portBasins} from '../scripts/map-relief.mjs';
 import {approachWorkers} from '../town-workers.mjs';
+import {mapSeasonForDay} from '../national-map-view.mjs';
+
+test('national scenery follows the campaign quarter and honours an explicit preview',()=>{
+ for(const [day,season] of [[1,'spring'],[90,'spring'],[91,'summer'],[180,'summer'],[181,'autumn'],[270,'autumn'],[271,'winter'],[360,'winter'],[361,'spring']]){
+  assert.equal(mapSeasonForDay(day),season);
+  assert.equal(mapSeasonForDay(day,'winter'),'winter');
+ }
+});
 
 test('GPU texture plan covers the view with a bounded working set at every zoom and aspect',()=>{
  for(const view of [{x:0,y:0,width:1024,height:1024},{x:298,y:391,width:806,height:560},{x:501,y:412,width:259,height:180},{x:711,y:437,width:32,height:32}])for(const scale of [1,2,8,32,100])for(const layers of [2,3,5]){

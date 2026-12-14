@@ -7,7 +7,7 @@ import {intelligenceWorld,cityIntelligence,intelligenceLabel,fogMarkup,visionSou
 import {cityStaffBadge} from './domestic-feedback.mjs';
 import {LAND_PATH,RIVERS,LAKES,geographyLabels,polyline} from './national-geography.mjs';
 import {ancientAtlasTerrain,atlasProvinceLabels} from './ancient-atlas-terrain.mjs';
-import {assetCatalog} from './asset-catalog.mjs';
+import {assetCatalog,ATLAS_SEASONS} from './asset-catalog.mjs';
 import {art} from './art-assets.mjs';
 import {citySceneState,cityCompactMarkup,cityLocationMarkup} from './city-scene.mjs';
 import {citySizeName,cityMarkerShape} from './city-classification.mjs';
@@ -46,10 +46,16 @@ function atlasSky(){
  return '<g class="atlas-sky" pointer-events="none" aria-hidden="true">'+flight.map(([x,y],k)=>`<g transform="translate(${x} ${y})"><g class="atlas-flock" style="animation-delay:-${k*9+4}s;animation-duration:${29+k*3}s">${[0,1,2,3,4].map(i=>`<g transform="translate(${-Math.ceil(i/2)*7} ${(i%2?1:-1)*i*2.5})"><path class="atlas-wing" style="animation-delay:-${i*.19}s" d="M-3-1.5Q-1-1 0 .4Q1-1 3-1.2Q1 .2 0 1Q-1 .4-3-1.5" fill="#172e30"/></g>`).join('')}</g></g>`).join('')+'</g>';
 }
 
+// The campaign calendar starts in the first lunar month. Three 30-day
+// months share a palette. A preview may explicitly choose another season.
+export function mapSeasonForDay(day=1,override){
+ return ATLAS_SEASONS.includes(override)?override:ATLAS_SEASONS[Math.floor((Math.max(1,day)-1)%360/90)];
+}
 export function nationalArtMap(s,ui,army,{preserveTerrain=false}={}){
  s=intelligenceWorld(s);army=army?.faction===playerFaction(s)?army:s.armies.find(a=>a.id===army?.id);
  const activities=officerActivities(s,{all:false}),gpu=!!(assetCatalog.mapGPU||art.catalogPending);
  const spec=nationalScenario(s.campaign.scenarioId),{view:v,focus}=operationMapView(s,ui,army),detail=mapDetailLevel(v);
+ ui={...ui,mapSeason:mapSeasonForDay(s.campaign.day,ui.mapSeason)};
  const forces=[...new Set(s.cities.map(c=>c.owner))].sort((a,b)=>(a===playerFaction(s)?-1:b===playerFaction(s)?1:0)||s.cities.filter(c=>c.owner===b).length-s.cities.filter(c=>c.owner===a).length);
  return `<div class="national-map-tools"><div><b>周边舆图 · ${esc(focus.name)}</b><small data-map-detail-label>${MAP_DETAIL_NAMES[detail]}</small></div><div><button data-map-view="selected">定位</button><button data-map-view="national">全国</button><button data-map-view="territory" aria-pressed="${!ui.mapTerritoryHidden}" title="按最近据点归属显示势力示意，不代表逐格占领">领地</button></div></div>
  <aside class="map-information" aria-label="地图查找与势力"><details class="map-search" name="map-information" ${ui.mapSearchOpen?'open':''}><summary>查找</summary><div class="national-search"><select id="national-city-search" aria-label="查找地点"><option value="">选择地点</option>${mapNodes(s).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div></details>

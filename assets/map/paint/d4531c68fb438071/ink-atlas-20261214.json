@@ -1,0 +1,60 @@
+{
+  "archive": "ink-atlas-1214.zip",
+  "sha256": "d4531c68fb4380714e1986bcd020abbad2f67ca16d4f23ce2b329255acf3a4f5",
+  "bytes": 11473732,
+  "approved": 4,
+  "base": "92187f3166384baa95694a3dde4f887bc31241e6",
+  "version": 1,
+  "unresolved": 0,
+  "files": [
+    {
+      "season": "spring",
+      "path": "spring.webp",
+      "bytes": 2914996,
+      "sha256": "3b172e5e574b16c897557ae6677a781445fb977329e06bdd4eb2f666d74ee4d3",
+      "width": 3072,
+      "height": 3072,
+      "approved": true,
+      "review": "嫩绿田野与花林明暗分开，关中河谷清楚。"
+    },
+    {
+      "season": "summer",
+      "path": "summer.webp",
+      "bytes": 2871900,
+      "sha256": "9f5445744bf3f8f7c650e8287aea0bd95aa88921eaae397183e06f099f13dd9e",
+      "width": 3072,
+      "height": 3072,
+      "approved": true,
+      "review": "青绿山势、江夏汇流与江东浅滩清晰。"
+    },
+    {
+      "season": "autumn",
+      "path": "autumn.webp",
+      "bytes": 2941976,
+      "sha256": "a278fc1cc6178a1b83c2f720e65371d877e5f069b8066d4250b024aab2d7e1d9",
+      "width": 3072,
+      "height": 3072,
+      "approved": true,
+      "review": "浅绛林色与赭壁有别，河北平原留白充足。"
+    },
+    {
+      "season": "winter",
+      "path": "winter.webp",
+      "bytes": 2742034,
+      "sha256": "27343126e8eebae7434709986b55ef082da488e2be8a47930a96a3e3bae77c4d",
+      "width": 3072,
+      "height": 3072,
+      "approved": true,
+      "review": "雪地保留阡陌暗纹，巴蜀山谷与水道可辨。"
+    }
+  ],
+  "source": {
+    "path": "atlas-inputs.zip",
+    "sha256": "d79f4dd3b6f260830e853cf2c5654dc5000447b12ba6111794b43b1d13825b3a",
+    "geometry": "national-geography.mjs、cities.mjs、GPU manifest.geometry。旧夏图仅作位置对照，river-command.webp 仅作风格参考。"
+  },
+  "authorization": "按用户授权使用项目输入制作四季底图，无外部作品采样。",
+  "generation": "原创程序绘制。共用1024²世界坐标，左上原点，每单位3像素。分层绘制山脊皴线、林带、田畴、云气、岸线与微波，分季设色。",
+  "audit": "逐季检查1024像素全国图及原尺寸许昌至关中、荆州江夏、巴蜀、江东沿海、河北局部。129个据点中心在陆地，18条河流中心线采样连通，四季边缘互相关偏移均为0像素。",
+  "revisions": "打散崖壁平行纹理，增补断皴与云丝，调整水岸笔触及编码参数，修正安平港、金城和平阳岸缘并再检。"
+}

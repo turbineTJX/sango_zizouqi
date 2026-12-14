@@ -32,7 +32,7 @@ function program(gl,vs,fs){
   return result;
  }catch(e){gl.deleteProgram(handle);throw e;}
 }
-function upload(gl,{vertices,indices},stride){
+function upload(gl,{vertices,indices,solidCount=indices.length},stride){
  const vao=gl.createVertexArray(),v=gl.createBuffer(),i=gl.createBuffer();
  gl.bindVertexArray(vao);
  gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
@@ -41,7 +41,15 @@ function upload(gl,{vertices,indices},stride){
  if(stride===7){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);}
  gl.bindVertexArray(null);
  return {bytes:vertices.byteLength+indices.byteLength,triangles:indices.length/3,
-  render(){gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_INT,0);},
+  render(){gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,solidCount,gl.UNSIGNED_INT,0);},
+  // Earthen approaches overlap. Blend them behind the houses without
+  // writing invisible edges into the depth buffer or the shadow maps.
+  ground(){
+   if(indices.length===solidCount)return;
+   gl.depthMask(false);
+   gl.drawElements(gl.TRIANGLES,indices.length-solidCount,gl.UNSIGNED_INT,solidCount*4);
+   gl.depthMask(true);
+  },
   destroy(){gl.deleteVertexArray(vao);gl.deleteBuffer(v);gl.deleteBuffer(i);}
  };
 }
@@ -114,6 +122,7 @@ export class Strategic3D {
   for(const layer of tiles){
    if(!layer.visible)continue;
    gl.uniform1f(p.opacity,layer.alpha);
+   gl.uniform1i(p.painted,layer.painted?1:0);
    for(const sprite of layer.children){
     const {source,frame}=sprite.texture;
     const t=this.renderer.texture.getGlSource(source).texture;
@@ -125,6 +134,9 @@ export class Strategic3D {
   }
   this.stats={reliefTriangles:count*this.grid.triangles,modelLibrary:!!this.library,models:0,modelTriangles:0};
   this.reset();
+ }
+ hasMesh(state,season,lod){
+  return this.cache.has(state.meshKey+':'+season+':'+lod);
  }
  mesh(state,season){
   const {model,lod}=state,key=state.meshKey+':'+season+':'+lod;
@@ -165,6 +177,7 @@ export class Strategic3D {
   gl.useProgram(p.handle);gl.uniform4fv(p.camera,this.camera);
   gl.uniform1i(p.sunDepth,0);bind(gl,0,this.depth);
   gl.uniform1i(p.viewDepth,1);bind(gl,1,this.outlines);
+  gl.uniform1i(p.winter,season==='winter'?1:0);
   gl.uniform1f(p.lineWidth,focus?Math.min(.85,480/focus.pixels):0);
   for(const state of byId.values()){
    const mesh=this.mesh(state,season);
@@ -177,7 +190,7 @@ export class Strategic3D {
     gl.uniform1i(p.floorOnly,1);gl.bindVertexArray(null);gl.depthMask(false);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);
    }
-   gl.uniform1i(p.floorOnly,0);mesh.render();
+   gl.uniform1i(p.floorOnly,0);mesh.render();mesh.ground();
    this.stats.models++;this.stats.modelTriangles+=mesh.triangles;
   }
   this.stats.meshBytes=this.bytes;this.stats.shadows=!!focus;

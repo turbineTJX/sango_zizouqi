@@ -14,6 +14,15 @@ body, body:has(.campaign-lobby) {
   color-scheme: dark; color: var(--ui-text); background: var(--ui-canvas-fill);
   font-family: var(--ui-font-body); font-size: var(--ui-text-base); font-weight: var(--ui-weight-body); line-height: var(--ui-line-height);
 }
+/* Small place seals use the same ink and cinnabar as the map controls. */
+#app .national-world .map-metropolis .metropolis-label {
+  fill:var(--ui-hud-glass);fill-opacity:.94;stroke:var(--ui-gilding);stroke-opacity:.8;rx:2px;
+}
+#app .national-world .map-metropolis:is(.selected,:hover,:focus-visible) .metropolis-label {
+  fill:var(--ui-cinnabar);stroke:var(--ui-porcelain);
+}
+#app .national-world .metropolis-location-line { stroke:var(--ui-ink);stroke-width:1.3;stroke-opacity:.84; }
+#app .national-world .metropolis-name { font-family:var(--ui-font-title);fill:var(--ui-porcelain); }
 button, input, select, textarea, summary { font-family: var(--ui-font-body); }
 :is(#app,#overlay-root,#page-guide-root) img[data-officer-art] { filter:var(--ui-face-pigment); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
@@ -681,6 +690,10 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 #app .national-lobby .scenario-portraits>div::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--ui-portrait-wash)}
 #app .national-lobby .scenario-portraits>div:nth-child(2){width:36%;z-index:1}
 #app .national-lobby .scenario-landscape aside{background:var(--ui-menu-rule) center top/100% 1px no-repeat;border:0;text-align:center;color:var(--ui-gilding);letter-spacing:.08em}
+#app .scenario-counts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25em 0;margin:0;font:var(--ui-text-sm) var(--ui-font-title)}
+#app .scenario-counts>div{display:flex;gap:.45em;padding:0 .75em;line-height:1.2}
+#app .scenario-counts>div+div{border-left:1px solid var(--ui-bronze)}
+#app .scenario-counts dd{color:var(--ui-porcelain);margin:0;font-variant-numeric:tabular-nums}
 #overlay-root :is(.modal,.detail-source-panel) :is(.modal-header,.detail-source-header) h2{color:var(--ui-porcelain)}
 #overlay-root :is(.modal,.detail-source-panel) :is(.modal-header,.detail-source-header) h2::before{
  content:"";display:inline-block;width:.52em;height:.52em;background:var(--ui-cinnabar);margin-right:.66em;vertical-align:.13em;

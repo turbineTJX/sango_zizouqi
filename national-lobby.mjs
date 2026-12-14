@@ -1,4 +1,5 @@
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
+import {assetCatalog} from './asset-catalog.mjs';
 import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,NATIONAL_SCENARIOS,nationalScenario,campaignDate,nationalWorld,nationalRoster,registerCustomScenario} from './national-scenarios.mjs';
 import {OFFICER_BY_ID,withOfficerLibrary} from './officer-catalog.mjs';
 import {offersScoutLesson} from './opening-scout-lesson.mjs';
@@ -25,7 +26,9 @@ function map(spec,selected,w=nationalWorld(spec.id)){
    <text x="${c.x+23}" y="${c.y+6}" fill="#fff0cc" font-size="18" paint-order="stroke" stroke="#302b24" stroke-width="3">${esc(c.name)}</text>
   </g>`;
  }).join('');
- return `<svg class="selection-map" viewBox="0 0 1024 1024" aria-label="${esc(spec.name)}势力分布">${atlasOverviewMarkup('selection-land')}${geographyLabels()}${markers}</svg>`;
+ const spring=assetCatalog.atlasPaint?.spring;
+ const landscape=spring?`<image width="1024" height="1024" href="${esc(spring.url)}" pointer-events="none"/>`:'';
+ return `<svg class="selection-map" viewBox="0 0 1024 1024" aria-label="${esc(spec.name)}势力分布">${atlasOverviewMarkup('selection-land')}${landscape}${geographyLabels()}${markers}</svg>`;
 }
 const footer=`<footer class="selection-footer"><span>占领全部 ${NATIONAL_MAP_COUNTS.city} 座城市</span><button class="text-button" data-action="load">读取存档</button><button class="text-button" data-action="settings">设置</button></footer>`;
 export function nationalLobby(resume,draft={},customDocuments=[]){
@@ -69,7 +72,7 @@ function nationalLobbyInCatalog(resume,draft={},customDocuments=[]){
    ${scenarios.map(s=>`<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"><span>${s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编'}</span><strong>${s.year} 年　${esc(s.name)}</strong></button>`).join('')}
    ${resume?`<button class="scenario-continue" data-action="continue-national">${resume.allAI?'继续观战':'继续游戏'} · ${esc(nationalScenario(resume.scenarioId)?.name)}<small>${esc(NATIONAL_FACTIONS[resume.playerFaction]?.name)} · 第 ${resume.day} 天</small></button>`:''}
   </div><div class="scenario-landscape" data-scenario-preview="${esc(spec.id)}">${map(spec)}${portraits(spec)}
-   <aside><small>${cityCounts.large} 大城 · ${cityCounts.small} 小城 · ${NATIONAL_MAP_COUNTS.gate} 关隘 · ${NATIONAL_MAP_COUNTS.port} 港口</small></aside>
+   <aside><dl class="scenario-counts"><div><dt>大城</dt><dd>${cityCounts.large}</dd></div><div><dt>小城</dt><dd>${cityCounts.small}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl></aside>
   </div></section>${footer}</main>`;
  const observer=!!draft.allAI;
  const world=nationalWorld(spec.id),f=selected&&NATIONAL_FACTIONS[selected];

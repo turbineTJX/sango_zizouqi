@@ -74,6 +74,20 @@ test('A 3D settlement uses only saved or public districts, with stable anchors a
   assert.equal(JSON.stringify(model),before);
  }
 });
+test('soft dirt washes have a centre and a feathered rim outside the solid shadow draw',()=>{
+ const library=mockMapModels();
+ library.materials.dust=['b49a75',0];
+ library.parts.large.unshift(['yard','dust',0,0,0,48,54,.31],['box','dust',0,0,.4,18,60,.14]);
+ const model={layout:{kind:'large'},gateCondition:1,districts:[]};
+ const {indices,vertices,solidCount}=settlementMesh(validateMapModels(library),model);
+ const material=i=>vertices[7*indices[i]+6];
+ assert.ok(solidCount>0&&solidCount<indices.length);
+ for(let i=0;i<solidCount;i++)assert.ok(material(i)>=0&&material(i)<=10);
+ for(let i=solidCount;i<indices.length;i+=3){
+  assert.ok([11,12].includes(-material(i)));
+  assert.equal(material(i+1),-material(i));assert.equal(material(i+2),-material(i));
+ }
+});
 test('Reject corrupt references, cyclic parts, unsafe material and excessive repeats',()=>{
  for(const part of [['@','large',0,0,0,1],['@','missing',0,0,0,1],['box','tile',0,0,0,-2,3,4],['*','hall',0,0,0,1,0,900,1,1]]){
   const kit=mockMapModels();kit.parts.large=[part];assert.throws(()=>validateMapModels(kit));

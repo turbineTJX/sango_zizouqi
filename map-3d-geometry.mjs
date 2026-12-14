@@ -56,7 +56,7 @@ export function settlementMesh(library,model,lod=2,season='summer'){
  const colors=palette(library),{layout}=model,flip=layout.flip?-1:1;
  const {a,b,c,d}=townBasis(layout.angle||0);
  const root=(x,y,z)=>[a*x+c*y,b*x+d*y,z],foundation=(x,y,z)=>root(x*flip,y,z);
- const vertices=[],indices=[],parts=library.parts;
+ const vertices=[],indices=[],ground=[],parts=library.parts;
  const kind=model.kind==='junction'?'prefecture':layout.kind;
  let weather=1,mirrored=flip,serial=0;
  function face(color,a,b,c,d){
@@ -72,9 +72,12 @@ export function settlementMesh(library,model,lod=2,season='summer'){
   const light=color[3]===10?.86+.16*incidence+.04*nz:.69+.36*incidence+.085*nz;
   const k=weather*light,offset=vertices.length/7;
   if(offset>600000)throw Error('Strategic mesh exceeds vertex budget');
-  for(const p of d?[a,b,c,d]:[a,b,c])vertices.push(...p,color[0]*k,color[1]*k,color[2]*k,color[3]);
-  indices.push(offset,offset+1,offset+2);
-  if(d)indices.push(offset,offset+2,offset+3);
+  // A negative material marks the centre of a ground wash. Interpolating
+  // the edge weight costs no extra channel in the streamed vertex buffer.
+  for(const p of d?[a,b,c,d]:[a,b,c])vertices.push(...p,color[0]*k,color[1]*k,color[2]*k,p===a&&color[3]>=11?-color[3]:color[3]);
+  const target=color[3]>=11?ground:indices;
+  target.push(offset,offset+1,offset+2);
+  if(d)target.push(offset,offset+2,offset+3);
  }
  function skirt(color,a,b){
   for(let i=0;i<a.length;i++){
@@ -84,6 +87,10 @@ export function settlementMesh(library,model,lod=2,season='summer'){
  }
  function cap(color,points){
   for(let i=2;i<points.length;i++)face(color,points[0],points[i-1],points[i]);
+ }
+ function wash(color,material,center,ring){
+  const paint=[...color.slice(0,3),material];
+  for(let i=0;i<ring.length;i++)face(paint,center,ring[i],ring[(i+1)%ring.length]);
  }
  function rect(t,w,d,h){
   return [t(-w/2,-d/2,h),t(w/2,-d/2,h),t(w/2,d/2,h),t(-w/2,d/2,h)];
@@ -164,11 +171,14 @@ export function settlementMesh(library,model,lod=2,season='summer'){
    }
    const t=transform(base,x,y,z),seed=++serial,c=colors[name];
    switch(op){
-    case 'box':block(t,c,w,d,h,a);break;
+    case 'box':
+     if(c[3]===0&&h<=.2)wash(c,12,t(0,0,h),rect(t,w,d,h));
+     else block(t,c,w,d,h,a);
+     break;
     case 'yard':{
      const ring=[];
      for(const [u,v] of [[-.34,-.5],[.34,-.5],[.5,-.3],[.5,.3],[.34,.5],[-.34,.5],[-.5,.3],[-.5,-.3]])ring.push(t(w*u,d*v,h));
-     cap(c,ring);break;
+     wash(c,11,t(0,0,h),ring);break;
     }
     case 'roof':roof(t,c,w,d,h,a);break;
     case 'pin':case 'rock':case 'tree':{
@@ -214,5 +224,6 @@ export function settlementMesh(library,model,lod=2,season='summer'){
    emit('works',transform(t,0,-2,0,.84+Math.max(0,Math.min(1,project.progress||0))*.16));
   }
  }
- return {vertices:new Float32Array(vertices),indices:new Uint32Array(indices)};
+ const solidCount=indices.length;
+ return {vertices:new Float32Array(vertices),indices:new Uint32Array(indices.concat(ground)),solidCount};
 }

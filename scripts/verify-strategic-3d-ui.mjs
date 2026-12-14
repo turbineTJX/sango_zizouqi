@@ -2,10 +2,12 @@ import {spawn} from 'node:child_process';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {readFile} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {ASSET_ROOT,PROJECT_ROOT} from '../asset-workspace.mjs';
+import {ATLAS_SEASONS} from '../asset-catalog.mjs';
+import {MAP_GPU_PROFILE} from '../map-gpu-assets.mjs';
 
 // A private browser context sees the proposed catalog before publication.
 // A test run without an installed kit substitutes tiny synthetic primitives.
@@ -46,6 +48,12 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
    return s?.mapGPUReady==='true'&&s.mapSpritePending==='0'&&!s.mapFlight&&s.mapCameraMoving!=='true';
   });
   if(!faces){await settle();assert.equal(await svg.getAttribute('data-map-dimension'),'3d',errors.join(' '));}
+  if(!faces&&catalog.atlasPaint){
+   const season=await svg.getAttribute('data-map-painting');
+   assert.equal(season,'spring');
+   const stats=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
+   assert.ok(stats.terrainBytes<=MAP_GPU_PROFILE.terrainBudget&&stats.errors===0,JSON.stringify(stats));
+  }
   if(faces){
    const loaded=await page.evaluate(async ids=>{
     const {art}=await import('/art-assets.mjs');
@@ -89,6 +97,34 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
     });
     assert.ok(hit);await page.mouse.click(hit.x,hit.y);await page.locator('.city-building-card').waitFor();await page.locator('[data-city-card-close]').click();
    }
+  }
+  if(catalog.atlasPaint){
+   // Remount on the same root, as after a day advances. Only the in-memory
+   // preview date changes. A stale preserved terrain hides this kind of bug.
+   await page.setViewportSize({width:1440,height:900});
+   const output=process.env.MAP_SEASON_SHOTS;
+   if(output)await mkdir(output,{recursive:true});
+   for(const [index,season] of [...ATLAS_SEASONS,'spring'].entries()){
+    await page.evaluate(async({save,day})=>{
+     const {mountCampaignPage,resetCampaignPage}=await import('/strategic-page.mjs');
+     const {detachStrategicMap}=await import('/art-strategic-map.mjs');
+     const root=document.querySelector('#app'),s=JSON.parse(save),ui={city:'xuchang',paused:true};
+     detachStrategicMap(root);resetCampaignPage(ui);s.campaign.day=day;
+     mountCampaignPage(root,s,ui,false);
+     (await import('/art-assets.mjs')).art.decorate(root);
+    },{save,day:1+90*index});
+    await settle();
+    assert.equal(await svg.getAttribute('data-map-painting'),season);
+    const stats=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
+    assert.ok(stats.terrainBytes<=MAP_GPU_PROFILE.terrainBudget&&stats.errors===0&&stats.deferred===0,JSON.stringify(stats));
+    if(output&&index<4)await page.screenshot({path:resolve(output,season+'.png'),animations:'disabled'});
+   }
+   // A corrupt optional image must leave the normal GPU tiles and models usable.
+   await page.route('**/'+catalog.atlasPaint.spring.url.slice(2),r=>r.fulfill({contentType:'image/webp',body:'bad checksum'}));
+   await page.reload();await settle();
+   const stats=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
+   assert.equal(await svg.getAttribute('data-map-painting'),'');
+   assert.ok(stats.errors===1&&stats.reliefTriangles>0&&stats.modelLibrary,JSON.stringify(stats));
   }
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),save);

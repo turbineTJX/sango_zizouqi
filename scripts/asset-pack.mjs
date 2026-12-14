@@ -34,6 +34,8 @@ export async function validateAssetPack(root=ASSET_ROOT){
  if(catalog.portraitSet)for(const e of validateFaceSet(JSON.parse(await readFile(files.get(catalog.portraitSet),'utf8'))))await add(e.url,e.sha256);
  if(catalogRaw.mapModels&&!catalog.mapModels)throw Error('Invalid 3D model library URL');
  if(catalog.mapModels)validateMapModels(JSON.parse(await readFile(files.get(catalog.mapModels),'utf8')));
+ if(catalogRaw.atlasPaint&&!catalog.atlasPaint)throw Error('Invalid seasonal atlas');
+ for(const plate of Object.values(catalog.atlasPaint||{}))await add(plate.url,plate.sha256);
  if(catalogRaw.mapGPU&&!catalog.mapGPU)throw Error('Invalid map GPU manifest URL');
  if(catalog.mapGPU){const map=validateMapGPUManifest(JSON.parse(await readFile(files.get(catalog.mapGPU),'utf8')));for(const [url,e]of Object.entries(map.files))await add(url,e.sha256);}
  for(const entry of Object.values(catalog.music))if(entry.sha256)await add(entry.url,entry.sha256);

@@ -9,7 +9,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {OFFICER_ART_FORMAT_VERSION,OFFICER_ART_LEGACY_VERSION} from '../officer-art-scenes.mjs';
-import {publicAssetURL,assetCatalog,applyAssetCatalog,catalogAssetURLs} from '../asset-catalog.mjs';
+import {publicAssetURL,assetCatalog,applyAssetCatalog,catalogAssetURLs,sanitizeAssetCatalog,ATLAS_SEASONS} from '../asset-catalog.mjs';
 import {assetFile,resolveAssetRoot,PROJECT_ROOT} from '../asset-workspace.mjs';
 import {serveAssets} from '../asset-server.mjs';
 import {bundleAssetPack,validateAssetPack} from '../scripts/asset-pack.mjs';
@@ -28,6 +28,23 @@ async function fixture(t){
  await writeFile(join(root,'officers/receipts.json'),'private production');await writeFile(join(root,'officers/candidate.png'),'unapproved');
  return {dir,root,url,catalog,officers};
 }
+test('the optional seasonal atlas is all-or-nothing and its published files are hash checked',async t=>{
+ const {root,dir,catalog}=await fixture(t);
+ const atlas=catalog.atlasPaint={};
+ for(const season of ATLAS_SEASONS){
+  const url='./assets/town/'+season+'.webp';
+  atlas[season]={url,sha256:digest(season),width:3072,height:3072};
+  await writeFile(assetFile(url,root),season);
+ }
+ await writeFile(join(root,'manifest.json'),JSON.stringify(catalog));
+ const pack=await bundleAssetPack(join(dir,'atlas'),root);
+ for(const {url} of Object.values(atlas))assert.ok(pack.files.has(url)&&catalogAssetURLs(catalog).includes(url));
+ for(const spring of [null,atlas.winter,{...atlas.spring,width:8192},{...atlas.spring,url:'../escape.webp'},{...atlas.spring,sha256:'broken'}]){
+  assert.equal(sanitizeAssetCatalog({...catalog,atlasPaint:{...atlas,spring}}).atlasPaint,null);
+ }
+ await writeFile(assetFile(atlas.spring.url,root),'corrupt');
+ await assert.rejects(validateAssetPack(root),/hash mismatch/);
+});
 test('asset IDs resolve renamed files and future art revisions without changing rendering',async()=>{
  const previous=structuredClone(assetCatalog);
  try{

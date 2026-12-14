@@ -1,6 +1,6 @@
 import {WebGLRenderer,Container,Sprite,Texture,Rectangle,Graphics,RenderTexture,Matrix} from './vendor/pixi/pixi.mjs';
 import {Strategic3D,loadMapModels} from './map-3d-renderer.mjs';
-import {assetCatalog} from './asset-catalog.mjs';
+import {assetCatalog,ATLAS_SEASONS} from './asset-catalog.mjs';
 import {validateMapGPUManifest,mapBudgetedTileLevel,mapVisibleTiles,MAP_GPU_PROFILE} from './map-gpu-assets.mjs';
 import {MapGPUResources} from './map-gpu-resources.mjs';
 import {mapCityDrawCommands,townBearing,alignTownOverlay} from './map-gpu-city.mjs';
@@ -16,9 +16,10 @@ const number=(node,key,fallback=1)=>node?.style[key]===''?fallback:Number(node?.
 function releaseChildren(node){for(const child of node.removeChildren())child.destroy({children:true});}
 async function context(root,url){
  let pool=pools.get(root);clearTimeout(pool?.timer);
- if(pool?.url===url&&pool.modelsURL===assetCatalog.mapModels&&!pool.faulted){await pool.promise;return pool;}
+ const paintKey=JSON.stringify(assetCatalog.atlasPaint);
+ if(pool?.url===url&&pool.modelsURL===assetCatalog.mapModels&&pool.paintKey===paintKey&&!pool.faulted){await pool.promise;return pool;}
  pool?.scene?.destroy();pool?.resources?.destroy();pool?.renderer?.destroy();
- pool={url,modelsURL:assetCatalog.mapModels};pools.set(root,pool);
+ pool={url,modelsURL:assetCatalog.mapModels,paintKey};pools.set(root,pool);
  pool.promise=(async()=>{
   const [manifest,library]=await Promise.all([loadManifest(url),loadMapModels(pool.modelsURL)]);pool.manifest=manifest;const renderer=pool.renderer=new WebGLRenderer();
   // Give fine eaves and parapets more than one sample on a 1x display.
@@ -31,6 +32,12 @@ async function context(root,url){
    try{pool.scene=new Strategic3D(renderer,library);}catch(e){console.warn('3D map unavailable',e);}
   }
   renderer.canvas.className='map-gpu-canvas';renderer.canvas.setAttribute('aria-hidden','true');
+  if(assetCatalog.atlasPaint&&renderer.gl.getParameter(renderer.gl.MAX_TEXTURE_SIZE)>=3072){
+   pool.paint=assetCatalog.atlasPaint;
+   const plates=Object.fromEntries(Object.values(pool.paint).map(p=>[p.url,p]));
+   // Keep the immutable, shared tile manifest intact across theme changes.
+   pool.manifest={...manifest,files:{...manifest.files,...plates}};
+  }
   pool.resources=new MapGPUResources(renderer,pool.manifest,()=>pool.wake?.());
  })();try{await pool.promise;}catch(e){if(pools.get(root)===pool)pools.delete(root);pool.renderer?.destroy();throw e;}return pool;
 }
@@ -38,7 +45,7 @@ async function context(root,url){
 export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=read=>read()}={}){
  if(!assetCatalog.mapGPU)return null;
  if(disabledRoots.has(root)){svg.dataset.mapGPUDisabled='true';return null;}
- if(!['spring','summer','autumn','winter'].includes(season))season='summer';
+ if(!ATLAS_SEASONS.includes(season))season='summer';
  const roads=[...svg.querySelectorAll('[data-road-from]')];
  const geometry=mapGPUGeometry(roads.map(p=>[p.dataset.roadFrom,p.dataset.roadTo,p.getAttribute('d')]));
  const neighbors=new Map(),places=new Map(),bearings=new Map();
@@ -106,6 +113,9 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   const baseURLs=new Set(Object.entries(pool.manifest.frames.low).filter(([id])=>!id.startsWith('ground/')||id.startsWith('ground/'+season+'/')).map(([,f])=>f.url));
   for(const url of baseURLs){r.request(url,-25);r.pin(url);}
   let lowReady=[...baseURLs].every(url=>r.get(url));
+  // A fast wheel gesture can bring dozens of distant towns into range
+  // together. Keep their sprites until a mesh is ready or the camera rests.
+  let newDistantMeshes=0;
   for(const state of states.values()){
    const node=state.node,parent=state.interior?node.parentElement:node;
    // A fixed world margin requests offscreen high-resolution atlases on
@@ -116,7 +126,8 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    state.ground.visible=visible;state.container.visible=visible&&dx<size*315&&dy<size*225;
    const footprint=scale*state.model.layout.mapScale*520/pool.renderer.resolution;
    state.pixels=footprint;
-   state.lod=pool.scene?.library&&state.container.visible&&footprint>=64?(footprint>=480?2:footprint>=180?1:0):-1;
+   state.lod=pool.scene?.library&&state.container.visible&&footprint>=44?(footprint>=480?2:footprint>=180?1:0):-1;
+   if(moving&&state.lod===0&&!pool.scene.hasMesh(state,season,0)&&newDistantMeshes++>0)state.lod=-1;
    if(state.lod>=0)state.container.visible=false;
    const layout=state.model.layout;
    if(visible&&layout.angle&&!!state.aligned!==(state.lod>=0)){
@@ -147,12 +158,24 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   }
   return lowReady;
  }
+ function terrainPlan(){
+  const keys=activeLayers(),r=pool.resources,scale=Math.min(bounds.width/currentView.width,bounds.height/currentView.height)*pool.renderer.resolution;
+  const wide=season+'/wide',plate=keys.includes(wide)&&pool.paint?.[season];
+  const usePlate=plate&&!r.failed(plate.url);
+  const budget=MAP_GPU_PROFILE.terrainBudget-(usePlate?plate.width*plate.height*4:0);
+  const level=mapBudgetedTileLevel(currentView,scale,keys.length-(usePlate?1:0),pool.manifest.profile.maxLevel,budget);
+  return {keys,r,scale,level,tiles:mapVisibleTiles(currentView,level,12/Math.max(.01,scale)),plate,wide};
+ }
  function planTerrain(){
-  const keys=activeLayers(),r=pool.resources,scale=Math.min(bounds.width/currentView.width,bounds.height/currentView.height)*pool.renderer.resolution,level=mapBudgetedTileLevel(currentView,scale,keys.length,pool.manifest.profile.maxLevel),tiles=mapVisibleTiles(currentView,level,12/Math.max(.01,scale));
+  const {keys,r,level,tiles,plate,wide}=terrainPlan();
   // Both near/far parents stay resident, including when the browser goes offline
   // before the player first opens a city interior.
   for(const key of layerNames){r.request(pool.manifest.terrain[key][0][0],-30);r.pin(pool.manifest.terrain[key][0][0]);}
+  // Optional art uses the same worker, SHA check and accounting as every
+  // tile. Retain the ordinary parent until a valid plate is resident.
+  if(plate){r.request(plate.url,0);r.pin(plate.url);}
   for(const key of keys){
+   if(key===wide&&plate&&!r.failed(plate.url))continue;
    const levels=pool.manifest.terrain[key];r.request(levels[0][0],-30);r.pin(levels[0][0]);
    if(level>0)for(const tile of tiles){const url=levels[level][tile.index];r.request(url,15+level);if(r.get(url))r.pin(url);}
   }
@@ -176,13 +199,26 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   for(;i<surfaceLayer.children.length;i++)surfaceLayer.children[i].visible=false;
  }
  function drawTerrain(){
-  const keys=activeLayers(),r=pool.resources,scale=Math.min(bounds.width/currentView.width,bounds.height/currentView.height)*pool.renderer.resolution,level=mapBudgetedTileLevel(currentView,scale,keys.length,pool.manifest.profile.maxLevel),tiles=mapVisibleTiles(currentView,level,12/Math.max(.01,scale)),blend=mapDetailBlend(currentView);
+  const {keys,r,scale,level,tiles,plate,wide}=terrainPlan(),blend=mapDetailBlend(currentView);
+  const picture=plate&&r.get(plate.url);
+  svg.dataset.mapPainting=picture?season:'';
   drawSurface(scale/pool.renderer.resolution);
   for(const [key,c]of tileDisplays)c.visible=keys.includes(key);
   for(const key of keys){
-   let c=tileDisplays.get(key);if(!c){c=new Container();tileDisplays.set(key,c);(key==='roads'?roadLayer:terrainLayer).addChild(c);}
+   let c=tileDisplays.get(key);
+   if(!c){
+    c=new Container();tileDisplays.set(key,c);
+    // A save can open inside a city before the wide layer has ever loaded.
+    if(key===wide)terrainLayer.addChildAt(c,0);
+    else (key==='roads'?roadLayer:terrainLayer).addChild(c);
+   }
    c.visible=true;c.alpha=key==='roads'&&Math.min(currentView.width,currentView.height)<85?.24:key.endsWith('/close')?blend.interior:key.endsWith('/relief')?1-blend.interior*.22:key.endsWith('/landscape')?1-blend.interior*.12:key==='roads'?(pool.manifest.terrain[season+'/wide']?.55+blend.settlements*.45:1+blend.settlements*.82):1;
+   c.painted=!!picture&&key===wide;
    const descriptors=tiles.map(tile=>{
+    if(c.painted){
+     const size=plate.width/(2**level);
+     return {url:plate.url,t:picture,tile,rect:[tile.x*size,tile.y*size,size,size]};
+    }
     let l=level,x=tile.x,y=tile.y,url=pool.manifest.terrain[key][l][y*2**l+x],t=r.get(url);
     while(!t&&l>0){l--;x>>=1;y>>=1;url=pool.manifest.terrain[key][l][y*2**l+x];t=r.get(url);}
     if(!t)return null;r.pin(url);const factor=2**(level-l),size=512/factor,g=pool.manifest.profile.gutter;
@@ -316,7 +352,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    const fog=svg.querySelector('.war-fog');if(fog&&fogOriginal!==undefined)fog.style.display=fogOriginal;
    if(!fogLayer.parent)fogLayer.destroy({children:true});
    stage.destroy({children:true});for(const t of sceneTextures)t.destroy();fogTexture?.destroy(true);territoryTexture?.destroy(true);footprintTexture?.destroy(true);
-   svg.classList.remove('map-gpu-active');delete svg.dataset.mapGPUReady;delete svg.dataset.mapRenderer;delete svg.dataset.mapDimension;delete svg.dataset.mapCameraMoving;
+   svg.classList.remove('map-gpu-active');delete svg.dataset.mapGPUReady;delete svg.dataset.mapRenderer;delete svg.dataset.mapDimension;delete svg.dataset.mapCameraMoving;delete svg.dataset.mapPainting;
    if(pool){pool.wake=null;pool.renderer.canvas.remove();pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);}
   }
  };

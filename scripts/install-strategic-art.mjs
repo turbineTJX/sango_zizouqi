@@ -5,12 +5,13 @@ import {createHash,randomUUID} from 'node:crypto';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
 import {unzipSync} from 'fflate';
 import sharp from 'sharp';
 import {ASSET_ROOT,assetFile} from '../asset-workspace.mjs';
 import {validateMapModels} from '../map-3d-geometry.mjs';
 import {validateFaceSet} from '../map-art-delivery.mjs';
-import {sanitizeAssetCatalog} from '../asset-catalog.mjs';
+import {ATLAS_SEASONS,sanitizeAssetCatalog} from '../asset-catalog.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=bytes=>JSON.parse(Buffer.from(bytes).toString('utf8'));
 async function save(path,bytes){
@@ -30,6 +31,25 @@ async function stageMap(entries,m,root){
  const path='./assets/models/han-'+spec.sha256.slice(0,16)+'.json';
  await mkdir(join(root,'models'),{recursive:true});await save(assetFile(path,root),model);
  return {field:'mapModels',path};
+}
+async function stageAtlas(entries,m,root,digest){
+ assert.equal(m.version,1);assert.equal(m.approved,ATLAS_SEASONS.length);assert.equal(m.unresolved,0);
+ assert.deepEqual(Object.keys(entries).sort(),['manifest.json',...ATLAS_SEASONS.map(s=>s+'.webp')].sort());
+ assert.deepEqual(m.files.map(e=>e.season).sort(),[...ATLAS_SEASONS].sort());
+ assert.equal(new Set(m.files.map(e=>e.sha256)).size,ATLAS_SEASONS.length);
+ const folder='./assets/map/paint/'+digest.slice(0,16)+'/',path={};
+ for(const e of m.files){
+  assert.equal(e.path,e.season+'.webp');assert.equal(e.approved,true);assert.ok(e.review?.trim());
+  const bytes=entries[e.path];assert.equal(bytes.length,e.bytes);assert.equal(sha(bytes),e.sha256);
+  const info=await sharp(bytes,{limitInputPixels:3072**2}).metadata();
+  assert.equal(info.format,'webp');assert.ok(!info.hasAlpha&&!(info.pages>1));
+  assert.equal(info.width,3072);assert.equal(info.height,3072);
+  assert.equal(info.width,e.width);assert.equal(info.height,e.height);
+  path[e.season]={url:folder+e.path,width:e.width,height:e.height,sha256:e.sha256};
+ }
+ await mkdir(assetFile(folder,root),{recursive:true});
+ for(const e of m.files)await save(assetFile(path[e.season].url,root),entries[e.path]);
+ return {field:'atlasPaint',path};
 }
 async function stagePortraits(entries,m,scope,root,catalog,digest){
  const ids=scope.targets.map(t=>t.id).sort();
@@ -70,8 +90,8 @@ async function publish(manifest,field,path,key,baseline){
  }
  try{
   const before=await readFile(manifest),current=json(before);
-  if(current[field]===path)return;
-  assert.equal(current[field],baseline[field],'Another version was installed while verifying '+field);
+  if(isDeepStrictEqual(current[field],path))return;
+  assert.deepEqual(current[field],baseline[field],'Another version was installed while verifying '+field);
   const next={...current,[field]:path,revision:current.revision+'-'+key};
   const tmp=manifest+'.'+randomUUID()+'.tmp';
   await writeFile(tmp,JSON.stringify(next,null,2)+'\n',{flag:'wx'});
@@ -80,20 +100,23 @@ async function publish(manifest,field,path,key,baseline){
  }finally{await lock.close();await unlink(lockPath);}
 }
 export async function installStrategicArt({archive,digest,kind,scope,replaceMapSha256,root=ASSET_ROOT}){
- assert.ok(['portraits','map'].includes(kind));
+ assert.ok(['portraits','map','atlas'].includes(kind));
  const raw=await readFile(archive);assert.equal(sha(raw),digest);
- const map=kind==='map';
- assert.ok(raw.length<=(map?524288:140000000));
+ const map=kind==='map',atlas=kind==='atlas';
+ assert.ok(raw.length<=(map?524288:atlas?21*1024**2:140000000));
  let count=0,size=0;
  const entries=unzipSync(raw,{filter:e=>{
   size+=e.originalSize;count++;
-  assert.ok(size<=(map?1048576:512*1024*1024)&&count<=(map?2:4000));
+  if(atlas){
+   assert.ok(count<=5&&size<=21*1024**2);
+   assert.ok(e.name==='manifest.json'?e.originalSize<=65536:ATLAS_SEASONS.some(s=>e.name===s+'.webp')&&e.originalSize<=5*1024**2);
+  }else assert.ok(size<=(map?1048576:512*1024*1024)&&count<=(map?2:4000));
   return true;
  }});
  assert.equal(Object.keys(entries).length,count,'Duplicate file in archive');
  const m=json(entries['manifest.json']),manifest=join(root,'manifest.json'),catalog=json(await readFile(manifest));
- const {field,path,faces}=map?await stageMap(entries,m,root):await stagePortraits(entries,m,scope,root,catalog,digest);
- if(catalog[field]===path)return;
+ const {field,path,faces}=map?await stageMap(entries,m,root):atlas?await stageAtlas(entries,m,root,digest):await stagePortraits(entries,m,scope,root,catalog,digest);
+ if(isDeepStrictEqual(catalog[field],path))return;
  if(catalog[field]){
   if(!map||!replaceMapSha256)throw Error('A different set is already installed: '+field);
   assert.equal(sha(await readFile(assetFile(catalog[field],root))),replaceMapSha256,'Unexpected previous map kit');

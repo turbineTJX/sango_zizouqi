@@ -1,0 +1,38 @@
+{
+  "archive": "han-towns-1214.zip",
+  "sha256": "32a5be0e654d6ae7987c23c0ad15eb6db58ca3d835015e6e6284b0d254a65e4e",
+  "bytes": 11230,
+  "approved": 17,
+  "base": "92187f3166384baa95694a3dde4f887bc31241e6",
+  "version": 1,
+  "mapModels": {
+    "path": "models/han-riverlands.json",
+    "sha256": "af0ef719edf2694c8a91e350abae28e9fe9e008da922f6832a18dc6f3270949c",
+    "approved": true,
+    "unresolved": 0,
+    "checkedViews": 10,
+    "draws": 30,
+    "parts": 105,
+    "review": {
+      "large": "许昌正视双阙、三重檐官署与中轴分明，洛阳斜视确认折墙和巷道",
+      "small": "北平单层门楼，襄平斜视可见附郭与短街",
+      "prefecture": "徐无、章武保留无围墙的树篱院落和穿村路",
+      "gate": "虎牢关、剑阁横断山口，补查道路朝向和门洞",
+      "port": "白马、安平双泊位、岸线及船帆朝向随镜像保留",
+      "hall": "阶台、偏廊和重楼随建设出现",
+      "commerce": "长铺与深浅三篷",
+      "farm": "田垄水沟与田舍",
+      "granary": "高低双圆仓与束箍",
+      "workshop": "方炉烟道及前棚",
+      "barracks": "对列营舍中间留道",
+      "clinic": "树下药棚与侧厢",
+      "drill": "旗台及三列草靶",
+      "walls": "门前双墩与通道",
+      "arrowTower": "高石座和架空望楼",
+      "musicStage": "朱幕台阶和开间",
+      "aidCamp": "大小并帐与物资"
+    }
+  },
+  "source": "本项目旧版汉末建筑、城镇布局、道路和山水画风参考。云端重制，保留各设施的稳定标识。",
+  "sourceSha256": "7cb5e7c57a81551b9ee405986f753b07c6e51354445e62ad89f99c00224257a0"
+}

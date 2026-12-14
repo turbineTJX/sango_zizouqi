@@ -17,6 +17,7 @@ export class MapGPUResources{
  }
  get(url){const e=this.entries.get(url);if(e?.texture){e.used=performance.now();return e.texture;}return null;}
  pin(url){this.pins.add(url);}
+ failed(url){return this.entries.get(url)?.state==='error';}
  beginFrame(){this.pins.clear();this.wanted.clear();}
  endFrame(){
   for(const e of this.entries.values())if(!this.wanted.has(e.url)&&!e.texture){

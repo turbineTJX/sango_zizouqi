@@ -32,9 +32,19 @@ try{
   await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
   await page.waitForLoadState('networkidle');
   const saved=await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
+  const anchors=Object.fromEntries(JSON.parse(saved).cities.map(c=>[c.id,[c.x,c.y]]));
+  assert.equal(Object.keys(anchors).length,76);
   const inspect=async kind=>{
-   const data=await page.locator('.national-world').evaluate(async svg=>{
-    const {isLandPoint}=await import('/national-geography.mjs'),inverse=svg.getScreenCTM().inverse();
+   await page.waitForFunction(()=>{
+    const d=document.querySelector('.national-world')?.dataset;
+    return d&&!d.mapFlight&&d.mapCameraMoving!=='true'&&(!d.mapGPUReady||d.mapSpritePending==='0');
+   });
+   const data=await page.locator('.national-world').evaluate(async(svg,anchors)=>{
+    const {isLandPoint}=await import('/national-geography.mjs'),scene=svg.querySelector('[data-map-camera-scene]')||svg,inverse=scene.getScreenCTM().inverse();
+    for(const n of scene.querySelectorAll('.node-city[data-city]')){
+     const p=anchors[n.dataset.city];
+     if(!p||p[0]!==+n.dataset.x||p[1]!==+n.dataset.y)throw Error('Misplaced city '+n.dataset.city);
+    }
     const names=[];
     for(const label of svg.querySelectorAll('.map-metropolis:not(.is-marker-hidden):not(.is-label-hidden) .metropolis-label')){
      if(getComputedStyle(label.closest('.map-metropolises')).display==='none')continue;
@@ -47,7 +57,7 @@ try{
      names.push(name);
     }
     for(const label of svg.querySelectorAll('.overview-place-name')){
-     const glyph=label.closest('[data-map-overview-glyph]');
+     const glyph=label.closest('.map-overview-site');
      if(getComputedStyle(glyph).display==='none'||getComputedStyle(label).display==='none')continue;
      const r=label.getBBox(),matrix=label.getScreenCTM(),name=label.textContent;
      for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){
@@ -57,8 +67,8 @@ try{
      names.push(name);
     }
     return {names,clip:svg.querySelector('.national-map-content')?.getAttribute('clip-path'),cities:svg.querySelectorAll('[data-city]').length,distant:+svg.dataset.distantBlend,icons:[...svg.querySelectorAll('[data-map-overview-glyph]')].filter(n=>getComputedStyle(n).display!=='none'&&+n.style.opacity>0).length,models:[...svg.querySelectorAll('.map-city-model')].filter(n=>getComputedStyle(n).display!=='none'&&+n.style.opacity>0).length};
-   });
-   assert.equal(data.cities,76);assert.equal(data.clip,'url(#national-map-extent)');
+   },anchors);
+   assert.ok(data.cities>0&&data.cities<=76);assert.equal(data.clip,'url(#national-map-extent)');
    if(kind==='national'&&name==='desktop')assert.ok(data.names.length>=12,'national map must retain useful city names');
    if(kind==='national'){assert.equal(data.distant,1);assert.equal(data.models,0);assert.ok(data.icons>=6&&data.icons<=42,'national map should contain sparse main cities');}
    if(kind==='national'){
@@ -75,14 +85,32 @@ try{
   await page.locator('.city-command-menu').waitFor();await page.locator('.city-command-menu [data-action="map-object-close"]').click();
   await page.locator('.map-search>summary').click();await page.locator('#national-city-search').selectOption('xuchang');
   if(name==='desktop')await capture('city-menu','城市一级命令');
-  await page.locator('.city-command-menu [data-action="map-city-inspect"]').click();
-  await page.locator('.national-world.map-close .is-town-focused .city-scene').waitFor();
+  await page.locator('.city-command-menu [data-action="map-object-close"]').click();
+  // In a narrow viewport the first click can open the city card over
+  // the second click. Zoom the camera at the actual node instead.
+  const zoom=await page.locator('.node-city[data-city="xuchang"]').evaluate(node=>{
+   const svg=node.ownerSVGElement,box=svg.getBoundingClientRect();
+   const {e:x,f:y}=node.getScreenCTM(),height=+svg.dataset.cameraViewBox.split(' ')[3];
+   const scale=node.querySelector('.map-city-scene').transform.baseVal.consolidate().matrix.a;
+   const target=Math.max(530*scale,640*scale*box.height/box.width);
+   return {x,y,delta:100*Math.log(target/height)/Math.log(1/.88)};
+  });
+  await page.mouse.move(zoom.x,zoom.y);await page.mouse.wheel(0,zoom.delta);
+  await page.locator('.national-world.map-close .is-town-focused[data-city="xuchang"] .city-scene').waitFor({state:'attached'});
   await inspect('city');if(name==='desktop')await capture('city-interior','近看城内建筑与施工');
   const site=page.locator('.is-town-focused .map-city-scene [data-city-building="commerce"] .city-district-hit');
   await site.click();assert.equal(await page.locator('.city-building-card').count(),1);
   if(name==='desktop')await capture('building-detail','建筑等级状态与负责人');
   assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saved);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+  // Detaching restores off-screen nodes to their slots. Check every
+  // saved city here, even if it was culled throughout this camera path.
+  const restored=await page.evaluate(async()=>{
+   const root=document.querySelector('#app');
+   (await import('/art-strategic-map.mjs')).detachStrategicMap(root);
+   return [...root.querySelectorAll('.national-world .node-city[data-city]')].map(n=>[n.dataset.city,[+n.dataset.x,+n.dataset.y]]);
+  });
+  assert.equal(restored.length,76);assert.deepEqual(Object.fromEntries(restored),anchors);
   await page.close();
  }
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,results,errors},null,2));
