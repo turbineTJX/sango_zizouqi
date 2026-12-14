@@ -115,7 +115,6 @@
         "data/design/road-crossings.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/road-link-policy.mjs",
-        "map-camera-preview.mjs",
         "ancient-atlas-terrain.mjs",
         "map-camera-renderer.mjs",
         "map-sprite-cache.mjs",

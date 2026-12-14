@@ -76,7 +76,9 @@ test('army lists follow current surviving and reserve troops throughout an unset
  s.campaign.battles.push({id:'current',armyIds:[army.id],battle:{sides:[{faction:army.faction,units}]}});
  const before=JSON.stringify(s),count=units.length-2,soldiers=units.slice(2).reduce((sum,u)=>sum+u.hp,0);
  assert.equal(row().count,count);assert.equal(row().troops,soldiers);
- assert.ok(mapQuickDirectory(s,{mapQuickKind:'army'}).includes(count+' 队 · '+soldiers+' 人'));
+ const quick=mapQuickDirectory(s,{mapQuickKind:'army'});
+ assert.ok(quick.includes(count+' 队</span>'));
+ assert.ok(quick.includes(soldiers.toLocaleString('zh-CN')+' 人</span>'));
  assert.ok(factionDirectoryMarkup(s,'army').includes('<td class="numeric">'+count+'</td><td class="numeric">'+soldiers+'</td>'));
  assert.equal(JSON.stringify(s),before);
 });

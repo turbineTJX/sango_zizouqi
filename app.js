@@ -1080,7 +1080,8 @@ function renderCityCard(){
 }
 function openMapObjectCard(kind,id,anchor,event,{keepDirectory=false}={}){
  const rect=anchor?.getBoundingClientRect();
- const x=keepDirectory?rect?.left-260:(event?.clientX||rect?.right||innerWidth/2)+12;
+ const directory=keepDirectory&&anchor?.closest('.map-quick-directory');
+ const x=directory?directory.getBoundingClientRect().left-360-12:(event?.clientX||rect?.right||innerWidth/2)+12;
  const y=(event?.clientY||rect?.top||innerHeight/2)+12;
  if(kind==='army')ui.army=id;else ui.city=id;
  ui.strategyTab=kind;ui.mapFocusKey=null;ui.mapPanelOpen=false;ui.mapDirectoryOpen=keepDirectory;
@@ -2476,7 +2477,7 @@ function refreshStaffDisplays(cityId,{panel=false}={}){
   const world=intelligenceWorld(state),city=world.cities.find(c=>c.id===cityId);
   if(!city||!refreshMapStaff(root,world,city))return false;
   if(panel)return true; // The upcoming HUD render updates both lists.
-  patchElement(root.querySelector('.faction-navigation'),factionNavigation(world));
+  patchElement(root.querySelector('.faction-navigation'),factionNavigation(world,ui));
   patchElement(root.querySelector('.map-quick-directory'),mapQuickDirectory(world,ui));
   forgetMarkup(root);return true;
  });

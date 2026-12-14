@@ -43,7 +43,7 @@ try{
  await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
  await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);},raw);
  await page.goto('http://127.0.0.1:4297/#strategy');await page.locator('.strategy-world').waitFor();
- assert.match(await page.locator('.sovereign-resources').innerText(),/各城金/);
+ assert.equal(await page.locator('.sovereign-resources [title="各城金钱合计"] b').innerText(),Math.round(JSON.parse(raw).gold).toLocaleString('zh-CN'));
  assert.match(await page.locator('.city-budget-alerts').innerText(),/许昌/);assert.equal(await page.locator('.city-budget-alerts').isVisible(),true);
  assert.equal(await page.locator('.strategy-world [data-city="xuchang"] .map-city-soldiers text').textContent(),'3,000 / 9,000');
  if(await page.locator('.modal-backdrop').isVisible()){assert.match(await page.locator('.modal-backdrop').innerText(),/钱粮预算不足/);await page.screenshot({path:out+'/report.png'});await page.locator('.modal-backdrop [data-action="close"]').last().click();}

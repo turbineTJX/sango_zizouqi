@@ -4,9 +4,24 @@ import {newCampaign,serializeCampaign,validateCampaign,transferOfficer} from './
 import {assignDomestic,cancelDomestic,DIRECTIONS} from '../domestic.mjs';
 import {cityStaffStatus} from '../domestic-feedback.mjs';
 import {factionDirectoryRows,factionDirectoryMarkup,mapQuickDirectory} from '../faction-directory.mjs';
-import {strategicHUD} from '../strategic-hud.mjs';
+import {factionNavigation,strategicHUD} from '../strategic-hud.mjs';
 import {recordOfficerActivities} from '../officer-activity.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
+
+test('city navigation counts cities, independently of how many officers are available in each',()=>{
+ const s=newCampaign(203,'guandu-200'),ui={mapDirectoryOpen:true,mapQuickKind:'city'};
+ const cities=s.cities.filter(c=>c.owner==='cao'),idle=cities.map(c=>cityStaffStatus(s,c).idle.length);
+ const total=idle.filter(Boolean).length;
+ assert.ok(total>0&&total<cities.length&&total<idle.reduce((n,v)=>n+v,0));
+ const nav=factionNavigation(s,ui);
+ assert.ok(strategicHUD(s,ui).includes(nav));
+ assert.match(nav,/data-kind="city" aria-expanded="true"/);
+ assert.ok(nav.includes(`<b>${total}/${cities.length}</b>`));
+ for(const c of cities)if(cityStaffStatus(s,c).idle.length)c.owner='neutral';
+ const none=factionNavigation(s,ui);
+ assert.doesNotMatch(none,/has-idle/);
+ assert.ok(none.includes(`<b>0/${cities.length-total}</b>`));
+});
 
 test('own city list highlights real idle residents, dims zero-idle cities, sorts actionable cities first and stays read-only',()=>{
  const s=newCampaign(203,'guandu-200'),gray=s.cities.find(c=>c.owner==='cao'&&c.id!=='xuchang'&&cityStaffStatus(s,c).idle.length>0&&cityStaffStatus(s,c).idle.length<=6);

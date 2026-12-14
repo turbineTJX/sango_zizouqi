@@ -74,6 +74,7 @@ if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
 if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
+if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
 if(group==='battle-review')files.push('engine.mjs','scenario-deployment.mjs','stratagem-area.mjs','battle-journal.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','battlefield.mjs','reinforcement-arrival.mjs','battle-experience-view.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
@@ -731,6 +732,19 @@ const groups={
   await page.locator('.environment-texture').waitFor({state:'attached'});
   await page.waitForLoadState('networkidle');
   await shot('battlefield','战前战场与双方部队');await click('show-council');await shot('council','军议设置与底部后备席');
+ },
+ async cityDirectory(){
+  await load();
+  await page.waitForLoadState('networkidle');
+  await page.locator('.national-world [data-map-glyph]').filter({visible:true}).first().waitFor();
+  await shot('map','天下地图与自辖城市');
+  await page.locator('.self-city-navigation').click();
+  const list=page.locator('.map-quick-directory');
+  await list.locator('[data-filter="idle"]').click();
+  await list.locator('[data-action="map-quick-select"][data-id="town-8"]').click();
+  await click('map-object-close');await shot('city-directory','筛选有空闲武将的城市');
+  await list.locator('.roster-disclosure summary').click();
+  await list.getByRole('listitem').first().waitFor();await shot('city-idle-officers','查看本城空闲武将');
  },
  async cityStats(){
   await load();await city();await shot('city-menu','城市现役、预备、伤兵与城防耐久');await click('campaign-info-detail');await shot('city-detail','城市详情中的兵员与城防数量');

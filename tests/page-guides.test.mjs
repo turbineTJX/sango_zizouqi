@@ -88,7 +88,11 @@ test('every guide contains detailed operations, rules, manual close and a catalo
   assert.equal(details.length,g.steps.length,id);
   details.forEach(([,title,body],step)=>{
    const current=guideMarkup(id,step);
-   assert.ok(current.includes('<h3>'+title+'</h3><p id="page-guide-description">'+body+'</p>'),id+' step '+step);
+   // The coach uses a short prompt. Full instructions remain in the expandable guide.
+   assert.ok(current.includes('<h3>'+title+'</h3>'),id+' step '+step);
+   assert.match(current,/<p id="page-guide-description">[^<]+<\/p>/);
+   assert.ok(body.trim()&&current.includes('<li><h4>'+title+'</h4><p>'+body+'</p></li>'));
+   assert.ok(current.includes('data-guide-index="'+step+'"')&&current.includes('data-guide-step="'+step+'"'));
   });
   assert.equal(PAGE_GUIDE_TARGETS[id]?.length,g.steps.length,id+' has live anchors for each step');
   assert.match(html,/role="region"/);assert.doesNotMatch(html,/aria-modal="true"|page-guide-shade/);assert.match(html,/page-guide-advisor/);assert.match(html,/data-guide-action="close"/);

@@ -26,7 +26,7 @@ export function cityHoverMarkup(s,c){
  const staff=cityStaffStatus(s,c),own=c.owner===playerFaction(s);
  return summaryHeader(c.name,c.owner)+summaryTable([
  ['太守',staff.governor?.name||'—'],['兵粮',num(Math.floor(c.grain))],['士兵',num(m.troops)],['预备',num(c.manpower)],['城防',num(gateDurability(c).hp)],
- ...(own?[['任职',staff.filled+'/'+staff.total],['空闲',staff.idle.length]]:[])
+ ...(own?[['内政',staff.filled+'/'+staff.total],['空闲',staff.idle.length+' 人']]:[])
  ]);
 }
 export function armyHoverMarkup(s,a){

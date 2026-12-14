@@ -1,27 +1,27 @@
 {
   "map": {
-    "title": "天下地图与进行按钮",
+    "title": "天下地图与自辖城市",
     "file": "images/player-actions/map.webp",
-    "group": "mapSelection",
+    "group": "cityDirectory",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:23:33.850Z",
-    "sourceHash": "2e6d775f4ee610826d2d831fb0f5ab3345b856ae00551b3c88c215b2a99aca9a"
+    "capturedAt": "2026-12-14T09:41:08.744Z",
+    "sourceHash": "bbcb0e85ad390bd8f8e3c990d2976cf4d6d773bdaf5408b698436030b10b5318"
   },
   "city-menu": {
-    "title": "点选许昌后的城市命令与兵力、城防",
+    "title": "城市现役、预备、伤兵与城防耐久",
     "file": "images/player-actions/city-menu.webp",
-    "group": "mapSelection",
+    "group": "cityStats",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:23:34.403Z",
-    "sourceHash": "2e6d775f4ee610826d2d831fb0f5ab3345b856ae00551b3c88c215b2a99aca9a"
+    "capturedAt": "2026-12-14T09:41:17.313Z",
+    "sourceHash": "222213fbeb706e086467803d8fb8cec881000b96136dc4403df2ee1ea4804e5d"
   },
   "domestic": {
     "title": "城市委任的六个方向与岗位",
@@ -156,16 +156,16 @@
     "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
   },
   "city-directory": {
-    "title": "按空闲人数查找城市",
+    "title": "筛选有空闲武将的城市",
     "file": "images/player-actions/city-directory.webp",
-    "group": "appointments",
+    "group": "cityDirectory",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:19:36.440Z",
-    "sourceHash": "5d56dd51fcd02a3f8f97a13be3032d980564f8c4eaca492f43512412c491f759"
+    "capturedAt": "2026-12-14T09:41:10.149Z",
+    "sourceHash": "bbcb0e85ad390bd8f8e3c990d2976cf4d6d773bdaf5408b698436030b10b5318"
   },
   "journal": {
     "title": "按类别查阅日志",
@@ -2018,14 +2018,14 @@
   "city-detail": {
     "title": "城市详情中的兵员与城防数量",
     "file": "images/player-actions/city-detail.webp",
-    "group": "mapSelection",
+    "group": "cityStats",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:23:34.863Z",
-    "sourceHash": "2e6d775f4ee610826d2d831fb0f5ab3345b856ae00551b3c88c215b2a99aca9a"
+    "capturedAt": "2026-12-14T09:41:17.875Z",
+    "sourceHash": "222213fbeb706e086467803d8fb8cec881000b96136dc4403df2ee1ea4804e5d"
   },
   "domestic-landscape": {
     "title": "手机横屏选择六个委任方向",
@@ -3156,16 +3156,16 @@
     "sourceHash": "82b3c85d5b1ff07ed529eb957ee925f8b0158d26658e24740890d008064598f5"
   },
   "city-idle-officers": {
-    "title": "展开空闲武将名单",
+    "title": "查看本城空闲武将",
     "file": "images/player-actions/city-idle-officers.webp",
-    "group": "appointments",
+    "group": "cityDirectory",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:19:37.019Z",
-    "sourceHash": "5d56dd51fcd02a3f8f97a13be3032d980564f8c4eaca492f43512412c491f759"
+    "capturedAt": "2026-12-14T09:41:10.667Z",
+    "sourceHash": "bbcb0e85ad390bd8f8e3c990d2976cf4d6d773bdaf5408b698436030b10b5318"
   },
   "diplomacy-waiting": {
     "title": "我方已批准，等待对方答复",

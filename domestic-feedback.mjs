@@ -47,11 +47,13 @@ export function cityStaffStatus(s,c){
 }
 export function cityStaffBadge(s,c){
  if(c.owner!==playerFaction(s))return '';
- const x=cityStaffStatus(s,c),label=`内政 ${x.filled}/${x.total} · 空闲 ${x.idle.length}`;
- return `<g class="map-staff-status ${x.idle.length?'has-idle':''}" aria-label="${label}"><title>${esc(staffSummary(s,c))}</title><rect x="-39" y="43" width="78" height="14" rx="3"/><g transform="translate(-34 45) scale(.5)" fill="none" stroke="#e5d2a0" stroke-width="1.6"><path d="${METRIC_ICONS.staff}"/></g><text x="-13" y="53">${x.filled}/${x.total}</text><g transform="translate(6 45) scale(.5)" fill="none" stroke="#f6cd79" stroke-width="1.6"><path d="${METRIC_ICONS.idle}"/></g><text x="27" y="53">${x.idle.length}</text></g>`;
+ const x=cityStaffStatus(s,c),label=`内政分工 ${x.filled}/${x.total}，空闲武将 ${x.idle.length} 人`;
+ return `<g class="map-staff-status ${x.idle.length?'has-idle':''}" aria-label="${label}"><title>${esc(staffSummary(s,c,x))}</title><rect x="-39" y="43" width="78" height="14" rx="3"/><g transform="translate(-34 45) scale(.5)" fill="none" stroke="#e5d2a0" stroke-width="1.6"><path d="${METRIC_ICONS.staff}"/></g><text x="-13" y="53">${x.filled}/${x.total}</text><g transform="translate(6 45) scale(.5)" fill="none" stroke="#f6cd79" stroke-width="1.6"><path d="${METRIC_ICONS.idle}"/></g><text x="27" y="53">${x.idle.length}</text></g>`;
 }
-export function staffSummary(s,c){const x=cityStaffStatus(s,c);return `太守：${x.governor?.name||'未任命'}；内政 ${x.filled}/${x.total}，${x.working} 人办理中；${x.missing.length?'缺任：'+x.missing.join('、'):'六方向已齐备'}；空闲 ${x.idle.length} 人`;}
-export function staffSummaryMarkup(s,c){if(c.owner!==playerFaction(s))return '';const x=cityStaffStatus(s,c);return `<p class="city-staff-summary">太守：${esc(x.governor?.name||'未任命')} · 办理中 ${x.working} 人 · 空闲 ${x.idle.length} 人</p>`;}
+export function staffSummary(s,c,x=cityStaffStatus(s,c)){
+ return [`太守　${x.governor?.name||'未任命'}`,`内政分工　${x.filled}/${x.total}`,x.missing.length?'缺少负责人　'+x.missing.join('、'):'各项内政均有负责人',`办事中　${x.working} 人`,`空闲武将　${x.idle.length} 人`].join('\n');
+}
+export function staffSummaryMarkup(s,c){if(c.owner!==playerFaction(s))return '';const x=cityStaffStatus(s,c);return `<p class="city-staff-summary"><span>太守 ${esc(x.governor?.name||'未任命')}</span><span>办事中 ${x.working} 人</span><span>空闲 ${x.idle.length} 人</span></p>`;}
 export function importantDomesticEvent(phase,key,result={}){
  return importantActivityNode({category:'domestic',phase,key,result});
 }
