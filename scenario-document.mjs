@@ -1,6 +1,6 @@
 import {NATIONAL_SCENARIOS,NATIONAL_FACTIONS,nationalScenario,nationalWorld,nationalRoster,nationalPersonnel,scenarioOfficerEligible} from './national-scenarios.mjs';
 import {OFFICER_BY_ID,currentOfficerLibrary,officerLibraryCatalog} from './officer-catalog.mjs';
-import {validateOfficerLibrary,emptyOfficerLibrary} from './officer-library-data.mjs';
+import {validateOfficerSnapshot,emptyOfficerLibrary} from './officer-library-data.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
@@ -11,6 +11,17 @@ import {MERIT_RULES} from './data/design/progression.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
 import {isMainCity} from './city-classification.mjs';
 import {validScenarioDate,scenarioDateNumber,scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
+
+// SP11 city index -> a unique site on the game's Han map. The province and
+// roads stay with the destination. The 42 source cities all count as cities.
+export const S11_SEATS=Object.freeze((
+ '襄平 柳城 蓟 南皮 中山 晋阳 邺 临淄 彭城 谯 寿春 陈留 成乐 许昌 汝南 番禺 宛 长安 绥方 安定 陇西 武威 '+
+ '建业 吴 京口 庐江 武昌 平阳 广陵 襄阳 江陵 长沙 豫章 洛阳 临川 永安 汉中 梓潼 江州 成都 侯官 会稽'
+).split(' '));
+export function scenarioTown(document,town){
+ if(document?.mapVariant!=='s11-sp11'||town?.citySize!=='small'||!S11_SEATS.includes(town.name))return town;
+ return {...town,citySize:'large',subtitle:town.province+' · 主城'};
+}
 
 export const newScenarioId=()=> 'scenario:'+crypto.randomUUID();
 export const newScenarioForceId=()=> 'user-force-'+crypto.randomUUID();
@@ -28,9 +39,9 @@ export function scenarioColor(value){
  const m=String(value).match(/^hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)$/);if(!m)return '#667743';
  const h=Number(m[1])/30,s=Number(m[2])/100,l=Number(m[3])/100,a=s*Math.min(l,1-l),part=n=>{const k=(n+h)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');};return '#'+part(0)+part(8)+part(4);
 }
-export function scenarioLocalBuildingLimit(c,key){
+export function scenarioLocalBuildingLimit(c,key,document){
  const p=ECONOMY_RULES.development,b=BUILDING_DESIGNS[key];
- const limit=p.economicBuildings.includes(key)?p.localLevels[p.richCities.includes(c.id)?'rich':towns.find(t=>t.id===c.id)?.citySize==='small'?'small':'large']:p.localLevels.infrastructure;
+ const limit=p.economicBuildings.includes(key)?p.localLevels[p.richCities.includes(c.id)?'rich':scenarioTown(document,towns.find(t=>t.id===c.id))?.citySize==='small'?'small':'large']:p.localLevels.infrastructure;
  return b.maximumLevel?Math.min(b.maximumLevel,limit):limit;
 }
 export function scenarioTechnologyAllowed(cityId,id){
@@ -60,14 +71,14 @@ export function scenarioDocumentErrors(d){
  for(const c of d.cities){
   for(const key of ['gold','grain','manpower'])if(c[key]!==undefined&&!integer(c[key],0,10000000))errors.push('城市资源须为0～10000000的整数');
   if(c.order!==undefined&&!integer(c.order,0,100))errors.push('治安须为0～100');
-  for(const [key,n]of Object.entries(c.buildings||{}))if(!integer(n,0,scenarioLocalBuildingLimit(c,key)))errors.push(towns.find(t=>t.id===c.id).name+'的'+BUILDING_DESIGNS[key].name+'等级超出本城上限');
+  for(const [key,n]of Object.entries(c.buildings||{}))if(!integer(n,0,scenarioLocalBuildingLimit(c,key,d)))errors.push(towns.find(t=>t.id===c.id).name+'的'+BUILDING_DESIGNS[key].name+'等级超出本城上限');
   for(const id of c.techs||[])if(!scenarioTechnologyAllowed(c.id,id)||!SCENARIO_TECHS[id].prerequisites.every(p=>c.techs.includes(p)))errors.push(towns.find(t=>t.id===c.id).name+'的科技资质或前置不满足');
   if(c.wallIntegrity!==undefined&&!integer(c.wallIntegrity,0,100))errors.push('城防完好率须为0～100');
  }
  for(const f of d.forces){
   const leader=d.officers.find(o=>o.id===f.leaderId&&o.faction===f.id&&o.state==='serving');
   if(!text(f.name,20)||!/^#[0-9a-f]{6}$/i.test(f.color))errors.push('势力名称或旗色无效');
-  if(!d.cities.some(c=>c.owner===f.id&&isMainCity(towns.find(t=>t.id===c.id))))errors.push(f.name+'没有主城，开局势力必须至少占有一座主城');
+  if(!d.cities.some(c=>c.owner===f.id&&isMainCity(scenarioTown(d,towns.find(t=>t.id===c.id)))))errors.push(f.name+'没有主城，开局势力必须至少占有一座主城');
   if(!leader||leader.cityId!==f.capitalId||scenarioDateDay(d,leader.debutDate)>scenarioStartDay(d))errors.push('请将'+f.name+'君主安排在本城并于开局前登场');
   if(cities.get(f.capitalId)?.owner!==f.id)errors.push(f.name+'的本城归属不符');
  }
@@ -102,7 +113,7 @@ export function validateScenarioDocument(input,{playable=true}={}){
  fail(NATIONAL_SCENARIOS.some(s=>s.id===sourceScenario),'来源剧本无效');
  fail(typeof name==='string'&&name.length<=50&&!/[<>\x00-\x1f]/.test(name)&&typeof description==='string'&&description.length<=500&&!/[<>\x00-\x08]/.test(description),'名称限50字，说明限500字');
  fail([year,month,day,level].every(Number.isFinite)&&['historical','fictional'].includes(kind),'年代或人物范围无效');
- const library=validateOfficerLibrary(officerLibrary),people=new Map(officerLibraryCatalog(library).map(u=>[u.id,u]));
+ const library=validateOfficerSnapshot(officerLibrary),people=new Map(officerLibraryCatalog(library).map(u=>[u.id,u]));
  fail(Array.isArray(factions)&&factions.length<=64&&new Set(factions).size===factions.length&&factions.every(f=>typeof f==='string'&&f!=='neutral'&&/^[a-z][a-z0-9-]{0,90}$/.test(f)),'势力列表无效');
  fail(Array.isArray(forces)&&forces.length===factions.length&&new Set(forces.map(f=>f?.id)).size===forces.length,'势力定义不完整或重复');
  for(const f of forces)fail(f&&factions.includes(f.id)&&typeof f.name==='string'&&f.name.length<=20&&!/[<>\x00-\x1f]/.test(f.name)&&typeof f.color==='string'&&people.has(f.leaderId)&&towns.some(c=>c.id===f.capitalId),'势力君主或本城无效');
@@ -126,6 +137,10 @@ export function validateScenarioDocument(input,{playable=true}={}){
  fail(Array.isArray(diplomacy)&&diplomacy.length<=2016,'外交配置无效');
  const pairs=new Set();for(const r of diplomacy){const key=[r.a,r.b].sort().join(':');fail(factions.includes(r.a)&&factions.includes(r.b)&&r.a!==r.b&&!pairs.has(key)&&['war','peace','nonaggression','alliance'].includes(r.state)&&[r.relation,r.days].every(Number.isFinite),'外交对象、状态或重复关系无效');pairs.add(key);}
  const d={format:'sango-scenario',version:2,id,sourceScenario,name:name.trim(),description,year,month,day,kind,level,officerLibrary:library,factions:[...factions],forces:forces.map(({id,name,color,leaderId,capitalId})=>({id,name,color,leaderId,capitalId})),cities:cities.map(c=>({id:c.id,owner:c.owner,...Object.fromEntries(['gold','grain','manpower','order','wallIntegrity','buildings','techs'].filter(k=>c[k]!==undefined).map(k=>[k,structuredClone(c[k])]))})),officers:officers.map(o=>Object.fromEntries(['id','state','faction','cityId','level','merit','loyalty','troops','wounded','type','role','debutDate','freeDate','captor'].filter(k=>o[k]!==undefined).map(k=>[k,structuredClone(o[k])]))),diplomacy:diplomacy.map(({a,b,state,relation,days})=>({a,b,state,relation,days}))};
+ if(input.mapVariant!==undefined){
+  fail(input.mapVariant==='s11-sp11'&&library.officers.some(o=>o.id.startsWith('s11-')),'剧本地图与人物库不匹配');
+  d.mapVariant=input.mapVariant;
+ }
  if(playable){const errors=scenarioDocumentErrors(d);fail(!errors.length,errors.slice(0,6).join('；'));}
  return d;
 }

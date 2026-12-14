@@ -1,5 +1,5 @@
 import {sortRows} from './list-sort.mjs';
-import {emptyOfficerLibrary,validateOfficerLibrary,customOfficerId} from './officer-library-data.mjs';
+import {emptyOfficerLibrary,validateOfficerSnapshot,customOfficerId,s11OfficerId} from './officer-library-data.mjs';
 import {OFFICER_SOURCE} from './data/officers.mjs';
 import {OFFICER_PROFILE_OVERRIDES} from './data/officer-profile-overrides.mjs';
 import {FAMOUS_OFFICERS} from './famous-officers.mjs';
@@ -24,11 +24,11 @@ let activeLibrary=emptyOfficerLibrary(),activeKey=JSON.stringify(activeLibrary);
 export let officerCatalogRevision=0;
 export const currentOfficerLibrary=()=>structuredClone(activeLibrary);
 export function officerLibraryCatalog(input){
- const library=validateOfficerLibrary(input),edits=new Map(library.officers.map(u=>[u.id,u]));
+ const library=validateOfficerSnapshot(input),edits=new Map(library.officers.map(u=>[u.id,u]));
  const rows=BASE_OFFICER_CATALOG.map(base=>{const edit=edits.get(base.id);return edit?{...base,...structuredClone(edit),aliases:[...new Set([...base.aliases,base.name,edit.name])]}:base;});
- for(const edit of library.officers.filter(u=>customOfficerId(u.id))){
+ for(const edit of library.officers.filter(u=>customOfficerId(u.id)||s11OfficerId(u.id))){
   let hash=0;for(const c of edit.id)hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
-  rows.push({...structuredClone(edit),sourceKind:'custom',sourceId:hash,aliases:[edit.name],relations:emptyRelations(),formation:edit.type==='archer'?'back':'front',skills:[],skill:'',trait:'',profileSource:{description:1,yearAvailable:(edit.birthYear??170)+16,loyalty:100}});
+  rows.push({relations:emptyRelations(),...structuredClone(edit),sourceKind:'custom',sourceId:hash,aliases:[edit.name],formation:edit.type==='archer'?'back':'front',skills:[],skill:'',trait:'',profileSource:{description:1,yearAvailable:(edit.birthYear??170)+16,loyalty:100}});
  }
  return rows;
 }
@@ -36,7 +36,7 @@ export function officerLibraryCatalog(input){
 // never read from browser storage by the deterministic simulation.
 export function activateOfficerLibrary(input=emptyOfficerLibrary()){
  const key=JSON.stringify(input);if(key===activeKey)return;
- const library=validateOfficerLibrary(input),rows=officerLibraryCatalog(library);
+ const library=validateOfficerSnapshot(input),rows=officerLibraryCatalog(library);
  OFFICER_CATALOG.splice(0,OFFICER_CATALOG.length,...rows);
  for(const id of Object.keys(OFFICER_BY_ID))delete OFFICER_BY_ID[id];
  for(const row of rows)OFFICER_BY_ID[row.id]=row;

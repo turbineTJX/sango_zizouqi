@@ -10,7 +10,10 @@ import {geographyLabels} from './national-geography.mjs';
 import {citySizeName,cityMarkerShape} from './city-classification.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sizeLabel=c=>c.citySize==='small'?'小城':citySizeName(c);
-const cityCounts=(()=>{const cities=nationalWorld(NATIONAL_SCENARIOS[0].id).cities;return {large:cities.filter(c=>c.citySize==='large').length,small:cities.filter(c=>c.citySize==='small').length};})();
+function scenarioCounts(world){
+ const large=world.cities.filter(c=>c.citySize==='large').length;
+ return `<dl class="scenario-counts"><div><dt>大城</dt><dd>${large}</dd></div><div><dt>小城</dt><dd>${world.cities.length-large}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl>`;
+}
 const leader=f=>OFFICER_BY_ID[NATIONAL_FACTIONS[f].leaderId]||Object.values(OFFICER_BY_ID).find(u=>u.sourceId===NATIONAL_FACTIONS[f].leaderSourceId)||Object.values(OFFICER_BY_ID).find(u=>u.name===NATIONAL_FACTIONS[f].name);
 function map(spec,selected,w=nationalWorld(spec.id)){
  // Labels extend east. Draw eastern markers last so nearby names cannot intercept a city click.
@@ -50,7 +53,9 @@ export function bindScenarioPreviews(root,decorate){
   const spec=nationalScenario(row.dataset.scenario);
   if(!spec)return;
   const render=()=>{
-   figure.querySelector('.selection-map').outerHTML=map(spec);
+   const world=nationalWorld(spec.id);
+   figure.querySelector('.selection-map').outerHTML=map(spec,undefined,world);
+   figure.querySelector('.scenario-counts').outerHTML=scenarioCounts(world);
    figure.querySelector('.scenario-portraits').outerHTML=portraits(spec);
    decorate?.(figure);
   };
@@ -67,15 +72,16 @@ function nationalLobbyInCatalog(resume,draft={},customDocuments=[]){
  const scenarios=[...NATIONAL_SCENARIOS,...customDocuments.map(d=>nationalScenario(registerCustomScenario(d)))];
  const spec=nationalScenario(draft.scenarioId)||NATIONAL_SCENARIOS[0],forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
  const nav=`<header class="selection-header"><h1>${forceStep?(draft.allAI?'选择视角':'选择势力'):'选择剧本'}</h1>${forceStep?`<span>${spec.year} 年 · ${esc(spec.name)}</span>`:''}<button class="text-button" data-action="${forceStep?'national-back':'lobby'}">${forceStep?'返回剧本':'返回'}</button>${!forceStep?'<button class="button secondary" data-action="scenario-editor">剧本编辑器</button>':''}</header>`;
+ const world=nationalWorld(spec.id);
  if(!forceStep)return `<main class="campaign-lobby national-lobby selection-screen">${nav}
   <section class="scenario-stage"><div class="scenario-scroll">
    ${scenarios.map(s=>`<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"><span>${s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编'}</span><strong>${s.year} 年　${esc(s.name)}</strong></button>`).join('')}
    ${resume?`<button class="scenario-continue" data-action="continue-national">${resume.allAI?'继续观战':'继续游戏'} · ${esc(nationalScenario(resume.scenarioId)?.name)}<small>${esc(NATIONAL_FACTIONS[resume.playerFaction]?.name)} · 第 ${resume.day} 天</small></button>`:''}
-  </div><div class="scenario-landscape" data-scenario-preview="${esc(spec.id)}">${map(spec)}${portraits(spec)}
-   <aside><dl class="scenario-counts"><div><dt>大城</dt><dd>${cityCounts.large}</dd></div><div><dt>小城</dt><dd>${cityCounts.small}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl></aside>
+  </div><div class="scenario-landscape" data-scenario-preview="${esc(spec.id)}">${map(spec,undefined,world)}${portraits(spec)}
+   <aside>${scenarioCounts(world)}</aside>
   </div></section>${footer}</main>`;
  const observer=!!draft.allAI;
- const world=nationalWorld(spec.id),f=selected&&NATIONAL_FACTIONS[selected];
+ const f=selected&&NATIONAL_FACTIONS[selected];
  let force;
  if(selected)try{force=openingForce(spec,selected,world);}catch{ /* The edited roster may be invalid for this year. */ }
  return `<main class="campaign-lobby national-lobby selection-screen">${nav}

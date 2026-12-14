@@ -4690,7 +4690,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "6d1af0fbb046f13fb02294f03e4e4b6c7e0e20eba02e4ad68fa2e7c20b5840d4": {
+    "1fcf0565052371b967956ede594d7fc8e98278c07bf1dc5cd4fd80ef5a4f93b2": {
       "ability-cues.mjs": "37cf456f617a9035b3600e6e8419871a332fcf76b451cb5b7a160a86561d4e0b",
       "ability-reference.mjs": "3f0fc5923b843aae3ccb9e775107e6dee473249fbc2d79b6ead1c1d7a9f87ba1",
       "activity-nodes.mjs": "d7b205d737e8b66a426605daced0210d1f19bfe415222a8cad3043510524bc57",
@@ -5010,20 +5010,20 @@
       "music-director.mjs": "c1fb35f0b494efdd4bc0b2e49c70d20b844a196ac26cea6645acf0974ef9ea46",
       "music-themes.mjs": "6cdf9919523b9cf8a11e25ae3cd1eaffb0aa72ea74391f8b5d982d2b7e7cbee0",
       "national-geography.mjs": "8b49d080386855555c4401c5d4c69fc2d4a7331c04b7570a01a28f460d531033",
-      "national-lobby.mjs": "3674b7d3c4d2a00b7b0010882b0d28ddb29023b34c3aefe70d5d3db6ed5efcc2",
+      "national-lobby.mjs": "bf2300267d19c364745e0b584ae2c95602de55177e13a5b0bb248fb4d7402040",
       "national-map-view.mjs": "c44ce8cfe036fc0fdf6a6a3dd44dc0e9919a4fe9b96a0a0bbb8b04e86213aeaf",
-      "national-scenarios.mjs": "0b49ffa3f76e110ebea0fbebdebf7d7b87d67ee9194c39c05999157fc9d01826",
+      "national-scenarios.mjs": "70abb6a970e5741c4e22e8970feb33cc97d12c29d5c990c83416e9d6230fb767",
       "native-model-batches.mjs": "ff7274b3e01be6613ddf1c46681bfa497f2ea2200542134d36da2d58a969fa86",
       "number-rules.mjs": "711eaccfe98d10a39dc54f59e8bf57e06b8dcca6835fc0ac42fe2330d8df9d49",
       "officer-activity-view.mjs": "069b3aa5bc6b098389e950966d49a07aafa4931fee335ad72f01dd01f68cd856",
       "officer-activity.mjs": "4eb3cdb0b5b38c220aba16f709a5cb1be0b2cd8b87e539ca69344d02e62112a3",
       "officer-art-scenes.mjs": "3e0f4ed9e9e87bf0c57d29b2a86c857413e3f242df670e577592cb9a0c5cf03a",
-      "officer-catalog.mjs": "1fee99bda4778b2a03a27b3d4a59a3770ba3bff4ab7f86d516417a4b066553f0",
+      "officer-catalog.mjs": "d0c9b614aadf782a7c61b96e43b58e216f9ae8745a6ccca70b070de5f5e468e7",
       "officer-character-voices.mjs": "1ffa9894eeeee4a6af700f315586676ded4759c94109b9c8707f2a26309c95a3",
       "officer-editor.css": "2660030f661e216da3240135a218a2250fe1cea812eaf5ae288755b7c2de3054",
       "officer-editor.mjs": "64854de0f088ca86861f69b6ca2a37a6b1032958426438bef500eac9c27d12d8",
       "officer-fates.mjs": "0f07374e61a5dc7e1aab9f1c0ecf89a3ee03315e80fc6f049bb57b4d84d4cff1",
-      "officer-library-data.mjs": "fa67e196de1db366a0ca97522eb6985aa868390eab975c0178fd29a3231e171f",
+      "officer-library-data.mjs": "e12e022e6c56be784aa20171f75cdecf9e6bd04d3c5a8636550f62e1f81a8c7f",
       "officer-library.mjs": "0a0a210f900e29e89b03596e56c07fc69ba0a6eea739515c85a4415181bfb38b",
       "officer-missions.mjs": "19f9b968bad6d818931f72437ce5b72f3de9e2996b49858a29e27b3a68b6fb66",
       "officer-recommendation.mjs": "c4b2581d9206033f93aedcdb1a737756b126fff81392eac06b8efb4697e9421f",
@@ -5074,8 +5074,8 @@
       "scenario-catalog.mjs": "ec7f8f7759d09df1e47f064c9bca66412f33b719f60478da8adce7d364ffd753",
       "scenario-date.mjs": "7d3c49d7469ff1e5ac889141185caef01d49cc38806dfa75a4279f37e14f044f",
       "scenario-deployment.mjs": "6aa705e3d7672cf7e90ed06ca20197f2c7190cd5605a23dbef7f6f0abceecff5",
-      "scenario-document.mjs": "290ec80c3c328c8f15c4cfd25de23953f01ad54b6ead0c43eaa3d110824d1a55",
-      "scenario-editor-panels.mjs": "2433eae662c5d1fcd7c5755d20ee09e26c1a098182abf5f0f9175b2796a0c16a",
+      "scenario-document.mjs": "7170b11beb8fc78cb47f2e4bd1115af9226e1bc227b69089cc3733deef8314f9",
+      "scenario-editor-panels.mjs": "9d2e16627db73c84f996e449a5dc9533bde5ee88f5805c55cfd37de83594a34c",
       "scenario-editor.css": "71b279a0fba5a040d3f5f8e43867c5c4d11dc114902f11e8b6782675c88852da",
       "scenario-editor.mjs": "d124b191b4050271129e735174bd64ea605ccad74c05983d30434015553e6296",
       "scenario-library.mjs": "ef01e24e3b9026e0eacc62141f9899ef2bb8234bb8570506cf8bfb280b3bf310",
@@ -5285,20 +5285,20 @@
       "screenshots": "recaptured"
     },
     "action-1": {
-      "revision": "6d1af0fbb046f13fb02294f03e4e4b6c7e0e20eba02e4ad68fa2e7c20b5840d4",
+      "revision": "1fcf0565052371b967956ede594d7fc8e98278c07bf1dc5cd4fd80ef5a4f93b2",
       "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
       "contentHash": "1a6892bb8bb622e43f03a78e506e3dfe4d107e11cef10f573f3f929c5455c86c",
-      "reviewedAt": "2026-12-14T09:42:54.750Z",
-      "note": "已核对官渡开局城市 8/17、信息卡、城市详情、筛选有闲将、展开名单以及委任后的计数更新。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-14T13:32:16.892Z",
+      "note": "核对了城市信息卡、详情、城市查找和有闲将筛选步骤及配图。按快照查剧本武将，选剧本时重算大小城数，均不改变城内人员空闲标准和城市指令操作。",
+      "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "6d1af0fbb046f13fb02294f03e4e4b6c7e0e20eba02e4ad68fa2e7c20b5840d4",
+      "revision": "1fcf0565052371b967956ede594d7fc8e98278c07bf1dc5cd4fd80ef5a4f93b2",
       "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
       "contentHash": "806e5ec9b1f7782dd77434055f4e4d79eca6b1914bbee18bc3122c59213f2af7",
-      "reviewedAt": "2026-12-14T09:42:54.750Z",
-      "note": "已核对官渡开局城市 8/17、信息卡、城市详情、筛选有闲将、展开名单以及委任后的计数更新。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-14T13:32:16.892Z",
+      "note": "核对了城市信息卡、详情、城市查找和有闲将筛选步骤及配图。按快照查剧本武将，选剧本时重算大小城数，均不改变城内人员空闲标准和城市指令操作。",
+      "screenshots": "unchanged"
     },
     "action-3": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",
@@ -6085,28 +6085,28 @@
       "screenshots": "recaptured"
     },
     "action-108": {
-      "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",
-      "bindingHash": "33d8332ce9b30b6bb68eb8c5359fcbd3162c586d913810845724f3c7778a40d0",
+      "revision": "1fcf0565052371b967956ede594d7fc8e98278c07bf1dc5cd4fd80ef5a4f93b2",
+      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
       "contentHash": "996003452745d60a1168b455b48d37535ade0471078580b1a990af9401463f9c",
-      "reviewedAt": "2026-12-02T01:25:35.689Z",
-      "note": "已将本轮对应行动的实拍与现有插图逐项对照，保留与实际入口和操作一致的画面。关联代码或手册文字变化已结合专项实机核查。",
+      "reviewedAt": "2026-12-14T13:31:16.465Z",
+      "note": "已核对编辑武将、剧本配置与交换步骤和配图。SP11 从原导入入口读 JSON，开局采用独立人物快照，选剧本时大小城数量跟随各自地图。本机武将库、导入保存与表单操作不变。",
       "screenshots": "unchanged"
     },
     "action-109": {
-      "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",
-      "bindingHash": "33d8332ce9b30b6bb68eb8c5359fcbd3162c586d913810845724f3c7778a40d0",
+      "revision": "1fcf0565052371b967956ede594d7fc8e98278c07bf1dc5cd4fd80ef5a4f93b2",
+      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
       "contentHash": "44aa508f4c2e2e70f303efd64271cd2a4303c2a4d3bd6866895cfdef49447055",
-      "reviewedAt": "2026-12-02T01:25:35.689Z",
-      "note": "已将本轮对应行动的实拍与现有插图逐项对照，保留与实际入口和操作一致的画面。关联代码或手册文字变化已结合专项实机核查。",
+      "reviewedAt": "2026-12-14T13:31:16.465Z",
+      "note": "已核对编辑武将、剧本配置与交换步骤和配图。SP11 从原导入入口读 JSON，开局采用独立人物快照，选剧本时大小城数量跟随各自地图。本机武将库、导入保存与表单操作不变。",
       "screenshots": "unchanged"
     },
     "action-111": {
-      "revision": "c196a5a3aae0549be030d0769c3d7de64bc253b4464d39f8b38d22cb0c2c7710",
-      "bindingHash": "ecf285f85fccf287ce3188e12bec6bf12557e8aeeed0d4ceb153062f590e343e",
+      "revision": "1fcf0565052371b967956ede594d7fc8e98278c07bf1dc5cd4fd80ef5a4f93b2",
+      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
       "contentHash": "15439fcdf90227b571cff7fccf7f198359dabf298f8ebe546a4cf88f902498b2",
-      "reviewedAt": "2026-12-13T10:24:02.595Z",
-      "note": "已核对开局与观战、地图空闲人员展开、太守审批与优先级、编辑器、宝物、战前确认与重试、战场指引、奏报、结局及存档设置的操作步骤和实机截图。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-14T13:31:16.465Z",
+      "note": "已核对编辑武将、剧本配置与交换步骤和配图。SP11 从原导入入口读 JSON，开局采用独立人物快照，选剧本时大小城数量跟随各自地图。本机武将库、导入保存与表单操作不变。",
+      "screenshots": "unchanged"
     },
     "action-112": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",

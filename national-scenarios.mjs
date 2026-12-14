@@ -9,7 +9,7 @@ import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 const NATIONAL_MAP={...MAP_SOURCE,cities:CITY_DESIGNS,roads:NATIONAL_ROAD_DESIGNS};
 export const NATIONAL_MAP_COUNTS=Object.fromEntries(['city','gate','port'].map(kind=>[kind,CITY_DESIGNS.filter(c=>c.kind===kind).length]));
 import {OFFICER_CATALOG} from './officer-catalog.mjs';
-import {validateScenarioDocument,scenarioRuntimeId,scenarioPeople} from './scenario-document.mjs';
+import {validateScenarioDocument,scenarioRuntimeId,scenarioPeople,scenarioTown} from './scenario-document.mjs';
 import {attachFactionTable,registerRuntimeFaction} from './faction-registry.mjs';
 import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
@@ -99,7 +99,11 @@ export function scenarioCityOwners(spec){
 }
 export function nationalWorld(id){
  if(auditScenarios.has(id))return structuredClone(auditScenarios.get(id).world);
- if(customScenarios.has(id)){const spec=customScenarios.get(id),d=spec.customDocument,w=nationalWorld(d.sourceScenario),owners=new Map(d.cities.map(c=>[c.id,c.owner]));for(const c of w.cities)c.owner=spec.factionMap[owners.get(c.id)]||'neutral';return w;}
+ if(customScenarios.has(id)){
+  const spec=customScenarios.get(id),d=spec.customDocument,w=nationalWorld(d.sourceScenario),owners=new Map(d.cities.map(c=>[c.id,c.owner]));
+  w.cities=w.cities.map(c=>({...scenarioTown(d,c),owner:spec.factionMap[owners.get(c.id)]||'neutral'}));
+  return w;
+ }
  if(!nationalScenario(id))throw new Error('未知天下剧本');
  const cities=NATIONAL_MAP.cities.map(c=>({...c,water:c.kind==='port'||[9,11,23,24,25,26,27,28,30,31,32,33,34,35,36,39].includes(c.sourceId),garrison:0}));
  const owners=scenarioCityOwners(nationalScenario(id)),allowed=nationalScenario(id).factions;

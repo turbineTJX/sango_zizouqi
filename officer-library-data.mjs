@@ -31,10 +31,14 @@ export function newOfficerDocument(id){
  return {id,name:'新武将',courtesy:'',leadership:50,force:50,intellect:50,politics:50,charm:50,personality:2,righteousness:3,compatibility:75,sex:0,birthYear:170,deathYear:250,type:'spear',aptitudes:{spear:1,halberd:1,cavalry:1,archer:1},biography:''};
 }
 export function validateOfficerDocument(value){
- if(!value||typeof value!=='object'||Array.isArray(value)||!Object.hasOwn(OFFICER_DESIGNS,value.id)&&!customOfficerId(value.id))fail('武将编号无效');
+ return validateRecord(value,false);
+}
+export const s11OfficerId=id=>typeof id==='string'&&/^s11-(?:[0-7]\d{2}|8[0-4]\d)$/.test(id);
+function validateRecord(value,imported){
+ if(!value||typeof value!=='object'||Array.isArray(value)||!(imported?s11OfficerId(value.id):Object.hasOwn(OFFICER_DESIGNS,value.id)||customOfficerId(value.id)))fail('武将编号无效');
  if(Object.keys(value).some(k=>k!=='id'&&k!=='randomProfile'&&!OFFICER_EDIT_FIELDS.includes(k)))fail('武将含有不支持的字段');
  const d={id:value.id,name:text(value.name,20,'姓名',true),courtesy:text(value.courtesy,20,'字')};
- for(const [k,label]of OFFICER_STATS)d[k]=integer(value[k],0,100,label);
+ for(const [k,label]of OFFICER_STATS)d[k]=integer(value[k],0,imported?120:100,label);
  for(const [k,max,label]of [['personality',4,'性格'],['righteousness',5,'义理'],['compatibility',149,'相性'],['sex',1,'性别'],['birthYear',999,'出生年'],['deathYear',999,'死亡年']])d[k]=integer(value[k],0,max,label,true);
  if(d.birthYear!==null&&d.deathYear!==null&&d.deathYear<=d.birthYear)fail('死亡年须晚于出生年');
  if(!OFFICER_FAMILIES.some(([k])=>k===value.type))fail('常用兵种无效');d.type=value.type;
@@ -57,6 +61,28 @@ export function validateOfficerLibrary(value){
  if(new Set(officers.map(o=>o.id)).size!==officers.length)fail('武将编号重复');
  if(remainingOfficerSlots(officers)<0)fail('自建武将最多 '+CUSTOM_OFFICER_LIMIT+' 人');
  return {...emptyOfficerLibrary(),officers};
+}
+// Only a scenario or a running world's snapshot can contain S11 slots.
+// The local editor still enforces the ordinary 256-person limit and 100-point scale.
+export function validateOfficerSnapshot(value){
+ if(!Array.isArray(value?.officers)||!value.officers.some(o=>s11OfficerId(o?.id)))return validateOfficerLibrary(value);
+ if(value.officers.length>maxRecords+850)fail('剧本武将过多');
+ const local=validateOfficerLibrary({...value,officers:value.officers.filter(o=>!s11OfficerId(o?.id))});
+ const rows=value.officers.filter(o=>s11OfficerId(o?.id)),ids=new Set(rows.map(o=>o.id));
+ if(ids.size!==rows.length)fail('剧本武将编号重复');
+ for(const {relations,...input} of rows){
+  const d=validateRecord(input,true);
+  const valid=id=>ids.has(id)&&id!==d.id;
+  if(!relations||![relations.fatherId,relations.motherId].every(id=>id===null||valid(id)))fail('剧本亲属无效');
+  d.relations={fatherId:relations.fatherId,motherId:relations.motherId};
+  for(const key of ['spouseIds','swornSiblingIds','likedIds','dislikedIds']){
+   const list=relations[key];
+   if(!Array.isArray(list)||list.length>5||!list.every(valid)||new Set(list).size!==list.length)fail('剧本人物关系无效');
+   d.relations[key]=[...list];
+  }
+  local.officers.push(d);
+ }
+ return local;
 }
 export function mergeOfficerLibrary(library,incoming){
  const current=validateOfficerLibrary(library),pack=validateOfficerLibrary(incoming),byId=new Map(current.officers.map(o=>[o.id,o]));
