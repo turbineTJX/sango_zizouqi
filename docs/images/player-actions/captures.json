@@ -854,38 +854,38 @@
   "lobby": {
     "title": "游戏主菜单",
     "file": "images/player-actions/lobby.webp",
-    "group": "briefing",
+    "group": "selection",
     "sample": "官渡风云开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:03:01.627Z",
-    "sourceHash": "52b71ca1b6c7f6ef5392f2c5ba8c47f2b41deeb1f96369f63160b009477ae820"
+    "capturedAt": "2026-12-14T14:20:35.598Z",
+    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
   },
   "scenarios": {
     "title": "选择剧本",
     "file": "images/player-actions/scenarios.webp",
-    "group": "briefing",
-    "sample": "官渡风云开局",
+    "group": "selection",
+    "sample": "普通模式的内置血色衣冠剧本",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:03:02.226Z",
-    "sourceHash": "52b71ca1b6c7f6ef5392f2c5ba8c47f2b41deeb1f96369f63160b009477ae820"
+    "capturedAt": "2026-12-14T14:20:36.549Z",
+    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
   },
   "faction": {
     "title": "选择势力",
     "file": "images/player-actions/faction.webp",
-    "group": "briefing",
+    "group": "selection",
     "sample": "官渡风云开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:03:02.861Z",
-    "sourceHash": "52b71ca1b6c7f6ef5392f2c5ba8c47f2b41deeb1f96369f63160b009477ae820"
+    "capturedAt": "2026-12-14T14:20:37.193Z",
+    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
   },
   "custom": {
     "title": "历史战役的先遣、援军和事件",
@@ -2336,8 +2336,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T15:56:42.188Z",
-    "sourceHash": "48e61c1417eb4742613405c2301bd8ad73e9c5a2e3f1ed2efd8a9041857d81e8"
+    "capturedAt": "2026-12-14T14:15:31.180Z",
+    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
   },
   "scenario-editor-cities": {
     "title": "城池归属与开局资源",
@@ -2348,8 +2348,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T15:56:42.355Z",
-    "sourceHash": "48e61c1417eb4742613405c2301bd8ad73e9c5a2e3f1ed2efd8a9041857d81e8"
+    "capturedAt": "2026-12-14T14:15:31.389Z",
+    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
   },
   "scenario-editor-officers": {
     "title": "武将驻地安排",
@@ -2360,8 +2360,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T15:56:42.473Z",
-    "sourceHash": "48e61c1417eb4742613405c2301bd8ad73e9c5a2e3f1ed2efd8a9041857d81e8"
+    "capturedAt": "2026-12-14T14:15:31.528Z",
+    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
   },
   "scenario-editor-factions": {
     "title": "势力目录与增减",
@@ -2372,8 +2372,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T15:56:42.583Z",
-    "sourceHash": "48e61c1417eb4742613405c2301bd8ad73e9c5a2e3f1ed2efd8a9041857d81e8"
+    "capturedAt": "2026-12-14T14:15:31.672Z",
+    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
   },
   "scenario-editor-landscape": {
     "title": "手机横屏武将表与排序",
@@ -2384,8 +2384,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-11-03T15:56:42.672Z",
-    "sourceHash": "48e61c1417eb4742613405c2301bd8ad73e9c5a2e3f1ed2efd8a9041857d81e8"
+    "capturedAt": "2026-12-14T14:15:31.779Z",
+    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
   },
   "treasure-editor": {
     "title": "宝物名称效果与本机配置",
@@ -2456,8 +2456,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T16:08:07.956Z",
-    "sourceHash": "675e7607f947b72ba27985ec6368d526f0a207ee9da1ee10c56fba7949e7ff7b"
+    "capturedAt": "2026-12-14T14:16:27.393Z",
+    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
   },
   "scenario-person-appointment": {
     "title": "逐人等级、忠诚与任职",
@@ -2468,8 +2468,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T16:08:08.073Z",
-    "sourceHash": "675e7607f947b72ba27985ec6368d526f0a207ee9da1ee10c56fba7949e7ff7b"
+    "capturedAt": "2026-12-14T14:16:27.513Z",
+    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
   },
   "scenario-person-schedule": {
     "title": "武将登场与在野日期",
@@ -2480,8 +2480,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T16:08:08.169Z",
-    "sourceHash": "675e7607f947b72ba27985ec6368d526f0a207ee9da1ee10c56fba7949e7ff7b"
+    "capturedAt": "2026-12-14T14:16:27.636Z",
+    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
   },
   "scenario-custom-force": {
     "title": "以自建武将建立势力",
@@ -2492,8 +2492,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T16:08:08.276Z",
-    "sourceHash": "675e7607f947b72ba27985ec6368d526f0a207ee9da1ee10c56fba7949e7ff7b"
+    "capturedAt": "2026-12-14T14:16:27.774Z",
+    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
   },
   "scenario-initial-diplomacy": {
     "title": "初始同盟与期限",
@@ -2504,8 +2504,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-11-03T16:08:08.372Z",
-    "sourceHash": "675e7607f947b72ba27985ec6368d526f0a207ee9da1ee10c56fba7949e7ff7b"
+    "capturedAt": "2026-12-14T14:16:27.890Z",
+    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
   },
   "scenario-landscape-schedule": {
     "title": "手机横屏人物日期配置",
@@ -2516,8 +2516,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-11-03T16:08:08.440Z",
-    "sourceHash": "675e7607f947b72ba27985ec6368d526f0a207ee9da1ee10c56fba7949e7ff7b"
+    "capturedAt": "2026-12-14T14:16:27.962Z",
+    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
   },
   "player-handoff": {
     "title": "侦察与在办事务冲突：返回保留原工作，立即执行才中止",
@@ -2540,8 +2540,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:08:56.147Z",
-    "sourceHash": "77e2408a4ea4eb894c099e7ed908fb0ce323a01d3394c9d8d0ae1714fe3e34cf"
+    "capturedAt": "2026-12-14T14:17:06.752Z",
+    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
   },
   "observer-map": {
     "title": "观战时切换视角",
@@ -2552,8 +2552,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:09:00.425Z",
-    "sourceHash": "77e2408a4ea4eb894c099e7ed908fb0ce323a01d3394c9d8d0ae1714fe3e34cf"
+    "capturedAt": "2026-12-14T14:17:11.593Z",
+    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
   },
   "army-card-landscape": {
     "title": "手机横屏军团驻守与变更目的地",
@@ -3110,26 +3110,26 @@
   "opening-cities": {
     "title": "城池与驻将人数",
     "file": "images/player-actions/opening-cities.webp",
-    "group": "briefing",
+    "group": "selection",
     "sample": "官渡风云开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:03:03.291Z",
-    "sourceHash": "52b71ca1b6c7f6ef5392f2c5ba8c47f2b41deeb1f96369f63160b009477ae820"
+    "capturedAt": "2026-12-14T14:20:37.592Z",
+    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
   },
   "opening-officers": {
     "title": "武将驻地与能力",
     "file": "images/player-actions/opening-officers.webp",
-    "group": "briefing",
+    "group": "selection",
     "sample": "官渡风云开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:03:03.814Z",
-    "sourceHash": "52b71ca1b6c7f6ef5392f2c5ba8c47f2b41deeb1f96369f63160b009477ae820"
+    "capturedAt": "2026-12-14T14:20:38.022Z",
+    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
   },
   "affairs-focus": {
     "title": "按城市选择重心与自动委任",

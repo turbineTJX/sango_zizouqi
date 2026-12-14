@@ -1,6 +1,6 @@
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
 import {assetCatalog} from './asset-catalog.mjs';
-import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,NATIONAL_SCENARIOS,nationalScenario,campaignDate,nationalWorld,nationalRoster,registerCustomScenario} from './national-scenarios.mjs';
+import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,campaignDate,nationalWorld,nationalRoster,registerCustomScenario} from './national-scenarios.mjs';
 import {OFFICER_BY_ID,withOfficerLibrary} from './officer-catalog.mjs';
 import {offersScoutLesson} from './opening-scout-lesson.mjs';
 import {icon} from './ui-icons.mjs';
@@ -35,18 +35,26 @@ function map(spec,selected,w=nationalWorld(spec.id)){
 }
 const footer=`<footer class="selection-footer"><span>占领全部 ${NATIONAL_MAP_COUNTS.city} 座城市</span><button class="text-button" data-action="load">读取存档</button><button class="text-button" data-action="settings">设置</button></footer>`;
 export function nationalLobby(resume,draft={},customDocuments=[]){
- const selected=customDocuments.find(d=>registerCustomScenario(d)===draft.scenarioId)||nationalScenario(draft.scenarioId)?.customDocument;
- return selected?withOfficerLibrary(selected.officerLibrary,()=>nationalLobbyInCatalog(resume,draft,customDocuments)):nationalLobbyInCatalog(resume,draft,customDocuments);
+ // A previous manual import of the exact same snapshot needs only one row.
+ // Edits and copies have different runtime IDs and remain selectable.
+ const scenarios=[...BUILTIN_SCENARIOS];
+ for(const doc of customDocuments){
+  const id=registerCustomScenario(doc);
+  if(!scenarios.some(s=>s.id===id))scenarios.push(nationalScenario(id));
+ }
+ const selected=nationalScenario(draft.scenarioId)?.customDocument;
+ const render=()=>nationalLobbyInCatalog(resume,draft,scenarios);
+ return selected?withOfficerLibrary(selected.officerLibrary,render):render();
 }
 function scenarioRow(s,current){
- const kind=s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编';
- return `<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"${current?' aria-current="true"':''}>
-  <time>${s.year} 年</time><strong>${esc(s.name)}</strong><span>${kind}</span>${s.customDocument?.description?`<small>${esc(s.customDocument.description)}</small>`:''}${s.difficulty==='推荐入门'?'<em>推荐入门</em>':''}
- </button>`;
+ const kind=s.series?'历代':s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编';
+ return `<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"${current?' aria-current="true"':''}><span>${kind}</span><strong>${s.year} 年　${esc(s.name)}</strong></button>`;
 }
 export function bindScenarioPreviews(root,decorate){
  const list=root.querySelector('.scenario-scroll'),figure=root.querySelector('.scenario-landscape');
  if(!list||!figure)return;
+ const current=list.querySelector('[aria-current]');
+ if(current)current.scrollIntoView({block:'nearest'});
  const preview=event=>{
   const row=event.target.closest('.scenario-ribbon');
   if(!row||figure.dataset.scenarioPreview===row.dataset.scenario)return;
@@ -68,14 +76,13 @@ export function bindScenarioPreviews(root,decorate){
  list.addEventListener('pointerover',preview);
  list.addEventListener('focusin',preview);
 }
-function nationalLobbyInCatalog(resume,draft={},customDocuments=[]){
- const scenarios=[...NATIONAL_SCENARIOS,...customDocuments.map(d=>nationalScenario(registerCustomScenario(d)))];
- const spec=nationalScenario(draft.scenarioId)||NATIONAL_SCENARIOS[0],forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
+function nationalLobbyInCatalog(resume,draft,scenarios){
+ const spec=nationalScenario(draft.scenarioId)||BUILTIN_SCENARIOS[0],forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
  const nav=`<header class="selection-header"><h1>${forceStep?(draft.allAI?'选择视角':'选择势力'):'选择剧本'}</h1>${forceStep?`<span>${spec.year} 年 · ${esc(spec.name)}</span>`:''}<button class="text-button" data-action="${forceStep?'national-back':'lobby'}">${forceStep?'返回剧本':'返回'}</button>${!forceStep?'<button class="button secondary" data-action="scenario-editor">剧本编辑器</button>':''}</header>`;
  const world=nationalWorld(spec.id);
  if(!forceStep)return `<main class="campaign-lobby national-lobby selection-screen">${nav}
   <section class="scenario-stage"><div class="scenario-scroll">
-   ${scenarios.map(s=>`<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"><span>${s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编'}</span><strong>${s.year} 年　${esc(s.name)}</strong></button>`).join('')}
+   ${scenarios.map(s=>scenarioRow(s,s.id===draft.scenarioId)).join('')}
    ${resume?`<button class="scenario-continue" data-action="continue-national">${resume.allAI?'继续观战':'继续游戏'} · ${esc(nationalScenario(resume.scenarioId)?.name)}<small>${esc(NATIONAL_FACTIONS[resume.playerFaction]?.name)} · 第 ${resume.day} 天</small></button>`:''}
   </div><div class="scenario-landscape" data-scenario-preview="${esc(spec.id)}">${map(spec,undefined,world)}${portraits(spec)}
    <aside>${scenarioCounts(world)}</aside>

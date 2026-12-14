@@ -6,5 +6,6 @@ export const DATA_TABLES=Object.freeze({
  nationalMap:'data/national-map.mjs',
  assignments:'data/design/assignments.mjs',
  referenceScenario:'data/design/reference-scenario.mjs',
+ s11Openings:'data/design/s11-openings.mjs',
  roadDistances:'data/design/road-distances.mjs'
 });

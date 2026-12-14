@@ -5,9 +5,9 @@ import {join} from 'node:path';
 import {convertS11} from '../scripts/convert-s11.mjs';
 import {emptyOfficerLibrary,newOfficerDocument,validateOfficerLibrary,validateOfficerSnapshot} from '../officer-library-data.mjs';
 import {OFFICER_CATALOG,emptyRelations,activateOfficerLibrary} from '../officer-catalog.mjs';
-import {nationalWorld,registerCustomScenario} from '../national-scenarios.mjs';
-import {nationalLobby} from '../national-lobby.mjs';
-import {validateScenarioDocument} from '../scenario-document.mjs';
+import {BUILTIN_SCENARIOS,NATIONAL_SCENARIOS,nationalWorld,nationalScenario,registerCustomScenario} from '../national-scenarios.mjs';
+import {nationalLobby,nationalDetail} from '../national-lobby.mjs';
+import {createScenarioDocument,validateScenarioDocument} from '../scenario-document.mjs';
 import {emptyScenarioLibrary,importScenarioDocument} from '../scenario-library.mjs';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {servingPeople} from '../talent-core.mjs';
@@ -161,6 +161,48 @@ function checkProfiles(source,doc){
  }
 }
 
+const packaged=BUILTIN_SCENARIOS.filter(s=>s.series==='血色衣冠');
+test('six SP11 openings are available in a fresh lobby, without touching the local scenario or officer library',()=>{
+ assert.equal(packaged.length,6);
+ assert.equal(BUILTIN_SCENARIOS.length,NATIONAL_SCENARIOS.length+6);
+ const before=OFFICER_CATALOG.length;
+ const home=nationalLobby(null);
+ const expected=[[42,61,746],[4,61,749],[4,63,746],[6,60,746],[12,41,753],[41,41,746]];
+ for(const [i,{id,name}] of packaged.entries()){
+  assert.ok(home.includes('data-scenario="'+id+'"'));
+  assert.ok(home.includes(name));
+  const world=nationalWorld(id),spec=nationalScenario(id);
+  assert.equal(spec.name,name);
+  assert.deepEqual([spec.factions.length,world.cities.filter(c=>c.owner!=='neutral').length,spec.customDocument.officerLibrary.officers.length],expected[i]);
+  const faction=spec.factions.at(-1),detail=nationalDetail({scenarioId:id,faction},'officers');
+  assert.ok(detail.officers.length&&detail.cities.length);
+  const copy=createScenarioDocument(id);
+  assert.notEqual(copy.id,spec.customDocument.id);
+  copy.officerLibrary.officers[0].name='验证副本';
+  assert.notEqual(spec.customDocument.officerLibrary.officers[0].name,'验证副本');
+  assert.equal(OFFICER_CATALOG.length,before);
+ }
+ const original=nationalScenario(packaged[0].id).customDocument;
+ assert.equal(nationalLobby(null,{},[original]),home);
+ const edited={...original,name:'已编辑的血色衣冠'};
+ const both=nationalLobby(null,{},[edited]);
+ assert.equal((both.match(/data-action="select-national-scenario"/g)||[]).length,14);
+ assert.match(both,/已编辑的血色衣冠/);
+ assert.equal(OFFICER_CATALOG.length,before);
+});
+
+test('standalone SP11 launch and observer saves retain their own identity without a prior import',()=>{
+ const {id}=packaged[0],faction=nationalScenario(id).factions[0];
+ try{
+  const s=newCampaign(2026,id,faction,{allAI:true});
+  assert.equal(s.campaign.allAI,true);
+  assert.equal(s.campaign.scenarioId,id);
+  assert.equal(s.officerLibrary.officers.find(o=>o.name==='孙武').leadership,100);
+  const raw=serializeCampaign(s);
+  activateOfficerLibrary();
+  assert.equal(serializeCampaign(validateCampaign(JSON.parse(raw))),raw);
+ }finally{activateOfficerLibrary();}
+});
 const path=process.env.S11_EXPORT;
 if(path)for(const file of (await readdir(join(path,'JSON'))).sort()){
  test('SP11 import, start, advance and reload '+file,async()=>{
@@ -168,6 +210,9 @@ if(path)for(const file of (await readdir(join(path,'JSON'))).sort()){
   const generated=convertS11(source);
   const json=await readFile(join(path,'游戏剧本',file.slice(0,-5)+'-'+generated.name+'.json'),'utf8');
   assert.equal(JSON.stringify(generated),json);
+  const entry=packaged.find(s=>s.name===generated.name);
+  assert.ok(entry);
+  assert.deepEqual(nationalScenario(entry.id).customDocument,generated);
   checkDistribution(source,generated);
   const before=OFFICER_CATALOG.length;
   const {draft}=importScenarioDocument(emptyScenarioLibrary(),JSON.parse(json));

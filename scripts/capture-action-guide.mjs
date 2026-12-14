@@ -138,8 +138,14 @@ async function military(kind){await page.locator('.faction-navigation [data-acti
 
 async function captureNationalSelection(){
   await load(null,'官渡风云开局');await page.waitForLoadState('networkidle');
-  if(group!=='selection')await shot('lobby','游戏主菜单');
-  await click('strategy');await shot('scenarios','选择剧本');
+  await shot('lobby','游戏主菜单');
+  await click('strategy');
+  if(group==='selection'){
+   sample='普通模式的内置血色衣冠剧本';
+   await page.locator('.scenario-ribbon').filter({hasText:'血色衣冠'}).first().hover();
+  }
+  await shot('scenarios','选择剧本');
+  sample='官渡风云开局';
   await page.locator('[data-scenario="guandu-200"]').click();await page.locator('.ruler-strip [data-faction="cao"]').click();
   await shot('faction','选择势力');
   await page.locator('.force-numbers [data-tab="cities"]').click();await shot('opening-cities','城池与驻将人数');
@@ -165,6 +171,7 @@ async function captureCustomReview(){
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
 }
 const groups={
+ selection:captureNationalSelection,
  async formationTrial(){
   await load(null,'四兵种同一敌阵，第一场留枪护弓，第二场只将枪前置');
   await shot('lobby','游戏主菜单');

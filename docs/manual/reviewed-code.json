@@ -4690,7 +4690,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "af148b66725e43581d5aa7c24a9ea0d841cb19e831a98fdf06d455554b3507ad": {
+    "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4": {
       "ability-cues.mjs": "37cf456f617a9035b3600e6e8419871a332fcf76b451cb5b7a160a86561d4e0b",
       "ability-reference.mjs": "3f0fc5923b843aae3ccb9e775107e6dee473249fbc2d79b6ead1c1d7a9f87ba1",
       "activity-nodes.mjs": "d7b205d737e8b66a426605daced0210d1f19bfe415222a8cad3043510524bc57",
@@ -4883,7 +4883,7 @@
       "data/design/historical-road-plan.mjs": "497f2bb1a232ae2e38e7097109b8d71663628dd92c1a17f6b4e2b83ddb27579d",
       "data/design/metropolitan-areas.mjs": "fb0db7072d8e86d63b0209e506103c053610833023257745cf91d1d5801bec96",
       "data/design/movement-rules.mjs": "0ecf9782693ce71218024582ef966e7ce5840abb91a2e739dc312a0b4c9e63e5",
-      "data/design/national-scenarios.mjs": "aefee3298db07d172aba446f5c4010f5cecc9467ebf0448e3d83c557c45af805",
+      "data/design/national-scenarios.mjs": "0d6b023ae1c537d34c3b9cafbad75cb53323bfd9cae50dd52b9dec28038eeb7c",
       "data/design/notes.mjs": "9feb62d0ba5c772895c76ea68306083080e796df971a26b40b35a714d1a10f14",
       "data/design/officer-fate-rules.mjs": "81e093c39714dcdbffee28ba62f07981536a025e42fa6b6d453836cd1a063feb",
       "data/design/officers.mjs": "b6d89a25b2811aeb0c3180b00b9cb8b26de9c7620a5d6fbdae1e4235d23b4231",
@@ -4900,6 +4900,7 @@
       "data/design/roads.mjs": "495ae19157cad216b919a0e116d7a2f1fe94f21b7f0246b4cf920f852475e302",
       "data/design/rule-sources.mjs": "3fed06ccc00fee5f5e6dae764c83a31a8a1b761e8d26241a5731f25b4df24947",
       "data/design/s11-abilities.mjs": "a8aefe1d2421a3d342e460452abe5bdfb309982c139948ef1d59b8dd8cab15de",
+      "data/design/s11-openings.mjs": "83759e5563ef8c08f043083c1cd02048d2b9fe0873126acb4eb5bd55be5a84cf",
       "data/design/schema.mjs": "ade4f6ce94939d651b8bb890d2543d295ed81a30f6c2688d706c6b6d2cf523c0",
       "data/design/settlement-tier-proposal.mjs": "097b8e229247f37426154076a01fe90e0b2938b13be373f890d665e808935853",
       "data/design/stratagem-attributes.mjs": "ec7059085459afab486ecad51252e29ee488c5696a8ec60d60488bc32bd83f44",
@@ -5011,9 +5012,9 @@
       "music-director.mjs": "c1fb35f0b494efdd4bc0b2e49c70d20b844a196ac26cea6645acf0974ef9ea46",
       "music-themes.mjs": "6cdf9919523b9cf8a11e25ae3cd1eaffb0aa72ea74391f8b5d982d2b7e7cbee0",
       "national-geography.mjs": "8b49d080386855555c4401c5d4c69fc2d4a7331c04b7570a01a28f460d531033",
-      "national-lobby.mjs": "bf2300267d19c364745e0b584ae2c95602de55177e13a5b0bb248fb4d7402040",
+      "national-lobby.mjs": "6ee74133a684b86c8a8bb802baf8beb0dace70bdaaf5fc02370b650d7b4b624e",
       "national-map-view.mjs": "c44ce8cfe036fc0fdf6a6a3dd44dc0e9919a4fe9b96a0a0bbb8b04e86213aeaf",
-      "national-scenarios.mjs": "70abb6a970e5741c4e22e8970feb33cc97d12c29d5c990c83416e9d6230fb767",
+      "national-scenarios.mjs": "f552bcc02f152b773bb3562bdb220c49644ca0eb60270e07c02f637e0bdc6ad0",
       "native-model-batches.mjs": "ff7274b3e01be6613ddf1c46681bfa497f2ea2200542134d36da2d58a969fa86",
       "number-rules.mjs": "711eaccfe98d10a39dc54f59e8bf57e06b8dcca6835fc0ac42fe2330d8df9d49",
       "officer-activity-view.mjs": "069b3aa5bc6b098389e950966d49a07aafa4931fee335ad72f01dd01f68cd856",
@@ -5078,7 +5079,7 @@
       "scenario-document.mjs": "7170b11beb8fc78cb47f2e4bd1115af9226e1bc227b69089cc3733deef8314f9",
       "scenario-editor-panels.mjs": "9d2e16627db73c84f996e449a5dc9533bde5ee88f5805c55cfd37de83594a34c",
       "scenario-editor.css": "71b279a0fba5a040d3f5f8e43867c5c4d11dc114902f11e8b6782675c88852da",
-      "scenario-editor.mjs": "d124b191b4050271129e735174bd64ea605ccad74c05983d30434015553e6296",
+      "scenario-editor.mjs": "84c7bc4380d1e973d6547e7c6e975c157525e5ec7cc35d06306d5ea898a76949",
       "scenario-library.mjs": "ef01e24e3b9026e0eacc62141f9899ef2bb8234bb8570506cf8bfb280b3bf310",
       "scenario-opening.mjs": "b2a7a7af2703249c6c3234edab3f62ab8883d1ac1a077ab8b1de01fa8c8f7d8d",
       "scenario-preflight.mjs": "607334fff44418e7f116e9920ecdab8863adf369414c68dabe8d695c6d25d90a",
@@ -5222,19 +5223,19 @@
   },
   "actions": {
     "action-85": {
-      "revision": "c196a5a3aae0549be030d0769c3d7de64bc253b4464d39f8b38d22cb0c2c7710",
-      "bindingHash": "ecf285f85fccf287ce3188e12bec6bf12557e8aeeed0d4ceb153062f590e343e",
-      "contentHash": "58066f0128dad6da4230949ae29449ee3feb73e00b36326e95c375af6d87d3a5",
-      "reviewedAt": "2026-12-13T10:24:02.595Z",
-      "note": "已核对开局与观战、地图空闲人员展开、太守审批与优先级、编辑器、宝物、战前确认与重试、战场指引、奏报、结局及存档设置的操作步骤和实机截图。",
+      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
+      "contentHash": "c4825394a22d54425054f7fecd6706e41760bca8e293d5108eb2f39ef0b73972",
+      "reviewedAt": "2026-12-14T14:21:58.238Z",
+      "note": "复核首页、普通模式十三份开局、势力选择和城池与武将详情，重拍血色衣冠剧本列表和勾选观战的界面，实测切换视角及存读档。",
       "screenshots": "recaptured"
     },
     "action-86": {
-      "revision": "c196a5a3aae0549be030d0769c3d7de64bc253b4464d39f8b38d22cb0c2c7710",
-      "bindingHash": "ecf285f85fccf287ce3188e12bec6bf12557e8aeeed0d4ceb153062f590e343e",
-      "contentHash": "e212f696f04b7541e1a8e04db85090cfe07010e8793bad01efaa19247ebffb0b",
-      "reviewedAt": "2026-12-13T10:24:02.595Z",
-      "note": "已核对开局与观战、地图空闲人员展开、太守审批与优先级、编辑器、宝物、战前确认与重试、战场指引、奏报、结局及存档设置的操作步骤和实机截图。",
+      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
+      "contentHash": "2aa7b6e0b584aa86291443f27a9c4c4842169118f981f5ad58f1c026786dae60",
+      "reviewedAt": "2026-12-14T14:21:58.238Z",
+      "note": "复核首页、普通模式十三份开局、势力选择和城池与武将详情，重拍血色衣冠剧本列表和勾选观战的界面，实测切换视角及存读档。",
       "screenshots": "recaptured"
     },
     "action-87": {
@@ -5286,19 +5287,19 @@
       "screenshots": "recaptured"
     },
     "action-1": {
-      "revision": "af148b66725e43581d5aa7c24a9ea0d841cb19e831a98fdf06d455554b3507ad",
-      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
+      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "1a6892bb8bb622e43f03a78e506e3dfe4d107e11cef10f573f3f929c5455c86c",
-      "reviewedAt": "2026-12-14T13:54:00.263Z",
-      "note": "复核城市命令卡、查找空闲人员、武将编辑和剧本编辑及交换流程。新版 SP11 仅在导入文件中调整人物、技能和驻地，城市卡片入口、查找方式、编辑器操作与导入确认均沿用现有流程，原步骤和截图仍适用。",
+      "reviewedAt": "2026-12-14T14:19:31.294Z",
+      "note": "本次为普通模式和剧本编辑器增加独立开局，查看城市命令、查找空闲人员与公共武将编辑步骤及截图后确认，入口和操作未变。",
       "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "af148b66725e43581d5aa7c24a9ea0d841cb19e831a98fdf06d455554b3507ad",
-      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
+      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "806e5ec9b1f7782dd77434055f4e4d79eca6b1914bbee18bc3122c59213f2af7",
-      "reviewedAt": "2026-12-14T13:54:00.263Z",
-      "note": "复核城市命令卡、查找空闲人员、武将编辑和剧本编辑及交换流程。新版 SP11 仅在导入文件中调整人物、技能和驻地，城市卡片入口、查找方式、编辑器操作与导入确认均沿用现有流程，原步骤和截图仍适用。",
+      "reviewedAt": "2026-12-14T14:19:31.294Z",
+      "note": "本次为普通模式和剧本编辑器增加独立开局，查看城市命令、查找空闲人员与公共武将编辑步骤及截图后确认，入口和操作未变。",
       "screenshots": "unchanged"
     },
     "action-3": {
@@ -6086,27 +6087,27 @@
       "screenshots": "recaptured"
     },
     "action-108": {
-      "revision": "af148b66725e43581d5aa7c24a9ea0d841cb19e831a98fdf06d455554b3507ad",
-      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
-      "contentHash": "996003452745d60a1168b455b48d37535ade0471078580b1a990af9401463f9c",
-      "reviewedAt": "2026-12-14T13:54:00.263Z",
-      "note": "复核城市命令卡、查找空闲人员、武将编辑和剧本编辑及交换流程。新版 SP11 仅在导入文件中调整人物、技能和驻地，城市卡片入口、查找方式、编辑器操作与导入确认均沿用现有流程，原步骤和截图仍适用。",
-      "screenshots": "unchanged"
+      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
+      "contentHash": "8a0dd8e4b9df0c5e082f384f4842aea7378a08224493bd20719ef7a220814156",
+      "reviewedAt": "2026-12-14T14:19:28.151Z",
+      "note": "实测六份血色衣冠与七份三国剧本并列，核对观战勾选和切换视角。重拍剧本选择、观战、模板副本与编辑界面，核对副本保存、同号导入及独立存档。",
+      "screenshots": "recaptured"
     },
     "action-109": {
-      "revision": "af148b66725e43581d5aa7c24a9ea0d841cb19e831a98fdf06d455554b3507ad",
-      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
-      "contentHash": "44aa508f4c2e2e70f303efd64271cd2a4303c2a4d3bd6866895cfdef49447055",
-      "reviewedAt": "2026-12-14T13:54:00.263Z",
-      "note": "复核城市命令卡、查找空闲人员、武将编辑和剧本编辑及交换流程。新版 SP11 仅在导入文件中调整人物、技能和驻地，城市卡片入口、查找方式、编辑器操作与导入确认均沿用现有流程，原步骤和截图仍适用。",
-      "screenshots": "unchanged"
+      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
+      "contentHash": "ef6a6544ddf3f038c35db7dff89cbe3dc51b660cfc9bc7e7bdd5aa9e5a410e2d",
+      "reviewedAt": "2026-12-14T14:19:28.151Z",
+      "note": "实测六份血色衣冠与七份三国剧本并列，核对观战勾选和切换视角。重拍剧本选择、观战、模板副本与编辑界面，核对副本保存、同号导入及独立存档。",
+      "screenshots": "recaptured"
     },
     "action-111": {
-      "revision": "af148b66725e43581d5aa7c24a9ea0d841cb19e831a98fdf06d455554b3507ad",
-      "bindingHash": "3abb7f8823340faba5263f584f4d32bc1006e5682691d993dcfaf9582bdd014c",
+      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "15439fcdf90227b571cff7fccf7f198359dabf298f8ebe546a4cf88f902498b2",
-      "reviewedAt": "2026-12-14T13:54:00.263Z",
-      "note": "复核城市命令卡、查找空闲人员、武将编辑和剧本编辑及交换流程。新版 SP11 仅在导入文件中调整人物、技能和驻地，城市卡片入口、查找方式、编辑器操作与导入确认均沿用现有流程，原步骤和截图仍适用。",
+      "reviewedAt": "2026-12-14T14:19:31.294Z",
+      "note": "本次为普通模式和剧本编辑器增加独立开局，查看城市命令、查找空闲人员与公共武将编辑步骤及截图后确认，入口和操作未变。",
       "screenshots": "unchanged"
     },
     "action-112": {

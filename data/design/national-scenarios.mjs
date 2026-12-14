@@ -1,5 +1,7 @@
 // Authoritative strategic scenarios. Historical territory is an adaptation of
 // the reference project's cities and households, not an imported historical save.
+// Additional standalone openings carry their own personnel and have no reference-era filters.
+export {SP11_OPENINGS} from './s11-openings.mjs';
 export const EXTRA_FACTION_DESIGNS = {
  sunce:{name:'孙策',leaderName:'孙策',short:'孙',color:'#ac7a35'},
  liuzhang:{name:'刘璋',leaderName:'刘璋',short:'刘',color:'#667743'},

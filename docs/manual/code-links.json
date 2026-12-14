@@ -448,6 +448,7 @@
         "national-lobby.mjs",
         "national-scenarios.mjs",
         "data/design/national-scenarios.mjs",
+        "data/design/s11-openings.mjs",
         "data/design/reference-scenario.mjs",
         "scenario-document.mjs",
         "scenario-library.mjs",

@@ -126,7 +126,7 @@ test('editor personnel assignment preserves uniqueness and the lobby includes pl
  const editor=new ScenarioEditor({storage:{write:async()=>{}}});t.after(()=>clearTimeout(editor.timer));const d=editor.draft,row=d.officers.find(o=>o.state==='serving'),home=d.cities.find(c=>c.owner===row.faction);editor.officerId=row.id;editor.change('officer-city',home.id);assert.equal(d.officers.filter(o=>o.id===row.id).length,1);
  assert.ok(OFFICER_BY_ID[row.id]);editor.change('officer-city','');assert.equal(d.officers.some(o=>o.id===row.id),false);
  const valid=createScenarioDocument();assert.match(nationalLobby(null,{},[valid]),/data-action="scenario-editor"/);assert.match(nationalLobby(null,{},[valid]),new RegExp(scenarioRuntimeId(valid)));
- assert.equal((nationalLobby(null).match(/data-action="select-national-scenario"/g)||[]).length,7);
+ assert.equal((nationalLobby(null).match(/data-action="select-national-scenario"/g)||[]).length,13);
 });
 
 test('incomplete metadata persists as a draft; undo and redo restore ownership and faction removal',async t=>{

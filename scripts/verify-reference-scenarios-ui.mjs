@@ -12,7 +12,7 @@ try{
  const samples={'coalition-190':'cao','warlords-194':'lijue','red-cliffs-208':'sunquan','hanzhong-219':'force-2','all-heroes-251':'force-18'};
  for(const spec of NATIONAL_SCENARIOS.filter(s=>s.rosterDistribution==='reference')){
   const page=await browser.newPage({viewport:{width:1440,height:1050}});page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${port}/`);await page.locator('[data-action="strategy"]').click();
-  assert.equal(await page.locator('[data-action="select-national-scenario"]').count(),7);
+  assert.equal(await page.locator('[data-action="select-national-scenario"]').count(),13);
   const ribbon=page.locator(`[data-scenario="${spec.id}"]`);assert.match(await ribbon.locator('span').innerText(),spec.kind==='fictional'?/架空/:/历史改编/);await ribbon.click();
   assert.equal(await page.locator('.ruler-strip [data-faction]').count(),spec.factions.length);assert.equal(await page.locator('[data-action="launch-national"]').isDisabled(),true);
   assert.equal(await page.locator('[data-selection-city="chenliu"]').getAttribute('data-city-size'),'large');

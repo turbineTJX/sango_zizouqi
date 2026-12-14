@@ -3,7 +3,8 @@ import {NATIONAL_MAP as MAP_SOURCE} from './data/national-map.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {NATIONAL_ROAD_DESIGNS} from './data/design/roads.mjs';
 import {ATLAS_CITY_ADDITIONS} from './data/design/atlas-cities.mjs';
-import {NATIONAL_SCENARIO_DESIGNS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS,BUILTIN_PERSONNEL_EXCLUSIONS} from './data/design/national-scenarios.mjs';
+import {NATIONAL_SCENARIO_DESIGNS,SP11_OPENINGS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS,BUILTIN_PERSONNEL_EXCLUSIONS} from './data/design/national-scenarios.mjs';
+import {SP11_PEOPLE,SP11_EXCLUDED} from './data/design/s11-openings.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 const NATIONAL_MAP={...MAP_SOURCE,cities:CITY_DESIGNS,roads:NATIONAL_ROAD_DESIGNS};
@@ -27,6 +28,19 @@ const sourceFactions=Object.fromEntries(REFERENCE_SCENARIO.forces.map(f=>{const 
 export const NATIONAL_FACTIONS={...NATIONAL_MAP.forces,...sourceFactions,...extraFactions};
 attachFactionTable(NATIONAL_FACTIONS);
 export const NATIONAL_SCENARIOS=Object.freeze(NATIONAL_SCENARIO_DESIGNS.map(spec=>({...spec,officerExclusions:[...BUILTIN_PERSONNEL_EXCLUSIONS,...(spec.officerExclusions||[])],factions:spec.factions|| (spec.layout==='reference'?REFERENCE_SCENARIO.forces.map(f=>referenceFaction(f.sourceId)):Object.keys(spec.cityGroups))})));
+// The seven reference layouts remain the only legal map sources. Packaged
+// documents are additional playable entries and editable templates.
+const packaged=new Map(SP11_OPENINGS.map(row=>[row.runtimeId,row]));
+export const BUILTIN_SCENARIOS=Object.freeze([...NATIONAL_SCENARIOS,
+ ...SP11_OPENINGS.map(({runtimeId:id,opening:{name,year,kind}})=>Object.freeze({id,name,year,kind,series:'血色衣冠'}))
+]);
+function installOpening({runtimeId,opening,profiles}){
+ const officers=profiles.map(p=>Array.isArray(p)?{...SP11_PEOPLE[p[0]],relations:p[1]}:SP11_PEOPLE[p]);
+ const id=registerCustomScenario({...opening,officers:[...opening.officers,...SP11_EXCLUDED],
+  officerLibrary:{format:'sango-officer-library',version:1,officers}});
+ if(id!==runtimeId)throw Error('内置剧本校验失败：'+opening.name);
+ return customScenarios.get(id);
+}
 // Audit-only scenario inputs are registered explicitly by a headless harness.
 // They do not enter the game lobby, replace an original scenario, or change any
 // movement/economy/combat rule. Save validation uses the same registered map.
@@ -65,7 +79,12 @@ export function registerCustomScenario(input){
  for(const f of document.forces)registerRuntimeFaction(factionMap[f.id],{name:f.name,short:f.name.slice(0,1),color:f.color,leaderId:f.leaderId,leaderSourceId:people.get(f.leaderId).sourceId,capitalId:f.capitalId});
  customScenarios.set(id,freezeAudit({...structuredClone(base),id,name:document.name,year:document.year,month:document.month,day:document.day,kind:document.kind,era:document.description||'自建剧本',factions:document.factions.map(f=>factionMap[f]),factionMap,rosterDistribution:'reference',customDocument:document}));return id;
 }
-export const nationalScenario=id=>NATIONAL_SCENARIOS.find(s=>s.id===id)||auditScenarios.get(id)?.spec||customScenarios.get(id);
+export function nationalScenario(id){
+ const spec=NATIONAL_SCENARIOS.find(s=>s.id===id)||auditScenarios.get(id)?.spec||customScenarios.get(id);
+ if(spec)return spec;
+ const row=packaged.get(id);
+ return row&&installOpening(row);
+}
 // A validated world may cross into a fresh worker or return from an archive
 // worker. Each realm needs the scenario and its factions before using the world.
 export function restoreCustomScenario(campaign){
@@ -99,14 +118,15 @@ export function scenarioCityOwners(spec){
 }
 export function nationalWorld(id){
  if(auditScenarios.has(id))return structuredClone(auditScenarios.get(id).world);
- if(customScenarios.has(id)){
-  const spec=customScenarios.get(id),d=spec.customDocument,w=nationalWorld(d.sourceScenario),owners=new Map(d.cities.map(c=>[c.id,c.owner]));
+ const spec=nationalScenario(id);
+ if(spec?.customDocument){
+  const d=spec.customDocument,w=nationalWorld(d.sourceScenario),owners=new Map(d.cities.map(c=>[c.id,c.owner]));
   w.cities=w.cities.map(c=>({...scenarioTown(d,c),owner:spec.factionMap[owners.get(c.id)]||'neutral'}));
   return w;
  }
- if(!nationalScenario(id))throw new Error('未知天下剧本');
+ if(!spec)throw new Error('未知天下剧本');
  const cities=NATIONAL_MAP.cities.map(c=>({...c,water:c.kind==='port'||[9,11,23,24,25,26,27,28,30,31,32,33,34,35,36,39].includes(c.sourceId),garrison:0}));
- const owners=scenarioCityOwners(nationalScenario(id)),allowed=nationalScenario(id).factions;
+ const owners=scenarioCityOwners(spec),allowed=spec.factions;
  for(const c of cities)if(['atlas-pengcheng','atlas-fuling','atlas-yuzhang','atlas-panyu','atlas-longbian','atlas-wuchang','atlas-zhongli','atlas-hefei','atlas-guangling','atlas-jingkou','atlas-houguan','atlas-xunyang','atlas-baling','atlas-linchuan'].includes(c.id))c.water=true;
  for(const c of cities){const parent=NATIONAL_MAP.portParents[c.id]||(gateParents[c.sourceId]?key(gateParents[c.sourceId]):null),owner=owners[c.id]||owners[parent];c.owner=allowed.includes(owner)?owner:'neutral';}
  for(const faction of allowed)if(!factionHasMainCity({cities},faction))throw Error('剧本势力缺少开局主城：'+faction);
@@ -158,8 +178,9 @@ function referenceRoster(spec,cities,includeFuture){
 }
 export function nationalRoster(id,cities,{includeFuture=false}={}){
  if(auditScenarios.has(id))return structuredClone(auditScenarios.get(id).roster);
- if(customScenarios.has(id)){const spec=customScenarios.get(id),d=spec.customDocument;return d.officers.filter(o=>o.state==='serving'&&scenarioDateDay(d,o.debutDate)<=scenarioStartDay(d)).map(o=>({...structuredClone(o),faction:spec.factionMap[o.faction]}));}
- const spec=nationalScenario(id);if(!spec)throw Error('未知天下剧本');if(spec.layout==='reference'||spec.layout==='historical')return referenceRoster(spec,cities,includeFuture);
+ const spec=nationalScenario(id);if(!spec)throw Error('未知天下剧本');
+ if(spec.customDocument){const d=spec.customDocument;return d.officers.filter(o=>o.state==='serving'&&scenarioDateDay(d,o.debutDate)<=scenarioStartDay(d)).map(o=>({...structuredClone(o),faction:spec.factionMap[o.faction]}));}
+ if(spec.layout==='reference'||spec.layout==='historical')return referenceRoster(spec,cities,includeFuture);
  const common=OFFICER_CATALOG.filter(u=>u.sourceKind==='common'),bySource=new Map(common.map(u=>[u.sourceId,u]));
  const placed=new Map(),capital={cao:'xuchang',yuan:'ye','force-2':key(15),'force-4':key(22),sunce:key(23),'force-7':key(30),liuzhang:key(40),'force-10':key(37),'force-13':key(1)};
  if(id==='guandu-200')for(const [faction,names]of Object.entries(opening).filter(([f])=>nationalScenario(id).factions.includes(f)))for(const name of [...names,...(openingExpansion[faction]||[])]){const u=common.find(u=>u.name===name||u.aliases.includes(name));if(u&&canAppear(spec,u,includeFuture))placed.set(u.id,{id:u.id,faction,cityId:capital[faction]});}

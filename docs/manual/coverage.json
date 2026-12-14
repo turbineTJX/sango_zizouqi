@@ -3,7 +3,7 @@
   "workflows": 113,
   "chapters": 14,
   "screenshots": 246,
-  "referenceHash": "f225cb0c6b7a21b784bac4a398097fd076e2448716bc8e0b52a46c8ddb09df8c",
+  "referenceHash": "9caeb2d4d713ea1c05787009af8b0b8ab7d9ec97a3d1854cdd9429a20d2eda71",
   "items": [
     {
       "id": "action-85",
@@ -12,8 +12,8 @@
         "lobby",
         "scenarios",
         "faction",
-        "opening-scout",
-        "opening-scout-report"
+        "opening-cities",
+        "opening-officers"
       ]
     },
     {

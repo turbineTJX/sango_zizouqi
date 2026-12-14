@@ -89,8 +89,8 @@ const mapping=`
 查看或接管其他战线|battle-navigation battle-navigation-confirm battle-navigation-loading|战斗顶部切换视图 → 选其他战场或大地图 → 核对战斗将继续的提示 → 确认 → 加载完成自动继续|玩家同时只指挥一场；原场交 AI 继续作战，返回大地图也继续后台战斗。取消保留原场与播放状态；待部署、军议等仍须完成确认，读档不自动开播。
 核阅战果|lesson-review battle-report reinforcement-report standalone-journal||在“战斗日志”中选“战况”，可查看近期每次溃败使哪些部队损失了多少战意。括号内是扣减瞬间的前后数值。战报保留最近300条。普通模式显示本场实际收回的伤兵，胜方合计包含接收的敌方伤兵。
 战后补任|postbattle-roles standalone-appointments standalone-journal
-开始普通模式|lobby scenarios faction opening-scout opening-scout-report
-全 AI 观察|scenarios observer-faction observer-map|首页 → 普通模式 → 选择剧本 → 选择观察势力 → 点击玩家执掌切换为全 AI 观战 → 开始观战|局中使用“切换视角”按钮改变观察势力，军政与战斗由 AI 安排。
+开始普通模式|lobby scenarios faction opening-cities opening-officers
+全 AI 观察|scenarios observer-faction observer-map|首页 → 普通模式 → 选择剧本 → 选择观察势力 → 勾选“观战” → 开始观战|局中使用“切换视角”按钮改变观察势力，军政与战斗由 AI 安排。
 开始历史战役|lesson-catalog lesson-deploy lesson-review historical-resume|战役模式 → 进入布阵 → 调整站位，需要提示时点本关教学主题 → 开战 → 核阅战果 → 下一战或同局重试|从合肥开始逐步学习，也能直接选择任一关。调整双方与援军时点“调整剧本”进入编辑。列表上方显示上次战役的地图与进度，可继续布阵、接着打或查看战报。读取中可返回首页。另开战役前可先将当前进度保存为命名档。
 编辑自定义战役|custom-editor custom-army custom-reinforcements custom-review|自定义战役 → 选择地图与场景 → 编辑双方军团 → 设置援军 → 核阅开战
 编辑单支战役军团|custom-army custom-select custom-roles custom-army-review|该军编制 → 新增或调整部队 → 选择已编队伍 → 任命军团长、军师 → 核阅确认
@@ -112,7 +112,7 @@ const mapping=`
 查阅指引|guide desktop-manual-settings desktop-manual-catalogue||电脑版：设置或全部指引 → 操作手册；可搜索操作、切换及放大截图，返回游戏或 Esc 关闭。手机版使用原有页面指引。
 设置指引偏好|settings guide
 查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次战斗自动显示操作入门 → 下一项按钮与图标 → 去布阵并开战 → 自动显示实战建议 → 下一项状态 → 完成|每项保持暂停。关闭、叉号或 Esc 跳过全部剩余指引，后续战斗不再自动弹出；右上问号和 F1 仍可随时重看。
-编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始|模板带入832名公共人物的归属、驻地与登场配置。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；初始条约不产生费用或功绩。游戏保留剧本及人物快照。
+编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始|七个三国模板带入832名公共人物的开局配置。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；初始条约不产生费用或功绩。游戏保留剧本及人物快照。
 交换与管理剧本|scenario-editor-overview scenario-editor-factions|剧本编辑器 → 导入剧本、导出剧本或目录删除 → 确认|导入完整校验后写入，重复编号另存副本；删除前确认，不影响已开局进度。若另一窗口已修改同一剧本，可将本窗草稿另存副本。
 编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 查找或分类 → 选择宝物 → 修改名称与效果，武器可调整属性增幅 → 保存配置|保存后用于新局；已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页或战役页 → 武将编辑器 → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
