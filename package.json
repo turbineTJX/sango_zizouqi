@@ -7,7 +7,7 @@
   "scripts": {
     "start:desktop": "node scripts/start-desktop.mjs",
     "verify:desktop-preview": "node scripts/verify-desktop-preview.mjs",
-    "test:scenario-editor": "node --test tests/main-city-rule.test.mjs tests/scenario-editor.test.mjs tests/reference-scenarios.test.mjs tests/national-campaign.test.mjs",
+    "test:scenario-editor": "node --test tests/main-city-rule.test.mjs tests/scenario-editor.test.mjs tests/han-garrisons.test.mjs tests/reference-scenarios.test.mjs tests/national-campaign.test.mjs",
     "verify:scenario-editor": "node scripts/verify-scenario-editor-ui.mjs",
     "verify:scenario-opening": "node scripts/verify-scenario-opening-ui.mjs",
     "ui:style:check": "node scripts/check-ui-style-system.mjs",

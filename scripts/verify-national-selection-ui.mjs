@@ -37,7 +37,7 @@ try{
  assert.equal(await detail('cities').locator('b').innerText(),String(cities.length));
  assert.equal(await detail('officers').locator('b').innerText(),String(people.length));
  await detail('cities').click();await shot('cities');
- assert.ok(await page.locator('.opening-directory [data-tab="cities"]').evaluate(el=>document.activeElement===el));
+ assert.ok(await page.locator('#national-query').evaluate(el=>document.activeElement===el));
  assert.equal(await rows.count(),cities.length);
  assert.equal((await rows.locator('td:last-child').allTextContents()).reduce((sum,n)=>sum+Number(n),0),people.length);
  await page.locator('.opening-directory [data-tab="officers"]').click();await shot('officers');

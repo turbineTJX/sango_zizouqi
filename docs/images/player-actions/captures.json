@@ -8,8 +8,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T09:41:08.744Z",
-    "sourceHash": "bbcb0e85ad390bd8f8e3c990d2976cf4d6d773bdaf5408b698436030b10b5318"
+    "capturedAt": "2026-12-14T15:50:32.550Z",
+    "sourceHash": "1c64ec98167f7b2c16fa1a2c115a1b153538b0cf9e82131f8a3b4f9452faac0b"
   },
   "city-menu": {
     "title": "城市现役、预备、伤兵与城防耐久",
@@ -20,8 +20,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T09:41:17.313Z",
-    "sourceHash": "222213fbeb706e086467803d8fb8cec881000b96136dc4403df2ee1ea4804e5d"
+    "capturedAt": "2026-12-14T15:50:24.363Z",
+    "sourceHash": "98308e244f525cfa487f5cb15090669d2c3d08a79e4f59c25d10537b08620b99"
   },
   "domestic": {
     "title": "城市委任的六个方向与岗位",
@@ -164,8 +164,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T09:41:10.149Z",
-    "sourceHash": "bbcb0e85ad390bd8f8e3c990d2976cf4d6d773bdaf5408b698436030b10b5318"
+    "capturedAt": "2026-12-14T15:50:33.886Z",
+    "sourceHash": "1c64ec98167f7b2c16fa1a2c115a1b153538b0cf9e82131f8a3b4f9452faac0b"
   },
   "journal": {
     "title": "按类别查阅日志",
@@ -860,8 +860,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T14:20:35.598Z",
-    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
+    "capturedAt": "2026-12-14T15:49:01.135Z",
+    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
   },
   "scenarios": {
     "title": "选择剧本",
@@ -872,8 +872,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T14:20:36.549Z",
-    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
+    "capturedAt": "2026-12-14T15:49:02.181Z",
+    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
   },
   "faction": {
     "title": "选择势力",
@@ -884,8 +884,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T14:20:37.193Z",
-    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
+    "capturedAt": "2026-12-14T15:49:02.915Z",
+    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
   },
   "custom": {
     "title": "历史战役的先遣、援军和事件",
@@ -2024,8 +2024,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T09:41:17.875Z",
-    "sourceHash": "222213fbeb706e086467803d8fb8cec881000b96136dc4403df2ee1ea4804e5d"
+    "capturedAt": "2026-12-14T15:50:24.975Z",
+    "sourceHash": "98308e244f525cfa487f5cb15090669d2c3d08a79e4f59c25d10537b08620b99"
   },
   "domestic-landscape": {
     "title": "手机横屏选择六个委任方向",
@@ -2336,8 +2336,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:15:31.180Z",
-    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
+    "capturedAt": "2026-12-14T15:49:40.441Z",
+    "sourceHash": "b4314cf0a5c21676c1ed6412afb5132f7fa16b178659b033e6e419c9b64d3f64"
   },
   "scenario-editor-cities": {
     "title": "城池归属与开局资源",
@@ -2348,8 +2348,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:15:31.389Z",
-    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
+    "capturedAt": "2026-12-14T15:49:40.609Z",
+    "sourceHash": "b4314cf0a5c21676c1ed6412afb5132f7fa16b178659b033e6e419c9b64d3f64"
   },
   "scenario-editor-officers": {
     "title": "武将驻地安排",
@@ -2360,8 +2360,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:15:31.528Z",
-    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
+    "capturedAt": "2026-12-14T15:49:40.739Z",
+    "sourceHash": "b4314cf0a5c21676c1ed6412afb5132f7fa16b178659b033e6e419c9b64d3f64"
   },
   "scenario-editor-factions": {
     "title": "势力目录与增减",
@@ -2372,8 +2372,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:15:31.672Z",
-    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
+    "capturedAt": "2026-12-14T15:49:40.873Z",
+    "sourceHash": "b4314cf0a5c21676c1ed6412afb5132f7fa16b178659b033e6e419c9b64d3f64"
   },
   "scenario-editor-landscape": {
     "title": "手机横屏武将表与排序",
@@ -2384,8 +2384,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-14T14:15:31.779Z",
-    "sourceHash": "d55f46f2317f8d697c32c89b961b39068566eeaea88793f21237e5ff0f99353e"
+    "capturedAt": "2026-12-14T15:49:40.973Z",
+    "sourceHash": "b4314cf0a5c21676c1ed6412afb5132f7fa16b178659b033e6e419c9b64d3f64"
   },
   "treasure-editor": {
     "title": "宝物名称效果与本机配置",
@@ -2456,8 +2456,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:16:27.393Z",
-    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
+    "capturedAt": "2026-12-14T15:49:58.906Z",
+    "sourceHash": "f2fb230e05efc0de1adcfa6b4a913fa24fe95d3fac53cd4ac11e8ad551348df4"
   },
   "scenario-person-appointment": {
     "title": "逐人等级、忠诚与任职",
@@ -2468,8 +2468,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:16:27.513Z",
-    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
+    "capturedAt": "2026-12-14T15:49:59.029Z",
+    "sourceHash": "f2fb230e05efc0de1adcfa6b4a913fa24fe95d3fac53cd4ac11e8ad551348df4"
   },
   "scenario-person-schedule": {
     "title": "武将登场与在野日期",
@@ -2480,8 +2480,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:16:27.636Z",
-    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
+    "capturedAt": "2026-12-14T15:49:59.152Z",
+    "sourceHash": "f2fb230e05efc0de1adcfa6b4a913fa24fe95d3fac53cd4ac11e8ad551348df4"
   },
   "scenario-custom-force": {
     "title": "以自建武将建立势力",
@@ -2492,8 +2492,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:16:27.774Z",
-    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
+    "capturedAt": "2026-12-14T15:49:59.299Z",
+    "sourceHash": "f2fb230e05efc0de1adcfa6b4a913fa24fe95d3fac53cd4ac11e8ad551348df4"
   },
   "scenario-initial-diplomacy": {
     "title": "初始同盟与期限",
@@ -2504,8 +2504,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T14:16:27.890Z",
-    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
+    "capturedAt": "2026-12-14T15:49:59.431Z",
+    "sourceHash": "f2fb230e05efc0de1adcfa6b4a913fa24fe95d3fac53cd4ac11e8ad551348df4"
   },
   "scenario-landscape-schedule": {
     "title": "手机横屏人物日期配置",
@@ -2516,8 +2516,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-14T14:16:27.962Z",
-    "sourceHash": "8068387b9afea322db6264b013c56f9f52a1af074729eaad1fb0e49df98a557c"
+    "capturedAt": "2026-12-14T15:49:59.510Z",
+    "sourceHash": "f2fb230e05efc0de1adcfa6b4a913fa24fe95d3fac53cd4ac11e8ad551348df4"
   },
   "player-handoff": {
     "title": "侦察与在办事务冲突：返回保留原工作，立即执行才中止",
@@ -2540,8 +2540,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T14:17:06.752Z",
-    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
+    "capturedAt": "2026-12-14T15:50:13.047Z",
+    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
   },
   "observer-map": {
     "title": "观战时切换视角",
@@ -2552,8 +2552,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T14:17:11.593Z",
-    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
+    "capturedAt": "2026-12-14T15:50:17.263Z",
+    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
   },
   "army-card-landscape": {
     "title": "手机横屏军团驻守与变更目的地",
@@ -3116,8 +3116,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T14:20:37.592Z",
-    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
+    "capturedAt": "2026-12-14T15:49:03.397Z",
+    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
   },
   "opening-officers": {
     "title": "武将驻地与能力",
@@ -3128,8 +3128,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T14:20:38.022Z",
-    "sourceHash": "52e26182c9d711e88f73ee839ecb78cc9cca033721af46a3e26bdf3564bb102c"
+    "capturedAt": "2026-12-14T15:49:03.820Z",
+    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
   },
   "affairs-focus": {
     "title": "按城市选择重心与自动委任",
@@ -3164,8 +3164,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T09:41:10.667Z",
-    "sourceHash": "bbcb0e85ad390bd8f8e3c990d2976cf4d6d773bdaf5408b698436030b10b5318"
+    "capturedAt": "2026-12-14T15:50:34.374Z",
+    "sourceHash": "1c64ec98167f7b2c16fa1a2c115a1b153538b0cf9e82131f8a3b4f9452faac0b"
   },
   "diplomacy-waiting": {
     "title": "我方已批准，等待对方答复",

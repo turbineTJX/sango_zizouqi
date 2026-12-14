@@ -169,7 +169,7 @@ export class OfficerEditor{
  }
  confirmationMarkup(){
   const p=this.pending;if(!p)return '';
-  const message=p.regional?`添加 ${this.importPreview.officers.length} 名汉末地方人物？占用自建名额，保留已收录者的修改。新开内置剧本时按年代在各地在野登场。`:
+  const message=p.regional?`添加 ${this.importPreview.officers.length} 名汉末地方人物？占用自建名额，保留已收录者的修改。七个三国剧本已包含这些人物，无需添加即可开局。`:
    p.kind==='leave'?'当前修改尚未保存。':p.kind==='reset'?'恢复默认资料？本机对此武将的修改将移除。':p.kind==='delete'?'删除此自建武将？已有游戏存档保留原人物。':`导入 ${this.importPreview.officers.length} 名武将？相同编号将覆盖本机记录，当前未保存的修改将舍弃。`;
   return `<section class="officer-editor-confirm ui-panel" role="alert"><p>${message}</p><div>${p.kind==='leave'?button('save-leave','保存并继续')+button('discard-leave','舍弃修改'):button('confirm-'+p.kind,'确认')}${button('cancel-confirm','取消')}</div></section>`;
  }

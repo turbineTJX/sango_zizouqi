@@ -1,4 +1,4 @@
-// Optional Han regional roster. The serial is permanent and is also the art key.
+// Han regional roster for all seven openings. The serial is permanent and is also the art key.
 // Each entry declares its own placement options. from/through and service
 // transitions are scenario choices, not inferred birth or death records.
 // Cities are listed by preference, with no fallback to the national capital.

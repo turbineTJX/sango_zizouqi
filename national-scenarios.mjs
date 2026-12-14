@@ -9,7 +9,9 @@ import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 const NATIONAL_MAP={...MAP_SOURCE,cities:CITY_DESIGNS,roads:NATIONAL_ROAD_DESIGNS};
 export const NATIONAL_MAP_COUNTS=Object.fromEntries(['city','gate','port'].map(kind=>[kind,CITY_DESIGNS.filter(c=>c.kind===kind).length]));
-import {OFFICER_CATALOG} from './officer-catalog.mjs';
+import {OFFICER_CATALOG,OFFICER_BY_ID,currentOfficerLibrary,withOfficerLibrary} from './officer-catalog.mjs';
+import {regionalOfficerPack,s11OfficerId} from './officer-library-data.mjs';
+import {HAN_OPENINGS} from './data/design/han-openings.mjs';
 import {validateScenarioDocument,scenarioRuntimeId,scenarioPeople,scenarioTown} from './scenario-document.mjs';
 import {attachFactionTable,registerRuntimeFaction} from './faction-registry.mjs';
 import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
@@ -136,62 +138,49 @@ export function nationalWorld(id){
  const nodes=cities.filter(c=>c.kind!=='city').map(({id,name,kind,x,y,province,sourceId})=>({id,name,kind,x,y,province,sourceId,owner:'neutral'}));
  return {cities:cities.filter(c=>c.kind==='city'),...network,junctions:[...network.junctions,...nodes]};
 }
-// Explicit opening rosters take precedence over the timeless reference roster.
-const opening={cao:['曹操','夏侯惇','夏侯渊','许褚','张辽','于禁','乐进','徐晃','李典','曹仁','曹洪','郭嘉','荀彧','荀攸','程昱','满宠','陈群'],yuan:['袁绍','颜良','文丑','张郃','高览','沮授','田丰','审配','逢纪','许攸','袁谭','袁尚','袁熙'],'force-2':['刘备','关羽','张飞','赵云','孙乾','简雍','糜竺'],'force-4':['马腾','马超','马岱','庞德','韩遂'],sunce:['孙策','孙权','周瑜','鲁肃','程普','黄盖','韩当','周泰','蒋钦','太史慈','张昭','张纮'],'force-7':['刘表','黄忠','魏延','文聘','黄祖','蔡瑁','蒯良','蒯越','韩玄','刘琦','刘琮'],liuzhang:['刘璋','张任','严颜','法正','黄权','刘巴','吴懿','李严'],'force-10':['张鲁','张卫','阎圃','杨松'],'force-13':['公孙度','公孙康']};
-// Additional adult officers available to these forces in the 200-era playable roster.
-// Named placements avoid moving future recruits or unrelated catalogue characters en masse.
-const openingExpansion={
- cao:['贾诩','张绣','董昭','毛玠','刘晔','杜畿','国渊','朱灵','吕虔','李通','陈矫','袁涣','王忠','温恢','贾逵','吴质','徐邈','张既','杨修','刘馥','梁习','娄圭'],
- yuan:['崔琰','牵招','郭援','焦触','张南','李孚'],
- sunce:['顾雍','日骘','吕范','吕岱','陈武','董袭','贺齐','宋谦','朱桓','张承','严畯','程秉','潘璋'],
- 'force-7':['伊籍','王粲','王威','韩嵩','桓阶','傅巽','苏飞','向朗','霍峻','潘濬']
-};
 export function scenarioOfficerEligible(spec,u){
  return ['common','custom'].includes(u.sourceKind)&&!spec.officerExclusions?.includes(u.sourceId)&&(spec.kind==='fictional'||(!u.birthYear||u.birthYear+16<=spec.year)&&(!u.deathYear||u.deathYear>=spec.year)&&(!scenarioDebutYear(u)||scenarioDebutYear(u)<=spec.year));
 }
 const canAppear=(spec,u,includeFuture)=>includeFuture?['common','custom'].includes(u.sourceKind)&&!spec.officerExclusions?.includes(u.sourceId)&&(spec.kind==='fictional'||!u.deathYear||availableYear(spec,u)<=u.deathYear):scenarioOfficerEligible(spec,u);
-function referenceRoster(spec,cities,includeFuture){
- const bySource=new Map(OFFICER_CATALOG.filter(u=>u.sourceKind==='common').map(u=>[u.sourceId,u])),placed=new Map();
- const factions=new Set(spec.factions),mapping=new Map();
- if(spec.layout==='reference')for(const f of REFERENCE_SCENARIO.forces)mapping.set(f.sourceId,referenceFaction(f.sourceId));
- else for(const [faction,ids] of Object.entries(spec.referenceGroups))for(const id of ids)mapping.set(id,faction);
- const capitals=Object.fromEntries(spec.factions.map(f=>[f,spec.layout==='historical'?(spec.capitals?.[f]||(f==='cao'&&cities.some(c=>c.id===spec.capital&&c.owner===f)?spec.capital:spec.cityGroups[f].map(key).find(id=>cities.some(c=>c.id===id&&c.owner===f)))):cities.find(c=>c.owner===f)?.id]));
- for(const p of REFERENCE_SCENARIO.people){
-  const u=bySource.get(p.sourceId),faction=mapping.get(p.forceId);if(!u||!factions.has(faction)||![1,2,3,4].includes(p.state)||spec.officerExclusions?.includes(p.sourceId)||!canAppear(spec,u,includeFuture))continue;
-  const home=cities.find(c=>c.sourceId===p.citySourceId&&c.owner===faction)||cities.find(c=>c.id===capitals[faction]);
-  if(home)placed.set(u.id,{id:u.id,faction,cityId:home.id});
- }
- for(const entry of spec.officerPlacements||[]){
-  const u=bySource.get(entry.sourceId);if(!u)throw Error('剧本人事不在公共人物库：'+entry.sourceId);
-  if(!factions.has(entry.faction)||!cities.some(c=>c.id===entry.cityId&&c.owner===entry.faction))throw Error('剧本人事驻城与势力不匹配：'+entry.sourceId);
-  if(canAppear(spec,u,includeFuture))placed.set(u.id,{id:u.id,faction:entry.faction,cityId:entry.cityId});
- }
- // A ruler is a real catalogue person and is always placed in a city they own.
- // Source-only scenarios keep the ruler's original home; historical ones use
- // the declared capital instead of redistributing people to fill every town.
- for(const faction of spec.factions){
-  const u=bySource.get(NATIONAL_FACTIONS[faction].leaderSourceId);if(!u||!scenarioOfficerEligible(spec,u))throw Error('剧本君主年代无效：'+faction);
-  const home=spec.layout==='reference'?placed.get(u.id)?.cityId:capitals[faction];if(!cities.some(c=>c.id===home&&c.owner===faction))throw Error('剧本君主缺少所属城池：'+faction);
-  placed.set(u.id,{id:u.id,faction,cityId:home});
- }
- return [...placed.values()];
+// Merge only into the active game or template. Local edits take priority, and
+// the editor's persistent library keeps all its free slots.
+export function hanOfficerLibrary(){
+ const library=currentOfficerLibrary();
+ library.officers=library.officers.filter(o=>!s11OfficerId(o.id));
+ library.officers.push(...regionalOfficerPack(library).officers);
+ return library;
+}
+export function scenarioCityOverrides(spec){
+ return spec.customDocument?.cities??HAN_OPENINGS[spec.id]?.cities??[];
 }
 export function nationalRoster(id,cities,{includeFuture=false}={}){
  if(auditScenarios.has(id))return structuredClone(auditScenarios.get(id).roster);
  const spec=nationalScenario(id);if(!spec)throw Error('未知天下剧本');
  if(spec.customDocument){const d=spec.customDocument;return d.officers.filter(o=>o.state==='serving'&&scenarioDateDay(d,o.debutDate)<=scenarioStartDay(d)).map(o=>({...structuredClone(o),faction:spec.factionMap[o.faction]}));}
- if(spec.layout==='reference'||spec.layout==='historical')return referenceRoster(spec,cities,includeFuture);
- const common=OFFICER_CATALOG.filter(u=>u.sourceKind==='common'),bySource=new Map(common.map(u=>[u.sourceId,u]));
- const placed=new Map(),capital={cao:'xuchang',yuan:'ye','force-2':key(15),'force-4':key(22),sunce:key(23),'force-7':key(30),liuzhang:key(40),'force-10':key(37),'force-13':key(1)};
- if(id==='guandu-200')for(const [faction,names]of Object.entries(opening).filter(([f])=>nationalScenario(id).factions.includes(f)))for(const name of [...names,...(openingExpansion[faction]||[])]){const u=common.find(u=>u.name===name||u.aliases.includes(name));if(u&&canAppear(spec,u,includeFuture))placed.set(u.id,{id:u.id,faction,cityId:capital[faction]});}
- const sourceFaction={...Object.fromEntries(['force-9','force-11','force-16','force-17','force-18','force-19','force-20','force-29','force-30','force-41'].map(f=>[f,'cao'])),'force-3':'sunce','force-23':'sunce','force-24':'sunce','force-25':'sunce','force-5':'liuzhang','force-28':'liuzhang','force-39':'liuzhang','force-40':'liuzhang','force-32':'force-7','force-33':'force-7','force-34':'force-7','force-35':'force-7','force-12':'yuan','force-14':'yuan','force-15':'yuan','force-21':'yuan','force-42':'force-4'};
- for(const p of REFERENCE_SCENARIO.people){const u=bySource.get(p.sourceId);if(!u||placed.has(u.id)||![1,2,3,4].includes(p.state)||!canAppear(spec,u,includeFuture))continue;
-  const originalFaction=referenceFaction(p.forceId),sourceHome=cities.find(c=>c.sourceId===p.citySourceId);
-  const faction=id==='heroes-251'?({cao:'cao',yuan:'yuan','force-2':'force-2','force-3':'sunce'}[originalFaction]||sourceHome?.owner||'neutral'):sourceFaction[originalFaction]||originalFaction;
-  const home=cities.find(c=>c.sourceId===p.citySourceId&&c.owner===faction)||cities.find(c=>c.owner===faction&&c.kind==='city');
-  if(home&&faction!=='neutral')placed.set(u.id,{id:u.id,faction,cityId:home.id});
- }
- return [...placed.values()];
+ return withOfficerLibrary(hanOfficerLibrary(),()=>hanRoster(spec,cities,includeFuture));
+}
+function hanRoster(spec,cities,includeFuture){
+  const roster=[],owners=new Map(cities.map(c=>[c.id,c.owner]));
+  for(const {id:cityId,owner:faction,troops} of HAN_OPENINGS[spec.id].cities){
+   if(owners.get(cityId)!==faction)throw Error('剧本人物缺少声明驻地或势力不匹配：'+cityId);
+   for(const [personId,count] of Object.entries(troops)){
+    const u=OFFICER_BY_ID[personId];
+    if(!u)throw Error('剧本人事不在人物库：'+personId);
+    if(!canAppear(spec,u,includeFuture))continue;
+    const row={id:personId,cityId,faction};
+    if(count!==null&&scenarioOfficerEligible(spec,u)){
+     row.troops=count;
+     row.wounded=0;
+     if(REGIONAL_BY_ID[personId])row.level=1;
+    }
+    roster.push(row);
+   }
+  }
+  for(const faction of spec.factions){
+   const leader=NATIONAL_FACTIONS[faction].leaderSourceId;
+   if(!roster.some(o=>o.faction===faction&&OFFICER_BY_ID[o.id].sourceId===leader&&scenarioOfficerEligible(spec,OFFICER_BY_ID[o.id])))throw Error('剧本君主年代无效：'+faction);
+  }
+  return roster;
 }
 // One personnel configuration drives both built-in campaigns and editor copies.
 // The reference gives years only; January 1 is the explicit local date convention.
@@ -199,7 +188,10 @@ export function nationalPersonnel(id,cities){
  const spec=nationalScenario(id);if(!spec)throw Error('未知天下剧本');
  if(spec.customDocument)return structuredClone(spec.customDocument.officers);
  if(spec.auditOnly)return [];
- const serving=new Map(nationalRoster(id,cities,{includeFuture:true}).map(o=>[o.id,o]));
+ return withOfficerLibrary(hanOfficerLibrary(),()=>openingPersonnel(spec,cities));
+}
+function openingPersonnel(spec,cities){
+ const serving=new Map(hanRoster(spec,cities,true).map(o=>[o.id,o]));
  return OFFICER_CATALOG.map(u=>{
   const p=u.sourceKind==='common'?referencePeople.get(u.sourceId):null,assignment=serving.get(u.id),year=spec.kind==='fictional'?spec.year:personDebutYear(spec,u);
   const regional=REGIONAL_BY_ID[u.id];
@@ -212,7 +204,7 @@ export function nationalPersonnel(id,cities){
   if(!excluded&&!dead&&u.sourceKind==='common'&&!declaredCity)throw Error('剧本人物缺少声明驻地：'+u.name);
   const cityId=declaredCity||cities.find(c=>c.id===spec.capital)?.id||cities[0].id;
   const debutDate={year,month:1,day:1};
-  return {id:u.id,state,cityId,...(assignment?{faction:assignment.faction}:{}),...(!['dead','excluded'].includes(state)?{debutDate,...(state==='free'?{freeDate:{...debutDate}}:{})}:{})};
+  return {id:u.id,state,cityId,...assignment,...(!['dead','excluded'].includes(state)?{debutDate,...(state==='free'?{freeDate:{...debutDate}}:{})}:{})};
  });
 }
 export function campaignDate(s,{period=false,day=s.campaign?.day||1,turn=null}={}){

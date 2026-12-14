@@ -16,7 +16,7 @@ test('every built-in template excludes generic tribe actors without deleting pub
  const ids=Array.from({length:8},(_,i)=>'person-'+(722+i));
  for(const spec of NATIONAL_SCENARIOS){
   const world=nationalWorld(spec.id),doc=createScenarioDocument(spec.id),s=newCampaign(37,spec.id),roster=nationalRoster(spec.id,world.cities,{includeFuture:true});
-  assert.equal(doc.officers.length,832);
+  assert.equal(doc.officers.length,960);
   for(const id of ids){
    assert.ok(OFFICER_BY_ID[id]);assert.equal(doc.officers.find(o=>o.id===id).state,'excluded');assert.ok(!roster.some(o=>o.id===id));
    assert.equal(s.campaign.domestic.people.find(p=>p.id===id).status,'EXCLUDED');assert.equal(discoverTalent(s,id,s.campaign.playerFaction),false);
@@ -36,8 +36,8 @@ for(const spec of added){
   const w=nationalWorld(spec.id),roster=nationalRoster(spec.id,w.cities);assert.equal(w.cities.length,76);assert.equal(w.junctions.length,77);assert.equal(w.roads.length,223);
   assert.equal(new Set(roster.map(r=>r.id)).size,roster.length);
   const s=newCampaign(217,spec.id),actual=[...s.cities.flatMap(c=>c.units.map(u=>({id:u.id,faction:c.owner,cityId:c.id}))),...s.campaign.idle.map(o=>({id:o.unit.id,faction:o.faction,cityId:o.location}))];
-  assert.deepEqual(actual.sort((a,b)=>a.id.localeCompare(b.id)),[...roster].sort((a,b)=>a.id.localeCompare(b.id)));
-  for(const row of roster){assert.ok(scenarioOfficerEligible(spec,OFFICER_BY_ID[row.id]));assert.equal(w.cities.find(c=>c.id===row.cityId)?.owner,row.faction);assert.equal(OFFICER_BY_ID[row.id].sourceKind,'common');}
+  assert.deepEqual(actual.sort((a,b)=>a.id.localeCompare(b.id)),roster.map(({id,faction,cityId})=>({id,faction,cityId})).sort((a,b)=>a.id.localeCompare(b.id)));
+  for(const row of roster){assert.ok(scenarioOfficerEligible(spec,OFFICER_BY_ID[row.id]));assert.equal(w.cities.find(c=>c.id===row.cityId)?.owner,row.faction);assert.ok(['common','custom'].includes(OFFICER_BY_ID[row.id].sourceKind));}
   for(const faction of spec.factions){
    const start=newCampaign(217,spec.id,faction),rows=campaignOfficers(start);assert.ok(rows.length>0);assert.ok(rows.some(r=>OFFICER_BY_ID[r.unit.id].sourceId===NATIONAL_FACTIONS[faction].leaderSourceId));
    assert.equal(start.cities.find(c=>c.id===playerHome(start)).owner,faction);assert.equal(restore(start).campaign.playerFaction,faction);
@@ -54,11 +54,11 @@ for(const spec of added){
  });
 }
 test('full source scenario preserves the project city owners and serving public people; the historical eras really differ',()=>{
- const w=nationalWorld('all-heroes-251'),r=nationalRoster('all-heroes-251',w.cities),faction=n=>n===1?'cao':n===8?'yuan':n?`force-${n}`:'neutral';
+ const w=nationalWorld('all-heroes-251'),r=nationalRoster('all-heroes-251',w.cities).filter(o=>!o.id.startsWith('custom-')),faction=n=>n===1?'cao':n===8?'yuan':n?`force-${n}`:'neutral';
  assert.equal(NATIONAL_SCENARIOS.length,7);assert.equal(NATIONAL_SCENARIOS.find(s=>s.id==='all-heroes-251').factions.length,37);assert.equal(REFERENCE_SCENARIO.people.length,832);
  for(const c of REFERENCE_SCENARIO.cities)assert.equal(w.cities.find(x=>x.sourceId===c.sourceId).owner,faction(c.forceId));
  const sourceActive=REFERENCE_SCENARIO.people.filter(p=>[1,2,3,4].includes(p.state)&&REFERENCE_SCENARIO.forces.some(f=>f.sourceId===p.forceId));assert.equal(r.length,sourceActive.length);
- for(const p of sourceActive){const row=r.find(o=>OFFICER_BY_ID[o.id].sourceId===p.sourceId);assert.equal(row.faction,faction(p.forceId));assert.equal(w.cities.find(c=>c.id===row.cityId).sourceId,p.citySourceId);}
+ for(const p of sourceActive){const row=r.find(o=>OFFICER_BY_ID[o.id].sourceId===p.sourceId);assert.equal(row.faction,faction(p.forceId));assert.equal(w.cities.find(c=>c.id===row.cityId).owner,row.faction);}
  const a=nationalWorld('coalition-190'),b=nationalWorld('warlords-194'),c=nationalWorld('red-cliffs-208'),d=nationalWorld('hanzhong-219');
  assert.notDeepEqual(a.cities.map(c=>c.owner),b.cities.map(c=>c.owner));assert.notDeepEqual(c.cities.map(c=>c.owner),d.cities.map(c=>c.owner));
  const late=nationalRoster('hanzhong-219',d.cities);assert.ok(!late.some(o=>o.id==='jia'));for(const id of ['person-125','person-186'])assert.equal(late.find(o=>o.id===id).faction,'force-2');
@@ -75,7 +75,7 @@ test('reference snapshot carries all public source years and reproducible proven
 test('all seven editor templates carry every person, allegiance, source location and availability date',()=>{
  for(const spec of NATIONAL_SCENARIOS){
   const world=nationalWorld(spec.id),personnel=nationalPersonnel(spec.id,world.cities),doc=createScenarioDocument(spec.id),s=newCampaign(93,spec.id),serving=servingPeople(s);
-  assert.equal(doc.kind,spec.kind);assert.equal(doc.officers.length,832);assert.deepEqual(doc.officers,personnel);
+  assert.equal(doc.kind,spec.kind);assert.equal(doc.officers.length,960);assert.deepEqual(doc.officers,personnel);
   for(const o of personnel){
    const person=s.campaign.domestic.people.find(p=>p.id===o.id);
    if(serving.has(o.id)){assert.equal(o.state,'serving');assert.equal(serving.get(o.id).faction,o.faction);continue;}

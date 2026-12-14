@@ -1,10 +1,10 @@
 {
   "format": "sango-scenario",
   "version": 2,
-  "id": "scenario:han-garrisons-v1-all-heroes-251",
+  "id": "scenario:han-all-heroes-251",
   "sourceScenario": "all-heroes-251",
-  "name": "群雄集结·地方分驻",
-  "description": "含汉末地方人物128名。本局在仕468人，各势力按原现役总数分驻，所有已归属主城均有驻将。丁原五人分守五座主城，离石、长子暂空。",
+  "name": "群雄集结",
+  "description": "按参考项目的群雄版图开局，曹操、刘备、孙坚、董卓、吕布、张角等37位有城君主同世争雄。",
   "year": 251,
   "month": 1,
   "day": 1,

@@ -1,6 +1,7 @@
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
 import {assetCatalog} from './asset-catalog.mjs';
-import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,campaignDate,nationalWorld,nationalRoster,registerCustomScenario} from './national-scenarios.mjs';
+import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,campaignDate,nationalWorld,nationalRoster,registerCustomScenario,hanOfficerLibrary} from './national-scenarios.mjs';
+import {HAN_OPENINGS} from './data/design/han-openings.mjs';
 import {OFFICER_BY_ID,withOfficerLibrary} from './officer-catalog.mjs';
 import {offersScoutLesson} from './opening-scout-lesson.mjs';
 import {icon} from './ui-icons.mjs';
@@ -34,13 +35,33 @@ function map(spec,selected,w=nationalWorld(spec.id)){
  return `<svg class="selection-map" viewBox="0 0 1024 1024" aria-label="${esc(spec.name)}势力分布">${atlasOverviewMarkup('selection-land')}${landscape}${geographyLabels()}${markers}</svg>`;
 }
 const footer=`<footer class="selection-footer"><span>占领全部 ${NATIONAL_MAP_COUNTS.city} 座城市</span><button class="text-button" data-action="load">读取存档</button><button class="text-button" data-action="settings">设置</button></footer>`;
+// Exact imports of the two distributed Han packages are superseded. Keep
+// their saved games, editor documents and every modified work addressable.
+const hanImports=new Set([
+  "custom-play:han-garrisons-v1-guandu-200:91fe8bd1-45dde28f",
+  "custom-play:han-regional-v1-guandu-200:182409af-f4046a13",
+  "custom-play:han-garrisons-v1-heroes-251:e2f9f63c-23026fb0",
+  "custom-play:han-regional-v1-heroes-251:c5e5ff91-dd4956d",
+  "custom-play:han-garrisons-v1-coalition-190:de743fe9-904a6483",
+  "custom-play:han-regional-v1-coalition-190:adbea805-7384950b",
+  "custom-play:han-garrisons-v1-warlords-194:765026ff-9716ebbd",
+  "custom-play:han-regional-v1-warlords-194:d4d758f4-3e16c412",
+  "custom-play:han-garrisons-v1-red-cliffs-208:cedd90e3-731a65d1",
+  "custom-play:han-regional-v1-red-cliffs-208:87971487-71ce65d5",
+  "custom-play:han-garrisons-v1-hanzhong-219:f6d837fa-3f5a6362",
+  "custom-play:han-regional-v1-hanzhong-219:42738df5-ada1ca03",
+  "custom-play:han-garrisons-v1-all-heroes-251:3b5d6419-1985764d",
+  "custom-play:han-regional-v1-all-heroes-251:9aed3895-880c109f"
+]);
+for(const row of Object.values(HAN_OPENINGS))hanImports.add(row.runtimeId);
+
 export function nationalLobby(resume,draft={},customDocuments=[]){
  // A previous manual import of the exact same snapshot needs only one row.
  // Edits and copies have different runtime IDs and remain selectable.
  const scenarios=[...BUILTIN_SCENARIOS];
  for(const doc of customDocuments){
   const id=registerCustomScenario(doc);
-  if(!scenarios.some(s=>s.id===id))scenarios.push(nationalScenario(id));
+  if(!hanImports.has(id)&&!scenarios.some(s=>s.id===id))scenarios.push(nationalScenario(id));
  }
  const selected=nationalScenario(draft.scenarioId)?.customDocument;
  const render=()=>nationalLobbyInCatalog(resume,draft,scenarios);
@@ -136,7 +157,7 @@ export function nationalDetail({scenarioId,faction},tab){
   });
   return {name:NATIONAL_FACTIONS[faction].name,cities:[...places.values()],officers:rows,tab};
  }
- return spec.customDocument?withOfficerLibrary(spec.customDocument.officerLibrary,preview):preview();
+ return withOfficerLibrary(spec.customDocument?.officerLibrary??hanOfficerLibrary(),preview);
 }
 
 export function nationalDetailMarkup(detail){

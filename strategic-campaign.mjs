@@ -48,7 +48,7 @@ import {roadDistance,campaignRoads,chosenRoad,roadCost,movementPoints} from './s
 import {travelPosition as armyPosition} from './road-geometry.mjs';
 import {residentOfficer} from './city-personnel.mjs';
 import {initializeStrategicAI,manageStrategicEconomy,planStrategicAI,validateStrategicAI} from './strategic-ai.mjs';
-import {nationalScenario,nationalWorld,nationalRoster,registerCustomScenario} from './national-scenarios.mjs';
+import {nationalScenario,nationalWorld,nationalRoster,registerCustomScenario,hanOfficerLibrary,scenarioCityOverrides} from './national-scenarios.mjs';
 import {FACTIONS} from './engine.mjs';
 import {installTreasureCatalog} from './treasure-catalog.mjs';
 import {newGame, makeOfficer, startBattle, combatUnit, stepBattle, planBattleCouncilAI, planBattleCouncilsAI, lockDeployment, issueCommand, battleStratagems, STRATAGEMS, armyCommanders, armyTroops, campaignSaveValidator, battleWounded, log} from './engine.mjs';
@@ -108,7 +108,8 @@ export function dailyConsumption(s,a){
   return foodConsumption(liveSoldiers(s,a),wounded);
 }
 export function newCampaign(seed=521200,scenarioId=null,faction='cao',{allAI=false,treasureDesigns=null}={}){
-  const customDocument=nationalScenario(scenarioId)?.customDocument;if(customDocument)activateOfficerLibrary(customDocument.officerLibrary);
+  const spec=nationalScenario(scenarioId),customDocument=spec?.customDocument;
+  if(spec&&!spec.auditOnly)activateOfficerLibrary(customDocument?.officerLibrary??hanOfficerLibrary());
   if(customDocument)faction=nationalScenario(scenarioId).factionMap[faction]||faction;
   if(typeof allAI!=='boolean'||allAI&&!scenarioId)throw new Error('观战须选择天下剧本');
   const s=newGame(seed);if(treasureDesigns)installTreasureCatalog(s,treasureDesigns);s.cities.forEach(c=>{c.units=[];c.hunger=0;});
@@ -160,7 +161,7 @@ function initializeNationalCampaign(s,scenarioId){
     s.armies.push({id:`a${s.nextId++}`,name:`${c.name}初始兵员`,faction:c.owner,location:c.id,homeCity:c.id,route:[],target:null,travel:null,task:'驻守',morale:80,tactic:'balanced',leader:leader.id,advisor:[...units].sort((a,b)=>b.intellect-a.intellect)[0].id,units,supply:units.length*600,supplyCapacity:armySupplyCapacity(units),hunger:0,supplyIn:0,supplyLine:null,cooldownDay:0,stationary:c.kind!=='city',detached:false});
   }
   consolidateCityArmies(s,{opening:true});
-  if(spec.customDocument)for(const entry of spec.customDocument.cities){const c=s.cities.find(c=>c.id===entry.id);for(const key of ['gold','grain','manpower'])if(entry[key]!==undefined)c[key]=entry[key];}
+  for(const entry of scenarioCityOverrides(spec)){const c=s.cities.find(c=>c.id===entry.id);for(const key of ['gold','grain','manpower'])if(entry[key]!==undefined)c[key]=entry[key];}
   initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.length} 座城市即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);manageTreasuresAI(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
 }
 function materializeGarrisons(s){

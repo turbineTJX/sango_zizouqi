@@ -56,16 +56,19 @@ function validateRecord(value,imported,legacy=false){
  return d;
 }
 export function validateOfficerLibrary(value){
- if(!value||value.format!=='sango-officer-library'||value.version!==1||!Array.isArray(value.officers)||value.officers.length>maxRecords)fail('武将包格式或版本无效');
+ return validateLocalRecords(value,false);
+}
+function validateLocalRecords(value,snapshot){
+ if(!value||value.format!=='sango-officer-library'||value.version!==1||!Array.isArray(value.officers)||value.officers.length>maxRecords+(snapshot?Object.keys(REGIONAL_BY_ID).length:0))fail('武将包格式或版本无效');
  const officers=value.officers.map(validateOfficerDocument);
  if(new Set(officers.map(o=>o.id)).size!==officers.length)fail('武将编号重复');
- if(remainingOfficerSlots(officers)<0)fail('自建武将最多 '+CUSTOM_OFFICER_LIMIT+' 人');
+ if(remainingOfficerSlots(snapshot?officers.filter(o=>!REGIONAL_BY_ID[o.id]):officers)<0)fail('自建武将最多 '+CUSTOM_OFFICER_LIMIT+' 人');
  return {...emptyOfficerLibrary(),officers};
 }
 // Only a scenario or a running world's snapshot can contain S11 slots.
 // The local editor still enforces the ordinary 256-person limit and 100-point scale.
 export function validateOfficerSnapshot(value){
- if(!Array.isArray(value?.officers)||!value.officers.some(o=>s11OfficerId(o?.id)))return validateOfficerLibrary(value);
+ if(!Array.isArray(value?.officers)||!value.officers.some(o=>s11OfficerId(o?.id)))return validateLocalRecords(value,true);
  if(value.officers.length>maxRecords+850)fail('剧本武将过多');
  const local=validateOfficerLibrary({...value,officers:value.officers.filter(o=>!s11OfficerId(o?.id))});
  const rows=value.officers.filter(o=>s11OfficerId(o?.id)),ids=new Set(rows.map(o=>o.id));

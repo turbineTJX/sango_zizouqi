@@ -11,13 +11,12 @@ import {makeOfficer} from '../engine.mjs';
 import {bondLevels} from '../bonds.mjs';
 import {officerTraits} from '../officer-traits.mjs';
 import {workTraitIds} from '../work-traits.mjs';
-import {nationalWorld,NATIONAL_SCENARIOS,registerCustomScenario} from '../national-scenarios.mjs';
-import {validateScenarioDocument} from '../scenario-document.mjs';
+import {registerCustomScenario} from '../national-scenarios.mjs';
+import {createScenarioDocument,validateScenarioDocument} from '../scenario-document.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {servingPeople} from '../talent-core.mjs';
 const read=file=>JSON.parse(readFileSync(new URL('../expansions/han-regional/'+file,import.meta.url),'utf8'));
 const pack=regionalOfficerPack();
-const isNew=o=>Object.hasOwn(REGIONAL_BY_ID,o.id);
 
 test('optional pack has unique historical identities, art keys and no private skills',()=>{
  assert.equal(OFFICER_CATALOG.length,832);
@@ -61,35 +60,23 @@ test('regional import requires confirmation, preserves edits, can be canceled an
  assert.equal(writes,1);
 });
 
-test('all seven scenario copies retain original people, soldiers and equipment-free additions',()=>{
- for(const spec of NATIONAL_SCENARIOS){
-  const d=validateScenarioDocument(read('剧本/'+spec.name+'·汉末地方人物.json'));
-  assert.equal(d.officers.length,960);assert.deepEqual(d.officerLibrary,pack);
-  const initial=newCampaign(5501,spec.id),base=servingPeople(initial);
-  const world=nationalWorld(spec.id);
-  withOfficerLibrary(pack,()=>{
-   const builtin=newCampaign(5501,spec.id);
-   assert.equal(servingPeople(builtin).size,base.size);
-   const people=builtin.campaign.domestic.people.filter(isNew);
-   assert.equal(people.length,128);
-   assert.ok(new Set(people.filter(p=>p.status==='FREE').map(p=>p.cityId)).size>10);
-   for(const o of d.officers.filter(isNew)){
-    const r=REGIONAL_BY_ID[o.id];
-    assert.ok(r.places.includes(world.cities.find(c=>c.id===o.cityId).name));
-    if(o.state==='serving'){assert.equal(o.troops,0);assert.equal(o.level,1);}
-    if(d.kind==='historical'&&o.debutDate)assert.ok(o.debutDate.year>=r.from&&d.year<=r.through);
-   }
-   const game=newCampaign(5501,registerCustomScenario(d)),after=servingPeople(game);
-   assert.equal(after.size,base.size+d.officers.filter(o=>isNew(o)&&o.state==='serving').length);
-   for(const [id,entry] of base){
-    const n=after.get(id);assert.equal(n.location,entry.location);assert.equal(n.unit.troops,entry.unit.troops);
-   }
-  });
- }
+test('local edits override regional defaults without using up ordinary custom slots',()=>{
+ const extra=Array.from({length:256},(_,i)=>newOfficerDocument('custom-'+String(i).padStart(32,'0')));
+ withOfficerLibrary({...emptyOfficerLibrary(),officers:extra},()=>{
+  const d=validateScenarioDocument(createScenarioDocument('guandu-200'));
+  assert.equal(d.officers.length,960+256);
+  assert.equal(OFFICER_CATALOG.length,832+256);
+ });
+ const edited={...pack.officers[0],charm:7};
+ withOfficerLibrary({...emptyOfficerLibrary(),officers:[edited]},()=>{
+  const d=createScenarioDocument('guandu-200');
+  assert.deepEqual(d.officerLibrary.officers.filter(o=>o.id===edited.id),[edited]);
+  assert.equal(d.officers.length,960);
+ });
 });
 
 test('new scenario restores from its snapshot after removing the local pack',()=>{
- const d=read('剧本/汉中争雄·汉末地方人物.json');
+ const d=createScenarioDocument('hanzhong-219');
  const saved=withOfficerLibrary(pack,()=>serializeCampaign(newCampaign(210,registerCustomScenario(d))));
  const s=validateCampaign(JSON.parse(saved));
  assert.equal(servingPeople(s).size,218);

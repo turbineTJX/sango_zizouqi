@@ -132,8 +132,8 @@ test('geographic placement, campaign and battle save retain the template, appear
  assert.equal(serializeCampaign(saved),campaign);
  const restored=validateSave(JSON.parse(battle));
  assert.equal(JSON.stringify(restored),battle);
- assert.deepEqual(saved.officerLibrary.officers,people);
- assert.deepEqual(restored.officerLibrary.officers,people);
+ assert.deepEqual(saved.officerLibrary.officers,[...people,...regionalOfficerPack().officers]);
+ assert.deepEqual(restored.officerLibrary.officers,saved.officerLibrary.officers);
  assert.equal(officerVoiceProfile(restored.armies[0].units[0]),officerVoiceProfile(first));
  assert.equal(OFFICER_BY_ID[first.id],undefined);
 });

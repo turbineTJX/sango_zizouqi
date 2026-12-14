@@ -1,10 +1,10 @@
 {
   "format": "sango-scenario",
   "version": 2,
-  "id": "scenario:han-garrisons-v1-coalition-190",
+  "id": "scenario:han-coalition-190",
   "sourceScenario": "coalition-190",
-  "name": "群雄讨董·地方分驻",
-  "description": "含汉末地方人物128名。本局在仕210人，各势力按原现役总数分驻，所有已归属主城均有驻将。各势力所属的府也有人员驻守。",
+  "name": "群雄讨董",
+  "description": "董卓据守关中与洛阳，关东诸侯各有城池。曹操、袁绍、孙坚与刘备从各自领地起兵。",
   "year": 190,
   "month": 1,
   "day": 1,

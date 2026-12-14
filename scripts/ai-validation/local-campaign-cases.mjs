@@ -17,7 +17,7 @@ export function buildLocalCampaignInput(api,caseId,{suffix='v1'}={}){
  for(const [faction,cityIds]of Object.entries(recipe.groups)){
   const lord=api.NATIONAL_FACTIONS[faction].leaderSourceId;
   // Keep catalogue/source order except putting the actual ruler in the capital.
-  const pool=originals.filter(o=>o.faction===faction).sort((a,b)=>Number(api.OFFICER_BY_ID[b.id].sourceId===lord)-Number(api.OFFICER_BY_ID[a.id].sourceId===lord));
+  const pool=originals.filter(o=>o.faction===faction&&api.OFFICER_BY_ID[o.id]?.sourceKind==='common').sort((a,b)=>Number(api.OFFICER_BY_ID[b.id].sourceId===lord)-Number(api.OFFICER_BY_ID[a.id].sourceId===lord));
   if(pool.length<cityIds.length*6)throw Error('Not enough real opening officers for '+faction);
   for(const [i,cityId]of cityIds.entries())for(const o of pool.slice(i*6,i*6+6))roster.push({id:o.id,faction,cityId});
  }

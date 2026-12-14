@@ -1,56 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {postings} from '../expansions/han-garrisons/postings.mjs';
-import {NATIONAL_SCENARIOS, nationalWorld} from '../national-scenarios.mjs';
-import {scenarioStartDay, scenarioDateDay} from '../scenario-date.mjs';
+import {NATIONAL_SCENARIOS,registerCustomScenario} from '../national-scenarios.mjs';
+import {createScenarioDocument,validateScenarioDocument} from '../scenario-document.mjs';
+import {nationalLobby,nationalDetail} from '../national-lobby.mjs';
+import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {servingPeople} from '../talent-core.mjs';
 import {isMainCity} from '../city-classification.mjs';
+import {withOfficerLibrary} from '../officer-catalog.mjs';
 
-const read = file => JSON.parse(readFileSync(new URL('../expansions/' + file + '.json', import.meta.url), 'utf8'));
-for (const spec of NATIONAL_SCENARIOS) {
-  test(spec.name + ' 分驻版只调整已在职人员的驻地与现役，主城均有人守备', () => {
-    const source = read('han-regional/剧本/' + spec.name + '·汉末地方人物');
-    const result = read('han-garrisons/剧本/' + spec.name + '·地方分驻');
-    const cities = nationalWorld(spec.id).cities;
-    const active = o => o.state === 'serving' && scenarioDateDay(source, o.debutDate) <= scenarioStartDay(source);
-    const placements = new Map();
-    for (const [cityId, ids] of Object.entries(postings[spec.id])) {
-      for (const id of ids) {
-        assert.ok(!placements.has(id));
-        placements.set(id, cityId);
-      }
-    }
-    assert.notEqual(result.id, source.id);
-    assert.deepEqual(result.officerLibrary, source.officerLibrary);
-    assert.deepEqual(result.forces, source.forces);
-    assert.deepEqual(result.diplomacy, source.diplomacy);
-    assert.deepEqual(result.cities.map(({grain, ...city}) => city), source.cities.map(({grain, ...city}) => city));
-    assert.equal(result.officers.length, source.officers.length);
-    const present = result.officers.filter(active);
-    for (const [i, before] of source.officers.entries()) {
-      const after = result.officers[i];
-      if (!active(before)) {
-        assert.deepEqual(after, before);
-        continue;
-      }
-      const cityId = placements.get(before.id) ?? before.cityId;
-      assert.deepEqual(after, {...before, cityId, troops:after.troops});
-      assert.equal(cities.find(c => c.id === cityId).owner, before.faction);
-      assert.ok(after.troops === 0 || (Number.isInteger(after.troops) && after.troops >= 1000));
-      placements.delete(before.id);
-    }
-    assert.equal(placements.size, 0);
-    for (const f of source.forces) {
-      const soldiers = rows => rows.filter(o => o.faction === f.id).reduce((n,o) => n + o.troops, 0);
-      assert.equal(soldiers(present), soldiers(source.officers.filter(active)), f.name);
-      assert.equal(present.find(o => o.id === f.leaderId).cityId, f.capitalId);
-      const towns = cities.filter(c => c.owner === f.id);
-      const vacant = towns.filter(c => !present.some(o => o.cityId === c.id));
-      const officers = present.filter(o => o.faction === f.id);
-      assert.equal(vacant.length, Math.max(0, towns.length - officers.length), f.name);
-      for (const c of towns.filter(isMainCity)) {
-        assert.ok(officers.some(o => o.cityId === c.id && o.troops > 0), c.name);
-      }
-    }
-  });
-}
+const read=spec=>JSON.parse(readFileSync(new URL('../expansions/han-garrisons/剧本/'+spec.name+'.json',import.meta.url)));
+const totals={
+ 'coalition-190':[210,220000],'warlords-194':[224,242500],'guandu-200':[226,140000],
+ 'red-cliffs-208':[241,162500],'hanzhong-219':[218,127500],'heroes-251':[543,380000],'all-heroes-251':[468,380000]
+};
+for(const spec of NATIONAL_SCENARIOS)test(spec.name+' 的选势力、编辑器、开局与读档使用相同驻军',()=>withOfficerLibrary(null,()=>{
+ const source=read(spec),d=validateScenarioDocument(createScenarioDocument(spec.id));
+ assert.deepEqual({...d,id:source.id,name:source.name,description:source.description},source);
+ const expected=source.officers.filter(o=>o.state==='serving'&&o.debutDate.year<=spec.year);
+ const preview=nationalDetail({scenarioId:spec.id,faction:'cao'},'officers');
+ assert.equal(preview.officers.length,expected.filter(o=>o.faction==='cao').length);
+ const game=newCampaign(217,spec.id);
+ const restored=validateCampaign(JSON.parse(serializeCampaign(game))),actual=servingPeople(restored);
+ assert.equal(restored.campaign.scenarioId,spec.id);
+ assert.deepEqual([actual.size,[...actual.values()].reduce((n,o)=>n+o.unit.troops,0)],totals[spec.id]);
+ for(const o of expected){
+  const {unit,location,faction}=actual.get(o.id);
+  assert.deepEqual([location,faction,unit.troops,unit.wounded,unit.level],[o.cityId,o.faction,o.troops,o.wounded,o.level??source.level],o.id);
+ }
+ for(const c of restored.cities.filter(c=>c.owner!=='neutral'&&isMainCity(c)))assert.ok(c.units.some(u=>u.troops>0),c.name);
+ const imported=newCampaign(217,registerCustomScenario(source));
+ const resources=s=>s.cities.map(c=>[c.id,c.gold,c.grain,c.manpower]);
+ assert.deepEqual(resources(restored),resources(imported));
+}));
+
+test('正式剧本只列一次，同名自建修改仍可选择',()=>{
+ const spec=NATIONAL_SCENARIOS.find(s=>s.id==='guandu-200'),source=read(spec);
+ const edited=structuredClone(source);
+ edited.cities[0].gold=12000;
+ const ribbonCount=docs=>nationalLobby(null,{},docs).split(spec.name+'</strong>').length-1;
+ assert.equal(ribbonCount([source]),1);
+ assert.equal(ribbonCount([edited]),2);
+});

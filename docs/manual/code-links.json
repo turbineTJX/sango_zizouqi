@@ -448,6 +448,8 @@
         "national-lobby.mjs",
         "national-scenarios.mjs",
         "data/design/national-scenarios.mjs",
+        "data/design/han-openings.mjs",
+        "data/design/han-regional.mjs",
         "data/design/s11-openings.mjs",
         "data/design/reference-scenario.mjs",
         "scenario-document.mjs",
