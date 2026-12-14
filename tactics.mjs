@@ -6,6 +6,7 @@ import {battleBuildings} from './building-rules.mjs';
 import {defenseLine} from './defense-line.mjs';
 import {describeTacticTempo,tacticUsesLeft,tacticReadyAt,useRecoveryTargets} from './tactic-tempo.mjs';
 import {learnedTacticIds} from './tactic-learning.mjs';
+import {officerTemplate} from './officer-catalog.mjs';
 import {attackOrbDescription} from './attack-orbs.mjs';
 import {EXPANDED_ROLES} from './expanded-tactics.mjs';
 import {hexDistance, hexNeighbors, hexBeyond, approachNeighbors} from './hex-grid.mjs';
@@ -30,10 +31,12 @@ export const TROOP_TACTICS=structuredClone(TROOP_TACTIC_POOLS);
 export const INTELLECT_TACTICS=structuredClone(INTELLECT_TACTIC_POOLS);
 export const SUPPORT_TACTICS=structuredClone(SUPPORT_TACTIC_POOLS);
 export const SPECIAL_TACTICS=Object.fromEntries(Object.entries(OFFICER_ASSIGNMENTS).filter(([,a])=>a.specialTactic).map(([id,a])=>[id,a.specialTactic]));
+export const specialTacticId=id=>SPECIAL_TACTICS[id]||officerTemplate(id)?.specialTactic;
 export const CATEGORY_NAMES = {force:'武技',intellect:'谋略',politics:'营务'};
 export function availableTactics(unit) {
   const type=combatType(unit);
-  return [...(TROOP_TACTICS[type]||TROOP_TACTICS.spear),...(INTELLECT_TACTICS[type]||INTELLECT_TACTICS.spear),...(SUPPORT_TACTICS[type]||SUPPORT_TACTICS.spear),...(SPECIAL_TACTICS[unit.id]?[SPECIAL_TACTICS[unit.id]]:[])].map(id=>TACTICS_BOOK[id]);
+  const special=specialTacticId(unit.id);
+  return [...(TROOP_TACTICS[type]||TROOP_TACTICS.spear),...(INTELLECT_TACTICS[type]||INTELLECT_TACTICS.spear),...(SUPPORT_TACTICS[type]||SUPPORT_TACTICS.spear),...(special?[special]:[])].map(id=>TACTICS_BOOK[id]);
 }
 // Roles are available to every officer; stats affect output, never role eligibility.
 export const TACTIC_ROLES = {...EXPANDED_ROLES,

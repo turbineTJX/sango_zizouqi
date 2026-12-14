@@ -8,7 +8,7 @@ import {OFFICER_BY_ID,searchOfficers,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from
 import {relationshipInfo,RELATIONSHIP_TIERS} from './relationships.mjs';
 import {SKILL_ROUTES,commonRouteName,passiveList} from './passives.mjs';
 import {FAMOUS_OFFICERS} from './famous-officers.mjs';
-import {TACTICS_BOOK,SPECIAL_TACTICS} from './tactics.mjs';
+import {TACTICS_BOOK,specialTacticId} from './tactics.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stats=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
 const origin=u=>u.sourceKind==='custom'?'自建':'武将库';
@@ -23,7 +23,7 @@ export function rosterMarkup({query='',sort='source',direction,kind='all',page=0
  <div class="field-sort-bar" aria-label="点击字段排序">${[['source','来源编号'],['name','姓名'],...stats].map(([k,n])=>sortButton('catalog',k,n,sort,direction||(sort==='source'?'asc':'desc'))).join('')}</div></div>
  <p class="muted" role="status">共 ${matches.length} 人 · 第 ${page+1} / ${pages} 页</p>
  <div class="officer-grid">${rows.map(u=>`<article class="officer-card catalog-card"><div class="catalog-name"><button type="button" class="portrait catalog-art-portrait portrait-inspect" data-action="${picker?'custom-person-detail':'catalog-detail'}" data-id="${esc(u.id)}" aria-label="查看${esc(u.name)}资料" data-art-portrait="${esc(u.id)}"><span>${esc(u.name.slice(-1))}</span></button><h3>${esc(u.name)}<small>${u.courtesy?'字 '+esc(u.courtesy):'字未载'}</small></h3><span class="trait">${origin(u)} #${u.sourceId}</span></div>
- ${statMarkup(u)}<p class="muted">${FAMOUS_OFFICERS[u.id]?esc(FAMOUS_OFFICERS[u.id]?.role)+' · '+esc(TACTICS_BOOK[SPECIAL_TACTICS[u.id]]?.name):esc(commonRouteName(u))}</p>
+ ${statMarkup(u)}<p class="muted">${esc(FAMOUS_OFFICERS[u.id]?.role||commonRouteName(u))}${specialTacticId(u.id)?' · '+esc(TACTICS_BOOK[specialTacticId(u.id)].name):''}</p>
  <div class="catalog-card-actions"><button class="button secondary" data-action="${picker?'custom-person-detail':'catalog-detail'}" data-id="${u.id}">查看资料</button>${picker?`<button class="button secondary" data-action="custom-person-select" data-id="${u.id}" ${picker.used.includes(u.id)&&picker.current!==u.id?'disabled':''}>${picker.current===u.id?'当前':picker.used.includes(u.id)?'已选':'选用'}</button>`:''}</div></article>`).join('')||'<p class="catalog-empty">无匹配武将</p>'}</div>
  <nav class="catalog-pages" aria-label="武将名录分页"><button class="button secondary" data-action="catalog-page" data-page="${page-1}" ${page===0?'disabled':''}>上一页</button><span>${page+1} / ${pages}</span><button class="button secondary" data-action="catalog-page" data-page="${page+1}" ${page+1>=pages?'disabled':''}>下一页</button></nav>`;
 }
@@ -56,7 +56,7 @@ export function officerDetailMarkup(id,scores={},types={},preview=null){
  ${officerCommandMarkup(id,u)}
  ${traitMarkup(u)}
  ${officerProfileMarkup(u,scores,types)}
- ${SPECIAL_TACTICS[id]?abilityButton('tactic',SPECIAL_TACTICS[id],TACTICS_BOOK[SPECIAL_TACTICS[id]].name):''}
+ ${specialTacticId(id)?abilityButton('tactic',specialTacticId(id),TACTICS_BOOK[specialTacticId(id)].name):''}
  <dl class="catalog-facts">${[['登场年',s.yearAvailable??'未载'],['原始忠诚',s.loyalty??'未载']].map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
  <h3 class="stats-section-title">兵种适性</h3>${aptitudesMarkup(u)}
  <details class="profile-disclosure"><summary>人物生平</summary><p class="catalog-biography">${esc(u.biography||'暂无记录')}</p></details>

@@ -1,13 +1,13 @@
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {bondEntryIgnoresZoc,bondBlocksEffect} from './bonds.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
-import {OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
+import {workTraitIds} from './work-traits.mjs';
 
 // Data-only eligibility helpers: safe to share with movement, status and UI.
 export const TRAIT_EVENTS=['passive','pulse','basic','basicHit','tacticHit','cast','kill','ownCommand','enemyCommand','revealAttack'];
 export const TRAIT_EFFECTS=['debuff','rescue','status','push','immunity','disrupt','steadyRange','link','allyShield','entryStealth','armyCleanse','rallySelf','burn','armyRemedy','spreadFire','followUp','commandRefund','phase','guard','ignoreZoc','areaBasic','thunder','drain','frontline','selfStatus'];
 export function mechanicEntries(u,event=null){
- return (OFFICER_ASSIGNMENTS[u.id]?.traits||[]).flatMap(id=>(TRAIT_DESIGNS[id]?.domain==='battle'&&!TRAIT_DESIGNS[id]?.mechanics?.some(m=>m.roles)?[]:TRAIT_DESIGNS[id]?.mechanics||[]).map((rule,index)=>({id,key:id+':'+index,name:TRAIT_DESIGNS[id].name,rule}))).filter(x=>!event||x.rule.event===event);
+ return workTraitIds(u).flatMap(id=>(TRAIT_DESIGNS[id]?.domain==='battle'&&!TRAIT_DESIGNS[id]?.mechanics?.some(m=>m.roles)?[]:TRAIT_DESIGNS[id]?.mechanics||[]).map((rule,index)=>({id,key:id+':'+index,name:TRAIT_DESIGNS[id].name,rule}))).filter(x=>!event||x.rule.event===event);
 }
 export function traitEligible(b,u,rule){
  if(!u||u.hp<=0||u.withdrawing||b?.sides?.[u.side]?.retreat)return false;

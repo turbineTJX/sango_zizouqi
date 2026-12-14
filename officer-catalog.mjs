@@ -19,7 +19,11 @@ export const BASE_OFFICER_CATALOG=Object.values(OFFICER_DESIGNS).map(u=>({...str
 export const OFFICER_CATALOG=[...BASE_OFFICER_CATALOG];
 export const OFFICER_BY_ID=Object.fromEntries(OFFICER_CATALOG.map(u=>[u.id,u]));
 // Abilities follow the active library snapshot. Never consult editor drafts or storage here.
-export const officerTemplate=id=>RANDOM_OFFICER_TEMPLATES[OFFICER_BY_ID[id]?.randomProfile?.template];
+import {s11Template} from './data/design/s11-abilities.mjs';
+export function officerTemplate(id){
+ const o=OFFICER_BY_ID[id];
+ return o?.s11Edition===1?s11Template(o):RANDOM_OFFICER_TEMPLATES[o?.randomProfile?.template];
+}
 let activeLibrary=emptyOfficerLibrary(),activeKey=JSON.stringify(activeLibrary);
 export let officerCatalogRevision=0;
 export const currentOfficerLibrary=()=>structuredClone(activeLibrary);

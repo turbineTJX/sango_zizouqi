@@ -11,6 +11,62 @@ import {validateScenarioDocument} from '../scenario-document.mjs';
 import {emptyScenarioLibrary,importScenarioDocument} from '../scenario-library.mjs';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {servingPeople} from '../talent-core.mjs';
+import {makeOfficer,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
+import {generateBattle} from '../battle-generator.mjs';
+import {frontlineCapacity} from '../army-trait-rules.mjs';
+import {withOfficerLibrary,officerTemplate} from '../officer-catalog.mjs';
+import {OFFICER_STATS} from '../officer-library-data.mjs';
+import {officerTraits} from '../officer-traits.mjs';
+import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
+import {bondCaps} from '../bonds.mjs';
+import {BOND_DESIGNS} from '../data/design/bonds.mjs';
+import {commanderStratagems,STRATAGEMS} from '../stratagems.mjs';
+import {availableTactics,specialTacticId,unitTactics} from '../tactics.mjs';
+import {validTacticLearning} from '../tactic-learning.mjs';
+
+const slot=n=>'s11-'+String(n).padStart(3,'0');
+const row=(n,name)=>({...newOfficerDocument(slot(n)),name,s11Edition:1,relations:emptyRelations()});
+test('edition, identity and caps are validated before any personal abilities apply',()=>{
+ const library={...emptyOfficerLibrary(),officers:[row(700,'冒顿单于'),row(184,'曹操')]};
+ for(const bad of [{s11Edition:2},{s11Edition:undefined},{leadership:101},{traits:['hero-cao']}]){
+  assert.throws(()=>validateOfficerSnapshot({...library,officers:[{...library.officers[0],...bad},library.officers[1]]}));
+ }
+ withOfficerLibrary(library,()=>{
+  assert.deepEqual(officerTraits({id:slot(184)}),['hero-cao']);
+  assert.equal(specialTacticId(slot(184)),'unique-cao');
+  assert.ok(officerTraits({id:slot(700)}).includes('forcedMarch'));
+ });
+ withOfficerLibrary({...library,officers:[row(700,'秦驷'),row(184,'别名'),row(1,'曹操')]},()=>{
+  assert.ok(!officerTraits({id:slot(700)}).includes('forcedMarch'));
+  assert.equal(specialTacticId(slot(184)),undefined);
+  assert.equal(specialTacticId(slot(1)),undefined);
+ });
+ const legacy=row(184,'曹操');delete legacy.s11Edition;
+ withOfficerLibrary({...library,officers:[legacy]},()=>assert.equal(specialTacticId(slot(184)),undefined));
+ assert.equal(specialTacticId(slot(184)),undefined);
+});
+
+test('imported commanders, passive effects, fixed tactics and bonds survive battle validation',()=>{
+ const officers=[row(184,'曹操'),row(142,'诸葛亮'),row(132,'韩信'),row(660,'项籍'),row(71,'白起'),
+  row(164,'霍去病'),row(143,'萧何'),row(1,'管夷吾'),row(289,'张良')];
+ withOfficerLibrary({...emptyOfficerLibrary(),officers},()=>{
+  const han=makeOfficer(slot(132),1000,0,10);
+  assert.deepEqual(han.bondGrowth.levels,bondCaps(han));
+  assert.equal(bondCaps(han).bondLastStand,2);
+  assert.deepEqual(commanderStratagems({...han,role:'leader'}),['reinforce']);
+  assert.deepEqual(commanderStratagems({...han,role:'deputy'}),[]);
+  assert.deepEqual(commanderStratagems({id:slot(142),role:'advisor'}),['cleanse','zhuge-eight']);
+  assert.ok(officerTraits({id:slot(1)}).includes('merchantReach'));
+  const entries=officers.map(({id})=>({id,type:'spear',troops:2000,level:10,retreatAt:null}));
+  const s=generateBattle({seed:50,terrain:'land',ownTeam:entries.slice(0,7),enemyTeam:entries.slice(7),
+   ownTeamRoles:{leader:slot(184),advisor:slot(142)}});
+  assert.equal(frontlineCapacity(s.battle,0),7);
+  assert.ok(unitTactics(s.battle.sides[0].units.find(u=>u.id===slot(184))).some(t=>t.id==='unique-cao'));
+  assert.equal(lockDeployment(s.battle),null);
+  for(let i=0;i<10;i++)stepBattle(s.battle);
+  validateSave(JSON.parse(JSON.stringify(s)));
+ });
+});
 
 test('scenario-only slots never expand the local editor, and links stay in this snapshot',()=>{
  const rows=Array.from({length:850},(_,n)=>({...newOfficerDocument('s11-'+String(n).padStart(3,'0')),relations:emptyRelations(),force:110}));
@@ -39,11 +95,71 @@ test('mapped cities and positive calendar are confined to the imported scenario'
  assert.equal(d.officers[1].debutDate.year,4);
  assert.equal(d.cities.find(c=>c.id===town(id).id).manpower+d.officers[0].troops,20000);
  assert.equal(d.officerLibrary.officers[0].aptitudes.archer,3);
- assert.equal(d.officerLibrary.officers[0].intellect,110);
+ assert.equal(d.officerLibrary.officers[0].intellect,100);
+ assert.equal(d.officerLibrary.officers[0].force,99);
  assert.deepEqual(d.officerLibrary.officers[0].relations.likedIds,['s11-001']);
  assert.throws(()=>validateScenarioDocument({...d,mapVariant:undefined}),/主城/);
  assert.throws(()=>validateScenarioDocument({...d,mapVariant:'other'}));
 });
+
+function checkDistribution(source,doc){
+ const occupied=doc.cities.filter(c=>c.owner!=='neutral');
+ const staff=doc.officers.filter(o=>o.state==='serving');
+ for(const city of occupied)assert.ok(staff.some(o=>o.cityId===city.id&&o.faction===city.owner&&o.troops>0),city.id);
+ for(const f of doc.forces){
+  const from=source.据点.filter(c=>c.类别==='城市'&&'sp11-'+c.势力编号===f.id);
+  const to=occupied.filter(c=>c.owner===f.id);
+  const total=(a,fn)=>a.reduce((s,x)=>s+fn(x),0);
+  assert.equal(total(from,c=>c.钱),total(to,c=>c.gold));
+  assert.equal(total(from,c=>Math.round(c.粮/10)),total(to,c=>c.grain));
+  assert.equal(total(from,c=>c.士兵),total(to,c=>c.manpower)+total(staff.filter(o=>o.faction===f.id),o=>o.troops));
+  assert.equal(staff.find(o=>o.id===f.leaderId).cityId,f.capitalId);
+ }
+ if(source.概要.剧本号===0)assert.equal(occupied.length,61);
+ if(source.概要.剧本号===7)assert.equal(occupied.length,41);
+}
+
+function checkProfiles(source,doc){
+ const scores=new Map(),unique=[],caps=[];
+ const raw=new Map(source.武将.map(o=>[slot(o.编号),o]));
+ const types={spear:'枪',halberd:'戟',archer:'弩',cavalry:'骑'};
+ for(const o of doc.officerLibrary.officers){
+  const u=makeOfficer(o.id,0,0,10),v=raw.get(o.id),p=officerTemplate(o.id);
+  assert.ok(p,o.name);
+  assert.equal(u.name,v.姓名);
+  assert.equal(u.personality,['胆小','冷静','刚胆','莽撞'].indexOf(v.性格)+1);
+  const grades=Object.entries(types).map(([k,name])=>{
+   const grade='初熟精极绝'.indexOf(v[name]);
+   assert.equal(o.aptitudes[k],Math.min(3,grade));
+   return grade;
+  });
+  assert.equal('初熟精极绝'.indexOf(v[types[u.type]]),Math.max(...grades));
+  for(const [key,label] of OFFICER_STATS){
+   if(scores.has(v[label]))assert.equal(u[key],scores.get(v[label]));
+   scores.set(v[label],u[key]);
+  }
+  assert.ok(validTacticLearning(u));
+  assert.ok(u.tactics.every(k=>availableTactics(u).some(t=>t.id===k)));
+  assert.ok(p.stratagems.every(k=>Object.hasOwn(STRATAGEMS,k)));
+  assert.ok(p.traits.every(k=>TRAIT_DESIGNS[k]&&(p.counterpart||TRAIT_DESIGNS[k].tier!=='专属')));
+  assert.deepEqual(bondCaps(u),u.bondGrowth.levels);
+  assert.ok(Object.values(bondCaps(u)).reduce((s,n)=>s+n,0)<=6);
+  caps.push(bondCaps(u));
+  if(specialTacticId(u.id))unique.push(u.name);
+ }
+ const levels=[...scores].sort(([a],[b])=>a-b);
+ assert.equal(levels.length,100);
+ assert.deepEqual(levels.map(([,v])=>v),Array.from({length:100},(_,i)=>i+1));
+ assert.equal(unique.length,16);
+ for(const [id,d] of Object.entries(BOND_DESIGNS)){
+  const points=caps.map(a=>a[id]||0).sort((a,b)=>b-a);
+  if(d.grade==='advanced')assert.ok(points.filter(Boolean).length<=d.roster.length,id);
+  else{
+   const sum=n=>points.slice(0,n).reduce((a,b)=>a+b,0);
+   assert.ok(sum(5)<d.thresholds.at(-1)&&sum(6)>=d.thresholds.at(-1),id);
+  }
+ }
+}
 
 const path=process.env.S11_EXPORT;
 if(path)for(const file of (await readdir(join(path,'JSON'))).sort()){
@@ -52,16 +168,19 @@ if(path)for(const file of (await readdir(join(path,'JSON'))).sort()){
   const generated=convertS11(source);
   const json=await readFile(join(path,'游戏剧本',file.slice(0,-5)+'-'+generated.name+'.json'),'utf8');
   assert.equal(JSON.stringify(generated),json);
+  checkDistribution(source,generated);
   const before=OFFICER_CATALOG.length;
   const {draft}=importScenarioDocument(emptyScenarioLibrary(),JSON.parse(json));
   assert.equal(OFFICER_CATALOG.length,before);
   const id=registerCustomScenario(draft),s=newCampaign(2026,id,draft.factions.at(-1));
   try{
+   checkProfiles(source,generated);
    const active=servingPeople(s);
    assert.equal(active.size,source.武将.filter(o=>o.分类==='在仕').length);
    for(const o of source.武将.filter(o=>o.分类==='在仕')){
-    const u=active.get('s11-'+String(o.编号).padStart(3,'0')).unit;
-    assert.deepEqual([u.name,u.leadership,u.force,u.intellect,u.politics,u.charm],[o.姓名,o.统率,o.武力,o.智力,o.政治,o.魅力]);
+    const u=active.get(slot(o.编号)).unit;
+    assert.equal(draft.officers.find(p=>p.id===u.id).faction,'sp11-'+o.势力编号);
+    assert.deepEqual([u.name,...OFFICER_STATS.map(([k])=>u[k])],[o.姓名,...OFFICER_STATS.map(([,k])=>Math.max(1,o[k]-10))]);
    }
    for(const [name,status] of [['在野','FREE'],['待登场','NOT_DEBUTED']]){
     assert.equal(s.campaign.domestic.people.filter(p=>p.status===status).length,source.武将.filter(o=>o.分类===name).length);

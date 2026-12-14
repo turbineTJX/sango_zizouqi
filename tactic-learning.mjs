@@ -1,7 +1,7 @@
 import {combatType,allowedFormTypes,troopTypes} from './troop-equipment.mjs';
 import {advanceBonds} from './bonds.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {TACTICS_BOOK,SPECIAL_TACTICS} from './tactics.mjs';
+import {OFFICER_BY_ID,officerTemplate} from './officer-catalog.mjs';
+import {TACTICS_BOOK,specialTacticId} from './tactics.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
 import {TACTIC_SELECTION_RULES as SELECTION,TACTIC_ROLE_GROUPS,TACTIC_STAT_PREFERENCES,tacticPrimaryCategory} from './data/design/tactic-selection.mjs';
@@ -30,7 +30,8 @@ export function tacticStyle(u){
 }
 export function tacticAffinity(u,id){
  const o=repertoireSource(u),s=TACTICS_BOOK[id],style=tacticStyle(o),n=k=>o[k]??0;
- const role=TACTIC_ROLE_GROUPS[style].includes(id)?SELECTION.roleBonus:0;
+ const preferred=officerTemplate(o.id)?.preferred;
+ const role=(TACTIC_ROLE_GROUPS[style].includes(id)?SELECTION.roleBonus:0)+(preferred?.includes(id)?100:0);
  const preference=Object.entries(TACTIC_STAT_PREFERENCES[id]||{}).reduce((score,[key,weight])=>score+n(key)*weight,0);
  return n(s.category==='force'?'force':s.category==='politics'?'politics':'intellect')+role+preference;
 }
@@ -51,7 +52,7 @@ const catalogLearning=new WeakMap();
 function learningRecord(u){
  const officer=OFFICER_BY_ID[u.id];
  if(officer&&catalogLearning.has(officer))return catalogLearning.get(officer);
- const record=JSON.stringify({byTroop:Object.fromEntries(LEARNING_TROOPS.map(type=>[type,selectedTactics(u,type)])),special:!!SPECIAL_TACTICS[u.id]});
+ const record=JSON.stringify({byTroop:Object.fromEntries(LEARNING_TROOPS.map(type=>[type,selectedTactics(u,type)])),special:!!specialTacticId(u.id)});
  // Edited catalogue entries have their own identity. Generated officers use
  // their saved personal attributes and must be evaluated individually.
  if(officer)catalogLearning.set(officer,record);
@@ -65,7 +66,8 @@ export function learnedTacticIds(u){
  const record=u.tacticLearning,type=combatType(u);
  const pool=TROOP_DESIGNS[type]?.category==='equipment'?selectedTactics(u,type):record?.byTroop[type];
  if(!pool)return [];
- return [...(record.special&&SPECIAL_TACTICS[u.id]?[SPECIAL_TACTICS[u.id]]:[]),...pool.low,...pool.high];
+ const special=record.special&&specialTacticId(u.id);
+ return [...(special?[special]:[]),...pool.low,...pool.high];
 }
 export function initializeTacticLearning(u,seed=0){
  advanceBonds(u,seed);

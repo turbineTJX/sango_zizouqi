@@ -34,11 +34,11 @@ export function validateOfficerDocument(value){
  return validateRecord(value,false);
 }
 export const s11OfficerId=id=>typeof id==='string'&&/^s11-(?:[0-7]\d{2}|8[0-4]\d)$/.test(id);
-function validateRecord(value,imported){
+function validateRecord(value,imported,legacy=false){
  if(!value||typeof value!=='object'||Array.isArray(value)||!(imported?s11OfficerId(value.id):Object.hasOwn(OFFICER_DESIGNS,value.id)||customOfficerId(value.id)))fail('武将编号无效');
  if(Object.keys(value).some(k=>k!=='id'&&k!=='randomProfile'&&!OFFICER_EDIT_FIELDS.includes(k)))fail('武将含有不支持的字段');
  const d={id:value.id,name:text(value.name,20,'姓名',true),courtesy:text(value.courtesy,20,'字')};
- for(const [k,label]of OFFICER_STATS)d[k]=integer(value[k],0,imported?120:100,label);
+ for(const [k,label]of OFFICER_STATS)d[k]=integer(value[k],0,legacy?120:100,label);
  for(const [k,max,label]of [['personality',4,'性格'],['righteousness',5,'义理'],['compatibility',149,'相性'],['sex',1,'性别'],['birthYear',999,'出生年'],['deathYear',999,'死亡年']])d[k]=integer(value[k],0,max,label,true);
  if(d.birthYear!==null&&d.deathYear!==null&&d.deathYear<=d.birthYear)fail('死亡年须晚于出生年');
  if(!OFFICER_FAMILIES.some(([k])=>k===value.type))fail('常用兵种无效');d.type=value.type;
@@ -70,8 +70,12 @@ export function validateOfficerSnapshot(value){
  const local=validateOfficerLibrary({...value,officers:value.officers.filter(o=>!s11OfficerId(o?.id))});
  const rows=value.officers.filter(o=>s11OfficerId(o?.id)),ids=new Set(rows.map(o=>o.id));
  if(ids.size!==rows.length)fail('剧本武将编号重复');
- for(const {relations,...input} of rows){
-  const d=validateRecord(input,true);
+ // Unversioned SP11 snapshots keep their original numbers and loadouts on reload.
+ const edition=rows[0].s11Edition;
+ if(edition!==undefined&&edition!==1||rows.some(o=>o.s11Edition!==edition))fail('剧本武将配置版本不一致');
+ for(const {relations,s11Edition,...input} of rows){
+  const d=validateRecord(input,true,s11Edition===undefined);
+  if(s11Edition)d.s11Edition=s11Edition;
   const valid=id=>ids.has(id)&&id!==d.id;
   if(!relations||![relations.fatherId,relations.motherId].every(id=>id===null||valid(id)))fail('剧本亲属无效');
   d.relations={fatherId:relations.fatherId,motherId:relations.motherId};

@@ -1,9 +1,9 @@
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
-import {OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
+import {workTraitIds} from './work-traits.mjs';
 import {DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
 
 export function diplomaticTraits(u,direction){
- return (OFFICER_ASSIGNMENTS[u?.id]?.traits||[]).map(id=>({id,...TRAIT_DESIGNS[id]})).filter(t=>t.diplomacy?.directions.includes(direction));
+ return workTraitIds(u).map(id=>({id,...TRAIT_DESIGNS[id]})).filter(t=>t.diplomacy?.directions.includes(direction));
 }
 export function diplomaticTraitProfile(u,direction){
  const traits=diplomaticTraits(u,direction);

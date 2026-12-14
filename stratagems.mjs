@@ -1,6 +1,6 @@
 import {percentText} from './number-rules.mjs';
 import {stratagemScopeText} from './stratagem-area.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,officerTemplate} from './officer-catalog.mjs';
 import {STRATAGEM_DESIGNS} from './data/design/stratagems.mjs';
 import {OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
 import {STRATAGEM_ATTRIBUTE_RULES} from './data/design/stratagem-attributes.mjs';
@@ -8,10 +8,10 @@ import {commandProtectionDuration} from './command-protection.mjs';
 import {combinationProfile,combinationText} from './stratagem-combinations.mjs';
 export const STRATAGEMS=structuredClone(STRATAGEM_DESIGNS);
 export const STRATAGEM_POOL=Object.freeze(Object.keys(STRATAGEMS));
-export const stratagemEligible=id=>Object.hasOwn(OFFICER_BY_ID,id)&&(OFFICER_ASSIGNMENTS[id]?.stratagems.length??0)>0;
-export const stratagemLimit=id=>!stratagemEligible(id)?0:id==='person-290'?2:1;
+export const stratagemEligible=id=>Object.hasOwn(OFFICER_BY_ID,id)&&officerStratagems(id).length>0;
+export const stratagemLimit=id=>!stratagemEligible(id)?0:officerStratagems(id).length;
 export const OFFICER_STRATAGEMS=Object.freeze(Object.fromEntries(Object.entries(OFFICER_ASSIGNMENTS).map(([id,a])=>[id,Object.freeze([...a.stratagems])])));
-export const officerStratagems=id=>Object.hasOwn(OFFICER_STRATAGEMS,id)?OFFICER_STRATAGEMS[id]:[];
+export const officerStratagems=id=>Object.hasOwn(OFFICER_STRATAGEMS,id)?OFFICER_STRATAGEMS[id]:officerTemplate(id)?.stratagems??[];
 export const commanderStratagems=c=>c&&['leader','advisor'].includes(c.role)&&stratagemEligible(c.id)?officerStratagems(c.id):[];
 export const availableBattleCommanders = (side,tick=0) => side.retreat ? [] : (side.commanders||[]).filter(c=>side.units.some(u=>u.id===c.id && u.hp>0 && !u.withdrawing && (u.arrivalTick||0)<=tick && u.arrivalConfirmed!==false && ['active','reserve'].includes(u.status)));
 export function battleStratagemProfile(b,key,side=0){
