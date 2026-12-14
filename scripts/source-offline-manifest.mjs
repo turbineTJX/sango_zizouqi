@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 
 export const SOURCE_OFFLINE_FILE='source-offline-files.js';
 const sha=value=>createHash('sha256').update(value).digest('hex');
+const normalizeLines=text=>text.replaceAll('\r\n','\n');
+const sourceText=/\.(?:m?js|css|html|json|webmanifest|svg)$/i;
 export async function sourceOfflineManifest(root){
  root=resolve(root);
  const html=await readFile(resolve(root,'index.html'),'utf8');
@@ -34,7 +36,12 @@ export async function sourceOfflineManifest(root){
  }
  const manifest=JSON.parse(await readFile(resolve(root,'manifest.webmanifest'),'utf8'));
  for(const icon of manifest.icons||[])inputs.add(relative(root,resolve(root,icon.src)).replaceAll('\\','/'));
- const hashes={};for(const file of [...inputs].sort())hashes[file]=sha(await readFile(resolve(root,file)));
+ const hashes={};
+ for(const file of [...inputs].sort()){
+  const path=resolve(root,file);
+  const content=sourceText.test(file)?normalizeLines(await readFile(path,'utf8')):await readFile(path);
+  hashes[file]=sha(content);
+ }
  const revision=sha(JSON.stringify(hashes));
  const files=['./',...Object.keys(hashes).filter(path=>path!=='sw.js').map(path=>'./'+path),'./'+SOURCE_OFFLINE_FILE];
  return {version:1,revision,files,hashes};
@@ -43,7 +50,7 @@ export async function writeSourceOfflineManifest(root,{check=false}={}){
  const manifest=await sourceOfflineManifest(root),path=resolve(root,SOURCE_OFFLINE_FILE);
  const content='// Generated from the actual HTML, JavaScript and CSS dependency graph.\nself.SANGO_SOURCE_OFFLINE = '+JSON.stringify(manifest,null,2)+';\n';
  let current;try{current=await readFile(path,'utf8');}catch(error){if(error.code!=='ENOENT')throw error;}
- if(current!==content){if(check)throw Error('源码离线清单已过期，请运行 npm run offline:generate');await writeFile(path,content);}
+ if(current===undefined||normalizeLines(current)!==content){if(check)throw Error('源码离线清单已过期，请运行 npm run offline:generate');await writeFile(path,content);}
  return manifest;
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
