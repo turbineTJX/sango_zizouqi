@@ -1,7 +1,7 @@
 // Keyboard navigation and short captions for the game's compact command bars.
 // Delegate to the document so redraws don't need per-button subscriptions.
 const vertical='.main-menu,.world-commands';
-const horizontal='.mode-lobby .lobby-nav,.world-toolbar,.faction-navigation,.battle-header-tools,.battle-playback,.directory-tabs,.combat-pages,.info-tabs,.intelligence-tabs,.storage-actions,.city-command-grid';
+const horizontal='.mode-lobby .lobby-nav,.world-toolbar,.faction-navigation,.battle-header-tools,.battle-playback,.directory-tabs,.combat-pages,.info-tabs,.intelligence-tabs,.settings-actions,.city-command-grid';
 const captions='button.toolbar-icon-button[aria-label],button.audio-toggle,button.close-button[aria-label],.battle-playback button[data-action="speed"]';
 const arrows=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
 

@@ -1,11 +1,28 @@
+import {inkPalette} from './ink-palette.mjs';
+
 const header=`#version 300 es
 precision highp float;
+`;
+// Texture coordinates here are fixed to the world or the local building.
+// Moving the camera should not move brush marks across a roof or tile seam.
+const brush=inkPalette+`
+float noise2(vec2 p){
+ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ a+=dot(a,a.yzx+33.33);
+ return fract((a.x+a.y)*a.z);
+}
+float bleed(vec2 p){
+ vec2 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(noise2(i),noise2(i+vec2(1,0)),f.x),
+            mix(noise2(i+vec2(0,1)),noise2(i+1.),f.x),f.y);
+}
 `;
 const camera=`
 uniform vec4 camera;
 vec2 project(vec2 p){return p*camera.xy+camera.zw;}
 `;
-export const terrainVertex=header+camera+`
+export const terrainVertex=header+camera+brush+`
 layout(location=0) in vec2 position;
 uniform vec3 tile;
 uniform vec4 region;
@@ -13,34 +30,67 @@ uniform sampler2D relief;
 uniform float rise;
 out vec2 uv;
 out float light;
+out vec3 landscape;
+out float mist;
 float height(vec2 pos){return textureLod(relief,(pos*.5+.5)/513.,0.).r;}
 void main(){
  vec2 p=tile.xy+position*tile.z;
  float z=height(p);
+ landscape=vec3(p,z);
+ mist=bleed(p*vec2(.021,.065)+z*1.5);
  float dx=height(p+vec2(2,0))-height(p-vec2(2,0));
  float dy=height(p+vec2(0,2))-height(p-vec2(0,2));
  light=clamp(1.+dx*.57-dy*.39+z*.04,.73,1.24);
  gl_Position=vec4(project(p-vec2(0,z*rise)),-z*.6,1.);
  uv=region.xy+region.zw*position;
 }`;
-export const terrainFragment=header+`
+export const terrainFragment=header+brush+`
 in vec2 uv;
 in float light;
+in vec3 landscape;
+in float mist;
 uniform sampler2D ground;
 uniform float opacity;
 out vec4 pixel;
 void main(){
  vec4 tile=texture(ground,uv);
- pixel=vec4(tile.rgb*light,tile.a)*opacity;
+ // Preserve the tile's premultiplied coverage on transparent coastlines.
+ vec3 c=tile.rgb/max(.001,tile.a);
+ float v=inkValue(c);
+ float water=smoothstep(.01,.14,c.b-c.r);
+ float ridge=smoothstep(.08,.62,landscape.z);
+ float wood=smoothstep(.005,.09,c.g-c.r)*(1.-water);
+ vec3 paint=inkWash(c*light,.51);
+ paint=mix(paint,vec3(.19,.29,.26)+.57*v,.52*wood);
+ paint=mix(paint,vec3(.07,.256,.274)+.65*v,.85*water);
+ vec2 p=landscape.xy;
+ float stroke=bleed(p*vec2(.23,.64)+mist*1.7);
+ // Broken contours pick up changes of value in the actual relief, without
+ // tracing artificial lines around the raster tiles.
+ float edge=smoothstep(.036,.19,fwidth(v));
+ float shade=(.12+.15*ridge)*edge*(.62+stroke);
+ paint-=vec3(.038,.008,-.022)*ridge;
+ paint+=vec3(.06,.047,.021)*(1.-water);
+ paint+=.055*(stroke-.5)-shade;
+ float veil=.075+.19*mist+.12*ridge*mist;
+ paint=mix(paint,vec3(.967,.94,.816),veil);
+ pixel=vec4(paint,1.)*(tile.a*opacity);
 }`;
 
 const sun=`
 vec3 sunSpace(vec3 p){
  return vec3((p.xy+vec2(.68,-.28)*p.z)/vec2(360.,260.),.75-p.z/148.);
+}
+vec3 viewSpace(vec3 p){
+ return vec3(p.x,p.y-p.z*.76,-(p.y+p.z*.8)/800.);
+}
+vec3 inkSpace(vec3 p){
+ return viewSpace(p)/vec3(360.,260.,1.);
 }`;
 export const castVertex=header+sun+`
 layout(location=0) in vec3 position;
-void main(){gl_Position=vec4(sunSpace(position),1.);}`;
+uniform bool fromCamera;
+void main(){gl_Position=vec4(fromCamera?inkSpace(position):sunSpace(position),1.);}`;
 export const castFragment=header+'void main(){}';
 export const townVertex=header+camera+sun+`
 layout(location=0) in vec3 position;
@@ -50,50 +100,65 @@ uniform mat2 toLocal;
 uniform bool floorOnly;
 out vec3 point;
 out vec3 shadow;
+out vec3 outline;
 out vec3 base;
 flat out int material;
 void main(){
  vec3 p=position;
  if(floorOnly)p=vec3((gl_VertexID%2==0?-355.:355.),(gl_VertexID<2?-255.:255.),-.05);
- gl_Position=vec4(project(site.xy+site.z*vec2(p.x,p.y-p.z*.76)),-(p.y+p.z*.8)/800.,1.);
+ vec3 view=viewSpace(p);
+ gl_Position=vec4(project(site.xy+site.z*view.xy),view.z,1.);
  point=vec3(toLocal*p.xy,p.z);
  shadow=sunSpace(p)*.5+.5;
+ outline=inkSpace(p)*.5+.5;
  base=pigment.rgb;
  material=int(pigment.w+.5);
 }`;
-export const townFragment=header+`
+export const townFragment=header+brush+`
 precision highp sampler2DShadow;
 uniform sampler2DShadow sunDepth;
+uniform sampler2DShadow viewDepth;
+uniform float lineWidth;
 uniform bool floorOnly;
 uniform bool detailed;
 uniform bool shadows;
 uniform float opacity;
 in vec3 point;
 in vec3 shadow;
+in vec3 outline;
 in vec3 base;
 flat in int material;
 out vec4 pixel;
-float noise2(vec2 p){
- vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
- a+=dot(a,a.yzx+33.33);
- return fract((a.x+a.y)*a.z);
-}
 float sunLight(){
  if(!shadows)return 1.;
  vec3 t=shadow;
  t.z-=.0022;
  // A wider contact filter on the terrain softens the transition from
  // projected shadows to the painted ground without washing out joinery.
- vec2 d=vec2(floorOnly?.0018:.00085);
+ vec2 d=vec2(floorOnly?.0032:.0013);
  vec2 e=vec2(d.x,-d.y);
  return .2*(texture(sunDepth,t)+texture(sunDepth,t+vec3(d,0))+texture(sunDepth,t-vec3(d,0))
   +texture(sunDepth,t+vec3(e,0))+texture(sunDepth,t-vec3(e,0)));
 }
+// Compare neighbouring visible surfaces instead of drawing triangle edges.
+// Small depth changes within a sloping roof stay below the ink threshold.
+float contour(){
+ vec3 p=outline+vec3(0.,0.,.0027);
+ vec2 d=lineWidth/vec2(720.,520.);
+ vec2 e=vec2(d.x,-d.y);
+ return min(1.,.58*(texture(viewDepth,p+vec3(d,0))+texture(viewDepth,p-vec3(d,0))
+                  +texture(viewDepth,p+vec3(e,0))+texture(viewDepth,p-vec3(e,0))));
+}
 void main(){
  float light=sunLight();
  if(floorOnly){
-  float a=opacity*.34*(1.-light);
-  pixel=vec4(vec3(.067,.051,.028)*a,a);return;
+  vec3 p=outline-vec3(0.,0.,.003);
+  // Let the wall foot bleed just beyond the model, even on the unlit side.
+  vec2 d=vec2(.0027,.0037);
+  float contact=1.-.25*(texture(viewDepth,p+vec3(d,0))+texture(viewDepth,p-vec3(d,0))
+                      +texture(viewDepth,p+vec3(d.x,-d.y,0))+texture(viewDepth,p-vec3(d.x,-d.y,0)));
+  float a=opacity*(.32*(1.-light)+.48*contact);
+  pixel=vec4(vec3(.086,.14,.135)*a,a);return;
  }
  vec3 rgb=base;
  if(detailed){
@@ -105,19 +170,23 @@ void main(){
   float footprint=max(span.x,span.y);
   float tex=mix(noise2(floor(uv*2.8)),.5,smoothstep(.12,.48,footprint));
   float grain=mix(noise2(floor(uv*.65)),.5,smoothstep(.5,1.8,footprint));
-  float k=.91+tex*.12+grain*.065;
+  float pool=bleed(uv*vec2(.08,.18));
+  float k=.835+tex*.09+grain*.07+pool*.16;
   if(material==1||material==5){
    vec2 brick=uv/(material==1?vec2(5.6,2.7):vec2(6.,4.));
    brick.x+=mod(floor(brick.y),2.)*.5;
    vec2 edge=abs(fract(brick)-.5);
    float joint=smoothstep(.38,.5,max(edge.x,edge.y));
-   float stone=.96+.10*noise2(floor(brick))-.145*joint;
+   float stone=.965+.09*noise2(floor(brick))-.104*joint;
    k*=mix(stone,.98,smoothstep(.6,2.4,footprint));
   }else if(material==2){
    float u=n.x>n.y?point.y:point.x;
    float rib=fract(u*.65);
    float tile=.84+.26*smoothstep(.1,.6,rib)-.17*smoothstep(.75,.95,rib)+.09*step(.86,fract(point.z*.87));
    k*=mix(tile,.99,smoothstep(.18,.93,fwidth(u)));
+   rgb*=vec3(.92,.94,1.02);
+   // Broken horizontal washes across the rows of tiles.
+   k+=.19*(bleed(vec2(u*.14,point.z*1.12))-.5);
   }else if(material==3){
    k*=mix(.97+.065*sin(uv.y*5.+grain)-.12*step(.91,fract(uv.y*.45)),.96,smoothstep(.2,1.1,span.y));
   }else if(material==4){
@@ -126,12 +195,26 @@ void main(){
    k*=mix(.9+.14*step(.2,fract(uv.x*.72))-.17*step(.89,fract(uv.y*.32)),.99,smoothstep(.25,1.4,footprint));
   }else if(material==7){
    k*=.81+.21*noise2(floor(uv/vec2(2.,4.)))+.16*grain;
+  }else if(material==10){
+   vec2 crown=point.xy+vec2(.17,-.8)*point.z;
+   float leaves=bleed(crown*vec2(.62,1.24));
+   float clump=bleed(crown*vec2(.21,.37)+leaves*.47);
+   float dab=smoothstep(.52,.68,clump*.58+leaves*.42);
+   rgb*=vec3(.84,.91,1.12);
+   k*=mix(.69+.44*clump+.24*dab,1.,smoothstep(.65,2.4,footprint));
+   rgb+=vec3(.056,.054,.023)*dab*(1.-smoothstep(.5,1.6,footprint));
   }
   // Keep the foot of a wall darker than its sunlit parapet, including
   // when the camera is too far away to resolve the individual courses.
   float contact=(1.-smoothstep(0.,13.,point.z))*(1.-n.z);
-  rgb*=k*(1.-contact*.22);
+  rgb*=k*(1.-contact*.28);
  }
- rgb*=mix(vec3(.63,.67,.73),vec3(1.01,1.,.98),light);
+ rgb=inkWash(rgb,.77);
+ rgb=mix(rgb*vec3(.59,.69,.74)+vec3(.03,.043,.048),rgb,light);
+ if(shadows){
+  float ink=contour()*(.53+.25*noise2(floor(point.xy*1.5)));
+  rgb=mix(rgb,vec3(.054,.074,.071),ink);
+ }
+ rgb=mix(rgb,vec3(.965,.921,.795),.034+.074*smoothstep(10.,190.,-point.y));
  pixel=vec4(rgb*opacity,opacity);
 }`;

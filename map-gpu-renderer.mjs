@@ -131,7 +131,10 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    }
    // The wharves and gate depend on their ground for water and contact
    // shadows. Keep the two layers together across zoom transitions.
-   state.ground.alpha=state.container.alpha*(hasSetting(state.model.layout.kind)?1:.13+.87*Math.min(1,Math.max(0,(footprint-80)/360)));if(!visible)continue;
+   const apron=hasSetting(layout.kind)?1:.13+.87*Math.min(1,Math.max(0,(footprint-80)/360));
+   // Keep the seasonal wash visible through the painted approach. Gates
+   // and wharves rely on their own cliff and water, so retain more coverage.
+   state.ground.alpha=state.container.alpha*apron*(pool.scene?(hasSetting(layout.kind)?.76:.52):1);if(!visible)continue;
    for(let i=0;i<state.commands.length;i++){
     const command=state.commands[i],sprite=state.sprites[i];
     if(!state.container.visible&&!command.id.startsWith('ground/'))continue;

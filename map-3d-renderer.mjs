@@ -79,6 +79,7 @@ export class Strategic3D {
     this.cast=program(gl,shaders.castVertex,shaders.castFragment);
     this.size=Math.min(1536,gl.getParameter(gl.MAX_TEXTURE_SIZE));
     this.depth=texture(gl,true,this.size);
+    this.outlines=texture(gl,true,this.size);
     this.frame=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.frame);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,this.depth,0);
     gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
@@ -142,7 +143,14 @@ export class Strategic3D {
   if(mesh===this.shadowed)return;
   const gl=this.gl;
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.frame);gl.viewport(0,0,this.size,this.size);
-  gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(this.cast.handle);mesh.render();
+  gl.useProgram(this.cast.handle);
+  // Both depth maps are local to the mesh. Panning and zooming use the
+  // cached projection without a screen-sized postprocessing pass.
+  for(const depth of [this.depth,this.outlines]){
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+   gl.clear(gl.DEPTH_BUFFER_BIT);
+   gl.uniform1i(this.cast.fromCamera,depth===this.outlines?1:0);mesh.render();
+  }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
   this.shadowed=mesh;
  }
@@ -156,6 +164,8 @@ export class Strategic3D {
   if(focus)this.shadowMap(this.mesh(focus,season));
   gl.useProgram(p.handle);gl.uniform4fv(p.camera,this.camera);
   gl.uniform1i(p.sunDepth,0);bind(gl,0,this.depth);
+  gl.uniform1i(p.viewDepth,1);bind(gl,1,this.outlines);
+  gl.uniform1f(p.lineWidth,focus?Math.min(.85,480/focus.pixels):0);
   for(const state of byId.values()){
    const mesh=this.mesh(state,season);
    const {a,b,c,d}=townBasis(-(state.model.layout.angle||0));
@@ -179,6 +189,7 @@ export class Strategic3D {
   this.cache.clear();this.grid?.destroy();
   for(const p of [this.land,this.cast,this.town])if(p)gl.deleteProgram(p.handle);
   if(this.depth)gl.deleteTexture(this.depth);
+  if(this.outlines)gl.deleteTexture(this.outlines);
   if(this.frame)gl.deleteFramebuffer(this.frame);
   if(this.field)gl.deleteTexture(this.field);
  }

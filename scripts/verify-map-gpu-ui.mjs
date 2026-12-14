@@ -4,9 +4,11 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 const port=4336,out='outputs/map-gpu-ui',save=serializeCampaign(newCampaign(81,'guandu-200'));
 await mkdir(out,{recursive:true});
 const files=['art-strategic-map.mjs','art-assets.mjs','map-gpu-renderer.mjs','map-gpu-resources.mjs','map-gpu-assets.mjs','map-gpu-city.mjs','map-gpu-geometry.mjs','vendor/pixi/pixi.mjs','map-screen-labels.mjs','map-texture-worker.mjs','map-camera-renderer.mjs','map-route-editor.mjs','town-geometry.mjs','city-scene.mjs','national-map-view.mjs','assets/manifest.json','city-scene.css'];
+files.push('map-3d-renderer.mjs','map-3d-shaders.mjs','map-3d-geometry.mjs','ink-palette.mjs','ui-ink-tokens.css','ui-theme.css');
 const fingerprint=async()=>createHash('sha256').update(Buffer.concat(await Promise.all(files.map(f=>readFile(f))))).digest('hex');
 const signature=await fingerprint(),server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'off'},stdio:'pipe',windowsHide:true});
 let browser;
@@ -17,7 +19,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[],graphicsWarnings=[],requests=[];
  const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));page.on('console',m=>{if(m.text().includes('GPU map fallback'))console.log(m.text());if(/INVALID_|Framebuffer is incomplete|pool key limit/.test(m.text()))graphicsWarnings.push(m.text());});
- await page.addInitScript(save=>{localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));globalThis.__mapRasterCalls=[];for(const name of ['toBlob','toDataURL']){const f=HTMLCanvasElement.prototype[name];HTMLCanvasElement.prototype[name]=function(...args){globalThis.__mapRasterCalls.push(name);return f.apply(this,args);};}},save);
+ await addSaveFixture(page,(save,seed)=>{seed('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));globalThis.__mapRasterCalls=[];for(const name of ['toBlob','toDataURL']){const f=HTMLCanvasElement.prototype[name];HTMLCanvasElement.prototype[name]=function(...args){globalThis.__mapRasterCalls.push(name);return f.apply(this,args);};}},save);
  const start=Date.now();await page.goto('http://127.0.0.1:'+port+'/#strategy');const svg=page.locator('.national-world');await svg.waitFor();
  result.cold=await svg.evaluate(async svg=>{const b=svg.getBoundingClientRect(),t=performance.now();svg.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:b.x+b.width/2,clientY:b.y+b.height/2,bubbles:true,cancelable:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {inputToPaintMs:performance.now()-t};});
  try{await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapGPUReady==='true',{},{timeout:30000});}catch(e){result.state=await svg.evaluate(s=>({...s.dataset}));result.errors=errors;throw e;}

@@ -38,7 +38,7 @@ function scenarioRow(s,current){
   <time>${s.year} 年</time><strong>${esc(s.name)}</strong><span>${kind}</span>${s.customDocument?.description?`<small>${esc(s.customDocument.description)}</small>`:''}${s.difficulty==='推荐入门'?'<em>推荐入门</em>':''}
  </button>`;
 }
-export function bindScenarioPreviews(root){
+export function bindScenarioPreviews(root,decorate){
  const list=root.querySelector('.scenario-scroll'),figure=root.querySelector('.scenario-landscape');
  if(!list||!figure)return;
  const preview=event=>{
@@ -46,11 +46,16 @@ export function bindScenarioPreviews(root){
   if(!row||figure.dataset.scenarioPreview===row.dataset.scenario)return;
   const spec=nationalScenario(row.dataset.scenario);
   if(!spec)return;
+  const render=()=>{
+   figure.querySelector('.selection-map').outerHTML=map(spec);
+   figure.querySelector('.scenario-portraits').outerHTML=portraits(spec);
+   decorate?.(figure);
+  };
+  if(spec.customDocument)withOfficerLibrary(spec.customDocument.officerLibrary,render);
+  else render();
   list.querySelector('[aria-current]')?.removeAttribute('aria-current');
   row.setAttribute('aria-current','true');
   figure.dataset.scenarioPreview=spec.id;
-  figure.querySelector('.selection-map').outerHTML=map(spec,null,false);
-  figure.querySelector('figcaption strong').textContent=spec.name;
  };
  list.addEventListener('pointerover',preview);
  list.addEventListener('focusin',preview);
@@ -63,7 +68,7 @@ function nationalLobbyInCatalog(resume,draft={},customDocuments=[]){
   <section class="scenario-stage"><div class="scenario-scroll">
    ${scenarios.map(s=>`<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"><span>${s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编'}</span><strong>${s.year} 年　${esc(s.name)}</strong></button>`).join('')}
    ${resume?`<button class="scenario-continue" data-action="continue-national">${resume.allAI?'继续观战':'继续游戏'} · ${esc(nationalScenario(resume.scenarioId)?.name)}<small>${esc(NATIONAL_FACTIONS[resume.playerFaction]?.name)} · 第 ${resume.day} 天</small></button>`:''}
-  </div><div class="scenario-landscape">${map(spec)}${portraits(spec)}
+  </div><div class="scenario-landscape" data-scenario-preview="${esc(spec.id)}">${map(spec)}${portraits(spec)}
    <aside><small>${cityCounts.large} 大城 · ${cityCounts.small} 小城 · ${NATIONAL_MAP_COUNTS.gate} 关隘 · ${NATIONAL_MAP_COUNTS.port} 港口</small></aside>
   </div></section>${footer}</main>`;
  const observer=!!draft.allAI;

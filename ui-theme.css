@@ -1,3 +1,4 @@
+@import "./ui-ink-tokens.css";
 /* Shared presentation layer, loaded after legacy page/layout styles.
    Add new shared variants here; page CSS owns geometry, not another palette. */
 :root {
@@ -14,6 +15,7 @@ body, body:has(.campaign-lobby) {
   font-family: var(--ui-font-body); font-size: var(--ui-text-base); font-weight: var(--ui-weight-body); line-height: var(--ui-line-height);
 }
 button, input, select, textarea, summary { font-family: var(--ui-font-body); }
+:is(#app,#overlay-root,#page-guide-root) img[data-officer-art] { filter:var(--ui-face-pigment); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: var(--ui-focus); outline-offset: 2px;
 }
@@ -33,7 +35,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: var(--ui-modal-scrim); backdrop-filter: none;
 }
 #overlay-root :is(.modal,.detail-source-panel) :is(.modal-header,.detail-source-header), #app .ui-panel>.ui-panel-header, .scene-loading>.modal-header {
-  color: var(--ui-text); background: var(--ui-header-fill); border: 0; border-bottom: 1px solid var(--ui-hairline);
+  color: var(--ui-text); background: var(--ui-mountain-band); border: 0; border-bottom: 1px solid var(--ui-hairline);
   box-shadow: inset 0 1px var(--ui-edge-light), 0 1px var(--ui-edge-dark); min-height: 58px; padding: 10px 28px;
 }
 #overlay-root :is(.modal,.detail-source-panel) :is(.modal-header,.detail-source-header) h2, #app .ui-panel-header h2, .scene-loading h2 {
@@ -474,7 +476,7 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 /* Title screen. Keep the illustration still and let the brush, leaves
    and atmosphere supply motion at independent depths. */
 #app .campaign-lobby.mode-lobby{
- background-color:var(--ui-paper);background-image:var(--ui-daybreak),var(--ui-title-paint);
+ background-color:var(--ui-paper);background-image:var(--ui-daybreak),var(--ui-river-paint);
  background-size:cover;background-position:62% center;color:var(--ui-ink)
 }
 #app .mode-lobby .lobby-nav,#app .mode-lobby .lobby-hero{border:0;background:none;box-shadow:none}
@@ -526,12 +528,18 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
  background:linear-gradient(90deg,transparent 5%,var(--ui-gilding) 19%,transparent 25% 75%,var(--ui-gilding) 81%,transparent 95%)
 }
 #app .mode-lobby .main-menu>.button:focus-visible{outline-color:var(--ui-cinnabar)}
+@media(orientation:portrait),(max-width:890px){
+ #app .mode-lobby .main-menu>[data-action=formation-trial]{font-size:clamp(14px,calc(var(--signature)*.088),20px);letter-spacing:.11em;padding-left:.11em}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #app .mode-lobby .main-menu>.button{font-size:clamp(14px,calc(var(--signature)*.048),17px);letter-spacing:.12em}
+}
 .dawn-sky::before{content:"";position:absolute;inset:8% 36% 46% 34%;background:var(--ui-lobby-glow);mix-blend-mode:screen}
 .dawn-sky i{position:absolute;top:var(--y);left:var(--x);width:var(--size);height:var(--size);opacity:0}
 .dawn-sky i::after{content:"";display:block;width:100%;height:65%;border-radius:90% 0;background:var(--ui-russet);box-shadow:inset 1px -1px var(--ui-brass)}
 .dawn-sky i:nth-child(3n)::after{background:var(--ui-brass);filter:blur(1px)}
 @media(orientation:portrait){
- #app .campaign-lobby.mode-lobby{background-image:var(--ui-title-wash),var(--ui-title-paint);background-position:67% center}
+ #app .campaign-lobby.mode-lobby{background-image:var(--ui-title-wash),var(--ui-river-paint);background-position:67% center}
 }
 @media(prefers-reduced-motion:no-preference){
  .dawn-sky::before{animation:morning-glow 7s ease-in-out infinite alternate}
@@ -586,6 +594,7 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 #app .strategy-map-first :is(.map-information>details[open]>summary,.national-map-tools button[aria-pressed=true],.national-map-tools button.active){
  color:var(--ui-hot-gold);background-color:var(--ui-surface-light);box-shadow:var(--ui-press)
 }
+#app .strategy-map-first .world-turn{background:none;border-color:transparent;box-shadow:none}
 #app .strategy-map-first .turn-seal{
  background:var(--ui-coin-face);background-size:cover;color:var(--ui-porcelain);border-radius:50%;
  border:2px solid var(--ui-bronze);font:700 clamp(20px,2.52vh,25px) var(--ui-font-title);text-shadow:var(--ui-title-shadow);
@@ -665,7 +674,7 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
  #app .national-lobby .force-numbers b{font-size:var(--ui-text-section)}
 }
 #app .national-lobby .scenario-ribbon>span{background:var(--ui-hud-accent);color:var(--ui-gilding);border:1px solid var(--ui-hairline)}
-#app .national-lobby .scenario-ribbon:is(:hover,:focus-visible){border-color:var(--ui-hot-gold);background-image:var(--ui-command-active);outline-offset:0}
+#app .national-lobby .scenario-ribbon:is(:hover,:focus-visible,[aria-current=true]){border-color:var(--ui-hot-gold);background-image:var(--ui-command-active);outline-offset:0}
 #app .national-lobby .scenario-ribbon:hover:not(:focus-visible){outline:0}
 #app .national-lobby .scenario-landscape>.selection-map{opacity:.22;mask-image:radial-gradient(ellipse 62% 64%,var(--ui-ink) 32%,transparent)}
 #app .national-lobby .scenario-portraits>div{border:0;background:var(--ui-ink-wash);box-shadow:none;aspect-ratio:3/4;height:auto;clip-path:polygon(13% 5%,100% 0,87% 95%,0 100%);margin-inline:-1%}
@@ -679,11 +688,19 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 }
 #app .historical-map-card{background:var(--ui-card-wash);box-shadow:var(--ui-hud-depth);border:1px solid var(--ui-hairline);border-top:2px solid var(--ui-brass)}
 #app .historical-map-card h3{color:var(--ui-porcelain);letter-spacing:.07em}
-#app .battle-atlas{background:var(--ui-hud-black)}
-#app .battle-atlas svg{background:transparent;mask:linear-gradient(90deg,transparent,var(--ui-ink) 17% 83%,transparent)}
-#app .battle-atlas i{font:700 var(--ui-text-section) var(--ui-font-title);color:var(--ui-paper);background:var(--ui-panel-fill);mask:linear-gradient(90deg,var(--ui-ink) 63%,transparent)}
-#app .battle-atlas i:last-child{mask:linear-gradient(270deg,var(--ui-ink) 63%,transparent)}
-#app .battle-atlas::after{background:var(--ui-portrait-wash),var(--ui-atlas-vignette),var(--ui-fine-grain)}
+#app .campaign-lobby.custom-workspace{background:var(--ui-canvas-fill)}
+#app .history-cover{border-bottom:1px solid var(--ui-hairline)}
+#app .history-cover .battle-atlas{background:var(--ui-field-wash),var(--ui-field-ground) center/cover}
+#app .battle-atlas svg{background:transparent;mix-blend-mode:multiply;opacity:.68;mask:linear-gradient(90deg,transparent,var(--ui-ink) 17% 83%,transparent)}
+#app .history-commander{mask:linear-gradient(90deg,transparent,var(--ui-ink) 36%)}
+#app .history-cover::after{background:var(--ui-history-wash),var(--ui-portrait-wash),var(--ui-fine-grain)}
+#app .history-title{color:var(--ui-porcelain);text-shadow:var(--ui-copy-shadow)}
+#app .history-title h3{font:var(--ui-weight-title) clamp(24px,2.1vw,34px)/1.35 var(--ui-font-title)}
+#app .history-title time{color:var(--ui-gilding)}
+#app .history-ledger table,#app .history-course-actions .text-button,#app .history-title>span{font-size:var(--ui-text-sm)}
+#app .history-ledger thead{color:var(--ui-muted);border-bottom:1px solid var(--ui-line-soft)}
+#app .history-course-actions .text-button,#app .history-ledger details[open] summary{color:var(--ui-accent)}
+#app .history-map-detail{border-bottom:1px solid var(--ui-line-soft)}
 @media(prefers-reduced-motion:no-preference){
  #app .national-lobby .scenario-scroll,#app .national-lobby .force-stage,#app .historical-map-card{animation:menu-reveal .32s var(--ui-fade)}
  #app .national-lobby .scenario-portraits{animation:ink-title .64s var(--ui-fade)}
@@ -695,6 +712,8 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 
 /* The battle remains visible under the header, with motion restricted
    to the field. Play/pause and the unit tabs keep fixed hit areas. */
+.battle-environment,.battle-building-art,.art-sprites{filter:var(--ui-scenery-pigment)}
+#app .arena-page .arena-title{border:0;padding-inline-start:0}
 #app .arena-page #battle-header::before{content:"";position:absolute;inset:-6px -8px -30px;z-index:-1;background:var(--ui-battle-veil);pointer-events:none}
 #app .arena-page .arena-header{background:none;box-shadow:none;color:var(--ui-porcelain);text-shadow:var(--ui-copy-shadow)}
 #app .arena-page .arena-title h1{color:var(--ui-porcelain);font:700 var(--ui-text-base) var(--ui-font-title);letter-spacing:.1em}

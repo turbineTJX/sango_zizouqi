@@ -50,6 +50,9 @@ export class NativeModelBatches {
    if(!batch||batch.capacity<sources.length){
     if(batch){this.scene.remove(batch.mesh);batch.mesh.dispose();batch.mesh.material.dispose();}
     const capacity=2**Math.ceil(Math.log2(Math.max(1,sources.length))),mesh=new T.InstancedMesh(sources[0].geometry,sources[0].material.clone(),capacity);
+    // Three's Material.clone() omits the shader hook. A batch must use the
+    // same wash as its single actors when damage or fading breaks the batch.
+    mesh.material.onBeforeCompile=sources[0].material.onBeforeCompile;
     mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.matrixWorldAutoUpdate=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     this.scene.add(mesh);batch={mesh,capacity,sources:[]};this.batches.set(key,batch);
    }

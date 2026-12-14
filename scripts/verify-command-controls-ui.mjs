@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 
 const out='work/command-polish/controls',port=4496,origin='http://127.0.0.1:'+port;
 await mkdir(out,{recursive:true});
@@ -16,9 +17,9 @@ const targeted=selector=>page.locator(selector);
 const enter=async(options={},url='')=>{
  page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block',...options});
  page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.stack));
- await page.addInitScript(save=>{
+ await addSaveFixture(page,(save,seed)=>{
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
-  localStorage.setItem('sango-sovereign-v2',save);
+  seed('sango-sovereign-v2',save);
  },serializeCampaign(newCampaign(203,'guandu-200')));
  await page.goto(origin+url);await page.evaluate(()=>document.fonts.ready);
 };
@@ -38,7 +39,7 @@ try{
  await settings.click();
  await targeted('.audio-settings').waitFor();
  await targeted('.command-caption').waitFor({state:'hidden'});
- await targeted('.storage-actions [data-action=load]').focus();await press('ArrowLeft');
+ await targeted('.settings-actions [data-action=load]').focus();await press('ArrowLeft');
  assert.equal(await active(),'import','skip disabled save without executing import');
  const volume=targeted('[data-audio-volume=music]'),current=Number(await volume.inputValue());
  await volume.press('ArrowRight');assert.equal(Number(await volume.inputValue()),current+1);

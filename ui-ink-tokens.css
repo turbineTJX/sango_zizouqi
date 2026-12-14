@@ -1,0 +1,46 @@
+/* Screen-only pigments and washes. The atlas compiler also reads the
+   base ui-tokens.css when baking terrain, but never imports this theme. */
+:root {
+  --ui-canvas: #1c2323;
+  --ui-ink: #212726;
+  --ui-river-paint: url("./ui-materials/river-command.webp");
+  --ui-hud-black: #151e1e;
+  --ui-hud-glass: #202927eb;
+  --ui-hud-shadow: #0d181687;
+  --ui-daybreak: linear-gradient(90deg,#fff1d431,#fae8c36b 25%,transparent 49%);
+  --ui-title-wash: linear-gradient(90deg,#f4dbb8 2%,#f4dbb8f0 27%,#f4dbb8c2 43%,transparent 73%);
+  --ui-ink-wash: linear-gradient(90deg,#182222f7,#202828eb 63%,#25302cb8 85%,transparent);
+  --ui-tool-rail: linear-gradient(90deg,#172222be,#202826ed 28% 72%,#192321c9),var(--ui-fine-grain);
+  --ui-toolbar-shade: linear-gradient(180deg,#333932eb,#1a2424eb),var(--ui-silk);
+  --ui-battle-veil: linear-gradient(#141f1ff7,#1c2625f5 37%,#1f29299e 68%,transparent);
+  --ui-face-pigment: saturate(.83) sepia(.075) contrast(.97);
+  --ui-scenery-pigment: saturate(.72) contrast(.94) brightness(1.06);
+  --ui-field-ground: url("./ui-materials/battle-ground.webp");
+  --ui-field-wash: linear-gradient(157deg,#ffefcc68,#ece3bd24 55%,#69857633);
+  --ui-mountain-band: linear-gradient(102deg,#1c2524f7 4%,#222c29b0 60%,#182324df),var(--ui-river-paint) 50% 13% / cover;
+  --ui-selection-wash: linear-gradient(110deg,#172120fa 4%,#202927e6 49%,#1d2824c2),var(--ui-river-paint);
+  --ui-card-wash: linear-gradient(110deg,#373b36f9,#1e2624e6);
+  --ui-history-wash: linear-gradient(100deg,#141c1cf7,#172323eb 29%,#22312d80 63%,transparent 84%);
+  --ui-atlas-vignette: radial-gradient(ellipse 80% 89% at 50% 48%,transparent 42%,#39382c19 76%,#27372f5e);
+  --ui-veil-top: linear-gradient(#141e1dfa,#202725e0 52%,#1a272400);
+  --ui-veil-bottom: linear-gradient(transparent,#192422d1 67%,#121d1bf2);
+  --ui-panel: #3b403d;
+  --ui-panel-raised: #50524b;
+  --ui-panel-recessed: #292f2e;
+  --ui-row: #303633;
+  --ui-row-alt: #383e39;
+  --ui-row-hover: #504d40;
+  --ui-text: #f3eddd;
+  --ui-muted: #d2cdbf;
+  --ui-line-soft: #61655b;
+  --ui-edge: #c4baa0;
+  --ui-accent: #e3ca92;
+  --ui-disabled-bg: #383d39;
+  --ui-edge-dark: #1c2221;
+  --ui-field-fill: linear-gradient(108deg,#242a27a8,#17201eac),var(--ui-panel-fill);
+  --ui-field-control: var(--ui-fine-grain),linear-gradient(150deg,#424640fa,#292f2dfa);
+  --ui-canvas-fill: linear-gradient(#252c29d6,#141d1de0),var(--ui-silk);
+  --ui-panel-fill: radial-gradient(ellipse at 15% 0%,#605d4e8f,transparent 74%),linear-gradient(132deg,#303733c9,#232c2ad6),var(--ui-silk);
+  --ui-header-fill: linear-gradient(105deg,#333831bf,#1b2423de),var(--ui-silk);
+  --ui-control-fill: var(--ui-fine-grain),linear-gradient(155deg,#4d5047,#343a35 88%);
+}

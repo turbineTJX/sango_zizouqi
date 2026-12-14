@@ -73,7 +73,7 @@
 #app .mode-lobby .lobby-hero h1::before,#app .mode-lobby .lobby-hero h1::after{content:"";flex:1;height:1px}
 #app .mode-selection.main-menu{display:grid;grid-template-columns:minmax(0,1fr);width:87%;gap:clamp(2px,.55svh,8px);margin:0;padding:0}
 #app .mode-lobby .main-menu>.button{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;min-height:max(var(--ui-touch-height),5.6svh);padding:0 0 0 .32em}
-#app .main-menu>.button:is(:nth-child(3),:nth-child(6)){margin-top:1.2svh}
+#app .main-menu>.button:is([data-action=officer-editor],[data-action=load]){margin-top:1.2svh}
 @media(max-height:665px) and (orientation:landscape){
  #app .campaign-lobby.mode-lobby{--signature:min(30vw,51svh)}
  .mode-lobby .lobby-start{padding-block:1.8svh;margin-left:5vw}
@@ -81,13 +81,14 @@
  #app .mode-lobby .lobby-hero h1{margin-top:1svh}
  #app .mode-selection.main-menu{gap:0;width:100%}
  #app .mode-lobby .main-menu>.button{min-height:var(--ui-touch-height)}
- #app .main-menu>.button:is(:nth-child(3),:nth-child(6)){margin-top:0}
+ #app .main-menu>.button:is([data-action=officer-editor],[data-action=load]){margin-top:0}
 }
-@media(max-height:465px) and (orientation:landscape){
- #app .campaign-lobby.mode-lobby{--signature:min(40vw,340px)}
+@media(max-height:530px) and (orientation:landscape){
+ #app .campaign-lobby.mode-lobby{--signature:clamp(278px,43vw,370px)}
  .mode-lobby .title-signature{width:50%;margin:0}
  #app .mode-selection.main-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
- #app .main-menu>.button:last-child{grid-column:span 2;width:50%;justify-self:center}
+ #app .mode-lobby .main-menu>.button{padding-left:.12em}
+ #app .mode-lobby .main-menu>.button::before{inset:-7% 0}
 }
 @media(orientation:portrait){
  #app .campaign-lobby.mode-lobby{--signature:clamp(185px,46vw,362px)}
@@ -152,14 +153,29 @@
 /* Authored historical drafts share the custom editor and live terrain grid. */
 .historical-library{margin:28px 0}.historical-library>p{color:#b8ad96;line-height:1.7}.historical-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.historical-map-card{border:1px solid #65563c;border-radius:12px;overflow:hidden;background:#24241e;min-width:0}.historical-map-card .battle-atlas svg{display:block;background:#b69c69}.historical-map-card>div{padding:18px}.historical-map-card h3{margin:6px 0 10px;color:#eadbb8}.historical-map-card p{font-size:13px;line-height:1.7;color:#c7c2b4;overflow-wrap:anywhere}.historical-map-card small{color:#baa374}.historical-map-card .button{width:100%;margin-top:8px}@media(max-width:680px){.historical-map-grid{grid-template-columns:1fr}}
 
-.historical-map-card .battle-atlas{position:relative;display:flex;justify-content:center;align-items:center;isolation:isolate;overflow:hidden;margin:0;height:clamp(112px,13vw,170px)}
-.historical-map-card .battle-atlas svg{width:57%;height:100%;flex:none}
-.historical-map-card .battle-atlas i{position:absolute;overflow:hidden;top:0;bottom:0;width:31%;display:grid;place-items:center;z-index:1}
-.battle-atlas i:first-child{left:0}
-.battle-atlas i:last-child{right:0}
-.battle-atlas i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.battle-atlas .has-art-portrait span{visibility:hidden}
-.historical-map-card .battle-atlas::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
+.historical-library h1{margin-block:var(--ui-space-3)}
+.history-cover{isolation:isolate;position:relative;overflow:hidden;min-height:clamp(132px,12vw,166px)}
+.history-cover .battle-atlas,.history-cover::after,.history-cover .history-commander{position:absolute;inset:0;pointer-events:none}
+.history-cover .battle-atlas svg{width:65%;height:100%;margin-left:24%}
+.history-cover .history-commander{left:auto;width:40%;max-width:204px}
+.history-cover::after{content:""}
+.history-title{position:relative;z-index:1;display:grid;justify-items:start;gap:6px;padding:clamp(16px,1.5vw,22px);max-width:70%}
+.historical-map-card .history-title h3{margin:0}
+.historical-map-card .history-ledger{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px 18px;gap:var(--ui-space-2)}
+.history-ledger table{grid-column:1/-1;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.history-ledger :is(th,td){padding:5px 0;text-align:right;font-weight:var(--ui-weight-body)}
+.history-ledger th:first-child{text-align:left}
+.history-ledger details[open]{grid-column:1/-1}
+.history-ledger summary{cursor:pointer;width:max-content}
+.history-map-detail{padding:12px 0}
+.history-map-detail svg{width:100%;height:auto;margin:8px 0}
+.history-course-actions{display:flex;gap:var(--ui-space-2);align-items:center;flex-wrap:wrap;justify-content:end}
+.history-course-actions p{margin-right:auto}
+.historical-map-card .history-course-actions .button{width:auto;margin:0}
+@media(max-width:1000px){
+ .history-ledger .history-course-actions{grid-column:1/-1}
+ .custom-workspace .lobby-nav{flex-wrap:wrap;height:auto;padding-block:var(--ui-space-3);gap:var(--ui-space-2)}
+}
 
 
 .custom-battle>.troop-budget{margin-top:var(--ui-space-4)}

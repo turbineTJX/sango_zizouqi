@@ -14,6 +14,7 @@ import {actionImpacts,feedbackReaction} from './battle-feedback.mjs';
 import {unitStatusMotion,casualtyFrame} from './battle-unit-motion.mjs';
 import {createTroopModel,animateTroopModel,troopModelAnchors} from './art-troop-models.mjs';
 import {transitionFrame} from './battle-transitions.mjs';
+import {applyInkMaterial} from './ink-palette.mjs';
 const hitWhite=new T.Color(0xffffff);
 
 // Orthographic ground projection. Invert the model's camera tilt to recover
@@ -76,12 +77,12 @@ export class ModelLayer {
  constructor(board,pack){
   this.board=board;this.pack=pack;this.scene=new T.Scene();this.cache=new Map();this.objects=new Map();this.wanted=new Map();this.batches=new NativeModelBatches(this.scene);this.scene.matrixWorldAutoUpdate=false;
   this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
-  this.renderer.setClearColor(0,0);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.28;this.renderer.domElement.className='art-models';this.renderer.domElement.setAttribute('aria-hidden','true');board.prepend(this.renderer.domElement);
+  this.renderer.setClearColor(0,0);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.18;this.renderer.domElement.className='art-models';this.renderer.domElement.setAttribute('aria-hidden','true');board.prepend(this.renderer.domElement);
   this.shade=document.createElement('canvas');this.shade.className='field-shadows';this.shade.setAttribute('aria-hidden','true');
   this.shadowContext=this.shade.getContext('2d');board.prepend(this.shade);
   this.camera=new T.OrthographicCamera(0,1,1,0,.1,1000);this.camera.position.z=500;
-  this.scene.add(new T.HemisphereLight(0xf2f8ff,0xaca187,1.92));const sun=new T.DirectionalLight(0xffe5b4,3.2);sun.position.set(-210,310,155);this.scene.add(sun);
-  const fill=new T.DirectionalLight(0xb8e1ff,1.24);fill.position.set(185,42,-170);this.scene.add(fill);
+  this.scene.add(new T.HemisphereLight(0xfff5e1,0xb5c3ba,2.35));const sun=new T.DirectionalLight(0xffebc5,2.64);sun.position.set(-210,310,155);this.scene.add(sun);
+  const fill=new T.DirectionalLight(0xcededa,.82);fill.position.set(185,42,-170);this.scene.add(fill);
   this.renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.failed=true;this.board.dataset.modelStatus='fallback';this.board.classList.remove('has-gate-model');this.renderer.domElement.style.display='none';this.shade.hidden=true;for(const o of this.objects.values())o.root.visible=false;});
   this.measure=()=>{this.viewport={w:board.clientWidth,h:board.clientHeight,compact:(board.parentElement?.clientWidth||board.clientWidth)<1000||board.clientHeight<480};this.onChange?.();};
   this.resize=new ResizeObserver(this.measure);this.resize.observe(board);if(board.parentElement)this.resize.observe(board.parentElement);this.measure();
@@ -120,11 +121,11 @@ export class ModelLayer {
    tilt.rotation.x=model.userData.nativeTroop?.88:model.userData.nativeVehicle?.74:Math.PI/3;root.add(tilt);
    const flashMaterials=[],copies=new Map(),copy=m=>{
     if(copies.has(m))return copies.get(m);
-    const material=m.clone();copies.set(m,material);
-    if(m.name==='vehicle-livery')material.color.set(def.unit.side===1?'#a63e2a':'#355e87');
+    const material=m.clone();applyInkMaterial(material);copies.set(m,material);
+    if(m.name==='vehicle-livery')material.color.set(def.unit?.side===1?'#a63e2a':'#355e87');
     flashMaterials.push({material,color:material.color?.clone(),emissive:material.emissive?.clone(),intensity:material.emissiveIntensity,opacity:material.opacity,transparent:material.transparent});return material;
    };
-   if(def.unit)model.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(copy):copy(n.material);});
+   model.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(copy):copy(n.material);});
    const box=new T.Box3().setFromObject(tilt),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
    if(model.userData.nativeVehicle){
     // Centre the vehicle before its side-dependent half turn, including the bow
@@ -133,7 +134,13 @@ export class ModelLayer {
    }else if(!model.userData.nativeTroop)tilt.position.sub(center);
    const clips=model.animations||[],mixer=clips.length?new T.AnimationMixer(model):null;
    this.scene.add(root);this.objects.set(id,{root,tilt,model,clips,mixer,bannerOffset:def.x*1.63+def.y*2.21,key:def.key,width:size.x,height:size.y,headHeight:box.max.y,flashMaterials});this.board.dataset.modelStatus='ready';this.board.dataset.modelCount=String(this.objects.size);this.onChange?.();
-  }).catch(()=>null).finally(()=>this.pending.delete(id));this.pending.set(id,job);}
+  }).catch(()=>null).finally(()=>{
+   this.pending.delete(id);
+   // A formation change can replace a slot while its old model is loading.
+   // The paused preview may receive no further movement to trigger a retry.
+   const replacement=this.wanted.get(id);
+   if(!this.dead&&replacement&&replacement.key!==def.key)this.update(this.snapshot);
+  });this.pending.set(id,job);}
  }
  hasUnit(id){return !this.failed&&this.objects.has('unit-'+id);}
  captionRise(id){const obj=this.objects.get('unit-'+id);return obj?obj.model.userData.nativeTroop?obj.headHeight*obj.root.scale.y:this.h/6.25*.12+obj.height*obj.root.scale.y*.5:null;}

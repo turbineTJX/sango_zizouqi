@@ -26,17 +26,19 @@ try{
   BattleArt.prototype.update=function(...args){window.sprites=this;window.actualBattle=args[0];return update.apply(this,args);};
  });
  await importSaveFixture(page,state);
- await page.locator('[data-skip-onboarding]').click().catch(()=>{});
+ await page.getByRole('button',{name:'关闭全部新手指引'}).click();
  await page.waitForFunction(()=>window.sprites?.models?.objects.size>0);
  await page.evaluate(async()=>{await sprites.whenReady();await document.fonts.ready;document.getElementById('toast').classList.remove('show');});
  const artCheck=await page.evaluate(async()=>{
   const {assetCatalog}=await import('./asset-catalog.mjs');
   return {ground:assetCatalog.battlefield.ground,tree:assetCatalog.battlefield.tree,
    texture:!!document.querySelector('.environment-texture'),trees:document.querySelectorAll('image[data-environment-asset="tree"]').length,
-   health:[...new Set([...document.querySelectorAll('.map-health-bar>i,.arena-strength em')].map(el=>getComputedStyle(el).backgroundColor))]};
+   health:[...new Set([...document.querySelectorAll('.map-health-bar>i,.arena-strength i>em')].map(el=>getComputedStyle(el).backgroundColor))],
+   totals:document.querySelectorAll('.arena-strength i>em').length};
  });
  assert.ok(artCheck.ground&&artCheck.tree&&artCheck.texture&&artCheck.trees>0,JSON.stringify(artCheck));
  assert.deepEqual(artCheck.health,['rgb(195, 75, 60)']);
+ assert.equal(artCheck.totals,2,'both army bars are included without reserve counts');
  const checkPortraits=async minimum=>{
   const ids=await page.locator('.battle-unit').evaluateAll(els=>els.map(el=>el.dataset.unit));
   for(const id of ids){

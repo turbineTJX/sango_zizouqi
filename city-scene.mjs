@@ -76,7 +76,8 @@ export function cityLocationModelMarkup(model,{gpu=false}={}){
 }
 export const sceneDistricts=model=>model.districts.filter(d=>d.limit>0||d.level>0||d.project||d.officers?.length);
 function constructionMarkup(project,width,compact,gpu=false){
- return '<g class="'+(compact?'city-compact-scaffold':'city-scaffold')+' '+(project.paused?'is-paused':'')+'">'+(gpu?'':'<image href="'+TOWN_ART.construction+'" x="'+(-width*.45)+'" y="'+(-width*.76)+'" width="'+width*.9+'" height="'+width*.9+'" pointer-events="none"/>')+(compact?'':'<g class="city-construction-label" transform="translate(0 -17)"><rect x="-36" y="-7" width="72" height="15" rx="2"/><text y="3">'+(project.paused?'停工':num(project.hp)+'/'+num(project.maxHp))+' · '+project.targetLevel+'级</text></g>')+'</g>';
+ const progress=project.paused?'停工':num(project.completed)+'/'+num(project.required);
+ return '<g class="'+(compact?'city-compact-scaffold':'city-scaffold')+' '+(project.paused?'is-paused':'')+'">'+(gpu?'':'<image href="'+TOWN_ART.construction+'" x="'+(-width*.45)+'" y="'+(-width*.76)+'" width="'+width*.9+'" height="'+width*.9+'" pointer-events="none"/>')+(compact?'':'<g class="city-construction-label" transform="translate(0 -17)"><rect x="-36" y="-7" width="72" height="15" rx="2"/><text y="3">'+progress+' · '+project.targetLevel+'级</text></g>')+'</g>';
 }
 function districtMarkup(d,model,compact=false,gpu=false){
  const site=model.layout.sites[d.key],width=townBuildingWidth(site,d.level),level=d.level,id=model.id+(compact?'-compact':'');

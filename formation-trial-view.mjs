@@ -1,6 +1,7 @@
 import {HEX_GRID, hexCenter, hexDistance} from './hex-grid.mjs';
 import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, isGuardPost, trialDeployment, trialGround, trialMoveSpeed, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_OPPONENTS, TROOPS, ATTACK_MS, VOLLEY_MS, SKILL_MS, unassignedTrialTroops} from './formation-trial.mjs';
 import {TERRAIN_NAMES} from './data/design/battle-terrain.mjs';
+import {battleEnvironmentArtwork, ENVIRONMENT_WIDTH, ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
 
 const doctrine = {
   halberd:'沿部署时的横排推进，优先接本路敌军。本路无路可达才向邻路找。贴身有两队以上敌军时，横扫身边各队。',
@@ -60,7 +61,7 @@ function cellsMarkup() {
   return html;
 }
 
-export function createFormationTrialView(blocked = () => false) {
+export function createFormationTrialView(blocked = () => false, battlefieldArt = () => ({})) {
   let roster, battle, selected, phase, previous, timer, host, nodes, opponent, army, field, deployments;
   let clockAt;
   const syncClock = () => { clockAt = Math.floor(performance.now()); };
@@ -91,7 +92,7 @@ export function createFormationTrialView(blocked = () => false) {
   function markup() {
     return `<main class="formation-trial"><header class="trial-heading"><div><h1>四兵种布阵试玩</h1><div class="trial-matchup">${selector('field','地形',TRIAL_FIELDS)}${selector('army','青军阵容',TRIAL_ARMIES)}${selector('opponent','赤军阵容',TRIAL_OPPONENTS)}</div></div><button type="button" class="button secondary" data-action="lobby">返回首页</button></header>
       <div class="trial-layout"><section aria-label="布阵棋盘"><div class="trial-legend"><span><i class="trial-own"></i>青军 <span data-trial-own></span></span><span><i class="trial-foe"></i>赤军 <span data-trial-foe></span></span><b data-trial-status></b></div>
-      <div class="trial-board" aria-label="六角棋盘">${cellsMarkup()}</div>
+      <div class="trial-board" aria-label="六角棋盘"><svg class="trial-land" aria-hidden="true" viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}"></svg>${cellsMarkup()}</div>
       <div class="trial-controls"><button class="button primary" data-trial="play"></button><button class="button secondary" data-trial="step">推进 0.5 秒</button><button class="button secondary" data-trial="retry">同局重试</button><button class="button secondary" data-trial="default">恢复初阵</button></div>
       <div class="trial-posts"><button data-trial="guard">枪兵护弓</button><button data-trial="advance">枪兵前置</button></div>
       </section><aside><section><header class="trial-unit" data-trial-unit><h2 data-trial-name></h2><span data-trial-activity></span></header>
@@ -102,8 +103,57 @@ export function createFormationTrialView(blocked = () => false) {
       ${Object.entries(doctrine).map(([type,rule]) => `<p><b>${TROOPS[type].label}兵</b>　${rule}</p>`).join('')}</details></main>`;
   }
 
+  // The trial owns its cells, clock and targets. Only pass visible positions
+  // and identities to the same renderer as a campaign battle.
+  function drawModels() {
+    nodes.frame = 0;
+    const {board,models,pieces} = nodes;
+    if (!models || models.failed || board.clientHeight > board.clientWidth) return;
+    const points = new Map();
+    let moving = false;
+    for (const [id,piece] of pieces) {
+      // Follow the existing CSS motion, including reduced motion and retries.
+      points.set(id,{x:piece.offsetLeft/board.clientWidth,y:piece.offsetTop/board.clientHeight+.017});
+      if (piece.getAnimations().length) moving = true;
+    }
+    models.draw(battle.timeMs/1000,{clock:battle.timeMs,actions:[],position:u=>points.get(u.id)});
+    for (const [id,piece] of pieces) piece.classList.toggle('has-model',models.hasUnit(id));
+    if (moving) requestDraw();
+  }
+  function requestDraw() {
+    if (nodes && !nodes.frame) nodes.frame = requestAnimationFrame(drawModels);
+  }
+  function updateModels() {
+    if (!nodes.models || nodes.models.failed) return;
+    const units = battle.units.filter(u=>u.hp>0).map(({id,type,x,y,side,target})=>{
+      const enemy=unitById(battle,target);
+      return {id,type,x,y,side,target:enemy?.hp>0?hexCenter(enemy.x,enemy.y):null};
+    });
+    const key = JSON.stringify(units);
+    if (nodes.modelKey===key) return;
+    nodes.modelKey=key;
+    nodes.models.update({units});
+    requestDraw();
+  }
+  async function mountModels(view) {
+    try {
+      const {ModelLayer} = await import('./art-models.mjs');
+      if (nodes !== view) return;
+      view.models = new ModelLayer(view.board,{models:{}});
+      view.models.onChange = requestDraw;
+      updateModels();
+    } catch {
+      view.board.dataset.modelStatus='fallback';
+    }
+  }
+
   function paint() {
     const setup = phase === 'setup', unit = unitById(battle,selected);
+    if (nodes.fieldArt!==field) {
+      const tiles=Array.from({length:HEX_GRID.rows},(_,y)=>Array.from({length:HEX_GRID.cols},(_,x)=>trialGround(field,x,y)));
+      nodes.board.querySelector('.trial-land').innerHTML=battleEnvironmentArtwork({tiles,roads:[]},{prefix:'trial',art:battlefieldArt()});
+      nodes.fieldArt=field;
+    }
     for (const [side,node] of [[0,nodes.own],[1,nodes.foe]]) {
       node.textContent = battle.units.filter(v => v.side === side).reduce((n,v) => n+v.hp,0)+' 人';
     }
@@ -147,6 +197,7 @@ export function createFormationTrialView(blocked = () => false) {
         piece.lastChild.style.width = u.hp/u.troops*100+'%';
       } else { delete btn.dataset.unit; btn.textContent = ground === 'land' ? '' : TERRAIN_NAMES[ground][0]; }
     }
+    updateModels();
     nodes.status.textContent = setup ? '布阵中' : seconds(battle.timeMs)+' · '+
       (phase === 'finished' ? (battle.result === 'draw' ? '平局' : battle.result === 0 ? '青军胜' : '赤军胜') :
         phase === 'paused' ? '暂停' : '交战中');
@@ -293,6 +344,8 @@ export function createFormationTrialView(blocked = () => false) {
     host?.removeEventListener('change',changeScenario);
     document.removeEventListener('visibilitychange',syncClock);
     nodes?.allocation.removeEventListener('submit',submitAllocation);
+    if (nodes?.frame) cancelAnimationFrame(nodes.frame);
+    nodes?.models?.destroy();
     host = null;
     nodes = null;
   }
@@ -308,6 +361,7 @@ export function createFormationTrialView(blocked = () => false) {
     document.addEventListener('visibilitychange',syncClock);
     nodes.allocation.addEventListener('submit',submitAllocation);
     paint();
+    mountModels(nodes);
   }
   return {markup,mount,unmount,reset};
 }

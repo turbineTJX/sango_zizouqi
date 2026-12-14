@@ -45,7 +45,7 @@ export function historicalBattleLibrary(completed=[]){
   }).join('');
   return `<article class="historical-map-card">
    <header class="history-cover" data-land="${BATTLE_MAPS[h.id].terrain}">
-    <div class="history-cover-map" aria-hidden="true">${terrainPreview(h.id)}</div>
+    <div class="history-cover-map battle-atlas" aria-hidden="true">${terrainPreview(h.id)}</div>
     <div class="history-commander" data-art-portrait="${commander}" data-art-scene="portrait" aria-hidden="true"></div>
     <div class="history-title"><time>第 ${index+1} 战 · ${h.year} 年</time><h3>${esc(h.name)}</h3><span>${lesson.skill}${completed.includes(h.id)?' · 已通关':''}</span></div>
    </header>

@@ -136,8 +136,8 @@ function valleyLight(id,art,seed){
  }).join(''):'';
  const defs=`<radialGradient id="${id}-field" cx="48%" cy="49%" r="54%"><stop stop-color="white"/><stop offset=".64" stop-color="#cecece"/><stop offset="1" stop-color="black"/></radialGradient>
   <mask id="${id}-meadow"><rect width="${w}" height="${h}" fill="url(#${id}-field)"/></mask>
-  <linearGradient id="${id}-raking" x1=".16" y1="0" x2=".73" y2="1"><stop stop-color="#ffe1a0" stop-opacity=".24"/><stop offset=".24" stop-color="#fff3c1" stop-opacity=".02"/><stop offset=".42" stop-color="#1b3533" stop-opacity=".2"/><stop offset=".59" stop-color="#ffe493" stop-opacity=".09"/><stop offset=".73" stop-color="#fff8b8" stop-opacity="0"/><stop offset="1" stop-color="#142d31" stop-opacity=".35"/></linearGradient>
-  <radialGradient id="${id}-border"><stop offset=".55" stop-color="#112220" stop-opacity="0"/><stop offset="1" stop-color="#0c1c18" stop-opacity=".59"/></radialGradient>
+  <linearGradient id="${id}-raking" x1=".48" y1=".06" x2=".57" y2=".97"><stop stop-color="#ebe5ca" stop-opacity=".57"/><stop offset=".28" stop-color="#f9edcc" stop-opacity=".24"/><stop offset=".47" stop-color="#73978a" stop-opacity=".12"/><stop offset=".64" stop-color="#e7dcb9" stop-opacity=".19"/><stop offset="1" stop-color="#243e39" stop-opacity=".33"/></linearGradient>
+  <radialGradient id="${id}-border"><stop offset=".55" stop-color="#243b33" stop-opacity="0"/><stop offset="1" stop-color="#143334" stop-opacity=".44"/></radialGradient>
   <radialGradient id="${id}-patch"><stop stop-color="#f0c179" stop-opacity=".52"/><stop offset="1" stop-color="#d39f61" stop-opacity="0"/></radialGradient>
   <filter id="${id}-wet" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".014 .042" numOctaves="4" seed="23"/><feColorMatrix values="0.33 0 0 0 .335  0.33 0 0 0 .335  0.33 0 0 0 .335  0 0 0 0 1"/><feBlend in="SourceGraphic" mode="overlay" result="depth"/><feTurbulence type="fractalNoise" baseFrequency=".036 .34" numOctaves="3" seed="12"/><feSpecularLighting surfaceScale="3.7" specularConstant=".29" specularExponent="13" lighting-color="#ffffdd"><feDistantLight azimuth="244" elevation="51"/></feSpecularLighting><feBlend in="depth" mode="screen"/><feComposite in2="SourceAlpha" operator="in"/></filter>
   <filter id="${id}-shore" filterUnits="userSpaceOnUse" x="-16" y="-16" width="1500" height="800"><feTurbulence type="fractalNoise" baseFrequency=".045 .065" numOctaves="3" seed="8" result="bank"/><feDisplacementMap in="SourceGraphic" in2="bank" scale="21" xChannelSelector="R" yChannelSelector="G"/></filter>`;
@@ -190,11 +190,11 @@ export function battleEnvironmentArtwork(map,{prefix='battlefield',art={}}={}){
  const tracks=roads?`<g filter="url(#${id}-road-wear)" clip-path="url(#${id}-dry)" stroke-linecap="round" fill="none" stroke-linejoin="round"><g stroke="#6e502c" stroke-width="44" opacity=".21">${roads}</g><g stroke="url(#${id}-soil)" stroke-width="31" opacity=".38">${roads}</g><g stroke="#dfb885" stroke-width="17" opacity=".31">${roads}</g>${[-7,7].map(y=>`<g transform="translate(0 ${y})"><g stroke="#64462b" stroke-width="2.6" stroke-dasharray="31 6 63 4 72 12" opacity=".28">${roads}</g><g stroke="#ffe1a0" stroke-width="1.5" transform="translate(0 2)" opacity=".24">${roads}</g></g>`).join('')}</g>`:'';
 
  const details=cells.map(({ground,x,y})=>`<g data-map-terrain="${ground}" data-map-x="${x}" data-map-y="${y}" transform="translate(${pair(point(x,y))})">${terrainDetails(ground,x,y,map.tiles,id,seed^hash(x+':'+y),textured,cliffs)}</g>`).join('');
- const ripples=water?`<g class="environment-ripples" clip-path="url(#${id}-water)" opacity=".06" stroke="#b3d3c1" stroke-width="1" fill="none">${Array.from({length:45},(_,i)=>`<path d="M0 ${i*17}q180 -12 360 0t360 0t360 0t400 0"/>`).join('')}</g>`:'';
+ const ripples=water?`<g class="environment-ripples" clip-path="url(#${id}-water-clip)" opacity=".06" stroke="#b3d3c1" stroke-width="1" fill="none">${Array.from({length:45},(_,i)=>`<path d="M0 ${i*17}q180 -12 360 0t360 0t360 0t400 0"/>`).join('')}</g>`:'';
  return `<g class="battle-map-art battle-environment" pointer-events="none">
   <defs>${definitions(id,art)}${textureDefinition}${valley.defs}
    <clipPath id="${id}-frame"><rect width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}"/></clipPath>
-   <clipPath id="${id}-dry"><path d="${dry}"/></clipPath><clipPath id="${id}-water"><path d="${water}"/></clipPath>
+   <clipPath id="${id}-dry"><path d="${dry}"/></clipPath><clipPath id="${id}-water-clip"><path d="${water}"/></clipPath>
   </defs>${valley.bottom}<g clip-path="url(#${id}-frame)">
    <rect class="environment-ground" width="${ENVIRONMENT_WIDTH}" height="${ENVIRONMENT_HEIGHT}" fill="url(#${id}-ground)" filter="url(#${id}-grain)" opacity="${valley.plate?.1:1}"/>
    ${surface}${patches}${soil}

@@ -325,7 +325,7 @@ let toastTimer, modalOpener;
 let battleFx = null;
 let battleArt = null;
 const sceneLoading=new SceneLoading();
-const formationTrial=createFormationTrialView(()=>pageGuides.isOpen||!!ui.modal);
+const formationTrial=createFormationTrialView(()=>pageGuides.isOpen||!!ui.modal,()=>battlefieldArt('plain'));
 const lobbyEditors={maps:mapEditor,officers:officerEditor,'scenario-editor':scenarioEditor,'treasure-editor':treasureEditor,'formation-trial':formationTrial};
 let unmountPage,renderedScene=null;
 const commandCue = new CommandCue();
@@ -610,6 +610,9 @@ function deploymentPreviewText(b,unit,draft){
  }
  return '选择落点、本方部队或后备席位';
 }
+function battlefieldArt(region){
+  return {...assetCatalog.battlefield,landscape:assetCatalog.town.terrains[region],cliff:assetCatalog.town.terrains.mountain};
+}
 function hexBoard(b) {
   const aims=b.sides.flatMap(s=>s.units).filter(u=>u.status==='active'&&(u.side===0||!hidden(b,u))).flatMap(u=>[...(u.tacticAim?[u.tacticAim]:[]),...(u.beautyAims||[]),...(u.lureAims||[])].map(aim=>({id:u.id,side:u.side,tacticAim:aim})));
   const h=100*2/Math.sqrt(3),w=HEX_GRID.width*100,height=HEX_GRID.height*h;
@@ -620,7 +623,7 @@ function hexBoard(b) {
     return `<polygon data-tactic-aim="${aim?.id??''}" class="${aim?'hex-tactic-aim aim-side-'+aim.side:''} hex-${ground} ${x<5?'hex-home':x>8?'hex-away':''}" points="${[[0,-.5],[.5,-.25],[.5,.25],[0,.5],[-.5,.25],[-.5,-.25]].map(([dx,dy])=>[cx+dx*100,cy+dy*h].join(',')).join(' ')}"><title>${TERRAIN_NAMES[ground]}</title></polygon>${ground==='land'?'':`<text class="terrain-cell-label" x="${cx}" y="${cy+h*.34}">${TERRAIN_NAMES[ground]}</text>`}`;
   }).join('');
   const region=({forest:'mountain',hill:'frontier',river:'plain',marsh:'plain'})[battleMap(b).terrain]||'plain';
-  const art={...assetCatalog.battlefield,landscape:assetCatalog.town.terrains[region],cliff:assetCatalog.town.terrains.mountain};
+  const art=battlefieldArt(region);
   return `<svg class="hex-grid" viewBox="0 0 ${w} ${height}" aria-hidden="true">${battleMapArtwork(b,{art})}${cells}</svg>`;
 }
 function battle() {
@@ -926,7 +929,7 @@ function render(keepMap=false) {
   mapMarchDay=null;
   if(page!=='map')forgetMarkup(root);
   switch(page){
-    case 'lobby': unmountPage=mountLobbyPage(root,ui,lobbyEditors);break;
+    case 'lobby': unmountPage=mountLobbyPage(root,ui,lobbyEditors,figure=>art.decorate(figure));break;
     case 'ending': root.innerHTML=campaignEndingMarkup(state,ui);break;
     case 'observe': root.innerHTML=observedBattleMarkup(observedWorld,observed,ui.paused);break;
     case 'battle': unmountPage=mountBattlePage(root,previousView);break;

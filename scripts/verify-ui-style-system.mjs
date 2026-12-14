@@ -57,10 +57,52 @@ try{
  await page.evaluate(async()=>{for(const src of ['/ui-materials/cloud-jade-frame.png','/ui-materials/ink-silk-panel.png']){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth)throw Error('Missing dialog artwork: '+src);}});
  await shot('01-lobby');
  const titleActions=await page.locator('.title-entry [data-action],.title-footer [data-action]').evaluateAll(items=>items.map(el=>el.dataset.action));
- assert.deepEqual(titleActions,['strategy','campaign-lobby','officer-editor','scenario-editor','treasure-editor','load','exit-game']);
+ assert.deepEqual(titleActions,['strategy','campaign-lobby','formation-trial','officer-editor','scenario-editor','treasure-editor','load','exit-game']);
  await a('settings').focus();await page.keyboard.press('Enter');await inspect('02-settings');await close();
  assert.ok(await a('settings').evaluate(el=>el===document.activeElement),'Closing settings restores the title-screen keyboard focus');
+ await a('formation-trial').click();
+ const board=page.locator('.trial-board');
+ await page.waitForFunction(()=>document.querySelectorAll('.trial-piece.has-model').length===10);
+ assert.equal(await board.locator('[data-map-terrain]').count(),112);
+ await shot('02a-trial');
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await board.locator('.art-models').isVisible(),false,'rotated board shows upright emblems only');
+ assert.ok(await board.locator('.trial-piece').first().isVisible());
+ await page.setViewportSize({width:1440,height:900});
+ await page.locator('[data-trial-field]').selectOption('river-twin-bridges');
+ assert.ok(await board.locator('[data-map-terrain=water]').count()>0);
+ assert.equal(await board.locator('[data-map-terrain=bridge]').count(),await board.locator('[data-ground=bridge]').count());
+ await page.locator('[data-trial-army]').selectOption('riders');
+ await page.waitForFunction(()=>document.querySelectorAll('.trial-piece.has-model').length===10);
+ await page.setViewportSize({width:844,height:390});
+ const play=page.locator('[data-trial=play]');
+ assert.ok(await play.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'landscape combat control is on screen');
+ await shot('02b-trial-landscape');
+ await play.click();await page.waitForTimeout(360);await play.click();
+ assert.match(await page.locator('[data-trial-status]').innerText(),/暂停/);
+ await page.locator('[data-trial=step]').click();
+ await page.locator('[data-trial=retry]').click();
+ assert.match(await page.locator('[data-trial-status]').innerText(),/布阵中/);
+ await board.locator('.art-models').evaluate(canvas=>canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+ await page.locator('.trial-board[data-model-status=fallback]').waitFor();
+ assert.equal(await board.locator('.trial-piece').count(),10);
+ await board.locator('[data-unit="0-2"]').click();
+ assert.match(await page.locator('[data-trial-name]').innerText(),/弓兵/);
+ await shot('02c-trial-fallback');
+ await a('lobby').click();
+ for(const viewport of [{width:667,height:375},{width:390,height:844},{width:1440,height:900}]){
+  await page.setViewportSize(viewport);
+  assert.ok(await a('formation-trial').evaluate(el=>{
+   const line=document.createRange();line.selectNodeContents(el);
+   return line.getClientRects().length===1&&el.getBoundingClientRect().bottom<=innerHeight;
+  }),'trial menu entry fits on one line');
+ }
+ checks.push('Trial uses the shared model layer and true ground cells. Touch-size layout, pause, step, retry and fallback selection passed.');
  await a('strategy').click();await page.locator('.scenario-ribbon').first().waitFor();await page.waitForTimeout(600);await shot('03-scenarios');
+ const row=page.locator('.scenario-ribbon').nth(1);
+ await row.focus();
+ assert.equal(await page.locator('.scenario-landscape').getAttribute('data-scenario-preview'),await row.getAttribute('data-scenario'));
+ assert.equal(await page.locator('.scenario-landscape .selection-map [data-action]').count(),0);
  await a('lobby').click();await a('campaign-lobby').click();
  const contrast=await page.locator('.historical-map-card').first().evaluate(el=>{
   const s=getComputedStyle(el.querySelector('summary'));return {color:s.color,fontSize:s.fontSize};

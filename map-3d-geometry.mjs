@@ -66,7 +66,10 @@ export function settlementMesh(library,model,lod=2,season='summer'){
   const len=Math.hypot(nx,ny,nz);
   if(len<1e-6)return;
   const inv=mirrored/len;nx*=inv;ny*=inv;nz*=inv;
-  const light=.64+.46*Math.max(0,-.53*nx+.32*ny+.78*nz)+.09*nz;
+  const incidence=Math.max(0,-.53*nx+.32*ny+.78*nz);
+  // Keep angular planes for the masonry. A crown reads as a single mass
+  // with small dabs of foliage in the fragment shader.
+  const light=color[3]===10?.86+.16*incidence+.04*nz:.69+.36*incidence+.085*nz;
   const k=weather*light,offset=vertices.length/7;
   if(offset>600000)throw Error('Strategic mesh exceeds vertex budget');
   for(const p of d?[a,b,c,d]:[a,b,c])vertices.push(...p,color[0]*k,color[1]*k,color[2]*k,color[3]);
@@ -169,7 +172,8 @@ export function settlementMesh(library,model,lod=2,season='summer'){
     }
     case 'roof':roof(t,c,w,d,h,a);break;
     case 'pin':case 'rock':case 'tree':{
-     const col=op==='tree'?season==='autumn'?[.63,.39,.14,c[3]]:season==='winter'?[.37,.42,.34,c[3]]:c:c;
+     // 10 is an internal surface code, outside the kit's 0..9 range.
+     const col=op==='tree'?[...(season==='autumn'?[.63,.39,.14]:season==='winter'?[.37,.42,.34]:c.slice(0,3)),10]:c;
      round(t,op==='pin'?col:tint(col,.82+.32*hash(seed)),w,d,h,a??1,op,seed);break;
     }
     case 'wall':wall(base,c,x,y,z,w,d,h,a);break;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../vendor/three/three.module.js';
+import {applyInkMaterial} from '../ink-palette.mjs';
 import {NativeModelBatches} from '../native-model-batches.mjs';
 function actor(scene,id){
  const root=new T.Group(),model=new T.Group();model.userData.nativeTroop=true;root.position.set(id*2,3,4);root.add(model);scene.add(root);
@@ -8,6 +9,20 @@ function actor(scene,id){
  for(let i=0;i<3;i++){const mesh=new T.Mesh(new T.BoxGeometry(1,1,1),material);mesh.position.x=i;model.add(mesh);}
  return {root,model,flashMaterials};
 }
+test('ink shading is identical on an instanced group and the individual actor during a hit',()=>{
+ const scene=new T.Scene(),unit=actor(scene,0),batches=new NativeModelBatches(scene);
+ const original=unit.flashMaterials[0].material;
+ applyInkMaterial(original);
+ batches.update(new Map([[0,unit]]));
+ const batch=[...batches.batches.values()][0].mesh.material;
+ assert.equal(batch.onBeforeCompile,original.onBeforeCompile);
+ const shader={fragmentShader:T.ShaderLib.standard.fragmentShader};
+ batch.onBeforeCompile(shader);
+ assert.match(shader.fragmentShader,/colorspace_fragment>[\s\S]*inkWash\(gl_FragColor/);
+ const patch=new T.MeshBasicMaterial({transparent:true}),unchanged=patch.onBeforeCompile;
+ applyInkMaterial(patch);assert.equal(patch.onBeforeCompile,unchanged);
+ batches.destroy();patch.dispose();
+});
 test('identical independent geometry batches preserve all articulated world transforms',()=>{
  const scene=new T.Scene(),objects=new Map([[1,actor(scene,1)],[2,actor(scene,2)]]),batches=new NativeModelBatches(scene);scene.updateMatrixWorld(true);batches.update(objects);
  assert.equal(batches.batches.size,1);const batch=[...batches.batches.values()][0];assert.equal(batch.mesh.count,6);

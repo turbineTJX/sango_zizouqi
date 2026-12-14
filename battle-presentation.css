@@ -332,6 +332,8 @@ body.battle-view{overflow:hidden}
 .deployment-bench .reserve-empty-slot{flex:0 0 44px;min-width:44px;height:44px}
 .arena-page.deployment-selecting .reserve-empty-slot{border:1px dashed var(--ui-bronze);background:var(--ui-panel-recessed);border-radius:var(--ui-radius)}
 /* Tiny identities travel with their troops; bonds use compact symbols. */
+.arena-page .battle-unit{--battle-caption-portrait:44px;--battle-caption-bar:40px}
+.field-shadows{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.29;filter:blur(1.1px)}
 .arena-page .battle-board #battle-units .battle-unit{pointer-events:none}
 #battle-units .battle-unit.caption-priority{z-index:40}
 .arena-page .unit-hit-target{position:absolute;inset:8% 10%;pointer-events:auto}
@@ -402,7 +404,7 @@ body.battle-view{overflow:hidden}
 .arena-page #battle-unit-labels .roster-side{display:flex;flex:1;min-height:0;height:auto;width:44px;grid-template-columns:none;grid-template-rows:none;gap:0}
 .arena-page #battle-unit-labels .battle-bonds{display:flex;flex:1;min-height:0}
 .arena-page #battle-unit-labels .bond-list{gap:3px}
-.arena-page.deployment-selecting #battle-unit-labels{opacity:0;pointer-events:none}
+.arena-page.deployment-selecting #battle-unit-labels{pointer-events:none}
 
 /* Inspection is a short battlefield brief; expanded material scrolls inside it. */
 #overlay-root .battle-inspection:has(.battle-unit-inspection){padding:var(--ui-space-2)}
@@ -512,7 +514,7 @@ body.battle-view{overflow:hidden}
 .environment-dry-ground {
   width: 100%;
   height: 100%;
-  background: url("./ui-materials/battle-ground.webp") center / 100% 100% no-repeat;
+  background: var(--ui-field-ground) center / 100% 100% no-repeat;
   opacity: .78;
 }
 .environment-canopy {
