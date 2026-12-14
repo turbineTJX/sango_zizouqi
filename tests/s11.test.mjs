@@ -94,7 +94,16 @@ test('mapped cities and positive calendar are confined to the imported scenario'
  assert.equal(d.year,1);
  assert.equal(d.officers[1].debutDate.year,4);
  assert.equal(d.cities.find(c=>c.id===town(id).id).manpower+d.officers[0].troops,20000);
- assert.equal(d.officerLibrary.officers[0].aptitudes.archer,3);
+ assert.deepEqual(d.officerLibrary.officers[0].aptitudes,{spear:0,halberd:1,archer:3,cavalry:0});
+ const extended=structuredClone(origin);
+ Object.assign(extended.武将[0],{枪:'S1',戟:'S2',弩:'神',骑:'圣'});
+ Object.assign(extended.武将[1],{枪:'极',戟:'宗',弩:'绝',骑:'精'});
+ const [one,two]=convertS11(extended).officerLibrary.officers;
+ assert.deepEqual(one.aptitudes,{spear:3,halberd:3,archer:3,cavalry:3});
+ assert.deepEqual(two.aptitudes,{spear:2,halberd:3,archer:3,cavalry:1});
+ assert.equal(two.type,'halberd');
+ extended.武将[0].枪='兵神';
+ assert.throws(()=>convertS11(extended),/未知兵种适性/);
  assert.equal(d.officerLibrary.officers[0].intellect,100);
  assert.equal(d.officerLibrary.officers[0].force,99);
  assert.deepEqual(d.officerLibrary.officers[0].relations.likedIds,['s11-001']);
@@ -129,11 +138,11 @@ function checkProfiles(source,doc){
   assert.equal(u.name,v.姓名);
   assert.equal(u.personality,['胆小','冷静','刚胆','莽撞'].indexOf(v.性格)+1);
   const grades=Object.entries(types).map(([k,name])=>{
-   const grade='初熟精极绝'.indexOf(v[name]);
-   assert.equal(o.aptitudes[k],Math.min(3,grade));
+   const grade='初熟精极绝宗'.indexOf(v[name]);
+   assert.equal(o.aptitudes[k],[0,0,1,2,3,3][grade]);
    return grade;
   });
-  assert.equal('初熟精极绝'.indexOf(v[types[u.type]]),Math.max(...grades));
+  assert.equal('初熟精极绝宗'.indexOf(v[types[u.type]]),Math.max(...grades));
   for(const [key,label] of OFFICER_STATS){
    if(scores.has(v[label]))assert.equal(u[key],scores.get(v[label]));
    scores.set(v[label],u[key]);

@@ -57,11 +57,17 @@ try{
  assert.equal(saved.officerLibrary.officers.length,746);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').leadership,98);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
+ assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2});
  const deployed=saved.cities.flatMap(c=>c.units).concat(saved.campaign.idle.map(o=>o.unit));
  assert.ok(deployed.find(u=>u.name==='韩信').tactics.includes('sp11-art-132'));
  await page.reload();
  await page.locator('.national-world').waitFor();
  assert.equal((await save()).campaign.playerFaction,saved.campaign.playerFaction);
+ await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
+ await page.locator('[data-action="officer-directory-tab"][data-tab="aptitudes"]').click();
+ const han=page.locator('.officer-directory tbody tr').filter({hasText:'韩信'});
+ assert.equal(await han.count(),1);
+ assert.deepEqual(await han.locator('td:not(:first-child)').allTextContents(),['S','S','B','A']);
  const editor=await browser.newPage();
  editor.on('pageerror',e=>errors.push(e.message));
  await editor.goto('http://127.0.0.1:'+port+'/');

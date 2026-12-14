@@ -7,6 +7,7 @@ import {BASE_OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {s11Template} from '../data/design/s11-abilities.mjs';
 import {OFFICER_STATS,emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {scenarioReport,reportPage} from './s11-report.mjs';
+import {s11Rank,gameAptitude,S11_PLAYABLE} from './s11-aptitudes.mjs';
 import {nationalWorld} from '../national-scenarios.mjs';
 import {S11_SEATS,validateScenarioDocument} from '../scenario-document.mjs';
 import {preflightScenario} from '../scenario-preflight.mjs';
@@ -32,11 +33,10 @@ function pointScale(roster){
  return points;
 }
 function profile(o,rel,byNumber,story,points){
- const grades=Object.entries(families).map(([k,z])=>[k,'初熟精极绝'.indexOf(o[z])]);
- const aptitudes=Object.fromEntries(grades.map(([k,v])=>[k,Math.min(v,3)]));
+ const grades=Object.entries(families).map(([k,z])=>[k,s11Rank(o[z])]);
+ const aptitudes=Object.fromEntries(grades.map(([k,v])=>[k,gameAptitude(v)]));
  const identity={id:officer(o.编号),name:o.姓名},design=s11Template(identity);
  const best=Math.max(...grades.map(([,v])=>v)),ties=grades.filter(([,v])=>v===best).map(([k])=>k);
- assert.ok(grades.every(([,v])=>v>=0),'未知兵种适性');
  const type=[design?.family,design?.counterpart&&baseTypes.get(design.counterpart)].find(t=>ties.includes(t))||ties[0];
  const parent=n=>byNumber.has(n)?officer(n):null;
  const list=field=>[...new Set(String(field??'').split(',').filter(Boolean).map(Number)
@@ -118,7 +118,7 @@ export function convertS11(source){
  assert.ok(seats.every(Boolean)&&new Set(seats).size===42,'城池映射不完整');
  const byCity=new Map(source.据点.filter(p=>p.类别==='城市').map(p=>[seats[p.地点编号],p]));
  assert.equal(byCity.size,42);
- const roster=source.武将.filter(o=>['在仕','在野','待登场'].includes(o.分类));
+ const roster=source.武将.filter(o=>S11_PLAYABLE.includes(o.分类));
  const byNumber=new Map(roster.map(o=>[o.编号,o]));
  const texts=new Map(source.列传.map(o=>[o.编号,o.列传]));
  const links=new Map(source.关系.map(o=>[o.编号,o]));
@@ -161,7 +161,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   const source=JSON.parse(await readFile(join(input,file),'utf8'));
   const doc=convertS11(source);
   preflightScenario(doc);
-  reports.push(scenarioReport(doc));
+  reports.push(scenarioReport(doc,source));
   const json=JSON.stringify(doc);
   assert.ok(Buffer.byteLength(json)<=2*1024*1024,'剧本超出编辑器大小限制');
   prepared.push([file.slice(0,-5)+'-'+doc.name.replace(/[\\/:*?"<>|]/g,'_')+'.json',json]);

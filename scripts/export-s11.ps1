@@ -30,7 +30,7 @@ if (!$NoExcel) {
         if (!(Test-Path -LiteralPath "$work\node_modules")) {
             New-Item -ItemType Junction -Path "$work\node_modules" -Target $modules | Out-Null
         }
-        Copy-Item -LiteralPath "$PSScriptRoot\s11-workbook.mjs" -Destination $work
+        Copy-Item -LiteralPath "$PSScriptRoot\s11-workbook.mjs","$PSScriptRoot\s11-aptitudes.mjs" -Destination $work
         Write-Host '正在生成带筛选的 Excel 总表，请稍候。'
         & $node --max-old-space-size=5600 "$work\s11-workbook.mjs" $Destination
         if ($LASTEXITCODE) { throw 'Excel 导出失败' }

@@ -73,9 +73,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T15:52:15.891Z",
-      "note": "已实测选势力的驻将详情、观战、编辑模板、导入导出与实局读档，更新七个三国剧本的人事说明及相关实拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-14T16:04:30.382Z",
+      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "selection"
       ]
@@ -146,9 +146,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T15:52:15.891Z",
-      "note": "已实测选势力的驻将详情、观战、编辑模板、导入导出与实局读档，更新七个三国剧本的人事说明及相关实拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-14T16:04:30.382Z",
+      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "observer",
         "selection"
@@ -1309,8 +1309,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T15:52:22.032Z",
-      "note": "已实测武将编辑、新建、保存、导入及读档。汉末地方人物的添加确认提示有更新，现有三张编辑页图均未展示该弹窗。",
+      "reviewedAt": "2026-12-14T16:04:30.382Z",
+      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -1834,9 +1834,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T15:52:15.891Z",
-      "note": "已实测选势力的驻将详情、观战、编辑模板、导入导出与实局读档，更新七个三国剧本的人事说明及相关实拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-14T16:04:30.382Z",
+      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
         "scenario-opening"
@@ -1908,9 +1908,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T15:52:15.891Z",
-      "note": "已实测选势力的驻将详情、观战、编辑模板、导入导出与实局读档，更新七个三国剧本的人事说明及相关实拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-14T16:04:30.382Z",
+      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
       ]
