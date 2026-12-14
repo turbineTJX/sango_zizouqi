@@ -150,7 +150,7 @@ function checkProfiles(source,doc){
  const levels=[...scores].sort(([a],[b])=>a-b);
  assert.equal(levels.length,100);
  assert.deepEqual(levels.map(([,v])=>v),Array.from({length:100},(_,i)=>i+1));
- assert.equal(unique.length,16);
+ assert.equal(unique.length,source.概要.剧本号===3?96:95);
  for(const [id,d] of Object.entries(BOND_DESIGNS)){
   const points=caps.map(a=>a[id]||0).sort((a,b)=>b-a);
   if(d.grade==='advanced')assert.ok(points.filter(Boolean).length<=d.roster.length,id);

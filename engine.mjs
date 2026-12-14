@@ -1204,9 +1204,10 @@ function finishTacticInner(b,u,s,target,impact=null) {
         if(s.mode==='attack'&&bondBlocksEffect(b,t,u)){signal(t,'勇武 · 战法免疫');continue;}
         if(s.mode==='attack'){
           // Snapshot conditions before this cast applies its own hit intent or debuffs.
-          const opening=tacticOpening(b,s,t);
+          const opening=tacticOpening(b,s,t,u);
           const scale=((stand?.scale??s.scale)+(s.execute&&t.hp/t.maxHp<.4?s.execute:0)+opening.scale)*(s.geometry&&t!==target?s.geometry.secondaryScale??1:1);
           if(opening.setup||opening.highIntent)signal(t,opening.setup?'乘隙追击':'高战意反制',{openingTrigger:opening.setup?'setup':'highIntent'});
+          if(opening.moment)signal(t,opening.moment);
           for(let i=0;i<(s.hits||1)&&t.hp>0;i++){hit(t,scale,!charged);charged=true;}
           if(t.hp<=0)continue;
           for(const key of s.debuffs||[s.debuff].filter(Boolean))status(t,key,s.steps);

@@ -4690,9 +4690,10 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4": {
-      "ability-cues.mjs": "37cf456f617a9035b3600e6e8419871a332fcf76b451cb5b7a160a86561d4e0b",
+    "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7": {
+      "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "3f0fc5923b843aae3ccb9e775107e6dee473249fbc2d79b6ead1c1d7a9f87ba1",
+      "active-stratagems.mjs": "692280350eb7139172124b1d6d9d564f31e68476d6152bb46e51b75e2a6077c2",
       "activity-nodes.mjs": "d7b205d737e8b66a426605daced0210d1f19bfe415222a8cad3043510524bc57",
       "activity-query-index.mjs": "ceb4cc4d428c5967e32083c6c82010543220f8ac8d451f8bda3fc33004a4706d",
       "activity-retention.mjs": "24ed173583ea3bbcdd469096e1bf2f66a688f26d0db28ad20f421e4468f7c215",
@@ -4796,7 +4797,7 @@
       "battle-onboarding.mjs": "f02ac41e84be7f3e12df6c9ede461f1a429eebc26c11e56f95de3aa79db45b4f",
       "battle-path-planning.mjs": "f56036a2f366bfad979b33b4882f9176c08b2d7a37b8f7ab8a9092df18556bb2",
       "battle-presentation.css": "19d38153688b0b76c5adbda4b90fccc7a9b4939744f0cf2d02a0e2cd5e99d2ae",
-      "battle-presentation.mjs": "86a15a24d5ac4fe72da8c393e5f8de1842be2c35b4b20cf0da22736a4a0d0fd3",
+      "battle-presentation.mjs": "5e10f8f88c5978154c0c94095517e5bc4aa76f63ef270b784ccc2bff8f8c548a",
       "battle-report-view.mjs": "3a4e67c107ce872fba77fa269aafa3f98ffab5138d6a996a3b73869c3c6f17ad",
       "battle-retreat.mjs": "990dd04e5831a090f0f68d16bc0bdef617fdd9a1dca767a8a1f6e0eeaaf9a438",
       "battle-signals.mjs": "d71c5e02aadc2e9b44dd0263736e0dbb56f38bdb33aab6b0391a7d26281209df",
@@ -4899,8 +4900,10 @@
       "data/design/road-network.mjs": "cf079b58f2d846be8751c4ebcb149fb07d6dacec4a8bb03b4a78a85f19850589",
       "data/design/roads.mjs": "495ae19157cad216b919a0e116d7a2f1fe94f21b7f0246b4cf920f852475e302",
       "data/design/rule-sources.mjs": "3fed06ccc00fee5f5e6dae764c83a31a8a1b761e8d26241a5731f25b4df24947",
-      "data/design/s11-abilities.mjs": "a8aefe1d2421a3d342e460452abe5bdfb309982c139948ef1d59b8dd8cab15de",
-      "data/design/s11-openings.mjs": "83759e5563ef8c08f043083c1cd02048d2b9fe0873126acb4eb5bd55be5a84cf",
+      "data/design/s11-abilities.mjs": "b9149e76253615512e3536f9c99e85929caa2e8fa3992ef76ab184a9b04518ea",
+      "data/design/s11-commands.mjs": "c2259d961a7e349c0435b70c2f6c65906c6d8fc7537598b59ac5e8c50d9f27c3",
+      "data/design/s11-openings.mjs": "c3b5fdde155c44e1cd44ce2660e0803b01edb8852c11f71af635013f365acafe",
+      "data/design/s11-signatures.mjs": "7f41b34a65f1db9a65ac444f0c9c017c61b75d6a3c268cb619c05428df5f5317",
       "data/design/schema.mjs": "ade4f6ce94939d651b8bb890d2543d295ed81a30f6c2688d706c6b6d2cf523c0",
       "data/design/settlement-tier-proposal.mjs": "097b8e229247f37426154076a01fe90e0b2938b13be373f890d665e808935853",
       "data/design/stratagem-attributes.mjs": "ec7059085459afab486ecad51252e29ee488c5696a8ec60d60488bc32bd83f44",
@@ -4950,7 +4953,7 @@
       "economy.mjs": "d316691c6b4dd70ad1cbaeed0db50da33c9755b37c4b6b3ecae4a857a43ddbb0",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "0f7d224176af8ed115de719f34c07c82793352215103183c7d62489322d70bc5",
-      "engine.mjs": "0fae625cf9d94a06c95bb82fa7b69e41385ef3e542223ce0913a71efb2b0ac1d",
+      "engine.mjs": "9f10c03175366d5defd73d6b054c8c5b525222f4c3419ce454c18c8c1686060e",
       "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
       "faction-affairs.mjs": "182857c43435c2bb36cd26639249553649a8196eee992441604ee639471933d4",
       "faction-directory.mjs": "d0fe3071daf70f196c4a63d806fccd6702815f2fb051464ef00a6d8226befafc",
@@ -5020,12 +5023,12 @@
       "officer-activity-view.mjs": "069b3aa5bc6b098389e950966d49a07aafa4931fee335ad72f01dd01f68cd856",
       "officer-activity.mjs": "4eb3cdb0b5b38c220aba16f709a5cb1be0b2cd8b87e539ca69344d02e62112a3",
       "officer-art-scenes.mjs": "3e0f4ed9e9e87bf0c57d29b2a86c857413e3f242df670e577592cb9a0c5cf03a",
-      "officer-catalog.mjs": "25b957feb72d679f3df86388a7523f3d2cbfa75516fb1298c030781baa84f770",
+      "officer-catalog.mjs": "90763079e83e1aea67012638b8932db19dc86e9bf940b098699bfc7b184a0733",
       "officer-character-voices.mjs": "1ffa9894eeeee4a6af700f315586676ded4759c94109b9c8707f2a26309c95a3",
       "officer-editor.css": "2660030f661e216da3240135a218a2250fe1cea812eaf5ae288755b7c2de3054",
       "officer-editor.mjs": "64854de0f088ca86861f69b6ca2a37a6b1032958426438bef500eac9c27d12d8",
       "officer-fates.mjs": "0f07374e61a5dc7e1aab9f1c0ecf89a3ee03315e80fc6f049bb57b4d84d4cff1",
-      "officer-library-data.mjs": "c0cbe2ba8ea9c4f50c25016598c74bab69374378b9958c0bc1eeede815251915",
+      "officer-library-data.mjs": "78db3464b5ae142c4481cd7aaa8adbd54b61844064d5a5abf0503539d2ae06fc",
       "officer-library.mjs": "0a0a210f900e29e89b03596e56c07fc69ba0a6eea739515c85a4415181bfb38b",
       "officer-missions.mjs": "19f9b968bad6d818931f72437ce5b72f3de9e2996b49858a29e27b3a68b6fb66",
       "officer-recommendation.mjs": "c4b2581d9206033f93aedcdb1a737756b126fff81392eac06b8efb4697e9421f",
@@ -5094,12 +5097,12 @@
       "siege-defense.mjs": "2341dd0c05d4e771732bef6ead4701c46ef1277ff7043198b042b246932069de",
       "status-display.mjs": "a01e9f820b6386c594bc8d6662d4b67c35185145ffa2757fe96a77b82f95887f",
       "status-inspection.mjs": "67e34642a6ad66d4af471db04a8cecdaeb4d619791d3cad49a0bdbf8145d3e9c",
-      "stratagem-area-view.mjs": "fa43b3034222dbc3993b076d443d7d590e820103ddae74bd0f77f325ca8d3935",
+      "stratagem-area-view.mjs": "dfcf8dd16e592d647eb7c70adf1d5463aac6cdc75322a3ae78098b71324c8347",
       "stratagem-area.mjs": "e2e48229eed274a3e9f1f948be17791be0d77ad16a4a7262866492f37f0fb816",
       "stratagem-combinations.mjs": "dfa7c2cf92cbdc36d55446213a8cec50b59d50188c4b654364fedceebf318cfc",
-      "stratagem-events.mjs": "cd6e4ee823d2b84ceb12f9a1041e906201e0a5a1bc3fdf9776ff6659aaca0177",
+      "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
-      "stratagems.mjs": "e4ac9620b1913ed3c8ffd0d91b5f8c589283025bff33d9e29a9af4833b9a122b",
+      "stratagems.mjs": "ba9ea35a254aba3096dd9d3592e7f1c9c3a5e3c200d07f89a1b1fd0030348cad",
       "strategic-ai.mjs": "7ead9beb2409ae5d3fd2ab529dd478c7d27c3a79a8c38b1ed854a9a84b3d6d47",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
@@ -5150,8 +5153,8 @@
       "tactic-outcomes.mjs": "26816162a5daf8699808a6774b9729908f6c527d4e0226568cafe1802ef48641",
       "tactic-positioning.mjs": "2b474ff25021154c30d286eca65716ccb36ad4e87ab123cbfebe7fe5c156c0e4",
       "tactic-power.mjs": "d51174f85b3f1b967c4d73e41c37dbbf757b5b414d35a277a24ded2947468726",
-      "tactic-tempo.mjs": "229925dd877daaa8d98668d8ac6f1a47d5ba4040b82dcfa6a92e8af19a6525db",
-      "tactics.mjs": "0ee30a290b3ad66ed20d13b9722e5bfbdcaef5e88b383fd89f41412676aa1bf6",
+      "tactic-tempo.mjs": "564b0698368cf71266b48d00f13ac31a5e4e3719c694bbe41902363dcaae2a2a",
+      "tactics.mjs": "a03c36ddfe95b4d0dc2a5f1c245cd187f60d68103e4db2d4bd9df8f3ffc6dd77",
       "talent-core.mjs": "4648519057500d9e7f4c58ec61ad3fd38c7cddd7c63978d26ec7375b01a3676c",
       "talent-lifecycle.mjs": "33d3391a03379ed0921707607d42c021c1108e1e0cf6d85501217d9ee1c7b632",
       "talent-view.mjs": "9f89d1c2216a4b710682e9bdee709cc9056a560141b3d775b44ec1f37c89c6b5",
@@ -5223,20 +5226,20 @@
   },
   "actions": {
     "action-85": {
-      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "revision": "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7",
       "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "c4825394a22d54425054f7fecd6706e41760bca8e293d5108eb2f39ef0b73972",
-      "reviewedAt": "2026-12-14T14:21:58.238Z",
-      "note": "复核首页、普通模式十三份开局、势力选择和城池与武将详情，重拍血色衣冠剧本列表和勾选观战的界面，实测切换视角及存读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-14T15:41:36.382Z",
+      "note": "逐项核对普通开局、勾选观战、剧本编辑和交换、武将编辑、城市命令和空闲人员查找。第二版仅改血色衣冠战法军略和独立快照，列表与操作路径沿用原界面。已实测两版开局、保存与模板副本。",
+      "screenshots": "unchanged"
     },
     "action-86": {
-      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "revision": "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7",
       "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "2aa7b6e0b584aa86291443f27a9c4c4842169118f981f5ad58f1c026786dae60",
-      "reviewedAt": "2026-12-14T14:21:58.238Z",
-      "note": "复核首页、普通模式十三份开局、势力选择和城池与武将详情，重拍血色衣冠剧本列表和勾选观战的界面，实测切换视角及存读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-14T15:41:36.382Z",
+      "note": "逐项核对普通开局、勾选观战、剧本编辑和交换、武将编辑、城市命令和空闲人员查找。第二版仅改血色衣冠战法军略和独立快照，列表与操作路径沿用原界面。已实测两版开局、保存与模板副本。",
+      "screenshots": "unchanged"
     },
     "action-87": {
       "revision": "c196a5a3aae0549be030d0769c3d7de64bc253b4464d39f8b38d22cb0c2c7710",
@@ -5287,19 +5290,19 @@
       "screenshots": "recaptured"
     },
     "action-1": {
-      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "revision": "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7",
       "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "1a6892bb8bb622e43f03a78e506e3dfe4d107e11cef10f573f3f929c5455c86c",
-      "reviewedAt": "2026-12-14T14:19:31.294Z",
-      "note": "本次为普通模式和剧本编辑器增加独立开局，查看城市命令、查找空闲人员与公共武将编辑步骤及截图后确认，入口和操作未变。",
+      "reviewedAt": "2026-12-14T15:41:36.382Z",
+      "note": "逐项核对普通开局、勾选观战、剧本编辑和交换、武将编辑、城市命令和空闲人员查找。第二版仅改血色衣冠战法军略和独立快照，列表与操作路径沿用原界面。已实测两版开局、保存与模板副本。",
       "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "revision": "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7",
       "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "806e5ec9b1f7782dd77434055f4e4d79eca6b1914bbee18bc3122c59213f2af7",
-      "reviewedAt": "2026-12-14T14:19:31.294Z",
-      "note": "本次为普通模式和剧本编辑器增加独立开局，查看城市命令、查找空闲人员与公共武将编辑步骤及截图后确认，入口和操作未变。",
+      "reviewedAt": "2026-12-14T15:41:36.382Z",
+      "note": "逐项核对普通开局、勾选观战、剧本编辑和交换、武将编辑、城市命令和空闲人员查找。第二版仅改血色衣冠战法军略和独立快照，列表与操作路径沿用原界面。已实测两版开局、保存与模板副本。",
       "screenshots": "unchanged"
     },
     "action-3": {
@@ -6087,27 +6090,27 @@
       "screenshots": "recaptured"
     },
     "action-108": {
-      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "revision": "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7",
       "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "8a0dd8e4b9df0c5e082f384f4842aea7378a08224493bd20719ef7a220814156",
-      "reviewedAt": "2026-12-14T14:19:28.151Z",
-      "note": "实测六份血色衣冠与七份三国剧本并列，核对观战勾选和切换视角。重拍剧本选择、观战、模板副本与编辑界面，核对副本保存、同号导入及独立存档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-14T15:41:36.382Z",
+      "note": "逐项核对普通开局、勾选观战、剧本编辑和交换、武将编辑、城市命令和空闲人员查找。第二版仅改血色衣冠战法军略和独立快照，列表与操作路径沿用原界面。已实测两版开局、保存与模板副本。",
+      "screenshots": "unchanged"
     },
     "action-109": {
-      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "revision": "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7",
       "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "ef6a6544ddf3f038c35db7dff89cbe3dc51b660cfc9bc7e7bdd5aa9e5a410e2d",
-      "reviewedAt": "2026-12-14T14:19:28.151Z",
-      "note": "实测六份血色衣冠与七份三国剧本并列，核对观战勾选和切换视角。重拍剧本选择、观战、模板副本与编辑界面，核对副本保存、同号导入及独立存档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-14T15:41:36.382Z",
+      "note": "逐项核对普通开局、勾选观战、剧本编辑和交换、武将编辑、城市命令和空闲人员查找。第二版仅改血色衣冠战法军略和独立快照，列表与操作路径沿用原界面。已实测两版开局、保存与模板副本。",
+      "screenshots": "unchanged"
     },
     "action-111": {
-      "revision": "345b7ef5fbf476b57b1a7c90ed43546a9f6e8394c6ca802e37cfa5c0d85c32f4",
+      "revision": "13790c6b58750fd340044f57e9b2a8b39e94296bc2159cf2ec424a1f8d1a32f7",
       "bindingHash": "61eaaf216f9877a803bf9ab745da55ab9b157eaf7e81a20600f6397dcf3b2bac",
       "contentHash": "15439fcdf90227b571cff7fccf7f198359dabf298f8ebe546a4cf88f902498b2",
-      "reviewedAt": "2026-12-14T14:19:31.294Z",
-      "note": "本次为普通模式和剧本编辑器增加独立开局，查看城市命令、查找空闲人员与公共武将编辑步骤及截图后确认，入口和操作未变。",
+      "reviewedAt": "2026-12-14T15:41:36.382Z",
+      "note": "逐项核对普通开局、勾选观战、剧本编辑和交换、武将编辑、城市命令和空闲人员查找。第二版仅改血色衣冠战法军略和独立快照，列表与操作路径沿用原界面。已实测两版开局、保存与模板副本。",
       "screenshots": "unchanged"
     },
     "action-112": {

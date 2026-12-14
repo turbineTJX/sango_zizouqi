@@ -42,7 +42,7 @@ function profile(o,rel,byNumber,story,points){
  const list=field=>[...new Set(String(field??'').split(',').filter(Boolean).map(Number)
   .filter(n=>n!==o.编号&&byNumber.has(n)).map(officer))];
  const description=o.特技?'原剧本特技　'+o.特技+'（资料）':'';
- return {...identity,s11Edition:1,courtesy:o.字,
+ return {...identity,s11Edition:2,courtesy:o.字,
   ...Object.fromEntries(OFFICER_STATS.map(([key,label])=>[key,points.get(o[label])])),
   sex:o.性别==='女'?1:0,personality:['胆小','冷静','刚胆','莽撞'].indexOf(o.性格)+1,
   righteousness:o.义理值+1,compatibility:o.相性,birthYear:null,deathYear:null,type,aptitudes,

@@ -72,7 +72,7 @@ export function validateOfficerSnapshot(value){
  if(ids.size!==rows.length)fail('剧本武将编号重复');
  // Unversioned SP11 snapshots keep their original numbers and loadouts on reload.
  const edition=rows[0].s11Edition;
- if(edition!==undefined&&edition!==1||rows.some(o=>o.s11Edition!==edition))fail('剧本武将配置版本不一致');
+ if(![undefined,1,2].includes(edition)||rows.some(o=>o.s11Edition!==edition))fail('剧本武将配置版本不一致');
  for(const {relations,s11Edition,...input} of rows){
   const d=validateRecord(input,true,s11Edition===undefined);
   if(s11Edition)d.s11Edition=s11Edition;

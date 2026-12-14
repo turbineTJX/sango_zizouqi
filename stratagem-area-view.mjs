@@ -1,5 +1,5 @@
 import {HEX_GRID} from './hex-grid.mjs';
-import {STRATAGEM_DESIGNS} from './data/design/stratagems.mjs';
+import {STRATAGEMS as STRATAGEM_DESIGNS} from './active-stratagems.mjs';
 import {AREA_HEIGHT,areaPosition,stratagemAreaTargets,stratagemHasEffect,stratagemScopeText,firestormAmount,providerStratagemPoint} from './stratagem-area.mjs';
 import {abilityButton} from './ability-reference.mjs';
 import {availableBattleCommanders,selectStratagemSource,stratagemEffectText,battleStratagemProfile} from './stratagems.mjs';

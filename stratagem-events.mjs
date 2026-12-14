@@ -1,6 +1,6 @@
 import {commandProvidersAt} from './battle-appointments.mjs';
 import {STRATAGEMS,stratagemProfile,commanderStratagems} from './stratagems.mjs';
-import {TACTIC_DESIGNS} from './data/design/tactics.mjs';
+import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {allLearnedTacticIds} from './tactic-learning.mjs';
 import {tacticSlot,tacticUseLimit,tacticUsesLeft} from './tactic-tempo.mjs';
 import {stratagemAreaContains,validStratagemPoint} from './stratagem-area.mjs';

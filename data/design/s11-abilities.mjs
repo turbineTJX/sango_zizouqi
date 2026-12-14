@@ -1,11 +1,13 @@
-// SP11 edition 1. Identity is the pair (slot, name). Slots 700–702 change between scenarios.
+// SP11 editions 1 and 2. Slots 700–702 change between scenarios.
 // Use game definitions only. A document never supplies executable abilities or their strength.
 import {OFFICER_ASSIGNMENTS} from './assignments.mjs';
 import {BOND_ASSIGNMENTS} from './bond-assignments.mjs';
 
-const templates=new Map();
+import {S11_SPECIALISTS} from './s11-signatures.mjs';
+import {S11_COMMANDERS} from './s11-commands.mjs';
+const templates=new Map(),revised=new Map();
 export function s11Template(o){
- const entry=templates.get(Number(o.id.slice(4))+o.name);
+ const entry=(o.s11Edition===2?revised:templates).get(Number(o.id.slice(4))+o.name);
  return entry?.name===o.name?entry:undefined;
 }
 function register(key,profile){
@@ -276,3 +278,12 @@ grant('bondDisciplineBreak','137陈平','266姚广孝 447韦孝宽',
  '4田恒 25荀息 30张孟谈 66张仪 88士蒍 91申公巫臣 99陈轸 120苏秦 121苏代 155晁错 408斛斯椿 466徐阶 597严可求 785袁袭 792李振');
 grant('bondEnfeeble','289张良','106范蠡 113孙武 129范增 256张宾',
  '3晏婴 14邹忌 16鲁仲连 52惠施 67公孙衍 93申包胥 111吴季札 172苏武 237温峤 273富弼 276郦食其 392李顺 448陆贾 528费禕 651娄敬 758赵延寿');
+
+// Older worlds must keep their original command and learning records.
+for(const [key,entry] of templates){
+ const signature=S11_SPECIALISTS.get(key),orders=S11_COMMANDERS.get(key);
+ revised.set(key,{...entry,...signature,stratagems:orders||entry.stratagems});
+}
+for(const key of [...S11_SPECIALISTS.keys(),...S11_COMMANDERS.keys()]){
+ if(!templates.has(key))throw Error('缺少对应的剧本武将 '+key);
+}

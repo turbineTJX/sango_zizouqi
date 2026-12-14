@@ -1,4 +1,4 @@
-import {TACTIC_DESIGNS} from './data/design/tactics.mjs';
+import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {tacticPrimaryCategory} from './data/design/tactic-selection.mjs';
 // Thresholds, learning tiers, cooldowns and stocks come from the design table.

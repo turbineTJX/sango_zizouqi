@@ -21,7 +21,7 @@ for(const file of (await readdir(folder)).filter(f=>/^SCEN00[034567]-.*\.json$/.
  assert.deepEqual(doc.officers.slice(cut),excluded);
  doc.officers=doc.officers.slice(0,cut);
  const profiles=doc.officerLibrary.officers.map(o=>{
-  assert.equal(o.s11Edition,1);
+  assert.equal(o.s11Edition,2);
   const key=o.id+'/'+o.name;
   if(!index.has(key)){index.set(key,people.length);people.push(o);}
   const n=index.get(key);

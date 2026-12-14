@@ -22,7 +22,7 @@ import {terrainTacticDescription} from './terrain-rules.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,isMelee,knownOccupiedCells} from './engagement.mjs';
 import {FAMOUS_OFFICERS,famousTacticId,famousTacticDescription} from './famous-officers.mjs';
 // Design table stores final combat parameters; no hidden second tuning pass.
-import {TACTIC_DESIGNS} from './data/design/tactics.mjs';
+import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {TROOP_TACTIC_POOLS,INTELLECT_TACTIC_POOLS,SUPPORT_TACTIC_POOLS,OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
 export const TACTICS_BOOK=structuredClone(TACTIC_DESIGNS);
 for(const s of Object.values(TACTICS_BOOK)){s.tempoDescription=describeTacticTempo(s);s.description+='；'+s.tempoDescription;if(s.geometry)s.description+=`；锁定出手时的覆盖格，蓄势${s.geometry.delay}回合后命中仍在格内的敌军，移出可躲避；自身被控、位移或撤离会中断，已耗次数及战意不返还`;}
@@ -295,10 +295,22 @@ export function famousTargets(b,u,s,target=null){
   return [target,...pool.filter(a=>a!==target&&distance(target,a)<=(s.radius??0))
     .sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp||idOrder(a,c))].slice(0,s.targets||1);
 }
-export function tacticOpening(b,s,target){
+function signatureMoment(s,target,u){
+ if(!s.moment||!u)return null;
+ switch(s.moment.when){
+  case 'last':return u.hp<=u.maxHp*.6?'逆境奋起':null;
+  case 'outnumbered':return target.hp>u.hp?'以少胜多':null;
+  case 'cavalry':return combatFamily(target)==='cavalry'?'克骑':null;
+  case 'ship':return combatFamily(target)==='ship'?'水战':null;
+  case 'rear':return isRear(target)?'袭后':null;
+ }
+ return null;
+}
+export function tacticOpening(b,s,target,u=null){
   const setup=!!s.exploit&&(s.exploit.anyNegative?Object.keys(STATUS_DEFINITIONS).some(key=>['control','debuff','damage'].includes(STATUS_DEFINITIONS[key].tone)&&hasStatus(b,target,key)):s.exploit.statuses?.some(key=>hasStatus(b,target,key)));
   const highIntent=!!s.highIntent&&target.intent>=s.highIntent.threshold;
-  return {setup,highIntent,scale:(setup?s.exploit.scale||0:0)+(highIntent?s.highIntent.scale||0:0),drain:highIntent?s.highIntent.drain||0:0};
+  const moment=signatureMoment(s,target,u);
+  return {setup,highIntent,...(moment?{moment}:{}),scale:(setup?s.exploit.scale||0:0)+(highIntent?s.highIntent.scale||0:0)+(moment?s.moment.scale:0),drain:highIntent?s.highIntent.drain||0:0};
 }
 export function famousIntentTargets(b,u,s){
  const candidates=living(b,u.side).filter(a=>a!==u&&(s.allyIntentScope==='army'?!!u.armyId&&a.armyId===u.armyId:distance(u,a)<=s.allyRange)&&a.intent<COMBAT.intentCap);
@@ -326,7 +338,8 @@ function famousTarget(b,u,s,enemies){
     if(s.debuff==='seal')value+=!hasStatus(b,e,'seal')?e.intent*.2:0;
     if(s.control)value+=!hasStatus(b,e,'resolve')?22:0;
     if(s.debuff&&!hasStatus(b,e,s.debuff))value+=8;
-    const opening=tacticOpening(b,s,e);
+    const opening=tacticOpening(b,s,e,u);
+    if(opening.moment)value+=20;
     if(opening.setup)value+=25;
     if(opening.highIntent)value+=20;
     return value;

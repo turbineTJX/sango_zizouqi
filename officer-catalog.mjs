@@ -20,9 +20,10 @@ export const OFFICER_CATALOG=[...BASE_OFFICER_CATALOG];
 export const OFFICER_BY_ID=Object.fromEntries(OFFICER_CATALOG.map(u=>[u.id,u]));
 // Abilities follow the active library snapshot. Never consult editor drafts or storage here.
 import {s11Template} from './data/design/s11-abilities.mjs';
+import {selectStratagems} from './active-stratagems.mjs';
 export function officerTemplate(id){
  const o=OFFICER_BY_ID[id];
- return o?.s11Edition===1?s11Template(o):RANDOM_OFFICER_TEMPLATES[o?.randomProfile?.template];
+ return o?.s11Edition?s11Template(o):RANDOM_OFFICER_TEMPLATES[o?.randomProfile?.template];
 }
 let activeLibrary=emptyOfficerLibrary(),activeKey=JSON.stringify(activeLibrary);
 export let officerCatalogRevision=0;
@@ -44,6 +45,7 @@ export function activateOfficerLibrary(input=emptyOfficerLibrary()){
  OFFICER_CATALOG.splice(0,OFFICER_CATALOG.length,...rows);
  for(const id of Object.keys(OFFICER_BY_ID))delete OFFICER_BY_ID[id];
  for(const row of rows)OFFICER_BY_ID[row.id]=row;
+ selectStratagems(library.officers.find(o=>o.s11Edition)?.s11Edition);
  activeLibrary=library;activeKey=JSON.stringify(library);
  officerCatalogRevision++;
 }

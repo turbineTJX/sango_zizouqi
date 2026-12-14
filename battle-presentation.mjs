@@ -1,4 +1,4 @@
-import {TACTIC_DESIGNS} from './data/design/tactics.mjs';
+import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {hidden} from './battle-status-rules.mjs';
 
 const byName=new Map(Object.values(TACTIC_DESIGNS).map(s=>[s.name,s]));

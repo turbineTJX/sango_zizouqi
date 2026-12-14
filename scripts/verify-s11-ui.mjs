@@ -56,6 +56,9 @@ try{
  assert.equal(saved.campaign.scenarioId,entries[0].id);
  assert.equal(saved.officerLibrary.officers.length,746);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').leadership,98);
+ assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
+ const deployed=saved.cities.flatMap(c=>c.units).concat(saved.campaign.idle.map(o=>o.unit));
+ assert.ok(deployed.find(u=>u.name==='韩信').tactics.includes('sp11-art-132'));
  await page.reload();
  await page.locator('.national-world').waitFor();
  assert.equal((await save()).campaign.playerFaction,saved.campaign.playerFaction);

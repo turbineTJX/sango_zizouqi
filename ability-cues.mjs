@@ -1,7 +1,7 @@
 import {outcomeLines} from './tactic-outcomes.mjs';
 import {art,assetURL} from './art-assets.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
-import {TACTIC_DESIGNS} from './data/design/tactics.mjs';
+import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {battleOutcomeTags} from './battle-presentation.mjs';
 
 export function isHighlightedAbility(e){
