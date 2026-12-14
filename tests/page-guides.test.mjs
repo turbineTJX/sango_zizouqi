@@ -84,6 +84,12 @@ test('every guide contains detailed operations, rules, manual close and a catalo
  for(const [id,g]of Object.entries(PAGE_GUIDES)){
   assert.ok(g.summary&&g.steps.length>=3&&g.tips.length>=1,id);
   const html=guideMarkup(id);
+  const details=[...html.matchAll(/<li><h4>(.*?)<\/h4><p>(.*?)<\/p><\/li>/g)];
+  assert.equal(details.length,g.steps.length,id);
+  details.forEach(([,title,body],step)=>{
+   const current=guideMarkup(id,step);
+   assert.ok(current.includes('<h3>'+title+'</h3><p id="page-guide-description">'+body+'</p>'),id+' step '+step);
+  });
   assert.equal(PAGE_GUIDE_TARGETS[id]?.length,g.steps.length,id+' has live anchors for each step');
   assert.match(html,/role="region"/);assert.doesNotMatch(html,/aria-modal="true"|page-guide-shade/);assert.match(html,/page-guide-advisor/);assert.match(html,/data-guide-action="close"/);
   assert.ok(catalogue.includes('data-guide-id="'+id+'"'),id);

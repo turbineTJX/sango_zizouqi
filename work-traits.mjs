@@ -1,10 +1,12 @@
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
+import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
+import {officerTemplate} from './officer-catalog.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 export const WORK_MODIFIERS=['quantity','successQuantity','effect','price','discount','purchaseDiscount','duration','durationDays','setbackDays','partialFloor','failureFloor','riskReduction','criticalRefund','completionRefund','chance','secondaryTargets','secondaryFraction','cooperationMultiplier','capacityMultiplier','durationFactor','teamMultiplier'];
 export const MAX_WORK_CAPACITY=ECONOMY_RULES.work.capacityMultiplierMax;
 export const workMatches=(t,def)=>!!t?.work?.actions.includes(def?.id);
-export const workTraitIds=u=>(OFFICER_ASSIGNMENTS[u?.id]?.traits||[]);
+export const workTraitIds=u=>OFFICER_ASSIGNMENTS[u?.id]?.traits||REGIONAL_BY_ID[u?.id]?.traits||officerTemplate(u?.id)?.traits||[];
 export function workProfile(ids,def,target=null){
  const p={};
  for(const id of ids||[]){const w=TRAIT_DESIGNS[id]?.work;if(!workMatches(TRAIT_DESIGNS[id],def)||w.targets&&!w.targets.includes(target))continue;

@@ -1,6 +1,8 @@
 // Presentation only. This module must never be imported by the simulation.
 import {OFFICER_ART_ASSET_KEYS,OFFICER_ART_SOURCE_KEYS,OFFICER_ART_SOURCE_FALLBACKS,OFFICER_ART_VIEWS,officerArtView,validArtCrop} from './officer-art-scenes.mjs';
 import {assetCatalog,applyAssetCatalog,publicAssetURL} from './asset-catalog.mjs';
+import {faceURL,mergeOfficerFaces} from './map-art-delivery.mjs';
+import {GENERIC_FACE_RANGES} from './data/design/random-officers.mjs';
 const builtin={version:1,id:'builtin',label:'默认图形',portraits:{},generatedPortraits:{male:[],female:[]},criticals:{},troops:{},models:{},effects:{},backgrounds:{}};
 const MAX_CACHED_IMAGES=64;
 async function readArtJSON(url){
@@ -9,7 +11,7 @@ async function readArtJSON(url){
   return response.ok?await response.json():null;
  }catch(error){if(attempt)throw error;await new Promise(resolve=>setTimeout(resolve,250));}
 }
-export function assetURL(value){return typeof value==='string'&&(/^(?:\.\/|\/)?assets\/officers\/generated\/v[1-9]\d*\/[a-z0-9-]+\/(?:neutral|work|portrait|detail|domestic|inspection|training|diplomacy|command|travel|report|report-concern|battle)\.png$/.test(value)||/^\/local-art\/files\/[a-f0-9]{24}\.(png|jpe?g|webp|glb|obj)$/.test(value))?value:null;}
+export function assetURL(value){if(faceURL(value))return value;return typeof value==='string'&&(/^(?:\.\/|\/)?assets\/officers\/generated\/v[1-9]\d*\/[a-z0-9-]+\/(?:neutral|work|portrait|detail|domestic|inspection|training|diplomacy|command|travel|report|report-concern|battle)\.png$/.test(value)||/^\/local-art\/files\/[a-f0-9]{24}\.(png|jpe?g|webp|glb|obj)$/.test(value))?value:null;}
 export function sanitizeOfficerArt(raw){
  if(raw?.version!==1||raw.id!=='original-officers')return {};
  return Object.fromEntries(Object.entries(raw.officers||{}).filter(([id])=>/^[a-z0-9-]+$/.test(id)).map(([id,scenes])=>[id,Object.fromEntries(OFFICER_ART_ASSET_KEYS.flatMap(scene=>{
@@ -66,14 +68,23 @@ export const art={pack:{...builtin},_officers:{},generatedOfficers:new Map(),has
     }));
     if(generation!==this.generation)return;
     applyAssetCatalog(prepared);onChange('catalog');
-    if(!assetCatalog.officers)return;
-    const raw=await readArtJSON(assetCatalog.officers);if(raw&&generation===this.generation){this.officers=sanitizeOfficerArt(raw);onChange('officers');}
+    if(!assetCatalog.officers&&!assetCatalog.portraitSet)return;
+    const [raw,faces]=await Promise.all([assetCatalog.officers&&readArtJSON(assetCatalog.officers),assetCatalog.portraitSet&&readArtJSON(assetCatalog.portraitSet).catch(()=>null)]);
+    if(generation!==this.generation)return;
+    this.officers=sanitizeOfficerArt(raw);
+    if(faces)try{this.officers=mergeOfficerFaces(this.officers,faces);}catch(error){console.warn('Officer portraits unavailable',error);}
+    if(raw||faces)onChange('officers');
    })()
   ]);
  },
  get active(){return this.enabled&&(this.pack.id!=='builtin'||this.hasOfficerArt);},
- setGeneratedOfficers(units){
+ setGeneratedOfficers(units,custom=[]){
   this.generatedOfficers=new Map(units.filter(u=>u.generatedOfficer&&/^bandit-person-\d+-\d+$/.test(u.id)&&Number.isSafeInteger(u.generatedOfficer.seed)&&u.generatedOfficer.seed>=0&&u.generatedOfficer.seed<=0xffffffff&&[0,1].includes(u.sex)).map(u=>[u.id,{seed:u.generatedOfficer.seed,sex:u.sex}]));
+  for(const o of custom){
+   if(!o.randomProfile||!o.id.startsWith('custom-'))continue;
+   const range=GENERIC_FACE_RANGES[o.sex],seed=o.randomProfile.portrait-range?.first;
+   if(Number.isInteger(seed)&&seed>=0&&seed<range.count)this.generatedOfficers.set(o.id,{seed,sex:o.sex});
+  }
  },
  resolvePortrait(id,scene='roster'){
   if(!this.active)return null;
@@ -120,14 +131,22 @@ export const art={pack:{...builtin},_officers:{},generatedOfficers:new Map(),has
    el.dataset.artShape=view.frame==='full'&&view.reusable?'standee':ratio>1.15?'wide':'portrait';el.dataset.artBackground=view.background;el.dataset.artSource=entry.scene;el.style.setProperty('--officer-art-aspect',`${view.width} / ${view.height}`);
    const img=document.createElement('img');img.alt='';img.loading='lazy';img.dataset.officerArt='';img.dataset.renderKey=renderKey;img.dataset.artFrame=view.frame==='face'?'face':'scene';img.style.objectPosition=entry.focus||'50% 50%';img.style.objectFit=view.reusable?view.fit:scene==='roster'||scene==='portrait'?'cover':entry.fit||'contain';
    const cropped=view.crop.some((v,i)=>v!==[0,0,1,1][i]);
-   const layout=()=>{
-    if(!cropped)return;
-    const width=el.clientWidth,height=el.clientHeight;if(!width||!height)return;
+   const layout=(width,height)=>{
+    if(!width||!height)return;
     const scale=(view.fit==='cover'?Math.max:Math.min)(width/view.width,height/view.height),[x,y]=view.crop;
     img.style.inset='auto';img.style.width=entry.width*scale+'px';img.style.height=entry.height*scale+'px';img.style.left=(width-view.width*scale)/2-x*entry.width*scale+'px';img.style.top=(height-view.height*scale)/2-y*entry.height*scale+'px';img.style.objectFit='fill';
    };
-   img.src=url;img.onload=()=>{el.classList.add('has-art-portrait');layout();};img.onerror=()=>{this.failed.add(url);img.remove();el.classList.remove('has-art-portrait');this.cropObserver?.unobserve(el);this.cropFrames.delete(el);this.decorate(root);};el.append(img);
-   if(cropped){this.cropFrames.set(el,layout);this.cropObserver??=new ResizeObserver(entries=>{for(const {target} of entries)this.cropFrames.get(target)?.();});this.cropObserver.observe(el);layout();}
+   img.src=url;img.onload=()=>el.classList.add('has-art-portrait');img.onerror=()=>{this.failed.add(url);img.remove();el.classList.remove('has-art-portrait');this.cropObserver?.unobserve(el);this.cropFrames.delete(el);this.decorate(root);};el.append(img);
+   if(cropped){
+    this.cropFrames.set(el,layout);
+    // The first observation is delivered before paint. Measure the whole
+    // roster together instead of forcing layout for every appended portrait.
+    this.cropObserver??=new ResizeObserver(entries=>{
+     const sizes=entries.map(({target})=>[this.cropFrames.get(target),target.clientWidth,target.clientHeight]);
+     for(const [place,w,h] of sizes)place?.(w,h);
+    });
+    this.cropObserver.observe(el);
+   }
   }
  }
 };

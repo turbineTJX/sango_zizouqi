@@ -56,14 +56,44 @@
 @media(max-width:1050px){.custom-teams{grid-template-columns:1fr}}
 @media(max-width:600px){.custom-battle{padding:16px}.custom-unit{grid-template-columns:1fr 1fr}.custom-unit>.text-button{margin:0;justify-self:start}.custom-options label{width:100%}}
 .mode-selection{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 36px}
-.lobby-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:var(--ui-space-5);align-items:center;min-height:calc(100svh - 114px);padding-block:var(--ui-space-5)}
-#app .mode-lobby .lobby-hero{min-height:0;align-self:stretch;margin-bottom:0}
-.mode-lobby .lobby-hero-copy{width:100%}
-.mode-lobby .lobby-art{width:100%}
-#app .mode-selection.main-menu{grid-template-columns:minmax(0,1fr);gap:var(--ui-space-2);margin:0}
-#app .main-menu>.button{width:100%;min-height:var(--ui-touch-height)}
-@media(max-width:600px) and (orientation:portrait){.lobby-start{grid-template-columns:minmax(0,1fr);gap:var(--ui-space-4)}#app .mode-lobby .lobby-hero{min-height:180px}.mode-lobby .lobby-hero-copy{padding-block:var(--ui-space-3)}}
-@media(max-height:540px) and (orientation:landscape){.mode-lobby .lobby-nav{height:calc(var(--ui-touch-height) + var(--ui-space-1))}.lobby-start{min-height:calc(100svh - 72px);padding-block:var(--ui-space-1)}#app .mode-selection.main-menu{gap:var(--ui-space-1)}#app .main-menu>.button{padding-block:var(--ui-space-1)}}
+/* Keep all seven menu actions reachable even on a short landscape screen. */
+#app .campaign-lobby.mode-lobby{
+ --signature:clamp(230px,min(26vw,39svh),450px);
+ position:relative;isolation:isolate;overflow:hidden;max-width:none;margin:0;padding:0;
+ min-height:100svh;display:flex;align-items:center;
+}
+.mode-lobby .dawn-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
+.mode-lobby .lobby-nav{position:absolute;right:max(3vw,env(safe-area-inset-right));top:max(3.6svh,env(safe-area-inset-top));height:auto;gap:0;z-index:3}
+.mode-lobby .lobby-start{display:flex;flex-direction:column;align-items:center;width:var(--signature);margin-left:max(7.8vw,env(safe-area-inset-left));padding-block:5svh}
+#app .mode-lobby .lobby-hero{display:flex;flex-direction:column;align-items:center;width:100%;overflow:visible;min-height:0;margin:0 0 clamp(24px,4.4svh,54px);padding:0}
+.mode-lobby .title-signature{position:relative;display:block;width:85%;aspect-ratio:2/1;margin-right:13%}
+.mode-lobby .title-signature i{position:absolute;inset:0}
+.mode-lobby .title-signature span{position:absolute;left:102%;top:14%;writing-mode:vertical-rl}
+#app .mode-lobby .lobby-hero h1{display:flex;align-items:center;justify-content:center;gap:16px;margin:1.8svh 0 0;width:90%}
+#app .mode-lobby .lobby-hero h1::before,#app .mode-lobby .lobby-hero h1::after{content:"";flex:1;height:1px}
+#app .mode-selection.main-menu{display:grid;grid-template-columns:minmax(0,1fr);width:87%;gap:clamp(2px,.55svh,8px);margin:0;padding:0}
+#app .mode-lobby .main-menu>.button{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;min-height:max(var(--ui-touch-height),5.6svh);padding:0 0 0 .32em}
+#app .main-menu>.button:is(:nth-child(3),:nth-child(6)){margin-top:1.2svh}
+@media(max-height:665px) and (orientation:landscape){
+ #app .campaign-lobby.mode-lobby{--signature:min(30vw,51svh)}
+ .mode-lobby .lobby-start{padding-block:1.8svh;margin-left:5vw}
+ #app .mode-lobby .lobby-hero{margin:0 0 2svh}
+ #app .mode-lobby .lobby-hero h1{margin-top:1svh}
+ #app .mode-selection.main-menu{gap:0;width:100%}
+ #app .mode-lobby .main-menu>.button{min-height:var(--ui-touch-height)}
+ #app .main-menu>.button:is(:nth-child(3),:nth-child(6)){margin-top:0}
+}
+@media(max-height:465px) and (orientation:landscape){
+ #app .campaign-lobby.mode-lobby{--signature:min(40vw,340px)}
+ .mode-lobby .title-signature{width:50%;margin:0}
+ #app .mode-selection.main-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .main-menu>.button:last-child{grid-column:span 2;width:50%;justify-self:center}
+}
+@media(orientation:portrait){
+ #app .campaign-lobby.mode-lobby{--signature:clamp(185px,46vw,362px)}
+ .mode-lobby .lobby-start{margin-left:4vw;padding-top:max(72px,8svh)}
+ #app .mode-selection.main-menu{width:100%}
+}
 .mode-card{text-align:left;padding:30px;border:1px solid #cdb17c44;background:linear-gradient(135deg,#35463888,#1b272baa);color:#e8e6d9;cursor:pointer;transition:border-color .2s,transform .2s}
 .mode-card:hover{border-color:#d5b77e;transform:translateY(-3px)}
 .mode-card:focus-visible{outline:2px solid #d5b77e;outline-offset:5px}
@@ -120,4 +150,45 @@
 .custom-picked{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 @media(max-width:700px){.custom-muster .custom-command-row{grid-template-columns:minmax(0,1fr);gap:8px}.custom-muster .custom-team{padding:12px}.custom-muster .custom-team h3 .button{width:100%}.custom-muster .lobby-section-title{flex-wrap:wrap;gap:10px}.custom-muster .lobby-section-title h2{font-size:20px}.custom-muster .custom-team>.custom-batch{gap:10px}.custom-muster .custom-team>.custom-batch label{width:calc(50% - 5px)}.custom-muster .custom-team>.custom-batch>span{width:100%}}
 /* Authored historical drafts share the custom editor and live terrain grid. */
-.historical-library{margin:28px 0}.historical-library>p{color:#b8ad96;line-height:1.7}.historical-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.historical-map-card{border:1px solid #65563c;border-radius:12px;overflow:hidden;background:#24241e;min-width:0}.historical-map-card svg{display:block;width:100%;height:126px;background:#b69c69}.historical-map-card>div{padding:18px}.historical-map-card h3{margin:6px 0 10px;color:#eadbb8}.historical-map-card p{font-size:13px;line-height:1.7;color:#c7c2b4;overflow-wrap:anywhere}.historical-map-card small{color:#baa374}.historical-map-card .button{width:100%;margin-top:8px}@media(max-width:680px){.historical-map-grid{grid-template-columns:1fr}.historical-map-card svg{height:100px}}
+.historical-library{margin:28px 0}.historical-library>p{color:#b8ad96;line-height:1.7}.historical-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.historical-map-card{border:1px solid #65563c;border-radius:12px;overflow:hidden;background:#24241e;min-width:0}.historical-map-card .battle-atlas svg{display:block;background:#b69c69}.historical-map-card>div{padding:18px}.historical-map-card h3{margin:6px 0 10px;color:#eadbb8}.historical-map-card p{font-size:13px;line-height:1.7;color:#c7c2b4;overflow-wrap:anywhere}.historical-map-card small{color:#baa374}.historical-map-card .button{width:100%;margin-top:8px}@media(max-width:680px){.historical-map-grid{grid-template-columns:1fr}}
+
+.historical-map-card .battle-atlas{position:relative;display:flex;justify-content:center;align-items:center;isolation:isolate;overflow:hidden;margin:0;height:clamp(112px,13vw,170px)}
+.historical-map-card .battle-atlas svg{width:57%;height:100%;flex:none}
+.historical-map-card .battle-atlas i{position:absolute;overflow:hidden;top:0;bottom:0;width:31%;display:grid;place-items:center;z-index:1}
+.battle-atlas i:first-child{left:0}
+.battle-atlas i:last-child{right:0}
+.battle-atlas i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.battle-atlas .has-art-portrait span{visibility:hidden}
+.historical-map-card .battle-atlas::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
+
+
+.custom-battle>.troop-budget{margin-top:var(--ui-space-4)}
+.briefing-army-heading{display:flex;align-items:center;gap:var(--ui-space-2) var(--ui-space-4);flex-wrap:wrap;overflow-wrap:anywhere}
+.army-arrival{margin-left:auto}
+.army-strength{white-space:nowrap}
+.force-totals{grid-template-columns:1.35fr 1fr .62fr 1fr;max-width:34em}
+.force-totals>span:not(:first-child){text-align:right}
+.historical-map-grid{align-items:start}
+.historical-force{padding-block:var(--ui-space-3);container-type:inline-size}
+@container (min-width:410px) and (max-width:584px){
+ .historical-relief .army-roster:has(>li:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.historical-force h4,.historical-force h5{margin:0 0 var(--ui-space-2);gap:var(--ui-space-1) var(--ui-space-2)}
+.historical-force .army-strength{margin-left:auto}
+.historical-relief{margin-top:var(--ui-space-3);padding-top:var(--ui-space-2)}
+.custom-team>.army-roster{margin-block:var(--ui-space-3)}
+.historical-map-card .army-roster{grid-template-columns:repeat(auto-fill,minmax(min(100%,6.5em),1fr));column-gap:var(--ui-space-2)}
+.review-army{margin-top:var(--ui-space-4)}
+.review-army .combat-preview{margin:var(--ui-space-2) 0}
+.review-army .briefing-army-heading{padding-bottom:var(--ui-space-1)}
+.combat-preview .personal-bonds{margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--ui-space-1)}
+.combat-preview .personal-bonds .bond-personal{margin:0}
+.combat-preview .combat-comparison td{vertical-align:middle}
+@media(max-width:740px){
+ .army-arrival{margin-left:0}
+}
+@media(max-width:480px){
+ .review-army .bond-panel{align-items:start;flex-direction:column;gap:var(--ui-space-1)}
+ .force-totals{column-gap:var(--ui-space-1)}
+ .force-totals .army-flag{white-space:normal}
+}

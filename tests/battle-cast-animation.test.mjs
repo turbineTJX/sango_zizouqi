@@ -77,3 +77,19 @@ test('all cast shapes remain local with no source-to-target connector, including
  assert.ok(shapes>0);assert.ok(segments.length>0);
  assert.ok(Math.max(...segments)<cell*.9,'every straight mark is a local glyph or a short projectile tail');
 });
+
+test('contact fragments are deterministic, stay behind the hit boundary and respect the effects preference',()=>{
+ const receipt=Object.freeze({from:'a',to:'b',x:3,y:2,damage:48,presentationKind:'strike'});
+ function render(t,event=receipt,extra={}){
+  const paths=[];
+  const ctx=new Proxy({},{get:(_,key)=>key==='ellipse'?(...args)=>paths.push(args):()=>{}});
+  drawCastTarget({ctx,...extra},event,t,{x:90,y:10},{x:120,y:15},70);
+  return paths;
+ }
+ assert.equal(render(.519).length,0);
+ const contact=render(.59);assert.ok(contact.length>0);assert.deepEqual(render(.59),contact);
+ assert.notDeepEqual(render(.68),contact);
+ assert.equal(render(.59,{...receipt,damage:0,text:'未命中'}).length,0);
+ for(const prefs of [{mode:'clear'},{reduced:true}])assert.equal(render(.59,receipt,prefs).length,0);
+});
+

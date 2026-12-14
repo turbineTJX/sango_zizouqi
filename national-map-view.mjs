@@ -33,6 +33,19 @@ function cityPin(s,c,ui,activities,gpu=false){
  return `<g data-city="${c.id}" data-metropolis="${model.metropolis.id}" data-city-size="${c.citySize}" data-x="${c.x}" data-y="${c.y}" tabindex="0" role="button" aria-label="${c.name}，${sizeName}，${force.name}，${intelligenceLabel(s,c.id)}" class="strategy-city national-node node-city city-size-${c.citySize} ${intel.visible?'':'fog-city'} ${ui.city===c.id?'selected':''}" style="--force-color:${force.color}" transform="translate(${c.x} ${c.y})"><script type="application/json" data-city-model>${JSON.stringify(model).replaceAll('<','\\u003c')}</script><g class="map-city-scene" data-city-scene transform="scale(${model.layout.mapScale})"></g>${cityCompactMarkup(model,{season:ui.mapSeason,gpu})}${overviewSiteMarkup(c)}<g data-map-glyph>${citySoldierLabel(s,c,small?-22:-30)}<circle class="city-halo" r="${small?14:20}"/>${cityMarkerShape(c,small?16:23,'class="city-size-mark"')}<rect class="map-city-banner" x="-27" y="12" width="54" height="38" rx="2"/><text class="national-place-name" y="24">${esc(c.name)}</text><text class="map-city-gold" y="35">${c.gold===null?'—':Math.floor(c.gold).toLocaleString('zh-CN')}金</text><text class="map-city-grain" y="45">${intel.visible?Math.floor(c.grain).toLocaleString('zh-CN'):campaignDate(s,{day:intel.day})+'情报'}</text><g ${small?'transform="translate(5 3) scale(.85)"':''}><path class="map-city-flag" d="M-26-17h12v19l-6 4-6-4Z"/><text class="map-city-sigil" x="-20" y="-5">${esc(force.short)}</text></g><g transform="translate(0 10)">${cityStaffBadge(s,c)}</g></g><title>${esc(c.name)} · ${sizeName} · ${force.name} · ${intelligenceLabel(s,c.id)}</title></g>`;
 }
 export function nationalTerrain(season='summer'){return ancientAtlasTerrain(season);}
+// The flight paths are decorative, independent of fog and campaign time.
+function riverLight(){
+ const channels=RIVERS.filter(r=>r.width>=5).map((river,i)=>
+  `<path d="${polyline(river.points)}" stroke-width="${river.width*.13}" stroke-dasharray="4 71 1 8 7 89 2 34" style="animation-delay:-${i*2.1}s"/>`
+ );
+ return '<g class="atlas-current" opacity=".43" stroke="#d9f3d8" stroke-linecap="round" fill="none" pointer-events="none" aria-hidden="true">'+channels.join('')+'</g>';
+}
+
+function atlasSky(){
+ const flight=[[206,303],[595,678],[646,216],[406,490],[725,379],[336,824]];
+ return '<g class="atlas-sky" pointer-events="none" aria-hidden="true">'+flight.map(([x,y],k)=>`<g transform="translate(${x} ${y})"><g class="atlas-flock" style="animation-delay:-${k*9+4}s;animation-duration:${29+k*3}s">${[0,1,2,3,4].map(i=>`<g transform="translate(${-Math.ceil(i/2)*7} ${(i%2?1:-1)*i*2.5})"><path class="atlas-wing" style="animation-delay:-${i*.19}s" d="M-3-1.5Q-1-1 0 .4Q1-1 3-1.2Q1 .2 0 1Q-1 .4-3-1.5" fill="#172e30"/></g>`).join('')}</g></g>`).join('')+'</g>';
+}
+
 export function nationalArtMap(s,ui,army,{preserveTerrain=false}={}){
  s=intelligenceWorld(s);army=army?.faction===playerFaction(s)?army:s.armies.find(a=>a.id===army?.id);
  const activities=officerActivities(s,{all:false}),gpu=!!(assetCatalog.mapGPU||art.catalogPending);
@@ -44,7 +57,7 @@ export function nationalArtMap(s,ui,army,{preserveTerrain=false}={}){
  <div class="national-map-stage"><svg data-gpu-markup="${gpu}" data-focus-x="${focus.x}" data-focus-y="${focus.y}" data-map-detail="${detail}" class="strategy-world strategy-world-art strategy-world-drawn national-world map-layer-${detail} ${Math.min(v.width,v.height)<=420?'map-detail':''} ${Math.min(v.width,v.height)>=720?'map-overview':''} ${ui.mapTerritoryHidden?'hide-territory':''}" data-national="true" data-art-ready="true" viewBox="${v.x} ${v.y} ${v.width} ${v.height}" tabindex="0" role="group" aria-label="当前操作区域，方向键平移，加减键缩放，Home定位；全国按钮查看全图"><title>${spec.name} · ${esc(focus.name)}周边</title>
  <defs><clipPath id="national-map-extent"><rect width="1024" height="1024"/></clipPath></defs><g class="national-map-content" clip-path="url(#national-map-extent)">
  <g class="national-map-terrain" ${preserveTerrain?'data-preserve-terrain':''}>${preserveTerrain?'':gpu?'<g class="ancient-atlas-terrain" data-gpu-terrain data-season="'+esc(ui.mapSeason||'summer')+'">'+atlasProvinceLabels()+'</g>':nationalTerrain(ui.mapSeason)}</g>
- <defs><filter id="territory-edge" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="17"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><clipPath id="territory-land"><path d="${NATIONAL_LAND_PATH}"/></clipPath></defs><defs><mask id="territory-dry-land"><rect width="1024" height="1024" fill="white"/>${RIVERS.map(r=>`<path d="${polyline(r.points)}" fill="none" stroke="black" stroke-width="${r.width+4}" stroke-linejoin="round"/>`).join('')}${LAKES.map(l=>`<path d="${l.d}" fill="black"/>`).join('')}</mask></defs><g mask="url(#territory-dry-land)" class="map-territories" filter="url(#territory-edge)" clip-path="url(#territory-land)" aria-hidden="true">${territoryRegions(s.cities).map(r=>`<polygon points="${r.points}" fill="${FACTIONS[s.cities.find(c=>c.id===r.id).owner].color}"/>`).join('')}</g>${renderRoads(s)}${geographyLabels()}${renderJunctions(s,ui.city,ui.mapSeason,{gpu})}
+ <defs><filter id="territory-edge" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="17"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><clipPath id="territory-land"><path d="${NATIONAL_LAND_PATH}"/></clipPath></defs><defs><mask id="territory-dry-land"><rect width="1024" height="1024" fill="white"/>${RIVERS.map(r=>`<path d="${polyline(r.points)}" fill="none" stroke="black" stroke-width="${r.width+4}" stroke-linejoin="round"/>`).join('')}${LAKES.map(l=>`<path d="${l.d}" fill="black"/>`).join('')}</mask></defs><g mask="url(#territory-dry-land)" class="map-territories" filter="url(#territory-edge)" clip-path="url(#territory-land)" aria-hidden="true">${territoryRegions(s.cities).map(r=>`<polygon points="${r.points}" fill="${FACTIONS[s.cities.find(c=>c.id===r.id).owner].color}"/>`).join('')}</g>${riverLight()}${renderRoads(s)}${geographyLabels()}${renderJunctions(s,ui.city,ui.mapSeason,{gpu})}
  ${prefectureRegionsMarkup(s,ui.city)}
  ${renderMarchRoute(s,army)}
  ${s.cities.map(c=>cityPin(s,c,ui,activities,gpu)).join('')}
@@ -52,6 +65,6 @@ export function nationalArtMap(s,ui,army,{preserveTerrain=false}={}){
  ${regionalWatchtowersMarkup(s)}
  ${armySupplyRouteMarkup(s,ui)}
  ${armyMapMarkers(s,ui)}${banditMapMarkup(s)}
- ${battleMapMarkers(s)}${fogMarkup(s)}</g></svg></div>
+ ${battleMapMarkers(s)}${fogMarkup(s)}${atlasSky()}</g></svg></div>
 `;
 }

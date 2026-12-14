@@ -57,7 +57,8 @@ function nearestLine(point,lines){
 // Geometry and identity only: ownership, simulation RNG and building levels cannot move a city.
 export function townLayout(place){
  const seed=hash(place.id),river=place.kind==='port'?nearestWaterPoint(place,ATLAS_PORT_WATERS[place.id]):nearestLine(place,RIVERS),mountain=nearestLine(place,MOUNTAINS);
- const region=place.kind==='port'?'river':place.province==='凉州'?'frontier':place.kind==='gate'||mountain.distance<20||['益州','南中'].includes(place.province)?'mountain':river.distance<22||['扬州','荆南','交州'].includes(place.province)?'river':'plain';
+ const region=place.kind==='gate'?(place.province==='益州'?'pineGorge':'gorge'):
+  place.kind==='port'?'river':place.province==='凉州'?'frontier':mountain.distance<20||['益州','南中'].includes(place.province)?'mountain':river.distance<22||['扬州','荆南','交州'].includes(place.province)?'river':'plain';
  const kind=place.kind==='junction'?'prefecture':['gate','port'].includes(place.kind)?place.kind:place.citySize==='large'?'large':'small',spaceKind=kind==='prefecture'?'small':kind;
  const flip=region==='river'?river.x>place.x:!!(seed&1),spreadX=.88+(seed%5)*.025,spreadY=.84+((seed>>>4)%5)*.035;
  const sites=Object.fromEntries(Object.entries(TOWN_SITES).map(([key,site])=>{
@@ -67,5 +68,8 @@ export function townLayout(place){
   const x=baseX*(flip?-1:1)*spreadX+jitterX*.6,y=baseY*spreadY+jitterY*.6;
   return [key,{...site,x:round(x),y:round(y),width:round(width*(.96+(local%5)*.012))}];
  }));
- return {kind,region,flip,mapScale:mapScale(place),sites};
+ const layout={kind,region,flip,mapScale:mapScale(place),sites};
+ // Leave the mouth of the painted basin open towards its source water.
+ if(kind==='port'&&Math.abs(river.y-place.y)>1.2*Math.abs(river.x-place.x))layout.inlet=river.y<place.y?'north':'south';
+ return layout;
 }

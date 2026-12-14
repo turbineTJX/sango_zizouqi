@@ -7,7 +7,10 @@
 .map-close .geography-labels{opacity:.35}.map-close .map-territories{opacity:.05!important}.map-close .national-node.selected .map-city-scene{filter:drop-shadow(0 1px 2px #f5daa433)}
 .city-building-card{position:absolute;z-index:10;right:18px;top:190px;width:280px;max-width:calc(100% - 116px);padding:15px 17px;background:#233c33f5;color:#f3e8cc;border:1px solid #cbb47e;box-shadow:0 6px 24px #14281c55;border-radius:5px;font:13px/1.7 var(--serif)}.city-building-card header{display:flex;justify-content:space-between;align-items:start;gap:12px}.city-building-card header small{font-size:11px;color:#b9c3a8}.city-building-card h3{font-size:20px;margin:1px 0 5px;color:#efdaaa}.city-building-card header button{padding:0 6px;background:transparent;color:#e1cc9e;border:0;font-size:23px;line-height:1.2;cursor:pointer}.city-building-card p{margin:6px 0 12px;color:#d9ddbf}.city-building-card dl{margin:0}.city-building-card dl>div{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-top:1px solid #b6b68733}.city-building-card dt{flex:none;color:#b9c7ac}.city-building-card dd{margin:0;text-align:right;overflow-wrap:anywhere}.city-building-card button:focus-visible{outline:2px solid #f1d390}
 .map-city-scene .city-wall{pointer-events:none}.map-command-screen [data-map-view="city"]{display:none}
-.map-building{cursor:pointer;outline:none}.map-building-hit{fill:transparent;stroke:transparent;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:all}.map-building:hover .map-building-hit,.map-building:focus-visible .map-building-hit{fill:#e7c77d25;stroke:#ffe6a8}.map-building[data-building-state="construction"] .map-building-hit{stroke:#e4b05d;stroke-dasharray:3 2}.map-building[data-building-state="paused"] .map-building-hit{stroke:#b9aca0;stroke-dasharray:2 2}.map-building[data-building-state="destroyed"] .map-building-hit{stroke:#9c6753;stroke-dasharray:2 3}.map-command-screen .map-building-hit{pointer-events:none}
+/* Keep a two-pixel margin around very small towns even at regional zoom. */
+.map-town-hit{fill:transparent;stroke:transparent;stroke-width:4;vector-effect:non-scaling-stroke;pointer-events:none}
+.national-world:not(.map-distant-symbols):not(.map-resource-pending) :is([data-city],[data-junction]):not(.is-town-focused)>.map-town-hit{pointer-events:all!important;cursor:pointer}
+.map-building{cursor:pointer}.map-building-hit{fill:transparent;stroke:transparent;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:all}.map-building[data-building-state="construction"] .map-building-hit{stroke:#e4b05d;stroke-dasharray:3 2}.map-building[data-building-state="paused"] .map-building-hit{stroke:#b9aca0;stroke-dasharray:2 2}.map-building[data-building-state="destroyed"] .map-building-hit{stroke:#9c6753;stroke-dasharray:2 3}.map-command-screen .map-building-hit{pointer-events:none}
 .map-layer-metropolis :is(.national-node,.strategy-junction) .map-city-model [data-map-building],.map-layer-metropolis :is(.national-node,.strategy-junction) .map-building-hit{pointer-events:all!important}
 .map-close .is-town-focused .map-city-model [data-map-building],.map-close .is-town-focused .map-city-model .map-building-hit{pointer-events:none!important}
 .map-command-screen .national-world .map-city-model [data-map-building],.map-command-screen .national-world .map-city-model .map-building-hit{pointer-events:none!important}
@@ -87,7 +90,7 @@
 .national-world .map-metropolis .metropolis-name{font-size:11px;letter-spacing:1px}
 
 .national-world .map-city-model{filter:drop-shadow(0 .5px .5px #20392b30)}
-.map-city-model .town-ground,.city-scene .town-ground{opacity:.58}
+.map-city-model .town-ground,.city-scene .town-ground{opacity:.94}
 .metropolis-location-line{fill:none;stroke:#e1d6b1;stroke-opacity:.55;stroke-width:.7;vector-effect:non-scaling-stroke;pointer-events:none}
 .map-metropolis.is-marker-hidden .metropolis-location-line{display:none}
 .map-overview-site{display:none;--overview-wall:#c9bd97;--overview-roof:#516358;--overview-force:var(--force-color,#88967d);fill:none;stroke:#646852;stroke-width:.65;stroke-linejoin:round;stroke-linecap:round;cursor:pointer}
@@ -117,12 +120,85 @@
 .map-command-screen [data-map-target="selected"] .map-overview-site{--overview-wall:#ead5a0;stroke:#fff0b4!important;stroke-width:1}
 .strategy-map-first .national-world .map-territories{opacity:.055}.strategy-map-first .national-world.map-overview .map-territories{opacity:.1}
 /* World-space road surfaces widen with the landscape, including beneath grey fog. */
-.strategy-world .map-road{--road-width:.95;--road-soil:#baa47b;--road-edge:#9b8d64;fill:none}
+.strategy-world .map-road{--road-width:.95;--road-soil:#e3bf81;--road-edge:#76522c;fill:none}
 .strategy-world .map-road-mountain{--road-width:.8;--road-soil:#b5a685;--road-edge:#8a7d60}
 .strategy-world .map-road-trail{--road-width:.6;--road-soil:#b5a57b}
 .strategy-world.strategy-world .map-road .strategy-road{stroke:var(--road-soil);stroke-width:var(--road-width);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;opacity:1;vector-effect:none;filter:none;pointer-events:stroke}
-.strategy-world .map-road-shoulder{fill:var(--road-edge);fill-opacity:.28;stroke:none;pointer-events:none}
-.strategy-world .map-road-wear{stroke:#897950;stroke-width:.055;stroke-opacity:.25;stroke-dasharray:2.7 .5 4.1 .8 1.3 .6;stroke-linecap:round;pointer-events:none}
+.strategy-world .map-road-shoulder{fill:var(--road-edge);fill-opacity:.52;stroke:none;pointer-events:none}
+.strategy-world .map-road-wear{stroke:#775029;stroke-width:.088;stroke-opacity:.42;stroke-dasharray:2.7 .5 4.1 .8 1.3 .6;stroke-linecap:round;pointer-events:none}
 .strategy-world .map-road-trail .map-road-wear{stroke-width:.04;stroke-opacity:.2}
 .strategy-world.strategy-world .map-road .road-water{stroke:#65909a;stroke-width:1.4;stroke-dasharray:3 5;opacity:.7;vector-effect:non-scaling-stroke}
 .strategy-world.strategy-world .map-road .strategy-road:is(:hover,:focus-visible){stroke:#e6c27e;outline:none}
+
+/* Painted labels, atmospheric motion and settlement details. */
+.national-world .map-overview-site .overview-place-name{font-size:13px!important;stroke:#162e2a!important;stroke-opacity:1!important;stroke-width:3px!important;fill:#fff1c9!important;stroke-linejoin:round}
+.national-world .map-overview-site.atlas-capital-focus .overview-place-name{fill:#ffdb7c!important;stroke:#582413!important}
+.national-world .map-overview-site .overview-architecture{filter:drop-shadow(0 1.4px 1px #0d1b19b8)}
+.national-world .map-overview-site .overview-roof{fill:#284944!important;stroke:#182e2d!important}
+.national-world .map-overview-site .overview-wall{fill:#e2c697!important}
+.national-world .map-overview-site .overview-faction{stroke:#ffe1a8!important;stroke-width:.8px!important}
+.national-world.map-close .map-road .strategy-road:is(:hover,:focus-visible){stroke-width:2px!important;vector-effect:non-scaling-stroke!important;stroke-opacity:.68}
+.national-world .town-caption :is(.city-size-mark,.map-city-flag,.map-city-sigil,.city-halo){display:none!important}
+.national-world .town-caption .map-city-banner{fill:#192825ed!important;stroke:#e4c078!important}
+.national-world .town-caption .national-place-name{fill:#ffda90!important}
+.national-world .town-caption .map-city-soldiers{transform:translateY(16px)}
+.national-world .town-life,.national-world .town-life *,.atlas-sky,.atlas-sky *{pointer-events:none!important}
+.national-world:not(.map-interior) .town-life,.national-world.map-detail .atlas-sky,.map-camera-moving .atlas-sky,.national-world[data-map-camera-moving=true] :is(.town-life,.atlas-sky){display:none}
+.town-smoke{filter:blur(3px)}
+.town-light{filter:blur(3px)}
+.atlas-sky{opacity:.77}
+@media(prefers-reduced-motion:no-preference){
+ .street-walk{animation:street-walk var(--pace) linear var(--phase) infinite alternate}
+ .street-stride{transform-origin:0 -3px;animation:street-step .34s ease-in-out infinite alternate}
+ .street-body{animation:street-bob .34s ease-in-out infinite alternate}
+ .town-walker{animation:town-walk var(--trip) linear var(--start) infinite}
+ .town-walker .town-facing{animation:town-turn var(--trip) steps(1,end) var(--start) infinite}
+ .town-walker .town-leg,.town-walker .town-free-arm{animation:town-step var(--step) ease-in-out var(--start) infinite alternate;transform-origin:0 -6px}
+ .town-walker .town-free-arm{transform-origin:0 -11px}
+ .town-walker .town-leg-back,.town-walker .town-free-arm{animation-direction:alternate-reverse}
+ .town-walker .town-torso{animation:town-weight var(--step) ease-in-out var(--start) infinite}
+ .town-loader .town-torso{transform-origin:0 -6px;animation:town-lift 4.6s ease-in-out var(--start) infinite}
+ .gate-banner{animation:gate-wind 1.7s ease-in-out infinite}
+ .town-smoke{animation:town-breeze 6.4s ease-in-out infinite}
+ .town-light{animation:lamp-flame 1.7s ease-in-out infinite alternate}
+ .atlas-flock{animation:atlas-glide 40s linear infinite}
+ .atlas-wing{animation:atlas-beat 1.1s ease-in-out infinite}
+}
+@keyframes street-walk{to{transform:translate(var(--walk-x),var(--walk-y))}}
+@keyframes street-step{0%{transform:skewX(-28deg)}100%{transform:skewX(28deg)}}
+@keyframes street-bob{to{transform:translateY(-.6px)}}
+@keyframes town-walk{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}}
+@keyframes town-turn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes town-step{from{transform:rotate(-21deg)}to{transform:rotate(21deg)}}
+@keyframes town-weight{50%{transform:translateY(-.45px) rotate(-2deg)}}
+@keyframes town-lift{0%,22%,100%{transform:rotate(8deg)}43%,66%{transform:rotate(37deg) translate(0,1px)}}
+@keyframes gate-wind{0%,100%{transform:skewY(6deg) scaleX(.95)}35%{transform:skewY(-7deg)}70%{transform:scaleX(.83) skewY(2deg)}}
+@keyframes town-breeze{0%{transform:scale(.6);opacity:0}35%{opacity:.34}100%{transform:translate(8px,-24px) scale(1.5);opacity:0}}
+@keyframes lamp-flame{0%{opacity:.18}45%{opacity:.54}55%{opacity:.37}100%{opacity:.5}}
+@keyframes atlas-glide{0%{opacity:0}12%,82%{opacity:1}100%{opacity:0;transform:translate(165px,-54px)}}
+@keyframes atlas-beat{0%,70%,100%{transform:scaleY(1)}35%{transform:scaleY(-.56)}}
+
+
+.national-world.map-close .atlas-current,.national-world[data-map-camera-moving=true] .atlas-current{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .atlas-current path{animation:river-shine 18s linear infinite}
+ @keyframes river-shine{to{stroke-dashoffset:-216}}
+}
+
+
+/* The GPU camera moves painted names outside their city groups. Retain
+   the same compact and expanded states as the world-space hit targets. */
+.atlas-city-caption:not(.atlas-picked,.atlas-hover,.town-caption) :is(.map-city-gold,.map-city-grain,.map-city-soldiers){display:none!important}
+.atlas-city-caption:not(.atlas-picked,.atlas-hover,.town-caption) .map-city-banner,.atlas-city-caption:not(.atlas-intel) .map-city-banner{height:19px}
+.atlas-city-caption:not(.atlas-picked,.atlas-hover,.town-caption) .map-staff-status{transform:translateY(-20px)}
+.atlas-city-caption:not(.atlas-picked,.atlas-hover) :is(.city-size-mark,.city-halo){opacity:0!important}
+.atlas-city-caption:is(.atlas-picked,.atlas-hover):not(.town-caption) .city-size-mark{fill-opacity:.05!important;stroke-width:1!important}
+.atlas-city-caption:not(.atlas-picked,.atlas-hover) :is(.map-city-flag,.map-city-sigil){opacity:.88!important}
+
+
+/* A dark lacquer nameplate and a tiny roof in the owner's colour. */
+.national-world .map-metropolis .metropolis-label{fill:#201f20;fill-opacity:.91;stroke:#dac195;stroke-opacity:.63;rx:1}
+.national-world .map-metropolis .metropolis-halo{fill:var(--force-color);stroke:#ebd5a3;stroke-width:.85}
+.national-world .map-metropolis .metropolis-symbol{fill:#ffefc5;stroke:#33261d;stroke-width:1.2}
+.national-world .map-metropolis .metropolis-name{fill:#fff5dc;font:650 12px var(--ui-font-title);letter-spacing:1px}
+.national-world .map-metropolis:is(.selected,:hover,:focus-visible) .metropolis-label{fill:#7c2e1f;stroke:#ffe5ac;stroke-width:1.1}

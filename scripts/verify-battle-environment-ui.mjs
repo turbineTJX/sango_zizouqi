@@ -37,7 +37,7 @@ try{
    ownTeam:[['cao','spear'],['dun','spear'],['liao','cavalry'],['chu','halberd'],['yu','crossbow'],['jia','archer']].map(entry),enemyTeam:[['shao','spear'],['yan','cavalry'],['wen','halberd'],['he','longbow'],['ju','archer'],['tian','spear']].map(entry)});
   planBattleCouncilsAI(state.battle,[0,1]);lockDeployment(state.battle);while(state.battle.tick<9&&!state.battle.result)stepBattle(state.battle,{aiSides:[]});validateSave(state);
   await importSaveFixture(page,state);
-  const guideClose=page.getByRole('button',{name:'关闭全部新手指引',exact:true});if(await guideClose.isVisible())await guideClose.click();
+  const guideClose=page.locator('[data-skip-onboarding]');if(await guideClose.isVisible())await guideClose.click();
   await page.waitForFunction(id=>window.environmentBattle?.mapId===id&&environmentArt.models?.objects.size>0,mapId);await page.locator('.battle-environment').waitFor();
   await page.waitForFunction(()=>!document.querySelector('[data-painted-building="loading"]'));
   assert.equal(await page.locator('#battle-board [data-map-terrain]').count(),112);

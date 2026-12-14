@@ -22,7 +22,7 @@ export function applyBattleEvents(b){
  for(const [index,e] of (b.battleEvents||[]).entries()){
   if(b.tick<e.tick)continue;
   const d=BATTLE_EVENTS[e.kind],first=e.triggeredAt===null,until=e.tick+e.duration+1;
-  if(first){e.triggeredAt=b.tick;appendBattleLog(b,`${e.side?'敌军':'我军'} · ${d.name}事件触发，${d.description}`);}
+  if(first){e.triggeredAt=b.tick;appendBattleLog(b,`${e.side?'敌军':'我军'}「${d.name}」事件触发，持续${battleDays(e.duration)}天。${d.description}`);}
   if(!first&&e.kind!=='supply-cut'||b.tick>=until)continue;
   for(const u of b.sides[e.side].units){
    if(u.hp<=0||u.withdrawing||u.arrivalConfirmed===false||!['active','reserve'].includes(u.status)||(u.arrivalTick??0)>b.tick||e.kind==='ambush'&&u.status!=='active')continue;
@@ -37,8 +37,4 @@ export function validBattleEventStatus(b,u,key,s){
  const e=s&&b.battleEvents?.[s.sourceEvent],d=e&&BATTLE_EVENTS[e.kind];
  return Number.isInteger(s.sourceEvent)&&e&&d.statuses.includes(key)&&u.side===e.side&&e.triggeredAt===e.tick&&b.tick>=e.tick&&s.until===e.tick+e.duration+1&&s.sourceName==='战役事件'&&s.sourceSkillName===d.name&&(key!=='hunger'||s.fraction===hungerPenalty(d));
 }
-export const battleEventSummary=e=>`${e.side?'敌军':'我军'} · 开战后${battleDays(e.tick)}天 · ${BATTLE_EVENTS[e.kind]?.name||'事件'} · 持续${battleDays(e.duration)}天`;
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function battleEventsMarkup(draft){
- return '<section class="custom-events" aria-label="定时战役事件"><h3>定时战役事件</h3>'+(draft.events||[]).map((e,i)=>`<article class="custom-team"><div class="custom-options"><label>事件<select data-custom-event="kind" data-index="${i}">${Object.entries(BATTLE_EVENTS).map(([id,d])=>`<option value="${id}" ${e.kind===id?'selected':''}>${d.name}</option>`).join('')}</select></label><label>目标<select data-custom-event="side" data-index="${i}"><option value="1" ${e.side===1?'selected':''}>敌军</option><option value="0" ${e.side===0?'selected':''}>我军</option></select></label><label>开战后（天）<input type="number" min="1" max="${Math.max(1,battleDays(draft.limit??480)-1)}" data-custom-event="tick" data-index="${i}" value="${battleDays(e.tick)}"></label><label>持续（天）<input type="number" min="1" max="83" data-custom-event="duration" data-index="${i}" value="${battleDays(e.duration)}"></label><button class="button secondary" data-action="custom-event-remove" data-index="${i}">移除</button></div></article>`).join('')+'<button class="button secondary" data-action="custom-event-add" '+((draft.events||[]).length>=32?'disabled':'')+'>新增事件</button></section>';
-}
+export const battleEventSummary=e=>`开战后${battleDays(e.tick)}天，${e.side?'敌军':'我军'}遭遇「${BATTLE_EVENTS[e.kind]?.name||'事件'}」，持续${battleDays(e.duration)}天`;

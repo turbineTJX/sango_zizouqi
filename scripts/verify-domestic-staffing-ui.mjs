@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {assignDomestic,beginDomesticTurn,setDomesticAutoApprove} from '../domestic.mjs';
 import {officerRecommendation} from '../officer-recommendation.mjs';
-import {cityPersonnel} from '../city-personnel.mjs';
+import {cityPersonnel,residentOfficer} from '../city-personnel.mjs';
 import {expandDomesticStaffing} from '../domestic-staffing.mjs';
 import {setBuildingLevel} from '../tests/building-fixtures.mjs';
 import {PAGE_GUIDE_STORAGE_KEY} from '../page-guides.mjs';
@@ -13,7 +13,8 @@ import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const port='4337',out='outputs/domestic-staffing-ui',errors=[];
-const s=newCampaign(7,'heroes-251','sunce'),c=s.cities.find(c=>c.id==='town-9'),ids=['person-420',...cityPersonnel(s,c.id).map(o=>o.unit.id).filter(id=>id!=='person-420')];
+const s=newCampaign(7,'guandu-200','sunce'),officer=residentOfficer(s,'person-420'),c=s.cities.find(c=>c.id===officer.location);
+const ids=[officer.unit.id,...cityPersonnel(s,c.id).map(o=>o.unit.id).filter(id=>id!==officer.unit.id)];
 for(const id of ids.slice(0,2))assert.equal(assignDomestic(s,c.id,'commerce',id),null);
 setDomesticAutoApprove(s,true);beginDomesticTurn(s);setDomesticAutoApprove(s,false);
 validateCampaign(JSON.parse(serializeCampaign(s)));

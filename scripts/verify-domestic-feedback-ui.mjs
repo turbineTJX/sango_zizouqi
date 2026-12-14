@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,beginExecution,advanceCampaignDay} from './automatic-domestic-campaign.mjs';
 import {assignDomestic,ACTIONS} from '../domestic.mjs';
 import {cityStaffStatus,pendingDomesticAlerts,acknowledgeDomesticAlerts} from '../domestic-feedback.mjs';
+import {nationalArtMap} from '../national-map-view.mjs';
 import {peacefulCities} from '../tests/helpers/field-campaign.mjs';
 import {addCityGold} from '../city-resources.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -24,14 +25,20 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(save=>{const next=sessionStorage.getItem('feedback-next');if(next){localStorage.setItem('sango-sovereign-v2',next);sessionStorage.removeItem('feedback-next');}else if(!localStorage.getItem('feedback-seeded')){localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('feedback-seeded','1');}},serializeCampaign(s));
  await page.goto('http://127.0.0.1:4204/#strategy');await page.locator('.national-world').waitFor();
- assert.equal(await page.locator('.map-staff-status').count(),s.cities.filter(c=>c.owner==='cao').length);
- assert.match(await page.locator('[data-city="xuchang"] .map-staff-status').textContent(),/1\/6/);
+ // Off-screen labels are culled. Check coverage before projection and the
+ // actual selected city in the live view.
+ const markup=nationalArtMap(s,{city:c.id},null,{preserveTerrain:true});
+ assert.equal(markup.match(/class="map-staff-status/g).length,s.cities.filter(c=>c.owner==='cao').length);
+ await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption(c.id);
+ await page.locator('[data-action="map-object-close"]').click();
+ await page.locator('[data-map-screen-labels] g').filter({hasText:'许昌'}).filter({has:page.locator('.map-staff-status')}).first().waitFor({state:'attached'});
+ assert.ok(await page.locator('[data-map-screen-labels] .map-staff-status').evaluateAll(nodes=>nodes.some(n=>n.parentNode.parentNode.textContent.includes('许昌')&&n.textContent.includes('1/6'))));
  mkdirSync('outputs/domestic-feedback',{recursive:true});
  await page.locator('[data-map-view="national"]').click();await page.screenshot({path:'outputs/domestic-feedback/city-status.png',fullPage:true});
  await page.locator('[data-action="campaign-run"]').click();
  await page.getByRole('heading',{name:'战略奏报',exact:true}).waitFor({timeout:15000});
  assert.match(await page.locator('.domestic-alert-list').innerText(),/许昌/);
- const date=await page.locator('.sovereign-identity').innerText();assert.match(await page.locator('.modal-header').innerText(),/已暂停/);await page.waitForTimeout(3400);assert.equal(await page.locator('.sovereign-identity').innerText(),date);
+ const date=await page.locator('.sovereign-identity').innerText();assert.equal(await page.locator('.map-paused .turn-seal').innerText(),'进行');await page.waitForTimeout(3400);assert.equal(await page.locator('.sovereign-identity').innerText(),date);
  await page.screenshot({path:'outputs/domestic-feedback/report-desktop.png',fullPage:true});
  const report=page.locator('[data-report-node]').first(),nodeId=await report.getAttribute('data-report-node'),saveBefore=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),data=JSON.parse(saveBefore),node=data.campaign.activity.nodes.find(n=>n.id===nodeId);
  assert.ok(node&&!node.read);assert.equal(await report.locator('.report-message p').textContent(),node.text);

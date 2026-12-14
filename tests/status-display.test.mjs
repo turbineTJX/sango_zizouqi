@@ -25,3 +25,9 @@ test('hard control and DOT take precedence over buffs; icons, stacks and hit cou
   assert.ok(STATUS_DISPLAY.stealth&&STATUS_DISPLAY.decoy&&STATUS_DISPLAY.stun);
   assert.equal(STATUS_DISPLAY.stun.name,'眩晕');
 });
+
+test('battle events have distinct, defined icons for each applied status',()=>{
+  for(const key of Object.keys(STATUS_DISPLAY))assert.doesNotMatch(statusIcon(key),/undefined/,key);
+  assert.notEqual(statusIcon('hunger'),statusIcon('plague'));
+  assert.notEqual(statusIcon('disrupted'),statusIcon('confuse'));
+});

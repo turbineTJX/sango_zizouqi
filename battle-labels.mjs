@@ -8,7 +8,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const compact=value=>value>=10000?`${(value/10000).toFixed(1)}万`:Math.round(value).toLocaleString('zh-CN');
 export function battleMapStatusMarkup(statuses){
  const ordered=[...statuses].sort((a,b)=>(a.priority??99)-(b.priority??99));
- return ordered.slice(0,2).map(s=>`<span class="map-status ${esc(s.tone)}" title="${esc(s.name+' · '+s.time)}">${statusIcon(s.key)}</span>`).join('')+(ordered.length>2?`<span class="map-status-overflow">+${ordered.length-2}</span>`:'');
+ return ordered.slice(0,2).map(s=>`<span class="map-status ${esc(s.tone)}" role="img" aria-label="${esc(s.name)}" title="${esc(s.name+'（'+s.time+'）')}">${statusIcon(s.key)}</span>`).join('')+(ordered.length>2?`<span class="map-status-overflow">+${ordered.length-2}</span>`:'');
 }
 export function battleLabelMarkup(u,b){
  const troop=TROOP_DESIGNS[combatType(u)],health=battleHealth(u),intent=Math.max(0,Math.min(100,(u.intent||0)/COMBAT.intentCap*100));

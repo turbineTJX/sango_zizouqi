@@ -13,8 +13,9 @@ try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));const action=id=>page.locator(`[data-action="${id}"]`);
+ await page.addInitScript(()=>localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0})));
  await page.goto('http://127.0.0.1:4207/');await action('campaign-lobby').click();await page.locator('[data-history="guandu"]').click();
- assert.equal(await page.locator('[data-custom-reinforcement="side"]').count(),3);assert.match(await page.locator('.custom-reinforcements').innerText(),/敌军共 22 队/);
+ assert.equal(await page.locator('[data-custom-reinforcement="side"]').count(),3);assert.match(await page.locator('.custom-reinforcements .force-totals').filter({hasText:'敌军'}).innerText(),/22 队/);
  await page.locator('[data-reinforcement="0"]').click();await page.locator('[data-action="scenario-unit-edit"]').first().click();
  const slider=page.locator('[data-scenario-troops]').first();await slider.fill('2000');await slider.dispatchEvent('input');await action('scenario-unit-save').click();
  await action('scenario-setup-next').click();await action('scenario-setup-next').click();await action('scenario-setup-next').click();await action('scenario-setup-confirm').click();
@@ -31,6 +32,7 @@ try{
  draft.reinforcements=[{side:0,name:'己方援军',tick:4,team:[{id:'cao',type:'spear',troops:3000,level:10},{id:'chu',type:'halberd',troops:3000,level:10}],roles:{leader:'cao',advisor:'cao',}}];
  const fixture=generateBattle(draft);lockDeployment(fixture.battle);for(let n=0;n<4;n++)stepBattle(fixture.battle);validateSave(fixture);
  const arrival=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});arrival.on('pageerror',e=>errors.push(e.message));
+ await arrival.addInitScript(()=>localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0})));
  await arrival.addInitScript(raw=>localStorage.setItem('sango-historical-battle-v1',raw),JSON.stringify(fixture));await arrival.goto('http://127.0.0.1:4207/#historical-battle');await arrival.locator('[data-action="pause"]').first().click();
  await arrival.locator('[data-action="battle-reinforcement-council"]').waitFor();await arrival.locator('[data-action="battle-reinforcement-council"]').click();
  assert.match(await arrival.locator('.battle-council').innerText(),/援军军议/);assert.ok(await arrival.locator('#deployment-grid').isHidden());

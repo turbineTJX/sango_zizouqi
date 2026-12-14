@@ -2,7 +2,10 @@ import {updateVision,validateVision} from '../strategic-vision.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign} from './helpers/auto-domestic-campaign.mjs';
-import {strategicHUD} from '../strategic-hud.mjs';
+import {mapPlayback,strategicHUD} from '../strategic-hud.mjs';
+import {mapQuickDirectory} from '../faction-directory.mjs';
+import {mapObjectMenu,mapObjectActions} from '../map-object-menu.mjs';
+import {campaignInfoDetail} from '../campaign-info.mjs';
 import {armyMapMarkers} from '../strategic-army-markers.mjs';
 import {roadPoint} from '../strategic-movement.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
@@ -24,6 +27,28 @@ test('journal categories preserve records and dates while excluding foreign dome
  assert.match(domestic,/208年2月1日/);assert.match(domestic,/本方提案已同意/);assert.doesNotMatch(domestic,/不可见的外国内政|呈案|准奏/);
  for(const tab of ['all','domestic','personnel','battle','orders'])assert.match(campaignJournalMarkup(s,tab),new RegExp('data-journal-tab="'+tab+'"'));
  assert.equal(JSON.stringify(s),before);
+});
+
+test('playback starts before the worker commits and pausing an executing day keeps management locked',()=>{
+ const s=newCampaign(81,'coalition-190','cao'),city=s.cities.find(c=>c.id==='chenliu'),ui={city:city.id,paused:true};
+ assert.deepEqual(mapPlayback(s,ui),{running:false,action:'campaign-begin',label:'进行'});
+ assert.deepEqual(mapPlayback(s,{...ui,campaignComputing:true}),{running:true,action:'campaign-run',label:'暂停'});
+ const inspect=()=>[
+  strategicHUD(s,ui),mapQuickDirectory(s,ui),mapObjectMenu(s,{kind:'city',id:city.id}),
+  mapObjectActions(s,'city',city.id),campaignInfoDetail(s,'officer',city.units[0].id).sections.find(x=>x.id==='treasure').html
+ ].join('');
+ const actions=['faction-domestic','faction-diplomacy','scout-open','treasure-open','city-domestic','map-city-commands','map-quick-manage','map-object-manage'];
+ const planning=inspect();
+ s.campaign.phase='executing';
+ assert.deepEqual(mapPlayback(s,{...ui,paused:false}),{running:true,action:'campaign-run',label:'暂停'});
+ assert.deepEqual(mapPlayback(s,ui),{running:false,action:'campaign-run',label:'进行'});
+ const paused=inspect();
+ for(const action of actions){
+  assert.ok(planning.includes(`data-action="${action}"`),action);
+  assert.ok(!paused.includes(`data-action="${action}"`),action);
+ }
+ assert.match(paused,/data-action="campaign-info-detail"/);
+ s.campaign.phase='planning';assert.equal(inspect(),planning);
 });
 
 test('map sidebar exposes faction-wide commands independently of selected city',()=>{

@@ -1,6 +1,7 @@
 import {playerFaction} from './player-faction.mjs';
 import {campaignOfficers,officerWorkMarkup} from './strategic-roster.mjs';
-import {scoutCandidates,scoutOfficerReason,scoutTargets,scoutRoute,scoutingDurationRange,scoutJourney} from './scouting.mjs';
+import {scoutCandidates,scoutOfficerReason,scoutTargets,scoutingDurationRange,scoutJourney} from './scouting.mjs';
+import {scoutPreviewRoute} from './scouting-state.mjs';
 import {diplomaticOfficerCandidates} from './diplomacy.mjs';
 import {DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
@@ -15,7 +16,10 @@ export const assignmentField=(id,label,value,{kind,direction='',disabled=false,s
 export function assignmentCandidates(s,p){
  const own=playerFaction(s),roster=campaignOfficers(s);
  if(p.kind.endsWith('city'))return s.cities.filter(c=>c.owner===own).map(c=>({id:c.id,name:c.name,people:roster.filter(r=>r.location===c.id).length,idle:cityStaffStatus(s,c).idle.length,reason:''}));
- if(p.kind==='scout-target')return scoutCandidates(s,p.city,own,{reassign:true}).some(o=>o.unit.id===p.officer)?scoutTargets(s,p.city).map(n=>{const trip=scoutJourney(s,p.city,scoutRoute(s,p.city,n.id));return {id:n.id,name:n.name,kind:n.units?'城市':({port:'港口',gate:'关卡',junction:'路口'})[n.kind]||'据点',days:trip.days,gold:trip.gold,reason:''};}):[];
+ if(p.kind==='scout-target')return scoutCandidates(s,p.city,own,{reassign:true}).some(o=>o.unit.id===p.officer)?scoutTargets(s,p.city).map(n=>{
+  const trip=scoutJourney(s,p.city,scoutPreviewRoute(s,p.city,n.id,p.draft));
+  return {id:n.id,name:n.name,kind:n.units?'城市':({port:'港口',gate:'关卡',junction:'路口'})[n.kind]||'据点',days:trip?.days??'—',gold:trip?.gold??'—',reason:trip?'':'路线不可达'};
+ }):[];
  if(p.kind==='treasure-officer')return roster.map(r=>({...r,id:r.unit.id,name:r.unit.name,reason:!treasureRecipient(s,r.unit.id,own)?'随军锁定':grantTreasure(s,p.treasureId,r.unit.id,{checkOnly:true})||''}));
  const eligible=p.kind==='diplomacy-officer'?new Set(diplomaticOfficerCandidates(s,own,p.direction).map(o=>o.unit.id)):null;
  return roster.filter(r=>r.location===p.city).map(r=>{
@@ -34,6 +38,7 @@ export function assignmentPickerMarkup(s,p){
 }
 export function selectScoutField(p,field,id){
  if(p[field]===id)return;
+ p.routeHistory=[];
  if(field==='city')Object.assign(p,{city:id,officer:null,target:null,route:null,waypoints:[],mapUI:null});
  else if(field==='officer')Object.assign(p,{officer:id,target:null,route:null,waypoints:[]});
  else Object.assign(p,{target:id,route:null,waypoints:[]});

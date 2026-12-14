@@ -26,7 +26,7 @@ try{
   BattleArt.prototype.update=function(...args){window.sprites=this;window.actualBattle=args[0];return update.apply(this,args);};
  });
  await importSaveFixture(page,state);
- await page.getByRole('button',{name:'关闭全部新手指引',exact:true}).click().catch(()=>{});
+ await page.locator('[data-skip-onboarding]').click().catch(()=>{});
  await page.waitForFunction(()=>window.sprites?.models?.objects.size>0);
  await page.evaluate(async()=>{await sprites.whenReady();await document.fonts.ready;document.getElementById('toast').classList.remove('show');});
  const artCheck=await page.evaluate(async()=>{

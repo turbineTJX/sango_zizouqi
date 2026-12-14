@@ -14,7 +14,7 @@ const cleanName=name=>String(name??'').trim().slice(0,40);
 // token changes atomically with its bytes, including writes from other windows.
 const summaryCaches=new WeakMap();
 export function archiveSummary(state){
- if(state.campaign){const c=state.campaign;return {mode:'普通模式',scenario:nationalScenario(c.scenarioId)?.name||'中原征途',faction:NATIONAL_FACTIONS[c.playerFaction]?.name||'曹操',progress:`第 ${c.day} 天 · 第 ${state.turn} 旬${state.battle?' · 战斗第 '+battleDay(state.battle.tick)+' 天':''}${state.finished?' · 已结束':''}`};}
+ if(state.campaign){const c=state.campaign;return {mode:c.allAI?'观战':'普通模式',scenario:nationalScenario(c.scenarioId)?.name||'中原',faction:NATIONAL_FACTIONS[c.playerFaction]?.name||'曹操',progress:`第 ${c.day} 天 · 第 ${state.turn} 旬${state.battle?' · 战斗第 '+battleDay(state.battle.tick)+' 天':''}${state.finished?' · 已结束':''}`};}
  const scenario=SCENARIOS.find(s=>s.id===state.testScenario?.id);
  return {mode:scenario?.campaign?'战役模式':'演武试炼',scenario:scenario?.name||'独立战斗',faction:'',progress:state.report?'战役结束':state.battle?`${state.battle.deploymentLocked?'战斗':'布阵'} · 第 ${battleDay(state.battle.tick)} 天`:'待命'};
 }

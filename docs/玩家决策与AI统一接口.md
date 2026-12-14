@@ -24,7 +24,7 @@
 
 | 端与流程 | 来源、执行对象与目标 | 预览与确认 |
 | --- | --- | --- |
-| 战略：侦察 | 己方城市 → 本城可用执行人 → 周边终点 | 预览道路、拖动改线，派遣后生效 |
+| 战略：侦察 | 己方城市 → 本城可用执行人 → 周边终点 | 按序选点、点选途经地或拖动改线，派遣后生效 |
 | 战略：出征、讨伐、增援 | 来源城市 → 本城实际部队、指挥 → 据点、贼寨或实际战场 | 改线与携粮预览，军令核阅后确认；目标详情可带入已选目标 |
 | 战略：军团调动 | 所选己方军团 → 合法终点 | 换军团清空旧路线和地图焦点，预览后确认 |
 | 战略：调任、运输、分批与接力 | 来源城市 → 本城人员 → 友城、接力点及物资 | 换人清空目标、接力、批次与物资，按实际行程和容量核阅后下令 |
@@ -57,7 +57,7 @@
 | --- | --- | --- |
 | 内政委任、解除 | prepareEnemyDomestic：按本城需求补任，保留在办工作 | assignDomestic、dismissDomestic、rankOfficerCandidates |
 | 内政提案 | beginDomesticTurn：从共同候选即时准奏；玩家可逐案裁示 | actionCandidates、同一 start 开办及完成处理器 |
-| 势力内政、优先顺序 | 各势力独立保存，缺粮缺金时优先生产 | setDomesticPriority、assignDomestic；玩家批量补任仍按指定顺序 |
+| 城市重心与势力顺序 | 默认由 AI 根据本城缺口选人，明确设定的城市重心使用共同自动选人流程 | setCityFocus、prepareCityAppointments、setDomesticPriority、assignDomestic。手动指定和等待中的改任优先 |
 | 城市预算 | 保存的保留底线及动态城市预算；当前不另行自动调节手动保留数值 | cityBudget、setCityBudget、实际征补和运输校验 |
 | 太守 | 真实驻城候选按共同评分；等待军令人员排除 | appointGovernor |
 | 侦察及停止 | 主攻与旧边境情报、合法负责人、真实路程 | dispatchScout、recallScout、共同侦察模拟 |

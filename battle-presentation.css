@@ -115,7 +115,7 @@
 /* One viewport for the battlefield; secondary decisions open above the dock. */
 body.battle-view{overflow:hidden}
 .battle-view #app{height:100dvh;min-height:0;display:flex;flex-direction:column}
-.arena-page.battle-page{height:100%;min-height:0;flex:1;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+.arena-page.battle-page{height:100%;min-height:0;flex:1;overflow-x:clip;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
 .arena-page #battle-header{flex:none}
 .arena-page .arena-header{min-height:58px;gap:16px;flex-wrap:nowrap;padding:0}
 .arena-page .arena-title{flex:0 1 auto;min-width:0}
@@ -500,3 +500,19 @@ body.battle-view{overflow:hidden}
  .campaign-replay .replay-field>svg{height:100%}
  .campaign-replay [data-replay-summary],.campaign-replay .replay-result{grid-column:1/-1}
 }
+
+/* The artwork extends past the playable cells, up to the stage clip. */
+.arena-page .arena-stage .battle-board:has(.battle-environment)>.hex-grid{overflow:visible;border-radius:0;z-index:-2}
+.arena-page .arena-stage .battle-board:has(.battle-environment){background:#182a21;box-shadow:none}
+.arena-page .battle-board .field-shadows{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.47}
+.arena-page .arena-context{background:linear-gradient(transparent,#0b1816d9);text-shadow:0 1px 3px #17110a}
+.arena-page .arena-stage .map-portrait-row .portrait{box-shadow:0 2px 4px #110f0ae6,0 0 0 1px #27231a}
+
+
+.strength-breakdown>span+span{margin-inline-start:var(--ui-space-2)}
+.reinforcement-panel>.reinforcement-wave:not(.meter){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ui-space-1) var(--ui-space-2);align-items:center;overflow-wrap:anywhere}
+.reinforcement-wave b span{white-space:nowrap}
+.reinforcement-wave small:first-of-type{display:inline-flex;gap:var(--ui-space-1);align-items:center}
+.reinforcement-wave .icon{width:1.2em;height:1.2em;color:var(--ui-accent)}
+.reinforcement-wave small+small{grid-column:1/-1}
+.frontline-list small.unit-facts,.reserve-list small.unit-facts{display:flex;gap:var(--ui-space-1) var(--ui-space-2)}

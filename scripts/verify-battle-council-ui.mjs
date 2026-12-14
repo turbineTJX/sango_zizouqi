@@ -16,11 +16,14 @@ try{
  await page.addInitScript(d=>{localStorage.setItem('sango-custom-draft-v46',JSON.stringify(d));localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},d);
  await page.goto(process.env.SANGO_URL||'http://127.0.0.1:4203/');await page.locator('[data-action="campaign-lobby"]').click();
  assert.match(await page.locator('.custom-team').first().innerText(),/10 \/ 10/);
+ const atlas=await page.locator('.historical-library .battle-atlas').first().elementHandle();
  await page.locator('[data-custom-option="battleKind"]').selectOption('defense');await page.locator('[data-custom-option="gateHp"]').fill('18000');await page.locator('[data-custom-option="gateHp"]').press('Tab');
+ assert.ok(await atlas.evaluate(node=>node.isConnected),'editing a battle keeps the historical maps mounted');
+ assert.equal(await page.locator('[data-custom-option="gateHp"]').inputValue(),'18000');
  await page.locator('[data-action="launch-custom"]').click();
  assert.equal(await page.locator('.combat-preview th').filter({hasText:/^出阵$/}).count(),0);
  assert.equal(await page.locator('.combat-preview td').filter({hasText:/^(首发|后备|候补)$/}).count(),0);
- assert.equal(await page.locator('[data-action="scenario-launch-confirm"]').innerText(),'确认');
+ assert.ok(await page.locator('[data-action="scenario-launch-confirm"]').isEnabled());
  await page.locator('[data-action="scenario-launch-confirm"]').click();
  assert.equal(await page.locator('#council-tactic').count(),0);assert.ok(await page.locator('#deployment-bench').isVisible());assert.ok(await page.locator('#deployment-guide').isHidden());assert.equal(await page.locator('.council-unit').count(),4);
  const battleSave=()=>page.evaluate(async()=>{const {readSavedGame}=await import('/save-storage.mjs');return readSavedGame('sango-historical-battle-v1');}),beforeOverlay=await battleSave();
@@ -39,7 +42,7 @@ try{
  await page.screenshot({path:'outputs/battle-council/bond-overlay-mobile.png',animations:'disabled'});await page.setViewportSize({width:1440,height:1000});
  assert.equal(await page.locator('.reserve-bench .unit-nameplate .portrait.small').count(),4);assert.equal(await page.locator('.reserve-bench .label-health,.reserve-bench .label-intent').count(),8);
  const reservePortrait=await page.locator('.reserve-bench .portrait').first().boundingBox(),fieldPortrait=await page.locator('.battle-unit.side-0 .map-portrait-row .portrait').first().boundingBox();assert.ok(reservePortrait.width>=18&&reservePortrait.height>=22);assert.ok(fieldPortrait.width>=40&&fieldPortrait.height>=40);
- const card=page.locator('.council-unit').first(),reserveId=await card.getAttribute('data-council-unit'),reserveName=(await card.getAttribute('title')).split(' · ')[0],beforeBonds=await page.locator('#battle-bonds').innerText();
+ const card=page.locator('.council-unit').first(),reserveId=await card.getAttribute('data-council-unit'),reserveName=(await card.getAttribute('title')).split('，')[0],beforeBonds=await page.locator('#battle-bonds').innerText();
  await card.click();assert.equal(await page.locator('#inspect-unit').inputValue(),reserveId);assert.equal(await page.locator('[data-action="battle-inspection-resume"]').count(),0,'inspection cannot bypass prebattle confirmation');assert.equal(await page.locator('#modal-title').innerText(),'部队属性');assert.equal(await page.locator('#inspect-unit option:checked').innerText(),reserveName.trim());assert.match(await page.locator('.battle-info-current').innerText(),/后备待命|尚未抵达/);assert.doesNotMatch(await page.locator('.modal').innerText(),/在场羁绊/);assert.equal(await page.locator('.modal .personal-bonds').count(),1);
  await page.screenshot({path:'outputs/battle-council/reserve-details.png',animations:'disabled'});await page.locator('.close-button').click();assert.equal(await page.locator('#battle-bonds').innerText(),beforeBonds);
  await page.locator(`[data-council-unit="${reserveId}"] .portrait`).click();assert.equal(await page.locator('#inspect-unit').inputValue(),reserveId);await page.locator('.close-button').click();

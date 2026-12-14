@@ -65,8 +65,7 @@ export class BattleSignals {
    drawOrderField(fx,e,cell,p,color,accent);
    drawFeaturedBanner(fx,{id:e.source?.id,name:e.source?.name,title:e.name,side:e.side,kind:'军略',subtitle:'军 略 发 动',color,accent},p);
    if(p>=.51){
-    c.save();c.globalAlpha=fade;c.fillStyle=e.side?'#382333ee':'#132e34ee';c.fillRect(offset,4,width,36);
-    fx.label(`${e.side?'敌军':'我军'}军略 · ${e.source?.name?e.source.name+' · ':''}${e.name}`,offset+width/2,22,color,fade,Math.min(18,width*.044));c.restore();
+    fx.label(`${e.side?'敌军':'我军'}军略 · ${e.source?.name?e.source.name+' · ':''}${e.name}`,offset+width/2,fx.height*.21,accent,fade,Math.min(17,width*.04));
    }
    return;
   }
@@ -75,8 +74,8 @@ export class BattleSignals {
   const bandW=Math.min(width-16,320),bandH=44,left=offset+(width-bandW)/2,top=8;
   c.globalAlpha=fade;c.fillStyle=e.side?'#382333f5':'#132e34f5';c.beginPath();c.moveTo(left,top);c.lineTo(left+bandW,top);c.lineTo(left+bandW-12,top+bandH);c.lineTo(left,top+bandH);c.closePath();c.fill();
   c.strokeStyle=color;c.lineWidth=2;c.stroke();c.fillStyle=accent;c.fillRect(left,top,5,bandH);
-  c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font='14px "Microsoft YaHei",sans-serif';c.fillText('令',left+22,top+22);
-  c.textAlign='left';c.font='10px "Microsoft YaHei",sans-serif';c.fillText(`${e.side?'敌军':'我军'}军略`,left+42,top+12);
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font='700 14px "Sango Serif",serif';c.fillText('令',left+22,top+22);
+  c.textAlign='left';c.font='600 11px "Sango Serif",serif';c.fillText(`${e.side?'敌军':'我军'}军略`,left+42,top+12);
   c.font='14px "Microsoft YaHei",sans-serif';c.fillStyle='#e3d4b5';c.fillText(e.name,left+42,top+30);
   c.restore();
  }

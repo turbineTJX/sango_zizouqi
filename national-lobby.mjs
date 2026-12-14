@@ -1,14 +1,33 @@
+import {icon} from './ui-icons.mjs';
+import {sortRows,sortHeader} from './list-sort.mjs';
+import {OFFICER_STATS} from './strategic-roster.mjs';
 import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,NATIONAL_SCENARIOS,nationalScenario,nationalWorld,nationalRoster,registerCustomScenario} from './national-scenarios.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {withOfficerLibrary} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,withOfficerLibrary} from './officer-catalog.mjs';
+
 import {geographyLabels} from './national-geography.mjs';
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
 import {citySizeName,cityMarkerShape} from './city-classification.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sizeLabel=c=>c.citySize==='small'?'小城':citySizeName(c);
 const cityCounts=(()=>{const cities=nationalWorld(NATIONAL_SCENARIOS[0].id).cities;return {large:cities.filter(c=>c.citySize==='large').length,small:cities.filter(c=>c.citySize==='small').length};})();
-const leader=f=>Object.values(OFFICER_BY_ID).find(u=>u.sourceId===NATIONAL_FACTIONS[f].leaderSourceId)||Object.values(OFFICER_BY_ID).find(u=>u.name===NATIONAL_FACTIONS[f].name);
-function map(spec,selected){const w=nationalWorld(spec.id);return `<svg class="selection-map" viewBox="0 0 1024 1024" aria-label="${esc(spec.name)}势力据点分布">${atlasOverviewMarkup('selection-land')}${geographyLabels()}${w.cities.filter(c=>c.kind==='city').map(c=>{const f=NATIONAL_FACTIONS[c.owner],enabled=spec.factions.includes(c.owner);return `<g ${enabled?`role="button" tabindex="0" data-action="select-national-faction" data-faction="${c.owner}" aria-label="选择${f.name}，${c.name}，${citySizeName(c)}"`:''} opacity="${selected&&selected!==c.owner?'.45':'1'}"><g data-selection-city="${c.id}" data-city-size="${c.citySize}" transform="translate(${c.x} ${c.y})">${cityMarkerShape(c,c.citySize==='small'?(selected===c.owner?13:9):(selected===c.owner?19:13),`fill="${f?.color||'#777061'}" stroke="${selected===c.owner?'#ffe598':'#c6b891'}" stroke-width="3"`)}</g><text x="${c.x+23}" y="${c.y+6}" fill="#fff0cc" font-size="18" paint-order="stroke" stroke="#302b24" stroke-width="3">${c.name}</text></g>`;}).join('')}</svg>`;}
-const footer=`<footer class="selection-footer"><span>一统天下 · 占领全部 ${NATIONAL_MAP_COUNTS.city} 座城市</span><button class="text-button" data-action="load">读取存档</button><button class="text-button" data-action="settings">设置</button></footer>`;
+const leader=f=>OFFICER_BY_ID[NATIONAL_FACTIONS[f].leaderId]||Object.values(OFFICER_BY_ID).find(u=>u.sourceId===NATIONAL_FACTIONS[f].leaderSourceId)||Object.values(OFFICER_BY_ID).find(u=>u.name===NATIONAL_FACTIONS[f].name);
+function map(spec,selected,w=nationalWorld(spec.id)){
+ // Labels extend east. Draw eastern markers last so nearby names cannot intercept a city click.
+ const cities=w.cities.filter(c=>c.kind==='city').sort((a,b)=>a.x-b.x);
+ const markers=cities.map(c=>{
+  const f=NATIONAL_FACTIONS[c.owner],active=selected===c.owner;
+  const enabled=selected!==undefined&&spec.factions.includes(c.owner);
+  const action=enabled?`role="button" tabindex="0" data-action="select-national-faction" data-faction="${c.owner}" aria-label="选择${esc(f.name)}，${esc(c.name)}，${sizeLabel(c)}"`:'';
+  const radius=c.citySize==='small'?(active?13:9):(active?19:13);
+  const shape=cityMarkerShape(c,radius,`fill="${f?.color||'#777061'}" stroke="${active?'#ffe598':'#c6b891'}" stroke-width="3"`);
+  return `<g ${action} opacity="${selected&&!active?'.45':'1'}">
+   <g data-selection-city="${c.id}" data-city-size="${c.citySize}" transform="translate(${c.x} ${c.y})">${shape}</g>
+   <text x="${c.x+23}" y="${c.y+6}" fill="#fff0cc" font-size="18" paint-order="stroke" stroke="#302b24" stroke-width="3">${esc(c.name)}</text>
+  </g>`;
+ }).join('');
+ return `<svg class="selection-map" viewBox="0 0 1024 1024" aria-label="${esc(spec.name)}势力分布">${atlasOverviewMarkup('selection-land')}${geographyLabels()}${markers}</svg>`;
+}
+const footer=`<footer class="selection-footer"><span>占领全部 ${NATIONAL_MAP_COUNTS.city} 座城市</span><button class="text-button" data-action="load">读取存档</button><button class="text-button" data-action="settings">设置</button></footer>`;
 export function nationalLobby(resume,draft={},customDocuments=[]){
  const selected=customDocuments.find(d=>registerCustomScenario(d)===draft.scenarioId)||nationalScenario(draft.scenarioId)?.customDocument;
  return selected?withOfficerLibrary(selected.officerLibrary,()=>nationalLobbyInCatalog(resume,draft,customDocuments)):nationalLobbyInCatalog(resume,draft,customDocuments);
@@ -16,9 +35,79 @@ export function nationalLobby(resume,draft={},customDocuments=[]){
 function nationalLobbyInCatalog(resume,draft={},customDocuments=[]){
  const scenarios=[...NATIONAL_SCENARIOS,...customDocuments.map(d=>nationalScenario(registerCustomScenario(d)))];
  const spec=nationalScenario(draft.scenarioId)||NATIONAL_SCENARIOS[0],forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
- const nav=`<header class="selection-header"><h1>${forceStep?'选择势力':'选择剧本'}</h1>${forceStep?`<span>${spec.year} 年 · ${esc(spec.name)}</span>`:''}<button class="text-button" data-action="${forceStep?'national-back':'lobby'}">${forceStep?'返回剧本':'返回'}</button>${!forceStep?'<button class="button secondary" data-action="scenario-editor">剧本编辑器</button>':''}</header>`;
- if(!forceStep)return `<main class="campaign-lobby national-lobby selection-screen">${nav}<section class="scenario-stage"><div class="scenario-scroll">${scenarios.map(s=>`<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"><span>${s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编'}</span><strong>${s.year} 年　${esc(s.name)}</strong><small>${esc(s.era)} · ${esc(s.difficulty)}</small></button>`).join('')}${resume?`<button class="scenario-continue" data-action="continue-national">继续征程 · ${esc(nationalScenario(resume.scenarioId)?.name)}<small>${resume.allAI?'全 AI 观战 · ':''}${esc(NATIONAL_FACTIONS[resume.playerFaction]?.name)}势力 · 第 ${resume.day} 天</small></button>`:''}</div><div class="scenario-landscape">${map(spec,null)}<div class="scenario-portraits">${spec.factions.slice(0,3).map(f=>`<div data-art-portrait="${leader(f)?.id||''}" data-art-scene="detail"><span>${NATIONAL_FACTIONS[f].name}</span></div>`).join('')}</div><aside><small>${cityCounts.large} 大城 · ${cityCounts.small} 小城 · ${NATIONAL_MAP_COUNTS.gate} 关隘 · ${NATIONAL_MAP_COUNTS.port} 港口</small></aside></div></section>${footer}</main>`;
+ const nav=`<header class="selection-header"><h1>${forceStep?(draft.allAI?'选择视角':'选择势力'):'选择剧本'}</h1>${forceStep?`<span>${spec.year} 年 · ${esc(spec.name)}</span>`:''}<button class="text-button" data-action="${forceStep?'national-back':'lobby'}">${forceStep?'返回剧本':'返回'}</button>${!forceStep?'<button class="button secondary" data-action="scenario-editor">剧本编辑器</button>':''}</header>`;
+ if(!forceStep)return `<main class="campaign-lobby national-lobby selection-screen">${nav}
+  <section class="scenario-stage"><div class="scenario-scroll">
+   ${scenarios.map(s=>`<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"><span>${s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编'}</span><strong>${s.year} 年　${esc(s.name)}</strong></button>`).join('')}
+   ${resume?`<button class="scenario-continue" data-action="continue-national">${resume.allAI?'继续观战':'继续游戏'} · ${esc(nationalScenario(resume.scenarioId)?.name)}<small>${esc(NATIONAL_FACTIONS[resume.playerFaction]?.name)} · 第 ${resume.day} 天</small></button>`:''}
+  </div><div class="scenario-landscape">${map(spec)}${portraits(spec)}
+   <aside><small>${cityCounts.large} 大城 · ${cityCounts.small} 小城 · ${NATIONAL_MAP_COUNTS.gate} 关隘 · ${NATIONAL_MAP_COUNTS.port} 港口</small></aside>
+  </div></section>${footer}</main>`;
  const observer=!!draft.allAI;
- let rosterError='';const world=nationalWorld(spec.id),roster=(()=>{try{return nationalRoster(spec.id,world.cities);}catch(error){rosterError=error.message;return [];}})(),f=selected&&NATIONAL_FACTIONS[selected],u=selected&&leader(selected),owned=world.cities.filter(c=>c.owner===selected),people=roster.filter(o=>o.faction===selected);
- return `<main class="campaign-lobby national-lobby selection-screen">${nav}<section class="force-stage"><div class="force-showcase"><div class="ruler-portrait" data-art-portrait="${u?.id||''}" data-art-scene="detail"><span>${f?.name||'待君入局'}</span></div><div class="force-summary"><h2>${f?.name||(observer?'选择观战势力':'选择君主')}</h2>${selected?`<div class="force-numbers"><span>城池<b>${owned.filter(c=>c.kind==='city').length}</b></span><span>据点<b>${owned.length}</b></span><span>武将<b>${people.length}</b></span></div><p>主要领地　${owned.filter(c=>c.kind==='city').map(c=>c.name).join('、')}</p><p>麾下武将　${people.slice(0,8).map(o=>OFFICER_BY_ID[o.id]?.name).filter(Boolean).join('、')}</p>`:''}</div></div><div class="force-map">${map(spec,selected)}<small>□ 大城　○ 小城</small></div></section><nav class="ruler-strip" aria-label="选择势力">${spec.factions.map(id=>`<button data-action="select-national-faction" data-faction="${id}" aria-label="选择${NATIONAL_FACTIONS[id].name}" aria-pressed="${selected===id}" style="--force-color:${NATIONAL_FACTIONS[id].color}"><i data-art-portrait="${leader(id)?.id||''}"><span>${NATIONAL_FACTIONS[id].short}</span></i><b>${NATIONAL_FACTIONS[id].name}</b></button>`).join('')}</nav>${rosterError?`<p role="alert">武将年代不符</p>`:''}<section class="selection-confirm"><div><button class="button secondary" data-action="national-control" aria-pressed="${observer}">${observer?'全 AI 观战':'玩家执掌'}</button></div><button class="button primary" data-action="launch-national" ${selected&&!rosterError?'':'disabled'}>${observer?'开始观战':'开始'}</button><button class="button secondary" data-action="national-back">返回</button></section>${footer}</main>`;
+ const world=nationalWorld(spec.id),f=selected&&NATIONAL_FACTIONS[selected];
+ let force;
+ if(selected)try{force=openingForce(spec,selected,world);}catch{ /* The edited roster may be invalid for this year. */ }
+ return `<main class="campaign-lobby national-lobby selection-screen">${nav}
+  <section class="force-stage">
+   <div class="force-showcase">${selected?`
+    <div class="ruler-portrait" data-art-portrait="${esc(leader(selected)?.id)}" data-art-scene="detail"><span>${esc(f.short)}</span></div>
+    <div class="force-summary"><h2>${esc(f.name)}</h2>
+     ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog">${label}<b>${count}</b>${icon('chevron')}</button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
+    </div>`:portraits(spec)}
+   </div>
+   <div class="force-map">${map(spec,selected,world)}<small>□ 大城　○ 小城</small></div>
+  </section>
+  <nav class="ruler-strip" aria-label="${observer?'选择视角':'选择势力'}">${spec.factions.map(id=>{
+   const ruler=NATIONAL_FACTIONS[id];
+   return `<button data-action="select-national-faction" data-faction="${id}" aria-label="选择${esc(ruler.name)}" aria-pressed="${selected===id}" style="--force-color:${ruler.color}"><i data-art-portrait="${esc(leader(id)?.id)}"><span>${esc(ruler.short)}</span></i><b>${esc(ruler.name)}</b></button>`;
+  }).join('')}</nav>
+  <section class="selection-confirm">
+   <label><input id="national-observer" type="checkbox" ${observer?'checked':''}>观战</label>
+   <button class="button primary" data-action="launch-national" ${force?'':'disabled'}>${observer?'开始观战':'开始游戏'}</button>
+  </section>${footer}</main>`;
+}
+
+function portraits(spec){
+ return `<div class="scenario-portraits" aria-hidden="true">${spec.factions.slice(0,3).map(id=>`<div data-art-portrait="${esc(leader(id)?.id)}" data-art-scene="portrait"><span>${esc(NATIONAL_FACTIONS[id].name)}</span></div>`).join('')}</div>`;
+}
+
+function openingForce(spec,faction,world){
+ const officers=nationalRoster(spec.id,world.cities).filter(o=>o.faction===faction);
+ return {cities:world.cities.filter(c=>c.owner===faction),officers};
+}
+
+const forceTabs=(force,button)=>[['cities','城池'],['officers','武将']].map(([key,label])=>button(key,label,force[key].length)).join('');
+
+// Keep this preview separate from the active campaign, including its officer library.
+export function nationalDetail({scenarioId,faction},tab){
+ const spec=nationalScenario(scenarioId);
+ if(!spec?.factions.includes(faction)||!['cities','officers'].includes(tab))return null;
+ function preview(){
+  const {cities,officers}=openingForce(spec,faction,nationalWorld(scenarioId));
+  const places=new Map(cities.map(c=>[c.id,{name:c.name,province:c.province,size:sizeLabel(c),count:0}]));
+  const rows=officers.map(o=>{
+   const city=places.get(o.cityId),u=OFFICER_BY_ID[o.id];
+   if(city)city.count++;
+   return {name:u.name,place:city?.name,...Object.fromEntries(OFFICER_STATS.map(([key])=>[key,u[key]]))};
+  });
+  return {name:NATIONAL_FACTIONS[faction].name,cities:[...places.values()],officers:rows,tab};
+ }
+ return spec.customDocument?withOfficerLibrary(spec.customDocument.officerLibrary,preview):preview();
+}
+
+export function nationalDetailMarkup(detail){
+ const {tab,query='',direction='desc'}=detail,cities=tab==='cities';
+ const columns=cities?[['name','城池'],['province','地域'],['size','规模'],['count','驻将']]:[['name','姓名'],['place','驻地'],...OFFICER_STATS];
+ const sort=detail.sort||(cities?'count':'leadership'),placeholder=cities?'城名或地域':'姓名或驻地';
+ const keyword=query.trim();
+ const rows=detail[tab].filter(r=>[r.name,cities?r.province:r.place].some(v=>v?.includes(keyword)));
+ const tabs=forceTabs(detail,(key,label,count)=>`<button data-action="national-detail" data-tab="${key}" aria-pressed="${tab===key}">${label} ${count}</button>`);
+ return `<section class="opening-directory">
+  <div class="opening-filters"><nav class="directory-tabs" aria-label="势力详情">${tabs}</nav>
+   <input id="national-query" type="search" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(query)}">
+  </div>
+  <div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>${columns.map(([key,label])=>sortHeader('national',key,label,sort,direction)).join('')}</tr></thead>
+   <tbody>${sortRows(rows,sort,direction,(row,key)=>row[key]).map(row=>`<tr>${columns.map(([key])=>`<td>${esc(row[key]??'—')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">无匹配结果</td></tr>`}</tbody>
+  </table></div>
+ </section>`;
 }

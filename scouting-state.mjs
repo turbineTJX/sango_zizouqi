@@ -78,3 +78,9 @@ export function scoutRoute(s,from,to,via=[]){
  return validScoutRoute(s,from,to,route)?route:null;
 }
 export function scoutTargets(s,cityId){const paths=localScoutPaths(s,cityId);return mapNodes(s).filter(n=>paths.has(n.id));}
+
+// Reselecting the same destination keeps the draft, including its quoted cost.
+export function scoutPreviewRoute(s,city,id,draft){
+ if(draft?.city===city&&draft.target===id&&draft.route)return validScoutRoute(s,city,id,draft.route)?draft.route:null;
+ return scoutRoute(s,city,id);
+}

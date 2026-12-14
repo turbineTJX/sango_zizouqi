@@ -1,20 +1,94 @@
-import {DIRECTIONS,assignDomestic,assignmentFor,besieged,pendingDomesticOrder,domesticPriority,setDomesticPriority} from './domestic.mjs';
+import {assignDomestic,assignmentFor,besieged,pendingDomesticOrder,domesticPriority,setDomesticPriority,domesticWorkBudget,cancelDomestic,prioritizeManualAppointment} from './domestic.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
-import {playerFaction} from './player-faction.mjs';
+import {playerFaction,isPlayerControlled,isAIControlled} from './player-faction.mjs';
+import {CITY_FOCUS,cityFocus,cityPriority,focusDirections,manualDirection,domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
+import {technologyStaffTarget} from './technology-research-staff.mjs';
+import {cityNeedsAgriculture,cityNeedsCommerce} from './economy.mjs';
+import {isAITurnStart} from './ai-turn.mjs';
 
 export {domesticPriority,setDomesticPriority};
+export function setCityFocus(s,cityId,mode,{faction=playerFaction(s),scheduled=false}={}){
+ const c=s.cities.find(c=>c.id===cityId);
+ if(!isAITurnStart(s)||!(scheduled?isAIControlled(s,faction):isPlayerControlled(s,faction))||c?.owner!==faction||c.domestic.owner!==faction)return '须在筹划阶段设置己方城市重心';
+ if(typeof mode!=='string'||!Object.hasOwn(CITY_FOCUS,mode))return '内政重心无效';
+ if(mode===cityFocus(c))return null;
+ if(mode==='manual')delete c.domestic.focus;
+ else c.domestic.focus={mode,excluded:c.domestic.focus?.excluded||[]};
+ return null;
+}
+export function keepCityAppointment(s,officerId){
+ const a=assignmentFor(s,officerId),c=a&&s.cities.find(c=>c.id===a.cityId);
+ if(!isAITurnStart(s)||!c||!isPlayerControlled(s,c.owner)||!a.automatic||pendingDomesticOrder(s,officerId))return '当前无法改为手动委任';
+ prioritizeManualAppointment(s,a);
+ return null;
+}
+
+// Reconsider only idle automatic appointments. A person hand-picked by the
+// player (including a queued appointment) takes precedence over this entire job.
+export function staffFocusedCity(s,c){
+ if(!isAITurnStart(s)||!c.domestic.focus||c.domestic.owner!==c.owner||besieged(s,c.id))return 0;
+ const faction=c.owner,d=s.campaign.domestic,focus=c.domestic.focus;
+ const available=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>{
+  const a=assignmentFor(s,u.id);
+  return (!a||a.automatic&&!a.action&&!a.proposal)&&!focus.excluded.includes(u.id)&&!u.mission&&!u.scouting
+   &&!diplomaticAssignment(s,u.id)&&!pendingDomesticOrder(s,u.id)&&!plannedOfficer(s,u.id);
+ });
+ const order=cityPriority(c,domesticPriority(s,faction));
+ const urgent=[cityNeedsAgriculture(s,c)&&'agriculture',cityNeedsCommerce(s,c)&&'commerce'].filter(Boolean);
+ const preferred=focusDirections(focus.mode);
+ const directions=[...new Set([...preferred,...urgent,...order])];
+ const researchStaff=technologyStaffTarget(c,domesticWorkBudget(s,c).gold);
+ const chosen=new Set(),idle=new Set(available.map(u=>u.id));
+ let count=0;
+ function fill(direction,target){
+  if(manualDirection(s,c.id,direction))return;
+  const current=d.assignments.filter(a=>a.cityId===c.id&&a.direction===direction);
+  const occupied=current.filter(a=>!idle.has(a.officerId)||chosen.has(a.officerId)).length;
+  const need=target-occupied;
+  if(need<=0)return;
+  const pool=available.filter(u=>!chosen.has(u.id));
+  if(!pool.length)return;
+  const ranked=rankOfficerCandidates(s,pool,{task:'domestic',city:c.id,direction});
+  const team=direction==='technology'&&researchStaff===2;
+  const candidates=ranked.filter(x=>x.recommendation.available||team&&!domesticAssignmentError(s,c.id,direction,[x.unit.id]));
+  if(team&&candidates.length<need&&!candidates.some(x=>x.recommendation.available))return;
+  for(const {unit} of candidates.slice(0,need)){
+   const old=assignmentFor(s,unit.id);
+   if(old?.direction!==direction){
+    // Leave at least one real slot for a manual appointment, including
+    // while the current auto appointee is finishing a paid assignment.
+    if(domesticStaffing(s,c.id,direction).remaining<=1)continue;
+    if(assignDomestic(s,c.id,direction,unit.id,{scheduled:true,faction,automatic:true}))continue;
+    count++;
+   }
+   chosen.add(unit.id);
+  }
+ }
+ for(const direction of directions)fill(direction,direction==='technology'?researchStaff:1);
+ for(const direction of preferred)fill(direction,2);
+ for(const u of available){
+  const a=assignmentFor(s,u.id);
+  if(!chosen.has(u.id)&&a?.automatic&&manualDirection(s,c.id,a.direction))cancelDomestic(s,u.id,'手动委任优先');
+ }
+ return count;
+}
+export function prepareCityAppointments(s){
+ if(!isAITurnStart(s))return;
+ for(const c of s.cities)if(c.domestic.focus)staffFocusedCity(s,c);
+}
 export function fillFactionAppointments(s,{faction=playerFaction(s),scheduled=false}={}){
- if(!scheduled&&s.campaign.phase!=='planning'||s.finished)return {error:'须在筹划阶段统一委任'};
+ if(!scheduled&&(!isPlayerControlled(s,faction)||s.campaign.phase!=='planning')||s.finished)return {error:'须在筹划阶段统一委任'};
  let count=0;
  for(const c of s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id))){
+  if(c.domestic.focus){count+=staffFocusedCity(s,c);continue;}
   for(const direction of domesticPriority(s,faction)){
-   if(s.campaign.domestic.assignments.some(a=>a.cityId===c.id&&a.direction===direction))continue;
+   if(domesticStaffing(s,c.id,direction).used)continue;
    const units=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.mission&&!u.scouting&&!diplomaticAssignment(s,u.id)&&!assignmentFor(s,u.id)&&!pendingDomesticOrder(s,u.id)&&!plannedOfficer(s,u.id));
    const best=rankOfficerCandidates(s,units,{task:'domestic',city:c.id,direction}).find(x=>x.recommendation.available);
-   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{faction,scheduled}))count++;
+   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{faction,scheduled,automatic:true}))count++;
   }
  }
  return {count};

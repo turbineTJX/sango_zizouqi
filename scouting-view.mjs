@@ -4,8 +4,7 @@ import {campaignDate} from './national-scenarios.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {scoutCandidates,scoutTargets,scoutRoute,scoutAssignments,scoutingDurationRange,scoutJourney} from './scouting.mjs';
-import {scoutOperator,scoutStatus} from './scouting-state.mjs';
-import {validScoutRoute} from './scouting-state.mjs';
+import {scoutOperator,scoutStatus,scoutPreviewRoute} from './scouting-state.mjs';
 import {CAMPAIGN_TIME} from './combat-rules.mjs';
 import {NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
@@ -16,13 +15,55 @@ export function scoutSelection(s,selection={}){
  const faction=playerFaction(s),cities=s.cities.filter(c=>c.owner===faction),city=cities.find(c=>c.id===selection.city);
  const candidates=city?scoutCandidates(s,city.id,playerFaction(s),{reassign:true}):[],officer=candidates.find(o=>o.unit.id===selection.officer);
  const targets=officer?scoutTargets(s,city.id):[],target=targets.find(n=>n.id===selection.target);
- const route=target?(selection.route?(validScoutRoute(s,city.id,target.id,selection.route)?selection.route:null):scoutRoute(s,city.id,target.id)):null;
+ const route=target?scoutPreviewRoute(s,city.id,target.id,selection):null;
  return {cities,city,candidates,officer,targets,target,route};
 }
-export function scoutingMarkup(s,selection={},mapMarkup=''){
- const {cities,city,candidates,officer,targets,target,route}=scoutSelection(s,selection),range=scoutingDurationRange(officer?.unit.intellect),days=CAMPAIGN_TIME.daysPerTurn,tasks=scoutAssignments(s).filter(t=>t.faction===playerFaction(s));
+// A road stop can be extended. A city can only end a scouting trip, so a
+// subsequent road stop goes before it. Never silently discard a chosen stop.
+export function scoutPointPlan(s,draft,{city,target,route,targets},id){
+ const point=targets.find(n=>n.id===id);
+ if(!point||route?.includes(id))return null;
+ if(!target||target.units&&point.units)return {target:id,route:null,waypoints:[]};
+ const end=target.units?target.id:id;
+ const waypoints=[...(draft.waypoints||[]),target.units?id:target.id];
+ const path=scoutRoute(s,city.id,end,waypoints);
+ return path?{target:end,route:path,waypoints}:null;
+}
+export function changeScoutRoute(draft,next){
+ const {target,route,waypoints,routeHistory=[]}=draft;
+ draft.routeHistory=[...routeHistory,{target,route,waypoints}];
+ Object.assign(draft,next);
+}
+export function undoScoutRoute(draft){
+ const history=draft.routeHistory;
+ if(history?.length)Object.assign(draft,history.at(-1),{routeHistory:history.slice(0,-1)});
+}
+export function scoutRouteControls(draft){
+ if(!draft.target&&!draft.routeHistory?.length)return '';
+ return `<div class="scout-route-tools">
+  ${draft.routeHistory?.length?'<button class="button secondary" data-action="scout-undo">撤销</button>':''}
+  ${draft.route?'<button class="button secondary" data-action="route-reset">重置路线</button>':''}
+  ${draft.target?'<button class="button secondary" data-action="scout-reselect">重选终点</button>':''}
+ </div>`;
+}
+export function scoutDetours(s,draft,selected){
+ const {city,target,targets,route}=selected;
+ if(!target?.units||!route)return '';
+ const options=[];
+ for(const n of targets){
+  if(n.units)continue;
+  const plan=scoutPointPlan(s,draft,selected,n.id);
+  if(!plan)continue;
+  const trip=scoutJourney(s,city.id,plan.route);
+  options.push(`<button type="button" class="button secondary" data-action="scout-via" data-id="${esc(n.id)}"><span>途经${esc(n.name)}</span><small>${trip.days} 天 · ${trip.gold} 金</small></button>`);
+ }
+ return options.length?`<div class="scout-detours" role="group" aria-label="可选途经地">${options.join('')}</div>`:'';
+}
+export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelection(s,selection)){
+ const {city,candidates,officer,target,route}=selected,range=scoutingDurationRange(officer?.unit.intellect),days=CAMPAIGN_TIME.daysPerTurn,tasks=scoutAssignments(s).filter(t=>t.faction===playerFaction(s));
  const trip=route&&scoutJourney(s,city.id,route),besieged=city&&s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===city.id),allowed=s.campaign.phase==='planning'&&!s.finished&&!besieged&&officer&&trip&&city.gold>=trip.gold;
- const fields=`<div class="scout-fields">${assignmentField('scout-city','派出城市',city?.name,{kind:'scout-city',selection:city?.id})}${assignmentField('scout-officer','执行人',officer?.unit.name,{kind:'scout-officer',disabled:!city,selection:officer?.unit.id})}<div>${assignmentField('scout-target','终点',target?.name,{kind:'scout-target',disabled:!officer,selection:target?.id})}${mapTargetField('scout-target','地图选点',{disabled:!officer})}</div></div>${city&&!candidates.length?'<p role="status">本城暂无可执行侦察的武将</p>':''}`;
+ const fields=`<div class="scout-fields">${assignmentField('scout-city','派出城市',city?.name,{kind:'scout-city',selection:city?.id})}${assignmentField('scout-officer','执行人',officer?.unit.name,{kind:'scout-officer',disabled:!city,selection:officer?.unit.id})}<div class="scout-endpoint">${assignmentField('scout-target','终点',target?.name,{kind:'scout-target',disabled:!officer,selection:target?.id})}${mapTargetField('scout-target','地图选点',{disabled:!officer})}</div></div>${city&&!candidates.length?'<p role="status">本城暂无可执行侦察的武将</p>':''}`;
+ const itinerary=route?[city.id,...route].map(id=>mapNode(s,id).name).join(' → '):'';
  const missions=tasks.map(t=>{const o=scoutOperator(s,t),remaining=scoutJourney(s,t.location,t.route,t.progress);return `<article><b>${esc(o?.unit.name)}</b><span>${esc(mapNode(s,t.homeCity).name)} → ${esc(mapNode(s,t.targetCity).name)}</span><small>${scoutStatus(t)} · 剩余 ${remaining?.days??0} 天 · 已付 ${t.paidGold} 金</small><button class="button secondary" data-action="scout-recall" data-officer="${esc(t.officerId)}">停止</button><details class="scout-contact-list"><summary>情报 ${t.contacts.length}</summary>${t.contacts.map(c=>`<p>${esc(c.name)} · ${campaignDate(s,{day:c.report.day})} <button class="personnel-name" data-action="scout-report" data-task="${t.id}" data-key="${esc(c.key)}">查看</button></p>`).join('')||'<p>暂无情报</p>'}</details></article>`;}).join('');
  const readiness=stateMessage();
  function stateMessage(){
@@ -34,9 +75,13 @@ export function scoutingMarkup(s,selection={},mapMarkup=''){
   if(!target)return '请选择侦察终点';
   if(!route?.length)return '当前路线不可达';
   if(city.gold<trip.gold)return `本城金不足，需 ${trip.gold} 金`;
-  return `${city.name} → ${target.name} · ${trip.days} 天 · ${trip.gold} 金`;
+  return `${itinerary} · ${trip.days} 天 · ${trip.gold} 金`;
  }
- return `<section class="scouting-workbench command-target-layout"><div class="command-map">${mapMarkup}</div><aside>${fields}${officer?`<dl class="scout-preview">${trip?`<div><dt>预计用时</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>费用</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>本城金</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>视野持续</dt><dd class="scout-duration">${range.min/days}–${range.max/days} 回合（${range.min}–${range.max}天）</dd></div></dl>`:''}${route?'<div class="scout-route-tools"><button class="text-button" data-action="route-reset">重置路线</button></div>':''}${tasks.length?`<h3>侦察中 · ${tasks.length}</h3><div class="scout-missions">${missions}</div>`:''}</aside></section><footer class="map-command-footer"><span class="command-selection-status" id="scout-readiness" role="status">${esc(readiness)}</span><button class="button primary" data-action="scout-dispatch" aria-describedby="scout-readiness" data-city="${city?.id||''}" data-officer="${officer?.unit.id||''}" data-target="${target?.id||''}" ${allowed?'':'disabled'}>派遣</button></footer>`;
+ const preview=officer?`<dl class="scout-preview">${trip?`<div><dt>预计用时</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>费用</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>本城金</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>视野持续</dt><dd class="scout-duration">${range.min/days}–${range.max/days} 回合（${range.min}–${range.max}天）</dd></div></dl>`:'';
+ return `<section class="scouting-workbench command-target-layout"><div class="command-map">${mapMarkup}</div><aside>
+  ${fields}${itinerary?`<div class="scout-itinerary" role="status">${esc(itinerary)}</div>`:''}
+  ${scoutDetours(s,selection,selected)}${preview}
+  ${tasks.length?`<h3>侦察中 · ${tasks.length}</h3><div class="scout-missions">${missions}</div>`:''}</aside></section><footer class="map-command-footer"><span class="command-selection-status" id="scout-readiness" role="status">${esc(readiness)}</span>${scoutRouteControls(selection)}<button class="button primary" data-action="scout-dispatch" aria-describedby="scout-readiness" data-city="${city?.id||''}" data-officer="${officer?.unit.id||''}" data-target="${target?.id||''}" ${allowed?'':'disabled'}>派遣</button></footer>`;
 }
 export function scoutingReportMarkup(s,selection={}){
  const t=scoutAssignments(s).find(t=>t.id===selection.task&&t.faction===playerFaction(s)),c=t?.contacts.find(c=>c.key===selection.key);

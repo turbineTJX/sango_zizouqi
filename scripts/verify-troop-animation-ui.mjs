@@ -46,6 +46,15 @@ try{
   const raw=await sharp(await page.locator('#animation-gallery').screenshot()).resize({width:800}).ensureAlpha().raw().toBuffer({resolveWithObject:true});frames.push(raw.data);info=raw.info;
  }
  await sharp(Buffer.concat(frames),{raw:{width:info.width,height:info.height*frames.length,channels:4,pageHeight:info.height}}).gif({loop:0,delay:frames.map(()=>60),colours:160,effort:3}).toFile(out+'/troop-actions.gif');
- await page.evaluate(()=>animationGallery.render(1.35));const frozen=await page.locator('#animation-gallery').screenshot();await page.evaluate(()=>animationGallery.render(1.35));assert.deepEqual(await page.locator('#animation-gallery').screenshot(),frozen);
+ await page.evaluate(()=>animationGallery.render(1.35));
+ const frozen=await page.locator('#animation-gallery').screenshot();
+ await page.evaluate(()=>animationGallery.render(1.35));
+ const repeated=await page.locator('#animation-gallery').screenshot();
+ // Buffer equality keeps this byte-exact without allocating a full assertion
+ // diff for two large PNGs when the renderer changes a single pixel.
+ if(!frozen.equals(repeated)){
+  await writeFile(out+'/frozen.png',frozen);await writeFile(out+'/repeated.png',repeated);
+  assert.fail('Same presentation time rendered different pixels. See frozen.png and repeated.png in '+out);
+ }
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,checks,sameTimeSamePixels:true,frames:60,errors},null,2));console.log(JSON.stringify({passed:true,out,checks,errors}));
 }finally{await browser?.close();server.kill();}

@@ -11,7 +11,7 @@ export function unitModelKey(pack,u){
  if(siege)return 'builtin:'+siege;
  const family=combatFamily(u);
  if(['spear','halberd','cavalry','archer'].includes(family))return `builtin:troop:${type}:${u.side===1?1:0}`;
- return family==='ship'&&pack.models?.[family]?family:null;
+ return family==='ship'?'builtin:'+type:null;
 }
 export function unitSpriteClips(pack,u){
  // A generic catapult atlas cannot stand in for a ram or a siege tower.
@@ -23,6 +23,7 @@ const shapes={
  siege:'<path d="M15 58h65v7H15zM29 58l14-27 15 27M43 31l26-20M39 31l-11 9"/><path d="M62 9h18v6H62zM31 58h27M42 30v27"/><circle cx="43" cy="31" r="4"/>',
  tower:'<path d="M18 59h59v7H18zM25 59V18h44v41M20 18h54V9H20zM21 36h53v7H21zM34 59V23m25 36V23M27 50h40M38 9V3h19v6"/><path d="M45 23v35m-7-28h14m-14 8h14m-14 8h14m-14 8h14"/>'
 };
+shapes.heavyRam=shapes.ram+'<path d="M14 32h61v14H14zM17 35h55M17 40h55M26 28v21m18-21v21m18-21v21M16 28l27-17 30 17"/>';
 // Native vector fallback remains readable when image assets or WebGL are absent.
 export function siegeFigureMarkup(u){
  const type=siegeAppearance(u);if(!type)return '';

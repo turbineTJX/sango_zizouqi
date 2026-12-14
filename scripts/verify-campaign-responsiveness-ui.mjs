@@ -31,8 +31,11 @@ try{
  assert.ok(pauseMs<1500,'pause must cancel a day without waiting for strategic computation');
  await page.waitForTimeout(300);assert.equal(await saved(),before,'cancelled calculations cannot consume resources, random states or a day');
  await page.locator('.turn-seal').click();await page.waitForFunction(()=>document.querySelector('.world-turn')?.getAttribute('aria-busy')==='true');
+ await page.keyboard.press('F1');
+ assert.equal(await page.locator('#page-guide-root [data-guide-done]').count(),0);
+ assert.equal(await page.locator('.world-turn').getAttribute('aria-busy'),'true','a shortcut must not cancel uncommitted work');
+ await page.locator('.turn-seal').click();
  await page.keyboard.press('F1');await page.locator('#page-guide-root [data-guide-done]').waitFor();
- assert.equal(await page.locator('.world-turn').getAttribute('aria-busy'),'false','opening a guide with the keyboard also cancels uncommitted work');
  assert.equal(await saved(),before);await page.locator('#page-guide-root [data-guide-done]').click();
  await page.locator('.turn-seal').click();await page.waitForFunction(()=>document.querySelector('.world-turn')?.getAttribute('aria-busy')==='false',{},{timeout:120000});
  await page.locator('.turn-seal').click();
@@ -57,6 +60,6 @@ try{
   return terrain===root.querySelector('.national-map-terrain')&&terrain.childElementCount===1&&a2===root.querySelector('[data-campaign-army="a2"]')&&a2.textContent==='changed'&&!root.querySelector('[data-campaign-army="a1"]')&&!!root.querySelector('[data-campaign-army="a3"]');
  });assert.ok(patchChecks,'entity removal, insertion and reorder preserve the correct identities');
  assert.deepEqual(errors,[]);await page.screenshot({path:out+'/desktop.png'});
- const result={passed:true,framesDuringCalculation:frames,pauseMs,day:direct.campaign.day,checks:['responsive during real strategic calculation','cancel leaves committed save unchanged','keyboard guide cancels pending computation','begin and day match common engine','persistent SVG and terrain nodes','keyed entity reconciliation']};
+ const result={passed:true,framesDuringCalculation:frames,pauseMs,day:direct.campaign.day,checks:['responsive during real strategic calculation','cancel leaves committed save unchanged','keyboard guide only after pause','begin and day match common engine','persistent SVG and terrain nodes','keyed entity reconciliation']};
  await writeFile(out+'/result.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 }finally{await browser?.close();server.kill();}

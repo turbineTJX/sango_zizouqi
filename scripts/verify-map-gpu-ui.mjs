@@ -80,6 +80,9 @@ try{
  assert.deepEqual(errors,[]);assert.deepEqual(graphicsWarnings,[]);assert.deepEqual(result.rawTownRequests,[],'source art must be compiled rather than decoded in the live map');assert.deepEqual(result.rasterCalls,[],'GPU map must not rasterize SVG or encode PNG at runtime');assert.ok(result.savedUnchanged);
  for(const scene of result.scenes){assert.equal(scene.resources.backend,'webgl');assert.equal(scene.resources.errors,0);assert.ok(scene.resources.artBytes<=64*1024*1024);assert.ok(scene.resources.terrainBytes<=64*1024*1024);assert.ok(scene.frameP95<=20,'60 FPS frame target missed at '+scene.size+': '+scene.frameP95);}
  assert.ok(result.coarseWheel.frameP95<=20,'mouse wheel frame target missed: '+result.coarseWheel.frameP95);
+ // A city flight can run for 510 ms. Compare the same settled viewport
+ // on either side of context loss, even on a slower graphics driver.
+ await page.waitForFunction(()=>!document.querySelector('.national-world').hasAttribute('data-map-flight'));
  const beforeFallback=await svg.evaluate(s=>s.dataset.cameraViewBox);
  const lost=await page.locator('.map-gpu-canvas').evaluate(canvas=>{const gl=canvas.getContext('webgl2')||canvas.getContext('webgl'),extension=gl?.getExtension('WEBGL_lose_context');extension?.loseContext();return !!extension;});
  assert.ok(lost);await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapGPUDisabled==='true'&&document.querySelector('.ancient-atlas-terrain')?.dataset.previewReady==='true');await page.waitForTimeout(300);assert.deepEqual(errors,[]);assert.equal(await svg.evaluate(s=>s.dataset.cameraViewBox),beforeFallback);assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),save);result.contextLossFallback=true;await writeFile(out+'/result.json',JSON.stringify(result,null,2)+'\n');

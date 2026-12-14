@@ -1,3 +1,4 @@
+import {rosterSummary} from './roster-view.mjs';
 import {woundedCaptureMarkup} from './battle-aftermath.mjs';
 import {battleLabelMarkup} from './battle-labels.mjs';
 import {battleDays} from './player-time.mjs';
@@ -17,7 +18,7 @@ export function reinforcementArrivalMarkup(b,armies=[]){
  const units=councilArrivals(b);
  return `<div class="reinforcement-arrivals">${[...new Set(units.map(u=>u.armyId))].map(id=>{
   const team=units.filter(u=>u.armyId===id),leader=b.sides[0].commanders.find(c=>c.armyId===id&&c.role==='leader');
-  return `<article><h3>${esc(armies.find(a=>a.id===id)?.name||(leader?.name||'援军')+'军团')}<small>后备 · ${team.length} 队 · ${fmt(team.reduce((n,u)=>n+u.hp,0))} 人</small></h3><div class="arrival-units">${team.map(u=>`<div class="unit-nameplate side-0">${battleLabelMarkup(u,b)}</div>`).join('')}</div></article>`;
+  return `<article><h3>${esc(armies.find(a=>a.id===id)?.name||(leader?.name||'援军')+'军团')}<small class="army-strength"><span>后备 ${team.length} 队</span><span>${fmt(team.reduce((n,u)=>n+u.hp,0))} 人</span></small></h3><div class="arrival-units">${team.map(u=>`<div class="unit-nameplate side-0">${battleLabelMarkup(u,b)}</div>`).join('')}</div></article>`;
  }).join('')}</div>`;
 }
 
@@ -33,7 +34,8 @@ export function participationMarkup(r){
  if(!r.participation)return '';
  return `<section class="participation-report"><h3>投入与后备</h3>${r.participation.map((team,side)=>{
   const bench=team.filter(u=>!u.entered),unarrived=bench.filter(u=>!u.arrived),waiting=bench.filter(u=>u.arrived);
-  return `<p><b>${side?'敌军':'我军'}</b> · 上阵 ${team.filter(u=>u.entered).length} 队${waiting.length?' · 已到未上阵：'+waiting.map(u=>esc(u.name)).join('、'):''}${unarrived.length?' · 未抵达：'+unarrived.map(u=>esc(u.name)).join('、'):''}</p>`;
+  const group=(label,units)=>units.length?`<div class="roster-group"><b>${label}</b>${rosterSummary(units.map(u=>u.name),'队')}</div>`:'';
+  return `<div class="participation-side"><p class="unit-facts"><b>${side?'敌军':'我军'}</b><span>上阵 ${team.filter(u=>u.entered).length} 队</span></p>${group('已到未上阵',waiting)}${group('未抵达',unarrived)}</div>`;
  }).join('')}</section>`;
 }
 
@@ -43,5 +45,5 @@ export function appointmentResultMarkup(s,pending,scenarioName=''){
   const record=s.campaign.battles.find(b=>b.id===id);if(!record?.report)return null;
   return {...record.report,tick:record.battle?.tick??record.report.tick,city:record.report.city||s.cities?.find(c=>c.id===record.cityId)?.name||record.name};
  }).filter(Boolean);
- return reports.map(r=>`<section class="appointment-result" aria-label="本场战果"><h2>${battleResultTitle(r)}</h2><p>${esc(!s.campaign&&scenarioName||r.city||'')} · ${esc(r.reason)} · 交战 ${battleDays(r.tick)} 天</p><table class="report-table"><thead><tr><th>战果</th><th>我军</th><th>敌军</th></tr></thead><tbody>${[['存活兵力','remaining'],['伤兵','wounded'],['阵亡','killed']].map(([name,key])=>`<tr><td>${name}</td>${r.stats.map(stats=>`<td>${fmt(stats[key])}</td>`).join('')}</tr>`).join('')}</tbody></table>${woundedCaptureMarkup(r.woundedCapture)}${participationMarkup(r)}</section>`).join('');
+ return reports.map(r=>`<section class="appointment-result" aria-label="本场战果"><h2>${battleResultTitle(r)}</h2><p class="unit-facts"><span>${esc(!s.campaign&&scenarioName||r.city||'')}</span><span>${esc(r.reason)}</span><span>交战 ${battleDays(r.tick)} 天</span></p><table class="report-table"><thead><tr><th>战果</th><th>我军</th><th>敌军</th></tr></thead><tbody>${[['存活兵力','remaining'],['伤兵','wounded'],['阵亡','killed']].map(([name,key])=>`<tr><td>${name}</td>${r.stats.map(stats=>`<td>${fmt(stats[key])}</td>`).join('')}</tr>`).join('')}</tbody></table>${woundedCaptureMarkup(r.woundedCapture)}${participationMarkup(r)}</section>`).join('');
 }

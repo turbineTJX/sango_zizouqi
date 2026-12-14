@@ -2,7 +2,8 @@ import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
+import {newCampaign,serializeCampaign,advanceCampaignDay,validateCampaign} from '../strategic-campaign.mjs';
+import {pendingDomesticAlerts,acknowledgeDomesticAlerts} from '../domestic-feedback.mjs';
 import {assignDomestic,ACTIONS} from '../domestic.mjs';
 import {peacefulCities} from '../tests/helpers/field-campaign.mjs';
 import {fundCities} from '../tests/resource-fixtures.mjs';
@@ -34,13 +35,24 @@ try{
  assert.ok(await action('domestic-proposal-approve').first().isEnabled());await action('domestic-proposal-approve').first().click();
  const paidState=await saved(),paid=paidState.campaign.domestic.assignments.find(a=>a.action).action;
  assert.equal(paidState.cities.find(c=>c.id==='xuchang').gold,40000-paid.cost);await page.screenshot({path:out+'/approved-desktop.png',fullPage:true});
- // The city list retains per-person work and separately offers governor delegation.
- await action('close').last().click();await action('faction-domestic').first().click();await page.locator('.domestic-work-overview').waitFor();
+ // Only outstanding approvals can be reopened before the next planning phase.
+ await action('close').last().click();assert.equal(await action('faction-domestic').count(),0);
+ await action('domestic-proposals').click();
+ const remaining=paidState.campaign.domestic.assignments.find(a=>a.proposal).proposal;
+ await action('domestic-proposal-approve').click();
+ const next=validateCampaign(await saved());
+ assert.equal(next.cities.find(c=>c.id==='xuchang').gold,40000-paid.cost-remaining.pick.cost);
+ assert.equal(next.campaign.domestic.assignments.filter(a=>a.proposal).length,0);
+ for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(next).dayEnded);
+ assert.equal(next.campaign.phase,'planning');
+ acknowledgeDomesticAlerts(next,pendingDomesticAlerts(next).map(e=>e.id));
+ await page.evaluate(async raw=>{await (await import('/save-storage.mjs')).writeSavedGame('sango-sovereign-v2',raw);},serializeCampaign(next));
+ await page.reload();await action('faction-domestic').first().click();await page.locator('.domestic-work-overview').waitFor();
  let work=await page.locator('.domestic-work-overview').innerText();assert.ok(work.includes(officers[0].unit.name));assert.ok(work.includes(officers[1].unit.name));assert.match(work,/已付|待支用/);assert.match(work,/天/);
  await page.screenshot({path:out+'/personnel-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/personnel-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));assert.ok(await page.locator('.modal-body').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
- await page.setViewportSize({width:1440,height:1000});const remaining=paidState.campaign.domestic.assignments.find(a=>a.proposal).proposal;
+ await page.setViewportSize({width:1440,height:1000});
  await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').click();
- let state=await saved();assert.equal(state.cities.find(c=>c.id==='xuchang').domestic.approvalGovernor,'cao');assert.equal(state.cities.find(c=>c.id==='xuchang').gold,40000-paid.cost-remaining.pick.cost);assert.equal(state.campaign.domestic.assignments.filter(a=>a.proposal).length,0);
+ let state=await saved();assert.equal(state.cities.find(c=>c.id==='xuchang').domestic.approvalGovernor,'cao');assert.equal(state.cities.find(c=>c.id==='xuchang').gold,next.cities.find(c=>c.id==='xuchang').gold);assert.equal(state.campaign.domestic.assignments.filter(a=>a.proposal).length,0);
  await page.screenshot({path:out+'/governor-desktop.png',fullPage:true});await page.reload();await page.locator('.sovereign-hud').waitFor();await action('faction-domestic').first().click();
  assert.equal(await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').getAttribute('aria-checked'),'true');
  const once=(await saved()).cities.find(c=>c.id==='xuchang').gold;await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').click();assert.equal((await saved()).cities.find(c=>c.id==='xuchang').gold,once);

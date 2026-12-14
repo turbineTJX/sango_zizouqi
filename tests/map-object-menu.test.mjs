@@ -36,7 +36,8 @@ test('cities, prefectures and armies share compact selection cards and respect f
   const html=mapObjectMenu(s,{kind,id});assert.match(html,/map-selection-card/);assert.ok(html.includes(`data-map-object-kind="${kind}"`));assert.match(html,/map-object-close/);assert.doesNotMatch(html,/NaN|undefined|野外战场|都市圈/);
  }
  const city=mapObjectMenu(s,{kind:'city',id:home.id});assert.match(city,/map-object-stats/);assert.match(city,/<dt>现役兵<\/dt>/);
- const prefecture=mapObjectMenu(s,{kind:'node',id:node.id});assert.match(prefecture,/隶属许昌/);assert.ok(prefecture.includes(army.name));assert.match(prefecture,/查看建筑/);
+ const prefecture=mapObjectMenu(s,{kind:'node',id:node.id});// The current roads put 尉氏 13.6 from 陈留 and 25.7 from 许昌.
+ assert.match(prefecture,/隶属陈留/);assert.match(prefecture,/data-action="city-domestic" data-town="chenliu"/);assert.ok(prefecture.includes(army.name));assert.match(prefecture,/查看建筑/);
  const column=mapObjectMenu(s,{kind:'army',id:army.id});assert.match(column,/campaign-order/);assert.match(column,/campaign-info-detail/);assert.match(column,/<dt>携粮<\/dt>/);assert.match(column,/<dt>伤兵<\/dt><dd>0<\/dd>/);
  const unknown=s.cities.find(c=>c.owner!=='cao'&&!cityVisible(s,c.id)),hidden=mapObjectMenu(s,{kind:'city',id:unknown.id});assert.doesNotMatch(hidden,/map-object-stats|未侦察|city-domestic/);assert.match(hidden,/campaign-info-detail/);
  assert.equal(serializeCampaign(s),before);

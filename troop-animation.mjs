@@ -21,7 +21,9 @@ export function sampleTroopPose({type='spear',family='spear',progress=1,time=0,i
  const p=clamp(progress),mounted=family==='cavalry',ranged=family==='archer',magic=['heal','shield','support','control','fire'].includes(kind);
  const active=p<1&&!state.blocked&&!reduced&&death<=0,weight=active?window(p,0,.12)*(1-window(p,.78,1)):0;
  const ready=active?window(p,(index%2)*.012,.24)*(1-window(p,.58,1)):0;
- const strike=active?window(p,.3,.52)*(1-window(p,.62,.98)):0;
+ // The ranks prepare at different times, then meet the same recorded hit.
+ const lag=(index*5%9)*.006;
+ const strike=active?window(p,.265+lag,.52)*(1-window(p,.58+lag,.96+lag*.6)):0;
  const draw=active&&!magic?window(p,0,.22)*(1-window(p,.24,.31)):0;
  const walk=moving&&!state.rooted&&!reduced&&death<=0?easePose(moveProgress/.1)*(1-window(moveProgress,.84,1)):0;
  const cycle=moveProgress*(mounted?1.5:1)+index*.067,phase=cycle*TAU,pace=clamp(state.gait??1,.45,1.4);
@@ -88,22 +90,39 @@ export function sampleTroopPose({type='spear',family='spear',progress=1,time=0,i
  }
  if(!mounted)pose.bodyDrop-=strike*.025;
  if(death>0&&!reduced)pose.bodyDrop-=easePose(death/.4)*.13;
+ // Transfer weight to the leading foot. Solve the supporting foot against
+ // the displaced pelvis so that it stays pinned to the same ground point.
+ const free=active&&!state.rooted&&!magic&&!ranged&&!moving;
+ const liftAt=window(p,.21+lag,.475),backAt=window(p,.68+lag,.985);
+ const step=free?liftAt-backAt:0,load=free?window(p,lag,.21)*(1-window(p,.225,.395)):0;
+ const lift=free?Math.sin(Math.PI*step):0;
+ const stride=mounted?.29:.16+variation*.016;
+ const flinch=!state.rooted&&!moving&&!reduced&&!death?impact*.046:0;
+ pose.advance=free?stride*strike-.067*load:0;
+ pose.advance-=flinch;
+ pose.bodyDrop-=.048*load+.022*impact;
+ pose.bodyX+=.085*load-.084*impact;
+ pose.headX+=.064*impact-.054*load;
+ pose.bodyY+=variation*.1*impact;
+ pose.flag+=.064*load-.09*strike+.046*impact;
  const hipHeight=.73+pose.bodyDrop;
  for(let j=0;j<2;j++){
   if(mounted)pose.legs.push({hip:-.15+walk*.035*Math.sin(phase),knee:.48,ankle:-.33});
   else{
-   const foot=sampleFoot(cycle+j*.5,{stride:.34*pace}),lunge=!state.rooted&&!ranged&&!magic?(j===0?.13:-.035)*strike:0;
+   const foot=sampleFoot(cycle+j*.5,{stride:.34*pace});
+   const lunge=(j===0?step*(stride+.092):0)-pose.advance;
    const stagger=(j===0?1:-1)*(ranged?.105:.15)+variation*.018;
-   pose.legs.push(solveLeg(foot.z*walk+stagger*still+lunge,foot.lift*walk,hipHeight));
+   pose.legs.push(solveLeg(foot.z*walk+stagger*still+lunge,foot.lift*walk+(j===0?lift*.09:0),hipHeight));
   }
  }
  if(mounted){
-  const gait=walk*Math.sin(phase),bob=-.014+walk*((1-Math.cos(phase*2))*.017-.045);
+  const gait=walk*Math.sin(phase),bob=-.014-.064*load-.034*strike+walk*((1-Math.cos(phase*2))*.017-.045);
   pose.horseBob=bob;pose.bodyDrop+=bob;pose.bodyX-=gait*.045;
-  pose.neck=-.045+gait*.07;pose.tail=variation*.04+Math.sin(phase+.6)*walk*.15;
+  pose.neck=-.045+gait*.07-.16*load+.13*strike;pose.tail=variation*.04+Math.sin(phase+.6)*walk*.15+.18*load-.1*strike;
   for(let j=0;j<4;j++){
    const foot=sampleFoot(cycle+[0,.5,.5,0][j],{stride:.42*pace,height:.14,stance:.57});
-   pose.horseLegs.push(solveLeg(foot.z*walk+[.035,-.025,-.015,.025][j]*still,foot.lift*walk,.82+bob,{upper:.36,lower:.39,ankle:.07}));
+   const phaseStep=free?window(p,.205+lag+j*.036,.5+j*.034)-window(p,.625+j*.028,.91+j*.027):0;
+   pose.horseLegs.push(solveLeg(foot.z*walk+[.035,-.025,-.015,.025][j]*still+phaseStep*stride-pose.advance,foot.lift*walk+.12*Math.sin(phaseStep*Math.PI),.82+bob,{upper:.36,lower:.39,ankle:.07}));
   }
  }
  if(death>0&&!reduced){pose.fall=easePose(death/.7)*1.35;pose.headX+=easePose(death/.7)*.2;}

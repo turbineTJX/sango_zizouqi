@@ -94,7 +94,7 @@ function apply(s,q,scheduled=false){
  if(q.kind==='expedition'){const error=launchExpedition(s,q,{scheduled,faction});if(!error)clearDiplomaticAppointments(s,q.officerIds);return error;}
  if(q.kind==='march')return orderCampaignArmy(s,q.armyId,q.target,q.policy,{scheduled,faction,path:q.route,reverse:q.reverse===true});
  if(q.kind==='transfer'){const error=transferOfficer(s,q.officerIds[0],q.target,{scheduled,cargo:q.cargo,relay:q.relay,cycles:q.cycles,route:q.route,faction});if(!error)clearDiplomaticAppointments(s,q.officerIds);return error;}
- for(const id of q.officerIds){const error=q.kind==='assign'?assignDomestic(s,q.cityId,q.direction,id,{scheduled,faction}):dismissDomestic(s,id,{scheduled,faction});if(error)return error;}
+ for(const id of q.officerIds){const error=q.kind==='assign'?assignDomestic(s,q.cityId,q.direction,id,{scheduled,faction}):dismissDomestic(s,id,{scheduled,faction,manual:true});if(error)return error;}
  clearDiplomaticAppointments(s,q.officerIds);
  return null;
 }
@@ -114,7 +114,7 @@ export function preparePlayerReassignment(s,ids){
  return duties;
 }
 export function requestStrategicOrder(s,command,choice=null){
- if(s.campaign.allAI)return {error:'全 AI 观战由 AI 安排军政事务'};
+ if(s.campaign.allAI)return {error:'观战时无法下令'};
  if(!['expedition','scout'].includes(command.kind))return requestFactionOrder(s,playerFaction(s),command,choice,false);
  if(!isPlanning(s))return {error:'须在筹划阶段下令'};
  if(choice!==null&&choice!=='now')return {error:'出征与侦察请确认后立即执行'};
@@ -159,7 +159,7 @@ export function requestFactionOrder(s,faction,command,choice='after',scheduled=t
   const waits=(timed&&choice==='now'?[]:work).filter(w=>group.officerIds.includes(w.officerId)).map(w=>({officerId:w.officerId,actionId:w.actionId}));
   if(!timed&&!waits.length){const error=apply(s,group,scheduled);if(error)return {error};continue;}
   const order={...group,id:s.campaign.domestic.nextId++,requestedDay:s.campaign.day,waits};
-  s.campaign.domestic.orders.push(order);recordDomesticOrder(s,order,'order-wait',`${group.officerIds.map(id=>OFFICER_BY_ID[id].name).join('、')}：${timed?'按旬初保存的第'+q.notBeforeDay+'日安排':'完成当前事务后'}${strategicOrderLabel(s,order)}。`);
+  s.campaign.domestic.orders.push(order);recordDomesticOrder(s,order,'order-wait',`${group.officerIds.map(id=>OFFICER_BY_ID[id].name).join('、')}：${timed?'按计划于第'+q.notBeforeDay+'日安排':'完成当前事务后'}${strategicOrderLabel(s,order)}。`);
  }
  return {queued:true};
 }
@@ -187,7 +187,7 @@ export function resolveStrategicOrders(s,{timedOnly=false}={}){
    const p=s.campaign.ai?.plans.find(p=>p.faction===q.faction&&p.columns&&p.officerIds.some(id=>q.officerIds.includes(id)));
    if(p){const c=town(s,q.cityId),remaining=c.units.filter(u=>p.officerIds.includes(u.id));if(remaining.length)p.reserves[c.id]=armySupplyCapacity(remaining);else delete p.reserves[c.id];
     const r=p.requirements.find(r=>r.cityId===c.id);if(r)r.grain=Math.max(0,r.grain-carry);
-    if(p.officerIds.every(id=>s.armies.some(a=>!a.disbanded&&a.faction===p.faction&&a.units.some(u=>u.id===id)))){p.phase='attack';p.updatedDay=s.campaign.day;p.reason='各军团已按旬初保存的日期实际出发';}
+    if(p.officerIds.every(id=>s.armies.some(a=>!a.disbanded&&a.faction===p.faction&&a.units.some(u=>u.id===id)))){p.phase='attack';p.updatedDay=s.campaign.day;p.reason='各军团已按计划出发';}
    }
   }
   recordDomesticOrder(s,q,failure?'order-cancel':'order-done',failure?`后续命令取消：${failure}。`:`当前事务已结束，执行：${strategicOrderLabel(s,q)}。`);

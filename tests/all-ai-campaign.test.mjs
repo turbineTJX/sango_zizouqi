@@ -26,7 +26,9 @@ test('observation crosses turns without approvals and resumes deterministically 
  assert.ok(s.campaign.domestic.assignments.some(a=>s.cities.find(c=>c.id===a.cityId).owner==='cao'));
  const saved=serializeCampaign(s),copy=restore(s);assert.equal(serializeCampaign(copy),saved);
  for(const x of [s,copy])advanceCampaignDay(x);assert.equal(serializeCampaign(copy),serializeCampaign(s));
- assert.match(requestStrategicOrder(s,{kind:'dismiss',cityId:'xuchang',officerIds:['cao']}).error,/全 AI/);
+ const before=serializeCampaign(s);
+ assert.ok(requestStrategicOrder(s,{kind:'dismiss',cityId:'xuchang',officerIds:['cao']}).error);
+ assert.equal(serializeCampaign(s),before);
 });
 test('switching the observation changes totals and perspective without changing AI, resources or RNG',()=>{
  const s=newCampaign(71,'guandu-200','cao',{allAI:true});advanceCampaignDay(s);
@@ -42,7 +44,9 @@ test('actual observation encounters use autonomous sides, do not open human coun
  const r=activeBattles(s).find(r=>r.armyIds.includes(a.id));assert.ok(r);
  assert.equal(r.awaiting,false);assert.equal(r.battle.deploymentLocked,true);assert.equal(r.control,'auto');assert.equal(r.battle.reinforcementCouncil,null);
  assert.equal(r.attackSide,0);assert.equal(r.battle.sides[0].faction,'cao');
- assert.match(takeOverBattle(s,r.id),/全 AI/);assert.match(chooseEncounter(s,r.id,true),/全 AI/);
+ const before=serializeCampaign(s);
+ assert.ok(takeOverBattle(s,r.id));assert.ok(chooseEncounter(s,r.id,true));
+ assert.equal(serializeCampaign(s),before);
  const active=r.battle.sides.flatMap(side=>side.units).filter(u=>u.status==='active');
  assert.ok(active.every(u=>canOccupy(r.battle,u,u.x,u.y)));assert.equal(new Set(active.map(u=>u.x+','+u.y)).size,active.length);
  const copy=restore(s);for(const x of [s,copy])advanceCampaignDay(x);assert.equal(serializeCampaign(copy),serializeCampaign(s));

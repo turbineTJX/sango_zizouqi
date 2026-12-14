@@ -1,3 +1,4 @@
+import {rosterSummary} from './roster-view.mjs';
 import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
 import {scoutAssignment} from './scouting-state.mjs';
 import {abilityButton} from './ability-reference.mjs';
@@ -8,6 +9,7 @@ import {siegeDefenseCandidates} from './siege-defense.mjs';
 import {relationshipInfo} from './relationships.mjs';
 import {sortRows,sortHeader,sortButton} from './list-sort.mjs';
 import {officerRecommendation,compareRecommendations} from './officer-recommendation.mjs';
+import {withPlanningQueries} from './planning-queries.mjs';
 import {domesticDirectionTraitCatalog} from './officer-traits.mjs';
 import {missionStatus} from './officer-missions.mjs';
 import {isTransport,remainingPersonnelDays} from './personnel-movement.mjs';
@@ -88,7 +90,7 @@ export function officerWorkMarkup(s,id){
 export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const military=['draft','expedition','defense'].includes(pick.task),main=military&&pick.single,appointment=['domestic','governor'].includes(pick.task),transfer=pick.task==='transfer';
  const keys=pick.task==='domestic'?[DIRECTION_STATS[pick.direction]]:pick.task==='governor'?['politics']:transfer?OFFICER_STATS.map(([key])=>key):military?['leadership','force','intellect']:[],labels=Object.fromEntries(OFFICER_STATS);
- const source=adapter.rows||campaignOfficers(s),chosen=source.filter(r=>pick.selected.includes(r.unit.id)),multi=!pick.single&&['draft','domestic','expedition','defense'].includes(pick.task);
+ const source=adapter.rows||adapter.roster||campaignOfficers(s),chosen=source.filter(r=>pick.selected.includes(r.unit.id)),multi=!pick.single&&['draft','domestic','expedition','defense'].includes(pick.task);
  const traits=pick.task==='domestic'?domesticDirectionTraitCatalog(Object.values(ACTIONS).filter(d=>d.direction===pick.direction)):appointment?[...new Map(source.filter(r=>r.location===pick.city||r.unit.mission?.homeCity===pick.city).flatMap(r=>officerRecommendation(s,r.unit,pick).traits).map(t=>[t.id,t])).values()]:[];
  const direction=ui.personnel?.direction||'desc',scope=adapter.sortScope||'personnel',context=!adapter.rows,located=context&&(appointment||transfer),showTroops=military&&!main;
  const staffing=pick.task==='domestic'?domesticStaffing(s,pick.city,pick.direction,{replacing:pick.selected}):null;
@@ -104,21 +106,26 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const columns=2+keys.length+(main?2:0)+Number(showTroops)+Number(located)+(context?2:0)+Number(!appointment)+traits.length;
  return `<section class="task-personnel"><div class="task-personnel-heading"><div><small>${esc(adapter.title||s.cities?.find(c=>c.id===pick.city)?.name)}</small></div>${count}</div>
  <div class="task-personnel-tools"><label>查找武将<input type="search" ${adapter.queryAttribute||'data-personnel-filter'}="query" value="${esc(ui.personnel?.query||'')}" placeholder="姓名 / 字"></label>${sortButton(scope,'recommended','任务推荐',sort,direction)}</div>
- <div class="task-selected selection-lineup"><b>${multi?'已选':'人选'}</b><p>${chosen.map(r=>esc(r.unit.name)).join('、')||'尚未选定'}</p></div><div class="task-personnel-layout"><div class="task-candidate-list" aria-label="本任务候选武将"><table class="personnel-table"><thead><tr>${heads}</tr></thead><tbody>${cells||`<tr><td colspan="${columns}">没有符合条件的武将。</td></tr>`}</tbody></table></div></div></section>`;
+ <div class="task-selected selection-lineup"><b>${multi?'已选':'人选'}</b>${chosen.length?rosterSummary(chosen.map(r=>r.unit.name)):'<p>尚未选定</p>'}</div><div class="task-personnel-layout"><div class="task-candidate-list" aria-label="本任务候选武将"><table class="personnel-table"><thead><tr>${heads}</tr></thead><tbody>${cells||`<tr><td colspan="${columns}">没有符合条件的武将。</td></tr>`}</tbody></table></div></div></section>`;
 }
 
 export function cityRosterMarkup(s,ui,cityId){
  return campaignRosterMarkup(s,ui,null,{cityId});
 }
-export function campaignRosterMarkup(s,ui,pick=null,scope=null){
- const all=campaignOfficers(s).filter(r=>!scope||r.location===scope.cityId),filter=scope?{...ui.personnel,city:scope.cityId}:ui.personnel||{};
+export function campaignRosterMarkup(s,ui,pick=null,scope=null,roster=campaignOfficers(s)){
+ const all=scope?roster.filter(r=>r.location===scope.cityId):roster,filter=scope?{...ui.personnel,city:scope.cityId}:ui.personnel||{};
  const dutyFilter=filter.status==='待命'?'空闲':filter.status;
  let rows=all.filter(r=>(!filter.city||r.location===filter.city||pick&&r.unit.mission?.homeCity===filter.city)&&(!dutyFilter||(dutyFilter==='空闲'?r.availableIdle:dutyFilter==='随军'?!!r.army:dutyFilter==='内政'?r.appointments.some(x=>x.endsWith('负责人')&&x!=='侦察负责人'):r.duty.includes(dutyFilter)))&&(!filter.query||[r.unit.name,r.unit.courtesy,...(OFFICER_BY_ID[r.unit.id]?.aliases||[])].some(n=>n?.includes(filter.query.trim()))));
  const sort=filter.sort==='recommended'&&!pick?'politics':filter.sort==='status'?'duty':filter.sort||(pick?'recommended':'politics'),direction=filter.direction||'desc';
- const recommendations=new Map(pick?rows.map(r=>[r.unit.id,officerRecommendation(s,r.unit,pick)]):[]);
+ const recommend=()=>new Map(rows.map(r=>[r.unit.id,officerRecommendation(s,r.unit,pick)]));
+ const recommendations=pick?.task==='domestic'?withPlanningQueries(s,recommend):pick?recommend():new Map();
  const value=(r,key)=>key==='recommended'?recommendations.get(r.unit.id)?.score:key==='traits'?recommendations.get(r.unit.id)?.traits.length:key==='loyalty'?s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85:['place','duty'].includes(key)?r[key]:r.unit[key]??OFFICER_BY_ID[r.unit.id]?.[key];
  rows=sort==='recommended'&&pick?[...rows].sort((a,b)=>compareRecommendations({unit:a.unit,recommendation:recommendations.get(a.unit.id)},{unit:b.unit,recommendation:recommendations.get(b.unit.id)})*(direction==='asc'?-1:1)):sortRows(rows,sort,direction,value);
- if(pick){rows.sort((a,b)=>Number(!!pickerReason(s,a,pick))-Number(!!pickerReason(s,b,pick)));return taskPickerMarkup(s,ui,pick,rows,recommendations,sort);}
+ if(pick){
+  const reasons=new Map(rows.map(r=>[r,pickerReason(s,r,pick)])),reason=row=>reasons.get(row);
+  rows.sort((a,b)=>Number(!!reason(a))-Number(!!reason(b)));
+  return taskPickerMarkup(s,ui,pick,rows,recommendations,sort,{roster,reason});
+ }
  const idle=all.filter(r=>r.availableIdle).length;
  return `<div class="personnel-summary"><b>${scope?esc(s.cities.find(c=>c.id===scope.cityId)?.name)+' · 武将 ':'麾下武将 '}${all.length} 人</b><span>空闲 ${idle} · 任职或任务中 ${all.length-idle}</span></div>
  <div class="personnel-toolbar"><label>姓名<input type="search" data-personnel-filter="query" value="${esc(filter.query||'')}" placeholder="姓名 / 字"></label>${scope?'':`<label>所在据点<select data-personnel-filter="city"><option value="">全部据点（含途中）</option>${s.cities.filter(c=>c.owner===playerFaction(s)||all.some(r=>r.location===c.id)).map(c=>`<option value="${c.id}" ${filter.city===c.id?'selected':''}>${c.name} · ${all.filter(r=>r.location===c.id).length}人</option>`).join('')}</select></label>`}<label>任职<select data-personnel-filter="status"><option value="">全部任职</option>${['空闲','内政','太守','侦察','外交','随军','军团长','军师','调任','运输','返城','撤离','待执行命令','待出征'].map(x=>`<option ${dutyFilter===x?'selected':''}>${x}</option>`).join('')}</select></label></div>

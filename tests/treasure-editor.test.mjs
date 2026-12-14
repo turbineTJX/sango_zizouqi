@@ -21,7 +21,7 @@ test('treasure editor rejects malformed catalogues and unsupported powers withou
  await editor.importFile({size:1,async text(){return '{bad';}});assert.equal(editor.draft.treasures.skyHalberd.name,'本机画戟');
 });
 test('treasure editor saves, switches effects, imports atomically and supports undo and reset',async()=>{
- let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';e.change('kind','bond');e.change('effect','bondGuard');assert.equal(e.draft.treasures.skyHalberd.bondId,'bondGuard');assert.equal(e.draft.treasures.skyHalberd.status,undefined);
+ let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';e.change('kind','bond');e.change('effect','bondArmor');assert.equal(e.draft.treasures.skyHalberd.bondId,'bondArmor');assert.equal(e.draft.treasures.skyHalberd.status,undefined);
  e.change('kind','entry');e.change('effect','regrowth');assert.equal(e.draft.treasures.skyHalberd.totalCap,600);e.change('steps',3);e.change('effect','valor');assert.equal(e.draft.treasures.skyHalberd.cap,undefined);await e.save();assert.deepEqual(stored,e.pack);assert.equal(e.saved,true);
  await e.action('reset',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);await e.action('undo',{},null);assert.equal(e.saved,true);await e.action('redo',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);
  await e.importFile({size:100,async text(){return JSON.stringify(custom());}});assert.equal(e.draft.treasures.skyHalberd.name,'试制画戟');assert.notDeepEqual(e.draft,e.pack);

@@ -9,7 +9,11 @@ import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campa
 import {scoutCandidates,scoutTargets,scoutRoute} from '../scouting.mjs';
 import {cityVisible,visionSources} from '../strategic-vision.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const s=newCampaign(203,'guandu-200'),city=s.cities.find(c=>c.id==='town-8'),officers=scoutCandidates(s,city.id,'cao',{reassign:true}),officer=scoutCandidates(s,city.id)[0],target=s.cities.find(c=>c.id==='town-5'),via='town-57',unknown=s.cities.find(c=>c.owner!=='cao'&&!cityVisible(s,c.id)&&!scoutTargets(s,city.id).some(n=>n.id===c.id)),out='outputs/scouting-route-ui',port='4235';
+const s=newCampaign(203,'guandu-200'),city=s.cities.find(c=>c.id==='town-8'),officers=scoutCandidates(s,city.id,'cao',{reassign:true}),officer=scoutCandidates(s,city.id)[0],target=s.cities.find(c=>c.id==='town-5'),via='town-57',out='outputs/scouting-route-ui',port='4235';
+// The renderer detaches distant cities. Use an unseen neighbour outside the
+// legal road network and inspect its public model at settlement zoom.
+const unknown=s.cities.find(c=>c.id==='town-4');
+assert.ok(unknown.owner!=='cao'&&!cityVisible(s,unknown.id)&&!scoutTargets(s,city.id).some(n=>n.id===unknown.id));
 assert.ok(scoutRoute(s,city.id,target.id,[via]),'drag fixture must use a legal route in the current road network');
 mkdirSync(out,{recursive:true});validateCampaign(JSON.parse(serializeCampaign(s)));
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'off'},windowsHide:true,stdio:'pipe'});let browser,page;const errors=[];
@@ -22,9 +26,12 @@ try{
  await page.locator('[data-map-view="national"]').click();await page.screenshot({path:out+'/national.png',animations:'disabled'});
  const expectedRegions=visionSources(s).flatMap(v=>v.regions||[]).map(r=>r.id).sort();
  assert.deepEqual((await page.locator('[data-vision-region]').evaluateAll(nodes=>nodes.map(n=>n.dataset.visionRegion))).sort(),expectedRegions);
+ await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption(unknown.id);
  const unknownNode=page.locator(`.national-world [data-city="${unknown.id}"]`);
- assert.equal(await unknownNode.locator('.city-location-model .town-foundation').count(),1);
+ await unknownNode.waitFor({state:'attached'});
+ assert.equal(await unknownNode.locator('.city-location-model :is(.town-foundation,[data-city-public-model])').count(),1);
  assert.equal(await unknownNode.locator('[data-city-model],[data-map-building],[data-city-scene]').count(),0);
+ await page.locator('[data-action="map-object-close"]').click();
  console.log('CHECK initial map and fog');
  const before=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  await page.locator('.world-toolbar [data-action="campaign-info"]').click();await page.locator('[data-action="info-menu-scope"][data-scope="all"]').click();await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();await page.locator(`[data-action="campaign-info-detail"][data-id="${unknown.id}"]`).first().click();await page.locator('.modal-body .info-section:visible').first().waitFor();assert.match(await page.locator('.modal-body').innerText(),/尚未侦察/);assert.doesNotMatch(await page.locator('.modal-body').innerText(),new RegExp(String(unknown.grain)));assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),before);

@@ -116,6 +116,16 @@
 #overlay-root .management-window:has(.domestic-ledger) {width:780px}
 #overlay-root .management-window .domestic-ledger {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:22px}
 #overlay-root .management-window :is(.domestic-governance,.domestic-work-overview) {min-width:0;max-width:100%}
+#overlay-root .management-window .focus-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#overlay-root .management-window .focus-heading h3 {margin:0}
+#overlay-root .management-window .focus-heading input {width:min(38%,160px);min-width:0}
+#overlay-root .management-window .focus-guide {margin:5px 0 10px;line-height:1.5;color:var(--ui-text)}
+#overlay-root .management-window .domestic-ledger .domestic-governance .personnel-table-wrap {overflow:auto;max-height:clamp(150px,40dvh,420px)}
+#overlay-root .management-window .domestic-ledger .domestic-governance .personnel-table {min-width:max-content;width:100%}
+#overlay-root .management-window .domestic-governance [data-city-focus] {min-width:7em;width:auto}
+#overlay-root .management-window .domestic-governance [data-focus-city-name][hidden] {display:none}
+#overlay-root .management-window .domestic-governance [data-city-focus]:not(:has([value="manual"]:checked)) {color:var(--ui-hot-gold)}
+#overlay-root .management-window .domestic-slot-work [data-action="domestic-keep"] {white-space:nowrap}
 #overlay-root .management-window .domestic-proposals {margin:0;padding:0;border:0;border-radius:0;background:transparent}
 #overlay-root .management-window .domestic-proposals:not(:has(.domestic-proposal)) {padding:0 0 16px;border-bottom:1px solid #b59b70;gap:12px}
 #overlay-root .management-window .domestic-proposals>header h3 {color:#59442c;font-size:15px;font-weight:600}
@@ -167,6 +177,10 @@
  #overlay-root .management-window:has(.domestic-ledger) :is(.modal-header,.detail-source-header) {padding:4px 12px;min-height:40px}
  #overlay-root .management-window:has(.domestic-ledger) :is(.modal-body,.detail-source-body) {padding:8px 12px}
  #overlay-root .management-window .domestic-ledger {grid-template-columns:210px minmax(0,1fr);align-items:start}
+ #overlay-root .management-window .domestic-ledger>.domestic-governance {grid-column:1/-1}
+ #overlay-root .management-window .domestic-ledger>.domestic-proposals:not(:has(.domestic-proposal)) {grid-column:1/-1;display:flex}
+ #overlay-root .management-window .domestic-ledger>.domestic-work-overview {grid-column:1/-1}
+ #overlay-root .management-window .domestic-ledger>.priority-ledger {grid-column:1/-1}
  #overlay-root .management-window .domestic-ledger>.domestic-proposals {max-height:calc(100dvh - 88px);overflow:auto;display:block;padding:0;border:0}
  #overlay-root .management-window .domestic-ledger>.domestic-proposals>.approval-policy {margin:10px 0;display:flex;flex-wrap:wrap;gap:8px}
  #overlay-root .management-window .priority-ledger>header {margin-bottom:2px}

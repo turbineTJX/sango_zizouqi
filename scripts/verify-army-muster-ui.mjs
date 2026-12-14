@@ -9,7 +9,7 @@ import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {highestAptitudeTroop,battleTroopTypes} from '../troop-choice.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4223'},stdio:'pipe',windowsHide:true});
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4569'},stdio:'pipe',windowsHide:true});
 const output='outputs/army-muster/ui';mkdirSync(output,{recursive:true});let browser,page;
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
@@ -19,14 +19,14 @@ try{
  draft.ownTroopBudget=33000;draft.ownTeam=ids.map(id=>({id,type:highestAptitudeTroop(OFFICER_BY_ID[id],battleTroopTypes(draft.terrain)),troops:3000,level:10}));
  draft.reinforcements=[{name:'后援',side:0,tick:24,team:[{id:'liao',type:'cavalry',troops:1000,level:10}]}];validateCustomBattle(draft);
  await page.addInitScript(d=>{if(!sessionStorage.getItem('muster-fixture')){localStorage.setItem('sango-custom-draft-v46',JSON.stringify(d));sessionStorage.setItem('muster-fixture','1');}},draft);
- await page.goto('http://127.0.0.1:4223/');await action('campaign-lobby').click();
+ await page.goto('http://127.0.0.1:4569/');await action('campaign-lobby').click();
  const own=()=>page.locator('[data-action="scenario-setup-open"][data-team="ownTeam"]:not([data-reinforcement])');
  const number=id=>page.locator(`[data-scenario-troops="${id}"]`),row=id=>page.locator(`[data-muster-unit="${id}"]`),settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  await own().click();assert.equal(await page.locator('.unit-muster-row').count(),10);
  assert.equal(await number('cao').getAttribute('type'),'number');assert.equal(await number('cao').getAttribute('max'),'5000');
  await number('cao').fill('2345');await number('cao').press('Tab');await settle();
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'troop-min');assert.equal(await number('cao').inputValue(),'2345');
- assert.match(await page.locator('[data-scenario-budget]').innerText(),/可用 2,655 人/);
+ assert.equal(await page.locator('[data-scenario-budget] strong').last().innerText(),'2,655');
  await page.locator('[data-scenario-type="cao"]').focus();await page.locator('[data-scenario-type="cao"]').selectOption('archer');await settle();
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.scenarioType),'cao');
  await number('cao').fill('5500');await number('cao').press('Enter');await settle();assert.equal(await number('cao').inputValue(),'5500');assert.ok(await action('scenario-setup-next').isDisabled());
@@ -49,9 +49,14 @@ try{
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('sango-custom-draft-v46')));assert.equal(saved.ownTeam[0].troops,2345);validateCustomBattle(saved);
  // Ordinary city units use the same roster, draft isolation and final allocation.
  const campaign=newCampaign(33,'guandu-200'),city=campaign.cities.find(c=>c.id==='xuchang'),unit=city.units[0],save=serializeCampaign(campaign);
- await importSaveFixture(page,save);await page.goto('http://127.0.0.1:4223/#strategy');await page.reload();
+ await action('lobby').first().click();await importSaveFixture(page,save);await page.goto('http://127.0.0.1:4569/#strategy');await page.reload();
  const cityBefore=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),digest=value=>createHash('sha256').update(value).digest('hex');
- const openCity=async()=>{await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();await page.locator('[data-action="map-quick-manage"][data-id="xuchang"]').click();await page.locator('.city-command-hub [data-task="draft"]').click();};
+ const openCity=async()=>{
+  if(!await page.locator('#national-city-search').isVisible())await page.locator('.map-search summary').click();
+  await page.locator('#national-city-search').selectOption('xuchang');
+  await page.locator('[data-action="map-city-commands"][data-group="military"]').click();
+  await page.locator('.city-command-grid [data-task="draft"]').click();
+ };
  await openCity();const cityNumber=()=>page.locator(`[data-command-troops="${unit.id}"]`);await cityNumber().fill('1000');await cityNumber().press('Enter');await settle();
  await page.locator(`[data-muster-unit="${unit.id}"] .unit-muster-name`).click();await page.locator('#modal-panel-root [data-action="close"]').first().click();assert.equal(await cityNumber().inputValue(),'1000');
  await page.locator('#modal-panel-root [data-action="close"]').first().click();assert.equal(digest(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))),digest(cityBefore));

@@ -34,7 +34,7 @@ try{
  for(const [id,m] of Object.entries(BATTLE_MAPS)){
   await selector.selectOption(id);
   assert.equal(await page.locator('[data-custom-option="terrain"]').inputValue(),m.terrain);
-  assert.match(await page.locator('.battle-map-preview').innerText(),new RegExp(m.name));
+  assert.equal(await page.locator('.battle-map-preview b').innerText(),m.name.replace(' · ',' '));
   assert.equal(await page.locator('.battle-map-preview [data-map-terrain]').count(),112);
  }
  await selector.selectOption('hill-pass');
@@ -56,7 +56,7 @@ try{
   validateSave(state);
   await importSaveFixture(page,state);await page.locator('#battle-board').waitFor();
   assert.equal(await page.locator('#battle-board [data-map-terrain]').count(),112);
-  assert.match(await page.locator('.battlefield-name').innerText(),new RegExp(BATTLE_MAPS[id].name));
+  assert.equal(await page.locator('.battlefield-name').innerText(),BATTLE_MAPS[id].name.replace(' · ',' '));
   await page.waitForFunction(id=>window.battleMapArtSnapshot?.mapId===id,id);
   await page.screenshot({path:out+'/'+id+'.png'});
  }

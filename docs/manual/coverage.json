@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 112,
   "chapters": 14,
-  "screenshots": 215,
-  "referenceHash": "db417cdd296aac63af0e44d2f38573c0e1b56ad10cea93f5b9e96c6a5c1d952f",
+  "screenshots": 225,
+  "referenceHash": "9b0c39bb66fc9c9fd2994b04b05112a892b013a5a8119a0f3bcba61f5ec37a45",
   "items": [
     {
       "id": "action-85",
@@ -11,12 +11,14 @@
       "screenshots": [
         "lobby",
         "scenarios",
-        "faction"
+        "faction",
+        "opening-cities",
+        "opening-officers"
       ]
     },
     {
       "id": "action-86",
-      "name": "全 AI 观察",
+      "name": "观战",
       "screenshots": [
         "scenarios",
         "observer-faction",
@@ -125,7 +127,8 @@
       "id": "action-2",
       "name": "查找空闲人员",
       "screenshots": [
-        "city-directory"
+        "city-directory",
+        "city-idle-officers"
       ]
     },
     {
@@ -242,7 +245,9 @@
       "id": "action-14",
       "name": "补齐全势力委任",
       "screenshots": [
-        "affairs"
+        "affairs-focus",
+        "affairs",
+        "affairs-pin"
       ]
     },
     {
@@ -315,7 +320,9 @@
       "id": "action-22",
       "name": "调整侦察路线",
       "screenshots": [
-        "scout-route"
+        "scout-detours",
+        "scout-via",
+        "scout-landscape"
       ]
     },
     {
@@ -590,6 +597,7 @@
       "screenshots": [
         "diplomacy-proposal",
         "diplomacy-terms",
+        "diplomacy-waiting",
         "diplomacy-approved"
       ]
     },
@@ -849,7 +857,7 @@
     },
     {
       "id": "action-83",
-      "name": "核阅战果",
+      "name": "查看战果",
       "screenshots": [
         "battle-report",
         "standalone-report"
@@ -867,6 +875,8 @@
       "name": "进行",
       "screenshots": [
         "map",
+        "map-running",
+        "map-watch",
         "harvest"
       ]
     },

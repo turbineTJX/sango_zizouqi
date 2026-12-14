@@ -2,10 +2,11 @@
 // while hit shapes, worksite animations, labels and portraits stay live.
 // Keys contain only the already projected, legally visible model and season.
 import {TOWN_FRAME} from './town-art.mjs';
+import {settingFrame} from './town-setting.mjs';
 const ns='http://www.w3.org/2000/svg',cache=new Map(),resources=new Map(),inflight=new Map();
 export const MAP_SPRITE_BUDGET=64*1024*1024;
 let bytes=0;
-const dynamic='.city-officers,.city-site-labels,.city-scaffold,.town-activity';
+const dynamic='.city-officers,.city-site-labels,.city-scaffold,.town-activity,.town-life';
 const retain=dynamic+',.map-building-hit,.city-district-hit,title';
 const idle=callback=>globalThis.requestIdleCallback?requestIdleCallback(callback):setTimeout(callback,0);
 const cancelIdle=id=>globalThis.cancelIdleCallback?cancelIdleCallback(id):clearTimeout(id);
@@ -43,7 +44,7 @@ export function prepareMapSprites(svg){
   if(!state.sprite){
    const overlay=thin(state.node);state.original=[...state.node.childNodes];
    const sprite=state.sprite=document.createElementNS(ns,'image');
-   for(const [key,value]of Object.entries({...bounds,'pointer-events':'none','data-map-sprite':''}))sprite.setAttribute(key,value);
+   for(const [key,value]of Object.entries({...state.bounds,'pointer-events':'none','data-map-sprite':''}))sprite.setAttribute(key,value);
    state.node.replaceChildren(sprite,...overlay.childNodes);state.onChange?.();
   }
   state.sprite.setAttribute('href',entry.url);state.sprite.dataset.resolution=entry.size;
@@ -68,7 +69,7 @@ export function prepareMapSprites(svg){
    if(!id){id='sprite-resource-'+definitions.size;definitions.set(idKey,id);const d=document.createElementNS(ns,'image');d.id=id;d.setAttribute('href',resolved.get(href));['width','height','preserveAspectRatio'].forEach((k,i)=>{if(geometry[i]!==null)d.setAttribute(k,geometry[i]);});defs.append(d);}
    const use=document.createElementNS(ns,'use');for(const a of image.attributes)if(a.name!=='href')use.setAttribute(a.name,a.value);use.setAttribute('href','#'+id);image.replaceWith(use);
   }
-  const height=Math.ceil(size*bounds.height/bounds.width),source=new Image();
+  const {bounds}=state,height=Math.ceil(size*bounds.height/bounds.width),source=new Image();
   source.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="${ns}" class="strategy-world national-world" width="${size}" height="${height}" viewBox="${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}"><style>${css}</style>${new XMLSerializer().serializeToString(copy)}</svg>`);
   await source.decode();if(!await quiet())return;
   const canvas=document.createElement('canvas');canvas.width=size;canvas.height=height;canvas.getContext('2d').drawImage(source,0,0,size,height);
@@ -103,7 +104,8 @@ export function prepareMapSprites(svg){
    const copy=node.cloneNode(true);copy.removeAttribute('transform');copy.removeAttribute('style');copy.style.cssText='opacity:1!important;filter:none!important;display:inline!important';
    const art=copy.cloneNode(true);art.querySelectorAll(dynamic+',title,.map-building-hit,.city-district-hit').forEach(n=>n.remove());
    for(const element of [art,...art.querySelectorAll('*')])for(const attribute of [...element.attributes])if(attribute.name.startsWith('data-')||['aria-label','role','tabindex'].includes(attribute.name))element.removeAttribute(attribute.name);
-   states.set(node,{node,key:key+'|'+art.innerHTML,copy,art,onChange,entry:null,original:null,sprite:null,wanted:null,priority:0,distance:0});
+   const setting=art.querySelector('.town-setting');
+   states.set(node,{node,key:key+'|'+art.innerHTML,copy,art,onChange,bounds:setting?settingFrame(setting.classList.contains('town-pass')?'gate':'port'):bounds,entry:null,original:null,sprite:null,wanted:null,priority:0,distance:0});
   },
   update(view,scale,active){
    moving=active;if(moving&&scheduled){cancelIdle(scheduled);scheduled=0;}
@@ -115,7 +117,7 @@ export function prepareMapSprites(svg){
     if(!visible){queue.delete(state);release(state);continue;}
     const modelScale=state.node.classList.contains('map-city-model')?+(state.node.getAttribute('transform')?.match(/scale\(([^)]+)\)/)?.[1]||1):+(parent.querySelector('.map-city-model')?.getAttribute('transform')?.match(/scale\(([^)]+)\)/)?.[1]||1);
     state.priority=Number(parent.classList.contains('selected'));state.distance=Math.hypot(x-view.x-view.width/2,y-view.y-view.height/2);
-    const size=Math.max(state.priority?512:128,mapSpriteResolution(bounds.width*modelScale*scale)),key=state.key+'|'+size;state.wanted=key;
+    const size=Math.max(state.priority?512:128,mapSpriteResolution(state.bounds.width*modelScale*scale)),key=state.key+'|'+size;state.wanted=key;
     const entry=cache.get(key);if(entry){if(!moving)attach(state,entry);queue.delete(state);}else if(!moving)queue.set(state,{size,key});
    }
    const jobs=[...queue].sort(([a],[b])=>b.priority-a.priority||a.distance-b.distance);queue.clear();for(const [state,job]of jobs)queue.set(state,job);

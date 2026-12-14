@@ -28,9 +28,9 @@ export function validateTreasureCatalog(input){
 }
 export function changeTreasureEffect(d,kind,effect,steps=4){
  const next={name:d.name,category:d.category,kind};
- if(kind==='bond')return {...next,bondId:effect,bonus:1,description:'已获得的'+BOND_DESIGNS[effect].name+'羁绊贡献增加1点，单项最多3点、个人合计最多6点；第二档至少3名、最高档至少6名真实在场持有者。'};
+ if(kind==='bond')return {...next,bondId:effect,bonus:1,description:'已获得的'+BOND_DESIGNS[effect].name+'羁绊贡献增加1点，单项最多3点、个人合计最多6点；第二档至少3名、最高档至少6名持有者同时在场。'};
  const descriptions={valor:'攻击提高25%',attackHaste:'普攻间隔缩短20%',phase:'暂时无视敌方拦截，保留占位、水陆与定身限制',resolve:'免疫七种控制，不驱散已有异常',longRange:'远程普攻最大射程增加1，不改变最小射程或战法范围',shield:'护盾额度为初始兵力4%、最多400',haste:'移动力增加1',regrowth:'每回合救治初始兵力1%、最多100名已有伤兵，累计最多6%且不超过600',nexus:'谋略威力及军纪提高20%',camp:'防御提高25%',bulwark:'防御提高30%、军纪提高20%，移动力减半'};
- return {...next,status:effect,steps,description:`本队每场首次实际上场时获得${TREASURE_EFFECTS[effect]}，${descriptions[effect]}，持续${steps}回合；每场一次。`,...(effect==='shield'?{fraction:.04,cap:400}:effect==='regrowth'?{fraction:.01,cap:100,totalFraction:.06,totalCap:600}:{})};
+ return {...next,status:effect,steps,description:`本队首次上场时获得${TREASURE_EFFECTS[effect]}，${descriptions[effect]}，持续${steps}回合；每场一次。`,...(effect==='shield'?{fraction:.04,cap:400}:effect==='regrowth'?{fraction:.01,cap:100,totalFraction:.06,totalCap:600}:{})};
 }
 export const treasureCatalog=s=>s?.treasureDesigns||TREASURE_DESIGNS;
 export function installTreasureCatalog(s,input){

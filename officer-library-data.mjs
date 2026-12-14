@@ -1,4 +1,12 @@
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
+import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
+import {GENERIC_FACE_RANGES,RANDOM_OFFICER_TEMPLATES} from './data/design/random-officers.mjs';
+import {CITY_DESIGNS} from './data/design/cities.mjs';
+
+export const officerOrigins=CITY_DESIGNS.filter(c=>c.kind==='city');
+export const CUSTOM_OFFICER_LIMIT=256;
+const maxRecords=Object.keys(OFFICER_DESIGNS).length+CUSTOM_OFFICER_LIMIT;
+export const remainingOfficerSlots=rows=>CUSTOM_OFFICER_LIMIT-rows.filter(o=>customOfficerId(o.id)).length;
 
 export const OFFICER_STATS=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
 export const OFFICER_FAMILIES=[['spear','枪兵'],['halberd','戟兵'],['cavalry','骑兵'],['archer','弓兵']];
@@ -8,13 +16,23 @@ export const customOfficerId=id=>typeof id==='string'&&/^custom-[a-f0-9]{32}$/.t
 const fail=message=>{throw Error(message);};
 const integer=(value,min,max,label,nullable=false)=>{if(nullable&&value===null)return null;if(!Number.isSafeInteger(value)||value<min||value>max)fail(`${label}须为 ${min}～${max} 的整数`);return value;};
 const text=(value,max,label,required=false)=>{if(typeof value!=='string'||value.length>max||required&&!value.trim()||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value))fail(`${label}${required?'不能为空，且':''}最多 ${max} 字`);if(label!=='生平'&&/[<>"'&\r\n\t]/.test(value))fail(`${label}不能包含换行或 < > " ' &`);return value.trim();};
-export function officerEdit(source){return {id:source.id,...Object.fromEntries(OFFICER_EDIT_FIELDS.map(k=>[k,structuredClone(source[k]??(k==='biography'?'':null))]))};}
+export function officerEdit(source){
+ const result={id:source.id,...Object.fromEntries(OFFICER_EDIT_FIELDS.map(k=>[k,structuredClone(source[k]??(k==='biography'?'':null))]))};
+ if(source.randomProfile)result.randomProfile=structuredClone(source.randomProfile);
+ return result;
+}
+// Import only missing records. A second import must preserve local character edits.
+export function regionalOfficerPack(library=emptyOfficerLibrary()){
+ const existing=new Set(library.officers.map(o=>o.id));
+ const officers=Object.entries(REGIONAL_BY_ID).filter(([id])=>!existing.has(id)).map(([id,row])=>officerEdit({...row,id}));
+ return validateOfficerLibrary({...emptyOfficerLibrary(),officers});
+}
 export function newOfficerDocument(id){
  return {id,name:'新武将',courtesy:'',leadership:50,force:50,intellect:50,politics:50,charm:50,personality:2,righteousness:3,compatibility:75,sex:0,birthYear:170,deathYear:250,type:'spear',aptitudes:{spear:1,halberd:1,cavalry:1,archer:1},biography:''};
 }
 export function validateOfficerDocument(value){
  if(!value||typeof value!=='object'||Array.isArray(value)||!Object.hasOwn(OFFICER_DESIGNS,value.id)&&!customOfficerId(value.id))fail('武将编号无效');
- if(Object.keys(value).some(k=>k!=='id'&&!OFFICER_EDIT_FIELDS.includes(k)))fail('武将含有不支持的字段');
+ if(Object.keys(value).some(k=>k!=='id'&&k!=='randomProfile'&&!OFFICER_EDIT_FIELDS.includes(k)))fail('武将含有不支持的字段');
  const d={id:value.id,name:text(value.name,20,'姓名',true),courtesy:text(value.courtesy,20,'字')};
  for(const [k,label]of OFFICER_STATS)d[k]=integer(value[k],0,100,label);
  for(const [k,max,label]of [['personality',4,'性格'],['righteousness',5,'义理'],['compatibility',149,'相性'],['sex',1,'性别'],['birthYear',999,'出生年'],['deathYear',999,'死亡年']])d[k]=integer(value[k],0,max,label,true);
@@ -22,13 +40,22 @@ export function validateOfficerDocument(value){
  if(!OFFICER_FAMILIES.some(([k])=>k===value.type))fail('常用兵种无效');d.type=value.type;
  if(!value.aptitudes||Object.keys(value.aptitudes).length!==4)fail('请填写四项兵种适性');
  d.aptitudes=Object.fromEntries(OFFICER_FAMILIES.map(([k,label])=>[k,integer(value.aptitudes[k],0,3,label+'适性')]));
- text(value.biography,6000,'生平');d.biography=value.biography;return d;
+ text(value.biography,6000,'生平');d.biography=value.biography;
+ if(Object.hasOwn(value,'randomProfile')){
+  const p=value.randomProfile,range=GENERIC_FACE_RANGES[d.sex];
+  if(!customOfficerId(d.id)||REGIONAL_BY_ID[d.id]||!p||Object.keys(p).sort().join(',')!=='cityId,portrait,template'
+    ||typeof p.template!=='string'||!Object.hasOwn(RANDOM_OFFICER_TEMPLATES,p.template)||!officerOrigins.some(c=>c.id===p.cityId))fail('随机武将模板或登场地无效');
+  if(!range||!d.personality)fail('随机武将须指定性别和性格');
+  integer(p.portrait,range.first,range.first+range.count-1,'通用头像编号');
+  d.randomProfile={template:p.template,cityId:p.cityId,portrait:p.portrait};
+ }
+ return d;
 }
 export function validateOfficerLibrary(value){
- if(!value||value.format!=='sango-officer-library'||value.version!==1||!Array.isArray(value.officers)||value.officers.length>1088)fail('武将包格式或版本无效');
+ if(!value||value.format!=='sango-officer-library'||value.version!==1||!Array.isArray(value.officers)||value.officers.length>maxRecords)fail('武将包格式或版本无效');
  const officers=value.officers.map(validateOfficerDocument);
  if(new Set(officers.map(o=>o.id)).size!==officers.length)fail('武将编号重复');
- if(officers.filter(o=>customOfficerId(o.id)).length>256)fail('自建武将最多 256 人');
+ if(remainingOfficerSlots(officers)<0)fail('自建武将最多 '+CUSTOM_OFFICER_LIMIT+' 人');
  return {...emptyOfficerLibrary(),officers};
 }
 export function mergeOfficerLibrary(library,incoming){

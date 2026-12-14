@@ -67,3 +67,20 @@ test('every status produces finite animation without modifying its input',()=>{
   assert.equal(JSON.stringify(state),before);
  }
 });
+
+test('a rank shifts weight without dragging the supporting foot or moving a rooted unit',()=>{
+ const poses=[0,.2,.35,.52,.67,.8,1].map(progress=>sampleTroopPose({progress}));
+ assert.ok(poses[1].advance<0&&poses[3].advance>.12);
+ const ground=pose=>footPosition(pose.legs[1],.73+pose.bodyDrop);
+ for(const pose of poses){
+  assert.ok(Math.abs(ground(pose).y)<.001);
+  assert.ok(Math.abs(ground(pose).z+pose.advance-ground(poses[0]).z)<.001);
+ }
+ assert.ok(footPosition(poses[2].legs[0],.73+poses[2].bodyDrop).y>.04);
+ assert.equal(poses.at(-1).advance,0);
+ for(const extra of [{state:{rooted:true}},{state:{blocked:true}},{reduced:true},{moving:true},{death:.25},{family:'archer'},{kind:'support'}]){
+  assert.equal(sampleTroopPose({progress:.52,...extra}).advance,0);
+ }
+ assert.notEqual(sampleTroopPose({index:1,progress:.35}).advance,poses[2].advance);
+});
+

@@ -26,10 +26,13 @@ export function attachMapRouteEditor(root,s,{from,target,route,waypoints=[],cand
  const position=id=>locations.get(id)||mapNode(s,id);
  const points=[from,...route],layer=create('g',{class:'map-route-editor'},surface);
  const line=create('polyline',{class:'route-draft-line',points:points.map(id=>{const p=position(id);return `${p.x},${p.y}`;}).join(' ')},layer);
- const origin=new Map();
+ const origin=new Map(),clearance=new Map();
  const add=(index,p,label,pinned=false)=>{
   const h=create('g',{'data-route-handle':index,transform:`translate(${p.x} ${p.y})`,tabindex:0,role:'button','aria-label':label,class:pinned?'route-handle pinned':'route-handle'},layer);
   create('circle',{r:18,class:'route-handle-touch'},h);create('circle',{r:8,class:'route-handle-hit'},h);create('circle',{r:3,class:'route-handle-dot'},h);create('title',{},h).textContent=label;origin.set(h,p);
+  // Leave the node centres clickable even on short legs at low zoom.
+  const adjacent=Number.isInteger(index)?[from,target]:[points[Math.floor(index)],points[Math.ceil(index)]];
+  clearance.set(h,Math.min(...adjacent.map(id=>Math.hypot(position(id).x-p.x,position(id).y-p.y))));
  };
  for(let i=0;i<points.length-1;i++){
   const a=position(points[i]),b=position(points[i+1]);
@@ -39,7 +42,11 @@ export function attachMapRouteEditor(root,s,{from,target,route,waypoints=[],cand
  const sizeHandles=()=>{
   if(!svg.isConnected){resize.disconnect();changes.disconnect();bindings.abort();return;}
   const m=surface.getScreenCTM(),unit=Math.hypot(m.a,m.b)||1;
-  for(const h of origin.keys())for(const [cls,r]of [['touch',18],['hit',8],['dot',3]])h.querySelector('.route-handle-'+cls).setAttribute('r',r/unit);
+  for(const h of origin.keys()){
+   const gap=clearance.get(h)*unit;
+   h.style.display=gap<14?'none':'';
+   for(const [cls,r]of [['touch',Math.min(18,gap*.6)],['hit',8],['dot',3]])h.querySelector('.route-handle-'+cls).setAttribute('r',r/unit);
+  }
  };
  const resize=new ResizeObserver(sizeHandles),changes=new MutationObserver(sizeHandles);resize.observe(svg);changes.observe(svg,{attributes:true,attributeFilter:['viewBox']});if(surface!==svg)changes.observe(surface,{attributes:true,attributeFilter:['transform']});sizeHandles();
  let drag=null,suppressClick=false;
@@ -69,7 +76,7 @@ export function attachMapRouteEditor(root,s,{from,target,route,waypoints=[],cand
   const {handle,pointerId}=drag;cancel();
   if(handle.hasPointerCapture(pointerId))handle.releasePointerCapture(pointerId);
  },{capture:true,signal:bindings.signal});
- svg.addEventListener('click',e=>{if(suppressClick||e.target.closest('[data-route-handle]')){e.preventDefault();e.stopPropagation();}},true);
+ svg.addEventListener('click',e=>{if(suppressClick||e.target.closest('[data-route-handle]')){e.preventDefault();e.stopPropagation();}},{capture:true,signal:bindings.signal});
  layer.addEventListener('keydown',e=>{
   const h=e.target.closest('[data-route-handle]');if(!h)return;
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();e.stopPropagation();edit(Number(h.dataset.routeHandle),from);}

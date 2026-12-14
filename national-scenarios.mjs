@@ -5,6 +5,7 @@ import {NATIONAL_ROAD_DESIGNS} from './data/design/roads.mjs';
 import {ATLAS_CITY_ADDITIONS} from './data/design/atlas-cities.mjs';
 import {NATIONAL_SCENARIO_DESIGNS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS,BUILTIN_PERSONNEL_EXCLUSIONS} from './data/design/national-scenarios.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
+import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 const NATIONAL_MAP={...MAP_SOURCE,cities:CITY_DESIGNS,roads:NATIONAL_ROAD_DESIGNS};
 export const NATIONAL_MAP_COUNTS=Object.fromEntries(['city','gate','port'].map(kind=>[kind,CITY_DESIGNS.filter(c=>c.kind===kind).length]));
 import {OFFICER_CATALOG} from './officer-catalog.mjs';
@@ -15,7 +16,7 @@ import {factionHasMainCity} from './city-classification.mjs';
 
 const referenceFaction=n=>n===1?'cao':n===8?'yuan':n?`force-${n}`:'neutral';
 const referencePeople=new Map(REFERENCE_SCENARIO.people.map(p=>[p.sourceId,p]));
-export const scenarioDebutYear=u=>u.sourceKind==='common'?referencePeople.get(u.sourceId)?.debutYear??u.profileSource?.yearAvailable:u.profileSource?.yearAvailable;
+export const scenarioDebutYear=u=>u.sourceKind==='common'?referencePeople.get(u.sourceId)?.debutYear??u.profileSource?.yearAvailable:REGIONAL_BY_ID[u.id]?.from??u.profileSource?.yearAvailable;
 const personDebutYear=(spec,u)=>Math.max((u.birthYear||spec.year-16)+16,scenarioDebutYear(u)||spec.year);
 const availableYear=(spec,u)=>Math.max(spec.year,personDebutYear(spec,u));
 const extraFactions=Object.fromEntries(Object.entries(EXTRA_FACTION_DESIGNS).map(([id,{leaderName,...f}])=>{
@@ -62,7 +63,7 @@ export function registerCustomScenario(input){
  const suffix=id.split(':').at(-1),factionMap=Object.fromEntries(document.factions.map(f=>[f,'scenario-'+suffix+'-'+f]));
  const people=new Map(scenarioPeople(document).map(u=>[u.id,u]));
  for(const f of document.forces)registerRuntimeFaction(factionMap[f.id],{name:f.name,short:f.name.slice(0,1),color:f.color,leaderId:f.leaderId,leaderSourceId:people.get(f.leaderId).sourceId,capitalId:f.capitalId});
- customScenarios.set(id,freezeAudit({...structuredClone(base),id,name:document.name,year:document.year,month:document.month,day:document.day,kind:document.kind,era:document.description||'自建剧本',difficulty:'自定义',factions:document.factions.map(f=>factionMap[f]),factionMap,rosterDistribution:'reference',customDocument:document}));return id;
+ customScenarios.set(id,freezeAudit({...structuredClone(base),id,name:document.name,year:document.year,month:document.month,day:document.day,kind:document.kind,era:document.description||'自建剧本',factions:document.factions.map(f=>factionMap[f]),factionMap,rosterDistribution:'reference',customDocument:document}));return id;
 }
 export const nationalScenario=id=>NATIONAL_SCENARIOS.find(s=>s.id===id)||auditScenarios.get(id)?.spec||customScenarios.get(id);
 // Talent uses catalogue dates only in historical campaigns. No fabricated dates
@@ -71,7 +72,8 @@ export function talentScenarioEntry(id,u,cities){
  const spec=nationalScenario(id),historical=spec&&spec.kind!=='fictional';
  const year=historical?availableYear(spec,u):null;
  const earliestTurn=year===null?null:Math.max(0,(year-spec.year)*36);
- const source=referencePeople.get(u.sourceId)?.citySourceId??u.profileSource?.BelongCity,city=cities.find(c=>c.sourceId===source&&c.kind==='city');
+ const source=referencePeople.get(u.sourceId)?.citySourceId??u.profileSource?.BelongCity;
+ const city=u.randomProfile?cities.find(c=>c.id===u.randomProfile.cityId):cities.find(c=>c.sourceId===source&&c.kind==='city');
  return {autoEligible:(u.sourceKind==='common'||u.sourceKind==='custom')&&u.profileSource.description>0&&!spec?.officerExclusions?.includes(u.sourceId)&&(!spec?.auditOnly||auditScenarios.get(id).talentIds.includes(u.id)),activityCityIds:city?[city.id]:[],earliestTurn,latestTurn:earliestTurn};
 }
 const key=n=>NATIONAL_MAP.cities.find(c=>c.sourceId===n).id;
@@ -168,10 +170,13 @@ export function nationalPersonnel(id,cities){
  const serving=new Map(nationalRoster(id,cities,{includeFuture:true}).map(o=>[o.id,o]));
  return OFFICER_CATALOG.map(u=>{
   const p=u.sourceKind==='common'?referencePeople.get(u.sourceId):null,assignment=serving.get(u.id),year=spec.kind==='fictional'?spec.year:personDebutYear(spec,u);
-  const excluded=(!p&&u.sourceKind!=='custom')||p?.state===0||!(u.profileSource?.description>0)||spec.officerExclusions?.includes(u.sourceId);
+  const regional=REGIONAL_BY_ID[u.id];
+  const outsideWindow=regional&&spec.kind!=='fictional'&&Math.max(spec.year,year)>regional.through&&!u.deathYear;
+  const excluded=outsideWindow||(!p&&u.sourceKind!=='custom')||p?.state===0||!(u.profileSource?.description>0)||spec.officerExclusions?.includes(u.sourceId);
   const dead=spec.kind!=='fictional'?u.deathYear&&Math.max(spec.year,year)>u.deathYear:p?.state===9;
   const state=excluded?'excluded':dead?'dead':assignment?'serving':'free';
-  const declaredCity=assignment?.cityId||cities.find(c=>c.sourceId===p?.citySourceId)?.id;
+  const declaredCity=assignment?.cityId||u.randomProfile?.cityId||(regional?cities.find(c=>c.name===regional.places[0]):cities.find(c=>c.sourceId===p?.citySourceId))?.id;
+  if(regional&&!declaredCity)throw Error('地方人物缺少活动城市：'+u.name);
   if(!excluded&&!dead&&u.sourceKind==='common'&&!declaredCity)throw Error('剧本人物缺少声明驻地：'+u.name);
   const cityId=declaredCity||cities.find(c=>c.id===spec.capital)?.id||cities[0].id;
   const debutDate={year,month:1,day:1};

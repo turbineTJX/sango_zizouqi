@@ -13,7 +13,10 @@ const largeCity=`<ellipse class="overview-shadow" cy="8" rx="16" ry="4"/>
  <path class="overview-roof" d="M-17-7L-13-10-8-7ZM8-7L13-10 17-7Z"/>
  <path class="overview-opening" d="M-2 10V6Q0 2 2 6V10Z"/>
  <path class="overview-detail" d="M-11 1V3M-7 3V5M7 3V5M11 1V3"/>
- <path class="overview-flagpole" d="M12-10V-17"/><path class="overview-faction" d="M12-17H18L16-14H12Z"/>`;
+ <path d="M-12 0L0 5 13 0M-15-7L-12-6-9-7M9-7L13-6 16-7" fill="none" stroke="#f3d693" stroke-width=".8"/>
+ <path d="M-4 1V-5H4V1" fill="#85432a" stroke="#462c20"/><path d="M-2-4V0M0-4V0M2-4V0" stroke="#f9ce78" stroke-width=".8"/>
+ <path d="M-7-1Q-2-2 0-4Q2-2 7-1L5 1H-5Z" fill="#263f3d" stroke="#dcbc7a" stroke-width=".6"/>
+ <path class="overview-flagpole" d="M10-9V-18"/><path class="overview-faction" d="M10-18Q14-19 18-17L16-15 18-12Q14-14 10-13Z"/>`;
 const settlement=`<ellipse class="overview-shadow" cy="6" rx="12" ry="3"/>
  <path class="overview-base" d="M-12 2L0-3 12 2 0 8Z"/>
  <path class="overview-wall" d="M-10 2V-4H-3V5M-2 3V-6H6V5M5 5V-1H11V6"/>

@@ -1,0 +1,214 @@
+import {townBuildingWidth,TOWN_ASPECT,townBasis} from './town-geometry.mjs';
+
+// Model space uses the same foreshortened ground coordinates as townLayout.
+// Height is independent of both ground axes. +Y points towards the viewer.
+const aspect=TOWN_ASPECT,rad=Math.PI/180;
+const groups=new Set(['@','*','+','!']);
+const shapes=new Set(['box','roof','pin','rock','tree','wall','arch','sail','hull','yard']);
+export function validateMapModels(data){
+ const check=ok=>{if(!ok)throw Error('Invalid strategic 3D model library');};
+ check(data?.version===1&&data.materials&&data.parts&&Object.keys(data.parts).length<=160);
+ for(const [name,[rgb,type]] of Object.entries(data.materials)){
+  check(/^[a-zA-Z]+$/.test(name)&&/^[0-9a-f]{6}$/i.test(rgb)&&Number.isInteger(type)&&type>=0&&type<=9);
+ }
+ const sizes=new Map(),stack=new Set();
+ function verify(key){
+  if(sizes.has(key))return sizes.get(key);
+  const items=data.parts[key];
+  check(Object.hasOwn(data.parts,key)&&Array.isArray(items)&&items.length&&items.length<=128&&!stack.has(key)&&stack.size<12);
+  stack.add(key);let count=0;
+  for(const row of items){
+   check(Array.isArray(row)&&row.length>=6&&row.length<=11&&row.slice(2).every(n=>Number.isFinite(n)&&Math.abs(n)<=1000));
+   const [op,ref,,,,scale,,repeat]=row;
+   if(groups.has(op)){
+    check(scale>0&&scale<=8);
+    if(op==='*')check(row.length>=10&&Number.isInteger(repeat)&&repeat>=1&&repeat<=48);
+    count+=verify(ref)*(op==='*'?repeat:1);
+   }else{
+    check(shapes.has(op)&&Object.hasOwn(data.materials,ref)&&row.length>=8&&row[7]>0);
+    if(op==='wall')check(row[8]>0&&Math.hypot(row[5]-row[2],row[6]-row[3])>0);
+    else check(row[5]>0&&row[6]>0);
+    count++;
+   }
+   check(count<=2200);
+  }
+  stack.delete(key);sizes.set(key,count);return count;
+ }
+ for(const key of [...Object.keys(data.parts),'large','small','gate','port','prefecture','works','annex','rubble','hall','commerce','farm','granary','workshop','barracks','clinic','drill','walls','arrowTower','musicStage','aidCamp'])verify(key);
+ for(const key of ['stone','cap','beam','trim','gold','tile','char','pine'])check(Object.hasOwn(data.materials,key));
+ return data;
+}
+const transform=(base,x,y,z,size=1,angle=0)=>{
+ const a=angle*rad,c=size*Math.cos(a),s=size*Math.sin(a);
+ return (u,v,h)=>base(x+c*u-s*v/aspect,y+s*u*aspect+c*v,z+size*h);
+};
+const tint=(color,k)=>[color[0]*k,color[1]*k,color[2]*k,color[3]];
+const hash=n=>{const t=Math.sin(n*78.233+12.9898)*43758.5453;return t-Math.floor(t);};
+const pigments=new WeakMap();
+function palette(library){
+ if(!pigments.has(library))pigments.set(library,Object.fromEntries(Object.entries(library.materials).map(([name,[rgb,m]])=>[name,[0,2,4].map(k=>parseInt(rgb.slice(k,k+2),16)/255).concat(m)])));
+ return pigments.get(library);
+}
+
+// Flatten a bounded hierarchy once per LOD and saved appearance. Faces use
+// independent normals to retain cut stone edges and the folds of a tiled roof.
+export function settlementMesh(library,model,lod=2,season='summer'){
+ const colors=palette(library),{layout}=model,flip=layout.flip?-1:1;
+ const {a,b,c,d}=townBasis(layout.angle||0);
+ const root=(x,y,z)=>[a*x+c*y,b*x+d*y,z],foundation=(x,y,z)=>root(x*flip,y,z);
+ const vertices=[],indices=[],parts=library.parts;
+ const kind=model.kind==='junction'?'prefecture':layout.kind;
+ let weather=1,mirrored=flip,serial=0;
+ function face(color,a,b,c,d){
+  let x=b[0]-a[0],y=(b[1]-a[1])/aspect,z=b[2]-a[2];
+  const u=c[0]-a[0],v=(c[1]-a[1])/aspect,w=c[2]-a[2];
+  let nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
+  const len=Math.hypot(nx,ny,nz);
+  if(len<1e-6)return;
+  const inv=mirrored/len;nx*=inv;ny*=inv;nz*=inv;
+  const light=.64+.46*Math.max(0,-.53*nx+.32*ny+.78*nz)+.09*nz;
+  const k=weather*light,offset=vertices.length/7;
+  if(offset>600000)throw Error('Strategic mesh exceeds vertex budget');
+  for(const p of d?[a,b,c,d]:[a,b,c])vertices.push(...p,color[0]*k,color[1]*k,color[2]*k,color[3]);
+  indices.push(offset,offset+1,offset+2);
+  if(d)indices.push(offset,offset+2,offset+3);
+ }
+ function skirt(color,a,b){
+  for(let i=0;i<a.length;i++){
+   const j=(i+1)%a.length;
+   face(color,a[i],a[j],b[j],b[i]);
+  }
+ }
+ function cap(color,points){
+  for(let i=2;i<points.length;i++)face(color,points[0],points[i-1],points[i]);
+ }
+ function rect(t,w,d,h){
+  return [t(-w/2,-d/2,h),t(w/2,-d/2,h),t(w/2,d/2,h),t(-w/2,d/2,h)];
+ }
+ function block(t,color,w,d,h,ratio=1){
+  const top=rect(t,w*ratio,d*ratio,h);
+  skirt(color,rect(t,w,d,0),top);face(color,...top);
+ }
+ function roof(t,color,w,d,h,r=.52){
+  const n=lod===2?6:2,lip=h*.12;
+  // Raised corners, concave pitch and a narrower, capped ridge.
+  const outline=(f,z)=>{
+   const rim=[],a=w*(1-f*(1-r))/2,b=d*(1-f*.955)/2;
+   for(let side=0;side<4;side++)for(let i=0;i<n;i++){
+    const v=i/n*2-1,x=[v,1,-v,-1][side],y=[-1,v,1,-v][side];
+    rim.push(t(a*x,b*y,z+h*(.055+.23*(1-f))*Math.pow(x*y,4)));
+   }
+   return rim;
+  };
+  let prev=outline(0,0);
+  if(lod)skirt(colors.beam,outline(0,-lip),prev);
+  for(const f of lod===2?[.33,.68,1]:[1]){
+   const ring=outline(f,h*f*(.44+.56*f));
+   skirt(color,prev,ring);prev=ring;
+  }
+  if(lod){
+   block(transform(t,0,0,h*.97),colors.cap,w*r+2,d*.084,h*.12);
+   for(const dir of [-1,1])block(transform(t,dir*w*r/2,0,h),colors.trim,w*.046,d*.09,h*.23,.63);
+  }
+ }
+ function round(t,color,w,d,h,ratio,type,seed){
+  const jagged=type==='rock'||type==='tree',n=lod===2?(jagged?11:10):6;
+  const layers=jagged?type==='tree'?[[0,.5],[.22,1],[.64,.81],[1,.17]]:[[0,1],[.32,.93],[.73,.67],[.95,.39],[1,.19]]:[[0,1],[1,ratio]];
+  let prev;
+  for(const [z,s]of layers){
+   const ring=[];
+   for(let i=0;i<n;i++){
+    const a=i*2*Math.PI/n,j=jagged?(.7+hash(seed+31*i+z)*.51):1;
+    ring.push(t(w*(Math.cos(a)*s*j*.5+(jagged?.09*z:0)),d*Math.sin(a)*s*j*.5,z*h*(jagged?.89+.19*hash(i+seed):1)));
+   }
+   if(prev)skirt(jagged?tint(color,.77+.26*z):color,prev,ring);
+   prev=ring;
+  }
+  cap(color,prev);
+ }
+ function wall(base,c,x,y,z,x2,y2,h,d){
+  const dx=x2-x,dy=(y2-y)/aspect,w=Math.hypot(dx,dy);
+  const t=transform(base,(x+x2)/2,(y+y2)/2,z,1,Math.atan2(dy,dx)/rad);
+  block(t,c,w,d,h,.98);
+  if(!lod)return;
+  block(transform(t,0,0,h-.6),colors.cap,w,d+1,1.6);
+  const count=Math.min(42,Math.max(2,Math.round(w/8)));
+  for(let i=0;i<count;i++){
+   const at=transform(t,((i+.5)/count-.5)*w,d*.39,h+1);
+   block(at,c,w/count*.62,Math.min(3.6,d*.39),3.8);
+   if(lod===2)block(transform(at,0,0,3.8),colors.cap,w/count*.68,Math.min(4,d*.44),.9);
+  }
+ }
+ function arch(t,c,w,d,h){
+  let last;
+  const n=lod===2?16:6;
+  for(let i=0;i<=n;i++){
+   const a=i/n*Math.PI,x=-w*Math.cos(a)*.5,z=h*(.53+.4*Math.sin(a));
+   const edge=[t(x,d/2,z),t(x,d/2,h),t(x,-d/2,z),t(x,-d/2,h)];
+   if(last){
+    face(c,edge[0],last[0],last[1],edge[1]);face(c,last[2],edge[2],edge[3],last[3]);
+    face(colors.char,last[0],edge[0],edge[2],last[2]);face(c,edge[1],last[1],last[3],edge[3]);
+   }
+   last=edge;
+  }
+ }
+ function emit(key,base){
+  for(const [op,name,x,y,z,w,d=0,h,a,b,step=0]of parts[key]){
+   if(groups.has(op)){
+    if((op==='+'&&!lod)||(op==='!'&&lod<2))continue;
+    for(let i=0;i<(op==='*'?h:1);i++)emit(name,transform(base,x+(a||0)*i,y+(b||0)*i,z+step*i,w,d));
+    continue;
+   }
+   const t=transform(base,x,y,z),seed=++serial,c=colors[name];
+   switch(op){
+    case 'box':block(t,c,w,d,h,a);break;
+    case 'yard':{
+     const ring=[];
+     for(const [u,v] of [[-.34,-.5],[.34,-.5],[.5,-.3],[.5,.3],[.34,.5],[-.34,.5],[-.5,.3],[-.5,-.3]])ring.push(t(w*u,d*v,h));
+     cap(c,ring);break;
+    }
+    case 'roof':roof(t,c,w,d,h,a);break;
+    case 'pin':case 'rock':case 'tree':{
+     const col=op==='tree'?season==='autumn'?[.63,.39,.14,c[3]]:season==='winter'?[.37,.42,.34,c[3]]:c:c;
+     round(t,op==='pin'?col:tint(col,.82+.32*hash(seed)),w,d,h,a??1,op,seed);break;
+    }
+    case 'wall':wall(base,c,x,y,z,w,d,h,a);break;
+    case 'arch':arch(t,c,w,d,h);break;
+    case 'hull':{
+     const rim=(scale,height)=>[[-.54,0],[-.29,-.5],[.34,-.5],[.52,-.29],[.52,.29],[.34,.5],[-.29,.5]].map(([u,v])=>t(u*w*scale,v*d*scale,height+h*Math.pow(u*1.72,4)*.64));
+     const top=rim(1,h);skirt(c,rim(.79,0),top);cap(colors.beam,top);break;
+    }
+    case 'sail':{
+     for(let i=0;i<6;i++){
+      const u=i/6,v=(i+1)/6,p=(side,f)=>t(w*side*(1-f*.17),Math.sin(f*Math.PI)*d,h*f);
+      face(c,p(.5,u),p(-.5,u),p(-.5,v),p(.5,v));
+      if(lod)block(transform(t,0,Math.sin(u*Math.PI)*d,h*u),colors.beam,w*(1-u*.17),1,.8);
+     }
+     break;
+    }
+   }
+  }
+ }
+ const damaged=model.gateCondition<.7;
+ weather=damaged?.78:1;
+ emit(kind,foundation);
+ if(damaged&&kind!=='prefecture')emit('rubble',transform(foundation,28,kind==='gate'?28:120,1,1.25));
+ mirrored=1;
+ for(const district of model.districts||[]){
+  const {key,level,project,condition}=district,site=layout.sites[key];
+  if(!site||!Object.hasOwn(parts,key)||(!level&&!project))continue;
+  const size=townBuildingWidth(site,level)/100,t=transform(root,site.x,site.y,1,size);
+  weather=condition<.7?.61:1;
+  if(level){
+   if(level>=3)emit('annex',transform(t,-32,-30,0,.65));
+   if(level>=5)emit('annex',transform(t,32,-31,0,.59));
+   emit(key,t);
+   if(condition<.7)emit('rubble',transform(t,-6,0,1,.85));
+  }
+  if(project){
+   weather=project.paused?.63:1;
+   emit('works',transform(t,0,-2,0,.84+Math.max(0,Math.min(1,project.progress||0))*.16));
+  }
+ }
+ return {vertices:new Float32Array(vertices),indices:new Uint32Array(indices)};
+}

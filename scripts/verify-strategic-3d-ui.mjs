@@ -1,0 +1,94 @@
+import {spawn} from 'node:child_process';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
+import {ASSET_ROOT,PROJECT_ROOT} from '../asset-workspace.mjs';
+
+// A private browser context sees the proposed catalog before publication.
+// A test run without an installed kit substitutes tiny synthetic primitives.
+export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
+ const port=faces?(process.env.FACE_SET_TEST_PORT||4638):(process.env.MAP_3D_TEST_PORT||4637);
+ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,SANGO_ASSET_ROOT:root,PORT:String(port),SANGO_ART:'off'},cwd:PROJECT_ROOT,stdio:'pipe',windowsHide:true});
+ let browser;
+ try{
+  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('Map server exited '+code)));});
+  browser=await chromium.launch({channel:'msedge',headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(!faces&&/GPU map fallback|INVALID_|Framebuffer is incomplete|3D map unavailable|Strategic models unavailable|GL_INVALID/.test(m.text()))errors.push(m.text());});
+  const save=serializeCampaign(newCampaign(81,'guandu-200'));
+  await page.addInitScript(save=>{
+   localStorage.setItem('sango-sovereign-v2',save);
+   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  },save);
+  if(!catalog){
+   catalog=JSON.parse(await readFile(resolve(root,'manifest.json'),'utf8'));
+   if(!catalog.mapModels){
+    const {mockMapModels}=await import('../tests/map-3d-fixture.mjs');
+    catalog.mapModels='./assets/mock-3d.json';
+    await page.route('**/assets/mock-3d.json',r=>r.fulfill({json:mockMapModels()}));
+   }
+  }
+  await page.route('**/assets/manifest.json',r=>r.fulfill({json:catalog}));
+  // Test the real portrait loader in isolation from map initialization.
+  if(faces)await page.route('**/check-portraits.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'}));
+  await page.goto('http://127.0.0.1:'+port+(faces?'/check-portraits.html':'/#strategy'));
+  const svg=page.locator('.national-world');
+  const settle=()=>page.waitForFunction(()=>{
+   const s=document.querySelector('.national-world')?.dataset;
+   return s?.mapGPUReady==='true'&&s.mapSpritePending==='0'&&!s.mapFlight&&s.mapCameraMoving!=='true';
+  });
+  if(!faces){await settle();assert.equal(await svg.getAttribute('data-map-dimension'),'3d',errors.join(' '));}
+  if(faces){
+   const loaded=await page.evaluate(async ids=>{
+    const {art}=await import('/art-assets.mjs');
+    await art.init();
+    const urls=[];
+    for(let i=0;i<ids.length;i+=12){
+     urls.push(...await Promise.all(ids.slice(i,i+12).map(async id=>{
+      const image=new Image(),url=art.portraitURL(id);
+      if(!url)throw Error('Missing portrait for '+id);
+      image.src=url;
+      try{await image.decode();}catch(error){throw Error('Cannot decode '+id+' at '+url+': '+error.message);}
+      return url;
+     })));
+    }
+    return urls;
+   },faces.files.map(e=>e.id));
+   assert.deepEqual(loaded,faces.files.map(e=>e.url));
+   assert.deepEqual(errors,[]);console.log('Portrait UI checks passed');return;
+  }
+  for(const id of ['town-44','town-49','baima','town-8','junction:chenliu:xuchang','xuchang','luoyang']){
+   if(id==='luoyang')await page.setViewportSize({width:966,height:388});
+   await svg.evaluate((s,id)=>s.dispatchEvent(new CustomEvent('map-inspect-city',{detail:{id}})),id);
+   await page.waitForTimeout(420);await settle();
+   const r=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
+   assert.ok(r.reliefTriangles>0&&r.modelLibrary&&r.models>0&&r.modelTriangles>0&&r.meshBytes<=24*1024*1024,JSON.stringify(r));
+   console.log(id,r.models,r.modelTriangles,r.meshBytes,r.shadows);
+   if(id==='town-44'||id==='town-49'){
+    const offset=await svg.evaluate(s=>{
+     const worker=s.querySelector('.is-town-focused [data-town-worker]');
+     const {e,f}=worker.transform.baseVal.consolidate().matrix;
+     return Math.abs(e/f);
+    });
+    assert.ok(id==='town-44'?offset>3:offset<1,'Gate approaches must follow the local road');
+   }
+   if(id==='xuchang'){
+    const hit=await svg.evaluate(s=>{
+     for(const t of s.querySelectorAll('.is-town-focused [data-city-building]:not([data-level="0"]) .city-district-hit')){
+      const b=t.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+      if(document.elementFromPoint(x,y)?.closest('[data-city-building]')===t.closest('[data-city-building]'))return {x,y};
+     }
+    });
+    assert.ok(hit);await page.mouse.click(hit.x,hit.y);await page.locator('.city-building-card').waitFor();await page.locator('[data-city-card-close]').click();
+   }
+  }
+  assert.deepEqual(errors,[]);
+  assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),save);
+  console.log('3D map UI checks passed');
+ }finally{await browser?.close();server.kill();}
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await checkStrategic3D();

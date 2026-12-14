@@ -30,6 +30,9 @@ export function statusDescription(key,state={}){
 }
 export const STATUS_DISPLAY=STATUS_DEFINITIONS;
 const ICONS={
+  hunger:'M3 3l18 18M12 21v-6M12 9c-3-3-2-6 0-8 2 2 3 5 0 8Zm3 2c0-3 2-5 5-5 0 3-2 5-5 5Zm-4 6c-4 0-7-2-7-6 4 0 7 3 7 6Z',
+  disrupted:'M3 4h6v6H3ZM3 15h6v6H3ZM16 14l5 3-3 5-5-3ZM14 4l6 6m0-6-6 6',
+  wind:'M3 8h11a3 3 0 1 0-3-3M3 12h16a2 2 0 1 0-2-2M5 16h9a3 3 0 1 1-3 3',
   confuse:'M5 7c1-6 14-6 14 2 0 7-13 8-13 2 0-4 8-4 8 0 0 2-2 3-3 3M12 18v3',
   fire:'M13 2c1 6 6 7 6 13a7 7 0 0 1-14 0c0-3 1-5 4-8 0 5 2 6 3 3 1-3 1-5 1-8Z',
   plague:'M12 2S5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13ZM9 14l6 4m0-4-6 4',

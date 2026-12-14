@@ -33,7 +33,7 @@ try{
  if(await page.locator('.modal-backdrop').isVisible()){assert.match(await page.locator('.modal-backdrop').innerText(),/钱粮预算不足/);await page.screenshot({path:out+'/report.png'});await page.locator('.modal-backdrop [data-action="close"]').last().click();}
  await page.locator('[data-action="campaign-info"]').click();await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();await page.locator('.info-directory [data-action="campaign-info-detail"][data-kind="city"][data-id="xuchang"]').click();await page.locator('[data-action="campaign-info-page"][data-page="收支预算"]').click();
  const budget=page.locator('.info-dossier [data-city-budget="xuchang"]');await budget.waitFor();
- assert.match(await budget.innerText(),/预计收入/);assert.match(await budget.innerText(),/预留金尚差/);assert.match(await budget.innerText(),/粮不足/);assert.match(await budget.locator('.budget-payroll').innerText(),/俸禄.*人.*金／旬/);
+ assert.ok(await budget.getByRole('columnheader',{name:/收入/}).count());assert.match(await budget.innerText(),/预留金尚差/);assert.match(await budget.innerText(),/粮不足/);assert.match(await budget.locator('.budget-payroll').innerText(),/俸禄.*人.*金／旬/);
  const stored=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await page.screenshot({path:out+'/desktop.png'});await budget.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/desktop-budget.png'});
  await page.setViewportSize({width:390,height:844});await budget.scrollIntoViewIfNeeded();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);await page.screenshot({path:out+'/mobile.png'});

@@ -107,7 +107,7 @@ export function dailyConsumption(s,a){
 export function newCampaign(seed=521200,scenarioId=null,faction='cao',{allAI=false,treasureDesigns=null}={}){
   const customDocument=nationalScenario(scenarioId)?.customDocument;if(customDocument)activateOfficerLibrary(customDocument.officerLibrary);
   if(customDocument)faction=nationalScenario(scenarioId).factionMap[faction]||faction;
-  if(typeof allAI!=='boolean'||allAI&&!scenarioId)throw new Error('全 AI 观战须选择天下剧本');
+  if(typeof allAI!=='boolean'||allAI&&!scenarioId)throw new Error('观战须选择天下剧本');
   const s=newGame(seed);if(treasureDesigns)installTreasureCatalog(s,treasureDesigns);s.cities.forEach(c=>{c.units=[];c.hunger=0;});
   s.campaign={version:CAMPAIGN.version,playerFaction:faction,allAI,day:1,phase:'planning',dayPrepared:false,stepInDay:0,battles:[],focusId:null,resumeId:null,idle:[],personnelEvents:[],turnReports:[],lastNotice:'筹划中'};
   if(scenarioId){if(!nationalScenario(scenarioId)?.factions.includes(faction))throw new Error('剧本势力无效');return initializeNationalCampaign(s,scenarioId);}
@@ -158,7 +158,7 @@ function initializeNationalCampaign(s,scenarioId){
   }
   consolidateCityArmies(s);
   if(spec.customDocument)for(const entry of spec.customDocument.cities){const c=s.cities.find(c=>c.id===entry.id);for(const key of ['gold','grain','manpower'])if(entry[key]!==undefined)c[key]=entry[key];}
-  initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 全 AI 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。统一全部 ${s.cities.length} 座城市，成就霸业。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);manageTreasuresAI(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
+  initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.length} 座城市即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);manageTreasuresAI(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
 }
 function materializeGarrisons(s){
   const used=new Set([...s.armies.flatMap(a=>a.units.map(u=>u.id)),...s.campaign.idle.map(o=>o.unit.id)]),pool=Object.keys(OFFICER_BY_ID).filter(id=>!used.has(id));let index=0;
@@ -189,7 +189,7 @@ export function prepareCityUnits(s,cityId,ids,{scheduled=false,faction=playerFac
 export function changeCityTroop(s,cityId,id,type,{scheduled=false,faction=playerFaction(s)}={}){const c=city(s,cityId),u=c?.units.find(u=>u.id===id);if(!u||u.mission||!scheduled&&!isPlanning(s)||c.owner!==faction||activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===cityId))return '当前不能改编';if(u.type===type)return null;if(!canTrain(c,type))return '本城未掌握该兵种';const cost=trainingCost(type,u.troops+u.wounded,c);if(c.gold<cost)return '改编费用不足';addCityGold(s,c,-cost);u.type=type;initializeTacticLearning(u,s.seed);return null;}
 export function equipCityUnit(s,cityId,id,e,{scheduled=false,faction=playerFaction(s)}={}){
  const c=city(s,cityId),u=c?.units.find(u=>u.id===id);
- if(!u||u.mission||!scheduled&&!isPlanning(s)||c.owner!==faction||activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===cityId))return '只能在实际驻扎的己方城市配备装备';
+ if(!u||u.mission||!scheduled&&!isPlanning(s)||c.owner!==faction||activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===cityId))return '只能在本方驻城更换装备';
  if(!validEquipment(e)||['siege','ship'].some(slot=>e[slot]&&e[slot]!==u.equipment[slot]&&!canEquip(c,e[slot])))return '本城未掌握装备技术或不具备水域';
  const cost=equipmentCost(e,u.equipment,u.troops+u.wounded,c);if(c.gold<cost)return '装备费用不足';addCityGold(s,c,-cost);u.equipment=structuredClone(e);return null;
 }
@@ -214,7 +214,7 @@ export function disbandCityUnits(s,cityId,ids,{scheduled=false,faction=playerFac
  const c=city(s,cityId);
  if(!scheduled&&!isPlanning(s)||s.finished||c?.owner!==faction||activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===cityId))return '当前不能解散驻城部队';
  const units=ids.map(id=>c.units.find(u=>u.id===id));
- if(new Set(ids).size!==ids.length||units.some(u=>!u||u.mission))return '只能解散实际驻城的部队';
+ if(new Set(ids).size!==ids.length||units.some(u=>!u||u.mission))return '只能解散驻城部队';
  if(s.campaign.domestic.orders.some(q=>q.kind==='expedition'&&q.officerIds.some(id=>ids.includes(id))))return '部队已编入等待出征命令，请先取消该命令';
  for(const u of units){c.manpower+=u.troops+u.wounded;u.troops=0;u.wounded=0;s.campaign.idle.push({unit:u,faction:c.owner,location:c.id,destination:null,remainingDays:0});}
  c.units=c.units.filter(u=>!ids.includes(u.id));syncResources(s);return null;
@@ -225,7 +225,7 @@ export function prepareDepartureUnits(s,cityId,ids,types={},reinforce=false,troo
 function prepareDepartureUnitsInPlace(s,cityId,ids,types={},reinforce=false,troops={},disbandIds=[],equipment={},options={}){
  const c=city(s,cityId);if(!c)return '据点不存在';
  const eligible=new Set(siegeDefenseCandidates(s,cityId).map(o=>o.unit.id));
- if(new Set(ids).size!==ids.length||ids.some(id=>!eligible.has(id)))return '请选择实际在城且未外出、未负责侦察的武将';
+ if(new Set(ids).size!==ids.length||ids.some(id=>!eligible.has(id)))return '请选择未外出、未负责侦察的驻城武将';
  if(disbandIds.some(id=>ids.includes(id)))return '解散部队不能同时编制或出征';
  if(disbandIds.length){const error=disbandCityUnits(s,cityId,disbandIds,options);if(error)return error;}
  if(!ids.length&&disbandIds.length)return null;
@@ -538,7 +538,7 @@ export function beginExecution(s){
   planDiplomaticAI(s);
   beginDomesticTurn(s);enemyOrders(s);reconcileDomestic(s);s.campaign.phase='executing';updateCityBudgetAlerts(s);recordOfficerActivities(s);
   const resume=battleRecord(s,s.campaign.resumeId);if(resume&&!resume.settled){s.campaign.focusId=resume.id;s.battle=resume.battle;resume.control='manual';}
-  s.campaign.lastNotice=s.campaign.allAI?`第 ${s.campaign.day} 天：各势力由 AI 办理本旬军政，观战继续。`:`第 ${s.campaign.day} 天：正在执行本旬命令。`;syncResources(s);return null;
+  s.campaign.lastNotice=s.campaign.allAI?`第 ${s.campaign.day} 天：观战中。`:`第 ${s.campaign.day} 天：正在执行本旬命令。`;syncResources(s);return null;
 }
 export function campaignBattleTerrain(s,from,to,{siteId=null}={}){
  if(s.campaign.scenarioId){
@@ -800,7 +800,7 @@ function archiveCampaignBattles(s){
 }
 export function readDailySnapshot(r,day){const snapshot=r.snapshots.find(x=>x.day===day);if(!snapshot)return null;const b=copy(snapshot.data);b.sides.forEach(side=>side.units=side.units.map(u=>({...copy(r.templates[u.id]),...u})));return b;}
 export function chooseEncounter(s,id,manual){
-  if(s.campaign.allAI&&manual)return '全 AI 观战由 AI 指挥，请查看战役回放';
+  if(s.campaign.allAI&&manual)return '观战时无法指挥战斗';
   const r=battleRecord(s,id);if(!r||r.settled||!r.awaiting)return '该遭遇已处理';
   if(needsSiegeDefense(r))return '本城尚无守军，请先编制守城部队，或选择放弃守城';
   r.awaiting=false;r.control=manual?'manual':'auto';
@@ -821,8 +821,8 @@ export function appointEncounterRoles(s,armyId,roles,side=0){
 function delegateCurrent(s){const r=battleRecord(s,s.campaign.focusId);if(r&&!r.settled){r.control='auto';if(r.battle.reinforcementCouncil==='open')r.battle.reinforcementCouncil=null;lockDeployment(r.battle,{validateCount:false});}s.campaign.focusId=null;s.battle=null;}
 export function viewCampaignMap(s){delegateCurrent(s);s.campaign.resumeId=null;}
 export function takeOverBattle(s,id){
-  if(s.campaign.allAI)return '全 AI 观战由 AI 指挥，请查看战役回放';
-  const r=battleRecord(s,id);if(!r||r.settled)return '战役已经结束，只能查看快照';
+  if(s.campaign.allAI)return '观战时无法指挥战斗';
+  const r=battleRecord(s,id);if(!r||r.settled)return '这场战斗已结束，可查看战报';
   if(!battleVisible(s,r))return '该战场不在当前视野内';
   if(isPlanning(s))return '请先完成本旬战略操作并点击进行';
   if(r.awaiting)return chooseEncounter(s,id,true);
@@ -870,7 +870,7 @@ export function advanceCampaignStep(s){
   const focused=battleRecord(s,c.focusId);if(focused&&!battleVisible(s,focused)){delegateCurrent(s);c.resumeId=null;}
   if(s.campaign.allAI){const winner=s.cities[0]?.owner;if(winner&&winner!=='neutral'&&s.cities.every(c=>c.owner===winner))s.finished='victory';}
   else if(s.cities.every(c=>c.owner===playerFaction(s)))s.finished='victory';else if(!factionHasMainCity(s,playerFaction(s)))s.finished='defeat';
-  if(boundary){c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬由 AI 自动安排，可暂停查看。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
+  if(boundary){c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬开始。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
   return {dayEnded:true,planning:boundary&&!s.campaign.allAI,finished:s.finished};
 }
 export function advanceCampaignDay(s){const day=s.campaign.day;for(let i=0;i<CAMPAIGN.stepsPerDay+1&&s.campaign.day===day;i++){const result=advanceCampaignStep(s);if(result.paused||result.encounter||result.deployment||result.reinforcement)return result;}return {dayEnded:true};}
@@ -889,9 +889,9 @@ function validateCampaignInCatalog(value){
   if(c?.scenarioDocument)fail(JSON.stringify(value.officerLibrary||{format:'sango-officer-library',version:1,officers:[]})===JSON.stringify(c.scenarioDocument.officerLibrary),'剧本人物快照与存档不匹配');
   fail(!c?.scenarioId?.startsWith('custom-play:')||!!c.scenarioDocument,'自建剧本缺少开局快照');
   fail(c?.scenarioId===undefined||!!nationalScenario(c.scenarioId),'天下剧本无效');fail(c?.version===CAMPAIGN.version,'战略存档版本不兼容，请重新开始');
-  fail(typeof c.allAI==='boolean'&&(!c.allAI||!!c.scenarioId),'全 AI 观战状态无效');
-  fail(!c.allAI||value.finished===null||value.finished==='victory'&&value.cities[0]?.owner!=='neutral'&&value.cities.every(t=>t.owner===value.cities[0].owner),'全 AI 观战结束状态无效');
-  fail(!c.allAI||c.battles.every(r=>r.control==='auto'&&!r.awaiting&&!r.battle.reinforcementCouncil)&&c.focusId===null&&c.resumeId===null,'全 AI 观战不能接管战场');
+  fail(typeof c.allAI==='boolean'&&(!c.allAI||!!c.scenarioId),'观战状态无效');
+  fail(!c.allAI||value.finished===null||value.finished==='victory'&&value.cities[0]?.owner!=='neutral'&&value.cities.every(t=>t.owner===value.cities[0].owner),'观战结束状态无效');
+  fail(!c.allAI||c.battles.every(r=>r.control==='auto'&&!r.awaiting&&!r.battle.reinforcementCouncil)&&c.focusId===null&&c.resumeId===null,'观战时无法接管战场');
   fail(value.testScenario===undefined&&value.pending===null&&value.report===null,'战略存档状态不一致');
   fail(typeof c.playerFaction==='string'&&(c.scenarioId?nationalScenario(c.scenarioId).factions.includes(c.playerFaction):c.playerFaction==='cao'),'玩家势力无效');
   if(c.scenarioId){const allowed=new Set([...nationalScenario(c.scenarioId).factions,'neutral']);fail(value.cities?.every(x=>allowed.has(x.owner))&&value.armies?.every(a=>allowed.has(a.faction))&&c.idle?.every(o=>allowed.has(o.faction)),'剧本势力不匹配');}

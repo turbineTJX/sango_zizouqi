@@ -61,7 +61,7 @@ export function transportProxy(s,o){
  const to=o.journey?.route[0],cost=to?roadCost(s,o.location,to):0;
  return {id:'transport:'+o.unit.id,name:o.unit.name+(o.retreating?'撤离队':'运输队'),faction:o.faction,units:[o.unit],leader:o.unit.id,morale:MOVEMENT_RULES.personnel.transport.morale,location:o.location,route:[...(o.journey?.route||[])],
   travel:to?{from:o.location,to,road:'main',progress:roadDistance(s,o.location,to)*o.journey.progress/cost}:null,
-  transport:o,task:o.journey?.blocked||(o.retreating?'撤离':'运输')};
+  transport:o,task:o.journey?.blocked==='无合法撤离据点'?'没有可撤往的据点':o.journey?.blocked||(o.retreating?'撤离':'运输')};
 }
 export function advancePersonnel(s,o,traffic=[],dayFraction=1){
  if(!o.destination&&!o.retreating)return false;
@@ -110,7 +110,7 @@ export function advancePersonnel(s,o,traffic=[],dayFraction=1){
    delete o.convoyCycle;
   }
   const c=town(s,o.destination),grain=Math.min(o.cargo?.grain||0,Math.max(0,Math.floor(10000+c.granary*10000-c.grain)));
-  if(o.meritTransport){const m=o.meritTransport,men=m.troopsCredited?0:o.unit.troops+o.unit.wounded,amounts={gold:o.cargo?.gold||0,grain,manpower:(o.cargo?.manpower||0)+men};transportMerit(s,o.unit,o.faction,m.source,c.id,amounts,{sourceId:`${m.id}:${s.campaign.day}:${o.cargo?.grain||0}`,relief:transportRelievesShortage(s,c,amounts),reason:'实际交付运输物资与部队'});m.troopsCredited=true;}
+  if(o.meritTransport){const m=o.meritTransport,men=m.troopsCredited?0:o.unit.troops+o.unit.wounded,amounts={gold:o.cargo?.gold||0,grain,manpower:(o.cargo?.manpower||0)+men};transportMerit(s,o.unit,o.faction,m.source,c.id,amounts,{sourceId:`${m.id}:${s.campaign.day}:${o.cargo?.grain||0}`,relief:transportRelievesShortage(s,c,amounts),reason:'完成运输交接'});m.troopsCredited=true;}
   addCityGold(s,c,o.cargo?.gold||0);c.grain+=grain;c.manpower+=o.cargo?.manpower||0;
   if(o.cargo){o.cargo.gold=0;o.cargo.grain-=grain;o.cargo.manpower=0;}
   s.grain=Math.floor(s.cities.filter(c=>c.owner===playerFaction(s)).reduce((n,c)=>n+c.grain,0));

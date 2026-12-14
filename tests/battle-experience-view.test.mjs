@@ -19,7 +19,7 @@ test('arrival presentation uses the real newly arrived army and survives save/re
  const before=JSON.stringify(s),restored=validateSave(JSON.parse(before));
  assert.deepEqual(councilArrivals(b).map(u=>u.id),['cao','chu']);
  const html=reinforcementArrivalMarkup(b,s.armies);
- assert.match(html,/2 队 · 6,000 人/);assert.doesNotMatch(html,/夏侯惇|尚未到达/);
+ assert.match(html,/后备 2 队<\/span><span>6,000 人/);assert.doesNotMatch(html,/·/);assert.doesNotMatch(html,/夏侯惇|尚未到达/);
  assert.equal(reinforcementArrivalMarkup(restored.battle,restored.armies),html);assert.equal(JSON.stringify(s),before);
  confirmReinforcementCouncil(b);assert.deepEqual(councilArrivals(b),[]);
 });

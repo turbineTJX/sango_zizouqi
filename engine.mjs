@@ -516,14 +516,14 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
   if(area&&!validStratagemPoint(targetId))return '请选择战场内的军略落点';
   const targets=(area?stratagemAreaTargets(b,commandDesign,targetId,side):commandDesign?activeUnits(b,commandDesign.side===1?other:side).filter(u=>!hasStatus(b,u,'stasis')&&(commandDesign.side!==1||isTargetable(b,u))):[]).filter(u=>stratagemHasEffect(b,commandDesign,u,profile)&&!(commandDesign.side===1&&bondBlocksEffect(b,u,profile)));
   if(effect==='magicImmunity'&&!targets.length)return '在场部队均已受到魔免保护';
-  if(area&&!commandDesign.zone&&!targets.length)return '范围内没有合法目标';
+  if(area&&!commandDesign.zone&&!targets.length)return '范围内没有可选目标';
   if(area&&effect==='heal'&&!targets.some(u=>battleWounded(u)>0&&u.hp<u.maxHp))return '范围内暂无可救治的本场伤兵';
   if(commandDesign?.maxUses&&(b.sides[side].stratagemUses[command]||0)>=commandDesign.maxUses)return '本场军略次数已用尽';
   if(effect==='forceReserve'&&!arrivedReserves(b,side).length)return '没有已经抵达的可用后备部队';
   if(effect==='tacticRefresh'&&!refreshCandidates(b,side).some(needsCommandRefresh))return '己方战法次数尚未消耗';
   if(effect==='blockade'&&!b.sides[other].units.some(u=>u.status==='reserve'&&u.hp>0))return '敌军没有待命预备队';
   if(effect==='heal'&&!activeUnits(b,side).some(u=>battleWounded(u)>0))return '在场部队暂无可救治的本场伤兵';
-  if(effect==='firestorm'&&(!activeUnits(b,side).length||!activeUnits(b,other).length))return '当前没有合法的火攻目标';
+  if(effect==='firestorm'&&(!activeUnits(b,side).length||!activeUnits(b,other).length))return '没有可施放火攻的目标';
   if (STRATAGEMS[command]) {
     const strategy = STRATAGEMS[command],provider=b.sides[side].units.find(u=>u.id===profile.id);
     if(strategy.combination){
@@ -552,7 +552,7 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         const u=ai?rankEnemyReserves(b,waiting,side)[0]:waiting[0];waiting.splice(waiting.indexOf(u),1);
         if(!spawn(b,u))continue;entered.push(u.id);battleLog(b,`${strategy.name}：${u.name}额外投入战线。`);
       }
-      if(!entered.length)return '战场没有可供后备部队出场的合法空位';
+      if(!entered.length)return '后备部队没有可用的出场位置';
       b.sides[side].stratagemEvents.push({key:command,source:{...profile},castTick:b.tick,units:entered});
       grantBondEntries(b,side,entered);recordContribution(provider,'support',entered.length);
     }
@@ -762,7 +762,7 @@ function ambushContact(b,u){
   const guard=interceptorsAt(b,u).sort((a,c)=>a.id.localeCompare(c.id))[0];if(!guard)return false;
   const stats=unitAttributes(u,b);
   if(!u.cooldown&&!hasStatus(b,u,'disarm')&&stats.minRange<=1&&stats.range>=1)basicAttack(b,u,guard,[]);
-  else {breakStealth(b,u,'接触敌方ZOC');u.action='接敌显形';}
+  else {breakStealth(b,u,'遭敌军拦截');u.action='接敌显形';}
   return true;
 }
 function combatEffect(b, attacker, target, skill, damage, phase = 'impact', definition=null, extra={}) {

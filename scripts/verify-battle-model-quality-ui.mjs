@@ -49,7 +49,7 @@ try{
   const artUpdate=BattleArt.prototype.update;BattleArt.prototype.update=function(...args){window.sprites=this;return artUpdate.apply(this,args);};
  });
  await page.locator('[data-action="settings"]').first().click();await page.locator('#import-file').setInputFiles({name:'native-models.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(state))});
- await page.getByRole('button',{name:'关闭全部新手指引',exact:true}).click();
+ await page.locator('[data-skip-onboarding]').click();
  await page.waitForFunction(()=>window.sprites?.models&&[...sprites.models.objects.values()].filter(o=>o.model?.userData.nativeTroop).length===12);
  await page.clock.install({time:new Date('2026-10-26T03:00:00Z')});await page.clock.pauseAt(new Date('2026-10-26T03:00:00.100Z'));
  await page.screenshot({path:out+'/battle.png'});

@@ -71,7 +71,9 @@ export function observedUnitAction(b,u){
 export function placeBattleCaptions(entries,width,height,previous=new Map(),{top=2}={}){
  const placed=[],placedFaces=[],result=new Map(),padding=3;
  const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.width+padding,b.x+b.width+padding)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.height+padding,b.y+b.height+padding)-Math.max(a.y,b.y));
- for(const entry of [...entries].sort((a,b)=>a.id.localeCompare(b.id))){
+ // Give the top ranks first choice. They have the least space between
+ // their helmets and the fixed toolbar, especially on landscape phones.
+ for(const entry of [...entries].sort((a,b)=>a.y-b.y||a.id.localeCompare(b.id))){
   const {id,x,y}=entry,w=Math.min(entry.width,width-4),h=Math.min(entry.height,height-4);
   const minY=Math.min(height-h-2,Math.max(2,top));
   const hex=width/14.5,maxDistance=hex*(entry.portraitWidth?1.15:.85);
@@ -83,6 +85,10 @@ export function placeBattleCaptions(entries,width,height,previous=new Map(),{top
   for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=1;dx++)offsets.push([dx*hex*.22,dy*hex*.22]);
   let candidates=offsets.map(([dx,dy])=>({x:clamp(anchor.x+dx,2,width-w-2),y:clamp(anchor.y+dy,minY,height-h-2),width:w,height:h})).filter(p=>entry.headY===undefined?Math.hypot(p.x+w/2-x,p.y+h/2-y)<=maxDistance:Math.hypot(p.x-anchor.x,p.y-anchor.y)<=maxDistance);
   if(!candidates.length)candidates=[entry.headY===undefined?{x:clamp(x-w/2,2,width-w-2),y:clamp(y-h/2,minY,height-h-2),width:w,height:h}:{...anchor,width:w,height:h}];
+  if(entry.portraitWidth&&entry.headY!==undefined){
+   const above=candidates.filter(p=>p.y+h<=y-2);
+   if(above.length)candidates=above;
+  }
   const old=previous.get(id);
   const cost=p=>{
    const size=entry.portraitWidth||0,face={...p,width:size,height:size},protectedSize=hex*.22;

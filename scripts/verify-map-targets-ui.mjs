@@ -17,18 +17,26 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const load=async s=>{
   await page?.close();page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(save=>{localStorage.clear();localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(s));
+  await page.addInitScript(save=>{localStorage.clear();localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(s));
   await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world,.arena-stage').first().waitFor();
  };
  const saved=()=>page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
- const s=newCampaign(81,'guandu-200');await load(s);
+ const s=newCampaign(81,'guandu-200');
+ // This transport case needs a relay officer in Luoyang and Xuchang as the midway stop.
+ s.campaign.idle.find(o=>o.unit.id==='person-195').location='luoyang';
+ await load(s);
  // Geography selection and camera navigation never issue a command.
  await page.locator('[data-action="scout-open"]').first().click();const beforeScout=await saved();
- assert.equal(await page.locator('#scout-city').inputValue(),'');assert.equal(await page.locator('#scout-officer').isDisabled(),true);assert.equal(await page.locator('[data-action="scout-dispatch"]').isDisabled(),true);
- await page.locator('#scout-city').selectOption('xuchang');
- const officer=scoutCandidates(s,'xuchang')[0],endpoint=scoutTargets(s,'xuchang')[0];await page.locator('#scout-officer').selectOption(officer.unit.id);
- await page.locator('[data-map-view="national"]').click();assert.equal(await page.locator('#scout-officer').inputValue(),officer.unit.id);assert.equal(await saved(),beforeScout);
- await page.locator('#scout-target').selectOption(endpoint.id);assert.equal(await saved(),beforeScout);
+ assert.equal(await page.locator('#scout-city').getAttribute('data-selected'),'');assert.equal(await page.locator('#scout-officer').isDisabled(),true);assert.equal(await page.locator('[data-action="scout-dispatch"]').isDisabled(),true);
+ const pick=async(field,id)=>{
+  await page.locator('#scout-'+field).click();
+  await page.locator('[data-assignment-choice="'+id+'"]').click();
+  await page.locator('[data-action="assignment-picker-confirm"]').click();
+ };
+ await pick('city','xuchang');
+ const officer=scoutCandidates(s,'xuchang')[0],endpoint=scoutTargets(s,'xuchang')[0];await pick('officer',officer.unit.id);
+ await page.locator('[data-map-view="national"]').click();assert.equal(await page.locator('#scout-officer').getAttribute('data-selected'),officer.unit.id);assert.equal(await saved(),beforeScout);
+ await pick('target',endpoint.id);assert.equal(await saved(),beforeScout);
  await page.screenshot({path:out+'/scout-city-desktop.png'});
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.screenshot({path:out+'/scout-city-mobile.png',fullPage:true});await page.keyboard.press('Escape');assert.equal(await page.locator('.scouting-screen').count(),0);assert.equal(await saved(),beforeScout);
@@ -63,13 +71,28 @@ try{
  for(let i=0;i<30&&!activeBattles(war).some(r=>r.armyIds.includes(own.id));i++)advanceCampaignDay(war);
  const r=activeBattles(war).find(r=>r.armyIds.includes(own.id));assert.ok(r);chooseEncounter(war,r.id,true);await load(war);
  if(await page.getByRole('heading',{name:'战略奏报',exact:true}).count())await page.locator('.modal-header [data-action="close"]').click();
+ if(!await page.locator('.retreat-council summary').isVisible())await page.locator('[data-action="show-council"]:visible').click();
  await page.locator('.retreat-council summary').click();await page.locator('[data-retreat-batch]').fill('123');const beforeRetreat=await saved();
  const destinations=retreatDestinations(war,r.battle),next=destinations.find(n=>n.id!==r.battle.sides[0].retreatDestination);assert.ok(next);
  await page.locator('[data-kind="retreat"]').click();
- assert.deepEqual((await page.locator('[data-map-target="eligible"],[data-map-target="selected"]').evaluateAll(ns=>[...new Set(ns.map(n=>n.dataset.commandCity))])).sort(),destinations.map(n=>n.id).sort());
- const destinationPin=await locateMapTarget(page,next.id);await destinationPin.locator('.city-size-mark,.atlas-gate-outline,.junction-banner').first().focus();await page.keyboard.press('Enter');assert.equal(await saved(),beforeRetreat);
+ // The camera unmounts distant locations. Check every legal destination via
+ // the picker search and validate all markers currently inside the viewport.
+ const legal=destinations.map(n=>n.id).sort();
+ const found=await page.evaluate(names=>{
+  const field=document.querySelector('[data-map-target-search]'),ids=new Set();
+  for(const name of names){
+   field.value=name;field.dispatchEvent(new Event('input',{bubbles:true}));
+   for(const el of document.querySelectorAll('[data-action="map-target-locate"]'))ids.add(el.dataset.id);
+  }
+  return [...ids].sort();
+ },destinations.map(n=>n.name));
+ assert.deepEqual(found,legal);
+ const pins=await page.locator('[data-map-target]').evaluateAll(ns=>ns.map(n=>[n.dataset.commandCity,n.dataset.mapTarget]));
+ assert.ok(pins.length);
+ for(const [id,status] of pins)assert.equal(status!=='unavailable',legal.includes(id));
+ const destinationPin=await locateMapTarget(page,next.id);await destinationPin.focus();await page.keyboard.press('Enter');assert.equal(await saved(),beforeRetreat);
  await page.keyboard.press('Escape');assert.equal(await page.locator('[data-retreat-batch]').inputValue(),'123');assert.equal(await saved(),beforeRetreat);
- await page.setViewportSize({width:390,height:844});await page.locator('[data-kind="retreat"]').click();await locateMapTarget(page,next.id);
+ await page.setViewportSize({width:844,height:390});await page.locator('[data-kind="retreat"]').click();await locateMapTarget(page,next.id);
  await page.locator(`[data-command-city="${next.id}"]`).focus();await page.keyboard.press('Enter');await page.screenshot({path:out+'/retreat-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.locator('[data-action="map-target-confirm"]').click();assert.equal(await page.locator('[data-retreat-batch]').inputValue(),'123');assert.match(await page.locator('[data-kind="retreat"]').innerText(),new RegExp(next.name));
  const expected=JSON.parse(beforeRetreat);expected.campaign.battles.find(x=>x.id===r.id).battle.sides[0].retreatDestination=next.id;

@@ -2,11 +2,11 @@
 export const STATUS_DEFINITIONS = {
   "disciplineDown": {"name":"乱纪","icon":"seal","tone":"debuff","priority":10,"fraction":0.2,"description":"军纪降低，削弱谋略抗性与控制时长减免；同类取较强值，可整军解除"},
   "commandInvincible": {"name":"军阵无敌","icon":"shield","tone":"buff","priority":0,"description":"军略赋予短暂伤害免疫，仍可行动；不驱散控制，不免除缺粮或主动代价"},
-  "stun": {"name":"眩晕","icon":"confuse","tone":"control","priority":1,"description":"停止移动、普攻、反击与战法，不产生ZOC；打断待结算战法，可驱散，遵守魔免、坚定和控制保护"},
-  "swiftRush": {"name":"突进","icon":"move","tone":"buff","priority":2,"description":"疾驰窗口内移动力提高、无视ZOC并优先合法后排；仍须实际在场、具有激活羁绊且可以行动，受占位、地形和定身约束"},
-  "guardInvincible": {"name":"护卫免伤","icon":"shield","tone":"buff","priority":0,"description":"护卫护盾破裂后短暂免疫直接、持续、分担及传导伤害，可以正常行动；每队每场一次，不回滚同批致命伤害"},
+  "stun": {"name":"眩晕","icon":"confuse","tone":"control","priority":1,"description":"停止移动、普攻、反击与战法，不能拦截敌军；打断待结算战法，可驱散，遵守魔免、坚定和控制保护"},
+  "swiftRush": {"name":"突进","icon":"move","tone":"buff","priority":2,"description":"疾驰期间移动力提高、无视拦截并优先攻击可达的后排敌军；仅在场、羁绊生效且能行动时有效，受占位、地形和定身约束"},
+  "guardInvincible": {"name":"护卫免伤","icon":"shield","tone":"buff","priority":0,"description":"护卫护盾破裂后短暂免疫直接、持续、分担及传导伤害，可以正常行动；每队每场一次，无法抵挡同一次攻击造成的致命伤害"},
   "magicImmune": {"name":"魔免","icon":"shield","tone":"buff","priority":0,"description":"解除并免疫战斗异常，仅承受物理普攻伤害；不免除缺粮或主动代价"},
-  "rapidAdvance": {"name":"神速","icon":"wind","tone":"buff","priority":2,"moveBonus":1,"attackFraction":0.25,"description":"移动力 +1，攻击间隔缩短25%，无视ZOC；不能穿越部队或不可通行地形"},
+  "rapidAdvance": {"name":"神速","icon":"wind","tone":"buff","priority":2,"moveBonus":1,"attackFraction":0.25,"description":"移动力 +1，攻击间隔缩短25%，无视拦截；不能穿越部队或不可通行地形"},
   "powerDown": {
     "name": "挫锐",
     "icon": "sword",
@@ -20,7 +20,7 @@ export const STATUS_DEFINITIONS = {
     "icon": "shield",
     "tone": "buff",
     "priority": 0,
-    "description": "免疫直接与持续伤害、无法被敌方选中；停止移动、攻击与施法，不产生 ZOC"
+    "description": "免疫直接与持续伤害、无法被敌方选中；停止移动、攻击与施法，不能拦截敌军"
   },
   "stasisLock": {
     "name": "避战间隔",
@@ -31,7 +31,7 @@ export const STATUS_DEFINITIONS = {
   },
   "hunger": {
     "name": "缺粮",
-    "icon": "plague",
+    "icon": "hunger",
     "tone": "debuff",
     "priority": 6,
     "description": "军团口粮不足，削弱攻击与战法威力；恢复补给后逐日解除，无法用战场镇静消除"
@@ -70,14 +70,14 @@ export const STATUS_DEFINITIONS = {
     "icon": "target",
     "tone": "control",
     "priority": 6,
-    "description": "优先攻击或合法接近嘲讽来源"
+    "description": "优先攻击或沿可通行路线接近嘲讽来源"
   },
   "disrupted": {
     "name": "失阵",
-    "icon": "confuse",
+    "icon": "disrupted",
     "tone": "control",
     "priority": 5,
-    "description": "失去ZOC，仍可移动、普攻和施法"
+    "description": "失去拦截能力，仍可移动、普攻和施法"
   },
   "slow": {
     "name": "迟滞",
@@ -235,7 +235,7 @@ export const STATUS_DEFINITIONS = {
     "icon": "confuse",
     "tone": "control",
     "priority": 5,
-    "description": "不能移动，仍可普攻、施法并保留ZOC"
+    "description": "不能移动，仍可普攻、施法和拦截"
   },
   "disarm": {
     "name": "缴械",
@@ -297,7 +297,7 @@ export const STATUS_DEFINITIONS = {
     "icon": "shield",
     "tone": "buff",
     "priority": 5,
-    "description": "获得后潜行，最多12回合；接触敌方ZOC即攻击拦截部队并显形，首击并使目标混乱1回合；攻击、施法或受伤提前显形",
+    "description": "获得后潜行，最多12回合；进入敌方拦截范围即攻击拦截部队并显形，首击并使目标混乱1回合；攻击、施法或受伤提前显形",
     "duration": 12,
     "confuseDays": 1
   },
@@ -333,7 +333,7 @@ export const STATUS_DEFINITIONS = {
     "icon": "target",
     "tone": "debuff",
     "priority": 5,
-    "description": "同组其他部队平分额外传导总额，比例由施加来源决定，不递归传导",
+    "description": "同组其他部队平分额外传导总额，比例由施加来源决定，传导伤害不会再次传导",
     "fraction": 0.2
   }
 };

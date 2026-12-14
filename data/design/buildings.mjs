@@ -55,9 +55,9 @@ export const BUILDING_DESIGNS = {
     "direction": "technology",
     "cost": 500,
     "days": 10,
-    "description": "每级每队每日额外恢复6名真实伤兵",
+    "description": "每级每队每日额外恢复6名伤兵",
     "projectName": "建设医馆",
-    "projectDescription": "每级每队每日额外恢复6名真实伤兵",
+    "projectDescription": "每级每队每日额外恢复6名伤兵",
     "durability": 1000
   },
   "drill": {
@@ -97,8 +97,8 @@ export const BUILDING_DESIGNS = {
   "aidCamp": {
     name:'救护营',direction:'technology',cost:700,days:10,durability:1000,
     technology:'battlefieldMedicine',maximumLevel:3,
-    description:'战地救护解锁；每8回合救治3格内友军本场真实伤兵，每级至多为本队初始兵力的0.4%，同类不叠加',
-    projectName:'建造救护营',projectDescription:'建成原址救护营，救治附近友军真实伤兵',
+    description:'战地救护解锁；每8回合救治3格内友军本场伤兵，每级至多为本队初始兵力的0.4%，同类不叠加',
+    projectName:'建造救护营',projectDescription:'建成原址救护营，救治附近友军伤兵',
     combat:{effect:'heal',range:3,interval:8,healPerLevel:.004}
   },
   "hall": {

@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import {ASSET_ROOT,PROJECT_ROOT,assetFile} from '../asset-workspace.mjs';
 import {sanitizeAssetCatalog,catalogAssetURLs,publicAssetURL} from '../asset-catalog.mjs';
 import {sanitizeOfficerArt} from '../art-assets.mjs';
+import {validateFaceSet} from '../map-art-delivery.mjs';
+import {validateMapModels} from '../map-3d-geometry.mjs';
 import {validateMapGPUManifest} from '../map-gpu-assets.mjs';
 
 export async function validateAssetPack(root=ASSET_ROOT){
@@ -28,6 +30,10 @@ export async function validateAssetPack(root=ASSET_ROOT){
   files.set(url,path);
  };
  for(const url of catalogAssetURLs(catalogRaw))await add(url);
+ if(catalogRaw.portraitSet&&!catalog.portraitSet)throw Error('Invalid portrait set URL');
+ if(catalog.portraitSet)for(const e of validateFaceSet(JSON.parse(await readFile(files.get(catalog.portraitSet),'utf8'))))await add(e.url,e.sha256);
+ if(catalogRaw.mapModels&&!catalog.mapModels)throw Error('Invalid 3D model library URL');
+ if(catalog.mapModels)validateMapModels(JSON.parse(await readFile(files.get(catalog.mapModels),'utf8')));
  if(catalogRaw.mapGPU&&!catalog.mapGPU)throw Error('Invalid map GPU manifest URL');
  if(catalog.mapGPU){const map=validateMapGPUManifest(JSON.parse(await readFile(files.get(catalog.mapGPU),'utf8')));for(const [url,e]of Object.entries(map.files))await add(url,e.sha256);}
  for(const entry of Object.values(catalog.music))if(entry.sha256)await add(entry.url,entry.sha256);

@@ -135,7 +135,9 @@ test('an envoy is really recalled before an immediate replacement domestic order
  const s=fresh(),{p,o}=proposeDiplomatic(s,{goal:'friendship',direction:'friendship',clauses:[leg('gold','cao','sunce',{amount:150,gift:true})]});untilDiplomatic(s,()=>p.status==='pending');
  untilDiplomatic(s,()=>s.campaign.phase==='planning');const command={kind:'assign',cityId:o.location,officerIds:[o.unit.id],direction:'commerce'},before=o.unit.mission.location;
  const result=requestStrategicOrder(s,command,null);assert.ok(result.confirmation);assert.ok(requestStrategicOrder(s,command,'now').queued);assert.equal(assignmentFor(s,o.unit.id),undefined);assert.equal(o.unit.mission.location,before);
- assert.match(diplomacyMarkup(s),/返城后安排/);assert.match(interruptionMarkup(s,requestStrategicOrder(s,command,null).confirmation),/后续命令：改任商业/);
+ const order=s.campaign.diplomacy.orders.find(q=>q.officerIds.includes(o.unit.id));
+ assert.match(diplomacyMarkup(s),new RegExp(`data-action="diplomacy-cancel-order" data-order="${order.id}"`));
+ assert.match(interruptionMarkup(s,requestStrategicOrder(s,command,null).confirmation),/class="roster-group order-changes"[^>]*>[\s\S]*改任商业/);
  untilDiplomatic(s,()=>!o.unit.mission&&assignmentFor(s,o.unit.id)?.direction==='commerce');assert.equal(p.status,'cancelled');assert.equal(s.campaign.diplomacy.assignments.some(a=>a.officerId===o.unit.id),false);
 });
 

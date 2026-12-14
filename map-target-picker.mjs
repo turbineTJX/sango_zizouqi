@@ -1,7 +1,8 @@
 import {mapNode} from './road-network.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
-import {scoutCandidates,scoutTargets,scoutRoute,scoutJourney} from './scouting.mjs';
+import {scoutCandidates,scoutTargets,scoutJourney} from './scouting.mjs';
+import {scoutPreviewRoute} from './scouting-state.mjs';
 import {retreatDestinations} from './strategic-retreat.mjs';
 import {FACTIONS} from './engine.mjs';
 
@@ -21,9 +22,36 @@ export function mapTargetCandidates(s,kind,{scout={},command={},battle}={}){
  return [];
 }
 export function targetMapMarkup(markup,ids,selected){
+ // A mounted map can take the same eligibility list without building SVG.
+ if(typeof markup==='function')return markup({ids,selected});
  const allowed=new Set(ids);
  return markup.replaceAll('data-action="scout-open"','').replaceAll('data-scout-task=','data-command-scout=').replaceAll('data-action="bandit-open"','').replaceAll('data-bandit-node=','data-command-bandit=').replaceAll('data-junction=','data-command-city=').replaceAll('data-city=','data-command-city=').replaceAll('data-campaign-army=','data-command-army=').replaceAll('data-transport-officer=','data-command-transport=').replaceAll('data-action="campaign-focus"','data-command-battle')
  .replace(/data-command-city="([^"]+)"/g,(attribute,id)=>`${attribute} data-map-target="${id===selected?'selected':allowed.has(id)?'eligible':'unavailable'}"`);
+}
+// Match the action attributes used by targetMapMarkup on an already mounted
+// map. The city nodes may be offscreen and detached by the camera.
+export function setMapCommandMode(svg,places,command){
+ for(const {node,id} of places){
+  const attribute=node.classList.contains('node-city')?'data-city':'data-junction';
+  node.removeAttribute(command?attribute:'data-command-city');
+  node.setAttribute(command?'data-command-city':attribute,id);
+  if(!command){
+   node.removeAttribute('data-map-target');node.removeAttribute('aria-disabled');
+   if(attribute==='data-city')node.removeAttribute('aria-pressed');
+   else node.setAttribute('aria-pressed',String(node.classList.contains('selected')));
+  }
+ }
+ for(const [normal,draft,action] of [['campaign-army','army'],['transport-officer','transport'],['scout-task','scout','scout-open'],['bandit-node','bandit','bandit-open']]){
+  const source=command?'data-'+normal:'data-command-'+draft,dest=command?'data-command-'+draft:'data-'+normal;
+  for(const node of svg.querySelectorAll('['+source+']')){
+   node.setAttribute(dest,node.getAttribute(source));node.removeAttribute(source);
+   if(action){if(command)node.removeAttribute('data-action');else node.dataset.action=action;}
+  }
+ }
+ for(const node of svg.querySelectorAll('[data-map-battle-anchor]')){
+  node.toggleAttribute('data-command-battle',command);
+  if(command)node.removeAttribute('data-action');else node.dataset.action='campaign-focus';
+ }
 }
 export function syncMapTargetAttributes(root){
  for(const node of root.querySelectorAll('[data-map-target]')){node.setAttribute('aria-pressed',String(node.dataset.mapTarget==='selected'));node.setAttribute('aria-disabled',String(node.dataset.mapTarget==='unavailable'));}
@@ -31,7 +59,11 @@ export function syncMapTargetAttributes(root){
 export function mapTargetSummary(s,pick,candidate,context){
  if(!candidate)return '<p role="status">请选择目标</p>';
  let detail=pick.kind==='diplomacy'?FACTIONS[candidate.owner]?.name:'',trip=null;
- if(pick.kind==='scout-target'){const route=scoutRoute(s,context.scout.city,candidate.id)||[];detail=[context.scout.city,...route].map(id=>mapNode(s,id)?.name).join(' → ');trip=scoutJourney(s,context.scout.city,route);}
+ if(pick.kind==='scout-target'){
+  const {city}=context.scout,route=scoutPreviewRoute(s,city,candidate.id,context.scout);
+  detail=route?[city,...route].map(id=>mapNode(s,id)?.name).join(' → '):'路线不可达';
+  trip=scoutJourney(s,city,route);
+ }
  if(pick.kind==='retreat')detail=`道路距离 ${Number(candidate.cost.toFixed(1))} 点`;
  return `<div role="status"><h2>${esc(candidate.name)}</h2><p>${esc(detail)}</p>${trip?`<p>预计用时 ${trip.days} 天 · 费用 ${trip.gold} 金</p>`:''}</div>`;
 }

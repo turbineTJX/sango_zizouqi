@@ -9,7 +9,7 @@ export function validateBattleMaps(maps=BATTLE_MAPS){
   check(typeof m.name==='string'&&m.name.length>0&&typeof m.description==='string'&&m.description.length>0,id,'缺少名称或地形说明');
   check(Object.hasOwn(FIELD_MAP_IDS,m.terrain),id,'未知战场类型');
   const valid=Array.isArray(m.tiles)&&m.tiles.length===8&&m.tiles.every(row=>Array.isArray(row)&&row.length===14&&row.every(t=>grounds.has(t)));
-  check(valid,id,'地形必须为完整的14×8合法网格');if(!valid)continue;
+  check(valid,id,'地图须有14列、8行，每格都要设置可用地形');if(!valid)continue;
   const signature=JSON.stringify(m.tiles);check(!signatures.has(signature),id,'重复地图布局');signatures.add(signature);
   check(Array.isArray(m.roads)&&m.roads.every(path=>Array.isArray(path)&&path.length>=2&&path.every(p=>Array.isArray(p)&&p.length===2&&insideHexGrid(...p))),id,'道路绘制坐标无效');
   // Every land deployment cell must be able to reach the opposite deployment

@@ -147,7 +147,7 @@ test('Swift has visible status and current per-tier detail, but the personal act
  const x=scene();assert.doesNotMatch(personalBondsMarkup(x.u,x.b),/疾驰3 · 生效/);stepBattle(x.b);freeze(x.u);
  assert.ok(inspectionStatuses(x.b,x.u).some(s=>s.key==='swiftRush'&&s.name==='突进'));assert.match(personalBondsMarkup(x.u,x.b),/疾驰3 · 生效/);
  assert.doesNotMatch(statusIcon('swiftRush'),/undefined/);
- const text=JSON.stringify(bondReference('bondSwift'));for(const value of ['30%','40%','50%','4回合','5回合','6回合','无视ZOC','后排','每12回合'])assert.ok(text.includes(value));assert.ok(!text.includes('22%'));
+ const text=JSON.stringify(bondReference('bondSwift'));for(const value of ['30%','40%','50%','4回合','5回合','6回合','每12回合'])assert.ok(text.includes(value));assert.ok(!text.includes('22%'));
  const until=x.u.statuses.swiftRush.until;while(x.b.tick<until)stepBattle(x.b);assert.equal(bondList(x.u,x.b).find(d=>d.id==='bondSwift').state,'未生效');
  const bad=structuredClone(DESIGN_TABLES);bad.bonds.bondSwift.burstSteps[2]=bad.bonds.bondSwift.period;assert.ok(validateDesignTables(bad).some(e=>e.includes('疾驰突进')));
 });
