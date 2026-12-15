@@ -1,6 +1,9 @@
 import {TREASURE_SLOTS,equippedTreasureIds,treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
 import {assignmentField} from './assignment-picker.mjs';
-import {TREASURE_DESIGNS,treasureDesign} from './data/design/treasures.mjs';
+import {TREASURE_DESIGNS,TREASURE_RULES,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
+import {BOND_DESIGNS} from './data/design/bonds.mjs';
+import {TREASURE_EFFECTS} from './treasure-catalog.mjs';
+import {statusDescription} from './status-display.mjs';
 import {treasureOfficerRows,treasureRecipient,treasureLocation,treasureDistributionError,grantTreasure} from './treasures.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {mapNode} from './road-network.mjs';
@@ -8,8 +11,30 @@ import {bondLevels} from './bonds.mjs';
 import {treasureBondBonuses} from './treasure-battle.mjs';
 import {treasureImageMarkup} from './treasure-art.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const effectText=d=>d.description.replace(/，持续\d+回合/g,'').replace(/\d+回合累计/g,'期间累计').replace(/每回合/g,'每次救治');
-const treasureButton=(id,context)=>{const d=treasureDesign(id,context);return '<button class="unit-trait-name treasure-name" data-action="text-details" data-details="'+esc(JSON.stringify({title:d.name+' · 宝物',treasureId:id,groups:[{name:'效果与使用',rows:[['作用','',effectText(d)],['装备','',d.kind==='bond'?'须已获得对应羁绊；个人单项最多3点、合计最多6点，不能替代档位人数。':d.kind==='attribute'?'佩戴期间持续生效，换下即失效。':'实际首次上场即计时，每场一次；后备与未到援军不提前生效。'],['授予','', '武器、坐骑、其它各可持有并装备一件，同时生效；同类替换须确认，原宝物归还国库。出征期间不能换装。']]}]}))+'">'+treasureImageMarkup(id,context)+'<span>'+esc(d.name)+' ↗</span></button>';};
+function treasureEffectRows(d){
+ if(d.kind==='attribute')return [['装备效果',WEAPON_ATTRIBUTES[d.attribute]+'提高'+d.percent+'%']];
+ if(d.kind==='bond'){
+  const name=BOND_DESIGNS[d.bondId].name,{bondCap,totalBondCap,minimumHolders}=TREASURE_RULES;
+  return [['羁绊',name+' +'+d.bonus],['条件','已获得'+name],['单项上限',bondCap+' 点'],['个人总上限',totalBondCap+' 点'],
+   ['二档在场人数','至少 '+minimumHolders[1]+' 人'],['三档在场人数','至少 '+minimumHolders[2]+' 人']];
+ }
+ const rows=[['入场效果',TREASURE_EFFECTS[d.status]],['触发','每场首次上阵']];
+ const amount=(fraction,cap,unit='')=>'初始兵力的'+Math.round(fraction*100)+'%，最多'+cap+unit;
+ switch(d.status){
+  case 'shield':return [...rows,['护盾值',amount(d.fraction,d.cap)]];
+  case 'regrowth':return [...rows,['单次救治',amount(d.fraction,d.cap,'人')],['累计救治',amount(d.totalFraction,d.totalCap,'人')]];
+  case 'haste':return [...rows,['移速','增加25个百分点'],['移动上限','每次 1 格']];
+  case 'phase':return [...rows,['效果','无视敌军拦截'],['仍受限制','占位、水陆、定身'],['被俘风险','仍可被俘']];
+  case 'resolve':return [...rows,['效果','免疫七种控制'],['已有异常','不解除']];
+  case 'bulwark':return [...rows,['防御','+30%'],['军纪','+20%'],['移动力','减半']];
+  default:return [...rows,['效果',statusDescription(d.status)]];
+ }
+}
+function treasureButton(id,context){
+ const d=treasureDesign(id,context),rows=treasureEffectRows(d).map(([label,value])=>[label,'',value]);
+ const details={title:d.name,treasureId:id,groups:[{name:'效果',rows}]};
+ return '<button class="unit-trait-name treasure-name" data-action="text-details" data-details="'+esc(JSON.stringify(details))+'">'+treasureImageMarkup(id,context)+'<span>'+esc(d.name)+' ↗</span></button>';
+}
 export function treasureUnitMarkup(u,{manage=false}={}){
  const bonuses=treasureBondBonuses(u,bondLevels(u));return '<section class="unit-treasure"><h4>宝物</h4><div class="treasure-slots">'+Object.entries(TREASURE_SLOTS).map(([slot,label])=>{const id=treasureInSlot(u,slot),d=treasureDesign(id,u);return '<article data-treasure-slot="'+slot+'"><h5>'+label+'</h5>'+(d?treasureButton(id,u)+(d.kind==='bond'&&!bonuses.some(b=>b.id===d.bondId)?'<small class="muted">未生效</small>':''):'<span class="muted">未装备</span>')+'</article>';}).join('')+'</div>'+(manage?'<button type="button" class="button secondary" data-action="treasure-open" data-officer="'+esc(u.id)+'">授予与国库</button>':'')+'</section>';
 }
@@ -19,7 +44,7 @@ export function treasuresMarkup(s,p={}){
  const items=owned.filter(t=>(!p.category||p.category==='all'||treasureSlot(t.id)===p.category)&&(!p.officerId||t.holderId===p.officerId||t.state==='treasury')&&(!p.filter||p.filter==='all'||p.filter==='available'&&!treasureDistributionError(s,t.id)||p.filter==='locked'&&t.state==='person'&&!!treasureDistributionError(s,t.id)||p.filter===t.state));
  const selected=owned.find(t=>t.id===p.id),at=selected&&treasureLocation(s,selected),recipients=treasureOfficerRows(s).filter(o=>treasureRecipient(s,o.unit.id,faction));
  const to=recipients.find(o=>o.unit.id===p.recipientId),previousId=to&&selected&&treasureInSlot(to.unit,treasureSlot(selected.id)),previous=previousId!==selected?.id&&treasureDesign(previousId,s),error=selected&&to?grantTreasure(s,selected.id,to.unit.id,{replace:true,checkOnly:true}):null;
- const table='<div class="treasure-table-scroll"><table class="treasure-table"><thead><tr><th>宝物</th><th>类别</th><th>保管</th><th>状态</th><th>操作</th></tr></thead><tbody>'+items.map(t=>{const a=treasureLocation(s,t),locked=treasureDistributionError(s,t.id);return '<tr><td>'+treasureButton(t.id,s)+'</td><td>'+TREASURE_SLOTS[treasureSlot(t.id)]+'</td><td>'+esc(t.state==='treasury'?'势力国库':a.officer?.unit.name||'封存')+(t.state!=='treasury'?'<small>'+esc(mapNode(s,a.cityId)?.name||'沿路移动')+'</small>':'')+'</td><td>'+esc(locked&&t.state==='person'?'随军锁定':states[t.state])+(locked?'<small>'+esc(locked)+'</small>':'')+'</td><td><div class="treasure-actions"><button data-action="treasure-select" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>授予</button>'+(t.state==='person'?'<button data-action="treasure-store" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>收回国库</button>':'')+'</div></td></tr>';}).join('')+'</tbody></table></div>';
+ const table='<div class="treasure-table-scroll"><table class="treasure-table"><thead><tr><th>宝物</th><th>类别</th><th>保管</th><th>状态</th><th>操作</th></tr></thead><tbody>'+items.map(t=>{const a=treasureLocation(s,t),locked=treasureDistributionError(s,t.id);return '<tr><td>'+treasureButton(t.id,s)+'</td><td>'+TREASURE_SLOTS[treasureSlot(t.id)]+'</td><td>'+esc(t.state==='treasury'?'势力国库':a.officer?.unit.name||'封存')+(t.state!=='treasury'?'<small>'+esc(mapNode(s,a.cityId)?.name||'沿路移动')+'</small>':'')+'</td><td>'+esc(locked&&t.state==='person'?'随军锁定':states[t.state])+'</td><td><div class="treasure-actions"><button data-action="treasure-select" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>授予</button>'+(t.state==='person'?'<button data-action="treasure-store" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>收回国库</button>':'')+'</div></td></tr>';}).join('')+'</tbody></table></div>';
  let form='';if(selected){
   form='<section class="treasure-grant"><h3>授予 '+esc(treasureDesign(selected.id,s).name)+'</h3><p>来源：'+esc(selected.state==='treasury'?'势力国库':at.officer?.unit.name)+'</p>'+assignmentField('treasure-recipient','接收武将',to?.unit.name,{kind:'treasure-officer',selection:to?.unit.id,disabled:!planning});
   if(previous)form+='<p class="treasure-replacement" role="status">将替换 '+esc(previous.name)+'，原宝物归还国库。</p>';

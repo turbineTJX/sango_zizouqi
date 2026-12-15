@@ -376,6 +376,13 @@ button.info-portrait{width:calc(100% + 28px);padding:0;border:0;cursor:pointer}
 .treasure-art img{display:block;width:100%;height:100%;object-fit:contain}
 .treasure-detail-art{display:flex;justify-content:center;margin:0 0 14px}
 .treasure-detail-art .treasure-art{flex-basis:auto;width:min(192px,50vw);height:auto;aspect-ratio:1}
+.treasure-detail-art + .text-detail-view thead{display:none}
+.treasure-detail-art + .text-detail-view :is(th,td){padding:var(--ui-space-2) var(--ui-space-3)}
+.treasure-detail-art + .text-detail-view tbody th{width:36%}
+@media(max-width:600px),(max-height:500px){
+ .treasure-detail-art .treasure-art{max-width:104px}
+ .treasure-detail-art{margin-bottom:var(--ui-space-1)}
+}
 .treasure-replacement{padding:10px;border-left:3px solid #c4a76b;background:#c4a76b18}
 @media(max-height:500px){.treasure-art{flex-basis:48px;width:48px;height:48px}.treasure-detail-art .treasure-art{width:140px}}
 .treasure-slots{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}

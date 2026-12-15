@@ -466,7 +466,7 @@ function shared_assignDomestic(s,cityId,direction,officerId,{scheduled=false,aut
  expandDomesticStaffing(c);
  cancelDomestic(s,officerId);
  if(s.campaign.diplomacy)s.campaign.diplomacy.assignments=s.campaign.diplomacy.assignments.filter(a=>a.officerId!==officerId);
- const a={id:s.campaign.domestic.nextId++,cityId,direction,officerId,action:null,proposal:null,routineDay:0,lastTurn:0,lastKey:null,failures:0,waiting:'已任职，待执行时选择事务'};
+ const a={id:s.campaign.domestic.nextId++,cityId,direction,officerId,action:null,proposal:null,routineDay:0,lastTurn:0,lastKey:null,failures:0,waiting:'待命'};
  if(automatic)a.automatic=true;
  else prioritizeManualAppointment(s,a);
  s.campaign.domestic.assignments.push(a);emit(s,a,'assignment',`${o.unit.name}持续负责${c.name}${DIRECTIONS[direction]}，直到收到新的命令。`);return null;

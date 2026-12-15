@@ -1,9 +1,9 @@
 {
   "date": "2026-11-01",
-  "workflows": 113,
+  "workflows": 114,
   "chapters": 14,
-  "screenshots": 246,
-  "referenceHash": "fed42ca0b260f20de8e48dbd09d15ad9c4c427c17539e353a9769890322ed911",
+  "screenshots": 251,
+  "referenceHash": "12af0f671f143d15d2f3110114a2f2d6faa7d25edf8a2502935d2d3d14d61b80",
   "items": [
     {
       "id": "action-85",
@@ -213,6 +213,16 @@
         "appointment-selected",
         "technology-details",
         "technology-details-mobile"
+      ]
+    },
+    {
+      "id": "action-114",
+      "name": "查看内政事务",
+      "screenshots": [
+        "city-work-count",
+        "city-work",
+        "domestic-jobs",
+        "domestic-job-detail"
       ]
     },
     {
@@ -683,6 +693,7 @@
       "name": "查看效果与锁定",
       "screenshots": [
         "treasures",
+        "treasure-effect",
         "treasure-equipped"
       ]
     },

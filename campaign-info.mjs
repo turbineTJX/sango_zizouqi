@@ -21,7 +21,7 @@ import {traitChips} from './trait-display.mjs';
 import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup,aptitudeGrade} from './aptitude-display.mjs';
 import {ransomCost} from './officer-fates.mjs';
-import {campaignCurrentStatus,armyDestinationLabel,personnelPosition} from './campaign-info-status.mjs';
+import {campaignCurrentStatus,factionBattles,armyDestinationLabel,personnelPosition} from './campaign-info-status.mjs';
 import {officerActivityMarkup,siteActivityMarkup} from './officer-activity-view.mjs';
 import {unitAttributes,ATTRIBUTE_LABELS} from './unit-stats.mjs';
 import {FACTIONS,TROOPS} from './engine.mjs';
@@ -34,6 +34,7 @@ import {troopAptitude} from './tactic-learning.mjs';
 import {STRATAGEMS,officerStratagems} from './stratagems.mjs';
 import {currentDomesticWork,strategicOrderLabel} from './strategic-orders.mjs';
 import {DIRECTIONS,cityMilitary} from './domestic.mjs';
+import {domesticWaitingStatus} from './domestic-staffing.mjs';
 import {armyBattle,liveSoldiers,dailyConsumption,isPlanning} from './strategic-campaign.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>Number.isFinite(v)?Math.round(v).toLocaleString('zh-CN'):'—';
@@ -66,6 +67,26 @@ function metropolisSection(s,c){
  const center=metropolitanCenter(s,c),members=metropolitanMembers(s,c),counts=metropolitanMemberCounts(s,c);
  return section('metropolis','都市圈',fields([['府',n(counts.prefecture)],['港口',n(counts.port)],['关卡',n(counts.gate)]]).replace('class="info-fields"','class="info-fields metropolitan-counts"')+`<table class="personnel-table metropolitan-table"><thead><tr><th>名称</th><th>类型</th></tr></thead><tbody>${members.map(node=>`<tr data-metropolitan-member="${esc(node.id)}"><td>${esc(node.name)}</td><td>${metropolitanSiteName(node,center)}</td></tr>`).join('')}</tbody></table>`);
 }
+function cityWorkTable(s,c,local,person){
+ // A visiting officer may be away from the city that owns the assignment.
+ const jobs=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
+ const assigned=new Map(jobs.map(a=>[a.officerId,a]));
+ const ids=new Set([...jobs.filter(a=>a.action).map(a=>a.officerId),...assigned.keys(),...local.map(r=>r.unit.id)]);
+ const rows=[...ids].map(id=>{
+  const a=assigned.get(id),w=a?.action&&currentDomesticWork(s,id);
+  const duty=a?DIRECTIONS[a.direction]:local.find(r=>r.unit.id===id)?.unit.scouting?'侦察':'—';
+  const status=w?w.paused?'暂停':'办理中':a?.proposal?'待裁决':a?domesticWaitingStatus(a.waiting):'—';
+  return `<tr><td>${person(id)}</td><td>${esc(duty)}</td><td>${w?esc(w.title):'—'}</td><td>${w?esc(remainingDaysText(w.remaining))+' 天':'—'}</td><td>${esc(status)}</td></tr>`;
+ });
+ return `<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>武将</th><th>任职</th><th>事务</th><th>剩余</th><th>状态</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="5">暂无武将</td></tr>'}</tbody></table></div>`;
+}
+function factionArmyTable(s,armies){
+ if(!armies.length)return '<p class="muted">无</p>';
+ return `<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>军团</th><th>动向</th></tr></thead><tbody>${armies.map(a=>{
+  const status=campaignCurrentStatus(s,'army',a).find(([key])=>key==='动向')[1];
+  return `<tr><td>${infoLink('army',a.id,a.name)}</td><td>${esc(status)}</td></tr>`;
+ }).join('')}</tbody></table></div>`;
+}
 export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}={}){
  s=intelligenceWorld(s);
  const ix=campaignInfoIndex(s),entry=ix[type]?.find(x=>(x.unit?.id||x.id)===id);
@@ -80,7 +101,9 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  if(type==='city'){
   const c=entry,local=ix.officer.filter(r=>r.city===id&&!r.personFate),military=cityMilitary(s,c),durability=gateDurability(c);
   const absentTroops=c.units.filter(u=>u.mission).reduce((sum,u)=>sum+u.troops,0),absentNote=absentTroops?`<p class="muted">主将外出留城兵 ${n(absentTroops)} · 暂不可参战</p>`:'';
-  sections=[section('overview','据点概况',fields([['势力',faction(c.owner)],['地域',esc(c.province)],['类型',esc(c.kind==='city'?citySizeName(c):({gate:'关隘',port:'港口'})[c.kind]||c.kind||'城池')],['太守',person(c.governor)]])),section('resources','城防与资源',fields([['现役兵',n(military.troops)],...(absentTroops?[['其中主将外出留城兵',n(absentTroops)]]:[]),['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)],['本城金',n(c.gold)],...cityGrainFields(c),['已预留兵员',n(c.domestic?.reserved)],['城墙等级',n(c.walls)],['粮仓等级',n(c.granary)]])),section('units','驻城部队',absentNote+units(ix.unit.filter(r=>(r.stationedCity||r.city)===id&&!r.army))),section('armies','驻扎军团',links(ix.army.filter(a=>!a.travel&&a.location===id),a=>infoLink('army',a.id,a.name))),section('officers','驻城武将',links(local,r=>person(r.unit.id))),section('work','内政',!administrationKnown(s,c.owner)?'<p class="muted">未知</p>':`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>武将</th><th>任职</th><th>事务</th><th>剩余</th></tr></thead><tbody>${local.map(r=>{const w=currentDomesticWork(s,r.unit.id),duties=s.campaign.domestic.assignments.filter(a=>a.officerId===r.unit.id).map(a=>DIRECTIONS[a.direction]).concat(r.unit.scouting?'侦察':[]);return `<tr><td>${person(r.unit.id)}</td><td>${esc(duties.join('、')||'—')}</td><td>${w?esc(w.title):'—'}${w?.paused?'（暂停）':''}</td><td>${w?esc(remainingDaysText(w.remaining))+' 天':'—'}</td></tr>`;}).join('')||'<tr><td colspan="4">暂无武将</td></tr>'}</tbody></table></div>`)];
+  sections=[section('overview','据点概况',fields([['势力',faction(c.owner)],['地域',esc(c.province)],['类型',esc(c.kind==='city'?citySizeName(c):({gate:'关隘',port:'港口'})[c.kind]||c.kind||'城池')],['太守',person(c.governor)]])),section('resources','城防与资源',fields([['现役兵',n(military.troops)],...(absentTroops?[['其中主将外出留城兵',n(absentTroops)]]:[]),['预备兵',n(c.manpower)],['伤兵',n(military.wounded)],['城防耐久',n(durability.hp)+' / '+n(durability.maxHp)],['本城金',n(c.gold)],...cityGrainFields(c),['已预留兵员',n(c.domestic?.reserved)],['城墙等级',n(c.walls)],['粮仓等级',n(c.granary)]])),section('units','驻城部队',absentNote+units(ix.unit.filter(r=>(r.stationedCity||r.city)===id&&!r.army))),section('armies','驻扎军团',links(ix.army.filter(a=>!a.travel&&a.location===id),a=>infoLink('army',a.id,a.name)))];
+  if(administrationKnown(s,c.owner))sections.push(section('work','内政',cityWorkTable(s,c,local,person)));
+  else sections.push(section('officers','驻城武将',links(local,r=>person(r.unit.id))),section('work','内政','<p class="muted">未知</p>'));
   sections.push(metropolisSection(s,c));
  }else if(type==='army'){
   const a=entry,counts=armyInfoCounts(s,a),supply=armySupplyInfo(s,a),members=new Map(counts.members.map(m=>[m.unit.id,m]));
@@ -93,7 +116,9 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  }else {
   const cities=ix.city.filter(c=>c.owner===id&&cityInformation(s,c.id).state!=='unknown'),armies=ix.army.filter(a=>a.faction===id),people=ix.officer.filter(r=>r.faction===id&&!r.personFate),troops=ix.unit.filter(r=>r.faction===id);
   const partial=!administrationKnown(s,id),grain=cities.some(c=>Number.isFinite(c.grain))?cities.reduce((sum,c)=>sum+(c.grain??0),0):null;
-  sections=[section('overview','势力概况',fields([[partial?'已知据点':'据点',n(cities.length)],[partial?'可见军团':'军团',n(armies.length)],[partial?'可见部队':'部队',n(troops.length)],[partial?'可见武将':'武将',n(people.length)],[partial?'可见现役兵':'现役兵力',n(troops.reduce((sum,r)=>sum+r.unit.troops,0))],[partial?'已知存粮':'据点存粮',grain===null?'未知':n(grain)]])),section('cities',partial?'已知据点':'所属据点',links(cities,c=>city(c.id))),section('armies',partial?'可见军团':'出征军团',links(armies,a=>infoLink('army',a.id,a.name))),section('units',partial?'可见部队':'所属部队',units(troops)),section('officers',partial?'可见武将':'麾下武将',links(people,r=>person(r.unit.id)))];
+  sections=[section('overview','势力概况',fields([[partial?'已知据点':'据点',n(cities.length)],[partial?'可见军团':'军团',armies.length?infoLink('faction',id,n(armies.length),'城池与军团'):'0'],[partial?'可见部队':'部队',n(troops.length)],[partial?'可见武将':'武将',n(people.length)],[partial?'可见现役兵':'现役兵力',n(troops.reduce((sum,r)=>sum+r.unit.troops,0))],[partial?'已知存粮':'据点存粮',grain===null?'未知':n(grain)]])),section('cities',partial?'已知据点':'所属据点',links(cities,c=>city(c.id))),section('armies',partial?'可见军团':'出征军团',factionArmyTable(s,armies)),section('units',partial?'可见部队':'所属部队',units(troops)),section('officers',partial?'可见武将':'麾下武将',links(people,r=>person(r.unit.id)))];
+  const battles=factionBattles(s,id);
+  if(battles.length)sections.unshift(section('battles','当前战事','<ul>'+battles.map(b=>'<li>'+esc(b.name)+'</li>').join('')+'</ul>'));
  }
  if(type==='city'&&entry.owner===playerFaction(s))sections.push(section('finance','收支预算',finance?cityFinanceMarkup(s,entry):''));
  if(type==='faction'&&id===playerFaction(s))sections.push(section('finance','收支预算',finance?factionFinanceMarkup(s,id):''));
@@ -110,7 +135,8 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  if(type==='unit')sections.unshift(section('visual','部队能力',unitVisualSummary(entry.unit)));
  if(type==='officer'&&(!visionEnabled(s)||entry.faction===playerFaction(s)))sections.push(section('activity','动态',officerActivityMarkup(s,id,activityBefore)));
  if(type==='city'&&(!visionEnabled(s)||entry.owner===playerFaction(s)))sections.push(section('activity','动态',siteActivityMarkup(s,id,activityBefore)));
- sections.unshift(section('status','状态',fields(campaignCurrentStatus(s,type,entry,ix).map(([label,value])=>[label,esc(value)]))));
+ const status=campaignCurrentStatus(s,type,entry,ix).map(([label,value,page])=>[label,page?infoLink(type,id,value,page):esc(value)]);
+ sections.unshift(section('status','状态',fields(status)));
  if(entry.personFate?.status==='CAPTIVE'){
   const p=entry.personFate,place=p.custody?'正在押送至'+town(p.custody.destination):'关押于'+town(p.cityId);
   const terms=p.diplomaticLock?'按已签署的外交条款交接':'赎金 '+ransomCost(p);
@@ -129,7 +155,7 @@ const dossierPages={
  army:[['基本',['status','overview','supply']],['所属部队',['units','followers']],['指挥与军略',['command','strategy','bonds']]],
  unit:[['基本',['visual','status','overview','troops','custody','treasure']],['能力',['combat']],['战法',['tactics']],['军略',['stratagems']],['特性',['traits']],['羁绊',['bonds']],['所属武将',['attributes','aptitudes','work','historicalProfile']]],
  officer:[['基本',['status','overview','work','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes','historicalProfile']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']]],
- faction:[['基本',['status','overview']],['收支预算',['finance']],['城池与军团',['cities','armies']],['部队与武将',['units','officers']]]
+ faction:[['基本',['status','overview']],['收支预算',['finance']],['城池与军团',['battles','cities','armies']],['部队与武将',['units','officers']]]
 };
 function dossierMarkup(s,type,view,ix,detail){
  const entry=ix[type].find(r=>(r.unit?.id||r.id)===view.id);

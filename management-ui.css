@@ -118,6 +118,11 @@
 #overlay-root .management-window:has(.domestic-ledger) {width:780px}
 #overlay-root .management-window .domestic-ledger {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:22px}
 #overlay-root .management-window :is(.domestic-governance,.domestic-work-overview) {min-width:0;max-width:100%}
+#overlay-root .management-window .domestic-work-overview .text-button {font:inherit;min-height:28px;white-space:nowrap}
+@media(max-width:600px){
+ #overlay-root .management-window :is(.domestic-work-overview,[data-info-kind="city"] [data-info-section="work"]) .personnel-table :is(th,td) {padding-inline:var(--ui-space-1)}
+ #overlay-root .management-window :is(.domestic-work-overview,[data-info-kind="city"] [data-info-section="work"]) .personnel-table :is(th,td):first-child {min-width:4em}
+}
 #overlay-root .management-window .focus-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #overlay-root .management-window .focus-heading h3 {margin:0}
 #overlay-root .management-window .focus-heading input {width:min(38%,160px);min-width:0}

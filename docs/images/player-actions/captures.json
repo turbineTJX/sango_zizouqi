@@ -3226,5 +3226,65 @@
     },
     "capturedAt": "2026-12-13T16:16:18.406Z",
     "sourceHash": "d2e4427b754dc0e4889b6b9a3532a4bbecdbbfb5b13aa020301feca493334c75"
+  },
+  "city-work-count": {
+    "title": "点正在办理的项数",
+    "file": "images/player-actions/city-work-count.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T04:32:19.702Z",
+    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+  },
+  "city-work": {
+    "title": "逐人查看事务和剩余天数",
+    "file": "images/player-actions/city-work.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T04:32:20.336Z",
+    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+  },
+  "domestic-jobs": {
+    "title": "点事务名查看费用和计划",
+    "file": "images/player-actions/domestic-jobs.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T04:32:26.550Z",
+    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+  },
+  "domestic-job-detail": {
+    "title": "预留兵力与拟补部队",
+    "file": "images/player-actions/domestic-job-detail.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T04:32:27.790Z",
+    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+  },
+  "treasure-effect": {
+    "title": "宝物效果",
+    "file": "images/player-actions/treasure-effect.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T04:32:35.939Z",
+    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
   }
 }

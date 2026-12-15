@@ -16,12 +16,38 @@ import {treasureBondBonus,treasureBondBonuses,recordTreasureDamage} from '../tre
 import {unitAttributes} from '../unit-stats.mjs';
 import {setStatus,hasStatus,refreshShield} from '../tactics.mjs';
 import {refreshTreasureStatuses} from '../treasure-statuses.mjs';
-import {treasuresMarkup} from '../treasure-view.mjs';
+import {treasuresMarkup,treasureUnitMarkup} from '../treasure-view.mjs';
+import {TREASURE_EFFECTS,changeTreasureEffect} from '../treasure-catalog.mjs';
 import {NATIONAL_SCENARIO_DESIGNS} from '../data/design/national-scenarios.mjs';
 import {fateRoll,officerLossResult,resolveOfficerLoss,releaseCaptive} from '../officer-fates.mjs';
 import {roadDistance} from '../strategic-movement.mjs';
 import {campaignInfoDetail,campaignInfoMarkup} from '../campaign-info.mjs';
 const firstEntry=u=>Object.values(u.treasureEntries||{})[0];
+test('treasure details use short effect fields for all items and edited entry effects',()=>{
+ const u=newCampaign(7).cities.find(c=>c.id==='xuchang').units[0];
+ function fields(id,d){
+  const html=treasureUnitMarkup({...u,treasureIds:[id],treasureDesigns:{[id]:d}});
+  const details=JSON.parse(html.match(/data-details="([^"]+)"/)[1].replaceAll('&quot;','"'));
+  assert.equal(details.treasureId,id);
+  const rows=details.groups[0].rows;
+  for(const [label,,value] of rows){
+   assert.ok(value&&value.length<=18,d.name+' '+label);
+   assert.doesNotMatch(label+value,/授予|替换|换装|回合|[。；]/);
+  }
+  return rows.map(r=>r[2]).join(' ');
+ }
+ for(const [id,d] of Object.entries(TREASURE_DESIGNS)){
+  const text=fields(id,d);
+  if(d.kind==='attribute')assert.ok(text.includes(d.percent+'%'));
+  if(d.kind==='bond')assert.match(text,/已获得/);
+  if(d.kind==='entry')assert.ok(text.includes(TREASURE_EFFECTS[d.status]));
+ }
+ for(const [key,name] of Object.entries(TREASURE_EFFECTS)){
+  const text=fields('redHare',changeTreasureEffect(TREASURE_DESIGNS.redHare,'entry',key,3));
+  assert.ok(text.includes(name));
+  if(key==='regrowth')assert.match(text,/1%.*100人.*6%.*600人/);
+ }
+});
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 const fail=(ok,message)=>assert.ok(ok,message);
 function storage(s,id,cityId){const t=treasureRecord(s,id);for(const o of treasureOfficerRows(s))if(equippedTreasureIds(o.unit).includes(id))removeTreasureEquipment(o.unit,id);Object.assign(t,{state:'treasury',cityId:null,factionId:s.cities.find(c=>c.id===cityId).owner,holderId:null});return t;}

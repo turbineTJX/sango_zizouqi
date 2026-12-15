@@ -79,7 +79,7 @@ test('a manual successor takes priority while the incumbent finishes an active a
  assert.deepEqual(jobs(s).filter(x=>x.direction==='technology').map(x=>x.officerId),[id,successor]);restore(s);
 });
 test('changing one small city focus reuses its free officer and cannot borrow from another city',()=>{
- const s=newCampaign(203,'guandu-200'),c=city(s,'chenliu');
+ const s=newCampaign(203,'red-cliffs-208','cao'),c=city(s,'atlas-lishi');
  assert.equal(cityPersonnel(s,c.id).length,1);
  setCityFocus(s,c.id,'commerce');prepareCityAppointments(s);
  const first=jobs(s,c.id)[0];assert.equal(first.direction,'commerce');

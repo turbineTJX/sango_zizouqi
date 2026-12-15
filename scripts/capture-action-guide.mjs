@@ -28,6 +28,7 @@ import {treasureRecord,treasureOfficerRows} from '../treasures.mjs';
 import {lordCity,diplomaticOfficerCandidates,assignDiplomat} from '../diplomacy.mjs';
 import {proposeDiplomatic,untilDiplomatic} from '../tests/helpers/diplomacy-campaign.mjs';
 import {fundCities} from '../tests/resource-fixtures.mjs';
+import {cityPersonnel} from '../city-personnel.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {historicalBattleDraft} from '../historical-battle-library.mjs';
 import {captureScenarioDeployment} from '../scenario-deployment.mjs';
@@ -71,6 +72,7 @@ if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css',
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
+if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
 if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
@@ -585,6 +587,34 @@ const groups={
   await shot('scout-via','途经鄢陵，终点仍是许昌');
   await page.setViewportSize({width:844,height:390});await page.locator('[data-action="map-target-open"][data-kind="scout-target"]').click();
   await shot('scout-landscape','横屏核对完整途经路线，确认前可撤销改线');
+ },
+ async workDetails(){
+  const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang');
+  const ids=cityPersonnel(s,c.id).map(o=>o.unit.id).filter(id=>id!==c.governor);
+  const assign=direction=>assert.equal(assignDomestic(s,c.id,direction,ids.shift()),null);
+  fundCities(s,40000);
+  ['technology','commerce','military','military','commerce','martial','commerce','military'].forEach(assign);
+  setDomesticAutoApprove(s,true);beginDomesticTurn(s);setDomesticAutoApprove(s,false);
+  ['technology','talent','talent'].forEach(assign);
+  const label='官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态';
+  await load(s,label);await info('city',c.id);
+  const count=page.locator('[data-info-section="status"] [data-page="武将与内政"]');
+  const jobs=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.action);
+  assert.equal(await count.innerText(),jobs.length+' 项');
+  await shot('city-work-count','点正在办理的项数');await count.click();
+  const table=page.locator('[data-info-section="work"] tbody');
+  await table.waitFor();assert.equal(await table.locator('tr').filter({hasText:'办理中'}).count(),jobs.length);
+  await shot('city-work','逐人查看事务和剩余天数');
+  await load(s,label);await click('faction-domestic');
+  const list=page.locator('.domestic-work-overview');
+  await shot('domestic-jobs','点事务名查看费用和计划','.domestic-work-overview');
+  const recruit=jobs.find(a=>a.action.recruitMode==='replenish');
+  await list.locator(`[data-domestic-work="${recruit.officerId}"] [data-action="text-details"]`).click();
+  await page.locator('.text-detail-view').waitFor();await shot('domestic-job-detail','预留兵力与拟补部队');
+  await load();await click('treasure-open');
+  await page.locator('.treasure-table .treasure-name').first().click();
+  await page.locator('.treasure-detail-art img').waitFor();
+  await shot('treasure-effect','宝物效果');
  },
  async affairs(){
   await load();await click('faction-domestic');const before=await save(),second=page.locator('.priority-row').nth(1),direction=await second.getAttribute('data-priority-direction');

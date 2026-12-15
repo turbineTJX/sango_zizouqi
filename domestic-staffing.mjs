@@ -8,6 +8,24 @@ export const CITY_FOCUS=Object.freeze({
  military:'重视军事',technology:'重视技术',talent:'重视人才'
 });
 export const cityFocus=c=>c?.domestic?.focus?.mode??'manual';
+// Saves can contain full scheduling notes or approval errors. Only show the
+// relevant state in personnel lists, officer details and activity records.
+export function domesticWaitingStatus(reason=''){
+ if(reason.startsWith('协助'))return reason.includes('待提案')?'协作待批':'协助研究';
+ if(reason.startsWith('提案暂缓'))return '提案暂缓';
+ if(reason.startsWith('太守缓办'))return '太守缓办';
+ if(reason.startsWith('资源冲突'))return '待裁决';
+ if(reason.includes('预算不足'))return '预算不足';
+ if(reason.includes('钱粮或兵源不足'))return '资源不足';
+ if(reason.includes('工地')||reason.includes('施工地点'))return '无可用工地';
+ if(reason.startsWith('离间目标'))return '目标失效';
+ if(reason.startsWith('围城'))return '围城暂停';
+ if(reason.startsWith('手动委任'))return '手动优先';
+ if(reason.startsWith('前线')||reason.startsWith('敌军'))return '留守';
+ if(reason.includes('暂无值得执行')||reason.startsWith('暂无无需批准'))return '暂无事务';
+ if(reason.includes('未扣费用')||reason.includes('暂不能开办'))return '条件变化';
+ return '待命';
+}
 export function focusDirections(mode){
  return mode==='military'?['military','martial']:Object.hasOwn(DOMESTIC_DIRECTIONS,mode)?[mode]:[];
 }

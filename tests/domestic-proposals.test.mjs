@@ -18,7 +18,7 @@ import {fundCities} from './resource-fixtures.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 test('military approval, ongoing work and restored assignments show their saved destination and numbers',()=>{
  for(const [key,manpower,kind,label] of [['urgent',0,'reserve','拟征集预备兵'],['recruit',18000,'replenish','拟整补部队']]){
-  const s=newCampaign(203,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang'),id='person-342';
+  const s=newCampaign(203,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang'),id=s.campaign.idle.find(o=>o.location===c.id).unit.id;
   c.manpower=manpower;c.budget.goldReserve=c.gold;
   for(const [candidate,def] of Object.entries(ACTIONS))if(def.direction==='military'&&candidate!==key)c.domestic.cooldowns[candidate]=10000;
   assert.equal(assignDomestic(s,c.id,'military',id),null);beginDomesticTurn(s);
@@ -30,7 +30,14 @@ test('military approval, ongoing work and restored assignments show their saved 
   assert.equal(c.manpower,manpower);const saved=restore(s),before=serializeCampaign(saved);
   assert.ok(domesticWorkMarkup(saved,{cityId:c.id}).includes(label+' '+amount+' 人'));
   const details=domesticDirectionMarkup(saved,c.id,'military');assert.ok(details.includes(label+' '+amount+' 人'));
-  if(kind==='replenish'){assert.match(details,/拟补部队/);assert.ok(details.includes('曹操 '+amount+' 人'));}
+  if(kind==='replenish'){
+   const recipients=assignmentFor(saved,id).action.recipients;
+   assert.equal(recipients.reduce((sum,r)=>sum+r.amount,0),p.pick.amount);
+   for(const r of recipients){
+    const name=c.units.find(u=>u.id===r.id).name;
+    assert.ok(details.includes(name+' '+r.amount.toLocaleString('zh-CN')+' 人'));
+   }
+  }
   else assert.doesNotMatch(details,/拟补部队/);
   assert.equal(serializeCampaign(saved),before);
  }

@@ -12,7 +12,7 @@ import {isTransport,currentPersonnelSpeed,remainingPersonnelDays} from './person
 import {isDeploying} from './engine.mjs';
 import {armyBattle,roadLength} from './strategic-campaign.mjs';
 import {currentDomesticWork,strategicOrderLabel} from './strategic-orders.mjs';
-import {DIRECTIONS} from './domestic.mjs';
+import {domesticWaitingStatus} from './domestic-staffing.mjs';
 import {constructionProjectStatus} from './domestic-feedback.mjs';
 import {DIPLOMACY_GOALS,DIPLOMACY_DIRECTIONS,DIPLOMACY_RULES} from './data/design/diplomacy-rules.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
@@ -43,6 +43,7 @@ function armyStatus(s,a){
  if(waiting)result.push(['等待命令',strategicOrderLabel(s,waiting)]);
  return result;
 }
+export const factionBattles=(s,id)=>s.campaign.battles.filter(b=>!b.settled&&b.battle.sides.some(side=>side.faction===id));
 // Derived live status, kept separate from static attributes and safe for read-only consumers.
 export function campaignCurrentStatus(s,type,entry,index){
  if(type==='army')return armyStatus(s,entry);
@@ -54,7 +55,7 @@ export function campaignCurrentStatus(s,type,entry,index){
   const siege=s.campaign.battles.find(b=>!b.settled&&b.kind==='siege'&&b.cityId===r.city);
   const result=r.army?armyStatus(s,r.army):[
    ['位置',r.returning?'返城安排中':r.idle?.destination?personnelPosition(r.idle,id=>town(s,id)):town(s,r.city)],
-   ['动向',r.returning?'待返城':r.idle?.retreating?(r.idle.journey?.blocked||'撤离途中'):r.idle?.destination?(r.idle.journey?.blocked||(isTransport(r.idle)?'运输途中':r.idle.movementReason||'调任途中')):siege?'据点被围 · 内政暂停':work?work.paused?'内政事务暂停':'办理内政事务':order?'待执行':assignment?`${DIRECTIONS[assignment.direction]}任职 · ${assignment.waiting||'等待新事务'}`:s.cities.some(c=>c.governor===id)?'驻城任太守':r.prepared?'驻城备战':!administrationKnown(s,r.faction)?'在城':'驻城待命']]
+   ['动向',r.returning?'待返城':r.idle?.retreating?(r.idle.journey?.blocked||'撤离途中'):r.idle?.destination?(r.idle.journey?.blocked||(isTransport(r.idle)?'运输途中':r.idle.movementReason||'调任途中')):siege?'据点被围 · 内政暂停':work?work.paused?'内政事务暂停':'办理内政事务':order?'待执行':assignment?domesticWaitingStatus(assignment.waiting):s.cities.some(c=>c.governor===id)?'驻城任太守':r.prepared?'驻城备战':!administrationKnown(s,r.faction)?'在城':'驻城待命']]
   ;
   if(r.idle?.destination){
    const o=r.idle;
@@ -77,13 +78,13 @@ export function campaignCurrentStatus(s,type,entry,index){
  }
  if(type==='city'){
   const hiddenAdministration=!administrationKnown(s,entry.owner);
-  const siege=s.campaign.battles.find(b=>!b.settled&&b.kind==='siege'&&b.cityId===entry.id),assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===entry.id);
-  const work=hiddenAdministration?[]:assignments.filter(a=>a.action).map(a=>`${index.officer.find(r=>r.unit.id===a.officerId)?.unit.name||'武将'}：${currentDomesticWork(s,a.officerId)?.title}（余 ${days(a.action.remaining)}${a.action.paused||siege?' · 暂停':''}）`);
-  const result=[['位置',entry.province||'—'],['当前局势',siege?'正在遭受围攻':'未被围攻'],['正在办理',hiddenAdministration?'未知':work.length?work:'无'],['待执行命令',hiddenAdministration?'未知':String(s.campaign.domestic.orders.filter(q=>q.cityId===entry.id).length)+' 项']];
+  const siege=s.campaign.battles.find(b=>!b.settled&&b.kind==='siege'&&b.cityId===entry.id);
+  const count=hiddenAdministration?0:s.campaign.domestic.assignments.filter(a=>a.cityId===entry.id&&a.action).length;
+  const result=[['位置',entry.province||'—'],['当前局势',siege?'正在遭受围攻':'未被围攻'],['正在办理',hiddenAdministration?'未知':count+' 项',count?'武将与内政':null],['待执行命令',hiddenAdministration?'未知':String(s.campaign.domestic.orders.filter(q=>q.cityId===entry.id).length)+' 项']];
   if(siege)result.push(['战场',siege.name],['战役状态',battleLabel(siege,s)]);
   return result;
  }
- const armies=index.army.filter(a=>a.faction===entry.id),cities=index.city.filter(c=>c.owner===entry.id&&cityInformation(s,c.id).state!=='unknown'),battles=s.campaign.battles.filter(b=>!b.settled&&b.battle.sides.some(side=>side.faction===entry.id));
+ const cities=index.city.filter(c=>c.owner===entry.id&&cityInformation(s,c.id).state!=='unknown'),battles=factionBattles(s,entry.id);
  const partial=!administrationKnown(s,entry.id);
- return [['当前战事',battles.length?battles.map(b=>b.name):(partial?'未发现战事':'暂无进行中的战役')],[partial?'可见军团动向':'军团动向',armies.length?armies.map(a=>`${a.name}：${armyStatus(s,a).find(([label])=>label==='动向')[1]}`):(partial?'未发现军团':'暂无出征军团')],['内政事务',partial?'未知':String(s.campaign.domestic.assignments.filter(a=>a.action&&cities.some(c=>c.id===a.cityId)).length)+' 项办理中'],['调任途中',partial?'未知':String(index.officer.filter(r=>r.faction===entry.id&&r.idle?.destination).length)+' 人']];
+ return [['当前战事',battles.length+' 场',battles.length?'城池与军团':null],['内政事务',partial?'未知':String(s.campaign.domestic.assignments.filter(a=>a.action&&cities.some(c=>c.id===a.cityId)).length)+' 项办理中'],['调任途中',partial?'未知':String(index.officer.filter(r=>r.faction===entry.id&&r.idle?.destination).length)+' 人']];
 }

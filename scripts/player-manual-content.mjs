@@ -66,7 +66,7 @@ const mapping=`
 授予宝物|treasures treasure-recipients treasure-grant treasure-equipped|宝物 → 授予 → 接收武将表 → 查看同类替换提示 → 确认授予|可查找、排序并查看所在、任职与事务；内政和侦察负责人仍可合法接收。
 收回国库|treasure-equipped treasure-returned
 查看三类装备|treasure-slots
-查看效果与锁定|treasures treasure-equipped
+查看效果与锁定|treasures treasure-effect treasure-equipped
 处理新战线|encounter defense encounter-control
 临时守城编制|defense defense-manual troop-edit defense-roster-review
 自动编制守城|defense defense-auto
@@ -118,6 +118,7 @@ const mapping=`
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页或战役页 → 武将编辑器 → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
 四兵种布阵试玩|trial-setup trial-crossings trial-contact trial-compare
+查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail||内政的“人员事务”表中，点事务名可查地点、费用和计划。待命时事务栏显示“—”。
 `.trim().split('\n').map(line=>line.split('|'));
 
 export async function loadManualContent(root){

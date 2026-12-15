@@ -1,7 +1,7 @@
 import {remainingDaysText,integerText} from './number-rules.mjs';
-import {domesticStaffing} from './domestic-staffing.mjs';
-import {DIRECTIONS,TECHS,actionName,domesticConfidence,recruitmentPlanText} from './domestic.mjs';
-import {effectiveDomesticChance} from './domestic-incidents.mjs';
+import {domesticStaffing,domesticWaitingStatus} from './domestic-staffing.mjs';
+import {DIRECTIONS,actionName} from './domestic.mjs';
+import {domesticWorkLink} from './domestic-governance-view.mjs';
 import {incidentWorkMarkup} from './domestic-incident-view.mjs';
 import {domesticReference,buildingReference} from './domestic-reference.mjs';
 import {ACTIONS,BUILDINGS} from './domestic-designs.mjs';
@@ -37,11 +37,11 @@ export function domesticDirectionMarkup(s,cityId,direction){
   const {id,assignment:a,order}=entry,u=officers.find(o=>o.unit.id===id)?.unit||OFFICER_BY_ID[id],x=a?.action;
   const traits=officerRecommendation(s,u,{task:'domestic',city:c.id,direction}).traits;
   const job=x&&x.id===c.project?.actionId?project:null;
-  const work=x?`${actionName(c,x.key)}${job?.paused?' · '+job.label:x.paused?' · 暂停':''}`:a?.proposal?'待批：'+actionName(c,a.proposal.pick.key):order?'待委任':a?.waiting||'待命';
+  const work=x?`${actionName(c,x.key)}${job?.paused?' · '+job.label:x.paused?' · 暂停':''}`:a?.proposal?'待批：'+actionName(c,a.proposal.pick.key):order?'待委任':domesticWaitingStatus(a?.waiting);
   const current=order&&currentDomesticWork(s,id);
   const keep=a?.automatic?`<button type="button" class="button secondary" data-action="domestic-keep" data-officer="${esc(id)}" aria-label="固定${esc(u.name)}的委任" ${editable?'':'disabled'}>转手动</button>`:'';
-  const details=x?detailLink('事务说明',[{name:actionName(c,x.key),rows:[['办理人','',u.name],['地点','',buildingSiteName(s,x.siteId||c.id)],['目标','',TECHS[x.targetId]?.name||OFFICER_BY_ID[x.targetId]?.name||c.name],['剩余时间','',Number(x.remaining.toFixed(2))+' 天'],['已付费用','',x.cost+' 金'],['成功率','',domesticConfidence(effectiveDomesticChance(s,a))],['状态','',x.paused?'暂停':'办理中']]}],'查看事务'):'';
-  return `<article class="domestic-slot${order?' reserved':''}" data-domestic-slot="${index}" data-domestic-officer="${id}"><header><button type="button" class="domestic-slot-person" data-action="campaign-person-detail" data-officer="${id}"><span class="domestic-slot-portrait" data-art-portrait="${id}"><span>${esc(u.name.slice(-1))}</span></span><b>${esc(u.name)}</b></button><button class="button secondary" aria-label="${order?'取消委任':'解除任职'}" data-action="${order?'campaign-cancel-order':'domestic-dismiss'}" ${order?`data-order="${order.id}"`:`data-officer="${id}"`} ${editable?'':'disabled'}>${order?'取消':'解除'}</button></header><p class="domestic-slot-work">${a?.automatic?'自动 · ':''}${esc(work)} ${keep}</p>${x?`<p>${esc(buildingSiteName(s,x.siteId||c.id))} · 已付 ${x.cost} 金 · 剩余 ${Number(x.remaining.toFixed(1))} 天</p>`:''}${current?`<p>当前：${esc(current.title)} · 剩余 ${Number(current.remaining.toFixed(1))} 天</p>`:''}${order?'':''}<div class="domestic-slot-traits">${traits.map(t=>abilityButton('trait',t.id,t.name)).join('')||'<span>—</span>'}</div>${details}${a?incidentWorkMarkup(s,a):''}</article>`;
+  const details=x?domesticWorkLink(s,c,a,'查看事务'):'';
+  return `<article class="domestic-slot${order?' reserved':''}" data-domestic-slot="${index}" data-domestic-officer="${id}"><header><button type="button" class="domestic-slot-person" data-action="campaign-person-detail" data-officer="${id}"><span class="domestic-slot-portrait" data-art-portrait="${id}"><span>${esc(u.name.slice(-1))}</span></span><b>${esc(u.name)}</b></button><button class="button secondary" aria-label="${order?'取消委任':'解除任职'}" data-action="${order?'campaign-cancel-order':'domestic-dismiss'}" ${order?`data-order="${order.id}"`:`data-officer="${id}"`} ${editable?'':'disabled'}>${order?'取消':'解除'}</button></header><p class="domestic-slot-work">${a?.automatic?'自动 · ':''}${esc(work)} ${keep}</p>${x?`<p>${esc(buildingSiteName(s,x.siteId||c.id))} · 已付 ${x.cost} 金 · 剩余 ${remainingDaysText(x.remaining)} 天</p>`:''}${current?`<p>当前：${esc(current.title)} · 剩余 ${remainingDaysText(current.remaining)} 天</p>`:''}${order?'':''}<div class="domestic-slot-traits">${traits.map(t=>abilityButton('trait',t.id,t.name)).join('')||'<span>—</span>'}</div>${details}${a?incidentWorkMarkup(s,a):''}</article>`;
  }).join('');
  const record=s.campaign.domestic.cooperation[c.id+':'+direction];
  const cooperation=record?detailLink('协作记录',[{name,rows:[['时间','',campaignDate(s,{turn:record.turn,period:true})],['协作武将','',OFFICER_BY_ID[record.officerId].name+'、'+OFFICER_BY_ID[record.helperId].name],['事务','',actionName(c,record.actionKey)],['触发机会','',Math.round(record.chance*100)+'%'],['成果','',!record.success?'未触发':record.actual>0?(record.mode==='chance'?'成功率':record.mode==='progress'?'施工进度（天）':'行动成果')+' +'+integerText(record.actual)+(record.mode==='chance'?'个百分点':''):'无额外成果'],['关系','',String(record.relationGain||0)]]}],'协作记录'):'';
