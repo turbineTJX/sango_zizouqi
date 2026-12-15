@@ -124,11 +124,3 @@ test('a battle appointment can deploy seven without exceeding the standing army 
  assert.equal(restored.battle.sides[0].units.filter(u=>u.status==='active').length,7);
  assert.equal(lockDeployment(restored.battle),null);
 });
-
- test('removed postures do not change attributes or field intent',async()=>{
- const {unitAttributes}=await import('../unit-stats.mjs');const {battleIntent}=await import('../engine.mjs');const {battleCouncilMarkup}=await import('../battle-council.mjs');
- const state=createScenario('custom-battle',3,20,null,draft()),b=state.battle,u=b.sides[0].units[0];
- delete b.sides[0].battleIntent;
- const values=['balanced','aggressive','defensive'].map(tactic=>{b.sides[0].tactic=tactic;return {attributes:unitAttributes(u,b),intent:battleIntent(b,0)};});
- assert.deepEqual(values[0],values[1]);assert.deepEqual(values[0],values[2]);assert.equal(values[0].intent,'annihilate');assert.doesNotMatch(battleCouncilMarkup(b),/council-tactic|全军策略/);
- });

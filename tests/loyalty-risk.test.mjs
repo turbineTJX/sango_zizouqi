@@ -71,7 +71,7 @@ test('risk RNG and reminder state survive a current save and produce identical r
 });
 
 test('a scouting officer who suddenly resigns releases the real task and leaves a valid unique person',()=>{
- const s=newCampaign(203,'guandu-200'),id='person-409',home='town-8';
+ const s=newCampaign(203,'guandu-200'),id='person-409',home=core.servingPeople(s).get(id).location;
  for(const o of core.servingPeople(s).values())s.campaign.domestic.loyalty[o.unit.id]=100;
  assert.equal(dispatchScout(s,home,id,scoutTargets(s,home)[0].id),null);
  s.campaign.domestic.loyalty[id]=0;s.campaign.talent.seed=1972;resolveTalentResignations(s,cancelDomestic);

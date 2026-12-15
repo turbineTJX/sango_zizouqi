@@ -1,6 +1,7 @@
 import {cityReportData} from '../city-military.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {observeFixtureCity} from './helpers/observed-city.mjs';
 import {planningFront} from './helpers/strategic-planning.mjs';
 import {makeOfficer} from '../engine.mjs';
 import {cityForce} from '../city-units.mjs';
@@ -56,8 +57,9 @@ test('observed approaching relief counts fully while armies too late on real roa
 
 test('potential city relief retains half its garrison and includes arrival during the siege',()=>{
  const f=front(),{s,rear,target}=f;rear.units=[{...makeOfficer('gao',4000,0,3),homeCity:rear.id}];
- // Arrival is later than the one-day assault, but inside its battle window.
- s.roadSegments[[target.id,rear.id].sort().join(':')].distance=8;
+ // Forecast only a garrison the attacker has actually seen.
+ observeFixtureCity(s,rear.id,'yuan');
+ s.roadSegments[[target.id,rear.id].sort().join(':')].distance=2;
  const result=evaluateOffensive(s,proposal(f)),row=result.opposition.reinforcements.find(r=>r.id==='city-force:'+rear.id);
  assert.ok(row);assert.ok(row.eta>1);assert.ok(row.eta<=result.opposition.window);
  assert.equal(row.power,strategicPower(s,cityForce(rear),{opponents:proposal(f).groups[0].units})*.5);

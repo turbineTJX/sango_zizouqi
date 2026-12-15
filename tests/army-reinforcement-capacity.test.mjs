@@ -11,9 +11,19 @@ import {formedUnitCount} from '../troop-capacity.mjs';
 
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function sameCity(){
- const s=newCampaign(203,'guandu-200'),a=fieldFromCity(s,'xuchang'),b=fieldFromCity(s,'town-8'),c=s.cities.find(c=>c.id===a.location);
- b.location=c.id;
- return {s,a,b,c,follower:a.units.find(u=>u.id==='jin')};
+ const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang');
+ // Stage eleven real units for the merge and keep a resident for recruitment.
+ const sources=s.cities.filter(t=>t.owner===c.owner&&t!==c);
+ for(const source of sources){
+  if(c.units.length>=12)break;
+  const moved=source.units.splice(0,12-c.units.length);
+  if(moved.some(u=>u.id===source.governor))source.governor=null;
+  c.units.push(...moved);
+ }
+ assert.ok(c.units.length>=12);
+ c.governor=null;
+ const ids=c.units.map(u=>u.id),a=fieldFromCity(s,c.id,{ids:ids.slice(0,6)}),b=fieldFromCity(s,c.id,{ids:ids.slice(6,11)});
+ return {s,a,b,c,follower:a.units.at(-1)};
 }
 
 test('two armies can merge with ten formed units and a follower, while eleven formed units are refused',()=>{
@@ -58,7 +68,7 @@ test('paid recruitment fills the tenth unit once, keeps the other follower and c
 
 test('paid domestic replenishment rechecks the formed-unit limit after a merge and refunds unused training',()=>{
  for(const mergeBefore of [true,false]){
-  const {s,a,b,c,follower}=sameCity(),officer='person-342';follower.troops=0;
+  const {s,a,b,c,follower}=sameCity(),officer=c.units[0].id;follower.troops=0;
   c.manpower=18000;syncResourceTotals(s);
   for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='military'&&key!=='recruit')c.domestic.cooldowns[key]=10000;
   if(mergeBefore)assert.equal(mergeCampaignArmies(s,a.id,b.id),null);

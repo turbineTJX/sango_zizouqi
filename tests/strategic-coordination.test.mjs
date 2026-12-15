@@ -63,12 +63,13 @@ test('coordinated mixed land and water timing matches real ship speeds and daily
  // Keep the saved nationwide nodes (including camp observations) while the
  // controlled journey uses only these three real land/water road legs.
  s.junctions.push(...ports);s.roads=[[home.id,ports[0].id],[ports[0].id,ports[1].id],[ports[1].id,rear.id]];
- for(const edge of s.roads)s.roadSegments[[...edge].sort().join(':')]={distance:edge.includes(home.id)||edge.includes(rear.id)?7.5:150};
+ for(const edge of s.roads)s.roadSegments[[...edge].sort().join(':')]={distance:edge.includes(home.id)||edge.includes(rear.id)?2:12};
  const u=home.units[0];u.equipment.ship='ship';const path=[...ports.map(p=>p.id),rear.id];
  assert.equal(launchExpedition(s,{cityId:home.id,officerIds:[u.id],leader:u.id,advisor:u.id,target:rear.id,route:path,policy:'auto'},{scheduled:true,faction:'yuan'}),null);
  const army=s.armies.find(a=>a.units.some(v=>v.id===u.id)),expected=strategicColumnTravelDays(s,army,path),start=s.campaign.day;
  assert.equal(expected,strategicTravelDays(s,army,path),'ordinary and coordinated timing use the same actual ship speeds');
- for(let i=0;i<60&&army.location!==rear.id;i++){s.campaign.ai.lastPlanDay=s.campaign.day;if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
+ assert.ok(Number.isFinite(expected)&&expected>0);
+ for(let i=0;i<expected&&army.location!==rear.id;i++){s.campaign.ai.lastPlanDay=s.campaign.day;if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
  assert.equal(army.location,rear.id);assert.equal(s.campaign.day-start,expected);
 });
 

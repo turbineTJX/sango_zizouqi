@@ -1,7 +1,7 @@
 // Experiment protocol, not game rules. Changes require a new frozen session.
 const freeze = x => { if (x && typeof x === 'object') { Object.values(x).forEach(freeze); Object.freeze(x); } return x; };
 export const PROTOCOL = freeze({
-  version: 2, domain: 'battle', budgetHours: 8, maximumCandidates: 3,
+  version: 3, domain: 'battle', budgetHours: 8, maximumCandidates: 3,
   developmentSeeds: [6103019, 6103043], independentSeeds: 8, alpha: 0.05 / 3,
   // Mixed controllers share one frozen engine. This version supports only
   // the battle-ai module; command conditions/order must remain unchanged.
@@ -58,6 +58,12 @@ export const CHECK_CASES = freeze({
   ],
 });
 export const casesFor = group => [...CASES[group], ...CHECK_CASES[group]];
+// Place the designated core and two teammates on adjacent deployment cells.
+// Ranged cores stay behind their screen. The worker mirrors cells for side 1.
+export function playerPositions(spec) {
+  const cells=spec.roster==='mixed-zhou'?[[2,3],[3,3],[2,4]]:[[4,3],[3,3],[4,4]];
+  return spec.slots.map((index,i)=>({index,x:cells[i][0],y:cells[i][1]}));
+}
 export const variantsFor = spec => spec.kind==='player'?['default','arranged']:spec.kind==='advantage'?['normal','more-troops']:['normal'];
 
 const ROSTERS = freeze({

@@ -11,8 +11,9 @@ test('all twenty-one strategies explicitly configure an implemented simple AI co
  for(const change of [d=>{delete d.stratagems.heal.ai;},d=>{d.stratagems.storm.ai='predict-best-value';},d=>{d.stratagems.refresh.ai='heal';}]){const d=structuredClone(DESIGN_TABLES);change(d);assert.ok(validateDesignTables(d).some(e=>e.includes('.ai')));}
 });
 for(const key of Object.keys(STRATAGEMS))for(const side of [0,1]){
- for(const seed of [AI_TEST_SEEDS.development[0],AI_TEST_SEEDS.validation[0]])test(STRATAGEMS[key].name+' AI automatically casts after real charging, side '+side+', seed '+seed,()=>{
-  const state=stratagemAiFixture(key,side,seed);runStratagemAiProbe(state,key,side);
+ // The separate stratagem audit repeats these probes over the full seed set.
+ test(STRATAGEMS[key].name+' AI automatically casts after real charging, side '+side,()=>{
+  const state=stratagemAiFixture(key,side,AI_TEST_SEEDS.validation[0]);runStratagemAiProbe(state,key,side);
  });
  test(STRATAGEMS[key].name+' AI holds its full gauge when the condition fails, side '+side,()=>{
   const state=stratagemAiFixture(key,side,AI_TEST_SEEDS.validation[1],false);runStratagemAiProbe(state,key,side,{positive:false});

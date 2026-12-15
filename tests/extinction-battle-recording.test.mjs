@@ -17,8 +17,8 @@ test('extinction transfers originals without rewriting the concluded battle load
  const defender=r.battle.sides[1-r.attackSide],held=defender.units.flatMap(u=>equippedTreasureIds(u));assert.ok(held.length);
  // End this controlled siege through the common settlement, including actual
  // last-main-city extinction and confiscation. No AI outcome is inferred.
- for(const u of defender.units){u.hp=0;u.battleDamage=u.initial;u.status='defeated';}
- r.battle.result={winner:r.attackSide,reason:'击溃'};
+ r.battle.siege.gate.hp=0;
+ r.battle.result={winner:r.attackSide,reason:'城门失守'};
  advanceCampaignStep(s);assert.ok(r.settled);assert.ok(s.campaign.talent.defeats.cao);
  assert.deepEqual(defender.units.flatMap(u=>equippedTreasureIds(u)),held);
  assert.ok(held.every(id=>s.campaign.treasures.items.find(t=>t.id===id).factionId!=='cao'));
@@ -47,8 +47,8 @@ test('confiscating the last custom weapon preserves both days of a concurrent ba
  advanceCampaignStep(s);
  const ongoing=activeBattles(s).find(r=>r.kind==='field');
  const siege=activeBattles(s).find(r=>r.kind==='siege'&&r.cityId==='chenliu');
- for(const u of siege.battle.sides[1-siege.attackSide].units){u.hp=0;u.battleDamage=u.initial;u.status='defeated';}
- siege.battle.result={winner:siege.attackSide,reason:'击溃'};advanceCampaignStep(s);
+ siege.battle.siege.gate.hp=0;
+ siege.battle.result={winner:siege.attackSide,reason:'城门失守'};advanceCampaignStep(s);
  assert.ok(siege.settled&&!ongoing.settled);
  assert.equal(treasureRecord(s,'blueSteel').state,'treasury');
  assert.ok(advanceCampaignDay(s).dayEnded);

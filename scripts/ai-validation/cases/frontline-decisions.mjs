@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 export async function exercise({source}){
  const load=file=>import(pathToFileURL(join(source,file)));
  const {planningFront}=await load('tests/helpers/strategic-planning.mjs');
+ const {observeFixtureCity}=await load('tests/helpers/observed-city.mjs');
  const {fieldFromCity}=await load('tests/helpers/field-campaign.mjs');
  const {makeOfficer}=await load('engine.mjs');
  const {initializeVision,updateVision,intelligenceWorld}=await load('strategic-vision.mjs');
@@ -41,8 +42,7 @@ export async function exercise({source}){
  const stationed=fieldFromCity(s,target.id);stationed.units.forEach(u=>u.troops=3000);
  initializeVision(s);
  const reports=s.campaign.vision.factions.yuan;
- reports.scouted.push({id:reports.nextSightId++,x:900,y:900,expiresDay:3});
- s.campaign.day=2;updateVision(s);
+ s.campaign.day=2;observeFixtureCity(s,target.id,'yuan',1);
  const proposal={faction:'yuan',staging:home,target,groups:[{c:home,units:home.units.slice(0,2),days:0}],assaultDays:1,siegeDays:2};
  const assessment=()=>evaluateOffensive(s,proposal);
  const lit=assessment();reports.scouted[0].expiresDay=2;updateVision(s);
@@ -84,7 +84,7 @@ export async function exercise({source}){
   for(let i=0;i<55&&target.owner!=='yuan'&&!s.campaign.battles.length;i++)if(advanceCampaignStep(s).paused)break;
   return {result,facts,battled:s.campaign.battles.length>0,occupied:target.owner==='yuan'};
  }
- const same=reliefRace(1),late=reliefRace(6),guarded=reliefRace(6,{guard:true}),neutral=reliefRace(3,{neutral:true});
+ const same=reliefRace(1),late=reliefRace(6),guarded=reliefRace(3,{guard:true}),neutral=reliefRace(3,{neutral:true});
  checks.sameDayDefendersFight=same.battled&&same.result.opposition.reinforcementPower>0&&same.result.opposition.walls>0&&same.result.counterPower===0;
  checks.lateArrivalReallyFindsCapturedCity=late.occupied&&!late.battled;
  checks.emptyCityHasNoOpeningBattle=late.result.opposition.total===0&&late.facts.siegeDays===0&&late.result.estimatedLosses===0;

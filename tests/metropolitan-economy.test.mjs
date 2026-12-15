@@ -22,7 +22,9 @@ test('small cities, rich centers and large metropolises have different physical 
   assert.equal(localBuildingLimit(s,xuchang,key,xuchang.id),6);
   assert.equal(localBuildingLimit(s,xuchang,key,outer[0].id),2);
   assert.equal(buildingLimit(s,xuchang,key),8);
-  assert.equal(buildingLimit(s,city('town-31'),key),12);
+  const largest=Math.max(...s.cities.map(c=>buildingLimit(s,c,key)));
+  assert.ok(largest>buildingLimit(s,xuchang,key));
+  assert.ok(largest<=ECONOMY_RULES.development.metropolitanMax);
  }
  const big=city('jinyang'),small=metropolitanMembers(s,big).find(n=>n.citySize==='small');
  assert.equal(localBuildingLimit(s,big,'farm',small.id),2);

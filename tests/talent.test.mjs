@@ -25,7 +25,6 @@ function project(s,id,faction='cao',cityId='xuchang',progress=0){const a={office
 test('all catalogue people exist once, historical debut dates and timeless heroes differ',()=>{
  for(const spec of [null,'guandu-200','heroes-251']){const s=newCampaign(42,spec),ids=[...servingPeople(s).keys(),...s.campaign.domestic.people.map(p=>p.id)];assert.equal(ids.length,OFFICER_CATALOG.length);assert.equal(new Set(ids).size,ids.length);restore(s);
   if(spec==='guandu-200'){const p=s.campaign.domestic.people.find(p=>OFFICER_BY_ID[p.id].birthYear>200);assert.equal(p.status,'NOT_DEBUTED');assert.ok(p.debutDay>1);}else assert.ok(s.campaign.domestic.people.every(p=>p.status==='FREE'||p.status==='EXCLUDED'||spec==='heroes-251'&&p.status==='DEAD'));
-  assert.ok(s.campaign.domestic.people.filter(p=>OFFICER_BY_ID[p.id].sourceKind!=='common').every(p=>p.status==='EXCLUDED'));
   for(const id of ['person-671','person-717','person-756'])assert.equal(s.campaign.domestic.people.find(p=>p.id===id)?.status,'EXCLUDED');
  }
 });

@@ -1,13 +1,11 @@
-import {currentBattle,readyCurrent,resumeCurrent,tacticHolder} from './helpers/current-battle.mjs';
-import {equipmentEntry} from './helpers/current-battle.mjs';
-import {combatType} from '../troop-equipment.mjs';
+import {currentBattle,readyCurrent,resumeCurrent,tacticHolder,equipmentEntry} from './helpers/current-battle.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave,syncCombatForm} from '../engine.mjs';
 import {unitTactics,setStatus,hasStatus,shieldAmount} from '../tactics.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
-import {detected,remedy,breakStealth} from '../battle-status-rules.mjs';
+import {remedy} from '../battle-status-rules.mjs';
 import {holdsLine} from '../engagement.mjs';
 
 const entry=(id,type,troops=3000)=>({...equipmentEntry(id,type),troops});
@@ -40,8 +38,6 @@ test('Liu Bei supplies bounded regrowth and shields instead of instant healing a
  const x=scene('person-636','spear');x.ally.hp-=600;x.ally.battleDamage=600;const hp=x.ally.hp;cast(x,'unique-person-636');assert.ok(hasStatus(x.b,x.ally,'regrowth'));assert.ok(shieldAmount(x.b,x.ally)>0);assert.equal(x.ally.hp,hp);assert.equal(hasStatus(x.b,x.ally,'camp'),false);stepBattle(x.b);assert.ok(x.ally.hp>hp);assert.ok(x.ally.hp-hp<=600*.35);resume(x);
  const y=scene('person-636','spear');y.u.intent=100;y.u.skillReady['unique-person-636']=0;stepBattle(y.b);assert.equal(y.u.tacticCasts['unique-person-636']||0,0);
 });
-test('Xu Shu no longer receives retired identity insight at level one',()=>{const x=scene('person-294','spear');setStatus(x.b,x.target,'stealth',8);stepBattle(x.b);assert.equal(hasStatus(x.b,x.u,'insight'),false);assert.equal(x.u.traitState['hero-person-294:0'],undefined);resume(x);});
-test('Gan Ning does not retain retired automatic stealth or haste identity effects',()=>{const x=scene('person-119');x.u.cooldown=0;stepBattle(x.b);assert.equal(hasStatus(x.b,x.u,'stealth'),false);assert.equal(hasStatus(x.b,x.u,'attackHaste'),false);assert.equal(x.u.traitState['hero-person-119:1'],undefined);resume(x);});
 test('anchored gives basic range only with zero movement and no damage reduction',()=>{
  const x=scene(tacticHolder('anchor','ship',['person-1','shao','tian']),'ship');const before=unitAttributes(x.u,x.b);cast(x,'anchor');assert.ok(hasStatus(x.b,x.u,'anchored'));const after=unitAttributes(x.u,x.b);assert.equal(after.range,before.range+1);assert.equal(after.move,0);assert.equal(after.damageReduction,before.damageReduction);remedy(x.b,x.u,'breakFormation');assert.equal(unitAttributes(x.u,x.b).range,before.range);
 });

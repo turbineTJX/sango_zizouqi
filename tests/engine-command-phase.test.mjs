@@ -2,7 +2,7 @@ import {syncFixtureLearning} from './helpers/learn-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario,SCENARIOS} from './helpers/scenarios.mjs';
-import {lockDeployment,stepBattle,validateSave,COMMAND_RESOURCE,deployUnit} from '../engine.mjs';
+import {lockDeployment,stepBattle,validateSave,COMMAND_RESOURCE} from '../engine.mjs';
 import {recoverableWounded} from '../tactics.mjs';
 
 test('电脑自然充能后的军略在部队行动结束后下达，与玩家操作处于相同边界',()=>{
@@ -20,27 +20,21 @@ test('电脑自然充能后的军略在部队行动结束后下达，与玩家�
  assert.deepEqual(resumed.battle,b);
 });
 
-test('自然击溃守军后，刘备仍可凭实际战意救治伤兵',t=>{
- const unit=(id,type,troops)=>({id,type,troops,level:5,retreatAt:null});
- // An authored siege fixture: enough gate durability to observe the period
- // after the defenders fall. No intent, cooldown or wounded ledger injection.
- const fixture={...SCENARIOS.find(s=>s.id==='siege'),id:'engine-gate-support',ownName:'攻城验证军',enemyName:'守城验证军',terrain:'land',gateHp:60000,limit:480,waves:[],ownTeamRoles:{leader:'person-396',advisor:'yu'},enemyTeamRoles:{leader:'jin',advisor:'jin'},ownTeam:[unit('person-396','cavalry',6000),unit('person-636','spear',3000),unit('yu','crossbow',3000)],enemyTeam:[unit('jin','spear',1800),unit('yuanxia','archer',1800),unit('person-610','crossbow',1800)]};
- SCENARIOS.push(fixture);t.after(()=>SCENARIOS.splice(SCENARIOS.indexOf(fixture),1));
- const state=createScenario(fixture.id,2),b=state.battle;b.sides.forEach(s=>s.tactic='balanced');
- // Freeze the authored contact lanes; this tests post-defender support,
- // independently of changes to automatic council deployment.
- for(const [side,positions] of [[0,[['person-396',3,0],['person-636',2,3],['yu',1,3]]],[1,[['jin',9,3],['yuanxia',11,4],['person-610',11,3]]]])for(const [id,x,y] of positions)assert.equal(deployUnit(b,id,x,y,side),null);
-
- validateSave(structuredClone(syncFixtureLearning(state)));lockDeployment(b);
- while(!b.result&&b.sides[1].units.some(u=>u.status==='active'&&u.hp>0))stepBattle(b);
- assert.equal(b.result,null);assert.ok(b.siege.gate.hp>0);
- const liu=b.sides[0].units.find(u=>u.id==='person-636');
- const oldLiu=liu.tacticCasts['unique-person-636']||0;
- assert.ok(b.sides[0].units.some(u=>recoverableWounded(u)>0));
- const resumed=validateSave(structuredClone(syncFixtureLearning(state)));
- while(!b.result){stepBattle(b);stepBattle(resumed.battle);assert.ok(b.tick<=480);}
- assert.ok(liu.tacticCasts['unique-person-636']>oldLiu,'义勇援军不依赖敌方活部队');
- assert.equal(b.result.reason,'城门失守');assert.deepEqual(resumed.battle,b);validateSave(state);
+test('守军溃败后，义勇援军仍可对有伤兵的友军生效',()=>{
+ const unit=id=>({id,type:'spear',troops:3000,level:5,retreatAt:null});
+ const state=createScenario('custom-battle',2,0,null,{seed:2,terrain:'land',battleKind:'siege',gateHp:60000,
+  ownTeam:[unit('person-636'),unit('yu')],enemyTeam:[unit('jin')]});
+ const b=state.battle,[liu,ally]=b.sides[0].units,defender=b.sides[1].units[0];
+ assert.equal(lockDeployment(b),null);
+ Object.assign(defender,{hp:0,battleDamage:defender.initial,status:'defeated'});
+ Object.assign(ally,{x:3,y:3,hp:2400,battleDamage:600});
+ Object.assign(liu,{x:4,y:3,intent:100});
+ assert.ok(recoverableWounded(ally)>0);
+ const resumed=validateSave(structuredClone(state));
+ stepBattle(b);stepBattle(resumed.battle);
+ assert.equal(liu.tacticCasts['unique-person-636'],1);
+ assert.ok(ally.statuses.regrowth);assert.ok(b.siege.gate.hp>0);
+ assert.deepEqual(resumed.battle,b);validateSave(state);
 });
 
 test('本步已结算战果时不再追加电脑军略，即使自然充能恰好蓄满',t=>{

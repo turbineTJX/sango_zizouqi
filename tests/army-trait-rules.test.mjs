@@ -2,8 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {makeOfficer,activeUnits,lockDeployment,fillSlots,validateSave,stepBattle} from '../engine.mjs';
-import {frontlineCapacity,validFrontline,armyMarchMultiplier} from '../army-trait-rules.mjs';
-import {movementPoints} from '../strategic-movement.mjs';
+import {frontlineCapacity,validFrontline} from '../army-trait-rules.mjs';
 import {newCampaign,launchExpedition,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from './helpers/auto-domestic-campaign.mjs';
 import {assignDomestic,assignmentFor,actionCandidates,ACTIONS} from '../domestic.mjs';
 import {receiveResidentWounded} from '../city-wounded.mjs';
@@ -40,12 +39,6 @@ test('seven starters do not accelerate eighth and ninth reinforcement arrivals',
  const s=scene(1,'cao',[{count:2,tick:20}]),b=s.battle;assert.equal(activeUnits(b,1).length,7);
  const dead=activeUnits(b,1)[0];dead.hp=0;dead.status='defeated';fillSlots(b,1);assert.equal(activeUnits(b,1).length,6);
  b.tick=20;fillSlots(b,1);assert.equal(activeUnits(b,1).length,7);
-});
-test('removed speed traits do not alter actual army movement',()=>{
- const a={units:[makeOfficer('yuanxia',2000),makeOfficer('cao',2000)],leader:'yuanxia',morale:80,hunger:0};
- const speed=movementPoints(a);assert.equal(armyMarchMultiplier(a),1);
- const control=structuredClone(a);control.units[0].id='plain';control.leader='plain';assert.ok(Math.abs(speed-movementPoints(control))<.002);
- a.leader='cao';assert.equal(armyMarchMultiplier(a),1);a.leader='yuanxia';a.units[0].troops=0;assert.equal(armyMarchMultiplier(a),1);
 });
 test('Qingnang enables actual clinic-free treatment but preserves grain and real-wound limits',()=>{
  const s=newCampaign(93),c=s.cities.find(c=>c.id==='xuchang'),doctorId='person-705';

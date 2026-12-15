@@ -25,6 +25,7 @@ export const PLAYER_AI_DECISIONS=Object.freeze({
  captive:entry(['personnel'],[['officer-fates.mjs','releaseCaptive']],[['diplomacy.mjs','diplomaticCandidates'],['diplomacy.mjs','advanceDiplomacy']],'优先实际外交赎回和交换；未达成保留俘虏，失去关押条件按公共规则释放')
 });
 export const NON_DECISION_PAGES=Object.freeze({
+ 'formation-trial':'独立布阵试玩，玩家设置站位与兵力，双方按同一套自动行动规则接战',
  officers:'编辑本机武将库与新局人物快照，不属于局内军政决策',
  'treasure-editor':'编辑宝物初始规则；保存后用于新局，双方共用开局快照',
  maps:'战场用途分类、逐格地形与初始地图规则编辑；开战后双方共用地图快照',

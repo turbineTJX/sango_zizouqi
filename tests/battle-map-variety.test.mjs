@@ -13,9 +13,9 @@ test('all 21 authored maps have distinct layouts, usable deployments, exits and 
  assert.equal(Object.keys(BATTLE_MAPS).length,21);
  assert.deepEqual(validateBattleMaps(),[]);
  for(const ids of Object.values(FIELD_MAP_IDS))assert.equal(new Set(ids.map(id=>JSON.stringify(BATTLE_MAPS[id].tiles))).size,3);
- const malformed=structuredClone(BATTLE_MAPS);malformed['hill-pass'].tiles[0].pop();assert.match(validateBattleMaps(malformed).join('\n'),/14×8/);
+ const malformed=structuredClone(BATTLE_MAPS);malformed['hill-pass'].tiles[0].pop();assert.ok(validateBattleMaps(malformed).some(error=>error.includes('hill-pass')));
  const isolated=structuredClone(BATTLE_MAPS);isolated['plain-open'].tiles[0][1]='rock';isolated['plain-open'].tiles[1][0]='rock';
- assert.match(validateBattleMaps(isolated).join('\n'),/部署格0,0无法接敌或撤离/);
+ assert.ok(validateBattleMaps(isolated).some(error=>error.includes('plain-open')&&error.includes('0,0')));
 });
 
 test('mountain walls block both infantry and ship carriers; bridges connect opposite river banks',()=>{

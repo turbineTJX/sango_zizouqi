@@ -5,7 +5,6 @@ import {planEnemyArmy} from '../battle-ai.mjs';
 import {fillSlots,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {planReserveEntriesAI,configureReserveEntry,reserveEntryCells} from '../reserve-entry.mjs';
 import {BATTLE_MAPS,battleMap} from '../data/design/battle-maps.mjs';
-import {formationCells} from '../bond-battlefield.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid} from '../hex-grid.mjs';
 import {routeTo,unitTactics} from '../tactics.mjs';
 import {chooseStratagemPoint} from '../stratagem-area.mjs';
@@ -57,20 +56,16 @@ test('default and configured reserves wait for a real own-side entry cell on bot
  }
 });
 
-test('occupied reserve fallback and blocked formation marks rotate without choosing rock',()=>{
+test('reserve fallback avoids occupied and blocked cells and rotates with the battlefield',()=>{
  const b=createScenario('field',715123).battle;b.mapData=structuredClone(BATTLE_MAPS['plain-open']);
  const u=b.sides[0].units.at(-1);Object.assign(u,{status:'reserve',x:-1,y:-1,reserveEntry:{x:3,y:3}});
  Object.assign(b.sides[0].units[0],u.reserveEntry);
  b.mapData.tiles[2][3]='rock';b.mapData.tiles[3][2]='rock';
- for(const id of ['bondGuard','bondTigerFormation','bondDragonFormation']){
-  // Occupy every original mark with impassable terrain so the fallback is exercised.
-  for(const p of formationCells(b,0,id))b.mapData.tiles[p.y][p.x]='rock';
-  const c=mirrored(b),marks=formationCells(b,0,id);
-  assert.ok(marks.every(p=>b.mapData.tiles[p.y][p.x]!=='rock'));
-  assert.deepEqual(formationCells(c,1,id),marks.map(rotate));
- }
+ const cells=reserveEntryCells(b,u);
+ assert.ok(cells.length>0);
+ assert.ok(cells.every(p=>b.mapData.tiles[p.y][p.x]!=='rock'&&(p.x!==3||p.y!==3)));
  const c=mirrored(b),v=c.sides[1].units.find(v=>v.id===u.id);
- assert.deepEqual(reserveEntryCells(c,v),reserveEntryCells(b,u).map(rotate));
+ assert.deepEqual(reserveEntryCells(c,v),cells.map(rotate));
 });
 
 test('automatic movement and tactic paths take corresponding legal routes after rotation',()=>{

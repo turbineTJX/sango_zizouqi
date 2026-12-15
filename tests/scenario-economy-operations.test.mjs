@@ -27,7 +27,8 @@ test('AI diplomacy leaves the last necessary resident farmer at work while expli
  c.farm=localBuildingLimit(s,c,'farm');assert.ok(!cityNeedsAgriculture(s,c));assert.ok(diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
 });
 test('food staffing forecasts domestic full-capacity replenishment beyond the strategic 4500 target',()=>{
- const s=newCampaign(417,'coalition-190'),c=s.cities.find(c=>c.id==='town-21');c.farm=2;
+ const s=newCampaign(417,'coalition-190'),c=s.cities.find(c=>c.id==='chenliu');c.farm=2;
+ assert.equal(c.units.length,6);
  // Six ordinary 4500-person units fit these fields, but the actual officers'
  // legal full-capacity units do not. Existing money and grain remain plentiful.
  assert.ok(c.grain>10000);assert.ok(cityRecurringIncome(s,c).grain>=6*4500/100*10);assert.ok(cityNeedsAgriculture(s,c));
@@ -89,7 +90,8 @@ test('natural field and warehouse losses justify paid work only when the city ne
  }
 });
 test('one timely reserve-grain specialist can cover two small risks and claims both once paid',()=>{
- const s=newCampaign(417,'all-heroes-251'),c=s.cities.find(t=>t.id==='town-8'),specialist='person-35',other='person-389';
+ const s=newCampaign(417,'all-heroes-251'),specialist='person-35',other='person-389';
+ const c=s.cities.find(t=>cityPersonnel(s,t.id).some(o=>o.unit.id===specialist));
  c.gold=10000;c.grain=2500;c.budget.grainReserve=2200;
  c.domestic.opportunities=['disaster','mold'].map(kind=>({kind,amount:240,saved:0,expires:5}));
  const options=id=>actionCandidates(s,{cityId:c.id,direction:'agriculture',officerId:id,lastKey:null,failures:0}).filter(x=>ACTIONS[x.key].kind==='rescue').map(x=>x.key);

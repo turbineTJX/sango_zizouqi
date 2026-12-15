@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
-import {issueCommand,lockDeployment,stepBattle,validateSave,unitAttributes} from '../engine.mjs';
+import {issueCommand,lockDeployment,stepBattle,settleBattle,validateSave,unitAttributes} from '../engine.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {hexDistance,sideCell} from '../hex-grid.mjs';
@@ -228,10 +228,30 @@ test('a real rush pays once, advances over turns, and resumes deterministically 
  assert.ok(observedMovement);assert.equal(x.u.movementAim,null);assert.equal(x.u.tacticCasts.rush,1);assert.ok(x.target.hp<hp);assert.deepEqual(x.state,copy);
 });
 test('an interrupted rush does not refund its charge or hit the old target',()=>{
- const x=currentBattle('rush','cavalry',{enemyTypes:['halberd','archer']});Object.assign(x.target,{x:7,y:3});x.u.intent=100;x.u.skillReady.rush=0;
+ const x=currentBattle('rush','cavalry',{enemyTypes:['halberd','archer']});Object.assign(x.target,{x:7,y:3});Object.assign(x.rear,{x:9,y:5});x.u.intent=100;x.u.skillReady.rush=0;
  stepBattle(x.b,{aiSides:[]});assert.ok(x.u.movementAim);const hp=x.target.hp;setStatus(x.b,x.u,'root',4);
  stepBattle(x.b,{aiSides:[]});assert.equal(x.u.movementAim,null);assert.equal(x.u.tacticCasts.rush,1);assert.equal(x.target.hp,hp);
- assert.ok(x.b.effects.some(e=>e.from===x.u.id&&e.missed&&e.text==='突进中断'));
+ const {state,u:rider}=x;
+ const miss=x.b.effects.find(e=>e.from===rider.id&&e.missed);
+ assert.equal(miss.to,x.target.id);
+ assert.equal(miss.damage,0);
+ assert.equal(miss.tacticGeometry,undefined);
+ const resumed=validateSave(JSON.parse(JSON.stringify(state)));
+ assert.deepEqual(resumed,state);
+
+ for(const patch of [{damage:1},{healing:1},{shieldAbsorbed:1},{outcome:[]},{phase:'cast'},
+   {to:rider.id},{label:'虎豹突击'},{text:'落空'},{skill:false},{ongoing:true},
+   {tacticGeometry:{kind:'line',cells:[{x:miss.x,y:miss.y}]}}]){
+   const forged=structuredClone(state);
+   Object.assign(forged.battle.effects.find(e=>e.from===rider.id&&e.missed),patch);
+   assert.throws(()=>validateSave(forged),/战法落空记录无效/);
+ }
+ const unspent=structuredClone(state);
+ delete unspent.battle.sides[0].units.find(u=>u.id===rider.id).tacticCasts.rush;
+ assert.throws(()=>validateSave(unspent),/战法落空记录无效/);
+ while(!state.battle.result){stepBattle(state.battle);stepBattle(resumed.battle);}
+ assert.deepEqual(resumed.battle,state.battle);
+ assert.deepEqual(settleBattle(resumed),settleBattle(state));
 });
 for(const [skill,type] of [['rush','cavalry'],['terror','cavalry'],['tiger-charge','tigerCavalry'],['navalRam','mengchong']])test(skill+' reaches its route end and saves a miss when the target retreats',()=>{
  const x=currentBattle(skill,type),hp=x.target.hp;

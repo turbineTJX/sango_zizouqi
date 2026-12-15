@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,serializeCampaign,transferOfficer} from '../strategic-campaign.mjs';
+import {newCampaign,serializeCampaign,transferOfficer,appointGovernor} from '../strategic-campaign.mjs';
 import {newCommand,selectCommandPoint,editCommandWaypoint,changeCommandUnit,commandRoute,commandMarkup} from '../strategic-command.mjs';
+import {hasStrategicTrait} from '../strategic-traits.mjs';
 import {personnelRouteDays,advancePersonnel} from '../personnel-movement.mjs';
 
 test('reselecting the destination preserves the edited route; explicit reset restores the default',()=>{
@@ -23,10 +24,14 @@ test('unchanged troop fields do not enroll extra units or erase the destination 
 });
 
 test('transport preview uses actual carrier speed and relay handoff days without changing the campaign',()=>{
- for(const relay of [null,'luoyang'])for(const grain of [0,47]){
-  const s=newCampaign(203,'guandu-200'),p=newCommand(s,'transfer','xuchang');
-  const carrierAtHome=s.campaign.idle.find(o=>o.unit.id==='person-195'&&o.location===p.city);assert.ok(carrierAtHome);
-  p.selected=[carrierAtHome.unit.id];p.destination='chenliu';p.step='target';p.cargo.grain=grain;p.relay=grain?relay:null;
+ for(const [grain,relay] of [[0,null],[47,null],[47,'luoyang']]){
+  const s=newCampaign(203,'guandu-200');
+  const carrierAtHome=s.campaign.idle.find(o=>o.faction==='cao'&&hasStrategicTrait(o.unit,'relayCargo'));
+  assert.ok(carrierAtHome);
+  const home=s.cities.find(c=>c.id===carrierAtHome.location);
+  if(home.governor===carrierAtHome.unit.id)assert.equal(appointGovernor(s,home.id,null),null);
+  const p=newCommand(s,'transfer',home.id);
+  p.selected=[carrierAtHome.unit.id];p.destination='chenliu';p.step='target';p.cargo.grain=grain;p.relay=relay;
   const unit=carrierAtHome.unit,route=commandRoute(s,p);
   const before=serializeCampaign(s),days=personnelRouteDays(s,{unit,location:p.city,destination:p.destination,cargo:p.cargo},route.route,{relay:p.relay});
   assert.match(commandMarkup(s,{officerPick:p,personnel:{}},'').body,new RegExp('预计 '+days+' 天抵达'));

@@ -1,3 +1,4 @@
+import {trainingCost} from '../troop-training.mjs';
 import {beginDomesticTurn,assignmentFor} from '../domestic.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,14 +23,16 @@ test('bandit expedition keeps its known camp name in target and final review wit
 test('Xuchang review distinguishes one edited commander from the whole garrison and can refill another unit this turn',()=>{
  const s=newCampaign(203,'guandu-200'),p=newCommand(s,'draft','xuchang');
  changeCommandUnit(s,p,'cao','troops',5500);p.step='review';
- const review=commandMarkup(s,{officerPick:p});
- assert.match(review.body,/曹操 · 2,500 → 5,500 人/);
- assert.match(review.body,/6 队 · 18,000 人/);
- assert.match(review.body,/剩余预备兵<\/dt><dd>15,000 人/);
+ const home=s.cities.find(c=>c.id===p.city),prior=id=>home.units.find(u=>u.id===id).troops;
+ const increase=5500-prior('cao'),fmt=n=>n.toLocaleString('zh-CN');
+ const total=home.units.reduce((n,u)=>n+u.troops,increase);
+ const review=commandMarkup(s,{officerPick:p}).body;
+ assert.ok(review.includes(home.units.length+' 队 · '+fmt(total)+' 人'));
+ assert.ok(review.includes('剩余预备兵</dt><dd>'+fmt(home.manpower-increase)+' 人'));
  const next=prepareCommandFormation(s,p).state,second=newCommand(next,'draft','xuchang');
  changeCommandUnit(next,second,'dun','troops',5500);
  const city=prepareCommandFormation(next,second).state.cities.find(c=>c.id==='xuchang');
- assert.equal(city.manpower,12000);assert.equal(city.units.find(u=>u.id==='dun').troops,5500);
+ assert.equal(city.manpower,home.manpower-increase-(5500-prior('dun')));assert.equal(city.units.find(u=>u.id==='cao').troops,5500);assert.equal(city.units.find(u=>u.id==='dun').troops,5500);
 });
 test('inline city roster edits enlist existing units and validate the same allocation on a copy',()=>{
  const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),u=c.units[0],p=newCommand(s,'draft',c.id),before=serializeCampaign(s);
@@ -129,20 +132,22 @@ test('a disbanded unit only lends active troops to the same city draft slider an
  assert.equal(commandReadinessError(s,p),'');
  const result=prepareCommandFormation(s,p),after=result.state.cities.find(x=>x.id===c.id);
  assert.equal(after.wounded,c.wounded+800);assert.equal(after.manpower,0);assert.equal(after.units.find(u=>u.id===receiver.id).troops,maximum);
- assert.equal(result.gold,425);assert.equal(serializeCampaign(s),before);
+ assert.equal(result.gold,trainingCost(receiver,dun.troops,c));assert.equal(serializeCampaign(s),before);
 });
 
-test('original Hanzhong garrison can keep or reduce its siege-equipped strength and only refill a supported draft',()=>{
- const s=newCampaign(203,'hanzhong-219'),c=s.cities.find(c=>c.id==='ye'),u=c.units.find(u=>u.id==='person-299'),p=newCommand(s,'draft',c.id);
+test('a siege-equipped unit can reduce strength but must drop unsupported equipment before refilling',()=>{
+ const s=newCampaign(203,'guandu-200');
+ const c=s.cities.find(c=>c.owner==='cao'&&c.units.some(u=>u.equipment.siege==='siege'&&u.troops>=1200));
+ const u=c.units.find(u=>u.equipment.siege==='siege'&&u.troops>=1200),p=newCommand(s,'draft',c.id);
  const before=serializeCampaign(s);p.step='formation';p.unitOfficer=u.id;
- const form=()=>commandMarkup(s,{officerPick:p,personnel:{}},'').body;
- assert.equal(u.equipment.siege,'siege');assert.match(form(),/投石车补兵/);assert.match(form(),/type="number"[^>]+max="2500"[^>]+data-command-troops="person-299"/);
- changeCommandUnit(s,p,u.id,'troops',2300);assert.equal(commandReadinessError(s,p),'');
+ const form=()=>commandMarkup(s,{officerPick:p,personnel:{}}).body;
+ assert.ok(form().includes('max="'+u.troops+'"'));
+ changeCommandUnit(s,p,u.id,'troops',u.troops-200);assert.equal(commandReadinessError(s,p),'');
  assert.equal(prepareCommandFormation(s,p).state.cities.find(x=>x.id===c.id).manpower,c.manpower+200);
- changeCommandUnit(s,p,u.id,'troops',2501);assert.match(commandReadinessError(s,p),/未掌握/);
- changeCommandUnit(s,p,u.id,'siege','');assert.doesNotMatch(form(),/投石车补兵/);
- assert.match(form(),/type="number"[^>]+max="5500"/);changeCommandUnit(s,p,u.id,'troops',5500);
- const preview=prepareCommandFormation(s,p);assert.equal(preview.gold,750);assert.equal(preview.men,3000);assert.equal(serializeCampaign(s),before);
+ changeCommandUnit(s,p,u.id,'troops',u.troops+1);assert.ok(commandReadinessError(s,p));
+ changeCommandUnit(s,p,u.id,'siege','');changeCommandUnit(s,p,u.id,'troops',u.troops+1000);
+ const preview=prepareCommandFormation(s,p);assert.equal(preview.error,undefined);
+ assert.equal(preview.gold,trainingCost(u.type,1000,c));assert.equal(preview.men,1000);assert.equal(serializeCampaign(s),before);
 });
 
 

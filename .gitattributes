@@ -14,3 +14,6 @@
 *.ttf binary
 *.woff binary
 *.woff2 binary
+
+# Generated design tables are compared directly with the generator's LF output.
+docs/design-tables/*.md text eol=lf

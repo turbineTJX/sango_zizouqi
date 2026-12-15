@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {transportSpeed} from '../personnel-movement.mjs';
 import {concentratedFront} from './helpers/strategic-concentration.mjs';
 import {planStrategicAI,strategicDepartureError,validateStrategicAI,strategicPower} from '../strategic-ai.mjs';
 import {activeConcentration,adoptConcentration,closeConcentration,progressConcentrations} from '../strategic-concentration.mjs';
@@ -8,7 +9,7 @@ import {cityForce} from '../city-units.mjs';
 import {updateVision} from '../strategic-vision.mjs';
 import {serializeCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 
-function partialFront(){const f=concentratedFront({rearDistance:40});f.target.units.forEach(u=>u.troops=8000);updateVision(f.s);return f;}
+function partialFront(rearDistance=40){const f=concentratedFront({rearDistance});f.target.units.forEach(u=>u.troops=8000);updateVision(f.s);return f;}
 const step=s=>{if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);};
 const people=s=>[...s.cities.flatMap(c=>c.units),...s.campaign.idle.map(o=>o.unit),...s.armies.flatMap(a=>a.units)].map(u=>[u.id,u.troops,u.wounded]).sort((a,b)=>a[0].localeCompare(b[0]));
 const checks=s=>({power:c=>strategicPower(s,cityForce(c)),unsafe:()=>false});
@@ -46,10 +47,11 @@ test('partial preparation rejects an assembled roster that cannot traverse its r
 });
 
 test('concentration arrivals stay reserved until a turn review and continuation preserves its planning estimate',()=>{
- const {s,home}=partialFront();planStrategicAI(s);const original=activeConcentration(s,'yuan'),deadline=original.deadline,created=original.createdDay;
+ // Arrive just before the second ten-day review at the current convoy speed.
+ const {s,home}=partialFront(transportSpeed()*19.5);planStrategicAI(s);const original=activeConcentration(s,'yuan'),deadline=original.deadline,created=original.createdDay;
  const copy=JSON.parse(serializeCampaign(s));let sawArrival=false;
- for(let n=0;n<21;n++){
-  step(s);step(copy);assert.equal(serializeCampaign(s),serializeCampaign(copy));
+ while(s.campaign.day<=deadline&&original.status==='active'){
+  const day=s.campaign.day;step(s);step(copy);assert.ok(s.campaign.day>day);assert.equal(serializeCampaign(s),serializeCampaign(copy));
   const p=s.campaign.ai.concentrations.find(p=>p.faction==='yuan'&&p.createdDay===created);assert.equal(p.deadline,deadline);
   const arrived=p.officerIds.filter(id=>home.units.some(u=>u.id===id));
   if(p.status==='active'&&arrived.length){sawArrival=true;assert.ok(arrived.every(id=>plannedOfficer(s,id)),'actual arrivals remain reserved until the next planning review');}

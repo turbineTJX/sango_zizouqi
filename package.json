@@ -182,7 +182,7 @@
     "test:army-traits": "node --test tests/army-trait-rules.test.mjs tests/trait-mechanics.test.mjs tests/contact-damage.test.mjs",
     "test:merit": "node --test tests/merit-accounting.test.mjs tests/merit.test.mjs tests/bonds.test.mjs tests/domestic.test.mjs tests/talent.test.mjs tests/personnel-movement.test.mjs tests/diplomacy.test.mjs tests/strategic-vision.test.mjs",
     "verify:merit-ui": "node scripts/verify-merit-ui.mjs",
-    "test:bonds": "node --test tests/bonds.test.mjs tests/bond-scarcity.test.mjs tests/bond-redesign.test.mjs tests/bond-display.test.mjs tests/merit.test.mjs tests/army-trait-rules.test.mjs tests/bond-playstyles.test.mjs tests/bond-equipment.test.mjs tests/bond-reserves-peach.test.mjs tests/bond-doctrines.test.mjs tests/bond-grades.test.mjs tests/bond-rarity.test.mjs tests/bond-valor.test.mjs tests/bond-combos.test.mjs tests/bond-reference.test.mjs tests/bond-swift.test.mjs tests/bond-basics.test.mjs",
+    "test:bonds": "node --test tests/bonds.test.mjs tests/bond-scarcity.test.mjs tests/bond-display.test.mjs tests/merit.test.mjs tests/army-trait-rules.test.mjs tests/bond-playstyles.test.mjs tests/bond-equipment.test.mjs tests/bond-reserves-peach.test.mjs tests/bond-grades.test.mjs tests/bond-rarity.test.mjs tests/bond-valor.test.mjs tests/bond-combos.test.mjs tests/bond-reference.test.mjs tests/bond-swift.test.mjs tests/bond-basics.test.mjs",
     "verify:bonds-ui": "node scripts/verify-bonds-ui.mjs",
     "test:strategic-traits": "node --test tests/strategic-traits.test.mjs tests/officer-traits.test.mjs tests/army-trait-rules.test.mjs",
     "verify:strategic-traits-ui": "node scripts/verify-strategic-traits-ui.mjs",

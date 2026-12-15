@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,advanceCampaignDay,recruitCityUnits,launchExpedition} from '../strategic-campaign.mjs';
-import {ACTIONS,grainCapacity,assignDomestic,assignmentFor,actionCandidates,beginDomesticTurn,decideDomesticProposal,cityFoodReserve} from '../domestic.mjs';
+import {ACTIONS,grainCapacity,assignDomestic,assignmentFor,actionCandidates,beginDomesticTurn,canRefill,cityFoodReserve} from '../domestic.mjs';
 
 function fixture(allAI){
  const s=newCampaign(20261009,'guandu-200','cao',{allAI}),c=s.cities.find(c=>c.id==='xuchang');
@@ -31,22 +31,25 @@ test('AI grain purchase with fractional stock remains saveable through actual da
 test('distant recruitment leaves local trade unchanged while actual depot draws and queued exports protect local grain',()=>{
  const s=newCampaign(417,'guandu-200'),c=s.cities.find(t=>t.id==='luoyang');
  c.grain=5500;
- const trade=(direction,key)=>actionCandidates(s,{cityId:c.id,direction,officerId:'person-234',lastKey:null,failures:0}).find(a=>a.key===key);
- const check=()=>{assert.equal(cityFoodReserve(s,c,20),500);assert.equal(trade('commerce','sell')?.amount,1200);assert.equal(trade('agriculture','buy'),undefined);};
+ const unit=c.units[0],rations=Math.ceil(c.units.reduce((n,u)=>n+u.troops,0)*20/100);
+ assert.ok(rations>0);
+ const trade=(direction,key)=>actionCandidates(s,{cityId:c.id,direction,officerId:unit.id,lastKey:null,failures:0}).find(a=>a.key===key);
+ const check=()=>{assert.equal(cityFoodReserve(s,c,20),rations);assert.equal(trade('commerce','sell')?.amount,1200);assert.equal(trade('agriculture','buy'),undefined);};
  check();
- for(const id of ['town-8','town-10','town-12','town-9']){
-  const t=s.cities.find(t=>t.id===id);assert.equal(recruitCityUnits(s,id,t.units.map(u=>u.id)),null);
- }
+ const other=s.cities.find(t=>t.owner===c.owner&&t!==c&&t.units.some(u=>canRefill(t,u)));
+ const recruits=other.units.filter(u=>canRefill(other,u));
+ const before=other.manpower;
+ assert.equal(recruitCityUnits(s,other.id,recruits.map(u=>u.id)),null);
+ assert.ok(other.manpower<before);
  check();
- c.budget.grainReserve=4700;
- assert.equal(trade('commerce','sell')?.amount,300,'protect both the configured stock and 500 local rations');
- c.budget.grainReserve=4701;
+ c.budget.grainReserve=c.grain-rations-300;
+ assert.equal(trade('commerce','sell')?.amount,300,'protect both the configured stock and local rations');
+ c.budget.grainReserve++;
  assert.equal(trade('commerce','sell'),undefined);
  c.budget.grainReserve=0;
- s.campaign.domestic.orders.push({id:81,kind:'transfer',cityId:c.id,faction:c.owner,officerIds:['person-226'],cargo:{gold:0,grain:4300,manpower:0}});
+ s.campaign.domestic.orders.push({id:81,kind:'transfer',cityId:c.id,faction:c.owner,officerIds:[unit.id],cargo:{gold:0,grain:4300,manpower:0}});
  assert.equal(trade('commerce','sell'),undefined);assert.equal(trade('agriculture','buy')?.amount,1200);
  s.campaign.domestic.orders.pop();
- const unit=c.units[0];
  assert.equal(recruitCityUnits(s,c.id,[unit.id]),null);
  assert.equal(launchExpedition(s,{cityId:c.id,officerIds:[unit.id],leader:unit.id,advisor:unit.id,target:'chenliu',policy:'auto'}),null);
  const army=s.armies.at(-1);army.supply=0;c.grain=2000;

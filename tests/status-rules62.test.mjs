@@ -3,15 +3,13 @@ import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
-import {stepBattle,lockDeployment,validateSave,fillSlots} from '../engine.mjs';
-import {setStatus,hasStatus,unitTactics,readyTactic,routeTo,tacticTarget,TACTICS_BOOK,openCell} from '../tactics.mjs';
+import {stepBattle,lockDeployment,validateSave} from '../engine.mjs';
+import {setStatus,hasStatus,unitTactics,readyTactic,tacticTarget,TACTICS_BOOK,openCell} from '../tactics.mjs';
 import {hexNeighbors,hexDistance} from '../hex-grid.mjs';
 import {canOccupy} from '../battlefield.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {isTargetable,holdsLine,interceptorsAt} from '../engagement.mjs';
-import {STATUS_DEFINITIONS,remedy,createDecoy,prepareDecoy,decoyTargets,detected,breakStealth} from '../battle-status-rules.mjs';
-import {primeTactic} from './helpers/prime-tactic.mjs';
-import {learnFixtureTactics,syncFixtureLearning} from './helpers/learn-tactics.mjs';
+import {STATUS_DEFINITIONS,remedy,createDecoy,prepareDecoy,decoyTargets,detected} from '../battle-status-rules.mjs';
 
 function scene(){
  const state=createScenario('breach',5),b=state.battle;lockDeployment(b);
@@ -105,10 +103,6 @@ test('loss of ZOC, root and disarm have independent effects; resolve covers all 
 test('personal range changes do not increase weapon tactic range',()=>{
  const {b,a,d,e}=scene();a.type='crossbow';d.x=9;e.x=12;setStatus(b,a,'longRange',6,{amount:2});
  assert.equal(unitAttributes(a,b).range,6);assert.equal(tacticTarget(b,a,TACTICS_BOOK.repeat,6),null);
-});
-test('removed opening ambush cannot be equipped or generate an entry status',()=>{
- const {state,b,u}=currentBattle('rush','cavalry');const kit=structuredClone(u.tactics);
- assert.ok(learnFixtureTactics(u,['concealment']));assert.deepEqual(u.tactics,kit);assert.equal(hasStatus(b,u,'stealth'),false);validateSave(structuredClone(state));
 });
 test('ambush chooses reachable rear, waits to cast, and first strike confuses for one step',()=>{
  const {b,a,d,e}=scene();a.type='cavalry';a.cooldown=0;d.x=10;Object.assign(e,{x:4,y:3});setStatus(b,a,'stealth',12);

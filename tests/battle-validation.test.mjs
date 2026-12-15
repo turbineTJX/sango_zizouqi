@@ -5,12 +5,15 @@ import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { PROTOCOL, casesFor, variantsFor, allowedBattlePath, battleDraft } from '../scripts/battle-validation/protocol.mjs';
+import { PROTOCOL, casesFor, variantsFor, playerPositions, allowedBattlePath, battleDraft } from '../scripts/battle-validation/protocol.mjs';
 import { judgeBattle } from '../scripts/battle-validation/judge.mjs';
 import { initialize, assertRunnerMatches } from '../scripts/battle-validation/cli.mjs';
 import { fingerprint, snapshot, assertPolicyChanges, promoteFiles } from '../scripts/ai-validation/storage.mjs';
 import { OFFICER_DESIGNS } from '../data/design/officers.mjs';
 import { BATTLE_MAPS } from '../data/design/battle-maps.mjs';
+import { deployBattleUnit } from '../battle-deployment.mjs';
+import { swapCustomBattle } from '../custom-battle.mjs';
+import { sideCell } from '../hex-grid.mjs';
 import { generateBattle } from '../battle-generator.mjs';
 import { validateSave, planBattleCouncilsAI } from '../engine.mjs';
 
@@ -39,7 +42,19 @@ test('registered lawful scenarios retain unique people, integer and paired troop
     assert.equal(new Set(all.map(u=>u.id)).size,all.length,c.id);
     assert.ok(all.every(u=>Number.isSafeInteger(u.troops)&&u.troops>0));
     assert.equal(draft.ownTeam.reduce((s,u)=>s+u.troops,0),draft.enemyTeam.reduce((s,u)=>s+u.troops,0)*(variant==='more-troops'?1.5:1));
-    const s=generateBattle(draft);planBattleCouncilsAI(s.battle,[0,1]);validateSave(structuredClone(s));
+    for(const side of variant==='arranged'?[0,1]:[0]){
+      const s=generateBattle(side?swapCustomBattle(draft):draft),b=s.battle;
+      planBattleCouncilsAI(b,[0,1]);
+      if(variant==='arranged'){
+        const positions=playerPositions(c);
+        assert.equal(new Set(positions.map(p=>p.index)).size,3,c.id);
+        for(const {index,x,y} of positions){
+          const cell=sideCell({x,y},side);
+          assert.equal(deployBattleUnit(b,draft.ownTeam[index].id,cell.x,cell.y,side),null,c.id);
+        }
+      }
+      validateSave(structuredClone(s));
+    }
   }
 });
 test('paired improvement may qualify locally without claiming integrated playability',()=>{

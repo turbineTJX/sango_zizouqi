@@ -38,10 +38,18 @@ test('the selected force variant is the exact legal composition sent to the shar
  }finally{cleanup();}
 });
 
-test('an optimistic evaluator cannot override source budgets, staffing or physical supply constraints',()=>{
- const fixture=planningFront(),{s,home}=fixture;home.gold=0;
+test('an optimistic evaluator cannot override the departure budget',()=>{
+ const fixture=planningFront(),{s,home,target}=fixture;
+ target.gold=0;target.manpower=0;initializeVision(s);
  const cleanup=registerStrategicAlgorithm('offensiveEvaluator',{id:'test-optimistic-v1',run:()=>({score:100000,benefit:100000,cost:0,workCost:0})});
- try{setStrategicAlgorithms(s,{offensiveEvaluator:'test-optimistic-v1'});const before=serializeCampaign(s),result=evaluateOffensive(s,proposal(fixture));assert.equal(result.accepted,false);assert.match(result.reason,/补兵金/);assert.equal(serializeCampaign(s),before);}
+ try{
+  setStrategicAlgorithms(s,{offensiveEvaluator:'test-optimistic-v1'});
+  assert.equal(evaluateOffensive(s,proposal(fixture)).accepted,true);
+  home.gold=0;
+  const before=serializeCampaign(s);
+  assert.equal(evaluateOffensive(s,proposal(fixture)).accepted,false);
+  assert.equal(serializeCampaign(s),before);
+ }
  finally{cleanup();}
 });
 

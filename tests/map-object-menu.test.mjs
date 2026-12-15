@@ -77,7 +77,8 @@ test('army muster previews equipment and cost without committing the draft',()=>
 });
 
 test('army cards, management and details retain wounds, unit count, daily rations and baggage capacity',()=>{
- const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});
+ const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.owner==='cao'&&c.units.filter(u=>!u.cityGuard&&u.id!==c.governor).length>=2);
+ const army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});
  army.location=s.junctions.find(n=>n.name==='尉氏').id;army.units[0].troops-=175;army.units[0].wounded=175;army.supply-=125;
  const before=serializeCampaign(s),fmt=n=>n.toLocaleString('zh-CN'),troops=army.units.reduce((n,u)=>n+u.troops,0),expected={'现役兵':fmt(troops),'伤兵':'175','部队数':'2 队','士气':fmt(army.morale)+' / 100','每日耗粮':fmt(Math.ceil(troops/100+175/200)),'携粮':fmt(army.supply)+' / '+fmt(army.supplyCapacity)};
  const fields=html=>Object.fromEntries([...html.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(m=>[m[1],m[2]]));

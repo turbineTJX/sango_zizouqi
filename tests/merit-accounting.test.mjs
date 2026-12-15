@@ -10,7 +10,7 @@ import {projectNeed,talentKey,servingPeople} from '../talent-core.mjs';
 import {cancelDomestic} from '../domestic.mjs';
 import {assignDomestic,ACTIONS} from '../domestic.mjs';
 import {peacefulCities} from './helpers/field-campaign.mjs';
-import {scoutCandidates,scoutTargets,dispatchScout,recallScout,advanceScouting} from '../scouting.mjs';
+import {scoutCandidates,scoutTargets,dispatchScout,recallScout,advanceScouting,scoutAssignment} from '../scouting.mjs';
 import {createScenario} from './helpers/scenarios.mjs';
 import {setStatus,hasStatus} from '../tactics.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
@@ -70,7 +70,9 @@ test('scouting rewards real intelligence, capped and persistent across redispatc
  const before=totalMerit(o.unit);assert.equal(dispatchScout(s,c.id,o.unit.id,target.id),null);advanceScouting(s);
  const earned=totalMerit(o.unit);assert.equal(recallScout(s,o.unit.id),null);assert.equal(dispatchScout(s,c.id,o.unit.id,target.id),null);advanceScouting(s);assert.equal(totalMerit(o.unit),earned);
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));advanceScouting(copy);assert.equal(totalMerit(servingPeople(copy).get(o.unit.id).unit),earned);
- for(let i=0;i<10;i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}assert.ok(totalMerit(o.unit)>before);assert.ok(totalMerit(o.unit)-before<=60);validateCampaign(JSON.parse(serializeCampaign(s)));
+ const days=scoutAssignment(s,o.unit.id).plannedDays;
+ for(let i=0;i<days;i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
+ assert.ok(totalMerit(o.unit)>before);assert.ok(totalMerit(o.unit)-before<=60);validateCampaign(JSON.parse(serializeCampaign(s)));
 });
 test('actual shield absorption credits its friendly provider, including reload',()=>{
  const s=createScenario('field',818);lockDeployment(s.battle);const b=s.battle,victim=b.sides[0].units[0],provider=b.sides[0].units[1];

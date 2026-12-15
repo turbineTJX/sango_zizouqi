@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { setPriority, getPriority, constants } from 'node:os';
 import { run } from 'node:test';
 import { readJSON, writeJSON, sha } from '../ai-validation/storage.mjs';
-import { battleDraft, PROTOCOL, variantsFor } from './protocol.mjs';
+import { battleDraft, playerPositions, PROTOCOL, variantsFor } from './protocol.mjs';
 import { installPolicyRouter } from './controllers.mjs';
 
 const task=await readJSON(process.argv[2]);
@@ -30,7 +30,6 @@ async function battle(){
   const {generateBattle}=await get('battle-generator.mjs'),{swapCustomBattle}=await get('custom-battle.mjs');
   const E=await get('engine.mjs'),{canOccupy}=await get('battlefield.mjs');
   const {deployBattleUnit}=await get('battle-deployment.mjs');
-  const {formationCells,formationChoice}=await get('bond-battlefield.mjs');
   const {sideCell}=await get('hex-grid.mjs');
   const {OFFICER_DESIGNS}=await get('data/design/officers.mjs'),{BATTLE_MAPS}=await get('data/design/battle-maps.mjs');
   const {trainingCost}=await get('troop-training.mjs');
@@ -47,10 +46,9 @@ async function battle(){
         const planned=structuredClone(b),seed=b.seed;
         E.planBattleCouncilsAI(b,[0,1]);assert.deepEqual(b,planned);assert.equal(b.seed,seed);
         if(variant==='arranged'){
-          const choice=formationChoice(b,side);assert.ok(choice,'Player recipe must actually form a formation');
-          const cells=formationCells(b,side,choice.id);
-          for(const [slot,index]of task.spec.slots.entries()){
-            assert.equal(deployBattleUnit(b,draft.ownTeam[index].id,cells[slot].x,cells[slot].y,side),null);
+          for(const {index,x,y} of playerPositions(task.spec)){
+            const cell=sideCell({x,y},side);
+            assert.equal(deployBattleUnit(b,draft.ownTeam[index].id,cell.x,cell.y,side),null);
           }
         }
         if(task.spec.opponent==='spread'){
@@ -114,4 +112,3 @@ try{
   const result=await(task.kind==='tests'?tests:battle)();
   await writeJSON(join(task.out,'result.json'),result);if(result.status!=='passed')process.exitCode=1;
 }catch(error){await writeJSON(join(task.out,'result.json'),{kind:task.kind,status:'failed',error:error.stack});process.exitCode=1;}
-

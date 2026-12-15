@@ -5,7 +5,7 @@ import {bondOverview,bondReference,bondTierText,bondRecipients} from '../bond-re
 import {detailTable} from '../ui-detail-table.mjs';
 test('overview and details track every design and variable threshold count',()=>{
  const before=JSON.stringify(BOND_DESIGNS),overview=bondOverview();
- assert.equal(overview.groups.reduce((n,g)=>n+g.rows.length,0),Object.keys(BOND_DESIGNS).length);assert.deepEqual(overview.groups.map(g=>g.rows.length),[27,6]);
+ assert.equal(overview.groups.reduce((n,g)=>n+g.rows.length,0),Object.keys(BOND_DESIGNS).length);
  for(const [id,d] of Object.entries(BOND_DESIGNS)){
   const detail=bondReference(id),rows=detail.groups[0].rows;
   assert.equal(rows.filter(r=>/ 点$/.test(r[0])).length,d.thresholds.length);
@@ -22,5 +22,3 @@ test('Song detail and recipient wording use its actual range, tactic priorities 
  assert.deepEqual(d.thresholds,[2,6,12]);assert.match(detail,/2格/);assert.match(detail,/尚有次数/);assert.match(detail,/门槛/);assert.match(detail,/非避战/);
  assert.match(bondRecipients(d),/无需持有战歌/);
 });
-
-test('removed opening formations have no reference entries',()=>{for(const key of ['bondFormation','bondTigerFormation','bondDragonFormation'])assert.equal(bondReference(key),null);});

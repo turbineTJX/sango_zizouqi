@@ -13,8 +13,9 @@ import {militaryFlowMarkup,newMilitaryFlow,previewMilitaryFlow,encounterFlowMark
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function scene(kind){
  const s=newCampaign(117,'guandu-200'),n=s.junctions.find(n=>n.kind===kind),edge=s.roads.find(e=>e.includes(n.id)),other=edge.find(id=>id!==n.id);
- const a=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye'),length=roadDistance(s,other,n.id);
- for(const [army,from,to,fraction]of [[a,other,n.id,.72],[enemy,n.id,other,.2]]){
+ const origin=s.cities.find(c=>c.owner==='cao'&&c.units.filter(u=>u.id!==c.governor&&u.troops>0).length>=3);
+ const a=fieldFromCity(s,origin.id,{ids:origin.units.filter(u=>u.id!==origin.governor&&u.troops>0).slice(0,3).map(u=>u.id)}),enemy=fieldFromCity(s,'ye'),length=roadDistance(s,other,n.id);
+ for(const [army,from,to,fraction]of [[a,other,n.id,.96],[enemy,n.id,other,.03]]){
   army.location=from;army.route=[to];army.target=to;army.travel={from,to,road:'main',progress:length*fraction};
  }
  beginExecution(s);

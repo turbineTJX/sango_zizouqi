@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {observeFixtureCity} from './helpers/observed-city.mjs';
 import {BUILDING_DESIGNS} from '../data/design/buildings.mjs';
 import {buildingCombatState} from '../building-rules.mjs';
 import {generateBattle} from '../battle-generator.mjs';
@@ -139,7 +140,7 @@ test('ports and passes use only their actual local facilities and keep distinct 
 test('hidden new facilities never leak current levels and dated intelligence remains unchanged',()=>{
  const s=newCampaign(81,'guandu-200'),c=s.cities.find(c=>c.owner!=='cao'&&!cityIntelligence(s,c.id).data);assert.ok(c);
  setBuildingLevel(c,'arrowTower',1);let projected=intelligenceWorld(s);assert.equal(projected.cities.find(n=>n.id===c.id).arrowTower,null);
- s.campaign.vision.factions.cao.scouted.push({x:c.x,y:c.y,expiresDay:s.campaign.day+1,scoutId:'fixture'});updateVision(s);const known=cityIntelligence(s,c.id).data;assert.equal(known.arrowTower,1);
+ observeFixtureCity(s,c.id,'cao',1);const known=cityIntelligence(s,c.id).data;assert.equal(known.arrowTower,1);
  s.campaign.vision.factions.cao.scouted=[];setBuildingLevel(c,'arrowTower',3);updateVision(s);projected=intelligenceWorld(s);assert.equal(projected.cities.find(n=>n.id===c.id).arrowTower,1);assert.equal(cityIntelligence(s,c.id).day,s.campaign.day);assert.equal(c.arrowTower,3);
 });
 

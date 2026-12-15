@@ -31,16 +31,20 @@ test('army compilation does not require choosing initial deployment before the c
 
 test('recruitment distinguishes a unit vacancy from available reserves and shows zero allocations',()=>{
  const {s,a}=scene(),city=s.cities.find(c=>c.id===a.location),p=newMilitaryFlow(s,a.id,'recruit');
- city.manpower=4000;city.drafted=9000;p.selected=['cao','yuanxia'];
+ a.units.find(u=>u.id==='cao').troops=1000;
+ city.manpower=4000;city.drafted=9000;p.selected=['cao','dun'];
  const original=serializeCampaign(s),preview=previewMilitaryFlow(s,p);
- assert.deepEqual(preview.reinforcements,{cao:4000,yuanxia:0});
+ assert.deepEqual(preview.reinforcements,{cao:4000,dun:0});
  const choosing=militaryFlowMarkup(s,p);
  assert.match(choosing.body,/可用预备兵<\/dt><dd>4,000/);
  assert.match(choosing.body,/本次用金<\/dt><dd>1,000/);
- assert.match(choosing.body,/data-military-unit="cao"[^<]*<\/td>(?:(?!<\/tr>)[\s\S])*?<td>5700<\/td><td>4,000<\/td>/);
- assert.match(choosing.body,/data-military-unit="yuanxia"[^<]*<\/td>(?:(?!<\/tr>)[\s\S])*?<td>5200<\/td><td>0<\/td>/);
+ for(const [id,amount] of [['cao','4,000'],['dun','0']]){
+  const row=choosing.body.split('</tr>').find(row=>row.includes('data-military-unit="'+id+'"'));
+  assert.ok(row?.includes('<td>'+amount+'</td>'),id);
+ }
  p.step='review';
- assert.match(militaryFlowMarkup(s,p).body,/曹操 \+4,000、夏侯渊 \+0/);
+ const review=militaryFlowMarkup(s,p).body;
+ for(const id of p.selected)assert.ok(review.includes(a.units.find(u=>u.id===id).name));
  assert.equal(serializeCampaign(s),original);
  p.step='select';const blocked=militaryFlowMarkup(preview.state,p);
  assert.match(blocked.body,/本城没有可用预备兵/);
@@ -51,11 +55,12 @@ test('recruitment distinguishes a unit vacancy from available reserves and shows
 
 test('city reserves, gold, equipment and wounded constrain the numbers shown during recruitment',()=>{
  const {s,a}=scene(),c=s.cities.find(c=>c.id===a.location),p=newMilitaryFlow(s,a.id,'recruit');
- p.selected=['cao','yuanxia'];
+ p.selected=['cao','dun'];
+ a.units.find(u=>u.id==='cao').troops=1000;
  const beforeGold=c.gold;
  c.gold=12;
  let preview=previewMilitaryFlow(s,p);
- assert.equal(preview.men,48);assert.equal(preview.gold,12);assert.deepEqual(preview.reinforcements,{cao:48,yuanxia:0});
+ assert.equal(preview.men,48);assert.equal(preview.gold,12);assert.deepEqual(preview.reinforcements,{cao:48,dun:0});
  assert.match(militaryFlowMarkup(s,p).body,/本次用金<\/dt><dd>12/);
  c.gold=0;
  const penniless=militaryFlowMarkup(s,p);
@@ -63,7 +68,7 @@ test('city reserves, gold, equipment and wounded constrain the numbers shown dur
  c.gold=beforeGold;c.manpower=103;c.domestic.reserved=3;
  const u=a.units.find(u=>u.id==='cao');u.troops=8100;u.wounded=97;
  preview=previewMilitaryFlow(s,p);
- assert.deepEqual(preview.reinforcements,{cao:0,yuanxia:100});
+ assert.deepEqual(preview.reinforcements,{cao:0,dun:100});
  p.selected=['cao'];preview=previewMilitaryFlow(s,p);assert.deepEqual(preview.reinforcements,{cao:3});
  u.equipment.siege='heavyRam';
  const unavailable=militaryFlowMarkup(s,p);

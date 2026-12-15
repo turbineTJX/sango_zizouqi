@@ -11,7 +11,6 @@ test('军略不检查接敌距离，远近均按固定条件施放',()=>{
   Object.assign(b.sides[0].units[0],{x:4,y:3});
   const u=b.sides[1].units[0];Object.assign(u,{x:7,y:3});
   assert.equal(chooseEnemyCommand(b,['fortify'],STRATAGEMS),'fortify');
-  assert.equal(chooseEnemyCommand(b,['fortify'],STRATAGEMS),'fortify');
   Object.assign(u,{x:12,y:3});
   assert.equal(chooseEnemyCommand(b,['fortify','disrupt'],STRATAGEMS),'disrupt');
   // Movement and weapon range do not affect the command trigger.
@@ -47,6 +46,6 @@ for(const id of ['field','terrain','river'])test(`${id}：玩家全程不下军�
     if(b.enemyCommand.commandSerial!==serial){serial=b.enemyCommand.commandSerial;orders.push(b.enemyCommand.lastCommand.key);}
   }
   assert.equal(b.commandSerial,0,'不模拟玩家点击，也不注入资源或状态');
-  assert.ok(orders.some(key=>['fortify','fortify','disrupt','firestorm','inspire','haste','range'].includes(key)),JSON.stringify(orders));
+  assert.ok(orders.some(key=>['fortify','disrupt','firestorm','inspire','haste','range'].includes(key)),JSON.stringify(orders));
   assert.deepEqual(resumed.battle,b);
 });

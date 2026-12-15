@@ -9,8 +9,8 @@ import {forecastArmySupply} from '../city-logistics.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
 import {troopAllocationLimit} from '../troop-allocation.mjs';
 import {metropolitanMembers} from '../metropolitan-areas.mjs';
-import {citySupplyCapacity} from '../army-supply.mjs';
-import {admitCityWounded,receiveResidentWounded,recoverCityWounded,cityWoundedRecovery} from '../city-wounded.mjs';
+import {foodConsumption,citySupplyCapacity} from '../army-supply.mjs';
+import {receiveResidentWounded,recoverCityWounded,cityWoundedRecovery} from '../city-wounded.mjs';
 import {settleCityCaptureResources} from '../city-resources.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {OFFICER_FATE_RULES} from '../data/design/officer-fate-rules.mjs';
@@ -136,9 +136,11 @@ test('a physician whose clinic was destroyed before completion spends no medicin
 });
 
 test('short supplies can still clear light wounds before a five-day paid order would finish',()=>{
- for(const stock of [456,700]){
+ for(const extra of [0,244]){
   const s=newCampaign(417,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
-  setBuildingLevel(c,'clinic',1);c.wounded=500;c.grain=stock;
+  const troops=c.units.reduce((n,u)=>n+u.troops,0);
+  const needed=[500,284,68].reduce((n,wounded)=>n+foodConsumption(troops,wounded),0);
+  setBuildingLevel(c,'clinic',1);c.wounded=500;c.grain=needed+extra;
   for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='technology'&&key!=='heal')c.domestic.cooldowns[key]=99;
   const officer=s.campaign.idle.find(o=>o.location===c.id&&o.unit.id!==c.governor).unit;
   assert.equal(assignDomestic(s,c.id,'technology',officer.id),null);
@@ -146,13 +148,16 @@ test('short supplies can still clear light wounds before a five-day paid order w
   assert.equal(actionCandidates(s,a,{resourceConflicts:true}).some(x=>x.key==='heal'),false);
   beginDomesticTurn(s);assert.equal(a.proposal,null);assert.equal(a.action,null);
   for(const remaining of [284,68,0]){dailySupply(s);assert.equal(c.wounded,remaining);}
-  assert.equal(c.grain,stock-456);
+  assert.equal(c.grain,extra);
  }
 });
 
 test('a mid-turn medical quote includes food harvested after the tenth day and the following natural treatment',()=>{
  const s=newCampaign(417,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang');
- setBuildingLevel(c,'clinic',1);c.wounded=500;c.grain=201;s.campaign.phase='executing';s.campaign.day=8;
+ setBuildingLevel(c,'clinic',1);c.wounded=500;
+ // Supply the first day and leave the next day short until the harvest.
+ c.grain=foodConsumption(c.units.reduce((n,u)=>n+u.troops,0),c.wounded);
+ s.campaign.phase='executing';s.campaign.day=8;
  const officer=s.campaign.idle.find(o=>o.location===c.id&&o.unit.id!==c.governor).unit;
  const a={cityId:c.id,direction:'technology',officerId:officer.id,lastKey:null,failures:0};
  assert.equal(actionCandidates(s,a,{resourceConflicts:true}).some(x=>x.key==='heal'),false);
@@ -215,7 +220,8 @@ test('personnel wounds enter the destination pool once upon actual arrival',()=>
  const o=s.campaign.idle.find(o=>o.unit.id===u.id),before=to.wounded;
  // This fixture represents wounds received on the road, after departure.
  o.unit.wounded=300;
- for(let n=0;n<100&&o.destination;n++)advancePersonnel(s,o,[]);
+ const days=Math.ceil(o.remainingDays);
+ for(let n=0;n<days&&o.destination;n++)advancePersonnel(s,o,[]);
  assert.equal(o.destination,null);assert.equal(to.wounded,before+300);assert.equal(o.unit.wounded,0);
  receiveResidentWounded(s);assert.equal(to.wounded,before+300);
 });

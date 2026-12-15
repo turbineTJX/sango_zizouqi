@@ -10,7 +10,10 @@ import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 
 test('city navigation counts cities, independently of how many officers are available in each',()=>{
  const s=newCampaign(203,'guandu-200'),ui={mapDirectoryOpen:true,mapQuickKind:'city'};
- const cities=s.cities.filter(c=>c.owner==='cao'),idle=cities.map(c=>cityStaffStatus(s,c).idle.length);
+ const cities=s.cities.filter(c=>c.owner==='cao');
+ const staffed=cities.find(c=>cityStaffStatus(s,c).idle.length>0&&cityStaffStatus(s,c).idle.length<=Object.keys(DIRECTIONS).length);
+ for(const [i,o] of cityStaffStatus(s,staffed).idle.entries())assert.equal(assignDomestic(s,staffed.id,Object.keys(DIRECTIONS)[i],o.unit.id),null);
+ const idle=cities.map(c=>cityStaffStatus(s,c).idle.length);
  const total=idle.filter(Boolean).length;
  assert.ok(total>0&&total<cities.length&&total<idle.reduce((n,v)=>n+v,0));
  const nav=factionNavigation(s,ui);

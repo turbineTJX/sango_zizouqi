@@ -1,3 +1,4 @@
+import {rosterSummary} from './roster-view.mjs';
 import {integerText} from './number-rules.mjs';
 import {supplyDuration} from './information-display.mjs';
 import {bondsMarkup} from './bond-display.mjs';

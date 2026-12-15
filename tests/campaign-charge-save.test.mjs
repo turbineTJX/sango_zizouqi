@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deployUnit,issueCommand,lockDeployment} from '../engine.mjs';
+import {issueCommand,lockDeployment} from '../engine.mjs';
+import {setStatus} from '../tactics.mjs';
 import {validateGameSave} from '../game-save-validation.mjs';
 import {CAMPAIGN_TIME} from '../combat-rules.mjs';
 import {newCampaign,beginExecution,advanceCampaignStep,chooseEncounter,serializeCampaign,readDailySnapshot} from './helpers/auto-domestic-campaign.mjs';
@@ -8,8 +9,10 @@ import {fieldFromCity,approachFieldContact} from './helpers/field-campaign.mjs';
 
 test('national battle saves and daily snapshots retain an interrupted charge without a hit',()=>{
   const state=newCampaign(521207,'guandu-200');
-  const attackers=fieldFromCity(state,'xuchang',{target:'ye'});
-  const defenders=fieldFromCity(state,'ye',{target:'xuchang'});
+  const source=state.cities.find(c=>c.owner==='cao'&&c.units.some(u=>u.tactics.includes('rush')));
+  const id=source.units.find(u=>u.tactics.includes('rush')).id;
+  const attackers=fieldFromCity(state,source.id,{ids:[id],target:'ye'});
+  const defenders=fieldFromCity(state,'ye',{ids:['shao'],target:'xuchang'});
   assert.equal(beginExecution(state),null);
   // Place the marching columns at contact on the land road from Baima to Ye.
   attackers.location='baima';
@@ -18,21 +21,24 @@ test('national battle saves and daily snapshots retain an interrupted charge wit
   assert.ok(advanceCampaignStep(state).encounter);
   const record=state.campaign.battles.find(r=>r.armyIds.includes(attackers.id));
   assert.equal(chooseEncounter(state,record.id,true),null);
-  assert.equal(deployUnit(record.battle,'liao',2,4),null);
-  assert.equal(lockDeployment(record.battle),null);
-  const rider=record.battle.sides[0].units.find(u=>u.id==='liao');
+  const b=record.battle;
+  assert.equal(lockDeployment(b),null);
+  const [rider,target]=b.sides.map(side=>side.units[0]);
+  // Keep both armies in place until a real charge can span the day boundary.
   const lastStep=CAMPAIGN_TIME.stepsPerDay-1;
-  for(let i=0;i<record.battle.maxTicks&&!record.battle.result;i++){
-    if(state.campaign.stepInDay===lastStep&&rider.movementAim?.skillId==='rush')break;
-    advanceCampaignStep(state);
-  }
+  for(const unit of [rider,target])setStatus(b,unit,'root',lastStep+1);
+  for(let i=0;i<lastStep-1;i++)advanceCampaignStep(state);
+  delete rider.statuses.root;
+  Object.assign(rider,{x:4,y:3,intent:100});Object.assign(target,{x:7,y:3});
+  for(const key of rider.tactics)rider.skillReady[key]=key==='rush'?0:999;
+  advanceCampaignStep(state);
   assert.equal(state.campaign.stepInDay,lastStep);
   assert.equal(rider.movementAim?.skillId,'rush');
   const targetId=rider.movementAim.targetId,chargeTick=record.battle.tick;
   assert.equal(issueCommand(record.battle,'retreat'),null);
   assert.ok(advanceCampaignStep(state).dayEnded);
 
-  const findMiss=b=>b.effects.find(e=>e.from==='liao'&&e.to===targetId&&e.label==='冲阵'&&e.missed);
+  const findMiss=b=>b.effects.find(e=>e.from===rider.id&&e.to===targetId&&e.missed);
   const miss=findMiss(record.battle);
   assert.equal(miss?.damage,0);
   assert.equal(miss.tacticGeometry,undefined);

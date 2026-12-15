@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {findCampaignRoute,newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
-import {diplomaticDay,proposeDiplomatic,untilDiplomatic} from './helpers/diplomacy-campaign.mjs';
+import {diplomaticDay,proposeDiplomatic,untilDiplomatic,stationDiplomaticRuler} from './helpers/diplomacy-campaign.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {approveDiplomaticProposal,assignDiplomat,cancelDiplomaticOrder,diplomaticRoute,lordCity,prepareDiplomaticProposal} from '../diplomacy.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
@@ -9,6 +9,18 @@ import {departureGuardTroops} from '../information-display.mjs';
 import {commandMarkup,newCommand} from '../strategic-command.mjs';
 
 const cityId='xuchang',target='junction:chenliu:xuchang';
+
+function envoyFixture(){
+ const s=newCampaign(281,'guandu-200');fundCities(s,9000);stationDiplomaticRuler(s,'sunce');
+ const home=s.cities.find(c=>c.id===cityId);
+ // Fix the headcount independently of changes to the historical garrison.
+ for(const source of s.cities.filter(c=>['chenliu','town-9'].includes(c.id))){
+  home.units.push(...source.units.splice(0));
+ }
+ assert.equal(home.units.length,6);
+ for(const u of home.units)u.troops=2500;
+ return s;
+}
 
 function reviewGuards(s,id){
  const p=newCommand(s,'expedition',cityId);
@@ -22,8 +34,8 @@ function reviewGuards(s,id){
 }
 
 test('an expedition waiting for an envoy commits its resident companions only while the army can still form',()=>{
- const s=newCampaign(281,'guandu-200');fundCities(s,9000);
- const envoy='dun',companion='yuanxia',secondCompanion='liao',leaving='chu',seat=lordCity(s,'sunce').id;
+ const s=envoyFixture();
+ const envoy='dun',companion='yuanxia',secondCompanion='liao',leaving='jin',seat=lordCity(s,'sunce').id;
  assert.ok(assignDiplomat(s,envoy,'friendship',{choice:'now'}).applied);
  const assignment=s.campaign.diplomacy.assignments.find(a=>a.officerId===envoy);
  const proposal=prepareDiplomaticProposal(s,assignment,{goal:'friendship',other:'sunce',targetCity:seat,
@@ -53,8 +65,8 @@ test('an expedition waiting for an envoy commits its resident companions only wh
 });
 
 test('aid troops remain available during negotiation and are committed once the deployment is signed',()=>{
- const s=newCampaign(281,'guandu-200');fundCities(s,9000);
- const route=findCampaignRoute(s,cityId,'ye','cao'),leaving='chu',relief='yuanxia';
+ const s=envoyFixture();
+ const route=findCampaignRoute(s,cityId,'ye','cao'),leaving='jin',relief='yuanxia';
  const {p}=proposeDiplomatic(s,{goal:'aid',clauses:[{kind:'deploy',from:'cao',to:'sunce',cityId,targetId:'ye',enemy:'yuan',
   officerIds:[relief],troops:2500,days:20,route,task:'attack',deadline:181,duration:20}]});
  assert.equal(reviewGuards(s,leaving),12500);

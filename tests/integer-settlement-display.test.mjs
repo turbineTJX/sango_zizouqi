@@ -54,10 +54,11 @@ test('integer rate displays preserve sub-unit speed and fractional calculations 
  assert.deepEqual(b,before,'viewing a rounded preview must not round the stored calculation');
 });
 
-test('all real stratagem holders and static ability references use integer figures in descriptions',()=>{
+test('stratagem and ability descriptions show whole settlement amounts and durations',()=>{
+ const fractionalCount=/\d+\.\d+\s*(?:人|点|格|次|队|回合|天|金|粮)/;
  for(const [id,keys] of Object.entries(OFFICER_STRATAGEMS))for(const key of keys){
   const profile=stratagemProfile(key,{...OFFICER_BY_ID[id],role:'leader'});
-  assert.doesNotMatch(stratagemEffectText(profile),/\d+\.\d+/,id+' '+key);
+  assert.doesNotMatch(stratagemEffectText(profile),fractionalCount,id+' '+key);
  }
- for(const [id,item] of Object.entries({...TACTICS_BOOK,...PASSIVES,...STATUS_DEFINITIONS}))for(const key of ['description','powerDescription','terrainDescription','tradeoff'])assert.doesNotMatch(item[key]||'',/\d+\.\d+/,id+' '+key);
+ for(const [id,item] of Object.entries({...TACTICS_BOOK,...PASSIVES,...STATUS_DEFINITIONS}))for(const key of ['description','powerDescription','terrainDescription','tradeoff'])assert.doesNotMatch(item[key]||'',fractionalCount,id+' '+key);
 });

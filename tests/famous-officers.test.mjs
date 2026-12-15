@@ -1,23 +1,15 @@
 import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {officerTraits} from '../officer-traits.mjs';
-import {chooseStratagemPoint} from '../stratagem-area.mjs';
-import {STRATAGEMS as AREA_DESIGNS} from '../stratagems.mjs';
-import {appointBattleTestCommander} from './helpers/commanders.mjs';
-import {learnFixtureTactics} from './helpers/learn-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FAMOUS_OFFICERS,famousPassiveId} from '../famous-officers.mjs';
-import {makeOfficer,stepBattle,lockDeployment,validateSave,settleBattle,issueCommand,COMMAND_RESOURCE} from '../engine.mjs';
+import {makeOfficer,stepBattle,lockDeployment,validateSave,settleBattle} from '../engine.mjs';
 import {createScenario} from './helpers/scenarios.mjs';
-import {TACTICS_BOOK,SPECIAL_TACTICS,availableTactics,unitTactics,tacticTarget,famousTargets,readyTactic,hasStatus,shieldAmount,setStatus} from '../tactics.mjs';
-import {hasPassive,passiveDamageMultiplier,passiveAttributes,passiveList,moved} from '../passives.mjs';
-import {unitAttributes} from '../unit-stats.mjs';
+import {TACTICS_BOOK,SPECIAL_TACTICS,availableTactics,unitTactics,tacticTarget,famousTargets,hasStatus,shieldAmount,setStatus} from '../tactics.mjs';
 import {officerDetailMarkup} from '../officer-roster.mjs';
 
 function fixture(id){const skill=SPECIAL_TACTICS[id];assert.ok(skill,id+' has a current exclusive');const x=currentBattle(skill,'spear'),{state,b,u,ally,target:d}=x,s=TACTICS_BOOK[skill];u.hp=2400;u.battleDamage=600;ally.hp=900;ally.battleDamage=2100;d.intent=100;readyCurrent(x,skill);return{state,b,u,d,ally,s};}
 
 test('16 current owners carry their exclusive outside ordinary slots and expose actual descriptions',()=>{
- assert.equal(Object.keys(SPECIAL_TACTICS).length,16);
  assert.equal(Object.keys(SPECIAL_TACTICS).length,16);
  for(const id of Object.keys(SPECIAL_TACTICS)){
   const u=makeOfficer(id,3000,0,10),special=SPECIAL_TACTICS[id];
@@ -34,11 +26,17 @@ test('every exclusive tactic resolves through the real engine and enters only it
   const {b,u,d,ally,s}=fixture(id);
   if(s.effect==='terror')d.x=6;
   if(s.effect==='protect')Object.assign(ally,{x:5,y:4});
-  const before=d.hp;
+  const before=d.hp,learning=structuredClone(u.tacticLearning);
   stepBattle(b);
   assert.equal(u.tacticCasts[s.id],1,id+' should cast');
   assert.equal(u.skillReady[s.id],b.tick+s.cooldown,id+' cooldown');
-  assert.ok(b.effects.some(e=>e.from===id&&e.skillId===s.id)||b.effects.some(e=>e.from===id&&e.label===s.name),id+' visible event');
+  const events=b.effects.filter(e=>e.from===id&&(e.skillId===s.id||e.label===s.name));
+  const payment=events.find(e=>e.intentPayment)?.intentPayment;
+  assert.ok(payment,id+' intent payment');assert.equal(payment.cost,s.intentCost);
+  assert.equal(payment.after,Math.max(0,payment.before-payment.cost));
+  if(s.excludeSelf)assert.ok(events.every(e=>e.to!==id));
+  if(s.selfRiposte&&u.hp>0)assert.equal(u.statuses.riposte.sourceId,id);
+  assert.deepEqual(u.tacticLearning,learning);
   while(u.tacticAim)stepBattle(b);
   if(s.mode==='attack')assert.ok(d.hp<before,id+' damage');
   if(s.mode==='support'&&s.shield)assert.ok(shieldAmount(b,ally)>0,id+' support');
@@ -90,8 +88,6 @@ test('burn stacks retain the strongest snapshot, refresh duration, and cap at th
  b.tick=d.statuses.burn.until;setStatus(b,d,'burn',3,{amount:15,sourceId:'weak'});assert.equal(d.statuses.burn.sourceId,'weak');
 });
 
-test('retired self-cost exclusives cannot be acquired by Huang Gai or Zhou Tai',()=>{for(const id of ['person-164','person-494']){const u=makeOfficer(id,3000,0,10);assert.equal(SPECIAL_TACTICS[id],undefined);assert.ok(unitTactics(u).every(s=>!s.selfCost));}});
-
 test('new exclusive effects resume deterministically and settle with conserved troops for all 16 holders',()=>{
  const ids=Object.keys(SPECIAL_TACTICS);
  for(let i=0;i<ids.length;i+=6){
@@ -104,4 +100,3 @@ test('new exclusive effects resume deterministically and settle with conserved t
   for(const side of report.stats)assert.equal(side.initial,side.remaining+side.killed+side.wounded);
  }
 });
-

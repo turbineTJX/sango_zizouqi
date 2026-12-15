@@ -16,7 +16,10 @@ test('a resident army waiting for a paid project can begin the turn, reload and 
  const s=newCampaign(203,'guandu-200'),home='xuchang',id='dun',city=()=>s.cities.find(c=>c.id===home);
  for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='build_commerce')city().domestic.cooldowns[key]=10000;
  assert.equal(assignDomestic(s,home,'commerce',id),null);s.campaign.ai.lastPlanDay=s.campaign.day;advance(s,11);
- const level=city().commerce,army=fieldFromCity(s,home,{ids:[id,'liao']}),project=assignmentFor(s,id).action;
+ const level=city().commerce,project=assignmentFor(s,id).action;
+ const neighbor=s.cities.find(c=>c.id==='chenliu'),companion=neighbor.units.find(u=>u.id!==neighbor.governor&&u.troops>0);
+ neighbor.units.splice(neighbor.units.indexOf(companion),1);city().units.push(companion);
+ const army=fieldFromCity(s,home,{ids:[id,companion.id]});
  const command={kind:'march',armyId:army.id,target:'chenliu'};
  const before=serializeCampaign(s),gold=city().gold,timing=requestStrategicOrder(s,command);
  assert.ok(timing.confirmation.work.some(w=>w.actionId===project.id));assert.equal(serializeCampaign(s),before);
@@ -40,6 +43,8 @@ test('a resident army waiting for a paid project can begin the turn, reload and 
  let copy=restore(s),moved=false;
  for(let day=0;day<35&&!moved;day++){
   for(const world of [s,copy]){
+   // Keep unrelated faction planning from assigning a second task during this march.
+   world.campaign.ai.lastPlanDay=world.campaign.day;
    if(world.campaign.phase==='planning')assert.equal(beginExecution(world),null);
    for(const b of activeBattles(world).filter(b=>b.awaiting))chooseEncounter(world,b.id,false);
    assert.ok(advanceCampaignDay(world).dayEnded);

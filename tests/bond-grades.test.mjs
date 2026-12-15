@@ -3,13 +3,18 @@ import {bondLineup} from './helpers/bond-lineups.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {BOND_DESIGNS as D} from '../data/design/bonds.mjs';import {BOND_ASSIGNMENTS as A,BOND_TRIPLE_OFFICERS as triples} from '../data/design/bond-assignments.mjs';import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';
 import {bondDamage,bondProtection,bondAttributes,sideBonds} from '../bonds.mjs';import {bondOverview,bondReference,bondTierText} from '../bond-reference.mjs';
-import {unitAttributes} from '../unit-stats.mjs';import {createScenario} from '../scenarios.mjs';import {lockDeployment,stepBattle,validateSave,deployUnit} from '../engine.mjs';import {DESIGN_TABLES,validateDesignTables} from '../design-catalog.mjs';
+import {unitAttributes} from '../unit-stats.mjs';import {createScenario} from '../scenarios.mjs';import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';import {DESIGN_TABLES,validateDesignTables} from '../design-catalog.mjs';
 const id=n=>Object.values(O).find(o=>o.name===n).id;
 const team=(names,type='spear')=>names.map(name=>({id:id(name),level:10,troops:4000,type}));
 const scene=(names,side=0,type='spear')=>{names=bondLineup(({公孙瓒:'bondSwift',郝昭:'bondBulwark',黄忠:'bondVolley',夏侯惇:'bondLastStand'})[names[0]],names.filter(n=>!['黄忠','韩当'].includes(n)||names[0]==='黄忠'));const own=team(names,type),enemy=team(['曹操','刘备','关羽','张飞']);const s=createScenario('custom-battle',9181,20,null,{seed:9181,terrain:'land',ownTeam:side?enemy:own,enemyTeam:side?own:enemy});deployUnmarkedStarters(s.battle);lockDeployment(s.battle);return s;};
 test('rarity uses twenty-seven common pools and six specified scarce rosters, with fewer than ten triple-label exceptions',()=>{
  assert.equal(Object.values(D).filter(d=>d.grade==='basic').length,27);assert.equal(Object.values(D).filter(d=>d.grade==='advanced').length,6);
- assert.ok(Object.entries(A).every(([id,a])=>Object.keys(a).length<=(triples.includes(id)?3:2)));
+ assert.equal(new Set(Object.values(D).map(d=>d.special)).size,Object.keys(D).length);
+ for(const [id,labels] of Object.entries(A)){
+  assert.ok(Object.keys(labels).length<=(triples.includes(id)?3:2),id);
+  assert.ok(Object.keys(labels).every(key=>D[key]),id);
+  assert.ok(Object.values(labels).reduce((sum,n)=>sum+n,0)<=6,id);
+ }
  assert.ok(Object.values(A).filter(a=>Object.keys(a).length===3).length<10);
  for(const [key,d]of Object.entries(D)){const holders=Object.entries(A).filter(([,a])=>a[key]);if(d.grade==='advanced'){assert.ok(holders.length>=3&&holders.length<=8);assert.deepEqual(holders.map(([id])=>id).sort(),[...d.roster].sort());}else assert.ok(holders.length>=20);}
  assert.equal(D.bondBeauty.grade,'advanced');assert.equal(D.bondEscort.grade,'basic');

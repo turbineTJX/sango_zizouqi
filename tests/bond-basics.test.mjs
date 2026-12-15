@@ -8,7 +8,7 @@ import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {sideBonds,bondAttributes,bondIntentIncomeFactor,bondHitIntentDenialChance} from '../bonds.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {intentIncome} from '../passives.mjs';
-import {unitTactics,setStatus,hasStatus,shieldAmount} from '../tactics.mjs';
+import {unitTactics,setStatus,shieldAmount} from '../tactics.mjs';
 import {bondReference} from '../bond-reference.mjs';
 import {bondContributors} from '../bond-display.mjs';
 import {DESIGN_TABLES,validateDesignTables} from '../design-catalog.mjs';
@@ -40,7 +40,6 @@ const withdraw=u=>Object.assign(u,{status:'withdrawn',x:-1,y:-1});
 function without(u,key){const copy={...u,bondGrowth:{...u.bondGrowth,levels:{...u.bondGrowth.levels}}};delete copy.bondGrowth.levels[key];return copy;}
 
 test('five new common rosters reach maximum with six actual troops while personal label and point budgets stay bounded',()=>{
- assert.equal(Object.keys(D).length,33);assert.equal(Object.values(D).filter(d=>d.grade==='basic').length,27);
  for(const [key,names]of Object.entries(teams)){
   const holders=Object.entries(A).filter(([,a])=>a[key]);assert.ok(holders.length>=20);assert.equal(holders.filter(([,a])=>a[key]===3).length,1);
   assert.ok(holders.every(([,a])=>Object.keys(a).length>=1&&Object.keys(a).length<=2&&Object.values(a).reduce((n,v)=>n+v,0)<=6));

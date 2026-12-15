@@ -42,7 +42,7 @@ test('lost sight retains the same dated values across card, detail, directory an
 });
 
 test('city directory, map label and hover show the last observed garrison including the army still in town',()=>{
- const s=newCampaign(293011,'guandu-200','cao'),c=s.cities.find(c=>c.id==='town-4');
+ const s=newCampaign(293011,'guandu-200','cao'),c=s.cities.find(c=>c.owner==='yuan'&&c.units.length>=2&&cityInformation(s,c.id).state==='unknown');
  const directoryTroops=()=>{
   const html=campaignInfoMarkup(s,{type:'city',query:c.name,scope:'all'}).body;
   const columns=[...html.matchAll(/<th\b[^>]*>(.*?)<\/th>/g)];
@@ -56,29 +56,33 @@ test('city directory, map label and hover show the last observed garrison includ
  assert.match(cityHoverMarkup(s,c),/驻军<\/th><td>未确认</);
  assert.equal(citySoldierLabel(s,c),'');
 
- const officers=c.units.filter(u=>u.id!==c.governor&&u.troops>0).slice(0,3);
- const army=fieldFromCity(s,c.id,{ids:officers.map(u=>u.id)});
+ const troops=c.units.reduce((n,u)=>n+u.troops,0);
+ const shown=troops.toLocaleString('zh-CN'),pool=(troops+c.manpower).toLocaleString('zh-CN');
+ const officer=c.units.find(u=>u.id!==c.governor&&u.troops>500);
+ const army=fieldFromCity(s,c.id,{ids:[officer.id]});
  observeFixtureCity(s,c.id,'cao',1);
- assert.equal(directoryTroops(),'15,000');
- assert.match(cityHoverMarkup(s,c),/士兵<\/th><td>15,000</);
- assert.match(citySoldierLabel(s,c),/士兵 15,000 \/ 总兵源 33,000/);
+ assert.equal(directoryTroops(),shown);
+ assert.ok(cityHoverMarkup(s,c).includes('士兵</th><td>'+shown+'<'));
+ assert.ok(citySoldierLabel(s,c).includes('士兵 '+shown+' / 总兵源 '+pool));
 
  s.campaign.day++;
  assert.equal(cityInformation(s,c.id).state,'stale');
  army.units[0].troops-=500;
  c.units[0].troops-=300;c.manpower+=700;
- assert.equal(directoryTroops(),'15,000');
+ assert.equal(directoryTroops(),shown);
  const hover=cityHoverMarkup(s,c);
- assert.match(hover,/驻军<\/th><td>15,000</);
+ assert.ok(hover.includes('驻军</th><td>'+shown+'<'));
  for(const u of army.units)assert.ok(!hover.includes(u.name));
- assert.match(citySoldierLabel(s,c),/士兵 15,000 \/ 总兵源 33,000/);
+ assert.ok(citySoldierLabel(s,c).includes('士兵 '+shown+' / 总兵源 '+pool));
 });
 
 test('foreign faction totals explicitly describe partial knowledge and own confirmed totals stay unqualified',()=>{
- const s=newCampaign(203,'guandu-200'),foreign=campaignInfoIndex(s).faction.find(f=>f.id!=='cao'&&f.id!=='neutral');
+ const s=newCampaign(203,'guandu-200');
+ observeFixtureCity(s,s.cities.find(c=>c.owner==='yuan').id,'cao',1);
+ const foreign=campaignInfoIndex(s).faction.find(f=>f.id==='yuan');
  const before=serializeCampaign(s),enemy=sections(campaignInfoDetail(s,'faction',foreign.id)),own=sections(campaignInfoDetail(s,'faction','cao'));
- assert.match(enemy,/<dt>已知据点<\/dt>/);assert.match(enemy,/<dt>可见现役兵<\/dt>/);assert.doesNotMatch(enemy,/不代表全势力实时总量|仅统计/);
- assert.doesNotMatch(enemy,/暂无出征军团|暂无进行中的战役/);assert.match(own,/<dt>现役兵力<\/dt>/);assert.doesNotMatch(own,/可见现役兵/);
+ assert.match(enemy,/<dt>已知据点<\/dt>/);assert.match(enemy,/<dt>可见现役兵<\/dt>/);
+ assert.match(own,/<dt>现役兵力<\/dt>/);assert.doesNotMatch(own,/可见现役兵/);
  assert.equal(serializeCampaign(s),before);
 });
 
@@ -101,7 +105,7 @@ test('muster roster and editor keep actual strength while the draft survives swi
  p.step='unit-review';const list=commandMarkup(s,{officerPick:p,personnel:{}},'').body;
  assert.match(list,/拟编/);assert.match(list,new RegExp(`data-command-troops="${u.id}"`));assert.match(list,/value="2200"/);
  p.step='formation';p.unitOfficer=u.id;const editor=commandMarkup(s,{officerPick:p,personnel:{}},'').body;
- assert.ok(editor.includes(`现役 ${u.troops} ·`));assert.match(editor,/→ 拟编 2200 人/);
+ assert.ok(editor.includes('现役 '+u.troops));assert.ok(editor.includes('value="2200"'));
  p.step='unit-review';assert.match(commandMarkup(s,{officerPick:p,personnel:{}},'').body,/value="2200"/);
  assert.equal(serializeCampaign(s),before);assert.equal(validateCampaign(JSON.parse(before)).cities.find(row=>row.id===c.id)?.units.find(v=>v.id===u.id)?.troops,u.troops);
 });

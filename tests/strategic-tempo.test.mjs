@@ -16,6 +16,7 @@ import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {gateDurability} from '../building-durability.mjs';
 import {forecastRouteSupply} from '../strategic-route-supply.mjs';
 import {cityForce} from '../city-units.mjs';
+import {marchItinerary} from '../strategic-movement.mjs';
 import {supplyConnection} from '../strategic-campaign.mjs';
 import {evaluateCostBenefitV3} from '../strategic-algorithm-defaults.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
@@ -50,7 +51,8 @@ test('large troop formations carry real thirty day rations under the same player
 
 test('redistributing the same soldiers cannot increase expedition load or concentrate baggage on a skeleton detachment',()=>{
  for(const sizes of [[3000,3000],[1000,1000,1000,1000,1000,1000],[2000,2000,2000,2000,2000,2000],[5500,2500,1000,1000,1000,1000]]){
-  const s=newCampaign(417,'guandu-200'),c=s.cities.find(t=>t.id==='xuchang'),ids=c.units.slice(0,sizes.length).map(u=>u.id);
+  const s=newCampaign(417),c=s.cities.find(t=>t.id==='xuchang'),ids=c.units.slice(0,sizes.length).map(u=>u.id);
+  assert.equal(ids.length,sizes.length);
   assert.equal(prepareDepartureUnits(s,c.id,ids,{},false,Object.fromEntries(ids.map((id,i)=>[id,sizes[i]]))),null);
   const expected=sizes.reduce((n,v)=>n+v,0)*.3,before=c.grain;
   assert.equal(launchExpedition(s,{cityId:c.id,officerIds:ids,target:'chenliu',leader:ids[0],advisor:ids[1],policy:'auto'}),null);
@@ -291,17 +293,25 @@ test('a ready lawful attack cannot be displaced by optional forward concentratio
 
 test('real carried grain bridges a finite unsupported camp without requiring every route segment to supply the whole trip',()=>{
  const {s,home,target,rear}=planningFront();home.grain=50000;rear.grain=0;target.grain=0;
- home.units[0].troops=1000;home.units[0].type='cavalry';home.units[0].equipment.siege=null;
- const a={...cityForce(home),units:[home.units[0]],roadPolicy:'main'},junction={id:'bridge-junction',kind:'junction',name:'测试路口',x:4,y:0};
+ // An eligible fast column can make the round trip inside the forecast horizon.
+ const rider=makeOfficer('liao',1000,0,3);rider.type='cavalry';home.units[0]=rider;
+ const a={...cityForce(home),units:[rider],leader:rider.id,morale:100,marchMode:'forced',roadPolicy:'main'},junction={id:'bridge-junction',kind:'junction',name:'测试路口',x:4,y:0};
  s.junctions=[junction];s.roads=[[home.id,junction.id],[junction.id,target.id]];
  for(const e of s.roads)s.roadSegments[[...e].sort().join(':')]={distance:91};updateVision(s);
  assert.equal(supplyConnection(s,{...a,location:target.id},{siegeEndpoint:target.id}),null,'the enemy camp really lies beyond the current supply range');
- const route=[junction.id,target.id],before=serializeCampaign(s),r=forecastRouteSupply(s,a,route,170,{attack:true});
+ const route=[junction.id,target.id],before=serializeCampaign(s);
+ const travel=marchItinerary(s,home.id,route,a).days+marchItinerary(s,target.id,[junction.id,home.id],a).days;
+ const forecast=(army,campDays)=>forecastRouteSupply(s,army,route,travel+campDays,{attack:true});
+ const r=forecast(a,2);
  assert.ok(r.feasible,'partial real resupply plus carried grain should cover the unsupported outward leg, camp and return');assert.ok(r.delivered>0);
  assert.ok(r.sourceRequirements.every(x=>x.cityId===home.id));assert.equal(serializeCampaign(s),before);
- a.units[0].troops=3000;const larger=forecastRouteSupply(s,a,route,170,{attack:true});assert.equal(larger.feasible,true,'available depot stock can sustain the increased demand');assert.ok(larger.delivered>r.delivered);a.units[0].troops=1000;
- home.grain=900;assert.equal(forecastRouteSupply(s,a,route,170,{attack:true}).feasible,false,'loading carry and home rations cannot reuse the depot stock');
- target.grain=1000000;assert.equal(forecastRouteSupply(s,a,route,170,{attack:true}).feasible,false,'enemy stores cannot become supply');
+ const fixed={...a,cityForce:false,supplyCapacity:300};
+ assert.ok(forecast(fixed,12).feasible);
+ rider.troops=3000;
+ const larger=forecast(a,2);assert.ok(larger.feasible);assert.ok(larger.delivered>r.delivered);
+ assert.ok(forecast(fixed,2).feasible);assert.equal(forecast(fixed,12).feasible,false);
+ home.grain=900;assert.equal(forecast(a,2).feasible,false,'loading carry and home rations cannot reuse the depot stock');
+ target.grain=1000000;assert.equal(forecast(a,2).feasible,false,'enemy stores cannot become supply');
 });
 
 test('sustained refill capacity reduces a long operation burden within a bound without altering losses or food',()=>{

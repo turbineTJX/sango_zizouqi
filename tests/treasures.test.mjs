@@ -225,7 +225,7 @@ test('captivity seals the single equipped treasure, release equips it again, and
 test('ordinary transport interception still loses the travelling officer original treasure',()=>{
  const s=newCampaign(7),courier=s.campaign.idle.find(o=>o.location==='xuchang'&&o.unit.id!=='cao');storage(s,'brightArmor','xuchang');assert.equal(grantTreasure(s,'brightArmor',courier.unit.id),null);assert.equal(transferOfficer(s,courier.unit.id,'chenliu',{cargo:{gold:0,grain:100,manpower:0}}),null);
  assert.equal(appointGovernor(s,'guandu',null,{faction:'yuan',scheduled:true}),null);
- const to=courier.journey.route[0],a=fieldFromCity(s,'guandu');a.location='xuchang';a.travel={from:'xuchang',to,road:'main',progress:roadDistance(s,'xuchang',to)*.01};a.route=[to];a.target=to;
+ const to=courier.journey.route[0],a=fieldFromCity(s,'guandu');a.location='xuchang';a.travel={from:'xuchang',to,road:'main',progress:0};a.route=[to];a.target=to;
  const battles=s.campaign.battles.length;advancePersonnel(s,courier);assert.equal(treasureRecord(s,'brightArmor').state,'hidden');assert.equal(treasureRecord(s,'brightArmor').cityId,'xuchang');assert.equal(s.campaign.battles.length,battles);assert.equal(s.campaign.treasures.items.length,70);restore(s);
 });
 
