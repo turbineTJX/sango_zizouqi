@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hexDistance, insideHexGrid, sideCell} from '../hex-grid.mjs';
-import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, SKILL_MS, ATTACK_MS, VOLLEY_MS, stepTrial, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_OPPONENTS, trialDeployment, trialGround, trialMarchFactor, trialMoveSpeed, unassignedTrialTroops} from '../formation-trial.mjs';
+import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, SKILL_MS, ATTACK_MS, VOLLEY_MS, stepTrial, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_LAYOUTS, TRIAL_OPPONENTS, TRIAL_STRENGTHS, trialDeployment, trialGround, trialMarchFactor, trialMoveSpeed, unassignedTrialTroops} from '../formation-trial.mjs';
 
 const make = (id,side,type,x,y) => ({id,side,type,x,y});
 function finish(b) {
@@ -140,6 +140,70 @@ test('the last two melee pursuers close on the same bridge instead of reversing 
     assert.ok(hits(b,'a','b').length && hits(b,'b','a').length);
     assert.equal(b.result,swap);
   }
+});
+
+test('red deployment and manpower are independent, public and fixed before blue deploys',() => {
+  assert.deepEqual(Object.keys(TRIAL_LAYOUTS).sort(),Object.keys(TRIAL_OPPONENTS).sort());
+  assert.throws(()=>trialDeployment('bows','line','cover'),RangeError);
+  assert.throws(()=>trialDeployment('bows','line','standard','unknown'),RangeError);
+  for (const [opponent,layouts] of Object.entries(TRIAL_LAYOUTS)) {
+    const standard = trialDeployment(opponent);
+    const blue = standard.filter(u=>!u.side);
+    const identities = list => list.filter(u=>u.side).map(({id,type,troops})=>[id,type,troops]);
+    for (const strength of Object.keys(TRIAL_STRENGTHS)) {
+      const reference = identities(trialDeployment(opponent,'line','standard',strength));
+      const formations = new Set();
+      for (const layout of Object.keys(layouts)) {
+        const roster = trialDeployment(opponent,'line',layout,strength);
+        const red = roster.filter(u=>u.side);
+        assert.deepEqual(roster.filter(u=>!u.side),blue);
+        assert.deepEqual(identities(roster),reference);
+        assert.equal(red.reduce((sum,u)=>sum+u.troops,0),red.length*(strength==='reinforced'?120:100));
+        assert.ok(red.every(u=>sideCell(u,1).x < DEPLOY_DEPTH));
+        const cells = red.map(u=>u.x+','+u.y);
+        assert.equal(new Set(cells).size,cells.length);
+        formations.add(cells.join('|'));
+        for (const field of Object.keys(TRIAL_FIELDS)) {
+          const b = createTrialBattle(roster,field);
+          assert.ok(b.units.every(u=>u.hp===u.troops));
+        }
+        assert.equal(unassignedTrialTroops(roster,1),0);
+        assert.ok(!assignTrialTroops(roster,red[0].id,red[0].troops+1));
+        assert.ok(assignTrialTroops(roster,'0-0',60));
+        assert.ok(assignTrialTroops(roster,'0-1',140));
+        assert.ok(deployTrialUnit(roster,'0-4',2,2));
+        assert.deepEqual(identities(roster),reference);
+        assert.deepEqual(roster.filter(u=>u.side),trialDeployment(opponent,'line',layout,strength).filter(u=>u.side));
+      }
+      assert.equal(formations.size,Object.keys(layouts).length);
+    }
+  }
+});
+
+test('reading the opposing formation changes which approach can reach its objective',() => {
+  const fight = (opponent,layout,x,y,strength='even',forward=false) => {
+    const roster = trialDeployment(opponent,'bows',layout,strength);
+    for (const slot of [1,2,3,0,4]) {
+      assert.ok(assignTrialTroops(roster,'0-'+slot,[145,70,70,70,145][slot]));
+    }
+    assert.ok(deployTrialUnit(roster,'0-4',x,y));
+    if (forward) assert.ok(deployTrialUnit(roster,'0-3',3,2));
+    return finish(createTrialBattle(roster));
+  };
+  const ride = '0-4', horse = '1-4';
+  const outer = fight('tutorial','cover',3,6), inside = fight('tutorial','cover',1,5);
+  assert.ok(hits(outer,horse,ride).length);
+  assert.ok(hits(inside,horse,'0-0')[0].timeMs < hits(inside,ride,horse)[0].timeMs);
+  assert.ok(hits(inside,ride,horse).some(e=>e.flankBy==='0-0'));
+  const firstBow = b => b.events.find(e=>e.amount && e.actor===ride &&
+    b.units.find(u=>u.id===e.target).type==='archer').timeMs;
+  assert.ok(firstBow(fight('bows','depth',3,6)) < firstBow(fight('bows','depth',1,5)));
+  const guard = fight('tutorial','cover',1,5,'reinforced');
+  const advance = fight('tutorial','cover',1,5,'reinforced',true);
+  const spearTime = b=>b.events.find(e=>e.actor==='0-3' && e.amount).timeMs;
+  assert.ok(spearTime(advance) < spearTime(guard));
+  assert.ok(advance.units.filter(u=>!u.side).reduce((n,u)=>n+u.hp,0) >
+    guard.units.filter(u=>!u.side).reduce((n,u)=>n+u.hp,0));
 });
 
 test('reordering a mixed roster preserves every timestamped move, cast, hit and casualty',() => {

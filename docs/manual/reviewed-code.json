@@ -6875,7 +6875,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "a8f18cfb37080c29441703d4422c76991a0e2c02697d060833a9f0bb77281ace": {
+    "2a4457a0359192ac0fd35abc77ff5ae2e9549a88b564673bdc54b70492673882": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "3f0fc5923b843aae3ccb9e775107e6dee473249fbc2d79b6ead1c1d7a9f87ba1",
       "active-stratagems.mjs": "692280350eb7139172124b1d6d9d564f31e68476d6152bb46e51b75e2a6077c2",
@@ -7149,9 +7149,9 @@
       "famous-officers.mjs": "78ef84e1507583d79cf4372b700b3d3d3aeb6b9b7e2baecabe60c39b97e951f9",
       "finance-view.mjs": "04fda72b91e81ffa30f11b4e47414473e8ffa99cab6b1aa19d8eea43ad36c4b1",
       "formation-behavior.mjs": "9c34fce084dcdc38776abe28fb7bd5274a2b59c44b41afeba17b6677f52dcc9c",
-      "formation-trial-view.mjs": "3986578349dee5208c71c458d07c63fe7020c79470644999e99ca576911b7e4c",
-      "formation-trial.css": "2d3c17d7e8fcbc0f22dab26899bbad1bf1b1fb5a20dafa3589aa53bbd4923e61",
-      "formation-trial.mjs": "558c5583f82535c18b902fd2cb972fd3dd2e37458e50e1002129c1af1ad1beb9",
+      "formation-trial-view.mjs": "1d4b9b1a5fe62e6f7344c0a9b88a8d3163b336f8fb931668160209c0ff94ec5d",
+      "formation-trial.css": "158521a01a672320d157b92ddfb0548eaf796e4fb515253557c5a6b0f35bcc7c",
+      "formation-trial.mjs": "8ecd51091ed6a94467343db1664a00b45b1716950c4dc05fd2f590a6551ad46a",
       "game-audio.mjs": "14404f612e8e8b32a50538f815a66845eed493148460399837d6d5c6d18e8036",
       "game-save-validation.mjs": "2d2a03f4e5907d41e3fe0bd1d067e072b29473fc2dfffd43b12607d1de5cd5e8",
       "generated-officers.mjs": "3eba3fcd1ed65be17e589f4a84ae1d881575b11bbd20a277ac5d0f7a36e51082",
@@ -8310,11 +8310,11 @@
       "screenshots": "recaptured"
     },
     "action-113": {
-      "revision": "a8f18cfb37080c29441703d4422c76991a0e2c02697d060833a9f0bb77281ace",
+      "revision": "2a4457a0359192ac0fd35abc77ff5ae2e9549a88b564673bdc54b70492673882",
       "bindingHash": "bfed1111d01a44e2d725a737213eff67867be034c8687fd335a22cad7c965111",
-      "contentHash": "f94c5ec57d3c17b9bee0a03c8547ce83839d7f03e883742775f5bea9922eef82",
-      "reviewedAt": "2026-12-15T13:22:47.035Z",
-      "note": "重拍并核对四兵种试玩七张图。实测配兵速度、三种骑兵站位、守枪连续截骑、五对六夹击、同刻切换与返回战况，覆盖桌面及手机。",
+      "contentHash": "c0d092e495d6d2c6c8b763bc9997c7f70bca8899fe85e1455493c12aabfba235",
+      "reviewedAt": "2026-12-15T14:14:57.757Z",
+      "note": "重拍并检查四兵种试玩九张图。验证赤军布阵与三种配兵、数字显示、同刻对照、首队及同时退场来源、横竖屏操作。",
       "screenshots": "recaptured"
     },
     "action-114": {

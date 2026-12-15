@@ -70,15 +70,67 @@ export const TRIAL_OPPONENTS = {
   pikes: {label:'四枪戟一弓', posts:[['halberd',3,3],['spear',3,4],['archer',1,4],['spear',3,1],['halberd',3,6]]},
 };
 
-export function trialDeployment(opponent = 'tutorial',army = 'line') {
-  return [TRIAL_ARMIES[army].posts,TRIAL_OPPONENTS[opponent].posts].flatMap((posts,side) =>
-    posts.map(([type,x,y],slot) => ({id:side+'-'+slot, side, type, troops:INITIAL_DETACHMENT, ...sideCell({x,y},side)})));
+// Positions in the red army's frame, indexed by its permanent roster slots.
+// A layout never changes a detachment, its strength, or its decision rules.
+export const TRIAL_LAYOUTS = {
+  tutorial:{
+    standard:{label:'骑兵绕翼'},
+    cover:{label:'骑兵内收',positions:{4:[3,2]},question:'敌骑靠近中路，哪一队会先和它接战？'},
+    guard:{label:'留枪护弓',positions:{3:[1,1]},question:'敌枪留在弓旁，哪一路少了一队前锋？'},
+  },
+  riders:{
+    standard:{label:'双骑同翼'},
+    split:{label:'分走两翼',positions:{4:[3,1]},question:'敌骑分走两翼，哪一翼更需要守兵？'},
+    centre:{label:'双骑居中',positions:{3:[3,2],4:[3,5]},question:'敌骑放弃两翼，中军能撑到援手赶来吗？'},
+  },
+  bows:{
+    standard:{label:'双戟并列'},
+    depth:{label:'双戟分层',positions:{0:[1,4]},question:'前后两层戟兵，骑兵从哪里能更快碰到弓兵？'},
+    close:{label:'弓兵靠拢',positions:{2:[2,2],3:[2,3],4:[2,4]},question:'敌弓聚在一处，怎样减少齐射波及的队伍？'},
+  },
+  column:{
+    standard:{label:'三队前锋'},
+    guard:{label:'留枪护弓',positions:{4:[1,1]},question:'对方多一队，能否抢在守枪参战前突破？'},
+    mass:{label:'单翼重兵',positions:{0:[3,2],1:[3,1],2:[2,1],3:[2,2],4:[3,3],5:[3,0]},question:'六队压向一翼，另一翼还来得及回援吗？'},
+  },
+  pikes:{
+    standard:{label:'两翼展开'},
+    depth:{label:'前后两列',positions:{3:[2,3],4:[2,4]},question:'敌中军还有第二排，先打哪一处？'},
+    guard:{label:'双枪护弓',positions:{1:[1,3],3:[1,5],4:[3,4]},question:'两队枪兵守在弓旁，前方两队戟兵能撑多久？'},
+  },
+};
+
+export const TRIAL_STRENGTHS = {
+  even:{label:'均分',perUnit:INITIAL_DETACHMENT},
+  focused:{label:'集中',perUnit:INITIAL_DETACHMENT},
+  reinforced:{label:'增兵',perUnit:120},
+};
+const mainForces = {tutorial:[0,4],riders:[3,4],bows:[0,1],column:[0,5],pikes:[0,4]};
+
+export function trialDeployment(opponent = 'tutorial',army = 'line',layout = 'standard',strength = 'even') {
+  const layouts = TRIAL_LAYOUTS[opponent];
+  if (!layouts || !Object.hasOwn(layouts,layout)) throw new RangeError('未知的赤军布阵');
+  if (!Object.hasOwn(TRIAL_STRENGTHS,strength)) throw new RangeError('未知的赤军配兵');
+  const {positions} = layouts[layout];
+  const roster = [TRIAL_ARMIES[army].posts,TRIAL_OPPONENTS[opponent].posts].flatMap((posts,side) =>
+    posts.map(([type,x,y],slot) => {
+      const [col,lane] = (side && positions?.[slot]) || [x,y];
+      const allotment = side ? TRIAL_STRENGTHS[strength].perUnit : INITIAL_DETACHMENT;
+      return {id:side+'-'+slot, side, type, troops:allotment, allotment, ...sideCell({x:col,y:lane},side)};
+    }));
+  if (strength === 'focused') {
+    const core = mainForces[opponent];
+    const red = roster.filter(u=>u.side);
+    const extra = 30*(red.length-core.length)/core.length;
+    red.forEach((u,i)=>{ u.troops += core.includes(i) ? extra : -30; });
+  }
+  return roster;
 }
 
 // The trial supplies one equal allotment for each opening slot. This budget
 // belongs to the scenario; changing a unit's type or position cannot change it.
 export function unassignedTrialTroops(roster,side) {
-  return roster.reduce((left,u) => u.side === side ? left+INITIAL_DETACHMENT-u.troops : left,0);
+  return roster.reduce((left,u) => u.side === side ? left+(u.allotment ?? INITIAL_DETACHMENT)-u.troops : left,0);
 }
 
 export function assignTrialTroops(roster,id,count) {

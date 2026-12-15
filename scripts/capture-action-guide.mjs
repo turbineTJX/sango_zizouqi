@@ -285,7 +285,7 @@ const groups={
    const option=moment.locator('option').filter({hasText:needle}).first();
    await moment.selectOption({value:await option.getAttribute('value')});
   };
-  await jump('截住赤后骑');
+  await jump('截住赤骑乙');
   const time=page.locator('[data-trial-time]'),second=await time.inputValue();
   await shot('trial-replay','回看守枪再次拦骑，核对本次与上次的同刻战况');
   await control('compare').click();assert.equal(await time.inputValue(),second);
@@ -297,6 +297,21 @@ const groups={
   await jump('青枪牵制');
   assert.equal(await page.locator('.trial-cell.contact').count(),3);
   await shot('trial-flank','五队对六队，青枪正面牵制，青骑从另一面夹击');
+  await control('return').click();await control('retry').click();
+  sample='平原青军双弓混编，赤军混编五队。敌军骑兵内收，分别使用集中与增兵。';
+  await army.selectOption('bows');await opponent.selectOption('tutorial');await control('default').click();
+  const layout=page.locator('[data-trial-layout]'),strength=page.locator('[data-trial-strength]');
+  await layout.selectOption('cover');await strength.selectOption('focused');
+  for(const i of [1,2,3,0,4])await allocate('0-'+i,i===0||i===4?145:70);
+  await page.locator('[data-unit="0-4"]').click();await cell(1,5).click();
+  await control('numbers').click();
+  await shot('trial-strength','两军各五百人，点看兵力比较双方各队人数');
+  await control('numbers').click();await pauseAt(1);await finish();
+  await control('retry').click();await strength.selectOption('reinforced');
+  await control('advance').click();await pauseAt(1);await finish();
+  await page.locator('[data-trial-rout] [data-rout]').first().click();
+  assert.ok(await page.locator('.trial-cell.departed').count());
+  await shot('trial-loss','赤军增兵后，回看首支退场部队和各队累计杀伤');
  },
  async lessons(){
   await load(null,'从历史战役目录进入合肥，以默认阵容和真实结算守城',false,false,true);

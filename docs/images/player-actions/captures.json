@@ -3056,8 +3056,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T13:19:33.108Z",
-    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+    "capturedAt": "2026-12-15T14:09:18.800Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
   },
   "trial-contact": {
     "title": "双戟接战与守枪拦骑",
@@ -3068,8 +3068,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T13:19:34.510Z",
-    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+    "capturedAt": "2026-12-15T14:09:20.140Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
   },
   "trial-compare": {
     "title": "枪兵前置后的同敌阵对照",
@@ -3080,8 +3080,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T13:19:36.781Z",
-    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+    "capturedAt": "2026-12-15T14:09:22.379Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
   },
   "trial-crossings": {
     "title": "双弓混编在南北双桥面对四队枪戟",
@@ -3092,8 +3092,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T13:19:39.986Z",
-    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+    "capturedAt": "2026-12-15T14:09:25.474Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
   },
   "deployment-drop": {
     "title": "拖动松手立即换位，羁绊栏保持显示",
@@ -3368,8 +3368,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-15T13:19:45.281Z",
-    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+    "capturedAt": "2026-12-15T14:09:29.858Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
   },
   "trial-replay": {
     "title": "回看守枪再次拦骑，核对本次与上次的同刻战况",
@@ -3380,8 +3380,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T13:19:48.888Z",
-    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+    "capturedAt": "2026-12-15T14:09:33.148Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
   },
   "trial-flank": {
     "title": "五队对六队，青枪正面牵制，青骑从另一面夹击",
@@ -3392,7 +3392,31 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T13:19:51.195Z",
-    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+    "capturedAt": "2026-12-15T14:09:35.246Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
+  },
+  "trial-strength": {
+    "title": "两军各五百人，点看兵力比较双方各队人数",
+    "file": "images/player-actions/trial-strength.webp",
+    "group": "formationTrial",
+    "sample": "平原青军双弓混编，赤军混编五队。敌军骑兵内收，分别使用集中与增兵。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T14:09:36.388Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
+  },
+  "trial-loss": {
+    "title": "赤军增兵后，回看首支退场部队和各队累计杀伤",
+    "file": "images/player-actions/trial-loss.webp",
+    "group": "formationTrial",
+    "sample": "平原青军双弓混编，赤军混编五队。敌军骑兵内收，分别使用集中与增兵。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T14:09:39.979Z",
+    "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
   }
 }

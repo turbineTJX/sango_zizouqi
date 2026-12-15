@@ -1,5 +1,5 @@
 import {HEX_GRID, hexCenter, hexDistance} from './hex-grid.mjs';
-import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, isGuardPost, trialDeployment, trialGround, trialMoveSpeed, trialMarchFactor, TRIAL_MARCH_BASE, TRIAL_MARCH_DELAY, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_OPPONENTS, TROOPS, ATTACK_MS, VOLLEY_MS, SKILL_MS, SIMULATION_MS, unassignedTrialTroops} from './formation-trial.mjs';
+import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, isGuardPost, trialDeployment, trialGround, trialMoveSpeed, trialMarchFactor, TRIAL_MARCH_BASE, TRIAL_MARCH_DELAY, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_OPPONENTS, TRIAL_LAYOUTS, TRIAL_STRENGTHS, TROOPS, ATTACK_MS, VOLLEY_MS, SKILL_MS, SIMULATION_MS, unassignedTrialTroops} from './formation-trial.mjs';
 import {TERRAIN_NAMES} from './data/design/battle-terrain.mjs';
 import {battleEnvironmentArtwork, ENVIRONMENT_WIDTH, ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
 
@@ -15,19 +15,17 @@ const questions = {
   bows:'敌军没有骑兵，枪兵还要留在后方吗？',
   riders:'一队枪能接连截住两队骑兵吗？',
   column:'少一队，能不能先在一处以多打少？',
+  pikes:'敌军铺开两翼，中路能挡住几轮齐射？',
 };
 const nextOpponent = {tutorial:'bows',bows:'riders',riders:'tutorial'};
 const unitById = (b,id) => b.units.find(v => v.id === id);
 const seconds = ms => Number((ms/1000).toFixed(2))+' 秒';
 
-// Names stay with the same detachment even if the rear rider overtakes the lead.
+// Use the same identifiers across both frames, even when the riders split up.
 function emblem(b,u,full = false) {
   const label = TROOPS[u.type].label + (full ? '兵' : '');
   const peers = b.units.filter(v => v.side === u.side && v.type === u.type);
   if (peers.length === 1) return label;
-  if (u.side && u.type === 'cavalry' && peers.length === 2 && peers[0].home.x !== peers[1].home.x) {
-    return (u.home.x === Math.min(...peers.map(v => v.home.x)) ? '前' : '后') + label;
-  }
   return label + '甲乙丙丁'[peers.indexOf(u)];
 }
 const name = (b,u,full) => (u.side ? '赤' : '青') + emblem(b,u,full);
@@ -77,9 +75,19 @@ function eventText(b,e) {
 }
 
 function keyEvents(b) {
-  const seen = new Set(), events = [];
+  const seen = new Set(), events = [], damage = new Map();
   for (const e of b.events) {
-    if (e.flankBy || e.kind === 'intercept' || e.kind === 'rout') {
+    // Count all allocated losses, including secondary hits omitted from the menu.
+    if (e.amount > 0) {
+      if (!damage.has(e.target)) damage.set(e.target,new Map());
+      const sources = damage.get(e.target);
+      const total = (sources.get(e.actor)?.total || 0) + e.amount;
+      sources.set(e.actor,{id:e.actor,total,last:e.timeMs});
+    }
+    if (e.kind === 'rout') {
+      const sources = [...damage.get(e.actor).values()].sort((a,c)=>c.total-a.total);
+      events.push({...e,text:eventText(b,e),sources});
+    } else if (e.flankBy || e.kind === 'intercept') {
       events.push({...e,text:eventText(b,e)});
     } else if (e.amount > 0) {
       const u = unitById(b,e.actor), v = unitById(b,e.target);
@@ -91,6 +99,20 @@ function keyEvents(b) {
     }
   }
   return events;
+}
+
+// A replay can be earlier than the recorded battle. Discover the first loss
+// from the visible prefix before looking up the corresponding replay buttons.
+function routReport(b,moments,event) {
+  const first = b.events.find(e=>e.kind === 'rout');
+  if (!first || (event && event.kind !== 'rout')) return '';
+  const time = event?.timeMs ?? first.timeMs;
+  const group = moments.filter(e=>e.kind === 'rout' && e.timeMs === time);
+  const shown = event || group[0];
+  const title = first.timeMs === time ? (group.length > 1 ? '首批退场' : '首队退场') : '退场';
+  const choices = group.map(e=>`<button type="button" data-trial="moment" data-index="${moments.indexOf(e)}" data-rout="${e.actor}" aria-pressed="${shown === e}">回看${name(b,unitById(b,e.actor))}</button>`);
+  const losses = shown.sources.map(s=>`<span data-source="${s.id}">${name(b,unitById(b,s.id))} <b>${s.total}</b> 人</span>`);
+  return `<div class="trial-rout" data-trial-rout><div>${title}　${seconds(time)}${choices.join('')}</div><div>累计杀伤${losses.join('')}</div></div>`;
 }
 
 // View-only history. Record simulation time, independent of browser frame rate.
@@ -114,13 +136,16 @@ function cellsMarkup() {
 
 export function createFormationTrialView(blocked = () => false, battlefieldArt = () => ({})) {
   let roster, battle, selected, phase, previous, timer, host, nodes, opponent, army, field, deployments;
-  let clockAt, current, review;
+  let clockAt, current, review, layout, strength, showStrength;
   const syncClock = () => { clockAt = Math.floor(performance.now()); };
   const newBattle = () => createTrialBattle(roster,field);
   const stop = () => { clearInterval(timer); timer = null; };
   function reset() {
     stop();
     opponent = 'tutorial';
+    layout = 'standard';
+    strength = 'even';
+    showStrength = false;
     army = 'line';
     field = 'open';
     deployments = new Map();
@@ -148,12 +173,17 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
     return field === 'open' && opponent === 'riders' && army === 'line' &&
       roster.some(v => v.id === '0-2' && v.x === 1 && v.y === 2);
   }
+  function choices(options) {
+    return Object.entries(options).map(([key,v]) => `<option value="${key}">${v.label}</option>`).join('');
+  }
   function selector(id,label,options) {
-    return `<label>${label} <select data-trial-${id} aria-label="${label}">${Object.entries(options).map(([key,v]) => `<option value="${key}">${v.label}</option>`).join('')}</select></label>`;
+    return `<label>${label} <select data-trial-${id} aria-label="${label}">${choices(options)}</select></label>`;
   }
   function markup() {
-    return `<main class="formation-trial"><header class="trial-heading"><div><h1>四兵种布阵试玩</h1><div class="trial-matchup">${selector('field','地形',TRIAL_FIELDS)}${selector('army','青军阵容',TRIAL_ARMIES)}${selector('opponent','赤军阵容',TRIAL_OPPONENTS)}</div></div><button type="button" class="button secondary" data-action="lobby">返回首页</button></header>
-      <div class="trial-layout"><section aria-label="布阵棋盘"><div class="trial-legend"><span><i class="trial-own"></i>青军 <span data-trial-own></span></span><span><i class="trial-foe"></i>赤军 <span data-trial-foe></span></span><b data-trial-status></b></div>
+    return `<main class="formation-trial"><header class="trial-heading"><div><h1>四兵种布阵试玩</h1><div class="trial-matchup">${selector('field','地形',TRIAL_FIELDS)}${selector('army','青军阵容',TRIAL_ARMIES)}${selector('opponent','赤军阵容',TRIAL_OPPONENTS)}
+        <div class="trial-red-plan">${selector('layout','赤军布阵',TRIAL_LAYOUTS[opponent])}${selector('strength','赤军配兵',TRIAL_STRENGTHS)}</div>
+      </div></div><button type="button" class="button secondary" data-action="lobby">返回首页</button></header>
+      <div class="trial-layout"><section aria-label="布阵棋盘"><div class="trial-legend"><span><i class="trial-own"></i>青军 <span data-trial-own></span></span><span><i class="trial-foe"></i>赤军 <span data-trial-foe></span></span><button type="button" data-trial="numbers">看兵力</button><b data-trial-status></b></div>
       <div class="trial-board" aria-label="六角棋盘"><svg class="trial-land" aria-hidden="true" viewBox="0 0 ${ENVIRONMENT_WIDTH} ${ENVIRONMENT_HEIGHT}"></svg>${cellsMarkup()}</div>
       <div class="trial-controls"><button class="button primary" data-trial="play"></button><button class="button secondary" data-trial="step">推进 0.5 秒</button><button class="button secondary" data-trial="retry">同局重试</button><button class="button secondary" data-trial="default">恢复初阵</button><button class="button secondary" data-trial="next"></button></div>
       <div class="trial-posts"><span data-trial-question></span><div>
@@ -170,6 +200,7 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
       <form class="trial-allocation" data-trial-allocation><label>本队出战人数 <input name="count" type="number" inputmode="numeric" min="1" step="1" required></label><button class="button secondary" type="submit">确认配兵</button><small data-trial-reserve></small><output data-trial-march></output></form></section>
       <section><h2>接战观察</h2><div data-trial-change></div><div data-trial-observations></div><ol class="trial-log" data-trial-log></ol></section></aside></div>
       <details class="trial-rules"><summary>行动规则</summary><p data-trial-ground></p><p>两军同时行动。移速决定走一格所需时间，每队按自己的攻击间隔出手。普攻间隔 ${ATTACK_MS/1000} 秒，战法开场可用，冷却 ${SKILL_MS/1000} 秒。同时命中的攻击一并扣兵。争同一空格时，移动进度较多者进入，同进度优先让直行部队通过。普通受击时保持目标。</p>
+      <p><b>赤军</b>　切换布阵只换站位。均分时每队 ${TRIAL_STRENGTHS.even.perUnit} 人，集中时总数不变，从其余各队抽 30 人分给两支主力。增兵时每队 ${TRIAL_STRENGTHS.reinforced.perUnit} 人。点“看兵力”可逐队核对。重试后只调整赤军布阵或配兵，也能对照上次同刻。</p>
       <p><b>配兵</b>　超过 ${TRIAL_MARCH_BASE} 人后，每多 ${TRIAL_MARCH_BASE} 人，走一格的用时增加 ${TRIAL_MARCH_DELAY*100}%，按人数折算。开战后减员不提速。每次对每个目标的杀伤不超过出手时的剩余兵力。</p>
       <p><b>夹击</b>　两队近战互相接战时，另一队近战从另一面贴身攻击同一目标，且与友军不相邻，侧袭队的普攻和突击威力提高一半。</p>
       ${Object.entries(doctrine).map(([type,rule]) => `<p><b>${TROOPS[type].label}兵</b>　${rule}</p>`).join('')}</details></main>`;
@@ -278,7 +309,8 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
     const values = observations(now);
     const comparison = old && observations(old);
     const title = review?.old && !other ? '上次' : '本次';
-    nodes.observations.innerHTML = '<table><thead><tr><th>行动</th><th>'+title+'</th>'+(comparison ? '<th>上次</th>' : '')+'</tr></thead><tbody>'+
+    const report = phase === 'finished' || phase === 'paused' ? routReport(battle,nodes.moments,review?.event) : '';
+    nodes.observations.innerHTML = report+'<table><thead><tr><th>行动</th><th>'+title+'</th>'+(comparison ? '<th>上次</th>' : '')+'</tr></thead><tbody>'+
       values.map(([label,value],i) => `<tr><th>${label}</th><td>${value}</td>${comparison ? '<td>'+comparison[i][1]+'</td>' : ''}</tr>`).join('')+'</tbody></table>'+
       (comparison ? `<small>${review ? '同刻对照' : '上次观察至'} ${seconds(stamp)}</small>` : '');
     nodes.observations.dataset.active = review?.old ? 'old' : 'now';
@@ -298,7 +330,15 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
       } else if (moved.length) change = moved.length+' 队换位';
       if (staffed.length) change += (change ? '，' : '')+staffed.length+' 队调兵';
     }
-    nodes.change.textContent = change;
+    const changes = [change];
+    if (previous && previous.layout !== layout) {
+      const options = TRIAL_LAYOUTS[opponent];
+      changes.push('赤军从'+options[previous.layout].label+'改为'+options[layout].label);
+    }
+    if (previous && previous.strength !== strength) {
+      changes.push('赤军配兵从'+TRIAL_STRENGTHS[previous.strength].label+'改为'+TRIAL_STRENGTHS[strength].label);
+    }
+    nodes.change.textContent = changes.filter(Boolean).join('，');
     if (phase === 'finished' && !review) {
       const featured = nodes.moments.filter(e=>{
         const u = unitById(battle,e.actor);
@@ -320,6 +360,18 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
     nodes.log.innerHTML = logs.join('');
   }
 
+  function paintNumbers() {
+    nodes.numbers.textContent = showStrength ? '看兵种' : '看兵力';
+    nodes.numbers.setAttribute('aria-pressed',String(showStrength));
+    nodes.board.classList.toggle('trial-counts',showStrength);
+    for (const [id,piece] of nodes.pieces) {
+      const u = unitById(battle,id);
+      const tag = showStrength ? String(u.hp) : emblem(battle,u);
+      piece.firstChild.data = tag;
+      piece.classList.toggle('pair',tag.length>1);
+      piece.classList.toggle('edge',!u.x || u.x === HEX_GRID.cols-1 || !u.y);
+    }
+  }
   function paint() {
     const setup = phase === 'setup', unit = unitById(battle,selected);
     if (nodes.fieldArt!==field) {
@@ -330,14 +382,29 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
     for (const [side,node] of [[0,nodes.own],[1,nodes.foe]]) {
       node.textContent = battle.units.filter(v => v.side === side).reduce((n,v) => n+v.hp,0)+' 人';
     }
-    for (const [control,id] of [[nodes.opponent,opponent],[nodes.army,army],[nodes.field,field]]) {
+    const red = review?.old ? previous : {layout,strength};
+    if (nodes.layout.dataset.forOpponent !== opponent) {
+      nodes.layout.innerHTML = choices(TRIAL_LAYOUTS[opponent]);
+      nodes.layout.dataset.forOpponent = opponent;
+    }
+    for (const [control,id] of [[nodes.opponent,opponent],[nodes.army,army],[nodes.field,field],
+        [nodes.layout,red.layout],[nodes.strength,red.strength]]) {
       control.value = id;
       control.disabled = !setup;
     }
     nodes.ground.textContent = TRIAL_FIELDS[field].hint;
     const units = new Map(battle.units.filter(u => u.hp > 0).map(u => [u.y*HEX_GRID.cols+u.x,u]));
     const aims = battle.units.filter(u => u.hp > 0 && u.volley);
-    const focus = review?.event ? [review.event.actor,review.event.target,review.event.flankBy].filter(Boolean).map(id=>unitById(battle,id)) : [];
+    const event = review?.event;
+    const focus = new Set();
+    if (event) {
+      focus.add(event.actor);
+      if (event.target) focus.add(event.target);
+      if (event.flankBy) focus.add(event.flankBy);
+      // Earlier attackers may now be elsewhere, or have already left the field.
+      for (const source of event.sources || []) if (source.last === event.timeMs) focus.add(source.id);
+    }
+    const departed = battle.units.filter(v=>!v.hp && focus.has(v.id));
     const bows = setup && !unit.side && unit.type === 'spear' ? battle.units.filter(v=>!v.side && v.type==='archer') : [];
     nodes.board.classList.toggle('playing',phase === 'playing');
     for (const [id,piece] of nodes.pieces) {
@@ -358,12 +425,14 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
       }
       btn.classList.toggle('deployable',ownCell);
       btn.classList.toggle('post',Boolean(post));
-      btn.classList.toggle('contact',focus.some(v=>v.x===x && v.y===y));
+      const lost = !u && departed.find(v=>v.x===x && v.y===y);
+      btn.classList.toggle('contact',Boolean(lost || (u && focus.has(u.id))));
+      btn.classList.toggle('departed',Boolean(lost));
       btn.classList.toggle('marked',aims.some(v => hexDistance(v.volley,{x,y}) <= 1));
       btn.classList.toggle('selected',Boolean(u && u.id === selected));
       btn.classList.toggle('partner',Boolean(u && unit.role === 'guard' && unit.partner === u.id && unit.hp > 0));
       btn.disabled = !(u || (ownCell && unit.side === 0));
-      btn.setAttribute('aria-label',`${x+1}列${y+1}路 ${TERRAIN_NAMES[ground]} ${u ? name(battle,u,true)+' '+roleName[u.role] : post === '护' ? roleName.guard : post === '翼' ? roleName.wing : '空格'}`);
+      btn.setAttribute('aria-label',`${x+1}列${y+1}路 ${TERRAIN_NAMES[ground]} ${u ? name(battle,u,true)+' '+roleName[u.role]+' '+u.hp+'人' : post === '护' ? roleName.guard : post === '翼' ? roleName.wing : '空格'}`);
       if (u) {
         btn.dataset.unit = u.id;
         btn.textContent = '';
@@ -376,14 +445,18 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
           nodes.board.append(piece);
           nodes.pieces.set(u.id,piece);
         }
-        const tag = emblem(battle,u);
-        piece.firstChild.data = tag;
-        piece.classList.toggle('pair',tag.length>1);
+        piece.classList.toggle('in-contact',focus.has(u.id));
+        piece.classList.toggle('pinning',event?.flankBy === u.id);
         piece.style.setProperty('--cx',btn.style.getPropertyValue('--cx'));
         piece.style.setProperty('--cy',btn.style.getPropertyValue('--cy'));
         piece.lastChild.style.width = u.hp/u.troops*100+'%';
+      } else if (lost) {
+        delete btn.dataset.unit;
+        btn.textContent = '退';
+        btn.setAttribute('aria-label',`${x+1}列${y+1}路 ${name(battle,lost,true)}退场`);
       } else { delete btn.dataset.unit; btn.textContent = post || (ground === 'land' ? '' : TERRAIN_NAMES[ground][0]); }
     }
+    paintNumbers();
     updateModels();
     nodes.status.textContent = setup ? '布阵中' : review ? (review.old ? '上次回看 ' : '本次回看 ')+seconds(battle.timeMs) : seconds(battle.timeMs)+' · '+
       (phase === 'finished' ? (battle.result === 'draw' ? '平局' : battle.result === 0 ? '青军胜' : '赤军胜') :
@@ -423,7 +496,10 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
     nodes.next.hidden = phase !== 'finished' || Boolean(review) || !nextOpponent[opponent];
     if (!nodes.next.hidden) nodes.next.textContent = '改战'+TRIAL_OPPONENTS[nextOpponent[opponent]].label;
     if (setup) {
-      nodes.question.textContent = questions[opponent] || '';
+      const leavingBow = opponent === 'riders' && layout === 'standard' &&
+        !battle.units.some(v=>!v.side && v.role === 'guard');
+      nodes.question.textContent = leavingBow ? '枪兵在前列，调回弓旁能拦住几骑？' :
+        TRIAL_LAYOUTS[opponent][layout].question ?? questions[opponent];
       nodes.riders.hidden = !riderDrill();
       if (!nodes.riders.hidden) {
         for (const choice of nodes.riders.querySelectorAll('button')) {
@@ -482,13 +558,16 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
           if (battle.result === null) phase = 'paused';
         } else if (phase === 'setup' || phase === 'paused') {
           if (phase === 'setup') {
-            current = {battle,frames:new Map()};
+            current = {battle,frames:new Map(),layout,strength};
             remember(current.frames,battle);
           }
           phase = 'playing'; syncClock(); timer = setInterval(playFrame,100);
         }
         break;
       case 'step': if (phase === 'paused') advance(500); return;
+      case 'numbers':
+        showStrength = !showStrength;
+        return paintNumbers();
       case 'retry':
         stop();
         previous = current;
@@ -509,7 +588,7 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
       case 'return': closeReview(); break;
       case 'default':
         for (const post of trialDeployment(opponent,army)) {
-          Object.assign(roster.find(v => v.id === post.id),{x:post.x,y:post.y});
+          if (!post.side) Object.assign(roster.find(v => v.id === post.id),{x:post.x,y:post.y});
         }
         prepare();
         break;
@@ -541,9 +620,13 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
   }
   function seek() { showMoment(nodes.time.valueAsNumber,review?.old); }
   function switchOpponent(id) {
-    opponent = id;
-    roster = [...roster.filter(v => !v.side), ...trialDeployment(opponent,army).filter(v => v.side)];
-    previous = null;
+    if (opponent !== id) {
+      opponent = id;
+      layout = 'standard';
+      previous = null;
+    }
+    const red = trialDeployment(opponent,army,layout,strength).filter(v => v.side);
+    roster = [...roster.filter(v => !v.side), ...red];
     prepare();
   }
   function changeScenario(event) {
@@ -552,6 +635,14 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
     if (phase !== 'setup') return;
     if (control === nodes.opponent && Object.hasOwn(TRIAL_OPPONENTS,id)) {
       switchOpponent(id);
+      return paint();
+    } else if (control === nodes.layout && Object.hasOwn(TRIAL_LAYOUTS[opponent],id)) {
+      layout = id;
+      switchOpponent(opponent);
+      return paint();
+    } else if (control === nodes.strength && Object.hasOwn(TRIAL_STRENGTHS,id)) {
+      strength = id;
+      switchOpponent(opponent);
       return paint();
     } else if (control === nodes.army && Object.hasOwn(TRIAL_ARMIES,id)) {
       const old = roster.filter(v => !v.side);
@@ -585,6 +676,9 @@ export function createFormationTrialView(blocked = () => false, battlefieldArt =
     host = root.querySelector('.formation-trial');
     nodes = {cells:[...host.querySelectorAll('.trial-cell')],posts:host.querySelector('.trial-posts'),opponent:host.querySelector('[data-trial-opponent]')};
     nodes.board = host.querySelector('.trial-board');
+    nodes.layout = host.querySelector('[data-trial-layout]');
+    nodes.strength = host.querySelector('[data-trial-strength]');
+    nodes.numbers = host.querySelector('[data-trial="numbers"]');
     nodes.pieces = new Map();
     for (const id of ['status','name','activity','troops','terrain','speed','range','observations','log','allocation','reserve','own','foe','army','field','ground','riders','review','moment','time','change','question','march']) nodes[id] = host.querySelector('[data-trial-'+id+']');
     for (const id of ['play','step','retry','default','advance','guard','next','compare','return']) nodes[id] = host.querySelector('[data-trial="'+id+'"]');

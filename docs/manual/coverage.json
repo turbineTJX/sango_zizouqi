@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 261,
-  "referenceHash": "2283bf4de8a94fcc2e59ff2434e58e387a415effcad9074d1ad913d936d806c2",
+  "screenshots": 263,
+  "referenceHash": "cb808388edccca8411614e9d93b7bc46f5121954cb836a6492ee9c1cc34f9102",
   "items": [
     {
       "id": "action-85",
@@ -35,6 +35,8 @@
         "trial-riders",
         "trial-replay",
         "trial-flank",
+        "trial-strength",
+        "trial-loss",
         "trial-crossings"
       ]
     },

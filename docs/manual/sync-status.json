@@ -276,8 +276,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-15T13:22:47.035Z",
-      "note": "重拍并核对四兵种试玩七张图。实测配兵速度、三种骑兵站位、守枪连续截骑、五对六夹击、同刻切换与返回战况，覆盖桌面及手机。",
+      "reviewedAt": "2026-12-15T14:14:57.757Z",
+      "note": "重拍并检查四兵种试玩九张图。验证赤军布阵与三种配兵、数字显示、同刻对照、首队及同时退场来源、横竖屏操作。",
       "screenshots": "recaptured",
       "captureGroups": [
         "formationTrial"
