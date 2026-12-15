@@ -26,7 +26,13 @@ function Save-WatchRecord($file,$row) {
 function Initialize-CloudTools {
     # Explorer and Task Scheduler do not inherit the desktop app's private PATH.
     $runtime = Read-TaskRecord (Join-Path $watch 'progress-runtime.json')
-    if (!(Get-Command codex.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+    # A long-lived parent can still have the previous Store version on PATH.
+    $installed = if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
+        Get-AppxPackage -Name OpenAI.Codex -ErrorAction SilentlyContinue | Select-Object -First 1
+    }
+    if ($installed -and (Test-Path -LiteralPath (Join-Path $installed.InstallLocation 'app\resources\codex.exe') -PathType Leaf)) {
+        $env:PATH = (Join-Path $installed.InstallLocation 'app\resources') + ';' + $env:PATH
+    } elseif (!(Get-Command codex.exe -CommandType Application -ErrorAction SilentlyContinue)) {
         $cli = $runtime.codex
         if (!$cli -or !(Test-Path -LiteralPath $cli -PathType Leaf)) {
             $package = Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
@@ -105,7 +111,7 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
         $row.localActive = $busy
         if ($config.archive) {
             $accept = (Join-Path $dir 'accept-final.ps1').Replace('\','/')
-            $row.deliveryBound = [bool]($processes | Where-Object { $_.script -eq $accept -and $_.controller -eq $state.pid })
+            $row.deliveryBound = [bool]($processes | Where-Object { $_.script -in $accept,'./accept-final.ps1' -and $_.controller -eq $state.pid })
         }
         $probe = Join-Path $dir 'watch-probe.py'
         $controller = Join-Path $dir 'continue.ps1'
@@ -114,7 +120,16 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
         $row.total = $config.total
         if ($config.probeSha256 -and (Get-FileHash -LiteralPath $probe).Hash -eq $config.probeSha256) {
             $probeOutput = & python.exe -X utf8 $probe --fetch 2>&1
-            if ($LASTEXITCODE -ne 0) { throw 'Cloud progress probe failed. No restart.' }
+            if ($LASTEXITCODE -ne 0) {
+                if (!$busy -or $LASTEXITCODE -notin 75,76) { throw 'Cloud progress probe failed. No restart.' }
+                # Preserve the recovery budget but never treat a checkpoint as a live reading.
+                $row.status = 'running-local-only'
+                $row.reason = 'Cloud progress unavailable. Local controller or client active.'
+                if ($LASTEXITCODE -eq 76) { $row.reason = 'SSH host key changed. Verify independently before transfer.' }
+                $row.attempt = $prev.attempt
+                Save-WatchRecord $record $row
+                return $row
+            }
             $live = $probeOutput | ConvertFrom-Json -AsHashtable
             if ($null -eq $live.approved -or !$live.mtime -or $live.approved -lt $state.checkpoint -or
                 ($config.total -and $live.approved -gt $config.total) -or ($config.manifest -and $live.manifest -ne $config.manifest)) {
@@ -145,7 +160,10 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
             if ($row.status -in 'observe-again','resume-candidate','verify-remote-outcome') {
                 $row.absentSince = if ($prev.key -eq $row.key -and $prev.absentSince) { $prev.absentSince } else { $now }
             }
-            if ($busy -and ($now - $live.mtime) -gt 3600) { $row.status='check-stall' }
+            if ($busy -and ($now - $live.mtime) -gt 3600) {
+                $started = if ($state.time) { ([DateTimeOffset]$state.time).ToUnixTimeSeconds() } else { 0 }
+                if (($now - $started) -gt 3600) { $row.status='check-stall' }
+            }
             if ($row.status -eq 'resume-candidate') {
                 if (!$config.controllerSha256 -or (Get-FileHash -LiteralPath $controller).Hash -ne $config.controllerSha256) {
                     $row.status = 'verify-controller'
