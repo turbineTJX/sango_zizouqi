@@ -68,6 +68,8 @@ test('a paid advanced project resumes with one officer after its opening staff a
 
 test('research spends city funds once, progresses on real days and reloads deterministically',()=>{
  const {s,c,u}=fixture(),other=s.cities.find(c=>c.id==='chenliu'),gold=c.gold,otherGold=other.gold;
+ // Keep this single-project calendar baseline independent of the governor.
+ c.governor=null;
  assert.equal(beginExecution(s),null);assert.equal(c.domestic.research.type,'militaryRegistry');assert.equal(c.domestic.research.progress,0);assert.equal(c.gold,gold-200);assert.equal(other.gold,otherGold);assert.equal(canTrain(c,'baier'),false);
  days(s,3);assert.ok(c.domestic.research.progress>0&&c.domestic.research.progress<100);assert.equal(c.domestic.research.workedDays,3);assert.match(technologyMarkup(s,c),/预计还需/);const copy=restore(s);
  days(s,6);days(copy,6);assert.equal(serializeCampaign(s),serializeCampaign(copy));assert.ok(c.domestic.techs.includes('militaryRegistry'));assert.equal(c.domestic.research,null);assert.equal(s.campaign.domestic.events.filter(e=>e.cityId===c.id&&e.result.reward?.technologyId==='militaryRegistry').length,1);assert.equal(c.gold,gold-200);
@@ -101,7 +103,7 @@ test('technology increases completed real resource operations without a second h
 });
 
 test('destroyed workshops lose their actual research speed bonus until repaired',()=>{
- const {s,c,u}=fixture(1);setBuildingLevel(c,'workshop',3);beginExecution(s);
+ const {s,c,u}=fixture(1);c.governor=null;setBuildingLevel(c,'workshop',3);beginExecution(s);
  const progress={};
  for(const state of ['intact','destroyed','absent','repaired']){
   const world=restore(s),city=world.cities.find(t=>t.id===c.id),assignment=assignmentFor(world,u.id);

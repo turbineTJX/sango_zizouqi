@@ -27,4 +27,5 @@
 .officer-receipt{grid-column:1/-1;display:flex;align-items:center;gap:10px}
 .officer-receipt .domestic-slot-portrait{flex:none}
 .appointment-receipts p{margin:0;font-size:14px;line-height:1.55;color:#e6e4ce;white-space:normal}
-#app .appointment-receipts .list-detail-link{color:#ffe09a}
+.governor-income{display:flex;justify-content:space-between;align-items:center;padding:8px 0;color:#ead6a6}
+#app :is(.appointment-receipts,.governor-income) .list-detail-link{color:#ffe09a}

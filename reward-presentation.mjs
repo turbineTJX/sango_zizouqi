@@ -181,23 +181,42 @@ export function outcomeReportMarkup(s,e){
  const overview=many?link('activity-alert-record','查看事项 '+data.facts.length+' 项',`data-node="${esc(e.id)}"`):link('activity-alert-record','查看事项 ↗',`data-node="${esc(e.id)}"`);
  return `<article class="report-dispatch report-${reportTone(e)} ${reward?'reward-'+reward.kind:''}" data-report-node="${esc(e.id)}" data-report-tone="${reportTone(e)}"><aside class="report-speaker">${portrait}<b>${esc(reward?.kind==='building'?BUILDINGS[reward.buildingKey].name:name)}</b></aside><div class="report-message">${reportContextMarkup(s,e)}${body||`<h3>${esc(data.title)}</h3>${many?'':reportFactsMarkup(data.facts,true)}`}${body?`<details class="reward-source"><summary>办理经过</summary>${original}</details>`:many&&e.phase!=='loyalty-low'?'':original}<div class="report-actions">${overview}${reportActions(s,e)}</div></div></article>`;
 }
+function supervisionSummary(report){
+ if(!report)return '';
+ const names=report.supervisors.map(r=>OFFICER_BY_ID[r.officerId].name).join('、');
+ const {points,gain,metric,grade}=report;
+ const percentage=['经营加成','建设优惠','防护'].includes(metric);
+ const amount=percentage?Math.round(gain*10000)/100+' 个百分点':Number(gain.toFixed(2))+(metric==='施工进度'?' 天':metric==='研究进度'?'点':'');
+ const changes=[];
+ if(grade)changes.push(`判定由${grade.before}转为${grade.after}`);
+ if(gain)changes.push(`${metric}额外增加${amount}`);
+ if(!changes.length)changes.push(`办成把握提高${points}个百分点`);
+ return `太守${names}督办，${changes.join('，')}。`;
+}
 function appointmentReceipts(s,e){
  const ids=new Set(e.result.appointmentIds);
  if(!ids.size)return '';
- const items=s.campaign.activity.nodes.filter(n=>ids.has(n.id)&&n.faction===e.faction);
- const priority=n=>n.result.reward?6:['gift-settled','SCOUT_COMPLETE','cooperation'].includes(n.phase)?5:n.result.traits?.length&&n.result.actual>0?4:n.phase==='pending'||n.phase==='signed'?3:n.phase==='governance'?0:1;
+ const entries=s.campaign.activity.nodes.filter(n=>ids.has(n.id)&&n.faction===e.faction);
+ const regular=entries.filter(n=>n.phase==='governance').map(n=>{
+  const gain=n.result.extra;
+  return [e.result.cities.find(c=>c.id===n.cityId)?.name||'—',OFFICER_BY_ID[n.officerId].name,gain.gold,gain.grain,gain.manpower];
+ });
+ const cityIncome=regular.length?`<div class="governor-income"><b>太守常规增收</b>${listDetail('太守常规增收',['城市','太守','金','粮','预备兵'],regular,'城')}</div>`:'';
+ const items=entries.filter(n=>n.phase!=='governance');
+ if(!items.length)return cityIncome;
+ const priority=n=>n.result.supervision?.gain>0?7:n.result.reward?6:['gift-settled','SCOUT_COMPLETE','cooperation'].includes(n.phase)?5:n.result.traits?.length&&n.result.actual>0?4:n.phase==='pending'||n.phase==='signed'?3:1;
  items.sort((a,b)=>priority(b)-priority(a)||b.sequence-a.sequence);
  const rows=items.map(n=>{
   const r=n.result,def=ACTIONS[n.key],name=OFFICER_BY_ID[n.officerId].name;
-  const role=n.phase==='governance'?'太守':n.category==='diplomacy'?'出使':n.category==='personnel'?'侦察':def?.name||'内政';
+  const role=n.category==='diplomacy'?'出使':n.category==='personnel'?'侦察':def?.name||'内政';
   const trait=r.traits?.map(id=>TRAIT_DESIGNS[id]?.name).filter(Boolean).join('、');
   const expense=r.spent>0&&n.key!=='sell'&&def?.kind!=='build'?`支出${r.spent}金。`:'';
   const timing=r.workDays&&def?.kind==='trade'&&r.actual>0?`用时${r.workDays}天，较通常工期缩短${def.days-r.workDays}天。`:'';
   const text=n.text.replace(/。+/g,'。');
   const result=n.category==='diplomacy'?`${name}出使，${text}`:text;
-  return [campaignDate(s,{day:n.day}),name,role,trait||'—',result+timing+expense];
+  return [campaignDate(s,{day:n.day}),name,role,trait||'—',result+supervisionSummary(r.supervision)+timing+expense];
  });
- return `<div class="appointment-receipts"><b>任职成效</b>${listDetail('任职成效',['日期','武将','职事','相关特性','办理结果'],rows)}<div class="officer-receipt"><span class="domestic-slot-portrait" data-art-portrait="${esc(items[0].officerId)}"><span>${esc(rows[0][1].slice(-1))}</span></span><p>${esc(rows[0][4])}</p></div></div>`;
+ return `<div class="appointment-receipts"><b>任职成效</b>${listDetail('任职成效',['日期','武将','职事','相关特性','办理结果'],rows)}<div class="officer-receipt"><span class="domestic-slot-portrait" data-art-portrait="${esc(items[0].officerId)}"><span>${esc(rows[0][1].slice(-1))}</span></span><p>${esc(rows[0][4])}</p></div></div>${cityIncome}`;
 }
 export function harvestStripMarkup(s){
  const e=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction===playerFaction(s));if(!e)return '';

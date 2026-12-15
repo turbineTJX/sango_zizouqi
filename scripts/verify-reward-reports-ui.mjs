@@ -34,7 +34,12 @@ try{
  await records.click();
  const list=page.locator('dialog.list-detail');
  await list.waitFor();
- assert.equal(await list.locator('tbody tr').count(),receipt.result.appointmentIds.length);
+ const regular=s.campaign.activity.nodes.filter(n=>receipt.result.appointmentIds.includes(n.id)&&n.phase==='governance');
+ assert.equal(await list.locator('tbody tr').count(),receipt.result.appointmentIds.length-regular.length);
+ assert.match(await list.innerText(),/太守.+督办/);
+ await list.getByRole('button',{name:'返回',exact:true}).click();
+ await strip.locator('.governor-income .list-detail-link').click();
+ assert.equal(await list.locator('tbody tr').count(),regular.length);
  await list.getByRole('button',{name:'返回',exact:true}).click();
  assert.ok(await strip.evaluate(el=>el.open));
  const confirmed=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await strip.getByRole('button',{name:'查看成果',exact:true}).click();await page.getByRole('heading',{name:'本旬成果',exact:true}).waitFor();

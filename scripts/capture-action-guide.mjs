@@ -19,7 +19,7 @@ import {recordOfficerActivities} from '../officer-activity.mjs';
 import {grainCapacity,syncResourceTotals} from '../city-resources.mjs';
 import {updateCityBudgetAlerts} from '../city-budget.mjs';
 import {chooseCommandTarget,chooseMapTarget,panMapTo} from './map-target-ui-helpers.mjs';
-import {fieldFromCity,approachDestination} from '../tests/helpers/field-campaign.mjs';
+import {fieldFromCity,approachDestination,peacefulCities} from '../tests/helpers/field-campaign.mjs';
 import {reinforcementCampaign} from '../tests/helpers/reinforcement-campaign.mjs';
 import {rewardReportFixture} from './reward-report-fixture.mjs';
 import {busyFixture} from '../tests/helpers/domestic-orders.mjs';
@@ -547,7 +547,16 @@ const groups={
   await page.setViewportSize({width:390,height:844});await shot('governor-guide-mobile','手机上的太守任命指引');
   await page.locator('[data-guide-action="step"][data-guide-index="1"]').click();await page.waitForFunction(()=>Number(document.querySelector('.page-guide-coach')?.dataset.guideTargetCount)>0);
   assert.deepEqual(await save(),before,'reading appointment help never appoints or changes resources');await page.locator('.page-guide-x').click();assert.ok(await choice.isChecked());
-  await page.setViewportSize({width:1440,height:900});await shot('governor','比较本城人选并确认太守任命');await click('campaign-pick-confirm');
+  await page.setViewportSize({width:1440,height:900});await shot('governor','比较本城人选并确认太守任命');
+  await page.locator('tr.selected .appointment-outlook .list-detail-link').click();
+  const examples=page.locator('dialog.list-detail');
+  await examples.waitFor();
+  assert.equal(await examples.locator('tbody tr').count(),6);
+  assert.match(await examples.innerText(),/守城操演/);
+  await shot('governor-supervision','以六类具体事务比较太守督办效果');
+  await examples.getByRole('button',{name:'返回',exact:true}).click();
+  assert.ok(await choice.isChecked());assert.deepEqual(await save(),before);
+  await click('campaign-pick-confirm');
   let current=await save();assert.equal(current.cities.find(x=>x.id===c.id).governor,id);assert.equal(current.cities.find(x=>x.id===c.id).domestic.approvalGovernor,null,'appointment does not delegate approval');
   await click('faction-domestic');const control=page.locator(`[data-action="domestic-governor-approval"][data-city="${c.id}"]`);await control.scrollIntoViewIfNeeded();await shot('governor-delegation','任命后在城市审批中另行开启委托');
   const undelegated=await save();await page.keyboard.press('F1');await page.locator('.page-guide-coach[data-guide-topic="affairs"]').waitFor();await page.locator('[data-guide-action="step"][data-guide-index="3"]').click();
@@ -691,7 +700,21 @@ const groups={
   await shot('domestic-jobs','点事务名查看费用和计划','.domestic-work-overview');
   const recruit=jobs.find(a=>a.action.recruitMode==='replenish');
   await list.locator(`[data-domestic-work="${recruit.officerId}"] [data-action="text-details"]`).click();
-  await page.locator('.text-detail-view').waitFor();await shot('domestic-job-detail','预留兵力与拟补部队');
+  const detail=page.locator('.text-detail-view');await detail.waitFor();
+  assert.match(await detail.innerText(),/督办太守/);
+  await shot('domestic-job-detail','核对经办人、太守督办与拟补部队');
+  await load(s,label);await city(c.id);
+  await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();
+  await page.locator('.city-command-grid [data-task="governor"]').click();
+  const before=await save();
+  const choice=page.locator('[data-personnel-choice]:not(:disabled)').first();
+  await choice.check();await page.locator('tr.selected .appointment-outlook .list-detail-link').click();
+  const duties=page.locator('dialog.list-detail');
+  await duties.waitFor();assert.equal(await duties.locator('tbody tr').count(),jobs.length);
+  assert.match(await duties.innerText(),/经办人/);
+  await shot('governor-duties','按许昌在办事务与经办人比较太守督办预估');
+  await duties.getByRole('button',{name:'返回',exact:true}).click();
+  assert.ok(await choice.isChecked());assert.deepEqual(await save(),before);
   await load();await click('treasure-open');
   await page.locator('.treasure-table .treasure-name').first().click();
   await page.locator('.treasure-detail-art img').waitFor();
@@ -822,13 +845,20 @@ const groups={
   await page.locator('.appointment-receipts .list-detail-link').click();
   const results=page.locator('dialog.list-detail');
   await results.waitFor();
-  assert.equal(await results.locator('tbody tr').count(),receipt.result.appointmentIds.length);
+  const ordinary=s.campaign.activity.nodes.filter(n=>receipt.result.appointmentIds.includes(n.id)&&n.phase==='governance');
+  assert.equal(await results.locator('tbody tr').count(),receipt.result.appointmentIds.length-ordinary.length);
+  assert.match(await results.innerText(),/太守.+督办/);
   await shot('appointment-results','本旬任职成效与办理结果');
   await page.setViewportSize({width:844,height:390});
   await shot('appointment-results-mobile','手机横屏查看任职成效');
   await results.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
   await page.setViewportSize({width:1440,height:900});
+  await page.locator('.governor-income .list-detail-link').click();
+  assert.equal(await results.locator('tbody tr').count(),ordinary.length);
+  await shot('governor-income','逐城核对太守常规增收');
+  await results.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),before);
   await click('harvest-review');await page.locator('.reward-building').waitFor();await page.locator('.reward-technology').waitFor();await shot('harvest-outcomes','本旬完成的设施与技术');
  },
  async prisonerExchange(){
@@ -1031,9 +1061,16 @@ const groups={
   await shot('map-watch','旬中暂停查看陈留');
  },
  async proposals(){
-  const s=newCampaign(7);fundCities(s,40000);const c=s.cities.find(c=>c.id==='xuchang'),people=s.campaign.idle.filter(o=>o.location===c.id);for(const [key,def]of Object.entries(ACTIONS))if(['technology','commerce'].includes(def.direction)&&!['research','build_commerce'].includes(key))c.domestic.cooldowns[key]=10000;assignDomestic(s,c.id,'technology',people[0].unit.id);assignDomestic(s,c.id,'commerce',people[1].unit.id);
+  const s=peacefulCities(newCampaign(7));fundCities(s,40000);const c=s.cities.find(c=>c.id==='xuchang'),people=s.campaign.idle.filter(o=>o.location===c.id);for(const [key,def]of Object.entries(ACTIONS))if(['technology','commerce'].includes(def.direction)&&!['research','build_commerce'].includes(key))c.domestic.cooldowns[key]=10000;assignDomestic(s,c.id,'technology',people[0].unit.id);assignDomestic(s,c.id,'commerce',people[1].unit.id);
   c.budget.goldReserve=c.gold;await load(s,'本城付费事务与明确保留预算冲突的机制演示');await click('campaign-begin');await page.locator('.domestic-alert-list,.domestic-proposal').first().waitFor();await dismiss();await page.locator('.domestic-proposal').first().waitFor();await shot('proposals','资源冲突、人员、费用与耗时');await page.setViewportSize({width:844,height:390});await shot('proposals-landscape','横屏资源冲突操作');await page.setViewportSize({width:1440,height:900});
-  await page.locator('.domestic-proposal [data-action="campaign-info-detail"]').first().click();await page.locator('[data-city-budget-key="goldReserve"]').fill('0');await click('city-budget-save');await page.locator('#modal-panel-root [data-action="close"]').last().click();await page.locator('.domestic-proposal').first().waitFor();await click('domestic-proposal-approve-page');await page.locator('.domestic-proposals').waitFor({state:'hidden'});await click('faction-domestic');await shot('proposals-approved','审批完成后从内政查看已开办的事务');await shot('affairs','人员事务费用时间与城市审批');await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').click();await shot('proposals-policy','按城委托太守审批');
+  await page.locator('.domestic-proposal [data-action="campaign-info-detail"]').first().click();await page.locator('[data-city-budget-key="goldReserve"]').fill('0');await click('city-budget-save');await page.locator('#modal-panel-root [data-action="close"]').last().click();await page.locator('.domestic-proposal').first().waitFor();await click('domestic-proposal-approve-page');await page.locator('.domestic-proposals').waitFor({state:'hidden'});
+  // Domestic management reopens in planning. Keep the paid jobs from the actual approval.
+  const next=validateCampaign(await save());
+  assert.equal(next.campaign.domestic.assignments.filter(a=>a.proposal).length,0);
+  for(let i=0;i<10&&next.campaign.phase!=='planning';i++)assert.ok(advanceCampaignDay(next).dayEnded);
+  assert.equal(next.campaign.phase,'planning');
+  await load(next,'许昌审批结束后，下一旬核对在办事项与太守督办');
+  await click('faction-domestic');await page.locator('.domestic-work-overview').scrollIntoViewIfNeeded();await shot('proposals-approved','下一旬从内政查看已开办的事务');await shot('affairs','人员事务费用时间与城市审批');await page.locator('[data-action="domestic-governor-approval"][data-city="xuchang"]').click();await shot('proposals-policy','按城委托太守审批');
   await groups.bandits();
  },
  async officerEditor(){

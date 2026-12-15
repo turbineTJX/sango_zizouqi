@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 263,
-  "referenceHash": "cb808388edccca8411614e9d93b7bc46f5121954cb836a6492ee9c1cc34f9102",
+  "screenshots": 266,
+  "referenceHash": "3e5dd35d2b5e570eab6fe05863aecb93fea5d4efdb8db0468aa4d19dfc4e89af",
   "items": [
     {
       "id": "action-85",
@@ -254,6 +254,8 @@
       "screenshots": [
         "governor-entry",
         "governor",
+        "governor-supervision",
+        "governor-duties",
         "governor-assigned"
       ]
     },
@@ -941,6 +943,7 @@
         "harvest",
         "appointment-results",
         "appointment-results-mobile",
+        "governor-income",
         "harvest-outcomes"
       ]
     },

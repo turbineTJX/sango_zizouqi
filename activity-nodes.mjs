@@ -92,6 +92,17 @@ export function validateActivityNodes(s,fail){
   fail((n.officerId===null||!!OFFICER_BY_ID[n.officerId])&&Array.isArray(n.officerIds)&&n.officerIds.every(id=>!!OFFICER_BY_ID[id])&&new Set(n.officerIds).size===n.officerIds.length&&(n.officerId===null||n.officerIds.includes(n.officerId))&&[n.cityId,n.siteId].every(id=>id===null||!!mapNode(s,id))&&(n.key===null||!!ACTIONS[n.key]));
   const resourceKeys=['gold','grain','manpower'],resources=(r,signed=false)=>r&&Object.keys(r).sort().join(',')==='gold,grain,manpower'&&resourceKeys.every(k=>Number.isFinite(r[k])&&(signed||r[k]>=0)),r=n.result,reward=r.reward;
   if(n.phase==='governance')fail(n.category==='domestic'&&n.officerId&&n.cityId&&resources(r.extra)&&!r.resourceCredit,'太守增收凭据无效');
+  if(r.supervision!==undefined){
+   const g=r.supervision;
+   fail(n.category==='domestic'&&['complete','failure'].includes(n.phase)&&ACTIONS[n.key]&&g&&Array.isArray(g.supervisors)&&g.supervisors.length&&
+    g.supervisors.every(v=>v&&Object.hasOwn(OFFICER_BY_ID,v.officerId)&&Number.isSafeInteger(v.days)&&v.days>0&&v.days<=n.day)&&
+    new Set(g.supervisors.map(v=>v.officerId)).size===g.supervisors.length&&Number.isFinite(g.points)&&g.points>=0&&g.points<=25&&
+    Number.isFinite(g.gain)&&g.gain>=0&&(g.gain>0?typeof g.metric==='string':g.metric===null),'太守督办凭据无效');
+   if(g.grade!==undefined){
+    const grades=['失败','部分达成','成功','出色'];
+    fail(g.grade&&g.points>0&&grades.includes(g.grade.before)&&grades.indexOf(g.grade.after)>grades.indexOf(g.grade.before),'太守督办成败记录无效');
+   }
+  }
   if(r.workDays!==undefined&&n.category==='domestic'&&['complete','failure'].includes(n.phase))fail(ACTIONS[n.key]?.kind==='trade'&&Number.isSafeInteger(r.workDays)&&r.workDays>0&&r.workDays<ACTIONS[n.key].days,'交易工期凭据无效');
   if(r.resourceCredit)fail(resources(r.resourceCredit),'运营入库记录无效');
   fail(validGrainTradeReceipt(n),'粮食交易回执与实收或费用不符');

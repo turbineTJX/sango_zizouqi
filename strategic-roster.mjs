@@ -1,4 +1,6 @@
 import {administrationStyle} from './appointment-methods.mjs';
+import {supervisionProfile,supervisionLabel,supervisedChance} from './governor-supervision.mjs';
+import {listDetail} from './ui-detail-table.mjs';
 import {cooperationProfile} from './domestic-cooperation.mjs';
 import {cityIncomeBreakdown} from './economy.mjs';
 import {rosterSummary} from './roster-view.mjs';
@@ -106,13 +108,33 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const used=staffing?new Set([...staffing.officerIds,...pick.selected]).size:chosen.length,limit=staffing?.limit??(pick.single||pick.task==='governor'?1:pick.task==='expedition'?(adapter.limit||10):null);
  const count=`<span class="task-personnel-count${limit!==null&&used>=limit?' full':''}" aria-live="polite">${staffing?'人数':'已选'} <b>${used}${limit===null?'':'/'+limit}</b></span>`;
  const city=appointment&&s.cities.find(c=>c.id===pick.city);
+ const jobs=pick.task==='governor'?s.campaign.domestic.assignments.filter(a=>a.cityId===city.id&&a.action&&!a.action.paused):[];
+ function supervisionTable(u){
+  const examples=['fair','cultivate','recruit','exercise','research','reassure'].map(key=>({action:{key,cost:ACTIONS[key].cost,chance:0,recruitMode:'reserve'}}));
+  let highlight='',best=0;
+  const rows=(jobs.length?jobs:examples).map(({officerId,action})=>{
+   const def=ACTIONS[action.key],profile=supervisionProfile(s,city,officerId,action,u);
+   const label=officerId===u.id?'本人办理':supervisionLabel(profile,action);
+   if(profile){
+    const chance=profile.mode==='chance';
+    const points=chance?Math.round((supervisedChance(action,action.chance,profile.points/100)-action.chance)*10000)/100:profile.points;
+    if(points>best){
+     best=points;
+     highlight=(jobs.length?def.name:DIRECTIONS[def.direction])+' +'+points+(chance?'个百分点':'%');
+    }
+   }
+   return [DIRECTIONS[def.direction],def.name,...(jobs.length?[OFFICER_BY_ID[officerId].name]:[]),label];
+  });
+  const title=jobs.length?'督办在办事务':'督办举例（交情50）';
+  return listDetail(u.name+title,['方向','事务',...(jobs.length?['经办人']:[]),'全程督办预估'],rows,'项',highlight||rows.length+' 项');
+ }
  const partnerId=staffing&&(pick.selected[0]||s.campaign.domestic.assignments.find(a=>a.cityId===pick.city&&a.direction===pick.direction)?.officerId);
  const partner=partnerId&&source.find(r=>r.unit.id===partnerId&&!r.unit.mission)?.unit;
  let selectionEffect='';
  const preview=appointment?withPlanningQueries(s,()=>new Map(rows.map(({unit:u})=>{
   if(pick.task==='governor'){
    const gains=cityIncomeBreakdown(s,city,u).governor;
-   return [u.id,[administrationStyle(u)?.description||'按城中所需',...['gold','grain','manpower'].map(k=>'+'+gains[k])]];
+   return [u.id,[administrationStyle(u)?.description||'按城中所需',supervisionTable(u),...['gold','grain','manpower'].map(k=>'+'+gains[k])]];
   }
   const plan=domesticOutlook(s,city,u,pick.direction);
   const skills=plan.traits?.map(id=>traits.find(t=>t.id===id)?.name).filter(Boolean);
@@ -120,22 +142,22 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
    const time=plan.savedDays?`<span>工期缩短 <b>${plan.savedDays} 天</b></span>`:'';
    selectionEffect=`<span>办成把握 <b>${domesticConfidence(plan.chance)}</b></span>${time}`;
   }
-  const fields=[plan.label+(plan.approval?'（待裁）':''),skills?.join('、')||'—',plan.days??'—',plan.cost??'—'];
+  const fields=[plan.label+(plan.approval?'（待裁）':''),supervisionLabel(plan.supervision,plan.work),skills?.join('、')||'—',plan.days??'—',plan.cost??'—'];
   if(partner){
    const profile=u.id!==partner.id&&!u.mission&&cooperationProfile(s,partner,u,{stat:DIRECTION_STATS[pick.direction]});
    fields.splice(1,0,profile?Math.round(profile.chance*100)+'%':'—');
   }
   return [u.id,fields];
  }))):null;
- const columnsForPost=pick.task==='governor'?['施政倾向','每旬增金','增粮','增兵']:pick.task==='domestic'?['预计先办','可用特性','工期（天）','支出（金）']:[];
+ const columnsForPost=pick.task==='governor'?['施政倾向',jobs.length?'督办事务':'督办举例','每旬增金','增粮','增兵']:pick.task==='domestic'?['预计先办','太守督办','可用特性','基准工期（天）','支出（金）']:[];
  if(partner)columnsForPost.splice(1,0,'与'+esc(partner.name)+'协作');
- const estimate=pick.task==='governor'?'按现有设施估算，受仓容限制':partner?'协作概率仅指两人搭档时':'逐人估算，工期不含路程';
+ const estimate=pick.task==='governor'?'金粮兵为常规增收，另计督办效果':partner?'协作概率仅指两人搭档时':'按全程督办估算，工期不含路程';
  const heads='<th>任用</th>'+sortHeader(scope,'name','武将',sort,direction)+keys.map(k=>sortHeader(scope,k,labels[k],sort,direction)).join('')+columnsForPost.map(name=>'<th>'+name+'</th>').join('')+(main?'<th>兵种适性</th><th>带兵上限</th>':'')+(showTroops?sortHeader(scope,'troops','兵力',sort,direction):'')+(located?'<th>所在</th>':'')+(context?'<th>任职</th><th>事务</th>':'')+(!appointment?'<th>特性</th>':'')+traits.map(t=>`<th>${abilityButton('trait',t.id,t.name)}</th>`).join('');
  const cells=rows.map(r=>{
   const u=r.unit,recommendation=recs.get(u.id),unavailable=adapter.reason?adapter.reason(r):pickerReason(s,r,pick);
   const capacityError=staffing&&domesticAssignmentError(s,pick.city,pick.direction,[...new Set([...pick.selected,u.id])]),hint=capacityError===unavailable?'':unavailable;
   const aptitudes=aptitudeColumns(u).map(([id,label])=>esc(label)+' '+aptitudeGrade(troopAptitude(u,id)));
-  return `<tr class="${unavailable?'unavailable':''} ${pick.selected.includes(u.id)?'selected':''}"><td><input type="${multi?'checkbox':'radio'}" name="personnel-choice" ${adapter.choiceAttribute||'data-personnel-choice'}="${u.id}" aria-label="选择${esc(u.name)}" ${pick.selected.includes(u.id)?'checked':''} ${unavailable?'disabled':''}></td><td><button data-action="${adapter.detailAction||'campaign-person-detail'}" data-officer="${u.id}">${esc(u.name)}</button>${hint?`<small>${esc(hint)}</small>`:''}${military&&!main?`<small>${TROOPS[u.type].name} · ${aptitudeGrade(troopAptitude(u,u.type))}</small>`:''}</td>${keys.map(k=>`<td>${u[k]??OFFICER_BY_ID[u.id]?.[k]??'—'}</td>`).join('')}${preview?preview.get(u.id).map(v=>`<td class="appointment-outlook">${esc(unavailable&&unavailable!=='现任太守'?'—':v)}</td>`).join(''):''}${main?`<td class="picker-aptitudes">${aptitudes.slice(0,2).join(' · ')}<small>${aptitudes.slice(2,4).join(' · ')}</small>${aptitudes.length>4?`<small>${aptitudes.slice(4).join(' · ')}</small>`:''}</td><td>${troopCapacity(u)}</td>`:''}${showTroops?`<td>${u.troops}</td>`:''}${located?`<td>${esc(r.place||s.cities.find(c=>c.id===r.location)?.name||'—')}</td>`:''}${context?`<td>${esc(r.duty||'空闲')}</td><td>${officerWorkMarkup(s,u.id)}</td>`:''}${!appointment?`<td class="picker-relevant-traits">${recommendation.traits.map(t=>abilityButton('trait',t.id,t.name)).join('')||'—'}</td>`:''}${traits.map(t=>`<td class="task-trait-cell">${recommendation.traits.some(x=>x.id===t.id)?`<button type="button" data-action="ability-reference" data-kind="trait" data-id="${esc(t.id)}" aria-label="${esc(u.name)}：${esc(t.name)}，查看效果">●</button>`:''}</td>`).join('')}</tr>`;
+  return `<tr class="${unavailable?'unavailable':''} ${pick.selected.includes(u.id)?'selected':''}"><td><input type="${multi?'checkbox':'radio'}" name="personnel-choice" ${adapter.choiceAttribute||'data-personnel-choice'}="${u.id}" aria-label="选择${esc(u.name)}" ${pick.selected.includes(u.id)?'checked':''} ${unavailable?'disabled':''}></td><td><button data-action="${adapter.detailAction||'campaign-person-detail'}" data-officer="${u.id}">${esc(u.name)}</button>${hint?`<small>${esc(hint)}</small>`:''}${military&&!main?`<small>${TROOPS[u.type].name} · ${aptitudeGrade(troopAptitude(u,u.type))}</small>`:''}</td>${keys.map(k=>`<td>${u[k]??OFFICER_BY_ID[u.id]?.[k]??'—'}</td>`).join('')}${preview?preview.get(u.id).map((v,i)=>`<td class="appointment-outlook">${unavailable&&unavailable!=='现任太守'?'—':pick.task==='governor'&&i===1?v:esc(v)}</td>`).join(''):''}${main?`<td class="picker-aptitudes">${aptitudes.slice(0,2).join(' · ')}<small>${aptitudes.slice(2,4).join(' · ')}</small>${aptitudes.length>4?`<small>${aptitudes.slice(4).join(' · ')}</small>`:''}</td><td>${troopCapacity(u)}</td>`:''}${showTroops?`<td>${u.troops}</td>`:''}${located?`<td>${esc(r.place||s.cities.find(c=>c.id===r.location)?.name||'—')}</td>`:''}${context?`<td>${esc(r.duty||'空闲')}</td><td>${officerWorkMarkup(s,u.id)}</td>`:''}${!appointment?`<td class="picker-relevant-traits">${recommendation.traits.map(t=>abilityButton('trait',t.id,t.name)).join('')||'—'}</td>`:''}${traits.map(t=>`<td class="task-trait-cell">${recommendation.traits.some(x=>x.id===t.id)?`<button type="button" data-action="ability-reference" data-kind="trait" data-id="${esc(t.id)}" aria-label="${esc(u.name)}：${esc(t.name)}，查看效果">●</button>`:''}</td>`).join('')}</tr>`;
  }).join('');
  const columns=2+keys.length+columnsForPost.length+(main?2:0)+Number(showTroops)+Number(located)+(context?2:0)+Number(!appointment)+traits.length;
  return `<section class="task-personnel"><div class="task-personnel-heading"><div><small>${esc(adapter.title||s.cities?.find(c=>c.id===pick.city)?.name)}</small></div>${appointment?`<span class="appointment-note">${estimate}</span>`:''}${count}</div>

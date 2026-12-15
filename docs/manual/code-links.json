@@ -150,6 +150,7 @@
     {
       "name": "内政人事",
       "sources": [
+        "governor-supervision.mjs",
         "appointment-methods.mjs",
         "strategic-roster.mjs",
         "domestic-cooperation.mjs",
@@ -196,6 +197,7 @@
     {
       "name": "人才工作",
       "sources": [
+        "governor-supervision.mjs",
         "appointment-methods.mjs",
         "strategic-roster.mjs",
         "talent-view.mjs",
@@ -519,6 +521,7 @@
     {
       "name": "时间与结果查阅",
       "sources": [
+        "governor-supervision.mjs",
         "activity-retention.mjs",
         "strategic-campaign.mjs",
         "player-time.mjs",

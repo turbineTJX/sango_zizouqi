@@ -1,5 +1,6 @@
 import {remainingDaysText} from './number-rules.mjs';
 import {governorApprover} from './city-governance.mjs';
+import {supervisionProfile,supervisionLabel,supervisedChance,projectedSupervisionRate} from './governor-supervision.mjs';
 import {CITY_FOCUS,cityFocus,domesticWaitingStatus} from './domestic-staffing.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 
@@ -40,7 +41,14 @@ export function domesticWorkLink(s,c,a,label){
   [x?'剩余时间':'预计耗时','',remainingDaysText(x?.remaining??p.days)+' 天'],
   [x?'已付费用':'拟付费用','',fmt(pick.cost)+' 金']
  ];
- if(x)rows.push(['成功率','',domesticConfidence(effectiveDomesticChance(s,a))]);
+ const profile=supervisionProfile(s,c,a.officerId,pick),rate=projectedSupervisionRate(pick,profile);
+ const chance=x?effectiveDomesticChance(s,a):pick.chance;
+ if(x)rows.push(['成功率','',domesticConfidence(supervisedChance(pick,chance,rate))]);
+ if(profile&&!x?.paused){
+  rows.push(['督办太守','',OFFICER_BY_ID[profile.officerId].name],
+   ['当前督办','',supervisionLabel(profile,{...pick,chance})]);
+ }
+ for(const r of x?.supervision||[])rows.push([OFFICER_BY_ID[r.officerId].name+'已督办','',r.days+' 天']);
  if(ACTIONS[pick.key].kind==='heal')rows.push(['完成时支用','','200 粮']);
  if(pick.key==='sell')rows.push(['成交时支用','',fmt(pick.amount)+' 粮'],['成交手续费','',fmt(ACTIONS.sell.cost)+' 金']);
  if(pick.recruitMode)rows.push(['计划','',recruitmentPlanText(pick)]);

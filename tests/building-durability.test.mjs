@@ -17,6 +17,9 @@ import {fundCities} from './resource-fixtures.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function fixture({level=0,hp=null,key='workshop',seed=81}={}){
  const s=peacefulCities(newCampaign(seed));fundCities(s,100000);const c=s.cities.find(c=>c.id==='xuchang'),u=s.campaign.idle.find(o=>o.location===c.id).unit;
+ // These checks assert the unassisted building schedule down to individual HP.
+ // The paired supervised calendar is exercised in governor-supervision.test.mjs.
+ c.governor=null;
  setBuildingLevel(c,key,level,c.id,{hp});const direction=ACTIONS['build_'+key].direction;
  for(const [id,def]of Object.entries(ACTIONS))if(def.direction===direction&&id!=='build_'+key)c.domestic.cooldowns[id]=1000;
  assert.equal(assignDomestic(s,c.id,direction,u.id),null);return {s,c,u};

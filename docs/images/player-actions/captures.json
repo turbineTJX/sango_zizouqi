@@ -56,8 +56,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:56:20.544Z",
-    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
+    "capturedAt": "2026-12-15T14:21:43.036Z",
+    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
   },
   "appointment-selected": {
     "title": "比较同岗协作机会并确认任命",
@@ -68,8 +68,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:56:21.113Z",
-    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
+    "capturedAt": "2026-12-15T14:21:43.899Z",
+    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
   },
   "governor": {
     "title": "比较本城人选并确认太守任命",
@@ -80,8 +80,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:55:16.068Z",
-    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
+    "capturedAt": "2026-12-15T14:30:14.552Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
   },
   "budget": {
     "title": "城市钱粮预算",
@@ -788,8 +788,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:16:22.540Z",
-    "sourceHash": "08b3cc1abb18e8f0fe302bf9acdeb79712c73f035ea00943a9404f288fff83e5"
+    "capturedAt": "2026-12-15T14:25:44.283Z",
+    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
   },
   "proposals-landscape": {
     "title": "横屏资源冲突操作",
@@ -800,8 +800,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-13T16:16:22.919Z",
-    "sourceHash": "08b3cc1abb18e8f0fe302bf9acdeb79712c73f035ea00943a9404f288fff83e5"
+    "capturedAt": "2026-12-15T14:25:44.739Z",
+    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
   },
   "proposals-policy": {
     "title": "按城委托太守审批",
@@ -816,16 +816,16 @@
     "sourceHash": "3379e9cd610734a0c8559c34c600cb36e7db0c0c5f963bd550693d294db58849"
   },
   "proposals-approved": {
-    "title": "审批完成后从内政查看已开办的事务",
+    "title": "下一旬从内政查看已开办的事务",
     "file": "images/player-actions/proposals-approved.webp",
     "group": "proposals",
-    "sample": "本城付费事务与明确保留预算冲突的机制演示",
+    "sample": "许昌审批结束后，下一旬核对在办事项与太守督办",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:16:23.768Z",
-    "sourceHash": "08b3cc1abb18e8f0fe302bf9acdeb79712c73f035ea00943a9404f288fff83e5"
+    "capturedAt": "2026-12-15T14:25:49.969Z",
+    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
   },
   "bandit": {
     "title": "贼寨情报、随机武将通用头像与选择派出城",
@@ -1472,8 +1472,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:54:22.030Z",
-    "sourceHash": "3d4f32bd619c5cee3ae7255e1ec0cb8303909a7746cc2d4fef97bb11bee267d8"
+    "capturedAt": "2026-12-15T14:29:14.450Z",
+    "sourceHash": "df8b8e95165adfc08bd060fe50e29276abe22e0d8ea283ef35ff9dd79ec49082"
   },
   "standalone-report": {
     "title": "赤壁战果、战斗日志与重试选项",
@@ -1520,8 +1520,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:55:23.361Z",
-    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
+    "capturedAt": "2026-12-15T14:30:39.936Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
   },
   "diplomat-assigned": {
     "title": "已委任使臣与召回入口",
@@ -2108,8 +2108,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:54:32.603Z",
-    "sourceHash": "29075168f8e5d98b1e73e5e5caf9b397af4ccddc7533f67ba5a566faaac5707c"
+    "capturedAt": "2026-12-15T14:22:10.607Z",
+    "sourceHash": "773100cca4aace07ccd613f05573eebac55ec59376a40477e9b41b7d314c0fa8"
   },
   "loyalty-assigned": {
     "title": "人才负责人已委任，安抚须实际办理才提高忠诚",
@@ -2216,8 +2216,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:55:13.853Z",
-    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
+    "capturedAt": "2026-12-15T14:30:09.960Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
   },
   "governor-guide-mobile": {
     "title": "手机上的太守任命指引",
@@ -2228,8 +2228,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-15T12:55:14.570Z",
-    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
+    "capturedAt": "2026-12-15T14:30:11.691Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
   },
   "governor-delegation": {
     "title": "任命后在城市审批中另行开启委托",
@@ -2240,8 +2240,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:20.862Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T14:30:22.319Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
   },
   "governor-delegation-guide": {
     "title": "内政指引框选城市审批表",
@@ -2276,8 +2276,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:25.601Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T14:30:36.203Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
   },
   "governor-management-guide": {
     "title": "城市指引框选太守管理与解除入口",
@@ -2300,8 +2300,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:30.875Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T14:30:49.498Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
   },
   "treasure-returned": {
     "title": "原物收回势力国库",
@@ -3044,8 +3044,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T16:00:35.449Z",
-    "sourceHash": "4367f3633a57f983e569d5f1ec5cb5c23c0b650bdb8c2b59e339963b42187221"
+    "capturedAt": "2026-12-15T14:29:22.433Z",
+    "sourceHash": "df8b8e95165adfc08bd060fe50e29276abe22e0d8ea283ef35ff9dd79ec49082"
   },
   "trial-setup": {
     "title": "枪兵与受护弓兵的部署",
@@ -3236,8 +3236,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:32:19.702Z",
-    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+    "capturedAt": "2026-12-15T14:28:32.077Z",
+    "sourceHash": "1f29016e0103dc1be43254b73d9b0f93d53bbefed071a3e1b11b698fe96dd33d"
   },
   "city-work": {
     "title": "逐人查看事务和剩余天数",
@@ -3248,8 +3248,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:32:20.336Z",
-    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+    "capturedAt": "2026-12-15T14:28:32.719Z",
+    "sourceHash": "1f29016e0103dc1be43254b73d9b0f93d53bbefed071a3e1b11b698fe96dd33d"
   },
   "domestic-jobs": {
     "title": "点事务名查看费用和计划",
@@ -3260,11 +3260,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:32:26.550Z",
-    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+    "capturedAt": "2026-12-15T14:28:38.251Z",
+    "sourceHash": "1f29016e0103dc1be43254b73d9b0f93d53bbefed071a3e1b11b698fe96dd33d"
   },
   "domestic-job-detail": {
-    "title": "预留兵力与拟补部队",
+    "title": "核对经办人、太守督办与拟补部队",
     "file": "images/player-actions/domestic-job-detail.webp",
     "group": "workDetails",
     "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
@@ -3272,8 +3272,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:32:27.790Z",
-    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+    "capturedAt": "2026-12-15T14:28:38.898Z",
+    "sourceHash": "1f29016e0103dc1be43254b73d9b0f93d53bbefed071a3e1b11b698fe96dd33d"
   },
   "treasure-effect": {
     "title": "宝物效果",
@@ -3332,8 +3332,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-15T12:56:21.597Z",
-    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
+    "capturedAt": "2026-12-15T14:21:44.807Z",
+    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
   },
   "appointment-results": {
     "title": "本旬任职成效与办理结果",
@@ -3344,8 +3344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T12:54:23.491Z",
-    "sourceHash": "3d4f32bd619c5cee3ae7255e1ec0cb8303909a7746cc2d4fef97bb11bee267d8"
+    "capturedAt": "2026-12-15T14:29:16.965Z",
+    "sourceHash": "df8b8e95165adfc08bd060fe50e29276abe22e0d8ea283ef35ff9dd79ec49082"
   },
   "appointment-results-mobile": {
     "title": "手机横屏查看任职成效",
@@ -3356,8 +3356,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-15T12:54:23.988Z",
-    "sourceHash": "3d4f32bd619c5cee3ae7255e1ec0cb8303909a7746cc2d4fef97bb11bee267d8"
+    "capturedAt": "2026-12-15T14:29:17.587Z",
+    "sourceHash": "df8b8e95165adfc08bd060fe50e29276abe22e0d8ea283ef35ff9dd79ec49082"
   },
   "trial-riders": {
     "title": "青骑可从下翼绕后、在弓前接应或向中路强攻",
@@ -3418,5 +3418,41 @@
     },
     "capturedAt": "2026-12-15T14:09:39.979Z",
     "sourceHash": "ab0f83c890be24a5c1d47b78d0e74c6727cab52eebee8523c3c7a6223b366364"
+  },
+  "governor-supervision": {
+    "title": "以六类具体事务比较太守督办效果",
+    "file": "images/player-actions/governor-supervision.webp",
+    "group": "governor",
+    "sample": "官渡剧本陈留：实际选人任命太守、另行委托审批及解除",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T14:30:15.391Z",
+    "sourceHash": "a2bcde6987173e64a2a38faec156d95915232a47c704245b3010c7ee4b983f5d"
+  },
+  "governor-duties": {
+    "title": "按许昌在办事务与经办人比较太守督办预估",
+    "file": "images/player-actions/governor-duties.webp",
+    "group": "workDetails",
+    "sample": "官渡剧本，许昌增资并委任多名负责人，展示在办和待命状态",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T14:28:47.861Z",
+    "sourceHash": "1f29016e0103dc1be43254b73d9b0f93d53bbefed071a3e1b11b698fe96dd33d"
+  },
+  "governor-income": {
+    "title": "逐城核对太守常规增收",
+    "file": "images/player-actions/governor-income.webp",
+    "group": "reports",
+    "sample": "许昌设施、技术完成与人才签约的隔离演示",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T14:29:20.021Z",
+    "sourceHash": "df8b8e95165adfc08bd060fe50e29276abe22e0d8ea283ef35ff9dd79ec49082"
   }
 }

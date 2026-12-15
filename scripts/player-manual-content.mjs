@@ -12,10 +12,10 @@ const mapping=`
 查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
-委任内政负责人|domestic domestic-landscape direction appointment appointment-selected appointment-landscape technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较预计先办事项、工期、费用与适用特性 → 勾选人选，查看把握和同岗配合 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|预计先办按当前城况逐人估算。协作概率仅适用于两人实际搭档时，武将自行选事。技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
+委任内政负责人|domestic domestic-landscape direction appointment appointment-selected appointment-landscape technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较预计先办事项、太守督办、基准工期、费用与适用特性 → 勾选人选，查看把握和同岗配合 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|预计先办按当前城况逐人估算。太守督办栏按全程在岗估算，实际效果要看工作天数和可用产能。协作概率仅适用于两人实际搭档时，武将自行选事。技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
 改任内政方向|direction appointment timing
 解除内政|direction-assigned timing
-任命或更换太守|governor-entry governor governor-assigned|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较政治、施政倾向、预估增收与当前事务 → 选择一名本城可任职的武将 → 确认|任命不会自动开启太守审批；更换人选会收回原审批委托。选人页可点“指引”或按 F1 查看操作。
+任命或更换太守|governor-entry governor governor-supervision governor-duties governor-assigned|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较施政倾向和常规增收 → 点督办栏查看各项预估 → 返回选择人选 → 确认|太守会按能力、施政倾向、专长及交情帮助下属。已有事务时可以逐项查看经办人与全程督办预估，暂无事务时以交情50举例。本人经办的事不受自己督办。换任后保留前任已办的贡献，审批须另行委托。
 解除太守|governor-assigned governor-removed|点击己方城市 → 详情 → 管理 → 展开太守 → 解除|解除任命同时收回该城太守审批委托；不解除其他内政职务。
 调整全势力内政优先级|affairs|内政 → 委任优先级 → 方向右侧上移或下移|每次调整即保存本势力顺序；关闭不回滚；首位不能上移，末位不能下移。
 补齐全势力委任|affairs|内政 → 查看委任优先级 → 表头统一委任|按当前优先级使用真实合法人选，反馈实际补齐数量。
@@ -99,7 +99,7 @@ const mapping=`
 重试战役|standalone-report standalone-retry-deployment
 进行|map harvest|筹划安排 → 进行 → 需要时暂停 → 处理待办 → 旬末回到筹划
 处理奏报|reports report-detail|核阅结果和关键数值 → 查看事项 → 核对前后变化、费用与办理结果 → 按需查看相关对象 → 返回奏报 → 确认|钱粮缺口为报事时预测；详情引用发生时记录，浏览和返回不重算、不结算、不标已读。
-查看旬收获|harvest appointment-results appointment-results-mobile harvest-outcomes
+查看旬收获|harvest appointment-results appointment-results-mobile governor-income harvest-outcomes
 查看当前动态与日志|journal officer||己方军团从运输队接粮后，在日志“全部”可核对交接地点、运输人、接粮军团、实收粮数和车上余粮。
 查看战史与回放|battle-replay battle-history battle-report|已结束战线 → 进入回放 → 播放或暂停 → 拖动时间条、调整回放速度 → 关闭返回当前局|实时大地图和战场共用一套时间。回放是独立只读记录，不回退世界或重算战果；新战斗逐步记录，旧战斗保留已有每日快照。
 查看整局结果|ending
@@ -118,7 +118,7 @@ const mapping=`
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页或战役页 → 武将编辑器 → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
 四兵种布阵试玩|trial-setup trial-contact trial-compare trial-riders trial-replay trial-flank trial-strength trial-loss trial-crossings||平原双戟对双骑，先留枪护弓，重试时只换青骑。再将赤军从双骑同翼改为分走两翼。切到上次同刻，看第一队退场之前哪支部队赶到了。赤军集中配兵保持总数，增兵则每队 120 人。
-查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail||内政的“人员事务”表中，点事务名可查地点、费用和计划。待命时事务栏显示“—”。
+查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail||内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。
 `.trim().split('\n').map(line=>line.split('|'));
 
 export async function loadManualContent(root){
