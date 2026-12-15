@@ -118,7 +118,7 @@ export function outcomeReportData(s,e){
  if(!reward&&['heal','repair'].includes(task?.kind))number(task.kind==='heal'?'恢复伤兵':'恢复耐久',r.actual,task.kind==='heal'?'人':'');
  if(reward?.kind!=='officer'&&r.saleGross===undefined)number('本次净费用',r.spent,'金');
  number('退回费用',r.refund,'金');
- if(r.growth){add('功绩',signed(r.growth.gained));add('等级',`${r.growth.before} → ${r.growth.after}级`);if(r.growth.unlocked?.length)add('新获能力',r.growth.unlocked.join('、'));}
+ if(r.growth){add('功绩',signed(r.growth.gained));add('等级',`${r.growth.before} → ${r.growth.after}级`);for(const name of r.growth.unlocked||[])add('新获能力',name);}
  return {title,facts};
 }
 function reportFactsMarkup(facts,compact=false){
@@ -175,7 +175,9 @@ export function outcomeReportMarkup(s,e){
  const officer=OFFICER_BY_ID[e.officerId],name=officer?.name||'纪事',reward=e.result?.reward,body=rewardBody(s,e),data=outcomeReportData(s,e);
  const portrait=reward?.kind==='building'?`<svg class="reward-building-art" viewBox="-70 -105 140 130" role="img" aria-label="${esc(BUILDINGS[reward.buildingKey].name)}">${townSprite(reward.buildingKey,{width:130,id:e.id+'-reward'})}</svg>`:`<div class="report-portrait" ${officer?`data-art-portrait="${esc(e.officerId)}" data-art-scene="${reward?.kind==='officer'?'detail':reportArtScene(e)}"`:''}><span>${esc(name.slice(0,1))}</span></div>`;
  const original=`<p>${reportText(e.text,e.officerIds?.map(id=>OFFICER_BY_ID[id]?.name).filter(Boolean)|| (officer?[name]:[]))}</p>`+(e.phase==='loyalty-low'&&s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s)?link('domestic-direction-open','人才事务',`data-town="${esc(e.cityId)}" data-direction="talent"`):'');
- return `<article class="report-dispatch report-${reportTone(e)} ${reward?'reward-'+reward.kind:''}" data-report-node="${esc(e.id)}" data-report-tone="${reportTone(e)}"><aside class="report-speaker">${portrait}<b>${esc(reward?.kind==='building'?BUILDINGS[reward.buildingKey].name:name)}</b></aside><div class="report-message">${reportContextMarkup(s,e)}${body||`<h3>${esc(data.title)}</h3>${reportFactsMarkup(data.facts.slice(0,3),true)}`}${body?`<details class="reward-source"><summary>办理经过</summary>${original}</details>`:original}<div class="report-actions">${link('activity-alert-record','查看事项 ↗',`data-node="${esc(e.id)}"`)}${reportActions(s,e)}</div></div></article>`;
+ const many=data.facts.length>3;
+ const overview=many?link('activity-alert-record','查看事项 '+data.facts.length+' 项',`data-node="${esc(e.id)}"`):link('activity-alert-record','查看事项 ↗',`data-node="${esc(e.id)}"`);
+ return `<article class="report-dispatch report-${reportTone(e)} ${reward?'reward-'+reward.kind:''}" data-report-node="${esc(e.id)}" data-report-tone="${reportTone(e)}"><aside class="report-speaker">${portrait}<b>${esc(reward?.kind==='building'?BUILDINGS[reward.buildingKey].name:name)}</b></aside><div class="report-message">${reportContextMarkup(s,e)}${body||`<h3>${esc(data.title)}</h3>${many?'':reportFactsMarkup(data.facts,true)}`}${body?`<details class="reward-source"><summary>办理经过</summary>${original}</details>`:many&&e.phase!=='loyalty-low'?'':original}<div class="report-actions">${overview}${reportActions(s,e)}</div></div></article>`;
 }
 export function harvestStripMarkup(s){
  const e=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction===playerFaction(s));if(!e)return '';

@@ -74,7 +74,8 @@ import {retreatDestinations,configureRetreatDestination} from './strategic-retre
 import {bondOverview} from './bond-reference.mjs';
 import {abilityReference,abilityButton,abilityOverview} from './ability-reference.mjs';
 import {traitChips} from './trait-display.mjs';
-import {detailTable} from './ui-detail-table.mjs';
+import {detailTable,openListDetail,listDetail} from './ui-detail-table.mjs';
+let listDialog;
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
 import {hidden,decoyTargets,detected} from './battle-status-rules.mjs';
 import {battleStratagemSource} from './engine.mjs';
@@ -257,6 +258,13 @@ function guardMapPlayback(event){
  event.stopImmediatePropagation();
 }
 for(const type of ['click','dblclick','keydown'])document.addEventListener(type,guardMapPlayback,true);
+document.addEventListener('click',event=>{
+ const trigger=event.target.closest?.('[data-list-detail]');
+ if(!trigger)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ listDialog=openListDetail(trigger);
+},true);
 document.addEventListener('pointerdown',()=>{void audio.unlock();},{capture:true,passive:true});
 document.addEventListener('keydown',event=>{if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey)void audio.unlock();},{capture:true});
 document.addEventListener('click',event=>{
@@ -519,7 +527,8 @@ function battleUnitMarkup(u, b) {
 }
 function enemyCommandMarkup(b){
   const c=b.enemyCommand,last=c.lastCommand;
-  return '<div class="enemy-command-state"><b>敌军军略 '+Math.floor(c.commandProgress/COMMAND_RESOURCE.capacity*100)+'%</b><p>已掌握：'+(battleStratagems(b,1).map(k=>STRATAGEMS[k].name).join('、')||'暂无')+'</p><span>'+(last?'最近施放：'+(STRATAGEMS[last.key]?.name||last.key)+'':'蓄势中')+'</span></div>';
+  const known=battleStratagems(b,1).map(k=>[STRATAGEMS[k].name]);
+  return '<div class="enemy-command-state"><b>敌军军略 '+Math.floor(c.commandProgress/COMMAND_RESOURCE.capacity*100)+'%</b><p>已掌握：'+listDetail('敌军军略',['名称'],known)+'</p><span>'+(last?'最近施放：'+(STRATAGEMS[last.key]?.name||last.key)+'':'蓄势中')+'</span></div>';
 }
 function battleSidebar(b) {
   return `<aside class="battle-sidebar">${reinforcementPanel(b)}${enemyCommandMarkup(b)}<p class="terrain-note"><b>${mapTitleMarkup(b)}</b>（${BATTLE_TERRAINS[b.terrain]}）</p><div class="section-heading"><h3>双方兵力</h3></div><div class="battle-summary"><div><b>${activeUnits(b, 0).length}<small> / ${frontlineCapacity(b,0)}</small></b><span>我军在场</span></div><div><b>${b.sides[0].units.filter(u => u.status === 'reserve').length}</b><span>预备部队</span></div></div><div class="combo-summary"><span>我军连携 <b>${b.comboCounts?.[0]||0}</b></span><span>敌军连携 <b>${b.comboCounts?.[1]||0}</b></span></div><button class="button secondary full" data-action="unit-stats">部队详情</button><h4>前线诸将</h4><div class="frontline-list">${activeUnits(b, 0).map(u => `<div>${avatar(u, true, 'unit-stats')}<div><b><button class="unit-inspect-link" data-action="unit-stats" data-inspect="${u.id}">${u.name}</button><span>${compact(u.hp)}</span></b><small class="unit-facts"><span>${esc(u.action)}</span><span>战法 ${u.skillCasts || 0} 次</span></small><small class="unit-facts"><span>${TERRAIN_NAMES[unitTerrain(b,u)]}</span><span>本场伤兵 ${battleWounded(u)}</span><span>射程 ${attackRange(b,u)}</span></small><small class="intent-label">战意 <b>${u.intent || 0} / ${COMBAT.intentCap}</b></small>${tacticChips(u,b)}<div class="meter"><i style="width:${u.hp / u.maxHp * 100}%"></i></div></div></div>`).join('')}</div><h4>后备序列</h4><div class="reserve-list">${b.sides[0].units.filter(u => u.status === 'reserve').map(u => `<button class="unit-inspect-link" data-action="unit-stats" data-inspect="${u.id}">${u.name}<small class="unit-facts"><span>${TROOPS[u.type].name}</span><span>战意 ${u.intent || 0}</span></small></button>`).join('') || '<p class="muted">暂无待命预备队</p>'}</div><h4>战况记录</h4><div class="battle-logs">${b.logs.slice(0, 8).map(l => `<p><time>${String(l.tick).padStart(3, '0')}</time>${esc(l.text)}</p>`).join('')}</div></aside>`;
@@ -991,7 +1000,7 @@ function officerUnitModal(){
 function campaignLearningMarkup(u){
  if(!state.campaign&&!ui.scenarioInspect)return '';
  const row=(ui.scenarioInspect?[]:campaignOfficers(state)).find(r=>r.unit.id===u.id);
- return (ui.scenarioInspect?'':officerWorkMarkup(state,u.id))+`<p class="personnel-summary">${esc(row?.place||'')} · ${esc(row?.status||'')} · ${esc(row?.duty||'')}</p><h3>各兵种战法</h3><div class="personnel-learning">${LEARNING_TROOPS.map(type=>{const learned=u.tacticLearning?.byTroop[type];return `<article><b>${TROOPS[type].name} · ${['C','B','A','S'][troopAptitude(u,type)]}</b><p>${[...(learned?.low||[]),...(learned?.high||[])].map(id=>esc(TACTICS_BOOK[id]?.name)).join('、')||'无可用战法'}</p></article>`;}).join('')}</div><p>当前携带：${unitTactics(u).map(t=>esc(t.name)).join('、')||'无'}</p><p>军略：${officerStratagems(u.id).map(k=>esc(STRATAGEMS[k].name)).join('、')||'无'}</p>`;
+ return (ui.scenarioInspect?'':officerWorkMarkup(state,u.id))+`<p class="personnel-summary">${esc(row?.place||'')} · ${esc(row?.status||'')} · ${esc(row?.duty||'')}</p><h3>各兵种战法</h3><div class="personnel-learning">${LEARNING_TROOPS.map(type=>{const learned=u.tacticLearning?.byTroop[type];return `<article><b>${TROOPS[type].name} · ${['C','B','A','S'][troopAptitude(u,type)]}</b><p>${[...(learned?.low||[]),...(learned?.high||[])].map(id=>esc(TACTICS_BOOK[id]?.name)).join('、')||'无可用战法'}</p></article>`;}).join('')}</div><p>当前携带：${listDetail('当前战法',['战法'],unitTactics(u).map(t=>[t.name]))}</p><p>军略：${listDetail('军略',['名称'],officerStratagems(u.id).map(k=>[STRATAGEMS[k].name]))}</p>`;
 }
 function tacticDetailModal(){
   const skill=TACTICS_BOOK[ui.inspectSkill],u=inspectionUnits().find(u=>u.id===ui.inspectUnit);if(!skill||!u)return '';
@@ -1416,7 +1425,7 @@ function renderModal() {
   if (ui.modal === 'unit-stats') html = unitStatsModal();
   if (ui.modal === 'unit-officer') html = officerUnitModal();
   if (ui.modal === 'tactic-detail') html = tacticDetailModal();
-  if (ui.modal === 'owned-officers') html = modalShell('麾下群英', '', `<div class="field-sort-bar">${[['name','武将'],['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['level','等级'],['loyalty','忠诚']].map(([k,n])=>sortButton('owned',k,n,ui.ownedSort?.sort,ui.ownedSort?.direction)).join('')}</div><div class="officer-grid">${sortRows(state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units.map(u=>({a,u}))),ui.ownedSort?.sort,ui.ownedSort?.direction,({u},k)=>k==='loyalty'?state.campaign?.domestic.loyalty[u.id]??u.loyalty:u[k]).map(({a,u}) => `<article class="officer-card">${avatar(u,false,'unit-officer')}<div><h3>${u.name}<small>字 ${u.courtesy}</small></h3><span class="trait">${u.trait}</span><small class="officer-growth">${growthLabel(u)}</small></div><p>${unitTactics(u).map(s=>s.name).join(' · ')}<span>${TROOPS[u.type].name}</span></p><div class="officer-stats">${[['统率', u.leadership], ['武力', u.force], ['智力', u.intellect], ['政治', u.politics]].map(([n, v]) => `<div><b>${v}</b><small>${n}</small></div>`).join('')}</div><button class="button secondary full" data-action="unit-officer" data-inspect="${u.id}">属性</button><p class="officer-strategies">军略：${officerStratagems(u.id).map(key=>STRATAGEMS[key].name).join(' · ') || '无'}</p><footer>${esc(a.name)} · ${cityById(state, a.location).name}<span>忠诚 ${state.campaign?.domestic.loyalty[u.id]??u.loyalty}</span></footer></article>`).join('')}</div>`, '', true);
+  if (ui.modal === 'owned-officers') html = modalShell('麾下群英', '', `<div class="field-sort-bar">${[['name','武将'],['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['level','等级'],['loyalty','忠诚']].map(([k,n])=>sortButton('owned',k,n,ui.ownedSort?.sort,ui.ownedSort?.direction)).join('')}</div><div class="officer-grid">${sortRows(state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units.map(u=>({a,u}))),ui.ownedSort?.sort,ui.ownedSort?.direction,({u},k)=>k==='loyalty'?state.campaign?.domestic.loyalty[u.id]??u.loyalty:u[k]).map(({a,u}) => `<article class="officer-card">${avatar(u,false,'unit-officer')}<div><h3>${u.name}<small>字 ${u.courtesy}</small></h3><span class="trait">${u.trait}</span><small class="officer-growth">${growthLabel(u)}</small></div><p>战法 ${listDetail(u.name+'的战法',['名称'],unitTactics(u).map(s=>[s.name]))}<span>${TROOPS[u.type].name}</span></p><div class="officer-stats">${[['统率', u.leadership], ['武力', u.force], ['智力', u.intellect], ['政治', u.politics]].map(([n, v]) => `<div><b>${v}</b><small>${n}</small></div>`).join('')}</div><button class="button secondary full" data-action="unit-officer" data-inspect="${u.id}">属性</button><p class="officer-strategies">军略：${listDetail(u.name+'的军略',['名称'],officerStratagems(u.id).map(key=>[STRATAGEMS[key].name]))}</p><footer>${esc(a.name)} · ${cityById(state, a.location).name}<span>忠诚 ${state.campaign?.domestic.loyalty[u.id]??u.loyalty}</span></footer></article>`).join('')}</div>`, '', true);
   if(ui.modal==='scenario-setup'){const m=scenarioSetupMarkup(ui.scenarioSetup,ui.scenarioSetup.sourceArmy?state:{treasureDesigns:treasureEditor.pack.treasures});html=modalShell(m.title,'',m.body,m.footer,true);}
   if(ui.modal==='scenario-review'){html=modalShell('战前确认','',scenarioReviewMarkup(ui.customBattle),'<button class="button secondary" data-action="close">返回编制</button><button class="button primary" data-action="scenario-launch-confirm">进入布阵</button>',true);}
   if(ui.modal==='scenario-army-info'){const a=selectedArmy(),units=state.battle?.sides[0].units||a.units;html=modalShell(a?.name||'参战军团','',combatComparison(state,units,state.battle?{commanders:state.battle.sides[0].commanders}:a),'<button class="button primary" data-action="close">返回战场</button>',true);}
@@ -2441,7 +2450,7 @@ function updateCampaignReplay(){
  root.querySelector('[data-replay-position]').textContent=view.position;
  root.querySelector('[data-replay-summary]').innerHTML=view.summary;
  root.querySelector('[data-replay-units]').innerHTML=view.units;
- root.querySelector('[data-replay-lineup]').textContent=view.lineup;
+ root.querySelector('[data-replay-lineup]').innerHTML=view.lineup;
  root.querySelector('#campaign-replay-frame').value=index;
  for(const [action,disabled]of [['replay-prev',index<=0],['replay-next',index>=last],['replay-toggle',index>=last]])root.querySelector(`[data-action="${action}"]`).disabled=disabled;
  root.querySelector('[data-action="replay-toggle"]').textContent=ui.replayPlaying?'暂停回放':'播放回放';
@@ -2454,6 +2463,7 @@ function runCampaignReplay(){
  ui.replayTime=performance.now();updateCampaignReplay();
 }
 setInterval(() => {
+  if(listDialog?.open)return;
   if(ui.modal==='campaign-replay'){runCampaignReplay();return;}
   if(state.campaign){runCampaignClock();return;}
   if (ui.mode==='lobby' || !state.battle || ui.areaDraft || ui.paused || ui.modal || pageGuides.isOpen || document.hidden) return;
@@ -2946,6 +2956,7 @@ window.addEventListener('pagehide', () => {campaignRunner.destroy();archiveReade
 window.addEventListener('pageshow', () => {if(!document.hidden)void audio.setHidden(false);});
 if (!isNativeApplication()&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{void audio.officerVoice.warmLibrary();},{once:true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});}
 installNativeLifecycle({pauseAndSave(){ui.paused=true;battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});void audio.setHidden(true);return saveCurrent();},back(){
+ if(listDialog?.open){listDialog.close();return true;}
  if(sceneLoading.busy)return true;
  if(pageGuides.isOpen){pageGuides.close();return true;}
  const open=!!(ui.modal||ui.textDetails||ui.areaDraft||ui.mapObject||ui.deploymentSelection||ui.battlePanel);

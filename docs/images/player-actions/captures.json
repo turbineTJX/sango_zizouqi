@@ -158,14 +158,14 @@
   "city-directory": {
     "title": "筛选有空闲武将的城市",
     "file": "images/player-actions/city-directory.webp",
-    "group": "cityDirectory",
+    "group": "listDetails",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:50:33.886Z",
-    "sourceHash": "1c64ec98167f7b2c16fa1a2c115a1b153538b0cf9e82131f8a3b4f9452faac0b"
+    "capturedAt": "2026-12-15T05:17:41.487Z",
+    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
   },
   "journal": {
     "title": "按类别查阅日志",
@@ -516,28 +516,28 @@
     "sourceHash": "38d8db46a3250188b2eae47195113b6cb42fb15bb6662d9a9c4ed512ef348007"
   },
   "army-recruit": {
-    "title": "选队时核对可用预备兵、编制缺额和本次补员",
+    "title": "核对预备兵与编制缺额",
     "file": "images/player-actions/army-recruit.webp",
-    "group": "garrisonReview",
+    "group": "listDetails",
     "sample": "官渡许昌驻军使用本城兵源整补",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T15:08:04.944Z",
-    "sourceHash": "5f00254c82744da297ee728be7fda41f67a6b2c026098fb9a03af6e697b309a0"
+    "capturedAt": "2026-12-15T05:17:52.986Z",
+    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
   },
   "army-recruit-review": {
-    "title": "核对逐队补员人数与实际用金",
+    "title": "核对补员总数与实际用金",
     "file": "images/player-actions/army-recruit-review.webp",
-    "group": "garrisonReview",
+    "group": "listDetails",
     "sample": "官渡许昌驻军使用本城兵源整补",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T15:08:05.445Z",
-    "sourceHash": "5f00254c82744da297ee728be7fda41f67a6b2c026098fb9a03af6e697b309a0"
+    "capturedAt": "2026-12-15T05:17:53.451Z",
+    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
   },
   "march-route": {
     "title": "军团调动与返城选路",
@@ -3158,14 +3158,14 @@
   "city-idle-officers": {
     "title": "查看本城空闲武将",
     "file": "images/player-actions/city-idle-officers.webp",
-    "group": "cityDirectory",
+    "group": "listDetails",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:50:34.374Z",
-    "sourceHash": "1c64ec98167f7b2c16fa1a2c115a1b153538b0cf9e82131f8a3b4f9452faac0b"
+    "capturedAt": "2026-12-15T05:17:42.732Z",
+    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
   },
   "diplomacy-waiting": {
     "title": "我方已批准，等对方答复时可继续交涉或否决",
@@ -3218,14 +3218,14 @@
   "scout-via": {
     "title": "途经鄢陵，终点仍是许昌",
     "file": "images/player-actions/scout-via.webp",
-    "group": "scouting",
-    "sample": "群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿",
+    "group": "listDetails",
+    "sample": "群雄讨董，陈留派荀攸途经鄢陵侦察许昌",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:10:54.016Z",
-    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
+    "capturedAt": "2026-12-15T05:17:47.508Z",
+    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
   },
   "city-work-count": {
     "title": "点正在办理的项数",
@@ -3298,5 +3298,29 @@
     },
     "capturedAt": "2026-12-15T04:34:32.163Z",
     "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
+  },
+  "scout-legs": {
+    "title": "逐段核对侦察路线",
+    "file": "images/player-actions/scout-legs.webp",
+    "group": "listDetails",
+    "sample": "群雄讨董，陈留派荀攸途经鄢陵侦察许昌",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T05:17:48.587Z",
+    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
+  },
+  "army-recruit-units": {
+    "title": "逐队核对补员人数",
+    "file": "images/player-actions/army-recruit-units.webp",
+    "group": "listDetails",
+    "sample": "官渡许昌驻军使用本城兵源整补",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T05:17:54.638Z",
+    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
   }
 }

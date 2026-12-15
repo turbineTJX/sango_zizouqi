@@ -72,6 +72,7 @@ if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css',
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
+if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
@@ -594,10 +595,38 @@ const groups={
   await page.locator('[data-command-city="xuchang"]').press('Enter');
   await shot('scout-detours','选许昌后，比较途经鄢陵或虎牢关的用时与费用');
   await page.locator('[data-action="scout-via"][data-id="junction:atlas-qiao:xuchang"]').click();
-  assert.equal(await page.locator('.scout-itinerary').innerText(),'陈留 → 尉氏 → 鄢陵 → 许昌');
+  assert.equal(await page.locator('.scout-itinerary [data-list-detail]').innerText(),'3 段');
   await shot('scout-via','途经鄢陵，终点仍是许昌');
   await page.setViewportSize({width:844,height:390});await page.locator('[data-action="map-target-open"][data-kind="scout-target"]').click();
   await shot('scout-landscape','横屏核对完整途经路线，确认前可撤销改线');
+ },
+ async listDetails(){
+  const openList=async(trigger,id,title)=>{
+   const before=await save();
+   await trigger.click();
+   const dialog=page.locator('dialog.list-detail[open]');
+   await dialog.locator('tbody tr').first().waitFor();
+   await shot(id,title);
+   await dialog.getByRole('button',{name:'返回'}).click();
+   assert.deepEqual(await save(),before);
+  };
+  await load();await page.locator('.self-city-navigation').click();
+  const list=page.locator('.map-quick-directory');
+  await list.locator('[data-filter="idle"]').click();
+  await list.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();
+  await click('map-object-close');await shot('city-directory','筛选有空闲武将的城市');
+  await openList(list.locator('.map-quick-staff [data-list-detail]'),'city-idle-officers','查看本城空闲武将');
+  await load(newCampaign(203,'coalition-190'),'群雄讨董，陈留派荀攸途经鄢陵侦察许昌');
+  await click('scout-open');await chooseAssignment(page,'#scout-city','chenliu');await chooseAssignment(page,'#scout-officer','yu');
+  await page.locator('[data-command-city="xuchang"]').press('Enter');
+  await page.locator('[data-action="scout-via"][data-id="junction:atlas-qiao:xuchang"]').click();
+  await shot('scout-via','途经鄢陵，终点仍是许昌');
+  await openList(page.locator('.scout-itinerary [data-list-detail]'),'scout-legs','逐段核对侦察路线');
+  const s=newCampaign(33,'guandu-200');fieldFromCity(s,'xuchang');
+  await load(s,'官渡许昌驻军使用本城兵源整补');await military('recruit');
+  const candidates=page.locator('[data-military-unit]:enabled');await candidates.nth(0).check();await candidates.nth(1).check();
+  await shot('army-recruit','核对预备兵与编制缺额');await click('military-next');await shot('army-recruit-review','核对补员总数与实际用金');
+  await openList(page.locator('[data-list-detail][aria-label^="逐队补员"]'),'army-recruit-units','逐队核对补员人数');
  },
  async workDetails(){
   const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang');
@@ -654,7 +683,7 @@ const groups={
   await click('faction-domestic');await shot('affairs','全势力提案、统一委任与方向优先级');await click('close');
   await click('scout-open');await shot('scout-source','主界面统一侦察，先确定派出城市');await click('close');
   await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="city"]').click();await shot('city-directory','按空闲人数查找城市');
-  const staff=page.locator('.map-quick-staff .roster-disclosure');await staff.locator('summary').click();await staff.getByRole('listitem').first().waitFor();await shot('city-idle-officers','展开空闲武将名单');
+  await page.locator('.map-quick-staff [data-list-detail]').click();await page.locator('dialog.list-detail tbody tr').first().waitFor();await shot('city-idle-officers','空闲武将名单');
  },
  async battleHelp(){
   const d=defaultCustomBattle();d.shieldPercent=0;d.ownTeam=['cao','jia','liao'].map(id=>({id,type:'spear',troops:3000,level:5}));d.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));
@@ -791,8 +820,8 @@ const groups={
   await list.locator('[data-filter="idle"]').click();
   await list.locator('[data-action="map-quick-select"][data-id="town-8"]').click();
   await click('map-object-close');await shot('city-directory','筛选有空闲武将的城市');
-  await list.locator('.roster-disclosure summary').click();
-  await list.getByRole('listitem').first().waitFor();await shot('city-idle-officers','查看本城空闲武将');
+  await list.locator('.map-quick-staff [data-list-detail]').click();
+  await page.locator('dialog.list-detail tbody tr').first().waitFor();await shot('city-idle-officers','查看本城空闲武将');
  },
  async cityStats(){
   await load();await city();await shot('city-menu','城市现役、预备、伤兵与城防耐久');await click('campaign-info-detail');await shot('city-detail','城市详情中的兵员与城防数量');

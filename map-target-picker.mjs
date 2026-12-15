@@ -1,3 +1,4 @@
+import {routeDetailLink} from './ui-detail-table.mjs';
 import {integerText} from './number-rules.mjs';
 import {mapNode} from './road-network.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -59,14 +60,14 @@ export function syncMapTargetAttributes(root){
 }
 export function mapTargetSummary(s,pick,candidate,context){
  if(!candidate)return '<p role="status">请选择目标</p>';
- let detail=pick.kind==='diplomacy'?FACTIONS[candidate.owner]?.name:'',trip=null;
+ let detail=pick.kind==='diplomacy'?esc(FACTIONS[candidate.owner]?.name):'',trip=null;
  if(pick.kind==='scout-target'){
   const {city}=context.scout,route=scoutPreviewRoute(s,city,candidate.id,context.scout);
-  detail=route?[city,...route].map(id=>mapNode(s,id)?.name).join(' → '):'路线不可达';
+  detail=route?.length?'路线 '+routeDetailLink([city,...route].map(id=>mapNode(s,id)?.name)):'路线不可达';
   trip=scoutJourney(s,city,route);
  }
  if(pick.kind==='retreat')detail=`道路距离 ${Number(candidate.cost.toFixed(1))} 点`;
- return `<div role="status"><h2>${esc(candidate.name)}</h2><p>${esc(detail)}</p>${trip?`<p>预计用时 ${trip.days} 天 · 费用 ${trip.gold} 金</p>`:''}</div>`;
+ return `<div role="status"><h2>${esc(candidate.name)}</h2><p>${detail}</p>${trip?`<p>预计用时 ${trip.days} 天 · 费用 ${trip.gold} 金</p>`:''}</div>`;
 }
 export function mapTargetSearchMarkup(s,kind,candidates,query=''){
  const matches=query.trim()?candidates.filter(n=>`${n.name} ${n.province||''} ${kind==='diplomacy'?FACTIONS[n.owner]?.name||'':''}`.includes(query.trim())).slice(0,12):[];

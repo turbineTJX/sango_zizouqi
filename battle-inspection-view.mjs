@@ -1,5 +1,5 @@
 import {integerText} from './number-rules.mjs';
-import {battleUnitSummary,battleTacticConditions} from './battle-info.mjs';
+import {battleFieldValue,battleUnitSummary,battleTacticConditions} from './battle-info.mjs';
 import {battleHealth,battleHealthText,battleHealthStyle} from './battle-health-view.mjs';
 import {COMBAT} from './combat-rules.mjs';
 import {unitTactics,shieldAmount} from './tactics.mjs';
@@ -18,7 +18,7 @@ export function battleInspectionTacticsMarkup(b,u){
  return `<div class="battle-brief-tactics" aria-label="战法">${unitTactics(u).map(s=>`<button class="button secondary battle-brief-tactic${s.special?' special':''}" data-action="tactic-detail" data-inspect="${esc(u.id)}" data-skill="${esc(s.id)}" title="${esc(battleTacticConditions(b,u,s).join('；')||'查看战法')}"><span>${esc(s.name)}</span><small>${s.passive?'被动':`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`}</small></button>`).join('')||'<span class="muted">未携带战法</span>'}</div>`;
 }
 export function battleInspectionContextMarkup(b,u){
- return `<dl class="battle-info-fields">${battleUnitSummary(b,u).filter(([key])=>!coreFields.has(key)).map(([key,value])=>`<div><dt>${esc(key)}</dt><dd>${Array.isArray(value)?nameList(value):esc(value)}</dd></div>`).join('')}</dl>`;
+ return `<dl class="battle-info-fields">${battleUnitSummary(b,u).filter(([key])=>!coreFields.has(key)).map(([key,value])=>`<div><dt>${esc(key)}</dt><dd>${battleFieldValue(value)}</dd></div>`).join('')}</dl>`;
 }
 export function battleInspectionStatusesMarkup(b,u){
  if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '';

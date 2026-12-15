@@ -1,3 +1,4 @@
+import {listDetail} from './ui-detail-table.mjs';
 import {siteBuildingDurability,DURABLE_BUILDINGS} from './building-durability.mjs';
 import {workArtScene} from './officer-art-scenes.mjs';
 import {BUILDINGS,ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
@@ -147,7 +148,7 @@ export function cityCompactMarkup(model,{season='summer',gpu=false}={}){
 export function cityBuildingInfo(model,key){
  const d=model.districts.find(d=>d.key===key);if(!d)return null;
  const rows=[['等级',d.level+' / '+d.limit],['方向',DIRECTIONS[d.direction]],['地点',model.name],['都市圈',model.metropolis.name]];
- if(d.administrators.length)rows.push(['所属',d.administrators.map(source=>source.name+' '+source.level+'级').join('、')]);
+ if(d.administrators.length)rows.push(['所属',d.administrators.map(source=>[source.name,source.level+'级'])]);
  if(d.technology){const tech=TECHNOLOGIES.records.find(t=>t.id===d.technology);rows.push(['解锁技术',tech.name+(model.techs.includes(d.technology)?' · 已掌握':' · 尚未掌握')]);}
  if(d.project)rows.push(['工程',`${d.project.label} · ${num(d.project.completed)} / ${num(d.project.required)} · ${Math.floor(d.project.progress*100)}% · ${d.project.mode==='repair'?'修复后':'建成后'}${d.project.targetLevel}级`]);
  if(d.project)rows.push(['建设城市',d.project.cityName]);
@@ -159,7 +160,7 @@ export function cityBuildingInfo(model,key){
  if(key==='walls'&&model.watchtower.maxHp)rows.push(['瞭望塔耐久',num(model.watchtower.hp)+' / '+num(model.watchtower.maxHp)]);
  if(key==='walls'&&model.watchtowerRadius)rows.push(['瞭望塔','持续获取周围视野 · 半径'+model.watchtowerRadius]);
  if(key==='workshop'&&model.research){const tech=TECHNOLOGIES.records.find(t=>t.id===model.research.type);rows.push(['研究',`${tech?.name||model.research.type} · ${num(model.research.progress)} / ${tech?.parameters.requiredProgress||'—'}`]);}
- if(d.jobs.length)rows.push(['事务',[...new Set(d.jobs.map(j=>j.name+(j.paused?'（暂停）':'')))].join('、')]);
+ if(d.jobs.length)rows.push(['事务',d.jobs.map(j=>[j.name,j.paused?'暂停':'办理中'])]);
  if(key==='commerce'&&model.effects.some(e=>e.key==='gold'))rows.push(['市况','商贸增益生效中']);
  if(key==='farm'&&model.effects.some(e=>e.key==='grain'))rows.push(['农事','增产措施生效中']);
  return {name:d.name,description:d.description,rows,officers:d.officers||[]};
@@ -167,5 +168,5 @@ export function cityBuildingInfo(model,key){
 export function cityBuildingCard(model,key){
  const info=cityBuildingInfo(model,key);if(!info)return '';
  const staff=info.officers.length?`<div class="city-building-staff"><h4>在此办事 · ${info.officers.length}人</h4>${info.officers.map(o=>`<button type="button" data-action="campaign-info-detail" data-kind="officer" data-page="当前动态" data-id="${esc(o.id)}"><span class="town-officer-face" data-art-portrait="${esc(o.id)}" data-art-scene="${o.artScene||'domestic'}"><span>${esc(o.name.slice(-1))}</span></span><span><b>${esc(o.name)}</b><small>${esc(o.action)}</small></span></button>`).join('')}</div>`:'';
- return `<header><div><small>${esc(model.name)} · ${model.kind==='junction'?'府内':'城内'}设施</small><h3>${esc(info.name)}</h3></div><button type="button" data-city-card-close aria-label="关闭建筑详情">×</button></header><p>${esc(info.description)}</p><dl>${info.rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${staff}`;
+ return `<header><div><small>${esc(model.name)} · ${model.kind==='junction'?'府内':'城内'}设施</small><h3>${esc(info.name)}</h3></div><button type="button" data-city-card-close aria-label="关闭建筑详情">×</button></header><p>${esc(info.description)}</p><dl>${info.rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${Array.isArray(v)?listDetail(info.name+' · '+k,k==='事务'?['事务','状态']:['城市','等级'],v,k==='事务'?'项':'城'):esc(v)}</dd></div>`).join('')}</dl>${staff}`;
 }

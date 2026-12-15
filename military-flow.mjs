@@ -1,3 +1,4 @@
+import {listDetail} from './ui-detail-table.mjs';
 import {mapNode,isJunction} from './road-network.mjs';
 import {canPrepareSiegeDefense} from './strategic-roster.mjs';
 import {armyDetailsMarkup} from './army-details.mjs';
@@ -54,9 +55,10 @@ export function militaryFlowMarkup(s,p){
  if(p.step==='review'&&preview?.state){
   const before=p.kind==='merge'?[a,s.armies.find(b=>b.id===p.target)].filter(Boolean):[a],after=p.kind==='split'?[preview.state.armies.find(b=>b.id===a.id),preview.army]:[preview.army];
   const costs=p.kind==='recruit'
-   ?[['补入预备兵',integerText(preview.men)+' 人'],['消耗金',integerText(preview.gold)],['逐队补员',selected.map(u=>u.name+' +'+integerText(preview.reinforcements[u.id])).join('、')]]
+   ?[['补入预备兵',integerText(preview.men)+' 人'],['消耗金',integerText(preview.gold)]]
    :[['消耗金',preview.gold],['消耗粮',preview.grain]];
-  body+=armyChanges(before,after)+decisionFacts(costs)+decisionDetails('部队与属性',armyDetailsMarkup(preview.army)+combatComparison(s,preview.army.units,preview.army));
+  const increments=p.kind==='recruit'?listDetail('逐队补员',['武将','补员'],selected.map(u=>[u.name,integerText(preview.reinforcements[u.id])+' 人']),'队','逐队补员 '+selected.length+' 队'):'';
+  body+=armyChanges(before,after)+decisionFacts(costs)+increments+decisionDetails('部队与属性',armyDetailsMarkup(preview.army)+combatComparison(s,preview.army.units,preview.army));
  }
  if(p.step==='select'&&p.kind!=='merge'&&selected.length){
   const count=p.kind==='split'?formedUnitCount(selected):selected.length,followers=selected.length-count;

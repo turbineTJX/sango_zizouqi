@@ -222,6 +222,18 @@
 .text-detail-view nav button{padding:10px 22px;background:#ded6bb;color:#292b24;border:1px solid #8c7950}
 .text-detail-view nav button[aria-pressed="true"]{background:#79512d;color:#fff0bd}
 .text-detail-scroll{overflow:auto;max-height:60vh}
+:is(#app,#overlay-root) button.list-detail-link{
+ display:inline-flex;align-items:center;justify-content:center;min-height:32px;
+ padding:0 var(--ui-space-1);background:none;border:0;color:inherit;font:inherit;
+ text-decoration:underline;text-underline-offset:4px;white-space:nowrap;cursor:pointer
+}
+#overlay-root dialog.list-detail{margin:auto;padding:0;width:min(620px,94vw);max-height:88dvh;overflow:hidden}
+#overlay-root dialog.list-detail:not([open]){display:none}
+#overlay-root dialog.list-detail::backdrop{background:var(--ui-modal-scrim)}
+#overlay-root .list-detail .modal-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--ui-space-3)}
+#overlay-root .list-detail table{width:100%;min-width:0;white-space:normal}
+#overlay-root .list-detail table :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:var(--ui-space-2);text-align:left}
+#overlay-root .list-detail table th{position:sticky;top:0;white-space:nowrap}
 .text-detail-view table{width:100%;border-collapse:separate;border-spacing:0 5px;text-align:left;table-layout:fixed}
 .text-detail-view th,.text-detail-view td{padding:13px 16px;background:#e1dfce;color:#292d29;vertical-align:top;line-height:1.7}
 .text-detail-view thead th{position:sticky;top:0;background:#bbb699;z-index:1}

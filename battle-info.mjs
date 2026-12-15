@@ -1,3 +1,4 @@
+import {listDetail} from './ui-detail-table.mjs';
 import {roundResult} from './number-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {isDeploying,isReinforcementCouncil,attackRange} from './engine.mjs';
@@ -14,7 +15,8 @@ const num=v=>roundResult(v||0);
 import {retreatLabel} from './battle-retreat.mjs';
 const stateNames={active:'在场',reserve:'预备队',defeated:'已溃败',withdrawn:'已撤离'};
 const fieldNames={'战场位置':'位置','当前行动':'行动','本场伤兵':'伤兵','当前战意':'战意','当前可用情况':'施放条件','按当前局面可施放的目标':'目标','最近作用对象':'作用目标'};
-const fields=rows=>`<dl class="battle-info-fields">${rows.flatMap(([label,value])=>label==='阵营 / 状态'?[['阵营',String(value).split(' · ')[0]],['状态',String(value).split(' · ').slice(1).join(' · ')]]:[[fieldNames[label]||label,value]]).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+export const battleFieldValue=value=>Array.isArray(value)?listDetail('作用目标',['目标'],value.map(name=>[name]),'个'):esc(value);
+const fields=rows=>`<dl class="battle-info-fields">${rows.flatMap(([label,value])=>label==='阵营 / 状态'?[['阵营',String(value).split(' · ')[0]],['状态',String(value).split(' · ').slice(1).join(' · ')]]:[[fieldNames[label]||label,value]]).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${battleFieldValue(value)}</dd></div>`).join('')}</dl>`;
 function activeTacticLabel(u){
  const aim=u.tacticAim||u.movementAim;
  return aim?TACTICS_BOOK[aim.skillId].name+' · '+(u.tacticAim?'蓄势':'推进'):'';
@@ -94,7 +96,7 @@ export function battleUnitSummary(b,u){
   const name=target?.name||b.buildings?.find(a=>a.id===id)?.name||(id===b.siege?.gate.id?'城门':id);
   if(name)names.push(name);
  }
- if(names.length)rows.push(['最近作用对象',names.join('、')]);
+ if(names.length)rows.push(['最近作用对象',names.length===1?names[0]:names]);
  return rows;
 }
 export function battleUnitSummaryMarkup(b,u){return `<section class="battle-info-current" data-battle-info="current"><h3>战况</h3>${fields(battleUnitSummary(b,u))}</section>`;}

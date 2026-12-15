@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {busyFixture} from '../tests/helpers/domestic-orders.mjs';
-import {serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {acknowledgeActivityReports,pendingActivityReports} from '../activity-nodes.mjs';
 import {requestFactionOrder} from '../strategic-orders.mjs';
 
@@ -21,6 +21,15 @@ let browser,page;
 const action=name=>page.locator(`[data-action="${name}"]`);
 const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
 const clickCity=()=>page.locator('.strategy-world [data-city="xuchang"]').click();
+async function checkPending(){
+ const pending=page.locator('.pending-orders'),before=await saved();
+ await pending.locator('[data-list-detail]').first().click();
+ const dialog=page.locator('dialog.list-detail[open]');
+ assert.match(await dialog.innerText(),/工坊/);
+ await dialog.locator('.close-button').click();
+ assert.deepEqual(await saved(),before);
+ return pending;
+}
 async function open(fixture=busyFixture()){
  await page?.context().close();
  acknowledgeActivityReports(fixture.s,pendingActivityReports(fixture.s).map(node=>node.id));
@@ -55,7 +64,9 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const {id,c}=await open(),before=await saved();
  const selected=await openAppointmentConflict(id);
- assert.match(await page.locator('.work-conflicts').innerText(),/工坊/);assert.match(await page.locator('.work-conflicts').innerText(),/剩余/);
+ await page.locator('.work-conflicts [data-list-detail]').click();
+ assert.match(await page.locator('dialog.list-detail[open]').innerText(),/剩余[\s\S]*工坊/);
+ await page.locator('dialog.list-detail[open] .modal-footer button').click();
  assert.deepEqual(await saved(),before);
  await action('campaign-command-return').click();assert.ok(await selected.isChecked());
  await action('campaign-pick-confirm').click();assert.deepEqual(await saved(),before);
@@ -65,21 +76,30 @@ try{
  assert.equal(queued.campaign.domestic.assignments.find(a=>a.officerId===id).direction,'technology');
  await page.reload();await page.locator('.world-turn').waitFor();assert.deepEqual(await saved(),queued);
  await action('journal').click();await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
- assert.match(await page.locator('.pending-orders').innerText(),/工坊/);await page.screenshot({path:out+'/queued-after-reload.png',animations:'disabled'});
+ await checkPending();await page.screenshot({path:out+'/queued-after-reload.png',animations:'disabled'});
  await page.locator('.modal-header [data-action="close"]').click();await action('campaign-begin').click();
  // Ten days of already funded construction end at the next planning boundary.
  const deadline=Date.now()+120000;
  while((await saved()).campaign.day<21){
   if(Date.now()>=deadline)throw Error('The running campaign did not reach day 21');
   if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.getByRole('button',{name:'确认',exact:true}).click();
-  else if(await page.locator('.world-turn[aria-busy="false"] [data-running="false"]').isVisible())await page.locator('.turn-seal').click();
+  else if(await page.locator('.world-turn[aria-busy="false"] [data-running="false"]').isVisible()){
+   try{await page.locator('.turn-seal').click({timeout:750});}
+   catch(error){if(!await page.locator('.modal-backdrop').first().isVisible())throw error;}
+  }
   await page.waitForTimeout(250);
  }
  let state=await saved();assert.equal(state.campaign.day,21);assert.equal(state.campaign.domestic.orders.length,0);
  assert.equal(state.campaign.domestic.assignments.find(a=>a.officerId===id).direction,'commerce');
  assert.equal(state.campaign.domestic.workHistory[id][0].status,'completed');
  assert.equal(state.cities.find(city=>city.id===c.id).workshop,c.workshop+1);
- if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').click();
+ // Continuous playback may have already started the next turn. Reproduce
+ // its planning boundary from the same queued save for the history check.
+ const planning=structuredClone(queued);
+ beginExecution(planning);
+ while(planning.campaign.day<21)assert.ok(advanceCampaignDay(planning).dayEnded);
+ assert.equal(planning.campaign.phase,'planning');
+ await open({s:planning});
  await clickCity();await action('city-domestic').click();
  await page.locator(`.domestic-direction[data-direction="commerce"] [data-domestic-officer="${id}"]`).click();
  await page.locator('.officer-work details summary').click();assert.match(await page.locator('.officer-work').innerText(),/工坊/);
@@ -95,7 +115,7 @@ try{
  assert.ok(group.every(id=>state.cities.find(city=>city.id===next.c.id).units.some(u=>u.id===id)));
  const order=state.campaign.domestic.orders[0];assert.equal(order.kind,'expedition');assert.deepEqual(new Set(order.officerIds),new Set(group));
  await action('journal').click();await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
- const pending=page.locator('.pending-orders');assert.match(await pending.innerText(),/工坊/);
+ const pending=await checkPending();
  await pending.locator(`[data-action="campaign-cancel-order"][data-order="${order.id}"]`).click();
  assert.equal((await saved()).campaign.domestic.orders.length,0);await page.reload();await page.locator('.world-turn').waitFor();
  await page.getByText(/待执行命令已取消/).first().waitFor();await page.getByRole('button',{name:'确认',exact:true}).click();
@@ -103,7 +123,9 @@ try{
  await page.reload();await page.locator('.world-turn').waitFor();state=await saved();
  assert.equal(state.campaign.domestic.orders[0].kind,'assign');
  await openDeparture(group);
- assert.match(await page.locator('.work-conflicts').innerText(),/工坊/);
+ await page.locator('.work-conflicts [data-list-detail]').click();
+ assert.match(await page.locator('dialog.list-detail[open]').innerText(),/剩余[\s\S]*工坊/);
+ await page.locator('dialog.list-detail[open] .modal-footer button').click();
  assert.equal(await page.getByRole('button',{name:'办完执行'}).count(),0);
  assert.match(await page.locator('.modal-body').innerText(),/替换已有后续命令/);
  await action('campaign-command-return').click();assert.deepEqual(await saved(),state);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nameList,rosterSummary} from '../roster-view.mjs';
+import {listDetailTable} from '../ui-detail-table.mjs';
 import {armyRoster,battleSideNames} from '../battle-briefing.mjs';
 import {defaultCustomBattle,swapCustomBattle} from '../custom-battle.mjs';
 import {HISTORICAL_BATTLES,historicalBattleDraft} from '../historical-battle-library.mjs';
@@ -8,11 +9,12 @@ import {participationMarkup} from '../battle-experience-view.mjs';
 
 test('large summaries start folded and preserve every escaped name in order',()=>{
  const names=['甲','乙','丙','丁','自建、戊','<己>'];
- assert.equal(rosterSummary(names.slice(0,4)),nameList(names.slice(0,4)));
+ assert.equal(rosterSummary(names.slice(0,1)),nameList(names.slice(0,1)));
  const html=rosterSummary(names,'城');
- assert.match(html,/^<details class="roster-disclosure"><summary>6 城<\/summary>/);
- assert.ok(html.includes(nameList(names)));
- assert.doesNotMatch(html,/<己>/);
+ assert.match(html,/>6 城<\/button>$/);
+ const data=JSON.parse(html.match(/data-list-detail="([^"]+)"/)[1].replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>'));
+ assert.deepEqual(data.rows.map(r=>r[1]),names);
+ assert.doesNotMatch(html+listDetailTable(data),/<己>/);
 });
 
 test('army labels track the historical roster across swaps, never the map alone',()=>{

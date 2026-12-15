@@ -1,3 +1,4 @@
+import {listDetail} from './ui-detail-table.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {banditLootMarkup} from './bandit-view.mjs';
 import {FACTIONS} from './engine.mjs';
@@ -20,7 +21,7 @@ function unitTable(r,battle,side,label){
   const g=growth.get(u.id),c=u.contribution??g?.contribution;
   // Older standalone reports retained growth only for officers who earned merit.
   const values=Object.keys(CONTRIBUTION_LABELS).map(k=>`<td>${fmt(c?.[k]??(u.entered===false?0:null))}</td>`).join('');
-  const merit=g?`功绩 ${g.gained>=0?'+':'−'}${Math.abs(g.gained)} · ${g.before!==g.after?g.before+' → ':''}${g.after} 级<small>奖励 ${fmt(g.award)}，扣罚 ${fmt(g.penalty??0)}${g.unlocked?.length?' · 习得 '+g.unlocked.map(esc).join('、'):''}</small>`:'—';
+  const merit=g?`功绩 ${g.gained>=0?'+':'−'}${Math.abs(g.gained)} · ${g.before!==g.after?g.before+' → ':''}${g.after} 级<small>奖励 ${fmt(g.award)}，扣罚 ${fmt(g.penalty??0)}${g.unlocked?.length?' · 习得 '+listDetail(u.name+'新获能力',['能力'],g.unlocked.map(name=>[name])):''}</small>`:'—';
   return `<tr><th scope="row">${esc(u.name)}</th>${values}<td>${merit}</td></tr>`;
  }).join('');
  return `<table class="report-table"><caption>${esc(label)}</caption><thead><tr><th>部队</th>${Object.values(CONTRIBUTION_LABELS).map(n=>'<th>'+n+'</th>').join('')}<th>成长</th></tr></thead><tbody>${rows}</tbody></table>`;

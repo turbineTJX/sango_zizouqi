@@ -1,3 +1,4 @@
+import {listDetail} from './ui-detail-table.mjs';
 import {diplomaticAccessError,diplomaticRelation} from './diplomatic-access.mjs';
 import {rosterSummary} from './roster-view.mjs';
 import {diplomaticRelationsMarkup} from './diplomatic-matrix.mjs';
@@ -58,10 +59,13 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
  const escrowNote=c=>{const held=(p.escrow||[]).find(e=>e.clauseId===c.id&&e.faction===own&&e.kind==='gold')?.amount||0;return held>0?`<small>已扣出预留 ${fmt(held)} 金</small>`:'';};
  const clauseStatus=c=>c.status==='waiting'&&c.kind==='gold'?'待划付':c.status==='waiting'&&['grain','manpower','prisoner'].includes(c.kind)?'待交付':statuses[c.status]||c.status;
  const side=f=>p.clauses.filter(c=>c.from===f).map(c=>`<li>${esc(diplomaticClauseText(s,c))}${c.after?.length?'<small>待交付</small>':''}${c.status?`<small>${clauseStatus(c)}${c.amount?' · '+fmt(c.delivered)+' / '+fmt(c.amount):''}${c.untilDay?' · 至'+campaignDate(s,{day:c.untilDay}):''}${c.overdue?' · 债务逾期':''}</small>`:''}${escrowNote(c)}${c.cityId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="city" data-id="${esc(c.cityId)}">查看城市</button>`:''}${c.officerId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="officer" data-id="${esc(c.officerId)}">查看武将</button>`:''}${c.armyId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="army" data-id="${esc(c.armyId)}">查看军团</button>`:''}</li>`).join('');
- const summary=f=>p.clauses.filter(c=>c.from===f).map(c=>{
+ const summary=f=>{
+  const clauses=p.clauses.filter(c=>c.from===f);
+  if(clauses.length>1)return listDetail(f===own?'我方给予':'对方给予',['条款','生效条件'],clauses.map(c=>[diplomaticClauseText(s,c),c.after?.length?'前置交付后生效':'—']),'项');
+  const c=clauses[0];if(!c)return '无';
   if(c.kind==='gold'&&c.gift&&!c.after?.length&&!c.deferred&&!c.milestone)return fmt(c.amount)+' 金';
   return esc(diplomaticClauseText(s,c))+(c.after?.length?'（前置交付后生效）':'');
- }).join('；')||'无';
+ };
  const approvalError=action?diplomaticApprovalError(s,p.id,p.version):null;
  const warning=approvalError||p.failure||p.clauses.some(c=>c.overdue)&&'债务逾期';
  const journeys=travellers.filter(u=>u.mission.projectId===p.id&&u.mission.faction===own).map(u=>`<p>${esc(u.name)} · ${esc(journeyStatus(s,u.mission))}</p>`).join('');

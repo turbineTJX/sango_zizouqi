@@ -40,7 +40,9 @@ test('ordered scouting stops and a detour to an existing city quote the same tri
   for(const id of [end,city,w,y,'missing','junction:chenliu:town-12'])assert.equal(pick(draft,id),null);
   assert.deepEqual(draft,original);
   const target=s.cities.find(c=>c.id===end);
-  assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:draft}),/尉氏 → 鄢陵 → 许昌.*23 天.*60 金/);
+  const preview=mapTargetSummary(s,{kind:'scout-target'},target,{scout:draft});
+  assert.match(preview,/>3 段<.*23 天.*60 金/);
+  assert.deepEqual(JSON.parse(preview.match(/data-list-detail="([^"]+)"/)[1].replaceAll('&quot;','"')).rows,[[1,'陈留','尉氏'],[2,'尉氏','鄢陵'],[3,'鄢陵','许昌']]);
   const row=assignmentCandidates(s,{kind:'scout-target',city,officer,draft}).find(n=>n.id===end);
   assert.deepEqual([row.days,row.gold],[23,60]);
   const picker={...draft};undoScoutRoute(picker);

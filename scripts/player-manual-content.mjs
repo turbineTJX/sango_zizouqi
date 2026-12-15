@@ -25,8 +25,8 @@ const mapping=`
 委托太守审批|governor-delegation governor-delegated|先从城市人事任命太守 → 主界面内政 → 城市审批 → 找到本城 → 开启太守审批|任命与审批委托分开。再次关闭可收回委托；更换、解除、离城或易主后须重新委托。太守按本城实际资源代批或缓办，汇报收支及异常；未委托时保留人员事务、费用和耗时。
 修改城市保留预算|budget budget-draft budget-saved|城市详情 → 收支预算 → 查看未来一旬的收支和结余 → 修改保留金、粮 → 保存预算|粮食收入按收粮时的仓位估算。满仓少收的数量显示在表下。重置恢复已保存值，关闭不提交。
 安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent loyalty-roster||负责人自动选择事务和对象。技术负责人可探索未知人才，人才负责人可登用已有位置线索的在野武将，或赴可见邻城离间、劝说在仕武将。离间基础240金、当地10天，普通成果降低12点忠诚，同城冷却30天；劝说与签约另行办理。忠诚偏低提醒中的“人才事务”可直接进本城岗位；安抚优先选本城忠诚最低的合法人选，基础120金、10天、恢复15点，办理结束后在“能力”页查看实际忠诚。
-派遣侦察|scout-source scout-cities scout-officers scout-endpoint-map scout-route scout-running scout-completed scout-landscape player-handoff|侦察 → 城市表 → 本城武将表 → 终点表或地图选点 → 核对用时和费用 → 派遣|可选择在办内政、太守或原侦察负责人；确认冲突提示后立即解除可中止工作并派遣，取消保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
-调整侦察路线|scout-route
+派遣侦察|scout-source scout-cities scout-officers scout-endpoint-map scout-via scout-legs scout-running scout-completed scout-landscape player-handoff|侦察 → 城市表 → 本城武将表 → 终点表或地图选点 → 点路段数查看路线 → 返回核对用时和费用 → 派遣|可选择在办内政、太守或原侦察负责人；确认冲突提示后立即解除可中止工作并派遣，取消保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
+调整侦察路线|scout-via scout-legs
 查看报告|scout-contacts scout-report
 停止侦察|scout-running
 新增城内部队|troop-list troop-officer troop-officer-landscape troop-edit troop-configured troop-review|城市 → 军事 → 编制 → 新增并选择主将 → 设置兵种、兵力和装备 → 确认该队 → 核对本次变更与全城编制 → 确认编制
@@ -44,7 +44,7 @@ const mapping=`
 调整军团编制|army-adjust army-roles army-review
 拆分军团|army-split army-roles army-split-review
 合并军团|army-merge army-merge-review|驻守军团 → 整军 → 合并军团 → 选择同地军团 → 核对两军兵力、携粮与合并队数 → 确认|一个军团最多十支有现役兵的部队。零兵武将继续随军待整编，有空位时可在友城整补成队。
-征募整补|army-recruit army-recruit-review|驻守友城的军团 → 征募整补 → 勾选部队并核对各队本次补入人数 → 核阅花费 → 确认|同一批所选部队共用本城可用预备兵和金。编制缺额已扣除伤兵，本次获配人数可为零。
+征募整补|army-recruit army-recruit-review army-recruit-units|驻守友城的军团 → 征募整补 → 勾选部队并核对各队本次补入人数 → 核阅花费 → 逐队补员 → 返回 → 确认|同一批所选部队共用本城可用预备兵和金。编制缺额已扣除伤兵，本次获配人数可为零。
 纯人员调任|light-transfer-person light-transfer-target transfer-empty-review|来源城市 → 人事、调任 → 选择空身人员 → 地图选友城 → 物资留零 → 核阅下令|须未携带现役、伤兵与物资；武将已编制的部队会随行，此时属于运输队。
 携兵或携物资运输|transfer-person transport transport-review transport-running transport-detail transport-detail-landscape transport-landscape|来源城市 → 人事、调任 → 选人并核对随行部队 → 地图选友城 → 填金、粮、预备兵 → 核对预计抵达 → 下令 → 地图点运输队查看进度|运兵、运物资与混载同速，统一为常行步兵军团基准的1.5倍；沿实际道路逐段移动，每天至多完成一段。途中遇敌损失随行部队和物资。到城后先卸能入库的货物；粮仓满时，点运输队可查看等候地点与车上余粮。腾出仓位后继续卸粮。
 接力运输|transport-options transport-relay transport-review||具备转漕特性时可设置一个己方接力城；抵达后检查再继续，同样使用统一运输速度。

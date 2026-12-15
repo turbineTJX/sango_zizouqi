@@ -33,7 +33,14 @@ try{
   };
   const check=async detour=>{
    assert.equal(await page.locator('#scout-target').getAttribute('data-selected'),target);
-   assert.equal(await page.locator('.scout-itinerary').innerText(),detour?'陈留 → 尉氏 → 鄢陵 → 许昌':'陈留 → 尉氏 → 许昌');
+   const link=page.locator('.scout-itinerary [data-list-detail]');
+   assert.equal(await link.innerText(),detour?'3 段':'2 段');
+   if(touch)await link.tap();else await link.click();
+   const dialog=page.locator('dialog.list-detail[open]');
+   assert.deepEqual(await dialog.locator('tbody tr').evaluateAll(rows=>rows.map(row=>[...row.cells].slice(1).map(c=>c.innerText))),detour?[['陈留','尉氏'],['尉氏','鄢陵'],['鄢陵','许昌']]:[['陈留','尉氏'],['尉氏','许昌']]);
+   if(detour)await shot('legs');
+   await dialog.getByRole('button',{name:'返回'}).click();
+   assert.equal(await dialog.count(),0);
    assert.equal(await page.locator('.scout-route').innerText(),detour?'23 天':'15 天');
    assert.equal(await page.locator('.scout-cost').innerText(),detour?'60 金':'40 金');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
@@ -48,7 +55,12 @@ try{
   await button('route-reset').click();await check(false);
   const picker=page.locator('[data-action="map-target-open"][data-kind="scout-target"]');
   await picker.click();await point(y);
-  assert.match(await page.locator('.map-target-screen .command-target-layout>aside').innerText(),/陈留 → 尉氏 → 鄢陵 → 许昌\s+预计用时 23 天 · 费用 60 金/);
+  const aside=page.locator('.map-target-screen .command-target-layout>aside');
+  assert.match(await aside.innerText(),/预计用时 23 天 · 费用 60 金/);
+  await aside.locator('[data-list-detail]').click();
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.list-detail').waitFor({state:'detached'});
+  assert.equal(await aside.locator('[data-list-detail]').innerText(),'3 段');
   await page.keyboard.press('Escape');await check(false);
   await button('scout-reselect').click();await point(w);await point(y);await point(target);await check(true);
   await picker.click();await button('map-target-confirm').click();await check(true);

@@ -1,3 +1,4 @@
+import {listDetail} from './ui-detail-table.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Render only the names supplied by the current view. Reports and intelligence
@@ -7,7 +8,7 @@ export function nameList(names){
 }
 
 // Compact summaries keep the original names available without slicing the roster.
-export function rosterSummary(names,unit='人',limit=4){
- const list=nameList(names);
- return names.length<=limit?list:`<details class="roster-disclosure"><summary>${names.length} ${esc(unit)}</summary>${list}</details>`;
+export function rosterSummary(names,unit='人',title='名单'){
+ if(names.length<2)return nameList(names);
+ return listDetail(title,['序号',unit==='队'?'部队':'名称'],names.map((name,i)=>[i+1,name]),unit);
 }

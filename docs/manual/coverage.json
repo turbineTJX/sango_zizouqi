@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 253,
-  "referenceHash": "143539ca57ced6612d53653a48edca5d18bebd9c4ff5df39a438f9d17af7daa1",
+  "screenshots": 255,
+  "referenceHash": "9f77e1192823806761c304c0d7ab8f992104702b4d75730b259288a9bc56b146",
   "items": [
     {
       "id": "action-85",
@@ -333,7 +333,8 @@
         "scout-cities",
         "scout-officers",
         "scout-endpoint-map",
-        "scout-route",
+        "scout-via",
+        "scout-legs",
         "scout-running",
         "scout-completed",
         "scout-landscape",
@@ -344,7 +345,8 @@
       "id": "action-22",
       "name": "调整侦察路线",
       "screenshots": [
-        "scout-route"
+        "scout-via",
+        "scout-legs"
       ]
     },
     {
@@ -514,7 +516,8 @@
       "name": "征募整补",
       "screenshots": [
         "army-recruit",
-        "army-recruit-review"
+        "army-recruit-review",
+        "army-recruit-units"
       ]
     },
     {
