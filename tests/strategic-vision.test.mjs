@@ -30,9 +30,9 @@ function quietGame(){const s=newCampaign(203);for(const c of s.cities.filter(c=>
 function nextDay(s){if(s.campaign.phase==='planning')assert.equal(beginExecution(s),null);const r=advanceCampaignDay(s);assert.equal(r.dayEnded,true);}
 function scout(s){const city=s.cities.find(c=>c.owner==='cao'&&scoutCandidates(s,c.id).length),officer=scoutCandidates(s,city.id)[0];return {city,officer};}
 
-test('scouting travel is about seven times a regular infantry column and previews match actual arrival',()=>{
+test('scouting travel is a little over twice as fast as a regular infantry column and previews match actual arrival',()=>{
  const reference={units:[{id:'reference',type:'spear',troops:1000,leadership:80}],leader:'reference',morale:80,hunger:0};
- const ratio=MOVEMENT_RULES.scouting.speed/movementPoints(reference);assert.ok(ratio>=5&&ratio<=10);
+ const ratio=MOVEMENT_RULES.scouting.speed/movementPoints(reference);assert.ok(ratio>2&&ratio<2.5);
  for(const target of ['chenliu','atlas-qiao','luoyang']){
   const s=newCampaign(203,'guandu-200'),home='xuchang',officer=scoutCandidates(s,home)[0],route=scoutRoute(s,home,target);assert.ok(route?.length);
   const cost=route.reduce((n,id,i)=>n+roadCost(s,i?route[i-1]:home,id),0),expected=Math.ceil(cost/MOVEMENT_RULES.scouting.speed);
@@ -145,11 +145,11 @@ test('responsible officer stays working in the city while a simulated scout trav
  assert.equal(officer.unit.mission,undefined);assert.equal(residentOfficer(s,officer.unit.id).location,city.id);assert.equal(officer.unit.troops,troops);assert.equal(officerActivities(s).get(officer.unit.id).action,'负责侦察');assert.equal(officerActivities(s).get(officer.unit.id).siteId,city.id);
  assert.ok(!cityStaffStatus(s,city).idle.some(o=>o.unit.id===officer.unit.id));assert.match(assignDomestic(s,city.id,'technology',officer.unit.id),/负责侦察/);
  assert.match(dispatchScout(s,city.id,officer.unit.id,target.id),/正在负责侦察/);
- let days=0;while(scoutAssignment(s,officer.unit.id)&&days++<30)nextDay(s);assert.ok(days<30);assert.equal(task.location,target.id);assert.ok(cityVisible(s,target.id));
+ let days=0;while(scoutAssignment(s,officer.unit.id)&&days++<task.plannedDays)nextDay(s);assert.equal(days,task.plannedDays);assert.equal(task.location,target.id);assert.ok(cityVisible(s,target.id));
  assert.equal(cityIntelligence(s,target.id).data.grain,target.grain);assert.ok(task.contacts.some(c=>c.id===target.id&&c.report));assert.equal(residentOfficer(s,officer.unit.id).location,city.id);
  const before=serializeCampaign(s);scoutingMarkup(s);campaignInfoDetail(s,'city',target.id);assert.equal(serializeCampaign(s),before,'browsing cannot reroll or prolong illumination');
  const resumed=validateCampaign(JSON.parse(before));nextDay(s);nextDay(resumed);assert.equal(serializeCampaign(s),serializeCampaign(resumed));
- const expires=Math.max(...s.campaign.vision.factions.cao.scouted.filter(v=>Math.hypot(v.x-target.x,v.y-target.y)<=36).map(v=>v.expiresDay));
+ const expires=Math.max(...s.campaign.vision.factions.cao.scouted.filter(v=>Math.hypot(v.x-target.x,v.y-target.y)<1e-6).map(v=>v.expiresDay));
  assert.equal(scoutAssignment(s,officer.unit.id),undefined);assert.equal(officer.unit.scouting,undefined);assert.equal(residentOfficer(s,officer.unit.id).location,city.id);assert.ok(cityVisible(s,target.id),'illuminated areas persist after automatic completion');
  while(s.campaign.day<expires)nextDay(s);assert.ok(!cityVisible(s,target.id));const old=cityIntelligence(s,target.id).data.grain;target.grain=Math.max(0,old-1234);updateVision(s);assert.equal(cityIntelligence(s,target.id).data.grain,old);validateCampaign(JSON.parse(serializeCampaign(s)));
 });
@@ -185,7 +185,7 @@ test('custom scouting routes persist, use real scout speed, and retain sight thr
   assert.match(recallScout(state,officer.unit.id),/旬初/);
   assert.equal(serializeCampaign(state),beforeRecall);
  }
- for(let i=0;i<10;i++){step(s);step(resumed);}
+ for(let i=1;i<task.plannedDays;i++){step(s);step(resumed);}
  assert.equal(scoutAssignment(s,officer.unit.id),undefined,'the scout has arrived and released its officer');
  assert.equal(serializeCampaign(s),serializeCampaign(resumed));assert.ok(s.campaign.vision.factions.cao.scouted.some(v=>v.id===spot.id),'the first ward survives after the entire route finishes');
 });
@@ -195,7 +195,7 @@ test('scouting a port road endpoint clamps floating point progress and retains a
  assert.ok(scoutCandidates(s,home,faction).some(o=>o.unit.id==='person-613'));
  assert.equal(dispatchScout(s,home,'person-613',target,{faction}),null);
  const advance=state=>{advanceScouting(state);finishDomesticDay(state);state.campaign.day++;state.turn=Math.floor((state.campaign.day-1)/10)+1;state.campaign.phase='executing';};
- const t=scoutAssignment(s,'person-613');for(let i=0;i<30&&scoutAssignment(s,'person-613');i++)advance(s);
+ const t=scoutAssignment(s,'person-613');for(let i=0;i<t.plannedDays&&scoutAssignment(s,'person-613');i++)advance(s);
  assert.equal(scoutAssignment(s,'person-613'),undefined);assert.equal(t.location,target);
  const from='atlas-huai-port',endpoint=scoutVisionProxy(s,{location:from,route:[target],progress:roadCost(s,from,target)+1e-8});
  assert.equal(endpoint.travel.progress,roadDistance(s,from,target));
@@ -205,7 +205,7 @@ test('scouting a port road endpoint clamps floating point progress and retains a
 });
 
 test('a civilian scouting officer has real employment and persists its employment recovery',()=>{
- const s=newCampaign(203,'guandu-200'),home='town-8',id='person-409',o=scoutCandidates(s,home).find(o=>o.unit.id===id);
+ const s=newCampaign(203,'guandu-200'),home='town-8',id='person-35',o=scoutCandidates(s,home).find(o=>o.unit.id===id);
  assert.equal(disbandCityUnits(s,home,[id]),null); // This case specifically exercises a civilian after real demobilization.
  assert.equal(o.unit.troops,0);assert.equal(dispatchScout(s,home,id,scoutTargets(s,home)[0].id),null);
  const r=s.campaign.talent.records[id];Object.assign(r,{graceUntilDay:1,idleDays:180,idleTurns:18,workedDays:0});s.campaign.domestic.loyalty[id]=80;

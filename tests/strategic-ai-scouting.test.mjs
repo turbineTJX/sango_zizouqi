@@ -31,7 +31,7 @@ function assessment({s,home,targets}){
 }
 const ownTasks=s=>scoutAssignments(s).filter(t=>t.faction==='yuan');
 const nextPlanning=s=>{s.campaign.day=(Math.floor((s.campaign.day-1)/10)+1)*10+1;s.turn=Math.floor((s.campaign.day-1)/10)+1;s.campaign.phase='planning';};
-function arrive(s){for(let days=0;ownTasks(s).some(t=>t.phase==='outbound')&&days<10;days++){s.campaign.day++;advanceScouting(s);validateVision(s);}assert.equal(ownTasks(s).length,0);}
+function arrive(s){for(let days=0;ownTasks(s).some(t=>t.phase==='outbound')&&days<28;days++){s.campaign.day++;advanceScouting(s);validateVision(s);}assert.equal(ownTasks(s).length,0);}
 
 test('AI scouting pays the common route fee while protecting committed city funds and existing work',()=>{
  const {s,home}=front(),gold=home.gold;planStrategicScouting(s,'yuan');assert.equal(ownTasks(s).length,2);assert.equal(home.gold+ownTasks(s).reduce((n,t)=>n+t.paidGold,0),gold);
@@ -109,8 +109,8 @@ test('player and AI scouts use the same slower road travel and arrive after mult
  const player=JSON.parse(serializeCampaign(s));player.campaign.playerFaction='yuan';planStrategicScouting(s,'yuan');const ai=ownTasks(s)[0];
  assert.equal(dispatchScout(player,home.id,ai.officerId,ai.targetCity),null);const human=ownTasks(player)[0];
  for(const state of [s,player])advanceScouting(state);
- for(const task of [ai,human]){assert.equal(task.phase,'outbound');assert.equal(task.progress,10);}
- for(let day=2;day<=6;day++)for(const state of [s,player]){state.campaign.day++;advanceScouting(state);validateVision(state);if(day<6)assert.equal(ownTasks(state)[0].phase,'outbound');}
+ for(const task of [ai,human]){assert.equal(task.phase,'outbound');assert.equal(task.progress,2.5);}
+ for(let day=2;day<=24;day++)for(const state of [s,player]){state.campaign.day++;advanceScouting(state);validateVision(state);if(day<24)assert.equal(ownTasks(state)[0].phase,'outbound');}
  for(const task of [ai,human]){assert.equal(task.location,ai.targetCity);assert.equal(task.progress,0);}assert.equal(ownTasks(s).length,0);assert.equal(ownTasks(player).length,0);
  assert.ok(home.units.some(u=>u.id===ai.officerId));assert.equal(s.armies.length,0);assert.equal(player.armies.length,0);
 });
@@ -126,7 +126,7 @@ test('completed scouts release staff while another outbound assignment retains i
  assert.equal(dispatchScout(s,home.id,'tian',targets[0].id,{faction:'yuan'}),null);
  assert.equal(dispatchScout(s,home.id,'ju',targets[1].id,{faction:'yuan'}),null);
  const keep=ownTasks(s).find(t=>t.officerId==='ju').id;
- for(let day=1;day<=7;day++){s.campaign.day=day;advanceScouting(s);}
+ for(let day=1;day<=28;day++){s.campaign.day=day;advanceScouting(s);}
  assert.equal(ownTasks(s).length,1);assert.equal(ownTasks(s)[0].id,keep);assert.equal(home.units.find(u=>u.id==='tian').scouting,undefined);
  assert.equal(home.units.find(u=>u.id==='ju').scouting,keep);
 });

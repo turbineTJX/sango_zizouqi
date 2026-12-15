@@ -31,8 +31,8 @@ test('bandit generals use a saved national mean, unique procedural identities an
 });
 test('actual scouts discover camps once and each faction keeps its own dated report',()=>{
  const {s,camp,city}=fixture();assert.equal(banditIntelligence(s,camp.id,'cao'),null);assert.doesNotMatch(banditMapMarkup(s),new RegExp(camp.id));
- const officer=scoutCandidates(s,city.id)[0];assert.equal(dispatchScout(s,city.id,officer.unit.id,camp.nodeId),null);
- for(let day=0;day<12&&!banditIntelligence(s,camp.id,'cao');day++){advanceScouting(s);if(!banditIntelligence(s,camp.id,'cao')){finishDomesticDay(s);s.campaign.day++;s.campaign.phase='executing';}}updateVision(s);
+ const officer=scoutCandidates(s,city.id)[0];assert.equal(dispatchScout(s,city.id,officer.unit.id,'chenliu'),null);
+ for(let day=0;day<16&&!banditIntelligence(s,camp.id,'cao');day++){advanceScouting(s);if(!banditIntelligence(s,camp.id,'cao')){finishDomesticDay(s);s.campaign.day++;s.turn=Math.ceil(s.campaign.day/10);s.campaign.phase='executing';}}updateVision(s);
  assert.ok(banditIntelligence(s,camp.id,'cao'));assert.equal(banditIntelligence(s,camp.id,'yuan'),null);assert.ok(s.campaign.scouting.tasks[0].contacts.some(c=>c.kind==='bandit'&&c.id===camp.id));
  assert.deepEqual(restore(s).campaign.scouting.tasks[0].contacts,s.campaign.scouting.tasks[0].contacts);
  assert.equal(intelligenceWorld(s,'yuan').campaign.bandits.camps.some(c=>c.id===camp.id),false);
@@ -41,8 +41,7 @@ test('actual scouts discover camps once and each faction keeps its own dated rep
 
 for(const day of [1,11])test(`day ${day} scouting orders wait for execution before revealing camps or drawing sight`,()=>{
  const {s,camp,city}=fixture();while(s.campaign.day<day){finishDomesticDay(s);s.campaign.day++;s.turn=Math.floor((s.campaign.day-1)/10)+1;}updateVision(s);
- // This camp can be seen from the dispatch point by a scout, but no army has found it.
- assert.ok(Math.hypot(city.x-mapNode(s,camp.nodeId).x,city.y-mapNode(s,camp.nodeId).y)<=36);
+
  const officer=scoutCandidates(s,city.id)[0],seed=s.campaign.scouting.seed,observations=structuredClone(s.campaign.bandits.observations);
  assert.equal(dispatchScout(s,city.id,officer.unit.id,camp.nodeId),null);
  const task=s.campaign.scouting.tasks[0];assert.equal(task.lastDay,0);assert.deepEqual(task.contacts,[]);
@@ -50,7 +49,15 @@ for(const day of [1,11])test(`day ${day} scouting orders wait for execution befo
  assert.equal(visionSources(s).some(v=>v.kind==='scout'),false);assert.equal(s.campaign.vision.factions.cao.scouted.length,0);
  const saved=serializeCampaign(s),resumed=restore(s);updateVision(resumed);assert.equal(serializeCampaign(resumed),saved,'reload and visibility refresh cannot execute the order');
  const cancelled=restore(s);assert.equal(recallScout(cancelled,officer.unit.id),null);assert.equal(banditIntelligence(cancelled,camp.id,'cao'),null);assert.equal(cancelled.campaign.vision.factions.cao.scouted.length,0);
- for(const state of [s,resumed]){advanceScouting(state);assert.ok(banditIntelligence(state,camp.id,'cao'));assert.ok(state.campaign.scouting.tasks[0].contacts.some(c=>c.kind==='bandit'));}
+ for(const state of [s,resumed]){
+  const order=state.campaign.scouting.tasks[0];
+  for(let i=1;i<=order.plannedDays;i++){
+   advanceScouting(state);
+   assert.equal(!!banditIntelligence(state,camp.id,'cao'),i===order.plannedDays);
+   if(i<order.plannedDays){finishDomesticDay(state);state.campaign.day++;state.turn=Math.ceil(state.campaign.day/10);}
+  }
+  assert.ok(order.contacts.some(c=>c.kind==='bandit'&&c.id===camp.id));
+ }
  assert.equal(serializeCampaign(s),serializeCampaign(resumed));
 });
 test('real bandit contact uses the common battlefield and deterministic save continuation',()=>{
@@ -74,7 +81,7 @@ test('bandit spoils conserve real stock, follow the survivors and credit a city 
 test('bandit AI uses only observed camps and the same paid real expedition, retaining a garrison',()=>{
  // This nearby camp is reachable with the current actual carrying capacity.
  // Keep the national roads, people, resources and generated camp unchanged.
- const {s,camp,city}=fixture('junction:atlas-qiao:xuchang');
+ const {s,camp,city}=fixture('junction:chenliu:xuchang');
  assert.equal(planBanditExpedition(s,'cao'),null);observeBanditCamps(s,'cao',p=>p.id===camp.nodeId);const ids=city.units.map(u=>u.id),grain=city.grain,other=structuredClone(s);other.campaign.bandits.seed^=0x7fffffff;other.seed=77;for(const c of other.campaign.bandits.camps)if(c.id!==camp.id){c.gold=1;c.grain=1;c.units.forEach(u=>u.troops=1);}
  const alternate=planBanditExpedition(other,'cao');
  const result=planBanditExpedition(s,'cao');assert.ok(result);assert.deepEqual(result,alternate);assert.deepEqual(s.armies.at(-1),other.armies.at(-1));const a=s.armies.find(a=>a.id===result.armyId),source=s.cities.find(c=>c.id===a.homeCity);assert.equal(a.banditTarget,camp.id);assert.ok(a.units.every(u=>ids.includes(u.id))||source.id!==city.id);assert.ok(source.units.some(u=>u.troops>0));if(source===city)assert.equal(city.grain+a.supply,grain);assert.equal(planBanditExpedition(s,'cao'),null);restore(s);

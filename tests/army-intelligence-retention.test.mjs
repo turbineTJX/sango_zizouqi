@@ -14,7 +14,7 @@ const records=s=>s.campaign.vision.factions[observer].armies;
 
 function nextDate(s){
   finishDomesticDay(s);
-  s.campaign.day++;
+  s.campaign.day++;s.turn=Math.ceil(s.campaign.day/10);
   s.campaign.phase='executing';
 }
 
@@ -22,7 +22,7 @@ function historicalReports(s){
   // The IDs represent successive disbanded columns, each seen with the same officer.
   const start=s.nextId;
   s.nextId+=200;
-  const army=fieldFromCity(s,'town-12',{ids:['person-140']});
+  const army=fieldFromCity(s,'town-12',{ids:['person-342']});
   const data=armyObservation(s,army), reports={};
   for(let n=start+199;n>=start;n--){
     const id='a'+n;
@@ -93,8 +93,8 @@ test('army memory rejects over-limit and invalid records, and valid disbanded ID
 
 test('diplomatic delivery conveys the original event date without creating or refreshing army observations',()=>{
   const s=newCampaign(682791,'guandu-200');
-  const known=fieldFromCity(s,'town-12',{ids:['person-140']});
-  const hidden=fieldFromCity(s,'town-12',{ids:['person-504']});
+  const known=fieldFromCity(s,'town-12',{ids:['person-342']});
+  const hidden=fieldFromCity(s,'town-12',{ids:['person-399']});
   known.location='ye';
   updateVision(s);
   known.location=hidden.location;
@@ -127,7 +127,7 @@ test('a passing scout keeps a dated army sighting after losing sight and bounds 
   const s=newCampaign(682791,'guandu-200');
   assert.equal(dispatchScout(s,'ye','ju','town-12',{faction:observer,scheduled:true}),null);
   const task=scoutAssignment(s,'ju');
-  for(let day=1;day<6;day++){
+  for(let day=1;day<14;day++){
     advanceScouting(s);
     nextDate(s);
   }
@@ -139,16 +139,16 @@ test('a passing scout keeps a dated army sighting after losing sight and bounds 
   const evicted=structuredClone(contacts.find(c=>c.id==='a99'));
   task.contacts.push(...contacts);
   s.campaign.vision.factions[observer].armies=reports;
-  // The column is in range at the first sample on day six and outside the final sight radius.
-  Object.assign(army,{location:'baima',target:'guandu',route:['guandu'],
-    travel:{from:'baima',to:'guandu',road:'main',progress:29.7}});
+  // Meet on the road past Baima, then move the column outside the trail.
+  Object.assign(army,scoutVisionProxy(s,task),{target:task.targetCity,route:[...task.route]});
   assert.ok(armyVisible(s,army,observer));
   advanceScouting(s);
+  Object.assign(army,{location:'town-12',travel:null,target:null,route:[]});
   assert.equal(armyVisible(s,army,observer),false);
   const recent=task.contacts.find(c=>c.kind==='army'&&c.id===army.id);
   assert.ok(recent);
-  assert.equal(recent.report.day,6);
-  assert.equal(recent.report.receivedDay,6);
+  assert.equal(recent.report.day,14);
+  assert.equal(recent.report.receivedDay,14);
   assert.equal(recent.report.data.target,null);
   assert.deepEqual(recent.report.data.route,[]);
   assert.deepEqual(armyIntelligence(s,army.id,observer),recent.report);
@@ -173,13 +173,13 @@ test('a passing scout keeps a dated army sighting after losing sight and bounds 
   assert.deepEqual(loadedContacts.find(c=>c.key===recent.key),recent);
 
   const loadedTask=scoutAssignment(loaded,'ju');
-  const returning=fieldFromCity(loaded,'town-12',{id:'a99',ids:['person-504']});
+  const returning=fieldFromCity(loaded,'town-12',{id:'a99',ids:['person-399']});
   returning.units.forEach(u=>u.equipment.ship='ship');
   Object.assign(returning,scoutVisionProxy(loaded,loadedTask),{target:loadedTask.targetCity,route:[...loadedTask.route]});
   nextDate(loaded);
   advanceScouting(loaded);
   const again=loadedTask.contacts.find(c=>c.key===evicted.key);
   assert.equal(again.firstDay,evicted.firstDay);
-  assert.equal(again.report.day,7);
+  assert.equal(again.report.day,15);
   assert.ok(!loaded.campaign.personnelEvents.some(e=>e.id===`scout:${task.id}:${again.key}:intel`));
 });

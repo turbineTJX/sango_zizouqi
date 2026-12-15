@@ -65,7 +65,10 @@ test('the optional scout goal uses a paid real journey, survives saves, and stay
  assert.equal(home.gold,gold-40);
  const copy=validateCampaign(JSON.parse(serializeCampaign(state)));
  assert.equal(beginExecution(copy),null);
- for(let i=0;i<5&&copy.campaign.openingScoutLesson===true;i++)advanceCampaignDay(copy);
+ for(let i=0;i<16&&copy.campaign.openingScoutLesson===true;i++){
+  if(copy.campaign.phase==='planning')assert.equal(beginExecution(copy),null);
+  advanceCampaignDay(copy);
+ }
  const lesson=copy.campaign.openingScoutLesson;
  assert.equal(scoutLessonStage(copy),'report');assert.ok(lesson.contacts.length>0);
  assert.ok(validScoutLesson(copy.campaign));

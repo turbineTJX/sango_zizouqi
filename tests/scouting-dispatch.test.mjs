@@ -18,11 +18,11 @@ const step=s=>{advanceScouting(s);finishDomesticDay(s);s.campaign.day++;s.turn=M
 
 test('route days and fees are shared by the endpoint table, map summary and always visible dispatch summary',()=>{
  const {s,home,target,officer}=fixture(),selection={city:home.id,officer:officer.unit.id,target:target.id},route=scoutRoute(s,home.id,target.id),trip=scoutJourney(s,home.id,route),before=serializeCampaign(s);
- assert.equal(trip.days,4);assert.equal(trip.gold,40);
+ assert.equal(trip.days,16);assert.equal(trip.gold,40);
  const row=assignmentCandidates(s,{kind:'scout-target',city:home.id,officer:officer.unit.id}).find(r=>r.id===target.id);assert.equal(row.days,trip.days);assert.equal(row.gold,trip.gold);
- const markup=scoutingMarkup(s,selection);assert.match(markup,/预计用时/);assert.match(markup,/class="scout-cost">40 金/);assert.match(markup.match(/<footer[\s\S]*$/)[0],/4 天 · 40 金/);
- assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:selection}),/预计用时 4 天 · 费用 40 金/);
- const detour=scoutRoute(s,home.id,target.id,['junction:atlas-qiao:xuchang']);assert.ok(detour);const longer=scoutJourney(s,home.id,detour);assert.ok(longer.days>trip.days);assert.equal(longer.gold,longer.days*MOVEMENT_RULES.scouting.goldPerDay);
+ const markup=scoutingMarkup(s,selection);assert.match(markup,/预计用时/);assert.match(markup,/class="scout-cost">40 金/);assert.match(markup.match(/<footer[\s\S]*$/)[0],/16 天 · 40 金/);
+ assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:selection}),/预计用时 16 天 · 费用 40 金/);
+ const detour=scoutRoute(s,home.id,target.id,['junction:atlas-qiao:xuchang']);assert.ok(detour);const longer=scoutJourney(s,home.id,detour);assert.ok(longer.days>trip.days);assert.equal(longer.gold,Math.ceil(longer.days/MOVEMENT_RULES.scouting.daysPerFee)*MOVEMENT_RULES.scouting.goldPerFee);
  const preview=scoutingMarkup(s,{...selection,route:detour});assert.ok(preview.includes(`${longer.days} 天 · ${longer.gold} 金`));assert.equal(serializeCampaign(s),before);
 });
 
@@ -40,9 +40,9 @@ test('ordered scouting stops and a detour to an existing city quote the same tri
   for(const id of [end,city,w,y,'missing','junction:chenliu:town-12'])assert.equal(pick(draft,id),null);
   assert.deepEqual(draft,original);
   const target=s.cities.find(c=>c.id===end);
-  assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:draft}),/尉氏 → 鄢陵 → 许昌.*7 天.*70 金/);
+  assert.match(mapTargetSummary(s,{kind:'scout-target'},target,{scout:draft}),/尉氏 → 鄢陵 → 许昌.*26 天.*70 金/);
   const row=assignmentCandidates(s,{kind:'scout-target',city,officer,draft}).find(n=>n.id===end);
-  assert.deepEqual([row.days,row.gold],[7,70]);
+  assert.deepEqual([row.days,row.gold],[26,70]);
   const picker={...draft};undoScoutRoute(picker);
   assert.equal(picker.target,points.at(-2));assert.deepEqual(draft,original);
  }
@@ -51,7 +51,7 @@ test('ordered scouting stops and a detour to an existing city quote the same tri
 
 test('dispatch deducts the quoted fee once from the actual source city and save/load or daily travel never charges again',()=>{
  const {s,home,target,officer}=fixture(),other=s.cities.find(c=>c.owner===home.owner&&c!==home),gold=home.gold,total=s.gold,otherGold=other.gold;
- assert.equal(dispatchScout(s,home.id,officer.unit.id,target.id),null);const task=scoutAssignment(s,officer.unit.id);assert.equal(task.plannedDays,4);assert.equal(task.paidGold,40);assert.equal(home.gold,gold-40);assert.equal(s.gold,total-40);assert.equal(other.gold,otherGold);
+ assert.equal(dispatchScout(s,home.id,officer.unit.id,target.id),null);const task=scoutAssignment(s,officer.unit.id);assert.equal(task.plannedDays,16);assert.equal(task.paidGold,40);assert.equal(home.gold,gold-40);assert.equal(s.gold,total-40);assert.equal(other.gold,otherGold);
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));for(const state of [s,copy]){advanceScouting(state);advanceScouting(state);assert.equal(state.cities.find(c=>c.id===home.id).gold,gold-40);}
  assert.equal(serializeCampaign(s),serializeCampaign(copy));
 });
@@ -61,12 +61,12 @@ test('scout alerts identify surveyed prefectures and show the observed bandit ga
  const targets=assignmentCandidates(s,{kind:'scout-target',city:home.id,officer:officer.unit.id});
  assert.equal(targets.find(n=>n.name==='鄢陵').kind,'府');
  assert.equal(dispatchScout(s,home.id,officer.unit.id,target.id),null);
- advanceScouting(s);
  const task=scoutAssignment(s,officer.unit.id);
- const prefecture=task.contacts.find(c=>c.name==='鄢陵'),camp=task.contacts.find(c=>c.kind==='bandit');
+ while(task.location===home.id)step(s);
+ const prefecture=task.contacts.find(c=>c.name==='尉氏'),camp=task.contacts.find(c=>c.kind==='bandit');
  const alert=c=>s.campaign.personnelEvents.find(e=>e.id===`scout:${task.id}:${c.key}:intel`).text;
  const detail=c=>scoutingReportMarkup(s,{task:task.id,key:c.key}).body;
- assert.ok(alert(prefecture).includes('鄢陵（府）'));
+ assert.ok(alert(prefecture).includes('尉氏（府）'));
  assert.match(detail(prefecture),/<dt>类型<\/dt><dd>府<\/dd>/);
  const troops=camp.report.data.units.reduce((sum,u)=>sum+u.troops,0);
  assert.ok(alert(camp).includes(`${camp.name}，守兵${troops}人`));

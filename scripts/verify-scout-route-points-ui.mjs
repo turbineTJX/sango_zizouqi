@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 
 const port=4498,out='work/scout-route-points',key='sango-sovereign-v2';
@@ -17,7 +18,7 @@ try{
   const name=touch?'touch':'desktop',viewport=touch?{width:844,height:390}:{width:1440,height:950};
   page=await browser.newPage({viewport,hasTouch:touch,serviceWorkers:'block'});page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(({key,raw})=>{localStorage.setItem(key,raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},{key,raw:serializeCampaign(s)});
+  await addSaveFixture(page,({key,raw},seedSave)=>{seedSave(key,raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},{key,raw:serializeCampaign(s)});
   await page.goto(`http://127.0.0.1:${port}/#strategy`);
   const saved=()=>page.evaluate(async key=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame(key)),key);
   const button=action=>page.locator(`[data-action="${action}"]`);
@@ -33,7 +34,7 @@ try{
   const check=async detour=>{
    assert.equal(await page.locator('#scout-target').getAttribute('data-selected'),target);
    assert.equal(await page.locator('.scout-itinerary').innerText(),detour?'陈留 → 尉氏 → 鄢陵 → 许昌':'陈留 → 尉氏 → 许昌');
-   assert.equal(await page.locator('.scout-route').innerText(),detour?'7 天':'4 天');
+   assert.equal(await page.locator('.scout-route').innerText(),detour?'26 天':'16 天');
    assert.equal(await page.locator('.scout-cost').innerText(),detour?'70 金':'40 金');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   };
@@ -47,13 +48,13 @@ try{
   await button('route-reset').click();await check(false);
   const picker=page.locator('[data-action="map-target-open"][data-kind="scout-target"]');
   await picker.click();await point(y);
-  assert.match(await page.locator('.map-target-screen .command-target-layout>aside').innerText(),/陈留 → 尉氏 → 鄢陵 → 许昌\s+预计用时 7 天 · 费用 70 金/);
+  assert.match(await page.locator('.map-target-screen .command-target-layout>aside').innerText(),/陈留 → 尉氏 → 鄢陵 → 许昌\s+预计用时 26 天 · 费用 70 金/);
   await page.keyboard.press('Escape');await check(false);
   await button('scout-reselect').click();await point(w);await point(y);await point(target);await check(true);
   await picker.click();await button('map-target-confirm').click();await check(true);
   await page.locator('#scout-target').click();
   const row=page.locator(`tr:has([data-assignment-choice="${target}"])`);
-  assert.deepEqual((await row.locator('td').allTextContents()).slice(-2),['7','70']);
+  assert.deepEqual((await row.locator('td').allTextContents()).slice(-2),['26','70']);
   await button('assignment-picker-confirm').click();await check(true);assert.deepEqual(await saved(),before);
   await button('scout-dispatch').click();await button('scout-recall').waitFor();
   const after=await saved();validateCampaign(after);

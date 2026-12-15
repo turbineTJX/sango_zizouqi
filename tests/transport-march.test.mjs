@@ -16,7 +16,7 @@ const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 test('grain handoffs report actual local deliveries once to the owner and preserve the remaining cargo',()=>{
  for(const [observer,space] of [['force-2',420],['force-2',500],['force-2',0],['cao',420]]){
   const s=newCampaign(203,'hanzhong-219',observer),faction='force-2',source=s.cities.find(c=>c.id==='town-31'),target=s.cities.find(c=>c.id==='town-33');
-  const id='person-533',worker='person-123',options={scheduled:true,faction};
+  const id='person-533',worker='person-284',options={scheduled:true,faction};
   assert.equal(prepareDepartureUnits(s,source.id,[id],{},false,{[id]:1000},[],{},options),null);
   const army=fieldFromCity(s,source.id,{ids:[id]});army.location='town-83';army.supply-=space;source.grain+=space;syncResourceTotals(s);
   const cargo={gold:0,grain:500,manpower:0};assert.equal(transferOfficer(s,worker,target.id,{...options,cargo}),null);

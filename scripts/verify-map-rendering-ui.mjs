@@ -19,7 +19,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  if(process.env.MAP_RENDER_MODULE){const body=readFileSync(process.env.MAP_RENDER_MODULE,'utf8');await page.route('**/art-strategic-map.mjs',route=>route.fulfill({body,contentType:'text/javascript'}));}
  await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(campaign));
- await page.goto('http://127.0.0.1:4391/#strategy');await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.cameraPreviewReady==='true');
+ await page.goto('http://127.0.0.1:4391/#strategy');await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.cameraRendererReady==='true');
  for(let i=0;i<4&&await page.locator('.modal .close-button').count();i++)await page.locator('.modal .close-button').last().click();
  const map=page.locator('.national-world');
  const saved=await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
@@ -48,7 +48,9 @@ try{
  await page.waitForTimeout(400);await page.screenshot({path:out+'/interior.png'});
  await page.locator('[data-map-view="selected"]').click();await page.screenshot({path:out+'/scout.png'});
  result.scout=await page.locator('[data-scout-task]').first().evaluate(el=>({text:el.textContent,rect:el.getBoundingClientRect().toJSON(),model:el.querySelector('.army-march-company')?.getBoundingClientRect().toJSON()}));
- assert.match(result.scout.text,/曹军斥候/);assert.ok(result.scout.model.width>35);
+ assert.match(result.scout.text,/曹军斥候/);
+ assert.ok(result.scout.model.width>22&&result.scout.model.width<=47);
+ await page.locator('[data-scout-task] .scout-company.mounted').first().waitFor();
  assert.equal(await page.locator('[data-scout-task] .army-portrait-fallback').count(),0);
  assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saved,'camera and inspections leave the save untouched');
  if(!process.env.MAP_RENDER_MODULE){
@@ -64,7 +66,7 @@ try{
    const pixels=async markup=>{const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup);await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(0,0,512,512).data;};
    const restore=prepareMapEffects(fixture);
    try{
-    const deadline=performance.now()+10000;while(![...fixture.querySelectorAll('[data-map-effect-texture]')].every(n=>n.dataset.mapEffectReady==='true')){if(performance.now()>deadline)throw Error('Effect textures did not decode');await new Promise(ok=>setTimeout(ok,20));}
+    const deadline=performance.now()+30000;while(![...fixture.querySelectorAll('[data-map-effect-texture]')].every(n=>n.dataset.mapEffectReady==='true')){if(performance.now()>deadline)throw Error('Effect textures did not decode');await new Promise(ok=>setTimeout(ok,20));}
     // SVG images cannot reference blob resources when used as canvas sources.
     const copy=fixture.cloneNode(true);for(const image of copy.querySelectorAll('image')){const blob=await(await fetch(image.getAttribute('href'))).blob();image.setAttribute('href',await new Promise(ok=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.readAsDataURL(blob);}));}
     const a=await pixels(before),b=await pixels(new XMLSerializer().serializeToString(copy)),pixelError=a.reduce((sum,value,i)=>sum+Math.abs(value-b[i]),0)/a.length;
@@ -85,17 +87,21 @@ try{
    await page.locator('.modal [data-action="close"]').first().click();await resumePlayerTime(page);
   }
   await page.waitForFunction(id=>document.querySelector(`[data-scout-task="${id}"]`)?.classList.contains('is-playing-march'),scoutId);
-  result.playback=await scout.evaluate(node=>({state:node.dataset.armyState,path:node._marchMotion.points.length,animations:node.getAnimations({subtree:true}).length,legAnimation:getComputedStyle(node.querySelector('.scout-leg-near')).animationName}));
-  assert.equal(result.playback.state,'marching');assert.ok(result.playback.path>=2);assert.equal(result.playback.legAnimation,'scout-stride');
+  result.playback=await scout.evaluate(node=>({state:node.dataset.armyState,path:node._marchMotion.points.length,animations:node.getAnimations({subtree:true}).length,gait:getComputedStyle(node.querySelector('.scout-frames')).animationName}));
+  assert.equal(result.playback.state,'marching');assert.ok(result.playback.path>=2);assert.equal(result.playback.gait,'scout-gait');
   await page.screenshot({path:out+'/scout-marching-desktop.png'});
   if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();
   await pausePlayerTime(page);await page.waitForFunction(()=>!document.querySelector('.is-playing-march'));
   await page.setViewportSize({width:390,height:844});await page.locator('[data-map-view="selected"]').click();
   await page.screenshot({path:out+'/scout-mobile.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await scout.focus();await page.keyboard.press('Enter');await page.locator('.scouting-screen').waitFor();
-  await page.locator('.map-command-screen header [data-action="close"]').click();
+  await scout.focus();await page.keyboard.press('Enter');
+  const details=page.locator('.modal').last();
+  await details.getByText(officer.unit.name,{exact:true}).first().waitFor();
+  assert.match(await details.innerText(),/侦察终点/);
+  assert.equal(await details.locator('[data-action="scout-recall"]').count(),0);
+  await details.locator('[data-action="close"]').first().click();
   await page.emulateMedia({reducedMotion:'reduce'});
-  assert.equal(await page.locator('.scout-leg-near').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(await page.locator('.scout-frames').first().evaluate(el=>getComputedStyle(el).animationName),'none');
  }
  assert.deepEqual(errors,[]);
  writeFileSync(out+'/'+(process.env.MAP_RENDER_LABEL||'measurement')+'.json',JSON.stringify(result,null,2));

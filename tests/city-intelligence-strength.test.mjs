@@ -11,63 +11,65 @@ import {cityIntelligence,cityVisible,intelligenceWorld,updateVision} from '../st
 import {siegeMobilizationFixture} from './helpers/siege-mobilization.mjs';
 import {advanceScouting,dispatchScout,scoutAssignment} from '../scouting.mjs';
 
-const nanpi='town-4', observer='cao';
+const pingyuan='town-5', observer='cao';
 const reload=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
-const resources=(s,id=nanpi)=>campaignInfoDetail(s,'city',id,{finance:false}).sections.find(section=>section.id==='resources').html;
+const resources=(s,id=pingyuan)=>campaignInfoDetail(s,'city',id,{finance:false}).sections.find(section=>section.id==='resources').html;
 function shown(html,label){
   const value=html.match(new RegExp(`<dt>${label}</dt><dd>([\\d,]+)</dd>`));
   assert.ok(value,`missing city resource ${label}`);
   return Number(value[1].replaceAll(',',''));
 }
 
-function nanpiColumn(){
+function pingyuanColumn(){
   const s=newCampaign(293011,'guandu-200',observer);
-  const city=s.cities.find(c=>c.id===nanpi);
-  assert.equal(cityVisible(s,nanpi),false);
-  const three=city.units.filter(u=>u.id!==city.governor&&u.troops>0).slice(0,3);
-  const army=fieldFromCity(s,city.id,{ids:three.map(u=>u.id)});
-  Object.assign(army,{target:'ye',route:findCampaignRoute(s,nanpi,'ye',city.owner),task:'出征',cooldownDay:4});
+  const city=s.cities.find(c=>c.id===pingyuan);
+  assert.equal(cityVisible(s,pingyuan),false);
+  const deployed=city.units.filter(u=>u.id!==city.governor&&u.troops>0).slice(0,1);
+  const army=fieldFromCity(s,city.id,{ids:deployed.map(u=>u.id)});
+  Object.assign(army,{target:'ye',route:findCampaignRoute(s,pingyuan,'ye',city.owner),task:'出征',cooldownDay:4});
   return {s,city,army};
 }
 
 for(const duration of [1,3]){
-  test(`Nanpi's 7,500 stationed plus 7,500 resident troops survive a day of ${duration===1?'expired':'continuing'} scout sight`,()=>{
-    const {s,city,army}=nanpiColumn();
-    observeFixtureCity(s,nanpi,observer,duration);
-    assert.equal(shown(resources(s),'现役兵'),15000);
+  test(`Pingyuan's 2,000 stationed plus 4,000 resident troops survive a day of ${duration===1?'expired':'continuing'} scout sight`,()=>{
+    const {s,city,army}=pingyuanColumn();
+    observeFixtureCity(s,pingyuan,observer,duration);
+    assert.equal(shown(resources(s),'现役兵'),6000);
     diplomaticDay(s);
     assert.equal(s.campaign.day,2);
-    assert.equal(army.location,nanpi);
+    assert.equal(army.location,pingyuan);
     assert.ok(!army.travel);
-    assert.equal(cityMilitary(s,city).troops,15000);
+    // Reinforcements before the final day-one observation count in both reports.
+    const current=cityMilitary(s,city).troops;
+    assert.ok(current>=6000);
     for(const world of [s,reload(s)]){
-      const report=cityIntelligence(world,nanpi);
+      const report=cityIntelligence(world,pingyuan);
       assert.equal(report.visible,duration!==1);
       assert.equal(report.day,duration===1?1:2);
-      assert.equal(shown(resources(world),'现役兵'),15000);
+      assert.equal(shown(resources(world),'现役兵'),current);
     }
     if(duration===1){
-      const oldDetail=campaignInfoDetail(s,'city',nanpi);
+      const oldDetail=campaignInfoDetail(s,'city',pingyuan);
       for(const u of army.units)assert.ok(oldDetail.sections.every(section=>!section.html.includes(u.name)));
       army.units[0].troops=0;
       city.units.find(u=>u.troops>0).troops=10;
       city.wounded+=300;
       updateVision(s);
-      assert.deepEqual(campaignInfoDetail(s,'city',nanpi),oldDetail);
-      assert.deepEqual(campaignInfoDetail(reload(s),'city',nanpi),oldDetail);
+      assert.deepEqual(campaignInfoDetail(s,'city',pingyuan),oldDetail);
+      assert.deepEqual(campaignInfoDetail(reload(s),'city',pingyuan),oldDetail);
     }
   });
 }
 
 test('the final same-day observation tracks army-only changes and excludes troops of absent commanders',()=>{
-  const {s,city,army}=nanpiColumn();
+  const {s,city,army}=pingyuanColumn();
   const away=city.units.find(u=>u.troops>0);
-  away.mission={homeCity:nanpi,faction:city.owner,targetCity:'ye',location:'ye',route:[],progress:0,phase:'work'};
+  away.mission={homeCity:pingyuan,faction:city.owner,targetCity:'ye',location:'ye',route:[],progress:0,phase:'work'};
   city.wounded=420;
-  observeFixtureCity(s,nanpi,observer,1);
+  observeFixtureCity(s,pingyuan,observer,1);
   const live=resources(s);
-  assert.equal(shown(live,'其中主将外出留城兵'),2500);
-  assert.equal(shown(live,'现役兵'),15000);
+  assert.equal(shown(live,'其中主将外出留城兵'),2000);
+  assert.equal(shown(live,'现役兵'),6000);
   army.units[0].troops-=70;
   army.units[0].wounded+=35;
   updateVision(s);
@@ -75,21 +77,21 @@ test('the final same-day observation tracks army-only changes and excludes troop
   s.campaign.day++;
   updateVision(s);
   const hidden=resources(s);
-  assert.equal(cityIntelligence(s,nanpi).day,1);
-  assert.equal(shown(hidden,'现役兵'),15000-2500-70);
+  assert.equal(cityIntelligence(s,pingyuan).day,1);
+  assert.equal(shown(hidden,'现役兵'),6000-2000-70);
   assert.equal(shown(hidden,'伤兵'),420+35);
 });
 
 test('departure along the first road removes a column from the dated city count',()=>{
-  const {s,city,army}=nanpiColumn();
-  observeFixtureCity(s,nanpi,observer,1);
-  army.travel={from:nanpi,to:army.route[0],road:'main',progress:1};
-  assert.equal(army.location,nanpi);
-  assert.equal(cityMilitary(s,city).troops,7500);
+  const {s,city,army}=pingyuanColumn();
+  observeFixtureCity(s,pingyuan,observer,1);
+  army.travel={from:pingyuan,to:army.route[0],road:'main',progress:1};
+  assert.equal(army.location,pingyuan);
+  assert.equal(cityMilitary(s,city).troops,4000);
   updateVision(s);
   s.campaign.day++;
   updateVision(s);
-  assert.equal(shown(resources(s),'现役兵'),7500);
+  assert.equal(shown(resources(s),'现役兵'),4000);
 });
 
 test('a dated siege counts the defending army at its observed battlefield strength',()=>{
@@ -118,19 +120,19 @@ test('a dated siege counts the defending army at its observed battlefield streng
 });
 
 test('dated city reports must contain their observed armies',()=>{
-  const {s}=nanpiColumn();
-  observeFixtureCity(s,nanpi,observer,1);
+  const {s}=pingyuanColumn();
+  observeFixtureCity(s,pingyuan,observer,1);
   diplomaticDay(s);
   const saved=JSON.parse(serializeCampaign(s));
-  delete saved.campaign.vision.factions[observer].cities[nanpi].data.observedArmies;
+  delete saved.campaign.vision.factions[observer].cities[pingyuan].data.observedArmies;
   assert.throws(()=>validateCampaign(saved),/战争迷雾情报/);
 });
 
 test('a passing scout reports resident and stationed troops together on first contact',()=>{
   const s=newCampaign(682791,'guandu-200'),target='town-12';
   const c=s.cities.find(c=>c.id===target);
-  fieldFromCity(s,target,{ids:['person-140']});
-  assert.equal(cityMilitary(s,c).troops,5000);
+  fieldFromCity(s,target,{ids:['person-342']});
+  assert.equal(cityMilitary(s,c).troops,6000);
   assert.equal(dispatchScout(s,'ye','ju',target,{faction:'yuan',scheduled:true}),null);
   const task=scoutAssignment(s,'ju');
   const contact=()=>task.contacts.find(row=>row.key==='city:'+target);
@@ -141,20 +143,20 @@ test('a passing scout reports resident and stationed troops together on first co
   assert.ok(contact());
   const event=s.campaign.personnelEvents.find(e=>e.id===`scout:${task.id}:city:${target}:intel`);
   assert.ok(event);
-  assert.match(event.text,/兵力\s*5,?000\s*人/);
-  assert.equal(reportedCityMilitary(contact().report.data).troops,5000);
+  assert.match(event.text,/兵力\s*6,?000\s*人/);
+  assert.equal(reportedCityMilitary(contact().report.data).troops,6000);
 });
 
 test('a saved garrison observation rejects negative strength and duplicate columns',()=>{
-  const {s}=nanpiColumn();
-  observeFixtureCity(s,nanpi,observer,1);
+  const {s}=pingyuanColumn();
+  observeFixtureCity(s,pingyuan,observer,1);
   const saved=serializeCampaign(s);
   for(const change of [
     rows=>{rows[0].troops=-1;},
     rows=>{rows.push({...rows[0]});}
   ]){
     const copy=JSON.parse(saved);
-    change(copy.campaign.vision.factions[observer].cities[nanpi].data.observedArmies);
+    change(copy.campaign.vision.factions[observer].cities[pingyuan].data.observedArmies);
     assert.throws(()=>validateCampaign(copy),/战争迷雾情报/);
   }
 });

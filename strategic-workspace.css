@@ -462,6 +462,14 @@ body:has(.strategy-map-first){overflow:hidden}
 /* Scouts use a mounted figure and a compact identity, without a fake officer portrait. */
 .strategy-world .scout-map-marker .army-map-name{text-anchor:middle;font-size:11px}
 .strategy-world .scout-map-marker .scout-map-status{fill:#e4d7b9;font:9px sans-serif;text-anchor:middle;stroke:none;letter-spacing:0}
+.scout-company.mounted .scout-horse{display:none}
+.strategy-world .scout-map-marker .army-location-dot{display:none}
+.strategy-world .scout-map-marker .army-location-line{stroke:#51442e;stroke-width:1;opacity:.8}
+.scout-company .scout-frames{width:100%;height:100%;background-size:auto 100%;filter:drop-shadow(0 1px .6px #2f291a80)}
+@media(prefers-reduced-motion:no-preference){
+ .is-playing-march .mounted .scout-frames{animation:scout-gait .64s steps(8) infinite}
+}
+@keyframes scout-gait{from{background-position-x:-34px}to{background-position-x:-306px}}
 .strategy-world .scout-company .scout-horse-body{fill:#997750;stroke:#352f27;stroke-width:1}
 .strategy-world .scout-company .scout-mane,.strategy-world .scout-company .scout-tail{fill:#40382b;stroke:#302b24}
 .strategy-world .scout-company .scout-eye{fill:#191e19;stroke:none}

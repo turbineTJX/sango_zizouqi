@@ -62,6 +62,13 @@ function sightRegionsByCity(s){
  }
  return areas;
 }
+// Road sight reveals the field. A settlement, its occupants and its camp
+// require a visit to that node. Older trail records can end on the incoming leg.
+export function scoutSight(s,proxy,spot=visionPosition(s,proxy)){
+ const {location,travel}=proxy;
+ const siteId=!travel?.progress?location:travel.progress===roadDistance(s,travel.from,travel.to)?travel.to:null;
+ return {...spot,kind:'scout',radius:MOVEMENT_RULES.vision.scout,siteId,object:proxy};
+}
 export function visionSources(s,faction=playerFaction(s)){
  return collectVisionSources(s,faction,null);
 }
@@ -76,11 +83,12 @@ function collectVisionSources(s,faction,areas){
   if(tower?.radius)sources.push({...tower,kind:'watchtower',object:{location:c.id}});
  }
  for(const a of s.armies)if(a.faction===faction&&!a.disbanded&&a.units.some(u=>u.troops>0))sources.push({...visionPosition(s,a),radius:armyVisionRadius(a),kind:'army',object:a});
- for(const t of scoutAssignments(s))if(t.faction===faction&&!t.paused&&t.lastDay>0){const proxy=scoutVisionProxy(s,t);sources.push({...visionPosition(s,proxy),radius:rules.scout,kind:'scout',object:proxy});}
- for(const v of s.campaign.vision?.factions[faction]?.scouted||[])if(v.expiresDay>s.campaign.day)sources.push({...v,radius:rules.scout,kind:'scout',object:{location:v.location,travel:v.travel}});
+ for(const t of scoutAssignments(s))if(t.faction===faction&&!t.paused&&t.lastDay>0){const proxy=scoutVisionProxy(s,t);sources.push(scoutSight(s,proxy));}
+ for(const v of s.campaign.vision?.factions[faction]?.scouted||[])if(v.expiresDay>s.campaign.day)sources.push(scoutSight(s,{location:v.location,travel:v.travel},v));
  scope?.sources.set(faction,sources);return sources;
 }
-function sourceContains(v,p){
+export function sourceContains(v,p){
+ if(v.kind==='scout'&&p.id&&(p.kind||p.units)&&v.siteId!==p.id)return false;
  const dx=p.x-v.x,dy=p.y-v.y;
  if(Math.abs(dx)<=v.radius&&Math.abs(dy)<=v.radius&&Math.hypot(dx,dy)<=v.radius)return true;
  if(v.regions)for(const region of v.regions)if(regionContains(region,p))return true;
@@ -114,7 +122,7 @@ export function updateVision(s){
  for(const [f,record]of Object.entries(vision.factions)){
   record.scouted=record.scouted.filter(v=>v.expiresDay>s.campaign.day);
   const sources=collectVisionSources(s,f,areas),visible=p=>pointVisible(s,p,f,sources);
-  observeBanditCamps(s,f,p=>sources.some(v=>['army','scout'].includes(v.kind)&&Math.hypot(v.x-p.x,v.y-p.y)<=v.radius));
+  observeBanditCamps(s,f,p=>sources.some(v=>['army','scout'].includes(v.kind)&&sourceContains(v,p)));
   for(const c of s.cities){const tower=regionalWatchtower(c);if(tower&&(c.owner===f||visible(tower)))record.towers[c.id]={day:s.campaign.day,data:clone(tower)};
    else if(record.towers?.[c.id]?.data.owner===f)record.towers[c.id]={day:s.campaign.day,data:{...record.towers[c.id].data,owner:c.owner}};
   }
@@ -144,7 +152,7 @@ export function cityIntelligence(s,id,faction=playerFaction(s)){
  const base=s[origin]||s,c=mapNode(base,id),live=cityVisible(base,id,faction),record=base.campaign.vision?.factions[faction]?.cities[id];
  return {visible:live,day:live?base.campaign.day:record?.day??null,owner:live?c?.owner:record?.owner||'neutral',data:live?c:record?.data??null};
 }
-export function intelligenceLabel(s,id){const i=cityIntelligence(s,id);if(i.visible){const base=s[origin]||s,p=mapNode(base,id),until=Math.max(0,...(base.campaign.vision.factions[playerFaction(s)]?.scouted||[]).filter(v=>Math.hypot(v.x-p.x,v.y-p.y)<=MOVEMENT_RULES.vision.scout).map(v=>v.expiresDay));return !directPointVisible(base,p)&&until>base.campaign.day?`当前视野 · 侦察视野剩余 ${until-base.campaign.day} 天`:'当前视野';}return i.day===null?'尚未侦察':`${campaignDate(s,{day:i.day})}情报 · 已失去视野`;}
+export function intelligenceLabel(s,id){const i=cityIntelligence(s,id);if(i.visible){const base=s[origin]||s,p=mapNode(base,id),until=Math.max(0,...visionSources(base,playerFaction(s)).filter(v=>v.kind==='scout'&&v.expiresDay&&sourceContains(v,p)).map(v=>v.expiresDay));return !directPointVisible(base,p)&&until>base.campaign.day?`当前视野 · 侦察视野剩余 ${until-base.campaign.day} 天`:'当前视野';}return i.day===null?'尚未侦察':`${campaignDate(s,{day:i.day})}情报 · 已失去视野`;}
 function observeArmyCasualties(s,a,units){
  const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
  if(!battle)return;

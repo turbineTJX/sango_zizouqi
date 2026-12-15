@@ -1,7 +1,7 @@
 // Authoritative design data. Runtime imports this table.
 export const MOVEMENT_RULES = {
-  "scouting": {"speed":10,"goldPerDay":10,"minimumDays":30,"baseMaximumDays":50,"intellectExtension":50,"randomSpread":20},
-  "vision": {"city":22,"army":20,"armyIntellectPerPoint":0.12,"scout":36,"unknownDefense":6000,"unknownGateHp":15000},
+  "scouting": {"speed":2.5,"daysPerFee":4,"goldPerFee":10,"minimumDays":30,"baseMaximumDays":50,"intellectExtension":50,"randomSpread":20},
+  "vision": {"city":22,"army":20,"armyIntellectPerPoint":0.12,"scout":12,"unknownDefense":6000,"unknownGateHp":15000},
   "distance": {
     "minimum": 30,
     "coordinateScale": 0.5
@@ -22,7 +22,7 @@ export const MOVEMENT_RULES = {
     }
   },
   "army": {
-    "landSpeedFactor": 0.19,
+    "landSpeedFactor": 0.14,
     "speedByTroop": {
       "spear": 7,
       "halberd": 6,
@@ -32,7 +32,7 @@ export const MOVEMENT_RULES = {
       "siege": 4,
       "ram": 4,
       "tower": 4,
-      "ship": 6,
+      "ship": 1.7,
       "qingzhou": 7,
       "baier": 7,
       "rattan": 6,
@@ -41,9 +41,9 @@ export const MOVEMENT_RULES = {
       "whiteHorse": 10.5,
       "longbow": 7,
       "heavyRam": 4,
-      "mengchong": 6,
-      "louShip": 6,
-      "fightingShip": 6
+      "mengchong": 1.7,
+      "louShip": 1.7,
+      "fightingShip": 1.7
     },
     "command": {
       "base": 0.85,

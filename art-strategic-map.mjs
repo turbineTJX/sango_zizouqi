@@ -20,6 +20,7 @@ import {cityBuildingCard,citySceneMarkup,cityCompactMarkup,cityLocationModelMark
 import {TOWN_FRAME} from './town-art.mjs';
 import {mapDetailBlend,overviewSymbolBlend} from './map-detail-level.mjs';
 import {armyMapMarkers,battleMapMarkers,ARMY_CARD} from './strategic-army-markers.mjs';
+import {prepareScoutFigures} from './strategic-scout-model.mjs';
 import {renderRoads,renderMarchRoute,roadPoint,renderSupplyRoute} from './strategic-movement.mjs';
 import {nationalArtMap,nationalTerrain,mapSeasonForDay} from './national-map-view.mjs';
 import {art} from './art-assets.mjs';
@@ -134,6 +135,7 @@ export function attachStrategicMap(root,ui,onFailure){
  const bindings=new AbortController();
  const listen=(node,event,handler,options={})=>node?.addEventListener(event,handler,{...options,signal:bindings.signal});
  const svg=root.querySelector('.strategy-world-art');if(!svg)return;
+ prepareScoutFigures(svg);
  const national=svg.dataset.national==='true';
  const season=svg.querySelector('.ancient-atlas-terrain')?.dataset.season||ui.mapSeason||'summer';
  const deferResources=national&&art.catalogPending;
@@ -398,16 +400,17 @@ export function attachStrategicMap(root,ui,onFailure){
 
   const placed=encounters.map(p=>({x:p.x-56*pixelScale,y:p.y-27*pixelScale,w:112*pixelScale,h:68*pixelScale}));
   for(const encounter of encounters)attr(encounter.glyph,'transform',`scale(${pixelScale})`);
+  for(const p of placedBandits)placed.push({x:(p.x-38)*pixelScale,y:(p.y-31)*pixelScale,w:76*pixelScale,h:57*pixelScale});
   for(const marker of markers){
-   const mx=marker.x,my=marker.y,scale=pixelScale*.95,scout=marker.height===30,cardTop=scout?16:ARMY_CARD.top;
-   const choices=(scout?[16,-85,55,-125]:[ARMY_CARD.top,ARMY_CARD.top-90,28,118,ARMY_CARD.top-180]).flatMap(dy=>(scout?[0,-88,88]:[0,-88,88,-112,112,-176,176]).map(dx=>({dx,dy,x:mx+(dx-39)*scale,y:my+dy*scale,w:ARMY_CARD.width*scale,h:marker.height*scale}))).sort((a,b)=>Math.hypot(a.dx,a.dy-cardTop)-Math.hypot(b.dx,b.dy-cardTop));
+   const mx=marker.x,my=marker.y,scale=pixelScale*.95,scout=marker.node.classList.contains('scout-map-marker'),width=+marker.card.dataset.cardWidth||ARMY_CARD.width,cardTop=scout?10:ARMY_CARD.top;
+   const choices=(scout?[10,-60,-26,42,-94]:[ARMY_CARD.top,ARMY_CARD.top-90,28,118,ARMY_CARD.top-180]).flatMap(dy=>(scout?(dy===-26?[-50,50]:[0,-62,62]):[0,-88,88,-112,112,-176,176]).map(dx=>({dx,dy,x:mx+(dx-width/2)*scale,y:my+dy*scale,w:width*scale,h:marker.height*scale}))).sort((a,b)=>Math.hypot(a.dx,a.dy-cardTop)-Math.hypot(b.dx,b.dy-cardTop));
    const onScreen=r=>r.x>=view.x+4*pixelScale&&r.x+r.w<=view.x+view.width-4*pixelScale&&r.y>=view.y+4*pixelScale&&r.y+r.h<=view.y+view.height-4*pixelScale;
    const clear=r=>onScreen(r)&&![...placed,...uiBlocks].some(p=>overlaps(r,p));
    const choice=choices.find(r=>clear(r)&&![...metroLabels,...labels].some(p=>overlaps(r,p)))||choices.find(clear)||choices.find(onScreen)||choices[0];
    placed.push(choice);
    attr(marker.glyph,'transform',`scale(${scale})`);
-   attr(marker.card,'transform',`translate(${choice.dx-39} ${choice.dy})`);
-   attr(marker.line,'x2',choice.dx);attr(marker.line,'y2',choice.dy+marker.height);
+   attr(marker.card,'transform',`translate(${choice.dx-width/2} ${choice.dy})`);
+   attr(marker.line,'x2',choice.dx);attr(marker.line,'y2',choice.dy+(choice.dy<0?marker.height:0));
   }
   if(commandMap){const target=places.find(p=>p.targetSelected)?.node;if(target?.parentNode&&target.parentNode.lastChild!==target)target.parentNode.append(target);}
   for(const {node,hidden} of metropolises)attr(node,'tabindex',level==='metropolis'&&!hidden?'0':'-1');

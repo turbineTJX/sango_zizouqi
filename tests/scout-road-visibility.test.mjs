@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,armyPosition,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
-import {advanceScouting,dispatchScout,recallScout,scoutAssignment,scoutCandidates} from '../scouting.mjs';
+import {advanceScouting,dispatchScout,recallScout,scoutAssignment,scoutCandidates,scoutRoute,scoutJourney,scoutTargets} from '../scouting.mjs';
+import {finishDomesticDay} from '../domestic.mjs';
+import {CAMPAIGN_TIME} from '../combat-rules.mjs';
+import {marchItinerary,movementPoints,chosenRoad} from '../strategic-movement.mjs';
+import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
+import {banditIntelligence} from '../bandit-state.mjs';
 import {scoutVisionProxy,scoutingPosition} from '../scouting-state.mjs';
 import {mapNode} from '../map-node-data.mjs';
 import {roadDistance,roadCost} from '../road-metrics.mjs';
@@ -9,8 +14,66 @@ import {armyMapMarkers} from '../strategic-army-markers.mjs';
 import {armyVisible,cityVisible,cityIntelligence,intelligenceWorld,updateVision,visionSources} from '../strategic-vision.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 
-const faction='force-2',other='gongsungong',officer='person-557',home='town-31',port='town-75',wuchang='atlas-wuchang',lujiang='town-26',chaisang='town-27';
+const faction='force-2',other='gongsungong',officer='person-3',home='town-31',port='town-75',wuchang='atlas-wuchang',lujiang='town-26',chaisang='town-27';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+test('city journeys leave a planning phase before arrival, including fast marches and water legs',()=>{
+  const s=newCampaign(203,'coalition-190','cao'),turn=CAMPAIGN_TIME.daysPerTurn;
+  const column=(type,stat=80)=>({leader:'u',morale:stat,hunger:0,units:[{id:'u',type,leadership:stat,troops:1000,equipment:{ship:'ship'}}]});
+  const march=type=>marchItinerary(s,'chenliu',scoutRoute(s,'chenliu','xuchang'),column(type)).days;
+  assert.deepEqual(['cavalry','spear','siege'].map(march),[26,39,66]);
+  const forced=TRAIT_DESIGNS.forcedMarch.strategic.speed;
+  const fast=movementPoints(column('cavalry',100))*forced;
+  const fleet=movementPoints({...column('cavalry',100),travel:{terrain:'water'}})*forced;
+  for(const [a,b] of s.roads)if(chosenRoad(s,a,b).terrain==='water')assert.ok(roadCost(s,a,b)>fleet*turn);
+  for(const city of s.cities)for(const end of scoutTargets(s,city.id).filter(n=>n.units)){
+    const route=scoutRoute(s,city.id,end.id);
+    assert.ok(scoutJourney(s,city.id,route).days>turn);
+    assert.ok(marchItinerary(s,city.id,route,fast).days>turn);
+  }
+});
+
+for(const [via,days,fee,gateDay] of [[[],16,40,null],[['junction:atlas-qiao:xuchang'],26,70,null],[['town-44'],53,140,24]]){
+ test(`Chenliu to Xuchang in ${days} days observes only visited sites, including after reload`,()=>{
+  let s=newCampaign(203,'coalition-190','cao');
+  const target='xuchang',gate='town-44',home='chenliu',route=scoutRoute(s,home,target,via);
+  const camp=s.campaign.bandits.camps.find(c=>c.nodeId===gate);
+  assert.deepEqual(scoutJourney(s,home,route),{days,gold:fee});
+  assert.equal(dispatchScout(s,home,'yu',target,{route}),null);
+  for(let day=1;day<=days;day++){
+    const task=scoutAssignment(s,'yu');
+    assert.equal(scoutJourney(s,task.location,task.route,task.progress).days,days-day+1);
+    s.campaign.phase='executing';
+    advanceScouting(s);
+    const contact=id=>task.contacts.find(c=>c.id===id)?.firstDay??null;
+    const reachedGate=gateDay!==null&&day>=gateDay;
+    assert.equal(contact(gate),reachedGate?gateDay:null);
+    assert.equal(cityVisible(s,gate),reachedGate);
+    assert.equal(!!banditIntelligence(s,camp.id,'cao'),reachedGate);
+    assert.equal(contact(target),day===days?days:null);
+    assert.equal(cityIntelligence(s,target).day,day===days?days:null);
+    assert.equal(s.campaign.vision.factions.cao.cities[target].data!==null,day===days);
+    assert.equal(intelligenceWorld(s).cities.find(c=>c.id===target).grain,day===days?mapNode(s,target).grain:null);
+    if(!gateDay)assert.equal(contact('junction:chenliu:xuchang'),day>=6?6:null);
+    if(day===days)break;
+    finishDomesticDay(s);s.campaign.day++;s.turn=Math.ceil(s.campaign.day/10);
+    if(day===10){
+      s.campaign.phase='planning';
+      s=validateCampaign(JSON.parse(serializeCampaign(s)));
+      const stopped=structuredClone(s);
+      assert.equal(recallScout(stopped,'yu'),null);
+      updateVision(stopped);
+      assert.equal(cityIntelligence(stopped,target).day,null);
+      assert.equal(cityVisible(stopped,gate),false);
+    }
+  }
+  assert.equal(scoutAssignment(s,'yu'),undefined);
+  updateVision(s);
+  assert.equal(cityVisible(s,target),true);
+  assert.equal(cityVisible(s,gate),gateDay!==null);
+  if(!gateDay)assert.ok(!s.campaign.personnelEvents.some(e=>e.type==='SCOUT_INTEL'&&e.text.includes('虎牢关')));
+ });
+}
 
 function scoutOnLastLeg(player,progress){
   const s=newCampaign(82341,'hanzhong-219',player);
@@ -28,25 +91,25 @@ function assertPosition(actual,expected){
   assert.ok(actual&&distance(actual,expected)<1e-7,`expected (${expected.x}, ${expected.y}), got (${actual?.x}, ${actual?.y})`);
 }
 
-for(const player of [faction,other])test(`Lujiang lies inside the scout's bend and remains faction-scoped (player ${player})`,()=>{
+for(const player of [faction,other])test(`passing the bend does not reveal off-route Lujiang (player ${player})`,()=>{
   const {s,task}=scoutOnLastLeg(player,18);
   const city=mapNode(s,lujiang),first=armyPosition(s,scoutVisionProxy(s,task));
-  assert.equal(distance(first,city).toFixed(2),'33.08');
+  assert.ok(distance(first,city)>12);
   const fraction=task.progress/roadCost(s,port,wuchang);
   assertPosition(scoutingPosition(s,{location:wuchang,route:[port],progress:roadCost(s,wuchang,port)*(1-fraction)}),first);
   assert.equal(cityVisible(s,lujiang,faction),false);
   advanceScouting(s);
 
   const end=armyPosition(s,scoutVisionProxy(s,task)),sources=visionSources(s,faction);
-  assert.equal(distance(end,city).toFixed(2),'30.63');
+  assert.ok(distance(end,city)>12);
   assertPosition(scoutingPosition(s,task),end);
   assertPosition(sources.find(v=>v.kind==='scout'&&!v.id),end);
   const marker=armyMapMarkers(intelligenceWorld(s,faction),{}).match(new RegExp(`data-scout-task="${task.id}"[^>]*?data-x="([^"]+)" data-y="([^"]+)"`));
   assert.ok(marker);
   assertPosition({x:Number(marker[1]),y:Number(marker[2])},end);
-  assert.equal(task.contacts.find(c=>c.kind==='city'&&c.id===lujiang)?.report.day,task.lastDay);
-  assert.equal(cityIntelligence(s,lujiang,faction).visible,true);
-  assert.equal(intelligenceWorld(s,faction).cities.find(c=>c.id===lujiang).grain,city.grain);
+  assert.ok(!task.contacts.some(c=>c.id===lujiang));
+  assert.equal(cityIntelligence(s,lujiang,faction).day,null);
+  assert.equal(intelligenceWorld(s,faction).cities.find(c=>c.id===lujiang).grain,null);
   assert.equal(cityIntelligence(s,lujiang,other).day,null);
   assert.equal(intelligenceWorld(s,other).cities.find(c=>c.id===lujiang).grain,null);
   assert.ok(!intelligenceWorld(s,other).campaign.scouting.tasks.some(t=>t.id===task.id));
@@ -59,12 +122,12 @@ for(const player of [faction,other])test(`Lujiang lies inside the scout's bend a
   assert.equal(serializeCampaign(restored),saved);
   for(const state of [s,restored]){
     assert.equal(recallScout(state,officer,{faction}),null);
-    assert.equal(cityVisible(state,lujiang,faction),true);
+    assert.equal(cityVisible(state,lujiang,faction),false);
     assert.deepEqual(state.campaign.vision.factions[faction].scouted,original);
     state.campaign.day=original[0].expiresDay;
     updateVision(state);
     assert.equal(cityVisible(state,lujiang,faction),false);
-    assert.equal(cityIntelligence(state,lujiang,faction).day,task.lastDay);
+    assert.equal(cityIntelligence(state,lujiang,faction).day,null);
   }
 });
 
@@ -76,7 +139,7 @@ test('Feng Ji marching from Nanpi to Ji leaves Beiping unseen when only the chor
   assert.equal(dispatchScout(s,start.id,unit.id,end.id),null);
   assert.equal(before-start.gold,60);
   const task=scoutAssignment(s,unit.id);
-  while(s.campaign.day<5){
+  while(s.campaign.day<17){
     advanceScouting(s);
     s.campaign.day++;
     assert.equal(task.contacts.some(c=>c.kind==='city'&&c.id===city.id),false);
@@ -98,7 +161,7 @@ test('loading a pre-fix ward keeps its saved center and original expiry',()=>{
   // The pre-fix calculation put this sample on the straight line between nodes.
   Object.assign(ward,{x:784.1800000000001,y:605.92});
   const original=structuredClone(ward),loaded=validateCampaign(data);
-  assert.ok(cityVisible(loaded,lujiang,faction),'the moving scout already sees Lujiang on load');
+  assert.equal(cityVisible(loaded,lujiang,faction),false);
   assertPosition(visionSources(loaded,faction).find(v=>v.kind==='scout'&&v.id===ward.id),original);
   assert.equal(recallScout(loaded,officer,{faction}),null);
   assert.equal(cityVisible(loaded,lujiang,faction),false);
@@ -108,6 +171,9 @@ test('loading a pre-fix ward keeps its saved center and original expiry',()=>{
 test('moving armies observe and are observed on the same curve in both directions',()=>{
   const s=newCampaign(82341,'hanzhong-219',faction);
   const own=fieldFromCity(s,'town-39',{ids:['person-482']}),enemy=fieldFromCity(s,chaisang);
+  // Controlled contact on the real bend, independent of the nearest town's garrison.
+  const bend=scoutingPosition(s,{location:port,route:[wuchang],progress:28});
+  Object.assign(mapNode(s,lujiang),{x:bend.x,y:bend.y-28});
   const fraction=28/roadCost(s,port,wuchang),length=roadDistance(s,port,wuchang);
   function putOnBend(army,reverse){
     const [from,to]=reverse?[wuchang,port]:[port,wuchang];
@@ -117,7 +183,7 @@ test('moving armies observe and are observed on the same curve in both direction
     putOnBend(own,reverse);
     Object.assign(enemy,{location:lujiang,travel:null});
     const source=visionSources(s,faction).find(v=>v.object?.id===own.id);
-    assertPosition(source,{x:777.7734253103747,y:594.0763478807439});
+    assertPosition(source,bend);
     assert.equal(cityVisible(s,lujiang,faction),true);
     assert.equal(armyVisible(s,enemy,faction),true);
     own.location=lujiang;own.travel=null;

@@ -95,7 +95,7 @@ for(const faction of ['cao','yuan'])test(`${faction} custody reveals current cap
 test('real scouting leaves fixed timed wards which keep live officer information after recall until their last coverage expires',()=>{
  const f=fixture(),{s,home,city,target}=f,actor=scoutCandidates(s,home.id)[0],record=s.campaign.vision.factions.cao;
  assert.equal(dispatchScout(s,home.id,actor.unit.id,city.id),null);assert.equal(record.scouted.length,0);s.campaign.phase='executing';advanceScouting(s);const task=scoutAssignment(s,actor.unit.id),first={...record.scouted[0]};
- for(let i=0;i<40&&scoutAssignment(s,actor.unit.id);i++){
+ for(let i=0;i<task.plannedDays&&scoutAssignment(s,actor.unit.id);i++){
   advanceScouting(s);assert.deepEqual([record.scouted.find(v=>v.id===first.id).x,record.scouted.find(v=>v.id===first.id).y],[first.x,first.y]);
   if(scoutAssignment(s,actor.unit.id)){finishDomesticDay(s);s.campaign.day++;s.turn=Math.floor((s.campaign.day-1)/10)+1;}
  }
@@ -103,7 +103,7 @@ test('real scouting leaves fixed timed wards which keep live officer information
  const wards=JSON.stringify(record.scouted);s.campaign.domestic.loyalty[target.unit.id]=77;
  assert.equal(intelligenceWorld(s).campaign.domestic.loyalty[target.unit.id],77,'left-behind wards keep real-time information');
  assert.equal(JSON.stringify(record.scouted),wards,'reading cannot move or extend wards');
- const until=Math.max(...record.scouted.filter(v=>Math.hypot(v.x-city.x,v.y-city.y)<=36).map(v=>v.expiresDay));
+ const until=Math.max(...record.scouted.filter(v=>Math.hypot(v.x-city.x,v.y-city.y)<1e-6).map(v=>v.expiresDay));
  while(s.campaign.day<until){finishDomesticDay(s);s.campaign.day++;s.turn=Math.floor((s.campaign.day-1)/10)+1;updateVision(s);}
  assert.equal(cityVisible(s,city.id),false);assert.equal(intelligenceWorld(s).campaign.domestic.loyalty[target.unit.id],undefined);
  assert.ok(s.campaign.vision.factions.cao.cities[city.id].data,'existing city reports survive without granting personnel sight');

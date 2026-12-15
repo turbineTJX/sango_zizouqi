@@ -11,6 +11,11 @@ import {scoutCandidates,scoutTargets,scoutRoute} from '../scouting.mjs';
 import {cityVisible,visionSources} from '../strategic-vision.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const s=newCampaign(203,'guandu-200'),city=s.cities.find(c=>c.id==='town-8'),officers=scoutCandidates(s,city.id,'cao',{reassign:true}),officer=scoutCandidates(s,city.id)[0],target=s.cities.find(c=>c.id==='town-5'),via='town-57',out='outputs/scouting-route-ui',port='4235';
+// Isolate an empty source even when regional officers start in Zhongli.
+const empty=s.cities.find(c=>c.id==='atlas-zhongli');
+const reserve=s.cities.find(c=>c.id==='xuchang');
+reserve.units.push(...empty.units.splice(0));
+for(const o of s.campaign.idle)if(o.location===empty.id&&o.faction==='cao')o.location=reserve.id;
 // The renderer detaches distant cities. Use an unseen neighbour outside the
 // legal road network and inspect its public model at settlement zoom.
 const unknown=s.cities.find(c=>c.id==='town-4');

@@ -18,12 +18,15 @@ export function scoutingPosition(s,t){
  return travelPosition(s,scoutVisionProxy(s,t));
 }
 export const scoutStatus=t=>t.paused?'侦察暂停':t.lastDay===0?'斥候待出发':'斥候沿路侦察';
+export function scoutFee(days,daysPerFee=MOVEMENT_RULES.scouting.daysPerFee){
+ return Math.ceil(days/daysPerFee)*MOVEMENT_RULES.scouting.goldPerFee;
+}
 export function scoutJourney(s,from,route,progress=0){
  if(!route?.length)return null;
  const cost=route.reduce((sum,to,i)=>sum+roadCost(s,i?route[i-1]:from,to),0)-progress;
  if(!Number.isFinite(cost)||cost<0)return null;
  const days=Math.ceil(cost/MOVEMENT_RULES.scouting.speed);
- return {days,gold:days*MOVEMENT_RULES.scouting.goldPerDay};
+ return {days,gold:scoutFee(days)};
 }
 
 // Road-distance districts keep connected water/trail networks local as well.

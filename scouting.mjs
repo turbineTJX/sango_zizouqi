@@ -14,13 +14,13 @@ import {personnelEvent} from './officer-fates.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
 import {PROGRESSION} from './progression.mjs';
 import {settleOfficerMerit} from './campaign-merit.mjs';
-import {updateVision,visionPosition,armyObservation,directPointVisible,armyReportLimit,excessArmyReports,validArmyReport,validObservedArmyId,validCityArmyReport} from './strategic-vision.mjs';
+import {scoutSight,sourceContains,updateVision,visionPosition,armyObservation,directPointVisible,armyReportLimit,excessArmyReports,validArmyReport,validObservedArmyId,validCityArmyReport} from './strategic-vision.mjs';
 import {cityReportData,reportedCityMilitary} from './city-military.mjs';
 import {cityPersonnel,residentOfficer} from './city-personnel.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
-import {scoutAssignments,scoutAssignment,scoutOperator,scoutingPosition,scoutVisionProxy,scoutRoute,scoutingNeighborhood,validScoutRoute} from './scouting-state.mjs';
+import {scoutAssignments,scoutAssignment,scoutOperator,scoutVisionProxy,scoutRoute,scoutingNeighborhood,validScoutRoute} from './scouting-state.mjs';
 import {activitySinceDay} from './activity-query-index.mjs';
-import {scoutJourney} from './scouting-state.mjs';
+import {scoutJourney,scoutFee} from './scouting-state.mjs';
 import {addCityGold} from './city-resources.mjs';
 export {scoutAssignments,scoutAssignment,scoutRoute,scoutTargets,scoutJourney} from './scouting-state.mjs';
 const copy=x=>structuredClone(x);
@@ -54,14 +54,15 @@ export function scoutDispatchError(s,cityId,officerId,target,{faction=playerFact
  const trip=scoutJourney(s,cityId,route);
  return mapNode(s,cityId).gold<trip.gold?`本城金不足，侦察需${trip.gold}金`:null;
 }
-function illuminate(s,t,p){
+function illuminate(s,t,{x,y,object:proxy,siteId}){
+ const p={x,y};
  const record=s.campaign.vision.factions[t.faction],radius=MOVEMENT_RULES.vision.scout;
  // Trail sight stays at the actual place where it was established. Nearby
  // samples may share its coverage, but must never drag or renew that ward.
  let spot=record.scouted.find(v=>Math.hypot(v.x-p.x,v.y-p.y)<.000001);
- if(!spot&&t.route.length&&record.scouted.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<=radius/2))return;
+ if(!spot&&!siteId&&record.scouted.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<=radius/2))return;
  if(spot?.seenDay===s.campaign.day)return;
- const duration=randomDuration(s,scoutOperator(s,t).unit.intellect),proxy=scoutVisionProxy(s,t);
+ const duration=randomDuration(s,scoutOperator(s,t).unit.intellect);
  if(!spot){spot={id:record.nextSightId++,...p,...proxy,officerId:t.officerId,seenDay:s.campaign.day,expiresDay:s.campaign.day+duration};record.scouted.push(spot);}
  else Object.assign(spot,{officerId:t.officerId,seenDay:s.campaign.day,expiresDay:Math.max(spot.expiresDay,s.campaign.day+duration)});
 }
@@ -109,9 +110,10 @@ function storeContact(s,t,kind,id,data){
  }
 }
 function scan(s,t){
- const p=scoutingPosition(s,t),radius=MOVEMENT_RULES.vision.scout,near=v=>Math.hypot(p.x-v.x,p.y-v.y)<=radius;
- illuminate(s,t,p);
- for(const c of mapNodes(s))if(near(c)&&c.owner!==t.faction)storeContact(s,t,c.units?'city':'node',c.id,copy(c.units?cityReportData(s,c):c));
+ const sight=scoutSight(s,scoutVisionProxy(s,t)),near=v=>sourceContains(sight,v);
+ illuminate(s,t,sight);
+ const c=sight.siteId&&mapNode(s,sight.siteId);
+ if(c&&c.owner!==t.faction)storeContact(s,t,c.units?'city':'node',c.id,copy(c.units?cityReportData(s,c):c));
  for(const a of s.armies)if(!a.disbanded&&a.faction!==t.faction&&near(visionPosition(s,a)))storeContact(s,t,'army',a.id,armyObservation(s,a));
  observeBanditCamps(s,t.faction,near);
  for(const c of knownBanditCamps(s,t.faction))if(c.clearedDay===null&&near(mapNode(s,c.nodeId)))storeContact(s,t,'bandit',c.id,copy(c));
@@ -120,7 +122,7 @@ function shared_dispatchScout(s,cityId,officerId,target,{faction=playerFaction(s
  const error=scoutDispatchError(s,cityId,officerId,target,{faction,scheduled,route:requestedRoute});if(error)return error;
  const o=residentOfficer(s,officerId),route=requestedRoute?[...requestedRoute]:scoutRoute(s,cityId,target),trip=scoutJourney(s,cityId,route);
  // Zero means the order has not executed yet, including orders made after day 1.
- const t={id:'scout-'+s.campaign.scouting.nextId++,officerId,faction,homeCity:cityId,targetCity:target,location:cityId,route,plannedDays:trip.days,paidGold:trip.gold,progress:0,phase:'outbound',paused:false,lastDay:0,contacts:[]};
+ const t={id:'scout-'+s.campaign.scouting.nextId++,officerId,faction,homeCity:cityId,targetCity:target,location:cityId,route,plannedDays:trip.days,daysPerFee:MOVEMENT_RULES.scouting.daysPerFee,paidGold:trip.gold,progress:0,phase:'outbound',paused:false,lastDay:0,contacts:[]};
  addCityGold(s,mapNode(s,cityId),-trip.gold);
  o.unit.scouting=t.id;s.campaign.scouting.tasks.push(t);
  personnelEvent(s,`scout:${t.id}:out`,'SCOUT_OUT',o.unit,`${o.unit.name}留在${mapNode(s,cityId).name}负责侦察，派出斥候沿路前往${mapNode(s,target).name}，预计${trip.days}天，已付${trip.gold}金。`);
@@ -154,8 +156,12 @@ export function advanceScouting(s){
    const to=t.route[0],a=mapNode(s,t.location),b=mapNode(s,to),cost=roadCost(s,t.location,to);
    const mapLength=roadCurve(a,b)?.length??Math.hypot(a.x-b.x,a.y-b.y);
    const sample=cost*MOVEMENT_RULES.vision.scout/2/Math.max(1,mapLength);
-   const used=Math.min(budget,sample,cost-t.progress);t.progress+=used;budget-=used;scan(s,t);
-   if(t.progress>=cost){t.location=to;t.route.shift();t.progress=0;scan(s,t);}
+   // Subdivide only the observations, not the travel budget or arrival date.
+   const used=Math.min(budget,cost-t.progress),end=t.progress+used;
+   for(t.progress+=sample;t.progress<end;t.progress+=sample)scan(s,t);
+   t.progress=end;budget-=used;
+   if(t.progress>=cost){t.location=to;t.route.shift();t.progress=0;}
+   scan(s,t);
   }
   if(t.route.length)trimArmyContacts(t);
   else{
@@ -175,7 +181,9 @@ export function validateScouting(s){
  for(const t of v.tasks){const o=scoutOperator(s,t);fail(typeof t.id==='string'&&/^scout-\d+$/.test(t.id)&&Number(t.id.slice(6))<v.nextId&&!ids.has(t.id)&&!officers.has(t.officerId)&&Object.hasOwn(FACTIONS,t.faction)&&mapNode(s,t.homeCity)?.units&&mapNode(s,t.targetCity)&&mapNode(s,t.location)&&t.phase==='outbound'&&typeof t.paused==='boolean'&&integer(t.lastDay,0,s.campaign.day)&&Array.isArray(t.route)&&t.route.length<=mapNodes(s).length&&Number.isFinite(t.progress)&&t.progress>=0&&o?.unit.scouting===t.id&&o.faction===t.faction&&o.location===t.homeCity&&!o.destination&&!o.retreating&&!o.unit.mission);
   const nearby=scoutingNeighborhood(s,t.homeCity);fail(nearby.has(t.location)&&scoutRoute(s,t.homeCity,t.targetCity)?.length&&(t.location===t.homeCity||scoutRoute(s,t.homeCity,t.location)?.length));
   ids.add(t.id);officers.add(t.officerId);
-  fail(integer(t.plannedDays,1)&&integer(t.paidGold,1)&&t.paidGold===t.plannedDays*MOVEMENT_RULES.scouting.goldPerDay);
+  // Existing orders were prepaid at the former daily rate. Never bill them again.
+  fail(t.daysPerFee===undefined||t.daysPerFee===MOVEMENT_RULES.scouting.daysPerFee);
+  fail(integer(t.plannedDays,1)&&integer(t.paidGold,1)&&t.paidGold===scoutFee(t.plannedDays,t.daysPerFee??1));
   fail(t.route.length>0&&validScoutRoute(s,t.homeCity,t.targetCity,t.route,t.location)&&t.phase==='outbound'&&t.progress<roadCost(s,t.location,t.route[0]));
   fail(!s.campaign.domestic.assignments.some(a=>a.officerId===t.officerId)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(t.officerId))&&!s.campaign.diplomacy.assignments.some(a=>a.officerId===t.officerId)&&!s.cities.some(c=>c.governor===t.officerId));
   fail(Array.isArray(t.contacts)&&t.contacts.filter(c=>c?.kind==='army').length<=armyReportLimit);const keys=new Set();

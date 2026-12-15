@@ -11,7 +11,7 @@ import {newCampaign,serializeCampaign,beginExecution,advanceCampaignDay,advanceC
 import {roadDistance} from '../strategic-movement.mjs';
 import {assignDomestic,cancelDomestic,ACTIONS,setDomesticAutoApprove,beginDomesticTurn} from '../domestic.mjs';
 import {resolveTalentResignations} from '../talent-lifecycle.mjs';
-import {scoutCandidates,scoutTargets,dispatchScout,advanceScouting} from '../scouting.mjs';
+import {scoutCandidates,scoutTargets,dispatchScout} from '../scouting.mjs';
 import {updateVision} from '../strategic-vision.mjs';
 import {COMMAND_RESOURCE} from '../engine.mjs';
 import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
@@ -110,10 +110,10 @@ async function reviewProposal(s,p,label){
 }
 async function portraitClick(side){const el=page.locator('.battle-unit.side-'+side+' .map-portrait-row').first(),r=await el.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await el.click();}
 function campaignWithScoutReport(){
- const state=newCampaign(203,'guandu-200'),officer=scoutCandidates(state,'xuchang')[0].unit.id;
- assert.equal(dispatchScout(state,'xuchang',officer,'chenliu'),null);
+ const state=newCampaign(203,'coalition-190','cao'),officer=scoutCandidates(state,'chenliu')[0].unit.id;
+ assert.equal(dispatchScout(state,'chenliu',officer,'xuchang'),null);
  assert.equal(beginExecution(state),null);
- advanceCampaignDay(state);
+ for(let i=0;i<10;i++)advanceCampaignDay(state);
  assert.ok(state.campaign.scouting.tasks.find(task=>task.officerId===officer)?.contacts.length);
  validateCampaign(JSON.parse(serializeCampaign(state)));
  return state;
@@ -317,7 +317,10 @@ const groups={
   const after=validateCampaign(await save());
   assert.ok(after.cities.find(c=>c.id==='xuchang').gold<before.cities.find(c=>c.id==='xuchang').gold);
   assert.equal(beginExecution(after),null);
-  for(let i=0;i<9&&after.campaign.openingScoutLesson===true;i++)advanceCampaignDay(after);
+  for(let i=0;i<16&&after.campaign.openingScoutLesson===true;i++){
+   if(after.campaign.phase==='planning')assert.equal(beginExecution(after),null);
+   advanceCampaignDay(after);
+  }
   assert.ok(after.campaign.openingScoutLesson.contacts.length);
   await load(validateCampaign(JSON.parse(serializeCampaign(after))),'同一次许昌至陈留任务完成后的实际沿途记录');
   await click('opening-scout-report');await shot('opening-scout-report','带观察日期的沿途探报');
@@ -566,6 +569,11 @@ const groups={
   await page.setViewportSize({width:844,height:390});await shot('transport-detail-landscape','手机横屏滚动查看随行物资与兵力','[data-info-section="status"] .info-fields > div:last-child');
   await groups.transportCycles();
  },
+ async scoutContacts(){
+  await load(campaignWithScoutReport(),'陈留派往许昌的斥候到达尉氏，下一旬核对沿途报告');
+  await click('scout-open');await page.locator('.scout-contact-list>summary').first().click();
+  await shot('scout-contacts','任务收到的有日期情报');await click('scout-report');await shot('scout-report','侦察报告的观察日期与具体情报');
+ },
  async scouting(){
   const {s,id}=busyFixture(),home='xuchang',target=scoutTargets(s,home)[0];
   assert.ok(target);await load(s,'在办内政人员转任侦察的隔离演示：返回保留原工作，立即执行后才解除');
@@ -576,11 +584,11 @@ const groups={
   assert.equal(await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').count(),0);assert.deepEqual(await save(),before);await shot('player-handoff','侦察与在办事务冲突：返回保留原工作，立即执行才中止');
   await click('campaign-command-return');assert.deepEqual(await save(),before);await click('scout-dispatch');await page.locator('[data-action="campaign-order-choice"][data-choice="now"]').click();
   const after=await save();assert.ok(after.campaign.scouting.tasks.some(t=>t.officerId===id));assert.ok(!after.campaign.domestic.assignments.some(a=>a.officerId===id));assert.equal(after.campaign.scouting.tasks.find(t=>t.officerId===id).lastDay,0);await shot('scout-running','侦察派遣后待出发，实际执行才开始观察');
-  for(let i=0;i<30&&(after.campaign.phase!=='planning'||after.campaign.scouting.tasks.some(t=>t.officerId===id));i++){if(after.campaign.phase==='planning')assert.equal(beginExecution(after),null);for(const battle of activeBattles(after).filter(r=>r.awaiting))chooseEncounter(after,battle.id,false);advanceCampaignDay(after);}
+  for(let i=0;i<60&&(after.campaign.phase!=='planning'||after.campaign.scouting.tasks.some(t=>t.officerId===id));i++){if(after.campaign.phase==='planning')assert.equal(beginExecution(after),null);for(const battle of activeBattles(after).filter(r=>r.awaiting))chooseEncounter(after,battle.id,false);advanceCampaignDay(after);}
   assert.equal(after.campaign.scouting.tasks.some(t=>t.officerId===id),false);await load(after,'已付费的侦察任务沿真实道路执行至抵达，任务结束并释放负责人，保留限时视野');await click('scout-open');await shot('scout-completed','抵达后斥候和任务消失，已留下的视野保留');
   await load(newCampaign(203,'coalition-190'),'群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿');
   await click('scout-open');await chooseAssignment(page,'#scout-city','chenliu');await chooseAssignment(page,'#scout-officer','yu');
-  await page.locator('[data-command-city="xuchang"] .city-size-mark').click();
+  await page.locator('[data-command-city="xuchang"]').press('Enter');
   await shot('scout-detours','选许昌后，比较途经鄢陵或虎牢关的用时与费用');
   await page.locator('[data-action="scout-via"][data-id="junction:atlas-qiao:xuchang"]').click();
   assert.equal(await page.locator('.scout-itinerary').innerText(),'陈留 → 尉氏 → 鄢陵 → 许昌');
@@ -797,7 +805,7 @@ const groups={
   await load();await page.locator('.faction-navigation [data-action="faction-directory"][data-kind="officer"]').click();await shot('talent','人才工作与人员动态');
   const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'xuchang');army.leader='yuanxia';await load(s,'实际军团长持有急行特性的演示');await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="army"]').click();await page.locator('[data-action="map-quick-select"][data-kind="army"]').first().click();await page.locator('.map-selection-card [data-action="map-object-manage"]').click();await shot('army-menu','军团管理与行军方式入口');await click('march-mode-open');await shot('march-mode','行军方式速度代价与确认');
   await groups.transportCycles();
-  await load(campaignWithScoutReport(),'沿真实道路取得侦察情报的演示');await click('scout-open');await page.locator('.scout-contact-list>summary').first().click();await shot('scout-contacts','任务收到的有日期情报');await click('scout-report');await shot('scout-report','侦察报告的观察日期与具体情报');
+  await groups.scoutContacts();
  },
  async defense(){
   const {s,c}=siegeMobilizationFixture({allAI:false});advanceCampaignStep(s);const r=activeBattles(s)[0];
@@ -899,7 +907,12 @@ const groups={
  },
  async bandits(){
   const b=newCampaign(521200,'guandu-200'),camp=b.campaign.bandits.camps.find(c=>c.nodeId==='junction:chenliu:xuchang');
-  assert.equal(dispatchScout(b,'xuchang',scoutCandidates(b,'xuchang')[0].unit.id,camp.nodeId),null);advanceScouting(b);updateVision(b);
+  assert.equal(dispatchScout(b,'xuchang',scoutCandidates(b,'xuchang')[0].unit.id,camp.nodeId),null);
+  assert.equal(beginExecution(b),null);
+  for(let i=0;i<20&&!b.campaign.bandits.observations.cao?.[camp.id];i++){
+   if(b.campaign.phase==='planning')assert.equal(beginExecution(b),null);
+   advanceCampaignDay(b);
+  }
   assert.ok(b.campaign.bandits.observations.cao?.[camp.id]);await load(b,'斥候实际执行后发现贼寨的隔离演示存档');
   await page.locator(`[data-action="bandit-open"][data-camp="${camp.id}"]`).press('Enter');
   await page.locator('.modal-body [data-art-portrait] img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();})));
