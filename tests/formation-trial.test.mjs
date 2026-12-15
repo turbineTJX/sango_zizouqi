@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {hexDistance, insideHexGrid, sideCell} from '../hex-grid.mjs';
-import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, SKILL_MS, ATTACK_MS, VOLLEY_MS, stepTrial, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_OPPONENTS, trialDeployment, trialGround, unassignedTrialTroops} from '../formation-trial.mjs';
+import {advanceTrial, assignTrialTroops, canEnterTrialCell, createTrialBattle, deployTrialUnit, DEPLOY_DEPTH, SKILL_MS, ATTACK_MS, VOLLEY_MS, stepTrial, TRIAL_ARMIES, TRIAL_FIELDS, TRIAL_OPPONENTS, trialDeployment, trialGround, trialMarchFactor, trialMoveSpeed, unassignedTrialTroops} from '../formation-trial.mjs';
 
 const make = (id,side,type,x,y) => ({id,side,type,x,y});
 function finish(b) {
@@ -12,16 +12,83 @@ const matches = (b,actor,kind,target) => b.events.filter(e =>
   e.actor === actor && e.kind === kind && (target === undefined || e.target === target));
 const hits = (b,actor,target) => b.events.filter(e => e.actor === actor && e.target === target && e.amount > 0);
 
-test('simultaneous lethal blows land for both sides in either roster order',() => {
-  const r = [{...make('a',0,'spear',3,3),troops:5},{...make('b',1,'cavalry',4,3),troops:7}];
-  for (const roster of [r,r.toReversed()]) {
-    const b = createTrialBattle(roster);
-    stepTrial(b);
-    assert.equal(b.result,'draw');
-    assert.equal(hits(b,'a','b')[0].amount,7);
-    assert.equal(hits(b,'b','a')[0].amount,5);
-    assert.equal(hits(b,'a','b')[0].timeMs,hits(b,'b','a')[0].timeMs);
+test('simultaneous strikes use surviving strength before either loss, including mutual annihilation',() => {
+  for (const troops of [1,5,7]) {
+    const r = [{...make('a',0,'spear',3,3),troops},{...make('b',1,'cavalry',4,3),troops:7}];
+    for (const roster of [r,r.toReversed()]) {
+      const b = createTrialBattle(roster);
+      stepTrial(b);
+      assert.equal(b.result,troops === 7 ? 'draw' : 1);
+      assert.equal(hits(b,'a','b')[0].amount,troops);
+      assert.equal(hits(b,'b','a')[0].amount,troops);
+      assert.equal(hits(b,'a','b')[0].timeMs,hits(b,'b','a')[0].timeMs);
+    }
   }
+});
+
+test('sweep applies the current headcount limit to each foe, without changing the number of targets',() => {
+  const b = createTrialBattle([make('line',0,'halberd',5,3),make('a',1,'spear',6,3),make('b',1,'spear',6,2)]);
+  b.units[0].hp = 4;
+  stepTrial(b);
+  assert.deepEqual(matches(b,'line','sweep').map(e=>e.amount),[4,4]);
+  assert.equal(hits(b,'a','line')[0].amount+hits(b,'b','line')[0].amount,4);
+});
+
+test('a flank needs a mutual close engagement, a separated attacker and an actual melee hit',() => {
+  const start = (x,y,type='cavalry') => createTrialBattle([
+    make('hold',0,'spear',7,3), make('other',0,type,x,y), make('foe',1,'spear',6,3),
+  ]);
+  const b = start(5,3);
+  b.units[0].hp = 5;
+  stepTrial(b);
+  const hit = hits(b,'other','foe')[0];
+  assert.equal(hit.flankBy,'hold');
+  assert.equal(hit.amount,38);
+  assert.equal(b.units[0].hp,0,'the pin still counts at the instant of its defeat');
+  advanceTrial(b,ATTACK_MS);
+  assert.equal(hits(b,'other','foe')[1].flankBy,undefined);
+  assert.equal(hits(b,'other','foe')[1].amount,25);
+  for (const [x,y,type,expected] of [[7,2,'cavalry',25],[5,3,'archer',9]]) {
+    const control = start(x,y,type);
+    stepTrial(control);
+    const normal = hits(control,'other','foe')[0];
+    assert.equal(normal.flankBy,undefined);
+    assert.equal(normal.amount,expected);
+  }
+  const charge = start(4,3);
+  advanceTrial(charge,1000);
+  const impact = matches(charge,'other','impact','foe')[0];
+  assert.equal(impact.flankBy,'hold');
+  assert.equal(impact.amount,45);
+});
+
+test('marching a larger force costs more progress on the same ground, including a charge',() => {
+  assert.equal(trialMarchFactor(1),1);
+  assert.equal(trialMarchFactor(150),1.375);
+  for (const [troops,ms] of [[100,1000],[150,1400],[200,1750]]) {
+    const rider = {...make('rider',0,'cavalry',4,3),troops};
+    const b = createTrialBattle([rider,make('foe',1,'archer',6,3)]);
+    const speed = trialMoveSpeed(b,b.units[0]);
+    assert.equal(speed,1/trialMarchFactor(troops));
+    advanceTrial(b,ms-50);
+    assert.equal(matches(b,'rider','move').length,0);
+    assert.ok(b.units[0].hp < troops);
+    assert.equal(trialMoveSpeed(b,b.units[0]),speed);
+    stepTrial(b);
+    assert.equal(matches(b,'rider','impact','foe')[0].timeMs,ms);
+  }
+});
+
+test('a shared destination compares fractional progress rather than the size of the column',() => {
+  const b = createTrialBattle([{...make('large',0,'spear',5,3),troops:200},make('small',1,'spear',7,3)]);
+  // Same gap, both ready this tick. The larger unit has more raw credit
+  // while the smaller one is further through its own step.
+  const [large,small] = b.units;
+  large.credit = 11_150_000;
+  small.credit = 6_450_000;
+  stepTrial(b);
+  assert.equal(small.x,6);
+  assert.equal(large.x,5);
 });
 
 test('attacks and movement have independent clocks and elapsed-time chunks do not affect play',() => {
@@ -246,6 +313,55 @@ test('a busy guard holds the first charge, the next rider can strike the bow',()
   assert.equal(matches(b,'guard','intercept','next').length,0);
   const second = matches(b,'next','impact','bow')[0];
   assert.ok(second && hits(b,'guard','first').some(e => e.timeMs >= second.timeMs));
+});
+
+test('one rider can free the same guard for two interceptions or break the centre while the bow falls',() => {
+  for (const uneven of [false,true]) {
+    const initial = trialDeployment('riders');
+    if (uneven) {
+      for (const [slot,count] of [[1,80],[3,80],[0,120],[2,120]]) {
+        assert.ok(assignTrialTroops(initial,'0-'+slot,count));
+      }
+    }
+    const fight = (x,y) => {
+      const roster = structuredClone(initial);
+      assert.ok(deployTrialUnit(roster,'0-4',x,y));
+      return finish(createTrialBattle(roster));
+    };
+    const wing = fight(3,6), rescue = fight(2,2), centre = fight(3,5);
+    const guard = '0-3', bow = '0-2', rider = '0-4';
+    const lostAt = (b,id) => matches(b,id,'rout')[0]?.timeMs;
+    const stops = matches(rescue,guard,'intercept');
+    assert.equal(stops.length,2);
+    const [first,second] = stops;
+    assert.notEqual(first.target,second.target);
+    assert.ok(hits(rescue,rider,first.target)[0].timeMs < first.timeMs);
+    assert.ok(first.timeMs < lostAt(rescue,first.target) && lostAt(rescue,first.target) < second.timeMs);
+    assert.ok(!rescue.events.some(e => e.target === bow && e.amount));
+    assert.equal(matches(wing,guard,'intercept').length,1);
+    assert.ok(lostAt(wing,guard) < lostAt(wing,first.target));
+    assert.ok(lostAt(wing,bow));
+    for (const id of ['1-0','1-1']) {
+      assert.ok(hits(centre,rider,id).length);
+      assert.ok(lostAt(centre,id) < lostAt(centre,bow));
+    }
+    assert.ok(lostAt(centre,bow));
+    assert.equal(centre.result,0);
+    assert.equal(rescue.result,0);
+  }
+});
+
+test('five vs six can create a local two-on-one by moving only the lower rider',() => {
+  const roster = trialDeployment('column','riders');
+  const original = finish(createTrialBattle(roster));
+  assert.ok(deployTrialUnit(roster,'0-4',3,2));
+  const shifted = finish(createTrialBattle(roster));
+  const stop = matches(shifted,'0-3','intercept','1-5')[0];
+  const flank = hits(shifted,'0-4','1-5').find(e => e.flankBy === '0-3');
+  assert.ok(stop && flank && stop.timeMs < flank.timeMs);
+  assert.ok(matches(shifted,'1-5','rout')[0].timeMs < matches(original,'1-5','rout')[0].timeMs);
+  assert.equal(original.result,1);
+  assert.equal(shifted.result,0);
 });
 
 test('ordinary hits do not pull a melee unit from its lane, or cause a bow to kite',() => {

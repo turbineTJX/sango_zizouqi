@@ -77,6 +77,28 @@
 .formation-trial tbody tr:nth-child(odd) {background:var(--ui-quiet)}
 .trial-log {list-style:none; padding:0; margin:10px 0 0; font-size:12px; line-height:1.65}
 .trial-log span {color:var(--ui-accent); margin-right:7px}
+.formation-trial .trial-cell.post {background:color-mix(in srgb,var(--ui-jade) 72%,transparent);color:var(--ui-porcelain);font-size:var(--ui-text-sm)}
+.formation-trial .trial-cell.contact {background:var(--ui-gilding)}
+.formation-trial .trial-piece.pair {font-size:clamp(10px,1.4vw,20px);white-space:nowrap}
+.trial-board:not([data-model-status=fallback]) .trial-piece.has-model.pair {
+  width:clamp(25px,2.25vw,36px);font-size:clamp(10px,1vw,15px)
+}
+.trial-layout>section,.trial-layout>aside {min-width:0}
+.trial-posts>div,.trial-review {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trial-posts [data-trial-question],.trial-posts>div,.trial-review,.trial-log,.formation-trial [data-trial-change] {font-size:var(--ui-text-sm)}
+.trial-posts [data-trial-question]:empty {display:none}
+.trial-posts button[aria-pressed=true] {background:var(--ui-tab-on);box-shadow:var(--ui-tab-edge);color:var(--ui-porcelain)}
+.trial-allocation output {color:var(--ui-accent);font-size:var(--ui-text-sm);flex-basis:100%}
+.trial-allocation output:empty {display:none}
+.trial-review {margin-top:8px}
+.trial-review select {min-width:0;max-width:100%;width:auto;flex:1 1 16em}
+.trial-review input {min-width:0;width:100%;flex:1 1 100%;accent-color:var(--ui-gilding);margin:0;min-height:26px}
+.trial-log:has(button) {max-height:15em;overflow:auto}
+.trial-log button {padding:4px;text-align:left;width:100%;background:var(--ui-quiet);border:none;color:var(--ui-text);font:inherit;min-height:var(--ui-control-height)}
+.trial-log button:hover,.trial-log button:focus-visible {background:var(--ui-control-hover)}
+.formation-trial [data-trial-change],
+.formation-trial [data-active=old] tr>:nth-child(3),
+.formation-trial [data-active=now] tr:has(>:nth-child(3))>:nth-child(2) {color:var(--ui-accent)}
 .trial-rules {border-top:1px solid var(--ui-line-soft); margin-top:18px; padding-top:12px}
 .trial-rules summary {cursor:pointer; font-weight:600}
 @media(max-width:850px) and (orientation:portrait),(max-width:679px) {
@@ -91,7 +113,7 @@
   .trial-heading h1 {font-size:var(--ui-text-base);letter-spacing:0}
   .trial-matchup {gap:4px; margin:0}
   .trial-matchup label {font-size:0}
-  .trial-layout {gap:12px;grid-template-columns:minmax(0,min(calc((100svh - 133px)*2.009),70%)) minmax(218px,1fr)}
+  .trial-layout {gap:12px;grid-template-columns:minmax(0,min(calc((100svh - 190px)*2.009),65%)) minmax(218px,1fr)}
   .trial-layout>section{min-width:0}
   .trial-legend {font-size:12px; margin-bottom:4px}
   .trial-controls,.trial-posts {margin-top:6px;gap:4px}
@@ -103,6 +125,12 @@
   .trial-heading h1 {white-space:nowrap}
   .trial-heading>div {flex-wrap:wrap}
   .trial-controls,.trial-posts {display:inline-flex;vertical-align:top}
+  .trial-posts {display:contents}
+  .trial-posts>div,.trial-posts [data-trial-question] {display:inline-flex;align-items:center;gap:4px;margin-top:6px;vertical-align:middle}
+  .trial-posts [data-trial-question] {display:inline-block;line-height:34px;vertical-align:top;margin-inline-start:6px}
+  .trial-review {margin-top:4px;gap:4px}
+  #app .trial-review select {flex:1 1 0;min-height:34px;padding:2px 3px;font-size:var(--ui-text-sm)}
+  .trial-review input {min-height:20px}
   .trial-posts button {font-size:13px;min-height:34px;padding:4px 8px}
   .formation-trial aside {max-height:calc(100svh - 72px); overflow:auto; border-image:none; border:1px solid var(--ui-bronze)}
   .formation-trial aside section + section {margin-top:6px;padding-top:6px}
@@ -116,12 +144,20 @@
   .trial-heading h1{display:none}
 }
 @media(max-width:540px) and (orientation:portrait) {
-  .trial-heading {margin-bottom:12px; padding-bottom:10px}
-  .trial-board {width:min(100%,32svh); aspect-ratio:0.498; margin:auto}
+  .trial-heading {display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px;padding:6px}
+  .trial-heading>div {display:contents}
+  .trial-heading h1 {font-size:var(--ui-text-title-compact)}
+  .trial-heading .button {grid-area:1/2}
+  .trial-matchup {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:4px;margin:0}
+  .trial-matchup label {display:grid;font-size:var(--ui-text-sm);min-width:0}
+  .trial-matchup select {width:100%;min-width:0;padding:2px}
+  .trial-board {width:min(100%,28svh); aspect-ratio:0.498; margin:auto}
+  .trial-review select {flex-basis:100%}
   .trial-land {inset:50% auto auto 50%;width:200.9%;height:49.8%;transform:translate(-50%,-50%) rotate(-90deg)}
   .trial-board :is(.field-shadows,.art-models){visibility:hidden}
   .formation-trial .trial-cell {left:var(--cy); top:calc(100% - var(--cx)); width:15.72%; height:6.82%;
     clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%)}
   .trial-piece {left:var(--cy); top:calc(100% - var(--cx)); width:10.69%; height:5.32%}
+  .formation-trial .trial-piece.pair,.trial-board:not([data-model-status=fallback]) .trial-piece.has-model.pair {width:12%;font-size:clamp(9px,1.35svh,13px)}
   .trial-controls .button {min-height:40px; padding:6px 12px}
 }

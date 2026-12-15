@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "b4c496d413e6c91bed4538406d544da6751b86778f807fcf81c03ebc6ea61167",
+  "revision": "7a98d1bd29e1c5cb5ad6244319dc7ec193d5b53809ae8f68e682e886d1b246d0",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -775,9 +775,9 @@ self.SANGO_SOURCE_OFFLINE = {
     "famous-officers.mjs": "78ef84e1507583d79cf4372b700b3d3d3aeb6b9b7e2baecabe60c39b97e951f9",
     "finance-view.mjs": "04fda72b91e81ffa30f11b4e47414473e8ffa99cab6b1aa19d8eea43ad36c4b1",
     "formation-behavior.mjs": "9c34fce084dcdc38776abe28fb7bd5274a2b59c44b41afeba17b6677f52dcc9c",
-    "formation-trial-view.mjs": "034a8ecb4ffed1f2522213b225996c2f33b0798032da3d884c7db0e324a5268c",
-    "formation-trial.css": "b1d3c4d81541eb7c75731acf2d8c113f87ee6135f325393a5896f22553295273",
-    "formation-trial.mjs": "6752ab501194d96852f5898007f7b823cc9459aac8111e72c0439a46ec18d907",
+    "formation-trial-view.mjs": "3986578349dee5208c71c458d07c63fe7020c79470644999e99ca576911b7e4c",
+    "formation-trial.css": "2d3c17d7e8fcbc0f22dab26899bbad1bf1b1fb5a20dafa3589aa53bbd4923e61",
+    "formation-trial.mjs": "558c5583f82535c18b902fd2cb972fd3dd2e37458e50e1002129c1af1ad1beb9",
     "game-audio.mjs": "14404f612e8e8b32a50538f815a66845eed493148460399837d6d5c6d18e8036",
     "game-save-validation.mjs": "2d2a03f4e5907d41e3fe0bd1d067e072b29473fc2dfffd43b12607d1de5cd5e8",
     "generated-officers.mjs": "3eba3fcd1ed65be17e589f4a84ae1d881575b11bbd20a277ac5d0f7a36e51082",

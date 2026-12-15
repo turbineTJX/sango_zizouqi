@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 258,
-  "referenceHash": "540eeafedab28b883cc34a209a75822222e9a0cc03fd51d04376fa2fcec65e96",
+  "screenshots": 261,
+  "referenceHash": "2283bf4de8a94fcc2e59ff2434e58e387a415effcad9074d1ad913d936d806c2",
   "items": [
     {
       "id": "action-85",
@@ -30,9 +30,12 @@
       "name": "四兵种布阵试玩",
       "screenshots": [
         "trial-setup",
-        "trial-crossings",
         "trial-contact",
-        "trial-compare"
+        "trial-compare",
+        "trial-riders",
+        "trial-replay",
+        "trial-flank",
+        "trial-crossings"
       ]
     },
     {

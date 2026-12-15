@@ -3056,8 +3056,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-11T10:01:18.104Z",
-    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
+    "capturedAt": "2026-12-15T13:19:33.108Z",
+    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
   },
   "trial-contact": {
     "title": "双戟接战与守枪拦骑",
@@ -3068,8 +3068,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-11T10:01:19.398Z",
-    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
+    "capturedAt": "2026-12-15T13:19:34.510Z",
+    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
   },
   "trial-compare": {
     "title": "枪兵前置后的同敌阵对照",
@@ -3080,8 +3080,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-11T10:01:21.537Z",
-    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
+    "capturedAt": "2026-12-15T13:19:36.781Z",
+    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
   },
   "trial-crossings": {
     "title": "双弓混编在南北双桥面对四队枪戟",
@@ -3092,8 +3092,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-11T10:01:23.984Z",
-    "sourceHash": "418a1bbff86e89862cab93ae69ec2e680c0e0f385a0441a22ab23573e3ff0645"
+    "capturedAt": "2026-12-15T13:19:39.986Z",
+    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
   },
   "deployment-drop": {
     "title": "拖动松手立即换位，羁绊栏保持显示",
@@ -3358,5 +3358,41 @@
     },
     "capturedAt": "2026-12-15T12:54:23.988Z",
     "sourceHash": "3d4f32bd619c5cee3ae7255e1ec0cb8303909a7746cc2d4fef97bb11bee267d8"
+  },
+  "trial-riders": {
+    "title": "青骑可从下翼绕后、在弓前接应或向中路强攻",
+    "file": "images/player-actions/trial-riders.webp",
+    "group": "formationTrial",
+    "sample": "开阔平原，双方各队 100 人。青军双戟混编对赤军双骑，青枪留在弓旁，只换青骑站位。",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "capturedAt": "2026-12-15T13:19:45.281Z",
+    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+  },
+  "trial-replay": {
+    "title": "回看守枪再次拦骑，核对本次与上次的同刻战况",
+    "file": "images/player-actions/trial-replay.webp",
+    "group": "formationTrial",
+    "sample": "开阔平原，双方各队 100 人。青军双戟混编对赤军双骑，青枪留在弓旁，只换青骑站位。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T13:19:48.888Z",
+    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
+  },
+  "trial-flank": {
+    "title": "五队对六队，青枪正面牵制，青骑从另一面夹击",
+    "file": "images/player-actions/trial-flank.webp",
+    "group": "formationTrial",
+    "sample": "开阔平原，青军双骑混编 500 人对赤军混编六队 600 人。青军下翼骑兵改到第 4 列第 3 路。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T13:19:51.195Z",
+    "sourceHash": "16d2df56f7bb741dd5184d557537e58666f467020b8cb25ff39c8b8c3a6017bb"
   }
 }

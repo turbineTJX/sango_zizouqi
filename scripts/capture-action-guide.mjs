@@ -273,6 +273,30 @@ const groups={
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await click('lobby');await click('formation-trial');
   assert.equal(await status.innerText(),'布阵中');
+  sample='开阔平原，双方各队 100 人。青军双戟混编对赤军双骑，青枪留在弓旁，只换青骑站位。';
+  await opponent.selectOption('riders');
+  await shot('trial-riders','青骑可从下翼绕后、在弓前接应或向中路强攻');
+  await page.setViewportSize({width:1440,height:900});
+  await pauseAt(1);await finish();
+  await control('retry').click();await control('rider').nth(1).click();
+  await pauseAt(1);await finish();
+  const moment=page.locator('[data-trial-moment]');
+  const jump=async needle=>{
+   const option=moment.locator('option').filter({hasText:needle}).first();
+   await moment.selectOption({value:await option.getAttribute('value')});
+  };
+  await jump('截住赤后骑');
+  const time=page.locator('[data-trial-time]'),second=await time.inputValue();
+  await shot('trial-replay','回看守枪再次拦骑，核对本次与上次的同刻战况');
+  await control('compare').click();assert.equal(await time.inputValue(),second);
+  await control('return').click();await control('retry').click();
+  sample='开阔平原，青军双骑混编 500 人对赤军混编六队 600 人。青军下翼骑兵改到第 4 列第 3 路。';
+  await army.selectOption('riders');await opponent.selectOption('column');
+  await page.locator('[data-unit="0-4"]').click();await cell(3,2).click();
+  await pauseAt(1);await finish();
+  await jump('青枪牵制');
+  assert.equal(await page.locator('.trial-cell.contact').count(),3);
+  await shot('trial-flank','五队对六队，青枪正面牵制，青骑从另一面夹击');
  },
  async lessons(){
   await load(null,'从历史战役目录进入合肥，以默认阵容和真实结算守城',false,false,true);

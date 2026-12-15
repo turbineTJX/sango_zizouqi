@@ -9,6 +9,13 @@ export const ATTACK_MS = 650;
 export const VOLLEY_MS = 650;
 export const SKILL_MS = 2600;
 const STEP_COST = 10000 * 650;
+export const TRIAL_MARCH_BASE = 100;
+export const TRIAL_MARCH_DELAY = 0.75;
+export const trialMarchFactor = troops =>
+  1 + Math.max(0,troops-TRIAL_MARCH_BASE)*TRIAL_MARCH_DELAY/TRIAL_MARCH_BASE;
+// Keep terrain credit integral. A larger formation needs more credit for a
+// whole step, including the middle hex of a charge. Losses don't resize it.
+const stepCost = u => Math.round(STEP_COST*trialMarchFactor(u.troops));
 export const TROOPS = {
   halberd: {label:'戟', skill:'横扫', speed:50, range:1, attack:11, skillDamage:16},
   spear: {label:'枪', skill:'拒马', speed:50, range:1, attack:10, skillDamage:28},
@@ -148,7 +155,7 @@ function routes(b,u) {
 }
 
 function move(u,to) {
-  if (to && u.credit >= STEP_COST) return {kind:'move',to};
+  if (to && u.credit >= stepCost(u)) return {kind:'move',to};
 }
 
 function actAgainst(b,u,v,near) {
@@ -163,7 +170,7 @@ function actAgainst(b,u,v,near) {
 }
 
 function charge(b,u,v) {
-  if (u.type !== 'cavalry' || b.timeMs < u.ready || b.timeMs < u.attackAt || u.credit < STEP_COST || hexDistance(u,v) !== 2) return;
+  if (u.type !== 'cavalry' || b.timeMs < u.ready || b.timeMs < u.attackAt || u.credit < stepCost(u) || hexDistance(u,v) !== 2) return;
   const middle = hexNeighbors(u).map(([x,y]) => ({x,y})).find(p => sameCell(hexBeyond(u,p),v));
   if (!middle || !canEnterTrialCell(b.field,middle.x,middle.y,b.rotated) ||
       b.units.some(e => alive(e) && sameCell(e,middle))) return;
@@ -235,7 +242,7 @@ function movementGain(b,u) {
   return TROOPS[u.type].speed * Math.round(100*groundMoveFactor(ground,u.type));
 }
 
-export const trialMoveSpeed = (b,u) => movementGain(b,u)*1000/STEP_COST;
+export const trialMoveSpeed = (b,u) => movementGain(b,u)*1000/stepCost(u);
 
 function chooseAction(b,u) {
   const stats = TROOPS[u.type], foes = enemies(b,u);
@@ -262,7 +269,7 @@ function chooseAction(b,u) {
     if (u.type === 'halberd') near.sort((a,c) => Math.abs(a.y-u.home.y)-Math.abs(c.y-u.home.y) || nearest(u,a,c));
     return actAgainst(b,u,near[0],near);
   }
-  if (u.credit < STEP_COST && !(u.role === 'wing' && near.length)) return;
+  if (u.credit < stepCost(u) && !(u.role === 'wing' && near.length)) return;
   const paths = routes(b,u);
   if (u.role === 'guard') return escort(b,u,living(b,u.partner),paths);
   if (u.role === 'wing') return advanceWing(b,u,foes,paths,near);
@@ -290,7 +297,7 @@ function resolveMoves(b,plans) {
     // tie geometrically in the hex's frame, independent of faction and roster.
     const to = group[0].action.to;
     const frame = to.x < HEX_GRID.cols/2 ? 0 : 1;
-    group.sort((a,c) => c.unit.credit-a.unit.credit || Math.abs(a.unit.y-to.y)-Math.abs(c.unit.y-to.y) ||
+    group.sort((a,c) => c.unit.credit/stepCost(c.unit)-a.unit.credit/stepCost(a.unit) || Math.abs(a.unit.y-to.y)-Math.abs(c.unit.y-to.y) ||
       compareSideCells(a.unit,c.unit,frame));
     const {unit,action} = group[0];
     if (action.kind === 'charge') {
@@ -300,7 +307,7 @@ function resolveMoves(b,plans) {
       unit.target = action.target.id;
     }
     Object.assign(unit,cell(action.to));
-    unit.credit -= STEP_COST;
+    unit.credit -= stepCost(unit);
     record(b,'move',unit,cell(unit));
     moved.add(unit);
   }
@@ -330,11 +337,24 @@ function interceptArrivals(b,moved) {
   }
 }
 
+// Check the same post-move, pre-loss contacts for every blow. The defender
+// has only one current opponent; a second unit on the same face cannot flank.
+function pinningAlly(b,unit,target) {
+  if (unit.type === 'archer' || target.type === 'archer' || target.target === unit.id || !adjacent(unit,target)) return;
+  const ally = living(b,target.target);
+  if (ally && ally.side === unit.side && ally.type !== 'archer' && ally.target === target.id &&
+      adjacent(ally,target) && !adjacent(ally,unit)) return ally;
+}
+
 function resolveAttacks(b,plans,moved) {
   const incoming = new Map(), braced = new Set();
   function queueHit(unit,target,kind,amount) {
+    const pin = (kind === 'hit' || kind === 'impact') && pinningAlly(b,unit,target);
+    if (pin) amount = Math.round(amount*1.5);
+    // One soldier can inflict at most one loss per opponent on this strike.
+    amount = Math.min(amount,unit.hp);
     if (!incoming.has(target)) incoming.set(target,[]);
-    incoming.get(target).push({unit,kind,amount});
+    incoming.get(target).push({unit,kind,amount,pin});
   }
   for (const {unit,action} of plans) {
     if (!action) continue;
@@ -386,7 +406,11 @@ function resolveAttacks(b,plans,moved) {
       hits.sort((a,c) => c.fraction-a.fraction || compareSideCells(a.unit,c.unit,1-v.side));
       for (let i=0; i<remainder; i++) hits[i].amount++;
     }
-    for (const h of hits) record(b,h.kind,h.unit,{target:v.id,amount:h.amount});
+    for (const h of hits) {
+      const details = {target:v.id,amount:h.amount};
+      if (h.pin && h.amount) details.flankBy = h.pin.id;
+      record(b,h.kind,h.unit,details);
+    }
     v.hp -= loss;
   }
   for (const v of incoming.keys()) if (!alive(v)) record(b,'rout',v);
@@ -400,7 +424,7 @@ export function stepTrial(b) {
   // see the pre-resolution board, including when several clocks expire together.
   const plans = live.map(unit => {
     const gain = movementGain(b,unit)*SIMULATION_MS;
-    const draft = {...unit,credit:Math.min(STEP_COST+gain-1,unit.credit+gain)};
+    const draft = {...unit,credit:Math.min(stepCost(unit)+gain-1,unit.credit+gain)};
     return {unit,draft,action:chooseAction(b,draft)};
   });
   for (const {unit,draft} of plans) Object.assign(unit,draft);
