@@ -6,7 +6,8 @@ import {newCampaign,beginExecution,advanceCampaignDay,chooseEncounter,validateCa
 import {assignDiplomat,dismissDiplomat,setDiplomaticGoal,diplomaticOfficerCandidates,diplomaticCandidates,approveDiplomaticProposal,decideDiplomaticProposal,lordCity,evaluateDiplomaticProposal} from '../diplomacy.mjs';
 import {factionsHostile} from '../diplomacy-relations.mjs';
 import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
-import {cityStaffStatus} from '../domestic-feedback.mjs';
+import {cityStaffStatus,pendingDomesticAlerts} from '../domestic-feedback.mjs';
+import {strategicHUD} from '../strategic-hud.mjs';
 import {diplomacyMarkup,diplomaticPlanPreview} from '../diplomacy-view.mjs';
 
 const fresh=()=>{const s=newCampaign(281,'guandu-200');fundCities(s,9000);for(const pair of Object.keys(s.campaign.diplomacy.wars))if(pair.split(':').includes('cao'))s.campaign.diplomacy.relations[pair]=90;return s;};
@@ -125,9 +126,12 @@ test('AI uses real candidates and ruler valuation, never supplies player approva
  // an artificial grain sink that can create it in an otherwise stocked city.
  lordCity(s,'cao').grain=2000;s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));
  nextDay(s);assert.ok(s.campaign.diplomacy.assignments.some(a=>a.faction!=='cao'));waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.factions.includes('cao')),100);const p=s.campaign.diplomacy.proposals.find(p=>p.status==='pending'&&p.factions.includes('cao'));assert.equal(p.approvals.cao,undefined);const f=p.factions.find(f=>f!=='cao'),bad=structuredClone(p);bad.clauses=[{id:1,kind:'gold',from:f,to:'cao',amount:50000}];assert.equal(evaluateDiplomaticProposal(s,bad,f).approve,false);const approval=new RegExp(`data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}"`);
- assert.match(diplomacyMarkup(s),approval);
- if(s.campaign.phase!=='planning')assert.match(approveDiplomaticProposal(s,p.id,p.version),/旬初筹划/);
+ if(s.campaign.phase!=='planning'){
+  assert.doesNotMatch(diplomacyMarkup(s),approval);
+  assert.match(approveDiplomaticProposal(s,p.id,p.version),/旬初筹划/);
+ }
  waitFor(s,()=>s.campaign.phase==='planning');
+ assert.match(diplomacyMarkup(s),approval);
  assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);
  assert.equal(p.status,'pending');
  const before=serializeCampaign(s),waiting=diplomacyMarkup(s);
@@ -139,6 +143,43 @@ test('AI uses real candidates and ruler valuation, never supplies player approva
  assert.equal(p.approvals.cao,undefined);
  assert.ok(['negotiating','outbound'].includes(p.status));
 });
+test('foreign gifts need no player appointment and prompt only for the live version at planning',()=>{
+ const s=newCampaign(281,'coalition-190','cao');
+ const incoming=state=>state.campaign.diplomacy.proposals.filter(p=>p.factions[1]==='cao'&&p.status==='pending'&&p.clauses[0].gift);
+ waitFor(s,()=>incoming(s).length>=2,10);
+ const offer=incoming(s)[0],report=n=>n.category==='diplomacy'&&n.phase==='pending'&&n.result.proposalId===offer.id;
+ assert.equal(s.campaign.phase,'executing');
+ assert.ok(pendingActivityReports(s).some(report));
+ assert.ok(!pendingDomesticAlerts(s).some(report));
+ assert.match(strategicHUD(s,{}),/data-action="diplomacy-preview"/);
+ const before=serializeCampaign(s),preview=diplomacyMarkup(s);
+ assert.match(preview,/向我方赠礼/);
+ assert.match(preview,/190年1月11日/);
+ assert.doesNotMatch(preview,/data-action="diplomacy-(approve|renegotiate|reject)"/);
+ assert.equal(serializeCampaign(s),before);
+ acknowledgeActivityReports(s,pendingDomesticAlerts(s).map(n=>n.id));
+ const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
+ waitFor(restored,()=>restored.campaign.phase==='planning');
+ const d=restored.campaign.diplomacy,p=incoming(restored).find(p=>p.id===offer.id);
+ assert.equal(d.assignments.filter(a=>a.faction==='cao').length,0);
+ assert.equal(d.policies.cao.fees,0);
+ assert.deepEqual(p.approvals,{});
+ assert.equal(p.expiresDay,offer.expiresDay);
+ assert.equal(pendingDomesticAlerts(restored).filter(report).length,1);
+ const other=incoming(restored).find(item=>item!==p);
+ const node=pendingDomesticAlerts(restored).find(report);
+ node.result.version++;
+ assert.ok(!pendingDomesticAlerts(restored).some(report));
+ node.result.version--;
+ assert.equal(approveDiplomaticProposal(restored,p.id,p.version),null);
+ assert.ok(!pendingDomesticAlerts(restored).some(report));
+ assert.equal(p.approvals.cao.controller,'player');
+ assert.equal(decideDiplomaticProposal(restored,other.id,'renegotiate'),null);
+ assert.equal(other.status,'negotiating');
+ assert.equal(d.assignments.filter(a=>a.faction==='cao').length,0);
+ validateCampaign(JSON.parse(serializeCampaign(restored)));
+});
+
 test('ruler move or exhausted inventory stops signing an already approved version',()=>{
  const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.phase==='planning'&&s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id);assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.equal(approveDiplomaticProposal(s,p.id,p.version,{faction:p.factions.find(f=>f!=='cao'),automatic:true}),null);fundCities(s,500);nextDay(s);assert.equal(p.status,'cancelled');assert.equal(s.campaign.diplomacy.contracts.some(c=>c.id===p.id),false);assert.match(p.failure||s.campaign.activity.nodes.findLast(n=>n.result.proposalId===p.id&&n.phase==='failed').text,/不足/);
 });

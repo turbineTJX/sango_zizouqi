@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {fundCities} from './resource-fixtures.mjs';
-import {proposeDiplomatic,untilDiplomatic} from './helpers/diplomacy-campaign.mjs';
+import {stationDiplomaticRuler,proposeDiplomatic,untilDiplomatic} from './helpers/diplomacy-campaign.mjs';
 import {decideDiplomaticProposal,lordCity,diplomaticApprovalError} from '../diplomacy.mjs';
 import {factionLord,servingPeople} from '../talent-core.mjs';
 
 test('a recipient renegotiates at its current seat through actual envoy travel, without paying or teleporting',()=>{
- const s=newCampaign(281,'guandu-200');fundCities(s,9000);
+ const s=newCampaign(281,'guandu-200');fundCities(s,9000);stationDiplomaticRuler(s,'sunce');
  const {p,o}=proposeDiplomatic(s);
  untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
  // Mechanism fixture: the pending offer and waiting envoy retain an older seat.

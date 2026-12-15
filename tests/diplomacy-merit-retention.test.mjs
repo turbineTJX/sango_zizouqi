@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
-import {proposeDiplomatic,approveAndSign,diplomaticDay} from './helpers/diplomacy-campaign.mjs';
+import {stationDiplomaticRuler,proposeDiplomatic,approveAndSign,diplomaticDay} from './helpers/diplomacy-campaign.mjs';
 import {compactActivityState} from '../activity-retention.mjs';
 import {totalMerit} from '../progression.mjs';
 import {servingPeople} from '../talent-core.mjs';
@@ -9,7 +9,7 @@ import {validateDiplomacy,lordCity} from '../diplomacy.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 
 function signedPeace(){
- const s=newCampaign(281,'guandu-200');
+ const s=newCampaign(281,'guandu-200');stationDiplomaticRuler(s,'sunce');
  const {p}=proposeDiplomatic(s);approveAndSign(s,p);diplomaticDay(s);
  return {s,p};
 }
@@ -37,7 +37,7 @@ test('diplomatic contract merit survives actual activity compaction and determin
 });
 
 test('effective merit is kept while deferred payment earns fulfilled merit later exactly once',()=>{
- const s=newCampaign(281,'guandu-200');fundCities(s,9000);lordCity(s,'sunce').gold=50000;
+ const s=newCampaign(281,'guandu-200');fundCities(s,9000);stationDiplomaticRuler(s,'sunce');lordCity(s,'sunce').gold=50000;
  const {p}=proposeDiplomatic(s,{goal:'funding',direction:'commerce',clauses:[
   {kind:'gold',from:'sunce',to:'cao',amount:500},
   {kind:'gold',from:'cao',to:'sunce',amount:550,deferred:true,dueOffset:30},

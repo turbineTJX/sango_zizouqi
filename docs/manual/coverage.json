@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 251,
-  "referenceHash": "12af0f671f143d15d2f3110114a2f2d6faa7d25edf8a2502935d2d3d14d61b80",
+  "screenshots": 253,
+  "referenceHash": "a86a6b2ee0dd5f84e3e70d6d832ceee6c4a9dfe64fa4c7629ea760beda30d6a1",
   "items": [
     {
       "id": "action-85",
@@ -618,6 +618,7 @@
       "id": "action-53",
       "name": "批准外交方案",
       "screenshots": [
+        "diplomacy-visitors",
         "diplomacy-proposal",
         "diplomacy-terms",
         "diplomacy-approved"
@@ -627,7 +628,9 @@
       "id": "action-54",
       "name": "交涉或否决方案",
       "screenshots": [
-        "diplomacy-proposal"
+        "diplomacy-visitors",
+        "diplomacy-proposal",
+        "diplomacy-waiting"
       ]
     },
     {

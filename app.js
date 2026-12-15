@@ -2779,7 +2779,16 @@ function handleCampaignAction(action,el){
   if(action==='map-panel-toggle'){ui.mapObject=null;ui.mapPanelOpen=!ui.mapPanelOpen;ui.mapDirectoryOpen=false;renderMapUI();return true;}
   if(action==='map-directory-toggle'){ui.mapObject=null;ui.mapDirectoryOpen=!ui.mapDirectoryOpen;renderMapUI();return true;}
   if(action==='campaign-tab'){ui.strategyTab=el.dataset.tab;renderMapUI();return true;}
-  if(action==='faction-domestic'||action==='faction-diplomacy'||action==='diplomacy-review'){ui.diplomacyDetails=null;ui.diplomacyReviewId=action==='diplomacy-review'?Number(el.dataset.proposal):null;if(action==='diplomacy-review'){ui.diplomacyReportReturn=ui.modal==='domestic-alerts';ui.paused=true;}ui.affairsTab=action==='faction-domestic'?'domestic':'diplomacy';openModal('campaign-affairs');if(el.dataset.proposal)document.querySelector(`[data-diplomatic-proposal="${Number(el.dataset.proposal)}"]`)?.scrollIntoView({block:'center'});return true;}
+  if(['faction-domestic','faction-diplomacy','diplomacy-preview','diplomacy-review'].includes(action)){
+   ui.diplomacyDetails=null;
+   ui.diplomacyReviewId=action==='diplomacy-review'?Number(el.dataset.proposal):null;
+   ui.diplomacyReportReturn=action==='diplomacy-review'?ui.modal:null;
+   if(action==='diplomacy-review')ui.paused=true;
+   ui.affairsTab=action==='faction-domestic'?'domestic':'diplomacy';
+   openModal('campaign-affairs');
+   if(ui.diplomacyReviewId)document.querySelector('.diplomatic-pending')?.scrollIntoView({block:'start'});
+   return true;
+  }
   if(el.closest?.('.diplomacy-panel')&&action.startsWith('diplomacy-'))captureDiplomacyForm();
   if(action==='diplomacy-goal'){const error=setDiplomaticGoal(state,document.querySelector('#diplomacy-goal').value,document.querySelector('#diplomacy-target').value||null);if(error)toast(error,'error');else{toast('外交目标已保存');saveCurrent();}renderModal();return true;}
   if(action==='diplomacy-budget'){const values=Object.fromEntries(['feeBudget','goldReserve','grainReserve','manpowerReserve'].map(k=>[k,Number(document.querySelector('#diplomacy-'+k).value)])),error=setDiplomaticBudget(state,values);if(error)toast(error,'error');saveCurrent();renderModal();return true;}
@@ -2792,7 +2801,13 @@ function handleCampaignAction(action,el){
   }
   if(action==='diplomacy-dismiss'){const error=dismissDiplomat(state,el.dataset.officer);if(error)toast(error,'error');save();if(ui.modal)renderModal();else render();return true;}
   if(action==='diplomacy-cancel-order'){const error=cancelDiplomaticOrder(state,Number(el.dataset.order));if(error)toast(error,'error');save();renderModal();return true;}
-  if(['diplomacy-approve','diplomacy-renegotiate','diplomacy-reject'].includes(action)){const id=Number(el.dataset.proposal),error=action==='diplomacy-approve'?approveDiplomaticProposal(state,id,Number(el.dataset.version)):decideDiplomaticProposal(state,id,action==='diplomacy-renegotiate'?'renegotiate':'reject');if(error)toast(error,'error');else toast(action==='diplomacy-approve'?'已批准，后台将复核并履行':'已交执行武将处理');save();render();return true;}
+  if(['diplomacy-approve','diplomacy-renegotiate','diplomacy-reject'].includes(action)){
+   const id=Number(el.dataset.proposal);
+   const error=action==='diplomacy-approve'?approveDiplomaticProposal(state,id,Number(el.dataset.version)):decideDiplomaticProposal(state,id,action==='diplomacy-renegotiate'?'renegotiate':'reject');
+   if(error){toast(error,'error');return true;}
+   toast(action==='diplomacy-approve'?'我方已批准，双方同意后复核签署':action==='diplomacy-renegotiate'?'已要求重新交涉':'已否决提议');
+   save();render();return true;
+  }
   if(action==='domestic-proposals'){ui.domesticProposalDeferred=false;showDomesticReview('domestic-proposals');openModal('domestic-proposals');return true;}
   if(action==='domestic-keep'){
    const error=keepCityAppointment(state,el.dataset.officer);

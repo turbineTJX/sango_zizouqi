@@ -13,6 +13,7 @@ import {reportArtScene} from './officer-art-scenes.mjs';
 import {townSprite} from './town-art.mjs';
 import {metricIcon} from './map-metrics.mjs';
 import {DIPLOMACY_ACTIONS} from './data/design/diplomacy-rules.mjs';
+import {canReviewDiplomaticReport,diplomaticOfferTitle} from './diplomatic-labels.mjs';
 import {treasureCatalog} from './treasure-catalog.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -84,6 +85,7 @@ export function outcomeReportData(s,e){
   title={pending:'外交方案待批准',signed:'外交方案已签署',fulfilled:'条约已履行',blocked:'外交履约受阻',failed:'外交失败',war:'战事变化',city:'领土交接',prisoner:'俘虏交接',aid:'援军消息','aid-end':'援军结束',withdrawal:'退兵消息',effective:'条约生效',expired:'条约到期',expiring:'条约即将到期'}[e.phase]||'外交消息';
   const p=[...(s.campaign.diplomacy?.proposals||[]),...(s.campaign.diplomacy?.contracts||[])].find(p=>p.id===r.proposalId&&p.version===r.version&&p.factions.includes(e.faction));
   if(p){
+   if(e.phase==='pending')title=diplomaticOfferTitle(p,e.faction,faction(p.factions.find(f=>f!==e.faction)));
    add('对方',p.factions.filter(f=>f!==e.faction).map(faction).join('、'));
    // Signed/approved terms preserve the offer before any deliveries. Pending
    // terms are read only for the exact reported version, never a new quote.
@@ -129,7 +131,7 @@ function reportContextMarkup(s,e){
 function reportActions(s,e,detail=false,battleId=e.result?.battleId){
  const ownCity=s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s),r=e.result||{};
  return (detail&&r.reward?.kind==='officer'?link('campaign-info-detail','查看武将',`data-kind="officer" data-id="${esc(r.reward.officerId)}"`):'')+
- (e.category==='diplomacy'&&e.phase==='pending'&&s.campaign.diplomacy.proposals.some(p=>p.id===r.proposalId&&p.status==='pending')?`<button class="button primary" data-action="diplomacy-review" data-proposal="${r.proposalId}">核阅方案</button>`:'')+
+ (e.category==='diplomacy'&&e.phase==='pending'&&canReviewDiplomaticReport(s,e)?`<button class="button primary" data-action="diplomacy-review" data-proposal="${r.proposalId}">核阅方案</button>`:'')+
  (e.category==='battle'&&s.campaign.battles.some(b=>b.id===battleId&&b.settled)?link('campaign-replay','战场回放',`data-battle="${esc(battleId)}"`):'')+
  (ownCity&&(detail||!r.reward||r.reward.kind==='building')?link('campaign-info-detail','查看'+esc(mapNode(s,e.cityId).name),`data-kind="city" data-id="${esc(e.cityId)}"`):'');
 }

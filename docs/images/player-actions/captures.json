@@ -600,40 +600,40 @@
     "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
   },
   "diplomacy-proposal": {
-    "title": "购粮的金粮、通行条件、期限和答复",
+    "title": "双方给予内容与批准交涉否决",
     "file": "images/player-actions/diplomacy-proposal.webp",
-    "group": "diplomacy",
-    "sample": "实际谈判至旬初待批准的购粮演示存档",
+    "group": "diplomacyReplies",
+    "sample": "为演示购粮补足金钱并调低存粮，实际谈判至旬初待批准",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:11:48.518Z",
-    "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
+    "capturedAt": "2026-12-15T04:34:44.439Z",
+    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
   },
   "diplomacy-terms": {
     "title": "完整条款与实际履约条件",
     "file": "images/player-actions/diplomacy-terms.webp",
-    "group": "diplomacy",
-    "sample": "实际谈判至旬初待批准的购粮演示存档",
+    "group": "diplomacyReplies",
+    "sample": "为演示购粮补足金钱并调低存粮，实际谈判至旬初待批准",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:11:48.944Z",
-    "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
+    "capturedAt": "2026-12-15T04:34:45.003Z",
+    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
   },
   "diplomacy-approved": {
     "title": "实际批准后签署与履约",
     "file": "images/player-actions/diplomacy-approved.webp",
-    "group": "diplomacy",
+    "group": "diplomacyReplies",
     "sample": "玩家批准后按共同外交日结实际签署与履约的演示，不提前交付物资",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:11:57.038Z",
-    "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
+    "capturedAt": "2026-12-15T04:35:06.335Z",
+    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
   },
   "treasures": {
     "title": "势力国库与已授予宝物",
@@ -3168,16 +3168,16 @@
     "sourceHash": "1c64ec98167f7b2c16fa1a2c115a1b153538b0cf9e82131f8a3b4f9452faac0b"
   },
   "diplomacy-waiting": {
-    "title": "我方已批准，等待对方答复",
+    "title": "我方已批准，等对方答复时可继续交涉或否决",
     "file": "images/player-actions/diplomacy-waiting.webp",
-    "group": "diplomacy",
-    "sample": "实际谈判至待批准的购粮演示存档",
+    "group": "diplomacyReplies",
+    "sample": "为演示购粮补足金钱并调低存粮，实际谈判至旬初待批准",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:11:50.096Z",
-    "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
+    "capturedAt": "2026-12-15T04:34:49.458Z",
+    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
   },
   "map-running": {
     "title": "推进时只能观看和暂停",
@@ -3286,5 +3286,17 @@
     },
     "capturedAt": "2026-12-15T04:32:35.939Z",
     "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+  },
+  "diplomacy-visitors": {
+    "title": "旬初答复对方来使",
+    "file": "images/player-actions/diplomacy-visitors.webp",
+    "group": "diplomacyReplies",
+    "sample": "群雄讨董剧本未委任我方使臣，其他势力主动赠礼",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T04:34:32.163Z",
+    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
   }
 }

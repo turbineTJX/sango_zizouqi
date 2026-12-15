@@ -629,7 +629,7 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
  #app .strategy-map-first .world-commands button::before{content:"";display:block;width:24px;height:24px;background:var(--ui-gilding);mask:var(--command-icon) center/contain no-repeat}
  .world-commands [data-action=faction-domestic]{--command-icon:url("./ui-materials/hall.svg")}
  .world-commands [data-action=scout-open]{--command-icon:url("./ui-materials/scout.svg")}
- .world-commands [data-action=faction-diplomacy]{--command-icon:url("./ui-materials/treaty.svg")}
+ .world-commands :is([data-action=faction-diplomacy],[data-action=diplomacy-preview]){--command-icon:url("./ui-materials/treaty.svg")}
  .world-commands [data-action=treasure-open]{--command-icon:url("./ui-materials/ritual.svg")}
  .world-commands [data-action=campaign-battles]{--command-icon:url("./ui-materials/standard.svg")}
  #app .strategy-map-first .world-commands [data-action=observer-next]::before{display:none}

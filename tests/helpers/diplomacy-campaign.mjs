@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import {beginExecution,advanceCampaignDay,chooseEncounter,validateCampaign,serializeCampaign} from '../../strategic-campaign.mjs';
 import {assignDiplomat,diplomaticOfficerCandidates,diplomaticCandidates,diplomaticRoute,prepareDiplomaticProposal,approveDiplomaticProposal,setDiplomaticGoal,lordCity} from '../../diplomacy.mjs';
 import {roadCost} from '../../road-metrics.mjs';
+import {factionLord} from '../../talent-core.mjs';
+import {assignDomestic} from '../../domestic.mjs';
+
+// In settlement fixtures the recipient must be home. A local assignment keeps
+// the ruler from leaving on a recruiting trip while the envoy is travelling.
+export function stationDiplomaticRuler(s,faction){
+ assert.equal(assignDomestic(s,lordCity(s,faction).id,'agriculture',factionLord(s,faction),{scheduled:true,faction}),null);
+}
 
 // A controlled border excludes new ordinary AI offensives, while every actual
 // diplomacy, economics, route, personnel and combat step still runs normally.

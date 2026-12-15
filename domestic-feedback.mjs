@@ -11,6 +11,7 @@ import {playerFaction} from './player-faction.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {importantActivityNode,pendingActivityReports,acknowledgeActivityReports} from './activity-nodes.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
+import {canReviewDiplomaticReport} from './diplomatic-labels.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function constructionProjectStatus(s,c){
  const p=c.project,siteId=projectSiteId(c),{hp,maxHp}=buildingDurability(c,p.key,siteId);
@@ -57,7 +58,10 @@ export function staffSummaryMarkup(s,c){if(c.owner!==playerFaction(s))return '';
 export function importantDomesticEvent(phase,key,result={}){
  return importantActivityNode({category:'domestic',phase,key,result});
 }
-export const pendingDomesticAlerts=pendingActivityReports;
+// Keep the original unread entry for save retention, but only interrupt when a reply is possible.
+export function pendingDomesticAlerts(s){
+ return pendingActivityReports(s).filter(e=>e.category!=='diplomacy'||e.phase!=='pending'||canReviewDiplomaticReport(s,e));
+}
 export const acknowledgeDomesticAlerts=acknowledgeActivityReports;
 export function domesticAlertsMarkup(s,events){
  const settlements=new Set(events.filter(e=>e.phase==='settled'&&e.category==='battle').map(e=>e.result.battleId));

@@ -31,7 +31,7 @@ export const PAGE_GUIDE_TARGETS={
  routes:[['.strategy-city.selected [data-map-glyph]','.map-metropolis.selected [data-map-glyph]','#command-destination'],['.map-route-editor','.map-command-screen .national-map-tools'],['.map-command-footer','.command-decree']],
  transport:['[data-personnel-choice]',['[data-transfer-cargo]','[data-transfer-cycles]'],actions('campaign-pick-confirm','campaign-command-next')],
  interruption:[['.work-conflicts','.modal-body'],['[data-choice="now"]',action('diplomacy-assign-now')],['[data-choice="after"]',action('diplomacy-assign-after')]],
- diplomacy:[['.diplomatic-pending .diplomatic-proposal','.diplomatic-waiting .diplomatic-proposal'],['.diplomatic-goals','.diplomatic-policy>header'],'.diplomatic-staff>summary','.diplomatic-relations>summary','.diplomatic-contracts>summary'],
+ diplomacy:[['.diplomatic-pending .diplomatic-proposal','.diplomatic-waiting .diplomatic-proposal'],['.diplomatic-goals','.diplomatic-policy>h3'],'.diplomatic-staff>summary','.diplomatic-relations>h3','.diplomatic-contracts>summary'],
  intelligence:[['.info-tabs','.intelligence-tabs','.strategy-tabs'],['.personnel-table','.city-directory-list','.info-fields'],['.info-identity>.muted','.info-fields']],
  armies:[['.decision-changes','.unit-muster','.info-fields','.roster-overview'],actions('campaign-pick','campaign-order-hold','campaign-order','military-purpose'),['.decision-facts','.supply-status','.info-fields']],
  marchMode:['.button-row',['.modal-body>p','.modal-body p'],action('march-mode-confirm')],

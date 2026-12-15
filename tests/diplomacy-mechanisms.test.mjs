@@ -11,16 +11,16 @@ import {siteActivityDays} from '../activity-nodes.mjs';
 import {servingPeople,factionLord} from '../talent-core.mjs';
 import {resolveOfficerLoss,ransomCost,fateRoll,officerLossResult} from '../officer-fates.mjs';
 import {fieldFromCity,approachDestination,approachFieldContact} from './helpers/field-campaign.mjs';
-import {proposeDiplomatic,approveAndSign,diplomaticDay,untilDiplomatic} from './helpers/diplomacy-campaign.mjs';
+import {stationDiplomaticRuler,proposeDiplomatic,approveAndSign,diplomaticDay,untilDiplomatic} from './helpers/diplomacy-campaign.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
-import {assignmentFor,assignDomestic} from '../domestic.mjs';
+import {assignmentFor,assignDomestic,cancelDomestic} from '../domestic.mjs';
 import {diplomacyMarkup} from '../diplomacy-view.mjs';
 import {interruptionMarkup} from '../strategic-order-view.mjs';
 import {beginExecution,advanceCampaignStep,chooseEncounter,takeOverBattle,equipCityUnit,holdCampaignArmy} from '../strategic-campaign.mjs';
 import {roadCost,roadDistance} from '../road-metrics.mjs';
 import {canEquip} from '../troop-equipment.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
-const fresh=()=>{const s=newCampaign(281,'guandu-200');fundCities(s,9000);for(const pair of Object.keys(s.campaign.diplomacy.wars))s.campaign.diplomacy.relations[pair]=90;return s;};
+const fresh=()=>{const s=newCampaign(281,'guandu-200');fundCities(s,9000);stationDiplomaticRuler(s,'sunce');for(const pair of Object.keys(s.campaign.diplomacy.wars))s.campaign.diplomacy.relations[pair]=90;return s;};
 const leg=(kind,from,to,extra={})=>({kind,from,to,...extra});
 const peaceTerms=duration=>[leg('peace','cao','sunce',{duration}),leg('nonaggression','cao','sunce',{duration}),leg('nonaggression','sunce','cao',{duration})];
 
@@ -247,7 +247,9 @@ test('an envoy is really recalled before an immediate replacement domestic order
  const result=requestStrategicOrder(s,command,null);assert.ok(result.confirmation);assert.ok(requestStrategicOrder(s,command,'now').queued);assert.equal(assignmentFor(s,o.unit.id),undefined);assert.equal(o.unit.mission.location,before);
  const order=s.campaign.diplomacy.orders.find(q=>q.officerIds.includes(o.unit.id));
  assert.match(diplomacyMarkup(s),new RegExp(`data-action="diplomacy-cancel-order" data-order="${order.id}"`));
- assert.match(interruptionMarkup(s,requestStrategicOrder(s,command,null).confirmation),/class="roster-group order-changes"[^>]*>[\s\S]*改任商业/);
+ const {confirmation}=requestStrategicOrder(s,command,null);
+ assert.deepEqual(confirmation.replacing,[{...order.command,id:order.id}]);
+ assert.match(interruptionMarkup(s,confirmation),/替换[^<]*改任商业/);
  untilDiplomatic(s,()=>!o.unit.mission&&assignmentFor(s,o.unit.id)?.direction==='commerce');assert.equal(p.status,'cancelled');assert.equal(s.campaign.diplomacy.assignments.some(a=>a.officerId===o.unit.id),false);
 });
 
@@ -339,10 +341,13 @@ test('intercepting a signed ransom transfers custody at the road contact and ref
  const delivered=peaceful.campaign.diplomacy.contracts.find(c=>c.id===p.id),payment=delivered.clauses.find(c=>c.kind==='gold');
  assert.equal(delivered.status,'signed');assert.equal(payment.delivered,0);
  const payer=lordCity(peaceful,'cao'),recipient=lordCity(peaceful,'sunce');
- const payerGold=payer.gold,recipientGold=recipient.gold;
+ // The real escort pays daily fares from the receiving city until handoff.
+ const escort=servingPeople(peaceful).get(delivered.clauses.find(c=>c.kind==='prisoner').carrierId);
+ assert.equal(escort.unit.mission.homeCity,recipient.id);
+ const payerGold=payer.gold,recipientGold=recipient.gold,fares=delivered.expenses.sunce;
  untilDiplomatic(peaceful,()=>payment.status==='done');
  assert.equal(payment.delivered,gold.amount);
- assert.equal(payer.gold,payerGold);assert.equal(recipient.gold,recipientGold+payment.amount);
+ assert.equal(payer.gold,payerGold);assert.equal(recipient.gold,recipientGold+payment.amount-(delivered.expenses.sunce-fares));
  const handoff=delivered.clauses.find(c=>c.kind==='prisoner');
  assert.equal(handoff.delivered,1);
  const returned=peaceful.campaign.idle.find(o=>o.unit.id===prisoner.id);
@@ -360,6 +365,11 @@ test('the original faction intercepts a city evacuation escort and rescues its o
   leg('gold','cao','sunce',{amount:100000}),
  ]});
  approveAndSign(s,p);
+ // The handover and evacuation need separate carriers. Free local staff
+ // from unrelated domestic work so the escort can really travel.
+ for(const o of servingPeople(s).values()){
+  if(o.faction==='sunce'&&o.location===p.sites.sunce&&!o.unit.mission&&o.unit.id!==factionLord(s,'sunce'))cancelDomestic(s,o.unit.id);
+ }
  const prisoner=capturedForEscort(s,'yuan',ceded);
  untilDiplomatic(s,()=>servingPeople(s).get(prisoner.diplomaticEscort)?.unit.mission?.captiveId===prisoner.id);
  const edge=guardEscortRoad(s,prisoner),resumed=loadEscortCampaign(s);

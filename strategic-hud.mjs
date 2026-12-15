@@ -3,6 +3,7 @@ import {scoutLessonMarkup} from './opening-scout-lesson.mjs';
 import {harvestStripMarkup} from './reward-presentation.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {playerFaction} from './player-faction.mjs';
+import {awaitsPlayerReply} from './diplomatic-labels.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {isPlanning,activeBattles} from './strategic-campaign.mjs';
 import {FACTION_DIRECTORIES,factionDirectoryRows} from './faction-directory.mjs';
@@ -40,11 +41,12 @@ function managementCommands(pendingOffers){
 export function strategicHUD(s,ui){
  const faction=FACTIONS[playerFaction(s)],leader=Object.values(OFFICER_BY_ID).find(o=>o.sourceId===faction.leaderSourceId),battles=activeBattles(s),blocked=!!s.finished||battles.some(b=>b.awaiting);
  const turn=campaignTurnControl(s,ui);
- const own=playerFaction(s),pendingOffers=isPlanning(s)&&!s.finished?s.campaign.diplomacy.proposals.filter(p=>p.status==='pending'&&p.factions.includes(own)&&p.approvals[own]?.version!==p.version&&p.expiresDay>=s.campaign.day).length:0;
+ const pendingOffers=s.campaign.diplomacy.proposals.filter(p=>awaitsPlayerReply(s,p)).length;
+ const diplomacyPreview=pendingOffers?button('diplomacy-preview','提议','title="查看外交提议" aria-label="查看外交提议"'):'';
  return `<header class="sovereign-hud"><div class="sovereign-portrait" data-art-portrait="${esc(leader?.id)}"><span>${esc(faction.short)}</span></div><div class="sovereign-identity"><small>${campaignDate(s)}</small><h1>${esc(faction.name)}${s.campaign.allAI?'<span>观战</span>':''}</h1></div><div class="sovereign-resources"><span title="各城金钱合计">${icon('coin')}金钱 <b>${n(s.gold)}</b></span><span title="各城粮草合计">${icon('grain')}粮草 <b>${n(s.grain)}</b></span></div></header>
  <div class="world-turn" aria-busy="${!!ui.campaignComputing}"><button class="turn-seal" data-action="${turn.action}" data-running="${turn.running}" ${blocked?'disabled':''}>${turn.label}</button></div>
  ${scoutLessonMarkup(s)}${harvestStripMarkup(s)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
- <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角'):isPlanning(s)?managementCommands(pendingOffers):''}${button('campaign-battles','战役')}</nav>
+ <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角'):isPlanning(s)?managementCommands(pendingOffers):diplomacyPreview}${button('campaign-battles','战役')}</nav>
  <nav class="world-toolbar" aria-label="全局功能">${s.finished?button('ending-show','整局回顾'):''}${toolbarButton('campaign-info','情报','info')}${toolbarButton('journal','日志','scroll')}${toolbarButton('settings','设置','gear')}${toolbarButton('lobby','首页','home')}</nav>
  ${factionNavigation(s,ui)}`;
 }
