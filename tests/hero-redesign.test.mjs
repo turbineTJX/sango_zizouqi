@@ -5,7 +5,7 @@ import {TACTICS_BOOK,SPECIAL_TACTICS,tacticOpening} from '../tactics.mjs';
 import {validTacticLearning} from '../tactic-learning.mjs';
 import {skillRoute} from '../passives.mjs';
 
-test('荀彧保留内政特性，专属资格严格按当前16人表',()=>{const u=makeOfficer('person-255',3000,0,5,440211);assert.equal(SPECIAL_TACTICS[u.id],undefined);assert.equal(u.tacticLearning.special,false);assert.ok(validTacticLearning(u));assert.ok(skillRoute(u).includes('xunTalent'));for(const p of Object.values(u.tacticLearning.byTroop))assert.ok(p.low.length+p.high.length<=3);});
+test('荀彧保留内政特性，专属资格严格按首批六人表',()=>{const u=makeOfficer('person-255',3000,0,5,440211);assert.equal(SPECIAL_TACTICS[u.id],undefined);assert.equal(u.tacticLearning.special,false);assert.ok(validTacticLearning(u));assert.ok(skillRoute(u).includes('provision'));for(const p of Object.values(u.tacticLearning.byTroop))assert.ok(p.low.length+p.high.length===1);});
 
 test('条件加成只读取施放前已有状态和战意，不把本次破甲或受击收益算作铺垫',()=>{
  const b={tick:10},target={intent:59,statuses:{armorBreak:{until:10}}};

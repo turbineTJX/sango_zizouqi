@@ -33,7 +33,7 @@ test('edition, identity and caps are validated before any personal abilities app
  }
  withOfficerLibrary(library,()=>{
   assert.deepEqual(officerTraits({id:slot(184)}),['hero-cao']);
-  assert.equal(specialTacticId(slot(184)),'unique-cao');
+  assert.equal(specialTacticId(slot(184))??null,null);
   assert.ok(officerTraits({id:slot(700)}).includes('forcedMarch'));
  });
  withOfficerLibrary({...library,officers:[row(700,'秦驷'),row(184,'别名'),row(1,'曹操')]},()=>{
@@ -52,16 +52,16 @@ test('imported commanders, passive effects, fixed tactics and bonds survive batt
  withOfficerLibrary({...emptyOfficerLibrary(),officers},()=>{
   const han=makeOfficer(slot(132),1000,0,10);
   assert.deepEqual(han.bondGrowth.levels,bondCaps(han));
-  assert.equal(bondCaps(han).bondLastStand,2);
+  assert.equal(bondCaps(han).bondLastStand,undefined);
   assert.deepEqual(commanderStratagems({...han,role:'leader'}),['reinforce']);
   assert.deepEqual(commanderStratagems({...han,role:'deputy'}),[]);
-  assert.deepEqual(commanderStratagems({id:slot(142),role:'advisor'}),['cleanse','zhuge-eight']);
+  assert.deepEqual(commanderStratagems({id:slot(142),role:'advisor'}),['disrupt']);
   assert.ok(officerTraits({id:slot(1)}).includes('merchantReach'));
   const entries=officers.map(({id})=>({id,type:'spear',troops:2000,level:10,retreatAt:null}));
   const s=generateBattle({seed:50,terrain:'land',ownTeam:entries.slice(0,7),enemyTeam:entries.slice(7),
    ownTeamRoles:{leader:slot(184),advisor:slot(142)}});
   assert.equal(frontlineCapacity(s.battle,0),7);
-  assert.ok(unitTactics(s.battle.sides[0].units.find(u=>u.id===slot(184))).some(t=>t.id==='unique-cao'));
+  assert.ok(unitTactics(s.battle.sides[0].units.find(u=>u.id===slot(142))).some(t=>t.id==='unique-person-290'));
   assert.equal(lockDeployment(s.battle),null);
   for(let i=0;i<10;i++)stepBattle(s.battle);
   validateSave(JSON.parse(JSON.stringify(s)));

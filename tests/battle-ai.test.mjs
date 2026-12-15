@@ -1,3 +1,4 @@
+import './helpers/library-orders.mjs';
 import {chooseStratagemPoint,stratagemAreaContains} from '../stratagem-area.mjs';
 import {STRATAGEMS as AREA_DESIGNS} from '../stratagems.mjs';
 import {appointBattleTestCommander} from './helpers/commanders.mjs';

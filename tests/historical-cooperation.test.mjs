@@ -1,3 +1,6 @@
+import './helpers/library-bonds.mjs';
+import './helpers/library-orders.mjs';
+import './helpers/library-tactics.mjs';
 import {deployUnmarkedStarters} from './helpers/unmarked-deployment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';

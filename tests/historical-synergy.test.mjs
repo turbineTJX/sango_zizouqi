@@ -1,3 +1,6 @@
+import './helpers/library-bonds.mjs';
+import './helpers/library-orders.mjs';
+import './helpers/library-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
@@ -46,7 +49,7 @@ test('司马懿同次削战意、疲弱及破甲，为张郃实际物理进攻�
 test('孙策鼓舞所属军团两名队友，帮助周瑜达到门槛，并排除后备与自身',()=>{
  for(const side of [0,1]){
   const x=scene([['孙策','cavalry'],['周瑜','archer'],['太史慈','archer'],['程普','spear']],side),[sun,zhou,tai,far]=x.own;
-  Object.assign(far,{x:0,y:0});zhou.intent=80;tai.intent=20;cast(x,sun);
+  Object.assign(far,{x:0,y:0});zhou.intent=90;tai.intent=20;cast(x,sun);
   assert.equal(sun.intent,60);assert.ok(zhou.intent>=100);assert.ok(tai.intent>20);assert.equal(far.intent,0);
   const s=unitTactics(zhou)[0];zhou.skillReady[s.id]=0;stepBattle(x.b);assert.equal(zhou.tacticCasts[s.id],1);resume(x);
  }

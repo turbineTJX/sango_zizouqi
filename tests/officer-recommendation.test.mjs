@@ -1,3 +1,4 @@
+import './helpers/library-traits.mjs';
 import {ACTIONS,assignDomestic,beginDomesticTurn,assignmentFor} from '../domestic.mjs';
 import test from 'node:test';
 import {personnelSpeed} from '../personnel-movement.mjs';

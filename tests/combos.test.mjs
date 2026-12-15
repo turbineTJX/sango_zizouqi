@@ -1,3 +1,5 @@
+import './helpers/library-orders.mjs';
+import './helpers/library-tactics.mjs';
 import {tacticHolder} from './helpers/current-battle.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {syncFixtureLearning} from './helpers/learn-tactics.mjs';

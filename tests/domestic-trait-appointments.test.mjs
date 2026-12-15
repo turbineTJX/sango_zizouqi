@@ -1,3 +1,4 @@
+import './helpers/library-traits.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TRAIT_DESIGNS as T} from '../data/design/traits.mjs';

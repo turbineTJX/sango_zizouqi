@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 266,
-  "referenceHash": "3e5dd35d2b5e570eab6fe05863aecb93fea5d4efdb8db0468aa4d19dfc4e89af",
+  "screenshots": 265,
+  "referenceHash": "1e5b50c18b9b3c81ac9516a1ce59713bd79af3d4ef493e425ed8e1c8519cc3e9",
   "items": [
     {
       "id": "action-85",
@@ -185,7 +185,9 @@
         "intelligence-directory",
         "officer-current-sight",
         "officer-lost-sight",
-        "scout-report"
+        "scout-report",
+        "ability-overview",
+        "ability-overview-bonds"
       ]
     },
     {
@@ -858,7 +860,6 @@
       "name": "施放全军型军略",
       "screenshots": [
         "stratagem-army",
-        "stratagem-cooldowns",
         "stratagem-army-result"
       ]
     },
@@ -869,9 +870,7 @@
         "stratagem-list",
         "stratagem-area",
         "stratagem-landscape",
-        "stratagem-result",
-        "stratagem-combination",
-        "stratagem-provider-cost"
+        "stratagem-result"
       ]
     },
     {

@@ -1,3 +1,4 @@
+import './helpers/library-bonds.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BattleBondEffects} from '../battle-bond-effects.mjs';

@@ -1,3 +1,4 @@
+import './helpers/library-bonds.mjs';
 import {bondLineup} from './helpers/bond-lineups.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {BOND_DESIGNS as D} from '../data/design/bonds.mjs';import {BOND_ASSIGNMENTS as A} from '../data/design/bond-assignments.mjs';import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';

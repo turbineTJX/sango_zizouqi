@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {officerTraits} from '../officer-traits.mjs';
 import test from 'node:test';
@@ -9,7 +10,7 @@ import {officerDetailMarkup} from '../officer-roster.mjs';
 
 function fixture(id){const skill=SPECIAL_TACTICS[id];assert.ok(skill,id+' has a current exclusive');const x=currentBattle(skill,'spear'),{state,b,u,ally,target:d}=x,s=TACTICS_BOOK[skill];u.hp=2400;u.battleDamage=600;ally.hp=900;ally.battleDamage=2100;d.intent=100;readyCurrent(x,skill);return{state,b,u,d,ally,s};}
 
-test('16 current owners carry their exclusive outside ordinary slots and expose actual descriptions',()=>{
+test('16 effect-library owners carry their exclusive outside ordinary slots and expose actual descriptions',()=>{
  assert.equal(Object.keys(SPECIAL_TACTICS).length,16);
  for(const id of Object.keys(SPECIAL_TACTICS)){
   const u=makeOfficer(id,3000,0,10),special=SPECIAL_TACTICS[id];

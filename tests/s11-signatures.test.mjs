@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {s11Template} from '../data/design/s11-abilities.mjs';
 import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
 import {S11_SPECIALISTS,S11_TACTICS} from '../data/design/s11-signatures.mjs';
 import {S11_COMMANDS,S11_COMMANDERS} from '../data/design/s11-commands.mjs';
@@ -37,41 +38,42 @@ test('SP11 signature lists match the exported 特技, are named uniquely and cov
   assert.ok(roster.get(k).biography.startsWith('原剧本特技　'+d.sourceSkill+'（'),k);
   assert.equal(roster.get(k).s11Edition,2);
  }
- for(const o of SP11_PEOPLE){
-  if(o.leadership<83&&o.force<89&&o.intellect<89&&o.politics<90&&o.charm<91&&o.leadership+o.force+o.intellect+o.politics+o.charm<390)continue;
-  use([o],()=>assert.ok(specialTacticId(o.id),o.name));
- }
 });
-test('slot reuse, version 1 saves and ordinary campaigns never inherit a new kit',()=>{
+test('neither edition automatically activates the supplemental signature and command library',()=>{
+ for(const edition of [1,2])for(const o of SP11_PEOPLE){
+  const profile=s11Template({...o,s11Edition:edition});
+  assert.ok(!S11_TACTICS[profile?.specialTactic],o.name);
+  assert.ok(!profile?.stratagems.some(key=>S11_COMMANDS[key]),o.name);
+ }
  const h=roster.get('132韩信');
  use([h],()=>{
-  assert.equal(specialTacticId(h.id),'sp11-art-132');
-  assert.deepEqual(officerStratagems(h.id),['sp11-hanxin','reinforce']);
-  use([h],()=>{
-   assert.equal(specialTacticId(h.id),undefined);
-   assert.deepEqual(officerStratagems(h.id),['reinforce']);
-   assert.equal(STRATAGEMS['sp11-hanxin'],undefined);
-  },1);
-  assert.equal(STRATAGEMS['sp11-hanxin'].name,S11_COMMANDS['sp11-hanxin'].name);
+  assert.equal(specialTacticId(h.id),undefined);
+  assert.deepEqual(officerStratagems(h.id),['reinforce']);
+  assert.equal(STRATAGEMS['sp11-hanxin'],undefined);
  });
- use([roster.get('700秦驷')],()=>assert.equal(specialTacticId('s11-700'),undefined));
- assert.equal(Object.keys(STRATAGEMS).length,21);
+ assert.equal(Object.keys(STRATAGEMS).length,6);
  assert.equal(specialTacticId(h.id),undefined);
 });
 
-test('reloading a first-edition battle under the new catalog restores the old loadout only for that save',()=>{
- const h=roster.get('132韩信'),entry=id=>({id,type:'spear',troops:3000,level:3,retreatAt:null});
- const old=use([h],()=>generateBattle({seed:92,terrain:'land',ownTeam:[entry(h.id)],enemyTeam:[entry('shao')]}),1);
- use([h],()=>{
-  const restored=validateSave(JSON.parse(JSON.stringify(old)));
-  assert.ok(!restored.battle.sides[0].units[0].tactics.includes('sp11-art-132'));
-  assert.equal(specialTacticId(h.id),'sp11-art-132');
-  restored.officerLibrary.officers[0].s11Edition=2;
-  assert.throws(()=>validateSave(restored));
-  assert.ok(STRATAGEMS['sp11-hanxin']);
- });
-});
-
+// Activate only the candidate being probed, then restore the selected scenario.
+// The player-facing contract is tested above and in s11.test.mjs.
+function probe(records,run){
+ const original=records.map(o=>[s11Template(o),{...s11Template(o)}]);
+ try{
+  Object.assign(STRATAGEMS,S11_COMMANDS);
+  for(const o of records){
+   const template=s11Template(o),k=key(o);
+   if(S11_SPECIALISTS.has(k))Object.assign(template,S11_SPECIALISTS.get(k));
+   if(S11_COMMANDERS.has(k))template.stratagems=S11_COMMANDERS.get(k).slice(0,1);
+  }
+  return use(records,run);
+ }finally{
+  for(const key of Object.keys(S11_COMMANDS))delete STRATAGEMS[key];
+  for(const [template,prior] of original){
+   delete template.specialTactic;delete template.sourceSkill;Object.assign(template,prior);
+  }
+ }
+}
 function battle(o){
  const entry=(id,type='spear')=>({id,type,troops:3000,level:3,retreatAt:null});
  const state=generateBattle({seed:44,terrain:'land',shieldPercent:0,ownTeam:[entry(o.id,o.type),entry('jin')],enemyTeam:[entry('shao','cavalry'),entry('wen','archer')]});
@@ -92,7 +94,7 @@ function battle(o){
 }
 for(const [k,special] of S11_SPECIALISTS)test(k+' '+S11_TACTICS[special.specialTactic].name+' · cast, resolve, stock, cooldown and save',()=>{
  const o=roster.get(k);
- use([o],()=>{
+ probe([o],()=>{
   const {s,state,u,b,ally,front,rear}=battle(o);
   assert.ok(officerDetailMarkup(o.id).includes(s.name));
   assert.equal(unitTactics(u)[0].id,s.id);
@@ -119,7 +121,7 @@ for(const [k,special] of S11_SPECIALISTS)test(k+' '+S11_TACTICS[special.specialT
 });
 test('项籍 can fire earlier against a crowd, but a scattered formation avoids the stronger hit and ward',()=>{
  const o=roster.get('660项籍');
- const results=use([o],()=>[true,false].map(scatter=>{
+ const results=probe([o],()=>[true,false].map(scatter=>{
   const {state,b,u,s,front,rear}=battle(o);
   u.intent=25;
   assert.equal(readyTactic(b,u,1),null);
@@ -149,8 +151,9 @@ test('conditional strikes check the target family and current strength at impact
  }
 });
 for(const [key,d] of Object.entries(S11_COMMANDS)){
+ // Each probe installs just this command on its own providers.
  const records=[...S11_COMMANDERS].filter(([,orders])=>orders.includes(key)).map(([k])=>roster.get(k));
- test(d.name+' · valid sources, active duty and fixed AI condition',()=>use(records,()=>{
+ test(d.name+' · valid sources, active duty and fixed AI condition',()=>probe(records,()=>{
   assert.equal(d.effect,d.ai);assert.ok(COMMAND_TRIGGER_ORDER.includes(d.ai));
   assert.deepEqual(d.roster,records.map(o=>o.id));
   for(const o of records){
@@ -163,7 +166,7 @@ for(const [key,d] of Object.entries(S11_COMMANDS)){
    assert.ok(part.steps*2<d.cooldown);
   }
  }));
- for(const side of [0,1])test(d.name+' · natural AI charge and save, side '+side,()=>use(records,()=>{
+ for(const side of [0,1])test(d.name+' · natural AI charge and save, side '+side,()=>probe(records,()=>{
   const state=stratagemAiFixture(key,side,11231);
   runStratagemAiProbe(state,key,side);
   const noTargets=stratagemAiFixture(key,side,11237,false);

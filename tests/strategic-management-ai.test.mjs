@@ -45,7 +45,7 @@ test('light march uses only friendly routes whose reduced baggage covers food an
 test('background AI restores a real arrived light column through the paid shared baggage handler',()=>{
  const s=newCampaign(341,'guandu-200','cao',{allAI:true}),c=s.cities.find(c=>c.id==='xuchang');
  // A valid trait holder placed here is a mechanism fixture, not a campaign edit.
- const id='person-482';for(const city of s.cities)city.units=city.units.filter(u=>u.id!==id);
+ const id='person-416';for(const city of s.cities)city.units=city.units.filter(u=>u.id!==id);
  s.campaign.idle=s.campaign.idle.filter(o=>o.unit.id!==id);s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==id);
  c.units.push({...makeOfficer(id,2000),homeCity:c.id});const a=fieldFromCity(s,c.id,{ids:[id]});
  assert.equal(setArmyMarchMode(s,a.id,'light',{faction:'cao',scheduled:true}),null);

@@ -100,10 +100,10 @@ test('同一出使目标的两种赠礼和停战条件，未批准不得兑现',
  d.relations['cao:sunce']=16;
  const make=(name,direction)=>({officerId:person(name).id,homeCity:city,faction:'cao',direction});
  assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
- const x=make('荀彧','friendship'),z=make('甄氏','friendship');
+ const x=make('夏侯惇','friendship'),z=make('甄氏','friendship');
  const cache=new Map(),before=serializeCampaign(s);
- const one=envoyOutlook(s,x,person('荀彧'),cache),other=envoyOutlook(s,z,person('甄氏'),cache);
- assert.deepEqual([one.days,other.days,one.date,other.date],[1,3,11,11]);
+ const one=envoyOutlook(s,x,person('夏侯惇'),cache),other=envoyOutlook(s,z,person('甄氏'),cache);
+ assert.deepEqual([one.days,other.days,one.date,other.date],[4,3,11,11]);
  assert.deepEqual([one.terms,other.terms],['拟赠300金','拟赠150金']);
  assert.equal(serializeCampaign(s),before);
  assert.equal(setDiplomaticGoal(s,'peace','sunce'),null);

@@ -69,7 +69,7 @@ export function unitTactics(unit) {
   return ids.map(id=>TACTICS_BOOK[id]);
 }
 export function configureTactics(unit,ids) {
-  if(!validLoadout(unit,ids))return '自动携带当前兵种全部固定战法与专属战法，只能调整顺序';
+  if(!validLoadout(unit,ids))return '当前形态固定携带一招普通战法，有本人专属时一并携带';
   unit.tactics=[...ids];return null;
 }
 export const NEGATIVE_STATUSES=Object.keys(STATUS_DEFINITIONS).filter(k=>['debuff','control','damage'].includes(STATUS_DEFINITIONS[k].tone));

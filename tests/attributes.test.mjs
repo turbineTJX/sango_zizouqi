@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {currentBattle} from './helpers/current-battle.mjs';
 import {syncFixtureLearning} from './helpers/learn-tactics.mjs';
 import {learnFixtureTactics} from './helpers/learn-tactics.mjs';

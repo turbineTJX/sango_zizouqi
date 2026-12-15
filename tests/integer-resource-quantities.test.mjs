@@ -29,7 +29,7 @@ test('splitting an odd food stock preserves integer shares and their exact total
  validateCampaign(JSON.parse(serializeCampaign(s)));
 });
 test('light baggage floors odd capacity and returns whole grain while conserving the warehouse total',()=>{
- const s=newCampaign(343,'guandu-200','cao',{allAI:true}),c=s.cities.find(c=>c.id==='xuchang'),id='person-482';
+ const s=newCampaign(343,'guandu-200','cao',{allAI:true}),c=s.cities.find(c=>c.id==='xuchang'),id='liao';
  for(const city of s.cities)city.units=city.units.filter(u=>u.id!==id);s.campaign.idle=s.campaign.idle.filter(o=>o.unit.id!==id);s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==id);
  c.units.push({...makeOfficer(id,2000),homeCity:c.id});const a=fieldFromCity(s,c.id,{ids:[id]});a.supplyCapacity=901;a.supply=700;
  const total=c.grain+a.supply;assert.equal(setArmyMarchMode(s,a.id,'light',{faction:'cao',scheduled:true}),null);

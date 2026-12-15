@@ -1,3 +1,4 @@
+import './helpers/library-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultCustomBattle,validateCustomBattle,customParticipants,swapCustomBattle} from '../custom-battle.mjs';

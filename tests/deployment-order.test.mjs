@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {frontlineCapacity} from '../army-trait-rules.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';

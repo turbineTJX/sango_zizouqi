@@ -10,14 +10,14 @@ export {STRATAGEMS,STRATAGEM_POOL} from './active-stratagems.mjs';
 export const stratagemEligible=id=>Object.hasOwn(OFFICER_BY_ID,id)&&officerStratagems(id).length>0;
 export const stratagemLimit=id=>!stratagemEligible(id)?0:officerStratagems(id).length;
 export const OFFICER_STRATAGEMS=Object.freeze(Object.fromEntries(Object.entries(OFFICER_ASSIGNMENTS).map(([id,a])=>[id,Object.freeze([...a.stratagems])])));
-export const officerStratagems=id=>Object.hasOwn(OFFICER_STRATAGEMS,id)?OFFICER_STRATAGEMS[id]:officerTemplate(id)?.stratagems??[];
+export const officerStratagems=id=>OFFICER_ASSIGNMENTS[id]?.stratagems??officerTemplate(id)?.stratagems??[];
 export const commanderStratagems=c=>c&&['leader','advisor'].includes(c.role)&&stratagemEligible(c.id)?officerStratagems(c.id):[];
 export const availableBattleCommanders = (side,tick=0) => side.retreat ? [] : (side.commanders||[]).filter(c=>side.units.some(u=>u.id===c.id && u.hp>0 && !u.withdrawing && (u.arrivalTick||0)<=tick && u.arrivalConfirmed!==false && ['active','reserve'].includes(u.status)));
 export function battleStratagemProfile(b,key,side=0){
  const providers=availableBattleCommanders(b.sides[side],b.tick).filter(c=>STRATAGEMS[key]?.scope.anchor!=='provider'||b.sides[side].units.some(u=>u.id===c.id&&u.status==='active'&&!(u.statuses?.stasis?.until>b.tick)));
  return selectStratagemSource(providers,key);
 }
-export const STRATAGEM_RULE_TEXT='常规剧本有21种军略，血色衣冠另有名将军略，按明确人物名单分配给有统军、谋划、军队组织或宗教领袖表现者，取消统一智力门槛。通常1项，少数名将2项；任军团长或军师且部队仍存活、已经抵达、未撤离时提供。重复军略只取较强来源。主要效果随施放者统率、智力变化，预览显示实际效果。每项独立冷却，奇兵、整备、雷火和奇阵每场各限一次。';
+export const STRATAGEM_RULE_TEXT='军团长和军师各自最多提供一项军略。部队抵达且有兵力、未撤离时可用。两人军略相同，取效果较强者。军略蓄满后可下令，奇兵突入每场限一次。';
 
 const baseStrength={shield:.25,heal:.2,cleanse:1,firestorm:1};
 export function stratagemProfile(key,holder,bondBonus=0){

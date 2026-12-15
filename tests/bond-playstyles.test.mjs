@@ -1,3 +1,4 @@
+import './helpers/library-bonds.mjs';
 import {equipmentEntry} from './helpers/current-battle.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';import {lockDeployment,deployUnit,stepBattle,validateSave} from '../engine.mjs';import {OFFICER_DESIGNS as O}from '../data/design/officers.mjs';import {BOND_DESIGNS as D}from '../data/design/bonds.mjs';

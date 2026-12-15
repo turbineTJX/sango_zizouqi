@@ -1,6 +1,4 @@
 import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {tacticPrimaryCategory} from './data/design/tactic-selection.mjs';
 // Thresholds, learning tiers, cooldowns and stocks come from the design table.
 // This module derives descriptions and resolves independent usage accounting.
 export const TACTIC_RECOVERY_STEPS = 4;
@@ -19,13 +17,7 @@ export function describeTacticTempo(skill){
 export function tacticSlot(s,u=null){
  if(s.special)return 'special:'+s.id;
  if(s.learningTier==='high')return 'high';
- if(!u)return 'low:'+s.category;
- const o=OFFICER_BY_ID[u.id]||u;
- // Consider every carried form, even when it is not currently deployed.
- // This keeps the same skill on the same stock across land, siege and water.
- const hasSecond=u.tacticLearning?.byTroop?.[u.type]?.low.length===2||
-  (u.equipment?.siege&&o.aptitudes?.siege===3)||(u.equipment?.ship&&o.aptitudes?.ship===3);
- return hasSecond&&s.category!==tacticPrimaryCategory(o)?'low:secondary':'low:primary';
+ return 'low:primary';
 }
 const slotEntries=(u,map,s)=>Object.entries(u[map]||{}).filter(([id])=>TACTIC_DESIGNS[id]&&tacticSlot(TACTIC_DESIGNS[id],u)===tacticSlot(s,u));
 export const tacticSlotTotal=(u,map,s)=>slotEntries(u,map,s).reduce((n,[,v])=>n+v,0);

@@ -1,3 +1,6 @@
+import './helpers/library-orders.mjs';
+import './helpers/library-tactics.mjs';
+import {BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
 import {tacticHolder} from './helpers/current-battle.mjs';
 import {learnedTacticIds} from '../tactic-learning.mjs';
 import test from 'node:test';
@@ -11,7 +14,9 @@ import {primeTactic} from './helpers/prime-tactic.mjs';
 import {syncFixtureLearning} from './helpers/learn-tactics.mjs';
 
 function scene(skill='harass',frontType='spear'){
- const type='cavalry',supportId=tacticHolder(skill,type),chargerId=tacticHolder('gallop','cavalry',[supportId]);
+ // Keep automatic rescue shields out of the low-HP target and stasis probes.
+ const escorts=Object.keys(BOND_ASSIGNMENTS).filter(id=>BOND_ASSIGNMENTS[id].bondEscort);
+ const type='cavalry',supportId=tacticHolder(skill,type,escorts),chargerId=tacticHolder('gallop','cavalry',[supportId,...escorts]);
  const entry=(id,type)=>({id,type,troops:3000,level:1,retreatAt:null});
  const enemyId=tacticHolder('rally','archer',[supportId,chargerId]);
  const state=createScenario('custom-battle',1,20,null,{seed:1,terrain:'land',ownTeam:[entry(supportId,type),entry(chargerId,'cavalry')],enemyTeam:[entry('cao',frontType),entry(enemyId,'archer')],enemyTeamRoles:{leader:'cao',advisor:enemyId}});

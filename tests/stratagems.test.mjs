@@ -1,3 +1,4 @@
+import './helpers/library-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,orderArmy,advanceTurn,startBattle,lockDeployment,stepBattle,issueCommand,validateSave,settleBattle,armyCommanders,armyStratagems,battleStratagems,commandIntellect,COMMAND_RESOURCE,battleWounded,activeUnits} from '../engine.mjs';

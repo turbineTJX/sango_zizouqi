@@ -294,7 +294,7 @@ test('a ready lawful attack cannot be displaced by optional forward concentratio
 test('real carried grain bridges a finite unsupported camp without requiring every route segment to supply the whole trip',()=>{
  const {s,home,target,rear}=planningFront();home.grain=50000;rear.grain=0;target.grain=0;
  // An eligible fast column can make the round trip inside the forecast horizon.
- const rider=makeOfficer('liao',1000,0,3);rider.type='cavalry';home.units[0]=rider;
+ const rider=makeOfficer('yuanxia',1000,0,3);rider.type='cavalry';home.units[0]=rider;
  const a={...cityForce(home),units:[rider],leader:rider.id,morale:100,marchMode:'forced',roadPolicy:'main'},junction={id:'bridge-junction',kind:'junction',name:'测试路口',x:4,y:0};
  s.junctions=[junction];s.roads=[[home.id,junction.id],[junction.id,target.id]];
  for(const e of s.roads)s.roadSegments[[...e].sort().join(':')]={distance:91};updateVision(s);

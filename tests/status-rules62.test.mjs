@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {currentBattle,tacticHolder} from './helpers/current-battle.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import test from 'node:test';

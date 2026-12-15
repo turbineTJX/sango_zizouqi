@@ -108,7 +108,7 @@ test('Guandu troop edits and imported scenarios open with Guo Jia’s fixed tact
   assert.equal(unit.troops,1600);
   assert.equal(troopAptitude(unit),troopAptitude(original,expectedType));
   assert.deepEqual(unit.tacticLearning,original.tacticLearning);
-  assert.deepEqual(unit.tactics,['undermine',...choices.low,...choices.high]);
+  assert.deepEqual(unit.tactics,[...choices.low,...choices.high]);
   const restored=validateCampaign(JSON.parse(serializeCampaign(campaign)));
   assert.deepEqual(servingPeople(restored).get('jia').unit,unit);
  }

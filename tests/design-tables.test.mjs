@@ -73,14 +73,15 @@ test('editing design records drives real unit creation, learning, army attribute
  OFFICER_DESIGNS.cao.leadership=95;OFFICER_DESIGNS.cao.aptitudes.spear=3;
  OFFICER_DESIGNS.cao.formation='middle';
  TRAIT_DESIGNS.fieldMedicine.tier='普通';
- TACTIC_DESIGNS.thrust.cooldown=77;
+ TACTIC_DESIGNS.phalanx.cooldown=77;
  STRATAGEM_DESIGNS.fortify.duration=33;STRATAGEM_DESIGNS.fortify.cooldown=40;
  CITY_DESIGNS[0].name='设计验证据点';DEMO_CITY_DESIGNS[0].name='设计验证入门';
- OFFICER_ASSIGNMENTS.cao.traits=['fieldMedicine'];
+ OFFICER_ASSIGNMENTS['person-705'].traits=OFFICER_ASSIGNMENTS.cao.traits;
+   OFFICER_ASSIGNMENTS.cao.traits=['fieldMedicine'];
  const e=await import('./engine.mjs'),{passiveAttributes}=await import('./passives.mjs'),{troopAptitude}=await import('./tactic-learning.mjs'),{nationalWorld}=await import('./national-scenarios.mjs');
  const u=e.makeOfficer('cao');assert.equal(u.leadership,95);assert.equal(u.formation,'middle');assert.equal(troopAptitude(u,'spear'),3);
  assert.equal(e.unitAttributes(u).breakdown.attack.base,123);
- assert.equal(e.TACTICS_BOOK.thrust.cooldown,77);assert.equal(e.STRATAGEMS.fortify.duration,33);
+ assert.equal(e.TACTICS_BOOK.phalanx.cooldown,77);assert.equal(e.STRATAGEMS.fortify.duration,33);
  assert.equal(nationalWorld('heroes-251').cities[0].name,'设计验证据点');
  const s=e.newGame(99);assert.equal(s.cities[0].name,'设计验证入门');
  e.orderArmy(s,'a1','guandu');e.advanceTurn(s);assert.equal(e.startBattle(s),null);e.lockDeployment(s.battle);

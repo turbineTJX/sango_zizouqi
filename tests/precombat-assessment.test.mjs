@@ -45,7 +45,7 @@ test('known reserves add discounted strength rather than simultaneous full front
 });
 test('great halberd direct damage contributes while its major tactic has a use left',()=>{
  const army=force(['person-1'],{type:'greatHalberd'});
- const unit=army.units[0],shift=unitTactics(unit).find(t=>t.id==='halberd-shift');
+ const unit=army.units[0],shift=unitTactics(unit).find(t=>t.id==='cleave');
  assert.ok(shift);
  const ready=assessCombatForce(army);
  unit.tacticCasts={[shift.id]:shift.maxUses};

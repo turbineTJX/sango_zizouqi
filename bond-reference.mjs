@@ -1,7 +1,7 @@
 import {roundResult} from './number-rules.mjs';
 import {equipmentText} from './bond-equipment.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
-import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
+import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 export const bondHolders=id=>Object.entries(BOND_ASSIGNMENTS).filter(([,a])=>a[id]).map(([person,a])=>({id:person,name:OFFICER_DESIGNS[person].name,cap:a[id]}));
 export const BOND_STAT_NAMES={attack:'攻击',defense:'防御',move:'移速',attackSpeed:'攻速',siege:'攻城威力',martialPower:'武技威力',strategyPower:'谋略威力',discipline:'军纪'};
@@ -45,9 +45,12 @@ function bondEffectText(d,i){
 }
 export const bondTierText=(d,i)=>bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
 export function bondReference(id){
- const d=BOND_DESIGNS[id];if(!d)return null;
+ const d=BOND_DESIGNS[id];if(!d||!BOND_IDS.includes(id))return null;
  return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows:d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)])}]};
 }
 export function bondOverview(){
- return {title:'羁绊一览',groups:['basic','advanced'].map(grade=>({name:grade==='basic'?'低级羁绊 · 常见武将':'高级羁绊 · 稀缺武将',rows:Object.entries(BOND_DESIGNS).filter(([,d])=>d.grade===grade).map(([id,d])=>[d.name,'',d.summary+'\n'+bondHolders(id).length+'名持有者 · 门槛：'+d.thresholds.join(' / ')+'点\n'+d.tradeoff])}))};
+ return {overview:true,title:'羁绊一览',groups:[{name:'在场羁绊',rows:BOND_IDS.map(id=>{
+  const d=BOND_DESIGNS[id];
+  return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)).join('\n')];
+ })}]};
 }

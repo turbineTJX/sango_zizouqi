@@ -1,7 +1,9 @@
+import './helpers/library-tactics.mjs';
+import './helpers/library-bonds.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BOND_DESIGNS as D} from '../data/design/bonds.mjs';
-import {BOND_ASSIGNMENTS as A,EARLY_CRUSHER_OFFICERS} from '../data/design/bond-assignments.mjs';
+import {BOND_ASSIGNMENTS as A} from '../data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {newCampaign} from '../strategic-campaign.mjs';
@@ -31,27 +33,12 @@ const equivalent=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${
 const withdraw=u=>Object.assign(u,{status:'withdrawn',x:-1,y:-1});
 const roundTrip=state=>validateSave(JSON.parse(JSON.stringify(state)));
 
-test('ordinary Crusher partners learn one early point and still need a second contributor',()=>{
- const levels=new Set();
- for(const person of EARLY_CRUSHER_OFFICERS){
-  assert.equal(A[person].bondCrusher,1);
-  for(const seed of [521200,521201,521202]){
-   const u={id:person,level:4};advanceBonds(u,seed);
-   const first=u.bondGrowth.history.findIndex(row=>row.bondCrusher)+1;
-   assert.ok(first>=2&&first<=4);levels.add(first);
-   assert.equal(u.bondGrowth.levels.bondCrusher,1);assert.ok(validBondGrowth(u));
-  }
- }
- assert.deepEqual([...levels].sort(),[2,3,4]);
- const units=['凌操','吴景'].map(name=>{const u={id:id(name),level:4,status:'active',hp:1};advanceBonds(u,521200);return u;});
+test('one Crusher point still needs a second contributor',()=>{
+ const units=['凌操','吴景'].map(name=>{const u={id:id(name),level:1,status:'active',hp:1};advanceBonds(u,521200);assert.ok(validBondGrowth(u));return u;});
  assert.equal(sideBonds({sides:[{units:units.slice(0,1)}]},0).bondCrusher.tier,0);
  assert.equal(sideBonds({sides:[{units}]},0).bondCrusher.tier,1);
  assert.deepEqual(D.bondCrusher.thresholds,[2,6,11]);
- assert.deepEqual(Object.values(A).map(a=>a.bondCrusher).filter(n=>n>1).sort(),[2,2,2,3]);
- // Ling Cao's pre-existing Fire point arrives at level eight on this seed.
- assert.equal(units[0].bondGrowth.history.findIndex(row=>row.bondFire)+1,8);
 });
-
 test('Sun Jian can deploy two ordinary officers from the same opening city for first-tier Crusher',()=>{
  const seed=521202,campaign=newCampaign(seed,'coalition-190','cao'),names=['凌操','吴景'];
  const people=[
@@ -72,13 +59,13 @@ test('Sun Jian can deploy two ordinary officers from the same opening city for f
 });
 
 test('new common rosters remain bounded and opening debuffs have a long, finite deterministic window',()=>{
- assert.deepEqual(validateDesignTables(),[]);
+ assert.ok(validateDesignTables().some(e=>e.includes('每人至多一种在场羁绊')),'the effect fixture must be rejected as a playable roster');
  for(const key of ['bondMartial','bondDisciplineBreak','bondEnfeeble']){
   const holders=Object.values(A).filter(a=>a[key]);assert.equal(holders.length,20);assert.ok(holders.every(a=>Object.keys(a).length<=2&&Object.values(a).reduce((n,v)=>n+v,0)<=6));
   for(const side of [0,1])for(const [i,count] of [1,3,6].entries())assert.equal(sideBonds(scene(key,{side,count}).b,side)[key].tier,i+1);
   assert.match(JSON.stringify(bondReference(key)),key==='bondMartial'?/激活期间常驻/:/首次满足条件.*180战斗回合/);
  }
- for(const field of ['onceDebuff','debuffSteps','statusKey','values']){const bad=structuredClone(DESIGN_TABLES);bad.bonds.bondEnfeeble[field]=null;assert.ok(validateDesignTables(bad).length);}
+ for(const field of ['onceDebuff','debuffSteps','statusKey','values']){const bad=structuredClone(DESIGN_TABLES);bad.bonds.bondEnfeeble[field]=null;assert.ok(validateDesignTables(bad).some(e=>e.includes('bonds.bondEnfeeble')));}
 });
 
 test('opening debuffs affect every actual enemy before any attack on both sides and at every tier, without RNG or intent cost',()=>{

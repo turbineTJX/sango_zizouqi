@@ -1,3 +1,5 @@
+import './helpers/library-orders.mjs';
+import './helpers/library-tactics.mjs';
 import {currentBattle,readyCurrent,resumeCurrent} from './helpers/current-battle.mjs';
 import {tacticPools,LEARNING_TROOPS} from '../tactic-learning.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
@@ -28,7 +30,7 @@ test('learned loadouts persist, ordering works and unlearned additions fail with
 test('force and intellect fixed actions use distinct authored power channels',()=>{for(const [id,type,attr]of [['repeat','crossbow','martialPower'],['tremor','siege','strategyPower']]){const x=currentBattle(id,type);x.target.x=6;x.rear.x=13;x.rear.y=7;assert.equal(TACTICS_BOOK[id].power.attribute,attr);readyCurrent(x,id);stepBattle(x.b);assert.equal(x.u.tacticCasts[id],1);assert.ok(x.target.hp<x.target.maxHp);resumeCurrent(x);}});
 test('confusion and seal block an actual fixed tactic while seal still permits basic attacks',()=>{for(const status of ['confuse','seal']){const x=currentBattle('thrust','spear');setStatus(x.b,x.u,status,10);readyCurrent(x,'thrust');x.u.cooldown=0;stepBattle(x.b);assert.equal(x.u.tacticCasts.thrust||0,0);assert.equal(x.b.effects.some(e=>e.from===x.u.id&&!e.skill&&e.damage>0),status==='seal');}});
 test('current rally restores actual intent and ward taunts a legal nearby enemy',()=>{const r=currentBattle('rally','archer');readyCurrent(r,'rally');stepBattle(r.b);assert.ok(r.ally.intent>0);resumeCurrent(r);let applied=false;for(let seed=1;seed<=30&&!applied;seed++){const w=currentBattle('taunt','baier',{seed});readyCurrent(w,'taunt');stepBattle(w.b);assert.equal(w.u.tacticCasts.taunt,1);applied=w.b.sides[1].units.some(u=>u.statuses.taunt?.sourceId===w.u.id);resumeCurrent(w);}assert.ok(applied);});
-test('current cavalry harassment suppresses the real target without granting retired lure',()=>{const x=currentBattle('harass','cavalry');x.target.intent=80;readyCurrent(x,'harass');stepBattle(x.b);assert.ok(x.target.intent<80);assert.ok(hasStatus(x.b,x.target,'disrupted'));assert.equal(x.u.tactics.includes('lure'),false);resumeCurrent(x);});
+test('current cavalry harassment suppresses the real target without also casting lure',()=>{const x=currentBattle('harass','cavalry');x.target.intent=80;readyCurrent(x,'harass');stepBattle(x.b);assert.ok(x.target.intent<80);assert.ok(hasStatus(x.b,x.target,'disrupted'));assert.equal(x.u.tacticCasts.lure,undefined);resumeCurrent(x);});
 test('area dispel and speed preserve real tactic cooldowns and persist across current saves',()=>{
  const state=encounter('person-290','person-366'),b=state.battle;lockDeployment(b);const u=b.sides[0].units[0],skill=unitTactics(u)[0].id;
  setStatus(b,u,'confuse',20);setStatus(b,u,'burn',20,{amount:20,sourceId:b.sides[1].units[0].id});u.skillReady[skill]=20;

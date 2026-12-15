@@ -1,3 +1,5 @@
+import './helpers/library-orders.mjs';
+import './helpers/library-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
@@ -95,8 +97,9 @@ test('shields and different defenses resolve independently without reallocating 
 
 test('an enchanted contact attack consumes one charge and divides extra fire damage',()=>{
   for(const n of [1,3]){
-    const x=scene(n,'archer');Object.assign(x.u,makeOfficer('yuanxia',3000,0,1,83),{type:'archer'});configureTactics(x.u,roleTacticIds(x.u,'assault'));
-    x.u.intent=TACTICS_BOOK.fire.threshold;x.u.skillReady.fire=0;
+    const x=scene(n,'archer');Object.assign(x.u,makeOfficer('yuanxia',3000,0,1,83),{type:'archer',formType:null});
+    assert.ok(unitTactics(x.u).some(t=>t.id==='fire'));
+    x.u.intent=TACTICS_BOOK.fire.threshold;x.u.skillReady=Object.fromEntries(unitTactics(x.u).map(t=>[t.id,t.id==='fire'?0:999]));x.u.cooldown=999;
     stepBattle(x.b);assert.equal(x.u.statuses.attackOrb.charges,3);
     const before=x.u.intent;x.u.cooldown=0;stepBattle(x.b);
     assert.equal(hits(x).length,n);assert.equal(x.u.statuses.attackOrb.charges,2);

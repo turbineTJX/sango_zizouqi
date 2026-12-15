@@ -11,7 +11,7 @@ test('ordinary learning pools retain low/high slots and exclusive roles have dis
     const p=tacticPools(type);
     
     for(const id of p.low){assert.equal(TACTICS_BOOK[id].learningTier,'low');assert.ok(TACTICS_BOOK[id].intentCost<=5);}
-    for(const id of p.high){assert.equal(TACTICS_BOOK[id].learningTier,'high');assert.ok(TACTICS_BOOK[id].threshold>=45&&TACTICS_BOOK[id].threshold<=65);}
+    for(const id of p.high){assert.equal(TACTICS_BOOK[id].learningTier,'high');assert.ok(TACTICS_BOOK[id].threshold>=TACTICS_BOOK[id].intentCost&&TACTICS_BOOK[id].threshold<=30);}
   }
   assert.equal(TACTICS_BOOK.protect,undefined);
   assert.equal(TACTICS_BOOK.undermine.tempoRole,'持续专属');

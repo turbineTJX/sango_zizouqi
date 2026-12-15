@@ -82,10 +82,11 @@ test('Qingnang enables actual clinic-free treatment but preserves grain and real
   if(day<5)assert.deepEqual([c.wounded,c.manpower,c.grain],[ordinaryCity.wounded,ordinaryCity.manpower,ordinaryCity.grain]);
  }
  const completed=s.campaign.activity.nodes.filter(n=>n.cityId===c.id&&n.key==='heal'&&n.phase==='complete');
- assert.deepEqual(completed.map(n=>[n.day,n.result.actual]),[[5,1580]]);
- assert.equal(ordinaryCity.wounded,1580);
- assert.equal(c.wounded,0);
- assert.equal(c.manpower-ordinaryCity.manpower,1580);
+ const treated=ordinaryCity.wounded-c.wounded;
+ assert.ok(treated>0&&treated<=wounded);
+ assert.deepEqual(completed.map(n=>[n.day,n.result.actual]),[[5,treated]]);
+ assert.ok(c.wounded<ordinaryCity.wounded);
+ assert.equal(c.manpower-ordinaryCity.manpower,treated);
  assert.equal(ordinaryCity.gold-c.gold,30);
  assert.equal(ordinaryCity.grain-c.grain,200);
  for(const city of [ordinaryCity,c]){

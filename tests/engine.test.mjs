@@ -1,7 +1,7 @@
+import {hexDistance} from '../hex-grid.mjs';
 import {currentBattle} from './helpers/current-battle.mjs';
 import {frontlineCapacity,validFrontline} from '../army-trait-rules.mjs';
 import {appointTestCommanders} from './helpers/commanders.mjs';
-import {learnFixtureTactics,syncFixtureLearning} from './helpers/learn-tactics.mjs';
 import {TACTICS_BOOK} from '../tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -168,13 +168,13 @@ test('losing the final friendly city ends the scenario', () => {
 });
 
 test('a ready shaped skill spends its use before damage resolves at the saved aim deadline', () => {
-  const {state:s,b,u:a,target:d}=currentBattle('thrust','spear');
+  const {state:s,b,u:a,target:d}=currentBattle('cleave','halberd');
   for(const u of b.sides.flatMap(s=>s.units))u.statuses.root={until:999};
-  a.intent=100;a.cooldown=99;a.skillReady.thrust=0;const hp=d.hp;
+  a.intent=100;a.cooldown=99;a.skillReady.cleave=0;const hp=d.hp;
   stepBattle(b);
   assert.equal(a.skillCasts,1);assert.equal(d.hp,hp);assert.ok(a.tacticAim);
-  assert.equal(a.skillReady.thrust,b.tick+TACTICS_BOOK.thrust.cooldown);
-  const resume=validateSave(structuredClone(syncFixtureLearning(s))),deadline=a.tacticAim.resolveAt;
+  assert.equal(a.skillReady.cleave,b.tick+TACTICS_BOOK.cleave.cooldown);
+  const resume=validateSave(structuredClone(s)),deadline=a.tacticAim.resolveAt;
   while(b.tick<deadline){stepBattle(b);stepBattle(resume.battle);}
   assert.deepEqual(resume.battle,b);assert.ok(d.hp<hp);
   assert.ok(b.effects.some(e=>e.from===a.id&&e.skill&&e.phase==='impact'));
@@ -187,8 +187,8 @@ test('saving after immediate skills resumes identically without duplicating a hi
   assert.deepEqual(resumed.battle,s.battle);
 });
 test('pending casts from the removed windup format are rejected',()=>{
-  const {state:s,u:a,target:d}=currentBattle('thrust','spear');
-  validateSave(structuredClone(s));a.cast={skillId:'thrust',targetId:d.id,remaining:2};
+  const {state:s,u:a,target:d}=currentBattle('cleave','halberd');
+  validateSave(structuredClone(s));a.cast={skillId:'cleave',targetId:d.id,remaining:2};
   assert.throws(()=>validateSave(s),/待施放/);
 });
 test('a defeated unit cannot use a ready skill',()=>{
@@ -217,9 +217,9 @@ test('skill events carry enough data to show effects after the victim leaves the
 });
 
 function duel() {
- const x=currentBattle('thrust','spear',{requireS:true}),s=x.state,b=x.b;
+ const x=currentBattle('cleave','halberd',{requireS:true}),s=x.state,b=x.b;
  b.sides[0].units=[x.u];b.sides[1].units=[x.target];
- b.sides.forEach((side,index)=>{const u=side.units[0];Object.assign(u,{x:4+index,y:3,intent:0,cooldown:index?99:0,skillReady:{}});if(!index)assert.equal(learnFixtureTactics(u,['thrust','phalanx']),null);});
+ b.sides.forEach((side,index)=>{const u=side.units[0];Object.assign(u,{x:4+index,y:3,intent:0,cooldown:index?99:0,skillReady:{}});});
  return s;
 }
 
@@ -232,10 +232,10 @@ test('intent grows from actual attacks and surviving hits, never elapsed time', 
 });
 test('a ready tactic casts with fixed intent expenditure, regardless of morale or attack cooldown', () => {
   const s=duel(),b=s.battle,a=b.sides[0].units[0];
-  const intent=unitTactics(a).find(s=>s.id==='thrust').threshold+17;
+  const intent=unitTactics(a).find(s=>s.id==='cleave').threshold+17;
   a.intent=intent;a.morale=0;a.cooldown=99;a.skillCooldown=999;
   stepBattle(b);
-  assert.equal(a.tacticCasts.thrust,1);assert.equal(a.intent,intent-TACTICS_BOOK.thrust.intentCost);
+  assert.equal(a.tacticCasts.cleave,1);assert.equal(a.intent,intent-TACTICS_BOOK.cleave.intentCost);
 });
 test('no valid target preserves intent and leaving range cannot duplicate an instant hit', () => {
   const s=duel(),b=s.battle,a=b.sides[0].units[0],d=b.sides[1].units[0];
@@ -244,17 +244,17 @@ test('no valid target preserves intent and leaving range cannot duplicate an ins
   a.x=4;d.x=5;stepBattle(b);assert.equal(a.skillCasts,1);
   d.x=13;
   stepBattle(b);
-  assert.equal(a.intent,skillThreshold(a)-TACTICS_BOOK.phalanx.intentCost);assert.equal(a.skillCasts,1);
+  assert.equal(a.intent,skillThreshold(a)-TACTICS_BOOK.cleave.intentCost);assert.equal(a.skillCasts,1);
 });
 test('each skill has its own threshold, and intent below threshold cannot cast', () => {
   const s=duel(),b=s.battle,a=b.sides[0].units[0];
-  assert.equal(unitTactics(a).find(s=>s.id==='thrust').threshold,45);
-  assert.equal(TACTICS_BOOK.undermine.threshold,35);
+  assert.equal(unitTactics(a).find(s=>s.id==='cleave').threshold,25);
+  assert.equal(TACTICS_BOOK.phalanx.threshold,15);
   a.intent=skillThreshold(a)-1;a.cooldown=99;stepBattle(b);assert.equal(a.skillCasts,0);
 });
 test('deployment can move, swap, reset and persist without advancing time', () => {
   const s=newGame();orderArmy(s,'a1','guandu');advanceTurn(s);startBattle(s);const b=s.battle;
-  assert.equal(isDeploying(b),true);assert.ok(issueCommand(b,'cao-wuchao'));
+  assert.equal(isDeploying(b),true);assert.ok(issueCommand(b,'fortify'));
   const [a,d]=activeUnits(b,0),oldD={x:d.x,y:d.y};
   assert.equal(deployUnit(b,a.id,0,0),null);assert.equal(a.x,0);assert.equal(a.y,0);
   assert.equal(deployUnit(b,a.id,d.x,d.y),null);assert.equal(d.x,0);assert.equal(d.y,0);assert.equal(a.x,oldD.x);
@@ -264,9 +264,9 @@ test('deployment can move, swap, reset and persist without advancing time', () =
   assert.equal(lockDeployment(b),null);assert.ok(deployUnit(b,a.id,0,0));
 });
 test('paused command consumes full gauge, preserves time and covers active troops only',()=>{
- const s=encounter(521200,'cao'),b=s.battle;b.commandProgress=12000;assert.equal(issueCommand(b,'cao-wuchao'),null);
- assert.equal(b.tick,0);assert.equal(b.commandProgress,0);for(const u of b.sides[0].units)assert.equal(!!u.statuses.magicImmune,u.status==='active');
- assert.ok(issueCommand(b,'cao-wuchao'));validateSave(JSON.parse(JSON.stringify(s)));
+ const s=encounter(521200,'cao'),b=s.battle;b.commandProgress=12000;const source=activeUnits(b,0)[0];assert.equal(issueCommand(b,'fortify',source),null);
+ assert.equal(b.tick,0);assert.equal(b.commandProgress,0);for(const u of b.sides[0].units)assert.equal(!!u.statuses.shield,u.status==='active'&&hexDistance(u,source)<=2);
+ assert.ok(issueCommand(b,'fortify'));validateSave(JSON.parse(JSON.stringify(s)));
 });
 
 test('missing deployment and command state is rejected instead of reconstructed', () => {

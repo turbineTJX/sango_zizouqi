@@ -344,10 +344,14 @@ test('intercepting a signed ransom transfers custody at the road contact and ref
  // The real escort pays daily fares from the receiving city until handoff.
  const escort=servingPeople(peaceful).get(delivered.clauses.find(c=>c.kind==='prisoner').carrierId);
  assert.equal(escort.unit.mission.homeCity,recipient.id);
- const payerGold=payer.gold,recipientGold=recipient.gold,fares=delivered.expenses.sunce;
+ // Other envoys may also charge this capital. Include every actual fare during the handoff.
+ const policy=peaceful.campaign.diplomacy.policies.sunce;
+ const payerGold=payer.gold,recipientGold=recipient.gold,fares=policy.fees,turn=policy.feeTurn,escortFares=delivered.expenses.sunce;
  untilDiplomatic(peaceful,()=>payment.status==='done');
  assert.equal(payment.delivered,gold.amount);
- assert.equal(payer.gold,payerGold);assert.equal(recipient.gold,recipientGold+payment.amount-(delivered.expenses.sunce-fares));
+ assert.equal(policy.feeTurn,turn);
+ assert.ok(delivered.expenses.sunce>escortFares);
+ assert.equal(payer.gold,payerGold);assert.equal(recipient.gold,recipientGold+payment.amount-(policy.fees-fares));
  const handoff=delivered.clauses.find(c=>c.kind==='prisoner');
  assert.equal(handoff.delivered,1);
  const returned=peaceful.campaign.idle.find(o=>o.unit.id===prisoner.id);

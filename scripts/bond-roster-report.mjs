@@ -6,5 +6,5 @@ export function bondRosterAudit(d){
   const minimum=b.thresholds.map(target=>{let points=0,count=0;while(points<target&&count<all.length)points+=all[count++][1][key];return points>=target?count:'不可达';});
   return `| ${b.name} | ${b.thresholds.join('／')} | ${all.length} | ${names(3)} | ${names(2)} | ${minimum.join('／')} | ${all.slice(0,n).map(([id,a])=>d.officers[id].name+' '+a[key]).join('、')} |`;
  });
- return '## 个人上限与各档难度\n\n至少人数按全部832人满级的理论最优组合计算，不承诺某剧本能招齐。低级满档至少六名专攻持有者，高级依赖指定二点核心与一点搭档；这些部队须同时在场，后备不能凑点。\n\n| 羁绊 | 档位 | 持有人数 | 3级代表 | 2级名单／高级核心 | 各档至少人数 | 满档理论示例 |\n| --- | --- | --- | --- | --- | --- | --- |\n'+rows.join('\n')+'\n\n';
+ return '## 个人上限与各档难度\n\n至少人数按全部832人满级的理论最优组合计算，不承诺某剧本能招齐。低级满档至少六名专攻持有者，桃园由刘备、关羽、张飞各提供一点；这些部队须同时在场，后备不能凑点。\n\n| 羁绊 | 档位 | 持有人数 | 3级代表 | 2级名单／高级核心 | 各档至少人数 | 满档理论示例 |\n| --- | --- | --- | --- | --- | --- | --- |\n'+rows.join('\n')+'\n\n';
 }

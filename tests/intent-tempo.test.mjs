@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {currentBattle,tacticHolder} from './helpers/current-battle.mjs';
 import {initializeTacticLearning} from '../tactic-learning.mjs';
 import {unitTactics} from '../tactics.mjs';
@@ -13,7 +14,7 @@ function duel(){
   b.sides[0].units=[a];b.sides[1].units=[d];
   for(const [u,id,x] of [[a,tacticHolder('repeat','crossbow',[],true),4],[d,'target',6]]){
     Object.assign(u,{id,level:1,type:'crossbow',x,y:2,hp:3000,maxHp:3000,initial:3000,battleDamage:0,healed:0,intent:0,statuses:{},cooldown:999});
-    initializeTacticLearning(u,751);u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));
+    initializeTacticLearning(u,751);u.bondGrowth.levels={};u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));
   }
   lockDeployment(b);return {b,a,d};
 }

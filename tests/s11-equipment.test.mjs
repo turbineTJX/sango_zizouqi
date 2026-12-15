@@ -72,7 +72,7 @@ test('all eight equipment forms use their own grades, even for zero and when swi
     const forms=['spear','longbow','tigerCavalry'].map(type=>({...u,type,formType}));
     for(const v of forms){
      assert.equal(troopAptitude(v),grade);
-     assert.deepEqual(tacticLearningLimits(v),{low:grade===3?2:1,high:grade>=2?1:0});
+     assert.deepEqual(tacticLearningLimits(v),{low:0,high:1});
      assert.deepEqual(learnedTacticIds(v),learnedTacticIds(forms[0]));
     }
    }
@@ -80,27 +80,24 @@ test('all eight equipment forms use their own grades, even for zero and when swi
  });
 });
 
-test('a naval specialist gains the second small slot on water, with shared cooldowns on landing and re-entry',()=>{
+test('land, water and siege each carry one action and preserve shared cooldowns on re-entry',()=>{
  withOfficerLibrary(library,()=>{
   const s=generateBattle({...defaultCustomBattle(),terrain:'river',battleKind:'siege',gateHp:50000,
    ownTeam:[{id:'s11-245',troops:3000,level:3,type:'spear',equipment:{ship:'louShip',siege:'siege'}}],
    enemyTeam:[{id:'s11-071',troops:3000,level:3,type:'spear'}]});
   const b=s.battle;assert.equal(lockDeployment(b),null);
   const u=b.sides[0].units[0],target=b.sides[1].units[0];
-  const small=()=>unitTactics(u).filter(t=>!t.special&&t.learningTier==='low');
-  const water=()=>{Object.assign(u,{x:3,y:3});syncCombatForm(b,u);assert.equal(u.formType,'louShip');};
+  const ordinary=()=>unitTactics(u).filter(t=>!t.special);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);
-  assert.equal(small().length,1);water();
-  const [primary,second]=small();assert.ok(second);
-  assert.notEqual(tacticSlot(primary,u),tacticSlot(second,u));
-  u.skillReady[second.id]=40;
-  assert.equal(tacticReadyAt(u,primary),0);
-  const left=tacticUsesLeft(u,second);
+  assert.deepEqual(ordinary().map(t=>t.id),['phalanx']);
+  const water=()=>{Object.assign(u,{x:3,y:3});syncCombatForm(b,u);assert.equal(u.formType,'louShip');};
+  water();assert.deepEqual(ordinary().map(t=>t.id),['broadside']);
+  const [shot]=ordinary(),left=tacticUsesLeft(u,shot);u.skillReady[shot.id]=40;
   Object.assign(u,{x:8,y:1});syncCombatForm(b,u,b.siege.gate);
-  assert.equal(u.formType,'siege');assert.equal(small().length,1);
+  assert.equal(u.formType,'siege');assert.deepEqual(ordinary().map(t=>t.id),['bombard']);
+  assert.equal(tacticReadyAt(u,ordinary()[0]),40);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);assert.equal(u.formType,null);
-  water();assert.equal(tacticReadyAt(u,TACTICS_BOOK[second.id]),40);
-  assert.equal(tacticUsesLeft(u,second),left);
+  water();assert.equal(tacticReadyAt(u,shot),40);assert.equal(tacticUsesLeft(u,shot),left);
   validateSave(structuredClone(s));
  });
 });

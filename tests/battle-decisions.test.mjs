@@ -151,7 +151,7 @@ test('reinforcement councils appoint only arrived local survivors and preserve p
  const s=generateBattle(d),b=s.battle;lockDeployment(b);quiet(b);
  const own=b.sides[0],armyId=own.units.find(u=>u.id==='cao').armyId,future=own.units.find(u=>u.reinforcementIndex===0);
  assert.match(appointBattleRoles(b,future.armyId,{leader:future.id,advisor:future.id}),/军议/);
- while(b.tick<59)stepBattle(b,{aiSides:[]});assert.equal(issueCommand(b,'cao-wuchao'),null);
+ while(b.tick<59)stepBattle(b,{aiSides:[]});assert.equal(issueCommand(b,'fortify',own.units.find(u=>u.id==='cao')),null);
  stepBattle(b,{aiSides:[]});stepBattle(b,{aiSides:[]});assert.equal(b.reinforcementCouncil,'pending');assert.equal(openReinforcementCouncil(b),null);
  const before=structuredClone({last:b.lastCommand,ready:b.commandReady,progress:b.commandProgress,uses:own.stratagemUses,statuses:own.units.map(u=>u.statuses),positions:own.units.map(u=>[u.id,u.x,u.y,u.status]),intent:own.units.map(u=>u.intent)});
  assert.match(appointBattleRoles(b,armyId,{leader:future.id,advisor:'jia'}),/本军团/);

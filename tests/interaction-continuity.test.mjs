@@ -26,7 +26,7 @@ test('unchanged troop fields do not enroll extra units or erase the destination 
 test('transport preview uses actual carrier speed and relay handoff days without changing the campaign',()=>{
  for(const [grain,relay] of [[0,null],[47,null],[47,'luoyang']]){
   const s=newCampaign(203,'guandu-200');
-  const carrierAtHome=s.campaign.idle.find(o=>o.faction==='cao'&&hasStrategicTrait(o.unit,'relayCargo'));
+  const carrierAtHome=s.campaign.idle.find(o=>o.faction==='cao'&&o.location==='xuchang'&&hasStrategicTrait(o.unit,'relayCargo'));
   assert.ok(carrierAtHome);
   const home=s.cities.find(c=>c.id===carrierAtHome.location);
   if(home.governor===carrierAtHome.unit.id)assert.equal(appointGovernor(s,home.id,null),null);

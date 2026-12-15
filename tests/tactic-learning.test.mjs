@@ -11,18 +11,21 @@ import {newCampaign,validateCampaign,serializeCampaign,changeCityTroop} from './
 import {RULES_VERSION} from '../combat-rules.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 
-test('三条威力都有大小战法，兵器保留唯一合成大战法',()=>{
- for(const type of LEARNING_TROOPS){const p=tacticPools(type),siege=TROOP_DESIGNS[type].equipmentSlot==='siege';assert.equal(p.low.length,3,type);assert.equal(p.high.length,siege?1:3,type);assert.deepEqual(p.low.map(id=>TACTICS_BOOK[id].category).sort(),['force','intellect','politics']);if(!siege)assert.deepEqual(p.high.map(id=>TACTICS_BOOK[id].category).sort(),['force','intellect','politics']);assert.equal(new Set([...p.low,...p.high]).size,siege?4:6);}
+test('各形态只带一招，弓兵和长弓按武智政取一',()=>{
+ for(const type of LEARNING_TROOPS){
+  const p=tacticPools(type),ids=[...p.low,...p.high];
+  if(['archer','longbow'].includes(type))assert.deepEqual(ids.map(id=>TACTICS_BOOK[id].category).sort(),['force','intellect','politics']);
+  else assert.equal(ids.length,1,type);
+ }
 });
-test('832名武将全部兵种和等级遵守S三项、A两项、B/C一项，种子不影响配置',()=>{
+test('832名武将的普通战法不因等级、种子或适性增加',()=>{
  for(const source of OFFICER_CATALOG){
   const a=makeOfficer(source.id,1000,0,1,0),b=makeOfficer(source.id,1000,0,10,4294967295);
   assert.deepEqual(a.tacticLearning,b.tacticLearning,source.name);
   for(const type of LEARNING_TROOPS){
-   const p=a.tacticLearning.byTroop[type],apt=troopAptitude(source,type);
-   assert.equal(p.low.length+p.high.length,[1,1,2,3][apt],source.name+'/'+type);
-   assert.equal(p.high.length,apt>=2?1:0);
-   if(apt===3)assert.equal(new Set(p.low.map(id=>TACTICS_BOOK[id].category)).size,2);
+   const p=a.tacticLearning.byTroop[type];
+   assert.equal(p.low.length+p.high.length,1,source.name+'/'+type);
+   assert.deepEqual(tacticLearningLimits(a,type),{low:p.low.length,high:p.high.length});
   }
  }
 });
@@ -36,10 +39,10 @@ test('武技、谋略、营务偏好分别按基础武智政比较，平分稳�
   [{force:80,intellect:80,leadership:70,politics:70,charm:50},'force'],
  ]){assert.equal(smallTacticCategory(stats),expected);const r=createTacticLearning({...stats,aptitudes:{spear:1}});assert.equal(r.byTroop.spear.low.length,1);}
 });
-test('仅确认16人拥有专属，一级即可跨四兵科及升级兵种携带且不挤占普通名额',()=>{
- const expected='曹操 刘备 孙策 关羽 张飞 赵云 马超 黄忠 吕布 张辽 诸葛亮 庞统 郭嘉 司马懿 周瑜 陆逊'.split(' ').sort();
+test('首批六人拥有专属，一级即可跨四兵科及升级兵种携带且不挤占普通名额',()=>{
+ const expected='关羽 张飞 黄忠 吕布 张辽 诸葛亮'.split(' ').sort();
  assert.deepEqual(OFFICER_CATALOG.filter(p=>SPECIAL_TACTICS[p.id]).map(p=>p.name).sort(),expected);
- for(const source of OFFICER_CATALOG){const u=makeOfficer(source.id,1000,0,1);assert.equal(u.tacticLearning.special,!!SPECIAL_TACTICS[u.id]);for(const type of LEARNING_TROOPS){u.type=type;u.tactics=learnedTacticIds(u);assert.equal(u.tactics.length,[1,1,2,3][troopAptitude(u)]+Number(!!SPECIAL_TACTICS[u.id]));assert.ok(validLoadout(u,u.tactics));if(SPECIAL_TACTICS[u.id])assert.ok(u.tactics.includes(SPECIAL_TACTICS[u.id]));}}
+ for(const source of OFFICER_CATALOG){const u=makeOfficer(source.id,1000,0,1);assert.equal(u.tacticLearning.special,!!SPECIAL_TACTICS[u.id]);for(const type of LEARNING_TROOPS){u.type=type;u.tactics=learnedTacticIds(u);assert.equal(u.tactics.length,1+Number(!!SPECIAL_TACTICS[u.id]));assert.ok(validLoadout(u,u.tactics));if(SPECIAL_TACTICS[u.id])assert.ok(u.tactics.includes(SPECIAL_TACTICS[u.id]));}}
 });
 test('固定记录校验拒绝额外战法、篡改和旧规则存档',()=>{
  const s=newGame(71),u=s.armies[0].units[0],before=structuredClone(u.tacticLearning);
@@ -68,7 +71,7 @@ test('所有预设共用固定配置生成器，没有场景专属授予或随�
 });
 
 
-test('16名将一级专属在四兵科及升级兵种下通过真实自动施放、次数与冷却流程',()=>{
+test('六名将一级专属在四兵科及升级兵种下通过真实自动施放、次数与冷却流程',()=>{
  for(const [id,special] of Object.entries(SPECIAL_TACTICS))for(const type of LEARNING_TROOPS){
   const entry=id=>({id,type,troops:3000,level:1});
   const state=createScenario('custom-battle',713,20,null,{seed:713,terrain:type==='ship'?'river':'land',ownTeam:[entry(id),entry('dun')],enemyTeam:[entry('wen')]});

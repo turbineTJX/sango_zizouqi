@@ -70,7 +70,7 @@ test('a fast march can fit a round trip but cannot extend the unsupported camp s
  // Camp just beyond the 180-point supply boundary. Hold carry fixed across troop counts.
  for(const edge of s.roads)s.roadSegments[[...edge].sort().join(':')]={distance:91};
  const unit=home.units[0];
- Object.assign(unit,{id:'person-482',type:'cavalry',troops:1000,leadership:45});
+ Object.assign(unit,{id:'liao',type:'cavalry',troops:1000,leadership:45});
  unit.equipment.siege=null;
  updateVision(s);
  const army={...cityForce(home),cityForce:false,units:[unit],leader:unit.id,morale:80,roadPolicy:'main',supplyCapacity:300};

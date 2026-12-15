@@ -1,3 +1,4 @@
+import './helpers/library-traits.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {makeOfficer,unitAttributes} from '../engine.mjs';import {officerTraits,taskTraits} from '../officer-traits.mjs';import {domesticEffects,passiveList} from '../passives.mjs';import {ACTIONS} from '../domestic.mjs';import {TRAIT_DESIGNS} from '../data/design/traits.mjs';import {OFFICER_ASSIGNMENTS} from '../data/design/assignments.mjs';import {workProfile} from '../work-traits.mjs';
 test('domestic abilities are command-bound rather than permanent governor income or battle stats',()=>{for(const id of ['person-533','person-443','person-255']){const u=makeOfficer(id,3000,0,1),traits=officerTraits(u);assert.deepEqual(domesticEffects(u),{});assert.deepEqual(officerTraits({...u,level:10,type:'ship'}),traits);assert.ok(passiveList(u,{}).filter(t=>t.domain==='domestic').every(t=>t.state==='内政特性 · 战场不生效'));}});

@@ -18,12 +18,12 @@ test('tactic and bond names never collide, and future collisions fail validation
  assert.deepEqual(['doubt','lure','gallop','bodyguard','chain','harass'].map(id=>TACTICS_BOOK[id].name),['惑敌','牵引','奔袭','援护','连锁','挫敌']);
 });
 
-test('siege forms have exactly one combined-power large action while ships cover three powers',()=>{
+test('siege forms have exactly one combined-power large action and one naval action per ship',()=>{
  for(const [type,id] of Object.entries(weapons)){
-  assert.equal(TROOP_TACTIC_REPERTOIRES[type].small.length,3);assert.deepEqual(TROOP_TACTIC_REPERTOIRES[type].large,[id]);
+  assert.equal(TROOP_TACTIC_REPERTOIRES[type].small.length,0);assert.deepEqual(TROOP_TACTIC_REPERTOIRES[type].large,[id]);
   assert.equal(TACTICS_BOOK[id].powerSource,'combined');
  }
- for(const type of ['ship','mengchong','louShip','fightingShip'])assert.equal(TROOP_TACTIC_REPERTOIRES[type].large.length,3);
+ for(const type of ['ship','mengchong','louShip','fightingShip'])assert.equal(TROOP_TACTIC_REPERTOIRES[type].large.length,1);
  assert.equal(TACTICS_BOOK.repeat.powerSource,undefined,'ordinary crossbows do not inherit the siege power rule');
  const copy=structuredClone(DESIGN_TABLES);copy.tactics.ram.powerSource='force';assert.ok(validateDesignTables(copy).some(e=>e.includes('合成威力')));
 });

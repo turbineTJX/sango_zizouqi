@@ -79,3 +79,16 @@ test('不同宝物的两窗修改可合并与撤销，同一件的冲突保留�
  a.change('name','甲窗再改');await a.save();b.selected='redFirmament';b.change('name','乙窗保留');
  await assert.rejects(b.save(),/其他窗口更改/);assert.equal(b.draft.treasures.redFirmament.name,'乙窗保留');assert.equal(stored.treasures.redFirmament.name,'甲窗再改');
 });
+
+test('old editor defaults follow their new bond while unrelated edits and the original file survive',()=>{
+ const p=custom();
+ Object.assign(p.treasures.artOfWar,{bondId:'bondScholar',name:'私藏兵法',description:'智略增加1点'});
+ const loaded=validateTreasurePack(p);
+ assert.deepEqual(loaded.treasures.skyHalberd,p.treasures.skyHalberd);
+ assert.equal(loaded.treasures.artOfWar.name,'私藏兵法');
+ assert.equal(loaded.treasures.artOfWar.bondId,'bondSong');
+ assert.equal(loaded.treasures.artOfWar.description,TREASURE_DESIGNS.artOfWar.description);
+ assert.equal(p.treasures.artOfWar.bondId,'bondScholar');
+ p.treasures.artOfWar.bondId='bondFire';
+ assert.throws(()=>validateTreasurePack(p));
+});

@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {currentBattle} from './helpers/current-battle.mjs';
 import {chooseStratagemPoint} from '../stratagem-area.mjs';
 import {STRATAGEMS as AREA_DESIGNS} from '../stratagems.mjs';

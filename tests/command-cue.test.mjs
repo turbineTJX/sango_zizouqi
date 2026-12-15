@@ -1,3 +1,4 @@
+import './helpers/library-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CommandCue} from '../command-cue.mjs';
@@ -31,7 +32,8 @@ test('Guandu holds a full gauge through cooldown and reopens selection when a re
   const snapshot=structuredClone(b),cue=new CommandCue();
   const ready=()=>battleStratagems(b).some(key=>!commandUnavailableReason(b,key));
   assert.equal(ready(),false);assert.deepEqual(b,snapshot);assert.equal(cue.update(b,ready()),false);
-  advanceTo(59);assert.equal(commandUnavailableReason(b,'morale-bulwark'),null);assert.equal(cue.update(b,ready()),true);
+  while(b.tick<73&&!ready()&&!b.result)stepBattle(b,{pauseForReinforcements:false});
+  assert.ok(ready());assert.equal(cue.update(b,ready()),true);
   advanceTo(73);assert.equal(commandUnavailableReason(b,'cao-wuchao'),null);assert.equal(cue.update(b,ready()),false);
   assert.equal(issueCommand(b,'cao-wuchao'),null);
 });

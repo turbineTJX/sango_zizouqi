@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {currentBattle} from './helpers/current-battle.mjs';

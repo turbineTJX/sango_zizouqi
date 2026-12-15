@@ -1,3 +1,4 @@
+import './helpers/library-traits.mjs';
 import {initializeBuildingDurability,gateDurability} from '../building-durability.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {cityWorkLimit} from '../economy.mjs';
@@ -15,7 +16,7 @@ import {peacefulCities} from './helpers/field-campaign.mjs';
 import {traitExpansionMarkdown} from '../scripts/trait-expansion-report.mjs';
 const holders=id=>Object.keys(assignments).filter(k=>assignments[k].traits.includes(id));
 function fixture(key,id,seed=71){
- const s=peacefulCities(newCampaign(seed)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);
+ const s=peacefulCities(newCampaign(seed)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);c.governor=null;
  for(const t of s.cities)t.units=t.units.filter(u=>u.id!==id);for(const a of s.armies)a.units=a.units.filter(u=>u.id!==id);s.campaign.idle=s.campaign.idle.filter(o=>o.unit.id!==id);s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==id);
  const u={...makeOfficer(id,2000),homeCity:c.id};c.units.push(u);Object.assign(c,{granary:5,grain:20000,clinic:1,workshop:1,farm:1,commerce:1,drill:1,walls:1,hall:1,manpower:10000});
  for(const v of c.units){v.troops=2000;v.wounded=1000;s.campaign.domestic.loyalty[v.id]=key==='reassure'?25:85;}

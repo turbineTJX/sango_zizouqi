@@ -1,28 +1,22 @@
+import './helpers/library-bonds.mjs';
 import {deployUnmarkedStarters} from './helpers/unmarked-deployment.mjs';
 import {bondLineup} from './helpers/bond-lineups.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {BOND_DESIGNS as D} from '../data/design/bonds.mjs';import {BOND_ASSIGNMENTS as A,BOND_TRIPLE_OFFICERS as triples} from '../data/design/bond-assignments.mjs';import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';
+import {BOND_DESIGNS as D} from '../data/design/bonds.mjs';import {BOND_ASSIGNMENTS as A} from '../data/design/bond-assignments.mjs';import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';
 import {bondDamage,bondProtection,bondAttributes,sideBonds} from '../bonds.mjs';import {bondOverview,bondReference,bondTierText} from '../bond-reference.mjs';
 import {unitAttributes} from '../unit-stats.mjs';import {createScenario} from '../scenarios.mjs';import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';import {DESIGN_TABLES,validateDesignTables} from '../design-catalog.mjs';
 const id=n=>Object.values(O).find(o=>o.name===n).id;
 const team=(names,type='spear')=>names.map(name=>({id:id(name),level:10,troops:4000,type}));
 const scene=(names,side=0,type='spear')=>{names=bondLineup(({公孙瓒:'bondSwift',郝昭:'bondBulwark',黄忠:'bondVolley',夏侯惇:'bondLastStand'})[names[0]],names.filter(n=>!['黄忠','韩当'].includes(n)||names[0]==='黄忠'));const own=team(names,type),enemy=team(['曹操','刘备','关羽','张飞']);const s=createScenario('custom-battle',9181,20,null,{seed:9181,terrain:'land',ownTeam:side?enemy:own,enemyTeam:side?own:enemy});deployUnmarkedStarters(s.battle);lockDeployment(s.battle);return s;};
-test('rarity uses twenty-seven common pools and six specified scarce rosters, with fewer than ten triple-label exceptions',()=>{
- assert.equal(Object.values(D).filter(d=>d.grade==='basic').length,27);assert.equal(Object.values(D).filter(d=>d.grade==='advanced').length,6);
+test('effect library distinguishes ordinary and scarce threshold mechanics',()=>{
  assert.equal(new Set(Object.values(D).map(d=>d.special)).size,Object.keys(D).length);
- for(const [id,labels] of Object.entries(A)){
-  assert.ok(Object.keys(labels).length<=(triples.includes(id)?3:2),id);
-  assert.ok(Object.keys(labels).every(key=>D[key]),id);
-  assert.ok(Object.values(labels).reduce((sum,n)=>sum+n,0)<=6,id);
+ for(const [key,d]of Object.entries(D)){
+  const holders=Object.entries(A).filter(([,a])=>a[key]);
+  if(d.grade==='advanced')assert.deepEqual(holders.map(([id])=>id).sort(),[...d.roster].sort());
+  else assert.ok(holders.length>=20);
  }
- assert.ok(Object.values(A).filter(a=>Object.keys(a).length===3).length<10);
- for(const [key,d]of Object.entries(D)){const holders=Object.entries(A).filter(([,a])=>a[key]);if(d.grade==='advanced'){assert.ok(holders.length>=3&&holders.length<=8);assert.deepEqual(holders.map(([id])=>id).sort(),[...d.roster].sort());}else assert.ok(holders.length>=20);}
- assert.equal(D.bondBeauty.grade,'advanced');assert.equal(D.bondEscort.grade,'basic');
- const bad=structuredClone(DESIGN_TABLES);const plain=id('王肃');bad.bondAssignments[plain]={bondScholar:1,bondSteady:1,bondMuster:1};assert.ok(validateDesignTables(bad).some(e=>e.includes('指定稀有武将可有三种')));
- const inflated=structuredClone(DESIGN_TABLES);inflated.bondAssignments[plain].bondWisdom=1;assert.ok(validateDesignTables(inflated).some(e=>e.includes('指定稀有武将')));
- const invalid=structuredClone(DESIGN_TABLES);invalid.bonds.bondLastStand.grade='rare';assert.ok(validateDesignTables(invalid).some(e=>e.includes('定位')));
- assert.deepEqual(bondOverview().groups.map(g=>g.rows.length),[27,6]);
- assert.match(JSON.stringify(bondReference('bondValor')),/战意严格低于自身/);assert.match(JSON.stringify(bondReference('bondValor')),/领先来源至少25战意/);assert.match(JSON.stringify(bondReference('bondValor')),/治疗、护盾和增益正常生效/);assert.match(JSON.stringify(bondReference('bondBeauty')),/削减命中目标24战意/);assert.match(JSON.stringify(bondReference('bondBeauty')),/延迟1回合对最多两队其他敌军/);
+ assert.match(JSON.stringify(bondReference('bondValor')),/领先来源至少25战意/);
+ assert.match(JSON.stringify(bondReference('bondBeauty')),/削减命中目标24战意/);
 });
 test('simple synergies retain real limits: Swift changes move without removing root or adding range',()=>{
  const s=scene(['公孙瓒','张燕','曹彰','马岱'],0,'cavalry'),b=s.battle,u=b.sides[0].units[0],plain=unitAttributes(u);

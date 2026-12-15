@@ -1,13 +1,12 @@
 // SP11 editions 1 and 2. Slots 700–702 change between scenarios.
 // Use game definitions only. A document never supplies executable abilities or their strength.
-import {OFFICER_ASSIGNMENTS} from './assignments.mjs';
-import {BOND_ASSIGNMENTS} from './bond-assignments.mjs';
+import {OFFICER_ASSIGNMENTS,TRAIT_IDS,STRATAGEM_IDS} from './assignments.mjs';
+import {BOND_ASSIGNMENTS,BOND_IDS} from './bond-assignments.mjs';
 
-import {S11_SPECIALISTS} from './s11-signatures.mjs';
-import {S11_COMMANDERS} from './s11-commands.mjs';
-const templates=new Map(),revised=new Map();
+// Both scenario editions use the same first set as the national and battle rosters.
+const templates=new Map();
 export function s11Template(o){
- const entry=(o.s11Edition===2?revised:templates).get(Number(o.id.slice(4))+o.name);
+ const entry=templates.get(Number(o.id.slice(4))+o.name);
  return entry?.name===o.name?entry:undefined;
 }
 function register(key,profile){
@@ -279,11 +278,10 @@ grant('bondDisciplineBreak','137陈平','266姚广孝 447韦孝宽',
 grant('bondEnfeeble','289张良','106范蠡 113孙武 129范增 256张宾',
  '3晏婴 14邹忌 16鲁仲连 52惠施 67公孙衍 93申包胥 111吴季札 172苏武 237温峤 273富弼 276郦食其 392李顺 448陆贾 528费禕 651娄敬 758赵延寿');
 
-// Older worlds must keep their original command and learning records.
-for(const [key,entry] of templates){
- const signature=S11_SPECIALISTS.get(key),orders=S11_COMMANDERS.get(key);
- revised.set(key,{...entry,...signature,stratagems:orders||entry.stratagems});
-}
-for(const key of [...S11_SPECIALISTS.keys(),...S11_COMMANDERS.keys()]){
- if(!templates.has(key))throw Error('缺少对应的剧本武将 '+key);
+// Keep identities and roles, including verified counterparts, without importing a
+// second pool of personal actions or allowing templates to bypass the roster limit.
+for(const entry of templates.values()){
+ entry.traits=entry.traits.filter(id=>TRAIT_IDS.includes(id)).slice(0,1);
+ entry.stratagems=entry.stratagems.filter(id=>STRATAGEM_IDS.includes(id)).slice(0,1);
+ entry.bonds=Object.fromEntries(Object.entries(entry.bonds).filter(([id])=>BOND_IDS.includes(id)).slice(0,1));
 }

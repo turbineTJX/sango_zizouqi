@@ -1,3 +1,4 @@
+import './helpers/library-bonds.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import{createScenario}from'../scenarios.mjs';import{lockDeployment,stepBattle,validateSave,reserveDeploymentUnit,deployUnit}from'../engine.mjs';import{setStatus,hasStatus,unitTactics}from'../tactics.mjs';import{OFFICER_DESIGNS as O}from'../data/design/officers.mjs';import{splitPeachDamage,peachInvincible}from'../bond-reserves-peach.mjs';import{grantBondEntries,bondAttributes}from'../bonds.mjs';import{bondSummary}from'../bond-display.mjs';
 const id=n=>Object.values(O).find(o=>o.name===n).id,team=names=>names.map(name=>({id:id(name),type:'spear',troops:4000,level:10}));
 function scene(own=['刘备','关羽','张飞'],enemy=['吕布','典韦','许褚'],side=0){

@@ -7,7 +7,7 @@ import {TREASURE_DESIGNS,TREASURE_RULES,EYE_ACTIONS} from './data/design/treasur
 import {WORK_MODIFIERS} from './work-traits.mjs';
 import {STRATEGIC_TRAIT_EFFECTS} from './strategic-traits.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
-import {BOND_ASSIGNMENTS,BOND_TRIPLE_OFFICERS} from './data/design/bond-assignments.mjs';
+import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {TRAIT_EVENTS,TRAIT_EFFECTS} from './trait-mechanics.mjs';
 import {ROAD_NETWORK_DESIGN} from './data/design/road-network.mjs';
 import {STATUS_DEFINITIONS,ARMY_STATUS_DEFINITIONS,REMEDIES} from './data/design/battle-statuses.mjs';
@@ -32,7 +32,7 @@ import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 import {CITY_DESIGNS,DEMO_CITY_DESIGNS} from './data/design/cities.mjs';
 import {NATIONAL_SCENARIO_DESIGNS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS} from './data/design/national-scenarios.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
-import {OFFICER_ASSIGNMENTS,TROOP_TACTIC_POOLS,INTELLECT_TACTIC_POOLS,SUPPORT_TACTIC_POOLS,TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
+import {TRAIT_IDS,STRATAGEM_IDS,TACTIC_IDS,FIXED_ACTIONS,TACTIC_HINTS,STRATAGEM_HINTS,TRAIT_HINTS,OFFICER_ASSIGNMENTS,TROOP_TACTIC_POOLS,INTELLECT_TACTIC_POOLS,SUPPORT_TACTIC_POOLS,TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
 import {TACTIC_SELECTION_RULES,TACTIC_ROLE_GROUPS,TACTIC_STAT_PREFERENCES} from './data/design/tactic-selection.mjs';
 import {DESIGN_FIELDS,DESIGN_EFFECTS,ENGINE_TRAIT_IDS} from './data/design/schema.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
@@ -104,10 +104,10 @@ export function validateDesignTables(tables=DESIGN_TABLES){
    for(const field of Object.keys(r))check((DESIGN_FIELDS[name==='demoCities'?'cities':name]).includes(field),path,'未接入字段 '+field);
   }
  }
- const pool=Object.values(tables.bonds||{});
- check(pool.filter(d=>d.grade==='basic').length===27&&pool.filter(d=>d.grade==='advanced').length===6,'bonds','共享池须为二十七种低级、六种高级');
- check(BOND_TRIPLE_OFFICERS.length<10&&new Set(BOND_TRIPLE_OFFICERS).size===BOND_TRIPLE_OFFICERS.length,'bondAssignments','三羁绊指定名单须少于十人');
- check(Object.values(tables.bondAssignments||{}).filter(a=>Object.keys(a).length===3).length<10,'bondAssignments','三羁绊持有者须少于十人');
+ // Validate the effect library, but only require reachable ranks for playable bonds.
+ for(const [name,list] of Object.entries({traits:TRAIT_IDS,bonds:BOND_IDS,stratagems:STRATAGEM_IDS,tactics:TACTIC_IDS})){
+  check(new Set(list).size===list.length&&list.every(id=>exists(tables[name],id)),name,'首批能力不能重名或缺少定义');
+ }
  for(const [id,d] of Object.entries(tables.bonds||{})){
   const path='bonds.'+id;
   if(d.special==='valorIntent')check(d.immunityGap===25,path,'勇武免疫须领先25战意');
@@ -144,6 +144,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   if(d.special==='chainAttack')check(tierNumbers('fraction',0,.5)&&rounds('statusSteps')&&d.targets?.join(',')==='2,2,3',path,'连环参数无效');
   if(d.special==='distantStrike')check(tierNumbers('controlBonus',0,.3)&&numeric(d.defenseIgnore,0,.5),path,'远击控制利用参数无效');
   if(d.special==='isolatedStrike')check(rounds('phaseSteps'),path,'袭后穿阵时长无效');
+  if(BOND_IDS.includes(id)){
   if(d.category==='rare'){const holders=Object.values(tables.bondAssignments||{}).filter(a=>a[id]);check(holders.length===3&&holders.every(a=>a[id]===1)&&d.thresholds.join(',')==='1,2,3',path,'桃园须为指定三人各一点，按一、二、三点激活');}
   const roster=Object.entries(tables.bondAssignments||{}).filter(([,a])=>a[id]);
   if(d.grade==='advanced'){
@@ -161,6 +162,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   check(caps.slice(0,6).reduce((a,b)=>a+b,0)>=d.thresholds.at(-1),path,'普通六队上场限制内最高档不可达');
   if(d.grade==='basic'){check(caps.filter(n=>n===3).length<=1&&caps.filter(n=>n===2).length<=16,path,'高等级持有者过多');check(caps.slice(0,5).reduce((a,b)=>a+b,0)<d.thresholds.at(-1),path,'低级羁绊最高档至少需要六人在场');check(caps.slice(0,2).reduce((a,b)=>a+b,0)<d.thresholds[1],path,'低级羁绊第二档至少需要三人在场');}
   if(d.special==='swornLink')check(roster.length===3&&['person-636','person-99','person-433'].every(id=>tables.bondAssignments[id]?.bondPeach===1),path,'桃园名单或救援参数无效');
+  }
   if(d.special==='swornLink')check(tierNumbers('values',.01,.5)&&tierNumbers('protection',0,.4)&&d.protection[0]===0,path,'桃园分档军纪或减伤参数无效');
   if(d.special==='swornLink')check(numeric(d.furyPower,0,1)&&numeric(d.furySpeed,0,1)&&Number.isInteger(d.furySteps)&&d.furySteps>0&&d.furySteps<=20&&Number.isInteger(d.invincibleSteps)&&d.invincibleSteps>0&&d.invincibleSteps<=6,path,'桃园强化参数无效');
   if(d.special==='reserveEntry')check(d.slots?.join(',')==='1,2,3'&&tierNumbers('intent',1,100)&&d.intent.every(Number.isInteger)&&tierNumbers('entrySteps',1,12)&&d.entrySteps.every(Number.isInteger)&&tierNumbers('entryShield',0,.4),path,'蓄锐入场参数无效');
@@ -294,16 +296,27 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   check(u.id===id,'officers.'+id,'记录ID与键不一致');for(const key of ['leadership','force','intellect','politics','charm'])check(numeric(u[key],0,100),'officers.'+id+'.'+key,'须为0～100');
   check(exists(tables.troops,u.type),'officers.'+id+'.type','兵种不存在');for(const type of ['spear','halberd','cavalry','archer'])check(Number.isInteger(u.aptitudes?.[type])&&numeric(u.aptitudes[type],0,3),'officers.'+id+'.aptitudes.'+type,'适性须为0～3');
   const r=u.relations||{};for(const key of ['fatherId','motherId'])if(r[key])check(exists(tables.officers,r[key]),'officers.'+id+'.relations.'+key,'人物不存在');for(const key of ['spouseIds','swornSiblingIds','likedIds','dislikedIds'])ids(r[key],tables.officers,'officers.'+id+'.relations.'+key);
-  check(!!tables.bondAssignments?.[id]&&Object.entries(tables.bondAssignments[id]).every(([key,n])=>tables.bonds?.[key]&&Number.isInteger(n)&&n>=1&&n<=3),'bondAssignments.'+id,'羁绊上限须为1～3且引用共享池');
-  const labels=Object.keys(tables.bondAssignments?.[id]||{}).length;check(labels>=0&&labels<=(BOND_TRIPLE_OFFICERS.includes(id)?3:2),'bondAssignments.'+id,'通常零至两种，仅指定稀有武将可有三种羁绊');
-  const budget=Object.values(tables.bondAssignments?.[id]||{}).reduce((n,v)=>n+v,0);check(budget>=0&&budget<=6,'bondAssignments.'+id,'个人总点数须为0～6');
+  check(!!tables.bondAssignments?.[id]&&Object.entries(tables.bondAssignments[id]).every(([key,n])=>BOND_IDS.includes(key)&&tables.bonds?.[key]&&Number.isInteger(n)&&n>=1&&n<=3),'bondAssignments.'+id,'羁绊上限须为1～3且引用共享池');
+  check(Object.keys(tables.bondAssignments?.[id]||{}).length<=1,'bondAssignments.'+id,'每人至多一种在场羁绊');
   check(exists(tables.assignments,id),'assignments.'+id,'缺少武将能力分配');
  }
  for(const [id,a] of Object.entries(tables.assignments)){
   check(exists(tables.officers,id),'assignments.'+id,'武将不存在');ids(a.traits,tables.traits,'assignments.'+id+'.traits');ids(a.stratagems,tables.stratagems,'assignments.'+id+'.stratagems');
-  if(a.specialTactic)check(tables.tactics[a.specialTactic]?.special,'assignments.'+id+'.specialTactic','须引用专属战法');
-  const u=tables.officers[id];if(u){check(a.stratagems.length<=(id==='person-290'?2:1),'assignments.'+id+'.stratagems','超过当前军略资格或名额');}
+  check(a.traits.length<=1&&a.traits.every(key=>TRAIT_IDS.includes(key)),'assignments.'+id+'.traits','每人至多一项已开放特性');
+  check(a.stratagems.length<=1&&a.stratagems.every(key=>STRATAGEM_IDS.includes(key)),'assignments.'+id+'.stratagems','每人至多一项已开放军略');
+  if(a.specialTactic)check(TACTIC_IDS.includes(a.specialTactic)&&tables.tactics[a.specialTactic]?.special,'assignments.'+id+'.specialTactic','须引用专属战法');
   for(const key of a.stratagems)if(tables.stratagems[key])check(tables.stratagems[key].roster?.includes(id),'assignments.'+id+'.stratagems','不在军略指定人物名单');
+ }
+ for(const [list,hints,grants] of [
+  [TRAIT_IDS,TRAIT_HINTS,Object.values(tables.assignments).flatMap(a=>a.traits)],
+  [STRATAGEM_IDS,STRATAGEM_HINTS,Object.values(tables.assignments).flatMap(a=>a.stratagems)],
+  [TACTIC_IDS,TACTIC_HINTS,[...Object.values(tables.assignments).map(a=>a.specialTactic),...['troopPools','intellectPools','supportPools'].flatMap(k=>Object.values(tables[k]).flat())]],
+ ]){
+  for(const id of list){
+   check(grants.includes(id),'abilities.'+id,'一览中的能力须有可获得的来源');
+   check(!!hints[id]?.trim(),'abilities.'+id,'缺少简述');
+  }
+  for(const id of Object.keys(hints))check(list.includes(id),'abilities.'+id,'未开放能力不应出现在简述中');
  }
  for(const name of ['troopPools','intellectPools','supportPools']){
   for(const type of Object.keys(tables.troops))ids(tables[name][type],tables.tactics,name+'.'+type);
@@ -313,14 +326,20 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  for(const [role,list] of Object.entries(TACTIC_ROLE_GROUPS))ids(list,tables.tactics,'tacticSelection.roles.'+role);
  for(const [id,weights] of Object.entries(TACTIC_STAT_PREFERENCES))check(exists(tables.tactics,id)&&Object.entries(weights).every(([key,n])=>['force','intellect','leadership','politics','charm'].includes(key)&&numeric(n,0,1)),'tacticSelection.preferences.'+id,'战法属性偏好无效');
  for(const type of Object.keys(tables.troops)){
-  const siege=tables.troops[type].equipmentSlot==='siege',largeCount=siege?1:3;
-  const all=[...(tables.troopPools[type]||[]),...(tables.intellectPools[type]||[]),...(tables.supportPools[type]||[])];
-  const small=all.filter(id=>tables.tactics[id]?.learningTier==='low'),big=all.filter(id=>tables.tactics[id]?.learningTier==='high');
-  check(all.length===3+largeCount&&new Set(all).size===3+largeCount&&small.length===3&&big.length===largeCount,'fixedTactics.'+type,'须有三个小战法，兵器一个大战法，其余三个大战法');
-  check(['force','intellect','politics'].every(category=>small.filter(id=>tables.tactics[id]?.category===category).length===1),'fixedTactics.'+type,'小战法池须覆盖武技、谋略、营务三类');
-  if(siege)check(big.every(id=>tables.tactics[id]?.powerSource==='combined'),'fixedTactics.'+type,'兵器大战法须使用当前武技、谋略合成威力');
-  else check(['force','intellect','politics'].every(category=>big.filter(id=>tables.tactics[id]?.category===category).length===1)&&big.every(id=>tables.tactics[id]?.powerSource===undefined),'fixedTactics.'+type,'非兵器大战法池须覆盖武技、谋略、营务三类');
-  check(TROOP_TACTIC_REPERTOIRES[type]?.small.length===3&&TROOP_TACTIC_REPERTOIRES[type]?.large.length===largeCount&&all.every(id=>[...TROOP_TACTIC_REPERTOIRES[type].small,...TROOP_TACTIC_REPERTOIRES[type].large].includes(id)),'fixedTactics.'+type,'固定池与兵种战法来源不一致');
+  const slots=['troopPools','intellectPools','supportPools'];
+  const all=slots.flatMap((pool,i)=>{
+   const ids=tables[pool][type]||[];
+   check(ids.length<=1&&ids.every(id=>TACTIC_IDS.includes(id)&&!tables.tactics[id]?.special&&tables.tactics[id]?.category===['force','intellect','politics'][i]),'fixedTactics.'+type,'同一兵种每类只可有一项开放普通战法');
+   return ids;
+  });
+  const entry=TROOP_TACTIC_REPERTOIRES[type],expected=entry&&[...entry.small,...entry.large];
+  check((all.length===1||all.length===3)&&expected?.length===all.length&&expected.every(id=>all.includes(id)),'fixedTactics.'+type,'单招或按主属性三选一，须与兵种表一致');
+  for(const [i,stat] of ['force','intellect','politics'].entries()){
+   const fixed=FIXED_ACTIONS[type]?.[stat],id=all.length===1?all[0]:tables[slots[i]][type]?.[0];
+   const tier=tables.tactics[id]?.learningTier;
+   check(fixed&&fixed.low.length+fixed.high.length===1&&fixed[tier]?.[0]===id,'fixedTactics.'+type+'.'+stat,'固定携带须与兵种、主属性和档次一致');
+  }
+  if(tables.troops[type].equipmentSlot==='siege')check(all.every(id=>tables.tactics[id]?.powerSource==='combined'),'fixedTactics.'+type,'兵器须使用合成威力');
  }
  for(const name of ['cities','demoCities']){
   check(new Set(tables[name].map(c=>c.id)).size===tables[name].length,name,'重复据点ID');

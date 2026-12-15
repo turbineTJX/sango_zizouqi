@@ -46,7 +46,7 @@ function nextBattle(a,enemy){
 test('Cao survives with his learned abilities, while battle settlement appoints a living troop commander',()=>{
  const {s,a,r}=fixture(),cao=a.units.find(u=>u.id==='cao'),learning=structuredClone(cao.tacticLearning);
  run(s,r,()=>r.battle.sides[0].units.find(u=>u.id==='cao').status==='defeated');
- assert.ok(!r.settled);assert.ok(!battleStratagems(r.battle).includes('cao-wuchao'));
+ assert.ok(!r.settled);assert.ok(!battleStratagems(r.battle).includes('fortify'));
  const old=JSON.parse(serializeCampaign(s));old.campaign.version=15;assert.throws(()=>validateCampaign(old),/不兼容/);
  const resumed=restore(s),copyRecord=resumed.campaign.battles.find(x=>x.id===r.id);
  run(s,r);run(resumed,copyRecord);assert.equal(serializeCampaign(s),serializeCampaign(resumed));
@@ -57,24 +57,28 @@ test('Cao survives with his learned abilities, while battle settlement appoints 
  assert.ok(s.campaign.idle.some(o=>o.unit.id==='cao'&&o.returningHome&&o.destination==='xuchang'));assert.ok(!s.campaign.domestic.people.some(p=>p.id==='cao'));assert.ok(!s.cities.some(c=>c.units.some(u=>u.id==='cao')));
  assert.match(s.campaign.personnelEvents.find(e=>e.id===r.id+':cao').text,/返回许昌/);
  assert.match(campaignInfoDetail(s,'officer','cao').sections.map(x=>x.html).join(''),/返城|移动|运输/);
- assert.ok(!armyCommanders(a).some(c=>c.id==='cao'));assert.ok(!armyStratagems(a).includes('cao-wuchao'));
+ assert.ok(!armyCommanders(a).some(c=>c.id==='cao'));assert.ok(!armyStratagems(a).includes('fortify'));
  const next=nextBattle(a,r.armies.find(x=>x.faction==='yuan'));
- assert.ok(!next.sides[0].units.some(u=>u.id==='cao'));assert.ok(!next.sides[0].commanders.some(c=>c.id==='cao'));assert.ok(!battleStratagems(next).includes('cao-wuchao'));
+ assert.ok(!next.sides[0].units.some(u=>u.id==='cao'));assert.ok(!next.sides[0].commanders.some(c=>c.id==='cao'));assert.ok(!battleStratagems(next).includes('fortify'));
  const commander=a.units.find(u=>u.id===a.leader);assert.ok(next.sides[0].units.every(u=>u.commandBonus===commander.leadership/1000));
  assert.ok(movementPoints(a)>movementPoints({...a,units:a.units.map(u=>u.id===a.leader?{...u,leadership:0}:u)}));
  const count=s.campaign.personnelEvents.length;advanceCampaignStep(s);assert.equal(s.campaign.personnelEvents.length,count);restore(s);
  // The escaped officer returns independently; legal city recruitment restores
  // actual manpower without changing learned abilities.
  const c=s.cities.find(c=>c.id==='xuchang'),poolBefore=c.wounded,returningWounded=cao.wounded;
+ const inbound=s.campaign.idle.filter(o=>o.returningHome&&o.destination===c.id).map(o=>({unit:o.unit,wounded:o.unit.wounded}));
  run(s,r,()=>s.campaign.idle.some(o=>o.unit===cao&&o.location===c.id&&!o.destination));
- assert.ok(returningWounded>0);assert.equal(c.wounded,poolBefore+returningWounded);assert.equal(cao.wounded,0);
+ const arrived=inbound.filter(p=>s.campaign.idle.some(o=>o.unit===p.unit&&o.location===c.id&&!o.destination));
+ assert.ok(returningWounded>0&&arrived.some(p=>p.unit===cao));
+ assert.equal(c.wounded,poolBefore+arrived.reduce((sum,p)=>sum+p.wounded,0));
+ assert.ok(arrived.every(p=>p.unit.wounded===0));
  run(s,r,()=>s.campaign.phase==='planning');
  c.manpower=10000;c.grain=20000;c.drafted=0;fundCities(s,10000);
  assert.equal(prepareCityUnits(s,c.id,['cao']),null);assert.ok(c.units.includes(cao));
  assert.equal(recruitCityUnits(s,c.id,['cao']),null);assert.ok(cao.troops>0);assert.ok(c.manpower<10000);
  assert.deepEqual(cao.tacticLearning,learning);
  const reformed={...a,units:[cao],leader:'cao',advisor:'cao',};
- assert.ok(armyStratagems(reformed).includes('cao-wuchao'));assert.ok(nextBattle(reformed,r.armies.find(x=>x.faction==='yuan')).sides[0].units.some(u=>u.id==='cao'));restore(s);
+ assert.ok(armyStratagems(reformed).includes('fortify'));assert.ok(nextBattle(reformed,r.armies.find(x=>x.faction==='yuan')).sides[0].units.some(u=>u.id==='cao'));restore(s);
 });
 
 test('an escaped commander returns from the actual road position after the last troops depart',()=>{

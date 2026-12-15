@@ -1,3 +1,4 @@
+import './helpers/library-bonds.mjs';
 import {deployUnmarkedStarters} from './helpers/unmarked-deployment.mjs';
 import {bondLineup} from './helpers/bond-lineups.mjs';
 import test from 'node:test';

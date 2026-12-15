@@ -86,12 +86,15 @@ test('a freed slot waits for actual reserve arrival and a withdrawing force cann
 
 test('ordinary campaign retains withdrawn soldiers and wounded without drawing a destroyed-officer fate',()=>{
  const s=newCampaign(1),a=fieldFromCity(s,'xuchang',{target:'guandu'}),enemy=fieldFromCity(s,'guandu',{target:'xuchang'});approachFieldContact(s,a,enemy);
- for(const u of [...a.units,...enemy.units])u.retreatAt=null;a.units.find(u=>u.id==='cao').troops=1000;a.units.find(u=>u.id==='cao').retreatAt=500;
+ for(const u of [...a.units,...enemy.units])u.retreatAt=null;a.units.find(u=>u.id==='cao').troops=3000;a.units.find(u=>u.id==='cao').retreatAt=2900;
  beginExecution(s);for(let i=0;i<30&&!activeBattles(s).length;i++)advanceCampaignDay(s);
  const r=activeBattles(s)[0];assert.ok(r);chooseEncounter(s,r.id,true);
  for(const [i,u]of r.battle.sides[0].units.filter(u=>u.status==='active'&&u.id!=='cao').entries())assert.equal(deployUnit(r.battle,u.id,0,i),null);
  assert.equal(deployUnit(r.battle,'cao',4,3),null);lockDeployment(r.battle);
  const u=r.battle.sides[0].units.find(u=>u.id==='cao');
+ // Start just across the retreat threshold with an open exit. The integration
+ // under test is transfer of survivors and wounds, independent of the new first volley.
+ u.hp-=150;u.battleDamage+=150;
  for(let i=0;i<2000&&!u.retreatDispatched;i++){if(s.campaign.phase==='planning')beginExecution(s);for(const pending of activeBattles(s).filter(x=>x.awaiting))chooseEncounter(s,pending.id,false);advanceCampaignStep(s);}
  assert.ok(u.retreatDispatched);assert.equal(r.settled,false);assert.equal(u.status,'withdrawn');assert.ok(u.hp>0&&u.hp<u.initial);
  assert.ok(!s.campaign.personnelEvents.some(e=>e.id===r.id+':cao'));

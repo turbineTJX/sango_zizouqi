@@ -92,7 +92,7 @@ test('AI area command ties rotate with the caster side while retaining effective
 
 test('returning defenders disengage from real contact without saving their own gate as an enemy target',()=>{
  for(const side of [0,1]){
-  const p=currentBattle('tremor','siege',{side}),{b,target,ally,u,rear}=p;
+  const p=currentBattle('bombard','siege',{side}),{b,target,ally,u,rear}=p;
   const at=(unit,x,y)=>Object.assign(unit,side?rotate({x,y}):{x,y});
   at(u,8,3);at(ally,7,2);at(target,6,3);at(rear,13,7);
   assert.equal(shouldReturnToDefense(b,target),true);

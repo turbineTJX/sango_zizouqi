@@ -2,40 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
-import {deployBattleUnit} from '../battle-deployment.mjs';
-import {TACTICS_BOOK,SPECIAL_TACTICS} from '../tactics.mjs';
+import {TACTICS_BOOK} from '../tactics.mjs';
 
-test('natural cheap setups precede 100-intent finishers, with the forward archer receiving rally on either deployment',()=>{
- const luBu='person-661',zhouYu='person-246',luXun='person-603',guanYu='person-99';
- for(const front of [zhouYu,luXun]){
-  const state=createScenario('officer-lab',17,20,[luBu,zhouYu,luXun,guanYu,'yu','shao']),b=state.battle;
-  const unit=id=>b.sides[0].units.find(u=>u.id===id);
-  const back=front===zhouYu?luXun:zhouYu;
-  if(front===luXun)assert.equal(deployBattleUnit(b,luXun,unit(zhouYu).x,unit(zhouYu).y),null);
+test('自然接战时小乔在后排振旅，周瑜在前方放火，吕布先冲阵再用专属',()=>{
+ for(const other of ['dun','yu']){
+  const state=createScenario('officer-lab',17,20,['person-661','person-246','person-267','person-99',other,'shao']),b=state.battle;
+  const [lu,zhou,qiao]=b.sides[0].units;
   assert.equal(lockDeployment(b),null);
-  assert.equal(unit(back).deploymentBehavior.intentId,front);
+  assert.equal(qiao.deploymentBehavior.intentId,zhou.id);
+  assert.deepEqual(qiao.tactics,['rally']);assert.deepEqual(zhou.tactics,['wildfire']);
   assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
-
-  const firstCast=new Map();
-  let firstSupport=null,saved=null;
+  let support,hit,charge,finisher,copy;
   while(!b.result){
    stepBattle(b);
-   if(saved)stepBattle(saved.battle);
-   for(const u of b.sides[0].units)for(const [skill,uses] of Object.entries(u.tacticCasts)){
-    const key=u.id+':'+skill;
-    if(uses&&!firstCast.has(key))firstCast.set(key,b.tick);
+   if(copy)stepBattle(copy.battle);
+   if(!support&&b.effects.some(e=>e.from===qiao.id&&e.to===zhou.id&&e.label===TACTICS_BOOK.rally.name&&e.intentRestored>0)){
+    support=b.tick;copy=validateSave(structuredClone(state));
    }
-   if(firstSupport===null&&b.effects.some(e=>e.from===back&&e.to===front&&e.intentRestored>0)){
-    firstSupport=b.tick;saved=validateSave(structuredClone(state));
-   }
+   if(b.effects.some(e=>e.from===zhou.id&&e.label===TACTICS_BOOK.wildfire.name&&e.damage>0))hit??=b.tick;
+   if(lu.tacticCasts.rush)charge??=b.tick;
+   if(lu.tacticCasts['unique-person-661'])finisher??=b.tick;
   }
-  for(const id of [luBu,front,guanYu]){
-   const finisher=SPECIAL_TACTICS[id],tick=firstCast.get(id+':'+finisher);
-   assert.equal(TACTICS_BOOK[finisher].threshold,100);
-   assert.ok(tick,`${unit(id).name} used its 100-intent tactic`);
-   assert.ok(unit(id).tactics.some(s=>TACTICS_BOOK[s].threshold<=35&&firstCast.get(id+':'+s)<tick));
-  }
-  assert.ok(firstSupport!==null&&firstSupport<firstCast.get(front+':'+SPECIAL_TACTICS[front]));
-  assert.deepEqual(saved.battle,b);
+  assert.ok(support<hit);assert.ok(charge<finisher);
+  assert.equal(zhou.tacticCasts.wildfire,1);
+  assert.deepEqual(copy.battle,b);
  }
 });

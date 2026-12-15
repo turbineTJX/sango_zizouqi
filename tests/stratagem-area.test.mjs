@@ -1,3 +1,4 @@
+import './helpers/library-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,orderArmy,advanceTurn,startBattle,lockDeployment,issueCommand,commandUnavailableReason,COMMAND_RESOURCE,validateSave,stepBattle} from '../engine.mjs';
@@ -93,7 +94,7 @@ test('enemy uses identical selected geometry',()=>{
  for(const u of b.sides[0].units)assert.equal(!!u.statuses.burn,u.status==='active'&&stratagemAreaContains(STRATAGEMS['zhou-redcliffs'],p,u));
 });
 test('disrupt affects only selected active enemies and AI chooses effective coverage',()=>{
- const holder=Object.keys(OFFICER_STRATAGEMS).find(id=>OFFICER_STRATAGEMS[id].includes('disrupt'));
+ const holder=STRATAGEMS.disrupt.roster[0];
  const b=scene(holder,'yu').battle,active=b.sides[1].units.filter(u=>u.status==='active'),a=active[0],z=active.at(-1);
  a.x=4;a.y=2;z.x=12;z.y=6;
  for(const u of b.sides[1].units)u.intent=80;

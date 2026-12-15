@@ -47,7 +47,7 @@ test('import validation and merging are atomic and duplicate IDs replace only af
 test('custom officers use the shared aptitude/tactics/battle flow and saved snapshots survive library deletion',()=>{
  let saved;
  withOfficerLibrary(library(),()=>{
-  const u=makeOfficer(customId,3000,0,10);assert.equal(u.charm,97);assert.equal(troopAptitude(u,'spear'),3);assert.ok(u.tactics.length>=3);
+  const u=makeOfficer(customId,3000,0,10);assert.equal(u.charm,97);assert.equal(troopAptitude(u,'spear'),3);assert.equal(u.tactics.length,1);
   const draft=defaultCustomBattle();draft.ownTeam[0].id=customId;draft.ownTeamRoles={leader:customId,advisor:customId};
   const state=createScenario('custom-battle',89,20,null,draft);for(let i=0;i<6;i++)stepBattle(state.battle);saved=JSON.stringify(state);validateSave(JSON.parse(saved));
  });

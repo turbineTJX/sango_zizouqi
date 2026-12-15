@@ -1,3 +1,5 @@
+import './helpers/library-orders.mjs';
+import './helpers/library-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';

@@ -24,20 +24,18 @@ test('all six appointment directions expose exactly their executable effects and
 });
 
 test('economic appointments recognize fixed specialists across several factions without granting military effects',()=>{
- const cases=[['dun','agriculture','farmYield'],['person-255','commerce','taxOrder'],['person-520','commerce','merchantReach'],['person-212','agriculture','irrigationYield'],['person-634','commerce','grainSale'],['ju','agriculture','provision']];
+ const cases=[['person-107','agriculture','armyFarm'],['person-255','agriculture','provision'],['person-520','commerce','merchantReach']];
  for(const [id,direction,trait] of cases){
   assert.ok(domesticDirectionTraits(makeOfficer(id,0),Object.values(ACTIONS).filter(d=>d.direction===direction)).includes(trait));
   assert.ok(!domesticDirectionTraits(makeOfficer(id,0),Object.values(ACTIONS).filter(d=>d.direction==='military')).includes(trait));
  }
  assert.deepEqual(domesticDirectionTraits(makeOfficer('cao',0),Object.values(ACTIONS)),[]);
- // Eye for treasure is a real result hook, and is separate from trade income.
- assert.ok(domesticDirectionTraits(makeOfficer('person-277',0),[ACTIONS.fair]).includes('treasureEye'));
- assert.ok(!domesticDirectionTraits(makeOfficer('person-277',0),[ACTIONS.tax]).includes('treasureEye'));
+ assert.ok(!domesticDirectionTraits(makeOfficer('person-277',0),[ACTIONS.fair]).includes('treasureEye'));
 });
 
 test('appointments display every direction trait across cities and searches, with empty cells for nonholders',()=>{
  const s=newCampaign(203,'guandu-200'),before=serializeCampaign(s);
- for(const [id,direction,trait] of [['dun','agriculture','farmYield'],['person-255','commerce','taxOrder']]){
+ for(const [id,direction,trait] of [['person-255','agriculture','provision'],['jin','military','recruitFill']]){
   const row=campaignOfficers(s).find(r=>r.unit.id===id);assert.ok(row);
   const pick={task:'domestic',city:row.location,direction,selected:[]};
   const html=campaignRosterMarkup(s,{personnel:{city:row.location,query:row.unit.name}},pick);

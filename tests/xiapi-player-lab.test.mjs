@@ -6,7 +6,7 @@ import {validateSave,COMMAND_RESOURCE,fillSlots,reserveDeploymentUnit,stepBattle
 test('human starter swaps use six real historical units and preserve the fixed enemy plan, kits and budget',()=>{
  const before=xiapiState(plans.find(p=>p.id==='default'),DEV_SEEDS[0]),after=xiapiState(plans.find(p=>p.id==='beauty-north'),DEV_SEEDS[0]);
  assert.deepEqual(after.battle.sides[1],before.battle.sides[1]);assert.equal(after.battle.sides[0].units.reduce((n,u)=>n+u.initial,0),38000);
- assert.deepEqual(sideBonds(after.battle,0).bondBeauty,{points:2,tier:1});assert.deepEqual(sideBonds(after.battle,0).bondValor,{points:3,tier:1});
+ assert.deepEqual(sideBonds(after.battle,0),{bondSwift:{points:4,tier:1},bondEscort:{points:2,tier:1}});
  assert.equal(after.battle.sides[0].units.filter(u=>u.status==='active').length,6);assert.equal(after.battle.sides[0].units.find(u=>u.id===XIAPI_IDS.diao).status,'active');
  assert.doesNotThrow(()=>validateSave(structuredClone(after)));
 });
@@ -20,7 +20,7 @@ test('fixed own AI projects only legal positions, changes neither enemy state no
 });
 test('player command decisions read current public state without spending gauge or advancing RNG',()=>{
  const b=xiapiState(adaptedPlans.find(p=>p.id==='concentrated-center'),DEV_SEEDS[0]).battle;b.commandProgress=COMMAND_RESOURCE.capacity;
- const before=structuredClone(b),order=playerCommand(b);assert.equal(order.key,'ambush','the current legal commander strategy is considered');assert.deepEqual(b,before);
+ const before=structuredClone(b),order=playerCommand(b);assert.equal(order.key,'disrupt','the current legal commander strategy is considered');assert.deepEqual(b,before);
 });
 test('a legal tactical battle records actual hits and orders and resumes identically at the saved boundary',()=>{
  const row=simulateXiapi(adaptedPlans.find(p=>p.id==='concentrated-center'),DEV_SEEDS[0],{replay:true});

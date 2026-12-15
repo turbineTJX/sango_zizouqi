@@ -1,3 +1,4 @@
+import './helpers/library-traits.mjs';
 import {frontlineCapacity} from '../army-trait-rules.mjs';
 import {appointBattleRoles} from '../battle-appointments.mjs';
 import {reserveDeploymentUnit} from '../engine.mjs';

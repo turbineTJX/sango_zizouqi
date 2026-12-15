@@ -1,3 +1,5 @@
+import './helpers/library-tactics.mjs';
+import './helpers/library-bonds.mjs';
 import {tacticHolder} from './helpers/current-battle.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';

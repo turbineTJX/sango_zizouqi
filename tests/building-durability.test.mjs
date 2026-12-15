@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign,activeBattles,chooseEncounter,advanceCampaignStep} from './helpers/auto-domestic-campaign.mjs';

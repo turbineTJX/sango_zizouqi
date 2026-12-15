@@ -101,9 +101,10 @@ test('new defensive treasures affect real attributes, keep the move penalty and 
  b.tick=7;refreshTreasureStatuses(b,u);assert.ok(!hasStatus(b,u,'camp'));assert.ok(hasStatus(b,u,'bulwark'));near(unitAttributes(u,b).defense,base.defense*1.3);
  b.tick=9;refreshTreasureStatuses(b,u);assert.ok(!hasStatus(b,u,'bulwark'));near(unitAttributes(u,b).move,base.move);
 });
-test('fixed ordinary traits preserve assignments and have separate eligibility',()=>{
- for(const id of ['person-277','person-51','person-402','person-152']){assert.ok(hasStrategicTrait({id},'treasureDiscovery'));assert.ok(!hasStrategicTrait({id},'treasureCapture'));}
- for(const id of ['person-204','person-525','person-117','person-242'])assert.ok(hasStrategicTrait({id},'treasureCapture'));
+test('former treasure specialists use ordinary discovery and capture chances',()=>{
+ for(const id of ['person-277','person-51','person-402','person-152','person-204','person-525','person-117','person-242']){
+  assert.ok(!hasStrategicTrait({id},'treasureDiscovery'));assert.ok(!hasStrategicTrait({id},'treasureCapture'));
+ }
 });
 test('grant always equips one item, replacement requires confirmation and returns the old item to the treasury',()=>{
  const s=newCampaign(7),c=s.cities.find(c=>c.id==='xuchang'),u=c.units.find(u=>u.id!==c.governor);storage(s,'brightArmor',c.id);storage(s,'artOfWar',c.id);
@@ -178,9 +179,9 @@ test('AI allocates a city treasure to an eligible officer in another city withou
 });
 
 test('treasure bond never grants an unlearned level or bypasses the individual and holder caps',()=>{
- const u=makeOfficer('cao',3000,0,10,2),levels={bondScholar:1,bondGuard:2};u.treasureId='artOfWar';assert.deepEqual(treasureBondBonus(u,levels),{id:'bondScholar',points:1});assert.equal(treasureBondBonus(u,{bondGuard:2}),null);assert.equal(treasureBondBonus(u,{bondScholar:3}),null);assert.equal(treasureBondBonus(u,{bondScholar:2,bondGuard:2,bondPower:2}),null);
- const units=Array.from({length:5},(_,i)=>({...makeOfficer('cao',3000,0,10,2),id:'fixture'+i,status:'active',hp:3000,bondGrowth:{...u.bondGrowth,levels:{bondScholar:3}}})),b={sides:[{units}]};
- assert.equal(sideBonds(b,0).bondScholar.tier,2);assert.equal(bondSummary(units)[0].tier,2);units.splice(2);assert.equal(sideBonds(b,0).bondScholar.tier,1);units.push({...units[0],id:'third'});assert.equal(sideBonds(b,0).bondScholar.tier,2);
+ const u=makeOfficer('cao',3000,0,10,2),levels={bondSong:1,bondGuard:2};u.treasureId='artOfWar';assert.deepEqual(treasureBondBonus(u,levels),{id:'bondSong',points:1});assert.equal(treasureBondBonus(u,{bondGuard:2}),null);assert.equal(treasureBondBonus(u,{bondSong:3}),null);assert.equal(treasureBondBonus(u,{bondSong:2,bondGuard:2,bondPower:2}),null);
+ const units=Array.from({length:5},(_,i)=>({...makeOfficer('cao',3000,0,10,2),id:'fixture'+i,status:'active',hp:3000,bondGrowth:{...u.bondGrowth,levels:{bondSong:3}}})),b={sides:[{units}]};
+ assert.equal(sideBonds(b,0).bondSong.tier,2);assert.equal(bondSummary(units)[0].tier,2);units.splice(2);assert.equal(sideBonds(b,0).bondSong.tier,1);units.push({...units[0],id:'third'});assert.equal(sideBonds(b,0).bondSong.tier,2);
 });
 test('first real entry grants each status once; preview, reserves and save reload cannot refresh it',()=>{
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='entry')){
@@ -211,7 +212,7 @@ test('plunder requires real damage to the selected original holder and never cre
  const world=newCampaign(7),d=defaultCustomBattle();d.ownTeam[0].id='person-204';d.enemyTeam[0].treasureId='skyHalberd';const s=generateBattle(d);lockDeployment(s.battle);const b=s.battle,actor=b.sides[0].units[0],target=b.sides[1].units[0];
  // The battle units still follow the real entry processor; strategic rows represent its actors.
  world.campaign.idle.push({unit:makeOfficer(actor.id,3000),faction:'cao',location:'xuchang',destination:null,remainingDays:0});const enemy=treasureOfficerRows(world).find(o=>o.unit.id===target.id);assert.ok(enemy);const t=treasureRecord(world,'skyHalberd');Object.assign(t,{state:'person',holderId:target.id,cityId:null});target.hp=0;target.status='defeated';b.result={winner:0,reason:'测试真实战后入口'};
- recordTreasureDamage(b,actor,{...target,type:'gate'},1000);assert.equal(actor.treasureDamage,undefined);recordTreasureDamage(b,actor,target,target.initial*.1);const candidates=treasureCaptureCandidates(world,b),r={id:'loot-fixture',cityId:'guandu',battle:b};settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.find(e=>e.kind==='capture').probability,.10);const count=world.campaign.treasures.events.length;settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.length,count);assert.equal(world.campaign.treasures.items.length,70);
+ recordTreasureDamage(b,actor,{...target,type:'gate'},1000);assert.equal(actor.treasureDamage,undefined);recordTreasureDamage(b,actor,target,target.initial*.1);const candidates=treasureCaptureCandidates(world,b),r={id:'loot-fixture',cityId:'guandu',battle:b};settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.find(e=>e.kind==='capture').probability,.05);const count=world.campaign.treasures.events.length;settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.length,count);assert.equal(world.campaign.treasures.items.length,70);
 });
 test('captivity seals the single equipped treasure, release equips it again, and death hides that same original',()=>{
  for(const fate of ['CAPTIVE','DEAD']){
@@ -229,12 +230,12 @@ test('ordinary transport interception still loses the travelling officer origina
  const battles=s.campaign.battles.length;advancePersonnel(s,courier);assert.equal(treasureRecord(s,'brightArmor').state,'hidden');assert.equal(treasureRecord(s,'brightArmor').cityId,'xuchang');assert.equal(s.campaign.battles.length,battles);assert.equal(s.campaign.treasures.items.length,70);restore(s);
 });
 
-test('Eye applies only to the actual completed eligible primary actor and records its source',()=>{
+test('ordinary discovery records its actual primary actor and ignores failed work',()=>{
  const s=newCampaign(7),actor='person-277';s.campaign.day=10;const t=storage(s,'artOfWar','xuchang');Object.assign(t,{state:'hidden',cityId:'xuchang',factionId:null});
  recordTreasureWork(s,{id:'work:fail',key:'fair',officerId:actor,faction:'cao',cityId:'xuchang',factor:0,productive:false,finished:true});assert.equal(s.campaign.treasures.sources.length,0);
  // Add the actual actor as a city resident, rather than substituting an Eye assistant.
  s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==actor);s.campaign.idle.push({unit:makeOfficer(actor,0),faction:'cao',location:'xuchang',destination:null,remainingDays:0});
- recordTreasureWork(s,{id:'work:eye',key:'fair',officerId:actor,faction:'cao',cityId:'xuchang',factor:1,productive:true,finished:true});finishTreasureTurn(s);const e=s.campaign.treasures.events.find(e=>e.kind==='discovery');assert.equal(e.probability,.04);assert.equal(e.workSource.officerId,actor);assert.equal(e.workSource.key,'fair');validateTreasures(s,fail);
+ recordTreasureWork(s,{id:'work:eye',key:'fair',officerId:actor,faction:'cao',cityId:'xuchang',factor:1,productive:true,finished:true});finishTreasureTurn(s);const e=s.campaign.treasures.events.find(e=>e.kind==='discovery');assert.equal(e.probability,.02);assert.equal(e.workSource.officerId,actor);assert.equal(e.workSource.key,'fair');validateTreasures(s,fail);
 });
 test('real normal-mode encounter settles physical treasures once and resumes from the same snapshot',()=>{
  const s=newCampaign(11);for(const c of s.cities)for(const u of c.units)u.retreatAt=null;storage(s,'brightArmor','xuchang');const holder=s.cities.find(c=>c.id==='xuchang').units[0];assert.equal(grantTreasure(s,'brightArmor',holder.id,{replace:true}),null);const own=fieldFromCity(s,'xuchang',{target:'guandu'}),enemy=fieldFromCity(s,'guandu',{target:'xuchang'});approachFieldContact(s,own,enemy);beginExecution(s);

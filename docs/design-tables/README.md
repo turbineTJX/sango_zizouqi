@@ -12,15 +12,15 @@
 | 一览表 | 正式设计源 | 当前范围 |
 | --- | --- | --- |
 | [人员战后去向与俘虏](人员战后去向与俘虏一览表.md) | [officer-fate-rules.mjs](../../data/design/officer-fate-rules.mjs) | 野战1%、攻城5%、灭势力30%俘虏率；胜方真实伤兵接收及赎金 |
-| [特技一览表](特技一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 当前接入67项特性（52普通、15专属） |
-| [内政命令特性](内政命令特性一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 已接入50项，修改既有命令的实际成果、工期或费用；持有者见正式分配 |
-| [战法一览表](战法一览表.md) | [tactics.mjs](../../data/design/tactics.mjs) | 82项效果定义；标明当前携带兵种／16名将专属／未配置效果库，以及门槛、冷却、次数和效果参数 |
-| [军略一览表](军略一览表.md) | [stratagems.mjs](../../data/design/stratagems.mjs) | 15项；固定人物资格、实际统智效果、持续时间与来源 |
+| [特技一览表](特技一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 当前接入15项特性（11普通、4专属） |
+| [内政命令特性](内政命令特性一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 已接入7项，修改既有命令的实际成果、工期或费用；持有者见正式分配 |
+| [战法一览表](战法一览表.md) | [tactics.mjs](../../data/design/tactics.mjs) | 17项正式战法，含6名将专属，以及门槛、冷却、次数和效果参数 |
+| [军略一览表](军略一览表.md) | [stratagems.mjs](../../data/design/stratagems.mjs) | 6项；固定人物资格、实际统智效果、持续时间与来源 |
 | [兵种一览表](兵种一览表.md) | [troops.mjs](../../data/design/troops.mjs) | 20种部队及携带装备形态；基础属性、攻城系数、克制 |
 | [武将一览表](武将一览表.md) | [officers.mjs](../../data/design/officers.mjs) | 832名；五维、适性、身份、关系、默认部队资料 |
 | [剧本与开局配置](剧本与开局配置一览表.md) | [national-scenarios.mjs](../../data/design/national-scenarios.mjs)、[reference-scenario.mjs](../../data/design/reference-scenario.mjs) | 七个剧本；群雄集结保留37个来源势力，历史剧本按年代适配人物与领地 |
 | [城市一览表](城市一览表.md) | [cities.mjs](../../data/design/cities.mjs) | 全国123据点（76城、12关、35港）及入门地图9据点；大城、小城明确分类 |
-| [能力分配一览表](能力分配一览表.md) | [assignments.mjs](../../data/design/assignments.mjs) | 武将的特技／军略／专属战法，以及各兵种固定三项普通战法 |
+| [能力分配一览表](能力分配一览表.md) | [assignments.mjs](../../data/design/assignments.mjs) | 武将的特技／军略／专属战法，以及各形态的固定战法来源 |
 | [内政动作库](内政动作一览表.md) | [domestic-actions.mjs](../../data/design/domestic-actions.mjs) | 各方向43项动作；建设动作引用建筑表 |
 | [城市建筑](建筑一览表.md) | [buildings.mjs](../../data/design/buildings.mjs) | 12种；名称、方向、费用、工期 |
 | [大地图道路](大地图道路一览表.md) | [roads.mjs](../../data/design/roads.mjs) | 全国283条、入门16条连接；含实际野外路口，行程长度独立维护 |
@@ -62,7 +62,7 @@
 | 兵种 | `attack/defense/discipline` 基础数值；`move` 移速；`interval` 普攻间隔；`range/minRange` 射程；`siegeFactor` 攻城系数；`beats` 克制兵种ID |
 | 武将 | `leadership/force/intellect/politics/charm` 五维；`aptitudes` 当前兵种适性，0/1/2/3=C/B/A/S；`relations` 人物关系ID；`type/formation` 默认兵种／编制位置；`skill/trait` 原有武将展示文案，不额外产生能力 |
 | 城市 | `id/sourceId` 游戏／来源标识；`name/kind/province/subtitle` 展示资料；`x/y` 地图坐标；`owner` 基础来源归属，剧本可覆盖；入门数据还包含初始 `garrison` |
-| 分配 | `traits/stratagems` 固定能力ID数组；`specialTactic` 专属战法ID或null；常规与舰船池三类威力均有大小战法，人物最多固定选2小1大；兵器唯一大招使用合成威力 |
+| 分配 | `traits/stratagems` 固定能力ID数组；`specialTactic` 专属战法ID或null；各形态一招普通战法，弓兵与长弓按基础主属性三选一，兵器使用合成威力 |
 
 内政建设动作只保存 kind/value/stat/cooperation，其名称、方向、费用与工期通过 `domestic-designs.mjs` 读取建筑表，不重复维护。大地图道路是双向据点ID对，距离由坐标计算，路口与横向小路由正式路网定义；同一连接仅保留一条道路。
 

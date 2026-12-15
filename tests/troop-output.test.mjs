@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {currentBattle,tacticHolder} from './helpers/current-battle.mjs';
 import {TROOPS} from '../unit-stats.mjs';
 import {chooseStratagemPoint} from '../stratagem-area.mjs';

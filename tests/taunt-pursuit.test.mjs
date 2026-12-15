@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {tacticHolder} from './helpers/current-battle.mjs';
 import {remedy} from '../battle-status-rules.mjs';
 import {syncFixtureLearning} from './helpers/learn-tactics.mjs';

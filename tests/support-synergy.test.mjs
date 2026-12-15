@@ -23,17 +23,16 @@ function scene(names,side=0){
 function resume(x){const copy=validateSave(structuredClone(x.s));for(let i=0;i<8&&!x.b.result;i++){stepBattle(x.b);stepBattle(copy.battle);}assert.deepEqual(x.s,copy);}
 const exhaust=u=>{for(const t of unitTactics(u))u.tacticCasts[t.id]=tacticUseLimit(u,t);};
 
-test('小乔、大乔、甄氏兼有倾国与战歌，郭淮兼有护卫与克骑，李典保留克骑',()=>{
- for(const n of ['小乔','大乔','甄氏'])assert.deepEqual(A[id(n)],{bondBeauty:1,bondSong:2});
- assert.deepEqual(A[id('郭淮')],{bondEscort:1,bondAntiHorse:3});
- assert.deepEqual(A[id('李典')],{bondAntiHorse:1});
- assert.deepEqual(A[id('貂蝉')],{bondBeauty:2});
+test('二乔与甄氏提供战歌，郭淮提供护卫，每人至多一种',()=>{
+ for(const n of ['小乔','大乔','甄氏'])assert.deepEqual(A[id(n)],{bondSong:2});
+ assert.deepEqual(A[id('郭淮')],{bondEscort:1});
+ assert.deepEqual(A[id('周瑜')],{bondSong:1});
 });
 
-test('一千兵小乔真实普攻支援两格外周瑜，不要求倾国激活，双方保存续战相同',()=>{
+test('一千兵小乔真实普攻支援两格外周瑜，双方保存续战相同',()=>{
  for(const side of [0,1]){
   const x=scene([['周瑜','archer',5000],['小乔','archer']],side),[core,support]=x.us;
-  assert.deepEqual(sideBonds(x.b,side).bondBeauty,{points:1,tier:0});
+  assert.deepEqual(sideBonds(x.b,side).bondSong,{points:3,tier:1});
   core.intent=97;support.cooldown=0;stepBattle(x.b);
   assert.equal(core.intent,100);assert.ok(x.b.effects.some(e=>e.from===support.id&&e.to===core.id&&e.label==='战歌'&&e.intentGained===3));
   assert.ok(!x.b.effects.some(e=>e.label==='倾国'));
@@ -42,7 +41,7 @@ test('一千兵小乔真实普攻支援两格外周瑜，不要求倾国激活�
 });
 
 test('大乔与甄氏也以公共战歌支援合法主核，不按配偶或指定姓名结算',()=>{
- for(const side of [0,1])for(const [main,supportName,type] of [['孙策','大乔','cavalry'],['曹操','甄氏','spear'],['张辽','甄氏','cavalry']]){
+ for(const side of [0,1])for(const [main,supportName,type] of [['孙策','大乔','halberd'],['曹操','甄氏','spear'],['黄忠','甄氏','archer']]){
   const x=scene([[main,type,5000],[supportName,'archer']],side),[core,support]=x.us;
   const threshold=unitTactics(core)[0].threshold;core.intent=threshold-4;support.cooldown=0;stepBattle(x.b);
   assert.equal(core.intent,threshold);assert.ok(x.b.effects.some(e=>e.label==='战歌'&&e.from===support.id&&e.to===core.id));resume(x);
@@ -52,7 +51,7 @@ test('大乔与甄氏也以公共战歌支援合法主核，不按配偶或指�
 test('战歌优先补足尚有次数的门槛，耗尽战法者不抢走启动支援',()=>{
  for(const side of [0,1]){
   const x=scene([['周瑜','archer',5000],['小乔','archer'],['孙登','archer']],side),[core,support,idle]=x.us;
-  core.intent=97;idle.intent=0;support.cooldown=0;stepBattle(x.b);assert.equal(core.intent,100);assert.equal(idle.intent,0);
+  core.intent=26;idle.intent=0;support.cooldown=0;stepBattle(x.b);assert.equal(core.intent,30);assert.equal(idle.intent,0);
   core.intent=97;idle.intent=18;exhaust(core);support.cooldown=0;stepBattle(x.b);
   assert.equal(core.intent,97);assert.equal(idle.intent,22);assert.ok(x.b.effects.some(e=>e.label==='战歌'&&e.to===idle.id));resume(x);
  }
@@ -76,11 +75,12 @@ test('战歌排除三格外、后备、避战与离场友军，控制中的提�
  }
 });
 
-test('二乔共同激活倾国第一档，真实离场后降档，单队不虚增倾国点数',()=>{
+test('周瑜与二乔的战歌只计算实际在场者，两名后备不再提供点数',()=>{
  for(const side of [0,1]){
   const x=scene([['周瑜','archer',5000],['小乔','archer'],['大乔','archer']],side);
-  assert.deepEqual(sideBonds(x.b,side).bondBeauty,{points:2,tier:1});assert.deepEqual(sideBonds(x.b,side).bondSong,{points:4,tier:1});
-  x.us[2].status='reserve';assert.deepEqual(sideBonds(x.b,side).bondBeauty,{points:1,tier:0});assert.deepEqual(sideBonds(x.b,side).bondSong,{points:2,tier:1});
+  assert.deepEqual(sideBonds(x.b,side).bondSong,{points:5,tier:1});
+  x.us[2].status='reserve';assert.deepEqual(sideBonds(x.b,side).bondSong,{points:3,tier:1});
+  x.us[1].status='reserve';assert.deepEqual(sideBonds(x.b,side).bondSong,{points:1,tier:0});
  }
 });
 

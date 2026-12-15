@@ -101,7 +101,7 @@ test('deployment preview is read only and dragging the aid changes its future re
 });
 test('intent support reaches its positional mage even when a frontliner is closer to a tactic gate',()=>{
  const x=scene();pauseSkills(x.b);
- x.main.intent=40;x.units.find(u=>u.id===id('文聘')).intent=24;
+ x.main.intent=20;x.units.find(u=>u.id===id('文聘')).intent=24;
  assert.equal(basicSupportTargets(x.b,x.aid,TACTICS_BOOK.rally)[0].id,x.main.id);
  x.aid.intent=15;x.aid.skillReady.rally=0;stepBattle(x.b,{aiSides:[]});
  assert.ok(x.b.effects.some(e=>e.from===x.aid.id&&e.to===x.main.id&&e.label==='振旅'&&e.intentRestored>0));
@@ -253,7 +253,7 @@ test('an interrupted rush does not refund its charge or hit the old target',()=>
  assert.deepEqual(resumed.battle,state.battle);
  assert.deepEqual(settleBattle(resumed),settleBattle(state));
 });
-for(const [skill,type] of [['rush','cavalry'],['terror','cavalry'],['tiger-charge','tigerCavalry'],['navalRam','mengchong']])test(skill+' reaches its route end and saves a miss when the target retreats',()=>{
+for(const [skill,type] of [['rush','cavalry'],['terror','cavalry'],['rush','tigerCavalry'],['navalRam','mengchong']])test(type+'/'+skill+' reaches its route end and saves a miss when the target retreats',()=>{
  const x=currentBattle(skill,type),hp=x.target.hp;
  x.u.x=2;x.ally.x=1;x.target.moveProgress=.9;
  assert.equal(issueCommand(x.b,'retreat',null,1),null);

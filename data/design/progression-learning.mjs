@@ -18,8 +18,7 @@ export default {
       "id": "C",
       "name": "C适性固定战法",
       "parameters": {
-        "small": 1,
-        "major": 0,
+        "ordinary": 1,
         "allLevels": true
       },
       "source": "tactic-learning.mjs",
@@ -29,8 +28,7 @@ export default {
       "id": "B",
       "name": "B适性固定战法",
       "parameters": {
-        "small": 1,
-        "major": 0,
+        "ordinary": 1,
         "allLevels": true
       },
       "source": "tactic-learning.mjs",
@@ -40,8 +38,7 @@ export default {
       "id": "A",
       "name": "A适性固定战法",
       "parameters": {
-        "small": 1,
-        "major": 1,
+        "ordinary": 1,
         "allLevels": true
       },
       "source": "tactic-learning.mjs",
@@ -51,8 +48,7 @@ export default {
       "id": "S",
       "name": "S适性固定战法",
       "parameters": {
-        "small": 2,
-        "major": 1,
+        "ordinary": 1,
         "allLevels": true
       },
       "source": "tactic-learning.mjs",
@@ -60,32 +56,22 @@ export default {
     },
     {
       "id": "selection",
-      "name": "小战法选择",
-      "parameters": {
-        "first": [
-          "force",
-          "intellect"
-        ],
-        "second": [
-          "leadership",
-          "politics"
-        ],
-        "tieCharm": 50
-      },
-      "source": "tactic-learning.mjs",
-      "todo": "两轮相同时，魅力≥50选谋略，否则武技"
+      "name": "弓兵与长弓兵战法",
+      "parameters": {"force":"乱射","intellect":"火计","politics":"振旅"},
+      "source": "data/design/assignments.mjs",
+      "todo": "取基础能力最高项，同值依次按武力、智力、政治"
     },
     {
       "id": "special",
       "name": "稀缺专属",
       "parameters": {
-        "owners": 16,
+        "owners": 6,
         "allLevels": true,
         "allTroops": true,
         "extraSlot": true
       },
       "source": "data/design/assignments.mjs",
-      "todo": "按已确认16人身份固定分配"
+      "todo": "按首批六人固定分配"
     }
   ]
 };

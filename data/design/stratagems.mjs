@@ -23,7 +23,25 @@ export const STRATAGEM_DESIGNS = {
       "person-289",
       "person-424",
       "person-456",
-      "person-556"
+      "person-556",
+      "person-636",
+      "person-578",
+      "person-304",
+      "person-436",
+      "person-569",
+      "person-68",
+      "person-69",
+      "person-247",
+      "person-155",
+      "person-547",
+      "jin",
+      "person-610",
+      "person-659",
+      "person-337",
+      "person-487",
+      "person-163",
+      "cao",
+      "person-420"
     ],
     "weights": {
       "leadership": 0.7,
@@ -53,7 +71,19 @@ export const STRATAGEM_DESIGNS = {
       "person-255",
       "person-263",
       "person-443",
-      "person-35"
+      "person-35",
+      "person-294",
+      "person-462",
+      "person-502",
+      "person-20",
+      "person-152",
+      "person-670",
+      "yu",
+      "person-529",
+      "person-22",
+      "person-411",
+      "person-107",
+      "person-438"
     ],
     "weights": {
       "leadership": 0.3,
@@ -171,7 +201,29 @@ export const STRATAGEM_DESIGNS = {
       "person-558",
       "tian",
       "person-642",
-      "person-55"
+      "person-55",
+      "person-61",
+      "person-557",
+      "person-447",
+      "person-54",
+      "person-146",
+      "person-553",
+      "person-110",
+      "person-239",
+      "person-475",
+      "person-226",
+      "person-601",
+      "ju",
+      "person-520",
+      "person-167",
+      "person-478",
+      "person-264",
+      "person-662",
+      "person-290",
+      "person-281",
+      "person-228",
+      "person-269",
+      "person-283"
     ],
     "weights": {
       "leadership": 0.3,
@@ -269,7 +321,8 @@ export const STRATAGEM_DESIGNS = {
       "person-246",
       "person-603",
       "person-190",
-      "person-605"
+      "person-605",
+      "person-404"
     ],
     "ai": "firestorm"
   },
@@ -429,7 +482,13 @@ export const STRATAGEM_DESIGNS = {
       "person-137",
       "person-102",
       "person-181",
-      "person-518"
+      "person-518",
+      "person-170",
+      "person-489",
+      "person-126",
+      "person-93",
+      "person-295",
+      "person-455"
     ],
     "ai": "rapidAdvance"
   },

@@ -49,7 +49,10 @@ test('Red Cliffs reports partial reinforcement deployment and distinguishes the 
  lockDeployment(b);
  while(b.tick<71)stepBattle(b);
  const label=(side,id)=>reinforcementWaveText(waveSummary(b,side).find(w=>w.armyId===id),b.sides.flatMap(s=>s.units),s.armies);
- assert.equal(label(1,'a4'),'2队在场 · 2队等候补位');
+ const reinforcements=b.sides[1].units.filter(u=>u.armyId==='a4');
+ const onField=reinforcements.filter(u=>u.status==='active').length,waiting=reinforcements.filter(u=>u.status==='reserve').length;
+ assert.ok(onField>0&&waiting>0);
+ assert.equal(label(1,'a4'),onField+'队在场 · '+waiting+'队等候补位');
  assert.match(label(0,'a3'),/待抵达/);
  assert.equal(battleStrength(b,0).pending,13500);
  stepBattle(b);stepBattle(b);

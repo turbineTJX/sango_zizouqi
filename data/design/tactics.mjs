@@ -3,7 +3,7 @@ export const TACTIC_DESIGNS = {
   "cleave": {
     "name": "横扫",
     "category": "force",
-    "threshold": 50,
+    "threshold": 25,
     "cooldown": 20,
     "range": 1,
     "effect": "cleave",
@@ -212,7 +212,7 @@ export const TACTIC_DESIGNS = {
     "name": "投石",
     "category": "force",
     "powerSource": "combined",
-    "threshold": 60,
+    "threshold": 30,
     "cooldown": 24,
     "range": 5,
     "effect": "bombard",
@@ -238,7 +238,7 @@ export const TACTIC_DESIGNS = {
     "name": "冲车",
     "category": "force",
     "powerSource": "combined",
-    "threshold": 65,
+    "threshold": 30,
     "cooldown": 28,
     "range": 2,
     "effect": "ram",
@@ -324,7 +324,7 @@ export const TACTIC_DESIGNS = {
   "navalRam": {
     "name": "艨冲",
     "category": "force",
-    "threshold": 60,
+    "threshold": 12,
     "cooldown": 24,
     "range": 3,
     "effect": "navalRam",
@@ -341,7 +341,7 @@ export const TACTIC_DESIGNS = {
   "broadside": {
     "name": "舷射",
     "category": "force",
-    "threshold": 50,
+    "threshold": 28,
     "cooldown": 22,
     "range": 4,
     "effect": "broadside",
@@ -458,7 +458,7 @@ export const TACTIC_DESIGNS = {
   },
   "wildfire": {
     "name": "火计",
-    "threshold": 65,
+    "threshold": 30,
     "cooldown": 30,
     "effect": "wildfire",
     "visual": "fire",
@@ -692,7 +692,7 @@ export const TACTIC_DESIGNS = {
   },
   "scatter": {
     "name": "乱射",
-    "threshold": 65,
+    "threshold": 24,
     "cooldown": 26,
     "effect": "scatter",
     "visual": "volley",
@@ -753,7 +753,7 @@ export const TACTIC_DESIGNS = {
   },
   "phalanx": {
     "name": "列阵",
-    "threshold": 25,
+    "threshold": 15,
     "cooldown": 33,
     "effect": "phalanx",
     "visual": "banner",
@@ -801,7 +801,7 @@ export const TACTIC_DESIGNS = {
   },
   "rush": {
     "name": "冲阵",
-    "threshold": 65,
+    "threshold": 0,
     "cooldown": 24,
     "effect": "rush",
     "visual": "charge",
@@ -994,7 +994,7 @@ export const TACTIC_DESIGNS = {
   "unique-person-99": {
     "name": "青龙偃月",
     "category": "force",
-    "threshold": 100,
+    "threshold": 35,
     "cooldown": 34,
     "range": 1,
     "scale": 2,
@@ -1024,7 +1024,7 @@ export const TACTIC_DESIGNS = {
     "name": "长坂怒喝",
     "holdLine": { "threshold": 25, "targets": 2, "scale": 3.5, "ward": 50, "steps": 12 },
     "category": "force",
-    "threshold": 65,
+    "threshold": 40,
     "cooldown": 32,
     "range": 1,
     "scale": 0.9,
@@ -1112,7 +1112,7 @@ export const TACTIC_DESIGNS = {
   "unique-person-186": {
     "name": "百步穿杨",
     "category": "force",
-    "threshold": 55,
+    "threshold": 35,
     "cooldown": 22,
     "range": 5,
     "scale": 2.6,
@@ -1132,7 +1132,7 @@ export const TACTIC_DESIGNS = {
   "unique-person-290": {
     "name": "八阵奇门",
     "category": "intellect",
-    "threshold": 90,
+    "threshold": 36,
     "cooldown": 36,
     "range": 4,
     "scale": 0.65,
@@ -1792,7 +1792,7 @@ export const TACTIC_DESIGNS = {
   },
   "siegeVolley": {
     "name": "攒射",
-    "threshold": 55,
+    "threshold": 30,
     "cooldown": 22,
     "effect": "repeat",
     "visual": "volley",

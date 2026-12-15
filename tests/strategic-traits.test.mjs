@@ -1,3 +1,5 @@
+import './helpers/library-bonds.mjs';
+import './helpers/library-traits.mjs';
 import {initializeBuildingDurability} from '../building-durability.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
@@ -19,7 +21,7 @@ import {remainingPersonnelDays} from '../personnel-movement.mjs';
 import {setRelationshipType} from '../relationships.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function setup(ids,seed=71){
- const s=peacefulCities(newCampaign(seed)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);c.granary=5;c.grain=50000;c.clinic=1;c.workshop=1;c.farm=1;c.commerce=1;initializeBuildingDurability(c);
+ const s=peacefulCities(newCampaign(seed)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);c.governor=null;c.granary=5;c.grain=50000;c.clinic=1;c.workshop=1;c.farm=1;c.commerce=1;initializeBuildingDurability(c);
  for(const id of ids){for(const t of s.cities)t.units=t.units.filter(u=>u.id!==id);for(const a of s.armies)a.units=a.units.filter(u=>u.id!==id);s.campaign.idle=s.campaign.idle.filter(o=>o.unit.id!==id);s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==id);c.units.push({...makeOfficer(id,2000),homeCity:c.id});}
  s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));return {s,c,units:ids.map(id=>c.units.find(u=>u.id===id))};
 }

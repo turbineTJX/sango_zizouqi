@@ -1,13 +1,12 @@
 import {combatType,allowedFormTypes,troopTypes} from './troop-equipment.mjs';
 import {advanceBonds} from './bonds.mjs';
-import {OFFICER_BY_ID,officerTemplate} from './officer-catalog.mjs';
+import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {TACTICS_BOOK,specialTacticId} from './tactics.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
-import {TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
-import {TACTIC_SELECTION_RULES as SELECTION,TACTIC_ROLE_GROUPS,TACTIC_STAT_PREFERENCES,tacticPrimaryCategory} from './data/design/tactic-selection.mjs';
+import {TROOP_TACTIC_REPERTOIRES,FIXED_ACTIONS} from './data/design/assignments.mjs';
+import {tacticPrimaryCategory} from './data/design/tactic-selection.mjs';
 
 // Current fixed configuration. Level and random seed never grant tactics.
-export const LEARNING_RULES=Object.freeze({lowLimit:[1,1,1,2],highLimit:[0,0,1,1]});
 export const LEARNING_TROOPS=troopTypes();
 export function hasEquipmentAptitudes(u){
  const grades=OFFICER_BY_ID[u.id]?.aptitudes??u.aptitudes;
@@ -28,32 +27,14 @@ export function tacticPools(type){
  const p=TROOP_TACTIC_REPERTOIRES[type],ids=p?[...p.small,...p.large]:[];
  return {low:ids.filter(id=>TACTICS_BOOK[id].learningTier==='low'),high:ids.filter(id=>TACTICS_BOOK[id].learningTier==='high')};
 }
-const repertoireSource=u=>OFFICER_BY_ID[u.id]||u;
-export function tacticStyle(u){
- const o=repertoireSource(u),n=k=>o[k]??0;
- if(smallTacticCategory(o)==='politics')return 'support';
- if(smallTacticCategory(o)==='force')return n('leadership')>n('force')||[1,2].includes(o.personality)?'guard':'assault';
- return n('politics')>n('intellect')||n('charm')>n('intellect')?'support':'control';
-}
-export function tacticAffinity(u,id){
- const o=repertoireSource(u),s=TACTICS_BOOK[id],style=tacticStyle(o),n=k=>o[k]??0;
- const preferred=officerTemplate(o.id)?.preferred;
- const role=(TACTIC_ROLE_GROUPS[style].includes(id)?SELECTION.roleBonus:0)+(preferred?.includes(id)?100:0);
- const preference=Object.entries(TACTIC_STAT_PREFERENCES[id]||{}).reduce((score,[key,weight])=>score+n(key)*weight,0);
- return n(s.category==='force'?'force':s.category==='politics'?'politics':'intellect')+role+preference;
-}
+// A high aptitude still improves combat stats. It never adds a second ordinary action.
 export function selectedTactics(u,type=u.type){
- const p=TROOP_TACTIC_REPERTOIRES[type],limits=tacticLearningLimits(u,type);
- const choose=(ids,count)=>ids.map((id,index)=>({id,index,score:tacticAffinity(u,id)})).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,count).map(v=>v.id);
- // The primary channel follows this officer across forms. The second choice
- // may use either other channel, sharing the same second stock across forms.
- const primary=smallTacticCategory(u);
- const low=limits.low===2?[...choose(p.small.filter(id=>TACTICS_BOOK[id].category===primary),1),...choose(p.small.filter(id=>TACTICS_BOOK[id].category!==primary),1)]:choose(p.small,limits.low);
- return {low,high:choose(p.large,limits.high)};
+ const {low,high}=FIXED_ACTIONS[type][smallTacticCategory(u)];
+ return {low:[...low],high:[...high]};
 }
 export function tacticLearningLimits(u,type=combatType(u)){
- const apt=troopAptitude(u,type);
- return {low:LEARNING_RULES.lowLimit[apt],high:LEARNING_RULES.highLimit[apt]};
+ const {low,high}=selectedTactics(u,type);
+ return {low:low.length,high:high.length};
 }
 const catalogLearning=new WeakMap();
 function learningRecord(u){

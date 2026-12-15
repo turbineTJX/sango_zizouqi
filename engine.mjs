@@ -315,7 +315,7 @@ export function configureUnitTactics(state,unitId,ids) {
   const source=state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units).find(u=>u.id===unitId);
   const live=state.battle?.sides[0].units.find(u=>u.id===unitId);
   if(!source&&!live)return '找不到己方部队';
-  if(!validLoadout(live||source,ids))return '自动携带当前兵种全部已学战法与已学专属，只能调整顺序';
+  if(!validLoadout(live||source,ids))return '当前形态固定携带一招普通战法，有本人专属时一并携带';
   if(source)configureTactics(source,ids);
   if(live) {configureTactics(live,ids);live.skillReady={};live.tacticCasts={};live.tacticRestored={};live.tacticCommandRestored={};live.tacticUseBonus={};}
   return null;

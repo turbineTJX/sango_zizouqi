@@ -1,3 +1,4 @@
+import './helpers/library-orders.mjs';
 import {frontlineCapacity,validFrontline} from '../army-trait-rules.mjs';
 import {appointTestCommanders} from './helpers/commanders.mjs';
 import test from 'node:test';

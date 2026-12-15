@@ -1,3 +1,4 @@
+import './helpers/library-orders.mjs';
 import {remedy} from '../battle-status-rules.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';

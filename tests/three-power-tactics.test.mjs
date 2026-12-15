@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
@@ -73,19 +74,13 @@ test('static military assessment includes political strength in ordinary group p
  assert.ok(after.sustain>before.sustain);assert.ok(after.power>before.power);
 });
 
-test('changing form cannot create a third small stock or reset secondary cooldown and recovery',()=>{
- let found;
- for(const source of OFFICER_CATALOG){for(const type of ['spear','halberd','cavalry','archer']){
-  if(troopAptitude(source,type)!==3)continue;
-  const base=selectedTactics({...source,type},type).low,ship=selectedTactics({...source,type},'ship').low;
-  if(TACTICS_BOOK[base[1]].category!==TACTICS_BOOK[ship[1]].category){found={source,type,base,ship};break;}
- }if(found)break;}
- assert.ok(found,'a real officer changes the secondary power channel across forms');
- const {source,type,base,ship}=found,u=makeOfficer(source.id,3000);u.type=type;u.equipment={siege:null,ship:'ship'};advanceTacticLearning(u);
- u.tacticCasts={[base[1]]:2};u.skillReady={[base[1]]:40};u.tacticUseBonus={};u.tacticRestored={};u.tacticCommandRestored={};
- const before=TACTICS_BOOK[base[1]],after=TACTICS_BOOK[ship[1]],primary=TACTICS_BOOK[ship[0]];
- assert.equal(tacticSlot(before,u),tacticSlot(after,u));assert.notEqual(tacticSlot(primary,u),tacticSlot(after,u));
- u.formType='ship';assert.equal(tacticUsesLeft(u,after),0);assert.equal(tacticReadyAt(u,after),40);assert.equal(tacticUsesLeft(u,primary),2);
+test('changing form retains each stock, cooldown and recovery',()=>{
+ const u=makeOfficer('dun',3000);u.type='spear';u.equipment={siege:null,ship:'ship'};advanceTacticLearning(u);
+ const base=selectedTactics(u,'spear'),ship=selectedTactics(u,'ship');
+ const before=TACTICS_BOOK[base.low[0]],after=TACTICS_BOOK[ship.low[0]],major=TACTICS_BOOK[ship.high[0]];
+ u.tacticCasts={[before.id]:2};u.skillReady={[before.id]:40};u.tacticUseBonus={};u.tacticRestored={};u.tacticCommandRestored={};
+ assert.equal(tacticSlot(before,u),tacticSlot(after,u));assert.notEqual(tacticSlot(major,u),tacticSlot(after,u));
+ u.formType='ship';assert.equal(tacticUsesLeft(u,after),0);assert.equal(tacticReadyAt(u,after),40);assert.equal(tacticUsesLeft(u,major),1);
  assert.deepEqual(recoverTacticUses(u,[after]),[after]);assert.equal(tacticUsesLeft(u,before),1);assert.equal(tacticUsesLeft(u,after),1);assert.equal(tacticReadyAt(u,after),40);
  const refreshed=commandRefresh(u,{strength:.5},10);assert.equal(Object.values(refreshed.restored).reduce((n,v)=>n+v,0),1);assert.equal(tacticUsesLeft(u,after),2);assert.equal(tacticUsesLeft(u,before),2);assert.equal(tacticReadyAt(u,after),25);
 });

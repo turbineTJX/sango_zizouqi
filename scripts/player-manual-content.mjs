@@ -9,7 +9,7 @@ const mapping=`
 查找空闲人员|city-directory city-idle-officers
 查找军团或战线|army-card army-detail army-units army-menu battle-history|地图点军团或本势力军团列表 → 信息卡片与当前粮道 → 驻守、变更目的地、详情或管理；战线列表 → 选择战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
 查阅人物与部队|personnel personnel-abilities personnel-aptitudes personnel-bonds personnel-tactics personnel-stratagems officer officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes
-查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
+查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|查能力时选“情报 → 典籍”，战法分陆战、名将、攻城与水战三页。点短句可展开完整规则。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
 委任内政负责人|domestic domestic-landscape direction appointment appointment-selected appointment-landscape technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较预计先办事项、太守督办、基准工期、费用与适用特性 → 勾选人选，查看把握和同岗配合 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|预计先办按当前城况逐人估算。太守督办栏按全程在岗估算，实际效果要看工作天数和可用产能。协作概率仅适用于两人实际搭档时，武将自行选事。技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
@@ -73,17 +73,17 @@ const mapping=`
 放弃无兵守城|defense defense-confirm defense-result
 任命参战指挥|battle-appointments reinforcement-roles
 排列出阵顺序|battlefield council|在底部后备席拖动顺序 → 松手预览 → 确认|后备席常驻，队伍较多时横向滚动；待援部队单独标明。
-调整首发站位|battle-support battle-unit deployment-preview|桌面或手机直接拖动我军图形、头像或名牌至合法格或另一支我军 → 松手预览 → 确认|看支援部队时，金色外框表示站位优先，淡绿内框表示战法按当前需要会选中该队。轻点可查看详情并选择“调整站位”。取消、无效落点或手势中断保留原位置与存档。
+调整首发站位|battle-support battle-unit deployment-preview|桌面或手机直接拖动我军图形、头像或名牌至合法格或另一支我军 → 松手立即应用|看支援部队时，金色外框表示站位优先，淡绿内框表示战法按当前需要会选中该队。轻点可查看详情并选择“调整站位”。取消、无效落点或手势中断保留原位置与存档。
 设置后备入场位置|battlefield reserve-position reserve-entry-change|底部后备席 → 点已抵达的部队查看详情 → 入场位置 → 点合法格 → 确认|圆环表示已保存的位置，菱形表示新选的位置。取消保留原设置。要清除指定位置，可在详情选择“自动入场”并确认。
 设置战斗意图|battle-intent
 设置自动撤离人数|retreat-settings|军议 → 撤离设置 → 填单队人数，或勾选多队 → 兵力下限 → 应用|留空关闭自动撤离。
 设置撤离目的地|retreat-node
 重置阵型|battle-intent
 开始战斗|battlefield council|完成任命与部署 → 用勾号确认或叉号取消站位预览 → 开战
-查看战场与部队|reinforcement-intel battlefield battle-unit battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点击战况查看各批次，在后备序列查看可补位和待援部队 → 点部队或头像 → 战况简报 → 点击状态名或悬停查看效果 → 按需展开属性影响、完整属性或战法说明|只列个人实际获得的战法，武技、谋略、营务均有大小战法，详情显示当前对应威力。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起；手机轻点查看。数值显示整数；移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板；返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。
+查看战场与部队|reinforcement-intel battlefield battle-unit battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点击战况查看各批次，在后备序列查看可补位和待援部队 → 点部队或头像 → 战况简报 → 点击状态名或悬停查看效果 → 按需展开属性影响、完整属性或战法说明|每种形态自动携带一招普通战法，六名名将各多一招专属。点战法查看当前威力、门槛与效果。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起；手机轻点查看。数值显示整数；移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板；返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。
 暂停与变速|battlefield stratagem-result|点击播放或暂停图标 → 点击速度按钮切换倍速|焦点在战场空白处时，按一次空格可开战、暂停或继续。焦点在军议的“任命”或“撤离设置”上时，空格展开或收起该项。主动暂停和查看部队详情会暂停所有战场。确认切换视图并完成加载后自动继续，玩家同时只指挥一场。
-施放全军型军略|stratagem-army stratagem-cooldowns stratagem-army-result|点击军略条暂停 → 查看军略提供者、冷却剩余回合与本场次数 → 点击可用项 → 自动继续战斗|军略条满且有可用项时显示“施放军略”。显示“暂不可施放”时仍可打开列表查看原因。重整旗鼓需要己方已经消耗战法次数，奇兵突入需要已抵达的后备与入场空位。成功后短暂标记实际作用对象。
-施放范围军略|stratagem-list stratagem-area stratagem-landscape stratagem-result stratagem-combination stratagem-provider-cost|点击军略条暂停 → 选择可用军略 → 选落点（舍己护军固定以施放者为中心） → 按需旋转 → 核对目标、实际效果与代价 → 施放 → 自动继续战斗|抚军安众需要本场可救伤兵，奇阵困敌可提前布在空地，施放时显示阵区，之后每回合按当时阵内的敌军逐队判定异常。励军固阵每队消耗20战意，舍己护军的施放者承担疲弱，其他友军获得保护。各项持续时间可查看实际提供者效果。取消或按 Esc 保留充能与暂停。
+施放全军型军略|stratagem-army stratagem-army-result|点击军略条暂停 → 查看军略提供者、冷却剩余回合与本场次数 → 点击可用项 → 自动继续战斗|军略条满且有可用项时显示“施放军略”。显示“暂不可施放”时仍可打开列表查看原因。奇兵突入需要已抵达的后备与入场空位。成功后短暂标记实际作用对象。
+施放范围军略|stratagem-list stratagem-area stratagem-landscape stratagem-result|点击军略条暂停 → 选择可用军略 → 选落点 → 按需旋转 → 核对目标和效果 → 施放 → 自动继续战斗|抚军安众需要本场仍有可救伤兵。火烧连营的矩形范围可以转向。攻心乱敌可以打断正在蓄势的战法。取消或按 Esc 保留充能与暂停。
 全军撤退|stratagem-army reinforcement-report|军略 → 军令栏的全军撤退 → 等在场部队撤出战场|独立战役战报列出实际上阵、已到未上阵和未抵达的部队。
 援军抵达军议|reinforcement-arrival reinforcement reinforcement-roles reinforcement-queue|援军抵达时点击“援军军议” → 按需调整任命、后备顺序、入场位置和撤离设置 → 继续作战|正在指挥的战场直接进入军议。从地图接管其他战场时先确认切换。选择“继续作战”可沿用原安排。
 查看或接管其他战线|battle-navigation battle-navigation-confirm battle-navigation-loading|战斗顶部切换视图 → 选其他战场或大地图 → 核对战斗将继续的提示 → 确认 → 加载完成自动继续|玩家同时只指挥一场；原场交 AI 继续作战，返回大地图也继续后台战斗。取消保留原场与播放状态；待部署、军议等仍须完成确认，读档不自动开播。

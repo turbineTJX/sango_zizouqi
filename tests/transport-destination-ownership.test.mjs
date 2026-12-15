@@ -239,11 +239,12 @@ test('an unchanged domestic destination receives the real formation and full loa
 });
 
 test('loss of a relay, final warehouse or cycle destination ends the old plan without duplicate delivery or reloading',()=>{
-  const id = 'person-195', relay = 'atlas-qiao', batch = {gold:0,grain:500,manpower:0};
+  const relay = 'atlas-qiao', batch = {gold:0,grain:500,manpower:0};
   for(const [options,lost] of [[{relay},relay],[{relay},zhongli],[{cycles:2},zhongli]]){
     const s = world(), source = city(s,'xuchang'), target = city(s,zhongli);
     assert.equal(appointGovernor(s,relay,null),null);
-    assert.equal(transferOfficer(s,id,source.id),null);finish(s,id);
+    const id=options.relay?'person-13':'person-195';
+    if(options.cycles){assert.equal(transferOfficer(s,id,source.id),null);finish(s,id);}
     assert.equal(transferOfficer(s,id,target.id,{cargo:batch,...options}),null);
     const o = carrier(s,id), sourceStock = stock(source), targetStock = stock(target);
     for(let day=0;day<3;day++)advancePersonnel(s,o);

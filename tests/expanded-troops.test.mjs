@@ -1,3 +1,4 @@
+import './helpers/library-tactics.mjs';
 import {equipmentTypes} from '../troop-equipment.mjs';
 import {createDecoy} from '../battle-status-rules.mjs';
 import {currentBattle,equipmentEntry,tacticHolder} from './helpers/current-battle.mjs';

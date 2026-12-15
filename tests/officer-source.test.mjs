@@ -8,9 +8,9 @@ import {GAME_RECORDS,GAME_COLUMNS} from '../scripts/game-officer-table.mjs';
 import {OFFICER_MASTER_RECORDS,OFFICER_MASTER_COLUMNS,OFFICER_TRAIT_SLOTS} from '../scripts/officer-master-data.mjs';
 import {skillRoute,PASSIVES} from '../passives.mjs';
 
-test('officer exports include every assigned trait and its domain without a five-trait limit',()=>{
+test('officer exports include every assigned trait and its domain with one personal trait per officer',()=>{
  const labels={battle:'战斗',command:'指挥',domestic:'内政',movement:'行旅',diplomacy:'外交',personnel:'人事'};
- const max=Math.max(...OFFICER_CATALOG.map(u=>skillRoute(u).length));assert.equal(OFFICER_TRAIT_SLOTS,max);assert.ok(max>5);
+ const max=Math.max(...OFFICER_CATALOG.map(u=>skillRoute(u).length));assert.equal(OFFICER_TRAIT_SLOTS,max);assert.equal(max,1);
  const fields=new Set(GAME_COLUMNS.map(c=>c.key)),masterFields=new Set(OFFICER_MASTER_COLUMNS.map(c=>c.key));
  for(const u of OFFICER_CATALOG){
   const row=GAME_RECORDS.find(r=>r.id===u.id),master=OFFICER_MASTER_RECORDS.find(r=>r.id===u.id),traits=skillRoute(u);
