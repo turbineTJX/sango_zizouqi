@@ -8,6 +8,16 @@ import {activityBySource} from './activity-query-index.mjs';
 import {governorApprover} from './city-governance.mjs';
 import {validGrainTradeReceipt} from './grain-trade-receipts.mjs';
 
+// References are kept only for the most recent harvest. Pending diplomacy
+// belongs to the envoy's faction and is never counted as treaty settlement.
+export function appointmentResult(n){
+ if(!n.officerId)return false;
+ if(n.category==='domestic')return !!n.key&&['complete','failure'].includes(n.phase)||n.phase==='governance'||n.phase==='cooperation'&&n.result.success&&n.result.actual>0;
+ if(n.category==='personnel')return ['SCOUT_COMPLETE','SCOUT_INTEL'].includes(n.phase);
+ if(n.category==='diplomacy')return n.result.ownEnvoy===true&&['pending','signed','gift-settled','rejected'].includes(n.phase);
+ return false;
+}
+
 // Factual outcomes live in the daily ledger. Reports only select these nodes.
 export function appendActivityNode(s,{sourceId,category,phase,faction,officerId=null,officerIds=[],cityId=null,siteId=cityId,key=null,text,result={}}){
  const ledger=s.campaign.activity;if(!ledger)return null;
@@ -81,6 +91,8 @@ export function validateActivityNodes(s,fail){
   fail(Number.isSafeInteger(n.day)&&n.day>=day&&n.day<=s.campaign.day&&['domestic','talent','personnel','battle','occupation','diplomacy','treasure'].includes(n.category)&&typeof n.phase==='string'&&typeof n.faction==='string'&&typeof n.text==='string'&&n.text.length>0&&typeof n.read==='boolean'&&n.result&&typeof n.result==='object');
   fail((n.officerId===null||!!OFFICER_BY_ID[n.officerId])&&Array.isArray(n.officerIds)&&n.officerIds.every(id=>!!OFFICER_BY_ID[id])&&new Set(n.officerIds).size===n.officerIds.length&&(n.officerId===null||n.officerIds.includes(n.officerId))&&[n.cityId,n.siteId].every(id=>id===null||!!mapNode(s,id))&&(n.key===null||!!ACTIONS[n.key]));
   const resourceKeys=['gold','grain','manpower'],resources=(r,signed=false)=>r&&Object.keys(r).sort().join(',')==='gold,grain,manpower'&&resourceKeys.every(k=>Number.isFinite(r[k])&&(signed||r[k]>=0)),r=n.result,reward=r.reward;
+  if(n.phase==='governance')fail(n.category==='domestic'&&n.officerId&&n.cityId&&resources(r.extra)&&!r.resourceCredit,'太守增收凭据无效');
+  if(r.workDays!==undefined&&n.category==='domestic'&&['complete','failure'].includes(n.phase))fail(ACTIONS[n.key]?.kind==='trade'&&Number.isSafeInteger(r.workDays)&&r.workDays>0&&r.workDays<ACTIONS[n.key].days,'交易工期凭据无效');
   if(r.resourceCredit)fail(resources(r.resourceCredit),'运营入库记录无效');
   fail(validGrainTradeReceipt(n),'粮食交易回执与实收或费用不符');
   if(n.category==='occupation'&&r.resources){const receipt=r.resources;fail(['before','retained','lost'].every(key=>resources(receipt[key])&&resourceKeys.every(k=>Number.isSafeInteger(receipt[key][k])))&&resourceKeys.every(k=>receipt.before[k]===receipt.retained[k]+receipt.lost[k]),'占领资源交接记录无效');}
@@ -91,6 +103,10 @@ export function validateActivityNodes(s,fail){
   }
   if(n.phase==='harvest-start')fail(Number.isSafeInteger(r.turn)&&r.turn>0&&resources(r.stocks),'旬首资源记录无效');
   if(n.phase==='harvest'){
+   if(r.appointmentIds!==undefined){
+    const receipts=new Set(ledger.nodes.filter(x=>x.faction===n.faction&&x.sequence<n.sequence&&x.day>=n.day-9&&appointmentResult(x)).map(x=>x.id));
+    fail(Array.isArray(r.appointmentIds)&&r.appointmentIds.length<=receipts.size&&r.appointmentIds.every(id=>receipts.delete(id)),'任职成效引用无效');
+   }
    fail(Number.isSafeInteger(r.turn)&&r.turn>0&&resources(r.recurring)&&resources(r.work)&&resources(r.stocks)&&(r.net===null||resources(r.net,true))&&Array.isArray(r.cities)&&r.cities.length<=s.cities.length&&r.cities.every(c=>!!mapNode(s,c.id)&&typeof c.name==='string'&&resources(c.credited)&&resources(c.work)),'收获入库记录无效');
    fail(r.counts&&['officers','buildings','technologies'].every(k=>Number.isSafeInteger(r.counts[k])&&r.counts[k]>=0)&&Array.isArray(r.nodeIds)&&r.nodeIds.every(id=>ids.has(id))&&new Set(r.nodeIds).size===r.nodeIds.length,'收获成果引用无效');
    for(const key of resourceKeys)fail(r.recurring[key]===r.cities.reduce((v,c)=>v+c.credited[key],0)&&r.work[key]===r.cities.reduce((v,c)=>v+c.work[key],0),'收获汇总与各城入库不符');

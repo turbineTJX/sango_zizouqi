@@ -1,4 +1,6 @@
 import {completeDaysText} from './number-rules.mjs';
+import {listDetail} from './ui-detail-table.mjs';
+import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {campaignReportMarkup} from './battle-report-view.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {DOMESTIC_INCIDENTS} from './data/design/domestic-incidents.mjs';
@@ -179,8 +181,26 @@ export function outcomeReportMarkup(s,e){
  const overview=many?link('activity-alert-record','查看事项 '+data.facts.length+' 项',`data-node="${esc(e.id)}"`):link('activity-alert-record','查看事项 ↗',`data-node="${esc(e.id)}"`);
  return `<article class="report-dispatch report-${reportTone(e)} ${reward?'reward-'+reward.kind:''}" data-report-node="${esc(e.id)}" data-report-tone="${reportTone(e)}"><aside class="report-speaker">${portrait}<b>${esc(reward?.kind==='building'?BUILDINGS[reward.buildingKey].name:name)}</b></aside><div class="report-message">${reportContextMarkup(s,e)}${body||`<h3>${esc(data.title)}</h3>${many?'':reportFactsMarkup(data.facts,true)}`}${body?`<details class="reward-source"><summary>办理经过</summary>${original}</details>`:many&&e.phase!=='loyalty-low'?'':original}<div class="report-actions">${overview}${reportActions(s,e)}</div></div></article>`;
 }
+function appointmentReceipts(s,e){
+ const ids=new Set(e.result.appointmentIds);
+ if(!ids.size)return '';
+ const items=s.campaign.activity.nodes.filter(n=>ids.has(n.id)&&n.faction===e.faction);
+ const priority=n=>n.result.reward?6:['gift-settled','SCOUT_COMPLETE','cooperation'].includes(n.phase)?5:n.result.traits?.length&&n.result.actual>0?4:n.phase==='pending'||n.phase==='signed'?3:n.phase==='governance'?0:1;
+ items.sort((a,b)=>priority(b)-priority(a)||b.sequence-a.sequence);
+ const rows=items.map(n=>{
+  const r=n.result,def=ACTIONS[n.key],name=OFFICER_BY_ID[n.officerId].name;
+  const role=n.phase==='governance'?'太守':n.category==='diplomacy'?'出使':n.category==='personnel'?'侦察':def?.name||'内政';
+  const trait=r.traits?.map(id=>TRAIT_DESIGNS[id]?.name).filter(Boolean).join('、');
+  const expense=r.spent>0&&n.key!=='sell'&&def?.kind!=='build'?`支出${r.spent}金。`:'';
+  const timing=r.workDays&&def?.kind==='trade'&&r.actual>0?`用时${r.workDays}天，较通常工期缩短${def.days-r.workDays}天。`:'';
+  const text=n.text.replace(/。+/g,'。');
+  const result=n.category==='diplomacy'?`${name}出使，${text}`:text;
+  return [campaignDate(s,{day:n.day}),name,role,trait||'—',result+timing+expense];
+ });
+ return `<div class="appointment-receipts"><b>任职成效</b>${listDetail('任职成效',['日期','武将','职事','相关特性','办理结果'],rows)}<div class="officer-receipt"><span class="domestic-slot-portrait" data-art-portrait="${esc(items[0].officerId)}"><span>${esc(rows[0][1].slice(-1))}</span></span><p>${esc(rows[0][4])}</p></div></div>`;
+}
 export function harvestStripMarkup(s){
  const e=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction===playerFaction(s));if(!e)return '';
  const r=e.result;
- return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获</span><span class="harvest-totals">${resources.map(([k,label,icon])=>`<span>${metricIcon(icon,label)}<b>+${fmt(r.recurring[k]+r.work[k])}</b><small>${label}</small></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`${label} +${r.counts[k]}`).join(' · ')||'城市经营'}</span></summary><div class="harvest-body"><dl class="harvest-net">${r.net?resources.map(([k,label])=>`<div><dt>${k==='gold'?'各城金':label+'城仓'}净变化</dt><dd class="${r.net[k]<0?'is-negative':''}">${signed(r.net[k])}</dd></div>`).join(''):''}</dl><details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
+ return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获</span><span class="harvest-totals">${resources.map(([k,label,icon])=>`<span>${metricIcon(icon,label)}<b>+${fmt(r.recurring[k]+r.work[k])}</b><small>${label}</small></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`${label} +${r.counts[k]}`).join(' · ')||'城市经营'}</span></summary><div class="harvest-body"><dl class="harvest-net">${r.net?resources.map(([k,label])=>`<div><dt>${k==='gold'?'各城金':label+'城仓'}净变化</dt><dd class="${r.net[k]<0?'is-negative':''}">${signed(r.net[k])}</dd></div>`).join(''):''}</dl>${appointmentReceipts(s,e)}<details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
 }

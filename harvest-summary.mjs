@@ -1,5 +1,5 @@
 import {playerFaction} from './player-faction.mjs';
-import {appendActivityNode} from './activity-nodes.mjs';
+import {appendActivityNode,appointmentResult} from './activity-nodes.mjs';
 import {mapNode} from './map-node-data.mjs';
 
 export const RESOURCE_KEYS=['gold','grain','manpower'];
@@ -37,5 +37,7 @@ export function finishHarvestTurn(s,cities){
  const gains=nodes.filter(n=>n.result?.reward||n.category==='talent'&&n.phase==='signed');
  const counts={officers:gains.filter(n=>n.category==='talent'&&n.phase==='signed').length,buildings:gains.filter(n=>n.result?.reward?.kind==='building').length,technologies:gains.filter(n=>n.result?.reward?.kind==='technology').length};
  const result={turn:s.turn,recurring,work,stocks,net,cities:rows,counts,nodeIds:gains.map(n=>n.id)};
+ const receipts=nodes.filter(n=>appointmentResult(n)&&(!start||n.sequence>start.sequence));
+ if(receipts.length)result.appointmentIds=receipts.map(n=>n.id);
  return appendActivityNode(s,{sourceId:`harvest:${s.turn}:${faction}`,category:'domestic',phase:'harvest',faction,text:harvestText(result),result});
 }

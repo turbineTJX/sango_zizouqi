@@ -31,6 +31,9 @@ try{
  }
  for(const [city,direction,id,trait]of [['xuchang','agriculture','dun','farmYield'],['xuchang','commerce','person-255','taxOrder']]){
   await open(city,direction);const before=await saved(),cell=page.locator(`.task-personnel [data-personnel-choice="${id}"]`);await cell.check();
+  assert.ok(await page.locator('tr.selected .appointment-outlook').count()>=4);
+  assert.match(await page.locator('.task-personnel thead').innerText(),/协作/);
+  assert.match(await page.locator('.task-selected').innerText(),/办成把握/);
   assert.deepEqual(await page.locator('.task-personnel th [data-kind="trait"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),domesticDirectionTraitCatalog(Object.values(ACTIONS).filter(d=>d.direction===direction)).map(t=>t.id));
   await page.locator(`.task-personnel th [data-id="${trait}"]`).click();
   await page.getByRole('heading',{name:'特性说明',exact:true}).waitFor();await action('close').click();

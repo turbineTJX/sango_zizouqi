@@ -3,6 +3,9 @@ import {openSaveDatabase,SAVE_DATABASE} from '../save-storage.mjs';
 // The init script requests a connection before the game. Its transaction
 // installs only absent slots, so a reload sees the game's last committed save.
 async function seedSlots(openDatabase,database,setup,arg){
+ // Context init scripts also run in the initial empty tab in Edge. It has
+ // no origin or storage. Seed only the game document after navigation.
+ if(location.protocol==='about:'||window!==window.top)return;
  const slots=new Map();
  setup(arg,(key,raw)=>slots.set(key,raw));
  if(!slots.size)return;

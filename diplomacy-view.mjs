@@ -1,4 +1,5 @@
 import {listDetail} from './ui-detail-table.mjs';
+import {relationAfterGift} from './diplomatic-traits.mjs';
 import {diplomaticAccessError,diplomaticRelation} from './diplomatic-access.mjs';
 import {rosterSummary} from './roster-view.mjs';
 import {diplomaticRelationsMarkup} from './diplomatic-matrix.mjs';
@@ -20,6 +21,10 @@ import {campaignOfficers,officerWorkMarkup} from './strategic-roster.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Math.floor(n||0).toLocaleString('zh-CN');
 const statuses={outbound:'出使中',negotiating:'谈判中',pending:'待批准',approved:'已批准，待签署',signed:'履约中',completed:'已完成',rejected:'未接受',expired:'已到期',cancelled:'已取消',failed:'履约中止',waiting:'待执行',active:'生效中',done:'已完成'};
 export function diplomaticClauseText(s,c){
+ if(c.kind==='gold'&&c.gift){
+  const current=diplomaticRelation(s,c.from,c.to);
+  return `赠礼 ${fmt(c.amount)} 金`+(!c.delivered?`（交情预计由${current}升至${relationAfterGift(current,c.amount)}）`:'');
+ }
  const target=c.cityId?mapNode(s,c.cityId)?.name:c.targetId?mapNode(s,c.targetId)?.name:'';
  if(['gold','grain','manpower'].includes(c.kind))return `${ACTIONS[c.kind]} ${fmt(c.amount)}${c.deferred?`（签署后第${c.dueOffset}天偿付）`:c.milestone?'（援军抵达后支付）':''}`;
  if(c.kind==='city'||c.kind==='spoils')return `${ACTIONS[c.kind]} · ${target}`;

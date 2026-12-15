@@ -48,28 +48,28 @@
     "sourceHash": "5d56dd51fcd02a3f8f97a13be3032d980564f8c4eaca492f43512412c491f759"
   },
   "appointment": {
-    "title": "按能力与特性选择内政负责人",
+    "title": "比较人选预计办理的事务与工期",
     "file": "images/player-actions/appointment.webp",
-    "group": "civic",
+    "group": "appointments",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:19:32.718Z",
-    "sourceHash": "5d56dd51fcd02a3f8f97a13be3032d980564f8c4eaca492f43512412c491f759"
+    "capturedAt": "2026-12-15T12:56:20.544Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "appointment-selected": {
-    "title": "选择后直接确认任命",
+    "title": "比较同岗协作机会并确认任命",
     "file": "images/player-actions/appointment-selected.webp",
-    "group": "civic",
+    "group": "appointments",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:19:33.284Z",
-    "sourceHash": "5d56dd51fcd02a3f8f97a13be3032d980564f8c4eaca492f43512412c491f759"
+    "capturedAt": "2026-12-15T12:56:21.113Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "governor": {
     "title": "比较本城人选并确认太守任命",
@@ -80,8 +80,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:19.162Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T12:55:16.068Z",
+    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
   },
   "budget": {
     "title": "城市钱粮预算",
@@ -200,8 +200,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:10:38.777Z",
-    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
+    "capturedAt": "2026-12-15T12:57:08.273Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "scout-landscape": {
     "title": "横屏核对完整途经路线，确认前可撤销改线",
@@ -224,8 +224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:10:42.223Z",
-    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
+    "capturedAt": "2026-12-15T12:57:10.909Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "transfer-person": {
     "title": "调任选择来源城执行人",
@@ -584,8 +584,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:11:38.099Z",
-    "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
+    "capturedAt": "2026-12-15T12:56:34.607Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "diplomacy-budget": {
     "title": "外交预算与保存",
@@ -602,38 +602,38 @@
   "diplomacy-proposal": {
     "title": "双方给予内容与批准交涉否决",
     "file": "images/player-actions/diplomacy-proposal.webp",
-    "group": "diplomacyReplies",
+    "group": "diplomacy",
     "sample": "为演示购粮补足金钱并调低存粮，实际谈判至旬初待批准",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:20:19.137Z",
-    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
+    "capturedAt": "2026-12-15T12:56:47.844Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "diplomacy-terms": {
     "title": "完整条款与实际履约条件",
     "file": "images/player-actions/diplomacy-terms.webp",
-    "group": "diplomacyReplies",
+    "group": "diplomacy",
     "sample": "为演示购粮补足金钱并调低存粮，实际谈判至旬初待批准",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:20:19.667Z",
-    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
+    "capturedAt": "2026-12-15T12:56:48.378Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "diplomacy-approved": {
     "title": "实际批准后签署与履约",
     "file": "images/player-actions/diplomacy-approved.webp",
-    "group": "diplomacyReplies",
+    "group": "diplomacy",
     "sample": "玩家批准后按共同外交日结实际签署与履约的演示，不提前交付物资",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:20:29.279Z",
-    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
+    "capturedAt": "2026-12-15T12:56:57.843Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "treasures": {
     "title": "势力国库与已授予宝物",
@@ -1472,8 +1472,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:08:50.194Z",
-    "sourceHash": "5cba99ae16bdc2e4aec8a08102255dd32044123f697ca4df8fd100d4e35df334"
+    "capturedAt": "2026-12-15T12:54:22.030Z",
+    "sourceHash": "3d4f32bd619c5cee3ae7255e1ec0cb8303909a7746cc2d4fef97bb11bee267d8"
   },
   "standalone-report": {
     "title": "赤壁战果、战斗日志与重试选项",
@@ -1520,8 +1520,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:27.068Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T12:55:23.361Z",
+    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
   },
   "diplomat-assigned": {
     "title": "已委任使臣与召回入口",
@@ -1952,8 +1952,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:10:37.581Z",
-    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
+    "capturedAt": "2026-12-15T12:57:07.177Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "diplomacy-cities": {
     "title": "外交派出城市表",
@@ -1964,8 +1964,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:11:37.104Z",
-    "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
+    "capturedAt": "2026-12-15T12:56:33.302Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "diplomacy-officers": {
     "title": "外交执行人表",
@@ -1976,8 +1976,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:11:37.622Z",
-    "sourceHash": "ce18960dc672c9a7c7802602430e3ab2dd7aedc39b968431989f1e4efe81037d"
+    "capturedAt": "2026-12-15T12:56:33.990Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "treasure-recipients": {
     "title": "宝物接收武将表",
@@ -2072,8 +2072,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:47.416Z",
-    "sourceHash": "c03fbe136c6836e7810fdfdf2d3098542a3ac205a0521b4f4c454184b1ba7fc9"
+    "capturedAt": "2026-12-15T12:54:31.358Z",
+    "sourceHash": "29075168f8e5d98b1e73e5e5caf9b397af4ccddc7533f67ba5a566faaac5707c"
   },
   "transfer-empty-review": {
     "title": "空身调任核阅：无随行部队与物资",
@@ -2088,7 +2088,7 @@
     "sourceHash": "a9a2b221f7039a33887dfc09c4714b65797e377341f66544e049d9dcc74ed749"
   },
   "loyalty-talent": {
-    "title": "直接进入北海人才方向，查看岗位及负责人",
+    "title": "直接进入宛的人才方向，查看岗位及负责人",
     "file": "images/player-actions/loyalty-talent.webp",
     "group": "loyalty",
     "sample": "低忠诚提醒演示：张勋忠诚55，展示未离职的随机结果；不是自然局验收",
@@ -2096,8 +2096,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:50.351Z",
-    "sourceHash": "c03fbe136c6836e7810fdfdf2d3098542a3ac205a0521b4f4c454184b1ba7fc9"
+    "capturedAt": "2026-12-15T12:54:31.909Z",
+    "sourceHash": "29075168f8e5d98b1e73e5e5caf9b397af4ccddc7533f67ba5a566faaac5707c"
   },
   "loyalty-appointment": {
     "title": "按魅力及相关特性选择人才负责人",
@@ -2108,8 +2108,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:50.958Z",
-    "sourceHash": "c03fbe136c6836e7810fdfdf2d3098542a3ac205a0521b4f4c454184b1ba7fc9"
+    "capturedAt": "2026-12-15T12:54:32.603Z",
+    "sourceHash": "29075168f8e5d98b1e73e5e5caf9b397af4ccddc7533f67ba5a566faaac5707c"
   },
   "loyalty-assigned": {
     "title": "人才负责人已委任，安抚须实际办理才提高忠诚",
@@ -2120,8 +2120,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:54.668Z",
-    "sourceHash": "c03fbe136c6836e7810fdfdf2d3098542a3ac205a0521b4f4c454184b1ba7fc9"
+    "capturedAt": "2026-12-15T12:54:33.751Z",
+    "sourceHash": "29075168f8e5d98b1e73e5e5caf9b397af4ccddc7533f67ba5a566faaac5707c"
   },
   "loyalty-roster": {
     "title": "人才名册能力页查看当前忠诚",
@@ -2132,8 +2132,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:56.245Z",
-    "sourceHash": "c03fbe136c6836e7810fdfdf2d3098542a3ac205a0521b4f4c454184b1ba7fc9"
+    "capturedAt": "2026-12-15T12:54:35.694Z",
+    "sourceHash": "29075168f8e5d98b1e73e5e5caf9b397af4ccddc7533f67ba5a566faaac5707c"
   },
   "transport-running": {
     "title": "运输队沿实际道路移动并显示在途位置",
@@ -2204,11 +2204,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:14.597Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T12:55:12.440Z",
+    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
   },
   "governor-guide": {
-    "title": "任命太守指引：在真实人选表中比较与选择",
+    "title": "任命太守时比较人选",
     "file": "images/player-actions/governor-guide.webp",
     "group": "governor",
     "sample": "官渡剧本陈留：实际选人任命太守、另行委托审批及解除",
@@ -2216,8 +2216,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:16.477Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T12:55:13.853Z",
+    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
   },
   "governor-guide-mobile": {
     "title": "手机上的太守任命指引",
@@ -2228,8 +2228,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-13T10:16:17.310Z",
-    "sourceHash": "8f4e348b0468bdf60e5d8384827817d9939a5923635fe6bcfb8642874d2c15e5"
+    "capturedAt": "2026-12-15T12:55:14.570Z",
+    "sourceHash": "b082441e4a2e71c2d15598e5e47d572d38e020d1f33c2fe4f065ec4b64e374da"
   },
   "governor-delegation": {
     "title": "任命后在城市审批中另行开启委托",
@@ -2528,8 +2528,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:10:40.349Z",
-    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
+    "capturedAt": "2026-12-15T12:57:09.431Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "observer-faction": {
     "title": "勾选观战",
@@ -2696,8 +2696,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:10:46.633Z",
-    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
+    "capturedAt": "2026-12-15T12:57:13.704Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "battle-support-kit": {
     "title": "同一武将实际携带营务小战法镇静与营务大战法救援",
@@ -3170,14 +3170,14 @@
   "diplomacy-waiting": {
     "title": "我方已批准，等对方答复时可继续交涉或否决",
     "file": "images/player-actions/diplomacy-waiting.webp",
-    "group": "diplomacyReplies",
+    "group": "diplomacy",
     "sample": "为演示购粮补足金钱并调低存粮，实际谈判至旬初待批准",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:20:22.190Z",
-    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
+    "capturedAt": "2026-12-15T12:56:50.846Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "map-running": {
     "title": "推进时只能观看和暂停",
@@ -3218,14 +3218,14 @@
   "scout-via": {
     "title": "途经鄢陵，终点仍是许昌",
     "file": "images/player-actions/scout-via.webp",
-    "group": "listDetails",
-    "sample": "群雄讨董，陈留派荀攸途经鄢陵侦察许昌",
+    "group": "scouting",
+    "sample": "群雄讨董，陈留派荀攸负责侦察许昌，比较直达与绕行草稿",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:17:47.508Z",
-    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
+    "capturedAt": "2026-12-15T12:57:19.668Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
   },
   "city-work-count": {
     "title": "点正在办理的项数",
@@ -3290,14 +3290,14 @@
   "diplomacy-visitors": {
     "title": "旬初答复对方来使",
     "file": "images/player-actions/diplomacy-visitors.webp",
-    "group": "diplomacyReplies",
+    "group": "diplomacy",
     "sample": "群雄讨董，两家缺粮势力与我方和平，主动赠礼争取购粮资格，我方未委任使臣",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:20:13.659Z",
-    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
+    "capturedAt": "2026-12-15T12:56:42.124Z",
+    "sourceHash": "a7787f66fe58ee35ea365eccb992c4c1c6d9e62d9844cf13e652dd48e75d9b02"
   },
   "scout-legs": {
     "title": "逐段核对侦察路线",
@@ -3308,8 +3308,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:17:48.587Z",
-    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
+    "capturedAt": "2026-12-15T12:48:53.972Z",
+    "sourceHash": "d1c02b2912ff2d4f34abc94d4c2c0fbb4f92aa48999345112b8c4321b83a40d4"
   },
   "army-recruit-units": {
     "title": "逐队核对补员人数",
@@ -3322,5 +3322,41 @@
     },
     "capturedAt": "2026-12-15T05:17:54.638Z",
     "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
+  },
+  "appointment-landscape": {
+    "title": "手机横屏选择内政负责人",
+    "file": "images/player-actions/appointment-landscape.webp",
+    "group": "appointments",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-15T12:56:21.597Z",
+    "sourceHash": "23499ad872bd16a6f5eace5926aa05d18ff1ad85f420e97edd9b3ba149de0768"
+  },
+  "appointment-results": {
+    "title": "本旬任职成效与办理结果",
+    "file": "images/player-actions/appointment-results.webp",
+    "group": "reports",
+    "sample": "许昌设施、技术完成与人才签约的隔离演示",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-15T12:54:23.491Z",
+    "sourceHash": "3d4f32bd619c5cee3ae7255e1ec0cb8303909a7746cc2d4fef97bb11bee267d8"
+  },
+  "appointment-results-mobile": {
+    "title": "手机横屏查看任职成效",
+    "file": "images/player-actions/appointment-results-mobile.webp",
+    "group": "reports",
+    "sample": "许昌设施、技术完成与人才签约的隔离演示",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-15T12:54:23.988Z",
+    "sourceHash": "3d4f32bd619c5cee3ae7255e1ec0cb8303909a7746cc2d4fef97bb11bee267d8"
   }
 }

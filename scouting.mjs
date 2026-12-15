@@ -9,6 +9,7 @@ import {isCampaignPlanning} from './ai-turn.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {specialistSight,scoutMethodName} from './appointment-methods.mjs';
 import {finishScoutLesson} from './opening-scout-lesson.mjs';
 import {personnelEvent} from './officer-fates.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
@@ -62,7 +63,9 @@ function illuminate(s,t,{x,y,object:proxy,siteId}){
  let spot=record.scouted.find(v=>Math.hypot(v.x-p.x,v.y-p.y)<.000001);
  if(!spot&&!siteId&&record.scouted.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<=radius/2))return;
  if(spot?.seenDay===s.campaign.day)return;
- const duration=randomDuration(s,scoutOperator(s,t).unit.intellect);
+ // One draw per new observation, even on a specialist's preferred ground.
+ const u=scoutOperator(s,t).unit,rolled=randomDuration(s,u.intellect);
+ const duration=specialistSight(u,siteId)?scoutingDurationRange(u.intellect).max:rolled;
  if(!spot){spot={id:record.nextSightId++,...p,...proxy,officerId:t.officerId,seenDay:s.campaign.day,expiresDay:s.campaign.day+duration};record.scouted.push(spot);}
  else Object.assign(spot,{officerId:t.officerId,seenDay:s.campaign.day,expiresDay:Math.max(spot.expiresDay,s.campaign.day+duration)});
 }
@@ -167,7 +170,10 @@ export function advanceScouting(s){
   else{
    delete o.unit.scouting;s.campaign.scouting.tasks=s.campaign.scouting.tasks.filter(x=>x!==t);
    finishScoutLesson(s,t);
-   personnelEvent(s,`scout:${t.id}:complete`,'SCOUT_COMPLETE',o.unit,`${mapNode(s,t.targetCity).name}侦察完成，斥候结束行动，${o.unit.name}恢复在城待命。`,{faction:t.faction,siteId:t.homeCity});
+   const target=mapNode(s,t.targetCity),spots=s.campaign.vision.factions[t.faction].scouted;
+   const mark=spots.find(v=>v.location===t.targetCity&&!v.travel?.progress&&v.seenDay===s.campaign.day);
+   const sight=mark&&mark.officerId===t.officerId?`。当地视野还可维持${mark.expiresDay-s.campaign.day}天`:'';
+   personnelEvent(s,`scout:${t.id}:complete`,'SCOUT_COMPLETE',o.unit,`${o.unit.name}派出的斥候已抵达${target.name}，${scoutMethodName(o.unit)}${sight}。负责人恢复待命。`,{faction:t.faction,siteId:t.homeCity});
    recordOfficerActivities(s);
   }
  }

@@ -3,7 +3,7 @@ import {assignDiplomat,dismissDiplomat,diplomaticCandidates,diplomaticOfficerCan
 import {diplomaticPriorities} from './diplomatic-purpose.mjs';
 import {assignmentFor} from '../domestic.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
-import {diplomaticRate} from '../diplomatic-traits.mjs';
+import {diplomaticRate,envoyMethod} from '../diplomatic-traits.mjs';
 import {DIPLOMACY_RULES as R,DIPLOMACY_AI as AI,DIPLOMACY_DIRECTIONS as DIRECTIONS} from '../data/design/diplomacy-rules.mjs';
 import {necessaryEnvoyDefender} from './envoy-city-defense.mjs';
 import {economicStaffingError} from '../economy.mjs';
@@ -27,8 +27,8 @@ function rankedOpenings(s,faction,eligible,preview){
   const home=town(s,o.location);
   if(home?.owner!==faction||!current&&economicStaffingError(s,home,[officerId])||necessaryEnvoyDefender(s,home,officerId,defenses))continue;
 
-  // A city's routes and terms are shared. Admission and scoring use this officer's fee and rate.
-  const appointment={faction,direction,officerId,homeCity:o.location},key=direction+':'+o.location;
+  // Share proposals only between envoys drafting the same terms.
+  const appointment={faction,direction,officerId,homeCity:o.location},key=direction+':'+o.location+':'+JSON.stringify(envoyMethod(o.unit,direction));
   if(!bySite.has(key)){
    const options=diplomaticCandidates(s,appointment).map(candidate=>{
     const aim=priority(candidate);

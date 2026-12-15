@@ -9,6 +9,7 @@ import {cityGoldCommitment} from './city-budget.mjs';
 import {grainCapacity,unloadArmyGrain} from './city-resources.mjs';
 import {purchaseReceipt,saleReceipt} from './grain-trade-receipts.mjs';
 import {governorApprover} from './city-governance.mjs';
+import {chooseDomesticWork,chooseTalentContact} from './appointment-methods.mjs';
 import {cityFoodRequirement,cityDailyFood,citySupplyBudgets,forecastArmySupply,localFoodUse,withCitySupplyQueries} from './city-logistics.mjs';
 import {foodConsumption} from './army-supply.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
@@ -395,7 +396,12 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
    }
    case 'prepare':if(!canPrepareDefense(s,c,def)||c.domestic.preparation[def.value]?.until>=day(s))continue;score=threat?78:22;break;
    case 'explore':if(!unknownTalent(s,c.id,c.owner).length)continue;score=40;break;
-   case 'hire':case 'persuade':{const candidate=talentCandidates(s,c,def.kind)[0];if(!candidate)continue;target=def.kind==='hire'?d.people.find(p=>p.id===candidate.id):foreignTargets(s,c).find(o=>o.unit.id===candidate.id);if(!target)continue;score=candidate.score;break;}
+   case 'hire':case 'persuade':{
+    const candidate=chooseTalentContact(talentCandidates(s,c,def.kind),id=>relationshipInfo(o.unit.id,id,s.relationshipScores,s.relationshipTypes).score);
+    if(!candidate)continue;
+    target=def.kind==='hire'?d.people.find(p=>p.id===candidate.id):foreignTargets(s,c).find(o=>o.unit.id===candidate.id);
+    if(!target)continue;
+    score=candidate.score;break;}
    case 'disaffect':{target=disaffectionCandidates(s,c)[0];if(!target)continue;score=target.score;break;}
    case 'reassure':target=ownTargets(s,c).filter(u=>(d.loyalty[u.id]??85)<85&&!targetBusy(s,u.id,c.owner)).sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id))[0];if(!target)continue;score=60+Math.max(0,85-(d.loyalty[target.id]??85));break;
   }
@@ -582,6 +588,49 @@ export function setGovernorApproval(s,cityId,enabled){
  }
  return null;
 }
+function workDays(u,pick,quote){
+ const def=ACTIONS[pick.key];
+ return workDuration(quote?.days||(def.kind==='research'?TECHS[pick.targetId].days:def.days),workProfile(taskTraits(u,def),def,pick.targetId));
+}
+function matchedTraits(u,def,pick){
+ return taskTraits(u,def).filter(id=>{
+  const targets=WORK_TRAITS[id].work?.targets;
+  return !targets||targets.includes(pick.targetId);
+ });
+}
+function preferredWork(s,c,u,options,draw=0){
+ const g=c.governor&&residentOfficer(s,c.governor);
+ const governor=g?.location===c.id&&g.faction===c.owner&&!g.unit.scouting?g.unit:null;
+ return chooseDomesticWork(options,ACTIONS,u,governor,(def,pick)=>matchedTraits(u,def,pick).length>0,draw);
+}
+function mayPropose(s,c){
+ return isPlayerControlled(s,c.owner)&&!s.campaign.domestic.autoApprove&&!governorApprover(s,c);
+}
+// A single appointment, evaluated against the current city. Do not reserve
+// targets, draw construction sites, roll outcomes or reveal hidden talent.
+export function domesticOutlook(s,c,u,direction){
+ if(besieged(s,c.id))return {label:'围城停办'};
+ if(u.mission||pendingDomesticOrder(s,u.id)||plannedOfficer(s,u.id))return {label:'另有安排'};
+ const current=assignmentFor(s,u.id);
+ const a=current?.cityId===c.id&&current.direction===direction?current:{cityId:c.id,direction,officerId:u.id,lastKey:null,failures:0};
+ if(a.action||a.proposal)return {label:a.action?'正在办理':'待裁决'};
+ const suspended=c.domestic.suspended;
+ if(suspended&&ACTIONS[suspended.key].direction===direction)return {label:'接续'+actionName(c,suspended.key),key:suspended.key,cost:0,days:suspended.remaining};
+ if(researchTeamLeader(s,c,a))return {label:'协助研究'};
+ const pick=preferredWork(s,c,u,actionCandidates(s,a,{resourceConflicts:mayPropose(s,c)}));
+ if(!pick)return {label:'暂待时机'};
+ const def=ACTIONS[pick.key],target=pick.targetId;
+ const quote=def.kind==='build'&&target?buildingWorkQuote(c,def.value,target,buildCost(s,c,def.value,u),def.days):null;
+ let label=actionName(c,pick.key);
+ if(def.kind==='research')label=TECHS[target].name;
+ if(['hire','persuade','reassure','disaffect'].includes(def.kind))label=({hire:'登用',persuade:'劝说',reassure:'安抚',disaffect:'离间'})[def.kind]+(OFFICER_BY_ID[target]?.name||'');
+ if(def.kind==='trade')label=(def.value==='buy'?'拟购':'拟售')+pick.amount+'粮';
+ if(def.kind==='recruit')label=pick.recruitMode==='reserve'?'征集预备兵':'整补部队';
+ const expenses=proposalExpenses(pick),budget=domesticWorkBudget(s,c,a);
+ const approval=Object.entries(expenses).some(([k,n])=>n>budget[k]);
+ const days=workDays(u,pick,quote),base=quote?.days||(def.kind==='research'?TECHS[target].days:def.days);
+ return {label,key:pick.key,days,savedDays:Math.max(0,base-days),cost:pick.cost,approval,traits:matchedTraits(u,def,pick),chance:pick.chance,amount:pick.amount};
+}
 function shared_start(s,a,c,pick,{approved=false,siteId:approvedSite=null,allowProposal=true}={}){
  const def=ACTIONS[pick.key],o=domesticOfficer(s,a.officerId);
  const subversionTarget=def.kind==='disaffect'?disaffectionCandidates(s,c).find(t=>t.unit.id===pick.targetId):null;
@@ -590,12 +639,12 @@ function shared_start(s,a,c,pick,{approved=false,siteId:approvedSite=null,allowP
  const siteId=approvedSite||(def.kind==='build'?(pick.targetId|| (sites.length===1?sites[0].node.id:sites.length?chooseConstructionSite(s,c,def.value,domesticRandom(s)):null)):c.id);
  if(!siteId){a.waiting='都市圈暂无可用工地';return;}
  const quote=def.kind==='build'?buildingWorkQuote(c,def.value,siteId,buildCost(s,c,def.value,o.unit),def.days):null;
- const duration=workDuration(quote?.days||(def.kind==='research'?TECHS[pick.targetId].days:def.days),workProfile(taskTraits(o.unit,def),def,pick.targetId));
+ const duration=workDays(o.unit,pick,quote);
  pick={...pick,cost:quote?.cost??pick.cost};
  const expenses=proposalExpenses(pick);
  const available=domesticWorkBudget(s,c,a);
  const conflicts=Object.entries(expenses).filter(([key,n])=>n>available[key]);
- const manual=isPlayerControlled(s,c.owner)&&!s.campaign.domestic.autoApprove&&!governorApprover(s,c);
+ const manual=mayPropose(s,c);
  if(conflicts.length&&(!manual||approved||Object.entries(expenses).some(([key,n])=>n>domesticWorkBudget(s,c,a,{resourceConflicts:true})[key]))){a.waiting='本城预算不足，暂缓办理';return;}
  if(!approved&&manual&&conflicts.length&&Object.values(expenses).some(n=>n>0)){
   if(!allowProposal||!domesticApprovalPhase(s)){a.waiting='暂无无需批准的事务，空闲至下一旬';return;}
@@ -644,9 +693,11 @@ function startAssignedDomesticWork(s,assignments,{newTurn,allowProposals}){
   if(besieged(s,c.id)){a.waiting='围城期间暂停';continue;}
   const lead=researchTeamLeader(s,c,a);if(lead){a.waiting=`协助${domesticOfficer(s,lead.officerId).unit.name}研究${lead.proposal?'，待提案获准后共同办理':''}`;continue;}
   if(c.domestic.suspended&&ACTIONS[c.domestic.suspended.key].direction===a.direction){a.action=c.domestic.suspended;const u=domesticOfficer(s,a.officerId).unit,def=ACTIONS[a.action.key];a.action.traitIds=taskTraits(u,def);a.action.chance=actionChance(s,c,u,def,a.action.targetId);if(a.action.incidentId!==null&&!s.campaign.domestic.incidents.events.find(r=>r.id===a.action.incidentId)?.officerIds.includes(a.officerId))a.action.incidentId=null;delete c.domestic.suspended;c.project.actionId=a.action.id;emit(s,a,'resume',`${c.name}${def.name}接续，保留原进度且不重复收费。`);continue;}
-  const resourceConflicts=allowProposals&&isPlayerControlled(s,c.owner)&&!s.campaign.domestic.autoApprove&&!governorApprover(s,c);
+  const resourceConflicts=allowProposals&&mayPropose(s,c);
   const options=actionCandidates(s,a,{resourceConflicts});if(!options.length){a.waiting=newTurn?'资源、条件不足或暂无值得执行的行动':'暂无无需批准的事务，空闲至下一旬';continue;}
- const good=options.filter(x=>x.score>=options[0].score-14),floor=options[0].score-15;let draw=domesticRandom(s)*good.reduce((sum,x)=>sum+x.score-floor,0),pick=good.at(-1);for(const candidate of good){draw-=candidate.score-floor;if(draw<0){pick=candidate;break;}}start(s,a,c,pick,{allowProposal:allowProposals});
+  // Keep a single selection draw per start. Only equal preferences use it.
+  const pick=preferredWork(s,c,domesticOfficer(s,a.officerId).unit,options,domesticRandom(s));
+  start(s,a,c,pick,{allowProposal:allowProposals});
  }
 }
 function addEffect(c,key,amount,t,extra=0){c.domestic.effects=c.domestic.effects.filter(e=>e.key!==key);c.domestic.effects.push({key,amount,untilTurn:t+2+extra});}
@@ -809,7 +860,7 @@ function complete(s,a,c){
  const trade=x.key==='buy'?purchaseReceipt(actual,x.cost,refund):x.key==='sell'?saleReceipt(actual,saleGross,saleFee):{};
  const reportSite=['hire','persuade','disaffect'].includes(def.kind)&&o.unit.mission?o.unit.mission.location:x.siteId;
  const reportTask=['hire','persuade'].includes(def.kind)?`与${OFFICER_BY_ID[x.targetId].name}的接洽${actual>0?'取得进展':'未推进'}`:`${def.name}${result}`;
- emit(s,a,factor>=1?'complete':'failure',`${o.unit.name}在${buildingSiteName(s,reportSite)}${reportTask}：${details}。`,{result,incidentId,spent:x.cost-refund+saleFee,actual,factor,traits:x.traitIds,changed,leveled:!!growth&&growth.after!==growth.before,growth,...(growth?{meritSourceId:`merit:domestic:${x.id}:${day(s)}:${a.officerId}`} : {}),earned:earned-share,penalty,siteId:x.siteId,...(reward?{reward}:{}),...(creditKey?{resourceCredit:{gold:0,grain:0,manpower:0,[creditKey]:actual}}:{}),...trade});
+ emit(s,a,factor>=1?'complete':'failure',`${o.unit.name}在${buildingSiteName(s,reportSite)}${reportTask}：${details}。`,{result,incidentId,spent:x.cost-refund+saleFee,actual,factor,traits:x.traitIds,...(x.meritDays<def.days&&def.kind==='trade'?{workDays:x.meritDays}:{}),changed,leveled:!!growth&&growth.after!==growth.before,growth,...(growth?{meritSourceId:`merit:domestic:${x.id}:${day(s)}:${a.officerId}`} : {}),earned:earned-share,penalty,siteId:x.siteId,...(reward?{reward}:{}),...(creditKey?{resourceCredit:{gold:0,grain:0,manpower:0,[creditKey]:actual}}:{}),...trade});
  recordTreasureWork(s,{id:'work:'+x.id,key:x.key,officerId:a.officerId,faction:c.owner,cityId:c.id,siteId:x.siteId,factor,productive,finished:!(def.kind==='build'&&factor<1)});
  if(def.kind==='build'&&factor<1)return;
  c.domestic.cooldowns[x.key]=day(s)+(def.kind==='disaffect'?30:def.kind==='prepare'?10:1);a.action=null;a.routineDay=day(s)+1;a.waiting='本次行动结束，待接续无需批准的事务';

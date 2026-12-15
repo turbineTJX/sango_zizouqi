@@ -22,8 +22,8 @@ function cityGovernor(s,c){const o=residentOfficer(s,c.governor);return o?.locat
 export function cityManagementBaseIncome(s,c){const factor=1+(cityGovernor(s,c)?.politics||0)/ECONOMY_RULES.income.governorPoliticsDivisor;return Object.fromEntries(Object.entries(rawCityBaseIncome(s,c)).map(([key,n])=>[key,n*factor]));}
 // Administered cities produce independently of appointments; neutral stores do not grow.
 export const cityBaseIncome=(s,c)=>Object.fromEntries(Object.entries(rawCityBaseIncome(s,c)).map(([key,n])=>[key,Math.floor(n)]));
-export function cityIncomeBreakdown(s,c){
- const raw=rawCityBaseIncome(s,c),u=cityGovernor(s,c),effects=domesticEffects(u),factor=1+(u?.politics||0)/ECONOMY_RULES.income.governorPoliticsDivisor;
+export function cityIncomeBreakdown(s,c,u=cityGovernor(s,c)){
+ const raw=rawCityBaseIncome(s,c),effects=domesticEffects(u),factor=1+(u?.politics||0)/ECONOMY_RULES.income.governorPoliticsDivisor;
  const base={},governor={},management={},recurring={},work={},operations={},total={};
  for(const key of Object.keys(resourceBuilding)){
   const extra=c.domestic.effects.filter(e=>e.key===key&&e.untilTurn>=economicTurn(s)).reduce((n,e)=>n+e.amount,0),governed=Math.floor(raw[key]*factor*(1+(effects[key]||0)));

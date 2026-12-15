@@ -1,3 +1,4 @@
+import {scoutMethodName,scoutMethod} from './appointment-methods.mjs';
 import {routeDetailLink} from './ui-detail-table.mjs';
 import {assignmentField} from './assignment-picker.mjs';
 import {mapTargetField} from './map-target-picker.mjs';
@@ -81,7 +82,7 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
   if(city.gold<trip.gold)return `本城金不足，需 ${trip.gold} 金`;
   return `${trip.days} 天 · ${trip.gold} 金`;
  }
- const preview=officer?`<dl class="scout-preview">${trip?`<div><dt>预计用时</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>费用</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>本城金</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>视野持续</dt><dd class="scout-duration">${range.min/days}–${range.max/days} 回合（${range.min}–${range.max}天）</dd></div></dl>`:'';
+ const preview=officer?`<dl class="scout-preview">${trip?`<div><dt>预计用时</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>费用</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>本城金</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>${scoutMethodName(officer.unit)}</dt><dd>${scoutMethod(officer.unit)==='site'?'据点':'道路'} ${range.max} 天</dd></div><div><dt>${scoutMethod(officer.unit)==='site'?'道路':'据点'}视野</dt><dd class="scout-duration">${range.min/days}–${range.max/days} 回合（${range.min}–${range.max}天）</dd></div></dl>`:'';
  return `<section class="scouting-workbench command-target-layout"><div class="command-map">${mapMarkup}</div><aside>
   ${fields}${itinerary?`<div class="scout-itinerary" role="status">路线 ${itinerary}</div>`:''}
   ${scoutDetours(s,selection,selected)}${preview}

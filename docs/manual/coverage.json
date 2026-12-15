@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 255,
-  "referenceHash": "9f77e1192823806761c304c0d7ab8f992104702b4d75730b259288a9bc56b146",
+  "screenshots": 258,
+  "referenceHash": "540eeafedab28b883cc34a209a75822222e9a0cc03fd51d04376fa2fcec65e96",
   "items": [
     {
       "id": "action-85",
@@ -211,6 +211,7 @@
         "direction",
         "appointment",
         "appointment-selected",
+        "appointment-landscape",
         "technology-details",
         "technology-details-mobile"
       ]
@@ -933,6 +934,8 @@
       "name": "查看旬收获",
       "screenshots": [
         "harvest",
+        "appointment-results",
+        "appointment-results-mobile",
         "harvest-outcomes"
       ]
     },

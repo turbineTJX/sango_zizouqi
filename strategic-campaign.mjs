@@ -27,7 +27,7 @@ import {withRoadMetricQueries,roadNeighborMap} from './road-metrics.mjs';
 import {RouteQueue} from './route-queue.mjs';
 import {cachedRead,readQueryCache} from './read-query-scope.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
-import {cityRecurringIncome,sustainableRecruitment,cityBaseIncome} from './economy.mjs';
+import {cityRecurringIncome,sustainableRecruitment,cityBaseIncome,cityIncomeBreakdown} from './economy.mjs';
 import {buildingLimit,canExpandBuilding,availableConstructionSites,constructionSiteAvailable,localBuildingLevel} from './metropolitan-areas.mjs';
 import {cityMaintenance} from './economy.mjs';
 import {validateCityPayroll} from './officer-salaries.mjs';
@@ -465,6 +465,13 @@ function finishTurn(s){
     }
     if(besieged)continue;
     const governor=cityGovernor(s,c);
+    if(governor&&c.owner===playerFaction(s)){
+      // Compare the same buildings and effects with no governor. Anything
+      // clipped by capacity would not have entered the warehouse either way.
+      const without=cityIncomeBreakdown(s,c,null).recurring,actual=harvestCities.at(-1).credited;
+      const extra=Object.fromEntries(['gold','grain','manpower'].map(k=>[k,Math.max(0,actual[k]-without[k])]));
+      if(Object.values(extra).some(Boolean))appendActivityNode(s,{sourceId:`governance:${s.turn}:${c.id}`,category:'domestic',phase:'governance',faction:c.owner,officerId:governor.unit.id,cityId:c.id,text:`太守${governor.unit.name}治政，本旬增收${extra.gold}金、${extra.grain}粮、${extra.manpower}预备兵。`,result:{extra}});
+    }
     if(governor&&c.owner===playerFaction(s)){const amount=activitySinceDay(s.campaign.activity.nodes,s.campaign.day-9).filter(n=>n.sourceId.startsWith(`merit:governor:${c.id}:`)&&n.officerId===governor.unit.id).reduce((n,x)=>n+x.result.growth.gained,0);if(amount)cityNotes.get(c.id).governorMerit=`${governor.unit.name}本旬治政功绩 +${amount}`;}
   }
   const harvest=finishHarvestTurn(s,harvestCities);

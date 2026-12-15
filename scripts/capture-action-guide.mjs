@@ -533,7 +533,9 @@ const groups={
   assert.ok(!(await page.locator('.transport-cargo').innerText()).includes('随行兵力'));await shot('transfer-empty-review','空身调任核阅：无随行部队与物资');
  },
  async loyalty(){
-  const s=newCampaign(203,'guandu-200'),home='town-8',target='person-409',executor='person-35';
+  const s=newCampaign(203,'guandu-200'),target='person-409';
+  const town=s.cities.find(c=>c.owner==='cao'&&cityPersonnel(s,c.id).some(o=>o.unit.id===target));
+  const home=town.id,executor=cityPersonnel(s,home).map(o=>o.unit).filter(u=>u.id!==target&&u.id!==town.governor).sort((a,b)=>b.charm-a.charm)[0].id;
   s.campaign.domestic.loyalty[target]=55;s.campaign.talent.seed=0;
   resolveTalentResignations(s,cancelDomestic);recordOfficerActivities(s);
   await load(s,'低忠诚提醒演示：张勋忠诚55，展示未离职的随机结果；不是自然局验收',false,true);
@@ -544,7 +546,7 @@ const groups={
   await reminder.locator('[data-action="domestic-direction-open"][data-direction="talent"]').click();
   await page.locator('[data-domestic-direction-detail="talent"]').waitFor();
   assert.match(await page.locator('.modal-header').last().innerText(),/人才/);
-  await shot('loyalty-talent','直接进入北海人才方向，查看岗位及负责人');
+  await shot('loyalty-talent',`直接进入${town.name}的人才方向，查看岗位及负责人`);
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   await page.locator(`[data-personnel-choice="${executor}"]`).check();
   await shot('loyalty-appointment','按魅力及相关特性选择人才负责人');
@@ -679,7 +681,14 @@ const groups={
   await load();await shot('map','天下地图与势力命令');await city();await shot('city-menu','城市委任、军事、人事与详情');
   await click('city-domestic');assert.equal(await page.locator('.domestic-direction').count(),6);await shot('domestic','城市委任的六个方向与岗位');
   await page.setViewportSize({width:844,height:390});await shot('domestic-landscape','手机横屏选择六个委任方向');await page.setViewportSize({width:1440,height:900});
-  await a('domestic-direction-open').first().click();await shot('direction','方向岗位与当前负责人');await page.locator('.domestic-slots .empty:not([disabled])').first().click();await shot('appointment','按能力与特性选择内政负责人');await page.locator('[data-personnel-choice]:not(:disabled)').first().check();await shot('appointment-selected','选择后直接确认任命');await click('campaign-command-cancel');await click('close');await click('close');
+  await a('domestic-direction-open').first().click();await shot('direction','方向岗位与当前负责人');await page.locator('.domestic-slots .empty:not([disabled])').first().click();await shot('appointment','比较人选预计办理的事务与工期');
+  await page.locator('[data-personnel-choice]:not(:disabled)').first().check();
+  assert.match(await page.locator('.task-personnel').innerText(),/协作/);
+  await shot('appointment-selected','比较同岗协作机会并确认任命');
+  await page.setViewportSize({width:844,height:390});
+  await shot('appointment-landscape','手机横屏选择内政负责人');
+  await page.setViewportSize({width:1440,height:900});
+  await click('campaign-command-cancel');await click('close');await click('close');
   await click('faction-domestic');await shot('affairs','全势力提案、统一委任与方向优先级');await click('close');
   await click('scout-open');await shot('scout-source','主界面统一侦察，先确定派出城市');await click('close');
   await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="city"]').click();await shot('city-directory','按空闲人数查找城市');
@@ -769,7 +778,19 @@ const groups={
   await captureCustomArmy();
  },
  async reports(){
-  const s=rewardReportFixture();await load(s,'许昌设施、技术完成与人才签约的隔离演示',false,true);await shot('reports','战略奏报与查看事项');await page.locator('[data-action="activity-alert-record"]').first().click();await page.locator('.activity-report-detail').waitFor();await shot('report-detail','所选事项的前后变化、费用与办理结果');await page.getByRole('button',{name:'返回奏报',exact:true}).click();await dismiss();await page.locator('.harvest-strip>summary').click();await shot('harvest','旬收获与城仓净变化','.harvest-strip');await click('harvest-review');await page.locator('.reward-building').waitFor();await page.locator('.reward-technology').waitFor();await shot('harvest-outcomes','本旬完成的设施与技术');
+  const s=rewardReportFixture();await load(s,'许昌设施、技术完成与人才签约的隔离演示',false,true);await shot('reports','战略奏报与查看事项');await page.locator('[data-action="activity-alert-record"]').first().click();await page.locator('.activity-report-detail').waitFor();await shot('report-detail','所选事项的前后变化、费用与办理结果');await page.getByRole('button',{name:'返回奏报',exact:true}).click();await dismiss();await page.locator('.harvest-strip>summary').click();await shot('harvest','旬收获与城仓净变化','.harvest-strip');
+  const before=await save(),receipt=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest');
+  await page.locator('.appointment-receipts .list-detail-link').click();
+  const results=page.locator('dialog.list-detail');
+  await results.waitFor();
+  assert.equal(await results.locator('tbody tr').count(),receipt.result.appointmentIds.length);
+  await shot('appointment-results','本旬任职成效与办理结果');
+  await page.setViewportSize({width:844,height:390});
+  await shot('appointment-results-mobile','手机横屏查看任职成效');
+  await results.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),before);
+  await page.setViewportSize({width:1440,height:900});
+  await click('harvest-review');await page.locator('.reward-building').waitFor();await page.locator('.reward-technology').waitFor();await shot('harvest-outcomes','本旬完成的设施与技术');
  },
  async prisonerExchange(){
   const s=newCampaign(15,'guandu-200');fundCities(s,100000);for(const [from,to]of [['cao','yuan'],['yuan','cao']]){const prison=s.cities.find(c=>c.owner===to&&c.units.length).id,unit=s.cities.filter(c=>c.owner===from).flatMap(c=>c.units).find(u=>!['cao','shao'].includes(u.id));let eventId;for(let i=0;i<10000;i++){const key='guide-swap:'+from+':'+i,v=fateRoll(s,key);if(officerLossResult(v,to)==='CAPTIVE'){eventId=key;break;}}assert.equal(resolveOfficerLoss(s,{unit,faction:from,enemy:to,location:prison,eventId}),'CAPTIVE');}const {p}=proposeDiplomatic(s,{goal:'prisoners',direction:'negotiation',other:'yuan'});untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');await load(s,'双方固定合法被俘人员，经真实谈判至旬初的交换方案演示');await click('faction-diplomacy');await shot('prisoner-exchange','外交交换俘虏的双方名单与批准');

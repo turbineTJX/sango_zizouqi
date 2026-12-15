@@ -150,6 +150,10 @@
     {
       "name": "内政人事",
       "sources": [
+        "appointment-methods.mjs",
+        "strategic-roster.mjs",
+        "domestic-cooperation.mjs",
+        "economy.mjs",
         "domestic.mjs",
         "domestic-direction-view.mjs",
         "domestic-proposal-view.mjs",
@@ -192,6 +196,8 @@
     {
       "name": "人才工作",
       "sources": [
+        "appointment-methods.mjs",
+        "strategic-roster.mjs",
         "talent-view.mjs",
         "talent-core.mjs",
         "talent-lifecycle.mjs",
@@ -210,6 +216,8 @@
     {
       "name": "侦察与情报",
       "sources": [
+        "appointment-methods.mjs",
+        "assignment-picker.mjs",
         "scouting.mjs",
         "scouting-view.mjs",
         "scouting-state.mjs",
@@ -314,6 +322,9 @@
     {
       "name": "外交与俘虏",
       "sources": [
+        "assignment-picker.mjs",
+        "diplomatic-traits.mjs",
+        "ai-policy/diplomatic-appointments.mjs",
         "diplomacy.mjs",
         "diplomacy-view.mjs",
         "diplomatic-matrix.mjs",
@@ -508,6 +519,8 @@
     {
       "name": "时间与结果查阅",
       "sources": [
+        "activity-retention.mjs",
+        "strategic-campaign.mjs",
         "player-time.mjs",
         "activity-nodes.mjs",
         "harvest-summary.mjs",

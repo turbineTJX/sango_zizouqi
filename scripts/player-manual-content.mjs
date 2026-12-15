@@ -12,10 +12,10 @@ const mapping=`
 查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
-委任内政负责人|domestic domestic-landscape direction appointment appointment-selected technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较本城人选 → 选择并确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
+委任内政负责人|domestic domestic-landscape direction appointment appointment-selected appointment-landscape technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较预计先办事项、工期、费用与适用特性 → 勾选人选，查看把握和同岗配合 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|预计先办按当前城况逐人估算。协作概率仅适用于两人实际搭档时，武将自行选事。技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
 改任内政方向|direction appointment timing
 解除内政|direction-assigned timing
-任命或更换太守|governor-entry governor governor-assigned|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较政治、任职特性与当前事务 → 选择一名本城可任职的武将 → 确认|任命不会自动开启太守审批；更换人选会收回原审批委托。选人页可点“指引”或按 F1 查看操作。
+任命或更换太守|governor-entry governor governor-assigned|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较政治、施政倾向、预估增收与当前事务 → 选择一名本城可任职的武将 → 确认|任命不会自动开启太守审批；更换人选会收回原审批委托。选人页可点“指引”或按 F1 查看操作。
 解除太守|governor-assigned governor-removed|点击己方城市 → 详情 → 管理 → 展开太守 → 解除|解除任命同时收回该城太守审批委托；不解除其他内政职务。
 调整全势力内政优先级|affairs|内政 → 委任优先级 → 方向右侧上移或下移|每次调整即保存本势力顺序；关闭不回滚；首位不能上移，末位不能下移。
 补齐全势力委任|affairs|内政 → 查看委任优先级 → 表头统一委任|按当前优先级使用真实合法人选，反馈实际补齐数量。
@@ -24,8 +24,8 @@ const mapping=`
 同意本页提案|proposals proposals-approved
 委托太守审批|governor-delegation governor-delegated|先从城市人事任命太守 → 主界面内政 → 城市审批 → 找到本城 → 开启太守审批|任命与审批委托分开。再次关闭可收回委托；更换、解除、离城或易主后须重新委托。太守按本城实际资源代批或缓办，汇报收支及异常；未委托时保留人员事务、费用和耗时。
 修改城市保留预算|budget budget-draft budget-saved|城市详情 → 收支预算 → 查看未来一旬的收支和结余 → 修改保留金、粮 → 保存预算|粮食收入按收粮时的仓位估算。满仓少收的数量显示在表下。重置恢复已保存值，关闭不提交。
-安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent loyalty-roster||负责人自动选择事务和对象。技术负责人可探索未知人才，人才负责人可登用已有位置线索的在野武将，或赴可见邻城离间、劝说在仕武将。离间基础240金、当地10天，普通成果降低12点忠诚，同城冷却30天；劝说与签约另行办理。忠诚偏低提醒中的“人才事务”可直接进本城岗位；安抚优先选本城忠诚最低的合法人选，基础120金、10天、恢复15点，办理结束后在“能力”页查看实际忠诚。
-派遣侦察|scout-source scout-cities scout-officers scout-endpoint-map scout-via scout-legs scout-running scout-completed scout-landscape player-handoff|侦察 → 城市表 → 本城武将表 → 终点表或地图选点 → 点路段数查看路线 → 返回核对用时和费用 → 派遣|可选择在办内政、太守或原侦察负责人；确认冲突提示后立即解除可中止工作并派遣，取消保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
+安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent loyalty-roster||负责人自动选择事务和对象。条件接近时优先拜访故交，已投入的接洽优先。技术负责人可探索未知人才，人才负责人可登用已有位置线索的在野武将，或赴可见邻城离间、劝说在仕武将。离间基础240金、当地10天，普通成果降低12点忠诚，同城冷却30天；劝说与签约另行办理。忠诚偏低提醒中的“人才事务”可直接进本城岗位；安抚优先选本城忠诚最低的合法人选，基础120金、10天、恢复15点，办理结束后在“能力”页查看实际忠诚。
+派遣侦察|scout-source scout-cities scout-officers scout-endpoint-map scout-via scout-legs scout-running scout-completed scout-landscape player-handoff|侦察 → 城市表 → 比较武将对据点和道路的视野时限 → 终点表或地图选点 → 点路段数查看路线 → 返回核对用时和费用 → 派遣|驻点留探在抵达的节点保留最长视野，沿路设哨在路段保留最长视野。可选择在办内政、太守或原侦察负责人；确认冲突提示后立即解除可中止工作并派遣，取消保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
 调整侦察路线|scout-via scout-legs
 查看报告|scout-contacts scout-report
 停止侦察|scout-running
@@ -55,7 +55,7 @@ const mapping=`
 取消等待命令|waiting
 设置外交目标|diplomacy
 设置外交底线|diplomacy-budget
-委任使臣|diplomacy-cities diplomacy-officers diplomacy-appoint|外交 → 委任使臣 → 对应方向 → 城市表 → 本城武将表 → 委任|表中比较对应能力、任职、事务与特性；有内政冲突时选择立即或完成后执行。
+委任使臣|diplomacy-cities diplomacy-officers diplomacy-appoint|外交 → 委任使臣 → 对应方向 → 城市表 → 比较作风、拟谈条件和预计核阅日期 → 委任|暂无合适方案时按同一示例比较。出使与谈判由使臣自行办理，最终条款须双方批准。有内政冲突时选择立即或完成后执行。
 解除使臣或取消待任|diplomat-assigned|外交 → 展开委任使臣并召回使臣，或在返城后安排中取消安排
 批准外交方案|diplomacy-visitors diplomacy-proposal diplomacy-terms diplomacy-approved|旬初点外交 → 待你答复，或从战略奏报点核阅方案 → 核对双方给予及期限，多项时点数量逐条查看 → 按需展开条款与进度 → 批准|对方派使来访时，无需委任我方使臣即可答复。对方可能为购粮、补兵或求援先来赠礼。收礼只改善交情，后续提议仍须另行答复。“收支地点”只说明双方收付款来源；列出“移交城池”才代表交城。普通换城须双方各有至少两座主城，按城池价值、地理得失与补偿议价，交情只影响报价倍率，战时也可办理；减少战线可提出单方割地停战，交城后才生效停战。都城及最后原有主城不能交出。
 交涉或否决方案|diplomacy-visitors diplomacy-proposal diplomacy-waiting|旬初点外交 → 待你答复 → 交涉或否决|旬内暂停后可点“提议”查看条款和答复日期。等对方答复时，展开“条款与进度”仍可交涉或否决。交涉会撤回原批准，否决会结束本次接洽。
@@ -99,7 +99,7 @@ const mapping=`
 重试战役|standalone-report standalone-retry-deployment
 进行|map harvest|筹划安排 → 进行 → 需要时暂停 → 处理待办 → 旬末回到筹划
 处理奏报|reports report-detail|核阅结果和关键数值 → 查看事项 → 核对前后变化、费用与办理结果 → 按需查看相关对象 → 返回奏报 → 确认|钱粮缺口为报事时预测；详情引用发生时记录，浏览和返回不重算、不结算、不标已读。
-查看旬收获|harvest harvest-outcomes
+查看旬收获|harvest appointment-results appointment-results-mobile harvest-outcomes
 查看当前动态与日志|journal officer||己方军团从运输队接粮后，在日志“全部”可核对交接地点、运输人、接粮军团、实收粮数和车上余粮。
 查看战史与回放|battle-replay battle-history battle-report|已结束战线 → 进入回放 → 播放或暂停 → 拖动时间条、调整回放速度 → 关闭返回当前局|实时大地图和战场共用一套时间。回放是独立只读记录，不回退世界或重算战果；新战斗逐步记录，旧战斗保留已有每日快照。
 查看整局结果|ending

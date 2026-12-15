@@ -25,6 +25,10 @@ body:has(.strategy-map-first){overflow:hidden}
 .strategy-map-first .map-workspace-actions{position:absolute;right:20px;top:134px;z-index:6;padding:0;background:none;gap:5px}.map-workspace-actions span{display:none}.map-workspace-actions button{background:#30352bdb;font-size:12px}
 .strategy-map-first .national-map-tools,.strategy-map-first.panel-open .national-map-tools{position:absolute;top:auto;left:auto;right:18px;bottom:18px;z-index:6;padding:7px 9px;max-width:calc(100% - 390px);border:1px solid #c1ad7666;background:#292f28e8;display:flex;flex-wrap:wrap;gap:8px}.strategy-map-first .national-map-tools>div:first-child{display:none}.strategy-map-first .national-map-tools button{padding:7px 10px;font-size:12px}.strategy-map-first .national-map-tools label{font-size:11px}.strategy-map-first .national-search{position:absolute;top:auto;left:155px;bottom:75px;z-index:5;padding:6px 10px;max-width:310px;background:#293329da}.strategy-map-first .national-search label{font-size:11px}.strategy-map-first .national-search select{max-width:215px;font-size:11px}
 .strategy-map-first .strategy-notice{position:absolute;bottom:23px;left:155px;z-index:5;width:min(390px,28vw);max-height:42px;overflow:auto;padding:8px 12px;border-left:3px solid #c4a562;background:#252b23c9;color:#e9dfc4;font-size:12px;line-height:1.7;margin:0}
+.task-personnel .appointment-note{font-size:var(--ui-text-sm);line-height:1.5;white-space:normal;flex:1 1 14em}
+.task-personnel .appointment-outlook{font-variant-numeric:tabular-nums}
+.task-personnel td:not(.appointment-outlook)+.appointment-outlook{font-weight:600}
+#overlay-root .modal .task-personnel .personnel-table tr.selected>td.appointment-outlook{color:var(--ui-accent)}
 
 .strategy-map-first .national-legend{left:155px;bottom:120px;font-size:11px;max-width:280px;padding:7px 10px}
 .strategy-page.strategy-map-first .strategy-panel{right:20px;top:180px;bottom:100px;width:320px;height:auto;max-height:none;border:1px solid #bba36a99;background:#292e27ed;backdrop-filter:blur(8px)}
@@ -644,6 +648,12 @@ body:has(.strategy-map-first){overflow:hidden}
  .task-personnel-layout{grid-column:1/-1}
  .task-candidate-list{min-height:140px;max-height:max(140px,calc(100dvh - 250px))}
  #overlay-root .task-candidate-list .personnel-table th{padding-block:var(--ui-space-2)}
+ #overlay-root .modal .task-personnel:has(.appointment-note) .task-candidate-list .personnel-table :is(th,td){height:36px;padding-block:1px;vertical-align:middle}
+ #overlay-root .modal .task-personnel:has(.appointment-note) .personnel-table button{min-height:36px;padding-block:1px}
+ .task-personnel:has(.appointment-note) .task-personnel-tools label{display:flex;align-items:center;white-space:nowrap;gap:8px}
+ .task-personnel:has(.appointment-note) .task-personnel-tools input{min-width:60px}
+ .task-personnel:has(.appointment-note) .task-candidate-list{max-height:max(148px,calc(100dvh - 206px))}
+ .task-personnel:has(.appointment-note)>.task-candidate-list{grid-column:1/-1}
 }
 
 /* Utility windows use compact headings; the content carries the hierarchy. */

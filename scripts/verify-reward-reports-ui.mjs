@@ -30,6 +30,13 @@ try{
  await page.getByRole('button',{name:'确认',exact:true}).click();await page.locator('.harvest-strip').waitFor();
  const receipts=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))),receipt=receipts.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction==='cao');
  const strip=page.locator('.harvest-strip');assert.equal(await strip.getAttribute('data-harvest-turn'),String(receipt.result.turn));await strip.locator(':scope > summary').click();await page.screenshot({path:out+'/harvest-mobile.png'});assert.match(await strip.innerText(),/各城金净变化/);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+ const records=strip.locator('.appointment-receipts .list-detail-link');
+ await records.click();
+ const list=page.locator('dialog.list-detail');
+ await list.waitFor();
+ assert.equal(await list.locator('tbody tr').count(),receipt.result.appointmentIds.length);
+ await list.getByRole('button',{name:'返回',exact:true}).click();
+ assert.ok(await strip.evaluate(el=>el.open));
  const confirmed=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await strip.getByRole('button',{name:'查看成果',exact:true}).click();await page.getByRole('heading',{name:'本旬成果',exact:true}).waitFor();
  assert.ok(receipt.result.nodeIds.includes(building.id)&&receipt.result.nodeIds.includes(technology.id));
  assert.equal(await buildingCard.locator('.reward-building-art').count(),1);assert.match(await buildingCard.innerText(),new RegExp(building.result.reward.afterLevel+'级'));
