@@ -21,7 +21,7 @@ test('city journeys leave a planning phase before arrival, including fast marche
   const s=newCampaign(203,'coalition-190','cao'),turn=CAMPAIGN_TIME.daysPerTurn;
   const column=(type,stat=80)=>({leader:'u',morale:stat,hunger:0,units:[{id:'u',type,leadership:stat,troops:1000,equipment:{ship:'ship'}}]});
   const march=type=>marchItinerary(s,'chenliu',scoutRoute(s,'chenliu','xuchang'),column(type)).days;
-  assert.deepEqual(['cavalry','spear','siege'].map(march),[26,39,66]);
+  assert.deepEqual(['cavalry','spear','siege'].map(march),[26,32,40]);
   const forced=TRAIT_DESIGNS.forcedMarch.strategic.speed;
   const fast=movementPoints(column('cavalry',100))*forced;
   const fleet=movementPoints({...column('cavalry',100),travel:{terrain:'water'}})*forced;
@@ -33,7 +33,7 @@ test('city journeys leave a planning phase before arrival, including fast marche
   }
 });
 
-for(const [via,days,fee,gateDay] of [[[],16,40,null],[['junction:atlas-qiao:xuchang'],26,70,null],[['town-44'],53,140,24]]){
+for(const [via,days,fee,gateDay] of [[[],15,40,null],[['junction:atlas-qiao:xuchang'],23,60,null],[['town-44'],48,120,22]]){
  test(`Chenliu to Xuchang in ${days} days observes only visited sites, including after reload`,()=>{
   let s=newCampaign(203,'coalition-190','cao');
   const target='xuchang',gate='town-44',home='chenliu',route=scoutRoute(s,home,target,via);
@@ -81,7 +81,7 @@ function scoutOnLastLeg(player,progress){
   assert.equal(dispatchScout(s,home,officer,wuchang,{faction}),null);
   const task=scoutAssignment(s,officer);
   assert.deepEqual(task.route,['town-81',port,wuchang]);
-  assert.equal(before-city.gold,130);
+  assert.equal(before-city.gold,120);
   // Start this mechanism check on the final leg of the paid, legal route.
   Object.assign(task,{location:port,route:[wuchang],progress});
   return {s,task};
@@ -94,14 +94,14 @@ function assertPosition(actual,expected){
 for(const player of [faction,other])test(`passing the bend does not reveal off-route Lujiang (player ${player})`,()=>{
   const {s,task}=scoutOnLastLeg(player,18);
   const city=mapNode(s,lujiang),first=armyPosition(s,scoutVisionProxy(s,task));
-  assert.ok(distance(first,city)>12);
+  assert.ok(distance(first,city)>16);
   const fraction=task.progress/roadCost(s,port,wuchang);
   assertPosition(scoutingPosition(s,{location:wuchang,route:[port],progress:roadCost(s,wuchang,port)*(1-fraction)}),first);
   assert.equal(cityVisible(s,lujiang,faction),false);
   advanceScouting(s);
 
   const end=armyPosition(s,scoutVisionProxy(s,task)),sources=visionSources(s,faction);
-  assert.ok(distance(end,city)>12);
+  assert.ok(distance(end,city)>16);
   assertPosition(scoutingPosition(s,task),end);
   assertPosition(sources.find(v=>v.kind==='scout'&&!v.id),end);
   const marker=armyMapMarkers(intelligenceWorld(s,faction),{}).match(new RegExp(`data-scout-task="${task.id}"[^>]*?data-x="([^"]+)" data-y="([^"]+)"`));
@@ -131,7 +131,7 @@ for(const player of [faction,other])test(`passing the bend does not reveal off-r
   }
 });
 
-test('Feng Ji marching from Nanpi to Ji leaves Beiping unseen when only the chord is in range',()=>{
+test('Feng Ji follows the bend from Nanpi to Ji without observing Beiping',()=>{
   const s=newCampaign(95591,'warlords-194','yuan');
   const start=mapNode(s,'town-4'),end=mapNode(s,'town-3'),city=mapNode(s,'town-2');
   const {unit}=scoutCandidates(s,start.id).find(o=>o.unit.name==='逢纪');
@@ -149,8 +149,8 @@ test('Feng Ji marching from Nanpi to Ji leaves Beiping unseen when only the chor
   const t=task.progress/roadCost(s,start.id,end.id);
   const chord={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};
   const source=visionSources(s).find(v=>v.kind==='scout'&&!v.id);
-  assert.equal(distance(chord,city).toFixed(2),'35.71');
-  assert.equal(distance(armyPosition(s,scoutVisionProxy(s,task)),city).toFixed(2),'37.45');
+  assert.equal(distance(chord,city).toFixed(2),'35.62');
+  assert.equal(distance(armyPosition(s,scoutVisionProxy(s,task)),city).toFixed(2),'37.63');
   assertPosition(source,armyPosition(s,scoutVisionProxy(s,task)));
 });
 
@@ -173,7 +173,7 @@ test('moving armies observe and are observed on the same curve in both direction
   const own=fieldFromCity(s,'town-39',{ids:['person-482']}),enemy=fieldFromCity(s,chaisang);
   // Controlled contact on the real bend, independent of the nearest town's garrison.
   const bend=scoutingPosition(s,{location:port,route:[wuchang],progress:28});
-  Object.assign(mapNode(s,lujiang),{x:bend.x,y:bend.y-28});
+  Object.assign(mapNode(s,lujiang),{x:bend.x,y:bend.y-8});
   const fraction=28/roadCost(s,port,wuchang),length=roadDistance(s,port,wuchang);
   function putOnBend(army,reverse){
     const [from,to]=reverse?[wuchang,port]:[port,wuchang];

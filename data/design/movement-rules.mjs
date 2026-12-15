@@ -1,7 +1,7 @@
 // Authoritative design data. Runtime imports this table.
 export const MOVEMENT_RULES = {
-  "scouting": {"speed":2.5,"daysPerFee":4,"goldPerFee":10,"minimumDays":30,"baseMaximumDays":50,"intellectExtension":50,"randomSpread":20},
-  "vision": {"city":22,"army":20,"armyIntellectPerPoint":0.12,"scout":12,"unknownDefense":6000,"unknownGateHp":15000},
+  "scouting": {"speed":2.75,"daysPerFee":4,"goldPerFee":10,"minimumDays":20,"baseMaximumDays":40,"intellectExtension":30,"randomSpread":20},
+  "vision": {"city":26,"army":16,"armyIntellectPerPoint":0.12,"cityDetailFactor":0.35,"scout":16,"scoutTrail":10,"unknownDefense":6000,"unknownGateHp":15000},
   "distance": {
     "minimum": 30,
     "coordinateScale": 0.5
@@ -22,25 +22,25 @@ export const MOVEMENT_RULES = {
     }
   },
   "army": {
-    "landSpeedFactor": 0.14,
+    "landSpeedFactor": 0.17,
     "speedByTroop": {
       "spear": 7,
-      "halberd": 6,
-      "cavalry": 10.5,
+      "halberd": 6.5,
+      "cavalry": 8.7,
       "archer": 7,
       "crossbow": 7,
-      "siege": 4,
-      "ram": 4,
-      "tower": 4,
+      "siege": 5.5,
+      "ram": 5.5,
+      "tower": 5.5,
       "ship": 1.7,
       "qingzhou": 7,
       "baier": 7,
-      "rattan": 6,
-      "greatHalberd": 6,
-      "tigerCavalry": 10.5,
-      "whiteHorse": 10.5,
+      "rattan": 6.5,
+      "greatHalberd": 6.5,
+      "tigerCavalry": 8.7,
+      "whiteHorse": 8.7,
       "longbow": 7,
-      "heavyRam": 4,
+      "heavyRam": 5.5,
       "mengchong": 1.7,
       "louShip": 1.7,
       "fightingShip": 1.7

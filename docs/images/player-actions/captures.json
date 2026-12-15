@@ -188,8 +188,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:07.959Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:36.487Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "scout-route": {
     "title": "侦察终点路线与预计抵达",
@@ -200,8 +200,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:10.844Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:38.777Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "scout-landscape": {
     "title": "横屏核对完整途经路线，确认前可撤销改线",
@@ -212,8 +212,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-15T04:40:32.226Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:55.202Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "scout-running": {
     "title": "侦察派遣后待出发，实际执行才开始观察",
@@ -224,8 +224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:16.290Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:42.223Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "transfer-person": {
     "title": "调任选择来源城执行人",
@@ -1436,8 +1436,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:44:01.325Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:27.840Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "scout-report": {
     "title": "侦察报告的观察日期与具体情报",
@@ -1448,8 +1448,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:44:02.078Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:28.478Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "reports": {
     "title": "战略奏报与查看事项",
@@ -1940,8 +1940,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:08.442Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:36.928Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "scout-officers": {
     "title": "侦察执行人表",
@@ -1952,8 +1952,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:09.370Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:37.581Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "diplomacy-cities": {
     "title": "外交派出城市表",
@@ -2528,8 +2528,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:13.513Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:40.349Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "observer-faction": {
     "title": "勾选观战",
@@ -2684,8 +2684,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:10.357Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:38.306Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "scout-completed": {
     "title": "抵达后斥候和任务消失，已留下的视野保留",
@@ -2696,8 +2696,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:23.567Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:46.633Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "battle-support-kit": {
     "title": "同一武将实际携带营务小战法镇静与营务大战法救援",
@@ -3212,8 +3212,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:30.535Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:53.417Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "scout-via": {
     "title": "途经鄢陵，终点仍是许昌",
@@ -3224,8 +3224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:40:31.082Z",
-    "sourceHash": "1fa1db48d9e30d583705113b34e849aecf01a2e1baded81a5bd1918460e0ea78"
+    "capturedAt": "2026-12-15T05:10:54.016Z",
+    "sourceHash": "0598fd1f91c715ddc76ae2df07e6e57a95583e21e506324adea6c9817c038658"
   },
   "city-work-count": {
     "title": "点正在办理的项数",

@@ -109,8 +109,8 @@ test('player and AI scouts use the same slower road travel and arrive after mult
  const player=JSON.parse(serializeCampaign(s));player.campaign.playerFaction='yuan';planStrategicScouting(s,'yuan');const ai=ownTasks(s)[0];
  assert.equal(dispatchScout(player,home.id,ai.officerId,ai.targetCity),null);const human=ownTasks(player)[0];
  for(const state of [s,player])advanceScouting(state);
- for(const task of [ai,human]){assert.equal(task.phase,'outbound');assert.equal(task.progress,2.5);}
- for(let day=2;day<=24;day++)for(const state of [s,player]){state.campaign.day++;advanceScouting(state);validateVision(state);if(day<24)assert.equal(ownTasks(state)[0].phase,'outbound');}
+ for(const task of [ai,human]){assert.equal(task.phase,'outbound');assert.equal(task.progress,2.75);}
+ for(let day=2;day<=22;day++)for(const state of [s,player]){state.campaign.day++;advanceScouting(state);validateVision(state);if(day<22)assert.equal(ownTasks(state)[0].phase,'outbound');}
  for(const task of [ai,human]){assert.equal(task.location,ai.targetCity);assert.equal(task.progress,0);}assert.equal(ownTasks(s).length,0);assert.equal(ownTasks(player).length,0);
  assert.ok(home.units.some(u=>u.id===ai.officerId));assert.equal(s.armies.length,0);assert.equal(player.armies.length,0);
 });

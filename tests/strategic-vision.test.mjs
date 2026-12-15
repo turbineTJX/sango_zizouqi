@@ -7,7 +7,7 @@ import {residentOfficer} from '../city-personnel.mjs';
 import {cityStaffStatus} from '../domestic-feedback.mjs';
 import {assignDomestic,cancelDomestic,finishDomesticDay} from '../domestic.mjs';
 import {finishTalentDay} from '../talent-lifecycle.mjs';
-import {cityVisible,cityIntelligence,intelligenceWorld,updateVision,visionSources,visionPosition,armyVisionRadius,armyVisible,armyIntelligence,directPointVisible,fogMarkup,observedArmies,withIntelligenceQueries} from '../strategic-vision.mjs';
+import {sourceContains,cityVisible,cityIntelligence,intelligenceWorld,updateVision,visionSources,visionPosition,armyVisionRadius,armyVisible,armyIntelligence,directPointVisible,fogMarkup,observedArmies,withIntelligenceQueries} from '../strategic-vision.mjs';
 import {scoutCandidates,scoutTargets,dispatchScout,recallScout,scoutRoute,scoutAssignment,scoutingDurationRange,advanceScouting} from '../scouting.mjs';
 import {campaignInfoIndex,campaignInfoDetail,campaignInfoMarkup,campaignInfoSections} from '../campaign-info.mjs';
 import {nationalArtMap} from '../national-map-view.mjs';
@@ -50,7 +50,7 @@ function armySightFixture(faction){
  const from=mapNode(s,s.roads.find(e=>e.includes(target.id)&&Math.hypot(mapNode(s,e.find(id=>id!==target.id)).x-target.x,mapNode(s,e.find(id=>id!==target.id)).y-target.y)>40).find(id=>id!==target.id));
  const own=fieldFromCity(s,home.id),enemy=fieldFromCity(s,target.id),length=roadDistance(s,from.id,target.id),distance=Math.hypot(from.x-target.x,from.y-target.y);
  own.leader=[...own.units].sort((a,b)=>a.intellect-b.intellect)[0].id;own.advisor=[...own.units].sort((a,b)=>b.intellect-a.intellect)[0].id;
- own.location=from.id;own.route=[target.id];own.target=target.id;own.travel={from:from.id,to:target.id,road:'main',progress:length*(1-28/distance)};
+ own.location=from.id;own.route=[target.id];own.target=target.id;own.travel={from:from.id,to:target.id,road:'main',progress:length*(1-8/distance)};
  return {s,own,enemy,target,from,length,distance};
 }
 
@@ -78,21 +78,61 @@ test('同一批军情查询分别核对每个势力的视野，离开查询后�
 test('army sight uses the higher actual leader/advisor intellect, follows appointments and shares map/detail rules',()=>{
  const {s,own}=armySightFixture('cao');
  own.leader=own.units[0].id;own.advisor=own.units[1].id;own.units[0].intellect=40;own.units[1].intellect=100;
- assert.equal(armyVisionRadius(own),32);
- own.advisor=own.leader;assert.equal(armyVisionRadius(own),24.8,'another high-intellect officer does not contribute without the appointment');
- own.leader=own.units[1].id;assert.equal(armyVisionRadius(own),32,'the leader can supply the higher intellect');
- own.advisor=own.leader;assert.equal(armyVisionRadius(own),32,'holding both posts does not add their intellects');
- own.advisor=null;assert.equal(armyVisionRadius(own),32);
- own.leader=own.units[0].id;own.units[0].intellect=0;assert.equal(armyVisionRadius(own),20);
+ assert.equal(armyVisionRadius(own),28);
+ own.advisor=own.leader;assert.equal(armyVisionRadius(own),20.8,'another high-intellect officer does not contribute without the appointment');
+ own.leader=own.units[1].id;assert.equal(armyVisionRadius(own),28,'the leader can supply the higher intellect');
+ own.advisor=own.leader;assert.equal(armyVisionRadius(own),28,'holding both posts does not add their intellects');
+ own.advisor=null;assert.equal(armyVisionRadius(own),28);
+ own.leader=own.units[0].id;own.units[0].intellect=0;assert.equal(armyVisionRadius(own),16);
  own.advisor=own.units[1].id;updateVision(s);
  const before=serializeCampaign(s),source=visionSources(s).find(v=>v.object?.id===own.id);
- assert.equal(source.radius,32);assert.deepEqual({x:source.x,y:source.y},visionPosition(s,own));assert.match(fogMarkup(s),/r="32"/);
- assert.match(armyHoverMarkup(s,own),/视野半径<\/th><td>32/);
- assert.match(armyDetailSections(own).find(x=>x.id==='command').html,/视野半径<\/dt><dd>32/);
- assert.match(strategicView(s,{army:own.id,strategyTab:'army'}),/视野半径 32/);
+ assert.equal(source.radius,28);assert.deepEqual({x:source.x,y:source.y},visionPosition(s,own));assert.match(fogMarkup(s),/r="28"/);
+ assert.match(armyHoverMarkup(s,own),/视野半径<\/th><td>28/);
+ assert.match(armyDetailSections(own).find(x=>x.id==='command').html,/视野半径<\/dt><dd>28/);
+ assert.match(armyDetailSections(own).find(x=>x.id==='command').html,/探城半径<\/dt><dd>10/);
+ assert.match(strategicView(s,{army:own.id,strategyTab:'army'}),/视野半径 28/);
  assert.equal(serializeCampaign(s),before,'viewing sight cannot change or roll state');
  own.disbanded=true;assert.ok(!visionSources(s).some(v=>v.object?.id===own.id));own.disbanded=false;
  own.units.forEach(u=>u.troops=0);assert.ok(!visionSources(s).some(v=>v.object?.id===own.id),'an empty army is not a sight source');
+});
+
+test('field sight detects an approaching column before exposing a garrison at the same distance',()=>{
+ for(const faction of ['cao','yuan']){
+  const {s,own,enemy,target,length,distance}=armySightFixture(faction);
+  own.travel.progress=length*(1-16/distance);
+  const source=visionSources(s,faction).find(v=>v.object===own);
+  assert.ok(sourceContains(source,{x:target.x,y:target.y}));
+  assert.equal(cityVisible(s,target.id,faction),false);
+  assert.equal(armyVisible(s,enemy,faction),false);
+  updateVision(s);
+  assert.equal(cityIntelligence(s,target.id,faction).day,null);
+  assert.equal(intelligenceWorld(s,faction).cities.find(c=>c.id===target.id).grain,null);
+  Object.assign(enemy,{location:own.travel.from,travel:{...own.travel}});
+  assert.equal(armyVisible(s,enemy,faction),true);
+  assert.equal(cityVisible(s,target.id,faction),false);
+ }
+ const city={x:0,y:0,radius:26,kind:'city'},other={id:'other',kind:'city',x:20,y:0};
+ assert.equal(sourceContains(city,{x:20,y:0}),true);
+ assert.equal(sourceContains(city,other),false);
+ assert.equal(sourceContains({...city,kind:'watchtower',radius:32},other),true);
+});
+
+test('scouts see farther than a fixed trail and a saved longer observation expires on its original date',()=>{
+ const s=newCampaign(203,'coalition-190','cao');
+ assert.equal(dispatchScout(s,'chenliu','yu','xuchang'),null);
+ advanceScouting(s);
+ const sources=visionSources(s).filter(v=>v.kind==='scout'),active=sources.find(v=>!v.id),fixed=sources.find(v=>v.id);
+ assert.equal(active.radius,16);
+ assert.equal(fixed.radius,10);
+ assert.ok(sourceContains(active,{x:active.x+14,y:active.y}));
+ assert.ok(!sourceContains(fixed,{x:fixed.x+14,y:fixed.y}));
+ const spot=s.campaign.vision.factions.cao.scouted[0];
+ spot.expiresDay=spot.seenDay+100;
+ const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
+ assert.equal(recallScout(restored,'yu'),null);
+ const hasSpot=()=>visionSources(restored).some(v=>v.kind==='scout'&&v.id===spot.id);
+ restored.campaign.day=spot.expiresDay-1;assert.ok(hasSpot());
+ restored.campaign.day++;assert.ok(!hasSpot());
 });
 
 test('real moving armies continuously observe nearby enemies and cities for players and AI, retaining dated intel after separation',()=>{
@@ -100,7 +140,7 @@ test('real moving armies continuously observe nearby enemies and cities for play
   const {s,own,enemy,target,length,distance}=armySightFixture(faction);
   s.campaign.phase='executing';
   const advisor=own.advisor,radius=armyVisionRadius(own);own.advisor=null;
-  assert.ok(armyVisionRadius(own)<28);assert.ok(!armyVisible(s,enemy,faction));
+  assert.ok(armyVisionRadius(own)<24);assert.ok(!armyVisible(s,enemy,faction));
   own.advisor=advisor;updateVision(s);
   assert.ok(armyVisible(s,enemy,faction));assert.ok(cityVisible(s,target.id,faction));assert.ok(directPointVisible(s,target,faction));
   assert.equal(s.campaign.scouting.tasks.length,0);assert.equal(s.campaign.vision.factions[faction].scouted.length,0,'direct army sight has no randomized lifetime');
@@ -155,7 +195,7 @@ test('responsible officer stays working in the city while a simulated scout trav
 });
 
 test('intellect controls randomized illumination duration, without an intelligence acquisition wait',()=>{
- assert.deepEqual(scoutingDurationRange(0),{min:30,max:50});assert.deepEqual(scoutingDurationRange(31),{min:50,max:70});assert.deepEqual(scoutingDurationRange(100),{min:80,max:100});
+ assert.deepEqual(scoutingDurationRange(0),{min:20,max:40});assert.deepEqual(scoutingDurationRange(31),{min:30,max:50});assert.deepEqual(scoutingDurationRange(80),{min:40,max:60});assert.deepEqual(scoutingDurationRange(100),{min:50,max:70});
  const base=quietGame(),{city,officer}=scout(base),target=scoutTargets(base,city.id).find(c=>c.units&&c.owner!=='cao'),durations=[];
  for(const intellect of [0,100]){const s=JSON.parse(serializeCampaign(base)),u=residentOfficer(s,officer.unit.id).unit;u.intellect=intellect;assert.equal(dispatchScout(s,city.id,u.id,target.id),null);
   assert.equal(s.campaign.vision.factions.cao.scouted.length,0);advanceScouting(s);

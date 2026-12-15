@@ -34,8 +34,8 @@ try{
   const check=async detour=>{
    assert.equal(await page.locator('#scout-target').getAttribute('data-selected'),target);
    assert.equal(await page.locator('.scout-itinerary').innerText(),detour?'陈留 → 尉氏 → 鄢陵 → 许昌':'陈留 → 尉氏 → 许昌');
-   assert.equal(await page.locator('.scout-route').innerText(),detour?'26 天':'16 天');
-   assert.equal(await page.locator('.scout-cost').innerText(),detour?'70 金':'40 金');
+   assert.equal(await page.locator('.scout-route').innerText(),detour?'23 天':'15 天');
+   assert.equal(await page.locator('.scout-cost').innerText(),detour?'60 金':'40 金');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   };
   await page.locator('.world-commands [data-action="scout-open"]').click();
@@ -48,18 +48,18 @@ try{
   await button('route-reset').click();await check(false);
   const picker=page.locator('[data-action="map-target-open"][data-kind="scout-target"]');
   await picker.click();await point(y);
-  assert.match(await page.locator('.map-target-screen .command-target-layout>aside').innerText(),/陈留 → 尉氏 → 鄢陵 → 许昌\s+预计用时 26 天 · 费用 70 金/);
+  assert.match(await page.locator('.map-target-screen .command-target-layout>aside').innerText(),/陈留 → 尉氏 → 鄢陵 → 许昌\s+预计用时 23 天 · 费用 60 金/);
   await page.keyboard.press('Escape');await check(false);
   await button('scout-reselect').click();await point(w);await point(y);await point(target);await check(true);
   await picker.click();await button('map-target-confirm').click();await check(true);
   await page.locator('#scout-target').click();
   const row=page.locator(`tr:has([data-assignment-choice="${target}"])`);
-  assert.deepEqual((await row.locator('td').allTextContents()).slice(-2),['26','70']);
+  assert.deepEqual((await row.locator('td').allTextContents()).slice(-2),['23','60']);
   await button('assignment-picker-confirm').click();await check(true);assert.deepEqual(await saved(),before);
   await button('scout-dispatch').click();await button('scout-recall').waitFor();
   const after=await saved();validateCampaign(after);
   assert.deepEqual(after.campaign.scouting.tasks.find(t=>t.officerId===officer).route,[w,y,target]);
-  const gold=state=>state.cities.find(c=>c.id===home).gold;assert.equal(gold(before)-gold(after),70);
+  const gold=state=>state.cities.find(c=>c.id===home).gold;assert.equal(gold(before)-gold(after),60);
   console.log('PASS '+name+' 陈留 → 尉氏 → 鄢陵 → 许昌, both tap orders, undo, reset, quoted and paid fee');
   await page.close();
  }

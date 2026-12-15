@@ -26,7 +26,7 @@ export {scoutAssignments,scoutAssignment,scoutRoute,scoutTargets,scoutJourney} f
 const copy=x=>structuredClone(x);
 export function initializeScouting(s){s.campaign.scouting={version:2,seed:(s.seed^0x731ca4b9)>>>0,nextId:1,tasks:[]};}
 export function scoutingDurationRange(intellect){
- const r=MOVEMENT_RULES.scouting,days=CAMPAIGN_TIME.daysPerTurn,max=Math.max(r.minimumDays,Math.ceil((r.baseMaximumDays+Math.max(0,Math.min(100,intellect||0))/100*r.intellectExtension)/days)*days);
+ const r=MOVEMENT_RULES.scouting,days=CAMPAIGN_TIME.daysPerTurn,max=Math.max(r.minimumDays,Math.round((r.baseMaximumDays+Math.max(0,Math.min(100,intellect||0))/100*r.intellectExtension)/days)*days);
  return {min:Math.max(r.minimumDays,max-r.randomSpread),max};
 }
 function randomDuration(s,intellect){const state=s.campaign.scouting,range=scoutingDurationRange(intellect);state.seed=(Math.imul(state.seed,1664525)+1013904223)>>>0;return range.min+Math.floor(state.seed/4294967296*(range.max-range.min+1));}
@@ -56,7 +56,7 @@ export function scoutDispatchError(s,cityId,officerId,target,{faction=playerFact
 }
 function illuminate(s,t,{x,y,object:proxy,siteId}){
  const p={x,y};
- const record=s.campaign.vision.factions[t.faction],radius=MOVEMENT_RULES.vision.scout;
+ const record=s.campaign.vision.factions[t.faction],radius=MOVEMENT_RULES.vision.scoutTrail;
  // Trail sight stays at the actual place where it was established. Nearby
  // samples may share its coverage, but must never drag or renew that ward.
  let spot=record.scouted.find(v=>Math.hypot(v.x-p.x,v.y-p.y)<.000001);
@@ -155,7 +155,7 @@ export function advanceScouting(s){
   while(t.route.length&&budget>0){
    const to=t.route[0],a=mapNode(s,t.location),b=mapNode(s,to),cost=roadCost(s,t.location,to);
    const mapLength=roadCurve(a,b)?.length??Math.hypot(a.x-b.x,a.y-b.y);
-   const sample=cost*MOVEMENT_RULES.vision.scout/2/Math.max(1,mapLength);
+   const sample=cost*MOVEMENT_RULES.vision.scoutTrail/2/Math.max(1,mapLength);
    // Subdivide only the observations, not the travel budget or arrival date.
    const used=Math.min(budget,cost-t.progress),end=t.progress+used;
    for(t.progress+=sample;t.progress<end;t.progress+=sample)scan(s,t);

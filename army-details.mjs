@@ -6,7 +6,7 @@ import {abilityButton} from './ability-reference.mjs';
 import {armyCommanders,battleWounded} from './engine.mjs';
 import {armyBattle,liveSoldiers,supplyConnection} from './strategic-campaign.mjs';
 import {movementPoints,renderSupplyRoute} from './strategic-movement.mjs';
-import {armyVisionRadius,intelligenceWorld} from './strategic-vision.mjs';
+import {armyVisionRadius,cityDetailRadius,intelligenceWorld} from './strategic-vision.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {mapNode} from './road-network.mjs';
 import {commanderStratagems,STRATAGEMS,selectStratagemSource,stratagemEffectText} from './stratagems.mjs';
@@ -35,7 +35,7 @@ export function armyDetailSections(a,{soldiers=a.units.reduce((n,u)=>n+(u.hp??u.
  const commanders=armyCommanders(a),strategies=[...new Set(commanders.flatMap(commanderStratagems))];
  return [
   {id:'bonds',title:'羁绊',html:bondsMarkup(a.units,{army:a})},
-  {id:'command',title:'指挥',html:fields([['军团长',person(a.leader)],['军师',person(a.advisor)],['视野半径',integerText(armyVisionRadius(a))]])},
+  {id:'command',title:'指挥',html:fields([['军团长',person(a.leader)],['军师',person(a.advisor)],['视野半径',integerText(armyVisionRadius(a))],['探城半径',integerText(cityDetailRadius(armyVisionRadius(a)))]])},
   {id:'supply',title:'兵力与行军',html:fields([['现役兵',number(soldiers)],['伤兵',number(wounded)],['部队数',number(unitCount)+' 队'],['随军待整编',number(followers.length)+' 人'],['行动力',number(movementPoints(a))+' 点 / 日'],['士气',number(a.morale)+' / 100'],...(a.supply!==undefined?[['携粮',number(a.supply)+' / '+number(a.supplyCapacity)]]:[]),...(consumption!==undefined?[['每日耗粮',number(consumption)],...(a.supply!==undefined?[['无补给续航',supplyDuration(a.supply,consumption)]]:[])]:[]),...(spoilsGold||spoilsGrain?[['缴获物资（待入库）',number(spoilsGold)+' 金 · '+number(spoilsGrain)+' 粮']]:[]),...(supplyLabel!==undefined?[['粮道',esc(supplyLabel)]]:[])])},
   ...(followers.length?[{id:'followers',title:'随军待整编',html:'<div class="roster-group"><b>待返城整补</b>'+rosterSummary(followers.map(u=>u.name))+'</div>'}]:[]),
   {id:'strategy',title:'军略',html:strategies.map(id=>{const source=selectStratagemSource(commanders,id);return abilityButton('stratagem',id,source.name+'「'+STRATAGEMS[id].name+'」',stratagemEffectText(source));}).join('')||'<p>暂无可用军略</p>'}

@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {newCampaign,findCampaignRoute,orderCampaignArmy,beginExecution,advanceCampaignDay,advanceCampaignStep,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {movementPoints,marchItinerary,remainingMarchDays,roadCost,roadDistance,chosenRoad} from '../strategic-movement.mjs';
 import {strategicTravelDays} from '../strategic-ai.mjs';
+import {planningFront} from './helpers/strategic-planning.mjs';
+import {cityForce} from '../city-units.mjs';
+import {forecastRouteSupply} from '../strategic-route-supply.mjs';
+import {updateVision} from '../strategic-vision.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {initializeTacticLearning} from '../tactic-learning.mjs';
 import {resourceRecipe} from '../scripts/resource-recipe.mjs';
@@ -41,7 +45,7 @@ for(const type of ['spear','cavalry','siege']){
 
 test('sub-one daily movement retains its full remaining road time',()=>{
  const s=newCampaign(217,'guandu-200'),from='town-29',to=findCampaignRoute(s,from,'runan')[0];
- const a={leader:'u',morale:80,hunger:0,units:[{id:'u',type:'spear',troops:1000,leadership:80,equipment:{siege:'ram',ship:null}}],travel:{from,to,road:'main',progress:roadDistance(s,from,to)/2}};
+ const a={leader:'u',morale:80,hunger:0,units:[{id:'u',type:'spear',troops:1000,leadership:50,equipment:{siege:'ram',ship:null}}],travel:{from,to,road:'main',progress:roadDistance(s,from,to)/2}};
  const speed=movementPoints(a);assert.ok(speed>0&&speed<1);
  assert.equal(remainingMarchDays(s,a),Math.ceil(roadCost(s,from,to)/2/speed));
  assert.ok(remainingMarchDays(s,a)>Math.ceil(roadCost(s,from,to)/2));
@@ -56,4 +60,33 @@ test('army itinerary uses each actual land or water speed instead of reusing lan
  assert.equal(trip.legs[0].days,Math.ceil(roadCost(s,from,port)/movementPoints(a)));
  assert.equal(trip.legs[1].days,Math.ceil(roadCost(s,port,other)/waterSpeed));
  assert.equal(strategicTravelDays(s,a,[port,other],from),trip.days);
+});
+
+test('a fast march can fit a round trip but cannot extend the unsupported camp stay',()=>{
+ const {s,home,target,rear}=planningFront();
+ home.grain=50000;rear.grain=0;target.grain=0;
+ const junction={id:'bridge-junction',kind:'junction',name:'测试路口',x:4,y:0};
+ s.junctions=[junction];s.roads=[[home.id,junction.id],[junction.id,target.id]];
+ // Camp just beyond the 180-point supply boundary. Hold carry fixed across troop counts.
+ for(const edge of s.roads)s.roadSegments[[...edge].sort().join(':')]={distance:91};
+ const unit=home.units[0];
+ Object.assign(unit,{id:'person-482',type:'cavalry',troops:1000,leadership:45});
+ unit.equipment.siege=null;
+ updateVision(s);
+ const army={...cityForce(home),cityForce:false,units:[unit],leader:unit.id,morale:80,roadPolicy:'main',supplyCapacity:300};
+ const path=[junction.id,target.id];
+ assert.ok(marchItinerary(s,home.id,path,army).days*2>180);
+ army.marchMode='light';
+ const roundTrip=marchItinerary(s,home.id,path,army).days*2;
+ assert.equal(roundTrip,168);
+ for(const troops of [1000,3000]){
+  unit.troops=troops;
+  const before=serializeCampaign(s);
+  assert.ok(forecastRouteSupply(s,army,path,roundTrip+2,{attack:true}).feasible);
+  const long=forecastRouteSupply(s,army,path,roundTrip+12,{attack:true});
+  assert.equal(long.feasible,troops===1000);
+  assert.ok(long.delivered>0);
+  if(long.feasible)assert.ok(long.sourceRequirements.every(r=>r.cityId===home.id));
+  assert.equal(serializeCampaign(s),before);
+ }
 });

@@ -276,8 +276,10 @@ export function validateStrategyDesigns(t){
  }
  const m=t.movement;if(!fields(m,['distance','roadVariants','army','personnel','vision','scouting'],'movement'))return errors;
  if(fields(m.scouting,['speed','daysPerFee','goldPerFee','minimumDays','baseMaximumDays','intellectExtension','randomSpread'],'movement.scouting')){check(num(m.scouting.speed,Number.EPSILON),'movement.scouting.speed','斥候每日行程须大于0');check(Number.isSafeInteger(m.scouting.daysPerFee)&&m.scouting.daysPerFee>0,'movement.scouting.daysPerFee','侦察计费天数须为正整数');for(const key of ['goldPerFee','minimumDays','baseMaximumDays','intellectExtension','randomSpread'])check(Number.isSafeInteger(m.scouting[key])&&m.scouting[key]>=0,'movement.scouting.'+key,'须为非负整数');check(m.scouting.minimumDays>=1&&m.scouting.baseMaximumDays>=m.scouting.minimumDays,'movement.scouting','持续天数范围无效');}
- if(fields(m.vision,['city','army','armyIntellectPerPoint','scout','unknownDefense','unknownGateHp'],'movement.vision')){
+ if(fields(m.vision,['city','army','armyIntellectPerPoint','cityDetailFactor','scout','scoutTrail','unknownDefense','unknownGateHp'],'movement.vision')){
   for(const key of ['city','army','scout','unknownDefense','unknownGateHp'])check(num(m.vision[key],Number.EPSILON),'movement.vision.'+key,'须大于0');
+  check(num(m.vision.cityDetailFactor,Number.EPSILON,1),'movement.vision.cityDetailFactor','城内情报距离比例须大于0且不超过1');
+  check(num(m.vision.scoutTrail,Number.EPSILON,m.vision.scout),'movement.vision.scoutTrail','沿途视野须大于0且不超过斥候当前视野');
   check(num(m.vision.armyIntellectPerPoint,Number.EPSILON),'movement.vision.armyIntellectPerPoint','军团智力视野系数须大于0');
  }
  if(fields(m.distance,['minimum','coordinateScale'],'movement.distance'))for(const key of ['minimum','coordinateScale'])check(num(m.distance[key],Number.EPSILON),'movement.distance.'+key,'须大于0');

@@ -39,7 +39,7 @@ test('paid research by either faction builds a regional tower at its saved works
   assert.ok(days<50);assert.deepEqual(c.domestic.watchtowerPosition,position);
   const source=visionSources(s,faction).find(v=>v.kind==='watchtower'&&v.cityId===c.id);
   assert.equal(source.radius,32);assert.equal(source.x,position.x);assert.equal(source.y,position.y);
-  assert.equal(visionSources(s,faction).find(v=>v.kind==='city'&&v.id===c.id).radius,22);
+  assert.equal(visionSources(s,faction).find(v=>v.kind==='city'&&v.id===c.id).radius,26);
   assert.doesNotMatch(citySceneMarkup(citySceneState(s,c)),/data-city-watchtower=/,'the town does not contain a duplicate tower');
   assert.ok(!campaignBattleBuildings(s,c.id,1).some(b=>b.kind==='watchtower'),'a distant tower is not fabricated inside a siege');
   assert.match(regionalWatchtowersMarkup(intelligenceWorld(s,faction)),/data-region-watchtower=/);validateCampaign(JSON.parse(serializeCampaign(s)));

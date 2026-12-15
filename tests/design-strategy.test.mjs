@@ -24,6 +24,8 @@ test('strategy tables reject duplicate/disconnected roads, invalid work handlers
   [d=>d.domesticActions.build_commerce.value='missing-building','不存在的建筑'],
   [d=>d.movement.roadVariants.main.costFactors.land=0,'无效道路名称或代价系数'],
   [d=>d.movement.scouting.speed=0,'斥候每日行程'],
+  [d=>d.movement.vision.cityDetailFactor=1.1,'城内情报距离比例'],
+  [d=>d.movement.vision.scoutTrail=17,'沿途视野'],
   [d=>d.movement.vision.armyIntellectPerPoint=-.1,'军团智力视野系数'],
   [d=>d.movement.army.hunger.reverse(),'阈值须非负且严格降序'],
   [d=>d.strategicPlanning.candidateLimit=100,'有限规划上限'],

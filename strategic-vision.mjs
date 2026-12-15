@@ -54,6 +54,8 @@ export function armyVisionRadius(a){
  const intellect=Math.max(0,...a.units.filter(u=>u.id===a.leader||u.id===a.advisor).map(u=>u.intellect));
  return MOVEMENT_RULES.vision.army+intellect*MOVEMENT_RULES.vision.armyIntellectPerPoint;
 }
+// Spotting a column in the open is easier than inspecting a garrison.
+export const cityDetailRadius=radius=>Math.round(radius*MOVEMENT_RULES.vision.cityDetailFactor);
 function sightRegionsByCity(s){
  const areas=new Map();
  if(s.campaign.scenarioId)for(const region of metropolitanRegions(s)){
@@ -67,7 +69,7 @@ function sightRegionsByCity(s){
 export function scoutSight(s,proxy,spot=visionPosition(s,proxy)){
  const {location,travel}=proxy;
  const siteId=!travel?.progress?location:travel.progress===roadDistance(s,travel.from,travel.to)?travel.to:null;
- return {...spot,kind:'scout',radius:MOVEMENT_RULES.vision.scout,siteId,object:proxy};
+ return {...spot,kind:'scout',radius:spot.expiresDay?MOVEMENT_RULES.vision.scoutTrail:MOVEMENT_RULES.vision.scout,siteId,object:proxy};
 }
 export function visionSources(s,faction=playerFaction(s)){
  return collectVisionSources(s,faction,null);
@@ -90,7 +92,8 @@ function collectVisionSources(s,faction,areas){
 export function sourceContains(v,p){
  if(v.kind==='scout'&&p.id&&(p.kind||p.units)&&v.siteId!==p.id)return false;
  const dx=p.x-v.x,dy=p.y-v.y;
- if(Math.abs(dx)<=v.radius&&Math.abs(dy)<=v.radius&&Math.hypot(dx,dy)<=v.radius)return true;
+ const radius=(v.kind==='army'||v.kind==='city')&&p.id&&(p.kind==='city'||p.units)?cityDetailRadius(v.radius):v.radius;
+ if(Math.abs(dx)<=radius&&Math.abs(dy)<=radius&&Math.hypot(dx,dy)<=radius)return true;
  if(v.regions)for(const region of v.regions)if(regionContains(region,p))return true;
  return false;
 }
@@ -332,7 +335,9 @@ export function validateVision(s){
    if(i.data){const d=i.data;fail(d.x===c.x&&d.y===c.y&&Number.isSafeInteger(d.wounded)&&d.wounded>=0&&Array.isArray(d.units)&&d.units.length<=Object.keys(OFFICER_BY_ID).length&&d.units.every(u=>Object.hasOwn(OFFICER_BY_ID,u.id)&&Number.isFinite(u.troops)&&u.troops>=0&&!u.mission));for(const k of ['gold','grain','manpower','walls','granary','farm','commerce','barracks'])fail(Number.isFinite(d[k])&&d[k]>=0);}
   }
   fail(Array.isArray(r.scouted)&&r.scouted.length<=10000&&Number.isSafeInteger(r.nextSightId)&&r.nextSightId>=1&&new Set(r.scouted.map(v=>v.id)).size===r.scouted.length);
-  for(const sight of r.scouted)fail(Number.isSafeInteger(sight.id)&&sight.id>=1&&sight.id<r.nextSightId&&Object.hasOwn(OFFICER_BY_ID,sight.officerId)&&Number.isFinite(sight.x)&&Number.isFinite(sight.y)&&Number.isSafeInteger(sight.seenDay)&&sight.seenDay>=1&&sight.seenDay<=s.campaign.day&&Number.isSafeInteger(sight.expiresDay)&&sight.expiresDay>sight.seenDay&&sight.expiresDay<=s.campaign.day+MOVEMENT_RULES.scouting.baseMaximumDays+MOVEMENT_RULES.scouting.intellectExtension&&mapNode(s,sight.location)&&(!sight.travel||Number.isFinite(roadCost(s,sight.travel.from,sight.travel.to))&&sight.travel.from===sight.location&&Number.isFinite(sight.travel.progress)&&sight.travel.progress>=0&&sight.travel.progress<=roadDistance(s,sight.travel.from,sight.travel.to)));
+  // Already established wards may have the former 100-day lifetime.
+  const maxSavedSightDays=Math.max(100,MOVEMENT_RULES.scouting.baseMaximumDays+MOVEMENT_RULES.scouting.intellectExtension);
+  for(const sight of r.scouted)fail(Number.isSafeInteger(sight.id)&&sight.id>=1&&sight.id<r.nextSightId&&Object.hasOwn(OFFICER_BY_ID,sight.officerId)&&Number.isFinite(sight.x)&&Number.isFinite(sight.y)&&Number.isSafeInteger(sight.seenDay)&&sight.seenDay>=1&&sight.seenDay<=s.campaign.day&&Number.isSafeInteger(sight.expiresDay)&&sight.expiresDay>sight.seenDay&&sight.expiresDay<=sight.seenDay+maxSavedSightDays&&mapNode(s,sight.location)&&(!sight.travel||Number.isFinite(roadCost(s,sight.travel.from,sight.travel.to))&&sight.travel.from===sight.location&&Number.isFinite(sight.travel.progress)&&sight.travel.progress>=0&&sight.travel.progress<=roadDistance(s,sight.travel.from,sight.travel.to)));
   fail(r.armies&&typeof r.armies==='object'&&!Array.isArray(r.armies)&&Object.keys(r.armies).length<=armyReportLimit);
   for(const [id,report]of Object.entries(r.armies))fail(validArmyReport(s,f,id,report));
   fail(r.chronicle.every(l=>Number.isSafeInteger(l.turn)&&l.turn>=1&&typeof l.type==='string'&&typeof l.text==='string'&&l.text.length<2000&&(l.day===undefined||Number.isSafeInteger(l.day)&&l.day>=1&&l.day<=s.campaign.day)&&(l.routineMerit===undefined||typeof l.routineMerit==='boolean')));

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 112,
+  "pending": 108,
   "missing": [],
   "items": [
     {
@@ -2413,9 +2413,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-15T05:03:09.733Z",
-      "note": "已按新城址和模型比例实测单击许昌市场选城、双击进城、查看建筑和尉氏地点卡，核对豫章承办的柴桑工地停工、进度与接续提示，更新对应八张实拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-15T05:15:30.300Z",
+      "note": "已核对己方城市命令、兵员信息卡与城内建筑、工地及管理截图。此次关联变化只校验探城比例和斥候沿途半径，己方城市点选、查看建筑和工程步骤不变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection"
       ]
@@ -3623,9 +3623,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-15T05:03:09.733Z",
-      "note": "已按新城址和模型比例实测单击许昌市场选城、双击进城、查看建筑和尉氏地点卡，核对豫章承办的柴桑工地停工、进度与接续提示，更新对应八张实拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-15T05:15:30.300Z",
+      "note": "已核对己方城市命令、兵员信息卡与城内建筑、工地及管理截图。此次关联变化只校验探城比例和斥候沿途半径，己方城市点选、查看建筑和工程步骤不变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "construction",
         "mapSelection"
@@ -7756,30 +7756,9 @@
     {
       "id": "action-21",
       "name": "派遣侦察",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "city-classification.mjs",
-        "data/design/ancient-atlas.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/cities.mjs",
-        "data/design/historical-geography.mjs",
-        "data/design/historical-road-plan.mjs",
-        "data/design/road-distances.mjs",
-        "data/design/road-network.mjs",
-        "data/design/roads.mjs",
-        "data/national-map.mjs",
-        "map-3d-renderer.mjs",
-        "map-3d-shaders.mjs",
-        "map-3d-terrain.mjs",
-        "map-gpu-renderer.mjs",
-        "map-overview-art.mjs",
-        "map-overview-layout.mjs",
-        "national-geography.mjs",
-        "town-layout.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -7852,8 +7831,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-15T04:46:52.061Z",
-      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌16天40金，经鄢陵26天70金，途中未提前取得许昌和虎牢关的情报。",
+      "reviewedAt": "2026-12-15T05:15:26.116Z",
+      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌15天40金，经鄢陵23天60金，途中未提前取得许昌和虎牢关的情报。",
       "screenshots": "recaptured",
       "captureGroups": [
         "scouting"
@@ -7862,30 +7841,9 @@
     {
       "id": "action-22",
       "name": "调整侦察路线",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "city-classification.mjs",
-        "data/design/ancient-atlas.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/cities.mjs",
-        "data/design/historical-geography.mjs",
-        "data/design/historical-road-plan.mjs",
-        "data/design/road-distances.mjs",
-        "data/design/road-network.mjs",
-        "data/design/roads.mjs",
-        "data/national-map.mjs",
-        "map-3d-renderer.mjs",
-        "map-3d-shaders.mjs",
-        "map-3d-terrain.mjs",
-        "map-gpu-renderer.mjs",
-        "map-overview-art.mjs",
-        "map-overview-layout.mjs",
-        "national-geography.mjs",
-        "town-layout.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -7958,8 +7916,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-15T04:46:52.061Z",
-      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌16天40金，经鄢陵26天70金，途中未提前取得许昌和虎牢关的情报。",
+      "reviewedAt": "2026-12-15T05:15:26.116Z",
+      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌15天40金，经鄢陵23天60金，途中未提前取得许昌和虎牢关的情报。",
       "screenshots": "recaptured",
       "captureGroups": [
         "scouting"
@@ -7968,30 +7926,9 @@
     {
       "id": "action-23",
       "name": "查看报告",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "city-classification.mjs",
-        "data/design/ancient-atlas.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/cities.mjs",
-        "data/design/historical-geography.mjs",
-        "data/design/historical-road-plan.mjs",
-        "data/design/road-distances.mjs",
-        "data/design/road-network.mjs",
-        "data/design/roads.mjs",
-        "data/national-map.mjs",
-        "map-3d-renderer.mjs",
-        "map-3d-shaders.mjs",
-        "map-3d-terrain.mjs",
-        "map-gpu-renderer.mjs",
-        "map-overview-art.mjs",
-        "map-overview-layout.mjs",
-        "national-geography.mjs",
-        "town-layout.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -8064,8 +8001,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-15T04:46:52.061Z",
-      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌16天40金，经鄢陵26天70金，途中未提前取得许昌和虎牢关的情报。",
+      "reviewedAt": "2026-12-15T05:15:26.116Z",
+      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌15天40金，经鄢陵23天60金，途中未提前取得许昌和虎牢关的情报。",
       "screenshots": "recaptured",
       "captureGroups": [
         "scoutContacts"
@@ -8074,30 +8011,9 @@
     {
       "id": "action-24",
       "name": "停止侦察",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "city-classification.mjs",
-        "data/design/ancient-atlas.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/cities.mjs",
-        "data/design/historical-geography.mjs",
-        "data/design/historical-road-plan.mjs",
-        "data/design/road-distances.mjs",
-        "data/design/road-network.mjs",
-        "data/design/roads.mjs",
-        "data/national-map.mjs",
-        "map-3d-renderer.mjs",
-        "map-3d-shaders.mjs",
-        "map-3d-terrain.mjs",
-        "map-gpu-renderer.mjs",
-        "map-overview-art.mjs",
-        "map-overview-layout.mjs",
-        "national-geography.mjs",
-        "town-layout.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -8170,8 +8086,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-15T04:46:52.061Z",
-      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌16天40金，经鄢陵26天70金，途中未提前取得许昌和虎牢关的情报。",
+      "reviewedAt": "2026-12-15T05:15:26.116Z",
+      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌15天40金，经鄢陵23天60金，途中未提前取得许昌和虎牢关的情报。",
       "screenshots": "recaptured",
       "captureGroups": [
         "scouting"
@@ -26547,7 +26463,6 @@
         "officer-traits.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
-        "packaging/preload.cjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
