@@ -16,7 +16,7 @@ test('standby counts and filters include prepared garrisons without confusing fo
 test('personnel census covers every owned officer once and tracks real transfer locations',()=>{
  const s=newCampaign(203,'guandu-200'),rows=campaignOfficers(s);
  const expected=[...s.cities.filter(c=>c.owner==='cao').flatMap(c=>c.units.map(u=>u.id)),...s.armies.filter(a=>a.faction==='cao').flatMap(a=>a.units.map(u=>u.id)),...s.campaign.idle.filter(o=>o.faction==='cao').map(o=>o.unit.id)];
- assert.equal(rows.length,73);assert.deepEqual(rows.map(r=>r.unit.id).sort(),expected.sort());
+ assert.equal(new Set(rows.map(r=>r.unit.id)).size,expected.length);assert.deepEqual(rows.map(r=>r.unit.id).sort(),expected.sort());
  const r=rows.find(r=>r.idle&&r.location==='xuchang'&&r.status==='待命');
  assert.equal(transferOfficer(s,r.unit.id,'chenliu'),null);
  const moved=campaignOfficers(s).find(x=>x.unit.id===r.unit.id);assert.equal(moved.location,null);assert.equal(moved.status,'调任');assert.equal(moved.duty,'调任');assert.equal(moved.availableIdle,false);

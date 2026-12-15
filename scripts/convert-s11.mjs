@@ -8,6 +8,7 @@ import {s11Template} from '../data/design/s11-abilities.mjs';
 import {OFFICER_STATS,emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {scenarioReport,reportPage} from './s11-report.mjs';
 import {s11Rank,gameAptitude,S11_PLAYABLE} from './s11-aptitudes.mjs';
+import {s11Life,gameRoster} from './s11-life.mjs';
 import {nationalWorld} from '../national-scenarios.mjs';
 import {S11_SEATS,validateScenarioDocument} from '../scenario-document.mjs';
 import {preflightScenario} from '../scenario-preflight.mjs';
@@ -35,18 +36,21 @@ function pointScale(roster){
 function profile(o,rel,byNumber,story,points){
  const grades=Object.entries(families).map(([k,z])=>[k,s11Rank(o[z])]);
  const aptitudes=Object.fromEntries(grades.map(([k,v])=>[k,gameAptitude(v)]));
+ // Equipment changes the combat form, never the default land troop.
+ aptitudes.siege=gameAptitude(s11Rank(o.器));
+ aptitudes.ship=gameAptitude(s11Rank(o.水));
  const identity={id:officer(o.编号),name:o.姓名},design=s11Template(identity);
  const best=Math.max(...grades.map(([,v])=>v)),ties=grades.filter(([,v])=>v===best).map(([k])=>k);
  const type=[design?.family,design?.counterpart&&baseTypes.get(design.counterpart)].find(t=>ties.includes(t))||ties[0];
  const parent=n=>byNumber.has(n)?officer(n):null;
  const list=field=>[...new Set(String(field??'').split(',').filter(Boolean).map(Number)
   .filter(n=>n!==o.编号&&byNumber.has(n)).map(officer))];
- const description=o.特技?'原剧本特技　'+o.特技+'（资料）':'';
- return {...identity,s11Edition:2,courtesy:o.字,
+ const {courtesy,birthYear,deathYear,s11Dates,biography}=s11Life(o,story);
+ return {...identity,s11Edition:2,courtesy,
   ...Object.fromEntries(OFFICER_STATS.map(([key,label])=>[key,points.get(o[label])])),
   sex:o.性别==='女'?1:0,personality:['胆小','冷静','刚胆','莽撞'].indexOf(o.性格)+1,
-  righteousness:o.义理值+1,compatibility:o.相性,birthYear:null,deathYear:null,type,aptitudes,
-  biography:[description,story].filter(Boolean).join('\n'),
+  righteousness:o.义理值+1,compatibility:o.相性,birthYear,deathYear,type,aptitudes,
+  biography,s11Dates,
   relations:{fatherId:parent(rel.父亲编号),motherId:parent(rel.母亲编号),spouseIds:list(rel.配偶编号),
    swornSiblingIds:list(rel.义兄弟编号),likedIds:list(rel.亲爱编号),dislikedIds:list(rel.厌恶编号)}};
 }
@@ -118,14 +122,15 @@ export function convertS11(source){
  assert.ok(seats.every(Boolean)&&new Set(seats).size===42,'城池映射不完整');
  const byCity=new Map(source.据点.filter(p=>p.类别==='城市').map(p=>[seats[p.地点编号],p]));
  assert.equal(byCity.size,42);
- const roster=source.武将.filter(o=>S11_PLAYABLE.includes(o.分类));
+ const adapted=gameRoster(source);
+ const roster=adapted.officers.filter(o=>S11_PLAYABLE.includes(o.分类));
  const byNumber=new Map(roster.map(o=>[o.编号,o]));
  const texts=new Map(source.列传.map(o=>[o.编号,o.列传]));
  const links=new Map(source.关系.map(o=>[o.编号,o]));
  const points=pointScale(roster);
  const profiles=roster.map(o=>profile(o,links.get(o.编号),byNumber,texts.get(o.编号),points));
  const byId=new Map(profiles.map(o=>[o.id,o]));
- const forces=source.势力.filter(f=>f.城市数>0).map(f=>{
+ const forces=adapted.forces.filter(f=>f.城市数>0).map(f=>{
   const lord=byNumber.get(f.君主编号);
   assert.ok(lord?.身份码===0&&lord.势力编号===f.势力编号,'君主与势力不符');
   const hue=f.势力色*2.399963;

@@ -1,10 +1,10 @@
-// Build the reference from the same four aptitudes and fixed kits as unit formation.
+// Build the reference from the same six aptitudes and fixed kits as unit formation.
 import {makeOfficer} from '../engine.mjs';
-import {withOfficerLibrary,officerTemplate,PERSONALITY_NAMES} from '../officer-catalog.mjs';
-import {OFFICER_STATS} from '../officer-library-data.mjs';
-import {APTITUDE_COLUMNS,aptitudeGrade} from '../aptitude-display.mjs';
+import {withOfficerLibrary,officerTemplate,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from '../officer-catalog.mjs';
+import {OFFICER_STATS,officerYear} from '../officer-library-data.mjs';
+import {ALL_APTITUDES,aptitudeGrade} from '../aptitude-display.mjs';
 import {troopAptitude,learnedTacticIds} from '../tactic-learning.mjs';
-import {troopTypes} from '../troop-equipment.mjs';
+import {troopTypes,equipmentTypes} from '../troop-equipment.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 import {officerTraits} from '../officer-traits.mjs';
 import {officerStratagems,STRATAGEMS,stratagemProfile,stratagemEffectText} from '../stratagems.mjs';
@@ -14,8 +14,8 @@ import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
 import {BOND_DESIGNS} from '../data/design/bonds.mjs';
 import {nationalWorld} from '../national-scenarios.mjs';
 
-const families=APTITUDE_COLUMNS.map(([key,name])=>({key,name}));
-const troops=families.flatMap(({key})=>troopTypes().filter(id=>TROOP_DESIGNS[id].family===key)
+const families=ALL_APTITUDES.map(([key,name])=>({key,name}));
+const troops=families.flatMap(({key})=>[...troopTypes(),...equipmentTypes(key)].filter(id=>TROOP_DESIGNS[id].family===key)
  .map(id=>({id,family:key,name:TROOP_DESIGNS[id].name})));
 const rawLabels=['枪','戟','弩','骑','器','水'];
 const names=(keys,defs)=>keys.map(k=>defs[k].name).join('、')||'—';
@@ -33,9 +33,15 @@ export function scenarioReport(doc,source){
   const bonds=Object.entries(bondCaps(u)).map(([id,n])=>BOND_DESIGNS[id].name+n).join('、');
   // Use real loadouts for each unit type. Special tactics travel with the
   // officer and are shown only once, outside the ordinary slot counts.
-  const kits=Object.fromEntries(troops.map(({id})=>[id,names(learnedTacticIds({...u,type:id}).filter(k=>k!==special),TACTICS_BOOK)]));
+  const kits=Object.fromEntries(troops.map(({id})=>{
+   const form=TROOP_DESIGNS[id].equipmentSlot?{...u,formType:id}:{...u,type:id};
+   return [id,names(learnedTacticIds(form).filter(k=>k!==special),TACTICS_BOOK)];
+  }));
   return {name:o.name,status,city:cities.get(p.cityId),...Object.fromEntries(OFFICER_STATS.map(([k])=>[k,u[k]])),
    ...Object.fromEntries(families.map(({key})=>[key,aptitudeGrade(troopAptitude(u,key))])),
+   courtesy:o.courtesy,sex:o.sex===1?'女':o.sex===0?'男':'未载',compatibility:o.compatibility,righteousness:RIGHTEOUSNESS_NAMES[o.righteousness],
+   birth:officerYear(o,'birthYear'),death:officerYear(o,'deathYear'),biography:o.biography,
+   rawYears:raw?.姓名===o.name?[raw.出生年,raw.死亡年]:null,defaultType:o.type,
    personality:PERSONALITY_NAMES[u.personality],sourceSkill:o.biography.match(/^原剧本特技　([^（\n]+)/)?.[1]||'—',
    raw:raw?.姓名===o.name?rawLabels.map(k=>raw[k]):null,
    special:special?TACTICS_BOOK[special].name:'—',orders:names(orders,STRATAGEMS),traits:names(officerTraits(u),TRAIT_DESIGNS),
@@ -90,9 +96,17 @@ function mountReport({reports,stats,families,troops,rawLabels}){
   body.replaceChildren();
   add(body,'h2',row.name);
   add(body,'p',[row.status,row.city,row.role].join('　'));
-  add(body,'h3','兵种适性与普通战法');
+  const facts=add(body,'dl',undefined,'facts');
+  for(const [key,value] of [['字',row.courtesy||'未载'],['性别',row.sex],['性格',row.personality],['义理',row.righteousness],
+    ['相性',row.compatibility],['常用兵种',byId.get(row.defaultType).name],['出生年',row.birth],['死亡年',row.death]]){
+   const item=add(facts,'div');add(item,'dt',key);add(item,'dd',value);
+  }
+  const bio=add(body,'details');add(bio,'summary','人物生平与年代依据');
+  if(row.rawYears?.every(Number.isInteger))add(bio,'p','原剧本虚拟生卒年为 '+row.rawYears.join(' 至 ')+' 年。');
+  add(bio,'p',row.biography);
+  add(body,'h3','六项适性与普通战法');
   const table=add(body,'table'),header=table.createTHead().insertRow();
-  for(const title of ['兵科','适性','兵种','普通战法'])add(header,'th',title);
+  for(const title of ['类别','适性','兵种或装备','普通战法'])add(header,'th',title);
   const lines=table.createTBody();
   for(const t of troops){
    const tr=lines.insertRow(),family=families.find(f=>f.key===t.family);
@@ -111,7 +125,7 @@ function mountReport({reports,stats,families,troops,rawLabels}){
     add(pair,'dt',({器:'兵器',水:'水军'})[key]||key);
     add(pair,'dd',row.raw[i]);
    });
-   add(body,'p','本作弓兵对应原剧本的弩。初、熟合为 C，精为 B，极为 A，绝及以上为 S。兵器和船是装备，沿用所带部队的适性。');
+   add(body,'p','弓兵对应弩，兵器对应器，舰船对应水军。初、熟合为 C，精为 B，极为 A，绝及以上为 S。');
   }
   if(row.details.length){
    add(body,'h3','专属战法与军略');
@@ -123,8 +137,10 @@ function mountReport({reports,stats,families,troops,rawLabels}){
  function matches(row,words){
   if(!words.length)return true;
   if(!cache.has(row)){
-   const apt=families.flatMap(({name,key})=>[name[0]+row[key],name+row[key]]);
-   cache.set(row,[...Object.values(row).filter(v=>typeof v==='string'),...apt,...Object.values(row.kits)].join(' ').toLowerCase());
+   const apt=families.flatMap(({name,key})=>[name,...({siege:['器'],ship:['水','水军','船'],archer:['弩']}[key]||[name[0]])].map(k=>k+row[key]));
+   // A name mentioned in another person's biography should not match a roster search.
+   const {biography,initial,defaultType,...fields}=row;
+   cache.set(row,[...Object.values(fields).filter(v=>typeof v==='string'),...apt,...Object.values(row.kits)].join(' ').toLowerCase());
   }
   return words.every(w=>cache.get(row).includes(w));
  }
@@ -132,7 +148,7 @@ function mountReport({reports,stats,families,troops,rawLabels}){
   const rows=reports[scen.value].rows,k=order.value,words=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const selected=byId.get(preview.value);
   const keys=selected?[selected.family]:familyKeys;
-  get('threshold').textContent=selected?'该兵科适性':'任一兵科适性';
+  get('threshold').textContent=selected?'所选适性':'任一适性';
   const filtered=rows.filter(r=>keys.some(id=>ranks.indexOf(r[id])>=ranks.indexOf(minimum.value))&&matches(r,words));
   const textSort=k==='status'||k==='city';
   const value=r=>familyKeys.includes(k)?ranks.indexOf(r[k]):r[k];
@@ -142,7 +158,7 @@ function mountReport({reports,stats,families,troops,rawLabels}){
    if(key===k)th.setAttribute('aria-sort',textSort?'ascending':'descending');else th.removeAttribute('aria-sort');
    th.classList.toggle('current',selected?.family===key);
   }
-  heads.get('preview').textContent=selected?'预览兵种':'默认兵种';
+  heads.get('preview').textContent=selected?'兵种或装备':'默认兵种';
   heads.get('kit').textContent=selected?selected.name+'普通战法':'默认普通战法';
   const body=document.querySelector('main tbody');body.replaceChildren();
   for(const row of filtered){
@@ -184,8 +200,8 @@ table{border-spacing:0;width:100%;background:white;font-variant-numeric:tabular-
 td,th{text-align:left;padding:.53em .62em;white-space:nowrap;border-bottom:1px solid #e3e7e2}
 th{background:#205148;color:white;font-weight:500}main th{position:sticky;top:0;z-index:2}
 main td:first-child{position:sticky;left:0;background:#f8f4e9;font-weight:bold;z-index:1}main th:first-child{left:0;z-index:3}
-main tr>:nth-child(n+2):nth-child(-n+5),main tr>:nth-child(n+8):nth-child(-n+12){text-align:center}
-main tr>:nth-child(6),main tr>:nth-child(13){border-left:1px solid #afc3b9}
+main tr>:nth-child(n+2):nth-child(-n+7),main tr>:nth-child(n+10):nth-child(-n+14){text-align:center}
+main tr>:nth-child(8),main tr>:nth-child(15){border-left:1px solid #afc3b9}
 main tbody tr:hover td,td.current,tr.selected td{background:#e7f2eb}
 th[aria-sort]{color:#ffdd9a}th.current{background:#163b34}
 .grade{display:inline-grid;place-items:center;border-radius:4px;min-width:1.8em;font:700 15px/1.6 system-ui}
@@ -199,16 +215,17 @@ article{padding:0 1.3em 1em}dialog h3{color:#804321;font-size:17px;margin:1em 0 
 dialog td,dialog th{padding:.33em .5em}dialog tr>:last-child{white-space:normal}
 dl{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;background:#f2ede1;padding:.45em}
 dd{margin:0;font-weight:bold;color:#804321}
+.facts{grid-template-columns:repeat(4,1fr);gap:8px}summary{cursor:pointer;color:#145846}details p{white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:740px){h1{font-size:23px}.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 label{display:grid;gap:2px;font-size:14px}label:first-child{grid-column:1/-1}input,select{width:100%}
-main{max-height:62vh}main tr>:nth-child(-n+5){padding:.48em .38em}article{padding:0 .65em 1em}dialog td,dialog th{padding:.3em;font-size:14px}}
+main{max-height:62vh}.facts{grid-template-columns:repeat(2,1fr)}main tr>:nth-child(-n+7){padding:.48em .27em}article{padding:0 .65em 1em}dialog td,dialog th{padding:.3em;font-size:14px}}
 </style><body><h1>血色衣冠 · 武将与城池配置</h1>
-<p>每名武将都有枪、戟、骑、弓四项适性。城内编制时可以换兵种。点姓名可对比各兵种的战法，切换预览不会改动游戏。</p>
+<p>枪、戟、骑、弓可在城内改编。兵器、舰船各有独立适性，装备展开时生效。点姓名可查看生平，比较 12 个兵种和 8 种装备的战法。</p>
 <dialog id="detail" aria-label="武将适性与战法"><form method="dialog"><button>关闭</button></form><article></article></dialog>
 <div class="controls">
 <label>剧本<select id="scen"></select></label>
 <label>战法预览<select id="preview"><option value="">各人默认兵种</option></select></label>
-<label><span id="threshold">任一兵科适性</span><select id="minimum"><option value="">不限</option><option value="S">仅 S</option><option value="A">A 及以上</option><option value="B">B 及以上</option></select></label>
+<label><span id="threshold">任一适性</span><select id="minimum"><option value="">不限</option><option value="S">仅 S</option><option value="A">A 及以上</option><option value="B">B 及以上</option></select></label>
 <label>排序<select id="sort"></select></label>
 <label>筛选<input type="search" id="query" placeholder="姓名、势力、战法或骑S"></label><strong id="count" aria-live="polite"></strong>
 </div>

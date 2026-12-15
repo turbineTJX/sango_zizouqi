@@ -25,7 +25,8 @@ import {campaignCurrentStatus,armyDestinationLabel,personnelPosition} from './ca
 import {officerActivityMarkup,siteActivityMarkup} from './officer-activity-view.mjs';
 import {unitAttributes,ATTRIBUTE_LABELS} from './unit-stats.mjs';
 import {FACTIONS,TROOPS} from './engine.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
+import {officerYear} from './officer-library-data.mjs';
 import {OFFICER_STATS} from './strategic-roster.mjs';
 import {unitTactics} from './tactics.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
@@ -97,6 +98,14 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  if(type==='city'&&entry.owner===playerFaction(s))sections.push(section('finance','收支预算',finance?cityFinanceMarkup(s,entry):''));
  if(type==='faction'&&id===playerFaction(s))sections.push(section('finance','收支预算',finance?factionFinanceMarkup(s,id):''));
  if(type==='unit'||type==='officer')sections.push(section('treasure','宝物',treasureUnitMarkup(entry.unit,{manage:isPlanning(s)&&entry.faction===playerFaction(s)})));
+ if((type==='unit'||type==='officer')&&OFFICER_BY_ID[id]?.s11Dates){
+  const o=OFFICER_BY_ID[id];
+  sections.push(section('historicalProfile','人物资料',fields([
+   ['字',esc(o.courtesy||'未载')],['性别',o.sex===1?'女':o.sex===0?'男':'未载'],
+   ['性格',esc(PERSONALITY_NAMES[o.personality])],['义理',esc(RIGHTEOUSNESS_NAMES[o.righteousness])],['相性',esc(o.compatibility)],
+   ['常用兵种',esc(TROOPS[o.type]?.name)],['出生年',officerYear(o,'birthYear')],['死亡年',officerYear(o,'deathYear')]
+  ])+'<details><summary>人物生平</summary><p class="catalog-biography">'+esc(o.biography)+'</p></details>'));
+ }
  if(type==='officer')sections=sections.filter(section=>section.id!=='combat'&&(section.id!=='troops'||entry.prepared));
  if(type==='unit')sections.unshift(section('visual','部队能力',unitVisualSummary(entry.unit)));
  if(type==='officer'&&(!visionEnabled(s)||entry.faction===playerFaction(s)))sections.push(section('activity','动态',officerActivityMarkup(s,id,activityBefore)));
@@ -118,8 +127,8 @@ const dossierPageLabels={'当前动态':'动态','所属部队':'部队','所属
 const dossierPages={
  city:[['基本',['status','overview','resources']],['都市圈',['metropolis']],['收支预算',['finance']],['驻军',['units','armies']],['武将与内政',['officers','work']],['当前动态',['activity']]],
  army:[['基本',['status','overview','supply']],['所属部队',['units','followers']],['指挥与军略',['command','strategy','bonds']]],
- unit:[['基本',['visual','status','overview','troops','custody','treasure']],['能力',['combat']],['战法',['tactics']],['军略',['stratagems']],['特性',['traits']],['羁绊',['bonds']],['所属武将',['attributes','aptitudes','work']]],
- officer:[['基本',['status','overview','work','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']]],
+ unit:[['基本',['visual','status','overview','troops','custody','treasure']],['能力',['combat']],['战法',['tactics']],['军略',['stratagems']],['特性',['traits']],['羁绊',['bonds']],['所属武将',['attributes','aptitudes','work','historicalProfile']]],
+ officer:[['基本',['status','overview','work','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes','historicalProfile']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']]],
  faction:[['基本',['status','overview']],['收支预算',['finance']],['城池与军团',['cities','armies']],['部队与武将',['units','officers']]]
 };
 function dossierMarkup(s,type,view,ix,detail){

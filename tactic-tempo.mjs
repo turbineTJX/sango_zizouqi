@@ -16,7 +16,17 @@ export function describeTacticTempo(skill){
     if(s.useEffect)s.tempoDescription += s.useEffect==='expand'?'；为受援友军一项已消耗的普通战法增加上限及剩余次数各1，本场每项最多增加1；不清冷却':'；为受援友军一项已消耗的普通战法恢复1次，不超上限、不清冷却';
     return s.tempoDescription;
 }
-export const tacticSlot=(s,u=null)=>s.special?'special:'+s.id:s.learningTier==='high'?'high':'low:'+(u?(u.tacticLearning?.byTroop?.[u.type]?.low.length===2&&s.category!==tacticPrimaryCategory(OFFICER_BY_ID[u.id]||u)?'secondary':'primary'):s.category);
+export function tacticSlot(s,u=null){
+ if(s.special)return 'special:'+s.id;
+ if(s.learningTier==='high')return 'high';
+ if(!u)return 'low:'+s.category;
+ const o=OFFICER_BY_ID[u.id]||u;
+ // Consider every carried form, even when it is not currently deployed.
+ // This keeps the same skill on the same stock across land, siege and water.
+ const hasSecond=u.tacticLearning?.byTroop?.[u.type]?.low.length===2||
+  (u.equipment?.siege&&o.aptitudes?.siege===3)||(u.equipment?.ship&&o.aptitudes?.ship===3);
+ return hasSecond&&s.category!==tacticPrimaryCategory(o)?'low:secondary':'low:primary';
+}
 const slotEntries=(u,map,s)=>Object.entries(u[map]||{}).filter(([id])=>TACTIC_DESIGNS[id]&&tacticSlot(TACTIC_DESIGNS[id],u)===tacticSlot(s,u));
 export const tacticSlotTotal=(u,map,s)=>slotEntries(u,map,s).reduce((n,[,v])=>n+v,0);
 export const tacticReadyAt=(u,s)=>Math.max(0,...slotEntries(u,'skillReady',s).map(([,n])=>n));

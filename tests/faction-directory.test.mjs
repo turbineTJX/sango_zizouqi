@@ -66,7 +66,7 @@ test('unit directory separates stationed soldiers from an absent commander',()=>
 });
 
 test('army lists follow current surviving and reserve troops throughout an unsettled battle',()=>{
- const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'xuchang'),row=()=>factionDirectoryRows(s,'army').find(r=>r.id===army.id);
+ const s=newCampaign(203),army=fieldFromCity(s,'xuchang'),row=()=>factionDirectoryRows(s,'army').find(r=>r.id===army.id);
  assert.equal(row().count,army.units.length);
  assert.equal(row().troops,army.units.reduce((sum,u)=>sum+u.troops,0));
  const units=army.units.map(u=>({id:u.id,armyId:army.id,initial:u.troops,hp:u.troops,status:'active'}));

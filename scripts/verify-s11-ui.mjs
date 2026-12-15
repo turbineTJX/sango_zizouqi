@@ -35,6 +35,11 @@ try{
   const rulers=page.locator('.ruler-strip [data-faction]');
   await rulers.first().waitFor();
   assert.equal(await rulers.count(),[42,4,4,6,12,41][i]);
+  if(i===4){
+   const text=(await rulers.allTextContents()).join(' ');
+   assert.doesNotMatch(text,/义渠戎王|蜀王|巴王/);
+   for(const leader of ['苻坚','孟知祥','刘备'])assert.ok(text.includes(leader));
+  }
   await rulers.last().click();
   assert.ok(await action('launch-national').isEnabled());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
@@ -57,7 +62,7 @@ try{
  assert.equal(saved.officerLibrary.officers.length,746);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').leadership,98);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
- assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2});
+ assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2,siege:1,ship:1});
  const deployed=saved.cities.flatMap(c=>c.units).concat(saved.campaign.idle.map(o=>o.unit));
  assert.ok(deployed.find(u=>u.name==='韩信').tactics.includes('sp11-art-132'));
  await page.reload();
@@ -67,7 +72,19 @@ try{
  await page.locator('[data-action="officer-directory-tab"][data-tab="aptitudes"]').click();
  const han=page.locator('.officer-directory tbody tr').filter({hasText:'韩信'});
  assert.equal(await han.count(),1);
- assert.deepEqual(await han.locator('td:not(:first-child)').allTextContents(),['S','S','B','A']);
+ assert.deepEqual(await han.locator('td:not(:first-child)').allTextContents(),['S','S','B','A','B','B']);
+ for(const key of ['siege','ship']){
+  await page.locator('.officer-directory [data-sort-key="'+key+'"]').click();
+  await page.locator('.officer-directory [data-sort-key="'+key+'"]').click();
+  const ranks=await page.locator('.officer-directory tbody tr').evaluateAll((rows,index)=>rows.map(r=>'CBAS'.indexOf(r.cells[index].textContent)),key==='siege'?5:6);
+  assert.deepEqual(ranks,[...ranks].sort((a,b)=>b-a));
+ }
+ await han.locator('[data-action="faction-object"]').click();
+ assert.deepEqual(await page.locator('[data-aptitude-family] b').allTextContents(),['S','S','B','A','B','B']);
+ await page.screenshot({path:join(out,'han-aptitudes.png')});
+ await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();
+ await page.getByText('约前228',{exact:true}).first().waitFor();
+ await page.screenshot({path:join(out,'han-profile.png')});
  const editor=await browser.newPage();
  editor.on('pageerror',e=>errors.push(e.message));
  await editor.goto('http://127.0.0.1:'+port+'/');

@@ -76,9 +76,9 @@ test('expedition information follows real city-unit departure without duplicatio
 
 const status=(s,type,id)=>campaignInfoDetail(s,type,id).sections.find(x=>x.id==='status').html;
 test('current status follows actual marching and transfer progress',()=>{
- const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),ids=c.units.filter(u=>u.id!==c.governor).slice(0,2).map(u=>u.id);
+ const s=newCampaign(203),c=s.cities.find(c=>c.id==='xuchang'),ids=c.units.filter(u=>u.id!==c.governor).slice(0,2).map(u=>u.id);
  assert.match(status(s,'unit',ids[0]),/驻城备战/);
- assert.equal(launchExpedition(s,{kind:'expedition',cityId:c.id,officerIds:ids,leader:ids[0],advisor:ids[1],target:'luoyang',policy:'auto'}),null);
+ assert.equal(launchExpedition(s,{kind:'expedition',cityId:c.id,officerIds:ids,leader:ids[0],advisor:ids[1],target:'jinyang',policy:'auto'}),null);
  // Use a road longer than one daily movement budget; short legs may end at a junction.
  const a=s.armies[0];assert.match(status(s,'officer',ids[0]),/待出发/);
  const originalRoute=[...a.route],initialDays=Number(status(s,'army',a.id).match(/约 (\d+) 天/)[1]);assert.ok(initialDays>1);

@@ -13,8 +13,8 @@ import {traitChips} from './trait-display.mjs';
 import {unitTactics} from './tactics.mjs';
 import {officerStratagems,STRATAGEMS} from './stratagems.mjs';
 import {abilityButton} from './ability-reference.mjs';
-import {APTITUDE_COLUMNS,aptitudeGrade} from './aptitude-display.mjs';
-import {troopAptitude} from './tactic-learning.mjs';
+import {APTITUDE_COLUMNS,ALL_APTITUDES,aptitudeGrade} from './aptitude-display.mjs';
+import {hasEquipmentAptitudes,troopAptitude} from './tactic-learning.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {personalBondsMarkup} from './bond-display.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,10 +23,11 @@ export const FACTION_DIRECTORY_TITLES={city:'据点一览',army:'军团一览',o
 const OFFICER_PAGES={status:'任职',abilities:'能力',aptitudes:'兵种适性',traits:'特性',bonds:'羁绊',tactics:'战法',stratagems:'军略'};
 function officerDirectoryMarkup(s,filter){
  const tab=Object.hasOwn(OFFICER_PAGES,filter.tab)?filter.tab:'status',query=(filter.query||'').trim();
- const columns={status:[['name','姓名'],['place','所在'],['duty','任职'],['work','事务']],abilities:[['name','姓名'],...OFFICER_STATS,['level','等级'],['loyalty','忠诚']],aptitudes:[['name','姓名'],...APTITUDE_COLUMNS],traits:[['name','姓名'],['traits','特性']],bonds:[['name','姓名'],['bonds','羁绊']],tactics:[['name','姓名'],['tactics','战法']],stratagems:[['name','姓名'],['stratagems','军略']]}[tab];
- const all=campaignOfficers(s),rows=all.filter(r=>[r.unit.name,r.unit.courtesy,r.place,r.duty].some(v=>String(v||'').includes(query)));
+ const all=campaignOfficers(s),aptitudes=all.some(r=>hasEquipmentAptitudes(r.unit))?ALL_APTITUDES:APTITUDE_COLUMNS;
+ const columns={status:[['name','姓名'],['place','所在'],['duty','任职'],['work','事务']],abilities:[['name','姓名'],...OFFICER_STATS,['level','等级'],['loyalty','忠诚']],aptitudes:[['name','姓名'],...aptitudes],traits:[['name','姓名'],['traits','特性']],bonds:[['name','姓名'],['bonds','羁绊']],tactics:[['name','姓名'],['tactics','战法']],stratagems:[['name','姓名'],['stratagems','军略']]}[tab];
+ const rows=all.filter(r=>[r.unit.name,r.unit.courtesy,r.place,r.duty].some(v=>String(v||'').includes(query)));
  const sort=columns.some(([k])=>k===filter.sort)?filter.sort:'name',direction=filter.direction||'asc';
- const value=(r,k)=>APTITUDE_COLUMNS.some(([id])=>id===k)?troopAptitude(r.unit,k):k==='loyalty'?s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85:k==='name'?r.unit.name:r[k]??r.unit[k];
+ const value=(r,k)=>aptitudes.some(([id])=>id===k)?(!hasEquipmentAptitudes(r.unit)&&(k==='ship'||k==='siege')?null:troopAptitude(r.unit,k)):k==='loyalty'?s.campaign.domestic.loyalty[r.unit.id]??r.unit.loyalty??85:k==='name'?r.unit.name:r[k]??r.unit[k];
  const cell=(r,k)=>{
   const u=r.unit;
   if(k==='name')return `<button class="personnel-name" data-action="faction-object" data-kind="officer" data-id="${esc(u.id)}"><span class="directory-portrait" data-art-portrait="${esc(u.id)}" data-art-scene="roster" aria-hidden="true"><span>${esc(u.name.slice(-1))}</span></span>${esc(u.name)}</button>`;

@@ -73,8 +73,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T16:04:30.382Z",
-      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "reviewedAt": "2026-12-15T03:18:33.273Z",
+      "note": "核对普通开局、观战、编辑武将、剧本编辑和交换、城市命令与空闲人员的步骤和配图。七个三国剧本及本机编辑器仍为四项适性。历代开局沿用操作入口，已实测六个开局的人物名册、适性与档案显示、模板复制和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "selection"
@@ -146,8 +146,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T16:04:30.382Z",
-      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "reviewedAt": "2026-12-15T03:18:33.273Z",
+      "note": "核对普通开局、观战、编辑武将、剧本编辑和交换、城市命令与空闲人员的步骤和配图。七个三国剧本及本机编辑器仍为四项适性。历代开局沿用操作入口，已实测六个开局的人物名册、适性与档案显示、模板复制和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -1309,8 +1309,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T16:04:30.382Z",
-      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "reviewedAt": "2026-12-15T03:18:33.273Z",
+      "note": "核对普通开局、观战、编辑武将、剧本编辑和交换、城市命令与空闲人员的步骤和配图。七个三国剧本及本机编辑器仍为四项适性。历代开局沿用操作入口，已实测六个开局的人物名册、适性与档案显示、模板复制和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -1834,8 +1834,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T16:04:30.382Z",
-      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "reviewedAt": "2026-12-15T03:18:33.273Z",
+      "note": "核对普通开局、观战、编辑武将、剧本编辑和交换、城市命令与空闲人员的步骤和配图。七个三国剧本及本机编辑器仍为四项适性。历代开局沿用操作入口，已实测六个开局的人物名册、适性与档案显示、模板复制和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -1908,8 +1908,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-14T16:04:30.382Z",
-      "note": "逐项核对普通模式、观战、武将编辑、剧本编辑和交换步骤与配图。仅更新六个血色衣冠模板的适性值，四档选项与操作均未改变。源码及发行包已验证开局、人才名册、读档和模板副本。",
+      "reviewedAt": "2026-12-15T03:18:33.273Z",
+      "note": "核对普通开局、观战、编辑武将、剧本编辑和交换、城市命令与空闲人员的步骤和配图。七个三国剧本及本机编辑器仍为四项适性。历代开局沿用操作入口，已实测六个开局的人物名册、适性与档案显示、模板复制和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -2233,9 +2233,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-14T15:52:19.177Z",
-      "note": "用官渡风云新开局实测城市命令、兵员详情、空闲筛选与展开名单，已按新驻军重拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-15T03:18:33.273Z",
+      "note": "核对普通开局、观战、编辑武将、剧本编辑和交换、城市命令与空闲人员的步骤和配图。七个三国剧本及本机编辑器仍为四项适性。历代开局沿用操作入口，已实测六个开局的人物名册、适性与档案显示、模板复制和读档。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
         "cityStats"
@@ -2332,9 +2332,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-14T15:52:19.177Z",
-      "note": "用官渡风云新开局实测城市命令、兵员详情、空闲筛选与展开名单，已按新驻军重拍。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-15T03:18:33.273Z",
+      "note": "核对普通开局、观战、编辑武将、剧本编辑和交换、城市命令与空闲人员的步骤和配图。七个三国剧本及本机编辑器仍为四项适性。历代开局沿用操作入口，已实测六个开局的人物名册、适性与档案显示、模板复制和读档。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory"
       ]
@@ -2683,6 +2683,7 @@
         "ai-policy/pool-recovery.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
+        "aptitude-display.mjs",
         "art-assets.mjs",
         "art-model-parts.mjs",
         "art-ship-models.mjs",
@@ -3005,6 +3006,7 @@
         "ai-policy/pool-recovery.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
+        "aptitude-display.mjs",
         "art-assets.mjs",
         "art-model-parts.mjs",
         "art-ship-models.mjs",
@@ -5302,6 +5304,7 @@
         "ai-policy/task-ledger.mjs",
         "ai-turn.mjs",
         "app.js",
+        "aptitude-display.mjs",
         "art-assets.mjs",
         "art-strategic-map.mjs",
         "art.css",
@@ -5350,6 +5353,7 @@
         "index.html",
         "information-display.mjs",
         "ink-palette.mjs",
+        "management-ui.css",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
         "map-3d-shaders.mjs",
@@ -5568,6 +5572,7 @@
         "ai-policy/task-ledger.mjs",
         "ai-turn.mjs",
         "app.js",
+        "aptitude-display.mjs",
         "art-assets.mjs",
         "art-strategic-map.mjs",
         "art.css",
@@ -5616,6 +5621,7 @@
         "index.html",
         "information-display.mjs",
         "ink-palette.mjs",
+        "management-ui.css",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
         "map-3d-shaders.mjs",
@@ -7070,6 +7076,7 @@
         "ai-policy/pool-recovery.mjs",
         "ancient-atlas-terrain.mjs",
         "app.js",
+        "aptitude-display.mjs",
         "art-assets.mjs",
         "art-model-parts.mjs",
         "art-ship-models.mjs",

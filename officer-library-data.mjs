@@ -10,6 +10,13 @@ export const remainingOfficerSlots=rows=>CUSTOM_OFFICER_LIMIT-rows.filter(o=>cus
 
 export const OFFICER_STATS=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
 export const OFFICER_FAMILIES=[['spear','枪兵'],['halberd','戟兵'],['cavalry','骑兵'],['archer','弓兵']];
+export const EQUIPMENT_APTITUDES=[['siege','兵器'],['ship','舰船']];
+export function officerYear(o,field){
+ const year=o[field],source=o.s11Dates?.[field==='birthYear'?0:1];
+ if(year==null)return '未载';
+ const value=year<0?'前'+(-year):String(year);
+ return source==='推定'?value+'（推定）':source==='列传约年'?'约'+value:value;
+}
 export const OFFICER_EDIT_FIELDS=['name','courtesy',...OFFICER_STATS.map(([k])=>k),'personality','righteousness','compatibility','sex','birthYear','deathYear','type','aptitudes','biography'];
 export const emptyOfficerLibrary=()=>({format:'sango-officer-library',version:1,officers:[]});
 export const customOfficerId=id=>typeof id==='string'&&/^custom-[a-f0-9]{32}$/.test(id);
@@ -39,11 +46,15 @@ function validateRecord(value,imported,legacy=false){
  if(Object.keys(value).some(k=>k!=='id'&&k!=='randomProfile'&&!OFFICER_EDIT_FIELDS.includes(k)))fail('武将含有不支持的字段');
  const d={id:value.id,name:text(value.name,20,'姓名',true),courtesy:text(value.courtesy,20,'字')};
  for(const [k,label]of OFFICER_STATS)d[k]=integer(value[k],0,legacy?120:100,label);
- for(const [k,max,label]of [['personality',4,'性格'],['righteousness',5,'义理'],['compatibility',149,'相性'],['sex',1,'性别'],['birthYear',999,'出生年'],['deathYear',999,'死亡年']])d[k]=integer(value[k],0,max,label,true);
+ for(const [k,max,label]of [['personality',4,'性格'],['righteousness',5,'义理'],['compatibility',149,'相性'],['sex',1,'性别']])d[k]=integer(value[k],0,max,label,true);
+ for(const [k,label] of [['birthYear','出生年'],['deathYear','死亡年']]){
+  d[k]=integer(value[k],imported?-9999:0,imported?9999:999,label,true);
+ }
  if(d.birthYear!==null&&d.deathYear!==null&&d.deathYear<=d.birthYear)fail('死亡年须晚于出生年');
  if(!OFFICER_FAMILIES.some(([k])=>k===value.type))fail('常用兵种无效');d.type=value.type;
- if(!value.aptitudes||Object.keys(value.aptitudes).length!==4)fail('请填写四项兵种适性');
- d.aptitudes=Object.fromEntries(OFFICER_FAMILIES.map(([k,label])=>[k,integer(value.aptitudes[k],0,3,label+'适性')]));
+ const fields=imported&&Object.keys(value.aptitudes??{}).length===6?[...OFFICER_FAMILIES,...EQUIPMENT_APTITUDES]:OFFICER_FAMILIES;
+ if(!value.aptitudes||Object.keys(value.aptitudes).length!==fields.length)fail('请填写完整的兵种适性');
+ d.aptitudes=Object.fromEntries(fields.map(([k,label])=>[k,integer(value.aptitudes[k],0,3,label+'适性')]));
  text(value.biography,6000,'生平');d.biography=value.biography;
  if(Object.hasOwn(value,'randomProfile')){
   const p=value.randomProfile,range=GENERIC_FACE_RANGES[d.sex];
@@ -76,9 +87,14 @@ export function validateOfficerSnapshot(value){
  // Unversioned SP11 snapshots keep their original numbers and loadouts on reload.
  const edition=rows[0].s11Edition;
  if(![undefined,1,2].includes(edition)||rows.some(o=>o.s11Edition!==edition))fail('剧本武将配置版本不一致');
- for(const {relations,s11Edition,...input} of rows){
+ for(const {relations,s11Edition,s11Dates,...input} of rows){
   const d=validateRecord(input,true,s11Edition===undefined);
   if(s11Edition)d.s11Edition=s11Edition;
+  if(s11Dates!==undefined){
+   if(!Array.isArray(s11Dates)||s11Dates.length!==2||[d.birthYear,d.deathYear].some((year,i)=>
+     year===null?s11Dates[i]!=='未载':year===0||!['列传','列传约年','推定'].includes(s11Dates[i])))fail('生卒年代来源无效');
+   d.s11Dates=[...s11Dates];
+  }
   const valid=id=>ids.has(id)&&id!==d.id;
   if(!relations||![relations.fatherId,relations.motherId].every(id=>id===null||valid(id)))fail('剧本亲属无效');
   d.relations={fatherId:relations.fatherId,motherId:relations.motherId};

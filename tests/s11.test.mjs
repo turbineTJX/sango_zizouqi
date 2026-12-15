@@ -79,7 +79,7 @@ test('scenario-only slots never expand the local editor, and links stay in this 
 });
 
 test('mapped cities and positive calendar are confined to the imported scenario',()=>{
- const sample={字:'',性别:'男',性格:'冷静',相性:12,义理值:3,统率:80,武力:100,智力:110,政治:85,魅力:90,忠诚:150,枪:'熟',戟:'精',弩:'绝',骑:'初'};
+ const sample={字:'',性别:'男',性格:'冷静',相性:12,义理值:3,统率:80,武力:100,智力:110,政治:85,魅力:90,忠诚:150,枪:'熟',戟:'精',弩:'绝',骑:'初',器:'极',水:'绝'};
  const origin={概要:{剧本号:6,剧本:'测试',年:-361,月:10,日:1},
   势力:[{城市数:1,势力编号:3,君主编号:0,君主:'甲',国号:'燕',势力色:1}],
   据点:Array.from({length:42},(_,i)=>({地点编号:i,类别:'城市',势力编号:i===0?3:null,钱:50,粮:120000,士兵:20000})),
@@ -94,13 +94,13 @@ test('mapped cities and positive calendar are confined to the imported scenario'
  assert.equal(d.year,1);
  assert.equal(d.officers[1].debutDate.year,4);
  assert.equal(d.cities.find(c=>c.id===town(id).id).manpower+d.officers[0].troops,20000);
- assert.deepEqual(d.officerLibrary.officers[0].aptitudes,{spear:0,halberd:1,archer:3,cavalry:0});
+ assert.deepEqual(d.officerLibrary.officers[0].aptitudes,{spear:0,halberd:1,archer:3,cavalry:0,siege:2,ship:3});
  const extended=structuredClone(origin);
  Object.assign(extended.武将[0],{枪:'S1',戟:'S2',弩:'神',骑:'圣'});
  Object.assign(extended.武将[1],{枪:'极',戟:'宗',弩:'绝',骑:'精'});
  const [one,two]=convertS11(extended).officerLibrary.officers;
- assert.deepEqual(one.aptitudes,{spear:3,halberd:3,archer:3,cavalry:3});
- assert.deepEqual(two.aptitudes,{spear:2,halberd:3,archer:3,cavalry:1});
+ assert.deepEqual(one.aptitudes,{spear:3,halberd:3,archer:3,cavalry:3,siege:2,ship:3});
+ assert.deepEqual(two.aptitudes,{spear:2,halberd:3,archer:3,cavalry:1,siege:2,ship:3});
  assert.equal(two.type,'halberd');
  extended.武将[0].枪='兵神';
  assert.throws(()=>convertS11(extended),/未知兵种适性/);
@@ -137,6 +137,11 @@ function checkProfiles(source,doc){
   assert.ok(p,o.name);
   assert.equal(u.name,v.姓名);
   assert.equal(u.personality,['胆小','冷静','刚胆','莽撞'].indexOf(v.性格)+1);
+  for(const [key,label] of [['siege','器'],['ship','水']])assert.equal(o.aptitudes[key],[0,0,1,2,3,3]['初熟精极绝宗'.indexOf(v[label])]);
+  assert.ok(o.birthYear&&o.deathYear&&o.birthYear<o.deathYear);
+  assert.ok(o.biography.length>20);
+  assert.ok(o.s11Dates.every(source=>['列传','列传约年','推定'].includes(source)));
+  if(v.字)assert.equal(o.courtesy,v.字);
   const grades=Object.entries(types).map(([k,name])=>{
    const grade='初熟精极绝宗'.indexOf(v[name]);
    assert.equal(o.aptitudes[k],[0,0,1,2,3,3][grade]);
@@ -176,7 +181,7 @@ test('six SP11 openings are available in a fresh lobby, without touching the loc
  assert.equal(BUILTIN_SCENARIOS.length,NATIONAL_SCENARIOS.length+6);
  const before=OFFICER_CATALOG.length;
  const home=nationalLobby(null);
- const expected=[[42,61,746],[4,61,749],[4,63,746],[6,60,746],[12,41,753],[41,41,746]];
+ const expected=[[42,61,746],[4,61,749],[4,63,746],[6,60,746],[12,41,750],[41,41,746]];
  for(const [i,{id,name}] of packaged.entries()){
   assert.ok(home.includes('data-scenario="'+id+'"'));
   assert.ok(home.includes(name));
@@ -230,8 +235,9 @@ if(path)for(const file of (await readdir(join(path,'JSON'))).sort()){
   try{
    checkProfiles(source,generated);
    const active=servingPeople(s);
-   assert.equal(active.size,source.武将.filter(o=>o.分类==='在仕').length);
-   for(const o of source.武将.filter(o=>o.分类==='在仕')){
+   const originalStaff=source.武将.filter(o=>o.分类==='在仕'&&!['义渠戎王','蜀王','巴王'].includes(o.姓名));
+   assert.equal(active.size,originalStaff.length);
+   for(const o of originalStaff){
     const u=active.get(slot(o.编号)).unit;
     assert.equal(draft.officers.find(p=>p.id===u.id).faction,'sp11-'+o.势力编号);
     assert.deepEqual([u.name,...OFFICER_STATS.map(([k])=>u[k])],[o.姓名,...OFFICER_STATS.map(([,k])=>Math.max(1,o[k]-10))]);

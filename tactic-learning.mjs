@@ -9,9 +9,16 @@ import {TACTIC_SELECTION_RULES as SELECTION,TACTIC_ROLE_GROUPS,TACTIC_STAT_PREFE
 // Current fixed configuration. Level and random seed never grant tactics.
 export const LEARNING_RULES=Object.freeze({lowLimit:[1,1,1,2],highLimit:[0,0,1,1]});
 export const LEARNING_TROOPS=troopTypes();
-export function troopAptitude(u,type=u.type){
- const family=TROOP_DESIGNS[type]?.category==='equipment'?TROOP_DESIGNS[u.type]?.family:TROOP_DESIGNS[type]?.family||type;
- return OFFICER_BY_ID[u.id]?.aptitudes[family]??u.aptitudes?.[family]??0;
+export function hasEquipmentAptitudes(u){
+ const grades=OFFICER_BY_ID[u.id]?.aptitudes??u.aptitudes;
+ return grades?.siege!=null&&grades.ship!=null;
+}
+export function troopAptitude(u,type=combatType(u)){
+ const grades=OFFICER_BY_ID[u.id]?.aptitudes??u.aptitudes;
+ const design=TROOP_DESIGNS[type];
+ // Older snapshots and the ordinary roster have only land aptitudes.
+ const family=design?.equipmentSlot&&!hasEquipmentAptitudes(u)?TROOP_DESIGNS[u.type]?.family:design?.family??type;
+ return grades?.[family]??0;
 }
 export function smallTacticCategory(u){
  const o=OFFICER_BY_ID[u.id]||u;
@@ -44,7 +51,7 @@ export function selectedTactics(u,type=u.type){
  const low=limits.low===2?[...choose(p.small.filter(id=>TACTICS_BOOK[id].category===primary),1),...choose(p.small.filter(id=>TACTICS_BOOK[id].category!==primary),1)]:choose(p.small,limits.low);
  return {low,high:choose(p.large,limits.high)};
 }
-export function tacticLearningLimits(u,type=u.type){
+export function tacticLearningLimits(u,type=combatType(u)){
  const apt=troopAptitude(u,type);
  return {low:LEARNING_RULES.lowLimit[apt],high:LEARNING_RULES.highLimit[apt]};
 }

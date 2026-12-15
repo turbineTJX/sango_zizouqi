@@ -4,7 +4,7 @@ import {BUILTIN_SCENARIOS,nationalScenario} from '../national-scenarios.mjs';
 import {activateOfficerLibrary} from '../officer-catalog.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {newCommand,changeCommandUnit,prepareCommandFormation} from '../strategic-command.mjs';
-import {troopTypes} from '../troop-equipment.mjs';
+import {troopTypes,equipmentTypes,BASE_TROOPS} from '../troop-equipment.mjs';
 import {scenarioReport,reportPage} from '../scripts/s11-report.mjs';
 
 const scenarios=BUILTIN_SCENARIOS.filter(s=>s.series==='血色衣冠');
@@ -12,30 +12,30 @@ test('each SP11 opening reserves S for eight officers per family while preservin
  assert.equal(scenarios.length,6);
  for(const s of scenarios){
   const officers=nationalScenario(s.id).customDocument.officerLibrary.officers;
-  for(const type of ['spear','halberd','cavalry','archer']){
+  for(const type of [...BASE_TROOPS,'siege','ship']){
    const levels=officers.map(o=>o.aptitudes[type]);
    assert.deepEqual([...new Set(levels)].sort(),[0,1,2,3]);
    assert.equal(levels.filter(v=>v===3).length,8,s.name+' '+type);
   }
   const count=o=>Object.values(o.aptitudes).filter(v=>v===3).length;
-  assert.equal(officers.filter(o=>count(o)>0).length,28);
-  assert.deepEqual(officers.filter(o=>count(o)===2).map(o=>o.name).sort(),['韩信','卫青','李世民','霍去病'].sort());
-  for(const o of officers)assert.equal(o.aptitudes[o.type],Math.max(...Object.values(o.aptitudes)));
+  assert.equal(officers.filter(o=>count(o)>0).length,40);
+  assert.deepEqual(officers.filter(o=>count(o)===2).map(o=>o.name).sort(),['韩信','卫青','李世民','霍去病','戚继光','白起','李靖','岳飞'].sort());
+  for(const o of officers)assert.equal(o.aptitudes[o.type],Math.max(...BASE_TROOPS.map(t=>o.aptitudes[t])));
  }
 });
 
-test('SP11 report shows four independent aptitudes, source grades and the actual loadout after changing troops',()=>{
+test('SP11 report shows six independent aptitudes, source grades and the actual loadout after changing troops',()=>{
  const {id}=scenarios.find(s=>s.name==='血色衣冠'),doc=nationalScenario(id).customDocument;
  const source={武将:[{编号:132,姓名:'韩信',枪:'绝',戟:'绝',弩:'极',骑:'精',器:'精',水:'精'},{编号:71,姓名:'其他人'}]};
  const report=scenarioReport(doc,source);
  const han=report.rows.find(r=>r.name==='韩信');
- assert.deepEqual([han.spear,han.halberd,han.cavalry,han.archer],['S','S','B','A']);
+ assert.deepEqual([han.spear,han.halberd,han.cavalry,han.archer,han.siege,han.ship],['S','S','B','A','B','B']);
  assert.deepEqual(han.raw,[...'绝绝极精精精']);
  assert.equal(report.rows.find(r=>r.name==='白起').raw,null);
  assert.equal(han.special,'背水一战');
  assert.equal(han.initial,'spear');
  assert.equal(han.formed,true);
- assert.deepEqual(Object.keys(han.kits).sort(),[...troopTypes()].sort());
+ assert.deepEqual(Object.keys(han.kits).sort(),[...troopTypes(),...equipmentTypes('siege'),...equipmentTypes('ship')].sort());
  assert.equal(han.kits.whiteHorse,'阻射');
  assert.equal(han.kits.cavalry,'奔袭');
  assert.equal(han.kits.archer,'毒矢、火计');

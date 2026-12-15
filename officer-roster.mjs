@@ -1,5 +1,6 @@
 import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup} from './aptitude-display.mjs';
+import {officerYear} from './officer-library-data.mjs';
 import {abilityButton} from './ability-reference.mjs';
 import {traitChips} from './trait-display.mjs';
 import {sortButton} from './list-sort.mjs';
@@ -35,7 +36,7 @@ export function officerProfileMarkup(u,scores={},types={}){
   ['性格',traitName(PERSONALITY_NAMES,u.personality)],
   ['义理',traitName(RIGHTEOUSNESS_NAMES,u.righteousness)],
   ['相性',u.compatibility??'未载'],['性别',u.sex===0?'男':u.sex===1?'女':'未载'],
-  ['出生年',u.birthYear??'未载'],['死亡年',u.deathYear??'未载']
+  ['出生年',officerYear(u,'birthYear')],['死亡年',officerYear(u,'deathYear')]
  ];
  const relationName=id=>{
   const person=Object.hasOwn(OFFICER_BY_ID,id)?OFFICER_BY_ID[id]:null;
@@ -57,7 +58,7 @@ export function officerDetailMarkup(id,scores={},types={},preview=null){
  ${traitMarkup(u)}
  ${officerProfileMarkup(u,scores,types)}
  ${specialTacticId(id)?abilityButton('tactic',specialTacticId(id),TACTICS_BOOK[specialTacticId(id)].name):''}
- <dl class="catalog-facts">${[['登场年',s.yearAvailable??'未载'],['原始忠诚',s.loyalty??'未载']].map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+ ${u.s11Dates?'':`<dl class="catalog-facts">${[['登场年',s.yearAvailable??'未载'],['原始忠诚',s.loyalty??'未载']].map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`}
  <h3 class="stats-section-title">兵种适性</h3>${aptitudesMarkup(u)}
  <details class="profile-disclosure"><summary>人物生平</summary><p class="catalog-biography">${esc(u.biography||'暂无记录')}</p></details>
  `;

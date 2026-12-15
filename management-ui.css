@@ -102,6 +102,8 @@
 #overlay-root .management-window .catalog-aptitudes {max-width:600px;gap:0;border-top:1px solid #aa8e5e;border-bottom:1px solid #aa8e5e}
 #overlay-root .management-window .catalog-aptitudes>span {padding:12px 16px;border-right:1px solid #bba47b88;font-size:14px;color:#665034}
 #overlay-root .management-window .catalog-aptitudes>span:last-child {border-right:0}
+.catalog-aptitudes:has([data-aptitude-family="ship"]) {grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:800px){.catalog-aptitudes:has([data-aptitude-family="ship"]) {grid-template-columns:repeat(3,minmax(0,1fr))}}
 #overlay-root .management-window [data-officer-page=aptitudes] td.numeric {font-weight:600;color:#75402c}
 #overlay-root .management-window [data-officer-page=aptitudes] th:not(:first-child) {text-align:right}
 #overlay-root .management-window .info-section .passive-panel {margin:12px 0 0;padding:0;border:0;background:transparent}
