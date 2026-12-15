@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve,dirname,basename} from 'node:path';
 import {createHash} from 'node:crypto';
 import {OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
-import {allOfficerVoiceLines,officerVoiceLine,officerVoiceProfile,VOICE_PROFILES} from '../officer-voice-lines.mjs';
+import {allOfficerVoiceLines,officerVoiceLine,officerVoiceProfile,officerVoiceOptions,VOICE_PROFILES} from '../officer-voice-lines.mjs';
 import {BattleVoiceReader,StrategicVoiceReader,isVoiceRuler} from '../officer-voice-events.mjs';
 import {OfficerVoicePlayer,selectOfficerDeviceVoice} from '../officer-voice-player.mjs';
 import {sanitizeVoiceCatalog,catalogAssetURLs} from '../asset-catalog.mjs';
@@ -159,6 +159,71 @@ function playbackFixture(options={}){
 }
 const first={...officerVoiceLine(OFFICER_BY_ID.cao,'start',{signature:true}),priority:8};
 const clip=line=>({url:'./assets/voices/'+line.id+'.wav',text:line.text,duration:2,sha256:'a'.repeat(64)});
+const recordings=()=>Object.fromEntries(allOfficerVoiceLines().map(line=>[line.id,clip(line)]));
+
+test('alternative takes keep the matching pack, role and actual subtitle for every voice id',()=>{
+ const byId=new Map(allOfficerVoiceLines().map(line=>[line.id,line]));
+ for(const line of byId.values()){
+  const {regular,rare}=officerVoiceOptions(line),pool=[...regular,...rare];
+  assert.equal(new Set(pool.map(t=>t.id)).size,pool.length);
+  for(const take of pool){
+   const source=byId.get(take.id);
+   assert.equal(source.text,take.text);assert.equal(source.profile,line.profile);
+   assert.equal(source.character,line.character);
+   if(/ruler-|^signature-/.test(line.id))assert.equal(take.id,line.id);
+   else assert.doesNotMatch(take.id,/ruler-|^signature-/);
+  }
+  if(line.event==='start'&&line.character)assert.ok(regular.length>1);
+ }
+});
+
+test('regular replies vary across officers sharing a profile, without replaying a cue or counting previews',async t=>{
+ const f=playbackFixture({random:()=>.99}),{p}=f;t.after(()=>p.destroy());p.setLibrary(recordings());
+ const officer={id:'a',name:'甲',sex:0,personality:2};
+ const a=officerVoiceLine(officer,'acknowledge'),b=officerVoiceLine({...officer,id:'b',name:'乙'},'acknowledge');
+ assert.equal(await p.play(a),true);assert.equal(p.current.line.text,'遵命。');assert.equal(a.text,'谨遵主命。');
+ p.stop();f.setTime(21000);assert.equal(await p.play(b),false,'same original cue is still cooling down');
+ assert.equal(await p.play(a,{preview:true}),true);assert.equal(p.current.line.id,a.id);p.stop();
+ f.setTime(27000);assert.equal(await p.play(b),true);assert.deepEqual(p.current.line,b);p.stop();
+ f.setTime(45000);assert.equal(await p.play(a),true);assert.equal(p.current.line.text,'遵命。');
+});
+
+test('a rare line is attached to the real event and separated by three audible normal lines',async t=>{
+ let roll=.119;
+ const f=playbackFixture({random:()=>roll}),{p}=f;t.after(()=>p.destroy());p.setLibrary(recordings());
+ const zhang={...officerVoiceLine(OFFICER_BY_ID['person-433'],'start'),side:1,priority:8,label:'开战'};
+ const play=async(line,time)=>{
+  f.setTime(time);assert.ok(await p.play(line));const heard=f.announced.at(-1);p.stop();return heard;
+ };
+ const heard=await play(zhang,10000);
+ assert.deepEqual(heard,{...zhang,id:'character-person-433-rout',text:'怕什么，俺在这！'});
+ assert.equal(await p.play(zhang),false);
+ assert.ok(await p.previewSample());p.stop();
+ for(let i=1;i<=3;i++)assert.notEqual((await play(first,10000+i*17000)).id,'character-cao-tactic');
+ assert.equal((await play(first,78000)).id,'character-cao-tactic');
+ roll=.12;
+ for(let i=1;i<=4;i++)assert.notEqual((await play(zhang,78000+i*17000)).id,'character-person-433-rout');
+});
+
+test('cancelled loading never spends a surprise and a partial pack prefers available matching dialogue',async t=>{
+ const f=playbackFixture({random:()=>0}),{p}=f;t.after(()=>p.destroy());p.setLibrary(recordings());
+ const pending=p.play(first);p.stop();assert.equal(await pending,false);
+ assert.equal(await p.play(first),true);assert.equal(p.current.line.id,'character-cao-tactic');p.stop();
+ const other=officerVoiceLine(OFFICER_BY_ID.cao,'order');
+ p.setLibrary({[other.id]:clip(other)});f.setTime(31000);
+ assert.ok(await p.play(first));assert.ok(p.current.source);assert.equal(p.current.line.text,other.text);
+});
+
+test('settings auditions cover all twelve named voices before repeating and do not count as game speech',async t=>{
+ const f=playbackFixture({random:()=>.5}),{p}=f;t.after(()=>p.destroy());p.setLibrary(recordings());
+ const ids=[];
+ for(let i=0;i<24;i++){
+  assert.equal(await p.previewSample(),true);ids.push(p.current.line.character);p.stop();
+ }
+ assert.equal(ids[0],'cao');assert.equal(new Set(ids.slice(0,12)).size,12);
+ assert.notEqual(ids[11],ids[12]);assert.equal(new Set(ids.slice(12)).size,12);
+ assert.equal(p.cooldowns.size,0);assert.equal(p.lastTakes.size,0);
+});
 
 test('recorded speech has one channel, decisive interruptions, cooldowns, ducking and immediate mute',async()=>{
  const f=playbackFixture(),{p}=f;p.setLibrary({[first.id]:clip(first)});
@@ -190,6 +255,7 @@ test('device voices match the intended gender and role rather than falling back 
  const voices=[female,male,commander,warrior,scholar,calmWoman,boldWoman];
  assert.equal(selectOfficerDeviceVoice(voices,VOICE_PROFILES['male-bold']),commander,'a natural role-matched voice takes priority over the old local synthesizer');
  assert.equal(selectOfficerDeviceVoice([female,male],VOICE_PROFILES['male-bold']),male,'older male voices remain a compatible fallback');
+ assert.equal(selectOfficerDeviceVoice([male,warrior],VOICE_PROFILES['male-calm']),warrior,'prefer an available neural Chinese voice over legacy desktop speech');
  assert.equal(selectOfficerDeviceVoice(voices,VOICE_PROFILES['male-rash']),warrior);
  assert.equal(selectOfficerDeviceVoice(voices,VOICE_PROFILES['male-calm']),scholar);
  assert.equal(selectOfficerDeviceVoice(voices,VOICE_PROFILES['female-calm']),calmWoman);

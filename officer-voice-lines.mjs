@@ -361,6 +361,63 @@ export function officerVoiceLine(officer,event,{variant=0,signature=false,sovere
  const index=Math.abs(Math.trunc(variant)||0)%lines.length;
  return {id:special?'signature-'+officer.id:profile+'-'+event+'-'+index,text:special||lines[index],profile,officerId:officer.id,name:officer.name,event};
 }
+
+// Only these takes also fit a second situation. Never borrow another speaker,
+// address a ruler as a subordinate, or announce a result before it happens.
+const CHARACTER_ALTERNATES={
+ cao:{start:'order',march:'order',rare:{start:'tactic'}},
+ 'person-636':{start:'order',acknowledge:'recruit',rare:{start:'tactic'}},
+ 'person-99':{start:'order',rare:{start:'march',tactic:'start'}},
+ 'person-433':{start:'order',rare:{start:'rout',tactic:'start'}},
+ 'person-396':{start:'order',rare:{start:'tactic',tactic:'start'}},
+ 'person-290':{start:'order',march:'order'},
+ 'person-246':{start:'order',rare:{start:'march'}},
+ 'person-226':{start:'order',rare:{start:'tactic'}},
+ 'person-368':{start:'march'},
+ 'person-661':{start:'order',rare:{start:'march',tactic:'start'}},
+ 'person-425':{start:'order',acknowledge:'recruit',rare:{start:'march'}},
+ 'person-376':{start:'order',rare:{start:'march'}}
+};
+export function officerVoiceOptions(line){
+ const {character,profile,event,id}=line;
+ const regular=[{id,text:line.text}],rare=[];
+ if(character&&id==='character-'+character+'-'+event){
+  const add=(list,key)=>{
+   const text=OFFICER_CHARACTER_VOICES[character]?.lines[key];
+   if(text)list.push({id:'character-'+character+'-'+key,text});
+  };
+  const options=CHARACTER_ALTERNATES[character];
+  add(regular,options?.[event]);
+  add(rare,options?.rare?.[event]);
+ }else if(!character&&id.startsWith(profile+'-'+event+'-')&&LINES[VOICE_PROFILES[profile]?.personality]?.[event]){
+  const personality=VOICE_PROFILES[profile].personality;
+  const take=(key,i)=>({id:profile+'-'+key+'-'+i,text:LINES[personality][key][i]});
+  for(const [i] of LINES[personality][event].entries()){
+   const other=take(event,i);
+   if(other.id!==id)regular.push(other);
+  }
+  if(event==='start')rare.push(take('order',0));
+ }
+ return {regular,rare};
+}
+
+// Settings can audition the ensemble without consuming in-game cooldowns.
+export function createOfficerVoiceSampler(){
+ const ids=Object.keys(OFFICER_CHARACTER_VOICES),events=['start','acknowledge','tactic','complete','victory'];
+ let remaining=ids.filter(id=>id!=='cao'),last=null;
+ return random=>{
+  let id='cao',event='start';
+  if(last){
+   if(!remaining.length)remaining=ids.slice();
+   const pool=remaining.filter(key=>key!==last);
+   id=pool[Math.floor(random()*pool.length)];
+   remaining.splice(remaining.indexOf(id),1);
+   event=events[Math.floor(random()*events.length)];
+  }
+  last=id;
+  return officerVoiceLine(OFFICER_BY_ID[id],event);
+ };
+}
 export function allOfficerVoiceLines(){
  const lines=[];
  for(const [profile,settings] of Object.entries(VOICE_PROFILES)){

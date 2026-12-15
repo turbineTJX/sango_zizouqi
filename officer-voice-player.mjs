@@ -1,4 +1,4 @@
-import {VOICE_PROFILES} from './officer-voice-lines.mjs';
+import {VOICE_PROFILES,officerVoiceOptions,createOfficerVoiceSampler} from './officer-voice-lines.mjs';
 import {sanitizeVoiceCatalog} from './asset-catalog.mjs';
 
 const mandarin=voice=>/^zh(?:[-_](?:CN|TW|SG|Hans|Hant))?(?:[-_]|$)/i.test(voice.lang);
@@ -11,13 +11,18 @@ const voiceGender=voice=>{
 };
 export function selectOfficerDeviceVoice(voices,profile){
  const candidates=voices.filter(voice=>mandarin(voice)&&voiceGender(voice)===profile.gender);
- for(const name of profile.preferredVoices||[]){const matches=candidates.filter(voice=>voice.name.toLowerCase().includes(name.toLowerCase()));if(matches.length)return matches.find(voice=>voice.localService)||matches[0];}
- return candidates.find(voice=>voice.localService)||candidates[0]||null;
+ const modern=candidates.filter(v=>!/kangkang|huihui|yaoyao/i.test(v.name));
+ const pool=modern.length?modern:candidates;
+ for(const name of profile.preferredVoices||[]){const matches=pool.filter(voice=>voice.name.toLowerCase().includes(name.toLowerCase()));if(matches.length)return matches.find(voice=>voice.localService)||matches[0];}
+ return pool.find(voice=>voice.localService)||pool[0]||null;
 }
 
+// UI entropy only. A replay must never advance the world's random sequence.
+const voiceRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32;
 export class OfficerVoicePlayer{
- constructor({context,preferences,active,onVoice=()=>{},onDuck=()=>{},speech=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,fetcher=(...args)=>fetch(...args),now=()=>performance.now()}={}){
-  Object.assign(this,{context,preferences,active,onVoice,onDuck,speech,Utterance,fetcher,now});
+ constructor({context,preferences,active,onVoice=()=>{},onDuck=()=>{},speech=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,fetcher=(...args)=>fetch(...args),now=()=>performance.now(),random=voiceRandom}={}){
+  Object.assign(this,{context,preferences,active,onVoice,onDuck,speech,Utterance,fetcher,now,random});
+  this.lastTakes=new Map();this.asideGap=0;this.nextSample=createOfficerVoiceSampler();
   this.library={};this.buffers=new Map();this.cooldowns=new Map();this.current=null;this.epoch=0;this.lastStart=-Infinity;this.destroyed=false;this.lastUnavailable=false;this.warmed=new Set();this.warmTask=null;this.warmAbort=null;
  }
  setLibrary(raw){this.stop();this.warmAbort?.abort();this.warmTask=null;this.warmed.clear();this.library=sanitizeVoiceCatalog(raw);this.buffers.clear();}
@@ -49,21 +54,46 @@ export class OfficerVoicePlayer{
   this.onDuck(false);this.onVoice(null);
  }
  finish(epoch){if(epoch===this.epoch)this.stop();}
+ previewSample(){return this.play(this.nextSample(this.random),{preview:true});}
+ chooseTake(line,now){
+  const {regular,rare}=officerVoiceOptions(line);
+  const group=regular.map(t=>t.id).sort().join('|');
+  const previous=this.lastTakes.get(group);
+  const available=take=>this.library[take.id]?.text===take.text;
+  const ready=take=>now-(this.cooldowns.get('line:'+take.id)??-Infinity)>=16000;
+  const recorded=regular.filter(available);
+  // A missing alternative must never send an otherwise recorded line to TTS.
+  const choices=(recorded.length?recorded:regular.slice(0,1)).filter(ready);
+  if(!choices.length)return null;
+  const bonus=rare.filter(t=>t.id!==previous&&available(t)&&ready(t));
+  const aside=this.asideGap===0&&bonus.length>0&&this.random()<.12;
+  const pool=aside?bonus:choices.length>1?choices.filter(t=>t.id!==previous):choices;
+  const take=pool.length===1?pool[0]:pool[Math.floor(this.random()*pool.length)];
+  return {line:{...line,...take},cueId:line.id,group,aside};
+ }
  start(line,epoch){
   if(epoch!==this.epoch||!this.allowed()||this.now()-this.current.requestedAt>1800)return false;
-  const now=this.now();if(!this.current.preview){this.lastStart=now;this.cooldowns.set(line.officerId,now);this.cooldowns.set('line:'+line.id,now);}
+  const now=this.now();if(!this.current.preview){
+   this.lastStart=now;this.cooldowns.set(line.officerId,now);this.cooldowns.set('line:'+line.id,now);
+   this.cooldowns.set('cue:'+this.current.cueId,now);
+   this.lastTakes.set(this.current.group,line.id);
+   this.asideGap=this.current.aside?3:Math.max(0,this.asideGap-1);
+  }
   if(this.cooldowns.size>256)for(const [key,time]of this.cooldowns)if(now-time>30000)this.cooldowns.delete(key);
   this.lastUnavailable=false;this.onDuck(true);this.onVoice(line);return true;
  }
  async play(line,{preview=false}={}){
   if(!line||!this.allowed())return false;
   const now=this.now(),priority=line.priority||5;
+  let selection;
   if(!preview){
-   if(now-(this.cooldowns.get('line:'+line.id)??-Infinity)<16000)return false;
+   if(now-(this.cooldowns.get('cue:'+line.id)??-Infinity)<16000)return false;
    if(!line.terminal&&priority<8&&(now-this.lastStart<3500||now-(this.cooldowns.get(line.officerId)??-Infinity)<8000))return false;
    if(this.current&&priority<=(this.current.line.priority||5)&&!line.terminal)return false;
+   selection=this.chooseTake(line,now);if(!selection)return false;
+   line=selection.line;
   }
-  this.stop();const epoch=this.epoch,ctx=this.context(),abort=new AbortController();this.current={line,abort,preview,requestedAt:now};
+  this.stop();const epoch=this.epoch,ctx=this.context(),abort=new AbortController();this.current={...selection,line,abort,preview,requestedAt:now};
   const entry=this.library[line.id];
   if(entry?.text===line.text&&ctx){
    let buffer=this.buffers.get(line.id),timeout;

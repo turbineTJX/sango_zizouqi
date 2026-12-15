@@ -1563,7 +1563,7 @@ async function act(action, el) {
  if(action==='audio-toggle'){audio.setPreferences({muted:!audio.preferences.muted});if(!audio.preferences.muted)void audio.unlock().then(ok=>{if(ok)audio.play('confirm');});return;}
  if(action==='audio-voice-preview'){
   if(audio.preferences.muted||!audio.preferences.voice){toast('请先开启声音并调高武将语音音量','error');return;}
-  void audio.unlock().then(async ok=>{if(!ok)return toast('声音暂不可用','error');const played=await audio.playOfficer({...officerVoiceLine(OFFICER_BY_ID.cao,'start',{signature:true}),priority:10},{preview:true});if(!played)toast('中文语音暂不可用，请检查语音素材或设备中文语音设置','error');});return;
+  void audio.unlock().then(async ok=>{if(!ok)return toast('声音暂不可用','error');const played=await audio.officerVoice.previewSample();if(!played)toast('中文语音暂不可用，请检查语音素材或设备中文语音设置','error');});return;
  }
  if(action==='audio-preview'){if(audio.preferences.muted){toast('请先开启声音','error');return;}if(!audio.preferences.sfx){toast('请先调高操作音效音量','error');return;}void audio.unlock().then(ok=>{if(ok)audio.play('order',{priority:7});else toast('声音暂不可用，请检查浏览器声音设置','error');});return;}
  if(action==='assignment-picker-open'){openAssignmentPicker(el.dataset.kind,el.dataset.direction);return;}

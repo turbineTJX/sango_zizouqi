@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "476b8e393e546fc7bdb0ab4697a63e4e446d24aec90c09a36d27731e3bc448ed",
+  "revision": "dcd50fdbdfccc050599d492c4f744579bda56cfddf80009226f440df815df542",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -557,7 +557,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/task-ledger.mjs": "fbc158c6f084f6adb94a54c6b307acfeaf97f9bf4a97637ae75ee4a00797d161",
     "ai-turn.mjs": "f0fd94e188db0606dd19d81287b69633a7daefaf77dc077f8f7081f6e3647633",
     "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-    "app.js": "b364721b8724df9743b81d59763e64aa179e4a03db84bd9164c3387ec629797b",
+    "app.js": "5ef1b51d389a53995ba4efc7d6c9bb128b4ea10bc2f02e263325ddf8f281501d",
     "aptitude-display.mjs": "70ce9cb7b3fec5646f193394cb179ecf4fad47910a00e152bc77e58e854d6d9c",
     "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
     "army-appointments-view.mjs": "c644b53239edb860be200d93d131da9149ce346712c17de4ac5f885a3b03350a",
@@ -846,8 +846,8 @@ self.SANGO_SOURCE_OFFLINE = {
     "officer-salaries.mjs": "2c76b5ef6f1120956f60926cd8357e53e464f5c841a17af11329fabe504705cb",
     "officer-traits.mjs": "42409832b27abdf536face60dd0708d2e2718e35deba44aa9fe512e717c72c0f",
     "officer-voice-events.mjs": "3638575f75cabe48416b82cf056c8e3edd3c723a367630c5b99aa2f7650dd952",
-    "officer-voice-lines.mjs": "64725f8cddf28d6e36f3bb7b32a9d0cef7d76297c69393e8c62c9c157bf39078",
-    "officer-voice-player.mjs": "331e32ec7769bfe3eb24c9dac2a5f8af24dbe6cfc2677ae9bd8344b91474f32c",
+    "officer-voice-lines.mjs": "35dd2a06fe23537730089a4c003268f88158f0af2396ecc1756f19ce3b0e524d",
+    "officer-voice-player.mjs": "9ae2ca592261342f696b93051aa1bb4196dd0d5934320a04270415a98ec2e57b",
     "opening-scout-lesson.mjs": "2990caec322e25488ada80fd6003ca2ceb194ae2afd6d8861aced86fa876dbcd",
     "page-guide-targets.mjs": "dc79f6eec82ba6a58cb60dbf6eac8d4b86bea51b83ac2eba77a3d0f6021caf56",
     "page-guide-view.mjs": "a2e5f03d3413bbd109690c21d3f2b3cc7db39fb4bc759a8534d24f6c267b85bc",
