@@ -7,7 +7,7 @@ import {mkdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {newCampaign,serializeCampaign,validateCampaign} from '../tests/helpers/auto-domestic-campaign.mjs';
 import {lordCity,diplomaticOfficerCandidates} from '../diplomacy.mjs';
-import {proposeDiplomatic,untilDiplomatic} from '../tests/helpers/diplomacy-campaign.mjs';
+import {proposeDiplomatic,untilDiplomatic,prepareGrainBuyer} from '../tests/helpers/diplomacy-campaign.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
 import {servingPeople} from '../talent-core.mjs';
 import {fundCities} from '../tests/resource-fixtures.mjs';
@@ -28,6 +28,7 @@ try{
  const page=await seeded(planning);await page.locator('[data-action="faction-diplomacy"]').click();await page.locator('.diplomacy-panel').waitFor();assert.equal(await page.locator('.diplomatic-direction').count(),3);
  if(!process.argv.includes('--relations-only')){
   const visitors=newCampaign(281,'coalition-190','cao');
+  for(const f of ['force-18','force-19'])prepareGrainBuyer(visitors,f);
   const gifts=()=>visitors.campaign.diplomacy.proposals.filter(q=>q.status==='pending'&&q.factions[1]==='cao'&&q.clauses[0].gift);
   untilDiplomatic(visitors,()=>gifts().length>=2&&visitors.campaign.phase==='executing',10);
   const mid=await seeded(visitors,{width:844,height:390});
@@ -80,7 +81,14 @@ try{
   const cession=newCampaign(281,'guandu-200');fundCities(cession,9000);
   const {p:land}=proposeDiplomatic(cession,{goal:'peace',relation:0,clauses:[{kind:'city',from:'cao',to:'sunce',cityId:'atlas-zhongli'},{kind:'peace',from:'cao',to:'sunce',duration:30,after:[1]},{kind:'nonaggression',from:'cao',to:'sunce',duration:30,after:[1]},{kind:'nonaggression',from:'sunce',to:'cao',duration:30,after:[1]}]});untilDiplomatic(cession,()=>land.status==='pending'&&cession.campaign.phase==='planning');
   const landPage=await seeded(cession);await landPage.locator('[data-action="faction-diplomacy"]').click();const landCard=landPage.locator(`[data-diplomatic-proposal="${land.id}"]`);
-  assert.match(await landCard.locator('header').innerText(),/割地停战/);assert.match(await landCard.locator('.diplomatic-offer-summary').innerText(),/移交城池[\s\S]*前置交付后生效/);assert.equal(await landCard.locator('[data-action="diplomacy-approve"]').isEnabled(),true);
+  assert.match(await landCard.locator('header').innerText(),/割地停战/);
+  const terms=landCard.locator('.diplomatic-offer-summary [data-list-detail]').first();
+  await terms.click();
+  const clauses=landPage.locator('dialog.list-detail');
+  assert.equal(await clauses.locator('h2').innerText(),'我方给予');
+  assert.match(await clauses.innerText(),/移交城池[\s\S]*前置交付后生效/);
+  await clauses.getByRole('button',{name:'返回'}).click();
+  assert.equal(await landCard.locator('[data-action="diplomacy-approve"]').isEnabled(),true);
   const stored=await landPage.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
   await landCard.locator('.diplomatic-clause-details>summary').click();assert.equal(await landCard.locator('.diplomatic-settlement-site').count(),2);await landCard.scrollIntoViewIfNeeded();await landPage.screenshot({path:out+'/cession-desktop.png'});
   await landPage.setViewportSize({width:390,height:844});assert.ok(await landPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await landCard.scrollIntoViewIfNeeded();await landPage.screenshot({path:out+'/cession-mobile.png'});

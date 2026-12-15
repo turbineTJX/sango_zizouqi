@@ -1,0 +1,131 @@
+import {isAIControlled} from '../player-faction.mjs';
+import {dismissDiplomat,diplomaticResources,relationAfterGift} from '../diplomacy.mjs';
+import {diplomaticRelation,diplomaticActionUnlocked} from '../diplomatic-access.mjs';
+import {factionsHostile} from '../diplomacy-relations.mjs';
+import {intelligenceWorld,cityIntelligence} from '../strategic-vision.mjs';
+import {cityRoads,mapNode} from '../road-network.mjs';
+import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
+import {cityFoodReserve} from '../domestic.mjs';
+import {cityBudget} from '../city-budget.mjs';
+import {DIPLOMACY_RULES as R,DIPLOMACY_RELATION_ACTIONS as ACTIONS,DIPLOMACY_WORK as WORK,DIPLOMACY_RELATION_TIERS as TIERS} from '../data/design/diplomacy-rules.mjs';
+
+function attackTargets(s,faction,view,strategy){
+ const goal=strategy?.goal;
+ const attacking=new Set(offensivePlans(s).filter(p=>p.faction===faction).map(p=>mapNode(view,p.target)?.owner));
+ if(goal?.kind==='capture'&&!['cancelled','complete'].includes(goal.status))attacking.add(goal.targetFaction);
+ for(const [f,n] of Object.entries(strategy?.neighbors||{}))if(n.mode==='attack')attacking.add(f);
+ attacking.delete(undefined);attacking.delete(null);attacking.delete('neutral');
+ return attacking;
+}
+
+// The campaign selects operations before rulers review pending terms.
+// Only a sender can recall its own envoy, and a signed contract remains binding.
+export function recallConflictingGifts(s,faction){
+ if(!isAIControlled(s,faction))return;
+ const d=s.campaign.diplomacy;
+ const gifts=d.proposals.filter(p=>p.factions[0]===faction&&p.goal==='friendship'&&
+  ['outbound','negotiating','pending','approved'].includes(p.status));
+ if(!gifts.length)return;
+ const targets=attackTargets(s,faction,intelligenceWorld(s,faction),s.campaign.ai.factions[faction].strategy);
+ for(const p of gifts){
+  if(targets.has(p.factions[1])&&d.assignments.some(a=>a.projectId===p.id&&a.officerId===p.officerId&&!a.dismissed))
+   dismissDiplomat(s,p.officerId,{faction,scheduled:true});
+ }
+}
+
+// One read-only assessment per ranking pass. An enemy on another front must
+// not make a truce with the nearest unrelated ruler look valuable.
+export function diplomaticPriorities(s,faction){
+ const view=intelligenceWorld(s,faction),d=s.campaign.diplomacy;
+ const strategy=s.campaign.ai?.factions[faction]?.strategy,goal=strategy?.goal;
+ const attacking=attackTargets(s,faction,view,strategy);
+ const cities=new Set(view.cities.filter(c=>c.owner===faction).map(c=>c.id));
+ const area=new Set(cities);
+ for(const [a,b] of [...view.roads,...cityRoads(view)]){
+  if(cities.has(a))area.add(b);
+  if(cities.has(b))area.add(a);
+ }
+ const pressure=new Map();
+ for(const army of view.armies){
+  if(army.disbanded||!factionsHostile(s,faction,army.faction)||!area.has(army.location)&&!area.has(army.travel?.to))continue;
+  const troops=army.units.reduce((n,u)=>n+u.troops,0);
+  if(troops)pressure.set(army.faction,(pressure.get(army.faction)||0)+troops);
+ }
+ const totalPressure=[...pressure.values()].reduce((n,v)=>n+v,0);
+ const {city,gold,manpower}=diplomaticResources(s,faction);
+ if(!city)return ()=>null;
+ const budget=cityBudget(s,city,{includeWork:false});
+ const needGrain=city.grain<Math.max(R.grainReserve,cityFoodReserve(s,city,30))+plannedGrain(s,city.id);
+ const needGold=gold<R.goldReserve*2||budget.shortages.gold>0;
+ const needMen=manpower<1500&&(attacking.size>0||totalPressure>0);
+ const pending=d.proposals.filter(p=>p.factions.includes(faction)&&['outbound','negotiating','pending','approved'].includes(p.status));
+ const preparing=pending.some(p=>p.factions[0]===faction&&p.goal==='friendship');
+ const buying=pending.some(p=>p.clauses.some(c=>c.kind==='grain'&&c.to===faction));
+ const trading=new Set(d.contracts.filter(p=>p.status==='signed'&&p.factions.includes(faction)&&
+  p.clauses.some(c=>c.kind==='trade'&&c.status==='active'&&(c.used||0)<c.quota)).map(p=>p.factions.find(f=>f!==faction)));
+ const credit=other=>d.credit[other]??100;
+
+ function openingGift(other,targetCity){
+  // Gifts are investments in a specific locked action. Estimate the whole
+  // series, including contact costs, before starting even its first leg.
+  if(preparing||needGold||pressure.has(other)||credit(other)<75)return null;
+  const foreign=cityIntelligence(s,targetCity,faction).data;
+  const hostile=factionsHostile(s,faction,other);
+  const sharedThreat=[...pressure.keys()].some(enemy=>enemy!==other&&factionsHostile(s,other,enemy));
+  let objective,reason,cost;
+  if(needGrain&&!buying&&!trading.has(other)&&(!foreign||foreign.grain>=R.grainReserve+500)){
+   objective='buyGrain';reason='为君主城购粮争取交易资格';cost=Math.ceil(R.grainBatch*R.grainPrice*TIERS[0].multiplier);
+  }else if(needMen&&(!foreign||foreign.manpower>=R.manpowerReserve+1000)){
+   objective='manpower';reason='为前线补充预备兵争取交易资格';cost=Math.ceil(1000*R.manpowerPrice*TIERS[0].multiplier);
+  }else if(sharedThreat&&!hostile&&foreign?.units.some(u=>u.troops>0)){
+   objective='aid';reason='争取共同抗敌的援军';cost=500;
+  }else return null;
+  if(diplomaticActionUnlocked(s,faction,other,objective))return null;
+  const relation=diplomaticRelation(s,faction,other);
+  let steps=0;
+  for(let value=relation;value<ACTIONS[objective].minimum&&steps<=4;value=relationAfterGift(value))steps++;
+  if(gold<cost+steps*(R.gift+WORK.resource.fee)||budget.beforeHarvest.gold<cost+R.gift)return null;
+  // A multi-visit opening is too slow for a current emergency. Prefer an
+  // established partner over starting several independent gift chains.
+  if(steps>4||objective==='aid'&&steps>1||hostile&&steps>1&&!foreign)return null;
+  return {priority:34-steps*2+(hostile?0:5)+(foreign?2:0),reason};
+ }
+
+ return candidate=>{
+  const {goal:kind,other,clauses,targetCity}=candidate;
+  const danger=pressure.get(other)||0;
+  const motive=(priority,reason)=>({priority,reason});
+  const sideFront=attacking.size>0&&!attacking.has(other);
+  if(kind==='prisoners')return motive(75,'赎回或交换本方被俘武将');
+  if(kind==='withdraw'||kind==='terminate')return candidate;
+  if(attacking.has(other))return null;
+  if(kind==='peace'){
+   if(!danger&&!(goal?.kind==='peace'&&goal.targetFaction===other))return null;
+   return motive(55+Math.round(25*danger/Math.max(1,totalPressure)),sideFront?'停战以集中兵力主攻':'缓解来袭方向的守城压力');
+  }
+  if(danger)return null;
+  if(kind==='friendship')return openingGift(other,targetCity);
+  if(kind==='buyGrain')return !buying&&needGrain?motive(55+Math.min(25,candidate.priority-30),'补足君主城和出征部队口粮'):null;
+  if(kind==='sellGrain')return !needGrain&&(needGold||candidate.priority>30)?motive(needGold?55:38,needGold?'出售余粮补足军费':'向缺粮方出售余粮换取军费'):null;
+  if(kind==='funding')return needGold?motive(50,'借款弥补君主城资金缺口'):null;
+  if(kind==='manpower')return needMen?motive(52,'补充作战所需的预备兵'):null;
+  if(kind==='aid'||kind==='alliance'){
+   const deploy=clauses.find(c=>c.kind==='deploy');
+   if(!deploy||!pressure.has(deploy.enemy))return null;
+   return motive(deploy.task==='defend'?85:62,deploy.task==='defend'?'请援军协防受威胁城市':'联合出兵牵制来袭势力');
+  }
+  if(kind==='trade'||kind==='renew'){
+   const market=clauses.some(c=>c.kind==='trade');
+   if(market){
+    const foreign=cityIntelligence(s,targetCity,faction).data;
+    const used=d.contracts.some(p=>p.factions.includes(faction)&&p.factions.includes(other)&&p.clauses.some(c=>c.kind==='trade'&&c.used>0));
+    if(needGrain||used||foreign&&foreign.grain<R.grainReserve)return motive(45,'维持有实际粮食需求的通商渠道');
+   }
+   if(kind==='renew'&&clauses.some(c=>['nonaggression','alliance','peace'].includes(c.kind))&&
+     (sideFront||totalPressure||goal?.kind==='recover'))return motive(55,'续约稳住侧翼，避免增加战线');
+   return null;
+  }
+  if(kind==='intelligence')return totalPressure||attacking.size?motive(32,'为当前战线交换近期战报'):null;
+  return kind==='border'?candidate:null;
+ };
+}

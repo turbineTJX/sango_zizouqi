@@ -7,6 +7,7 @@ import {
 } from '../diplomacy.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
 import {fundCities} from './resource-fixtures.mjs';
+import {prepareGrainBuyer} from './helpers/diplomacy-campaign.mjs';
 
 for(const [cityReserve,diplomaticReserve] of [[1500,1000],[1000,1500]]){
  test(`envoy planning and player departure both use the paying city's reserve (${cityReserve}/${diplomaticReserve})`,()=>{
@@ -47,6 +48,7 @@ test('an incumbent cannot borrow a colleague’s fee discount to change jobs',()
  const faction='force-2',incumbent='person-99',discounted='person-123';
  const s=newCampaign(281,'warlords-194','cao',{allAI:true}),d=s.campaign.diplomacy;
  fundCities(s,9000);
+ prepareGrainBuyer(s,faction);
  for(const policy of Object.values(d.policies))policy.feeBudget=0;
  const policy=d.policies[faction];
  Object.assign(policy,{feeTurn:0,feeBudget:600,fees:550});

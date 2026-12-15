@@ -999,7 +999,17 @@ export function advanceCampaignStep(s){
   if(boundary){c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬开始。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
   return {dayEnded:true,planning:boundary&&!s.campaign.allAI,finished:s.finished};
 }
-export function advanceCampaignDay(s){const day=s.campaign.day;for(let i=0;i<CAMPAIGN.stepsPerDay+1&&s.campaign.day===day;i++){const result=advanceCampaignStep(s);if(result.paused||result.encounter||result.deployment||result.reinforcement)return result;}return {dayEnded:true};}
+export function advanceCampaignDay(s){
+ // A resumed simulation can share a process with another campaign or the editor.
+ return withOfficerLibrary(s.officerLibrary,()=>{
+  const day=s.campaign.day;
+  for(let i=0;i<CAMPAIGN.stepsPerDay+1&&s.campaign.day===day;i++){
+   const result=advanceCampaignStep(s);
+   if(result.paused||result.encounter||result.deployment||result.reinforcement)return result;
+  }
+  return {dayEnded:true};
+ });
+}
 export function serializeCampaign(s){return JSON.stringify({...s,battle:null});}
 
 export function validateCampaign(value){

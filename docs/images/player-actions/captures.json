@@ -608,8 +608,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:34:44.439Z",
-    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
+    "capturedAt": "2026-12-15T05:20:19.137Z",
+    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
   },
   "diplomacy-terms": {
     "title": "完整条款与实际履约条件",
@@ -620,8 +620,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:34:45.003Z",
-    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
+    "capturedAt": "2026-12-15T05:20:19.667Z",
+    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
   },
   "diplomacy-approved": {
     "title": "实际批准后签署与履约",
@@ -632,8 +632,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:35:06.335Z",
-    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
+    "capturedAt": "2026-12-15T05:20:29.279Z",
+    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
   },
   "treasures": {
     "title": "势力国库与已授予宝物",
@@ -3176,8 +3176,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:34:49.458Z",
-    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
+    "capturedAt": "2026-12-15T05:20:22.190Z",
+    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
   },
   "map-running": {
     "title": "推进时只能观看和暂停",
@@ -3291,13 +3291,13 @@
     "title": "旬初答复对方来使",
     "file": "images/player-actions/diplomacy-visitors.webp",
     "group": "diplomacyReplies",
-    "sample": "群雄讨董剧本未委任我方使臣，其他势力主动赠礼",
+    "sample": "群雄讨董，两家缺粮势力与我方和平，主动赠礼争取购粮资格，我方未委任使臣",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:34:32.163Z",
-    "sourceHash": "2d1d6889c95b9375b2deffe9b0de339a93642ab440e649689f95b0a7fe2a91cc"
+    "capturedAt": "2026-12-15T05:20:13.659Z",
+    "sourceHash": "3683a2fffa9e1feb4c3436224e41b6ec0d22e6d23d68be6c7fa0bc33acd8053a"
   },
   "scout-legs": {
     "title": "逐段核对侦察路线",

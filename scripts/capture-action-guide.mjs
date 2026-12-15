@@ -26,7 +26,7 @@ import {busyFixture} from '../tests/helpers/domestic-orders.mjs';
 import {siegeMobilizationFixture} from '../tests/helpers/siege-mobilization.mjs';
 import {treasureRecord,treasureOfficerRows} from '../treasures.mjs';
 import {lordCity,diplomaticOfficerCandidates,assignDiplomat} from '../diplomacy.mjs';
-import {proposeDiplomatic,untilDiplomatic} from '../tests/helpers/diplomacy-campaign.mjs';
+import {proposeDiplomatic,untilDiplomatic,prepareGrainBuyer} from '../tests/helpers/diplomacy-campaign.mjs';
 import {fundCities} from '../tests/resource-fixtures.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {generateBattle} from '../battle-generator.mjs';
@@ -913,9 +913,10 @@ const groups={
  },
  async diplomacyReplies(){
   const visitors=newCampaign(281,'coalition-190','cao');
+  for(const f of ['force-18','force-19'])prepareGrainBuyer(visitors,f);
   const gift=()=>visitors.campaign.diplomacy.proposals.find(p=>p.factions[1]==='cao'&&p.status==='pending'&&p.clauses[0].gift);
   untilDiplomatic(visitors,()=>!!gift(),10);
-  await reviewProposal(visitors,gift(),'群雄讨董剧本未委任我方使臣，其他势力主动赠礼');
+  await reviewProposal(visitors,gift(),'群雄讨董，两家缺粮势力与我方和平，主动赠礼争取购粮资格，我方未委任使臣');
   await shot('diplomacy-visitors','旬初答复对方来使');
   const pending=newCampaign(281,'guandu-200');fundCities(pending,9000);lordCity(pending,'cao').grain=2000;pending.grain=Math.floor(pending.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));const {p}=proposeDiplomatic(pending,{goal:'buyGrain',direction:'commerce',other:'force-7'});untilDiplomatic(pending,()=>p.status==='pending');await reviewProposal(pending,p,'为演示购粮补足金钱并调低存粮，实际谈判至旬初待批准');await shot('diplomacy-proposal','双方给予内容与批准交涉否决');await page.locator(`[data-diplomatic-proposal="${p.id}"] .diplomatic-clause-details summary`).click();await shot('diplomacy-terms','完整条款与实际履约条件');await page.locator('[data-diplomatic-proposal="'+p.id+'"] [data-action="diplomacy-approve"]').click();const signed=await save(),final=signed.campaign.diplomacy.proposals.find(q=>q.id===p.id);assert.equal(final.approvals.cao.version,final.version);
   await shot('diplomacy-waiting','我方已批准，等对方答复时可继续交涉或否决','[data-diplomatic-proposal="'+p.id+'"] .diplomatic-decisions');

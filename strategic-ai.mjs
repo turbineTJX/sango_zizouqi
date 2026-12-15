@@ -2,6 +2,7 @@ import {runCoordinatedAction,runDecisionModule,recordFactionMethod} from './ai-p
 import {occupationPayoff} from './ai-policy/campaign-payoff.mjs';
 import {scoreCapturePurpose,purposeReason} from './ai-policy/action-purpose.mjs';
 import {jointFormations} from './ai-policy/army-formations.mjs';
+import {recallConflictingGifts} from './ai-policy/diplomatic-purpose.mjs';
 import {reconcileDiplomaticOrigins} from './ai-policy/diplomatic-handoff.mjs';
 import {operationObservationContext,rememberOperationObservation} from './ai-policy/operation-observation.mjs';
 import {queuedSupplyCompatible} from './ai-policy/queued-supply.mjs';
@@ -1477,6 +1478,7 @@ function policy_planStrategicAI(s){
   });
   for(const p of activePlans(s).filter(p=>p.faction===faction))progressPlan(s,p);
   for(const p of ai.plans.filter(p=>p.faction===faction))updateCaptureTasks(s,p,{waitingForScout:waitingForStrategicScout,homeFood});
+  recallConflictingGifts(s,faction);
   const goal=policy.strategy.goal,p=ai.plans.find(p=>p.id===goal?.planId);
   if(goal?.kind==='capture'&&p){goal.status=p.phase==='complete'?'complete':p.phase==='cancelled'?'cancelled':'running';goal.reason=p.reason;goal.military=structuredClone(p.military);goal.requirements=['complete','cancelled'].includes(goal.status)?[]:structuredClone(p.requirements);}
  }

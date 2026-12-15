@@ -6,7 +6,9 @@ import {cityNeedsAgriculture,cityNeedsCommerce} from '../economy.mjs';
 import {plannedOfficer} from '../strategic-intent.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
 import {domesticStaffing,domesticAssignmentError} from '../domestic-staffing.mjs';
-import {assignDomestic,assignmentFor,setDomesticPriority,domesticWorkBudget} from '../domestic.mjs';
+import {assignDomestic,assignmentFor,dismissDomestic,setDomesticPriority,domesticWorkBudget} from '../domestic.mjs';
+import {diplomaticOfficerCandidates} from '../diplomacy.mjs';
+import {necessaryEnvoyDefender} from './envoy-city-defense.mjs';
 import {appointGovernor} from '../strategic-campaign.mjs';
 import {DIRECTIONS} from '../domestic-designs.mjs';
 import {isAIControlled} from '../player-faction.mjs';
@@ -20,6 +22,37 @@ import {technologyStaffTarget,technologyResearchStaff} from '../technology-resea
 import {firstDomesticMatch,orderedDomesticRules} from './rule-match.mjs';
 import {preparePersonnelRetention} from './personnel-retention.mjs';
 
+// Cargo is dispatched by the shared contract settlement after domestic
+// appointments. Keep real residents available until it chooses its carriers.
+function cargoNeeds(s){
+ const d=s.campaign.diplomacy,needs=new Map();
+ for(const p of [...d.proposals,...d.contracts]){
+  if(!['approved','signed'].includes(p.status)||p.failure)continue;
+  for(const clause of p.clauses){
+   if(!['grain','manpower'].includes(clause.kind)||clause.carrierId||!isAIControlled(s,clause.from))continue;
+   if(p.status==='signed'&&clause.status!=='waiting')continue;
+   const id=p.sites[clause.from];
+   if(!s.cities.some(c=>c.id===id&&c.owner===clause.from))continue;
+   needs.set(id,(needs.get(id)||0)+1);
+  }
+ }
+ return needs;
+}
+
+function freeCarriers(s,c,count){
+ const reserved=new Set(),defenses=new Map();
+ if(!count)return reserved;
+ const eligible=diplomaticOfficerCandidates(s,c.owner,'commerce').filter(o=>o.location===c.id&&
+  !o.work?.action&&!o.work?.proposal&&!diplomaticAssignment(s,o.unit.id)&&!necessaryEnvoyDefender(s,c,o.unit.id,defenses));
+ // Prefer unassigned officers, then idle posts. Never interrupt paid work.
+ for(const {unit,work} of eligible.sort((a,b)=>Number(!!a.work)-Number(!!b.work)||a.score-b.score)){
+  if(work&&dismissDomestic(s,unit.id,{scheduled:true,faction:c.owner}))continue;
+  reserved.add(unit.id);
+  if(reserved.size===count)break;
+ }
+ return reserved;
+}
+
 function policy_prepareEnemyDomestic(s){
  if(!isAITurnStart(s))return;
  if(!s.campaign.scenarioId)return;
@@ -27,6 +60,7 @@ function policy_prepareEnemyDomestic(s){
   const cities=s.cities.filter(c=>c.owner===faction),first=withCitySupplyQueries(s,()=>[cities.some(c=>cityNeedsAgriculture(s,c))?'agriculture':null,cities.some(c=>cityNeedsCommerce(s,c))?'commerce':null].filter(Boolean));
   setDomesticPriority(s,[...first,...Object.keys(DIRECTIONS).filter(d=>!first.includes(d))],{faction,scheduled:true});
  }
+ const cargo=cargoNeeds(s);
  for(const c of s.cities.filter(c=>isAIControlled(s,c.owner))){
   if(s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===c.id))continue;
   preparePersonnelRetention(s,c);
@@ -52,7 +86,9 @@ function policy_prepareEnemyDomestic(s){
     }
    }
   }
+  const carriers=freeCarriers(s,c,cargo.get(c.id));
   const assigned=new Set(s.campaign.domestic.assignments.map(a=>a.officerId));
+  for(const id of carriers)assigned.add(id);
   let units=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.scouting&&!assigned.has(u.id)&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!u.mission&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)));
   const rationed=rearOptionalHiring(s,c);
   const directions=Object.keys(DIRECTIONS).filter(direction=>(!rationed||['agriculture','commerce','martial','technology'].includes(direction))&&!s.campaign.domestic.assignments.some(a=>a.cityId===c.id&&a.direction===direction));

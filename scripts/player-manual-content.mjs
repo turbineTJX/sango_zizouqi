@@ -57,7 +57,7 @@ const mapping=`
 设置外交底线|diplomacy-budget
 委任使臣|diplomacy-cities diplomacy-officers diplomacy-appoint|外交 → 委任使臣 → 对应方向 → 城市表 → 本城武将表 → 委任|表中比较对应能力、任职、事务与特性；有内政冲突时选择立即或完成后执行。
 解除使臣或取消待任|diplomat-assigned|外交 → 展开委任使臣并召回使臣，或在返城后安排中取消安排
-批准外交方案|diplomacy-visitors diplomacy-proposal diplomacy-terms diplomacy-approved|旬初点外交 → 待你答复，或从战略奏报点核阅方案 → 核对双方给予及期限 → 按需展开条款与进度 → 批准|对方派使来访时，无需委任我方使臣即可答复。“收支地点”只说明双方收付款来源；列出“移交城池”才代表交城。普通换城须双方各有至少两座主城，按城池价值、地理得失与补偿议价，交情只影响报价倍率，战时也可办理；减少战线可提出单方割地停战，交城后才生效停战。都城及最后原有主城不能交出。
+批准外交方案|diplomacy-visitors diplomacy-proposal diplomacy-terms diplomacy-approved|旬初点外交 → 待你答复，或从战略奏报点核阅方案 → 核对双方给予及期限，多项时点数量逐条查看 → 按需展开条款与进度 → 批准|对方派使来访时，无需委任我方使臣即可答复。对方可能为购粮、补兵或求援先来赠礼。收礼只改善交情，后续提议仍须另行答复。“收支地点”只说明双方收付款来源；列出“移交城池”才代表交城。普通换城须双方各有至少两座主城，按城池价值、地理得失与补偿议价，交情只影响报价倍率，战时也可办理；减少战线可提出单方割地停战，交城后才生效停战。都城及最后原有主城不能交出。
 交涉或否决方案|diplomacy-visitors diplomacy-proposal diplomacy-waiting|旬初点外交 → 待你答复 → 交涉或否决|旬内暂停后可点“提议”查看条款和答复日期。等对方答复时，展开“条款与进度”仍可交涉或否决。交涉会撤回原批准，否决会结束本次接洽。
 查看履约|diplomacy-approved diplomacy-terms
 释放本方所俘人员|prisoner release-confirm release-result

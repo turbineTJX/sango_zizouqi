@@ -1,5 +1,9 @@
 import {diplomaticProposalLabel} from '../diplomatic-labels.mjs';
 import {fundCities} from './resource-fixtures.mjs';
+import {observeFixtureCity} from './helpers/observed-city.mjs';
+import {prepareGrainBuyer} from './helpers/diplomacy-campaign.mjs';
+import {servingPeople} from '../talent-core.mjs';
+import {assignmentFor} from '../domestic.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,chooseEncounter,validateCampaign,serializeCampaign,launchExpedition} from './helpers/auto-domestic-campaign.mjs';
@@ -89,7 +93,13 @@ test('player and AI approval use the same final proposal, version and lawful pre
 });
 test('approved trade escrows real assets then unloads at the confirmed ruler city exactly once',()=>{
  const s=fresh(),o=appoint(s);waitFor(s,()=>s.campaign.phase==='planning'&&s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.officerId===o.unit.id));const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===o.unit.id),gold=p.clauses.find(c=>c.kind==='gold'),grain=p.clauses.find(c=>c.kind==='grain');assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.match(approveDiplomaticProposal(s,p.id,p.version),/本方已批准/);
- waitFor(s,()=>s.campaign.diplomacy.contracts.some(c=>c.id===p.id));assert.equal(p.status,'signed');assert.equal(p.escrow.find(e=>e.kind==='gold').amount,gold.amount);assert.equal(gold.delivered,0);assert.equal(p.sites.cao,lordCity(s,'cao').id);waitFor(s,()=>grain.status==='done',130);assert.equal(grain.delivered,grain.amount);assert.equal(gold.delivered,gold.amount);assert.equal(p.escrow.find(e=>e.kind==='gold').amount,0);const count=s.campaign.activity.nodes.filter(n=>n.sourceId.includes(`diplomacy:${p.id}:delivery:cao`)&&n.result.clauseId===grain.id).length;
+ const available=new Set([...servingPeople(s).values()].filter(o=>o.faction===grain.from&&!assignmentFor(s,o.unit.id)?.action).map(o=>o.unit.id));
+ waitFor(s,()=>s.campaign.diplomacy.contracts.some(c=>c.id===p.id));assert.equal(p.status,'signed');assert.equal(p.escrow.find(e=>e.kind==='gold').amount,gold.amount);assert.equal(gold.delivered,0);assert.equal(p.sites.cao,lordCity(s,'cao').id);
+ assert.ok(available.has(grain.carrierId),'reserve an actual seller escort without cancelling work in progress');
+ assert.equal(servingPeople(s).get(grain.carrierId).unit.mission.projectId,p.id);
+ assert.ok(!assignmentFor(s,grain.carrierId));
+ assert.equal(grain.delivered,0);
+ waitFor(s,()=>grain.status==='done',130);assert.equal(grain.delivered,grain.amount);assert.equal(gold.delivered,gold.amount);assert.equal(p.escrow.find(e=>e.kind==='gold').amount,0);const count=s.campaign.activity.nodes.filter(n=>n.sourceId.includes(`diplomacy:${p.id}:delivery:cao`)&&n.result.clauseId===grain.id).length;
  const meritNodes=()=>s.campaign.activity.nodes.filter(n=>n.officerId===o.unit.id&&[`merit:diplomacy-effective:${p.id}:${o.unit.id}`,`merit:diplomacy-fulfilled:${p.id}:${o.unit.id}`].includes(n.sourceId));
  assert.deepEqual(meritNodes().map(n=>n.result.growth.gained),[30,60]);
  nextDay(s);assert.equal(s.campaign.activity.nodes.filter(n=>n.sourceId.includes(`diplomacy:${p.id}:delivery:cao`)&&n.result.clauseId===grain.id).length,count);assert.equal(meritNodes().length,2);
@@ -124,8 +134,10 @@ test('AI uses real candidates and ruler valuation, never supplies player approva
  const s=fresh();
  // Give autonomous sellers a real customer need; forming troops is no longer
  // an artificial grain sink that can create it in an otherwise stocked city.
- lordCity(s,'cao').grain=2000;s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));
+ lordCity(s,'cao').grain=1000;s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));
+ observeFixtureCity(s,lordCity(s,'cao').id,'yuan');
  nextDay(s);assert.ok(s.campaign.diplomacy.assignments.some(a=>a.faction!=='cao'));waitFor(s,()=>s.campaign.diplomacy.proposals.some(p=>p.status==='pending'&&p.factions.includes('cao')),100);const p=s.campaign.diplomacy.proposals.find(p=>p.status==='pending'&&p.factions.includes('cao'));assert.equal(p.approvals.cao,undefined);const f=p.factions.find(f=>f!=='cao'),bad=structuredClone(p);bad.clauses=[{id:1,kind:'gold',from:f,to:'cao',amount:50000}];assert.equal(evaluateDiplomaticProposal(s,bad,f).approve,false);const approval=new RegExp(`data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}"`);
+ assert.equal(p.goal,'sellGrain');
  if(s.campaign.phase!=='planning'){
   assert.doesNotMatch(diplomacyMarkup(s),approval);
   assert.match(approveDiplomaticProposal(s,p.id,p.version),/旬初筹划/);
@@ -145,6 +157,7 @@ test('AI uses real candidates and ruler valuation, never supplies player approva
 });
 test('foreign gifts need no player appointment and prompt only for the live version at planning',()=>{
  const s=newCampaign(281,'coalition-190','cao');
+ for(const f of ['force-18','force-19'])prepareGrainBuyer(s,f);
  const incoming=state=>state.campaign.diplomacy.proposals.filter(p=>p.factions[1]==='cao'&&p.status==='pending'&&p.clauses[0].gift);
  waitFor(s,()=>incoming(s).length>=2,10);
  const offer=incoming(s)[0],report=n=>n.category==='diplomacy'&&n.phase==='pending'&&n.result.proposalId===offer.id;

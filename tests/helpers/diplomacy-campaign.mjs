@@ -4,6 +4,16 @@ import {assignDiplomat,diplomaticOfficerCandidates,diplomaticCandidates,diplomat
 import {roadCost} from '../../road-metrics.mjs';
 import {factionLord} from '../../talent-core.mjs';
 import {assignDomestic} from '../../domestic.mjs';
+import {diplomaticPair} from '../../diplomacy-relations.mjs';
+
+// Give a prospective buyer a reason to seek access to Cao's grain market.
+// Leave the actual choice of envoy, route, proposal and approval to the game.
+export function prepareGrainBuyer(s,faction){
+ const d=s.campaign.diplomacy,pair=diplomaticPair(faction,'cao');
+ d.relations[pair]=25;
+ d.wars[pair].active=false;
+ lordCity(s,faction).grain=1250;
+}
 
 // In settlement fixtures the recipient must be home. A local assignment keeps
 // the ruler from leaving on a recruiting trip while the envoy is travelling.
