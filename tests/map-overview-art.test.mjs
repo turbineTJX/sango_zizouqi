@@ -5,6 +5,20 @@ import {overviewSymbolBlend} from '../map-detail-level.mjs';
 import {newCampaign,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {nationalArtMap} from '../national-map-view.mjs';
 
+test('national symbols scale the art and hit area together while keeping type readable',()=>{
+ const city=id=>overviewSiteMarkup({kind:'city',citySize:'large',name:'城池',id});
+ const width=html=>Number(html.match(/data-overview-art-bounds="([^"]+)"/)[1].split(' ')[2]);
+ const normal=width(city('runan'));
+ assert.ok(width(city('xuchang'))>normal);
+ for(const id of ['luoyang','town-18']){
+  const html=city(id);
+  assert.ok(width(html)>width(city('xuchang')));
+  const factor=Number(html.match(/overview-architecture" transform="scale\(([^)]+)\)/)[1]);
+  assert.equal(width(html),normal*factor);
+  assert.equal(Number(html.match(/overview-site-hit"[^>]*width="([^"]+)"/)[1]),width(html)+4);
+ }
+});
+
 test('national zoom uses simple symbols and returns smoothly to physical buildings',()=>{
  const view=size=>({width:size,height:size*1.8});
  assert.equal(overviewSymbolBlend(view(560)),0);assert.equal(overviewSymbolBlend(view(720)),0);

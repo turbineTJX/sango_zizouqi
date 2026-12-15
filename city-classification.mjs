@@ -1,3 +1,12 @@
+import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
+
+// Public, permanent city identity. A change of faction seat never resizes a town.
+export function cityMapSize(city){
+ if(city.citySize==='small')return .72;
+ if(city.id==='town-18'||city.id==='luoyang')return 1.65;
+ return ECONOMY_RULES.development.richCities.includes(city.id)?1.3:1;
+}
+
 // The compact demonstration map predates citySize; its cities are main cities.
 export const isMainCity=city=>!!city&&(!city.kind||city.kind==='city')&&city.citySize!=='small';
 export const factionHasMainCity=(s,faction)=>s.cities.some(c=>c.owner===faction&&isMainCity(c));

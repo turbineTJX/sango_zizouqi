@@ -329,24 +329,27 @@ const groups={
  },
 
  async construction(){
-  const s=newCampaign(5,'red-cliffs-208','sunquan'),origin=s.cities.find(c=>c.id==='atlas-yuzhang'),officer=s.campaign.idle.find(p=>p.unit.id==='person-60');
-  officer.location=origin.id;fundCities(s,40000);origin.grain=Math.floor(grainCapacity(origin)/2);syncResourceTotals(s);
+  const s=newCampaign(5,'red-cliffs-208','sunquan'),origin=s.cities.find(c=>c.id==='atlas-yuzhang'),officer=s.campaign.idle.find(p=>p.location===origin.id&&p.unit.id==='person-382');
+  fundCities(s,40000);origin.grain=Math.floor(grainCapacity(origin)/2);syncResourceTotals(s);
   for(const [key,action] of Object.entries(ACTIONS))if(action.direction==='agriculture'&&key!=='build_farm')origin.domestic.cooldowns[key]=100;
   assert.equal(assignDomestic(s,origin.id,'agriculture',officer.unit.id),null);setDomesticAutoApprove(s,true);beginDomesticTurn(s);
-  const site=origin.project.siteId;assert.equal(site,'atlas-linchuan');assert.equal(beginExecution(s),null);
+  const site=origin.project.siteId;assert.equal(site,'town-27');assert.equal(beginExecution(s),null);
   for(let i=0;i<5;i++)assert.ok(advanceCampaignDay(s).dayEnded);
-  cancelDomestic(s,officer.unit.id);validateCampaign(JSON.parse(serializeCampaign(s)));
-  await load(s,'赤壁演示存档，预设华歆驻豫章及开工条件，临川农田实际施工五日后撤下负责人');
+  cancelDomestic(s,officer.unit.id);
+  for(let i=0;i<5;i++)assert.ok(advanceCampaignDay(s).dayEnded);
+  validateCampaign(JSON.parse(serializeCampaign(s)));
+  await load(s,'赤壁演示存档，孙瑜驻豫章，预设开工条件，柴桑农田实际施工五日后撤下负责人');
   await page.locator('.faction-navigation [data-kind=city]').click();
   await page.locator('.city-directory-item[data-id="'+origin.id+'"]').click();await click('map-object-close');
   await page.locator('[data-action=map-quick-manage][data-id="'+origin.id+'"]').click();
   const facilities=page.locator('.domestic-facilities');await facilities.locator('summary').click();
-  const job=facilities.locator('.project-progress');assert.match(await job.innerText(),/临川工地 · 停工 · 待农业负责人接续/);
-  await shot('construction-site','在豫章的设施栏查看临川工地与接续岗位','.domestic-facilities .project-progress');
+  const job=facilities.locator('.project-progress');assert.match(await job.innerText(),/柴桑工地 · 停工 · 待农业负责人接续/);
+  await shot('construction-site','在豫章的设施栏查看柴桑工地与接续岗位','.domestic-facilities .project-progress');
   await page.locator('.strategy-panel [data-action=map-panel-toggle]').click();await city(site);await click('map-object-close');
-  const field=page.locator('[data-city="'+site+'"] [data-map-building=farm]');await field.focus();await field.press('Enter');
+  const field=page.locator('[data-city="'+site+'"] [data-map-building=farm]');await field.dblclick();
+  await page.locator('.is-town-focused [data-city-building=farm] .city-district-hit').click();
   const card=page.locator('.city-building-card');assert.match(await card.innerText(),/500 \/ 1,000 · 50%/);assert.match(await card.innerText(),/耐久\s+1,500 \/ 2,000/);
-  await shot('construction-progress','临川农田的本次工程进度、总耐久与已付费用','.city-building-card');
+  await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
  },
  async expeditionSupply(){
   await load(newCampaign(203,'guandu-200'),'官渡曹操开局，陈留刘岱率现役2,500人出征汝南');

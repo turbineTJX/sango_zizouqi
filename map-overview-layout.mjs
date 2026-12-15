@@ -17,7 +17,8 @@ function namedFootprint(site,view,scale){
 // Suppress crowded symbols rather than moving them away from their real node.
 export function layoutOverviewSites(sites,{view,scale,selectedId,limit=28,occluders=[]}){
  const ordered=sites.filter(s=>s.kind!=='junction'&&(s.primary||s.id===selectedId||s.targetSelected)&&s.x>=view.x&&s.x<=view.x+view.width&&s.y>=view.y&&s.y<=view.y+view.height)
-  .sort((a,b)=>Number(!!(b.id===selectedId||b.targetSelected))-Number(!!(a.id===selectedId||a.targetSelected))||a.id.localeCompare(b.id));
+  .sort((a,b)=>Number(!!(b.id===selectedId||b.targetSelected))-Number(!!(a.id===selectedId||a.targetSelected))||
+   (b.overviewArtBounds?.w??0)-(a.overviewArtBounds?.w??0)||a.id.localeCompare(b.id));
  const placed=new Map();
  for(const site of ordered){
   if(placed.size>=limit&&site.id!==selectedId&&!site.targetSelected)continue;

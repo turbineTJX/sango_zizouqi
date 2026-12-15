@@ -9,9 +9,27 @@ import {historicalGeographyIssues} from '../historical-geography-validation.mjs'
 import {HISTORICAL_GEOGRAPHY_DESIGN as DESIGN} from '../data/design/historical-geography.mjs';
 import {DESIGN_TABLES,validateDesignTables} from '../design-catalog.mjs';
 const world=nationalWorld('guandu-200'),places=mapNodes(world);
-test('all 153 settlements and actual land approaches satisfy the recorded geography checks',()=>{
- assert.equal(places.length,153);assert.deepEqual(historicalGeographyIssues(places,world.roads,{pointOnRoad:roadPoint}),[]);
- for(const r of DESIGN.relations)for(const source of r.sources)assert.ok(DESIGN.sources[source]);
+test('all 154 settlements and actual land approaches satisfy the recorded geography checks',()=>{
+ assert.equal(places.length,154);assert.deepEqual(historicalGeographyIssues(places,world.roads,{pointOnRoad:roadPoint}),[]);
+ const checked=new Set();
+ for(const r of [...DESIGN.relations,...DESIGN.riverBanks]){
+  for(const source of r.sources)assert.ok(DESIGN.sources[source]);
+  for(const key of ['ids','north','south','east','west'])for(const id of r[key]||[]){
+   assert.ok(mapNode(world,id),id);
+   checked.add(id);
+  }
+ }
+ for(const city of world.cities)assert.ok(checked.has(city.id),city.name+' lacks a bank or regional check');
+});
+test('dry ground on the opposite bank is rejected for rivers running east or south',()=>{
+ for(const [id,river] of [['town-30','hanshui'],['town-18','weishui'],['town-37','hanshui'],['luoyang','huanghe'],['jinyang','fenshui']]){
+  const copy=structuredClone(places),city=copy.find(c=>c.id===id);
+  const axis=id==='jinyang'?'x':'y',bank=nearestWaterPoint(city,river);
+  city[axis]=bank[axis]+Math.sign(bank[axis]-city[axis])*12;
+  const issues=historicalGeographyIssues(copy);
+  assert.ok(!issues.some(i=>i.kind==='settlement-in-water'&&i.id===id),city.name);
+  assert.ok(issues.some(i=>i.kind==='wrong-river-bank'&&i.id===id&&i.river===river),city.name);
+ }
 });
 test('Wuling, Yuzhang and Linchuan occupy their documented sides of the lakes and tributaries',()=>{
  const wuling=mapNode(world,'town-33'),yuzhang=mapNode(world,'atlas-yuzhang'),linchuan=mapNode(world,'atlas-linchuan');

@@ -32,7 +32,7 @@ async function context(root,url){
    try{pool.scene=new Strategic3D(renderer,library);}catch(e){console.warn('3D map unavailable',e);}
   }
   renderer.canvas.className='map-gpu-canvas';renderer.canvas.setAttribute('aria-hidden','true');
-  if(assetCatalog.atlasPaint&&renderer.gl.getParameter(renderer.gl.MAX_TEXTURE_SIZE)>=3072){
+  if(pool.scene&&assetCatalog.atlasPaint&&renderer.gl.getParameter(renderer.gl.MAX_TEXTURE_SIZE)>=3072){
    pool.paint=assetCatalog.atlasPaint;
    const plates=Object.fromEntries(Object.values(pool.paint).map(p=>[p.url,p]));
    // Keep the immutable, shared tile manifest intact across theme changes.
@@ -214,6 +214,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    }
    c.visible=true;c.alpha=key==='roads'&&Math.min(currentView.width,currentView.height)<85?.24:key.endsWith('/close')?blend.interior:key.endsWith('/relief')?1-blend.interior*.22:key.endsWith('/landscape')?1-blend.interior*.12:key==='roads'?(pool.manifest.terrain[season+'/wide']?.55+blend.settlements*.45:1+blend.settlements*.82):1;
    c.painted=!!picture&&key===wide;
+   c.registerPlate=c.painted&&plate.url.includes('/d4531c68fb438071/');
    const descriptors=tiles.map(tile=>{
     if(c.painted){
      const size=plate.width/(2**level);

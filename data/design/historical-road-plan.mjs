@@ -19,7 +19,7 @@ export const HISTORICAL_ROAD_PLAN = {
   {id:'hexi',name:'河西走廊',through:['atlas-dunhuang','atlas-zhangye','town-22','atlas-jincheng'],sources:['hexi'],adaptation:'沿既有同岸通道串联，关闭张掖直插金城的多余斜线'},
   {id:'taihang',name:'太行通道',through:['atlas-pingcheng','atlas-yanmen','jinyang','atlas-jingxing','atlas-zhongshan','atlas-changzi','town-43','ye'],sources:['taihang'],adaptation:'各陉是不同通道，不将名单当成一条连续直线；保留关隘与绕行约束'},
   {id:'guanzhong',name:'关中—河洛',through:['town-18','town-45','town-46','luoyang','town-44','chenliu'],sources:['hanRoads'],adaptation:'干路经潼关、函谷、虎牢等既有地点，不新增穿山支线'},
-  {id:'nanyang',name:'南阳—荆襄',through:['xuchang','junction:wan:xuchang','wan','junction:town-29:wan','town-29','town-30'],sources:['nanyang','jiyang'],adaptation:'保留博望、棘阳和城市主干；撤除陈留直接斜插宛的近路'},
+  {id:'nanyang',name:'南阳—荆襄',through:['xuchang','junction:wan:xuchang','wan','junction:town-29:wan','town-29','town-79','town-80','town-30'],sources:['nanyang','jiyang','water'],adaptation:'经博望、棘阳至新野，由湖阳港渡汉水至中庐港，再入襄阳'},
   {id:'central',name:'陈留—颍川—谯沛',through:['chenliu','junction:chenliu:xuchang','xuchang','junction:atlas-qiao:xuchang','atlas-qiao','atlas-pengcheng','town-10'],sources:['hanRoads'],adaptation:'以既有汉县地名组织区域连接，不在每次几何相交处编造新地名'},
   {id:'shudao',name:'汉中—剑门—成都',through:['town-37','town-48','town-50','town-49','town-38','town-51','town-52','town-40'],sources:['shudao'],adaptation:'复用既有金牛道关隘链及地理游戏适配，不宣称每个关名均为同期道路实测点'},
   {id:'jiangnan',name:'建业—曲阿—吴会',through:['town-23','junction:town-23:town-24','town-24','junction:town-24:town-25','town-25'],sources:['qua','water'],adaptation:'保留曲阿及吴的陆路接港，不用曲阿—钱唐斜线绕过吴'},

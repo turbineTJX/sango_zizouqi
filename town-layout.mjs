@@ -4,9 +4,10 @@ import {TOWN_SITES,TOWN_FRAME} from './town-art.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {ROAD_NETWORK_DESIGN} from './data/design/road-network.mjs';
 import {crossingNodes} from './road-crossings.mjs';
+import {cityMapSize} from './city-classification.mjs';
 
 export const TOWN_MAP_SCALE=.06;
-const footprint=place=>place.kind==='junction'?.38:place.kind==='gate'?.58:place.kind==='port'?.65:place.citySize==='small'?.72:1;
+const footprint=place=>place.kind==='junction'?.31:place.kind==='gate'?.44:place.kind==='port'?.46:.67*cityMapSize(place);
 const settlements=[...CITY_DESIGNS,...Object.entries(ROAD_NETWORK_DESIGN.nodePositions).map(([key,[x,y]])=>({id:'junction:'+key,kind:'junction',x,y})),...crossingNodes];
 const scaleCache=new Map();
 // Keep atlas anchors fixed and reserve countryside between all settlement footprints.
@@ -20,7 +21,8 @@ function mapScale(place){
  for(const other of settlements){
   if(other.id===place.id)continue;
   const separation=Math.max(Math.abs(place.x-other.x)/TOWN_FRAME.width,Math.abs(place.y-other.y)/height);
-  density=Math.min(density,.6*separation/((base+TOWN_MAP_SCALE*footprint(other))/2));
+  // Share the available span proportionally and leave at least a third open.
+  density=Math.min(density,(2/3)*separation/((base+TOWN_MAP_SCALE*footprint(other))/2));
  }
  let scale=base*density;
  // Moving a neighboring port must not let a coastal city expand into the sea.

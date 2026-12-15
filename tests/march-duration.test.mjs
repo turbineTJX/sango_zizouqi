@@ -12,7 +12,9 @@ for(const type of ['spear','cavalry','siege']){
   const s=newCampaign(217,'guandu-200','force-7'),home=s.cities.find(c=>c.id==='town-30');
   assert.ok(home.units.length,'journey starts at the faction’s actual opening garrison');
   const a=fieldFromCity(s,home.id,{ids:[home.units[0].id]});
-  resourceRecipe(a.units[0],type);initializeTacticLearning(a.units[0],s.seed);
+  resourceRecipe(a.units[0],type);
+  a.units[0].equipment.ship='ship'; // Xiangyang lies across the Han from Xinye.
+  initializeTacticLearning(a.units[0],s.seed);
   a.morale=80;a.hunger=0;
   assert.equal(orderCampaignArmy(s,a.id,'runan'),null);
   const trip=marchItinerary(s,a.location,a.route,a),expected=trip.days;

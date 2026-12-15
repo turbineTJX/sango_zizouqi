@@ -38,6 +38,19 @@ test('every navigable water road begins and ends at a physical port, including b
 test('land roads and port approaches cannot cross the displayed Yellow, Yangtze, Huai or Han rivers',()=>{
  assert.deepEqual(geographicRiverCrossings(world),[]);
 });
+test('Han crossings need a water leg while Xiangyang and Jiangling share a land bank',()=>{
+ for(const [from,to] of [['town-29','town-30'],['town-28','town-30'],['town-37','town-19']]){
+  assert.equal(geographicRoute(world,from,to,{landOnly:true}),null);
+  const {path}=geographicRoute(world,from,to);
+  assert.equal(path.length,3);
+  assert.equal(chosenRoad(world,path[0],path[1]).terrain,'water');
+  if(to==='town-30'){
+   assert.equal(path[0],'town-79');
+   assert.ok(['town-80','town-82'].includes(path[1]));
+  }
+ }
+ assert.deepEqual(geographicRoute(world,'town-30','town-31',{landOnly:true}).path,['town-82','town-31']);
+});
 test('ships cannot cross closed mountain ridges, short cross-river city roads or bypass the port nodes',()=>{
  const s=newCampaign(617,'guandu-200'),force={leader:'u',morale:80,hunger:0,units:[{id:'u',troops:1000,type:'spear',leadership:80,equipment:{ship:'ship',siege:null}}]};
  for(const [a,b] of [['town-18','town-37'],['town-38','town-39'],['town-33','town-36'],['atlas-fuling','town-33'],['atlas-guangling','atlas-jingkou'],['luoyang','xuchang']]){

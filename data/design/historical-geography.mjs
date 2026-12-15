@@ -1,7 +1,7 @@
 // Evidence constrains names, banks and regional order, not surveyed coordinates.
 // The supplied Western-Jin scan is a layout aid, not a Han/Three-Kingdoms census.
 export const HISTORICAL_GEOGRAPHY_DESIGN={
- version:1,
+ version:2,
  sources:{
   atlas:{title:'用户提供的西晋参考图',file:'assets/maps/ancient-atlas-reference.jpg',use:'地形和聚落相对方位；不移植图中的西晋疆域、族名及后起地名'},
   chgis:{title:'Harvard / 复旦 CHGIS',url:'https://gis.harvard.edu/china-historical-gis',use:'核对古地名时检查有效年代，不把清代断面当作汉末地图'},
@@ -12,6 +12,11 @@ export const HISTORICAL_GEOGRAPHY_DESIGN={
   yuzhang:{title:'南昌市政府：地理资源',url:'https://www.nc.gov.cn/ncszf/dlzy/2021_wztt.shtml',use:'南昌在赣江下游，鄱阳湖位于东北；仅核对地理关系'},
   luling:{title:'复旦 CHGIS：庐陵郡（191—590）',url:'https://chgis.hudci.org/tgaz/placename/hvd_32540',use:'改正卢陵误字，港名仍是游戏转接点'},
   zhonglu:{title:'复旦 CHGIS：中庐县',url:'https://tgaz.fudan.edu.cn/tgaz/placename/hvd_45695',use:'中庐属襄阳郡、位于襄阳西南；港口为该地区的游戏适配接岸点'},
+  xiangyang:{title:'襄阳日报：襄阳古城',url:'https://www.hj.cn/content/2018-10/24/content_782725.html',use:'古城在汉水南岸，与北岸樊城相望，仍在长江以北'},
+  weiqiao:{title:'陕西渭桥遗址考古发现',url:'https://culture.people.com.cn/n/2014/0115/c172318-24124517.html',use:'汉长安城北墙城门正对渭桥，长安在渭水南岸'},
+  nanzheng:{title:'汉台区政府：汉中古城墙',url:'https://www.htq.gov.cn/hzshtqzf/zjht/lswh/200906/af5e36518629f0291a8b0d43b48ba59b.shtml',use:'南郑故城在隋代迁城前的东北方向，取汉水北岸'},
+  xicheng:{title:'复旦 CHGIS：西城县',url:'https://tgaz.fudan.edu.cn/tgaz/placename/hvd_71144',use:'取汉水北岸西城地区作为通往房陵的游戏接岸点'},
+  jinyang:{title:'晋阳古城二号建筑基址一号殿复原研究',url:'https://www.jgcm.ac.cn/jah/cn/article/pdf/preview/10.12329/20969368.2024.01010.pdf',use:'汾河在晋阳古城东侧'},
   linchuan:{title:'临川区政府工作报告',url:'https://www.jxlc.gov.cn/art/2026/5/18/art_21417_4448351.html',use:'抚河与临川关系；不拿现代行政边界作为三国边界'},
   rushui:{title:'《学术月刊》：六朝建康水道军事防御体系',url:'https://www.xsyk021.com/fileXSYK/journal/article/xsyk/2025/10/PDF/xsyk-57-10-187.pdf',use:'合肥—巢湖—濡须水—长江通道，不把濡须港强行贴到主江'},
   yangping:{title:'汉中市地方志：古阳平关遗址',url:'https://hzdqw.hanzhong.gov.cn/hzdfz/zjsy/202608/ca8a0e6df08c465985a51202e338b581.shtml',use:'古阳平关为勉县古关、汉中西门，不套用现代宁强同名镇'},
@@ -20,6 +25,19 @@ export const HISTORICAL_GEOGRAPHY_DESIGN={
  },
  places:{jinyang:{province:'并州'},'town-43':{province:'并州'},'town-55':{province:'并州'},wan:{province:'荆北'},'town-19':{province:'荆北'},'town-68':{province:'荆北'},'town-77':{name:'庐陵港'}},
  relations:[
+  {name:'河西走廊',axis:'x',ids:['atlas-dunhuang','atlas-zhangye','town-22','atlas-jincheng'],sources:['atlas']},
+  {name:'河湟至关中',axis:'x',ids:['atlas-xiping','atlas-jincheng','atlas-longxi','town-21','town-18'],sources:['atlas']},
+  {name:'安定在天水、长安以北',axis:'y',ids:['town-20','town-21','town-18'],sources:['atlas']},
+  {name:'辽西至辽东',axis:'x',ids:['town-3','town-2','atlas-feiru','atlas-liucheng','atlas-pingguo','town-1'],sources:['atlas']},
+  {name:'雁门以北',axis:'x',ids:['atlas-chengle','atlas-pingcheng','town-3'],sources:['atlas']},
+  {name:'河套至太行东麓',axis:'x',ids:['atlas-suifang','atlas-lishi','jinyang','atlas-jingxing','atlas-zhongshan'],sources:['atlas']},
+  {name:'冀州至胶东',axis:'x',ids:['town-4','atlas-leling','atlas-linshi','town-8','atlas-donglai'],sources:['atlas']},
+  {name:'徐州泗水沿线',axis:'x',ids:['town-10','atlas-pengcheng','town-9'],sources:['atlas']},
+  {name:'汉中至南中',axis:'y',ids:['town-37','town-38','town-40','town-41','town-42'],sources:['atlas']},
+  {name:'荆南至交州',axis:'y',ids:['town-32','town-34','atlas-panyu','atlas-longbian'],sources:['atlas']},
+  {name:'东南沿海',axis:'y',ids:['town-25','atlas-houguan','atlas-panyu'],sources:['atlas']},
+  {name:'南阳盆地至江汉平原',axis:'y',ids:['wan','town-29','town-30','town-31'],sources:['atlas','xiangyang']},
+  {name:'汉水上游至荆北',axis:'x',ids:['town-37','atlas-xicheng-port','town-19','town-30','town-28'],sources:['atlas','xicheng','xiangyang']},
   {name:'关中至河洛',axis:'x',ids:['town-18','town-45','town-46','luoyang','town-44'],sources:['hangu']},
   {name:'汉中西门',axis:'x',ids:['town-48','town-37'],sources:['yangping']},
   {name:'阳平关在汉中西北通道',axis:'y',ids:['town-48','town-37'],sources:['yangping']},
@@ -30,6 +48,16 @@ export const HISTORICAL_GEOGRAPHY_DESIGN={
   {name:'建业—吴—会稽',axis:'y',ids:['town-23','town-24','town-25'],sources:['atlas']},
   {name:'中庐位于襄阳西南',axis:'x',ids:['town-80','town-30'],sources:['zhonglu']},
   {name:'中庐与襄阳南北关系',axis:'y',ids:['town-30','town-80'],sources:['zhonglu']},
+ ],
+ // Only use reaches that have a single crossing at the town's longitude or latitude.
+ riverBanks:[
+  {river:'hanshui',north:['town-37','atlas-xicheng-port','town-29','town-79','town-28'],south:['town-19','town-80','town-30','town-82'],sources:['nanzheng','xicheng','xiangyang','zhonglu','atlas']},
+  {river:'changjiang',north:['town-39','town-36','town-30','town-31','town-28','town-26','atlas-guangling'],south:['atlas-fuling','atlas-baling','atlas-wuchang','town-27','atlas-xunyang','town-23','atlas-jingkou'],sources:['atlas','xiangyang','baling']},
+  {river:'weishui',south:['town-18','town-66','town-45'],sources:['weiqiao','atlas']},
+  {river:'huanghe',north:['atlas-pingyang','ye','town-5','town-4'],south:['luoyang','town-12','chenliu','xuchang','atlas-linshi'],sources:['atlas','hangu']},
+  {river:'huaihe',north:['runan','atlas-qiao','atlas-zhongli'],south:['town-11','atlas-hefei'],sources:['atlas']},
+  {river:'fenshui',west:['jinyang','atlas-pingyang'],sources:['atlas','jinyang']},
+  {river:'xiangshui',east:['town-32'],sources:['atlas']},
  ],
  lakeRivers:{'洞庭湖':['xiangshui','yuanshui','lishui','dongting-outlet'],'鄱阳湖':['ganshui','fushui','poyang-outlet'],'巢湖':['rushui']},
  portApproaches:[{port:'town-80',city:'town-30',closed:'town-31',source:'zhonglu'}],

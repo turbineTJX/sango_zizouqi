@@ -43,7 +43,12 @@ export const ROAD_NETWORK_DESIGN = {
   // The atlas rebuild applies these edits after city additions, so inherited
   // city links cannot silently reopen a mountain pass or river crossing.
   geography: {
-    paths:[{source:['atlas-hefei','town-61'],points:[[1110,761],[1118,791],[1146,792]],reason:'合肥陆路沿巢湖西南岸接濡须，不横穿湖面'}],
+    paths:[
+      {source:['atlas-hefei','town-61'],points:[[1118,761],[1121,778],[1135,785],[1144,785]],reason:'合肥沿巢湖西南岸接濡须，避开两条庐江来路'},
+      {source:['town-11','town-26'],points:[[1098,743],[1097,764],[1088,786]],reason:'寿春南行沿合肥西侧至庐江，避开巢湖西路'},
+      {source:['atlas-jingkou','town-24'],points:[[1270,715],[1283,709],[1296,720],[1305,729],[1316,737],[1326,745]],reason:'京口沿江南岸向东，绕过曲阿港后南下吴地'},
+      {source:['town-27','town-74'],points:[[1087,914],[1099,900],[1110,888],[1118,881],[1123,879]],reason:'柴桑沿寻阳南侧接九江港，避开武昌来路'},
+    ],
     remove: [
       ['luoyang','xuchang'], ['jinyang','town-43'], ['luoyang','town-65'], ['town-1','town-2'],
       ['town-18','town-48'], ['town-21','town-37'],
@@ -67,6 +72,7 @@ export const ROAD_NETWORK_DESIGN = {
       ['atlas-baling','town-31'],
       // 汉水南北岸通过湖阳、中庐、汉津一线；三峡通航经江津、巫县。
       ['town-30','town-31'], ['town-19','town-29'], ['wan','town-19'],
+      ['town-19','town-37'], ['town-29','town-30'], ['town-28','town-30'], ['town-30','town-79'],
       ['town-31','town-36'],
       // 金城渡黄河，不能由继承的对角直连越过河曲。
       ['town-20','town-22'], ['town-21','town-22'],
@@ -84,7 +90,8 @@ export const ROAD_NETWORK_DESIGN = {
       ['atlas-huainan-port','town-11'], ['atlas-huainan-port','atlas-hefei'],
       ['town-10','atlas-zhongli'],
       ['town-26','town-61'], ['town-61','town-69'],
-      ['town-30','town-79'], ['town-79','town-80'],
+      ['town-37','atlas-xicheng-port'], ['atlas-xicheng-port','town-68'],
+      ['town-28','town-79'], ['town-79','town-80'], ['town-30','town-82'],
       ['atlas-suifang','town-67'],
       ['atlas-wuchang','town-27'], ['atlas-xunyang','atlas-wuchang'], ['atlas-baling','atlas-wuchang'],
       ['town-39','atlas-jiangzhou-port'], ['atlas-jiangzhou-port','atlas-nanjin-port'],

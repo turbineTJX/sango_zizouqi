@@ -1,27 +1,27 @@
 {
   "map": {
-    "title": "天下地图与自辖城市",
+    "title": "天下地图与进行按钮",
     "file": "images/player-actions/map.webp",
-    "group": "cityDirectory",
+    "group": "mapSelection",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:50:32.550Z",
-    "sourceHash": "1c64ec98167f7b2c16fa1a2c115a1b153538b0cf9e82131f8a3b4f9452faac0b"
+    "capturedAt": "2026-12-15T04:56:02.726Z",
+    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
   },
   "city-menu": {
-    "title": "城市现役、预备、伤兵与城防耐久",
+    "title": "点选许昌后的城市命令与兵力、城防",
     "file": "images/player-actions/city-menu.webp",
-    "group": "cityStats",
+    "group": "mapSelection",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:50:24.363Z",
-    "sourceHash": "98308e244f525cfa487f5cb15090669d2c3d08a79e4f59c25d10537b08620b99"
+    "capturedAt": "2026-12-15T04:56:03.357Z",
+    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
   },
   "domestic": {
     "title": "城市委任的六个方向与岗位",
@@ -1292,8 +1292,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:23:39.223Z",
-    "sourceHash": "2e6d775f4ee610826d2d831fb0f5ab3345b856ae00551b3c88c215b2a99aca9a"
+    "capturedAt": "2026-12-15T04:56:08.413Z",
+    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
   },
   "building-detail": {
     "title": "市场等级、耐久与负责人",
@@ -1304,8 +1304,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:23:39.673Z",
-    "sourceHash": "2e6d775f4ee610826d2d831fb0f5ab3345b856ae00551b3c88c215b2a99aca9a"
+    "capturedAt": "2026-12-15T04:56:08.941Z",
+    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
   },
   "talent": {
     "title": "任职页查看己方实际在办的劝说对象与进度",
@@ -2000,8 +2000,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:23:43.212Z",
-    "sourceHash": "2e6d775f4ee610826d2d831fb0f5ab3345b856ae00551b3c88c215b2a99aca9a"
+    "capturedAt": "2026-12-15T04:56:13.226Z",
+    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
   },
   "army-card": {
     "title": "左键点选军团的信息卡片",
@@ -2018,14 +2018,14 @@
   "city-detail": {
     "title": "城市详情中的兵员与城防数量",
     "file": "images/player-actions/city-detail.webp",
-    "group": "cityStats",
+    "group": "mapSelection",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:50:24.975Z",
-    "sourceHash": "98308e244f525cfa487f5cb15090669d2c3d08a79e4f59c25d10537b08620b99"
+    "capturedAt": "2026-12-15T04:56:03.924Z",
+    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
   },
   "domestic-landscape": {
     "title": "手机横屏选择六个委任方向",
@@ -2916,28 +2916,28 @@
     "sourceHash": "8ace250e5d1183851a071e115d6ee8d67d2d92cacc895d19511c0dcb7894163b"
   },
   "construction-site": {
-    "title": "在豫章的设施栏查看临川工地与接续岗位",
+    "title": "在豫章的设施栏查看柴桑工地与接续岗位",
     "file": "images/player-actions/construction-site.webp",
     "group": "construction",
-    "sample": "赤壁演示存档，预设华歆驻豫章及开工条件，临川农田实际施工五日后撤下负责人",
+    "sample": "赤壁演示存档，孙瑜驻豫章，预设开工条件，柴桑农田实际施工五日后撤下负责人",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T20:35:46.935Z",
-    "sourceHash": "725635dd40825c152304b65dacf9da9d5cc06542f1a1be212b98e5cdec1b3ad8"
+    "capturedAt": "2026-12-15T05:02:14.467Z",
+    "sourceHash": "725407e2b973bef77c255f91647fd6000862a22d44280f98b383d591d03ea6ed"
   },
   "construction-progress": {
-    "title": "临川农田的本次工程进度、总耐久与已付费用",
+    "title": "柴桑农田的本次工程进度、总耐久与已付费用",
     "file": "images/player-actions/construction-progress.webp",
     "group": "construction",
-    "sample": "赤壁演示存档，预设华歆驻豫章及开工条件，临川农田实际施工五日后撤下负责人",
+    "sample": "赤壁演示存档，孙瑜驻豫章，预设开工条件，柴桑农田实际施工五日后撤下负责人",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T20:35:54.892Z",
-    "sourceHash": "725635dd40825c152304b65dacf9da9d5cc06542f1a1be212b98e5cdec1b3ad8"
+    "capturedAt": "2026-12-15T05:02:16.852Z",
+    "sourceHash": "725407e2b973bef77c255f91647fd6000862a22d44280f98b383d591d03ea6ed"
   },
   "battle-support": {
     "title": "振旅的站位优先对象与当前受援对象",

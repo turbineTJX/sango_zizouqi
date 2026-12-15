@@ -50,11 +50,18 @@ in float light;
 in vec3 landscape;
 in float mist;
 uniform sampler2D ground;
+uniform sampler2D relief;
 uniform bool painted;
+uniform bool registerPlate;
 uniform float opacity;
 out vec4 pixel;
 void main(){
- vec4 tile=texture(ground,uv);
+ vec2 sampleUV=uv;
+ if(registerPlate){
+  vec2 offset=texture(relief,(landscape.xy*.5+.5)/513.).gb*255.-128.;
+  sampleUV+=offset/(4.*1024.);
+ }
+ vec4 tile=texture(ground,sampleUV);
  if(painted){
   // The artist already supplied atmospheric perspective and ink edges.
   // Retain a little grazing light from the same relief as the near tiles.

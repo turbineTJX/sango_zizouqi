@@ -2761,7 +2761,7 @@
     "ground": "./assets/battlefield/grass-v1.webp",
     "tree": "./assets/battlefield/elm-v1.webp"
   },
-  "mapGPU": "./assets/map/gpu/621ab2cba5d33ee3cd95/manifest.json",
+  "mapGPU": "./assets/map/gpu/135a71375c5c230622bc/manifest.json",
   "mapModels": "./assets/models/han-af0ef719edf2694c.json",
   "atlasPaint": {
     "spring": {

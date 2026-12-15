@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mockMapModels} from './map-3d-fixture.mjs';
 import {validateMapModels,settlementMesh} from '../map-3d-geometry.mjs';
-import {reliefField,gridMesh,FIELD_SIDE} from '../map-3d-terrain.mjs';
+import {reliefField,terrainField,gridMesh,FIELD_SIDE} from '../map-3d-terrain.mjs';
+import {atlasPoint} from '../data/design/ancient-atlas.mjs';
 import {mergeOfficerFaces} from '../map-art-delivery.mjs';
 import {catalogAssetURLs} from '../asset-catalog.mjs';
 import {assetURL} from '../art-assets.mjs';
@@ -13,6 +14,17 @@ import {buildRoadNetwork} from '../road-network.mjs';
 import {NATIONAL_ROAD_DESIGNS} from '../data/design/roads.mjs';
 import {roadCurve,curvedRoadPoint} from '../road-geometry.mjs';
 import {CITY_DESIGNS} from '../data/design/cities.mjs';
+
+test('seasonal panorama samples the inked Han, Wei and Fen at the revised river beds',()=>{
+ const field=terrainField(),height=reliefField();
+ assert.equal(field.length,3*height.length);
+ for(const [now,ink] of [[[630,729],[630,693]],[[875,752],[875,785]],[[722,610],[722,650]],[[899,406],[863,406]],[[1000,850],[1000,850]]]){
+  const [x,y]=atlasPoint(now),[u,v]=atlasPoint(ink);
+  const i=Math.round(y/2)*FIELD_SIDE+Math.round(x/2);
+  assert.equal(field[3*i],height[i]);
+  assert.ok(Math.hypot(x+(field[3*i+1]-128)/4-u,y+(field[3*i+2]-128)/4-v)<1.5,now.join(','));
+ }
+});
 
 test('Passes follow the two through roads regardless of road order and mirroring',()=>{
  const {roads,junctions}=buildRoadNetwork(CITY_DESIGNS,NATIONAL_ROAD_DESIGNS);

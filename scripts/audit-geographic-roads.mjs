@@ -49,6 +49,8 @@ export const GEOGRAPHIC_CORRIDORS=[
  ['江陵渡江','town-31','town-33',['town-83','town-86']],
  ['三峡通航','town-31','town-36',['town-83','town-87']],
  ['江州渡江','town-39','atlas-fuling',['atlas-jiangzhou-port','atlas-nanjin-port']],
+ ['新野渡汉水','town-29','town-30',['town-79']],
+ ['汉中至上庸','town-37','town-19',['atlas-xicheng-port','town-68']],
 ];
 export function auditGeographicRoads(s=nationalWorld('guandu-200')){
  const names=new Map(mapNodes(s).map(n=>[n.id,n.name])),label=r=>r?{...r,path:r.path.map(id=>names.get(id))}:null;

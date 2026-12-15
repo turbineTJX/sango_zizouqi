@@ -1,3 +1,5 @@
+import {cityMapSize} from './city-classification.mjs';
+
 // Small architectural illustrations share the map's slate roofs and earthen
 // walls. Broad planes remain readable at national scale without raster noise.
 const largeCity=`<ellipse class="overview-shadow" cy="8" rx="16" ry="4"/>
@@ -55,7 +57,10 @@ const bounds={large:{x:-18,y:-18,w:37,h:31},small:{x:-14,y:-12,w:29,h:22},gate:{
 const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function overviewSiteMarkup(place){
  const kind=place.kind==='city'?(place.citySize==='large'?'large':'small'):place.kind==='junction'?'prefecture':place.kind;
- const shape={large:largeCity,small:settlement,gate:pass,port:harbor,prefecture}[kind]||prefecture,b=bounds[kind]||bounds.prefecture;
+ const shape={large:largeCity,small:settlement,gate:pass,port:harbor,prefecture}[kind]||prefecture;
+ // National symbols share the hierarchy, with a gentler contrast for dense regions.
+ const scale=kind==='large'?1+(cityMapSize(place)-1)*.4:1;
+ const art=bounds[kind]||bounds.prefecture,b={x:art.x*scale,y:art.y*scale,w:art.w*scale,h:art.h*scale};
  const labelWidth=Math.max(b.w,[...String(place.name||'')].length*12+4),left=Math.min(b.x,-labelWidth/2),right=Math.max(b.x+b.w,labelWidth/2);
- return `<g class="map-overview-site overview-${place.kind}" data-map-overview-glyph="${place.kind}" data-overview-shape="${kind}" data-overview-art-bounds="${b.x} ${b.y} ${b.w} ${b.h}" data-overview-bounds="${left} ${b.y} ${right-left} ${b.h+17}" aria-hidden="true"><rect class="overview-site-hit" x="${b.x-2}" y="${b.y-2}" width="${b.w+4}" height="${b.h+4}"/><g class="overview-architecture">${shape}</g><text class="overview-place-name" x="0" y="${b.y+b.h+12}">${esc(place.name)}</text></g>`;
+ return `<g class="map-overview-site overview-${place.kind}" data-map-overview-glyph="${place.kind}" data-overview-shape="${kind}" data-overview-art-bounds="${b.x} ${b.y} ${b.w} ${b.h}" data-overview-bounds="${left} ${b.y} ${right-left} ${b.h+17}" aria-hidden="true"><rect class="overview-site-hit" x="${b.x-2}" y="${b.y-2}" width="${b.w+4}" height="${b.h+4}"/><g class="overview-architecture" transform="scale(${scale})">${shape}</g><text class="overview-place-name" x="0" y="${b.y+b.h+12}">${esc(place.name)}</text></g>`;
 }

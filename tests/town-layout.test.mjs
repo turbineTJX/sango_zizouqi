@@ -5,6 +5,26 @@ import {citySceneState,citySceneMarkup,cityCompactMarkup,sceneDistricts} from '.
 import {townLayout} from '../town-layout.mjs';
 import {mapDetailBlend} from '../map-detail-level.mjs';
 import {TOWN_TERRAINS,TOWN_FRAME} from '../town-art.mjs';
+import {isWaterPoint} from '../national-geography.mjs';
+
+test('imperial cities exceed every regional centre and ordinary city at their actual map locations',()=>{
+ const {cities}=newCampaign(1,'guandu-200');
+ const scale=id=>townLayout(cities.find(c=>c.id===id)).mapScale;
+ const capitals=['town-18','luoyang'],regional=['xuchang','ye','town-23','town-30','town-31','town-40'];
+ const ordinary=cities.filter(c=>c.citySize==='large'&&![...capitals,...regional].includes(c.id));
+ const standard=Math.max(...ordinary.map(c=>scale(c.id)));
+ assert.ok(Math.min(...capitals.map(scale))>1.5*standard);
+ assert.ok(Math.min(...capitals.map(scale))>Math.max(...regional.map(scale)));
+ assert.ok(Math.min(...regional.map(scale))>standard);
+ assert.ok(cities.filter(c=>c.citySize==='small').every(c=>scale(c.id)<standard));
+ for(const city of cities){
+  const k=scale(city.id);
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   const x=city.x+TOWN_FRAME.width*k*i/8,y=city.y+Math.abs(TOWN_FRAME.y)*k*j/4;
+   assert.ok(!isWaterPoint({x,y}),city.name+' foundation overlaps water');
+  }
+ }
+});
 
 test('all city layouts differ and stay stable across ownership, development and reload',()=>{
  const s=newCampaign(1,'guandu-200'),before=JSON.stringify(s),layouts=s.cities.map(townLayout);

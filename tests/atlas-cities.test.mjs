@@ -21,7 +21,7 @@ test('reference cities extend the real city roster and same-city labels keep one
  }
  const lobby=nationalLobby(null);
  assert.match(lobby,/76 座城市/);
- for(const [kind,count] of [['大城',54],['小城',22],['关隘',12],['港口',41]]){
+ for(const [kind,count] of [['大城',54],['小城',22],['关隘',12],['港口',42]]){
   assert.ok(lobby.includes(`<dt>${kind}</dt><dd>${count}</dd>`));
  }
 });

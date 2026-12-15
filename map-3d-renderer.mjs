@@ -1,6 +1,6 @@
 import {settlementMesh,validateMapModels} from './map-3d-geometry.mjs';
 import {townBasis} from './town-geometry.mjs';
-import {gridMesh,reliefField,FIELD_SIDE} from './map-3d-terrain.mjs';
+import {gridMesh,terrainField,FIELD_SIDE} from './map-3d-terrain.mjs';
 import * as shaders from './map-3d-shaders.mjs';
 
 const libraryRequests=new Map();
@@ -65,7 +65,7 @@ function texture(gl,depth,size){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
  }else{
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,size,size,0,gl.RED,gl.UNSIGNED_BYTE,reliefField());
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,size,size,0,gl.RGB,gl.UNSIGNED_BYTE,terrainField());
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
  }
  return t;
@@ -123,6 +123,7 @@ export class Strategic3D {
    if(!layer.visible)continue;
    gl.uniform1f(p.opacity,layer.alpha);
    gl.uniform1i(p.painted,layer.painted?1:0);
+   gl.uniform1i(p.registerPlate,layer.registerPlate?1:0);
    for(const sprite of layer.children){
     const {source,frame}=sprite.texture;
     const t=this.renderer.texture.getGlSource(source).texture;

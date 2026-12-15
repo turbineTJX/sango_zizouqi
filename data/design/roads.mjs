@@ -81,10 +81,6 @@ export const NATIONAL_ROAD_DESIGNS = [
     "town-20"
   ],
   [
-    "town-19",
-    "town-37"
-  ],
-  [
     "town-20",
     "town-21"
   ],
@@ -103,14 +99,6 @@ export const NATIONAL_ROAD_DESIGNS = [
   [
     "town-27",
     "town-32"
-  ],
-  [
-    "town-28",
-    "town-30"
-  ],
-  [
-    "town-29",
-    "town-30"
   ],
   [
     "town-32",
@@ -773,10 +761,6 @@ export const NATIONAL_ROAD_DESIGNS = [
     "town-61"
   ],
   [
-    "town-30",
-    "town-79"
-  ],
-  [
     "atlas-jincheng-port",
     "atlas-jincheng-east-port"
   ],
@@ -839,6 +823,22 @@ export const NATIONAL_ROAD_DESIGNS = [
   [
     "town-30",
     "town-80"
+  ],
+  [
+    "town-37",
+    "atlas-xicheng-port"
+  ],
+  [
+    "atlas-xicheng-port",
+    "town-68"
+  ],
+  [
+    "town-28",
+    "town-79"
+  ],
+  [
+    "town-30",
+    "town-82"
   ]
 ];
 
