@@ -10,6 +10,18 @@ import {STATUS_DEFINITIONS} from '../data/design/battle-statuses.mjs';
 const shield=n=>({key:'shield',name:'护盾',tone:'buff',state:{amount:n,until:10}});
 const unit=statuses=>({id:'target',x:6,y:3,statuses});
 const action=(events,start=0)=>({start,duration:1000,important:true,events:events.map(e=>({from:'caster',to:'target',name:'施法者',x:6,y:3,fromX:2,fromY:3,skill:true,...e}))});
+test('a queued fire order starts burning at its own impact, continues after the cut-in and stops on removal',()=>{
+ const f=new BattleFeedback(),fire={key:'burn',name:'灼烧',state:{until:18,sourceId:'caster'}};
+ const order={key:'zhou-redcliffs',start:1000,duration:1800,targets:[{id:'target'}]};
+ f.update([unit([])],[],[],0);
+ f.update([unit([fire])],[action([{damage:25}])],[order],0,{tick:1});
+ assert.deepEqual(f.statusesFor('target',1935),[]);
+ assert.equal(f.statusesFor('target',1936)[0].key,'burn');
+ f.update([unit([fire])],[],[],3500,{tick:2});
+ assert.equal(f.statusesFor('target',3500)[0].key,'burn');
+ f.update([unit([])],[],[],4000,{tick:3});
+ assert.deepEqual(f.statusesFor('target',4000),[]);
+});
 test('impact weight follows real loss proportion, with shield blocks and DOT kept distinct',()=>{
  const basic={damage:60,targetInitial:3000},before=JSON.stringify(basic),light=impactProfile(basic),heavy=impactProfile({...basic,damage:900});
  assert.ok(heavy.recoil>light.recoil&&heavy.flash>light.flash);

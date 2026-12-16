@@ -259,7 +259,11 @@ export class BattleEffects {
     const order=this.mode==='full'&&!this.reduced&&active.find(a=>a.order)?.order;
     const progress=order?(this.clock-order.start)/order.duration:0;
     const conceal=clamp(Math.min((progress-.38)/.14,(1-progress)/.24),0,1);
-    for(const action of this.actions)if(!action.resultShown&&this.clock>=action.start+action.duration*.52){action.resultShown=true;if(isHighlightedAbility(action.events[0]))this.showResult(action.events);}
+    for(const action of this.actions)if(!action.resultShown&&this.clock>=action.start+action.duration*.52){
+      action.resultShown=true;
+      if(action.order)this.onOrderImpact?.(action.order);
+      if(isHighlightedAbility(action.events[0]))this.showResult(action.events);
+    }
     const statusMarkup=new Map();
     for(const u of this.signals.units)u.statuses=this.feedback.statusesFor(u.id,this.clock);
     for(const u of this.signals.units)statusMarkup.set(u.id,battleMapStatusMarkup(u.statuses));

@@ -116,6 +116,46 @@ try{
    await page.evaluate(()=>{fx.mode='full';fx.reduced=true;fx.draw(performance.now());});await shot('reduced');
    await page.evaluate(()=>{fx.reduced=false;});
   }
+  const status={fortify:'shield',disrupt:'stun',swift:'rapidAdvance','zhou-redcliffs':'burn'}[key];
+  if(status){
+   // Move beyond the cut-in, the field impact and the one-shot feedback.
+   // Sample the actual troop layer alone so an unrelated hit can't pass this check.
+   await frame(1.3);
+   assert.ok(await page.evaluate(({status,ids})=>{
+    if(fx.signals.orders.length)return false;
+    const canvas=document.createElement('canvas');
+    canvas.width=fx.width;canvas.height=fx.height;
+    const layer=Object.create(fx);layer.ctx=canvas.getContext('2d');
+    const units=fx.signals.units.filter(u=>ids.includes(u.id));
+    if(units.length!==ids.length||!units.every(u=>u.statuses.some(s=>s.key===status)))return false;
+    function sample(t){
+     layer.ctx.clearRect(0,0,canvas.width,canvas.height);
+     for(const u of units)fx.signals.drawUnit(layer,{...u,statuses:u.statuses.filter(s=>s.key===status)},fx.point(u.x,u.y),fx.width/14.5,t);
+     return canvas.toDataURL();
+    }
+    const a=sample(3);
+    if(a!==sample(3)||a===sample(3.35))return false;
+    layer.reduced=true;
+    return sample(3)===sample(3.35);
+   },{status,ids:command.targets}),key+' persistent status');
+   await shot(key+'-sustained-mobile');
+   assert.equal(await page.locator('#battle-units .stratagem-affected').count(),0);
+   await page.setViewportSize(desktop);await page.waitForFunction(()=>fx.width>850);
+   await page.waitForTimeout(180);await shot(key+'-sustained');
+   // Record just the troops after all one-shot art has left the screen.
+   const frames=[];let info;
+   const start=await page.evaluate(()=>fx.clock);
+   for(let i=0;i<18;i++){
+    await page.evaluate(clock=>{
+     fx.clock=clock;stageArt.draw(performance.now());fx.draw(performance.now());
+    },start+i*90);
+    const buffer=await page.screenshot({clip:{x:375,y:64,width:520,height:580}});
+    const raw=await sharp(buffer).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    frames.push(raw.data);info=raw.info;
+   }
+   await sharp(Buffer.concat(frames),{raw:{width:info.width,height:info.height*frames.length,channels:4,pageHeight:info.height}})
+    .gif({loop:0,delay:90,colours:192,effort:3}).toFile(out+'/'+key+'-sustained.gif');
+  }
   assert.ok(await page.evaluate(()=>JSON.stringify(actualBattle)===before));
   await page.setViewportSize(desktop);
  }

@@ -64,7 +64,12 @@ export class BattleFeedback{
      const spent=!current&&['attackOrb','heavyAttack','riposte'].includes(key)?fresh.filter(a=>a.events.some(e=>e.from===id&&(e.attackOrb||e.damage>0&&!e.skill))):[];
      const action=absorption.at(-1)||spent.at(-1)||reported.at(-1)||candidates.filter(a=>a.important).at(-1)||candidates.at(-1),order=orders.filter(o=>o.targets.some(t=>t.id===id)).at(-1);
      const expired=!current&&(old.state.until??Infinity)<=tick;
-     const start=expired?clock:action?action.start+action.duration*.52:order?order.start+order.duration*.52:clock;
+     // Fire placement has no immediate damage packet. A prior hit on the
+     // same unit must not light its body before the order actually lands.
+     const sourceOrder=key==='burn'?'zhou-redcliffs':key==='shield'?'fortify':current?.state.sourceCommand;
+     const appliedBy=current&&sourceOrder&&orders.find(o=>o.key===sourceOrder&&o.targets.some(t=>t.id===id));
+     const cause=appliedBy||action||order;
+     const start=expired||!cause?clock:cause.start+cause.duration*.52;
      const broken=key==='shield'&&!current&&!expired&&this.hits.some(h=>h.to===id&&h.absorbed>0&&Math.abs(h.start-start)<1);
      const target=action?.events.find(e=>e.to===id);
      this.changes.push({id,x:u.x??target?.x??0,y:u.y??target?.y??0,key,before:old,after:current,refresh:!!refreshed,broken,expired,start,end:start+850});

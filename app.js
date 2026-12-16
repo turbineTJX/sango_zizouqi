@@ -770,6 +770,14 @@ function updateBattle() {
   battleLabels.onHighlight=id=>{if(battleFx){battleFx.focusedUnit=ui.areaDraft?null:id;battleFx.invalidate();}};
   battleLabels.update(live);
   if (!battleFx) battleFx = new BattleEffects($('#battle-effects'), $('#skill-feed'), $('#tactic-result'), $('#ability-cues'));
+  battleFx.onOrderImpact=order=>{
+    if(order.side!==0||ui.areaDraft||ui.commandTargets?.serial!==order.serial)return;
+    // The actual status now identifies the recipients. Reclaim the space
+    // occupied by the expanded preview before the short-lived impact fades.
+    ui.commandTargets=null;
+    for(const el of document.querySelectorAll('#battle-units .stratagem-affected'))el.classList.remove('stratagem-affected');
+    battleLabels.update(live);
+  };
   battleFx.focusedUnit=ui.areaDraft?null:battleLabels.highlighted;
   battleFx.captionPositions=battleLabels.positions;
   battleFx.update(b, { paused: ui.paused || !!ui.modal, speed: ui.speed, mode: ui.effectMode });
@@ -1935,7 +1943,7 @@ function castManualCommand(key,point=null){
  if(error){toast(error,'error');return;}
  recordScenarioFrame(state);
  const actual=stratagemTargetIds(b,key,point,{cast:true,fallback:targets});
- ui.commandTargets={battleId:b.id,ids:actual,until:b.tick+4};
+ ui.commandTargets={battleId:b.id,serial:b.commandSerial,ids:actual,until:b.tick+4};
  ui.areaDraft=null;ui.battlePanel=null;ui.modal=null;renderModal();
  ui.paused=battlePortrait.matches||isBattleCouncil(b)||!!b.result;
  ui.lastTime=performance.now();

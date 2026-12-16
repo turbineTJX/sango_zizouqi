@@ -65,11 +65,24 @@ export class BattleSignals {
  draw(fx,cell){
   this.orders=this.orders.filter(e=>fx.clock-e.start<e.duration);
   const c=fx.ctx,t=fx.reduced?0:fx.clock/1000;
+  // The feedback canvas sits above the UI. Cut the portraits out of this
+  // layer only, so a rear rank's flames cannot light a neighbour's face.
+  c.save();
+  if(fx.captionPositions?.size&&this.units.some(u=>u.statuses.length)){
+   c.beginPath();c.rect(0,0,fx.width,fx.height);
+   for(const {x,y,portraitWidth} of fx.captionPositions.values()){
+    if(!portraitWidth)continue;
+    const r=portraitWidth/2;
+    c.moveTo(x+portraitWidth,y+r);c.arc(x+r,y+r,r,0,Math.PI*2);
+   }
+   c.clip('evenodd');
+  }
   for(const u of this.units){
    if(!u.statuses.length)continue;
    const visual=fx.unitPosition?.(u.id),point=visual?{x:visual.x*fx.width,y:visual.y*fx.height}:fx.point(u.x,u.y);
    this.drawUnit(fx,u,point,cell,t);
   }
+  c.restore();
   this.intentSignals=this.intentSignals.filter(e=>fx.clock-e.start<1100);
   if(!fx.paused)for(const e of this.intentSignals){const p=fx.point(e.x,e.y),age=(fx.clock-e.start)/1100,y=p.y+cell*.42+age*cell*.12;c.save();c.strokeStyle='#62b5ff';c.lineWidth=2;c.globalAlpha=1-age;
    for(const offset of [-5,2]){c.beginPath();c.moveTo(p.x-5,y+offset);c.lineTo(p.x,y+offset+4);c.lineTo(p.x+5,y+offset);c.stroke();}

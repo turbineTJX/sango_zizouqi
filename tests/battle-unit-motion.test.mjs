@@ -49,3 +49,27 @@ test('status marks follow the actual animated soldier anchors, without text or r
  assert.ok(ops.includes('stroke')&&ops.includes('fill'));
  for(const key of ['ellipse','arc','fillText','strokeText'])assert.ok(!ops.includes(key),key+' is not a body effect');
 });
+
+test('ongoing order marks move with the soldier, freeze on pause or reduced motion and end with the actual status',()=>{
+ const render=(statuses,time,reduced=false,x=120)=>{
+  const ops=[],ctx=new Proxy({},{
+   get:(_,op)=>(...args)=>ops.push([op,...args]),
+   set:(_,key,value)=>{ops.push([key,value]);return true;},
+  });
+  const fx={ctx,mode:'full',reduced,bodyAnchors:()=>[{x,y:80,size:24,facing:-1}]};
+  drawTroopStatuses(fx,{id:'u',statuses},{x:10,y:10},60,time);
+  return ops;
+ };
+ const fortify={key:'shield',state:{layers:[{sourceCommand:'fortify',amount:50},{amount:15}]}};
+ for(const status of [fortify,{key:'burn'},{key:'stun'},{key:'rapidAdvance'}]){
+  const first=render([status],2);
+  assert.deepEqual(render([status],2),first);
+  assert.notDeepEqual(render([status],2.4),first);
+  assert.notDeepEqual(render([status],2,false,200),first);
+  assert.deepEqual(render([status],2,true),render([status],2.4,true));
+ }
+ const stroke=s=>render([s],1).find(([op])=>op==='strokeStyle')[1];
+ assert.equal(stroke(fortify),'#ffce64');
+ assert.equal(stroke({key:'shield',state:{layers:[{amount:15}]}}),'#87e3ff');
+ assert.deepEqual(render([],2),[['save'],['restore']]);
+});

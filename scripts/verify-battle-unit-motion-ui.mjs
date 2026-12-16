@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import {createScenario} from '../scenarios.mjs';
 import {lockDeployment,planBattleCouncilsAI,stepBattle,validateSave} from '../engine.mjs';
 import {setStatus} from '../tactics.mjs';
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 
 // Deliberate status fixtures test rendering, not balance or AI decisions.
 const entry=([id,type])=>({id,type,level:10,troops:4000,retreatAt:null});
@@ -23,6 +24,10 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:Str
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
+ await page.addInitScript(()=>{
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+ });
  page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${port}`);
  const native=await page.evaluate(async()=>{
   const T=await import('./vendor/three/three.module.js');
@@ -52,8 +57,8 @@ try{
   const update=BattleEffects.prototype.update;BattleEffects.prototype.update=function(b,options){window.fx=this;window.actualBattle=b;return update.call(this,b,options);};
   const updateArt=BattleArt.prototype.update;BattleArt.prototype.update=function(...args){window.sprites=this;return updateArt.apply(this,args);};
  });
- await page.locator('[data-action="settings"]').first().click();await page.locator('#import-file').setInputFiles({name:'body-statuses.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(state))});
- await page.locator('[data-skip-onboarding]').click();
+ await importSaveFixture(page,state);
+ if(await page.getByRole('dialog',{name:'设置',exact:true}).isVisible())await page.keyboard.press('Escape');
  await page.locator('#battle-board').waitFor();await page.waitForFunction(()=>document.querySelectorAll('.has-unit-art').length>=10);
  await page.clock.install({time:new Date('2026-10-26T02:00:00Z')});await page.clock.pauseAt(new Date('2026-10-26T02:00:00.100Z'));
  await page.evaluate(()=>{

@@ -47,7 +47,7 @@ export class BattleLabels{
   }).filter(Boolean);
   const header=this.board.closest('.arena-page')?.querySelector('#battle-header')?.getBoundingClientRect();
   const next=placeBattleCaptions(entries,board.width,board.height,this.positions,{top:header?header.bottom-board.top+3:2});this.positions.clear();for(const [id,p]of next)this.positions.set(id,p);
-  for(const e of entries){const p=this.positions.get(e.id);e.caption.style.left=(p.x-(e.rect.left-board.left))+'px';e.caption.style.top=(p.y-(e.rect.top-board.top))+'px';e.caption.style.transform='none';}
+  for(const e of entries){const p=this.positions.get(e.id);p.portraitWidth=e.portraitWidth;e.caption.style.left=(p.x-(e.rect.left-board.left))+'px';e.caption.style.top=(p.y-(e.rect.top-board.top))+'px';e.caption.style.transform='none';}
  }
  destroy(){this.resize.disconnect();this.unitResize.disconnect();this.watched.clear();cancelAnimationFrame(this.motionFrame);this.root.removeEventListener('transitionend',this.moved);this.root.removeEventListener('pointerover',this.enter);this.root.removeEventListener('focusin',this.enter);this.root.removeEventListener('pointerleave',this.leave);this.root.removeEventListener('focusout',this.leave);}
 }
