@@ -29,7 +29,7 @@ try{
   await page.locator(`[data-action="domestic-direction-open"][data-direction="${direction}"]`).click();
   await action('campaign-pick').click();await page.locator('.task-personnel').waitFor();
  }
- for(const [city,direction,id,trait]of [['xuchang','agriculture','dun','farmYield'],['xuchang','commerce','person-255','taxOrder']]){
+ for(const [city,direction,id,trait]of [['xuchang','agriculture','person-255','provision'],['xuchang','commerce','dun','merchantReach']]){
   await open(city,direction);const before=await saved(),cell=page.locator(`.task-personnel [data-personnel-choice="${id}"]`);await cell.check();
   assert.ok(await page.locator('tr.selected .appointment-outlook').count()>=4);
   assert.match(await page.locator('.task-personnel thead').innerText(),/协作/);

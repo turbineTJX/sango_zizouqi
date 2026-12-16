@@ -1,3 +1,4 @@
+import {opportunityName,opportunityBenefit} from './city-opportunities.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
 import {supervisionProfile,supervisionLabel,supervisedChance} from './governor-supervision.mjs';
 import {listDetail} from './ui-detail-table.mjs';
@@ -128,7 +129,8 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
   const title=jobs.length?'督办在办事务':'督办举例（交情50）';
   return listDetail(u.name+title,['方向','事务',...(jobs.length?['经办人']:[]),'全程督办预估'],rows,'项',highlight||rows.length+' 项');
  }
- const partnerId=staffing&&(pick.selected[0]||s.campaign.domestic.assignments.find(a=>a.cityId===pick.city&&a.direction===pick.direction)?.officerId);
+ const incumbent=staffing&&s.campaign.domestic.assignments.find(a=>a.cityId===pick.city&&a.direction===pick.direction);
+ const partnerId=staffing&&(pick.selected[0]||incumbent?.officerId);
  const partner=partnerId&&source.find(r=>r.unit.id===partnerId&&!r.unit.mission)?.unit;
  let selectionEffect='';
  const preview=appointment?withPlanningQueries(s,()=>new Map(rows.map(({unit:u})=>{
@@ -142,7 +144,9 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
    const time=plan.savedDays?`<span>工期缩短 <b>${plan.savedDays} 天</b></span>`:'';
    selectionEffect=`<span>办成把握 <b>${domesticConfidence(plan.chance)}</b></span>${time}`;
   }
-  const fields=[plan.label+(plan.approval?'（待裁）':''),supervisionLabel(plan.supervision,plan.work),skills?.join('、')||'—',plan.days??'—',plan.cost??'—'];
+  const lead=plan.opportunity;
+  const hint=lead?' · '+opportunityName(lead)+'，'+opportunityBenefit(lead):plan.key==='fair'?' · 办成可获商人引荐':plan.key==='cultivate'?' · 办成可备军粮':'';
+  const fields=[plan.label+(plan.approval?'（待裁）':'')+hint,supervisionLabel(plan.supervision,plan.work),skills?.join('、')||'—',plan.days??'—',plan.cost??'—'];
   if(partner){
    const profile=u.id!==partner.id&&!u.mission&&cooperationProfile(s,partner,u,{stat:DIRECTION_STATS[pick.direction]});
    fields.splice(1,0,profile?Math.round(profile.chance*100)+'%':'—');
@@ -151,7 +155,9 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  }))):null;
  const columnsForPost=pick.task==='governor'?['施政倾向',jobs.length?'督办事务':'督办举例','每旬增金','增粮','增兵']:pick.task==='domestic'?['预计先办','太守督办','可用特性','基准工期（天）','支出（金）']:[];
  if(partner)columnsForPost.splice(1,0,'与'+esc(partner.name)+'协作');
- const estimate=pick.task==='governor'?'金粮兵为常规增收，另计督办效果':partner?'协作概率仅指两人搭档时':'按全程督办估算，工期不含路程';
+ const current=incumbent?.direction==='talent'&&source.find(r=>r.unit.id===incumbent.officerId)?.unit;
+ const plan=current&&domesticOutlook(s,city,current,'talent');
+ const estimate=plan?.key==='hire'?'现任'+esc(current.name)+'预计'+esc(plan.label):pick.task==='governor'?'金粮兵为常规增收，另计督办效果':partner?'协作概率仅指两人搭档时':'按全程督办估算，工期不含路程';
  const heads='<th>任用</th>'+sortHeader(scope,'name','武将',sort,direction)+keys.map(k=>sortHeader(scope,k,labels[k],sort,direction)).join('')+columnsForPost.map(name=>'<th>'+name+'</th>').join('')+(main?'<th>兵种适性</th><th>带兵上限</th>':'')+(showTroops?sortHeader(scope,'troops','兵力',sort,direction):'')+(located?'<th>所在</th>':'')+(context?'<th>任职</th><th>事务</th>':'')+(!appointment?'<th>特性</th>':'')+traits.map(t=>`<th>${abilityButton('trait',t.id,t.name)}</th>`).join('');
  const cells=rows.map(r=>{
   const u=r.unit,recommendation=recs.get(u.id),unavailable=adapter.reason?adapter.reason(r):pickerReason(s,r,pick);

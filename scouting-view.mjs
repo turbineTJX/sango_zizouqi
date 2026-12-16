@@ -1,3 +1,4 @@
+import {localOpportunities,scoutOpportunity,opportunityName,opportunityBenefit,opportunityUse,freshScoutSite} from './city-opportunities.mjs';
 import {scoutMethodName,scoutMethod} from './appointment-methods.mjs';
 import {routeDetailLink} from './ui-detail-table.mjs';
 import {assignmentField} from './assignment-picker.mjs';
@@ -82,9 +83,17 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
   if(city.gold<trip.gold)return `本城金不足，需 ${trip.gold} 金`;
   return `${trip.days} 天 · ${trip.gold} 金`;
  }
+ let finding='';
+ if(officer&&target&&trip){
+  const lead=scoutOpportunity(officer.unit,target);
+  const newSite=freshScoutSite(s,city.owner,target.id,s.campaign.day+trip.days-1);
+  const held=localOpportunities(s,city).some(o=>o.kind===lead.kind);
+  finding=!newSite?'抵达时原侦察视野预计仍余十天以上，本次只更新情报。':
+   (held?'同类机会尚未用掉，不能叠加。':'')+opportunityName(lead)+' · '+opportunityUse(lead)+'，'+opportunityBenefit(lead)+(target.units&&lead.kind==='survey'?'。可寻访当地在野人才':'');
+ }
  const preview=officer?`<dl class="scout-preview">${trip?`<div><dt>预计用时</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>费用</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>本城金</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>${scoutMethodName(officer.unit)}</dt><dd>${scoutMethod(officer.unit)==='site'?'据点':'道路'} ${range.max} 天</dd></div><div><dt>${scoutMethod(officer.unit)==='site'?'道路':'据点'}视野</dt><dd class="scout-duration">${range.min/days}–${range.max/days} 回合（${range.min}–${range.max}天）</dd></div></dl>`:'';
  return `<section class="scouting-workbench command-target-layout"><div class="command-map">${mapMarkup}</div><aside>
-  ${fields}${itinerary?`<div class="scout-itinerary" role="status">路线 ${itinerary}</div>`:''}
+  ${fields}${finding?`<p class="scout-finding">${esc(finding)}</p>`:''}${itinerary?`<div class="scout-itinerary" role="status">路线 ${itinerary}</div>`:''}
   ${scoutDetours(s,selection,selected)}${preview}
   ${tasks.length?`<h3>侦察中 · ${tasks.length}</h3><div class="scout-missions">${missions}</div>`:''}</aside></section><footer class="map-command-footer"><span class="command-selection-status" id="scout-readiness" role="status">${esc(readiness)}</span>${scoutRouteControls(selection)}<button class="button primary" data-action="scout-dispatch" aria-describedby="scout-readiness" data-city="${city?.id||''}" data-officer="${officer?.unit.id||''}" data-target="${target?.id||''}" ${allowed?'':'disabled'}>派遣</button></footer>`;
 }

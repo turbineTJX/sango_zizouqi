@@ -29,7 +29,7 @@ import {passiveList} from './passives.mjs';
 import {makeOfficer,newGame,validateSave,log,FACTIONS} from './engine.mjs';
 import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} from './national-scenarios.mjs';
 import {relationshipInfo,changeRelationshipScore} from './relationships.mjs';
-import {TALENT_RULES,clamp,talentTurn,talentKey,talentQuality,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,nearby,localContact,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,progressFor,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
+import {recommendationFit,introductionProgress,TALENT_RULES,clamp,talentTurn,talentKey,talentQuality,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,nearby,localContact,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,progressFor,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
 import {scenarioDateDay} from './scenario-date.mjs';
 import {configuredScenarioOfficer} from './scenario-opening.mjs';
 
@@ -69,11 +69,26 @@ export function initializeTalent(s){
  if(missing)report(s,'initialization',null,`${missing}名人物暂无活动城市配置，暂按地图顺序分布；不代表历史地理。`);
  refreshTalentDemand(s,true);
 }
-export function discoverTalent(s,id,faction){
+// Hidden people are ranked only when an actual search ends. For an ordinary
+// search keep the existing draw, favor acquaintances and personal affinity.
+export function seekTalent(s,pool,u,faction,draw=0){
+ const choices=pool.filter(p=>p.status==='FREE'&&!p.travel&&!data(s).knowledge[faction]?.[p.id]?.locationConfirmed);
+ if(!choices.length)return null;
+ const score=p=>recommendationFit(s,p.id,u.id)+(record(s,p.id).phase==='SEEK'?6:0);
+ const scored=choices.map(p=>({p,value:score(p)})),top=Math.max(...scored.map(x=>x.value));
+ const best=scored.filter(x=>x.value===top);
+ const {p}=best[Math.floor(draw*best.length)];
+ return discoverTalent(s,p.id,faction,u.id)?p:null;
+}
+export function discoverTalent(s,id,faction,sourceId=null){
  const p=s.campaign.domestic.people.find(p=>p.id===id&&p.status==='FREE'&&!p.travel);if(!p)return false;
- const t=data(s),k=(t.knowledge[faction]??={})[id],r=record(s,id),attitude=willingness(s,id,faction).W>=60?r.phase==='SEEK'?'ready':'waiting':'unwilling';
- (t.knowledge[faction]??={})[id]={discovered:true,lastKnownCityId:p.cityId,lastSeenDay:day(s),locationConfirmed:true,lastReportedAttitude:attitude};
- if(!k?.locationConfirmed)report(s,'discovered',id,`发现${OFFICER_BY_ID[id].name}在${mapNode(s,p.cityId).name}，${TALENT_REASONS[attitude]}。`,faction);
+ const t=data(s),k=(t.knowledge[faction]??={})[id],r=record(s,id);
+ const sponsorId=k?.locationConfirmed?k.sponsorId:sourceId&&servingPeople(s).get(sourceId)?.faction===faction?sourceId:null;
+ const known=t.knowledge[faction][id]={discovered:true,lastKnownCityId:p.cityId,lastSeenDay:day(s),locationConfirmed:true,...(sponsorId?{sponsorId}:{})};
+ const {W,sponsor}=willingness(s,id,faction);
+ const attitude=known.lastReportedAttitude=W>=60?r.phase==='SEEK'?'ready':'waiting':'unwilling';
+ const by=sponsor?`${OFFICER_BY_ID[sponsor.id].name}举荐，入仕意愿增加${sponsor.bonus}。`:'';
+ if(!k?.locationConfirmed)report(s,'discovered',id,`发现${OFFICER_BY_ID[id].name}在${mapNode(s,p.cityId).name}。${by}${TALENT_REASONS[attitude]}。`,faction);
  return true;
 }
 export function activateScheduledScenarioPeople(s){
@@ -144,10 +159,18 @@ export function completeTalentProject(s,a,c,factor){
  if(actor?.mission&&actual!==actor.mission.location){p.state='PAUSED';p.reason='range';return {actual:0,details:'接洽对象已经离开，未产生远程接洽进度'};}
  const check=talentEligibility(s,p.personId,c.owner,c.id,p.mode);
  if(!check.ok||(p.mode==='persuade'&&servingPeople(s).get(p.personId)?.faction!==p.targetFaction)){p.state='PAUSED';p.reason=check.ok?'invalid':check.reason;p.nextAttemptDay=day(s)+(p.mode==='persuade'?30:20)+1;return {actual:0,details:`接洽中止：${TALENT_REASONS[p.reason]}，不退已付费用`};}
- const gain=Math.min(Math.floor(progressFor(factor)*workQuantity(factor,workProfile(a.action.traitIds,ACTIONS[a.action.key]))),Math.max(0,projectNeed(p.personId,p.mode)-p.progress));p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
+ const room=Math.max(0,projectNeed(p.personId,p.mode)-p.progress);
+ const basic=Math.min(room,Math.floor(progressFor(factor)*workQuantity(factor,workProfile(a.action.traitIds,ACTIONS[a.action.key]))));
+ const extra=p.mode==='hire'&&factor>=1?Math.min(room-basic,introductionProgress(s,p.personId,c.owner,a.officerId)):0;
+ const gain=basic+extra;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
  p.nextAttemptDay=day(s)+(factor<1?(p.mode==='hire'?20:30):0)+1;
  if(gain&&a.officerId!==p.personId){const info=relationshipInfo(a.officerId,p.personId,s.relationshipScores,s.relationshipTypes);if(info.type!=='disliked'&&info.score<65)changeRelationshipScore({relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes},a.officerId,p.personId,1);}
- return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
+ return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
+}
+function signingCredit(p){
+ const executor=OFFICER_BY_ID[p.executorId].name;
+ if(!p.referredBy)return executor+'经办';
+ return p.referredBy===p.executorId?executor+'举荐并经办':OFFICER_BY_ID[p.referredBy].name+'举荐，'+executor+'经办';
 }
 function stableRank(s,key){let hash=s.seed>>>0;for(const ch of key)hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;return hash/4294967296;}
 export function resolveTalentOffers(s,cancel){
@@ -162,7 +185,7 @@ export function resolveTalentOffers(s,cancel){
    const rank=x=>x.e.W+(close.length>1?stableRank(s,`${day(s)}:${id}:${x.p.factionId}`)*4-2:0);
    close.sort((a,b)=>rank(b)-rank(a)||stableRank(s,`${id}:${b.p.factionId}`)-stableRank(s,`${id}:${a.p.factionId}`)||a.p.factionId.localeCompare(b.p.factionId));winners.push(close[0]);}
   winners.sort((a,b)=>b.e.W-a.e.W||b.e.Q-a.e.Q||a.p.createdOrder-b.p.createdOrder||a.p.personId.localeCompare(b.p.personId));
-  const {p}=winners[0],free=s.campaign.domestic.people.find(x=>x.id===p.personId),existing=s.campaign.idle.find(o=>o.unit.id===p.personId),location=free?.cityId||existing?.location;
+  const {p,e}=winners[0],free=s.campaign.domestic.people.find(x=>x.id===p.personId),existing=s.campaign.idle.find(o=>o.unit.id===p.personId),location=free?.cityId||existing?.location;
   if(!location){offers=offers.filter(x=>x!==p);continue;}
   const unit=free?(free.unit||makeOfficer(p.personId,0,0,1,s.seed)):existing.unit;
   const previousFaction=record(s,p.personId).meritFaction||existing?.faction;
@@ -182,7 +205,10 @@ export function resolveTalentOffers(s,cancel){
   const r=record(s,p.personId);Object.assign(r,{idleTurns:0,idleDays:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0,graceUntilDay:day(s)+91+(location===p.cityId?0:2),voluntaryFaction:p.factionId});
   for(const other of Object.values(t.projects).filter(x=>x.personId===p.personId)){if(other!==p&&other.state!=='CLOSED'){const o=servingPeople(s).get(other.executorId),penalty=Math.max(0,PROGRESSION.failures.talentProject-other.meritPenalty);if(o?.faction===other.factionId&&penalty)settleOfficerMerit(s,o.unit,{sourceId:`talent-project-failed:${other.createdOrder}`,amount:-penalty,faction:other.factionId,cityId:other.cityId,category:'talent',reason:'接洽项目未能签约'});}if(other!==p&&other.state!=='CLOSED')report(s,'project-closed',p.personId,`${unit.name}已接受其他势力邀请，接洽项目结束。`,other.factionId);other.state='CLOSED';other.reason=other===p?'signed':'other-faction';}
   for(const knowledge of Object.values(t.knowledge))if(knowledge[p.personId])knowledge[p.personId].locationConfirmed=false;
-  report(s,'signed',p.personId,`${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
+  // Preserve the actual signatories before later transfers or lost sight.
+  if(p.mode==='hire'&&e.sponsor?.bonus)p.referredBy=e.sponsor.id;
+  const signing=signingCredit(p);
+  report(s,'signed',p.personId,`${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{signing,attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
   const executor=servingPeople(s).get(p.executorId);
   if(executor?.faction===p.factionId)settleOfficerMerit(s,executor.unit,{sourceId:`talent-signed:${p.createdOrder}`,amount:PROGRESSION.talentSigned,faction:p.factionId,cityId:p.cityId,category:'talent',reason:`促成${unit.name}签约`});
   settleMeritCapacity(s);
@@ -334,10 +360,11 @@ export function talentSummary(s,faction=playerFaction(s)){
  return {N:f.N,D:f.D,people:[...ids].map(id=>{
   const k=knowledge[id],p=t.projects[talentKey(id,faction)];
   const row={id,progress:p?.progress||0,need:projectNeed(id,p?.mode),reason:p?.reason||k?.lastReportedAttitude};
+  if(p?.reason==='signed'&&p.state==='CLOSED'&&!k?.locationConfirmed)return {...row,signing:signingCredit(p),attempts:p.attempts,spent:p.spent};
   if(p?.mode==='persuade')return {...row,mode:p.mode};
   if(!k?.locationConfirmed)return {...row,...k};
   const w=willingness(s,id,faction,context);
-  return {...row,...k,W:Math.round(w.W),H:w.H,phase:t.records[id].phase};
+  return {...row,...k,W:Math.round(w.W),H:w.H,phase:t.records[id].phase,sponsor:w.sponsor,executorId:p?.executorId,nextAttemptDay:p?.nextAttemptDay};
  }),reports:t.reports.filter(r=>r.faction===faction).slice(0,16)};
 }
 export function validateTalent(s){
@@ -365,9 +392,10 @@ export function validateTalent(s){
  const orders=new Set();
  for(const [key,p]of Object.entries(t.projects)){
   fail(key===talentKey(p.personId,p.factionId)&&OFFICER_BY_ID[p.personId]&&factions.has(p.factionId)&&['hire','persuade'].includes(p.mode)&&OFFICER_BY_ID[p.executorId]&&city(p.cityId));
+  fail(p.referredBy===undefined||p.mode==='hire'&&p.state==='CLOSED'&&p.reason==='signed'&&p.referredBy!==p.personId&&Object.hasOwn(OFFICER_BY_ID,p.referredBy),'签约举荐人无效');
   fail(Number.isSafeInteger(p.meritPenalty)&&p.meritPenalty>=0,'人才扣罚记录无效');fail(['progress','attempts','spent','createdOrder','createdDay','lastContactDay','lastDecayDay','nextAttemptDay'].every(k=>int(p[k]))&&p.progress<=projectNeed(p.personId,'persuade')&&p.createdOrder>0&&p.createdOrder<t.nextProject&&!orders.has(p.createdOrder)&&int(p.lastAttemptTurn)&&['ACTIVE','PAUSED','CLOSED'].includes(p.state)&&typeof p.reason==='string');orders.add(p.createdOrder);
  }
- for(const [f,known]of Object.entries(t.knowledge)){fail(factions.has(f)&&map(known));for(const [id,k]of Object.entries(known))fail(OFFICER_BY_ID[id]&&k.discovered===true&&city(k.lastKnownCityId)&&int(k.lastSeenDay,day(s))&&typeof k.locationConfirmed==='boolean'&&['ready','waiting','unwilling'].includes(k.lastReportedAttitude));}
+ for(const [f,known]of Object.entries(t.knowledge)){fail(factions.has(f)&&map(known));for(const [id,k]of Object.entries(known))fail(OFFICER_BY_ID[id]&&(k.sponsorId===undefined||k.sponsorId!==id&&Object.hasOwn(OFFICER_BY_ID,k.sponsorId))&&k.discovered===true&&city(k.lastKnownCityId)&&int(k.lastSeenDay,day(s))&&typeof k.locationConfirmed==='boolean'&&['ready','waiting','unwilling'].includes(k.lastReportedAttitude));}
  for(const [f,d]of Object.entries(t.demands))fail(factions.has(f)&&int(d.cities,s.cities.length)&&int(d.soldiers)&&int(d.demand)&&d.demand>=1);
 
  fail(Array.isArray(t.processedEvents)&&new Set(t.processedEvents).size===t.processedEvents.length&&t.processedEvents.every(x=>typeof x==='string'));

@@ -11,6 +11,7 @@ export const cityFocus=c=>c?.domestic?.focus?.mode??'manual';
 // Saves can contain full scheduling notes or approval errors. Only show the
 // relevant state in personnel lists, officer details and activity records.
 export function domesticWaitingStatus(reason=''){
+ if(reason==='本城访贤')return reason;
  if(reason.startsWith('协助'))return reason.includes('待提案')?'协作待批':'协助研究';
  if(reason.startsWith('提案暂缓'))return '提案暂缓';
  if(reason.startsWith('太守缓办'))return '太守缓办';

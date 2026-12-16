@@ -10,6 +10,7 @@ import {grainCapacity,unloadArmyGrain} from './city-resources.mjs';
 import {purchaseReceipt,saleReceipt} from './grain-trade-receipts.mjs';
 import {governorApprover} from './city-governance.mjs';
 import {activeGovernor,supervisionProfile,supervisionMode,supervisionRate,supervisedChance,superviseDay,recordSupervisedProgress,supervisionReceipt,validSupervision} from './governor-supervision.mjs';
+import {clearLostOpportunities,availableOpportunity,createOpportunity,opportunityName,opportunityReceipt,useWorkOpportunity,validOpportunities,validOpportunityReceipt} from './city-opportunities.mjs';
 import {chooseDomesticWork,chooseTalentContact} from './appointment-methods.mjs';
 import {cityFoodRequirement,cityDailyFood,citySupplyBudgets,forecastArmySupply,localFoodUse,withCitySupplyQueries} from './city-logistics.mjs';
 import {foodConsumption} from './army-supply.mjs';
@@ -48,9 +49,9 @@ import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
 import {domesticEffects} from './passives.mjs';
 import {relationshipInfo} from './relationships.mjs';
-import {cityReserve,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,persuasionTargets,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
+import {knownTalentWorld,introductionProgress,projectNeed,progressFor,cityReserve,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,persuasionTargets,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
-import {initializeTalent,unknownTalent,discoverTalent,talentCandidates,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,prepareEnemyDomestic,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
+import {initializeTalent,unknownTalent,discoverTalent,seekTalent,talentCandidates,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,prepareEnemyDomestic,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
 import {domesticAbility,cooperationProfile,growCooperationRelationship} from './domestic-cooperation.mjs';
 
 import {DIRECTIONS,BUILDINGS,ACTIONS} from './domestic-designs.mjs';
@@ -320,7 +321,7 @@ export function domesticManagementEstimate(s,c,u,def){
  const salary=officerSalary(u)*Math.ceil(workDuration(def.days,wp)/10);
  return {gross,cost:def.cost,salary,net:gross-def.cost,afterSalary:gross-def.cost-salary};
 }
-function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=false,resourceConflicts=false}={}){
+function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=false,resourceConflicts=false,preview=false}={}){
  const c=town(s,assignment.cityId),o=domesticOfficer(s,assignment.officerId);if(!c||!o||o.unit.mission||o.location!==c.id||o.faction!==c.owner||besieged(s,c.id))return [];
  if(researchTeamLeader(s,c,assignment))return [];
  const available=domesticWorkBudget(s,c,assignment,{ignoreFunds,resourceConflicts});
@@ -353,7 +354,13 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     if(field==='clinic')score+=st.wounded>300?30:-15;if(field==='barracks')score+=c.manpower<reserveRecruitmentTarget(s,c)?18:0;
     if(['walls','drill'].includes(field))score+=threat?20:0;
     if(BUILDINGS[field].combat&&!repairing)score=(threat?82:38)-c[field]*5+(field==='aidCamp'&&st.wounded>300?15:0);
-    if(!repairing&&field==='workshop'&&localTechnologies(c).every(t=>c.domestic.techs.includes(t)))continue;if(!repairing&&field==='hall'){if((!unknownTalent(s,c.id,c.owner).length&&!talentCandidates(s,c,'hire').length)||cash<cost+360)continue;score=20+(c.hall===0?10:0)-5*c.hall;}break;}
+    if(!repairing&&field==='workshop'&&localTechnologies(c).every(t=>c.domestic.techs.includes(t)))continue;
+    if(!repairing&&field==='hall'){
+     if(cash<cost+360)continue;
+     const firstHall=c.hall===0&&(preview||unknownTalent(s,c.id,c.owner).length>0);
+     if(!firstHall&&!talentCandidates(s,c,'hire').length)continue;
+     score=20+(c.hall===0?10:0)-5*c.hall;
+    }break;}
    case 'cash':{const left=schedulableCashWork(s,c,assignment,def,capacity);if(!left)continue;cashShare=Math.min(1,left/Math.max(1,expectedCashWork(s,c,o.unit,def)));score=wealth?28:60;break;}
    case 'effect':{if(def.value==='gold'&&!c.commerce||def.value==='grain'&&!c.farm||c.domestic.effects.some(e=>e.key===def.value&&e.untilTurn>=turn(s))||def.value==='grain'&&c.grain>=grainCapacity(c)*.9&&!cityNeedsAgriculture(s,c))continue;const value=domesticManagementEstimate(s,c,o.unit,def);if(value.net<=0)continue;score=42+Math.max(-20,Math.min(20,value.afterSalary/10));break;}
    case 'discount':{if(c.domestic.effects.some(e=>e.key==='discount:'+def.value&&e.untilTurn>=turn(s)))continue;const value=domesticManagementEstimate(s,c,o.unit,def);if(value.net<=0)continue;score=(wealth?28:38)+Math.max(-20,Math.min(20,value.afterSalary/10));break;}
@@ -396,7 +403,7 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     score=100+(threat?20:0);break;
    }
    case 'prepare':if(!canPrepareDefense(s,c,def)||c.domestic.preparation[def.value]?.until>=day(s))continue;score=threat?78:22;break;
-   case 'explore':if(!unknownTalent(s,c.id,c.owner).length)continue;score=40;break;
+   case 'explore':if(!preview&&!unknownTalent(s,c.id,c.owner).length)continue;score=40;break;
    case 'hire':case 'persuade':{
     const candidate=chooseTalentContact(talentCandidates(s,c,def.kind),id=>relationshipInfo(o.unit.id,id,s.relationshipScores,s.relationshipTypes).score);
     if(!candidate)continue;
@@ -419,6 +426,9 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
   const cooperation=Math.max(0,...collaborators.map(u=>{const p=cooperationProfile(s,o.unit,u,def);return p.chance*p.gain;}));
   const secondary=def.kind==='reassure'?ownTargets(s,c).filter(u=>u.id!==target?.id&&!targetBusy(s,u.id,c.owner)&&(d.loyalty[u.id]??85)<Math.min(85,reassuranceCap(s,u.id))).length:0;
   score*=workValue(wp,{chance:actionChance(s,c,o.unit,def,target),baseChance:actionChance(s,c,o.unit,def,target,{traits:false}),cooperation,secondary,team:!!researchTeamHelper(s,c,assignment)});
+  // A short-lived market draws merchants. Other opportunities help with the
+  // city's normal priorities without displacing urgent work.
+  if(def.kind==='cash'&&availableOpportunity(s,c,o.unit.id,'cash'))score+=60;
   if(assignment.lastKey===key)score-=assignment.failures*12;
   if(!approving&&isAIControlled(s,c.owner))score*=Math.max(1,strategicDomesticPriority(s,c.id,def));
   candidates.push({key,cost,amount,recruitMode,targetId:typeof target==='string'?target:target?.unit?.id||target?.id||null,score:score*cashShare,chance:actionChance(s,c,o.unit,def,target)});
@@ -618,13 +628,22 @@ export function domesticOutlook(s,c,u,direction){
  const suspended=c.domestic.suspended;
  if(suspended&&ACTIONS[suspended.key].direction===direction)return {label:'接续'+actionName(c,suspended.key),key:suspended.key,cost:0,days:suspended.remaining};
  if(researchTeamLeader(s,c,a))return {label:'协助研究'};
- const pick=preferredWork(s,c,u,actionCandidates(s,a,{resourceConflicts:mayPropose(s,c)}));
- if(!pick)return {label:'暂待时机'};
+ const estimate=direction==='talent'||direction==='technology'?knownTalentWorld(s,c.owner):s;
+ const pick=preferredWork(s,c,u,actionCandidates(estimate,a,{resourceConflicts:mayPropose(s,c),preview:true}));
+ if(!pick)return {label:direction==='talent'?'本城访贤':'暂待时机'};
  const def=ACTIONS[pick.key],target=pick.targetId;
  const quote=def.kind==='build'&&target?buildingWorkQuote(c,def.value,target,buildCost(s,c,def.value,u),def.days):null;
  let label=actionName(c,pick.key);
  if(def.kind==='research')label=TECHS[target].name;
  if(['hire','persuade','reassure','disaffect'].includes(def.kind))label=({hire:'登用',persuade:'劝说',reassure:'安抚',disaffect:'离间'})[def.kind]+(OFFICER_BY_ID[target]?.name||'');
+ if(def.kind==='hire'){
+  const extra=introductionProgress(estimate,target,c.owner,u.id);
+  const project=s.campaign.talent.projects[talentKey(target,c.owner)];
+  const room=projectNeed(target)-((project?.state!=='CLOSED'&&project?.progress)||0);
+  const basic=Math.floor(progressFor(1)*workQuantity(1,workProfile(taskTraits(u,def),def)));
+  label+=' · 成功可推进'+Math.min(room,basic+extra)+'点';
+ }
+ if(def.kind==='explore'||pick.key==='build_hall'&&!c.hall)label+='（视当地线索而定）';
  if(def.kind==='trade')label=(def.value==='buy'?'拟购':'拟售')+pick.amount+'粮';
  if(def.kind==='recruit')label=pick.recruitMode==='reserve'?'征集预备兵':'整补部队';
  const expenses=proposalExpenses(pick),budget=domesticWorkBudget(s,c,a);
@@ -632,7 +651,9 @@ export function domesticOutlook(s,c,u,direction){
  const days=workDays(u,pick,quote),base=quote?.days||(def.kind==='research'?TECHS[target].days:def.days);
  const supervision=supervisionProfile(s,c,u.id,pick);
  const chance=supervisedChance(pick,pick.chance,(supervision?.points||0)/100);
- return {label,key:pick.key,days,savedDays:Math.max(0,base-days),cost:pick.cost,approval,traits:matchedTraits(u,def,pick),chance,supervision,work:pick,amount:pick.amount};
+ if(def.kind==='hire')label+=' · 把握'+domesticConfidence(chance);
+ const opportunity=availableOpportunity(s,c,u.id,def.kind);
+ return {label,key:pick.key,opportunity,days,savedDays:Math.max(0,base-days),cost:pick.cost,approval,traits:matchedTraits(u,def,pick),chance,supervision,work:pick,amount:pick.amount};
 }
 function shared_start(s,a,c,pick,{approved=false,siteId:approvedSite=null,allowProposal=true}={}){
  const def=ACTIONS[pick.key],o=domesticOfficer(s,a.officerId);
@@ -697,7 +718,11 @@ function startAssignedDomesticWork(s,assignments,{newTurn,allowProposals}){
   const lead=researchTeamLeader(s,c,a);if(lead){a.waiting=`协助${domesticOfficer(s,lead.officerId).unit.name}研究${lead.proposal?'，待提案获准后共同办理':''}`;continue;}
   if(c.domestic.suspended&&ACTIONS[c.domestic.suspended.key].direction===a.direction){a.action=c.domestic.suspended;const u=domesticOfficer(s,a.officerId).unit,def=ACTIONS[a.action.key];a.action.traitIds=taskTraits(u,def);a.action.chance=actionChance(s,c,u,def,a.action.targetId);if(a.action.incidentId!==null&&!s.campaign.domestic.incidents.events.find(r=>r.id===a.action.incidentId)?.officerIds.includes(a.officerId))a.action.incidentId=null;delete c.domestic.suspended;c.project.actionId=a.action.id;emit(s,a,'resume',`${c.name}${def.name}接续，保留原进度且不重复收费。`);continue;}
   const resourceConflicts=allowProposals&&mayPropose(s,c);
-  const options=actionCandidates(s,a,{resourceConflicts});if(!options.length){a.waiting=newTurn?'资源、条件不足或暂无值得执行的行动':'暂无无需批准的事务，空闲至下一旬';continue;}
+  const options=actionCandidates(s,a,{resourceConflicts});
+  if(!options.length&&newTurn&&a.direction==='talent'){
+   a.inquiryDay=day(s);a.waiting='本城访贤';continue;
+  }
+  if(!options.length){a.waiting=newTurn?'资源、条件不足或暂无值得执行的行动':'暂无无需批准的事务，空闲至下一旬';continue;}
   // Keep a single selection draw per start. Only equal preferences use it.
   const pick=preferredWork(s,c,domesticOfficer(s,a.officerId).unit,options,domesticRandom(s));
   start(s,a,c,pick,{allowProposal:allowProposals});
@@ -767,8 +792,12 @@ function advanceResearch(s,a,c,supervision){
  const assisted=Math.min(TECHS[r.type].requiredProgress,Math.round((before+guided)*10000)/10000);
  r.progress=Math.min(TECHS[r.type].requiredProgress,Math.round((before+guided*extra)*10000)/10000);r.workedDays++;
  recordSupervisedProgress(supervision,normalProgress,assisted);
- x.researchActual=Math.round((x.researchActual+r.progress-before)*10000)/10000;
  if(coop&&!coop.applied)settleCooperation(s,a,c,coop,assisted-before,r.progress-before,'研究进度');
+ if(r.progress>before){
+  const gain=useWorkOpportunity(s,a,availableOpportunity(s,c,a.officerId,'research'),TECHS[r.type].requiredProgress-r.progress,'research');
+  if(gain)r.progress=Math.round((r.progress+gain)*10000)/10000;
+ }
+ x.researchActual=Math.round((x.researchActual+r.progress-before)*10000)/10000;
  if(r.progress>=TECHS[r.type].requiredProgress)x.remaining=0;
 }
 function assistedOutcome(roll,baseChance,chance){
@@ -847,7 +876,7 @@ function complete(s,a,c){
    details=`实际恢复${actual}名伤兵，转入本城预备兵`;break;}
   case 'repair':actual=x.repairActual;c.project=null;details=`恢复建筑耐久${actual}，当前${buildingDurability(c,x.buildingKey).hp}/${buildingDurability(c,x.buildingKey).maxHp}`;break;
   case 'prepare':if(factor){const old=c.domestic.preparation[def.value],previous=old?.until>=day(s)?old.amount:0,raw=def.power*Math.min(1,factor),cap=Math.max(0,(def.value==='intent'?(work.effect?ECONOMY_RULES.work.preparationIntentMax:30)-drillOpeningIntent(c,s):(work.effect?ECONOMY_RULES.work.preparationShieldMax:.35)-.13-c.walls*.02));const amount=boost(raw,cap,n=>Math.round(n*10000)/10000);extraQuantity=Math.max(0,coopBefore-Math.max(previous,coopBefore-extraQuantity));coopBefore=Math.max(previous,coopBefore);coopAfter=Math.max(previous,coopAfter);c.domestic.preparation[def.value]={amount:Math.max(previous,amount),until:day(s)+(work.durationDays||30),actionId:x.id};}details=factor?`取得${work.durationDays||30}天内下一场本城守城战的一次准备加成`:'准备未奏效';break;
-  case 'explore':{const pool=unknownTalent(s,c.id,c.owner);if(factor&&pool.length){const p=pool[Math.floor(domesticRandom(s)*pool.length)];discoverTalent(s,p.id,c.owner);changed=true;details=`发现${OFFICER_BY_ID[p.id].name}，可查看求仕态度`;}else details='未发现新人';break;}
+  case 'explore':{const pool=unknownTalent(s,c.id,c.owner);if(factor&&pool.length){const p=seekTalent(s,pool,o.unit,c.owner,domesticRandom(s));changed=true;details=`发现${OFFICER_BY_ID[p.id].name}，可查看求仕态度`;}else details='未发现新人';break;}
   case 'hire':case 'persuade':{const result=completeTalentProject(s,a,c,factor);actual=result.actual;changed=actual>0;details=result.details;break;}
   case 'disaffect':{const before=s.campaign.domestic.loyalty[x.targetId]??85;actual=Math.min(before,Math.max(0,Math.floor(def.value*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity)));s.campaign.domestic.loyalty[x.targetId]=before-actual;details=`${OFFICER_BY_ID[x.targetId].name}忠诚降低${actual}，未改变所属势力`;break;}
   case 'reassure':{const d=s.campaign.domestic,u=ownTargets(s,c).find(u=>u.id===x.targetId);if(u){const d=s.campaign.domestic,g=residentOfficer(s,c.governor),bonus=Math.max(domesticEffects(g?.location===c.id&&g?.faction===c.owner?g.unit:null).relief||0,domesticEffects(o.unit).relief||0);actual=Math.max(0,Math.min(reassuranceCap(s,u.id)-(d.loyalty[u.id]??85),Math.floor((def.value+bonus)*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity)));d.loyalty[u.id]=(d.loyalty[u.id]??85)+actual;}const primary=actual;let others=0;if(primary>0&&factor>=1&&work.secondaryTargets){const targets=ownTargets(s,c).filter(v=>v.id!==x.targetId&&!targetBusy(s,v.id,c.owner)&&(d.loyalty[v.id]??85)<85&&reassuranceCap(s,v.id)>(d.loyalty[v.id]??85)).sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id)).slice(0,work.secondaryTargets);for(const v of targets){const n=Math.max(0,Math.min(reassuranceCap(s,v.id)-(d.loyalty[v.id]??85),Math.floor(primary*work.secondaryFraction)));d.loyalty[v.id]=(d.loyalty[v.id]??85)+n;others+=n;}}actual+=others;details=`原目标忠诚提高${primary}${others?'；其他本城目标合计提高'+others:''}`;break;}
@@ -875,6 +904,11 @@ function complete(s,a,c){
  const trade=x.key==='buy'?purchaseReceipt(actual,x.cost,refund):x.key==='sell'?saleReceipt(actual,saleGross,saleFee):{};
  const reportSite=['hire','persuade','disaffect'].includes(def.kind)&&o.unit.mission?o.unit.mission.location:x.siteId;
  const reportTask=['hire','persuade'].includes(def.kind)?`与${OFFICER_BY_ID[x.targetId].name}的接洽${actual>0?'取得进展':'未推进'}`:`${def.name}${result}`;
+ const earnedLead=valid&&factor>=1&&actual>0&&(def.kind==='grain'||def.kind==='cash'&&actual>x.cost)
+  ?createOpportunity(s,c,def.kind==='grain'?'grain':'merchant',a.officerId,{source:x.assistance}):null;
+ if(x.assistance)details+='。'+opportunityReceipt(x.assistance);
+ if(x.assistance?.kind==='market'&&!earnedLead&&factor<1)details+='。'+(factor?'集市只办成一部分':'集市未能办成')+'，未获商人引荐';
+ if(earnedLead)details+='。'+opportunityName(earnedLead)+'，下旬起可用';
  const supervision=valid?supervisionReceipt(x,extraQuantity,withHelper(unsupervised),chance):null;
  if(supervision?.points){
   // Replay no actions. Compare only this same roll, with the same helper and
@@ -883,9 +917,9 @@ function complete(s,a,c){
   const grade=f=>f>1?'出色':f>=1?'成功':f>0?'部分达成':'失败';
   if(factor>prior&&grade(factor)!==grade(prior))supervision.grade={before:grade(prior),after:grade(factor)};
  }
- emit(s,a,factor>=1?'complete':'failure',`${o.unit.name}在${buildingSiteName(s,reportSite)}${reportTask}：${details}。`,{result,incidentId,...(supervision?{supervision}:{}),spent:x.cost-refund+saleFee,actual,factor,traits:x.traitIds,...(x.meritDays<def.days&&def.kind==='trade'?{workDays:x.meritDays}:{}),changed,leveled:!!growth&&growth.after!==growth.before,growth,...(growth?{meritSourceId:`merit:domestic:${x.id}:${day(s)}:${a.officerId}`} : {}),earned:earned-share,penalty,siteId:x.siteId,...(reward?{reward}:{}),...(creditKey?{resourceCredit:{gold:0,grain:0,manpower:0,[creditKey]:actual}}:{}),...trade});
+ emit(s,a,factor>=1?'complete':'failure',`${o.unit.name}在${buildingSiteName(s,reportSite)}${reportTask}：${details}。`,{result,incidentId,...(x.assistance?{assistance:x.assistance}:{}),...(earnedLead?{opportunity:earnedLead.kind}:{}),...(supervision?{supervision}:{}),spent:x.cost-refund+saleFee,actual,factor,traits:x.traitIds,...(x.meritDays<def.days&&def.kind==='trade'?{workDays:x.meritDays}:{}),changed,leveled:!!growth&&growth.after!==growth.before,growth,...(growth?{meritSourceId:`merit:domestic:${x.id}:${day(s)}:${a.officerId}`} : {}),earned:earned-share,penalty,siteId:x.siteId,...(reward?{reward}:{}),...(creditKey?{resourceCredit:{gold:0,grain:0,manpower:0,[creditKey]:actual}}:{}),...trade});
  recordTreasureWork(s,{id:'work:'+x.id,key:x.key,officerId:a.officerId,faction:c.owner,cityId:c.id,siteId:x.siteId,factor,productive,finished:!(def.kind==='build'&&factor<1)});
- if(def.kind==='build'&&factor<1){delete x.supervision;return;}
+ if(def.kind==='build'&&factor<1){delete x.supervision;delete x.assistance;return;}
  c.domestic.cooldowns[x.key]=day(s)+(def.kind==='disaffect'?30:def.kind==='prepare'?10:1);a.action=null;a.routineDay=day(s)+1;a.waiting='本次行动结束，待接续无需批准的事务';
  if(valid&&!o.unit.mission&&!pendingDomesticOrder(s,a.officerId)&&!plannedOfficer(s,a.officerId)&&strategicTraits(o.unit,'chain').some(t=>t.kinds.includes(def.kind))){if(factor>=1)c.domestic.cooldowns[x.key]=day(s);const follow=actionCandidates(s,a).find(p=>def.kind==='reassure'?ACTIONS[p.key].kind==='reassure'&&p.targetId!==x.targetId:ACTIONS[p.key].kind==='research');if(follow&&factor>=1)start(s,a,c,follow);}
 }
@@ -902,6 +936,7 @@ export function completeBattleBuildingWork(s,cityIds){
  }
 }
 export function reconcileDomestic(s){
+ clearLostOpportunities(s);
  for(const c of s.cities)expandDomesticStaffing(c);
  // Completed facilities in a captured small city remain there and change administrator.
  for(const c of s.cities)for(const [key,sites] of Object.entries(c.domestic.buildingSites)){
@@ -915,9 +950,29 @@ export function reconcileDomestic(s){
  for(const c of s.cities)if(c.domestic.approvalGovernor&&!governorApprover(s,c))c.domestic.approvalGovernor=null;
  for(const c of s.cities)if(c.domestic.owner!==c.owner){
   for(const a of [...s.campaign.domestic.assignments].filter(a=>a.cityId===c.id))cancelDomestic(s,a.officerId,'因城池失守结束委任');
+  if(c.domestic.suspended)delete c.domestic.suspended.assistance;
   delete c.domestic.focus;c.domestic.owner=c.owner;c.domestic.approvalGovernor=null;c.domestic.preparation={intent:null,shield:null};c.domestic.reserved=0;c.domestic.effects=[];
  }
  for(const a of [...s.campaign.domestic.assignments]){const o=domesticOfficer(s,a.officerId),c=town(s,a.cityId);if(!o||o.location!==c.id||o.faction!==c.owner)cancelDomestic(s,a.officerId,'离开岗位');}
+}
+// A full idle talent appointment can ask around the city. It never
+// displaces a paid engagement, and a preview never samples hidden people.
+function finishLocalInquiries(s){
+ const visited=new Set();
+ for(const a of s.campaign.domestic.assignments){
+  if(!a.inquiryDay)continue;
+  const c=town(s,a.cityId),u=domesticOfficer(s,a.officerId)?.unit;
+  if(a.action||a.proposal||a.direction!=='talent'||!u||u.mission||u.scouting||pendingDomesticOrder(s,a.officerId)||plannedOfficer(s,a.officerId)||besieged(s,c.id)){
+   delete a.inquiryDay;continue;
+  }
+  if(day(s)%10)continue;
+  const full=day(s)-a.inquiryDay===9;
+  delete a.inquiryDay;
+  if(!full||visited.has(c.id))continue;
+  visited.add(c.id);
+  const found=seekTalent(s,s.campaign.domestic.people.filter(p=>p.cityId===c.id),u,c.owner);
+  if(found)emit(s,a,'inquiry',`${u.name}走访${c.name}，举荐${OFFICER_BY_ID[found.id].name}。`,{personId:found.id});
+ }
 }
 export function finishDomesticDay(s){
  if(s.campaign.domestic.lastFinishedDay===day(s))return;
@@ -943,6 +998,12 @@ export function finishDomesticDay(s){
   // advancing so a failed opportunity never leaves a complete, locked project.
   if(kind==='research'&&!completionAvailable(s,c,x)){complete(s,a,c);continue;}
   if(ACTIONS[x.key].kind==='grain'&&hasStrategicTrait(u,'farmTroops')){const troopUnits=farmTroops(s,c,u),rule=strategicTraits(u,'farmTroops')[0].strategic;x.farmSource=u.id;x.farmRate=rule.bonus;x.farmDays++;x.farmContribution+=Math.min(1,troopUnits.reduce((n,v)=>n+v.troops,0)/rule.requiredTroops);}
+  const lead=!x.assistance&&availableOpportunity(s,c,a.officerId,kind);
+  if(lead&&kind!=='research'&&kind!=='build'&&x.remaining>1&&completionAvailable(s,c,x)){
+   // Keep at least one real working day and the original settlement roll.
+   const saved=useWorkOpportunity(s,a,lead,x.remaining-1,'days');
+   x.remaining-=saved;x.meritDays-=saved;
+  }
   const supervision=superviseDay(s,c,a);
   const coop=cooperationFor(s,a),beforeRemaining=x.remaining,modifier=incidentModifiers(s,a),beforeHp=['build','repair'].includes(kind)?buildingDurability(c,c.project.key,c.project.siteId).hp:0,beforeResearch=c.domestic.research?.progress||0;
   if(kind==='build'){
@@ -950,7 +1011,8 @@ export function finishDomesticDay(s){
    const progress=Math.min(x.remaining,guided+(coop?.success?Math.min(10,x.remaining)*coop.gain:0));
    recordSupervisedProgress(supervision,normal,guided);
    if(coop)settleCooperation(s,a,c,coop,guided,progress,'施工进度（天）');
-   x.remaining=Math.max(0,Math.round((x.remaining-progress)*10000)/10000);
+   const additional=progress>0?useWorkOpportunity(s,a,lead,x.remaining-progress,'work'):0;
+   x.remaining=Math.max(0,Math.round((x.remaining-progress-additional)*10000)/10000);
   }else x.remaining=Math.max(0,x.remaining-1);
   if(kind==='build')restoreBuilding(c,ACTIONS[x.key].value,x.siteId,Math.round(c.project.hpPerDay*beforeRemaining)-Math.round(c.project.hpPerDay*x.remaining),{finish:false});
   if(kind==='repair'){const def=ACTIONS[x.key],work=workProfile(x.traitIds,def,x.targetId),factor=workFactor(outcome(x.repairRoll,effectiveDomesticChance(s,a)),work),quantity=x.traitIds.reduce((n,id)=>Math.max(n,WORK_TRAITS[id].quantity||0),0),record=buildingDurability(c,x.buildingKey),normal=Math.min(record.maxHp-record.hp,c.project.hpPerDay*factor*(1+quantity)*workQuantity(factor,work)*modifier.progress),extra=coop?.success&&!coop.applied?1+coop.gain*(work.cooperationMultiplier||1):1,baseline=Math.min(record.maxHp-record.hp,Math.max(0,Math.round(normal+x.repairCarry))),guided=normal*(1+(supervision?.rate||0)),assisted=Math.max(0,Math.min(record.maxHp-record.hp,Math.round(guided+x.repairCarry))),raw=guided*extra+x.repairCarry,rounded=Math.round(raw),actual=restoreBuilding(c,x.buildingKey,c.id,rounded);recordSupervisedProgress(supervision,baseline,assisted);x.repairCarry=actual<rounded?0:Math.round((raw-rounded)*10000)/10000;x.repairActual+=actual;if(coop&&!coop.applied)settleCooperation(s,a,c,coop,assisted,actual,'建筑耐久');if(record.hp===record.maxHp)x.remaining=0;}
@@ -969,6 +1031,8 @@ export function finishDomesticDay(s){
  // spontaneous resignation risk. There is no scheduled departure date.
  resolveTalentResignations(s,cancelDomestic);
  if(day(s)%10===0)resolveTalentOffers(s,cancelDomestic);
+ finishLocalInquiries(s);
+ clearLostOpportunities(s,true);
  s.campaign.domestic.lastFinishedDay=day(s);
 }
 export function generateDomesticOpportunities(s){
@@ -988,6 +1052,7 @@ export function validateDomestic(s){
  const fail=(ok,msg='内政存档无效')=>{if(!ok)throw new Error(msg);},int=(v,max=1e9)=>Number.isSafeInteger(v)&&v>=0&&v<=max,num=(v,max=1e9)=>Number.isFinite(v)&&v>=0&&v<=max;
  validateTalent(s);
  validateBuildingDurability(s,fail);validateDomesticIncidents(s,fail);
+ fail(validOpportunities(s),'城中机会无效');
  const d=s.campaign.domestic;fail(d?.version===28&&int(d.approvalClosedTurn,turn(s))&&typeof d.autoApprove==='boolean','内政存档版本不兼容，请重新开始');fail(d.priorities&&typeof d.priorities==='object'&&!Array.isArray(d.priorities)&&Object.keys(d.priorities).every(f=>FACTIONS[f])&&s.cities.filter(c=>c.owner!=='neutral').every(c=>Array.isArray(d.priorities[c.owner])),'内政势力优先级无效');for(const priority of Object.values(d.priorities))fail(Array.isArray(priority)&&priority.length===Object.keys(DIRECTIONS).length&&new Set(priority).size===priority.length&&priority.every(x=>DIRECTIONS[x]),'内政优先级无效');fail(int(d.seed,0xffffffff)&&int(d.nextId)&&int(d.lastOpportunityTurn,turn(s))&&d.lastFinishedDay===day(s)-1,'内政日期或随机状态无效');
  const map=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const occupiedSites=new Set();
@@ -1018,7 +1083,7 @@ export function validateDomestic(s){
  for(const p of d.people){fail(OFFICER_BY_ID[p.id]&&!people.has(p.id)&&town(s,p.cityId),'候选人物重复或无效');people.add(p.id);}
  function checkAction(x){const def=ACTIONS[x?.key];fail(x&&validSupervision(x,OFFICER_BY_ID,day(s)),'内政督办记录无效');if(def?.kind==='heal')fail(int(x.poolWounded)&&x.recipients?.length===0,'城市救治人数无效');fail(Number.isFinite(x.meritDays)&&x.meritDays>0&&x.meritDays<=500,'事务功绩工期无效');fail(def&&int(x.id)&&!ids.has(x.id)&&x.id<d.nextId&&int(x.cost)&&int(x.amount)&&num(x.chance,1)&&num(x.remaining,['build','repair'].includes(def?.kind)?500:30)&&x.remaining>0&&int(x.startedDay,day(s))&&typeof x.paused==='boolean'&&int(x.farmDays,day(s))&&num(x.farmContribution,x.farmDays)&&num(x.farmRate,1.5)&&(x.farmSource===null?x.farmDays===0:hasStrategicTrait({id:x.farmSource},'farmTroops'))&&Array.isArray(x.recipients),'内政行动无效');ids.add(x.id);fail(Array.isArray(x.traitIds)&&new Set(x.traitIds).size===x.traitIds.length&&x.traitIds.every(id=>(!WORK_TRAITS[id]?.work||WORK_TRAITS[id].work.actions.includes(def.id))&&WORK_TRAITS[id]?.kinds?.includes(def.kind)&&(!WORK_TRAITS[id].direction||WORK_TRAITS[id].direction===def.direction)&&(!WORK_TRAITS[id].value||WORK_TRAITS[id].value===def.value))&&num(x.unitCost,1),'内政特性快照无效');fail(x.targetId===null||typeof x.targetId==='string');const seen=new Set();for(const r of x.recipients){fail(OFFICER_BY_ID[r.id]&&!seen.has(r.id)&&int(r.amount));seen.add(r.id);}if(def.kind==='disaffect')fail(OFFICER_BY_ID[x.targetId]&&Object.hasOwn(FACTIONS,x.targetFaction),'离间目标与原势力无效');if(def.kind==='repair')fail(['walls','watchtower'].includes(x.buildingKey)&&num(x.repairRoll,1)&&int(x.repairActual)&&Number.isFinite(x.repairCarry)&&Math.abs(x.repairCarry)<=.5,'修复事务无效');if(def.kind==='research')fail(TECHS[x.targetId]&&num(x.researchRoll,1)&&num(x.researchActual,100),'研究事务无效');if(def.kind==='recruit')fail(num(x.militaryMultiplier,1)&&x.militaryMultiplier>=.75&&int(x.baseCost)&&x.baseCost===Math.ceil(def.cost*x.militaryMultiplier)&&['reserve','replenish'].includes(x.recruitMode)&&(x.recruitMode==='reserve'?x.recipients.length===0&&x.unitCost===0&&x.cost===ECONOMY_RULES.recruitment.reserveCost+(x.key==='urgent'?def.cost:0)&&x.amount<=Math.ceil(def.reserveValue*reserveWorkScale(100)*1.5*MAX_WORK_CAPACITY):x.recipients.every(r=>TROOPS[r.type])&&x.amount===x.recipients.reduce((n,r)=>n+r.amount,0)));}
  const claim=(set,key)=>{fail(!set.has(key),'内政行动重复占用目标或队列');set.add(key);};
- for(const a of d.assignments){const c=town(s,a.cityId),o=domesticOfficer(s,a.officerId);fail((a.automatic===undefined||a.automatic===true)&&c&&o&&o.location===c.id&&o.faction===c.owner&&DIRECTIONS[a.direction]&&!actors.has(a.officerId)&&int(a.id)&&!ids.has(a.id)&&a.id<d.nextId&&int(a.lastTurn,turn(s))&&int(a.routineDay,day(s)+1)&&(!a.routineDay||!a.action&&!a.proposal)&&int(a.failures)&&typeof a.waiting==='string'&&a.waiting.length<300);actors.add(a.officerId);ids.add(a.id);fail(a.lastKey===null||ACTIONS[a.lastKey]);if(a.action){const x=a.action,def=ACTIONS[x.key];checkAction(x);fail(JSON.stringify(x.traitIds)===JSON.stringify(taskTraits(o.unit,def))&&x.unitCost===(def.kind==='recruit'&&x.recruitMode==='replenish'?(x.key==='urgent'?.4:.25)*(1-taskTraitBonus(o.unit,def,'recruitDiscount')):0),'内政特性与执行人不符');fail(def.direction===a.direction);if(['build','repair'].includes(def.kind)){claim(constructionSlots,c.id);fail(c.project?.actionId===x.id&&c.project.key===(def.kind==='repair'?x.buildingKey:def.value));}if(['build','repair'].includes(def.kind))fail(validWorkMerit(c.project),'工程功绩记录无效');if(def.kind==='research'){fail(validWorkMerit(c.domestic.research),'研究功绩记录无效');claim(researchSlots,c.id);}if(['hire','persuade','disaffect','reassure'].includes(def.kind))claim(targetSlots,def.kind==='reassure'?x.targetId:talentKey(x.targetId,c.owner));if(['effect','discount','prepare'].includes(def.kind))claim(effectSlots,c.id+':'+def.kind+':'+def.value);if(def.opportunity||def.kind==='rescue')claim(opportunitySlots,c.id+':'+(def.opportunity||def.value));}}
+ for(const a of d.assignments){const c=town(s,a.cityId),o=domesticOfficer(s,a.officerId);fail(a.inquiryDay===undefined||a.direction==='talent'&&int(a.inquiryDay,day(s))&&a.inquiryDay>0&&day(s)-a.inquiryDay<10,'访贤时间无效');fail((a.automatic===undefined||a.automatic===true)&&c&&o&&o.location===c.id&&o.faction===c.owner&&DIRECTIONS[a.direction]&&!actors.has(a.officerId)&&int(a.id)&&!ids.has(a.id)&&a.id<d.nextId&&int(a.lastTurn,turn(s))&&int(a.routineDay,day(s)+1)&&(!a.routineDay||!a.action&&!a.proposal)&&int(a.failures)&&typeof a.waiting==='string'&&a.waiting.length<300);actors.add(a.officerId);ids.add(a.id);fail(a.lastKey===null||ACTIONS[a.lastKey]);if(a.action){const x=a.action,def=ACTIONS[x.key];checkAction(x);fail(validOpportunityReceipt(s,x.assistance,def.kind,def.kind==='build'?null:a.officerId,c.id,c.owner),'事务机会记录无效');fail(JSON.stringify(x.traitIds)===JSON.stringify(taskTraits(o.unit,def))&&x.unitCost===(def.kind==='recruit'&&x.recruitMode==='replenish'?(x.key==='urgent'?.4:.25)*(1-taskTraitBonus(o.unit,def,'recruitDiscount')):0),'内政特性与执行人不符');fail(def.direction===a.direction);if(['build','repair'].includes(def.kind)){claim(constructionSlots,c.id);fail(c.project?.actionId===x.id&&c.project.key===(def.kind==='repair'?x.buildingKey:def.value));}if(['build','repair'].includes(def.kind))fail(validWorkMerit(c.project),'工程功绩记录无效');if(def.kind==='research'){fail(validWorkMerit(c.domestic.research),'研究功绩记录无效');claim(researchSlots,c.id);}if(['hire','persuade','disaffect','reassure'].includes(def.kind))claim(targetSlots,def.kind==='reassure'?x.targetId:talentKey(x.targetId,c.owner));if(['effect','discount','prepare'].includes(def.kind))claim(effectSlots,c.id+':'+def.kind+':'+def.value);if(def.opportunity||def.kind==='rescue')claim(opportunitySlots,c.id+':'+(def.opportunity||def.value));}}
  for(const a of d.assignments){
   fail(a.proposal===null||a.proposal&&typeof a.proposal==='object','提案状态无效');if(!a.proposal)continue;
   fail(domesticApprovalPhase(s),'内政提案仅可保留在旬初审批窗口');
@@ -1049,10 +1114,10 @@ export function validateDomestic(s){
   for(const e of x.opportunities)fail(['master','capture','disaster','mold'].includes(e.kind)&&int(e.expires)&&int(e.amount)&&num(e.saved,1));
   for(const v of Object.values(x.cooldowns))fail(int(v));
   for(const key of ['intent','shield']){const p=x.preparation[key];fail(p===null||num(p.amount,key==='intent'?ECONOMY_RULES.work.preparationIntentMax:ECONOMY_RULES.work.preparationShieldMax)&&int(p.until)&&int(p.actionId));}
-  if(x.suspended){checkAction(x.suspended);fail(['build','repair'].includes(ACTIONS[x.suspended.key].kind)&&c.project?.domestic&&c.project.actionId===null);}
+  if(x.suspended){checkAction(x.suspended);fail(validOpportunityReceipt(s,x.suspended.assistance,ACTIONS[x.suspended.key].kind,null,c.id,c.owner),'暂停工程机会记录无效');fail(['build','repair'].includes(ACTIONS[x.suspended.key].kind)&&c.project?.domestic&&c.project.actionId===null);}
   if(c.project?.domestic)fail(x.suspended||d.assignments.some(a=>a.cityId===c.id&&a.action?.id===c.project.actionId));
  }
- for(const e of d.events)fail(int(e.id)&&e.id<d.nextId&&int(e.day,day(s))&&typeof e.text==='string'&&e.text.length<1000&&['assignment','start','complete','failure','cancel','pause','resume','event','cooperation','order-wait','order-done','order-cancel','proposal','proposal-approved','proposal-rejected','proposal-withdrawn','incident'].includes(e.phase));
+ for(const e of d.events)fail(int(e.id)&&e.id<d.nextId&&int(e.day,day(s))&&typeof e.text==='string'&&e.text.length<1000&&['assignment','start','complete','failure','cancel','pause','resume','event','cooperation','order-wait','order-done','order-cancel','proposal','proposal-approved','proposal-rejected','proposal-withdrawn','incident','inquiry'].includes(e.phase));
 }
 
 const farmContribution=x=>Math.min(1.5,x.farmContribution/Math.max(1,x.meritDays)*x.farmRate);
@@ -1082,7 +1147,7 @@ function farmTroops(s,c,u){
 function referralAfterWork(s,c,u,x){
  const traits=strategicTraits(u,'referral').filter(t=>t.kinds.includes(ACTIONS[x.key].kind));if(!traits.length)return;
  const count=Math.max(...traits.map(t=>t.strategic.count)),threshold=Math.min(...traits.map(t=>t.strategic.relation));const sources=[u.id];if(count>1&&x.targetId&&OFFICER_BY_ID[x.targetId])sources.push(x.targetId);
- for(let n=0;n<count;n++){const p=s.campaign.domestic.people.filter(p=>p.status==='FREE'&&!p.travel&&!s.campaign.talent.knowledge[c.owner]?.[p.id]?.locationConfirmed&&sources.some(id=>id!==p.id&&relationshipInfo(id,p.id,s.relationshipScores,s.relationshipTypes).score>=threshold)).sort((a,b)=>a.id.localeCompare(b.id))[0];if(!p)break;discoverTalent(s,p.id,c.owner);sources.push(p.id);}
+ for(let n=0;n<count;n++){const p=s.campaign.domestic.people.filter(p=>p.status==='FREE'&&!p.travel&&!s.campaign.talent.knowledge[c.owner]?.[p.id]?.locationConfirmed&&sources.some(id=>id!==p.id&&relationshipInfo(id,p.id,s.relationshipScores,s.relationshipTypes).score>=threshold)).sort((a,b)=>a.id.localeCompare(b.id))[0];if(!p)break;discoverTalent(s,p.id,c.owner,u.id);sources.push(p.id);}
 }
 
 export function assignDomestic(...args){return runCoordinatedAction('assignDomestic',args,()=>shared_assignDomestic(...args));}

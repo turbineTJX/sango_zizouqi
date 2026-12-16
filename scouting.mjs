@@ -9,7 +9,9 @@ import {isCampaignPlanning} from './ai-turn.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {createOpportunity,scoutOpportunity,freshScoutSite,opportunityName,opportunityUse} from './city-opportunities.mjs';
 import {specialistSight,scoutMethodName} from './appointment-methods.mjs';
+import {seekTalent} from './talent-lifecycle.mjs';
 import {finishScoutLesson} from './opening-scout-lesson.mjs';
 import {personnelEvent} from './officer-fates.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
@@ -154,7 +156,7 @@ export function advanceScouting(s){
   if(!o||o.faction!==t.faction||o.location!==t.homeCity||o.destination||o.retreating||o.unit.mission||mapNode(s,t.homeCity).owner!==t.faction){recallScout(s,t.officerId,{faction:t.faction,scheduled:true});continue;}
   t.paused=s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===t.homeCity);if(t.paused)continue;
   t.lastDay=s.campaign.day;
-  scan(s,t);let budget=MOVEMENT_RULES.scouting.speed;
+  scan(s,t);let budget=MOVEMENT_RULES.scouting.speed,newSurvey=false;
   while(t.route.length&&budget>0){
    const to=t.route[0],a=mapNode(s,t.location),b=mapNode(s,to),cost=roadCost(s,t.location,to);
    const mapLength=roadCurve(a,b)?.length??Math.hypot(a.x-b.x,a.y-b.y);
@@ -163,7 +165,10 @@ export function advanceScouting(s){
    const used=Math.min(budget,cost-t.progress),end=t.progress+used;
    for(t.progress+=sample;t.progress<end;t.progress+=sample)scan(s,t);
    t.progress=end;budget-=used;
-   if(t.progress>=cost){t.location=to;t.route.shift();t.progress=0;}
+   if(t.progress>=cost){
+    t.location=to;t.route.shift();t.progress=0;
+    if(!t.route.length)newSurvey=freshScoutSite(s,t.faction,to,s.campaign.day);
+   }
    scan(s,t);
   }
   if(t.route.length)trimArmyContacts(t);
@@ -173,7 +178,12 @@ export function advanceScouting(s){
    const target=mapNode(s,t.targetCity),spots=s.campaign.vision.factions[t.faction].scouted;
    const mark=spots.find(v=>v.location===t.targetCity&&!v.travel?.progress&&v.seenDay===s.campaign.day);
    const sight=mark&&mark.officerId===t.officerId?`。当地视野还可维持${mark.expiresDay-s.campaign.day}天`:'';
-   personnelEvent(s,`scout:${t.id}:complete`,'SCOUT_COMPLETE',o.unit,`${o.unit.name}派出的斥候已抵达${target.name}，${scoutMethodName(o.unit)}${sight}。负责人恢复待命。`,{faction:t.faction,siteId:t.homeCity});
+   const lead=newSurvey&&createOpportunity(s,mapNode(s,t.homeCity),scoutOpportunity(o.unit,target).kind,t.officerId,{siteId:target.id});
+   const person=newSurvey&&target.units&&scoutOpportunity(o.unit,target).kind==='survey'&&
+    seekTalent(s,s.campaign.domestic.people.filter(p=>p.cityId===target.id),o.unit,t.faction);
+   const referral=person?'。访得在野的'+OFFICER_BY_ID[person.id].name:'';
+   const finding=lead?'。为'+mapNode(s,t.homeCity).name+'带回'+opportunityName(lead)+'，下旬起可用于'+opportunityUse(lead):'';
+   personnelEvent(s,`scout:${t.id}:complete`,'SCOUT_COMPLETE',o.unit,`${o.unit.name}派出的斥候已抵达${target.name}，${scoutMethodName(o.unit)}${sight}${finding}${referral}。负责人恢复待命。`,{faction:t.faction,siteId:t.homeCity});
    recordOfficerActivities(s);
   }
  }

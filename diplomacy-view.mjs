@@ -5,6 +5,8 @@ import {rosterSummary} from './roster-view.mjs';
 import {diplomaticRelationsMarkup} from './diplomatic-matrix.mjs';
 import {diplomaticProposalLabel,diplomaticOfferTitle} from './diplomatic-labels.mjs';
 import {isCampaignPlanning,nextCampaignPlanningDay} from './ai-turn.mjs';
+import {opportunityPanel} from './city-opportunities-view.mjs';
+import {opportunityReceipt} from './city-opportunities.mjs';
 import {assignmentField} from './assignment-picker.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {DIPLOMACY_DIRECTIONS as DIRECTIONS,DIPLOMACY_GOALS as GOALS,DIPLOMACY_ACTIONS as ACTIONS,DIPLOMACY_STAT_NAMES as STATS} from './data/design/diplomacy-rules.mjs';
@@ -86,6 +88,7 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
   ${action?`<div class="diplomatic-decisions"><button class="button primary" data-action="diplomacy-approve" data-proposal="${p.id}" data-version="${p.version}" ${approvalError?'disabled':''}>批准</button>${changeButtons}</div>`:''}
   <details class="decision-details diplomatic-clause-details"><summary>条款与进度</summary>
    ${journeys}${returned}
+   ${p.factions[0]===own&&p.introduction?`<p>${esc(opportunityReceipt(p.introduction))}</p>`:''}
    ${status.decision?'':`<p>事项　${esc(goal)}</p>`}
    ${p.initial?'':`<p class="diplomatic-officer">${p.factions[0]===own?'我方使臣':'对方使臣'}　${esc(OFFICER_BY_ID[p.officerId]?.name)}</p>`}
    <p>提议日期　${campaignDate(s,{day:p.createdDay})}</p>
@@ -178,6 +181,7 @@ export function diplomacyMarkup(s,draft={},proposalId=null){
   ${diplomaticRelationsMarkup(s)}
   <section class="diplomatic-policy">
    <h3>${editable?'安排出使':'我方出使'}</h3>
+   ${opportunityPanel(s,{envoys:true})}
    ${editable?diplomaticGoals(policy):''}
    <p class="diplomatic-hint" role="status">${esc(editable?plan.hint:readonly)}</p>
    <details class="diplomatic-staff"><summary>${editable?'委任使臣':'查看使臣'}（${assigned.length} 人）</summary><div class="diplomatic-directions">${directions}</div></details>

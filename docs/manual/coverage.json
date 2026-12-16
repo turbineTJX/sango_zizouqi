@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 267,
-  "referenceHash": "f131fb3c06e444a4ce1b4d0cedbccfcc3ce655703ad03ab123271cc6cef4809e",
+  "screenshots": 277,
+  "referenceHash": "b61f38e67dd16aae35e11b12553dd3d72b47bcb52688ccc24d379867a31bb498",
   "items": [
     {
       "id": "action-85",
@@ -221,6 +221,7 @@
         "appointment",
         "appointment-selected",
         "appointment-landscape",
+        "opportunity-fair",
         "technology-details",
         "technology-details-mobile"
       ]
@@ -282,7 +283,9 @@
       "id": "action-14",
       "name": "补齐全势力委任",
       "screenshots": [
-        "affairs"
+        "affairs-focus",
+        "affairs",
+        "affairs-pin"
       ]
     },
     {
@@ -333,7 +336,11 @@
         "loyalty-talent",
         "loyalty-appointment",
         "loyalty-assigned",
-        "talent",
+        "talent-sponsor",
+        "talent-sponsor-mobile",
+        "talent-rapport",
+        "talent-signed",
+        "talent-history",
         "loyalty-roster"
       ]
     },
@@ -350,7 +357,8 @@
         "scout-running",
         "scout-completed",
         "scout-landscape",
-        "player-handoff"
+        "player-handoff",
+        "opportunity-market"
       ]
     },
     {
@@ -619,6 +627,7 @@
       "screenshots": [
         "diplomacy-cities",
         "diplomacy-officers",
+        "opportunity-envoys",
         "diplomacy-appoint"
       ]
     },
@@ -942,6 +951,8 @@
       "name": "查看旬收获",
       "screenshots": [
         "harvest",
+        "opportunity-harvest",
+        "opportunity-market",
         "appointment-results",
         "appointment-results-mobile",
         "governor-income",

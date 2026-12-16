@@ -1,6 +1,7 @@
 import {remainingDaysText,integerText} from './number-rules.mjs';
 import {domesticStaffing,domesticWaitingStatus} from './domestic-staffing.mjs';
-import {DIRECTIONS,actionName} from './domestic.mjs';
+import {DIRECTIONS,actionName,domesticOutlook} from './domestic.mjs';
+import {localTalentLink} from './talent-view.mjs';
 import {domesticWorkLink} from './domestic-governance-view.mjs';
 import {incidentWorkMarkup} from './domestic-incident-view.mjs';
 import {domesticReference,buildingReference} from './domestic-reference.mjs';
@@ -37,7 +38,8 @@ export function domesticDirectionMarkup(s,cityId,direction){
   const {id,assignment:a,order}=entry,u=officers.find(o=>o.unit.id===id)?.unit||OFFICER_BY_ID[id],x=a?.action;
   const traits=officerRecommendation(s,u,{task:'domestic',city:c.id,direction}).traits;
   const job=x&&x.id===c.project?.actionId?project:null;
-  const work=x?`${actionName(c,x.key)}${job?.paused?' · '+job.label:x.paused?' · 暂停':''}`:a?.proposal?'待批：'+actionName(c,a.proposal.pick.key):order?'待委任':domesticWaitingStatus(a?.waiting);
+  const plan=editable&&direction==='talent'&&a&&!x&&!a.proposal&&!order&&domesticOutlook(s,c,u,direction);
+  const work=plan?.key==='hire'?'预计'+plan.label:x?`${actionName(c,x.key)}${job?.paused?' · '+job.label:x.paused?' · 暂停':''}`:a?.proposal?'待批：'+actionName(c,a.proposal.pick.key):order?'待委任':domesticWaitingStatus(a?.waiting);
   const current=order&&currentDomesticWork(s,id);
   const keep=a?.automatic?`<button type="button" class="button secondary" data-action="domestic-keep" data-officer="${esc(id)}" aria-label="固定${esc(u.name)}的委任" ${editable?'':'disabled'}>转手动</button>`:'';
   const details=x?domesticWorkLink(s,c,a,'查看事务'):'';
@@ -45,5 +47,5 @@ export function domesticDirectionMarkup(s,cityId,direction){
  }).join('');
  const record=s.campaign.domestic.cooperation[c.id+':'+direction];
  const cooperation=record?detailLink('协作记录',[{name,rows:[['时间','',campaignDate(s,{turn:record.turn,period:true})],['协作武将','',OFFICER_BY_ID[record.officerId].name+'、'+OFFICER_BY_ID[record.helperId].name],['事务','',actionName(c,record.actionKey)],['触发机会','',Math.round(record.chance*100)+'%'],['成果','',!record.success?'未触发':record.actual>0?(record.mode==='chance'?'成功率':record.mode==='progress'?'施工进度（天）':'行动成果')+' +'+integerText(record.actual)+(record.mode==='chance'?'个百分点':''):'无额外成果'],['关系','',String(record.relationGain||0)]]}],'协作记录'):'';
- return `<section class="domestic-direction-detail" data-domestic-direction-detail="${direction}"><header class="task-personnel-heading"><span class="task-personnel-count${slots.remaining?'':' full'}">人数 <b>${slots.used}/${slots.limit}</b></span></header>${timing?`<p role="status">${esc(timing)}</p>`:''}${pendingProject}<div class="domestic-slots">${cards}</div><div class="domestic-direction-reference">${domesticReference(direction)}${cooperation}<p>${Object.entries(BUILDINGS).filter(([,b])=>b.direction===direction).map(([key])=>buildingReference(c,key)).join(' · ')}</p></div></section>`;
+ return `<section class="domestic-direction-detail" data-domestic-direction-detail="${direction}"><header class="task-personnel-heading">${direction==='talent'?localTalentLink(s,c):''}<span class="task-personnel-count${slots.remaining?'':' full'}">人数 <b>${slots.used}/${slots.limit}</b></span></header>${timing?`<p role="status">${esc(timing)}</p>`:''}${pendingProject}<div class="domestic-slots">${cards}</div><div class="domestic-direction-reference">${domesticReference(direction)}${cooperation}<p>${Object.entries(BUILDINGS).filter(([,b])=>b.direction===direction).map(([key])=>buildingReference(c,key)).join(' · ')}</p></div></section>`;
 }

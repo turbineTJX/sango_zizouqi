@@ -1,3 +1,5 @@
+import {opportunityPanel} from './city-opportunities-view.mjs';
+import {availableOpportunity,opportunityBenefit,opportunitySource,opportunityReceipt} from './city-opportunities.mjs';
 import {remainingDaysText} from './number-rules.mjs';
 import {governorApprover} from './city-governance.mjs';
 import {supervisionProfile,supervisionLabel,supervisedChance,projectedSupervisionRate} from './governor-supervision.mjs';
@@ -28,7 +30,7 @@ export function domesticGovernanceMarkup(s,{cityId=null}={}){
  };
  const filter=!cityId&&cities.length>5?'<input type="search" data-focus-filter aria-label="查找城市" placeholder="查找城市">':'';
  const header=cityId?'<h3>城市审批</h3>':`<header class="focus-heading"><h3>城市重心与审批</h3>${filter}</header>`;
- return `<section class="domestic-governance">${header}<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>城市</th>${cityId?'':'<th>内政重心</th><th>手动 / 自动</th>'}<th>太守</th><th>审批委托</th><th>收支</th></tr></thead><tbody>${cities.map(c=>`<tr data-focus-city-name="${esc(c.name)}"><td>${esc(c.name)}</td>${cityId?'':focusCell(c)}<td>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</td><td>${governorApprovalControl(s,c)}</td><td>${cityLink(c)}</td></tr>`).join('')}</tbody></table></div><p data-focus-empty hidden>没有符合条件的城市</p></section>`;
+ return `<section class="domestic-governance">${opportunityPanel(s,{cityId})}${header}<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>城市</th>${cityId?'':'<th>内政重心</th><th>手动 / 自动</th>'}<th>太守</th><th>审批委托</th><th>收支</th></tr></thead><tbody>${cities.map(c=>`<tr data-focus-city-name="${esc(c.name)}"><td>${esc(c.name)}</td>${cityId?'':focusCell(c)}<td>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</td><td>${governorApprovalControl(s,c)}</td><td>${cityLink(c)}</td></tr>`).join('')}</tbody></table></div><p data-focus-empty hidden>没有符合条件的城市</p></section>`;
 }
 export function domesticWorkLink(s,c,a,label){
  const x=a.action,p=a.proposal,pick=x||p?.pick;
@@ -44,6 +46,11 @@ export function domesticWorkLink(s,c,a,label){
  const profile=supervisionProfile(s,c,a.officerId,pick),rate=projectedSupervisionRate(pick,profile);
  const chance=x?effectiveDomesticChance(s,a):pick.chance;
  if(x)rows.push(['成功率','',domesticConfidence(supervisedChance(pick,chance,rate))]);
+ if(x?.assistance)rows.push(['已用机会','',opportunityReceipt(x.assistance)]);
+ else{
+  const lead=availableOpportunity(s,c,a.officerId,ACTIONS[pick.key].kind);
+  if(lead&&!x?.paused&&(x?.remaining??p?.days)>1)rows.push(['可用机会','',opportunitySource(lead)+'，'+opportunityBenefit(lead)]);
+ }
  if(profile&&!x?.paused){
   rows.push(['督办太守','',OFFICER_BY_ID[profile.officerId].name],
    ['当前督办','',supervisionLabel(profile,{...pick,chance})]);

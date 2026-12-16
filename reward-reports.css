@@ -27,5 +27,8 @@
 .officer-receipt{grid-column:1/-1;display:flex;align-items:center;gap:10px}
 .officer-receipt .domestic-slot-portrait{flex:none}
 .appointment-receipts p{margin:0;font-size:14px;line-height:1.55;color:#e6e4ce;white-space:normal}
+.city-opportunities{margin:var(--ui-space-2) 0;color:var(--ui-text)}
+.city-opportunities>div{display:flex;align-items:center;justify-content:space-between;color:var(--ui-accent)}
+.city-opportunities p{margin:0;font-size:var(--ui-text-sm);line-height:1.5;white-space:normal}
 .governor-income{display:flex;justify-content:space-between;align-items:center;padding:8px 0;color:#ead6a6}
 #app :is(.appointment-receipts,.governor-income) .list-detail-link{color:#ffe09a}

@@ -151,6 +151,8 @@
     {
       "name": "内政人事",
       "sources": [
+        "city-opportunities.mjs",
+        "city-opportunities-view.mjs",
         "governor-supervision.mjs",
         "appointment-methods.mjs",
         "strategic-roster.mjs",
@@ -198,6 +200,8 @@
     {
       "name": "人才工作",
       "sources": [
+        "city-opportunities.mjs",
+        "city-opportunities-view.mjs",
         "governor-supervision.mjs",
         "appointment-methods.mjs",
         "strategic-roster.mjs",
@@ -219,6 +223,8 @@
     {
       "name": "侦察与情报",
       "sources": [
+        "city-opportunities.mjs",
+        "talent-lifecycle.mjs",
         "appointment-methods.mjs",
         "assignment-picker.mjs",
         "scouting.mjs",
@@ -325,6 +331,8 @@
     {
       "name": "外交与俘虏",
       "sources": [
+        "city-opportunities.mjs",
+        "city-opportunities-view.mjs",
         "assignment-picker.mjs",
         "diplomatic-traits.mjs",
         "ai-policy/diplomatic-appointments.mjs",
@@ -522,6 +530,8 @@
     {
       "name": "时间与结果查阅",
       "sources": [
+        "city-opportunities.mjs",
+        "city-opportunities-view.mjs",
         "governor-supervision.mjs",
         "activity-retention.mjs",
         "strategic-campaign.mjs",

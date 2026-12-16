@@ -7,9 +7,9 @@ import {relationshipScore} from './relationships.mjs';
 import {compatibilityInfo} from './domestic-cooperation.mjs';
 import {diplomaticFeeReserve,diplomaticAssetReserve} from './diplomacy-relations.mjs';
 import {cityPayroll} from './officer-salaries.mjs';
-import {cityVisible,observedArmies,visionSources} from './strategic-vision.mjs';
+import {cityVisible,intelligenceWorld,observedArmies,visionSources} from './strategic-vision.mjs';
 import {TALENT_LOYALTY_RULES as LOYALTY} from './data/design/talent-loyalty.mjs';
-import {cachedRead} from './read-query-scope.mjs';
+import {cachedRead,readQueryCache} from './read-query-scope.mjs';
 
 export const TALENT_RULES=Object.freeze({version:3,standardSoldiers:6000,adultAge:16,seekDays:180,graceDays:90});
 export const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -91,6 +91,18 @@ export function disaffectionAvailable(s,c,x,actor){
  const target=servingPeople(s).get(x.targetId),m=actor?.mission;
  return !!target&&target.faction===x.targetFaction&&target.faction!==c.owner&&!target.army&&!target.destination&&!target.retreating&&!target.unit.mission&&!target.unit.scouting&&!isLord(s,target.unit.id,target.faction)&&target.location===(m?.targetCity||c.id)&&(!m||m.phase==='work'&&m.location===target.location)&&s.cities.some(t=>t.id===target.location&&t.owner===target.faction)&&!cityBesieged(s,target.location)&&(s.campaign.domestic.loyalty[x.targetId]??85)>=70;
 }
+// The roster and the nearby list may use only confirmed locations and
+// observable travel obstacles. Never inspect the pool to predict a discovery.
+export function knownTalentWorld(s,faction){
+ const cache=readQueryCache(s,'known-talent-world');
+ if(cache?.has(faction))return cache.get(faction);
+ const view=intelligenceWorld(s,faction),{campaign}=view;
+ const people=Object.entries(campaign.talent.knowledge[faction]||{}).filter(([,k])=>k.locationConfirmed)
+  .map(([id,k])=>({id,status:'FREE',cityId:k.lastKnownCityId}));
+ const result={...view,campaign:{...campaign,domestic:{...campaign.domestic,people}}};
+ cache?.set(faction,result);
+ return result;
+}
 export function talentContext(s,observer=null){
  const all=servingPeople(s),targets=observer?persuasionTargets(s,observer):null,visible=targets?new Set(targets.map(o=>o.unit.id)):null;
  const serving=observer?new Map([...all].filter(([id,o])=>o.faction===observer||visible.has(id))):all,rosters={};for(const o of serving.values())if(!observer||o.faction===observer)(rosters[o.faction]??=[]).push(o.unit);
@@ -98,6 +110,25 @@ export function talentContext(s,observer=null){
   const units=rosters[f]||[],q=units.map(talentQuality).sort((a,b)=>a-b),n=q.length;
   factions[f]={N:n,D:s.campaign.talent.demands[f]?.demand??1,median:n?(q[Math.floor((n-1)/2)]+q[Math.floor(n/2)])/2:0,lord:factionLord(s,f),units};
  }return {serving,factions,...(observer?{observer,visibleTargets:new Map(targets.map(o=>[o.unit.id,o])),contactWorld:{...s,armies:observedArmies(s,observer)}}:{})};
+}
+// Rapport only matters after a real introduction. No bonus to a rival's
+// serving officer or to an old, unconfirmed location.
+export function recommendationFit(s,id,officerId){
+ const score=relation(s,id,officerId);
+ if(score<30)return 0;
+ return clamp(Math.round(4+affinityFit(id,officerId)*.22+(score-50)*.25),0,30);
+}
+export function talentSponsor(s,id,faction,serving=servingPeople(s)){
+ const k=s.campaign.talent.knowledge[faction]?.[id],sponsor=k?.sponsorId;
+ if(!k?.locationConfirmed||!sponsor||serving.has(id)||serving.get(sponsor)?.faction!==faction)return null;
+ return {id:sponsor,bonus:recommendationFit(s,id,sponsor)};
+}
+export function introductionProgress(s,id,faction,actorId){
+ const sponsor=talentSponsor(s,id,faction);
+ if(!sponsor?.bonus)return 0;
+ const fit=recommendationFit(s,id,actorId);
+ if(!fit)return 0;
+ return Math.round(fit*.5)+(actorId===sponsor.id?4:relation(s,sponsor.id,actorId)>=70?6:0);
 }
 export function willingness(s,id,faction,context=talentContext(s)){
  const f=context.factions[faction]||{N:0,D:1,median:0,lord:factionLord(s,faction),units:[]},q=talentQuality(context.serving.get(id)?.unit||OFFICER_BY_ID[id]);
@@ -108,7 +139,8 @@ export function willingness(s,id,faction,context=talentContext(s)){
   if(joined===faction&&context.serving.get(h.formerLordId)?.faction===faction)continue;
   H=Math.max(H,Math.round(.2*righteousness(id)+.2*Math.max(relation(s,id,h.formerLordId)-50,0)));
  }
- return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H,0,100),A,R,F,O,H,friend,N:f.N,D:f.D,Q:q};
+ const sponsor=talentSponsor(s,id,faction,context.serving);
+ return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H+(sponsor?.bonus||0),0,100),A,R,F,O,H,friend,N:f.N,D:f.D,Q:q,...(sponsor?{sponsor}:{})};
 }
 export const projectNeed=(id,mode='hire')=>Math.round(80+2*Math.max(talentQuality(OFFICER_BY_ID[id])-70,0))+(mode==='persuade'?40:0);
 export const progressFor=factor=>factor>1?20:factor===1?12:factor>0?6:0;

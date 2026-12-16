@@ -12,9 +12,9 @@ import {validGrainTradeReceipt} from './grain-trade-receipts.mjs';
 // belongs to the envoy's faction and is never counted as treaty settlement.
 export function appointmentResult(n){
  if(!n.officerId)return false;
- if(n.category==='domestic')return !!n.key&&['complete','failure'].includes(n.phase)||n.phase==='governance'||n.phase==='cooperation'&&n.result.success&&n.result.actual>0;
+ if(n.category==='domestic')return !!n.key&&['complete','failure'].includes(n.phase)||n.phase==='inquiry'||n.phase==='governance'||n.phase==='cooperation'&&n.result.success&&n.result.actual>0;
  if(n.category==='personnel')return ['SCOUT_COMPLETE','SCOUT_INTEL'].includes(n.phase);
- if(n.category==='diplomacy')return n.result.ownEnvoy===true&&['pending','signed','gift-settled','rejected'].includes(n.phase);
+ if(n.category==='diplomacy')return n.result.ownEnvoy===true&&['pending','signed','gift-settled','rejected','departure','homecoming'].includes(n.phase);
  return false;
 }
 
