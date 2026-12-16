@@ -221,7 +221,7 @@ export function resolveTalentOffers(s,cancel){
   // Preserve the actual signatories before later transfers or lost sight.
   if(p.mode==='hire'&&e.sponsor?.bonus)p.referredBy=e.sponsor.id;
   const signing=signingCredit(p);
-  report(s,'signed',p.personId,`${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{signing,attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
+  report(s,'signed',p.personId,`${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{signing,...(p.referredBy?{referredBy:p.referredBy}:{}),attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
   const executor=servingPeople(s).get(p.executorId);
   if(executor?.faction===p.factionId)settleOfficerMerit(s,executor.unit,{sourceId:`talent-signed:${p.createdOrder}`,amount:PROGRESSION.talentSigned,faction:p.factionId,cityId:p.cityId,category:'talent',reason:`促成${unit.name}签约`});
   settleMeritCapacity(s);

@@ -97,9 +97,9 @@ const mapping=`
 新建或修改地图|map-editor map-preview map-library|地图编辑器 → 选择用途分类 → 新图或载入 → 绘制地形与道路 → 预览 → 保存或用于战役
 管理地图包|map-library|地图库 → 导入地图或导出已保存地图包|草稿尚未完成时也可导出已有地图。若另一窗口改了同一张地图，可以另存副本后保存手头的修改，或从目录重新选择最新地图。
 重试战役|standalone-report standalone-retry-deployment
-进行|map harvest|筹划安排 → 进行 → 需要时暂停 → 处理待办 → 旬末回到筹划
+进行|map teamwork-live harvest|筹划安排 → 进行 → 需要时暂停 → 处理待办 → 旬末回到筹划|地图上的连携印和头像会短暂显示谁帮了谁以及实际收益。提示自动消失，错过可在旬收获里查看。
 处理奏报|reports report-detail|核阅结果和关键数值 → 查看事项 → 核对前后变化、费用与办理结果 → 按需查看相关对象 → 返回奏报 → 确认|钱粮缺口为报事时预测；详情引用发生时记录，浏览和返回不重算、不结算、不标已读。
-查看旬收获|harvest opportunity-harvest opportunity-market appointment-results appointment-results-mobile governor-income harvest-outcomes local-breakthrough||点“查看成果”核对技术在哪座城生效和新增用途。机会从下一旬起保留两旬，由本城其他武将自动使用一次。同类不叠加，逾期或失城即清除。点“任职成效”查看具体事务和督办结果，点“太守常规增收”逐城核对实际入库。
+查看旬收获|harvest teamwork-harvest teamwork-detail-mobile teamwork-harvest-mobile teamwork-market opportunity-harvest opportunity-market appointment-results appointment-results-mobile governor-income harvest-outcomes local-breakthrough||有连携时，收获栏显示一项配合。展开后点“本旬连携”旁的次数，看相助者、经办人、实际增量与交情变化。增量已经计入实际结果。点“查看成果”核对技术在哪座城生效和新增用途。机会从下一旬起保留两旬，由本城其他武将自动使用一次。同类不叠加，逾期或失城即清除。点“任职成效”查看具体事务和督办结果，点“太守常规增收”逐城核对实际入库。
 查看当前动态与日志|journal officer||己方军团从运输队接粮后，在日志“全部”可核对交接地点、运输人、接粮军团、实收粮数和车上余粮。
 查看战史与回放|battle-replay battle-history battle-report|已结束战线 → 进入回放 → 播放或暂停 → 拖动时间条、调整回放速度 → 关闭返回当前局|实时大地图和战场共用一套时间。回放是独立只读记录，不回退世界或重算战果；新战斗逐步记录，旧战斗保留已有每日快照。
 查看整局结果|ending

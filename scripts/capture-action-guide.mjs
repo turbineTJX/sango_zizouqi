@@ -72,6 +72,7 @@ if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(['specialties','opportunities','appointments','loyalty','governor','workDetails','diplomacy','scouting'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs','governor-supervision.mjs','strategic-roster.mjs','diplomatic-traits.mjs','talent-view.mjs');
 if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
+if(group==='teamwork')files.push('teamwork-feedback.mjs','reward-reports.css','reward-presentation.mjs','city-opportunities.mjs','domestic.mjs','diplomacy.mjs','activity-nodes.mjs','talent-lifecycle.mjs');
 if(['localTechnology','technology'].includes(group))files.push('technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
@@ -125,7 +126,7 @@ async function shot(id,title,selector=null,{keepPointer=false}={}){
  if(selector)await page.locator(selector).first().scrollIntoViewIfNeeded();
  await page.evaluate(()=>document.fonts.ready);if(!keepPointer)await page.mouse.move(2,2);await page.waitForTimeout(250);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal page overflow: '+id);
- await page.screenshot({path:`${out}/${id}.webp`,type:'webp',quality:88,animations:'disabled',style:'#toast{visibility:hidden}',fullPage:['treasure-editor','officerEditor'].includes(group)});
+ await page.screenshot({path:`${out}/${id}.webp`,type:'webp',quality:88,animations:id==='teamwork-live'?'allow':'disabled',style:'#toast{visibility:hidden}',fullPage:['treasure-editor','officerEditor'].includes(group)});
  Object.assign(manifest,JSON.parse(await readFile(manifestPath,'utf8').catch(error=>{if(error.code==='ENOENT')return '{}';throw error;})));
  manifest[id]={title,file:`images/player-actions/${id}.webp`,group,sample,viewport:page.viewportSize(),capturedAt:new Date().toISOString(),sourceHash};
  await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');console.log('CAPTURE '+id+' '+title);
@@ -1287,6 +1288,77 @@ const groups={
   const s=newCampaign(281,'guandu-200');await load(s);await click('faction-diplomacy');await shot('diplomacy','外交待处理与目标方针');await page.locator('.diplomatic-staff>summary').click();const o=diplomaticOfficerCandidates(s,'cao','commerce')[0];await page.locator('#diplomacy-city-commerce-button').click();await shot('diplomacy-cities','外交派出城市表');await page.locator('[data-assignment-choice="'+o.location+'"]').check();await click('assignment-picker-confirm');await page.locator('#diplomacy-officer-commerce-button').click();await shot('diplomacy-officers','外交执行人表');await page.locator('[data-assignment-choice="'+o.unit.id+'"]').check();await click('assignment-picker-confirm');await shot('diplomacy-appoint','先选出发城市再选使臣');await page.locator('.diplomatic-budget-settings>summary').click();await shot('diplomacy-budget','外交预算与保存','[data-action="diplomacy-budget"]');
   await groups.diplomacyReplies();
   const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'有两件真实登记宝物的演示存档');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await chooseAssignment(page,'#treasure-recipient',receiver);await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
+ },
+ async teamwork(){
+  const s=newCampaign(37,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
+  const advance=()=>{
+   assert.equal(beginExecution(s),null);
+   for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
+   validateCampaign(JSON.parse(serializeCampaign(s)));
+  };
+  assert.equal(dispatchScout(s,home,who('夏侯恩'),'junction:atlas-qiao:xuchang'),null);advance();
+  assert.equal(assignDomestic(s,home,'technology',who('郭嘉')),null);advance();
+  const {setDiplomaticGoal}=await import('../diplomacy.mjs');
+  assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
+  const envoy=who('甄氏');assert.ok(assignDiplomat(s,envoy,'friendship').applied);
+  await load(s,'官渡，许昌研成商税法，甄氏将借夏侯恩探明的商路出使');
+  assert.equal(await page.locator('.teamwork-notice').count(),0);
+  await page.evaluate(()=>document.fonts.ready);
+  await click('campaign-begin');
+  const live=page.locator('.teamwork-notice');
+  const reports=page.getByRole('heading',{name:'战略奏报',exact:true});
+  await live.or(reports).first().waitFor({timeout:30000});
+  if(await reports.isVisible()){assert.equal(await live.count(),0);await dismiss();}
+  await live.waitFor({timeout:12000});
+  const shown=await live.evaluate(async el=>{
+   await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
+   return {text:el.innerText,pointer:getComputedStyle(el).pointerEvents,running:document.querySelector('.turn-seal').dataset.running};
+  });
+  assert.match(shown.text,/夏侯恩.*甄氏/s);
+  assert.match(shown.text,/商税法/);assert.match(shown.text,/省 50 金/);
+  assert.equal(shown.pointer,'none');assert.equal(shown.running,'true');
+  await shot('teamwork-live','夏侯恩探明商路，甄氏从许昌出使省下50金');
+  assert.ok(await live.isVisible(),'即时提示应在实拍时可见');
+  await live.waitFor({state:'detached',timeout:6000});
+  advance();
+  await load(s,'官渡第31天，旬末回看许昌商路实际省下的接洽费');
+  const strip=page.locator('.harvest-strip');
+  assert.equal(await page.locator('.teamwork-notice').count(),0);
+  assert.match(await strip.locator('summary .teamwork-card').innerText(),/省 50 金/);
+  await shot('teamwork-harvest','收获栏直接显示本旬配合与实际收益');
+  await page.setViewportSize({width:844,height:390});
+  const before=await save();
+  await strip.locator(':scope>summary').click();
+  const link=strip.locator('.teamwork-review button');
+  await link.click();
+  const dialog=page.locator('dialog.list-detail[open]');
+  assert.match(await dialog.innerText(),/商税法/);assert.match(await dialog.innerText(),/甄氏/);
+  await shot('teamwork-detail-mobile','手机横屏核对连携来源和实际受益日');
+  await dialog.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),before);
+  await page.setViewportSize({width:390,height:844});
+  await strip.locator(':scope>summary').click();
+  assert.ok(await strip.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await shot('teamwork-harvest-mobile','手机查看收获栏中的连携');
+
+  // Isolate a real two-person market job. The shared daily resolver rolls
+  // the cooperation, applies the output cap, and awards any rapport gain.
+  const {setBuildingLevel}=await import('../tests/building-fixtures.mjs');
+  const fair=peacefulCities(newCampaign(16)),c=fair.cities.find(t=>t.id===home);
+  setDomesticAutoApprove(fair,true);fair.campaign.domestic.incidents.enabled=false;fundCities(fair,40000);
+  setBuildingLevel(c,'commerce',6);
+  for(const [key,d] of Object.entries(ACTIONS))if(d.direction==='commerce'&&key!=='fair')c.domestic.cooldowns[key]=10000;
+  for(const o of fair.campaign.idle.filter(o=>o.location===home&&o.faction===c.owner).slice(0,2))assert.equal(assignDomestic(fair,home,'commerce',o.unit.id),null);
+  assert.equal(beginExecution(fair),null);
+  for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(fair).dayEnded);
+  validateCampaign(JSON.parse(serializeCampaign(fair)));
+  await load(fair,'隔离演示，荀彧、程昱同办许昌集市，核对协作增收与交情');
+  const summary=page.locator('.harvest-strip>summary');
+  assert.match(await summary.innerText(),/增收 59 金/);
+  await summary.click();
+  await page.locator('.teamwork-review button').click();
+  assert.match(await page.locator('dialog.list-detail').innerText(),/541 → 600 · 交情 \+3/);
+  await shot('teamwork-market','程昱相助，荀彧开市从541金增至600金，交情增加3点');
  },
  async localTechnology(){
   const s=newCampaign(37,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;

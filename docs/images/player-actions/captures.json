@@ -3766,5 +3766,65 @@
     },
     "capturedAt": "2026-12-16T10:16:24.583Z",
     "sourceHash": "cd86e3e3bb5e6883f96f947be48c31a315df9dacc37edfea8fa7bb680b7c330b"
+  },
+  "teamwork-live": {
+    "title": "夏侯恩探明商路，甄氏从许昌出使省下50金",
+    "file": "images/player-actions/teamwork-live.webp",
+    "group": "teamwork",
+    "sample": "官渡，许昌研成商税法，甄氏将借夏侯恩探明的商路出使",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-16T10:24:55.609Z",
+    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+  },
+  "teamwork-harvest": {
+    "title": "收获栏直接显示本旬配合与实际收益",
+    "file": "images/player-actions/teamwork-harvest.webp",
+    "group": "teamwork",
+    "sample": "官渡第31天，旬末回看许昌商路实际省下的接洽费",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-16T10:25:22.675Z",
+    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+  },
+  "teamwork-detail-mobile": {
+    "title": "手机横屏核对连携来源和实际受益日",
+    "file": "images/player-actions/teamwork-detail-mobile.webp",
+    "group": "teamwork",
+    "sample": "官渡第31天，旬末回看许昌商路实际省下的接洽费",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-16T10:25:28.851Z",
+    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+  },
+  "teamwork-harvest-mobile": {
+    "title": "手机查看收获栏中的连携",
+    "file": "images/player-actions/teamwork-harvest-mobile.webp",
+    "group": "teamwork",
+    "sample": "官渡第31天，旬末回看许昌商路实际省下的接洽费",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "capturedAt": "2026-12-16T10:25:32.548Z",
+    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+  },
+  "teamwork-market": {
+    "title": "程昱相助，荀彧开市从541金增至600金，交情增加3点",
+    "file": "images/player-actions/teamwork-market.webp",
+    "group": "teamwork",
+    "sample": "隔离演示，荀彧、程昱同办许昌集市，核对协作增收与交情",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-16T10:25:35.727Z",
+    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
   }
 }

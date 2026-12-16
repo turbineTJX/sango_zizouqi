@@ -1,3 +1,4 @@
+import {teamworkCard,teamworkFacts,harvestTeamwork} from './teamwork-feedback.mjs';
 import {technologyUseText} from './technology-opportunities.mjs';
 import {opportunityPanel} from './city-opportunities-view.mjs';
 import {completeDaysText} from './number-rules.mjs';
@@ -179,10 +180,11 @@ export function outcomeReportMarkup(s,e){
  if(battle)return battleDispatch(s,e,battle,false);
  const officer=OFFICER_BY_ID[e.officerId],name=officer?.name||'纪事',reward=e.result?.reward,body=rewardBody(s,e),data=outcomeReportData(s,e);
  const portrait=reward?.kind==='building'?`<svg class="reward-building-art" viewBox="-70 -105 140 130" role="img" aria-label="${esc(BUILDINGS[reward.buildingKey].name)}">${townSprite(reward.buildingKey,{width:130,id:e.id+'-reward'})}</svg>`:`<div class="report-portrait" ${officer?`data-art-portrait="${esc(e.officerId)}" data-art-scene="${reward?.kind==='officer'?'detail':reportArtScene(e)}"`:''}><span>${esc(name.slice(0,1))}</span></div>`;
+ const pairing=teamworkFacts(s,[e])[0];
  const original=`<p>${reportText(e.text,e.officerIds?.map(id=>OFFICER_BY_ID[id]?.name).filter(Boolean)|| (officer?[name]:[]))}</p>`+(e.phase==='loyalty-low'&&s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s)?link('domestic-direction-open','人才事务',`data-town="${esc(e.cityId)}" data-direction="talent"`):'');
  const many=data.facts.length>3;
  const overview=many?link('activity-alert-record','查看事项 '+data.facts.length+' 项',`data-node="${esc(e.id)}"`):link('activity-alert-record','查看事项 ↗',`data-node="${esc(e.id)}"`);
- return `<article class="report-dispatch report-${reportTone(e)} ${reward?'reward-'+reward.kind:''}" data-report-node="${esc(e.id)}" data-report-tone="${reportTone(e)}"><aside class="report-speaker">${portrait}<b>${esc(reward?.kind==='building'?BUILDINGS[reward.buildingKey].name:name)}</b></aside><div class="report-message">${reportContextMarkup(s,e)}${body||`<h3>${esc(data.title)}</h3>${many?'':reportFactsMarkup(data.facts,true)}`}${body?`<details class="reward-source"><summary>办理经过</summary>${original}</details>`:many&&e.phase!=='loyalty-low'?'':original}<div class="report-actions">${overview}${reportActions(s,e)}</div></div></article>`;
+ return `<article class="report-dispatch report-${reportTone(e)} ${reward?'reward-'+reward.kind:''}" data-report-node="${esc(e.id)}" data-report-tone="${reportTone(e)}"><aside class="report-speaker">${portrait}<b>${esc(reward?.kind==='building'?BUILDINGS[reward.buildingKey].name:name)}</b></aside><div class="report-message">${reportContextMarkup(s,e)}${pairing?teamworkCard(pairing):''}${body||`<h3>${esc(data.title)}</h3>${many?'':reportFactsMarkup(data.facts,true)}`}${body?`<details class="reward-source"><summary>办理经过</summary>${original}</details>`:many&&e.phase!=='loyalty-low'?'':original}<div class="report-actions">${overview}${reportActions(s,e)}</div></div></article>`;
 }
 function supervisionSummary(report){
  if(!report)return '';
@@ -211,7 +213,7 @@ function appointmentReceipts(s,e){
  items.sort((a,b)=>priority(b)-priority(a)||b.sequence-a.sequence);
  const rows=items.map(n=>{
   const r=n.result,def=ACTIONS[n.key],name=OFFICER_BY_ID[n.officerId].name;
-  const role=n.category==='diplomacy'?'出使':n.category==='personnel'?'侦察':n.phase==='inquiry'?'访贤':def?.name||'内政';
+  const role=n.phase==='incident'?DOMESTIC_INCIDENTS[r.incident.code]?.name:n.category==='diplomacy'?'出使':n.category==='personnel'?'侦察':n.phase==='inquiry'?'访贤':def?.name||'内政';
   const trait=r.traits?.map(id=>TRAIT_DESIGNS[id]?.name).filter(Boolean).join('、');
   const expense=r.spent>0&&n.key!=='sell'&&def?.kind!=='build'?`支出${r.spent}金。`:'';
   const timing=r.workDays&&def?.kind==='trade'&&r.actual>0?`用时${r.workDays}天，较通常工期缩短${def.days-r.workDays}天。`:'';
@@ -223,6 +225,6 @@ function appointmentReceipts(s,e){
 }
 export function harvestStripMarkup(s){
  const e=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction===playerFaction(s));if(!e)return '';
- const r=e.result;
- return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获</span><span class="harvest-totals">${resources.map(([k,label,icon])=>`<span>${metricIcon(icon,label)}<b>+${fmt(r.recurring[k]+r.work[k])}</b><small>${label}</small></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`${label} +${r.counts[k]}`).join(' · ')||'城市经营'}</span></summary><div class="harvest-body"><dl class="harvest-net">${r.net?resources.map(([k,label])=>`<div><dt>${k==='gold'?'各城金':label+'城仓'}净变化</dt><dd class="${r.net[k]<0?'is-negative':''}">${signed(r.net[k])}</dd></div>`).join(''):''}</dl>${opportunityPanel(s)}${appointmentReceipts(s,e)}<details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
+ const r=e.result,teams=harvestTeamwork(s,e);
+ return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获</span><span class="harvest-totals">${resources.map(([k,label,icon])=>`<span>${metricIcon(icon,label)}<b>+${fmt(r.recurring[k]+r.work[k])}</b><small>${label}</small></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`${label} +${r.counts[k]}`).join(' · ')||'城市经营'}</span>${teams.preview}</summary><div class="harvest-body">${teams.details}<dl class="harvest-net">${r.net?resources.map(([k,label])=>`<div><dt>${k==='gold'?'各城金':label+'城仓'}净变化</dt><dd class="${r.net[k]<0?'is-negative':''}">${signed(r.net[k])}</dd></div>`).join(''):''}</dl>${opportunityPanel(s)}${appointmentReceipts(s,e)}<details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
 }

@@ -32,3 +32,68 @@
 .city-opportunities p{margin:0;font-size:var(--ui-text-sm);line-height:1.5;white-space:normal}
 .governor-income{display:flex;justify-content:space-between;align-items:center;padding:8px 0;color:#ead6a6}
 #app :is(.appointment-receipts,.governor-income) .list-detail-link{color:#ffe09a}
+
+/* A completed assist on the map and the same receipt in the harvest. */
+.teamwork-card{
+ --face:38px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;
+ box-sizing:border-box;min-width:0;max-width:100%;padding:9px 10px;position:relative;
+ color:#fff0c9;background:linear-gradient(105deg,#194840,#173430 65%,#253c30);
+ border:1px solid #b39959;border-radius:4px;box-shadow:inset 0 0 0 3px #0a241e6b;
+ text-align:left;font:14px/1.35 var(--serif);white-space:normal;text-shadow:0 1px 2px #0009
+}
+.teamwork-pair{display:flex;align-items:center;isolation:isolate}
+.teamwork-face{width:var(--face);height:var(--face);border-radius:50%;border:1.5px solid #f0d18a;background:#354137;color:#ffdf9b;display:grid;place-items:center;box-shadow:0 1px 4px #0009}
+.teamwork-pair i{display:grid;place-items:center;z-index:2;align-self:end;margin:0 -13px -3px;
+ width:29px;height:19px;color:#ffe3a2;font:bold 12px/1 var(--serif);background:#913728;border:1px solid #ebbf69;border-radius:4px;box-shadow:0 1px 4px #0009}
+.teamwork-story{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.teamwork-story strong{color:#fff3d2;font-size:15px;line-height:1.3}
+.teamwork-story strong span{color:#eed193}
+.teamwork-story small{font-size:12px;color:#c7decd;line-height:1.45}
+.teamwork-card>b{color:#ffdb79;max-width:7em;font:700 17px/1.35 var(--serif);text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.teamwork-notice{position:fixed;z-index:28;pointer-events:none;top:calc(100px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(460px,calc(100vw - 28px));filter:drop-shadow(0 5px 12px #0007)}
+.teamwork-notice *{pointer-events:none!important}
+.teamwork-notice .teamwork-card{--face:46px;padding:12px 16px;gap:15px}
+.teamwork-notice .teamwork-card>b{font-size:22px}
+.teamwork-notice .teamwork-story strong{font-size:18px}
+.teamwork-notice .teamwork-story small{font-size:14px}
+.teamwork-review{display:flex;align-items:center;justify-content:space-between;padding:9px 0 5px;color:#f0d08c;border-bottom:1px solid #bd9d5e66}
+#app .teamwork-review .list-detail-link{color:#ffdb79;font-weight:bold}
+.report-message .teamwork-card{margin-block:8px}
+#overlay-root dialog.list-detail.teamwork-list{width:min(800px,94vw)}
+#overlay-root .teamwork-list .personnel-table :is(th,td){word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}
+#overlay-root .teamwork-list .personnel-table td:last-child{color:#ffdb79;font-weight:bold}
+@media(min-width:740px){
+ #overlay-root .teamwork-list .personnel-table :is(th,td):first-child{white-space:nowrap}
+ #overlay-root .teamwork-list .personnel-table :is(th,td):nth-child(2){min-width:9em}
+}
+@media(max-width:700px){
+ .teamwork-notice{top:calc(172px + env(safe-area-inset-top))}
+ .teamwork-notice .teamwork-card{--face:36px;padding:8px;gap:9px}
+ .teamwork-notice .teamwork-card>b{font-size:17px}
+ .teamwork-notice .teamwork-story strong{font-size:15px}
+ .teamwork-notice .teamwork-story small{font-size:12px}
+}
+@media(max-width:700px),(max-height:600px){
+ .harvest-strip .teamwork-card,.report-message .teamwork-card{--face:29px;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;padding:6px}
+ .harvest-strip .teamwork-pair,.report-message .teamwork-pair{grid-row:span 2}
+ :is(.harvest-strip,.report-message) .teamwork-card>b{grid-column:2;max-width:none;text-align:left;font-size:15px}
+ :is(.harvest-strip,.report-message) .teamwork-story{gap:1px}
+ :is(.harvest-strip,.report-message) .teamwork-story strong{font-size:13px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .teamwork-notice{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));width:min(390px,65vw)}
+ .teamwork-notice .teamwork-card{--face:35px;padding:8px 12px;gap:10px}
+ .teamwork-notice .teamwork-card>b{font-size:18px}
+ .teamwork-notice .teamwork-story strong{font-size:15px}
+ .teamwork-notice .teamwork-story small{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .teamwork-notice .teamwork-card{animation:teamwork-show 3.6s ease both}
+ .teamwork-notice .teamwork-face:first-child{animation:teamwork-left .34s ease-out both}
+ .teamwork-notice .teamwork-face:last-child{animation:teamwork-right .34s ease-out both}
+ .teamwork-notice .teamwork-card>b{animation:teamwork-gain .42s .16s ease-out both}
+}
+@keyframes teamwork-show{0%{opacity:0;transform:translateY(-7px)}10%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes teamwork-left{from{transform:translateX(-8px)}}
+@keyframes teamwork-right{from{transform:translateX(8px)}}
+@keyframes teamwork-gain{0%{opacity:0;transform:scale(.85)}65%{color:#fff4ca;transform:scale(1.08)}100%{opacity:1}}

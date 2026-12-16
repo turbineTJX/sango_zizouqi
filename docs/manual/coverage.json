@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 290,
-  "referenceHash": "2edac7f01e6229673ca0d81935f3d7af2adf5cf6fcf481fe1548be25f3d2f858",
+  "screenshots": 295,
+  "referenceHash": "0f19dae27c1fc3f135c98b32e480701537a19f9e9b2b27987e7fc9cf825736fe",
   "items": [
     {
       "id": "action-85",
@@ -948,6 +948,7 @@
       "name": "进行",
       "screenshots": [
         "map",
+        "teamwork-live",
         "harvest"
       ]
     },
@@ -964,6 +965,10 @@
       "name": "查看旬收获",
       "screenshots": [
         "harvest",
+        "teamwork-harvest",
+        "teamwork-detail-mobile",
+        "teamwork-harvest-mobile",
+        "teamwork-market",
         "opportunity-harvest",
         "opportunity-market",
         "appointment-results",

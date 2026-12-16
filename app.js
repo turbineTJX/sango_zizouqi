@@ -5,6 +5,7 @@ import {equippedTreasureIds,treasureSlot} from './treasure-equipment.mjs';
 import {assignmentCandidates,assignmentPickerMarkup,selectScoutField} from './assignment-picker.mjs';
 import {icon} from './ui-icons.mjs';
 import {installCommandControls} from './ui-controls.mjs';
+import {TeamworkReader,teamworkCard} from './teamwork-feedback.mjs';
 import {CampaignRunner} from './campaign-runner.mjs';
 import {ArchiveReader} from './archive-reader.mjs';
 import {validateGameSave} from './game-save-validation.mjs';
@@ -219,6 +220,29 @@ const audio=new GameAudio({storage:guideStorage,onChange:refreshAudioControls,on
 const battleAudio=new BattleAudioReader();
 const battleVoice=new BattleVoiceReader(),strategicVoice=new StrategicVoiceReader();
 const musicDirector=new MusicDirector();
+const teamwork=new TeamworkReader();
+let teamworkNotice,teamworkTimer;
+function clearTeamworkNotice(){
+ clearTimeout(teamworkTimer);
+ teamworkNotice?.remove();teamworkNotice=null;
+}
+function syncTeamwork(map){
+ const active=!!(map&&state.campaign&&!state.finished&&!document.hidden&&!ui.observedBattleId);
+ const blocked=!!(ui.modal||ui.textDetails||pageGuides.isOpen||ui.rewardMapReport);
+ const reset=teamwork.world!==state||teamwork.faction!==playerFaction(state);
+ const row=teamwork.read(state,{active,blocked});
+ if(reset||!active||blocked||isPlanning(state))clearTeamworkNotice();
+ if(!row||!active||blocked||isPlanning(state))return;
+ clearTeamworkNotice();
+ const notice=document.createElement('div');
+ notice.className='teamwork-notice';
+ notice.setAttribute('role','status');
+ notice.setAttribute('aria-live','polite');
+ notice.innerHTML=teamworkCard(row);
+ document.body.append(notice);art.decorate(notice);
+ teamworkNotice=notice;
+ teamworkTimer=setTimeout(clearTeamworkNotice,3600);
+}
 function showOfficerVoice(line){
  const el=document.getElementById('officer-voice');if(!el)return;el.hidden=!line;if(!line)return;
  el.dataset.side=String(line.side??0);el.querySelector('[data-voice-name]').textContent=(line.side===1?'敌 · ':'')+line.name+(line.context||line.label?' · '+(line.context||line.label):'');el.querySelector('[data-voice-text]').textContent=line.text;
@@ -237,6 +261,7 @@ function syncAudioScene(){
  if(voiceState!==undefined&&(voiceState!==state||voiceBattle!==b||voiceLobby!==lobby||voiceModal!==ui.modal||b&&ui.paused&&!voicePaused))audio.stopOfficerSpeech();
  voiceState=state;voiceBattle=b;voiceLobby=lobby;voicePaused=ui.paused;voiceModal=ui.modal;
  if(!b){battleAudio.read(null);battleVoice.read(null);}
+ syncTeamwork(!lobby&&!b);
  const reportIds=ui.modal==='domestic-alerts'&&!ui.textDetails&&!pageGuides.isOpen?[...document.querySelectorAll('#overlay-root [data-report-node]')].map(el=>el.dataset.reportNode):[];
  const currentReport=audio.officerVoice.current?.line.reportId;if(currentReport&&!reportIds.includes(currentReport))audio.stopOfficerSpeech();
  for(const line of strategicVoice.read(state,{faction:playerFaction(state),audible:!lobby&&!b&&!document.hidden&&!pageGuides.isOpen,reportIds}))void audio.playOfficer(line);
@@ -264,6 +289,7 @@ document.addEventListener('click',event=>{
  event.preventDefault();
  event.stopImmediatePropagation();
  listDialog=openListDetail(trigger);
+ if(trigger.closest('.teamwork-review'))listDialog.classList.add('teamwork-list');
 },true);
 document.addEventListener('pointerdown',()=>{void audio.unlock();},{capture:true,passive:true});
 document.addEventListener('keydown',event=>{if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey)void audio.unlock();},{capture:true});
@@ -2949,6 +2975,7 @@ async function calculateCampaign(operation){
   if(typeof computed.result==='string'&&computed.result){ui.paused=true;toast(computed.result,'error');campaignProgress();return;}
   if(source.campaign.openingScoutLesson===undefined)delete computed.state.campaign.openingScoutLesson;
   strategicVoice.continueWithState(state,computed.state);
+  teamwork.continueWithState(state,computed.state);
   state=computed.state;const result=computed.result||{};ui.lastTime=performance.now();
   if(operation==='day')mapMarchDay=state.campaign.day;
   if(result.proposals)ui.domesticProposalDeferred=false;
@@ -2961,7 +2988,7 @@ async function calculateCampaign(operation){
  }catch(error){ui.campaignComputing=false;ui.paused=true;console.error('Campaign calculation:',error);toast('今日进度已暂停，点“进行”重试','error');campaignProgress();}
 }
 
-document.addEventListener('visibilitychange', () => { void audio.setHidden(document.hidden); if (document.hidden){battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});saveCurrent();} });
+document.addEventListener('visibilitychange', () => { void audio.setHidden(document.hidden); if (document.hidden){clearTeamworkNotice();teamwork.read(state,{active:false});battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});saveCurrent();} });
 window.addEventListener('pagehide', () => {campaignRunner.destroy();archiveReader.destroy();battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});void audio.setHidden(true);saveCurrent();});
 window.addEventListener('pageshow', () => {if(!document.hidden)void audio.setHidden(false);});
 if (!isNativeApplication()&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{void audio.officerVoice.warmLibrary();},{once:true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});}

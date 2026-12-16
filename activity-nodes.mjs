@@ -12,6 +12,7 @@ import {validGrainTradeReceipt} from './grain-trade-receipts.mjs';
 // belongs to the envoy's faction and is never counted as treaty settlement.
 export function appointmentResult(n){
  if(!n.officerId)return false;
+ if(n.category==='domestic'&&n.phase==='incident')return !!n.result.resourceCredit||n.result.incident?.relationship?.delta>0;
  if(n.category==='domestic')return !!n.key&&['complete','failure'].includes(n.phase)||n.phase==='inquiry'||n.phase==='governance'||n.phase==='cooperation'&&n.result.success&&n.result.actual>0;
  if(n.category==='personnel')return ['SCOUT_COMPLETE','SCOUT_INTEL'].includes(n.phase);
  if(n.category==='diplomacy')return n.result.ownEnvoy===true&&['pending','signed','gift-settled','rejected','departure','homecoming'].includes(n.phase);
@@ -92,6 +93,8 @@ export function validateActivityNodes(s,fail){
   fail((n.officerId===null||!!OFFICER_BY_ID[n.officerId])&&Array.isArray(n.officerIds)&&n.officerIds.every(id=>!!OFFICER_BY_ID[id])&&new Set(n.officerIds).size===n.officerIds.length&&(n.officerId===null||n.officerIds.includes(n.officerId))&&[n.cityId,n.siteId].every(id=>id===null||!!mapNode(s,id))&&(n.key===null||!!ACTIONS[n.key]));
   const resourceKeys=['gold','grain','manpower'],resources=(r,signed=false)=>r&&Object.keys(r).sort().join(',')==='gold,grain,manpower'&&resourceKeys.every(k=>Number.isFinite(r[k])&&(signed||r[k]>=0)),r=n.result,reward=r.reward;
   if(n.phase==='governance')fail(n.category==='domestic'&&n.officerId&&n.cityId&&resources(r.extra)&&!r.resourceCredit,'太守增收凭据无效');
+  if(r.referredBy!==undefined)fail(n.category==='talent'&&n.phase==='signed'&&r.referredBy!==n.officerId&&Object.hasOwn(OFFICER_BY_ID,r.referredBy),'举荐记录无效');
+  if(n.phase==='cooperation'&&r.productive!==undefined)fail(typeof r.productive==='boolean','协作成效无效');
   if(r.supervision!==undefined){
    const g=r.supervision;
    fail(n.category==='domestic'&&['complete','failure'].includes(n.phase)&&ACTIONS[n.key]&&g&&Array.isArray(g.supervisors)&&g.supervisors.length&&

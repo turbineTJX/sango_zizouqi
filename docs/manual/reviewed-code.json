@@ -6935,11 +6935,11 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3": {
+    "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "15fffaad2d41fe432783ce51f7782127f039a70d54ae9c2cca74f760267f8bfb",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
-      "activity-nodes.mjs": "3921b76e7de3a5dc2733959b155ba123b28881557b29bdf6075d058e12a99c25",
+      "activity-nodes.mjs": "3aa74816048eaf19d5e18cd633045d049f8aaadaef54bcebdb07934f30f5b61a",
       "activity-query-index.mjs": "ceb4cc4d428c5967e32083c6c82010543220f8ac8d451f8bda3fc33004a4706d",
       "activity-retention.mjs": "436dd077d935f50a7f37bac98bc63e9257600ecece74b8a27d4d3975781cee50",
       "ai-policy/action-authorization.mjs": "e866b13d76f171d577a0cd85eeaef51de16f1271c308dcaea238090ccde91d53",
@@ -6977,7 +6977,7 @@
       "ai-policy/task-ledger.mjs": "fbc158c6f084f6adb94a54c6b307acfeaf97f9bf4a97637ae75ee4a00797d161",
       "ai-turn.mjs": "f0fd94e188db0606dd19d81287b69633a7daefaf77dc077f8f7081f6e3647633",
       "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-      "app.js": "379d486d5f2be8fa4bce89398105745f1727f12433e38cff1e471b82267b87a6",
+      "app.js": "9df54b251b751c323a74f7412d53132ddf8563dc6049eab2c84bbff572ca53f7",
       "appointment-methods.mjs": "607570b8792da658eed748a0fea6f0474355519892da70663b3aefb6f8efb959",
       "aptitude-display.mjs": "70ce9cb7b3fec5646f193394cb179ecf4fad47910a00e152bc77e58e854d6d9c",
       "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -7200,7 +7200,7 @@
       "domestic-proposal-view.mjs": "f36410a4c898ec0ba00e2c02200666e2f218f93ebf7f69e77c51a954745fb729",
       "domestic-reference.mjs": "109098a977b4b5a8e564659eb3de305c9689ca802a15154c4877565e2e2d46b4",
       "domestic-staffing.mjs": "5588537fe43b50947b23fa4160a74029fa935d68e02c7e4548d4e564cda2ae1f",
-      "domestic.mjs": "1be8042d67cffbe47b46eab2a652f3e232abdbfe5afe4fa946264a53bf614c4e",
+      "domestic.mjs": "6d7b478ae382acef5eccf508234a36a7a568d60316f37bd49968bfaed0c4aef7",
       "economy.mjs": "b75c2dee1817b2d70364072de77984fea1f34b933ceb739a6bb027bdcdd9a307",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "0f7d224176af8ed115de719f34c07c82793352215103183c7d62489322d70bc5",
@@ -7296,7 +7296,7 @@
       "page-guide-targets.mjs": "fea351d4d1e805946a2f728dfcf20cb1b09d19f9367207883edd785ffbbe43e0",
       "page-guide-view.mjs": "a2e5f03d3413bbd109690c21d3f2b3cc7db39fb4bc759a8534d24f6c267b85bc",
       "page-guides.css": "24c024369ad74f047937bcbe535b731fc92c39fc7576d89ed03f480a9ffb499a",
-      "page-guides.mjs": "ed996319715d23538a9cb47e3c044dbd1b5982e80203795c85bd3dfeeaa7e9a3",
+      "page-guides.mjs": "443df7fae05c2535934c380d8bc1094832830f3415049fc5cc399a52a1f378b4",
       "passives.mjs": "4734ceaff8549ca656b18dfa7514d1aee32aa56665694713fd6562d957a3287d",
       "personnel-movement.mjs": "5a00e076442f14bb798134db9cab5a6fd609d8f7a3d2ecb631593d1fc88df53b",
       "planning-queries.mjs": "beb0f7c3f803ac79ba644b3791b1f5dc9538726a546f8531d54b8bd9b57f6d5c",
@@ -7315,8 +7315,8 @@
       "relationships.mjs": "314e6ced8daa78c886d3c56386cf45fa1a2385bb76d25efdbcea1672b0b982c9",
       "report-presentation.mjs": "819bc2916459b31c7942da093bcaf8182163a19651273c7b250b66a47a9fc87b",
       "reserve-entry.mjs": "9ab4742d005ba204c3d8883904e69b354d87fb2f3a942221b88af41cf6fad7ab",
-      "reward-presentation.mjs": "01a747678083a13b4668093c714d1085a48757a1d3634e0063cee9c87cda9b98",
-      "reward-reports.css": "472ee78c130d4616ef709cc7c5ca10bef65bfb3d4e02661779158ba48704e17c",
+      "reward-presentation.mjs": "4cbd0d9d1c27c2dfab0e5852cfbacc35a129147b01ed3954534ceb36396b485b",
+      "reward-reports.css": "5ed1e3a7faab8aba634e275f2a59e11301fee1490cb54a0a54c4d704b0ae9d5b",
       "road-crossings.mjs": "16023cd141bddc5272fb39109ca0983719bde8d7b6f5befb82ff660593092bc7",
       "road-geometry.mjs": "22ac3b2e19268486267413c21dbafa71a2aa73674db7d8802ed8a7cd1efffc14",
       "road-metrics.mjs": "63cddddb8379f8566a8d91f2c58313c5bbf41aeec41f4882349df4fb30b1d0c6",
@@ -7408,8 +7408,9 @@
       "tactic-tempo.mjs": "0db2ceb70766bb3b0e693aacffec6169b30bb305fae3aca9f0baff776f3ae29a",
       "tactics.mjs": "a641243b80740d1db6ec7bcc6870ec48799aff80d203172d9e96a2017250b97b",
       "talent-core.mjs": "442c29391ecb9740abe4d0038dd4f85a53f74932d29120173339aef0c90ba78b",
-      "talent-lifecycle.mjs": "272317d8047ab3fbdbb26b9bdcab367b1f6b0f29021632fcfaa02a365d3f744c",
+      "talent-lifecycle.mjs": "667e631d1a3456d50cd37588053a4864ef678a889bbe08b4ede9a5cfdfd7f2a7",
       "talent-view.mjs": "b689d99e77ef2065129dc320ac8f822e21243a03fe0b9a0190df79de3a995102",
+      "teamwork-feedback.mjs": "1d68c49e9b3b9141bf06d3d87bf31fcd07ab4cee3210ffda8c790976ec55fd3f",
       "technology-design-validation.mjs": "14f09e0a1b678ba98bbc89bc84e6a2325a278a8db4d30217bb4db990f3c402f3",
       "technology-opportunities.mjs": "966439f249264bd268de9d0fb7aeb6bedc0b968d83a1919bb882f9a9ee9a5e1f",
       "technology-research-staff.mjs": "3bde8bb75cdca8a78cfa411e37fd8ff6f1d9cd90ee271369c6056ebdc9750622",
@@ -7576,11 +7577,11 @@
       "screenshots": "recaptured"
     },
     "action-5": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "fab75a49f5fa5da8b6ee2f46076897f5f29d9e3fcbbb218feda862e9296a5d21",
-      "reviewedAt": "2026-12-16T10:20:23.807Z",
-      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
+      "reviewedAt": "2026-12-16T10:26:46.655Z",
+      "note": "核对情报查询、侦察选人、终点与途经地、报告日期、停止按钮。连携仅在机会被实际使用后展示，签约新增举荐人记录不改变情报可见性及侦察操作。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -7600,20 +7601,20 @@
       "screenshots": "unchanged"
     },
     "action-8": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "e8cc7bf780e1cc264b0bfff8494904677df159b739d01f162e3f6e39822d1664",
-      "reviewedAt": "2026-12-16T10:20:08.278Z",
-      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
+      "screenshots": "unchanged"
     },
     "action-9": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "852d0316425911ed53aaf9347f8ad01e5c04f7b31d91a08f1e2ed49140541e25",
-      "reviewedAt": "2026-12-16T10:20:08.278Z",
-      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
+      "screenshots": "unchanged"
     },
     "action-10": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",
@@ -7624,35 +7625,35 @@
       "screenshots": "recaptured"
     },
     "action-11": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "a4821782492c5fce501bf942078dc4818bc5a8d8f90f5861c24acc754310a4ce",
-      "reviewedAt": "2026-12-16T10:20:08.278Z",
-      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
+      "screenshots": "unchanged"
     },
     "action-12": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "1442fc57417db8837ce6b1913b2e6195a14b822d151e17b899b3277670246dbb",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
       "screenshots": "unchanged"
     },
     "action-13": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "27aa98bec46d4868096be549e13a10fb28b62edfe241a9142d4aeafefee5c0a1",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
       "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "343233c98b07a683e237f8d76202e7dd8dd50f2ee2ae8250fd126d269b59139e",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
       "screenshots": "unchanged"
     },
     "action-15": {
@@ -7680,11 +7681,11 @@
       "screenshots": "recaptured"
     },
     "action-18": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "5f2e44f4d1bdbc433d0d84feae7991dfb40cf51a93d50d15e850b3adb315997f",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
       "screenshots": "unchanged"
     },
     "action-19": {
@@ -7696,44 +7697,44 @@
       "screenshots": "unchanged"
     },
     "action-20": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "442830a1d4e10283d3855a36a6734ac64719f5b9e0c3d27723a9be236ae665bc",
-      "reviewedAt": "2026-12-16T10:20:08.278Z",
-      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
+      "screenshots": "unchanged"
     },
     "action-21": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "cfd91e1bf3dc445b76ee6248f8d9de2276f31b991b6f5b9b0815c32ee8110056",
-      "reviewedAt": "2026-12-16T10:20:16.844Z",
-      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:46.655Z",
+      "note": "核对情报查询、侦察选人、终点与途经地、报告日期、停止按钮。连携仅在机会被实际使用后展示，签约新增举荐人记录不改变情报可见性及侦察操作。",
+      "screenshots": "unchanged"
     },
     "action-22": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "29208274dd83185d8da6ffcde7d74226e1cffaefbeb83f19f5e37f52fd33f4a8",
-      "reviewedAt": "2026-12-16T10:20:16.844Z",
-      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:46.655Z",
+      "note": "核对情报查询、侦察选人、终点与途经地、报告日期、停止按钮。连携仅在机会被实际使用后展示，签约新增举荐人记录不改变情报可见性及侦察操作。",
+      "screenshots": "unchanged"
     },
     "action-23": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "7d87fe4cb1299f967c2003e38a2108b0d8cb13fab240ddbaa938b07bc971659e",
-      "reviewedAt": "2026-12-16T10:20:16.844Z",
-      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:46.655Z",
+      "note": "核对情报查询、侦察选人、终点与途经地、报告日期、停止按钮。连携仅在机会被实际使用后展示，签约新增举荐人记录不改变情报可见性及侦察操作。",
+      "screenshots": "unchanged"
     },
     "action-24": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "62c589c47d5d68094769a6f44ee33b1329a821ce54ff7f29d41cb10b2cce6829",
-      "reviewedAt": "2026-12-16T10:20:16.844Z",
-      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:26:46.655Z",
+      "note": "核对情报查询、侦察选人、终点与途经地、报告日期、停止按钮。连携仅在机会被实际使用后展示，签约新增举荐人记录不改变情报可见性及侦察操作。",
+      "screenshots": "unchanged"
     },
     "action-25": {
       "revision": "9292f8b855d14c1ff7fa700eee3f3d30e93332f1bc6aeeb2c3c981aeeb0f6a4e",
@@ -7896,27 +7897,27 @@
       "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "6a7098bb22f7e6cbcc92bd48e574b29b9b035ed5f7c9bb732e41b2fc96260537",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:58.521Z",
+      "note": "核对冲突页立即执行、办完执行及返回修改。连携提示不接收点击，遇到弹窗让出画面，不改草稿及裁决入口。",
       "screenshots": "unchanged"
     },
     "action-46": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "7d5c34e8b8a49f474b2ad2c634bf546364a58f269fffa6f7fccf92a6122b74f8",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:58.521Z",
+      "note": "核对冲突页立即执行、办完执行及返回修改。连携提示不接收点击，遇到弹窗让出画面，不改草稿及裁决入口。",
       "screenshots": "unchanged"
     },
     "action-47": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "e774a68794ffef989a5b036dbb0c440943cfd652319c09d0516bf3c4dd66416b",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:58.521Z",
+      "note": "核对冲突页立即执行、办完执行及返回修改。连携提示不接收点击，遇到弹窗让出画面，不改草稿及裁决入口。",
       "screenshots": "unchanged"
     },
     "action-48": {
@@ -7928,28 +7929,28 @@
       "screenshots": "unchanged"
     },
     "action-49": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "57849c91139b0e074780a560be6c5855de837b7681152a0b7d3576759f329b43",
-      "reviewedAt": "2026-12-16T10:20:23.807Z",
-      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
+      "reviewedAt": "2026-12-16T10:27:03.848Z",
+      "note": "核对外交目标、经费底线、使臣预估与委任、批准、交涉和履约。商路减免在实际出使后展示，不增加确认步骤或改变签署权。",
       "screenshots": "unchanged"
     },
     "action-50": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "755f9cc244b62663e82e2474fe21e6a04babc5e4289fe8156784964a07ff863c",
-      "reviewedAt": "2026-12-16T10:20:23.807Z",
-      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
+      "reviewedAt": "2026-12-16T10:27:03.848Z",
+      "note": "核对外交目标、经费底线、使臣预估与委任、批准、交涉和履约。商路减免在实际出使后展示，不增加确认步骤或改变签署权。",
       "screenshots": "unchanged"
     },
     "action-51": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "e69e80c10ac0dc1f3bf9647e19c892154e7805b23ef75b81515bac142afff0ae",
-      "reviewedAt": "2026-12-16T10:20:16.844Z",
-      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-16T10:27:03.848Z",
+      "note": "核对外交目标、经费底线、使臣预估与委任、批准、交涉和履约。商路减免在实际出使后展示，不增加确认步骤或改变签署权。",
+      "screenshots": "unchanged"
     },
     "action-52": {
       "revision": "ddb9c303992f4a553e7c10a56dc0366f00df38abced8a30ac7e88dd7e4a40982",
@@ -7960,27 +7961,27 @@
       "screenshots": "recaptured"
     },
     "action-53": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "4701e5734719e86705f1dd8fb46b2ae606d09be76f96c8ca165524687951dcd7",
-      "reviewedAt": "2026-12-16T10:20:23.807Z",
-      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
+      "reviewedAt": "2026-12-16T10:27:03.848Z",
+      "note": "核对外交目标、经费底线、使臣预估与委任、批准、交涉和履约。商路减免在实际出使后展示，不增加确认步骤或改变签署权。",
       "screenshots": "unchanged"
     },
     "action-54": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "bc6fb07da2085744f2154050e98e22bef681924e6dfe7d1d7aca9f5c92151833",
-      "reviewedAt": "2026-12-16T10:20:23.807Z",
-      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
+      "reviewedAt": "2026-12-16T10:27:03.848Z",
+      "note": "核对外交目标、经费底线、使臣预估与委任、批准、交涉和履约。商路减免在实际出使后展示，不增加确认步骤或改变签署权。",
       "screenshots": "unchanged"
     },
     "action-55": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "986e6d8f71bb6a3f038333db9d18fd33e0c42229cdfe9afd339b9823822d3f90",
-      "reviewedAt": "2026-12-16T10:20:23.807Z",
-      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
+      "reviewedAt": "2026-12-16T10:27:03.848Z",
+      "note": "核对外交目标、经费底线、使臣预估与委任、批准、交涉和履约。商路减免在实际出使后展示，不增加确认步骤或改变签署权。",
       "screenshots": "unchanged"
     },
     "action-56": {
@@ -8216,28 +8217,28 @@
       "screenshots": "recaptured"
     },
     "action-93": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
-      "contentHash": "0168b71d3b7c2c37ed332bba700476e6d6327f8dbe5640c0c762f2eec9348baf",
-      "reviewedAt": "2026-12-16T10:20:37.886Z",
-      "note": "实测侦察和开市后进行、签约奏报与旬收获。复拍商路和本城商税法成果，核对查看成果中的新增用途和城中机会。任职成效仍按真实督办结果展示。",
-      "screenshots": "unchanged"
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
+      "contentHash": "b56be25286abf6c4a71847ce3d304665f9b15ced910fcd63f4c8e7c3d4d1d66d",
+      "reviewedAt": "2026-12-16T10:26:34.109Z",
+      "note": "实拍官渡许昌出使和开市协作。核对双头像、商税法减免、推进不中断、手机横竖屏收获、协作前后值、交情与督办分项，查阅后存档未变。",
+      "screenshots": "recaptured"
     },
     "action-94": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "38796611a9cdce9ef93f14d549afe1a4814b1436b51b9e003a3fa0224c71effe",
-      "reviewedAt": "2026-12-16T10:20:37.886Z",
-      "note": "实测侦察和开市后进行、签约奏报与旬收获。复拍商路和本城商税法成果，核对查看成果中的新增用途和城中机会。任职成效仍按真实督办结果展示。",
+      "reviewedAt": "2026-12-16T10:27:08.393Z",
+      "note": "核对战略奏报、事项明细与返回确认。实际有连携的奏报附上参与人和收益，原收支样例无连携，核阅与原记录操作不变。",
       "screenshots": "unchanged"
     },
     "action-95": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
-      "contentHash": "30789284b636ca79a635e75f5f41e6a15c5b74eba90e27fca042f8375d3e485f",
-      "reviewedAt": "2026-12-16T10:20:37.886Z",
-      "note": "实测侦察和开市后进行、签约奏报与旬收获。复拍商路和本城商税法成果，核对查看成果中的新增用途和城中机会。任职成效仍按真实督办结果展示。",
-      "screenshots": "unchanged"
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
+      "contentHash": "ec318f2871145e1f622c5330f030a89a89fcfb3ce748b3ad260f9adaa51aa300",
+      "reviewedAt": "2026-12-16T10:26:34.109Z",
+      "note": "实拍官渡许昌出使和开市协作。核对双头像、商税法减免、推进不中断、手机横竖屏收获、协作前后值、交情与督办分项，查阅后存档未变。",
+      "screenshots": "recaptured"
     },
     "action-96": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",
@@ -8376,19 +8377,19 @@
       "screenshots": "recaptured"
     },
     "action-113": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "03a0fa240bcf61a083c9a4c2acf3a403f85b09bbf55ef4f811dc1d17dea6294b",
-      "reviewedAt": "2026-12-16T10:20:45.257Z",
-      "note": "仅修改战略委任、侦察与外交的页面指引。核对四兵种独立试玩继续用原指引、配兵界面、交战和回看步骤。",
+      "reviewedAt": "2026-12-16T10:26:41.069Z",
+      "note": "核对四兵种试玩的入口、配兵、交战与回看。地图提示仅在战略推进时生效，委任指引没有改动试玩步骤。",
       "screenshots": "unchanged"
     },
     "action-114": {
-      "revision": "8197f49795d577d88fcd04ddaf226abcee516ee40227dbb7fc9ae69f007f30c3",
-      "bindingHash": "3a887fb85e14b7e458c9c1752e772601b64534353d6688beed472037f579c5d2",
+      "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
+      "bindingHash": "319b9c08ffe7261f2f126e79945b90b23f0c59c5cc187bdb38c48371f15378b7",
       "contentHash": "b85b8431b57c8962a17515598dab84c7abd609179891e1c6c72785efbc94bac7",
-      "reviewedAt": "2026-12-16T10:20:30.807Z",
-      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
+      "reviewedAt": "2026-12-16T10:26:52.172Z",
+      "note": "核对委任、事务查询、改任、太守任免与加成预估、内政重心、审批和人才接洽。三步委任保留，连携说明放在详细规则，协作成效和举荐凭据只用于结算后展示。",
       "screenshots": "unchanged"
     }
   }
