@@ -29,7 +29,8 @@ import {passiveList} from './passives.mjs';
 import {makeOfficer,newGame,validateSave,log,FACTIONS} from './engine.mjs';
 import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} from './national-scenarios.mjs';
 import {relationshipInfo,changeRelationshipScore} from './relationships.mjs';
-import {recommendationFit,introductionProgress,TALENT_RULES,clamp,talentTurn,talentKey,talentQuality,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,nearby,localContact,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,progressFor,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
+import {strategicTraits} from './strategic-traits.mjs';
+import {contactProgress,recommendationFit,introductionProgress,TALENT_RULES,clamp,talentTurn,talentKey,talentQuality,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,nearby,localContact,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
 import {scenarioDateDay} from './scenario-date.mjs';
 import {configuredScenarioOfficer} from './scenario-opening.mjs';
 
@@ -79,6 +80,17 @@ export function seekTalent(s,pool,u,faction,draw=0){
  const best=scored.filter(x=>x.value===top);
  const {p}=best[Math.floor(draw*best.length)];
  return discoverTalent(s,p.id,faction,u.id)?p:null;
+}
+// One actual search, even for a gifted finder. The second person must be
+// independently eligible at the same location and costs no additional draw.
+export function seekIntroductions(s,pool,u,faction,draw=0,full=true){
+ const people=[],limit=full?strategicTraits(u,'seekPeers')[0]?.strategic.count??1:1;
+ for(let i=0;i<limit;i++){
+  const p=seekTalent(s,pool,u,faction,draw);
+  if(!p)break;
+  people.push(p);
+ }
+ return people;
 }
 export function discoverTalent(s,id,faction,sourceId=null){
  const p=s.campaign.domestic.people.find(p=>p.id===id&&p.status==='FREE'&&!p.travel);if(!p)return false;
@@ -160,12 +172,13 @@ export function completeTalentProject(s,a,c,factor){
  const check=talentEligibility(s,p.personId,c.owner,c.id,p.mode);
  if(!check.ok||(p.mode==='persuade'&&servingPeople(s).get(p.personId)?.faction!==p.targetFaction)){p.state='PAUSED';p.reason=check.ok?'invalid':check.reason;p.nextAttemptDay=day(s)+(p.mode==='persuade'?30:20)+1;return {actual:0,details:`接洽中止：${TALENT_REASONS[p.reason]}，不退已付费用`};}
  const room=Math.max(0,projectNeed(p.personId,p.mode)-p.progress);
- const basic=Math.min(room,Math.floor(progressFor(factor)*workQuantity(factor,workProfile(a.action.traitIds,ACTIONS[a.action.key]))));
+ const {base,extra:audience}=contactProgress({id:a.officerId},factor,workQuantity(factor,workProfile(a.action.traitIds,ACTIONS[a.action.key])));
+ const basic=Math.min(room,base+audience),assisted=Math.max(0,basic-base);
  const extra=p.mode==='hire'&&factor>=1?Math.min(room-basic,introductionProgress(s,p.personId,c.owner,a.officerId)):0;
  const gain=basic+extra;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
  p.nextAttemptDay=day(s)+(factor<1?(p.mode==='hire'?20:30):0)+1;
  if(gain&&a.officerId!==p.personId){const info=relationshipInfo(a.officerId,p.personId,s.relationshipScores,s.relationshipTypes);if(info.type!=='disliked'&&info.score<65)changeRelationshipScore({relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes},a.officerId,p.personId,1);}
- return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
+ return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
 }
 function signingCredit(p){
  const executor=OFFICER_BY_ID[p.executorId].name;

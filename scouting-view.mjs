@@ -1,4 +1,4 @@
-import {localOpportunities,scoutOpportunity,opportunityName,opportunityBenefit,opportunityUse,freshScoutSite} from './city-opportunities.mjs';
+import {localOpportunities,scoutOpportunities,scoutVisits,opportunityEnd,opportunityName,opportunityBenefit,opportunityUse,freshScoutSite} from './city-opportunities.mjs';
 import {scoutMethodName,scoutMethod} from './appointment-methods.mjs';
 import {routeDetailLink} from './ui-detail-table.mjs';
 import {assignmentField} from './assignment-picker.mjs';
@@ -7,7 +7,7 @@ import {campaignDate} from './national-scenarios.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {reportedCityMilitary} from './city-military.mjs';
 import {mapNode,nodeKindName} from './map-node-data.mjs';
-import {scoutCandidates,scoutTargets,scoutRoute,scoutAssignments,scoutingDurationRange,scoutJourney} from './scouting.mjs';
+import {scoutCandidates,scoutTargets,scoutRoute,scoutAssignments,scoutSightRange,scoutJourney} from './scouting.mjs';
 import {scoutOperator,scoutStatus,scoutPreviewRoute} from './scouting-state.mjs';
 import {CAMPAIGN_TIME} from './combat-rules.mjs';
 import {isCampaignPlanning,nextCampaignPlanningDay} from './ai-turn.mjs';
@@ -65,7 +65,7 @@ export function scoutDetours(s,draft,selected){
  return options.length?`<div class="scout-detours" role="group" aria-label="可选途经地">${options.join('')}</div>`:'';
 }
 export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelection(s,selection)){
- const {city,candidates,officer,target,route}=selected,range=scoutingDurationRange(officer?.unit.intellect),days=CAMPAIGN_TIME.daysPerTurn,tasks=scoutAssignments(s).filter(t=>t.faction===playerFaction(s));
+ const {city,candidates,officer,target,route}=selected,range=officer?scoutSightRange(officer.unit):null,days=CAMPAIGN_TIME.daysPerTurn,tasks=scoutAssignments(s).filter(t=>t.faction===playerFaction(s));
  const trip=route&&scoutJourney(s,city.id,route),besieged=city&&s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===city.id),allowed=s.campaign.phase==='planning'&&!s.finished&&!besieged&&officer&&trip&&city.gold>=trip.gold;
  const fields=`<div class="scout-fields">${assignmentField('scout-city','派出城市',city?.name,{kind:'scout-city',selection:city?.id})}${assignmentField('scout-officer','执行人',officer?.unit.name,{kind:'scout-officer',disabled:!city,selection:officer?.unit.id})}<div class="scout-endpoint">${assignmentField('scout-target','终点',target?.name,{kind:'scout-target',disabled:!officer,selection:target?.id})}${mapTargetField('scout-target','地图选点',{disabled:!officer})}</div></div>${city&&!candidates.length?'<p role="status">本城暂无可执行侦察的武将</p>':''}`;
  const itinerary=route?.length?routeDetailLink([city.id,...route].map(id=>mapNode(s,id).name)):'';
@@ -85,13 +85,14 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
  }
  let finding='';
  if(officer&&target&&trip){
-  const lead=scoutOpportunity(officer.unit,target);
-  const newSite=freshScoutSite(s,city.owner,target.id,s.campaign.day+trip.days-1);
-  const held=localOpportunities(s,city).some(o=>o.kind===lead.kind);
-  finding=!newSite?'抵达时原侦察视野预计仍余十天以上，本次只更新情报。':
-   (held?'同类机会尚未用掉，不能叠加。':'')+opportunityName(lead)+' · '+opportunityUse(lead)+'，'+opportunityBenefit(lead)+(target.units&&lead.kind==='survey'?'。可寻访当地在野人才':'');
+  const arrival=s.campaign.day+trip.days-1,visits=target.units&&scoutVisits(officer.unit);
+  const held=localOpportunities(s,city).filter(o=>opportunityEnd(o)>=arrival);
+  const benefits=scoutOpportunities(officer.unit,target).map(o=>opportunityName(o)+' · '+(held.some(v=>v.kind===o.kind)?'已有，不能叠加':opportunityUse(o)+'，'+opportunityBenefit(o)));
+  if(visits)benefits.push(visits>1?'识才可访两人':'可寻访当地在野人才');
+  finding=freshScoutSite(s,city.owner,target.id,arrival)?benefits.join('。'):'抵达时原侦察视野预计仍余十天以上，本次只更新情报。';
  }
- const preview=officer?`<dl class="scout-preview">${trip?`<div><dt>预计用时</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>费用</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>本城金</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>${scoutMethodName(officer.unit)}</dt><dd>${scoutMethod(officer.unit)==='site'?'据点':'道路'} ${range.max} 天</dd></div><div><dt>${scoutMethod(officer.unit)==='site'?'道路':'据点'}视野</dt><dd class="scout-duration">${range.min/days}–${range.max/days} 回合（${range.min}–${range.max}天）</dd></div></dl>`:'';
+ const both=officer&&scoutMethod(officer.unit)==='both';
+ const preview=officer?`<dl class="scout-preview">${trip?`<div><dt>预计用时</dt><dd class="scout-route">${trip.days} 天</dd></div><div><dt>费用</dt><dd class="scout-cost">${trip.gold} 金</dd></div><div><dt>本城金</dt><dd>${number(city.gold)}</dd></div>`:''}<div><dt>${scoutMethodName(officer.unit)}</dt><dd>${scoutMethod(officer.unit)==='site'?'据点':'道路'} ${range.max} 天</dd></div><div><dt>${scoutMethod(officer.unit)==='site'?'道路':'据点'}视野</dt><dd class="scout-duration">${both?range.max+' 天':`${range.min/days}–${range.max/days} 回合（${range.min}–${range.max}天）`}</dd></div></dl>`:'';
  return `<section class="scouting-workbench command-target-layout"><div class="command-map">${mapMarkup}</div><aside>
   ${fields}${finding?`<p class="scout-finding">${esc(finding)}</p>`:''}${itinerary?`<div class="scout-itinerary" role="status">路线 ${itinerary}</div>`:''}
   ${scoutDetours(s,selection,selected)}${preview}

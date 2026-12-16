@@ -9,9 +9,9 @@ import {isCampaignPlanning} from './ai-turn.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {createOpportunity,scoutOpportunity,freshScoutSite,opportunityName,opportunityUse} from './city-opportunities.mjs';
-import {specialistSight,scoutMethodName} from './appointment-methods.mjs';
-import {seekTalent} from './talent-lifecycle.mjs';
+import {createOpportunity,scoutOpportunities,scoutVisits,freshScoutSite,opportunityName,opportunityUse} from './city-opportunities.mjs';
+import {scoutMethod,specialistSight,scoutMethodName} from './appointment-methods.mjs';
+import {seekIntroductions} from './talent-lifecycle.mjs';
 import {finishScoutLesson} from './opening-scout-lesson.mjs';
 import {personnelEvent} from './officer-fates.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
@@ -31,6 +31,13 @@ export function initializeScouting(s){s.campaign.scouting={version:2,seed:(s.see
 export function scoutingDurationRange(intellect){
  const r=MOVEMENT_RULES.scouting,days=CAMPAIGN_TIME.daysPerTurn,max=Math.max(r.minimumDays,Math.round((r.baseMaximumDays+Math.max(0,Math.min(100,intellect||0))/100*r.intellectExtension)/days)*days);
  return {min:Math.max(r.minimumDays,max-r.randomSpread),max};
+}
+export function scoutSightRange(u){
+ if(scoutMethod(u)==='both'){
+  const {max}=scoutingDurationRange(100);
+  return {min:max,max};
+ }
+ return scoutingDurationRange(u?.intellect);
 }
 function randomDuration(s,intellect){const state=s.campaign.scouting,range=scoutingDurationRange(intellect);state.seed=(Math.imul(state.seed,1664525)+1013904223)>>>0;return range.min+Math.floor(state.seed/4294967296*(range.max-range.min+1));}
 export function scoutOfficerReason(s,cityId,officerId,faction=playerFaction(s),{reassign=false}={}){
@@ -67,7 +74,7 @@ function illuminate(s,t,{x,y,object:proxy,siteId}){
  if(spot?.seenDay===s.campaign.day)return;
  // One draw per new observation, even on a specialist's preferred ground.
  const u=scoutOperator(s,t).unit,rolled=randomDuration(s,u.intellect);
- const duration=specialistSight(u,siteId)?scoutingDurationRange(u.intellect).max:rolled;
+ const duration=specialistSight(u,siteId)?scoutSightRange(u).max:rolled;
  if(!spot){spot={id:record.nextSightId++,...p,...proxy,officerId:t.officerId,seenDay:s.campaign.day,expiresDay:s.campaign.day+duration};record.scouted.push(spot);}
  else Object.assign(spot,{officerId:t.officerId,seenDay:s.campaign.day,expiresDay:Math.max(spot.expiresDay,s.campaign.day+duration)});
 }
@@ -178,11 +185,12 @@ export function advanceScouting(s){
    const target=mapNode(s,t.targetCity),spots=s.campaign.vision.factions[t.faction].scouted;
    const mark=spots.find(v=>v.location===t.targetCity&&!v.travel?.progress&&v.seenDay===s.campaign.day);
    const sight=mark&&mark.officerId===t.officerId?`。当地视野还可维持${mark.expiresDay-s.campaign.day}天`:'';
-   const lead=newSurvey&&createOpportunity(s,mapNode(s,t.homeCity),scoutOpportunity(o.unit,target).kind,t.officerId,{siteId:target.id});
-   const person=newSurvey&&target.units&&scoutOpportunity(o.unit,target).kind==='survey'&&
-    seekTalent(s,s.campaign.domestic.people.filter(p=>p.cityId===target.id),o.unit,t.faction);
-   const referral=person?'。访得在野的'+OFFICER_BY_ID[person.id].name:'';
-   const finding=lead?'。为'+mapNode(s,t.homeCity).name+'带回'+opportunityName(lead)+'，下旬起可用于'+opportunityUse(lead):'';
+   const home=mapNode(s,t.homeCity);
+   const leads=newSurvey?scoutOpportunities(o.unit,target).map(({kind})=>createOpportunity(s,home,kind,t.officerId,{siteId:target.id})).filter(Boolean):[];
+   const people=newSurvey&&target.units&&scoutVisits(o.unit)?
+    seekIntroductions(s,s.campaign.domestic.people.filter(p=>p.cityId===target.id),o.unit,t.faction):[];
+   const referral=people.length?'。'+(scoutVisits(o.unit)>1?'识才':'')+'访得在野的'+people.map(p=>OFFICER_BY_ID[p.id].name).join('、'):'';
+   const finding=leads.length?'。为'+home.name+'带回'+leads.map(opportunityName).join('、')+'，下旬起可用于'+leads.map(opportunityUse).join('、'):'';
    personnelEvent(s,`scout:${t.id}:complete`,'SCOUT_COMPLETE',o.unit,`${o.unit.name}派出的斥候已抵达${target.name}，${scoutMethodName(o.unit)}${sight}${finding}${referral}。负责人恢复待命。`,{faction:t.faction,siteId:t.homeCity});
    recordOfficerActivities(s);
   }

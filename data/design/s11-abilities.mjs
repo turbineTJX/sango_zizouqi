@@ -55,13 +55,13 @@ function assign(keys,role,style,traits,command){
 // Individual choices anchored in the local biographies and historical examples in 剧本编辑器.md.
 assign('0齐小白','尊贤会盟','support','talentHire speakerHandoff','morale-bulwark');
 assign('1管夷吾','相齐通货、富国理财','support','merchantReach taxOrder storageRescue');
-assign('2鲍叔牙','知人荐管仲','support','recommendTalent talentHire');
+assign('2鲍叔牙','知人荐管仲','support','headhunter talentHire');
 assign('3晏婴','出使与谏政','scheme','speakerHandoff talentPersuade');
 assign('5司马穰苴','整肃军纪','guard','defenseDrill patrolReadiness','cleanse');
 assign('7田因齐','稷下延士、整饬吏治','support','hallConstruction talentHire');
 assign('11田单','即墨坚守与火牛反攻','fire','wallRepair urgentRepair','seize-opening');
 assign('12孙膑','围魏救赵、马陵诱敌','scheme','lightMarch','ambush');
-assign('17孔丘','授徒兴学、周游列国','support','recommendTalent hallConstruction talentCalm');
+assign('17孔丘','授徒兴学、周游列国','support','headhunter hallConstruction talentCalm');
 assign('20墨翟','守城与工巧','guard','wallRepair craftsmanResearch','fortify');
 assign('23先轸','城濮奇正相用','scheme','defenseDrill','ambush');
 assign('24鲁班','器械与工艺','siege','craftsmanResearch focusedResearch masterResearch');
@@ -95,7 +95,7 @@ assign('131彭越','扰楚后方、截粮','march','lightMarch forcedMarch','blo
 assign('132韩信','井陉背水、奇兵易帜','ambush','lightMarch defenseDrill','reinforce');
 assign('137陈平','离间与解围','scheme','speakerHandoff','disrupt');
 assign('141刘彻','用人开边','support','talentHire recruitFill');
-assign('143萧何','守关中、转漕补军、荐韩信','support','relayCargo provision recommendTalent','refresh');
+assign('143萧何','守关中、转漕补军、荐韩信','support','relayCargo provision headhunter','refresh');
 assign('151周亚夫','细柳治军、平叛断粮','guard','defenseDrill wallInspection','blockade');
 assign('158桑弘羊','盐铁与平准','support','taxOrder marketYield purchaseFill');
 assign('162卫青','骑军远征、漠北会战','ride','forcedMarch defenseDrill','cao-wuchao');
@@ -109,10 +109,10 @@ assign('208班超','经营西域、联络诸国','march','speakerHandoff lightMa
 assign('225赵匡胤','禁军整顿与统一筹划','guard','defenseDrill talentHire','cao-wuchao');
 assign('231谢玄','组建北府兵、淝水决战','siege','recruitFill defenseDrill','seize-opening');
 assign('248朱棣','北征与营建','ride','militaryConstruction forcedMarch','swift');
-assign('266姚广孝','靖难谋划','scheme','recommendTalent','focused-plan');
+assign('266姚广孝','靖难谋划','scheme','headhunter','focused-plan');
 assign('269慕容恪','统骑列阵','ride','defenseDrill','morale-bulwark');
 assign('270慕容垂','统骑用奇、复燕','ride','forcedMarch','ambush');
-assign('289张良','运筹帷幄、联络诸侯','scheme','speakerHandoff recommendTalent','focused-plan');
+assign('289张良','运筹帷幄、联络诸侯','scheme','speakerHandoff headhunter','focused-plan');
 assign('306王猛','治秦理政、整顿吏治','support','taxOrder talentHire patrolReadiness','cleanse');
 assign('310郑和','远航与外交','support','relayCargo speakerHandoff merchantReach');
 assign('319刘裕','北伐与水陆并进','march','forcedMarch relayCargo','seize-opening');
@@ -121,13 +121,13 @@ assign('365朱元璋','屯田筑城、整军立制','guard','armyFarm militaryCo
 assign('377拓跋焘','统骑远征','ride','forcedMarch','swift');
 assign('378元宏','迁都改制','support','taxOrder laborDeal talentHire');
 assign('404宇文泰','军制与统军','guard','defenseDrill recruitFill','cao-wuchao');
-assign('424武曌','选才与察吏','support','talentHire recommendTalent taxOrder');
+assign('424武曌','选才与察吏','support','recruiter taxOrder');
 assign('447韦孝宽','玉壁坚守、用间','guard','wallRepair wallInspection','disrupt');
 assign('453杨坚','开皇治政与积谷','support','storageRescue reserveGrain taxOrder');
 assign('455高熲','辅政、规划平陈','support','taxOrder provision','focused-plan');
 assign('475李世民','虎牢统军、临阵破敌与用人','march','defenseDrill talentHire forcedMarch','seize-opening');
 assign('481刘秀','昆阳驰援、中兴用人','march','talentHire talentCalm','reinforce');
-assign('484魏徵','直谏与察人','support','recommendTalent talentCalm');
+assign('484魏徵','直谏与察人','support','headhunter talentCalm');
 assign('485李靖','远袭定襄、出奇制胜','ride','lightMarch forcedMarch','ambush');
 assign('491薛仁贵','骑射建功','bow','defenseDrill','seize-opening');
 assign('506郭子仪','平叛统军与招抚','guard','talentCalm speakerHandoff','morale-bulwark');
@@ -136,7 +136,7 @@ assign('526张巡','睢阳守城','guard','wallInspection urgentRepair','hold-re
 assign('531王守仁','平乱、讲学','scheme','talentCalm hallConstruction','disrupt');
 assign('552李克用','沙陀骑军','ride','forcedMarch','swift');
 assign('560李存孝','勇冠军中、冲阵','ride','lightMarch');
-assign('635刘邦','知人用将、联结诸侯','support','talentHire recommendTalent speakerHandoff','morale-bulwark');
+assign('635刘邦','知人用将、联结诸侯','support','recruiter speakerHandoff','morale-bulwark');
 assign('640范仲淹','西北守边、兴学','guard','wallInspection hallConstruction','fortify');
 assign('644王安石','新法与农田水利','support','irrigationYield taxOrder marketYield');
 assign('653岳飞','岳家军严整、练兵御敌','guard','defenseDrill patrolReadiness drillConstruction','morale-bulwark');
@@ -156,15 +156,15 @@ assign('702秦稷','用将扩张','support','talentHire recruitFill');
 
 // Shared roles, by explicit roster. No skill is granted for a stat threshold or a guessed SIRE trait.
 assign('4田恒 68魏冉 160吕雉 166霍光 415高澄 483长孙无忌 596徐温','执掌朝政','support','successor');
-assign('13薛文 34赵胜 101黄歇 117郭隗 115燕职','广纳门客','support','hallConstruction talentHire');
+assign('13薛文 34赵胜 101黄歇 117郭隗 115燕职','广纳门客','support','recruiter');
 assign('14邹忌 127叔向 153贾谊 154袁盎 157主父偃 218杜乔 251陈元达 371方孝孺 391高允 510李绦 519陆贽','谏议','support','talentCalm');
 assign('15邹衍 55韩非 56庄周 103老聃 165杨朱 280扬雄','诸子学说','scheme','steadyResearch');
-assign('19孟轲 104荀况 159董仲舒 181宋濂 210郑玄 524韩愈 676朱熹','讲学授业','support','hallConstruction recommendTalent');
-assign('16鲁仲连 30张孟谈 67公孙衍 91申公巫臣 93申包胥 99陈轸 111吴季札 121苏代 172苏武 273富弼 276郦食其 392李顺 448陆贾 528费禕 651娄敬 758赵延寿','使节游说','scheme','speakerHandoff talentPersuade');
-assign('21晋重耳 44魏斯 57秦任好 61秦渠梁 86熊旅 109吴阖闾 125项梁 304苻坚 343李渊','延揽贤才','support','talentHire recommendTalent');
-assign('22狐偃 33荀罃 59蹇叔 64樗里疾 81尉缭 116谢安 237温峤 256张宾 283皇甫真 287权翼 297王买德 390崔浩 472李密 513李泌 538敬翔 565郭崇韬 625赵普 755郗超','军政谋划','scheme','recommendTalent','focused-plan');
+assign('19孟轲 104荀况 159董仲舒 181宋濂 210郑玄 524韩愈 676朱熹','讲学授业','support','hallConstruction headhunter');
+assign('16鲁仲连 30张孟谈 67公孙衍 91申公巫臣 93申包胥 99陈轸 111吴季札 121苏代 172苏武 273富弼 276郦食其 392李顺 448陆贾 528费禕 651娄敬 758赵延寿','使节游说','scheme','mediator');
+assign('21晋重耳 44魏斯 57秦任好 61秦渠梁 86熊旅 109吴阖闾 125项梁 304苻坚 343李渊','延揽贤才','support','recruiter');
+assign('22狐偃 33荀罃 59蹇叔 64樗里疾 81尉缭 116谢安 237温峤 256张宾 283皇甫真 287权翼 297王买德 390崔浩 472李密 513李泌 538敬翔 565郭崇韬 625赵普 755郗超','军政谋划','scheme','headhunter','focused-plan');
 assign('25荀息 70范雎 88士蒍 155晁错 408斛斯椿 466徐阶 597严可求 785袁袭 792李振','谋划离间','scheme','talentPersuade');
-assign('26赵衰 48翟璜 186邓禹 202李膺 320刘穆之 342王俭 407王潮 497张九龄 521裴度 522高拱 762韩企先','荐贤辅政','support','recommendTalent');
+assign('26赵衰 48翟璜 186邓禹 202李膺 320刘穆之 342王俭 407王潮 497张九龄 521裴度 522高拱 762韩企先','荐贤辅政','support','headhunter');
 assign('27赵盾 53韩厥 177萧望之 260苏章 216李固 241王坦之 333蔡兴宗 375杨士奇 387杨溥 431崔暹 496狄仁杰 499宋璟 548杨廷和 609徒单镒 633李沆 641包拯 652赵鼎 763纥石烈良弼 777士会','整饬吏治','support','successor talentCalm');
 assign('41韩武 54申不害 75李斯 128子产 397李冲 446苏绰 638苏威 699王莽 781熊疑','制度与赋役','support','taxOrder successor');
 assign('42魏绦 203祭肜 212张奂 462长孙晟 773王崇古 788由余','抚边交涉','support','speakerHandoff talentCalm');

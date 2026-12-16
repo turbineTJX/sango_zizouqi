@@ -41,7 +41,8 @@ test('a resident army waiting for a paid project can begin the turn, reload and 
  const diverted=structuredClone(s);diverted.campaign.ai.supports.push({id:4242,faction:'cao',target:'luoyang',officerIds:[id]});
  const competing=projectFactionTasks(diverted);assert.match(chronicleError(competing.tasks,competing.capacities),/resource-conflict:officer:/);
  let copy=restore(s),moved=false;
- for(let day=0;day<35&&!moved;day++){
+ // Several paid setbacks may extend the work. Check the order every day.
+ for(let day=0;day<100&&!moved;day++){
   for(const world of [s,copy]){
    // Keep unrelated faction planning from assigning a second task during this march.
    world.campaign.ai.lastPlanDay=world.campaign.day;

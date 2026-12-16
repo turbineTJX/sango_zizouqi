@@ -12,8 +12,8 @@
 | 一览表 | 正式设计源 | 当前范围 |
 | --- | --- | --- |
 | [人员战后去向与俘虏](人员战后去向与俘虏一览表.md) | [officer-fate-rules.mjs](../../data/design/officer-fate-rules.mjs) | 野战1%、攻城5%、灭势力30%俘虏率；胜方真实伤兵接收及赎金 |
-| [特技一览表](特技一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 当前接入15项特性（11普通、4专属） |
-| [内政命令特性](内政命令特性一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 已接入7项，修改既有命令的实际成果、工期或费用；持有者见正式分配 |
+| [特技一览表](特技一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 当前接入18项特性（14普通、4专属） |
+| [内政命令特性](内政命令特性一览表.md) | [traits.mjs](../../data/design/traits.mjs) | 已接入6项，修改既有命令的实际成果、工期或费用；持有者见正式分配 |
 | [战法一览表](战法一览表.md) | [tactics.mjs](../../data/design/tactics.mjs) | 17项正式战法，含6名将专属，以及门槛、冷却、次数和效果参数 |
 | [军略一览表](军略一览表.md) | [stratagems.mjs](../../data/design/stratagems.mjs) | 6项；固定人物资格、实际统智效果、持续时间与来源 |
 | [兵种一览表](兵种一览表.md) | [troops.mjs](../../data/design/troops.mjs) | 20种部队及携带装备形态；基础属性、攻城系数、克制 |

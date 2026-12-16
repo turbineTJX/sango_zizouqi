@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 277,
-  "referenceHash": "b61f38e67dd16aae35e11b12553dd3d72b47bcb52688ccc24d379867a31bb498",
+  "screenshots": 284,
+  "referenceHash": "a023e9f8ef6393344987ef7ad729f915d08226b434a1d398873e7c8435dece7d",
   "items": [
     {
       "id": "action-85",
@@ -189,7 +189,8 @@
         "officer-lost-sight",
         "scout-report",
         "ability-overview",
-        "ability-overview-bonds"
+        "ability-overview-bonds",
+        "traits-guide"
       ]
     },
     {
@@ -222,6 +223,7 @@
         "appointment-selected",
         "appointment-landscape",
         "opportunity-fair",
+        "traits-architect",
         "technology-details",
         "technology-details-mobile"
       ]
@@ -261,7 +263,8 @@
         "governor",
         "governor-supervision",
         "governor-duties",
-        "governor-assigned"
+        "governor-assigned",
+        "traits-architect"
       ]
     },
     {
@@ -339,6 +342,8 @@
         "talent-sponsor",
         "talent-sponsor-mobile",
         "talent-rapport",
+        "traits-contacts",
+        "traits-recruit",
         "talent-signed",
         "talent-history",
         "loyalty-roster"
@@ -351,6 +356,8 @@
         "scout-source",
         "scout-cities",
         "scout-officers",
+        "traits-scout",
+        "traits-road",
         "scout-endpoint-map",
         "scout-via",
         "scout-legs",
@@ -628,6 +635,7 @@
         "diplomacy-cities",
         "diplomacy-officers",
         "opportunity-envoys",
+        "traits-envoy",
         "diplomacy-appoint"
       ]
     },

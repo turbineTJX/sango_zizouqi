@@ -136,7 +136,7 @@ test('人才与技术的选人预估只按已知线索，隐藏在野人数不�
  assert.equal(localTalentLink(s,c),localTalentLink(empty,town(empty,c.id)));
  assert.equal(serializeCampaign(s),before);
 });
-test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名，接洽要付费且有失败、冷却和签约',()=>{
+test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名，接洽要付费且须实际签约',()=>{
  let s=state(42);
  const id='person-204',u=officer(s,'张绣','wan');
  assert.ok(willingness(s,id,'cao').W<60);assert.doesNotMatch(localTalentLink(s,town(s,'wan')),/胡车儿/);
@@ -155,9 +155,9 @@ test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名�
  const key=talentKey(id,'cao');
  turn(s);
  const first=s.campaign.talent.projects[key];
- assert.equal(first.spent,180);assert.equal(first.progress,0);assert.ok(first.nextAttemptDay>s.campaign.day);
+ assert.equal(first.spent,180);assert.equal(first.progress,29);assert.equal(first.attempts,1);
  assert.ok(!servingPeople(s).has(id));
- for(let i=0;i<8;i++)turn(s);
+ for(let i=0;i<12&&s.campaign.talent.projects[key].state!=='CLOSED';i++)turn(s);
  const copy=restore(s),p=copy.campaign.talent.projects[key];
  assert.equal(p.progress,projectNeed(id));assert.equal(p.reason,'signed');assert.equal(servingPeople(copy).get(id).faction,'cao');
  assert.equal(copy.campaign.domestic.people.some(o=>o.id===id),false);

@@ -1,5 +1,15 @@
 import {EYE_ACTIONS,TREASURE_RULES} from './treasures.mjs';
 export const TRAIT_DESIGNS = {
+ architect:{name:'营造',tier:'普通',domain:'domestic',scope:'actor',kinds:['build','research'],strategic:{effect:'adaptPlans'},
+  description:'本人经办或在城任太守，地方图志也能用于建设，工匠也能协助研究。每4点研究进度折1天施工，优先使用原用途。只在实际推进时用一份，仍须由促成人以外的武将承办。'},
+ headhunter:{name:'识才',tier:'普通',domain:'domestic',scope:'actor',kinds:['explore','hire'],strategic:{effect:'seekPeers',count:2,bonus:30},
+  description:'侦察采用驻点留探。新探入城、整旬本城访贤或成功寻访，每次最多发现两人。由本人举荐且交情不低于30的在野人才，入仕意愿加30点。仍须满足求仕和签约条件。'},
+ recruiter:{name:'延揽',tier:'普通',domain:'domestic',scope:'actor',kinds:['hire','persuade'],strategic:{effect:'secondAudience',count:2},
+  description:'本人登用或劝说达到普通成功时，一次付费按两次基础进度办理。部分达成保留一次普通成功的基础进度，仍有冷却。举荐帮助只算一次，失败不推进，仍须旬末签约。'},
+ trailblazer:{name:'踏勘',tier:'普通',domain:'scouting',scope:'actor',kinds:[],strategic:{effect:'surveyRoad'},
+  description:'本人负责侦察，道路和据点视野都取侦察上限70天。新探终点同时带回商路与图志，不访贤。原有同类机会不叠加、不延期。'},
+ mediator:{name:'折冲',tier:'普通',domain:'diplomacy',scope:'actor',kinds:[],strategic:{effect:'dualReturn'},diplomacy:{directions:['friendship','negotiation'],rate:2},
+  description:'本人负责交好或交涉，洽谈进度翻倍。首次实际履约可为派出城同时带回名士荐书与工匠。已持有的同类机会不叠加。路程、行资、双方批准与交付照常。'},
  treasureEye:{name:'眼力',tier:'普通',domain:'domestic',scope:'actor',kinds:[],strategic:{effect:'treasureDiscovery',chance:TREASURE_RULES.eyeChance,actions:EYE_ACTIONS},description:'主办内政取得成果，或参战立功且生还、未被俘时，发现宝物的单次概率由2%提高到4%；不叠加、不缩短30日发现间隔。'},
  treasurePlunder:{name:'夺宝',tier:'普通',domain:'personnel',scope:'actor',kinds:[],strategic:{effect:'treasureCapture',chance:TREASURE_RULES.plunderChance,damage:TREASURE_RULES.plunderDamage},description:'本方获胜且本人参战、生还、未被俘时，若本人使持宝者损失至少10%的初始兵力，缴获其宝物的概率由5%提高到10%。'},
   "hero-person-368": {
@@ -136,7 +146,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "provision"
     },
-    "description": "购粮工期减半。部分成交按全额计算，失败仍可买到60%。购粮须有需求、道路和仓储余量，购入量不超过已付货款对应的数量。",
+    "description": "购粮工期减半。部分成交按全额计算，失败仍可买到60%。购粮须有需求、道路和仓储余量，购入量不超过已付货款对应的数量。购足1200粮后还可为本城备齐军粮。",
     "work": {
       "actions": [
         "buy"
@@ -495,6 +505,7 @@ export const TRAIT_DESIGNS = {
     "description": "办理市集时收入提高100%，本城每旬商业收入上限可达基础值的两倍。全城共用上限，多人办理时不叠加。"
   },
   "merchantReach": {
+    "strategic": {"effect":"marketNetwork"},
     "name": "通商",
     "tier": "普通",
     "domain": "domestic",
@@ -509,7 +520,7 @@ export const TRAIT_DESIGNS = {
       ],
       "duration": 2
     },
-    "description": "本人招引商旅取得非零成果时，商业增益覆盖五次旬末结算，比普通多两次；效果到期后才可重新办理。 外交负责经贸时，办理进度为普通的2倍；路程、每日行资与双方批准照常。",
+    "description": "本人招引商旅取得非零成果时，商业增益覆盖五次旬末结算，比普通多两次。招引商旅成功也能获得商人引荐。外交负责经贸时，办理进度为普通的2倍；路程、每日行资与双方批准照常。",
     "diplomacy": {
       "directions": [
         "commerce"

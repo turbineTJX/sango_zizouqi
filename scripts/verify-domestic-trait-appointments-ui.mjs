@@ -49,7 +49,11 @@ try{
  }
  await open('town-12','commerce');
  assert.deepEqual(await page.locator('.task-personnel th [data-kind="trait"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),domesticDirectionTraitCatalog(Object.values(ACTIONS).filter(d=>d.direction==='commerce')).map(t=>t.id));
- assert.ok(await page.locator('.task-trait-cell').count());assert.ok((await page.locator('.task-trait-cell').allTextContents()).every(t=>t===''));
+ const specialist=page.locator('tr').filter({has:page.locator('[data-personnel-choice="person-642"]')});
+ assert.equal(await specialist.locator('.task-trait-cell [data-id="architect"]').count(),1);
+ const ordinary=page.locator('tr').filter({has:page.locator('[data-personnel-choice="person-342"]')});
+ assert.ok(await ordinary.locator('.task-trait-cell').count());
+ assert.ok((await ordinary.locator('.task-trait-cell').allTextContents()).every(t=>t===''));
  assert.doesNotMatch(await page.locator('.task-personnel').innerText(),/无适用特性/);await page.screenshot({path:`${out}/fixed-trait-columns.png`});
  assert.deepEqual(errors,[]);await writeFile(`${out}/result.json`,JSON.stringify({passed:true,desktop:true,landscape:true,mobile:true,traitDetailsPreserveSelection:true,realAppointments:true,fixedDirectionColumns:true,emptyCells:true,errors},null,2));
  console.log('Domestic trait appointments: all direction columns, marked holders, empty nonholders, details, real appointments and three viewports passed.');

@@ -1,3 +1,4 @@
+import {strategicTraits} from './strategic-traits.mjs';
 import {cityRoads,adjacentCityPath} from './road-network.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {cityUnitRows} from './city-units.mjs';
@@ -121,12 +122,14 @@ export function recommendationFit(s,id,officerId){
 export function talentSponsor(s,id,faction,serving=servingPeople(s)){
  const k=s.campaign.talent.knowledge[faction]?.[id],sponsor=k?.sponsorId;
  if(!k?.locationConfirmed||!sponsor||serving.has(id)||serving.get(sponsor)?.faction!==faction)return null;
- return {id:sponsor,bonus:recommendationFit(s,id,sponsor)};
+ const expert=strategicTraits(serving.get(sponsor).unit,'seekPeers')[0];
+ const bonus=expert&&relation(s,id,sponsor)>=30?expert.strategic.bonus:recommendationFit(s,id,sponsor);
+ return {id:sponsor,bonus};
 }
 export function introductionProgress(s,id,faction,actorId){
  const sponsor=talentSponsor(s,id,faction);
  if(!sponsor?.bonus)return 0;
- const fit=recommendationFit(s,id,actorId);
+ const fit=actorId===sponsor.id?sponsor.bonus:recommendationFit(s,id,actorId);
  if(!fit)return 0;
  return Math.round(fit*.5)+(actorId===sponsor.id?4:relation(s,sponsor.id,actorId)>=70?6:0);
 }
@@ -144,6 +147,12 @@ export function willingness(s,id,faction,context=talentContext(s)){
 }
 export const projectNeed=(id,mode='hire')=>Math.round(80+2*Math.max(talentQuality(OFFICER_BY_ID[id])-70,0))+(mode==='persuade'?40:0);
 export const progressFor=factor=>factor>1?20:factor===1?12:factor>0?6:0;
+export function contactProgress(actor,factor,multiplier=1){
+ const audience=strategicTraits(actor,'secondAudience')[0];
+ const base=Math.floor(progressFor(factor)*multiplier);
+ if(!audience||factor<=0)return {base,extra:0};
+ return {base,extra:factor>=1?base*(audience.strategic.count-1):Math.max(0,progressFor(1)-base)};
+}
 export function reassuranceCap(){return LOYALTY.maximum;}
 export const loyaltyWarningThreshold=(s,id,faction)=>righteousness(id)>=LOYALTY.steadfastRighteousness||relation(s,id,factionLord(s,faction))>=LOYALTY.steadfastRelation?LOYALTY.steadfastThreshold:LOYALTY.warningThreshold;
 export function loyaltyResignationChance(s,id,faction){

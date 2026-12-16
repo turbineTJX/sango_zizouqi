@@ -1,6 +1,7 @@
 import {integerText,remainingDaysText} from './number-rules.mjs';
 import {domesticAssignmentError} from './domestic-staffing.mjs';
 import {DOMESTIC_RECOMMENDATION_RULES} from './data/design/domestic-actions.mjs';
+import {knownTalentWorld} from './talent-core.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
 import {mechanicEntries} from './trait-mechanics.mjs';
 import {DIRECTION_STATS} from './domestic-designs.mjs';
@@ -24,7 +25,8 @@ export function officerRecommendation(s,u,p){
  if(p.task==='domestic'){
   const defs=Object.values(ACTIONS).filter(d=>d.direction===p.direction),ability=u[DIRECTION_STATS[p.direction]]??0;
   traits=domesticDirectionTraits(u,defs);
-  const choices=c?actionCandidates(s,{cityId:c.id,direction:p.direction,officerId:u.id,lastKey:null,failures:0}):[];
+  const estimate=c&&['technology','talent'].includes(p.direction)?knownTalentWorld(s,c.owner):s;
+  const choices=c?actionCandidates(estimate,{cityId:c.id,direction:p.direction,officerId:u.id,lastKey:null,failures:0},{preview:true}):[];
   // Rank appointments by their displayed main attribute and related traits.
   // Actual work selection and results keep their own shared execution rules.
   score=ability+(traits.length?DOMESTIC_RECOMMENDATION_RULES.relatedTraitBonus:0);
@@ -34,7 +36,7 @@ export function officerRecommendation(s,u,p){
   if(traits.length)reasons.push(`相关特性 ${traits.length} 项 · 推荐 +${DOMESTIC_RECOMMENDATION_RULES.relatedTraitBonus}`);
   const capacityError=c&&domesticAssignmentError(s,c.id,p.direction,[u.id]);if(capacityError){available=false;reasons.push(capacityError);}
  }else if(p.task==='governor'){
-  traits=ids.filter(id=>PASSIVES[id]?.effects);score=u.politics+(traits.length?DOMESTIC_RECOMMENDATION_RULES.relatedTraitBonus:0);reasons=[`政治 ${u.politics}`,'计入太守任职特性'];
+  traits=ids.filter(id=>PASSIVES[id]?.effects||id==='architect');score=u.politics+(traits.length?DOMESTIC_RECOMMENDATION_RULES.relatedTraitBonus:0);reasons=[`政治 ${u.politics}`,'计入太守任职特性'];
  }else if(p.task==='transfer'){
   const transport=!!(u.troops||u.wounded||p.cargo?.gold||p.cargo?.grain||p.cargo?.manpower);traits=strategicTraits(u).filter(t=>t.scope==='transport').map(t=>t.id);score=personnelSpeed({unit:u,destination:p.destination||'candidate',cargo:p.cargo||{grain:0,manpower:0},relayDestination:p.relayDestination,convoyCycle:p.convoyCycle});reasons=[`${transport?'运输':'轻装'}日行 ${integerText(score)}`];
  }else if(p.role){

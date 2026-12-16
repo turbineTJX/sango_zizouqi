@@ -136,7 +136,9 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const preview=appointment?withPlanningQueries(s,()=>new Map(rows.map(({unit:u})=>{
   if(pick.task==='governor'){
    const gains=cityIncomeBreakdown(s,city,u).governor;
-   return [u.id,[administrationStyle(u)?.description||'按城中所需',supervisionTable(u),...['gold','grain','manpower'].map(k=>'+'+gains[k])]];
+   const policy=administrationStyle(u)?.description||'按城中所需';
+   const planning=recs.get(u.id)?.traits.some(t=>t.id==='architect')?' · 营造可让图志与工匠互用':'';
+   return [u.id,[policy+planning,supervisionTable(u),...['gold','grain','manpower'].map(k=>'+'+gains[k])]];
   }
   const plan=domesticOutlook(s,city,u,pick.direction);
   const skills=plan.traits?.map(id=>traits.find(t=>t.id===id)?.name).filter(Boolean);

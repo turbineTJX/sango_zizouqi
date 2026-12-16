@@ -1,4 +1,4 @@
-import {createOpportunity,envoyIntroduction,envoyOpportunity,envoyPromise,opportunityName,opportunityReceipt,opportunitySource,opportunityUse,useOpportunity,validOpportunityReceipt} from './city-opportunities.mjs';
+import {createOpportunity,envoyIntroduction,envoyReturns,envoyPromise,opportunityName,opportunityReceipt,opportunitySource,opportunityUse,useOpportunity,validOpportunityReceipt} from './city-opportunities.mjs';
 import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {isMainCity} from './city-classification.mjs';
 import {isAITurnStart,isCampaignPlanning,nextCampaignPlanningDay} from './ai-turn.mjs';
@@ -256,7 +256,7 @@ function visitPlan(s,c,u,direction,work){
  return envoyIntroduction(s,c,u,work.days,diplomaticFee(work.fee,u,direction),diplomaticRate(u,direction));
 }
 export function envoyOutlook(s,a,u,cache=new Map()){
- const promise=envoyPromise(u),method=envoyMethod(u,a.direction),key=JSON.stringify([a.faction,a.homeCity,a.direction,method]);
+ const promise=envoyPromise(u,a.direction),method=envoyMethod(u,a.direction),key=JSON.stringify([a.faction,a.homeCity,a.direction,method]);
  if(!cache.has(key))cache.set(key,diplomaticCandidates(s,a)[0]);
  const pick=cache.get(key);
  if(!pick){
@@ -747,8 +747,9 @@ function settleDiplomaticMerit(s,p){
   if(p.meritAwards.fulfilled===null&&p.originCity&&p.goal!=='terminate'){
    const city=town(s,p.originCity);
    if(city?.owner===f){
-    const lead=createOpportunity(s,city,envoyOpportunity(actor.unit),actor.unit.id,{source:p.introduction});
-    if(lead)emit(s,p,'homecoming',`${diplomaticProposalLabel(p,f)}已兑现，为${city.name}带来${opportunityName(lead)}，下旬起可用于${opportunityUse(lead)}。`,{cityId:city.id,result:{ownEnvoy:true,opportunity:lead.kind}});
+    const kinds=envoyReturns(actor.unit,p.direction);
+    const leads=kinds.map(kind=>createOpportunity(s,city,kind,actor.unit.id,{source:p.introduction})).filter(Boolean);
+    if(leads.length)emit(s,p,'homecoming',`${diplomaticProposalLabel(p,f)}已兑现，${actor.unit.name}${kinds.length>1?'折冲有功，':''}为${city.name}带来${leads.map(opportunityName).join('、')}，下旬起可用于${leads.map(opportunityUse).join('、')}。`,{cityId:city.id,result:{ownEnvoy:true,opportunity:leads[0].kind,opportunities:leads.map(o=>o.kind)}});
    }
   }
   award('fulfilled',major?PROGRESSION.diplomacy.majorFulfilled:PROGRESSION.diplomacy.fulfilled,'完成外交目标实际履约');}

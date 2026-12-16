@@ -24,6 +24,7 @@ function fixture(key,id,seed=71){
  // trial must not accidentally turn its executor into a resignation case.
  s.campaign.domestic.loyalty[id]=100;
  if(key==='buy')c.grain=1000;
+ if(key==='build_hall')c.hall=0; // a first hall is legal before anyone is ready to sign
  if(['research','breakthrough','craftsmen','master','imitate'].includes(key)){c.domestic.techs=['efficientConstruction'];c.workshop=3;c.domestic.research={type:'siegeEngineering',progress:0,spent:600,workedDays:0};}
  if(ACTIONS[key].opportunity)c.domestic.opportunities.push({kind:ACTIONS[key].opportunity,expires:100,saved:0,amount:600});
  if(ACTIONS[key].kind==='rescue'){

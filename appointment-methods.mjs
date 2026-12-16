@@ -1,3 +1,5 @@
+import {hasStrategicTrait} from './strategic-traits.mjs';
+
 // Methods decide between feasible jobs. They never increase an officer's stats
 // or override a city's priorities, spending limits or existing commitments.
 const policies={
@@ -40,7 +42,9 @@ export function chooseTalentContact(candidates,relation){
 }
 
 export function scoutMethod(u){
+ if(hasStrategicTrait(u,'surveyRoad'))return 'both';
+ if(hasStrategicTrait(u,'seekPeers'))return 'site';
  return u.intellect>=Math.max(u.leadership||0,u.force||0)?'site':'road';
 }
-export const scoutMethodName=u=>scoutMethod(u)==='site'?'驻点留探':'沿路设哨';
-export const specialistSight=(u,siteId)=>scoutMethod(u)===(siteId?'site':'road');
+export const scoutMethodName=u=>({site:'驻点留探',road:'沿路设哨',both:'沿途踏勘'})[scoutMethod(u)];
+export const specialistSight=(u,siteId)=>['both',siteId?'site':'road'].includes(scoutMethod(u));

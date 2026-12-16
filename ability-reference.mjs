@@ -1,9 +1,10 @@
-import {TRAIT_IDS,TACTIC_IDS,TACTIC_HINTS,TRAIT_HINTS,STRATAGEM_HINTS,TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
+import {TRAIT_IDS,TRAIT_GROUPS,OFFICER_ASSIGNMENTS,TACTIC_IDS,TACTIC_HINTS,TRAIT_HINTS,STRATAGEM_HINTS,TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
 import {bondReference} from './bond-reference.mjs';
 import {STRATAGEMS} from './stratagems.mjs';
 import {TACTICS_BOOK} from './tactics.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {PASSIVES} from './passives.mjs';
+import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 export function abilityReference(kind,id){
  if(kind==='bond'||(kind==='trait'&&bondReference(id)))return bondReference(id);
  if(kind==='trait'&&!TRAIT_IDS.includes(id)||kind==='tactic'&&!TACTIC_IDS.includes(id))return null;
@@ -28,8 +29,12 @@ export function abilityOverview(kind){
   }
   return {overview:true,title:'战法一览',groups:Object.values(sections).filter(g=>g.rows.length)};
  }
- const ids={trait:TRAIT_IDS,stratagem:Object.keys(STRATAGEMS)}[kind];
- if(!ids)return null;
- const hints=kind==='trait'?TRAIT_HINTS:STRATAGEM_HINTS;
- return {overview:true,title:({trait:'特性',stratagem:'军略'})[kind]+'一览',groups:[{name:'全部',rows:ids.map(id=>{const [name,,details]=abilityReference(kind,id).groups[0].rows[0];return [name,'',hints[id],details];})}]};
+ if(kind!=='trait'&&kind!=='stratagem')return null;
+ const trait=kind==='trait',hints=trait?TRAIT_HINTS:STRATAGEM_HINTS;
+ const sections=trait?TRAIT_GROUPS:[{name:'全部',ids:Object.keys(STRATAGEMS)}];
+ return {overview:true,title:trait?'特性一览':'军略一览',groups:sections.map(({name,ids})=>({name,rows:ids.map(id=>{
+  const [label,,details]=abilityReference(kind,id).groups[0].rows[0];
+  const names=trait?Object.keys(OFFICER_ASSIGNMENTS).filter(k=>OFFICER_ASSIGNMENTS[k].traits.includes(id)).map(k=>OFFICER_DESIGNS[k].name):[];
+  return [label,'',hints[id],details+(names.length?'\n代表人物　'+names.slice(0,4).join('、'):'')];
+ })}))};
 }

@@ -9,13 +9,13 @@ const mapping=`
 查找空闲人员|city-directory city-idle-officers
 查找军团或战线|army-card army-detail army-units army-menu battle-history|地图点军团或本势力军团列表 → 信息卡片与当前粮道 → 驻守、变更目的地、详情或管理；战线列表 → 选择战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
 查阅人物与部队|personnel personnel-abilities personnel-aptitudes personnel-bonds personnel-tactics personnel-stratagems officer officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes
-查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|查能力时选“情报 → 典籍”，战法分陆战、名将、攻城与水战三页。点短句可展开完整规则。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
+查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds traits-guide|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|查能力时选“情报 → 典籍”，战法分陆战、名将、攻城与水战三页。特性按侦察与用人、治城、统军与转运分组。点短句展开规则和代表人物。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
-委任内政负责人|domestic domestic-landscape direction appointment appointment-selected appointment-landscape opportunity-fair technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较预计先办事项、城中机会、太守督办、基准工期、费用与适用特性 → 勾选人选，查看把握和同岗配合 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|开市成功且获利后，商人可以引荐使臣。督耕成功且有粮入库，可以帮助军务和武备。预计先办按当前城况逐人估算。太守督办栏按全程在岗估算，实际效果要看工作天数和可用产能。协作概率仅适用于两人实际搭档时，武将自行选事。技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
+委任内政负责人|domestic domestic-landscape direction appointment appointment-selected appointment-landscape opportunity-fair traits-architect technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较预计先办事项、城中机会、太守督办、基准工期、费用与适用特性 → 勾选人选，查看把握和同岗配合 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和前置|开市获利或通商持有者成功招徕商旅，可获商人引荐。督耕成功有粮入库或筹粮购足一批，可帮军务和武备。本人或本城太守有营造，图志可加快施工，工匠也能协助研究。预计先办按当前城况逐人估算。太守督办栏按全程在岗估算，实际效果要看工作天数和可用产能。协作概率仅适用于两人实际搭档时，武将自行选事。技术方向使用智力。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
 改任内政方向|direction appointment timing
 解除内政|direction-assigned timing
-任命或更换太守|governor-entry governor governor-supervision governor-duties governor-assigned|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较施政倾向和常规增收 → 点督办栏查看各项预估 → 返回选择人选 → 确认|太守会按能力、施政倾向、专长及交情帮助下属。已有事务时可以逐项查看经办人与全程督办预估，暂无事务时以交情50举例。本人经办的事不受自己督办。换任后保留前任已办的贡献，审批须另行委托。
+任命或更换太守|governor-entry governor governor-supervision governor-duties governor-assigned traits-architect|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较施政倾向和常规增收 → 点督办栏查看各项预估 → 返回选择人选 → 确认|有营造的太守可让本城下属用图志加快施工、请工匠协助研究。日常督办按能力、施政倾向、专长及交情生效。已有事务时可以逐项查看经办人与全程督办预估，暂无事务时以交情50举例。本人经办的事不受自己督办。换任后保留前任已办的贡献，审批须另行委托。
 解除太守|governor-assigned governor-removed|点击己方城市 → 详情 → 管理 → 展开太守 → 解除|解除任命同时收回该城太守审批委托；不解除其他内政职务。
 调整全势力内政优先级|affairs|内政 → 委任优先级 → 方向右侧上移或下移|每次调整即保存本势力顺序；关闭不回滚；首位不能上移，末位不能下移。
 补齐全势力委任|affairs-focus affairs affairs-pin|内政 → 城市重心与审批 → 逐城选重心，或到委任优先级点统一委任|本城重心在旬初生效，手动指定的人选优先。统一委任立即补齐可用岗位。想留用自动选中的人，在本城相应岗位点“转手动”。
@@ -24,8 +24,8 @@ const mapping=`
 同意本页提案|proposals proposals-approved
 委托太守审批|governor-delegation governor-delegated|先从城市人事任命太守 → 主界面内政 → 城市审批 → 找到本城 → 开启太守审批|任命与审批委托分开。再次关闭可收回委托；更换、解除、离城或易主后须重新委托。太守按本城实际资源代批或缓办，汇报收支及异常；未委托时保留人员事务、费用和耗时。
 修改城市保留预算|budget budget-draft budget-saved|城市详情 → 收支预算 → 查看未来一旬的收支和结余 → 修改保留金、粮 → 保存预算|粮食收入按收粮时的仓位估算。满仓少收的数量显示在表下。重置恢复已保存值，关闭不提交。
-安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent-sponsor talent-sponsor-mobile talent-rapport talent-signed talent-history loyalty-roster||点“周边在野”查看附近已知人物、举荐人、入仕意愿与进度。整旬留在本城且暂无可办事务时，人才负责人自动走访。举荐能提高入仕意愿。预计登用时，比较现任和候选人的办成把握、普通成功一次能推进多少。付费赴访后仍要等旬末签约。成功后在“新入麾下”奏报或人才名册的“人才接洽”查看举荐、经办、接洽次数和总费用。负责人自动选择事务和对象。条件接近时优先拜访故交，已投入的接洽优先。技术负责人可探索未知人才，人才负责人可登用已有位置线索的在野武将，或赴可见邻城离间、劝说在仕武将。离间基础240金、当地10天，普通成果降低12点忠诚，同城冷却30天；劝说与签约另行办理。忠诚偏低提醒中的“人才事务”可直接进本城岗位；安抚优先选本城忠诚最低的合法人选，基础120金、10天、恢复15点，办理结束后在“能力”页查看实际忠诚。
-派遣侦察|scout-source scout-cities scout-officers scout-endpoint-map scout-via scout-legs scout-running scout-completed scout-landscape player-handoff opportunity-market|侦察 → 城市表 → 比较视野时限和抵达收获 → 终点表或地图选点 → 点路段数查看路线 → 返回核对用时和费用 → 派遣|驻点留探在抵达的节点保留最长视野，可带回图志、入城访贤。沿路设哨在路段保留最长视野，可探明商路。抵达终点时，原有的当地侦察视野若还剩十天以上，只更新情报。可选择在办内政、太守或原侦察负责人；确认冲突提示后立即解除可中止工作并派遣，取消保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
+安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent-sponsor talent-sponsor-mobile talent-rapport traits-contacts traits-recruit talent-signed talent-history loyalty-roster||点“周边在野”查看附近已知人物、举荐人、入仕意愿与进度。整旬留城且无事可办时，负责人自动走访。识才可一次举荐两人。延揽在登用和劝说成功时推进两次基础进度，举荐只算一次。举荐能提高入仕意愿。预计登用时，比较现任和候选人的办成把握、普通成功一次能推进多少。付费赴访后仍要等旬末签约。成功后在“新入麾下”奏报或人才名册的“人才接洽”查看举荐、经办、接洽次数和总费用。负责人自动选择事务和对象。条件接近时优先拜访故交，已投入的接洽优先。技术负责人可探索未知人才，人才负责人可登用已有位置线索的在野武将，或赴可见邻城离间、劝说在仕武将。离间基础240金、当地10天，普通成果降低12点忠诚，同城冷却30天；劝说与签约另行办理。忠诚偏低提醒中的“人才事务”可直接进本城岗位；安抚优先选本城忠诚最低的合法人选，基础120金、10天、恢复15点，办理结束后在“能力”页查看实际忠诚。
+派遣侦察|scout-source scout-cities scout-officers traits-scout traits-road scout-endpoint-map scout-via scout-legs scout-running scout-completed scout-landscape player-handoff opportunity-market|侦察 → 城市表 → 比较视野时限和抵达收获 → 终点表或地图选点 → 点路段数查看路线 → 返回核对用时和费用 → 派遣|驻点留探在抵达的节点保留最长视野，可带回图志、入城访贤。沿路设哨在路段保留最长视野，可探明商路。踏勘沿途留探70天，兼得商路和图志，不访贤。识才入城可访两人。抵达终点时，原有的当地侦察视野若还剩十天以上，只更新情报。可选择在办内政、太守或原侦察负责人；确认冲突提示后立即解除可中止工作并派遣，取消保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
 调整侦察路线|scout-via scout-legs
 查看报告|scout-contacts scout-report
 停止侦察|scout-running
@@ -55,7 +55,7 @@ const mapping=`
 取消等待命令|waiting
 设置外交目标|diplomacy
 设置外交底线|diplomacy-budget
-委任使臣|diplomacy-cities diplomacy-officers opportunity-envoys diplomacy-appoint|外交 → 委任使臣 → 对应方向 → 城市表 → 比较作风、商人引荐、洽谈用时、拟谈条件和履约收获 → 委任|有商人引荐时，委任不同的人可省接洽费或缩短首轮洽谈。完成目标后，派出城可得名士荐书或工匠。暂无合适方案时按同一示例比较。出使与谈判由使臣自行办理，最终条款须双方批准。有内政冲突时选择立即或完成后执行。
+委任使臣|diplomacy-cities diplomacy-officers opportunity-envoys traits-envoy diplomacy-appoint|外交 → 委任使臣 → 对应方向 → 城市表 → 比较作风、商人引荐、洽谈用时、拟谈条件和履约收获 → 委任|有商人引荐时，委任不同的人可省接洽费或缩短首轮洽谈。折冲使臣办交好或交涉，洽谈进度翻倍，实际履约后派出城可兼得荐书和工匠。暂无合适方案时按同一示例比较。出使与谈判由使臣自行办理，最终条款须双方批准。有内政冲突时选择立即或完成后执行。
 解除使臣或取消待任|diplomat-assigned|外交 → 展开委任使臣并召回使臣，或在返城后安排中取消安排
 批准外交方案|diplomacy-visitors diplomacy-proposal diplomacy-terms diplomacy-approved|旬初点外交 → 待你答复，或从战略奏报点核阅方案 → 核对双方给予及期限，多项时点数量逐条查看 → 按需展开条款与进度 → 批准|对方派使来访时，无需委任我方使臣即可答复。对方可能为购粮、补兵或求援先来赠礼。收礼只改善交情，后续提议仍须另行答复。“收支地点”只说明双方收付款来源；列出“移交城池”才代表交城。普通换城须双方各有至少两座主城，按城池价值、地理得失与补偿议价，交情只影响报价倍率，战时也可办理；减少战线可提出单方割地停战，交城后才生效停战。都城及最后原有主城不能交出。
 交涉或否决方案|diplomacy-visitors diplomacy-proposal diplomacy-waiting|旬初点外交 → 待你答复 → 交涉或否决|旬内暂停后可点“提议”查看条款和答复日期。等对方答复时，展开“条款与进度”仍可交涉或否决。交涉会撤回原批准，否决会结束本次接洽。

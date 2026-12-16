@@ -1,3 +1,5 @@
+import {activeGovernor} from './governor-supervision.mjs';
+import {strategicTraits,hasStrategicTrait} from './strategic-traits.mjs';
 import {scoutMethod} from './appointment-methods.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {mapNode} from './map-node-data.mjs';
@@ -17,12 +19,19 @@ const rules={
 const people=o=>o.people.map(id=>OFFICER_BY_ID[id].name).join('、');
 export const opportunityName=o=>rules[o.kind].name;
 export const opportunitySource=o=>people(o)+' · '+opportunityName(o);
+const adaptedAmount=o=>o.kind==='survey'?Math.floor(o.amount/4):o.amount*4;
 export function opportunityBenefit(o){
+ if(o.adaptedBy)return OFFICER_BY_ID[o.adaptedBy].name+'营造，'+(o.kind==='survey'?'额外施工最多'+adaptedAmount(o)+'天':'研究最多加'+adaptedAmount(o)+'点');
  if(o.kind==='merchant')return '接洽费减半或加快首轮洽谈';
  if(o.kind==='survey')return '研究进度最多加'+o.amount+'点';
  return o.kind==='artisan'?'额外施工最多'+o.amount+'天':'最多省'+o.amount+'天';
 }
 export const opportunityUse=o=>rules[o.kind].use;
+export function governorAdaptation(s,c,o){
+ if(!['survey','artisan'].includes(o.kind))return;
+ const governor=activeGovernor(s,c);
+ if(governor&&hasStrategicTrait(governor,'adaptPlans'))return {...o,adaptedBy:governor.id};
+}
 export const opportunityReady=(o,day)=>day>=nextTurn(o.day)&&day<=opportunityEnd(o);
 const live=(s,c,o)=>o.cityId===c.id&&o.faction===c.owner&&opportunityEnd(o)>=s.campaign.day;
 export function localOpportunities(s,c){
@@ -46,15 +55,23 @@ export function createOpportunity(s,c,kind,officerId,{source,siteId}={}){
  return o;
 }
 export function availableOpportunity(s,c,officerId,kind){
- return s.campaign.domestic.leads?.find(o=>live(s,c,o)&&opportunityReady(o,s.campaign.day)&&o.people.at(-1)!==officerId&&
-  (kind==='envoy'?o.kind==='merchant':rules[o.kind].kinds.includes(kind)));
+ const leads=s.campaign.domestic.leads;
+ if(!leads?.length)return;
+ const ready=o=>live(s,c,o)&&opportunityReady(o,s.campaign.day)&&o.people.at(-1)!==officerId;
+ const direct=leads.find(o=>ready(o)&&(kind==='envoy'?o.kind==='merchant':rules[o.kind].kinds.includes(kind)));
+ if(direct||!['build','research'].includes(kind))return direct;
+ const other=leads.find(o=>o.kind===(kind==='build'?'survey':'artisan')&&ready(o));
+ if(!other)return;
+ return hasStrategicTrait({id:officerId},'adaptPlans')?{...other,adaptedBy:officerId}:governorAdaptation(s,c,other);
 }
 export function useWorkOpportunity(s,a,o,room,unit){
  const x=a.action;
  if(!o||x.assistance||room<=0)return 0;
- const gain=Math.round(Math.min(room,o.amount)*10000)/10000;
+ const gain=Math.round(Math.min(room,o.adaptedBy?adaptedAmount(o):o.amount)*10000)/10000;
  if(!gain)return 0;
- x.assistance=useOpportunity(s,o,gain,unit);
+ const source=o.adaptedBy?s.campaign.domestic.leads?.find(v=>v.cityId===o.cityId&&v.kind===o.kind&&v.day===o.day):o;
+ x.assistance=useOpportunity(s,source,gain,unit);
+ if(x.assistance&&o.adaptedBy)x.assistance.adaptedBy=o.adaptedBy;
  return x.assistance?gain:0;
 }
 export function useOpportunity(s,o,amount,unit){
@@ -67,17 +84,20 @@ export function useOpportunity(s,o,amount,unit){
 export function opportunityReceipt(o){
  const name=OFFICER_BY_ID[o.people.at(-1)].name;
  const reason=({market:'借'+name+'探明的商路',survey:'据'+name+'带回的图志',letter:'凭'+name+'带回的荐书',artisan:name+'招来的工匠相助',grain:name+'备齐军粮',merchant:'经'+name+'联系商人引荐'})[o.kind];
- return reason+'，'+({research:'研究额外推进',work:'额外施工',days:'节省',gold:'接洽省下',talk:'首轮洽谈预计省下'})[o.unit]+o.amountUsed+({gold:'金',research:'点'}[o.unit]||'天');
+ return (o.adaptedBy?OFFICER_BY_ID[o.adaptedBy].name+'营造，':'')+reason+'，'+({research:'研究额外推进',work:'额外施工',days:'节省',gold:'接洽省下',talk:'首轮洽谈预计省下'})[o.unit]+o.amountUsed+({gold:'金',research:'点'}[o.unit]||'天');
 }
-export function scoutOpportunity(u,site){
- const kind=scoutMethod(u)==='site'?'survey':'market',amount=rules[kind].amount;
- return {kind,amount:site?.units?amount:Math.ceil(amount/2)};
+export function scoutOpportunities(u,site){
+ const method=scoutMethod(u);
+ const kinds=method==='both'?['market','survey']:[method==='site'?'survey':'market'];
+ return kinds.map(kind=>({kind,amount:site?.units?rules[kind].amount:Math.ceil(rules[kind].amount/2)}));
 }
+export const scoutVisits=u=>scoutMethod(u)==='site'?(strategicTraits(u,'seekPeers')[0]?.strategic.count??1):0;
 export function freshScoutSite(s,faction,target,day){
  return !s.campaign.vision.factions[faction].scouted.some(v=>v.location===target&&!v.travel?.progress&&v.expiresDay-day>10);
 }
 export const envoyOpportunity=u=>[1,2].includes(u.personality)?'letter':'artisan';
-export const envoyPromise=u=>envoyOpportunity(u)==='letter'?'名士荐书':'工匠来投';
+export const envoyReturns=(u,direction)=>strategicTraits(u,'dualReturn').some(t=>t.diplomacy.directions.includes(direction))?['letter','artisan']:[envoyOpportunity(u)];
+export const envoyPromise=(u,direction)=>envoyReturns(u,direction).map(kind=>rules[kind].name).join('、');
 export function envoyIntroduction(s,c,u,days,fee,rate){
  const lead=availableOpportunity(s,c,u.id,'envoy');
  if(!lead)return {days,fee};
@@ -106,7 +126,7 @@ export function validOpportunities(s){
  if(rows===undefined)return true;
  const seen=new Set();
  return Array.isArray(rows)&&rows.every(o=>{
-  if(!validLead(s,o)||o.usedDay!==undefined||o.amountUsed!==undefined||o.unit!==undefined||!s.cities.some(c=>live(s,c,o)))return false;
+  if(!validLead(s,o)||o.adaptedBy!==undefined||o.usedDay!==undefined||o.amountUsed!==undefined||o.unit!==undefined||!s.cities.some(c=>live(s,c,o)))return false;
   const k=o.cityId+':'+o.kind;
   if(seen.has(k))return false;
   seen.add(k);return true;
@@ -117,6 +137,8 @@ export function validOpportunityReceipt(s,o,kind,officerId,cityId,faction){
  if(!validLead(s,o)||o.cityId!==cityId||o.faction!==faction||o.people.at(-1)===officerId||
     !Number.isSafeInteger(o.usedDay)||!opportunityReady(o,o.usedDay)||o.usedDay>s.campaign.day||
     !Number.isFinite(o.amountUsed)||o.amountUsed<=0)return false;
+ if(o.adaptedBy!==undefined)return Object.hasOwn(OFFICER_BY_ID,o.adaptedBy)&&hasStrategicTrait({id:o.adaptedBy},'adaptPlans')&&
+  (kind==='build'&&o.kind==='survey'&&o.unit==='work'||kind==='research'&&o.kind==='artisan'&&o.unit==='research')&&o.amountUsed<=adaptedAmount(o);
  if(kind==='envoy')return o.kind==='merchant'&&Number.isSafeInteger(o.amountUsed)&&
    (o.unit==='gold'&&o.amountUsed<=150||o.unit==='talk'&&o.amountUsed<=30);
  return rules[o.kind].kinds.includes(kind)&&o.amountUsed<=o.amount&&

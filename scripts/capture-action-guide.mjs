@@ -75,7 +75,7 @@ if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
-if(['opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
+if(['specialties','opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('data/design/assignments.mjs','data/design/traits.mjs','appointment-methods.mjs','assignment-picker.mjs','scouting-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
 if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
@@ -775,6 +775,70 @@ const groups={
   assert.equal((await save()).campaign.domestic.assignments.find(a=>a.officerId===pinned).automatic,undefined);
  },
  async appointmentHelp(){await load();await page.keyboard.press('F1');await shot('guide','按需查看主界面与城市委任指引');},
+ async specialties(){
+  const {appointGovernor}=await import('../strategic-campaign.mjs');
+  const {setDiplomaticGoal}=await import('../diplomacy.mjs');
+  const advance=(s,turns)=>{
+   for(let n=0;n<turns;n++){
+    assert.equal(beginExecution(s),null);
+    for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
+    validateCampaign(JSON.parse(serializeCampaign(s)));
+   }
+  };
+  const s=newCampaign(42,'guandu-200');
+  await load(s,'官渡，许昌比较识才与踏勘');
+  await click('campaign-info');
+  await page.locator('[data-action="info-menu-scope"][data-scope="other"]').click();
+  await page.locator('[data-action="info-reference"][data-kind="trait"]').click();
+  const overview=page.locator('.ability-overview');
+  await overview.locator('tr').filter({hasText:'识才'}).locator('summary').click();
+  assert.match(await overview.innerText(),/代表人物/);
+  await shot('traits-guide','典籍按用途分组，展开特性查看用法和代表武将');
+  await load(s,'官渡，许昌比较识才与踏勘');
+  await click('scout-open');await chooseAssignment(page,'#scout-city','xuchang');
+  await page.locator('#scout-officer').click();
+  const table=page.locator('.task-personnel');
+  assert.match(await table.innerText(),/踏勘/);assert.match(await table.innerText(),/识才/);
+  await shot('traits-scout','陈群可入城访两人，曹纯兼得图志与商路','[data-assignment-choice="person-338"]');
+  await page.locator('[data-assignment-choice="person-338"]').check();await click('assignment-picker-confirm');
+  await chooseAssignment(page,'#scout-target','wan');
+  const finding=page.locator('.scout-finding');assert.match(await finding.innerText(),/商路.*图志/);
+  await page.setViewportSize({width:844,height:390});
+  await shot('traits-road','横屏核对曹纯的抵达收获和费用','.scout-finding');
+  await page.setViewportSize({width:1440,height:900});
+  assert.equal(dispatchScout(s,'xuchang','person-449','luoyang'),null);
+  advance(s,5);
+  await load(s,'官渡，陈群实地侦察洛阳，比较登用人选');
+  await city('luoyang');await click('city-domestic');
+  await page.locator('[data-action="domestic-direction-open"][data-direction="talent"]').click();
+  await page.locator('.domestic-direction-detail .list-detail-link').first().click();
+  const known=page.locator('dialog.list-detail');
+  assert.match(await known.innerText(),/蔡琰/);assert.match(await known.innerText(),/张承/);
+  await shot('traits-contacts','陈群探访洛阳，两人获荐，分别查看意愿与进展');
+  await known.getByRole('button',{name:'返回',exact:true}).click();
+  await page.locator('.domestic-slots .empty:not([disabled])').first().click();
+  await page.locator('[data-personnel-choice="person-234"]').check();
+  assert.match(await page.locator('tr.selected').innerText(),/推进37点/);
+  await shot('traits-recruit','司马朗有延揽，比较同样花费下各人的接洽进度');
+  const d=newCampaign(42,'guandu-200');
+  assert.equal(setDiplomaticGoal(d,'friendship','sunce'),null);
+  await load(d,'官渡，从洛阳派使者与孙策交好');
+  await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();
+  await chooseAssignment(page,'#diplomacy-city-friendship-button','luoyang');
+  await page.locator('#diplomacy-officer-friendship-button').click();
+  assert.match(await page.locator('.task-personnel').innerText(),/名士荐书、工匠来投/);
+  await shot('traits-envoy','比较董昭的折冲与普通使臣的洽谈时间和履约回礼');
+  const w=newCampaign(42,'guandu-200');
+  assert.equal(appointGovernor(w,'wan','person-666'),null);
+  assert.equal(dispatchScout(w,'wan','person-61','xuchang'),null);
+  advance(w,2);
+  await load(w,'官渡，太守娄圭使贾诩带回的图志能用于建设');
+  await city('wan');await click('city-domestic');
+  await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();
+  await page.locator('.domestic-slots .empty:not([disabled])').first().click();
+  assert.match(await page.locator('.task-personnel').innerText(),/娄圭营造/);
+  await shot('traits-architect','娄圭任太守，同城商业下属可借图志加快施工');
+ },
  async opportunities(){
   const advance=s=>{
    assert.equal(beginExecution(s),null);
@@ -836,11 +900,14 @@ const groups={
   assert.match(estimates,/现任张绣预计登用胡车儿 · 成功可推进29点 · 把握一般/);
   assert.match(estimates,/登用胡车儿 · 成功可推进21点 · 把握较高/);
   await shot('talent-rapport','比较人才负责人接洽同一人时的预估进展');
-  for(let i=0;i<9;i++)advance(t);
-  const signed=pendingActivityReports(t).find(n=>n.phase==='signed'&&n.category==='talent'&&n.officerId==='person-204');
+  let signed;
+  for(let i=0;i<12&&!signed;i++){
+   advance(t);
+   signed=pendingActivityReports(t).find(n=>n.phase==='signed'&&n.category==='talent'&&n.officerId==='person-204');
+  }
   assert.ok(signed);
   acknowledgeActivityReports(t,pendingActivityReports(t).filter(n=>n.id!==signed.id).map(n=>n.id));
-  await load(t,'官渡，宛城持续任用张绣，胡车儿在第110天签约',false,true);
+  await load(t,'官渡，宛城持续任用张绣，胡车儿在第'+signed.day+'天签约',false,true);
   const card=page.locator('.reward-officer');
   assert.match(await card.innerText(),/张绣举荐并经办/);
   await shot('talent-signed','胡车儿签约，查看举荐、经办、接洽次数和实际总费用','.reward-officer');

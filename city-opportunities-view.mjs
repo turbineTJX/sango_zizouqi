@@ -1,7 +1,6 @@
-import {opportunityName,opportunityBenefit,opportunityEnd,opportunityReady,opportunityUse,localOpportunities} from './city-opportunities.mjs';
+import {governorAdaptation,opportunityName,opportunityBenefit,opportunityEnd,opportunityReady,opportunityUse,localOpportunities} from './city-opportunities.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {campaignDate} from './national-scenarios.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 
@@ -17,7 +16,10 @@ export function opportunityPanel(s,{cityId=null,envoys=false}={}){
   const who=o.people.map(id=>OFFICER_BY_ID[id].name).join(' → ');
   const name=opportunityName(o)+(o.siteId?'（'+mapNode(s,o.siteId).name+'）':'');
   const when=opportunityReady(o,day)?'余'+(opportunityEnd(o)-day+1)+'天':'下旬起';
-  return [mapNode(s,o.cityId).name,name,who,opportunityUse(o),opportunityBenefit(o),when];
+  const city=mapNode(s,o.cityId),other=governorAdaptation(s,city,o);
+  const use=opportunityUse(o)+(other?(o.kind==='survey'?'或设施建设':'或技术研制'):'');
+  const benefit=opportunityBenefit(o)+(other?'。也可由'+opportunityBenefit(other):'');
+  return [city.name,name,who,use,benefit,when];
  });
  const [city,,,use,,time]=rows[0],lead=leads[0];
  const title=envoys?'商人引荐':'城中机会';

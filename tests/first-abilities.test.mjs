@@ -41,7 +41,7 @@ function checkUnit(u){
 }
 test('all playable sources use the same small catalogue, including regional, random and imported officers',()=>{
  assert.deepEqual(BOND_IDS,['bondPeach','bondSwift','bondSong','bondCrusher','bondEscort']);
- assert.equal(TRAIT_IDS.length,15);
+ assert.equal(TRAIT_IDS.length,18);
  assert.deepEqual(Object.keys(STRATAGEMS),STRATAGEM_IDS);
  assert.equal(STRATAGEM_IDS.length,6);
  assert.deepEqual(Object.keys(FIXED_ACTIONS).sort(),Object.keys(TROOP_DESIGNS).sort());

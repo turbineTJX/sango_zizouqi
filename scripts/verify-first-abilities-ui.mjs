@@ -27,9 +27,10 @@ try{
   const before=await saved();
   await page.locator('[data-action="campaign-info"]').click();
   await page.locator('[data-action="info-menu-scope"][data-scope="other"]').click();
-  for(const [kind,counts] of Object.entries({tactic:[6,6,5],bond:[5],trait:[15],stratagem:[6]})){
+  for(const [kind,counts] of Object.entries({tactic:[6,6,5],bond:[5],trait:[5,7,6],stratagem:[6]})){
    await page.locator('[data-action="info-reference"][data-kind="'+kind+'"]').click();
    const view=page.locator('.text-detail-view'),tabs=view.locator('nav button');
+   if(kind==='trait')assert.deepEqual(await tabs.allTextContents(),['侦察与用人','治城','统军与转运']);
    if(kind==='tactic')assert.deepEqual(await tabs.allTextContents(),['陆战','名将','攻城与水战']);
    for(const [i,count] of counts.entries()){
     if(i)await tabs.nth(i).click();

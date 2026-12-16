@@ -7,14 +7,17 @@ import {STRATAGEM_DESIGNS} from './stratagems.mjs';
 const traitHolders={
   'hero-cao':['cao'],                                // 曹操
   fieldMedicine:['person-705'],                      // 华佗
-  acuteHealing:['person-529'],                        // 费祎
+  architect:['person-642','person-509','person-666','person-638','person-304','person-604','person-502','person-212','person-167'],
   zhugeCoordination:['person-290'],                   // 诸葛亮
-  armyFarm:['person-107'],                            // 韩浩
-  provision:['person-255','person-568'],             // 荀彧、毛玠
-  recommendTalent:['person-283','person-294','person-709'],
-  merchantReach:['person-296','person-367','person-420','person-520','person-649'],
-  recruitFill:['jin','person-170','person-342'],
-  patrolReadiness:['person-69','person-251','person-467'],
+  armyFarm:['person-107','person-501','person-456','person-659'],
+  provision:['person-255','person-568','person-634','person-576','person-660'],
+  headhunter:['person-709','person-294','person-707','person-449','person-191','person-411','person-144','person-35','person-55','person-558'],
+  recruiter:['person-636','person-368','person-277','person-234','person-637','person-283','person-529','person-54','person-259','person-598'],
+  trailblazer:['person-338','person-475','person-610','person-159','person-125','person-513','person-119','person-390','person-609','person-399','person-646','person-662'],
+  mediator:['person-123','person-114','person-487','person-3','person-305','person-405','person-668','person-421','person-454','person-493','person-401'],
+  merchantReach:['person-296','person-367','person-420','person-520','person-649','person-565','person-60'],
+  recruitFill:['jin','person-170','person-342','person-252','person-547','person-77'],
+  patrolReadiness:['person-69','person-251','person-467','person-68','person-424','person-247'],
   forcedMarch:['yuanxia','person-482'],
   lightMarch:['liao','person-204','person-416'],      // 张辽、胡车儿、张绣
   receiveGrain:['person-533'],
@@ -30,6 +33,11 @@ const signatures={
   'person-661':'unique-person-661',
 };
 export const TRAIT_IDS=Object.keys(traitHolders);
+export const TRAIT_GROUPS=[
+ {name:'侦察与用人',ids:['trailblazer','headhunter','recruiter','merchantReach','mediator']},
+ {name:'治城',ids:['architect','zhugeCoordination','armyFarm','provision','recruitFill','patrolReadiness','fieldMedicine']},
+ {name:'统军与转运',ids:['hero-cao','forcedMarch','lightMarch','receiveGrain','relayCargo','cycleCargo']},
+];
 export const STRATAGEM_IDS=['fortify','heal','disrupt','zhou-redcliffs','swift','reinforce'];
 export const OFFICER_ASSIGNMENTS=Object.fromEntries(Object.keys(OFFICER_DESIGNS).map(id=>
   [id,{traits:[],stratagems:[],specialTactic:signatures[id]??null}]));
@@ -88,12 +96,15 @@ export const TACTIC_HINTS={
 export const TRAIT_HINTS={
  'hero-cao':'曹操任军团长，本军团能多上一队。',
  fieldMedicine:'华佗无需医馆就能救治伤兵，治疗量翻倍。',
- acuteHealing:'在有医馆的城里，救治量提高125%。',
+ architect:'本人经办或在城任太守，图志能帮建设，工匠能帮研究。',
  zhugeCoordination:'诸葛亮研究时可请一名空闲同僚帮忙，研究进度翻倍。',
  armyFarm:'让驻军留下屯田，粮食成果最多翻倍。',
- provision:'购粮工期减半，失败也能买到六成。',
- recommendTalent:'成功寻人或招揽后，可举荐至多两名在野亲友。',
- merchantReach:'招来商旅后多受益两旬，出使谈经贸也更快。',
+ provision:'购粮工期减半，购足一批还能备齐军粮。',
+ headhunter:'入城侦察、寻访或本城访贤可荐两人，合得来的人更愿入仕。',
+ recruiter:'登用或劝说成功，一次会面能办两次的事。',
+ trailblazer:'沿途视野取最长，抵达兼得商路和图志，不访贤。',
+ mediator:'交好、交涉谈得快，履约可兼得荐书和工匠。',
+ merchantReach:'招来商旅也能引荐使臣，出使谈经贸更快。',
  recruitFill:'征募所得预备兵翻倍，失败仍能招到六成。',
  patrolReadiness:'巡备多备五成守城护盾，有效期延至60天。',
  forcedMarch:'军团长可花士气急行，速度提高65%。',

@@ -10,6 +10,7 @@ import {commanderComparison,expeditionSelectionMarkup} from '../combat-compariso
 import {newScenarioSetup,scenarioSetupMarkup} from '../scenario-setup.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {scoutingMarkup} from '../scouting-view.mjs';
+import {specialistSight} from '../appointment-methods.mjs';
 import {scoutCandidates,scoutingDurationRange} from '../scouting.mjs';
 import {diplomacyMarkup} from '../diplomacy-view.mjs';
 import {diplomaticOfficerCandidates} from '../diplomacy.mjs';
@@ -80,7 +81,10 @@ test('splitting compares fighting composition while replenishment compares real 
 test('scouting exposes vision duration and diplomatic candidates expose actual work instead of a generic busy label',()=>{
  const s=scene(),c=s.cities.find(c=>c.id==='xuchang'),scout=scoutCandidates(s,c.id)[0];assert.ok(scout);
  const range=scoutingDurationRange(scout.unit.intellect),before=JSON.stringify(s),html=assignmentPickerMarkup(s,{kind:'scout-officer',city:c.id}).body;
- assert.ok(html.includes(`<td>${scout.unit.intellect}</td><td>${range.min/10}–${range.max/10} 回合</td>`));
+ const row=html.split('<tr ').find(v=>v.includes('data-assignment-choice="'+scout.unit.id+'"'));
+ const span=site=>specialistSight(scout.unit,site)?range.max:range.min+'–'+range.max;
+ assert.ok(row.includes(`<td>${scout.unit.intellect}</td>`));
+ assert.ok(row.includes(`<td>${span(true)}</td><td>${span(false)}</td>`));
  assert.equal(JSON.stringify(s),before);
  const envoy=diplomaticOfficerCandidates(s,'cao','commerce').find(o=>o.location===c.id);assert.ok(envoy);
  assert.equal(assignDomestic(s,c.id,'commerce',envoy.unit.id),null);beginDomesticTurn(s);

@@ -90,8 +90,12 @@ test('许昌缺粮时只换人，荀彧五日购粮，陈群十日督耕，收�
   broken.campaign.activity.nodes.findLast(n=>n.phase==='harvest').result.appointmentIds.push('activity:invalid');
   assert.throws(()=>validateCampaign(broken),/任职成效/);
   if(key==='buy'){
-   copy.campaign.day=17;compactActivityState(copy);
-   assert.equal(harvestStripMarkup(copy),markup);
+   assert.match(markup,/军粮备齐/);
+   copy.campaign.day=17;
+   const today=harvestStripMarkup(copy);
+   assert.match(today,/余14天/);
+   compactActivityState(copy);
+   assert.equal(harvestStripMarkup(copy),today);
   }
  }
 });

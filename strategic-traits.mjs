@@ -1,6 +1,6 @@
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {workTraitIds} from './work-traits.mjs';
-export const STRATEGIC_TRAIT_EFFECTS=['reserveGrain','provision','healRemainder','referral','chain','farmTroops','receiveGrain','resupplyStop','relayCargo','lightMarch','forcedMarch','crossCooperate','cycleCargo','treasureDiscovery','treasureCapture'];
+export const STRATEGIC_TRAIT_EFFECTS=['adaptPlans','seekPeers','secondAudience','surveyRoad','dualReturn','marketNetwork','reserveGrain','provision','healRemainder','referral','chain','farmTroops','receiveGrain','resupplyStop','relayCargo','lightMarch','forcedMarch','crossCooperate','cycleCargo','treasureDiscovery','treasureCapture'];
 export const strategicTraits=(u,effect)=>workTraitIds(u).map(id=>({id,...TRAIT_DESIGNS[id]})).filter(t=>t.strategic&&(!effect||t.strategic.effect===effect));
 export const hasStrategicTrait=(u,effect)=>strategicTraits(u,effect).length>0;
 export const armyStrategicTrait=(a,effect)=>strategicTraits(a?.units.find(u=>u.id===a.leader&&u.troops>0),effect)[0];
