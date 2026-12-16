@@ -78,12 +78,12 @@ test('孙策优先补足可用门槛，不鼓舞耗尽、后备、异军或无�
  helper.status='active';helper.armyId='other-arrived-army';assert.deepEqual(famousIntentTargets(x.b,sun,s),[]);
 });
 test('连环不覆盖已有组，单目标、死者、魔免及无敌不能加入新组，仍消费施法次数',()=>{
- for(const protection of ['existing','single','dead','magicImmune','commandInvincible']){
+ for(const protection of ['existing','single','dead','magicImmune','invincible']){
   const x=scene([['庞统','halberd'],['黄忠','archer']]),[a,b,c]=x.enemy;
   if(protection==='existing')setStatus(x.b,a,'link',20,{group:'original',fraction:.2});
   if(protection==='single'){Object.assign(b,{x:12,y:1});Object.assign(c,{x:12,y:6});}
   if(protection==='dead'){a.hp=1;b.hp=1;}
-  if(['magicImmune','commandInvincible'].includes(protection)){setStatus(x.b,a,protection,20);setStatus(x.b,b,protection,20);}
+  if(['magicImmune','invincible'].includes(protection)){setStatus(x.b,a,protection,20);setStatus(x.b,b,protection,20);}
   cast(x,x.own[0]);
   if(protection==='existing'){assert.equal(a.statuses.link.group,'original');assert.ok(b.statuses.link&&c.statuses.link);assert.notEqual(b.statuses.link.group,'original');}
   else if(protection==='dead'){assert.equal(b.hp,0);assert.equal(hasStatus(x.b,b,'link'),false);}

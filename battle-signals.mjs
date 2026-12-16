@@ -16,7 +16,7 @@ export function battlefieldStatuses(b,u){
 // protected. Snapshot the actual application before the next render/tick.
 function receivedOrder(b,u,last,definition,added){
  const {key,tick,source}=last,states=u.statuses||{};
- const matches=s=>s?.sourceCommand===key&&s.castTick===tick&&s.sourceId===source?.id;
+ const matches=s=>(s?.sources||[s]).some(v=>v?.sourceCommand===key&&v.castTick===tick&&v.sourceId===source?.id);
  switch(key){
   case 'fortify':return states.shield?.layers?.some(layer=>matches(layer)&&layer.amount>0);
   case 'swift':return matches(states.rapidAdvance);

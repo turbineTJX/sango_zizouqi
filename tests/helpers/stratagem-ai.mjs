@@ -46,7 +46,7 @@ export function assertAiEffect(state,key,side){
  const b=state.battle,s=STRATAGEMS[key],r=militaryResource(b,side),record=r.lastCommand,own=b.sides[side],foe=b.sides[1-side];
  assert.equal(record?.key,key);assert.equal(r.commandSerial,1);assert.equal(r.commandProgress,0);assert.equal(r.commandReady[key],b.tick+s.cooldown);
  const targetSide=s.side===1?foe:own,targets=targetSide.units.filter(u=>u.status==='active'&&u.hp>0&&(!record.target||stratagemAreaContains(s,record.target,u)));
- const status={shield:'shield',cleanse:'resolve',invincible:'commandInvincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect];
+ const status={shield:'shield',cleanse:'resolve',invincible:'invincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect];
  let evidence;
  if(s.combination){
   const e=own.stratagemEvents.find(e=>e.key===key&&e.castTick===b.tick);assert.ok(e?.units.length);

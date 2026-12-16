@@ -217,7 +217,7 @@ export const TACTIC_DESIGNS = {
     "range": 5,
     "effect": "bombard",
     "visual": "slash",
-    "description": "优先轰击2～5格内的后排敌军，波及其相邻最多两队（伤害较低）；没有可攻击的后排时改攻其他目标，仍遵守嘲讽与近战拦截",
+    "description": "优先轰击2～5格内的后排敌军，波及其相邻最多两队（伤害较低）；没有可攻击的后排时改攻其他目标，仍受近战拦截限制",
     "role": "远程轰击",
     "tradeoff": "近身不能发动，分散布阵能减少波及",
     "minRange": 2,
@@ -462,7 +462,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 30,
     "effect": "wildfire",
     "visual": "fire",
-    "description": "对相邻最多 2 队造成谋略伤害并灼烧 6回合；主目标已有灼烧时命中伤害提高；灼烧伤害与谋略威力有关，受敌军军纪抵御；燃击 12回合，普攻续叠灼烧（最多 3 层、刷新 6回合）；自身谋攻 16回合，普攻改用谋略伤害、受军纪抵御",
+    "description": "对相邻最多 2 队造成谋略伤害并灼烧 6回合；主目标已有灼烧时命中伤害提高；灼烧伤害与谋略威力有关，受敌军军纪抵御；燃击12回合，普攻附加谋略威力20%的伤害，受军纪抵御，并续叠灼烧（最多3层，刷新6回合）",
     "category": "intellect",
     "range": 4,
     "learningTier": "high",
@@ -470,8 +470,8 @@ export const TACTIC_DESIGNS = {
     "intentCost": 0,
     "maxUses": 1,
     "id": "wildfire",
-    "role": "谋攻叠燃",
-    "tradeoff": "门槛高、冷却长；持续射击才能叠满灼烧，镇静清空层数",
+    "role": "燃击叠火",
+    "tradeoff": "门槛高、冷却长；持续射击才能叠满灼烧，扑火清空层数",
     "geometry": {
       "kind": "burst",
       "radius": 1,
@@ -805,7 +805,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 24,
     "effect": "rush",
     "visual": "charge",
-    "description": "按实际移速沿最多3格空闲路线逐格冲击，造成武技伤害，对弓弩更强，优先可达后排；锁定路线，受控可中断；命中后获得后阵追击8回合：优先追击后排，对弓弩普攻提高35%；不能穿过敌军拦截",
+    "description": "按实际移速沿最多3格空闲路线逐格冲击，造成武技伤害，对弓弩更强，优先可达后排；锁定路线，受控可中断；骑兵普攻后排时直接增伤35%；不能穿过敌军拦截",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -813,7 +813,7 @@ export const TACTIC_DESIGNS = {
     "id": "rush",
     "category": "force",
     "role": "乘隙追击",
-    "tradeoff": "需空闲路径；追击仍受新接战、嘲讽与封路限制"
+    "tradeoff": "需要空闲路线，受拦截与占位限制"
   },
   "valor": {
     "name": "奋勇",
@@ -837,7 +837,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 22,
     "effect": "repeat",
     "visual": "volley",
-    "description": "优先射击2～5格内的后排敌军，对同一目标连续射击两次；没有可攻击的后排时改攻其他目标，遵守嘲讽与近战拦截。",
+    "description": "优先射击2～5格内的后排敌军，对同一目标连续射击两次；没有可攻击的后排时改攻其他目标，受近战拦截限制。",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -1121,7 +1121,7 @@ export const TACTIC_DESIGNS = {
     "effect": "famous",
     "special": true,
     "visual": "slash",
-    "description": "优先攻击5格内的后排敌军，造成武技伤害；目标兵力低于40%时伤害提高；没有可攻击的后排时改攻其他目标，仍遵守嘲讽与近战拦截",
+    "description": "优先攻击5格内的后排敌军，造成武技伤害；目标兵力低于40%时伤害提高；没有可攻击的后排时改攻其他目标，仍受近战拦截限制",
     "learningTier": "special",
     "tempoRole": "交锋专属",
     "intentCost": 0,
@@ -1142,12 +1142,6 @@ export const TACTIC_DESIGNS = {
     "debuff": "seal",
     "steps": 4,
     "drain": 12,
-    "exploit": {
-      "statuses": [
-        "slow"
-      ],
-      "scale": 0.45
-    },
     "tempo": {
       "cost": 50,
       "role": "决胜专属"
@@ -1155,7 +1149,7 @@ export const TACTIC_DESIGNS = {
     "effect": "famous",
     "special": true,
     "visual": "slash",
-    "description": "4 格内敌军，最多 3 队；目标周围 1 格，优先覆盖更多敌军；造成谋略伤害；施放前目标已有迟滞时，伤害提高；本次新施加的状态不触发；封技 4回合；敌方战意 −12",
+    "description": "4 格内敌军，最多 3 队；目标周围 1 格，优先覆盖更多敌军；造成谋略伤害；封技 4回合；敌方战意 −12",
     "learningTier": "special",
     "tempoRole": "决胜专属",
     "intentCost": 0,
@@ -1342,12 +1336,10 @@ export const TACTIC_DESIGNS = {
     "mode": "attack",
     "targets": 3,
     "radius": 1,
-    "debuff": "attackSlow",
-    "steps": 4,
+    "delayAttack": 0.25,
     "exploit": {
       "statuses": [
-        "armorBreak",
-        "slow"
+        "armorBreak"
       ],
       "scale": 0.7
     },
@@ -1358,7 +1350,7 @@ export const TACTIC_DESIGNS = {
     "effect": "famous",
     "special": true,
     "visual": "slash",
-    "description": "攻击前方相邻扇形覆盖格中的敌军，最多3队，造成武技伤害；施放前已有破甲或迟滞时提高伤害；命中后施加缓攻4回合，普攻间隔增加25%；本次新状态不触发增伤",
+    "description": "攻击前方相邻扇形覆盖格中的敌军，最多3队，造成武技伤害；施放前已有破甲时提高伤害；命中后将下一次普攻推迟一个普攻间隔的25%",
     "learningTier": "special",
     "tempoRole": "决胜专属",
     "intentCost": 70,
@@ -1711,7 +1703,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 24,
     "effect": "rush",
     "visual": "charge",
-    "description": "沿最多3格可通行路线冲击敌军，优先可达后排；获得后阵追击8回合。仍受占位、嘲讽和近战牵制限制。",
+    "description": "沿最多3格可通行路线冲击敌军，优先可达后排；骑兵普攻后排增伤35%。仍受占位、嘲讽和近战牵制限制。",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,
@@ -1796,7 +1788,7 @@ export const TACTIC_DESIGNS = {
     "cooldown": 22,
     "effect": "repeat",
     "visual": "volley",
-    "description": "优先射击2～5格内的后排敌军，对同一目标连续射击两次；使用当前武技威力与谋略威力各50%的合成威力，仍按物理伤害接受防御抵御；遵守嘲讽与近战拦截。",
+    "description": "优先射击2～5格内的后排敌军，对同一目标连续射击两次；使用当前武技威力与谋略威力各50%的合成威力，仍按物理伤害接受防御抵御；受近战拦截限制。",
     "learningTier": "high",
     "tempoRole": "进阶交锋",
     "intentCost": 0,

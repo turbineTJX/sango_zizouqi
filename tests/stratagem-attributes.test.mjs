@@ -34,7 +34,7 @@ for(const [key,pair]of Object.entries(pairs))for(const side of [0,1])test(key+' 
   else if(s.effect==='heal')actual=recipient.hp-hp;
   else if(s.effect==='firestorm')actual=foe.statuses.burn.amount;
   else if(s.effect==='blockade')actual=b.sides[1-side].blockadeUntil-record.tick-1;
-  else {const status={cleanse:'resolve',invincible:'commandInvincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect],u=s.effect==='stun'?foe:recipient;actual=u.statuses[status].until-record.tick-1;}
+  else {const status={cleanse:'resolve',invincible:'invincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect],u=s.effect==='stun'?foe:recipient;actual=u.statuses[status].until-record.tick-1;}
   observed.push(actual);const saved=validateSave(structuredClone(state));
   for(let n=0;n<record.source.duration+4;n++){stepBattle(b,{aiSides:[]});stepBattle(saved.battle,{aiSides:[]});assert.deepEqual(saved.battle,b);}
   if(['magicImmunity','invincible','stun','rapidAdvance','ambush'].includes(s.effect)){

@@ -10,9 +10,9 @@ import {preparePostbattleAppointments,validatePendingAppointments,pendingArmyApp
 import {combatType,combatFamily,emptyEquipment,allowedFormTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
 import {installTreasureCatalog,validateTreasureSnapshots} from './treasure-catalog.mjs';
 import {validTreasureId,treasureDesign} from './data/design/treasures.mjs';
-import {recordTreasureDamage,validTreasureBattle} from './treasure-battle.mjs';
+import {triggerTreasureAid,recordTreasureDamage,validTreasureBattle} from './treasure-battle.mjs';
 import {refreshTreasureStatuses,treasureHealBudget,debitTreasureHealing,validateTreasureStatus} from './treasure-statuses.mjs';
-import {peachInvincible,peachRecipients,splitPeachDamage,settlePeach,validPeachState,validReserveState,validPeachStatus} from './bond-reserves-peach.mjs';
+import {peachRecipients,splitPeachDamage,settlePeach,validPeachState,validReserveState,validPeachStatus} from './bond-reserves-peach.mjs';
 import {heavyRule,validBondEquipmentStatus} from './bond-equipment.mjs';
 import {recordBondDefeat,validBondRout} from './bond-battlefield.mjs';
 import {validBondState} from './bond-events.mjs';
@@ -568,7 +568,7 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         const steps=protectionDiscipline!==null?commandProtectionDuration(protectionDiscipline,profile.power):effect==='cleanse'?profile.resolve:profile.duration;
         let removed=0;
         if(effect==='magicImmunity'||effect==='cleanse')for(const key of NEGATIVE_STATUSES)if(key!=='hunger'){if(hasStatus(b,u,key))removed++;delete u.statuses[key];}
-        const key={magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance',invincible:'commandInvincible',ambush:'stealth',shield:'shield',cleanse:'resolve',stun:'stun'}[effect];
+        const key={magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance',invincible:'invincible',ambush:'stealth',shield:'shield',cleanse:'resolve',stun:'stun'}[effect];
         const wasActive=hasStatus(b,u,key),shieldBefore=effect==='shield'?shieldAmount(b,u):0;
         const source={sourceId:profile.id,sourceName:profile.name,sourceSkillName:strategy.name,sourceCommand:command,castTick:b.tick,duration:steps,...(protectionDiscipline!==null?{protectionDiscipline}:{})};
         if(effect==='stun')applyControl(b,u,steps,key,source);
@@ -676,7 +676,7 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
   const flank=combatFamily(unit)==='cavalry'&&unit.deploymentBehavior?.flank;
   if(!forced&&!ordered&&!pinned.length&&(breakthrough||flank)){
     const frontCost=Math.min(...enemies.filter(e=>!isRear(e)).map(e=>pathTo(e)).filter(p=>p.route!==null).map(p=>p.cost));
-    const until=Math.max(...['phase','swiftRush','rapidAdvance'].map(k=>hasStatus(b,unit,k)?unit.statuses[k].until:0));
+    const until=Math.max(...['phase','rapidAdvance'].map(k=>hasStatus(b,unit,k)?unit.statuses[k].until:0));
     const budget=flank?frontCost+FORMATION.flankDetour:Math.max(0,until-b.tick)*stats.move+(unit.moveProgress||0);
     const rear=enemies.filter(e=>!e.isDecoy&&isRear(e)&&(stats.move>0||inReach(e)))
       .map(target=>({target,...pathTo(target)})).filter(p=>p.route!==null&&(inReach(p.target)||p.cost<=budget))
@@ -857,7 +857,7 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const valorImmune=!target.isDecoy&&blockValorDamage(b,attacker,target);
   if(valorImmune&&bondBlocksEffect(b,target,attacker)||battleInvincible(b,target)||commandBlocksDamage(b,target,{skill,intellectual})){
     if(!skill&&!attack){settleAttackInterval(b,attacker,own.attackInterval,generateIntent&&!target.isDecoy);if(orb){orb.charges--;if(!orb.charges)delete attacker.statuses.attackOrb;}}
-    if(!valorImmune)combatEffect(b,attacker,target,skill,0,'impact',definition,{text:hasStatus(b,target,'commandInvincible')?'无敌':hasStatus(b,target,'guardInvincible')?'护卫免伤':peachInvincible(b,target)?'桃园无敌':'魔免',damageKind:intellectual?'intellect':'force'});return 0;
+    if(!valorImmune)combatEffect(b,attacker,target,skill,0,'impact',definition,{text:battleInvincible(b,target)?'无敌':'魔免',damageKind:intellectual?'intellect':'force'});return 0;
   }
   const kind=intellectual?'intellect':skill?'force':'basic';
   const power=skill?tacticPowerValue(own,definition):orb?(orb.skillId==='curse'?own.strategyPower:own.attack+own.martialPower*orbProfile.bonus*(orbTerrain?.damage??1)):intellectual?own.strategyPower*.8:own.attack;
@@ -866,8 +866,10 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const exposedBow=adjacent&&TROOPS[combatType(attacker)]?.range===1&&combatFamily(target)==='archer';
   const resistance=intellectual?enemy.discipline:enemy.defense*(exposedBow ? 0.5 : 1)*(1-bondDefenseIgnore(b,attacker,target,kind));
   const counter=counters(combatType(attacker),combatType(target))?1.28:counters(combatType(target),combatType(attacker))?.84:1;
-  const pursuitBonus=!skill&&hasStatus(b,attacker,'pursuit')&&isRear(target)?1.35:1;
-  const base=power*counter*100/(100+resistance)*(1-enemy.damageReduction)*passiveDamageMultiplier(b,attacker,target,kind,!skill)*passiveDamageTaken(b,target,kind,!skill)*pursuitBonus;
+  const pursuitBonus=!skill&&allowCounter&&combatFamily(attacker)==='cavalry'&&isRear(target)?1.35:1;
+  const fireBonus=!skill&&allowCounter&&!orb&&hasStatus(b,attacker,'burningAttack')
+    ?own.strategyPower*.2*100/(100+enemy.discipline)*(1-enemy.damageReduction)*passiveDamageTaken(b,target,'intellect',true):0;
+  const base=fireBonus+power*counter*100/(100+resistance)*(1-enemy.damageReduction)*passiveDamageMultiplier(b,attacker,target,kind,!skill)*passiveDamageTaken(b,target,kind,!skill)*pursuitBonus;
   const terrain=skill&&definition?(terrainOverride??tacticTerrainEffect(b,attacker,definition,target)):null;
   const heavyBonus=!skill&&allowCounter&&!intellectual&&!target.isDecoy?(heavyRule(b,attacker)?.bonus||0):0;
   const bondCriticalChance=!skill&&allowCounter?bondFinisherCritical(b,attacker,target):0;
@@ -908,7 +910,7 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
     }
     if(!attack){orb.charges--;if(!orb.charges)delete attacker.statuses.attackOrb;}
   }
-  if(!skill&&!orb&&target.hp>0&&hasStatus(b,attacker,'burningAttack')){
+  if(!skill&&allowCounter&&!orb&&target.hp>0&&hasStatus(b,attacker,'burningAttack')){
     const fire=attacker.statuses.burningAttack;
     setStatus(b,target,'burn',6,{sourceId:attacker.id,sourceName:attacker.name,sourceSkillName:fire.sourceSkillName,amount:Math.round(own[fire.powerStat]*fire.rate*100/(100+enemy.discipline)*scale)});
   }
@@ -1211,6 +1213,10 @@ function finishTacticInner(b,u,s,target,impact=null) {
           for(let i=0;i<(s.hits||1)&&t.hp>0;i++){hit(t,scale,!charged);charged=true;}
           if(t.hp<=0)continue;
           for(const key of s.debuffs||[s.debuff].filter(Boolean))status(t,key,s.steps);
+          if(s.delayAttack){
+            t.cooldown+=unitAttributes(t,b).attackInterval*s.delayAttack;
+            signal(t,'下次普攻推迟');
+          }
           if(s.control)control(t,s.steps,s.control);
           if(s.drain){const amount=(hasStatus(b,t,'magicImmune')?0:lowerIntent(t,boosted(s.drain+opening.drain),u,b));signal(t,`战意 −${amount}`,{intentDrained:amount});}
           if(s.burn)status(t,'burn',s.steps,{sourceId:u.id,amount:boosted(s.burn*power/280*100/(100+unitAttributes(t,b).discipline),null,null,false)});
@@ -1247,7 +1253,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     case 'confuse':if(s.id==='doubt'){hit(target,1.6);status(u,'strategyAttack',10);}if(target.hp>0)control(target,controlSteps,'confuse');break;
     case 'wildfire': {
       const targets=impact?.targets||areaTacticTargets(b,u,s,target,s.range),scale=hasStatus(b,target,'burn')?1.25:.85;
-      targets.forEach((t,i)=>{hit(t,scale,i===0);if(t.hp>0)status(t,'burn',6,{sourceId:u.id,amount:boosted(power*(6/280+.04)*100/(100+unitAttributes(t,b).discipline),null,null,false)});});status(u,'strategyAttack',16);status(u,'burningAttack',12,{powerStat:'strategyPower',rate:6/280+.04});break;
+      targets.forEach((t,i)=>{hit(t,scale,i===0);if(t.hp>0)status(t,'burn',6,{sourceId:u.id,amount:boosted(power*(6/280+.04)*100/(100+unitAttributes(t,b).discipline),null,null,false)});});status(u,'burningAttack',12,{powerStat:'strategyPower',rate:6/280+.04});break;
     }
     case 'rally':for(const a of basicSupportTargets(b,u,s)){const amount=boosted(24+Math.round(power*.02),a,'intent',false),before=a.intent;gainIntent(a,amount,u);signal(a,`战意 +${a.intent-before}`,{intentRestored:a.intent-before});}break;
     case 'taunt':if(status(target,'taunt',4,{sourceId:u.id}))signal(target,'挑衅 · 引战');break;
@@ -1300,7 +1306,6 @@ function finishTacticInner(b,u,s,target,impact=null) {
       Object.assign(b.effects.at(-1),{fromX:start.x,fromY:start.y});
       if(breakthrough&&damage>0)signal(target,'侧翼破阵',{openingTrigger:'flank'});
       if(route.length&&isRear(target)){
-        if(combatFamily(u)==='cavalry')status(u,'pursuit',8,{targetId:target.id});
         signal(u,'突入后阵');
         battleLog(b,`${u.name}「${s.name}」沿${route.length}格空隙突入后阵，攻击${target.name}。`);
       }
@@ -1439,6 +1444,7 @@ function tickStatusesInner(b) {
     u.statuses ||= {};u.skillReady ||= {};u.tacticCasts ||= {};refreshTreasureStatuses(b,u);refreshShield(b,u);
     for(const [key,status] of Object.entries(u.statuses))if(status.until<=b.tick){if(key==='stealth')statusNotice(b,u,'伏兵显形 · 潜行到期');delete u.statuses[key];}
     if(u.status!=='active'||u.hp<=0)continue;
+    if(!b.sides[u.side].retreat)triggerTreasureAid(u,(amount,name)=>healWounded(b,u,amount,true,u,name));
     if(hasStatus(b,u,'despair')){const amount=lowerIntent(u,statusValue(u,'despair','amount'),bondSource(b,u.statuses.despair),b);if(amount)statusNotice(b,u,'丧志 · 战意 −'+amount);}
     if(hasStatus(b,u,'regrowth')){const regen=u.statuses.regrowth,source=b.sides.flatMap(s=>s.units).find(a=>a.id===regen.sourceId);const amount=treasureHealBudget(u,regen,Math.min(battleWounded(u),u.maxHp-u.hp,Math.round(regen.amount*(hasStatus(b,u,'plague')?1-statusFraction(u,'plague',.5):1))));if(amount>0){u.hp+=amount;u.healed+=amount;debitTreasureHealing(u,regen,amount);u.participated=true;if(source)combatEffect(b,source,u,true,0,'impact',TACTICS_BOOK.regrowth,{text:'休整 +'+amount,healing:amount,ongoing:true});}}
     for(const key of ['burn','plague'])if(u.hp>0&&!battleInvincible(b,u)&&!hasStatus(b,u,'stasis')&&!hasStatus(b,u,'magicImmune')&&hasStatus(b,u,key)) {
@@ -1893,9 +1899,11 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
         if(u.entryStatusesApplied!==undefined)require(typeof u.entryStatusesApplied==='boolean','首次入场标记无效');
         if(u.preparedDecoy!==undefined){const p=u.preparedDecoy;require(p&&Number.isFinite(p.threshold)&&p.threshold>0&&p.threshold<=1&&typeof p.used==='boolean'&&p.source&&typeof p.source==='object','预置疑兵无效');}
         require(u.statuses && typeof u.statuses==='object' && !Array.isArray(u.statuses),'状态数据无效');
-        for(const [key,status] of Object.entries(u.statuses))validateTreasureStatus(b,u,key,status,require);
-        for(const [key,status] of Object.entries(u.statuses).flatMap(([key,status])=>status.sources?status.sources.map(source=>[key,source]):[[key,status]])) {
+        for(const [key,status] of Object.entries(u.statuses)){
+          require(status&&typeof status==='object'&&!Array.isArray(status),'状态数据无效');
           validateTreasureStatus(b,u,key,status,require);
+        }
+        for(const [key,status] of Object.entries(u.statuses).flatMap(([key,status])=>status.sources?status.sources.map(source=>[key,source]):[[key,status]])) {
           if(status?.sourceEvent!==undefined||key==='hunger')require(validBattleEventStatus(b,u,key,status),'定时事件状态来源无效');
           for(const field of ['sourceName','sourceSkillName','sourceNote'])if(status?.[field]!==undefined)require(text(status[field],100),'状态来源无效');
           if(status?.origins!==undefined)require(Array.isArray(status.origins)&&status.origins.length<=512&&status.origins.every(o=>o&&text(o.sourceSkillName,100)&&(o.sourceName===undefined||text(o.sourceName,100))),'叠层状态来源无效');
@@ -1906,17 +1914,18 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
           }else if(key==='magicImmune'&&status.sourceTactic){
             const skill=TACTICS_BOOK[status.sourceTactic];
             require(!status.sourceCommand&&skill?.statusKey===key&&skill.range===0&&status.sourceId===u.id&&allLearnedTacticIds(u).includes(skill.id)&&u.tacticCasts[skill.id]>0&&status.sourceSkillName===skill.name&&Number.isFinite(status.powerSnapshot)&&status.powerSnapshot>=0&&status.potency===powerFactor(status.powerSnapshot)&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&Number.isInteger(status.duration)&&status.duration>=powerDuration(skill.steps,status.powerSnapshot)&&status.duration<=powerDuration(skill.steps,status.powerSnapshot)+1&&status.until===status.castTick+status.duration+1,'御术来源或时长无效');
-          }else if(['magicImmune','rapidAdvance','commandInvincible'].includes(key)||status.sourceCommand){
+          }else if(status.sourceCommand||key==='magicImmune'){
             const strategy=STRATAGEMS[status.sourceCommand],provider=b.sides.flatMap(s=>commandProvidersAt(s,status.castTick)).find(c=>c.id===status.sourceId&&commanderStratagems(c).includes(status.sourceCommand)),p=provider&&stratagemProfile(status.sourceCommand,provider);
             const specialProtection=!!strategy?.disciplineDuration,postControl=key==='resolve'&&strategy?.effect==='stun';
             const duration=specialProtection&&p?commandProtectionDuration(status.protectionDiscipline,p.power):key==='resolve'?(postControl?p?.duration+3:p?.resolve):p?.duration;
             const validDuration=(!specialProtection||Number.isFinite(status.protectionDiscipline)&&status.protectionDiscipline>=0&&status.protectionDiscipline<=100000)&&status.duration===(postControl?p?.duration:duration);
-            const expectedKey={magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance',invincible:'commandInvincible',ambush:'stealth',cleanse:'resolve',stun:'stun'}[strategy?.effect];
+            const expectedKey={magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance',invincible:'invincible',ambush:'stealth',cleanse:'resolve',stun:'stun'}[strategy?.effect];
             require(provider&&b.sides[strategy.side===0?u.side:1-u.side].units.some(v=>v.id===provider.id)&&expectedKey&&(key===expectedKey||postControl)&&status.sourceSkillName===strategy.name&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&validDuration&&status.until===status.castTick+duration+1,'军略状态来源或时长无效');
           }
-          if(['peachFury','peachInvincible'].includes(key))require(validPeachStatus(b,u,key,status),'桃园强化来源或时长无效');
-          if(key==='guardInvincible')require(validEscortStatus(b,u,key,status),'护卫免伤来源或时长无效');
-          if(key==='swiftRush')require(validSwiftStatus(b,u,status),'疾驰突进来源、档位或时长无效');
+          if(key==='invincible'&&!status.sourceCommand)
+            require(status.sourceSkillName==='桃园'?validPeachStatus(b,u,key,status):validEscortStatus(b,u,key,status),'无敌来源或时长无效');
+          if(key==='rapidAdvance'&&!status.sourceCommand&&!status.sourceTreasure)
+            require(validSwiftStatus(b,u,status),'疾驰突进来源、档位或时长无效');
           if(key==='heavyAttack')require(validBondEquipmentStatus(b,u,key,status),'重击次数或来源无效');
           if(key==='attackOrb')require(ATTACK_ORBS[status.skillId]&&(status.bondSource?validBondEquipmentStatus(b,u,key,status):skills.includes(status.skillId))&&Number.isInteger(status.charges)&&status.charges>=1&&(status.bondSource||status.charges<=ATTACK_ORBS[status.skillId].charges)&&status.until===(b.maxTicks||240)+1&&text(status.sourceSkillName,100)&&status.sourceId===u.id,'强化普攻次数或来源无效');
           if(status.potency!==undefined)require(Number.isFinite(status.potency)&&status.potency>=POWER_RULES.minFactor*(['valor','camp'].includes(key)?.4:1)&&status.potency<=POWER_RULES.maxFactor,'战法威力快照无效');
@@ -2062,7 +2071,7 @@ function finishTactic(...args){return peachBatch(args[0],()=>finishTacticInner(.
 function tickStatuses(...args){return peachBatch(args[0],()=>tickStatusesInner(...args));}
 
 const peachDepth=new WeakMap();
-function peachBatch(b,run){const depth=peachDepth.get(b)||0;peachDepth.set(b,depth+1);try{return run();}finally{peachDepth.set(b,depth);if(!depth){for(const [u,layer]of pendingGuardBreaks.get(b)||[])settleEscortBreak(b,u,layer,bondComboApi(b));pendingGuardBreaks.delete(b);settlePeach(b,{status:(u,key,steps)=>setStatus(b,u,key,steps,{sourceId:u.id,sourceName:u.name,sourceSkillName:'桃园',castTick:b.tick}),signal:(u,text)=>combatEffect(b,u,u,false,0,'impact',{name:'桃园',visual:'banner'},{ongoing:true,text})});settleIntentRouts(b);}}}
+function peachBatch(b,run){const depth=peachDepth.get(b)||0;peachDepth.set(b,depth+1);try{return run();}finally{peachDepth.set(b,depth);if(!depth){for(const [u,layer]of pendingGuardBreaks.get(b)||[])settleEscortBreak(b,u,layer,bondComboApi(b));pendingGuardBreaks.delete(b);settlePeach(b,{intent:gainIntent,status:(u,key,steps)=>setStatus(b,u,key,steps,{sourceId:u.id,sourceName:u.name,sourceSkillName:'桃园',castTick:b.tick}),signal:(u,text)=>combatEffect(b,u,u,false,0,'impact',{name:'桃园',visual:'banner'},{ongoing:true,text})});settleIntentRouts(b);}}}
 const pendingIntentRouts=new WeakMap();
 function settleIntentRouts(b){
  const fallen=[...(pendingIntentRouts.get(b)||[])].filter(u=>u.status==='defeated'&&u.hp===0&&!u.intentRoutApplied).sort((a,c)=>a.id.localeCompare(c.id));
@@ -2090,7 +2099,7 @@ function settleIntentRouts(b){
  }
 }
 const pendingGuardBreaks=new WeakMap();
-const battleInvincible=(b,u)=>peachInvincible(b,u)||hasStatus(b,u,'guardInvincible')||hasStatus(b,u,'commandInvincible');
+const battleInvincible=(b,u)=>hasStatus(b,u,'invincible');
 function absorbBattleShield(b,u,amount){const before=(u.statuses?.shield?.layers||[]).filter(l=>l.until>b.tick).map(l=>({...l}));const remaining=absorbShield(b,u,amount,layer=>{if(layer.bondGuardTier===3){if(!pendingGuardBreaks.has(b))pendingGuardBreaks.set(b,new Map());pendingGuardBreaks.get(b).set(u,layer);}});for(const layer of before){const now=u.statuses?.shield?.layers.find(l=>l.source===layer.source)?.amount||0,used=layer.amount-now,source=b.sides[u.side].units.find(v=>v.id===(layer.sourceId||layer.source.split(':')[0]));if(used>0&&source&&source!==u&&!u.isDecoy){recordContribution(source,'protection',used);source.participated=true;}}return remaining;}
 function bondComboApi(b){return {random,queueLure:(u,target)=>queueBondAim(b,u,target,'bondLure'),attributes:u=>unitAttributes(u,b),control:(u,steps,key,source)=>applyControl(b,u,steps,key,source),drain:(u,n,source)=>lowerIntent(u,n,source,b),intent:(u,n)=>{const before=u.intent;gainIntent(u,n);return u.intent-before;},signal:(source,target,name,extra={})=>combatEffect(b,source,target,false,0,'impact',{name,visual:'banner'},{ongoing:true,text:name,...extra})};}
 function applyPeachDamage(b,attacker,target,amount,kind={secondary:true}){

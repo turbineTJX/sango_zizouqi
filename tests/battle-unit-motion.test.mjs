@@ -29,7 +29,7 @@ test('stun, confusion, weakness and defensive ranks act differently and clear im
  assert.notEqual(unitStatusMotion(status('stun'),.2).lean,unitStatusMotion(status('stun'),.7).lean);
  assert.notEqual(unitStatusMotion(status('confuse'),.2,0).turn,unitStatusMotion(status('confuse'),2,0).turn);
  assert.ok(unitStatusMotion(status('confuse'),.3,0).x!==unitStatusMotion(status('confuse'),.3,1).x);
- assert.ok(unitStatusMotion(status('weaken'),.2).stance>0);
+ assert.ok(unitStatusMotion(status('armorBreak'),.2).spread>1);
  assert.ok(unitStatusMotion(status('phalanx'),.2).spread<1);
  assert.ok(!unitStatusMotion(status('seal'),.2).blocked,'sealing skills must not stop walking or ordinary attacks');
  assert.ok(!unitStatusMotion(status('root'),.2).blocked,'rooting must not stop attacking');
@@ -69,7 +69,7 @@ test('ongoing order marks move with the soldier, freeze on pause or reduced moti
   assert.deepEqual(render([status],2,true),render([status],2.4,true));
  }
  const stroke=s=>render([s],1).find(([op])=>op==='strokeStyle')[1];
- assert.equal(stroke(fortify),'#ffce64');
+ assert.equal(stroke(fortify),'#87e3ff');
  assert.equal(stroke({key:'shield',state:{layers:[{amount:15}]}}),'#87e3ff');
- assert.deepEqual(render([],2),[['save'],['restore']]);
+ assert.ok(!render([],2).some(([op])=>['fill','stroke'].includes(op)));
 });

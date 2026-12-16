@@ -71,8 +71,6 @@ export function bondAttributes(b,u){
  for(const d of activeBonds(b,u))if(d.special==='swornLink')(mods.discipline ||= []).push({label:'桃园结义',factor:1+d.values[d.tier-1]});
  for(const d of activeBonds(b,u))if(d.special==='nearAllySpeed'&&adjacentBondAlly(b,u))(mods.attackSpeed ||= []).push({label:'聚势邻接',factor:1+d.values[d.tier-1]});
  for(const d of activeBonds(b,u))if(d.special==='lastStand'&&u.hp<=u.maxHp*d.hpThreshold)for(const stat of ['attack','martialPower','strategyPower'])(mods[stat] ||= []).push({label:'背水反击',factor:1+d.values[d.tier-1]});
- if(bondOnField(u)&&(u.statuses?.peachFury?.until||0)>(b?.tick??Infinity)){for(const stat of ['attack','martialPower','strategyPower'])(mods[stat] ||= []).push({label:'桃园奋战',factor:1+BOND_DESIGNS.bondPeach.furyPower});(mods.attackSpeed ||= []).push({label:'桃园奋战',factor:1+BOND_DESIGNS.bondPeach.furySpeed});}
- const swift=bondSwiftEffect(b,u);if(swift)(mods.move ||= []).push({label:'疾驰突进',factor:1+swift.moveBonus});
  const speed=b?routSpeedBonus(b,u):0;if(speed)(mods.attackSpeed ||= []).push({label:'破军乘胜',factor:1+speed});
  return mods;
 }
@@ -82,7 +80,6 @@ export function bondList(u,b){
  if(!adjacentBondAlly(b,u))active.delete('bondMuster');
  if(!bondSwiftEffect(b,u))active.delete('bondSwift');
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
- if((u.statuses?.peachFury?.until||0)>(b?.tick??Infinity))active.add('bondPeach');
  return Object.entries(bondCaps(u)).map(([id,cap])=>({id,...BOND_DESIGNS[id],domain:'battle',level:current[id]||0,unlocked:!!current[id],cap,state:active.has(id)?'在场生效':'未生效',description:`个人等级 ${current[id]||0}／${cap}；${b?`场上合计 ${side[id]?.points||0} 点；`:''}${BOND_DESIGNS[id].description}`}));
 }
 import {hexDistance} from './hex-grid.mjs';
@@ -116,7 +113,9 @@ export function bondProtection(b,u,kind){
 export const bondOperational=(b,u)=>bondOnField(u)&&!u.withdrawing&&!u.disengage&&!b.sides[u.side].retreat&&!['stun','confuse','stasis'].some(key=>(u.statuses?.[key]?.until||0)>b.tick&&!bondBlocksEffect(b,u,u.statuses[key]));
 // The stored window keeps counting while qualification or action eligibility is lost.
 export function bondSwiftEffect(b,u){
- const s=u.statuses?.swiftRush;
+ const advance=u.statuses?.rapidAdvance;
+ const s=advance?.sources?.find(v=>v.bondSwiftTier)||advance;
+ if(!s?.bondSwiftTier||!b?.sides?.[u.side])return null;
  if(!b||!s||s.until<=b.tick||!bondOperational(b,u))return null;
  const d=activeBonds(b,u).find(d=>d.special==='swiftBurst');
  return d?{moveBonus:d.values[Math.min(d.tier,s.bondSwiftTier)-1],until:s.until}:null;

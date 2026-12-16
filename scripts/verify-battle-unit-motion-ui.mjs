@@ -15,9 +15,14 @@ const state=createScenario('custom-battle',20261026,null,null,{seed:20261026,ter
  enemyTeam:[['shao','spear'],['yan','cavalry'],['wen','halberd'],['he','archer'],['ju','archer'],['tian','spear']].map(entry)});
 planBattleCouncilsAI(state.battle,[0,1]);lockDeployment(state.battle);
 while(state.battle.tick<9&&!state.battle.result)stepBattle(state.battle,{aiSides:[]});
-const statuses=['shield','valor','regrowth','haste','phalanx','ward','burn','stun','confuse','plague','root','seal'];
+const statuses=['shield','armorBreak','resolve','burningAttack','phalanx','ward','burn','stun','confuse','armorBreak','ward','seal'];
+// Stacks are deliberately prepared on a real squad; no extra ability is granted.
 state.battle.sides.flatMap(s=>s.units).forEach((u,i)=>setStatus(state.battle,u,statuses[i],16,
- statuses[i]==='shield'?{amount:400,source:'visual-fixture'}:statuses[i]==='ward'?{percent:25}:['plague','regrowth','burn'].includes(statuses[i])?{amount:10,sourceId:u.id}:{}));
+ statuses[i]==='shield'?{amount:400,source:'visual-fixture'}:statuses[i]==='ward'?{percent:25}:statuses[i]==='burningAttack'?{powerStat:'strategyPower',rate:6/280+.04}:statuses[i]==='burn'?{amount:10,sourceId:u.id}:{}));
+for(const [i,u]of state.battle.sides.flatMap(s=>s.units).entries()){
+ for(let n=0;n<(i===0?2:i===7?3:0);n++)setStatus(state.battle,u,'burn',16,{amount:10,sourceId:u.id});
+ if([1,4].includes(i))setStatus(state.battle,u,'shield',16,{amount:400,source:'visual-fixture',label:'护盾'});
+}
 validateSave(state);
 const port=4347,out='work/battle-body-20261026';await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'pipe',windowsHide:true});let browser;
@@ -78,7 +83,10 @@ try{
  assert.deepEqual(await page.evaluate(()=>({clock:fx.clock,body:sprites.canvas.toDataURL(),effects:fx.canvas.toDataURL(),battle:JSON.stringify(actualBattle)})),freeze);
  assert.equal(await page.evaluate(()=>auraCalls),0);
  assert.ok(await page.evaluate(()=>fontSizes.every(n=>n<=16)));
- await page.setViewportSize({width:390,height:844});await page.clock.runFor(50);await page.screenshot({path:out+'/mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ await page.setViewportSize({width:844,height:390});await page.clock.runFor(150);
+ assert.ok(await page.locator('#battle-board').isVisible());
+ assert.ok(await page.evaluate(()=>{const b=document.querySelector('#battle-board').getBoundingClientRect();return b.width>0&&b.height>0&&b.top<innerHeight&&b.bottom>0;}));
+ await page.screenshot({path:out+'/mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.emulateMedia({reducedMotion:'reduce'});await page.clock.runFor(50);await page.screenshot({path:out+'/reduced.png'});
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,native,statuses,auraCalls:0,smallFonts:true,pause:true,mobile:true,errors},null,2));console.log(JSON.stringify({passed:true,out,native,errors}));
 }finally{await browser?.close();server.kill();}

@@ -69,8 +69,7 @@ export class BattleBondEffects{
     const u=lookup.get(unit);
     if(!id||!visible(b,u))continue;
     const state=next.get(stamp(unit,id));
-    // Stored Peach fury can remain after its contributing allies have fallen.
-    const peachTier=id==='bondPeach'&&u.statuses?.peachFury?.until>b.tick?(b.sides[u.side].bondPeach?.triple?3:2):0;
+    const peachTier=id==='bondPeach'&&b.sides[u.side].bondPeach?.members.includes(unit)?(b.sides[u.side].bondPeach.triple?3:2):0;
     const tier=state?.tier||peachTier;
     if(!tier)continue;
     const key=stamp(unit,id);if(seen.has(key))continue;seen.add(key);

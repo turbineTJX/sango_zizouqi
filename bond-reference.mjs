@@ -16,7 +16,7 @@ function bondEffectText(d,i){
  case 'hitIntentDeny':return '有效普攻有'+pct(d.chance[i])+'%概率阻止该次受击战意'+(top?'，满档必定生效':'')+'；分击各目标独立判定，不削减已有战意，不阻止目标攻击或友军增益，战法、反击与持续伤害不触发';
  case 'scholarPower':return '谋略威力 +'+pct(d.values[i])+'%';
  case 'martialPower':return '武技威力 +'+pct(d.values[i])+'%，羁绊激活期间常驻';
- case 'crusherAttack':case 'disciplineAttack':case 'powerDownAttack':return '首次满足条件时，使当时所有在场敌军的'+(d.statusKey==='armorBreak'?'防御':d.statusKey==='disciplineDown'?'军纪':'武技威力与谋略威力')+'降低'+pct(d.values[i])+'%，持续'+d.debuffSteps+'战斗回合；无需命中或概率判定，后续补入者不补发；可整军或魔免解除，羁绊升降档不重复施加';
+ case 'crusherAttack':case 'disciplineAttack':case 'powerDownAttack':return '首次满足条件时，使当时所有在场敌军的'+(d.statusKey==='armorBreak'?'防御':d.statusKey==='disciplineDown'?'军纪':'武技威力与谋略威力')+'降低'+pct(d.values[i])+'%，持续'+d.debuffSteps+'战斗回合；无需命中或概率判定，后续补入者不补发；可解除，羁绊升降档不重复施加';
  case 'steadyDiscipline':return '军纪 +'+pct(d.values[i])+'%，不提供异常免疫';
  case 'spreadGuard':return '没有相邻友军（不计疑兵）时，谋略直接伤害降低'+pct(d.values[i])+'%';
  case 'finishStrike':return '对兵力 ≤'+pct(d.hpThreshold)+'% 的敌军直接伤害 +'+pct(d.values[i])+'%'+(d.criticalChance[i]?'；对命中前已破甲且符合上述兵力条件的敌军，普攻'+(top?'必定暴击':'暴击率至少'+pct(d.criticalChance[i])+'%'):'');
@@ -25,7 +25,7 @@ function bondEffectText(d,i){
  case 'nearAllySpeed':return '有相邻友军（不计疑兵）时，攻速 +'+pct(d.values[i])+'%';
  case 'isolatedStrike':return '对没有相邻友军（不计疑兵）的敌军直接伤害 +'+pct(d.values[i])+'%'+(top?'；有效普攻命中后自身穿阵'+d.phaseSteps+'回合':'');
  case 'valorIntent':return '免伤及有害效果免疫须领先来源至少'+d.immunityGap+'战意；'+'对战意严格低于自身的敌军伤害 +'+pct(d.values[i])+'%；'+(top?'免疫所有低战意来源的伤害、有害状态与战法有害效果；治疗、护盾和增益正常生效':'有'+pct(d.immunityChance[i])+'%概率免疫低战意来源的伤害');
- case 'swiftBurst':return '首次可行动前触发，此后每'+d.period+'回合可再次突进：移动力 +'+pct(d.values[i])+'%，持续'+d.burstSteps[i]+'回合；无视拦截，优先攻击可达的后排敌军；无法抵达时改攻其他可选目标，遵守占位、地形、定身、嘲讽与有效集火';
+ case 'swiftBurst':return '首次可行动前触发，此后每'+d.period+'回合可再次突进：移动力 +'+pct(d.values[i])+'%，持续'+d.burstSteps[i]+'回合；无视普通拦截，枪兵仍可拦截骑兵，优先攻击可达的后排敌军。无法抵达时改攻其他可选目标，遵守占位、地形与有效集火';
  case 'physicalGuard':return '受到的物理直接伤害降低'+pct(d.values[i])+'%，不减免谋略或持续伤害';
  case 'distantStrike':return '对至少'+d.minDistance+'格外敌军的直接伤害 +'+pct(d.values[i])+'%；目标混乱、封技或失阵时，再 +'+pct(d.controlBonus[i])+'%'+(top?'，物理直接伤害无视'+pct(d.defenseIgnore)+'%防御':'')+'；不增加射程';
  case 'escort':return '每'+d.period+'回合，为相邻兵力比例最低且 ≤'+pct(d.hpThreshold)+'% 的其他友军提供'+pct(d.shieldFraction[i])+'%最大兵力的护盾，持续'+d.shieldSteps+'回合，同名取较强者'+(top?'；受伤破盾且批次结束仍存活，获得'+d.invincibleSteps+'回合护卫免伤，每队每场一次':'');
@@ -38,7 +38,7 @@ function bondEffectText(d,i){
  case 'lastStand':return '现役兵力 ≤'+pct(d.hpThreshold)+'%：攻击、武技、谋略威力 +'+pct(d.values[i])+'%；直接伤害降低'+pct(d.protection[i])+'%，持续伤害不减免';
  case 'routMomentum':return '直接伤害 +'+pct(d.values[i])+'%，每击溃一队再 +'+pct(d.killBonus[i])+'%；击溃'+d.killGoal+'队后'+(top?'己方全军':'持有者')+'攻速 +'+pct(d.burstSpeed[i])+'%，持续'+d.burstDuration+'回合';
  case 'reserveEntry':return '开战锁定后续'+d.slots[i]+'支预备队：入场获得'+d.intent[i]+'战意及'+d.entrySteps[i]+'回合疾行、速攻与最大兵力'+pct(d.entryShield[i])+'%护盾'+(top?'；首个普通小战法额外一次使用额度':'');
- case 'swornLink':return '持有者军纪 +'+pct(d.values[i])+'%'+(i>=1?'；直接伤害降低'+pct(d.protection[i])+'%，在场成员平均分担伤害；成员溃败后其余成员获得'+d.furySteps+'回合攻击与双威力 +'+pct(d.furyPower)+'%、攻速 +'+pct(d.furySpeed)+'%':'')+(top?'；三人曾同时在场，两人溃败后最后一人另获'+d.invincibleSteps+'回合无敌':'');
+ case 'swornLink':return '持有者军纪 +'+pct(d.values[i])+'%'+(i>=1?'；直接伤害降低'+pct(d.protection[i])+'%，在场成员平均分担伤害；成员溃败后其余成员获得'+d.lossIntent+'战意':'')+(top?'；三人曾同时在场，两人溃败后最后一人另获'+d.invincibleSteps+'回合无敌':'');
  case 'lowIntent':return '谋略威力 +'+pct(d.values[i])+'%'+(top?'；军纪 +'+pct(d.extraValue)+'%':'')+'；命中前目标战意低于'+d.intentThreshold+'且已有战斗异常时，谋略直接伤害 +'+pct(d.openingBonus[i])+'%；不赠送入场法球';
  default:throw new Error('Unknown bond handler: '+d.special);
  }

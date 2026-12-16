@@ -94,7 +94,7 @@ export function absorbShield(b,u,damage,onBreak=null) {
 export const hasStatus = (b,u,key) => key==='shield'?shieldAmount(b,u)>0:statusOn(b,u,key);
 export function setStatus(b,u,key,duration,extra={}) {
   if(bondBlocksEffect(b,u,extra,{beneficial:STATUS_DEFINITIONS[key]?.tone==='buff'}))return false;
-  if(!STATUS_DEFINITIONS[key]||u.isDecoy||traitImmune(u,key))return false;
+  if(!Object.hasOwn(STATUS_DEFINITIONS,key)||u.isDecoy||traitImmune(u,key))return false;
   if(NEGATIVE_STATUSES.includes(key)&&(hasStatus(b,u,'stasis')||key!=='hunger'&&hasStatus(b,u,'magicImmune')))return false;
   if(CONTROL_STATUSES.includes(key)&&hasStatus(b,u,'resolve'))return false;
   // These are settled counts, unlike potency/fraction/movement rate parameters.

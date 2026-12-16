@@ -58,18 +58,18 @@ function breach(seed=43,frontType='spear'){
  Object.assign(charger,{x:4,y:3,cooldown:0});Object.assign(front,{x:5,y:3,cooldown:999});Object.assign(rear,{x:7,y:3,cooldown:999});
  for(const u of [charger,front,rear]){u.intent=0;u.statuses={};u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));}
  front.statuses.confuse={until:20};front.statuses.phalanx={until:99};rear.statuses.phalanx={until:99};primeTactic(charger,'rush');stepBattle(b);
- assert.equal(charger.tacticCasts.rush,1);for(let i=0;i<12&&charger.movementAim;i++)stepBattle(b);assert.ok(hasStatus(b,charger,'pursuit'));return {state,b,charger,front,rear};
+ assert.equal(charger.tacticCasts.rush,1);for(let i=0;i<12&&charger.movementAim;i++)stepBattle(b);assert.equal(charger.statuses.pursuit,undefined);return {state,b,charger,front,rear};
 }
 test('a real charge follows a withdrawing rear through the current disengagement cycle',()=>{
  const {b,charger,front,rear}=breach(),start={x:rear.x,y:rear.y};delete rear.statuses.phalanx;b.sides[rear.side].retreat=true;
  for(let i=0;i<8&&rear.x===start.x&&rear.y===start.y;i++)stepBattle(b);
  assert.ok(rear.x!==start.x||rear.y!==start.y);assert.ok(charger.x>front.x);assert.ok(hexDistance(charger,rear)<=2);
 });
-test('pursuit switches to another reachable rear after a kill but stops for fresh ZOC or expiry',()=>{
+test('a charge grants no temporary target override, even after a kill or interception',()=>{
   const {b,charger,front,rear}=breach();const second={...structuredClone(rear),id:'second-rear',x:8,y:3};b.sides[1].units.push(second);
-  rear.hp=0;rear.status='defeated';assert.equal(pursuitTarget(b,charger,[front,second]),second);
+  rear.hp=0;rear.status='defeated';assert.equal(pursuitTarget(b,charger,[front,second]),null);
   delete front.statuses.confuse;Object.assign(front,{x:charger.x-1,y:charger.y});assert.equal(pursuitTarget(b,charger,[front,second]),null);
-  front.statuses.confuse={until:99};charger.statuses.pursuit.until=b.tick;assert.equal(pursuitTarget(b,charger,[front,second]),null);
+  front.statuses.confuse={until:99};assert.equal(pursuitTarget(b,charger,[front,second]),null);
 });
 
 test('a real taunt redirects pursuit only on a successful roll and uses a legal route',()=>{
@@ -77,7 +77,7 @@ test('a real taunt redirects pursuit only on a successful roll and uses a legal 
     const {b,charger,front,rear}=breach(seed,'baier');
     delete front.statuses.confuse;Object.assign(front,{x:3,y:3});primeTactic(front,'taunt');
     stepBattle(b);const check=b.effects.find(e=>e.from===front.id&&e.resolution?.effect==='taunt').resolution;
-    assert.equal(hasStatus(b,charger,'taunt'),check.success);assert.ok(hasStatus(b,charger,'pursuit'));
+    assert.equal(hasStatus(b,charger,'taunt'),check.success);assert.equal(charger.statuses.pursuit,undefined);
     if(!check.success){assert.equal(tauntTarget(b,charger,1),null);continue;}
     const rearHp=rear.hp;charger.cooldown=0;stepBattle(b);
     assert.equal(rear.hp,rearHp);assert.equal(tauntTarget(b,charger,1),front);
@@ -85,11 +85,11 @@ test('a real taunt redirects pursuit only on a successful roll and uses a legal 
   }
 });
 
-test('a completed real charge produces a pursuit save that resumes deterministically',()=>{
+test('a completed real charge leaves no pursuit timer in a save that resumes deterministically',()=>{
   const {state,b,charger}=breach();
   const snapshot=validateSave(structuredClone(syncFixtureLearning(state)));
   const broken=structuredClone(state),target=broken.battle.sides.flatMap(s=>s.units).find(u=>u.id===charger.id);
-  target.statuses.pursuit.targetId=target.id;assert.throws(()=>validateSave(broken),/阵营/);
+  target.statuses.pursuit={until:b.tick+1,targetId:target.id};assert.throws(()=>validateSave(broken),/阵营/);
   while(!b.result){stepBattle(b);stepBattle(snapshot.battle);}
   assert.deepEqual(snapshot.battle,b);
 });

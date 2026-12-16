@@ -38,7 +38,7 @@ test('turning follows the shortest angle and is independent of redraw frequency 
  assert.ok(Math.abs(sampleFacing(turn,-3.1,.16).value-turn.to)<1e-10);
 });
 test('control, reduced motion, shielding and damage keep their distinct movement boundaries',()=>{
- const state=unitStatusMotion([{key:'root'}],.2),rooted=sampleTroopPose({moving:true,moveProgress:.4,progress:.5,state}),stunned=sampleTroopPose({progress:.5,state:unitStatusMotion([{key:'stun'}],.2)});
+ const state=unitStatusMotion([{key:'phalanx'}],.2),rooted=sampleTroopPose({moving:true,moveProgress:.4,progress:.5,state}),stunned=sampleTroopPose({progress:.5,state:unitStatusMotion([{key:'stun'}],.2)});
  const planted=sampleTroopPose({state});
  for(let j=0;j<2;j++)assert.ok(Math.abs(footPosition(rooted.legs[j],.73+rooted.bodyDrop).z-footPosition(planted.legs[j],.73+planted.bodyDrop).z)<1e-9);
  assert.deepEqual(stunned.arms,sampleTroopPose({state:unitStatusMotion([{key:'stun'}],.2)}).arms);

@@ -18,16 +18,18 @@ function treasureEffectRows(d){
   return [['羁绊',name+' +'+d.bonus],['条件','已获得'+name],['单项上限',bondCap+' 点'],['个人总上限',totalBondCap+' 点'],
    ['二档在场人数','至少 '+minimumHolders[1]+' 人'],['三档在场人数','至少 '+minimumHolders[2]+' 人']];
  }
+ if(d.kind==='gear')return [['装备效果',TREASURE_EFFECTS[d.effect]],...({
+  march:[['移速','增加25个百分点'],['移动上限','每次 1 格']],
+  study:[['谋略威力与军纪','各提高10%']],
+  aid:[['条件','现役≤80%且有伤兵'],['次数','每场一次'],['救治','初始兵力6%，最多600人']],
+ })[d.effect]];
  const rows=[['入场效果',TREASURE_EFFECTS[d.status]],['触发','每场首次上阵']];
  const amount=(fraction,cap,unit='')=>'初始兵力的'+Math.round(fraction*100)+'%，最多'+cap+unit;
  switch(d.status){
   case 'shield':return [...rows,['护盾值',amount(d.fraction,d.cap)]];
-  case 'regrowth':return [...rows,['单次救治',amount(d.fraction,d.cap,'人')],['累计救治',amount(d.totalFraction,d.totalCap,'人')]];
-  case 'haste':return [...rows,['移速','增加25个百分点'],['移动上限','每次 1 格']];
-  case 'phase':return [...rows,['效果','无视敌军拦截'],['仍受限制','占位、水陆、定身'],['被俘风险','仍可被俘']];
-  case 'resolve':return [...rows,['效果','免疫七种控制'],['已有异常','不解除']];
-  case 'bulwark':return [...rows,['防御','+30%'],['军纪','+20%'],['移动力','减半']];
-  default:return [...rows,['效果',statusDescription(d.status)]];
+  case 'ward':return [...rows,['直接减伤','20%']];
+  case 'rapidAdvance':return [...rows,['移动力','+1'],['效果','无视普通拦截']];
+  default:return [...rows,['效果','免疫新控制']];
  }
 }
 function treasureButton(id,context){

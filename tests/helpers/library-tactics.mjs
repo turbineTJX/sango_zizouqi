@@ -1,3 +1,4 @@
+import './library-statuses.mjs';
 import '../../engine.mjs';
 // Explicit non-shipping input for isolated effect tests. Import before the
 // other fixtures in an isolated test file. Gameplay and roster tests use the

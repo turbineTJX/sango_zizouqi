@@ -68,7 +68,7 @@ export function pulseBondCombos(b,u,target,api){
  if(!bondOperational(b,u))return;
  const swift=rule(b,u,'swiftBurst');
  if(swift&&(u.bondState.swiftReady||0)<=b.tick&&enemies(b,u).some(v=>isTargetable(b,v)&&hexDistance(u,v)<=FORMATION.nearEnemy)){
-  setStatus(b,u,'swiftRush',swift.burstSteps[swift.tier-1]-1,{...origin(u,swift.name),castTick:b.tick,bondSwiftTier:swift.tier});
+  setStatus(b,u,'rapidAdvance',swift.burstSteps[swift.tier-1]-1,{...origin(u,swift.name),castTick:b.tick,bondSwiftTier:swift.tier});
   u.bondState.swiftReady=b.tick+swift.period;api.signal(u,u,swift.name,{text:'疾驰 · 突进'});
  }
  const escort=rule(b,u,'escort');
@@ -90,9 +90,9 @@ export function pulseBondCombos(b,u,target,api){
 export function settleEscortBreak(b,target,layer,api){
  if(layer.bondGuardTier!==BOND_DESIGNS.bondEscort.thresholds.length||!bondOnField(target)||target.bondState.escortInvincibleUsed)return;
  const source=bondSource(b,layer);if(!source||source.side!==target.side)return;
- target.bondState.escortInvincibleUsed=true;setStatus(b,target,'guardInvincible',BOND_DESIGNS.bondEscort.invincibleSteps,{...origin(source,'护卫'),castTick:b.tick});api.signal(source,target,'护卫',{text:'护卫 · 破盾免伤'});
+ target.bondState.escortInvincibleUsed=true;setStatus(b,target,'invincible',BOND_DESIGNS.bondEscort.invincibleSteps,{...origin(source,'护卫'),castTick:b.tick});api.signal(source,target,'护卫',{text:'护卫 · 破盾免伤'});
 }
 export function validEscortStatus(b,u,key,s){
- if(key==='guardInvincible'){const source=bondSource(b,s);return u.bondState?.escortInvincibleUsed===true&&s.sourceSkillName==='护卫'&&source?.side===u.side&&source!==u&&(source?.bondGrowth?.levels?.bondEscort||0)>0&&Number.isInteger(s.castTick)&&s.castTick>=0&&s.castTick<=b.tick&&s.until===s.castTick+BOND_DESIGNS.bondEscort.invincibleSteps+1;}
+ if(key==='invincible'){const source=bondSource(b,s);return u.bondState?.escortInvincibleUsed===true&&s.sourceSkillName==='护卫'&&source?.side===u.side&&source!==u&&(source?.bondGrowth?.levels?.bondEscort||0)>0&&Number.isInteger(s.castTick)&&s.castTick>=0&&s.castTick<=b.tick&&s.until===s.castTick+BOND_DESIGNS.bondEscort.invincibleSteps+1;}
  return s.layers.every(l=>l.source!=='bond:护卫'&&l.bondGuardTier===undefined||l.source==='bond:护卫'&&Number.isInteger(l.bondGuardTier)&&l.bondGuardTier>=1&&l.bondGuardTier<=3&&Number.isInteger(l.castTick)&&l.castTick>=0&&l.castTick<=b.tick&&l.until===l.castTick+BOND_DESIGNS.bondEscort.shieldSteps+1&&b.sides[u.side].units.some(v=>v.id===l.sourceId&&v!==u&&(v.bondGrowth?.levels?.bondEscort||0)>0)&&l.amount<=u.maxHp*BOND_DESIGNS.bondEscort.shieldFraction[l.bondGuardTier-1]);
 }

@@ -90,7 +90,7 @@ export const TACTIC_HINTS={
   'unique-person-433':'张飞迎击多队时能提早怒喝。敌军仍聚在面前，伤害和自身减伤都会提高。',
   'unique-person-186':'黄忠优先射击后排，擅长击溃残兵。',
   'unique-person-290':'诸葛亮锁定一片区域，压低战意并封技。移出范围可躲开。',
-  'unique-person-661':'吕布重击面前最多三队，使其普攻变慢。已有破甲或迟滞时伤害更高。',
+  'unique-person-661':'吕布重击面前最多三队，推迟其下一次普攻。已有破甲时伤害更高。',
 };
 
 export const TRAIT_HINTS={
@@ -118,6 +118,6 @@ export const STRATAGEM_HINTS={
  heal:'救回一片友军本场的伤兵，已经溃败的队伍无法返回。',
  disrupt:'眩晕一片敌军，打断正在蓄势的战法。',
  'zhou-redcliffs':'点燃一片敌军。先用火计或眩晕，火势更强。',
- swift:'一片友军加速行进和普攻，暂时无视拦截。',
+ swift:'一片友军获得突进，加速行进并无视普通拦截。',
  reinforce:'让已到达的后备额外上场，每场一次。',
 };

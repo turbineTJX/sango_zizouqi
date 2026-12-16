@@ -1,3 +1,4 @@
+import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
@@ -39,14 +40,14 @@ test('Swift uses all three temporary tiers on either side, expires exactly and r
   const x=scene({side,count}),base=unitAttributes(x.u).move;
   assert.equal(sideBonds(x.b,side).bondSwift.tier,i+1);assert.equal(bondSwiftEffect(x.b,x.u),null);
   assert.equal(unitAttributes(x.u,x.b).move,base);assert.ok(interceptorsAt(x.b,x.u).length);
-  stepBattle(x.b);const cast=x.u.statuses.swiftRush;
+  stepBattle(x.b);const cast=x.u.statuses.rapidAdvance;
   assert.equal(cast.until,1+D.bondSwift.burstSteps[i]);assert.equal(x.u.bondState.swiftReady,13);
   assert.equal(bondSwiftEffect(x.b,x.u).moveBonus,D.bondSwift.values[i]);assert.equal(unitAttributes(x.u,x.b).move,base*(1+D.bondSwift.values[i]));
   assert.equal(unitAttributes(x.u,x.b).range,unitAttributes(x.u).range);assert.deepEqual(interceptorsAt(x.b,x.u).map(u=>u.id),[x.front.id]);
   freeze(x.u);while(x.b.tick<cast.until-1)stepBattle(x.b);assert.ok(bondSwiftEffect(x.b,x.u));
-  stepBattle(x.b);assert.equal(bondSwiftEffect(x.b,x.u),null);assert.equal(x.u.statuses.swiftRush,undefined);
-  assert.equal(x.u.bondState.swiftReady,13);while(x.b.tick<12)stepBattle(x.b);assert.equal(x.u.statuses.swiftRush,undefined);
-  stepBattle(x.b);assert.equal(x.u.statuses.swiftRush.castTick,13);assert.equal(x.u.bondState.swiftReady,25);
+  stepBattle(x.b);assert.equal(bondSwiftEffect(x.b,x.u),null);assert.equal(x.u.statuses.rapidAdvance,undefined);
+  assert.equal(x.u.bondState.swiftReady,13);while(x.b.tick<12)stepBattle(x.b);assert.equal(x.u.statuses.rapidAdvance,undefined);
+  stepBattle(x.b);assert.equal(x.u.statuses.rapidAdvance.castTick,13);assert.equal(x.u.bondState.swiftReady,25);
   assert.doesNotThrow(()=>validateSave(structuredClone(x.state)));
  }
 });
@@ -75,13 +76,13 @@ test('Swift respects river water, actual occupied cells and root without adding 
  stepBattle(x.b);assert.equal(canOccupy(x.b,x.u,4,3),false);assert.ok(canOccupy(x.b,x.u,x.u.x,x.u.y));assert.ok(!x.es.some(e=>e.x===x.u.x&&e.y===x.u.y));
  const rooted=scene();freeze(rooted.u);rooted.u.cooldown=0;stepBattle(rooted.b);
  assert.equal(unitAttributes(rooted.u,rooted.b).move,0);assert.equal(rooted.u.x,4);assert.equal(rooted.u.y,3);assert.equal(hits(rooted)[0].to,rooted.front.id);
- assert.ok(hasStatus(rooted.b,rooted.u,'swiftRush'));assert.equal(unitAttributes(rooted.u,rooted.b).range,1);
+ assert.ok(hasStatus(rooted.b,rooted.u,'rapidAdvance'));assert.equal(unitAttributes(rooted.u,rooted.b).range,1);
 });
 
 test('rear preference overrides nearby finishers only during the burst and preserves contact budgets',()=>{
  const x=scene({type:'archer',foes:3});freeze(x.u);x.u.cooldown=0;Object.assign(x.es[2],{x:4,y:4});hp(x.front,300);
  stepBattle(x.b);assert.deepEqual(hits(x).map(e=>e.to),[x.rear.id]);assert.equal(x.u.passiveState.shots,1);
- const until=x.u.statuses.swiftRush.until;while(x.b.tick<until)stepBattle(x.b);
+ const until=x.u.statuses.rapidAdvance.until;while(x.b.tick<until)stepBattle(x.b);
  x.u.cooldown=0;stepBattle(x.b);assert.ok(hits(x).some(e=>e.to===x.front.id));assert.ok(!hits(x).some(e=>e.to===x.rear.id));
  const contact=scene();Object.assign(contact.rear,{x:4,y:4});contact.u.cooldown=0;stepBattle(contact.b);
  assert.deepEqual(new Set(hits(contact).map(e=>e.to)),new Set([contact.front.id,contact.rear.id]));assert.ok(hits(contact).every(e=>e.damageShare===.5));assert.equal(contact.u.passiveState.shots,1);
@@ -104,23 +105,23 @@ test('hidden and stasis rear units cannot pull Swift away from a legal enemy',()
 });
 
 test('operational eligibility and live contributor losses suspend Swift without resetting its clock',()=>{
- const x=scene();stepBattle(x.b);freeze(x.u);const until=x.u.statuses.swiftRush.until,ready=x.u.bondState.swiftReady;
+ const x=scene();stepBattle(x.b);freeze(x.u);const until=x.u.statuses.rapidAdvance.until,ready=x.u.bondState.swiftReady;
  x.us[1].hp=0;x.us[1].status='defeated';x.us[2].hp=0;x.us[2].status='defeated';assert.equal(bondSwiftEffect(x.b,x.u).moveBonus,.4);
  for(const u of x.us.slice(3)){u.hp=0;u.status='defeated';}assert.equal(bondSwiftEffect(x.b,x.u).moveBonus,.3);
  for(const key of ['confuse','stasis']){setStatus(x.b,x.u,key,2);assert.equal(bondSwiftEffect(x.b,x.u),null);delete x.u.statuses[key];}
  for(const field of ['withdrawing','disengage']){x.u[field]=field==='disengage'?{guards:[],readyTick:2,targetId:x.front.id}:true;assert.equal(bondSwiftEffect(x.b,x.u),null);x.u[field]=null;}
  x.b.sides[0].retreat=true;assert.equal(bondSwiftEffect(x.b,x.u),null);x.b.sides[0].retreat=false;
  x.u.status='reserve';assert.equal(bondSwiftEffect(x.b,x.u),null);x.u.status='active';
- assert.equal(x.u.statuses.swiftRush.until,until);assert.equal(x.u.bondState.swiftReady,ready);
- const locked=scene();setStatus(locked.b,locked.u,'confuse',2);stepBattle(locked.b);stepBattle(locked.b);assert.equal(locked.u.statuses.swiftRush,undefined);stepBattle(locked.b);assert.equal(locked.u.statuses.swiftRush.castTick,3);
+ assert.equal(x.u.statuses.rapidAdvance.until,until);assert.equal(x.u.bondState.swiftReady,ready);
+ const locked=scene();setStatus(locked.b,locked.u,'confuse',2);stepBattle(locked.b);stepBattle(locked.b);assert.equal(locked.u.statuses.rapidAdvance,undefined);stepBattle(locked.b);assert.equal(locked.u.statuses.rapidAdvance.castTick,3);
 });
 
 test('losing the shared threshold disables a stored window and requalification cannot start a new one early',()=>{
- const x=scene({names:['公孙越','公孙续']}),u=x.u;freeze(u);stepBattle(x.b);const cast=u.statuses.swiftRush;
+ const x=scene({names:['公孙越','公孙续']}),u=x.u;freeze(u);stepBattle(x.b);const cast=u.statuses.rapidAdvance;
  x.us[1].status='reserve';x.us[1].arrivalTick=99;assert.equal(sideBonds(x.b,0).bondSwift.tier,0);assert.equal(bondSwiftEffect(x.b,u),null);
- stepBattle(x.b);assert.equal(u.statuses.swiftRush.castTick,cast.castTick);assert.equal(u.bondState.swiftReady,13);
+ stepBattle(x.b);assert.equal(u.statuses.rapidAdvance.castTick,cast.castTick);assert.equal(u.bondState.swiftReady,13);
  x.us[1].status='active';assert.equal(bondSwiftEffect(x.b,u).moveBonus,.3);assert.equal(u.bondState.swiftReady,13);
- const single=scene({names:['公孙越']});assert.equal(sideBonds(single.b,0).bondSwift.tier,0);stepBattle(single.b);assert.equal(single.u.statuses.swiftRush,undefined);
+ const single=scene({names:['公孙越']});assert.equal(sideBonds(single.b,0).bondSwift.tier,0);stepBattle(single.b);assert.equal(single.u.statuses.rapidAdvance,undefined);
 });
 
 test('actual fixed offensive tactics can strike the rear through ignored ZOC; no extra tactic is injected',()=>{
@@ -136,19 +137,19 @@ test('actual fixed offensive tactics can strike the rear through ignored ZOC; no
 test('a real reserve gets no Swift window or cooldown until its actual delayed entry',()=>{
  for(const side of [0,1]){
   const x=scene({side,names:[...holders,'侯成','韩浩']}),reserves=x.us.filter(u=>u.status==='reserve'),reserve=reserves[0];assert.ok(reserve);
-  stepBattle(x.b);assert.equal(reserve.bondEntry,undefined);assert.equal(reserve.statuses.swiftRush,undefined);assert.equal(reserve.bondState.swiftReady,undefined);
+  stepBattle(x.b);assert.equal(reserve.bondEntry,undefined);assert.equal(reserve.statuses.rapidAdvance,undefined);assert.equal(reserve.bondState.swiftReady,undefined);
   const fallen=x.us[1];hp(fallen,0);fallen.status='defeated';stepBattle(x.b);
-  const entered=reserves.find(u=>u.status==='active');assert.ok(entered);assert.equal(entered.bondEntry.tick,2);assert.equal(entered.statuses.swiftRush.castTick,2);assert.equal(entered.bondState.swiftReady,14);
+  const entered=reserves.find(u=>u.status==='active');assert.ok(entered);assert.equal(entered.bondEntry.tick,2);assert.equal(entered.statuses.rapidAdvance.castTick,2);assert.equal(entered.bondState.swiftReady,14);
   assert.doesNotThrow(()=>validateSave(structuredClone(x.state)));
  }
 });
 
 test('Swift has visible status and current per-tier detail, but the personal active marker follows the window',()=>{
  const x=scene();assert.doesNotMatch(personalBondsMarkup(x.u,x.b),/疾驰3 · 生效/);stepBattle(x.b);freeze(x.u);
- assert.ok(inspectionStatuses(x.b,x.u).some(s=>s.key==='swiftRush'&&s.name==='突进'));assert.match(personalBondsMarkup(x.u,x.b),/疾驰3 · 生效/);
- assert.doesNotMatch(statusIcon('swiftRush'),/undefined/);
+ assert.ok(inspectionStatuses(x.b,x.u).some(s=>s.key==='rapidAdvance'&&s.name==='突进'));assert.match(personalBondsMarkup(x.u,x.b),/疾驰3 · 生效/);
+ assert.doesNotMatch(statusIcon('rapidAdvance'),/undefined/);
  const text=JSON.stringify(bondReference('bondSwift'));for(const value of ['30%','40%','50%','4回合','5回合','6回合','每12回合'])assert.ok(text.includes(value));assert.ok(!text.includes('22%'));
- const until=x.u.statuses.swiftRush.until;while(x.b.tick<until)stepBattle(x.b);assert.equal(bondList(x.u,x.b).find(d=>d.id==='bondSwift').state,'未生效');
+ const until=x.u.statuses.rapidAdvance.until;while(x.b.tick<until)stepBattle(x.b);assert.equal(bondList(x.u,x.b).find(d=>d.id==='bondSwift').state,'未生效');
  const bad=structuredClone(DESIGN_TABLES);bad.bonds.bondSwift.burstSteps[2]=bad.bonds.bondSwift.period;assert.ok(validateDesignTables(bad).some(e=>e.includes('疾驰突进')));
 });
 
@@ -157,7 +158,7 @@ test('current saves resume both the active window and cooldown deterministically
  const resumed=structuredClone(saved);validateSave(resumed);
  for(let i=0;i<14;i++){stepBattle(x.b);stepBattle(resumed.battle);assert.deepEqual(x.b,resumed.battle);}
  for(const change of [s=>s.until++,s=>s.bondSwiftTier=0,s=>s.bondSwiftTier=4,s=>s.sourceId=x.front.id,s=>s.castTick++,s=>s.sourceSkillName='神速']){
-  const bad=structuredClone(saved);change(bad.battle.sides[0].units[0].statuses.swiftRush);assert.throws(()=>validateSave(bad),/疾驰突进/);
+  const bad=structuredClone(saved);change(bad.battle.sides[0].units[0].statuses.rapidAdvance);assert.throws(()=>validateSave(bad),/疾驰突进/);
  }
  const cooldown=structuredClone(saved);cooldown.battle.sides[0].units[0].bondState.swiftReady++;assert.throws(()=>validateSave(cooldown),/疾驰突进/);
  const version=structuredClone(saved);version.rulesVersion--;assert.throws(()=>validateSave(version),/当前规则版本/);

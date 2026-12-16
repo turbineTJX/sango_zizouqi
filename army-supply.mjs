@@ -1,9 +1,14 @@
+import {BATTLE_EVENT_DESIGNS} from './data/design/battle-events.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {productiveBuildingLevel} from './metropolitan-areas.mjs';
 // The existing strategic hunger thresholds, shared by campaign supply and
 // standalone abstractions. This does not advance food or invent a supply route.
 export const hungerPenalty=army=>army.hunger>=3?.35:army.hunger>=1?.2:army.hunger>0?.1:0;
+export function eventSupplyPenalty(b,u){
+ if(!b?.battleEvents?.length||u.arrivalConfirmed===false||(u.arrivalTick||0)>b.tick)return 0;
+ return b.battleEvents.some(e=>e.kind==='supply-cut'&&e.side===u.side&&e.triggeredAt===e.tick&&b.tick>=e.tick&&b.tick<e.tick+e.duration+1)?hungerPenalty(BATTLE_EVENT_DESIGNS['supply-cut']):0;
+}
 // Actual settlement and read-only forecasts share dispatch and road limits.
 export const citySupplyCapacity=(c,s)=>240+productiveBuildingLevel(s,c,'granary')*120;
 export const depotDeliveryRate=(capacity,distance)=>Math.max(30,Math.floor(capacity/(1+distance/90)));

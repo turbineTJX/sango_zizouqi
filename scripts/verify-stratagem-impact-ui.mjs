@@ -27,7 +27,7 @@ try{
   if(p.y!==desired){await page.evaluate(delta=>window.scrollBy(0,delta),p.y-desired);p=center(await board.boundingBox());}
   await page.mouse.click(p.x,p.y);
  };
- for(const [key,side,status] of [['invincible',0,'commandInvincible'],['disrupt',1,'stun']]){
+ for(const [key,side,status] of [['invincible',0,'invincible'],['disrupt',1,'stun']]){
   await page.setViewportSize({width:1440,height:1000});await load();const before=await read();await page.locator('[data-action="choose-stratagem"]').click();assert.equal(await page.locator('.stratagem-options [data-command]').count(),2);
   await page.locator('[data-command="'+key+'"]').click();await point(b.sides[side].units.find(u=>u.status==='active'));
   const hits=await page.locator('#stratagem-area-overlay .area-hit').count();assert.ok(hits>0);assert.equal(await page.locator('.battle-unit.stratagem-affected').count(),hits);

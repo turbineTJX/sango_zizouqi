@@ -153,7 +153,7 @@ test('斗舰连锁只给可受影响者占用名额，可覆盖弱旧组，等�
   else setStatus(x.b,anchor,'link',40,{group:'old',...(protection==='strong'?{fraction:.4}:{})});
   const old=structuredClone(anchor.statuses.link);
   setStatus(x.b,weak,'link',40,{group:'weak',fraction:.1});
-  setStatus(x.b,third,'peachInvincible',10);
+  setStatus(x.b,third,'invincible',10);
   setStatus(x.b,x.u,'taunt',10,{sourceId:anchor.id});
   assert.equal(lockChain(x).targetId,anchor.id);settle(x);
   assert.deepEqual(anchor.statuses.link,old);

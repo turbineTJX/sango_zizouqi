@@ -49,7 +49,7 @@ test('all supported edited entry effects use their bounded real battle handlers'
  for(const status of Object.keys(TREASURE_EFFECTS)){
   const pack=custom();pack.treasures.redHare=changeTreasureEffect(pack.treasures.redHare,'entry',status,2);
   const draft=defaultCustomBattle();draft.ownTeam[0].treasureIds=['redHare'];const s=generateBattle(draft,{treasureDesigns:pack.treasures});lockDeployment(s.battle);
-  assert.equal(hasStatus(s.battle,s.battle.sides[0].units[0],status),true,status);validateSave(JSON.parse(JSON.stringify(s)));
+  assert.equal(hasStatus(s.battle,s.battle.sides[0].units[0],status),pack.treasures.redHare.kind==='entry',status);validateSave(JSON.parse(JSON.stringify(s)));
  }
 });
 test('normal-mode actual encounter carries the custom catalogue into live and saved battle snapshots',()=>{
@@ -91,4 +91,16 @@ test('old editor defaults follow their new bond while unrelated edits and the or
  assert.equal(p.treasures.artOfWar.bondId,'bondScholar');
  p.treasures.artOfWar.bondId='bondFire';
  assert.throws(()=>validateTreasurePack(p));
+});
+
+test('旧宝物编辑配置只迁移已知的合法效果，保留自定名及原文件',()=>{
+ const p=custom(),m=p.treasures.medicineBook;
+ p.treasures.medicineBook={name:'家传医书',category:m.category,kind:'entry',status:'regrowth',steps:6,description:'休整',fraction:.01,cap:100,totalFraction:.06,totalCap:600};
+ const original=structuredClone(p),loaded=validateTreasurePack(p);
+ assert.deepEqual(p,original);
+ assert.deepEqual(loaded.treasures.medicineBook,{...m,name:'家传医书'});
+ for(const bad of [{steps:7},{totalCap:601},{unknown:1},{description:''}]){
+  const copy=structuredClone(p);Object.assign(copy.treasures.medicineBook,bad);
+  assert.throws(()=>validateTreasurePack(copy),/旧宝物配置/);
+ }
 });

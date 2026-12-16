@@ -1,6 +1,6 @@
 // Signature commands reuse the normal area selection, command gauge, effect
 // snapshots and fixed AI trigger order. Each row lists real SP11 identities.
-import {STATUS_DEFINITIONS} from './battle-statuses.mjs';
+import {STATUS_LIBRARY as STATUS_DEFINITIONS} from './battle-statuses.mjs';
 import {STRATAGEM_DESIGNS} from './stratagems.mjs';
 export const S11_COMMANDS={};
 export const S11_COMMANDERS=new Map();

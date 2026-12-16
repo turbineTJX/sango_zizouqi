@@ -10,7 +10,7 @@ import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {TRAIT_EVENTS,TRAIT_EFFECTS} from './trait-mechanics.mjs';
 import {ROAD_NETWORK_DESIGN} from './data/design/road-network.mjs';
-import {STATUS_DEFINITIONS,ARMY_STATUS_DEFINITIONS,REMEDIES} from './data/design/battle-statuses.mjs';
+import {STATUS_LIBRARY as STATUS_DEFINITIONS,STATUS_DEFINITIONS as ACTIVE_STATUSES,ARMY_STATUS_DEFINITIONS,REMEDIES} from './data/design/battle-statuses.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {STRATEGIC_SUPPORT_RULES} from './data/design/strategic-support-rules.mjs';
 import {STRATEGIC_PLANNING_RULES} from './data/design/strategic-planning-rules.mjs';
@@ -84,7 +84,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  check(tables.domesticRecommendation&&Object.keys(tables.domesticRecommendation).join(',')==='relatedTraitBonus'&&tables.domesticRecommendation.relatedTraitBonus===50,'domesticRecommendation','有相关特性时统一按50点对应主属性计入推荐，多项不重复');
  check(staffing&&Object.keys(staffing).sort().join(',')===Object.keys(DOMESTIC_STAFFING_RULES).sort().join(',')&&Object.values(staffing).every(n=>Number.isSafeInteger(n)&&n>0)&&staffing.base===3&&staffing.maximum===10&&staffing.base+staffing.constructionBonusMaximum+staffing.technologyBonusMaximum===staffing.maximum,'domesticStaffing','岗位上限须从3扩容至10，门槛及加成须为正整数');
  const p=tables.progression;check(p&&p.costs?.length===9&&p.costs.every((n,i)=>Number.isSafeInteger(n)&&n>0&&(!i||n>p.costs[i-1]))&&numeric(p.battleDivisor,1),'progression','升级成本须逐级递增且兑换除数有效');
- const combatStatuses=[...Object.entries(STATUS_DEFINITIONS),...Object.entries(ARMY_STATUS_DEFINITIONS)];
+ const combatStatuses=[...Object.entries(ACTIVE_STATUSES),...Object.entries(ARMY_STATUS_DEFINITIONS)];
  check(new Set(combatStatuses.map(([,s])=>s.name)).size===combatStatuses.length,'statuses','状态名称不能重复');
  const combatNames=new Map(combatStatuses.map(([id,s])=>[s.name,'statuses.'+id]));
  for(const kind of ['tactics','stratagems'])for(const [id,record]of Object.entries(tables[kind]||{})){
@@ -164,7 +164,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   if(d.special==='swornLink')check(roster.length===3&&['person-636','person-99','person-433'].every(id=>tables.bondAssignments[id]?.bondPeach===1),path,'桃园名单或救援参数无效');
   }
   if(d.special==='swornLink')check(tierNumbers('values',.01,.5)&&tierNumbers('protection',0,.4)&&d.protection[0]===0,path,'桃园分档军纪或减伤参数无效');
-  if(d.special==='swornLink')check(numeric(d.furyPower,0,1)&&numeric(d.furySpeed,0,1)&&Number.isInteger(d.furySteps)&&d.furySteps>0&&d.furySteps<=20&&Number.isInteger(d.invincibleSteps)&&d.invincibleSteps>0&&d.invincibleSteps<=6,path,'桃园强化参数无效');
+  if(d.special==='swornLink')check(Number.isInteger(d.lossIntent)&&numeric(d.lossIntent,1,100)&&Number.isInteger(d.invincibleSteps)&&d.invincibleSteps>0&&d.invincibleSteps<=6,path,'桃园强化参数无效');
   if(d.special==='reserveEntry')check(d.slots?.join(',')==='1,2,3'&&tierNumbers('intent',1,100)&&d.intent.every(Number.isInteger)&&tierNumbers('entrySteps',1,12)&&d.entrySteps.every(Number.isInteger)&&tierNumbers('entryShield',0,.4),path,'蓄锐入场参数无效');
   if(d.special==='routMomentum')check(d.killBonus?.length===d.thresholds.length&&d.killBonus.every(n=>numeric(n,0,.1))&&d.burstSpeed?.length===d.thresholds.length&&d.burstSpeed.every(n=>numeric(n,0,.5))&&Number.isInteger(d.killGoal)&&d.killGoal>=2&&d.killGoal<=5&&Number.isInteger(d.burstDuration)&&d.burstDuration>0&&d.burstDuration<=16,path,'破军参数无效');
   if(d.special==='valorRamp')check(d.stackRates?.length===d.thresholds.length&&d.stackRates.every(n=>numeric(n,0,.1))&&Number.isInteger(d.maxStacks)&&d.maxStacks>0&&d.maxStacks<=8&&numeric(d.rallyIntent,1,30),path,'奋战参数无效');
@@ -206,6 +206,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   for(const key of namedStatuses)check(!!STATUS_DEFINITIONS[key]&&t.description.includes(STATUS_DEFINITIONS[key].name),'tactics.'+id+'.description','须使用正式状态名称 '+key);
   if(t.targetRear!==undefined)check(typeof t.targetRear==='boolean'&&numeric(t.range,1),'tactics.'+id+'.targetRear','后排偏好须有明确射程');
   if(t.effect==='terror'||t.flankScale!==undefined)check(t.effect==='terror'&&numeric(t.flankScale,1,12),'tactics.'+id+'.flankScale','破阵侧击倍率无效');
+  if(t.delayAttack!==undefined)check(t.effect==='famous'&&numeric(t.delayAttack,.01,1),'tactics.'+id,'普攻推迟比例无效');
   if(t.holdLine){const h=t.holdLine;check(t.special&&t.effect==='famous'&&t.geometry?.kind==='fan'&&Number.isInteger(h.targets)&&numeric(h.targets,2,t.geometry.maxTargets)&&numeric(h.threshold,t.intentCost,t.threshold)&&numeric(h.scale,t.scale)&&numeric(h.ward,t.selfWard,100)&&Number.isInteger(h.steps)&&h.steps>0,'tactics.'+id+'.holdLine','拒敌多队的覆盖、战意或减伤无效');}
   if(t.meleeSustain!==undefined){const s=t.meleeSustain;check(s&&Object.keys(s).every(k=>['heal','shield','cap','steps'].includes(k))&&numeric(s.heal,0,1)&&numeric(s.shield,0,1)&&numeric(s.cap,0,1)&&Number.isInteger(s.steps)&&s.steps>0,'tactics.'+id+'.meleeSustain','近战吸血护盾参数无效');}
   if(t.effect==='status')check(Object.hasOwn(STATUS_DEFINITIONS,t.statusKey)&&numeric(t.steps,1),'tactics.'+id,'状态处理器或持续无效');

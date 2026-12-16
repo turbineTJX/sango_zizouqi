@@ -16,7 +16,7 @@ export function firestormAmount(b,s,profile,side,target){
  const active=units=>units.filter(u=>u.status==='active'&&u.hp>0);
  const power=active(b.sides[side].units).reduce((sum,u)=>sum+unitAttributes(u,b).strategyPower,0);
  const count=active(b.sides[1-side].units).filter(u=>isTargetable(b,u)&&stratagemHasEffect(b,s,u,profile)).length;
- const trapped=['burn','slow','root','stun'].some(key=>statusOn(b,target,key));
+ const trapped=['burn','stun'].some(key=>statusOn(b,target,key));
  const factor=trapped?1:s.openGroundFactor;
  const amount=Math.max(0,Math.floor(power*(18/280)*profile.strength*factor/Math.max(1,count)));
  return Math.floor(amount*(1+(combatFamily(target)==='ship'?(s.shipFireBonus||0):0)));
@@ -63,7 +63,7 @@ export function stratagemHasEffect(b,s,u,profile=null){
  if(s.combination){const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name);return combinationHasEffect(b,s,u,profile||battleStratagemProfile(b,key,u.side));}
  if(s.effect==='rapidAdvance')return !statusOn(b,u,'rapidAdvance');
  if(s.effect==='magicImmunity')return !statusOn(b,u,'magicImmune');
- if(s.effect==='invincible')return !statusOn(b,u,'commandInvincible');
+ if(s.effect==='invincible')return !statusOn(b,u,'invincible');
  if(s.effect==='ambush')return !statusOn(b,u,'stealth');
  if(s.effect==='shield')return (u.statuses?.shield?.layers||[]).filter(l=>l.until>b.tick&&l.amount>0).reduce((n,l)=>n+l.amount,0)<u.maxHp;
  if(s.effect==='cleanse')return stratagemNeedsCleanse(b,u)||!statusOn(b,u,'resolve');

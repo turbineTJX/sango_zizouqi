@@ -29,7 +29,7 @@ for(const key of Object.keys(STRATAGEMS))for(const side of [0,1])test(key+' side
  assert.equal(resource.commandProgress,COMMAND_RESOURCE.capacity);assert.equal(issueCommand(b,key,point,side),null);
  const tick=b.tick;assert.equal(resource.commandProgress,0);assert.equal(resource.commandReady[key],tick+s.cooldown);assert.ok(stratagemEffectText(resource.lastCommand.source).includes('冷却 '+s.cooldown));
  if(['shield','heal','cleanse','invincible','ambush','stun','magicImmunity','rapidAdvance'].includes(s.effect)){
-  const status={shield:'shield',cleanse:'resolve',invincible:'commandInvincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect];
+  const status={shield:'shield',cleanse:'resolve',invincible:'invincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect];
   if(s.effect==='heal')assert.equal(battleWounded(own),0);else assert.ok(targets.some(u=>hasStatus(b,u,status)));
   if(point)for(const u of b.sides[s.side?1-side:side].units)if(u.status!=='active'||!stratagemAreaContains(s,point,u))assert.deepEqual(u.statuses[status],beforeStatuses.get(u.id)[status]);
  }

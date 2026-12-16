@@ -57,7 +57,7 @@ for(const side of [0,1])test('random broad damage hits both armies, is reproduci
  assert.ok(friendly>0);assert.ok(hostile>0);
 });
 test('storm uses shared immunity and shields; an invulnerable caster may still hurt both sides',()=>{
- const s=scene('storm'),b=s.battle,targets=b.sides.flatMap(s=>s.units).filter(u=>u.status==='active');for(const u of targets)setStatus(b,u,'commandInvincible',10);
+ const s=scene('storm'),b=s.battle,targets=b.sides.flatMap(s=>s.units).filter(u=>u.status==='active');for(const u of targets)setStatus(b,u,'invincible',10);
  const hp=targets.map(u=>u.hp);assert.equal(issueCommand(b,'storm'),null);assert.deepEqual(targets.map(u=>u.hp),hp);
  const shielded=scene('storm'),cb=shielded.battle;for(const u of cb.sides.flatMap(s=>s.units).filter(u=>u.status==='active'))setStatus(cb,u,'shield',30,{amount:10000,source:'probe',label:'护盾'});
  const before=cb.sides.flatMap(s=>s.units).map(u=>u.hp);assert.equal(issueCommand(cb,'storm'),null);assert.deepEqual(cb.sides.flatMap(s=>s.units).map(u=>u.hp),before);assert.ok(cb.sides.flatMap(s=>s.units).some(u=>u.status==='active'&&shieldAmount(cb,u)<10000));

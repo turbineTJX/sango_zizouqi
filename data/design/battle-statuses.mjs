@@ -1,12 +1,9 @@
 // Authoritative shared status definitions. Runtime and exported tables read this file.
-export const STATUS_DEFINITIONS = {
+export const STATUS_LIBRARY = {
   "disciplineDown": {"name":"乱纪","icon":"seal","tone":"debuff","priority":10,"fraction":0.2,"description":"军纪降低，削弱谋略抗性与控制时长减免；同类取较强值，可整军解除"},
-  "commandInvincible": {"name":"军阵无敌","icon":"shield","tone":"buff","priority":0,"description":"军略赋予短暂伤害免疫，仍可行动；不驱散控制，不免除缺粮或主动代价"},
-  "stun": {"name":"眩晕","icon":"confuse","tone":"control","priority":1,"description":"停止移动、普攻、反击与战法，不能拦截敌军；打断待结算战法，可驱散，遵守魔免、坚定和控制保护"},
-  "swiftRush": {"name":"突进","icon":"move","tone":"buff","priority":2,"description":"疾驰期间移动力提高、无视拦截并优先攻击可达的后排敌军；仅在场、羁绊生效且能行动时有效，受占位、地形和定身约束"},
-  "guardInvincible": {"name":"护卫免伤","icon":"shield","tone":"buff","priority":0,"description":"护卫护盾破裂后短暂免疫直接、持续、分担及传导伤害，可以正常行动；每队每场一次，无法抵挡同一次攻击造成的致命伤害"},
+  "stun": {"name":"眩晕","icon":"confuse","tone":"control","priority":1,"description":"停止移动、普攻、反击与战法，不能拦截敌军；打断待结算战法，受坚定保护时免疫"},
   "magicImmune": {"name":"魔免","icon":"shield","tone":"buff","priority":0,"description":"解除并免疫战斗异常，仅承受物理普攻伤害；不免除缺粮或主动代价"},
-  "rapidAdvance": {"name":"神速","icon":"wind","tone":"buff","priority":2,"moveBonus":1,"attackFraction":0.25,"description":"移动力 +1，攻击间隔缩短25%，无视拦截；不能穿越部队或不可通行地形"},
+  "rapidAdvance": {"name":"突进","icon":"wind","tone":"buff","priority":2,"moveBonus":1,"description":"加快移动，无视普通拦截。枪兵仍可拦截骑兵，不能穿越部队或不可通行地形"},
   "powerDown": {
     "name": "挫锐",
     "icon": "sword",
@@ -41,7 +38,7 @@ export const STATUS_DEFINITIONS = {
     "icon": "confuse",
     "tone": "control",
     "priority": 1,
-    "description": "随机转移阵位，无法攻击或施法，暂时失阵能力"
+    "description": "随机转移阵位，无法攻击或施法，暂时无法拦截"
   },
   "burn": {
     "name": "灼烧",
@@ -112,7 +109,7 @@ export const STATUS_DEFINITIONS = {
     "icon": "shield",
     "tone": "buff",
     "priority": 14,
-    "description": "暂时免疫眩晕、混乱、定身、缴械、封技、嘲讽和失阵"
+    "description": "暂时免疫新的眩晕、混乱和封技，不解除已有控制"
   },
   "phalanx": {
     "name": "方阵",
@@ -197,10 +194,8 @@ export const STATUS_DEFINITIONS = {
     "icon": "fire",
     "tone": "buff",
     "priority": 27,
-    "description": "普通攻击续叠灼烧"
+    "description": "普攻附加谋略威力20%的伤害，受军纪抵御，并续叠灼烧"
   },
-  "peachFury": {"name":"桃园奋战","icon":"sword","tone":"buff","priority":12,"description":"攻击、武技与谋略威力提高40%，攻速提高30%，持续12回合，不叠加倍率"},
-  "peachInvincible": {"name":"无敌","icon":"shield","tone":"buff","priority":0,"description":"桃园最后一人获得3回合伤害免疫，仍可行动；不解除控制，不免除主动代价"},
   "heavyAttack": {"name":"重击","icon":"sword","tone":"buff","priority":15,"description":"限次物理主动普攻伤害提高50%，主目标尝试混乱1回合；遵守控制保护，范围普攻仅消耗一次，战法、反击、谋略普攻、城门和诱饵不触发"},
   "attackOrb": {
     "name": "强化普攻",
@@ -337,9 +332,15 @@ export const STATUS_DEFINITIONS = {
     "fraction": 0.2
   }
 };
-STATUS_DEFINITIONS.plague.priority=4;
-for(const id of ['attackHaste','longRange','stealth','insight','decoy','guard'])STATUS_DEFINITIONS[id].priority=15;
-export const REMEDIES = {
+STATUS_LIBRARY.plague.priority=4;
+for(const id of ['attackHaste','longRange','stealth','insight','decoy','guard'])STATUS_LIBRARY[id].priority=15;
+// The design library also describes retired abilities for isolated effect tests.
+// Only these twelve keys can enter a normal battle or a save.
+STATUS_LIBRARY.invincible={name:'无敌',icon:'shield',tone:'buff',priority:0,description:'免疫直接、持续和分担伤害，仍可行动，不解除控制'};
+export const STATUS_DEFINITIONS=Object.fromEntries([
+ 'shield','ward','invincible','phalanx','stun','confuse','seal','resolve','burn','armorBreak','burningAttack','rapidAdvance',
+].map(key=>[key,STATUS_LIBRARY[key]]));
+export const REMEDY_LIBRARY = {
   "calm": [
     "stun",
     "confuse",
@@ -385,6 +386,8 @@ export const REMEDIES = {
     "regrowth"
   ]
 };
-export const CONTROL_STATUSES = ['stun','confuse','root','disarm','seal','taunt','disrupted'];
+export const REMEDIES=Object.fromEntries(Object.entries(REMEDY_LIBRARY).map(([id,keys])=>[id,keys.filter(k=>Object.hasOwn(STATUS_DEFINITIONS,k))]));
+export const CONTROL_STATUSES=Object.keys(STATUS_DEFINITIONS).filter(k=>STATUS_DEFINITIONS[k].tone==='control');
+export const CONTROL_LIBRARY = ['stun','confuse','root','disarm','seal','taunt','disrupted'];
 export const ARMY_STATUS_DEFINITIONS = {blockadeUntil:{name:'截断援路',description:'暂停敌方预备队入场'}};
-export default {schemaVersion:1,id:'battle-statuses',name:'战斗状态与效果一览表',integration:'integrated',records:[...Object.entries(STATUS_DEFINITIONS),...Object.entries(ARMY_STATUS_DEFINITIONS)].map(([id,parameters])=>({id,name:parameters.name,parameters,source:'data/design/battle-statuses.mjs',todo:''}))};
+export default {schemaVersion:1,id:'battle-statuses',name:'战斗状态与效果一览表',integration:'integrated',records:Object.entries(STATUS_DEFINITIONS).map(([id,parameters])=>({id,name:parameters.name,parameters,source:'data/design/battle-statuses.mjs',todo:''}))};

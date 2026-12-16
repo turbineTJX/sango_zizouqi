@@ -8,7 +8,7 @@ import {unitAttributes} from './unit-stats.mjs';
 import {tacticUsesLeft} from './tactic-tempo.mjs';
 import {isTargetable,canStrikeFrom} from './engagement.mjs';
 import {hexDistance} from './hex-grid.mjs';
-import {STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
+import {STATUS_LIBRARY as STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
 
 export function combinationText(p){
  const percent=percentText;

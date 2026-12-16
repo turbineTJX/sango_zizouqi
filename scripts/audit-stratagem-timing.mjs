@@ -17,7 +17,7 @@ function manualOrder(b,side){
  const own=b.sides[side].units.filter(u=>u.status==='active'&&u.hp>0),foes=b.sides[1-side].units.filter(u=>u.status==='active'&&u.hp>0),known=battleStratagems(b,side);
  for(const key of ['invincible','heal']){
   if(!known.includes(key)||(r.commandReady[key]||0)>b.tick)continue;const s=STRATAGEMS[key];
-  const eligible=own.filter(u=>key==='invincible'?!hasStatus(b,u,'commandInvincible')&&foes.some(e=>e.intent>=55&&hexDistance(u,e)<=3):battleWounded(u)>u.maxHp*.1);
+  const eligible=own.filter(u=>key==='invincible'?!hasStatus(b,u,'invincible')&&foes.some(e=>e.intent>=55&&hexDistance(u,e)<=3):battleWounded(u)>u.maxHp*.1);
   if(!eligible.length)continue;
   // Observe current wounds, intent and proximity only. No future RNG or search.
   const candidates=eligible.map(u=>({point:{x:u.x,y:u.y},score:stratagemAreaTargets(b,s,{x:u.x,y:u.y},side).reduce((n,a)=>n+(key==='heal'?battleWounded(a):foes.filter(e=>e.intent>=55&&hexDistance(a,e)<=3).length),0)})).sort((a,c)=>c.score-a.score);

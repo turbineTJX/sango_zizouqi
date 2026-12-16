@@ -66,13 +66,14 @@ test('fire uses each target’s condition before ignition and the preview quotes
  const [free,trapped]=units;
  Object.assign(free,{x:8,y:2});Object.assign(trapped,{x:8,y:3});
  const point={x:8,y:3};
- for(const key of ['slow','root','stun','burn']){
+ for(const key of ['stun','burn','slow','root']){
    const copy=structuredClone(b),enemy=copy.sides[1].units.find(u=>u.id===trapped.id);
    setStatus(copy,enemy,key,5,key==='burn'?{amount:1,sourceId:free.id}:{});
    const preview=areaPreview(copy,s,{point});
    assert.equal(issueCommand(copy,'zhou-redcliffs',point),null);
    const half=copy.sides[1].units.find(u=>u.id===free.id).statuses.burn.baseAmount;
    const full=enemy.statuses.burn.baseAmount;
+   if(key==='slow'||key==='root'){assert.equal(full,half,key);continue;}
    assert.ok(full>=half*2&&full<=half*2+1&&half>0,key);
    assert.ok(preview.controls.includes(half+'～'+full+'/回合'),key);
  }

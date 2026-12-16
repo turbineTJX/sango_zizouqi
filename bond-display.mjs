@@ -13,7 +13,6 @@ export function personalBondsMarkup(u,b=null,{compact=false}={}){
  if(!adjacentBondAlly(b,u))active.delete('bondMuster');
  if(!bondSwiftEffect(b,u))active.delete('bondSwift');
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
- if((u.statuses?.peachFury?.until||0)>(b?.tick??Infinity))active.add('bondPeach');
  return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${Object.values(levels).reduce((n,v)=>n+v,0)} 点</small> <button class="text-button" data-action="bond-overview">一览</button></h4>`}${Object.keys(bondCaps(u)).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${treasureBondBonuses(u,levels).some(b=>b.id===id)?'＋宝物1':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
 }
 export function bondSummary(units,b=null,side=0){

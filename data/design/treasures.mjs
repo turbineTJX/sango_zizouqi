@@ -6,6 +6,21 @@ export const WEAPON_ATTRIBUTES=Object.freeze({attack:'攻击',attackSpeed:'攻�
 export const validWeaponBonus=(attribute,percent)=>Object.hasOwn(WEAPON_ATTRIBUTES,attribute)&&Number.isInteger(percent)&&percent>=1&&percent<=15;
 export const attributeWeapon=(name,attribute,percent)=>({name,category:'weapon',kind:'attribute',attribute,percent,description:`装备期间，本队${WEAPON_ATTRIBUTES[attribute]}提高${percent}%。`});
 const entry=(name,status,steps,description,category,budget={})=>({name,kind:'entry',status,steps,category,description:'本队每场首次实际上场时'+description+'；每场一次。',...budget});
+export const GEAR_EFFECTS=Object.freeze({
+ march:'装备期间移速增加25个百分点，每回合最多移动1格。',
+ study:'装备期间谋略威力、军纪各提高10%。',
+ aid:'每场一次，回合开始有可救伤兵且现役不超过八成时，救治初始兵力6%、最多600名伤兵。',
+});
+export const gear=(name,category,effect)=>({name,category,kind:'gear',effect,description:GEAR_EFFECTS[effect]});
+export const ENTRY_EFFECTS=Object.freeze({
+ rapidAdvance:'获得突进，移动力+1，无视普通拦截，枪兵仍可拦截骑兵',
+ resolve:'获得坚定，免疫新的眩晕、混乱与封技',
+ shield:'获得护盾，额度为初始兵力4%、最多400',
+ ward:'获得减伤，直接伤害降低20%',
+});
+export function entryTreasure(name,category,status,steps){
+ return entry(name,status,steps,ENTRY_EFFECTS[status]+'，持续'+steps+'回合',category,status==='shield'?{fraction:.04,cap:400}:{});
+}
 export const TREASURE_DESIGNS=Object.freeze({
  redFirmament:{...bond('赤霄剑','bondCrusher'),category:'weapon'},
  darkSteel:{...bond('湛卢剑','bondEscort'),category:'weapon'},
@@ -23,14 +38,14 @@ export const TREASURE_DESIGNS=Object.freeze({
  ancientBlade:attributeWeapon('古锭刀','attack',9),
  twinSwords:attributeWeapon('双股剑','discipline',10),
  legendaryBow:attributeWeapon('养由基弓','attack',10),
- brightArmor:entry('明光铠','shield',8,'获得护盾，额度为初始兵力4%、最多400，持续8回合','armor',{fraction:.04,cap:400}),
- redHare:entry('赤兔','haste',8,'获得疾行，移速增加25个百分点，每回合最多移动1格，持续8回合','horse'),
- dillu:entry('的卢','haste',8,'获得疾行，移速增加25个百分点，每回合最多移动1格，持续8回合','horse'),
- shadow:entry('绝影','phase',3,'获得穿阵，暂时无视敌方拦截，持续3回合；不免俘','horse'),
- yellowLightning:entry('爪黄飞电','haste',6,'获得疾行，移速增加25个百分点，每回合最多移动1格，持续6回合','horse'),
- medicineBook:entry('青囊书','regrowth',6,'获得休整，每回合救治初始兵力1%、最多100名已有伤兵，6回合累计最多6%且不超过600','medicine',{fraction:.01,cap:100,totalFraction:.06,totalCap:600}),
- mengde:entry('孟德新书','nexus',4,'获得阵枢，谋略威力及军纪提高20%，持续4回合','book'),
- peaceBook:entry('太平要术','resolve',6,'获得坚定，免疫七种控制，持续6回合；不驱散、不获得魔免','book'),
+ brightArmor:entryTreasure('明光铠','armor','shield',8),
+ redHare:gear('赤兔','horse','march'),
+ dillu:gear('的卢','horse','march'),
+ shadow:entryTreasure('绝影','horse','rapidAdvance',3),
+ yellowLightning:gear('爪黄飞电','horse','march'),
+ medicineBook:gear('青囊书','medicine','aid'),
+ mengde:gear('孟德新书','book','study'),
+ peaceBook:entryTreasure('太平要术','book','resolve',6),
  sevenStarBlade:attributeWeapon('七星宝刀','discipline',12),
  ganjiang:{...bond('干将','bondSwift'),category:'weapon'},
  moye:{...bond('莫邪','bondSong'),category:'weapon'},
@@ -50,33 +65,33 @@ export const TREASURE_DESIGNS=Object.freeze({
  tanBow:attributeWeapon('檀弓','attack',6),
  meteorHammer:attributeWeapon('流星锤','martialPower',8),
  whiteFeatherFan:attributeWeapon('白羽扇','strategyPower',12),
- whiteDragon:entry('白龙','haste',7,'获得疾行，移速增加25个百分点，每回合最多移动1格，持续7回合','horse'),
- dayuan:entry('大宛马','haste',6,'获得疾行，移速增加25个百分点，每回合最多移动1格，持续6回合','horse'),
- guoxia:entry('果下马','resolve',5,'获得坚定，免疫七种控制，持续5回合；不驱散已有异常','horse'),
- whiteHorse:entry('白马','haste',4,'获得疾行，移速增加25个百分点，每回合最多移动1格，持续4回合','horse'),
- liangzhou:entry('凉州马','camp',6,'获得营垒，防御提高25%，持续6回合','horse'),
- fourWheels:entry('四轮车','bulwark',6,'获得坚阵，防御提高30%、军纪提高20%，移动力减半，持续6回合','horse'),
+ whiteDragon:gear('白龙','horse','march'),
+ dayuan:gear('大宛马','horse','march'),
+ guoxia:entryTreasure('果下马','horse','resolve',5),
+ whiteHorse:gear('白马','horse','march'),
+ liangzhou:entryTreasure('凉州马','horse','ward',6),
+ fourWheels:entryTreasure('四轮车','horse','ward',6),
  wuzi:{...bond('吴子','bondSwift'),category:'book'},
  simaArt:{...bond('司马法','bondEscort'),category:'book'},
  sunBin:{...bond('孙膑兵法','bondSwift'),category:'book'},
  twentyFour:{...bond('兵法二十四篇','bondSong'),category:'book'},
- hanFeizi:entry('韩非子','nexus',6,'获得阵枢，谋略威力及军纪提高20%，持续6回合','book'),
- guanzi:entry('管子','camp',6,'获得营垒，防御提高25%，持续6回合','book'),
- shangJun:entry('商君书','resolve',6,'获得坚定，免疫七种控制，持续6回合；不驱散已有异常','book'),
- warStates:entry('战国策','nexus',5,'获得阵枢，谋略威力及军纪提高20%，持续5回合','book'),
- coldDamage:entry('伤寒杂病论','regrowth',6,'获得休整，每回合救治初始兵力1%、最多100名已有伤兵，6回合累计最多6%且不超过600','medicine',{fraction:.01,cap:100,totalFraction:.06,totalCap:600}),
- clearPeace:entry('太平清领道','resolve',6,'获得坚定，免疫七种控制，持续6回合；不驱散已有异常','medicine'),
- dunjia:entry('遁甲天书','phase',4,'获得穿阵，暂时无视敌方拦截，持续4回合；保留占位、水陆与定身限制','book'),
- westernShuMap:entry('西蜀地形图','phase',3,'获得穿阵，暂时无视敌方拦截，持续3回合；保留占位、水陆与定身限制','book'),
+ hanFeizi:gear('韩非子','book','study'),
+ guanzi:entryTreasure('管子','book','ward',6),
+ shangJun:entryTreasure('商君书','book','resolve',6),
+ warStates:gear('战国策','book','study'),
+ coldDamage:gear('伤寒杂病论','medicine','aid'),
+ clearPeace:entryTreasure('太平清领道','medicine','resolve',6),
+ dunjia:entryTreasure('遁甲天书','book','rapidAdvance',4),
+ westernShuMap:entryTreasure('西蜀地形图','book','rapidAdvance',3),
  southernMap:{...bond('平蛮指掌图','bondEscort'),category:'book'},
- mirrorArmor:entry('镜铠','shield',8,'获得护盾，额度为初始兵力4%、最多400，持续8回合','armor',{fraction:.04,cap:400}),
- goldenArmor:entry('黄金铠','camp',8,'获得营垒，防御提高25%，持续8回合','armor'),
- silverArmor:entry('白银铠','bulwark',6,'获得坚阵，防御提高30%、军纪提高20%，移动力减半，持续6回合','armor'),
- linkedArmor:entry('连环铠','shield',6,'获得护盾，额度为初始兵力4%、最多400，持续6回合','armor',{fraction:.04,cap:400}),
- dragonScaleArmor:entry('龙鳞铠','bulwark',8,'获得坚阵，防御提高30%、军纪提高20%，移动力减半，持续8回合','armor'),
- phoenixRobe:entry('凤凰羽衣','regrowth',6,'获得休整，每回合救治初始兵力1%、最多100名已有伤兵，6回合累计最多6%且不超过600','armor',{fraction:.01,cap:100,totalFraction:.06,totalCap:600}),
- imperialSeal:entry('玉玺','resolve',8,'获得坚定，免疫七种控制，持续8回合；不驱散已有异常','book'),
- bronzeBird:entry('铜雀','nexus',6,'获得阵枢，谋略威力及军纪提高20%，持续6回合','book')
+ mirrorArmor:entryTreasure('镜铠','armor','shield',8),
+ goldenArmor:entryTreasure('黄金铠','armor','ward',8),
+ silverArmor:entryTreasure('白银铠','armor','ward',6),
+ linkedArmor:entryTreasure('连环铠','armor','shield',6),
+ dragonScaleArmor:entryTreasure('龙鳞铠','armor','ward',8),
+ phoenixRobe:gear('凤凰羽衣','armor','aid'),
+ imperialSeal:entryTreasure('玉玺','book','resolve',8),
+ bronzeBird:gear('铜雀','book','study')
 });
 export const TREASURE_IDS=Object.freeze(Object.keys(TREASURE_DESIGNS));
 export const treasureDesign=(id,context)=>context?.treasureDesigns?.[id]||TREASURE_DESIGNS[id]||null;

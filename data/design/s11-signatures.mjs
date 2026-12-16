@@ -1,6 +1,6 @@
 // SP11 edition 2. Each entry is tied to the original slot AND name. The last
 // part of the identity records the exported 特技 used as the design brief.
-import {STATUS_DEFINITIONS} from './battle-statuses.mjs';
+import {STATUS_LIBRARY as STATUS_DEFINITIONS} from './battle-statuses.mjs';
 import {TACTIC_DESIGNS} from './tactics.mjs';
 
 export const S11_TACTICS={};

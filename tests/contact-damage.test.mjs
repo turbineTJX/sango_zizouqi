@@ -36,7 +36,7 @@ test('an invincible formation blocks damage without changing an archer’s charg
     const battle=validateSave(structuredClone(state)).battle,attacker=battle.sides[0].units[0],defenders=battle.sides[1].units;
     if(split)Object.assign(defenders[1],{x:6,y:4});
     const start=battle.tick,shots=[];
-    while(battle.tick+1<defenders[0].statuses.commandInvincible.until){
+    while(battle.tick+1<defenders[0].statuses.invincible.until){
       stepBattle(battle,{aiSides:[]});
       const events=battle.effects.filter(e=>e.from===attacker.id&&!e.skill&&e.text==='无敌');
       if(events.length){assert.equal(events.length,split?2:1);shots.push(battle.tick-start);}

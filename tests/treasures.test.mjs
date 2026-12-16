@@ -45,7 +45,7 @@ test('treasure details use short effect fields for all items and edited entry ef
  for(const [key,name] of Object.entries(TREASURE_EFFECTS)){
   const text=fields('redHare',changeTreasureEffect(TREASURE_DESIGNS.redHare,'entry',key,3));
   assert.ok(text.includes(name));
-  if(key==='regrowth')assert.match(text,/1%.*100人.*6%.*600人/);
+  if(key==='aid')assert.match(text,/每场一次.*6%.*600人/);
  }
 });
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -92,14 +92,16 @@ test('all 19 bond items require their actual learned bond and share the six-poin
   assert.deepEqual(treasureBondBonuses(u,{[d.bondId]:2,fixtureOther:4}),[]);
  }
 });
-test('new defensive treasures affect real attributes, keep the move penalty and expire independently',()=>{
+test('defensive treasures use a single reduction and independently expiring sources',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['whiteFeatherFan','liangzhou','dragonScaleArmor'];const s=generateBattle(d),b=s.battle,u=b.sides[0].units[0];lockDeployment(b);
- const base=unitAttributes({...u,statuses:Object.fromEntries(Object.entries(u.statuses).filter(([k])=>!['camp','bulwark'].includes(k)))},b),near=(a,c)=>assert.ok(Math.abs(a-c)<1e-8,`${a} != ${c}`);
- near(unitAttributes(u,b).defense,base.defense*1.25*1.3);near(unitAttributes(u,b).discipline,base.discipline*1.2);near(unitAttributes(u,b).move,base.move*.5);
- setStatus(b,u,'camp',2,{potency:2,sourceId:u.id,sourceSkillName:'短时营垒'});near(unitAttributes(u,b).defense,base.defense*1.5*1.3);
- b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.camp.sourceTreasure,'liangzhou');assert.equal(u.statuses.camp.until,7);near(unitAttributes(u,b).defense,base.defense*1.25*1.3);
- b.tick=7;refreshTreasureStatuses(b,u);assert.ok(!hasStatus(b,u,'camp'));assert.ok(hasStatus(b,u,'bulwark'));near(unitAttributes(u,b).defense,base.defense*1.3);
- b.tick=9;refreshTreasureStatuses(b,u);assert.ok(!hasStatus(b,u,'bulwark'));near(unitAttributes(u,b).move,base.move);
+ const base=unitAttributes({...u,statuses:{}},b);
+ assert.equal(u.statuses.ward.sources.length,2);
+ assert.equal(unitAttributes(u,b).move,base.move);assert.equal(unitAttributes(u,b).discipline,base.discipline);
+ assert.ok(Math.abs(unitAttributes(u,b).damageReduction-.2)<1e-8);
+ setStatus(b,u,'ward',2,{percent:50,sourceId:u.id,sourceSkillName:'短时减伤'});assert.equal(unitAttributes(u,b).damageReduction,.5);
+ b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.percent,20);
+ b.tick=7;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sources.length,1);
+ b.tick=9;refreshTreasureStatuses(b,u);assert.ok(!hasStatus(b,u,'ward'));
 });
 test('former treasure specialists use ordinary discovery and capture chances',()=>{
  for(const id of ['person-277','person-51','person-402','person-152','person-204','person-525','person-117','person-242']){
@@ -190,17 +192,20 @@ test('first real entry grants each status once; preview, reserves and save reloa
  }
 });
 test('stronger ordinary status expires independently and withdrawal preserves other sources',()=>{
- const s=battle('liangzhou'),b=s.battle,u=b.sides[0].units[0];setStatus(b,u,'camp',2,{potency:2,sourceId:u.id,sourceSkillName:'营垒测试'});assert.equal(u.statuses.camp.potency,2);b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.camp.sourceTreasure,'liangzhou');assert.equal(u.statuses.camp.until,7);
- setStatus(b,u,'camp',10,{potency:2,sourceId:u.id,sourceSkillName:'常规营垒'});u.withdrawing=true;refreshTreasureStatuses(b,u);assert.equal(u.statuses.camp.sourceSkillName,'常规营垒');assert.equal(u.statuses.camp.sources,undefined);assert.equal(firstEntry(u).removed,true);
+ const s=battle('liangzhou'),b=s.battle,u=b.sides[0].units[0];setStatus(b,u,'ward',2,{percent:40,sourceId:u.id,sourceSkillName:'营垒测试'});assert.equal(u.statuses.ward.percent,40);b.tick=3;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sourceTreasure,'liangzhou');assert.equal(u.statuses.ward.until,7);
+ setStatus(b,u,'ward',10,{percent:40,sourceId:u.id,sourceSkillName:'常规营垒'});u.withdrawing=true;refreshTreasureStatuses(b,u);assert.equal(u.statuses.ward.sourceSkillName,'常规营垒');assert.equal(u.statuses.ward.sources,undefined);assert.equal(firstEntry(u).removed,true);
 });
-test('regrowth uses only real wounds and a saved total budget; treasure shield is independent',()=>{
- const s=battle('medicineBook'),b=s.battle,u=b.sides[0].units[0];for(let i=0;i<3;i++)stepBattle(b,{aiSides:[]});assert.equal(firstEntry(u).healed,0);
- u.hp-=300;u.battleDamage+=300;for(let i=0;i<8;i++){stepBattle(b,{aiSides:[]});validateSave(structuredClone(s));}assert.ok(firstEntry(u).healed<=firstEntry(u).total);assert.ok(firstEntry(u).healed>0);
+test('one-time aid uses only real wounds and persists across saves; treasure shield is independent',()=>{
+ const s=battle('medicineBook'),b=s.battle,u=b.sides[0].units[0];for(let i=0;i<3;i++)stepBattle(b,{aiSides:[]});assert.equal(u.treasureAid,undefined);
+ u.hp-=1000;u.battleDamage+=1000;stepBattle(b,{aiSides:[]});const healed=u.treasureAid.medicineBook;
+ assert.equal(healed,Math.min(600,Math.floor(u.initial*.06)));
+ const copy=validateSave(structuredClone(s));for(let i=0;i<8;i++){stepBattle(b,{aiSides:[]});stepBattle(copy.battle,{aiSides:[]});}
+ assert.deepEqual(copy,s);assert.equal(u.treasureAid.medicineBook,healed);
  const armor=battle('brightArmor'),a=armor.battle.sides[0].units[0];assert.equal(a.statuses.shield.layers[0].amount,Math.min(400,Math.floor(a.initial*.04)));setStatus(armor.battle,a,'shield',20,{amount:10,source:'normal',label:'普通护盾'});a.withdrawing=true;refreshTreasureStatuses(armor.battle,a);refreshShield(armor.battle,a);assert.equal(a.statuses.shield.layers.length,1);assert.equal(a.statuses.shield.layers[0].source,'normal');
 });
 test('custom uniqueness spans both sides and reinforcements; malformed entry sources are rejected',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureId='skyHalberd';d.enemyTeam[0].treasureId='skyHalberd';assert.throws(()=>validateCustomBattle(d),/宝物/);
- const s=battle('liangzhou'),u=s.battle.sides[0].units[0];u.statuses.camp.until++;assert.throws(()=>validateSave(s),/宝物/);
+ const s=battle('liangzhou'),u=s.battle.sides[0].units[0];u.statuses.ward.until++;assert.throws(()=>validateSave(s),/宝物/);
  const c=newCampaign(7);c.campaign.treasures.items.push({...c.campaign.treasures.items[0]});assert.throws(()=>restore(c),/宝物/);
 });
 test('domestic discovery commits the one turn roll and shared 30 day interval without rerolls',()=>{
