@@ -7,8 +7,9 @@ export const TACTIC_DESIGNS = {
     "cooldown": 20,
     "range": 1,
     "effect": "cleave",
+    "scale": 1.35,
     "visual": "slash",
-    "description": "朝目标方向横扫连续三个相邻格的扇形，最多命中三队敌军，各造成武技伤害；背向敌军不受波及。相邻攻击造成的实际兵力伤害按30%救治自身已有伤兵、25%转为自身护盾；每次施放救治和护盾各不超过兵力上限8%，护盾持续6回合，同源不叠加；护盾吸收、疑兵及城门伤害不计",
+    "description": "朝目标方向横扫连续三个相邻格，最多命中三队敌军，每队按武技威力的135%计算伤害。背向敌军不受波及。按相邻敌军实际兵损的30%救治自身伤兵，25%转为自身护盾。每次救治和护盾各不超过兵力上限的8%，护盾持续6回合，同源不叠加。护盾吸收、疑兵及城门伤害不计",
     "geometry": {
       "kind": "fan",
       "reach": 1,
@@ -801,7 +802,7 @@ export const TACTIC_DESIGNS = {
   },
   "rush": {
     "name": "冲阵",
-    "threshold": 0,
+    "threshold": 5,
     "cooldown": 24,
     "effect": "rush",
     "visual": "charge",

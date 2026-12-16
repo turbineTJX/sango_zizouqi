@@ -2,29 +2,95 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
-import {TACTICS_BOOK} from '../tactics.mjs';
+import {deployBattleUnit} from '../battle-deployment.mjs';
+import {TACTICS_BOOK,readyTactic} from '../tactics.mjs';
+import {tacticUsesLeft} from '../tactic-tempo.mjs';
+import {currentBattle} from './helpers/current-battle.mjs';
+import {TROOP_INTENT} from '../combat-rules.mjs';
 
-test('自然接战时小乔在后排振旅，周瑜在前方放火，吕布先冲阵再用专属',()=>{
- for(const other of ['dun','yu']){
+test('一次骑兵普攻攒够冲阵战意，启动只用次数，不扣战意',()=>{
+ for(const side of [0,1]){
+  const {b,u,rear}=currentBattle('rush','cavalry',{side,enemyTypes:['archer','archer']});
+  const gain=TROOP_INTENT.cavalry.attack;
+  assert.equal(TACTICS_BOOK.rush.threshold,gain);
+  u.skillReady.rush=0;
+  u.intent=gain-1;
+  assert.equal(readyTactic(b,u,1),null);
+  u.intent=0;u.cooldown=0;
+  stepBattle(b,{aiSides:[]});
+  assert.equal(u.intent,gain);
+  assert.equal(u.tacticCasts.rush,undefined);
+  stepBattle(b,{aiSides:[]});
+  assert.equal(u.movementAim?.targetId,rear.id);
+  assert.equal(u.intent,gain);
+  assert.equal(tacticUsesLeft(u,TACTICS_BOOK.rush),0);
+  while(u.movementAim&&b.tick<15)stepBattle(b,{aiSides:[]});
+  assert.ok(b.effects.some(e=>e.from===u.id&&e.to===rear.id&&e.label===TACTICS_BOOK.rush.name&&e.damage>0));
+  assert.equal(u.tacticCasts.rush,1);
+ }
+});
+
+test('横扫按设计表倍率逐目标结算，蓄势时不提前造成伤害',()=>{
+ const skill=TACTICS_BOOK.cleave,scale=skill.scale;
+ function damage(factor){
+  const {b,u,target,rear}=currentBattle('cleave','halberd',{enemyTypes:['spear','spear']});
+  Object.assign(rear,{x:5,y:4});
+  skill.scale=factor;
+  u.skillReady.cleave=0;u.intent=skill.threshold;
+  stepBattle(b,{aiSides:[]});
+  assert.ok(u.tacticAim);
+  assert.equal(target.hp,target.initial);
+  assert.equal(rear.hp,rear.initial);
+  stepBattle(b,{aiSides:[]});
+  return [target,rear].map(t=>t.initial-t.hp);
+ }
+ try{
+  const normal=damage(scale),half=damage(scale/2);
+  for(const [i,n] of normal.entries()){
+   assert.ok(n>0);
+   assert.ok(Math.abs(n-2*half[i])<=1);
+  }
+ }finally{skill.scale=scale;}
+});
+
+function play(other,oppositeWing=false){
   const state=createScenario('officer-lab',17,20,['person-661','person-246','person-267','person-99',other,'shao']),b=state.battle;
   const [lu,zhou,qiao]=b.sides[0].units;
+  if(oppositeWing)assert.equal(deployBattleUnit(b,lu.id,3,6),null);
   assert.equal(lockDeployment(b),null);
   assert.equal(qiao.deploymentBehavior.intentId,zhou.id);
   assert.deepEqual(qiao.tactics,['rally']);assert.deepEqual(zhou.tactics,['wildfire']);
   assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
-  let support,hit,charge,finisher,copy;
+  let support,fire,hit,charge,chargeHit,finisher,copy;
   while(!b.result){
    stepBattle(b);
    if(copy)stepBattle(copy.battle);
    if(!support&&b.effects.some(e=>e.from===qiao.id&&e.to===zhou.id&&e.label===TACTICS_BOOK.rally.name&&e.intentRestored>0)){
-    support=b.tick;copy=validateSave(structuredClone(state));
+    support=b.tick;
    }
+   if(zhou.tacticCasts.wildfire)fire??=b.tick;
+   if(!copy&&(support||fire))copy=validateSave(structuredClone(state));
    if(b.effects.some(e=>e.from===zhou.id&&e.label===TACTICS_BOOK.wildfire.name&&e.damage>0))hit??=b.tick;
    if(lu.tacticCasts.rush)charge??=b.tick;
+   if(b.effects.some(e=>e.from===lu.id&&e.label===TACTICS_BOOK.rush.name&&e.damage>0))chargeHit??=b.tick;
    if(lu.tacticCasts['unique-person-661'])finisher??=b.tick;
   }
-  assert.ok(support<hit);assert.ok(charge<finisher);
+  assert.ok(fire<hit);
   assert.equal(zhou.tacticCasts.wildfire,1);
   assert.deepEqual(copy.battle,b);
- }
+  return {support,fire,charge,chargeHit,finisher};
+}
+
+test('自然接战时小乔先振旅，周瑜再放火，吕布先冲阵再用专属',()=>{
+ const line=play('dun');
+ assert.ok(line.support<line.fire);
+ assert.ok(line.charge<line.finisher);
+});
+
+test('荀攸同队时只换吕布所在翼，保留周瑜自行启动和小乔先支援两种接战过程',()=>{
+ const original=play('yu'),wing=play('yu',true);
+ assert.ok(original.support===undefined||original.support>=original.fire);
+ assert.ok(original.finisher<original.charge);
+ assert.ok(wing.support<wing.fire);
+ assert.ok(wing.charge<wing.chargeHit&&wing.chargeHit<wing.finisher);
 });

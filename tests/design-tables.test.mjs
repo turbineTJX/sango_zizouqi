@@ -35,6 +35,7 @@ test('design validation rejects invalid references, unsupported effects and miss
   [d=>d.bonds.bondValor.immunityChance=[.2,.35,.9],'勇武免疫参数无效'],
   [d=>d.bonds.bondValor.immunityChance=[-.1,.35,1],'勇武免疫参数无效'],
   [d=>d.tactics.thrust.name='突刺术','战法名称须为两个或四个汉字'],
+  [d=>delete d.tactics.cleave.scale,'tactics.cleave.scale'],
   [d=>d.tactics.ward.name='眩晕','战法、军略与状态名称不能重复'],
   [d=>d.tactics['unique-person-603'].name=d.stratagems['zhou-redcliffs'].name,'战法、军略与状态名称不能重复'],
   [d=>d.tactics.screen.name=d.tactics.bandage.name,'战法、军略与状态名称不能重复'],

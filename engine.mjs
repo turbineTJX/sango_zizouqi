@@ -1151,7 +1151,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
       break;
     }
     case 'remedy':remedy(b,target,s.remedy);if(s.mode==='support'&&s.shield)status(target,'shield',s.steps,{amount:boosted(target.maxHp*s.shield,target,'shield')});signal(target);break;
-    case 'cleave':(impact?.targets||tacticShapeTargets(b,u,s,target,activeUnits(b,1-u.side).filter(t=>isTargetable(b,t)),1)).forEach((t,i)=>{if(u.hp>0)hit(t,.95,i===0);});break;
+    case 'cleave':(impact?.targets||tacticShapeTargets(b,u,s,target,activeUnits(b,1-u.side).filter(t=>isTargetable(b,t)),1)).forEach((t,i)=>{if(u.hp>0)hit(t,s.scale,i===0);});break;
     case 'bulwark':status(u,'bulwark',10);signal();break;
     case 'riposte':status(u,'riposte',8,{lastTick:0});signal();break;
     case 'blight':hit(target,.7);if(target.hp>0)status(target,'plague',s.steps,{sourceId:u.id,amount:Math.round(power*.025)});break;

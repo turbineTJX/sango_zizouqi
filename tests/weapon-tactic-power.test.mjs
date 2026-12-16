@@ -1,3 +1,5 @@
+// Exercise isolated power modifiers without adding statuses to the live pool.
+import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stepBattle,unitAttributes} from '../engine.mjs';
@@ -61,6 +63,7 @@ test('combined power reads live modifiers and troops rather than recomputing raw
  assert.equal(statusPower(x.u,s,x.b),(supported.martialPower+supported.strategyPower)/2);
  assert.ok(statusPower(x.u,s,x.b)>tacticPowerValue(before,s));
  setStatus(x.b,x.u,'powerDown',20,{fraction:.2});const weakened=unitAttributes(x.u,x.b);
+ assert.ok(weakened.martialPower<supported.martialPower&&weakened.strategyPower<supported.strategyPower);
  assert.equal(statusPower(x.u,s,x.b),(weakened.martialPower+weakened.strategyPower)/2);
  const full=statusPower(x.u,s,x.b);x.u.hp/=2;assert.equal(statusPower(x.u,s,x.b),full/2);
 });

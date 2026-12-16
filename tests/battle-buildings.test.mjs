@@ -1,3 +1,5 @@
+// Isolated facility interactions include stealth, stasis and plague.
+import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {observeFixtureCity} from './helpers/observed-city.mjs';

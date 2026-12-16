@@ -73,9 +73,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-16T11:51:10.264Z",
-      "note": "首页实拍更新，普通模式、战役模式、三个编辑器和读档退出入口已核对。普通模式实测剧本、势力、城池和武将选择，移除独立玩法及其指引，保留原操作。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-16T12:40:00.781Z",
+      "note": "已逐图核对普通模式首页、选择剧本、选择势力、开局城池及武将列表。冲阵门槛与横扫倍率只影响战斗，五幅图中的开局操作和字段均未改变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "selection"
       ]
@@ -4027,6 +4027,10 @@
       ],
       "changes": [
         "app.js",
+        "combat-rules.mjs",
+        "data/design/tactics.mjs",
+        "design-catalog.mjs",
+        "engine.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "formation-trial.mjs",
@@ -6361,6 +6365,10 @@
       ],
       "changes": [
         "app.js",
+        "combat-rules.mjs",
+        "data/design/tactics.mjs",
+        "design-catalog.mjs",
+        "engine.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "formation-trial.mjs",
@@ -6477,6 +6485,10 @@
       ],
       "changes": [
         "app.js",
+        "combat-rules.mjs",
+        "data/design/tactics.mjs",
+        "design-catalog.mjs",
+        "engine.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "formation-trial.mjs",
@@ -13925,6 +13937,10 @@
       ],
       "changes": [
         "app.js",
+        "combat-rules.mjs",
+        "data/design/tactics.mjs",
+        "design-catalog.mjs",
+        "engine.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "formation-trial.mjs",
@@ -21529,6 +21545,10 @@
       ],
       "changes": [
         "app.js",
+        "combat-rules.mjs",
+        "data/design/tactics.mjs",
+        "design-catalog.mjs",
+        "engine.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "formation-trial.mjs",
@@ -21647,6 +21667,10 @@
       ],
       "changes": [
         "app.js",
+        "combat-rules.mjs",
+        "data/design/tactics.mjs",
+        "design-catalog.mjs",
+        "engine.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "formation-trial.mjs",
@@ -21763,6 +21787,10 @@
       ],
       "changes": [
         "app.js",
+        "combat-rules.mjs",
+        "data/design/tactics.mjs",
+        "design-catalog.mjs",
+        "engine.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "formation-trial.mjs",
