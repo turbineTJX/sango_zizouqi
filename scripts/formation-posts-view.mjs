@@ -1,6 +1,6 @@
 import {HEX_GRID,hexCellStyle} from '../hex-grid.mjs';
 import {DEPLOY_DEPTH,SIMULATION_MS,TRIAL_LAYOUTS,TROOPS,trialGround} from '../formation-trial.mjs';
-import {cellLabel,cellPost,createPostBattle,formations,musterPosts,postLabel,postStats,stepPostBattle} from './trial-formation-posts.mjs';
+import {cellLabel,cellPost,createPostBattle,formations,musterPosts,postLabel,postNames,postStats,stepPostBattle} from './trial-formation-posts.mjs';
 
 const byId=id=>document.getElementById(id);
 const field='forest-belt', reserveIds=['0-7','0-6'];
@@ -97,13 +97,55 @@ function describeAction(event) {
   return `<div><time>${seconds(event.timeMs)}</time> ${u.side?'赤':'青'}军${troop(u)}兵${action}</div>`;
 }
 
+function describeChoice(event,units) {
+  const actor=units.get(event.actor), {kind,ally,target}=event.decision;
+  const friend=ally?troop(units.get(ally))+'兵':'友军';
+  const enemy=target?'赤'+troop(units.get(target)):'敌军';
+  const verb={move:'迎向',hit:'攻击',impact:'突击',sweep:'横扫',brace:'拒马迎击',aim:'瞄准'}[event.kind];
+  const advance=event.kind==='move';
+  const actions={
+    lane:verb+'本路'+enemy,
+    near:verb+'近处'+enemy,
+    join:advance?'赶去支援'+friend:'支援'+friend,
+    relieve:advance?'赶去帮'+friend+'解围':'支援被围的'+friend,
+    guardBow:ally===actor.id? (advance?'迎向逼近的'+enemy:'自保') : (advance?'赶去护弓':'护弓'),
+    guardRear:'回援后方'+friend,
+  };
+  if(!actions[kind]||!verb) return '';
+  const strike=advance||kind==='lane'||kind==='near'?'':'，'+verb+enemy;
+  return `<div data-decision="${kind}"><time>${seconds(event.timeMs)}</time> <b data-post="${actor.post}">${postNames[actor.post]}${troop(actor)}</b> ${actions[kind]}${strike}</div>`;
+}
+
+// Read committed actions only. Consecutive steps toward the same threat
+// are a single choice, but aiming or striking is a new, distinct event.
+function drawChoices() {
+  const units=new Map(battle.units.map(u=>[u.id,u]));
+  const latestByActor=new Map(), latestByPost=new Map();
+  for(const event of battle.events) {
+    if(!event.decision) continue;
+    const actor=units.get(event.actor);
+    if(actor.side!==battle.player) continue;
+    const last=latestByActor.get(actor.id);
+    const {kind,target,ally}=event.decision;
+    if(event.kind==='move' && last?.kind==='move' && last.decision.kind===kind &&
+       last.decision.target===target && last.decision.ally===ally) continue;
+    latestByActor.set(actor.id,event);
+    latestByPost.set(actor.post,event);
+  }
+  const rows=[...latestByPost.values()].sort((a,b)=>a.timeMs-b.timeMs).map(e=>describeChoice(e,units)).join('');
+  byId('choices').innerHTML=rows;
+  byId('decisions').hidden=!rows;
+}
+
 function updateBattle() {
   drawMap();
   byId('clock').textContent=seconds(battle.timeMs);
   byId('entries').innerHTML=reserveIds.map(describeReserve).join('');
+  drawChoices();
   const actions=battle.events.filter(e=>['rout','intercept','impact','brace','release','sweep'].includes(e.kind)||e.flankBy)
     .filter((e,i,events)=>!i || e.timeMs!==events[i-1].timeMs || e.actor!==events[i-1].actor || e.kind!==events[i-1].kind);
-  byId('events').innerHTML=actions.slice(-5).map(describeAction).join('')||'双方接近中';
+  byId('events').innerHTML=actions.slice(-5).map(describeAction).join('')||
+    (battle.events.some(e=>e.amount>0)?'双方已接战':'双方接近中');
   if(battle.result===null) return;
   const result=resultText[battle.result]??'平局';
   byId('outcome').textContent=result;

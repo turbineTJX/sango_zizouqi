@@ -179,20 +179,72 @@ export function preparePosts(b) {
   }
 }
 
-// Evaluated against the same pre-movement snapshot as existing combat.
-// No clock, named partner, enemy type priority, future event or stat bonus.
+// Only rank actual attack routes (or enemies already in range). All units
+// read the pre-movement snapshot, so path claims cannot affect another order.
+function chooseRoute(u,options,opportunities) {
+  if(!options.length) return;
+  const shortest=Math.min(...options.map(o=>o.route.steps));
+  const lane=v=>Math.abs(v.y-u.home.y);
+  function priority({v,route}) {
+    const extra=route.steps-shortest;
+    if(u.post===3) return !lane(v) && extra<=1 ? 1 : 0;
+    const task=opportunities.get(v);
+    return task && extra<=task.detour ? task.rank : 0;
+  }
+  const keepLane=u.post===3 || u.type==='halberd';
+  const best=options.sort((a,c)=>priority(c)-priority(a) || a.route.steps-c.route.steps ||
+    (keepLane?lane(a.v)-lane(c.v):0) || hexDistance(u,a.v)-hexDistance(u,c.v) || compareSideCells(a.v,c.v,u.side))[0];
+  const job=priority(best)?opportunities.get(best.v):null;
+  if(!job && u.post!==3) return best;
+  const kind=job?.kind ?? (lane(best.v)?'near':'lane');
+  return {...best,decision:{kind,target:best.v.id,ally:job?.ally.id??null}};
+}
+
 export function postPriorities(b,u,foes) {
-  if(!u.post || u.post===3) return;
+  if(!u.post) return;
+  const jobs=new Map();
+  const select=options=>chooseRoute(u,options,jobs);
+  if(u.post===3) return {select};
   const allies=b.units.filter(v=>v.side===u.side && v.hp>0);
   const ahead=allies.filter(v=>v.post>u.post && v.type!=='archer');
   const depth=v=>sideCell(v,u.side).x;
-  if(u.post===2) {
-    const melee=allies.filter(v=>v.id!==u.id && v.type!=='archer');
-    const preferred=foes.filter(enemy=>melee.some(v=>hexDistance(v,enemy)===1));
-    return {preferred,limit:ahead.length?Math.max(...ahead.map(depth)):null};
+  const local=ahead.filter(v=>Math.abs(u.home.y-v.home.y)<=1);
+  const lead=ahead.length?Math.max(...(local.length?local:ahead).map(depth)):null;
+  const friends=allies.filter(v=>v.id!==u.id).sort((a,c)=>hexDistance(u,a)-hexDistance(u,c) ||
+    compareSideCells(a,c,u.side));
+  function offer(v,ally,kind,rank,detour) {
+    if((jobs.get(v)?.rank??0)<rank) jobs.set(v,{ally,kind,rank,detour});
   }
-  const bows=allies.filter(v=>v.type==='archer');
-  const preferred=foes.filter(enemy=>bows.some(v=>hexDistance(v,enemy)<=2));
-  // Once the line collapses the remaining guards can close the battle.
-  return {preferred,limit:ahead.length?Math.max(...ahead.map(depth))-1:null};
+  let limit=lead;
+  const rally=[];
+  if(u.post===2) {
+    if(local.length) limit=lead-1;
+    for(const ally of friends) {
+      if(ally.type==='archer') continue;
+      const engaged=foes.filter(v=>hexDistance(ally,v)===1);
+      if(engaged.length) rally.push(ally);
+      for(const enemy of engaged) {
+        if(engaged.length>1) offer(enemy,ally,'relieve',2,2);
+        else offer(enemy,ally,'join',1,1);
+      }
+    }
+  } else {
+    if(lead!==null) limit=lead-1;
+    const bows=allies.filter(v=>v.type==='archer');
+    if(bows.length) {
+      // A direct breach takes priority over a possible threat one step out.
+      for(const bow of bows) for(const enemy of foes) {
+        const distance=hexDistance(enemy,bow);
+        if(distance===1) offer(enemy,bow,'guardBow',2,3);
+        else if(distance===2) offer(enemy,bow,'guardBow',1,1);
+      }
+    } else if(friends.length) {
+      // No bow remains. Protect allies fighting at the back of the line.
+      const rear=Math.min(...friends.map(depth));
+      for(const ally of friends) if(depth(ally)===rear) for(const enemy of foes) {
+        if(hexDistance(enemy,ally)===1) offer(enemy,ally,'guardRear',1,2);
+      }
+    }
+  }
+  return {select,limit,rally,preferred:[...jobs.keys()]};
 }

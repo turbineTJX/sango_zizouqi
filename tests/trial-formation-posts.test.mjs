@@ -536,3 +536,105 @@ test('an unreachable preferred enemy in a sealed corner does not prevent a legal
   runTo(b,1100);
   assert.deepEqual(hits(b,'rider').map(e=>[e.kind,e.target]),[['impact','open']]);
 });
+
+// The observer has a full step, so other movements do not mask its choice.
+function firstDecision(roster,mirrored=false) {
+  const b=createTrialBattle(mirrored?rotate(roster).reverse():roster);
+  preparePosts(b);
+  const actor=unit(b,'actor');
+  actor.credit=Number.MAX_SAFE_INTEGER;
+  stepTrial(b,postPriorities);
+  return b.events.find(e=>e.actor===actor.id && e.decision)?.decision;
+}
+
+test('a vanguard prefers its lane within one extra step, even after rotation',()=>{
+  for(const type of ['spear','halberd','cavalry']) for(const mirrored of [false,true]) {
+    const roster=[blue('actor',type,3,3,3),red('direct','spear',7,3),red('near','spear',6,4)];
+    assert.deepEqual(firstDecision(roster,mirrored),{kind:'lane',target:'direct',ally:null});
+    roster[1].x=8;
+    assert.deepEqual(firstDecision(roster,mirrored),{kind:'near',target:'near',ally:null});
+  }
+});
+
+test('centre backs a surrounded ally first but avoids a long detour away from a nearby duel',()=>{
+  for(const mirrored of [false,true]) {
+    const roster=[
+      blue('actor','cavalry',3,3,2),blue('duel','spear',5,2,3),blue('isolated','spear',6,5,3),
+      red('duelist','spear',5,3),red('a','halberd',6,4),red('b','halberd',7,5),
+    ];
+    assert.deepEqual(firstDecision(roster,mirrored),{kind:'relieve',target:'a',ally:'isolated'});
+    for(const v of roster.filter(v=>['isolated','a','b'].includes(v.id))) v.x+=5;
+    assert.deepEqual(firstDecision(roster,mirrored),{kind:'join',target:'duelist',ally:'duel'});
+  }
+});
+
+test('a distant breakthrough does not pull the centre past its local vanguard',()=>{
+  const b=createTrialBattle([blue('rider','cavalry',3,3,2),blue('local','spear',4,4,3),
+    blue('other','halberd',9,0,3),red('foe','spear',10,3)]);
+  runTo(b,1000);
+  assert.equal(unit(b,'rider').x,3);
+  unit(b,'local').hp=0;
+  stepTrial(b,postPriorities);
+  assert.equal(unit(b,'rider').x,4);
+});
+
+test('rear favours an actual breach over approach and can support rear allies without archers',()=>{
+  for(const mirrored of [false,true]) {
+    const roster=[
+      blue('actor','cavalry',4,3,1),blue('ally','archer',4,5,1),
+      red('closing','spear',5,3),red('breach','spear',4,4),
+    ];
+    assert.deepEqual(firstDecision(roster,mirrored),{kind:'guardBow',target:'breach',ally:'ally'});
+    roster[1].type='spear';
+    roster.push(blue('forward','halberd',7,3,3));
+    assert.deepEqual(firstDecision(roster,mirrored),{kind:'guardRear',target:'breach',ally:'ally'});
+  }
+});
+
+test('a blocked formation closes a gap without locking an unreachable target',()=>{
+  const b=createTrialBattle([blue('actor','spear',5,2,3),red('corner','spear',0,0),
+    blue('blockA','spear',1,0,3),blue('blockB','spear',0,1,3)]);
+  const actor=unit(b,'actor');
+  actor.credit=Number.MAX_SAFE_INTEGER;
+  stepTrial(b,postPriorities);
+  assert.equal(actor.target,null);
+  const action=b.events.find(e=>e.actor==='actor');
+  assert.equal(action.kind,'move');
+  assert.ok(!action.decision);
+  assert.ok(actor.x<5);
+});
+
+test('only the winner of a contested step records a movement decision',()=>{
+  const b=createTrialBattle([blue('a','spear',3,3,3),red('b','spear',5,3,3)]);
+  for(const u of b.units) u.credit=Number.MAX_SAFE_INTEGER;
+  stepTrial(b,postPriorities);
+  const actions=b.events.filter(e=>e.decision);
+  assert.equal(actions.length,1);
+  const [e]=actions;
+  assert.deepEqual([e.kind,e.x,e.y,e.decision.kind],['move',4,3,'lane']);
+  assert.notEqual(e.decision.target,e.actor);
+});
+
+test('a post choice made between attacks is reported once, only if the reason still holds',()=>{
+  for(const outcome of ['held','ally lost','intercepted','target lost']) {
+    const b=createTrialBattle([blue('actor','spear',4,3,2),blue('friend','spear',6,3,3),
+      red('occupied','halberd',5,3),red('other','spear',4,4)]);
+    const actor=unit(b,'actor');
+    actor.attackAt=150;
+    stepTrial(b,postPriorities);
+    assert.equal(actor.target,'occupied');
+    assert.equal(b.events.some(e=>e.actor==='actor' && e.decision),false);
+    if(outcome==='ally lost') unit(b,'friend').hp=0;
+    if(outcome==='intercepted') actor.intercepted='other';
+    if(outcome==='target lost') unit(b,'occupied').hp=0;
+    runTo(b,150+ATTACK_MS);
+    const actions=hits(b,'actor');
+    assert.equal(actions[0].target,['held','ally lost'].includes(outcome)?'occupied':'other');
+    assert.equal(actions[0].timeMs,150);
+    if(outcome==='held') {
+      assert.deepEqual(actions[0].decision,{kind:'join',ally:'friend',target:'occupied'});
+      assert.equal(actions.length,2);
+    } else assert.equal(actions[0].decision,undefined);
+    assert.ok(actions.slice(1).every(e=>!e.decision));
+  }
+});

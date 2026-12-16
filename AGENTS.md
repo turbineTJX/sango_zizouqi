@@ -5,6 +5,8 @@
 - 用户允许少量战前指令，避免逐队微操。每种阵法独立覆盖全部布阵格，每格须有前锋、中军、殿后三种职责之一。职责的位置、数量和攻击、初始战意等属性可以分别设置。允许正、零、负修正，无加成也有职责。布阵时每格直显“中军，攻击+10”等信息。原地换阵保留双方站位和配兵。后备入口、职责和加成也可因阵法不同而变。独立原型 scripts/formation-posts.html 按实际出发格或入场格一次结算，演练参数仅为初值。首页试玩、普通模式与历史战役未启用。详见 docs/即时自走战斗玩法方案.md、scripts/audit-formation-posts.mjs 和 tests/trial-formation-posts.test.mjs。
 - 当前仅首页独立试玩用 10000 人、五队预设、2000 人满额。小队按出阵人数折算威力，超额大队增加行进用时。掩护看实际位置，弓兵被贴身或失去掩护会中断瞄准。总量、满额、掩护距离及射程均为试玩初值。战后按真实事件回看，首发队数不同也能对照上次同刻。战斗层小型测试可以使用归一化兵力，玩家入口必须通过 trial-muster.mjs 的真实编队校验。复测 tests/trial-muster.test.mjs、tests/formation-trial.test.mjs、scripts/audit-trial-split.mjs、scripts/audit-trial-tactics.mjs 和 scripts/verify-formation-trial-tactics-ui.mjs。
 
+- 阵法演练的职责试行如下。前锋迎本路，中军先解近战之围，殿后先护弓、无弓则回援后方。只在自由选敌时按实际可达步数判断，保留接战、拦截、齐射锁区和兵种特有行动。绕路与推进距离是试验初值。核对 scripts/audit-post-decisions.mjs 的逐队真实接战、scripts/audit-formation-posts.mjs 的换阵与换边及 scripts/verify-formation-posts-ui.mjs 的战报。
+
 ## 战斗行动与仇恨（2026-12-11 用户确认）
 
 - 四兵种布阵试玩采用即时制。双方按同一时刻的战况自动行动，移动进度、攻击间隔和战法冷却逐队计算。同刻已出手的伤害一起结算，可以同归于尽。地形与移速决定行进用时，保留各兵种的接敌、护卫、绕翼和施法规则。

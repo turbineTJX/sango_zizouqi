@@ -204,15 +204,16 @@ h1 span {
   scrollbar-color:var(--ui-line-soft) transparent;
 }
 #queue { color:var(--ui-bronze); gap:.45em; }
-#posts section+section,#record h2:not(:first-child),#prior,#comparison {
+#posts section+section,#record h2:not(:first-child),#decisions,#prior {
   border-top:1px solid var(--ui-hairline);
   margin-top:var(--space);
   padding-top:var(--space);
 }
-p,dl,#entries,#events { margin-top:.6em; }
+p,dl,#entries,#events,#choices { margin-top:.6em; }
 dl { display:grid; grid-template-columns:auto 1fr; gap:.55em .85em; }
 dt { white-space:nowrap; }
 #prior,#comparison { color:var(--ui-hot-gold); }
+#comparison { margin:0; font-size:clamp(11px,1.2vw,17px); text-align:center; }
 dialog { width:min(36em,96%); max-height:90dvh; padding:1.3em; border-color:var(--ui-gilding); }
 dialog::backdrop { background:var(--ui-backdrop); }
 dialog a { display:block; margin-top:1em; color:var(--ui-gilding); }
@@ -228,7 +229,9 @@ dialog a { display:block; margin-top:1em; color:var(--ui-gilding); }
 }
 #record time { color:var(--ui-gilding); display:inline-block; min-width:5em; }
 #entries b { color:var(--blue); }
-#events { line-height:2; }
+#events,#choices { line-height:2; }
+#choices b { color:var(--tint); }
+#choices div { text-wrap:pretty; }
 
 @media(max-width:1100px),(max-height:715px) {
   #app { --space:8px; }
@@ -260,7 +263,10 @@ dialog a { display:block; margin-top:1em; color:var(--ui-gilding); }
   #forces { font-size:11px; }
   #app #layout { min-height:25px; padding:0; }
   #clock,#running,#outcome { font-size:16px; }
-  #events { line-height:1.55; }
+  #events,#choices { margin-top:2px; line-height:1.4; }
+  #record h2:not(:first-child),#decisions { margin-top:4px; padding-top:4px; }
+  #record time { min-width:4.1em; }
+  #entries { margin-top:0; }
   .combat #map { max-height:calc(100dvh - 120px); }
   #roles { display:none; }
   #posts p,#record p { margin-top:.25em; }
@@ -280,12 +286,17 @@ dialog a { display:block; margin-top:1em; color:var(--ui-gilding); }
   .piece { font-size:5.2cqw; }
   #posts h2 { font-size:12px; }
   .combat .workspace { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
-  .combat .piece { font-size:2.9cqw; }
+  .combat .piece { font-size:2.9cqw; padding-block:0 2px; }
+  .combat .piece::after { height:2px; }
 }
 @media(max-height:355px) {
   #app { --space:3px; }
   #board { gap:1px; }
   .cell strong { font-size:10px; line-height:1; }
+  #app #record h2 { font-size:13px; }
+  #record,#events,#choices { line-height:1.3; }
+  #record p { margin-top:0; }
+  #record h2:not(:first-child),#decisions { margin-top:2px; padding-top:2px; }
   #app .banner .ui-button,#app #start,#app #reset,#app #rules,#formations button { min-height:28px; }
 }
 @media(max-width:620px) {

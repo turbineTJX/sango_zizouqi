@@ -257,11 +257,14 @@ function charge(b,u,v) {
 
 function sameCell(a,b) { return a.x === b.x && a.y === b.y; }
 
-function attackRoute(u,foes,paths,laneFirst,range=TROOPS[u.type].range) {
-  const candidates = foes.map(v => {
+function attackOptions(foes,paths,range) {
+  return foes.map(v => {
     const route = paths.find(p => hexDistance(p,v) <= range);
     return {v,route};
   }).filter(c => c.route);
+}
+function attackRoute(u,foes,paths,laneFirst,range=TROOPS[u.type].range) {
+  const candidates = attackOptions(foes,paths,range);
   candidates.sort((a,c) => (laneFirst ? Math.abs(a.v.y-u.home.y)-Math.abs(c.v.y-u.home.y) : 0) ||
     a.route.steps-c.route.steps || nearest(u,a.v,c.v));
   return candidates[0];
@@ -336,7 +339,19 @@ function chooseAction(b,u,priorities) {
   const forced = near.find(v => v.id === u.intercepted);
   if (!forced) u.intercepted = null;
   const held = near.find(v => v.id === u.target);
-  if (forced || held) return actAgainst(b,u,forced || held,near);
+  const pending=u.pendingDecision;
+  if (pending && (forced || pending.target!==held?.id)) u.pendingDecision=null;
+  if (forced || held) {
+    const action=actAgainst(b,u,forced || held,near);
+    // A target can be acquired between swings. At the first actual attack
+    // check that its original reason still applies, without retargeting.
+    if (action && u.pendingDecision) {
+      const current=priorities?.(b,u,foes)?.select([{v:held,route:{steps:0}}])?.decision;
+      if (current?.kind===pending.kind && current.ally===pending.ally) action.decision=pending;
+      u.pendingDecision=null;
+    }
+    return action;
+  }
   u.target = null;
   if (u.role === 'wing' && !u.breached) {
     const front = foes.filter(v => v.role === 'front');
@@ -352,7 +367,13 @@ function chooseAction(b,u,priorities) {
     ? priorities(b,u,foes) : null;
   if (near.length && u.role !== 'wing') {
     if (u.type === 'halberd') near.sort((a,c) => Math.abs(a.y-u.home.y)-Math.abs(c.y-u.home.y) || nearest(u,a,c));
-    return actAgainst(b,u,near.find(v=>order?.preferred?.includes(v)) ?? near[0],near);
+    const choice=order?.select(near.map(v=>({v,route:{steps:0}})));
+    const action=actAgainst(b,u,choice?.v ?? near[0],near);
+    if(choice?.decision) {
+      if(action) action.decision=choice.decision;
+      else u.pendingDecision=choice.decision;
+    }
+    return action;
   }
   if (!readyToMove && !(u.role === 'wing' && near.length)) return;
   const paths = routes(b,u);
@@ -366,9 +387,20 @@ function chooseAction(b,u,priorities) {
       if (post?.first || (post && !cover.target)) return move(u,post.first);
     }
   }
-  const help = order?.preferred?.length && attackRoute(u,order.preferred,paths,false,range);
-  const action = pursue(b,u,help || attackRoute(u,foes,paths,u.type === 'halberd',range),near);
-  if (!help && action?.to && order?.limit != null && depth(action.to,u.side) > order.limit) return;
+  if(!order) return pursue(b,u,attackRoute(u,foes,paths,u.type === 'halberd',range),near);
+  const choice=order.select(attackOptions(foes,paths,range));
+  // A crowded crossing may have no free attack hex. Close one legal step
+  // without locking an unreachable target, then reassess the actual board.
+  if(!choice) {
+    const rally=order.rally?.length?order.rally:foes;
+    const distance=p=>Math.min(...rally.map(v=>hexDistance(p,v)));
+    const here=distance(u);
+    const next=paths.find(p=>p.steps===1 && (order.limit==null || depth(p,u.side)<=order.limit) && distance(p)<here);
+    return move(u,next);
+  }
+  const action=pursue(b,u,choice,near);
+  if (!choice.decision && action?.to && order.limit != null && depth(action.to,u.side) > order.limit) return;
+  if (action && choice.decision) action.decision=choice.decision;
   return action;
 }
 
@@ -396,7 +428,9 @@ function resolveMoves(b,plans) {
     }
     Object.assign(unit,cell(action.to));
     unit.credit -= stepCost(unit);
-    record(b,'move',unit,cell(unit));
+    const movedTo=cell(unit);
+    if(action.kind==='move' && action.decision) movedTo.decision=action.decision;
+    record(b,'move',unit,movedTo);
     moved.add(unit);
   }
   return moved;
@@ -436,7 +470,7 @@ function pinningAlly(b,unit,target) {
 
 function resolveAttacks(b,plans,moved) {
   const incoming = new Map(), braced = new Set();
-  function queueHit(unit,target,kind,amount) {
+  function queueHit(unit,target,kind,amount,decision) {
     const pin = (kind === 'hit' || kind === 'impact') && pinningAlly(b,unit,target);
     if (pin) amount = Math.round(amount*1.5);
     // Opening strength sets the per-hit amount. Remaining soldiers still cap
@@ -448,7 +482,7 @@ function resolveAttacks(b,plans,moved) {
       : amount*unit.troopScale*trialAttackFactor(unit.troops,unit.troopScale);
     amount = Math.min(Math.max(1,Math.round(power)),unit.hp);
     if (!incoming.has(target)) incoming.set(target,[]);
-    incoming.get(target).push({unit,kind,amount,pin});
+    incoming.get(target).push({unit,kind,amount,pin,decision});
   }
   for (const {unit,action} of plans) {
     if (!action) continue;
@@ -460,7 +494,7 @@ function resolveAttacks(b,plans,moved) {
       continue;
     }
     if (kind === 'charge') {
-      if (moved.has(unit) && !unit.intercepted && adjacent(unit,target)) queueHit(unit,target,'impact',stats.skillDamage);
+      if (moved.has(unit) && !unit.intercepted && adjacent(unit,target)) queueHit(unit,target,'impact',stats.skillDamage,action.decision);
       continue;
     }
     unit.attackAt = b.timeMs+ATTACK_MS;
@@ -468,7 +502,7 @@ function resolveAttacks(b,plans,moved) {
     switch (kind) {
       case 'aim':
         unit.volley = {...at,releaseAt:b.timeMs+VOLLEY_MS};
-        record(b,kind,unit,{...at,target:target.id});
+        record(b,kind,unit,{...at,target:target.id,...(action.decision?{decision:action.decision}:{})});
         break;
       case 'release':
         unit.volley = null;
@@ -480,13 +514,13 @@ function resolveAttacks(b,plans,moved) {
         queueHit(unit,target,kind,stats.skillDamage);
         break;
       case 'sweep':
-        for (const v of action.targets) queueHit(unit,v,kind,stats.skillDamage);
+        for (const v of action.targets) queueHit(unit,v,kind,stats.skillDamage,action.decision?.target===v.id?action.decision:undefined);
         break;
       case 'miss':
         unit.missNext = false;
         record(b,kind,unit,{target:target.id});
         break;
-      case 'hit': queueHit(unit,target,kind,stats.attack); break;
+      case 'hit': queueHit(unit,target,kind,stats.attack,action.decision); break;
     }
   }
   for (const v of braced) v.missNext = true;
@@ -508,6 +542,7 @@ function resolveAttacks(b,plans,moved) {
     for (const h of hits) {
       const details = {target:v.id,amount:h.amount};
       if (h.pin && h.amount) details.flankBy = h.pin.id;
+      if (h.decision && h.amount) details.decision=h.decision;
       record(b,h.kind,h.unit,details);
     }
     v.hp -= loss;

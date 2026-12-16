@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 88,
+  "pending": 91,
   "missing": [],
   "items": [
     {
@@ -333,8 +333,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-16T09:29:40.426Z",
-      "note": "确认该行动仅关联指引文件的内政委任段落改动。四兵种试玩的步骤、截图校验值、布阵和交战入口均未变化。",
+      "reviewedAt": "2026-12-16T09:56:49.479Z",
+      "note": "仅阵法演练启用前锋、中军、殿后选敌与行动记录。首页四兵种试玩未启用阵位逻辑，复核编队、开战与回看，4275 组拆兵及 285 组战术对照与原结果一致，现有操作和实拍仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formationTrial"
@@ -5927,8 +5927,10 @@
     {
       "id": "action-21",
       "name": "派遣侦察",
-      "pending": false,
-      "reasons": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改"
+      ],
       "changes": [],
       "groups": [
         "战略页面与地图选路",
@@ -12974,8 +12976,10 @@
     {
       "id": "action-51",
       "name": "委任使臣",
-      "pending": false,
-      "reasons": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改"
+      ],
       "changes": [],
       "groups": [
         "战略页面与地图选路",
@@ -20417,8 +20421,10 @@
     {
       "id": "action-95",
       "name": "查看旬收获",
-      "pending": false,
-      "reasons": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改"
+      ],
       "changes": [],
       "groups": [
         "战略页面与地图选路",
