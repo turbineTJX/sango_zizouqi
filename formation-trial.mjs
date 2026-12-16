@@ -318,7 +318,7 @@ function movementGain(b,u) {
 
 export const trialMoveSpeed = (b,u) => movementGain(b,u)*1000/stepCost(u);
 
-function chooseAction(b,u) {
+function chooseAction(b,u,priorities) {
   const foes = enemies(b,u);
   if (!foes.length) return;
   const range = trialAttackRange(b,u);
@@ -341,11 +341,16 @@ function chooseAction(b,u) {
   const freeWing = u.role === 'wing' && !u.breached && !u.wingClosed;
   const blockingWing = freeWing && near.find(v => v.y === u.y && depth(v,u.side) > depth(u,u.side));
   if (blockingWing) return actAgainst(b,u,blockingWing,near);
+  // A formation experiment can rank free choices only. It cannot break an
+  // existing engagement, interrupt a volley or override physical interception.
+  const readyToMove = u.credit >= stepCost(u);
+  const order = priorities && (near.length || readyToMove) && u.role !== 'wing' && u.role !== 'guard'
+    ? priorities(b,u,foes) : null;
   if (near.length && u.role !== 'wing') {
     if (u.type === 'halberd') near.sort((a,c) => Math.abs(a.y-u.home.y)-Math.abs(c.y-u.home.y) || nearest(u,a,c));
-    return actAgainst(b,u,near[0],near);
+    return actAgainst(b,u,near.find(v=>order?.preferred?.includes(v)) ?? near[0],near);
   }
-  if (u.credit < stepCost(u) && !(u.role === 'wing' && near.length)) return;
+  if (!readyToMove && !(u.role === 'wing' && near.length)) return;
   const paths = routes(b,u);
   if (u.role === 'guard') return escort(b,u,living(b,u.partner),paths);
   if (u.role === 'wing') return advanceWing(b,u,foes,paths,near);
@@ -357,7 +362,10 @@ function chooseAction(b,u) {
       if (post?.first || (post && !cover.target)) return move(u,post.first);
     }
   }
-  return pursue(b,u,attackRoute(u,foes,paths,u.type === 'halberd',range),near);
+  const help = order?.preferred?.length && attackRoute(u,order.preferred,paths,false,range);
+  const action = pursue(b,u,help || attackRoute(u,foes,paths,u.type === 'halberd',range),near);
+  if (!help && action?.to && order?.limit != null && depth(action.to,u.side) > order.limit) return;
+  return action;
 }
 
 function resolveMoves(b,plans) {
@@ -499,7 +507,7 @@ function resolveAttacks(b,plans,moved) {
   for (const v of incoming.keys()) if (!alive(v)) record(b,'rout',v);
 }
 
-export function stepTrial(b) {
+export function stepTrial(b,priorities) {
   if (b.result !== null) return;
   b.timeMs += SIMULATION_MS;
   const live = b.units.filter(alive);
@@ -508,7 +516,7 @@ export function stepTrial(b) {
   const plans = live.map(unit => {
     const gain = movementGain(b,unit)*SIMULATION_MS;
     const draft = {...unit,credit:Math.min(stepCost(unit)+gain-1,unit.credit+gain)};
-    return {unit,draft,action:chooseAction(b,draft)};
+    return {unit,draft,action:chooseAction(b,draft,priorities)};
   });
   for (const {unit,draft} of plans) Object.assign(unit,draft);
   const moved = resolveMoves(b,plans);

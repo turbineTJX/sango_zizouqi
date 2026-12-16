@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "58c26060015a93a3b5dba113785056acbef2a13ac1b1a5cecb8389d3daf479a7",
+  "revision": "ce2f6bc41a1a9b0aab2b6d940cb97e2a635bd78ed5d19f7c25125a6d8bb268ba",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -783,7 +783,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "formation-behavior.mjs": "9c34fce084dcdc38776abe28fb7bd5274a2b59c44b41afeba17b6677f52dcc9c",
     "formation-trial-view.mjs": "b15dd3ac7ec33c55fdc1dc43723e1e11f81ce7b3509f8bf120a5f0472e29695e",
     "formation-trial.css": "66ca5bbbbed7e5cb5e7d7bd0275f32782efb25d1f6893592e301a1184c53e903",
-    "formation-trial.mjs": "4a1c17d9876f07cb6ac1ef68ba220a997e154fdc645740b99f9b7468bf9782d8",
+    "formation-trial.mjs": "632319649972ae0791fdf149da7cff35af529566254aef5f2c2b4233c1f13ace",
     "game-audio.mjs": "14404f612e8e8b32a50538f815a66845eed493148460399837d6d5c6d18e8036",
     "game-save-validation.mjs": "2d2a03f4e5907d41e3fe0bd1d067e072b29473fc2dfffd43b12607d1de5cd5e8",
     "generated-officers.mjs": "3eba3fcd1ed65be17e589f4a84ae1d881575b11bbd20a277ac5d0f7a36e51082",
