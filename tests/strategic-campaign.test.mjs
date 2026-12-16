@@ -9,6 +9,7 @@ import {beginExecution,advanceCampaignDay,advanceCampaignStep,chooseEncounter,ac
 import {lockDeployment,configureUnitTactics,deployUnit,activeUnits,armyTroops,battleWounded} from '../engine.mjs';
 import {recoverableWounded,configureTactics} from '../tactics.mjs';
 import {visibleStatuses} from '../status-display.mjs';
+import {battleSupplyPenalty,unitAttributes} from '../unit-stats.mjs';
 import {recordOfficerActivities} from '../officer-activity.mjs';
 const resume=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function runTo(s,day,{auto=true,planning=true}={}){
@@ -138,15 +139,25 @@ test('corrupt calendar, route, snapshot, duplicate participants and old saves ar
 
 test('combat desertions are never healable and dissolved officers are not duplicated in saves',()=>{
   const s=prolongedEncounter();
+  let hungry=false;
   const r=activeBattles(s)[0];chooseEncounter(s,r.id,false);s.cities.forEach(c=>c.grain=0);s.armies.forEach(a=>a.supply=0);
   for(let day=0;day<6;day++){if(s.campaign.phase==='planning')beginExecution(s);s.cities.forEach(c=>c.grain=0);s.armies.forEach(a=>a.supply=0);
     advanceCampaignDay(s);resume(s);
     for(const u of r.battle.sides.flatMap(x=>x.units)){
       assert.equal(battleWounded(u),recoverableWounded(u));
       if(u.battleDeserted)assert.equal(battleWounded(u),Math.max(0,Math.floor((u.battleDamage-u.battleDeserted)*.35)-u.healed));
-      if(u.supplyPenalty)assert.ok(visibleStatuses(r.battle,u).some(x=>x.key==='hunger'));
+      if(u.supplyPenalty){
+        hungry=true;
+        assert.ok(!visibleStatuses(r.battle,u).some(x=>x.key==='hunger'));
+        const {breakdown}=unitAttributes(u,r.battle);
+        for(const key of ['attack','martialPower','strategyPower','supportPower']){
+          const penalties=breakdown[key].modifiers.filter(m=>m.label==='缺粮');
+          assert.deepEqual(penalties.map(m=>m.factor),[1-battleSupplyPenalty(u,r.battle)]);
+        }
+      }
     }
   }
+  assert.ok(hungry);
   assert.equal(s.armies.filter(a=>r.armyIds.includes(a.id)).length,0);assert.ok(r.settled);assert.ok(r.report.stats.some(x=>x.escaped>0));
   assert.equal(new Set(s.campaign.idle.map(o=>o.unit.id)).size,s.campaign.idle.length);
 });

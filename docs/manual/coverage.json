@@ -1,9 +1,9 @@
 {
   "date": "2026-11-01",
-  "workflows": 114,
+  "workflows": 113,
   "chapters": 14,
-  "screenshots": 295,
-  "referenceHash": "f76d20b3849b39f0de859235ca326260efb79960abcbe821e8c533ebfc3d6f95",
+  "screenshots": 284,
+  "referenceHash": "8b07d0a710bc4ee154f1990eb741238a184a0e4f31e8efb0d4b327a611912e7a",
   "items": [
     {
       "id": "action-85",
@@ -23,23 +23,6 @@
         "scenarios",
         "observer-faction",
         "observer-map"
-      ]
-    },
-    {
-      "id": "action-113",
-      "name": "四兵种布阵试玩",
-      "screenshots": [
-        "trial-setup",
-        "trial-muster",
-        "trial-screen",
-        "trial-contact",
-        "trial-compare",
-        "trial-riders",
-        "trial-replay",
-        "trial-flank",
-        "trial-strength",
-        "trial-loss",
-        "trial-crossings"
       ]
     },
     {

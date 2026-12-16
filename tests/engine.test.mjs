@@ -169,13 +169,17 @@ test('losing the final friendly city ends the scenario', () => {
 
 test('a ready shaped skill spends its use before damage resolves at the saved aim deadline', () => {
   const {state:s,b,u:a,target:d}=currentBattle('cleave','halberd');
-  for(const u of b.sides.flatMap(s=>s.units))u.statuses.root={until:999};
+  // This pair is already in melee. Let the live engagement keep the target
+  // in the locked area, without injecting a status absent from the save format.
+  const start=[d.x,d.y];
+  assert.equal(hexDistance(a,d),1);
   a.intent=100;a.cooldown=99;a.skillReady.cleave=0;const hp=d.hp;
   stepBattle(b);
   assert.equal(a.skillCasts,1);assert.equal(d.hp,hp);assert.ok(a.tacticAim);
   assert.equal(a.skillReady.cleave,b.tick+TACTICS_BOOK.cleave.cooldown);
   const resume=validateSave(structuredClone(s)),deadline=a.tacticAim.resolveAt;
   while(b.tick<deadline){stepBattle(b);stepBattle(resume.battle);}
+  assert.deepEqual([d.x,d.y],start);
   assert.deepEqual(resume.battle,b);assert.ok(d.hp<hp);
   assert.ok(b.effects.some(e=>e.from===a.id&&e.skill&&e.phase==='impact'));
   assert.ok(b.effects.every(e=>e.phase!=='cast'));

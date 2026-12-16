@@ -26,9 +26,10 @@ test('national battle saves and daily snapshots retain an interrupted charge wit
   const [rider,target]=b.sides.map(side=>side.units[0]);
   // Keep both armies in place until a real charge can span the day boundary.
   const lastStep=CAMPAIGN_TIME.stepsPerDay-1;
-  for(const unit of [rider,target])setStatus(b,unit,'root',lastStep+1);
+  setStatus(b,rider,'stun',lastStep-1);
+  setStatus(b,target,'stun',lastStep+1);
   for(let i=0;i<lastStep-1;i++)advanceCampaignStep(state);
-  delete rider.statuses.root;
+  assert.equal(rider.tacticCasts.rush||0,0);
   Object.assign(rider,{x:4,y:3,intent:100});Object.assign(target,{x:7,y:3});
   for(const key of rider.tactics)rider.skillReady[key]=key==='rush'?0:999;
   advanceCampaignStep(state);

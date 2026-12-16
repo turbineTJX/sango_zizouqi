@@ -117,12 +117,16 @@ const mapping=`
 编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 查找或分类 → 选择宝物 → 修改名称与效果，武器可调整属性增幅 → 保存配置|保存后用于新局；已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页或战役页 → 武将编辑器 → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
-四兵种布阵试玩|trial-setup trial-muster trial-screen trial-contact trial-compare trial-riders trial-replay trial-flank trial-strength trial-loss trial-crossings||青军有 10000 人，可派 1 至 8 队，每队至少 1000 人。2000 人满额，平分后两队各打一半威力。试着平分一队戟兵，把新队放到弓旁，改成枪兵护弓。再把一队近战放到弓兵前方两格内提供掩护。此时弓兵能射三格，目标旁还有敌军时能齐射。没有掩护时只能在两格内普攻，被贴身时只能打身边的敌军。瞄准中失去掩护或被贴身，齐射中断。重试时只换一队的位置，切到“上次同刻”，看谁赶上了这次交锋。
 查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail||内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。有机会时可查看促成人和用途，已使用时显示实际节省的时间或额外进度。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。
 `.trim().split('\n').map(line=>line.split('|'));
 
 export async function loadManualContent(root){
-const entries=new Map(mapping.map(([name,images,steps,note])=>[name,{images:images.split(' '),steps,note}]));
+// Keep action-113 retired so existing bookmarks still open the original workflows.
+let nextId=1;
+const entries=new Map(mapping.map(([name,images,steps,note])=>{
+ if(nextId===113)nextId++;
+ return [name,{id:'action-'+nextId++,images:images.split(' '),steps,note}];
+}));
 assert.equal(entries.size,mapping.length,'Duplicate workflow name');
 const reference=await readFile(resolve(root,'docs/玩家行动交互流程.md'),'utf8');
 const captures=JSON.parse(await readFile(resolve(root,'docs/images/player-actions/captures.json'),'utf8'));
@@ -132,7 +136,7 @@ for(const line of reference.split(/\r?\n/)){
  if(/^\| (行动|选择) \|/.test(line))table=true;
  else if(table&&line.startsWith('| ')&&!line.startsWith('| ---')){
   const [name,sequence]=line.split('|').slice(1).map(s=>s.trim());const m=entries.get(name);assert.ok(m,'Missing screenshots: '+name);
-  category.actions.push({id:'action-'+(mapping.findIndex(row=>row[0]===name)+1),name,steps:(m.steps||sequence).split(/\s*→\s*/).map(s=>s.replace(/`/g,'')),images:m.images,note:m.note||''});entries.delete(name);
+  category.actions.push({id:m.id,name,steps:(m.steps||sequence).split(/\s*→\s*/).map(s=>s.replace(/`/g,'')),images:m.images,note:m.note||''});entries.delete(name);
  }else if(table&&!line.trim())table=false;
 }
 assert.equal(entries.size,0,'Mapping contains workflows not present in reference');

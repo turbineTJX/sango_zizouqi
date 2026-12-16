@@ -35,7 +35,8 @@ for(const recipe of recipes)for(const variant of variants)for(const seed of seed
  if(profile!=='default')own.forEach((u,i)=>{const p=sideCell({x:recipe.layouts[profile][i][0],y:recipe.layouts[profile][i][1]},side);assert.equal(deployBattleUnit(b,u.id,p.x,p.y,side),null);});
  assert.equal(lockDeployment(b),null);validateSave(structuredClone(state));
  const main=b.sides[side].units.find(u=>u.id===mainId),aidId=own[1].id,guardId=own.find(u=>u.type==='spear')?.id,initial=b.sides[side].units.map(u=>({id:u.id,name:u.name,type:u.type,troops:u.initial,x:u.x,y:u.y,tactics:u.tactics,behavior:u.deploymentBehavior}));
- const skill=unitTactics(main).find(s=>s.effect==='famous'&&s.mode==='attack');assert.ok(skill);
+ // Zhou Yu uses the regular intelligence-based archer tactic in the live roster.
+ const skill=unitTactics(main).find(s=>s.id==='wildfire');assert.ok(skill,'周瑜须按本局弓兵配置实际携带火计');
  const m={firstMainCast:null,firstMainImpact:null,firstEffectiveMain:null,firstMainHit:null,rallyBeforeMain:0,rallyToMain:0,mainDamage:0,mainTaken:0,ownRearDamage:0,firstOwnRearHit:null,enemyMainCavalryHits:0,ownRearHits:0,enemyRearHits:0,guardTicks:0,interceptionTicks:0,mainSurvived:false},trace=[];
  let copy=null;
  while(!b.result){
@@ -62,7 +63,7 @@ assert.deepEqual(hashes(),fingerprint);
 const groups=[];
 for(const recipe of recipes)for(const profile of ['default',...Object.keys(recipe.layouts)]){
  const rs=rows.filter(r=>r.case===recipe.key&&r.profile===profile),mean=k=>rs.reduce((n,r)=>n+(r.metrics[k]||0),0)/rs.length;
- groups.push({case:recipe.key,profile,battles:rs.length,mainCastBattles:rs.filter(r=>r.metrics.firstMainCast!==null).length,effectiveMainBattles:rs.filter(r=>r.metrics.firstEffectiveMain!==null).length,rallyBeforeMain:mean('rallyBeforeMain'),ownRearHits:mean('ownRearHits'),ownRearDamage:mean('ownRearDamage'),firstOwnRearHit:rs.filter(r=>r.metrics.firstOwnRearHit!==null).reduce((n,r)=>n+r.metrics.firstOwnRearHit,0)/Math.max(1,rs.filter(r=>r.metrics.firstOwnRearHit!==null).length),enemyRearHits:mean('enemyRearHits'),enemyMainCavalryHits:mean('enemyMainCavalryHits'),mainTaken:mean('mainTaken'),guardTicks:mean('guardTicks'),interceptionTicks:mean('interceptionTicks'),mainDamage:mean('mainDamage'),meanGap:rs.reduce((n,r)=>n+r.gap,0)/rs.length});
+ groups.push({case:recipe.key,profile,battles:rs.length,wins:rs.filter(r=>r.result.winner===r.side).length,mainSurvived:rs.filter(r=>r.metrics.mainSurvived).length,mainCastBattles:rs.filter(r=>r.metrics.firstMainCast!==null).length,effectiveMainBattles:rs.filter(r=>r.metrics.firstEffectiveMain!==null).length,rallyBeforeMain:mean('rallyBeforeMain'),ownRearHits:mean('ownRearHits'),ownRearDamage:mean('ownRearDamage'),firstOwnRearHit:rs.filter(r=>r.metrics.firstOwnRearHit!==null).reduce((n,r)=>n+r.metrics.firstOwnRearHit,0)/Math.max(1,rs.filter(r=>r.metrics.firstOwnRearHit!==null).length),enemyRearHits:mean('enemyRearHits'),enemyMainCavalryHits:mean('enemyMainCavalryHits'),mainTaken:mean('mainTaken'),guardTicks:mean('guardTicks'),interceptionTicks:mean('interceptionTicks'),mainDamage:mean('mainDamage'),meanGap:rs.reduce((n,r)=>n+r.gap,0)/rs.length});
 }
 const summary={rulesVersion:RULES_VERSION,phase,battles:rows.length,seeds,variants,groups,scope:'Three six-unit mixed enemy rosters, same paired roster, troop types, training budget, 18000 troops, fixed commands and source snapshot; only legal precombat positions vary. Two starts exchanged through sideCell. No injected intent, statuses or forced outcomes. Guard and aid replacements included in validation. Local evidence, not a universal win-rate conclusion.'};
 writeFileSync(join(out,'summary.json'),JSON.stringify(summary,null,2));console.log(JSON.stringify({complete:true,...summary}));

@@ -33,7 +33,6 @@ export function modeLobby() {
       <nav class="mode-selection main-menu" aria-label="游戏主菜单">
         <button class="button secondary" data-action="strategy">普通模式</button>
         <button class="button secondary" data-action="campaign-lobby">战役模式</button>
-        <button class="button secondary" data-action="formation-trial">四兵种布阵试玩</button>
         <button class="button secondary" data-action="officer-editor">武将编辑</button>
         <button class="button secondary" data-action="scenario-editor">剧本编辑</button>
         <button class="button secondary" data-action="treasure-editor">宝物编辑</button>

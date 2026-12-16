@@ -25,22 +25,6 @@
   ],
   "groups": [
     {
-      "name": "四兵种布阵试玩",
-      "sources": [
-        "formation-trial.mjs",
-        "trial-muster.mjs",
-        "formation-trial-view.mjs",
-        "formation-trial.css",
-        "hex-grid.mjs",
-        "campaign-lobby.mjs",
-        "data/design/battle-maps.mjs",
-        "data/design/battle-terrain.mjs"
-      ],
-      "actions": [
-        "四兵种布阵试玩"
-      ]
-    },
-    {
       "name": "电脑版图文手册",
       "sources": [
         "packaging/desktop.mjs",

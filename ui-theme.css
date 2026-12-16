@@ -537,9 +537,6 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
  background:linear-gradient(90deg,transparent 5%,var(--ui-gilding) 19%,transparent 25% 75%,var(--ui-gilding) 81%,transparent 95%)
 }
 #app .mode-lobby .main-menu>.button:focus-visible{outline-color:var(--ui-cinnabar)}
-@media(orientation:portrait),(max-width:890px){
- #app .mode-lobby .main-menu>[data-action=formation-trial]{font-size:clamp(14px,calc(var(--signature)*.088),20px);letter-spacing:.11em;padding-left:.11em}
-}
 @media(max-height:530px) and (orientation:landscape){
  #app .mode-lobby .main-menu>.button{font-size:clamp(14px,calc(var(--signature)*.048),17px);letter-spacing:.12em}
 }

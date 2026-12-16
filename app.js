@@ -164,7 +164,6 @@ import { HEX_GRID, HEX_ASPECT, hexCenter, hexCellStyle } from './hex-grid.mjs';
 import { CommandCue } from './command-cue.mjs';
 import {generateBattle} from './battle-generator.mjs';
 import {mountLobbyPage,campaignLobby,modeLobby} from './campaign-lobby.mjs';
-import {createFormationTrialView} from './formation-trial-view.mjs';
 import {defaultCustomBattle,validateCustomBattle,customRoles,customParticipants,customBattleTotals,customTroopBudget,customReserveTroops,swapCustomBattle,customBattleMarkup} from './custom-battle.mjs';
 import {waveSummary,terrainAt,unitTerrain,BATTLE_TERRAINS,TERRAIN_NAMES,TERRAIN_HELP} from './battlefield.mjs';
 import {armyCommanders,officerStratagems,armyStratagems,battleStratagems,commandUnavailableReason,COMMAND_RESOURCE,battleWounded,attackRange,unitTactics,hasStatus,STRATAGEMS,isDeploying,isBattleCouncil,isReinforcementCouncil,openReinforcementCouncil,confirmReinforcementCouncil,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleTerrain,lockDeployment,commandIntellect} from './engine.mjs';
@@ -328,7 +327,6 @@ const pageGuides=createPageGuideView({root:document.getElementById('page-guide-r
  onStorageError(){toast('指引设置仅本次有效');}
 });
 ui.mode = location.hash==='#strategy'||(location.hash==='#historical-battle'&&state.testScenario) ? 'map' : 'lobby';
-if(location.hash==='#formation-trial')ui.lobbyPage='formation-trial';
 
 ui.customBattle = structuredClone(state.testScenario?.customBattle??defaultCustomBattle());
 
@@ -364,8 +362,7 @@ let toastTimer, modalOpener;
 let battleFx = null;
 let battleArt = null;
 const sceneLoading=new SceneLoading();
-const formationTrial=createFormationTrialView(()=>pageGuides.isOpen||!!ui.modal,()=>battlefieldArt('plain'));
-const lobbyEditors={maps:mapEditor,officers:officerEditor,'scenario-editor':scenarioEditor,'treasure-editor':treasureEditor,'formation-trial':formationTrial};
+const lobbyEditors={maps:mapEditor,officers:officerEditor,'scenario-editor':scenarioEditor,'treasure-editor':treasureEditor};
 let unmountPage,renderedScene=null;
 const commandCue = new CommandCue();
 function toast(text,cue='notify') {
@@ -462,7 +459,7 @@ async function showLobby(page = 'modes',nationalStep='scenario') {
   ui.lobbyPage=page;
   if(page==='national')ui.nationalDraft={...ui.nationalDraft,step:nationalStep};
   ui.modal=null;ui.mode='lobby';ui.battlePanel=null;ui.observedBattleId=null;
-  history.replaceState(null,'',location.pathname+location.search+(page==='formation-trial'?'#formation-trial':''));render();window.scrollTo(0,0);
+  history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0);
 }
 async function continueAutomaticGame(button,key){
  const request=++lobbyNavigation;
@@ -1757,7 +1754,6 @@ async function act(action, el) {
     return;
   }
   if(action==='campaign-lobby')return showLobby('custom');
-  if(action==='formation-trial'){formationTrial.reset();return showLobby('formation-trial');}
   if(action==='strategy'){ui.nationalDraft??={step:'scenario'};return showLobby('national');}
   if(action==='scenario-editor'){ui.scenarioEditorReturn=ui.lobbyPage||'modes';return showLobby('scenario-editor');}
   if(action==='select-national-scenario'){if(!nationalScenario(el.dataset.scenario))return;const old=ui.nationalDraft;ui.nationalDraft={step:'faction',scenarioId:el.dataset.scenario,faction:old?.scenarioId===el.dataset.scenario?old.faction:null,allAI:!!old?.allAI};render();window.scrollTo(0,0);return;}
