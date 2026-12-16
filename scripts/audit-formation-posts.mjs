@@ -1,63 +1,73 @@
 // node scripts/audit-formation-posts.mjs [--json | --replay opponent field strength budget count]
+// Each comparison reuses an immutable roster. All forms use the same initial
+// coordinates. A separate ablation keeps entry preferences but removes both
+// the roles and the signed attack and starting intent modifiers.
 import assert from 'node:assert/strict';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {HEX_GRID,sideCell} from '../hex-grid.mjs';
-import {TRIAL_FIELDS,TRIAL_LAYOUTS,TRIAL_STRENGTHS,stepTrial,trialGround} from '../formation-trial.mjs';
-import {createMusterBattle} from '../trial-muster.mjs';
-import {formations,weights,musterPosts,preparePosts,postPriorities} from './trial-formation-posts.mjs';
+import {TRIAL_FIELDS,TRIAL_LAYOUTS,TRIAL_STRENGTHS,trialGround} from '../formation-trial.mjs';
+import {formations,weights,musterPosts,createPostBattle,stepPostBattle} from './trial-formation-posts.mjs';
 
 const shapes=Object.keys(formations);
-const rules=['place','posts'];
-const fill=['normal','swap'];
-function fight(roster,field,rule,rotate,frames) {
-  const team=rotate?roster.map(u=>({...u,side:1-u.side,...sideCell(u,1)})):roster;
-  const b=createMusterBattle(team,field,rotate);
-  const ai=rule==='posts';
-  if(ai) preparePosts(b);
+const rules=['plain','posts','bonus','full'];
+const queues={5:[],6:['0-5'],8:['0-7','0-6']};
+function fight(roster,reserveIds,field,formation,mode,rotated,frames) {
+  const b=createPostBattle({roster,formation,field,mode,rotated,reserveIds});
+  const local=p=>sideCell(p,b.player);
+  const active=roster.filter(u=>!reserveIds.includes(u.id));
+  assert.deepEqual(b.units.map(u=>[u.id,u.type,u.hp,local(u)]),active.map(u=>[u.id,u.type,u.troops,sideCell(u,0)]));
+  assert.deepEqual(b.reserve.map(u=>u.id),reserveIds);
   function snapshot(){
     if(!frames) return;
-    const units=b.units.map(u=>[u.x,u.y,u.hp]);
+    const units=roster.map(v=>{
+      const u=b.units.find(e=>e.id===v.id);
+      return u?[u.x,u.y,u.hp]:[-1,-1,v.troops];
+    });
     const last=frames.at(-1)?.[1];
-    if(!last || b.result!==null || units.some((v,i)=>v.some((n,k)=>n!==last[i][k]))) frames.push([b.timeMs,units]);
+    if(!last||b.result!==null||units.some((v,i)=>v.some((n,k)=>n!==last[i][k]))) frames.push([b.timeMs,units]);
   }
   snapshot();
   while(b.result===null) {
-    stepTrial(b,ai?postPriorities:undefined);
+    stepPostBattle(b);
     snapshot();
   }
-  const hp=b.units.map(u=>u.hp);
-  const margin=hp.reduce((total,n,i)=>total+(roster[i].side?-n:n),0);
+  const hp=roster.map(v=>b.units.find(u=>u.id===v.id)?.hp??v.troops);
   const attacks=b.events.filter(e=>e.amount>0);
+  for(const [i,u] of roster.entries()) {
+    assert.equal(hp[i]+attacks.reduce((n,e)=>n+(e.target===u.id?e.amount:0),0),u.troops);
+  }
+  const margin=hp.reduce((total,n,i)=>total+(roster[i].side?-n:n),0);
   const ride=attacks.find(e=>e.actor==='0-4');
-  const bows=roster.filter(u=>!u.side&&u.type==='archer').map(u=>u.id);
-  const shots=new Set(attacks.filter(e=>bows.includes(e.actor)).map(e=>e.actor+'/'+e.timeMs));
-  return {margin,hp,time:b.timeMs,first:ride?.timeMs??null,target:ride?.target??null,
-    shots:shots.size,bowHit:attacks.find(e=>bows.includes(e.target))?.timeMs??null,
+  const entries=b.events.filter(e=>e.kind==='entry').map(e=>({...e,...local(e)}));
+  assert.deepEqual([...entries.map(e=>e.actor),...b.reserve.map(u=>u.id)],reserveIds);
+  return {margin,hp,time:b.timeMs,first:ride?.timeMs??null,target:ride?.target??null,entries,
     timeout:b.result==='draw'&&hp.some(Boolean)};
 }
 
 function sample({count,budget},example) {
-  const rows=[];
+  const rows=[],reserveIds=queues[count];
   for(const [opponent,layouts] of Object.entries(TRIAL_LAYOUTS)) for(const layout of Object.keys(layouts))
     for(const field of Object.keys(TRIAL_FIELDS)) for(const strength of Object.keys(TRIAL_STRENGTHS)) {
       if(example && (field!==example.field || opponent!==example.opponent || strength!==example.strength)) continue;
       const group={opponent,layout,field,strength,count,budget};
-      let reference;
-      for(const assignment of fill) for(const formation of shapes) {
-        const roster=musterPosts({...group,formation,swap:assignment==='swap'});
-        const fixed=roster.map(({id,side,type,troops,x,y})=>[id,type,troops,...(side?[x,y]:[])]);
-        reference??=fixed;
-        assert.deepEqual(fixed,reference);
-        const row={...group,assignment,formation};
+      const roster=musterPosts(group);
+      roster.forEach(Object.freeze);
+      Object.freeze(roster);
+      const samples=[];
+      for(const formation of shapes) {
+        const row={...group,formation};
         for(const rule of rules) {
           const frames=example?[]:null;
-          const result=fight(roster,field,rule,false,frames);
-          assert.deepEqual(fight(roster,field,rule,true),result,JSON.stringify(row));
+          const result=fight(roster,reserveIds,field,formation,rule,false,frames);
+          assert.deepEqual(fight(roster,reserveIds,field,formation,rule,true),result,JSON.stringify([group,formation,rule]));
           row[rule]=result;
-          if(example) Object.assign(row[rule],{frames,roster});
+          if(example) row[rule].frames=frames;
         }
-        rows.push(row);
+        if(!reserveIds.length && samples.length) assert.deepEqual(row.plain,samples[0].plain);
+        if(example) Object.assign(row,{roster,reserveIds});
+        samples.push(row);
       }
+      rows.push(...samples);
     }
   return rows;
 }
@@ -65,7 +75,7 @@ function sample({count,budget},example) {
 // methods see the player's roster. Only the second sees enemy deployment.
 function transfer(rows,key) {
   const by=(list,field)=>Object.values(Object.groupBy(list,field));
-  const plan=r=>r.assignment+'-'+r.formation;
+  const plan=r=>r.formation;
   const best=list=>by(list,plan).map(group=>({
     choice:plan(group[0]),wins:group.filter(r=>r[key].margin>0).length,
     margin:group.reduce((n,r)=>n+r[key].margin,0),
@@ -86,39 +96,33 @@ function transfer(rows,key) {
   return {rule:key,fixed,read,gains,losses};
 }
 function summarize(rows) {
-  const count=fn=>rows.filter(fn).length;
-  const wins=(r,k)=>r[k].margin>0;
-  const unique=(r,i,k)=>wins(r,k)&&shapes.every((s,j)=>s===r.formation||!wins(rows[i-i%shapes.length+j],k));
-  const byFormation=shapes.map(s=>{
-    const group=rows.filter(r=>r.formation===s);
-    const n=fn=>group.filter(fn).length;
-    return {formation:s,n:group.length,place:n(r=>wins(r,'place')),posts:n(r=>wins(r,'posts')),
-      onlyPlace:count((r,i)=>r.formation===s&&unique(r,i,'place')),
-      onlyPosts:count((r,i)=>r.formation===s&&unique(r,i,'posts')),
-      gain:n(r=>wins(r,'posts')&&!wins(r,'place')),loss:n(r=>!wins(r,'posts')&&wins(r,'place')),
-      differentTarget:n(r=>r.posts.target!==r.place.target),
-      timeout:n(r=>r.place.timeout||r.posts.timeout)};
-  });
   const groups=[];
-  for(let i=0;i<rows.length;i+=shapes.length*fill.length) groups.push(rows.slice(i,i+shapes.length*fill.length));
-  const result=rules.map(k=>{
-    const some=(g,assignment)=>g.some(r=>r.assignment===assignment&&wins(r,k));
-    return {rule:k,scenarios:groups.length,
-      normal:groups.filter(g=>some(g,'normal')).length,
-      swapOnly:groups.filter(g=>!some(g,'normal')&&some(g,'swap')).length,
-      noWin:groups.filter(g=>!g.some(r=>wins(r,k))).length,
-      swapGains:count((r,i)=>r.assignment==='normal'&&!wins(r,k)&&wins(rows[i+shapes.length],k)),
-      swapLosses:count((r,i)=>r.assignment==='normal'&&wins(r,k)&&!wins(rows[i+shapes.length],k))};
+  for(let i=0;i<rows.length;i+=shapes.length) groups.push(rows.slice(i,i+shapes.length));
+  const wins=(r,k)=>r[k].margin>0;
+  const byFormation=shapes.map((formation,i)=>{
+    const n=fn=>groups.filter(g=>fn(g[i],g)).length;
+    return {formation,n:groups.length,...Object.fromEntries(rules.map(k=>[k,n(r=>wins(r,k))])),
+      unique:n((r,g)=>wins(r,'full')&&g.every(t=>r===t||!wins(t,'full'))),
+      plus:n(r=>wins(r,'full')&&!wins(r,'posts')),minus:n(r=>!wins(r,'full')&&wins(r,'posts')),
+      timeout:n(r=>rules.some(k=>r[k].timeout))};
   });
-  return {byFormation,result,transfer:rules.map(k=>transfer(rows,k))};
+  const byRoster=Object.keys(queues).map(Number).map(count=>{
+    const subset=groups.filter(g=>g[0].count===count);
+    const n=fn=>subset.filter(fn).length;
+    return {count,n:subset.length,...Object.fromEntries(rules.map(k=>[k,
+      n(g=>g.some(r=>wins(r,k))&&g.some(r=>!wins(r,k)))])),
+      allWin:n(g=>g.every(r=>wins(r,'full'))),noneWin:n(g=>!g.some(r=>wins(r,'full'))),
+      entered:subset.flat().filter(r=>r.full.entries.length).length};
+  });
+  return {byFormation,byRoster,transfer:rules.map(k=>transfer(rows,k))};
 }
 if(!isMainThread) parentPort.postMessage(sample(workerData));
 else if(process.argv[2]==='--replay') {
-  const [opponent='riders',field='open',strength='even',budget='even',size='5']=process.argv.slice(3);
+  const [opponent='riders',field='open',strength='even',budget='even',size='8']=process.argv.slice(3);
   const rows=sample({count:Number(size),budget},{opponent,field,strength});
   assert.ok(rows.length);
   const terrain=Array.from({length:HEX_GRID.rows},(_,y)=>Array.from({length:HEX_GRID.cols},(_,x)=>trialGround(field,x,y)));
-  console.log(JSON.stringify({terrain,rows}));
+  console.log(JSON.stringify({formations,terrain,rows}));
 } else {
   const tasks=[5,6,8].flatMap(count=>Object.keys(weights).map(budget=>({count,budget})));
   const rows=(await Promise.all(tasks.map(job=>new Promise((resolve,reject)=>{
@@ -129,5 +133,5 @@ else if(process.argv[2]==='--replay') {
   })))).flat();
   const summary=summarize(rows);
   if(process.argv.includes('--json')) console.log(JSON.stringify({summary,rows}));
-  else {console.table(summary.byFormation);console.table(summary.result);console.table(summary.transfer);}
+  else {console.table(summary.byFormation);console.table(summary.byRoster);console.table(summary.transfer);}
 }

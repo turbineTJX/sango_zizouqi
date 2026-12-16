@@ -231,10 +231,14 @@ function move(u,to) {
   if (to && u.credit >= stepCost(u)) return {kind:'move',to};
 }
 
+function skillReady(b,u) {
+  return b.timeMs >= u.ready && (!b.postStats || u.intent >= b.postStats.threshold);
+}
+
 function actAgainst(b,u,v,near) {
   u.target = v.id;
   if (b.timeMs < u.attackAt) return;
-  if (b.timeMs >= u.ready) {
+  if (skillReady(b,u)) {
     if (u.type === 'spear' && u.intercepted === v.id) return {kind:'brace',target:v};
     if (u.type === 'halberd' && near.length >= 2) return {kind:'sweep',targets:near};
     if (u.type === 'archer' && trialAttackRange(b,u)===TROOPS.archer.range &&
@@ -244,7 +248,7 @@ function actAgainst(b,u,v,near) {
 }
 
 function charge(b,u,v) {
-  if (u.type !== 'cavalry' || b.timeMs < u.ready || b.timeMs < u.attackAt || u.credit < stepCost(u) || hexDistance(u,v) !== 2) return;
+  if (u.type !== 'cavalry' || !skillReady(b,u) || b.timeMs < u.attackAt || u.credit < stepCost(u) || hexDistance(u,v) !== 2) return;
   const middle = hexNeighbors(u).map(([x,y]) => ({x,y})).find(p => sameCell(hexBeyond(u,p),v));
   if (!middle || !canEnterTrialCell(b.field,middle.x,middle.y,b.rotated) ||
       b.units.some(e => alive(e) && sameCell(e,middle))) return;
@@ -280,7 +284,7 @@ function pursue(b,u,best,near) {
 }
 
 function escort(b,u,bow,paths) {
-  const now = toAxial(bow), start = toAxial(bow.home), post = toAxial(u.home);
+  const now = toAxial(bow), start = toAxial(u.escortOrigin ?? bow.home), post = toAxial(u.home);
   const desired = fromAxial({q:now.q+post.q-start.q,r:now.r+post.r-start.r});
   const best = paths.filter(p => adjacent(p,bow)).sort((a,c) => hexDistance(a,desired)-hexDistance(c,desired) ||
     a.steps-c.steps)[0] || paths.sort((a,c) => hexDistance(a,bow)-hexDistance(c,bow) || a.steps-c.steps)[0];
@@ -437,7 +441,11 @@ function resolveAttacks(b,plans,moved) {
     if (pin) amount = Math.round(amount*1.5);
     // Opening strength sets the per-hit amount. Remaining soldiers still cap
     // each hit, using the common pre-loss snapshot for simultaneous attacks.
-    const power=amount*unit.troopScale*trialAttackFactor(unit.troops,unit.troopScale);
+    // In the attribute trial combine the attack and deployment fractions
+    // before rounding, so a half point cannot fall just below the boundary.
+    const power=b.postStats
+      ? amount*Math.min(unit.troops,TRIAL_MARCH_BASE*unit.troopScale)*(kind==='hit'?100+unit.attack:100)/(100*TRIAL_MARCH_BASE)
+      : amount*unit.troopScale*trialAttackFactor(unit.troops,unit.troopScale);
     amount = Math.min(Math.max(1,Math.round(power)),unit.hp);
     if (!incoming.has(target)) incoming.set(target,[]);
     incoming.get(target).push({unit,kind,amount,pin});
@@ -504,10 +512,18 @@ function resolveAttacks(b,plans,moved) {
     }
     v.hp -= loss;
   }
+  if (b.postStats) {
+    const {cap,gain}=b.postStats;
+    const earn=u=>{ if(alive(u)) u.intent=Math.min(cap,u.intent+gain); };
+    for (const [target,hits] of incoming) for (const h of hits) if(h.amount>0) {
+      earn(target);
+      if(h.kind==='hit') earn(h.unit);
+    }
+  }
   for (const v of incoming.keys()) if (!alive(v)) record(b,'rout',v);
 }
 
-export function stepTrial(b,priorities) {
+export function stepTrial(b,priorities,reinforce) {
   if (b.result !== null) return;
   b.timeMs += SIMULATION_MS;
   const live = b.units.filter(alive);
@@ -522,6 +538,9 @@ export function stepTrial(b,priorities) {
   const moved = resolveMoves(b,plans);
   if (moved.size) interceptArrivals(b,moved);
   resolveAttacks(b,plans,moved);
+  // Experiment-only replacement happens after simultaneous losses. Arrivals
+  // can prevent defeat but cannot act in the tick that admitted them.
+  if (reinforce) reinforce(b);
   const remaining = [0,1].map(side => b.units.some(u => u.side === side && alive(u)));
   if (!remaining[0] && !remaining[1]) b.result = 'draw';
   else if (!remaining[0] || !remaining[1]) b.result = remaining[0] ? 0 : 1;

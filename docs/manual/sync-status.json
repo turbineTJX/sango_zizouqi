@@ -333,8 +333,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-16T08:40:34.326Z",
-      "note": "核对独立四兵种试玩的步骤及画面来源。其配兵、开战和回看未使用内政选人或普通模式的军略命中显示。",
+      "reviewedAt": "2026-12-16T08:49:12.047Z",
+      "note": "阵法格、战意与后备单列为阵法演练。首页试玩沿用自由编阵，未开启对应结算。已复核编队和回看界面，4275 组原对局不变，原操作与实拍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formationTrial"
