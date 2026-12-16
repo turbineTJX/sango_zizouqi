@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import {openTrialAudit} from './audit-trial-tactics.mjs';
 
-const {engine,engineSha256,json,measure,strength,redLabel,redAllocations} = await openTrialAudit();
+const {engine,engineSha256,json,measure,strength,redLabel,redAllocations,scale} = await openTrialAudit();
 const {TRIAL_FIELDS,TRIAL_OPPONENTS,TRIAL_LAYOUTS,TROOPS} = engine;
 const fields = Object.keys(TRIAL_FIELDS);
 const layouts = Object.keys(TRIAL_OPPONENTS).flatMap(opponent =>
   Object.keys(TRIAL_LAYOUTS[opponent]).map(layout => ({opponent,layout})));
-const even = [100,100,100,100,100];
-const bowAllocation = [145,70,70,70,145];
+const even = Array(5).fill(100*scale);
+const bowAllocation = [145,70,70,70,145].map(n=>n*scale);
 const plans = [];
 for (const allocation of [even,bowAllocation]) {
   for (const [name,x,y] of [['下翼',3,6],['压中',3,4],['接应',1,5]]) {
@@ -17,7 +17,7 @@ for (const allocation of [even,bowAllocation]) {
 }
 // The second halberd occupies (3,4). Keep both line deployments unchanged.
 plans.push({name:'双戟均分',army:'line',allocation:even},
-  {name:'双戟调兵',army:'line',allocation:[120,80,120,80,100]});
+  {name:'双戟调兵',army:'line',allocation:[120,80,120,80,100].map(n=>n*scale)});
 
 function turningPoints({events,roster}) {
   const units = new Map(roster.map(u => [u.id,u]));

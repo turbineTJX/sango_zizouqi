@@ -4,7 +4,7 @@ const action=name=>`[data-action="${name}"]`;
 const actions=(...names)=>names.map(action);
 const together=(...groups)=>({groups});
 export const PAGE_GUIDE_TARGETS={
- 'formation-trial':['.trial-board','[data-trial="play"]','[data-trial="retry"]'],
+ 'formation-trial':['[data-trial="numbers"]','.trial-board',['[data-trial-allocation]','.trial-unit'],['[data-trial="retry"]','[data-trial="play"]']],
  officers:['.officer-editor-library','.officer-editor-form','.officer-editor-footer'],
  'treasure-editor':['.treasure-editor-library','.treasure-editor-form','.treasure-editor-toolbar'],
  maps:['.map-editor-library',['.map-ground-palette','.map-editor-board'],['[data-map-editor-action="apply"]','[data-map-editor-action="save"]']],

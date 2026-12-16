@@ -15,7 +15,10 @@ export const trialMarchFactor = troops =>
   1 + Math.max(0,troops-TRIAL_MARCH_BASE)*TRIAL_MARCH_DELAY/TRIAL_MARCH_BASE;
 // Keep terrain credit integral. A larger formation needs more credit for a
 // whole step, including the middle hex of a charge. Losses don't resize it.
-const stepCost = u => Math.round(STEP_COST*trialMarchFactor(u.troops));
+const stepCost = u => Math.round(STEP_COST*trialMarchFactor(u.troops/(u.troopScale ?? 1)));
+// Splitting a standard company distributes its striking strength between
+// the new units. A deeper formation adds endurance without extra front rank.
+export const trialAttackFactor = (troops,scale=1) => Math.min(1,troops/(TRIAL_MARCH_BASE*scale));
 export const TROOPS = {
   halberd: {label:'戟', skill:'横扫', speed:50, range:1, attack:11, skillDamage:16},
   spear: {label:'枪', skill:'拒马', speed:50, range:1, attack:10, skillDamage:28},
@@ -151,20 +154,38 @@ export function deployTrialUnit(roster,id,x,y,field = 'open') {
 }
 
 export const isGuardPost = (p,bow,side) => adjacent(p,bow) && depth(p,side) <= depth(bow,side);
+export const trialWingPost = p => p.y<=1 || p.y>=HEX_GRID.rows-2;
 
-export function createTrialBattle(roster = trialDeployment(), field = 'open', rotated = false) {
+// A screen is local and follows actual contact, not the opening lineup.
+// Only one unit is needed for the display, but any surviving screen suffices.
+export function trialScreen(b,bow) {
+  if (bow.type!=='archer' || !alive(bow)) return;
+  return friends(b,bow).filter(u=>u.type!=='archer' && depth(u,bow.side)>depth(bow,bow.side) &&
+    hexDistance(u,bow)<=2).sort((a,c)=>nearest(bow,a,c))[0];
+}
+
+export function trialAttackRange(b,u) {
+  if (u.type!=='archer') return TROOPS[u.type].range;
+  if (enemies(b,u).some(v=>adjacent(u,v))) return 1;
+  return trialScreen(b,u)?TROOPS.archer.range:2;
+}
+
+// The small action fixtures use one soldier per point. The playable muster
+// converts each point to real troops without changing movement or attack clocks.
+export function createTrialBattle(roster = trialDeployment(), field = 'open', rotated = false, troopScale = 1) {
   if (!Object.hasOwn(TRIAL_FIELDS,field)) throw new RangeError('未知的试玩地形');
+  if (!Number.isSafeInteger(troopScale) || troopScale<1) throw new RangeError('兵力单位无效');
   const units = roster.map(v => {
     if (!canEnterTrialCell(field,v.x,v.y,rotated)) throw new RangeError('部队所在格无法通行');
     const troops = v.troops === undefined ? INITIAL_DETACHMENT : v.troops;
     if (!Number.isSafeInteger(troops) || troops < 1) throw new RangeError('每支出战部队至少需要一名士兵');
-    return {...v, troops, hp:troops, credit:0, ready:0, attackAt:0, target:null,
+    return {...v, troops, troopScale, hp:troops, credit:0, ready:0, attackAt:0, target:null,
       home:cell(v), role:'front', partner:null, intercepted:null, missNext:false, volley:null};
   });
   const b = {units, field, rotated, timeMs:0, remainderMs:0, events:[], result:null};
   for (const u of units) {
     if (u.type === 'archer') u.role = 'archer';
-    if (u.type === 'cavalry' && (u.y <= 1 || u.y >= HEX_GRID.rows-2)) u.role = 'wing';
+    if (u.type === 'cavalry' && trialWingPost(u)) u.role = 'wing';
     if (u.type === 'spear') {
       const bow = friends(b,u).filter(v => v.type === 'archer' && isGuardPost(u,v,u.side))
         .sort((a,b) => nearest(u,a,b))[0];
@@ -216,7 +237,8 @@ function actAgainst(b,u,v,near) {
   if (b.timeMs >= u.ready) {
     if (u.type === 'spear' && u.intercepted === v.id) return {kind:'brace',target:v};
     if (u.type === 'halberd' && near.length >= 2) return {kind:'sweep',targets:near};
-    if (u.type === 'archer' && enemies(b,u).some(e => adjacent(v,e))) return {kind:'aim',at:cell(v),target:v};
+    if (u.type === 'archer' && trialAttackRange(b,u)===TROOPS.archer.range &&
+        enemies(b,u).some(e => adjacent(v,e))) return {kind:'aim',at:cell(v),target:v};
   }
   return {kind:u.missNext ? 'miss' : 'hit',target:v};
 }
@@ -231,8 +253,7 @@ function charge(b,u,v) {
 
 function sameCell(a,b) { return a.x === b.x && a.y === b.y; }
 
-function attackRoute(u,foes,paths,laneFirst) {
-  const range = TROOPS[u.type].range;
+function attackRoute(u,foes,paths,laneFirst,range=TROOPS[u.type].range) {
   const candidates = foes.map(v => {
     const route = paths.find(p => hexDistance(p,v) <= range);
     return {v,route};
@@ -247,10 +268,11 @@ function pursue(b,u,best,near) {
   if (!best.route.steps) return actAgainst(b,u,best.v,near);
   const rush = charge(b,u,best.v);
   if (rush) return rush;
-  if (TROOPS[u.type].range === 1 && TROOPS[best.v.type].range === 1 &&
-      b.units.filter(alive).length === 2 && compareSideCells(u,best.v,Number(b.rotated)) > 0) {
-    // In a melee duel, use the same shortest path from both ends. Otherwise
-    // equal approaches around an obstacle can send both pursuers in a circle.
+  if (b.units.filter(alive).length === 2 && hexDistance(u,best.v)>trialAttackRange(b,best.v) &&
+      compareSideCells(u,best.v,Number(b.rotated)) > 0) {
+    // When both survivors are out of range, use the same approach from both
+    // ends. Two unscreened bows on opposite bridges can otherwise swap banks
+    // forever, just like two melee pursuers.
     const approach = routes(b,best.v).find(p => adjacent(p,u));
     if (approach) return move(u,approach);
   }
@@ -297,14 +319,16 @@ function movementGain(b,u) {
 export const trialMoveSpeed = (b,u) => movementGain(b,u)*1000/stepCost(u);
 
 function chooseAction(b,u) {
-  const stats = TROOPS[u.type], foes = enemies(b,u);
+  const foes = enemies(b,u);
   if (!foes.length) return;
+  const range = trialAttackRange(b,u);
   if (u.volley) {
+    if (range<TROOPS.archer.range) return {kind:'interrupt',reason:range===1?'contact':'screen'};
     if (b.timeMs >= u.volley.releaseAt) return {kind:'release',at:cell(u.volley)};
     return;
   }
   if (u.role === 'guard' && !living(b,u.partner)) u.role = 'front';
-  const near = foes.filter(v => hexDistance(u,v) <= stats.range).sort((a,c) => nearest(u,a,c));
+  const near = foes.filter(v => hexDistance(u,v) <= range).sort((a,c) => nearest(u,a,c));
   const forced = near.find(v => v.id === u.intercepted);
   if (!forced) u.intercepted = null;
   const held = near.find(v => v.id === u.target);
@@ -333,7 +357,7 @@ function chooseAction(b,u) {
       if (post?.first || (post && !cover.target)) return move(u,post.first);
     }
   }
-  return pursue(b,u,attackRoute(u,foes,paths,u.type === 'halberd'),near);
+  return pursue(b,u,attackRoute(u,foes,paths,u.type === 'halberd',range),near);
 }
 
 function resolveMoves(b,plans) {
@@ -403,8 +427,10 @@ function resolveAttacks(b,plans,moved) {
   function queueHit(unit,target,kind,amount) {
     const pin = (kind === 'hit' || kind === 'impact') && pinningAlly(b,unit,target);
     if (pin) amount = Math.round(amount*1.5);
-    // One soldier can inflict at most one loss per opponent on this strike.
-    amount = Math.min(amount,unit.hp);
+    // Opening strength sets the per-hit amount. Remaining soldiers still cap
+    // each hit, using the common pre-loss snapshot for simultaneous attacks.
+    const power=amount*unit.troopScale*trialAttackFactor(unit.troops,unit.troopScale);
+    amount = Math.min(Math.max(1,Math.round(power)),unit.hp);
     if (!incoming.has(target)) incoming.set(target,[]);
     incoming.get(target).push({unit,kind,amount,pin});
   }
@@ -412,6 +438,11 @@ function resolveAttacks(b,plans,moved) {
     if (!action) continue;
     const {kind,target,at} = action, stats = TROOPS[unit.type];
     if (kind === 'move') continue;
+    if (kind === 'interrupt') {
+      unit.volley=null;
+      record(b,kind,unit,{reason:action.reason});
+      continue;
+    }
     if (kind === 'charge') {
       if (moved.has(unit) && !unit.intercepted && adjacent(unit,target)) queueHit(unit,target,'impact',stats.skillDamage);
       continue;

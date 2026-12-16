@@ -4,7 +4,8 @@ import {tmpdir} from 'node:os';
 import {join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-import {advanceTrial,createTrialBattle,deployTrialUnit,trialDeployment} from '../formation-trial.mjs';
+import {advanceTrial,deployTrialUnit,trialAttackRange,TRIAL_FIELDS,TRIAL_LAYOUTS} from '../formation-trial.mjs';
+import {createMusterBattle,trialMuster} from '../trial-muster.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=await mkdtemp(join(tmpdir(),'sango-trial-ui-'));
@@ -25,6 +26,8 @@ await page.route('**/*',async route=>{
 const control=id=>page.locator('[data-trial="'+id+'"]');
 const node=id=>page.locator('[data-trial-'+id+']');
 const unit=id=>page.locator('.trial-cell[data-unit="'+id+'"]');
+const cell=(x,y)=>page.locator(`.trial-cell[data-x="${x}"][data-y="${y}"]`);
+const own=page.locator('.trial-piece.own');
 const status=()=>node('status').innerText();
 const click=id=>control(id).click();
 const shot=async name=>{
@@ -46,12 +49,22 @@ async function finish(){
   });
   assert.match(await status(),/军胜|平局/);
 }
-function checkBattle(x,y){
-  const roster=trialDeployment('riders');
+function checkBattle(x,y,timeMs=120000){
+  const roster=trialMuster('riders');
   assert.ok(deployTrialUnit(roster,'0-4',x,y));
-  const b=createTrialBattle(roster);
-  advanceTrial(b,120000);
+  const b=createMusterBattle(roster);
+  advanceTrial(b,timeMs);
   return b;
+}
+// Select a simultaneous rout from this version's engine, not an old casualty total.
+function simultaneousRout(){
+  for(const field of Object.keys(TRIAL_FIELDS)) for(const layout of Object.keys(TRIAL_LAYOUTS.pikes)){
+    const b=createMusterBattle(trialMuster('pikes','riders',layout),field);
+    advanceTrial(b,120000);
+    const losses=b.events.filter(e=>e.kind==='rout');
+    if(losses.length>=2 && losses[0].timeMs===losses[1].timeMs) return {field,layout,b};
+  }
+  assert.fail('No simultaneous first rout found for the mixed cavalry vs spear/halberd replay.');
 }
 async function totals(b){
   for(const [side,id] of ['own','foe'].entries()){
@@ -59,9 +72,198 @@ async function totals(b){
     assert.equal(await node(id).innerText(),soldiers+' 人');
   }
 }
+const unavailable=async el=>assert.ok(await el.isHidden() || await el.isDisabled(),String(el));
+async function checkMuster(count,onField){
+  assert.equal(await own.count(),count);
+  assert.equal(await node('own').innerText(),onField+' 人');
+  assert.equal(await node('foe').innerText(),'10000 人');
+  assert.match(await node('reserve').innerText(),new RegExp('待分\\s*'+(10000-onField)+'\\s*人'));
+}
+async function checkSidebar(el){
+  await el.scrollIntoViewIfNeeded();
+  assert.ok(await el.evaluate(control=>{
+    const panel=control.closest('aside'), rect=control.getBoundingClientRect();
+    if(!panel || panel.scrollWidth>panel.clientWidth+1) return false;
+    const point=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+    return rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight+1 && control.contains(point);
+  }),String(el)+' should remain reachable by touch in the side panel');
+}
+async function checkNumbers(){
+  await page.evaluate(()=>document.fonts.ready);
+  const clipped=await page.locator('.trial-board').evaluate(board=>{
+    const frame=board.getBoundingClientRect();
+    const badges=[...board.querySelectorAll('.trial-piece')];
+    return badges.flatMap((piece,i)=>{
+      const box=piece.getBoundingClientRect(), range=document.createRange();
+      range.selectNodeContents(piece.firstChild);
+      const text=range.getBoundingClientRect();
+      const fits=box.x>=frame.x-1 && box.y>=frame.y-1 && box.right<=frame.right+1 && box.bottom<=frame.bottom+1;
+      const overlaps=badges.slice(i+1).some(other=>{
+        const rect=other.getBoundingClientRect();
+        return rect.x<box.right && rect.right>box.x && rect.y<box.bottom && rect.bottom>box.y;
+      });
+      if(fits && !overlaps && text.left>=box.left && text.right<=box.right) return [];
+      return [{value:piece.textContent,viewport:innerWidth,frame:fits,overlaps,width:box.width,textWidth:text.width}];
+    });
+  });
+  assert.deepEqual(clipped,[],'Troop counts should fit in the board and in their badges');
+}
+async function checkFreeMuster(troops,submit){
+  await page.reload();
+  await node('question').waitFor();
+  const kind=node('kind'), split=control('split'), remove=control('remove'), add=control('add');
+  const setCount=async count=>{await troops.fill(String(count));await submit.click();};
+  await checkMuster(5,10000);
+  await unit('0-2').click();
+  await cell(0,7).click();
+  assert.equal(await node('activity').innerText(),'无掩护');
+  assert.equal(await node('range').innerText(),'2 格');
+  assert.equal(await page.locator('.trial-cell.partner').count(),0);
+  assert.match(await cell(2,3).getAttribute('aria-label'),/前排掩护/);
+  await cell(2,3).click();
+  assert.match(await node('activity').innerText(),/青戟.+掩护/);
+  assert.equal(await node('range').innerText(),'3 格');
+  assert.equal(await page.locator('.trial-cell.partner').count(),1);
+  await shot('archer-screen');
+  await click('default');
+  await unit('1-4').click();
+  assert.equal(await node('troops').innerText(),'2000/2000');
+  for(const el of [kind,split,remove,submit]) await unavailable(el);
+  await unit('0-3').click();
+  await click('advance');
+  assert.match(await node('unit').innerText(),/前列/);
+  await click('guard');
+  assert.match(await node('unit').innerText(),/护卫/);
+  await pause();
+  for(const el of [kind,split,remove,add,submit]) await unavailable(el);
+  await click('retry');
+  await unit('0-1').click();
+  assert.equal(await troops.getAttribute('min'),'1000');
+  assert.equal(await troops.getAttribute('step'),'1');
+  for(const [value,reason] of [['999','rangeUnderflow'],['2001','rangeOverflow']]){
+    await troops.fill(value);
+    assert.ok(await troops.evaluate((el,reason)=>el.validity[reason],reason));
+    await troops.press('Enter');
+    await checkMuster(5,10000);
+    assert.equal(await node('troops').innerText(),'2000/2000');
+  }
+  await setCount(1999);
+  await checkMuster(5,9999);
+  await unavailable(split);
+  await unavailable(add);
+  await unit('0-0').click();
+  await setCount(2001);
+  await split.click();
+  await checkMuster(5,10000);
+  await cell(0,0).click();
+  await checkMuster(6,10000);
+  await unit('0-0').click();
+  assert.equal(await troops.inputValue(),'1001');
+  await cell(0,0).click();
+  assert.equal(await troops.inputValue(),'1000');
+  assert.match(await node('march').innerText(),/出阵威力 50%/);
+  assert.equal(await kind.inputValue(),'halberd');
+  assert.equal(await node('army').locator('option:checked').innerText(),'自定');
+  await unavailable(split);
+  await page.setViewportSize({width:844,height:390});
+  await checkSidebar(kind);
+  await kind.selectOption('archer');
+  await cell(0,0).tap();
+  assert.equal(await kind.inputValue(),'archer');
+  await checkMuster(6,10000);
+  for(const [id,y] of [['0-2',3],['0-3',5]]){
+    await unit(id).tap();
+    await checkSidebar(split);
+    await split.tap();
+    await cell(0,y).tap();
+  }
+  await unit('0-4').tap();
+  await checkMuster(8,10000);
+  assert.equal(await troops.inputValue(),'2000');
+  await unavailable(split);
+  await setCount(1000);
+  await checkMuster(8,9000);
+  await unavailable(add);
+  await shot('eight-landscape');
+  await cell(0,5).tap();
+  await checkSidebar(remove);
+  await remove.tap();
+  assert.equal(await cell(0,5).getAttribute('data-unit'),null);
+  await unit('0-4').tap();
+  await checkMuster(7,8000);
+  await checkSidebar(add);
+  await add.tap();
+  await checkMuster(7,8000);
+  await cell(0,7).tap();
+  await cell(0,7).tap();
+  await checkMuster(8,9000);
+  assert.equal(await troops.inputValue(),'1000');
+  await unavailable(add);
+  await page.setViewportSize({width:1440,height:900});
+  const placed=page.locator('.trial-cell[data-unit^="0-"]');
+  for(const post of await placed.all()){
+    await post.click();
+    await kind.selectOption('cavalry');
+  }
+  const tags=await own.allTextContents();
+  assert.equal(new Set(tags).size,8);
+  assert.ok(tags.every(text=>text.includes('骑') && !text.includes('undefined')));
+  await checkMuster(8,9000);
+  await click('numbers');
+  assert.deepEqual((await own.allTextContents()).map(Number).sort((a,b)=>a-b),[1000,1000,1000,1000,1000,1000,1001,1999]);
+  await click('numbers');
+  await shot('eight-cavalry');
+
+  // Keep a selected unit that is absent from the other recorded army.
+  await finish();
+  await node('moment').selectOption('start');
+  await cell(0,7).click();
+  await click('compare');
+  assert.match(await status(),/上次回看 0 秒/);
+  assert.equal(await own.count(),5);
+  assert.equal(await node('own').innerText(),'10000 人');
+  await click('compare');
+  assert.equal(await own.count(),8);
+  assert.equal(await node('own').innerText(),'9000 人');
+  await click('retry');
+  await checkMuster(8,9000);
+  assert.deepEqual(await own.allTextContents().then(items=>items.sort()),tags.sort());
+  for(let n=8;n>1;n--){
+    await placed.last().click();
+    await remove.click();
+    assert.equal(await own.count(),n-1);
+  }
+  await placed.first().click();
+  await unavailable(remove);
+  await checkMuster(1,Number(await troops.inputValue()));
+  await setCount(10000);
+  await checkMuster(1,10000);
+  await click('numbers');
+  assert.equal(await own.first().innerText(),'10000');
+  for(const viewport of [{width:844,height:390},{width:390,height:844}]){
+    await page.setViewportSize(viewport);
+    await shot('single-'+viewport.width);
+    await checkNumbers();
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await click('numbers');
+  await finish();
+  await node('moment').selectOption('start');
+  await click('compare');
+  assert.equal(await own.count(),8);
+  await placed.last().click();
+  await click('compare');
+  assert.equal(await own.count(),1);
+  assert.equal(await node('own').innerText(),'10000 人');
+  await click('return');
+  assert.match(await status(),/军胜|平局/);
+}
 try {
   await page.goto('http://localhost/index.html#formation-trial');
   await node('question').waitFor();
+  assert.equal(await own.count(),5);
+  assert.equal(await node('own').innerText(),'10000 人');
+  assert.equal(await node('foe').innerText(),'10000 人');
   await shot('opening');
   assert.ok(await page.locator('.trial-cell.post').count());
   await pause();
@@ -97,13 +299,14 @@ try {
     await totals(b);
     return first.length;
   };
-  await verifyFirstLoss(createTrialBattle());
+  await verifyFirstLoss(createMusterBattle());
   await click('next');
   assert.equal(await node('opponent').inputValue(),'bows');
   await finish();
   await click('next');
   assert.equal(await node('opponent').inputValue(),'riders');
   await shot('riders');
+  const interruptions=new Set();
   for(const [i,[x,y]] of [[3,6],[2,2],[3,5]].entries()){
     if(i) await click('retry');
     await control('rider').nth(i).tap();
@@ -115,6 +318,23 @@ try {
     const options=await node('moment').locator('option').allTextContents();
     const intercepts=b.events.filter(e=>e.kind==='intercept'&&e.actor==='0-3');
     assert.equal(options.filter(v=>v.includes('青枪截住')).length,intercepts.length);
+    const interrupted=b.events.filter(e=>e.kind==='interrupt');
+    const menu=options.filter(text=>text.includes('齐射中断'));
+    assert.equal(menu.length,interrupted.length);
+    for(const [index,e] of interrupted.entries()){
+      assert.ok(menu[index].includes(e.reason==='contact'?'被贴身':'失去掩护'));
+      if(interruptions.has(e.reason)) continue;
+      interruptions.add(e.reason);
+      const at=checkBattle(x,y,e.timeMs);
+      const actor=at.units.find(u=>u.id===e.actor);
+      await node('moment').selectOption({label:menu[index]});
+      assert.equal(await node('time').inputValue(),String(e.timeMs));
+      assert.equal(await node('range').innerText(),trialAttackRange(at,actor)+' 格');
+      assert.ok(await page.locator('.trial-cell.contact').count());
+      await shot('interruption-'+e.reason);
+      await click('return');
+      await totals(b);
+    }
     if(i===1){
       await shot('rider-result');
       const e=intercepts.at(-1);
@@ -134,6 +354,7 @@ try {
       await totals(b);
     }
   }
+  assert.deepEqual(interruptions,new Set(['contact','screen']));
   await click('retry');
   await unit('0-4').tap();
   await page.locator('.trial-cell[data-x="3"][data-y="6"]').tap();
@@ -157,18 +378,20 @@ try {
   const troops=page.getByLabel('本队出战人数');
   const submit=page.getByRole('button',{name:'确认配兵'});
   await unit('0-1').click();
-  await troops.fill('50');
+  await troops.fill('1000');
+  assert.match(await node('march').innerText(),/出阵威力 50%/);
   await submit.click();
   await unit('0-4').click();
-  await troops.fill('150');
-  assert.match(await node('march').innerText(),/调兵后移速.*37.5%/);
+  await troops.fill('3000');
+  assert.match(await node('march').innerText(),/调兵后移速.*37\.5%/);
+  assert.doesNotMatch(await node('march').innerText(),/出阵威力 150%/);
   await submit.click();
-  assert.match(await node('march').innerText(),/每格用时增加 37.5%/);
+  assert.match(await node('march').innerText(),/每格用时增加 37\.5%/);
   await shot('march');
-  await troops.fill('100');
+  await troops.fill('2000');
   await submit.click();
   await unit('0-1').click();
-  await troops.fill('100');
+  await troops.fill('2000');
   await submit.click();
   await click('default');
   for (const viewport of [{width:844,height:390},{width:390,height:844}]) {
@@ -186,18 +409,22 @@ try {
   await page.setViewportSize({width:1440,height:900});
   await node('army').selectOption('riders');
   await node('opponent').selectOption('pikes');
+  const simultaneous=simultaneousRout();
+  await node('field').selectOption(simultaneous.field);
+  await node('layout').selectOption(simultaneous.layout);
   await click('default');
   await finish();
-  assert.ok(await verifyFirstLoss(createTrialBattle(trialDeployment('pikes','riders'))) > 1);
+  assert.ok(await verifyFirstLoss(simultaneous.b) > 1);
   await click('retry');
+  await node('field').selectOption('open');
   await node('opponent').selectOption('tutorial');
   await node('army').selectOption('line');
   await click('default');
   await unit('0-0').click();
-  await troops.fill('75');
+  await troops.fill('1500');
   const draft=await node('march').innerText();
   await click('numbers');
-  assert.equal(await troops.inputValue(),'75');
+  assert.equal(await troops.inputValue(),'1500');
   assert.equal(await node('march').innerText(),draft);
   await click('numbers');
   await unit('0-4').click();
@@ -208,20 +435,14 @@ try {
   await node('strength').selectOption('focused');
   assert.equal(await unit('0-4').getAttribute('data-x'),'0');
   assert.equal(await unit('1-4').getAttribute('data-y'),'5');
-  assert.equal(await node('foe').innerText(),'500 人');
+  assert.equal(await node('foe').innerText(),'10000 人');
   await click('numbers');
   const counts=async()=>page.locator('.trial-piece.foe').evaluateAll(els=>els.map(e=>Number(e.textContent)).sort((a,b)=>a-b));
-  assert.deepEqual(await counts(),[70,70,70,145,145]);
+  assert.deepEqual(await counts(),[1400,1400,1400,2900,2900]);
   for(const viewport of [{width:844,height:390},{width:390,height:844}]){
     await page.setViewportSize(viewport);
     await shot('strength-'+viewport.width);
-    assert.ok(await page.locator('.trial-board').evaluate(board=>{
-      const rect=board.getBoundingClientRect();
-      return [...board.querySelectorAll('.trial-piece')].every(piece=>{
-        const p=piece.getBoundingClientRect();
-        return p.x>=rect.x-1 && p.y>=rect.y-1 && p.right<=rect.right+1 && p.bottom<=rect.bottom+1;
-      });
-    }));
+    await checkNumbers();
   }
   await page.setViewportSize({width:1440,height:900});
   await pause();
@@ -231,11 +452,11 @@ try {
   assert.equal(await node('layout').inputValue(),'standard');
   assert.equal(await node('strength').inputValue(),'even');
   assert.equal(await unit('1-4').getAttribute('data-y'),'1');
-  assert.deepEqual(await counts(),[100,100,100,100,100]);
+  assert.deepEqual(await counts(),Array(5).fill(2000));
   await click('compare');
   assert.equal(await node('layout').inputValue(),'cover');
   assert.equal(await node('strength').inputValue(),'focused');
-  assert.deepEqual(await counts(),[70,70,70,145,145]);
+  assert.deepEqual(await counts(),[1400,1400,1400,2900,2900]);
   await click('return');
   await click('retry');
   await click('default');
@@ -244,8 +465,8 @@ try {
   await node('strength').selectOption('reinforced');
   await node('opponent').selectOption('column');
   assert.equal(await node('layout').inputValue(),'standard');
-  assert.equal(await node('foe').innerText(),'720 人');
-  assert.deepEqual(await counts(),Array(6).fill(120));
+  assert.equal(await node('foe').innerText(),'14400 人');
+  assert.deepEqual(await counts(),Array(6).fill(2400));
   assert.equal(await node('observations').locator('thead th').count(),2);
   await click('numbers');
   await node('opponent').selectOption('riders');
@@ -255,6 +476,7 @@ try {
     await node('layout').selectOption(id);
     assert.match(await unit('1-4').getAttribute('aria-label'),/赤骑兵乙/);
   }
+  await checkFreeMuster(troops,submit);
   assert.deepEqual(errors,[]);
   console.log('Formation trial controls, replay and comparison passed.',out);
 } catch(e) {

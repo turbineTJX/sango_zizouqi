@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 111,
+  "pending": 113,
   "missing": [],
   "items": [
     {
@@ -248,35 +248,9 @@
     {
       "id": "action-113",
       "name": "四兵种布阵试玩",
-      "pending": true,
-      "reasons": [
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "active-stratagems.mjs",
-        "app.js",
-        "bond-reference.mjs",
-        "bonds.mjs",
-        "combat-rules.mjs",
-        "data/design/assignments.mjs",
-        "data/design/bond-assignments.mjs",
-        "data/design/han-regional.mjs",
-        "data/design/progression-learning.mjs",
-        "data/design/random-officers.mjs",
-        "data/design/rule-sources.mjs",
-        "data/design/s11-abilities.mjs",
-        "data/design/tactics.mjs",
-        "design-catalog.mjs",
-        "engine.mjs",
-        "officer-catalog.mjs",
-        "officer-traits.mjs",
-        "page-guides.mjs",
-        "tactic-learning.mjs",
-        "tactic-tempo.mjs",
-        "tactics.mjs",
-        "treasure-design-validation.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "四兵种布阵试玩",
         "开始游戏与编辑"
@@ -330,6 +304,7 @@
         "scenario-preflight.mjs",
         "scenario-setup.mjs",
         "styles.css",
+        "trial-muster.mjs",
         "ui-controls.mjs",
         "ui-fonts/font-face.css",
         "ui-fonts/noto-serif-sc.woff2",
@@ -344,9 +319,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-15T14:37:10.028Z",
-      "note": "比对四兵种试玩步骤、九幅操作图及页面绑定，改动限于内政和旬收获指引，未改试玩入口或操作。复测共用界面和布阵指引。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T06:15:23.236Z",
+      "note": "已实拍并核对首发八队、平分千人、撤编、新编、自由更换兵种、弓兵掩护与射程，以及同局回看和伤害记录。横竖屏均已核验。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "formationTrial"
       ]
@@ -2409,6 +2384,7 @@
         "map-target-picker.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "roster-view.mjs",
         "strategic-ai.mjs",
@@ -2540,6 +2516,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic-ai.mjs",
         "strategic-workspace.css",
@@ -3654,6 +3631,7 @@
         "map-target-picker.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "roster-view.mjs",
         "strategic-ai.mjs",
@@ -4072,6 +4050,7 @@
       "name": "委任内政负责人",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4092,6 +4071,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -4202,6 +4182,7 @@
       "name": "查看内政事务",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4222,6 +4203,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -4331,6 +4313,7 @@
       "name": "改任内政方向",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4351,6 +4334,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -4779,6 +4763,7 @@
       "name": "任命或更换太守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4799,6 +4784,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -4909,6 +4895,7 @@
       "name": "解除太守",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4929,6 +4916,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -5634,6 +5622,7 @@
       "name": "同意一项内政提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5654,6 +5643,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -5763,6 +5753,7 @@
       "name": "暂缓提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5783,6 +5774,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -5892,6 +5884,7 @@
       "name": "同意本页提案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -5912,6 +5905,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -6021,6 +6015,7 @@
       "name": "委托太守审批",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6041,6 +6036,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -6411,6 +6407,7 @@
       "name": "安排人才工作",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "步骤或截图已修改",
         "关联代码已修改"
       ],
@@ -6433,6 +6430,7 @@
         "officer-catalog.mjs",
         "officer-roster.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -6537,6 +6535,7 @@
       "name": "派遣侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6557,6 +6556,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -6651,6 +6651,7 @@
       "name": "调整侦察路线",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6671,6 +6672,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -6790,6 +6792,7 @@
         "map-target-picker.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "roster-view.mjs",
         "scouting-view.mjs",
@@ -6888,6 +6891,7 @@
       "name": "停止侦察",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -6908,6 +6912,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -11571,6 +11576,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic-ai.mjs",
         "strategic-workspace.css",
@@ -14528,6 +14534,7 @@
       "name": "委任使臣",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -14548,6 +14555,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -14914,6 +14922,7 @@
       "name": "批准外交方案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -14934,6 +14943,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -15032,6 +15042,7 @@
       "name": "交涉或否决方案",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -15052,6 +15063,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -15150,6 +15162,7 @@
       "name": "查看履约",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -15170,6 +15183,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -19923,9 +19937,15 @@
     {
       "id": "action-107",
       "name": "查看战场指引",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "page-guide-targets.mjs",
+        "page-guides.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -20269,9 +20289,15 @@
     {
       "id": "action-78",
       "name": "施放全军型军略",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "page-guide-targets.mjs",
+        "page-guides.mjs"
+      ],
       "groups": [
         "战斗与战后",
         "军略"
@@ -20352,9 +20378,15 @@
     {
       "id": "action-79",
       "name": "施放范围军略",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "page-guide-targets.mjs",
+        "page-guides.mjs"
+      ],
       "groups": [
         "战斗与战后",
         "军略"
@@ -21675,6 +21707,7 @@
       "name": "进行",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -21695,6 +21728,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",
@@ -22086,6 +22120,7 @@
       "name": "查看旬收获",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -22106,6 +22141,7 @@
         "engine.mjs",
         "officer-catalog.mjs",
         "officer-traits.mjs",
+        "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic.css",
         "tactic-learning.mjs",

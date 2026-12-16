@@ -15,7 +15,15 @@
 .trial-matchup select {width:auto; padding:5px 9px; font:inherit}
 .trial-allocation {display:flex; align-items:end; flex-wrap:wrap; gap:6px; margin-top:10px}
 .trial-allocation label {display:grid; gap:2px; font-size:12px}
-.trial-allocation input {padding:4px; min-height:32px; font:inherit; width:7em}
+.trial-allocation input,.trial-allocation select {padding:4px; min-height:32px; font:inherit; width:7em}
+.trial-allocation select {width:4.75em}
+.trial-capacity,.trial-edit {display:flex;gap:6px;align-items:center;flex-basis:100%}
+.trial-capacity {justify-content:space-between;color:var(--ui-accent);font-size:var(--ui-text-sm);border-top:1px solid var(--ui-line-soft);padding-top:8px}
+.trial-edit button {flex:1 0 auto;min-height:34px;padding:4px 5px;font:inherit;font-size:13px;color:var(--ui-text);background:var(--ui-quiet);border:1px solid var(--ui-bronze);border-radius:var(--ui-radius)}
+.trial-edit button:enabled:hover {background:var(--ui-control-hover)}
+.trial-edit button[aria-pressed=true] {color:var(--ui-porcelain);background:var(--ui-tab-on);box-shadow:var(--ui-tab-edge)}
+.trial-edit button:disabled {opacity:.5}
+.trial-allocation:has([aria-pressed=true]) small {color:var(--ui-accent)}
 .trial-allocation small {flex-basis:100%}
 .trial-layout {display:grid; grid-template-columns:minmax(0,2.4fr) minmax(240px,1fr); gap:clamp(16px,2.6vw,40px); align-items:start}
 .trial-legend {font-size:var(--ui-text-sm); margin-bottom:8px; color:var(--ui-porcelain)}
@@ -126,7 +134,7 @@
   .formation-trial aside {padding:10px}
   .trial-stats {gap:3px 6px}
   .trial-stats dt,.trial-stats dd {font-size:12px}
-  .trial-allocation input {width:5em}
+  .trial-allocation input {width:6em}
   #app .formation-trial .button {font-size:14px; min-height:34px; padding:4px 8px}
   .trial-heading h1 {white-space:nowrap}
   .trial-heading>div {flex-wrap:wrap}
@@ -185,7 +193,15 @@
 .trial-rout button:hover {color:var(--ui-accent)}
 .trial-board .trial-piece.in-contact {outline:2px solid var(--ui-gilding);outline-offset:1px}
 .trial-board .trial-piece.pinning {outline-style:dashed;outline-color:var(--ui-porcelain)}
-.trial-board.trial-counts .trial-piece {font-variant-numeric:tabular-nums}
+.trial-board.trial-counts {container-type:inline-size}
+#app .trial-board.trial-counts .trial-piece {
+  font-variant-numeric:tabular-nums;width:min(6.75%,3.2em);font-size:min(2.1cqw,15px)
+}
+@media(max-width:540px) and (orientation:portrait) {
+  /* A diagonal neighbour on the rotated grid is half a column higher. */
+  #app .trial-board.trial-counts .trial-piece {width:15.5%;height:3.32%;font-size:min(4.2cqw,11px);padding-bottom:2px}
+  #app .trial-board.trial-counts .trial-piece i {height:2px}
+}
 @media(min-width:541px),(orientation:landscape) {
   #app .trial-board.trial-counts .trial-piece,
   #app .trial-board .trial-piece.has-model.edge {

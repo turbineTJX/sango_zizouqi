@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,realpathSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
+import {MUSTER_SCALE,trialMuster,createMusterBattle,assignMusterTroops} from '../trial-muster.mjs';
 import {sideCell} from '../hex-grid.mjs';
 
 export async function openTrialAudit() {
@@ -11,12 +12,15 @@ export async function openTrialAudit() {
     json:{type:'boolean'},engine:{type:'string'},strength:{type:'string',default:'even'},
   }});
   const {strength} = values;
-  const labels = {even:'赤军每队 100 人',focused:'赤军总兵力不变，增兵两队',reinforced:'赤军每队 120 人'};
+  const scale=values.engine?1:MUSTER_SCALE;
+  const labels = {even:'赤军每队 '+100*scale+' 人',focused:'赤军总兵力不变，增兵两队',reinforced:'赤军每队 '+120*scale+' 人'};
   if (!Object.hasOwn(labels,strength)) throw new RangeError('--strength 仅支持 even、focused、reinforced');
   const source = values.engine ? pathToFileURL(values.engine) : new URL('../formation-trial.mjs',import.meta.url);
   const engineSha256 = createHash('sha256').update(readFileSync(source)).digest('hex');
   const engine = await import(source.href);
-  const {assignTrialTroops,createTrialBattle,deployTrialUnit,stepTrial,trialDeployment} = engine;
+  const {deployTrialUnit,stepTrial} = engine;
+  const {assignTrialTroops,createTrialBattle,trialDeployment} = values.engine ? engine :
+    {assignTrialTroops:assignMusterTroops,createTrialBattle:createMusterBattle,trialDeployment:trialMuster};
 
   // Bind red strength to roster slots, independently of the layouts and blue army.
   const redSlots = roster => roster.filter(u => u.side === 1).map(({id,type,troops}) => ({id,type,troops}));
@@ -26,11 +30,11 @@ export async function openTrialAudit() {
     const counts = slots.map(u => u.troops);
     assert.equal(counts.length,engine.TRIAL_OPPONENTS[opponent].posts.length);
     if (strength === 'focused') {
-      assert.equal(counts.reduce((n,v) => n+v,0),100*counts.length);
-      const main = counts.length === 6 ? 160 : 145;
-      assert.deepEqual(counts.filter(v => v !== 70),[main,main]);
+      assert.equal(counts.reduce((n,v) => n+v,0),100*scale*counts.length);
+      const main = (counts.length === 6 ? 160 : 145)*scale;
+      assert.deepEqual(counts.filter(v => v !== 70*scale),[main,main]);
     } else {
-      assert.ok(counts.every(v => v === (strength === 'even' ? 100 : 120)));
+      assert.ok(counts.every(v => v === (strength === 'even' ? 100 : 120)*scale));
     }
     redAllocations[opponent] = slots;
   }
@@ -70,7 +74,7 @@ export async function openTrialAudit() {
     return {field,opponent,roster,margin:total(0)-total(1),...normal};
   }
 
-  return {engine,engineSha256,json:values.json,measure,strength,redLabel:labels[strength],redAllocations};
+  return {engine,engineSha256,json:values.json,measure,strength,redLabel:labels[strength],redAllocations,scale};
 }
 
 function describe(row) {
@@ -96,9 +100,10 @@ function describe(row) {
 }
 
 if (import.meta.main ?? (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url)) {
-  const {engine:{TRIAL_FIELDS,TRIAL_OPPONENTS,TROOPS},engineSha256,json,measure,strength,redLabel} = await openTrialAudit();
+  const {engine:{TRIAL_FIELDS,TRIAL_OPPONENTS,TROOPS},engineSha256,json,measure,strength,redLabel,scale} = await openTrialAudit();
   const tactics = [], matrix = [], summary = [];
-  for (const allocation of [[100,100,100,100,100],[120,80,120,80,100]]) {
+  for (const counts of [[100,100,100,100,100],[120,80,120,80,100]]) {
+    const allocation=counts.map(n=>n*scale);
     const spear = [['前枪','0-3',3,2],['护弓','0-3',1,1]];
     for (const [army,opponent,plans] of [
       ['line','tutorial',spear], ['line','bows',spear],
@@ -112,8 +117,8 @@ if (import.meta.main ?? (process.argv[1] && pathToFileURL(realpathSync(process.a
     }
   }
 
-  for (const perRider of [100,175,235]) {
-    const rest = (500-2*perRider)/3;
+  for (const perRider of [100,145,175].map(n=>n*scale)) {
+    const rest = (500*scale-2*perRider)/3;
     const allocation = [rest,perRider,rest,rest,perRider];
     const group = [];
     for (const field of Object.keys(TRIAL_FIELDS)) for (const opponent of Object.keys(TRIAL_OPPONENTS)) {

@@ -13,14 +13,16 @@ const matches = (b,actor,kind,target) => b.events.filter(e =>
 const hits = (b,actor,target) => b.events.filter(e => e.actor === actor && e.target === target && e.amount > 0);
 
 test('simultaneous strikes use surviving strength before either loss, including mutual annihilation',() => {
-  for (const troops of [1,5,7]) {
-    const r = [{...make('a',0,'spear',3,3),troops},{...make('b',1,'cavalry',4,3),troops:7}];
+  for (const survivors of [1,5,7]) {
+    const r = [make('a',0,'spear',3,3),make('b',1,'cavalry',4,3)];
     for (const roster of [r,r.toReversed()]) {
       const b = createTrialBattle(roster);
+      // Both started at full strength. This exchange tests the remaining headcount cap.
+      for (const u of b.units) u.hp = u.id === 'a' ? survivors : 7;
       stepTrial(b);
-      assert.equal(b.result,troops === 7 ? 'draw' : 1);
-      assert.equal(hits(b,'a','b')[0].amount,troops);
-      assert.equal(hits(b,'b','a')[0].amount,troops);
+      assert.equal(b.result,survivors === 7 ? 'draw' : 1);
+      assert.equal(hits(b,'a','b')[0].amount,survivors);
+      assert.equal(hits(b,'b','a')[0].amount,survivors);
       assert.equal(hits(b,'a','b')[0].timeMs,hits(b,'b','a')[0].timeMs);
     }
   }
@@ -181,9 +183,9 @@ test('red deployment and manpower are independent, public and fixed before blue 
 });
 
 test('reading the opposing formation changes which approach can reach its objective',() => {
-  const fight = (opponent,layout,x,y,strength='even',forward=false) => {
+  const fight = (opponent,layout,x,y,{strength='even',forward=false,balanced=false}={}) => {
     const roster = trialDeployment(opponent,'bows',layout,strength);
-    for (const slot of [1,2,3,0,4]) {
+    if (!balanced) for (const slot of [1,2,3,0,4]) {
       assert.ok(assignTrialTroops(roster,'0-'+slot,[145,70,70,70,145][slot]));
     }
     assert.ok(deployTrialUnit(roster,'0-4',x,y));
@@ -196,10 +198,18 @@ test('reading the opposing formation changes which approach can reach its object
   assert.ok(hits(inside,horse,'0-0')[0].timeMs < hits(inside,ride,horse)[0].timeMs);
   assert.ok(hits(inside,ride,horse).some(e=>e.flankBy==='0-0'));
   const firstBow = b => b.events.find(e=>e.amount && e.actor===ride &&
-    b.units.find(u=>u.id===e.target).type==='archer').timeMs;
-  assert.ok(firstBow(fight('bows','depth',3,6)) < firstBow(fight('bows','depth',1,5)));
-  const guard = fight('tutorial','cover',1,5,'reinforced');
-  const advance = fight('tutorial','cover',1,5,'reinforced',true);
+    b.units.find(u=>u.id===e.target).type==='archer');
+  // In the original weighted deployment, the inside rider no longer reaches a bow at all.
+  const stalled = fight('bows','depth',1,5);
+  assert.ok(hits(stalled,ride,'1-0').length && hits(stalled,ride,'1-1').length);
+  assert.equal(firstBow(stalled),undefined);
+  assert.ok(firstBow(fight('bows','depth',3,6)));
+  // Keep the same two posts and equalize the slots to compare actual contact times.
+  const flank = fight('bows','depth',3,6,{balanced:true});
+  const rear = fight('bows','depth',1,5,{balanced:true});
+  assert.ok(firstBow(flank).timeMs < firstBow(rear).timeMs);
+  const guard = fight('tutorial','cover',1,5,{strength:'reinforced'});
+  const advance = fight('tutorial','cover',1,5,{strength:'reinforced',forward:true});
   const spearTime = b=>b.events.find(e=>e.actor==='0-3' && e.amount).timeMs;
   assert.ok(spearTime(advance) < spearTime(guard));
   assert.ok(advance.units.filter(u=>!u.side).reduce((n,u)=>n+u.hp,0) >
@@ -392,7 +402,7 @@ test('one rider can free the same guard for two interceptions or break the centr
       assert.ok(deployTrialUnit(roster,'0-4',x,y));
       return finish(createTrialBattle(roster));
     };
-    const wing = fight(3,6), rescue = fight(2,2), centre = fight(3,5);
+    const wing = fight(3,6), rescue = fight(2,2), centre = fight(2,4), fast = fight(3,5);
     const guard = '0-3', bow = '0-2', rider = '0-4';
     const lostAt = (b,id) => matches(b,id,'rout')[0]?.timeMs;
     const stops = matches(rescue,guard,'intercept');
@@ -405,6 +415,16 @@ test('one rider can free the same guard for two interceptions or break the centr
     assert.equal(matches(wing,guard,'intercept').length,1);
     assert.ok(lostAt(wing,guard) < lostAt(wing,first.target));
     assert.ok(lostAt(wing,bow));
+    // Starting behind the second halberd still breaks the centre but delays relief.
+    // At the original, faster post the even-strength bow now survives contact.
+    assert.equal(fast.result,0);
+    assert.ok(hits(fast,rider,'1-0')[0].timeMs < hits(centre,rider,'1-0')[0].timeMs);
+    if (!uneven) {
+      const interrupted = matches(fast,bow,'interrupt').find(e=>e.reason==='contact');
+      assert.ok(interrupted);
+      assert.ok(matches(fast,bow,'hit').some(e=>e.timeMs > interrupted.timeMs));
+      assert.equal(lostAt(fast,bow),undefined);
+    } else assert.ok(lostAt(fast,bow));
     for (const id of ['1-0','1-1']) {
       assert.ok(hits(centre,rider,id).length);
       assert.ok(lostAt(centre,id) < lostAt(centre,bow));
@@ -451,40 +471,68 @@ test('outside cavalry engages the unit physically blocking its file; an ally can
   assert.equal(b.units[0].ready,0,'no cooldown paid without a legal charge');
 });
 
+test('former volley fixtures lose the screen or let the spear arrive before the bow aims',() => {
+  const exposed = finish(createTrialBattle([make('bow',0,'archer',4,3),make('front',0,'halberd',6,5),
+    make('a',1,'spear',7,2),make('b',1,'cavalry',8,3),make('c',1,'halberd',8,4)]));
+  const aim = matches(exposed,'bow','aim')[0];
+  const stop = matches(exposed,'bow','interrupt')[0];
+  assert.equal(stop.reason,'screen');
+  assert.ok(aim.timeMs < stop.timeMs && stop.timeMs < aim.timeMs+VOLLEY_MS);
+  assert.equal(matches(exposed,'bow','release').length,0);
+
+  const delayed = finish(createTrialBattle([make('front',0,'halberd',4,4),make('bow',0,'archer',3,1),
+    make('spear',1,'spear',8,3),make('bait',1,'halberd',6,3),make('red-bow',1,'archer',7,1)]));
+  const mark = matches(delayed,'bow','aim')[0];
+  const position = matches(delayed,'spear','move').filter(e=>e.timeMs<=mark.timeMs).at(-1);
+  assert.ok(hexDistance(position,mark)<=1);
+  assert.equal(matches(delayed,'bow','volley','spear')[0].timeMs,mark.timeMs+VOLLEY_MS);
+});
+
 test('volley resolves on the marked cells after the windup; a living rider that moves away escapes',() => {
-  const b = createTrialBattle([make('bow',0,'archer',4,3),make('front',0,'halberd',6,5),
-    make('a',1,'spear',7,2),make('b',1,'cavalry',8,3),make('c',1,'halberd',8,4)]);
+  // Pull the first halberd back one hex against the two central riders.
+  const roster = trialDeployment('riders','line','centre'), bow = '0-2', rider = '1-3';
+  assert.ok(deployTrialUnit(roster,'0-0',2,3));
+  const b = createTrialBattle(roster);
   const pos = new Map(b.units.map(v => [v.id,{...v}]));
   finish(b);
-  let atAim, mark, escaped = false;
+  let atAim, mark, escaped = false, closeHit = false;
   const within = area => [...pos.values()].filter(v => v.side === 1 && hexDistance(v,area) <= 1).map(v => v.id);
   for (const e of b.events) {
     if (e.kind === 'move') Object.assign(pos.get(e.actor),{x:e.x,y:e.y});
     if (e.kind === 'rout') pos.delete(e.actor);
+    if (e.actor !== bow) continue;
     if (e.kind === 'aim') { mark = e; atAim = within(mark); }
     if (e.kind === 'release') {
       assert.deepEqual([e.timeMs,e.x,e.y],[mark.timeMs+VOLLEY_MS,mark.x,mark.y]);
       const current = within(e);
-      assert.deepEqual(matches(b,'bow','volley').filter(v => v.timeMs === e.timeMs).map(v => v.target).sort(),current.sort());
-      if (atAim.includes('b') && pos.has('b') && !current.includes('b')) escaped = true;
+      assert.deepEqual(matches(b,bow,'volley').filter(v => v.timeMs === e.timeMs).map(v => v.target).sort(),current.sort());
+      if (atAim.includes(rider) && pos.has(rider) && !current.includes(rider)) escaped = true;
+    }
+    if (escaped && e.kind === 'hit' && pos.has(rider) && hexDistance(pos.get(bow),pos.get(rider)) === 1) {
+      assert.equal(hexDistance(pos.get(bow),pos.get(e.target)),1);
+      closeHit = true;
     }
   }
   assert.ok(escaped);
+  assert.ok(closeHit,'a rider escaping the marked area can still be hit at close quarters');
 });
 
 test('a unit moving into a marked volley area before release takes damage',() => {
-  const b = createTrialBattle([make('front',0,'halberd',4,4),make('bow',0,'archer',3,1),
-    make('spear',1,'spear',8,3),make('bait',1,'halberd',6,3),make('red-bow',1,'archer',7,1)]);
-  let pos = {...b.units.find(v => v.id === 'spear')}, mark, outside, entered = false;
-  for (const e of finish(b).events) {
-    if (e.actor === 'spear' && e.kind === 'move') pos = e;
-    if (e.kind === 'aim' && e.actor === 'bow') {
+  // From the same opening pull back the bow instead. The spear moves on the release tick.
+  const roster = trialDeployment('riders','line','centre'), bow = '0-2', spear = '1-1';
+  assert.ok(deployTrialUnit(roster,bow,0,2));
+  let pos = roster.find(v => v.id === spear), mark, outside, entered = false;
+  for (const e of finish(createTrialBattle(roster)).events) {
+    if (e.actor === spear && e.kind === 'move') pos = e;
+    if (e.kind === 'aim' && e.actor === bow) {
       mark = e;
       outside = hexDistance(pos,mark) > 1;
     }
-    if (e.kind === 'volley' && e.actor === 'bow' && e.target === 'spear' && outside) {
+    if (e.kind === 'volley' && e.actor === bow && e.target === spear && outside) {
+      assert.equal(pos.timeMs,e.timeMs);
       assert.ok(hexDistance(pos,mark) <= 1);
       assert.equal(e.timeMs,mark.timeMs+VOLLEY_MS);
+      assert.ok(e.amount > 0);
       entered = true;
     }
   }

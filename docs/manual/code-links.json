@@ -28,6 +28,7 @@
       "name": "四兵种布阵试玩",
       "sources": [
         "formation-trial.mjs",
+        "trial-muster.mjs",
         "formation-trial-view.mjs",
         "formation-trial.css",
         "hex-grid.mjs",
