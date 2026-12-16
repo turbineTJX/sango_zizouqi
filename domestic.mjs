@@ -10,13 +10,14 @@ import {grainCapacity,unloadArmyGrain} from './city-resources.mjs';
 import {purchaseReceipt,saleReceipt} from './grain-trade-receipts.mjs';
 import {governorApprover} from './city-governance.mjs';
 import {activeGovernor,supervisionProfile,supervisionMode,supervisionRate,supervisedChance,superviseDay,recordSupervisedProgress,supervisionReceipt,validSupervision} from './governor-supervision.mjs';
-import {clearLostOpportunities,availableOpportunity,createOpportunity,opportunityName,opportunityReceipt,useWorkOpportunity,validOpportunities,validOpportunityReceipt} from './city-opportunities.mjs';
+import {localOpportunities,opportunityReady,opportunityEnd,clearLostOpportunities,availableOpportunity,createOpportunity,opportunityName,opportunityReceipt,useWorkOpportunity,validOpportunities,validOpportunityReceipt} from './city-opportunities.mjs';
 import {chooseDomesticWork,chooseTalentContact} from './appointment-methods.mjs';
 import {cityFoodRequirement,cityDailyFood,citySupplyBudgets,forecastArmySupply,localFoodUse,withCitySupplyQueries} from './city-logistics.mjs';
 import {foodConsumption} from './army-supply.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
 import {BASE_TROOPS,cityHasWater,canEquip} from './troop-equipment.mjs';
 import {TECHS,canResearch,localTechnologies,technologyAllowed,cityTroopUnlocked,technologyIncomeBonus,technologyConstructionDiscount,technologyMilitaryMultiplier} from './city-technology.mjs';
+import {linkedTechnology,linkedAmount,technologyUseText} from './technology-opportunities.mjs';
 import {technologyResearchStaff} from './technology-research-staff.mjs';
 export {TECHS};
 import {appendActivityNode,importantActivityNode} from './activity-nodes.mjs';
@@ -140,6 +141,18 @@ export function actionChance(s,c,u,def,target=null,{traits=true}={}){
 export function buildCost(s,c,key,u){const g=residentOfficer(s,c.governor),discount=Math.max(domesticEffects(g?.location===c.id&&g?.faction===c.owner?g.unit:null).projectDiscount||0,domesticEffects(u).projectDiscount||0)+effect(c,'discount:'+BUILDINGS[key].direction,turn(s))+technologyConstructionDiscount(c);return Math.ceil(BUILDINGS[key].cost*(1-Math.min(.5,discount)));}
 const pendingActions=(s,except=null)=>s.campaign.domestic.assignments.filter(a=>a!==except&&(a.action||a.proposal)).map(a=>a.action?a:{...a,action:{...a.proposal.pick,siteId:a.proposal.siteId,recipients:[]}});
 const targetBusy=(s,id,faction)=>pendingActions(s).some(a=>town(s,a.cityId)?.owner===faction&&a.action.targetId===id&&['hire','persuade','disaffect','reassure'].includes(ACTIONS[a.action.key].kind));
+// A local need can steer an unopened project. It never spends the lead,
+// reserves a slot, or displaces a paid project or an acute supply shortage.
+function researchDemand(s,c,actor,types,cash){
+ if(!s.campaign.domestic.leads?.length)return;
+ const leads=localOpportunities(s,c).filter(o=>o.people.at(-1)!==actor&&opportunityReady(o,day(s))&&
+  types.includes(linkedTechnology(o.kind))&&TECHS[linkedTechnology(o.kind)].cost<=cash);
+ if(!leads.length)return;
+ if(types.includes('cultivation')&&c.grain<cityFoodReserve(s,c,20)||
+    types.includes('militaryRegistry')&&c.manpower<reserveRecruitmentTarget(s,c)||
+    types.includes('taxation')&&c.gold<3000)return;
+ return leads.sort((a,b)=>a.day-b.day||a.kind.localeCompare(b.kind))[0];
+}
 function technologyPriority(s,c,id){const t=TECHS[id];let score=t.tier===1?60:45;if(t.income.gold)score+=c.gold<3000?25:10;if(t.income.grain)score+=c.grain<cityFoodReserve(s,c,20)?35:15;if(t.income.manpower)score+=c.manpower<reserveRecruitmentTarget(s,c)?25:10;if(t.troopId&&c.units.some(u=>TROOPS[u.type].family===TROOPS[t.troopId].family))score+=20;if(t.militaryDiscount)score+=c.units.length*3;if(Object.values(BUILDINGS).some(b=>b.technology===id)&&observedHostileArmies(s,c.owner).some(a=>near(s,c,a.travel?.to||a.location)))score+=20;return score;}
 function planDomesticReinforcements(s,c,limit){
  const armies=localArmies(s,c),allocate=armyReinforcementSlots(armies),reserved=new Map();
@@ -330,7 +343,7 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
  const payroll=cityPayroll(s,c),income=cityRecurringIncome(s,c);
  const cashGrowth=payroll.gold+payroll.arrears>income.gold+cityWorkLimit(s,c,'gold')||c.gold<6*payroll.gold;
  const pending=pendingActions(s,assignment),local=pending.filter(a=>a.cityId===c.id),constructionClaims=pending.filter(a=>['build','repair'].includes(ACTIONS[a.action.key].kind));
- const candidates=[];
+ const candidates=[];let study;
  for(const [key,def]of Object.entries(ACTIONS)){
   if(def.direction!==assignment.direction||(c.domestic.cooldowns[key]||0)>day(s))continue;
   if(def.kind==='research'&&local.some(a=>ACTIONS[a.action.key].kind==='research'))continue;
@@ -371,9 +384,17 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     if(net<=0)continue;
     score=30+net/workDuration(def.days,resourceProfile);break;}
    case 'research':{
-    const types=localTechnologies(c).filter(t=>canResearch(c,t,{researchers:technologyResearchStaff(s,c,assignment.officerId)}));
-    target=c.domestic.research?.type||types.sort((a,b)=>technologyPriority(s,c,b)-technologyPriority(s,c,a)||a.localeCompare(b))[0];
-    if(!target)continue;cost=c.domestic.research?0:TECHS[target].cost;score=def.opportunity?75:key==='research'?58:50;break;}
+    if(!study){
+     const researchers=technologyResearchStaff(s,c,assignment.officerId);
+     const types=localTechnologies(c).filter(t=>canResearch(c,t,{researchers}));
+     const demand=!c.domestic.research&&researchDemand(s,c,o.unit.id,types,cash);
+     const type=c.domestic.research?.type||(demand?linkedTechnology(demand.kind):types.sort((a,b)=>technologyPriority(s,c,b)-technologyPriority(s,c,a)||a.localeCompare(b))[0]);
+     study={type,demand};
+    }
+    target=study.type;if(!target)continue;
+    cost=c.domestic.research?0:TECHS[target].cost;
+    score=(def.opportunity?75:key==='research'?58:50)+(study.demand?17:0);
+    break;}
    case 'recruit':{
     const reserve=ECONOMY_RULES.recruitment,target=reserveRecruitmentTarget(s,c),pending=local.filter(a=>a.action.recruitMode==='reserve').reduce((n,a)=>n+a.action.amount,0);
     if(c.manpower<target){
@@ -392,7 +413,9 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     break;}
    case 'heal':{
     if(!st.wounded||c.grain<200||!canProvideTreatment(s,c,taskTraits(o.unit,def)))continue;
-    const remaining=projectedTreatment(s,c,st.wounded,workDuration(def.days,resourceProfile),local);
+    const ration=availableOpportunity(s,c,o.unit.id,'heal');
+    const duration=workDuration(def.days,resourceProfile);
+    const remaining=projectedTreatment(s,c,st.wounded,Math.max(1,duration-(ration?linkedAmount(ration):0)),local);
     if(remaining<=0)continue;
     score=65+Math.min(20,remaining/100);break;}
    case 'repair':{
@@ -431,7 +454,7 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
   if(def.kind==='cash'&&availableOpportunity(s,c,o.unit.id,'cash'))score+=60;
   if(assignment.lastKey===key)score-=assignment.failures*12;
   if(!approving&&isAIControlled(s,c.owner))score*=Math.max(1,strategicDomesticPriority(s,c.id,def));
-  candidates.push({key,cost,amount,recruitMode,targetId:typeof target==='string'?target:target?.unit?.id||target?.id||null,score:score*cashShare,chance:actionChance(s,c,o.unit,def,target)});
+  candidates.push({key,cost,amount,recruitMode,...(def.kind==='research'&&study.demand?{demand:study.demand.kind}:{}),targetId:typeof target==='string'?target:target?.unit?.id||target?.id||null,score:score*cashShare,chance:actionChance(s,c,o.unit,def,target)});
  }
  return candidates.sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
 }
@@ -504,7 +527,7 @@ function proposalEffect(c,u,p,def){
  const work=workProfile(taskTraits(u,def),def,p.pick.targetId);
  switch(def.kind){
   case 'build':return buildingWorkMode(c,def.value,p.siteId)==='repair'?'修复设施耐久，恢复设施效用':BUILDINGS[def.value].description;
-  case 'research':return TECHS[p.pick.targetId].description;
+  case 'research':return TECHS[p.pick.targetId].description+technologyUseText(p.pick.targetId);
   case 'effect':{
    const amount=Math.max(0,Math.min(1,Math.round(managementPower(u,def)*(1+taskTraitBonus(u,def,'quantity'))*workQuantity(1,work)*10000)/10000));
    return `普通成功预计${def.value==='gold'?'金':'粮'}产出加成${integerText(amount*100)}%，持续${3+(work.duration||0)}次旬末；覆盖同类加成，不叠加。预估不含事件与协作影响`;
@@ -658,7 +681,10 @@ export function domesticOutlook(s,c,u,direction){
  if(pick.key==='cultivate')benefit='办成可备军粮';
  if(pick.key==='buy'&&hasStrategicTrait(u,'provision'))benefit='购足可备军粮';
  const opportunity=availableOpportunity(s,c,u.id,def.kind);
- return {label,key:pick.key,progress,needsClue,benefit,opportunity,days,savedDays:Math.max(0,base-days),cost:pick.cost,approval,traits:matchedTraits(u,def,pick),chance,supervision,work:pick,amount:pick.amount};
+ const cause=pick.demand&&localOpportunities(s,c).find(o=>o.kind===pick.demand);
+ const research=def.kind==='research'?{effect:TECHS[target].description,link:technologyUseText(target),
+  cause:cause?{name:opportunityName(cause),officer:OFFICER_BY_ID[cause.people.at(-1)].name,days:opportunityEnd(cause)-day(s)+1}:null}:undefined;
+ return {label,key:pick.key,progress,needsClue,benefit,opportunity,research,days,savedDays:Math.max(0,base-days),cost:pick.cost,approval,traits:matchedTraits(u,def,pick),chance,supervision,work:pick,amount:pick.amount};
 }
 function shared_start(s,a,c,pick,{approved=false,siteId:approvedSite=null,allowProposal=true}={}){
  const def=ACTIONS[pick.key],o=domesticOfficer(s,a.officerId);
@@ -858,7 +884,7 @@ function complete(s,a,c){
    break;
   }
   case 'rescue':{const events=c.domestic.opportunities.filter(e=>rescueCovers(o.unit,def,e)&&e.expires>=day(s));if(events.length&&factor){const effects=[];for(const e of events){const before=Math.floor(e.amount*(1-(e.saved||0)));changed||=Math.min(1,factor)>(e.saved||0);e.saved=Math.max(e.saved||0,Math.min(1,factor));const after=Math.floor(e.amount*(1-e.saved));effects.push(`${e.kind==='mold'?'仓储霉变':'灾情'}预计损失上限${before}→${after}粮`);}details=effects.join('；')+'；结束时按实际库存结算';}else details='未挽回额外损失';break;}
-  case 'research':actual=x.researchActual;if(c.domestic.research?.type===x.targetId&&c.domestic.research.progress>=TECHS[x.targetId].requiredProgress){c.domestic.techs.push(x.targetId);expandDomesticStaffing(c);completeTechnologyBuilding(c,x.targetId,s);c.domestic.research=null;changed=true;reward={kind:'technology',technologyId:x.targetId};details=`掌握${TECHS[x.targetId].name}：${TECHS[x.targetId].description}`;}else details=`${actual>0?'本轮研制有所进展，增加'+integerText(actual):'本轮研制未成，未有进展'}，已完成${progressText(c.domestic.research.progress)}%，下轮接续不重复收费`;break;
+  case 'research':actual=x.researchActual;if(c.domestic.research?.type===x.targetId&&c.domestic.research.progress>=TECHS[x.targetId].requiredProgress){c.domestic.techs.push(x.targetId);expandDomesticStaffing(c);completeTechnologyBuilding(c,x.targetId,s);c.domestic.research=null;changed=true;reward={kind:'technology',technologyId:x.targetId};details=`掌握${TECHS[x.targetId].name}：${TECHS[x.targetId].description}${technologyUseText(x.targetId)}`.replace(/。$/,'');}else details=`${actual>0?'本轮研制有所进展，增加'+integerText(actual):'本轮研制未成，未有进展'}，已完成${progressText(c.domestic.research.progress)}%，下轮接续不重复收费`;break;
     case 'recruit':{
    if(x.recruitMode==='reserve'){
     actual=creditCityWork(s,c,'manpower',boost(def.reserveValue*reserveWorkScale(domesticAbility(o.unit,def))*factor*(1+technologyIncomeBonus(c,'manpower')),Math.min(ECONOMY_RULES.capacity.manpowerMax-c.manpower,cityWorkRemaining(s,c,'manpower',productionCapacity)),Math.floor),productionCapacity);
@@ -1005,7 +1031,8 @@ export function finishDomesticDay(s){
   if(kind==='research'&&!completionAvailable(s,c,x)){complete(s,a,c);continue;}
   if(ACTIONS[x.key].kind==='grain'&&hasStrategicTrait(u,'farmTroops')){const troopUnits=farmTroops(s,c,u),rule=strategicTraits(u,'farmTroops')[0].strategic;x.farmSource=u.id;x.farmRate=rule.bonus;x.farmDays++;x.farmContribution+=Math.min(1,troopUnits.reduce((n,v)=>n+v.troops,0)/rule.requiredTroops);}
   const lead=!x.assistance&&availableOpportunity(s,c,a.officerId,kind);
-  if(lead&&kind!=='research'&&kind!=='build'&&x.remaining>1&&completionAvailable(s,c,x)){
+  if(lead&&!['research','build','repair'].includes(kind)&&x.remaining>1&&completionAvailable(s,c,x)&&
+     (kind!=='heal'||c.wounded>0&&c.manpower<ECONOMY_RULES.capacity.manpowerMax)){
    // Keep at least one real working day and the original settlement roll.
    const saved=useWorkOpportunity(s,a,lead,x.remaining-1,'days');
    x.remaining-=saved;x.meritDays-=saved;
@@ -1021,7 +1048,13 @@ export function finishDomesticDay(s){
    x.remaining=Math.max(0,Math.round((x.remaining-progress-additional)*10000)/10000);
   }else x.remaining=Math.max(0,x.remaining-1);
   if(kind==='build')restoreBuilding(c,ACTIONS[x.key].value,x.siteId,Math.round(c.project.hpPerDay*beforeRemaining)-Math.round(c.project.hpPerDay*x.remaining),{finish:false});
-  if(kind==='repair'){const def=ACTIONS[x.key],work=workProfile(x.traitIds,def,x.targetId),factor=workFactor(outcome(x.repairRoll,effectiveDomesticChance(s,a)),work),quantity=x.traitIds.reduce((n,id)=>Math.max(n,WORK_TRAITS[id].quantity||0),0),record=buildingDurability(c,x.buildingKey),normal=Math.min(record.maxHp-record.hp,c.project.hpPerDay*factor*(1+quantity)*workQuantity(factor,work)*modifier.progress),extra=coop?.success&&!coop.applied?1+coop.gain*(work.cooperationMultiplier||1):1,baseline=Math.min(record.maxHp-record.hp,Math.max(0,Math.round(normal+x.repairCarry))),guided=normal*(1+(supervision?.rate||0)),assisted=Math.max(0,Math.min(record.maxHp-record.hp,Math.round(guided+x.repairCarry))),raw=guided*extra+x.repairCarry,rounded=Math.round(raw),actual=restoreBuilding(c,x.buildingKey,c.id,rounded);recordSupervisedProgress(supervision,baseline,assisted);x.repairCarry=actual<rounded?0:Math.round((raw-rounded)*10000)/10000;x.repairActual+=actual;if(coop&&!coop.applied)settleCooperation(s,a,c,coop,assisted,actual,'建筑耐久');if(record.hp===record.maxHp)x.remaining=0;}
+  if(kind==='repair'){const def=ACTIONS[x.key],work=workProfile(x.traitIds,def,x.targetId),factor=workFactor(outcome(x.repairRoll,effectiveDomesticChance(s,a)),work),quantity=x.traitIds.reduce((n,id)=>Math.max(n,WORK_TRAITS[id].quantity||0),0),record=buildingDurability(c,x.buildingKey),normal=Math.min(record.maxHp-record.hp,c.project.hpPerDay*factor*(1+quantity)*workQuantity(factor,work)*modifier.progress),extra=coop?.success&&!coop.applied?1+coop.gain*(work.cooperationMultiplier||1):1,baseline=Math.min(record.maxHp-record.hp,Math.max(0,Math.round(normal+x.repairCarry))),guided=normal*(1+(supervision?.rate||0)),assisted=Math.max(0,Math.min(record.maxHp-record.hp,Math.round(guided+x.repairCarry))),raw=guided*extra+x.repairCarry,rounded=Math.round(raw),actual=restoreBuilding(c,x.buildingKey,c.id,rounded);recordSupervisedProgress(supervision,baseline,assisted);x.repairCarry=actual<rounded?0:Math.round((raw-rounded)*10000)/10000;x.repairActual+=actual;if(coop&&!coop.applied)settleCooperation(s,a,c,coop,assisted,actual,'建筑耐久');
+   if(actual>0&&lead){
+    const gain=useWorkOpportunity(s,a,lead,record.maxHp-record.hp,'durability');
+    if(gain)x.repairActual+=restoreBuilding(c,x.buildingKey,c.id,gain);
+   }
+   if(record.hp===record.maxHp)x.remaining=0;
+  }
   if(kind==='research')advanceResearch(s,a,c,supervision);
   if(['build','repair'].includes(kind)){const hp=buildingDurability(c,c.project.key,c.project.siteId).hp;creditWorkMerit(s,a,c,c.project,hp-c.project.meritOriginHp,coop?.success&&coop.actual>0?coop:incidentSupport(s,a,(hp-beforeHp)/modifier.progress,hp-beforeHp));}
   if(kind==='research'){const progress=c.domestic.research.progress-beforeResearch;creditWorkMerit(s,a,c,c.domestic.research,c.domestic.research.progress,coop?.success&&coop.actual>0?coop:incidentSupport(s,a,progress/modifier.progress,progress));}

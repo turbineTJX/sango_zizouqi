@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 285,
-  "referenceHash": "3d796eec7761232de7b60a69232f9604ca59e759230e81a16c775d4406fc4777",
+  "screenshots": 290,
+  "referenceHash": "40caeec108b9259fc6eb1cbffbc75f7cb22d55fb9dc7a705a218710d478b29de",
   "items": [
     {
       "id": "action-85",
@@ -224,6 +224,8 @@
         "appointment-landscape",
         "opportunity-fair",
         "traits-architect",
+        "local-research",
+        "local-research-mobile",
         "technology-details",
         "technology-details-mobile"
       ]
@@ -360,6 +362,7 @@
         "traits-scout",
         "traits-road",
         "scout-endpoint-map",
+        "local-scout",
         "scout-via",
         "scout-legs",
         "scout-running",
@@ -636,6 +639,7 @@
         "diplomacy-cities",
         "diplomacy-officers",
         "opportunity-envoys",
+        "local-envoys",
         "traits-envoy",
         "diplomacy-appoint"
       ]
@@ -965,7 +969,8 @@
         "appointment-results",
         "appointment-results-mobile",
         "governor-income",
-        "harvest-outcomes"
+        "harvest-outcomes",
+        "local-breakthrough"
       ]
     },
     {

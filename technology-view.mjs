@@ -1,3 +1,6 @@
+import {technologyUseText,linkedTechnology,cityLeadUse} from './technology-opportunities.mjs';
+import {localOpportunities,opportunityName,opportunityReady,opportunityEnd,opportunityUse} from './city-opportunities.mjs';
+import {playerFaction} from './player-faction.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {progressText} from './number-rules.mjs';
 import {buildingSiteName} from './metropolitan-areas.mjs';
@@ -11,9 +14,14 @@ export function technologyMarkup(s,c){
  const profile=cityTechnologyProfile(c);if(!c?.domestic||!profile)return '';
  const active=c.domestic.research,assignment=s.campaign.domestic.assignments.find(a=>a.cityId===c.id&&a.action?.targetId===active?.type&&a.direction==='technology'),rate=assignment?researchDailyRate(s,c,assignment):0;
  const halted=active&&(besieged(s,c.id)||assignment?.action.paused),days=active&&rate>0?Math.ceil((100-active.progress)/rate):null;
+ const leads=c.owner===playerFaction(s)?localOpportunities(s,c):[];
  const card=id=>{
   const t=TECHS[id],known=knowsTechnology(c,id),allowed=technologyAllowed(c,id),researching=active?.type===id,reasons=known||researching?[]:technologyRequirements(c,id,{researchers:technologyResearchStaff(s,c)}),state=known?'complete':researching?'researching':!allowed?'foreign':reasons.length?'locked':'ready';
-  return `<article class="technology-node is-${state}" data-technology="${id}" data-technology-state="${state}"><div class="technology-node-title"><b>${esc(t.name)}</b><span>${known?'已掌握':researching?'研究中':!allowed?'本城无资质':reasons.length?'条件未满足':'可研究'}</span></div>${t.prerequisites.length?`<small class="technology-parent">前置 ${listDetail(t.name+'前置科技',['科技'],t.prerequisites.map(p=>[TECHS[p].name]))}</small>`:''}<small>${t.cost}金 · 基准${t.days}天</small><details><summary>详情</summary><p>${esc(t.description)}</p><p>${esc(technologyConditionText(id,c))}</p>${reasons.length?`<p class="technology-missing">当前缺少：${esc(reasons.join('、'))}</p>`:''}</details></article>`;
+  const lead=leads.find(o=>linkedTechnology(o.kind)===id);
+  const link=lead&&cityLeadUse(c,lead.kind);
+  const status=lead&&(opportunityReady(lead,s.campaign.day)?'余'+(opportunityEnd(lead)-s.campaign.day+1)+'天':'下旬起');
+  const opportunity=lead?opportunityName(lead)+' · '+status+' · '+(link?opportunityUse(lead)+'或'+link.use:known?'瞭望塔停用':'研成前仅限原用途'):'';
+  return `<article class="technology-node is-${state}" data-technology="${id}" data-technology-state="${state}"><div class="technology-node-title"><b>${esc(t.name)}</b><span>${known?'已掌握':researching?'研究中':!allowed?'本城无资质':reasons.length?'条件未满足':'可研究'}</span></div>${t.prerequisites.length?`<small class="technology-parent">前置 ${listDetail(t.name+'前置科技',['科技'],t.prerequisites.map(p=>[TECHS[p].name]))}</small>`:''}<small>${t.cost}金 · 基准${t.days}天</small>${lead?`<small class="technology-opportunity">${esc(opportunity)}</small>`:''}<details><summary>详情</summary><p>${esc(t.description)}</p>${technologyUseText(id)?`<p>本城配合 · ${esc(technologyUseText(id))}</p>`:''}<p>${esc(technologyConditionText(id,c))}</p>${reasons.length?`<p class="technology-missing">当前缺少：${esc(reasons.join('、'))}</p>`:''}</details></article>`;
  };
  const local=localTechnologies(c),others=Object.keys(TECHS).filter(id=>!technologyAllowed(c,id));
  const affinities=profile.affinities.map(a=>TECHNOLOGY_AFFINITIES[a]),troops=profile.troops.map(id=>TROOP_DESIGNS[id].name);

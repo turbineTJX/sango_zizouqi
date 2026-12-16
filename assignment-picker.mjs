@@ -59,9 +59,10 @@ export function assignmentPickerMarkup(s,p){
  if(['scout-officer','diplomacy-officer'].includes(p.kind))withPlanningQueries(s,()=>addOutlooks(s,p,all));
  const benchmark=all.some(r=>r.reference)&&!all.some(r=>r.other);
  if(benchmark)for(const key of ['other','terms','date'])columns.splice(columns.findIndex(c=>c[0]===key),1);
- if(p.kind==='diplomacy-officer'&&all.some(r=>r.introduction))columns.splice(columns.findIndex(c=>c[0]==='promise'),0,['introduction','商人引荐']);
- const source=all.find(r=>r.introSource)?.introSource;
- const note=benchmark?`暂无合适方案，以${({friendship:'赠礼',commerce:'购粮',negotiation:'停战'})[p.direction]}为例，洽谈不含路程`:source?source+' · 仅供本城下一位出发的使臣使用':'预计核阅日期含去程，签约须双方批准';
+ const usesRoad=all.some(r=>r.routeIntro);
+ if(p.kind==='diplomacy-officer'&&all.some(r=>r.introduction))columns.splice(columns.findIndex(c=>c[0]==='promise'),0,['introduction',usesRoad?'出使引荐':'商人引荐']);
+ const source=all.find(r=>usesRoad?r.routeIntro:r.introSource)?.introSource;
+ const note=benchmark?`暂无合适方案，以${({friendship:'赠礼',commerce:'购粮',negotiation:'停战'})[p.direction]}为例，洽谈不含路程`:usesRoad?source+' · 本城出使与开市共用一次':source?source+' · 仅供本城下一位出发的使臣使用':'预计核阅日期含去程，签约须双方批准';
  const query=p.query?.trim(),sort=p.sort||(officer&&!treasure?'stat':'name'),direction=p.order||'desc';
  const rows=sortRows(all.filter(r=>!query||[r.name,r.unit?.courtesy].some(n=>n?.includes(query))),sort,direction,(r,k)=>r[k]).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason));
  const selected=all.find(r=>r.id===p.selected&&!r.reason),title=treasure?'选择接收武将':officer?'选择执行人':target?'选择侦察终点':'选择派出城市';

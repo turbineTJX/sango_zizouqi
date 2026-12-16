@@ -72,6 +72,7 @@ if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(['specialties','opportunities','appointments','loyalty'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs');
 if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
+if(['localTechnology','technology'].includes(group))files.push('technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
@@ -1261,6 +1262,59 @@ const groups={
   const s=newCampaign(281,'guandu-200');await load(s);await click('faction-diplomacy');await shot('diplomacy','外交待处理与目标方针');await page.locator('.diplomatic-staff>summary').click();const o=diplomaticOfficerCandidates(s,'cao','commerce')[0];await page.locator('#diplomacy-city-commerce-button').click();await shot('diplomacy-cities','外交派出城市表');await page.locator('[data-assignment-choice="'+o.location+'"]').check();await click('assignment-picker-confirm');await page.locator('#diplomacy-officer-commerce-button').click();await shot('diplomacy-officers','外交执行人表');await page.locator('[data-assignment-choice="'+o.unit.id+'"]').check();await click('assignment-picker-confirm');await shot('diplomacy-appoint','先选出发城市再选使臣');await page.locator('.diplomatic-budget-settings>summary').click();await shot('diplomacy-budget','外交预算与保存','[data-action="diplomacy-budget"]');
   await groups.diplomacyReplies();
   const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'有两件真实登记宝物的演示存档');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await chooseAssignment(page,'#treasure-recipient',receiver);await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
+ },
+ async localTechnology(){
+  const s=newCampaign(37,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
+  const advance=()=>{
+   assert.equal(beginExecution(s),null);
+   for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
+   validateCampaign(JSON.parse(serializeCampaign(s)));
+  };
+  assert.equal(dispatchScout(s,home,who('夏侯恩'),'junction:atlas-qiao:xuchang'),null);advance();
+  await load(s,'官渡第11天，夏侯恩的斥候带回鄢陵商路');
+  await city();await click('city-domestic');
+  await page.locator('[data-action="domestic-direction-open"][data-direction="technology"]').click();
+  await page.locator('.domestic-slots .empty:not([disabled])').first().click();
+  await page.locator('[data-personnel-choice="'+who('郭嘉')+'"]').check();
+  const work=page.locator('tr.selected .appointment-outlook').first();
+  assert.equal(await work.innerText(),'商税法');
+  const before=await save();
+  await work.getByRole('button').click();
+  const detail=page.locator('dialog.list-detail');
+  assert.match(await detail.innerText(),/夏侯恩促成沿途商路/);
+  assert.match(await detail.innerText(),/本城使臣/);
+  await shot('local-research','许昌获得商路，点郭嘉预计先办的商税法查看缘由');
+  await page.setViewportSize({width:844,height:390});
+  await detail.getByText('可用机会',{exact:true}).scrollIntoViewIfNeeded();
+  await shot('local-research-mobile','手机横屏查看商路期限与许昌研成后的用途');
+  await detail.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),before);
+  assert.equal(assignDomestic(s,home,'technology',who('郭嘉')),null);advance();
+  assert.ok(s.cities.find(c=>c.id===home).domestic.techs.includes('taxation'));
+  const {setDiplomaticGoal}=await import('../diplomacy.mjs');
+  assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
+  await load(s,'官渡第21天，郭嘉在许昌研成商税法，商路尚未使用');
+  await page.locator('.harvest-strip>summary').click();await click('harvest-review');
+  const card=page.locator('.reward-technology').filter({hasText:'商税法'}).first();
+  assert.match(await card.innerText(),/沿途商路/);
+  await shot('local-breakthrough','旬收获显示商税法在本城新增的用途','.reward-technology');
+  await load(s,'同一商路可留给开市，也可在许昌实际出使时使用');
+  page.setDefaultTimeout(30000);
+  await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();
+  await chooseAssignment(page,'#diplomacy-city-friendship-button',home);
+  await page.locator('#diplomacy-officer-friendship-button').click();
+  const table=page.locator('.task-personnel');
+  assert.match(await table.innerText(),/商税法/);assert.match(await table.innerText(),/省50金/);assert.match(await table.innerText(),/洽谈省2天/);
+  await shot('local-envoys','许昌商路只用一次，比较使臣省钱或抢时间的效果');
+  const envoy=who('甄氏');assert.ok(assignDiplomat(s,envoy,'friendship').applied);advance();
+  assert.equal(s.campaign.diplomacy.proposals.find(p=>p.officerId===envoy)?.introduction?.viaTech,'taxation');
+  await load(s,'官渡第31天，甄氏已经用掉上一份商路，夏侯恩准备从许昌侦察陈留');
+  const saved=await save();
+  await click('scout-open');await chooseAssignment(page,'#scout-city',home);await chooseAssignment(page,'#scout-officer',who('夏侯恩'));
+  await page.locator('[data-command-city="chenliu"]').press('Enter');
+  assert.match(await page.locator('.scout-finding').innerText(),/商税法/);
+  assert.deepEqual(await save(),saved);
+  await shot('local-scout','侦察前核对许昌商税法给商路增加的用途','.scout-finding');
  },
  async technology(){
   const s=newCampaign(1),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);c.domestic.techs=['militaryRegistry'];

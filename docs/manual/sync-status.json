@@ -333,8 +333,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-16T08:49:12.047Z",
-      "note": "阵法格、战意与后备单列为阵法演练。首页试玩沿用自由编阵，未开启对应结算。已复核编队和回看界面，4275 组原对局不变，原操作与实拍适用。",
+      "reviewedAt": "2026-12-16T09:29:40.426Z",
+      "note": "确认该行动仅关联指引文件的内政委任段落改动。四兵种试玩的步骤、截图校验值、布阵和交战入口均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formationTrial"
@@ -3424,6 +3424,7 @@
         "strategic.css",
         "styles.css",
         "talent-lifecycle.mjs",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -3445,8 +3446,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -3991,6 +3992,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4008,11 +4010,12 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:09.232Z",
-      "note": "复核委任、改任、太守督办和人才入口。重拍单行事项名、选中前后、图志详情和人才推进对照，横屏点开再返回保留人选，改任和审批仍用原确认流程。",
+      "reviewedAt": "2026-12-16T09:29:28.191Z",
+      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
       "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
+        "localTechnology",
         "opportunities",
         "specialties",
         "technology"
@@ -4099,6 +4102,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4116,8 +4120,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
       "screenshots": "unchanged",
       "captureGroups": [
         "workDetails"
@@ -4204,6 +4208,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4221,9 +4226,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:09.232Z",
-      "note": "复核委任、改任、太守督办和人才入口。重拍单行事项名、选中前后、图志详情和人才推进对照，横屏点开再返回保留人选，改任和审批仍用原确认流程。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
         "timing"
@@ -4428,6 +4433,7 @@
         "tactic-power.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
         "technology-view.mjs",
         "town-art.mjs",
         "town-geometry.mjs",
@@ -4529,6 +4535,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4635,6 +4642,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4652,9 +4660,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:09.232Z",
-      "note": "复核委任、改任、太守督办和人才入口。重拍单行事项名、选中前后、图志详情和人才推进对照，横屏点开再返回保留人选，改任和审批仍用原确认流程。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "governor",
         "specialties",
@@ -4742,6 +4750,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4759,8 +4768,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -4851,6 +4860,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4868,8 +4878,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs"
@@ -4960,6 +4970,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -4977,8 +4988,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs"
@@ -5032,6 +5043,8 @@
         "tactic-learning.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
+        "technology-view.mjs",
         "treasure-design-validation.mjs"
       ],
       "groups": [
@@ -5109,6 +5122,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -5181,6 +5195,8 @@
         "tactic-learning.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
+        "technology-view.mjs",
         "treasure-design-validation.mjs"
       ],
       "groups": [
@@ -5258,6 +5274,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -5330,6 +5347,8 @@
         "tactic-learning.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
+        "technology-view.mjs",
         "treasure-design-validation.mjs"
       ],
       "groups": [
@@ -5407,6 +5426,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -5512,6 +5532,7 @@
         "strategic.css",
         "styles.css",
         "technology-design-validation.mjs",
+        "technology-opportunities.mjs",
         "technology-research-staff.mjs",
         "technology-view.mjs",
         "town-geometry.mjs",
@@ -5529,8 +5550,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -5878,6 +5899,7 @@
         "talent-core.mjs",
         "talent-lifecycle.mjs",
         "talent-view.mjs",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -5893,9 +5915,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:09.232Z",
-      "note": "复核委任、改任、太守督办和人才入口。重拍单行事项名、选中前后、图志详情和人才推进对照，横屏点开再返回保留人选，改任和审批仍用原确认流程。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-16T09:29:31.226Z",
+      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "loyalty",
         "opportunities",
@@ -5969,6 +5991,7 @@
         "strategic.css",
         "styles.css",
         "talent-lifecycle.mjs",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -5984,12 +6007,13 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T09:29:28.191Z",
+      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
         "listDetails",
+        "localTechnology",
         "opportunities",
         "scouting",
         "specialties"
@@ -6062,6 +6086,7 @@
         "strategic.css",
         "styles.css",
         "talent-lifecycle.mjs",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -6077,8 +6102,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "listDetails",
@@ -6136,6 +6161,7 @@
         "tactic-tempo.mjs",
         "tactics.mjs",
         "talent-lifecycle.mjs",
+        "technology-opportunities.mjs",
         "treasure-design-validation.mjs"
       ],
       "groups": [
@@ -6199,6 +6225,7 @@
         "strategic.css",
         "styles.css",
         "talent-lifecycle.mjs",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -6288,6 +6315,7 @@
         "strategic.css",
         "styles.css",
         "talent-lifecycle.mjs",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -6303,8 +6331,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -12283,8 +12311,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:37.363Z",
+      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -12369,8 +12397,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:37.363Z",
+      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -12455,8 +12483,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:17.103Z",
-      "note": "复测满员改任、暂缓、立即执行、返回和太守任免与审批。城中事务明细、城市重心及统一委任仍在原入口，优先级截图保留已滚到调整按钮的状态。候选表样式仅用于内政选人。",
+      "reviewedAt": "2026-12-16T09:29:37.363Z",
+      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -12825,6 +12853,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -12840,8 +12869,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -12919,6 +12948,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -12934,8 +12964,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -13013,6 +13043,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -13028,11 +13059,12 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T09:29:28.191Z",
+      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "diplomacy",
+        "localTechnology",
         "opportunities",
         "specialties"
       ]
@@ -13211,6 +13243,7 @@
         "tactic-outcomes.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
         "town-layout.mjs",
         "trait-mechanics.mjs",
         "treasure-design-validation.mjs",
@@ -13291,6 +13324,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -13385,6 +13419,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -13400,8 +13435,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -13479,6 +13514,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -13494,8 +13530,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -13573,6 +13609,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -13588,8 +13625,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:23.795Z",
-      "note": "对照情报、侦察和外交各项步骤及图片，复拍侦察和使臣选人。委任指引和内政候选表未用于路线、经费、签署与履约。战场状态显示不进入这些窗口。",
+      "reviewedAt": "2026-12-16T09:29:34.251Z",
+      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -13671,6 +13708,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -13887,6 +13925,7 @@
         "tactic-power.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
         "town-art.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -13978,6 +14017,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -14195,6 +14235,7 @@
         "tactic-power.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
         "town-art.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -14286,6 +14327,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -20246,6 +20288,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -20261,8 +20304,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:29.145Z",
-      "note": "核对进行、奏报与收获明细，实测工坊完工后从任职成效打开记录。选人预估和战场军略表现没有改变上述流程与图示。",
+      "reviewedAt": "2026-12-16T09:29:37.363Z",
+      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -20348,6 +20391,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -20363,8 +20407,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:29.145Z",
-      "note": "核对进行、奏报与收获明细，实测工坊完工后从任职成效打开记录。选人预估和战场军略表现没有改变上述流程与图示。",
+      "reviewedAt": "2026-12-16T09:29:37.363Z",
+      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reports"
@@ -20449,6 +20493,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -20464,10 +20509,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T08:40:29.145Z",
-      "note": "核对进行、奏报与收获明细，实测工坊完工后从任职成效打开记录。选人预估和战场军略表现没有改变上述流程与图示。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T09:29:28.191Z",
+      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
+      "screenshots": "recaptured",
       "captureGroups": [
+        "localTechnology",
         "opportunities",
         "reports"
       ]
@@ -20672,6 +20718,7 @@
         "tactic-power.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
         "town-art.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -20770,6 +20817,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -20937,6 +20985,7 @@
         "tactic-outcomes.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
         "town-art.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -21030,6 +21079,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",
@@ -21233,6 +21283,7 @@
         "tactic-outcomes.mjs",
         "tactic-tempo.mjs",
         "tactics.mjs",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "town-setting.mjs",
@@ -21323,6 +21374,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
         "ui-controls.mjs",

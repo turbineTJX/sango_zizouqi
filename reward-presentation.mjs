@@ -1,3 +1,4 @@
+import {technologyUseText} from './technology-opportunities.mjs';
 import {opportunityPanel} from './city-opportunities-view.mjs';
 import {completeDaysText} from './number-rules.mjs';
 import {listDetail} from './ui-detail-table.mjs';
@@ -50,7 +51,7 @@ export function outcomeReportData(s,e){
   for(const [key,label]of resources)if(reward.incomeDelta[key])add('基础'+label+'产出',signed(reward.incomeDelta[key])+'／旬');
   if(!Object.values(reward.incomeDelta).some(Boolean))add('设施用途',BUILDINGS[reward.buildingKey].description);
  }else if(reward?.kind==='technology'){
-  const tech=TECHNOLOGIES.records.find(t=>t.id===reward.technologyId);title=(tech?.name||'技术')+'研究完成';add('解锁效果',tech?.parameters.description);
+  const tech=TECHNOLOGIES.records.find(t=>t.id===reward.technologyId);title=(tech?.name||'技术')+'研究完成';add('解锁效果',tech?.parameters.description);add('本城配合',technologyUseText(reward.technologyId));
  }else if(reward?.kind==='officer'){
   title=person+'加入本方';add('签约地点',place(reward.location));add('赴任状态',reward.destination?'赴任途中':'已在本城');if(reward.destination)add('赴任目的地',place(reward.destination));
   if(r.signing)add('促成签约',r.signing);
@@ -160,7 +161,7 @@ function rewardBody(s,e){
  }
  if(r.kind==='technology'){
   const tech=TECHNOLOGIES.records.find(t=>t.id===r.technologyId);
-  return `<h3>${esc(tech?.name)}</h3><div class="reward-effect">${esc(mapNode(s,e.cityId)?.name)}：${esc(tech?.parameters.description)}</div>${link('campaign-info-detail','查看城市',`data-kind="city" data-id="${esc(e.cityId)}"`)}`;
+  return `<h3>${esc(tech?.name)}</h3><div class="reward-effect">${esc(mapNode(s,e.cityId)?.name)}：${esc(tech?.parameters.description)}${esc(technologyUseText(r.technologyId))}</div>${link('campaign-info-detail','查看城市',`data-kind="city" data-id="${esc(e.cityId)}"`)}`;
  }
  return '';
 }

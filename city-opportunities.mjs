@@ -1,3 +1,5 @@
+import {TECHS} from './city-technology.mjs';
+import {cityLeadUse,linkedAmount,validLinkedUse} from './technology-opportunities.mjs';
 import {activeGovernor} from './governor-supervision.mjs';
 import {strategicTraits,hasStrategicTrait} from './strategic-traits.mjs';
 import {scoutMethod} from './appointment-methods.mjs';
@@ -21,6 +23,10 @@ export const opportunityName=o=>rules[o.kind].name;
 export const opportunitySource=o=>people(o)+' · '+opportunityName(o);
 const adaptedAmount=o=>o.kind==='survey'?Math.floor(o.amount/4):o.amount*4;
 export function opportunityBenefit(o){
+ if(o.viaTech){
+  const text=o.kind==='market'?'接洽费减半或加快首轮洽谈':o.kind==='artisan'?'额外修复最多'+linkedAmount(o)+'点耐久':'最多省'+linkedAmount(o)+'天';
+  return TECHS[o.viaTech].name+' · '+text;
+ }
  if(o.adaptedBy)return OFFICER_BY_ID[o.adaptedBy].name+'营造，'+(o.kind==='survey'?'额外施工最多'+adaptedAmount(o)+'天':'研究最多加'+adaptedAmount(o)+'点');
  if(o.kind==='merchant')return '接洽费减半或加快首轮洽谈';
  if(o.kind==='survey')return '研究进度最多加'+o.amount+'点';
@@ -59,7 +65,10 @@ export function availableOpportunity(s,c,officerId,kind){
  if(!leads?.length)return;
  const ready=o=>live(s,c,o)&&opportunityReady(o,s.campaign.day)&&o.people.at(-1)!==officerId;
  const direct=leads.find(o=>ready(o)&&(kind==='envoy'?o.kind==='merchant':rules[o.kind].kinds.includes(kind)));
- if(direct||!['build','research'].includes(kind))return direct;
+ if(direct)return direct;
+ const linked=leads.find(o=>ready(o)&&cityLeadUse(c,o.kind)?.kind===kind);
+ if(linked)return {...linked,viaTech:cityLeadUse(c,linked.kind).tech};
+ if(!['build','research'].includes(kind))return;
  const other=leads.find(o=>o.kind===(kind==='build'?'survey':'artisan')&&ready(o));
  if(!other)return;
  return hasStrategicTrait({id:officerId},'adaptPlans')?{...other,adaptedBy:officerId}:governorAdaptation(s,c,other);
@@ -67,15 +76,18 @@ export function availableOpportunity(s,c,officerId,kind){
 export function useWorkOpportunity(s,a,o,room,unit){
  const x=a.action;
  if(!o||x.assistance||room<=0)return 0;
- const gain=Math.round(Math.min(room,o.adaptedBy?adaptedAmount(o):o.amount)*10000)/10000;
+ const gain=Math.round(Math.min(room,o.viaTech?linkedAmount(o):o.adaptedBy?adaptedAmount(o):o.amount)*10000)/10000;
  if(!gain)return 0;
- const source=o.adaptedBy?s.campaign.domestic.leads?.find(v=>v.cityId===o.cityId&&v.kind===o.kind&&v.day===o.day):o;
- x.assistance=useOpportunity(s,source,gain,unit);
- if(x.assistance&&o.adaptedBy)x.assistance.adaptedBy=o.adaptedBy;
+ x.assistance=useOpportunity(s,o,gain,unit);
  return x.assistance?gain:0;
 }
 export function useOpportunity(s,o,amount,unit){
- const list=s.campaign.domestic.leads,i=list?.indexOf(o)??-1;
+ const list=s.campaign.domestic.leads;
+ const i=o.adaptedBy||o.viaTech?list?.findIndex(v=>v.cityId===o.cityId&&v.faction===o.faction&&v.kind===o.kind&&v.day===o.day)??-1:list?.indexOf(o)??-1;
+ if(o.viaTech){
+  const c=s.cities.find(c=>c.id===o.cityId);
+  if(!c||!live(s,c,o)||!opportunityReady(o,s.campaign.day)||cityLeadUse(c,o.kind)?.tech!==o.viaTech)return;
+ }
  if(i<0||!(amount>0))return;
  list.splice(i,1);
  if(!list.length)delete s.campaign.domestic.leads;
@@ -84,7 +96,7 @@ export function useOpportunity(s,o,amount,unit){
 export function opportunityReceipt(o){
  const name=OFFICER_BY_ID[o.people.at(-1)].name;
  const reason=({market:'借'+name+'探明的商路',survey:'据'+name+'带回的图志',letter:'凭'+name+'带回的荐书',artisan:name+'招来的工匠相助',grain:name+'备齐军粮',merchant:'经'+name+'联系商人引荐'})[o.kind];
- return (o.adaptedBy?OFFICER_BY_ID[o.adaptedBy].name+'营造，':'')+reason+'，'+({research:'研究额外推进',work:'额外施工',days:'节省',gold:'接洽省下',talk:'首轮洽谈预计省下'})[o.unit]+o.amountUsed+({gold:'金',research:'点'}[o.unit]||'天');
+ return (o.viaTech?TECHS[o.viaTech].name+'，':o.adaptedBy?OFFICER_BY_ID[o.adaptedBy].name+'营造，':'')+reason+'，'+({research:'研究额外推进',work:'额外施工',durability:'额外修复耐久',days:'节省',gold:'接洽省下',talk:'首轮洽谈预计省下'})[o.unit]+o.amountUsed+({gold:'金',research:'点',durability:'点'}[o.unit]||'天');
 }
 export function scoutOpportunities(u,site){
  const method=scoutMethod(u);
@@ -126,7 +138,7 @@ export function validOpportunities(s){
  if(rows===undefined)return true;
  const seen=new Set();
  return Array.isArray(rows)&&rows.every(o=>{
-  if(!validLead(s,o)||o.adaptedBy!==undefined||o.usedDay!==undefined||o.amountUsed!==undefined||o.unit!==undefined||!s.cities.some(c=>live(s,c,o)))return false;
+  if(!validLead(s,o)||o.viaTech!==undefined||o.adaptedBy!==undefined||o.usedDay!==undefined||o.amountUsed!==undefined||o.unit!==undefined||!s.cities.some(c=>live(s,c,o)))return false;
   const k=o.cityId+':'+o.kind;
   if(seen.has(k))return false;
   seen.add(k);return true;
@@ -137,6 +149,7 @@ export function validOpportunityReceipt(s,o,kind,officerId,cityId,faction){
  if(!validLead(s,o)||o.cityId!==cityId||o.faction!==faction||o.people.at(-1)===officerId||
     !Number.isSafeInteger(o.usedDay)||!opportunityReady(o,o.usedDay)||o.usedDay>s.campaign.day||
     !Number.isFinite(o.amountUsed)||o.amountUsed<=0)return false;
+ if(o.viaTech!==undefined)return validLinkedUse(s,o,kind);
  if(o.adaptedBy!==undefined)return Object.hasOwn(OFFICER_BY_ID,o.adaptedBy)&&hasStrategicTrait({id:o.adaptedBy},'adaptPlans')&&
   (kind==='build'&&o.kind==='survey'&&o.unit==='work'||kind==='research'&&o.kind==='artisan'&&o.unit==='research')&&o.amountUsed<=adaptedAmount(o);
  if(kind==='envoy')return o.kind==='merchant'&&Number.isSafeInteger(o.amountUsed)&&

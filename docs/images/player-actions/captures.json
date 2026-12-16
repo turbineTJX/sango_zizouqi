@@ -2660,8 +2660,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T06:38:27.448Z",
-    "sourceHash": "34bcc533eb8835de50e0138ae99c2312147f749d4db68372b6d8886a7b21b7e8"
+    "capturedAt": "2026-12-16T08:49:32.939Z",
+    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
   },
   "technology-details-mobile": {
     "title": "手机查看进阶科技效果与缺少条件",
@@ -2672,8 +2672,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-16T06:38:27.919Z",
-    "sourceHash": "34bcc533eb8835de50e0138ae99c2312147f749d4db68372b6d8886a7b21b7e8"
+    "capturedAt": "2026-12-16T08:49:33.408Z",
+    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
   },
   "scout-endpoint-map": {
     "title": "在地图选择侦察终点并确认",
@@ -3706,5 +3706,65 @@
     },
     "capturedAt": "2026-12-16T08:24:08.502Z",
     "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
+  },
+  "local-research": {
+    "title": "许昌获得商路，点郭嘉预计先办的商税法查看缘由",
+    "file": "images/player-actions/local-research.webp",
+    "group": "localTechnology",
+    "sample": "官渡第11天，夏侯恩的斥候带回鄢陵商路",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-16T09:26:04.360Z",
+    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
+  },
+  "local-research-mobile": {
+    "title": "手机横屏查看商路期限与许昌研成后的用途",
+    "file": "images/player-actions/local-research-mobile.webp",
+    "group": "localTechnology",
+    "sample": "官渡第11天，夏侯恩的斥候带回鄢陵商路",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-16T09:26:06.287Z",
+    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
+  },
+  "local-breakthrough": {
+    "title": "旬收获显示商税法在本城新增的用途",
+    "file": "images/player-actions/local-breakthrough.webp",
+    "group": "localTechnology",
+    "sample": "官渡第21天，郭嘉在许昌研成商税法，商路尚未使用",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-16T09:26:19.416Z",
+    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
+  },
+  "local-envoys": {
+    "title": "许昌商路只用一次，比较使臣省钱或抢时间的效果",
+    "file": "images/player-actions/local-envoys.webp",
+    "group": "localTechnology",
+    "sample": "同一商路可留给开市，也可在许昌实际出使时使用",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-16T09:26:30.085Z",
+    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
+  },
+  "local-scout": {
+    "title": "侦察前核对许昌商税法给商路增加的用途",
+    "file": "images/player-actions/local-scout.webp",
+    "group": "localTechnology",
+    "sample": "官渡第31天，甄氏已经用掉上一份商路，夏侯恩准备从许昌侦察陈留",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-16T09:26:46.126Z",
+    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
   }
 }

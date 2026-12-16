@@ -1,3 +1,4 @@
+import {cityLeadUse} from './technology-opportunities.mjs';
 import {localOpportunities,scoutOpportunities,scoutVisits,opportunityEnd,opportunityName,opportunityBenefit,opportunityUse,freshScoutSite} from './city-opportunities.mjs';
 import {scoutMethodName,scoutMethod} from './appointment-methods.mjs';
 import {routeDetailLink} from './ui-detail-table.mjs';
@@ -87,7 +88,11 @@ export function scoutingMarkup(s,selection={},mapMarkup='',selected=scoutSelecti
  if(officer&&target&&trip){
   const arrival=s.campaign.day+trip.days-1,visits=target.units&&scoutVisits(officer.unit);
   const held=localOpportunities(s,city).filter(o=>opportunityEnd(o)>=arrival);
-  const benefits=scoutOpportunities(officer.unit,target).map(o=>opportunityName(o)+' · '+(held.some(v=>v.kind===o.kind)?'已有，不能叠加':opportunityUse(o)+'，'+opportunityBenefit(o)));
+  const benefits=scoutOpportunities(officer.unit,target).map(o=>{
+   const link=cityLeadUse(city,o.kind);
+   const alternate=link?'，或用于'+link.use+'（'+opportunityBenefit({...o,viaTech:link.tech})+'）':'';
+   return opportunityName(o)+' · '+(held.some(v=>v.kind===o.kind)?'已有，不能叠加':opportunityUse(o)+'，'+opportunityBenefit(o)+alternate);
+  });
   if(visits)benefits.push(visits>1?'识才可访两人':'可寻访当地在野人才');
   finding=freshScoutSite(s,city.owner,target.id,arrival)?benefits.join('。'):'抵达时原侦察视野预计仍余十天以上，本次只更新情报。';
  }

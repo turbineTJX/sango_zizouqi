@@ -1,4 +1,4 @@
-import {opportunityName,opportunityBenefit} from './city-opportunities.mjs';
+import {opportunityName,opportunityBenefit,opportunityUse} from './city-opportunities.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
 import {supervisionProfile,supervisionLabel,supervisedChance} from './governor-supervision.mjs';
 import {listDetail} from './ui-detail-table.mjs';
@@ -112,6 +112,14 @@ function outlookDetail(u,plan){
  if(plan.cost!=null)rows.push(['支出',plan.cost+'金']);
  const lead=plan.opportunity;
  if(lead)rows.push(['城中机会',opportunityName(lead)],['来源',OFFICER_BY_ID[lead.people.at(-1)].name],['效果',opportunityBenefit(lead)]);
+ if(lead?.viaTech)rows.push(['共用一次','也可用于'+opportunityUse(lead)]);
+ if(plan.research){
+  const {effect,link,cause}=plan.research;
+  if(cause)rows.push(['研制缘由',cause.officer+'促成'+cause.name+'，机会还剩'+cause.days+'天']);
+  rows.push(['本城研成后',effect]);
+  if(link)rows.push(['可用机会',link]);
+  if(cause)rows.push(['期限','研制不预留机会。若已另用或过期，须等下次机会。']);
+ }
  if(plan.benefit)rows.push(['可能收获',plan.benefit]);
  return rows.length===1?esc(plan.label):listDetail(u.name+'的拟办事务',['项目','预估'],rows,'项',plan.label);
 }
