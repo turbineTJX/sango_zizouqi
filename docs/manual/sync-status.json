@@ -6499,9 +6499,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T11:44:21.652Z",
-      "note": "实拍许昌商路来源、使臣预估、人才线索与签约。发现地、促成人、时限分列，签约接洽次数、投入和用时独立显示，查看不提交委派。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-16T11:58:45.604Z",
+      "note": "核对人才接洽、签约和奏报。只调整地图与旬末双人画面的应答，委任、签约、查看事项和返回奏报的步骤及原图未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "loyalty",
         "opportunities",
@@ -21518,8 +21518,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T11:44:28.022Z",
-      "note": "实拍双人连携、人物应答、奏报和旬收获。核对出使节省50金、开市协作增收59金及交情变化，横竖屏检查头像、台词边界、逐项明细和返回后存档。",
+      "reviewedAt": "2026-12-16T11:58:40.966Z",
+      "note": "实拍许昌出使与开市。核对左右头像、简短应答、太守与经办人的分工，手机横屏和竖屏均能读完整台词。收益、查阅和返回操作不变。",
       "screenshots": "recaptured",
       "captureGroups": [
         "mapSelection",
@@ -21623,9 +21623,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T11:44:28.022Z",
-      "note": "实拍双人连携、人物应答、奏报和旬收获。核对出使节省50金、开市协作增收59金及交情变化，横竖屏检查头像、台词边界、逐项明细和返回后存档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-16T11:58:45.604Z",
+      "note": "核对人才接洽、签约和奏报。只调整地图与旬末双人画面的应答，委任、签约、查看事项和返回奏报的步骤及原图未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "reports"
       ]
@@ -21726,8 +21726,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T11:44:28.022Z",
-      "note": "实拍双人连携、人物应答、奏报和旬收获。核对出使节省50金、开市协作增收59金及交情变化，横竖屏检查头像、台词边界、逐项明细和返回后存档。",
+      "reviewedAt": "2026-12-16T11:58:40.966Z",
+      "note": "实拍许昌出使与开市。核对左右头像、简短应答、太守与经办人的分工，手机横屏和竖屏均能读完整台词。收益、查阅和返回操作不变。",
       "screenshots": "recaptured",
       "captureGroups": [
         "localTechnology",

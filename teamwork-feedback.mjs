@@ -56,7 +56,7 @@ export function teamworkFacts(s,nodes){
    const cause=tech|| (o.adaptedBy?'营造':lead);
    const helpers=[...o.people,o.adaptedBy];
    add(tech?100:90,cause,helpers,actor,action,saved(o),{
-    source:o.kind,opportunity:lead!==cause?lead:undefined,planner:name(o.adaptedBy)
+    source:o.kind,job:ACTIONS[n.key]?.kind,opportunity:lead!==cause?lead:undefined,planner:name(o.adaptedBy)
    },o);
   }
   if(domestic&&n.phase==='cooperation'&&r.success&&r.actual>0&&r.productive!==false){
@@ -70,7 +70,7 @@ export function teamworkFacts(s,nodes){
   if(g&&Array.isArray(g.supervisors)&&(g.gain>0||r.actual>0||r.changed)){
    const grade=g.grade?g.grade.before+'转为'+g.grade.after:'';
    const gain=workGain(n.key,g.gain);
-   add(grade?80:50,'太守督办',g.supervisors.map(v=>v.officerId),actor,job,grade||gain,grade?{extra:gain}:{});
+   add(grade?80:50,'太守督办',g.supervisors.map(v=>v.officerId),actor,job,grade||gain,{job:ACTIONS[n.key]?.kind,extra:grade?gain:undefined});
   }
   if(n.category==='talent'&&n.phase==='signed'&&r.referredBy&&r.reward?.kind==='officer'){
    const executor=n.officerIds.find(id=>id!==actor);
@@ -84,30 +84,51 @@ export function teamworkFacts(s,nodes){
    // For a colleague's ongoing project the reporter came to their aid.
    // Ordinary joint stories are filed under the reporter's own work.
    const owner=i.officerIds?.[0]||i.sourceOfficerId;
-   if(!Object.values(delta||{}).some(v=>v<0))add(95,'同心',[i.sourceOfficerId,i.otherOfficerId],owner,DOMESTIC_INCIDENTS[i.code]?.name,gain,good&&relation?{rapport:'+'+round(i.relationship.delta)}:{});
+   if(!Object.values(delta||{}).some(v=>v<0))add(95,'同心',[i.sourceOfficerId,i.otherOfficerId],owner,DOMESTIC_INCIDENTS[i.code]?.name,gain,{incident:i.code,rapport:good&&relation?'+'+round(i.relationship.delta):undefined});
   }
  }
  return rows.sort(compare);
 }
 
 // The person doing the work speaks. Draw on the receipt, never today's staff.
-function response(r){
- const {city,action,source,reason}=r;
- if(source==='market'&&action==='出使')return '从'+city+'出使，正好用上你探明的商路！';
- if(source==='market')return '你探明了商路，'+city+'的买卖就好办了！';
- if(source==='merchant')return '有了你的引荐，这趟从'+city+'出使顺利多了！';
- if(source==='survey')return '你带回的图志，帮了'+city+'的大忙！';
- if(source==='artisan')return '这些巧匠来得正好，'+city+'这边有了帮手！';
- if(source==='grain')return '你备下的军粮，'+city+'正用得上！';
- if(source==='letter')return '荐书送来得正是时候，'+city+'这边进展快多了！';
- if(reason==='举荐')return '多亏你举荐，'+city+'又添一位贤才！';
- if(reason==='太守督办')return '得太守指点，'+city+'这回'+action+'更顺利了！';
- if(reason==='同心')return '你我同心，真是'+city+'之幸！';
- if(r.job==='cash')return '有你相助，'+city+'这场集市可真热闹！';
- if(r.job==='grain')return '咱们合力，给'+city+'多添了好些粮！';
- if(r.job==='heal')return '幸有你搭手，'+city+'的伤兵能早日康复了！';
- if(r.job==='research')return '听你一席话，'+city+'的研制又有进展了！';
- return '有你相助，'+city+'这回'+action+'更顺利了！';
+function response({city,source,reason,job,incident,action}){
+ // Speak about the work itself. A shorter job is not necessarily a finished one.
+ if(source==='market'&&action==='出使')return '这趟从'+city+'出使，用上了你探的那条商路。';
+ if(source==='market')return '商路摸清了，'+city+'的集市就能早些开了。';
+ if(source==='merchant')return '这趟从'+city+'出使，劳你替我引见了。';
+ if(source==='survey'){
+  if(job==='build')return city+'动工时，用上了你带回的图志。';
+  if(job==='prepare')return '有了这份图志，'+city+'的守备就好安排了。';
+  return '你带回的图志，'+city+'这边已经用上了。';
+ }
+ if(source==='artisan'){
+  if(job==='repair')return '你找来的工匠，已在'+city+'帮着修缮了。';
+  return '你找来的师傅，已在'+city+'帮忙了。';
+ }
+ if(source==='grain')return job==='heal'?'你备的粮，已拨给'+city+'的伤兵了。':'你备的粮，'+city+'营里已经用上了。';
+ if(source==='letter')return '你那封荐书，省了'+city+'这边不少工夫。';
+ if(reason==='举荐')return '你举荐的那位，已答应来'+city+'任职。';
+ if(reason==='太守督办'){
+  if(job==='cash')return '照太守的办法，'+city+'这回多收了些。';
+  if(job==='research')return '按太守的指点，'+city+'的研制有了进展。';
+  if(job==='build'||job==='repair')return '太守过问后，'+city+'的工程又往前赶了些。';
+  return city+'这边，已照太守的吩咐办了。';
+ }
+ if(reason==='同心'){
+  if(incident==='marketPeace')return city+'市上的争执，咱们总算调解好了。';
+  if(incident==='protectHarvest')return city+'的决口堵住了，田里的庄稼保住了。';
+  if(incident==='enlistHelp')return '来投'+city+'的乡勇，都安置好了。';
+  if(incident==='insight')return city+'这边的难处，经你一说我就明白了。';
+  if(incident==='volunteers')return '你调来的人，正好补了'+city+'工地的空缺。';
+  return city+'这桩事，咱们办得还算顺手。';
+ }
+ if(job==='cash')return city+'这回开市，劳你照应了。';
+ if(job==='grain')return '多收的粮，已经送进'+city+'的粮仓了。';
+ if(job==='heal')return '你来帮忙，'+city+'又能多救治几名伤兵了。';
+ if(job==='research')return '你提的办法，在'+city+'试过了，管用。';
+ if(job==='build'||job==='repair')return '你一搭手，'+city+'的工程就快了些。';
+ if(job==='recruit')return '你来帮忙后，'+city+'又多募了些人。';
+ return city+'这边的事，劳你分担了。';
 }
 
 function portrait(id,role){

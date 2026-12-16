@@ -25,7 +25,7 @@ test('实际获益才高亮。协作落空、仓满、未改变结果的把握�
  assert.match(teamworkCard(r),/夏侯惇.*郭嘉.*举办集市.*增收 40 金/s);
  const pop=teamworkCard(r,{scene:true});
  assert.equal((pop.match(/data-art-portrait=/g)||[]).length,2);
- assert.match(pop,/有你相助/);assert.doesNotMatch(pop,/[·→]/);
+ assert.match(pop,/许昌/);assert.doesNotMatch(pop,/[·→！!]/);
  assert.equal(teamworkFacts(s,[coop({actionKey:'fortify',actual:.003})])[0].gain,'防护 +0.3%');
  assert.equal(teamworkFacts(s,[coop({mode:'chance',actual:7.5})])[0].gain,'把握 +7.5 个百分点');
 });
@@ -39,6 +39,22 @@ test('纪事按实际承办人显示相助方向，交情按实增显示，损�
  assert.match(teamworkCard(story),/夏侯惇.*郭嘉.*市肆解纷.*金 \+2,000/s);
  assert.equal(story.rapport,'+6');
  assert.deepEqual(teamworkFacts(s,[incident('rivalry',['jia','dun'],0,-6),incident('volunteers',['dun'],0,0)]),[]);
+});
+test('连携应答只简述当事人经手的事，城名随记录，复看不换词',()=>{
+ const s=world();
+ const line=row=>teamworkCard(row,{scene:true}).match(/“(.*?)”/s)[1].replace(/<[^>]*>/g,'');
+ const jobs=[coop(),node({supervision:{gain:12,supervisors:[{officerId:'cao'}]}},{key:'fair'}),
+  node({assistance:survey}),node({assistance:{...survey,kind:'grain',unit:'days'}},{key:'heal'}),
+  node({assistance:{...survey,kind:'grain',unit:'days'}},{key:'recruit'})];
+ const lines=jobs.map(n=>{
+  const [row]=teamworkFacts(s,[n]),text=line(row);
+  assert.equal(line(structuredClone(row)),text);
+  assert.match(text,/许昌/);
+  assert.doesNotMatch(text,/[！!·→]/);
+  return text;
+ });
+ assert.equal(new Set(lines).size,lines.length);
+ assert.match(lines[1],/太守/);assert.match(lines[2],/图志/);assert.match(lines[3],/伤兵/);
 });
 test('新局、重绘、切换视角或读档不重播。计算线程接续，奏报关闭后只显示一次',()=>{
  const s=world(),ui=new TeamworkReader();fresh(s,coop());

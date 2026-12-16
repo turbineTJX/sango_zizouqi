@@ -3776,8 +3776,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:39:01.653Z",
-    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
+    "capturedAt": "2026-12-16T11:57:18.096Z",
+    "sourceHash": "51782ee80f3feabfaf6ebe71f8ea98e819142c4322f459d11b60ef3a9bc954ab"
   },
   "teamwork-harvest": {
     "title": "收获栏直接显示本旬配合与实际收益",
@@ -3800,8 +3800,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T11:39:17.210Z",
-    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
+    "capturedAt": "2026-12-16T11:57:38.907Z",
+    "sourceHash": "51782ee80f3feabfaf6ebe71f8ea98e819142c4322f459d11b60ef3a9bc954ab"
   },
   "teamwork-harvest-mobile": {
     "title": "手机查看收获栏中的连携",
@@ -3824,7 +3824,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:39:22.173Z",
-    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
+    "capturedAt": "2026-12-16T11:57:45.911Z",
+    "sourceHash": "51782ee80f3feabfaf6ebe71f8ea98e819142c4322f459d11b60ef3a9bc954ab"
   }
 }
