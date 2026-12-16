@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 91,
+  "pending": 87,
   "missing": [],
   "items": [
     {
@@ -333,8 +333,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-16T09:56:49.479Z",
-      "note": "仅阵法演练启用前锋、中军、殿后选敌与行动记录。首页四兵种试玩未启用阵位逻辑，复核编队、开战与回看，4275 组拆兵及 285 组战术对照与原结果一致，现有操作和实拍仍适用。",
+      "reviewedAt": "2026-12-16T10:20:45.257Z",
+      "note": "仅修改战略委任、侦察与外交的页面指引。核对四兵种独立试玩继续用原指引、配兵界面、交战和回看步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formationTrial"
@@ -3446,8 +3446,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
+      "reviewedAt": "2026-12-16T10:20:23.807Z",
+      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -4010,8 +4010,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:28.191Z",
-      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
+      "reviewedAt": "2026-12-16T10:20:08.278Z",
+      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
       "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
@@ -4120,8 +4120,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "workDetails"
@@ -4226,9 +4226,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T10:20:08.278Z",
+      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
         "timing"
@@ -4660,9 +4660,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T10:20:08.278Z",
+      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "governor",
         "specialties",
@@ -4768,8 +4768,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -4878,8 +4878,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs"
@@ -4988,8 +4988,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs"
@@ -5031,6 +5031,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "governor-supervision.mjs",
         "officer-catalog.mjs",
         "officer-recommendation.mjs",
         "officer-traits.mjs",
@@ -5183,6 +5184,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "governor-supervision.mjs",
         "officer-catalog.mjs",
         "officer-recommendation.mjs",
         "officer-traits.mjs",
@@ -5335,6 +5337,7 @@
         "domestic-staffing.mjs",
         "domestic.mjs",
         "engine.mjs",
+        "governor-supervision.mjs",
         "officer-catalog.mjs",
         "officer-recommendation.mjs",
         "officer-traits.mjs",
@@ -5550,8 +5553,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -5915,9 +5918,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:31.226Z",
-      "note": "对照各行动操作步骤与已核图像的校验值。新增内容只在有相应技术和机会时显示。原事务详情、改任、太守督办与审批、统一委任和人才接洽样例条件未触发新用途。另验三种窗口的内政表、详情返回和委任。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T10:20:08.278Z",
+      "note": "委任、改任、任免太守和人才均已从真实人选表核对。重拍短名、加成、工期、在办事务与签约字段，核对详情返回后原人选和草稿。确认仍可直接任命。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "loyalty",
         "opportunities",
@@ -5927,10 +5930,8 @@
     {
       "id": "action-21",
       "name": "派遣侦察",
-      "pending": true,
-      "reasons": [
-        "步骤或截图已修改"
-      ],
+      "pending": false,
+      "reasons": [],
       "changes": [],
       "groups": [
         "战略页面与地图选路",
@@ -6009,12 +6010,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:28.191Z",
-      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
+      "reviewedAt": "2026-12-16T10:20:16.844Z",
+      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
       "screenshots": "recaptured",
       "captureGroups": [
         "appointments",
-        "listDetails",
         "localTechnology",
         "opportunities",
         "scouting",
@@ -6104,68 +6104,19 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T10:20:16.844Z",
+      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "listDetails",
         "scouting"
       ]
     },
     {
       "id": "action-23",
       "name": "查看报告",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "active-stratagems.mjs",
-        "ai-policy/diplomatic-purpose.mjs",
-        "app.js",
-        "appointment-methods.mjs",
-        "assignment-picker.mjs",
-        "battle-feedback.mjs",
-        "battle-labels.mjs",
-        "battle-order-art.mjs",
-        "battle-unit-motion.mjs",
-        "bond-reference.mjs",
-        "bonds.mjs",
-        "city-opportunities.mjs",
-        "combat-rules.mjs",
-        "data/design/assignments.mjs",
-        "data/design/bond-assignments.mjs",
-        "data/design/progression-learning.mjs",
-        "data/design/random-officers.mjs",
-        "data/design/rule-sources.mjs",
-        "data/design/s11-abilities.mjs",
-        "data/design/tactics.mjs",
-        "data/design/traits.mjs",
-        "design-catalog.mjs",
-        "engine.mjs",
-        "map-target-picker.mjs",
-        "officer-catalog.mjs",
-        "officer-recommendation.mjs",
-        "officer-traits.mjs",
-        "page-guide-targets.mjs",
-        "page-guides.mjs",
-        "roster-view.mjs",
-        "scouting-view.mjs",
-        "scouting.mjs",
-        "strategic-ai.mjs",
-        "strategic-traits.mjs",
-        "strategic-vision.mjs",
-        "strategic-workspace.css",
-        "strategic.css",
-        "tactic-learning.mjs",
-        "tactic-tempo.mjs",
-        "tactics.mjs",
-        "talent-lifecycle.mjs",
-        "technology-opportunities.mjs",
-        "treasure-design-validation.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -6243,8 +6194,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-15T05:15:26.116Z",
-      "note": "核对派遣、途经点改线、尉氏实地探报与旬初停止。陈留至许昌15天40金，经鄢陵23天60金，途中未提前取得许昌和虎牢关的情报。",
+      "reviewedAt": "2026-12-16T10:20:16.844Z",
+      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
       "screenshots": "recaptured",
       "captureGroups": [
         "scoutContacts"
@@ -6333,9 +6284,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-16T10:20:16.844Z",
+      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "scouting"
       ]
@@ -12313,8 +12264,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:37.363Z",
-      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -12399,8 +12350,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:37.363Z",
-      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -12485,8 +12436,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:37.363Z",
-      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
+      "reviewedAt": "2026-12-16T10:20:30.807Z",
+      "note": "核对解除太守、委托审批、优先级及统一委任和在办事务入口，复测选人返回、冲突取消、改任时机与办完执行。候选表外的操作步骤和原图仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -12871,8 +12822,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
+      "reviewedAt": "2026-12-16T10:20:23.807Z",
+      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -12966,8 +12917,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
+      "reviewedAt": "2026-12-16T10:20:23.807Z",
+      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -12976,10 +12927,8 @@
     {
       "id": "action-51",
       "name": "委任使臣",
-      "pending": true,
-      "reasons": [
-        "步骤或截图已修改"
-      ],
+      "pending": false,
+      "reasons": [],
       "changes": [],
       "groups": [
         "战略页面与地图选路",
@@ -13063,8 +13012,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:28.191Z",
-      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
+      "reviewedAt": "2026-12-16T10:20:16.844Z",
+      "note": "实测侦察派出、改线、沿途情报和停止入口，重拍收获用途、视野天数和任务费用。对比使臣减免、回礼和商税法共用机会，核对出使预估和查看回礼后返回。",
       "screenshots": "recaptured",
       "captureGroups": [
         "diplomacy",
@@ -13439,8 +13388,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
+      "reviewedAt": "2026-12-16T10:20:23.807Z",
+      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -13534,8 +13483,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
+      "reviewedAt": "2026-12-16T10:20:23.807Z",
+      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -13629,8 +13578,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:34.251Z",
-      "note": "核对情报查询、侦察途经地和停止任务、外交目标与底线、签署和履约的入口与已核步骤和图像。侦察补充内容仅在派出城有对应科技时出现，出使引荐仅影响本城候选与实际派遣。无对应技术的原图保持适用。",
+      "reviewedAt": "2026-12-16T10:20:23.807Z",
+      "note": "核对情报与外交各项步骤。调整使臣选择和侦察选人表，查询已知资料、外交方针、预算、核阅、交涉及条款进度仍走原页面，实拍外交预算与签约流程复核。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -20308,8 +20257,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:37.363Z",
-      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
+      "reviewedAt": "2026-12-16T10:20:37.886Z",
+      "note": "实测侦察和开市后进行、签约奏报与旬收获。复拍商路和本城商税法成果，核对查看成果中的新增用途和城中机会。任职成效仍按真实督办结果展示。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -20411,8 +20360,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:37.363Z",
-      "note": "逐项对照冲突裁决、返回草稿、推进旬日和奏报查看。新增机会不改变这些按钮、费用核对与时序，旧样例无本城科技配合。技术成果另在旬收获复拍核对。",
+      "reviewedAt": "2026-12-16T10:20:37.886Z",
+      "note": "实测侦察和开市后进行、签约奏报与旬收获。复拍商路和本城商税法成果，核对查看成果中的新增用途和城中机会。任职成效仍按真实督办结果展示。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reports"
@@ -20421,10 +20370,8 @@
     {
       "id": "action-95",
       "name": "查看旬收获",
-      "pending": true,
-      "reasons": [
-        "步骤或截图已修改"
-      ],
+      "pending": false,
+      "reasons": [],
       "changes": [],
       "groups": [
         "战略页面与地图选路",
@@ -20515,9 +20462,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T09:29:28.191Z",
-      "note": "实拍官渡许昌。复核沿途商路、单行科技名点开后的商税法缘由与期限、研究成果、使臣费用与天数、侦察路线预估。对照读档、返回和已使用的商路，核对手机横屏详情及进阶科技条件。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-16T10:20:37.886Z",
+      "note": "实测侦察和开市后进行、签约奏报与旬收获。复拍商路和本城商税法成果，核对查看成果中的新增用途和城中机会。任职成效仍按真实督办结果展示。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
         "opportunities",

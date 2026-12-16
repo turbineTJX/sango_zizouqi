@@ -53,6 +53,8 @@ test('官渡许昌，同一路线曹纯带回商路和图志，陈群访得两�
   const s=state(),u=officer(s,'xuchang',name),before=serializeCampaign(s);
   const table=assignmentPickerMarkup(s,{kind:'scout-officer',city:'xuchang'}).body;
   assert.match(table,/踏勘/);assert.match(table,/识才/);
+  const row=table.split('<tr ').find(v=>v.includes('data-assignment-choice="'+u.id+'"'));
+  assert.deepEqual([...row.matchAll(/<td>(.*?)<\/td>/g)].slice(4,7).map(m=>m[1]),[expected.includes('market')?'✓':'—','✓',visits?visits+'人':'—']);
   const view=scoutingMarkup(s,{city:'xuchang',officer:u.id,target:'luoyang'});
   assert.doesNotMatch(view,/蔡琰|张承/);
   if(name==='曹纯'){assert.match(view,/沿途商路/);assert.match(view,/地方图志/);}
@@ -116,7 +118,7 @@ test('陈群寻到蔡琰后，司马朗与司马懿的接洽进度不同，延�
  assert.equal(plan.work.targetId,normal.work.targetId);
  assert.equal(plan.label,'登用蔡琰');assert.equal(normal.label,plan.label);
  assert.deepEqual([plan.progress,normal.progress],[37,30]);
- assert.match(localTalentLink(s,c),/陈群 \+30/);
+ assert.match(localTalentLink(s,c),/陈群&quot;,&quot;\+30/);
  assert.equal(before,serializeCampaign(s));
  const id=plan.work.targetId,key=talentKey(id,c.owner),gold=c.gold;
  assert.equal(OFFICER_BY_ID[id].name,'蔡琰');

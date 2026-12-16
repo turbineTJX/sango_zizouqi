@@ -26,6 +26,12 @@ try{
   const before=await saved();assert.ok(JSON.parse(before).campaign.domestic.assignments.some(a=>a.officerId===o.unit.id),'browser must load the working-officer fixture');await action('scout-open').click();await chooseAssignment(page,'#scout-city',city.id);
   await page.locator('#scout-officer').click();const choice=page.locator(`[data-assignment-choice="${o.unit.id}"]`);assert.ok(await choice.isEnabled());
   assert.match(await choice.locator('xpath=ancestor::tr').innerText(),/商业负责人/);
+  const table=page.locator('.post-candidates .personnel-table');
+  const singleLine=async()=>assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.flatMap(row=>[...row.cells].filter(cell=>cell.innerText.trim()&&(
+   getComputedStyle(cell).whiteSpace!=='nowrap'||cell.scrollWidth>cell.clientWidth+1||/[，·、]/.test(cell.innerText)
+  )).map(cell=>cell.innerText))),[]);
+  await singleLine();
+  assert.match(await table.locator('thead').innerText(),/商路\s*图志\s*访贤/);
   const search=page.locator('[data-assignment-query]');
   await search.focus();
   const composition=await search.evaluate(async(input,name)=>{
@@ -60,7 +66,17 @@ try{
   await page.locator('[data-action="campaign-order-choice"][data-choice="now"]').click();
   const after=JSON.parse(await saved());assert.ok(after.campaign.scouting.tasks.some(t=>t.officerId===o.unit.id));assert.ok(!after.campaign.domestic.assignments.some(a=>a.officerId===o.unit.id));
   await action('close').click();for(let i=0;i<3&&await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible();i++)await page.locator('.modal-header [data-action="close"]').last().click();await action('faction-diplomacy').click();await page.locator('.diplomatic-staff>summary').click();
-  await chooseAssignment(page,'#diplomacy-city-commerce-button',city.id);await page.locator('#diplomacy-officer-commerce-button').click();assert.ok(await page.locator('.personnel-table').isVisible());await action('assignment-picker-cancel').click();
+  await chooseAssignment(page,'#diplomacy-city-commerce-button',city.id);await page.locator('#diplomacy-officer-commerce-button').click();
+  await table.waitFor();await singleLine();
+  const current=await saved(),candidate=table.locator('tr').filter({has:page.locator('input:enabled')}).first();
+  await candidate.locator('input').check();
+  await table.locator('tr.selected .list-detail-link').first().click();
+  const plan=page.locator('dialog.list-detail');
+  assert.match(await plan.innerText(),/作风/);
+  await plan.getByRole('button',{name:'返回',exact:true}).click();
+  assert.ok(await candidate.locator('input').isChecked());
+  assert.equal(await saved(),current);
+  await action('assignment-picker-cancel').click();
   await action('close').click();await action('treasure-open').click();await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const treasureBefore=await saved();await chooseAssignment(page,'#treasure-recipient',o.unit.id);assert.equal(await saved(),treasureBefore);assert.equal(await page.locator('#treasure-recipient').getAttribute('data-selected'),o.unit.id);await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-treasure.png`,fullPage:true});await action('treasure-cancel').click();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await context.close();
  }

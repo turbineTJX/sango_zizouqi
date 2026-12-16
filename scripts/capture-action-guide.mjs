@@ -70,7 +70,7 @@ if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','his
 if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
-if(['specialties','opportunities','appointments','loyalty'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs');
+if(['specialties','opportunities','appointments','loyalty','governor','workDetails','diplomacy','scouting'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs','governor-supervision.mjs','strategic-roster.mjs','diplomatic-traits.mjs','talent-view.mjs');
 if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
 if(['localTechnology','technology'].includes(group))files.push('technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
@@ -585,8 +585,12 @@ const groups={
   await page.setViewportSize({width:390,height:844});await shot('governor-guide-mobile','手机上的太守任命指引');
   await page.locator('[data-guide-action="step"][data-guide-index="1"]').click();await page.waitForFunction(()=>Number(document.querySelector('.page-guide-coach')?.dataset.guideTargetCount)>0);
   assert.deepEqual(await save(),before,'reading appointment help never appoints or changes resources');await page.locator('.page-guide-x').click();assert.ok(await choice.isChecked());
-  await page.setViewportSize({width:1440,height:900});await shot('governor','比较本城人选并确认太守任命');
-  await page.locator('tr.selected .appointment-outlook .list-detail-link').click();
+  await page.setViewportSize({width:1440,height:900});await shot('governor','比较施政倾向、最高加成和每旬常规增收');
+  await page.locator('tr.selected [data-outlook="policy"] button').click();
+  const policy=page.locator('dialog.list-detail');
+  assert.match(await policy.innerText(),/偏重/);
+  await policy.getByRole('button',{name:'返回',exact:true}).click();
+  await page.locator('tr.selected [data-outlook="examples"] .list-detail-link').click();
   const examples=page.locator('dialog.list-detail');
   await examples.waitFor();
   assert.equal(await examples.locator('tbody tr').count(),6);
@@ -685,6 +689,9 @@ const groups={
   await page.locator('[data-action="scout-via"][data-id="junction:atlas-qiao:xuchang"]').click();
   assert.equal(await page.locator('.scout-itinerary [data-list-detail]').innerText(),'3 段');
   await shot('scout-via','途经鄢陵，终点仍是许昌');
+  await page.locator('.scout-itinerary button').click();
+  await shot('scout-legs','逐段核对侦察路线');
+  await page.locator('dialog.list-detail').getByRole('button',{name:'返回',exact:true}).click();
   await page.setViewportSize({width:844,height:390});await page.locator('[data-action="map-target-open"][data-kind="scout-target"]').click();
   await shot('scout-landscape','横屏核对完整途经路线，确认前可撤销改线');
  },
@@ -746,7 +753,7 @@ const groups={
   await page.locator('.city-command-grid [data-task="governor"]').click();
   const before=await save();
   const choice=page.locator('[data-personnel-choice]:not(:disabled)').first();
-  await choice.check();await page.locator('tr.selected .appointment-outlook .list-detail-link').click();
+  await choice.check();await page.locator('tr.selected [data-outlook="examples"] .list-detail-link').click();
   const duties=page.locator('dialog.list-detail');
   await duties.waitFor();assert.equal(await duties.locator('tbody tr').count(),jobs.length);
   assert.match(await duties.innerText(),/经办人/);
@@ -804,9 +811,16 @@ const groups={
   await shot('traits-scout','陈群可入城访两人，曹纯兼得图志与商路','[data-assignment-choice="person-338"]');
   await page.locator('[data-assignment-choice="person-338"]').check();await click('assignment-picker-confirm');
   await chooseAssignment(page,'#scout-target','wan');
-  const finding=page.locator('.scout-finding');assert.match(await finding.innerText(),/商路.*图志/);
+  const finding=page.locator('.scout-finding button');assert.equal(await finding.innerText(),'2 项');
   await page.setViewportSize({width:844,height:390});
-  await shot('traits-road','横屏核对曹纯的抵达收获和费用','.scout-finding');
+  const draft=await save();
+  await finding.click();
+  const rewards=page.locator('dialog.list-detail');
+  assert.deepEqual(await rewards.locator('tbody td:first-child').allInnerTexts(),['沿途商路','地方图志']);
+  await shot('traits-road','横屏点收获项数，核对商路和图志的用处');
+  await rewards.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),draft);
+  assert.equal(await finding.innerText(),'2 项');
   await page.setViewportSize({width:1440,height:900});
   assert.equal(dispatchScout(s,'xuchang','person-449','luoyang'),null);
   advance(s,5);
@@ -822,13 +836,15 @@ const groups={
   await page.locator('[data-personnel-choice="person-234"]').check();
   const recruit=page.locator('tr.selected .appointment-outlook');
   assert.deepEqual((await recruit.allInnerTexts()).slice(0,3),['登用蔡琰','+37','较高']);
-  await shot('traits-recruit','同样登用蔡琰，比较各人的推进与把握');
+  assert.equal(await page.locator('tr.selected [data-outlook="supervision"]').innerText(),'+9%');
+  await shot('traits-recruit','同样登用蔡琰，比较各人的推进、把握和太守加成');
   await page.setViewportSize({width:844,height:390});
   await shot('traits-recruit-landscape','手机横屏比较登用蔡琰的人选');
   const workName=recruit.first().getByRole('button');
   const start=await save();
   await workName.click();
   assert.match(await known.innerText(),/37点/);
+  assert.match(await known.innerText(),/把握 \+9 个百分点/);
   await known.getByRole('button',{name:'返回',exact:true}).click();
   assert.equal(await workName.innerText(),'登用蔡琰');
   assert.deepEqual(await save(),start);
@@ -839,7 +855,11 @@ const groups={
   await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();
   await chooseAssignment(page,'#diplomacy-city-friendship-button','luoyang');
   await page.locator('#diplomacy-officer-friendship-button').click();
-  assert.match(await page.locator('.task-personnel').innerText(),/名士荐书、工匠来投/);
+  const gifts=page.locator('.task-personnel tbody tr').filter({hasText:'董昭'}).getByRole('button',{name:'2 项'});
+  await gifts.click();
+  const giftDetail=page.locator('dialog.list-detail');
+  assert.deepEqual(await giftDetail.locator('tbody td:first-child').allInnerTexts(),['名士荐书','工匠来投']);
+  await giftDetail.getByRole('button',{name:'返回',exact:true}).click();
   await shot('traits-envoy','比较董昭的折冲与普通使臣的洽谈时间和履约回礼');
   const w=newCampaign(42,'guandu-200');
   assert.equal(appointGovernor(w,'wan','person-666'),null);
@@ -910,8 +930,13 @@ const groups={
   await chooseAssignment(page,'#diplomacy-city-friendship-button',home);
   await page.locator('#diplomacy-officer-friendship-button').click();
   const table=page.locator('.task-personnel');
-  assert.match(await table.innerText(),/省50金/);
-  assert.match(await table.innerText(),/洽谈省/);
+  assert.match(await table.innerText(),/−50金/);
+  assert.match(await table.innerText(),/−\d+天/);
+  const method=table.locator('tr').filter({hasText:'甄氏'}).getByRole('button',{name:'常礼往来'});
+  await method.click();
+  const envoyPlan=page.locator('dialog.list-detail');
+  assert.match(await envoyPlan.innerText(),/吕虔/);assert.match(await envoyPlan.innerText(),/已省接洽费/);
+  await envoyPlan.getByRole('button',{name:'返回',exact:true}).click();
   await shot('opportunity-envoys','比较商人引荐下的洽谈用时、接洽费和履约收获');
   const t=newCampaign(42,'guandu-200'),recruiter=cityPersonnel(t,'wan').find(o=>o.unit.name==='张绣').unit;
   assert.equal(assignDomestic(t,'wan','talent',recruiter.id),null);advance(t);advance(t);
@@ -932,7 +957,7 @@ const groups={
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   const estimate=page.locator('.task-personnel .appointment-note');
   assert.match(await estimate.innerText(),/现任\s*张绣/);
-  assert.deepEqual(await estimate.locator('.contact-estimate>span').allInnerTexts(),['预计登用胡车儿','成功推进 +29','把握 一般']);
+  assert.deepEqual(await estimate.locator('.contact-estimate>span').allInnerTexts(),['预计登用胡车儿','推进 +29','把握 一般']);
   const alternate=page.locator('.task-personnel tbody tr').filter({hasText:'满宠'}).locator('.appointment-outlook');
   assert.deepEqual((await alternate.allInnerTexts()).slice(0,3),['登用胡车儿','+21','较高']);
   await shot('talent-rapport','比较人才负责人接洽同一人时的预估进展');
@@ -950,7 +975,7 @@ const groups={
   await dismiss();
   await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
   await page.locator('.talent-panel>summary').click();
-  assert.match(await page.locator('.talent-panel').innerText(),/胡车儿 · 已签约 · 张绣举荐并经办/);
+  assert.deepEqual(await page.locator('.talent-panel>table tbody tr').filter({hasText:'胡车儿'}).locator('td').allInnerTexts(),['胡车儿','已签约','张绣','张绣','4','720']);
   await shot('talent-history','在人才名册回看签约记录','.talent-panel');
  },
  async appointments(){
@@ -1304,7 +1329,12 @@ const groups={
   await chooseAssignment(page,'#diplomacy-city-friendship-button',home);
   await page.locator('#diplomacy-officer-friendship-button').click();
   const table=page.locator('.task-personnel');
-  assert.match(await table.innerText(),/商税法/);assert.match(await table.innerText(),/省50金/);assert.match(await table.innerText(),/洽谈省2天/);
+  assert.match(await table.innerText(),/−50金/);assert.match(await table.innerText(),/−2天/);
+  const routeHelp=table.getByRole('button',{name:/商税法/});
+  await routeHelp.click();
+  const leads=page.locator('dialog.list-detail');
+  assert.match(await leads.innerText(),/夏侯恩/);assert.match(await leads.innerText(),/本城出使或开市/);
+  await leads.getByRole('button',{name:'返回',exact:true}).click();
   await shot('local-envoys','许昌商路只用一次，比较使臣省钱或抢时间的效果');
   const envoy=who('甄氏');assert.ok(assignDiplomat(s,envoy,'friendship').applied);advance();
   assert.equal(s.campaign.diplomacy.proposals.find(p=>p.officerId===envoy)?.introduction?.viaTech,'taxation');
@@ -1312,9 +1342,12 @@ const groups={
   const saved=await save();
   await click('scout-open');await chooseAssignment(page,'#scout-city',home);await chooseAssignment(page,'#scout-officer',who('夏侯恩'));
   await page.locator('[data-command-city="chenliu"]').press('Enter');
-  assert.match(await page.locator('.scout-finding').innerText(),/商税法/);
+  await page.locator('.scout-finding button').click();
+  const finding=page.locator('dialog.list-detail');
+  assert.match(await finding.innerText(),/商税法/);assert.match(await finding.innerText(),/每份机会限用一次/);
+  await shot('local-scout','点收获项数，查看商税法给本城商路增加的用途');
+  await finding.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),saved);
-  await shot('local-scout','侦察前核对许昌商税法给商路增加的用途','.scout-finding');
  },
  async technology(){
   const s=newCampaign(1),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);c.domestic.techs=['militaryRegistry'];

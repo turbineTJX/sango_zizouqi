@@ -17,7 +17,7 @@ const fixture=()=>{
 test('assignment tables include working residents and governors eligible for player handoff',()=>{
  const {s,city,o,target}=fixture(),before=serializeCampaign(s),p={kind:'scout-officer',city:city.id},rows=assignmentCandidates(s,p);
  assert.equal(rows.find(r=>r.id===o.unit.id).reason,'');assert.equal(rows.find(r=>r.id===city.governor).reason,'');
- const html=assignmentPickerMarkup(s,p).body;for(const text of ['智力','视野持续','所在','任职','事务',o.unit.name,'商业负责人','还需'])assert.ok(html.includes(text));
+ const html=assignmentPickerMarkup(s,p).body;for(const text of ['智力','据点视野','道路视野','商路','图志','访贤','所在','任职','事务',o.unit.name,'商业负责人','剩余'])assert.ok(html.includes(text));
  assert.ok(!scoutCandidates(s,city.id).some(r=>r.unit.id===o.unit.id),'AI automatic selection still preserves work');
  assert.equal(scoutSelection(s,{city:city.id,officer:o.unit.id,target:target.id}).officer.unit.id,o.unit.id);
  assert.doesNotMatch(scoutingMarkup(s,{city:city.id}),/<select/);assert.doesNotMatch(diplomacyMarkup(s),/<select[^>]*id="diplomacy-(?:city|officer)-/);

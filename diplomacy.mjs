@@ -261,7 +261,7 @@ export function envoyOutlook(s,a,u,cache=new Map()){
  const pick=cache.get(key);
  if(!pick){
   const work=a.direction==='negotiation'?WORK.peace:WORK.resource;
-  return {method:method.label,promise,reference:true,days:Math.ceil(work.days/diplomaticRate(u,a.direction)),fee:diplomaticFee(work.fee,u,a.direction)};
+  return {method:method.label,style:method.short,promise,reference:true,days:Math.ceil(work.days/diplomaticRate(u,a.direction)),fee:diplomaticFee(work.fee,u,a.direction)};
  }
  const work=visitPlan(s,town(s,a.homeCity),u,a.direction,diplomaticWork(pick.clauses)),fee=work.fee;
  const introSource=work.lead&&opportunitySource(work.lead),routeIntro=work.lead?.viaTech==='taxation';
@@ -270,7 +270,8 @@ export function envoyOutlook(s,a,u,cache=new Map()){
  const date=nextCampaignPlanningDay(s.campaign.day+travel+days);
  const gift=pick.clauses.find(c=>c.gift),grain=pick.clauses.find(c=>c.kind==='grain');
  const terms=gift?`拟赠${gift.amount}金`:pick.goal==='buyGrain'&&grain?`拟购${grain.amount}粮`:GOALS[pick.goal];
- return {method:method.label,promise,introEffect,introSource,routeIntro,terms,other:FACTIONS[pick.other].name,days,travel,fee,date};
+ const introduction=work.lead&&{people:work.lead.people,unit:work.unit,amount:work.amount};
+ return {method:method.label,style:method.short,promise,introduction,introEffect,introSource,routeIntro,terms,other:FACTIONS[pick.other].name,days,travel,fee,date};
 }
 function readDiplomaticCandidates(s,a){
  const view=intelligenceWorld(s,a.faction),strategy=s.campaign.ai?.factions[a.faction]?.strategy;

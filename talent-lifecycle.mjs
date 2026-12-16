@@ -373,7 +373,7 @@ export function talentSummary(s,faction=playerFaction(s)){
  return {N:f.N,D:f.D,people:[...ids].map(id=>{
   const k=knowledge[id],p=t.projects[talentKey(id,faction)];
   const row={id,progress:p?.progress||0,need:projectNeed(id,p?.mode),reason:p?.reason||k?.lastReportedAttitude};
-  if(p?.reason==='signed'&&p.state==='CLOSED'&&!k?.locationConfirmed)return {...row,signing:signingCredit(p),attempts:p.attempts,spent:p.spent};
+  if(p?.reason==='signed'&&p.state==='CLOSED'&&!k?.locationConfirmed)return {...row,signing:signingCredit(p),referredBy:p.referredBy,executorId:p.executorId,attempts:p.attempts,spent:p.spent};
   if(p?.mode==='persuade')return {...row,mode:p.mode};
   if(!k?.locationConfirmed)return {...row,...k};
   const w=willingness(s,id,faction,context);

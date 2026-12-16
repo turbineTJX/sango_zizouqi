@@ -17,14 +17,14 @@ export function envoyMethod(u,direction){
  const prudent=[1,2].includes(u?.personality);
  if(direction==='negotiation'){
   const days=prudent?TERMS.longPeace:TERMS.shortPeace;
-  return {label:`争取停战${days}天`,days};
+  return {label:`争取停战${days}天`,short:`停战${days}天`,days};
  }
  if(direction==='commerce'){
   const flexible=prudent||diplomaticTraits(u,direction).length>0;
-  return {label:flexible?'钱紧时少量购粮':'足额购粮',flexible};
+  return {label:flexible?'钱紧时少量购粮':'足额购粮',short:flexible?'量力购粮':'足额购粮',flexible};
  }
  const generous=!!u&&(!prudent||diplomaticTraits(u,direction).length>0);
- return {label:generous?'临近门槛备厚礼':'常礼往来',generous};
+ return {label:generous?'临近门槛备厚礼':'常礼往来',short:generous?'择机厚礼':'常礼往来',generous};
 }
 export function relationAfterGift(relation,amount=R.gift){
  const count=Math.min(TERMS.giftLimit,Math.floor(amount/R.gift));

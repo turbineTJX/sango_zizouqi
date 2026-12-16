@@ -43,7 +43,13 @@ test('appointment, transfer and expedition choices retain paused work and queued
  work.paused=true;const before=JSON.stringify(s);
  for(const task of ['domestic','transfer']){
   const html=campaignRosterMarkup(s,{personnel:{}},{task,city:c.id,direction:'technology',selected:[]});
-  assert.match(html,/商业负责人/);assert.match(html,/还需 [\d.]+ 天 · 暂停/);assert.match(html,/待执行：改任农业/);
+  assert.match(html,/商业负责人/);
+  if(task==='domestic'){
+   assert.match(html,/<th>剩余<\/th><th>状态<\/th><th>待执行<\/th>/);
+   assert.match(html,/<td>\d+天<\/td><td>暂停<\/td><td>改任农业<\/td>/);
+  }else{
+   assert.match(html,/还需 [\d.]+ 天 · 暂停/);assert.match(html,/待执行：改任农业/);
+  }
  }
  const html=expeditionSelectionMarkup(s,[],c.units);
  assert.deepEqual(heads(html),['选择','部队','兵力','统／武／智','任职','事务','战法','羁绊','友好度']);
@@ -90,6 +96,6 @@ test('scouting exposes vision duration and diplomatic candidates expose actual w
  assert.equal(assignDomestic(s,c.id,'commerce',envoy.unit.id),null);beginDomesticTurn(s);
  const work=assignmentFor(s,envoy.unit.id).action;assert.ok(work);work.paused=true;
  const saved=JSON.stringify(s),diplomacy=assignmentPickerMarkup(s,{kind:'diplomacy-officer',city:c.id,direction:'commerce'}).body;
- assert.match(diplomacy,/商业负责人.*?还需 [\d.]+ 天 · 暂停/);assert.doesNotMatch(diplomacy,/内政办理中/);
+ assert.match(diplomacy,/商业负责人.*?<td>\d+天<\/td><td>暂停<\/td>/);assert.doesNotMatch(diplomacy,/内政办理中/);
  assert.equal(JSON.stringify(s),saved);
 });

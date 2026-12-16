@@ -58,12 +58,16 @@ export function projectedSupervisionRate(x,profile){
  if(!x?.meritDays)return (profile?.points||0)/100;
  return Math.min(SUPERVISION.maximum/100,supervisionRate(x)+(profile?.points||0)/100*Math.min(1,x.remaining/x.meritDays));
 }
-export function supervisionLabel(profile,work,rate=(profile?.points||0)/100){
- if(!rate)return '—';
- if(profile?.mode==='progress')return '进度 +'+round(rate*100)+'%';
- const points=round(100*(supervisedChance(work,work.chance,rate)-work.chance));
+// Show the actual gain after the success cap, in percentage points for chance jobs.
+export function supervisionBonus(profile,work,rate=(profile?.points||0)/100){
+ if(!rate)return null;
+ return profile?.mode==='chance'?round(100*(supervisedChance(work,work.chance,rate)-work.chance)):round(rate*100);
+}
+export function supervisionLabel(profile,work,rate){
+ const points=supervisionBonus(profile,work,rate);
+ if(points==null)return '—';
  if(profile?.mode==='chance')return points?'把握 +'+points+' 个百分点':'把握已满';
- return '成果 +'+round(rate*100)+'%';
+ return (profile?.mode==='progress'?'进度':'成果')+' +'+points+'%';
 }
 export function recordSupervisedProgress(day,baseline,actual){
  if(day&&actual>baseline)day.row.extra=round(day.row.extra+actual-baseline);

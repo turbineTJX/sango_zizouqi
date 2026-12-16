@@ -58,7 +58,7 @@ test('an actual paid persuasion journey rejects a loyal target, saves its respon
  assert.equal(persuasionEligibility(s,target.unit.id,'cao',home.id).ok,true);
  assert.equal(beginExecution(s),null);const project=s.campaign.talent.projects[talentKey(target.unit.id,'cao')];assert.ok(project);assert.ok(project.spent>0);assert.ok(actor.unit.mission,'the invitation uses a real journey');
  const active=talentPanel(s);
- assert.ok(active.includes(target.unit.name));assert.match(active,/劝说周边人才<br>接洽 0\/\d+ · 正在接洽/);
+ assert.ok(active.includes(target.unit.name));assert.match(active,/<td>劝说<\/td><td>接洽中<\/td><td>0\/\d+<\/td>/);
  assert.doesNotMatch(active,/暂不求仕|旧主顾虑|忠诚65/);
  s.campaign.domestic.loyalty[target.unit.id]=99; // Actual acceptance is rechecked after departure.
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -67,7 +67,7 @@ test('an actual paid persuasion journey rejects a loyal target, saves its respon
   assert.equal(serializeCampaign(copy),serializeCampaign(s));
  }
  assert.equal(project.reason,'loyal');assert.equal(project.progress,0);assert.equal(project.attempts,1);assert.ok(project.nextAttemptDay>s.campaign.day);
- assert.match(talentPanel(copy),/劝说周边人才<br>接洽 0\/\d+ · 忠诚稳定，不接受劝说/);
+ assert.match(talentPanel(copy),/<td>劝说<\/td><td>忠诚稳定<\/td><td>0\/\d+<\/td>/);
  assert.equal(talentCandidates(s,home,'persuade').some(p=>p.id===target.unit.id),false);
  const knowledge=structuredClone(project);s.campaign.domestic.loyalty[target.unit.id]=1;refreshTalentProjects(s);
  assert.equal(project.progress,knowledge.progress);assert.equal(project.spent,knowledge.spent);assert.equal(project.attempts,knowledge.attempts);assert.equal(project.nextAttemptDay,knowledge.nextAttemptDay);

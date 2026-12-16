@@ -148,13 +148,13 @@ test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名�
  assert.match(localTalentLink(s,c),/胡车儿/);
  assert.equal(domesticOutlook(s,c,officer(s,'张绣','wan'),'talent').progress,29);
  assert.equal(domesticOutlook(s,c,officer(s,'满宠','wan'),'talent').progress,21);
- const current=/预计登用胡车儿<\/span><span>成功推进 <b>\+29<\/b><\/span><span>把握 <b>一般/;
+ const current=/预计登用胡车儿<\/span><span>推进 <b>\+29<\/b><\/span><span>把握 <b>一般/;
  assert.match(domesticDirectionMarkup(s,c.id,'talent'),current);
  const roster=campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,direction:'talent',task:'domestic',selected:[]});
  assert.match(roster,/现任 <b>张绣/);assert.match(roster,current);
  assert.match(roster,/<th>预计先办<\/th><th>推进<\/th><th>把握<\/th>/);
  const alternative=roster.split('<tr ').find(r=>r.includes('>满宠</button>'));
- assert.deepEqual([...alternative.matchAll(/<td class="appointment-outlook">(.*?)<\/td>/g)].slice(0,3).map(m=>m[1].replace(/<[^>]*>/g,'')),['登用胡车儿','+21','较高']);
+ assert.deepEqual([...alternative.matchAll(/<td class="appointment-outlook" data-outlook="\w+">(.*?)<\/td>/g)].slice(0,3).map(m=>m[1].replace(/<[^>]*>/g,'')),['登用胡车儿','+21','较高']);
  assert.equal(serializeCampaign(s),before);
  const key=talentKey(id,'cao');
  turn(s);
@@ -169,8 +169,9 @@ test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名�
  const receipt=copy.campaign.activity.nodes.find(n=>n.category==='talent'&&n.phase==='signed'&&n.officerId===id);
  assert.equal(p.referredBy,u.id);assert.equal(receipt.result.attempts,p.attempts);assert.equal(receipt.result.cost,p.spent);
  assert.match(domesticAlertsMarkup(copy,[receipt]),/张绣举荐并经办/);
- assert.match(talentPanel(copy),/胡车儿<\/b> · 已签约 · 张绣举荐并经办/);
- assert.ok(talentPanel(copy).includes('接洽 '+p.attempts+' 次 · 共付 '+p.spent+' 金'));
+ const signed=talentPanel(copy);
+ assert.match(signed,/<td>胡车儿<\/td><td>已签约<\/td><td>张绣<\/td><td>张绣<\/td>/);
+ assert.ok(signed.includes('<td>'+p.attempts+'</td><td>'+p.spent+'</td>'));
 });
 test('访贤不提前调用未来在野、在途或俘虏，举荐人离开本方后不再提供意愿',()=>{
  const s=state(42),u=officer(s,'张绣','wan'),target=s.campaign.domestic.people.find(p=>p.id==='person-204');

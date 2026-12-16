@@ -7,7 +7,7 @@ import {cityIncomeBreakdown} from '../economy.mjs';
 import {taskTraits} from '../officer-traits.mjs';
 import {syncResourceTotals} from '../city-resources.mjs';
 import {setBuildingLevel} from './building-fixtures.mjs';
-import {supervisionProfile,supervisionRate,supervisedChance} from '../governor-supervision.mjs';
+import {supervisionProfile,supervisionRate,supervisedChance,supervisionBonus,supervisionLabel} from '../governor-supervision.mjs';
 import {campaignRosterMarkup} from '../strategic-roster.mjs';
 import {domesticWorkLink} from '../domestic-governance-view.mjs';
 import {harvestStripMarkup} from '../reward-presentation.mjs';
@@ -149,6 +149,16 @@ test('督办与审批独立，围城停工、太守离开或兼办本人工作�
  const job=assignment(paused).action,left=job.remaining;
  runDay(paused);assert.equal(job.remaining,left);assert.equal(job.supervision,undefined);
 });
+test('太守加成按实际可增加的百分点显示，满额、无太守和产量加成各自保留含义',()=>{
+ const profile={mode:'chance',points:9},work={key:'reassure',chance:.6};
+ assert.equal(supervisionBonus(profile,work),9);
+ assert.equal(supervisionBonus(profile,{...work,chance:.92}),2);
+ assert.equal(supervisionLabel(profile,{...work,chance:.92}),'把握 +2 个百分点');
+ assert.equal(supervisionBonus(profile,{...work,chance:.934}),.6);
+ assert.equal(supervisionBonus(profile,{...work,chance:.94}),0);
+ assert.equal(supervisionBonus(null,work),null);
+ for(const mode of ['quantity','progress'])assert.equal(supervisionBonus({mode,points:17},{key:mode==='quantity'?'fair':'research',chance:.94}),17);
+});
 test('六方向督办同一主属性，人才把握尊重上限，预览只读且不显示未来的判定',()=>{
  const s=fixture('reassure'),c=town(s),a=assignment(s),u=person(s,'袁涣'),g=person(s,'曹操');
  const before=serializeCampaign(s);
@@ -167,7 +177,7 @@ test('六方向督办同一主属性，人才把握尊重上限，预览只读�
  beginDomesticTurn(s);
  const started=serializeCampaign(s);
  assert.match(domesticWorkLink(s,c,a,'详情'),/督办太守/);
- assert.match(campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,task:'governor',selected:[]}),/督办事务/);
+ assert.match(campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,task:'governor',selected:[]}),/<th>在办事务<\/th><th>最高加成<\/th>/);
  assert.equal(serializeCampaign(s),started);
 });
 test('真实跨日留存施工进度和督办，读档可续行，旬末对实际成果署名且不重复发放',()=>{

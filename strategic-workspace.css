@@ -29,10 +29,20 @@ body:has(.strategy-map-first){overflow:hidden}
 .task-personnel .appointment-outlook{font-variant-numeric:tabular-nums}
 .task-personnel .appointment-note:has(.contact-estimate),.contact-estimate{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:var(--ui-space-1) var(--ui-space-3)}
 .contact-estimate>span{white-space:nowrap}
-#overlay-root .modal .domestic-candidates .personnel-table :is(th,td){padding:var(--ui-space-1) var(--ui-space-2);vertical-align:middle}
-.domestic-candidates .task-candidate-list th{min-width:0}
-.domestic-candidates .task-candidate-list th:nth-child(2){width:5em;min-width:5em}
-.domestic-candidates .task-candidate-list .appointment-outlook{white-space:nowrap}
+#overlay-root .modal .post-candidates .personnel-table :is(th,td){padding:var(--ui-space-1) var(--ui-space-2);vertical-align:middle}
+.post-candidates .task-candidate-list th{min-width:0}
+.post-candidates .task-candidate-list th:nth-child(2){width:5em;min-width:5em}
+.post-candidates .task-candidate-list td{white-space:nowrap}
+.post-candidates .appointment-limit{margin-inline-start:var(--ui-space-1)}
+.post-candidates .task-personnel-heading{justify-content:flex-end}
+@media(min-width:980px) and (min-height:601px){
+ .post-candidates:has(.task-personnel-heading){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ui-space-2)}
+ .post-candidates .task-personnel-heading{grid-column:2;grid-row:1}
+ .post-candidates .task-personnel-tools{grid-column:1;grid-row:1;align-items:center;margin:0}
+ .post-candidates .task-personnel-tools label{display:flex;align-items:center;gap:var(--ui-space-2);white-space:nowrap}
+ .post-candidates :is(.task-selected,.task-personnel-layout){grid-column:1/-1;margin:0}
+}
+.post-candidates .task-candidate-list .list-detail-link{font-variant-numeric:tabular-nums}
 .task-personnel td:not(.appointment-outlook)+.appointment-outlook{font-weight:600}
 #overlay-root .modal .task-personnel .personnel-table tr.selected>td.appointment-outlook{color:var(--ui-accent)}
 
@@ -371,14 +381,14 @@ body:has(.strategy-map-first){overflow:hidden}
 .scout-fields{display:grid;gap:var(--ui-space-2);margin-bottom:var(--ui-space-3)}
 .scouting-workbench .scout-fields label{display:grid;grid-template-columns:4em minmax(0,1fr);align-items:center;gap:var(--ui-space-2);min-width:0;margin:0}
 .scout-endpoint{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ui-space-1)}
-.scout-itinerary{border-top:1px solid var(--ui-line-soft);padding-block:var(--ui-space-2);color:var(--ui-accent);font-size:var(--ui-text-sm)}
+.scout-trip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--ui-space-1);border-top:1px solid var(--ui-line-soft);padding-block:var(--ui-space-2);color:var(--ui-accent);font-size:var(--ui-text-sm)}
 .scout-route-tools{display:flex;gap:var(--ui-space-1);flex-wrap:wrap}
 .scout-detours{display:grid;gap:var(--ui-space-1);margin-block:var(--ui-space-2)}
 #app :is(.scout-route-tools,.scout-detours,.scout-endpoint) .button{padding-inline:var(--ui-space-2);font-size:var(--ui-text-sm);min-width:0}
 .scout-route-tools .button{flex:auto}
 .map-target-screen .scout-route-tools{margin-right:auto}
 #app .scout-detours .button{display:flex;justify-content:space-between;align-items:center;gap:var(--ui-space-1)}
-.scout-detours small{color:var(--ui-accent);font-variant-numeric:tabular-nums}
+.scout-detours .button>span:not(:first-child){color:var(--ui-accent);font-variant-numeric:tabular-nums}
 .scout-route{padding:12px 16px;border-left:3px solid #d5b978;background:#c5aa6510;margin-bottom:14px}
 .scout-missions{display:grid;gap:12px}.scout-missions article{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid #8b82574a}
 .scout-missions span{flex:1;min-width:160px}.scout-missions small{width:100%;color:#c1b99b}
@@ -564,7 +574,11 @@ body:has(.strategy-map-first){overflow:hidden}
 .scouting-screen>header>[data-action="close"]{margin-left:auto}
 .map-command-screen .decision-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.map-command-screen .decision-facts dd{font-variant-numeric:tabular-nums}
 .scout-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--ui-space-2);margin-block:var(--ui-space-3);font-variant-numeric:tabular-nums}
-.scout-preview>div:last-child{grid-column:1/-1}.scout-preview dt{font-size:var(--ui-text-sm);color:var(--ui-muted)}.scout-preview dd{margin:0!important}
+.scout-missions article>dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0;gap:var(--ui-space-1)}
+.scout-missions article>dl>div{display:flex;gap:var(--ui-space-2)}
+.scout-missions dd{margin:0}
+.scout-missions article>button{margin-inline-start:auto}
+.scout-preview dt{font-size:var(--ui-text-sm);color:var(--ui-muted)}.scout-preview dd{margin:0!important}
 .map-command-footer{align-items:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}.map-command-footer .button{min-height:44px;flex-shrink:0;font-size:14px;letter-spacing:1px}
 :is(.modal-header,.modal-footer,.detail-source-header,.detail-source-footer){flex-shrink:0}
 :is(.modal-body,.detail-source-body){min-height:0}
@@ -587,7 +601,8 @@ body:has(.strategy-map-first){overflow:hidden}
  .map-command-screen>.map-command-footer{min-height:56px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
  .scout-fields{gap:var(--ui-space-1);margin-bottom:var(--ui-space-1)}
  .scout-detours{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
- #app .scout-detours .button{flex-direction:column;padding-block:var(--ui-space-1);gap:0}
+ #app .scout-detours .button{display:grid;grid-template-columns:1fr 1fr;padding-block:var(--ui-space-1);gap:0}
+ #app .scout-detours .button>span:first-child{grid-column:1/-1}
  .scout-preview{margin:var(--ui-space-2) 0}
  .modal-backdrop{padding:8px}:is(.modal,.detail-source-panel){max-height:calc(100dvh - 16px)}
  :is(.modal-header,.detail-source-header){padding:10px 18px}:is(.modal-header,.detail-source-header) h2{margin-top:2px;font-size:22px}
@@ -654,12 +669,12 @@ body:has(.strategy-map-first){overflow:hidden}
  .task-personnel-layout{grid-column:1/-1}
  .task-candidate-list{min-height:140px;max-height:max(140px,calc(100dvh - 250px))}
  #overlay-root .task-candidate-list .personnel-table th{padding-block:var(--ui-space-2)}
- #overlay-root .modal .task-personnel:has(.appointment-note) .task-candidate-list .personnel-table :is(th,td){height:36px;padding-block:1px;vertical-align:middle}
- #overlay-root .modal .task-personnel:has(.appointment-note) .personnel-table button{min-height:36px;padding-block:1px}
- .task-personnel:has(.appointment-note) .task-personnel-tools label{display:flex;align-items:center;white-space:nowrap;gap:8px}
- .task-personnel:has(.appointment-note) .task-personnel-tools input{min-width:60px}
- .task-personnel:has(.appointment-note) .task-candidate-list{max-height:max(148px,calc(100dvh - 206px))}
- .task-personnel:has(.appointment-note)>.task-candidate-list{grid-column:1/-1}
+ #overlay-root .modal .task-personnel.post-candidates .task-candidate-list .personnel-table :is(th,td){height:36px;padding-block:1px;vertical-align:middle}
+ #overlay-root .modal .task-personnel.post-candidates .personnel-table button{min-height:36px;padding-block:1px}
+ .task-personnel.post-candidates .task-personnel-tools label{display:flex;align-items:center;white-space:nowrap;gap:8px}
+ .task-personnel.post-candidates .task-personnel-tools input{min-width:60px}
+ .task-personnel.post-candidates .task-candidate-list{max-height:max(148px,calc(100dvh - 206px))}
+ .task-personnel.post-candidates>.task-candidate-list{grid-column:1/-1}
 }
 
 /* Utility windows use compact headings; the content carries the hierarchy. */
@@ -691,6 +706,9 @@ body:has(.strategy-map-first){overflow:hidden}
 .officer-directory>.personnel-table-wrap{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
 .officer-directory>:is(.directory-tabs,.directory-toolbar,.talent-panel){flex-shrink:0}
 .officer-directory>.talent-panel{max-height:35%;overflow:auto}
+#overlay-root .talent-panel>.personnel-table{width:100%;min-width:max-content}
+#overlay-root .talent-panel>.personnel-table :is(th,td){position:static;white-space:nowrap;height:auto;padding-block:var(--ui-space-1)}
+#overlay-root .talent-panel>details .personnel-table td:last-child{white-space:normal}
 .finance-detail>.city-budget{min-width:0}
 #overlay-root .finance-detail .city-budget .personnel-table :is(th,td):first-child{min-width:0}
 .domestic-proposals.domestic-proposals-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-2);padding:var(--ui-space-2) 0}

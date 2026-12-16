@@ -32,8 +32,12 @@ try{
  for(const [city,direction,id,trait]of [['xuchang','agriculture','person-255','provision'],['xuchang','commerce','dun','merchantReach']]){
   await open(city,direction);const before=await saved(),cell=page.locator(`.task-personnel [data-personnel-choice="${id}"]`);await cell.check();
   assert.ok(await page.locator('tr.selected .appointment-outlook').count()>=4);
-  assert.match(await page.locator('.task-personnel thead').innerText(),/协作/);
-  assert.match(await page.locator('.task-selected').innerText(),/办成把握/);
+  const headers=await page.locator('.task-personnel thead').innerText();
+  assert.match(headers,/协作/);assert.match(headers,/太守加成/);assert.doesNotMatch(headers,/太守督办/);
+  const bonuses=await page.locator('[data-outlook="supervision"]').allInnerTexts();
+  assert.ok(bonuses.some(t=>t.startsWith('+')));
+  for(const t of bonuses)assert.match(t,/^(?:—|\+\d+(?:\.\d+)?%)$/);
+  assert.match(await page.locator('.task-selected').innerText(),/把握/);
   assert.deepEqual(await page.locator('.task-personnel th [data-kind="trait"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.id)),domesticDirectionTraitCatalog(Object.values(ACTIONS).filter(d=>d.direction===direction)).map(t=>t.id));
   await page.locator(`.task-personnel th [data-id="${trait}"]`).click();
   await page.getByRole('heading',{name:'特性说明',exact:true}).waitFor();await action('close').click();
@@ -55,7 +59,10 @@ try{
    await work.click();
    const detail=page.locator('dialog.list-detail');
    assert.equal(await detail.locator('tbody tr').first().locator('td').last().innerText(),label);
-   assert.match(await detail.innerText(),/办成把握/);
+   const details=await detail.innerText();
+   assert.match(details,/办成把握/);
+   const bonus=await page.locator('tr.selected [data-outlook="supervision"]').innerText();
+   if(bonus!=='—')assert.match(details,/太守加成\s*(进度|成果|把握)/);
    await detail.getByRole('button',{name:'返回',exact:true}).click();
    assert.ok(await cell.isChecked());assert.deepEqual(await position(),start);
    assert.deepEqual(await saved(),before);
