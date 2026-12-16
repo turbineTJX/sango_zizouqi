@@ -18,7 +18,10 @@ test('featured banners and all military effects render finite geometry without m
  const banner={id:'absent-officer',name:'测试将领',title:'八阵奇门',kind:'军略',side:1};
  const receipt={key:'storm',targets:[{id:'u',x:3,y:2,healing:50}],scope:{shape:'circle',radius:2},point:{x:3,y:2},strikes:[{point:{x:5,y:3}}]};
  const before=JSON.stringify([banner,receipt]);
- drawFeaturedBanner(fx,banner,.2);assert.ok(text.includes('八阵奇门'));assert.ok(text.includes('敌军 · 测试将领'));
+ drawFeaturedBanner(fx,banner,.2);assert.deepEqual(text.slice(-2),['测试将领','八阵奇门']);
+ text.length=0;
+ drawFeaturedBanner(fx,{kind:'军略',orderKey:'zhou-redcliffs',title:'火烧连营',side:1},.2);
+ assert.deepEqual(text,['火烧连营']);
  for(const key of ['fortify','invincible','ward','cao-wuchao','heal','cleanse','zhou-redcliffs','storm','zhuge-eight','disrupt','blockade','ambush','swift','reinforce','refresh']){
   drawOrderField(fx,{...receipt,key},60,.7,'#eee','#aac');
  }

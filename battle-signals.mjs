@@ -1,16 +1,32 @@
-import {hidden} from './battle-status-rules.mjs';
-import {hexCenter} from './hex-grid.mjs';
+import {hidden,statusOn} from './battle-status-rules.mjs';
 import {inspectionStatuses} from './status-display.mjs';
 import {isAreaStratagem,stratagemAreaContains} from './stratagem-area.mjs';
 import {STRATAGEMS} from './engine.mjs';
 import {drawTroopStatuses} from './battle-unit-motion.mjs';
 import {drawFeaturedBanner,drawBattleAtmosphere,drawOrderField} from './battle-cinematic.mjs';
+import {orderStyle} from './battle-order-art.mjs';
 
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 const THEMES={offense:['#ffdc80','#dc9a3f'],support:['#9cebcf','#45baaa'],control:['#e9b4ff','#ae69d3']};
 const rank=s=>s.priority??(s.tone==='debuff'?10:22);
 export function battlefieldStatuses(b,u){
  return inspectionStatuses(b,u).filter(s=>s.tone!=='neutral'&&!['blockadeUntil'].includes(s.key)).sort((a,b)=>rank(a)-rank(b));
+}
+// A unit inside the footprint may be immune, at full health or already
+// protected. Snapshot the actual application before the next render/tick.
+function receivedOrder(b,u,last,definition,added){
+ const {key,tick,source}=last,states=u.statuses||{};
+ const matches=s=>s?.sourceCommand===key&&s.castTick===tick&&s.sourceId===source?.id;
+ switch(key){
+  case 'fortify':return states.shield?.layers?.some(layer=>matches(layer)&&layer.amount>0);
+  case 'swift':return matches(states.rapidAdvance);
+  case 'disrupt':return matches(states.stun);
+  case 'heal':return added.some(e=>e.from===source?.id&&e.to===u.id&&e.label==='救治伤兵'&&!e.ongoing&&e.healing>0);
+  // When a weaker fire stacks the stronger origin keeps credit for damage.
+  case 'zhou-redcliffs':return statusOn(b,u,'burn')&&states.burn.until>=tick+source.duration+1&&
+   states.burn.origins?.some(o=>o.sourceSkillName===definition.name&&o.sourceName===source.name);
+  default:return true;
+ }
 }
 // A separate presentation channel: military orders never enter the tactic queue.
 export class BattleSignals {
@@ -22,7 +38,8 @@ export class BattleSignals {
   this.units=all.filter(u=>!unseen.has(u.id)).map(u=>({id:u.id,x:u.x,y:u.y,side:u.side,type:u.type,statuses:battlefieldStatuses(b,u)}));
   const effects=b.effects||[],batch=b.id+':'+b.tick;
   if(batch!==this.effectBatch){this.effectBatch=batch;this.effectCount=0;}
-  for(const e of effects.slice(this.effectCount))if(!(fresh&&e.journaled)&&!unseen.has(e.to)&&(e.intentDrained>0||e.intentDenied>0)){
+  const added=effects.slice(this.effectCount);
+  for(const e of added)if(!(fresh&&e.journaled)&&!unseen.has(e.to)&&(e.intentDrained>0||e.intentDenied>0)){
    this.intentSignals.push({id:e.to,x:e.x,y:e.y,denied:!!e.intentDenied,start:clock});
   }
   this.effectCount=effects.length;this.intentSignals=this.intentSignals.filter(e=>!unseen.has(e.id)).slice(-24);
@@ -31,7 +48,9 @@ export class BattleSignals {
    if(!fresh&&last&&serial!==this.serials[side]&&STRATAGEMS[last.key]){
     const definition=STRATAGEMS[last.key],targetSide=definition.side===2?2:definition.side===0?side:1-side;
     const event=b.sides[side].stratagemEvents?.find(e=>e.key===last.key&&e.castTick===last.tick),ids=event?.key==='reinforce'?event.units:event?.key==='storm'?event.strikes.flatMap(s=>s.hits.map(h=>h.id)):null;
-    const targets=this.units.filter(u=>(targetSide===2||u.side===targetSide)&&(!ids||ids.includes(u.id))&&(!isAreaStratagem(definition)||stratagemAreaContains(definition,last.target,u))).map(u=>({id:u.id,x:u.x,y:u.y}));
+    const targets=all.filter(u=>!unseen.has(u.id)&&(targetSide===2||u.side===targetSide)&&(!ids||ids.includes(u.id))&&
+     (!isAreaStratagem(definition)||stratagemAreaContains(definition,last.target,u))&&receivedOrder(b,u,last,definition,added))
+     .map(u=>({id:u.id,x:u.x,y:u.y}));
     const source=last.source&&b.sides[side].units.find(u=>u.id===last.source.id);
     const visibleSource=source&&(side===0||!hidden(b,source))?{id:last.source.id,name:last.source.name}:null;
     this.orders.push({key:last.key,side,targetSide,name:definition.name,group:definition.group,targets,
@@ -62,15 +81,13 @@ export class BattleSignals {
 
  drawOrder(fx,e,cell){
   if(fx.clock<e.start)return;
-  const c=fx.ctx,p=clamp((fx.clock-e.start)/e.duration),fade=Math.min(1,(1-p)*4),[color,accent]=THEMES[e.group]||THEMES.support,stage=fx.canvas.parentElement?.parentElement;
+  const style=orderStyle(e.key);
+  const c=fx.ctx,p=clamp((fx.clock-e.start)/e.duration),fade=Math.min(1,(1-p)*4),[color,accent]=style?.colors||THEMES[e.group]||THEMES.support,stage=fx.canvas.parentElement?.parentElement;
   const width=Math.min(fx.width,stage?.clientWidth||fx.width),offset=stage?.scrollLeft||0;
   if(fx.mode==='full'&&!fx.reduced){
    drawBattleAtmosphere(fx,p,color);
-   drawOrderField(fx,e,cell,p,color,accent);
-   drawFeaturedBanner(fx,{id:e.source?.id,name:e.source?.name,title:e.name,side:e.side,kind:'军略',subtitle:'军 略 发 动',color,accent},p);
-   if(p>=.51){
-    fx.label(`${e.side?'敌军':'我军'}军略 · ${e.source?.name?e.source.name+' · ':''}${e.name}`,offset+width/2,fx.height*.21,accent,fade,Math.min(17,width*.04));
-   }
+   drawOrderField(fx,e,cell,p);
+   drawFeaturedBanner(fx,{id:e.source?.id,name:e.source?.name,title:e.name,side:e.side,kind:'军略',orderKey:e.key,color,accent},p);
    return;
   }
   c.save();

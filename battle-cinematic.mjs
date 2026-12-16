@@ -1,5 +1,5 @@
 import {art} from './art-assets.mjs';
-import {troopBodyAnchors} from './battle-unit-motion.mjs';
+import {drawOrderMotif,drawOrderImpact,orderStyle} from './battle-order-art.mjs';
 
 const clamp=n=>Math.max(0,Math.min(1,n));
 const ease=n=>1-(1-clamp(n))**3;
@@ -52,18 +52,19 @@ function inkShape(c,w,h,top,bottom,seed){
  c.closePath();
 }
 
-export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtitle='',color='#ffe0a0',accent='#c59a55'},progress){
+export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtitle='',orderKey,color='#ffe0a0',accent='#c59a55'},progress){
  if(fx.reduced||fx.mode==='clear')return;
  const f=cinematicFrame(progress);if(f.banner<=0)return;
  const c=fx.ctx,v=cinematicViewport(fx),w=Math.min(1020,v.width*.98);
- const h=Math.min(202,v.height*.36,w*.29),left=v.left+(v.width-w)/2;
+ const order=kind==='军略',style=orderStyle(orderKey);
+ const h=Math.min(order?148:202,v.height*.36,w*.29),left=v.left+(v.width-w)/2;
  const entry=art.resolvePortrait(id,'battle'),portrait=art.image(entry?.url),view=entry?.view;
  const press=ease((f.p-.038)/.13),lift=ease((f.p-.376)/.124);
  c.save();c.translate(left,v.height*.17-h*.09*lift);
  c.beginPath();c.rect(-w*.07,-h*.3,w*(.05+1.07*f.enter),h*1.65);c.clip();
  const base=c.createLinearGradient(0,0,w,0);
  base.addColorStop(0,'#16131800');base.addColorStop(.12,side?'#6f2820':'#234441');
- base.addColorStop(.42,'#1b1919');base.addColorStop(.8,'#141516f8');base.addColorStop(1,'#18141400');
+ base.addColorStop(.42,'#1b1919');base.addColorStop(.8,style?.ink||'#141516f8');base.addColorStop(1,'#18141400');
  c.globalAlpha=f.banner*.56;c.fillStyle=base;inkShape(c,w,h,.09,1.1,1.5);c.fill();
  c.globalAlpha=f.banner;c.fillStyle=base;inkShape(c,w,h,.06,1.01,3);c.fill();
  for(let i=0;i<13;i++){
@@ -75,7 +76,7 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
  }
  c.save();c.globalAlpha=f.banner;
  inkShape(c,w,h,.06,1.01,3);c.clip();
- const px=w*(.286-(1-f.enter)*.083+f.p*.023);
+ const px=w*((order?.237:.286)-(1-f.enter)*.083+f.p*.023);
  if(portrait&&view){
   const [x,y,cw,ch]=view.crop,sw=portrait.width*cw,sh=portrait.height*ch;
   const wide=view.width>view.height*1.15;
@@ -92,27 +93,38 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
   const heel=c.createLinearGradient(0,h*.74,0,h);
   heel.addColorStop(0,'#17151700');heel.addColorStop(1,'#171517ba');
   c.fillStyle=heel;c.fillRect(x0,h*.74,iw,h*.29);
- }else{
+ }else if(!order||name){
   c.font=`700 ${h*.79}px ${FONT}`;c.fillStyle='#f7dfa4';c.textAlign='center';c.textBaseline='middle';
   c.fillText((name||'军令')[0],px,h*.5);
  }
  c.restore();
+ if(style){
+  // The emblem on the silk anticipates the same shape on the battlefield.
+  const scale=Math.min(h*.94,w*.145)/100;
+  c.save();c.translate(w*(.805+.04*press),h*.61);c.scale(scale,scale);
+  drawOrderMotif(c,style,.12+f.p*.84,f.banner*press*.86,0,side);
+  c.restore();
+ }
  for(let i=1;i<=38;i++){
   const u=(i*.618+f.p*.22)%1,r=h*(.003+i%3*.002);
   c.globalAlpha=f.banner*(.22+.46*Math.sin(i+f.p*6)**2);c.fillStyle=i%3?'#e5bf77':accent;
   c.fillRect(u*w,h*((i*.372)%1-f.p*.2),r*1.9,r);
  }
- c.translate(w*(.63+.04*(1-press)+lift*.05),0);
+ c.translate(w*((order?.604:.63)+.04*(1-press)+lift*.05),0);
  c.textAlign='center';c.textBaseline='middle';c.globalAlpha=f.banner*press;
  c.fillStyle=side?'#ffc3a2':'#baddce';
- c.font=`600 ${Math.max(11,h*.103)}px ${FONT}`;
- c.fillText(`${side?'敌军':'我军'} · ${name||'军令'}`,0,h*.202,w*.39);
- const titleSize=Math.min(h*.305,w*.393/Math.max(1,title.length));
+ c.font=`600 ${Math.max(11,h*(order?.122:.103))}px ${FONT}`;
+ if(order){
+  if(name)c.fillText(name,0,h*.293,w*.28);
+ }else c.fillText(`${side?'敌军':'我军'} · ${name||'军令'}`,0,h*.202,w*.39);
+ const titleSize=Math.min(h*.305,w*.393/Math.max(1,title.length),order?(v.width<850?22:30):Infinity);
  const gold=c.createLinearGradient(0,h*.35,0,h*.7);
- gold.addColorStop(0,'#fffae9');gold.addColorStop(.6,'#fbe0a8');gold.addColorStop(1,'#d7a75d');
+ gold.addColorStop(0,'#fffae9');gold.addColorStop(.6,style?color:'#fbe0a8');gold.addColorStop(1,style?accent:'#d7a75d');
  c.fillStyle=gold;c.shadowColor='#050304';c.shadowOffsetY=2;c.shadowBlur=4;
  c.font=`700 ${titleSize}px ${FONT}`;c.letterSpacing=titleSize*.1+'px';
- c.fillText(title,titleSize*.04,h*.488,w*.41);c.shadowBlur=0;c.shadowOffsetY=0;
+ c.fillText(title,titleSize*.04,h*(order&&name?.583:.488),w*.41);
+ if(order){c.restore();return;}
+ c.shadowBlur=0;c.shadowOffsetY=0;
  c.letterSpacing='0px';c.font=`600 ${Math.max(10,h*.085)}px ${FONT}`;c.fillStyle='#e4cb9d';
  c.fillText(subtitle||kind,0,h*.793,w*.24);
  for(const dir of [-1,1]){
@@ -129,9 +141,11 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
 
 // Only recorded areas, strike points and visible recipients are passed here.
 // These are announcing effects, not an alternative simulation of the order.
-export function drawOrderField(fx,e,cell,p,color,accent){
- if(p<.52)return;
+export function drawOrderField(fx,e,cell,p){
+ if(fx.reduced||fx.mode==='clear'||p<.52||p>=1)return;
  const c=fx.ctx,q=clamp((p-.52)/.48),fade=Math.min(1,(1-p)*5);
+ const style=orderStyle(e.key);
+ if(style)return drawOrderImpact(fx,e,style,cell,q);
  c.save();
  // Formation ground marks belong to the recorded emplacement, not every troop.
  if(e.key==='zhuge-eight'&&e.point){
@@ -144,10 +158,6 @@ export function drawOrderField(fx,e,cell,p,color,accent){
   c.globalAlpha=a*.7;c.strokeStyle='#d4dce0';c.lineWidth=2;
   c.beginPath();c.moveTo(pos.x-cell*.15,pos.y-cell*1.9);c.lineTo(pos.x+cell*.12,pos.y-cell*1.1);c.lineTo(pos.x-cell*.17,pos.y-cell*.65);c.lineTo(pos.x,pos.y);c.stroke();
   if(t<.5)fx.glow(pos.x,pos.y-cell*.15,cell*.28,'#d8b084',a*.2);
- }
- if(e.key==='heal')for(const target of e.targets.filter(t=>t.healing>0)){
-  const pos=fx.point(target.x,target.y);
-  for(const b of troopBodyAnchors(fx,target.id,pos,cell))fx.line(b.x-b.size*.08,b.y-b.size*(.2+q*.4),b.x+b.size*.02,b.y-b.size*(.3+q*.4),'#b8cfa8',1.5,fade*.6);
  }
  // Persistent protection, fire and control come from each body's actual state.
  c.restore();

@@ -145,7 +145,8 @@ export class BattleEffects {
     }
     const pendingOrders=this.signals.orders.filter(o=>!o.scheduled),orderEvents=new Set();
     for(const order of pendingOrders){
-      order.events=fresh.filter(e=>e.side===order.side&&(e.label===order.name||order.key==='heal'&&e.label==='救治伤兵'));
+      order.events=fresh.filter(e=>e.side===order.side&&(e.label===order.name||
+        order.key==='heal'&&e.label==='救治伤兵'&&!e.ongoing&&order.targets.some(t=>t.id===e.to)));
       for(const e of order.events)orderEvents.add(e);
       for(const target of order.targets)target.healing=order.events.filter(e=>e.to===target.id).reduce((n,e)=>n+(e.healing||0),0);
     }
@@ -255,6 +256,9 @@ export class BattleEffects {
   }
   syncPresentation(){
     const playing=this.isPresentationPlaying(),active=this.currentActions(),related=this.relatedUnitIds();
+    const order=this.mode==='full'&&!this.reduced&&active.find(a=>a.order)?.order;
+    const progress=order?(this.clock-order.start)/order.duration:0;
+    const conceal=clamp(Math.min((progress-.38)/.14,(1-progress)/.24),0,1);
     for(const action of this.actions)if(!action.resultShown&&this.clock>=action.start+action.duration*.52){action.resultShown=true;if(isHighlightedAbility(action.events[0]))this.showResult(action.events);}
     const statusMarkup=new Map();
     for(const u of this.signals.units)u.statuses=this.feedback.statusesFor(u.id,this.clock);
@@ -269,6 +273,10 @@ export class BattleEffects {
     this.root?.classList.toggle('observing-unit',!!this.focusedUnit);
     for(const el of this.elements||[]){
       const id=el.dataset.unit||el.dataset.inspect,source=active.find(a=>a.events[0]?.from===id),target=active.find(a=>a.events.some(e=>e.to===id&&e.from!==id));
+      if(el.dataset.unit){
+        if(conceal&&order.targets.some(t=>t.id===id))presentationStyle(el,'--order-caption',1-conceal);
+        else if(el.style?.getPropertyValue?.('--order-caption'))el.style.removeProperty('--order-caption');
+      }
       el.classList.toggle('observation-related',related.has(id));
       el.classList.toggle('acting-source',playing&&!!source);el.classList.toggle('acting-target',playing&&!!target);
       const info=this.unitActions?.get(id),tag=el.querySelector?.('.unit-current-action');
@@ -475,9 +483,9 @@ export class BattleEffects {
     }
     const cinematic=this.currentCinematic();
     if(!cinematic&&!this.paused&&!this.isPresentationPlaying())this.cues.draw(this,cell);
-    if(showTransient)this.feedback.draw(this,cell);
     this.bonds.draw(this,cell);
     this.signals.drawOrders(this,cell);
+    if(showTransient)this.feedback.draw(this,cell);
     this.transitions.draw(this,cell);
     // Prior receipts can still be fading. Keep them behind the cut-in.
     if(cinematic)this.drawCinematic(cinematic,cell);

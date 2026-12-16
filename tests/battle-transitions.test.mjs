@@ -10,6 +10,18 @@ import {lockDeployment,stepBattle} from '../engine.mjs';
 const unit=(id,side=0,status='active')=>({id,name:id,side,status,x:side?12:1,y:3,hp:100,maxHp:100,type:'spear',statuses:{}});
 const battle=()=>({id:'transitions',tick:1,deploymentLocked:true,effects:[],sides:[{units:[unit('own'),unit('reserve',0,'reserve')]},{units:[unit('enemy',1)]}]});
 
+test('only the named extra reserves enter on the order impact, even behind another cast',()=>{
+ const b=battle(),v=new BattleTransitions();v.update(b,[],0);
+ b.sides[0].units[1].status='active';b.sides[0].units.push(unit('other'));
+ v.update(b,[{order:{key:'reinforce',targets:[{id:'reserve'}]},start:300,duration:1800,end:2100}],100);
+ const entry=v.forUnit('reserve',100);
+ assert.equal(entry.start,1236);assert.equal(entry.end,2100);
+ assert.equal(transitionFrame(entry,1235).opacity,0);
+ assert.ok(transitionFrame(entry,1236).walking);
+ assert.equal(v.forUnit('other',100).start,100);
+ assert.equal(v.forUnit('reserve',2100),undefined);
+});
+
 test('both factions distinguish actual defeat, retreat, departure and reserve entry without replay',()=>{
  for(const side of [0,1]){
   const b=battle(),reader=new BattleTransitionReader(),u=b.sides[side].units[0];

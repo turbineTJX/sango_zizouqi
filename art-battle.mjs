@@ -188,7 +188,7 @@ export class BattleArt {
     presentationStyle(el,'--cast-lean',this.reduced.matches?'0rad':`${((gesture?.lean||0)+state.lean)*(u.side?-1:1)}rad`);
     presentationStyle(el,'--hit-flash',this.reduced.matches?0:reaction?.flash||0);
    }
-   if(!img||model){this.bodies.set(u.id,this.models?.bodyAnchors(u.id)||[{x:visualPosition.x*w,y:visualPosition.y*h,size:cell*.72,facing:u.side?-1:1}]);continue;}
+   if(!img||model){this.bodies.set(u.id,[{x:visualPosition.x*w,y:visualPosition.y*h,size:cell*.72,facing:u.side?-1:1}]);continue;}
    let p=visualPosition,dx=target?target.x-p.x:(u.side?-1:1),dy=target?target.y-p.y:0;
    const len=Math.hypot(dx*w,dy*h)||1,nx=dx*w/len,ny=dy*h/len;
    const recoilP=this.fx?.feedback?0:this.fx?(victim&&hit?clamp(((this.fx.clock-hit.start)/hit.duration-.52)/.25):0):clamp((this.clock-(u.hitAt??-10)-.3)/.24);
@@ -227,6 +227,13 @@ export class BattleArt {
    c.restore();
   }
   this.models?.draw(this.clock,{position:u=>this.position(u),actions,hits:this.fx?.feedback?.hits,statuses:id=>this.fx?.feedback?.statusesFor(id,this.fx.clock)||[],transition:id=>this.fx?.transitions?.forUnit(id,this.fx.clock),clock:this.fx?.clock});
+  // Read after the camera and rigs have adopted the current viewport. There
+  // may be no next animation frame to correct stale anchors during pause.
+  if(this.models)for(const id of this.bodies.keys()){
+   const anchors=this.models.bodyAnchors(id);
+   if(anchors?.length)this.bodies.set(id,anchors);
+  }
+  if(this.paused)this.fx?.invalidate?.();
   let captionsChanged=false;
   for(const [id,el]of elements){
    const rise=this.models?.hasUnit(id)?this.models.captionRise(id):el.classList.contains('has-unit-art')?cell*.68:null;

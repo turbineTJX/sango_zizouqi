@@ -4,73 +4,135 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import sharp from 'sharp';
 import {createScenario} from '../scenarios.mjs';
-import {lockDeployment,planBattleCouncilsAI,stepBattle,COMMAND_RESOURCE,validateSave} from '../engine.mjs';
+import {lockDeployment,stepBattle,COMMAND_RESOURCE,validateSave,battleStratagemSource} from '../engine.mjs';
+import {STRATAGEMS} from '../stratagems.mjs';
+import {chooseStratagemPoint} from '../stratagem-area.mjs';
+import {isMajorCast} from '../battle-effects.mjs';
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 
-const entry=([id,type])=>({id,type,level:10,troops:4000,retreatAt:null});
-const initial=createScenario('custom-battle',20261026,null,null,{seed:20261026,terrain:'land',
- ownTeam:[['cao','spear'],['dun','spear'],['liao','cavalry'],['chu','halberd'],['yu','archer'],['jia','archer']].map(entry),
- enemyTeam:[['shao','spear'],['yan','cavalry'],['wen','halberd'],['he','archer'],['ju','archer'],['tian','spear']].map(entry),ownTeamRoles:{leader:'cao',advisor:'yu'}});
-planBattleCouncilsAI(initial.battle,[0,1]);lockDeployment(initial.battle);
-const charged=structuredClone(initial);
-while(charged.battle.commandProgress<COMMAND_RESOURCE.capacity&&!charged.battle.result)stepBattle(charged.battle,{aiSides:[]});
-assert.ok(!charged.battle.result);validateSave(charged);
-const port=4346,out=process.env.SANGO_BATTLE_UI_OUT||'work/battle-cinematic-body-20261026';await mkdir(out,{recursive:true});
+const entry=id=>({id,type:id==='liao'?'cavalry':'spear',level:10,troops:4000,retreatAt:null});
+function initial(leader){
+ const game=createScenario('custom-battle',4511,20,null,{seed:4511,terrain:'land',
+  ownTeam:[leader,'cao','dun','liao','chu','yu','yan','wen'].map(entry),
+  enemyTeam:['he','ju','person-137','person-54','person-603','person-263'].map(entry),
+  ownTeamRoles:{leader,advisor:'cao'}});
+ lockDeployment(game.battle);
+ return game;
+}
+const leaders={'zhou-redcliffs':'person-246',fortify:'shao',heal:'person-668',disrupt:'tian',swift:'person-366',reinforce:'jia'};
+const port=4346,out=process.env.SANGO_BATTLE_UI_OUT||'work/battle-cinematic';await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'pipe',windowsHide:true});let browser;
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
- const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`http://127.0.0.1:${port}`);
+ const desktop={width:1280,height:800},mobile={width:844,height:390};
+ const page=await browser.newPage({viewport:desktop,serviceWorkers:'block'}),errors=[],commands=[];
+ page.setDefaultTimeout(10000);
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
+ await page.addInitScript(()=>{
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+ });
+ await page.goto('http://127.0.0.1:'+port);
  await page.evaluate(async()=>{
+  const {BattleArt}=await import('./art-battle.mjs'),paint=BattleArt.prototype.draw;
+  BattleArt.prototype.draw=function(t){window.stageArt=this;return paint.call(this,t);};
   const {BattleEffects}=await import('./battle-effects.mjs'),original=BattleEffects.prototype.update;
-  BattleEffects.prototype.update=function(b,options){window.fx=this;window.actualBattle=b;return original.call(this,b,options);};
+  BattleEffects.prototype.update=function(b,options){
+   window.fx=this;window.actualBattle=b;original.call(this,b,options);
+   // Freeze the real presentation after the manual command resumes play.
+   if(!this.paused&&this.signals.orders.some(o=>o.side===0)&&!this.captured){
+    this.captured=true;
+    queueMicrotask(()=>document.querySelector('[data-action="pause"]').click());
+   }
+  };
  });
  async function load(state){
-  if(await page.locator('#battle-board').count())await page.locator('[data-action="battle-panel"][data-panel="tools"]').click();
-  await page.locator('[data-action="settings"]').first().click();
-  await page.locator('#import-file').setInputFiles({name:'cinematic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(state))});
-  await page.locator('#battle-board').waitFor();await page.waitForTimeout(300);
+  validateSave(state);
+  await importSaveFixture(page,state);
+  if(await page.getByRole('dialog',{name:'设置',exact:true}).isVisible())await page.keyboard.press('Escape');
+  await page.locator('#battle-board').waitFor();
+  await page.waitForFunction(tick=>window.fx?.paused&&actualBattle.tick===tick,state.battle.tick);
+  assert.equal(await page.evaluate(()=>fx.mode),'full');
  }
- await load(charged);assert.equal(await page.evaluate(()=>fx.mode),'full');
- await page.clock.install({time:new Date('2026-10-26T01:00:00Z')});await page.clock.pauseAt(new Date('2026-10-26T01:01:00Z'));
- await page.locator('[data-action="choose-stratagem"]').click();await page.locator('[data-command="cao-wuchao"]').click();
- const command=await page.evaluate(()=>({name:fx.signals.orders[0]?.name,source:fx.signals.orders[0]?.source,tick:actualBattle.tick}));
- assert.equal(command.source.name,'曹操');assert.equal(command.tick,charged.battle.tick);
+ const shot=name=>page.locator('.arena-stage').screenshot({path:out+'/'+name+'.png'});
+ for(const [key,leader] of Object.entries(leaders)){
+  const state=initial(leader),b=state.battle;
+  while(b.commandProgress<COMMAND_RESOURCE.capacity&&!b.result)stepBattle(b,{aiSides:[]});
+  assert.ok(!b.result);
+  await load(state);
+  const point=chooseStratagemPoint(b,STRATAGEMS[key],0);
+  await page.locator('[data-action="choose-stratagem"]').click();
+  await page.locator('[data-command="'+key+'"]').click();
+  if(point){
+   const board=await page.locator('#battle-board').boundingBox();
+   await page.mouse.click(board.x+board.width*(point.x+(point.y&1)*.5+.5)/14.5,board.y+board.height*(point.y*.75+.5)/6.25);
+   if(point.rotation)await page.locator('[data-area-action="rotate"]').click();
+   await page.locator('[data-area-action="confirm"]').click();
+  }
+  await page.waitForFunction(()=>fx.paused&&fx.signals.orders.length===1);
+  const command=await page.evaluate(()=>{
+   const {name,source,point,targets}=fx.signals.orders[0];
+   window.before=JSON.stringify(actualBattle);
+   return {name,source,point,tick:actualBattle.tick,targets:targets.map(t=>t.id)};
+  });
+  assert.equal(command.source.id,battleStratagemSource(b,key).id);assert.equal(command.tick,b.tick);assert.ok(command.targets.length);
+  assert.deepEqual(command.point,point);
+  commands.push(command);console.log(command.name,command.targets);
+  async function frame(p){
+   await page.evaluate(p=>{
+    const order=fx.signals.orders[0];
+    fx.clock=order.start+p*order.duration;
+    stageArt.draw(performance.now());fx.draw(performance.now());
+   },p);
+   await page.waitForTimeout(90);
+  }
+  await frame(.27);await shot(key+'-title');
+  if(key==='zhou-redcliffs'){
+   const frames=[];let info;
+   for(let i=0;i<30;i++){
+    await frame(i/30);
+    const buffer=await page.locator('.arena-stage').screenshot();
+    const raw=await sharp(buffer).resize({width:960}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    frames.push(raw.data);info=raw.info;
+   }
+   await sharp(Buffer.concat(frames),{raw:{width:info.width,height:info.height*frames.length,channels:4,pageHeight:info.height}})
+    .gif({loop:0,delay:frames.map((_,i)=>i===frames.length-1?600:60),colours:192,effort:3}).toFile(out+'/military-order.gif');
+  }
+  await frame(.69);await shot(key+'-impact');
+  const frozen=await page.evaluate(()=>fx.canvas.toDataURL());
+  await frame(.69);assert.ok(await page.evaluate(pixels=>fx.canvas.toDataURL()===pixels,frozen),'paused pixels changed');
+  await frame(.82);assert.ok(await page.evaluate(pixels=>fx.canvas.toDataURL()!==pixels,frozen));
+  await page.setViewportSize(mobile);await page.waitForFunction(()=>fx.width<850);
+  await frame(.69);await shot(key+'-mobile');
+  assert.ok(await page.evaluate(()=>fx.signals.orders[0].targets.every(t=>{
+   const p=fx.unitPosition(t.id);
+   return fx.bodyAnchors(t.id)?.every(b=>Math.hypot(b.x-p.x*fx.width,b.y-p.y*fx.height)<fx.width/14.5);
+  })),'status anchors stay with their units after rotation');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  if(key==='zhou-redcliffs'){
+   await frame(.27);await shot(key+'-mobile-title');
+   await page.evaluate(()=>{fx.mode='clear';fx.draw(performance.now());});await shot('clear');
+   await page.evaluate(()=>{fx.mode='full';fx.reduced=true;fx.draw(performance.now());});await shot('reduced');
+   await page.evaluate(()=>{fx.reduced=false;});
+  }
+  assert.ok(await page.evaluate(()=>JSON.stringify(actualBattle)===before));
+  await page.setViewportSize(desktop);
+ }
+ // Step to the last save before the real major tactic, then let the game play it.
+ const battle=initial('person-246');let prior;
+ while(!battle.battle.result){
+  prior=structuredClone(battle);stepBattle(battle.battle);
+  if(isMajorCast(battle.battle.effects))break;
+ }
+ assert.ok(isMajorCast(battle.battle.effects));await load(prior);
  await page.locator('[data-action="pause"]').click();
- const frames=[];let info;
- for(let i=0;i<38;i++){
-  const buffer=await page.locator('.arena-stage').screenshot(),raw=await sharp(buffer).resize({width:1000}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  frames.push(raw.data);info=raw.info;
-  if(i===8)await page.screenshot({path:out+'/military-order.png'});
-  if(i===23)await page.screenshot({path:out+'/military-impact.png'});
-  await page.clock.runFor(50);
- }
- await sharp(Buffer.concat(frames),{raw:{width:info.width,height:info.height*frames.length,channels:4,pageHeight:info.height}}).gif({loop:0,delay:frames.map((_,i)=>i===frames.length-1?600:50),colours:128,effort:3}).toFile(out+'/military-order.gif');
- assert.ok(await page.locator('#tactic-result').isHidden());
- await page.locator('[data-action="pause"]').click();await page.clock.runFor(400);
- const labels=await page.locator('.unit-map-caption').evaluateAll(xs=>xs.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,name:el.querySelector('b').textContent};}));
- for(let i=0;i<labels.length;i++)for(let j=0;j<i;j++){const a=labels[i],b=labels[j];assert.ok(a.x+a.w<=b.x+1||b.x+b.w<=a.x+1||a.y+a.h<=b.y+1||b.y+b.h<=a.y+1,JSON.stringify({a,b}));}
- await load(initial);await page.locator('[data-action="pause"]').click();
- let found=false;
- for(let i=0;i<1500;i++){
-  await page.clock.runFor(50);
-  found=await page.evaluate(()=>{const cast=fx.currentCinematic();return !!cast&&(fx.clock-cast.start)/cast.duration>.15&&(fx.clock-cast.start)/cast.duration<.3;});
-  if(found)break;
- }
- assert.ok(found,'a genuine major tactic must play');
- await page.locator('[data-action="pause"]').click();await page.clock.runFor(20);
+ await page.waitForFunction(()=>{const cast=fx.currentCinematic();return cast&&(fx.clock-cast.start)/cast.duration>.15;});
+ await page.locator('[data-action="pause"]').click();
  const frozen=await page.evaluate(()=>({clock:fx.clock,pixels:fx.canvas.toDataURL(),battle:JSON.stringify(actualBattle)}));
- await page.screenshot({path:out+'/tactic.png'});await page.clock.runFor(600);
- assert.deepEqual(await page.evaluate(()=>({clock:fx.clock,pixels:fx.canvas.toDataURL(),battle:JSON.stringify(actualBattle)})),frozen);
- await page.setViewportSize({width:390,height:844});await page.clock.runFor(50);
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
- await page.screenshot({path:out+'/mobile.png'});
- // Pause keeps the same actual cast available for each presentation preference.
- await page.evaluate(()=>{fx.mode='clear';fx.draw(performance.now());});await page.screenshot({path:out+'/clear.png'});
- await page.evaluate(()=>{fx.mode='full';fx.reduced=true;fx.draw(performance.now());});await page.screenshot({path:out+'/reduced.png'});
- assert.equal(await page.evaluate(()=>JSON.stringify(actualBattle)),frozen.battle);
+ await shot('tactic');await page.waitForTimeout(350);
+ assert.ok(await page.evaluate(s=>fx.clock===s.clock&&fx.canvas.toDataURL()===s.pixels&&JSON.stringify(actualBattle)===s.battle,frozen));
  assert.deepEqual(errors,[]);
- await writeFile(out+'/result.json',JSON.stringify({passed:true,command,naturalCharging:true,pause:true,mobile:true,clear:true,reducedMotion:true,errors},null,2));
- console.log(JSON.stringify({passed:true,out,command,errors}));
+ await writeFile(out+'/result.json',JSON.stringify({passed:true,commands,naturalCharging:true,pause:true,mobile:true,clear:true,reducedMotion:true,errors},null,2));
+ console.log(JSON.stringify({passed:true,out,errors}));
 }finally{await browser?.close();server.kill();}

@@ -6,6 +6,7 @@ export const TRANSITION_DURATION=Object.freeze({rout:1150,retreat:1000,exit:850,
 
 export function transitionFrame(e,clock,{reduced=false}={}){
  const p=clamp((clock-e.start)/e.duration),direction=e.side?1:-1;
+ if(e.reinforcement&&clock<e.start)return {p,active:false,walking:false,offsetX:0,opacity:0,facing:-direction};
  return {p,active:clock>=e.start&&clock<e.end,walking:!reduced&&['entry','exit'].includes(e.kind),
   offsetX:(reduced?0:e.kind==='entry'?direction*.95*(1-smooth(p)):e.kind==='exit'?direction*.9*smooth(p):0)||0,
   opacity:e.kind==='exit'?1-smooth((p-.55)/.45):e.kind==='entry'?.35+.65*smooth(p/.35):1,
@@ -22,18 +23,25 @@ export class BattleTransitions {
   this.items=this.items.filter(e=>e.end>clock);
   for(const event of events){
    const fatal=event.kind==='rout'?actions.find(a=>a.events.some(e=>e.to===event.id&&e.defeated)):null;
+   const order=event.kind==='entry'&&actions.find(a=>a.order?.key==='reinforce'&&a.order.targets.some(t=>t.id===event.id));
+   if(order){
+    const start=order.start+order.duration*.52;
+    this.items.push({...event,reinforcement:true,start,duration:order.end-start,end:order.end});
+    continue;
+   }
    // The soldier falls at the crossing hit, even if another action ends later.
    const start=fatal?fatal.start+fatal.duration*.52:clock;
    const duration=TRANSITION_DURATION[event.kind]/Math.max(1,Math.sqrt(speed));
    this.items.push({...event,start,duration,end:start+duration});
   }
  }
- forUnit(id,clock){return this.items.findLast(e=>e.id===id&&clock>=e.start&&clock<e.end);}
+ forUnit(id,clock){return this.items.findLast(e=>e.id===id&&(e.reinforcement||clock>=e.start)&&clock<e.end);}
  isPlaying(clock){return this.items.some(e=>e.end>clock);}
  draw(fx,cell){
   const c=fx.ctx;
   for(const e of this.items){
    const frame=transitionFrame(e,fx.clock,{reduced:fx.reduced});if(!frame.active)continue;
+   if(e.reinforcement&&!fx.reduced&&fx.mode==='full')continue; // The order owns the flag and dust.
    const {p}=frame,fade=Math.min(1,(1-p)*4),direction=e.side?1:-1;
    const position=fx.unitPosition?.(e.id),point=position?{x:position.x*fx.width,y:position.y*fx.height}:fx.point(e.x,e.y);
    const x=point.x,y=point.y,color=e.kind==='rout'?'#efb08a':e.kind==='retreat'||e.kind==='exit'?'#e5cc92':e.side?'#e5ae96':'#abd7bc';

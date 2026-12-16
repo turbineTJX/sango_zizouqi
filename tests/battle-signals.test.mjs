@@ -10,6 +10,27 @@ import {appointBattleTestCommander} from './helpers/commanders.mjs';
 import {setStatus} from '../tactics.mjs';
 
 function combat(){const s=createScenario('history-guandu');lockDeployment(s.battle);return s.battle;}
+test('order effects distinguish actual recipients from nearby immune, protected and healthy units',()=>{
+ for(const [key,id] of [['disrupt','tian'],['zhou-redcliffs','person-246'],['swift','person-366'],['fortify','shao'],['heal','person-668']]){
+  const b=combat(),signals=new BattleSignals();appointBattleTestCommander(b,id);
+  const side=STRATAGEMS[key].side,[hit,skip]=b.sides[side].units.filter(u=>u.status==='active');
+  Object.assign(hit,{x:6,y:3});Object.assign(skip,{x:7,y:3});
+  if(key==='heal'){hit.hp-=400;hit.battleDamage+=400;}
+  if(key==='swift')setStatus(b,skip,'rapidAdvance',3);
+  if(key==='fortify')setStatus(b,skip,'shield',3,{amount:skip.maxHp});
+  if(key==='disrupt')setStatus(b,skip,'resolve',3);
+  if(key==='zhou-redcliffs'){
+   setStatus(b,skip,'magicImmune',3);
+   setStatus(b,hit,'burn',2,{amount:99999,sourceId:'prior',sourceName:'旧将',sourceSkillName:'火计'});
+  }
+  signals.update(b,0);b.commandProgress=COMMAND_RESOURCE.capacity;
+  assert.equal(issueCommand(b,key,{x:6,y:3,rotation:0}),null,key);
+  const before=JSON.stringify(b);signals.update(b,100);
+  const ids=signals.orders[0].targets.map(t=>t.id);
+  assert.ok(ids.includes(hit.id),key);assert.ok(!ids.includes(skip.id),key);
+  assert.equal(JSON.stringify(b),before);
+ }
+});
 test('order portraits use the actual saved provider and conceal an unseen enemy provider',()=>{
  const b=combat(),v=new BattleSignals();v.update(b,0);
  b.commandProgress=COMMAND_RESOURCE.capacity;assert.equal(issueCommand(b,'cao-wuchao'),null);v.update(b,0);

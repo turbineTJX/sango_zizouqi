@@ -1,4 +1,5 @@
 /* Target identities expand only while aiming or briefly after a real cast. */
+.arena-page .battle-unit[data-unit] .unit-map-caption:not(:hover,:focus-within){opacity:var(--order-caption,1)}
 .arena-page .battle-unit.stratagem-affected .unit-map-caption,
 .arena-page .battle-unit.stratagem-affected:not(.has-unit-art) .unit-map-caption{
  width:calc(var(--battle-caption-portrait) + var(--battle-caption-bar) + 5px);height:calc(var(--battle-caption-portrait) + 18px);min-height:calc(var(--battle-caption-portrait) + 18px);grid-template-columns:var(--battle-caption-portrait) var(--battle-caption-bar);grid-template-rows:calc((var(--battle-caption-portrait) - 4px)/2) calc((var(--battle-caption-portrait) - 4px)/2) 14px;gap:4px 5px;padding:0;

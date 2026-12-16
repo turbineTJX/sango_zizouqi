@@ -1939,7 +1939,9 @@ function castManualCommand(key,point=null){
  ui.areaDraft=null;ui.battlePanel=null;ui.modal=null;renderModal();
  ui.paused=battlePortrait.matches||isBattleCouncil(b)||!!b.result;
  ui.lastTime=performance.now();
- toast(key==='retreat'?'军令已传达':'军略已施放','confirm');
+ if(key==='retreat')toast('军令已传达','confirm');
+ else if(ui.effectMode==='clear'||battleFx?.reduced)toast('军略已施放','confirm');
+ else $('#toast').classList.remove('show');
  save();updateBattle();
 }
 
