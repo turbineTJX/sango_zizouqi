@@ -36,13 +36,28 @@ test('正式规则、逐兵动作和持续动画使用完全相同的十二种�
 });
 test('同一批状态按固定次序绘制，叠加时产生独有的形状和火星',()=>{
  const count=(keys,op='stroke',stacks=1)=>render(keys,1,false,{stacks}).filter(([name])=>name===op).length;
- for(const [a,b] of [['burn','shield'],['burn','stun'],['phalanx','shield'],['armorBreak','shield'],['burningAttack','rapidAdvance']]){
+ for(const [a,b] of [['burn','shield'],['burn','stun'],['armorBreak','shield'],['burningAttack','rapidAdvance']]){
   assert.deepEqual(render([a,b]),render([b,a]));
   assert.ok(count([a,b])>count([a])+count([b]),a+' + '+b);
  }
+ const wall=render(['phalanx','shield']);
+ assert.deepEqual(wall,render(['shield','phalanx']));
+ assert.ok(wall.some(([op,v])=>op==='strokeStyle'&&v==='#69dcff'));
+ assert.ok(!wall.some(([op,v])=>op==='strokeStyle'&&v==='#87e3ff'),'护盾沿方阵盾缘发光，不再叠画第二面盾');
  assert.equal(count(['burn','rapidAdvance'],'transform'),1);
  assert.equal(count(['burn'],'transform'),0);
  assert.deepEqual([1,2,3,4].map(n=>count(['burn'],'stroke',n)),[1,2,3,3]);
+});
+test('方阵只在当前迎敌一侧架盾，转向后换边，叠加护盾仍共用同一排',()=>{
+ for(const facing of [1,-1]){
+  const anchors=[0,1,2,3,4,5,6,7,8].map(i=>({x:100+i%3*20,y:60+Math.floor(i/3)*10,size:24,facing}));
+  const before=structuredClone(anchors),positions=[];
+  const ctx=new Proxy({}, {get:(_,op)=>(x,y)=>{if(op==='translate'&&x>=100)positions.push([x,y]);}});
+  paintStatusAnimations({ctx},{id:'test',statuses:[{key:'phalanx'},{key:'shield'}]},anchors,60,1);
+  const front=[60,70,80].map(y=>[120+20*facing,y]);
+  assert.deepEqual(positions,[...front,...front]);
+  assert.deepEqual(anchors,before);
+ }
 });
 const teams=['246 290 433 99 636 668','shao tian liao 661 137 chu','366 54 186 40 45 181'].map(ids=>ids.split(' ').map((id,i)=>({
  id:/^[0-9]+$/.test(id)?'person-'+id:id,type:['archer','archer','cavalry','halberd','spear','spear'][i],troops:4000,level:10,retreatAt:null,

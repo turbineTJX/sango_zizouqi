@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "0bcb905218539ee331cf3889dc8bacf46ed2974f52407dcf2c54e4d66df6cd51",
+  "revision": "c76c18e5f02ff11b612c2dfa6c00fd463c0f3c3800de851cda787a99ab5564ce",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -638,8 +638,8 @@ self.SANGO_SOURCE_OFFLINE = {
     "battle-presentation.mjs": "5e10f8f88c5978154c0c94095517e5bc4aa76f63ef270b784ccc2bff8f8c548a",
     "battle-report-view.mjs": "1fe09851872f7274678dc69fcc06a314fbfa8b783bec6aa75e00e18e07826eb9",
     "battle-retreat.mjs": "990dd04e5831a090f0f68d16bc0bdef617fdd9a1dca767a8a1f6e0eeaaf9a438",
-    "battle-signals.mjs": "43f075344b83bab76bec4e013327cbbff44d7d32775fa1fccb366f19c8a30c87",
-    "battle-status-animation.mjs": "4ed7bcedf9543f04f50ae67724dc3c0873ace57094e7fe5b1b30296721505ccf",
+    "battle-signals.mjs": "2e77cd1769191f637e78302f0edaf6d0d6c36c4bec7d18b43a04cc2051e6b121",
+    "battle-status-animation.mjs": "ca8ca9e9b2de6624dd5ee98be0899bd4eb7d5387e47a3a770d9d0637fcb91421",
     "battle-status-rules.mjs": "0c39cb6577cd81c3ea7b46360cfbb2f9a866dde053213921a6053ee034b7ba6f",
     "battle-text-cache.mjs": "21a6a65174c0ce278385d7eec098d5c508cd3546b90c483dd62ca9fc7060c76a",
     "battle-transition-events.mjs": "4e680d0d0514f88cab6a753b9e584e3ccf6db7eb5b093f6405351840a965142f",

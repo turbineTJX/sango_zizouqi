@@ -105,12 +105,11 @@ export class BattleSignals {
   }
   c.save();
   // A compact command flag remains visible even when issued during pause.
-  const bandW=Math.min(width-16,320),bandH=44,left=offset+(width-bandW)/2,top=8;
+  const bandW=Math.min(width-16,174),bandH=36,left=offset+(width-bandW)/2,top=8;
   c.globalAlpha=fade;c.fillStyle=e.side?'#382333f5':'#132e34f5';c.beginPath();c.moveTo(left,top);c.lineTo(left+bandW,top);c.lineTo(left+bandW-12,top+bandH);c.lineTo(left,top+bandH);c.closePath();c.fill();
   c.strokeStyle=color;c.lineWidth=2;c.stroke();c.fillStyle=accent;c.fillRect(left,top,5,bandH);
-  c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.font='700 14px "Sango Serif",serif';c.fillText('令',left+22,top+22);
-  c.textAlign='left';c.font='600 11px "Sango Serif",serif';c.fillText(`${e.side?'敌军':'我军'}军略`,left+42,top+12);
-  c.font='14px "Microsoft YaHei",sans-serif';c.fillStyle='#e3d4b5';c.fillText(e.name,left+42,top+30);
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;
+  c.font='700 16px "Sango Serif",serif';c.fillText(e.name,left+bandW/2,top+bandH/2);
   c.restore();
  }
 }

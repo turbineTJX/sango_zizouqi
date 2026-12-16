@@ -96,13 +96,21 @@ function gild(c,t){
  path(c,'#fffef1',2,-3,y,1,y+2,4,y);
 }
 function lockedRank(c,t){
- const brace=Math.cos(t*3);
- c.globalAlpha=.9;
- path(c,'#513d29',0,3,-1,3,-13,11,-13,11,-1);
- path(c,'#f7ce88',1.4,3,-1,3,-13,11,-13,11,-1,3,-1);
- path(c,'#dfae60',1.3,7,-12,7,-2);
- path(c,'#ffefb5',1.6,2,-8+brace,12,-8+brace);
- path(c,'#dfd7b7',2,-6,0,10,0);
+ // A curved, foreshortened shield. Keep the lower tip planted as the
+ // soldier leans into the line. Light rolls along the leading rim.
+ c.translate(6,-.5);c.rotate(.12+.045*Math.sin(t*3));
+ c.beginPath();c.moveTo(0,0);
+ c.quadraticCurveTo(-5,-2,-5,-12);
+ c.quadraticCurveTo(-2,-16,4,-14);
+ c.quadraticCurveTo(7,-5,0,0);
+ c.closePath();c.fillStyle='#34261c';c.globalAlpha=.89;c.fill();
+ c.lineWidth=1.1;c.strokeStyle='#bc8846';c.stroke();
+ c.fillStyle='#965b2d';c.beginPath();c.moveTo(0,-1);
+ c.quadraticCurveTo(1,-8,-1,-14);c.lineTo(3,-13);
+ c.quadraticCurveTo(6,-6,0,-1);c.fill();
+ path(c,'#efbe69',0,-2,-8,0,-10,2,-8,0,-6);
+ const light=.5+.5*Math.sin(t*3);
+ mark(c,3.8,-13+light*5,4,-10+light*6,'#ffe4a0',.65+.3*light,1.45);
 }
 function confusion(c,t){
  for(const side of [-1,1]){
@@ -120,10 +128,15 @@ function sealed(c,t){
  path(c,'#941d2a',1.9,2,2,-2,8);
 }
 function resolve(c,t){
- const r=1.6*Math.sin(t*3);
- path(c,'#faffed',1.9,-7-r,-11,-7-r,-16,-2,-18);
- path(c,'#faffed',1.9,7+r,-11,7+r,-16,2,-18);
- path(c,'#cbffe7',0,0,-22,2,-17,0,-13,-2,-17);
+ const lift=1.4*Math.sin(t*3);
+ // A jade glint on the chest, with light lifting from each shoulder.
+ c.translate(0,-13);
+ path(c,'#1b655d',0,-3,0,0,-7,3,0,0,5);
+ path(c,'#d3ffeb',0,-1.8,0,0,-5-lift,1.8,0,0,3);
+ for(const side of [-1,1]){
+  const x=side*5;
+  mark(c,x,2,x+side,-2-lift,'#96ffe0',.7+lift*.16,1.4);
+ }
 }
 function cracked(c,t,mix){
  const q=.5+.5*Math.sin(t*4),edge=mix.has('burn')?'#ffb041':'#ff8d77';
@@ -153,11 +166,15 @@ function burning(c,t,mix,state,detail){
  }
 }
 function protection(c,t,mix){
- shieldEdge(c,0,0,24,1,t);
  if(mix.has('phalanx')){
-  // Braced shields touch at the shoulders, with no aura around the squad.
-  path(c,'#a9f6ff',2,-10,-10,-6,-13,0,-10,5,-13,13,-10);
- }
+  // The protective light traces the existing shield, sharing its pivot.
+  c.save();c.translate(6,-.5);c.rotate(.12+.045*Math.sin(t*3));
+  c.beginPath();c.moveTo(-5,-12);c.quadraticCurveTo(-2,-16,4,-14);
+  c.quadraticCurveTo(7,-5,0,0);c.strokeStyle='#69dcff';c.lineWidth=2;c.stroke();
+  const q=.5+.5*Math.sin(4.8*t);
+  mark(c,4,-12+q*7,4-q*2,-9+q*7,'#e2ffff',.9,1.6);
+  c.restore();
+ }else shieldEdge(c,0,0,24,1,t);
  if(mix.has('armorBreak'))path(c,'#ffe5ba',1.3,3,-12,7,-10,5,-8,8,-6);
 }
 function wind(c,t,mix,state,detail){
@@ -180,12 +197,19 @@ export function paintStatusAnimations(fx,u,anchors,cell,time){
  const active=order.filter(k=>states.has(k)),n=anchors.length;
  const detail=fx.mode!=='clear'&&!fx.reduced;
  const count=Math.min(n,Math.max(1,Math.ceil((detail?5:3)/Math.sqrt(active.length||1))));
+ // Hold a single forward file. Never cover the depth of the formation
+ // with a grid of repeated symbols. Use the current facing after a turn.
+ const facing=anchors[0]?.facing||(u.side?-1:1);
+ const front=states.has('phalanx')?anchors.map((b,i)=>i)
+  .sort((a,b)=>facing*(anchors[b].x-anchors[a].x))
+  .slice(0,Math.min(count,Math.ceil(n/3))).sort((a,b)=>anchors[a].y-anchors[b].y):null;
  const offset=(String(u.id||'').charCodeAt(0)||0)*.17;
  c.save();c.lineCap='round';c.lineJoin='round';
  for(const [index,key]of active.entries()){
   const shared=['shield','burn','rapidAdvance','phalanx','burningAttack','armorBreak'].includes(key);
-  for(let j=0;j<count;j++){
-   const i=(Math.floor(j*n/count)+(shared?0:index))%n,b=anchors[i];
+  const file=key==='shield'||key==='phalanx'?front:null;
+  for(let j=0;j<(file?.length??count);j++){
+   const i=file?file[j]:(Math.floor(j*n/count)+(shared?0:index))%n,b=anchors[i];
    const t=(fx.reduced?0:time)+offset+i*.31;
    const size=clamp(b.size,cell*.32,cell*.54)/24;
    c.save();c.translate(b.x,b.y);c.scale((b.facing||(u.side?-1:1))*size,size);

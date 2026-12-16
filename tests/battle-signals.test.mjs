@@ -76,3 +76,12 @@ test('signals render finite coordinates without changing battle data through rea
  fx.reduced=true;v.draw(fx,30);v.drawOrders(fx,30);assert.ok(numbers.includes('fillText'));
  fx.clock+=2000;v.draw(fx,60);assert.equal(v.orders.length,0);
 });
+
+test('清晰和减少动态效果模式只显示军略名',()=>{
+ const v=new BattleSignals();
+ for(const side of [0,1])for(const reduced of [true,false]){
+  const labels=[],ctx=new Proxy({}, {get:(_,op)=>value=>{if(op==='fillText')labels.push(value);}});
+  v.drawOrder({ctx,width:844,canvas:{},clock:100,mode:reduced?'full':'clear',reduced},{start:0,duration:1000,key:'fortify',name:'金城汤池',side},60);
+  assert.deepEqual(labels,['金城汤池']);
+ }
+});
