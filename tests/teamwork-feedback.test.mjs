@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {appendActivityNode} from '../activity-nodes.mjs';
-import {TeamworkReader,teamworkFacts,teamworkCard,harvestTeamwork} from '../teamwork-feedback.mjs';
+import {TeamworkReader,teamworkFacts,teamworkCard,teamworkReview,harvestTeamwork} from '../teamwork-feedback.mjs';
 import {harvestStripMarkup} from '../reward-presentation.mjs';
 import {assignDomestic,ACTIONS,setDomesticAutoApprove} from '../domestic.mjs';
 import {setBuildingLevel} from './building-fixtures.mjs';
@@ -21,8 +21,11 @@ test('实际获益才高亮。协作落空、仓满、未改变结果的把握�
   {...coop(),faction:'sunce'},node({opportunity:'market'}),node({supervision:{points:12,supervisors:[{officerId:'cao'}]}}),
   node({supervision:{grade:{before:'失败',after:'成功'},supervisors:[{officerId:'cao'}]},actual:0,changed:false})]),[]);
  const [r]=teamworkFacts(s,[coop(),coop()]);
- assert.equal(r.gain,'增收 40 金');assert.equal(r.detail,'交情 +2');
- assert.match(teamworkCard(r),/夏侯惇.*郭嘉.*举办集市.*增收 40 金/);
+ assert.equal(r.gain,'增收 40 金');assert.equal(r.rapport,'+2');
+ assert.match(teamworkCard(r),/夏侯惇.*郭嘉.*举办集市.*增收 40 金/s);
+ const pop=teamworkCard(r,{scene:true});
+ assert.equal((pop.match(/data-art-portrait=/g)||[]).length,2);
+ assert.match(pop,/有你相助/);assert.doesNotMatch(pop,/[·→]/);
  assert.equal(teamworkFacts(s,[coop({actionKey:'fortify',actual:.003})])[0].gain,'防护 +0.3%');
  assert.equal(teamworkFacts(s,[coop({mode:'chance',actual:7.5})])[0].gain,'把握 +7.5 个百分点');
 });
@@ -31,10 +34,10 @@ test('纪事按实际承办人显示相助方向，交情按实增显示，损�
  const incident=(code,officerIds,gold,delta)=>node({incident:{code,sourceOfficerId:'jia',otherOfficerId:'dun',
   officerIds,resources:{delta:{gold}},relationship:{delta}}},{phase:'incident'});
  const [help]=teamworkFacts(s,[incident('volunteers',['dun'],0,3)]);
- assert.match(teamworkCard(help),/郭嘉.*夏侯惇.*借力助工.*交情 \+3/);
+ assert.match(teamworkCard(help),/郭嘉.*夏侯惇.*借力助工.*交情 \+3/s);
  const [story]=teamworkFacts(s,[incident('marketPeace',[],2000,6)]);
- assert.match(teamworkCard(story),/夏侯惇.*郭嘉.*市肆解纷.*金 \+2,000/);
- assert.equal(story.detail,'交情 +6');
+ assert.match(teamworkCard(story),/夏侯惇.*郭嘉.*市肆解纷.*金 \+2,000/s);
+ assert.equal(story.rapport,'+6');
  assert.deepEqual(teamworkFacts(s,[incident('rivalry',['jia','dun'],0,-6),incident('volunteers',['dun'],0,0)]),[]);
 });
 test('新局、重绘、切换视角或读档不重播。计算线程接续，奏报关闭后只显示一次',()=>{
@@ -68,7 +71,10 @@ test('本城技术、举荐、太守和同岗协作分项展示，按真实出�
   node({referredBy:'dun',reward:{kind:'officer'},signing:'夏侯惇举荐，曹操经办'},{id:'c',category:'talent',phase:'signed',officerIds:['jia','cao']})];
  const rows=teamworkFacts(s,entries);
  assert.deepEqual(rows.map(r=>r.gain),['签约成功','省 50 金','研究 +11.8 点']);
- assert.match(teamworkCard(rows[1]),/夏侯恩.*甄氏.*许昌.*商税法.*商路.*出使/);
+ assert.match(teamworkCard(rows[1],{scene:true}),/夏侯恩.*甄氏.*商税法.*许昌出使.*商路/s);
+ assert.equal(rows[1].opportunity,'沿途商路');
+ assert.equal(rows[1].action,'出使');
+ assert.doesNotMatch(teamworkReview({rows}),/[·→]/);
  const same=structuredClone(entries[2]);same.result.referredBy='cao';assert.equal(teamworkFacts(s,[same]).length,0);
  s.campaign.activity.nodes.push(...entries);
  const receipt={result:{appointmentIds:['x','b'],nodeIds:['c']}};
@@ -91,5 +97,8 @@ test('真实开市协作经收获及存档核对后仍能查看，结果和资�
  assert.equal(n.result.productive,true);assert.equal(n.result.after-n.result.before,n.result.actual);
  assert.ok(html.includes('增收 '+n.result.actual+' 金'));assert.ok(html.includes('teamwork-review'));
  assert.equal(serializeCampaign(copy),before);
- assert.match(html,/541 → 600 · 交情 \+3/);
+ const harvest=copy.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction==='cao');
+ const review=teamworkReview({rows:teamworkFacts(copy,copy.campaign.activity.nodes.filter(n=>harvest.result.appointmentIds.includes(n.id)))});
+ assert.match(review,/<dt>原有<\/dt><dd>541<\/dd>.*<dt>合力后<\/dt><dd>600<\/dd>.*<dt>交情<\/dt><dd>\+3<\/dd>/s);
+ assert.doesNotMatch(html,/·/);
 });

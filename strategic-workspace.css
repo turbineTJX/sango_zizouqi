@@ -802,3 +802,5 @@ body:has(.strategy-map-first){overflow:hidden}
  .strategy-map-first .sovereign-resources{width:136px;padding-left:7px}
  .strategy-map-first .faction-navigation button{padding-inline:10px}
 }
+
+.city-affairs .city-garrison-count{float:right;color:var(--ui-hot-gold)}

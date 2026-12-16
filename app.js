@@ -5,7 +5,7 @@ import {equippedTreasureIds,treasureSlot} from './treasure-equipment.mjs';
 import {assignmentCandidates,assignmentPickerMarkup,selectScoutField} from './assignment-picker.mjs';
 import {icon} from './ui-icons.mjs';
 import {installCommandControls} from './ui-controls.mjs';
-import {TeamworkReader,teamworkCard} from './teamwork-feedback.mjs';
+import {TeamworkReader,teamworkCard,teamworkReview} from './teamwork-feedback.mjs';
 import {CampaignRunner} from './campaign-runner.mjs';
 import {ArchiveReader} from './archive-reader.mjs';
 import {validateGameSave} from './game-save-validation.mjs';
@@ -228,20 +228,23 @@ function clearTeamworkNotice(){
 }
 function syncTeamwork(map){
  const active=!!(map&&state.campaign&&!state.finished&&!document.hidden&&!ui.observedBattleId);
- const blocked=!!(ui.modal||ui.textDetails||pageGuides.isOpen||ui.rewardMapReport);
+ const blocked=!!(ui.modal||ui.textDetails||pageGuides.isOpen||ui.rewardMapReport||listDialog?.open);
  const reset=teamwork.world!==state||teamwork.faction!==playerFaction(state);
  const row=teamwork.read(state,{active,blocked});
- if(reset||!active||blocked||isPlanning(state))clearTeamworkNotice();
- if(!row||!active||blocked||isPlanning(state))return;
+ if(reset||!active||blocked)clearTeamworkNotice();
+ if(!row||!active||blocked)return;
+ // Keep a breakthrough visible even when the next day brings an ordinary result.
+ if(teamworkNotice&&Number(teamworkNotice.dataset.weight)>=row.weight)return;
  clearTeamworkNotice();
  const notice=document.createElement('div');
  notice.className='teamwork-notice';
  notice.setAttribute('role','status');
  notice.setAttribute('aria-live','polite');
- notice.innerHTML=teamworkCard(row);
+ notice.dataset.weight=row.weight;
+ notice.innerHTML=teamworkCard(row,{scene:true});
  document.body.append(notice);art.decorate(notice);
  teamworkNotice=notice;
- teamworkTimer=setTimeout(clearTeamworkNotice,3600);
+ teamworkTimer=setTimeout(clearTeamworkNotice,4600);
 }
 function showOfficerVoice(line){
  const el=document.getElementById('officer-voice');if(!el)return;el.hidden=!line;if(!line)return;
@@ -288,8 +291,10 @@ document.addEventListener('click',event=>{
  if(!trigger)return;
  event.preventDefault();
  event.stopImmediatePropagation();
- listDialog=openListDetail(trigger);
- if(trigger.closest('.teamwork-review'))listDialog.classList.add('teamwork-list');
+ clearTeamworkNotice();
+ const isTeamwork=trigger.closest('.teamwork-review');
+ listDialog=openListDetail(trigger,isTeamwork?teamworkReview:undefined);
+ if(isTeamwork){listDialog.classList.add('teamwork-list');art.decorate(listDialog);}
 },true);
 document.addEventListener('pointerdown',()=>{void audio.unlock();},{capture:true,passive:true});
 document.addEventListener('keydown',event=>{if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey)void audio.unlock();},{capture:true});

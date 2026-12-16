@@ -20,13 +20,13 @@ const rules={
 };
 const people=o=>o.people.map(id=>OFFICER_BY_ID[id].name).join('、');
 export const opportunityName=o=>rules[o.kind].name;
-export const opportunitySource=o=>people(o)+' · '+opportunityName(o);
+export const opportunitySource=o=>people(o)+'促成了'+opportunityName(o);
 const adaptedAmount=o=>o.kind==='survey'?Math.floor(o.amount/4):o.amount*4;
 export function linkedBenefit(o){
  return o.kind==='market'?'接洽费减半或加快首轮洽谈':o.kind==='artisan'?'额外修复最多'+linkedAmount(o)+'点耐久':'最多省'+linkedAmount(o)+'天';
 }
 export function opportunityBenefit(o){
- if(o.viaTech)return TECHS[o.viaTech].name+' · '+linkedBenefit(o);
+ if(o.viaTech)return '借助'+TECHS[o.viaTech].name+'可'+linkedBenefit(o);
  if(o.adaptedBy)return OFFICER_BY_ID[o.adaptedBy].name+'营造，'+(o.kind==='survey'?'额外施工最多'+adaptedAmount(o)+'天':'研究最多加'+adaptedAmount(o)+'点');
  if(o.kind==='merchant')return '接洽费减半或加快首轮洽谈';
  if(o.kind==='survey')return '研究进度最多加'+o.amount+'点';

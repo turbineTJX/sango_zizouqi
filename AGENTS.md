@@ -22,7 +22,7 @@
 ## 系统配合与武将连携反馈（2026-12-16 用户要求）
 
 - 系统联动和武将连携实际生效时给出明显正反馈。战略地图按本方本次实际结算展示相助者、经办人、城市、事项和净增量，出现奏报时让出画面，地图继续推进。旬收获可复查本方配合。预估、未触发、没有实际增量的协作和常规增收不冒充连携。读档、切换观察势力、重绘与查阅不重播或再次入账。
-- 当前采用双头像、连携印、短暂数字提示及旬末明细，时长与展示顺序是本轮表现选择。技术仍只针对城市。见 teamwork-feedback.mjs、tests/teamwork-feedback.test.mjs 与 node scripts/capture-action-guide.mjs teamwork。
+- 用户要求连携有明显的人物弹窗。相助者和经办人以大头像分居两侧，配合印章、简短应答和实际收益。旬末逐项保留人物画面。禁止用间隔号、箭头或空格串联姓名、城市、事项和数值，结构化字段分列或分行。弹窗时长和展示顺序是本轮表现选择。技术仍只针对城市。见 teamwork-feedback.mjs、tests/teamwork-feedback.test.mjs 与 node scripts/capture-action-guide.mjs teamwork。
 
 ## 战略特性重做（2026-12-16）
 

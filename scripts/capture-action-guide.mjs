@@ -72,13 +72,14 @@ if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(['specialties','opportunities','appointments','loyalty','governor','workDetails','diplomacy','scouting'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs','governor-supervision.mjs','strategic-roster.mjs','diplomatic-traits.mjs','talent-view.mjs');
 if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
-if(group==='teamwork')files.push('teamwork-feedback.mjs','reward-reports.css','reward-presentation.mjs','city-opportunities.mjs','domestic.mjs','diplomacy.mjs','activity-nodes.mjs','talent-lifecycle.mjs');
-if(['localTechnology','technology'].includes(group))files.push('technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
+if(group==='teamwork')files.push('ui-detail-table.mjs','city-opportunities-view.mjs','teamwork-feedback.mjs','reward-reports.css','reward-presentation.mjs','city-opportunities.mjs','domestic.mjs','diplomacy.mjs','activity-nodes.mjs','talent-lifecycle.mjs');
+if(['localTechnology','technology'].includes(group))files.push('technology-tree.css','city-technology.mjs','technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
 if(['specialties','opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('data/design/assignments.mjs','data/design/traits.mjs','appointment-methods.mjs','assignment-picker.mjs','scouting-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
+if(['reports','opportunities'].includes(group))files.push('teamwork-feedback.mjs','city-opportunities-view.mjs');
 if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
@@ -897,6 +898,7 @@ const groups={
   await page.locator('.harvest-strip .city-opportunities .list-detail-link').click();
   const detail=page.locator('dialog.list-detail');
   assert.match(await detail.innerText(),/沿途商路/);
+  assert.doesNotMatch(await detail.innerText(),/[·→]/);
   await shot('opportunity-market','查看鄢陵商路的来源、用处和剩余天数');
   await detail.getByRole('button',{name:'返回',exact:true}).click();assert.deepEqual(await save(),before);
   await page.locator('.harvest-strip>summary').click();
@@ -925,6 +927,7 @@ const groups={
   assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
   await load(s,'官渡，吕虔开市获商人引荐，比较出使孙策的人选');
   await page.locator('.harvest-strip>summary').click();
+  assert.doesNotMatch(await page.locator('.harvest-strip').innerText(),/·/);
   await shot('opportunity-harvest','从旬收获查看开市成果及本城下一次出使机会');
   await page.locator('.harvest-strip>summary').click();
   await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();
@@ -972,6 +975,7 @@ const groups={
   await load(t,'官渡，宛城持续任用张绣，胡车儿在第'+signed.day+'天签约',false,true);
   const card=page.locator('.reward-officer');
   assert.match(await card.innerText(),/张绣举荐并经办/);
+  assert.doesNotMatch(await card.innerText(),/·/);
   await shot('talent-signed','胡车儿签约，查看举荐、经办、接洽次数和实际总费用','.reward-officer');
   await dismiss();
   await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
@@ -1317,6 +1321,12 @@ const groups={
   assert.match(shown.text,/夏侯恩.*甄氏/s);
   assert.match(shown.text,/商税法/);assert.match(shown.text,/省 50 金/);
   assert.equal(shown.pointer,'none');assert.equal(shown.running,'true');
+  await live.locator('.teamwork-person .has-art-portrait').last().waitFor();
+  assert.doesNotMatch(shown.text,/[·→]/);
+  assert.match(shown.text,/出使/);
+  assert.equal(await live.locator('.teamwork-person .has-art-portrait').count(),2);
+  assert.ok((await live.locator('.teamwork-face').first().boundingBox()).width>=150);
+  await page.waitForTimeout(730);
   await shot('teamwork-live','夏侯恩探明商路，甄氏从许昌出使省下50金');
   assert.ok(await live.isVisible(),'即时提示应在实拍时可见');
   await live.waitFor({state:'detached',timeout:6000});
@@ -1333,6 +1343,14 @@ const groups={
   await link.click();
   const dialog=page.locator('dialog.list-detail[open]');
   assert.match(await dialog.innerText(),/商税法/);assert.match(await dialog.innerText(),/甄氏/);
+  assert.equal(await dialog.locator('.teamwork-person').count(),2);
+  assert.doesNotMatch(await dialog.innerText(),/[·→]/);
+  const readable=scene=>scene.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   return box.left>=0&&box.right<=innerWidth&&el.scrollWidth<=el.clientWidth+1&&
+    [...el.querySelectorAll('.teamwork-line,.teamwork-person strong')].every(n=>n.getBoundingClientRect().bottom<=box.bottom-8);
+  });
+  assert.ok(await readable(dialog.locator('.teamwork-scene')),'横屏姓名和台词须在框线内');
   await shot('teamwork-detail-mobile','手机横屏核对连携来源和实际受益日');
   await dialog.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
@@ -1340,6 +1358,11 @@ const groups={
   await strip.locator(':scope>summary').click();
   assert.ok(await strip.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await shot('teamwork-harvest-mobile','手机查看收获栏中的连携');
+  if(!await link.isVisible())await strip.locator(':scope>summary').click();
+  await link.click();
+  assert.ok(await readable(dialog.locator('.teamwork-scene')),'竖屏姓名和台词须在框线内');
+  await dialog.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),before);
 
   // Isolate a real two-person market job. The shared daily resolver rolls
   // the cooperation, applies the output cap, and awards any rapport gain.
@@ -1357,7 +1380,11 @@ const groups={
   assert.match(await summary.innerText(),/增收 59 金/);
   await summary.click();
   await page.locator('.teamwork-review button').click();
-  assert.match(await page.locator('dialog.list-detail').innerText(),/541 → 600 · 交情 \+3/);
+  const records=page.locator('dialog.list-detail .teamwork-record');
+  assert.equal(await records.count(),2);
+  assert.match(await records.first().innerText(),/原有\s*541.*合力后\s*600.*交情\s*\+3/s);
+  assert.doesNotMatch(await page.locator('dialog.list-detail').innerText(),/[·→]/);
+  assert.doesNotMatch(await page.locator('.harvest-strip').innerText(),/·/);
   await shot('teamwork-market','程昱相助，荀彧开市从541金增至600金，交情增加3点');
  },
  async localTechnology(){
@@ -1429,6 +1456,10 @@ const groups={
   await page.locator('[data-city-disclosure="xuchang:technology"]>summary').click();
   const node=page.locator('[data-technology="militarySupply"]');await node.locator('summary').click();
   assert.match(await node.innerText(),/本城技术负责人≥2人（当前1人）/);assert.match(await node.innerText(),/降低25%/);
+  assert.doesNotMatch(await page.locator('.technology-tree').textContent(),/·/);
+  await node.getByRole('button',{name:/研制条件/}).click();
+  assert.match(await page.locator('dialog.list-detail').innerText(),/军籍法/);
+  await page.locator('dialog.list-detail').getByRole('button',{name:'返回',exact:true}).click();
   await shot('technology-details','进阶科技的效果、复合设施及真实人员条件','[data-technology="militarySupply"]');
   await page.setViewportSize({width:390,height:844});await shot('technology-details-mobile','手机查看进阶科技效果与缺少条件','[data-technology="militarySupply"]');
  },

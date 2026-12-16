@@ -30,3 +30,24 @@
 .technology-empty { font-size: 12px; color: #999; }
 @media(max-width:900px) { .technology-branches { grid-template-columns: 1fr; } .technology-other-nodes { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:440px) { .technology-levels { grid-template-columns: 1fr; gap: 6px; } .technology-level[data-technology-tier="2"] { padding-left: 15px; border-left: 1px solid #727b80; } .technology-other-nodes { grid-template-columns: 1fr; } }
+
+.technology-tree .technology-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:4px 16px;margin:6px 0;font-size:var(--ui-text-sm);line-height:1.5}
+.technology-fields>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.technology-fields dt{flex:none;color:var(--ui-muted)}
+.technology-fields dd{margin:0;text-align:right;color:var(--ui-text)}
+.technology-opportunity{border-block:1px solid var(--ui-hairline);padding:6px 0}
+.technology-opportunity dd,.technology-node details b,.technology-tower dd{color:var(--ui-hot-gold)}
+.technology-node details,.technology-tree .technology-node-title span,.technology-node details p{font-size:var(--ui-text-sm)}
+.technology-conditions{margin-top:8px}
+.technology-conditions ul{margin:3px 0 0;padding:0;list-style:none}
+.technology-conditions li{padding:3px 0;border-bottom:1px solid var(--ui-hairline)}
+.technology-conditions.technology-missing b{color:var(--ui-danger)}
+.technology-tree{container:technology / inline-size}
+@container technology (max-width:420px){
+ .technology-levels,.technology-other-nodes{grid-template-columns:1fr;gap:6px}
+ .technology-level[data-technology-tier="2"]{padding-left:10px;border-left:1px solid var(--ui-line)}
+ .technology-level[data-technology-tier="2"] .technology-node:before{width:10px;left:-11px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .strategy-page.strategy-map-first .strategy-panel:has([data-city-disclosure$=":technology"][open]){bottom:174px}
+}

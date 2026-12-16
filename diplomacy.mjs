@@ -265,7 +265,7 @@ export function envoyOutlook(s,a,u,cache=new Map()){
  }
  const work=visitPlan(s,town(s,a.homeCity),u,a.direction,diplomaticWork(pick.clauses)),fee=work.fee;
  const introSource=work.lead&&opportunitySource(work.lead),routeIntro=work.lead?.viaTech==='taxation';
- const introEffect=work.lead&&((routeIntro?'商税法 · ':'')+(work.unit==='gold'?'省'+work.amount+'金':'洽谈省'+work.amount+'天'));
+ const introEffect=work.lead&&((routeIntro?'借助商税法可':'')+(work.unit==='gold'?'省'+work.amount+'金':'洽谈省'+work.amount+'天'));
  const days=Math.ceil(work.days/diplomaticRate(u,a.direction)),travel=routeDays(s,a.homeCity,pick.path);
  const date=nextCampaignPlanningDay(s.campaign.day+travel+days);
  const gift=pick.clauses.find(c=>c.gift),grain=pick.clauses.find(c=>c.kind==='grain');

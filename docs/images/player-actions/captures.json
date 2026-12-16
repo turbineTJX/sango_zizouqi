@@ -1460,8 +1460,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:41.192Z",
-    "sourceHash": "c5f5e350429a0f6e4335f8a535b4c9d3c89ab0aaf9f944670a47d38fd3eb3790"
+    "capturedAt": "2026-12-16T11:33:56.488Z",
+    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
   },
   "harvest": {
     "title": "旬收获与城仓净变化",
@@ -1472,8 +1472,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:43.865Z",
-    "sourceHash": "c5f5e350429a0f6e4335f8a535b4c9d3c89ab0aaf9f944670a47d38fd3eb3790"
+    "capturedAt": "2026-12-16T11:34:01.790Z",
+    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
   },
   "standalone-report": {
     "title": "赤壁战果、战斗日志与重试选项",
@@ -2660,8 +2660,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T08:49:32.939Z",
-    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
+    "capturedAt": "2026-12-16T11:38:38.119Z",
+    "sourceHash": "cfa0f704f9ae543af3b997fd684c2a77bf384a1c735f49569a95cda1e86d52ce"
   },
   "technology-details-mobile": {
     "title": "手机查看进阶科技效果与缺少条件",
@@ -2672,8 +2672,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-16T08:49:33.408Z",
-    "sourceHash": "d1e53d195e07aa1fbf7ea8420ff56e70b6916ff310eff8b2624ef774b7e920b7"
+    "capturedAt": "2026-12-16T11:38:38.526Z",
+    "sourceHash": "cfa0f704f9ae543af3b997fd684c2a77bf384a1c735f49569a95cda1e86d52ce"
   },
   "scout-endpoint-map": {
     "title": "在地图选择侦察终点并确认",
@@ -2744,8 +2744,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:42.199Z",
-    "sourceHash": "c5f5e350429a0f6e4335f8a535b4c9d3c89ab0aaf9f944670a47d38fd3eb3790"
+    "capturedAt": "2026-12-16T11:33:59.295Z",
+    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
   },
   "battle-attributes": {
     "title": "完整属性整数显示，移速与攻速采用整数百分比",
@@ -3044,8 +3044,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:48.879Z",
-    "sourceHash": "c5f5e350429a0f6e4335f8a535b4c9d3c89ab0aaf9f944670a47d38fd3eb3790"
+    "capturedAt": "2026-12-16T11:34:08.698Z",
+    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
   },
   "trial-setup": {
     "title": "枪兵与受护弓兵的部署",
@@ -3344,8 +3344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:45.327Z",
-    "sourceHash": "c5f5e350429a0f6e4335f8a535b4c9d3c89ab0aaf9f944670a47d38fd3eb3790"
+    "capturedAt": "2026-12-16T11:34:03.851Z",
+    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
   },
   "appointment-results-mobile": {
     "title": "手机横屏查看任职成效",
@@ -3356,8 +3356,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T07:48:45.823Z",
-    "sourceHash": "c5f5e350429a0f6e4335f8a535b4c9d3c89ab0aaf9f944670a47d38fd3eb3790"
+    "capturedAt": "2026-12-16T11:34:04.430Z",
+    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
   },
   "trial-riders": {
     "title": "青骑可从下翼绕后、在弓前接应或向中路强攻",
@@ -3452,8 +3452,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:47.369Z",
-    "sourceHash": "c5f5e350429a0f6e4335f8a535b4c9d3c89ab0aaf9f944670a47d38fd3eb3790"
+    "capturedAt": "2026-12-16T11:34:06.592Z",
+    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
   },
   "ability-overview": {
     "title": "战法一览先看陆战六招",
@@ -3512,8 +3512,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:43:51.683Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T11:34:23.737Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "opportunity-fair": {
     "title": "吕虔预计开市，其他人选可能继续扩建市场",
@@ -3524,8 +3524,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:10:23.748Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-16T11:34:32.161Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "opportunity-harvest": {
     "title": "从旬收获查看开市成果及本城下一次出使机会",
@@ -3536,8 +3536,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:44:16.408Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T11:34:42.745Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "opportunity-envoys": {
     "title": "比较商人引荐下的洽谈用时、接洽费和履约收获",
@@ -3548,8 +3548,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:10:45.742Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-16T11:34:50.909Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "talent-sponsor": {
     "title": "在人才岗位查周边线索、举荐人、意愿和接洽情况",
@@ -3560,8 +3560,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:11:20.552Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-16T11:35:11.375Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "talent-sponsor-mobile": {
     "title": "手机横屏查看举荐和接洽进展",
@@ -3572,8 +3572,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T10:11:21.714Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-16T11:35:14.049Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "talent-rapport": {
     "title": "比较人才负责人接洽同一人时的预估进展",
@@ -3584,8 +3584,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:11:25.944Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-16T11:35:17.467Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "talent-signed": {
     "title": "胡车儿签约，查看举荐、经办、接洽次数和实际总费用",
@@ -3596,8 +3596,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:09.731Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T11:35:39.593Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "talent-history": {
     "title": "在人才名册回看签约记录",
@@ -3608,8 +3608,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:12:44.466Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-16T11:35:45.270Z",
+    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
   },
   "traits-guide": {
     "title": "典籍按用途分组，展开特性查看用法和代表武将",
@@ -3776,8 +3776,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:24:55.609Z",
-    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+    "capturedAt": "2026-12-16T11:39:01.653Z",
+    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
   },
   "teamwork-harvest": {
     "title": "收获栏直接显示本旬配合与实际收益",
@@ -3788,8 +3788,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:25:22.675Z",
-    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+    "capturedAt": "2026-12-16T11:39:14.917Z",
+    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
   },
   "teamwork-detail-mobile": {
     "title": "手机横屏核对连携来源和实际受益日",
@@ -3800,8 +3800,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T10:25:28.851Z",
-    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+    "capturedAt": "2026-12-16T11:39:17.210Z",
+    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
   },
   "teamwork-harvest-mobile": {
     "title": "手机查看收获栏中的连携",
@@ -3812,8 +3812,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-16T10:25:32.548Z",
-    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+    "capturedAt": "2026-12-16T11:39:18.935Z",
+    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
   },
   "teamwork-market": {
     "title": "程昱相助，荀彧开市从541金增至600金，交情增加3点",
@@ -3824,7 +3824,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:25:35.727Z",
-    "sourceHash": "f5f62c71da2f69f7f48ecfde0aaad12bea27a3d085237fc18f6fe66482389e61"
+    "capturedAt": "2026-12-16T11:39:22.173Z",
+    "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
   }
 }

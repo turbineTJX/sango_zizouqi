@@ -82,7 +82,7 @@ export function domesticIncidentText(s,r){
  const changes=Object.entries(r.resources.delta).filter(([,n])=>n!==0).map(([k,n])=>'本城'+resourceNames[k]+(n<0?'减少':'增加')+Math.abs(n));
  const relation=r.relationship.delta;changes.push(source+'与'+other+'的交情'+(relation<0?'转疏，友好度下降'+(-relation):relation>0?'渐笃，友好度提高'+relation:'未变'));
  const narrative=e.story?`${source}办理「${work}」期间，${story.startsWith(source)?story.slice(source.length):story}`:story;
- return `${mapNode(s,r.cityId).name}奏报 · ${e.name}：${narrative}${changes.join('；')}。`;
+ return `${mapNode(s,r.cityId).name}发生了「${e.name}」。${narrative}${changes.join('；')}。`;
 }
 export function planDomesticIncidents(s,{available,emit}={}){
  const d=s.campaign.domestic.incidents;if(!d.enabled)return;
