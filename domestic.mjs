@@ -632,11 +632,11 @@ export function domesticOutlook(s,c,u,direction){
  const pick=preferredWork(s,c,u,actionCandidates(estimate,a,{resourceConflicts:mayPropose(s,c),preview:true}));
  if(!pick){
   const visiting=direction==='talent'&&hasStrategicTrait(u,'seekPeers');
-  return {label:visiting?'本城访贤 · 最多举荐两人':direction==='talent'?'本城访贤':'暂待时机',traits:visiting?['headhunter']:[]};
+  return {label:direction==='talent'?'本城访贤':'暂待时机',benefit:visiting?'最多举荐两人':undefined,traits:visiting?['headhunter']:[]};
  }
  const def=ACTIONS[pick.key],target=pick.targetId;
  const quote=def.kind==='build'&&target?buildingWorkQuote(c,def.value,target,buildCost(s,c,def.value,u),def.days):null;
- let label=actionName(c,pick.key);
+ let label=actionName(c,pick.key),progress,benefit;
  if(def.kind==='research')label=TECHS[target].name;
  if(['hire','persuade','reassure','disaffect'].includes(def.kind))label=({hire:'登用',persuade:'劝说',reassure:'安抚',disaffect:'离间'})[def.kind]+(OFFICER_BY_ID[target]?.name||'');
  if(def.kind==='hire'||def.kind==='persuade'){
@@ -644,21 +644,21 @@ export function domesticOutlook(s,c,u,direction){
   const project=s.campaign.talent.projects[talentKey(target,c.owner)];
   const room=projectNeed(target,def.kind)-((project?.state!=='CLOSED'&&project?.progress)||0);
   const effort=contactProgress(u,1,workQuantity(1,workProfile(taskTraits(u,def),def)));
-  label+=' · 成功可推进'+Math.min(room,effort.base+effort.extra+extra)+'点';
+  progress=Math.min(room,effort.base+effort.extra+extra);
  }
- if(def.kind==='explore'||pick.key==='build_hall'&&!c.hall)label+='（视当地线索而定）';
- if(def.kind==='trade')label=(def.value==='buy'?'拟购':'拟售')+pick.amount+'粮';
+ if(def.kind==='explore')label='寻访人才';
+ const needsClue=def.kind==='explore'||pick.key==='build_hall'&&!c.hall;
  if(def.kind==='recruit')label=pick.recruitMode==='reserve'?'征集预备兵':'整补部队';
  const expenses=proposalExpenses(pick),budget=domesticWorkBudget(s,c,a);
  const approval=Object.entries(expenses).some(([k,n])=>n>budget[k]);
  const days=workDays(u,pick,quote),base=quote?.days||(def.kind==='research'?TECHS[target].days:def.days);
  const supervision=supervisionProfile(s,c,u.id,pick);
  const chance=supervisedChance(pick,pick.chance,(supervision?.points||0)/100);
- if(['hire','persuade'].includes(def.kind))label+=' · 把握'+domesticConfidence(chance);
- if(pick.key==='merchants'&&hasStrategicTrait(u,'marketNetwork'))label+=' · 办成可获商人引荐';
- if(pick.key==='buy'&&hasStrategicTrait(u,'provision'))label+=' · 购足可备军粮';
+ if(pick.key==='fair'||pick.key==='merchants'&&hasStrategicTrait(u,'marketNetwork'))benefit='办成可获商人引荐';
+ if(pick.key==='cultivate')benefit='办成可备军粮';
+ if(pick.key==='buy'&&hasStrategicTrait(u,'provision'))benefit='购足可备军粮';
  const opportunity=availableOpportunity(s,c,u.id,def.kind);
- return {label,key:pick.key,opportunity,days,savedDays:Math.max(0,base-days),cost:pick.cost,approval,traits:matchedTraits(u,def,pick),chance,supervision,work:pick,amount:pick.amount};
+ return {label,key:pick.key,progress,needsClue,benefit,opportunity,days,savedDays:Math.max(0,base-days),cost:pick.cost,approval,traits:matchedTraits(u,def,pick),chance,supervision,work:pick,amount:pick.amount};
 }
 function shared_start(s,a,c,pick,{approved=false,siteId:approvedSite=null,allowProposal=true}={}){
  const def=ACTIONS[pick.key],o=domesticOfficer(s,a.officerId);

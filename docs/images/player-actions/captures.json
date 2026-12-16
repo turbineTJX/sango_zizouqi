@@ -56,8 +56,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:49.110Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T08:25:49.441Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
   },
   "appointment-selected": {
     "title": "比较同岗协作机会并确认任命",
@@ -68,8 +68,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:49.768Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T08:25:49.972Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
   },
   "governor": {
     "title": "比较本城人选并确认太守任命",
@@ -2108,8 +2108,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:07.758Z",
-    "sourceHash": "f1f200f0540cb7f819dee53c34fba8dba9d8ae8ace6727b626a435d5795c31dc"
+    "capturedAt": "2026-12-16T08:26:03.816Z",
+    "sourceHash": "fe09b4c36a651875ec9bb3dc09e31b59dbae4ea4fd2c716a4b3c50905f2ccd92"
   },
   "loyalty-assigned": {
     "title": "人才负责人已委任，安抚须实际办理才提高忠诚",
@@ -3332,8 +3332,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T07:45:50.482Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T08:25:50.541Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
   },
   "appointment-results": {
     "title": "本旬任职成效与办理结果",
@@ -3524,8 +3524,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:43:56.360Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T08:24:48.190Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
   },
   "opportunity-harvest": {
     "title": "从旬收获查看开市成果及本城下一次出使机会",
@@ -3584,8 +3584,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:44:40.665Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-16T08:25:16.181Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
   },
   "talent-signed": {
     "title": "胡车儿签约，查看举荐、经办、接洽次数和实际总费用",
@@ -3660,7 +3660,7 @@
     "sourceHash": "bab1ade7df9d8f2dbceb90927d74b5c1bac64e16a7156150b327af8bde9d2a04"
   },
   "traits-recruit": {
-    "title": "司马朗有延揽，比较同样花费下各人的接洽进度",
+    "title": "同样登用蔡琰，比较各人的推进与把握",
     "file": "images/player-actions/traits-recruit.webp",
     "group": "specialties",
     "sample": "官渡，陈群实地侦察洛阳，比较登用人选",
@@ -3668,8 +3668,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:55:05.997Z",
-    "sourceHash": "bab1ade7df9d8f2dbceb90927d74b5c1bac64e16a7156150b327af8bde9d2a04"
+    "capturedAt": "2026-12-16T08:24:07.806Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
   },
   "traits-envoy": {
     "title": "比较董昭的折冲与普通使臣的洽谈时间和履约回礼",
@@ -3684,7 +3684,7 @@
     "sourceHash": "bab1ade7df9d8f2dbceb90927d74b5c1bac64e16a7156150b327af8bde9d2a04"
   },
   "traits-architect": {
-    "title": "娄圭任太守，同城商业下属可借图志加快施工",
+    "title": "点满宠的“扩建市场”，查看娄圭如何让图志加快施工",
     "file": "images/player-actions/traits-architect.webp",
     "group": "specialties",
     "sample": "官渡，太守娄圭使贾诩带回的图志能用于建设",
@@ -3692,7 +3692,19 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:55:23.562Z",
-    "sourceHash": "bab1ade7df9d8f2dbceb90927d74b5c1bac64e16a7156150b327af8bde9d2a04"
+    "capturedAt": "2026-12-16T08:24:29.791Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
+  },
+  "traits-recruit-landscape": {
+    "title": "手机横屏比较登用蔡琰的人选",
+    "file": "images/player-actions/traits-recruit-landscape.webp",
+    "group": "specialties",
+    "sample": "官渡，陈群实地侦察洛阳，比较登用人选",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-16T08:24:08.502Z",
+    "sourceHash": "3e449e315b62dc28744a2a59ed604894eb70927caaac9df044f9c0abf080a4bb"
   }
 }

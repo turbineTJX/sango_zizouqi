@@ -78,7 +78,7 @@ try{
  await action('journal').click();await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
  await checkPending();await page.screenshot({path:out+'/queued-after-reload.png',animations:'disabled'});
  await page.locator('.modal-header [data-action="close"]').click();await action('campaign-begin').click();
- // Ten days of already funded construction end at the next planning boundary.
+ // Supervision can finish the funded workshop before the planning boundary.
  const deadline=Date.now()+120000;
  while((await saved()).campaign.day<21){
   if(Date.now()>=deadline)throw Error('The running campaign did not reach day 21');
@@ -91,19 +91,28 @@ try{
  }
  let state=await saved();assert.equal(state.campaign.day,21);assert.equal(state.campaign.domestic.orders.length,0);
  assert.equal(state.campaign.domestic.assignments.find(a=>a.officerId===id).direction,'commerce');
- assert.equal(state.campaign.domestic.workHistory[id][0].status,'completed');
+ const receipt=state.campaign.activity.nodes.find(n=>n.officerId===id&&n.cityId===c.id&&n.key==='build_workshop'&&n.phase==='complete');
+ assert.ok(receipt);assert.equal(receipt.result.reward.afterLevel,c.workshop+1);
  assert.equal(state.cities.find(city=>city.id===c.id).workshop,c.workshop+1);
  // Continuous playback may have already started the next turn. Reproduce
- // its planning boundary from the same queued save for the history check.
+ // its planning boundary from the same queued save. The turn receipt survives
+ // compaction of the short-lived personal history.
  const planning=structuredClone(queued);
  beginExecution(planning);
- while(planning.campaign.day<21)assert.ok(advanceCampaignDay(planning).dayEnded);
+ while(planning.campaign.day<21){
+  assert.ok(advanceCampaignDay(planning).dayEnded);
+  if(planning.campaign.day===receipt.day+1){
+   const history=planning.campaign.domestic.workHistory[id];
+   assert.ok(history.some(h=>h.actionId===queued.campaign.domestic.orders[0].waits[0].actionId&&h.status==='completed'));
+  }
+ }
  assert.equal(planning.campaign.phase,'planning');
  await open({s:planning});
- await clickCity();await action('city-domestic').click();
- await page.locator(`.domestic-direction[data-direction="commerce"] [data-domestic-officer="${id}"]`).click();
- await page.locator('.officer-work details summary').click();assert.match(await page.locator('.officer-work').innerText(),/工坊/);
- await page.screenshot({path:out+'/personal-work-history.png',animations:'disabled'});
+ await page.locator('.harvest-strip>summary').click();
+ await page.locator('.appointment-receipts [data-list-detail]').click();
+ const completed=page.locator('dialog.list-detail[open] tbody tr').filter({hasText:receipt.text});
+ assert.equal(await completed.count(),1);
+ await page.screenshot({path:out+'/completed-workshop.png',animations:'disabled'});
  // A saved faction order can reserve a departure until construction finishes.
  // A player's new expedition instead offers return or immediate execution.
  const next=busyFixture(),group=[next.id,next.army.units.find(u=>u.id!==next.id).id];

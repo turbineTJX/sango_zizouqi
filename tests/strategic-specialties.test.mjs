@@ -114,7 +114,8 @@ test('陈群寻到蔡琰后，司马朗与司马懿的接洽进度不同，延�
  const c=town(s,'luoyang'),u=officer(s,c.id,'司马朗'),other=officer(s,c.id,'司马懿');
  const before=serializeCampaign(s),plan=domesticOutlook(s,c,u,'talent'),normal=domesticOutlook(s,c,other,'talent');
  assert.equal(plan.work.targetId,normal.work.targetId);
- assert.match(plan.label,/蔡琰 · 成功可推进37点/);assert.match(normal.label,/蔡琰 · 成功可推进30点/);
+ assert.equal(plan.label,'登用蔡琰');assert.equal(normal.label,plan.label);
+ assert.deepEqual([plan.progress,normal.progress],[37,30]);
  assert.match(localTalentLink(s,c),/陈群 \+30/);
  assert.equal(before,serializeCampaign(s));
  const id=plan.work.targetId,key=talentKey(id,c.owner),gold=c.gold;
@@ -163,7 +164,7 @@ test('折冲的两种回礼只在真实履约后进入派出城，不能靠查�
 test('通商让招徕商旅本身也产生引荐，仍须本人实际办成',()=>{
  const s=state(),city='atlas-pengcheng',c=town(s,city),u=officer(s,city,'梁习');
  const plan=domesticOutlook(s,c,u,'commerce');
- assert.equal(plan.key,'merchants');assert.match(plan.label,/商人引荐/);
+ assert.equal(plan.label,'招徕商旅');assert.match(plan.benefit,/商人引荐/);
  assert.equal(assignDomestic(s,city,'commerce',u.id),null);
  beginDomesticTurn(s);assert.deepEqual(kinds(s,city),[]);
  for(let i=1;i<=9;i++){s.campaign.day=i;finishDomesticDay(s);}

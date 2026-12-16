@@ -70,6 +70,7 @@ if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','his
 if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
+if(['specialties','opportunities','appointments','loyalty'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs');
 if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
@@ -818,8 +819,19 @@ const groups={
   await known.getByRole('button',{name:'返回',exact:true}).click();
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   await page.locator('[data-personnel-choice="person-234"]').check();
-  assert.match(await page.locator('tr.selected').innerText(),/推进37点/);
-  await shot('traits-recruit','司马朗有延揽，比较同样花费下各人的接洽进度');
+  const recruit=page.locator('tr.selected .appointment-outlook');
+  assert.deepEqual((await recruit.allInnerTexts()).slice(0,3),['登用蔡琰','+37','较高']);
+  await shot('traits-recruit','同样登用蔡琰，比较各人的推进与把握');
+  await page.setViewportSize({width:844,height:390});
+  await shot('traits-recruit-landscape','手机横屏比较登用蔡琰的人选');
+  const workName=recruit.first().getByRole('button');
+  const start=await save();
+  await workName.click();
+  assert.match(await known.innerText(),/37点/);
+  await known.getByRole('button',{name:'返回',exact:true}).click();
+  assert.equal(await workName.innerText(),'登用蔡琰');
+  assert.deepEqual(await save(),start);
+  await page.setViewportSize({width:1440,height:900});
   const d=newCampaign(42,'guandu-200');
   assert.equal(setDiplomaticGoal(d,'friendship','sunce'),null);
   await load(d,'官渡，从洛阳派使者与孙策交好');
@@ -836,8 +848,16 @@ const groups={
   await city('wan');await click('city-domestic');
   await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
-  assert.match(await page.locator('.task-personnel').innerText(),/娄圭营造/);
-  await shot('traits-architect','娄圭任太守，同城商业下属可借图志加快施工');
+  const work=page.locator('.task-personnel tbody tr').filter({hasText:'满宠'}).locator('.appointment-outlook').first();
+  assert.equal(await work.innerText(),'扩建市场');
+  assert.doesNotMatch(await page.locator('.task-personnel').innerText(),/娄圭营造/);
+  const before=await save();
+  await work.getByRole('button').click();
+  const details=page.locator('dialog.list-detail');
+  assert.match(await details.innerText(),/娄圭营造，额外施工最多5天/);
+  await shot('traits-architect','点满宠的“扩建市场”，查看娄圭如何让图志加快施工');
+  await details.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),before);
  },
  async opportunities(){
   const advance=s=>{
@@ -862,7 +882,20 @@ const groups={
   await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   await page.locator('[data-personnel-choice="'+who('吕虔').id+'"]').check();
+  const work=page.locator('tr.selected .appointment-outlook').first();
+  assert.equal(await work.innerText(),'举办集市');
   assert.match(await page.locator('tr.selected').innerText(),/沿途商路/);
+  await work.getByRole('button').click();
+  assert.match(await detail.innerText(),/最多省3天/);
+  assert.match(await detail.innerText(),/办成可获商人引荐/);
+  await detail.getByRole('button',{name:'返回',exact:true}).click();
+  assert.equal(await work.innerText(),'举办集市');
+  assert.deepEqual(await save(),before);
+  await page.locator('.task-candidate-list').evaluate(el=>{
+   const at=el.querySelector('tr.selected').rowIndex;
+   const row=el.querySelector('tbody').rows[Math.max(0,at-4)];
+   el.scrollTop=row.offsetTop-el.querySelector('thead').offsetHeight;
+  });
   await shot('opportunity-fair','吕虔预计开市，其他人选可能继续扩建市场','tr.selected');
   assert.equal(assignDomestic(s,home,'commerce',who('吕虔').id),null);advance(s);
   assert.ok(s.campaign.domestic.leads.some(o=>o.kind==='merchant'&&o.cityId===home));
@@ -896,9 +929,11 @@ const groups={
   assert.deepEqual(await save(),original);
   await page.setViewportSize({width:1440,height:900});
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
-  const estimates=await page.locator('.task-personnel').innerText();
-  assert.match(estimates,/现任张绣预计登用胡车儿 · 成功可推进29点 · 把握一般/);
-  assert.match(estimates,/登用胡车儿 · 成功可推进21点 · 把握较高/);
+  const estimate=page.locator('.task-personnel .appointment-note');
+  assert.match(await estimate.innerText(),/现任\s*张绣/);
+  assert.deepEqual(await estimate.locator('.contact-estimate>span').allInnerTexts(),['预计登用胡车儿','成功推进 +29','把握 一般']);
+  const alternate=page.locator('.task-personnel tbody tr').filter({hasText:'满宠'}).locator('.appointment-outlook');
+  assert.deepEqual((await alternate.allInnerTexts()).slice(0,3),['登用胡车儿','+21','较高']);
   await shot('talent-rapport','比较人才负责人接洽同一人时的预估进展');
   let signed;
   for(let i=0;i<12&&!signed;i++){

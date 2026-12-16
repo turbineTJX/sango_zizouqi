@@ -40,11 +40,38 @@ try{
   assert.ok(await cell.isChecked());assert.deepEqual(await saved(),before);
   for(const [width,height]of [[1440,900],[844,390],[390,844]]){
    await page.setViewportSize({width,height});assert.ok(await page.locator(`.task-personnel th [data-id="${trait}"]`).count());
+   const work=page.locator('tr.selected .appointment-outlook').first().getByRole('button');
+   await work.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+   const label=await work.innerText();
+   assert.doesNotMatch(label,/[·，（）]|办成|把握|省下|待裁/);
+   assert.ok(label.length>0);
+   const list=page.locator('.task-candidate-list');
+   const position=()=>list.evaluate(el=>[el.scrollLeft,el.scrollTop]);
+   const start=await position();
+   assert.ok(await work.evaluate(el=>{
+    const range=document.createRange();range.selectNodeContents(el);
+    return range.getClientRects().length===1&&el.scrollWidth<=el.clientWidth+1&&el.offsetWidth<=el.closest('td').clientWidth+1;
+   }));
+   await work.click();
+   const detail=page.locator('dialog.list-detail');
+   assert.equal(await detail.locator('tbody tr').first().locator('td').last().innerText(),label);
+   assert.match(await detail.innerText(),/办成把握/);
+   await detail.getByRole('button',{name:'返回',exact:true}).click();
+   assert.ok(await cell.isChecked());assert.deepEqual(await position(),start);
+   assert.deepEqual(await saved(),before);
    await page.locator(`.task-personnel th [data-id="${trait}"]`).scrollIntoViewIfNeeded();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.ok(await action('campaign-pick-confirm').isVisible());
    await page.screenshot({path:`${out}/${direction}-${width}.png`});
   }
-  await page.setViewportSize({width:1440,height:900});await action('campaign-pick-confirm').click();
+  await page.setViewportSize({width:1440,height:900});
+  const search=page.locator('.task-personnel [data-personnel-filter="query"]');
+  const name=await page.locator('tr.selected [data-action="campaign-person-detail"]').innerText();
+  await search.fill(name);
+  await page.locator('tr.selected .appointment-outlook').first().getByRole('button').click();
+  await page.locator('dialog.list-detail').getByRole('button',{name:'返回',exact:true}).click();
+  assert.equal(await search.inputValue(),name);
+  assert.ok(await cell.isChecked());assert.deepEqual(await saved(),before);
+  await action('campaign-pick-confirm').click();
   assert.ok((await saved()).campaign.domestic.assignments.some(a=>a.officerId===id&&a.direction===direction));
  }
  await open('town-12','commerce');
@@ -55,6 +82,6 @@ try{
  assert.ok(await ordinary.locator('.task-trait-cell').count());
  assert.ok((await ordinary.locator('.task-trait-cell').allTextContents()).every(t=>t===''));
  assert.doesNotMatch(await page.locator('.task-personnel').innerText(),/无适用特性/);await page.screenshot({path:`${out}/fixed-trait-columns.png`});
- assert.deepEqual(errors,[]);await writeFile(`${out}/result.json`,JSON.stringify({passed:true,desktop:true,landscape:true,mobile:true,traitDetailsPreserveSelection:true,realAppointments:true,fixedDirectionColumns:true,emptyCells:true,errors},null,2));
+ assert.deepEqual(errors,[]);await writeFile(`${out}/result.json`,JSON.stringify({passed:true,desktop:true,landscape:true,mobile:true,traitDetailsPreserveSelection:true,singleLineWork:true,outlookPreservesSelection:true,outlookPreservesFilter:true,realAppointments:true,fixedDirectionColumns:true,emptyCells:true,errors},null,2));
  console.log('Domestic trait appointments: all direction columns, marked holders, empty nonholders, details, real appointments and three viewports passed.');
 }catch(e){await page?.screenshot({path:`${out}/failure.png`});throw e;}finally{await browser?.close();server.kill();}

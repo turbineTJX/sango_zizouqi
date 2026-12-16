@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 284,
-  "referenceHash": "a023e9f8ef6393344987ef7ad729f915d08226b434a1d398873e7c8435dece7d",
+  "screenshots": 285,
+  "referenceHash": "3d796eec7761232de7b60a69232f9604ca59e759230e81a16c775d4406fc4777",
   "items": [
     {
       "id": "action-85",
@@ -344,6 +344,7 @@
         "talent-rapport",
         "traits-contacts",
         "traits-recruit",
+        "traits-recruit-landscape",
         "talent-signed",
         "talent-history",
         "loyalty-roster"

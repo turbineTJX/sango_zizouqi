@@ -131,6 +131,7 @@ test('人才与技术的选人预估只按已知线索，隐藏在野人数不�
  for(const direction of ['technology','talent']){
   const plan=domesticOutlook(s,c,u,direction);
   assert.equal(plan.key,direction==='technology'?'explore':'build_hall');
+  assert.equal(plan.needsClue,true);assert.doesNotMatch(plan.label,/线索/);
   assert.deepEqual(domesticOutlook(empty,town(empty,c.id),officer(empty,'张绣','wan'),direction),plan);
  }
  assert.equal(localTalentLink(s,c),localTalentLink(empty,town(empty,c.id)));
@@ -145,12 +146,15 @@ test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名�
  const w=willingness(s,id,'cao');assert.equal(w.sponsor.id,u.id);assert.equal(w.sponsor.bonus,26);assert.ok(w.W>=60);
  const before=serializeCampaign(s),c=town(s,'wan');
  assert.match(localTalentLink(s,c),/胡车儿/);
- assert.match(domesticOutlook(s,c,officer(s,'张绣','wan'),'talent').label,/推进29点/);
- assert.match(domesticOutlook(s,c,officer(s,'满宠','wan'),'talent').label,/推进21点/);
- assert.match(domesticDirectionMarkup(s,c.id,'talent'),/预计登用胡车儿 · 成功可推进29点 · 把握一般/);
+ assert.equal(domesticOutlook(s,c,officer(s,'张绣','wan'),'talent').progress,29);
+ assert.equal(domesticOutlook(s,c,officer(s,'满宠','wan'),'talent').progress,21);
+ const current=/预计登用胡车儿<\/span><span>成功推进 <b>\+29<\/b><\/span><span>把握 <b>一般/;
+ assert.match(domesticDirectionMarkup(s,c.id,'talent'),current);
  const roster=campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,direction:'talent',task:'domestic',selected:[]});
- assert.match(roster,/现任张绣预计登用胡车儿 · 成功可推进29点 · 把握一般/);
- assert.match(roster,/登用胡车儿 · 成功可推进21点 · 把握较高/);
+ assert.match(roster,/现任 <b>张绣/);assert.match(roster,current);
+ assert.match(roster,/<th>预计先办<\/th><th>推进<\/th><th>把握<\/th>/);
+ const alternative=roster.split('<tr ').find(r=>r.includes('>满宠</button>'));
+ assert.deepEqual([...alternative.matchAll(/<td class="appointment-outlook">(.*?)<\/td>/g)].slice(0,3).map(m=>m[1].replace(/<[^>]*>/g,'')),['登用胡车儿','+21','较高']);
  assert.equal(serializeCampaign(s),before);
  const key=talentKey(id,'cao');
  turn(s);

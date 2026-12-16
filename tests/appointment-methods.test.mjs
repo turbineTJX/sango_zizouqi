@@ -52,7 +52,15 @@ test('选人表逐人比较，选搭档、改派、查看拟办均不动存档�
  for(const direction of ['agriculture','commerce','technology','military','martial','talent']){
   const html=campaignRosterMarkup(s,{personnel:{city}},{city,direction,task:'domestic',selected:[u.id]});
   assert.match(html,/与荀彧协作/);
-  if(direction==='agriculture'){assert.match(html,/拟购1200粮/);assert.match(html,/工期缩短/);}
+  const workCells=[...html.matchAll(/<tr class="[^"]*">.*?<td class="appointment-outlook">(.*?)<\/td>/g)].map(m=>m[1].replace(/<[^>]*>/g,''));
+  assert.ok(workCells.length);
+  for(const name of workCells)assert.doesNotMatch(name,/[·，（）]|可获|待裁|把握|推进|线索|最多|可备/);
+  if(direction==='agriculture'){
+   assert.ok(workCells.includes('购粮'));assert.ok(workCells.includes('督耕'));
+   assert.match(html,/<th>预计先办<\/th><th>数量<\/th>/);
+   assert.match(html,/>购粮<\/button><\/td><td class="appointment-outlook">1200粮<\/td>/);
+   assert.match(html,/工期缩短/);
+  }
  }
  assert.match(campaignRosterMarkup(s,{personnel:{city}},{city,task:'governor',selected:[]}),/施政倾向/);
  for(const direction of ['friendship','commerce','negotiation']){

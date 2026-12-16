@@ -36,7 +36,7 @@ try{
  assert.equal(await commerce().locator('[data-action="domestic-dismiss"]').count(),0);assert.equal(await commerce().locator('.domestic-slot-work').count(),0);
  await commerce().locator('[data-action="domestic-direction-open"]').click();
  const detail=()=>page.locator('.domestic-direction-detail'),actor=()=>detail().locator(`[data-domestic-officer="${ids[0]}"]`);
- await detail().waitFor();assert.equal(await detail().locator('[data-domestic-slot]').count(),3);assert.equal(await detail().locator('.empty').count(),1);assert.equal(await actor().locator('[data-art-portrait]').count(),1);assert.ok(await actor().locator('.domestic-slot-traits .ability-link').count()>1);assert.ok(await actor().locator('.domestic-slot-work').innerText());
+ await detail().waitFor();assert.equal(await detail().locator('[data-domestic-slot]').count(),3);assert.equal(await detail().locator('.empty').count(),1);assert.equal(await actor().locator('[data-art-portrait]').count(),1);assert.deepEqual(await actor().locator('.domestic-slot-traits .ability-link').allInnerTexts(),['通商']);assert.ok(await actor().locator('.domestic-slot-work').innerText());
  const initial=await saved();await actor().locator('[data-action="campaign-person-detail"]').click();await page.locator('[data-action="campaign-person-back"]').click();await detail().waitFor();assert.deepEqual(await saved(),initial);
  await actor().locator('.ability-link').first().click();await page.locator('[data-action="close"]').last().click();await detail().waitFor();assert.deepEqual(await saved(),initial);
  await page.screenshot({path:out+'/direction-desktop.png'});

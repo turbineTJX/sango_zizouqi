@@ -27,6 +27,12 @@ body:has(.strategy-map-first){overflow:hidden}
 .strategy-map-first .strategy-notice{position:absolute;bottom:23px;left:155px;z-index:5;width:min(390px,28vw);max-height:42px;overflow:auto;padding:8px 12px;border-left:3px solid #c4a562;background:#252b23c9;color:#e9dfc4;font-size:12px;line-height:1.7;margin:0}
 .task-personnel .appointment-note{font-size:var(--ui-text-sm);line-height:1.5;white-space:normal;flex:1 1 14em}
 .task-personnel .appointment-outlook{font-variant-numeric:tabular-nums}
+.task-personnel .appointment-note:has(.contact-estimate),.contact-estimate{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:var(--ui-space-1) var(--ui-space-3)}
+.contact-estimate>span{white-space:nowrap}
+#overlay-root .modal .domestic-candidates .personnel-table :is(th,td){padding:var(--ui-space-1) var(--ui-space-2);vertical-align:middle}
+.domestic-candidates .task-candidate-list th{min-width:0}
+.domestic-candidates .task-candidate-list th:nth-child(2){width:5em;min-width:5em}
+.domestic-candidates .task-candidate-list .appointment-outlook{white-space:nowrap}
 .task-personnel td:not(.appointment-outlook)+.appointment-outlook{font-weight:600}
 #overlay-root .modal .task-personnel .personnel-table tr.selected>td.appointment-outlook{color:var(--ui-accent)}
 
