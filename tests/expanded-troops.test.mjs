@@ -70,7 +70,8 @@ test('two real ram casts can link against the gate and increase the second hit',
  function run(score){
   const first=tacticHolder('ram','ram',[],true),second=tacticHolder('ram','ram',[first],true);
   const state=createScenario('custom-battle',97,0,null,{seed:97,terrain:'land',battleKind:'siege',gateHp:50000,ownTeam:[equipmentEntry(first,'ram'),equipmentEntry(second,'ram')],enemyTeam:[equipmentEntry('cao','spear')]}),b=state.battle;
-  const [a,c]=b.sides[0].units;b.sides[1].units=[];lockDeployment(b);
+  const [a,c]=b.sides[0].units;lockDeployment(b);
+  const defender=b.sides[1].units[0];Object.assign(defender,{x:13,y:0});setStatus(b,defender,'stasis',10);
   for(const [i,u]of [a,c].entries()){u.x=11;u.y=3+i;u.cooldown=999;u.skillReady=Object.fromEntries(u.tactics.map(id=>[id,999]));syncCombatForm(b,u,b.siege.gate);}
   for(let n=0;n<4;n++)stepBattle(b);for(const u of [a,c])primeTactic(u,'ram');
   const key=relationshipKey(a.id,c.id);b.relationshipScores[key]=score;b.relationshipTypes[key]=score===100?'sworn':'disliked';

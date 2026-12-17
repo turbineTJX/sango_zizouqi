@@ -1,3 +1,5 @@
+// The obstacle, taunt and healing fixtures below exercise library-only statuses.
+import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';

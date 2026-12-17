@@ -21,7 +21,7 @@ test('电脑自然充能后的军略在部队行动结束后下达，与玩家�
  assert.deepEqual(resumed.battle,b);
 });
 
-test('守军溃败后，义勇援军仍可对有伤兵的友军生效',()=>{
+test('最后一队守军溃败后立即结算，不再发动义勇援军',()=>{
  const unit=id=>({id,type:'spear',troops:3000,level:5,retreatAt:null});
  const state=createScenario('custom-battle',2,0,null,{seed:2,terrain:'land',battleKind:'siege',gateHp:60000,
   ownTeam:[unit('person-636'),unit('yu')],enemyTeam:[unit('jin')]});
@@ -33,8 +33,9 @@ test('守军溃败后，义勇援军仍可对有伤兵的友军生效',()=>{
  assert.ok(recoverableWounded(ally)>0);
  const resumed=validateSave(structuredClone(state));
  stepBattle(b);stepBattle(resumed.battle);
- assert.equal(liu.tacticCasts['unique-person-636'],1);
- assert.ok(ally.statuses.regrowth);assert.ok(b.siege.gate.hp>0);
+ assert.deepEqual(b.result,{winner:0,reason:'击溃'});
+ assert.ok(!liu.tacticCasts['unique-person-636']);
+ assert.ok(!ally.statuses.regrowth);assert.equal(b.siege.gate.hp,60000);
  assert.deepEqual(resumed.battle,b);validateSave(state);
 });
 

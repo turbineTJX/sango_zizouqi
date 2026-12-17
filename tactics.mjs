@@ -399,8 +399,7 @@ export function tacticTarget(b,u,s,range) {
   if(s.effect==='repair')return repairTarget(b,u,s.range);
   if(s.attackOrb&&hasStatus(b,u,'attackOrb'))return null;
   if(['bandage','regrowth','purify','supply','camp','mirage','mist','boarding','nexus'].includes(s.effect))return expandedSupportTargets(b,u,s)[0]||null;
-  // Friendly support does not require a living enemy troop. Siege combat may
-  // continue against a gate while survivors still have real wounds/cooldowns.
+  // Friendly support may still have a target between reinforcement waves.
   if(s.effect==='famous'&&s.mode==='support')return famousTargets(b,u,s)[0]||null;
   if(['screen','rally','relay'].includes(s.effect))return basicSupportTargets(b,u,s)[0]||null;
   if(s.effect==='cleanse')return basicSupportTargets(b,u,s)[0]||null;

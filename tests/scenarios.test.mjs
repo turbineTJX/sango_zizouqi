@@ -100,13 +100,13 @@ test('gate takes ordinary attacks and its destruction ends battle immediately wi
   validateSave(structuredClone(state));
 });
 
-test('gate remains a target after all defenders fall, removed focus cannot select it, deployment cannot overlap it', () => {
+test('last defender falling ends the siege even with an intact gate; no manual focus or gate deployment', () => {
   const state=createScenario('siege'),b=state.battle;
-  for (const u of b.sides[1].units) {u.hp=0;u.battleDamage=u.initial;u.status='defeated';}
-  stepBattle(b);assert.equal(b.result,null);
+  lockDeployment(b);
   b.commandProgress=12000;assert.match(issueCommand(b,'focus','siege-gate'),/仅保留全军撤退/);
-  while(!b.result)stepBattle(b);
-  assert.equal(b.result.reason,'城门失守');
+  for (const u of b.sides[1].units) {u.hp=0;u.battleDamage=u.initial;u.status='defeated';}
+  stepBattle(b);assert.deepEqual(b.result,{winner:0,reason:'击溃'});
+  assert.equal(b.siege.gate.hp,b.siege.gate.maxHp);
   const defense=createScenario('defense').battle,g=defense.siege.gate;
   assert.ok(deployUnit(defense,defense.sides[0].units[0].id,g.x,g.y));
   assert.equal(resetDeployment(defense),null);
@@ -116,14 +116,14 @@ test('gate remains a target after all defenders fall, removed focus cannot selec
   assert.ok(routeTo(defense,probe,{x:g.x+2,y:g.y},8)?.every(p=>p.x!==g.x||p.y!==g.y));
 });
 
-test('siege retreat and daylight keep normal battle rules, malformed gates are rejected', () => {
+test('siege retreat loses, the deadline favors defenders, malformed gates are rejected', () => {
   const state=createScenario('defense'),b=state.battle;
   lockDeployment(b);assert.equal(issueCommand(b,'retreat'),null);
   while(!b.result)stepBattle(b);
   assert.equal(b.result.winner,1);assert.equal(b.result.reason,'撤退');
   const daylight=createScenario('siege').battle;daylight.tick=daylight.maxTicks-1;
   for(const u of daylight.sides.flatMap(s=>s.units)){u.cooldown=999;u.intent=0;}
-  stepBattle(daylight);assert.equal(daylight.result.winner,null);
+  stepBattle(daylight);assert.deepEqual(daylight.result,{winner:1,reason:'坚守成功'});
   for(const mutate of [s=>s.battle.siege.gate.hp=-1,s=>s.battle.siege.gate.x=7,s=>s.testScenario.shieldPercent=101]){
     const s=createScenario('siege');mutate(s);assert.throws(()=>validateSave(s));
   }

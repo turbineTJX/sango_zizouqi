@@ -49,8 +49,11 @@ test('additional drill grounds do not consume the share earned by a paid defensi
  s.campaign.ai.lastPlanDay=s.campaign.day;assert.equal(beginExecution(s),null);
  const exercise=assignmentFor(s,'dun').action;assert.equal(exercise.key,'exercise');assert.equal(exercise.cost,120);
  for(let day=0;day<10;day++)assert.ok(advanceCampaignDay(s).dayEnded);
- assert.equal(c.domestic.preparation.intent.amount,12);
- assert.equal(siegeOpening(c,s.campaign.day,s).intent,27);reload(s);
+ // Cao Cao supervises this exercise. The drill cap applies only to drills.
+ const preparation=c.domestic.preparation.intent;
+ assert.equal(preparation.actionId,exercise.id);
+ assert.equal(preparation.amount,13.32);
+ assert.equal(siegeOpening(c,s.campaign.day,s).intent,15+preparation.amount);reload(s);
 });
 
 test('siege opening counts only intact and connected drill grounds, preserving preparations already earned',()=>{

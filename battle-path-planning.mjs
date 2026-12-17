@@ -1,5 +1,6 @@
 import {hexDistance,approachNeighbors,insideHexGrid,sideCell} from './hex-grid.mjs';
-import {canOccupy,canTraverseTerrain,terrainMoveFactor} from './battlefield.mjs';
+import {canOccupy,canTraverseTerrain,terrainMoveFactor,terrainAt} from './battlefield.mjs';
+import {desiredForm} from './troop-equipment.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {unitAttributes} from './unit-stats.mjs';
 import {isTargetable,canStrikeFrom,interceptorsAt,holdsLine,knownOccupiedCells} from './engagement.mjs';
@@ -36,6 +37,13 @@ export function routeMovementCost(b,u,path){
  let cost=0,from=u;
  for(const p of path){cost+=1/Math.max(.01,terrainMoveFactor(b,{...u,x:from.x,y:from.y}));from=p;}
  return cost;
+}
+// Aim for a legal firing cell of the carried equipment, not the range of
+// the marching troop. An unreachable objective gives way to normal combat.
+export function gateApproach(b,u,gate){
+ const goalOverride=p=>desiredForm(b,u,terrainAt(b,p.x,p.y),hexDistance(p,gate),gate)===u.equipment.siege
+   &&!interceptorsAt(b,u,p,true).length;
+ return planBattleRoute(b,u,gate,{goalOverride}).route;
 }
 export function formationGuardOrder(b,u){
  const protectedUnit=formationPeer(b,u,'guard');if(!protectedUnit)return null;

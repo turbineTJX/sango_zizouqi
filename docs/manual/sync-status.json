@@ -1,14 +1,20 @@
 {
   "version": 1,
-  "pending": 105,
+  "pending": 112,
   "missing": [],
   "items": [
     {
       "id": "action-85",
       "name": "开始普通模式",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "历史战役教学、战果与首旬目标",
         "开始游戏与编辑"
@@ -4056,9 +4062,15 @@
     {
       "id": "action-8",
       "name": "委任内政负责人",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -4167,9 +4179,15 @@
     {
       "id": "action-114",
       "name": "查看内政事务",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -4772,9 +4790,15 @@
     {
       "id": "action-11",
       "name": "任命或更换太守",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -6355,9 +6379,15 @@
     {
       "id": "action-20",
       "name": "安排人才工作",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "人才工作",
@@ -6458,9 +6488,15 @@
     {
       "id": "action-21",
       "name": "派遣侦察",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -13960,9 +13996,15 @@
     {
       "id": "action-51",
       "name": "委任使臣",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -18135,193 +18177,9 @@
     {
       "id": "action-71",
       "name": "设置战斗意图",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "步骤或截图已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-cues.mjs",
-        "ability-reference.mjs",
-        "active-stratagems.mjs",
-        "ai-policy/action-authorization.mjs",
-        "ai-policy/action-runtime.mjs",
-        "ai-policy/defender-absence.mjs",
-        "ai-policy/diplomatic-purpose.mjs",
-        "ai-policy/envoy-city-defense.mjs",
-        "ai-policy/expedition-march-supply.mjs",
-        "ai-policy/faction-methods.mjs",
-        "ai-policy/frontline-garrison.mjs",
-        "ai-policy/light-defense-relief.mjs",
-        "ai-policy/local-defense-muster.mjs",
-        "ai-policy/macro-defense.mjs",
-        "ai-policy/occupation-supply.mjs",
-        "ai-policy/pool-recovery.mjs",
-        "app.js",
-        "army-setup-view.mjs",
-        "art-assets.mjs",
-        "art-model-parts.mjs",
-        "art-models.mjs",
-        "art-ship-models.mjs",
-        "art-siege-models.mjs",
-        "art.css",
-        "asset-catalog.mjs",
-        "battle-aftermath.mjs",
-        "battle-ai.mjs",
-        "battle-bond-effects.mjs",
-        "battle-combat-form.mjs",
-        "battle-council.mjs",
-        "battle-deployment.mjs",
-        "battle-events.mjs",
-        "battle-feedback.mjs",
-        "battle-labels.mjs",
-        "battle-order-art.mjs",
-        "battle-path-planning.mjs",
-        "battle-retreat.mjs",
-        "battle-status-animation.mjs",
-        "battle-status-rules.mjs",
-        "battle-unit-motion.mjs",
-        "bond-battlefield.mjs",
-        "bond-combos.mjs",
-        "bond-debuffs.mjs",
-        "bond-display.mjs",
-        "bond-icons.mjs",
-        "bond-reference.mjs",
-        "bond-reserves-peach.mjs",
-        "bonds.mjs",
-        "city-classification.mjs",
-        "city-military.mjs",
-        "city-wounded.mjs",
-        "classical.css",
-        "combat-comparison.mjs",
-        "combat-rules.mjs",
-        "data/design/ancient-atlas.mjs",
-        "data/design/assignments.mjs",
-        "data/design/atlas-cities.mjs",
-        "data/design/atlas-layout.mjs",
-        "data/design/battle-events.mjs",
-        "data/design/battle-statuses.mjs",
-        "data/design/bond-assignments.mjs",
-        "data/design/building-effects.mjs",
-        "data/design/buildings.mjs",
-        "data/design/cities.mjs",
-        "data/design/domestic-incidents.mjs",
-        "data/design/historical-cooperation.mjs",
-        "data/design/notes.mjs",
-        "data/design/progression-learning.mjs",
-        "data/design/progression.mjs",
-        "data/design/random-officers.mjs",
-        "data/design/road-distances.mjs",
-        "data/design/roads.mjs",
-        "data/design/rule-sources.mjs",
-        "data/design/s11-abilities.mjs",
-        "data/design/s11-commands.mjs",
-        "data/design/s11-signatures.mjs",
-        "data/design/schema.mjs",
-        "data/design/settlement-tier-proposal.mjs",
-        "data/design/tactic-selection.mjs",
-        "data/design/tactics.mjs",
-        "data/design/traits.mjs",
-        "data/design/troops.mjs",
-        "data/national-map.mjs",
-        "deployment-support.mjs",
-        "design-catalog.mjs",
-        "design-strategy-validation.mjs",
-        "domestic-incidents.mjs",
-        "domestic-merit.mjs",
-        "domestic-reference.mjs",
-        "engagement.mjs",
-        "engine.mjs",
-        "expanded-tactics.mjs",
-        "famous-officers.mjs",
-        "formation-behavior.mjs",
-        "index.html",
-        "information-display.mjs",
-        "ink-palette.mjs",
-        "map-art-delivery.mjs",
-        "map-camera-preview.mjs",
-        "map-label-layout.mjs",
-        "map-node-data.mjs",
-        "map-overview-art.mjs",
-        "metropolitan-areas.mjs",
-        "military-flow.mjs",
-        "national-geography.mjs",
-        "native-model-batches.mjs",
-        "number-rules.mjs",
-        "officer-catalog.mjs",
-        "officer-character-voices.mjs",
-        "officer-recommendation.mjs",
-        "officer-salaries.mjs",
-        "officer-traits.mjs",
-        "officer-voice-lines.mjs",
-        "officer-voice-player.mjs",
-        "page-guide-targets.mjs",
-        "page-guide-view.mjs",
-        "page-guides.css",
-        "page-guides.mjs",
-        "passives.mjs",
-        "progression.mjs",
-        "random-officers-view.mjs",
-        "random-officers.mjs",
-        "read-query-scope.mjs",
-        "reserve-entry.mjs",
-        "road-metrics.mjs",
-        "roster-view.mjs",
-        "scenario-deployment.mjs",
-        "scenario-setup.mjs",
-        "siege-defense.mjs",
-        "status-display.mjs",
-        "stratagem-combinations.mjs",
-        "stratagem-events.mjs",
-        "strategic-ai.mjs",
-        "strategic-algorithms.mjs",
-        "strategic-combat-assessment.mjs",
-        "strategic-concentration.mjs",
-        "strategic-intent.mjs",
-        "strategic-management-ai.mjs",
-        "strategic-opposition.mjs",
-        "strategic-planner.mjs",
-        "strategic-policy.mjs",
-        "strategic-recovery.mjs",
-        "strategic-retreat.mjs",
-        "strategic-scouting-ai.mjs",
-        "strategic-staffing.mjs",
-        "strategic-support-ai.mjs",
-        "strategic-tempo.mjs",
-        "strategic-traits.mjs",
-        "strategic-victory.mjs",
-        "styles.css",
-        "tactic-aim.mjs",
-        "tactic-cooperation.mjs",
-        "tactic-learning.mjs",
-        "tactic-outcomes.mjs",
-        "tactic-positioning.mjs",
-        "tactic-power.mjs",
-        "tactic-tempo.mjs",
-        "tactics.mjs",
-        "town-art.mjs",
-        "town-setting.mjs",
-        "town-workers.mjs",
-        "trait-mechanics.mjs",
-        "treasure-design-validation.mjs",
-        "troop-capacity.mjs",
-        "ui-controls.mjs",
-        "ui-icons.mjs",
-        "ui-ink-tokens.css",
-        "ui-materials/battle-ground.webp",
-        "ui-materials/battle-trees.webp",
-        "ui-materials/battle-water.webp",
-        "ui-materials/menu-brush.svg",
-        "ui-materials/river-command.webp",
-        "ui-materials/roundel.svg",
-        "ui-theme.css",
-        "ui-tokens.css",
-        "unit-appearance.mjs",
-        "unit-stats.mjs",
-        "vendor/pixi/pixi.mjs",
-        "work-traits.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战前准备与布阵"
       ],
@@ -18367,9 +18225,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-02T01:25:34.869Z",
-      "note": "已与本轮桌面、窄屏及横屏实拍逐项核对入口、操作与结果；这些行动含本轮替换或补充的截图。临川工地分别核对了本次工程与当地总耐久。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-17T05:40:58.169Z",
+      "note": "已核对战前军议的意图选项、锁定时点与双方选择。原图仍显示意图下拉框，布局未变。攻门、固守与接战行为已用共用引擎换边和援军对照复测。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "battle"
       ]
@@ -19646,6 +19504,7 @@
         "battle-info.mjs",
         "battle-labels.mjs",
         "battle-order-art.mjs",
+        "battle-path-planning.mjs",
         "battle-presentation.css",
         "battle-signals.mjs",
         "battle-status-animation.mjs",
@@ -20057,6 +19916,7 @@
         "battle-info.mjs",
         "battle-labels.mjs",
         "battle-order-art.mjs",
+        "battle-path-planning.mjs",
         "battle-presentation.css",
         "battle-signals.mjs",
         "battle-status-animation.mjs",
@@ -20201,6 +20061,7 @@
         "battle-info.mjs",
         "battle-labels.mjs",
         "battle-order-art.mjs",
+        "battle-path-planning.mjs",
         "battle-presentation.css",
         "battle-signals.mjs",
         "battle-status-animation.mjs",
@@ -21643,6 +21504,8 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "reserve-entry.mjs",
+        "strategic-campaign.mjs",
+        "tactics.mjs",
         "technology-opportunities.mjs",
         "trial-muster.mjs",
         "ui-theme.css"
@@ -21772,6 +21635,8 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "reserve-entry.mjs",
+        "strategic-campaign.mjs",
+        "tactics.mjs",
         "technology-opportunities.mjs",
         "trial-muster.mjs",
         "ui-theme.css"
@@ -21876,9 +21741,16 @@
     {
       "id": "action-95",
       "name": "查看旬收获",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "combat-rules.mjs",
+        "engine.mjs",
+        "strategic-campaign.mjs",
+        "tactics.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "时间与结果查阅"

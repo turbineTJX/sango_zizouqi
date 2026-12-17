@@ -9,7 +9,9 @@ import {unitTactics,setStatus} from '../tactics.mjs';
 for(const [type,t] of Object.entries(TROOPS))test(`${type}: gate attacks use derived siege power once, including casualties and attack buffs`,()=>{
  for(const hp of [300,1800])for(const buff of [false,true]){
   const b=createScenario('siege',173).battle,u=b.sides[0].units[0],gate=b.siege.gate;
-  b.sides[0].units=[u];b.sides[1].units=[];
+  const defender=b.sides[1].units[0];
+  b.sides[0].units=[u];b.sides[1].units=[defender];
+  Object.assign(defender,{x:13,y:0,status:'active',cooldown:999,intent:0});
   Object.assign(u,{type,level:1,hp,retreatAt:null,x:type==='siege'?9:11,y:4,cooldown:0,intent:0,statuses:{}});
   u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,9999]));
   if(buff)setStatus(b,u,'valor',9999);

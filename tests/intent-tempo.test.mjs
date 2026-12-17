@@ -41,7 +41,8 @@ test('separate attacks grant reduced surviving-hit awards',()=>{
 });
 
 test('damage tactics against a gate do not charge the caster, basic siege attacks do',()=>{
-  const {b,u:a}=currentBattle('ram','ram',{requireS:true});b.sides[0].units=[a];b.sides[1].units=[];a.cooldown=999;a.intent=0;
+  const {b,u:a}=currentBattle('ram','ram',{requireS:true});b.sides[0].units=[a];a.cooldown=999;a.intent=0;
+  for(const defender of b.sides[1].units)setStatus(b,defender,'stasis',12);
   primeTactic(a,'ram');stepBattle(b);assert.equal(a.tacticCasts.ram,1);assert.equal(a.intent,TACTICS_BOOK.ram.threshold-TACTICS_BOOK.ram.intentCost);
   a.cooldown=0;let hit=false;for(let i=0;i<8&&!hit;i++){stepBattle(b);hit=b.effects.some(e=>e.from===a.id&&!e.skill&&e.damage>0);}assert.ok(hit);assert.equal(a.intent,TACTICS_BOOK.ram.threshold-TACTICS_BOOK.ram.intentCost+6);
 });
