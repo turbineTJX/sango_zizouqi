@@ -22,8 +22,8 @@ export function equipmentEntry(id,type){
  const slot=TROOP_DESIGNS[type]?.equipmentSlot;
  return {id,type:slot==='ship'?'archer':slot?'halberd':type,...(slot?{equipment:{...emptyEquipment(),[slot]:type}}:{}),troops:3000,level:1,retreatAt:null};
 }
-export function currentBattle(skill,type,{side=0,seed=91,requireS=false,enemyTypes=null,allyType=null}={}){
- const id=tacticHolder(skill,type,[],requireS),others=OFFICER_CATALOG.filter(o=>o.id!==id).slice(0,1+(enemyTypes?.length??2)).map(o=>o.id);
+export function currentBattle(skill,type,{side=0,seed=91,requireS=false,holder=null,enemyTypes=null,allyType=null}={}){
+ const id=holder??tacticHolder(skill,type,[],requireS),others=OFFICER_CATALOG.filter(o=>o.id!==id).slice(0,1+(enemyTypes?.length??2)).map(o=>o.id);
  const entry=equipmentEntry;
  const slot=TROOP_DESIGNS[type]?.equipmentSlot;
  const own=[entry(id,type),entry(others[0],allyType??(slot==='ship'?'ship':'spear'))],enemy=others.slice(1).map((id,i)=>entry(id,slot==='ship'?'ship':enemyTypes?.[i]??(i?'archer':'spear')));

@@ -27,17 +27,18 @@ try{
   const before=await saved();
   await page.locator('[data-action="campaign-info"]').click();
   await page.locator('[data-action="info-menu-scope"][data-scope="other"]').click();
-  for(const [kind,counts] of Object.entries({tactic:[6,6,5],bond:[5],trait:[5,7,6],stratagem:[6]})){
+  for(const [kind,counts] of Object.entries({tactic:[6,6,6,6,6],bond:[5],trait:[5,7,6],stratagem:[10]})){
    await page.locator('[data-action="info-reference"][data-kind="'+kind+'"]').click();
    const view=page.locator('.text-detail-view'),tabs=view.locator('nav button');
    if(kind==='trait')assert.deepEqual(await tabs.allTextContents(),['侦察与用人','治城','统军与转运']);
-   if(kind==='tactic')assert.deepEqual(await tabs.allTextContents(),['陆战','名将','攻城与水战']);
+   if(kind==='tactic')assert.deepEqual(await tabs.allTextContents(),['枪兵','戟兵','骑兵','弓兵','攻城与水战']);
    for(const [i,count] of counts.entries()){
     if(i)await tabs.nth(i).click();
     const rows=view.locator('tbody tr');
     assert.equal(await rows.count(),count);
     const names=await rows.locator('th').allTextContents();
-    if(kind==='tactic'&&!i)assert.deepEqual(names,['列阵','横扫','冲阵','乱射','火计','振旅']);
+    if(kind==='tactic'&&!i)assert.deepEqual(names,['列阵','突刺','震喝','整队','进军','识破']);
+    if(kind==='tactic'&&i===4)assert.equal(names.at(-1),'组装');
     assert.equal(new Set(names).size,count);
     assert.ok((await rows.locator('td').allTextContents()).every(text=>text.trim()&&(kind!=='bond'||text.includes('点'))));
     assert.ok(await view.evaluate(el=>document.documentElement.scrollWidth<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1));

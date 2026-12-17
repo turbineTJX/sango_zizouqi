@@ -93,7 +93,7 @@ ${summaries.map(s=>'### '+s.h.name+'\n\n'+s.h.designNote+'\n\n'+s.h.sources.map(
 
 ## 玩家操作与复核
 
-下邳吕军${force(summaries[0].forces[0])}、曹刘联军${force(summaries[0].forces[1])}。开战前可合法改兵种、分兵、任职、首发、布阵和后备；原名单的倾国、护卫、勇武与疾驰仍受在场名额、适性和存活限制。援军抵达后的军议只改后备顺序与撤离，在场部队、意图与地形锁定，不推进时间或恢复资源。
+下邳吕军${force(summaries[0].forces[0])}、曹刘联军${force(summaries[0].forces[1])}。开战前可合法改兵种、分兵、任职、首发、布阵和后备；原名单的倾国、护卫、勇武与疾驰仍受在场名额、适性和存活限制。援军抵达后的军议只改后备顺序与撤离，在场部队站位与地形锁定，不推进时间或恢复资源。
 
 当前验证确认双方共用战前军议、真实援军、事件与确定性续战；平衡检查结论见文首，尚未验证具体玩家翻盘方案的胜率。运行 npm run audit:historical-reinforcements 和 npm run report:historical-reinforcements 复核当前配置与运行时哈希；数据变化必须重新验证。平衡未通过时可运行 node scripts/report-historical-reinforcements.mjs --diagnostic 更新失败诊断，仍返回非零状态，不作为平衡通过。npm run test:historical-reinforcements 检查规则、条件和续战，npm run verify:battle-events-ui 与 npm run verify:custom-reinforcements-ui 检查编辑、核阅、换边、移动端及到达军议。
 `;

@@ -1,3 +1,6 @@
+import {personalOrder,orderPlan,applyOrder,validOrderStatus} from './officer-commands.mjs';
+import {resolveBranch} from './branch-effects.mjs';
+import {MOVES} from './data/design/battle-branches.mjs';
 import {scenarioReplayRecord,validateCampaignRecording} from './campaign-recording.mjs';
 import {integerText} from './number-rules.mjs';
 import {battleStratagemProfile} from './stratagems.mjs';
@@ -37,7 +40,7 @@ import {mapNode,mapNodes} from './road-network.mjs';
 import {beginUnitRetreat,validRetreatAt} from './battle-retreat.mjs';
 import {defenseLine,insideDefenseLine,shouldReturnToDefense} from './defense-line.mjs';
 import {STATUS_DEFINITIONS,CONTROL_STATUSES,statusValue,hidden,detected,breakStealth,remedy,needsRemedy,createDecoy,decoyTargets,hitDecoy,armEntryStatuses,contactIntentFactor,statusNotice} from './battle-status-rules.mjs';
-import {shieldLayers} from './tactics.mjs';
+import {shieldLayers,personalTactic} from './tactics.mjs';
 import {DEMO_ROAD_DESIGNS} from './data/design/roads.mjs';
 import {assertDesignTables} from './design-catalog.mjs';
 import {DEMO_CITY_DESIGNS} from './data/design/cities.mjs';
@@ -61,14 +64,14 @@ import {reserveEntryCells,validReserveEntryPoint,planReserveEntriesAI} from './r
 import { TROOPS, unitAttributes, disciplineDuration, isRear } from './unit-stats.mjs';
 import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
 import {intentIncome, hasPassive, initialPassiveState, moved as recordMovement, recordBasicAttack, passiveDamageMultiplier, passiveDamageTaken, supportMultiplier, SKILL_ROUTES, commonRouteName} from './passives.mjs';
-import {TACTIC_RECOVERY_STEPS,tacticUsesLeft,tacticSlotTotal,tacticUseLimit,canRestoreTactic,useRecoveryTargets,recoverTacticUses} from './tactic-tempo.mjs';
+import {TACTIC_RECOVERY_STEPS,tacticUsesLeft,tacticSlot,tacticSlotTotal,tacticUseLimit,canRestoreTactic,useRecoveryTargets,recoverTacticUses} from './tactic-tempo.mjs';
 import {changeMerit, emptyContribution, recordContribution, battleMerit, battleMeritResult, meritChangeText, validMeritGrowth} from './progression.mjs';
 import {allLearnedTacticIds,initializeTacticLearning} from './tactic-learning.mjs';
 import { blockedTerrain, gateTarget, canOccupy, canTraverseTerrain, BATTLE_TERRAINS } from './battlefield.mjs';
 import {tacticTerrainEffect,fireTerrainFactor} from './terrain-rules.mjs';
 import {planEnemyArmy,chooseEnemyCommand,rankEnemyReserves} from './battle-ai.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,strongInterceptor} from './engagement.mjs';
-import {lockFormation,establishFormation,formationPeer,validDeploymentBehavior} from './formation-behavior.mjs';
+import {lockFormation,establishFormation,deployedAtGate,formationPeer,validDeploymentBehavior} from './formation-behavior.mjs';
 import {planBattleRoute,gateApproach,formationGuardOrder,formationRearRoute,routeMovementCost} from './battle-path-planning.mjs';
 import { SCENARIOS } from './scenario-catalog.mjs';
 import { COMBAT, RULES_VERSION, CAMPAIGN_TIME, INTENT_STATE, TARGETING, FORMATION } from './combat-rules.mjs';
@@ -315,7 +318,7 @@ export function configureUnitTactics(state,unitId,ids) {
   const source=state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units).find(u=>u.id===unitId);
   const live=state.battle?.sides[0].units.find(u=>u.id===unitId);
   if(!source&&!live)return '找不到己方部队';
-  if(!validLoadout(live||source,ids))return '当前形态固定携带一招普通战法，有本人专属时一并携带';
+  if(!validLoadout(live||source,ids))return '战法与顺序由武将和出战形态决定';
   if(source)configureTactics(source,ids);
   if(live) {configureTactics(live,ids);live.skillReady={};live.tacticCasts={};live.tacticRestored={};live.tacticCommandRestored={};live.tacticUseBonus={};}
   return null;
@@ -348,7 +351,9 @@ export function startBattle(state,{deferEnemyDeployment=false}={}) {
 export const activeUnits = (b, side) => b.sides[side].units.filter(u => u.status === 'active' && u.hp > 0);
 export {deployBattleUnit as deployUnit} from './battle-deployment.mjs';
 import {deployBattleUnit} from './battle-deployment.mjs';
-import {syncCombatForm} from './battle-combat-form.mjs';
+import {syncCombatForm,maintainCombatForm,canAssemble} from './battle-combat-form.mjs';
+import {ASSEMBLY} from './battle-tactic-ai.mjs';
+import {tacticAimRange} from './tactics.mjs';
 export {syncCombatForm};
 export function reserveDeploymentUnit(b,id,toId=null,side=0) {
   if(!isBattleCouncil(b))return '只能在开战前调整或援军军议中调整后备';
@@ -392,22 +397,10 @@ export function configureBattleTerrain(b,terrain) {
   battleLog(b,`战场地形：${BATTLE_TERRAINS[terrain]}，双方重新列阵。`);
   return null;
 }
-export const BATTLE_INTENTS = { annihilate:'歼灭', hold:'固守', siege:'攻城' };
-export function battleIntent(b, side=0) {
-  return b.sides[side].battleIntent || (b.siege ? (b.siege.attackerSide===side?'siege':'hold') : 'annihilate');
-}
-export function configureBattleIntent(b, intent, side=0) {
-  if(!isDeploying(b))return '战斗意图已锁定，开战后不可更改';
-  if(![0,1].includes(side)||!Object.hasOwn(BATTLE_INTENTS,intent))return '无效战斗意图';
-  if(intent==='siege'&&(!b.siege||b.siege.attackerSide!==side))return '只有攻城方可以选择攻城';
-  b.sides[side].battleIntent=intent;
-  return null;
-}
 export function lockDeployment(b,{validateCount=true}={}) {
   if (!isDeploying(b)) return '当前不在布阵阶段';
   const count=activeUnits(b,0).length;
   if(!validFrontline(b,0)||(validateCount&&count<1))return `当前上阵 ${count} 队，需安排 1～${frontlineCapacity(b,0)} 队后才能开战；额外名额限奸雄所属军团`;
-  for(const side of [0,1])b.sides[side].battleIntent=battleIntent(b,side);
   for(const side of b.sides){const source=side.units.find(u=>shieldLayers(b,u).some(l=>l.source==='siege:opening'));if(source){const layer=shieldLayers(b,source).find(l=>l.source==='siege:opening'),ratio=layer.amount/source.initial;for(const u of side.units){refreshShield(b,u,shieldLayers(b,u).filter(l=>l.source!=='siege:opening'));if(u.status==='active')setStatus(b,u,'shield',layer.until-b.tick,{amount:Math.round(u.initial*ratio),source:'siege:opening',label:'守城首发护盾'});}}}
   for(const side of [0,1])for(const unit of activeUnits(b,side))syncCombatForm(b,unit);
   b.deploymentLocked = true;
@@ -475,12 +468,11 @@ export function planBattleCouncilAI(b,side=1,opponents){
  if(isDeploying(b)||isReinforcementCouncil(b))planBattleAppointmentsAI(b,side);
  if(isDeploying(b)){
   for(const u of b.sides[side].units)if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
-  configureBattleIntent(b,b.siege?(b.siege.attackerSide===side?'siege':'hold'):'annihilate',side);
   fillSlots(b,side,{ai:true});planEnemyArmy(b,side);
  }else fillSlots(b,side,{ai:true,opponents});
  planReserveEntriesAI(b,side);
  // Existing retreat thresholds are retained. Reinforcement councils never
- // move active troops, rewrite intentions, change loadouts or reset resources.
+ // move active troops, change loadouts or reset resources.
 }
 export function planBattleCouncilsAI(b,aiSides=[1]){
  if(!b||b.result)return;
@@ -514,7 +506,6 @@ export function planBattleCouncilsAI(b,aiSides=[1]){
    const error=appointBattleRoles(b,event.armyId,event.roles,side);if(error)throw Error(error);
   }
   for(const u of b.sides[side].units)if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
-  configureBattleIntent(b,army.battleIntent,side);
  }
  for(const {side,army} of proposals){
   for(const proposed of army.units){
@@ -550,7 +541,12 @@ function prepareBattleCommand(b, command, targetId, side, selecting) {
   const choosePoint=selecting&&area&&commandDesign.scope.anchor!=='provider';
   if(area&&!choosePoint&&!validStratagemPoint(targetId))return '请选择战场内的军略落点';
   let candidates=[];
-  if(choosePoint)candidates=stratagemAreaUnits(b,commandDesign,side);
+  let plan;
+  if(personalOrder(effect)){
+    const units=stratagemAreaUnits(b,commandDesign,side);
+    plan=orderPlan(b,profile,choosePoint?units:units.filter(u=>stratagemAreaContains(commandDesign,targetId,u)),side);
+    candidates=plan.map(r=>r.u);
+  }else if(choosePoint)candidates=stratagemAreaUnits(b,commandDesign,side);
   else if(area)candidates=stratagemAreaTargets(b,commandDesign,targetId,side);
   else if(commandDesign)candidates=activeUnits(b,commandDesign.side===1?other:side).filter(u=>!hasStatus(b,u,'stasis')&&(commandDesign.side!==1||isTargetable(b,u)));
   const targets=candidates.filter(u=>stratagemHasEffect(b,commandDesign,u,profile)&&!(commandDesign.side===1&&bondBlocksEffect(b,u,profile)));
@@ -570,7 +566,7 @@ function prepareBattleCommand(b, command, targetId, side, selecting) {
   if(effect==='blockade'&&!b.sides[other].units.some(u=>u.status==='reserve'&&u.hp>0))return '敌军没有待命预备队';
   if(effect==='heal'&&!activeUnits(b,side).some(u=>battleWounded(u)>0))return '在场部队暂无可救治的本场伤兵';
   if(effect==='firestorm'&&(!activeUnits(b,side).length||!activeUnits(b,other).length))return '当前没有合法的火攻目标';
-  return {resource,other,effect,profile,area,targets,targetId};
+  return {resource,other,effect,profile,area,targets,targetId,plan};
 }
 export function commandUnavailableReason(b,command,side=0){
   const prepared=prepareBattleCommand(b,command,null,side,true);
@@ -584,7 +580,12 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
   resource.commandReady ||= {};
   if (STRATAGEMS[command]) {
     const strategy = STRATAGEMS[command],provider=b.sides[side].units.find(u=>u.id===profile.id);
-    if(strategy.combination){
+    if(personalOrder(effect)){
+      applyOrder(b,profile,strategy,prepared.plan,(u,text)=>{
+        if(u!==provider)recordContribution(provider,u.side===side?'support':'control',1);
+        combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text,ongoing:true,militaryOrder:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});
+      });
+    }else if(strategy.combination){
       applyCombination(b,command,strategy,profile,targets,provider,targetId);
       for(const u of targets){if(u!==provider)recordContribution(provider,'support',1);combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text:strategy.name,ongoing:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});}
     }
@@ -679,7 +680,7 @@ function attackingGate(b,enemy,gate){
 }
 function siegeApproach(b,u,target){
   const gate=gateTarget(b,u),army=b.sides[u.side];
-  if(!gate||battleIntent(b,u.side)!=='siege'||u.disengage||army.focusUntil>b.tick)return null;
+  if(!gate||!deployedAtGate(b,u)||u.disengage||army.focusUntil>b.tick)return null;
   const stats=unitAttributes(u,b);
   if(tauntTarget(b,u,stats.range)||interceptorsAt(b,u,u,true).length||formationPeer(b,u,'guard'))return null;
   const previous=u.passiveState?.targetId;
@@ -689,6 +690,21 @@ function siegeApproach(b,u,target){
   }
   const route=gateApproach(b,u,gate);
   return route?.length&&stats.move<=0?null:route;
+}
+function siegeOrder(b,u){
+  if(!u.equipment?.siege)return {};
+  const initial=pickTarget(b,u);
+  const approach=b.siege?siegeApproach(b,u,initial):null;
+  const target=approach?b.siege.gate:initial;
+  // A route with no steps means we are already on an assembly hex.
+  if(approach?.length||!canAssemble(b,u,target))return {approach,target};
+  const side=b.sides[u.side];
+  if(formationPeer(b,u,'guard')||interceptorsAt(b,u,u,true).length||tauntTarget(b,u,attackRange(b,u))
+    ||side.focusUntil>b.tick&&side.focus!==target.id)return {approach,target};
+  return {approach,target,assemblyTarget:target};
+}
+export function battleReadyTactic(b,u,order=siegeOrder(b,u)){
+  return readyTactic(b,u,attackRange(b,u),order.assemblyTarget);
 }
 function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
   const side = b.sides[unit.side];
@@ -747,14 +763,14 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
   const current=pool.find(t=>t.id===currentId&&inReach(t));
   const screen=formationPeer(b,unit,'screen'),shared=screen&&pool.find(t=>t.id===screen.passiveState?.targetId&&inReach(t));
   const nearby=pool.filter(inReach);
-  const threats=gate?.side===unit.side&&battleIntent(b,unit.side)==='hold'&&!current&&!forced
+  const threats=gate?.side===unit.side&&deployedAtGate(b,unit)&&!current&&!forced
     ?nearby.filter(t=>attackingGate(b,t,gate)):null;
   let candidates;
   if(forced)candidates=[forced];
   else if(current)candidates=[current];
   // Only uncommitted units use siege roles. Gate durability and the clock
   // decide the outcome, never whether an ongoing engagement is abandoned.
-  else if(gate&&nearby.includes(gate)&&combatFamily(unit)==='siege'&&battleIntent(b,unit.side)==='siege')candidates=[gate];
+  else if(gate&&nearby.includes(gate)&&combatFamily(unit)==='siege'&&deployedAtGate(b,unit))candidates=[gate];
   else if(threats?.length)candidates=threats;
   else if(!focused&&finishers.length)candidates=finishers;
   else if(shared)candidates=[shared];
@@ -797,12 +813,11 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
         if(value>0&&unit.equipment?.siege)s-=TARGETING.siegeEquipment;
       }
       if(structureBattle&&unit.passiveState?.targetId===target.id&&(target.type!=='building'||buildingValue(target)>0))s-=TARGETING.continuity;
-      if(target.id==='siege-gate')s += battleIntent(b,unit.side)==='siege'?-24:24;
+      if(target===gate)s += unit.equipment?.siege&&deployedAtGate(b,unit)?-24:24;
       if (counters(combatType(unit),combatType(target))) s -= 5;
       if (side.focus === target.id && side.focusUntil > b.tick) s -= 22;
       if (combatFamily(unit) === 'cavalry' && isRear(target)) s -= 5;
-      if (battleIntent(b,unit.side) === 'hold') s += Math.abs(target.x - (unit.side === 0 ? 2 : 11)) * 2;
-      if (b.siege?.gate.side === unit.side) s += distance(target,b.siege.gate)*4;
+      if(gate?.side===unit.side&&deployedAtGate(b,unit))s+=distance(target,gate)*4;
       return s;
     };
     if(!structureBattle){
@@ -816,7 +831,7 @@ function findMoveRoute(b,unit,target,retreat=false,supportRange=null,ignoredBuil
  return planBattleRoute(b,unit,target,{retreat,supportRange,ignoredBuildings,returning,range:attackRange(b,unit)});
 }
 function moved(b,u,from,target=null){
- syncCombatForm(b,u,target);
+ maintainCombatForm(b,u,target);
  recordMovement(b,u,from);
 }
 function moveUnit(b, unit, target, retreat = false, supportRange = null, returning = false) {
@@ -868,7 +883,7 @@ function combatEffect(b, attacker, target, skill, damage, phase = 'impact', defi
       if(extra.resolution?.success&&!['seal','taunt'].includes(extra.resolution.effect))recordContribution(attacker,'control',1);
     }
   }
-  b.effects.push({ from: attacker.id, to: target.id, damage, skill, phase, visual: definition?.visual || skillVisual(attacker), troop: combatType(attacker), side: attacker.side, name: attacker.name, label: definition?.name || attacker.skill, fromX: attacker.x, fromY: attacker.y, x: target.x, y: target.y, ...extra });
+  b.effects.push({ from: attacker.id, to: target.id, damage, skill, phase, visual: definition?.visual || skillVisual(attacker), troop: combatType(attacker), side: attacker.side, name: attacker.name, label: definition?.name || attacker.skill,...(definition?.upgrade?{baseName:definition.baseName,upgrade:definition.upgrade}:{}), fromX: attacker.x, fromY: attacker.y, x: target.x, y: target.y, ...extra });
 }
 function counters(a,c) { return !!TROOPS[a]&&!!TROOPS[c]&&TROOPS[a].beats===TROOPS[c].family; }
 function settleAttackInterval(b,attacker,interval,earnIntent){
@@ -1092,13 +1107,22 @@ function applyControl(b,u,steps,key='confuse',source={}) {
   setStatus(b,u,key,steps,source);setStatus(b,u,'resolve',steps+3,{...source,sourceNote:'受控保护'});
 }
 function spendTactic(b,u,s){
- u.participated=true;u.skillCasts=(u.skillCasts||0)+1;u.tacticCasts[s.id]=(u.tacticCasts[s.id]||0)+1;
+ u.participated=true;u.skillCasts=(u.skillCasts||0)+1;
+ if(s!==ASSEMBLY)u.tacticCasts[s.id]=(u.tacticCasts[s.id]||0)+1;
  const before=u.intent;u.intent=Math.max(0,u.intent-s.intentCost);u.tacticRecoveryUntil=b.tick+TACTIC_RECOVERY_STEPS;
  return {before,cost:s.intentCost,after:u.intent};
 }
 const isMovementTactic=s=>['rush','terror','navalRam'].includes(s.effect);
 function finishTacticInner(b,u,s,target,impact=null) {
   if(u.withdrawing||u.disengage||b.sides[u.side].retreat||u.status!=='active'||u.hp<=0)return false;
+  if(s===ASSEMBLY){
+    if(!canAssemble(b,u,target))return false;
+    syncCombatForm(b,u,target);
+    const intentPayment=spendTactic(b,u,s);
+    u.action=s.name+TROOPS[u.formType].name;
+    combatEffect(b,u,u,true,0,'impact',s,{text:u.action,intentPayment});
+    return true;
+  }
   breakStealth(b,u,'施放战法');
   if(!impact&&isMovementTactic(s)){
     const path=routeTo(b,u,target,s.effect==='navalRam'?2:3);
@@ -1110,7 +1134,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     }
   }
   if(s.geometry&&!impact){
-    const aim=createTacticAim(b,u,s,target,s.geometry.reach??((s.range??attackRange(b,u))+(s.effect==='bombard'&&hasStatus(b,u,'emplaced')?1:0)));
+    const aim=createTacticAim(b,u,s,target,tacticAimRange(b,u,s,attackRange(b,u)));
     if(!aim.cells.some(p=>p.x===target.x&&p.y===target.y))return false;
     u.tacticAim=aim;const intentPayment=spendTactic(b,u,s);
     combatEffect(b,u,target,true,0,'cast',s,{text:'蓄势',intentPayment,tacticGeometry:{kind:s.geometry.kind,cells:aim.cells}});
@@ -1193,7 +1217,52 @@ function finishTacticInner(b,u,s,target,impact=null) {
   };
   const start={x:u.x,y:u.y};
   const controlSteps=4;
-  if(s.attackOrb){
+  const eligible=t=>!battleInvincible(b,t)&&!bondBlocksEffect(b,t,u)&&!commandBlocksDamage(b,t,{skill:true,intellectual:s.category==='intellect'});
+  if(MOVES[s.id]){
+    const shield=(t,fraction)=>{
+      if(!t||t.hp<=0)return;
+      const prior=shieldAmount(b,t);
+      status(t,'shield',6,{amount:Math.round(t.initial*fraction)});
+      const added=shieldAmount(b,t)-prior;
+      signal(t,added>0?'护盾 +'+added:'护盾未增加',{shieldGranted:Math.max(0,added)});
+    };
+    const give=(t,amount)=>{
+      const prior=t.intent;gainIntent(t,amount,u);
+      const added=t.intent-prior;
+      signal(t,'战意 +'+added,{intentRestored:added,intentOverflow:amount-added});return added;
+    };
+    resolveBranch(b,u,s,target,impact,{
+      hit,status,signal,control,boosted,power,shield,give,eligible,
+      shave(t,amount){
+        if(!eligible(t)||t.isDecoy)return;
+        const removed=Math.min(shieldAmount(b,t),Math.round(amount));
+        if(removed){absorbBattleShield(b,t,removed);signal(t,'削盾 −'+removed,{shieldRemoved:removed});}
+      },
+      drain(t,amount){
+        if(hasStatus(b,t,'magicImmune'))return;
+        const removed=Math.min(amount,t.intent);t.intent-=removed;
+        if(removed)signal(t,'战意 −'+removed,{intentDrained:removed});
+      },
+      advance(t){
+        if(!hasStatus(b,t,'rapidAdvance')||t.statuses.rapidAdvance.until<b.tick+4)
+          setStatus(b,t,'rapidAdvance',3,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,sourceTactic:s.id,castTick:b.tick});
+      },
+      heal(t){
+        const amount=Math.min(Math.floor(battleWounded(t)*.2),Math.floor(t.initial*.05),t.maxHp-t.hp);
+        if(amount>0)healWounded(b,t,amount,false,u,s.name);
+      },
+      gate(scale){damageGate(b,u,scale*(1+bonus/100),definitionFor(target));},
+      push(t,p){
+        if(['root','phalanx','resolve'].some(k=>hasStatus(b,t,k))||!attempt(t,'knockback'))return;
+        const from={x:t.x,y:t.y};Object.assign(t,p);moved(b,t,from);syncCombatForm(b,t);
+        signal(t,'击退',{fromX:from.x,fromY:from.y});
+      }
+    });
+    if(impact?.movement){
+      const contact=b.effects.slice(effectStart).find(e=>e.from===u.id&&e.to===target.id);
+      if(contact)Object.assign(contact,{fromX:impact.origin.x,fromY:impact.origin.y});
+    }
+  }else if(s.attackOrb){
     setStatus(b,u,'attackOrb',Math.max(0,(b.maxTicks||240)-b.tick),{skillId:s.id,charges:ATTACK_ORBS[s.id].charges,potency:factor,sourceId:u.id,sourceName:u.name,sourceSkillName:s.name});
     combatEffect(b,u,u,true,0,'impact',s,{enchantment:true,text:s.name+' · 装填 '+ATTACK_ORBS[s.id].charges+' 次'});
    }else switch(s.effect) {
@@ -1205,7 +1274,6 @@ function finishTacticInner(b,u,s,target,impact=null) {
       break;
     }
     case 'remedy':remedy(b,target,s.remedy);if(s.mode==='support'&&s.shield)status(target,'shield',s.steps,{amount:boosted(target.maxHp*s.shield,target,'shield')});signal(target);break;
-    case 'cleave':(impact?.targets||tacticShapeTargets(b,u,s,target,activeUnits(b,1-u.side).filter(t=>isTargetable(b,t)),1)).forEach((t,i)=>{if(u.hp>0)hit(t,s.scale,i===0);});break;
     case 'bulwark':status(u,'bulwark',10);signal();break;
     case 'riposte':status(u,'riposte',8,{lastTick:0});signal();break;
     case 'blight':hit(target,.7);if(target.hp>0)status(target,'plague',s.steps,{sourceId:u.id,amount:Math.round(power*.025)});break;
@@ -1223,9 +1291,9 @@ function finishTacticInner(b,u,s,target,impact=null) {
     case 'camp':for(const a of expandedSupportTargets(b,u,s)){status(a,'camp',8);signal(a);}break;
     case 'regrowth':status(target,'regrowth',6,{amount:boosted(target.maxHp*(.015+power/50000),target,'healing',false),sourceId:u.id});signal(target);break;
     case 'purify':remedy(b,target,'rally');heal(target,.05);signal(target);break;
-    case 'bombard':case 'tremor':case 'broadside':case 'undertow':{
+    case 'tremor':case 'undertow':{
       const targets=impact?.targets||areaTacticTargets(b,u,s,target,s.range+(s.effect==='bombard'&&hasStatus(b,u,'emplaced')?1:0)).filter(t=>distance(u,t)>=(s.minRange||0));
-      targets.forEach((t,i)=>{if(u.hp<=0)return;hit(t,s.effect==='bombard'?(i?.65:1.45):s.effect==='tremor'?.75:s.effect==='broadside'?1.05:.65,i===0);if(t.hp>0&&s.effect==='tremor')status(t,'attackSlow',6);if(t.hp>0&&s.effect==='undertow'){status(t,'slow',6);status(t,'despair',10);}});break;
+      targets.forEach((t,i)=>{if(u.hp<=0)return;hit(t,s.effect==='tremor'?.75:.65,i===0);if(t.hp>0&&s.effect==='tremor')status(t,'attackSlow',6);if(t.hp>0&&s.effect==='undertow'){status(t,'slow',6);status(t,'despair',10);}});break;
     }
     case 'displace':{
       hit(target,s.scale);if(target.hp<=0||hasStatus(b,target,'root')||hasStatus(b,target,'phalanx')||hasStatus(b,target,'resolve')||!attempt(target,'knockback'))break;
@@ -1239,11 +1307,9 @@ function finishTacticInner(b,u,s,target,impact=null) {
       }
       if(target.x!==from.x||target.y!==from.y){moved(b,target,from);combatEffect(b,u,target,true,0,'impact',s,{fromX:from.x,fromY:from.y,text:'击退'});}break;
     }
-    case 'ram':if(target.type==='gate')damageGate(b,u,3*(1+bonus/100),definitionFor(target));else hit(target,1.1);break;
     case 'emplace':status(u,'emplaced',10);signal();break;
     case 'plague':hit(target,.6);if(target.hp>0){status(target,'plague',10,{sourceId:u.id,amount:boosted(power*(12/280+.08)*100/(100+unitAttributes(target,b).discipline),null,null,false)});}break;
     case 'nexus':status(target,'nexus',8);signal(target);break;
-    case 'navalRam':{if(!impact?.movement)return false;hit(target,1.7);break;}
     case 'anchor':status(u,'anchored',8);signal();break;
     case 'boarding':heal(target,.1);gainIntent(target,boosted(20,target,'intent'),u);signal(target);break;
     case 'famous': {
@@ -1305,11 +1371,6 @@ function finishTacticInner(b,u,s,target,impact=null) {
       break;
     }
     case 'confuse':if(s.id==='doubt'){hit(target,1.6);status(u,'strategyAttack',10);}if(target.hp>0)control(target,controlSteps,'confuse');break;
-    case 'wildfire': {
-      const targets=impact?.targets||areaTacticTargets(b,u,s,target,s.range),scale=hasStatus(b,target,'burn')?1.25:.85;
-      targets.forEach((t,i)=>{hit(t,scale,i===0);if(t.hp>0)status(t,'burn',6,{sourceId:u.id,amount:boosted(power*(6/280+.04)*100/(100+unitAttributes(t,b).discipline),null,null,false)});});status(u,'burningAttack',12,{powerStat:'strategyPower',rate:6/280+.04});break;
-    }
-    case 'rally':for(const a of basicSupportTargets(b,u,s)){const amount=boosted(24+Math.round(power*.02),a,'intent',false),before=a.intent;gainIntent(a,amount,u);signal(a,`战意 +${a.intent-before}`,{intentRestored:a.intent-before});}break;
     case 'taunt':if(status(target,'taunt',4,{sourceId:u.id}))signal(target,'挑衅 · 引战');break;
     case 'cleanse':remedy(b,target,'calm');status(target,'resolve',3);status(target,'shield',8,{amount:boosted(target.maxHp*(.08+power/8000),target,'shield',false)});signal(target,'解围 · 护盾');break;
     case 'screen':for(const a of basicSupportTargets(b,u,s)){heal(a,.08+power/10000,false);status(a,'shield',6,{amount:boosted(a.maxHp*.04,a,'shield')});signal(a,'救护 · 护盾');}break;
@@ -1323,7 +1384,6 @@ function finishTacticInner(b,u,s,target,impact=null) {
     case 'relay':for(const a of basicSupportTargets(b,u,s)){heal(a,.07+power/10000,false);for(const id of Object.keys(a.skillReady))a.skillReady[id]=Math.max(b.tick,a.skillReady[id]-boosted(2,a,'cooldown'));status(a,'haste',4);signal(a,'策应 · 冷却缩短');}break;
     case 'ambush':hit(target,.6);if(target.hp>0){status(target,'slow',6);status(target,'weaken',6);}break;
     case 'seal':if(status(target,'seal',5))signal(target,'封技');break;
-    case 'phalanx':status(u,'phalanx',8);signal(u,'方阵 · 减伤');break;
     case 'gallop':{
       status(u,'ward',6,{percent:25});
       status(u,'phase',4);
@@ -1332,10 +1392,6 @@ function finishTacticInner(b,u,s,target,impact=null) {
       signal(u,'奔袭 · 无视拦截');break;
     }
     case 'valor':status(u,'valor',8);status(u,'armorBreak',8,{potency:1});signal(u,`攻击 +${integerText(25*factor)}% · 防御 −20%`);break;
-    case 'scatter': {
-      const targets=impact?.targets||areaTacticTargets(b,u,s,target,attackRange(b,u));
-      targets.forEach((t,i)=>hit(t,.85,i===0));break;
-    }
     case 'thrust': {
       const targets=impact?.targets||tacticShapeTargets(b,u,s,target,activeUnits(b,1-u.side).filter(t=>isTargetable(b,t)),s.geometry.reach);
       targets.forEach((t,i)=>hit(t,i?1.1:1.3,i===0));break;
@@ -1347,7 +1403,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
       Object.assign(u,cell);moved(b,u,start);hit(target,1.3);
       combatEffect(b,u,u,true,0,'impact',s,{fromX:start.x,fromY:start.y,text:'退射',visual:'charge'});break;
     }
-    case 'rush':case 'terror': {
+    case 'terror': {
       const route=impact?.movement?impact.path:[];if(!impact?.movement&&distance(u,target)>attackRange(b,u))return false;
       const breakthrough=flankStrike(u,s,target);
       let scale=s.effect==='terror'?2.7:isRear(target)?2.2:1.6;
@@ -1388,10 +1444,11 @@ function finishTacticInner(b,u,s,target,impact=null) {
     default:return false;
   }
   if(s.meleeSustain&&sustainDamage>0&&u.hp>0&&u.status==='active'){
-    const sustain=s.meleeSustain,cap=Math.floor(u.maxHp*sustain.cap);
+    const surrounded=s.upgrade&&u.hp<u.initial*.7&&impact?.targets.filter(t=>!t.isDecoy&&eligible(t)).length>=2;
+    const sustain=s.upgrade?{...s.meleeSustain,heal:.4,...(surrounded?{shield:.4}:{})}:s.meleeSustain,cap=Math.floor(u.maxHp*sustain.cap);
     const healing=Math.min(battleWounded(u),u.maxHp-u.hp,Math.floor(Math.min(cap,sustainDamage*sustain.heal)*(hasStatus(b,u,'plague')?1-statusFraction(u,'plague',.5):1)));
     if(healing>0){u.hp+=healing;u.healed=(u.healed||0)+healing;combatEffect(b,u,u,true,0,'impact',s,{text:'吸血救治 +'+healing,healing});}
-    const amount=Math.min(cap,Math.floor(sustainDamage*sustain.shield));
+    const amount=Math.min(surrounded?Math.floor(u.initial*.12):cap,Math.floor(sustainDamage*sustain.shield));
     if(amount>0){setStatus(b,u,'shield',sustain.steps,{amount,source:u.id+':'+s.id,label:u.name+' · '+s.name});signal(u,'浴血护盾 +'+amount);}
   }
   if(!impact)traitEvent(b,u,'cast',{target});
@@ -1430,7 +1487,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
 function resolveTacticAims(b,sequence){
  for(const side of sequence)for(const u of b.sides[side].units){
   const aim=u.tacticAim;if(!aim)continue;
-  const s=TACTICS_BOOK[aim.skillId],interrupted=u.hp<=0||u.status!=='active'||u.withdrawing||u.disengage||b.sides[side].retreat||u.x!==aim.origin.x||u.y!==aim.origin.y||['stun','confuse','seal','stasis'].some(key=>hasStatus(b,u,key));
+  const s=personalTactic(u,aim.skillId),interrupted=u.hp<=0||u.status!=='active'||u.withdrawing||u.disengage||b.sides[side].retreat||u.x!==aim.origin.x||u.y!==aim.origin.y||['stun','confuse','stasis'].some(key=>hasStatus(b,u,key));
   if(!interrupted&&aim.resolveAt>b.tick)continue;
   u.tacticAim=null;
   const targets=interrupted?[]:tacticAimTargets(b,u,aim,s);
@@ -1445,7 +1502,7 @@ function resolveTacticAims(b,sequence){
 }
 function validMovementAim(b,u){
  const a=u.movementAim;if(a==null)return true;
- const s=TACTICS_BOOK[a.skillId];
+ const s=personalTactic(u,a.skillId);
  if(!s||!isMovementTactic(s)||!allLearnedTacticIds(u).includes(a.skillId)||!(u.tacticCasts?.[a.skillId]>0))return false;
  if(Object.keys(a).sort().join(',')!=='index,origin,path,payment,point,skillId,startedAt,targetId'||!Number.isInteger(a.startedAt)||a.startedAt<0||a.startedAt>b.tick)return false;
  if(!a.origin||!a.point||!insideHexGrid(a.origin.x,a.origin.y)||!insideHexGrid(a.point.x,a.point.y)||!Array.isArray(a.path)||!a.path.length||a.path.length>(s.effect==='navalRam'?2:3)||!Number.isInteger(a.index)||a.index<0||a.index>=a.path.length)return false;
@@ -1457,15 +1514,15 @@ function validMovementAim(b,u){
 function interruptMovement(b,u,text='突进中断'){
  const a=u.movementAim;if(!a)return;u.movementAim=null;
  const target=b.sides[1-u.side].units.find(t=>t.id===a.targetId)||u;
- combatEffect(b,u,target,true,0,'impact',TACTICS_BOOK[a.skillId],{missed:true,text});u.action=text;
+ combatEffect(b,u,target,true,0,'impact',personalTactic(u,a.skillId),{missed:true,text});u.action=text;
 }
 function movementInterrupted(b,u){
  const a=u.movementAim;if(!a)return false;
  const expected=a.index?a.path[a.index-1]:a.origin;
- return u.hp<=0||u.status!=='active'||u.withdrawing||u.disengage||b.sides[u.side].retreat||u.x!==expected.x||u.y!==expected.y||['stun','confuse','seal','stasis','root'].some(k=>hasStatus(b,u,k));
+ return u.hp<=0||u.status!=='active'||u.withdrawing||u.disengage||b.sides[u.side].retreat||u.x!==expected.x||u.y!==expected.y||['stun','confuse','stasis','root'].some(k=>hasStatus(b,u,k));
 }
 function advanceMovementAim(b,u){
- const a=u.movementAim,s=TACTICS_BOOK[a.skillId],target=b.sides[1-u.side].units.find(t=>t.id===a.targetId);
+ const a=u.movementAim,s=personalTactic(u,a.skillId),target=b.sides[1-u.side].units.find(t=>t.id===a.targetId);
  if(movementInterrupted(b,u)){interruptMovement(b,u);return;}
  const contact=()=>target&&target.hp>0&&target.status==='active'&&isTargetable(b,target)&&distance(u,target)<=attackRange(b,u)&&canStrikeFrom(b,u,target)&&[a.point,...a.path.slice(a.index)].some(p=>p.x===target.x&&p.y===target.y);
  if(contact()){u.movementAim=null;finishTactic(b,u,s,target,{movement:true,origin:a.origin,path:a.path.slice(0,a.index)});return;}
@@ -1620,25 +1677,24 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
       const meaningful=target&&(target.type!=='building'||facilityTargetValue(b,target)>0||pickTarget(b,unit)?.id===target.id);
       if(meaningful&&findMoveRoute(b,unit,target).route!==null){moveUnit(b,unit,target);continue;}unit.disengage=null;
     }
-    if(unit.tacticAim){unit.action=TACTICS_BOOK[unit.tacticAim.skillId].name+' · 蓄势';continue;}
+    if(unit.tacticAim){unit.action=personalTactic(unit,unit.tacticAim.skillId).name+' · 蓄势';continue;}
     if(unit.movementAim){advanceMovementAim(b,unit);continue;}
-    const initialTarget=pickTarget(b,unit);
-    const approach=unit.equipment?.siege&&b.siege?siegeApproach(b,unit,initialTarget):null;
-    if(syncCombatForm(b,unit,approach?b.siege.gate:initialTarget)){unit.action='展开兵器';continue;}
+    const order=siegeOrder(b,unit),{approach}=order;
+    if(maintainCombatForm(b,unit,order.target)){unit.action='组装'+TROOPS[unit.formType].name;continue;}
     if(ambushContact(b,unit))continue;
-    const ready = readyTactic(b,unit,attackRange(b,unit));
+    const ready = battleReadyTactic(b,unit,order);
     if (ready) {
       const {skill:s,target}=ready;
       if(ready.approach){moveUnit(b,unit,target,false,ready.range);continue;}
       if(!finishTactic(b,unit,s,target))continue;
       if(b.result)return finishBattleStep(b);
-      unit.skillReady[s.id]=b.tick+s.cooldown;
+      if(s!==ASSEMBLY)unit.skillReady[s.id]=b.tick+s.cooldown;
       continue;
     }
     const repairBuilding=unitTactics(unit).some(s=>s.effect==='repair')&&repairTarget(b,unit,Infinity);
     if(repairBuilding&&unit.intent>=TACTICS_BOOK.camp.threshold&&(unit.skillReady.camp||0)<=b.tick&&distance(unit,repairBuilding)>2&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=1&&isTargetable(b,e))){moveUnit(b,unit,repairBuilding,false,2);continue;}
     const breachGate=gateTarget(b,unit);
-    if(breachGate&&combatFamily(unit)==='siege'&&unitTactics(unit).some(s=>s.id==='ram'&&tacticUsesLeft(unit,s)>0)&&unit.intent>=TACTICS_BOOK.ram.threshold&&(unit.skillReady.ram||0)<=b.tick&&!tauntTarget(b,unit,attackRange(b,unit))&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=2&&isTargetable(b,e))&&distance(unit,breachGate)>2){moveUnit(b,unit,breachGate,false,2);continue;}
+    if(breachGate&&deployedAtGate(b,unit)&&combatFamily(unit)==='siege'&&unitTactics(unit).some(s=>s.id==='ram'&&tacticUsesLeft(unit,s)>0)&&unit.intent>=TACTICS_BOOK.ram.threshold&&(unit.skillReady.ram||0)<=b.tick&&!tauntTarget(b,unit,attackRange(b,unit))&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=2&&isTargetable(b,e))&&distance(unit,breachGate)>2){moveUnit(b,unit,breachGate,false,2);continue;}
     const guard=!tauntTarget(b,unit,attackRange(b,unit))&&!interceptorsAt(b,unit).length&&formationGuardOrder(b,unit);
     if(guard){
       if(guard.target&&distance(unit,guard.target)<=attackRange(b,unit)&&canStrikeFrom(b,unit,guard.target)){
@@ -1775,7 +1831,7 @@ function checkCampaign(state) {
 // A miss records the attempted action and location. Hit payloads belong to other effects.
 const missedEffectFields = new Set([
   'from','to','side','name','troop','label','visual','fromX','fromY','x','y',
-  'skill','phase','damage','missed','text','journaled','tacticGeometry','bondSpread','ongoing'
+  'skill','phase','damage','baseName','upgrade','missed','text','journaled','tacticGeometry','bondSpread','ongoing'
 ]);
 function validMissedEffect(battle, event) {
   if (event.missed !== true || event.phase !== 'impact' || event.damage !== 0 || ![0,1].includes(event.side)) return false;
@@ -1792,7 +1848,8 @@ function validMissedEffect(battle, event) {
   // Existing saves identify the tactic by name and visual. Cast counts have
   // already been checked against the officer's learned tactics across forms.
   return Object.entries(source.tacticCasts).some(([id, count]) => {
-    const tactic = TACTICS_BOOK[id];
+    const tactic = personalTactic(source,id);
+    if (tactic?.upgrade!==event.upgrade||tactic?.baseName!==event.baseName)return false;
     if (!count || tactic.name !== event.label || tactic.visual !== event.visual) return false;
     if (area) return tactic.geometry?.kind === area.kind && ['落空','蓄势中断'].includes(event.text);
     return isMovementTactic(tactic) && ['突进中断','突进落空'].includes(event.text);
@@ -1930,7 +1987,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
         for(const key of Object.keys(expected))require(JSON.stringify(p[key])===JSON.stringify(expected[key]),'军略强度数据无效');
         require(p.until===p.castTick+p.duration+1&&(STRATAGEMS[p.key].side===0?p.sourceSide:1-p.sourceSide)===index,'军略持续时间无效');
       }
-      require(side&&((side.battleIntent===undefined&&!b.deploymentLocked)||Object.hasOwn(BATTLE_INTENTS,side.battleIntent)),'战斗意图无效');
+      require(side,'参战方无效');
       if(strategic)require(b.strategicRetreat===true&&(side.retreatDestination===null||!!mapNode(value,side.retreatDestination)),'撤离据点无效');
       require(side && faction(side.faction) && tactic(side.tactic) && typeof side.retreat === 'boolean' && number(side.focusUntil) && number(side.inspireUntil) && (side.focus === null || text(side.focus)) && Array.isArray(side.units) && side.units.length <= (strategic||scenario ? Object.keys(OFFICER_BY_ID).length : 30));
       require(isDeploying(b) || validFrontline(b,b.sides.indexOf(side)), '战场超出容量');
@@ -1972,7 +2029,12 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
         require(u.formType===null||allowedFormTypes(u).includes(u.formType)&&TROOPS[u.formType]?.category==='equipment','作战形态无效');require(number(u.formReadyTick),'形态准备时间无效');
         for(const id of skills){const s=TACTICS_BOOK[id];
           const commandRestored=tacticSlotTotal(u,'tacticCommandRestored',s),restored=tacticSlotTotal(u,'tacticRestored',s),bonus=tacticSlotTotal(u,'tacticUseBonus',s),casts=tacticSlotTotal(u,'tacticCasts',s);
-          require(Number.isInteger(commandRestored)&&Number.isInteger(restored)&&Number.isInteger(bonus)&&Number.isInteger(casts)&&bonus<=1&&restored+commandRestored<=casts&&casts<=tacticUseLimit(u,s)+restored+commandRestored&&(!restored&&!bonus||canRestoreTactic(s)),'战法次数数据无效');
+          // A two-use slot can become a one-use action on changing form. Only a
+          // move actually cast in that slot can justify its higher limit.
+          const castLimits=skills.filter(key=>u.tacticCasts[key]&&tacticSlot(TACTICS_BOOK[key])===tacticSlot(s))
+            .map(key=>tacticUseLimit(u,TACTICS_BOOK[key]));
+          const capacity=Math.max(tacticUseLimit(u,s),...castLimits);
+          require(Number.isInteger(commandRestored)&&Number.isInteger(restored)&&Number.isInteger(bonus)&&Number.isInteger(casts)&&bonus<=1&&restored+commandRestored<=casts&&casts<=capacity+restored+commandRestored&&(!restored&&!bonus||canRestoreTactic(s)),'战法次数数据无效');
         }
         if(u.entryStatusesApplied!==undefined)require(typeof u.entryStatusesApplied==='boolean','首次入场标记无效');
         if(u.preparedDecoy!==undefined){const p=u.preparedDecoy;require(p&&Number.isFinite(p.threshold)&&p.threshold>0&&p.threshold<=1&&typeof p.used==='boolean'&&p.source&&typeof p.source==='object','预置疑兵无效');}
@@ -1986,7 +2048,10 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
           for(const field of ['sourceName','sourceSkillName','sourceNote'])if(status?.[field]!==undefined)require(text(status[field],100),'状态来源无效');
           if(status?.origins!==undefined)require(Array.isArray(status.origins)&&status.origins.length<=512&&status.origins.every(o=>o&&text(o.sourceSkillName,100)&&(o.sourceName===undefined||text(o.sourceName,100))),'叠层状态来源无效');
           require(Object.hasOwn(STATUS_DEFINITIONS,key) && status && number(status.until),'状态数据无效');
-          if(status.sourceCommand&&STRATAGEMS[status.sourceCommand]?.combination){
+          if(personalOrder(status.sourceCommand)){
+            const design=STRATAGEMS[status.sourceCommand],provider=commandProvidersAt(side,status.castTick).find(c=>c.id===status.sourceId&&commanderStratagems(c).includes(status.sourceCommand));
+            require(validOrderStatus(b,key,status,provider&&stratagemProfile(status.sourceCommand,provider),design),'军略来源或持续时间无效');
+          }else if(status.sourceCommand&&STRATAGEMS[status.sourceCommand]?.combination){
             const design=STRATAGEMS[status.sourceCommand],provider=commandProvidersAt(side,status.castTick).find(c=>c.id===status.sourceId&&commanderStratagems(c).includes(status.sourceCommand)),profile=provider&&stratagemProfile(status.sourceCommand,provider);
             require(validCombinationStatus(b,u,key,status,design,profile),'组合军略状态来源、幅度或时长无效');
           }else if(key==='magicImmune'&&status.sourceTactic){
@@ -2003,7 +2068,13 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
           if(key==='invincible'&&!status.sourceCommand)
             require(status.sourceSkillName==='桃园'?validPeachStatus(b,u,key,status):validEscortStatus(b,u,key,status),'无敌来源或时长无效');
           if(key==='rapidAdvance'&&!status.sourceCommand&&!status.sourceTreasure)
-            require(validSwiftStatus(b,u,status),'疾驰突进来源、档位或时长无效');
+            {
+              const source=side.units.find(v=>v.id===status.sourceId);
+              require(status.sourceTactic?source&&['advanceOrder','breakout'].includes(status.sourceTactic)&&
+                (status.sourceTactic==='breakout')===(source===u)&&source.tacticCasts[status.sourceTactic]>0&&
+                status.sourceSkillName===personalTactic(source,status.sourceTactic).name&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&status.until===status.castTick+4
+                :validSwiftStatus(b,u,status),'突进来源或时长无效');
+            }
           if(key==='heavyAttack')require(validBondEquipmentStatus(b,u,key,status),'重击次数或来源无效');
           if(key==='attackOrb')require(ATTACK_ORBS[status.skillId]&&(status.bondSource?validBondEquipmentStatus(b,u,key,status):skills.includes(status.skillId))&&Number.isInteger(status.charges)&&status.charges>=1&&(status.bondSource||status.charges<=ATTACK_ORBS[status.skillId].charges)&&status.until===(b.maxTicks||240)+1&&text(status.sourceSkillName,100)&&status.sourceId===u.id,'强化普攻次数或来源无效');
           if(status.potency!==undefined)require(Number.isFinite(status.potency)&&status.potency>=POWER_RULES.minFactor*(['valor','camp'].includes(key)?.4:1)&&status.potency<=POWER_RULES.maxFactor,'战法威力快照无效');

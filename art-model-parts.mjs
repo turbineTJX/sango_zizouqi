@@ -1,5 +1,20 @@
 import * as T from './vendor/three/three.module.js';
 
+export function animateModelParts(obj,progress,time,reduced=false,tactic=null){
+ if(!obj.model)return;
+ if(!obj.rig){obj.rig={ram:obj.model.getObjectByName('ram-striker'),arm:obj.model.getObjectByName('siege-arm'),wheels:[]};obj.model.traverse(n=>{if(n.name==='wheel')obj.rig.wheels.push(n);});}
+ const p=Math.max(0,Math.min(1,progress)),windup=Math.min(1,p/.24),release=p>=.52?0:Math.sin(Math.max(0,Math.min(1,(p-.24)/.28))*Math.PI),settle=1-Math.max(0,Math.min(1,(p-.52)/.48));
+ // Strike the gate at contact. The throwing arm, in contrast, reaches
+ // its release angle when the stone leaves the sling.
+ const ease=n=>{const v=Math.max(0,Math.min(1,n));return v*v*(3-2*v);};
+ const force=tactic?.up?1.25:1;
+ const ram=(-.11*windup+.39*ease((p-.24)/.28))*(1-ease((p-.56)/.38));
+ const arm=(-.21*ease(p/.15)+.98*ease((p-.15)/.09))*(1-ease((p-.28)/.65));
+ if(obj.rig.ram)obj.rig.ram.position.x=reduced?0:tactic?.stroke==='ram'?ram*force:-windup*settle*.08+release*.25;
+ if(obj.rig.arm)obj.rig.arm.rotation.z=reduced?0:tactic?.stroke==='stone'?arm*force:-windup*settle*.18+release*.72;
+ for(const wheel of obj.rig.wheels)wheel.rotation.z=reduced?0:time*4;
+}
+
 const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.12});
 const up=new T.Vector3(0,1,0);
 

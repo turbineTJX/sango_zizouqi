@@ -1056,12 +1056,28 @@ const groups={
   await load(s,'真实接敌的自动守备编制演示');await click('campaign-prepare');await click('encounter-next');await click('campaign-defense-auto');await shot('defense-auto','自动编制后返回军议');await click('encounter-next');await click('encounter-confirm');await shot('campaign-battle','普通模式进入真实战场');await click('show-council');await page.locator('.retreat-council>summary').click();await shot('retreat-node','普通模式撤离地点与人数设置','.retreat-council');
   await load(s,'真实接敌的手动守备编制演示');await click('campaign-prepare');await click('campaign-defense-prepare');await shot('defense-manual','围城临编沿用本城部队表单');
  },
+ async siegeDeployment(){
+  const entry=(id,type,siege=null)=>({id,type,troops:4000,level:8,equipment:{siege,ship:null}});
+  const draft={seed:124,terrain:'land',mapId:'plain-open',shieldPercent:0,gateHp:12000,limit:240,battleKind:'siege',
+   ownTeam:[entry('yu','crossbow','siege'),entry('dun','halberd'),entry('chu','spear'),entry('person-342','halberd')],
+   enemyTeam:[entry('shao','archer'),entry('yan','spear'),entry('he','halberd'),entry('gao','crossbow')]};
+  const s=generateBattle(draft);
+  const {deployBattleUnit}=await import('../battle-deployment.mjs');
+  for(const [id,x,y] of [['yu',3,4],['dun',4,1],['chu',4,2],['person-342',4,3]])assert.equal(deployBattleUnit(s.battle,id,x,y,0),null);
+  await load(s,'荀攸携投石车对准城门，三队掩护',true);
+  await page.waitForLoadState('networkidle');
+  await shot('siege-deployment','荀攸携投石车部署在城门正对行');
+  const defense=generateBattle({...draft,battleKind:'defense',ownTeam:draft.enemyTeam,enemyTeam:draft.ownTeam});
+  await load(defense,'同场换到守方查看护门位置',true);
+  await page.setViewportSize({width:844,height:390});
+  await shot('gate-defense','手机横屏布阵的中路护门与侧翼标注');
+ },
  async battle(){
   const d=defaultCustomBattle();d.ownTeam=['cao','jia','liao','dun','yuanxia','chu','yu','person-255'].map(id=>({id,type:'spear',troops:3000,level:5}));d.ownTeamRoles={leader:'cao',advisor:'jia'};
-  const s=generateBattle(d);await load(s,'独立战役八队布阵演示',true);await shot('battlefield','战前战场与双方部队');await click('show-council');await shot('council','军议设置与底部后备席');await page.locator('.council-appointments>summary').click();await shot('battle-appointments','按实际军团任命指挥','.council-appointments');await page.locator('.retreat-council>summary').click();await page.locator('[data-retreat-batch]').fill('600');await page.locator('[data-retreat-all]').check();await shot('retreat-settings','单队和批量自动撤离人数','.retreat-council');await click('retreat-batch-apply');await shot('battle-intent','开战前意图与重置阵型','#battle-intent');
+  const s=generateBattle(d);await load(s,'独立战役八队布阵演示',true);await shot('battlefield','战前战场与双方部队');await click('show-council');await shot('council','军议设置与底部后备席');await page.locator('.council-appointments>summary').click();await shot('battle-appointments','按实际军团任命指挥','.council-appointments');await page.locator('.retreat-council>summary').click();await page.locator('[data-retreat-batch]').fill('600');await page.locator('[data-retreat-all]').check();await shot('retreat-settings','单队和批量自动撤离人数','.retreat-council');await click('retreat-batch-apply');await shot('battle-reset','军议中的重置阵型按钮','[data-action="reset-deployment"]');
   await page.locator('.council-unit').first().click();await click('reserve-entry-select');await shot('reserve-position','为真实后备选择入场位置');await page.keyboard.press('Escape');
   await portraitClick(0);await shot('battle-unit','部队实际属性与战法');await click('deployment-select');await page.locator('[data-deploy-x="0"][data-deploy-y="0"]').click();await shot('deployment-preview','详情点选站位保留预览确认');await click('deployment-cancel');
-  await page.locator('.battle-unit.side-0').first().dragTo(page.locator('[data-deploy-x="0"][data-deploy-y="0"]'));assert.equal(await a('deployment-confirm').count(),0);await shot('deployment-drop','拖动松手立即换位，羁绊栏保持显示');
+  await page.locator('.battle-unit.side-0').first().dragTo(page.locator('[data-deploy-x="2"][data-deploy-y="1"]'));assert.equal(await a('deployment-confirm').count(),0);await shot('deployment-drop','拖动松手立即换位，羁绊栏保持显示');
   await groups.areaOrders();
  },
  async postbattle(){

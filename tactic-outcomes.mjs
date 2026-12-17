@@ -37,7 +37,7 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
       }
       for(const key of Object.keys(old.statuses))if(old.statuses[key].until>b.tick&&!u.statuses[key])changes.push(['shield','illusion'].includes(key)?`${STATUS_DISPLAY[key].name}耗尽`:`解除${STATUS_DISPLAY[key]?.name||key}`);
       const intent=u.intent-old.intent;
-      if(intent)changes.push(`战意 ${intent>0?'+':'−'}${Math.abs(intent)}`);
+      if(intent&&!own.some(e=>e.intentDrained&&intent===-e.intentDrained))changes.push(`战意 ${intent>0?'+':'−'}${Math.abs(intent)}`);
       const reductions=Object.keys(old.ready).map(id=>old.ready[id]-(u.skillReady[id]??old.ready[id])).filter(n=>n>0);
       if(reductions.length)changes.push(`冷却缩短最多 ${Math.max(...reductions)}回合`);
       if(old.x!==u.x||old.y!==u.y)changes.push(`位移至 ${u.x+1},${u.y+1}`);
@@ -50,6 +50,9 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
     }
     const crit=own.find(e=>e.critChance!==undefined);
     if(crit)changes.push(`${crit.critical?'暴击 '+percentText(POWER_RULES.criticalMultiplier):'未暴击'}（暴击率 ${percentText(crit.critChance)}${own.filter(e=>e.critical).length>1?'，多段共用判定':''}）`);
+    if(sum('shieldRemoved'))changes.push('削去护盾 '+sum('shieldRemoved'));
+    if(sum('intentOverflow'))changes.push('战意溢出 '+sum('intentOverflow'));
+    if(sum('intentDrained'))changes.push('扣减战意 '+sum('intentDrained'));
     if(sum('intentDenied'))changes.push(`${own.find(e=>e.intentBlock).intentBlock}：阻止受击战意 +${sum('intentDenied')}`);
     const traitChanges=new Set(traitResults.filter(t=>t.id===u.id).flatMap(t=>t.changes));
     const attributed=changes.filter(text=>!traitChanges.has(text));

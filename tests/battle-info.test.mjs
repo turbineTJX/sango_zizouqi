@@ -1,3 +1,4 @@
+import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';

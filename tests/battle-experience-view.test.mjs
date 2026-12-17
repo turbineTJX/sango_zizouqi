@@ -44,15 +44,15 @@ test('the visible bench separates reserves from settings and marks future arriva
  b.reinforcementCouncil='open';assert.match(battleReserveBenchMarkup(b),/data-reserve-bench/);
 });
 
-test('Red Cliffs reports partial reinforcement deployment and distinguishes the next wave before and after arrival',()=>{
+test('Red Cliffs reports reinforcement waiting and distinguishes the next wave before and after arrival',()=>{
  const s=generateBattle(historicalBattleDraft('chibi')),b=s.battle;
  lockDeployment(b);
  while(b.tick<71)stepBattle(b);
  const label=(side,id)=>reinforcementWaveText(waveSummary(b,side).find(w=>w.armyId===id),b.sides.flatMap(s=>s.units),s.armies);
  const reinforcements=b.sides[1].units.filter(u=>u.armyId==='a4');
  const onField=reinforcements.filter(u=>u.status==='active').length,waiting=reinforcements.filter(u=>u.status==='reserve').length;
- assert.ok(onField>0&&waiting>0);
- assert.equal(label(1,'a4'),onField+'队在场 · '+waiting+'队等候补位');
+ assert.equal(onField,0);assert.equal(waiting,4);
+ assert.equal(label(1,'a4'),waiting+'队等候补位');
  assert.match(label(0,'a3'),/待抵达/);
  assert.equal(battleStrength(b,0).pending,13500);
  stepBattle(b);stepBattle(b);

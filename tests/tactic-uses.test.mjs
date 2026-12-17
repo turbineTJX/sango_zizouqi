@@ -46,7 +46,7 @@ test('current fixed kits consume finite stock without retired refill abilities a
  }
  assert.equal(expanded,0);assert.equal(restored,0);assert.ok(exhausted>0&&ordinary>0);
  assert.ok(copy);assert.deepEqual(copy.battle,b);
- const invalid=structuredClone(state);invalid.battle.sides[0].units[0].tacticUseBonus['unique-person-290']=1;
+ const invalid=structuredClone(state);invalid.battle.sides[0].units[0].tacticUseBonus[invalid.battle.sides[0].units[0].tactics[0]]=2;
  assert.throws(()=>validateSave(invalid),/次数/);
  const fresh=scene();assert.ok(fresh.battle.sides.flatMap(s=>s.units).every(u=>Object.keys(u.tacticCasts).length===0&&Object.keys(u.tacticRestored).length===0));
 });

@@ -50,29 +50,26 @@ test('human and AI appointment selection share scores, local candidates and atom
 test('prebattle AI uses legal placement and the same deployment operation on both sides',()=>{
  for(const side of [0,1]){
   const s=generateBattle({...defaultCustomBattle(),terrain:'river'}),b=s.battle,seed=b.seed,learning=b.sides[side].units.map(u=>[u.id,structuredClone(u.tactics)]);
-  planBattleCouncilAI(b,side);const army=b.sides[side];assert.equal(army.battleIntent,'annihilate');
+  planBattleCouncilAI(b,side);const army=b.sides[side];assert.ok(!Object.hasOwn(army,'battleIntent'));
   const occupied=new Set();for(const u of army.units.filter(u=>u.status==='active')){
    assert.ok(canOccupy(b,u,u.x,u.y));assert.ok(u.x>=(side?9:0)&&u.x<=(side?13:4));assert.ok(!occupied.has(`${u.x},${u.y}`));occupied.add(`${u.x},${u.y}`);
    assert.equal(deployUnit(b,u.id,u.x,u.y,side),null);assert.match(deployUnit(b,u.id,side?4:9,u.y,side),/本方布阵区/);
   }
   assert.equal(b.seed,seed);assert.deepEqual(army.units.map(u=>[u.id,u.tactics]),learning);validateSave(s);
  }
- for(const [kind,side,intent] of [['siege',0,'siege'],['defense',0,'hold'],['siege',1,'hold'],['defense',1,'siege']]){
-  const b=generateBattle({...defaultCustomBattle(),battleKind:kind}).battle;planBattleCouncilAI(b,side);assert.equal(b.sides[side].battleIntent,intent);
- }
 });
 
-test('reinforcement AI keeps positions, action array, intention, retreats, cooldowns and unarrived units',()=>{
+test('reinforcement AI keeps positions, action array, retreats, cooldowns and unarrived units',()=>{
  for(const side of [0,1]){
   const d=defaultCustomBattle();d.reinforcements=[{side,name:'真实援军',tick:5,team:[{id:'person-255',type:'spear',troops:3000,level:5}],roles:{leader:'person-255',advisor:'person-255'}}];
   const s=generateBattle(d),b=s.battle;lockDeployment(b);const own=b.sides[side],fronts=structuredClone(own.units.filter(u=>u.status==='active')),order=own.units.map(u=>u.id),future=own.units.find(u=>u.reinforcementIndex===0);
-  b.commandProgress=700;b.commandReady.shield=44;const intent=own.battleIntent;
+  b.commandProgress=700;b.commandReady.shield=44;
   planBattleCouncilAI(b,side);assert.equal(future.status,'reserve');assert.deepEqual(own.units.filter(u=>u.status==='active'),fronts);
   b.tick=5;future.arrivalConfirmed=true;const active=own.units.find(u=>u.status==='active');defeat(active);
   const survivors=structuredClone(own.units.filter(u=>u.status==='active'));
   planBattleCouncilAI(b,side);assert.ok(own.units.filter(u=>u.status==='active').length<=7);assert.deepEqual(own.units.map(u=>u.id),order);
   for(const u of survivors)assert.deepEqual(own.units.find(v=>v.id===u.id),u);
-  assert.equal(own.battleIntent,intent);assert.equal(b.commandProgress,700);assert.equal(b.commandReady.shield,44);
+  assert.equal(b.commandProgress,700);assert.equal(b.commandReady.shield,44);
  }
 });
 

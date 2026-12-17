@@ -2,7 +2,7 @@ import {customSideEntries,swapCustomBattle} from '../custom-battle.mjs';
 import assert from 'node:assert/strict';
 import {historicalBattleDraft,HISTORICAL_BATTLES} from '../historical-battle-library.mjs';
 import {generateBattle} from '../battle-generator.mjs';
-import {deployUnit,reserveDeploymentUnit,lockDeployment,stepBattle,configureBattleIntent,validateSave,issueCommand,battleStratagems,STRATAGEMS,COMMAND_RESOURCE} from '../engine.mjs';
+import {deployUnit,reserveDeploymentUnit,lockDeployment,stepBattle,validateSave,issueCommand,battleStratagems,STRATAGEMS,COMMAND_RESOURCE} from '../engine.mjs';
 import {frontlineCapacity} from '../army-trait-rules.mjs';
 import {canOccupy,terrainAt} from '../battlefield.mjs';
 import {hexDistance} from '../hex-grid.mjs';
@@ -65,11 +65,11 @@ export const CANDIDATES={
   focused('wuzhang','聚势轮替',['zhu','wei','jiang','yi','liao','dai'],{types:types('wuzhang',{wei:'halberd',jiang:'spear',yi:'archer'}),policy:'sustain'}),
  ],
  hefei:[
-  make('hefei','三将中路',['liao','jin','dian'],{intent:'hold',policy:'sustain'}),
-  focused('hefei','张辽主核',['liao','jin','dian'],{types:types('hefei',{liao:'halberd',dian:'archer'}),intent:'hold',policy:'sustain'}),
-  focused('hefei','三将军阵',['jin','liao','dian'],{types:types('hefei',{liao:'halberd',dian:'archer'}),intent:'hold',policy:'sustain'}),
-  focused('hefei','北岸牵制',['liao','jin','dian'],{types:types('hefei',{dian:'archer'}),formation:'north',intent:'hold',policy:'sustain'}),
-  make('hefei','分散守备',['liao','jin','dian'],{formation:'spread',intent:'hold',policy:'sustain'}),
+  make('hefei','三将中路',['liao','jin','dian'],{policy:'sustain'}),
+  focused('hefei','张辽主核',['liao','jin','dian'],{types:types('hefei',{liao:'halberd',dian:'archer'}),policy:'sustain'}),
+  focused('hefei','三将军阵',['jin','liao','dian'],{types:types('hefei',{liao:'halberd',dian:'archer'}),policy:'sustain'}),
+  focused('hefei','北岸牵制',['liao','jin','dian'],{types:types('hefei',{dian:'archer'}),formation:'north',policy:'sustain'}),
+  make('hefei','分散守备',['liao','jin','dian'],{formation:'spread',policy:'sustain'}),
  ],
 };
 
@@ -132,7 +132,6 @@ export function historicalPlayerState(id,plan,seed,{ratio=1,lock=true,historical
  const state=generateBattle(draft),b=state.battle;
  if(plan.controller==='ai')fixedOwnAI(b);
  else if(plan.starters||plan.formation)setupFormation(b,plan);
- assert.equal(configureBattleIntent(b,plan.intent||(draft.battleKind==='defense'?'hold':'annihilate')),null);
  if(lock)assert.equal(lockDeployment(b),null);validateSave(structuredClone(state));return state;
 }
 

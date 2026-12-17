@@ -72,15 +72,15 @@ const mapping=`
 自动编制守城|defense defense-auto
 放弃无兵守城|defense defense-confirm defense-result
 任命参战指挥|battle-appointments reinforcement-roles
-排列出阵顺序|battlefield council|在底部后备席拖动顺序 → 松手预览 → 确认|后备席常驻，队伍较多时横向滚动；待援部队单独标明。
+排列出阵顺序|battlefield council|在底部后备席拖动顺序 → 松手立即生效|后备席常驻，队伍较多时横向滚动；待援部队单独标明。
 调整首发站位|battle-support battle-unit deployment-preview|桌面或手机直接拖动我军图形、头像或名牌至合法格或另一支我军 → 松手立即应用|看支援部队时，金色外框表示站位优先，淡绿内框表示战法按当前需要会选中该队。轻点可查看详情并选择“调整站位”。取消、无效落点或手势中断保留原位置与存档。
 设置后备入场位置|battlefield reserve-position reserve-entry-change|底部后备席 → 点已抵达的部队查看详情 → 入场位置 → 点合法格 → 确认|圆环表示已保存的位置，菱形表示新选的位置。取消保留原设置。要清除指定位置，可在详情选择“自动入场”并确认。
-设置战斗意图|battle-intent||攻城方想偷城时选“攻城”，把器械队摆在能接近城门的路上，让其他部队牵制守军。想先打守军可选“歼灭”。守方选“固守”，空闲部队优先打射程内正在攻门的敌人。意图在开战时锁定，城门残损不会打断交锋。破门或击溃守军立即获胜，守到时限则守方胜。
+布置攻门与护门部队|siege-deployment gate-defense battle-help-tactics
 设置自动撤离人数|retreat-settings|军议 → 撤离设置 → 填单队人数，或勾选多队 → 兵力下限 → 应用|留空关闭自动撤离。
 设置撤离目的地|retreat-node
-重置阵型|battle-intent
+重置阵型|battle-reset
 开始战斗|battlefield council|完成任命与部署 → 用勾号确认或叉号取消站位预览 → 开战
-查看战场与部队|reinforcement-intel battlefield battle-unit battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点击战况查看各批次，在后备序列查看可补位和待援部队 → 点部队或头像 → 战况简报 → 点击状态名或悬停查看效果 → 按需展开属性影响、完整属性或战法说明|每种形态自动携带一招普通战法，六名名将各多一招专属。点战法查看当前威力、门槛与效果。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起；手机轻点查看。数值显示整数；移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板；返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。
+查看战场与部队|reinforcement-intel battlefield battle-unit battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点击战况查看各批次，在后备序列查看可补位和待援部队 → 点部队或头像 → 战况简报 → 点击状态名或悬停查看效果 → 按需展开属性影响、完整属性或战法说明|每种形态六格，武将根据战况自动选择已掌握的一至四招。点战法查看当前威力、门槛与效果。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起；手机轻点查看。数值显示整数；移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板；返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。
 暂停与变速|battlefield stratagem-result|点击播放或暂停图标 → 点击速度按钮切换倍速|焦点在战场空白处时，按一次空格可开战、暂停或继续。焦点在军议的“任命”或“撤离设置”上时，空格展开或收起该项。主动暂停和查看部队详情会暂停所有战场。确认切换视图并完成加载后自动继续，玩家同时只指挥一场。
 施放全军型军略|stratagem-army stratagem-army-result|点击军略条暂停 → 查看军略提供者、冷却剩余回合与本场次数 → 点击可用项 → 自动继续战斗|军略条满且有可用项时显示“施放军略”。显示“暂不可施放”时仍可打开列表查看原因。奇兵突入需要已抵达的后备与入场空位。成功后短暂标记实际作用对象。
 施放范围军略|stratagem-list stratagem-area stratagem-landscape stratagem-result|点击军略条暂停 → 选择可用军略 → 选落点 → 按需旋转 → 核对目标和效果 → 施放 → 自动继续战斗|抚军安众需要本场仍有可救伤兵。火烧连营的矩形范围可以转向。攻心乱敌可以打断正在蓄势的战法。取消或按 Esc 保留充能与暂停。

@@ -254,7 +254,7 @@ test('an interrupted rush does not refund its charge or hit the old target',()=>
  assert.deepEqual(resumed.battle,state.battle);
  assert.deepEqual(settleBattle(resumed),settleBattle(state));
 });
-for(const [skill,type] of [['rush','cavalry'],['terror','cavalry'],['rush','tigerCavalry'],['navalRam','mengchong']])test(type+'/'+skill+' reaches its route end and saves a miss when the target retreats',()=>{
+for(const [skill,type] of [['rush','cavalry'],['rush','tigerCavalry'],['navalRam','mengchong']])test(type+'/'+skill+' reaches its route end and saves a miss when the target retreats',()=>{
  const x=currentBattle(skill,type),hp=x.target.hp;
  x.u.x=2;x.ally.x=1;x.target.moveProgress=.9;
  assert.equal(issueCommand(x.b,'retreat',null,1),null);

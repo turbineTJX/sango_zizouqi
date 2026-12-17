@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
-import {configureBattleIntent,planBattleCouncilsAI,lockDeployment,stepBattle,settleBattle,validateSave} from '../engine.mjs';
+import {configureReserveEntry} from '../reserve-entry.mjs';
+import {deployedAtGate} from '../formation-behavior.mjs';
+import {reserveDeploymentUnit,planBattleCouncilsAI,lockDeployment,stepBattle,settleBattle,validateSave} from '../engine.mjs';
 import {siegeMobilizationFixture} from './helpers/siege-mobilization.mjs';
 import {advanceCampaignStep,activeBattles,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {syncCombatForm} from '../battle-combat-form.mjs';
@@ -65,36 +67,59 @@ for(const side of aiSides){
     assert.equal(settleBattle(s).captured,true);validateSave(s);
   });
 
-  test(`攻方 ${side}，固守部队自由选敌时优先打正在攻门的射手，有目标时不强制转火`,()=>{
-    for(const engaged of [false,true]){
+  test(`攻方 ${side}，只有中路守军自由选敌时优先打正在攻门的射手`,()=>{
+    for(const row of [2,3,4,5,6])for(const engaged of [false,true]){
       const b=scene(side,[entry('yu','longbow'),entry('dun','spear')],[entry('shao','longbow')]).battle;
       const g=b.siege.gate,[a,c]=b.sides[side].units,d=b.sides[1-side].units[0];
+      assert.equal(deployBattleUnit(b,d.id,g.x+direction*2,row,1-side),null);
       lockDeployment(b);
       Object.assign(a,{x:g.x+direction*3,y:4,cooldown:5});
       Object.assign(c,{x:g.x+direction*3,y:2,cooldown:5});
       Object.assign(d,{x:g.x+direction*2,y:2,cooldown:0});
       a.passiveState.targetId=g.id;
       if(engaged)d.passiveState.targetId=c.id;
-      step(b);assert.ok(hit(b,d,engaged?c.id:a.id));
+      step(b);assert.ok(hit(b,d,engaged||Math.abs(row-g.y)>1?c.id:a.id));
     }
   });
 
-  test(`攻方 ${side}，已展开的投石车按意图首次选敌，接战后城门残损不改目标`,()=>{
-    for(const engaged of [false,true])for(const hp of [1,12000]){
+  test(`攻方 ${side}，已展开的投石车按入场行首次选敌，接战后城门残损不改目标`,()=>{
+    for(const row of [2,3,4,5,6])for(const engaged of [false,true])for(const hp of [1,12000]){
       const s=scene(side,[entry('yu','crossbow','siege')],[entry('shao','archer')]);
       const b=s.battle,g=b.siege.gate,u=b.sides[side].units[0],v=b.sides[1-side].units[0];
+      assert.equal(deployBattleUnit(b,u.id,side?10:3,row,side),null);
       lockDeployment(b);
       Object.assign(u,{x:g.x+direction*5,y:4,cooldown:0});
       Object.assign(v,{x:g.x+direction*3,y:4,cooldown:10});
       syncCombatForm(b,u,g);b.tick=u.formReadyTick;g.hp=hp;
       if(engaged)u.passiveState.targetId=v.id;
       step(b);
-      assert.ok(hit(b,u,engaged?v.id:g.id));
+      assert.ok(hit(b,u,engaged||Math.abs(row-g.y)>1?v.id:g.id));
       if(engaged)assert.equal(g.hp,hp);
       validateSave(s);
     }
   });
 }
+
+test('器械后备入口受阻时按实际落点判断中路，移动与续战不重算',()=>{
+  for(const blocked of [false,true]){
+    const s=scene(0,[entry('yu','crossbow','siege'),entry('dun','halberd'),entry('chu','spear')],[entry('shao','archer')]);
+    const b=s.battle,u=b.sides[0].units.find(v=>v.id==='yu');
+    assert.equal(reserveDeploymentUnit(b,u.id),null);
+    assert.equal(configureReserveEntry(b,u.id,{x:0,y:3}),null);
+    assert.equal(deployBattleUnit(b,'dun',0,blocked?3:1),null);
+    assert.equal(deployBattleUnit(b,'chu',1,3),null);
+    assert.equal(lockDeployment(b),null);
+    assert.ok(!u.deploymentBehavior);
+    stepBattle(b,{aiSides:[]});
+    assert.equal(u.status,'active');
+    assert.equal(u.deploymentBehavior.origin.y,blocked?2:3);
+    assert.equal(deployedAtGate(b,u),!blocked);
+    const copy=validateSave(structuredClone(s));
+    for(let i=0;i<12;i++){step(b);step(copy.battle);}
+    assert.deepEqual(copy.battle,b);
+    assert.equal(deployedAtGate(b,u),!blocked);
+  }
+});
 
 test('守军溃败当步触发的援军正常补位，未满足条件的援军不拖延胜负',()=>{
   for(const triggered of [true,false]){
@@ -134,7 +159,7 @@ test('普通模式到时不会凭剩余比例夺取邺城，城门已毁则在�
   }
 });
 
-function fight(row,guardRow,intent='siege',due=null){
+function fight(row,guardRow,due=null){
     const reinforcements=due?[{name:'援军',side:1,tick:due,team:[entry('wen','cavalry')]}]:[];
     const s=scene(0,[entry('yu','crossbow','siege'),entry('dun','halberd'),entry('chu','spear'),entry('person-342','halberd')],
       [entry('shao','archer'),entry('yan','spear'),entry('he','halberd'),entry('gao','crossbow')],{reinforcements});
@@ -142,7 +167,6 @@ function fight(row,guardRow,intent='siege',due=null){
     const place=(id,x,y,side=0)=>assert.equal(deployBattleUnit(b,id,x,y,side),null);
     place('yu',3,row);place('dun',4,1);place('chu',4,2);place('person-342',4,3);
     place('shao',11,guardRow,1);place('yan',9,guardRow,1);place('he',9,next,1);place('gao',11,guardRow+1,1);
-    assert.equal(configureBattleIntent(b,intent),null);
     assert.equal(lockDeployment(b),null);validateSave(s);
     let first=null,damage=0,resumed,arrival,impact;
     while(!b.result){
@@ -163,14 +187,14 @@ function fight(row,guardRow,intent='siege',due=null){
 
 test('同一万六千兵，只换投石车的位置能偷城，守军改守中路能反制',()=>{
   const flank=fight(0,1),center=fight(4,1),covered=fight(4,4);
-  assert.equal(flank.winner,1);assert.ok(center.first>0&&center.first<flank.first);
+  assert.equal(flank.reason,'击溃');assert.equal(flank.winner,0);assert.equal(flank.damage,0);assert.equal(center.first,19);
   assert.equal(center.reason,'城门失守');assert.equal(center.damage,12000);
   assert.ok(center.men[1]>center.men[0]);assert.equal(covered.winner,1);
 });
 
-test('固定双方部署和援军，攻城意图可以在守军优势下偷城，歼灭意图仍按正常接敌',()=>{
-  const assault=fight(4,1,'siege',48),field=fight(4,1,'annihilate',48);
+test('守方同批援军实际出手后，只移动投石车仍能改变整场胜负',()=>{
+  const assault=fight(4,1,48),field=fight(0,1,48);
   for(const r of [assault,field])assert.ok(r.arrival>=48&&r.impact>=r.arrival);
   assert.equal(assault.reason,'城门失守');assert.ok(assault.men[1]>assault.men[0]);
-  assert.equal(field.reason,'击溃');assert.equal(field.winner,1);assert.equal(field.damage,0);
+  assert.equal(field.reason,'坚守成功');assert.ok(field.men[0]>0);assert.equal(field.winner,1);assert.equal(field.damage,0);
 });

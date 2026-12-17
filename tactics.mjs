@@ -1,3 +1,5 @@
+import {MOVES,UPGRADES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
+import {ASSEMBLY,areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES,statusOn,needsRemedy,createDecoy,decoyTargets} from './battle-status-rules.mjs';
@@ -5,7 +7,7 @@ import {bondBlocksEffect,bondSwiftEffect} from './bonds.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {defenseLine} from './defense-line.mjs';
 import {describeTacticTempo,tacticUsesLeft,tacticReadyAt,useRecoveryTargets} from './tactic-tempo.mjs';
-import {learnedTacticIds} from './tactic-learning.mjs';
+import {learnedTacticIds,branchIds} from './tactic-learning.mjs';
 import {officerTemplate} from './officer-catalog.mjs';
 import {attackOrbDescription} from './attack-orbs.mjs';
 import {EXPANDED_ROLES} from './expanded-tactics.mjs';
@@ -61,15 +63,37 @@ export function defaultTacticIds(unit,category='force') {
   return learnedTacticIds(unit);
 }
 export function validLoadout(unit,ids) {
-  const allowed=new Set(learnedTacticIds(unit));
-  return Array.isArray(ids)&&ids.length===allowed.size&&new Set(ids).size===ids.length&&ids.every(id=>allowed.has(id));
+  const allowed=learnedTacticIds(unit);
+  return Array.isArray(ids)&&ids.length===allowed.length&&ids.every((id,i)=>id===allowed[i]);
+}
+const variants=new Map();
+export function personalTactic(u,id){
+ const base=TACTICS_BOOK[id],move=MOVES[id],up=UPGRADES[u.id]===id;
+ const siege=combatFamily(u)==='siege';
+ if(!move||(!up&&!siege))return base;
+ const key=id+':'+up+':'+siege;
+ if(!variants.has(key)){
+  const s={...base};
+  if(up)Object.assign(s,{name:move.advanced,baseName:base.name,upgrade:move.trait,
+   description:base.description+' 【'+move.trait+'】'+move.enhancement+move.bonus});
+  if(siege)s.powerSource='combined';
+  s.power=tacticPowerProfile(s);s.powerDescription=tacticPowerDescription(s);
+  variants.set(key,s);
+ }
+ return variants.get(key);
 }
 export function unitTactics(unit) {
-  const ids=validLoadout(unit,unit.tactics)?unit.tactics:defaultTacticIds(unit);
-  return ids.map(id=>TACTICS_BOOK[id]);
+  return learnedTacticIds(unit).map(id=>personalTactic(unit,id));
+}
+export function tacticGrid(u){
+ const learned=u.tacticLearning?learnedTacticIds(u):branchIds(u.id,combatType(u));
+ return (BRANCHES[FORM_BRANCH[combatType(u)]]||[]).map(id=>{
+  const known=learned.includes(id);
+  return {skill:known?personalTactic(u,id):TACTICS_BOOK[id],known};
+ });
 }
 export function configureTactics(unit,ids) {
-  if(!validLoadout(unit,ids))return '当前形态固定携带一招普通战法，有本人专属时一并携带';
+  if(!validLoadout(unit,ids))return '掌握的战法由武将和出战形态决定';
   unit.tactics=[...ids];return null;
 }
 export const NEGATIVE_STATUSES=Object.keys(STATUS_DEFINITIONS).filter(k=>['debuff','control','damage'].includes(STATUS_DEFINITIONS[k].tone));
@@ -135,7 +159,8 @@ export function setStatus(b,u,key,duration,extra={}) {
     u.statuses[key]=next;return;
   }
   if(prior&&magnitude(prior)>magnitude(next))return;
-  u.statuses[key]={...next,until:extra.commandRole?next.until:Math.max(prior?.until||0,next.until)};
+  if(prior&&(extra.sourceCommand||extra.sourceTactic)&&prior.until>next.until&&magnitude(prior)>=magnitude(next))return;
+  u.statuses[key]={...next,until:extra.commandRole||extra.sourceCommand||extra.sourceTactic?next.until:Math.max(prior?.until||0,next.until)};
 }
 export function openCell(b,x,y,actor=null) {
   return x>=0 && x<14 && y>=0 && y<8 && !blockedTerrain(b,x,y) && (!actor||canOccupy(b,actor,x,y)) && !b.sides.flatMap(s=>s.units).some(u=>u.status==='active' && u.hp>0 && u.x===x && u.y===y);
@@ -371,6 +396,8 @@ function swiftTacticTargets(b,u,targets){
  if(ordered)return [ordered];
  const rear=targets.filter(t=>!t.isDecoy&&isRear(t));return rear.length?rear:targets;
 }
+const siegeShooting=(u,s)=>combatFamily(u)==='siege'&&['snipe','horseShot'].includes(s.id);
+export const tacticAimRange=(b,u,s,range)=>s.geometry.reach??((s.range??range)+(s.effect==='bombard'&&hasStatus(b,u,'emplaced')?1:0));
 export function tacticTarget(b,u,s,range) {
   // Personal shooting-range states affect basic attacks only. Army range and
   // explicit weapon-setup rules retain their existing tactic semantics.
@@ -395,6 +422,20 @@ export function tacticTarget(b,u,s,range) {
     const eligible=candidates.filter(t=>(!CONTROL_STATUSES.includes(s.statusKey)||!hasStatus(b,t,'resolve'))&&(!['longRange','shortRange'].includes(s.statusKey)||unitAttributes(t,b).range>1)&&!hasStatus(b,t,s.statusKey)&&(!s.excludeSelf||t!==u));
     return (friendly||forced?eligible:swiftTacticTargets(b,u,eligible)).sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp||idOrder(a,c))[0]||null;
   }
+  if(s.effect==='branch'&&s.mode==='support'){
+    const enemies=living(b,1-u.side).filter(t=>isTargetable(b,t));
+    const engaged=a=>enemies.some(e=>distance(a,e)===1);
+    const allies=supportCandidates(b,u,s).filter(a=>a!==u&&!hasStatus(b,a,'stasis'))
+      .sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp||idOrder(a,c));
+    switch(s.id){
+      case 'raiseShield':return engaged(u)||u.hp<u.maxHp?u:null;
+      case 'regroupRanks':return allies.find(a=>a.hp<a.maxHp)||(engaged(u)?u:null);
+      case 'advanceOrder':return allies.filter(a=>isMelee(a)&&Number.isFinite(intentSupportNeed(a)))
+        .sort((a,c)=>intentSupportNeed(a)-intentSupportNeed(c))[0]||null;
+      case 'rampart':return allies.find(engaged)||(engaged(u)?u:null);
+      case 'assist':return allies.find(engaged)||null;
+    }
+  }
   if(s.passive)return null;
   if(s.effect==='repair')return repairTarget(b,u,s.range);
   if(s.attackOrb&&hasStatus(b,u,'attackOrb'))return null;
@@ -405,7 +446,7 @@ export function tacticTarget(b,u,s,range) {
   if(s.effect==='cleanse')return basicSupportTargets(b,u,s)[0]||null;
   if(s.effect==='ram'){const gate=gateTarget(b,u);if(gate&&distance(u,gate)<=s.range&&(!tauntTarget(b,u,s.range)))return gate;}
   let enemies=living(b,1-u.side).concat(decoyTargets(b,1-u.side)).filter(e=>isTargetable(b,e)).sort((a,c)=>distance(u,a)-distance(u,c)||a.id.localeCompare(c.id));
-  const offensive=['displace','cleave','curse','blight','bombard','ram','plague','tremor','navalRam','broadside','undertow','confuse','harass','ambush','suppress','pierce','strike','thrust','scatter','wildfire','seal','lure','undermine','rush','terror','retreatShot','repeat','fire','taunt'].includes(s.effect)||s.effect==='famous'&&s.mode==='attack';
+  const offensive=['branch','displace','cleave','curse','blight','bombard','ram','plague','tremor','navalRam','broadside','undertow','confuse','harass','ambush','suppress','pierce','strike','thrust','scatter','wildfire','seal','lure','undermine','rush','terror','retreatShot','repeat','fire','taunt'].includes(s.effect)||s.effect==='famous'&&s.mode==='attack';
   const forced=offensive?tauntTarget(b,u,range):null;
   if(forced){
     const charging=['rush','terror'].includes(s.effect),reach=charging?4:(s.range??range);
@@ -418,6 +459,34 @@ export function tacticTarget(b,u,s,range) {
   range=(s.range ?? range)+(hasStatus(b,u,'emplaced')&&s.category==='force'&&['bombard'].includes(s.effect)?1:0);
   let inRange=targets.filter(e=>distance(u,e)<=range&&distance(u,e)>=(s.minRange||0));
   if(offensive&&!forced)inRange=swiftTacticTargets(b,u,inRange);
+  if(siegeShooting(u,s))inRange=inRange.filter(e=>distance(u,e)>=unitAttributes(u,b).minRange);
+  if(s.id==='ram')inRange=inRange.filter(e=>distance(u,e)===1);
+  if(MOVES[s.id]&&s.geometry){
+    // Anchors must pass targeting restrictions. Other hits depend on the actual
+    // locked hexes, even when an interceptor or a taunt constrained the anchor.
+    let best=null;
+    for(const t of inRange){
+      const value=areaRating(b,u,s,t,s.geometry.reach??range);
+      if(value&&(!best||value.score>best.score))best={target:t,...value};
+    }
+    return best?.target||null;
+  }
+  if(s.effect==='branch'){
+    const allies=living(b,u.side);
+    const preferred=e=>{
+      switch(s.id){
+        case 'discern':return Object.keys(e.statuses||{}).some(k=>STATUS_DEFINITIONS[k]?.tone==='buff'&&hasStatus(b,e,k));
+        case 'encircle':return allies.some(a=>a!==u&&distance(a,e)===1);
+        case 'raid':case 'snipe':return isRear(e);
+        case 'horseShot':return combatFamily(e)==='cavalry';
+        case 'pursuitCut':return e.hp<e.maxHp;
+        default:return false;
+      }
+    };
+    return inRange.sort((a,c)=>Number(preferred(c))-Number(preferred(a))
+      ||(s.id==='raid'?c.intent-a.intent:0)
+      ||(['pursuitCut','snipe'].includes(s.id)?a.hp/a.maxHp-c.hp/c.maxHp:0))[0]||null;
+  }
   if(s.targetRear&&inRange.some(isRear))inRange=inRange.filter(isRear);
   if(s.effect==='famous')return famousTarget(b,u,s,inRange);
   switch(s.effect) {
@@ -492,22 +561,29 @@ export function openingTacticTarget(b,u,s,range) {
   if(target&&(flankStrike(u,s,target)||s.holdLine&&holdsMultipleTargets(s,famousTargets(b,u,s,target))))return target;
   return null;
 }
-export function readyTactic(b,u,range) {
-  if(u.tacticAim)return null;
-  if(hasStatus(b,u,'stun'))return null;
+export function readyTactic(b,u,range,assemblyTarget=null) {
+  if(b.result||b.reinforcementCouncil||u.status!=='active'||u.hp<=0||u.tacticAim||u.movementAim||u.formReadyTick>b.tick)return null;
+  if(hasStatus(b,u,'stun')||hasStatus(b,u,'confuse')||hasStatus(b,u,'stasis'))return null;
   if(u.withdrawing||u.disengage||b.sides[u.side].retreat)return null;
   if(hasStatus(b,u,'seal') || hasStatus(b,u,'stealth') || (u.tacticRecoveryUntil||0)>b.tick)return null;
-  // Player slot order is the priority; blocked tactics never block a later legal one.
+  const needs={shieldAmount,intentSupportNeed};
+  let best=assemblyTarget?{skill:ASSEMBLY,target:assemblyTarget,...tacticRating(b,u,ASSEMBLY,assemblyTarget,needs)}:null;
   for(const s of unitTactics(u)) {
     if(tacticUsesLeft(u,s)<=0 || u.intent<s.intentCost || tacticReadyAt(u,s)>b.tick)continue;
     const early=u.intent<s.threshold&&u.intent>=(s.holdLine?.threshold??s.intentCost)?openingTacticTarget(b,u,s,range):null;
     if(u.intent<s.threshold&&!early)continue;
-    const approach=formationSupportApproach(b,u,s);if(approach)return {skill:s,target:approach.target,approach:true,range:s.range};
+    const approach=formationSupportApproach(b,u,s);
+    if(approach){
+      best=betterTactic(best,{skill:s,target:approach.target,approach:true,range:s.range,...tacticRating(b,u,s,approach.target,needs)});
+      continue;
+    }
     const target=early||tacticTarget(b,u,s,range);
     if(hasStatus(b,u,'phase')){const rear=flankingTarget(b,u,living(b,1-u.side).filter(e=>isTargetable(b,e)));if(rear&&(!target||target.side===u.side||!isRear(target)))continue;}
-    if(target)return {skill:s,target};
+    if(!target)continue;
+    const value=s.geometry&&MOVES[s.id]?areaRating(b,u,s,target,tacticAimRange(b,u,s,range)):tacticRating(b,u,s,target,needs);
+    if(value)best=betterTactic(best,{skill:s,target,...value});
   }
-  return null;
+  return best;
 }
 export function formationSupportApproach(b,u,s){
  if(!s.supportPosition||!s.range||hasStatus(b,u,'root')||unitAttributes(u,b).move<=0||interceptorsAt(b,u,u,true).length)return null;

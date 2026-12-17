@@ -6,7 +6,7 @@ import {OFFICER_MASTER_COLUMNS,OFFICER_MASTER_RECORDS,OFFICER_TRAIT_SLOTS} from 
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {makeOfficer,unitAttributes,officerStratagems,STRATAGEMS,TROOPS,FACTIONS} from '../engine.mjs';
 import {skillRoute,PASSIVES,intentIncome,commonRouteKey,SKILL_ROUTES,CIVIC_ROUTES} from '../passives.mjs';
-import {availableTactics,unitTactics,recommendedTacticIds,validLoadout,TACTIC_ROLES,TACTICS_BOOK,SPECIAL_TACTICS} from '../tactics.mjs';
+import {availableTactics,unitTactics,recommendedTacticIds,validLoadout,TACTIC_ROLES,TACTICS_BOOK} from '../tactics.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
 import {RULES_VERSION,COMBAT} from '../combat-rules.mjs';
 import {HISTORICAL_BATTLES} from '../data/design/historical-battles.mjs';
@@ -22,7 +22,7 @@ const notes={
  role:'名将取正式战术定位，其他武将取通用特性配置名称。不是玩家必须选择的配装。',
  charm:'本游戏名录保留的魅力值，参与人才方向内政和推荐，不参与战斗威力公式。',
  stratagem:'仅明确人物名单内的军团长或军师提供，取消统一智力门槛；无配置者写“无个人军略”，不推测未实现技能。',
- special:'无个人专属是当前有效配置，仍能使用兵种通用战法，不属于漏填。',
+ special:'默认兵种实际生效的进阶名，未进阶时使用个人分支的基础战法。',
  personality:'武将库人物采用来源 Scenario.personSet 的性格覆盖值。未作为战斗AI性格参数。',
  righteousness:'武将库人物采用来源 Scenario.personSet 的义理覆盖值。未执行原库的背叛概率，也不是当前忠诚。',
  personalityCode:'性格原始编号；1胆小、2冷静、3刚胆、4莽撞。0表示未设置。',
@@ -38,8 +38,8 @@ export const GAME_COLUMNS=retained.map(c=>({key:c.key,label:c.label,group:c.grou
  c.key.startsWith('passiveEffect')?'固定特性的当前效果；开局可用，须满足说明中的条件。':
  c.key.startsWith('passive')?'按实际 skillRoute 读取，非从原始 FeatureList 推测。':
  c.key.startsWith('initial-')?'makeOfficer 的新建默认值；不代表任一进行中的存档。':
- c.key.startsWith('equipped')?'新建武将按固定配置自动携带，顺序即自动战法优先级。':
- c.key.startsWith('recommended')?'所有等级可用的固定战法，按形态及基础属性确定，不随种子或升级变化。':
+ c.key.startsWith('equipped')?'新建武将按固定配置自动携带，实际施放按现场评分。':
+ c.key.startsWith('recommended')?'所有等级可用的固定战法，按身份及形态确定，不随种子或升级变化。':
  c.group==='关系'?'初始人物关系，姓名带游戏ID区分同名人物；运行存档中可有另外设置。':
  c.group==='战法'?'当前战法定义；数值为基础值，实际结算还受威力、抗性、连携、状态与地形影响。':
  '按当前游戏人物数据读取。')}));
@@ -61,9 +61,9 @@ for(const [key,label] of [['attack','攻击'],['defense','防御'],['martialPowe
 add('attackInterval','普攻间隔（步）','部队',`1级兵种间隔，1步=${COMBAT.stepMs}毫秒；攻速受固定特性影响。`);
 add('minRange','普攻最小射程','部队','兵器等兵种的普攻盲区限制，0表示无额外最小距离限制。');
 add('beats','克制兵种','部队','TROOPS.beats 的本游戏兵种关系；无表示没有指定基础克制对象。');
-add('availableIds','可选战法编号','战法','默认兵种的理论普通战法池及个人专属；实际携带以固定配置为准，换兵种不重抽。');
+add('availableIds','可选战法编号','战法','默认兵种六格；实际携带以固定配置为准，换兵种不重抽。');
 add('availableNames','可选战法','战法','与可选战法编号顺序一致。');
-add('specialId','专属战法编号','战法','未配置个人专属时为空，其他武将不能装备本人的专属。');
+add('specialId','专属战法编号','战法','默认分支进阶对应的基础战法编号，无进阶时为空。');
 add('specialPower','专属威力与概率','战法','游戏统一威力成长、控制命中与暴击规则；不是固定伤害结果。');
 add('specialTerrain','专属地形影响','战法','当前战法的地形规则说明。');
 for(let i=0;i<4;i++)for(const [part,label] of [['id','编号'],['category','类别'],['threshold','战意门槛'],['cooldown','冷却（步）'],['description','基础效果'],['powerDescription','威力与概率'],['terrainDescription','地形影响']])
@@ -81,10 +81,10 @@ for(const army of campaign.armies)for(const u of army.units)placements.set(u.id,
 for(const item of campaign.campaign.idle)placements.set(item.unit.id,`${factionName(item.faction)}／${cityName(item.location)}／待命`);
 const tidy=v=>typeof v==='number'?Number(v.toFixed(6)):v;
 export const GAME_RECORDS=OFFICER_MASTER_RECORDS.map(base=>{
- const u=makeOfficer(base.id),high={...u,level:10},stats=unitAttributes(u),highStats=unitAttributes(high),route=skillRoute(u),special=TACTICS_BOOK[SPECIAL_TACTICS[u.id]];
+ const u=makeOfficer(base.id),high={...u,level:10},stats=unitAttributes(u),highStats=unitAttributes(high),route=skillRoute(u),special=unitTactics(u).find(t=>t.upgrade);
  const r=Object.fromEntries(retained.map(c=>[c.key,base[c.key]]));
  r.stratagem=officerStratagems(u.id).map(k=>STRATAGEMS[k].name).join('、')||'无个人军略';
- r.special=special?.name||'无专属（使用兵种通用战法）';
+ r.special=special?.name||'默认分支无进阶';
  r.rules=RULES_VERSION;r.routeKey=SKILL_ROUTES[u.id]||CIVIC_ROUTES[u.id]?u.id:commonRouteKey(u);
  for(let i=0;i<OFFICER_TRAIT_SLOTS;i++){r[`passiveId${i}`]='';r[`passiveDomain${i}`]='';r[`passiveAvailability${i}`]='无';}
  route.forEach((key,i)=>{r[`passiveId${i}`]=key;r[`passiveDomain${i}`]={battle:'战斗',domestic:'内政',movement:'行旅',command:'指挥',diplomacy:'外交',personnel:'人事',scouting:'侦察'}[PASSIVES[key].domain];r[`passiveAvailability${i}`]=PASSIVES[key].available===false?'预留未开放':'已实现';});
@@ -113,15 +113,15 @@ export function exportGameOfficerTable(){
  const dir=new URL('../docs/',import.meta.url);mkdirSync(dir,{recursive:true});
  const rows=[GAME_COLUMNS.map(c=>c.label),...GAME_RECORDS.map(r=>GAME_COLUMNS.map(c=>r[c.key]))];
  writeFileSync(new URL('武将总表-本游戏.csv',dir),'\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n','utf8');
- const common=GAME_RECORDS.filter(r=>!SPECIAL_TACTICS[r.id]).length;
+ const common=GAME_RECORDS.filter(r=>!r.specialId).length;
  const doc=[`# 武将总表说明（本游戏规则 ${RULES_VERSION}）`,'',
  `[打开完整 CSV](武将总表-本游戏.csv)｜${GAME_RECORDS.length} 人，${GAME_COLUMNS.length} 列。由当前运行模块生成，非旧版 Excel 转存。`,'',
- `全部 ${GAME_RECORDS.length} 人各有至多一种在场羁绊和一项独立特性。${GAME_RECORDS.length-common} 人有本人专属战法，${common} 人使用共享特性和兵种战法；“无专属”“无个人军略”是当前实现配置，不是未填。`,'',
+ `全部 ${GAME_RECORDS.length} 人各有至多一种在场羁绊和一项独立特性。${GAME_RECORDS.length-common} 人默认兵种有进阶战法，${common} 人默认兵种使用基础招式。换兵种按个人分支重查。`,'',
  '- 表中默认属性以新建1级、3000现役为基准；另列10级同兵力静态面板、1级与10级带兵上限，便于比较。带兵上限不等于开局现役。',
  '- 兵力影响攻击、武技、谋略和攻城面板，不能把3000兵的数值当作满编队伍数值。无军团、地形、战斗状态修正；条件被动仍需按说明在战场判定。',
  '- 默认兵种与默认阵位取 makeOfficer；战役临时兵种覆盖单列。当前兵种在编制界面选择，普通模式受所在据点科技约束，战法自动携带。',
  '- 新建默认与固定配置的战法分别列出。门槛和冷却是战法基础数据，实际效果需看附带的威力/概率/地形规则。',
- '- 仅指定统帅、谋士与宗教领袖名单内的武将，在任命为军团长或军师时提供本人军略；普通战法固定：每个形态一招，专属额外携带，各有独立冷却。',
+ '- 仅指定统帅、谋士与宗教领袖名单内的武将，在任命为军团长或军师时提供本人军略；每个形态六格，每人掌握一至四招，同格继承次数与冷却。',
  '- 默认战役位置取当前战略开局；历史战役出场取实际预设。没有将原始资料的势力/城池编号当作游戏归属。',
  '- 人物姓名、字、四维、魅力、性格、义理、相性、年份、关系和生平保留本游戏名录字段；魅力、性格、义理和年份不因此获得额外战斗机制。关系列是初始资料，不是当前玩家存档修改后的关系。',
  '- 人物字段已按来源项目的“公共库加载后再读剧本”顺序核对。832条公共库记录采用 Scenario.personSet 人物资料，误导入的3条自建记录已删除，导入时排除自建库；剧本势力、官职、忠诚和当前状态不作为本游戏开局。正式属性和分配见 [武将一览表](design-tables/武将一览表.md)。',

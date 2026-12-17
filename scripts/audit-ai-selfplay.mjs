@@ -54,7 +54,7 @@ for(const c of selectedCases){
   const state=generateBattle(draft),b=state.battle;
   planBattleCouncilsAI(b,councilOrder);
   assert.equal(lockDeployment(b),null);validateSave(structuredClone(state));
-  const opening=b.sides.map(s=>({intent:s.battleIntent,commanders:s.commanders,units:s.units.map(u=>({id:u.id,name:u.name,type:u.type,initial:u.initial,status:u.status,x:u.x,y:u.y}))}));
+  const opening=b.sides.map(s=>({commanders:s.commanders,units:s.units.map(u=>({id:u.id,name:u.name,type:u.type,initial:u.initial,status:u.status,x:u.x,y:u.y}))}));
   const commands=[],streak=new Map(),maxStreak={},actions={},targetChanges={},lastTargets=new Map(),firstDamage=[null,null],fullHeld=[0,0];
   let copy=null,checkpoint=null,maxGlobalQuiet=0,globalQuiet=0,lastBoard=null,incidentCount=0;
   const snapshot=()=>structuredClone({tick:b.tick,gate:b.siege?.gate.hp,units:b.sides.map(s=>s.units.map(u=>({id:u.id,hp:u.hp,intent:u.intent,status:u.status,x:u.x,y:u.y,action:u.action,target:u.passiveState.targetId,statuses:u.statuses,casts:u.tacticCasts})))});

@@ -32,7 +32,7 @@ import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 import {CITY_DESIGNS,DEMO_CITY_DESIGNS} from './data/design/cities.mjs';
 import {NATIONAL_SCENARIO_DESIGNS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS} from './data/design/national-scenarios.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
-import {TRAIT_IDS,STRATAGEM_IDS,TACTIC_IDS,FIXED_ACTIONS,TACTIC_HINTS,STRATAGEM_HINTS,TRAIT_HINTS,OFFICER_ASSIGNMENTS,TROOP_TACTIC_POOLS,INTELLECT_TACTIC_POOLS,SUPPORT_TACTIC_POOLS,TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
+import {TRAIT_IDS,STRATAGEM_IDS,TACTIC_IDS,TACTIC_HINTS,STRATAGEM_HINTS,TRAIT_HINTS,OFFICER_ASSIGNMENTS,TROOP_TACTIC_POOLS,INTELLECT_TACTIC_POOLS,SUPPORT_TACTIC_POOLS,TROOP_TACTIC_REPERTOIRES} from './data/design/assignments.mjs';
 import {TACTIC_SELECTION_RULES,TACTIC_ROLE_GROUPS,TACTIC_STAT_PREFERENCES} from './data/design/tactic-selection.mjs';
 import {DESIGN_FIELDS,DESIGN_EFFECTS,ENGINE_TRAIT_IDS} from './data/design/schema.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
@@ -224,7 +224,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   if(s.effect==='firestorm'||s.openGroundFactor!==undefined)check(s.effect==='firestorm'&&numeric(s.openGroundFactor,0,1),'stratagems.'+id+'.openGroundFactor','普通目标火势比例无效');
   const r=s.scope,path='stratagems.'+id+'.scope';
   check(typeof s.ai==='string'&&DESIGN_EFFECTS.stratagems.includes(s.ai)&&s.ai===s.effect,'stratagems.'+id+'.ai','每项军略须明确配置已实现的简单AI触发类型');
-  const scaledEffect=['shield','heal','firestorm','tacticRefresh','catastrophe'].includes(s.effect)?'strength':s.effect==='forceReserve'?'count':s.effect==='cleanse'?'resolve':s.disciplineDuration?'disciplineDuration':'duration';
+  const scaledEffect=['shield','heal','firestorm','tacticRefresh','catastrophe','shareIntent','sowDiscord'].includes(s.effect)?'strength':s.effect==='forceReserve'?'count':s.effect==='cleanse'?'resolve':s.disciplineDuration?'disciplineDuration':'duration';
   check(s.weights&&Object.keys(s.weights).sort().join(',')==='intellect,leadership'&&Object.values(s.weights).every(w=>numeric(w,0,1))&&Math.abs(s.weights.leadership+s.weights.intellect-1)<1e-9,'stratagems.'+id+'.weights','军略须按施放者统率与智力折算');
   check(s.scaling===scaledEffect,'stratagems.'+id+'.scaling','军略属性须改变实际主要效果');
   if(s.effect==='heal')check(numeric(s.woundedRecovery,0,1)&&s.woundedRecovery>0&&numeric(s.baseStrength,0,1)&&s.baseStrength>0,'stratagems.'+id,'救治伤兵比例及单次兵力上限须大于0且至多100%');
@@ -233,7 +233,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   check(r&&['army','reserve','battlefield','circle','rectangle','unit'].includes(r.shape),path,'必须明确施放范围');
   if(r?.shape==='circle')check(numeric(r.radius,.1,10)&&Object.keys(r).every(k=>['shape','radius','anchor'].includes(k))&&(r.anchor===undefined||s.effect==='selflessGuard'&&r.anchor==='provider'),path,'圆形半径或字段无效');
   if(r?.shape==='rectangle')check(numeric(r.width,.1,14)&&numeric(r.height,.1,8)&&Object.keys(r).every(k=>['shape','width','height'].includes(k)),path,'矩形尺寸或字段无效');
-  if(['circle','rectangle'].includes(r?.shape))check(['shield','heal','cleanse','invincible','ambush','stun','magicImmunity','rapidAdvance','firestorm','eightFormation','allOutAttack','holdForRelief','focusedPlanning','opportunisticAssault','moraleFortification','selflessGuard'].includes(s.effect||id),path,'该效果尚未支持选区');
+  if(['circle','rectangle'].includes(r?.shape))check(['fireSignal','sowDiscord','shareIntent','holdFirm','shield','heal','cleanse','invincible','ambush','stun','magicImmunity','rapidAdvance','firestorm','eightFormation','allOutAttack','holdForRelief','focusedPlanning','opportunisticAssault','moraleFortification','selflessGuard'].includes(s.effect||id),path,'该效果尚未支持选区');
   if(r?.shape==='unit')check(s.effect==='rapidAdvance'&&s.side===0&&Object.keys(r).length===1,path,'单队军略无效');
   if(s.effect==='magicImmunity'){const d=s.disciplineDuration;check(s.side===0&&(r?.shape==='circle'&&!d&&s.duration>0||r?.shape==='army'&&d&&Object.keys(d).length===3&&Number.isInteger(d.base)&&d.base>0&&numeric(d.per,1)&&Number.isInteger(d.max)&&d.max>=d.base),'stratagems.'+id,'军纪时长参数无效');}
   else check(s.disciplineDuration===undefined,'stratagems.'+id,'未接入军纪时长');
@@ -331,17 +331,11 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   const slots=['troopPools','intellectPools','supportPools'];
   const all=slots.flatMap((pool,i)=>{
    const ids=tables[pool][type]||[];
-   check(ids.length<=1&&ids.every(id=>TACTIC_IDS.includes(id)&&!tables.tactics[id]?.special&&tables.tactics[id]?.category===['force','intellect','politics'][i]),'fixedTactics.'+type,'同一兵种每类只可有一项开放普通战法');
+   check(ids.length===(i===2?0:3)&&ids.every(id=>TACTIC_IDS.includes(id)&&!tables.tactics[id]?.special&&tables.tactics[id]?.category===['force','intellect','politics'][i]),'fixedTactics.'+type,'每种形态须有武智各三招');
    return ids;
   });
   const entry=TROOP_TACTIC_REPERTOIRES[type],expected=entry&&[...entry.small,...entry.large];
-  check((all.length===1||all.length===3)&&expected?.length===all.length&&expected.every(id=>all.includes(id)),'fixedTactics.'+type,'单招或按主属性三选一，须与兵种表一致');
-  for(const [i,stat] of ['force','intellect','politics'].entries()){
-   const fixed=FIXED_ACTIONS[type]?.[stat],id=all.length===1?all[0]:tables[slots[i]][type]?.[0];
-   const tier=tables.tactics[id]?.learningTier;
-   check(fixed&&fixed.low.length+fixed.high.length===1&&fixed[tier]?.[0]===id,'fixedTactics.'+type+'.'+stat,'固定携带须与兵种、主属性和档次一致');
-  }
-  if(tables.troops[type].equipmentSlot==='siege')check(all.every(id=>tables.tactics[id]?.powerSource==='combined'),'fixedTactics.'+type,'兵器须使用合成威力');
+  check(new Set(all).size===6&&expected?.length===6&&expected.every(id=>all.includes(id)),'fixedTactics.'+type,'六格必须与兵种表一致');
  }
  for(const name of ['cities','demoCities']){
   check(new Set(tables[name].map(c=>c.id)).size===tables[name].length,name,'重复据点ID');

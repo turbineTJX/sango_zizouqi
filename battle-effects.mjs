@@ -241,7 +241,7 @@ export class BattleEffects {
   destroy() { this.destroyed = true;this.textCache.clear();document.fonts?.removeEventListener?.('loadingdone',this.onFonts);document.removeEventListener?.('visibilitychange',this.onVisibility); cancelAnimationFrame(this.frame); this.resize.disconnect();this.motionPreference.removeEventListener?.('change',this.onMotionPreference);this.stage?.removeEventListener?.('pointerdown',this.onPan);this.stage?.removeEventListener?.('wheel',this.onPan); this.items = []; this.cinematics = [];this.actions=[];this.sounds=[]; this.cues.reset();this.syncCinematicState(); this.notices.forEach(n=>n.element.remove()); this.notices = []; }
   clearEffects() {
     const latest = new Map();
-    for (const e of this.items) {
+    for (const e of castVisualEvents(this.items)) {
       if(this.clock<e.start||this.clock>=e.start+e.duration)continue;
       const key = `hit:${e.tick}:${e.from}:${e.to}:${e.label}`;
       latest.set(key,e);
@@ -458,9 +458,9 @@ export class BattleEffects {
     if(showTransient)this.drawFocus(cell);
     // A fresh paused snapshot hides saved hits; pausing live playback keeps
     // the current presentation frame available for inspection.
-    const visible=this.isCinematicPlaying()||!showTransient?[]:clear?this.clearEffects():this.items;
+    const visible=this.isCinematicPlaying()||!showTransient?[]:clear?this.clearEffects():castVisualEvents(this.items);
     const castSources=new Set();
-    for (const e of castVisualEvents(visible)) {
+    for (const e of visible) {
       if(this.clock<e.start||this.clock>=e.start+e.duration)continue;
       if(e.militaryOrder)continue; // The independent order channel renders this cast.
       c.save();

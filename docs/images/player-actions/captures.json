@@ -962,26 +962,26 @@
   "battlefield": {
     "title": "战前战场与双方部队",
     "file": "images/player-actions/battlefield.webp",
-    "group": "sceneArt",
+    "group": "battle",
     "sample": "独立战役八队布阵演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T06:21:35.427Z",
-    "sourceHash": "ad27a8f378f3a06cf2f85a6e88095532312aede433e6f21705c6bb23d161fbc2"
+    "capturedAt": "2026-12-17T05:52:48.350Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "council": {
     "title": "军议设置与底部后备席",
     "file": "images/player-actions/council.webp",
-    "group": "sceneArt",
+    "group": "battle",
     "sample": "独立战役八队布阵演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T06:21:35.945Z",
-    "sourceHash": "ad27a8f378f3a06cf2f85a6e88095532312aede433e6f21705c6bb23d161fbc2"
+    "capturedAt": "2026-12-17T05:52:48.954Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "battle-appointments": {
     "title": "按实际军团任命指挥",
@@ -992,8 +992,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T09:55:50.591Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
+    "capturedAt": "2026-12-17T05:52:49.452Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "retreat-settings": {
     "title": "单队和批量自动撤离人数",
@@ -1004,20 +1004,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T09:55:51.127Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
-  },
-  "battle-intent": {
-    "title": "开战前意图与重置阵型",
-    "file": "images/player-actions/battle-intent.webp",
-    "group": "battle",
-    "sample": "独立战役八队布阵演示",
-    "viewport": {
-      "width": 1440,
-      "height": 900
-    },
-    "capturedAt": "2026-11-08T09:55:51.608Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
+    "capturedAt": "2026-12-17T05:52:50.189Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "reserve-position": {
     "title": "为真实后备选择入场位置",
@@ -1028,20 +1016,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T09:55:52.270Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
+    "capturedAt": "2026-12-17T05:52:51.568Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "battle-unit": {
-    "title": "部队简报优先显示兵力、战意、护盾与战法，完整属性按需展开",
+    "title": "部队实际属性与战法",
     "file": "images/player-actions/battle-unit.webp",
-    "group": "officerInspection",
-    "sample": "独立战役部队信息核阅",
+    "group": "battle",
+    "sample": "独立战役八队布阵演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:27.155Z",
-    "sourceHash": "2f5be31349d6f6db71f86d9510fb4d7a65cd5c90cbe69947322f389ecac31c4e"
+    "capturedAt": "2026-12-17T05:52:52.204Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "deployment-preview": {
     "title": "详情点选站位保留预览确认",
@@ -1052,56 +1040,56 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T09:55:53.324Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
+    "capturedAt": "2026-12-17T05:52:52.905Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "stratagem-list": {
     "title": "可用军略的来源充能与次数",
     "file": "images/player-actions/stratagem-list.webp",
-    "group": "areaOrders",
+    "group": "battle",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:00:12.316Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-17T05:52:56.211Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "stratagem-area": {
     "title": "军略范围落点旋转与实际目标",
     "file": "images/player-actions/stratagem-area.webp",
-    "group": "areaOrders",
+    "group": "battle",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:00:13.011Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-17T05:52:56.878Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "stratagem-landscape": {
     "title": "横屏范围军略与施放按钮",
     "file": "images/player-actions/stratagem-landscape.webp",
-    "group": "areaOrders",
+    "group": "battle",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-15T15:00:13.406Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-17T05:52:57.328Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "stratagem-result": {
     "title": "确认后执行军略并扣除资源",
     "file": "images/player-actions/stratagem-result.webp",
-    "group": "areaOrders",
+    "group": "battle",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:00:15.327Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-17T05:52:59.066Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "reinforcement": {
     "title": "当前战场进入援军军议，夏侯渊与于禁编入后备席",
@@ -1808,8 +1796,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:13:47.503Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:52:00.099Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-help-controls": {
     "title": "战场指引 · 操作",
@@ -1820,8 +1808,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:13:47.997Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:52:00.571Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-help-tactics": {
     "title": "战场指引 · 用兵",
@@ -1832,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:13:48.452Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:52:01.030Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1844,8 +1832,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:13:48.903Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:52:01.467Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-buffs": {
     "title": "悬停状态名直接查看效果、来源与剩余期限",
@@ -1856,8 +1844,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:13:51.692Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:52:03.393Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-buffs-landscape": {
     "title": "横屏点击状态名固定展开说明",
@@ -1868,8 +1856,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-15T15:13:52.350Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:52:04.000Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-help-first": {
     "title": "首次战斗自动显示操作入门与直接关闭入口",
@@ -1880,8 +1868,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:13:42.754Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:51:56.450Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-help-first-landscape": {
     "title": "手机横屏首次战斗指引",
@@ -1892,8 +1880,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-15T15:13:43.139Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:51:56.869Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-help-first-combat": {
     "title": "开战后的实战与状态指引",
@@ -1904,8 +1892,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:13:44.507Z",
-    "sourceHash": "6866b5d5d811ac2b42630661377df7d0acfcc3f5f7b13e435059e3e8c2fe741d"
+    "capturedAt": "2026-12-17T05:51:57.931Z",
+    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",
@@ -3056,8 +3044,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T09:55:53.913Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
+    "capturedAt": "2026-12-17T05:52:53.718Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
   },
   "opening-cities": {
     "title": "城池与驻将人数",
@@ -3706,5 +3694,41 @@
     },
     "capturedAt": "2026-12-17T03:26:30.552Z",
     "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
+  },
+  "siege-deployment": {
+    "title": "荀攸携投石车部署在城门正对行",
+    "file": "images/player-actions/siege-deployment.webp",
+    "group": "siegeDeployment",
+    "sample": "荀攸携投石车对准城门，三队掩护",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-17T06:08:08.207Z",
+    "sourceHash": "82ed1338b3105d4232facf81539dba2dbe5c489890a9757ad021afd2a5136271"
+  },
+  "battle-reset": {
+    "title": "军议中的重置阵型按钮",
+    "file": "images/player-actions/battle-reset.webp",
+    "group": "battle",
+    "sample": "独立战役八队布阵演示",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-17T05:52:50.771Z",
+    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+  },
+  "gate-defense": {
+    "title": "手机横屏布阵的中路护门与侧翼标注",
+    "file": "images/player-actions/gate-defense.webp",
+    "group": "siegeDeployment",
+    "sample": "同场换到守方查看护门位置",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-17T06:08:10.572Z",
+    "sourceHash": "82ed1338b3105d4232facf81539dba2dbe5c489890a9757ad021afd2a5136271"
   }
 }

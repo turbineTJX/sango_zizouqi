@@ -8,6 +8,7 @@ import {tacticUsesLeft} from './tactic-tempo.mjs';
 import {learnedTacticIds} from './tactic-learning.mjs';
 import {canOccupy,unitTerrain} from './battlefield.mjs';
 import {deployBattleUnit} from './battle-deployment.mjs';
+import {inGateLane} from './formation-behavior.mjs';
 import {planReserveEntriesAI} from './reserve-entry.mjs';
 import {hexDistance,sideCell} from './hex-grid.mjs';
 import {unitAttributes,isRear} from './unit-stats.mjs';
@@ -93,6 +94,7 @@ export function planEnemyArmy(b,side=1){
   const counters=u=>['spear','halberd'].includes(combatFamily(u));
   wingRows.sort((a,c)=>lane(a,counters)-lane(c,counters)||lane(c,isRear)-lane(a,isRear));
   const supportCore=active.filter(u=>['spear','halberd','cavalry'].includes(combatFamily(u))).sort(byStrength)[0];
+  const gate=b.siege?.gate;
   let front=0,wing=0,rear=0;const placements=[];
   // Place the line and damage dealers before auxiliaries, so the latter can
   // cover an actual friendly position instead of an unrelated preferred cell.
@@ -105,6 +107,11 @@ export function planEnemyArmy(b,side=1){
       if(!canOccupy(b,u,x,y)||occupied.has(`${x},${y}`))continue;
       const ground=unitTerrain(b,{...u,x,y});
       let score=Math.abs(col-preferredX)*4+Math.abs(row-preferredY)*2;
+      // Give carriers a clear approach and cover the gate with the first line.
+      if(gate&&!inGateLane(b,{y})){
+        if(gate.side!==side&&u.equipment?.siege)score+=20;
+        if(gate.side===side&&combatFamily(u)!=='cavalry'&&Math.abs(preferredY-3.5)<=.5)score+=8;
+      }
       if(hasTrait(u,'formationSupport')&&supportCore&&u!==supportCore){
         const core=placements.find(p=>p.u===supportCore)||supportCore;
         score+=Math.max(0,hexDistance({x,y},core)-1)*20;
@@ -127,7 +134,7 @@ export function planEnemyArmy(b,side=1){
 
 // Fixed trigger order, independent of troop strength, expected benefit or RNG.
 // Each effect has a simple yes/no trigger; same-effect commands retain list order.
-export const COMMAND_TRIGGER_ORDER=Object.freeze(['cleanse','heal','forceReserve','tacticRefresh','invincible','magicImmunity','moraleFortification','selflessGuard','holdForRelief','focusedPlanning','allOutAttack','opportunisticAssault','stun','eightFormation','firestorm','ambush','rapidAdvance','shield','blockade','catastrophe']);
+export const COMMAND_TRIGGER_ORDER=Object.freeze(['cleanse','heal','forceReserve','tacticRefresh','invincible','magicImmunity','moraleFortification','selflessGuard','holdForRelief','focusedPlanning','allOutAttack','opportunisticAssault','stun','sowDiscord','holdFirm','eightFormation','firestorm','fireSignal','ambush','rapidAdvance','shield','shareIntent','blockade','catastrophe']);
 export function chooseEnemyCommand(b,available,definitions,side=1){
   const own=b.sides[side],foe=b.sides[1-side],resource=side===0?b:b.enemyCommand;
   const active=s=>s.units.filter(u=>u.status==='active'&&u.hp>0&&!hasStatus(b,u,'stasis'));
@@ -142,6 +149,7 @@ export function chooseEnemyCommand(b,available,definitions,side=1){
     catastrophe:()=>enemies.length>=2,
     invincible:()=>true,
     stun:()=>enemies.length>0,
+    fireSignal:()=>true,sowDiscord:()=>true,holdFirm:()=>true,shareIntent:()=>true,
     shield:()=>true,
     allOutAttack:()=>true,holdForRelief:()=>true,focusedPlanning:()=>true,opportunisticAssault:()=>true,moraleFortification:()=>true,selflessGuard:()=>true,
     ambush:()=>allies.some(u=>!hasStatus(b,u,'stealth')),

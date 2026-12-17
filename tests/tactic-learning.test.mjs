@@ -11,11 +11,10 @@ import {newCampaign,validateCampaign,serializeCampaign,changeCityTroop} from './
 import {RULES_VERSION} from '../combat-rules.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 
-test('各形态只带一招，弓兵和长弓按武智政取一',()=>{
+test('各形态六格，武智各三招',()=>{
  for(const type of LEARNING_TROOPS){
   const p=tacticPools(type),ids=[...p.low,...p.high];
-  if(['archer','longbow'].includes(type))assert.deepEqual(ids.map(id=>TACTICS_BOOK[id].category).sort(),['force','intellect','politics']);
-  else assert.equal(ids.length,1,type);
+  assert.deepEqual(ids.map(id=>TACTICS_BOOK[id].category).sort(),['force','force','force','intellect','intellect','intellect']);
  }
 });
 test('832名武将的普通战法不因等级、种子或适性增加',()=>{
@@ -24,7 +23,7 @@ test('832名武将的普通战法不因等级、种子或适性增加',()=>{
   assert.deepEqual(a.tacticLearning,b.tacticLearning,source.name);
   for(const type of LEARNING_TROOPS){
    const p=a.tacticLearning.byTroop[type];
-   assert.equal(p.low.length+p.high.length,1,source.name+'/'+type);
+   assert.ok(p.order.length>=1&&p.order.length<=4);assert.deepEqual(new Set(p.order),new Set([...p.low,...p.high]));
    assert.deepEqual(tacticLearningLimits(a,type),{low:p.low.length,high:p.high.length});
   }
  }
@@ -39,10 +38,17 @@ test('武技、谋略、营务偏好分别按基础武智政比较，平分稳�
   [{force:80,intellect:80,leadership:70,politics:70,charm:50},'force'],
  ]){assert.equal(smallTacticCategory(stats),expected);const r=createTacticLearning({...stats,aptitudes:{spear:1}});assert.equal(r.byTroop.spear.low.length,1);}
 });
-test('首批六人拥有专属，一级即可跨四兵科及升级兵种携带且不挤占普通名额',()=>{
- const expected='关羽 张飞 黄忠 吕布 张辽 诸葛亮'.split(' ').sort();
- assert.deepEqual(OFFICER_CATALOG.filter(p=>SPECIAL_TACTICS[p.id]).map(p=>p.name).sort(),expected);
- for(const source of OFFICER_CATALOG){const u=makeOfficer(source.id,1000,0,1);assert.equal(u.tacticLearning.special,!!SPECIAL_TACTICS[u.id]);for(const type of LEARNING_TROOPS){u.type=type;u.tactics=learnedTacticIds(u);assert.equal(u.tactics.length,1+Number(!!SPECIAL_TACTICS[u.id]));assert.ok(validLoadout(u,u.tactics));if(SPECIAL_TACTICS[u.id])assert.ok(u.tactics.includes(SPECIAL_TACTICS[u.id]));}}
+test('旧专属撤下，个人分支不接受任意重排',()=>{
+ assert.deepEqual(SPECIAL_TACTICS,{});
+ for(const source of OFFICER_CATALOG){
+  const u=makeOfficer(source.id,1000,0,1);
+  assert.equal(u.tacticLearning.special,false);
+  for(const type of LEARNING_TROOPS){
+   u.type=type;u.tactics=learnedTacticIds(u);
+   assert.ok(validLoadout(u,u.tactics));
+   if(u.tactics.length>1)assert.ok(!validLoadout(u,[...u.tactics].reverse()));
+  }
+ }
 });
 test('固定记录校验拒绝额外战法、篡改和旧规则存档',()=>{
  const s=newGame(71),u=s.armies[0].units[0],before=structuredClone(u.tacticLearning);
@@ -71,19 +77,21 @@ test('所有预设共用固定配置生成器，没有场景专属授予或随�
 });
 
 
-test('六名将一级专属在四兵科及升级兵种下通过真实自动施放、次数与冷却流程',()=>{
- for(const [id,special] of Object.entries(SPECIAL_TACTICS))for(const type of LEARNING_TROOPS){
+test('六名将一级进阶在默认形态下通过真实自动施放、次数与冷却流程',()=>{
+ for(const [id,label] of Object.entries({liao:'破阵','person-99':'掩杀','person-433':'怒喝','person-186':'穿杨','person-290':'锁谋','person-661':'横冲'})){
+  const officer=makeOfficer(id,3000),type=officer.type,{id:special,name}=unitTactics(officer)[0];
+  assert.equal(name,label);
   const entry=id=>({id,type,troops:3000,level:1});
   const state=createScenario('custom-battle',713,20,null,{seed:713,terrain:type==='ship'?'river':'land',ownTeam:[entry(id),entry('dun')],enemyTeam:[entry('wen')]});
   const b=state.battle,[u,ally]=b.sides[0].units,[enemy]=b.sides[1].units,skill=TACTICS_BOOK[special];
   // Fixed legal contact and wounded support target isolate eligibility from pathfinding.
   Object.assign(u,{x:4,y:3,intent:skill.threshold,cooldown:999});
   Object.assign(ally,{x:3,y:3,hp:1500,battleDamage:1500,healed:0,intent:0,cooldown:999});
-  Object.assign(enemy,{x:5,y:3,intent:100,cooldown:999});
+  Object.assign(enemy,{x:special==='rush'?7:5,y:3,intent:100,cooldown:999});
   for(const a of [u,ally,enemy])a.skillReady=Object.fromEntries(a.tactics.map(key=>[key,999]));
   u.skillReady[special]=0;assert.equal(lockDeployment(b),null);
   stepBattle(b);
-  assert.equal(u.tacticCasts[special],1,id+'/'+type);
+  assert.equal(u.tacticCasts[special],1,id+'/'+type);assert.ok(b.effects.some(e=>e.from===id&&e.label===label&&e.upgrade));
   assert.ok(u.skillReady[special]>b.tick,id+'/'+type+' cooldown');
  }
 });

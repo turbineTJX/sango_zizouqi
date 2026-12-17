@@ -1,3 +1,4 @@
+import {BRANCHES,FORM_BRANCH,OFFICER_BRANCHES} from './data/design/battle-branches.mjs';
 import {combatType,allowedFormTypes,troopTypes} from './troop-equipment.mjs';
 import {advanceBonds} from './bonds.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -27,10 +28,21 @@ export function tacticPools(type){
  const p=TROOP_TACTIC_REPERTOIRES[type],ids=p?[...p.small,...p.large]:[];
  return {low:ids.filter(id=>TACTICS_BOOK[id].learningTier==='low'),high:ids.filter(id=>TACTICS_BOOK[id].learningTier==='high')};
 }
-// A high aptitude still improves combat stats. It never adds a second ordinary action.
+const personalOrders=new Map();
+export function branchIds(id,type){
+ const branch=FORM_BRANCH[type],slots=BRANCHES[branch];
+ if(!slots)return [];
+ const record=OFFICER_BRANCHES[id];
+ // Unlisted generated troops use the first move of their current form.
+ if(!record)return [slots[0]];
+ if(!personalOrders.has(id))personalOrders.set(id,record.split(' ').map((order,i)=>Array.from(order,n=>BRANCHES[i][Number(n)-1])));
+ return personalOrders.get(id)[branch];
+}
 export function selectedTactics(u,type=u.type){
- const {low,high}=FIXED_ACTIONS[type][smallTacticCategory(u)];
- return {low:[...low],high:[...high]};
+ const fixed=FIXED_ACTIONS[type]?.[smallTacticCategory(u)];
+ if(fixed)return {low:[...fixed.low],high:[...fixed.high]};
+ const order=branchIds(u.id,type);
+ return {low:order.filter(id=>TACTICS_BOOK[id].learningTier==='low'),high:order.filter(id=>TACTICS_BOOK[id].learningTier==='high'),order:[...order]};
 }
 export function tacticLearningLimits(u,type=combatType(u)){
  const {low,high}=selectedTactics(u,type);
@@ -55,17 +67,17 @@ export function learnedTacticIds(u){
  const pool=TROOP_DESIGNS[type]?.category==='equipment'?selectedTactics(u,type):record?.byTroop[type];
  if(!pool)return [];
  const special=record.special&&specialTacticId(u.id);
- return [...(special?[special]:[]),...pool.low,...pool.high];
+ return pool.order?[...pool.order]:[...(special?[special]:[]),...pool.low,...pool.high];
 }
 export function initializeTacticLearning(u,seed=0){
  advanceBonds(u,seed);
  u.tacticLearning=createTacticLearning(u);u.tactics=learnedTacticIds(u);return u;
 }
 export function advanceTacticLearning(u){
- const order=u.tactics||[];
+
  u.tacticLearning=createTacticLearning(u);
  const ids=learnedTacticIds(u);
- u.tactics=[...order.filter(id=>ids.includes(id)),...ids.filter(id=>!order.includes(id))];
+ u.tactics=ids;
  return [];
 }
 export function validTacticLearning(u){

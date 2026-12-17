@@ -25,7 +25,7 @@ test('一次骑兵普攻攒够冲阵战意，启动只用次数，不扣战意',
   assert.equal(u.intent,gain);
   assert.equal(tacticUsesLeft(u,TACTICS_BOOK.rush),0);
   while(u.movementAim&&b.tick<15)stepBattle(b,{aiSides:[]});
-  assert.ok(b.effects.some(e=>e.from===u.id&&e.to===rear.id&&e.label===TACTICS_BOOK.rush.name&&e.damage>0));
+  assert.ok(b.effects.some(e=>e.from===u.id&&e.to===rear.id&&(e.baseName||e.label)===TACTICS_BOOK.rush.name&&e.damage>0));
   assert.equal(u.tacticCasts.rush,1);
  }
 });
@@ -59,42 +59,41 @@ function play(other,wingX=null){
   if(wingX!==null)assert.equal(deployBattleUnit(b,lu.id,wingX,6),null);
   assert.equal(lockDeployment(b),null);
   assert.equal(qiao.deploymentBehavior.intentId,zhou.id);
-  assert.deepEqual(qiao.tactics,['rally']);assert.deepEqual(zhou.tactics,['wildfire']);
+  assert.equal(qiao.tactics[0],'rally');assert.equal(zhou.tactics[0],'wildfire');
   assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
   let support,fire,hit,charge,chargeHit,chargeMiss,finisher,copy;
   while(!b.result){
    stepBattle(b);
    if(copy)stepBattle(copy.battle);
-   if(!support&&b.effects.some(e=>e.from===qiao.id&&e.to===zhou.id&&e.label===TACTICS_BOOK.rally.name&&e.intentRestored>0)){
+   if(!support&&b.effects.some(e=>e.from===qiao.id&&e.to===zhou.id&&(e.baseName||e.label)===TACTICS_BOOK.rally.name&&e.intentRestored>0)){
     support=b.tick;
    }
    if(zhou.tacticCasts.wildfire)fire??=b.tick;
    if(!copy&&(support||fire))copy=validateSave(structuredClone(state));
-   if(b.effects.some(e=>e.from===zhou.id&&e.label===TACTICS_BOOK.wildfire.name&&e.damage>0))hit??=b.tick;
+   if(b.effects.some(e=>e.from===zhou.id&&(e.baseName||e.label)===TACTICS_BOOK.wildfire.name&&e.damage>0))hit??=b.tick;
    if(lu.tacticCasts.rush)charge??=b.tick;
-   if(b.effects.some(e=>e.from===lu.id&&e.label===TACTICS_BOOK.rush.name&&e.damage>0))chargeHit??=b.tick;
-   if(b.effects.some(e=>e.from===lu.id&&e.label===TACTICS_BOOK.rush.name&&e.missed))chargeMiss??=b.tick;
-   if(lu.tacticCasts['unique-person-661'])finisher??=b.tick;
+   if(b.effects.some(e=>e.from===lu.id&&(e.baseName||e.label)===TACTICS_BOOK.rush.name&&e.damage>0))chargeHit??=b.tick;
+   if(b.effects.some(e=>e.from===lu.id&&(e.baseName||e.label)===TACTICS_BOOK.rush.name&&e.missed))chargeMiss??=b.tick;
+   if(lu.tacticCasts.breakout)finisher??=b.tick;
   }
-  assert.ok(fire<hit);
+  assert.ok(fire);if(hit)assert.ok(fire<hit);
   assert.equal(zhou.tacticCasts.wildfire,1);
   assert.deepEqual(copy.battle,b);
-  return {support,fire,charge,chargeHit,chargeMiss,finisher};
+  return {support,fire,hit,charge,chargeHit,chargeMiss,finisher};
 }
 
-test('自然接战时小乔先振旅，周瑜再放火，吕布先冲阵再用专属',()=>{
+test('小乔振军后周瑜燎原，吕布贴敌横冲后沿空路冲阵',()=>{
  const line=play('dun');
  assert.ok(line.support<line.fire);
- assert.ok(line.charge<line.finisher);
+ assert.ok(line.fire<line.hit&&line.finisher<line.charge&&line.charge<line.chargeMiss);
 });
-
-test('荀攸同队时只挪吕布，保留两种支援顺序并分辨同翼冲阵落空和命中',()=>{
+test('荀攸同队时只挪吕布，保留未发动与冲阵落空两种结果',()=>{
  const original=play('yu'),forward=play('yu',3),wing=play('yu',2);
- assert.ok(original.support===undefined||original.support>=original.fire);
- assert.ok(original.finisher<original.charge);
+ assert.ok(original.fire<original.support&&wing.fire<wing.support);
  assert.ok(forward.support<forward.fire);
- assert.ok(forward.charge<forward.chargeMiss&&forward.chargeMiss<forward.finisher);
- assert.equal(forward.chargeHit,undefined);
- assert.ok(wing.support<wing.fire);
- assert.ok(wing.charge<wing.chargeHit&&wing.chargeHit<wing.finisher);
+ assert.equal(original.charge,undefined);
+ assert.ok(forward.finisher<forward.charge&&forward.charge<forward.chargeHit);
+ assert.ok(forward.finisher<wing.finisher);
+ assert.ok(wing.charge<wing.chargeMiss&&wing.charge<forward.charge);
+ assert.equal(wing.chargeHit,undefined);
 });

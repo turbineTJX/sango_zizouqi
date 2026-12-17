@@ -77,7 +77,7 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  if(t.range>1){const extra=Math.max(on('longRange')?statusValue(u,'longRange','amount'):0,on('emplaced')?1:0,on('anchored')?statusValue(u,'anchored','amount'):0)-(on('shortRange')?statusValue(u,'shortRange','amount'):0);range.length=0;if(extra)range.push({label:'射程状态（同类取最高）',add:Math.max((t.minRange||1)-t.range,extra)});}
  if(!u.formType&&u.equipment?.siege&&t.move>TROOPS[u.equipment.siege].move)move.push({label:'携带兵器',factor:TROOPS[u.equipment.siege].move/t.move});
  stat('move',t.move,0,'兵种决定',move);if(out.move>FORMATION.maxMove){breakdown.move.modifiers.push({label:'每回合逐格移动上限',factor:FORMATION.maxMove/out.move});out.move=FORMATION.maxMove;breakdown.move.value=out.move;}stat('range',t.range,0,'兵种决定',range);stat('siege',out.attack*t.siegeFactor,0,`${t.name}攻城系数 × ${Math.round(t.siegeFactor*100)}%（已计入基础）`);
- const intervalFactor=on('attackHaste')?1-statusValue(u,'attackHaste','fraction'):1;
+ const intervalFactor=(on('attackHaste')?1-statusValue(u,'attackHaste','fraction'):1)*(on('attackSlow')?1+statusValue(u,'attackSlow','fraction'):1);
  stat('attackSpeed',1000/(700*t.interval),0,'兵种攻击间隔 '+Math.round(t.interval*700)+' 毫秒',[{label:'攻速状态',factor:1/intervalFactor}]);
  const speedFactors=(passives.attackSpeed||[]).reduce((factor,m)=>factor*(m.factor??1),1);
  const weaponSpeed=weapon?.attribute==='attackSpeed'?1+weapon.percent/100:1;

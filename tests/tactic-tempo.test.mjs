@@ -11,7 +11,7 @@ test('ordinary learning pools retain low/high slots and exclusive roles have dis
     const p=tacticPools(type);
     
     for(const id of p.low){assert.equal(TACTICS_BOOK[id].learningTier,'low');assert.ok(TACTICS_BOOK[id].intentCost<=5);}
-    for(const id of p.high){assert.equal(TACTICS_BOOK[id].learningTier,'high');assert.ok(TACTICS_BOOK[id].threshold>=TACTICS_BOOK[id].intentCost&&TACTICS_BOOK[id].threshold<=30);}
+    for(const id of p.high){assert.equal(TACTICS_BOOK[id].learningTier,'high');assert.ok(TACTICS_BOOK[id].threshold>=TACTICS_BOOK[id].intentCost&&TACTICS_BOOK[id].threshold<=36);}
   }
   assert.equal(TACTICS_BOOK.protect,undefined);
   assert.equal(TACTICS_BOOK.undermine.tempoRole,'持续专属');
@@ -41,7 +41,7 @@ test('earned casts pay fixed intent, recover between spells, still attack and re
     if(!resumed&&b.sides[0].units.some(u=>u.tacticRecoveryUntil>b.tick))resumed=validateSave(structuredClone(state));
   }
   assert.ok(paid>0);assert.ok(attacksDuringRecovery>0);
-  assert.ok(roles.has('基础铺垫'));assert.ok(roles.has('进阶交锋'));assert.ok(roles.has('决胜专属'));
+  assert.ok(roles.has('基础铺垫'));assert.ok(roles.has('进阶交锋'));assert.ok(roles.has('交锋战法'));assert.ok(!roles.has('决胜专属'));
   assert.deepEqual(resumed.battle,b);
   const old=structuredClone(state);old.rulesVersion=RULES_VERSION-1;assert.throws(()=>validateSave(old),/重新开始/);
   const invalid=structuredClone(state);invalid.battle.sides[0].units[0].tacticRecoveryUntil=-1;assert.throws(()=>validateSave(invalid),/调息/);

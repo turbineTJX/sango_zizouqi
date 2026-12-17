@@ -18,6 +18,11 @@ export function tacticPowerValue(attributes,skill){
 }
 export function tacticPowerProfile(s){
   const checks=[];
+  if(s.id==='silencePlan')checks.push('seal');
+  if(s.upgrade){
+    const extra={warCry:'confuse',discern:'seal',disorder:'confuse',encircle:'stun',rush:'confuse',raid:'seal',cutRoute:'stun',navalRam:'knockback'}[s.id];
+    if(extra)checks.push(extra);
+  }
   if(s.control==='stun'||s.statusKey==='stun')checks.push('stun');
   if(s.control==='root')checks.push('root');
   if(['root','disarm'].includes(s.statusKey))checks.push(s.statusKey);

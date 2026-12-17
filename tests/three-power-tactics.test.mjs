@@ -77,10 +77,10 @@ test('static military assessment includes political strength in ordinary group p
 test('changing form retains each stock, cooldown and recovery',()=>{
  const u=makeOfficer('dun',3000);u.type='spear';u.equipment={siege:null,ship:'ship'};advanceTacticLearning(u);
  const base=selectedTactics(u,'spear'),ship=selectedTactics(u,'ship');
- const before=TACTICS_BOOK[base.low[0]],after=TACTICS_BOOK[ship.low[0]],major=TACTICS_BOOK[ship.high[0]];
+ const before=TACTICS_BOOK.phalanx,after=TACTICS_BOOK.broadside,major=TACTICS_BOOK.rally;
  u.tacticCasts={[before.id]:2};u.skillReady={[before.id]:40};u.tacticUseBonus={};u.tacticRestored={};u.tacticCommandRestored={};
  assert.equal(tacticSlot(before,u),tacticSlot(after,u));assert.notEqual(tacticSlot(major,u),tacticSlot(after,u));
- u.formType='ship';assert.equal(tacticUsesLeft(u,after),0);assert.equal(tacticReadyAt(u,after),40);assert.equal(tacticUsesLeft(u,major),1);
- assert.deepEqual(recoverTacticUses(u,[after]),[after]);assert.equal(tacticUsesLeft(u,before),1);assert.equal(tacticUsesLeft(u,after),1);assert.equal(tacticReadyAt(u,after),40);
- const refreshed=commandRefresh(u,{strength:.5},10);assert.equal(Object.values(refreshed.restored).reduce((n,v)=>n+v,0),1);assert.equal(tacticUsesLeft(u,after),2);assert.equal(tacticUsesLeft(u,before),2);assert.equal(tacticReadyAt(u,after),25);
+ u.formType='ship';assert.equal(tacticUsesLeft(u,after),0);assert.equal(tacticReadyAt(u,after),40);assert.equal(tacticUsesLeft(u,major),2);
+ assert.deepEqual(recoverTacticUses(u,[after]),[after]);assert.equal(tacticUsesLeft(u,before),1);assert.equal(tacticUsesLeft(u,after),0);assert.equal(tacticReadyAt(u,after),40);
+ const refreshed=commandRefresh(u,{strength:.5},10);assert.equal(Object.values(refreshed.restored).reduce((n,v)=>n+v,0),1);assert.equal(tacticUsesLeft(u,after),1);assert.equal(tacticUsesLeft(u,before),2);assert.equal(tacticReadyAt(u,after),25);
 });

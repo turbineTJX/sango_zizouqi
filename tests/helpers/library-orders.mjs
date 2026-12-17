@@ -36,4 +36,5 @@ for(const [key,ids] of Object.entries(providers)){
 }
 
 import {STRATAGEMS} from '../../stratagems.mjs';
-Object.assign(STRATAGEMS,structuredClone(STRATAGEM_DESIGNS));
+for(const key of Object.keys(STRATAGEMS))if(!providers[key])delete STRATAGEMS[key];
+for(const key of Object.keys(providers))STRATAGEMS[key]=structuredClone(STRATAGEM_DESIGNS[key]);

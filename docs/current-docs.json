@@ -1,9 +1,11 @@
 {
-  "rulesVersion": 160,
+  "rulesVersion": 162,
   "files": [
     "docs/主城与府分层设计候选.md",
     "docs/布阵与自动战斗重设计.md",
     "docs/即时自走战斗玩法方案.md",
+    "docs/名将军略与战法特性详案.md",
+    "docs/兵种六战法与名将特性.md",
     "docs/军略组合与代价.md",
     "docs/短控联动试玩.md",
     "docs/战法分层与状态覆盖草案.md",
@@ -85,7 +87,7 @@
     "docs/大地图逐点选路-规则63.md",
     "docs/守城预编与内政兼任.md",
     "docs/强化普攻-规则28.md",
-    "docs/战前意图与基础军令.md",
+    "docs/布阵与基础军令.md",
     "docs/战役与普通模式共用交互.md",
     "docs/战役生成器与验证-规则58.md",
     "docs/战斗信息面板.md",
@@ -131,7 +133,7 @@
     "docs/后期进攻停滞诊断-20261104.md"
   ],
   "runtimeVersions": {
-    "rules": 160,
+    "rules": 162,
     "campaign": 74,
     "ai": 23,
     "strategy": 14,

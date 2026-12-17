@@ -50,7 +50,7 @@ test('all primary effects respond to caster attributes; 20 points double the mai
  for(const [key,s]of Object.entries(STRATAGEMS)){
   const id=s.roster[0],profiles=[60,80,100].map(n=>stratagemProfile(key,{id,leadership:n,intellect:n}));
   const primary=p=>s.scaling==='strength'?p.strength:s.scaling==='count'?p.count:s.scaling==='resolve'?p.resolve:s.scaling==='disciplineDuration'?commandProtectionDuration(100,p.power):p.duration;
-  assert.deepEqual(profiles.map(primary),s.combination?[Math.round(s.duration*.5),s.duration,Math.min(s.cooldown-1,s.duration*2)]:[primary(profiles[1])/2,primary(profiles[1]),primary(profiles[1])*2],key);
+  assert.deepEqual(profiles.map(primary),s.combination||s.scaling==='duration'?[Math.round(s.duration*.5),s.duration,Math.min(s.cooldown-1,s.duration*2)]:[primary(profiles[1])/2,primary(profiles[1]),primary(profiles[1])*2],key);
   assert.equal(stratagemProfile(key,{id,leadership:120,intellect:120}).power,2);
   assert.equal(stratagemProfile(key,{id,leadership:0,intellect:0}).power,.5);
   assert.deepEqual(stratagemProfile(key,{id,force:1,politics:1,charm:1}),stratagemProfile(key,{id,force:100,politics:100,charm:100}));

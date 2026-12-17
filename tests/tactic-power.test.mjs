@@ -73,7 +73,7 @@ test('multi-hit burst shares one power-dependent critical roll per target',()=>{
 
 test('control duration grows with power and potency remains bounded',()=>{
  assert.ok(powerDuration(8,560)>powerDuration(8,80));
- for(const skill of ['phalanx','bulwark']){const x=scene(skill,71,10000);cast(x);assert.equal(x.u.statuses[skill].potency,1.6);assert.ok(unitAttributes(x.u,x.b).damageReduction<1);}
+ for(const skill of ['phalanx','bulwark']){const x=scene(skill,71,10000);cast(x);assert.equal(x.u.statuses[skill].potency,skill==='phalanx'?1:1.6);assert.ok(unitAttributes(x.u,x.b).damageReduction<1);}
 });
 
 test('current saves resume identical probability rolls and reject malformed event probabilities',()=>{

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>兵种六战法与名将特性</title>
+<style>
+:root{--ink:#192d2c;--pine:#154c45;--red:#963f30;--paper:#f6f3eb;--line:#dcd8ce;--muted:#5c6865;--serif:"Songti SC","STSong","SimSun",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.68 "Microsoft YaHei","PingFang SC",sans-serif}
+button,select,input{font:inherit;color:inherit} button,select{cursor:pointer} button{background:none;border:0} :focus-visible{outline:3px solid #c18030;outline-offset:1px}
+.wrap{width:min(1380px,94%);margin:auto} header{background:#153b38;color:#fffcee;border-bottom:4px solid #b69960}
+header .wrap{padding:24px 6px 22px;display:flex;align-items:center;gap:20px} h1,h2,h3,p{margin:0} h1,h2{font-family:var(--serif)}
+h1{font-size:clamp(26px,3vw,39px);letter-spacing:.07em;line-height:1.35} header p{font-size:14px;color:#d2ddd3;margin-top:7px}
+.stamp{flex:none;display:grid;place-content:center;width:57px;height:57px;font:700 21px/1.07 var(--serif);color:#fff5dc;background:#a44b35;border:1px solid #db997c;outline:1px solid #e7b093;outline-offset:-5px;transform:rotate(-4deg);border-radius:5px}
+.top-tools{margin-left:auto;display:flex;gap:8px}
+.top-tools button{border:1px solid #a0bab3;padding:7px 15px;border-radius:5px;white-space:nowrap}
+#motion-gallery{background:#f3d89d;color:#263d36;border-color:#f3d89d;font-weight:600}#motion-gallery:hover{background:#ffedbf}
+#about:hover{background:#ffffff17}.filter{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.35fr auto;gap:10px;align-items:end;margin:21px 0 17px}
+label{font-size:13px;color:var(--muted)}input,select{min-width:0;width:100%;background:#fffdf8;color:var(--ink);padding:0 10px;height:42px;border:1px solid #c6c8bd;border-radius:5px;font-size:15px;margin-top:4px}
+#reset{color:var(--pine);height:42px;padding:0 8px} #reset:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:minmax(412px,.83fr) minmax(460px,1.17fr);gap:19px;align-items:start;margin-bottom:28px}
+.book,.page,dialog{border:1px solid var(--line);border-radius:8px;background:#fffefa;box-shadow:0 4px 12px #32382c05;overflow:hidden}
+.strip{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:10px 15px;background:#ebe8df}
+.strip strong{font-size:15px;color:var(--ink)}.list{height:clamp(395px,calc(100vh - 324px),780px);overflow:auto;overscroll-behavior:contain}
+.row{width:100%;display:grid;align-items:center;text-align:left;gap:8px;border-bottom:1px solid #eae8e1}
+.row:hover{background:#f5f3ec}.row[aria-pressed=true]{box-shadow:inset 4px 0 var(--pine);background:#e6efe8}
+.row b{font-size:16px}.row span{font-size:14px}.row small{font-size:12px;display:block;color:var(--muted)}
+.tag{display:inline-block;color:#435952;background:#edece5;text-align:center;font-size:12px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.page{position:sticky;top:12px;padding:clamp(20px,2.2vw,34px);border-top:4px solid var(--pine)}
+h2{line-height:1.3}
+h3{font-size:14px;color:var(--pine);margin-bottom:4px}.play{margin:17px 0 19px;padding:13px 16px;border-left:3px solid #ae7859;background:#f8f1e7}
+.play h3{color:#85412d}.fine{font-size:13px;color:var(--muted)}
+.sub{display:flex;gap:8px;justify-content:space-between;align-items:center;padding-top:13px;margin-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+a{color:var(--pine);text-underline-offset:3px}.empty{padding:45px 16px;color:var(--muted);text-align:center}
+dialog{width:min(725px,95vw);max-height:85vh;padding:0;overflow:auto;color:var(--ink)}dialog::backdrop{background:#132c2cad}
+dialog .strip{position:sticky;top:0;padding:13px 23px}dialog .text{padding:20px 24px}dialog p{margin-bottom:13px}
+dialog a{display:inline-block;margin:4px 13px 4px 0;font-size:14px}
+@media(max-width:975px){.filter{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}.list{height:min(36vh,380px)}.page{position:static}.stamp{display:none}header .wrap{padding:16px 0;gap:9px}#about{padding:6px 9px;font-size:13px}}
+@media(max-width:600px){body{font-size:14px}header .wrap{display:grid;grid-template-columns:1fr auto}header .wrap>div:nth-child(2){display:contents}header p{grid-row:2;grid-column:1/-1;margin:0;font-size:12px}h1{font-size:22px;letter-spacing:.03em}.filter{grid-template-columns:1fr 1fr;gap:6px 9px;margin:10px 0}input,select{height:36px;font-size:14px;margin-top:1px}#reset{height:36px}#q{font-size:14px}.strip{padding:7px 10px;font-size:12px}}
+@media(min-width:976px){.list{height:clamp(415px,calc(100vh - 302px),800px)}}
+@media(max-width:975px){.list{height:auto}}
+.sub{margin-top:10px;padding-top:9px}
+header p{text-wrap:balance}.book .strip{padding:11px 14px}.strip strong{font-size:14px}
+.layout{gap:16px}.row{grid-template-columns:minmax(72px,1.1fr) 1fr 1fr 1fr;font-size:14px;text-align:left;line-height:1.55;padding:11px 14px}
+.row b{color:#153b38}.row .red{color:var(--red);font-weight:600}.row span:last-child{color:#405853}
+.page{padding:20px 23px 15px}.line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.line h2{font-size:28px;letter-spacing:.04em}.desc{font-size:13px;color:var(--muted);margin-top:5px}
+.line select{width:auto;min-width:106px;height:36px;margin:0 0 0 auto}.line .restore{color:var(--pine);font-size:13px;text-decoration:underline;padding:0}
+.band{display:flex;justify-content:space-between;gap:6px;font-size:13px;flex-wrap:wrap;margin:10px 0 7px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tile{background:#f1f6f1;border:1px solid #c7d8ce;color:var(--pine);border-radius:6px;text-align:left;padding:7px 10px;position:relative;min-height:62px}
+.tile strong{display:block;font-size:17px}.tile small{font-size:12px;display:flex;justify-content:space-between;gap:3px}
+.tile[data-on=false]{background:#f5f4ef;color:#75776f;border-color:#e6e3dc}
+.tile[data-advanced=true]{color:#913f2c;background:#fff1e4;border-color:#cf936e}
+.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px currentColor}.tile:hover{border-color:currentColor}
+.tip{font-size:13px;color:#865035;line-height:1.65;margin:7px 0 10px}
+.section{border-top:1px solid var(--line);padding:10px 0 0;margin:10px 0 0}
+.section h3,.play h3{font-size:16px;margin:0}.section p,.play p{font-size:14px;line-height:1.72;margin:3px 0}
+.play{padding:10px 13px;margin:9px 0}.play b{color:#85412d}.section .tag{font-size:12px}
+.chips{display:flex;gap:4px 7px;flex-wrap:wrap;margin-top:6px}.chips button{color:var(--pine);font-size:13px;padding:2px 9px;border:1px solid #bdd0c7;border-radius:4px}
+.chips button:hover{background:#e6efe8}.chips button[aria-pressed=true]{color:#fff;background:var(--pine)}
+.sub{font-size:12px;line-height:1.7}.sub a{white-space:nowrap}
+@media(max-width:975px){.row{grid-template-columns:1fr 1fr 1fr 1fr}.list{max-height:29vh}.page{padding:15px}}
+@media(max-width:600px){.tile{padding:6px;min-height:56px}.tile small{font-size:11px}.tile strong{font-size:15px}.line h2{font-size:22px}
+.line{gap:6px}.line .restore{font-size:12px}.line select{font-size:14px;min-width:88px;padding:0 3px}.band{margin:7px 0}.page{padding:13px 11px}
+.row{padding:9px 10px;gap:4px;grid-template-columns:1.05fr .93fr .85fr 1fr}.row b,.row span{font-size:13px}.row small{font-size:11px}
+.grid{gap:5px}.list{max-height:24vh}.book .strip{font-size:11px;padding:7px 9px}.book .strip strong{font-size:12px}
+h1{font-size:20px}.filter{margin:8px 0}.tip{font-size:12px}.section h3,.play h3{font-size:15px}}
+@media(max-width:355px){.line{gap:5px}.tile small{font-size:10px}h1{font-size:17px}.tile{padding:5px}.line h2{font-size:20px}.tile strong{font-size:14px}.book .strip span{font-size:10px}.line select{height:32px}}
+.comparison{margin:12px 0;color:#f6f3eb;background:#183734;border-radius:7px;overflow:hidden;font-size:13px}
+.duet{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#af9b71}
+.duet figure{position:relative;margin:0;min-width:0}.duet canvas{display:block;width:100%;aspect-ratio:2}
+.duet figcaption{position:absolute;top:0;left:0;right:0;background:linear-gradient(#081715bd,transparent);padding:5px 10px 16px;display:flex;align-items:center;gap:6px;color:#fffbe8}
+.duet strong{font:700 20px var(--serif)}.duet figure+figure strong{color:#ffe399}
+.comparison .controls{display:flex;align-items:center;gap:7px;padding:8px 11px 4px}
+.comparison button{border-radius:4px;padding:3px 6px;color:#fcf7e8;white-space:nowrap}
+.comparison button:hover,.comparison button[aria-pressed=true]{background:#426659}
+.comparison input{flex:1;min-width:32px;height:18px;margin:0;padding:0;background:none;accent-color:#daa754;cursor:pointer}
+.comparison output{color:#ffe1a2;min-width:2.1em}.comparison [data-hint],.comparison [data-warning]{margin:3px 15px 10px;line-height:1.65;color:#e1ece5}
+#motion-focus{width:min(1170px,96vw);max-height:94vh;border:0;background:#183734}
+.motion-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;color:#fff5d8}
+.motion-nav button{padding:4px 10px;white-space:nowrap}.motion-nav button:hover{background:#31554d;border-radius:4px}
+.motion-nav select{margin:0;background:#fff9e7;height:34px;width:min(252px,55%);text-align:center}
+@media(max-width:700px){.top-tools{margin-left:0}.top-tools button,.motion-nav button{padding:5px 7px;font-size:13px}
+.motion-nav select{font-size:13px;padding:0 3px}.motion-nav{gap:4px;padding:6px}}
+@media(max-width:600px){.top-tools,h1{grid-column:1/-1}.top-tools{grid-row:3}}
+#motion-focus .comparison{margin:0;font-size:16px}#motion-focus .duet strong{font-size:25px}
+@media(max-width:620px){.comparison .controls{gap:3px;padding:6px 6px 3px}.comparison button{padding:3px 4px}.comparison{font-size:12px}
+.duet figcaption{font-size:11px;padding:2px 5px 8px}.duet strong{font-size:15px}.comparison [data-hint]{margin:3px 10px 9px}
+#motion-focus .duet{grid-template-columns:1fr}#motion-focus .comparison{font-size:14px}#motion-focus .duet strong{font-size:20px}}
+.list-head,.row{display:grid;align-items:center;gap:7px;grid-template-columns:1.05fr minmax(0,2.35fr) .69fr 1fr}
+.list-head{padding:6px 14px;color:#51645d;font-size:12px;background:#fcfaf4;border-bottom:1px solid var(--line)}
+#match-form{width:auto;font-size:13px;height:32px;margin:0}.book .strip{padding-block:8px}
+.row .moves{line-height:1.6;font-size:13px;color:#25493e}.moves i{font-style:normal;white-space:nowrap}
+.row small{font-weight:400}.row small.identity{color:#875337}
+@media(min-width:976px){.list{height:clamp(415px,calc(100vh - 332px),820px)}}
+.intro{font-size:14px;color:#354d45;margin-top:5px}.switch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 0 6px}
+.switch button{color:var(--pine);font-size:13px;text-decoration:underline}.branches{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.branches button{color:#465651;display:flex;gap:11px;align-items:baseline;padding:7px 9px;background:#f6f5f0;border-radius:4px;border:1px solid #e2e3d9;text-align:left;line-height:1.55;font-size:13px}
+.branches b{flex:none;color:var(--pine);min-width:3em}.branches button[aria-pressed=true]{background:#e4f0e9;border-color:#719888}
+.branches button:hover{border-color:#627e72}.branches .red,.priority .red{color:#a14026;font-weight:600}
+.priority{font-size:14px;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--pine)}
+.priority span{display:inline-flex;align-items:center;gap:4px}.priority em{font:600 11px/17px sans-serif;width:17px;height:17px;color:#fff;background:#35685f;border-radius:50%;text-align:center}.priority .red em{background:#9a4426}
+@media(max-width:1120px){.branches button{gap:3px;font-size:12px;padding:6px 7px}.row .moves{font-size:12px}}
+@media(max-width:600px){.branches{grid-template-columns:1fr;gap:3px}.branches button{padding:4px 8px;gap:12px;font-size:13px}.branches b{min-width:4em}
+.list-head,.row{padding-inline:9px;gap:4px;grid-template-columns:1.13fr minmax(0,2.2fr) .7fr 1.08fr}.list-head{font-size:11px}
+.row span{font-size:12px}.intro{font-size:13px}.priority{font-size:13px;gap:5px}.band .fine{font-size:11px}.row{min-height:55px}.line h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="stamp" aria-hidden="true">兵法<br>拟案</div>
+<div><h1>兵种六战法与名将特性</h1><p>个人战法树开局固定，换兵种看分支。战中自动施放，特性只进阶已掌握的一招。正式对局保留在场羁绊。</p></div>
+<div class="top-tools"><button id="motion-gallery">战法动画</button><button id="about">规则与出处</button></div>
+</div></header>
+<main class="wrap">
+<div class="filter">
+<label>搜索<input id="q" type="search" placeholder="姓名、字、打法或战法名"></label>
+<label>人物分组<select id="group"><option value="">全部人物</option></select></label>
+<label>特性<select id="trait"><option value="">全部特性</option></select></label>
+<label>军略<select id="command"><option value="">全部军略</option></select></label>
+<label>开局在仕或在野<select id="scenario"><option value="">不限剧本</option></select></label>
+<button id="reset">清空筛选</button>
+</div>
+<div class="layout">
+<section class="book"><div class="strip"><strong id="count" aria-live="polite"></strong><select id="match-form" aria-label="全员按同兵种对照"><option value="">各人建议形态</option></select></div>
+<div class="list-head"><span>武将</span><span>已掌握战法</span><span>特性</span><span>军略</span></div>
+<div class="list" id="list" aria-label="武将与建议形态"></div></section>
+<article class="page" id="page" aria-live="polite"></article>
+</div></main>
+<dialog id="rules"><div class="strip"><strong>设计口径与资料出处</strong><button id="close">关闭 ×</button></div><div class="text" id="reading"></div></dialog>
+<dialog id="motion-focus" aria-label="放大战法动作对照">
+  <div class="motion-nav"><button data-prev>上一组</button><select aria-label="选择战法动画"></select><button data-next>下一组</button></div>
+</dialog>
+<section id="motion-panel" class="comparison" aria-label="战法动作对照">
+<div class="duet">
+<figure><figcaption>基础<strong></strong></figcaption><canvas aria-label="基础动作"></canvas></figure>
+<figure><figcaption>进阶<strong></strong></figcaption><canvas aria-label="进阶动作"></canvas></figure>
+</div>
+<div class="controls">
+<button data-pause>暂停</button><button data-replay>重播</button><button data-slow aria-pressed="false">慢放</button>
+<input type="range" min="0" max="100" step="1" value="0" aria-label="同步拖动两招动作进度">
+<output></output><button data-expand>放大</button>
+</div>
+<p data-hint></p><p data-warning hidden>当前设备无法使用三维模型，方块标示军阵位置。</p></section>
+<!-- /*THREE_LICENSE*/ -->
+<script>/*MOTION*/</script>
+<script>
+const catalog=/*CATALOG*/;
+/*SLOTS*/
+const {people,available,branchOrder,skills,forms,slots,commands,scenarios,groupNames,rules,sources}=catalog;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const badge=s=>'<span class="tag">'+esc(s)+'</span>';
+const link=([s,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(s)+'</a>';
+const from={'7':'7 的稀有特技','8':'8 的人物与年代','9':'9 的人物表','10':'10 的人才表','11':'11 的兵科与特技','12':'12 的武将评选','13':'13 的人物及战法','14战法':'14 战法表','14个性':'个性表','14人物':'女将表'};
+const fields=['q','group','trait','command','scenario','match-form'];
+const compare=OfficerAnimation.createComparison($('motion-panel'),skills,forms);
+const book=new Map(skills.map(s=>[s.skill,s]));
+const roster=['张辽','关羽','吕布','马超','赵云','高顺','张飞','黄忠','诸葛亮','周瑜','庞统','陆逊','法正','司马懿','曹操','刘备','孙权'];
+const rank=p=>roster.includes(p.name)?roster.indexOf(p.name):roster.length;
+people.sort((a,b)=>rank(a)-rank(b));
+$('reading').innerHTML='<h3>开局即会，换兵换招</h3><p>每名武将都有固定的个人战法树。当前兵种决定用哪一支，每次按当前战况给可用的招式评分，选一招发动。武力、智力、适性和等级都不决定学会哪招。灰色格只供查阅。</p>'+
+ '<p>共 '+people.length+' 人，七个剧本中有 '+available+' 人在仕或在野，其余仅供查阅。168 人有战法特性。十条分支覆盖二十种形态，每个兵种武智各三招。建议形态与战法树不改变出场、装备和任职资格。</p>'+
+ rules.map(r=>'<p>'+esc(r)+'</p>').join('')+
+ '<h3>历代选人参考</h3><p>《三国志》VII 至 14 的人物和机制仅作选人参考。战法表与人物评选含社区整理。人物和原有能力从本项目规则 '+catalog.version+' 读取，个人分支与正式战斗配置逐项核对。</p>'+sources.map(link).join('');
+$('about').onclick=()=>$('rules').showModal();
+$('close').onclick=()=>$('rules').close();
+for(const [key,list] of Object.entries({group:groupNames,trait:[...skills.map(s=>s.trait),'—'],command:[...commands.map(c=>c.name),'—'],scenario:scenarios})){
+  for(const s of list)$(key).add(new Option(s==='—'?(key==='trait'?'无战法特性':'无军略'):s,s));
+}
+const byForm=new Map(forms.map(f=>[f.name,f]));
+for(const f of forms)$('match-form').add(new Option('对照'+f.name,f.name));
+const branchForms=branchOrder.map(key=>byForm.get(key));
+const chosen=p=>byForm.get($('match-form').value||p.pick);
+const known=(p,f)=>p.tree[f.branch];
+const moveName=(p,s)=>s===p.skill?p.advanced:s;
+const moveList=(p,f)=>known(p,f).map(s=>'<i class="'+(s===p.skill?'red':'')+'">'+esc(moveName(p,s))+'</i>').join('、');
+let selected=people[0],current=selected.pick,focusSkill=selected.skill,subset=[],showAll=false;
+function detail(){
+  if(!selected){$('page').innerHTML='<p class="empty">没有匹配的武将，可清空筛选重新查找。</p>';return}
+  const p=selected, form=byForm.get(current), grade=p.gradeByForm[current];
+  const open=activeSlots(p,form);
+  const pos=form.names.indexOf(p.skill),active=open.includes(pos);
+  const display=slotNames(form,p,open);
+  const cmd=commands.find(c=>c.name===p.command);
+  const sc=scenarios.indexOf($('scenario').value);
+  const origin=sources.find(([title])=>title===from[p.ref]);
+  const note=sc>=0?scenarios[sc]+'　'+p.opening[sc]:p.unavailable?'仅供查阅，七个剧本均不登场。':p.opening.includes('在野')?'部分剧本开局在野，可按剧本筛选。':'剧本筛选只列开局在仕或在野人物。';
+  const tips=!p.trait?'本将没有战法特性，已掌握的招式沿用原名。':active?'「'+p.trait+'」使「'+p.skill+'」进阶为「'+p.advanced+'」，顺位不变。':
+    '「'+p.trait+'」休眠。'+(pos<0?current+'的六招里没有「'+p.skill+'」。':p.name+'带'+current+'时未掌握「'+p.skill+'」。')+'可试'+p.pick+'。';
+  const option=f=>'<option '+(f.name===current?'selected ':'')+'value="'+esc(f.name)+'">'+esc(f.name)+' '+p.gradeByForm[f.name]+'</option>';
+  const branches=branchForms.filter((f,i)=>showAll||i<4||f.branch===form.branch||f.branch===byForm.get(p.pick).branch);
+  const tree=branches.map(f=>{
+    const active=form.branch===f.branch;
+    const title=active?form.name:f.name;
+    const variants=forms.filter(other=>other.branch===f.branch).map(other=>other.name).join('、');
+    return '<button title="'+esc(variants)+'" data-branch="'+esc(f.name)+'" aria-pressed="'+active+'"><b>'+esc(title)+'</b><span class="moves">'+moveList(p,f)+'</span></button>';
+  }).join('');
+  const priority=open.map((i,n)=>'<span class="'+(i===pos?'red':'')+'"><em>'+(i+1)+'</em>'+esc(display[i])+'</span>').join('');
+  const grid=form.names.map((name,i)=>{
+    const available=open.includes(i), upgraded=available && i===pos;
+    const tag=available?'战意 '+book.get(name).cost:'未掌握';
+    return '<button class="tile" data-on="'+available+'" data-advanced="'+upgraded+'" aria-pressed="'+(name===focusSkill)+'"><small>'+slots[i]+'<span>'+tag+'</span></small><strong>'+esc(display[i])+'</strong></button>';
+  }).join('');
+  const highlighted=book.get(focusSkill);
+  const applicable=focusSkill===p.skill && active;
+  const preview=applicable?'本将生效':p.skill===focusSkill?'本分支未掌握':'进阶预览';
+  const others=people.filter(o=>o.skill===focusSkill);
+  const availText=focusSkill===p.skill?others.length+' 人持有':'持有此特性的武将';
+  const chips=others.map(o=>'<button aria-pressed="'+(o===p)+'">'+esc(o.name)+'</button>').join('');
+  $('page').innerHTML='<div class="line"><h2>'+esc(p.name)+'</h2>'+badge(p.style)+(p.trait?badge(p.trait):'')+
+   '<select id="form" aria-label="预览兵种与形态">'+forms.map(option).join('')+'</select><button id="restore" class="restore">建议形态</button></div>'+
+   '<p class="desc">'+esc(p.identity||p.group)+(p.courtesy?'　字'+esc(p.courtesy):'')+'　武力 '+p.force+'　智力 '+p.intellect+'　'+esc(form.name)+'适性 '+grade+'</p>'+
+   '<p class="intro">'+esc(p.advice)+'</p>'+
+   '<div class="switch"><h3>个人战法树</h3><button id="showAll" aria-expanded="'+showAll+'">'+(showAll?'收起分支':'查看全部十个分支')+'</button></div>'+
+   '<div class="branches">'+tree+'</div>'+
+   '<div class="priority"><b>已掌握战法</b>'+priority+'</div>'+
+   '<div class="band"><b>'+esc(form.name)+'　掌握 '+open.length+' / 6</b><span class="fine">按战况评分，自动选择可用招式</span></div>'+
+   '<div class="grid">'+grid+'</div><div class="tip">'+esc(tips)+'</div>'+
+   '<div id="motion-slot"></div>'+
+   '<section class="section"><h3>基础战法　'+esc(focusSkill)+'　'+badge('战意 '+highlighted.cost)+'</h3><p>'+esc(highlighted.base)+'</p></section>'+
+   '<section class="play"><h3>进阶战法　'+esc(highlighted.advanced)+'　'+badge(preview)+'</h3><p>'+esc(highlighted.enhancement)+'</p><p>'+esc(highlighted.bonus)+'</p></section>'+
+   '<section class="section"><h3>军略　'+esc(cmd?cmd.name:'无')+'</h3><p>'+(cmd?esc(cmd.base+cmd.bonus):'可由另一名合资格的军团长或军师提供军略。')+'</p></section>'+
+   '<section class="section"><h3>特性「'+esc(highlighted.trait)+'」　<span class="fine">'+availText+'，点姓名比较</span></h3><div class="chips">'+chips+'</div></section>'+
+   '<div class="sub"><span>现行默认　'+esc([p.defaultForm,p.current,p.existing,...p.tags,p.currentCommand==='—'?'':p.currentCommand].filter(Boolean).join('、'))+'</span>'+
+   '<button class="restore" id="defaultForm">查看默认兵种</button><span>'+esc(note)+'</span><span>选人参考　'+(origin?link(origin):'内置人物库')+'</span></div>';
+  compare($('motion-slot'),highlighted,form);
+  $('showAll').onclick=()=>{showAll=!showAll;detail();$('showAll').focus({preventScroll:true});};
+  $('page').querySelectorAll('[data-branch]').forEach(btn=>btn.onclick=()=>{
+    if(btn.dataset.branch!==form.branch)changeForm(btn.dataset.branch);
+  });
+  $('form').onchange=()=>changeForm($('form').value);
+  $('restore').onclick=()=>changeForm(p.pick);
+  $('defaultForm').onclick=()=>changeForm(p.defaultForm);
+  $('page').querySelectorAll('.tile').forEach((el,i)=>el.onclick=()=>{
+    focusSkill=form.names[i];detail();
+    $('page').querySelectorAll('.tile')[i].focus({preventScroll:true});
+  });
+  $('page').querySelectorAll('.chips button').forEach((el,i)=>el.onclick=()=>{
+    const next=others[i];
+    if(!subset.includes(next))clear();
+    $('match-form').value='';
+    select(next);draw();
+  });
+}
+function highlight(p,form) {
+  const knownHere=known(p,form);
+  return knownHere.includes(p.skill)?p.skill:knownHere[0];
+}
+function changeForm(next){
+  current=next;
+  focusSkill=highlight(selected,byForm.get(next));
+  detail();
+  $('form').focus({preventScroll:true});
+}
+function select(p){
+  selected=p;
+  if(p){current=chosen(p).name;focusSkill=highlight(p,chosen(p))}
+}
+function clear(){for(const key of fields)$(key).value=''}
+function mark(scroll){
+  const list=$('list');
+  list.querySelectorAll('.row').forEach((el,i)=>{
+    const on=subset[i]===selected;
+    el.setAttribute('aria-pressed',on);
+    if(on && scroll){
+      const y=el.getBoundingClientRect().top-list.getBoundingClientRect().top;
+      if(y<0 || y+el.offsetHeight>list.clientHeight)list.scrollTop+=y;
+    }
+  });
+}
+function draw(resetForm=false){
+  const terms=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const si=scenarios.indexOf($('scenario').value);
+  subset=people.filter(p=>{
+    if(!['group','trait','command'].every(k=>!$(k).value||(p[k]||'—')===$(k).value))return false;
+    if(si>=0&&!['在野','在仕'].includes(p.opening[si]))return false;
+    if(!terms.length)return true;
+    const form=chosen(p),moves=known(p,form);
+    const search=[p.name,p.courtesy,p.identity,p.style,form.name,p.trait,p.command,...moves,...moves.map(s=>moveName(p,s)),...p.aliases].join(' ').toLowerCase();
+    return terms.every(t=>search.includes(t));
+  });
+  if(!subset.includes(selected))select(subset[0]);
+  else if(resetForm)select(selected);
+  $('count').textContent=subset.length+' 人　'+new Set(subset.filter(p=>p.trait).map(p=>p.trait)).size+' 项特性';
+  const list=$('list');
+  list.innerHTML=subset.map(p=>{
+    const f=chosen(p);
+    return '<button class="row"><b>'+esc(p.name)+(p.identity?'<small class="identity">'+esc(p.identity)+'</small>':'')+'<small>'+esc(f.name)+' '+p.gradeByForm[f.name]+(si<0?'':' '+p.opening[si])+'</small></b>'+
+      '<span class="moves">'+moveList(p,f)+'</span><span>'+esc(p.trait||'—')+'</span><span>'+esc(p.command)+'</span></button>';
+  }).join('')||'<p class="empty">未找到武将</p>';
+  list.scrollTop=0;
+  list.querySelectorAll('.row').forEach((el,i)=>el.onclick=()=>{select(subset[i]);mark(false);detail()});
+  mark(true);detail();
+}
+$('q').oninput=()=>draw(true);
+for(const key of fields.slice(1))$(key).onchange=()=>draw(true);
+$('reset').onclick=()=>{clear();select(people[0]);showAll=false;draw()};
+draw();
+</script>
+</body>
+</html>

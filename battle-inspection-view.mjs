@@ -1,5 +1,7 @@
 import {integerText} from './number-rules.mjs';
-import {battleFieldValue,battleUnitSummary,battleTacticConditions} from './battle-info.mjs';
+import {battleFieldValue,battleUnitSummary,battleTacticConditions,assemblyState} from './battle-info.mjs';
+import {ASSEMBLY} from './battle-tactic-ai.mjs';
+import {TROOPS} from './unit-stats.mjs';
 import {battleHealth,battleHealthText,battleHealthStyle} from './battle-health-view.mjs';
 import {COMBAT} from './combat-rules.mjs';
 import {unitTactics,shieldAmount} from './tactics.mjs';
@@ -15,7 +17,13 @@ export function battleInspectionBriefMarkup(b,u){
  return `<section class="battle-info-current battle-unit-brief" data-side="${u.side}" aria-label="战况简报"><div class="battle-brief-health" style="${battleHealthStyle(health)}"><div><span>兵力</span><b title="${battleHealthText(health)}">${health.current} / ${health.recoverable} / ${health.maximum}</b></div><span class="battle-inspection-health" role="progressbar" aria-label="兵力" aria-valuemin="0" aria-valuemax="${health.maximum}" aria-valuenow="${health.current}" aria-valuetext="${battleHealthText(health)}"><i></i></span></div><dl class="battle-brief-meters"><div><dt>战意</dt><dd>${u.intent||0}<small> / ${COMBAT.intentCap}</small></dd></div><div><dt>护盾</dt><dd>${shieldAmount(b,u)}</dd></div></dl><p class="battle-brief-action" title="${esc(action)}">${esc(action)}</p></section>`;
 }
 export function battleInspectionTacticsMarkup(b,u){
- return `<div class="battle-brief-tactics" aria-label="战法">${unitTactics(u).map(s=>`<button class="button secondary battle-brief-tactic${s.special?' special':''}" data-action="tactic-detail" data-inspect="${esc(u.id)}" data-skill="${esc(s.id)}" title="${esc(battleTacticConditions(b,u,s).join('；')||'查看战法')}"><span>${esc(s.name)}</span><small>${s.passive?'被动':`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`}</small></button>`).join('')||'<span class="muted">未携带战法</span>'}</div>`;
+ if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '';
+ const buttons=unitTactics(u).map(s=>`<button class="button secondary battle-brief-tactic${s.special?' special':''}" data-action="tactic-detail" data-inspect="${esc(u.id)}" data-skill="${esc(s.id)}" title="${esc(battleTacticConditions(b,u,s).join('；')||'查看战法')}"><span>${esc(s.name)}</span><small>${s.passive?'被动':`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`}</small></button>`);
+ if(u.equipment?.siege){
+  const state=assemblyState(b,u),equipment=TROOPS[u.equipment.siege].name;
+  buttons.push(`<button class="button secondary battle-brief-tactic" data-action="ability-reference" data-kind="tactic" data-id="${ASSEMBLY.id}" data-effect="${esc(equipment+' · '+state)}"><span>${ASSEMBLY.name}</span><small>${esc(state)}</small></button>`);
+ }
+ return `<div class="battle-brief-tactics" aria-label="战法">${buttons.join('')||'<span class="muted">未携带战法</span>'}</div>`;
 }
 export function battleInspectionContextMarkup(b,u){
  return `<dl class="battle-info-fields">${battleUnitSummary(b,u).filter(([key])=>!coreFields.has(key)).map(([key,value])=>`<div><dt>${esc(key)}</dt><dd>${battleFieldValue(value)}</dd></div>`).join('')}</dl>`;

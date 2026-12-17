@@ -31,14 +31,21 @@ export function stratagemAiFixture(key,side=1,seed=11231,positive=true){
   for(const index of [0,1])activeUnits(b,index).forEach((u,n)=>{u.x=index?6:5;u.y=n;});
   if(positive&&s.combination.intentCost){for(const u of own)u.cooldown=0;for(const u of enemy)setStatus(b,u,'ward',10000,{percent:80});}
  }
+ if(positive&&['fireSignal','holdFirm'].includes(key)){
+  for(const index of [0,1])activeUnits(b,index).forEach((u,n)=>{u.x=index?6:5;u.y=n;});
+ }
+ if(positive&&key==='sowDiscord')enemy[0].intent=30;
+ if(positive&&key==='shareIntent'){own[0].intent=90;own[1].intent=14;}
  if(positive&&s.effect==='heal'){own[0].hp-=1000;own[0].battleDamage+=1000;}
  if(positive&&s.effect==='cleanse')assert.notEqual(setStatus(b,own[0],'slow',10000,{sourceId:enemy[0].id,sourceName:enemy[0].name}),false);
  if(!positive){
   if(s.combination)for(const u of own)if(s.scope.anchor!=='provider'||u.id!==holder)setStatus(b,u,'stasis',10000);
   if(s.effect==='shield')for(const u of own)setStatus(b,u,'shield',10000,{amount:u.maxHp,source:'ai-condition-probe',label:'护盾'});
-  if(['invincible','magicImmunity','ambush','rapidAdvance'].includes(s.effect))for(const u of own)setStatus(b,u,'stasis',10000);
+  if(s.effect==='rapidAdvance')for(const u of own)setStatus(b,u,'stasis',10000); // Isolated status-library cases only.
+  if(['invincible','magicImmunity','ambush'].includes(s.effect))for(const u of own)setStatus(b,u,'stasis',10000);
   if(s.effect==='stun')for(const u of enemy)setStatus(b,u,'resolve',10000);
-  if(['eightFormation','firestorm'].includes(s.effect))for(const u of enemy)setStatus(b,u,'stasis',10000);
+  if(s.effect==='firestorm')for(const u of enemy)setStatus(b,u,'burn',10000,{amount:1,sourceId:own[0].id});
+  if(s.effect==='eightFormation')for(const u of enemy)setStatus(b,u,'stasis',10000);
  }
  assert.equal(militaryResource(b,side).commandProgress,0);assert.ok(battleStratagems(b,side).includes(key));validateSave(structuredClone(state));return state;
 }
@@ -46,7 +53,7 @@ export function assertAiEffect(state,key,side){
  const b=state.battle,s=STRATAGEMS[key],r=militaryResource(b,side),record=r.lastCommand,own=b.sides[side],foe=b.sides[1-side];
  assert.equal(record?.key,key);assert.equal(r.commandSerial,1);assert.equal(r.commandProgress,0);assert.equal(r.commandReady[key],b.tick+s.cooldown);
  const targetSide=s.side===1?foe:own,targets=targetSide.units.filter(u=>u.status==='active'&&u.hp>0&&(!record.target||stratagemAreaContains(s,record.target,u)));
- const status={shield:'shield',cleanse:'resolve',invincible:'invincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect];
+ const status={fireSignal:'burningAttack',holdFirm:'ward',shield:'shield',cleanse:'resolve',invincible:'invincible',ambush:'stealth',stun:'stun',magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance'}[s.effect];
  let evidence;
  if(s.combination){
   const e=own.stratagemEvents.find(e=>e.key===key&&e.castTick===b.tick);assert.ok(e?.units.length);
@@ -80,6 +87,12 @@ export function assertAiEffect(state,key,side){
  if(s.effect==='forceReserve'){const e=own.stratagemEvents.find(e=>e.key===key);assert.ok(e.units.length);assert.ok(activeUnits(b,side).length>6);assert.ok(e.units.every(id=>own.units.some(u=>u.id===id&&u.status==='active')));evidence={entered:e.units,active:activeUnits(b,side).length};}
  if(s.effect==='tacticRefresh'){const e=own.stratagemEvents.find(e=>e.key===key);assert.ok(e.units.some(r=>Object.keys(r.restored).length));for(const u of own.units.filter(u=>['active','reserve'].includes(u.status)&&u.hp>0))for(const t of unitTactics(u).filter(t=>!t.passive))assert.equal(tacticUsesLeft(u,t),tacticUseLimit(u,t));evidence={restored:e.units.reduce((n,r)=>n+Object.values(r.restored).reduce((a,v)=>a+v,0),0)};}
  if(s.effect==='catastrophe'){const e=own.stratagemEvents.find(e=>e.key===key);assert.equal(e.strikes.length,8);evidence={strikes:8,hits:e.strikes.reduce((n,s)=>n+s.hits.length,0),damage:e.strikes.reduce((n,s)=>n+s.hits.reduce((a,h)=>a+h.damage,0),0)};}
+ if(key==='sowDiscord'){assert.ok(targets.some(u=>u.intent<30&&u.intent>0));evidence={intent:targets.map(u=>u.intent)};}
+ if(key==='shareIntent'){
+  const total=own.units.reduce((n,u)=>n+u.intent,0);
+  assert.equal(total,104);assert.ok(targets.some(u=>u.intent>0&&u.intent<14||u.intent>14&&u.intent<40));
+  evidence={total};
+ }
  assert.ok(evidence,key+' lacks a real effect assertion');validateSave(structuredClone(state));return evidence;
 }
 export function runStratagemAiProbe(state,key,side,{positive=true}={}){

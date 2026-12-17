@@ -10,6 +10,9 @@ import {unitModelKey} from './unit-appearance.mjs';
 import {createSiegeModel} from './art-siege-models.mjs';
 import {createShipModel} from './art-ship-models.mjs';
 import {castPose,unitCastAction,actorCastProgress} from './battle-cast-animation.mjs';
+import {tacticMotion} from './battle-tactic-motion.mjs';
+import {animateModelParts} from './art-model-parts.mjs';
+export {animateModelParts};
 import {actionImpacts,feedbackReaction} from './battle-feedback.mjs';
 import {unitStatusMotion,casualtyFrame} from './battle-unit-motion.mjs';
 import {createTroopModel,animateTroopModel,troopModelAnchors} from './art-troop-models.mjs';
@@ -189,7 +192,7 @@ export class ModelLayer {
    else if(!presentation&&u?.attackAt!==undefined&&clock-u.attackAt<.65&&!reduced)obj.root.rotation.z=Math.sin((clock-u.attackAt)/.65*Math.PI)*.09;
    if(u){
     if(!nativeTroop){obj.root.rotation.z+=status.lean*(u.side?-1:1);obj.root.position.x+=status.x*w/14.5;obj.root.position.y-=(status.y+status.stance)*w/14.5;}
-    animateModelParts(obj,action?(presentation.clock-action.start)/action.duration:1,moving&&!status.rooted&&!reduced?clock*status.gait:0,reduced);
+    animateModelParts(obj,action?(presentation.clock-action.start)/action.duration:1,moving&&!status.rooted&&!reduced?clock*status.gait:0,reduced,tacticMotion(casting?.event));
     const kind=status.blocked?'stun':action?casting.event.skill&&['heal','support','control','shield'].includes(casting.event.presentationKind)?'cast':'attack':moving?'move':'idle';
     playModelClip(obj,kind,reduced?0:action?(presentation.clock-action.start)/action.duration:clock*status.gait);
     if(nativeTroop){
@@ -198,7 +201,7 @@ export class ModelLayer {
      const progress=action?actorCastProgress((presentation.clock-action.start)/action.duration,event):1,walking=action?event?.presentationKind==='charge'&&progress>=.24&&progress<.52:moving;
      const moveProgress=arrival?.walking?arrival.p:action?(progress-.24)/.28:Math.max(0,Math.min(1,(clock-(u.moveAt??clock))/.48));
      const absorbed=hits.find(hit=>hit.to===u.id&&hit.absorbed>0&&!hit.damage&&presentation.clock>=hit.start&&presentation.clock<hit.start+180),guardImpact=absorbed?Math.sin((presentation.clock-absorbed.start)/180*Math.PI):0;
-     animateTroopModel(obj,{time:(presentation?.clock??clock*1000)/1000,progress,moving:walking,moveProgress,kind:event?.presentationKind||'strike',statuses:presentation?.statuses?.(u.id)||[],reduced,facing,death:u?.defeated===false?0:death,compact,maxMembers:compact?(w<600?2:4):Infinity,reaction:reaction?.recoil||0,guardImpact});
+     animateTroopModel(obj,{time:(presentation?.clock??clock*1000)/1000,progress,moving:walking,moveProgress,kind:event?.presentationKind||'strike',tactic:tacticMotion(event),statuses:presentation?.statuses?.(u.id)||[],reduced,facing,death:u?.defeated===false?0:death,compact,maxMembers:compact?(w<600?2:4):Infinity,reaction:reaction?.recoil||0,guardImpact});
     }
    }
    if(reaction&&!reduced){
@@ -228,14 +231,6 @@ export function cloneAnimatedModel(source){
   mesh.bind(skeleton,original[i].bindMatrix.clone());
  }
  return clone;
-}
-export function animateModelParts(obj,progress,time,reduced=false){
- if(!obj.model)return;
- if(!obj.rig){obj.rig={ram:obj.model.getObjectByName('ram-striker'),arm:obj.model.getObjectByName('siege-arm'),wheels:[]};obj.model.traverse(n=>{if(n.name==='wheel')obj.rig.wheels.push(n);});}
- const p=Math.max(0,Math.min(1,progress)),windup=Math.min(1,p/.24),release=p>=.52?0:Math.sin(Math.max(0,Math.min(1,(p-.24)/.28))*Math.PI),settle=1-Math.max(0,Math.min(1,(p-.52)/.48));
- if(obj.rig.ram)obj.rig.ram.position.x=reduced?0:-windup*settle*.08+release*.25;
- if(obj.rig.arm)obj.rig.arm.rotation.z=reduced?0:-windup*settle*.18+release*.72;
- for(const wheel of obj.rig.wheels)wheel.rotation.z=reduced?0:time*4;
 }
 export function playModelClip(obj,kind,time){
  if(!obj.mixer||!obj.clips?.length)return;

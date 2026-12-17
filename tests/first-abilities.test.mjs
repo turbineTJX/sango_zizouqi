@@ -33,8 +33,8 @@ function checkProfile({traits=[],stratagems=[],bonds={},specialTactic}){
 }
 function checkUnit(u){
  const actions=unitTactics(u);
- assert.equal(actions.filter(t=>!t.special).length,1,u.name);
- assert.ok(actions.length<=2&&actions.every(t=>TACTIC_IDS.includes(t.id)));
+ assert.ok(actions.length>=1&&actions.every(t=>!t.special)&&actions.filter(t=>t.upgrade).length<=1,u.name);
+ assert.ok(actions.length<=4&&actions.every(t=>TACTIC_IDS.includes(t.id)));
  assert.deepEqual(officerTraits(u),workTraitIds(u));
  checkProfile({traits:officerTraits(u),stratagems:officerStratagems(u.id),bonds:bondCaps(u)});
  assert.ok(validBondGrowth(u));
@@ -43,7 +43,7 @@ test('all playable sources use the same small catalogue, including regional, ran
  assert.deepEqual(BOND_IDS,['bondPeach','bondSwift','bondSong','bondCrusher','bondEscort']);
  assert.equal(TRAIT_IDS.length,18);
  assert.deepEqual(Object.keys(STRATAGEMS),STRATAGEM_IDS);
- assert.equal(STRATAGEM_IDS.length,6);
+ assert.equal(STRATAGEM_IDS.length,10);
  assert.deepEqual(Object.keys(FIXED_ACTIONS).sort(),Object.keys(TROOP_DESIGNS).sort());
  const actions=new Set(),traits=new Set(),bonds=new Set(),orders=new Set();
  for(const id of Object.keys(OFFICER_DESIGNS)){
@@ -57,7 +57,7 @@ test('all playable sources use the same small catalogue, including regional, ran
   }
   for(const type of Object.keys(TROOP_DESIGNS)){
    const action=TROOP_DESIGNS[type].equipmentSlot?selectedTactics(u,type):u.tacticLearning.byTroop[type];
-   const ids=[...action.low,...action.high];assert.equal(ids.length,1);actions.add(ids[0]);
+   const ids=[...action.low,...action.high];assert.ok(ids.length>=1&&ids.length<=4);for(const key of ids)actions.add(key);
   }
   const profile=OFFICER_ASSIGNMENTS[id];
   if(profile.specialTactic)actions.add(profile.specialTactic);
@@ -70,15 +70,18 @@ test('all playable sources use the same small catalogue, including regional, ran
  for(const o of SP11_PEOPLE)for(const s11Edition of [1,2])checkProfile(s11Template({...o,s11Edition})??{});
  for(const d of Object.values(TREASURE_DESIGNS))if(d.kind==='bond')assert.ok(bonds.has(d.bondId));
 });
-test('the reference shows the six field actions first, with no repeated bond rows or dormant skills',()=>{
+test('the reference shows the six spear actions first, with no repeated bond rows or dormant skills',()=>{
  const rows=k=>abilityOverview(k).groups.flatMap(g=>g.rows);
  const field=abilityOverview('tactic').groups[0];
- assert.deepEqual(field.rows.map(r=>r[0]),['列阵','横扫','冲阵','乱射','火计','振旅']);
- assert.equal(rows('tactic').length,17);assert.equal(rows('trait').length,TRAIT_IDS.length);
- assert.equal(rows('stratagem').length,6);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,5);
+ assert.deepEqual(field.rows.map(r=>r[0]),['列阵','突刺','震喝','整队','进军','识破']);
+ assert.equal(rows('tactic').length,TACTIC_IDS.length+1);
+ assert.equal(rows('tactic').at(-1)[0],'组装');
+ assert.equal(abilityReference('tactic','assembleSiege').groups[0].name,'组装');
+ assert.equal(rows('trait').length,TRAIT_IDS.length);
+ assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,5);
  for(const [kind,id] of [['tactic','ward'],['tactic','unique-cao'],['bond','bondPower'],['trait','marketYield'],['stratagem','storm']])assert.equal(abilityReference(kind,id),null);
 });
-test('historical roster cards and profile links use the default unit action and its own exclusive only',()=>{
+test('historical roster cards and profile links use the default personal branch',()=>{
  for(const id of ['person-246','person-267','cao','liao','person-290']){
   const u=makeOfficer(id,3000,0,1),card=rosterMarkup({query:u.name}),profile=officerDetailMarkup(id);
   const skills=unitTactics(u);
@@ -104,7 +107,7 @@ test('national opening and restored campaign use the same first set and reject i
  const errors=validateDesignTables(bad);
  for(const path of ['assignments.cao.traits','bondAssignments.cao','assignments.cao.stratagems','assignments.cao.specialTactic'])assert.ok(errors.some(e=>e.includes(path)),path);
 });
-test('both armies can combine a charge with a vulnerable enemy and resume actual battle events',()=>{
+test('both armies can use fallback actions against a vulnerable enemy and resume actual battle events',()=>{
  const line=(ids,counts)=>ids.map((id,i)=>({id,type:['spear','halberd','cavalry','archer'][i],troops:counts[i],level:1}));
  for(const side of [0,1])for(const counts of [[3000,3000,3000,3000],[2500,2000,4500,3000]]){
   const army=line(['person-651','person-196','liao','person-246'],counts);
@@ -124,7 +127,7 @@ test('both armies can combine a charge with a vulnerable enemy and resume actual
   }
   assert.deepEqual(b,copy.battle);
   const casts=b.sides[side].units.flatMap(u=>Object.keys(u.tacticCasts));
-  assert.ok(casts.some(id=>['rush','terror'].includes(id)));
+  assert.ok(casts.includes('raid')&&casts.includes('pursuitCut'));assert.ok(!casts.includes('terror'));
   for(const u of b.sides.flatMap(a=>a.units))for(const id of Object.keys(u.tacticCasts))assert.ok(TACTIC_IDS.includes(id));
   validateSave(structuredClone(state));
  }

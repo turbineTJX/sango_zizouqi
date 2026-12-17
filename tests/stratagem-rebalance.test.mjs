@@ -39,7 +39,7 @@ for(const side of [0,1])test('proactive army discipline protects healthy allies,
  const targets=stratagemAreaTargets(b,STRATAGEMS.cleanse,point,side);
  assert.equal(issueCommand(b,'cleanse',point,side),null);
  for(const unit of targets)assert.ok(hasStatus(b,unit,'resolve'));
- assert.ok(hasStatus(b,u,'hunger'));assert.equal(r.commandProgress,0);
+ assert.ok(b.battleEvents.some(e=>e.kind==='supply-cut'&&e.side===side&&e.triggeredAt===1&&b.tick<=e.tick+e.duration));assert.equal(r.commandProgress,0);
  for(const unit of b.sides[side].units.filter(u=>u.status!=='active'||!stratagemAreaContains(STRATAGEMS.cleanse,point,u)))assert.ok(!hasStatus(b,unit,'resolve'));
  const copy=validateSave(structuredClone(state));
  for(let n=0;n<r.lastCommand.source.resolve+2;n++){stepBattle(b,{aiSides:[]});stepBattle(copy.battle,{aiSides:[]});assert.deepEqual(copy.battle,b);}

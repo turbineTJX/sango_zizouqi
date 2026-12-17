@@ -85,7 +85,7 @@ test('unlearned units have no tactics and each learned slot belongs to the curre
 });
 
 test('instant skills spend shared intent and recovery separates learned casts',()=>{
- const {b,a}=scene();learnFixtureTactics(a,['thrust','phalanx']);a.skillReady.thrust=0;a.skillReady.phalanx=0;a.intent=100;
+ const {b,a}=scene();learnFixtureTactics(a,['thrust','phalanx']);a.skillReady.thrust=0;a.skillReady.phalanx=2;a.intent=100;
  stepBattle(b);assert.equal(a.tacticCasts.thrust,1);assert.equal(a.intent,100-TACTICS_BOOK.thrust.intentCost);assert.equal(a.skillCasts,1);
  while(b.tick<a.tacticRecoveryUntil-1){stepBattle(b);assert.equal(a.skillCasts,1);}
  stepBattle(b);assert.equal(a.tacticCasts.phalanx,1);assert.equal(a.skillCasts,2);

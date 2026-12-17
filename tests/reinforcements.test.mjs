@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reinforcementCampaign} from './helpers/reinforcement-campaign.mjs';
 import {advanceCampaignDay,advanceCampaignStep,takeOverBattle,serializeCampaign,validateCampaign,viewCampaignMap} from '../strategic-campaign.mjs';
-import {activeUnits,confirmReinforcementCouncil,stepBattle,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleIntent,configureBattleTerrain} from '../engine.mjs';
+import {activeUnits,confirmReinforcementCouncil,stepBattle,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleTerrain} from '../engine.mjs';
 import {changeBattleCouncil,configureCouncilRetreat,battleCouncilMarkup,syncCouncilDeployment} from '../battle-council.mjs';
 import {configureRetreatDestination,retreatDestinations} from '../strategic-retreat.mjs';
 import {configureReserveEntry} from '../reserve-entry.mjs';
@@ -68,7 +68,7 @@ test('reinforcement council edits reserves and withdrawal while preserving all l
  assert.equal(reserveDeploymentUnit(b,last.id,queue[0].id),null);
  assert.equal(b.sides[0].units.filter(u=>u.status==='reserve')[0].id,last.id);
  assert.match(reserveDeploymentUnit(b,fronts[0].id),/在场/);assert.match(changeBattleCouncil(b,{id:fronts[0].id,offset:1}),/在场/);
- assert.ok(deployUnit(b,last.id,0,0));assert.ok(resetDeployment(b));assert.ok(configureBattleIntent(b,'hold'));assert.ok(configureBattleTerrain(b,'forest'));
+ assert.ok(deployUnit(b,last.id,0,0));assert.ok(resetDeployment(b));assert.ok(configureBattleTerrain(b,'forest'));
  stepBattle(b);assert.deepEqual(advanceCampaignStep(s),{reinforcement:true});
  assert.deepEqual(activeUnits(b,0),fronts);assert.deepEqual({day:s.campaign.day,tick:b.tick,seed:b.seed,progress:b.commandProgress},time);
  assert.equal(configureCouncilRetreat(b,[last.id],100),null);

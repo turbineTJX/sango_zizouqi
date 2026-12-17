@@ -31,7 +31,7 @@ for(const seed of [11173,90419])for(const terrain of ['land','hill'])for(const k
    for(const u of b.sides.flatMap(s=>s.units).filter(u=>u.status==='active')){
     const previous=memory.get(u.id),cell=u.x+':'+u.y;
     const prep=u.action==='脱战准备'?(previous?.cell===cell?previous.prep+1:1):0;
-    const expansion=u.action==='展开兵器'?(previous?.cell===cell?previous.expansion+1:1):0;
+    const expansion=u.formReadyTick>b.tick?(previous?.cell===cell?previous.expansion+1:1):0;
     memory.set(u.id,{cell,prep,expansion});maxPreparation=Math.max(maxPreparation,prep);maxExpansion=Math.max(maxExpansion,expansion);
     assert.ok(prep<=2,u.name+' repeated disengagement');assert.ok(expansion<=8,u.name+' repeated equipment deployment');
    }

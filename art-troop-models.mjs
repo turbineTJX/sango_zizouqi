@@ -2,7 +2,7 @@ import * as T from './vendor/three/three.module.js';
 import {part,profileGeometry} from './art-model-parts.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {unitStatusMotion} from './battle-unit-motion.mjs';
-import {sampleTroopPose,sampleFacing} from './troop-animation.mjs';
+import {sampleTroopPose,sampleFacing,easePose} from './troop-animation.mjs';
 import {treasureAppearance} from './treasure-appearance.mjs';
 
 const TAU=Math.PI*2;
@@ -427,7 +427,7 @@ function rigs(model){
   neck:member.getObjectByName('horse-neck'),tail:member.getObjectByName('horse-tail'),bow,strings:bow?['bow-string-upper','bow-string-lower'].map(name=>bow.getObjectByName(name)):[],arrow:bow?.getObjectByName('nocked-arrow'),weapon:member.getObjectByName('weapon')};
  });
 }
-export function animateTroopModel(obj,{time=0,progress=1,moving=false,moveProgress,kind='strike',statuses=[],reduced=false,facing=1,death=0,compact=false,maxMembers=compact?2:Infinity,reaction=0,guardImpact=0}={}){
+export function animateTroopModel(obj,{time=0,progress=1,moving=false,moveProgress,kind='strike',tactic=null,statuses=[],reduced=false,facing=1,death=0,compact=false,maxMembers=compact?2:Infinity,reaction=0,guardImpact=0}={}){
  if(!obj.model?.userData.nativeTroop)return;
  obj.troopRig ||= rigs(obj.model);
  const type=obj.model.userData.type,family=TROOP_DESIGNS[type]?.family,mounted=family==='cavalry';
@@ -435,10 +435,21 @@ export function animateTroopModel(obj,{time=0,progress=1,moving=false,moveProgre
   rig.member.visible=i<maxMembers;
   if(!rig.member.visible)continue;
   const state=unitStatusMotion(statuses,time,i,reduced),rest=rig.member.userData.rest;
-  const pose=sampleTroopPose({type,family,progress,time,index:i,moving,moveProgress,state,kind,reaction,guardImpact,reduced,death});
+  const pose=sampleTroopPose({type,family,progress,time,index:i,moving,moveProgress,state,kind,tactic,reaction,guardImpact,reduced,death});
   rig.turn=sampleFacing(rig.turn,facing+(reduced?0:state.turn*Math.PI/2),time,reduced);
   rig.member.position.set(rest[0]*state.spread+state.x*.3+pose.advance*Math.sin(rig.turn.value),rest[1]-death*.08,
    rest[2]*state.spread+state.y*.3+pose.advance*Math.cos(rig.turn.value));
+  if(mounted && tactic?.stroke==='charge' && tactic.up && !reduced && !death && !state.rooted && !state.blocked){
+   // Draw the front files in and fan the rear files out around the same
+   // ground anchor. Project onto the current direction, including diagonals.
+   const x=Math.sin(rig.turn.value),z=Math.cos(rig.turn.value);
+   const w=easePose((progress-.06)/.36)*(1-easePose((progress-.57)/.38));
+   const forward=x*rest[0]+z*rest[2],lateral=z*rest[0]-x*rest[2];
+   const leading=Math.max(-1,Math.min(1,forward*2));
+   const shift=.24*leading*w,wing=-.37*leading*lateral*w;
+   rig.member.position.x+=x*shift+z*wing;
+   rig.member.position.z+=z*shift-x*wing;
+  }
   rig.member.rotation.set(0,rig.turn.value,pose.fall);
   rig.body.rotation.set(pose.bodyX,pose.bodyY,pose.bodyZ);rig.body.position.y=(mounted?1.32:.76)+pose.bodyDrop;rig.body.position.z=pose.bodyForward-(mounted?.095:0);
   rig.head.rotation.set(pose.headX,pose.headY,pose.headZ);

@@ -1,3 +1,4 @@
+import {MOVES} from './battle-branches.mjs';
 // Authoritative tactic designs. Simulation and UI both read this table.
 export const TACTIC_DESIGNS = {
   "cleave": {
@@ -1948,3 +1949,23 @@ export const TACTIC_DESIGNS = {
     "id": "poisonShot"
   }
 };
+
+// The established eleven actions retain their cooldowns and delivery mechanics.
+const fan={kind:'fan',reach:1,maxTargets:3,delay:1};
+const burst={kind:'burst',radius:1,maxTargets:2,delay:2};
+const branchRules={
+ phalanx:{range:1},spearThrust:{range:1},warCry:{range:1,geometry:fan,visual:'shockwave'},
+ regroupRanks:{range:2,mode:'support'},advanceOrder:{range:2,mode:'support'},discern:{range:3},
+ raiseShield:{range:1,mode:'support'},splitArmor:{range:1},rampart:{range:2,mode:'support'},
+ disorder:{range:3,geometry:burst},encircle:{range:3},pursuitCut:{range:1},breakout:{range:1,geometry:fan},
+ assist:{range:3,mode:'support'},raid:{range:3},cutRoute:{range:3,geometry:burst},
+ snipe:{visual:'volley'},horseShot:{visual:'volley'},silencePlan:{range:4,geometry:burst},
+};
+for(const [id,m] of Object.entries(MOVES)){
+ const rule=branchRules[id],category=m.slot<3?'force':'intellect';
+ TACTIC_DESIGNS[id]={
+  id,effect:'branch',cooldown:32,maxUses:1,intentCost:0,learningTier:'high',tempoRole:'交锋战法',
+  visual:rule?.mode==='support'?'banner':category==='force'?'slash':'shockwave',
+  ...TACTIC_DESIGNS[id],...rule,category,name:m.name,description:m.description,threshold:m.threshold,
+ };
+}

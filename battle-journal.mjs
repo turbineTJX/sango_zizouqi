@@ -32,7 +32,7 @@ export function recordBattleEffects(b){
   groups.get(key).push({...e,kind,marker,outcome,targetName:marker||target?.name||e.targetName||'目标'});
  }
  for(const events of groups.values()){
-  const e=events[0],title=e.kind==='attack'?'普攻':e.label||'持续效果';
+  const e=events[0],title=e.kind==='attack'?'普攻':e.upgrade?e.label+'（'+e.baseName+'，'+e.upgrade+'）':e.label||'持续效果';
   const header=`${e.side?'敌军':'我军'} · ${e.name||targets.get(e.from)?.name||'部队'}「${title}」`;
   const result=events.find(e=>e.outcome),markers=events.filter(e=>e.marker);
   if(result&&markers.length){

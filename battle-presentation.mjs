@@ -1,5 +1,6 @@
 import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {hidden} from './battle-status-rules.mjs';
+import {tacticMotion} from './battle-tactic-motion.mjs';
 
 const byName=new Map(Object.values(TACTIC_DESIGNS).map(s=>[s.name,s]));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -10,6 +11,8 @@ export const missedTacticArea=e=>!!(e?.skill&&e.missed&&e.tacticGeometry);
 export const interruptedTacticArea=e=>missedTacticArea(e)&&e.text==='蓄势中断';
 
 export function battleActionKind(e){
+ const motion=tacticMotion(e);
+ if(motion)return motion.kind;
  const s=byName.get(e.label);
  if(e.healing>0)return 'heal';
  if((e.targetSide!==undefined&&e.targetSide===e.side)||e.from===e.to){

@@ -1,5 +1,7 @@
 import {battleActionKind,interruptedTacticArea} from './battle-presentation.mjs';
 import {troopBodyAnchors} from './battle-unit-motion.mjs';
+import {tacticMotion} from './battle-tactic-motion.mjs';
+import {paintTacticSource,paintTacticTarget} from './battle-tactic-strokes.mjs';
 
 const clamp=n=>Math.max(0,Math.min(1,n));
 const smooth=n=>{const t=clamp(n);return t*t*(3-2*t);};
@@ -39,12 +41,27 @@ export function castProjectile(from,to,flight,cell,kind='strike',lane=0){
   tail:cell*(kind==='volley'?.27:.2)};
 }
 export function castVisualEvents(events){
- const targets=new Map();
+ const targets=new Map(),stones=new Set();
  for(const e of events){
   if(e.combo){targets.set('combo:'+e.from+':'+e.to,e);continue;}
   const key=[e.from,e.to,e.label,e.start].join(':');
   const old=targets.get(key);
-  targets.set(key,old?{...old,damage:(old.damage||0)+(e.damage||0),healing:(old.healing||0)+(e.healing||0),critical:old.critical||e.critical,text:[old.text,e.text].filter(Boolean).join(' · '),outcome:old.outcome||e.outcome}:e);
+  if(!old){
+   // A stone has a single trajectory, even if the burst caught several units.
+   // The engine records the central hit first and the splash receipts after it.
+   if(tacticMotion(e)?.stroke==='stone'){
+    const shot=[e.from,e.label,e.start,e.tick].join(':');
+    targets.set(key,stones.has(shot)?{...e,splash:true}:e);
+    stones.add(shot);
+   }else targets.set(key,e);
+   continue;
+  }
+  const merged={...old,damage:(old.damage||0)+(e.damage||0),healing:(old.healing||0)+(e.healing||0),critical:old.critical||e.critical,text:[old.text,e.text].filter(Boolean).join(' · '),outcome:old.outcome||e.outcome};
+  // A tower may defeat its target on the first shot. Only a second hit
+  // receipt earns the paired arrow, never an accompanying status update.
+  if(tacticMotion(e)?.stroke==='bolts' && (old.damage||old.shieldAbsorbed) && (e.damage||e.shieldAbsorbed))merged.pairedShot=true;
+  if(old.shieldAbsorbed||e.shieldAbsorbed)merged.shieldAbsorbed=(old.shieldAbsorbed||0)+(e.shieldAbsorbed||0);
+  targets.set(key,merged);
  }
  return [...targets.values()];
 }
@@ -128,6 +145,8 @@ function contact(c,e,from,hit,cell,kind,q,opacity){
 export function drawCastSource(fx,e,progress,from,cell){
  const f=castFrame(progress);if(f.p>=.52||fx.reduced)return;
  const [color]=castPalette(e),anchors=troopBodyAnchors(fx,e.from,from,cell,e.troop);
+ const motion=tacticMotion(e);
+ if(motion)return paintTacticSource(fx,motion,f.p,from,cell,anchors,e.side);
  // A small glint stays on the weapon; the soldier supplies the movement.
  for(const b of anchors.slice(0,3)){
   const x=b.x+b.size*.2,y=b.y-b.size*.5;
@@ -135,6 +154,8 @@ export function drawCastSource(fx,e,progress,from,cell){
  }
 }
 export function drawCastTarget(fx,e,progress,from,to,cell){
+ const motion=tacticMotion(e);
+ if(motion)return paintTacticTarget(fx,motion,e,progress,from,to,cell);
  const c=fx.ctx,f=castFrame(progress),kind=e.presentationKind||battleActionKind(e),[color,light]=castPalette(e);
  const hit={x:to.x,y:to.y-cell*.12},remote=Math.hypot(to.x-from.x,to.y-from.y)>cell*.85;
  c.save();

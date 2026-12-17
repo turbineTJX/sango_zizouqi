@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {historicalBattleDraft} from '../historical-battle-library.mjs';
 import {generateBattle} from '../battle-generator.mjs';
-import {lockDeployment,stepBattle,deployUnit,reserveDeploymentUnit,configureBattleIntent,battleStratagems,STRATAGEMS,issueCommand,validateSave,COMMAND_RESOURCE,fillSlots} from '../engine.mjs';
+import {lockDeployment,stepBattle,deployUnit,reserveDeploymentUnit,battleStratagems,STRATAGEMS,issueCommand,validateSave,COMMAND_RESOURCE,fillSlots} from '../engine.mjs';
 import {planEnemyArmy,chooseEnemyCommand} from '../battle-ai.mjs';
 import {chooseStratagemPoint} from '../stratagem-area.mjs';
 import {sideBonds} from '../bonds.mjs';
@@ -59,7 +59,7 @@ export function xiapiState(plan,seed,{ratio=1,lock=true}={}){
  const state=generateBattle(draft),b=state.battle;
  if(plan.starters){const selected=STARTERS[plan.starters].map(k=>XIAPI_IDS[k]);for(const u of [...b.sides[0].units].filter(u=>u.status==='active'))assert.equal(reserveDeploymentUnit(b,u.id),null);const cells=CELLS[plan.formation];selected.forEach((id,i)=>assert.equal(deployUnit(b,id,...cells[i]),null));}
  else if(plan.formation==='fixedAI')fixedOwnAI(b);
- assert.equal(configureBattleIntent(b,plan.intent||'hold'),null);if(lock)assert.equal(lockDeployment(b),null);
+ if(lock)assert.equal(lockDeployment(b),null);
  assert.equal(b.sides[0].units.filter(u=>u.status==='active').length,6);
  validateSave(structuredClone(state));return state;
 }

@@ -1,5 +1,6 @@
 // Model-space choreography. Sampling the same presentation time always returns
 // the same pose; no wall-clock time, combat state or random source is involved.
+import {articulateTactic} from './battle-tactic-motion.mjs';
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 export const easePose=n=>{const p=clamp(n);return p*p*(3-2*p);};
 const TAU=Math.PI*2,fract=n=>n-Math.floor(n);
@@ -17,8 +18,8 @@ export function sampleFoot(cycle,{stride=.34,height=.12,stance=.62}={}){
  return {z:standing?stride*(.5-t):stride*(easePose(t)-.5),lift:standing?0:Math.sin(Math.PI*t)*height,planted:standing};
 }
 
-export function sampleTroopPose({type='spear',family='spear',progress=1,time=0,index=0,moving=false,moveProgress=fract(time/1.2),state={},kind='strike',reaction=0,guardImpact=0,reduced=false,death=0}={}){
- const p=clamp(progress),mounted=family==='cavalry',ranged=family==='archer',magic=['heal','shield','support','control','fire'].includes(kind);
+export function sampleTroopPose({type='spear',family='spear',progress=1,time=0,index=0,moving=false,moveProgress=fract(time/1.2),state={},kind='strike',tactic=null,reaction=0,guardImpact=0,reduced=false,death=0}={}){
+ const p=clamp(progress),mounted=family==='cavalry',ranged=family==='archer',magic=['heal','shield','support','control','fire'].includes(kind)&&!(ranged&&tactic?.stroke==='fire');
  const active=p<1&&!state.blocked&&!reduced&&death<=0,weight=active?window(p,0,.12)*(1-window(p,.78,1)):0;
  const ready=active?window(p,(index%2)*.012,.24)*(1-window(p,.58,1)):0;
  // The ranks prepare at different times, then meet the same recorded hit.
@@ -71,6 +72,7 @@ export function sampleTroopPose({type='spear',family='spear',progress=1,time=0,i
    pose.weaponTilt=1.35*strike-.12*ready;
   }
  }
+ if(active && tactic)articulateTactic(pose,tactic,{ready,strike,weight,index,mounted,ranged});
  // A blocked impact braces the shield arm; only real troop damage bends the
  // body and head back. Existing receipt timing supplies both inputs.
  if(!ranged){pose.arms[0].x-=guard*.35+impact*.12;pose.forearms[0]-=guard*.28;}

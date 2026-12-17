@@ -1,0 +1,184 @@
+import {hexDistance as distance,hexBeyond} from './hex-grid.mjs';
+import {battleBuildings} from './building-rules.mjs';
+import {terrainAt} from './battlefield.mjs';
+import {combatFamily} from './troop-equipment.mjs';
+import {isTargetable,isMelee,interceptorsAt,strongInterceptor} from './engagement.mjs';
+import {isRear,unitAttributes} from './unit-stats.mjs';
+import {hasStatus,living,NEGATIVE_STATUSES,intentSupportNeed,shieldAmount,openCell} from './tactics.mjs';
+
+const adjacent=(a,t)=>distance(a,t)===1;
+const weakest=(a,c)=>a.hp/a.maxHp-c.hp/c.maxHp||a.id.localeCompare(c.id);
+const forward=(a,t)=>(t.x-a.x)*(a.side?-1:1)>0;
+const inFront=(a,t)=>a.y===t.y&&forward(a,t);
+
+// Resolve against the actual impact set. All multi-target comparisons use the
+// same pre-hit snapshot, including intent, burn stacks and adjacent guards.
+export function resolveBranch(b,u,s,target,impact,api){
+ const {hit,status,signal,control,boosted,power,shield,shave,drain,give,heal,advance,gate,push,eligible}=api;
+ const up=!!s.upgrade,targets=impact?.targets||[target];
+ const real=targets.filter(t=>!t.isDecoy&&eligible(t));
+ const multi=real.length>=2,allies=living(b,u.side).filter(a=>a!==u&&!a.withdrawing&&!a.disengage&&!hasStatus(b,a,'stasis'));
+ const enemies=living(b,1-u.side).filter(e=>isTargetable(b,e));
+ const near=(a,list)=>list.filter(e=>e!==a&&adjacent(a,e));
+ const engaged=a=>near(a,enemies).length>0;
+ const works=a=>battleBuildings(b).some(g=>g.hp>0&&g.side===a.side&&adjacent(g,a));
+ const melee=t=>near(t,allies).filter(isMelee);
+ const on=(a,k)=>hasStatus(b,a,k);
+ const armored=()=>on(target,'shield')||on(target,'phalanx');
+ const armor=t=>status(t,'armorBreak',5,{potency:1});
+ const live=t=>t.hp>0&&real.includes(t);
+ const strikeAll=(scale,after)=>{
+  const scales=targets.map(t=>typeof scale==='function'?scale(t):scale);
+  targets.forEach((t,i)=>{
+   if(u.hp<=0)return;
+   hit(t,scales[i],i===0);
+   if(live(t))after?.(t);
+  });
+ };
+ switch(s.id){
+  case 'phalanx':{
+   status(u,'phalanx',up?10:8,{potency:1});signal(u,'方阵 · 减伤');
+   if(up)shield(near(u,allies).filter(engaged).sort(weakest)[0],.12);
+   break;
+  }
+  case 'spearThrust':case 'splitArmor':{
+   const split=s.id==='splitArmor',pierced=up&&armored();
+   if(pierced)shave(target,power*(split?1.5:1));
+   hit(target,split?(up?1.85:1.6):(up?1.65:1.45));
+   if(live(target)&&(split||pierced))armor(target);
+   break;
+  }
+  case 'warCry':strikeAll(.75,t=>{drain(t,up?9:5);if(up&&multi)control(t,2);});break;
+  case 'regroupRanks':
+   shield(u,up?.08:.06);
+   if(target!==u){
+    shield(target,up?.08:.06);
+    if(up&&inFront(u,target))heal(target);
+   }
+   break;
+  case 'advanceOrder':{
+   const gap=intentSupportNeed(target),amount=give(target,up?12:8);
+   advance(target);
+   if(up&&gap<=amount){
+    const next=allies.filter(a=>a!==target&&forward(a,target)&&distance(a,target)<=2&&Number.isFinite(intentSupportNeed(a)))
+     .sort((a,c)=>intentSupportNeed(a)-intentSupportNeed(c)||weakest(a,c))[0];
+    if(next)give(next,8);
+   }
+   break;
+  }
+  case 'discern':{
+   const special=on(target,'rapidAdvance')||on(target,'phalanx');
+   hit(target,1.1);
+   if(up&&live(target)){drain(target,special?14:6);if(special)status(target,'seal',3);}
+   break;
+  }
+  case 'cleave':strikeAll(s.scale);break;
+  case 'raiseShield':
+   shield(u,up?.13:.10);
+   if(up&&(near(u,enemies).length>=2||works(u)))shield(near(u,allies).filter(a=>forward(a,u)&&a.hp<a.maxHp).sort(weakest)[0],.12);
+   break;
+  case 'rampart':
+   shield(target,up?.13:.10);
+   if(up&&(on(target,'phalanx')||combatFamily(target)==='siege'||works(target)))status(target,'resolve',4);
+   break;
+  case 'disorder':{
+   const [high,low]=[...real].sort((a,c)=>c.intent-a.intent);
+   const shaken=up&&multi&&adjacent(high,low)&&high.intent-low.intent>=12;
+   strikeAll(.85,t=>{drain(t,up?8:5);if(shaken&&t===high)control(t,3);});
+   break;
+  }
+  case 'encircle':{
+   const flank=near(target,[u,...allies]);
+   const surrounded=flank.some(a=>flank.some(c=>distance(a,c)>1));
+   hit(target,1.25);
+   if(up&&live(target)){armor(target);if(surrounded)control(target,2,'stun');}
+   break;
+  }
+  case 'rush':{
+   hit(target,(isRear(target)?2.2:1.6)*(up?1.12:1));
+   if(up&&u.deploymentBehavior?.flank&&combatFamily(target)==='archer'&&live(target)){
+    drain(target,12);control(target,2);
+   }
+   if(impact?.path.length&&isRear(target))signal(u,'突入后阵');
+   break;
+  }
+  case 'pursuitCut':hit(target,!up?1.55:NEGATIVE_STATUSES.some(k=>on(target,k))?2.45:1.8);break;
+  case 'breakout':
+   strikeAll(!up?1.1:multi&&!near(u,allies).length?1.85:1.3);
+   if(real.length&&u.hp>0)advance(u);
+   break;
+  case 'assist':
+   shield(target,up?.11:.08);
+   if(up&&!near(target,[u,...allies]).length)status(target,'resolve',4);
+   break;
+  case 'raid':{
+   const alone=!enemies.some(e=>e!==target&&distance(e,target)<=2);
+   hit(target,1.1);
+   if(live(target)){drain(target,up?10:6);if(up&&alone)status(target,'seal',4);}
+   break;
+  }
+  case 'cutRoute':{
+   const ambush=['forest','hill'].includes(terrainAt(b,u.x,u.y));
+   strikeAll(1,t=>{if(up){armor(t);if(ambush&&on(t,'rapidAdvance'))control(t,2,'stun');}});
+   break;
+  }
+  case 'scatter':{
+   const pinned=up?allies.filter(a=>isMelee(a)&&near(a,real).length>=2):[];
+   strikeAll(t=>.85*(!up?1:pinned.some(a=>adjacent(a,t))?1.28:1.10));
+   break;
+  }
+  case 'snipe':hit(target,!up?1.65:distance(u,target)>=4&&!engaged(u)?2.55:1.9);break;
+  case 'horseShot':{
+   const trapped=up&&interceptorsAt(b,target).some(a=>strongInterceptor(a,target));
+   hit(target,!up?1.75:trapped?2.65:2);
+   if(trapped&&live(target))drain(target,10);
+   break;
+  }
+  case 'wildfire':{
+   const stacks=t=>on(t,'burn')?t.statuses.burn.stacks:0;
+   const [hot,cold]=[...real].sort((a,c)=>stacks(c)-stacks(a));
+   const spread=up&&multi&&adjacent(hot,cold)&&stacks(hot)>0;
+   strikeAll(on(target,'burn')?1.25:.85,t=>{
+    const amount=boosted(power*(6/280+.04)*100/(100+unitAttributes(t,b).discipline),null,null,false);
+    status(t,'burn',up?8:6,{amount});
+    if(spread&&t===cold)status(t,'burn',8,{amount});
+   });
+   status(u,'burningAttack',12,{powerStat:'strategyPower',rate:6/280+.04});
+   break;
+  }
+  case 'rally':{
+   const supplied=give(target,boosted(24+Math.round(power*.02),target,'intent',false));
+   if(up&&supplied){shield(target,.06);if(inFront(u,target))status(target,'resolve',4);}
+   break;
+  }
+  case 'silencePlan':
+   strikeAll(.8,t=>{if(up)drain(t,6);status(t,'seal',up&&multi&&melee(t).length?4:2);});
+   break;
+  case 'ram':{
+   const escort=melee(u),both=escort.some(a=>a.y<u.y)&&escort.some(a=>a.y>u.y);
+   if(target.type==='gate')gate(3*(!up?1:both?1.28:1.1));
+   else hit(target,1.1*(up?1.1:1));
+   break;
+  }
+  case 'bombard':{
+   const center=targets.find(t=>distance(t,impact.aim.point)===0);
+   if(up&&center&&center.side===b.siege?.gate?.side&&shieldAmount(b,center))shave(center,power);
+   strikeAll(t=>t===center?1.45*(up?1.12:1):.65);
+   break;
+  }
+  case 'siegeVolley':{
+   const second=.95*(!up?1:melee(target).length?1.4:1.15);
+   hit(target,.95);if(target.hp>0)hit(target,second,false);break;
+  }
+  case 'broadside':strikeAll(1.05*(!up?1:multi&&near(u,allies).some(a=>combatFamily(a)==='ship')?1.25:1.1));break;
+  case 'navalRam':{
+   hit(target,1.7*(up?1.12:1));
+   if(up&&live(target)&&impact?.path.length===2&&combatFamily(target)==='ship'){
+    const p=hexBeyond(u,target);
+    if(terrainAt(b,p.x,p.y)==='water'&&openCell(b,p.x,p.y,target))push(target,p);
+   }
+   break;
+  }
+  default:throw Error('未接入战法 '+s.id);
+ }
+}

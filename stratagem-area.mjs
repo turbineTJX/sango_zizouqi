@@ -1,3 +1,4 @@
+import {personalOrder,orderPlan} from './officer-commands.mjs';
 import {HEX_GRID,hexCenter,insideHexGrid,sideCell} from './hex-grid.mjs';
 import {isTargetable} from './engagement.mjs';
 import {CONTROL_STATUSES,STATUS_DEFINITIONS,statusOn} from './battle-status-rules.mjs';
@@ -56,7 +57,8 @@ export function stratagemAreaUnits(b,s,side=0){
 export function stratagemAreaTargets(b,s,point,side=0){
  if(s.scope.anchor==='provider')point=providerStratagemPoint(b,s,side);
  if(!validStratagemPoint(point))return [];
- return stratagemAreaUnits(b,s,side).filter(u=>stratagemAreaContains(s,point,u));
+ const units=stratagemAreaUnits(b,s,side).filter(u=>stratagemAreaContains(s,point,u));
+ return personalOrder(s.effect)?orderPlan(b,battleStratagemProfile(b,s.effect,side),units,side).map(r=>r.u):units;
 }
 export const stratagemNeedsCleanse=(b,u)=>Object.keys(STATUS_DEFINITIONS).some(k=>k!=='hunger'&&['debuff','control','damage'].includes(STATUS_DEFINITIONS[k].tone)&&statusOn(b,u,k));
 export function stratagemHasEffect(b,s,u,profile=null){
@@ -83,8 +85,24 @@ export function zoneStatusChoices(b,s,u){
 // Useful unit count, never troop strength or damage prediction; ties keep stable order.
 export function chooseStratagemPoint(b,s,side){
  if(!isAreaStratagem(s))return null;
- const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name),profile=s.combination||s.effect==='heal'?battleStratagemProfile(b,key,side):null;
+ const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name),profile=s.combination||personalOrder(s.effect)||s.effect==='heal'?battleStratagemProfile(b,key,side):null;
  if(s.combination&&!profile)return null;
+ if(personalOrder(s.effect)){
+  const units=stratagemAreaUnits(b,s,side);
+  let best=null,count=0;
+  const seen=new Set();
+  for(let y=0;y<HEX_GRID.rows;y++)for(let x=0;x<HEX_GRID.cols;x++){
+   const point={...sideCell({x,y},side),rotation:0};
+   const covered=units.filter(u=>stratagemAreaContains(s,point,u));
+   const key=covered.map(u=>u.id).join(',');
+   if(seen.has(key))continue;
+   seen.add(key);
+   const plan=orderPlan(b,profile,covered,side,{ai:true});
+   const score=s.effect==='fireSignal'?plan.filter(r=>r.ready).length:plan.length;
+   if(score>count){best=point;count=score;}
+  }
+  return best;
+ }
  const units=b.sides[s.side===1?1-side:side].units;
  const useful=units.filter(u=>u.status==='active'&&u.hp>0&&(!s.combination||!u.withdrawing)&&insideHexGrid(u.x,u.y)&&!statusOn(b,u,'stasis')&&(s.side!==1||isTargetable(b,u))&&stratagemHasEffect(b,s,u,profile)&&(!s.combination||combinationAiTarget(b,s,u))&&
    (s.effect!=='firestorm'||!((u.statuses?.burn?.until||0)>b.tick)));

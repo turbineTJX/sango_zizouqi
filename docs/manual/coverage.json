@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 285,
-  "referenceHash": "a3a9bdfbbe5eb7f90b90605c5fca4a52d50f4e441f8f2b006e5349d70e65112a",
+  "screenshots": 287,
+  "referenceHash": "255d48ef04784e3abf24bcfb8f95a40ab68bcae5da73899a019e3b3722cfc8e1",
   "items": [
     {
       "id": "action-85",
@@ -793,9 +793,11 @@
     },
     {
       "id": "action-71",
-      "name": "设置战斗意图",
+      "name": "布置攻门与护门部队",
       "screenshots": [
-        "battle-intent"
+        "siege-deployment",
+        "gate-defense",
+        "battle-help-tactics"
       ]
     },
     {
@@ -816,7 +818,7 @@
       "id": "action-74",
       "name": "重置阵型",
       "screenshots": [
-        "battle-intent"
+        "battle-reset"
       ]
     },
     {

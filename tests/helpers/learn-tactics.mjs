@@ -7,7 +7,7 @@ export function learnFixtureTactics(u,priority){
  initializeTacticLearning(u);
  const ids=learnedTacticIds(u);
  if(!priority[0]||!ids.includes(priority[0]))return '当前固定配置不包含该战法';
- const order=[...new Set([...priority.filter(id=>ids.includes(id)),...ids])];
+ const order=ids;
  assert.equal(configureTactics(u,order),null);return null;
 }
 

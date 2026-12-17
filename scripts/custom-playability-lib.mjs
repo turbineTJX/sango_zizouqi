@@ -3,7 +3,7 @@ import {STRATAGEM_DESIGNS as AREA_DESIGNS} from '../data/design/stratagems.mjs';
 import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
 import {planEnemyArmy,chooseEnemyCommand} from '../battle-ai.mjs';
-import {deployUnit,configureUnitTactics,configureBattleIntent,lockDeployment,stepBattle,issueCommand,battleStratagems,STRATAGEMS,COMMAND_RESOURCE,validateSave} from '../engine.mjs';
+import {deployUnit,configureUnitTactics,lockDeployment,stepBattle,issueCommand,battleStratagems,STRATAGEMS,COMMAND_RESOURCE,validateSave} from '../engine.mjs';
 import {canOccupy} from '../battlefield.mjs';
 import {roleTacticIds,SPECIAL_TACTICS,validLoadout,hasStatus} from '../tactics.mjs';
 import {hexDistance} from '../hex-grid.mjs';
@@ -60,7 +60,6 @@ export function playerTeam(a,allocation,opponent){
 export function setupPlayer(state,plan){
  if(plan==='default')return;
  const b=state.battle;
- assert.equal(configureBattleIntent(b,plan==='control'?'hold':'annihilate'),null);
  const counters={};
  const cells={spear:[[4,3],[4,4]],halberd:[[4,4],[4,3]],cavalry:[[4,2],[4,5]],archer:[[3,5],[2,5]],crossbow:[[3,2],[2,2]],logistics:[[3,3],[2,4]]};
  const loadouts={spear:['phalanx','ward','strike'],halberd:['bulwark','mirage','riposte'],cavalry:['gallop','rush','valor'],archer:['smoke','wildfire','rally'],crossbow:['pierce','repeat','screen'],logistics:['passage','supply','bandage']};
