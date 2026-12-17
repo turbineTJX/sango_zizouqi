@@ -26,11 +26,11 @@ const lineTroop=u=>['spear','halberd'].includes(combatFamily(u));
 // Bonds are not selection inputs: no tier completion, preservation or forecast
 // of a later reserve's contribution. Ordinary deployment and combat still
 // apply the effects of bonds that happen to be active.
-export function rankEnemyReserves(b,candidates,side=1){
+export function rankEnemyReserves(b,candidates,side=1,opponents=b.sides[1-side].units){
   const active=b.sides[side].units.filter(u=>u.status==='active'&&u.hp>0);
   const waiting=candidates.filter(u=>u.status==='reserve'&&u.hp>0&&(u.arrivalTick||0)<=b.tick&&u.arrivalConfirmed!==false);
   const pool=[...active,...waiting];
-  const enemies=b.sides[1-side].units.filter(u=>u.status==='active'&&u.hp>0&&isTargetable(b,u));
+  const enemies=opponents.filter(u=>u.status==='active'&&u.hp>0&&isTargetable(b,u));
   const enemyHp=enemies.reduce((n,u)=>n+u.hp,0)||1;
   const cavalryShare=enemies.filter(u=>combatFamily(u)==='cavalry').reduce((n,u)=>n+u.hp,0)/enemyHp;
   const lineShare=enemies.filter(lineTroop).reduce((n,u)=>n+u.hp,0)/enemyHp;

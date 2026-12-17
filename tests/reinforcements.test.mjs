@@ -5,6 +5,7 @@ import {advanceCampaignDay,advanceCampaignStep,takeOverBattle,serializeCampaign,
 import {activeUnits,confirmReinforcementCouncil,stepBattle,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleIntent,configureBattleTerrain} from '../engine.mjs';
 import {changeBattleCouncil,configureCouncilRetreat,battleCouncilMarkup,syncCouncilDeployment} from '../battle-council.mjs';
 import {configureRetreatDestination,retreatDestinations} from '../strategic-retreat.mjs';
+import {configureReserveEntry} from '../reserve-entry.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function arrive(s,r){
  for(let i=0;i<10&&!r.battle.reinforcementCouncil;i++)advanceCampaignDay(s);
@@ -24,6 +25,39 @@ test('multiple real columns join one road battle with more than four reserves an
  assert.equal(r.battle.sides[0].units.length,11);
  assert.equal(r.battle.sides[0].units.filter(u=>u.status==='reserve').length,5);
  assert.equal(new Set(r.battle.sides[0].units.map(u=>u.id)).size,11);restore(s);
+});
+
+test('道路战的指定入口要等真实空缺，撤离能让下一队按军议位置接防',()=>{
+ const {s,r,reinforcements}=reinforcementCampaign();
+ arrive(s,r);
+ assert.equal(takeOverBattle(s,r.id),null);
+ const b=r.battle,relief=b.sides[0].units.find(u=>u.armyId===reinforcements[0].id);
+ const point={x:4,y:1};
+ assert.equal(configureReserveEntry(b,relief.id,point),null);
+ const original=serializeCampaign(s);
+ for(const withdraw of [false,true]){
+  const game=validateCampaign(JSON.parse(original)),board=game.battle;
+  const unit=id=>board.sides[0].units.find(u=>u.id===id);
+  const next=unit(relief.id),leaver=unit('jia');
+  if(withdraw)assert.equal(configureCouncilRetreat(board,[leaver.id],leaver.hp),null);
+  assert.equal(confirmReinforcementCouncil(board),null);
+  for(let i=0;i<100&&!board.reinforcementCouncil&&!board.result;i++){
+   if(leaver.status==='active')assert.equal(next.status,'reserve');
+   advanceCampaignStep(game);
+   assert.ok(activeUnits(board,0).length<=6);
+  }
+  assert.equal(board.reinforcementCouncil,'pending');
+  if(withdraw){
+   assert.equal(leaver.status,'withdrawn');
+   assert.equal(next.status,'active');
+   assert.ok(next.deploymentBehavior.createdAt>next.arrivalTick);
+   assert.deepEqual(next.deploymentBehavior.origin,point);
+  }else{
+   assert.equal(next.status,'reserve');
+   assert.ok(!next.deploymentBehavior);
+  }
+  restore(game);
+ }
 });
 
 test('reinforcement council edits reserves and withdrawal while preserving all live battle state',()=>{

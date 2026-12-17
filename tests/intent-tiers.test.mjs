@@ -53,15 +53,15 @@ test('横扫按设计表倍率逐目标结算，蓄势时不提前造成伤害',
  }finally{skill.scale=scale;}
 });
 
-function play(other,oppositeWing=false){
+function play(other,wingX=null){
   const state=createScenario('officer-lab',17,20,['person-661','person-246','person-267','person-99',other,'shao']),b=state.battle;
   const [lu,zhou,qiao]=b.sides[0].units;
-  if(oppositeWing)assert.equal(deployBattleUnit(b,lu.id,3,6),null);
+  if(wingX!==null)assert.equal(deployBattleUnit(b,lu.id,wingX,6),null);
   assert.equal(lockDeployment(b),null);
   assert.equal(qiao.deploymentBehavior.intentId,zhou.id);
   assert.deepEqual(qiao.tactics,['rally']);assert.deepEqual(zhou.tactics,['wildfire']);
   assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
-  let support,fire,hit,charge,chargeHit,finisher,copy;
+  let support,fire,hit,charge,chargeHit,chargeMiss,finisher,copy;
   while(!b.result){
    stepBattle(b);
    if(copy)stepBattle(copy.battle);
@@ -73,12 +73,13 @@ function play(other,oppositeWing=false){
    if(b.effects.some(e=>e.from===zhou.id&&e.label===TACTICS_BOOK.wildfire.name&&e.damage>0))hit??=b.tick;
    if(lu.tacticCasts.rush)charge??=b.tick;
    if(b.effects.some(e=>e.from===lu.id&&e.label===TACTICS_BOOK.rush.name&&e.damage>0))chargeHit??=b.tick;
+   if(b.effects.some(e=>e.from===lu.id&&e.label===TACTICS_BOOK.rush.name&&e.missed))chargeMiss??=b.tick;
    if(lu.tacticCasts['unique-person-661'])finisher??=b.tick;
   }
   assert.ok(fire<hit);
   assert.equal(zhou.tacticCasts.wildfire,1);
   assert.deepEqual(copy.battle,b);
-  return {support,fire,charge,chargeHit,finisher};
+  return {support,fire,charge,chargeHit,chargeMiss,finisher};
 }
 
 test('自然接战时小乔先振旅，周瑜再放火，吕布先冲阵再用专属',()=>{
@@ -87,10 +88,13 @@ test('自然接战时小乔先振旅，周瑜再放火，吕布先冲阵再用�
  assert.ok(line.charge<line.finisher);
 });
 
-test('荀攸同队时只换吕布所在翼，保留周瑜自行启动和小乔先支援两种接战过程',()=>{
- const original=play('yu'),wing=play('yu',true);
+test('荀攸同队时只挪吕布，保留两种支援顺序并分辨同翼冲阵落空和命中',()=>{
+ const original=play('yu'),forward=play('yu',3),wing=play('yu',2);
  assert.ok(original.support===undefined||original.support>=original.fire);
  assert.ok(original.finisher<original.charge);
+ assert.ok(forward.support<forward.fire);
+ assert.ok(forward.charge<forward.chargeMiss&&forward.chargeMiss<forward.finisher);
+ assert.equal(forward.chargeHit,undefined);
  assert.ok(wing.support<wing.fire);
  assert.ok(wing.charge<wing.chargeHit&&wing.chargeHit<wing.finisher);
 });

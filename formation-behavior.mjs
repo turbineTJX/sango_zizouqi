@@ -7,6 +7,10 @@ const local=u=>sideCell(u,u.side);
 const range=u=>TROOP_DESIGNS[combatType(u)]?.range||1;
 const line=u=>['spear','halberd'].includes(combatFamily(u));
 const order=(u,a,c)=>{const p=sideCell(a,u.side),q=sideCell(c,u.side);return p.y-q.y||p.x-q.x||a.id.localeCompare(c.id);};
+export function flankAt(row,frontRows){
+ const upper=frontRows.length?Math.min(...frontRows):3,lower=frontRows.length?Math.max(...frontRows):4;
+ return row<upper?'upper':row>lower?'lower':null;
+}
 function derive(b,u){
  const allies=b.sides[u.side].units.filter(v=>v!==u&&onField(v)),p=local(u);
  const guardFor=v=>{
@@ -19,10 +23,9 @@ function derive(b,u){
   .sort((a,c)=>Number(local(a).y!==p.y)-Number(local(c).y!==p.y)||hexDistance(u,a)-hexDistance(u,c)||order(u,a,c))[0]:null;
  const intent=allies.filter(v=>local(v).y===p.y&&local(v).x>p.x&&local(v).x-p.x<=2).sort((a,c)=>local(a).x-local(c).x)[0];
  const frontRows=allies.filter(v=>line(v)&&!guardFor(v)).map(v=>local(v).y);
- const upper=frontRows.length?Math.min(...frontRows):3,lower=frontRows.length?Math.max(...frontRows):4;
  return {origin:{x:u.x,y:u.y},createdAt:b.tick,troop:combatType(u),screenId:screen?.id||null,intentId:intent?.id||null,
   careIds:allies.filter(v=>local(v).x===p.x&&hexDistance(u,v)===1).sort((a,c)=>order(u,a,c)).map(v=>v.id),
-  guardId:guardFor(u)?.id||null,flank:combatFamily(u)==='cavalry'?(p.y<upper?'upper':p.y>lower?'lower':null):null};
+  guardId:guardFor(u)?.id||null,flank:combatFamily(u)==='cavalry'?flankAt(p.y,frontRows):null};
 }
 export function deploymentBehaviorFor(b,u){return u.deploymentBehavior||(!b.deploymentLocked&&onField(u)?derive(b,u):null);}
 export function formationUnitView(b,u){return u.deploymentBehavior?u:{...u,deploymentBehavior:deploymentBehaviorFor(b,u)};}

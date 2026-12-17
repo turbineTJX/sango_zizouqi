@@ -428,7 +428,7 @@ function spawn(b, unit) {
   const open = reserveEntryCells(b,unit);
   if (!open.length) return false;
   unit.x = open[0].x; unit.y = open[0].y; unit.status = 'active'; unit.action = '列阵';syncCombatForm(b,unit);
-  if(b.deploymentLocked){armEntryStatuses(b,unit,unitTactics(unit));establishFormation(b,unit);}
+  if(b.deploymentLocked)armEntryStatuses(b,unit,unitTactics(unit));
   unit.passiveState ||= initialPassiveState(b.tick);unit.passiveState.lastMoveTick=b.tick;
   if(b.tick>0&&!unit.passiveState.reserveEntered){
     unit.passiveState.reserveEntered=true;
@@ -437,36 +437,51 @@ function spawn(b, unit) {
   }
   return true;
 }
-export function fillSlots(b, side, {ai=side===1}={}) {
+// Compute peers only once all legal entrants in this batch occupy their cells.
+// Existing troops keep their original deployment relationships.
+function finishEntries(b,side,entered){
+  for(const unit of entered)establishFormation(b,unit);
+  grantBondEntries(b,side,entered.map(u=>u.id));
+}
+export function fillSlots(b, side, {ai=side===1,opponents}={}) {
   if (b.sides[side].retreat) return;
   if((b.sides[side].blockadeUntil||0)>b.tick)return;
   if(activeUnits(b,side).length>=frontlineCapacity(b,side))return;
   const entered=[];
   const waiting=b.sides[side].units.filter(u=>u.status==='reserve'&&u.hp>0&&(u.arrivalTick||0)<=b.tick&&u.arrivalConfirmed!==false);
   while(waiting.length&&activeUnits(b,side).length<frontlineCapacity(b,side)){
-    const unit=ai?rankEnemyReserves(b,waiting,side)[0]:waiting[0];
+    const unit=ai?rankEnemyReserves(b,waiting,side,opponents)[0]:waiting[0];
     waiting.splice(waiting.indexOf(unit),1);
     if(!validFrontline(b,side,[...activeUnits(b,side),unit])||!spawn(b, unit))continue;
-    entered.push(unit.id);
+    entered.push(unit);
     if (b.tick&&(side===0||!hidden(b,unit)))battleLog(b, `${unit.name}率${TROOPS[unit.type].name}补入战线。`);
   }
-  if(b.deploymentLocked)grantBondEntries(b,side,entered);
+  if(b.deploymentLocked)finishEntries(b,side,entered);
 }
-export function planBattleCouncilAI(b,side=1){
+export function planBattleCouncilAI(b,side=1,opponents){
  if(!b||b.result||![0,1].includes(side)||b.sides[side].retreat)return;
  if(isDeploying(b)||isReinforcementCouncil(b))planBattleAppointmentsAI(b,side);
  if(isDeploying(b)){
   for(const u of b.sides[side].units)if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
   configureBattleIntent(b,b.siege?(b.siege.attackerSide===side?'siege':'hold'):'annihilate',side);
   fillSlots(b,side,{ai:true});planEnemyArmy(b,side);
- }else fillSlots(b,side,{ai:true});
+ }else fillSlots(b,side,{ai:true,opponents});
  planReserveEntriesAI(b,side);
  // Existing retreat thresholds are retained. Reinforcement councils never
  // move active troops, rewrite intentions, change loadouts or reset resources.
 }
 export function planBattleCouncilsAI(b,aiSides=[1]){
- const sides=[...new Set(aiSides)].filter(side=>[0,1].includes(side));
- if(!isDeploying(b)||sides.length<2){for(const side of sides)planBattleCouncilAI(b,side);return;}
+ if(!b||b.result)return;
+ const sides=[0,1].filter(side=>aiSides.includes(side));
+ if(sides.length<2){for(const side of sides)planBattleCouncilAI(b,side);return;}
+ if(!isDeploying(b)){
+  // Both commanders see the line before simultaneous replacements. Each
+  // still considers its own earlier entries when filling several vacancies.
+  const previous=activeUnits(b,0);
+  planBattleCouncilAI(b,0);
+  planBattleCouncilAI(b,1,previous);
+  return;
+ }
  // Standalone battles include an enemy preview for the human council. Erase
  // that preview on a detached board before either AI proposes its deployment:
  // positions also determine water/land combat forms and reserve rankings.
@@ -581,11 +596,11 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
       const waiting=arrivedReserves(b,side),entered=[];
       while(waiting.length&&entered.length<profile.count){
         const u=ai?rankEnemyReserves(b,waiting,side)[0]:waiting[0];waiting.splice(waiting.indexOf(u),1);
-        if(!spawn(b,u))continue;entered.push(u.id);battleLog(b,`${strategy.name}：${u.name}额外投入战线。`);
+        if(!spawn(b,u))continue;entered.push(u);battleLog(b,`${strategy.name}：${u.name}额外投入战线。`);
       }
       if(!entered.length)return '后备部队没有可用的出场位置';
-      b.sides[side].stratagemEvents.push({key:command,source:{...profile},castTick:b.tick,units:entered});
-      grantBondEntries(b,side,entered);recordContribution(provider,'support',entered.length);
+      b.sides[side].stratagemEvents.push({key:command,source:{...profile},castTick:b.tick,units:entered.map(u=>u.id)});
+      finishEntries(b,side,entered);recordContribution(provider,'support',entered.length);
     }
     else if(effect==='tacticRefresh') {
       const units=refreshCandidates(b,side).map(u=>commandRefresh(u,profile,b.tick));
