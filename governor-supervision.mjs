@@ -3,11 +3,11 @@ import {relationshipInfo} from './relationships.mjs';
 import {taskTraits,WORK_TRAITS} from './officer-traits.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
-import {DOMESTIC_OUTCOME_RULES as OUTCOMES} from './data/design/domestic-actions.mjs';
+import {DOMESTIC_OUTCOME_RULES as OUTCOMES,GOVERNOR_SUPERVISION_RULES as SUPERVISION} from './data/design/domestic-actions.mjs';
 
 // Percentage points for a full round of hands-on supervision. Work uses
 // the same single ability for both people, including custom officers.
-export const SUPERVISION=Object.freeze({ability:.1,style:6,specialty:6,rapport:.1,maximum:25});
+export {SUPERVISION};
 const round=value=>Math.round(value*10000)/10000;
 export function activeGovernor(s,c){
  const g=c.governor&&residentOfficer(s,c.governor);

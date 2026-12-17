@@ -50,14 +50,16 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
  assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
  const saved=serializeCampaign(s);
  const outlook=name=>envoyOutlook(s,envoy(s,name),officer(s,name));
- assert.deepEqual([outlook('甄氏').fee,outlook('甄氏').days,outlook('甄氏').promise],[50,3,'名士荐书']);
- assert.deepEqual([outlook('夏侯惇').fee,outlook('夏侯惇').days,outlook('夏侯惇').promise],[100,2,'工匠来投']);
+ assert.deepEqual([outlook('甄氏').fee,outlook('甄氏').days,outlook('甄氏').promise],[10,3,'名士荐书']);
+ assert.deepEqual([outlook('夏侯惇').fee,outlook('夏侯惇').days,outlook('夏侯惇').promise],[100,1,'工匠来投']);
  assert.equal(serializeCampaign(s),saved);
+ // Reusing the scout is legal, but does not add a third participant.
+ assert.equal(outlook('夏侯恩').fee,25);
  const id=officer(s,'甄氏').id,relation=s.campaign.diplomacy.relations['cao:sunce']??0;
  assert.ok(assignDiplomat(s,id,'friendship').applied);
  turn(s);s=restore(s);
  const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===id);
- assert.equal(p.status,'pending');assert.equal(p.introduction.amountUsed,50);
+ assert.equal(p.status,'pending');assert.equal(p.introduction.amountUsed,90);
  assert.equal(lead(s,'merchant'),undefined);assert.equal(lead(s,'letter'),undefined);
  assert.equal(s.campaign.diplomacy.relations['cao:sunce']??0,relation);
  assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.equal(lead(s,'letter'),undefined);
@@ -69,7 +71,12 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
 test('商路可以节省时间，部分开市仍按实入库，不能冒领商人引荐',()=>{
  const s=state(203),worker=officer(s,'吕虔');
  dispatchScout(s,'xuchang',officer(s,'夏侯恩').id,'junction:atlas-qiao:xuchang');turn(s);
- assignDomestic(s,'xuchang','commerce',worker.id);turn(s);
+ assignDomestic(s,'xuchang','commerce',worker.id);
+ assert.equal(beginExecution(s),null);
+ for(let i=0;i<6;i++)assert.ok(advanceCampaignDay(s).dayEnded);
+ // Isolate the partial settlement from other cities' new completion dates.
+ s.campaign.domestic.seed=2027808452;
+ for(let i=6;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
  const result=s.campaign.activity.nodes.find(n=>n.officerId===worker.id&&n.key==='fair'&&n.phase==='failure');
  assert.equal(result.day,17);assert.equal(result.result.resourceCredit.gold,173);
  assert.equal(lead(s,'merchant'),undefined);assert.match(result.text,/未获商人引荐/);
@@ -138,7 +145,7 @@ test('人才与技术的选人预估只按已知线索，隐藏在野人数不�
  assert.equal(serializeCampaign(s),before);
 });
 test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名，接洽要付费且须实际签约',()=>{
- let s=state(42);
+ let s=state(333);
  const id='person-204',u=officer(s,'张绣','wan');
  assert.ok(willingness(s,id,'cao').W<60);assert.doesNotMatch(localTalentLink(s,town(s,'wan')),/胡车儿/);
  assert.equal(assignDomestic(s,'wan','talent',u.id),null);
@@ -170,8 +177,12 @@ test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名�
  assert.equal(p.referredBy,u.id);assert.equal(receipt.result.attempts,p.attempts);assert.equal(receipt.result.cost,p.spent);
  assert.match(domesticAlertsMarkup(copy,[receipt]),/张绣举荐并经办/);
  const signed=talentPanel(copy);
- assert.match(signed,/<td>胡车儿<\/td><td>已签约<\/td><td>张绣<\/td><td>张绣<\/td>/);
- assert.ok(signed.includes('<td>'+p.attempts+'</td><td>'+p.spent+'</td>'));
+ // Other ongoing contacts add optional columns to the signed officer's row.
+ const headings=[...signed.matchAll(/<th scope="col">(.*?)<\/th>/g)].map(m=>m[1]);
+ const row=signed.split('<tr>').find(r=>r.startsWith('<td>胡车儿</td>'));
+ const cells=[...row.matchAll(/<td>(.*?)<\/td>/g)].map(m=>m[1]);
+ assert.deepEqual(['状态','举荐','经办','次数','支出（金）'].map(k=>cells[headings.indexOf(k)]),
+  ['已签约','张绣','张绣',String(p.attempts),String(p.spent)]);
 });
 test('访贤不提前调用未来在野、在途或俘虏，举荐人离开本方后不再提供意愿',()=>{
  const s=state(42),u=officer(s,'张绣','wan'),target=s.campaign.domestic.people.find(p=>p.id==='person-204');

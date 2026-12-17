@@ -1,6 +1,7 @@
 
 import {strategicTraits} from './strategic-traits.mjs';
 import {relationshipInfo,relationshipKey,changeRelationshipScore} from './relationships.mjs';
+import {DOMESTIC_COOPERATION_RULES as R} from './data/design/domestic-actions.mjs';
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export const DOMESTIC_STAT_LABELS=Object.freeze({politics:'政治',intellect:'智力',leadership:'统率',charm:'魅力',force:'武力'});
@@ -18,7 +19,38 @@ export function domesticAbility(u,work){
 }
 export function cooperationProfile(s,actor,helper,work){
  const relation=relationshipInfo(actor.id,helper.id,s.relationshipScores,s.relationshipTypes),affinity=compatibilityInfo(actor,helper),ability=domesticAbility(helper,work),bonus=Math.max(0,...[actor,helper].flatMap(u=>strategicTraits(u,'crossCooperate').map(t=>t.strategic.cooperationBonus||0)));
- return {chance:Math.min(.95,clamp(20+.4*(relation.score-50)+2*affinity.modifier,5,65)/100+bonus),gain:.1+.15*ability/100,chanceGain:.03+.05*ability/100,relation:relation.score,affinity:affinity.label};
+ // The pair must be able to do the same work. An absent affinity is not a perfect match.
+ const weaker=Math.min(domesticAbility(actor,work),ability);
+ const aligned=relation.score>=R.familiar&&affinity.distance<=R.similarDistance&&weaker>=R.similarAbility;
+ const close=relation.score>=R.close&&affinity.distance<=R.matchedDistance&&weaker>=R.matchedAbility;
+ const matched=actor.id!==helper.id&&affinity.distance!==null&&(aligned||close);
+ const excellent=matched&&close&&affinity.distance<=R.excellentDistance&&weaker>=R.excellentAbility;
+ const ordinary=clamp(R.baseChance+R.rapport*(relation.score-50)+R.affinity*affinity.modifier,R.minChance,R.maxChance);
+ const chance=Math.max(ordinary,excellent?R.excellentChance:matched?R.matchedChance:0);
+ const gain=excellent?R.excellentFactor-1:matched?R.matchedFactor-1:(R.gainBase+R.gainAbility*ability)/100;
+ const chanceGain=Math.min(R.helpMax,(R.helpBase+R.helpAbility*ability)*(matched?R.matchedFactor:1))/100;
+ return {chance:Math.min(.95,chance/100+bonus),gain,chanceGain,relation:relation.score,affinity:affinity.label};
+}
+
+// One trial per direction per turn. Only an actual matched pair may use extra
+// capacity, and the city has a single running total even if both workers finish.
+export const pairFactor=profile=>profile?.gain>=R.matchedFactor-1?1+profile.gain:1;
+export const cooperationFactor=r=>r?.success?pairFactor(r):1;
+export function constructionHelp(r,remaining){
+ if(!r?.success)return 0;
+ const factor=cooperationFactor(r);
+ if(factor===1)return Math.min(10,remaining)*r.gain;
+ return Math.min(R.progressDays*r.gain,remaining*(1-1/factor));
+}
+export function progressHelp(r){
+ if(!r?.success||r.applied)return 0;
+ return cooperationFactor(r)>1?r.gain:r.gain*R.progressDays;
+}
+export function validCooperationRates(r){
+ const ordinary=r.gain>=R.gainBase/100&&r.gain<=(R.gainBase+100*R.gainAbility)/100;
+ const matched=r.gain===R.matchedFactor-1||r.gain===R.excellentFactor-1;
+ return Number.isFinite(r.gain)&&(ordinary||matched)&&Number.isFinite(r.chanceGain)&&
+  r.chanceGain>=R.helpBase/100&&r.chanceGain<=(matched?R.helpMax:R.helpBase+100*R.helpAbility)/100;
 }
 export const COOPERATION_MODES=Object.freeze({build:'progress',research:'quantity',cash:'quantity',grain:'quantity',effect:'quantity',discount:'quantity',recruit:'quantity',heal:'quantity',repair:'quantity',prepare:'quantity',trade:'chance',rescue:'chance',explore:'chance',hire:'chance',persuade:'chance',reassure:'chance'});
 // Strategic events change the world relationship only. Running battles retain

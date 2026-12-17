@@ -84,7 +84,7 @@ test('营造太守当天调配图志用于下属施工，换人不追溯，工�
  assert.equal(domesticOutlook(s,c,g,'commerce').opportunity.adaptedBy,g.id);
  assert.equal(appointGovernor(s,c.id,g.id),null);
  assert.match(opportunityPanel(s),/技术研制或设施建设/);
- assert.match(opportunityPanel(s),/娄圭营造，额外施工最多5天/);
+ assert.match(opportunityPanel(s),/娄圭营造，额外施工最多10天/);
  const plan=domesticOutlook(s,c,u,'commerce');
  assert.equal(plan.opportunity.adaptedBy,g.id);assert.equal(survey.adaptedBy,undefined);
  assert.equal(availableOpportunity(s,c,by.id,'build'),undefined);
@@ -100,11 +100,11 @@ test('营造太守当天调配图志用于下属施工，换人不追溯，工�
  const baseline=structuredClone(s);delete baseline.campaign.domestic.leads;
  finishDomesticDay(s);finishDomesticDay(baseline);
  const used=x.assistance;
- assert.equal(used.adaptedBy,g.id);assert.equal(used.amountUsed,5);
- assert.equal(assignmentFor(baseline,u.id).action.remaining-x.remaining,5);
+ assert.equal(used.adaptedBy,g.id);assert.equal(used.amountUsed,10);
+ assert.equal(assignmentFor(baseline,u.id).action.remaining-x.remaining,10);
  assert.equal(c.gold,town(baseline,c.id).gold);
  assert.ok(validOpportunityReceipt(s,used,'build',u.id,c.id,c.owner));
- assert.ok(!validOpportunityReceipt(s,{...used,amountUsed:6},'build',u.id,c.id,c.owner));
+ assert.ok(!validOpportunityReceipt(s,{...used,amountUsed:11},'build',u.id,c.id,c.owner));
  assert.ok(!validOpportunityReceipt(s,{...used,adaptedBy:by.id},'build',u.id,c.id,c.owner));
  assert.deepEqual(kinds(s,c.id),[]);
  c.governor=by.id;s.campaign.day++;finishDomesticDay(s);

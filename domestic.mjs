@@ -53,7 +53,7 @@ import {relationshipInfo} from './relationships.mjs';
 import {knownTalentWorld,introductionProgress,projectNeed,contactProgress,cityReserve,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,persuasionTargets,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {initializeTalent,unknownTalent,discoverTalent,seekIntroductions,talentCandidates,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,prepareEnemyDomestic,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
-import {domesticAbility,cooperationProfile,growCooperationRelationship} from './domestic-cooperation.mjs';
+import {domesticAbility,cooperationProfile,growCooperationRelationship,cooperationFactor,constructionHelp,progressHelp,validCooperationRates} from './domestic-cooperation.mjs';
 
 import {DIRECTIONS,BUILDINGS,ACTIONS} from './domestic-designs.mjs';
 import {cityPriority,validCityFocus,manualDirection,domesticAssignmentError,expandDomesticStaffing,validDomesticStaffingExpansion,domesticStaffingLimit} from './domestic-staffing.mjs';
@@ -816,7 +816,7 @@ export function researchDailyRate(s,c,a,supervision=null){
 function advanceResearch(s,a,c,supervision){
  const x=a.action,r=c.domestic.research;if(r?.type!==x.targetId)return;
  const before=r.progress,coop=cooperationFor(s,a),rate=researchDailyRate(s,c,a,0),work=workProfile(x.traitIds,ACTIONS[x.key],x.targetId);
- const normal=Math.min(TECHS[r.type].requiredProgress-before,rate),extra=coop?.success&&coop.mode==='quantity'&&!coop.applied?1+coop.gain*(work.cooperationMultiplier||1):1;
+ const normal=Math.min(TECHS[r.type].requiredProgress-before,rate),extra=1+progressHelp(coop)*(work.cooperationMultiplier||1);
  // Compare equally rounded outcomes. Storage precision is not cooperation.
  const normalProgress=Math.min(TECHS[r.type].requiredProgress,Math.round((before+normal)*10000)/10000);
  const guided=normal*(1+(supervision?.rate||0));
@@ -841,13 +841,16 @@ function complete(s,a,c){
  const withHelper=p=>valid&&coop?.success&&coop.mode==='chance'&&p>0?Math.min(OUTCOMES.maxChance,p+coop.chanceGain):p;
  const chance=withHelper(baseChance),rawFactor=valid?assistedOutcome(roll,baseChance,chance):0;
  const factor=valid?Math.max(def.kind==='research'&&c.domestic.research.progress>=TECHS[x.targetId].requiredProgress?1:0,workFactor(rawFactor,workProfile(x.traitIds,def,x.targetId))):0;
- const work=workProfile(x.traitIds,def,x.targetId),productionCapacity=Math.min(MAX_WORK_CAPACITY,(work.capacityMultiplier||1)*(1+farmContribution(x)));
+ const work=workProfile(x.traitIds,def,x.targetId),baseCapacity=Math.min(MAX_WORK_CAPACITY,(work.capacityMultiplier||1)*(1+farmContribution(x)));
+ const productionCapacity=Math.min(MAX_WORK_CAPACITY,baseCapacity*cooperationFactor(coop));
  let coopBefore=0,coopAfter=0,changed=false,extraQuantity=0;
  const supervised=supervisionMode(def,x)==='quantity'?supervisionRate(x):0;
  const traitQuantity=x.traitIds.reduce((n,id)=>Math.max(n,WORK_TRAITS[id].quantity||0),0);
- const boost=(raw,cap=Infinity,round=Math.round)=>{raw*=(1+traitQuantity)*workQuantity(factor,work)*incidentModifiers(s,a).quantity;if(def.kind==='grain'&&x.farmDays)raw*=1+farmContribution(x);const limit=value=>Math.max(0,Math.min(cap,round(value)));
+ // Compare supervision at the unassisted limit. Only the final stage can
+ // credit headroom from a successful pairing. Never reserve it in advance.
+ const boost=(raw,cap=Infinity,round=Math.round,resource=null)=>{raw*=(1+traitQuantity)*workQuantity(factor,work)*incidentModifiers(s,a).quantity;if(def.kind==='grain'&&x.farmDays)raw*=1+farmContribution(x);const limit=(value,capacity=baseCapacity)=>Math.max(0,Math.min(cap,resource?cityWorkRemaining(s,c,resource,capacity):Infinity,round(value)));
   const guided=raw*(1+supervised);
-  const before=limit(guided),total=limit(guided*(coop?.success&&coop.mode==='quantity'?1+coop.gain*(work.cooperationMultiplier||1):1));
+  const before=limit(guided),total=limit(guided*(coop?.success&&coop.mode==='quantity'?1+coop.gain*(work.cooperationMultiplier||1):1),productionCapacity);
   extraQuantity+=before-limit(raw);coopBefore+=before;coopAfter+=total;return total;
  };
  let result=factor>=1?'成功':factor>0?'部分达成':'失败',details='',effectiveTrade=false,actual=0,refund=0,saleGross=0,saleFee=0,reward=null;
@@ -855,7 +858,7 @@ function complete(s,a,c){
  else switch(def.kind){
   case 'build':if(factor>=1){const before=cityBaseIncome(s,c),level=localBuildingLevel(c,def.value,x.siteId),mode=c.project.mode,beforeHp=c.project.startedHp;restoreBuilding(c,def.value,x.siteId,1);creditWorkMerit(s,a,c,c.project,buildingDurability(c,def.value,x.siteId).hp-c.project.meritOriginHp);if(mode==='build'){c[def.value]++;if(x.siteId!==c.id)c.domestic.buildingSites[def.value].push(x.siteId);}c.project=null;expandDomesticStaffing(c);const after=cityBaseIncome(s,c);reward={kind:'building',mode,beforeHp,afterHp:buildingDurability(c,def.value,x.siteId).hp,maxHp:buildingDurability(c,def.value,x.siteId).maxHp,buildingKey:def.value,siteId:x.siteId,beforeLevel:level,afterLevel:localBuildingLevel(c,def.value,x.siteId),incomeDelta:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,after[k]-before[k]]))};refund=Math.floor(x.cost*(factor>1?(work.criticalRefund??.15):(work.completionRefund||0)));if(refund)addCityGold(s,c,refund);details=`${buildingSiteName(s,x.siteId)}的${BUILDINGS[def.value].name}${mode==='repair'?'已修复':'已建成'}，${c.name}设施合计${c[def.value]}级，实际花费${x.cost-refund}金${refund?'，节省'+refund+'金':''}`;}
    else {x.remaining=work.setbackDays??Math.ceil(def.days*ECONOMY_RULES.work.constructionSetbackShare);c.project.remaining=x.remaining/10;details=`工程受阻，保留进度，延长${x.remaining}天，不追加费用`; }break;
-  case 'cash':{const raw=Math.round(def.value*factor*economicWorkScale(domesticAbility(o.unit,def))*(1+technologyIncomeBonus(c,'gold')));actual=creditCityWork(s,c,'gold',raw>x.cost?boost(raw,cityWorkRemaining(s,c,'gold',productionCapacity)):raw,productionCapacity);addCityGold(s,c,actual);details=`收入${actual}金，净${actual>=x.cost?'收益':'亏损'}${Math.abs(actual-x.cost)}金`;break;}
+  case 'cash':{const raw=Math.round(def.value*factor*economicWorkScale(domesticAbility(o.unit,def))*(1+technologyIncomeBonus(c,'gold')));actual=creditCityWork(s,c,'gold',raw>x.cost?boost(raw,Infinity,Math.round,'gold'):raw,productionCapacity);addCityGold(s,c,actual);details=`收入${actual}金，净${actual>=x.cost?'收益':'亏损'}${Math.abs(actual-x.cost)}金`;break;}
   case 'effect':if(factor){const amount=boost(managementPower(o.unit,def)*factor,1,n=>Math.round(n*10000)/10000);addEffect(c,def.value,amount,turn(s),work.duration||0);effectiveTrade=x.key==='merchants'&&amount>0&&hasStrategicTrait(o.unit,'marketNetwork');details=`未来${3+(work.duration||0)}次旬末的${def.value==='gold'?'金':'粮'}产出加成${integerText(amount*100)}%（已覆盖同类加成）`;}else details='未获得额外产出加成';break;
   case 'discount':{
    if(factor){
@@ -865,7 +868,7 @@ function complete(s,a,c){
    }else details='未达成合作';
    break;
   }
-  case 'grain':actual=creditCityWork(s,c,'grain',boost(def.value*factor*economicWorkScale(domesticAbility(o.unit,def))*(1+technologyIncomeBonus(c,'grain')),Math.min(grainCapacity(c)-c.grain,cityWorkRemaining(s,c,'grain',productionCapacity))),productionCapacity);c.grain+=actual;details=`额外入仓${actual}粮`;break;
+  case 'grain':actual=creditCityWork(s,c,'grain',boost(def.value*factor*economicWorkScale(domesticAbility(o.unit,def))*(1+technologyIncomeBonus(c,'grain')),grainCapacity(c)-c.grain,Math.round,'grain'),productionCapacity);c.grain+=actual;details=`额外入仓${actual}粮`;break;
   case 'trade':{
    if(def.value==='sell'){
     actual=factor?Math.max(0,Math.min(x.amount,Math.floor(c.grain-grainReserve(s,c)))):0;
@@ -887,7 +890,7 @@ function complete(s,a,c){
   case 'research':actual=x.researchActual;if(c.domestic.research?.type===x.targetId&&c.domestic.research.progress>=TECHS[x.targetId].requiredProgress){c.domestic.techs.push(x.targetId);expandDomesticStaffing(c);completeTechnologyBuilding(c,x.targetId,s);c.domestic.research=null;changed=true;reward={kind:'technology',technologyId:x.targetId};details=`掌握${TECHS[x.targetId].name}：${TECHS[x.targetId].description}${technologyUseText(x.targetId)}`.replace(/。$/,'');}else details=`${actual>0?'本轮研制有所进展，增加'+integerText(actual):'本轮研制未成，未有进展'}，已完成${progressText(c.domestic.research.progress)}%，下轮接续不重复收费`;break;
     case 'recruit':{
    if(x.recruitMode==='reserve'){
-    actual=creditCityWork(s,c,'manpower',boost(def.reserveValue*reserveWorkScale(domesticAbility(o.unit,def))*factor*(1+technologyIncomeBonus(c,'manpower')),Math.min(ECONOMY_RULES.capacity.manpowerMax-c.manpower,cityWorkRemaining(s,c,'manpower',productionCapacity)),Math.floor),productionCapacity);
+    actual=creditCityWork(s,c,'manpower',boost(def.reserveValue*reserveWorkScale(domesticAbility(o.unit,def))*factor*(1+technologyIncomeBonus(c,'manpower')),ECONOMY_RULES.capacity.manpowerMax-c.manpower,Math.floor,'manpower'),productionCapacity);
     c.manpower+=actual;details=`征集${actual}名预备兵；编制与整补另付金并消耗兵源`;break;
    }
    const units=stats(s,c).units,allocate=armyReinforcementSlots(localArmies(s,c)),recipients=[];
@@ -1041,14 +1044,14 @@ export function finishDomesticDay(s){
   const coop=cooperationFor(s,a),beforeRemaining=x.remaining,modifier=incidentModifiers(s,a),beforeHp=['build','repair'].includes(kind)?buildingDurability(c,c.project.key,c.project.siteId).hp:0,beforeResearch=c.domestic.research?.progress||0;
   if(kind==='build'){
    const normal=Math.min(x.remaining,modifier.progress),guided=Math.min(x.remaining,normal*(1+(supervision?.rate||0)));
-   const progress=Math.min(x.remaining,guided+(coop?.success?Math.min(10,x.remaining)*coop.gain:0));
+   const progress=Math.min(x.remaining,guided+constructionHelp(coop,x.remaining));
    recordSupervisedProgress(supervision,normal,guided);
    if(coop)settleCooperation(s,a,c,coop,guided,progress,'施工进度（天）');
    const additional=progress>0?useWorkOpportunity(s,a,lead,x.remaining-progress,'work'):0;
    x.remaining=Math.max(0,Math.round((x.remaining-progress-additional)*10000)/10000);
   }else x.remaining=Math.max(0,x.remaining-1);
   if(kind==='build')restoreBuilding(c,ACTIONS[x.key].value,x.siteId,Math.round(c.project.hpPerDay*beforeRemaining)-Math.round(c.project.hpPerDay*x.remaining),{finish:false});
-  if(kind==='repair'){const def=ACTIONS[x.key],work=workProfile(x.traitIds,def,x.targetId),factor=workFactor(outcome(x.repairRoll,effectiveDomesticChance(s,a)),work),quantity=x.traitIds.reduce((n,id)=>Math.max(n,WORK_TRAITS[id].quantity||0),0),record=buildingDurability(c,x.buildingKey),normal=Math.min(record.maxHp-record.hp,c.project.hpPerDay*factor*(1+quantity)*workQuantity(factor,work)*modifier.progress),extra=coop?.success&&!coop.applied?1+coop.gain*(work.cooperationMultiplier||1):1,baseline=Math.min(record.maxHp-record.hp,Math.max(0,Math.round(normal+x.repairCarry))),guided=normal*(1+(supervision?.rate||0)),assisted=Math.max(0,Math.min(record.maxHp-record.hp,Math.round(guided+x.repairCarry))),raw=guided*extra+x.repairCarry,rounded=Math.round(raw),actual=restoreBuilding(c,x.buildingKey,c.id,rounded);recordSupervisedProgress(supervision,baseline,assisted);x.repairCarry=actual<rounded?0:Math.round((raw-rounded)*10000)/10000;x.repairActual+=actual;if(coop&&!coop.applied)settleCooperation(s,a,c,coop,assisted,actual,'建筑耐久');
+  if(kind==='repair'){const def=ACTIONS[x.key],work=workProfile(x.traitIds,def,x.targetId),factor=workFactor(outcome(x.repairRoll,effectiveDomesticChance(s,a)),work),quantity=x.traitIds.reduce((n,id)=>Math.max(n,WORK_TRAITS[id].quantity||0),0),record=buildingDurability(c,x.buildingKey),normal=Math.min(record.maxHp-record.hp,c.project.hpPerDay*factor*(1+quantity)*workQuantity(factor,work)*modifier.progress),extra=1+progressHelp(coop)*(work.cooperationMultiplier||1),baseline=Math.min(record.maxHp-record.hp,Math.max(0,Math.round(normal+x.repairCarry))),guided=normal*(1+(supervision?.rate||0)),assisted=Math.max(0,Math.min(record.maxHp-record.hp,Math.round(guided+x.repairCarry))),raw=guided*extra+x.repairCarry,rounded=Math.round(raw),actual=restoreBuilding(c,x.buildingKey,c.id,rounded);recordSupervisedProgress(supervision,baseline,assisted);x.repairCarry=actual<rounded?0:Math.round((raw-rounded)*10000)/10000;x.repairActual+=actual;if(coop&&!coop.applied)settleCooperation(s,a,c,coop,assisted,actual,'建筑耐久');
    if(actual>0&&lead){
     const gain=useWorkOpportunity(s,a,lead,record.maxHp-record.hp,'durability');
     if(gain)x.repairActual+=restoreBuilding(c,x.buildingKey,c.id,gain);
@@ -1141,7 +1144,7 @@ export function validateDomestic(s){
  fail(Object.keys(d.cooperation).length<=s.cities.length*6);
  for(const [key,r]of Object.entries(d.cooperation)){
   fail(r&&town(s,r.cityId)&&DIRECTIONS[r.direction]&&key===r.cityId+':'+r.direction&&int(r.turn,turn(s))&&r.turn>0&&int(r.day,day(s))&&r.day>0&&r.turn===Math.floor((r.day-1)/10)+1&&int(r.actionId)&&r.actionId<d.nextId&&ACTIONS[r.actionKey]?.direction===r.direction&&r.mode===ACTIONS[r.actionKey].cooperation,'协作记录无效');
-  fail(OFFICER_BY_ID[r.officerId]&&OFFICER_BY_ID[r.helperId]&&r.officerId!==r.helperId&&num(r.chance,.95)&&r.chance>=.05&&num(r.gain,.25)&&r.gain>=.1&&num(r.chanceGain,.08)&&r.chanceGain>=.03&&int(r.relation,100)&&['未载','很合拍','合拍','一般','不太合拍','难合拍'].includes(r.affinity)&&typeof r.success==='boolean'&&typeof r.applied==='boolean'&&num(r.before)&&num(r.after)&&num(r.actual)&&Math.abs(r.actual-Math.max(0,r.after-r.before))<.00011&&int(r.relationGain,3),'协作数值无效');
+  fail(OFFICER_BY_ID[r.officerId]&&OFFICER_BY_ID[r.helperId]&&r.officerId!==r.helperId&&num(r.chance,.95)&&r.chance>=.05&&validCooperationRates(r)&&int(r.relation,100)&&['未载','很合拍','合拍','一般','不太合拍','难合拍'].includes(r.affinity)&&typeof r.success==='boolean'&&typeof r.applied==='boolean'&&num(r.before)&&num(r.after)&&num(r.actual)&&Math.abs(r.actual-Math.max(0,r.after-r.before))<.00011&&int(r.relationGain,3),'协作数值无效');
   fail(r.success||r.actual===0&&r.relationGain===0);fail(!r.relationGain||r.applied&&r.actual>0);
  }
  for(const [key,t]of Object.entries(d.cooperationGrowth)){const pair=key.split('|');fail(pair.length===2&&pair[0]!==pair[1]&&pair.every(id=>OFFICER_BY_ID[id])&&[...pair].sort().join('|')===key&&int(t,turn(s))&&t>0,'协作关系成长记录无效');}

@@ -50,8 +50,11 @@ test('close same-work officers gain a strong, saved joint effect on both real op
  const result=(s,id)=>s.campaign.domestic.events.find(e=>e.officerId===id&&e.result.actual!==undefined);const first=f.ids[0];assert.ok(result(f.s,first).result.actual>result(control,first).result.actual);
  // Both results keep the same event even though the loop settles one first.
  for(const id of f.ids)assert.equal(result(f.s,id).result.incidentId,f.r.id);
- assert.equal(f.c.domestic.production.gold,Math.min(cityWorkLimit(f.s,f.c,'gold'),f.ids.reduce((n,id)=>n+result(f.s,id).result.actual,0)));
- assert.ok(f.c.domestic.production.gold<=cityWorkLimit(f.s,f.c,'gold'));restore(f.s);
+ const pair=f.s.campaign.domestic.cooperation['xuchang:commerce'];
+ assert.equal(pair.success,true);assert.equal(pair.gain,2);
+ assert.equal(f.c.domestic.production.gold,f.ids.reduce((n,id)=>n+result(f.s,id).result.actual,0));
+ assert.ok(f.c.domestic.production.gold>cityWorkLimit(f.s,f.c,'gold'));
+ assert.ok(f.c.domestic.production.gold<=cityWorkLimit(f.s,f.c,'gold',3));restore(f.s);
 });
 test('hostile same-work officers can obstruct both participants without new fees',()=>{
  const f=example(fixture(['fair','fair'],'disliked'),'rivalry');for(const a of f.s.campaign.domestic.assignments){assert.equal(incidentModifiers(f.s,a).quantity,.35);assert.ok(effectiveDomesticChance(f.s,a)<a.action.chance);}
@@ -80,7 +83,16 @@ test('cross-domain incidents can help another existing approved research project
  assert.equal(incidentModifiers(found.s,a).progress,2);assert.ok(researchDailyRate(found.s,found.c,a)>0);restore(found.s);
 });
 test('same research slot has one actual project and a waiting colleague can aid its progress',()=>{
- const f=example(fixture(['research','research'],'sworn'),'unity');
+ const base=fixture(['research','research'],'sworn');
+ // A strong pair and the rare incident together can finish the entire project.
+ const together=example(base,'unity');
+ assert.equal(together.c.domestic.research,null);
+ assert.equal(together.s.campaign.domestic.cooperation['xuchang:technology'].after,100);
+ assert.equal(together.c.domestic.techs.length,1);restore(together.s);
+ // Separately retain the in-progress test with the incident alone.
+ base.s.campaign.domestic.seed=17283;
+ const f=example(base,'unity');
+ assert.equal(f.s.campaign.domestic.cooperation['xuchang:technology'].success,false);
  const assignments=f.s.campaign.domestic.assignments,actor=assignments.find(a=>a.action),helper=assignments.find(a=>!a.action);
  assert.ok(helper);assert.equal(f.r.actionIds.length,1);assert.equal(incidentFor(f.s,actor)?.id,f.r.id);assert.ok(f.c.domestic.research.progress>0);
  const progress=f.c.domestic.research.progress,gold=f.c.gold,copy=restore(f.s);assert.equal(copy.cities.find(c=>c.id===f.c.id).domestic.research.progress,progress);assert.equal(f.c.gold,gold);

@@ -79,6 +79,7 @@ if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mj
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
 if(['specialties','opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('data/design/assignments.mjs','data/design/traits.mjs','appointment-methods.mjs','assignment-picker.mjs','scouting-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
 if(['reports','opportunities'].includes(group))files.push('teamwork-feedback.mjs','city-opportunities-view.mjs');
+if(['appointments','opportunities','specialties','teamwork','workDetails','governor'].includes(group))files.push('data/design/domestic-actions.mjs','governor-supervision.mjs','domestic-cooperation.mjs');
 if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
@@ -702,7 +703,7 @@ const groups={
   const before=await save();
   await work.getByRole('button').click();
   const details=page.locator('dialog.list-detail');
-  assert.match(await details.innerText(),/娄圭营造，额外施工最多5天/);
+  assert.match(await details.innerText(),/娄圭营造，额外施工最多10天/);
   await shot('traits-architect','点满宠的“扩建市场”，查看娄圭如何让图志加快施工');
   await details.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
@@ -759,7 +760,7 @@ const groups={
   await chooseAssignment(page,'#diplomacy-city-friendship-button',home);
   await page.locator('#diplomacy-officer-friendship-button').click();
   const table=page.locator('.task-personnel');
-  assert.match(await table.innerText(),/−50金/);
+  assert.match(await table.innerText(),/−90金/);
   assert.match(await table.innerText(),/−\d+天/);
   const method=table.locator('tr').filter({hasText:'甄氏'}).getByRole('button',{name:'常礼往来'});
   await method.click();
@@ -767,7 +768,7 @@ const groups={
   assert.match(await envoyPlan.innerText(),/吕虔/);assert.match(await envoyPlan.innerText(),/已省接洽费/);
   await envoyPlan.getByRole('button',{name:'返回',exact:true}).click();
   await shot('opportunity-envoys','比较商人引荐下的洽谈用时、接洽费和履约收获');
-  const t=newCampaign(42,'guandu-200'),recruiter=cityPersonnel(t,'wan').find(o=>o.unit.name==='张绣').unit;
+  const t=newCampaign(333,'guandu-200'),recruiter=cityPersonnel(t,'wan').find(o=>o.unit.name==='张绣').unit;
   assert.equal(assignDomestic(t,'wan','talent',recruiter.id),null);advance(t);advance(t);
   await load(t,'官渡，张绣在宛访得胡车儿');
   await city('wan');await click('city-domestic');
@@ -805,7 +806,11 @@ const groups={
   await dismiss();
   await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
   await page.locator('.talent-panel>summary').click();
-  assert.deepEqual(await page.locator('.talent-panel>table tbody tr').filter({hasText:'胡车儿'}).locator('td').allInnerTexts(),['胡车儿','已签约','张绣','张绣','4','720']);
+  const contacts=page.locator('.talent-panel>table');
+  const columns=await contacts.locator('thead th').allInnerTexts();
+  const cells=await contacts.locator('tbody tr').filter({hasText:'胡车儿'}).locator('td').allInnerTexts();
+  assert.deepEqual(['姓名','状态','举荐','经办','次数','支出（金）'].map(k=>cells[columns.indexOf(k)]),
+   ['胡车儿','已签约','张绣','张绣','5','900']);
   await shot('talent-history','在人才名册回看签约记录','.talent-panel');
  },
  async appointments(){
@@ -813,11 +818,24 @@ const groups={
   await click('city-domestic');assert.equal(await page.locator('.domestic-direction').count(),6);await shot('domestic','城市委任的六个方向与岗位');
   await page.setViewportSize({width:844,height:390});await shot('domestic-landscape','手机横屏选择六个委任方向');await page.setViewportSize({width:1440,height:900});
   await a('domestic-direction-open').first().click();await shot('direction','方向岗位与当前负责人');await page.locator('.domestic-slots .empty:not([disabled])').first().click();await shot('appointment','比较人选预计办理的事务与工期');
-  await page.locator('[data-personnel-choice]:not(:disabled)').first().check();
+  const chosen=page.getByRole('checkbox',{name:'选择荀彧',exact:true});
+  await chosen.check();
   assert.match(await page.locator('.task-personnel').innerText(),/协作/);
   await shot('appointment-selected','比较同岗协作机会并确认任命');
+  const before=await save();
+  const chance=page.locator('.task-personnel tbody tr').filter({has:page.locator('[data-personnel-choice="jia"]')}).locator('[data-outlook="cooperation"] button');
+  assert.equal(await chance.innerText(),'90%');
+  await chance.click();
+  const detail=page.locator('dialog.list-detail');
+  assert.match(await detail.innerText(),/荀彧.*郭嘉.*5倍/s);
+  await shot('appointment-cooperation','点郭嘉的协作概率查看与荀彧同岗的实际条件');
+  await detail.getByRole('button',{name:'返回',exact:true}).click();
+  assert.ok(await chosen.isChecked());assert.deepEqual(await save(),before);
   await page.setViewportSize({width:844,height:390});
   await shot('appointment-landscape','手机横屏选择内政负责人');
+  await chance.click();assert.match(await detail.innerText(),/额外推进最多20天/);
+  await detail.getByRole('button',{name:'返回',exact:true}).click();
+  assert.ok(await chosen.isChecked());assert.deepEqual(await save(),before);
   await page.setViewportSize({width:1440,height:900});
   await click('campaign-command-cancel');await click('close');await click('close');
   await click('faction-domestic');await shot('affairs','全势力提案、统一委任与方向优先级');await click('close');
@@ -1202,15 +1220,15 @@ const groups={
   validateCampaign(JSON.parse(serializeCampaign(fair)));
   await load(fair,'隔离演示，荀彧、程昱同办许昌集市，核对协作增收与交情');
   const summary=page.locator('.harvest-strip>summary');
-  assert.match(await summary.innerText(),/增收 59 金/);
+  assert.match(await summary.innerText(),/增收 1,101 金/);
   await summary.click();
   await page.locator('.teamwork-review button').click();
   const records=page.locator('dialog.list-detail .teamwork-record');
   assert.equal(await records.count(),2);
-  assert.match(await records.first().innerText(),/原有\s*541.*合力后\s*600.*交情\s*\+3/s);
+  assert.match(await records.first().innerText(),/原有\s*550.*合力后\s*1,651.*交情\s*\+3/s);
   assert.doesNotMatch(await page.locator('dialog.list-detail').innerText(),/[·→]/);
   assert.doesNotMatch(await page.locator('.harvest-strip').innerText(),/·/);
-  await shot('teamwork-market','程昱相助，荀彧开市从541金增至600金，交情增加3点');
+  await shot('teamwork-market','程昱相助，荀彧开市从550金增至1651金，交情增加3点');
  },
  async localTechnology(){
   const s=newCampaign(37,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;

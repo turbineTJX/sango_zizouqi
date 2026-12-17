@@ -44,7 +44,7 @@ test('same city/direction retains multiple officers, reassigns only the selected
 test('compatibility uses circular distance including zero, and relation/affinity independently affect cooperation',()=>{
  assert.equal(compatibilityInfo({compatibility:149},{compatibility:0}).distance,1);assert.equal(compatibilityInfo({compatibility:75},{compatibility:0}).distance,75);assert.equal(compatibilityInfo({compatibility:null},{compatibility:0}).distance,null);
  const {s,officers}=setup(),a={...officers[0].unit,compatibility:75},b={...officers[1].unit,compatibility:75};setRelationshipType(s,a.id,b.id,'liked',70);
- const strong=cooperationProfile(s,a,b,ACTIONS.fair);assert.equal(strong.chance,.44);
+ const strong=cooperationProfile(s,a,b,ACTIONS.fair);assert.equal(strong.chance,.8);assert.equal(strong.gain,2);
  assert.ok(cooperationProfile(s,a,{...b,compatibility:0},ACTIONS.fair).chance<strong.chance);
  setRelationshipType(s,a.id,b.id,'disliked',0);assert.equal(cooperationProfile(s,a,{...b,compatibility:0},ACTIONS.fair).chance,.05);
  const nulls=cooperationProfile(s,{...a,compatibility:null},{...b,compatibility:null},ACTIONS.fair);assert.equal(nulls.chance,.05);
@@ -121,7 +121,7 @@ test('cooperative healing conserves existing people and grain storage clips extr
 });
 
 test('cooperative talent success stays capped and only one target outcome is settled',()=>{
- const f=example(['hire'],r=>r.success&&r.actual>0,({s,c})=>{readyTalent(s,c.id);});assert.ok(f.r.after<=94);assert.ok(f.r.actual<=8);assert.equal(f.s.campaign.domestic.events.filter(e=>e.actionId===f.r.actionId&&['complete','failure'].includes(e.phase)).length,1);restore(f.s);
+ const f=example(['hire'],r=>r.success&&r.actual>0,({s,c})=>{readyTalent(s,c.id);});assert.ok(f.r.after<=94);assert.equal(f.r.actual,Math.round(Math.min(94-f.r.before,f.r.chanceGain*100)*1e4)/1e4);assert.ok(f.r.actual<=25);assert.equal(f.s.campaign.domestic.events.filter(e=>e.actionId===f.r.actionId&&['complete','failure'].includes(e.phase)).length,1);restore(f.s);
 });
 
 test('repeating a daily settlement cannot advance tasks or reroll cooperation',()=>{

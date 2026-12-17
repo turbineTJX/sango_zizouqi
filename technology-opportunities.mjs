@@ -22,10 +22,11 @@ export function linkedAmount(o){
  if(o.kind==='artisan')return o.amount*200;
  return o.amount;
 }
-export function validLinkedUse(s,o,kind){
+export function validLinkedUse(s,o,kind,feeLimit=0){
  const link=links[o.kind],c=s.cities.find(c=>c.id===o.cityId);
  // A tower damaged after the work started does not void yesterday's receipt.
  if(!link||o.viaTech!==link.tech||kind!==link.kind||!knowsTechnology(c,link.tech)||o.adaptedBy!==undefined)return false;
- if(kind==='envoy')return Number.isSafeInteger(o.amountUsed)&&(o.unit==='gold'&&o.amountUsed<=150||o.unit==='talk'&&o.amountUsed<=30);
+ // The shared receipt validator checks the fee against the actual route tier.
+ if(kind==='envoy')return Number.isSafeInteger(o.amountUsed)&&(o.unit==='gold'&&o.amountUsed<=feeLimit||o.unit==='talk'&&o.amountUsed<=30);
  return o.unit===(kind==='repair'?'durability':'days')&&Number.isSafeInteger(o.amountUsed)&&o.amountUsed<=linkedAmount(o);
 }

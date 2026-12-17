@@ -68,8 +68,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:13:08.466Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-17T03:26:29.341Z",
+    "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
   },
   "governor": {
     "title": "比较施政倾向、最高加成和每旬常规增收",
@@ -3224,8 +3224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:06.614Z",
-    "sourceHash": "9c39139f6a1552ced9eb40ae8dcde2970c1a3d509d68b3df201a28adda1b85c0"
+    "capturedAt": "2026-12-17T02:57:30.880Z",
+    "sourceHash": "46a2b10f6d3ffe0b086043769ff83d5120cbab154da1b0ed5f750dbb010a183e"
   },
   "treasure-effect": {
     "title": "宝物效果",
@@ -3284,8 +3284,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T10:13:09.238Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-17T03:26:31.732Z",
+    "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
   },
   "appointment-results": {
     "title": "本旬任职成效与办理结果",
@@ -3320,8 +3320,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:09:24.445Z",
-    "sourceHash": "90dd33bfb0ac9454330b40bf0f8d8bcdae6c8d78bf14fe88677bf37a3c8b367f"
+    "capturedAt": "2026-12-17T02:58:01.170Z",
+    "sourceHash": "788d0053094a3300718e046923cef8efc4546f1d5d04902a544e2aff558fe7e8"
   },
   "governor-duties": {
     "title": "按许昌在办事务与经办人比较太守督办预估",
@@ -3332,8 +3332,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:10:31.933Z",
-    "sourceHash": "1c2f3824b30a9685b8ddc5da2483632a4cb8e40834cb7e05469a9e8b0ff78385"
+    "capturedAt": "2026-12-17T02:57:38.759Z",
+    "sourceHash": "46a2b10f6d3ffe0b086043769ff83d5120cbab154da1b0ed5f750dbb010a183e"
   },
   "governor-income": {
     "title": "逐城核对太守常规增收",
@@ -3392,8 +3392,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:34:32.161Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:18:54.459Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "opportunity-harvest": {
     "title": "从旬收获查看开市成果及本城下一次出使机会",
@@ -3404,8 +3404,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:34:42.745Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:19:00.391Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "opportunity-envoys": {
     "title": "比较商人引荐下的洽谈用时、接洽费和履约收获",
@@ -3416,8 +3416,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:34:50.909Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:19:01.525Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "talent-sponsor": {
     "title": "在人才岗位查周边线索、举荐人、意愿和接洽情况",
@@ -3428,8 +3428,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:35:11.375Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:19:11.179Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "talent-sponsor-mobile": {
     "title": "手机横屏查看举荐和接洽进展",
@@ -3440,8 +3440,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T11:35:14.049Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:19:11.855Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "talent-rapport": {
     "title": "比较人才负责人接洽同一人时的预估进展",
@@ -3452,32 +3452,32 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:35:17.467Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:19:14.061Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "talent-signed": {
     "title": "胡车儿签约，查看举荐、经办、接洽次数和实际总费用",
     "file": "images/player-actions/talent-signed.webp",
     "group": "opportunities",
-    "sample": "官渡，宛城持续任用张绣，胡车儿在第60天签约",
+    "sample": "官渡，宛城持续任用张绣，胡车儿在第90天签约",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:35:39.593Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:19:57.094Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "talent-history": {
     "title": "在人才名册回看签约记录",
     "file": "images/player-actions/talent-history.webp",
     "group": "opportunities",
-    "sample": "官渡，宛城持续任用张绣，胡车儿在第60天签约",
+    "sample": "官渡，宛城持续任用张绣，胡车儿在第90天签约",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:35:45.270Z",
-    "sourceHash": "27d4e6577d0c98132fa6dfdae655251e3f993dd96e80a4d09ee60631349960d6"
+    "capturedAt": "2026-12-17T03:19:58.710Z",
+    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
   },
   "traits-guide": {
     "title": "典籍按用途分组，展开特性查看用法和代表武将",
@@ -3536,8 +3536,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:08:57.066Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-17T02:59:15.621Z",
+    "sourceHash": "4c9528a74dcf2feed76747e14f69a2c2f45732ccc46ab6151887d5af2f48b0d5"
   },
   "traits-envoy": {
     "title": "比较董昭的折冲与普通使臣的洽谈时间和履约回礼",
@@ -3560,8 +3560,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:09:41.640Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-17T02:59:34.939Z",
+    "sourceHash": "4c9528a74dcf2feed76747e14f69a2c2f45732ccc46ab6151887d5af2f48b0d5"
   },
   "traits-recruit-landscape": {
     "title": "手机横屏比较登用蔡琰的人选",
@@ -3572,8 +3572,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T10:08:57.905Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-17T02:59:16.168Z",
+    "sourceHash": "4c9528a74dcf2feed76747e14f69a2c2f45732ccc46ab6151887d5af2f48b0d5"
   },
   "local-research": {
     "title": "许昌获得商路，点郭嘉预计先办的商税法查看缘由",
@@ -3620,8 +3620,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:16:06.117Z",
-    "sourceHash": "cd86e3e3bb5e6883f96f947be48c31a315df9dacc37edfea8fa7bb680b7c330b"
+    "capturedAt": "2026-12-17T03:00:02.712Z",
+    "sourceHash": "7cfbabc1b52ed6ee69df11b2cc9139da942a53f3df12eddda99c94486ee0f56d"
   },
   "local-scout": {
     "title": "点收获项数，查看商税法给本城商路增加的用途",
@@ -3632,8 +3632,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:16:24.583Z",
-    "sourceHash": "cd86e3e3bb5e6883f96f947be48c31a315df9dacc37edfea8fa7bb680b7c330b"
+    "capturedAt": "2026-12-17T03:00:11.268Z",
+    "sourceHash": "7cfbabc1b52ed6ee69df11b2cc9139da942a53f3df12eddda99c94486ee0f56d"
   },
   "teamwork-live": {
     "title": "夏侯恩探明商路，甄氏从许昌出使省下50金",
@@ -3684,7 +3684,7 @@
     "sourceHash": "7fb30c49a029a568bd91c4f519e52743e7c10943e82eb21e2021965834362235"
   },
   "teamwork-market": {
-    "title": "程昱相助，荀彧开市从541金增至600金，交情增加3点",
+    "title": "程昱相助，荀彧开市从550金增至1651金，交情增加3点",
     "file": "images/player-actions/teamwork-market.webp",
     "group": "teamwork",
     "sample": "隔离演示，荀彧、程昱同办许昌集市，核对协作增收与交情",
@@ -3692,7 +3692,19 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:57:45.911Z",
-    "sourceHash": "51782ee80f3feabfaf6ebe71f8ea98e819142c4322f459d11b60ef3a9bc954ab"
+    "capturedAt": "2026-12-17T03:08:03.002Z",
+    "sourceHash": "576fbada6f9e28e89b014f23eaa3f5d65e639310a6c506ff4367685a7ebb633e"
+  },
+  "appointment-cooperation": {
+    "title": "点郭嘉的协作概率查看与荀彧同岗的实际条件",
+    "file": "images/player-actions/appointment-cooperation.webp",
+    "group": "appointments",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-17T03:26:30.552Z",
+    "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
   }
 }

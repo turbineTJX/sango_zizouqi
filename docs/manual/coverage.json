@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 284,
-  "referenceHash": "8b07d0a710bc4ee154f1990eb741238a184a0e4f31e8efb0d4b327a611912e7a",
+  "screenshots": 285,
+  "referenceHash": "c021a194b328acbf03ddb170c5fb3a720ee731505d0767bd606f68b5ebd40e53",
   "items": [
     {
       "id": "action-85",
@@ -204,6 +204,7 @@
         "direction",
         "appointment",
         "appointment-selected",
+        "appointment-cooperation",
         "appointment-landscape",
         "opportunity-fair",
         "traits-architect",

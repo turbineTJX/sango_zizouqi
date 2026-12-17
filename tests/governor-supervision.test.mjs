@@ -52,7 +52,7 @@ function finish(s,drawSeed){
 }
 test('徐奕与徐宣政治同为81，常规收入相同，袁涣巡查城防时的把握和实效不同',()=>{
  let income;
- for(const [name,chance,shield] of [['徐奕',.623,.069],['徐宣',.598,.0297]]){
+ for(const [name,chance,shield] of [['徐奕',.643,.0714],['徐宣',.598,.0297]]){
   const s=fixture('patrol'),c=town(s),worker=person(s,'袁涣');
   // Seat each governor at the same test city and use the shared appointment rules.
   const officer=s.campaign.idle.find(o=>o.unit.name===name);

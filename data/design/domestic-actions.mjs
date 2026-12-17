@@ -1,5 +1,19 @@
 // Authoritative design data. Edit here; no generated overview edits.
 export const DOMESTIC_RECOMMENDATION_RULES=Object.freeze({relatedTraitBonus:50});
+// These affect work after appointment only. The recommender ranks one person at a time.
+export const GOVERNOR_SUPERVISION_RULES=Object.freeze({ability:.1,style:6,specialty:10,rapport:.2,maximum:35});
+export const DOMESTIC_COOPERATION_RULES=Object.freeze({
+ baseChance:20,rapport:.8,affinity:3,minChance:5,maxChance:85,
+ gainBase:10,gainAbility:.3,helpBase:3,helpAbility:.09,
+ close:70,matchedDistance:25,excellentDistance:10,
+ familiar:50,similarDistance:5,similarAbility:60,
+ matchedAbility:70,excellentAbility:80,matchedChance:80,excellentChance:90,
+ matchedFactor:3,excellentFactor:5,progressDays:5,helpMax:25
+});
+export const CITY_TEAMWORK_RULES=Object.freeze({
+ introductionDivisor:2,cityRouteDivisor:4,marketRelayDivisor:10,
+ surveyPerBuildDay:2,researchPerArtisanDay:8
+});
 export const DOMESTIC_STAFFING_RULES=Object.freeze({base:3,maximum:10,initialBuildingLevels:5,buildingLevelsPerSlot:5,constructionBonusMaximum:4,technologiesPerSlot:3,technologyBonusMaximum:3});
 export const DOMESTIC_OUTCOME_RULES=Object.freeze({baseChance:.48,abilityFactor:.004,minChance:.12,maxChance:.94,criticalShare:.15,partialChance:.15,partialCeiling:.98,partialFactor:.45,criticalFactor:1.2});
 export const DOMESTIC_DIRECTIONS = {
