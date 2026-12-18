@@ -59,9 +59,9 @@ test('naval deployment, swap, movement and save validation obey water and bridge
  const bad=createScenario('river'),invalid=bad.battle.sides[0].units.find(u=>!u.equipment.ship);invalid.x=0;invalid.y=3;assert.throws(()=>validateSave(bad),/位置/);
 });
 
-test('siege blind spot prevents normal shots and bombard; gate charge damages the real victory objective',()=>{
+test('a catapult cannot fire at contact, the original halberd still attacks and a ram can breach the gate',()=>{
  const x=scene('siege');x.a.x=3;x.d.x=x.u.x-1;x.u.cooldown=0;primeTactic(x.u,'bombard');const hp=x.d.hp;stepBattle(x.b);
- assert.equal(x.d.hp,hp);assert.ok(!x.u.tacticCasts.bombard);assert.ok(x.u.disengage||x.u.moveProgress>0||x.u.x!==4||x.u.y!==2);
+ assert.ok(x.d.hp<hp);assert.ok(!x.u.tacticCasts.bombard);assert.ok(x.b.effects.some(e=>e.from===x.u.id&&e.to===x.d.id&&!e.skill&&e.troop==='halberd'));
  const y=scene('ram');y.u.x=5;y.d.x=9;y.b.siege={attackerSide:0,gate:{id:'siege-gate',type:'gate',name:'城门',side:1,x:6,y:2,hp:100,maxHp:100}};
  primeTactic(y.u,'ram');stepBattle(y.b);assert.equal(y.b.siege.gate.hp,0);assert.equal(y.b.result.reason,'城门失守');
 });

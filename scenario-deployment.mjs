@@ -1,3 +1,4 @@
+import {validFormations} from './battle-formations.mjs';
 import {deployBattleUnit} from './battle-deployment.mjs';
 import {appointBattleRoles} from './battle-appointments.mjs';
 import {validReserveEntryPoint} from './reserve-entry.mjs';
@@ -6,7 +7,7 @@ import {learnedTacticIds} from './tactic-learning.mjs';
 
 export function captureScenarioDeployment(b){
  return b.sides.map(side=>({
-  tactic:side.tactic,appointments:structuredClone(side.appointmentEvents),
+  tactic:side.tactic,formations:{...side.formations},appointments:structuredClone(side.appointmentEvents),
   units:side.units.map(u=>({
    id:u.id,cell:u.status==='active'?{x:u.x,y:u.y}:null,entry:u.reserveEntry&&{...u.reserveEntry},
    formation:u.formation,first:u.first,retreatAt:u.retreatAt,form:u.formType
@@ -28,6 +29,8 @@ export function validScenarioDeployment(plan,draft){
   for(const [i,wave] of draft.reinforcements.entries())if(wave.side===index)armies.set('a'+(i+3),wave.team);
   const entries=new Map([...armies.values()].flat().map(u=>[u.id,u])),cells=new Set();
   if(!side||!['balanced','aggressive','defensive'].includes(side.tactic))return false;
+  const initial=[...armies.keys()].filter(id=>id==='a1'||id==='a2'||draft.reinforcements[Number(id.slice(1))-3].tick===0);
+  if(!validFormations(side.formations,initial.map(armyId=>({armyId}))))return false;
   if(!Array.isArray(side.appointments)||side.appointments.length>1000||!side.appointments.every(e=>e?.tick===0&&['leader','advisor'].every(role=>armies.get(e.armyId)?.some(u=>u.id===e.roles?.[role]))))return false;
   if(!Array.isArray(side.units)||side.units.length!==entries.size||new Set(side.units.map(u=>u?.id)).size!==entries.size)return false;
   for(const u of side.units){
@@ -49,7 +52,7 @@ export function restoreScenarioDeployment(b,plan){
   for(const change of opening.appointments){
    const error=appointBattleRoles(b,change.armyId,change.roles,index);if(error)throw Error(error);
   }
-  side.tactic=opening.tactic;
+  side.tactic=opening.tactic;side.formations={...opening.formations};
   side.units=opening.units.map(row=>byId.get(row.id));
   for(const [i,row] of opening.units.entries()){
    const u=side.units[i];

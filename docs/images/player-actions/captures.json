@@ -320,8 +320,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:15:52.116Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:05.286Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "troop-officer": {
     "title": "单队编制内选择主将",
@@ -332,8 +332,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:15:53.747Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:06.411Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "troop-edit": {
     "title": "兵种兵力与装备配置",
@@ -344,8 +344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:15:56.057Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:08.214Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "troop-configured": {
     "title": "单队确认后返回部队列表",
@@ -356,20 +356,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:15:56.629Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:08.918Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "troop-review": {
-    "title": "许昌编制核对：曹操补入三千人，全城六队一万八千人",
+    "title": "城内编制最终核阅",
     "file": "images/player-actions/troop-review.webp",
-    "group": "garrisonReview",
+    "group": "formation",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T15:07:25.499Z",
-    "sourceHash": "5f00254c82744da297ee728be7fda41f67a6b2c026098fb9a03af6e697b309a0"
+    "capturedAt": "2026-12-17T15:13:09.556Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "expedition-select": {
     "title": "出征选队与已选移除",
@@ -380,8 +380,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:16:16.139Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:15.168Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "expedition-landscape": {
     "title": "横屏选队与对照",
@@ -392,8 +392,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-11-04T05:16:16.740Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:15.789Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "expedition-roles": {
     "title": "军团长与军师任命",
@@ -404,8 +404,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:16:18.314Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:16.823Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "expedition-route": {
     "title": "出征目标与路线预览",
@@ -416,8 +416,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:16:22.817Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:18.409Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "expedition-review": {
     "title": "出征最终费用与路线核阅",
@@ -428,8 +428,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-04T05:16:28.191Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:19.379Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "army-adjust": {
     "title": "调整军团编制",
@@ -968,20 +968,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:48.350Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:41.155Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "council": {
-    "title": "军议设置与底部后备席",
+    "title": "军团长选阵与各格职责、加成",
     "file": "images/player-actions/council.webp",
-    "group": "battle",
-    "sample": "独立战役八队布阵演示",
+    "group": "formations",
+    "sample": "战前军议选阵，七队首发一队后备",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:48.954Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T15:34:01.769Z",
+    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
   },
   "battle-appointments": {
     "title": "按实际军团任命指挥",
@@ -992,8 +992,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:49.452Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:42.320Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "retreat-settings": {
     "title": "单队和批量自动撤离人数",
@@ -1004,8 +1004,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:50.189Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:43.011Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "reserve-position": {
     "title": "为真实后备选择入场位置",
@@ -1016,8 +1016,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:51.568Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:44.406Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "battle-unit": {
     "title": "部队实际属性与战法",
@@ -1028,8 +1028,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:52.204Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:45.087Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "deployment-preview": {
     "title": "详情点选站位保留预览确认",
@@ -1040,8 +1040,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:52.905Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:45.800Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "stratagem-list": {
     "title": "可用军略的来源充能与次数",
@@ -1052,8 +1052,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:56.211Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:49.057Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "stratagem-area": {
     "title": "军略范围落点旋转与实际目标",
@@ -1064,8 +1064,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:56.878Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:49.704Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "stratagem-landscape": {
     "title": "横屏范围军略与施放按钮",
@@ -1076,8 +1076,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T05:52:57.328Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:50.133Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "stratagem-result": {
     "title": "确认后执行军略并扣除资源",
@@ -1088,11 +1088,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:59.066Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:51.733Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "reinforcement": {
-    "title": "当前战场进入援军军议，夏侯渊与于禁编入后备席",
+    "title": "夏侯渊军团抵达后选方圆阵，夏侯渊与于禁编入后备席",
     "file": "images/player-actions/reinforcement.webp",
     "group": "reinforcements",
     "sample": "普通模式手动指挥的道路遭遇，夏侯渊和于禁率先抵达",
@@ -1100,8 +1100,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T09:55:59.500Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
+    "capturedAt": "2026-12-17T14:33:59.136Z",
+    "sourceHash": "591c3c7060e5edd0e967a59cb09960117c2f578f39d325be9aa25913285d8a99"
   },
   "reinforcement-roles": {
     "title": "援军军议中可核对新到夏侯渊军团的军团长和军师",
@@ -1112,8 +1112,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T09:55:59.920Z",
-    "sourceHash": "620c0d0f3f4911d01b7dd44a9f645bcc1454c5aa002e6a6257fdddbde0d839bd"
+    "capturedAt": "2026-12-17T14:33:59.656Z",
+    "sourceHash": "591c3c7060e5edd0e967a59cb09960117c2f578f39d325be9aa25913285d8a99"
   },
   "captive": {
     "title": "己方被俘武将与赎金",
@@ -1719,13 +1719,13 @@
     "title": "战场所属武将的四系适性",
     "file": "images/player-actions/battle-officer-aptitudes.webp",
     "group": "officerInspection",
-    "sample": "独立战役部队信息核阅",
+    "sample": "独立战役携投石车的枪兵信息核阅",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:27.814Z",
-    "sourceHash": "2f5be31349d6f6db71f86d9510fb4d7a65cd5c90cbe69947322f389ecac31c4e"
+    "capturedAt": "2026-12-17T08:03:58.296Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "desktop-manual-settings": {
     "title": "电脑版设置中的操作手册入口",
@@ -1796,8 +1796,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:00.099Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:48.293Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-help-controls": {
     "title": "战场指引 · 操作",
@@ -1808,8 +1808,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:00.571Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:48.778Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-help-tactics": {
     "title": "战场指引 · 用兵",
@@ -1820,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:01.030Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:49.232Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1832,8 +1832,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:01.467Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:49.664Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-buffs": {
     "title": "悬停状态名直接查看效果、来源与剩余期限",
@@ -1844,8 +1844,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:03.393Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:51.588Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-buffs-landscape": {
     "title": "横屏点击状态名固定展开说明",
@@ -1856,8 +1856,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T05:52:04.000Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:52.185Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-help-first": {
     "title": "首次战斗自动显示操作入门与直接关闭入口",
@@ -1868,8 +1868,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:51:56.450Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:44.668Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-help-first-landscape": {
     "title": "手机横屏首次战斗指引",
@@ -1880,8 +1880,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T05:51:56.869Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:45.098Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-help-first-combat": {
     "title": "开战后的实战与状态指引",
@@ -1892,8 +1892,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:51:57.931Z",
-    "sourceHash": "9ba956f9723f0bc648d46bc830aa07a179da7a59dec654f6d1ecb0b5510fc300"
+    "capturedAt": "2026-12-17T08:03:46.183Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",
@@ -1916,8 +1916,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-11-04T05:15:54.331Z",
-    "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
+    "capturedAt": "2026-12-17T15:13:07.255Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "scout-cities": {
     "title": "侦察派出城市表",
@@ -2688,40 +2688,40 @@
     "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
   },
   "battle-support-kit": {
-    "title": "小乔带弓兵，固定携带一招振旅",
+    "title": "小乔带弓兵，振旅由余策进阶为振军",
     "file": "images/player-actions/battle-support-kit.webp",
     "group": "tacticPowers",
-    "sample": "周瑜、小乔各带一队弓兵，查看实际携带的振旅",
+    "sample": "周瑜、小乔各带一队弓兵，查看由振旅进阶的振军",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:00:20.907Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-17T08:04:04.749Z",
+    "sourceHash": "db25b634b545631325b25d0dacc95c2e31c98c6d038d94a6f65a49eafc22ab69"
   },
   "battle-support-power": {
-    "title": "振旅的战意支援与部队当前营务威力",
+    "title": "振军的战意支援与部队当前谋略威力",
     "file": "images/player-actions/battle-support-power.webp",
     "group": "tacticPowers",
-    "sample": "周瑜、小乔各带一队弓兵，查看实际携带的振旅",
+    "sample": "周瑜、小乔各带一队弓兵，查看由振旅进阶的振军",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:00:21.421Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-17T08:04:05.241Z",
+    "sourceHash": "db25b634b545631325b25d0dacc95c2e31c98c6d038d94a6f65a49eafc22ab69"
   },
   "battle-support-power-landscape": {
-    "title": "手机横屏查阅振旅",
+    "title": "手机横屏查阅振军",
     "file": "images/player-actions/battle-support-power-landscape.webp",
     "group": "tacticPowers",
-    "sample": "周瑜、小乔各带一队弓兵，查看实际携带的振旅",
+    "sample": "周瑜、小乔各带一队弓兵，查看由振旅进阶的振军",
     "viewport": {
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-15T15:00:21.846Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-17T08:04:05.694Z",
+    "sourceHash": "db25b634b545631325b25d0dacc95c2e31c98c6d038d94a6f65a49eafc22ab69"
   },
   "report-detail": {
     "title": "所选事项的前后变化、费用与办理结果",
@@ -2739,13 +2739,13 @@
     "title": "完整属性整数显示，移速与攻速采用整数百分比",
     "file": "images/player-actions/battle-attributes.webp",
     "group": "officerInspection",
-    "sample": "独立战役部队信息核阅",
+    "sample": "独立战役携投石车的枪兵信息核阅",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:26.709Z",
-    "sourceHash": "2f5be31349d6f6db71f86d9510fb4d7a65cd5c90cbe69947322f389ecac31c4e"
+    "capturedAt": "2026-12-17T08:03:57.257Z",
+    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
   },
   "stratagem-cooldowns": {
     "title": "军略已满，列表显示剩余冷却与本场次数",
@@ -2852,35 +2852,35 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:39:40.081Z",
-    "sourceHash": "a86bc8c62890bec3159b20621eca8b1f3e97083c4b4c7e0ee288a7ec2764d146"
+    "capturedAt": "2026-12-17T14:33:58.201Z",
+    "sourceHash": "591c3c7060e5edd0e967a59cb09960117c2f578f39d325be9aa25913285d8a99"
   },
   "reinforcement-intel": {
     "title": "赤壁战况中每批援军的在场数、候补数与预计到达时间",
     "file": "images/player-actions/reinforcement-intel.webp",
     "group": "reinforcements",
-    "sample": "赤壁原图第71回合，荆州前锋两队在场、两队候补，刘备追击军次回合抵达",
+    "sample": "赤壁原图第71回合，荆州前锋已到，刘备追击军次回合抵达",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:39:44.297Z",
-    "sourceHash": "a86bc8c62890bec3159b20621eca8b1f3e97083c4b4c7e0ee288a7ec2764d146"
+    "capturedAt": "2026-12-17T14:34:03.045Z",
+    "sourceHash": "591c3c7060e5edd0e967a59cb09960117c2f578f39d325be9aa25913285d8a99"
   },
   "reinforcement-queue": {
     "title": "赤壁后备序列与仍在路上的刘备、关羽、张飞",
     "file": "images/player-actions/reinforcement-queue.webp",
     "group": "reinforcements",
-    "sample": "赤壁原图第71回合，荆州前锋两队在场、两队候补，刘备追击军次回合抵达",
+    "sample": "赤壁原图第71回合，荆州前锋已到，刘备追击军次回合抵达",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:39:44.744Z",
-    "sourceHash": "a86bc8c62890bec3159b20621eca8b1f3e97083c4b4c7e0ee288a7ec2764d146"
+    "capturedAt": "2026-12-17T14:34:03.483Z",
+    "sourceHash": "591c3c7060e5edd0e967a59cb09960117c2f578f39d325be9aa25913285d8a99"
   },
   "reinforcement-report": {
-    "title": "撤退战报分别列出已到未上阵与未抵达的部队",
+    "title": "撤退战报列出双方全部部队的战斗贡献",
     "file": "images/player-actions/reinforcement-report.webp",
     "group": "reinforcements",
     "sample": "赤壁刘备追击军抵达后下达全军撤退，结算时曹军后续船队仍在途中",
@@ -2888,8 +2888,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T19:39:55.754Z",
-    "sourceHash": "a86bc8c62890bec3159b20621eca8b1f3e97083c4b4c7e0ee288a7ec2764d146"
+    "capturedAt": "2026-12-17T14:34:17.502Z",
+    "sourceHash": "591c3c7060e5edd0e967a59cb09960117c2f578f39d325be9aa25913285d8a99"
   },
   "expedition-long-route": {
     "title": "陈留出征汝南的去程与原路往返粮需",
@@ -2936,20 +2936,20 @@
       "width": 1600,
       "height": 1000
     },
-    "capturedAt": "2026-12-02T13:30:21.184Z",
-    "sourceHash": "1af534451e83982670d47c5a354a5ddd6435813062694c3fa8b668ec9178de6a"
+    "capturedAt": "2026-12-17T15:27:01.064Z",
+    "sourceHash": "00f78c22b8c6ef2d3098a719091360928ea118537a3071f0adefe145bdba9109"
   },
   "reserve-entry-change": {
-    "title": "法正原定第五列入场，预览改至第三列",
+    "title": "雁行阵后备从原定中军格预览改至侧翼前锋格",
     "file": "images/player-actions/reserve-entry-change.webp",
-    "group": "reserve-entry",
-    "sample": "平原布阵，法正已在后备席，手动指定入场位置后再次打开调整。",
+    "group": "formations",
+    "sample": "战前军议选阵，七队首发一队后备",
     "viewport": {
-      "width": 1600,
-      "height": 1000
+      "width": 1440,
+      "height": 900
     },
-    "capturedAt": "2026-12-02T14:02:38.554Z",
-    "sourceHash": "f78989384c643071903f7c3f1ea5486bbd855ce995dae478d4d71eccd5c8deb5"
+    "capturedAt": "2026-12-17T15:34:03.997Z",
+    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
   },
   "lesson-catalog": {
     "title": "从合肥开始的六场教学战役",
@@ -3044,8 +3044,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:53.718Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:46.652Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "opening-cities": {
     "title": "城池与驻将人数",
@@ -3704,8 +3704,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T06:08:08.207Z",
-    "sourceHash": "82ed1338b3105d4232facf81539dba2dbe5c489890a9757ad021afd2a5136271"
+    "capturedAt": "2026-12-17T14:22:13.794Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "battle-reset": {
     "title": "军议中的重置阵型按钮",
@@ -3716,8 +3716,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T05:52:50.771Z",
-    "sourceHash": "bc5a6d35bc6c317ffb83ec0692a6040cbd2ad91acb084f30acc403edd001d013"
+    "capturedAt": "2026-12-17T14:30:43.615Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "gate-defense": {
     "title": "手机横屏布阵的中路护门与侧翼标注",
@@ -3728,7 +3728,31 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T06:08:10.572Z",
-    "sourceHash": "82ed1338b3105d4232facf81539dba2dbe5c489890a9757ad021afd2a5136271"
+    "capturedAt": "2026-12-17T14:22:16.313Z",
+    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+  },
+  "formation-landscape": {
+    "title": "手机横屏在军议切换雁行阵",
+    "file": "images/player-actions/formation-landscape.webp",
+    "group": "formations",
+    "sample": "战前军议选阵，七队首发一队后备",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-17T15:34:02.339Z",
+    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
+  },
+  "formation-details": {
+    "title": "部队详细情报中的军团阵法和本队阵位",
+    "file": "images/player-actions/formation-details.webp",
+    "group": "formations",
+    "sample": "战前军议选阵，七队首发一队后备",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-17T15:34:04.807Z",
+    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
   }
 }

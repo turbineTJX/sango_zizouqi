@@ -48,9 +48,8 @@ for(const [type,id] of Object.entries(weapons))for(const side of [0,1])test(`${t
  const martial=run(80,20),strategy=run(20,80),low=run(20,20),high=run(80,80);
  assert.equal(martial.damage,strategy.damage,'equal current combined powers produce equal seeded damage');
  assert.ok(martial.damage>low.damage);assert.ok(strategy.damage>low.damage);assert.ok(high.damage>martial.damage);
- // Equipment and the original troop form continue sharing the high slot.
- martial.x.u.formType=null;const original=unitTactics(martial.x.u).find(s=>s.learningTier==='high');
- if(original)assert.equal(tacticUsesLeft(martial.x.u,original),0);
+ assert.equal(martial.x.u.formType,null);
+ for(const s of unitTactics(martial.x.u))assert.equal(tacticUsesLeft(martial.x.u,s),s.id===id?0:s.maxUses);
  // Persistence uses an unmodified real officer and a real carried form.
  const x=currentBattle(id,type,{side});readyCurrent(x,id);cast(x,id);resumeCurrent(x);
 });

@@ -1,3 +1,4 @@
+import {planFormationsAI} from './battle-formations.mjs';
 import {ARMY_ROLES,appointArmyRoles,recommendArmyAppointments} from './army-appointments.mjs';
 
 export const battleAppointmentCandidates=(b,side,armyId)=>b.sides[side].units.filter(u=>(armyId===undefined||u.armyId===armyId)&&!u.cityGuard&&!u.isDecoy&&u.hp>0&&['active','reserve'].includes(u.status)&&!u.withdrawing&&!u.retreatDispatched&&u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick);
@@ -39,7 +40,7 @@ export function planBattleAppointmentsAI(b,side){
 }
 export function planArrivalAppointmentsAI(b,side){
  const council=b.reinforcementCouncil;b.reinforcementCouncil='open';
- try{planBattleAppointmentsAI(b,side);}finally{b.reinforcementCouncil=council;}
+ try{planBattleAppointmentsAI(b,side);planFormationsAI(b,side);}finally{b.reinforcementCouncil=council;}
 }
 export function validateBattleAppointments(b,side,originals,fail){
  const s=b.sides[side];s.organizationCommanders=originals;

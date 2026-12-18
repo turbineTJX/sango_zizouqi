@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {currentBattle,readyCurrent,resumeCurrent} from './helpers/current-battle.mjs';
-import {equipmentTypes,combatType} from '../troop-equipment.mjs';
+import {equipmentTypes,combatType,isWeaponTactic} from '../troop-equipment.mjs';
 import {tacticPools} from '../tactic-learning.mjs';
 import {TACTICS_BOOK,setStatus} from '../tactics.mjs';
 import {stepBattle,syncCombatForm} from '../engine.mjs';
 import {hexDistance} from '../hex-grid.mjs';
-for(const type of [...equipmentTypes('siege'),...equipmentTypes('ship')])for(const id of [...tacticPools(type).low,...tacticPools(type).high])for(const side of [0,1])test(`${type}/${id}: carried form really resolves on side ${side} and resumes`,()=>{
+for(const type of [...equipmentTypes('siege'),...equipmentTypes('ship')])for(const id of [...tacticPools(type).low,...tacticPools(type).high])for(const side of [0,1])test(`${type}/${id}: carried equipment really resolves on side ${side} and resumes`,()=>{
  const x=currentBattle(id,type,{side,enemyTypes:id==='cutRange'?['archer','archer']:null}),s=TACTICS_BOOK[id];
  x.ally.hp=600;x.ally.battleDamage=2400;x.ally.intent=0;x.u.cooldown=999;
  if(type==='ram'||type==='heavyRam'){Object.assign(x.target,{x:x.u.x,y:3});Object.assign(x.rear,{x:side?0:13,y:0});}
@@ -19,7 +19,9 @@ for(const type of [...equipmentTypes('siege'),...equipmentTypes('ship')])for(con
  if(id==='quench')setStatus(x.b,x.ally,'burn',20,{sourceId:x.target.id,amount:0});
  if(id==='breakFormation')setStatus(x.b,x.target,'valor',20);
  if(id==='purify'){Object.assign(x.ally,{x:x.u.x+(side?1:-1),y:x.u.y});setStatus(x.b,x.ally,'disrupted',20);}
- assert.equal(combatType(x.u),type);readyCurrent(x,id);stepBattle(x.b);
- assert.equal(x.u.tacticCasts[id],1);assert.ok(x.b.effects.some(e=>e.from===x.u.id&&e.label===s.name));
+ const troop=isWeaponTactic(id)?x.u.type:type;
+ assert.equal(combatType(x.u),troop);readyCurrent(x,id);stepBattle(x.b);
+ assert.equal(combatType(x.u),troop);
+ assert.equal(x.u.tacticCasts[id],1);assert.ok(x.b.effects.some(e=>e.from===x.u.id&&e.troop===type&&(e.baseName||e.label)===s.name));
  assert.ok(hexDistance(x.u,x.target)>=0);resumeCurrent(x);
 });

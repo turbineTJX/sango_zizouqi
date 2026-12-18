@@ -83,6 +83,7 @@ if(['appointments','opportunities','specialties','teamwork','workDetails','gover
 if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
+if(group==='formations')files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
 if(group==='battle-review')files.push('engine.mjs','scenario-deployment.mjs','stratagem-area.mjs','battle-journal.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','battlefield.mjs','reinforcement-arrival.mjs','battle-experience-view.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='battle-archives')files.push('save-archives.mjs','scenario-catalog.mjs','campaign-lobby.mjs','campaign-lobby.css','classical.css','custom-battle.mjs','historical-battle-library.mjs');
@@ -280,22 +281,28 @@ const groups={
   await shot('reinforcement-arrival','普通模式当前战场收到援军，可进入军议或继续作战');
   await arrival.getByRole('button',{name:'援军军议'}).click();
   assert.equal(await page.locator('.council-unit').count(),2);
-  await shot('reinforcement','当前战场进入援军军议，夏侯渊与于禁编入后备席');
+  const arrivedId=r.battle.sides[0].units.find(u=>u.arrivalTick===r.battle.tick).armyId;
+  await page.locator('[data-action="battle-formation"][data-army-id="'+arrivedId+'"][data-formation="circle"]').click();
+  await shot('reinforcement','夏侯渊军团抵达后选方圆阵，夏侯渊与于禁编入后备席');
   await page.locator('.council-appointments>summary').click();
-  const arrivedArmy=r.battle.sides[0].units.find(u=>u.arrivalTick===r.battle.tick).armyId;
-  await shot('reinforcement-roles','援军军议中可核对新到夏侯渊军团的军团长和军师','[data-appointment-army="'+arrivedArmy+'"]');
+  await shot('reinforcement-roles','援军军议中可核对新到夏侯渊军团的军团长和军师','[data-appointment-army="'+arrivedId+'"]');
 
   const chibi=generateBattle(historicalBattleDraft('chibi')),b=chibi.battle;
   assert.equal(lockDeployment(b),null);while(b.tick<71)stepBattle(b);
-  await load(chibi,'赤壁原图第71回合，荆州前锋两队在场、两队候补，刘备追击军次回合抵达',true);
+  await load(chibi,'赤壁原图第71回合，荆州前锋已到，刘备追击军次回合抵达',true);
   await page.getByRole('button',{name:'战况',exact:true}).click();
   const intel=page.locator('#battle-sidebar');
-  assert.match(await intel.locator('.reinforcement-panel').innerText(),/2队在场 · 2队等候补位/);
-  assert.match(await intel.locator('.battle-summary').innerText(),/4\s+已到后备\s+3\s+待援部队/);
+  const waitingCount=side=>b.sides[side].units.filter(u=>u.status==='reserve'&&(u.arrivalTick??0)<=b.tick);
+  const pioneers=waitingCount(1).filter(u=>u.arrivalTick===0);
+  assert.ok(pioneers.length>0);
+  assert.ok((await intel.locator('.reinforcement-panel').innerText()).includes(pioneers.length+'队等候补位'));
+  const reserves=b.sides[0].units.filter(u=>u.status==='reserve');
+  assert.equal(reserves.length-waitingCount(0).length,3);
+  assert.match(await intel.locator('.battle-summary').innerText(),new RegExp(reserves.length+'\\s+预备部队'));
   assert.equal(await intel.locator('.battle-summary>div').evaluateAll(nodes=>new Set(nodes.map(n=>n.offsetTop)).size),1);
   await shot('reinforcement-intel','赤壁战况中每批援军的在场数、候补数与预计到达时间','.reinforcement-panel');
   const waiting=intel.locator('.reserve-list').last();assert.match(await waiting.innerText(),/刘备[\s\S]*关羽[\s\S]*张飞/);
-  await shot('reinforcement-queue','赤壁后备序列与仍在路上的刘备、关羽、张飞','#battle-sidebar .reserve-list + h4 + .reserve-list');
+  await shot('reinforcement-queue','赤壁后备序列与仍在路上的刘备、关羽、张飞','#battle-sidebar .reserve-list');
   await click('close-battle-panel');await click('pause');
   await click('battle-reinforcement-continue');await click('choose-stratagem');
   await page.locator('.modal [data-command="retreat"]').click();
@@ -894,18 +901,20 @@ const groups={
  },
  async officerInspection(){
   const d=defaultCustomBattle();d.ownTeam=['cao','jia'].map(id=>({id,type:'spear',troops:3000,level:5}));d.ownTeamRoles={leader:'cao',advisor:'jia'};
-  await load(generateBattle(d),'独立战役部队信息核阅',true);await portraitClick(0);
+  d.ownTeam[0].equipment={siege:'siege',ship:null};
+  await load(generateBattle(d),'独立战役携投石车的枪兵信息核阅',true);await portraitClick(0);
+  assert.match(await page.locator('.battle-brief-tactics').innerText(),/投石/);
   await page.locator('.battle-inspection-more>summary').click();
   assert.ok((await page.locator('.unit-state-grid').innerText()).includes('兵种适性'));
   assert.doesNotMatch(await page.locator('.attribute-grid').innerText(),/\d+\.\d+/);
   await shot('battle-attributes','完整属性整数显示，移速与攻速采用整数百分比','.attribute-grid');
   await page.locator('.battle-inspection-more>summary').click();
-  await shot('battle-unit','部队简报优先显示兵力、战意、护盾与战法，完整属性按需展开');
+  await shot('battle-unit','枪兵保留个人战法，携带投石车额外获得兵器战法投石');
   await click('unit-officer');assert.equal(await page.locator('[data-aptitude-family]').count(),4);
   await shot('battle-officer-aptitudes','战场所属武将的四系适性','.catalog-aptitudes');
  },
  async areaOrders(){
-  const area=defaultCustomBattle();area.ownTeam=['person-246','person-668'].map(id=>({id,type:'spear',troops:3000,level:5}));area.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));area.ownTeamRoles={leader:'person-246',advisor:'person-668'};const magic=generateBattle(area);lockDeployment(magic.battle);magic.battle.commandProgress=COMMAND_RESOURCE.capacity;
+  const area=defaultCustomBattle();area.ownTeam=['person-164','person-668'].map(id=>({id,type:'spear',troops:3000,level:5}));area.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));area.ownTeamRoles={leader:'person-164',advisor:'person-668'};const magic=generateBattle(area);lockDeployment(magic.battle);magic.battle.commandProgress=COMMAND_RESOURCE.capacity;
   await load(magic,'充能已满的范围军略机制演示',true);await click('choose-stratagem');await shot('stratagem-list','可用军略的来源充能与次数');await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await shot('stratagem-area','军略范围落点旋转与实际目标');await page.setViewportSize({width:844,height:390});await shot('stratagem-landscape','横屏范围军略与施放按钮');await page.setViewportSize({width:1440,height:900});await page.locator('[data-area-action="cancel"]').click();await click('choose-stratagem');assert.ok(await page.locator('[data-command="zhou-redcliffs"]').isEnabled());await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await page.locator('[data-area-action="confirm"]').click();await shot('stratagem-result','确认后执行军略并扣除资源');
  },
  async reserveOrder(){
@@ -938,11 +947,11 @@ const groups={
   const draft=defaultCustomBattle();
   draft.ownTeam=['person-246','person-267'].map(id=>({id,type:'archer',troops:3000,level:1}));
   const state=generateBattle(draft);
-  await load(state,'周瑜、小乔各带一队弓兵，查看实际携带的振旅',true);
+  await load(state,'周瑜、小乔各带一队弓兵，查看由振旅进阶的振军',true);
   await page.locator('.battle-unit[data-unit="person-267"]').click();await page.locator('.battle-brief-tactics').waitFor();
-  await shot('battle-support-kit','小乔带弓兵，固定携带一招振旅');
-  await page.locator('.battle-brief-tactic[data-skill="rally"]').click();await shot('battle-support-power','振旅的战意支援与部队当前营务威力');
-  await page.setViewportSize({width:844,height:390});await shot('battle-support-power-landscape','手机横屏查阅振旅');
+  await shot('battle-support-kit','小乔带弓兵，振旅由余策进阶为振军');
+  await page.locator('.battle-brief-tactic[data-skill="rally"]').click();await shot('battle-support-power','振军的战意支援与部队当前谋略威力');
+  await page.setViewportSize({width:844,height:390});await shot('battle-support-power-landscape','手机横屏查阅振军');
  },
  async configuration(){
   await load();await click('campaign-info');await page.locator('[data-action="info-menu-scope"][data-scope="all"]').click();await shot('intelligence-menu','按势力范围和对象类别查询');await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();await shot('intelligence-directory','据点当前视野与带日期情报');
@@ -1071,6 +1080,48 @@ const groups={
   await load(defense,'同场换到守方查看护门位置',true);
   await page.setViewportSize({width:844,height:390});
   await shot('gate-defense','手机横屏布阵的中路护门与侧翼标注');
+ },
+ async formations(){
+  const d=defaultCustomBattle();
+  d.ownTeam=['cao','liao','dun','chu','yu','yuanxia','jia','person-255'].map((id,i)=>({
+   id,type:['halberd','cavalry','spear','halberd','archer','archer','spear','cavalry'][i],troops:3000,level:5}));
+  d.ownTeamRoles={leader:'cao',advisor:'jia'};
+  d.enemyTeam=['shao','he','yan','wen','gao','ju'].map((id,i)=>({id,type:d.ownTeam[i].type,troops:3000,level:5}));
+  const s=generateBattle(d);
+  await load(s,'战前军议选阵，七队首发一队后备',true);
+  await click('show-council');
+  const select=id=>page.locator('[data-action="battle-formation"][data-formation="'+id+'"]').click();
+  const occupied=()=>page.locator('.battle-unit.side-0').evaluateAll(nodes=>nodes.map(n=>[n.dataset.unit,n.style.left,n.style.top]));
+  const before=await occupied();
+  await select('circle');await select('wedge');
+  assert.deepEqual(await occupied(),before);
+  assert.ok(await page.locator('.formation-tile').count()>=30);
+  await page.waitForFunction(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')).battle.sides[0].formations.a1==='wedge');
+  await shot('council','军团长选阵与各格职责、加成');
+  await page.setViewportSize({width:844,height:390});
+  await select('wings');
+  await shot('formation-landscape','手机横屏在军议切换雁行阵');
+  assert.ok(await page.locator('.formation-choice').evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+  await click('show-council');
+  await page.locator('.council-unit').first().click();await click('reserve-entry-select');
+  assert.ok(await page.locator('.formation-tile').count()>0);
+  await page.locator('[data-deploy-x="1"][data-deploy-y="0"]').click();
+  await click('deployment-confirm');
+  await page.waitForFunction(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')).battle.sides[0].units.some(u=>u.reserveEntry?.x===1&&u.reserveEntry.y===0));
+  await page.setViewportSize({width:1440,height:900});
+  await page.locator('.council-unit').first().click();await click('reserve-entry-select');
+  await page.locator('[data-deploy-x="3"][data-deploy-y="6"]').click();
+  assert.equal(await page.locator('[data-deploy-x="1"][data-deploy-y="0"]').getAttribute('aria-current'),'location');
+  assert.equal(await page.locator('.deploy-preview .formation-tile[data-role="前锋"]').count(),1);
+  await shot('reserve-entry-change','雁行阵后备从原定中军格预览改至侧翼前锋格');
+  await click('deployment-cancel');
+  await portraitClick(0);
+  const details=page.locator('.battle-inspection-more');
+  await details.locator(':scope > summary').click();
+  const grid=details.locator('.unit-state-grid');
+  assert.match(await grid.innerText(),/军团阵法[\s\S]*雁行阵[\s\S]*(前锋|中军|殿后)/);
+  await grid.scrollIntoViewIfNeeded();
+  await shot('formation-details','部队详细情报中的军团阵法和本队阵位','.unit-state-grid');
  },
  async battle(){
   const d=defaultCustomBattle();d.ownTeam=['cao','jia','liao','dun','yuanxia','chu','yu','person-255'].map(id=>({id,type:'spear',troops:3000,level:5}));d.ownTeamRoles={leader:'cao',advisor:'jia'};

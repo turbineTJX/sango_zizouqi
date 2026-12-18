@@ -26,6 +26,7 @@ test('all fixed branches use only the six shared moves and keep their learned se
     for(const f of forms){
       const branch=p.tree[f.branch],open=activeSlots(p,f),shown=slotNames(f,p,open);
       assert(open.length>=1&&open.length<=4);
+      if(f.weapon)assert.deepEqual(open,[0]);
       assert.equal(new Set(open).size,open.length);
       assert.deepEqual(open.map(i=>f.names[i]),branch);
       assert.deepEqual(open.map(i=>shown[i]),branch.map(s=>s===p.skill?p.advanced:s));
@@ -37,7 +38,7 @@ test('all fixed branches use only the six shared moves and keep their learned se
       assert.ok(open.every(i=>i>=0&&i<6));
     }
   }
-  assert.equal(layouts.size,847);
+  assert.equal(layouts.size,824); // 三类攻城兵器各自只附一招，部分武将的招式相同。
 });
 
 test('the same mounted upgrade leaves different fallback moves and never creates a second cast slot',()=>{

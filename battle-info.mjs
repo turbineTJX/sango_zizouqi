@@ -11,7 +11,7 @@ import {hidden} from './battle-status-rules.mjs';
 import {battleArrivalLabel} from './reinforcement-arrival.mjs';
 import {ROUT_INTENT_LABEL} from './battle-log.mjs';
 import {frontlineCapacity} from './army-trait-rules.mjs';
-import {ASSEMBLY} from './battle-tactic-ai.mjs';
+
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>roundResult(v||0);
 import {retreatLabel} from './battle-retreat.mjs';
@@ -32,7 +32,7 @@ function tacticActionBlocks(b,u){
   if(hasStatus(b,u,key))reasons.push(label+'中');
  }
  if(u.disengage)reasons.push('脱战准备');
- if(u.formReadyTick>b.tick)reasons.push('组装兵器中，剩余 '+(u.formReadyTick-b.tick)+' 回合');
+
  return reasons;
 }
 function currentIntentThreshold(b,u,s){
@@ -104,17 +104,7 @@ export function battleUnitSummary(b,u){
  return rows;
 }
 export function battleUnitSummaryMarkup(b,u){return `<section class="battle-info-current" data-battle-info="current"><h3>战况</h3>${fields(battleUnitSummary(b,u))}</section>`;}
-export function assemblyState(b,u){
- if(b.result)return '战斗已结束';
- if(u.formType===u.equipment.siege)return u.formReadyTick>b.tick?'组装中':'已组装';
- if(isDeploying(b)||u.status!=='active')return '待命';
- const blocked=tacticActionBlocks(b,u)[0]||activeTacticLabel(u);
- if(blocked)return blocked;
- if(u.tacticRecoveryUntil>b.tick)return '调息中';
- const ready=battleReadyTactic(b,u);
- if(ready?.skill===ASSEMBLY)return '待组装';
- return ready&&!ready.approach?'先用'+ready.skill.name:'等待时机';
-}
+
 export function battleTacticAvailability(b,u,s){
  const reasons=battleTacticConditions(b,u,s),equipped=unitTactics(u).some(t=>t.id===s.id);
  if(!equipped)reasons.unshift('本场未携带');

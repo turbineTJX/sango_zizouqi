@@ -7,7 +7,7 @@ import {recoveryCityFacts,strategicContext} from '../strategic-context.mjs';
 import {planStrategicAI,strategicCityBudget,validateStrategicAI,initializeStrategicAI,observedTargetStockValue} from '../strategic-ai.mjs';
 import {strategicDemand} from '../strategic-policy.mjs';
 import {planningFront} from './helpers/strategic-planning.mjs';
-import {serializeCampaign,beginExecution,advanceCampaignDay,launchExpedition,newCampaign,prepareDepartureUnits,dailyConsumption,splitCampaignArmy,mergeCampaignArmies} from '../strategic-campaign.mjs';
+import {serializeCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,CAMPAIGN,launchExpedition,newCampaign,prepareDepartureUnits,dailyConsumption,splitCampaignArmy,mergeCampaignArmies} from '../strategic-campaign.mjs';
 import {observedJointParticipation} from '../scripts/war-tempo-report.mjs';
 import {armySupplyCapacity,baggagePortion} from '../army-supply.mjs';
 import {initializeVision,updateVision} from '../strategic-vision.mjs';
@@ -120,6 +120,9 @@ test('a funded large faction gathers actual troops and launches multiple columns
   Object.assign(c,{owner:'yuan',x:-i*8,y:0,gold:50000,grain:50000,manpower:30000,granary:6});c.domestic.owner='yuan';gateDurability(c).hp=100000;
   c.units=Array.from({length:7},(_,n)=>({...makeOfficer(ids[at++],3000,n,3),homeCity:c.id}));
  }
+ // planningFront normally starts with a destroyed gate, which awards an
+ // immediate victory on first contact. This test needs a defended objective.
+ gateDurability(target).hp=gateDurability(target).maxHp;
  target.units.forEach(u=>u.troops=6500);target.gold=0;target.manpower=0;target.commerce=10;
  s.roads=[[home.id,target.id],...sources.slice(1).map(c=>[c.id,home.id])];for(const e of s.roads)s.roadSegments[[...e].sort().join(':')]={distance:1};
  for(const policy of Object.values(s.campaign.diplomacy.policies))policy.feeBudget=0;
@@ -131,7 +134,9 @@ test('a funded large faction gathers actual troops and launches multiple columns
  const marching=armyManagementFacts(s,'yuan').armies.filter(a=>a.unitIds.some(id=>selected.includes(id)));assert.ok(marching.length);assert.ok(marching.every(a=>!a.modeEditable),'optional forced or light march must not silently change a saved joint contact schedule');
  const waitingResume=JSON.parse(serializeCampaign(s));
  const grainFloors=structuredClone(p.requirements),departedBefore=new Set(s.armies.map(a=>a.id));
- for(let i=0;i<6&&p.phase!=='attack';i++)for(const world of [s,waitingResume]){if(world.campaign.phase==='planning')beginExecution(world);advanceCampaignDay(world);}
+ // Inspect loading at departure. On this short road the gate can fall and
+ // the armies can already have merged into the garrison by the end of the day.
+ for(let i=0;i<6*CAMPAIGN.stepsPerDay&&p.phase!=='attack';i++)for(const world of [s,waitingResume]){if(world.campaign.phase==='planning')beginExecution(world);advanceCampaignStep(world);}
  assert.equal(serializeCampaign(waitingResume),serializeCampaign(s),'saved future departures must survive reload before all columns have left');
  assert.equal(p.phase,'attack',p.reason);
  const columns=s.armies.filter(a=>a.faction==='yuan'&&a.units.some(u=>selected.includes(u.id)));
@@ -205,8 +210,10 @@ test('current capacity enables coordinated columns before the former late game u
  assert.ok(p.columns.length>=2);assert.ok(p.columns.every(c=>c.officerIds.length<=6));
  assert.equal(before-home.grain,armies.reduce((n,a)=>n+a.supply,0));validateStrategicAI(s);
  const copy=JSON.parse(serializeCampaign(s));
- for(let i=0;i<40&&!s.campaign.battles.some(b=>b.cityId===target.id&&b.armyIds.length>=2);i++)for(const world of [s,copy]){if(world.campaign.phase==='planning')beginExecution(world);advanceCampaignDay(world);}
- assert.ok(s.campaign.battles.some(b=>b.cityId===target.id&&b.armyIds.filter(id=>s.armies.some(a=>a.id===id&&a.faction==='yuan')).length>=2));
+ const joint=world=>world.campaign.battles.filter(b=>b.cityId===target.id).flatMap(observedJointParticipation)
+  .find(row=>row.faction==='yuan'&&row.armyIds.length>=2);
+ for(let i=0;i<40*CAMPAIGN.stepsPerDay&&!joint(s);i++)for(const world of [s,copy]){if(world.campaign.phase==='planning')beginExecution(world);advanceCampaignStep(world);}
+ assert.ok(joint(s));assert.deepEqual(joint(copy),joint(s));
  assert.equal(serializeCampaign(s),serializeCampaign(copy));
 });
 

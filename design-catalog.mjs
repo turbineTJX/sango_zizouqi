@@ -328,14 +328,15 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  for(const [role,list] of Object.entries(TACTIC_ROLE_GROUPS))ids(list,tables.tactics,'tacticSelection.roles.'+role);
  for(const [id,weights] of Object.entries(TACTIC_STAT_PREFERENCES))check(exists(tables.tactics,id)&&Object.entries(weights).every(([key,n])=>['force','intellect','leadership','politics','charm'].includes(key)&&numeric(n,0,1)),'tacticSelection.preferences.'+id,'战法属性偏好无效');
  for(const type of Object.keys(tables.troops)){
+  const weapon=tables.troops[type].equipmentSlot==='siege';
   const slots=['troopPools','intellectPools','supportPools'];
   const all=slots.flatMap((pool,i)=>{
    const ids=tables[pool][type]||[];
-   check(ids.length===(i===2?0:3)&&ids.every(id=>TACTIC_IDS.includes(id)&&!tables.tactics[id]?.special&&tables.tactics[id]?.category===['force','intellect','politics'][i]),'fixedTactics.'+type,'每种形态须有武智各三招');
+   check(ids.length===(weapon?Number(i===0):i===2?0:3)&&ids.every(id=>TACTIC_IDS.includes(id)&&!tables.tactics[id]?.special&&tables.tactics[id]?.category===['force','intellect','politics'][i]),'fixedTactics.'+type,'陆军和舰船须有武智各三招，兵器只附一招');
    return ids;
   });
   const entry=TROOP_TACTIC_REPERTOIRES[type],expected=entry&&[...entry.small,...entry.large];
-  check(new Set(all).size===6&&expected?.length===6&&expected.every(id=>all.includes(id)),'fixedTactics.'+type,'六格必须与兵种表一致');
+  check(new Set(all).size===(weapon?1:6)&&expected?.length===all.length&&expected.every(id=>all.includes(id)),'fixedTactics.'+type,'战法须与兵种或装备表一致');
  }
  for(const name of ['cities','demoCities']){
   check(new Set(tables[name].map(c=>c.id)).size===tables[name].length,name,'重复据点ID');

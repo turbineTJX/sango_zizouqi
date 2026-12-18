@@ -109,7 +109,7 @@ test('medical camps heal only real battle wounded, honor plague and stop at that
  }
  const empty=scene('aidCamp');empty.own.hp=2700;empty.own.battleDamage=0;steps(empty.b,1);assert.equal(empty.own.hp,2700);
  const plague=scene('aidCamp',0,3);plague.own.hp=2700;plague.own.battleDamage=300;setStatus(plague.b,plague.own,'plague',20,{sourceId:plague.enemy.id,sourceName:plague.enemy.name,sourceSkillName:'疫伤',amount:0});steps(plague.b,1);assert.equal(plague.own.hp,2718);
- const small=scene('aidCamp',0,3);small.own.hp=2990;small.own.battleDamage=10;steps(small.b,1);assert.equal(small.own.hp,2993);assert.equal(battleWounded(small.own),0);
+ const small=scene('aidCamp',0,3);small.own.hp=2990;small.own.battleDamage=10;steps(small.b,1);assert.equal(small.own.hp,2995);assert.equal(battleWounded(small.own),0);
 });
 
 test('construction, destroyed buildings, stasis and withdrawing owners cannot provide support',()=>{

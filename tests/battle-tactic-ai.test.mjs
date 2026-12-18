@@ -7,12 +7,13 @@ import {currentBattle} from './helpers/current-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
 import {battleReadyTactic,planBattleCouncilsAI,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
-import {ASSEMBLY,betterTactic} from '../battle-tactic-ai.mjs';
+import {betterTactic} from '../battle-tactic-ai.mjs';
 import {battleUnitSummary,battleTacticAvailability} from '../battle-info.mjs';
 import {battleInspectionTacticsMarkup} from '../battle-inspection-view.mjs';
 import {TACTICS_BOOK,unitTactics,setStatus,tacticGrid,shieldAmount} from '../tactics.mjs';
 import {TACTIC_RECOVERY_STEPS,tacticUsesLeft} from '../tactic-tempo.mjs';
-import {TROOPS} from '../unit-stats.mjs';
+import {TROOPS,unitAttributes} from '../unit-stats.mjs';
+import {carriedWeaponTactic} from '../troop-equipment.mjs';
 import {hexDistance} from '../hex-grid.mjs';
 
 // The test process has its own catalogue. Remove bonds before creating units.
@@ -97,88 +98,121 @@ function siegeScene({side=0,siege='siege',field=false,enemy='spear',id='person-3
  return {b,u,gate,e,ally,x,state};
 }
 
-for(const side of [0,1])test('攻方 '+side+' 走到射程内，下次行动才组装，战报、调息与读档一致',()=>{
- const v=siegeScene({side}),{b,u,gate,x,state}=v;
+for(const side of [0,1])test('攻方 '+side+' 进入投石射程不换兵，战意足够才锁门并消耗一次，读档后按原兵种普攻',()=>{
+ const v=siegeScene({side,id:'yu',type:'crossbow'}),{b,u,gate,x,state}=v;
  u.x=x(6);
- for(let i=0;i<10&&u.x===x(6);i++)step(b);
+ for(let i=0;i<12&&u.x===x(6);i++)step(b);
  assert.equal(hexDistance(u,gate),5);assert.equal(u.formType,null);assert.equal(u.skillCasts,0);
- assert.equal(u.intent,0);
+ assert.equal(u.intent,0);assert.equal(choose(v),null);
+ const troop=unitAttributes(u,b),land=[...u.tactics];
+ assert.equal(troop.range,4);assert.equal(troop.attackInterval,TROOPS.crossbow.interval);
+ u.intent=30;
  const before=JSON.stringify(state);
- assert.equal(choose(v).skill,ASSEMBLY);
- assert.match(Object.fromEntries(battleUnitSummary(b,u)).战法,/组装/);
- assert.match(battleInspectionTacticsMarkup(b,u),/待组装/);
+ assert.equal(choose(v).skill.id,'bombard');assert.equal(choose(v).target,gate);
+ assert.match(Object.fromEntries(battleUnitSummary(b,u)).战法,/投石/);
+ const panel=battleInspectionTacticsMarkup(b,u);
+ assert.match(panel,/兵器 · 投石/);assert.doesNotMatch(panel,/组装/);
  assert.equal(JSON.stringify(state),before);
- step(b);assert.equal(u.formType,'siege');assert.equal(u.skillCasts,1);
- assert.equal(u.formReadyTick,b.tick+Math.ceil(TROOPS[u.type].interval));
+ step(b);assert.equal(u.formType,null);assert.equal(u.skillCasts,1);
  assert.equal(u.tacticRecoveryUntil,b.tick+TACTIC_RECOVERY_STEPS);
- assert.deepEqual(u.tacticCasts,{});assert.deepEqual(u.skillReady,{});
+ assert.deepEqual(u.tacticCasts,{bombard:1});assert.equal(u.skillReady.bombard,b.tick+TACTICS_BOOK.bombard.cooldown);
  assert.equal(gate.hp,gate.maxHp);assert.equal(choose(v),null);
- const actions=b.effects.filter(e=>e.from===u.id);
- assert.equal(actions.length,1);assert.equal(actions[0].label,'组装');
- assert.deepEqual(actions[0].intentPayment,{before:0,cost:0,after:0});
- assert.equal(b.comboWindows.length,0);
+ assert.equal(u.tacticAim.targetId,gate.id);assert.deepEqual(u.tactics,land);
+ assert.equal(b.effects.find(e=>e.from===u.id).troop,'siege');
  const copy=validateSave(structuredClone(state));
- while(b.tick<u.formReadyTick){
+ while(u.tacticAim){
   assert.equal(gate.hp,gate.maxHp);step(b);step(copy.battle);
  }
+ assert.ok(b.effects.some(e=>e.from===u.id&&e.troop==='siege'&&e.to===gate.id&&e.damage>0));
  assert.ok(gate.hp<gate.maxHp);assert.equal(u.skillCasts,1);
- assert.equal(b.logs.filter(e=>e.kind==='tactic'&&e.text.includes('组装投石车')).length,1);
+ let basic;
+ for(let i=0;i<16&&!basic;i++){
+  step(b);step(copy.battle);
+  basic=b.effects.find(e=>e.from===u.id&&!e.skill&&!e.ongoing&&e.damageKind!=='dot'&&e.damage>0);
+ }
+ assert.equal(basic?.troop,'crossbow');assert.equal(basic.to,gate.id);
+ assert.equal(hexDistance(u,gate),troop.range);assert.equal(u.tacticCasts.bombard,1);
  assert.deepEqual(copy.battle,b);validateSave(structuredClone(state));
 });
 
-test('同一攻门位置，组装胜过一般护卫，危急时先驰援，换形后同格次数不刷新',()=>{
+test('冲车一击破门，结算时仍保留本次战法的次数、冷却与公共调息',()=>{
+ const v=siegeScene({siege:'ram'}),{b,u,gate,x,state}=v;
+ u.x=x(2);u.intent=30;gate.hp=1;
+ assert.equal(choose(v)?.skill.id,'ram');
+ step(b);
+ assert.equal(gate.hp,0);assert.equal(b.result.winner,u.side);
+ assert.deepEqual(u.tacticCasts,{ram:1});
+ assert.equal(u.skillReady.ram,b.tick+TACTICS_BOOK.ram.cooldown);
+ assert.equal(u.tacticRecoveryUntil,b.tick+TACTIC_RECOVERY_STEPS);
+ assert.equal(u.formType,null);
+ validateSave(structuredClone(state));
+});
+
+test('同一攻门位置，投石胜过普通护卫，危急时先驰援。陆战与兵器的次数各自保留',()=>{
  for(const hp of [4000,1000]){
   const v=siegeScene(),{b,u,ally,e,x,state}=v;
   Object.assign(ally,{x:x(4),y:4});wound(ally,hp);Object.assign(e,{x:x(3),y:4});
   u.intent=100;
   const skill=unitTactics(u).find(s=>s.id==='assist');
   if(hp===4000){
-   assert.equal(choose(v).skill,ASSEMBLY);
-   assert.match(battleTacticAvailability(b,u,skill).state,/组装/);
-   step(b);assert.equal(u.formType,'siege');assert.equal(u.tacticCasts.assist,undefined);
+   assert.equal(choose(v).skill.id,'bombard');
+   assert.match(battleTacticAvailability(b,u,skill).state,/投石/);
+   step(b);assert.equal(u.tacticAim.skillId,'bombard');assert.equal(u.tacticCasts.assist,undefined);
+   assert.equal(tacticUsesLeft(u,TACTICS_BOOK.rush),1);
   }else{
    assert.equal(choose(v).skill.id,'assist');
-   step(b);assert.equal(u.formType,null);assert.equal(u.tacticCasts.assist,1);
+   step(b);assert.equal(u.tacticCasts.assist,1);
    assert.equal(tacticUsesLeft(u,skill),0);
    const until=u.tacticRecoveryUntil;
-   while(b.tick<until){assert.equal(u.formType,null);step(b);}
-   assert.equal(u.formType,'siege');assert.equal(u.skillCasts,2);
-   assert.equal(tacticUsesLeft(u,TACTICS_BOOK.rampart),0);
-   assert.deepEqual(u.tacticCasts,{assist:1});
+   while(b.tick<until){assert.equal(u.tacticCasts.bombard,undefined);step(b);}
+   assert.equal(u.skillCasts,2);
+   assert.deepEqual(u.tacticCasts,{assist:1,bombard:1});
   }
-  validateSave(structuredClone(state));
+  assert.equal(u.formType,null);validateSave(structuredClone(state));
  }
 });
 
-test('组装遵守器械基础射程，战法用尽仍可组装，封技、拦截、集火、撤离均不能绕开',()=>{
+test('四种装备只附加一招，按战法射程检查，普攻仍按原兵种。封技、拦截、撤离均有效',()=>{
  for(const siege of ['siege','tower','ram','heavyRam']){
   const v=siegeScene({siege}),{b,u,x,e}=v;
-  for(const s of unitTactics(u))u.tacticCasts[s.id]=s.maxUses;
+  const id=carriedWeaponTactic(u),s=TACTICS_BOOK[id];
+  assert.deepEqual(unitTactics(u).map(t=>t.id),[...u.tactics,id]);
+  for(const t of unitTactics(u))if(t.id!==id)u.tacticCasts[t.id]=t.maxUses;
+  u.intent=s.threshold;
+  Object.assign(e,{x:x(0),y:0});
   for(const n of [1,2,4,5,6]){
    u.x=x(n);
-   const inRange=n>=Math.max(1,TROOPS[siege].minRange)&&n<=TROOPS[siege].range;
-   assert.equal(choose(v)?.skill===ASSEMBLY,inRange,siege+' '+n);
+   const inRange=n>=(s.minRange||1)&&n<=s.range;
+   assert.equal(choose(v)?.target===v.gate,inRange,siege+' '+n);
+   assert.equal(unitAttributes(u,b).range,1);
   }
-  u.x=x(TROOPS[siege].range);
-  assert.match(Object.fromEntries(battleUnitSummary(b,u)).战法,/组装/);
+  u.x=x(s.range);
+  u.intent--;assert.equal(choose(v),null);u.intent++;
+  assert.match(Object.fromEntries(battleUnitSummary(b,u)).战法,new RegExp(s.name));
   u.withdrawing=true;assert.equal(choose(v),null);u.withdrawing=false;
-  b.sides[0].focus=e.id;b.sides[0].focusUntil=5;assert.equal(choose(v),null);b.sides[0].focusUntil=0;
-  Object.assign(e,{x:u.x-1,y:4});assert.equal(choose(v),null);
-  Object.assign(e,{x:x(1),y:0});assert.equal(choose(v).skill,ASSEMBLY);
+  b.sides[0].focus=e.id;b.sides[0].focusUntil=5;assert.notEqual(choose(v)?.target,v.gate);b.sides[0].focusUntil=0;
+  Object.assign(e,{x:u.x-1,y:4});assert.notEqual(choose(v)?.target,v.gate);
+  Object.assign(e,{x:x(0),y:0});assert.equal(choose(v).skill.id,id);
   setStatus(b,u,'seal',4);assert.equal(choose(v),null);
   step(b);assert.equal(u.formType,null);assert.equal(u.skillCasts,0);
  }
 });
 
-test('野战能针对真实箭塔组装，不能凭空组装或在准备中重复发动',()=>{
- const v=siegeScene({field:true,id:'yu',type:'crossbow'}),{b,u,state}=v;
- assert.equal(choose(v),null);
- const tower={id:'facility-arrowTower',name:BUILDING_DESIGNS.arrowTower.name,type:'building',kind:'arrowTower',
-  side:1,x:10,y:4,hp:2000,maxHp:2000,...buildingCombatState('arrowTower',2)};
- b.buildings=[tower];assert.equal(choose(v).target,tower);
- step(b);assert.equal(u.formType,'siege');assert.equal(u.skillCasts,1);
- const ready=u.formReadyTick;
- step(b);assert.equal(u.formReadyTick,ready);assert.equal(u.skillCasts,1);
- step(b);assert.ok(tower.hp<tower.maxHp);assert.equal(u.skillCasts,1);
- validateSave(structuredClone(state));
+test('野战投石锁定真实箭塔，目标在蓄势期间被毁会落空，读档不重新施放',()=>{
+ for(const destroyed of [false,true]){
+  const v=siegeScene({field:true,id:'yu',type:'crossbow'}),{b,u,e,state}=v;
+  Object.assign(e,{x:13,y:0});u.intent=30;
+  assert.notEqual(choose(v)?.skill.id,'bombard');
+  const tower={id:'facility-arrowTower',name:BUILDING_DESIGNS.arrowTower.name,type:'building',kind:'arrowTower',
+   side:1,x:10,y:4,hp:2000,maxHp:2000,...buildingCombatState('arrowTower',2)};
+  b.buildings=[tower];assert.equal(choose(v).target,tower);
+  step(b);assert.equal(u.formType,null);assert.equal(u.skillCasts,1);
+  if(destroyed)tower.hp=0;
+  const copy=validateSave(structuredClone(state));
+  for(let i=0;i<2;i++){step(b);step(copy.battle);}
+  const effect=b.effects.find(e=>e.from===u.id&&e.to===tower.id);
+  assert.equal(!!effect?.missed,destroyed);
+  assert.equal(effect.damage>0,!destroyed);assert.equal(u.skillCasts,1);
+  assert.deepEqual(copy.battle,b);validateSave(structuredClone(state));
+ }
 });

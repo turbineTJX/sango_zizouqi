@@ -38,28 +38,40 @@ try{
  const current=page.locator('.support-current[data-support-target]');
  assert.deepEqual(await current.evaluateAll(nodes=>nodes.map(n=>n.dataset.supportTarget)),[recipient.id]);
  assert.equal(await current.evaluate(el=>getComputedStyle(el,'::after').borderTopStyle),'solid');
- assert.equal(await page.locator('.hex-formation,.formation-cell-label').count(),0);
+ assert.equal(await page.locator('.formation-tile').count(),0);
  assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
  await page.screenshot({path:out+'/desktop.png',fullPage:true,style:'#toast{visibility:hidden}'});
  // Mouse drag previews the hypothetical position, cancellation leaves save intact.
- const from=await page.locator(`.battle-unit[data-unit="${caster}"]`).boundingBox(),to=await page.locator('[data-deploy-x="1"][data-deploy-y="3"]').boundingBox();
- await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});await page.mouse.up();
- await page.locator('[data-action="deployment-cancel"]').waitFor();
- assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
+ const dragPreview=async locator=>{
+  const from=await page.locator(`.battle-unit[data-unit="${caster}"]`).boundingBox();
+  await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();
+  await page.mouse.move(from.x+from.width/2+16,from.y+from.height/2,{steps:3});
+  const to=await locator.boundingBox();
+  await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});
+  await page.mouse.move(to.x+to.width/2+1,to.y+to.height/2);
+  assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
+ };
+ // Releasing over a valid cell commits immediately. Cancel before release.
+ const cancelPreview=async()=>{
+  await page.keyboard.press('Escape');await page.mouse.up();
+  assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
+ };
+ await dragPreview(page.locator('[data-deploy-x="1"][data-deploy-y="3"]'));
+ assert.ok(await page.locator('.formation-tile').count()>0);
  await page.screenshot({path:out+'/drag-preview.png',fullPage:true});
- await page.locator('[data-action="deployment-cancel"]').click();assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
- await page.locator(`.battle-unit[data-unit="${caster}"]`).dragTo(page.locator('[data-reserve-bench]'));
- await page.locator('[data-action="deployment-confirm"]:enabled').waitFor();
+ await cancelPreview();
+ await dragPreview(page.locator('[data-reserve-bench]'));
+ await page.locator('#deployment-support-overlay > *').first().waitFor({state:'detached',timeout:4000});
  assert.equal(await page.locator('#deployment-support-overlay > *').count(),0);
  assert.equal(await page.locator('#deployment-support-info').isVisible(),false);
- assert.equal(await page.evaluate(()=>JSON.stringify(supportBattle)),snapshot);
- await page.locator('[data-action="deployment-cancel"]').click();
+ await cancelPreview();
  await page.locator(`.battle-unit[data-unit="${caster}"]`).hover();
  assert.ok(await page.locator('[data-support-preferred="true"]').count()>0);
  await page.setViewportSize({width:844,height:390});
- await page.locator(`.battle-unit[data-unit="${caster}"]`).hover();
+ const portrait=page.locator(`.battle-unit[data-unit="${caster}"] .map-portrait-row`),box=await portrait.boundingBox();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
  assert.ok(await current.isVisible());
- await page.locator(`.battle-unit[data-unit="${caster}"]`).click();
+ await portrait.click({timeout:5000});
  assert.equal(await page.locator('.battle-support-brief').count(),0);
  assert.doesNotMatch(await page.locator('.modal-backdrop').innerText(),/支援预览|优先候选|当前有需要|同组按需要/);
  await page.screenshot({path:out+'/mobile-detail.png',fullPage:true});
@@ -83,6 +95,6 @@ try{
   captures['battle-support']={title:'振旅的站位优先对象与当前受援对象',file,group:'position-support',sample:'布阵演示：前方友军已满战意，右下方友军仍需战意。',viewport:{width:1600,height:1000},capturedAt:new Date().toISOString(),sourceHash};
   await writeFile(path,JSON.stringify(captures,null,2)+'\n');
  }
- await writeFile(out+'/result.json',JSON.stringify({passed:true,errors,previewsReadOnly:true,formationMarkers:0},null,2));
+ await writeFile(out+'/result.json',JSON.stringify({passed:true,errors,previewsReadOnly:true,idleMarkers:0,dragPreview:true},null,2));
  console.log('PASS positional and current support highlights, read-only previews, cancellation and confirmed placement');
 }finally{await browser?.close();server.kill();}

@@ -5,12 +5,6 @@ import {isTargetable} from './engagement.mjs';
 import {statusOn,STATUS_DEFINITIONS} from './battle-status-rules.mjs';
 import {createTacticAim,tacticAimTargets} from './tactic-aim.mjs';
 
-// Equipment adds an action, never a seventh slot or a restorable use.
-export const ASSEMBLY=Object.freeze({
- id:'assembleSiege',name:'组装',effect:'assemble',visual:'banner',threshold:0,intentCost:0,
- description:'携带攻城兵器时额外获得。陆上选中敌方城门或设施并到达有效位置后，和已掌握的战法一起判断。冲车、重型冲车须相邻，井栏1至4格，投石车2至5格。被拦截、嘲讽或承担留守任务时不组装。救护接战残军等紧急行动可以先发动。组装占用本次行动，无需战意，调息4回合。按原兵种一次普攻间隔向上取整准备，换形态保留同格次数与冷却。'
-});
-
 const rating=(score,reason)=>({score,reason});
 const adjacent=(a,t)=>hexDistance(a,t)===1;
 const active=t=>t.status==='active'&&t.hp>0;
@@ -33,7 +27,10 @@ export function areaRating(b,u,s,target,range){
   case 'cleave':return n>=2?rating(78+6*(n-2),'横扫多队'):rating(48,'近身横扫');
   case 'breakout':return n>=2?rating(86,'突破包围'):rating(40,'突进脱身');
   case 'cutRoute':return advancing()?rating(n>=2?84:68,'截击突进敌军'):group(n,'封锁密集敌军');
-  case 'scatter':case 'bombard':case 'broadside':return group(n,'覆盖多队敌军');
+  case 'bombard':
+   if(target.type==='gate'||target.type==='building')return rating(n>=2?93:87,n>=2?'同时轰击工事与守军':'轰击工事');
+   return group(n,'轰击密集敌军');
+  case 'scatter':case 'broadside':return group(n,'覆盖多队敌军');
   case 'wildfire':return statusOn(b,target,'burn')?rating(n>=2?86:68,'借已有火势追击'):group(n,'点燃密集敌军');
   case 'silencePlan':return hits.some(t=>highIntent(t)&&!statusOn(b,t,'seal')&&!statusOn(b,t,'magicImmune'))
    ?rating(n>=2?90:80,'封锁高战意敌军'):group(n,'压制多队敌军');
@@ -49,7 +46,6 @@ export function tacticRating(b,u,s,t,{shieldAmount,intentSupportNeed}){
  const alongside=()=>b.sides[u.side].units.some(a=>a!==u&&active(a)&&!a.withdrawing&&!a.disengage&&!statusOn(b,a,'stasis')&&adjacent(a,t));
  const threats=()=>b.sides[1-u.side].units.filter(e=>active(e)&&isTargetable(b,e)&&adjacent(e,t)).length;
  switch(s.id){
-  case 'assembleSiege':return rating(74,t.type==='gate'?'已到攻门位置':'已到攻打设施的位置');
   case 'phalanx':return low||threats()>=2?rating(88,'前排危急，列阵减伤'):rating(54,'贴敌稳住阵线');
   case 'raiseShield':case 'regroupRanks':case 'rampart':case 'assist':{
    const pressure=threats(),protectedAlready=shieldAmount(b,t)>=t.maxHp*.06;
@@ -73,8 +69,8 @@ export function tacticRating(b,u,s,t,{shieldAmount,intentSupportNeed}){
   case 'raid':return rear&&highIntent(t)?rating(79,'扰乱高战意后排'):rating(rear?61:40,rear?'袭扰后排':'削减敌军战意');
   case 'snipe':return low?rating(84,'狙击残军'):rear?rating(65,'狙击后排'):rating(50,'集中射击');
   case 'horseShot':return combatFamily(t)==='cavalry'?rating(78,'阻击骑兵'):rating(47,'集中射击');
-  case 'ram':return t.type==='gate'?rating(91,'撞击城门'):rating(43,'撞击近敌');
-  case 'siegeVolley':return low?rating(84,'攒射残军'):rating(58,'连续射击');
+  case 'ram':return t.type==='gate'?rating(91,'撞击城门'):t.type==='building'?rating(85,'冲撞设施'):rating(43,'撞击近敌');
+  case 'siegeVolley':return ['gate','building'].includes(t.type)?rating(85,'集中射击工事'):low?rating(84,'攒射残军'):rating(58,'连续射击');
   case 'navalRam':return rating(66,'水路畅通，可以撞舰');
   default:return rating(45,'符合施放条件');
  }

@@ -35,9 +35,8 @@ export function currentBattle(skill,type,{side=0,seed=91,requireS=false,holder=n
  for(const [i,v]of b.sides[1-side].units.slice(2).entries())Object.assign(v,{x:9,y:i});
  if(slot==='siege'){Object.assign(u,{x:side?5:8,y:3});Object.assign(ally,{x:side?6:7,y:2});Object.assign(target,{x:side?3:10,y:3});Object.assign(rear,{x:side?3:10,y:1});if(TROOP_DESIGNS[type].range===4){u.x=side?4:9;target.x=side?2:11;rear.x=side?2:11;}if(TROOP_DESIGNS[type].range===1)Object.assign(u,{x:side?2:11,y:4});}
  if(slot==='siege')for(const v of [ally,target,rear])setStatus(b,v,'root',20);
- syncCombatForm(b,u,slot==='siege'?b.siege.gate:null);for(const v of [ally,target,rear])syncCombatForm(b,v);
- while(u.formReadyTick>b.tick)stepBattle(b);
- assert.ok(u.tactics.includes(skill));validateSave(structuredClone(state));return {state,b,u,ally,target,rear};
+ for(const v of [u,ally,target,rear])syncCombatForm(b,v);
+ assert.ok(unitTactics(u).some(t=>t.id===skill));validateSave(structuredClone(state));return {state,b,u,ally,target,rear};
 }
 export function readyCurrent(x,id){
  const skill=unitTactics(x.u).find(t=>t.id===id);assert.ok(skill);x.u.intent=100;

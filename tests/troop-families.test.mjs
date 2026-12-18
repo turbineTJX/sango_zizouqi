@@ -45,17 +45,21 @@ test('city form separates local troop unlocks and carried equipment',()=>{
  assert.equal(canTrain(undefined,'ram'),false);assert.equal(canTrain(c,'bogus'),false);
 });
 
-test('all carried siege variants damage a real gate from zero intent and resume deterministically',()=>{
+test('from zero intent, a halberd unit hits the gate normally and can fire one weapon tactic without changing troops',()=>{
  for(const siege of ['ram','heavyRam','siege','tower']){
   // A ranged defender leaves a route to the gate and keeps the siege alive.
   const draft={...defaultCustomBattle(),battleKind:'siege',gateHp:50000,limit:120,shieldPercent:0,ownTeam:[{id:'cao',type:'halberd',equipment:{siege,ship:null},troops:6000,level:5}],enemyTeam:[{id:'shao',type:'archer',troops:3000,level:5}]};
   const s=createScenario('custom-battle',31,0,null,draft),b=s.battle;for(const u of b.sides.flatMap(s=>s.units))u.retreatAt=null;lockDeployment(b);
   for(let i=0;i<12&&!b.result;i++)stepBattle(b);const loaded=validateSave(JSON.parse(JSON.stringify(s)));
-  let used=false;
+  let basic=false,used=false;
   while(!b.result){
    stepBattle(b);stepBattle(loaded.battle);
-   if(b.sides[0].units[0].formType===siege&&b.effects.some(e=>e.to===b.siege.gate.id&&e.damage>0))used=true;
+   assert.equal(b.sides[0].units[0].formType,null);
+   for(const e of b.effects.filter(e=>e.from==='cao'&&e.damage>0)){
+    if(!e.skill&&!e.ongoing){assert.equal(e.troop,'halberd');if(e.to===b.siege.gate.id)basic=true;}
+    if(e.skill&&e.troop===siege)used=true;
+   }
   }
-  assert.deepEqual(loaded.battle,b);assert.ok(used,siege+' must use actual siege damage');
+  assert.deepEqual(loaded.battle,b);assert.ok(basic);assert.ok(used,siege+' must use actual weapon damage');
  }
 });

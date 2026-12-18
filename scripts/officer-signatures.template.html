@@ -97,13 +97,13 @@ h1{font-size:20px}.filter{margin:8px 0}.tip{font-size:12px}.section h3,.play h3{
 .switch button{color:var(--pine);font-size:13px;text-decoration:underline}.branches{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .branches button{color:#465651;display:flex;gap:11px;align-items:baseline;padding:7px 9px;background:#f6f5f0;border-radius:4px;border:1px solid #e2e3d9;text-align:left;line-height:1.55;font-size:13px}
 .branches b{flex:none;color:var(--pine);min-width:3em}.branches button[aria-pressed=true]{background:#e4f0e9;border-color:#719888}
-.branches button:hover{border-color:#627e72}.branches .red,.priority .red{color:#a14026;font-weight:600}
-.priority{font-size:14px;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--pine)}
-.priority span{display:inline-flex;align-items:center;gap:4px}.priority em{font:600 11px/17px sans-serif;width:17px;height:17px;color:#fff;background:#35685f;border-radius:50%;text-align:center}.priority .red em{background:#9a4426}
+.branches button:hover{border-color:#627e72}.branches .red,.learned .red{color:#a14026;font-weight:600}
+.learned{font-size:14px;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--pine)}
+.learned span{display:inline-flex;align-items:center;gap:4px}
 @media(max-width:1120px){.branches button{gap:3px;font-size:12px;padding:6px 7px}.row .moves{font-size:12px}}
 @media(max-width:600px){.branches{grid-template-columns:1fr;gap:3px}.branches button{padding:4px 8px;gap:12px;font-size:13px}.branches b{min-width:4em}
 .list-head,.row{padding-inline:9px;gap:4px;grid-template-columns:1.13fr minmax(0,2.2fr) .7fr 1.08fr}.list-head{font-size:11px}
-.row span{font-size:12px}.intro{font-size:13px}.priority{font-size:13px;gap:5px}.band .fine{font-size:11px}.row{min-height:55px}.line h2{font-size:21px}}
+.row span{font-size:12px}.intro{font-size:13px}.learned{font-size:13px;gap:5px}.band .fine{font-size:11px}.row{min-height:55px}.line h2{font-size:21px}}
 </style>
 </head>
 <body>
@@ -160,7 +160,7 @@ const roster=['张辽','关羽','吕布','马超','赵云','高顺','张飞','�
 const rank=p=>roster.includes(p.name)?roster.indexOf(p.name):roster.length;
 people.sort((a,b)=>rank(a)-rank(b));
 $('reading').innerHTML='<h3>开局即会，换兵换招</h3><p>每名武将都有固定的个人战法树。当前兵种决定用哪一支，每次按当前战况给可用的招式评分，选一招发动。武力、智力、适性和等级都不决定学会哪招。灰色格只供查阅。</p>'+
- '<p>共 '+people.length+' 人，七个剧本中有 '+available+' 人在仕或在野，其余仅供查阅。168 人有战法特性。十条分支覆盖二十种形态，每个兵种武智各三招。建议形态与战法树不改变出场、装备和任职资格。</p>'+
+ '<p>共 '+people.length+' 人，七个剧本中有 '+available+' 人在仕或在野，其余仅供查阅。168 人有战法特性。陆军和舰船按六格分支掌握战法。四种兵器各附带一招，平时仍按原兵种普攻。建议形态与战法树不改变出场、装备和任职资格。</p>'+
  rules.map(r=>'<p>'+esc(r)+'</p>').join('')+
  '<h3>历代选人参考</h3><p>《三国志》VII 至 14 的人物和机制仅作选人参考。战法表与人物评选含社区整理。人物和原有能力从本项目规则 '+catalog.version+' 读取，个人分支与正式战斗配置逐项核对。</p>'+sources.map(link).join('');
 $('about').onclick=()=>$('rules').showModal();
@@ -186,8 +186,8 @@ function detail(){
   const sc=scenarios.indexOf($('scenario').value);
   const origin=sources.find(([title])=>title===from[p.ref]);
   const note=sc>=0?scenarios[sc]+'　'+p.opening[sc]:p.unavailable?'仅供查阅，七个剧本均不登场。':p.opening.includes('在野')?'部分剧本开局在野，可按剧本筛选。':'剧本筛选只列开局在仕或在野人物。';
-  const tips=!p.trait?'本将没有战法特性，已掌握的招式沿用原名。':active?'「'+p.trait+'」使「'+p.skill+'」进阶为「'+p.advanced+'」，顺位不变。':
-    '「'+p.trait+'」休眠。'+(pos<0?current+'的六招里没有「'+p.skill+'」。':p.name+'带'+current+'时未掌握「'+p.skill+'」。')+'可试'+p.pick+'。';
+  const tips=!p.trait?'本将没有战法特性，已掌握的招式沿用原名。':active?'「'+p.trait+'」使「'+p.skill+'」进阶为「'+p.advanced+'」，仍占原格。':
+    '「'+p.trait+'」休眠。'+(pos<0?current+'没有「'+p.skill+'」。':p.name+'带'+current+'时未掌握「'+p.skill+'」。')+'可试'+p.pick+'。';
   const option=f=>'<option '+(f.name===current?'selected ':'')+'value="'+esc(f.name)+'">'+esc(f.name)+' '+p.gradeByForm[f.name]+'</option>';
   const branches=branchForms.filter((f,i)=>showAll||i<4||f.branch===form.branch||f.branch===byForm.get(p.pick).branch);
   const tree=branches.map(f=>{
@@ -196,7 +196,7 @@ function detail(){
     const variants=forms.filter(other=>other.branch===f.branch).map(other=>other.name).join('、');
     return '<button title="'+esc(variants)+'" data-branch="'+esc(f.name)+'" aria-pressed="'+active+'"><b>'+esc(title)+'</b><span class="moves">'+moveList(p,f)+'</span></button>';
   }).join('');
-  const priority=open.map((i,n)=>'<span class="'+(i===pos?'red':'')+'"><em>'+(i+1)+'</em>'+esc(display[i])+'</span>').join('');
+  const learned=open.map(i=>'<span class="'+(i===pos?'red':'')+'">'+esc(display[i])+'</span>').join('');
   const grid=form.names.map((name,i)=>{
     const available=open.includes(i), upgraded=available && i===pos;
     const tag=available?'战意 '+book.get(name).cost:'未掌握';
@@ -214,8 +214,8 @@ function detail(){
    '<p class="intro">'+esc(p.advice)+'</p>'+
    '<div class="switch"><h3>个人战法树</h3><button id="showAll" aria-expanded="'+showAll+'">'+(showAll?'收起分支':'查看全部十个分支')+'</button></div>'+
    '<div class="branches">'+tree+'</div>'+
-   '<div class="priority"><b>已掌握战法</b>'+priority+'</div>'+
-   '<div class="band"><b>'+esc(form.name)+'　掌握 '+open.length+' / 6</b><span class="fine">按战况评分，自动选择可用招式</span></div>'+
+   '<div class="learned"><b>已掌握战法</b>'+learned+'</div>'+
+   '<div class="band"><b>'+esc(form.name)+(form.weapon?'　兵器战法':'　掌握 '+open.length+' / 6')+'</b><span class="fine">'+(form.weapon?'陆上可选用，保留原兵种普攻与战法':'按战况自动选一招')+'</span></div>'+
    '<div class="grid">'+grid+'</div><div class="tip">'+esc(tips)+'</div>'+
    '<div id="motion-slot"></div>'+
    '<section class="section"><h3>基础战法　'+esc(focusSkill)+'　'+badge('战意 '+highlighted.cost)+'</h3><p>'+esc(highlighted.base)+'</p></section>'+

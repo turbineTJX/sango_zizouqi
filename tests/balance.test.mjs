@@ -23,11 +23,11 @@ function duel() {
 test('intent cap permits every tactic but a capped enemy loses high-threshold access after real intent loss',()=>{
   assert.equal(COMBAT.intentCap,100);
   assert.ok(Object.values(TACTICS_BOOK).every(s=>s.threshold<=COMBAT.intentCap));
-  const {b,u:d,target:a}=currentBattle('terror','spear',{side:1});d.skillReady=Object.fromEntries(unitTactics(d).map(t=>[t.id,t.id==='terror'?0:999]));
+  const {b,u:d,target:a}=currentBattle('warCry','spear',{side:1});d.skillReady=Object.fromEntries(unitTactics(d).map(t=>[t.id,t.id==='warCry'?0:999]));
   a.intent=d.intent=COMBAT.intentCap;b.commandProgress=12000;
-  assert.equal(readyTactic(b,d,1).skill.id,'terror');
+  assert.equal(readyTactic(b,d,1).skill.id,'warCry');
   lowerIntent(d,80);assert.equal(d.intent,20);
-  assert.notEqual(readyTactic(b,d,1)?.skill.id,'terror');
+  assert.notEqual(readyTactic(b,d,1)?.skill.id,'warCry');
   assert.equal(a.intent,100);
 });
 

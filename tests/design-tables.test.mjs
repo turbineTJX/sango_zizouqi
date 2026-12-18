@@ -81,7 +81,7 @@ test('editing design records drives real unit creation, learning, army attribute
    OFFICER_ASSIGNMENTS.cao.traits=['fieldMedicine'];
  const e=await import('./engine.mjs'),{passiveAttributes}=await import('./passives.mjs'),{troopAptitude}=await import('./tactic-learning.mjs'),{nationalWorld}=await import('./national-scenarios.mjs');
  const u=e.makeOfficer('cao');assert.equal(u.leadership,95);assert.equal(u.formation,'middle');assert.equal(troopAptitude(u,'spear'),3);
- assert.equal(e.unitAttributes(u).breakdown.attack.base,123);
+ assert.equal(e.unitAttributes(u).breakdown.attack.base,123+18);
  assert.equal(e.TACTICS_BOOK.phalanx.cooldown,77);assert.equal(e.STRATAGEMS.fortify.duration,33);
  assert.equal(nationalWorld('heroes-251').cities[0].name,'设计验证据点');
  const s=e.newGame(99);assert.equal(s.cities[0].name,'设计验证入门');

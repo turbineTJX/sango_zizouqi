@@ -30,11 +30,11 @@ test('healing uses wounded budget, never heals dead or reserves, and settlement 
  const s=scene('cao','person-668'),b=s.battle;b.commandProgress=full;
  assert.ok(issueCommand(b,'heal',chooseStratagemPoint(b,STRATAGEMS.heal,0)));assert.equal(b.commandProgress,full);
  const u=b.sides[0].units[0];wound(u,1000);const reserve=b.sides[0].units.find(u=>u.status==='reserve');wound(reserve,500);
- const dead=b.sides[0].units[1];wound(dead,dead.hp);dead.status='defeated';assert.equal(battleWounded(u),350);
- assert.equal(issueCommand(b,'heal',chooseStratagemPoint(b,STRATAGEMS.heal,0)),null);assert.equal(u.hp,2350);assert.equal(u.healed,350);assert.equal(battleWounded(u),0);assert.equal(reserve.hp,2500);assert.equal(dead.hp,0);
+ const dead=b.sides[0].units[1];wound(dead,dead.hp);dead.status='defeated';assert.equal(battleWounded(u),500);
+ assert.equal(issueCommand(b,'heal',chooseStratagemPoint(b,STRATAGEMS.heal,0)),null);assert.equal(u.hp,2500);assert.equal(u.healed,500);assert.equal(battleWounded(u),0);assert.equal(reserve.hp,2500);assert.equal(dead.hp,0);
  b.commandProgress=full;const before=structuredClone(b);assert.match(issueCommand(b,'heal',{x:u.x,y:u.y}),/冷却/);assert.deepEqual(b,before);
  b.result={winner:0,reason:'击溃'};const report=settleBattle(s);for(const side of report.stats)assert.equal(side.initial,side.remaining+side.wounded+side.killed);
- assert.equal(s.armies[0].units[0].troops,2350);assert.equal(s.armies[0].units[0].wounded,0);
+ assert.equal(s.armies[0].units[0].troops,2500);assert.equal(s.armies[0].units[0].wounded,0);
 });
 test('a legitimate reserve advisor can heal active troops without invalid off-board visual origins in saves',()=>{
  const s=scene('cao','person-668'),b=s.battle,u=b.sides[0].units.find(u=>u.status==='active');

@@ -1,3 +1,4 @@
+import './helpers/library-statuses.mjs'; // Immobilize the fixture while measuring only withdrawal and supply.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CAMPAIGN,newCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,canEditArmy,splitCampaignArmy,mergeCampaignArmies,recruitCampaign,changeCampaignTroop} from './helpers/auto-domestic-campaign.mjs';

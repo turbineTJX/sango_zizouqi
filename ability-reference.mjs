@@ -1,6 +1,7 @@
 import {MOVES,UPGRADES,BRANCHES} from './data/design/battle-branches.mjs';
-import {tacticGrid} from './tactics.mjs';
-import {ASSEMBLY} from './battle-tactic-ai.mjs';
+import {tacticGrid,personalTactic} from './tactics.mjs';
+import {learnedWeaponTactic} from './tactic-learning.mjs';
+
 import {TRAIT_IDS,TRAIT_GROUPS,OFFICER_ASSIGNMENTS,TACTIC_IDS,TACTIC_HINTS,TRAIT_HINTS,STRATAGEM_HINTS} from './data/design/assignments.mjs';
 import {bondReference} from './bond-reference.mjs';
 import {STRATAGEMS} from './stratagems.mjs';
@@ -8,7 +9,7 @@ import {TACTICS_BOOK} from './tactics.mjs';
 import {PASSIVES} from './passives.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 export function abilityReference(kind,id){
- if(kind==='tactic'&&id===ASSEMBLY.id)return {title:'战法说明',groups:[{name:ASSEMBLY.name,rows:[[ASSEMBLY.name,'装备战法',ASSEMBLY.description]]}]};
+
  if(kind==='bond'||(kind==='trait'&&bondReference(id)))return bondReference(id);
  if(kind==='trait'&&!TRAIT_IDS.includes(id)||kind==='tactic'&&!TACTIC_IDS.includes(id))return null;
  const tactic=kind==='tactic',catalog=tactic?TACTICS_BOOK:kind==='stratagem'?STRATAGEMS:PASSIVES,item=catalog[id];
@@ -22,10 +23,11 @@ export function abilityButton(kind,id,label,effect='') {return `<button class="t
 
 export function branchMarkup(u){
  const grid=tacticGrid(u),upgrade=MOVES[UPGRADES[u.id]];
- const reason=upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
+ const weaponId=learnedWeaponTactic(u),weapon=weaponId&&personalTactic(u,weaponId);
+ const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
  return '<div class="branch-grid">'+grid.map(({skill,known})=>{
   return known?abilityButton('tactic',skill.id,skill.name,skill.upgrade?skill.baseName+'由'+skill.upgrade+'进阶为'+skill.name:''):'<span class="muted">'+esc(skill.name)+'（未掌握）</span>';
- }).join('')+'</div>'+(reason?'<small>'+esc(reason)+'</small>':'');
+ }).join('')+'</div>'+(weapon?'<small>兵器战法 '+abilityButton('tactic',weapon.id,weapon.name)+'</small>':'')+(reason?'<small>'+esc(reason)+'</small>':'');
 }
 export function abilityOverview(kind){
  if(kind==='tactic'){
@@ -33,7 +35,7 @@ export function abilityOverview(kind){
    const ids=i<4?BRANCHES[i]:BRANCHES.slice(5).map(row=>row[0]);
    return {name,rows:ids.map(id=>[TACTICS_BOOK[id].name,'',TACTIC_HINTS[id],abilityReference(kind,id).groups[0].rows.map(r=>r[0]+'　'+r[2]).join('\n')])};
   });
-  groups.at(-1).rows.push([ASSEMBLY.name,'','到达攻门或攻打设施的位置后组装兵器',ASSEMBLY.description]);
+
   return {overview:true,title:'战法一览',groups};
  }
  if(kind!=='trait'&&kind!=='stratagem')return null;

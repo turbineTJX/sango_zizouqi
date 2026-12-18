@@ -1,4 +1,5 @@
 import {mapTargetField} from './map-target-picker.mjs';
+import {BATTLE_FORMATIONS,canChooseFormation,formationCommander,formationId} from './battle-formations.mjs';
 import {battleAppointmentCandidates} from './battle-appointments.mjs';
 import {appointmentFields} from './army-appointments-view.mjs';
 import {armyFrontlineCapacity,frontlineCapacity,validFrontline} from './army-trait-rules.mjs';
@@ -72,6 +73,17 @@ export function configureCouncilRetreat(b,ids,policy,side=0){
  for(const u of units)u.retreatAt=policy;
  return null;
 }
+function formationChoices(b,armies){
+ return [...new Set(battleAppointmentCandidates(b,0).map(u=>u.armyId))].map(id=>{
+  const commander=formationCommander(b,id),current=formationId(b.sides[0],id);
+  if(!commander||!canChooseFormation(b,id))return '';
+  const name=armies.find(a=>a.id===id)?.name||'本军';
+  const options=Object.entries(BATTLE_FORMATIONS).map(([key,plan])=>
+   `<button class="formation-option" type="button" data-action="battle-formation" data-army-id="${esc(id)}" data-formation="${key}" aria-pressed="${current===key}" title="${plan.description}">${plan.name}</button>`).join('');
+  return `<section class="formation-choice"><header><strong>阵法</strong><span>${esc(name)}</span><span>军团长 ${esc(commander.name)}</span></header>
+   <div role="group" aria-label="${esc(name)}选阵">${options}</div><p>${BATTLE_FORMATIONS[current].description}</p></section>`;
+ }).join('');
+}
 export function battleCouncilMarkup(b,{selected=[],retreatOpen=false,destinations=[],armies=[],appointments={},appointmentsOpen=false}={}){
  if(!isBattleCouncil(b))return '';
  const units=b.sides[0].units;
@@ -80,7 +92,7 @@ export function battleCouncilMarkup(b,{selected=[],retreatOpen=false,destination
   const army=armies.find(a=>a.id===id)||{id,name:'军团'},roles=Object.fromEntries(['leader','advisor'].map(role=>[role,b.sides[0].commanders.find(c=>c.armyId===id&&c.role===role)?.id??null]));
   return appointmentFields(army,battleAppointmentCandidates(b,0,id),appointments[id]||roles);
  }).join('');
- return `<section class="battle-council"><h3>${reinforcement?'援军军议':'战前军议'}<small>出阵 ${units.filter(u=>u.status==='active').length} / ${frontlineCapacity(b,0)}</small></h3><details class="council-appointments" ${appointmentsOpen?'open':''}><summary>任命</summary>${appointmentMarkup}</details>${retreatCouncilMarkup(b,{selected,retreatOpen,destinations})}</section>`;
+ return `<section class="battle-council"><h3>${reinforcement?'援军军议':'战前军议'}<small>出阵 ${units.filter(u=>u.status==='active').length} / ${frontlineCapacity(b,0)}</small></h3>${formationChoices(b,armies)}<details class="council-appointments" ${appointmentsOpen?'open':''}><summary>任命</summary>${appointmentMarkup}</details>${retreatCouncilMarkup(b,{selected,retreatOpen,destinations})}</section>`;
 
 }
 export function changeBattleCouncil(b,{tactic,id,offset,toId}={}){

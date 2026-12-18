@@ -16,18 +16,18 @@ function complete(x) {const count=x.a.skillCasts;for(let i=0;i<12&&x.a.skillCast
 function ally(x) {const u={...structuredClone(x.a),id:'ally',x:3,y:3,intent:0,hp:1500,battleDamage:x.a.maxHp-1500,statuses:{}};u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));x.b.sides[0].units.push(u);return u;}
 
 test('each troop has three small and three large choices except one siege large; only listed owners have exclusives',()=>{for(const type of LEARNING_TROOPS){const p=tacticPools(type);assert.equal(p.low.length,3);assert.equal(p.high.length,TROOP_DESIGNS[type].equipmentSlot==='siege'?1:3);}assert.equal(SPECIAL_TACTICS.jin,undefined);assert.ok(SPECIAL_TACTICS.cao);});
-test('learned loadouts persist, ordering works and unlearned additions fail without mutation',()=>{
+test('fixed branch persists, reordering and unlearned additions fail without mutation',()=>{
   const state=newGame(),u=state.armies[0].units[0],ids=unitTactics(u).map(s=>s.id),reversed=[...ids].reverse();
-  assert.equal(configureUnitTactics(state,u.id,reversed),null);assert.deepEqual(u.tactics,reversed);
+  assert.notDeepEqual(reversed,ids);assert.ok(configureUnitTactics(state,u.id,reversed));assert.deepEqual(u.tactics,ids);
   for(const bad of [[...ids,...ids],['fire'],['terror'],['not-a-tactic']])assert.ok(configureUnitTactics(state,u.id,bad));
   const resumed=validateSave(structuredClone(state));orderArmy(resumed,'a1','guandu');advanceTurn(resumed);startBattle(resumed);
-  const a=resumed.battle.sides[0].units[0];assert.deepEqual(a.tactics,reversed);
+  const a=resumed.battle.sides[0].units[0];assert.deepEqual(a.tactics,ids);
   lockDeployment(resumed.battle);assert.ok(configureUnitTactics(resumed,a.id,ids));
   const broken=structuredClone(resumed);broken.armies[0].units[0].tactics=['fire','doubt','ward'];assert.throws(()=>validateSave(broken));
-  const x=scenario('spear','ward');x.a.skillReady={};x.d.x=5;assert.equal(readyTactic(x.b,x.a,1).skill.id,'ward');
+  const x=scenario('spear','ward');x.d.x=5;assert.equal(readyTactic(x.b,x.a,1).skill.id,'ward');
 });
 
-test('force and intellect fixed actions use distinct authored power channels',()=>{for(const [id,type,attr]of [['repeat','crossbow','martialPower'],['tremor','siege','strategyPower']]){const x=currentBattle(id,type);x.target.x=6;x.rear.x=13;x.rear.y=7;assert.equal(TACTICS_BOOK[id].power.attribute,attr);readyCurrent(x,id);stepBattle(x.b);assert.equal(x.u.tacticCasts[id],1);assert.ok(x.target.hp<x.target.maxHp);resumeCurrent(x);}});
+test('force and intellect fixed actions use distinct authored power channels',()=>{for(const [id,type,attr]of [['repeat','crossbow','martialPower'],['wildfire','archer','strategyPower']]){const x=currentBattle(id,type);x.target.x=6;x.rear.x=13;x.rear.y=7;setStatus(x.b,x.target,'root',10);assert.equal(TACTICS_BOOK[id].power.attribute,attr);readyCurrent(x,id);stepBattle(x.b);assert.equal(x.u.tacticCasts[id],1);while(x.u.tacticAim)stepBattle(x.b);assert.ok(x.target.hp<x.target.maxHp);resumeCurrent(x);}});
 test('confusion and seal block an actual fixed tactic while seal still permits basic attacks',()=>{for(const status of ['confuse','seal']){const x=currentBattle('thrust','spear');setStatus(x.b,x.u,status,10);readyCurrent(x,'thrust');x.u.cooldown=0;stepBattle(x.b);assert.equal(x.u.tacticCasts.thrust||0,0);assert.equal(x.b.effects.some(e=>e.from===x.u.id&&!e.skill&&e.damage>0),status==='seal');}});
 test('current rally restores actual intent and ward taunts a legal nearby enemy',()=>{const r=currentBattle('rally','archer');readyCurrent(r,'rally');stepBattle(r.b);assert.ok(r.ally.intent>0);resumeCurrent(r);let applied=false;for(let seed=1;seed<=30&&!applied;seed++){const w=currentBattle('taunt','baier',{seed});readyCurrent(w,'taunt');stepBattle(w.b);assert.equal(w.u.tacticCasts.taunt,1);applied=w.b.sides[1].units.some(u=>u.statuses.taunt?.sourceId===w.u.id);resumeCurrent(w);}assert.ok(applied);});
 test('current cavalry harassment suppresses the real target without also casting lure',()=>{const x=currentBattle('harass','cavalry');x.target.intent=80;readyCurrent(x,'harass');stepBattle(x.b);assert.ok(x.target.intent<80);assert.ok(hasStatus(x.b,x.target,'disrupted'));assert.equal(x.u.tacticCasts.lure,undefined);resumeCurrent(x);});

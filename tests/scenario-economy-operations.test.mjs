@@ -52,14 +52,17 @@ test('food below the work buffer makes cashless food production precede expansio
 test('natural field and warehouse losses justify paid work only when the city needs the saved grain',()=>{
  const cases=[
   [2,'surplus',null,600],[16,'surplus',null,600],
-  [2,'damaged','irrigate',600],[5,'damaged','harvest',600],
-  [16,'damaged','irrigate',600],[50,'damaged','store',330],
-  [90,'damaged','store',0],[121,'damaged','harvest',0],
-  [90,'untreated','store',600],[121,'untreated','harvest',600]
+  [2,'damaged','irrigate',600],[16,'damaged','irrigate',600],
+  // With the full treasury the officer now prefers irrigation. Limit the
+  // available cash to exercise both paid rescue jobs on a damaged farm.
+  [5,'damaged','harvest',330,600],[50,'damaged','store',0,600],
+  [90,'damaged','store',0,600],[121,'damaged','harvest',0,600],
+  [90,'untreated','store',600,600],[121,'untreated','harvest',600,600]
  ];
- for(const [seed,mode,firstAction,expectedLoss] of cases){
+ for(const [seed,mode,firstAction,expectedLoss,gold] of cases){
   const s=newCampaign(seed),c=s.cities.find(t=>t.id==='xuchang');
   if(mode!=='surplus'){
+   if(gold!==undefined)c.gold=gold;
    c.grain=8000;
    const field=campaignBattleBuildings(s,c.id,1).find(b=>b.kind==='farm'&&b.source.cityId===c.id);
    assert.equal(c.farm,1);assert.equal(field.hp,field.maxHp);field.hp=0;

@@ -1,3 +1,4 @@
+import {chooseBattleFormation} from '../../battle-formations.mjs';
 import assert from 'node:assert/strict';
 import {createScenario} from '../../scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave,COMMAND_RESOURCE,battleStratagems,activeUnits} from '../../engine.mjs';
@@ -24,6 +25,8 @@ export function stratagemAiFixture(key,side=1,seed=11231,positive=true){
  if(!positive&&s.effect==='catastrophe')foes=foes.slice(0,1);
  const person=id=>({...entry(id),type:s.effect==='focusedPlanning'&&id==='person-246'?'archer':'spear'});
  const state=createScenario('custom-battle',seed,20,null,{seed,terrain:'land',ownTeam:(side?foes:ids).map(person),enemyTeam:(side?ids:foes).map(person),ownTeamRoles:{leader:side?foes[0]:holder,advisor:side?foes[0]:holder},enemyTeamRoles:{leader:side?holder:foes[0],advisor:side?holder:foes[0]}}),b=state.battle;
+ // This isolates command triggers from the AI preview's entry intent.
+ assert.equal(chooseBattleFormation(b,'a2','line',1),null);
  assert.equal(lockDeployment(b),null);
  if(!(positive&&s.effect==='tacticRefresh'))freezeAiProbe(b);
  const own=activeUnits(b,side),enemy=activeUnits(b,1-side);
@@ -80,7 +83,7 @@ export function assertAiEffect(state,key,side){
   if(s.effect==='cleanse')assert.ok(own.units.every(u=>!hasStatus(b,u,'slow')));
   evidence={affected:applied.length,status,...(s.effect==='shield'?{shield:applied.reduce((n,u)=>n+shieldAmount(b,u),0)}:{})};
  }
- if(s.effect==='heal'){const healed=own.units.reduce((n,u)=>n+u.healed,0);assert.equal(healed,350);evidence={healed};}
+ if(s.effect==='heal'){const healed=own.units.reduce((n,u)=>n+u.healed,0);assert.equal(healed,500);evidence={healed};}
  if(s.effect==='firestorm'){const burning=foe.units.filter(u=>hasStatus(b,u,'burn'));assert.ok(burning.length);assert.ok(burning.every(u=>u.statuses.burn.amount>0&&stratagemAreaContains(s,record.target,u)));evidence={affected:burning.length,perTick:burning.reduce((n,u)=>n+u.statuses.burn.amount,0)};}
  if(s.effect==='eightFormation'){assert.equal(b.stratagemZones.length,1);assert.equal(b.stratagemZones[0].key,key);assert.equal(own.stratagemUses[key],1);evidence={zoneUntil:b.stratagemZones[0].until};}
  if(s.effect==='blockade'){assert.ok(foe.blockadeUntil>b.tick);assert.equal(foe.stratagemEffects.blockadeUntil.key,key);evidence={blockedUntil:foe.blockadeUntil};}

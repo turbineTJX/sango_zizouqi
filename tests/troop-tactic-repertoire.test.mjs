@@ -6,19 +6,27 @@ import {OFFICER_CATALOG,OFFICER_BY_ID,withOfficerLibrary} from '../officer-catal
 import {officerEdit,emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 import {TROOP_TACTIC_REPERTOIRES} from '../data/design/assignments.mjs';
-import {emptyEquipment} from '../troop-equipment.mjs';
+import {emptyEquipment,carriedWeaponTactic} from '../troop-equipment.mjs';
 import {selectedTactics,learnedTacticIds,createTacticLearning,validTacticLearning} from '../tactic-learning.mjs';
 import {TACTICS_BOOK,hasStatus,setStatus,statusPower,validLoadout,tacticTarget,supportPositionPreview,unitTactics} from '../tactics.mjs';
 import {powerDuration,effectChance} from '../tactic-power.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {currentBattle,readyCurrent,resumeCurrent,tacticHolder} from './helpers/current-battle.mjs';
 
-test('each of the twenty forms has actual holders and personal orders contain only learned actions',()=>{
+test('six-slot branches have actual holders and carried siege weapons each add only their own action',()=>{
  const obtained=Object.fromEntries(Object.keys(TROOP_TACTIC_REPERTOIRES).map(type=>[type,new Set()]));
  for(const officer of OFFICER_CATALOG){
   const original=makeOfficer(officer.id,3000);
   for(const [type,pool] of Object.entries(TROOP_TACTIC_REPERTOIRES)){
    const slot=TROOP_DESIGNS[type].equipmentSlot;
+   if(slot==='siege'){
+    const u={...original,type:'halberd',equipment:{...emptyEquipment(),siege:type}};
+    const weapon=carriedWeaponTactic(u);
+    assert.deepEqual([...pool.small,...pool.large],[weapon]);
+    assert.deepEqual(unitTactics(u).map(t=>t.id),[...learnedTacticIds(u),weapon]);
+    assert.equal(carriedWeaponTactic({...u,formType:'ship'}),null);
+    obtained[type].add(weapon);continue;
+   }
    assert.equal(pool.small.length+pool.large.length,6);
    const u={...original,type:slot==='ship'?'archer':slot?'halberd':type,...(slot?{formType:type,equipment:{...emptyEquipment(),[slot]:type}}:{})};
    const ids=learnedTacticIds(u),ordinary=ids.filter(id=>!TACTICS_BOOK[id].special);

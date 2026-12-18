@@ -24,18 +24,19 @@ for(const seed of [11173,90419])for(const terrain of ['land','hill'])for(const k
   fillSlots(b,side,{ai:true});
  }
  assert.equal(lockDeployment(b),null);validateSave(structuredClone(state));
- const memory=new Map();let copy=null,towerShots=0,buildingHits=0,healing=0,intent=0,maxPreparation=0,maxExpansion=0;
+ const memory=new Map();let copy=null,towerShots=0,buildingHits=0,healing=0,intent=0,maxPreparation=0,weaponCasts=0;
  try{
   while(!b.result){
    stepBattle(b,{aiSides:[0,1]});if(copy)stepBattle(copy.battle,{aiSides:[0,1]});
    for(const u of b.sides.flatMap(s=>s.units).filter(u=>u.status==='active')){
     const previous=memory.get(u.id),cell=u.x+':'+u.y;
     const prep=u.action==='脱战准备'?(previous?.cell===cell?previous.prep+1:1):0;
-    const expansion=u.formReadyTick>b.tick?(previous?.cell===cell?previous.expansion+1:1):0;
-    memory.set(u.id,{cell,prep,expansion});maxPreparation=Math.max(maxPreparation,prep);maxExpansion=Math.max(maxExpansion,expansion);
-    assert.ok(prep<=2,u.name+' repeated disengagement');assert.ok(expansion<=8,u.name+' repeated equipment deployment');
+    assert.ok(!u.formType||u.formType===u.equipment?.ship,u.name+' persistent siege form');
+    memory.set(u.id,{cell,prep});maxPreparation=Math.max(maxPreparation,prep);
+    assert.ok(prep<=2,u.name+' repeated disengagement');
    }
    for(const e of b.effects){
+    weaponCasts+=Number(!!e.intentPayment&&['ram','heavyRam','siege','tower'].includes(e.troop));
     towerShots+=Number(e.from==='facility-arrowTower'&&e.damage>0);
     buildingHits+=Number(e.to.startsWith('facility-')&&e.damage>0);
     healing+=e.from==='facility-aidCamp'?(e.healing||0):0;
@@ -46,7 +47,7 @@ for(const seed of [11173,90419])for(const terrain of ['land','hill'])for(const k
   }
   validateSave(state);
  }catch(error){fs.writeFileSync(output+'/failure.json',JSON.stringify(state));throw error;}
- cases.push({seed,terrain,kind,facilitySide,tick:b.tick,result:b.result,towerShots,buildingHits,healing,intent,maxPreparation,maxExpansion,deterministic:!!copy,units:b.sides.map(s=>s.units.map(u=>({id:u.id,type:u.type,equipment:u.equipment,initial:u.initial,hp:u.hp,status:u.status,target:u.passiveState.targetId})))});
+ cases.push({seed,terrain,kind,facilitySide,tick:b.tick,result:b.result,towerShots,buildingHits,healing,intent,maxPreparation,weaponCasts,deterministic:!!copy,units:b.sides.map(s=>s.units.map(u=>({id:u.id,type:u.type,equipment:u.equipment,initial:u.initial,hp:u.hp,status:u.status,target:u.passiveState.targetId})))});
 }
 fs.writeFileSync(output+'/audit.json',JSON.stringify({rulesVersion:RULES_VERSION,scope:'Behavior only; no balance or historical win-rate conclusion.',cases},null,2));
-console.log(JSON.stringify({cases:cases.length,buildingHits:cases.reduce((n,c)=>n+c.buildingHits,0),towerShots:cases.reduce((n,c)=>n+c.towerShots,0),healing:cases.reduce((n,c)=>n+c.healing,0),maxPreparation:Math.max(...cases.map(c=>c.maxPreparation)),maxExpansion:Math.max(...cases.map(c=>c.maxExpansion)),deterministic:cases.every(c=>c.deterministic)}));
+console.log(JSON.stringify({cases:cases.length,buildingHits:cases.reduce((n,c)=>n+c.buildingHits,0),towerShots:cases.reduce((n,c)=>n+c.towerShots,0),healing:cases.reduce((n,c)=>n+c.healing,0),maxPreparation:Math.max(...cases.map(c=>c.maxPreparation)),weaponCasts:cases.reduce((n,c)=>n+c.weaponCasts,0),deterministic:cases.every(c=>c.deterministic)}));

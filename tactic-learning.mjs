@@ -1,5 +1,5 @@
 import {BRANCHES,FORM_BRANCH,OFFICER_BRANCHES} from './data/design/battle-branches.mjs';
-import {combatType,allowedFormTypes,troopTypes} from './troop-equipment.mjs';
+import {combatType,carriedWeaponTactic,troopTypes} from './troop-equipment.mjs';
 import {advanceBonds} from './bonds.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {TACTICS_BOOK,specialTacticId} from './tactics.mjs';
@@ -84,4 +84,13 @@ export function validTacticLearning(u){
  return JSON.stringify(u.tacticLearning)===learningRecord(u);
 }
 
-export function allLearnedTacticIds(u){return [...new Set(allowedFormTypes(u).flatMap(type=>learnedTacticIds({...u,formType:type===u.type?null:type})))];}
+export function learnedWeaponTactic(u){
+ const id=carriedWeaponTactic(u);
+ return id&&u.tacticLearning&&branchIds(u.id,u.equipment.siege).includes(id)?id:null;
+}
+export function allLearnedTacticIds(u){
+ const land={...u,formType:null},ids=learnedTacticIds(land),weapon=learnedWeaponTactic(land);
+ if(weapon)ids.push(weapon);
+ if(u.equipment?.ship)ids.push(...learnedTacticIds({...u,formType:u.equipment.ship}));
+ return [...new Set(ids)];
+}

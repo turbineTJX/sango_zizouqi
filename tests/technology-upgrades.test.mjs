@@ -4,7 +4,7 @@ import {makeOfficer,unitAttributes,lockDeployment,stepBattle,validateSave,syncCo
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {troopTypes,equipmentTypes,combatType,emptyEquipment} from '../troop-equipment.mjs';
-import {initializeTacticLearning,troopAptitude,allLearnedTacticIds} from '../tactic-learning.mjs';
+import {initializeTacticLearning,troopAptitude,allLearnedTacticIds,branchIds} from '../tactic-learning.mjs';
 import {setStatus,unitTactics} from '../tactics.mjs';
 import {tacticUsesLeft,tacticReadyAt} from '../tactic-tempo.mjs';
 import {battleTacticDetailMarkup} from '../battle-info.mjs';
@@ -26,7 +26,7 @@ function battle(type,{equipment=emptyEquipment(),kind='field',terrain='land',see
 }
 test('four aptitude families keep real aptitudes and select only from each upgrade pool',()=>{
  assert.equal(troopTypes().length,12);assert.equal(equipmentTypes('ship').length,4);assert.equal(equipmentTypes('siege').length,4);
- for(const type of upgrades){const u=makeOfficer(holder(type)),base=TROOP_DESIGNS[type].family;u.type=type;initializeTacticLearning(u);const chosen=unitTactics(u).filter(s=>!s.special);assert.equal(chosen.length,1);assert.ok(allLearnedTacticIds(u).includes(chosen[0].id));assert.equal(troopAptitude(u,type),troopAptitude(u,base));}
+ for(const type of upgrades){const u=makeOfficer(holder(type)),base=TROOP_DESIGNS[type].family;u.type=type;initializeTacticLearning(u);const chosen=unitTactics(u).filter(s=>!s.special);assert.deepEqual(chosen.map(t=>t.id),branchIds(u.id,type));assert.ok(chosen.every(t=>allLearnedTacticIds(u).includes(t.id)));assert.equal(troopAptitude(u,type),troopAptitude(u,base));}
 });
 
 test('cities gate new recruitment and conversion; failed equipment or troop drafts spend nothing',()=>{
@@ -46,12 +46,16 @@ test('longbow shoots at five hexes and white horse cavalry shoots at three in ac
  for(const [type,distance]of [['longbow',5],['whiteHorse',3]]){const x=battle(type);Object.assign(x.u,{x:1,y:0,cooldown:0});Object.assign(x.target,{x:1+distance,y:0});assert.equal(unitAttributes(x.u,x.b).range,distance);stepBattle(x.b);assert.ok(x.target.hp<3000,type);validateSave(x.s);}
  const x=battle('archer');Object.assign(x.u,{x:1,y:0,cooldown:0});Object.assign(x.target,{x:6,y:0});stepBattle(x.b);assert.equal(x.target.hp,3000);
 });
-test('water and siege forms preserve identity, casualties, intent and shared usage and cooldown',()=>{
+test('boarding switches branches, landing restores the original troop and its independent weapon action',()=>{
  const x=battle('longbow',{equipment:{ship:'louShip',siege:'siege'},terrain:'river',kind:'siege'}),high=unitTactics(x.u).find(s=>s.learningTier==='high');
  x.u.tacticCasts[high.id]=1;x.u.skillReady={[high.id]:40};x.u.hp=2900;x.u.battleDamage=100;x.u.intent=67;
  Object.assign(x.u,{x:3,y:3});syncCombatForm(x.b,x.u);assert.equal(combatType(x.u),'louShip');assert.equal(x.u.type,'longbow');const shipHigh=unitTactics(x.u).find(s=>s.learningTier==='high');assert.equal(tacticUsesLeft(x.u,shipHigh),0);assert.equal(tacticReadyAt(x.u,shipHigh),40);
  assert.match(battleTacticDetailMarkup(x.b,x.u,shipHigh),/<dt>冷却<\/dt><dd>冷却中<\/dd>/);
- Object.assign(x.u,{x:8,y:1});syncCombatForm(x.b,x.u,x.b.siege.gate);assert.equal(combatType(x.u),'siege');assert.ok(x.u.formReadyTick>x.b.tick);assert.deepEqual([x.u.hp,x.u.battleDamage,x.u.intent],[2900,100,67]);assert.equal(tacticUsesLeft(x.u,unitTactics(x.u).find(s=>s.learningTier==='high')),0);
+ assert.ok(!unitTactics(x.u).some(s=>s.id==='bombard'));
+ Object.assign(x.u,{x:8,y:1});syncCombatForm(x.b,x.u);assert.equal(combatType(x.u),'longbow');
+ assert.deepEqual([x.u.hp,x.u.battleDamage,x.u.intent],[2900,100,67]);
+ assert.equal(tacticUsesLeft(x.u,high),0);
+ assert.equal(tacticUsesLeft(x.u,unitTactics(x.u).find(s=>s.id==='bombard')),1);
  Object.assign(x.u,{x:1,y:0});syncCombatForm(x.b,x.u,x.target);assert.equal(combatType(x.u),'longbow');validateSave(x.s);
  const copy=validateSave(structuredClone(x.s));for(let i=0;i<12;i++){stepBattle(x.b);stepBattle(copy.battle);}assert.deepEqual(x.s,copy);
 });

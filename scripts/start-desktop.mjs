@@ -1,8 +1,9 @@
 import {spawn} from 'node:child_process';
+import {realpathSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {access,copyFile,mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {homedir} from 'node:os';
-import {join,resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
 import {build} from 'esbuild';
 import sharp from 'sharp';
 import {ROOT,buildCodeRelease} from './release-lib.mjs';
@@ -43,7 +44,8 @@ export async function startDesktopPreview(){
  return prepared;
 }
 
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+// Node 20 lacks import.meta.main. Resolve Windows junctions before comparing paths.
+if(import.meta.main ?? (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url)){
  try{await startDesktopPreview();}
  catch(error){
   console.error('桌面版启动失败：'+error.message);

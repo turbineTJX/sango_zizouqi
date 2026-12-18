@@ -1,3 +1,4 @@
+import {battleWounded as battleCasualties} from '../combat-rules.mjs';
 import {customSideEntries,swapCustomBattle} from '../custom-battle.mjs';
 import assert from 'node:assert/strict';
 import {historicalBattleDraft,HISTORICAL_BATTLES} from '../historical-battle-library.mjs';
@@ -140,7 +141,7 @@ export function humanOrder(b,plan){
  if(plan.policy==='fixed'){const key=chooseEnemyCommand(b,battleStratagems(b),STRATAGEMS,0);return key?{key,point:chooseStratagemPoint(b,STRATAGEMS[key],0)}:null;}
  const own=b.sides[0].units.filter(u=>u.status==='active'&&u.hp>0),foes=b.sides[1].units.filter(u=>u.status==='active'&&u.hp>0&&isTargetable(b,u));
  const contact=own.some(u=>foes.some(e=>hexDistance(u,e)<=3)),near=own.some(u=>foes.some(e=>hexDistance(u,e)<=5));
- const hurt=own.filter(u=>u.hp<u.initial*.8&&Math.floor((u.battleDamage-(u.battleDeserted||0))*.35)>u.healed);
+ const hurt=own.filter(u=>u.hp<u.initial*.8&&battleCasualties(u)>0);
  const afflicted=own.filter(u=>needsRemedy(b,u,'calm')),cores=(plan.starters||[]).slice(0,2);
  const checks={cleanse:()=>afflicted.length>=2||afflicted.some(u=>cores.includes(u.id)),
   magicImmunity:()=>near&&(foes.some(u=>u.intent>=30)||own.some(u=>statusOn(b,u,'burn'))),

@@ -16,19 +16,22 @@ function scene(id='cleave',side=0){
 function resolveCast(b,u){stepBattle(b);while(u.tacticAim&&!b.result)stepBattle(b);}
 test('rear priority respects range, fallback, stasis and melee interception',()=>{
  const {b,u,front,rear}=scene();u.type='crossbow';front.x=6;
- for(const id of ['repeat','bombard','unique-person-186']){
+ for(const id of ['repeat','unique-person-186']){
   assert.equal(tacticTarget(b,u,TACTICS_BOOK[id],4),rear,id);
   rear.statuses.stasis={until:100};assert.equal(tacticTarget(b,u,TACTICS_BOOK[id],4),front);delete rear.statuses.stasis;
   rear.x=12;assert.equal(tacticTarget(b,u,TACTICS_BOOK[id],4),front);rear.x=8;
  }
- front.x=5;rear.x=5;assert.equal(tacticTarget(b,u,TACTICS_BOOK.repeat,4),null);
+ u.equipment.siege='siege';
+ assert.equal(tacticTarget(b,u,TACTICS_BOOK.bombard,4),front); // Area target, no rear-only restriction.
+ front.x=5;assert.equal(tacticTarget(b,u,TACTICS_BOOK.bombard,4),null);
+ u.equipment.siege=null;rear.x=5;assert.equal(tacticTarget(b,u,TACTICS_BOOK.repeat,4),null);
  rear.x=8;u.type='spear';assert.equal(tacticTarget(b,u,TACTICS_BOOK['unique-person-186'],1),front);
 });
 for(const side of [0,1])test('actual fixed halberd cast heals real wounds and grants bounded shield on either side '+side,()=>{
  const {state,b,u}=scene('cleave',side);u.hp-=1000;u.battleDamage=1000;
  const before=u.hp;resolveCast(b,u);
  assert.equal(u.tacticCasts.cleave,1);const damage=b.effects.filter(e=>e.from===u.id&&e.damage>0&&!e.ongoing).reduce((n,e)=>n+e.damage,0);
- assert.ok(damage>0);assert.equal(u.hp-before,Math.min(350,Math.floor(Math.min(u.maxHp*.08,damage*.3))));
+ assert.ok(damage>0);assert.equal(u.hp-before,Math.min(500,Math.floor(Math.min(u.maxHp*.08,damage*.3))));
  assert.equal(shieldAmount(b,u),Math.min(Math.floor(u.maxHp*.08),Math.floor(damage*.25)));
  const copy=validateSave(structuredClone(state));for(let i=0;i<8;i++){stepBattle(b);stepBattle(copy.battle);}assert.deepEqual(b,copy.battle);
 });

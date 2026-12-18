@@ -58,7 +58,7 @@ test('战歌优先补足尚有次数的门槛，耗尽战法者不抢走启动�
  }
 });
 
-test('战歌无待补门槛时仍按最低战意援助，不改变固定战法施放顺序',()=>{
+test('战歌无待补门槛时仍按最低战意援助，不额外发动战法',()=>{
  const x=scene([['周瑜','archer',5000],['小乔','archer'],['孙登','archer']]),[core,support,idle]=x.us;
  exhaust(core);exhaust(idle);core.intent=80;idle.intent=30;support.cooldown=0;stepBattle(x.b);
  assert.equal(idle.intent,34);assert.equal(core.intent,80);assert.equal(Object.values(support.tacticCasts).reduce((n,x)=>n+x,0),0);resume(x);

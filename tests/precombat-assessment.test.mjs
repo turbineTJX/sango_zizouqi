@@ -33,7 +33,7 @@ test('real troop counters and public terrain change the same force assessment',(
  assert.ok(assessCombatForce(bow,{terrain:'hill'}).power>assessCombatForce(bow,{terrain:'land'}).power);
 });
 test('spent real tactic stocks remove their expected contribution without changing learned tactics',()=>{
- const a=force(['person-99','person-433','person-636'],{level:10}),b=structuredClone(a),before=assessCombatForce(a);
+ const a=force(['person-99','person-433','person-636'],{type:'cavalry',level:10}),b=structuredClone(a),before=assessCombatForce(a);
  for(const u of b.units){u.tacticCasts={};for(const t of unitTactics(u))u.tacticCasts[t.id]=t.maxUses;}
  const after=assessCombatForce(b);assert.ok(before.tacticOutput>0);assert.equal(after.tacticOutput,0);assert.ok(after.power<before.power);
  assert.deepEqual(b.units.map(u=>u.tactics),a.units.map(u=>u.tactics));
@@ -54,7 +54,7 @@ test('great halberd direct damage contributes while its major tactic has a use l
  assert.ok(ready.power>spent.power);
 });
 test('rally contributes only when its archer has a living ally',()=>{
- const army=force(['person-2'],{type:'archer'});
+ const army=force(['person-10'],{type:'archer'});
  const archer=army.units[0],rally=unitTactics(archer).find(t=>t.id==='rally');
  assert.ok(rally);
  const solo=assessCombatForce(army);

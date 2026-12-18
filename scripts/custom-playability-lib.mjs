@@ -1,3 +1,4 @@
+import {battleWounded as battleCasualties} from '../combat-rules.mjs';
 import {chooseStratagemPoint} from '../stratagem-area.mjs';
 import {STRATAGEM_DESIGNS as AREA_DESIGNS} from '../data/design/stratagems.mjs';
 import assert from 'node:assert/strict';
@@ -83,7 +84,7 @@ export function setupPlayer(state,plan){
 export function playerOrder(b){
  const allies=b.sides[0].units.filter(u=>u.status==='active'),foes=b.sides[1].units.filter(u=>u.status==='active');
  const engaged=allies.some(u=>foes.some(e=>hexDistance(u,e)<=4));
- const hurt=allies.some(u=>u.battleDamage*.35-u.healed>u.initial*.05);
+ const hurt=allies.some(u=>battleCasualties(u)>u.initial*.05);
  const impaired=allies.some(u=>['stun','confuse','seal','burn','scorch','plague'].some(k=>hasStatus(b,u,k)));
  const priorities=[...(impaired?['cleanse']:[]),...(hurt?['heal']:[]),...(engaged?['invincible','ward','disrupt','zhuge-eight','zhou-redcliffs','firestorm','fortify','swift']:['ambush'])];
  const available=battleStratagems(b);

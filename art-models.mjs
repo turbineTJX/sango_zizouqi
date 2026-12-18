@@ -178,7 +178,7 @@ export class ModelLayer {
    const nativeTroop=!!obj.model?.userData.nativeTroop;
    const scale=Math.min(w/14.5/obj.width,h/6.25/obj.height)*d.size;
    obj.root.scale.setScalar(scale);obj.root.position.set(p.x*w,h-p.y*h+(nativeTroop?0:h/6.25*.12),0);
-   if(u&&d.key.startsWith('builtin:')&&!nativeTroop)obj.tilt.rotation.y=(arrival?arrival.facing<0:u.target?u.target.x<p.x:u.side===1)?Math.PI:0;
+   if(u&&!nativeTroop&&(d.key.startsWith('builtin:')||combatFamily(u)==='siege'))obj.tilt.rotation.y=(arrival?arrival.facing<0:u.target?u.target.x<p.x:u.side===1)?Math.PI:0;
    const curve=this.pack.animations?.move;obj.root.rotation.z=0;
    const status=unitStatusMotion(u?presentation?.statuses?.(u.id)||[]:[],(presentation?.clock??clock*1000)/1000,0,reduced);
    const reaction=u&&presentation?feedbackReaction(hits,u.id,presentation.clock):null;

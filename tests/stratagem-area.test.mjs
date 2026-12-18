@@ -85,7 +85,7 @@ test('healing uses real wounded budget, excludes reserve and outside allies; AI 
  for(const u of [a,z]){u.hp-=1000;u.battleDamage+=1000;}
  assert.equal(commandUnavailableReason(b,'heal'),null);
  assert.deepEqual(chooseStratagemPoint(b,STRATAGEMS.heal,0),{x:2,y:2,rotation:0});
- assert.equal(issueCommand(b,'heal',{x:2,y:2}),null);assert.ok(a.healed>0&&a.healed<=350);assert.equal(z.healed,0);
+ assert.equal(issueCommand(b,'heal',{x:2,y:2}),null);assert.ok(a.healed>0&&a.healed<=500);assert.equal(z.healed,0);
 });
 test('enemy uses identical selected geometry',()=>{
  const b=scene().battle;b.sides[1].commanders=structuredClone(b.sides[0].commanders);b.sides[1].units=structuredClone(b.sides[0].units).map(u=>({...u,side:1}));

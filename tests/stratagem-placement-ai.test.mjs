@@ -32,7 +32,7 @@ test('heal highlights only real wounded and confirmation is disabled without use
  let preview=areaPreview(b,s,{point:{x:2,y:2}});assert.deepEqual(preview.targetIds,[]);assert.match(preview.controls,/data-area-action="confirm" disabled/);
  const u=b.sides[0].units[0];u.hp=700;u.battleDamage=300;
  preview=areaPreview(b,s,{point:{x:2,y:2}});assert.deepEqual(preview.targetIds,['own']);assert.doesNotMatch(preview.controls,/data-area-action="confirm" disabled/);
- u.healed=105;assert.equal(chooseStratagemPoint(b,s,0),null);assert.deepEqual(areaPreview(b,s,{point:{x:2,y:2}}).targetIds,[]);
+ u.healed=150;assert.equal(chooseStratagemPoint(b,s,0),null);assert.deepEqual(areaPreview(b,s,{point:{x:2,y:2}}).targetIds,[]);
  u.healed=0;u.statuses.stasis={until:20};assert.equal(chooseEnemyCommand(b,['heal'],STRATAGEMS,0),null);
 });
 test('protected troops are not scored or highlighted for disrupt; both sides share placement',()=>{

@@ -95,6 +95,7 @@ behaviorTests.expedition.push(...cases('strategic-recovery',
  'same current military force can be admitted or held by actual refill resources',
  'equal soldier counts reflect observed officer quality throughout strategic summaries',
  'idle appointments create no fictional work loss while started work keeps its real remaining cost'));
+behaviorTests.deployment.push(...cases('battle-formations','both AI councils choose only arrived armies, retry preserves the opening and later armies choose separately'));
 behaviorTests.deployment.push(...cases('ai-bond-blind',
  'AI starter rankings and deployment do not use bond levels or formation marks on side 0',
  'AI starter rankings and deployment do not use bond levels or formation marks on side 1',

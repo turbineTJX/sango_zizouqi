@@ -10,6 +10,7 @@ import {allLearnedTacticIds} from '../tactic-learning.mjs';
 import {BUILDING_DESIGNS} from '../data/design/buildings.mjs';
 import {buildingCombatState} from '../building-rules.mjs';
 import {hexNeighbors,insideHexGrid} from '../hex-grid.mjs';
+import {carriedWeaponTactic} from '../troop-equipment.mjs';
 import {equipmentEntry} from './helpers/current-battle.mjs';
 
 function fixture(side,type='archer',enemyType='archer',enemyTroops=3000){
@@ -111,7 +112,7 @@ for(const side of [0,1]){
  });
  test(`侧${side}：伤兵已全部救治时，救护营不因剩余战损获得优先级`,()=>{
   const {state,b,u,foe,building}=fixture(side);const camp=building('aidCamp','camp',4,3);
-  Object.assign(foe,{hp:2350,battleDamage:1000,healed:350});step(b);
+  Object.assign(foe,{hp:2500,battleDamage:1000,healed:500});step(b);
   assert.ok(hit(b,u,foe));assert.equal(camp.hp,1000);validateSave(state);
  });
  test(`侧${side}：救治实际预算为零时，救护营没有当前威胁`,()=>{
@@ -119,11 +120,13 @@ for(const side of [0,1]){
   Object.assign(foe,{hp:900,battleDamage:100});setStatus(b,foe,'plague',100,{sourceId:foe.id,sourceName:foe.name,amount:0,potency:1.6});step(b);
   assert.ok(hit(b,u,foe));assert.equal(camp.hp,1000);validateSave(state);
  });
- for(const type of ['ram','tower'])test(`侧${side}：无城门的驻点战可以实际展开${type}拆塔`,()=>{
+ for(const type of ['ram','tower'])test(`侧${side}：无城门的驻点战可以施放${type}拆塔，普攻兵种不变`,()=>{
   const {state,b,u,foe,place,building}=fixture(side,type);place(foe,8,6);const tower=building('arrowTower','tower',type==='ram'?4:6,3);
-  assert.ok(!b.siege);step(b);assert.equal(u.formType,type);
+  assert.ok(!b.siege);u.intent=30;u.skillReady[carriedWeaponTactic(u)]=0;step(b);
+  assert.ok(b.effects.some(e=>e.from===u.id&&e.to===tower.id&&e.troop===type&&e.skill&&e.damage>0));
+  assert.equal(u.formType,null);
   const resumed=validateSave(structuredClone(state));let damaged=false;
   for(let i=0;i<12&&!b.result&&!damaged;i++){step(b);step(resumed.battle);damaged=tower.hp<1000;assert.deepEqual(b,resumed.battle);}
-  assert.ok(damaged);assert.equal(u.formType,type);validateSave(state);
+  assert.ok(damaged);assert.equal(u.formType,null);validateSave(state);
  });
 }

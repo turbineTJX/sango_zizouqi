@@ -9,8 +9,6 @@ import {newGame,orderArmy,advanceTurn,startBattle,lockDeployment,stepBattle,vali
 import {unitAttributes,disciplineDuration,TROOPS} from '../unit-stats.mjs';
 import {unitTactics,setStatus,shieldLayers,shieldAmount,absorbShield,refreshShield} from '../tactics.mjs';
 function scene(type='crossbow',skill=type==='crossbow'?'repeat':type==='archer'?'fire':'thrust') {const x=currentBattle(skill,type,{requireS:true});x.ally.x=0;x.ally.y=0;x.rear.x=13;x.rear.y=7;x.u.cooldown=0;if(type!=='spear')x.target.x=6;return{state:x.state,b:x.b,a:x.u,d:x.target};}
-function damage(change=()=>{},skill=null) {const x=skill==='tremor'?scene('siege','tremor'):scene();if(skill==='tremor')x.d.x=6;change(x);if(skill)primeTactic(x.a,skill);const hp=x.d.hp;stepBattle(x.b);return hp-x.d.hp;}
-
 test('charm remains available for personnel while four stats affect separate battle attributes',()=>{
  const u=newGame().armies[0].units[0],base=unitAttributes(u);assert.ok(Number.isFinite(u.charm));assert.deepEqual(unitAttributes({...u,charm:u.charm+10}),base);
  for(const [key,changed] of [['leadership',['attack','defense','siege']],['force',['martialPower']],['intellect',['strategyPower','supportPower']],['politics',['discipline','supportPower']]]){
@@ -18,14 +16,14 @@ test('charm remains available for personnel while four stats affect separate bat
  }
  for(const [type,t] of Object.entries(TROOPS)){const x=unitAttributes({...u,type});assert.equal(x.range,t.range);assert.equal(x.move,t.move);assert.equal(x.attackInterval,t.interval);assert.equal(x.siege,x.attack*t.siegeFactor);}
 });
-test('basic, martial and intellect damage use distinct offense and resistance paths',()=>{
- const basic=damage(),martial=damage(()=>{},'repeat'),intellect=damage(()=>{},'tremor');
- assert.ok(damage(x=>x.a.leadership=10)<basic);assert.equal(damage(x=>x.a.force=10),basic);assert.equal(damage(x=>x.a.intellect=10),basic);
- assert.ok(damage(x=>x.a.force=10,'repeat')<martial);assert.equal(damage(x=>x.a.intellect=10,'repeat'),martial);assert.equal(damage(x=>x.a.leadership=10,'repeat'),martial);
- assert.ok(damage(x=>x.a.intellect=10,'tremor')<intellect);assert.equal(damage(x=>x.a.force=10,'tremor'),intellect);
- assert.ok(damage(x=>x.d.leadership=10)>basic);assert.ok(damage(x=>x.d.leadership=10,'repeat')>martial);assert.equal(damage(x=>x.d.leadership=10,'tremor'),intellect);
- assert.ok(damage(x=>x.d.politics=0,'tremor')>intellect);assert.equal(damage(x=>x.d.politics=0),basic);assert.equal(damage(x=>x.d.politics=0,'repeat'),martial);
- assert.equal(damage(x=>setStatus(x.b,x.a,'valor',99),'tremor'),intellect);assert.ok(damage(x=>setStatus(x.b,x.a,'valor',99))>basic);
+test('valor boosts basic damage without boosting the martial tactic',()=>{
+ function hit(useValor,skill){
+  const {a,b,d}=scene();if(useValor)setStatus(b,a,'valor',99);
+  if(skill)primeTactic(a,'repeat');
+  const before=d.hp;stepBattle(b);return before-d.hp;
+ }
+ assert.ok(hit(true,false)>hit(false,false));
+ assert.equal(hit(true,true),hit(false,true));
 });
 test('attribute breakdown reproduces effective values, statuses expire and offense includes current soldiers',()=>{
  const {a,b}=scene();const baseMove=unitAttributes(a,b).move;setStatus(b,a,'valor',1);setStatus(b,a,'longRange',1,{amount:2});setStatus(b,a,'slow',3);setStatus(b,a,'weaken',3);

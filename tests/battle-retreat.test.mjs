@@ -171,12 +171,12 @@ for(const light of [false,true])test(`a withdrawing team takes its share of its 
  const before=a.supply,capacity=a.supplyCapacity;
  advanceCampaignStep(s);assert.ok(departing.retreatDispatched);
  const convoy=s.campaign.idle.find(o=>o.unit.id==='cao');
- // Light case: Cao has 600 active and 190 wounded, Zhang Liao 2400 active and 210 wounded.
- const weight=light?695:1000,total=light?3200:4000,expectedGrain=Math.floor(before*weight/total);
+ // Light case: Cao has 600 active and 250 wounded, Zhang Liao 2400 active and 300 wounded.
+ const weight=light?725:1000,total=light?3275:4000,expectedGrain=Math.floor(before*weight/total);
  assert.equal(convoy.cargo.grain,expectedGrain);assert.equal(a.supply,before-expectedGrain);
- const expectedCapacity=light?195:300;
+ const expectedCapacity=light?198:300;
  assert.equal(convoy.retreatFormation.capacity,expectedCapacity);assert.equal(a.supplyCapacity,capacity-expectedCapacity);
- if(light){assert.equal(a.fullSupplyCapacity,940);assert.equal(a.supplyCapacity,Math.floor(a.fullSupplyCapacity*.75));}
+ if(light){assert.equal(a.fullSupplyCapacity,936);assert.equal(a.supplyCapacity,Math.floor(a.fullSupplyCapacity*.75));}
  const saved=serializeCampaign(s),restored=validateCampaign(JSON.parse(saved));assert.equal(serializeCampaign(restored),saved);
  dispatchWithdrawn(s,r);assert.equal(serializeCampaign(s),saved);
  const city=s.cities.find(c=>c.id===convoy.destination),stock=city.grain;

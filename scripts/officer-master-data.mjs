@@ -1,7 +1,7 @@
 import {OFFICER_CATALOG,OFFICER_BY_ID,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from '../officer-catalog.mjs';
 import {FAMOUS_OFFICERS} from '../famous-officers.mjs';
 import {skillRoute,commonRouteName,PASSIVES,CIVIC_ROUTES} from '../passives.mjs';
-import {TACTICS_BOOK,SPECIAL_TACTICS,recommendedTacticIds,unitTactics} from '../tactics.mjs';
+import {TACTICS_BOOK,SPECIAL_TACTICS,recommendedTacticIds,personalTactic} from '../tactics.mjs';
 import {makeOfficer,unitAttributes,TROOPS,officerStratagems,STRATAGEMS,newGame} from '../engine.mjs';
 import {RULES_VERSION} from '../combat-rules.mjs';
 
@@ -30,8 +30,8 @@ add('threshold','专属战意门槛',15,'战法',x=>x.special?.threshold??null,'
 add('cooldown','专属冷却（步）',16,'战法',x=>x.special?.cooldown??null,'0');
 add('range','专属射程说明',26,'战法',x=>!x.special?'不适用':x.special.range?`${x.special.range} 格`:x.special.effect==='terror'?'最多 3 格路线冲锋 / 相邻':x.special.effect==='protect'?'2 格内贴身受威胁友军':'使用当前兵种射程');
 add('specialEffect','专属战法效果',74,'战法',x=>x.special?.description||'未配置专属战法');
-for(let i=0;i<4;i++)add(`equipped${i}`,`1级已学槽${i+1}`,18,'战法',x=>unitTactics(x.u)[i]?.name||'未学会');
-for(let i=0;i<4;i++)add(`recommended${i}`,`已学默认顺序${i+1}`,18,'战法',x=>TACTICS_BOOK[recommendedTacticIds(x.u)[i]]?.name||'未学会');
+for(let i=0;i<4;i++)add(`equipped${i}`,`1级已学槽${i+1}`,18,'战法',x=>personalTactic(x.u,recommendedTacticIds(x.u)[i])?.name||'未学会');
+for(let i=0;i<4;i++)add(`recommended${i}`,`已掌握战法${i+1}`,18,'战法',x=>TACTICS_BOOK[recommendedTacticIds(x.u)[i]]?.name||'未学会');
 add('stratagem','主将/军师解锁军略',45,'战法',x=>officerStratagems(x.u.id).map(id=>STRATAGEMS[id].name).join('、')||'未配置');
 for(const [key,label] of [['attack','攻击'],['defense','防御'],['martialPower','武技威力'],['strategyPower','谋略威力'],['discipline','军纪'],['move','移速'],['range','射程'],['attackSpeed','每秒普攻次数'],['siege','攻城属性']])add('base-'+key,`1级${label}`,16,'部队',x=>x.stats[key],'0.00');
 for(const [key,label] of [['level','等级'],['merit','功绩'],['loyalty','忠诚'],['troops','兵力'],['wounded','伤兵']])add('initial-'+key,`新建${label}`,13,'部队',x=>x.u[key],'0');

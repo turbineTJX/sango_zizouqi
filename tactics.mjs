@@ -1,13 +1,13 @@
 import {MOVES,UPGRADES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
-import {ASSEMBLY,areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
-import {combatType,combatFamily} from './troop-equipment.mjs';
+import {areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
+import {combatType,combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES,statusOn,needsRemedy,createDecoy,decoyTargets} from './battle-status-rules.mjs';
 import {bondBlocksEffect,bondSwiftEffect} from './bonds.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {defenseLine} from './defense-line.mjs';
 import {describeTacticTempo,tacticUsesLeft,tacticReadyAt,useRecoveryTargets} from './tactic-tempo.mjs';
-import {learnedTacticIds,branchIds} from './tactic-learning.mjs';
+import {learnedTacticIds,learnedWeaponTactic,branchIds} from './tactic-learning.mjs';
 import {officerTemplate} from './officer-catalog.mjs';
 import {attackOrbDescription} from './attack-orbs.mjs';
 import {EXPANDED_ROLES} from './expanded-tactics.mjs';
@@ -15,8 +15,8 @@ import {hexDistance, hexNeighbors, hexBeyond, approachNeighbors} from './hex-gri
 import {tacticShapeTargets,positionedSupportTargets,supportPositionRank} from './tactic-positioning.mjs';
 import {createTacticAim,tacticAimTargets} from './tactic-aim.mjs';
 import {unitAttributes,isRear} from './unit-stats.mjs';
-import {blockedTerrain,canOccupy,gateTarget} from './battlefield.mjs';
-import {COMBAT,FORMATION} from './combat-rules.mjs';
+import {blockedTerrain,canOccupy,gateTarget,terrainAt} from './battlefield.mjs';
+import {COMBAT,FORMATION,battleWounded} from './combat-rules.mjs';
 import {formationUnitView,deploymentBehaviorFor,formationPeer} from './formation-behavior.mjs';
 import {mergeTreasureStatus} from './treasure-statuses.mjs';
 import {tacticPowerProfile,tacticPowerDescription,tacticPowerValue} from './tactic-power.mjs';
@@ -83,7 +83,9 @@ export function personalTactic(u,id){
  return variants.get(key);
 }
 export function unitTactics(unit) {
-  return learnedTacticIds(unit).map(id=>personalTactic(unit,id));
+  const ids=learnedTacticIds(unit),weapon=learnedWeaponTactic(unit);
+  if(weapon&&!ids.includes(weapon))ids.push(weapon);
+  return ids.map(id=>personalTactic(unit,id));
 }
 export function tacticGrid(u){
  const learned=u.tacticLearning?learnedTacticIds(u):branchIds(u.id,combatType(u));
@@ -214,7 +216,7 @@ export function retreatCell(b,u) {
 const idOrder=(a,c)=>a.id.localeCompare(c.id);
 export const exposedTarget=(b,u)=>['confuse','slow','armorBreak'].some(k=>hasStatus(b,u,k));
 const threatened=(b,u)=>living(b,1-u.side).filter(e=>isTargetable(b,e)).some(e=>distance(u,e)<=2);
-export const recoverableWounded=u=>Math.max(0,Math.min(u.maxHp-u.hp,Math.floor(((u.battleDamage??u.initial-u.hp)-(u.battleDeserted||0))*.35)-(u.healed||0)));
+export const recoverableWounded=u=>Math.max(0,Math.min(u.maxHp-u.hp,battleWounded(u)));
 export function supportAnchor(b,u) {
   return supportApproach(b,u)?.target||null;
 }
@@ -396,9 +398,8 @@ function swiftTacticTargets(b,u,targets){
  if(ordered)return [ordered];
  const rear=targets.filter(t=>!t.isDecoy&&isRear(t));return rear.length?rear:targets;
 }
-const siegeShooting=(u,s)=>combatFamily(u)==='siege'&&['snipe','horseShot'].includes(s.id);
 export const tacticAimRange=(b,u,s,range)=>s.geometry.reach??((s.range??range)+(s.effect==='bombard'&&hasStatus(b,u,'emplaced')?1:0));
-export function tacticTarget(b,u,s,range) {
+export function tacticTarget(b,u,s,range,objective=undefined) {
   // Personal shooting-range states affect basic attacks only. Army range and
   // explicit weapon-setup rules retain their existing tactic semantics.
   if(hasStatus(b,u,'longRange')||hasStatus(b,u,'shortRange'))range=unitAttributes({...u,statuses:{...u.statuses,longRange:undefined,shortRange:undefined}},b).range;
@@ -444,7 +445,14 @@ export function tacticTarget(b,u,s,range) {
   if(s.effect==='famous'&&s.mode==='support')return famousTargets(b,u,s)[0]||null;
   if(['screen','rally','relay'].includes(s.effect))return basicSupportTargets(b,u,s)[0]||null;
   if(s.effect==='cleanse')return basicSupportTargets(b,u,s)[0]||null;
-  if(s.effect==='ram'){const gate=gateTarget(b,u);if(gate&&distance(u,gate)<=s.range&&(!tauntTarget(b,u,s.range)))return gate;}
+  const weapon=isWeaponTactic(s.id);
+  if(weapon){
+    if(learnedWeaponTactic(u)!==s.id||terrainAt(b,u.x,u.y)==='water')return null;
+    const structure=objective===undefined?gateTarget(b,u):objective;
+    if(structure&&structure.hp>0&&structure.side!==u.side&&['gate','building'].includes(structure.type)
+      &&distance(u,structure)>=(s.minRange||1)&&distance(u,structure)<=s.range
+      &&!interceptorsAt(b,u,u,true).length&&!tauntTarget(b,u,range))return structure;
+  }
   let enemies=living(b,1-u.side).concat(decoyTargets(b,1-u.side)).filter(e=>isTargetable(b,e)).sort((a,c)=>distance(u,a)-distance(u,c)||a.id.localeCompare(c.id));
   const offensive=['branch','displace','cleave','curse','blight','bombard','ram','plague','tremor','navalRam','broadside','undertow','confuse','harass','ambush','suppress','pierce','strike','thrust','scatter','wildfire','seal','lure','undermine','rush','terror','retreatShot','repeat','fire','taunt'].includes(s.effect)||s.effect==='famous'&&s.mode==='attack';
   const forced=offensive?tauntTarget(b,u,range):null;
@@ -455,11 +463,10 @@ export function tacticTarget(b,u,s,range) {
   }
   const nearest=enemies[0]; if(!nearest)return null;
   const physicalAttack=s.category==='force'&&!['gallop','phalanx','valor','protect','bandage','supply','camp','bulwark','riposte','anchor','emplace'].includes(s.effect)&&!(s.effect==='famous'&&s.mode==='support');
-  const targets=physicalAttack?meleeTargetPool(b,u,enemies):enemies;
+  const targets=weapon&&s.minRange>1?(interceptorsAt(b,u,u,true).length?[]:enemies):physicalAttack?meleeTargetPool(b,u,enemies):enemies;
   range=(s.range ?? range)+(hasStatus(b,u,'emplaced')&&s.category==='force'&&['bombard'].includes(s.effect)?1:0);
   let inRange=targets.filter(e=>distance(u,e)<=range&&distance(u,e)>=(s.minRange||0));
   if(offensive&&!forced)inRange=swiftTacticTargets(b,u,inRange);
-  if(siegeShooting(u,s))inRange=inRange.filter(e=>distance(u,e)>=unitAttributes(u,b).minRange);
   if(s.id==='ram')inRange=inRange.filter(e=>distance(u,e)===1);
   if(MOVES[s.id]&&s.geometry){
     // Anchors must pass targeting restrictions. Other hits depend on the actual
@@ -561,13 +568,13 @@ export function openingTacticTarget(b,u,s,range) {
   if(target&&(flankStrike(u,s,target)||s.holdLine&&holdsMultipleTargets(s,famousTargets(b,u,s,target))))return target;
   return null;
 }
-export function readyTactic(b,u,range,assemblyTarget=null) {
-  if(b.result||b.reinforcementCouncil||u.status!=='active'||u.hp<=0||u.tacticAim||u.movementAim||u.formReadyTick>b.tick)return null;
+export function readyTactic(b,u,range,objective=undefined) {
+  if(b.result||b.reinforcementCouncil||u.status!=='active'||u.hp<=0||u.tacticAim||u.movementAim)return null;
   if(hasStatus(b,u,'stun')||hasStatus(b,u,'confuse')||hasStatus(b,u,'stasis'))return null;
   if(u.withdrawing||u.disengage||b.sides[u.side].retreat)return null;
   if(hasStatus(b,u,'seal') || hasStatus(b,u,'stealth') || (u.tacticRecoveryUntil||0)>b.tick)return null;
   const needs={shieldAmount,intentSupportNeed};
-  let best=assemblyTarget?{skill:ASSEMBLY,target:assemblyTarget,...tacticRating(b,u,ASSEMBLY,assemblyTarget,needs)}:null;
+  let best=null;
   for(const s of unitTactics(u)) {
     if(tacticUsesLeft(u,s)<=0 || u.intent<s.intentCost || tacticReadyAt(u,s)>b.tick)continue;
     const early=u.intent<s.threshold&&u.intent>=(s.holdLine?.threshold??s.intentCost)?openingTacticTarget(b,u,s,range):null;
@@ -577,7 +584,7 @@ export function readyTactic(b,u,range,assemblyTarget=null) {
       best=betterTactic(best,{skill:s,target:approach.target,approach:true,range:s.range,...tacticRating(b,u,s,approach.target,needs)});
       continue;
     }
-    const target=early||tacticTarget(b,u,s,range);
+    const target=early||tacticTarget(b,u,s,range,objective);
     if(hasStatus(b,u,'phase')){const rear=flankingTarget(b,u,living(b,1-u.side).filter(e=>isTargetable(b,e)));if(rear&&(!target||target.side===u.side||!isRear(target)))continue;}
     if(!target)continue;
     const value=s.geometry&&MOVES[s.id]?areaRating(b,u,s,target,tacticAimRange(b,u,s,range)):tacticRating(b,u,s,target,needs);

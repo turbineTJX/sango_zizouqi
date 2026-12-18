@@ -1,3 +1,4 @@
+import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
@@ -55,7 +56,7 @@ test('the postbattle journal retains visible status changes and withholds an und
  const entry=id=>({id,type:'spear',level:1,troops:3000});
  const s=generateBattle({seed:321,limit:2,terrain:'land',ownTeam:[entry('dun')],enemyTeam:[entry('shao')]}),b=s.battle;
  lockDeployment(b);const [own,enemy]=b.sides.map(side=>side.units[0]);
- for(const u of [own,enemy]){u.intent=30;setStatus(b,u,'despair',5);}
+ for(const u of [own,enemy]){u.intent=30;setStatus(b,u,'despair',5,{amount:3});}
  setStatus(b,enemy,'stealth',5);
  while(!b.result)stepBattle(b,{aiSides:[]});settleBattle(s);
  assert.ok(enemy.intent<30);const notices=s.report.logs.filter(l=>l.text.includes('丧志 · 战意'));

@@ -301,7 +301,7 @@ export function strategicCapabilities(s,a,options={}){
  const assessment=assessCombatForce(a,options),field=assessment.power;
  // At most six units attack at once. Use basic gate damage per calendar day;
  // learned bursts and temporary buffs are not guaranteed sustained production.
- const siege=a.units.slice(0,6).reduce((n,u)=>{const p=unitAttributes(u.equipment?.siege?{...u,formType:u.equipment.siege}:u,null,{ignoreBonds:true});return n+p.siege*COMBAT.damageScale*CAMPAIGN_TIME.stepsPerDay/p.attackInterval;},0);
+ const siege=a.units.slice(0,6).reduce((n,u)=>{const p=unitAttributes(u,null,{ignoreBonds:true});return n+p.siege*COMBAT.damageScale*CAMPAIGN_TIME.stepsPerDay/p.attackInterval;},0);
  return {field,siege,assessment,foodPerDay:foodUse(a.units),speed:movementPoints(a)};
 }
 export function strategicTravelDays(s,a,path,from=a.location){

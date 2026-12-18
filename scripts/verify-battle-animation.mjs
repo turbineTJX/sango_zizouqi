@@ -14,7 +14,7 @@ try{
  const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1440,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
-  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0,step:0}));
   localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
  });
  // Omit bonds only for these units in the game and its archive validation worker.
@@ -30,7 +30,8 @@ try{
   window.invalidCutins=[];const update=BattleEffects.prototype.update;BattleEffects.prototype.update=function(...args){window.fx=this;const result=update.apply(this,args);for(const cast of this.cinematics)if(!isMajorCast(cast.events))invalidCutins.push(cast.events[0].label);return result;};
   const updateArt=BattleArt.prototype.update;BattleArt.prototype.update=function(...args){window.sprites=this;window.actualBattle=args[0];return updateArt.apply(this,args);};
  });
- const fixture=withMotionBattle('land',state=>state);
+ // This battle contains both a local critical 破阵 and a major linked cast.
+ const fixture=withMotionBattle('land',state=>state,1);
  await importSaveFixture(page,fixture);
  if(await page.getByRole('dialog',{name:'设置',exact:true}).isVisible())await page.keyboard.press('Escape');
  await page.locator('#battle-board').waitFor();
@@ -43,7 +44,7 @@ try{
   await page.clock.runFor(100);
   const state=await page.evaluate(()=>{
    const cast=fx.cinematics[0],p=cast?(fx.clock-cast.start)/cast.duration:0;
-   return {skills:fx.currentActions().flatMap(a=>a.events.filter(e=>motionFor(e)&&!e.missed).map(e=>e.label)),small:!cast&&fx.items.some(e=>e.skill&&!e.ongoing&&!e.cinematic),smallCritical:!cast&&fx.items.some(e=>e.skill&&e.critical&&!e.cinematic),tick:actualBattle.tick,cast:cast?.events[0].label,critical:cast?.events.some(e=>e.critical),p,normal:!cast&&fx.items.some(e=>e.damage&&!e.skill),art:document.querySelectorAll('.has-unit-art').length};
+   return {skills:fx.currentActions().flatMap(a=>a.events.filter(e=>motionFor(e)&&!e.missed).map(e=>motionFor(e).base)),small:!cast&&fx.items.some(e=>e.skill&&!e.ongoing&&!e.cinematic),smallCritical:!cast&&fx.items.some(e=>e.skill&&e.critical&&!e.cinematic),tick:actualBattle.tick,cast:cast?.events[0].label,critical:cast?.events.some(e=>e.critical),p,normal:!cast&&fx.items.some(e=>e.damage&&!e.skill),art:document.querySelectorAll('.has-unit-art').length};
   });
   for(const label of state.skills)observed.add(label);
   const key=state.cast?'major':state.smallCritical?'critical-local':state.small?'minor':state.normal?'melee':null;

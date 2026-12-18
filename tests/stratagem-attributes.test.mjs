@@ -23,7 +23,7 @@ for(const [key,pair]of Object.entries(pairs))for(const side of [0,1])test(key+' 
  const observed=[];
  for(const caster of pair){
   const state=charged(pair,caster,side),b=state.battle,s=STRATAGEMS[key],recipient=b.sides[side].units.find(u=>u.id==='dun'),foe=b.sides[1-side].units[0];
-  if(s.effect==='heal'){recipient.hp=100;recipient.battleDamage=3900;assert.equal(battleWounded(recipient),1365);}
+  if(s.effect==='heal'){recipient.hp=100;recipient.battleDamage=3900;assert.equal(battleWounded(recipient),1950);}
   if(s.effect==='cleanse')setStatus(b,recipient,'burn',30,{amount:10,sourceId:foe.id});
   const point=s.effect==='stun'||s.effect==='firestorm'?{x:foe.x,y:foe.y}:s.scope.shape==='circle'?{x:recipient.x,y:recipient.y}:chooseStratagemPoint(b,s,side);
   if(point){const preview=areaPreview(b,s,{point,side});assert.ok(preview.controls.includes(stratagemEffectText(selectStratagemSource(b.sides[side].commanders,key))));}
@@ -57,7 +57,7 @@ test('all primary effects respond to caster attributes; 20 points double the mai
  }
 });
 test('ordinary wounds distinguish actual healers, respect plague and use the remaining wounded on repeat casts',()=>{
- const expectedByHolder={'person-443':[164,82],'person-668':[350,175]};
+ const expectedByHolder={'person-443':[234,117],'person-668':[500,250]};
  for(const [holder,[normal,reduced]] of Object.entries(expectedByHolder)){
   const {battle:b}=charged(pairs.heal,holder),u=b.sides[0].units.find(v=>v.id==='dun');
   const point={x:u.x,y:u.y};
@@ -67,14 +67,14 @@ test('ordinary wounds distinguish actual healers, respect plague and use the rem
   assert.equal(issueCommand(withPlague,'heal',point),null);
   assert.equal(infected.healed,reduced);
   assert.equal(issueCommand(b,'heal',point),null);
-  assert.equal(u.healed,normal);assert.equal(battleWounded(u),350-normal);
+  assert.equal(u.healed,normal);assert.equal(battleWounded(u),500-normal);
   b.tick=b.commandReady.heal;b.commandProgress=COMMAND_RESOURCE.capacity;
-  if(normal===350){
+  if(normal===500){
    assert.equal(chooseStratagemPoint(b,STRATAGEMS.heal,0),null);
    assert.ok(issueCommand(b,'heal',point));assert.equal(b.commandProgress,COMMAND_RESOURCE.capacity);
   }else{
    assert.equal(issueCommand(b,'heal',point),null);
-   assert.equal(u.healed,normal+87);assert.equal(battleWounded(u),99);
+   assert.equal(u.healed,normal+125);assert.equal(battleWounded(u),141);
   }
  }
 });

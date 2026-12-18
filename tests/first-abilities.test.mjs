@@ -74,9 +74,9 @@ test('the reference shows the six spear actions first, with no repeated bond row
  const rows=k=>abilityOverview(k).groups.flatMap(g=>g.rows);
  const field=abilityOverview('tactic').groups[0];
  assert.deepEqual(field.rows.map(r=>r[0]),['列阵','突刺','震喝','整队','进军','识破']);
- assert.equal(rows('tactic').length,TACTIC_IDS.length+1);
- assert.equal(rows('tactic').at(-1)[0],'组装');
- assert.equal(abilityReference('tactic','assembleSiege').groups[0].name,'组装');
+ assert.equal(rows('tactic').length,29);
+
+
  assert.equal(rows('trait').length,TRAIT_IDS.length);
  assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,5);
  for(const [kind,id] of [['tactic','ward'],['tactic','unique-cao'],['bond','bondPower'],['trait','marketYield'],['stratagem','storm']])assert.equal(abilityReference(kind,id),null);

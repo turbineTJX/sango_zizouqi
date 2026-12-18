@@ -1,7 +1,7 @@
 import {integerText} from './number-rules.mjs';
-import {battleFieldValue,battleUnitSummary,battleTacticConditions,assemblyState} from './battle-info.mjs';
-import {ASSEMBLY} from './battle-tactic-ai.mjs';
-import {TROOPS} from './unit-stats.mjs';
+import {battleFieldValue,battleUnitSummary,battleTacticConditions} from './battle-info.mjs';
+
+import {isWeaponTactic} from './troop-equipment.mjs';
 import {battleHealth,battleHealthText,battleHealthStyle} from './battle-health-view.mjs';
 import {COMBAT} from './combat-rules.mjs';
 import {unitTactics,shieldAmount} from './tactics.mjs';
@@ -18,11 +18,8 @@ export function battleInspectionBriefMarkup(b,u){
 }
 export function battleInspectionTacticsMarkup(b,u){
  if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '';
- const buttons=unitTactics(u).map(s=>`<button class="button secondary battle-brief-tactic${s.special?' special':''}" data-action="tactic-detail" data-inspect="${esc(u.id)}" data-skill="${esc(s.id)}" title="${esc(battleTacticConditions(b,u,s).join('；')||'查看战法')}"><span>${esc(s.name)}</span><small>${s.passive?'被动':`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`}</small></button>`);
- if(u.equipment?.siege){
-  const state=assemblyState(b,u),equipment=TROOPS[u.equipment.siege].name;
-  buttons.push(`<button class="button secondary battle-brief-tactic" data-action="ability-reference" data-kind="tactic" data-id="${ASSEMBLY.id}" data-effect="${esc(equipment+' · '+state)}"><span>${ASSEMBLY.name}</span><small>${esc(state)}</small></button>`);
- }
+ const buttons=unitTactics(u).map(s=>`<button class="button secondary battle-brief-tactic${s.special?' special':''}" data-action="tactic-detail" data-inspect="${esc(u.id)}" data-skill="${esc(s.id)}" title="${esc(battleTacticConditions(b,u,s).join('；')||'查看战法')}"><span>${isWeaponTactic(s.id)?'兵器 · ':''}${esc(s.name)}</span><small>${s.passive?'被动':`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`}</small></button>`);
+
  return `<div class="battle-brief-tactics" aria-label="战法">${buttons.join('')||'<span class="muted">未携带战法</span>'}</div>`;
 }
 export function battleInspectionContextMarkup(b,u){

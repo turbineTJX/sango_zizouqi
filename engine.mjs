@@ -10,7 +10,7 @@ import {equippedTreasureIds,treasureSlot,treasureInSlot,setTreasureEquipment} fr
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {validateBattleAppointments,commandProvidersAt,planBattleAppointmentsAI,planArrivalAppointmentsAI,appointBattleRoles} from './battle-appointments.mjs';
 import {preparePostbattleAppointments,validatePendingAppointments,pendingArmyAppointments} from './postbattle-appointments.mjs';
-import {combatType,combatFamily,emptyEquipment,allowedFormTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
+import {combatType,combatFamily,carriedWeaponTactic,emptyEquipment,allowedFormTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
 import {installTreasureCatalog,validateTreasureSnapshots} from './treasure-catalog.mjs';
 import {validTreasureId,treasureDesign} from './data/design/treasures.mjs';
 import {triggerTreasureAid,recordTreasureDamage,validTreasureBattle} from './treasure-battle.mjs';
@@ -71,6 +71,8 @@ import { blockedTerrain, gateTarget, canOccupy, canTraverseTerrain, BATTLE_TERRA
 import {tacticTerrainEffect,fireTerrainFactor} from './terrain-rules.mjs';
 import {planEnemyArmy,chooseEnemyCommand,rankEnemyReserves} from './battle-ai.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,strongInterceptor} from './engagement.mjs';
+import {battleWounded,woundedTotal} from './combat-rules.mjs';
+import {formationTargetPreference,validFormations} from './battle-formations.mjs';
 import {lockFormation,establishFormation,deployedAtGate,formationPeer,validDeploymentBehavior} from './formation-behavior.mjs';
 import {planBattleRoute,gateApproach,formationGuardOrder,formationRearRoute,routeMovementCost} from './battle-path-planning.mjs';
 import { SCENARIOS } from './scenario-catalog.mjs';
@@ -118,7 +120,7 @@ export function applyDecoyProtection(b,u,s,source={}){
   setStatus(b,u,'stasis',s.stasisDays,source);setStatus(b,u,'stasisLock',s.stasisLockDays,source);return true;
 }
 export function attackRange(b,u) {return unitAttributes(u,b).range;}
-export function battleWounded(u) {return Math.max(0,Math.floor(((u.battleDamage??u.initial-u.hp)-(u.battleDeserted||0))*.35)-(u.healed||0));}
+export {battleWounded};
 function takeCasualties(b,u,damage,source=null) {
   u.battleDamage ??= u.initial-u.hp;u.healed ??=0;
   damage=Math.min(u.hp,Math.max(0,Math.round(damage)));u.hp-=damage;u.battleDamage+=damage;recordTreasureDamage(b,source,u,damage);beginUnitRetreat(b,u);if(damage>0&&u.hp<=0){
@@ -311,14 +313,14 @@ function garrisonUnits(city) {
   return Array.from({ length: count }, (_, i) => ({ id: `g-${city.id}-${i}`, name: `${city.name}${['守将', '校尉', '都尉', '偏将', '参军', '牙将'][i]}`, courtesy: '守军', leadership: 72, force: 70, intellect: 65, politics:65, skill: '据险固守', trait: '守土有责', equipment:emptyEquipment(),type: types[i], formation: types[i] === 'archer' ? 'back' : 'front', troops: Math.floor(city.garrison / count) + (i === 0 ? city.garrison % count : 0), wounded: 0, first: true }));
 }
 export function combatUnit(u, armyId, side, morale) {
-  return { ...structuredClone(u), ...(generatedOfficer(u)||officerProfile(u.id)), level:u.level??1,merit:u.merit??0,skillRouteType:u.skillRouteType||u.type,formType:null,formReadyTick:0,passiveState:initialPassiveState(),traitState:{},bondState:{},participated:false,contribution:emptyContribution(),attackCarry:0,armyId, side, reserveEntry:null,retreatAt:u.retreatAt??null,withdrawing:false,disengage:null,hp: u.troops, maxHp: u.troops, initial: u.troops, battleDamage:0, healed:0, moveProgress:0, status: 'reserve', x: -1, y: -1, morale, cooldown: 0, intent:0, intentRoutApplied:false, tacticRecoveryUntil:0, skillReady:{}, tacticCasts:{}, tacticRestored:{}, tacticCommandRestored:{}, tacticUseBonus:{}, statuses:{}, skillCasts: 0, action: '候命', effect: null };
+  return { ...structuredClone(u), ...(generatedOfficer(u)||officerProfile(u.id)), level:u.level??1,merit:u.merit??0,skillRouteType:u.skillRouteType||u.type,formType:null,passiveState:initialPassiveState(),traitState:{},bondState:{},participated:false,contribution:emptyContribution(),attackCarry:0,armyId, side, reserveEntry:null,retreatAt:u.retreatAt??null,withdrawing:false,disengage:null,hp: u.troops, maxHp: u.troops, initial: u.troops, battleDamage:0, healed:0, moveProgress:0, status: 'reserve', x: -1, y: -1, morale, cooldown: 0, intent:0, intentRoutApplied:false, tacticRecoveryUntil:0, skillReady:{}, tacticCasts:{}, tacticRestored:{}, tacticCommandRestored:{}, tacticUseBonus:{}, statuses:{}, skillCasts: 0, action: '候命', effect: null };
 }
 export function configureUnitTactics(state,unitId,ids) {
   if(state.battle&&!isDeploying(state.battle))return '开战后战法锁定，暂停也不能更换';
   const source=state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units).find(u=>u.id===unitId);
   const live=state.battle?.sides[0].units.find(u=>u.id===unitId);
   if(!source&&!live)return '找不到己方部队';
-  if(!validLoadout(live||source,ids))return '战法与顺序由武将和出战形态决定';
+  if(!validLoadout(live||source,ids))return '掌握的战法由武将和出战形态决定';
   if(source)configureTactics(source,ids);
   if(live) {configureTactics(live,ids);live.skillReady={};live.tacticCasts={};live.tacticRestored={};live.tacticCommandRestored={};live.tacticUseBonus={};}
   return null;
@@ -331,7 +333,7 @@ export function startBattle(state,{deferEnemyDeployment=false}={}) {
   const attacking = [attacker, ...supporters];
   const friendlyAttack = attacker.faction === playerFaction(state);
   const own = friendlyAttack ? attacking : defenders, enemy = friendlyAttack ? defenders : attacking;
-  const makeSide = (armies, index, faction) => ({ faction, commanders:armies.flatMap(armyCommanders),organizationCommanders:armies.flatMap(armyCommanders),appointmentEvents:[],stratagemEffects:{},stratagemUses:{},stratagemEvents:[], tactic: armies[0]?.tactic || 'defensive', retreat: false, focus: null, focusUntil: 0, inspireUntil: 0, blockadeUntil:0, units: armies.flatMap(a => {
+  const makeSide = (armies, index, faction) => ({ faction, commanders:armies.flatMap(armyCommanders),organizationCommanders:armies.flatMap(armyCommanders),appointmentEvents:[],formations:{},stratagemEffects:{},stratagemUses:{},stratagemEvents:[], tactic: armies[0]?.tactic || 'defensive', retreat: false, focus: null, focusUntil: 0, inspireUntil: 0, blockadeUntil:0, units: armies.flatMap(a => {
     const leader = a.units.find(u => u.id === a.leader && u.troops > 0), advisor = a.units.find(u => u.id === a.advisor && u.troops > 0);
     return [...a.units].sort((a, b) => Number(b.first) - Number(a.first)).filter(u => u.troops > 0).map(u => ({ ...combatUnit(u, a.id, index, a.morale), commandBonus: (leader?.leadership || 0) / 1000,  advisorBonus: (advisor?.intellect || 0) / 1000 }));
   }) });
@@ -351,8 +353,8 @@ export function startBattle(state,{deferEnemyDeployment=false}={}) {
 export const activeUnits = (b, side) => b.sides[side].units.filter(u => u.status === 'active' && u.hp > 0);
 export {deployBattleUnit as deployUnit} from './battle-deployment.mjs';
 import {deployBattleUnit} from './battle-deployment.mjs';
-import {syncCombatForm,maintainCombatForm,canAssemble} from './battle-combat-form.mjs';
-import {ASSEMBLY} from './battle-tactic-ai.mjs';
+import {syncCombatForm} from './battle-combat-form.mjs';
+
 import {tacticAimRange} from './tactics.mjs';
 export {syncCombatForm};
 export function reserveDeploymentUnit(b,id,toId=null,side=0) {
@@ -490,10 +492,11 @@ export function planBattleCouncilsAI(b,aiSides=[1]){
  // that preview on a detached board before either AI proposes its deployment:
  // positions also determine water/land combat forms and reserve rankings.
  const initial=structuredClone(b);
+ for(const army of initial.sides)army.formations={};
  for(const army of initial.sides)for(const u of army.units){
   if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
   u.formation=['spear','halberd'].includes(u.type)?'front':u.type==='cavalry'?'left':'back';
-  u.formType=null;u.formReadyTick=initial.tick;
+  u.formType=null;
   u.reserveEntry=null;
  }
  for(const side of [0,1])fillSlots(initial,side,{ai:false});
@@ -508,6 +511,7 @@ export function planBattleCouncilsAI(b,aiSides=[1]){
   for(const u of b.sides[side].units)if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
  }
  for(const {side,army} of proposals){
+  b.sides[side].formations=army.formations;
   for(const proposed of army.units){
    const u=b.sides[side].units.find(u=>u.id===proposed.id);u.formation=proposed.formation;u.reserveEntry=structuredClone(proposed.reserveEntry);
    if(!validLoadout(u,u.tactics))configureTactics(u,proposed.tactics);
@@ -692,19 +696,18 @@ function siegeApproach(b,u,target){
   return route?.length&&stats.move<=0?null:route;
 }
 function siegeOrder(b,u){
-  if(!u.equipment?.siege)return {};
+  if(!u.equipment?.siege||u.formType)return {};
   const initial=pickTarget(b,u);
   const approach=b.siege?siegeApproach(b,u,initial):null;
   const target=approach?b.siege.gate:initial;
-  // A route with no steps means we are already on an assembly hex.
-  if(approach?.length||!canAssemble(b,u,target))return {approach,target};
+  // The weapon may reach the current objective before the ordinary attack can.
   const side=b.sides[u.side];
-  if(formationPeer(b,u,'guard')||interceptorsAt(b,u,u,true).length||tauntTarget(b,u,attackRange(b,u))
-    ||side.focusUntil>b.tick&&side.focus!==target.id)return {approach,target};
-  return {approach,target,assemblyTarget:target};
+  const objective=['gate','building'].includes(target?.type)&&!formationPeer(b,u,'guard')
+    &&(!(side.focusUntil>b.tick)||side.focus===target.id)?target:null;
+  return {approach,objective};
 }
 export function battleReadyTactic(b,u,order=siegeOrder(b,u)){
-  return readyTactic(b,u,attackRange(b,u),order.assemblyTarget);
+  return readyTactic(b,u,attackRange(b,u),order.objective??null);
 }
 function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
   const side = b.sides[unit.side];
@@ -770,7 +773,7 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
   else if(current)candidates=[current];
   // Only uncommitted units use siege roles. Gate durability and the clock
   // decide the outcome, never whether an ongoing engagement is abandoned.
-  else if(gate&&nearby.includes(gate)&&combatFamily(unit)==='siege'&&deployedAtGate(b,unit))candidates=[gate];
+  else if(gate&&nearby.includes(gate)&&unit.equipment?.siege&&deployedAtGate(b,unit))candidates=[gate];
   else if(threats?.length)candidates=threats;
   else if(!focused&&finishers.length)candidates=finishers;
   else if(shared)candidates=[shared];
@@ -799,6 +802,7 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
     if(reachable.length)candidates=reachable;
   }
   if(!forced&&!ordered&&!candidates.some(inReach)){const previous=candidates.find(t=>t.id===unit.passiveState?.targetId),best=Math.min(...candidates.map(t=>pathTo(t).cost));if(previous&&pathTo(previous).route!==null&&pathTo(previous).cost<=best+FORMATION.retargetMargin)return previous;}
+  const duty=!forced&&!ordered&&!current&&formationTargetPreference(b,unit,candidates.filter(t=>t.type!=='building'&&t.type!=='gate'&&!t.isDecoy));
   return candidates.sort((a, c) => {
     const score = target => {
       const d=distance(unit,target);
@@ -814,6 +818,7 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
       }
       if(structureBattle&&unit.passiveState?.targetId===target.id&&(target.type!=='building'||buildingValue(target)>0))s-=TARGETING.continuity;
       if(target===gate)s += unit.equipment?.siege&&deployedAtGate(b,unit)?-24:24;
+      if(duty&&target!==gate&&target.type!=='building'&&!target.isDecoy)s-=duty(target);
       if (counters(combatType(unit),combatType(target))) s -= 5;
       if (side.focus === target.id && side.focusUntil > b.tick) s -= 22;
       if (combatFamily(unit) === 'cavalry' && isRear(target)) s -= 5;
@@ -830,8 +835,8 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
 function findMoveRoute(b,unit,target,retreat=false,supportRange=null,ignoredBuildings=null,returning=false){
  return planBattleRoute(b,unit,target,{retreat,supportRange,ignoredBuildings,returning,range:attackRange(b,unit)});
 }
-function moved(b,u,from,target=null){
- maintainCombatForm(b,u,target);
+function moved(b,u,from){
+ syncCombatForm(b,u);
  recordMovement(b,u,from);
 }
 function moveUnit(b, unit, target, retreat = false, supportRange = null, returning = false) {
@@ -863,7 +868,7 @@ function advanceRoute(b,u,route,label,target=null){
   if(u.movementAim)interruptMovement(b,u);
   return false;
  }
- const from={x:u.x,y:u.y};u.x=next.x;u.y=next.y;moved(b,u,from,target);u.disengage=null;u.action=label;
+ const from={x:u.x,y:u.y};u.x=next.x;u.y=next.y;moved(b,u,from);u.disengage=null;u.action=label;
  if(label!=='撤离')ambushContact(b,u);return true;
 }
 function ambushContact(b,u){
@@ -883,7 +888,7 @@ function combatEffect(b, attacker, target, skill, damage, phase = 'impact', defi
       if(extra.resolution?.success&&!['seal','taunt'].includes(extra.resolution.effect))recordContribution(attacker,'control',1);
     }
   }
-  b.effects.push({ from: attacker.id, to: target.id, damage, skill, phase, visual: definition?.visual || skillVisual(attacker), troop: combatType(attacker), side: attacker.side, name: attacker.name, label: definition?.name || attacker.skill,...(definition?.upgrade?{baseName:definition.baseName,upgrade:definition.upgrade}:{}), fromX: attacker.x, fromY: attacker.y, x: target.x, y: target.y, ...extra });
+  b.effects.push({ from: attacker.id, to: target.id, damage, skill, phase, visual: definition?.visual || skillVisual(attacker), troop: definition?.id&&definition.id===carriedWeaponTactic(attacker)?attacker.equipment.siege:combatType(attacker), side: attacker.side, name: attacker.name, label: definition?.name || attacker.skill,...(definition?.upgrade?{baseName:definition.baseName,upgrade:definition.upgrade}:{}), fromX: attacker.x, fromY: attacker.y, x: target.x, y: target.y, ...extra });
 }
 function counters(a,c) { return !!TROOPS[a]&&!!TROOPS[c]&&TROOPS[a].beats===TROOPS[c].family; }
 function settleAttackInterval(b,attacker,interval,earnIntent){
@@ -893,7 +898,9 @@ function settleAttackInterval(b,attacker,interval,earnIntent){
 }
 function damageGate(b, attacker, scale=1, definition=null, target=null) {
   const gate = target||b.siege.gate, own = unitAttributes(attacker,b);
-  const damage = Math.min(gate.hp,Math.max(1,Math.round((definition?tacticPowerValue(own,definition)+own.siege:own.siege)*scale*bondDamage(b,attacker,{...gate,type:'gate'},'force')*(definition?.critical?POWER_RULES.criticalMultiplier:1)*COMBAT.damageScale*(.9+random(b)*.2))));
+  const weapon=definition?.id&&definition.id===carriedWeaponTactic(attacker);
+  const siege=weapon?unitAttributes({...attacker,formType:attacker.equipment.siege},b).siege:own.siege;
+  const damage = Math.min(gate.hp,Math.max(1,Math.round((definition?tacticPowerValue(own,definition)+siege:siege)*scale*bondDamage(b,attacker,{...gate,type:'gate'},'force')*(definition?.critical?POWER_RULES.criticalMultiplier:1)*COMBAT.damageScale*(.9+random(b)*.2))));
   gate.hp -= damage;gate.lastDamagedTick=b.tick;
   attacker.participated = true;
   if(!definition)recordBasicAttack(attacker,gate);
@@ -1108,21 +1115,14 @@ function applyControl(b,u,steps,key='confuse',source={}) {
 }
 function spendTactic(b,u,s){
  u.participated=true;u.skillCasts=(u.skillCasts||0)+1;
- if(s!==ASSEMBLY)u.tacticCasts[s.id]=(u.tacticCasts[s.id]||0)+1;
+ u.tacticCasts[s.id]=(u.tacticCasts[s.id]||0)+1;
+ u.skillReady[s.id]=b.tick+s.cooldown;
  const before=u.intent;u.intent=Math.max(0,u.intent-s.intentCost);u.tacticRecoveryUntil=b.tick+TACTIC_RECOVERY_STEPS;
  return {before,cost:s.intentCost,after:u.intent};
 }
 const isMovementTactic=s=>['rush','terror','navalRam'].includes(s.effect);
 function finishTacticInner(b,u,s,target,impact=null) {
   if(u.withdrawing||u.disengage||b.sides[u.side].retreat||u.status!=='active'||u.hp<=0)return false;
-  if(s===ASSEMBLY){
-    if(!canAssemble(b,u,target))return false;
-    syncCombatForm(b,u,target);
-    const intentPayment=spendTactic(b,u,s);
-    u.action=s.name+TROOPS[u.formType].name;
-    combatEffect(b,u,u,true,0,'impact',s,{text:u.action,intentPayment});
-    return true;
-  }
   breakStealth(b,u,'施放战法');
   if(!impact&&isMovementTactic(s)){
     const path=routeTo(b,u,target,s.effect==='navalRam'?2:3);
@@ -1251,7 +1251,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
         const amount=Math.min(Math.floor(battleWounded(t)*.2),Math.floor(t.initial*.05),t.maxHp-t.hp);
         if(amount>0)healWounded(b,t,amount,false,u,s.name);
       },
-      gate(scale){damageGate(b,u,scale*(1+bonus/100),definitionFor(target));},
+      gate(scale){damageGate(b,u,scale*(1+bonus/100),definitionFor(target),target);},
       push(t,p){
         if(['root','phalanx','resolve'].some(k=>hasStatus(b,t,k))||!attempt(t,'knockback'))return;
         const from={x:t.x,y:t.y};Object.assign(t,p);moved(b,t,from);syncCombatForm(b,t);
@@ -1492,7 +1492,7 @@ function resolveTacticAims(b,sequence){
   u.tacticAim=null;
   const targets=interrupted?[]:tacticAimTargets(b,u,aim,s);
   if(!targets.length){
-   const target=b.sides[1-side].units.find(t=>t.id===aim.targetId);
+   const target=b.sides[1-side].units.find(t=>t.id===aim.targetId)||battleBuildings(b).find(t=>t.id===aim.targetId);
    combatEffect(b,u,target,true,0,'impact',s,{x:aim.point.x,y:aim.point.y,fromX:aim.origin.x,fromY:aim.origin.y,missed:true,text:interrupted?'蓄势中断':'落空',tacticGeometry:{kind:s.geometry.kind,cells:aim.cells}});
   }else{
    finishTactic(b,u,s,targets[0],{aim,targets});
@@ -1679,8 +1679,9 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
     }
     if(unit.tacticAim){unit.action=personalTactic(unit,unit.tacticAim.skillId).name+' · 蓄势';continue;}
     if(unit.movementAim){advanceMovementAim(b,unit);continue;}
+    syncCombatForm(b,unit);
     const order=siegeOrder(b,unit),{approach}=order;
-    if(maintainCombatForm(b,unit,order.target)){unit.action='组装'+TROOPS[unit.formType].name;continue;}
+
     if(ambushContact(b,unit))continue;
     const ready = battleReadyTactic(b,unit,order);
     if (ready) {
@@ -1688,13 +1689,11 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
       if(ready.approach){moveUnit(b,unit,target,false,ready.range);continue;}
       if(!finishTactic(b,unit,s,target))continue;
       if(b.result)return finishBattleStep(b);
-      if(s!==ASSEMBLY)unit.skillReady[s.id]=b.tick+s.cooldown;
       continue;
     }
     const repairBuilding=unitTactics(unit).some(s=>s.effect==='repair')&&repairTarget(b,unit,Infinity);
     if(repairBuilding&&unit.intent>=TACTICS_BOOK.camp.threshold&&(unit.skillReady.camp||0)<=b.tick&&distance(unit,repairBuilding)>2&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=1&&isTargetable(b,e))){moveUnit(b,unit,repairBuilding,false,2);continue;}
-    const breachGate=gateTarget(b,unit);
-    if(breachGate&&deployedAtGate(b,unit)&&combatFamily(unit)==='siege'&&unitTactics(unit).some(s=>s.id==='ram'&&tacticUsesLeft(unit,s)>0)&&unit.intent>=TACTICS_BOOK.ram.threshold&&(unit.skillReady.ram||0)<=b.tick&&!tauntTarget(b,unit,attackRange(b,unit))&&!activeUnits(b,1-side).some(e=>distance(unit,e)<=2&&isTargetable(b,e))&&distance(unit,breachGate)>2){moveUnit(b,unit,breachGate,false,2);continue;}
+
     const guard=!tauntTarget(b,unit,attackRange(b,unit))&&!interceptorsAt(b,unit).length&&formationGuardOrder(b,unit);
     if(guard){
       if(guard.target&&distance(unit,guard.target)<=attackRange(b,unit)&&canStrikeFrom(b,unit,guard.target)){
@@ -1838,7 +1837,9 @@ function validMissedEffect(battle, event) {
   if (!Object.keys(event).every(key => missedEffectFields.has(key))) return false;
   const source = battle.sides[event.side].units.find(u => u.id === event.from);
   if (!source || source.name !== event.name || !allowedFormTypes(source).includes(event.troop)) return false;
-  if (!battle.sides[1-event.side].units.some(u => u.id === event.to)) return false;
+  const unitTarget=battle.sides[1-event.side].units.some(u=>u.id===event.to);
+  const workTarget=event.tacticGeometry&&carriedWeaponTactic(source)==='bombard'&&event.troop===source.equipment.siege&&battleBuildings(battle).some(t=>t.id===event.to&&t.side!==source.side&&t.x===event.x&&t.y===event.y);
+  if(!unitTarget&&!workTarget)return false;
 
   const area = event.tacticGeometry;
   if (area && !area.cells.some(p => p.x === event.x && p.y === event.y)) return false;
@@ -1850,7 +1851,7 @@ function validMissedEffect(battle, event) {
   return Object.entries(source.tacticCasts).some(([id, count]) => {
     const tactic = personalTactic(source,id);
     if (tactic?.upgrade!==event.upgrade||tactic?.baseName!==event.baseName)return false;
-    if (!count || tactic.name !== event.label || tactic.visual !== event.visual) return false;
+    if (!count || workTarget&&id!=='bombard' || tactic.name !== event.label || tactic.visual !== event.visual) return false;
     if (area) return tactic.geometry?.kind === area.kind && ['落空','蓄势中断'].includes(event.text);
     return isMovementTactic(tactic) && ['突进中断','突进落空'].includes(event.text);
   });
@@ -1989,6 +1990,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
       }
       require(side,'参战方无效');
       if(strategic)require(b.strategicRetreat===true&&(side.retreatDestination===null||!!mapNode(value,side.retreatDestination)),'撤离据点无效');
+      require(validFormations(side.formations,side.units,b.tick),'军团阵法无效');
       require(side && faction(side.faction) && tactic(side.tactic) && typeof side.retreat === 'boolean' && number(side.focusUntil) && number(side.inspireUntil) && (side.focus === null || text(side.focus)) && Array.isArray(side.units) && side.units.length <= (strategic||scenario ? Object.keys(OFFICER_BY_ID).length : 30));
       require(isDeploying(b) || validFrontline(b,b.sides.indexOf(side)), '战场超出容量');
 
@@ -2020,13 +2022,13 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
         require(validBondEntry(b,u),'入场羁绊快照无效');
         if(sourceOfficer){require(JSON.stringify(equippedTreasureIds(u))===JSON.stringify(equippedTreasureIds(sourceOfficer)),'战场宝物与编制不一致');require(JSON.stringify(u.equipment)===JSON.stringify(sourceOfficer.equipment),'战场携带装备与编制不一致');require(JSON.stringify(u.bondGrowth)===JSON.stringify(sourceOfficer.bondGrowth),'战场羁绊与武将数据不一致');require(u.level===sourceOfficer.level&&u.merit===sourceOfficer.merit,'战场等级与武将数据不一致');require(JSON.stringify(u.tacticLearning)===JSON.stringify(sourceOfficer.tacticLearning),'战场战法学习与武将数据不一致');}
         require(u.contribution&&Object.keys(emptyContribution()).every(key=>number(u.contribution[key])),'战斗贡献数据无效');
-        require(number(u.battleDamage)&&number(u.healed)&&number(u.battleDeserted||0,u.battleDamage)&&(strategic||!u.battleDeserted)&&u.battleDamage-u.healed===u.initial-u.hp&&u.healed<=Math.floor((u.battleDamage-(u.battleDeserted||0))*.35),'伤兵治疗数据无效');
+        require(number(u.battleDamage)&&number(u.healed)&&number(u.battleDeserted||0,u.battleDamage)&&(strategic||!u.battleDeserted)&&u.battleDamage-u.healed===u.initial-u.hp&&u.healed<=woundedTotal(u),'伤兵治疗数据无效');
         const skills=allLearnedTacticIds(u);
         for(const map of [u.skillReady,u.tacticCasts,u.tacticRestored,u.tacticCommandRestored,u.tacticUseBonus]) {
           require(map && typeof map==='object' && !Array.isArray(map),'战法冷却数据无效');
           for(const [key,n] of Object.entries(map))require(skills.includes(key)&&number(n),'战法冷却数据无效');
         }
-        require(u.formType===null||allowedFormTypes(u).includes(u.formType)&&TROOPS[u.formType]?.category==='equipment','作战形态无效');require(number(u.formReadyTick),'形态准备时间无效');
+        require(u.formType===null||u.formType===u.equipment?.ship&&TROOPS[u.formType]?.equipmentSlot==='ship','作战形态无效');
         for(const id of skills){const s=TACTICS_BOOK[id];
           const commandRestored=tacticSlotTotal(u,'tacticCommandRestored',s),restored=tacticSlotTotal(u,'tacticRestored',s),bonus=tacticSlotTotal(u,'tacticUseBonus',s),casts=tacticSlotTotal(u,'tacticCasts',s);
           // A two-use slot can become a one-use action on changing form. Only a

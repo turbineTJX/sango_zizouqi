@@ -24,9 +24,11 @@ assert.equal(new Set(labels).size,labels.length,'战法、特性和进阶名不�
 assert(labels.every(name=>!/[+＋]|plus/i.test(name)),'请为进阶战法单独命名');
 export const commands=rows(section('军略与用人'),4).map(([name,base,bonus,names])=>({name,base,bonus,changes:names.split('、')}));
 export const forms=rows(section('兵种固定表'),7).flatMap(([types,...names])=>{
-  assert.equal(new Set(names).size,6,types);
+  const weapon=['冲车、重型冲车','投石车','井栏'].includes(types);
+  if(weapon){assert(names.slice(1).every(n=>n==='—'));names=names.slice(0,1);}
+  assert.equal(new Set(names).size,weapon?1:6,types);
   names.forEach((name,i)=>assert.equal(skills.find(s=>s.skill===name)?.slot,slots[i],types+' '+name));
-  return types.split('、').map(name=>({name,names,branch:types.split('、')[0]}));
+  return types.split('、').map(name=>({name,names,weapon,branch:types.split('、')[0]}));
 });
 for(const [list,key,n] of [[skills,'skill',29],[skills,'trait',29],[forms,'name',20],[commands,'name',10]]){
   assert.equal(list.length,n);
@@ -61,7 +63,12 @@ export function treeFor(id) {
   assert(Array.isArray(entry),'缺少个人战法树 '+id);
   const [name,style,note,orders]=entry;
   assert.equal(orders.length,branchOrder.length,name);
-  const tree=Object.fromEntries(branchOrder.map((key,i)=>[key,orders[i].split(' ')]));
+  const tree=Object.fromEntries(branchOrder.map((key,i)=>{
+    const form=forms.find(f=>f.name===key);
+    const learned=orders[i].split(' ');
+    if(form.weapon)assert.equal(learned[0],form.names[0],name);
+    return [key,form.weapon?[learned[0]]:learned];
+  }));
   const advice=note||sharedAdvice[style];
   assert(style&&advice,name+' 缺少定位');
   return {id,name,style,advice,tree};

@@ -158,8 +158,8 @@ test('current saves resume both the active window and cooldown deterministically
  const resumed=structuredClone(saved);validateSave(resumed);
  for(let i=0;i<14;i++){stepBattle(x.b);stepBattle(resumed.battle);assert.deepEqual(x.b,resumed.battle);}
  for(const change of [s=>s.until++,s=>s.bondSwiftTier=0,s=>s.bondSwiftTier=4,s=>s.sourceId=x.front.id,s=>s.castTick++,s=>s.sourceSkillName='神速']){
-  const bad=structuredClone(saved);change(bad.battle.sides[0].units[0].statuses.rapidAdvance);assert.throws(()=>validateSave(bad),/疾驰突进/);
+  const bad=structuredClone(saved);change(bad.battle.sides[0].units[0].statuses.rapidAdvance);assert.throws(()=>validateSave(bad),/突进/);
  }
- const cooldown=structuredClone(saved);cooldown.battle.sides[0].units[0].bondState.swiftReady++;assert.throws(()=>validateSave(cooldown),/疾驰突进/);
+ const cooldown=structuredClone(saved);cooldown.battle.sides[0].units[0].bondState.swiftReady++;assert.throws(()=>validateSave(cooldown),/突进/);
  const version=structuredClone(saved);version.rulesVersion--;assert.throws(()=>validateSave(version),/当前规则版本/);
 });

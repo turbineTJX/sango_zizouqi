@@ -9,6 +9,7 @@ import {learnedTacticIds} from './tactic-learning.mjs';
 import {canOccupy,unitTerrain} from './battlefield.mjs';
 import {deployBattleUnit} from './battle-deployment.mjs';
 import {inGateLane} from './formation-behavior.mjs';
+import {planFormationsAI} from './battle-formations.mjs';
 import {planReserveEntriesAI} from './reserve-entry.mjs';
 import {hexDistance,sideCell} from './hex-grid.mjs';
 import {unitAttributes,isRear} from './unit-stats.mjs';
@@ -129,6 +130,7 @@ export function planEnemyArmy(b,side=1){
   if(placements.length!==active.length)return;
   for(const u of active){u.status='reserve';u.x=-1;u.y=-1;}
   for(const {u,x,y} of placements){const error=deployBattleUnit(b,u.id,x,y,side);if(error)throw Error(error);}
+  planFormationsAI(b,side);
   planReserveEntriesAI(b,side);
 }
 
@@ -141,7 +143,7 @@ export function chooseEnemyCommand(b,available,definitions,side=1){
   const allies=active(own),enemies=active(foe).filter(u=>isTargetable(b,u)),gate=b.siege?.gate;
   const targets=[...enemies,...(gate?.hp>0&&gate.side!==side?[gate]:[])];
   if(b.result||own.retreat||!allies.length||!targets.length)return null;
-  const injured=()=>allies.some(u=>u.hp<u.maxHp&&Math.floor((u.battleDamage-(u.battleDeserted||0))*.35)>u.healed);
+  const injured=()=>allies.some(u=>recoverableWounded(u)>0);
   const reserve=s=>s.units.some(u=>u.status==='reserve'&&u.hp>0&&(u.arrivalTick||0)<=b.tick&&u.arrivalConfirmed!==false);
   const triggers={
     forceReserve:()=>arrivedReserves(b,side).length>0,

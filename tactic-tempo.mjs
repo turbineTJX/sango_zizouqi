@@ -1,4 +1,5 @@
 import {MOVES} from './data/design/battle-branches.mjs';
+import {isWeaponTactic} from './troop-equipment.mjs';
 import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 // Thresholds, learning tiers, cooldowns and stocks come from the design table.
 // This module derives descriptions and resolves independent usage accounting.
@@ -16,6 +17,7 @@ export function describeTacticTempo(skill){
     return s.tempoDescription;
 }
 export function tacticSlot(s,u=null){
+ if(isWeaponTactic(s.id))return 'equipment:siege';
  if(MOVES[s.id])return 'branch:'+MOVES[s.id].slot;
  if(s.special)return 'special:'+s.id;
  if(s.learningTier==='high')return 'high';

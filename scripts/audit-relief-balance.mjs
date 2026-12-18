@@ -13,6 +13,7 @@ const load=name=>import(pathToFileURL(resolve(source,name+'.mjs')));
 const {generateBattle}=await load('battle-generator');
 const {lockDeployment,stepBattle,validateSave,deployUnit,TROOPS,openReinforcementCouncil,confirmReinforcementCouncil}=await load('engine');
 const {RULES_VERSION}=await load('combat-rules');
+const formations=RULES_VERSION>=164?await load('battle-formations'):null;
 const {BATTLE_MAPS}=await load('data/design/battle-maps');
 const {sideCell}=await load('hex-grid');
 const {OFFICER_CATALOG}=await load('officer-catalog');
@@ -79,6 +80,12 @@ function makeDraft({side,seed,mapId,opponent,position,type,allocation,focal,rota
 
 function opening(spec){
  const draft=makeDraft(spec),state=generateBattle(draft),b=state.battle;
+ // Fixed deployment control. Clear the standalone enemy's automatic plan too.
+ if(b.sides[1].formations){
+  const {chooseBattleFormation}=formations;
+  for(const [side,army] of b.sides.entries())for(const id of Object.keys(army.formations))
+   assert.equal(chooseBattleFormation(b,id,'line',side),null);
+ }
  for(const i of [0,1]){
   const team=i?draft.enemyTeam:draft.ownTeam,own=b.sides[i].units;
   const reserve=own.find(u=>u.id===team[6].id);

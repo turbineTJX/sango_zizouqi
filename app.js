@@ -23,7 +23,7 @@ import {treasureImageMarkup} from './treasure-art.mjs';
 import {grantTreasure,storeTreasure} from './treasures.mjs';
 import {buildingEffectText} from './building-rules.mjs';
 import {setCityBudget,updateCityBudgetAlerts} from './city-budget.mjs';
-import {combatType,combatFamily,equipmentNames,troopTypes} from './troop-equipment.mjs';
+import {combatType,combatFamily,equipmentNames,troopTypes,isWeaponTactic} from './troop-equipment.mjs';
 import {siegeFigureMarkup,siegeAppearance} from './unit-appearance.mjs';
 import {highestAptitudeTroop,battleTroopTypes} from './troop-choice.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
@@ -80,6 +80,7 @@ let listDialog;
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
 import {hidden,decoyTargets,detected} from './battle-status-rules.mjs';
 import {battleStratagemSource} from './engine.mjs';
+import {BATTLE_FORMATIONS,formationId,formationCell,cellEffects,unitFormationCell,chooseBattleFormation} from './battle-formations.mjs';
 import {battleCouncilMarkup,battleReserveBenchMarkup,changeBattleCouncil,configureCouncilRetreat,syncCouncilDeployment} from './battle-council.mjs';
 import {createModalScrollMemory} from './modal-scroll.mjs';
 import {pageGuideId} from './page-guides.mjs';
@@ -165,7 +166,7 @@ import { CommandCue } from './command-cue.mjs';
 import {generateBattle} from './battle-generator.mjs';
 import {mountLobbyPage,campaignLobby,modeLobby} from './campaign-lobby.mjs';
 import {defaultCustomBattle,validateCustomBattle,customRoles,customParticipants,customBattleTotals,customTroopBudget,customReserveTroops,swapCustomBattle,customBattleMarkup} from './custom-battle.mjs';
-import {waveSummary,terrainAt,unitTerrain,BATTLE_TERRAINS,TERRAIN_NAMES,TERRAIN_HELP} from './battlefield.mjs';
+import {canOccupy,waveSummary,terrainAt,unitTerrain,BATTLE_TERRAINS,TERRAIN_NAMES,TERRAIN_HELP} from './battlefield.mjs';
 import {armyCommanders,officerStratagems,armyStratagems,battleStratagems,commandUnavailableReason,COMMAND_RESOURCE,battleWounded,attackRange,unitTactics,hasStatus,STRATAGEMS,isDeploying,isBattleCouncil,isReinforcementCouncil,openReinforcementCouncil,confirmReinforcementCouncil,deployUnit,reserveDeploymentUnit,resetDeployment,configureBattleTerrain,lockDeployment,commandIntellect} from './engine.mjs';
 import {SCENARIOS,createScenario,scenarioDraft} from './scenarios.mjs';
 
@@ -543,7 +544,7 @@ function battleUnitMarkup(u, b) {
   const health=battleHealth(u),intent=Math.max(0,Math.min(100,(u.intent||0)/COMBAT.intentCap*100));
   const statuses=inspectionStatuses(b,u),summary=statuses.map(s=>`${s.name} · ${s.time}`).join('；');
   const teachName=state.testScenario?.lessonId==='hefei'&&ui.lessonHintsOpen&&!b.deploymentLocked&&u.side===0&&['person-70','person-610'].includes(u.id);
-  return `${teachName?`<span class="lesson-unit-name">${esc(u.name)}</span>`:''}<span class="unit-hit-target" aria-hidden="true"></span>${siegeFigureMarkup(u)}<span class="unit-type">${TROOPS[combatType(u)].icon}</span>
+  return `${teachName?`<span class="lesson-unit-name">${esc(u.name)}</span>`:''}<span class="unit-hit-target" aria-hidden="true"></span>${siegeFigureMarkup(u,b)}<span class="unit-type">${TROOPS[siegeAppearance(u,b)||combatType(u)].icon}</span>
   <span class="unit-map-caption" style="${battleHealthStyle(health)}" title="${esc(summary)}">
     <span class="map-portrait-row"><span class="map-portrait-ring">${avatar(u,true)}</span><span class="map-troop-type">${TROOPS[combatType(u)].icon}</span></span>
     <b>${esc(u.name)}</b><span class="map-troops">${Math.round(u.hp)}</span>
@@ -634,6 +635,11 @@ function updatePlacementCells(b){
   const grid=$('#deployment-grid');
   if(!grid||grid.hidden)return;
   const selected=ui.deploymentSelection,draft=ui.deploymentDraft;
+  const allies=b.sides[0].units;
+  const selectedUnit=allies.find(u=>u.id===selected&&u.arrivalConfirmed!==false&&(u.arrivalTick??0)<=b.tick);
+  const armyId=selectedUnit?.armyId??(ui.formationBattle===b.id?ui.formationArmy:null)??allies.find(u=>u.status==='active')?.armyId;
+  const plan=formationId(b.sides[0],armyId);
+  const showPlan=!!selectedUnit||ui.councilOpen&&!selected;
   const savedEntry=ui.reserveEntrySelection&&b.sides[0].units.find(u=>u.id===selected)?.reserveEntry;
   const preview=ui.reserveEntrySelection?previewReserveEntry:previewBattlePlacement;
   for(const cell of grid.querySelectorAll('[data-deploy-x]')){
@@ -643,8 +649,18 @@ function updatePlacementCells(b){
     cell.classList.toggle('deploy-preview',!!draft&&draft.kind!=='reserve'&&draft.x===x&&draft.y===y);
     const error=selected&&preview(b,selected,x,y).error;
     cell.classList.toggle('deploy-unavailable',!!error);
-    if(error)cell.setAttribute('title',error);
-    else cell.removeAttribute('title');
+    const slot=formationCell(plan,{x,y}),effects=cellEffects(slot);
+    const description=[BATTLE_FORMATIONS[plan].name,slot.role,...effects].join('，');
+    cell.dataset.terrainLabel??=cell.getAttribute('aria-label');
+    cell.setAttribute('aria-label',cell.dataset.terrainLabel+'，'+description);
+    cell.title=error||description;
+    const empty=!allies.some(u=>u.status==='active'&&u.x===x&&u.y===y);
+    const visible=showPlan&&empty&&canOccupy(b,selectedUnit||{equipment:{ship:'ship'}},x,y);
+    const key=visible?plan:'';
+    if(cell.dataset.plan!==key){
+      cell.dataset.plan=key;
+      cell.innerHTML=visible?`<span aria-hidden="true" class="formation-tile" data-role="${slot.role}"><strong>${slot.role}</strong>${effects.map(text=>'<small class="full-effect">'+text+'</small><small class="compact-effect">'+text.replace('初始战意','战意').replace('防御','防').replace('攻击','攻')+'</small>').join('')}</span>`:'';
+    }
   }
 }
 function deploymentPreviewText(b,unit,draft){
@@ -783,7 +799,7 @@ function updateBattle() {
     $('#deployment-guide').innerHTML = '<button class="button secondary council-close" data-action="show-council" title="收起军议" aria-label="收起军议">'+icon('close')+'</button>'+battleCouncilMarkup(b,{appointments:ui.battleAppointmentDraft||{},armies:state.armies,destinations:state.campaign?retreatDestinations(state,b):[],appointmentsOpen:$('#deployment-guide .council-appointments')?.open,retreatOpen:$('#deployment-guide .retreat-council')?.open,selected:ui.retreatBattleId===b.id?ui.retreatSelected:[]})+(deploying?`<div class="deployment-actions"><label>地形 <select id="battle-terrain" aria-label="战场地形" ${state.testScenario||state.campaign?'disabled':''}>${Object.entries(BATTLE_TERRAINS).map(([id,name])=>`<option value="${id}" ${b.terrain===id?'selected':''} ${id!=='river'&&b.sides.some(s=>s.units.some(u=>u.type==='ship'))?'disabled':''}>${name}</option>`).join('')}</select></label><button class="button secondary toolbar-icon-button" data-action="army" title="军团" aria-label="军团">${icon('flag')}</button><button class="button secondary toolbar-icon-button" data-action="loadout" title="固定战法" aria-label="固定战法">${icon('sword')}</button><button class="button secondary toolbar-icon-button" data-action="reset-deployment" title="重置阵型" aria-label="重置阵型">${icon('reset')}</button></div>`:'');
     if(retreatBatchDraft!==undefined&&$('[data-retreat-batch]'))$('[data-retreat-batch]').value=retreatBatchDraft;
   }
-  if(!council){ui.deploymentSelection=null;ui.deploymentDraft=null;ui.reserveEntrySelection=false;ui.councilOpen=false;}
+  if(!council){ui.formationArmy=null;ui.formationBattle=null;ui.deploymentSelection=null;ui.deploymentDraft=null;ui.reserveEntrySelection=false;ui.councilOpen=false;}
   if(council&&ui.deploymentSelection){
    const chosen=b.sides[0].units.find(u=>u.id===ui.deploymentSelection),p=ui.deploymentDraft?.battleId===b.id?ui.deploymentDraft:null,swapped=p?.swapId&&b.sides[0].units.find(u=>u.id===p.swapId);
    $('#deployment-preview').insertAdjacentHTML('beforeend',`<div class="deployment-preview" role="status"><b>${esc(chosen?.name||'本方部队')}</b><span>${p?p.kind==='entry'?(p.x===null?'自动入场':'入场位置 '+(p.x+1)+'列 '+(p.y+1)+'行'):p.kind==='reserve'?'调整后备顺序 → '+esc(b.sides[0].units.find(u=>u.id===p.toId)?.name||'队末'):`第${p.x+1}列、第${p.y+1}行${swapped?' · 与'+esc(swapped.name)+'交换':''}`:'选择落点或本方部队'}</span><button class="button secondary toolbar-icon-button" data-action="deployment-cancel" title="取消调整" aria-label="取消调整">${icon('close')}</button><button class="button primary toolbar-icon-button" data-action="deployment-confirm" title="确认调整" aria-label="确认调整" ${p?'':'disabled'}>${icon('check')}</button></div>`);
@@ -799,8 +815,9 @@ function updateBattle() {
   for (const u of live) {
     let el = [...$('#battle-units').children].find(e => e.dataset.unit === u.id);
     if (!el) { el = document.createElement('button'); el.dataset.unit = u.id; $('#battle-units').append(el); }
-    el.className = `battle-unit side-${u.side} ${combatType(u)}${siegeAppearance(u)?' equipment-deployed':''}${u.formReadyTick>b.tick?' equipment-deploying':''}${hasStatus(b,u,'decoy')?' has-illusion':''}${deploying && ui.deploymentSelection === u.id ? ' deploy-selected' : ''}`;
-    el.dataset.combatType=combatType(u);
+    const weapon=siegeAppearance(u,b);
+    el.className = `battle-unit side-${u.side} ${weapon||combatType(u)}${weapon?' equipment-deployed':''}${hasStatus(b,u,'decoy')?' has-illusion':''}${deploying && ui.deploymentSelection === u.id ? ' deploy-selected' : ''}`;
+    el.dataset.combatType=weapon||combatType(u);
     el.classList.toggle('stratagem-affected',affected.has(u.id));
     el.classList.toggle('stratagem-muted',!!preview&&!!ui.areaDraft.point&&!affected.has(u.id));
     el.classList.toggle('status-stealth',hasStatus(b,u,'stealth'));
@@ -812,7 +829,7 @@ function updateBattle() {
     el.draggable = deploying && u.side === 0;
     el.style.cssText = hexCellStyle(u.x,u.y);
     patchMarkup(el,battleUnitMarkup(u,b)); el.title = `${u.name} · ${TROOPS[combatType(u)].name} · ${fmt(u.hp)} 人 · 战意 ${u.intent || 0} · ${u.action}`;
-    el.setAttribute('aria-label', `${u.side ? '敌军' : '我军'}${u.name}，${TROOPS[combatType(u)].name}，兵力${u.hp}${visibleStatuses(b,u).map(s=>'，'+s.name+' '+s.time).join('')}，点击查看部队属性`);
+    el.setAttribute('aria-label', `${u.side ? '敌军' : '我军'}${u.name}，${TROOPS[combatType(u)].name}${weapon?'，施用'+TROOPS[weapon].name:''}，兵力${u.hp}${visibleStatuses(b,u).map(s=>'，'+s.name+' '+s.time).join('')}，点击查看部队属性`);
   }
   if(!battleLabels)battleLabels=new BattleLabels($('#battle-board'));
   battleLabels.onHighlight=id=>{if(battleFx){battleFx.focusedUnit=ui.areaDraft?null:id;battleFx.invalidate();}};
@@ -1079,7 +1096,11 @@ function unitStatsModal() {
   }).join('');
   const layers=inBattle?shieldLayers(b,u):[];
   const states=[['原兵种',TROOPS[u.type].name],['兵种适性',aptitudeGrade(troopAptitude(u))],['当前形态',TROOPS[combatType(u)].name],['携带装备',equipmentNames(u)],['宝物',equippedTreasureIds(u).map(id=>treasureImageMarkup(id,u)+' '+esc(treasureDesign(id,u).name)).join('<br>')||'未装备'],['士兵数',fmt(inBattle?u.hp:u.troops)],['带兵上限',fmt(troopCapacity(u))],...(inBattle?[['本场初始兵力',fmt(u.initial)]]:[]),['战意',`${u.intent||0} / ${COMBAT.intentCap}`],['普攻战意',`+${precise(intentIncome(u,b).attack)}`],['受击战意',`+${precise(intentIncome(u,b).hit)}`],...(u.tactics?.includes('camp')?[['修缮物资',`${Math.max(0,3-(u.tacticCasts?.camp||0))} / 3 组`]]:[]),['护盾',fmt(layers.reduce((n,l)=>n+l.amount,0))],['伤兵数',fmt(inBattle?battleWounded(u):u.wounded)]];
-  if(inBattle&&u.status==='active')states.push(['所在格',TERRAIN_NAMES[unitTerrain(b,u)]]);
+  if(inBattle&&u.status==='active'){
+   states.push(['所在格',TERRAIN_NAMES[unitTerrain(b,u)]]);
+   const cell=unitFormationCell(b,u);
+   if(cell)states.push(['军团阵法',BATTLE_FORMATIONS[formationId(b.sides[u.side],u.armyId)].name],[cell.role,cellEffects(cell).join('，')]);
+  }
   const statuses='<p class="muted">尚未交战</p>';
   const deploymentActions=(inBattle&&isDeploying(b)&&u.side===0&&['active','reserve'].includes(u.status)&&u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick&&!detailPanels.hasSource?'<button class="button secondary" data-action="deployment-select" data-inspect="'+u.id+'">调整站位</button>':'')+(inBattle&&isBattleCouncil(b)&&u.side===0&&u.status==='reserve'&&u.hp>0&&u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick&&!detailPanels.hasSource?'<button class="button secondary" data-action="reserve-entry-select" data-inspect="'+u.id+'">入场位置</button>'+(u.reserveEntry?'<button class="button secondary" data-action="reserve-entry-clear" data-inspect="'+u.id+'">自动入场</button>':''):'');
   if(inBattle){
@@ -1112,7 +1133,7 @@ function loadoutModal() {
   return modalShell('部队固定战法','',
     '<div class="loadout-toolbar"><label>选择部队<select id="loadout-unit">'+options+'</select></label><span>'+growthLabel(u)+' · '+TROOPS[u.type].name+'适性 '+grade+'</span></div>'+
     '<h3>本场携带 · '+skills.length+' 项</h3><div class="loadout-grid">'+cards+'</div>'+
-    (u.equipment?.siege?'<p>装备战法「组装」可在攻打城门或设施的位置自动施放。无需战意，占一次行动，调息4回合。</p>':'')+
+    skills.filter(s=>isWeaponTactic(s.id)).map(s=>'<p>兵器战法 '+abilityButton('tactic',s.id,s.name)+'　平时按原兵种普攻，出招时使用兵器。</p>').join('')+
     '<details class="profile-disclosure"><summary>全部兵种固定配置</summary><ul>'+ledger+'</ul></details>',
     '<button class="button primary" data-action="close">完成</button>',true);
 }
@@ -1758,6 +1779,13 @@ async function act(action, el) {
   if(action==='custom-reinforcement-remove'){removeCustomReinforcement(ui.customBattle,Number(el.dataset.index));refreshCustomDraft();return;}
   if(action==='custom-event-add'){ui.customBattle.events??=[];if(ui.customBattle.events.length<32)ui.customBattle.events.push({kind:'supply-cut',side:1,tick:Math.min(48,(ui.customBattle.limit??480)-1),duration:BATTLE_EVENTS['supply-cut'].duration});refreshCustomDraft();return;}
   if(action==='custom-event-remove'){ui.customBattle.events.splice(Number(el.dataset.index),1);refreshCustomDraft();return;}
+  if(action==='battle-formation'){
+   const b=state.battle,armyId=el.dataset.armyId;
+   const error=chooseBattleFormation(b,armyId,el.dataset.formation);
+   if(error)return toast(error,'error');
+   ui.formationArmy=armyId;ui.formationBattle=b.id;
+   save();updateBattle();return;
+  }
   if(action==='battle-appointments-confirm'){
    const armyId=el.dataset.armyId,roles=ui.battleAppointmentDraft?.[armyId]||Object.fromEntries(['leader','advisor'].map(role=>[role,state.battle.sides[0].commanders.find(c=>c.armyId===armyId&&c.role===role)?.id??null]));
    const error=state.campaign?appointEncounterRoles(state,armyId,roles):appointBattleRoles(state.battle,armyId,roles);if(error)return toast(error,'error');delete ui.battleAppointmentDraft?.[armyId];save();updateBattle();return;

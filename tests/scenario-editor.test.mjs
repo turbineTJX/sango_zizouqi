@@ -7,7 +7,7 @@ import {createScenarioDocument,validateScenarioDocument,scenarioRuntimeId,scenar
 import {emptyScenarioLibrary,validateScenarioLibrary,importScenarioDocument} from '../scenario-library.mjs';
 import {ScenarioEditor} from '../scenario-editor.mjs';
 
-import {troopAptitude} from '../tactic-learning.mjs';
+import {troopAptitude,learnedTacticIds} from '../tactic-learning.mjs';
 import {OFFICER_BY_ID,activateOfficerLibrary} from '../officer-catalog.mjs';
 import {emptyOfficerLibrary,newOfficerDocument} from '../officer-library-data.mjs';
 import {factionLord,servingPeople} from '../talent-core.mjs';
@@ -103,12 +103,11 @@ test('Guandu troop edits and imported scenarios open with Guo Jia’s fixed tact
   const campaign=newCampaign(217,registerCustomScenario(document),'cao');
   const unit=campaign.cities.find(c=>c.id==='xuchang').units.find(u=>u.id==='jia');
   const expectedType=type||original.type;
-  const choices=original.tacticLearning.byTroop[expectedType];
   assert.equal(unit.type,expectedType);
   assert.equal(unit.troops,1600);
   assert.equal(troopAptitude(unit),troopAptitude(original,expectedType));
   assert.deepEqual(unit.tacticLearning,original.tacticLearning);
-  assert.deepEqual(unit.tactics,[...choices.low,...choices.high]);
+  assert.deepEqual(unit.tactics,learnedTacticIds({...original,type:expectedType}));
   const restored=validateCampaign(JSON.parse(serializeCampaign(campaign)));
   assert.deepEqual(servingPeople(restored).get('jia').unit,unit);
  }

@@ -80,7 +80,7 @@ test('all eight equipment forms use their own grades, even for zero and when swi
  });
 });
 
-test('land, water and siege each carry one action and preserve shared cooldowns on re-entry',()=>{
+test('water replaces the land branch, while siege adds a distinct shot without replacing the original troop',()=>{
  withOfficerLibrary(library,()=>{
   const s=generateBattle({...defaultCustomBattle(),terrain:'river',battleKind:'siege',gateHp:50000,
    ownTeam:[{id:'s11-245',troops:3000,level:3,type:'spear',equipment:{ship:'louShip',siege:'siege'}}],
@@ -89,12 +89,13 @@ test('land, water and siege each carry one action and preserve shared cooldowns 
   const u=b.sides[0].units[0],target=b.sides[1].units[0];
   const ordinary=()=>unitTactics(u).filter(t=>!t.special);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);
-  assert.deepEqual(ordinary().map(t=>t.id),['phalanx']);
+  assert.deepEqual(ordinary().map(t=>t.id),['phalanx','bombard']);
   const water=()=>{Object.assign(u,{x:3,y:3});syncCombatForm(b,u);assert.equal(u.formType,'louShip');};
   water();assert.deepEqual(ordinary().map(t=>t.id),['broadside']);
   const [shot]=ordinary(),left=tacticUsesLeft(u,shot);u.skillReady[shot.id]=40;
   Object.assign(u,{x:8,y:1});syncCombatForm(b,u,b.siege.gate);
-  assert.equal(u.formType,'siege');assert.deepEqual(ordinary().map(t=>t.id),['bombard']);
+  assert.equal(u.formType,null);assert.deepEqual(ordinary().map(t=>t.id),['phalanx','bombard']);
+  assert.equal(tacticReadyAt(u,ordinary()[1]),0);
   assert.equal(tacticReadyAt(u,ordinary()[0]),40);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);assert.equal(u.formType,null);
   water();assert.equal(tacticReadyAt(u,shot),40);assert.equal(tacticUsesLeft(u,shot),left);

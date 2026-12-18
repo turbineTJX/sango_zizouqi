@@ -11,7 +11,7 @@ test('battle brief shows injury, intent and live shields without a second full a
  const b=createScenario('history-guandu').battle,u=b.sides[0].units[0];
  u.battleDamage=400;u.hp=u.initial-400;u.intent=63;setStatus(b,u,'shield',8,{amount:200,source:'test',label:'测试护盾'});
  const before=JSON.stringify(b),html=battleInspectionBriefMarkup(b,u);
- assert.ok(html.includes(`${u.hp} / ${u.hp+140} / ${u.initial}`));assert.match(html,/战意.*63/s);assert.match(html,/护盾.*200/s);
+ assert.ok(html.includes(`${u.hp} / ${u.hp+200} / ${u.initial}`));assert.match(html,/战意.*63/s);assert.match(html,/护盾.*200/s);
  assert.doesNotMatch(html,/兵种适性|attribute-card|带兵上限|battle-info-fields/);
  assert.doesNotMatch(battleInspectionContextMarkup(b,u),/当前兵 \/ 可恢复上限 \/ 原上限|当前战意|本场伤兵/);
  assert.equal(JSON.stringify(b),before);

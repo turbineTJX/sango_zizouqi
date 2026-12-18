@@ -10,6 +10,7 @@ import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {equippedTreasureIds,treasureInSlot} from './treasure-equipment.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
 import {eventSupplyPenalty} from './army-supply.mjs';
+import {unitFormationCell,formationId,BATTLE_FORMATIONS} from './battle-formations.mjs';
 import {FORMATION} from './combat-rules.mjs';
 export const TROOPS = structuredClone(TROOP_DESIGNS);
 export const isRear=u=>['archer','siege'].includes(combatFamily(u))&&TROOPS[combatType(u)].range>1;
@@ -39,6 +40,12 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  }
  const leadership=u.leadership||0,politics=u.politics??65;
  const atk=[],def=[],martial=[],strategy=[],move=[],range=[],discipline=[];
+ const cell=unitFormationCell(b,u);
+ if(cell){
+  const label=BATTLE_FORMATIONS[formationId(side,u.armyId)].name+'（'+cell.role+'）';
+  if(cell.attack)atk.push({label,factor:1+cell.attack/100});
+  if(cell.defense)def.push({label,factor:1+cell.defense/100});
+ }
  for(const id of equippedTreasureIds(u)){
   const d=treasureDesign(id,u);
   if(d?.effect==='march')move.push({label:d.name,add:FORMATION.hasteMove});
@@ -72,7 +79,7 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  if(on('slow'))move.push({label:'迟滞',factor:1-statusFraction(u,'slow',.5)});
  if(on('phalanx')||on('root')||on('stun'))move.push({label:on('stun')?'眩晕':on('root')?'定身':'方阵',factor:0});
  stat('supportPower',80,politics*1.4+(u.intellect||0)*.6,'政治 × 140% ＋ 智力 × 60%',supplyPenalty?[{label:'缺粮',factor:1-supplyPenalty}]:[]);
- stat('attack',t.attack,leadership*1.6,'统率 × 160%',atk);
+ stat('attack',t.attack+18,leadership*1.35,'统率 × 135%',atk);
  stat('defense',t.defense,leadership*.65,'统率 × 65%',def);
  if(t.range>1){const extra=Math.max(on('longRange')?statusValue(u,'longRange','amount'):0,on('emplaced')?1:0,on('anchored')?statusValue(u,'anchored','amount'):0)-(on('shortRange')?statusValue(u,'shortRange','amount'):0);range.length=0;if(extra)range.push({label:'射程状态（同类取最高）',add:Math.max((t.minRange||1)-t.range,extra)});}
  if(!u.formType&&u.equipment?.siege&&t.move>TROOPS[u.equipment.siege].move)move.push({label:'携带兵器',factor:TROOPS[u.equipment.siege].move/t.move});

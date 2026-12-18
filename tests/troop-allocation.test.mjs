@@ -15,17 +15,17 @@ test('troop slider budget reserves other drafts and rejects shortages without mu
  assert.equal(allocateUnitTroops(s,c,['cao'],{cao:1000}),null);assert.equal(c.manpower,2000);
 });
 
-test('a 750-gold city can equip exactly 1666 ordinary cavalry from its reserves',()=>{
+test('a 750-gold city can equip exactly 2000 ordinary cavalry from its reserves',()=>{
  const unit=makeOfficer('liao',0,1,5);
  const city={owner:'cao',gold:750,units:[unit],manpower:3000,domestic:{reserved:0},barracks:1,drafted:0,grain:2000};
  const state={cities:[city],gold:city.gold};
  assert.equal(unit.type,'cavalry');
- assert.equal(trainingCost(unit,1000,city),450);
- assert.equal(troopAllocationLimit(state,city,unit),1666);
- assert.equal(trainingCost(unit,1667,city),751);
+ assert.equal(trainingCost(unit,1000,city),375);
+ assert.equal(troopAllocationLimit(state,city,unit),2000);
+ assert.equal(trainingCost(unit,2001,city),751);
 
- assert.ok(allocateUnitTroops(state,city,[unit.id],{[unit.id]:1667}));
+ assert.ok(allocateUnitTroops(state,city,[unit.id],{[unit.id]:2001}));
  assert.deepEqual([unit.troops,city.gold,city.manpower,city.drafted],[0,750,3000,0]);
- assert.equal(allocateUnitTroops(state,city,[unit.id],{[unit.id]:1666}),null);
- assert.deepEqual([unit.troops,city.gold,city.manpower,city.drafted,city.grain],[1666,0,1334,1666,2000]);
+ assert.equal(allocateUnitTroops(state,city,[unit.id],{[unit.id]:2000}),null);
+ assert.deepEqual([unit.troops,city.gold,city.manpower,city.drafted,city.grain],[2000,0,1000,2000,2000]);
 });

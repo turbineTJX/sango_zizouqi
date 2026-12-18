@@ -155,7 +155,7 @@ test('military and construction discounts affect paid city actions and preview c
 });
 
 test('forming and refilling ordinary cavalry both pay the designed local price and consume local reserves',()=>{
- for(const [techs,openingCost,refillCost] of [[[],450,315],[['militaryRegistry','militarySupply'],338,237]]){
+ for(const [techs,openingCost,refillCost] of [[[],375,263],[['militaryRegistry','militarySupply'],282,197]]){
   const state=newCampaign(41);
   const city=state.cities.find(c=>c.id==='xuchang');
   const remote=state.cities.find(c=>c.id==='chenliu');

@@ -23,11 +23,11 @@ const fixtures={
 
 // Synchronous, so the isolated test process sees the same roster through
 // generation, deployment and combat, and restores it even on failure.
-export function withMotionBattle(kind,inspect) {
+export function withMotionBattle(kind,inspect,seed=2) {
   const original=participants.map(id=>BOND_ASSIGNMENTS[id]);
   try{
     for(const id of participants)BOND_ASSIGNMENTS[id]={};
-    const state=generateBattle({...defaultCustomBattle(),seed:2,limit:480,mapId:'plain-open',shieldPercent:0,events:[],ownTroopBudget:18000,...fixtures[kind]});
+    const state=generateBattle({...defaultCustomBattle(),seed,limit:480,mapId:'plain-open',shieldPercent:0,events:[],ownTroopBudget:18000,...fixtures[kind]});
     planBattleCouncilsAI(state.battle,[0,1]);
     assert.equal(lockDeployment(state.battle),null);
     validateSave(state);

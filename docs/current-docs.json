@@ -1,9 +1,10 @@
 {
-  "rulesVersion": 162,
+  "rulesVersion": 164,
   "files": [
     "docs/主城与府分层设计候选.md",
     "docs/布阵与自动战斗重设计.md",
     "docs/即时自走战斗玩法方案.md",
+    "docs/战场羁绊与武将收集.md",
     "docs/名将军略与战法特性详案.md",
     "docs/兵种六战法与名将特性.md",
     "docs/军略组合与代价.md",
@@ -133,7 +134,7 @@
     "docs/后期进攻停滞诊断-20261104.md"
   ],
   "runtimeVersions": {
-    "rules": 162,
+    "rules": 164,
     "campaign": 74,
     "ai": 23,
     "strategy": 14,

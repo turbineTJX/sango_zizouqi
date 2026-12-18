@@ -7,6 +7,7 @@ import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {makeOfficer,unitAttributes,officerStratagems,STRATAGEMS,TROOPS,FACTIONS} from '../engine.mjs';
 import {skillRoute,PASSIVES,intentIncome,commonRouteKey,SKILL_ROUTES,CIVIC_ROUTES} from '../passives.mjs';
 import {availableTactics,unitTactics,recommendedTacticIds,validLoadout,TACTIC_ROLES,TACTICS_BOOK} from '../tactics.mjs';
+import {isWeaponTactic} from '../troop-equipment.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
 import {RULES_VERSION,COMBAT} from '../combat-rules.mjs';
 import {HISTORICAL_BATTLES} from '../data/design/historical-battles.mjs';
@@ -59,9 +60,10 @@ for(const level of [1,10]){
 for(const [key,label] of [['attack','攻击'],['defense','防御'],['martialPower','武技威力'],['strategyPower','谋略威力'],['discipline','军纪'],['move','移速'],['range','射程'],['attackSpeed','每秒普攻次数'],['siege','攻城属性']])
  add('level10-'+key,`10级${label}`,'部队','默认兵种、3000兵、无战场/军团/地形状态，包含静态及满兵条件被动；邻接、孤立、预备入场等须在战场结算。');
 add('attackInterval','普攻间隔（步）','部队',`1级兵种间隔，1步=${COMBAT.stepMs}毫秒；攻速受固定特性影响。`);
-add('minRange','普攻最小射程','部队','兵器等兵种的普攻盲区限制，0表示无额外最小距离限制。');
+add('minRange','普攻最小射程','部队','当前兵种的普攻盲区限制，0表示无额外最小距离限制。');
 add('beats','克制兵种','部队','TROOPS.beats 的本游戏兵种关系；无表示没有指定基础克制对象。');
 add('availableIds','可选战法编号','战法','默认兵种六格；实际携带以固定配置为准，换兵种不重抽。');
+add('weaponTactic','默认兵器战法','战法','默认携带的兵器提供一招，按实际装备重新判断，次数与兵种战法分开。');
 add('availableNames','可选战法','战法','与可选战法编号顺序一致。');
 add('specialId','专属战法编号','战法','默认分支进阶对应的基础战法编号，无进阶时为空。');
 add('specialPower','专属威力与概率','战法','游戏统一威力成长、控制命中与暴击规则；不是固定伤害结果。');
@@ -94,13 +96,15 @@ export const GAME_RECORDS=OFFICER_MASTER_RECORDS.map(base=>{
  const available=availableTactics(u);r.availableIds=available.map(s=>s.id).join('、');r.availableNames=available.map(s=>s.name).join('、');
  r.specialId=special?.id||'';r.specialPower=special?.powerDescription||'不适用';r.specialTerrain=special?.terrainDescription||'不适用';
  for(let i=0;i<4;i++)for(const part of ['id','category','threshold','cooldown','description','powerDescription','terrainDescription'])r[`equipped${i}-${part}`]='未学会';
- unitTactics(u).forEach((s,i)=>{for(const part of ['id','category','threshold','cooldown','description','powerDescription','terrainDescription'])r[`equipped${i}-${part}`]=part==='category'?(s.powerSource==='combined'?'合成':s.category==='force'?'武技':s.category==='politics'?'营务':'谋略'):(s[part]??'无额外地形规则');});
+ const skills=unitTactics(u),land=skills.filter(s=>!isWeaponTactic(s.id));
+ r.weaponTactic=skills.find(s=>isWeaponTactic(s.id))?.name||'无';
+ land.forEach((s,i)=>{for(const part of ['id','category','threshold','cooldown','description','powerDescription','terrainDescription'])r[`equipped${i}-${part}`]=part==='category'?(s.powerSource==='combined'?'合成':s.category==='force'?'武技':s.category==='politics'?'营务':'谋略'):(s[part]??'无额外地形规则');});
  for(const role of TACTIC_ROLES[u.type])r[`role-${role.id}`]=`${role.name}：${role.ids.map(k=>TACTICS_BOOK[k].name).join(' → ')}；${role.position}；代价：${role.cost}`;
  const stratagems=officerStratagems(u.id);r.stratagemIds=stratagems.join('、');r.stratagemEffects=stratagems.map(k=>`${STRATAGEMS[k].name}：${stratagemEffectText(stratagemProfile(k,u))}`).join('；')||'无个人军略';
  r.campaignPlacement=placements.get(u.id)||'未编入默认战役';
  r.historicalPlacement=HISTORICAL_BATTLES.flatMap(s=>[0,1].flatMap(side=>customSideEntries(s.draft,side).filter(t=>t.id===u.id).map(t=>`${s.name}／${side?s.enemyName:s.ownName}／${TROOPS[t.type].name}`))).join('；')||'未配置历史战役出场';
  assert.ok(route.length<=OFFICER_TRAIT_SLOTS,u.id);assert.ok(route.every(k=>PASSIVES[k]),u.id);
- assert.ok(validLoadout(u,unitTactics(u).map(s=>s.id))&&validLoadout(u,recommendedTacticIds(u)),u.id);
+ assert.ok(validLoadout(u,land.map(s=>s.id))&&validLoadout(u,recommendedTacticIds(u)),u.id);
  assert.ok(GAME_COLUMNS.every(c=>r[c.key]!==undefined),u.id+' missing fields: '+GAME_COLUMNS.filter(c=>r[c.key]===undefined).map(c=>c.key).join(','));
  return Object.fromEntries(Object.entries(r).map(([k,v])=>[k,tidy(v)]));
 });
@@ -121,7 +125,7 @@ export function exportGameOfficerTable(){
  '- 兵力影响攻击、武技、谋略和攻城面板，不能把3000兵的数值当作满编队伍数值。无军团、地形、战斗状态修正；条件被动仍需按说明在战场判定。',
  '- 默认兵种与默认阵位取 makeOfficer；战役临时兵种覆盖单列。当前兵种在编制界面选择，普通模式受所在据点科技约束，战法自动携带。',
  '- 新建默认与固定配置的战法分别列出。门槛和冷却是战法基础数据，实际效果需看附带的威力/概率/地形规则。',
- '- 仅指定统帅、谋士与宗教领袖名单内的武将，在任命为军团长或军师时提供本人军略；每个形态六格，每人掌握一至四招，同格继承次数与冷却。',
+ '- 仅指定统帅、谋士与宗教领袖名单内的武将，在任命为军团长或军师时提供本人军略；每个陆军或舰船分支六格，每人掌握一至四招，同格继承次数与冷却。兵器额外附带一招。',
  '- 默认战役位置取当前战略开局；历史战役出场取实际预设。没有将原始资料的势力/城池编号当作游戏归属。',
  '- 人物姓名、字、四维、魅力、性格、义理、相性、年份、关系和生平保留本游戏名录字段；魅力、性格、义理和年份不因此获得额外战斗机制。关系列是初始资料，不是当前玩家存档修改后的关系。',
  '- 人物字段已按来源项目的“公共库加载后再读剧本”顺序核对。832条公共库记录采用 Scenario.personSet 人物资料，误导入的3条自建记录已删除，导入时排除自建库；剧本势力、官职、忠诚和当前状态不作为本游戏开局。正式属性和分配见 [武将一览表](design-tables/武将一览表.md)。',

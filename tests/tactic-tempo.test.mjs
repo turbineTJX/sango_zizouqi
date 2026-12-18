@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {unitFormationCell} from '../battle-formations.mjs';
 import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
 import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
@@ -23,7 +24,7 @@ test('earned casts pay fixed intent, recover between spells, still attack and re
   const state=createScenario('officer-lab',17,20,['person-661','person-246','person-603','person-404','yu','shao']);
   const b=state.battle;lockDeployment(b);
   const last=new Map(),roles=new Set();let resumed,paid=0,attacksDuringRecovery=0;
-  assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
+  assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)+(unitFormationCell(b,u)?.intent||0)));
   while(!b.result){
     const recovery=new Set(b.sides.flatMap(s=>s.units).filter(u=>u.tacticRecoveryUntil>b.tick+1).map(u=>u.id));
     const oldCounts=new Map(b.sides.flatMap(s=>s.units).map(u=>[u.id,u.skillCasts]));

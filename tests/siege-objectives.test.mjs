@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {chooseBattleFormation} from '../battle-formations.mjs';
 import assert from 'node:assert/strict';
 import {generateBattle} from '../battle-generator.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
@@ -82,15 +83,15 @@ for(const side of aiSides){
     }
   });
 
-  test(`攻方 ${side}，已展开的投石车按入场行首次选敌，接战后城门残损不改目标`,()=>{
+  test(`攻方 ${side}，携投石车的连弩按原射程和入场行首次选敌，接战后城门残损不改目标`,()=>{
     for(const row of [2,3,4,5,6])for(const engaged of [false,true])for(const hp of [1,12000]){
       const s=scene(side,[entry('yu','crossbow','siege')],[entry('shao','archer')]);
       const b=s.battle,g=b.siege.gate,u=b.sides[side].units[0],v=b.sides[1-side].units[0];
       assert.equal(deployBattleUnit(b,u.id,side?10:3,row,side),null);
       lockDeployment(b);
-      Object.assign(u,{x:g.x+direction*5,y:4,cooldown:0});
+      Object.assign(u,{x:g.x+direction*4,y:4,cooldown:0});
       Object.assign(v,{x:g.x+direction*3,y:4,cooldown:10});
-      syncCombatForm(b,u,g);b.tick=u.formReadyTick;g.hp=hp;
+      syncCombatForm(b,u);assert.equal(u.formType,null);g.hp=hp;
       if(engaged)u.passiveState.targetId=v.id;
       step(b);
       assert.ok(hit(b,u,engaged||Math.abs(row-g.y)>1?v.id:g.id));
@@ -162,13 +163,16 @@ test('普通模式到时不会凭剩余比例夺取邺城，城门已毁则在�
 function fight(row,guardRow,due=null){
     const reinforcements=due?[{name:'援军',side:1,tick:due,team:[entry('wen','cavalry')]}]:[];
     const s=scene(0,[entry('yu','crossbow','siege'),entry('dun','halberd'),entry('chu','spear'),entry('person-342','halberd')],
-      [entry('shao','archer'),entry('yan','spear'),entry('he','halberd'),entry('gao','crossbow')],{reinforcements});
+      [entry('shao','archer'),entry('yan','spear'),entry('he','halberd'),entry('gao','crossbow')],{reinforcements,limit:480});
     const b=s.battle,next=guardRow===1?2:3;
+    // Compare lanes with both armies in the same neutral formation.
+    assert.equal(chooseBattleFormation(b,'a1','line',0),null);
+    assert.equal(chooseBattleFormation(b,'a2','line',1),null);
     const place=(id,x,y,side=0)=>assert.equal(deployBattleUnit(b,id,x,y,side),null);
     place('yu',3,row);place('dun',4,1);place('chu',4,2);place('person-342',4,3);
     place('shao',11,guardRow,1);place('yan',9,guardRow,1);place('he',9,next,1);place('gao',11,guardRow+1,1);
     assert.equal(lockDeployment(b),null);validateSave(s);
-    let first=null,damage=0,resumed,arrival,impact;
+    let first=null,damage=0,weapon=0,resumed,arrival,impact;
     while(!b.result){
       step(b);if(resumed)step(resumed.battle);
       const relief=b.sides[1].units.find(u=>u.id==='wen');
@@ -176,25 +180,27 @@ function fight(row,guardRow,due=null){
       if(b.effects.some(e=>e.from==='wen'&&e.damage))impact??=b.tick;
       for(const e of b.effects)if(e.from==='yu'&&e.to===b.siege.gate.id&&e.damage){
         first??=b.tick;damage+=e.damage;
-        assert.equal(b.sides[0].units.find(u=>u.id==='yu').formType,'siege');
+        assert.equal(b.sides[0].units.find(u=>u.id==='yu').formType,null);
+        if(e.skill){assert.equal(e.troop,'siege');weapon+=e.damage;}
+        else assert.equal(e.troop,'crossbow');
       }
       if(!resumed&&first)resumed=validateSave(structuredClone(s));
     }
     if(resumed)assert.deepEqual(resumed.battle,b);
     validateSave(s);
-    return {...b.result,first,damage,arrival,impact,men:b.sides.map(s=>s.units.reduce((n,u)=>n+u.hp,0))};
+    return {...b.result,first,damage,weapon,arrival,impact,men:b.sides.map(s=>s.units.reduce((n,u)=>n+u.hp,0))};
 }
 
-test('同一万六千兵，只换投石车的位置能偷城，守军改守中路能反制',()=>{
+test('同一万六千兵，侧翼配合击溃守军，中路连弩能攻门，守军集中能减轻城门损伤',()=>{
   const flank=fight(0,1),center=fight(4,1),covered=fight(4,4);
-  assert.equal(flank.reason,'击溃');assert.equal(flank.winner,0);assert.equal(flank.damage,0);assert.equal(center.first,19);
-  assert.equal(center.reason,'城门失守');assert.equal(center.damage,12000);
-  assert.ok(center.men[1]>center.men[0]);assert.equal(covered.winner,1);
+  assert.equal(flank.reason,'击溃');assert.equal(flank.winner,0);assert.equal(flank.damage,0);assert.equal(center.first,21);
+  assert.equal(center.reason,'击溃');assert.equal(center.winner,1);assert.ok(center.weapon>0&&center.weapon<center.damage);
+  assert.ok(center.damage>covered.damage);assert.equal(covered.winner,1);
 });
 
-test('守方同批援军实际出手后，只移动投石车仍能改变整场胜负',()=>{
+test('守方援军同批到场，区分入场、首次出手和中路器械攻门效果',()=>{
   const assault=fight(4,1,48),field=fight(0,1,48);
   for(const r of [assault,field])assert.ok(r.arrival>=48&&r.impact>=r.arrival);
-  assert.equal(assault.reason,'城门失守');assert.ok(assault.men[1]>assault.men[0]);
-  assert.equal(field.reason,'坚守成功');assert.ok(field.men[0]>0);assert.equal(field.winner,1);assert.equal(field.damage,0);
+  assert.ok(assault.weapon>0&&assault.damage>assault.weapon);assert.equal(assault.winner,1);
+  assert.equal(field.reason,'击溃');assert.equal(field.men[0],0);assert.equal(field.winner,1);assert.equal(field.damage,0);
 });

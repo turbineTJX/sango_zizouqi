@@ -282,7 +282,7 @@ test('displayed troop strength changes on the recorded impact while combat data 
  fx.syncPresentation();assert.equal(number.textContent,'3000');assert.equal(properties.get('--troop-health'),'100%');assert.equal(properties.get('--troop-recoverable'),'100%');assert.equal(victim.hp,2685);
  fx.update(b,{paused:true,speed:1});fx.elements=[element];fx.syncPresentation();assert.equal(number.textContent,'3000','pausing must not reveal the hit before its impact');assert.equal(properties.get('--troop-health'),'100%');
  fx.update(b,{paused:false,speed:1});fx.elements=[element];
- fx.clock=fx.actions[0].start+fx.actions[0].duration*.53;fx.syncPresentation();assert.equal(number.textContent,'2685');assert.equal(properties.get('--troop-health'),'89.5%');assert.ok(Math.abs(parseFloat(properties.get('--troop-recoverable'))-2795/3000*100)<1e-9);
+ fx.clock=fx.actions[0].start+fx.actions[0].duration*.53;fx.syncPresentation();assert.equal(number.textContent,'2685');assert.equal(properties.get('--troop-health'),'89.5%');assert.ok(Math.abs(parseFloat(properties.get('--troop-recoverable'))-2842/3000*100)<1e-9);
  fx.clock=fx.actions[0].end+1;fx.syncPresentation();assert.equal(number.textContent,'2685');assert.equal(JSON.stringify(b),before);
  b.tick=2;victim.hp=2785;victim.battleDamage=315;victim.healed=100;b.effects=[{...event(),damage:0,healing:100,ongoing:true}];
  fx.update(b,{paused:false,speed:1});fx.elements=[element];const healedState=JSON.stringify(b);fx.syncPresentation();assert.equal(number.textContent,'2685','healing waits for its own impact');

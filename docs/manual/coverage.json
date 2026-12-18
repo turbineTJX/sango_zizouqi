@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 287,
-  "referenceHash": "255d48ef04784e3abf24bcfb8f95a40ab68bcae5da73899a019e3b3722cfc8e1",
+  "screenshots": 289,
+  "referenceHash": "3dabdb472377ba9e1277b244075828a5e694299ef0c48304e2616160ba9c021a",
   "items": [
     {
       "id": "action-85",
@@ -770,7 +770,8 @@
       "name": "排列出阵顺序",
       "screenshots": [
         "battlefield",
-        "council"
+        "council",
+        "formation-landscape"
       ]
     },
     {
@@ -836,6 +837,7 @@
         "reinforcement-intel",
         "battlefield",
         "battle-unit",
+        "formation-details",
         "battle-attributes",
         "battle-buffs",
         "battle-buffs-landscape",

@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BOND_DESIGNS as D} from '../data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS as A} from '../data/design/bond-assignments.mjs';
+import {chooseBattleFormation} from '../battle-formations.mjs';
 import {OFFICER_DESIGNS as O} from '../data/design/officers.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {newCampaign} from '../strategic-campaign.mjs';
@@ -24,6 +25,7 @@ function scene(key,{side=0,count=6,type='archer',foe='刘禅',foeType='archer',f
  const state=createScenario('custom-battle',6501,20,null,{seed:6501,terrain:'land',ownTeam:side?enemy:own,enemyTeam:side?own:enemy,reinforcements}),b=state.battle;
  for(const u of b.sides.flatMap(s=>s.units)){u.intent=0;u.cooldown=999;u.retreatAt=null;u.statuses.root={until:999};u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));}
  const us=b.sides[side].units,es=b.sides[1-side].units,u=us[0],target=es[0];
+ assert.equal(chooseBattleFormation(b,'a2','line',1),null);
  beforeLock({b,u,target,us,es});const seed=b.seed;lockDeployment(b);
  us.filter(u=>u.status==='active').forEach((v,i)=>Object.assign(v,{x:i?0:4,y:i?i-1:3}));es.filter(u=>u.status==='active').forEach((v,i)=>Object.assign(v,{x:i?13:foeType==='spear'?5:6,y:i?i-1:3}));
  return {state,b,u,target,us,es,side,seed};

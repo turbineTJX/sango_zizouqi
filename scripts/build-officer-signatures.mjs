@@ -77,7 +77,7 @@ withOfficerLibrary(hanOfficerLibrary(),()=>{
     assert(o&&name===o.name,'人物编号不符 '+id+' '+name);
     const unit=makeOfficer(id,1000,0,1,521200,o.type),equipped=unitTactics(unit);
     p.existing=equipped.find(t=>t.special)?.name||'';
-    p.current=equipped.find(t=>!t.special).name;
+    p.current=equipped.filter(t=>!t.special).map(t=>t.name).join('、');
     p.defaultForm=types[o.type];
     p.gradeByForm=Object.fromEntries(forms.map(f=>[f.name,'CBAS'[troopAptitude(unit,f.id)]]));
     p.opening=scenarios.map(s=>s.status.get(o.id));
@@ -108,7 +108,7 @@ withOfficerLibrary(hanOfficerLibrary(),()=>{
       if(count)assert.equal(display[target],p.advanced,name);
       if(form.name===p.pick){
         const learned=open.map(i=>display[i]).join('、');
-        if(entry){assert.equal(count,1,name+' 建议形态无法进阶');assert.equal(learned,p.learned,name+' 优先顺序');}
+        if(entry){assert.equal(count,1,name+' 建议形态无法进阶');assert.equal(learned,p.learned,name+' 已掌握战法');}
         else p.learned=learned;
       }
       combinations++;

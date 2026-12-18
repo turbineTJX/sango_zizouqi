@@ -1,4 +1,5 @@
 import {integerText} from './number-rules.mjs';
+import {siegeAppearance} from './unit-appearance.mjs';
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {COMBAT} from './combat-rules.mjs';
@@ -12,7 +13,7 @@ export function battleMapStatusMarkup(statuses){
  return ordered.slice(0,2).map(s=>`<span class="map-status ${esc(s.tone)}" role="img" aria-label="${esc(s.name)}" title="${esc(s.name+'（'+s.time+'）')}">${statusIcon(s.key)}</span>`).join('')+(ordered.length>2?`<span class="map-status-overflow">+${ordered.length-2}</span>`:'');
 }
 export function battleLabelMarkup(u,b){
- const troop=TROOP_DESIGNS[combatType(u)],health=battleHealth(u),intent=Math.max(0,Math.min(100,(u.intent||0)/COMBAT.intentCap*100));
+ const troop=TROOP_DESIGNS[siegeAppearance(u,b)||combatType(u)],health=battleHealth(u),intent=Math.max(0,Math.min(100,(u.intent||0)/COMBAT.intentCap*100));
  const action=observedUnitAction(b,u);
  return `<span data-art-portrait="${esc(u.id)}" class="portrait ${esc(combatFamily(u))} small"><span>${esc(u.name.slice(-1))}</span><i>${esc(troop.icon)}</i></span><span class="unit-label-copy"><b>${esc(u.name)}<small>${esc(troop.icon)}</small></b><span><span data-roster-troops>${compact(u.hp)}</span><small>战意 ${u.intent||0}</small></span><i class="label-health" style="${battleHealthStyle(health)}" role="progressbar" aria-label="兵力" aria-valuemin="0" aria-valuemax="${health.maximum}" aria-valuenow="${health.current}" aria-valuetext="${battleHealthText(health)}" title="${battleHealthText(health)}"><em style="width:var(--troop-health)"></em></i><i class="label-intent"><em style="width:${intent}%"></em></i><small class="unit-order">${esc(action.text)}${action.targetName?' → '+esc(action.targetName):''}</small>${u.status==='reserve'&&(u.arrivalTick||0)>b.tick?'<small class="reserve-arrival">未抵达</small>':''}</span>`;
 }

@@ -8,6 +8,7 @@ import {diplomaticAssignment} from '../diplomacy-relations.mjs';
 import {personnelRouteDays,remainingPersonnelDays,isTransport} from '../personnel-movement.mjs';
 import {requestFactionOrder} from '../strategic-orders.mjs';
 import {plannedOfficer} from '../strategic-intent.mjs';
+import {staffingOfficer} from '../strategic-staffing.mjs';
 import {officerCommitments} from './faction-coordination.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
 import {strategicArrivalDays,strategicPower,strategicTravelDays,safeStrategicTransportRoute,strategicDepartureError} from '../strategic-ai.mjs';
@@ -96,7 +97,9 @@ function lightCandidates(s,c,view,eligible){
   const reserves=basicRearStaff(s,from);
   const people=cityPersonnel(s,from.id).filter(({unit:u,army})=>!army&&eligible.has(u.id)&&!u.troops&&!u.wounded&&!u.scouting&&!u.mission&&
    u.id!==from.governor&&!reserves.has(u.id)&&!assignmentFor(s,u.id)?.action&&!assignmentFor(s,u.id)?.proposal&&
-   !plannedOfficer(s,u.id)&&!pendingDomesticOrder(s,u.id)&&!diplomaticAssignment(s,u.id)&&!economicStaffingError(s,from,[u.id]));
+   // An arrived transferee can be waiting for their first job with no
+   // active work yet. The staffing promise still owns that officer.
+   !staffingOfficer(s,u.id)&&!plannedOfficer(s,u.id)&&!pendingDomesticOrder(s,u.id)&&!diplomaticAssignment(s,u.id)&&!economicStaffingError(s,from,[u.id]));
   if(!people.length||macroDefenseThreats(s,from).length)continue;
   const route=lightRoute(s,view,from.id,c);
   if(!route?.length)continue;

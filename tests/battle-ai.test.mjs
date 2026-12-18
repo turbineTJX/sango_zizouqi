@@ -86,7 +86,7 @@ test('enemy support and offensive commands affect correct sides, obey cooldowns 
   for(const u of b.sides[0].units.filter(u=>u.status==='active'))assert.equal(hasStatus(b,u,'burn'),stratagemAreaContains(AREA_DESIGNS['zhou-redcliffs'],b.enemyCommand.lastCommand.target,u));
   assert.ok(b.sides[1].units.every(u=>!hasStatus(b,u,'burn')));
   const ally=b.sides[1].units[0];ally.hp-=1000;ally.battleDamage+=1000;
-  b.enemyCommand.commandProgress=12000;assert.equal(issueCommand(b,'heal',chooseStratagemPoint(b,AREA_DESIGNS['heal'],1),1),null);assert.equal(ally.healed,350);
+  b.enemyCommand.commandProgress=12000;assert.equal(issueCommand(b,'heal',chooseStratagemPoint(b,AREA_DESIGNS['heal'],1),1),null);assert.equal(ally.healed,500);
   setStatus(b,ally,'confuse',3);setStatus(b,ally,'burn',6,{amount:20,sourceId:b.sides[0].units[0].id});
   appointBattleTestCommander(b,'person-462','advisor',1);b.enemyCommand.commandProgress=12000;assert.equal(issueCommand(b,'cleanse',{x:ally.x,y:ally.y},1),null);
   assert.equal(hasStatus(b,ally,'confuse'),false);assert.equal(hasStatus(b,ally,'burn'),false);assert.equal(b.commandProgress,731);

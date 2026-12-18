@@ -59,7 +59,7 @@ function play(other,wingX=null){
   if(wingX!==null)assert.equal(deployBattleUnit(b,lu.id,wingX,6),null);
   assert.equal(lockDeployment(b),null);
   assert.equal(qiao.deploymentBehavior.intentId,zhou.id);
-  assert.equal(qiao.tactics[0],'rally');assert.equal(zhou.tactics[0],'wildfire');
+  assert.ok(qiao.tactics.includes('rally'));assert.ok(zhou.tactics.includes('wildfire'));
   assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
   let support,fire,hit,charge,chargeHit,chargeMiss,finisher,copy;
   while(!b.result){

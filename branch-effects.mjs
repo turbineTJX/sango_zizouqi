@@ -30,7 +30,7 @@ export function resolveBranch(b,u,s,target,impact,api){
  const strikeAll=(scale,after)=>{
   const scales=targets.map(t=>typeof scale==='function'?scale(t):scale);
   targets.forEach((t,i)=>{
-   if(u.hp<=0)return;
+   if(u.hp<=0||b.result)return;
    hit(t,scales[i],i===0);
    if(live(t))after?.(t);
   });
@@ -79,7 +79,7 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   case 'rampart':
    shield(target,up?.13:.10);
-   if(up&&(on(target,'phalanx')||combatFamily(target)==='siege'||works(target)))status(target,'resolve',4);
+   if(up&&(on(target,'phalanx')||target.tacticAim?.skillId==='bombard'||works(target)))status(target,'resolve',4);
    break;
   case 'disorder':{
    const [high,low]=[...real].sort((a,c)=>c.intent-a.intent);
@@ -156,7 +156,7 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   case 'ram':{
    const escort=melee(u),both=escort.some(a=>a.y<u.y)&&escort.some(a=>a.y>u.y);
-   if(target.type==='gate')gate(3*(!up?1:both?1.28:1.1));
+   if(['gate','building'].includes(target.type))gate(3*(!up?1:both&&target.type==='gate'?1.28:1.1));
    else hit(target,1.1*(up?1.1:1));
    break;
   }

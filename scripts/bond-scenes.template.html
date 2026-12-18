@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战场羁绊图谱 · 六人试搭</title>
+<base href="../">
+<link rel="stylesheet" href="ui-tokens.css">
+<link rel="stylesheet" href="ui-theme.css">
+<style>
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+#app{margin:0;color:var(--ui-text);min-height:100vh;background:var(--ui-canvas-fill)}
+button,input,select{font:inherit}button,summary{cursor:pointer}button{color:inherit}
+#wrapper{max-width:1430px;margin:0 auto;padding:0 clamp(12px,3vw,42px) 22px}
+header,.tools,.pick,.filters,.title{display:flex;align-items:center}
+header{justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0 16px}
+.title{gap:15px}
+h1,h2,h3{font-family:var(--ui-font-title);letter-spacing:.08em;line-height:1.35}
+h1{font-size:clamp(24px,2.4vw,34px);color:var(--ui-porcelain)}
+.title small{display:block;margin-top:4px}
+.seal{writing-mode:vertical-rl;font-weight:700;letter-spacing:.2em;padding:7px 4px 5px;color:var(--ui-porcelain);background:var(--ui-turn-seal);border:1px solid var(--ui-russet);outline:1px solid var(--ui-gilding);outline-offset:-4px;text-align:center}
+.tools,.pick,.filters{gap:10px;flex-wrap:wrap}
+#app :is(select,input){color:var(--ui-text);background:var(--ui-field-fill);border:1px solid var(--ui-control-edge);min-width:0;min-height:37px;padding:5px 10px;font-size:var(--ui-text-sm)}
+#app option{background:var(--ui-panel-recessed)}
+#app .ui-button{font-size:var(--ui-text-sm);min-height:36px;text-decoration:none}
+p,dd{line-height:1.7}
+small,.note,dt,.pick label{font-size:var(--ui-text-sm);color:var(--ui-muted)}
+.pick{border-block:1px solid var(--ui-hairline);background:var(--ui-header-fill);padding:10px 14px;margin-bottom:16px}
+.pick label{display:flex;align-items:center;gap:8px}
+
+#summary{color:var(--ui-gilding);font-variant-numeric:tabular-nums}
+h2{font-size:27px;color:var(--ui-hot-gold)}
+h3{font-size:17px;color:var(--ui-gilding)}
+#roles:not([hidden]){display:flex;align-items:center;gap:14px;padding:9px 12px;margin-bottom:10px;background:var(--ui-header-fill);border-block:1px solid var(--ui-line-soft);line-height:1.6;font-size:var(--ui-text-sm)}
+#roles strong{color:var(--ui-gilding);font-weight:600}
+#app #roles select{flex:0 0 auto;max-width:130px;min-height:32px}
+.slot figcaption button{display:block;width:100%;border:0;background:none;text-shadow:inherit;letter-spacing:inherit;line-height:inherit;padding:0 3px}
+.slot figcaption button:is(:hover,[aria-pressed=true]){color:var(--ui-hot-gold);text-decoration:underline;text-underline-offset:4px}
+.slot:not(.empty){display:flex;flex-direction:column;align-items:stretch}
+.slot .points{flex:1;align-content:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:3px;column-gap:3px}
+.slot .points span:only-child{grid-column:1/-1}
+.points span{white-space:nowrap}
+.person>span{min-width:0}
+#bench{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:14px 0 10px}
+.slot{position:relative;min-width:0;text-align:center;border:1px solid var(--ui-bronze);background:var(--ui-header-fill);padding:7px}
+.slot.empty{display:grid;place-items:center;color:var(--ui-muted);border:1px dashed var(--ui-bronze);background:var(--ui-quiet)}
+.slot.empty span{font-size:28px;display:block}
+.slot figure{isolation:isolate;position:relative;background:var(--ui-title-paint) center/cover;overflow:hidden}
+.slot img{display:block;width:100%;height:clamp(86px,9.5vw,135px);object-fit:cover;object-position:50% 30%}
+.slot figcaption{position:absolute;inset:auto 0 0;color:var(--ui-porcelain);background:var(--ui-veil-bottom);font-size:20px;line-height:1.55;padding:10px 0 2px;text-shadow:var(--ui-copy-shadow);letter-spacing:.1em}
+.off{position:absolute;right:5px;top:5px;background:var(--ui-hud-glass);border:1px solid var(--ui-bronze);width:28px;height:28px;line-height:20px;font-size:20px;display:grid;place-content:center}
+.off:hover{background:var(--ui-cinnabar)}
+.points{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ui-gilding);font-size:14px;margin-top:6px}
+.slot.recipient{border-color:var(--ui-gilding);box-shadow:inset 0 -3px var(--ui-gilding)}
+#app .slot.recipient select{color:var(--ui-hot-gold);border-color:var(--ui-gilding)}
+#prize{display:flex;gap:12px;align-items:center;padding:9px 12px;line-height:1.6;background:var(--ui-header-fill);border-bottom:1px solid var(--ui-bronze)}
+#prize>strong{color:var(--ui-gilding);font-family:var(--ui-font-title);white-space:nowrap}
+#prize.earned{background:var(--ui-primary-fill);box-shadow:inset 3px 0 var(--ui-gilding);color:var(--ui-porcelain)}
+#prize.earned>strong{color:var(--ui-hot-gold)}
+#prize span{flex:1}
+#app #prize button{flex:none;min-height:30px;padding:4px 8px;white-space:normal}
+#app #prize small{display:block;margin-top:3px;color:var(--ui-text)}
+#applies{font-size:var(--ui-text-sm);line-height:1.7;padding:9px 10px;background:var(--ui-quiet);border-bottom:1px solid var(--ui-hairline)}
+#applies p{display:flex;gap:6px;align-items:baseline;margin:0}
+#applies p span{overflow-wrap:anywhere}
+#applies b{flex:none;min-width:4em;color:var(--ui-hot-gold);margin-right:12px}
+#app .slot select{font-size:13px;min-height:28px;padding:2px 6px;margin:5px auto 0;width:94%}
+.slot small{display:block;line-height:28px;margin-top:5px}
+main{display:grid;grid-template-columns:minmax(350px,32%) minmax(0,1fr);gap:18px;align-items:start}
+nav{background:var(--ui-panel-fill);border:1px solid var(--ui-line-soft);padding:6px 10px 12px;display:grid;gap:6px}
+.shelf{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:5px}
+.shelf h3{grid-column:1/-1;display:flex;gap:9px;align-items:center;font-size:var(--ui-text-sm);font-weight:500;letter-spacing:.18em;color:var(--ui-muted)}
+.shelf h3::after{content:"";height:1px;flex:auto;background:var(--ui-hairline)}
+nav button,#switcher button{padding:4px 1px;border:1px solid var(--ui-line-soft);background:var(--ui-quiet);min-width:0}
+nav button[aria-pressed=true],#switcher button[aria-pressed=true]{background:var(--ui-primary-fill);border-color:var(--ui-gilding)}
+nav button:hover,.person:hover:not(:disabled){background:var(--ui-control-hover)}
+nav button b{font-weight:600;font-size:17px;letter-spacing:.08em}
+nav button em{font-size:13px;color:var(--ui-muted);font-style:normal;display:block}
+nav button .gold{color:var(--ui-hot-gold)}
+nav button.complete{box-shadow:inset 0 2px var(--ui-gilding)}
+#switcher{display:none}
+#active{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+#app #active button{padding:3px 10px;min-height:28px}
+#active .complete{color:var(--ui-hot-gold)}
+#active small{margin-right:6px}
+#app #more{max-width:152px;padding:4px}
+#hero img{object-fit:cover;object-position:50% 30%}
+.meter{display:flex;gap:3px;margin:4px 5px 2px}
+.meter i{height:5px;flex:auto;background:var(--ui-edge-dark);transform:skew(-20deg)}
+.meter .on{background:var(--ui-gilding)}
+#app #focus{padding:14px 20px 18px}
+#hero{display:flex;align-items:center;gap:14px;background:var(--ui-ink-wash),var(--ui-title-paint) center 60%/cover;border-block:1px solid var(--ui-hairline);padding:10px 16px;min-height:82px}
+#hero h2{white-space:nowrap}
+#hero b{color:var(--ui-porcelain);font-size:17px}
+#hero p{font-size:14px;margin-top:3px;color:var(--ui-muted)}
+#hero strong{color:var(--ui-hot-gold)}
+#hero img{height:60px;width:60px;border:1px solid var(--ui-gilding);margin-left:auto}
+#availability{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:var(--ui-text-sm);color:var(--ui-muted);padding:0 0 10px}
+#app #availability button{padding:2px 10px;min-height:30px;white-space:nowrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 14px;padding:14px 2px}
+dt{padding-top:3px;letter-spacing:.1em;color:var(--ui-gilding);font-weight:700}
+dd{font-size:16px}
+dt.big,dd.big{font-weight:700;color:var(--ui-hot-gold)}
+dt.locked,dd.locked{color:var(--ui-muted)}
+dd b{color:var(--ui-gilding);font-size:var(--ui-text-sm);font-weight:600;margin-right:10px}
+.meter .solo{background:var(--ui-line)}
+.points .ace{color:var(--ui-hot-gold);font-weight:700}
+#app #presets button{padding:5px 10px}
+#app #presets button[aria-pressed=true]{background:var(--ui-primary-fill);border-color:var(--ui-gilding)}
+.filters{border-top:1px solid var(--ui-hairline);padding-top:10px;justify-content:space-between}
+#app input{width:220px}
+#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(198px,100%),1fr));gap:8px;margin-top:10px;max-height:350px;overflow:auto;scrollbar-color:var(--ui-bronze) var(--ui-panel-recessed)}
+.person{display:flex;align-items:center;gap:10px;background:var(--ui-quiet);border:1px solid var(--ui-control-edge);padding:7px;text-align:left;min-width:0}
+.person[aria-pressed=true]{background:var(--ui-primary-fill);border-color:var(--ui-bronze)}
+.person img{width:54px;height:54px;object-fit:cover;border:1px solid var(--ui-field-edge)}
+.person i{margin-left:auto;font-style:normal;color:var(--ui-gilding);font-size:19px}
+.person b{display:block;font-size:16px}
+.person small{font-size:13px;display:block}
+.person .points{justify-content:flex-start;gap:6px;margin-top:0;font-size:13px}
+.person:disabled{opacity:.66;cursor:default}
+#combos{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#combos:empty{display:none}
+#app #combos button{font-size:14px;min-height:32px}
+.note{padding-top:12px;line-height:1.7}
+#status{color:var(--ui-hot-gold);max-width:100%;font-size:14px}
+#summary{margin-left:auto;font-size:14px}
+.pick{gap:8px;margin-bottom:10px}
+@media (max-width:1070px){
+ #wrapper{padding-inline:14px}
+ header{padding:12px 0}
+ main{grid-template-columns:306px minmax(0,1fr);gap:12px}
+ #bench{gap:7px;margin:10px 0}
+ #app #focus{padding:10px}
+ .slot{padding:4px}
+ .points{font-size:13px;gap:4px}
+ #hero{padding:8px 10px}
+ nav{padding:4px 7px 8px}
+ .shelf{gap:3px}
+ nav button b{font-size:16px}
+}
+@media(max-width:920px){
+ main{display:block}
+ #switcher{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:4px;font-size:15px}
+ #switcher button{min-height:34px}
+ nav{margin-bottom:10px;padding:5px}
+ .shelf:not(.picked),.shelf h3{display:none}
+ nav button{padding:4px}
+ nav button em{display:inline;margin-left:6px}
+ .slot figcaption{font-size:15px}
+ .title small{display:none}
+ .slot img{height:84px}
+ .off{width:24px;height:24px;right:2px;top:2px}
+ #hero img{display:none}
+ #summary{margin-left:0}
+}
+@media(max-width:620px){
+ #wrapper{padding-inline:8px}
+ #roles:not([hidden]){padding:6px;gap:6px;align-items:flex-start;font-size:13px}
+ #app #roles select{max-width:86px;padding:3px;font-size:13px}
+ .slot .points{column-gap:2px}
+ #bench{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tools{gap:5px}
+ .title{gap:8px}
+ header{gap:8px}
+ .slot.empty{min-height:70px}
+ #hero{display:block}
+ #prize{flex-wrap:wrap;align-items:baseline;gap:6px;padding:8px;font-size:14px}
+ #prize span{min-width:65%}
+ #app #prize button{margin-left:auto}
+ dl{gap:8px}
+ #app #focus{padding:6px}
+ .points{font-size:12px}
+ nav button em{display:block;margin-left:0;font-size:12px}
+ #switcher{font-size:14px}
+ #app #presets button,#app #more{padding:3px 6px;font-size:13px;min-height:32px}
+ #app #active button{padding:2px 6px;font-size:13px}
+ #app #combos button{height:auto;white-space:normal;text-align:left}
+ #players{grid-template-columns:1fr 1fr}
+ .person{gap:5px;padding:4px}
+ .person img{width:39px;height:39px}
+ .person .points{font-size:12px}
+ .person small{font-size:12px}
+ #app input{width:100%}
+}
+</style>
+</head>
+<body id="app">
+<div id="wrapper">
+<header>
+  <div class="title"><span class="seal">候选</span><div><h1>战场羁绊图谱</h1><small>两名持有者在场即可激活。2、3 点加强部队，4 点起改变打法。换兵种不掉点。</small></div></div>
+  <div class="tools"><label>剧本 <select id="scenario" aria-label="开局剧本"></select></label><a class="ui-button" href="docs/战场羁绊与武将收集.md">设计全文</a></div>
+</header>
+<div class="pick" id="presets">
+  <button class="ui-button" data-preset="18">枪将 4</button>
+  <button class="ui-button" data-preset="19">枪将 5</button>
+  <button class="ui-button" data-preset="20">枪将 6</button>
+  <button class="ui-button" data-preset="0">倾国 3 · 甄宓</button>
+  <button class="ui-button" data-preset="1">倾国 4 · 貂蝉</button>
+  <button class="ui-button" data-preset="6">六人三满</button>
+  <button class="ui-button" data-preset="9">巾帼与弓将</button>
+  <button class="ui-button" data-preset="10">卧龙与凤雏</button>
+  <button class="ui-button" data-preset="14">四项名将</button>
+  <button class="ui-button" data-preset="11">曹刘并立</button>
+  <select id="more" aria-label="更多试搭">
+    <option value="">更多试搭</option>
+    <optgroup label="五种兵科 · 三人满档">
+      <option value="23">骑将 · 马超</option>
+      <option value="24">水将 · 周泰</option>
+      <option value="25">弓将 · 黄忠</option>
+      <option value="26">枪将 · 赵云</option>
+      <option value="27">戟将 · 太史慈</option>
+    </optgroup>
+    <option value="2">倾国音律双满</option>
+    <option value="7">吕布配张飞</option>
+    <option value="8">吕布配关羽</option>
+    <option value="3">骑将虎卫</option>
+    <option value="4">赤壁水火</option>
+    <option value="15">曹操与诸葛亮</option>
+    <option value="21">枪将 2 · 关平陈到</option>
+    <option value="22">枪将 3 · 张飞关平</option>
+    <option value="16">三队枪兵</option>
+    <option value="17">张辽与甘宁</option>
+    <option value="12">拆阵攻门</option>
+    <option value="13">贾诩配李儒</option>
+  </select>
+  <button class="ui-button" data-preset="5">清空</button>
+  <span id="summary" aria-live="polite"></span>
+</div>
+<div id="bench" aria-label="假想首发"></div>
+<div id="roles" aria-live="polite" hidden></div>
+<div id="active" aria-label="已激活羁绊"></div>
+<main>
+  <div><div id="switcher" aria-label="羁绊分组"></div><nav id="list" aria-label="选择羁绊"></nav></div>
+  <section id="focus" class="ui-panel">
+    <div id="hero" aria-live="polite"></div>
+    <div id="prize" aria-live="polite"></div>
+    <div id="applies" aria-live="polite" hidden></div>
+    <dl id="rule"></dl>
+    <div id="availability" aria-live="polite"></div>
+    <div class="filters"><h3 id="heading"></h3><span id="status" role="status"></span><input type="search" placeholder="查姓名、羁绊、3点或4项" id="query" aria-label="查找武将"></div>
+    <div id="players"></div>
+    <div id="combos"></div>
+  </section>
+</main>
+<p class="note">设计预览，尚未接入游戏。试加只补空位，保留现有配兵。预设和试排会替换整队。换兵种可查看受益人和可附加缴械的招式。携械的陆军可同时享受攻坚，兵器战法不附加缴械。试搭不检查地形、解锁和装备库存。点选有取材说明的武将姓名，可查看他的系列定位。剧本开局按全图在仕和在野人选估算，可以跨阵营收集。其他试排也允许跨年代。仅预览在场羁绊，不模拟自动战斗。</p>
+</div>
+<script>
+'use strict';
+const {groups,people,forms,scenarios,branchTeams}=/*BOND_SCENES*/;
+/*MEASURE*/
+const $=id=>document.getElementById(id);
+const presets=[
+  ['倾国','大乔','小乔','甄氏'],
+  ['倾国','大乔','小乔','貂蝉'],
+  ['音律','貂蝉','大乔','小乔','蔡琰'],
+  ['骑将','马超','赵云','夏侯惇','许褚','关平'],
+  ['水将','周瑜','陆逊','甘宁','蔡琰','小乔'],
+  ['倾国'],
+  ['猛将','貂蝉','大乔','小乔','蔡琰','吕布','关羽'],
+  ['猛将','吕布','张飞'],
+  ['猛将','吕布','关羽'],
+  ['巾帼','吕玲绮','孙尚香','马云𫘧','黄忠','曹性'],
+  ['奇策','诸葛亮','庞统','郭嘉','法正'],
+  ['枭雄','曹操','刘备'],
+  ['攻坚','黄月英','诸葛亮','刘晔','高顺','马钧','关平'],
+  ['毒士','诸葛亮','庞统','贾诩','法正','李儒','程昱'],
+  ['谋主','曹操','诸葛亮','周瑜','司马懿','赵云','关羽'],
+  ['谋主','曹操','诸葛亮'],
+  ['枪将','赵云','关羽','张飞','许褚','曹操','吕蒙'],
+  ['奇兵','张辽','甘宁'],
+  ['枪将','赵云','关平','许褚'],
+  ['枪将','赵云','张飞','许褚'],
+  ['枪将','赵云','张飞','许褚','关平'],
+  ['枪将','陈到','关平','许褚'],
+  ['枪将','张飞','关平','许褚'],
+  ...Object.entries(branchTeams).map(([name,ns])=>[name,...ns])
+];
+const melee={大乔:'枪兵',小乔:'戟兵',甄氏:'骑兵',貂蝉:'骑兵',蔡琰:'戟兵',吕布:'骑兵',关羽:'枪兵'};
+const spearGuard={赵云:'骑兵',张飞:'戟兵',许褚:'枪兵',关平:'骑兵',关羽:'骑兵',陈到:'戟兵'};
+const defaultForms={
+  0:melee,1:melee,2:melee,6:melee,
+  3:{马超:'骑兵',夏侯惇:'骑兵',赵云:'骑兵'},
+  4:{周瑜:'舰船',陆逊:'舰船',甘宁:'舰船'},
+  9:{吕玲绮:'骑兵',马云𫘧:'骑兵',孙尚香:'弓弩',黄忠:'弓弩',曹性:'弓弩'},
+  11:{曹操:'枪兵',刘备:'枪兵'},
+  12:{高顺:'戟兵携械',刘晔:'弓弩携械',马钧:'枪兵携械'},
+  16:{赵云:'骑兵',关羽:'骑兵',张飞:'戟兵',许褚:'枪兵',曹操:'枪兵',吕蒙:'枪兵'},
+  18:spearGuard,19:spearGuard,20:spearGuard,21:spearGuard,22:spearGuard
+};
+for(const i of [23,24,25,26,27]){
+  const [key,...names]=presets[i];
+  const form=groups.find(g=>g.name===key).form;
+  defaultForms[i]=Object.fromEntries(names.map(n=>[n,form]));
+}
+let current='倾国',team=[],reading='';
+const display=n=>n==='甄氏'?'甄宓':n;
+const selected=n=>team.some(u=>u.name===n);
+const portrait=n=>`<img src="${people[n].portrait}" alt="">`;
+const label=n=>`<span class="points">${Object.entries(people[n].points).map(([k,v])=>`<span class="${v===3?'ace':''}">${k} ${v}</span>`).join('')}</span>`;
+const record=(n,form)=>fieldOfficer(people[n],form);
+const categories=[...new Set(groups.map(g=>g.category))];
+const info=k=>measure(k,team);
+function state(k){
+  const {rank,total,size,full}=info(k);
+  if(size===1&&total>=2)return '缺搭档';
+  return full?'满档':rank>=4?'打法改变':rank===3?'基础加强':rank===2?'基础生效':'未激活';
+}
+function advice(group,main){
+  const {name,cap,hint}=group,{size,total,full}=info(name);
+  if(full&&name==='倾国')return '貂蝉带上大乔、小乔、甄宓中的任意两人就能满档。双乔齐上还能兼得音律。';
+  if(full)return hint+'。'+(total>cap?'超出满档的点数可在有人离场时抵补。':'');
+  if(group.required&&!selected(main.name))return '少了'+main.name+'，其余三人齐上也只有 3 点。';
+  if(!size)return hint+'。';
+  if(size===1&&total===3)return '单将无法激活。再加一位持有者，就能开启 4 点效果。';
+  if(size===1&&total===2)return '需要两名持有者在场。'+hint+'。';
+  const missing=cap-total,room=team.length<6;
+  const options=Object.values(people).filter(p=>!selected(p.name)&&p.points[name]>=missing)
+    .sort((a,b)=>a.points[name]-b.points[name]);
+  if(!room)return '离满档差 '+missing+' 点，首发已满，换人时要扣掉离场者的贡献。';
+  if(!options.length)return hint+'。';
+  const examples=options.slice(0,3).map(p=>display(p.name)).join('、');
+  return '离满档还差 '+missing+' 点。可补入'+examples+(options.length>1?'中的一位':'')+'。';
+}
+function fill(k,ns,orders={}){
+  current=k;$('query').value='';
+  team=ns.map(n=>record(n,orders[n]));
+  const featured=groups.find(g=>g.name===k).required;
+  reading=featured&&ns.includes(featured)?featured:ns.find(n=>people[n].source)||'';
+  refresh();$('players').scrollTop=0;
+}
+function openingAdvice(g){
+  const i=$('scenario').selectedIndex,opening=g.openings[i];
+  const {rank,full}=measure(g.name,opening.map(n=>people[n]));
+  const absent=Object.values(people).filter(p=>p.points[g.name]&&['缺席','待登场'].includes(p.opening[i]));
+  const key=absent.find(p=>p.name===g.required);
+  const why=key?'，'+display(key.name)+key.opening[i]:'';
+  const note=full?'全图人选可凑满':rank?'全图最多 '+rank+' 点'+why:'全图不足两人'+why;
+  const outside=team.filter(u=>['缺席','待登场'].includes(people[u.name].opening[i]));
+  const warning=outside.length?'。当前试搭有 '+outside.length+' 人未在开局登场':'';
+  $('availability').innerHTML=`<span>${scenarios[i].name}开局，${note}${warning}。</span>`+
+    (rank?'<button class="ui-button" data-opening>按开局试排</button>':'');
+}
+function updateList(){
+  const q=$('query').value.trim(),key=groups.find(g=>g.name===q)?.name;
+  const value=/^([123])\s*点?$/.exec(q);
+  const count=/^([1-4])\s*(?:项|种)$/.exec(q);
+  const choices=Object.values(people).filter(p=>count?Object.keys(p.points).length===+count[1]:value?Object.values(p.points).includes(+value[1]):q?(key?p.points[key]:p.search.includes(q)):p.points[current])
+    .sort((a,b)=>(b.points[key||current]||0)-(a.points[key||current]||0));
+  $('heading').textContent=q?'查到 '+choices.length+' 人':current+'持有人';
+  $('status').textContent=team.length===6?'已满，移走一人再试':'点头像增减人选';
+  $('players').innerHTML=choices.map(p=>{
+    const n=p.name,added=selected(n);
+    const where=p.opening[$('scenario').selectedIndex],side=['在野','待登场','缺席'].includes(where)?where:where+'军';
+    return `<button class="person" data-toggle="${n}" aria-pressed="${added}" ${!added&&team.length===6?'disabled':''}>
+      ${portrait(n)}<span><b>${display(n)}</b>${label(n)}<small>${side}</small></span><i>${added?'✓':'＋'}</i></button>`;
+  }).join('')||'<small>没有匹配的候选人</small>';
+}
+function showRole(){
+  const names=team.map(u=>u.name).filter(n=>people[n].source);
+  if(!names.includes(reading))reading=names[0]||'';
+  const box=$('roles');box.hidden=!reading;
+  if(!reading){box.replaceChildren();return}
+  const p=people[reading];
+  box.innerHTML=`<select aria-label="查看名将定位">${names.map(n=>`<option value="${n}" ${n===reading?'selected':''}>${display(n)}</option>`).join('')}</select><div><strong>${p.source}</strong>　${p.play}</div>`;
+  for(const button of $('bench').querySelectorAll('[data-read]'))button.setAttribute('aria-pressed',button.dataset.read===reading);
+}
+$('roles').onchange=e=>{reading=e.target.value;showRole()};
+// Try an addition without ever replacing the user's current assignments.
+function completion(g){
+  if(info(g.name).full||team.length===6)return [];
+  const pool=g.holders.filter(n=>!selected(n)).map(n=>people[n]);
+  const next=team.slice(),more=[];
+  while(pool.length&&next.length<6){
+    const gap=g.cap-measure(g.name,next).total;
+    const exact=pool.findIndex(p=>p.points[g.name]===gap);
+    const [p]=pool.splice(Math.max(0,exact),1);
+    next.push(record(p.name));more.push(p.name);
+    if(measure(g.name,next).full)return more;
+  }
+  return [];
+}
+function showPrize(g,rank,recipients){
+  const box=$('prize'),full=rank===g.cap,add=completion(g);
+  const missingForm=g.form&&!recipients.length;
+  box.classList.toggle('earned',full);
+  const title=full?'已满档':g.cap+' 点满档';
+  const button=add.length?'<button class="ui-button" data-complete>试加'+add.map(display).join('、')+'</button>':'';
+  const note=g.special?'每支对应部队首次有机会即可发动额外攻击，此后至少间隔 6 回合。':'';
+  const body=full?(g.special||g.plan):g.actions.at(-1);
+  box.innerHTML='<strong>'+title+'</strong><span>'+body+
+    (note?'<small>'+note+'</small>':'')+
+    (full&&missingForm?'<small>满档已保留。换上'+g.form+'才能使用。</small>':'')+'</span>'+button;
+}
+function showEffects(g,rank,recipients){
+  const box=$('applies');
+  const sources=team.filter(u=>u.points[g.name]).map(u=>display(u.name)+'（'+u.points[g.name]+'点）');
+  const line=(title,body)=>`<p><b>${title}</b><span>${body}</span></p>`;
+  const rows=[line('提供点数',sources.join('、')||'尚未上阵')];
+  if(g.form){
+    const names=team.filter(u=>recipients.includes(u.name)).map(u=>display(u.name)+'（'+u.form+'）');
+    const note=!rank?'至少两名持有者在场才能生效。':names.length?'':'暂无对应部队，换兵即可受益，点数保持不变。';
+    rows.push(line(rank?'受益部队':'对应部队',(names.join('、')||'无'+g.form)+(note?'。'+note:'')));
+  }
+  if(g.name==='枪将'&&rank&&recipients.length){
+    if(rank<4)rows.push(line('缴械战法','4 点起可附加缴械。当前枪兵只享受普攻减伤。'));
+    else{
+      for(const n of recipients){
+        const moves=disarmMoves(people[n].spear,rank);
+        rows.push(line(display(n),moves.length?moves.map(m=>m.name).join('、')+'可使敌军缴械。':'当前没有符合档位的战法，仍享受普攻减伤。'));
+      }
+      rows.push(line('缴械','4 回合内下一次普攻落空，仍可移动和施法。被挡后的下一次普攻免疫缴械。对敌招式缴械命中者，自保和支援招式缴械身旁一格的敌军。齐刺独立发动。'));
+    }
+  }
+  if(g.name==='倾国'&&rank)rows.push(line('作用对象',rank===4?'全体敌军普攻减弱。满档后敌军下次发动攻势时策反最重的两队，双方全带近战也能生效。':'全体敌军。双方都带近战也能生效。'));
+  box.hidden=false;
+  box.innerHTML=rows.join('');
+}
+function refresh(){
+  const g=groups.find(g=>g.name===current),{total,rank,cap}=info(current);
+  const recipients=beneficiaries(g,team);
+  for(const b of document.querySelectorAll('[data-preset]')){
+    const [key,...names]=presets[b.dataset.preset];
+    b.setAttribute('aria-pressed',key===current&&names.length===team.length&&names.every(n=>team.some(u=>u.name===n&&u.form===record(n,defaultForms[b.dataset.preset]?.[n]).form)));
+  }
+  $('summary').textContent=`首发 ${team.length} / 6　激活 ${groups.filter(g=>info(g.name).rank).length} 种　满档 ${groups.filter(g=>info(g.name).full).length} 种`;
+  $('bench').innerHTML=Array.from({length:6},(_,i)=>{
+    const u=team[i];
+    if(!u)return `<div class="slot empty"><div><span>＋</span>空位</div></div>`;
+    const n=u.name,engaged=rank&&recipients.includes(n);
+    const form=`<select data-form="${n}" aria-label="${display(n)}的作战形态">${forms.map(t=>`<option ${u.form===t?'selected':''}>${t}</option>`).join('')}</select>`;
+    return `<div class="slot${engaged?' recipient':''}"><figure>${portrait(n)}<figcaption>${people[n].source?`<button data-read="${n}" aria-pressed="${n===reading}" title="查阅${display(n)}的定位">${display(n)}</button>`:display(n)}</figcaption></figure>
+      <button class="off" data-toggle="${n}" aria-label="移走${display(n)}">×</button>${label(n)}${form}</div>`;
+  }).join('');
+  showRole();
+  const active=groups.filter(item=>info(item.name).rank>0);
+  $('active').innerHTML=active.length?'<small>已激活</small>'+active.map(({name})=>{
+    const {rank,full}=info(name);
+    return `<button class="ui-button ${full?'complete':''}" data-key="${name}">${name} ${rank}${full?'　满':''}</button>`;
+  }).join(''):'<small>先选羁绊，再点武将头像。搜姓名可加入没有该项羁绊的武将。</small>';
+  $('switcher').innerHTML=categories.map(c=>`<button data-category="${c}" aria-pressed="${c===g.category}">${c}</button>`).join('');
+  function item(g){
+    const k=g.name,{total,rank,cap}=info(k);
+    return `<button data-key="${k}" class="${rank===cap?'complete':''}" aria-pressed="${k===current}"><b class="${rank===cap?'gold':''}">${k}</b><em class="${rank?'gold':''}">${Math.min(total,cap)} / ${cap}</em>
+      <span class="meter">${Array.from({length:cap},(_,i)=>`<i class="${i<total?(rank?'on':'solo'):''}"></i>`).join('')}</span></button>`;
+  }
+  $('list').innerHTML=categories.map(c=>`<section style="--count:${groups.filter(gr=>gr.category===c).length}" class="shelf ${c===g.category?'picked':''}"><h3>${c}</h3>${groups.filter(gr=>gr.category===c).map(item).join('')}</section>`).join('');
+  const main=people[g.lead];
+  const msg=advice(g,main);
+  $('hero').innerHTML=`<h2>${current}</h2><div><b>${Math.min(total,cap)} / ${cap}　<strong>${state(current)}</strong></b><p>${msg}</p></div>${portrait(main.name)}`;
+  showPrize(g,rank,recipients);
+  showEffects(g,rank,recipients);
+  const selectedEffects=currentEffects(g.actions,rank);
+  const actions=g.actions.map((action,i)=>{
+    const score=i+2,on=selectedEffects.includes(action),cls=on?'big':'locked';
+    const next=rank?rank+1:Math.max(2,total+1);
+    const tag=score===cap?'满档':on?(score<4?'基础':'当前'):score===next?'下一档':'';
+    return `<dt class="${cls}">${score} 点</dt><dd data-score="${score}" class="${cls}">${tag?'<b>'+tag+'</b>':''}${action}</dd>`;
+  }).join('');
+  $('rule').innerHTML=actions+(!info(current).full||g.special?'<dt>用法</dt><dd>'+g.plan+'</dd>':'')+'<dt>应对</dt><dd>'+g.counter+'</dd>';
+  openingAdvice(g);
+  $('combos').innerHTML=g.teams.map((names,i)=>`<button data-combo="${i}" class="ui-button">试排　${names.map(display).join('、')}</button>`).join('');
+  updateList();
+}
+$('scenario').replaceChildren(...scenarios.map(s=>new Option(s.name+'（'+s.year+'）',s.name)));
+$('scenario').value='群雄集结';
+$('scenario').onchange=()=>{openingAdvice(groups.find(g=>g.name===current));updateList()};
+$('more').onchange=e=>{
+  if(!e.target.value)return;
+  const [key,...ns]=presets[e.target.value];fill(key,ns,defaultForms[e.target.value]);e.target.value='';
+};
+$('query').oninput=()=>{updateList();$('players').scrollTop=0};
+$('bench').onchange=e=>{
+  const n=e.target.dataset.form;
+  if(n){team=team.map(u=>u.name===n?record(n,e.target.value):u);refresh()}
+};
+$('wrapper').addEventListener('click',e=>{
+  const button=e.target.closest('button');if(!button)return;
+  const {preset,category,toggle,combo,read}=button.dataset;
+  if(read){reading=read;showRole();return}
+  const key=button.dataset.key||(category&&groups.find(g=>g.category===category).name);
+  if(button.hasAttribute('data-complete')){
+    const g=groups.find(g=>g.name===current),extra=completion(g);
+    const needsForm=g.form&&!beneficiaries(g,team).length;
+    const form=g.name==='攻坚'?'枪兵携械':g.form;
+    team.push(...extra.map((n,i)=>record(n,needsForm&&i===0?form:undefined)));
+    reading=extra.find(n=>people[n].source)||reading;
+    refresh();
+  }
+  if(button.hasAttribute('data-opening'))fill(current,groups.find(g=>g.name===current).openings[$('scenario').selectedIndex]);
+  if(preset!==undefined){const [k,...ns]=presets[preset];fill(k,ns,defaultForms[preset])}
+  if(combo!==undefined)fill(current,groups.find(g=>g.name===current).teams[combo]);
+  if(key){current=key;$('query').value='';refresh();$('players').scrollTop=0}
+  if(toggle){
+    if(selected(toggle))team=team.filter(u=>u.name!==toggle);
+    else if(team.length<6){team.push(record(toggle));if(people[toggle].source)reading=toggle;}
+    refresh();
+  }
+});
+fill('枪将',presets[19].slice(1),defaultForms[19]);
+</script>
+</body>
+</html>

@@ -29,7 +29,9 @@ export function tacticShapeCells(b,u,s,target,range){
  if(g.kind==='line')return tacticRay(b,u,target,reach);
  if(g.kind==='burst'){
   const cells=[];for(let y=0;y<8;y++)for(let x=0;x<14;x++){
-   const p={x,y};if(hexDistance(target,p)<=g.radius&&hexDistance(u,p)<=reach&&hexDistance(u,p)>=(s.minRange||0)&&!blocked(b,x,y))cells.push(p);
+   const p={x,y};
+   const aimedWork=s.id==='bombard'&&['gate','building'].includes(target.type)&&target.x===x&&target.y===y;
+   if(hexDistance(target,p)<=g.radius&&hexDistance(u,p)<=reach&&hexDistance(u,p)>=(s.minRange||0)&&(aimedWork||!blocked(b,x,y)))cells.push(p);
   }return cells;
  }
  const a=toAxial(u),t=toAxial(target),vx=t.q-a.q+(t.r-a.r)/2,vy=(t.r-a.r)*Math.sqrt(3)/2;

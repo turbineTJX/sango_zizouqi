@@ -55,7 +55,7 @@ test('head-on marching armies meet on the road without passing through each othe
   const r=activeBattles(s)[0];assert.equal(r.kind,'field');assert.equal(r.armyIds.length,2);const [a,b]=s.armies;assert.ok(Math.abs(armyPosition(s,a).x-armyPosition(s,b).x)<.01);assert.ok(Math.abs(armyPosition(s,a).y-armyPosition(s,b).y)<.01);resume(s);
 });
 test('delegating locks deployment; takeover does not rewind date, RNG, casualties or cooldowns',()=>{
-  const s=encounter(),r=activeBattles(s).find(r=>r.awaiting&&r.armies.some(a=>a.faction==='cao'));assert.ok(r);chooseEncounter(s,r.id,false);runTo(s,s.campaign.day+3);const before=JSON.stringify(r.battle),day=s.campaign.day;
+  const s=encounter(),r=activeBattles(s).find(r=>r.awaiting&&r.armies.some(a=>a.faction==='cao'));assert.ok(r);chooseEncounter(s,r.id,false);advanceCampaignStep(s);assert.ok(r.battle.tick>0&&!r.settled);const before=JSON.stringify(r.battle),day=s.campaign.day;
   assert.equal(takeOverBattle(s,r.id),null);assert.equal(JSON.stringify(s.battle),before);assert.equal(s.campaign.day,day);assert.ok(s.battle.deploymentLocked);
   const u=s.battle.sides[0].units[0];assert.ok(configureUnitTactics(s,u.id,u.tactics));assert.ok(deployUnit(s.battle,u.id,0,0));resume(s);
 });
@@ -145,7 +145,7 @@ test('combat desertions are never healable and dissolved officers are not duplic
     advanceCampaignDay(s);resume(s);
     for(const u of r.battle.sides.flatMap(x=>x.units)){
       assert.equal(battleWounded(u),recoverableWounded(u));
-      if(u.battleDeserted)assert.equal(battleWounded(u),Math.max(0,Math.floor((u.battleDamage-u.battleDeserted)*.35)-u.healed));
+      if(u.battleDeserted)assert.equal(battleWounded(u),Math.max(0,Math.floor((u.battleDamage-u.battleDeserted)*.5)-u.healed));
       if(u.supplyPenalty){
         hungry=true;
         assert.ok(!visibleStatuses(r.battle,u).some(x=>x.key==='hunger'));

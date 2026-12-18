@@ -26,7 +26,9 @@ test('a large city can develop and retry while forming a normal army, but cannot
  const development=['commerce','farm','barracks'].reduce((n,k)=>n+BUILDING_DESIGNS[k].cost,0);
  const army=3*trainingCost('cavalry',3000);
  const retry=development;assert.ok(initial-army-development-retry>=ECONOMY_RULES.budget.goldReserve);
- assert.ok(6*trainingCost('cavalry',3000)+development+ECONOMY_RULES.budget.goldReserve>initial);
+ const sixTeams=6*trainingCost('cavalry',3000);
+ assert.ok(sixTeams+development+ECONOMY_RULES.budget.goldReserve<=initial);
+ assert.ok(sixTeams+development+retry+ECONOMY_RULES.budget.goldReserve>initial);
  assert.ok(ECONOMY_RULES.opening.manpower.large>=9000);
 });
 test('larger armies and advanced equipment retain real recurring money and ration demand',()=>{

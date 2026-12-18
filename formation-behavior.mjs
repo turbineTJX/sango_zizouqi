@@ -1,7 +1,8 @@
 import {hexDistance,sideCell,insideHexGrid} from './hex-grid.mjs';
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
-import {FORMATION} from './combat-rules.mjs';
+import {unitFormationCell} from './battle-formations.mjs';
+import {COMBAT,FORMATION} from './combat-rules.mjs';
 const onField=u=>u&&u.status==='active'&&u.hp>0&&!u.isDecoy;
 const local=u=>sideCell(u,u.side);
 const range=u=>TROOP_DESIGNS[combatType(u)]?.range||1;
@@ -37,7 +38,12 @@ function derive(b,u){
 }
 export function deploymentBehaviorFor(b,u){return u.deploymentBehavior||(!b.deploymentLocked&&onField(u)?derive(b,u):null);}
 export function formationUnitView(b,u){return u.deploymentBehavior?u:{...u,deploymentBehavior:deploymentBehaviorFor(b,u)};}
-export function establishFormation(b,u){if(onField(u)&&!u.deploymentBehavior)u.deploymentBehavior=derive(b,u);}
+export function establishFormation(b,u){
+ if(!onField(u)||u.deploymentBehavior)return;
+ u.deploymentBehavior=derive(b,u);
+ const bonus=unitFormationCell(b,u)?.intent;
+ if(bonus)u.intent=Math.max(0,Math.min(COMBAT.intentCap,u.intent+bonus));
+}
 export function lockFormation(b){for(const s of b.sides)for(const u of s.units)establishFormation(b,u);}
 export function formationPeer(b,u,kind){
  const d=deploymentBehaviorFor(b,u),id=d?.[kind+'Id'];
@@ -53,7 +59,7 @@ export function validDeploymentBehavior(b,u){
  if(!d)return !b.deploymentLocked||u.status!=='active';
  if(Object.keys(d).sort().join(',')!=='careIds,createdAt,flank,guardId,intentId,origin,screenId,troop')return false;
  if(!d.origin||Object.keys(d.origin).sort().join(',')!=='x,y'||!insideHexGrid(d.origin.x,d.origin.y)||!Number.isInteger(d.createdAt)||d.createdAt<0||d.createdAt>b.tick||!TROOP_DESIGNS[d.troop])return false;
- if(d.createdAt===0&&sideCell(d.origin,u.side).x>4)return false;
+ if(sideCell(d.origin,u.side).x>4)return false;
  if(![null,'upper','lower'].includes(d.flank)||!Array.isArray(d.careIds)||d.careIds.length>2||new Set(d.careIds).size!==d.careIds.length)return false;
  const ids=[d.screenId,d.intentId,d.guardId,...d.careIds];
  return ids.every(id=>id===null||typeof id==='string'&&id!==u.id&&b.sides[u.side].units.some(v=>v.id===id&&(v.arrivalTick||0)<=d.createdAt&&(!v.deploymentBehavior||v.deploymentBehavior.createdAt<=d.createdAt)));

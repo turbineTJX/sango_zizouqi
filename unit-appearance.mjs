@@ -1,9 +1,13 @@
 import {equippedTreasureIds} from './treasure-equipment.mjs';
-import {combatType,combatFamily} from './troop-equipment.mjs';
+import {combatType,combatFamily,carriedWeaponTactic} from './troop-equipment.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {treasureAppearance} from './treasure-appearance.mjs';
 
-export const siegeAppearance=u=>TROOP_DESIGNS[combatType(u)]?.equipmentSlot==='siege'?combatType(u):null;
+export function siegeAppearance(u,b=null){
+ const weapon=carriedWeaponTactic(u);
+ if(weapon&&b&&(u.tacticAim?.skillId===weapon||b.effects?.some(e=>e.from===u.id&&e.skill&&e.troop===u.equipment.siege)))return u.equipment.siege;
+ return TROOP_DESIGNS[combatType(u)]?.equipmentSlot==='siege'?combatType(u):null;
+}
 export function unitModelKey(pack,u){
  const type=combatType(u),siege=siegeAppearance(u);
  if(!siege&&['spear','halberd','cavalry','archer'].includes(combatFamily(u))&&equippedTreasureIds(u).some(treasureAppearance))return `builtin:troop:${type}:${u.side===1?1:0}:${equippedTreasureIds(u).filter(treasureAppearance).join('+')}`;
@@ -25,7 +29,7 @@ const shapes={
 };
 shapes.heavyRam=shapes.ram+'<path d="M14 32h61v14H14zM17 35h55M17 40h55M26 28v21m18-21v21m18-21v21M16 28l27-17 30 17"/>';
 // Native vector fallback remains readable when image assets or WebGL are absent.
-export function siegeFigureMarkup(u){
- const type=siegeAppearance(u);if(!type)return '';
+export function siegeFigureMarkup(u,b=null){
+ const type=siegeAppearance(u,b);if(!type)return '';
  return `<svg class="unit-equipment-model" data-model-type="${type}" viewBox="0 0 96 78" aria-hidden="true"><ellipse class="equipment-shadow" cx="48" cy="70" rx="40" ry="6"/><g class="equipment-frame">${shapes[type]}${wheels}</g><path class="equipment-banner" d="M83 23V4m0 0h11l-3 4 3 4H83"/></svg>`;
 }

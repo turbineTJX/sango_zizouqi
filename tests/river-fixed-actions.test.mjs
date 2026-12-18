@@ -26,8 +26,8 @@ test('river swaps switch both fixed repertoires before the preview and formation
    assert.equal(draft.swapId,archer.id);
    const guardModel=deploymentSupportModel(b,guard.id,null,draft),archerModel=deploymentSupportModel(b,archer.id,null,draft);
    const view=guardModel.view,[previewGuard,previewArcher]=view.sides[side].units;
-   assert.deepEqual(guardModel.rows,[]);assert.deepEqual(previewGuard.tactics,['phalanx']);
-   assert.deepEqual(archerModel.rows,[]);assert.deepEqual(previewArcher.tactics,['broadside']);
+   assert.deepEqual(guardModel.rows,[]);assert.deepEqual(previewGuard.tactics,['spearThrust','warCry','phalanx']);
+   assert.deepEqual(archerModel.rows.map(r=>r.skill.id),['rally']);assert.deepEqual(previewArcher.tactics,['rally','wildfire']);
    assert.deepEqual(deploymentSupportModel(b,archer.id).rows.map(r=>r.skill.id),['rally']);
    assert.equal(previewGuard.formType,null);assert.equal(previewArcher.formType,'ship');
    assert.deepEqual(previewGuard.tactics,learnedTacticIds(previewGuard));assert.deepEqual(previewArcher.tactics,learnedTacticIds(previewArcher));
