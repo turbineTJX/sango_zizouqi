@@ -12,7 +12,7 @@ import {armyWaitingOrder} from '../campaign-state.mjs';
 import {activePlans} from '../strategic-intent.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {officerCommitments,withFactionTask} from './faction-coordination.mjs';
-import {applyDefenseMuster} from './local-defense-muster.mjs';
+import {applyDefenseMuster,projectDefenseMuster} from './local-defense-muster.mjs';
 import {assignCityRelief,committedAid,committedCityRelief,dispatchLightDefense,lightReliefOfficers} from './light-defense-relief.mjs';
 import {requiredGarrisonPower,macroDefenseThreats} from './defense-threats.mjs';
 
@@ -70,10 +70,26 @@ export function musterMacroDefense(s,faction){
   if(q)withFactionTask(s,q,muster);else muster();
  }
 }
-function localPower(s,c){
- const residents=occupationRoster(s,c).filter(u=>!u.scouting);
+function localPower(s,c,departing=null){
+ const residents=occupationRoster(s,c).filter(u=>!u.scouting&&!departing?.has(u.id));
  const stationed=s.armies.filter(a=>a.faction===c.owner&&!a.disbanded&&a.location===c.id&&!a.travel&&!a.route.length&&!a.diplomaticTask&&!armyWaitingOrder(s,a.id));
  return strategicPower(s,cityForce(c,{units:residents}))+stationed.reduce((n,a)=>n+strategicPower(s,a),0);
+}
+// A decoy on a road can justify an interception, but cannot stand in for
+// every defender of the city. Forecast only a muster the city can pay for
+// with residents who will still be there after the sortie.
+function sortieForce(s,c,candidates,gap){
+ const units=[];
+ for(const u of candidates.slice(0,10)){
+  units.push(u);
+  if(strategicPower(s,plannedCombatForce(s,c,units))<gap)continue;
+  const leaving=new Set(units.map(unit=>unit.id));
+  if(c.garrison>0||localPower(s,c,leaving)>0)return units;
+  const idle=cityPersonnel(s,c.id).filter(o=>!o.army&&!o.cityUnit&&!leaving.has(o.unit.id)
+   &&!officerCommitments(s,o.unit.id).length&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id)));
+  return projectDefenseMuster(s,c,idle.map(o=>o.unit)).men>0?units:[];
+ }
+ return [];
 }
 function interruptiblePlans(s,c){
  const local=new Set(c.units.filter(u=>u.troops>0&&!u.mission&&!u.scouting).map(u=>u.id));
@@ -132,10 +148,11 @@ export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancel
   const point=rows[0].point;
   const uncovered=need>0||coverage.waves.some(w=>w.gap>0);
   if(!battleAt(s,c.id)&&point&&rows.every(r=>r.point===point)&&field>=enemy*SORTIE_RATIO){
-   const units=availableUnits(s,c,{defenseTarget:point}).slice(0,10);
    const mission=s.campaign.ai.supports.find(q=>q.faction===faction&&q.kind==='guard'&&q.target===point);
-   if(mission&&committedGuardPower(s,mission)>=enemy*SORTIE_RATIO)continue;
-   if((mission||s.campaign.ai.supports.filter(q=>q.faction===faction&&q.kind!=='city-relief').length<SUPPORT.maxMissions)&&units.length&&strategicPower(s,plannedCombatForce(s,c,units))>=enemy*SORTIE_RATIO&&commandUnits(s,c,units,point,'guard','本旬本城实力足以迎击，出击道路上的可见敌军')){
+   const gap=enemy*SORTIE_RATIO-(mission?committedGuardPower(s,mission):0);
+   if(gap<=0)continue;
+   const units=sortieForce(s,c,availableUnits(s,c,{defenseTarget:point}),gap);
+   if((mission||s.campaign.ai.supports.filter(q=>q.faction===faction&&q.kind!=='city-relief').length<SUPPORT.maxMissions)&&units.length&&commandUnits(s,c,units,point,'guard','保留城防，按道路上可见敌军的实力补足迎击兵力')){
     const ids=units.map(u=>u.id),army=s.armies.find(a=>a.faction===faction&&a.units.some(u=>ids.includes(u.id)));if(army)army.task='出击';
     if(mission)mission.officerIds.push(...ids);else s.campaign.ai.supports.push({id:s.campaign.ai.nextSupportId++,faction,kind:'guard',target:point,battleId:null,officerIds:ids,createdDay:s.campaign.day,lastNeededDay:s.campaign.day,deadline:s.campaign.day+SUPPORT.missionDays});
     continue;

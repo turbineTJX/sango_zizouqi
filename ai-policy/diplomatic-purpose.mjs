@@ -1,15 +1,15 @@
 import {isAIControlled} from '../player-faction.mjs';
 import {dismissDiplomat} from '../diplomatic-operations.mjs';
-import {diplomaticResources} from '../diplomatic-proposals.mjs';
+import {diplomaticResources,context as diplomaticContext,evaluateDiplomaticProposal,decideDiplomaticProposal} from '../diplomatic-proposals.mjs';
 import {relationAfterGift} from '../diplomatic-traits.mjs';
 import {diplomaticRelation,diplomaticActionUnlocked} from '../diplomatic-access.mjs';
-import {factionsHostile} from '../diplomacy-relations.mjs';
+import {factionsHostile,clausePreventsWar} from '../diplomacy-relations.mjs';
 import {intelligenceWorld,cityIntelligence} from '../strategic-vision.mjs';
 import {cityRoads,mapNode} from '../road-network.mjs';
 import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
 import {cityFoodReserve} from '../domestic-state.mjs';
 import {cityBudget} from '../city-budget.mjs';
-import {DIPLOMACY_RULES as R,DIPLOMACY_RELATION_ACTIONS as ACTIONS,DIPLOMACY_WORK as WORK,DIPLOMACY_RELATION_TIERS as TIERS} from '../data/design/diplomacy-rules.mjs';
+import {DIPLOMACY_AI as AI,DIPLOMACY_RULES as R,DIPLOMACY_RELATION_ACTIONS as ACTIONS,DIPLOMACY_WORK as WORK,DIPLOMACY_RELATION_TIERS as TIERS} from '../data/design/diplomacy-rules.mjs';
 
 function attackTargets(s,faction,view,strategy){
  const goal=strategy?.goal;
@@ -32,6 +32,36 @@ export function recallConflictingGifts(s,faction){
  for(const p of gifts){
   if(targets.has(p.factions[1])&&d.assignments.some(a=>a.projectId===p.id&&a.officerId===p.officerId&&!a.dismissed))
    dismissDiplomat(s,p.officerId,{faction,scheduled:true});
+ }
+}
+
+// A nominal payment may buy a quiet border, but giving up a viable march
+// costs more. Only review incoming unsigned terms, after this turn's military
+// reassessment. The usual diplomatic review still handles all other offers.
+export function reviewCampaignTruces(s,faction){
+ if(!isAIControlled(s,faction)||s.campaign.ai.factions[faction].strategy.critical)return;
+ for(const offer of s.campaign.diplomacy.proposals){
+  if(offer.status!=='pending'||offer.factions[1]!==faction||offer.expiresDay<s.campaign.day
+   ||offer.approvals[faction]?.version===offer.version)continue;
+  const other=offer.factions[0];
+  if(!factionsHostile(s,faction,other)||!offer.clauses.some(c=>clausePreventsWar(c,faction,other)))continue;
+  const plans=offensivePlans(s).filter(p=>p.faction===faction&&p.phase==='attack'
+   &&p.military.recovery.feasible&&p.military.attackPower>p.military.defensePower*p.military.requiredAdvantage
+   &&cityIntelligence(s,p.target,faction).owner===other);
+  if(!plans.length)continue;
+  const columns=s.armies.filter(a=>a.faction===faction&&!a.disbanded&&!a.hunger&&a.route.length
+   &&plans.some(p=>p.target===a.target&&a.units.every(u=>p.officerIds.includes(u.id)))
+   &&!s.campaign.battles.some(b=>!b.settled&&b.armyIds.includes(a.id)));
+  const men=columns.reduce((n,a)=>n+a.units.reduce((sum,u)=>sum+u.troops,0),0);
+  if(!men)continue;
+  const home=diplomaticContext(s,faction);
+  if(home.shortGrain||home.pressure>home.power*.3)continue;
+  const assessment=evaluateDiplomaticProposal(s,offer,faction);
+  // Value a march at a quarter of the ordinary deployment rate, capped
+  // below a city concession. Credit the basic peace opportunity charge.
+  const price=Math.min(AI.smallCityBaseValue*.4,men*AI.aidCostPerTroop*.25);
+  if(assessment.approve&&assessment.score+AI.peaceOpportunityCost<price)
+   decideDiplomaticProposal(s,offer.id,'reject',{faction,automatic:true});
  }
 }
 

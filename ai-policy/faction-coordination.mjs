@@ -167,7 +167,20 @@ export function coordinationPairs(s,faction,pairs,limit){
  const order=previous?.signature===signature&&previous.order?previous.order:pairs.map(key);
  const offset=previous?.signature===signature?previous.offset%Math.max(1,pairs.length):0;
  const held=frontlineMissions(s,faction),priority=pairs.filter(p=>held.some(m=>m.cityId===p.staging.id&&m.target===p.target.id));
- const chosen=[...priority];let scanned=0;
+ const chosen=priority.slice(0,limit);let scanned=0;
+ // A rotating queue must notice a newly exposed border even if the set
+ // of roads did not change. Keep seats for normal rotation and never act
+ // on the absence of defenders in a stale or unknown report.
+ if(pairs.length>limit&&chosen.length<limit-1){
+  const gaps=pairs.filter(p=>p.visible&&p.empty&&Number.isFinite(p.distance)&&!chosen.includes(p))
+   .sort((a,b)=>a.distance-b.distance);
+  const seen=new Set(chosen.map(p=>p.target.id));
+  for(const p of gaps){
+   if(seen.has(p.target.id))continue;
+   chosen.push(p);seen.add(p.target.id);
+   if(chosen.length>=limit-1||chosen.length>=priority.length+2)break;
+  }
+ }
  while(scanned<pairs.length&&chosen.length<limit){const p=byKey.get(order[(offset+scanned++)%pairs.length]);if(!chosen.includes(p))chosen.push(p);}
  v.search[faction]={signature,order,offset:pairs.length?(offset+scanned)%pairs.length:0};return chosen;
 }

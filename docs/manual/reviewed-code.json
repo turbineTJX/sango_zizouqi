@@ -9272,7 +9272,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5": {
+    "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9281,7 +9281,7 @@
       "activity-retention.mjs": "436dd077d935f50a7f37bac98bc63e9257600ecece74b8a27d4d3975781cee50",
       "ai-policy/action-authorization.mjs": "e866b13d76f171d577a0cd85eeaef51de16f1271c308dcaea238090ccde91d53",
       "ai-policy/action-purpose.mjs": "79de243a3352e0c25ec273e5fcdb188eaa793a3990086fca846c61e6a0d3dc75",
-      "ai-policy/action-runtime.mjs": "3f24473b26b4453e8a3313fbc7b303ad031e16326a575394650e7a3af31c5f11",
+      "ai-policy/action-runtime.mjs": "95a4a8936e9b005e218a7c8778a6d077d788dd7d5a4be3631211bf4155de463b",
       "ai-policy/army-formations.mjs": "d89f2604ad32745fb744c7b97279e8978763f7b7e3965d40b656091cfb94460f",
       "ai-policy/bandit-expedition.mjs": "c6a682b66e0eaf21e09536d765af57b85e09d6bc3a402ec29af4712fbc565149",
       "ai-policy/campaign-payoff.mjs": "a5b20f101cb76ab3a5a5c9c81494642fe5413c55cc6c30ff157eb42954ad935b",
@@ -9291,21 +9291,21 @@
       "ai-policy/departure.mjs": "f66f36d7f78a9c7658b5bb08309f8cf482b21263ee1e3f3294a7c685176cba5d",
       "ai-policy/diplomatic-appointments.mjs": "456b5e8efaf90a08eb6fc96dafb59df8fadb27170dc55976f4873b4a3860758d",
       "ai-policy/diplomatic-handoff.mjs": "999f985118a1ef16d2eee67f0d01776808fca1c6fecfb46b8ca1fb120ca95b74",
-      "ai-policy/diplomatic-purpose.mjs": "ae874d020057eeacc05d33121de03cd6a84f2d00ccc5257d7fa0c303fc7404bc",
+      "ai-policy/diplomatic-purpose.mjs": "3eab2cfeb67310f7a04c17def493eecdede8004c4bbbdfb63a36bc999945d202",
       "ai-policy/domestic-staffing.mjs": "3270385466389e6215c4620dfd2dcc47e9ac4c3e33f9fad2d43a3b37db3f9205",
       "ai-policy/envoy-city-defense.mjs": "67b5094746c87676d30d19099dc48ea1fe0ab9274b1a00541f376441e6df0ed8",
       "ai-policy/expedition-march-supply.mjs": "ae5420a02fac9a7a8d1dc704df67a084676b7318aaefaf4d01dcfa654af3103a",
       "ai-policy/faction-assessment.mjs": "ef082545ac9397831c7818c608b4d60658819ac7abf070fed74979e2d7fed7d4",
-      "ai-policy/faction-coordination.mjs": "7203691d971783c3dc4d6762c5a960127759281dc7833a5b82649b13d4089844",
+      "ai-policy/faction-coordination.mjs": "be1feb5028894ed8c3f0544454008e0cf9b8f8cc4e4807ff982fb83e33ff397a",
       "ai-policy/faction-demand.mjs": "2bf195bde8df4ddbd792d3ebb547d678ea40d340c0984ebaf5a39ad88d12d2a1",
-      "ai-policy/faction-methods.mjs": "2991ca8bc7f136cd650f2a4eff718ccf75a5757c42f15d1df81a5f4659daac9d",
+      "ai-policy/faction-methods.mjs": "f72ac865e5dfdf60ab9ec68e785a60b7e908ab4b5696c6a7b5b95a3a286a0049",
       "ai-policy/food-relief.mjs": "8ab43733d9bfb9505024b8bd0861c97efb283ac535333ae4264356b11031c7bc",
       "ai-policy/force-assessment.mjs": "092cbe8c705714fcca898bb4638c16bc376059ba56c8384fc65aff864e7bd270",
       "ai-policy/force-scale.mjs": "b84ea45e9a348d494cb49ef3c3987f2f506e0cc0e43842e58ce9efa3ede289e8",
       "ai-policy/frontline-garrison.mjs": "8b1b84ee51890bf6ea14398bddc623f7ad60fa8ca706060820555266c6a6898c",
       "ai-policy/light-defense-relief.mjs": "1d0fa9e94aabe9152b5c75dc198d59bc2e3657a3de9170e4bfcd1b3216fe7baf",
       "ai-policy/local-defense-muster.mjs": "19b6daaed354cccad2cbf78c9d5b0b0c301212304e6963fccc5c70f3dbe8276b",
-      "ai-policy/macro-defense.mjs": "14e5e0aca948bba56735a8ea84bd852035cbf2a68ba2d250ccad3fd67a15f961",
+      "ai-policy/macro-defense.mjs": "2118be4f2db279244e106c9465ea83e4984f1168dc4c74349811f872ca420c9e",
       "ai-policy/occupation-route-supply.mjs": "046d9fcc38bb55cb59c860330d97c1934b6053f2205472e0f307bfdbb3bfabd5",
       "ai-policy/occupation-supply.mjs": "4c7865420b112f69764795bee09ea1a7e9e34db3bdff4e8cec52962232ce9718",
       "ai-policy/operation-observation.mjs": "a03564405153ce4fb45315de4dd5a5715816380714da739184ca638ff822a4e9",
@@ -9740,7 +9740,7 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-      "strategic-ai.mjs": "75c70bb91ca40091083b53268e09e1173fc02aab171f85b6d6531405f0d793f3",
+      "strategic-ai.mjs": "8d6ab92aa660122ed35641cd2311d918a5fb6f968f73a2e6d5b08693e99cacc9",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
@@ -9763,7 +9763,7 @@
       "strategic-page.mjs": "7da3dbbfa87589a408b5278d2f7066e2eca4489dc811bf1cb984ffc4bc637eb8",
       "strategic-personnel.mjs": "25c7bcc1c4a778305c33926e257782991c23fba6bc84842cd776097accfa9c1e",
       "strategic-planner.mjs": "772cf396dbd3da2979400cce282d9a02c1183dde1b6ae8aedafc922bd2bf44ea",
-      "strategic-policy.mjs": "5bbbdbe8c1d21dfb85f8e8b354b653edd97d8fd681f309d2e0f47c002076e43f",
+      "strategic-policy.mjs": "2c8453b88ad6f289f879242343b3a5b0984dfa257facfc04098f26b4c9e4a588",
       "strategic-predictors.mjs": "894fb4b884c6b4af04c73e42f0128ba56090543549b9ff2e917a385a228c082a",
       "strategic-recovery.mjs": "745d809b9044b83f8b4885b363e709b72b72c3d730f4f0541cd1270605f7e271",
       "strategic-relief.mjs": "03ae15422eb885ceb66e09c224117d1d5d7d024b07dc06492b648f9bdd2ef048",
@@ -9955,19 +9955,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
+      "revision": "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T07:38:31.149Z",
-      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
+      "reviewedAt": "2026-12-20T09:55:15.188Z",
+      "note": "已逐项核对人物部队与敌情查询、宝物编辑、授予、收回、装备栏与锁定。战略 AI 的选城、迎击、恢复行军与议和只改变后台决策，人物页、情报可见规则、宝物操作和截图内容均不变。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
+      "revision": "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T07:38:31.149Z",
-      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
+      "reviewedAt": "2026-12-20T09:55:15.188Z",
+      "note": "已逐项核对人物部队与敌情查询、宝物编辑、授予、收回、装备栏与锁定。战略 AI 的选城、迎击、恢复行军与议和只改变后台决策，人物页、情报可见规则、宝物操作和截图内容均不变。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -10395,35 +10395,35 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
+      "revision": "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T07:38:31.149Z",
-      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
+      "reviewedAt": "2026-12-20T09:55:15.188Z",
+      "note": "已逐项核对人物部队与敌情查询、宝物编辑、授予、收回、装备栏与锁定。战略 AI 的选城、迎击、恢复行军与议和只改变后台决策，人物页、情报可见规则、宝物操作和截图内容均不变。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
+      "revision": "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T07:38:31.149Z",
-      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
+      "reviewedAt": "2026-12-20T09:55:15.188Z",
+      "note": "已逐项核对人物部队与敌情查询、宝物编辑、授予、收回、装备栏与锁定。战略 AI 的选城、迎击、恢复行军与议和只改变后台决策，人物页、情报可见规则、宝物操作和截图内容均不变。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
+      "revision": "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T07:38:31.149Z",
-      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
+      "reviewedAt": "2026-12-20T09:55:15.188Z",
+      "note": "已逐项核对人物部队与敌情查询、宝物编辑、授予、收回、装备栏与锁定。战略 AI 的选城、迎击、恢复行军与议和只改变后台决策，人物页、情报可见规则、宝物操作和截图内容均不变。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
+      "revision": "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T07:38:31.149Z",
-      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
+      "reviewedAt": "2026-12-20T09:55:15.188Z",
+      "note": "已逐项核对人物部队与敌情查询、宝物编辑、授予、收回、装备栏与锁定。战略 AI 的选城、迎击、恢复行军与议和只改变后台决策，人物页、情报可见规则、宝物操作和截图内容均不变。",
       "screenshots": "unchanged"
     },
     "action-63": {
@@ -10723,11 +10723,11 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
+      "revision": "609671861ebc919470cb3924ca5cf9551ba91c401c191aa554f58b87e79b63cc",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T07:38:31.149Z",
-      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
+      "reviewedAt": "2026-12-20T09:55:15.188Z",
+      "note": "已逐项核对人物部队与敌情查询、宝物编辑、授予、收回、装备栏与锁定。战略 AI 的选城、迎击、恢复行军与议和只改变后台决策，人物页、情报可见规则、宝物操作和截图内容均不变。",
       "screenshots": "unchanged"
     },
     "action-108": {

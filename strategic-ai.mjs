@@ -2,7 +2,7 @@ import {runDecisionModule,recordFactionMethod} from './ai-policy/action-runtime.
 import {occupationPayoff} from './ai-policy/campaign-payoff.mjs';
 import {scoreCapturePurpose,purposeReason} from './ai-policy/action-purpose.mjs';
 import {jointFormations} from './ai-policy/army-formations.mjs';
-import {recallConflictingGifts} from './ai-policy/diplomatic-purpose.mjs';
+import {recallConflictingGifts,reviewCampaignTruces} from './ai-policy/diplomatic-purpose.mjs';
 import {reconcileDiplomaticOrigins} from './ai-policy/diplomatic-handoff.mjs';
 import {operationObservationContext,rememberOperationObservation} from './ai-policy/operation-observation.mjs';
 import {queuedSupplyCompatible} from './ai-policy/queued-supply.mjs';
@@ -576,28 +576,42 @@ function retreatArmy(s,a,reason,originalDepot=null){
   if(originalDepot.owner!==a.faction||besieged(s,originalDepot.id)||!canSupply(originalDepot))return;
   // A return order leads to our own depot; third-party towns and military
   // obstacles on the route must pass the current faction's passage checks.
-  const view=intelligenceWorld(s,a.faction),path=diplomaticRoute(view,a.location,originalDepot.id,a.faction,null,'military');
-  if(!path?.length||!path.every(id=>isJunction(view,id)||town(view,id)?.owner===a.faction||diplomaticPassage(view,a.faction,id,'military',null,a)))return;
+  const view=intelligenceWorld(s,a.faction),from=a.travel?.to||a.location;
+  const path=from===originalDepot.id?[]:diplomaticRoute(view,from,originalDepot.id,a.faction,null,'military');
+  if(!path||!(a.travel?[from,...path]:path).every(id=>isJunction(view,id)||town(view,id)?.owner===a.faction||diplomaticPassage(view,a.faction,id,'military',null,a)))return;
   home={c:originalDepot,path,reverse:false};
  }else home=nearestReturnDepot(s,a,canSupply);
  if(!home){record(s,a.id,'hold',a.location,'没有可达粮仓，保持现有位置');return;}
  const error=orderCampaignArmy(s,a.id,home.c.id,'auto',{scheduled:true,faction:a.faction,reverse:home.reverse,...(home.path.length?{path:home.path}:{})});
  if(!error){a.task='回城补给';record(s,a.id,'retreat',home.c.id,reason);}
 }
-function interruptedReturnDepot(s,a){
- if(a.task!=='整队'||a.stationary||a.travel||a.target||a.route.length||s.campaign.day<a.cooldownDay
-  ||a.diplomaticTask||a.diplomaticWithdrawal||town(s,a.location)?.owner===a.faction)return null;
+function interruptedFieldOrder(s,a){
+ if(a.task!=='整队'||a.stationary||a.target||a.route.length
+  ||a.diplomaticTask||a.diplomaticWithdrawal||armyWaitingOrder(s,a.id))return null;
  const battle=s.campaign.battles.findLast(b=>b.armyIds.includes(a.id));
  if(!battle?.settled||battle.kind!=='field'||battle.endedDay+2!==a.cooldownDay
   ||battle.report?.winner!==campaignBattleSide(s,battle,a))return null;
  // Settlement is the sole writer of this regroup/cooldown pair. Use the
  // latest battle's real incoming order and the army's current position.
  const before=battle.armies.find(row=>row.id===a.id);
- if(before?.faction!==a.faction||before.location!==a.location||before.task!=='回城补给'
+ if(before?.faction!==a.faction||before.location!==a.location
+  ||before.travel?.from!==a.travel?.from||before.travel?.to!==a.travel?.to||before.travel?.progress!==a.travel?.progress
   ||!before.target||before.route?.at(-1)!==before.target)return null;
- if(armyWaitingOrder(s,a.id)||a.units.some(u=>plannedOfficer(s,u.id))
-  ||s.campaign.diplomacy.orders.some(q=>q.officerIds.some(id=>a.units.some(u=>u.id===id))))return null;
+ if(s.campaign.diplomacy.orders.some(q=>q.officerIds.some(id=>a.units.some(u=>u.id===id))))return null;
+ return before;
+}
+function interruptedReturnDepot(s,a){
+ const before=interruptedFieldOrder(s,a);
+ if(before?.task!=='回城补给'||s.campaign.day<a.cooldownDay
+  ||(!a.travel&&town(s,a.location)?.owner===a.faction)||a.units.some(u=>plannedOfficer(s,u.id)))return null;
  return s.cities.find(c=>c.id===before.target&&c.owner===a.faction);
+}
+function interruptedAssault(s,a,p){
+ const before=interruptedFieldOrder(s,a);
+ if(!before||!['择敌出征','出征','行军'].includes(before.task)||before.target!==p.target||p.phase!=='attack'||p.faction!==a.faction)return false;
+ const roster=p.columns?p.columns.find(c=>c.officerIds.includes(a.units[0]?.id))?.officerIds:p.officerIds;
+ return roster?.length===a.units.length&&a.units.every(u=>roster.includes(u.id))
+  &&p.tasks.some(t=>t.kind==='assault'&&t.status==='running'&&t.refs.includes('army:'+a.id));
 }
 function followsApprovedAssault(s,a,p){
  return p?.phase==='attack'&&!p.columns&&p.faction===a.faction&&p.target===a.target
@@ -680,7 +694,12 @@ function reviewPlan(s,faction,defenseShortfalls){
  withPlanningQueries(s,()=>{
  const pairs=cities.flatMap(staging=>neighbors(s,staging.id).map(id=>({staging,target:observe(id)})))
   .filter(x=>!committedCities.has(x.staging.id)&&!running.some(p=>p.target===x.target.id)&&x.target.owner!==faction&&!diplomaticProtection(s,faction,x.target.owner)&&!diplomaticProtection(s,x.target.owner,faction)&&!(cityVisible(s,x.target.id,faction)&&besieged(s,x.target.id)))
-  .map(x=>{if(!defenses.has(x.target.id))defenses.set(x.target.id,cityDefense(s,x.target,faction));const path=adjacentCityPath(routeView,x.staging.id,x.target.id);return {...x,empty:defenses.get(x.target.id)===0,distance:path?path.reduce((n,id,i)=>n+roadCost(routeView,i?path[i-1]:x.staging.id,id),0):Infinity};})
+  .map(x=>{
+   if(!defenses.has(x.target.id))defenses.set(x.target.id,cityDefense(s,x.target,faction));
+   const path=adjacentCityPath(routeView,x.staging.id,x.target.id),empty=defenses.get(x.target.id)===0;
+   return {...x,empty,visible:empty&&cityVisible(s,x.target.id,faction),
+    distance:path?path.reduce((n,id,i)=>n+roadCost(routeView,i?path[i-1]:x.staging.id,id),0):Infinity};
+  })
   .sort((a,b)=>Number(b.target.id===previous.goal?.targetCity)-Number(a.target.id===previous.goal?.targetCity)||Number(b.empty)-Number(a.empty)||(victoryAssessment.targets[b.target.id]?.score||0)-(victoryAssessment.targets[a.target.id]?.score||0)||a.distance-b.distance||b.target.commerce-a.target.commerce||a.target.id.localeCompare(b.target.id)||a.staging.id.localeCompare(b.staging.id));
  const orderedPairs=coordinationPairs(s,faction,pairs,PLANNING.pairLimit);
  if(canPlan)for(const {staging,target} of orderedPairs){
@@ -1137,7 +1156,11 @@ function continueOperation(s,p,actors,staging,target){
  if(!engaged){
   const armies=[...new Set(actors.map(o=>o.army).filter(Boolean))],unitForce={...plannedCombatForce(s,staging,actors.map(o=>o.unit)),morale:Math.min(80,...armies.map(a=>a.morale)),hunger:Math.max(staging.hunger||0,...armies.map(a=>a.hunger||0))};
   const view=intelligenceWorld(s,p.faction),terrain=campaignBattleTerrain(s,staging.id,target.id);let cap=strategicCapabilities(s,unitForce,{terrain});
-  const approach=Math.max(0,...actors.map(o=>{if(o.army)return arrivalDays(view,o.army,p.target);const c=p.columns?.find(c=>c.officerIds.includes(o.unit.id));return c?Math.max(0,c.departureDay-day)+c.days:strategicTravelDays(s,unitForce,[p.target]);}));
+  const approach=Math.max(0,...actors.map(o=>{
+   if(o.army)return arrivalDays(view,o.army,p.target)+Math.max(0,(o.army.cooldownDay||0)-day);
+   const c=p.columns?.find(c=>c.officerIds.includes(o.unit.id));
+   return c?Math.max(0,c.departureDay-day)+c.days:strategicTravelDays(s,unitForce,[p.target]);
+  }));
   const gateDays=Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,cap.siege))),opposition=assessStrategicOpposition(s,{faction:p.faction,target,approachDays:approach,siegeDays:gateDays,power:(v,a)=>strategicPower(v,a,{opponents:unitForce.units,terrain}),arrivalDays});
   // Admission and turn review must agree: an observed undefended city is
   // occupied on arrival. Its intact gate cannot invent a months-long siege.
@@ -1159,10 +1182,22 @@ function continueOperation(s,p,actors,staging,target){
   const survivors=cap.field*(1-losses/Math.max(1,unitForce.units.reduce((n,u)=>n+u.troops,0)));
   if(!canHoldAfterCapture(survivors,counter.counterEstimate*OFFENSIVE.counterattackWeight,counter.immediateCounter,offensivePolicy(s,p.faction))){cancelPlan(s,p,'新情报显示敌军增援可在占领后反攻，预计守城优势不足，保存部队');return false;}
   if(!recovery.feasible){cancelPlan(s,p,recoveryFailureReason(recovery)+'，保存部队');return false;}
-  const a=armies[0];
-  if(a&&followsApprovedAssault(s,a,p)){
+  // Winning a field engagement clears the march order, not the position
+  // on the road. Recheck each interrupted column from that actual point.
+  // Do not issue a partial restart before the other columns pass review.
+  const resumes=[];
+  for(const a of armies){
+   const resume=interruptedAssault(s,a,p);
+   if(!resume&&!followsApprovedAssault(s,a,p))continue;
+   let column=a;
+   if(resume){
+    const from=a.travel?.to||a.location,path=findCampaignRoute(view,from,p.target,p.faction);
+    if(!path||(!a.travel&&!path.length)){cancelPlan(s,p,'野战后原进攻路线不再可用，撤回整补');return false;}
+    column={...a,target:p.target,roadPolicy:'auto',route:a.travel?[from,...path]:path};
+    resumes.push({a,path});
+   }
    const canSupply=returnDepotEligibility(s,a);
-   const supply=reviewExpeditionSupply(s,a,{target,siegeDays,reviewDays:CAMPAIGN_TIME.daysPerTurn,
+   const supply=reviewExpeditionSupply(s,column,{target,siegeDays,reviewDays:CAMPAIGN_TIME.daysPerTurn,
     returnDepot:position=>nearestReturnDepot(s,position,canSupply)});
    if(!supply.advance.feasible&&(!supply.advance.funded||!supply.delayedRetreat?.feasible)){
     const reason=supply.retreat.feasible
@@ -1170,6 +1205,13 @@ function continueOperation(s,p,actors,staging,target){
      :'现有粮道不足以维持本次进攻，回城补给';
     cancelPlan(s,p,reason);return false;
    }
+  }
+  for(const {a,path} of resumes){
+   // The shared order handler prepends an unfinished leg itself. When that
+   // leg reaches the objective there is no additional route to specify.
+   const error=orderCampaignArmy(s,a.id,p.target,'auto',{scheduled:true,faction:p.faction,...(path.length?{path}:{})});
+   if(error){cancelPlan(s,p,'野战后无法续行原进攻军令，撤回整补');return false;}
+   record(s,a.id,'attack',p.target,'野战获胜，复核守军、战力和粮道后继续原攻势');
   }
  }
  if(!actors.some(o=>o.army&&(o.army.route.length||o.army.travel||fighting(s,o.army.id)))){cancelPlan(s,p,'进攻部队已撤回，结束本次计划');return false;}
@@ -1482,6 +1524,7 @@ function policy_planStrategicAI(s){
   for(const p of activePlans(s).filter(p=>p.faction===faction))progressPlan(s,p);
   for(const p of ai.plans.filter(p=>p.faction===faction))updateCaptureTasks(s,p,{waitingForScout:waitingForStrategicScout,homeFood});
   recallConflictingGifts(s,faction);
+  if(review&&!defenseShortfalls.length)reviewCampaignTruces(s,faction);
   const goal=policy.strategy.goal,p=ai.plans.find(p=>p.id===goal?.planId);
   if(goal?.kind==='capture'&&p){goal.status=p.phase==='complete'?'complete':p.phase==='cancelled'?'cancelled':'running';goal.reason=p.reason;goal.military=structuredClone(p.military);goal.requirements=['complete','cancelled'].includes(goal.status)?[]:structuredClone(p.requirements);}
  }

@@ -2,6 +2,7 @@ import {STRATEGIC_PLANNING_RULES as R} from './data/design/strategic-planning-ru
 import {runStrategicAlgorithm,strategicAlgorithmProfile} from './strategic-algorithms.mjs';
 import {emptyVictory,planVictoryStrategy} from './strategic-victory.mjs';
 import {offensivePlans} from './strategic-intent.mjs';
+import {regionalPreference} from './ai-policy/faction-methods.mjs';
 
 export const newFactionStrategy=(totalCities=0,ownedCities=0)=>({version:R.version,revision:0,updatedDay:0,neighbors:{},goal:null,trace:[],militarySignature:'',critical:false,victory:emptyVictory(totalCities,ownedCities)});
 const key=g=>g&&[g.kind,g.targetFaction,g.targetCity,g.staging].join(':');
@@ -22,21 +23,33 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  }
  const recovery=context.ownCities.filter(c=>c.shortages.gold||c.shortages.grain||c.wounded).sort((a,b)=>(b.shortages.grain+ b.shortages.gold-a.shortages.grain-a.shortages.gold)||a.id.localeCompare(b.id));
  goals.push({kind:recovery.length?'recover':'develop',targetFaction:null,targetCity:recovery[0]?.id||null,staging:null,ready:true,score:0,reason:recovery.length?'恢复本城预算、伤兵与持续生产，为统一准备下一次行动':'发展可用产能，为统一全国积累真实兵粮'});
- goals.forEach((g,i)=>{g.id=g.candidateId||key(g)+':'+i;g.utility=runStrategicAlgorithm('goalEvaluator',algorithms,{candidate:g,context,profile,rules:R}).score;});
+ const methods=algorithms.selector==='faction-methods-v1',regional=regionalPreference(context,profile);
+ const readyAttack=g=>g.kind==='capture'&&!!g.ready&&g.utility>=0;
+ goals.forEach((g,i)=>{
+  g.id=g.candidateId||key(g)+':'+i;
+  g.utility=runStrategicAlgorithm('goalEvaluator',algorithms,{candidate:g,context,profile,rules:R}).score;
+  if(methods&&readyAttack(g)&&regional(g)){
+   g.utility+=6;
+   g.reason+='，顺势巩固根据地周边';
+  }
+ });
  if(new Set(goals.map(g=>g.id)).size!==goals.length)throw Error('战略候选编号重复');
- goals.sort((a,b)=>b.utility-a.utility||key(a).localeCompare(key(b)));
+ // Apply the default selector's readiness priority BEFORE pruning. Otherwise
+ // an unfunded variant for one city can hide an army already able to march.
+ goals.sort((a,b)=>(methods&&Number(readyAttack(b))-Number(readyAttack(a)))||b.utility-a.utility||key(a).localeCompare(key(b)));
  // Keep geographical choices rather than eight near-identical rosters for
  // the first city examined. All variants have passed the common admission
  // checks and the registered evaluator has scored them before this pruning.
- const incumbent=previous.goal&&goals.find(g=>key(g)===key(previous.goal));
+ const incumbent=previous.goal&&!['complete','cancelled'].includes(previous.goal.status)&&goals.find(g=>key(g)===key(previous.goal)&&g.utility>=0);
  const targets=new Map();for(const g of goals.filter(g=>g.kind==='capture'))if(!targets.has(g.targetCity))targets.set(g.targetCity,g);
  const retained=incumbent?.kind==='capture'?[...targets.values()].filter(g=>g!==incumbent).slice(0,R.candidateLimit-1).concat(incumbent):[...targets.values()].slice(0,R.candidateLimit);
  goals=goals.filter(g=>g.kind!=='capture'||retained.includes(g));
  const selectedId=runStrategicAlgorithm('selector',algorithms,{context,profile,candidates:goals,previousGoal:previous.goal,rules:R});
  let best=goals.find(g=>g.id===selectedId);
- // The fallback has no committed operation to protect. Do not let a previous
- // development/recovery choice suppress a better lawful military candidate.
- if(!force&&!threatened.length&&incumbent&&!['develop','recover','defend'].includes(incumbent.kind)&&best.utility<incumbent.utility+R.switchMargin)best=incumbent;
+ // Continuity breaks ties within a method. It must not restore an abandoned
+ // campaign, block an executable attack with a wish, or veto recovery.
+ if(!force&&!context.critical&&!threatened.length&&incumbent?.kind==='capture'&&best.kind==='capture'
+  &&incumbent.ready===best.ready&&best.utility<incumbent.utility+R.switchMargin)best=incumbent;
  if(activePlan)best={id:previous.goal?.planId===activePlan.id?previous.goal.candidateId:'plan:'+activePlan.id,kind:'capture',targetFaction:context.territory.cities.find(c=>c.id===activePlan.target)?.owner||null,
   targetCity:activePlan.target,staging:activePlan.staging,ready:true,utility:previous.goal?.planId===activePlan.id?previous.goal.score:0,score:previous.goal?.planId===activePlan.id?previous.goal.score:0,reason:activePlan.reason,requirements:activePlan.requirements,forecast:previous.goal?.planId===activePlan.id?previous.goal.forecast:null,victoryValue:previous.goal?.planId===activePlan.id?previous.goal.victoryValue:null,military:activePlan.military};
  if(best.kind==='capture'){
