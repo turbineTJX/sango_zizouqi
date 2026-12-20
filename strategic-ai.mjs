@@ -65,6 +65,7 @@ import {factionsHostile,diplomaticAssignment,diplomaticProtection,diplomaticPass
 import {declareDiplomaticWar} from './diplomatic-operations.mjs';
 import {diplomaticRoute} from './diplomatic-travel.mjs';
 import {planStrategicSupport} from './strategic-support-ai.mjs';
+import {secureApproach} from './ai-policy/frontier-screen.mjs';
 import {STRATEGIC_SUPPORT_RULES as SUPPORT} from './data/design/strategic-support-rules.mjs';
 import {hasStrategicTrait,armyStrategicTrait} from './strategic-traits.mjs';
 import {assessRecoveryCapacity,recoveryCityFacts} from './ai-policy/pool-recovery.mjs';
@@ -78,7 +79,7 @@ import {recoveryAdvantageRequirement,continuationAdvantageRequirement,recoveryFa
 import {drawFactionTemperament,temperamentTolerance,temperamentAdvantage,validTemperament} from './strategic-temperament.mjs';
 import {assessWarTempo} from './ai-policy/force-scale.mjs';
 import {planVictoryStrategy,emptyVictoryValue,victoryValueReason} from './strategic-victory.mjs';
-import {newFactionStrategy,chooseFactionStrategy} from './strategic-policy.mjs';
+import {newFactionStrategy,chooseFactionStrategy,constrainedFront} from './strategic-policy.mjs';
 import {captureTasks,updateCaptureTasks,validateCaptureTasks,validateFactionStrategy,validMilitaryEvidence} from './strategic-planner.mjs';
 import {STRATEGIC_PLANNING_RULES as PLANNING} from './data/design/strategic-planning-rules.mjs';
 import {forecastStrategicPreparation} from './strategic-forecast.mjs';
@@ -425,11 +426,29 @@ function refillGroups(s,c,b,{rear=false,opening=c.gold}={}){
  for(const g of groups.values())g.units.sort(order);
  return [...groups.values()].sort((a,b)=>Number(!!b.own)-Number(!!a.own)||Number(b.cap===Infinity)-Number(a.cap===Infinity)||order(a.units[0],b.units[0]));
 }
-function refillCity(s,c,b,rear,opening,rearFloor){
+// Extra formations compete with the army's baggage at an established front.
+// A rich city may support them with recurring production. A temporary excess
+// must fit actual free stores over the journey and the recovery window.
+function growthAllowance(s,c,b){
+ const limit=sustainableRecruitment(s,c),force=c.units.filter(u=>u.troops>0&&!u.mission);
+ if(!limit||force.length<PLANNING.tempo.columnUnits||foodUse(force)*100<2*PLANNING.tempo.columnUnits*ECONOMY_RULES.ai.cityTroopTarget
+  ||observeStrategicThreat(s,c).power>0||offensivePlans(s).some(p=>p.faction===c.owner&&p.origins.some(o=>o.cityId===c.id))
+  ||frontlineMissions(s,c.owner).some(m=>m.cityId===c.id&&m.purpose==='preparation'))return limit;
+ const view=intelligenceWorld(s,c.owner),army=plannedCombatForce(s,c,force);
+ const days=Math.min(...neighbors(s,c.id).filter(id=>town(view,id).owner!==c.owner).map(id=>strategicTravelDays(view,army,[id])));
+ if(!Number.isFinite(days))return limit;
+ const horizon=2*days+PLANNING.opposition.minimumBattleDays+PLANNING.recovery.horizonDays;
+ const work=c.domestic.production;
+ const direct=work?.turn===s.turn-1?work.grain:0;
+ const use=b.budget.dailyGrain,free=Math.max(0,c.grain-b.grainNeed-direct);
+ const extra=Math.floor(((b.budget.grainProduction+direct)/CAMPAIGN_TIME.daysPerTurn-use+free/horizon)*100);
+ return Math.min(limit,Math.max(0,extra));
+}
+function refillCity(s,c,b,rear,opening,rearFloor,allowance){
  const groups=refillGroups(s,c,b,{rear,opening});
  if(!groups.length)return;
  const reserved=reservedMen(c),promised=plannedCargo(s,c.id,'manpower');
- let remaining=fedRecruits(c.grain-b.grainNeed,Math.min(c.manpower-reserved-promised,sustainableRecruitment(s,c)));
+ let remaining=fedRecruits(c.grain-b.grainNeed,Math.min(c.manpower-reserved-promised,allowance));
  for(const {units,cap,floor,own} of groups){
   if(!remaining)break;
   const goldReserve=rear&&!own?Math.max(floor,rearFloor):floor;
@@ -493,14 +512,15 @@ function policy_manageStrategicEconomy(s){
   const rear=personnelCityRole(s,c)==='rear'&&!activeConcentration(s,c.owner)?.intendedIds.some(id=>c.units.some(u=>u.id===id))&&observeStrategicThreat(s,c).power===0;
   const column=PLANNING.tempo.columnUnits;
   const unitTarget=rear?ECONOMY_RULES.ai.rearUnitTarget:expanded?Math.min(MAX_ARMY_UNITS*PLANNING.tempo.maxOperations,Math.max(column,...neighbors(s,c.id).filter(id=>town(view,id).owner!==c.owner).map(id=>town(view,id).units.filter(u=>u.troops>0).length+(MAX_ARMY_UNITS-column)))):column;
-  const budget=budgets.get(c.id);
+  const budget=budgets.get(c.id),allowance=growthAllowance(s,c,budget);
   const fresh=idle.filter(o=>!c.units.some(u=>u.id===o.unit.id)&&canRefill(c,o.unit)&&trainingCost(o.unit,MIN_UNIT_TROOPS,c)<=c.gold-trainingFloors[c.id]);
   if(fresh.length&&c.units.length<unitTarget&&c.manpower-reservedMen(c)-plannedCargo(s,c.id,'manpower')>=MIN_UNIT_TROOPS&&c.grain>budget.grainNeed){
    const candidates=rankOfficerCandidates(s,fresh.map(o=>o.unit),{task:'draft',city:c.id});
-   const count=Math.min(unitTarget-c.units.length,expanded?Math.min(2,Math.max(0,fresh.filter(o=>o.unit.id!==c.governor).length-1)):fresh.length);
+   const funded=fedRecruits(c.grain-budget.grainNeed,Math.min(allowance,c.manpower-reservedMen(c)-plannedCargo(s,c.id,'manpower')));
+   const count=Math.min(Math.floor(funded/MIN_UNIT_TROOPS),unitTarget-c.units.length,expanded?Math.min(2,Math.max(0,fresh.filter(o=>o.unit.id!==c.governor).length-1)):fresh.length);
    const ids=candidates.slice(0,count).map(x=>x.unit.id);if(ids.length)prepareCityUnits(s,c.id,ids,{scheduled:true,faction:c.owner});
   }
-  refillCity(s,c,budget,rear,openingGold.get(c.id),floors[c.id]);
+  refillCity(s,c,budget,rear,openingGold.get(c.id),floors[c.id],allowance);
  }
 }
 function refreshCityIntents(s,faction){
@@ -750,7 +770,20 @@ function reviewPlan(s,faction,defenseShortfalls){
     const local=groups.find(g=>g.c.id===staging.id&&g.units.length<=CAMPAIGN.maxUnits);
     if(local)combatGroups.push(local);
    }
-   const candidates=combatGroups.flatMap(x=>x.units.map((u,index)=>({x,u,index}))).sort((a,b)=>a.x.days-b.x.days||a.index-b.index||a.u.id.localeCompare(b.u.id));
+   const primary=combatGroups.flatMap(x=>x.units.map((u,index)=>({x,u,index}))).sort((a,b)=>a.x.days-b.x.days||a.index-b.index||a.u.id.localeCompare(b.u.id));
+   // A long column ahead of the other depot can monopolize the road.
+   // When the normal roster cannot launch, try drawing one column from
+   // each nearby source before filling a second column at either one.
+   const rosters=[primary];
+   if(tempo.phase==='joint'&&combatGroups.length>1&&combatGroups.some(g=>g.units.length>tempo.columnUnits)
+    &&previous.trace.slice(-3).every(t=>t.admission.some(a=>a.target===target.id&&['force','carry'].includes(a.stage)))&&previous.trace.length>=3){
+    const parallel=primary.filter(v=>v.index<CAMPAIGN.maxUnits&&neighbors(routeView,v.x.c.id).includes(target.id));
+    parallel.sort((a,b)=>a.index-b.index||a.x.days-b.x.days||a.x.c.id.localeCompare(b.x.c.id));
+    if(new Set(parallel.map(v=>v.x.c.id)).size>=2)rosters.push(parallel);
+   }
+   for(const candidates of rosters){
+   if(variants)break;
+   selected.length=0;
    for(const {x,u} of candidates){let group=selected.find(g=>g.c.id===x.c.id);if(!group){group={...x,units:[]};selected.push(group);}group.units.push(u);power=selected.reduce((n,g)=>n+strategicCapabilities(s,{...cityForce(g.c),units:g.units}).field,0);
    // Even the final insufficient force needs a lawful information-value
    // check: a stale margin can be the only obstacle. This never admits it.
@@ -763,7 +796,7 @@ function reviewPlan(s,faction,defenseShortfalls){
    // Joint capability is an option, not an obligation to split a sufficient
    // single depot's seven-to-ten-unit army into two incomplete columns.
    const coordinated=tempo.phase==='joint'&&(units.length>CAMPAIGN.maxUnits||selected.length>1);let columns=coordinated?operationColumns(s,faction,target,selected,tempo.columnUnits):null;
-   if(coordinated&&!columns){const packed=operationColumns(s,faction,target,selected,10,units.length===candidates.length);if(packed?.length>1)columns=packed;}
+   if(coordinated&&!columns){const packed=operationColumns(s,faction,target,selected,10,candidates!==primary||units.length===candidates.length);if(packed?.length>1)columns=packed;}
    if(coordinated&&!columns){assemblyPairs.push({staging,target});continue;}
    if(!columns&&selected.some(g=>!Number.isFinite(g.days)||g.days>tempo.assemblyDays))continue;
    let assaultDays=columns?Math.max(...columns.map(c=>c.days)):strategicTravelDays(s,a,[target.id]);const siegeDays=defense===0?0:Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,cap.siege)));
@@ -821,6 +854,7 @@ function reviewPlan(s,faction,defenseShortfalls){
    // and all geographical targets retain a candidate for payoff comparison.
    if(ready&&tempo.phase!=='joint'&&ai.algorithms.selector==='faction-methods-v1'&&Object.entries(PLANNING.algorithms).every(([k,v])=>k==='selector'||ai.algorithms[k]===v))break;
   }
+  }
   if(variants===0){explain(staging,target,'force','当前合法可用编组不足以满足预计攻守优势',selected.flatMap(g=>g.units));assemblyPairs.push({staging,target});}
  }
  // A failed expedition is not a reason to leave the same soldiers spread
@@ -858,6 +892,8 @@ function reviewPlan(s,faction,defenseShortfalls){
    if(duty)assignFrontlineDuty(s,m,{cityId:c.id,gold:strategicCityBudget(s,c).goldNeed,grain:Math.ceil(homeFood(s,c)),manpower:0,defensePower:Math.ceil(Math.max(0,reserveNeed(s,c)))});
    else closeFrontlineMission(s,m,'cancelled','本旬没有可实施的准备或真实前线驻守职责，结束承诺');
   }
+  if(!existing&&!activeConcentration(s,faction)&&!options.some(o=>o.ready))
+   secureApproach(s,faction,context,{availableUnits,commandUnits,expeditionTiming});
   policy.stance=existing?'attack':'develop';return;
  }
  const contract=captureMethod(s,faction,best);if(!contract)return;
@@ -868,7 +904,10 @@ function reviewPlan(s,faction,defenseShortfalls){
  }
  const reserves=best.columns?{}:{[best.staging.id]:best.grain};for(const g of best.origins)if(best.columns||g.cityId!==best.staging.id)reserves[g.cityId]=(reserves[g.cityId]||0)+g.grain;
  const report=cityIntelligence(s,best.target.id,faction);
- const p={id:ai.nextPlanId++,faction,phase:'prepare',target:best.target.id,staging:best.staging.id,officerIds:best.units.map(u=>u.id),origins:best.origins,reserves,requirements:structuredClone(best.requirements),columnUnits:best.columns?.some(c=>c.officerIds.length>tempo.columnUnits)?10:tempo.columnUnits,columns:best.columns?.map(({cityId,officerIds,route,days})=>({cityId,officerIds,route,days,departureDay:null}))||null,repairSince:null,military:structuredClone(best.military),createdDay:s.campaign.day,updatedDay:s.campaign.day,deadline:s.campaign.day+best.executionDays,reason:best.reason,tasks:captureTasks(s.campaign.day),intelligence:{day:report.day,visible:report.visible}};
+ // A compact column may contain four or five veterans. Ordinary packing
+ // requires exactly six. Preserve either departure layout on the next review.
+ const columnUnits=best.columns?.some(c=>c.officerIds.length!==tempo.columnUnits)?CAMPAIGN.maxUnits:tempo.columnUnits;
+ const p={id:ai.nextPlanId++,faction,phase:'prepare',target:best.target.id,staging:best.staging.id,officerIds:best.units.map(u=>u.id),origins:best.origins,reserves,requirements:structuredClone(best.requirements),columnUnits,columns:best.columns?.map(({cityId,officerIds,route,days})=>({cityId,officerIds,route,days,departureDay:null}))||null,repairSince:null,military:structuredClone(best.military),createdDay:s.campaign.day,updatedDay:s.campaign.day,deadline:s.campaign.day+best.executionDays,reason:best.reason,tasks:captureTasks(s.campaign.day),intelligence:{day:report.day,visible:report.visible}};
  handoffFrontlineToPlan(s,p);ai.plans.push(p);if(!existing){policy.strategy.goal.planId=p.id;policy.strategy.goal.status='running';}policy.stance='attack';record(s,`city-force:${p.staging}`,'stage',p.target,p.reason);
 }
 function assemblyOfficerCompatible(s,faction,u,staging,target){
@@ -969,7 +1008,7 @@ function mobilizationCandidate(s,faction,{staging,target},cities,context,victory
    // Budget the first viable formation. The real assault only considers
    // soldiers already paid for and present.
    const men=Math.min(readyStrength(u),staging.manpower-reservedMen(staging)-plannedCargo(s,staging.id,'manpower'),
-    affordableTraining(u,staging.gold-trainingFloor(s,staging,budget),staging),sustainableRecruitment(s,staging));
+    affordableTraining(u,staging.gold-trainingFloor(s,staging,budget),staging),growthAllowance(s,staging,budget));
    if(men<MIN_UNIT_TROOPS)continue;
    const raised=[{...u,troops:men}];
    const requirements=[{cityId:staging.id,gold:budget.goldNeed+trainingCost(u,men,staging),grain:Math.ceil(homeFood(s,staging)+foodUse(raised)*Math.max(days,PLANNING.preparationTurns*10)+armySupplyCapacity(raised)),manpower:reservedMen(staging)+men,defensePower:Math.ceil(strategicPower(s,cityForce(staging)))+1}];
@@ -1317,7 +1356,7 @@ function fundedRefillTarget(s,c,intent,b){
   }
  }
  if(men<=intent.manpowerNeed)return 0;
- const fed=fedRecruits(c.grain-b.grainNeed,Math.min(men,sustainableRecruitment(s,c)));
+ const fed=fedRecruits(c.grain-b.grainNeed,Math.min(men,growthAllowance(s,c,b)));
  const local=b.budget.income.manpower+Math.min(c.wounded,10*cityWoundedRecovery(c,s));
  return Math.max(0,fed-local);
 }
@@ -1342,7 +1381,13 @@ function logistics(s,faction){
  for(const c of cities){
   const intent=ai.cities[c.id],budget=budgetFor(c);
   const capacity=ECONOMY_RULES.capacity.manpowerMax-reservedMen(c);
-  const need={gold:Math.max(0,Math.max(budget.goldNeed+500,intent?.goldNeed||0)-c.gold-inbound(c.id,'gold')),grain:Math.max(0,(intent?.grainNeed||2500)-c.grain-inbound(c.id,'grain')),manpower:Math.max(0,Math.min(capacity,targets.get(c.id))-c.manpower+reservedMen(c)-inbound(c.id,'manpower'))};
+  // A saturated front can consume the next convoy before another carrier
+  // arrives. Replenish one turn of recurring deficit, less all grain already
+  // travelling. This demand never credits the depot before actual delivery.
+  const short=constrainedFront(c,intent)
+   ?Math.max(0,budget.budget.costs.grain-budget.budget.grainProduction):0;
+  const grainDemand=Math.max(intent?.grainNeed||2500,Math.min(grainCapacity(c),intent?.grainNeed||0)+short);
+  const need={gold:Math.max(0,Math.max(budget.goldNeed+500,intent?.goldNeed||0)-c.gold-inbound(c.id,'gold')),grain:Math.max(0,grainDemand-c.grain-inbound(c.id,'grain')),manpower:Math.max(0,Math.min(capacity,targets.get(c.id))-c.manpower+reservedMen(c)-inbound(c.id,'manpower'))};
   const emergency=need.grain>0&&(c.hunger>0||budget.budget.daysSupply!==null&&budget.budget.daysSupply<ECONOMY_RULES.budget.criticalFoodDays);
   if(need.gold<minimum.gold&&need.grain<minimum.grain&&need.manpower<minimum.manpower)continue;
   const routeView=intelligenceWorld(s,faction);
@@ -1528,7 +1573,7 @@ function policy_planStrategicAI(s){
   runDecisionModule('defendAndFulfilCommitments',[s,faction],()=>{
   if(review)defenseShortfalls=reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record},lightOfficers);
   refreshCityIntents(s,faction);
-  planStrategicSupport(s,faction,{availableUnits,commandUnits,retreatArmy,cancelPlan});
+  planStrategicSupport(s,faction,{availableUnits,commandUnits,retreatArmy,cancelPlan,expeditionTiming});
   for(const p of activePlans(s).filter(p=>p.faction===faction))progressPlan(s,p);
   for(const p of activePlans(s).filter(p=>p.faction===faction&&p.phase==='consolidate')){
    prepareCityGarrison(s,faction,{cityId:p.target,purpose:'occupation'});
@@ -1585,6 +1630,7 @@ export function validateStrategicAI(s){
  const supportIds=new Set(),supportKeys=new Set();fail(int(ai.nextSupportId)&&ai.nextSupportId>0&&Array.isArray(ai.supports)&&ai.supports.length<=factions.length*(SUPPORT.maxMissions+s.cities.length));
  for(const p of ai.supports){const key=p.faction+':'+p.kind+':'+(p.battleId||p.target);fail(int(p.id)&&p.id>0&&p.id<ai.nextSupportId&&!supportIds.has(p.id)&&!supportKeys.has(key)&&factions.includes(p.faction)&&['guard','reinforce','city-relief'].includes(p.kind)&&town(s,p.target)&&int(p.createdDay,s.campaign.day)&&p.createdDay>0&&int(p.lastNeededDay,s.campaign.day)&&p.lastNeededDay>=p.createdDay&&int(p.deadline)&&p.deadline>=p.createdDay&&(p.kind==='city-relief'?p.battleId===null&&s.cities.some(c=>c.id===p.target):p.kind==='guard'?p.battleId===null&&isJunction(s,p.target):typeof p.battleId==='string'&&[...s.campaign.battles,...(s.campaign.archive||[])].some(r=>r.id===p.battleId)));
   supportKeys.add(key);
+  if(p.front!==undefined)fail(p.kind==='guard'&&s.cities.some(c=>c.id===p.front));
   supportIds.add(p.id);fail(ai.supports.filter(q=>q.faction===p.faction&&q.kind!=='city-relief').length<=SUPPORT.maxMissions&&Array.isArray(p.officerIds)&&p.officerIds.length>0&&p.officerIds.length<=Object.keys(OFFICER_BY_ID).length&&new Set(p.officerIds).size===p.officerIds.length);
   for(const id of p.officerIds){fail(OFFICER_BY_ID[id]&&!claimed.has(id));claimed.add(id);}
  }

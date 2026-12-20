@@ -8683,7 +8683,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220": {
+    "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -8713,6 +8713,7 @@
       "ai-policy/food-relief.mjs": "8ab43733d9bfb9505024b8bd0861c97efb283ac535333ae4264356b11031c7bc",
       "ai-policy/force-assessment.mjs": "092cbe8c705714fcca898bb4638c16bc376059ba56c8384fc65aff864e7bd270",
       "ai-policy/force-scale.mjs": "b84ea45e9a348d494cb49ef3c3987f2f506e0cc0e43842e58ce9efa3ede289e8",
+      "ai-policy/frontier-screen.mjs": "e82e83bd609fca7df58567d13657333eb1d8069c717a4a73a7ae11abf5be3f69",
       "ai-policy/frontline-garrison.mjs": "8b1b84ee51890bf6ea14398bddc623f7ad60fa8ca706060820555266c6a6898c",
       "ai-policy/light-defense-relief.mjs": "1d0fa9e94aabe9152b5c75dc198d59bc2e3657a3de9170e4bfcd1b3216fe7baf",
       "ai-policy/local-defense-muster.mjs": "19b6daaed354cccad2cbf78c9d5b0b0c301212304e6963fccc5c70f3dbe8276b",
@@ -9151,7 +9152,7 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-      "strategic-ai.mjs": "c6e3a0e46b5e7bf6e8402da3e2a6232cd3cb79a3f3b23e40c8128a8e5f10f2fd",
+      "strategic-ai.mjs": "68bbd8915a184b23a735b7490760dbcffd89bb5ba5c6103c79240c5100b088f8",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
@@ -9174,7 +9175,7 @@
       "strategic-page.mjs": "7da3dbbfa87589a408b5278d2f7066e2eca4489dc811bf1cb984ffc4bc637eb8",
       "strategic-personnel.mjs": "25c7bcc1c4a778305c33926e257782991c23fba6bc84842cd776097accfa9c1e",
       "strategic-planner.mjs": "772cf396dbd3da2979400cce282d9a02c1183dde1b6ae8aedafc922bd2bf44ea",
-      "strategic-policy.mjs": "7b643ce5268140cd829f9b8cc55fc67a7990d9b6d72484673fc190bf83894218",
+      "strategic-policy.mjs": "34a03d9fd548101901804f1c9adbf14c7a1c970bcaf458be97e2db8e89eca5a9",
       "strategic-predictors.mjs": "894fb4b884c6b4af04c73e42f0128ba56090543549b9ff2e917a385a228c082a",
       "strategic-recovery.mjs": "745d809b9044b83f8b4885b363e709b72b72c3d730f4f0541cd1270605f7e271",
       "strategic-relief.mjs": "03ae15422eb885ceb66e09c224117d1d5d7d024b07dc06492b648f9bdd2ef048",
@@ -9184,7 +9185,7 @@
       "strategic-scout-model.mjs": "ffe8747b09d687da064cb46bf7d002509284199754842c26b305f8468d59dde8",
       "strategic-scouting-ai.mjs": "c8937067070f02273a6bcf95e669aceed95ac9ad50fe0cecb978f3a1c75abe37",
       "strategic-staffing.mjs": "2d1849a6cd453c80e221f49a22c9b0be6205d160da9804e354f38c368654df5a",
-      "strategic-support-ai.mjs": "48ec8c4d02368fa93189fd60f25076a36ea9189d3a01cd1618d39725a1afb3be",
+      "strategic-support-ai.mjs": "6e2dab3aeb5d397f465ced3483b51719374076086fef726898c0c4b930a3c4ba",
       "strategic-temperament.mjs": "426f23363b57fba24b2ea995aa2babf00e81d2996ba64b11178c026df24a07bc",
       "strategic-territory.mjs": "23beb4be5b721bc89189d583ac2f55498ee441b24e38523fc65cb1b05c20394e",
       "strategic-threats.mjs": "ed232798a14e404b7d976773f2327db435ba670a2bc1c6d5ec63bad05ad00f39",
@@ -9205,7 +9206,7 @@
       "tactic-tempo.mjs": "54e528a0012aef572baf7b6200edcd5f36f48bc2564dca87591338cb87487478",
       "tactics.mjs": "e7c809e669cd17fa74c727633d8aad69b36e8b6914269edbf1a31df0e0e4d3df",
       "talent-core.mjs": "fe009e1b7a826e73afea2edf800b93384da7b733b250e098b9ca1e366bb1189d",
-      "talent-lifecycle.mjs": "59ce9b01f68a80defeaa350feef7de03e7bd06a4b811047adfb67b35b8a5ba18",
+      "talent-lifecycle.mjs": "7dd7388095bd54785265922ad0ce8981a7f0e18ab5223dbb24feff7b91c90569",
       "talent-search.mjs": "a44583cc399414c8cf96e0b38b9998075be1956dfad0f91c9bba1831085b65ab",
       "talent-view.mjs": "b689d99e77ef2065129dc320ac8f822e21243a03fe0b9a0190df79de3a995102",
       "teamwork-feedback.mjs": "9166a1d05b1425543fae884c89b35cd6cc26c9ce2a9c88c3c7bdf3dd70ba0aa1",
@@ -9366,19 +9367,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T10:31:46.256Z",
-      "note": "本轮改变开战前的主攻侦察、按既有城报估计补兵、远征选择与仓容。已核对玩家查询敌情和人物部队的入口及可见情报范围不变，宝物编辑、授予、收回及装备效果展示未改，沿用已核对截图。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T10:31:46.256Z",
-      "note": "本轮改变开战前的主攻侦察、按既有城报估计补兵、远征选择与仓容。已核对玩家查询敌情和人物部队的入口及可见情报范围不变，宝物编辑、授予、收回及装备效果展示未改，沿用已核对截图。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -9486,11 +9487,11 @@
       "screenshots": "unchanged"
     },
     "action-19": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "60696e6d056ecc65a82764067b35c3a78f0088932cdcd530d5e87f82e8f426fa",
-      "reviewedAt": "2026-12-20T10:31:41.532Z",
-      "note": "已核对许昌一级粮仓的预算、未保存草稿和已保存三张图。一级库容、预留和操作不变，补充三级至五级及外建容量，核对预算与回军入仓测试。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-20": {
@@ -9806,35 +9807,35 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T10:31:46.256Z",
-      "note": "本轮改变开战前的主攻侦察、按既有城报估计补兵、远征选择与仓容。已核对玩家查询敌情和人物部队的入口及可见情报范围不变，宝物编辑、授予、收回及装备效果展示未改，沿用已核对截图。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T10:31:46.256Z",
-      "note": "本轮改变开战前的主攻侦察、按既有城报估计补兵、远征选择与仓容。已核对玩家查询敌情和人物部队的入口及可见情报范围不变，宝物编辑、授予、收回及装备效果展示未改，沿用已核对截图。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T10:31:46.256Z",
-      "note": "本轮改变开战前的主攻侦察、按既有城报估计补兵、远征选择与仓容。已核对玩家查询敌情和人物部队的入口及可见情报范围不变，宝物编辑、授予、收回及装备效果展示未改，沿用已核对截图。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T10:31:46.256Z",
-      "note": "本轮改变开战前的主攻侦察、按既有城报估计补兵、远征选择与仓容。已核对玩家查询敌情和人物部队的入口及可见情报范围不变，宝物编辑、授予、收回及装备效果展示未改，沿用已核对截图。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-63": {
@@ -10134,11 +10135,11 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "d1e6388e3989a0355d8549ff1460750709ec0d55c5838d18b0ac2a5d3b45b220",
+      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T10:31:46.256Z",
-      "note": "本轮改变开战前的主攻侦察、按既有城报估计补兵、远征选择与仓容。已核对玩家查询敌情和人物部队的入口及可见情报范围不变，宝物编辑、授予、收回及装备效果展示未改，沿用已核对截图。",
+      "reviewedAt": "2026-12-20T12:06:35.997Z",
+      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
       "screenshots": "unchanged"
     },
     "action-108": {

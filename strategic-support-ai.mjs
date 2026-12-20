@@ -2,6 +2,7 @@ import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime
 import {frontlineMissions,closeFrontlineMission,withFactionTask} from './ai-policy/faction-coordination.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
 import {macroDefenseGuardObjectives} from './ai-policy/macro-defense.mjs';
+import {holdApproach,coverApproach,outmatchedAtApproach} from './ai-policy/frontier-screen.mjs';
 import {macroDefenseThreats} from './ai-policy/defense-threats.mjs';
 import {STRATEGIC_SUPPORT_RULES as R} from './data/design/strategic-support-rules.mjs';
 import {armySupplyCapacity} from './army-supply.mjs';
@@ -124,7 +125,7 @@ function cityReliefPersonnel(s,q){
  return q.officerIds.filter(id=>eligible.has(id));
 }
 
-function policy_planStrategicSupport(s,faction,{availableUnits,commandUnits,retreatArmy,cancelPlan},released=false){
+function policy_planStrategicSupport(s,faction,{availableUnits,commandUnits,retreatArmy,cancelPlan,expeditionTiming},released=false){
  if(!isAITurnStart(s))return;
  const ai=s.campaign.ai,day=s.campaign.day,objectives=strategicSupportObjectives(s,faction),byKey=new Map(objectives.map(q=>[key(q),q]));
  // Other reinforcement orders may also be aimed at a city. Observe their
@@ -132,19 +133,39 @@ function policy_planStrategicSupport(s,faction,{availableUnits,commandUnits,retr
  for(const a of s.armies.filter(a=>a.faction===faction&&!a.disbanded&&a.task==='增援'&&s.cities.some(c=>c.id===a.target)&&!inBattle(s,a)))
   if(cityObservation(s,a.target,faction)?.owner!==faction&&!ai.supports.some(q=>q.kind==='city-relief'&&q.officerIds.some(id=>a.units.some(u=>u.id===id))))retreatArmy(s,a,'增援目标已失守，本旬结束增援并沿道路撤回');
  for(const q of [...ai.supports].filter(q=>q.faction===faction)){
-  const armies=s.armies.filter(a=>a.faction===faction&&a.units.some(u=>q.officerIds.includes(u.id))),waiting=s.campaign.domestic.orders.filter(o=>o.kind==='expedition'&&o.faction===faction&&o.officerIds.some(id=>q.officerIds.includes(id)));
+  let armies=s.armies.filter(a=>a.faction===faction&&a.units.some(u=>q.officerIds.includes(u.id)));
+  const waiting=s.campaign.domestic.orders.filter(o=>o.kind==='expedition'&&o.faction===faction&&o.officerIds.some(id=>q.officerIds.includes(id)));
   const cityRelief=q.kind==='city-relief',lost=cityRelief&&cityObservation(s,q.target,faction)?.owner!==faction;
   const personnel=new Set(cityRelief&&!lost?cityReliefPersonnel(s,q):[]);
   const present=new Set([...personnel,...armies.flatMap(a=>a.units.map(u=>u.id)),...waiting.flatMap(o=>o.officerIds)]);q.officerIds=q.officerIds.filter(id=>present.has(id));
+  // A camp may have become visible only after both columns set out.
+  // Preserve the loot journey and any real defensive sortie. Recall an
+  // exposed escort before handing this junction over to city defense.
+  if(q.front&&armies.some(a=>a.task==='携获返城')){
+   if(outmatchedAtApproach(s,q,armies)){
+    for(const a of armies.filter(a=>a.task!=='携获返城'&&a.task!=='出击'&&!inBattle(s,a)))
+     withFactionTask(s,q,()=>retreatArmy(s,a,'前锋携获返城，路口敌强援迟，接应部队沿原路撤回'));
+   }
+   const returning=new Set(armies.filter(a=>a.task==='携获返城'||a.task==='回城补给').flatMap(a=>a.units.map(u=>u.id)));
+   q.officerIds=q.officerIds.filter(id=>!returning.has(id));
+   armies=armies.filter(a=>!a.units.some(u=>returning.has(u.id)));
+   if(!q.officerIds.length){ai.supports=ai.supports.filter(x=>x!==q);continue;}
+  }
+  // A real interception or escort now owns this road. Its reinforcements
+  // must not be recalled when the earlier patrol's deadline is reached.
+  if(q.front&&byKey.has(key(q)))delete q.front;
   if(byKey.has(key(q))||personnel.size)q.lastNeededDay=day;
-  const ended=q.kind==='reinforce'&&!s.campaign.battles.some(r=>r.id===q.battleId&&!r.settled),unneeded=q.kind==='guard'&&!byKey.has(key(q));
+  const ended=q.kind==='reinforce'&&!s.campaign.battles.some(r=>r.id===q.battleId&&!r.settled);
+  const unneeded=q.kind==='guard'&&(q.front?!holdApproach(s,q,armies):!byKey.has(key(q)));
+  if(q.front&&!unneeded&&expeditionTiming&&!waiting.length&&!released&&!armies.some(a=>inBattle(s,a)))
+   coverApproach(s,q,armies,{availableUnits,commandUnits,expeditionTiming});
   if((!armies.length&&!waiting.length)||armies.length&&armies.every(a=>a.task==='回城补给'&&!inBattle(s,a))||lost||ended||unneeded){
    const reason=lost?'增援目标已失守，本旬结束增援并沿道路撤回':'增援或护路任务结束，沿真实道路回城';
    for(const o of waiting)removeDomesticOrder(s,o.id,reason);
    for(const a of armies.filter(a=>!inBattle(s,a)))withFactionTask(s,q,()=>retreatArmy(s,a,reason));
    // Fighting troops finish through shared battle rules. Failed return orders
    // retain their commitment so the next turn may try a real route again.
-   const keep=cityRelief&&lost?armies.filter(a=>inBattle(s,a)||a.task!=='回城补给'):[];
+   const keep=(cityRelief&&lost||q.front)?armies.filter(a=>inBattle(s,a)||a.task!=='回城补给'):[];
    q.officerIds=q.officerIds.filter(id=>personnel.has(id)||keep.some(a=>a.units.some(u=>u.id===id)));
    if(!q.officerIds.length)ai.supports=ai.supports.filter(x=>x!==q);
   }

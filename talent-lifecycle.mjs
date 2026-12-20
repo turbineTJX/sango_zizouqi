@@ -146,7 +146,17 @@ export function resolveTalentOffers(s,cancel){
   else {unit.homeCity=p.cityId;recruit={unit,faction:p.factionId,location,destination:location===p.cityId?null:p.cityId,remainingDays:0};if(recruit.destination)startPersonnelJourney(s,recruit);s.campaign.idle.push(recruit);}
   followTreasureOfficerFaction(s,unit.id,p.factionId);s.campaign.domestic.loyalty[p.personId]=free?80:65;
   const r=record(s,p.personId);Object.assign(r,{idleTurns:0,idleDays:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0,graceUntilDay:day(s)+91+(location===p.cityId?0:2),voluntaryFaction:p.factionId});
-  for(const other of Object.values(t.projects).filter(x=>x.personId===p.personId)){if(other!==p&&other.state!=='CLOSED'){const o=servingPeople(s).get(other.executorId),penalty=Math.max(0,PROGRESSION.failures.talentProject-other.meritPenalty);if(o?.faction===other.factionId&&penalty)settleOfficerMerit(s,o.unit,{sourceId:`talent-project-failed:${other.createdOrder}`,amount:-penalty,faction:other.factionId,cityId:other.cityId,category:'talent',reason:'接洽项目未能签约'});}if(other!==p&&other.state!=='CLOSED')report(s,'project-closed',p.personId,`${unit.name}已接受其他势力邀请，接洽项目结束。`,other.factionId);other.state='CLOSED';other.reason=other===p?'signed':'other-faction';}
+  for(const other of Object.values(t.projects).filter(x=>x.personId===p.personId)){
+   if(other!==p&&other.state!=='CLOSED'){
+    const o=servingPeople(s).get(other.executorId),penalty=Math.max(0,PROGRESSION.failures.talentProject-other.meritPenalty);
+    if(o?.faction===other.factionId&&penalty)settleOfficerMerit(s,o.unit,{sourceId:`talent-project-failed:${other.createdOrder}`,amount:-penalty,faction:other.factionId,cityId:other.cityId,category:'talent',reason:'接洽项目未能签约'});
+    report(s,'project-closed',p.personId,`${unit.name}已接受其他势力邀请，接洽项目结束。`,other.factionId);
+   }
+   other.state='CLOSED';other.reason=other===p?'signed':'other-faction';
+   // Only a signed project owns this field. The original signing receipt
+   // retains its referral when the officer later joins another faction.
+   if(other!==p)delete other.referredBy;
+  }
   for(const knowledge of Object.values(t.knowledge))if(knowledge[p.personId])knowledge[p.personId].locationConfirmed=false;
   // Preserve the actual signatories before later transfers or lost sight.
   if(p.mode==='hire'&&e.sponsor?.bonus)p.referredBy=e.sponsor.id;

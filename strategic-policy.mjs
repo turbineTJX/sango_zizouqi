@@ -3,6 +3,10 @@ import {runStrategicAlgorithm,strategicAlgorithmProfile} from './strategic-algor
 import {emptyVictory,planVictoryStrategy} from './strategic-victory.mjs';
 import {offensivePlans} from './strategic-intent.mjs';
 import {regionalPreference} from './ai-policy/faction-methods.mjs';
+import {grainCapacity} from './city-resources.mjs';
+import {localFoodUse} from './city-logistics.mjs';
+import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
+import {CAMPAIGN_TIME} from './campaign-calendar.mjs';
 
 export const newFactionStrategy=(totalCities=0,ownedCities=0)=>({version:R.version,revision:0,updatedDay:0,neighbors:{},goal:null,trace:[],militarySignature:'',critical:false,victory:emptyVictory(totalCities,ownedCities)});
 const key=g=>g&&[g.kind,g.targetFaction,g.targetCity,g.staging].join(':');
@@ -93,7 +97,18 @@ export function strategicDemand(s,cityId){
  if(plans.length){const rows=plans.flatMap(p=>p.requirements.filter(r=>r.cityId===cityId));return {kind:'capture',status:plans.some(p=>p.phase!=='attack')?'preparing':'running',requirements:[{cityId,...Object.fromEntries(['gold','grain','manpower'].map(k=>[k,Math.max(...rows.map(r=>r[k]))]))}]};}
  return g&&((g.staging===cityId)||g.requirements.some(r=>r.cityId===cityId)||(['recover','defend'].includes(g.kind)&&g.targetCity===cityId))?g:null;
 }
+export function constrainedFront(c,intent){
+ const capacity=grainCapacity(c);
+ return intent?.faction===c.owner&&intent.role==='front'&&intent.grainNeed>=capacity
+  &&(intent.grainNeed>capacity||localFoodUse(c)*(ECONOMY_RULES.ai.foodReserveDays+CAMPAIGN_TIME.daysPerTurn)>capacity);
+}
 export function strategicDomesticPriority(s,cityId,def){
+ // Use the last saved turn's military demand. Only a granary project that
+ // already passed the normal site, food, cost and worker checks competes.
+ if(def.kind==='build'&&def.value==='granary'){
+  const c=s.cities.find(x=>x.id===cityId),intent=s.campaign.ai?.cities[cityId];
+  if(c&&constrainedFront(c,intent))return 3;
+ }
  const g=strategicDemand(s,cityId);if(!g)return 0;
  if(g.kind==='capture'&&g.status==='preparing')return ['cash','grain','recruit'].includes(def.kind)?R.resourcePriority:0;
  if(g.kind==='recover')return ['cash','grain','heal'].includes(def.kind)?R.resourcePriority:0;

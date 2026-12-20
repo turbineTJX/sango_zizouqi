@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
+import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter} from '../strategic-campaign.mjs';
 import {domesticRandom,domesticOutlook,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,reconcileDomestic,ACTIONS} from '../domestic.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {envoyOutlook,assignDiplomat,approveDiplomaticProposal,setDiplomaticGoal,diplomaticCandidates,diplomaticOpening,prepareDiplomaticProposal} from '../diplomacy.mjs';
@@ -24,7 +24,16 @@ const lead=(s,kind)=>localOpportunities(s,town(s)).find(o=>o.kind===kind);
 const envoy=(s,name)=>({officerId:officer(s,name).id,direction:'friendship',homeCity:'xuchang',faction:'cao'});
 function turn(s){
  assert.equal(beginExecution(s),null);
- for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
+ for(let i=0;i<10;i++){
+  let result=advanceCampaignDay(s);
+  // A national campaign can pause for a player encounter (e.g. Hefei
+  // on day 125). Delegate it and still require the same day to settle.
+  if(result.encounter){
+   for(const battle of activeBattles(s).filter(b=>b.awaiting))assert.equal(chooseEncounter(s,battle.id,false),null);
+   result=advanceCampaignDay(s);
+  }
+  assert.ok(result.dayEnded);
+ }
  assert.equal(s.campaign.phase,'planning');
 }
 test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回赠荐书均经真实旬日办理',()=>{
