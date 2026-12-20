@@ -40,7 +40,7 @@ import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
 import {domesticEffects} from './passives.mjs';
 import {relationshipInfo} from './relationships.mjs';
-import {knownTalentWorld,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
+import {knownTalentWorld,serviceProgress,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
 import {initializeTalent,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
 import {unknownTalent,discoverTalent,seekIntroductions} from './talent-search.mjs';
 import {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
@@ -234,7 +234,8 @@ export function domesticOutlook(s,c,u,direction){
   const project=s.campaign.talent.projects[talentKey(target,c.owner)];
   const room=projectNeed(target,def.kind)-((project?.state!=='CLOSED'&&project?.progress)||0);
   const effort=contactProgress(u,1,workQuantity(1,workProfile(taskTraits(u,def),def)));
-  progress=Math.min(room,effort.base+effort.extra+extra);
+  const interest=def.kind==='hire'?serviceProgress(estimate,target,c.owner,1):0;
+  progress=Math.min(room,effort.base+effort.extra+extra+interest);
  }
  if(def.kind==='explore')label='寻访人才';
  const needsClue=def.kind==='explore'||pick.key==='build_hall'&&!c.hall;

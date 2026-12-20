@@ -27,7 +27,7 @@ import {TROOPS} from './unit-stats.mjs';
 import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
 import {domesticEffects} from './passives.mjs';
 import {relationshipInfo} from './relationships.mjs';
-import {cityReserve,isLord,reassuranceCap,persuasionTargets,disaffectionCandidates} from './talent-core.mjs';
+import {TALENT_RULES,cityReserve,isLord,reassuranceCap,persuasionTargets,disaffectionCandidates} from './talent-core.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {unknownTalent,talentCandidates} from './talent-search.mjs';
 import {domesticAbility,cooperationProfile} from './domestic-cooperation.mjs';
@@ -388,10 +388,13 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
    case 'prepare':if(!canPrepareDefense(s,c,def)||c.domestic.preparation[def.value]?.until>=day(s))continue;score=threat?78:22;break;
    case 'explore':if(!preview&&!unknownTalent(s,c.id,c.owner).length)continue;score=40;break;
    case 'hire':case 'persuade':{
-    const candidate=chooseTalentContact(talentCandidates(s,c,def.kind),id=>relationshipInfo(o.unit.id,id,s.relationshipScores,s.relationshipTypes).score);
+    const fee=p=>def.kind==='hire'&&p.check.interest&&s.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id?TALENT_RULES.localApplicantCost:def.cost;
+    const availableContacts=talentCandidates(s,c,def.kind).filter(p=>fee(p)<=cash);
+    const candidate=chooseTalentContact(availableContacts,id=>relationshipInfo(o.unit.id,id,s.relationshipScores,s.relationshipTypes).score);
     if(!candidate)continue;
     target=def.kind==='hire'?d.people.find(p=>p.id===candidate.id):foreignTargets(s,c).find(o=>o.unit.id===candidate.id);
     if(!target)continue;
+    cost=fee(candidate);
     score=candidate.score;break;}
    case 'disaffect':{target=disaffectionCandidates(s,c)[0];if(!target)continue;score=target.score;break;}
    case 'reassure':target=ownTargets(s,c).filter(u=>(d.loyalty[u.id]??85)<85&&!targetBusy(s,u.id,c.owner)).sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id))[0];if(!target)continue;score=60+Math.max(0,85-(d.loyalty[target.id]??85));break;

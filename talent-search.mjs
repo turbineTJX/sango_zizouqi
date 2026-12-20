@@ -4,7 +4,7 @@ import {playerFaction} from './player-faction.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {log} from './game-log.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
-import {recommendationFit,clamp,talentTurn,talentKey,talentQuality,servingPeople,nearby,localContact,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
+import {TALENT_RULES,willingToTalk,recommendationFit,clamp,talentTurn,talentKey,talentQuality,servingPeople,nearby,localContact,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
 
 export const data=s=>s.campaign.talent;
 export const day=s=>s.campaign.day;
@@ -53,10 +53,12 @@ export function discoverTalent(s,id,faction,sourceId=null){
  const t=data(s),k=(t.knowledge[faction]??={})[id],r=record(s,id);
  const sponsorId=k?.locationConfirmed?k.sponsorId:sourceId&&servingPeople(s).get(sourceId)?.faction===faction?sourceId:null;
  const known=t.knowledge[faction][id]={discovered:true,lastKnownCityId:p.cityId,lastSeenDay:day(s),locationConfirmed:true,...(sponsorId?{sponsorId}:{})};
- const {W,sponsor}=willingness(s,id,faction);
- const attitude=known.lastReportedAttitude=W>=60?r.phase==='SEEK'?'ready':'waiting':'unwilling';
+ const w=willingness(s,id,faction),{W,sponsor}=w;
+ const attitude=known.lastReportedAttitude=W>=60?willingToTalk(r,w)?'ready':'waiting':'unwilling';
  const by=sponsor?`${OFFICER_BY_ID[sponsor.id].name}举荐，入仕意愿增加${sponsor.bonus}。`:'';
- if(!k?.locationConfirmed)report(s,'discovered',id,`发现${OFFICER_BY_ID[id].name}在${mapNode(s,p.cityId).name}。${by}${TALENT_REASONS[attitude]}。`,faction);
+ const local=mapNode(s,p.cityId).owner===faction;
+ const note=w.interest&&attitude==='ready'?(local?`有意来投，可委任本城人才官接洽，每次${TALENT_RULES.localApplicantCost}金。`:'有意来投，接洽顺利时进展更快。'):'';
+ if(!k?.locationConfirmed)report(s,'discovered',id,`发现${OFFICER_BY_ID[id].name}在${mapNode(s,p.cityId).name}。${by}${note}${TALENT_REASONS[attitude]}。`,faction);
  return true;
 }
 
@@ -70,7 +72,8 @@ export function talentCandidates(s,c,mode){
   const check=eligible(id,c.id,mode);if(!check.ok)continue;
   const saved=t.projects[talentKey(id,c.owner)],p=saved?.state==='CLOSED'?null:saved,need=projectNeed(id,mode);if(p?.progress>=need||p?.lastAttemptTurn===talentTurn(s))continue;
   if(s.campaign.domestic.assignments.some(a=>{const reserved=a.action||a.proposal?.pick;return s.cities.find(c=>c.id===a.cityId)?.owner===c.owner&&reserved?.targetId===id&&['hire','persuade','disaffect'].includes(reserved.key);}))continue;
-  const score=(mode==='hire'?70:45)+Math.floor(15*(p?.progress||0)/need)+clamp((check.Q-70)/2,0,15)+(mode==='hire'&&check.W>=80?5:0);
+  const local=mode==='hire'&&t.knowledge[c.owner][id].lastKnownCityId===c.id;
+  const score=(mode==='hire'?70:45)+Math.floor(15*(p?.progress||0)/need)+clamp((check.Q-70)/2,0,15)+(mode==='hire'&&check.W>=80?5:0)+(check.interest?(local?22:10):0);
   candidates.push({id,score,check,progress:p?.progress||0,created:p?.createdOrder??Number.MAX_SAFE_INTEGER});
  }
  // Existing projects get first use of the faction's paid parallel slots.

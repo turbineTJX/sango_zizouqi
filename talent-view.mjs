@@ -10,7 +10,7 @@ const reasons={
  lord:'在位君主',full:'待签约',limit:'名额已满','other-faction':'已投他方'
 };
 function contactStatus(p,reason){
- if(reason==='ready')return p.progress>=p.need?'待签约':p.mode==='persuade'?'接洽中':'愿意洽谈';
+ if(reason==='ready')return p.progress>=p.need?'待签约':p.mode==='persuade'?'接洽中':p.interest?'有意来投':'愿意洽谈';
  return reasons[reason]||TALENT_REASONS[reason]||'待接洽';
 }
 const sponsorName=p=>p.sponsor?OFFICER_BY_ID[p.sponsor.id].name:'—';

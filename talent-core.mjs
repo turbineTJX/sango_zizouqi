@@ -1,3 +1,5 @@
+import {HISTORICAL_SERVICE} from './data/design/historical-service.mjs';
+import {factionHasMainCity} from './city-classification.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
 import {cityRoads,adjacentCityPath} from './road-network.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -15,7 +17,7 @@ import {cityVisible,intelligenceWorld,observedArmies,visionSources} from './stra
 import {TALENT_LOYALTY_RULES as LOYALTY} from './data/design/talent-loyalty.mjs';
 import {cachedRead,readQueryCache} from './read-query-scope.mjs';
 
-export const TALENT_RULES=Object.freeze({version:3,standardSoldiers:6000,adultAge:16,seekDays:180,graceDays:90});
+export const TALENT_RULES=Object.freeze({version:3,standardSoldiers:6000,adultAge:16,seekDays:180,graceDays:90,localApplicantCost:30});
 export const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export const talentTurn=s=>Math.floor((s.campaign.day-1)/10);
 export const talentKey=(id,faction)=>`${id}:${faction}`;
@@ -120,6 +122,17 @@ export function introductionProgress(s,id,faction,actorId){
  if(!fit)return 0;
  return Math.round(fit*.5)+(actorId===sponsor.id?4:relation(s,sponsor.id,actorId)>=70?6:0);
 }
+// Only the first appointment in a built-in historical campaign has a preference.
+// A governor losing the city, a resignation or a defeat never rewrites past service.
+export function firstService(s,id){
+ const target=HISTORICAL_SERVICE[s.campaign.scenarioId]?.[id];
+ if(!target)return null;
+ const r=s.campaign.talent.records[id];
+ return r&&!r.meritFaction&&!r.voluntaryFaction&&!r.defeatHistory.length&&factionHasMainCity(s,target)?target:null;
+}
+export function willingToTalk(r,w){
+ return r.phase==='SEEK'||w.W>=85&&Math.max(w.friend,w.R)>=80;
+}
 export function willingness(s,id,faction,context=talentContext(s)){
  const f=context.factions[faction]||{N:0,D:1,median:0,lord:factionLord(s,faction),units:[]},q=talentQuality(context.serving.get(id)?.unit||OFFICER_BY_ID[id]);
  const O=f.N<f.D?15:f.N>=Math.ceil(1.25*f.D)?-30:q>=f.median+10?5:-15;
@@ -130,7 +143,9 @@ export function willingness(s,id,faction,context=talentContext(s)){
   H=Math.max(H,Math.round(.2*righteousness(id)+.2*Math.max(relation(s,id,h.formerLordId)-50,0)));
  }
  const sponsor=talentSponsor(s,id,faction,context.serving);
- return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H+(sponsor?.bonus||0),0,100),A,R,F,O,H,friend,N:f.N,D:f.D,Q:q,...(sponsor?{sponsor}:{})};
+ const preferred=!context.serving.has(id)&&firstService(s,id)===faction;
+ const interest=preferred&&R>=30?25-Math.min(0,O):0;
+ return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H+interest+(sponsor?.bonus||0),0,100),A,R,F,O,H,friend,N:f.N,D:f.D,Q:q,...(interest?{interest}:{}),...(sponsor?{sponsor}:{})};
 }
 export const projectNeed=(id,mode='hire')=>Math.round(80+2*Math.max(talentQuality(OFFICER_BY_ID[id])-70,0))+(mode==='persuade'?40:0);
 export const progressFor=factor=>factor>1?20:factor===1?12:factor>0?6:0;
@@ -139,6 +154,13 @@ export function contactProgress(actor,factor,multiplier=1){
  const base=Math.floor(progressFor(factor)*multiplier);
  if(!audience||factor<=0)return {base,extra:0};
  return {base,extra:factor>=1?base*(audience.strategic.count-1):Math.max(0,progressFor(1)-base)};
+}
+// A willing first-time applicant needs fewer successful meetings. Ordinary
+// searches, persuasion and failure cooldowns have their own unchanged rules.
+export function serviceProgress(s,id,faction,factor){
+ if(factor<=0||firstService(s,id)!==faction||relation(s,id,factionLord(s,faction))<30)return 0;
+ const share=factor>1 ? 1 : factor===1 ? .5 : .25;
+ return Math.ceil(projectNeed(id)*share)-progressFor(factor);
 }
 export function reassuranceCap(){return LOYALTY.maximum;}
 export const loyaltyWarningThreshold=(s,id,faction)=>righteousness(id)>=LOYALTY.steadfastRighteousness||relation(s,id,factionLord(s,faction))>=LOYALTY.steadfastRelation?LOYALTY.steadfastThreshold:LOYALTY.warningThreshold;
@@ -172,7 +194,7 @@ export function talentEligibility(s,id,faction,cityId,mode,context=talentContext
   const k=t.knowledge[faction]?.[id];if(!k?.locationConfirmed||k.lastKnownCityId!==free.cityId)return fail('unknown');
   if(!localContact(s,cityId,free.cityId))return fail('range');
   if(now<record.hardWaitUntilDay)return fail('hardWait');if(now<(record.rejoinBlocks[faction]||0))return fail('rejoin');
-  if(record.phase!=='SEEK'&&!(w.W>=85&&Math.max(w.friend,w.R)>=80))return fail('waiting');
+  if(!willingToTalk(record,w))return fail('waiting');
  }else {
   if(!owned||owned.faction===faction||owned.faction==='neutral'||owned.army||owned.unit.mission||owned.destination||s.cities.some(c=>c.governor===id))return fail('invalid');
   if(p?.state!=='CLOSED'&&p?.targetFaction&&p.targetFaction!==owned.faction)return fail('invalid');

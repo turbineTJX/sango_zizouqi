@@ -95,14 +95,14 @@ test('a built-in future officer waits until the reference year, joins the origin
  const s=newCampaign(41,'coalition-190'),id='person-226',p=s.campaign.domestic.people.find(p=>p.id===id);
  assert.equal(p.status,'NOT_DEBUTED');assert.equal(p.debutDay,2881);assert.equal(discoverTalent(s,id,'cao'),false);assert.equal(servingPeople(s).has(id),false);
  nearYear(s,198);const copy=restore(s);assert.equal(copy.campaign.domestic.people.find(p=>p.id===id).status,'NOT_DEBUTED');
- for(const value of [s,copy]){advanceCampaignDay(value);assert.equal(value.campaign.day,2881);assert.equal(servingPeople(value).get(id).faction,'force-6');assert.equal(servingPeople(value).get(id).location,'luoyang');activateScheduledScenarioPeople(value);assert.equal([...servingPeople(value).keys()].filter(k=>k===id).length,1);restore(value);}
+ for(const value of [s,copy]){advanceCampaignDay(value);assert.equal(value.campaign.day,2881);assert.equal(servingPeople(value).get(id).faction,'cao');assert.equal(servingPeople(value).get(id).location,'chenliu');activateScheduledScenarioPeople(value);assert.equal([...servingPeople(value).keys()].filter(k=>k===id).length,1);restore(value);}
  assert.equal(serializeCampaign(s),serializeCampaign(copy));
 });
 
 test('a built-in future officer goes wild at the declared city if that city has changed hands',()=>{
  const s=newCampaign(41,'coalition-190'),id='person-226';nearYear(s,198);
- s.campaign.day++;s.turn++;s.cities.find(c=>c.id==='luoyang').owner='cao';activateScheduledScenarioPeople(s);
- const p=s.campaign.domestic.people.find(p=>p.id===id);assert.equal(p.status,'FREE');assert.equal(p.cityId,'luoyang');assert.equal(servingPeople(s).has(id),false);activateScheduledScenarioPeople(s);assert.equal(s.campaign.domestic.people.filter(p=>p.id===id).length,1);
+ s.campaign.day++;s.turn++;s.cities.find(c=>c.id==='chenliu').owner='force-6';activateScheduledScenarioPeople(s);
+ const p=s.campaign.domestic.people.find(p=>p.id===id);assert.equal(p.status,'FREE');assert.equal(p.cityId,'chenliu');assert.equal(servingPeople(s).has(id),false);activateScheduledScenarioPeople(s);assert.equal(s.campaign.domestic.people.filter(p=>p.id===id).length,1);
 });
 
 test('a built-in free person becomes discoverable at the reference debut year without being forced into service',()=>{

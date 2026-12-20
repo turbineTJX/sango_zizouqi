@@ -170,7 +170,7 @@ test('loading a pre-fix ward keeps its saved center and original expiry',()=>{
 
 test('moving armies observe and are observed on the same curve in both directions',()=>{
   const s=newCampaign(82341,'hanzhong-219',faction);
-  const own=fieldFromCity(s,'town-39',{ids:['person-482']}),enemy=fieldFromCity(s,chaisang);
+  const own=fieldFromCity(s,'town-39',{ids:['person-163']}),enemy=fieldFromCity(s,chaisang);
   // Controlled contact on the real bend, independent of the nearest town's garrison.
   const bend=scoutingPosition(s,{location:port,route:[wuchang],progress:28});
   Object.assign(mapNode(s,lujiang),{x:bend.x,y:bend.y-8});

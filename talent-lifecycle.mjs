@@ -1,4 +1,4 @@
-import {factionHasMainCity} from './city-classification.mjs';
+import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {conquerTreasures,followTreasureOfficerFaction} from './treasures.mjs';
 import {workProfile,workQuantity} from './work-traits.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
@@ -21,10 +21,11 @@ import {passiveList} from './passives.mjs';
 import {makeOfficer,newGame,validateSave,log,FACTIONS} from './engine.mjs';
 import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} from './national-scenarios.mjs';
 import {relationshipInfo,changeRelationshipScore} from './relationships.mjs';
-import {contactProgress,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
+import {contactProgress,firstService,serviceProgress,willingToTalk,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
 import {scenarioDateDay} from './scenario-date.mjs';
 import {configuredScenarioOfficer} from './scenario-opening.mjs';
-import {data,day,talentRandom,report,record} from './talent-search.mjs';
+import {data,day,talentRandom,report,record,discoverTalent} from './talent-search.mjs';
+import {findCampaignRoute} from './campaign-routes.mjs';
 
 export {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
 export {talentRandom,seekTalent,seekIntroductions,discoverTalent,unknownTalent,talentCandidates} from './talent-search.mjs';
@@ -105,10 +106,11 @@ export function completeTalentProject(s,a,c,factor){
  const {base,extra:audience}=contactProgress({id:a.officerId},factor,workQuantity(factor,workProfile(a.action.traitIds,ACTIONS[a.action.key])));
  const basic=Math.min(room,base+audience),assisted=Math.max(0,basic-base);
  const extra=p.mode==='hire'&&factor>=1?Math.min(room-basic,introductionProgress(s,p.personId,c.owner,a.officerId)):0;
- const gain=basic+extra;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
+ const interest=p.mode==='hire'?Math.min(room-basic-extra,serviceProgress(s,p.personId,c.owner,factor)):0;
+ const gain=basic+extra+interest;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
  p.nextAttemptDay=day(s)+(factor<1?(p.mode==='hire'?20:30):0)+1;
  if(gain&&a.officerId!==p.personId){const info=relationshipInfo(a.officerId,p.personId,s.relationshipScores,s.relationshipTypes);if(info.type!=='disliked'&&info.score<65)changeRelationshipScore({relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes},a.officerId,p.personId,1);}
- return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
+ return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，有意来投多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
 }
 function signingCredit(p){
  const executor=OFFICER_BY_ID[p.executorId].name;
@@ -170,6 +172,36 @@ export function resolveTalentOffers(s,cancel){
 }
 function invalidateLocation(s,id,cityId){
  for(const [f,k]of Object.entries(data(s).knowledge))if(k[id]?.locationConfirmed){k[id].locationConfirmed=false;report(s,'moved',id,`${OFFICER_BY_ID[id].name}离开${mapNode(s,cityId).name}，原位置线索失效。`,f);}
+}
+// During the first six months a new applicant can approach a nearby main
+// city. Only physical arrival creates a lead. A paid courtship gets to finish.
+function seekFirstPost(s,p,r){
+ const age=day(s)-p.debutDay+1;
+ if(age<10||age>TALENT_RULES.seekDays||r.hardWaitUntilDay>day(s))return;
+ const faction=firstService(s,p.id);
+ if(!faction||age<10+10*Math.floor(stableRank(s,p.id+':seek')*8))return;
+ if(Object.values(data(s).projects).some(q=>q.personId===p.id&&q.state!=='CLOSED'&&day(s)-q.lastContactDay<=30)
+   ||s.campaign.domestic.assignments.some(a=>(a.action||a.proposal?.pick)?.targetId===p.id))return;
+ const home=mapNode(s,p.cityId);
+ if(cityBesieged(s,p.cityId))return;
+ const w=willingness(s,p.id,faction);
+ if(!w.interest||w.W<60)return;
+ if(r.phase==='WAIT'){r.phase='SEEK';r.phaseUntilDay=day(s)+TALENT_RULES.seekDays;}
+ if(home.owner===faction&&isMainCity(home)){
+  if(!data(s).knowledge[faction]?.[p.id]?.locationConfirmed)discoverTalent(s,p.id,faction);
+  return;
+ }
+ // Prefer closer seats, varying the destination between nearby towns.
+ const seats=s.cities.filter(c=>c.owner===faction&&isMainCity(c)&&!cityBesieged(s,c.id));
+ const distance=c=>Math.hypot(c.x-home.x,c.y-home.y)*(1+stableRank(s,p.id+':'+c.id));
+ seats.sort((a,b)=>distance(a)-distance(b)||a.id.localeCompare(b.id));
+ for(const seat of seats){
+  const path=findCampaignRoute(s,p.cityId,seat.id);
+  if(!path?.length||!path.every((to,i)=>legalRoad(s,path[i-1]??p.cityId,to)))continue;
+  p.travel={path,progress:0,remainingDays:Math.ceil(roadCost(s,p.cityId,path[0])/lightPersonnelSpeed(p))};
+  invalidateLocation(s,p.id,p.cityId);
+  break;
+ }
 }
 function moveFreePerson(s,p){
  const routes=new Map([[p.cityId,[]]]),queue=[p.cityId];
@@ -275,6 +307,7 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   const r=record(s,p.id);if(['DEAD','CAPTIVE','EXCLUDED'].includes(p.status))continue;
   if(p.status==='NOT_DEBUTED'){if(day(s)<p.debutDay)continue;p.status='FREE';}
   if(p.travel){let budget=lightPersonnelSpeed(p);while(p.travel&&budget>0){const t=p.travel,next=t.path[0];if(!legalRoad(s,p.cityId,next))break;const cost=roadCost(s,p.cityId,next),used=Math.min(budget,cost-t.progress);t.progress+=used;budget-=used;if(t.progress>=cost){p.cityId=t.path.shift();t.progress=0;if(!t.path.length){p.travel=null;r.phaseUntilDay=day(s)+(r.phase==='SEEK'?180:randomInt(s,6,18)*10);}}if(p.travel)p.travel.remainingDays=Math.max(1,Math.ceil((roadCost(s,p.cityId,p.travel.path[0])-p.travel.progress)/lightPersonnelSpeed(p)));}continue;}
+  if(day(s)%10===0)seekFirstPost(s,p,r);
   if(day(s)%10||day(s)+1<r.phaseUntilDay||day(s)+1<r.hardWaitUntilDay)continue;
   if(r.phase==='WAIT'){r.phase='SEEK';r.phaseUntilDay=day(s)+180;if(r.hardWaitUntilDay){r.hardWaitUntilDay=0;moveFreePerson(s,p);}for(const [f,k]of Object.entries(t.knowledge))if(k[p.id]?.locationConfirmed)report(s,'seeking',p.id,`${OFFICER_BY_ID[p.id].name}开始求仕。`,f);}
   else {
@@ -301,7 +334,7 @@ export function refreshTalentProjects(s){
  }
  for(const [f,known]of Object.entries(t.knowledge))for(const [id,k]of Object.entries(known)){
   if(!k.locationConfirmed)continue;const p=s.campaign.domestic.people.find(p=>p.id===id);if(!p||p.travel||p.cityId!==k.lastKnownCityId){k.locationConfirmed=false;continue;}
-  const w=willingness(s,id,f,context),attitude=w.W>=60?record(s,id).phase==='SEEK'?'ready':'waiting':'unwilling';
+  const w=willingness(s,id,f,context),attitude=w.W>=60?willingToTalk(record(s,id),w)?'ready':'waiting':'unwilling';
   if(attitude!==k.lastReportedAttitude){k.lastReportedAttitude=attitude;report(s,'attitude',id,`${OFFICER_BY_ID[id].name}：${TALENT_REASONS[attitude]}${w.H?'（有旧主顾虑）':''}。`,f);}
  }
 }
@@ -316,7 +349,7 @@ export function talentSummary(s,faction=playerFaction(s)){
   if(p?.mode==='persuade')return {...row,mode:p.mode};
   if(!k?.locationConfirmed)return {...row,...k};
   const w=willingness(s,id,faction,context);
-  return {...row,...k,W:Math.round(w.W),H:w.H,phase:t.records[id].phase,sponsor:w.sponsor,executorId:p?.executorId,nextAttemptDay:p?.nextAttemptDay};
+  return {...row,...k,W:Math.round(w.W),H:w.H,interest:w.interest,phase:t.records[id].phase,sponsor:w.sponsor,executorId:p?.executorId,nextAttemptDay:p?.nextAttemptDay};
  }),reports:t.reports.filter(r=>r.faction===faction).slice(0,16)};
 }
 export function validateTalent(s){

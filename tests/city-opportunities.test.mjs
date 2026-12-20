@@ -9,7 +9,7 @@ import {intelligenceWorld} from '../strategic-vision.mjs';
 import {createOpportunity,availableOpportunity,opportunityEnd,localOpportunities} from '../city-opportunities.mjs';
 import {opportunityPanel} from '../city-opportunities-view.mjs';
 import {harvestStripMarkup} from '../reward-presentation.mjs';
-import {willingness,servingPeople,talentKey,projectNeed} from '../talent-core.mjs';
+import {willingness,servingPeople,talentKey,projectNeed,refreshTalentDemand} from '../talent-core.mjs';
 import {seekTalent,talentSummary} from '../talent-lifecycle.mjs';
 import {domesticDirectionMarkup} from '../domestic-direction-view.mjs';
 import {campaignRosterMarkup} from '../strategic-roster.mjs';
@@ -206,6 +206,10 @@ function localTurn(s){
 }
 test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名，接洽要付费且须实际签约',()=>{
  let s=state(333);
+ // 王朗归曹后，原局签下司马芝就会达到超编线。只在本城举荐测试里
+ // 给许昌现役补一千人，留出两次签约的实际用人需求。上面的全国推进仍用原局。
+ officer(s,'曹操').troops+=1000;
+ refreshTalentDemand(s,true);
  const id='person-204',u=officer(s,'张绣','wan');
  assert.ok(willingness(s,id,'cao').W<60);assert.doesNotMatch(localTalentLink(s,town(s,'wan')),/胡车儿/);
  assert.equal(assignDomestic(s,'wan','talent',u.id),null);

@@ -8683,7 +8683,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7": {
+    "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -8722,7 +8722,7 @@
       "ai-policy/occupation-supply.mjs": "4c7865420b112f69764795bee09ea1a7e9e34db3bdff4e8cec52962232ce9718",
       "ai-policy/operation-observation.mjs": "a03564405153ce4fb45315de4dd5a5715816380714da739184ca638ff822a4e9",
       "ai-policy/operation-risk.mjs": "cb2b1e73fb4059e301bd2393fefbaa4d7e5ce6c935e3ccf0110c088710e1319f",
-      "ai-policy/personnel-retention.mjs": "f1fcd32c39953300a8a80c6d25a84986f39748e5eaf8f9a0e1deaeb50c89dfdc",
+      "ai-policy/personnel-retention.mjs": "d6c9c25d470ef18ef16880324159c6c56edfa8f22263466407de22be7dbe1338",
       "ai-policy/planning-transaction.mjs": "f3e89e9bb6bc13e305d9446a20980fc2277c7f9cc0e268f650a60fdab31d2620",
       "ai-policy/pool-recovery.mjs": "3403e26fe507d617d70c85310d78abea29ecb1dcf1f6e93088b092cf856e6038",
       "ai-policy/queued-supply.mjs": "d746930101a9ac2ee63387bd960545b55fe05167182f7b08ad06afbf86075753",
@@ -8909,12 +8909,13 @@
       "data/design/factions.mjs": "f6f92e61eacc50d64df70261bfd582ce52456da2ae900085584e8e683c65caf8",
       "data/design/field-bonds.mjs": "b6d282b08ffe7f20f06fb032006cd19a3d77e17c99e341067b7411a48f1afcf2",
       "data/design/formation-deployment.mjs": "5f48a4179cbbf6e9d3819b5c117651d4a4d0ae50939a5fe0def1b12d2a965d18",
-      "data/design/han-openings.mjs": "8058eb4748bdd85910698d1275ac3cf9af4c694fd11ce144c4dfaa1fc4a5f432",
+      "data/design/han-openings.mjs": "a664307f5d16d9034715c9571d5fe6f382246ce348073980ddfb20fdbdb1d70d",
       "data/design/han-regional.mjs": "c71b2e6d90c03b04f9ecd9dfcb52be650f7eea8875f81be985197cc1aa0aa43c",
       "data/design/historical-battles.mjs": "a10a4d0741a461cb0b20a11404520cbffd97ecb3e7dfffb3b0f37d326fa22270",
       "data/design/historical-cooperation.mjs": "06773f6ff2ace341ca83b6bc8f28d5dcdbf2312c726881fed60767d996fdf4d9",
       "data/design/historical-geography.mjs": "8daa89ccdb4029b746582cdf1c6eec5a33fecc2ac4ed25188c3f00aeca8f847d",
       "data/design/historical-road-plan.mjs": "557caf2539395dd68fbe9edea6ef2d2064a18779df6958ad76b1ddf5d874e556",
+      "data/design/historical-service.mjs": "143f33591af93320fc64a3e4fe5ad38b0bb2490a6225987277fe5197f47b48e9",
       "data/design/metropolitan-areas.mjs": "fb0db7072d8e86d63b0209e506103c053610833023257745cf91d1d5801bec96",
       "data/design/movement-rules.mjs": "e9bb4c0f7b9cb64f13cb9d27825fd0797a9d6a1a23bcbd7b31404bbfb2729b98",
       "data/design/national-scenarios.mjs": "bca6cab8b9d006f2374dc711c1e5ef753c265dc7741c392ce27d346c25ad5ae7",
@@ -8976,7 +8977,7 @@
       "diplomatic-traits.mjs": "f125913542785aefae42559cfe0db00de0f42a4974da30ca91b628796d2cf28e",
       "diplomatic-travel.mjs": "daa875750b457e3d514e4c8b31d1ba09b57288b79146bce73d7331b1ae933ce2",
       "domestic-appointments.mjs": "a9cf946f423622130620664ccba6f4a5e4a410cd97cdce1cca66482768deba24",
-      "domestic-candidates.mjs": "a1f0176c624f7b7ad37e7f704a6e43c715b07a88ebff567376a0fd311ff7badd",
+      "domestic-candidates.mjs": "ed1c5529d3643c90a68bdf7a52e87c89dc908541915a0a064ebc8a2cd5420b35",
       "domestic-cooperation.mjs": "ee70ce2f1e34a7c20f7fbbb08029b4929b3dc2d3de6ba971a101a8c31780daa7",
       "domestic-designs.mjs": "ca0c030d3c364f50d7e8c7a3bd21533c33bad25c39437ea975f7ef090e5111ce",
       "domestic-direction-view.mjs": "502eaf0242e69203a6e1df673799410cd6a9ab0d240af14f56160f7a46e4ec2a",
@@ -8989,7 +8990,7 @@
       "domestic-reference.mjs": "109098a977b4b5a8e564659eb3de305c9689ca802a15154c4877565e2e2d46b4",
       "domestic-staffing.mjs": "5588537fe43b50947b23fa4160a74029fa935d68e02c7e4548d4e564cda2ae1f",
       "domestic-state.mjs": "b6cc10bb663b38f7df11e917346774141b841135b58f87126ca6fd78928d68d3",
-      "domestic.mjs": "a8aea03fb7a1434482e19199630cade78382feb8d19af73e56fdc4a4bd4964db",
+      "domestic.mjs": "32b575022cdfee45f5bf0425b3ff19a7fe3f1ae5315899e42cadfc23c7201d5e",
       "economy.mjs": "68f54b27dc1ad2d63d6bf1310f17193d3e9be1e557f305e0ee93313d6e570135",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "e12fd00f9933217c91db0463096a4dad193c7121d74d1dd40fe1e423920e6efa",
@@ -9205,10 +9206,10 @@
       "tactic-power.mjs": "e483c3c437a086e6d99fb14b3dfe6b1cca14d2b608c4d8ed427ca39544f84910",
       "tactic-tempo.mjs": "54e528a0012aef572baf7b6200edcd5f36f48bc2564dca87591338cb87487478",
       "tactics.mjs": "e7c809e669cd17fa74c727633d8aad69b36e8b6914269edbf1a31df0e0e4d3df",
-      "talent-core.mjs": "fe009e1b7a826e73afea2edf800b93384da7b733b250e098b9ca1e366bb1189d",
-      "talent-lifecycle.mjs": "7dd7388095bd54785265922ad0ce8981a7f0e18ab5223dbb24feff7b91c90569",
-      "talent-search.mjs": "a44583cc399414c8cf96e0b38b9998075be1956dfad0f91c9bba1831085b65ab",
-      "talent-view.mjs": "b689d99e77ef2065129dc320ac8f822e21243a03fe0b9a0190df79de3a995102",
+      "talent-core.mjs": "65fe4395d3f74cec39ed5708e2e1403fdfe6bf6a01e5da8e124327473fbc0fa6",
+      "talent-lifecycle.mjs": "e441ab0620d57b65773b3135bf2eee2c75f61cbb088ff0a0d1daea2c97e54b6c",
+      "talent-search.mjs": "d33a3c89af7d01e3d34f27896d4ce17c197ce85f7824ec91e5461adf46c5dd0a",
+      "talent-view.mjs": "13b5500c0ed57c40fea42d163559c21554c7eb1a82f7f5fb80400502df238994",
       "teamwork-feedback.mjs": "9166a1d05b1425543fae884c89b35cd6cc26c9ce2a9c88c3c7bdf3dd70ba0aa1",
       "technology-design-validation.mjs": "14f09e0a1b678ba98bbc89bc84e6a2325a278a8db4d30217bb4db990f3c402f3",
       "technology-opportunities.mjs": "fe0ccb29f12607d55bf705d85bba149542e7621533e96cc623805ef9a68968a3",
@@ -9367,19 +9368,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -9487,19 +9488,19 @@
       "screenshots": "unchanged"
     },
     "action-19": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "60696e6d056ecc65a82764067b35c3a78f0088932cdcd530d5e87f82e8f426fa",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-20": {
-      "revision": "3ff1db3a8e0abbbc46d8ae3c1a71b3283de6cb59a7a7432c06a58a91861fa6b8",
-      "bindingHash": "440de02b376f83540880b0937e294ae74a4f10e13b7f788bd922b3edaf9457ea",
-      "contentHash": "517fc29e8174907ccdeff3ba300fb330a053442f0942e6654e22011b9ae55811",
-      "reviewedAt": "2026-12-20T03:01:19.562Z",
-      "note": "已核对人才方向委任、举荐和签约步骤。寻访、在仕人员和旅程计算独立后，原有候选详情、选人与确认界面不变。",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
+      "contentHash": "0a81fff6408acda9d2f68b068982d6803bb318dc3ad6604c4a48a0018bf99182",
+      "reviewedAt": "2026-12-20T12:14:11.408Z",
+      "note": "已核对人才委任、周边在野、普通举荐与接洽记录。新增有意来投状态和本城费用说明，入口与表格不变。图中张绣举荐胡车儿仍走普通接洽，保留该例。",
       "screenshots": "unchanged"
     },
     "action-21": {
@@ -9807,35 +9808,35 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-63": {
@@ -10135,11 +10136,11 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "fdf203e39cf4ebe64a0970763e1b29431c4109a907dbc918278562ff058aa0d7",
-      "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
+      "revision": "12b09f9d5133ba0a164f235343e3397c0aab744f8b15c22302f6b9ef343dab80",
+      "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T12:06:35.997Z",
-      "note": "复核城市保留预算、人物部队与敌情查询、宝物配置和授收装备页面。本次只调整势力旬初编组、屯粮与出兵判断，并清理改仕后项目的旧举荐人字段。预算输入、情报可见范围、宝物授收、装备分类和锁定控件及操作步骤均沿用既有界面，截图无需更新。",
+      "reviewedAt": "2026-12-20T12:14:22.971Z",
+      "note": "逐项对照新增的首仕名单与人才委任逻辑。调整影响历史人物初始归属及本人到城后的线索，原人物和部队查阅入口、敌情可见范围、保留预算操作、宝物编辑、授收、装备分类与锁定步骤均未改变。",
       "screenshots": "unchanged"
     },
     "action-108": {

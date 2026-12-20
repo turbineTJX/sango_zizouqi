@@ -11,8 +11,8 @@ import {withOfficerLibrary} from '../officer-catalog.mjs';
 
 const read=spec=>JSON.parse(readFileSync(new URL('../expansions/han-garrisons/剧本/'+spec.name+'.json',import.meta.url)));
 const totals={
- 'coalition-190':[210,220000],'warlords-194':[224,242500],'guandu-200':[226,140000],
- 'red-cliffs-208':[241,162500],'hanzhong-219':[218,127500],'heroes-251':[543,380000],'all-heroes-251':[468,380000]
+ 'coalition-190':[210,220000],'warlords-194':[225,242500],'guandu-200':[226,140000],
+ 'red-cliffs-208':[250,162500],'hanzhong-219':[228,127500],'heroes-251':[543,380000],'all-heroes-251':[468,380000]
 };
 for(const spec of NATIONAL_SCENARIOS)test(spec.name+' 的选势力、编辑器、开局与读档使用相同驻军',()=>withOfficerLibrary(null,()=>{
  const source=read(spec),d=validateScenarioDocument(createScenarioDocument(spec.id));
@@ -33,6 +33,34 @@ for(const spec of NATIONAL_SCENARIOS)test(spec.name+' 的选势力、编辑器�
  const resources=s=>s.cities.map(c=>[c.id,c.gold,c.grain,c.manpower]);
  assert.deepEqual(resources(restored),resources(imported));
 }));
+
+test('历史剧本按当时主家分配，后登场者取首仕，缺席势力保留在野',()=>{
+ const personnel=year=>new Map(read(NATIONAL_SCENARIOS.find(s=>s.year===year)).officers.map(o=>[o.id,o]));
+ const early=personnel(190),divided=personnel(194),guandu=personnel(200),cliffs=personnel(208),late=personnel(219);
+ const check=(map,faction,ids)=>{
+  for(const id of ids){
+   const o=map.get(id);
+   assert.equal(o.state,faction?'serving':'free',id);
+   assert.equal(o.faction,faction,id);
+  }
+ };
+ check(early,'force-6',['liao']);
+ check(divided,'force-11',['liao']);
+ check(guandu,'cao',['liao']);
+ check(guandu,'yuan',['he']);
+ check(guandu,undefined,['person-290','person-137','person-482','person-264']);
+ check(cliffs,'liuzhang',['person-557']);
+ check(cliffs,'force-7',['person-547','person-186']);
+ check(cliffs,'force-4',['person-559']);
+ check(cliffs,'force-2',['person-294','person-290']);
+ check(cliffs,'sunquan',['person-420','person-411','person-212']);
+ check(late,'force-2',['person-557','person-186','person-263']);
+ check(late,'cao',['person-547','person-559','person-294']);
+ for(const map of [early,divided,cliffs,late]){
+  check(map,'cao',['person-226','person-482','person-264','person-137']);
+  assert.deepEqual(['person-226','person-482','person-264','person-137'].map(id=>map.get(id).debutDate.year),[198,216,241,225]);
+ }
+});
 
 test('正式剧本只列一次，同名自建修改仍可选择',()=>{
  const spec=NATIONAL_SCENARIOS.find(s=>s.id==='guandu-200'),source=read(spec);

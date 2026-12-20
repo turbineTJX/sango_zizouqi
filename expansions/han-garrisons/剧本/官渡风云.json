@@ -3931,8 +3931,8 @@
     {
       "id": "person-37",
       "state": "serving",
-      "faction": "sunce",
-      "cityId": "town-25",
+      "faction": "cao",
+      "cityId": "xuchang",
       "debutDate": {
         "year": 211,
         "month": 1,
@@ -4123,8 +4123,8 @@
     {
       "id": "person-51",
       "state": "serving",
-      "faction": "sunce",
-      "cityId": "town-25",
+      "faction": "cao",
+      "cityId": "xuchang",
       "troops": 0,
       "wounded": 0,
       "debutDate": {
@@ -8221,8 +8221,8 @@
     {
       "id": "person-389",
       "state": "serving",
-      "faction": "cao",
-      "cityId": "town-8",
+      "faction": "sunce",
+      "cityId": "town-24",
       "debutDate": {
         "year": 207,
         "month": 1,

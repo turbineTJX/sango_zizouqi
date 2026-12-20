@@ -217,6 +217,8 @@
         "domestic-direction-view.mjs",
         "domestic-proposal-view.mjs",
         "talent-search.mjs",
+        "data/design/historical-service.mjs",
+        "ai-policy/personnel-retention.mjs",
         "serving-people.mjs",
         "personnel-journey.mjs"
       ],
