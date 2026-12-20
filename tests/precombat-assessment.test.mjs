@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {makeOfficer} from '../engine.mjs';
 import {initializeTacticLearning} from '../tactic-learning.mjs';
 import {unitTactics} from '../tactics.mjs';
@@ -78,9 +77,6 @@ test('only selected actual commanders contribute appointment stats and frontage'
 test('static assessment preserves inputs and cannot use hidden orders or a future random seed',()=>{
  const a=force(['cao','dun','liao']),before=structuredClone(a),value=assessCombatForce(a);
  assert.deepEqual(a,before);assert.deepEqual(assessCombatForce({...a,seed:991,secretOrder:'ambush',futureWinner:1}),value);
- const source=readFileSync(new URL('../strategic-combat-assessment.mjs',import.meta.url),'utf8');
- assert.doesNotMatch(source,/\b(?:stepBattle|generateBattle|startBattle|planBattleCouncilsAI|Math\.random)\s*\(/);
- assert.doesNotMatch(source,/from ['"].*\/(?:engine|battle-generator|battle-ai)\.mjs['"]/);
 });
 test('closed form losses fall nonlinearly with advantage and remain bounded at parity',()=>{
  assert.equal(estimateCombatLossFraction(10000,0),0);assert.equal(estimateCombatLossFraction(10000,10000),.8);

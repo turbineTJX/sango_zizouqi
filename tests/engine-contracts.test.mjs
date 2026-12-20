@@ -1,22 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as campaign from '../strategic-campaign.mjs';
-import * as ai from '../strategic-ai.mjs';
-import * as battle from '../engine.mjs';
-import * as editor from '../custom-battle.mjs';
+import {strategicTravelDays} from '../strategic-ai.mjs';
+import {cityVisible,intelligenceWorld} from '../strategic-vision.mjs';
 import {CAMPAIGN_TIME,isCampaignPlanningDay,isCampaignTurnEnd,nextCampaignPlanningDay} from '../campaign-calendar.mjs';
-import {prepareDepartureUnits} from '../campaign-muster.mjs';
-import {expeditionError,launchExpedition} from '../campaign-armies.mjs';
-import {findCampaignRoute} from '../campaign-routes.mjs';
-import {supplyConnection,dailyConsumption} from '../campaign-supply.mjs';
-import {strategicDepartureError} from '../ai-policy/departure.mjs';
-import {strategicTravelDays} from '../ai-policy/force-assessment.mjs';
-import {makeOfficer,chooseArmyAdvisor} from '../battle-roster.mjs';
-import {validateCustomBattle} from '../custom-battle-rules.mjs';
 import {requestStrategicOrder,requestFactionOrder} from '../strategic-orders.mjs';
 import {cityGoldCommitment,cityBudget} from '../city-budget.mjs';
-import {committedCityGold} from '../city-commitments.mjs';
-import {actionCandidates,domesticWorkBudget} from '../domestic-candidates.mjs';
+import {actionCandidates,domesticWorkBudget} from '../domestic.mjs';
 import {withPlanningQueries} from '../planning-queries.mjs';
 
 test('candidate and budget previews share actual obligations and release caches even after an interruption',()=>{
@@ -24,7 +14,7 @@ test('candidate and budget previews share actual obligations and release caches 
  const city=s.cities.find(c=>c.id==='xuchang');
  const job={cityId:city.id,direction:'agriculture',officerId:city.units[0].id,lastKey:null,failures:0};
  const before=campaign.serializeCampaign(s);
- const base=committedCityGold(s,city),available=domesticWorkBudget(s,city,job);
+ const base=cityGoldCommitment(s,city),available=domesticWorkBudget(s,city,job);
  const candidates=actionCandidates(s,job,{preview:true});
  const budget=cityBudget(s,city);
  assert.ok(candidates.length);
@@ -35,23 +25,26 @@ test('candidate and budget previews share actual obligations and release caches 
   copy.orders.length=0;
   actionCandidates(s,job,{preview:true})[0].cost=-1;
   assert.deepEqual(withPlanningQueries(s,()=>actionCandidates(s,job,{preview:true})),candidates);
-  assert.deepEqual(committedCityGold(s,city),base);
+  assert.deepEqual(cityGoldCommitment(s,city),base);
   assert.deepEqual(domesticWorkBudget(s,city,job),available);
   assert.deepEqual(cityBudget(s,city),budget);
   throw Error('cancel preview');
  }),/cancel preview/);
  assert.equal(campaign.serializeCampaign(s),before);
  city.budget.goldReserve=base.goldBuffer+100;
- assert.equal(committedCityGold(s,city).goldBuffer,base.goldBuffer+100);
+ assert.equal(cityGoldCommitment(s,city).goldBuffer,base.goldBuffer+100);
 });
 
-test('public entry points share command, assessment and validation implementations',()=>{
- for(const [entry,implementations] of [
-  [campaign,{prepareDepartureUnits,expeditionError,launchExpedition,findCampaignRoute,supplyConnection,dailyConsumption}],
-  [ai,{strategicDepartureError,strategicTravelDays}],
-  [battle,{makeOfficer,chooseArmyAdvisor}],
-  [editor,{validateCustomBattle}],
- ])for(const [name,fn] of Object.entries(implementations))assert.equal(entry[name],fn,name);
+test('unobserved enemy stores stay private even when the underlying stock changes',()=>{
+ const s=campaign.newCampaign(203,'guandu-200','cao');
+ const enemy=s.cities.find(c=>c.owner!=='cao'&&c.owner!=='neutral'&&c.grain>0&&!cityVisible(s,c.id));
+ assert.ok(enemy,'scenario needs an unseen enemy city with grain');
+ const report=()=>intelligenceWorld(s).cities.find(c=>c.id===enemy.id);
+ const before=structuredClone(report());
+ assert.equal(before.owner,enemy.owner);
+ assert.equal(before.grain,null);
+ enemy.grain--;
+ assert.deepEqual(report(),before);
 });
 
 test('a mid-turn start gives one planning opportunity and respects the next calendar boundary',()=>{
@@ -75,11 +68,11 @@ test('player and faction orders use the same expedition rules and queries do not
  const order={kind:'expedition',cityId:city.id,target:'chenliu',policy:'auto',
   officerIds:ids,leader:ids[0],advisor:ids[1]};
  const initial=campaign.serializeCampaign(player);
- assert.ok(expeditionError(player,{...order,leader:'absent'}));
- assert.equal(expeditionError(player,order),null);
- assert.ok(findCampaignRoute(player,city.id,order.target,'cao')?.length);
+ assert.ok(campaign.expeditionError(player,{...order,leader:'absent'}));
+ assert.equal(campaign.expeditionError(player,order),null);
+ assert.ok(campaign.findCampaignRoute(player,city.id,order.target,'cao')?.length);
  assert.equal(campaign.serializeCampaign(player),initial);
- const faction=structuredClone(player);
+ const faction=structuredClone(player),grain=city.grain;
  const direct=requestStrategicOrder(player,order,'now');
  const scheduled=requestFactionOrder(faction,'cao',order,'now',true);
  assert.ifError(direct.error);
@@ -87,8 +80,10 @@ test('player and faction orders use the same expedition rules and queries do not
  assert.equal(player.armies.length,1);
  assert.equal(campaign.serializeCampaign(player),campaign.serializeCampaign(faction));
  const army=player.armies[0],departed=campaign.serializeCampaign(player);
- assert.ok(dailyConsumption(player,army)>0);
- assert.ok(supplyConnection(player,army));
+ assert.ok(army.supply>0);
+ assert.equal(player.cities.find(c=>c.id===order.cityId).grain+army.supply,grain);
+ assert.ok(campaign.dailyConsumption(player,army)>0);
+ assert.ok(campaign.supplyConnection(player,army));
  assert.ok(Number.isFinite(strategicTravelDays(player,army,army.route)));
  assert.equal(campaign.serializeCampaign(player),departed);
 });

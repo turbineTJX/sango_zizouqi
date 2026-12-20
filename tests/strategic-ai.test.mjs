@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,roadLength,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,validateCampaign,serializeCampaign,launchExpedition} from './helpers/auto-domestic-campaign.mjs';
 import {initializeStrategicAI,manageStrategicEconomy,planStrategicAI,strategicPower,strategicCapabilities,strategicTravelDays,safeStrategicTransportRoute,validateStrategicAI,expeditionTiming,evaluateOffensive,factionStrategicProfile,estimateStrategicEnemy} from '../strategic-ai.mjs';
 import {drawFactionTemperament} from '../strategic-temperament.mjs';
+import {approachDestination} from './helpers/field-campaign.mjs';
 import {cityForce} from '../city-units.mjs';
 import {makeOfficer} from '../engine.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
@@ -152,11 +153,16 @@ test('AI factions still fight each other on actual hostile arrival',()=>{
  for(const [faction,p] of Object.entries(s.campaign.ai.factions)){drawFactionTemperament(s.campaign.ai,faction,s.turn,factionStrategicProfile(s,faction),0);p.lastReviewTurn=s.turn;}
  const ids=home.units.slice(0,3).map(u=>u.id);
  assert.equal(launchExpedition(s,{cityId:home.id,officerIds:ids,leader:ids[0],advisor:ids[1],target:target.id,policy:'auto'},{faction:'yuan'}),null);
- beginExecution(s);for(let i=0;i<4&&!activeBattles(s).some(b=>b.battle.sides.every(side=>side.faction!=='cao'));i++){
-  for(const b of activeBattles(s).filter(b=>b.awaiting))chooseEncounter(s,b.id,false);
-  advanceCampaignDay(s);
- }
- assert.ok(activeBattles(s).some(b=>b.battle.sides.every(side=>side.faction!=='cao')));
+ // Contact is the behavior under test. Start on the final leg of a legal march.
+ const column=s.armies.find(a=>a.faction==='yuan');
+ approachDestination(s,column);
+ assert.equal(beginExecution(s),null);
+ advanceCampaignDay(s);
+ // A short encounter may already have settled when the day ends.
+ assert.ok(s.campaign.battles.some(({battle})=>{
+  const sides=battle.sides.map(side=>side.faction);
+  return sides.includes('yuan')&&sides.includes('sunce');
+ }));
 });
 
 test('siege budgeting exposes an archer column outlasting its food and caps simultaneous attackers',()=>{
@@ -167,9 +173,9 @@ test('siege budgeting exposes an archer column outlasting its food and caps simu
  assert.equal(ten.siege,six.siege);assert.ok(ten.foodPerDay>six.foodPerDay);
 });
 function nearFinish(s,id){
- const action=assignmentFor(s,id).action;
- for(let i=0;i<90&&action.remaining>2;i++){s.campaign.day++;finishDomesticDay(s);s.turn=Math.floor((s.campaign.day-1)/10)+1;}
- assert.equal(assignmentFor(s,id).action,action);assert.ok(action.remaining<=2);
+ const current=()=>assignmentFor(s,id)?.action,original=current().id;
+ for(let i=0;i<90&&current()?.remaining>2;i++){s.campaign.day++;finishDomesticDay(s);s.turn=Math.floor((s.campaign.day-1)/10)+1;}
+ assert.equal(current()?.id,original);assert.ok(current().remaining<=2);
  s.campaign.day=(Math.floor((s.campaign.day-1)/10)+1)*10+1;s.turn=Math.floor((s.campaign.day-1)/10)+1;s.campaign.phase='planning';
 }
 const next=s=>{s.campaign.day=(Math.floor((s.campaign.day-1)/10)+1)*10+1;s.turn=Math.floor((s.campaign.day-1)/10)+1;s.campaign.phase='planning';planStrategicAI(s);};
@@ -232,6 +238,11 @@ test('local plan reservation lets current work finish and blocks starting anothe
  const {s,home}=scene();home.units.forEach(u=>u.troops=u.id==='ju'?3000:500);gateDurability(home).hp=1000000;gateDurability(city(s,'town-5')).hp=0;assert.equal(assignDomestic(s,home.id,'technology','ju',{faction:'yuan'}),null);beginDomesticTurn(s);const action=assignmentFor(s,'ju')?.action;assert.ok(action);nearFinish(s,'ju');city(s,'town-5').units.forEach(u=>u.troops=1000);home.units.forEach(u=>u.troops=u.id==='ju'?3000:500);gateDurability(home).hp=1000000;gateDurability(city(s,'town-5')).hp=0;city(s,'town-5').units=city(s,'town-5').units.slice(0,2);city(s,'town-5').commerce=10;planStrategicAI(s);
  const p=s.campaign.ai.plans[0];assert.ok(p);assert.ok(plannedOfficer(s,'ju'));assert.equal(s.armies.length,0);const original=action.id;
  s.campaign.day+=10;s.turn=Math.floor((s.campaign.day-1)/10)+1;beginDomesticTurn(s);assert.equal(assignmentFor(s,'ju').action.id,original);assert.equal(p.id,s.campaign.ai.plans[0].id);assert.ok(plannedGrain(s,home.id)>0);
+ const reserved=plannedGrain(s,home.id);
+ home.grain=reserved;
+ syncResourceTotals(s);
+ manageStrategicEconomy(s);
+ assert.equal(home.grain,reserved,'replenishment must leave the offensive plan funded');
 });
 test('plans survive small value changes but cancel on lost staging city and release commitments',()=>{
  const {s,home,target}=scene();assignDomestic(s,home.id,'technology','ju',{faction:'yuan'});beginDomesticTurn(s);planStrategicAI(s);const p=s.campaign.ai.plans[0];assert.ok(p);
@@ -274,12 +285,25 @@ test('a city short of personnel receives a real transfer, leaving the governor a
  s.campaign.idle=candidates.map(id=>({unit:{...makeOfficer(id,0,0,3),homeCity:rear.id},faction:'yuan',location:rear.id}));rear.governor='shao';
  planStrategicAI(s);const traveler=s.campaign.idle.find(o=>o.destination===home.id);assert.ok(traveler);assert.notEqual(traveler.unit.id,'shao');assert.equal(traveler.location,rear.id);assert.equal(home.units.length,0);assert.ok(s.campaign.ai.decisions.some(d=>d.kind==='transfer'));
 });
-test('waiting transport earmarks cargo without a debit and replenishment preserves plan food',()=>{
- const {s,home,target,rear}=scene();home.units.forEach(u=>u.troops=u.id==='ju'?3000:500);gateDurability(home).hp=1000000;gateDurability(city(s,'town-5')).hp=0;home.governor='shao';assignDomestic(s,home.id,'technology','ju',{faction:'yuan'});beginDomesticTurn(s);nearFinish(s,'ju');city(s,'town-5').units.forEach(u=>u.troops=1000);home.units.forEach(u=>u.troops=u.id==='ju'?3000:500);gateDurability(home).hp=1000000;gateDurability(city(s,'town-5')).hp=0;city(s,'town-5').units=city(s,'town-5').units.slice(0,2);city(s,'town-5').commerce=10;planStrategicAI(s);const reserved=plannedGrain(s,home.id);assert.ok(reserved);
- home.grain=reserved;home.units.forEach(u=>u.troops=1000);manageStrategicEconomy(s);assert.equal(home.grain,reserved);
- // Common queued cargo does not debit until actual departure.
- rear.owner='yuan';rear.domestic.owner='yuan';const id='ju',before=home.grain;
- const result=requestFactionOrder(s,'yuan',{kind:'transfer',cityId:home.id,officerIds:[id],target:rear.id,cargo:{grain:300,manpower:100}},'after');assert.ok(result.queued);assert.equal(home.grain,before);assert.equal(s.campaign.domestic.orders.at(-1).cargo.grain,300);
+test('waiting transport earmarks cargo without a debit and replenishment preserves the load',()=>{
+ const {s,home,rear}=scene();
+ home.governor='shao';
+ assert.equal(assignDomestic(s,home.id,'technology','ju',{faction:'yuan'}),null);
+ beginDomesticTurn(s);
+ assert.ok(assignmentFor(s,'ju')?.action,'the courier must still be working');
+ const before=home.grain,cargo={grain:300,manpower:100};
+ const result=requestFactionOrder(s,'yuan',{kind:'transfer',cityId:home.id,officerIds:['ju'],target:rear.id,cargo},'after');
+ assert.ok(result.queued);
+ assert.equal(home.grain,before);
+ const reserved=plannedGrain(s,home.id);
+ assert.equal(reserved,cargo.grain);
+ // A real queued order reserves grain even when no offensive plan is selected.
+ home.grain=reserved;
+ home.units.forEach(u=>u.troops=1000);
+ syncResourceTotals(s);
+ manageStrategicEconomy(s);
+ assert.equal(home.grain,reserved);
+ assert.equal(plannedGrain(s,home.id),reserved);
 });
 test('captured objective stays in consolidation until guard and food conditions recover',()=>{
  const {s,target}=scene();planStrategicAI(s);const p=s.campaign.ai.plans[0];target.owner='yuan';target.domestic.owner='yuan';target.grain=0;next(s);assert.equal(p.phase,'consolidate');

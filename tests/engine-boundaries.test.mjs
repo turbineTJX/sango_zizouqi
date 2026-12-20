@@ -50,6 +50,7 @@ test('orders, field operations and appointments execute without loading either s
 });
 
 test('strategic planning cannot load the battle simulator or daily settlement',()=>{
+ forbidImports('strategic-combat-assessment.mjs',new Set(['engine.mjs','battle-generator.mjs','battle-ai.mjs']));
  forbidImports('strategic-ai.mjs',new Set(['engine.mjs','battle-generator.mjs','strategic-campaign.mjs',
   'campaign-settlement.mjs','domestic.mjs','diplomacy.mjs','talent-lifecycle.mjs']));
 });

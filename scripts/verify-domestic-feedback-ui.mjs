@@ -10,15 +10,17 @@ import {nationalArtMap} from '../national-map-view.mjs';
 import {peacefulCities} from '../tests/helpers/field-campaign.mjs';
 import {addCityGold} from '../city-resources.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const s=newCampaign(1,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang');addCityGold(s,c,40000-c.gold);
+const s=peacefulCities(newCampaign(1,'guandu-200')),c=s.cities.find(c=>c.id==='xuchang');addCityGold(s,c,40000-c.gold);
 const officer=cityStaffStatus(s,c).idle[0].unit;
 const key=Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='build'&&ACTIONS[k].direction==='commerce');
 for(const [k,d]of Object.entries(ACTIONS))if(d.direction==='commerce'&&k!==key)c.domestic.cooldowns[k]=1000;
+// Building completion goes to the rewards view. A grain loss produces a
+// strategic report while the selected officer is still working.
+c.domestic.opportunities.push({kind:'mold',expires:10,amount:200,saved:0});
 assert.equal(assignDomestic(s,c.id,'commerce',officer.id),null);beginExecution(s);
 const a=s.campaign.domestic.assignments.find(a=>a.officerId===officer.id);assert.ok(a.action);
-// Advance the real project to its last unfinished day; no synthetic completion.
-for(let i=0;i<30&&a.action.remaining>1;i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
-assert.ok(a.action.remaining<=1);acknowledgeDomesticAlerts(s,pendingDomesticAlerts(s).map(e=>e.id));
+for(let day=1;day<10;day++)advanceCampaignDay(s);
+acknowledgeDomesticAlerts(s,pendingDomesticAlerts(s).map(e=>e.id));
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4204',SANGO_ART:'off'},stdio:'pipe',windowsHide:true});let browser;
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
@@ -42,7 +44,7 @@ try{
  await page.screenshot({path:'outputs/domestic-feedback/report-desktop.png',fullPage:true});
  const report=page.locator('[data-report-node]').first(),nodeId=await report.getAttribute('data-report-node'),saveBefore=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),data=JSON.parse(saveBefore),node=data.campaign.activity.nodes.find(n=>n.id===nodeId);
  assert.ok(node&&!node.read);assert.equal(await report.locator('.report-message p').textContent(),node.text);
- const pendingCount=await page.locator('[data-report-node]').count();await report.getByRole('button',{name:'查看事项 ↗'}).click();await page.locator('.activity-report-detail').waitFor();
+ const pendingCount=await page.locator('[data-report-node]').count();await report.locator('[data-action="activity-alert-record"]').click();await page.locator('.activity-report-detail').waitFor();
  assert.equal(await page.locator('.activity-report-detail').getAttribute('data-activity-node'),nodeId);assert.equal(await page.locator('.report-narrative').textContent(),node.text);assert.ok(await page.locator('.report-facts dd').count()>0);
  await page.locator('.activity-report-detail [data-action="campaign-info-detail"]').click();await page.getByRole('heading',{name:'许昌',exact:true}).waitFor();await page.locator('.modal-header [data-action="close"]').last().click();await page.locator('.activity-report-detail').waitFor();
  assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saveBefore);await page.screenshot({path:'outputs/domestic-feedback/source-record.png',fullPage:true});

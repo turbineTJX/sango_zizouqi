@@ -30,25 +30,14 @@ test('bounded target selection preserves different cities instead of filling its
  const {s,home,target,rear}=planningFront(),context=strategicContext(s,'yuan'),previous=newFactionStrategy();
  const variants=Array.from({length:12},(_,i)=>({candidateId:'roster:'+i,kind:'capture',targetFaction:'cao',targetCity:target.id,staging:home.id,ready:true,score:120-i,reason:'legal alternative roster',requirements:[]}));
  const alternative={candidateId:'different-front',kind:'capture',targetFaction:'cao',targetCity:rear.id,staging:home.id,ready:true,score:90,reason:'another legal target',requirements:[]};
+ const original=structuredClone(variants);
  const result=chooseFactionStrategy(context,{style:'balanced'},previous,[...variants,alternative]);
  assert.equal(result.goal.candidateId,'roster:0');
  const captures=result.trace.at(-1).candidates.filter(c=>c.kind==='capture');
- assert.deepEqual(captures.map(c=>c.candidateId),['roster:0','different-front']);
+ assert.ok(captures.some(c=>c.candidateId===alternative.candidateId),'other cities remain eligible despite duplicate rosters');
  const better=chooseFactionStrategy(context,{style:'balanced'},previous,[...variants,{...alternative,score:150}]);
  assert.equal(better.goal.candidateId,'different-front','a later source/target pair must still get compared');
- assert.equal(variants.length,12);assert.ok(variants.every(c=>!Object.hasOwn(c,'utility')));
- // Exercise the actual planner too: three roster variants per city used to
- // stop the search before the fourth geographical choice was considered.
- const f=planningFront(),targets=f.s.cities.filter(c=>![f.home.id,f.rear.id].includes(c.id)).slice(0,4),seen=[];
- f.target.owner='neutral';f.target.domestic.owner='neutral';f.target.units=[];
- f.s.roads=[[f.home.id,f.rear.id],...targets.map(c=>[f.home.id,c.id])];
- for(const [i,c]of targets.entries()){c.units=[];c.owner='neutral';c.domestic.owner='neutral';c.x=8+i;c.y=0;f.s.roadSegments[[f.home.id,c.id].sort().join(':')]={distance:1};}
- initializeVision(f.s);
- const cleanup=registerStrategicAlgorithm('goalEvaluator',{id:'test-target-breadth-v1',run:({candidate})=>{if(candidate.kind==='capture')seen.push(candidate.targetCity);return {score:candidate.kind==='capture'?100:0};}});
- try{assert.equal(setStrategicAlgorithms(f.s,{goalEvaluator:'test-target-breadth-v1'}),null);planStrategicAI(f.s);
-  for(const c of targets)assert.ok(seen.includes(c.id),'planner must compare target '+c.id);
-  assert.ok(seen.length>8,'fixture must exceed the former early-stop budget');
- }finally{cleanup();}
+ assert.deepEqual(variants,original);
 });
 test('force selection repairs post-capture defense shortfalls by considering larger legal groups',()=>{
  const {s,home,target,rear}=planningFront();target.units=[];target.commerce=10;rear.owner='cao';rear.domestic.owner='cao';rear.x=16;

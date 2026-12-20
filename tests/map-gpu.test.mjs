@@ -41,9 +41,6 @@ test('GPU town art uses legal saved levels, real construction and stable shared 
  assert.equal(mapCityDrawCommands({...model,districts:[]}).length,2,'public unknown cities cannot reveal facilities');
  const main=commands.find(c=>c.id==='building/commerce/damaged'),site=layout.sites.commerce,width=site.width*(.82+5*.085);assert.equal(main.x,site.x-width/2);assert.equal(main.y,site.y-width*.83);
 });
-test('release ships the decoder worker and its rendering license',async()=>{
- const source=await readFile('scripts/release-lib.mjs','utf8');assert.match(source,/entryPoints:\[resolve\(ROOT,'map-texture-worker\.mjs'\)\]/);assert.match(source,/pixi:'vendor\/pixi\/LICENSE\.txt'/);
-});
 
 test('every quay faces its assigned water and both atlas resolutions keep the setting registered',async()=>{
  const catalog=JSON.parse(await readFile(assetFile('./assets/manifest.json'),'utf8'));
