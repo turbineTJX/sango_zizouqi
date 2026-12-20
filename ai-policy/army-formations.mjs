@@ -1,5 +1,5 @@
 import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-rules.mjs';
-import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
+import {readyStrength} from './unit-readiness.mjs';
 
 // Build complete formations BEFORE assessing a joint operation. Never turn
 // an unfilled tail into an extra army or borrow soldiers from a different city.
@@ -12,10 +12,14 @@ export function jointFormations(groups,limit,{compact=false}={}){
   // under the ten-unit packing may use four or five developed units, but it
   // must still field the soldiers of six ordinary prepared units. Headcount
   // alone must neither authorize six empty units nor reject five real veterans.
-  if(smallest<(compact&&limit>R.tempo.columnUnits?4:R.tempo.columnUnits))return null;
+  if(smallest<(compact&&limit>R.tempo.columnUnits?Math.ceil(R.tempo.columnUnits*2/3):R.tempo.columnUnits))return null;
   for(let i=0,at=0;i<count;i++){
    const size=smallest+(i<g.units.length%count?1:0);
-   const units=g.units.slice(at,at+size);if(size<R.tempo.columnUnits&&units.reduce((n,u)=>n+u.troops,0)<R.tempo.columnUnits*ECONOMY_RULES.ai.cityTroopTarget)return null;
+   const units=g.units.slice(at,at+size);
+   if(size<R.tempo.columnUnits){
+    const ordinary=units.reduce((n,u)=>n+readyStrength(u),0);
+    if(units.reduce((n,u)=>n+u.troops,0)*size<ordinary*R.tempo.columnUnits)return null;
+   }
    result.push({c:g.c,units});at+=size;
   }
  }

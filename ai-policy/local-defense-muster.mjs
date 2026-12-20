@@ -1,3 +1,4 @@
+import {readyStrength,fedRecruits} from './unit-readiness.mjs';
 import {cityGoldCommitment} from '../city-budget.mjs';
 import {besieged,canTrain,cityFoodReserve,reservedMen} from '../domestic-state.mjs';
 import {sustainableRecruitment} from '../economy.mjs';
@@ -20,7 +21,7 @@ export function projectDefenseMuster(s,c,officers){
  const plan=emptyPlan();
  const candidates=officers.filter(u=>u&&u.troops===0&&!u.wounded&&!u.scouting&&!u.mission);
  if(!c||c.owner==='neutral'||s.finished||!candidates.length||besieged(s,c.id))return plan;
- const legal=troopTypes().filter(type=>canTrain(c,type)).sort((a,b)=>trainingCost(a,1000,c)-trainingCost(b,1000,c)||a.localeCompare(b));
+ const legal=troopTypes().filter(type=>canTrain(c,type)).sort((a,b)=>trainingCost(a,MIN_UNIT_TROOPS,c)-trainingCost(b,MIN_UNIT_TROOPS,c)||a.localeCompare(b));
  if(!legal.length)return plan;
  const committedGold=Math.max(cityGoldCommitment(s,c).total,cityReserve(s,c));
  const budget={...c,gold:Math.max(0,c.gold-committedGold),manpower:Math.max(0,c.manpower-plannedCargo(s,c.id,'manpower'))};
@@ -28,7 +29,7 @@ export function projectDefenseMuster(s,c,officers){
  // cargo keep their rations before another garrison is formed.
  const days=ECONOMY_RULES.ai.recruitReserveDays;
  const availableGrain=c.grain-cityFoodReserve(s,c,days)-c.budget.grainReserve-committedCityGrain(s,c.id);
- const supported=Math.max(0,Math.min(sustainableRecruitment(s,c),Math.floor(availableGrain/days)*100)-reservedMen(c));
+ const supported=Math.max(0,fedRecruits(availableGrain,sustainableRecruitment(s,c))-reservedMen(c));
  const chosen=[];
  for(const u of candidates){
   if(plan.troops[u.id]!==undefined)continue;
@@ -40,7 +41,7 @@ export function projectDefenseMuster(s,c,officers){
   const type=affordable.includes(u.type)?u.type:highestAptitudeTroop(u,affordable);
   const unit={...u,type,equipment};
   const limit=troopAllocationLimit(s,budget,unit,plan.troops,chosen);
-  const men=Math.min(limit,supported-plan.men,ECONOMY_RULES.ai.cityTroopTarget);
+  const men=Math.min(limit,supported-plan.men,readyStrength(unit));
   if(men<MIN_UNIT_TROOPS)continue;
   chosen.push(unit);plan.officerIds.push(u.id);plan.types[u.id]=type;
   plan.equipment[u.id]=equipment;plan.troops[u.id]=men;

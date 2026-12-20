@@ -9272,7 +9272,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401": {
+    "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9282,7 +9282,7 @@
       "ai-policy/action-authorization.mjs": "e866b13d76f171d577a0cd85eeaef51de16f1271c308dcaea238090ccde91d53",
       "ai-policy/action-purpose.mjs": "79de243a3352e0c25ec273e5fcdb188eaa793a3990086fca846c61e6a0d3dc75",
       "ai-policy/action-runtime.mjs": "3f24473b26b4453e8a3313fbc7b303ad031e16326a575394650e7a3af31c5f11",
-      "ai-policy/army-formations.mjs": "7d6de588724e33d4baa1a4d17b13eb0bf357f986e9d62fa52e60cb6ffbf8c396",
+      "ai-policy/army-formations.mjs": "d89f2604ad32745fb744c7b97279e8978763f7b7e3965d40b656091cfb94460f",
       "ai-policy/bandit-expedition.mjs": "c6a682b66e0eaf21e09536d765af57b85e09d6bc3a402ec29af4712fbc565149",
       "ai-policy/campaign-payoff.mjs": "a5b20f101cb76ab3a5a5c9c81494642fe5413c55cc6c30ff157eb42954ad935b",
       "ai-policy/chronicle.mjs": "ce83db62393b443e90ba8636449309d1cbf0259589db8ac4aea226a8adb41cee",
@@ -9304,7 +9304,7 @@
       "ai-policy/force-scale.mjs": "b84ea45e9a348d494cb49ef3c3987f2f506e0cc0e43842e58ce9efa3ede289e8",
       "ai-policy/frontline-garrison.mjs": "8b1b84ee51890bf6ea14398bddc623f7ad60fa8ca706060820555266c6a6898c",
       "ai-policy/light-defense-relief.mjs": "1d0fa9e94aabe9152b5c75dc198d59bc2e3657a3de9170e4bfcd1b3216fe7baf",
-      "ai-policy/local-defense-muster.mjs": "31f06a84e292437bf9f41f758f0aa1a4f937ebc6dae29a034c48a3427457b842",
+      "ai-policy/local-defense-muster.mjs": "19b6daaed354cccad2cbf78c9d5b0b0c301212304e6963fccc5c70f3dbe8276b",
       "ai-policy/macro-defense.mjs": "14e5e0aca948bba56735a8ea84bd852035cbf2a68ba2d250ccad3fd67a15f961",
       "ai-policy/occupation-route-supply.mjs": "046d9fcc38bb55cb59c860330d97c1934b6053f2205472e0f307bfdbb3bfabd5",
       "ai-policy/occupation-supply.mjs": "4c7865420b112f69764795bee09ea1a7e9e34db3bdff4e8cec52962232ce9718",
@@ -9318,6 +9318,7 @@
       "ai-policy/rule-match.mjs": "334025d79f8979f2ec8c9d649c58bca064ac037ba36a1f3d0899ae005016d1ab",
       "ai-policy/task-ledger.mjs": "a12d11399a1a6d078078281fa3c1c87b9b7954cd3772d55d07479b5b23bcae16",
       "ai-policy/transport-route.mjs": "d5da36adf5457439d5789e253ee4889ce685998691918b9226d45a13c9d266dc",
+      "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
       "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
       "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
       "app.js": "8de2be5c8a9f69ed10ae9cad8157e724b1ad893ab28a8c6d1ea9141b2ed956ee",
@@ -9739,7 +9740,7 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-      "strategic-ai.mjs": "af5e5dd6a92488d8986aaa34ae9b495c0da33b89fb36b826cc583e3837c7bfc4",
+      "strategic-ai.mjs": "75c70bb91ca40091083b53268e09e1173fc02aab171f85b6d6531405f0d793f3",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
@@ -9954,19 +9955,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
+      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T05:39:51.641Z",
-      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
+      "reviewedAt": "2026-12-20T07:38:31.149Z",
+      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
+      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T05:39:51.641Z",
-      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
+      "reviewedAt": "2026-12-20T07:38:31.149Z",
+      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -10394,35 +10395,35 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
+      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T05:39:51.641Z",
-      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
+      "reviewedAt": "2026-12-20T07:38:31.149Z",
+      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
+      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T05:39:51.641Z",
-      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
+      "reviewedAt": "2026-12-20T07:38:31.149Z",
+      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
+      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T05:39:51.641Z",
-      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
+      "reviewedAt": "2026-12-20T07:38:31.149Z",
+      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
+      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T05:39:51.641Z",
-      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
+      "reviewedAt": "2026-12-20T07:38:31.149Z",
+      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
       "screenshots": "unchanged"
     },
     "action-63": {
@@ -10722,11 +10723,11 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
+      "revision": "46db953e227bfe54d9600fd2cd165940d2b0d418adb73ce17ad0ae6660bc7be5",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T05:39:51.641Z",
-      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
+      "reviewedAt": "2026-12-20T07:38:31.149Z",
+      "note": "逐项核对人才与部队、敌情、宝物授予与回收、装备效果和锁定、宝物编辑。旬初战略整补决策改变，不影响上述页面入口、操作步骤、宝物配置和可见情报。",
       "screenshots": "unchanged"
     },
     "action-108": {
