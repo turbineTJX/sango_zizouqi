@@ -68,6 +68,7 @@ def records():
         reg=read(cfg);d=cfg.parent
         if not reg.get('thread'):continue
         current=read(d/'state.json')
+        same_thread=current.get('thread')==reg['thread']
         status=read(watch/(reg['thread']+'.json'))
         seen=read(d/'cloud-count.json')
         receipt=read(d/'delivered.json')
@@ -77,19 +78,22 @@ def records():
         elif (d/'awaiting-local-review.json').exists():state='review-delivery'
         elif current.get('phase')=='blocked':state='blocked'
         elif (d/'watch.pause').exists():state='on-hold'
+        elif same_thread and reg.get('voiceLines') and current.get('phase') in ('batch-review','repair-review'):
+            state=current['phase']
         elif any((d/file).exists() and (d/file).stat().st_size for file in ('delivery.err','portraits.err')):state='review-delivery'
         elif state=='running' and current.get('phase')=='review-final-status':state='review-delivery'
         label={'running':'制作中','cloud-active':'云端执行中','verify-return':'待核对回传','on-hold':'已暂停',
+           'batch-review':'待核对批次','repair-review':'待复核返修项',
            'delivered':'待核对回传','running-local-only':'等待云端进度','needs-review':'待复核',
            'pending':'等待巡检','review-delivery':'待验收','blocked':'受阻','check-stall':'检查进度',
            'check-failed':'连接待核对','cloud-progress':'云端有进展','resume-candidate':'等待续跑',
            'observe-again':'等待复查','retry-pending':'等待重连','resume-started':'正在恢复',
            'verify-remote-outcome':'需要核对云端状态'}.get(state,'待检查')
         total=reg.get('total',0)
-        same_thread=current.get('thread')==reg['thread']
         checkpoint=current.get('checkpoint',0) if same_thread else 0
         n=int(seen.get('approved',status.get('approved',checkpoint)))
         details=[]
+        batch=''
         # Voice sessions update their own checkpoints between scheduled scans.
         # Only complete, approved packs advance the main progress bar.
         lines=reg.get('voiceLines')
@@ -99,6 +103,10 @@ def records():
                 if type(value) is int and 0<=value<=limit:
                     details.append(f'{title} {value:,}/{limit:,} {unit}')
             if 'checkpoint' in current and type(checkpoint) is int and 0<=checkpoint<=total:n=checkpoint
+            batches,recorded,heard,passed,repair=(current.get(k) for k in ('batches','generated','reviewed','passed','repair'))
+            if (all(type(v) is int and v>=0 for v in (batches,recorded,heard,passed,repair))
+                    and batches and passed+repair==heard<=recorded<=lines):
+                batch=f'已核对 {batches} 批   ·   已听审 {heard:,} 句   ·   合格 {passed:,} 句   ·   待修 {repair:,} 句'
         if total:n=min(total,max(n,0))
         people=seen.get('complete',status.get('complete'))
         if people is not None:details.append('已完成 '+str(people)+' 人')
@@ -108,7 +116,7 @@ def records():
         elif channel=='unavailable':details.append('回传通道暂不可用')
         elif status.get('deliveryBound'):details.append('回传程序已就绪')
         folder=project.parent/reg.get('destination',receipt.get('destination',''))
-        data.append(dict(name=reg['name'],label=label,active=state in ('running','cloud-active'),count=n,total=total,unit=reg.get('unit','项'),
+        data.append(dict(name=reg['name'],label=label,active=state in ('running','cloud-active'),count=n,total=total,unit=reg.get('unit','项'),batch=batch,
              details='   ·   '.join(details),folder=str(folder),archive=reg.get('archive',''),directory=str(d),id=reg['thread']))
     return data
 if '--fetch' in sys.argv:print(scan());sys.exit()
@@ -158,6 +166,7 @@ def refresh():
             label(card,f"{n:,} / {total:,} {r['unit']}       {n/total:.2%}").pack(fill='x',pady=(4,3))
             ttk.Progressbar(card,maximum=total,value=n,length=560).pack(fill='x')
         label(card,r['details'],9,'#496156').pack(fill='x',pady=(7,3))
+        if r['batch']:label(card,r['batch'],9,'#496156').pack(fill='x',pady=(0,3))
         tools=tk.Frame(card,bg='white');tools.pack(fill='x')
         label(tools,r['archive'],9,'#52685f').pack(side='left')
         if r['archive'] and Path(r['folder']).is_dir():
