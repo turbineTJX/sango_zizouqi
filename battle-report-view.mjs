@@ -1,3 +1,4 @@
+import {FIELD_BONDS} from './data/design/field-bonds.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {banditLootMarkup} from './bandit-view.mjs';
@@ -27,6 +28,20 @@ function unitTable(r,battle,side,label){
  return `<table class="report-table"><caption>${esc(label)}</caption><thead><tr><th>部队</th>${Object.values(CONTRIBUTION_LABELS).map(n=>'<th>'+n+'</th>').join('')}<th>成长</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+function fieldReport(r,battle,side){
+ const state=battle?.sides?.[side]?.field||r.fieldBonds?.[side];
+ if(!state)return '';
+ const units=battle?.sides?.[side]?.units||r.participation?.[side]||[];
+ const name=id=>esc(units.find(u=>u.id===id)?.name||'');
+ const ids=Object.keys(FIELD_BONDS).filter(id=>state.full?.[id]||state.receipts?.[id]);
+ if(!ids.length)return '';
+ const rows=ids.map(id=>{
+  const full=state.full[id],rec=state.receipts[id];
+  return '<tr><th>'+FIELD_BONDS[id].name+'</th><td>'+(full?'第 '+full.tick+' 回合<br>'+full.members.map(name).join('、'):'未满档')+
+   '</td><td>'+(rec?fmt(rec.count)+' 次<br>'+name(rec.actor)+' '+esc(rec.text):'—')+'</td></tr>';
+ }).join('');
+ return '<details class="field-bond-report"><summary>本方羁绊</summary><table class="report-table"><thead><tr><th>羁绊</th><th>首次满档</th><th>触发次数与最近效果</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
+}
 export function battleReportMarkup(r,{name=r.city,battle,side=0,labels,armies=[],title=battleResultTitle(r,side)}={}){
  const order=[side,1-side],names=labels??(side===0?['我军','敌军']:['敌军','我军']);
  const tick=battle?.tick??r.tick;
@@ -39,7 +54,7 @@ export function battleReportMarkup(r,{name=r.city,battle,side=0,labels,armies=[]
  return `<section class="battle-report" aria-label="本场战果">${header}
  ${gate?`<p>城门耐久 ${fmt(gate.remaining??gate.hp)} / ${fmt(gate.initial??gate.maxHp)}</p>`:''}
  <table class="report-table"><thead><tr><th>战果</th>${order.map(i=>'<th>'+esc(names[i])+'</th>').join('')}</tr></thead><tbody>${totals}</tbody></table>
- ${woundedCaptureMarkup(r.woundedCapture)}${banditLootMarkup(loot)}
+ ${fieldReport(r,battle,side)}${woundedCaptureMarkup(r.woundedCapture)}${banditLootMarkup(loot)}
  <div class="battle-report-units growth-report">${order.map(i=>unitTable(r,battle,i,names[i])).join('')}</div>
  ${battleAppointmentsMarkup(r.appointments,armies)}</section>`;
 }

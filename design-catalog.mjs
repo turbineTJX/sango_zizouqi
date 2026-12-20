@@ -110,6 +110,12 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  }
  for(const [id,d] of Object.entries(tables.bonds||{})){
   const path='bonds.'+id;
+  if(d.special==='field'&&BOND_IDS.includes(id)){
+   const roster=Object.values(tables.bondAssignments||{}).map(r=>r[id]||0).filter(Boolean).sort((a,b)=>b-a);
+   check(d.special==='field'&&[3,4,5].includes(d.thresholds?.length)&&d.thresholds.every((n,i)=>n===i+2&&d.actions?.[i])&&
+    roster.length>=2&&roster.slice(0,6).reduce((a,b)=>a+b,0)>=d.thresholds.at(-1),path,'在场羁绊档位或名单不可达');
+   continue;
+  }
   if(d.special==='valorIntent')check(d.immunityGap===25,path,'勇武免疫须领先25战意');
   if(d.special==='lowIntent')check(!d.entryEquipment&&d.intentThreshold===60&&d.openingBonus?.length===d.thresholds.length&&d.openingBonus.every(n=>numeric(n,0,1)),path,'深谋铺垫增伤或入场配置无效');
   if(d.special==='beautyHit')check(d.spreadRadius===1&&d.spreadDelay===1&&d.spreadTargets===2,path,'倾国扩散范围与延迟无效');
@@ -299,7 +305,9 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   check(exists(tables.troops,u.type),'officers.'+id+'.type','兵种不存在');for(const type of ['spear','halberd','cavalry','archer'])check(Number.isInteger(u.aptitudes?.[type])&&numeric(u.aptitudes[type],0,3),'officers.'+id+'.aptitudes.'+type,'适性须为0～3');
   const r=u.relations||{};for(const key of ['fatherId','motherId'])if(r[key])check(exists(tables.officers,r[key]),'officers.'+id+'.relations.'+key,'人物不存在');for(const key of ['spouseIds','swornSiblingIds','likedIds','dislikedIds'])ids(r[key],tables.officers,'officers.'+id+'.relations.'+key);
   check(!!tables.bondAssignments?.[id]&&Object.entries(tables.bondAssignments[id]).every(([key,n])=>BOND_IDS.includes(key)&&tables.bonds?.[key]&&Number.isInteger(n)&&n>=1&&n<=3),'bondAssignments.'+id,'羁绊上限须为1～3且引用共享池');
-  check(Object.keys(tables.bondAssignments?.[id]||{}).length<=1,'bondAssignments.'+id,'每人至多一种在场羁绊');
+  check(Object.keys(tables.bondAssignments?.[id]||{}).every(key=>tables.bonds[key]?.special==='field'),'bondAssignments.'+id,'只能分配正式在场羁绊');
+  const points=Object.values(tables.bondAssignments?.[id]||{});
+  check(points.length<=4&&points.filter(n=>n>=2).length<=2&&points.filter(n=>n===3).length<=1,'bondAssignments.'+id,'每人至多四项，两项达到两点，一项达到三点');
   check(exists(tables.assignments,id),'assignments.'+id,'缺少武将能力分配');
  }
  for(const [id,a] of Object.entries(tables.assignments)){

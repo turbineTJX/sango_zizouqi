@@ -68,7 +68,7 @@ test('a different enemy entering the locked ray can be hit while the original ta
  assert.equal(original.hp,original.initial);assert.ok(entrant.hp<entrant.initial);assert.ok(!p.b.effects.some(e=>e.missed));resume(p);
 });
 test('windup is interrupted by real control and its already spent use remains spent',()=>{
- const p=scene();launch(p,'longbow-shot');setStatus(p.b,p.u,'seal',3);stepBattle(p.b,{aiSides:[]});
+ const p=scene();launch(p,'longbow-shot');setStatus(p.b,p.u,'stun',3);stepBattle(p.b,{aiSides:[]});
  assert.equal(p.u.tacticAim,null);assert.ok(p.b.effects.some(e=>e.missed&&e.text==='蓄势中断'));assert.equal(p.u.tacticCasts['longbow-shot'],1);resume(p);
 });
 test('fan sweep locks a contiguous forward sector and cannot sweep an enemy behind the caster',()=>{

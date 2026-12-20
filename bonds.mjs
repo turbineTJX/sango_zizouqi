@@ -8,13 +8,13 @@ import {setStatus} from './battle-status-effects.mjs';
 import {STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
 import {grantBondDebuffs} from './bond-debuffs.mjs';
 import {hexDistance} from './hex-grid.mjs';
-import {activeBonds,bondBlocksEffect,bondCaps,bondLevels,bondOnField,bondOperational,bondSource,bondSwiftEffect,bondValorRule,sideBonds} from './bond-state.mjs';
+import {libraryBonds,activeBonds,bondBlocksEffect,bondCaps,bondLevels,bondOnField,bondOperational,bondSource,bondSwiftEffect,bondValorRule,sideBonds} from './bond-state.mjs';
 export * from './bond-state.mjs';
 
 export function bondAttributes(b,u){
- const mods={},active=activeBonds(b,u);
+ const mods={},active=libraryBonds(b,u);
  for(const d of active){
- if(d.family||['intentIncome','hitIntentDeny','swiftBurst','songAttack','crusherAttack','disciplineAttack','powerDownAttack','doubtPulse','lureAttack','fireAttack','chainAttack','valorIntent','spreadGuard','finishStrike','counterHorse','siegeStrike','nearAllySpeed','isolatedStrike','escort','physicalGuard','distantStrike','lastStand','entryPower','beautyHit','swornLink','reserveEntry','routMomentum'].includes(d.special))continue;
+ if(d.special==='field'||d.family||['intentIncome','hitIntentDeny','swiftBurst','songAttack','crusherAttack','disciplineAttack','powerDownAttack','doubtPulse','lureAttack','fireAttack','chainAttack','valorIntent','spreadGuard','finishStrike','counterHorse','siegeStrike','nearAllySpeed','isolatedStrike','escort','physicalGuard','distantStrike','lastStand','entryPower','beautyHit','swornLink','reserveEntry','routMomentum'].includes(d.special))continue;
   (mods[d.stat] ||= []).push({label:`${d.name} ${d.points}点`,factor:1+d.values[d.tier-1]});
   if(d.tier===d.thresholds.length&&d.extraValue)(mods[d.extra] ||= []).push({label:`${d.name}满档`,factor:1+d.extraValue});
  }
@@ -31,15 +31,15 @@ export function bondList(u,b){
  if(!adjacentBondAlly(b,u))active.delete('bondMuster');
  if(!bondSwiftEffect(b,u))active.delete('bondSwift');
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
- return Object.entries(bondCaps(u)).map(([id,cap])=>({id,...BOND_DESIGNS[id],domain:'battle',level:current[id]||0,unlocked:!!current[id],cap,state:active.has(id)?'在场生效':'未生效',description:`个人等级 ${current[id]||0}／${cap}；${b?`场上合计 ${side[id]?.points||0} 点；`:''}${BOND_DESIGNS[id].description}`}));
+ return Object.entries(bondCaps(u)).map(([id,cap])=>({id,...BOND_DESIGNS[id],domain:'battle',level:current[id]||0,unlocked:!!current[id],cap,state:active.has(id)?'在场生效':'未生效',description:`个人贡献 ${current[id]||0} 点；${b?`场上合计 ${side[id]?.points||0} 点；`:''}${BOND_DESIGNS[id].description}`}));
 }
 export const adjacentBondAlly=(b,u)=>(b?.sides?.[u.side]?.units||[]).some(v=>v!==u&&bondOnField(v)&&hexDistance(v,u)===1);
 export function bondDamage(b,u,target,kind){
  if(target.isDecoy)return 1;
  if(kind==='dot')return bondValorDamage(b,u,target);
- if(target.type==='gate')return activeBonds(b,u).filter(d=>d.special==='siegeStrike').reduce((factor,d)=>factor*(1+d.values[d.tier-1]),1);
+ if(target.type==='gate')return libraryBonds(b,u).filter(d=>d.special==='siegeStrike').reduce((factor,d)=>factor*(1+d.values[d.tier-1]),1);
  let factor=(1+routDamageBonus(b,u))*bondValorDamage(b,u,target);
- for(const d of activeBonds(b,u)){
+ for(const d of libraryBonds(b,u)){
   if(d.special==='lowIntent'&&kind==='intellect'&&target.intent<d.intentThreshold&&Object.keys(STATUS_DEFINITIONS).some(key=>['control','debuff','damage'].includes(STATUS_DEFINITIONS[key].tone)&&bondStatus(b,target,key)))factor*=1+d.openingBonus[d.tier-1];
   if(d.special==='finishStrike'&&target.hp<=target.maxHp*d.hpThreshold)factor*=1+d.values[d.tier-1];
   if(d.special==='counterHorse'&&troopFamily(target.type)==='cavalry')factor*=1+d.values[d.tier-1];
@@ -51,7 +51,7 @@ export function bondDamage(b,u,target,kind){
 export function bondProtection(b,u,kind){
  if(kind==='dot')return 1;
  let factor=1;
- for(const d of activeBonds(b,u)){
+ for(const d of libraryBonds(b,u)){
   if(d.special==='spreadGuard'&&kind==='intellect'&&!adjacentBondAlly(b,u))factor*=1-d.values[d.tier-1];
   if(d.special==='physicalGuard'&&['basic','force'].includes(kind))factor*=1-d.values[d.tier-1];
   if(d.special==='lastStand'&&u.hp<=u.maxHp*d.hpThreshold)factor*=1-d.protection[d.tier-1];
@@ -88,14 +88,14 @@ export const bondStratagemStrength=()=>0;
 export const validBondStrength=value=>value===0;
 
 export function bondIntentIncomeFactor(b,u){
- const d=activeBonds(b,u).find(d=>d.special==='intentIncome');return d?1+d.incomeBonus[d.tier-1]:1;
+ const d=libraryBonds(b,u).find(d=>d.special==='intentIncome');return d?1+d.incomeBonus[d.tier-1]:1;
 }
 export function bondHitIntentDenialChance(b,u,target){
  if(!b||!target||!bondOperational(b,u)||!bondOnField(target)||target.side===u.side||bondBlocksEffect(b,target,u))return 0;
- const d=activeBonds(b,u).find(d=>d.special==='hitIntentDeny');return d?d.chance[d.tier-1]:0;
+ const d=libraryBonds(b,u).find(d=>d.special==='hitIntentDeny');return d?d.chance[d.tier-1]:0;
 }
 
-export function bondHitEffect(b,u){const d=activeBonds(b,u).find(d=>d.special==='beautyHit');return d?{intentDrain:d.intentDrain[d.tier-1],chance:d.statusChance[d.tier-1],steps:d.statusSteps,statuses:d.statuses,spread:d.tier===d.thresholds.length}:null;}
+export function bondHitEffect(b,u){const d=libraryBonds(b,u).find(d=>d.special==='beautyHit');return d?{intentDrain:d.intentDrain[d.tier-1],chance:d.statusChance[d.tier-1],steps:d.statusSteps,statuses:d.statuses,spread:d.tier===d.thresholds.length}:null;}
 
 export function bondDamageImmunity(b,u,source){
  const actor=bondSource(b,source);
@@ -110,9 +110,9 @@ const bondStatus=(b,u,key)=>(u.statuses?.[key]?.sources||[u.statuses?.[key]]).so
 export const bondControlled=(b,u)=>['stun','confuse','seal','disrupted'].some(key=>bondStatus(b,u,key));
 export const bondFinisherCritical=(b,u,target)=>{
  if(target.isDecoy||target.type==='gate'||target.hp>target.maxHp*BOND_DESIGNS.bondFinisher.hpThreshold||!bondStatus(b,target,'armorBreak'))return 0;
- const d=activeBonds(b,u).find(d=>d.special==='finishStrike');return d?d.criticalChance[d.tier-1]:0;
+ const d=libraryBonds(b,u).find(d=>d.special==='finishStrike');return d?d.criticalChance[d.tier-1]:0;
 };
 export function bondDefenseIgnore(b,u,target,kind){
- const d=activeBonds(b,u).find(d=>d.special==='distantStrike');
+ const d=libraryBonds(b,u).find(d=>d.special==='distantStrike');
  return d&&['basic','force'].includes(kind)&&!target.isDecoy&&target.type!=='gate'&&d.tier===d.thresholds.length&&hexDistance(u,target)>=d.minDistance&&bondControlled(b,target)?d.defenseIgnore:0;
 }

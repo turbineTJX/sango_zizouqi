@@ -53,15 +53,15 @@ const fail=(ok,message)=>assert.ok(ok,message);
 function storage(s,id,cityId){const t=treasureRecord(s,id);for(const o of treasureOfficerRows(s))if(equippedTreasureIds(o.unit).includes(id))removeTreasureEquipment(o.unit,id);Object.assign(t,{state:'treasury',cityId:null,factionId:s.cities.find(c=>c.id===cityId).owner,holderId:null});return t;}
 function battle(id='skyHalberd',holder=null){const d=defaultCustomBattle();if(holder)d.ownTeam[0].id=holder;d.ownTeam[0].treasureId=id;const s=generateBattle(d);lockDeployment(s.battle);return s;}
 test('catalogue is bounded and seven new worlds have one physical record per treasure',()=>{
- assert.equal(Object.keys(TREASURE_DESIGNS).length,70);assert.equal(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').length,19);
+ assert.equal(Object.keys(TREASURE_DESIGNS).length,70);assert.equal(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').length,0);
  assert.equal(new Set(Object.values(TREASURE_DESIGNS).map(d=>d.name)).size,70);
  for(const [slot,n] of Object.entries({weapon:30,mount:10,other:30}))assert.equal(Object.keys(TREASURE_DESIGNS).filter(id=>treasureSlot(id)===slot).length,n);
  for(const spec of NATIONAL_SCENARIO_DESIGNS){const s=newCampaign(23,spec.id,'cao');assert.equal(s.campaign.treasures.items.length,70);assert.equal(new Set(s.campaign.treasures.items.map(t=>t.id)).size,70);restore(s);}
 });
-test('every weapon supplies one lasting stat or one learned bond while equipped',()=>{
+test('every weapon supplies one lasting stat while equipped',()=>{
  const weapons=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.category==='weapon');
- assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,21);
- assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,9);
+ assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,30);
+ assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,0);
  for(const [id,d] of weapons){
   const b=battle(id).battle,u=b.sides[0].units[0];assert.equal(u.treasureEntries?.[id],undefined);
   const bare={...u,treasureIds:[]};
@@ -84,13 +84,8 @@ test('every catalogue item uses the shared grant path and replaces only its own 
   if(old)assert.equal(treasureRecord(s,old).state,'treasury');restore(s);
  }
 });
-test('all 19 bond items require their actual learned bond and share the six-point cap',()=>{
- for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond')){
-  const u={treasureIds:[id]};assert.deepEqual(treasureBondBonuses(u,{}),[]);
-  assert.deepEqual(treasureBondBonuses(u,{[d.bondId]:1}),[{id:d.bondId,points:1}]);
-  assert.deepEqual(treasureBondBonuses(u,{[d.bondId]:3}),[]);
-  assert.deepEqual(treasureBondBonuses(u,{[d.bondId]:2,fixtureOther:4}),[]);
- }
+test('none of the 70 treasures grant bond points',()=>{
+ for(const id of Object.keys(TREASURE_DESIGNS))assert.deepEqual(treasureBondBonuses({treasureIds:[id]},{bondSpear:2}),[]);
 });
 test('defensive treasures use a single reduction and independently expiring sources',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['whiteFeatherFan','liangzhou','dragonScaleArmor'];const s=generateBattle(d),b=s.battle,u=b.sides[0].units[0];lockDeployment(b);
@@ -180,10 +175,10 @@ test('AI allocates a city treasure to an eligible officer in another city withou
  storage(s,'brightArmor',from.id);const people=s.campaign.idle.length;manageTreasuresAI(s);const t=treasureRecord(s,'brightArmor'),holder=treasureOfficerRows(s).find(o=>o.unit.id===t.holderId);assert.equal(t.state,'person');assert.equal(holder.location,to.id);assert.equal(equippedTreasureIds(holder.unit).includes(t.id),true);assert.equal(s.campaign.idle.length,people);restore(s);
 });
 
-test('treasure bond never grants an unlearned level or bypasses the individual and holder caps',()=>{
- const u=makeOfficer('cao',3000,0,10,2),levels={bondSong:1,bondGuard:2};u.treasureId='artOfWar';assert.deepEqual(treasureBondBonus(u,levels),{id:'bondSong',points:1});assert.equal(treasureBondBonus(u,{bondGuard:2}),null);assert.equal(treasureBondBonus(u,{bondSong:3}),null);assert.equal(treasureBondBonus(u,{bondSong:2,bondGuard:2,bondPower:2}),null);
- const units=Array.from({length:5},(_,i)=>({...makeOfficer('cao',3000,0,10,2),id:'fixture'+i,status:'active',hp:3000,bondGrowth:{...u.bondGrowth,levels:{bondSong:3}}})),b={sides:[{units}]};
- assert.equal(sideBonds(b,0).bondSong.tier,2);assert.equal(bondSummary(units)[0].tier,2);units.splice(2);assert.equal(sideBonds(b,0).bondSong.tier,1);units.push({...units[0],id:'third'});assert.equal(sideBonds(b,0).bondSong.tier,2);
+test('a 3-point officer still needs a second holder even with a book',()=>{
+ const u={...makeOfficer('cao'),status:'active',side:0,hp:3000,treasureId:'artOfWar'};
+ assert.equal(treasureBondBonus(u,bondLevels(u)),null);
+ assert.deepEqual(sideBonds({sides:[{units:[u]}]},0).bondWarlord,{points:3,tier:0});
 });
 test('first real entry grants each status once; preview, reserves and save reload cannot refresh it',()=>{
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='entry')){

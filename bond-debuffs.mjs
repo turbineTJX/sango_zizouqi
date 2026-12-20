@@ -36,7 +36,7 @@ export function validBondDebuffs(b,side){
   if(!d?.onceDebuff||Object.keys(effect).length!==8||!Number.isInteger(effect.castTick)||effect.castTick<0||effect.castTick>b.tick||effect.until!==effect.castTick+d.debuffSteps+1||!Array.isArray(effect.holders)||!effect.holders.length||new Set(effect.holders.map(h=>h?.id)).size!==effect.holders.length)return false;
   const units=effect.holders.map(h=>b.sides[side].units.find(u=>u.id===h?.id));
   if(units.some((u,i)=>!u||!u.bondEntry||u.bondEntry.tick>effect.castTick||Object.keys(effect.holders[i]).length!==2||effect.holders[i].points!==(bondLevels(u)[effect.id]||0)||effect.holders[i].points<=0))return false;
-  const sides=b.sides.map((s,i)=>i===side?{...s,units:units.map(u=>({...u,status:'active',hp:u.initial}))}:s),detail=sideBondDetails({...b,sides},side)[effect.id];
+  const sides=b.sides.map((s,i)=>i===side?{...s,retreat:false,units:units.map(u=>({...u,status:'active',hp:u.initial,withdrawing:false,statuses:{}}))}:s),detail=sideBondDetails({...b,sides},side)[effect.id];
   if(effect.sourceId!==primary(units,effect.id).id||!detail?.tier||effect.tier!==detail.tier||effect.treasurePoints!==detail.treasurePoints||!Array.isArray(effect.targets)||!effect.targets.length||new Set(effect.targets).size!==effect.targets.length)return false;
   return effect.targets.every(id=>b.sides[1-side].units.some(u=>u.id===id&&!u.isDecoy&&u.type!=='gate'&&u.bondEntry&&u.bondEntry.tick<=effect.castTick));
  });

@@ -1,3 +1,4 @@
+import {statusRule} from './field-rules.mjs';
 import {STATUS_DEFINITIONS,CONTROL_STATUSES,statusOn,createDecoy} from './battle-status-rules.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {bondBlocksEffect} from './bond-state.mjs';
@@ -25,6 +26,10 @@ export function setStatus(b,u,key,duration,extra={}) {
   if(!Object.hasOwn(STATUS_DEFINITIONS,key)||u.isDecoy||traitImmune(u,key))return false;
   if(NEGATIVE_STATUSES.includes(key)&&(hasStatus(b,u,'stasis')||key!=='hunger'&&hasStatus(b,u,'magicImmune')))return false;
   if(CONTROL_STATUSES.includes(key)&&hasStatus(b,u,'resolve'))return false;
+  if(['debuff','control'].includes(STATUS_DEFINITIONS[key].tone)){
+   duration=statusRule(b,u,key,duration,extra,CONTROL_STATUSES.includes(key),(actor,k,n,v)=>setStatus(b,actor,k,n,v));
+   if(!duration)return false;
+  }
   // These are settled counts, unlike potency/fraction/movement rate parameters.
   if(!Number.isFinite(duration)||duration<0)return false;
   duration=Math.round(duration);

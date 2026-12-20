@@ -65,6 +65,15 @@ export function battleUnitSummary(b,u){
  const location=u.status==='active'?`第 ${u.x+1} 列 / 第 ${u.y+1} 行（${TERRAIN_NAMES[unitTerrain(b,u)]}）`:reserve?'场外预备区':u.status==='withdrawn'?'已离开战场':'已退出战斗';
  let action=b.result?'战斗已结束':isDeploying(b)?'等待确认布阵':u.status!=='active'?(stateNames[u.status]||'不在场'):side.retreat?'执行全军撤退':hasStatus(b,u,'confuse')?'混乱，阵位失序':u.action||'等待行动';
  const rows=[['阵营',u.side===0?'我军':'敌军'],['状态',stateNames[u.status]||u.status],['战场位置',location],['当前行动',action],['当前兵 / 可恢复上限 / 原上限',`${num(health.current)} / ${num(health.recoverable)} / ${num(health.maximum)}`],['本场伤兵',num(health.wounded)],['当前战意',num(u.intent)]];
+ if(side.field?.shield>0)rows.push(['虎卫共用盾',String(side.field.shield)]);
+ if(u.field?.heroine)rows.push(['巾帼','普通战法进阶']);
+ for(const [key,label] of [['turnedUntil','倒戈'],['disarmUntil','枪将缴械'],['standUntil','死士免死'],['poisonUntil','禁止救治']]){
+  if(u.field?.[key]>b.tick)rows.push([label,'剩余 '+(u.field[key]-b.tick)+' 回合']);
+ }
+ if(u.field?.duel?.until>b.tick){
+  const foe=b.sides[1-u.side].units.find(t=>t.id===u.field.duel.id&&t.hp>0&&t.status==='active'&&!t.withdrawing);
+  if(foe)rows.push(['单挑',foe.name+'　剩余 '+(u.field.duel.until-b.tick)+' 回合']);
+ }
  if((u.bondEntry?.zocUntil||0)>b.tick)rows.push(['骑将入场突破',`无视拦截（生效中）`]);
  if((u.bondEntry?.powerUntil||0)>b.tick)rows.push(['先登入场',`武技威力 +${Math.round(u.bondEntry.power*100)}%（生效中）`]);
  const reserveReward=side.bondReserve?.awarded.find(a=>a.id===u.id);if(reserveReward){const d=BOND_DESIGNS.bondReserve,tier=side.bondReserve.tier-1;rows.push(['蓄锐入场',`已领取${d.intent[tier]}战意、${d.entrySteps[tier]}回合疾行与速攻及${Math.round(d.entryShield[tier]*100)}%护盾`+(reserveReward.skill?'；普通小战法额外一次额度':'')]);}

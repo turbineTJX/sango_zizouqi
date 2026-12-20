@@ -28,7 +28,7 @@ const only=(ids,allowed)=>assert.ok(ids.length<=1&&ids.every(id=>allowed.include
 function checkProfile({traits=[],stratagems=[],bonds={},specialTactic}){
  only(traits,TRAIT_IDS);
  only(stratagems,STRATAGEM_IDS);
- only(Object.keys(bonds),BOND_IDS);
+ assert.ok(Object.keys(bonds).length<=4&&Object.keys(bonds).every(id=>BOND_IDS.includes(id)));
  if(specialTactic)assert.ok(TACTIC_IDS.includes(specialTactic)&&TACTICS_BOOK[specialTactic].special);
 }
 function checkUnit(u){
@@ -40,7 +40,7 @@ function checkUnit(u){
  assert.ok(validBondGrowth(u));
 }
 test('all playable sources use the same small catalogue, including regional, random and imported officers',()=>{
- assert.deepEqual(BOND_IDS,['bondPeach','bondSwift','bondSong','bondCrusher','bondEscort']);
+ assert.equal(BOND_IDS.length,30);
  assert.equal(TRAIT_IDS.length,18);
  assert.deepEqual(Object.keys(STRATAGEMS),STRATAGEM_IDS);
  assert.equal(STRATAGEM_IDS.length,10);
@@ -50,9 +50,9 @@ test('all playable sources use the same small catalogue, including regional, ran
   const u=makeOfficer(id,3000,0,1);
   checkUnit(u);
   for(const [bond,n] of Object.entries(BOND_ASSIGNMENTS[id])){
-   assert.equal(u.bondGrowth.levels[bond],1);
+   assert.equal(u.bondGrowth.levels[bond],n);
    u.level=10;advanceBonds(u);assert.equal(u.bondGrowth.levels[bond],n);
-   u.level=1;advanceBonds(u);assert.equal(u.bondGrowth.levels[bond],1);
+   u.level=1;advanceBonds(u);assert.equal(u.bondGrowth.levels[bond],n);
    assert.ok(validBondGrowth(u));bonds.add(bond);
   }
   for(const type of Object.keys(TROOP_DESIGNS)){
@@ -78,7 +78,7 @@ test('the reference shows the six spear actions first, with no repeated bond row
 
 
  assert.equal(rows('trait').length,TRAIT_IDS.length);
- assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,5);
+ assert.equal(rows('stratagem').length,10);assert.equal(bondOverview().groups.flatMap(g=>g.rows).length,30);
  for(const [kind,id] of [['tactic','ward'],['tactic','unique-cao'],['bond','bondPower'],['trait','marketYield'],['stratagem','storm']])assert.equal(abilityReference(kind,id),null);
 });
 test('historical roster cards and profile links use the default personal branch',()=>{
@@ -116,8 +116,8 @@ test('both armies can use fallback actions against a vulnerable enemy and resume
   const b=state.battle;
   for(const u of b.sides.flatMap(a=>a.units))checkUnit(u);
   assert.equal(lockDeployment(b),null);
-  assert.deepEqual(sideBonds(b,side).bondCrusher,{points:2,tier:1});
-  assert.ok(b.sides[1-side].units.some(u=>u.statuses.armorBreak));
+  assert.ok(sideBonds(b,side).bondRider.points>=2);
+  assert.equal(sideBonds(b,side).bondCrusher,undefined);
   assert.ok(issueCommand(b,'storm',null,side));
   let copy;
   while(!b.result){

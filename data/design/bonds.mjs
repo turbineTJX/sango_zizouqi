@@ -1,4 +1,5 @@
-// Authoritative shared bond designs.
+import {FIELD_BONDS} from './field-bonds.mjs';
+// Isolated effect library. Only FIELD_BONDS are assigned in playable games.
 export const BOND_DESIGNS = {
   "bondPower": {
     "name": "强攻",
@@ -1048,3 +1049,9 @@ export const BOND_DESIGNS = {
     "debuffSteps": 180
   }
 };
+
+for(const [id,{name,group,actions,plan,counter}] of Object.entries(FIELD_BONDS)){
+ const thresholds=actions.map((_,i)=>i+2);
+ const description='至少两名持有者同时在场。'+actions.map((v,i)=>(i+2)+'点 '+v+'。').join('')+'4点及以上保留3点基础效果，只取当前档特殊效果。';
+ BOND_DESIGNS[id]={name,group,actions,thresholds,summary:actions.at(-1),tradeoff:plan,description,counter,grade:'field',special:'field'};
+}

@@ -11,7 +11,7 @@ export function extraFrontlineArmies(side){
  }
  return new Set(commanders.filter(c=>side.units.some(u=>u.armyId===c.armyId&&u.arrivalConfirmed!==false)&&mechanicEntries(c,'passive').some(({rule})=>rule.effect==='frontline'&&rule.roles.includes(c.role))).map(c=>c.armyId));
 }
-export const commandEntrants=side=>new Set((side.stratagemEvents||[]).filter(e=>e.key==='reinforce').flatMap(e=>e.units));
+export const commandEntrants=side=>new Set([...(side.stratagemEvents||[]).filter(e=>e.key==='reinforce').flatMap(e=>e.units),...(side.field?.relief?[side.field.relief]:[])]);
 export function frontlineCapacity(b,side){const s=b.sides[side],ids=commandEntrants(s);return 6+(extraFrontlineArmies(s).size?1:0)+s.units.filter(u=>ids.has(u.id)&&u.status==='active'&&u.hp>0).length;}
 export function validFrontline(b,side,units=b.sides[side].units.filter(u=>u.status==='active'&&u.hp>0)){
  const s=b.sides[side],extra=extraFrontlineArmies(s),entrants=commandEntrants(s),normal=units.filter(u=>!entrants.has(u.id));

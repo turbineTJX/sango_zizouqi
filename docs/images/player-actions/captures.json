@@ -140,8 +140,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:51.916Z",
-    "sourceHash": "c661c3b0f0b5deaeef5881a0a4855210493ec4741d85b2344f57ca21e89d87ce"
+    "capturedAt": "2026-12-20T03:04:06.299Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "officer": {
     "title": "完整窗口查看个人资料，返回保留名册",
@@ -152,8 +152,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:55.329Z",
-    "sourceHash": "c661c3b0f0b5deaeef5881a0a4855210493ec4741d85b2344f57ca21e89d87ce"
+    "capturedAt": "2026-12-20T03:04:09.784Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "city-directory": {
     "title": "筛选有空闲武将的城市",
@@ -1304,8 +1304,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T06:44:04.078Z",
-    "sourceHash": "34bcc533eb8835de50e0138ae99c2312147f749d4db68372b6d8886a7b21b7e8"
+    "capturedAt": "2026-12-20T03:04:10.512Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "army-menu": {
     "title": "军团管理与行军方式入口",
@@ -1664,11 +1664,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:52.493Z",
-    "sourceHash": "c661c3b0f0b5deaeef5881a0a4855210493ec4741d85b2344f57ca21e89d87ce"
+    "capturedAt": "2026-12-20T03:04:06.859Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "personnel-tactics": {
-    "title": "战法独立分栏，查看当前兵种战法与专属战法",
+    "title": "战法独立分栏，查看当前兵种已学战法和进阶",
     "file": "images/player-actions/personnel-tactics.webp",
     "group": "personnel",
     "sample": "官渡剧本演示开局",
@@ -1676,8 +1676,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:54.180Z",
-    "sourceHash": "c661c3b0f0b5deaeef5881a0a4855210493ec4741d85b2344f57ca21e89d87ce"
+    "capturedAt": "2026-12-20T03:04:08.557Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "personnel-stratagems": {
     "title": "军略独立分栏，查看各武将持有的军略",
@@ -1688,8 +1688,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:54.676Z",
-    "sourceHash": "c661c3b0f0b5deaeef5881a0a4855210493ec4741d85b2344f57ca21e89d87ce"
+    "capturedAt": "2026-12-20T03:04:09.098Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "personnel-aptitudes": {
     "title": "四系兵种适性，按真实等级比较与排序",
@@ -1700,11 +1700,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:53.222Z",
-    "sourceHash": "c661c3b0f0b5deaeef5881a0a4855210493ec4741d85b2344f57ca21e89d87ce"
+    "capturedAt": "2026-12-20T03:04:07.546Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "personnel-bonds": {
-    "title": "羁绊独立分栏，显示当前等级并可查看效果",
+    "title": "羁绊独立分栏，显示固定点数并可查看效果",
     "file": "images/player-actions/personnel-bonds.webp",
     "group": "personnel",
     "sample": "官渡剧本演示开局",
@@ -1712,8 +1712,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:09:53.718Z",
-    "sourceHash": "c661c3b0f0b5deaeef5881a0a4855210493ec4741d85b2344f57ca21e89d87ce"
+    "capturedAt": "2026-12-20T03:04:08.067Z",
+    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
   },
   "battle-officer-aptitudes": {
     "title": "战场所属武将的四系适性",
@@ -3344,11 +3344,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:55.097Z",
-    "sourceHash": "69deadcc00378c354dedf2de5c5d42b24109d16f80e67b1631e24a0187b60368"
+    "capturedAt": "2026-12-20T03:01:56.462Z",
+    "sourceHash": "4f8475859c18793ec4b75dd9c50e0b86cb7c35058e702fb87278f3bc96226d3f"
   },
   "ability-overview-bonds": {
-    "title": "点开护卫，查看触发条件与各档盾量",
+    "title": "点开虎卫，查看分担与共用盾的生效条件",
     "file": "images/player-actions/ability-overview-bonds.webp",
     "group": "abilityOverview",
     "sample": "官渡剧本演示开局",
@@ -3356,8 +3356,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:55.880Z",
-    "sourceHash": "69deadcc00378c354dedf2de5c5d42b24109d16f80e67b1631e24a0187b60368"
+    "capturedAt": "2026-12-20T03:01:57.215Z",
+    "sourceHash": "4f8475859c18793ec4b75dd9c50e0b86cb7c35058e702fb87278f3bc96226d3f"
   },
   "opportunity-market": {
     "title": "查看鄢陵商路的来源、用处和剩余天数",

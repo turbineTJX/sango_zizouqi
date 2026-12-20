@@ -70,7 +70,7 @@ export class BattleBondEffects{
     if(!id||!visible(b,u))continue;
     const state=next.get(stamp(unit,id));
     const peachTier=id==='bondPeach'&&b.sides[u.side].bondPeach?.members.includes(unit)?(b.sides[u.side].bondPeach.triple?3:2):0;
-    const tier=state?.tier||peachTier;
+    const tier=state?.tier||peachTier||(BOND_DESIGNS[id]?.group?1:0);
     if(!tier)continue;
     const key=stamp(unit,id);if(seen.has(key))continue;seen.add(key);
     const own=actions.find(a=>a.events.includes(e));
@@ -111,7 +111,7 @@ export class BattleBondEffects{
    const p=clamp((fx.clock-e.start)/(e.end-e.start)),g=BOND_VISUALS[e.id],v=fx.unitPosition?.(e.unit),at=v?{x:v.x*fx.width,y:v.y*fx.height}:fx.point(e.x,e.y);
    const fade=clamp(p*9)*clamp((1-p)*5),reduced=fx.reduced,size=Math.max(22,Math.min(30,cell*.38)),rise=reduced?0:Math.min(1,p*5)*5;
    const x=at.x+((e.slot||0)-((e.count||1)-1)/2)*(size+3),y=at.y-cell*.55-rise;
-   c.save();c.globalAlpha=fade;c.strokeStyle=g.color;c.fillStyle='#102524f2';c.lineWidth=e.tier===3?2:1.25;
+   c.save();c.globalAlpha=fade;c.strokeStyle=g.color;c.fillStyle='#102524f2';c.lineWidth=e.tier===BOND_DESIGNS[e.id]?.thresholds?.length?2:1.25;
    if(!reduced){c.shadowColor=g.color;c.shadowBlur=(e.kind==='proc'?10:7)*(1-p);}
    const r=size*.66;c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.85,y-r*.5);c.lineTo(x+r*.85,y+r*.5);c.lineTo(x,y+r);c.lineTo(x-r*.85,y+r*.5);c.lineTo(x-r*.85,y-r*.5);c.closePath();c.fill();c.stroke();
    c.strokeStyle=g.color;drawBondGlyph(c,e.id,x,y-1,size*.8);c.shadowBlur=0;c.fillStyle=g.color;

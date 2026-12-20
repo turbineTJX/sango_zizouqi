@@ -19,6 +19,10 @@ import {primeTactic} from './helpers/prime-tactic.mjs';
 
 const holders=['公孙瓒','张燕','曹彰','马岱','张绣','魏续'];
 const id=name=>Object.values(O).find(o=>o.name===name).id;
+import {BOND_IDS,BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
+// Explicit library inputs for movement, status and targeting boundaries.
+BOND_IDS.splice(0,BOND_IDS.length,'bondSwift');
+for(const o of Object.values(O))BOND_ASSIGNMENTS[o.id]=holders.includes(o.name)?{bondSwift:o.name==='公孙瓒'?3:o.name==='魏续'?1:2}:['公孙越','公孙续','侯成','韩浩'].includes(o.name)?{bondSwift:1}:{};
 const foeNames=['刘禅','刘璋','韩玄','刘度','孔伷','张鲁'];
 function scene({count=6,names=holders.slice(0,count),side=0,type='cavalry',foes=2,terrain='land',frontType='spear'}={}){
  const own=names.map(name=>({id:id(name),type,level:10,troops:4000}));

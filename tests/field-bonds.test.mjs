@@ -1,0 +1,236 @@
+import {siegeMobilizationFixture} from './helpers/siege-mobilization.mjs';
+import {advanceCampaignStep,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import * as tactics from '../tactics.mjs';
+import {battleWounded} from '../combat-rules.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
+import {BOND_IDS,BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
+import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
+import {lockDeployment,stepBattle,validateSave,makeOfficer,issueCommand} from '../engine.mjs';
+import {createScenario} from '../scenarios.mjs';
+import {sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
+import {rank} from '../field-rules.mjs';
+import {bondOverview} from '../bond-reference.mjs';
+import {unitTactics} from '../tactics.mjs';
+import {emptyEquipment} from '../troop-equipment.mjs';
+const byName=Object.fromEntries(Object.values(OFFICER_DESIGNS).map(p=>[p.name,p.id]));
+const team=(names,type='spear')=>names.map((n,i)=>({id:byName[n]||n,type:type==='ship'?'archer':type==='ram'?'halberd':type,
+ troops:3000,level:1,retreatAt:null,...(['ship','ram'].includes(type)?{equipment:{...emptyEquipment(),[type==='ship'?'ship':'siege']:type}}:{})}));
+const neutral=Object.keys(BOND_ASSIGNMENTS).filter(id=>!Object.keys(BOND_ASSIGNMENTS[id]).length);
+function battle(names,{side=0,type,defense=false,enemyType='spear',opponents=neutral.slice(0,4),seed=319}={}){
+ const a=team(names,type),c=team(opponents,defense?'ram':type==='ship'?'ship':enemyType);
+ const state=createScenario('custom-battle',seed,type==='ram'?0:20,null,{seed,terrain:type==='ship'?'river':'land',battleKind:defense?'defense':type==='ram'?(side?'defense':'siege'):'field',gateHp:50000,shieldPercent:0,ownTeam:side?c:a,enemyTeam:side?a:c});
+ const b=state.battle;
+ assert.equal(lockDeployment(b),null);
+ return {state,b,army:b.sides[side],foes:b.sides[1-side],ours:b.sides[side].units,theirs:b.sides[1-side].units};
+}
+const tick=b=>stepBattle(b,{aiSides:[],pauseForReinforcements:false});
+const resume=state=>validateSave(JSON.parse(JSON.stringify(state)));
+test('276 people have fixed levels, no single holder activates even at 3 points',()=>{
+ assert.equal(BOND_IDS.length,30);assert.equal(bondOverview().groups.length,6);
+ const assigned=Object.keys(BOND_ASSIGNMENTS).filter(id=>Object.keys(BOND_ASSIGNMENTS[id]).length);
+ assert.equal(assigned.length,276);
+ for(const id of assigned){
+  const u=makeOfficer(id,3000);
+  for(const level of [1,10,2]){
+   u.level=level;advanceBonds(u,111);assert.ok(validBondGrowth(u));assert.deepEqual(u.bondGrowth.levels,BOND_ASSIGNMENTS[id]);
+  }
+ }
+ const {b}=battle(['赵云']);
+ assert.deepEqual(sideBonds(b,0).bondSpear,{points:3,tier:0});assert.equal(rank(b,0,'bondSpear'),0);
+});
+for(const [id,d] of Object.entries(FIELD_BONDS)){
+ test(d.name+' uses the actual field lineup and resumes identically',()=>{
+  const ids=[];let score=0;
+  for(const key of d.groups.slice().reverse().flat()){
+   ids.push(key);score+=BOND_ASSIGNMENTS[key][id];
+   if(score>d.actions.length&&ids.length>=2)break;
+  }
+  if(id==='bondRelief')ids.push(...neutral.slice(10,15));
+  const side=id==='bondFortress'?1:0,type=({bondArcher:'archer',bondRider:'cavalry',bondHalberd:'halberd',bondFleet:'ship',bondSiege:'ram',bondFortress:'ram',bondVeteran:'archer'})[id];
+  const {state,b,army}=battle(ids,{type,side});
+  assert.equal(rank(b,side,id),d.actions.length+1);
+  assert.ok(army.field.full[id]);
+  if(id==='bondRelief')assert.ok(army.field.relief);
+  for(let i=0;i<12&&!b.result;i++)tick(b);
+  const copy=resume(state);
+  for(let i=0;i<4;i++){tick(b);tick(copy.battle);}
+  assert.deepEqual(copy.battle,b);
+  resume(state);
+ });
+}
+test('music, charm and might activate together with a single team of six',()=>{
+ const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','吕布','关羽']);
+ assert.equal(rank(b,0,'bondMight'),5);
+ for(let i=0;i<55&&!b.result;i++)tick(b);
+ for(const key of ['bondMight','bondMusic','bondCharm'])assert.ok(army.field.receipts[key],key);
+ assert.equal(army.field.receipts.bondCharm.count,1);
+ assert.equal(theirs.filter(t=>t.field.turnedUntil).length,2);
+ assert.ok(theirs.every(t=>t.side===1));
+ resume(state);
+});
+
+function isolate(x){
+ for(const army of x.b.sides)for(const u of army.units){
+  u.cooldown=999;u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));
+  u.intent=0;
+ }
+ const pos=(list,x)=>list.forEach((u,i)=>{if(u.status==='active')Object.assign(u,{x,y:i+1});});
+ pos(x.ours,1);pos(x.theirs,12);
+ Object.assign(x.ours[0],{x:5,y:3});Object.assign(x.theirs[0],{x:6,y:3});
+ return x;
+}
+function cast(u,id){
+ assert.ok(unitTactics(u).some(s=>s.id===id),u.name+' '+id);
+ u.intent=100;u.skillReady[id]=0;
+}
+test('fixed music reprises the same rally and denial returns only one spend',()=>{
+ const x=isolate(battle(['小乔','蔡琰','大乔'],{type:'archer'}));
+ const [q,c]=x.ours;Object.assign(c,{x:6,y:2});
+ cast(q,'rally');tick(x.b);
+ assert.equal(q.tacticCasts.rally,1);
+ assert.equal(x.b.effects.filter(e=>e.from===q.id&&e.label===unitTactics(q).find(s=>s.id==='rally').name&&e.intentRestored>0).length,2);
+ assert.match(x.army.field.receipts.bondMusic.text,/再奏/);
+ resume(x.state);
+ const y=isolate(battle(['赵云','刘备'],{opponents:['邓芝','鲁肃']}));
+ const attacker=y.ours[0];cast(attacker,'spearThrust');tick(y.b);
+ assert.equal(attacker.intent,0);assert.equal(attacker.tacticCasts.spearThrust,undefined);
+ assert.equal(y.theirs[0].hp,3000);assert.equal(y.foes.field.receipts.bondDebate.count,1);
+ resume(y.state);
+});
+test('strategist takes priority over debate and mirror returns a debuff',()=>{
+ const x=isolate(battle(['赵云','关羽'],{opponents:['曹操','诸葛亮','邓芝','鲁肃']}));
+ const u=x.ours[0];cast(u,'spearThrust');tick(x.b);
+ assert.equal(u.tacticCasts.spearThrust,1);assert.ok(u.hp<3000);
+ assert.equal(x.theirs[0].hp,3000);assert.equal(x.foes.field.intercepts,1);
+ assert.equal(x.foes.field.receipts.bondDebate,undefined);resume(x.state);
+ const y=isolate(battle(['辛宪英','张春华','李典']));
+ const {setStatus}=tactics;
+ setStatus(y.b,y.ours[1],'armorBreak',4,{sourceId:y.theirs[0].id,sourceName:y.theirs[0].name,sourceSkillName:'裂甲',potency:1});
+ assert.equal(y.ours[1].statuses.armorBreak,undefined);assert.ok(y.theirs[0].statuses.armorBreak);
+ resume(y.state);
+});
+test('spear troops use the field rank regardless of the contributing officers’ own branch',()=>{
+ const x=isolate(battle(['许褚','赵云','张飞','关平']));
+ const u=x.ours[0];cast(u,'phalanx');tick(x.b);
+ assert.ok(x.theirs[0].hp<3000);assert.ok(x.theirs[0].field.disarmUntil>x.b.tick);
+ const next=u.field.branchAt;x.theirs[0].cooldown=0;tick(x.b);
+ assert.equal(x.theirs[0].field.disarmSafe,true);
+ assert.equal(u.field.branchAt,next);assert.equal(u.hp,3000);resume(x.state);
+});
+test('poison records real wounds only once and cannot heal during the lockout',()=>{
+ const x=battle(['贾诩','李儒','程昱']);
+ const t=x.theirs[0];
+ assert.equal(t.hp,2250);assert.equal(t.battleDamage,750);assert.equal(battleWounded(t),750);
+ const copy=resume(x.state);
+ tick(copy.battle);assert.equal(copy.battle.sides[1].units[0].hp,2250);
+ assert.equal(copy.battle.sides[0].field.receipts.bondPoison.count,1);
+ t.field.poisonLoss+=1;assert.throws(()=>resume(x.state),/羁绊/);
+});
+test('shield and extra crossbows have independent schedules, pierce consumes no shield',()=>{
+ const x=isolate(battle(['黄月英','刘晔','马钧'],{opponents:['许褚','赵云','郭淮']}));
+ const t=x.theirs[0];tick(x.b);
+ assert.ok(t.hp<3000);assert.equal(x.foes.field.shield,3000);
+ assert.equal(x.ours[0].field.boltAt,4);assert.equal(x.ours[0].intent,0);resume(x.state);
+});
+test('one lifeline at a time, a second lethal hit cannot reset either protection',()=>{
+ for(const [names,key] of [[['傅佥','曹昂'],'bondDefiant'],[['吴国太','卞氏','刘备'],'bondMercy']]){
+  const x=isolate(battle(names)),t=x.ours[0],u=x.theirs[0];
+  t.hp=3;t.battleDamage=2997;u.cooldown=0;tick(x.b);
+  assert.ok(t.hp>0);assert.equal(x.army.field.receipts[key].count,1);
+  if(key==='bondDefiant')assert.equal(t.hp,1);else assert.ok(t.healed>100);
+  u.cooldown=0;tick(x.b);assert.equal(x.army.field.receipts[key].count,1);resume(x.state);
+ }
+});
+test('a delayed reserve replaces an escaping troop on the actual cell',()=>{
+ const x=battle(['曹洪','凌统','关羽',...neutral.slice(11,15)]);
+ const [u]=x.ours,t=x.ours.at(-1);assert.equal(t.status,'reserve');
+ u.retreatAt=u.hp;const {x:col,y}=u;
+ tick(x.b);
+ assert.equal(u.status,'withdrawn');assert.equal(t.status,'active');
+ assert.equal(t.deploymentBehavior.origin.x,col);assert.equal(t.deploymentBehavior.origin.y,y);
+ assert.equal(x.army.field.receipts.bondEscape.count,1);resume(x.state);
+});
+test('full heroine upgrades do not add unlearned slots or reset on restore',()=>{
+ const x=battle(['吕玲绮','马云𫘧','孙尚香'],{type:'archer'});
+ assert.ok(x.ours.every(u=>u.intent===100&&u.field.heroine));
+ for(const u of x.ours)assert.ok(unitTactics(u).every(s=>s.upgrade));
+ x.ours[0].intent=25;
+ const copy=resume(x.state);assert.equal(copy.battle.sides[0].units[0].intent,25);
+});
+test('guarded gate survives, inner gate is spent only after guards leave',()=>{
+ const x=isolate(battle(['曹仁','郝昭','朱然'],{defense:true,opponents:['高顺','乐进']}));
+ const gate=x.b.siege.gate;
+ Object.assign(x.ours[2],{x:5,y:1});
+ Object.assign(x.theirs[0],{x:gate.x+1,y:gate.y,cooldown:0});
+ Object.assign(x.ours[0],{x:gate.x-1,y:gate.y});
+ gate.hp=5;tick(x.b);assert.equal(gate.hp,1);assert.ok(!x.army.field.innerGate);
+ Object.assign(x.ours[0],{x:1,y:1});
+ x.theirs[0].cooldown=0;tick(x.b);
+ assert.ok(x.army.field.innerGate);assert.equal(gate.hp,gate.maxHp);assert.ok(!x.b.result);
+});
+
+test('ordinary campaign contact at Ye and its restored save retain fixed points',()=>{
+ const {s}=siegeMobilizationFixture({target:'ye'});
+ advanceCampaignStep(s);
+ const battle=world=>world.campaign.battles.find(r=>r.kind==='siege').battle;
+ assert.equal(rank(battle(s),0,'bondRider'),3);
+ const copy=validateCampaign(JSON.parse(serializeCampaign(s)));
+ assert.deepEqual(sideBonds(battle(s),0),sideBonds(battle(copy),0));
+ advanceCampaignStep(s);advanceCampaignStep(copy);
+ assert.deepEqual(battle(s),battle(copy));
+});
+test('one paid order leaves exactly one additional order, including across saves',()=>{
+ const x=isolate(battle(['曹操','刘备'])),[u,t]=x.ours;
+ u.intent=100;Object.assign(t,{x:4,y:3});
+ assert.equal(issueCommand(x.b,'fortify',u),null);assert.equal(x.b.commandProgress,0);
+ const saved=resume(x.state).battle,source=saved.sides[0].units[0];
+ assert.equal(saved.sides[0].field.second,true);
+ assert.ok(issueCommand(saved,'fortify',source));assert.equal(saved.sides[0].field.second,true);
+ assert.equal(issueCommand(saved,'shareIntent',source),null);
+ assert.ok(saved.sides[0].units[1].intent>0);assert.equal(saved.sides[0].field.second,false);
+ assert.equal(saved.commandProgress,0);
+});
+test('cavalry can pierce a line but must respect a real spear interceptor',()=>{
+ for(const enemyType of ['halberd','spear']){
+  const x=isolate(battle(['马超','吕布','文丑'],{type:'cavalry',enemyType}));
+  tick(x.b);
+  assert.equal(x.ours[0].x,enemyType==='spear'?5:7);
+  assert.equal(x.ours[0].field.branchAt,enemyType==='spear'?undefined:7);
+  resume(x.state);
+ }
+});
+test('engaging an archer without space behind never gives it a free retreat',()=>{
+ const x=isolate(battle(['程普','皇甫嵩','严颜'],{type:'archer'}));
+ Object.assign(x.ours[0],{x:0,y:3});Object.assign(x.theirs[0],{x:1,y:3});
+ tick(x.b);assert.equal(x.ours[0].x,0);assert.equal(x.ours[0].field.counterAt,undefined);
+});
+for(const [names,type,key] of [
+ [['太史慈','魏延','郭淮'],'halberd','bondHalberd'],[['张飞','吕布'],'spear','bondDuel'],
+ [['周瑜','陆逊'],'archer','bondWind'],[['孙策','孙坚'],'spear','bondVanguard'],
+ [['荀彧','诸葛亮'],'spear','bondMinister'],[['黄忠','孙尚香','曹性'],'archer','bondArcher']
+])test(FIELD_BONDS[key].name+' records real contact or damage from a live action',()=>{
+ const x=isolate(battle(names,{type})),u=x.ours[0],t=x.theirs[0];
+ if(key==='bondArcher')t.x=11;
+ if(key==='bondMinister'){u.hp=1502;u.battleDamage=1498;u.tacticCasts[unitTactics(u)[0].id]=1;}
+ u.cooldown=t.cooldown=0;
+ tick(x.b);
+ assert.ok(x.army.field.receipts[key]);
+ if(key==='bondVanguard')assert.equal(t.x,8);
+ if(key==='bondMinister'){assert.equal(u.intent,100);assert.equal(u.tacticRestored[unitTactics(u)[0].id],1);}
+ if(key==='bondDuel')assert.equal(t.field.duel.id,u.id);
+ if(key==='bondArcher')assert.equal(x.army.field.receipts[key].targets.length,2);
+ if(key==='bondWind')assert.equal(x.army.field.fire.length,7);
+ resume(x.state);
+});
+for(const [names,type,key] of [
+ [['周泰','周瑜','黄盖'],'ship','bondFleet'],[['庞统','郭嘉','陈宫'],'archer','bondScheme'],
+ [['程普','皇甫嵩','严颜'],'archer','bondVeteran']
+])test(FIELD_BONDS[key].name+' fires during a natural encounter',()=>{
+ const x=battle(names,{type});
+ while(!x.b.result&&x.b.tick<60&&!x.army.field.receipts[key]){
+  tick(x.b);if(x.b.effects.some(e=>e.tacticGeometry))resume(x.state);
+ }
+ assert.ok(x.army.field.receipts[key]?.count);resume(x.state);
+});

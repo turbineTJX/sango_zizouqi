@@ -66,7 +66,7 @@ test('a catapult cannot fire at contact, the original halberd still attacks and 
  primeTactic(y.u,'ram');stepBattle(y.b);assert.equal(y.b.siege.gate.hp,0);assert.equal(y.b.result.reason,'城门失守');
 });
 
-test('two real ram casts can link against the gate and increase the second hit',()=>{
+test('two real ram casts retain their own power regardless of personal relationships',()=>{
  function run(score){
   const first=tacticHolder('ram','ram',[],true),second=tacticHolder('ram','ram',[first],true);
   const state=createScenario('custom-battle',97,0,null,{seed:97,terrain:'land',battleKind:'siege',gateHp:50000,ownTeam:[equipmentEntry(first,'ram'),equipmentEntry(second,'ram')],enemyTeam:[equipmentEntry('cao','spear')]}),b=state.battle;
@@ -77,7 +77,7 @@ test('two real ram casts can link against the gate and increase the second hit',
   const key=relationshipKey(a.id,c.id);b.relationshipScores[key]=score;b.relationshipTypes[key]=score===100?'sworn':'disliked';
   lockDeployment(b);stepBattle(b);return {damage:b.effects.find(e=>e.from===c.id&&e.to==='siege-gate'&&e.damage>0).damage,combos:b.comboCounts[0]};
  }
- const linked=run(100),solo=run(0);assert.equal(linked.combos,1);assert.equal(solo.combos,0);assert.ok(Math.abs(linked.damage/solo.damage-1.25)<.01);
+ const linked=run(100),solo=run(0);assert.equal(linked.combos,0);assert.deepEqual(linked,solo);assert.ok(solo.damage>0);
 });
 
 test('fresh mixed and river battles earn casts and preserve all new status data across saves',()=>{

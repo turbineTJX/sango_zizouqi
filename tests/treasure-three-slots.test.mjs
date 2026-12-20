@@ -28,12 +28,9 @@ test('equipped weapon and mount stay active after the entry shield expires',()=>
 test('two different source layers of the same entry status do not overwrite each other',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['blueSteel','shadow','westernShuMap'];const s=generateBattle(d),u=s.battle.sides[0].units[0];lockDeployment(s.battle);assert.equal(u.statuses.rapidAdvance.sources.length,2);assert.ok(unitAttributes(u,s.battle).breakdown.martialPower.modifiers.some(m=>m.label==='青釭剑'));validateSave(s);
 });
-test('weapon and book bonuses share the individual six-point budget and never create unlearned bonds',()=>{
- const u={treasureIds:['redFirmament','redHare','artOfWar']};assert.deepEqual(treasureBondBonuses(u,{bondCrusher:2,bondSong:2}),[{id:'bondCrusher',points:1},{id:'bondSong',points:1}]);assert.equal(treasureBondBonuses(u,{bondCrusher:2,bondSong:2,bondGuard:1}).length,1);assert.deepEqual(treasureBondBonuses(u,{bondGuard:1}),[]);
-});
-test('matching equipment contributes its bond once and leaves room for a different bonus',()=>{
- const u={treasureIds:['redFirmament','redHare','artOfWar'],treasureDesigns:{redHare:{kind:'bond',bondId:'bondCrusher'}}};
- assert.deepEqual(treasureBondBonuses(u,{bondCrusher:2,bondSong:2}),[{id:'bondCrusher',points:1},{id:'bondSong',points:1}]);
+test('neither equipment nor stale item settings can top up a field bond',()=>{
+ const u={treasureIds:['redFirmament','redHare','artOfWar']};
+ for(const treasureDesigns of [undefined,{redHare:{kind:'bond',bondId:'bondRider'}}])assert.deepEqual(treasureBondBonuses({...u,treasureDesigns},{bondRider:2,bondMusic:1}),[]);
 });
 test('custom battles reject two items of one category and duplicates across armies',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['skyHalberd','greenDragon'];assert.throws(()=>validateCustomBattle(d),/宝物/);d.ownTeam[0].treasureIds=['skyHalberd','redHare','brightArmor'];d.enemyTeam[0].treasureIds=['redHare'];assert.throws(()=>validateCustomBattle(d),/宝物/);

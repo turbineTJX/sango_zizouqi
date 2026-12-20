@@ -8,8 +8,8 @@ export function validateTreasureDesigns(tables,check){
  if(t)for(const [id,d] of Object.entries(t)){
   const path='treasures.'+id,fields=['name','kind','category','description',...(d.kind==='bond'?['bondId','bonus']:d.kind==='attribute'?['attribute','percent']:d.kind==='gear'?['effect']:['status','steps','fraction','cap'])];
   check(d&&Object.keys(d).every(k=>fields.includes(k))&&typeof d.name==='string'&&d.name.length>0&&typeof d.description==='string'&&d.description.length>0&&['book','weapon','horse','armor','medicine'].includes(d.category),path,'宝物字段或类别无效');
-  if(d.kind==='bond')check(BOND_IDS.includes(d.bondId)&&bonds[d.bondId]?.grade==='basic'&&d.bonus===1,path,'宝物只可为低级羁绊增加1点');
-  else if(d.kind==='attribute')check(d.category==='weapon'&&validWeaponBonus(d.attribute,d.percent),path,'武器须持续提高一项有效属性1%至15%');
+  check(d.kind!=='bond'&&!Object.hasOwn(d,'bondId')&&!Object.hasOwn(d,'bonus'),path,'宝物不能提供羁绊点数');
+  if(d.kind==='attribute')check(d.category==='weapon'&&validWeaponBonus(d.attribute,d.percent),path,'武器须持续提高一项有效属性1%至15%');
   else if(d.kind==='gear')check(d.category!=='weapon'&&Object.hasOwn(GEAR_EFFECTS,d.effect),path,'装备效果无效');
   else{
    check(d.category!=='weapon'&&d.kind==='entry'&&Object.hasOwn(ENTRY_EFFECTS,d.status)&&STATUS_DEFINITIONS[d.status]?.tone==='buff'&&Number.isInteger(d.steps)&&d.steps>0&&d.steps<=8,path,'入场增益或持续时间未接入');

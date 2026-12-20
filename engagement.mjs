@@ -1,3 +1,4 @@
+import {rank,canFight,turned,opponent} from './field-rules.mjs';
 import {combatFamily,combatType} from './troop-equipment.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {traitIgnoresZoc} from './trait-mechanics.mjs';
@@ -5,12 +6,12 @@ import {hexDistance,hexNeighbors,insideHexGrid} from './hex-grid.mjs';
 import {hidden,statusOn,detected} from './battle-status-rules.mjs';
 import {bondSwiftEffect} from './bond-state.mjs';
 
-export const isTargetable = (b,u) => !statusOn(b,u,'stasis')&&!hidden(b,u)&&(!u.isDecoy||!detected(b,u));
+export const isTargetable = (b,u,viewer=null) => (!viewer||canFight(b,viewer,u))&& !statusOn(b,u,'stasis')&&!hidden(b,u,viewer)&&(!u.isDecoy||!detected(b,u));
 export function knownOccupiedCells(b,mover,observerSide=mover.side){
   const cells=new Set();
   for(const side of b.sides)for(const unit of side.units){
     if(unit===mover||unit.status!=='active'||unit.hp<=0)continue;
-    if(unit.side!==observerSide&&unit.statuses?.stealth&&hidden(b,unit))continue;
+    if(unit.side!==observerSide&&hidden(b,unit,mover))continue;
     cells.add(unit.x+','+unit.y);
   }
   return cells;
@@ -23,10 +24,11 @@ export function holdsLine(b,u) {
     &&!u.isDecoy&&!['stealth','stun','confuse','disrupted'].some(k=>statusOn(b,u,k));
 }
 export function interceptorsAt(b,u,cell=u,charging=false) {
+  if(u.field?.escape>=4&&u.withdrawing||turned(b,u))return [];
   const rangedAttack=!charging&&!isMelee(u)&&!statusOn(b,u,'stealth');
   if(rangedAttack&&combatFamily(u)!=='cavalry')return [];
-  const ignoresOrdinary=rangedAttack||traitIgnoresZoc(b,u)||statusOn(b,u,'rapidAdvance')||bondSwiftEffect(b,u)||statusOn(b,u,'phase')&&!statusOn(b,u,'stealth');
-  return (b.sides[1-u.side]?.units||[]).filter(e=>holdsLine(b,e)&&hexDistance(cell,e)===1&&(!ignoresOrdinary||strongInterceptor(e,u)));
+  const ignoresOrdinary=combatFamily(u)==='cavalry'&&rank(b,u.side,'bondRider')>=5||rangedAttack||traitIgnoresZoc(b,u)||statusOn(b,u,'rapidAdvance')||bondSwiftEffect(b,u)||statusOn(b,u,'phase')&&!statusOn(b,u,'stealth');
+  return (b.sides[1-u.side]?.units||[]).filter(e=>!turned(b,e)&&(!opponent(b,u)||opponent(b,u)===e)&&holdsLine(b,e)&&hexDistance(cell,e)===1&&(!ignoresOrdinary||strongInterceptor(e,u)));
 }
 export const strongInterceptor=(guard,mover)=>combatFamily(guard)==='spear'&&combatFamily(mover)==='cavalry';
 export function canStrikeFrom(b,u,target,cell=u,charging=false) {

@@ -10,6 +10,10 @@ import {sideBonds} from '../bonds.mjs';
 import {unitTactics,setStatus,shieldAmount} from '../tactics.mjs';
 import {tacticUseLimit} from '../tactic-tempo.mjs';
 
+import {BOND_IDS} from '../data/design/bond-assignments.mjs';
+// Isolated fixtures for the song and escort effect library.
+BOND_IDS.splice(0,BOND_IDS.length,'bondSong','bondEscort');
+for(const o of Object.values(O))A[o.id]=['周瑜','大乔','小乔','甄氏'].includes(o.name)?{bondSong:2}:o.name==='郭淮'?{bondEscort:2}:{};
 const id=name=>Object.values(O).find(o=>o.name===name).id;
 function scene(names,side=0){
  const team=names.map(([name,type,troops=1000])=>({id:id(name),type,troops,level:10,retreatAt:null}));

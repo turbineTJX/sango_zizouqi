@@ -1,3 +1,4 @@
+import {contributes} from './field-rules.mjs';
 import {treasureBondBonuses} from './treasure-battle.mjs';
 import {bondReference,bondGradeLabel} from './bond-reference.mjs';
 import {armyFrontlineCapacity} from './army-trait-rules.mjs';
@@ -16,7 +17,7 @@ export function personalBondsMarkup(u,b=null,{compact=false}={}){
  return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${Object.values(levels).reduce((n,v)=>n+v,0)} 点</small> <button class="text-button" data-action="bond-overview">一览</button></h4>`}${Object.keys(bondCaps(u)).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${treasureBondBonuses(u,levels).some(b=>b.id===id)?'＋宝物1':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
 }
 export function bondSummary(units,b=null,side=0){
- const eligible=b?(b.sides[side]?.units||[]).filter(bondOnField):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);
+ const eligible=b?(b.sides[side]?.units||[]).filter(u=>contributes(b,u)):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);
  const sums=b?sideBondDetails(b,side):sideBondDetails({sides:[{units:eligible.map(u=>({...u,status:'active',hp:u.hp??u.troops}))}]},0);
  if(b?.sides[side]?.bondReserve?.tier&&!sums.bondReserve)sums.bondReserve={points:0};
  if(b?.sides[side]?.bondPeach?.members.length&&!sums.bondPeach)sums.bondPeach={points:0};
@@ -27,20 +28,21 @@ export function openingBondUnits(units,army={}){
 }
 export function bondDetail(d){
  const data=bondReference(d.id);
+ if(d.grade==='field'&&d.holders<2)data.title=d.name+' · 还需一名持有者';
  data.groups[0].rows=data.groups[0].rows.map(row=>row[0]===`${d.thresholds[d.tier-1]} 点`?[row[0]+' · 当前','',row[2]]:row);
  return data;
 }
 export function bondsMarkup(units,{battle=null,side=0,title=battle?'在场羁绊':'首发羁绊',army={}}={}){
  const opening=battle?units:openingBondUnits(units,army),rows=bondSummary(opening,battle,side);
  return `<section class="bond-panel" aria-label="${esc(title)}"><h4>${esc(title)}</h4><div class="bond-list">${rows.map(d=>{
-  const progress=`${d.points}/${d.next??d.thresholds.at(-1)}`;
+  const progress=d.holders<2&&d.grade==='field'?'单将'+d.points:`${d.points}/${d.next??d.thresholds.at(-1)}`;
   const effectiveTier=d.tier;
   const lit=effectiveTier>0,display={...d,tier:lit?effectiveTier:0};
-  return `<button class="bond-row bond-chip bond-grade-${d.grade} ${lit?'bond-lit':''}" style="--bond-color:${BOND_VISUALS[d.id].color}" data-bond="${d.id}" data-bond-tier="${d.tier}" data-bond-name="${esc(d.name)}" data-bond-hover-key="${esc(title+':'+side+':'+d.id)}" data-bond-contributors="${esc(JSON.stringify(bondContributors(opening,battle,side,d.id)))}" data-action="ability-reference" data-kind="bond" data-id="${d.id}" data-details="${esc(JSON.stringify(bondDetail(display)))}" aria-label="${esc(d.name)}，${progress}点${d.next?'，下一档'+d.next+'点':'，最高档'}，悬停查看贡献部队，点击查看详情">${bondIcon(d.id)}<span class="bond-heading"><span>${esc(d.name)}</span><small class="bond-progress">${progress}${d.treasurePoints?'<span>宝物+'+d.treasurePoints+'</span>':''}${d.grade==='basic'?'<span>'+d.holders+'人</span>':''}</small></span><span class="bond-points" aria-hidden="true">${progress}</span><span class="bond-tier" aria-hidden="true">${[1,2,3].map(n=>`<i${n<=(lit?effectiveTier:0)?' class="lit"':''}></i>`).join('')}</span></button>`;
+  return `<button class="bond-row bond-chip bond-grade-${d.grade} ${lit?'bond-lit':''}" style="--bond-color:${BOND_VISUALS[d.id].color}" data-bond="${d.id}" data-bond-tier="${d.tier}" data-bond-name="${esc(d.name)}" data-bond-hover-key="${esc(title+':'+side+':'+d.id)}" data-bond-contributors="${esc(JSON.stringify(bondContributors(opening,battle,side,d.id)))}" data-action="ability-reference" data-kind="bond" data-id="${d.id}" data-details="${esc(JSON.stringify(bondDetail(display)))}" aria-label="${esc(d.name)}，${progress}点${d.next?'，下一档'+d.next+'点':'，最高档'}，悬停查看贡献部队，点击查看详情">${bondIcon(d.id)}<span class="bond-heading"><span>${esc(d.name)}</span><small class="bond-progress">${progress}${d.treasurePoints?'<span>宝物+'+d.treasurePoints+'</span>':''}${d.grade==='field'?'<span>'+d.holders+'人</span>':''}</small></span><span class="bond-points" aria-hidden="true">${progress}</span><span class="bond-tier" aria-hidden="true">${d.thresholds.map((_,i)=>i+1).map(n=>`<i${n<=(lit?effectiveTier:0)?' class="lit"':''}></i>`).join('')}</span></button>`;
  }).join('')||'<span class="muted">暂无羁绊</span>'}</div></section>`;
 }
 export function bondContributors(units,b,side,id){
- const eligible=b?(b.sides[side]?.units||[]).filter(bondOnField):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);
+ const eligible=b?(b.sides[side]?.units||[]).filter(u=>contributes(b,u)):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);
  return eligible.filter(u=>(bondLevels(u)[id]||0)>0).map(u=>b&&side===1&&hidden(b,u)?{id:null,name:'未侦察部队',points:bondLevels(u)[id]}:{id:u.id,name:u.name,points:bondLevels(u)[id]});
 }
 export const battleBondsMarkup=(b,side=null)=>(side===null?[0,1]:[side]).map(side=>bondsMarkup([],{battle:b,side,title:side?'敌军羁绊':'我军羁绊'})).join('');

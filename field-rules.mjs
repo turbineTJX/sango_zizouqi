@@ -1,0 +1,106 @@
+import {FIELD_BONDS} from './data/design/field-bonds.mjs';
+import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
+import {hexDistance} from './hex-grid.mjs';
+import {terrainAt} from './battlefield.mjs';
+import {combatFamily} from './troop-equipment.mjs';
+import {appendBattleLog} from './battle-log.mjs';
+
+export const pointsOf=u=>u.bondGrowth?.levels??BOND_ASSIGNMENTS[u.id]??{};
+export const alive=u=>u?.status==='active'&&u.hp>0&&!u.isDecoy;
+export const turned=(b,u)=>u.field?.turnedUntil>b.tick;
+export const allegiance=(b,u)=>turned(b,u)?1-u.side:u.side;
+export const contributes=(b,u)=>alive(u)&&!u.withdrawing&&!b.sides?.[u.side]?.retreat&&
+ !(u.statuses?.stasis?.until>b.tick)&&!turned(b,u);
+export const fieldUnits=(b,side)=>b.sides[side].units.filter(u=>contributes(b,u));
+export const inOrder=(a,c)=>(a.field?.order??0)-(c.field?.order??0)||a.id.localeCompare(c.id);
+export const heavyFirst=(a,c)=>c.initial-a.initial||inOrder(a,c);
+export const weakestFirst=(a,c)=>a.hp-c.hp||inOrder(a,c);
+export const ready=(b,u)=>contributes(b,u)&&!['stun','confuse'].some(k=>u.statuses?.[k]?.until>b.tick);
+export const inCover=(b,u)=>['hill','forest'].includes(terrainAt(b,u.x,u.y));
+export function rank(b,side,key){
+ if(!b?.sides?.[side]||!b.deploymentLocked)return 0;
+ let points=0,count=0;
+ const units=b.sides[side].units;
+ for(let i=0;i<units.length;i++){
+  const u=units[i],n=pointsOf(u)[key];
+  if(!n||!contributes(b,u))continue;
+  if(count&&units.some((v,j)=>j<i&&v.id===u.id&&contributes(b,v)))continue;
+  count++;points+=n;
+  if(points>=6)break;
+ }
+ return count<2?0:Math.min(points,FIELD_BONDS[key].actions.length+1);
+}
+export const baseBonus=(b,side,key)=>Math.min(2,Math.max(0,rank(b,side,key)-1));
+export const fieldSide=(b,side)=>b.sides[side].field??={order:0,full:{},receipts:{}};
+export function receipt(b,side,id,actor,targets,text,amount=0){
+ const state=fieldSide(b,side),name=FIELD_BONDS[id].name;
+ const rec=state.receipts[id]??={count:0,amount:0,first:b.tick};
+ rec.count++;rec.amount+=amount;rec.last=b.tick;
+ rec.actor=actor?.id??null;rec.targets=targets.map(t=>t.id);rec.text=text;
+ if(actor&&b.effects){
+  const t=targets[0]||actor;
+  b.effects.push({from:actor.id,to:t.id,fromX:actor.x,fromY:actor.y,x:t.x,y:t.y,side:actor.side,
+   troop:actor.formType||actor.type,damage:0,skill:false,phase:'impact',visual:'banner',name:actor.name,label:name,text:name+' · '+text,ongoing:true});
+ }
+ if((rec.count===1||id==='bondCharm')&&side===0)appendBattleLog(b,name+'　'+(actor?.name||'')+' '+text,'event',side);
+}
+export function opponent(b,u){
+ const du=u.field?.duel;
+ if(!du||du.until<=b.tick||!alive(u)||u.withdrawing||turned(b,u))return null;
+ return b.sides[1-u.side].units.find(t=>t.id===du.id&&alive(t)&&!t.withdrawing&&!turned(b,t)&&t.field?.duel?.id===u.id)||null;
+}
+export function canFight(b,u,t){
+ if(!t||allegiance(b,u)===allegiance(b,t))return false;
+ const d=opponent(b,u);
+ return (!d||d===t)&&(!opponent(b,t)||opponent(b,t)===u);
+}
+export function concealed(b,t,viewer){
+ if(!alive(t)||!b.deploymentLocked||!contributes(b,t))return false;
+ if(t.field?.ambush&&rank(b,t.side,'bondAmbush')===4)return true;
+ const n=rank(b,t.side,'bondTerrain');
+ if(n<4||!inCover(b,t))return false;
+ const enemies=b.sides[1-t.side].units.filter(e=>alive(e)&&!turned(b,e));
+ if(enemies.some(e=>hexDistance(e,t)<=1))return false;
+ return n===5||(viewer?hexDistance(viewer,t)>3:!enemies.some(e=>hexDistance(e,t)<=3));
+}
+export function healLimit(b,u,n){
+ if(u.field?.poisonUntil>b.tick)return 0;
+ return Math.max(0,Math.floor(n*(1-.2*baseBonus(b,1-u.side,'bondPoison'))));
+}
+export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false}={}){
+ const own=allegiance(b,u),other=t.side,f=combatFamily(u),g=combatFamily(t);
+ const add=(id,k)=>1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
+ let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
+ if(dot)return m*add('bondWind',.25);
+ if(pointsOf(t).bondDefiant)m*=reduce('bondDefiant',.08);
+ if(hexDistance(u,t)===1&&pointsOf(t).bondDuel)m*=reduce('bondDuel',.12);
+ if(skill)return m*reduce('bondTiger',.06)*(strategy?add('bondStrategist',.08):1)*(area?add('bondScheme',.08):1);
+ m*=reduce('bondCharm',.06);
+ if(pointsOf(u).bondMight)m*=add('bondMight',.1);
+ if(!extra&&!u.field?.basic)m*=add('bondAmbush',.25);
+ if(g==='spear')m*=reduce('bondSpear',.1);
+ if(hexDistance(u,t)>1)m*=reduce('bondVeteran',.1);
+ const branch={ship:'bondFleet',archer:'bondArcher',halberd:'bondHalberd'}[f];
+ return branch?m*add(branch,.1):m;
+}
+export function fieldGuard(b,t){
+ const n=rank(b,t.side,'bondTiger');
+ if(n<4||!contributes(b,t))return null;
+ const [guard,...allies]=fieldUnits(b,t.side).sort(heavyFirst);
+ return allies.sort((a,c)=>a.initial-c.initial||inOrder(a,c)).slice(0,n>=5?2:1).includes(t)?guard:null;
+}
+export function controlBlocked(b,t){
+ return t.field?.standUntil>b.tick||rank(b,t.side,'bondTiger')===6&&b.sides[t.side].field?.shield>0;
+}
+export function statusRule(b,u,key,duration,source,control,reflect){
+ if(!b.deploymentLocked)return duration;
+ if(control&&controlBlocked(b,u))return 0;
+ const n=rank(b,u.side,'bondMirror');
+ if(n===4&&!source.reflected){
+  const attacker=b.sides[1-u.side].units.find(v=>v.id===source.sourceId&&alive(v));
+  if(attacker)reflect(attacker,key,duration,{...source,sourceId:u.id,sourceName:u.name,sourceSkillName:'明镜',reflected:true});
+  receipt(b,u.side,'bondMirror',u,attacker?[attacker]:[],attacker?'反制'+attacker.name:'免疫');
+  return 0;
+ }
+ return control&&n?Math.max(1,Math.round(duration*(n===2?.8:.6))):duration;
+}

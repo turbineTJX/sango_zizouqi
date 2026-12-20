@@ -40,7 +40,7 @@ export function grantReserveEntries(b,pending,side){const army=b.sides[side],d=D
 export function validReserveState(b,side){
  const s=side.bondReserve;if(!b.deploymentLocked)return s===undefined;
  if(!s||Object.keys(s).length!==3||!Number.isInteger(s.tier)||s.tier<0||s.tier>3||!Array.isArray(s.starters)||new Set(s.starters).size!==s.starters.length||s.starters.some(id=>!side.units.some(u=>u.id===id))||!Array.isArray(s.awarded)||s.awarded.length>(D.bondReserve.slots[s.tier-1]||0)||new Set(s.awarded.map(a=>a.id)).size!==s.awarded.length)return false;
- const starters=side.units.filter(u=>!u.isDecoy&&u.bondEntry?.tick===0);
+ const starters=side.units.filter(u=>!u.isDecoy&&u.bondEntry?.tick===0&&u.id!==side.field?.relief&&!side.stratagemEvents?.some(e=>e.key==='reinforce'&&e.units.includes(u.id)));
  if(starters.length!==s.starters.length||starters.some(u=>!s.starters.includes(u.id)))return false;
  const points=starters.reduce((n,u)=>n+(u.bondGrowth?.levels?.bondReserve||0),0);
  if(D.bondReserve.thresholds.filter(n=>points>=n).length!==s.tier)return false;

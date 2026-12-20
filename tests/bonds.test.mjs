@@ -23,13 +23,13 @@ test('a level can grant no point before an officer reaches the personal cap',()=
  assert.ok(empty>0);assert.deepEqual(bondLevels(u),BOND_ASSIGNMENTS[id]);
  u.bondGrowth.levels.invalid=1;assert.equal(validBondGrowth(u),false);
 });
-test('random progression survives save, bulk upgrades and changes of troop',()=>{
+test('fixed points survives save, bulk upgrades and changes of troop',()=>{
  const a=makeOfficer('cao',3000,0,1,14),b=structuredClone(a);
  gainMerit(a,400);const copy=JSON.parse(JSON.stringify(a));a.type='cavalry';
  gainMerit(a,2000);gainMerit(copy,2000);gainMerit(b,2400);
  assert.deepEqual(a.bondGrowth,copy.bondGrowth);assert.deepEqual(a.bondGrowth,b.bondGrowth);
  const outcomes=new Set(Array.from({length:25},(_,seed)=>JSON.stringify(makeOfficer('cao',3000,0,5,seed).bondGrowth.levels)));
- assert.ok(outcomes.size>1);
+ assert.equal(outcomes.size,1);
 });
 test('only live field units sum levels; reserve arrival and retreat immediately update tiers',()=>{
  const unit=(id,n,status='active')=>({id,side:0,type:'cavalry',status,hp:1000,level:10,bondGrowth:{levels:{bondArmor:n}}});

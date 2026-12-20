@@ -19,8 +19,9 @@ test('overview and details track every design and variable threshold count',()=>
  assert.equal(JSON.stringify(BOND_DESIGNS),before);assert.equal(bondReference('missing'),null);
 });
 
-test('Song detail and recipient wording use its actual range, tactic priorities and six-holder threshold',()=>{
- const d=BOND_DESIGNS.bondSong,detail=JSON.stringify(bondReference('bondSong'));
- assert.deepEqual(d.thresholds,[2,6,12]);assert.match(detail,/2格/);assert.match(detail,/尚有次数/);assert.match(detail,/门槛/);assert.match(detail,/非避战/);
- assert.match(bondRecipients(d),/无需持有战歌/);
+test('fixed points show the basic effect and only the current special rule',()=>{
+ const d=BOND_DESIGNS.bondSpear;
+ assert.deepEqual(d.thresholds,[2,3,4,5,6]);assert.match(bondTierText(d,4),/20%.*齐刺/);
+ assert.match(bondTierText(d,2),/第三级/);assert.doesNotMatch(bondTierText(d,2),/齐刺/);
+ assert.equal(bondReference('bondSong'),null);
 });

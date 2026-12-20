@@ -1,3 +1,5 @@
+import {expandCells} from './field-tactics.mjs';
+import {canFight} from './field-rules.mjs';
 import {hexDistance,insideHexGrid} from './hex-grid.mjs';
 import {tacticShapeCells} from './tactic-positioning.mjs';
 import {isTargetable} from './engagement.mjs';
@@ -10,9 +12,9 @@ export function createTacticAim(b,u,s,target,range){
  const point={x:target.x,y:target.y},origin={x:u.x,y:u.y};
  return {skillId:s.id,targetId:target.id,origin,point,range,cells:tacticShapeCells(b,origin,s,target,range),startedAt:b.tick,resolveAt:b.tick+s.geometry.delay};
 }
-export function tacticAimTargets(b,u,aim,s){
+export function tacticAimTargets(b,u,aim,s,{impact=false}={}){
  const keys=new Set(aim.cells.map(p=>`${p.x},${p.y}`));
- let targets=b.sides[1-u.side].units.concat(decoyTargets(b,1-u.side)).filter(t=>t.status==='active'&&t.hp>0&&isTargetable(b,t)&&keys.has(`${t.x},${t.y}`));
+ let targets=b.sides[1-u.side].units.concat(decoyTargets(b,1-u.side)).filter(t=>t.status==='active'&&t.hp>0&&(impact?canFight(b,u,t):isTargetable(b,t,u))&&!statusOn(b,t,'stasis')&&keys.has(`${t.x},${t.y}`));
  // A shot aimed at a gate can splash nearby troops, never another structure.
  if(s.id==='bombard'){
   const target=battleBuildings(b).find(t=>t.id===aim.targetId&&t.side!==u.side&&t.hp>0&&t.x===aim.point.x&&t.y===aim.point.y);
@@ -23,7 +25,7 @@ export function tacticAimTargets(b,u,aim,s){
    &&(!statusOn(b,t,'link')||statusValue(t,'link','fraction')<STATUS_DEFINITIONS.link.fraction));
   if(targets.length<2)return [];
  }
- return targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,s.geometry.maxTargets);
+ return targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,u.field?.pending?.expand?undefined:s.geometry.maxTargets);
 }
 export function validTacticAim(b,u,aim,book){
  if(aim===undefined||aim===null)return true;
@@ -38,5 +40,9 @@ export function validTacticAim(b,u,aim,book){
  // geometry may be a blocked prefix/subset, never a new or extended area.
  const canonical=tacticShapeCells({...b,buildings:[],siege:undefined},aim.origin,s,aim.point,aim.range);
  const expected=s.geometry.kind==='line'?canonical.slice(0,aim.cells.length):canonical.filter(p=>aim.cells.some(c=>c.x===p.x&&c.y===p.y));
+ if(u.field?.pending?.expand){
+  const extended=expandCells(tacticShapeCells(b,aim.origin,s,aim.point,aim.range));
+  return JSON.stringify(aim.cells)===JSON.stringify(extended);
+ }
  return JSON.stringify(aim.cells)===JSON.stringify(expected);
 }

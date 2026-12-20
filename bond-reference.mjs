@@ -5,8 +5,8 @@ import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 export const bondHolders=id=>Object.entries(BOND_ASSIGNMENTS).filter(([,a])=>a[id]).map(([person,a])=>({id:person,name:OFFICER_DESIGNS[person].name,cap:a[id]}));
 export const BOND_STAT_NAMES={attack:'攻击',defense:'防御',move:'移速',attackSpeed:'攻速',siege:'攻城威力',martialPower:'武技威力',strategyPower:'谋略威力',discipline:'军纪'};
-export const bondGradeLabel=d=>d.grade==='advanced'?'高级羁绊':'低级羁绊';
-export const bondRecipients=d=>d.onceDebuff?'首次满足条件时的所有在场敌军；之后补入者不受影响':d.special==='reserveEntry'?'锁定名额内后续首次补入的己方预备队，无需持有蓄锐':d.special==='escort'?'护卫持有者相邻的其他友军':d.special==='songAttack'?d.range+'格内其他在场且非避战友军，无需持有战歌':'本方实际在场且已获得该羁绊的部队';
+export const bondGradeLabel=d=>d.group?d.group+'羁绊':d.grade==='advanced'?'高级羁绊':'低级羁绊';
+export const bondRecipients=d=>d.group?d.actions[0]:d.onceDebuff?'首次满足条件时的所有在场敌军；之后补入者不受影响':d.special==='reserveEntry'?'锁定名额内后续首次补入的己方预备队，无需持有蓄锐':d.special==='escort'?'护卫持有者相邻的其他友军':d.special==='songAttack'?d.range+'格内其他在场且非避战友军，无需持有战歌':'本方实际在场且已获得该羁绊的部队';
 const pct=n=>roundResult(n*100);
 function bondEffectText(d,i){
  const top=i===d.thresholds.length-1;
@@ -43,14 +43,16 @@ function bondEffectText(d,i){
  default:throw new Error('Unknown bond handler: '+d.special);
  }
 }
-export const bondTierText=(d,i)=>bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
+export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.actions[i]+(i===0?'。至少两名持有者在场。':'。'):bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
 export function bondReference(id){
  const d=BOND_DESIGNS[id];if(!d||!BOND_IDS.includes(id))return null;
  return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows:d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)])}]};
 }
 export function bondOverview(){
- return {overview:true,title:'羁绊一览',groups:[{name:'在场羁绊',rows:BOND_IDS.map(id=>{
+ return {overview:true,title:'羁绊一览',groups:[...new Set(BOND_IDS.map(id=>BOND_DESIGNS[id].group))].map(name=>({name,rows:BOND_IDS.filter(id=>BOND_DESIGNS[id].group===name).map(id=>{
   const d=BOND_DESIGNS[id];
-  return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)).join('\n')];
- })}]};
+  const holders=bondHolders(id).sort((a,c)=>c.cap-a.cap);
+  const list=[3,2,1].map(n=>[n,holders.filter(h=>h.cap===n).map(h=>h.name)]).filter(([,people])=>people.length).map(([n,people])=>n+' 点　'+people.join('、')).join('\n');
+  return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)).join('\n')+(list?'\n\n持有武将\n'+list:'')];
+ })}))};
 }

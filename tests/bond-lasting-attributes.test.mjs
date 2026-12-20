@@ -61,7 +61,7 @@ test('Sun Jian can deploy two ordinary officers from the same opening city for f
 });
 
 test('new common rosters remain bounded and opening debuffs have a long, finite deterministic window',()=>{
- assert.ok(validateDesignTables().some(e=>e.includes('每人至多一种在场羁绊')),'the effect fixture must be rejected as a playable roster');
+ assert.ok(validateDesignTables().some(e=>e.includes('只能分配正式在场羁绊')),'the effect fixture must be rejected as a playable roster');
  for(const key of ['bondMartial','bondDisciplineBreak','bondEnfeeble']){
   const holders=Object.values(A).filter(a=>a[key]);assert.equal(holders.length,20);assert.ok(holders.every(a=>Object.keys(a).length<=2&&Object.values(a).reduce((n,v)=>n+v,0)<=6));
   for(const side of [0,1])for(const [i,count] of [1,3,6].entries())assert.equal(sideBonds(scene(key,{side,count}).b,side)[key].tier,i+1);

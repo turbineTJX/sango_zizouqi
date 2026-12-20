@@ -1,3 +1,4 @@
+import {concealed} from './field-rules.mjs';
 import {STATUS_LIBRARY,STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES} from './data/design/battle-statuses.mjs';
 import {hexDistance,hexNeighbors} from './hex-grid.mjs';
 import {canOccupy} from './battlefield.mjs';
@@ -14,8 +15,9 @@ export function statusNotice(b,u,text){
 export function detected(b,u,side=1-u.side){
  return (b.sides[side]?.units||[]).some(v=>v.status==='active'&&v.hp>0&&!v.withdrawing&&!b.sides[side]?.retreat&&statusOn(b,v,'insight')&&!['stun','confuse','stasis','stealth'].some(k=>statusOn(b,v,k))&&hexDistance(u,v)<=statusValue(v,'insight','range'));
 }
-export const hidden=(b,u)=>statusOn(b,u,'stealth')&&!detected(b,u);
+export const hidden=(b,u,viewer=null)=>concealed(b,u,viewer)||statusOn(b,u,'stealth')&&!detected(b,u);
 export function breakStealth(b,u,reason){
+ if(u.field?.ambush)delete u.field.ambush;
  if(!statusOn(b,u,'stealth'))return false;
  delete u.statuses.stealth;statusNotice(b,u,'伏兵显形 · '+reason);return true;
 }
@@ -23,6 +25,7 @@ export function remedyKeys(kind){return REMEDIES[kind]||[];}
 export const needsRemedy=(b,u,kind)=>remedyKeys(kind).some(k=>statusOn(b,u,k));
 export function remedy(b,u,kind){
  if(kind==='breakFormation'&&statusOn(b,u,'magicImmune'))return [];
+ if(kind==='rally'&&u.field?.disarmUntil)delete u.field.disarmUntil;
  const keys=remedyKeys(kind).filter(k=>statusOn(b,u,k));
  for(const k of keys)delete u.statuses[k];
  if(keys.length)statusNotice(b,u,({calm:'镇静',rally:'整军',aid:'救护',quench:'扑火',breakFormation:'破阵'})[kind]+' · 解除'+keys.map(k=>STATUS_DEFINITIONS[k].name).join('、'));

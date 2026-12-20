@@ -22,7 +22,7 @@ test('treasure editor rejects malformed catalogues and unsupported powers withou
  await editor.importFile({size:1,async text(){return '{bad';}});assert.equal(editor.draft.treasures.skyHalberd.name,'本机画戟');
 });
 test('treasure editor saves, switches effects, imports atomically and supports undo and reset',async()=>{
- let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';e.change('kind','bond');e.change('effect','bondEscort');assert.equal(e.draft.treasures.skyHalberd.bondId,'bondEscort');assert.equal(e.draft.treasures.skyHalberd.status,undefined);
+ let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';assert.throws(()=>changeTreasureEffect(e.draft.treasures.skyHalberd,'bond','bondSpear'));
  e.change('kind','attribute');e.change('effect','attackSpeed');e.change('percent',9);assert.equal(e.draft.treasures.skyHalberd.bondId,undefined);await e.save();assert.deepEqual(stored,e.pack);assert.equal(e.saved,true);
  await e.action('reset',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);await e.action('undo',{},null);assert.equal(e.saved,true);await e.action('redo',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);
  await e.importFile({size:100,async text(){return JSON.stringify(custom());}});assert.equal(e.draft.treasures.skyHalberd.name,'试制画戟');assert.notDeepEqual(e.draft,e.pack);
@@ -80,16 +80,16 @@ test('不同宝物的两窗修改可合并与撤销，同一件的冲突保留�
  await assert.rejects(b.save(),/其他窗口更改/);assert.equal(b.draft.treasures.redFirmament.name,'乙窗保留');assert.equal(stored.treasures.redFirmament.name,'甲窗再改');
 });
 
-test('old editor defaults follow their new bond while unrelated edits and the original file survive',()=>{
+test('old bond items retain their name and migrate while unrelated edits and the original file survive',()=>{
  const p=custom();
- Object.assign(p.treasures.artOfWar,{bondId:'bondScholar',name:'私藏兵法',description:'智略增加1点'});
+ p.treasures.artOfWar={kind:'bond',category:'book',bonus:1,bondId:'bondScholar',name:'私藏兵法',description:'智略增加1点'};
  const loaded=validateTreasurePack(p);
  assert.deepEqual(loaded.treasures.skyHalberd,p.treasures.skyHalberd);
  assert.equal(loaded.treasures.artOfWar.name,'私藏兵法');
- assert.equal(loaded.treasures.artOfWar.bondId,'bondSong');
+ assert.equal(loaded.treasures.artOfWar.kind,'entry');
  assert.equal(loaded.treasures.artOfWar.description,TREASURE_DESIGNS.artOfWar.description);
  assert.equal(p.treasures.artOfWar.bondId,'bondScholar');
- p.treasures.artOfWar.bondId='bondFire';
+ p.treasures.artOfWar.bonus=2;
  assert.throws(()=>validateTreasurePack(p));
 });
 

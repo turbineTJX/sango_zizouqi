@@ -42,7 +42,7 @@ test('all roles produce ordinary, usable officers, with balanced cities and voic
    assert.deepEqual(bondLevels(u),t.bonds);
    assert.deepEqual(officerTraits(u),t.traits);
    assert.equal(TRAIT_DESIGNS[t.traits[0]].tier,'普通');
-   assert.equal(BOND_DESIGNS[Object.keys(t.bonds)[0]].grade,'basic');
+   assert.deepEqual(t.bonds,{});
    assert.ok(u.tactics.length);
    assert.deepEqual(officerEdit(OFFICER_BY_ID[row.id]),row);
   }

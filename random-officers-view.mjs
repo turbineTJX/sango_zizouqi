@@ -17,8 +17,7 @@ function picture(o){
 }
 function roleLine(o){
  const role=templates[o.randomProfile.template];
- const bond=Object.keys(role.bonds)[0];
- return `${role.name} · ${BOND_DESIGNS[bond].name} ${role.bonds[bond]} 点上限 · ${TRAIT_DESIGNS[role.traits[0]].name}`;
+ return `${role.name} · ${TRAIT_DESIGNS[role.traits[0]].name}`;
 }
 const voice=o=>(o.sex?'女声':'男声')+' · '+PERSONALITY_NAMES[o.personality];
 function mediaActions(o){

@@ -81,7 +81,7 @@ const draft=()=>({terrain:'land',seed:161701,limit:360,ownTeam:[unit('dun'),unit
  enemyTeam:[unit('yan'),unit('wen','cavalry'),unit('shao','archer')],
  reinforcements:[{side:0,tick:3,name:'后援',team:[unit('jin'),unit('jia','archer')]}]});
 const step=b=>stepBattle(b,{aiSides:[],pauseForReinforcements:true});
-test('real support grows into a second escort tier while the reserve cannot contribute',()=>{
+test('fixed points ignore level changes and exclude the reserve',()=>{
  const ids=['person-337','person-77','person-668','person-246','person-610','person-424','jin'];
  const input={...draft(),reinforcements:[]};
  input.ownTeam=ids.map((id,i)=>({...unit(id),level:10,first:i<6}));
@@ -90,11 +90,11 @@ test('real support grows into a second escort tier while the reserve cannot cont
  assert.equal(troops.at(-1).status,'reserve');
  assert.equal(lockDeployment(b),null);
  const details=sideBondDetails(b,0);
- assert.deepEqual(details.bondEscort,{points:7,tier:2,holders:3,treasurePoints:0});
- assert.deepEqual(details.bondSong,{points:2,tier:1,holders:1,treasurePoints:0});
+ assert.deepEqual(details.bondMusic,{points:1,tier:0,holders:1,treasurePoints:0});
+ assert.equal(details.bondTiger?.points||0,troops.slice(0,6).reduce((a,u)=>a+(u.bondGrowth.levels.bondTiger||0),0));
  validateSave(state);
  const copy=structuredClone(troops[3]),actions=unitTactics(copy);
- copy.level=1;advanceBonds(copy);assert.deepEqual(copy.bondGrowth.levels,{bondSong:1});
+ copy.level=1;advanceBonds(copy);assert.deepEqual(copy.bondGrowth.levels,troops[3].bondGrowth.levels);
  copy.level=10;advanceBonds(copy);assert.ok(validBondGrowth(copy));
  assert.deepEqual(copy.bondGrowth,troops[3].bondGrowth);
  assert.deepEqual(unitTactics(copy),actions);

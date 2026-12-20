@@ -13,8 +13,8 @@ const unit=(id,levels,extra={})=>({id,side:0,status:'active',hp:3000,maxHp:3000,
 const battle=(units)=>({id:'bond-fx',tick:0,deploymentLocked:false,effects:[],sides:[{units},{units:[]}]});
 const update=(fx,b,options={},clock=0,events=[])=>fx.update(b,events,[],clock,{paused:false,speed:1,...options});
 test('all bond glyphs are distinct and share SVG/canvas artwork',()=>{
- assert.deepEqual(Object.keys(BOND_VISUALS).sort(),Object.keys(BOND_DESIGNS).sort());
- assert.equal(new Set(Object.values(BOND_VISUALS).map(g=>g.path)).size,Object.keys(BOND_DESIGNS).length);
+ assert.deepEqual(Object.keys(BOND_DESIGNS).filter(id=>BOND_VISUALS[id]).sort(),Object.keys(BOND_DESIGNS).sort());
+ assert.equal(new Set(Object.keys(BOND_DESIGNS).map(id=>BOND_VISUALS[id].path)).size,Object.keys(BOND_DESIGNS).length);
  const calls=[],c=new Proxy({},{get:(_,name)=>(...args)=>{calls.push(name);for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n));},set:()=>true});
  for(const [id,g]of Object.entries(BOND_VISUALS)){assert.ok(bondIcon(id).includes(g.path));drawBondGlyph(c,id,100,100,24);}
  assert.ok(calls.includes('bezierCurveTo'));assert.ok(calls.includes('stroke'));

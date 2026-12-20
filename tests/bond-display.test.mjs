@@ -1,3 +1,4 @@
+import './helpers/library-bonds.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bondSummary,bondsMarkup,personalBondsMarkup,battleBondsMarkup,openingBondUnits,bondDetail,bondContributors} from '../bond-display.mjs';

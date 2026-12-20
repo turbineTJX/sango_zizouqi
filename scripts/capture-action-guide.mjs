@@ -885,12 +885,12 @@ const groups={
   await page.locator('[data-sort-key="cavalry"]').click();await page.locator('[data-sort-key="cavalry"]').click();
   await shot('personnel-aptitudes','四系兵种适性，按真实等级比较与排序');
   await page.locator('[data-action="officer-directory-tab"][data-tab="bonds"]').click();
-  await shot('personnel-bonds','羁绊独立分栏，显示当前等级并可查看效果');
+  await shot('personnel-bonds','羁绊独立分栏，显示固定点数并可查看效果');
   await page.locator('[data-action="officer-directory-tab"][data-tab="tactics"]').click();
-  await shot('personnel-tactics','战法独立分栏，查看当前兵种战法与专属战法');
+  await shot('personnel-tactics','战法独立分栏，查看当前兵种已学战法和进阶');
   await page.locator('[data-action="officer-directory-tab"][data-tab="stratagems"]').click();
-  await page.locator('#faction-directory-query').fill('郭嘉');
-  await page.locator('.personnel-table').getByText('奇兵突入',{exact:true}).waitFor();
+  await page.locator('#faction-directory-query').fill('曹操');
+  await page.locator('.personnel-table').getByText('金城汤池').first().waitFor();
   await shot('personnel-stratagems','军略独立分栏，查看各武将持有的军略');
   await page.locator('#faction-directory-query').fill('');
   await page.locator('[data-action="officer-directory-tab"][data-tab="abilities"]').click();
@@ -940,8 +940,8 @@ const groups={
   await shot('ability-overview','战法一览先看陆战六招');
   await page.locator('.modal-footer [data-action="close"]').click();
   await page.locator('[data-action="info-reference"][data-kind="bond"]').click();
-  await page.locator('.ability-overview tr').filter({hasText:'护卫'}).locator('summary').click();
-  await shot('ability-overview-bonds','点开护卫，查看触发条件与各档盾量');
+  await page.locator('.ability-overview tr').filter({hasText:'虎卫'}).locator('summary').click();
+  await shot('ability-overview-bonds','点开虎卫，查看分担与共用盾的生效条件');
  },
  async tacticPowers(){
   const draft=defaultCustomBattle();

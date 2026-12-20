@@ -36,6 +36,36 @@ const glyphs={
  bondChain:['#a9c9d9','control','M11 8 L15 4 Q19 0 22 4 Q25 7 20 12 L16 16 M13 16 L9 20 Q5 24 2 20 Q-1 17 4 12 L8 8 M7 17 L17 7'],
 };
 const commands=path=>path.match(/[MLQCZ]|-?\d+(?:\.\d+)?/g).reduce((rows,v)=>{if(/[MLQCZ]/.test(v))rows.push([v]);else rows.at(-1).push(Number(v));return rows;},[]);
+glyphs.bondMusic=glyphs.bondSong;
+glyphs.bondMercy=glyphs.bondPeach;
+glyphs.bondEngineer=glyphs.bondReserve;
+glyphs.bondTiger=glyphs.bondEscort;
+glyphs.bondMirror=glyphs.bondWisdom;
+glyphs.bondEscape=glyphs.bondHaste;
+glyphs.bondRider=glyphs.bondSwift;
+glyphs.bondFleet=glyphs.bondSpread;
+glyphs.bondArcher=glyphs.bondVolley;
+glyphs.bondSpear=glyphs.bondAntiHorse;
+glyphs.bondHalberd=glyphs.bondMartial;
+glyphs.bondSiege=glyphs.bondSiegebreak;
+glyphs.bondCharm=glyphs.bondBeauty;
+glyphs.bondStrategist=glyphs.bondScholar;
+glyphs.bondScheme=glyphs.bondDoubt;
+glyphs.bondPoison=glyphs.bondSuppress;
+glyphs.bondDebate=glyphs.bondLure;
+glyphs.bondMight=glyphs.bondValor;
+glyphs.bondDuel=glyphs.bondPower;
+glyphs.bondHeroine=glyphs.bondSpirit;
+glyphs.bondDefiant=glyphs.bondLastStand;
+glyphs.bondWarlord=glyphs.bondMuster;
+glyphs.bondMinister=glyphs.bondSteady;
+glyphs.bondVanguard=glyphs.bondRaid;
+glyphs.bondRelief=glyphs.bondSkirmish;
+glyphs.bondVeteran=glyphs.bondFinisher;
+glyphs.bondTerrain=glyphs.bondBulwark;
+glyphs.bondAmbush=glyphs.bondChain;
+glyphs.bondWind=glyphs.bondFire;
+glyphs.bondFortress=glyphs.bondArmor;
 export const BOND_VISUALS=Object.freeze(Object.fromEntries(Object.entries(glyphs).map(([id,[color,motif,path]])=>[id,Object.freeze({color,motif,path,commands:commands(path)})])));
 export function bondIcon(id){const g=BOND_VISUALS[id];return g?`<svg class="bond-icon" data-bond-icon="${id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${g.path}"/></svg>`:'';}
 export function drawBondGlyph(c,id,x,y,size){const g=BOND_VISUALS[id];if(!g)return;c.save();c.translate(x-size/2,y-size/2);c.scale(size/24,size/24);c.lineWidth=1.7;c.lineCap='round';c.lineJoin='round';c.beginPath();for(const [op,...n]of g.commands)c[({M:'moveTo',L:'lineTo',Q:'quadraticCurveTo',C:'bezierCurveTo',Z:'closePath'})[op]](...n);c.stroke();c.restore();}

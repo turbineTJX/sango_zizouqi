@@ -16,6 +16,6 @@ export const TARGETING = Object.freeze({distance:9,health:7,civilianBuilding:32,
 export const FORMATION = Object.freeze({maxMove:1,hasteMove:.25,localRange:3,nearEnemy:3,flankDetour:4,retargetMargin:2});
 // Casualties from hunger/desertion never enter the medical pool.
 export const WOUNDED_SHARE=.5;
-export const woundedTotal=u=>Math.floor(((u.battleDamage??u.initial-u.hp)-(u.battleDeserted||0))*WOUNDED_SHARE);
+export const woundedTotal=u=>Math.floor(Math.max(0,(u.battleDamage??u.initial-u.hp)-(u.battleDeserted||0)-(u.field?.poisonLoss||0))*WOUNDED_SHARE)+(u.field?.poisonLoss||0);
 export const battleWounded=u=>Math.max(0,woundedTotal(u)-(u.healed||0));
-export const RULES_VERSION = 165;
+export const RULES_VERSION = 166;

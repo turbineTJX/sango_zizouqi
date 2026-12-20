@@ -4,61 +4,57 @@ import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {troopFamily} from './troop-training.mjs';
 import {TREASURE_RULES} from './data/design/treasures.mjs';
-import {treasureBondBonuses} from './treasure-battle.mjs';
 
 // Growth and on-field eligibility never apply effects or trigger a new entry.
 export const bondCaps=u=>BOND_ASSIGNMENTS[u.id]||REGIONAL_BY_ID[u.id]?.bonds||officerTemplate(u.id)?.bonds||{};
-const hash=s=>{let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
-function random(g){g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;return g.seed/4294967296;}
-export function advanceBonds(u,seed=0){
- if(!u.bondGrowth){
-  const regularCaps=Object.entries(bondCaps(u));
-  const levels=Object.fromEntries(regularCaps.map(([id])=>[id,1]));
-  const g={level:1,seed:hash(`${seed}:${u.id}`),levels,history:[{...levels}]};
-  while(g.level<10){
-   g.level++;
-  // Each missing point has equal probability of arriving at any remaining level.
-  const probability=1/(11-g.level);
-  for(const [id,cap] of regularCaps){
-   const missing=cap-(g.levels[id]||0);
-   for(let i=0;i<missing;i++)if(random(g)<probability)g.levels[id]=(g.levels[id]||0)+1;
-  }
-   g.history.push({...g.levels});
-  }
-  g.level=1;g.levels={};u.bondGrowth=g;
- }
- const g=u.bondGrowth,level=Math.max(1,Math.min(10,u.level??1)),levels=g.history[level-1],gained=[];
- for(const [id,n]of Object.entries(levels))for(let i=g.levels[id]||0;i<n;i++)gained.push(id);
- g.level=level;g.levels={...levels};
- return gained;
+import {contributes,rank} from './field-rules.mjs';
+// Keep the existing save envelope. Every level has the same fixed assignment.
+export function advanceBonds(u){
+ const levels=bondCaps(u),level=Math.max(1,Math.min(10,u.level??1));
+ if(!u.bondGrowth)u.bondGrowth={seed:0,history:Array.from({length:10},()=>({...levels}))};
+ u.bondGrowth.level=level;u.bondGrowth.levels={...levels};
+ return [];
 }
-export function bondLevels(u){
- if(u.bondGrowth)return u.bondGrowth.levels;
- const copy={id:u.id,level:u.level??1};advanceBonds(copy);return copy.bondGrowth.levels;
-}
+export const bondLevels=u=>u.bondGrowth?.levels??bondCaps(u);
 export function validBondGrowth(u){
  const g=u.bondGrowth,caps=bondCaps(u);
- const valid=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.entries(x).every(([id,n])=>Number.isInteger(n)&&n>0&&n<=(caps[id]||0));
- return !!g&&g.level===(u.level??1)&&Number.isInteger(g.seed)&&g.seed>=0&&g.seed<=0xffffffff&&valid(g.levels)&&Array.isArray(g.history)&&g.history.length===10&&g.history.every((x,i)=>valid(x)&&(i===0?Object.keys(caps).every(id=>x[id]===1):Object.entries(g.history[i-1]).every(([id,n])=>(x[id]||0)>=n)))&&Object.entries(caps).every(([id,n])=>g.history[9][id]===n)&&JSON.stringify(g.levels)===JSON.stringify(g.history[g.level-1]);
+ const valid=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===Object.keys(caps).length&&Object.entries(caps).every(([id,n])=>x[id]===n);
+ return !!g&&g.level===(u.level??1)&&g.seed===0&&valid(g.levels)&&Array.isArray(g.history)&&g.history.length===10&&g.history.every(valid);
 }
 export const bondOnField=u=>u.status==='active'&&u.hp>0&&!u.isDecoy;
 export function sideBondDetails(b,side){
- const sums={},holders={},bonuses={};
- for(const u of b?.sides?.[side]?.units||[])if(bondOnField(u)){
-  const levels=bondLevels(u);for(const [id,n] of Object.entries(levels)){sums[id]=(sums[id]||0)+n;holders[id]=(holders[id]||0)+1;}
-  for(const bonus of treasureBondBonuses(u,levels))bonuses[bonus.id]=1;
+ const sums={},holders={},seen=new Set();
+ for(const u of b?.sides?.[side]?.units||[])if(contributes(b,u)&&!seen.has(u.id)){
+  seen.add(u.id);
+  for(const [id,n] of Object.entries(bondLevels(u))){sums[id]=(sums[id]||0)+n;holders[id]=(holders[id]||0)+1;}
  }
- return Object.fromEntries(Object.entries(sums).map(([id,n])=>{const extra=bonuses[id]||0,points=n+extra,d=BOND_DESIGNS[id],tier=d.thresholds.filter((threshold,i)=>points>=threshold&&(d.grade==='advanced'||holders[id]>=TREASURE_RULES.minimumHolders[i])).length;return [id,{points,tier,holders:holders[id],treasurePoints:extra}];}));
+ return Object.fromEntries(Object.entries(sums).map(([id,points])=>{
+  const d=BOND_DESIGNS[id],tier=d.thresholds.filter((n,i)=>points>=n&&holders[id]>=(d.special==='field'?2:d.grade==='advanced'?1:TREASURE_RULES.minimumHolders[i])).length;
+  return [id,{points,tier,holders:holders[id],treasurePoints:0}];
+ }));
 }
 export const sideBonds=(b,side)=>Object.fromEntries(Object.entries(sideBondDetails(b,side)).map(([id,{points,tier}])=>[id,{points,tier}]));
 export function activeBonds(b,u){
  if(!b||!bondOnField(u))return [];
+ const ids=Object.keys(bondLevels(u));
+ if(b.deploymentLocked&&ids.every(id=>BOND_DESIGNS[id]?.special==='field')){
+  if(!contributes(b,u))return [];
+  return ids.flatMap(id=>{
+   const points=rank(b,u.side,id);
+   return points?[{id,...BOND_DESIGNS[id],points,tier:points-1}]:[];
+  });
+ }
  return Object.entries(sideBonds(b,u.side)).filter(([id,s])=>s.tier>0&&(BOND_DESIGNS[id].family?troopFamily(u.type)===BOND_DESIGNS[id].family:(bondLevels(u)[id]||0)>0)).map(([id,s])=>({id,...BOND_DESIGNS[id],...s}));
+}
+export function libraryBonds(b,u){
+ const levels=bondLevels(u);
+ for(const id in levels)if(BOND_DESIGNS[id]?.special!=='field')return activeBonds(b,u);
+ return [];
 }
 export const topBond=(b,u,id)=>activeBonds(b,u).some(x=>x.id===id&&x.tier===x.thresholds.length);
 
 export const bondSource=(b,source)=>b?.sides?.flatMap(s=>s.units||[]).find(u=>u.id===(typeof source==='string'?source:source?.sourceId||source?.id))||null;
-export const bondValorRule=(b,u)=>activeBonds(b,u).find(d=>d.special==='valorIntent')||null;
+export const bondValorRule=(b,u)=>libraryBonds(b,u).find(d=>d.special==='valorIntent')||null;
 export function bondBlocksEffect(b,u,source,{beneficial=false}={}){
  if(beneficial)return false;
  const actor=bondSource(b,source),d=actor&&actor!==u&&!actor.isDecoy&&u.intent-actor.intent>=BOND_DESIGNS.bondValor.immunityGap?bondValorRule(b,u):null;
@@ -73,7 +69,7 @@ export function bondSwiftEffect(b,u){
  const s=advance?.sources?.find(v=>v.bondSwiftTier)||advance;
  if(!s?.bondSwiftTier||!b?.sides?.[u.side])return null;
  if(!b||!s||s.until<=b.tick||!bondOperational(b,u))return null;
- const d=activeBonds(b,u).find(d=>d.special==='swiftBurst');
+ const d=libraryBonds(b,u).find(d=>d.special==='swiftBurst');
  return d?{moveBonus:d.values[Math.min(d.tier,s.bondSwiftTier)-1],until:s.until}:null;
 }
 export function validSwiftStatus(b,u,s){

@@ -60,7 +60,7 @@ function play(other,wingX=null){
   assert.equal(lockDeployment(b),null);
   assert.equal(qiao.deploymentBehavior.intentId,zhou.id);
   assert.ok(qiao.tactics.includes('rally'));assert.ok(zhou.tactics.includes('wildfire'));
-  assert.ok(b.sides.flatMap(s=>s.units).every(u=>u.intent===(u.bondEntry?.intent||0)));
+  assert.ok(b.sides[0].units.every(u=>u.intent===3));
   let support,fire,hit,charge,chargeHit,chargeMiss,finisher,copy;
   while(!b.result){
    stepBattle(b);
@@ -82,18 +82,17 @@ function play(other,wingX=null){
   return {support,fire,hit,charge,chargeHit,chargeMiss,finisher};
 }
 
-test('小乔振军后周瑜燎原，吕布贴敌横冲后沿空路冲阵',()=>{
+test('音律入场后小乔振军接周瑜燎原，吕布先冲阵后横冲',()=>{
  const line=play('dun');
  assert.ok(line.support<line.fire);
- assert.ok(line.fire<line.hit&&line.finisher<line.charge&&line.charge<line.chargeMiss);
+ assert.ok(line.fire<line.hit&&line.charge<line.chargeHit&&line.chargeHit<line.finisher);
 });
 test('荀攸同队时只挪吕布，保留未发动与冲阵落空两种结果',()=>{
  const original=play('yu'),forward=play('yu',3),wing=play('yu',2);
- assert.ok(original.fire<original.support&&wing.fire<wing.support);
- assert.ok(forward.support<forward.fire);
- assert.equal(original.charge,undefined);
- assert.ok(forward.finisher<forward.charge&&forward.charge<forward.chargeHit);
- assert.ok(forward.finisher<wing.finisher);
- assert.ok(wing.charge<wing.chargeMiss&&wing.charge<forward.charge);
- assert.equal(wing.chargeHit,undefined);
+ assert.equal(original.support,undefined);
+ assert.ok(original.charge<original.chargeMiss&&original.fire<original.hit);
+ assert.ok(forward.fire<forward.support&&wing.support<wing.fire);
+ assert.equal(forward.charge,undefined);
+ assert.ok(forward.finisher<wing.finisher&&wing.finisher<wing.charge);
+ assert.ok(wing.charge<wing.chargeMiss);assert.equal(wing.chargeHit,undefined);
 });

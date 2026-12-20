@@ -42,6 +42,9 @@ const sources={
   "bondReserve":[["person-291","person-482","person-662"],["person-186"],[]],
   "bondBeauty":[["person-267","person-301","person-388"],["person-425"],[]]
 };
+import {BOND_DESIGNS} from '../../data/design/bonds.mjs';
+// Keep the historical mechanism probes isolated from the shipping field catalogue.
+for(const [key,d] of Object.entries(BOND_DESIGNS))if(d.special==='field')delete BOND_DESIGNS[key];
 BOND_IDS.splice(0,BOND_IDS.length,...Object.keys(sources));
 for(const id of Object.keys(BOND_ASSIGNMENTS))BOND_ASSIGNMENTS[id]={};
 for(const [key,columns] of Object.entries(sources))columns.forEach((ids,i)=>{

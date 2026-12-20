@@ -61,7 +61,9 @@ test('imported commanders, passive effects, fixed tactics and bonds survive batt
   const s=generateBattle({seed:50,terrain:'land',ownTeam:entries.slice(0,7),enemyTeam:entries.slice(7),
    ownTeamRoles:{leader:slot(184),advisor:slot(142)}});
   assert.equal(frontlineCapacity(s.battle,0),7);
-  assert.ok(unitTactics(s.battle.sides[0].units.find(u=>u.id===slot(142))).some(t=>t.id==='unique-person-290'));
+  const advisor=s.battle.sides[0].units.find(u=>u.id===slot(142));
+  assert.deepEqual(bondCaps(advisor),bondCaps({id:'person-290'}));
+  assert.ok(unitTactics(advisor).length>0&&unitTactics(advisor).every(t=>!t.special));
   assert.equal(lockDeployment(s.battle),null);
   for(let i=0;i<10;i++)stepBattle(s.battle);
   validateSave(JSON.parse(JSON.stringify(s)));

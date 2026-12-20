@@ -1,3 +1,4 @@
+import {rank,baseBonus,canFight,turned,opponent} from './field-rules.mjs';
 import {MOVES,UPGRADES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
 import {areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
 import {combatType,combatFamily,isWeaponTactic} from './troop-equipment.mjs';
@@ -59,7 +60,7 @@ export function validLoadout(unit,ids) {
 }
 const variants=new Map();
 export function personalTactic(u,id){
- const base=TACTICS_BOOK[id],move=MOVES[id],up=UPGRADES[u.id]===id;
+ const base=TACTICS_BOOK[id],move=MOVES[id],up=UPGRADES[u.id]===id||!!(u.field?.heroine&&!['ram','siegeVolley','bombard'].includes(id));
  const siege=combatFamily(u)==='siege';
  if(!move||(!up&&!siege))return base;
  const key=id+':'+up+':'+siege;
@@ -498,12 +499,13 @@ export function readyTactic(b,u,range,objective=undefined) {
   if(hasStatus(b,u,'stun')||hasStatus(b,u,'confuse')||hasStatus(b,u,'stasis'))return null;
   if(u.withdrawing||u.disengage||b.sides[u.side].retreat)return null;
   if(hasStatus(b,u,'seal') || hasStatus(b,u,'stealth') || (u.tacticRecoveryUntil||0)>b.tick)return null;
+  const thresholdPenalty=3*baseBonus(b,1-u.side,'bondDebate');
   const needs={shieldAmount,intentSupportNeed};
   let best=null;
   for(const s of unitTactics(u)) {
     if(tacticUsesLeft(u,s)<=0 || u.intent<s.intentCost || tacticReadyAt(u,s)>b.tick)continue;
-    const early=u.intent<s.threshold&&u.intent>=(s.holdLine?.threshold??s.intentCost)?openingTacticTarget(b,u,s,range):null;
-    if(u.intent<s.threshold&&!early)continue;
+    const early=u.intent<s.threshold+thresholdPenalty&&u.intent>=(s.holdLine?.threshold??s.intentCost)+thresholdPenalty?openingTacticTarget(b,u,s,range):null;
+    if(u.intent<s.threshold+thresholdPenalty&&!early)continue;
     const approach=formationSupportApproach(b,u,s);
     if(approach){
       best=betterTactic(best,{skill:s,target:approach.target,approach:true,range:s.range,...tacticRating(b,u,s,approach.target,needs)});
@@ -511,7 +513,7 @@ export function readyTactic(b,u,range,objective=undefined) {
     }
     const target=early||tacticTarget(b,u,s,range,objective);
     if(hasStatus(b,u,'phase')){const rear=flankingTarget(b,u,living(b,1-u.side).filter(e=>isTargetable(b,e)));if(rear&&(!target||target.side===u.side||!isRear(target)))continue;}
-    if(!target)continue;
+    if(!target||turned(b,target)||opponent(b,u)&&target!==opponent(b,u)||target.side!==u.side&&!isTargetable(b,target,u))continue;
     const value=s.geometry&&MOVES[s.id]?areaRating(b,u,s,target,tacticAimRange(b,u,s,range)):tacticRating(b,u,s,target,needs);
     if(value)best=betterTactic(best,{skill:s,target,...value});
   }

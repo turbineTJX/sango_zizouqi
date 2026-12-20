@@ -1,4 +1,5 @@
-// This reads the proposal only. The runtime never imports the proposed roster.
+import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
+import {BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {spearMoves,disarmMoves,currentEffects,branchTeams} from './bond-proposal-rules.mjs';
@@ -55,6 +56,8 @@ const scenarios=NATIONAL_SCENARIOS.map(({id,name,year})=>{
       ['free','serving'].includes(o.state)?'待登场':'缺席']));
   return {name,year,opening,factions:[...new Set(serving.values())].map(f=>NATIONAL_FACTIONS[f].name)};
 });
+const live=Object.entries(FIELD_BONDS);
+assert.deepEqual(groups.map(g=>[g.name,g.category,g.actions]),live.map(([,d])=>[d.name,d.group,d.actions]));
 const portraits=JSON.parse(read('../art/playtest/manifest.json')).public.portraits;
 const people={};
 for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,3],[twos,2],[ones,1]])for(const name of names.split('、')){
@@ -76,6 +79,10 @@ for(const [key,,threes,twos,ones] of lists)for(const [names,points] of [[threes,
   p.points[key]=points;
   const values=Object.values(p.points);
   assert(values.length<=4&&values.filter(v=>v>=2).length<=2&&values.filter(v=>v===3).length<=1,name+' 兼长数量或点数不符');
+}
+for(const [key,points] of Object.entries(BOND_ASSIGNMENTS)){
+ const name=OFFICER_CATALOG.find(p=>p.id===key).name;
+ assert.deepEqual(people[name]?.points||{},Object.fromEntries(Object.entries(points).map(([id,n])=>[FIELD_BONDS[id].name,n])),name+' 试搭与战斗点数不一致');
 }
 assert.equal(new Set(Object.values(people).map(p=>p.id)).size,Object.keys(people).length);
 for(const [name,points] of Object.entries({貂蝉:{倾国:2},大乔:{倾国:1,音律:1},小乔:{倾国:1,音律:1},甄氏:{倾国:1},蔡琰:{音律:2}}))
@@ -300,7 +307,7 @@ const roster=Object.values(people),pairs=roster.filter(p=>Object.keys(p.points).
 const counts=[1,2,3,4].map(count=>roster.filter(p=>Object.keys(p.points).length===count).length);
 const leads=roster.filter(p=>Object.values(p.points).includes(3)).length;
 const sum=k=>stats.reduce((t,s)=>t+s[k],0);
-assert(doc.includes(`${roster.length} 名候选中，${pairs} 人各带两项，${counts[2]} 人各带三项，${counts[3]} 人各带四项，${leads} 人各持一项 3 点`),'人选统计需要核对');
+assert(doc.includes(`${roster.length} 名持有者中，${pairs} 人各带两项，${counts[2]} 人各带三项，${counts[3]} 人各带四项，${leads} 人各持一项 3 点`),'人选统计需要核对');
 assert(doc.includes(`${sum('factions')} 个势力开局中，${sum('basic')} 个能凑出基础档，${sum('full')} 个`),'开局统计需要核对');
 // Cost estimates use a six-person field, not all officers owned by a faction.
 // The shortest teams are unordered and include over-cap teams. Keep the
@@ -366,7 +373,7 @@ assert.deepEqual(rows('### 各项收集门槛'),checks,'请重新核对最少席
 const data={groups,people,branchTeams,forms:options,scenarios:scenarios.map(({name,year,factions})=>({name,year,factions}))};
 const html=read('bond-scenes.template.html')
   .replace('/*BOND_SCENES*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
-  .replace('/*MEASURE*/',()=>[fieldOfficer,beneficiaries,measure,disarmMoves,currentEffects].map(f=>f.toString()).join('\n'));
+  .replace('/*MEASURE*/',()=>[fieldOfficer,beneficiaries,measure,disarmMoves,currentEffects].map(f=>f.toString().replaceAll('\r','')).join('\n'));
 const output='../docs/战场羁绊图谱.html';
 if(process.argv.includes('--check'))assert(read(output)===html,'羁绊图谱需重新生成');
 else writeFileSync(file(output),html);
