@@ -9272,7 +9272,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a": {
+    "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9738,7 +9738,7 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-      "strategic-ai.mjs": "e74196cce9fcaf3a8c41b40fb9ac810ab5a5800adac5598fd7e7bc73a9f6f472",
+      "strategic-ai.mjs": "af5e5dd6a92488d8986aaa34ae9b495c0da33b89fb36b826cc583e3837c7bfc4",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
@@ -9953,20 +9953,20 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a",
+      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "31d1ae7a106f60d6e439f3e7e166277cfe03c6fa795a7e9fda369459ea8aa62e",
-      "reviewedAt": "2026-12-20T04:27:52.185Z",
-      "note": "规则168复拍人物、典籍、国库授予收回、三栏装备、宝物效果与编辑器。核对原主余件孙子略解使曹操谋主由2变3、个人7变8，古代珍宝、原主及羁绊查询、横屏编辑与S档核心条件。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T04:33:02.508Z",
+      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a",
+      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c6c25731d36558caf074d151ebdc6d81223e068cdc9ec62cb05cbc51931518a2",
-      "reviewedAt": "2026-12-20T04:27:52.185Z",
-      "note": "规则168复拍人物、典籍、国库授予收回、三栏装备、宝物效果与编辑器。核对原主余件孙子略解使曹操谋主由2变3、个人7变8，古代珍宝、原主及羁绊查询、横屏编辑与S档核心条件。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T04:33:02.508Z",
+      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "screenshots": "unchanged"
     },
     "action-6": {
       "revision": "2e98379a7c7c8cbd7b94a4314c3e032032fe477a75bfa9c6cc7d6a847fda74d5",
@@ -10393,36 +10393,36 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a",
+      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "8cb2c39fd9cb37c54da035e58d3a869b515f6fec56b41e618a61ef25b8f83180",
-      "reviewedAt": "2026-12-20T04:27:52.185Z",
-      "note": "规则168复拍人物、典籍、国库授予收回、三栏装备、宝物效果与编辑器。核对原主余件孙子略解使曹操谋主由2变3、个人7变8，古代珍宝、原主及羁绊查询、横屏编辑与S档核心条件。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T04:33:02.508Z",
+      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a",
+      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "ca9500f3ebd0243688f2c123298569adaaffb3f7ab85acaedb7a4b746805cd7d",
-      "reviewedAt": "2026-12-20T04:27:52.185Z",
-      "note": "规则168复拍人物、典籍、国库授予收回、三栏装备、宝物效果与编辑器。核对原主余件孙子略解使曹操谋主由2变3、个人7变8，古代珍宝、原主及羁绊查询、横屏编辑与S档核心条件。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T04:33:02.508Z",
+      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a",
+      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "55861616605e2c03b28b72240d6e4848d9556b7f447ee0069067de08fc5606b0",
-      "reviewedAt": "2026-12-20T04:27:52.185Z",
-      "note": "规则168复拍人物、典籍、国库授予收回、三栏装备、宝物效果与编辑器。核对原主余件孙子略解使曹操谋主由2变3、个人7变8，古代珍宝、原主及羁绊查询、横屏编辑与S档核心条件。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T04:33:02.508Z",
+      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a",
+      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "0bd02a6e448392a52d69bcd50a9ee6ccafee8acc7b4f9d1bc2aba7501c8faec3",
-      "reviewedAt": "2026-12-20T04:27:52.185Z",
-      "note": "规则168复拍人物、典籍、国库授予收回、三栏装备、宝物效果与编辑器。核对原主余件孙子略解使曹操谋主由2变3、个人7变8，古代珍宝、原主及羁绊查询、横屏编辑与S档核心条件。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T04:33:02.508Z",
+      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "screenshots": "unchanged"
     },
     "action-63": {
       "revision": "b2facafa7c6dfe243e888d59df14a67ce148328816cb32d345f5a0da8bf8a9c1",
@@ -10721,12 +10721,12 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "9a5a1bb100391618875f417b7d1c8aab1ec722ca1d2debd1f4db42df5eeb1a5a",
+      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "8dbf93c3465f5f3913a21de0147b50b51fe74b7d418cabd2f5cb68767f99bc55",
-      "reviewedAt": "2026-12-20T04:27:52.185Z",
-      "note": "规则168复拍人物、典籍、国库授予收回、三栏装备、宝物效果与编辑器。核对原主余件孙子略解使曹操谋主由2变3、个人7变8，古代珍宝、原主及羁绊查询、横屏编辑与S档核心条件。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T04:33:02.508Z",
+      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "screenshots": "unchanged"
     },
     "action-108": {
       "revision": "04e50f2e129e535b376ee14156a41c27de166f34347b7b3d3ba23769071f59d0",
