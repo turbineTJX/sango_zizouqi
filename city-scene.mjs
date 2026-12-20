@@ -2,7 +2,7 @@ import {listDetail} from './ui-detail-table.mjs';
 import {siteBuildingDurability,DURABLE_BUILDINGS} from './building-durability.mjs';
 import {workArtScene} from './officer-art-scenes.mjs';
 import {BUILDINGS,ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
-import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
+import {grainCapacity} from './city-resources.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
 import {cityVisionRadius} from './city-technology.mjs';
 import {TOWN_ART,TOWN_TERRAINS,TOWN_FOUNDATIONS,TOWN_FRAME,townSprite} from './town-art.mjs';
@@ -35,7 +35,7 @@ export function citySceneState(s,c,{activities=officerActivities(s,{all:false})}
  const effects=sources.flatMap(source=>(source.domestic?.effects||[]).filter(e=>e.untilTurn>=turn));
  const levels=Object.fromEntries(Object.keys(BUILDINGS).map(k=>[k,sources.reduce((n,source)=>n+localBuildingLevel(source,k,c.id),0)]));
  const center=metropolitanCenter(s,c),resourceCity=c.kind==='junction'?center:c,grain=Number.isFinite(resourceCity.grain)?Math.floor(resourceCity.grain):c.kind==='junction'?null:0;
- const capacity=ECONOMY_RULES.capacity.grainBase+(c.kind==='junction'?(resourceCity.granary||0):levels.granary)*ECONOMY_RULES.capacity.grainPerGranary;
+ const capacity=grainCapacity(resourceCity);
  const gate=siteBuildingDurability(s,c.id,'walls'),maxGate=gate.maxHp;
  const districts=Object.entries(BUILDINGS).map(([key,b])=>{
   const jobs=assignments.filter(a=>a.action&&(a.action.siteId||a.cityId)===c.id&&ACTIONS[a.action.key]?.kind!=='build'&&jobSite(ACTIONS[a.action.key])===key);

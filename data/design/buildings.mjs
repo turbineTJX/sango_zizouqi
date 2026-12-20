@@ -30,9 +30,9 @@ export const BUILDING_DESIGNS = {
     "direction": "agriculture",
     "cost": 500,
     "days": 10,
-    "description": "库容+10000、每日发送能力+120",
+    "description": "三级至五级可存5.5万、8.5万、12.5万粮，每级每日发送能力+120",
     "projectName": "扩建粮仓",
-    "projectDescription": "每级增加 10,000 库容及 120 日运输量",
+    "projectDescription": "一至五级库容依次为2.5万、3.5万、5.5万、8.5万、12.5万粮。以后每级再增1万。每级每日发送能力增加120。",
     "durability": 1000
   },
   "workshop": {

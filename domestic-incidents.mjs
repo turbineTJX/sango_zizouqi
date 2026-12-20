@@ -4,7 +4,7 @@ import {ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
 import {residentOfficer,cityPersonnel} from './city-personnel.mjs';
 import {productiveBuildingLevel} from './metropolitan-areas.mjs';
 import {relationshipInfo,changeRelationshipScore,validRelationshipScores} from './relationships.mjs';
-import {syncResourceTotals} from './city-resources.mjs';
+import {grainCapacity,syncResourceTotals} from './city-resources.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {mapNode} from './map-node-data.mjs';
@@ -52,7 +52,7 @@ const stocks=c=>Object.fromEntries(Object.keys(resourceNames).map(k=>[k,c[k]]));
 function storyCapacity(s,c,e){
  const key=e.story?.resource;if(!key)return 0;
  if(e.story.amount<0)return Math.max(0,Math.floor(c[key]-(key==='manpower'?c.domestic.reserved:0)));
- const cap=key==='grain'?ECONOMY_RULES.capacity.grainBase+c.granary*ECONOMY_RULES.capacity.grainPerGranary:key==='manpower'?ECONOMY_RULES.capacity.manpowerMax:Infinity;
+ const cap=key==='grain'?grainCapacity(c):key==='manpower'?ECONOMY_RULES.capacity.manpowerMax:Infinity;
  return Math.max(0,Math.floor(cap-c[key]));
 }
 function storyResidents(s,c,sourceId,current){

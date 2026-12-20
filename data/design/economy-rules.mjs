@@ -66,6 +66,8 @@ export const ECONOMY_RULES = {
     "armyFoodDays": 30,
     "grainBase": 15000,
     "grainPerGranary": 10000,
+    // Cumulative storage above the basic rate. Outlying sites keep the last bonus.
+    "granaryBonusByLevel": [0, 0, 0, 10000, 30000, 60000],
     "openingGrainLimit": 20000,
     "grainHeadroom": 3000,
     "manpowerHeadroom": 1800,

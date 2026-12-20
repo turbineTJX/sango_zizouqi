@@ -4,7 +4,11 @@ import {OFFICER_FATE_RULES} from './data/design/officer-fate-rules.mjs';
 
 // City stores are authoritative. The HUD totals are only a projection.
 export const factionGold=(s,faction)=>s.cities.filter(c=>c.owner===faction).reduce((n,c)=>n+c.gold,0);
-export const grainCapacity=c=>ECONOMY_RULES.capacity.grainBase+c.granary*ECONOMY_RULES.capacity.grainPerGranary;
+export function grainCapacity(c){
+ const {grainBase,grainPerGranary,granaryBonusByLevel}=ECONOMY_RULES.capacity;
+ const level=c.granary??0;
+ return grainBase+level*grainPerGranary+granaryBonusByLevel[Math.min(level,granaryBonusByLevel.length-1)];
+}
 
 // Ordinary collection leaves room for actual deliveries, returning baggage,
 // wounded and deliberate work. It never takes anything out of an existing store.

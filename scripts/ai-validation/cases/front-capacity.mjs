@@ -10,7 +10,7 @@ export async function exercise({source,save}){
  const {manageStrategicEconomy,planStrategicAI}=await load('strategic-ai.mjs');
  const {makeOfficer}=await load('engine.mjs');
  const {initializeVision}=await load('strategic-vision.mjs');
- const {ECONOMY_RULES}=await load('data/design/economy-rules.mjs');
+ const {grainCapacity}=await load('city-resources.mjs');
  const checks={};
  const fixture=turn=>{const f=planningFront();f.s.turn=turn;f.s.campaign.day=(turn-1)*10+1;f.home.grain=60000;f.home.gold=30000;
   const units=['person-263','person-420','person-533'].map(id=>({...makeOfficer(id,0,0,3),homeCity:f.home.id}));
@@ -30,7 +30,7 @@ export async function exercise({source,save}){
  {
   const {s,home,target}=planningFront();s.turn=21;s.campaign.day=201;home.grain=60000;home.gold=30000;target.units.forEach(u=>u.troops=10000);
   s.roadSegments[[home.id,target.id].sort().join(':')]={distance:240};initializeVision(s);planStrategicAI(s);
-  const need=s.campaign.ai.cities[home.id].grainNeed,capacity=ECONOMY_RULES.capacity.grainBase+home.granary*ECONOMY_RULES.capacity.grainPerGranary;
+  const need=s.campaign.ai.cities[home.id].grainNeed,capacity=grainCapacity(home);
   checks.forwardDepotCoversLongMarch=need>3600;checks.stockTargetWithinCapacity=need<=capacity;checks.noStockGift=home.grain<=60000;
  }
  return checks;

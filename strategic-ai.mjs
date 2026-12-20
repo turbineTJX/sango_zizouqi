@@ -38,7 +38,7 @@ import {changeCityTroop,equipCityUnit,prepareCityUnits,disbandCityUnits,recruitL
 import {marchItinerary,chosenRoad,roadCost,roadDistance,remainingMarchDays,validMapRoute} from './strategic-movement.mjs';
 import {adjacentCityPath,isJunction,inheritRoadQueries,mapNode as town} from './road-network.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
-import {cityCaptureResources} from './city-resources.mjs';
+import {cityCaptureResources,grainCapacity} from './city-resources.mjs';
 import {DIRECTION_STATS} from './domestic-designs.mjs';
 import {CAMPAIGN_TIME} from './combat-rules.mjs';
 import {isAIControlled} from './player-faction.mjs';
@@ -271,7 +271,7 @@ function usefulOperationObservation(s,proposal){
  // have replenished an old warehouse. New appointments and unseen facilities
  // are excluded. This object never becomes intelligence or spendable stock.
  const age=Math.min(PLANNING.recovery.maximumForecastDays,Math.max(0,f.day-f.intelligence.observedDay)),income=observedBaseIncome(view,observed);
- const target={...observed,grain:Math.min(ECONOMY_RULES.capacity.grainBase+(observed.granary||0)*ECONOMY_RULES.capacity.grainPerGranary,observed.grain+Math.floor(income.grain*age/10))};
+ const target={...observed,grain:Math.min(grainCapacity(observed),observed.grain+Math.floor(income.grain*age/10))};
  // A stale report is an interval, not a promise that the old garrison can
  // only grow. Test the favourable end solely to price fresh observation.
  // Only the real scout's result can enter a subsequent attack authorization.
@@ -520,7 +520,7 @@ function refreshCityIntentFacts(s,faction){
    const days=Math.min(...neighbors(s,c.id).filter(id=>town(view,id).owner!==faction&&!diplomaticProtection(s,faction,town(view,id).owner)&&!diplomaticProtection(s,town(view,id).owner,faction)).map(id=>strategicTravelDays(s,force,[id])));
    if(Number.isFinite(days)){
     const horizon=Math.min(PLANNING.recovery.maximumForecastDays,days*2+PLANNING.opposition.minimumBattleDays+PLANNING.recovery.horizonDays);
-    const capacity=ECONOMY_RULES.capacity.grainBase+c.granary*ECONOMY_RULES.capacity.grainPerGranary;
+    const capacity=grainCapacity(c);
     required.grain=Math.max(required.grain,Math.min(capacity,Math.ceil(localFoodUse(c)*horizon+plannedGrain(s,c.id))));
     required.gold=Math.max(required.gold,strategicCityBudget(s,c).goldNeed+Math.ceil(c.units.reduce((n,u)=>n+u.troops*trainingRate(u,c),0)*.25));
    }

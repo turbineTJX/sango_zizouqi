@@ -5,6 +5,7 @@ import {makeOfficer} from '../engine.mjs';
 import {initializeTalent} from '../talent-lifecycle.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityIncomeBreakdown,cityBaseIncome,resourceValue} from '../economy.mjs';
+import {grainCapacity} from '../city-resources.mjs';
 import {officerSalary} from '../officer-salaries.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,actionCandidates,domesticManagementEstimate,beginDomesticTurn,finishDomesticDay} from '../domestic.mjs';
 import {directWorkTrial} from '../scripts/economy-balance-lib.mjs';
@@ -57,7 +58,12 @@ test('player and AI autonomous work reject wasteful management and full-warehous
   assert.equal(serializeCampaign(s),before);
   const {s:ag,c:city,u:farmer}=fixture(90,10,allAI);city.grain=60000;
   assert.equal(assignDomestic(ag,city.id,'agriculture',farmer.id,{scheduled:true,faction:city.owner}),null);
-  assert.ok(!actionCandidates(ag,assignmentFor(ag,farmer.id)).some(x=>x.key==='irrigate'));
+  const canIrrigate=()=>actionCandidates(ag,assignmentFor(ag,farmer.id)).some(x=>x.key==='irrigate');
+  assert.ok(canIrrigate(),'the expanded level-five depot still has room above 60,000');
+  city.grain=grainCapacity(city)-5000;
+  assert.ok(!canIrrigate(),'the original 5,000 free slots still cannot justify irrigation');
+  city.grain=grainCapacity(city);
+  assert.ok(!canIrrigate());
  }
 });
 

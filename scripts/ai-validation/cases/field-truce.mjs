@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {gunzipSync} from 'node:zlib';
 
-// This particular local campaign produces the same offer twice. On the first
-// occasion real relief arrives, on the second the march remains viable.
+// The same terms meet two different military situations. Only the first
+// encounter still occurs on schedule after the granary expansion.
 export async function exercise({source,save}){
  const load=file=>import(pathToFileURL(join(source,file+'.mjs')));
  const api={...await load('national-scenarios'),...await load('road-network'),...await load('officer-catalog')};
@@ -17,7 +18,7 @@ export async function exercise({source,save}){
  const input=buildLocalCampaignInput(api,'four-cities');
  if(!api.nationalScenario(input.spec.id))api.registerCampaignAuditScenario(input);
  const {newCampaign,advanceCampaignDay,beginExecution,serializeCampaign,validateCampaign}=await load('strategic-campaign');
- const s=newCampaign(643,input.spec.id,'cao',{allAI:true});
+ let s=newCampaign(643,input.spec.id,'cao',{allAI:true});
  function advanceTo(day){
   while(s.campaign.day<day&&!s.finished)advanceCampaignDay(s);
   assert.equal(s.campaign.day,day);
@@ -29,7 +30,14 @@ export async function exercise({source,save}){
  assert.ok(first&&first.clauses.some(c=>c.kind==='gold'&&c.amount===300));
  advanceTo(122);
  checks.reliefCanMakePeaceWorthwhile=signed(s,first.id)&&s.campaign.ai.plans.some(p=>p.faction==='cao'&&p.phase==='cancelled');
- advanceTo(341);
+ // Exact planning checkpoint from a06e1d0d, four-cities, seed 643, day 341.
+ // In the expanded economy the army is already in combat by this date and
+ // there is no second offer. Replay the actual pending offer under live rules.
+ const checkpoint=await readFile(join(source,'tests/fixtures/truce-four-cities-643-day341.json.gz'));
+ s=validateCampaign(JSON.parse(gunzipSync(checkpoint).toString('utf8')));
+ assert.equal(s.campaign.day,341);
+ assert.equal(s.campaign.scenarioId,input.spec.id);
+ assert.equal(s.campaign.allAI,true);
  const second=offer(s),plan=s.campaign.ai.plans.find(p=>p.faction==='cao'&&p.phase==='attack');
  assert.ok(second&&plan&&second.clauses.some(c=>c.kind==='gold'&&c.amount===300));
  assert.ok(s.armies.some(a=>a.faction==='cao'&&a.target===plan.target&&a.travel));

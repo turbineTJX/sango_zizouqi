@@ -29,7 +29,7 @@ export default {
       "id": "granary",
       "name": "粮仓",
       "parameters": {
-        "description": "库容+10000、每日发送能力+120"
+        "description": "三级至五级可存5.5万、8.5万、12.5万粮，每级每日发送能力+120"
       },
       "source": "strategic-campaign.mjs",
       "todo": "将说明拆成有单位的效果系数，逐项核对实际结算；费用和工期仍引用建筑表"

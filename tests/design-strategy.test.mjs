@@ -7,6 +7,9 @@ const cwd=fileURLToPath(new URL('..',import.meta.url));
 test('strategy tables reject duplicate/disconnected roads, invalid work handlers and conflicting building values',()=>{
  for(const [edit,needle] of [
   [d=>d.roadNetwork.trailCost=0,'小路代价'],
+  [d=>d.economy.capacity.granaryBonusByLevel[1]=5000,'累计额外库容'],
+  [d=>d.economy.capacity.granaryBonusByLevel[4]=5000,'累计额外库容'],
+  [d=>d.economy.capacity.granaryBonusByLevel[5]=60000.5,'累计额外库容'],
   [d=>d.roadNetwork.historical.corridors[0].sources=['missing'],'历史通道须有唯一编号'],
   [d=>d.roadNetwork.historical.reconnect[0].distance=0,'接路须为具名陆路'],
   [d=>d.roadNetwork.crossings[0].roads[0].at=1,'交点须引用唯一有效陆路'],
