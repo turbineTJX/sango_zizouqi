@@ -1,13 +1,51 @@
-"""One local status window for independent, registered Codex Cloud jobs."""
-import datetime, json, os, queue, subprocess, sys, threading, shutil
+"""Active Codex Cloud tasks and local delivery verification for the watcher."""
+import datetime, hashlib, json, os, queue, subprocess, sys, threading, shutil
 from pathlib import Path
 
 project=Path(__file__).resolve().parents[1]
 jobs=project/'.local'
 watch=jobs/'cloud-watch'
 def read(path):
-    try:return json.loads(path.read_text(encoding='utf-8-sig'))
+    try:
+        data=json.loads(path.read_text(encoding='utf-8-sig'))
+        return data if isinstance(data,dict) else {}
     except (OSError,ValueError):return {}
+
+def returned(directory,reg,receipt):
+    """Require local proof for this exact delivery. Never contact the cloud."""
+    thread=reg.get('thread')
+    if not thread or read(directory/'state.json').get('thread')!=thread:
+        return False
+    if receipt.get('accepted') is not True or receipt.get('thread',thread)!=thread:
+        return False
+    if reg.get('total') and receipt.get('approved',reg['total'])!=reg['total']:
+        return False
+    name=reg.get('archive')
+    size=receipt.get('bytes')
+    digest=receipt.get('sha256')
+    if not isinstance(name,str) or not name or name!=receipt.get('archive') or Path(name).name!=name:
+        return False
+    if type(size) is not int or size<=0 or not isinstance(digest,str) or len(digest)!=64:
+        return False
+    try:
+        base=project.parent
+        folder=Path(reg.get('destination',receipt.get('destination','')))
+        if folder.anchor or '..' in folder.parts:
+            return False
+        package=(base/folder/name).resolve(strict=True)
+        if not package.is_relative_to(base) or not package.is_file() or package.stat().st_size!=size:
+            return False
+        with package.open('rb') as stream:
+            return hashlib.file_digest(stream,'sha256').hexdigest()==digest.lower()
+    except (OSError,ValueError,TypeError,RuntimeError):
+        return False
+
+if sys.argv[1:2]==['--verify-delivery']:
+    directory=Path(sys.argv[2])
+    registration=read(directory/'cloud-watch.json')
+    ok=registration.get('thread')==sys.argv[3] and returned(directory,registration,read(directory/'delivered.json'))
+    print('verified' if ok else 'unverified')
+    sys.exit()
 def scan():
     runtime=read(watch/'progress-runtime.json')
     cmd=shutil.which('pwsh.exe')
@@ -33,31 +71,33 @@ def records():
         status=read(watch/(reg['thread']+'.json'))
         seen=read(d/'cloud-count.json')
         receipt=read(d/'delivered.json')
-        complete=receipt.get('accepted') is True and receipt.get('archive')==reg.get('archive')
+        if returned(d,reg,receipt):continue
         state=status.get('status','pending')
-        if complete:state='delivered'
+        if (d/'delivered.json').exists():state='verify-return'
+        elif (d/'awaiting-local-review.json').exists():state='review-delivery'
+        elif current.get('phase')=='blocked':state='blocked'
         elif (d/'watch.pause').exists():state='on-hold'
         elif any((d/file).exists() and (d/file).stat().st_size for file in ('delivery.err','portraits.err')):state='review-delivery'
         elif state=='running' and current.get('phase')=='review-final-status':state='review-delivery'
-        label={'running':'制作中','cloud-active':'云端执行中','delivered':'已验收并接入','on-hold':'已暂停',
+        label={'running':'制作中','cloud-active':'云端执行中','verify-return':'待核对回传','on-hold':'已暂停',
+           'delivered':'待核对回传','running-local-only':'等待云端进度','needs-review':'待复核',
            'pending':'等待巡检','review-delivery':'待验收','blocked':'受阻','check-stall':'检查进度',
            'check-failed':'连接待核对','cloud-progress':'云端有进展','resume-candidate':'等待续跑',
            'observe-again':'等待复查','retry-pending':'等待重连','resume-started':'正在恢复',
            'verify-remote-outcome':'需要核对云端状态'}.get(state,'待检查')
         total=reg.get('total',0)
-        n=total if complete else int(seen.get('approved',status.get('approved',current.get('checkpoint',0))))
+        n=int(seen.get('approved',status.get('approved',current.get('checkpoint',0))))
         if total:n=min(total,max(n,0))
         details=[]
-        if 'complete' in seen:details.append('已完成 '+str(seen['complete'])+' 人')
-        if complete:
-            details.append('已接入 '+str(receipt.get('modelParts',receipt.get('portraits',0)))+(' 个部件' if 'modelParts' in receipt else ' 张头像'))
-            details.append(f"{receipt['bytes']:,} 字节")
-            details.append('验收于 '+receipt.get('time','')[5:16].replace('T',' '))
-        else:
-            details.append('上次巡检 '+stamp(status.get('checked')))
-            if status.get('deliveryBound'):details.append('回传程序已就绪')
-        folder=project.parent/reg.get('destination','')
-        data.append(dict(name=reg['name'],label=label,done=complete,count=n,total=total,unit=reg.get('unit','项'),
+        people=seen.get('complete',status.get('complete'))
+        if people is not None:details.append('已完成 '+str(people)+' 人')
+        details.append('上次巡检 '+stamp(status.get('checked')))
+        channel=status.get('parts',{}).get('channel')
+        if channel=='verify-host':details.append('回传主机身份待核对')
+        elif channel=='unavailable':details.append('回传通道暂不可用')
+        elif status.get('deliveryBound'):details.append('回传程序已就绪')
+        folder=project.parent/reg.get('destination',receipt.get('destination',''))
+        data.append(dict(name=reg['name'],label=label,active=state in ('running','cloud-active'),count=n,total=total,unit=reg.get('unit','项'),
              details='   ·   '.join(details),folder=str(folder),archive=reg.get('archive',''),directory=str(d),id=reg['thread']))
     return data
 if '--fetch' in sys.argv:print(scan());sys.exit()
@@ -69,7 +109,7 @@ ctypes.windll.user32.SetProcessDPIAware()
 root=tk.Tk()
 testing='--test' in sys.argv
 if testing:root.withdraw()
-root.title('三国 · 云端任务管理')
+root.title('三国 · 云端任务管理器')
 root.configure(bg='#eef1eb')
 root.resizable(False,False)
 style=ttk.Style()
@@ -82,8 +122,8 @@ def label(box,text='',size=10,color='#233c31',bold=False):
 box=tk.Frame(root,bg='#eef1eb',padx=20,pady=15)
 box.pack(fill='both',expand=True)
 head=tk.Frame(box,bg='#eef1eb');head.pack(fill='x')
-label(head,'云端任务',16,bold=True).pack(side='left')
-line=label(box,'各项独立审核，完成一项回传一项。刷新窗口只读本地记录。',9,'#52685f')
+label(head,'云端任务管理器',16,bold=True).pack(side='left')
+line=label(box,'成品回传并验收通过后，任务自动移出列表。成品和验收记录保留。',9,'#52685f')
 line.pack(fill='x',pady=(3,10))
 content=tk.Frame(box,bg='#eef1eb');content.pack(fill='x')
 note=label(box,'',9,'#50665c');note.pack(fill='x',pady=(6,0))
@@ -94,12 +134,14 @@ def refresh():
     if rows==last:return
     last=rows
     for child in content.winfo_children():child.destroy()
+    if not rows:
+        label(content,'暂无待处理任务',12,bold=True).pack(pady=24)
     for r in rows:
         card=tk.Frame(content,bg='white',padx=14,pady=12)
         card.pack(fill='x',pady=4)
         title=tk.Frame(card,bg='white');title.pack(fill='x')
         label(title,r['name'],12,bold=True).pack(side='left')
-        label(title,r['label'],10,'#147153' if r['done'] else '#8c571c',True).pack(side='right')
+        label(title,r['label'],10,'#147153' if r['active'] else '#8c571c',True).pack(side='right')
         n,total=r['count'],r['total']
         if total:
             label(card,f"{n:,} / {total:,} {r['unit']}       {n/total:.2%}").pack(fill='x',pady=(4,3))

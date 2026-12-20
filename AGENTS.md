@@ -47,7 +47,8 @@
 - `cloud-watch.json` 写入 `name`、`thread`（原会话 UUID）及适用的 `total`、`archive`。与之对应的 `state.json` 记录 `thread`、`phase`、`pid`、`checkpoint`、`time`。提供只读的 `watch-probe.py --fetch`，限时查询并仅输出一行 JSON，含已完成量 `approved`、远端进度更新时间 `mtime`（Unix 秒），按需加 `status` 和子任务状态 `parts`。核对后将脚本 SHA-256 填入 `probeSha256`。可安全续跑的任务再登记 `continue.ps1` 的 `controllerSha256`，脚本须持有独占 `run.lock`，只续原会话，跳过已完成项。脚本变化后复核更新哈希。
 - 有独立交付程序时，将已核验的 `accept-final.ps1` 的 SHA-256 登记为 `acceptSha256` 并指定 `archive`。恢复后巡检程序会用新进程号调用 `accept-final.ps1 -ControllerId <PID>`，交付程序仍须独立核对整批通过条件。修改交付方式时同步更新登记。
 - 默认执行 `pwsh.exe -NoProfile -File scripts/check-cloud-tasks.ps1` 仅查询状态。计划任务用 `-Scheduled` 巡检所有登记项，连续两次确认原进程和连接退出、云端无进展且确属异常中断后，自动续接原会话并核对回传绑定。同一进度最多恢复一次。进度慢、状态不明、用户暂停、需要授权或额度不足时不重启。查看 `.local/cloud-watch/last-scheduled.json` 和每个会话的记录，或运行 `Get-ScheduledTaskInfo -TaskName Sango-Cloud-Watch` 查看计划任务结果。
-- 用户暂停时在对应目录写入 `watch.pause`，用户明确恢复时才移除。取消时把 `phase` 设为 `cancelled`。每项验收交付后写入 `delivered.json`（`accepted: true`，若指定了 `archive` 则同时记录实际包名）。已交付、取消和暂停的任务不再远程查询。空闲时保留统一巡检以发现新任务。
+- 用户暂停时在对应目录写入 `watch.pause`，用户明确恢复时才移除。取消时把 `phase` 设为 `cancelled`。已交付、取消和暂停的任务不再远程查询。空闲时保留统一巡检以发现新任务。
+- 素材回传后先做本地验收。通过后写入 `delivered.json`，记录 `accepted: true`、实际包名 `archive`、字节数 `bytes` 和 `sha256`。在登记或回执的 `destination` 中写相对于游戏仓库上级工作区的回传目录。云端任务管理器核实本地成品包后移除该任务。计划巡检在任务退出后把登记改名为 `cloud-watch.archived.json`，保留成品、验收记录和日志。未回传、待验收或核验失败的任务保留在列表中。回归检查用 `python -X utf8 tests/cloud-task-manager.py`。
 
 ## 耗流量素材一律在云端制作（2026-12-13 用户确认）
 

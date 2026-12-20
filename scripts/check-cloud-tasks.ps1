@@ -100,12 +100,23 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
     }
     $pause = Join-Path $dir 'watch.pause'
     $receipt = Join-Path $dir 'delivered.json'
-    if ($config.paused -or (Test-Path -LiteralPath $pause) -or $state.phase -match 'paused|cancel|stop|blocked|quota|limit|denied') {
+    if (Test-Path -LiteralPath $receipt) {
+        # Use the manager's local check. Never probe or restart a returned job.
+        $proof = & python.exe -X utf8 (Join-Path $PSScriptRoot 'cloud-progress.pyw') --verify-delivery $dir $id
+        if ($LASTEXITCODE -ne 0) {throw 'Local delivery verification failed.'}
+        if ($proof -eq 'verified') {
+            if ($Scheduled -and !(Test-TaskBusy $dir $id $processes)) {
+                # Retire only the registration. Keep the receipt, logs and package in place.
+                [IO.File]::Move((Join-Path $dir 'cloud-watch.json'),(Join-Path $dir 'cloud-watch.archived.json'))
+                Save-WatchRecord $record ($row + @{status='delivered'})
+            }
+            return
+        }
+        $row.status='verify-return'
+    } elseif (Test-Path -LiteralPath (Join-Path $dir 'awaiting-local-review.json')) {
+        $row.status='review-delivery'
+    } elseif ($config.paused -or (Test-Path -LiteralPath $pause) -or $state.phase -match 'paused|cancel|stop|blocked|quota|limit|denied') {
         $row.status='on-hold'
-    } elseif (Test-Path -LiteralPath $receipt) {
-        $delivery = Read-TaskRecord $receipt
-        $valid = $delivery.accepted -eq $true -or ($config.total -and $delivery.approved -eq $config.total -and $delivery.sha256 -match '^[0-9a-f]{64}$')
-        $row.status = if ($valid -and (!$config.archive -or $config.archive -eq $delivery.archive)) {'delivered'} else {'review-delivery'}
     } else {
         $busy = Test-TaskBusy $dir $id $processes
         $row.localActive = $busy
@@ -210,7 +221,7 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
             $row.status = if ($config.probeSha256) { 'verify-probe' } elseif ($busy) { 'running-local-only' } else { 'needs-review' }
         }
     }
-    if ($row.status -in 'on-hold','delivered' -and $prev.status -eq $row.status) { return }
+    if ($row.status -eq 'on-hold' -and $prev.status -eq $row.status) { return }
     Save-WatchRecord $record $row
     return $row
 }
@@ -223,6 +234,8 @@ try {
         if ($entry.LinkType) {continue}
         $dir = $entry.FullName
         $registration = Join-Path $dir 'cloud-watch.json'
+        # Archived jobs still have their original scripts and task text.
+        if (!(Test-Path -LiteralPath $registration) -and (Test-Path -LiteralPath (Join-Path $dir 'cloud-watch.archived.json'))) {continue}
         if (!(Test-Path -LiteralPath $registration) -and !(Test-Path -LiteralPath (Join-Path $dir 'cloud-task.txt')) -and
             !(Test-Path -LiteralPath (Join-Path $dir 'continue.ps1'))) {continue}
         try {
