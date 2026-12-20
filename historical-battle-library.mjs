@@ -3,7 +3,7 @@ import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {arrivalLabel,customArmyColumns} from './reinforcement-arrival.mjs';
 import {battleEventSummary} from './battle-events.mjs';
-import {validateCustomBattle,customBattleTotals,customParticipants,customRoles} from './custom-battle.mjs';
+import {validateCustomBattle,customBattleTotals,customParticipants,customRoles} from './custom-battle-rules.mjs';
 import {terrainAreaPath,ENVIRONMENT_WIDTH,ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
 import {hexCenter} from './hex-grid.mjs';
 import {campaignLessons} from './campaign-lessons.mjs';

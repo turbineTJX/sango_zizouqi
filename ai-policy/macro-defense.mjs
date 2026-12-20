@@ -1,26 +1,26 @@
 import {STRATEGIC_SUPPORT_RULES as SUPPORT} from '../data/design/strategic-support-rules.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
-import {factionsHostile} from '../diplomacy-relations.mjs';
-import {cityRoads,isJunction} from '../road-network.mjs';
+import {cityRoads} from '../road-network.mjs';
 import {cityForce} from '../city-units.mjs';
 import {siegeDefensePlan} from '../siege-defense.mjs';
 import {cityGoldCommitment} from '../city-budget.mjs';
-import {prepareDepartureUnits,findCampaignRoute} from '../strategic-campaign.mjs';
-import {strategicPower,strategicTravelDays,plannedCombatForce,strategicCityBudget,occupationRoster} from '../strategic-ai.mjs';
-import {armyWaitingOrder} from '../strategic-orders.mjs';
-import {gateDurability} from '../building-durability.mjs';
+import {prepareDepartureUnits} from '../campaign-muster.mjs';
+import {findCampaignRoute} from '../campaign-routes.mjs';
+import {strategicPower,strategicTravelDays} from './force-assessment.mjs';
+import {plannedCombatForce,strategicCityBudget,occupationRoster} from './faction-assessment.mjs';
+import {armyWaitingOrder} from '../campaign-state.mjs';
 import {activePlans} from '../strategic-intent.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {officerCommitments,withFactionTask} from './faction-coordination.mjs';
 import {applyDefenseMuster} from './local-defense-muster.mjs';
 import {assignCityRelief,committedAid,committedCityRelief,dispatchLightDefense,lightReliefOfficers} from './light-defense-relief.mjs';
+import {requiredGarrisonPower,macroDefenseThreats} from './defense-threats.mjs';
+
+export {requiredMacroDefensePower,requiredGarrisonPower,macroDefenseThreats,interceptedPower} from './defense-threats.mjs';
 
 const battleAt=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===id);
 const fighting=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.armyIds.includes(id));
 const SORTIE_RATIO=1.15;
-export const requiredMacroDefensePower=enemyPower=>enemyPower*1.1;
-// Even an intact gate needs someone to defend it.
-export const requiredGarrisonPower=(c,enemyPower)=>Math.max(1,requiredMacroDefensePower(enemyPower)-gateDurability(c).hp/6);
 const guardArmies=(s,q)=>s.armies.filter(a=>a.faction===q.faction&&!a.disbanded&&a.task!=='回城补给'&&a.units.some(u=>u.troops>0&&q.officerIds.includes(u.id))&&(a.target===q.target||!a.travel&&a.location===q.target));
 const guardOrders=(s,q)=>s.campaign.domestic.orders.filter(o=>o.faction===q.faction&&o.kind==='expedition'&&o.target===q.target&&o.officerIds.some(id=>q.officerIds.includes(id)));
 
@@ -50,24 +50,6 @@ export function macroDefenseGuardObjectives(s,faction){
  }
  return [...objectives.values()];
 }
-// Public roads and the visible current leg only. Never inspect a hostile target
-// or its remaining route, and never forecast a battle or a city's fall date.
-export function macroDefenseThreats(s,c,{prospectiveFaction=null}={}){
- const view=intelligenceWorld(s,c.owner),rows=[];
- for(const a of view.armies){
-  if(a.disbanded||!a.units.some(u=>u.troops>0)||!factionsHostile(s,a.faction,c.owner)&&a.faction!==prospectiveFaction)continue;
-  const battle=view.campaign.battles.find(b=>!b.settled&&b.armyIds.includes(a.id));
-  if(battle){if(battle.cityId===c.id)rows.push({army:a,power:strategicPower(view,a),point:null});continue;}
-  if(a.travel?.to===c.id){rows.push({army:a,power:strategicPower(view,a),point:isJunction(view,a.travel.from)?a.travel.from:null});continue;}
-  if(!a.travel&&a.location===c.id){rows.push({army:a,power:strategicPower(view,a),point:null});continue;}
-  const point=a.travel?.to||a.location;if(!isJunction(view,point))continue;
-  const path=findCampaignRoute(view,c.id,point,c.owner);
-  if(!path?.length||!path.every(id=>isJunction(view,id)))continue;
-  if(a.travel&&(a.travel.from===c.id||path.includes(a.travel.from)))continue;
-  rows.push({army:a,power:strategicPower(view,a),point});
- }
- return rows;
-}
 export function musterMacroDefense(s,faction){
  for(const c of s.cities.filter(c=>c.owner===faction&&!battleAt(s,c.id))){
   const threats=macroDefenseThreats(s,c);
@@ -87,11 +69,6 @@ export function musterMacroDefense(s,faction){
   const muster=()=>prepareDepartureUnits(s,c.id,plan.officerIds,plan.types,false,plan.troops,[],{},{scheduled:true,faction});
   if(q)withFactionTask(s,q,muster);else muster();
  }
-}
-// An outgoing guard may meet a visible threat at a road node. The remaining
-// home roster must still cover every other approaching force.
-export function interceptedPower(s,c,target){
- return isJunction(s,target)?macroDefenseThreats(s,c).filter(r=>r.point===target).reduce((n,r)=>n+r.power,0):0;
 }
 function localPower(s,c){
  const residents=occupationRoster(s,c).filter(u=>!u.scouting);

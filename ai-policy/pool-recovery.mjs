@@ -2,7 +2,7 @@ import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-r
 
 import {recoveryCityFacts as baseCityFacts} from '../strategic-context.mjs';
 import {cityWoundedRecovery} from '../city-wounded.mjs';
-import {battleWounded} from '../engine.mjs';
+import {battleWounded} from '../combat-rules.mjs';
 import {validRecoveryEvidence as validLegacyRecovery} from '../strategic-recovery.mjs';
 export function recoveryCityFacts(s,c,units,budget,context){
  return {...baseCityFacts(s,c,units,budget,context),poolWounded:c.wounded||0,
@@ -83,4 +83,3 @@ export function validRecoveryEvidence(v,day,city){
  return Number.isSafeInteger(v?.horizonDays)&&v.horizonDays>=R.recovery.horizonDays&&v.horizonDays<=R.recovery.maximumForecastDays
   &&validLegacyRecovery({...v,horizonDays:R.recovery.horizonDays},day,city);
 }
-

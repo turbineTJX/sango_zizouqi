@@ -4,7 +4,7 @@ import {sustainableRecruitment} from '../economy.mjs';
 import {cityReserve} from '../talent-core.mjs';
 import {committedCityGrain,plannedCargo} from '../strategic-intent.mjs';
 import {siegeDefenseCandidates} from '../siege-defense.mjs';
-import {prepareDepartureUnits} from '../strategic-campaign.mjs';
+import {prepareDepartureUnits} from '../campaign-muster.mjs';
 import {troopTypes,canEquip,emptyEquipment} from '../troop-equipment.mjs';
 import {highestAptitudeTroop} from '../troop-choice.mjs';
 import {MIN_UNIT_TROOPS,troopAllocationLimit} from '../troop-allocation.mjs';

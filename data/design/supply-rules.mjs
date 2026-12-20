@@ -13,7 +13,7 @@ export default {
         "range": 180,
         "distanceDivisor": 90
       },
-      "source": "strategic-campaign.mjs",
+      "source": "campaign-state.mjs",
       "todo": "细化字段并接入对应处理器"
     },
     {
@@ -25,7 +25,7 @@ export default {
         "perGranary": 120,
         "formula": "max(30,floor((240+有效粮仓等级*120)/(1+distance/90)))"
       },
-      "source": "strategic-campaign.mjs",
+      "source": "army-supply.mjs",
       "todo": "细化字段并接入对应处理器"
     },
     {
@@ -50,7 +50,7 @@ export default {
           }
         ]
       },
-      "source": "strategic-campaign.mjs",
+      "source": "army-supply.mjs",
       "todo": "补齐每日耗粮、减员与恢复；大地图减速仍引用 movement-rules"
     }
   ]

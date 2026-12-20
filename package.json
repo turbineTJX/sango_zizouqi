@@ -36,6 +36,7 @@
     "docs:settlement-tiers": "node scripts/build-settlement-tier-proposal.mjs",
     "test:historical-geography": "node --test tests/historical-geography.test.mjs tests/waterway-placement.test.mjs tests/geographic-roads.test.mjs tests/road-geometry.test.mjs tests/map-label-layout.test.mjs tests/ancient-atlas.test.mjs tests/atlas-cities.test.mjs tests/national-geography.test.mjs tests/town-layout.test.mjs tests/design-tables.test.mjs",
     "verify:historical-geography": "node scripts/verify-historical-geography-ui.mjs",
+    "test:engine": "node --test tests/engine-boundaries.test.mjs tests/engine-contracts.test.mjs tests/engine-foundations.test.mjs tests/campaign-runner.test.mjs tests/campaign-replay.test.mjs",
     "test:campaign-runner": "node --test tests/campaign-runner.test.mjs tests/source-offline.test.mjs",
     "test:campaign-replay": "node --test tests/campaign-replay.test.mjs tests/strategic-campaign.test.mjs",
     "verify:campaign-replay": "node scripts/verify-campaign-replay-ui.mjs",

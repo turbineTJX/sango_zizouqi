@@ -2,7 +2,7 @@ import {scenarioSiege} from './scenario-deployment.mjs';
 import {equippedTreasureIds,validTreasureLoadout,treasureSlot,treasureInSlot,setTreasureEquipment} from './treasure-equipment.mjs';
 import {installTreasureCatalog} from './treasure-catalog.mjs';
 import {newGame,makeOfficer,startBattle,configureBattleTerrain,fillSlots} from './engine.mjs';
-import {validateCustomBattle,customRoles,customFrontlineCapacity,customReserveEntries} from './custom-battle.mjs';
+import {validateCustomBattle,customRoles,customFrontlineCapacity,customReserveEntries} from './custom-battle-rules.mjs';
 import {initializeTacticLearning} from './tactic-learning.mjs';
 import {setStatus} from './tactics.mjs';
 import {planEnemyArmy} from './battle-ai.mjs';

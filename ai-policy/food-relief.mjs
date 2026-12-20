@@ -1,7 +1,7 @@
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {localFoodUse} from '../city-logistics.mjs';
 import {personnelRouteDays} from '../personnel-movement.mjs';
-import {safeStrategicTransportRoute} from '../strategic-ai.mjs';
+import {safeStrategicTransportRoute} from './transport-route.mjs';
 
 // A forecast for future full-capacity troops is not an actual food emergency.
 // Count only real local mouths and cargo which can arrive before stocks run out.

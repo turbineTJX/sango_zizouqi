@@ -1,4 +1,4 @@
-import {battleWounded} from './engine.mjs';
+import {battleWounded} from './combat-rules.mjs';
 
 // A planned departure still leaves the army in town until it starts travelling.
 function stationedArmyCounts(s,city){

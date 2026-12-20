@@ -8,12 +8,13 @@ import {confirmReinforcementCouncil} from '../engine.mjs';
 import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 async function waitForNextBattleTick(page,battleId,tick){
- await page.evaluate(async ({battleId,tick})=>{
+ return page.evaluate(async ({battleId,tick})=>{
   const {readSavedGame}=await import('/save-storage.mjs');
   const until=performance.now()+30000;
   while(performance.now()<until){
    const state=JSON.parse(await readSavedGame('sango-sovereign-v2'));
-   if(state.campaign.battles.find(r=>r.id===battleId).battle.tick>tick)return;
+   const record=state.campaign.battles.find(r=>r.id===battleId);
+   if(record.battle.tick>tick)return record.settled;
    await new Promise(resolve=>setTimeout(resolve,100));
   }
   throw Error('援军军议结束后，战斗回合没有继续推进');
@@ -46,7 +47,9 @@ try{
  assert.equal(await page.locator('#battle-intent,#battle-terrain,[data-action="reset-deployment"]').count(),0);
  assert.ok(await page.locator('.battle-unit.side-0').evaluateAll(els=>els.every(el=>!el.draggable)));
  const last=page.locator('.council-unit').last(),id=await last.getAttribute('data-council-unit');
- await last.dragTo(page.locator('.council-unit').first());await action('deployment-confirm').click();assert.equal(await page.locator('.council-unit').first().getAttribute('data-council-unit'),id);
+ await last.dragTo(page.locator('.council-unit').first());
+ assert.equal(await action('deployment-confirm').count(),0,'bench reordering commits on drop');
+ assert.equal(await page.locator('.council-unit').first().getAttribute('data-council-unit'),id);
  assert.deepEqual((await battle()).sides[0].units.filter(u=>u.status==='active'),fronts);
  await page.locator('.council-unit').first().click();assert.equal(await page.locator('#inspect-unit').inputValue(),id);await page.locator('.close-button').click();
  await page.locator('.retreat-council>summary').click();await page.locator(`[data-unit-retreat="${id}"]`).fill('100');await page.locator(`[data-unit-retreat="${id}"]`).blur();
@@ -67,10 +70,14 @@ try{
  await continued.locator('[data-action="reinforcement-continue"]').click();
  assert.match(await continued.locator('[data-action="pause"]').first().innerText(),/暂停/);
  assert.ok(await continued.locator('#deployment-guide').isHidden());
- await waitForNextBattleTick(continued,r.id,before.tick);
- await continued.locator('[data-action="pause"]').first().click();
+ // The first persisted tick can be the final blow. A settled battle has no pause control.
+ const settled=await waitForNextBattleTick(continued,r.id,before.tick);
+ if(!settled)await continued.locator('[data-action="pause"]').first().click();
  const continuedSave=await continued.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
- assert.equal(continuedSave.campaign.battles[0].battle.reinforcementCouncil,null);validateCampaign(continuedSave);assert.deepEqual(errors,[]);
+ const resumed=continuedSave.campaign.battles.find(record=>record.id===r.id);
+ assert.ok(resumed.battle.tick>before.tick);
+ if(settled)assert.ok(resumed.settled&&resumed.battle.result);
+ assert.equal(resumed.battle.reinforcementCouncil,null);validateCampaign(continuedSave);assert.deepEqual(errors,[]);
  console.log('Reinforcement UI passed: arrival, five reserves, reorder, frontline lock, withdrawal, details, reload, desktop/mobile and resume.');
 }catch(e){if(page)await page.screenshot({path:output+'/failure.png',fullPage:true,animations:'disabled'});throw e;}
 finally{await browser?.close();server.kill();}

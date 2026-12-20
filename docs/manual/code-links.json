@@ -78,6 +78,8 @@
     {
       "name": "战略页面与地图选路",
       "sources": [
+        "campaign-state.mjs",
+        "campaign-routes.mjs",
         "strategic.css",
         "strategic-workspace.css",
         "strategic-dom.mjs",
@@ -135,6 +137,8 @@
     {
       "name": "内政人事",
       "sources": [
+        "campaign-personnel.mjs",
+        "city-income.mjs",
         "city-opportunities.mjs",
         "technology-opportunities.mjs",
         "city-opportunities-view.mjs",
@@ -174,6 +178,8 @@
     {
       "name": "城市预算",
       "sources": [
+        "city-income.mjs",
+        "campaign-supply.mjs",
         "city-budget.mjs",
         "finance-view.mjs",
         "city-resources.mjs",
@@ -232,6 +238,8 @@
     {
       "name": "编制与出征",
       "sources": [
+        "campaign-muster.mjs",
+        "campaign-armies.mjs",
         "strategic-command.mjs",
         "city-units.mjs",
         "army-setup-view.mjs",
@@ -249,6 +257,8 @@
     {
       "name": "出征去程与回程粮需",
       "sources": [
+        "campaign-supply.mjs",
+        "campaign-routes.mjs",
         "strategic-route-supply.mjs",
         "army-supply.mjs",
         "city-logistics.mjs"
@@ -272,6 +282,9 @@
     {
       "name": "军团行军与整军",
       "sources": [
+        "campaign-armies.mjs",
+        "campaign-state.mjs",
+        "campaign-supply.mjs",
         "army-management.mjs",
         "army-details.mjs",
         "army-inspection.mjs",
@@ -291,6 +304,8 @@
     {
       "name": "调任与运输",
       "sources": [
+        "campaign-personnel.mjs",
+        "campaign-routes.mjs",
         "personnel-movement.mjs",
         "strategic-personnel.mjs",
         "city-logistics.mjs",
@@ -306,6 +321,9 @@
     {
       "name": "执行时机与等待命令",
       "sources": [
+        "campaign-calendar.mjs",
+        "campaign-state.mjs",
+        "ai-policy/departure.mjs",
         "strategic-orders.mjs",
         "strategic-order-view.mjs",
         "decision-summary-view.mjs",
@@ -355,6 +373,9 @@
     {
       "name": "战前准备与布阵",
       "sources": [
+        "battle-roster.mjs",
+        "campaign-battlefield.mjs",
+        "custom-battle-rules.mjs",
         "battle-deployment.mjs",
         "deployment-support.mjs",
         "formation-behavior.mjs",
@@ -384,6 +405,7 @@
     {
       "name": "援军到达与接管",
       "sources": [
+        "campaign-battlefield.mjs",
         "strategic-campaign.mjs",
         "battle-experience-view.mjs",
         "reinforcement-arrival.mjs"
@@ -396,6 +418,8 @@
     {
       "name": "战斗与战后",
       "sources": [
+        "campaign-battlefield.mjs",
+        "campaign-settlement.mjs",
         "formation-behavior.mjs",
         "battle-path-planning.mjs",
         "battlefield.mjs",
@@ -457,8 +481,23 @@
       ]
     },
     {
+      "name": "全 AI 势力筹划与行军",
+      "sources": [
+        "ai-policy/force-assessment.mjs",
+        "ai-policy/faction-assessment.mjs",
+        "ai-policy/defense-threats.mjs",
+        "ai-policy/transport-route.mjs",
+        "ai-policy/departure.mjs"
+      ],
+      "actions": [
+        "全 AI 观察"
+      ]
+    },
+    {
       "name": "开始游戏与编辑",
       "sources": [
+        "custom-battle-rules.mjs",
+        "battle-roster.mjs",
         "campaign-lobby.mjs",
         "campaign-lobby.css",
         "national-lobby.mjs",
@@ -524,6 +563,8 @@
     {
       "name": "时间与结果查阅",
       "sources": [
+        "campaign-calendar.mjs",
+        "campaign-settlement.mjs",
         "city-opportunities.mjs",
         "technology-opportunities.mjs",
         "city-opportunities-view.mjs",

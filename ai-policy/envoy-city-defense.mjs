@@ -1,4 +1,4 @@
-import {strategicPower} from '../strategic-ai.mjs';
+import {strategicPower} from './force-assessment.mjs';
 import {cityForce} from '../city-units.mjs';
 import {CAMPAIGN_TIME} from '../combat-rules.mjs';
 import {lastFrontlineDefender} from './frontline-garrison.mjs';

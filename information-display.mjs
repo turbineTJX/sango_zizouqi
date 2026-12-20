@@ -3,8 +3,8 @@ import {cityIntelligence,intelligenceLabel,visionEnabled} from './strategic-visi
 import {cityMilitary,reportedCityMilitary} from './city-military.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {residentArmy} from './city-personnel.mjs';
-import {armyTroops} from './engine.mjs';
-import {isPlanning,armyBattle} from './strategic-campaign.mjs';
+import {armyTroops} from './troop-capacity.mjs';
+import {isPlanning,armyBattle} from './campaign-state.mjs';
 
 // Presentation queries only: missing private information is never a confirmed zero.
 export const administrationKnown=(s,faction)=>!visionEnabled(s)||faction===playerFaction(s);

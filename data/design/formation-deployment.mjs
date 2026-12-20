@@ -28,7 +28,7 @@ export default {
         ],
         "cityPersistentArmy": false
       },
-      "source": "strategic-campaign.mjs",
+      "source": "campaign-armies.mjs",
       "todo": "细化字段并接入对应处理器"
     },
     {

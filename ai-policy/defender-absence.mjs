@@ -1,6 +1,6 @@
-import {macroDefenseThreats,requiredMacroDefensePower} from './macro-defense.mjs';
-import {strategicArrivalDays,strategicPower,strategicTravelDays} from '../strategic-ai.mjs';
-import {armyWaitingOrder} from '../strategic-orders.mjs';
+import {macroDefenseThreats,requiredMacroDefensePower} from './defense-threats.mjs';
+import {strategicArrivalDays,strategicPower,strategicTravelDays} from './force-assessment.mjs';
+import {armyWaitingOrder} from '../campaign-state.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
 import {remainingMarchDays} from '../strategic-movement.mjs';
 import {cityForce} from '../city-units.mjs';
@@ -10,7 +10,7 @@ import {cityPersonnel} from '../city-personnel.mjs';
 import {ACTIONS} from '../domestic-designs.mjs';
 import {taskTraits} from '../officer-traits.mjs';
 import {workDuration,workProfile} from '../work-traits.mjs';
-import {findCampaignRoute} from '../strategic-campaign.mjs';
+import {findCampaignRoute} from '../campaign-routes.mjs';
 import {personnelRouteDays} from '../personnel-movement.mjs';
 
 // Use the friendly army's committed route, including progress on its current leg.

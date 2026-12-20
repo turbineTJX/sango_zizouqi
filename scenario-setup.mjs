@@ -8,7 +8,7 @@ import {makeOfficer,TROOPS,TACTICS,armyCommanders,isDeploying,fillSlots} from '.
 import {defaultTacticIds} from './tactics.mjs';
 import {OFFICER_BY_ID,officerCatalogRevision} from './officer-catalog.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
-import {validateCustomBattle,customRoles,customFrontlineCapacity,customParticipants,customSideEntries,customTroopBudget,customReserveTroops} from './custom-battle.mjs';
+import {validateCustomBattle,customRoles,customFrontlineCapacity,customParticipants,customSideEntries,customTroopBudget,customReserveTroops} from './custom-battle-rules.mjs';
 import {highestAptitudeTroop,battleTroopTypes} from './troop-choice.mjs';
 import {taskPickerMarkup} from './strategic-roster.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';

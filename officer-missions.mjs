@@ -1,13 +1,15 @@
 import {mapNode,mapNodes} from './road-network.mjs';
 import {FACTIONS} from './engine.mjs';
-import {findCampaignRoute} from './strategic-campaign.mjs';
+import {findCampaignRoute} from './campaign-routes.mjs';
 import {roadCost} from './strategic-movement.mjs';
 import {lightPersonnelSpeed} from './personnel-movement.mjs';
 import {personnelEvent,sendOfficerHome} from './officer-fates.mjs';
 import {validateDiplomaticMission} from './diplomacy.mjs';
+import {missionUnits} from './city-personnel.mjs';
+
+export {missionUnits,missionOfficer} from './city-personnel.mjs';
+
 const town=mapNode;
-export const missionUnits=s=>[...s.cities.flatMap(c=>c.units),...s.campaign.idle.map(o=>o.unit),...s.armies.flatMap(a=>a.units)].filter(u=>u.mission);
-export const missionOfficer=(s,id)=>{const unit=missionUnits(s).find(u=>u.id===id);return unit?{unit,faction:unit.mission.faction,location:unit.mission.homeCity,cityUnit:s.cities.some(c=>c.units.includes(unit))}:null;};
 export function beginOfficerMission(s,a,unit,targetCity){
  if(!targetCity||targetCity===a.cityId)return;
  const route=findCampaignRoute(s,a.cityId,targetCity);if(!route)return;

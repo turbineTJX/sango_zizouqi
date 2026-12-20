@@ -3,21 +3,27 @@ import {reconcileStaffingExecution} from './strategic-staffing.mjs';
 import {domesticAssignmentError} from './domestic-staffing.mjs';
 import {dispatchScout,scoutDispatchError,recallScout} from './scouting.mjs';
 import {validScoutRoute,scoutRoute} from './scouting-state.mjs';
-import {validMapRoute} from "./strategic-movement.mjs";
+import {validMapRoute,threatenedTransportRoute} from './strategic-movement.mjs';
 import {armySupplyCapacity} from './army-supply.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {mapNode} from './road-network.mjs';
 import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.mjs';
-import {strategicDepartureError} from './strategic-ai.mjs';
+import {strategicDepartureError} from './ai-policy/departure.mjs';
 import {lastFrontlineDefender} from './ai-policy/frontline-garrison.mjs';
-import {threatenedTransportRoute} from './strategic-movement.mjs';
-import {missionOfficer,missionUnits,recallOfficerMission,missionStatus} from './officer-missions.mjs';
-import {residentOfficer,queuedMarchArmy} from './city-personnel.mjs';
+import {missionOfficer,missionUnits,residentOfficer,queuedMarchArmy} from './city-personnel.mjs';
+import {recallOfficerMission,missionStatus} from './officer-missions.mjs';
 import {isTransport} from './personnel-movement.mjs';
 import {DIRECTIONS,TECHS,assignmentFor,assignDomestic,dismissDomestic,actionName,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic.mjs';
-import {appointGovernor,prepareDepartureUnits,expeditionError,launchExpedition,isPlanning,armyBattle,findCampaignRoute,orderCampaignArmy,holdCampaignArmy,transferOfficer} from './strategic-campaign.mjs';
+import {appointGovernor,transferOfficer} from './campaign-personnel.mjs';
+import {prepareDepartureUnits} from './campaign-muster.mjs';
+import {expeditionError,launchExpedition,orderCampaignArmy,holdCampaignArmy} from './campaign-armies.mjs';
+import {isPlanning,armyBattle} from './campaign-state.mjs';
+import {findCampaignRoute} from './campaign-routes.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {requestDiplomaticInterruption,clearDiplomaticAppointments} from './diplomacy.mjs';
+
+export {armyWaitingOrder} from './campaign-state.mjs';
+
 const town=mapNode;
 const requestedCarry=(s,q)=>armySupplyCapacity(q.officerIds.flatMap(id=>{const u=town(s,q.cityId).units.find(u=>u.id===id);return u?[{...u,troops:q.troops?.[id]??u.troops}]:[];}));
 export function strategicOrderLabel(s,q){
@@ -32,8 +38,6 @@ export function currentDomesticWork(s,id){
  const a=assignmentFor(s,id),x=a?.action,c=a&&town(s,a.cityId);
  return x?{officerId:id,name:OFFICER_BY_ID[id].name,actionId:x.id,cityId:c.id,key:x.key,title:actionName(c,x.key)+(missionOfficer(s,id)?' · '+missionStatus(missionOfficer(s,id).unit.mission):''),target:TECHS[x.targetId]?.name||town(s,x.targetId)?.name||OFFICER_BY_ID[x.targetId]?.name||'',remaining:x.remaining,paused:x.paused,cost:x.cost}:null;
 }
-// Initial campaign army splitting runs before domestic orders are initialized.
-export const armyWaitingOrder=(s,id)=>s.campaign.domestic?.orders.find(q=>q.kind==='march'&&q.armyId===id);
 function normalize(s,command){
  if(command.kind==='scout')return {kind:'scout',cityId:command.cityId,officerIds:[...new Set(command.officerIds||[])],target:command.target,...(command.route?{route:[...command.route]}:{})};
  if(command.kind==='expedition')return {kind:'expedition',cityId:command.cityId,officerIds:[...new Set(command.officerIds||[])],leader:command.leader,advisor:command.advisor,target:command.target,policy:command.policy||'auto',...(command.route?{route:[...command.route]}:{}),...(command.notBeforeDay!==undefined?{notBeforeDay:command.notBeforeDay}:{}),minSupply:command.minSupply??0};

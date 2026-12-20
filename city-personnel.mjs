@@ -23,3 +23,6 @@ export function cityPersonnel(s,cityId){
  return [...city.units.filter(unit=>!unit.mission).map(unit=>({unit,faction:city.owner,location:cityId,destination:null,cityUnit:true})),...s.campaign.idle.filter(o=>o.location===cityId&&o.faction===city.owner&&!o.destination&&!o.retreating&&!o.unit.mission),
   ...s.armies.filter(a=>a.location===cityId&&residentArmy(s,a)).flatMap(army=>army.units.map(unit=>({unit,faction:army.faction,location:cityId,destination:null,army})))];
 }
+
+export const missionUnits=s=>[...s.cities.flatMap(c=>c.units),...s.campaign.idle.map(o=>o.unit),...s.armies.flatMap(a=>a.units)].filter(u=>u.mission);
+export const missionOfficer=(s,id)=>{const unit=missionUnits(s).find(u=>u.id===id);return unit?{unit,faction:unit.mission.faction,location:unit.mission.homeCity,cityUnit:s.cities.some(c=>c.units.includes(unit))}:null;};

@@ -10,7 +10,7 @@ const port=4198,server=spawn(process.execPath,['server.mjs'],{env:{...process.en
 try{
  await new Promise((resolve,reject)=>{server.stdout.on('data',resolve);server.on('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- const entry=id=>({id,type:'spear',troops:3000,level:5});const s=createScenario('custom-battle',4511,20,null,{seed:4511,terrain:'land',ownTeam:[entry('person-246'),entry('person-668')],enemyTeam:[entry('shao'),entry('wen'),entry('yan')],ownTeamRoles:{leader:'person-246',advisor:'person-668'}});lockDeployment(s.battle);s.battle.commandProgress=COMMAND_RESOURCE.capacity;
+ const entry=id=>({id,type:'spear',troops:3000,level:5});const s=createScenario('custom-battle',4511,20,null,{seed:4511,terrain:'land',ownTeam:[entry('person-164'),entry('person-668')],enemyTeam:[entry('shao'),entry('wen'),entry('yan')],ownTeamRoles:{leader:'person-164',advisor:'person-668'}});lockDeployment(s.battle);s.battle.commandProgress=COMMAND_RESOURCE.capacity;
  const wounded=s.battle.sides[0].units.find(u=>u.status==='active');wounded.hp-=500;wounded.battleDamage+=500;
  await page.addInitScript(()=>localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0})));
  const load=async game=>{
@@ -31,16 +31,23 @@ try{
  await page.locator('[data-action="choose-stratagem"]').click();await page.locator('[data-command="zhou-redcliffs"]').click();await page.mouse.click(x,y);await page.locator('[data-area-action="confirm"]').click();assert.equal(await page.locator('#stratagem-area-controls').isHidden(),true);
  await page.locator('[data-action="choose-stratagem"]').click();assert.equal(await page.locator('[data-command="zhou-redcliffs"]').isDisabled(),true);await page.keyboard.press('Escape');
  await page.setViewportSize({width:844,height:390});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:'outputs/area-ui/mobile.png'});
- const zone=createScenario('custom-battle',4512,20,null,{seed:4512,terrain:'land',ownTeam:['person-246','person-290'].map(entry),enemyTeam:['shao','wen','yan'].map(entry),ownTeamRoles:{leader:'person-246',advisor:'person-290'}});
- lockDeployment(zone.battle);
- while(!zone.battle.result&&zone.battle.commandProgress<COMMAND_RESOURCE.capacity)stepBattle(zone.battle);
- assert.ok(!zone.battle.result);await load(zone);
- await page.locator('#command-cue').click();await page.locator('[data-command="zhuge-eight"]').click();
+ const control=createScenario('custom-battle',4512,20,null,{seed:4512,terrain:'land',ownTeam:['person-246','person-290'].map(entry),enemyTeam:['shao','wen','yan'].map(entry),ownTeamRoles:{leader:'person-246',advisor:'person-290'}});
+ lockDeployment(control.battle);
+ while(!control.battle.result&&control.battle.commandProgress<COMMAND_RESOURCE.capacity)stepBattle(control.battle);
+ assert.ok(!control.battle.result);await load(control);
+ await page.locator('#command-cue').click();await page.locator('[data-command="disrupt"]').click();
  await page.locator('.battle-unit.side-1[data-unit="shao"] .map-portrait-row').click();
- const candidates=await page.locator('.battle-unit.stratagem-affected').count();assert.ok(candidates>0);
- assert.equal(await page.locator('#stratagem-area-controls [role=status]').innerText(),'阵内可判定 '+candidates+' 队');
+ const targets=await page.locator('.battle-unit.stratagem-affected').evaluateAll(rows=>rows.map(row=>row.dataset.unit));
+ assert.ok(targets.includes('shao'));
+ assert.equal(await page.locator('#stratagem-area-controls [role=status]').innerText(),'敌军 '+targets.length+' 队');
  await page.locator('[data-area-action="confirm"]').click();
- assert.equal(await page.locator('#stratagem-zone-overlay [data-zone="0-zhuge-eight"]').count(),1);
- assert.equal(await page.locator('.battle-unit.stratagem-affected').count(),0);
- assert.deepEqual(errors,[]);console.log('Area UI: preview, rotate, cancel, circle, confirm, resources, delayed zone, landscape and no JS errors passed');
+ await page.waitForFunction(async ids=>{
+  const {readSavedGame,HISTORY_SAVE_KEY}=await import('/save-storage.mjs');
+  const battle=JSON.parse(await readSavedGame(HISTORY_SAVE_KEY)).battle;
+  const stunned=battle.sides[1].units.filter(u=>u.statuses?.stun?.sourceCommand==='disrupt');
+  return stunned.length===ids.length&&stunned.every(u=>ids.includes(u.id));
+ },targets);
+ // The cast briefly retains its targets after the selection overlay closes.
+ await page.locator('.battle-unit.stratagem-affected').first().waitFor({state:'detached',timeout:6000});
+ assert.deepEqual(errors,[]);console.log('Area UI: preview, rotate, cancel, circle, confirm, resources, saved stun targets, landscape and no JS errors passed');
 }finally{await browser?.close();server.kill();}

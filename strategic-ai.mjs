@@ -1,4 +1,4 @@
-import {runCoordinatedAction,runDecisionModule,recordFactionMethod} from './ai-policy/action-runtime.mjs';
+import {runDecisionModule,recordFactionMethod} from './ai-policy/action-runtime.mjs';
 import {occupationPayoff} from './ai-policy/campaign-payoff.mjs';
 import {scoreCapturePurpose,purposeReason} from './ai-policy/action-purpose.mjs';
 import {jointFormations} from './ai-policy/army-formations.mjs';
@@ -7,11 +7,10 @@ import {reconcileDiplomaticOrigins} from './ai-policy/diplomatic-handoff.mjs';
 import {operationObservationContext,rememberOperationObservation} from './ai-policy/operation-observation.mjs';
 import {queuedSupplyCompatible} from './ai-policy/queued-supply.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
-import {withFactionTask} from './ai-policy/faction-coordination.mjs';
+import {withFactionTask,frontlineMissions,frontlineCompatible,transferFrontlineToConcentration,reviewFrontlineMissions,handoffFrontlineToPlan,coordinationPairs,closeFrontlineMission,assignFrontlineDuty,captureMethod} from './ai-policy/faction-coordination.mjs';
 import {rearOperatingSurplus,mayReleaseRearWorker,frontlineDemand} from './ai-policy/faction-demand.mjs';
-import {frontlineMissions,frontlineCompatible,transferFrontlineToConcentration,reviewFrontlineMissions,handoffFrontlineToPlan,coordinationPairs,closeFrontlineMission,assignFrontlineDuty,captureMethod} from './ai-policy/faction-coordination.mjs';
 import {newCoordination,validateCoordination} from './ai-policy/chronicle.mjs';
-import {macroDefenseThreats,musterMacroDefense,interceptedPower,reviewMacroDefense,waitingForCityRelief} from './ai-policy/macro-defense.mjs';
+import {musterMacroDefense,reviewMacroDefense,waitingForCityRelief} from './ai-policy/macro-defense.mjs';
 import {cityFoodRelief,planCommitsCityResources} from './ai-policy/food-relief.mjs';
 import {activeConcentration,adoptConcentration,progressConcentrations,validateConcentrations} from './strategic-concentration.mjs';
 import {planBanditExpedition} from './bandits.mjs';
@@ -30,33 +29,32 @@ import {planStrategicScouting,waitingForStrategicScout} from './strategic-scouti
 import {scoutAssignment} from './scouting-state.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
-import {trainingCost} from './troop-training.mjs';
-import {changeCityTroop,equipCityUnit} from './strategic-campaign.mjs';
-import {marchItinerary} from './strategic-movement.mjs';
-import {mapNode,cityRoads,adjacentCityPath,isJunction} from './road-network.mjs';
+import {trainingCost,trainingRate} from './troop-training.mjs';
+import {changeCityTroop,equipCityUnit,prepareCityUnits,disbandCityUnits,recruitLocalUnits} from './campaign-muster.mjs';
+import {marchItinerary,chosenRoad,roadCost,roadDistance,remainingMarchDays,validMapRoute} from './strategic-movement.mjs';
+import {adjacentCityPath,isJunction,inheritRoadQueries,mapNode as town} from './road-network.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {cityCaptureResources} from './city-resources.mjs';
-import {trainingRate} from './troop-training.mjs';
 import {DIRECTION_STATS} from './domestic-designs.mjs';
-import {COMBAT,CAMPAIGN_TIME} from './combat-rules.mjs';
-import {unitAttributes} from './unit-stats.mjs';
+import {CAMPAIGN_TIME} from './combat-rules.mjs';
 import {isAIControlled} from './player-faction.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
-import {cityForce,cityForces} from './city-units.mjs';
+import {cityForce} from './city-units.mjs';
 import {cityPersonnel,residentOfficer} from './city-personnel.mjs';
-import {chosenRoad,roadCost,movementPoints,roadDistance,threatenedTransportRoute,remainingMarchDays} from './strategic-movement.mjs';
 import {canTrain,assignmentFor,pendingDomesticOrder,removeDomesticOrder,reservedMen,cityFoodReserve,DIRECTIONS,ACTIONS} from './domestic.mjs';
 import {nationalScenario} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {armyWaitingOrder,requestFactionOrder} from './strategic-orders.mjs';
+import {armyWaitingOrder,CAMPAIGN,armyBattle as fighting} from './campaign-state.mjs';
+import {requestFactionOrder} from './strategic-orders.mjs';
 import {lightReliefOfficers} from './ai-policy/light-defense-relief.mjs';
-import {prepareCityUnits,disbandCityUnits,recruitLocalUnits,findCampaignRoute,orderCampaignArmy,consolidateCityArmies,expeditionError,campaignBattleSide,CAMPAIGN} from './strategic-campaign.mjs';
-import {factionLord,cityReserve} from './talent-core.mjs';
+import {findCampaignRoute} from './campaign-routes.mjs';
+import {orderCampaignArmy,consolidateCityArmies,expeditionError} from './campaign-armies.mjs';
+import {campaignBattleSide,campaignBattleTerrain} from './campaign-battlefield.mjs';
+import {factionLord} from './talent-core.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
 import {orderedDomesticRules} from './ai-policy/rule-match.mjs';
 import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
-import {inheritRoadQueries} from './road-network.mjs';
-import {activePlans,offensivePlans,plannedOfficer,plannedGrain,plannedCargo,domesticIntentWeight} from './strategic-intent.mjs';
+import {activePlans,offensivePlans,plannedOfficer,plannedGrain,plannedCargo} from './strategic-intent.mjs';
 import {factionsHostile,diplomaticAssignment,diplomaticProtection,diplomaticPassage} from './diplomacy-relations.mjs';
 import {declareDiplomaticWar,diplomaticRoute} from './diplomacy.mjs';
 import {planStrategicSupport} from './strategic-support-ai.mjs';
@@ -66,7 +64,7 @@ import {assessRecoveryCapacity,recoveryCityFacts} from './ai-policy/pool-recover
 import {fundedOperationAdvantage} from './ai-policy/operation-risk.mjs';
 import {occupationSupply} from './ai-policy/occupation-supply.mjs';
 import {reviewExpeditionSupply} from './ai-policy/expedition-march-supply.mjs';
-import {cityBaseIncome as observedBaseIncome} from './economy.mjs';
+import {cityBaseIncome as observedBaseIncome} from './city-income.mjs';
 import {withRouteSupplyQueries as withOccupationSupplyQueries} from './ai-policy/occupation-route-supply.mjs';
 import {strategicContext,victoryContext} from './strategic-context.mjs';
 import {recoveryAdvantageRequirement,continuationAdvantageRequirement,recoveryFailureReason,addRecoveryRequirements} from './strategic-recovery.mjs';
@@ -75,34 +73,32 @@ import {assessWarTempo} from './ai-policy/force-scale.mjs';
 import {planVictoryStrategy,emptyVictoryValue,victoryValueReason} from './strategic-victory.mjs';
 import {newFactionStrategy,chooseFactionStrategy} from './strategic-policy.mjs';
 import {captureTasks,updateCaptureTasks,validateCaptureTasks,validateFactionStrategy,validMilitaryEvidence} from './strategic-planner.mjs';
-import {validMapRoute} from './strategic-movement.mjs';
 import {STRATEGIC_PLANNING_RULES as PLANNING} from './data/design/strategic-planning-rules.mjs';
 import {forecastStrategicPreparation} from './strategic-forecast.mjs';
 import {runStrategicAlgorithm,strategicAlgorithmProfile} from './strategic-algorithms.mjs';
 import {manageArmyManagementAI} from './strategic-management-ai.mjs';
 import {staffingOfficer,progressStrategicStaffing,validateStrategicStaffing} from './strategic-staffing.mjs';
-import {forecastRouteSupply,forecastCoordinatedSupply,withRouteSupplyQueries} from './strategic-route-supply.mjs';
-import {foodConsumption} from './army-supply.mjs';
-import {observedCityDefense,rememberedGarrison,assessStrategicOpposition} from './strategic-opposition.mjs';
-import {assessCombatForce,estimateCombatLossFraction} from './strategic-combat-assessment.mjs';
-import {campaignBattleTerrain} from './strategic-campaign.mjs';
+import {forecastRouteSupply,withRouteSupplyQueries} from './strategic-route-supply.mjs';
+import {rememberedGarrison,assessStrategicOpposition} from './strategic-opposition.mjs';
+import {estimateCombatLossFraction} from './strategic-combat-assessment.mjs';
+import {foodUse,strategicPower,strategicCapabilities,strategicTravelDays,strategicArrivalDays} from './ai-policy/force-assessment.mjs';
+import {safeStrategicTransportRoute} from './ai-policy/transport-route.mjs';
+import {STYLES,style,neighbors,forces,observeStrategicThreat,reserveNeed} from './ai-policy/defense-threats.mjs';
+import {ownArmy,plannedCombatForce,factionStrategicProfile,occupationRoster,strategicCityBudget} from './ai-policy/faction-assessment.mjs';
+import {besieged,cityDefense,occupationGuardReady,insufficientDepartureGuard,strategicDepartureError} from './ai-policy/departure.mjs';
+
+export {strategicPower,strategicCapabilities,strategicTravelDays,strategicArrivalDays} from './ai-policy/force-assessment.mjs';
+export {safeStrategicTransportRoute} from './ai-policy/transport-route.mjs';
+export {observeStrategicThreat} from './ai-policy/defense-threats.mjs';
+export {plannedCombatForce,factionStrategicProfile,occupationRoster,strategicCityBudget} from './ai-policy/faction-assessment.mjs';
+export {strategicDepartureError} from './ai-policy/departure.mjs';
 
 const OFFENSIVE=ECONOMY_RULES.ai.offensive;
 export const STRATEGIC_AI=Object.freeze({version:23,attackRatio:1.7,foodDays:5});
-const STYLES=OFFENSIVE.styles;
-const minimumEnemyReserve=Math.min(...Object.values(STYLES).map(p=>p.reserve));
-const style=(s,f)=>STYLES[s.campaign.ai?.factions[f]?.style||'balanced'];
 const offensivePolicy=(s,f)=>{const p=OFFENSIVE.styles[s.campaign.ai?.factions[f]?.style||'balanced'];return s.campaign.ai?.algorithms.selector==='faction-methods-v1'?{...p,minimumValue:0}:p;};
 const recovered=u=>u.wounded/Math.max(1,u.troops+u.wounded)<=OFFENSIVE.maxWoundedShare;
 const homeFood=(s,c)=>Math.max(2500,cityFoodReserve(s,c,OFFENSIVE.homeFoodDays));
-const town=mapNode;
-const fighting=(s,id)=>s.campaign.battles.find(b=>!b.settled&&b.armyIds.includes(id));
-const besieged=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===id);
-const neighbors=(s,id)=>cityRoads(s).flatMap(([a,b])=>a===id?[b]:b===id?[a]:[]);
-const forces=s=>[...s.armies.filter(a=>!a.disbanded),...cityForces(s)];
-const foodUse=units=>foodConsumption(units.reduce((n,u)=>n+u.troops,0),units.reduce((n,u)=>n+u.wounded,0));
 const busy=(s,id,allowStaffing=false,ignoreConcentration=false)=>!!scoutAssignment(s,id)||!!pendingDomesticOrder(s,id)||!!diplomaticAssignment(s,id)||plannedOfficer(s,id,{ignoreConcentration})||!allowStaffing&&staffingOfficer(s,id);
-const ownArmy=(s,f,id)=>s.armies.find(a=>a.faction===f&&!a.disbanded&&a.units.some(u=>u.id===id));
 function observedCity(s,c,faction){
  if(!visionEnabled(s)||c.owner===faction)return c;
  const i=cityIntelligence(s,c.id,faction);if(i.data)return i.data;
@@ -138,18 +134,7 @@ function observedOpponents(view,target,opposition){
  const known=rememberedGarrison(view,target).flatMap(r=>r.army?.units||[]);
  return forces(view).filter(a=>a.location===target.id&&!a.travel||ids.has(a.id)).flatMap(a=>a.units).concat(known);
 }
-export function plannedCombatForce(s,c,units){
- const role=key=>rankOfficerCandidates(s,units,{task:'role',role:key,city:c.id})[0]?.unit.id;
- return {...cityForce(c),units,leader:role('leader'),advisor:role('advisor')};
-}
 const perceivedRoute=(s,from,to,faction)=>findCampaignRoute(intelligenceWorld(s,faction),from,to,faction);
-export function factionStrategicProfile(s,faction){
- const id=factionLord(s,faction),lord=residentOfficer(s,id)?.unit||ownArmy(s,faction,id)?.units.find(u=>u.id===id)||OFFICER_BY_ID[id];
- const stat=key=>Math.max(0,Math.min(100,lord?.[key]??50));
- const disposition=[1,2].includes(lord?.personality)?'cautious':lord?.personality===4?'bold':'balanced';
- const judgment=stat('leadership')*OFFENSIVE.judgmentLeadershipWeight+stat('intellect')*(1-OFFENSIVE.judgmentLeadershipWeight);
- return {lordId:id,name:lord?.name||'君主',personality:[1,2,3,4].includes(lord?.personality)?lord.personality:3,leadership:stat('leadership'),intellect:stat('intellect'),politics:stat('politics'),style:disposition,judgment,errorBound:(1-judgment/100)*OFFENSIVE.maxEstimateError,developmentWeight:.75+stat('politics')/100};
-}
 // A stable, bounded assessment error, not a combat bonus or a rerolled daily die.
 // Own resources, legal routes and physical presence are always checked exactly.
 export function estimateStrategicEnemy(s,faction,targetId,power){
@@ -292,80 +277,12 @@ export function initializeStrategicAI(s){
  const factions=nationalScenario(s.campaign.scenarioId).factions.filter(f=>isAIControlled(s,f));
  s.campaign.ai={version:STRATEGIC_AI.version,coordination:newCoordination(),temperamentSeed:(s.seed^0x5e73b91d)>>>0,algorithms:strategicAlgorithmProfile({...PLANNING.algorithms,selector:'faction-methods-v1',offensiveEvaluator:'action-purpose-v1'}),lastPlanDay:0,lastEconomyTurn:0,nextPlanId:1,nextSupportId:1,plans:[],supports:[],staffing:[],concentrations:[],cities:{},factions:Object.fromEntries(factions.map(f=>{const personality=OFFICER_BY_ID[factionLord(s,f)]?.personality;return [f,{style:personality===2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.length,s.cities.filter(c=>c.owner===f).length)}];})),decisions:[]};
 }
-export function strategicPower(s,a,options={}){
- const b=fighting(s,a.id),units=b?b.battle.sides.flatMap(x=>x.units).filter(u=>u.armyId===a.id):a.units;
- return assessCombatForce({...a,units},{...options,tick:b?.battle.tick||0}).power;
-}
-// Estimates affect choices only, never battle stats or learned tactics.
-export function strategicCapabilities(s,a,options={}){
- const assessment=assessCombatForce(a,options),field=assessment.power;
- // At most six units attack at once. Use basic gate damage per calendar day;
- // learned bursts and temporary buffs are not guaranteed sustained production.
- const siege=a.units.slice(0,6).reduce((n,u)=>{const p=unitAttributes(u,null,{ignoreBonds:true});return n+p.siege*COMBAT.damageScale*CAMPAIGN_TIME.stepsPerDay/p.attackInterval;},0);
- return {field,siege,assessment,foodPerDay:foodUse(a.units),speed:movementPoints(a)};
-}
-export function strategicTravelDays(s,a,path,from=a.location){
- const speed=movementPoints(a);if(!speed)return Infinity;
- const expanded=[];let at=from;
- for(const next of path){const leg=Number.isFinite(roadCost(s,at,next))?[next]:adjacentCityPath(s,at,next);if(!leg)return Infinity;expanded.push(...leg);at=next;}
- return marchItinerary(s,from,expanded,a,a.roadPolicy||'auto').days;
-}
-export function strategicArrivalDays(s,a,target){
- const from=a.travel?.to||a.location,path=findCampaignRoute(s,from,target,a.faction);
- if(!path)return Infinity;
- const remaining=remainingMarchDays(s,a);
- return remaining+strategicTravelDays(s,a,path,from);
-}
 const arrivalDays=strategicArrivalDays;
 function record(s,id,kind,target,reason){
  const ai=s.campaign.ai,previous=ai.decisions.find(d=>d.armyId===id);
  if(previous?.kind===kind&&previous.target===target&&previous.reason===reason)return;
  const a=s.armies.find(a=>a.id===id),c=town(s,id.replace('city-force:',''));
  ai.decisions.unshift({day:s.campaign.day,armyId:id,faction:a?.faction||c?.owner,name:a?.name||c?.name||'军令',kind,target,reason});ai.decisions=ai.decisions.slice(0,80);
-}
-function cityDefense(s,c,faction=c.owner){
- if(visionEnabled(s)&&c.owner!==faction){const i=cityIntelligence(s,c.id,faction);if(!i.data)return MOVEMENT_RULES.vision.unknownDefense;c=i.data;}
- const view=intelligenceWorld(s,faction);return observedCityDefense(view,c,strategicPower,{emergency:c.owner!==faction}).total;
-}
-// Military assessments use observed positions; enemy orders remain private.
-export function observeStrategicThreat(s,c,{prospectiveFaction=null}={}){
- const view=intelligenceWorld(s,c.owner);
- const hostile=f=>factionsHostile(s,f,c.owner)||f===prospectiveFaction;
- const rows=macroDefenseThreats(s,c,{prospectiveFaction}).map(r=>({power:r.power,eta:arrivalDays(view,r.army,c.id)}));
- const nearby={};for(const a of forces(view).filter(a=>hostile(a.faction)&&!a.travel&&neighbors(s,c.id).includes(a.location))){
-  // A road-network neighbor may be many weeks away through shared junctions.
-  // Potential departures belong to the next review window. Actual incoming
-  // armies above remain full threats regardless of their arrival date.
-  if(arrivalDays(view,a,c.id)>PLANNING.assemblyDays)continue;
-  // A city's entire garrison is not an expedition. Estimate the share which
-  // could leave after keeping a reserve; observed field armies count in full.
-  const power=strategicPower(view,a)*(a.cityForce?1-minimumEnemyReserve:1);nearby[a.faction]=(nearby[a.faction]||0)+power;
- }
- return {power:rows.reduce((n,x)=>n+x.power,0),eta:Math.min(Infinity,...rows.map(x=>x.eta)),nearby:Math.max(0,...Object.values(nearby))};
-}
-function defenseObjective(s,c,t,defenseTarget=null){
- return Math.max(0,Math.max(0,t.power-interceptedPower(s,c,defenseTarget))*1.1,t.nearby*style(s,c.owner).reserve);
-}
-function stationedArmies(s,c){
- return s.armies.filter(a=>a.faction===c.owner&&!a.disbanded&&!a.travel&&!a.route.length&&a.location===c.id&&!fighting(s,a.id));
-}
-function reserveNeed(s,c,t=observeStrategicThreat(s,c),defenseTarget=null){
- const stationed=stationedArmies(s,c).reduce((n,a)=>n+strategicPower(s,a),0);
- const objective=defenseObjective(s,c,t,defenseTarget),afterWalls=objective-gateDurability(c).hp/6;
- if(t.power>interceptedPower(s,c,defenseTarget))return Math.max(1,afterWalls)-(c.garrison||0)-stationed;
- return afterWalls-stationed;
-}
-function occupationGuardReady(s,c,units){
- const required=defenseObjective(s,c,observeStrategicThreat(s,c));
- if(required===0)return true;
- const stationed=stationedArmies(s,c).filter(a=>!a.diplomaticTask&&!armyWaitingOrder(s,a.id));
- const field=strategicPower(s,cityForce({...c,units}))+(c.garrison||0)+stationed.reduce((n,a)=>n+strategicPower(s,a),0);
- return field>0&&field+gateDurability(c).hp/6>=required;
-}
-export function occupationRoster(s,c){
- const outgoing=s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&q.cityId===c.id&&q.target!==c.id&&['transfer','expedition','march'].includes(q.kind));
- const leaving=new Set([...outgoing,...offensivePlans(s).filter(p=>p.faction===c.owner)].flatMap(p=>p.officerIds));
- return c.units.filter(u=>!u.mission&&!leaving.has(u.id));
 }
 function occupationReinforcements(s,c){
  const personnel=s.campaign.idle.filter(o=>o.faction===c.owner&&(o.relayDestination||o.destination)===c.id
@@ -379,27 +296,6 @@ function occupationReinforcements(s,c){
   return march?march.target===c.id:a.target===c.id&&(a.route.length||a.travel);
  }).flatMap(a=>a.units);
  return [...new Map([...personnel,...queues,...armies].map(u=>[u.id,u])).values()];
-}
-// Recheck the actual departure, including a previously queued order. A past
-// planning snapshot must not authorize stripping a newly threatened city.
-const insufficientDepartureGuard='敌情变化后出兵城守备不足，保留部队并重新评估';
-export function strategicDepartureError(s,q){
- const c=town(s,q.cityId);if(!c||!s.campaign.ai?.factions[q.faction])return null;
- const p=q.kind==='transfer'&&activeConcentration(s,q.faction);
- if(p&&q.target===p.staging&&q.officerIds.some(id=>p.intendedIds.includes(id))){
-  const depot=town(s,p.staging),r=p.requirements[0],view=intelligenceWorld(s,q.faction),path=safeStrategicTransportRoute(view,c.id,p.staging,q.faction);
-  if(!depot||depot.owner!==q.faction||besieged(s,depot.id)||observeStrategicThreat(s,depot).power>cityDefense(s,depot)||!path)return '前沿集结地点或安全道路已失效';
-  if(depot.grain<r.grain||depot.gold<r.gold)return '前沿集结地点的实际钱粮尚未备齐';
-  if(q.officerIds.some(id=>!c.units.some(u=>u.id===id)))return '集结人员已离开来源城';
- }
- if(q.kind==='transfer'&&q.officerIds.some(id=>staffingOfficer(s,id))){const error=staffingDepartureError(s,c,q.officerIds);if(error)return error;}
- const target=q.target&&cityObservation(s,q.target,q.faction);
- if(target?.owner!==q.faction||observeStrategicThreat(s,target).power===0){const staffing=economicStaffingError(s,c,q.officerIds);if(staffing)return staffing;}
- // Committed attackers cannot also defend the source after their departure.
- // Include all saved departures when checking a later staffing transfer.
- const leaving=new Set([...q.officerIds,...offensivePlans(s).filter(p=>p.faction===q.faction).flatMap(p=>p.officerIds)]);
- const remaining=cityForce({...c,units:c.units.filter(u=>!leaving.has(u.id))});
- return strategicPower(s,remaining)<Math.max(0,reserveNeed(s,c,observeStrategicThreat(s,c),q.kind==='expedition'?q.target:null))?insufficientDepartureGuard:null;
 }
 function availableUnits(s,c,{ignoreConcentration=false,militaryRank=false,defenseTarget=null}={}){
  return withPlanningQueries(s,()=>{
@@ -456,13 +352,6 @@ function commandUnits(s,c,units,target,kind,reason,timingOptions={}){
  if(result.error)return false;
  const a=ownArmy(s,c.owner,units[0].id);if(a)a.task={attack:'择敌出征',stage:'前线集结',reinforce:'增援',guard:'保护粮路'}[kind];
  record(s,a?.id||`city-force:${c.id}`,kind,target,reason+'；'+timing.reason);return true;
-}
-export function strategicCityBudget(s,c,options={}){
- return withCitySupplyQueries(s,()=>{
-  const {supplies=citySupplyBudgets(s),supplyForecast=forecastArmySupply(s,{supplies})}=options;
-  const budget=cityBudget(s,c,{supplies,supplyForecast,workPolicy:'essential'});
-  return {budget,goldNeed:Math.ceil(Math.max(cityReserve(s,c),budget.costs.gold+budget.reserve.gold)),grainNeed:Math.ceil(Math.max(2500,cityFoodReserve(s,c,ECONOMY_RULES.ai.foodReserveDays)+plannedGrain(s,c.id)+c.budget.grainReserve))};
- });
 }
 // An engine is worthwhile only when its siege time saving pays for its real
 // round-trip movement penalty. This is a static estimate from lawful reports;
@@ -1264,15 +1153,6 @@ function executeCapturePlan(s,p){
   p.requirements=[{cityId:staging.id,gold:b.goldNeed+Math.min(assessment.replacementGold+sustainingGold,Math.max(0,staging.gold-b.goldNeed)),grain:Math.ceil(Math.max(homeFood(s,staging),b.budget.reserve.grain+(assessment.recovery.rows.find(r=>r.cityId===staging.id)?.required.grain||0))),manpower:reservedMen(staging)+Math.min(assessment.estimatedLosses,Math.max(0,staging.manpower-reservedMen(staging)))}];
   const g=s.campaign.ai.factions[p.faction].strategy.goal;if(g?.planId===p.id)g.requirements=structuredClone(p.requirements);
  }
-}
-export function safeStrategicTransportRoute(s,from,to,faction){
- const view=intelligenceWorld(s,faction),queue=[{id:from,path:[],cost:0}],seen=new Set();
- const neighbors=new Map();for(const [a,b]of view.roads){if(!neighbors.has(a))neighbors.set(a,[]);if(!neighbors.has(b))neighbors.set(b,[]);neighbors.get(a).push(b);neighbors.get(b).push(a);}
- while(queue.length){let best=0;for(let i=1;i<queue.length;i++)if(queue[i].cost<queue[best].cost||queue[i].cost===queue[best].cost&&queue[i].id.localeCompare(queue[best].id)<0)best=i;
-  const [at]=queue.splice(best,1);if(seen.has(at.id))continue;seen.add(at.id);if(at.id===to)return at.path;
-  for(const next of neighbors.get(at.id)||[]){if(seen.has(next)||threatenedTransportRoute(view,at.id,[next],faction))continue;queue.push({id:next,path:[...at.path,next],cost:at.cost+roadCost(view,at.id,next)});}
- }
- return null;
 }
 function logistics(s,faction){
  const ai=s.campaign.ai,cities=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id));

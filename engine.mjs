@@ -51,8 +51,8 @@ import {battleBuildings,pulseBattleBuildings,validBuildingCombatState,combatBuil
 import {ATTACK_ORBS} from './attack-orbs.mjs';
 import {OFFICER_BY_ID,officerProfile,currentOfficerLibrary,withOfficerLibrary} from './officer-catalog.mjs';
 import {generatedOfficer} from './generated-officers.mjs';
-import {troopCapacity} from './troop-capacity.mjs';
-import {validateCustomBattle} from './custom-battle.mjs';
+import {troopCapacity,armyTroops} from './troop-capacity.mjs';
+import {validateCustomBattle} from './custom-battle-rules.mjs';
 import {validateMapDocument} from './battle-map-document.mjs';
 import {arrivalConditionMet,sameArrivalCondition} from './reinforcement-arrival.mjs';
 import {applyBattleEvents,validBattleEventStatus} from './battle-events.mjs';
@@ -97,14 +97,9 @@ export const SKILL_THRESHOLDS = { cao:100, dun:85, liao:95, chu:80, jia:100, yu:
 export const skillThreshold = unit => Math.min(...unitTactics(unit).map(s=>s.threshold));
 import {availableBattleCommanders,STRATAGEMS,OFFICER_STRATAGEMS,officerStratagems,commanderStratagems,selectStratagemSource,stratagemProfile,stratagemEffectText} from './stratagems.mjs';
 export {STRATAGEMS,OFFICER_STRATAGEMS,officerStratagems} from './stratagems.mjs';
+import {makeOfficer,TACTICS,chooseArmyAdvisor} from './battle-roster.mjs';
+export {makeOfficer,TACTICS,chooseArmyAdvisor,armyTroops};
 export const COMMAND_RESOURCE = { capacity:9000 };
-// Automatic appointment must consider commands that the leader cannot supply.
-// Explicit appointments in campaigns and player-managed armies stay untouched.
-export function chooseArmyAdvisor(army) {
-  const known=new Set(officerStratagems(army.leader));
-  const added=u=>commanderStratagems({id:u.id,role:'advisor'}).filter(key=>!known.has(key)).length;
-  return [...army.units].filter(u=>u.troops>0).sort((a,b)=>added(b)-added(a)||b.intellect-a.intellect||a.id.localeCompare(b.id))[0]?.id;
-}
 export function armyCommanders(army) {
   return ['leader','advisor'].flatMap(role=>{const u=army.units.find(u=>u.id===army[role]&&u.troops>0);return u?[{id:u.id,name:u.name,role,armyId:army.id,leadership:u.leadership,intellect:u.intellect,politics:u.politics,charm:u.charm??OFFICER_BY_ID[u.id]?.charm}]:[];});
 }
@@ -159,7 +154,6 @@ export function skillVisual(unit) {
   if (['chu', 'dun'].includes(unit.id)) return 'shockwave';
   return combatFamily(unit) === 'cavalry' ? 'charge' : ['archer','ship','siege'].includes(combatFamily(unit)) ? 'volley' : 'slash';
 }
-export const TACTICS = { balanced: '稳健', aggressive: '激进', defensive: '防守' };
 export const FACTIONS = {
   ...NATIONAL_FACTIONS,
   cao: { ...NATIONAL_FACTIONS.cao, name: '曹操', short: '曹', color: '#79b3a1' },
@@ -168,17 +162,6 @@ export const FACTIONS = {
 };
 attachFactionTable(FACTIONS);
 const STARTER_OFFICER_IDS=['cao','dun','liao','chu','jia','yu','yuanxia','jin','shao','yan','wen','he','ju','tian','gao'];
-export function makeOfficer(id, troops = 3000, index = 0, level = 1, learningSeed = 521200, initialType) {
-  const source=OFFICER_BY_ID[id];
-  if(!Object.hasOwn(OFFICER_BY_ID,id))throw new Error('未知武将');
-  const unit={...officerProfile(id),id,name:source.name,courtesy:source.courtesy,leadership:source.leadership,force:source.force,intellect:source.intellect,politics:source.politics,charm:source.charm,
-    skill:source.skill,type:initialType||source.type,equipment:structuredClone(source.equipment||emptyEquipment()),formation:source.formation,trait:source.trait,
-    troops,wounded:0,first:index<6,loyalty:100,level,merit:0};
-  if(!Number.isInteger(level)||level<1||level>10)throw new Error('武将等级须为 1～10');
-  if(!Number.isSafeInteger(troops)||troops<0||troops>troopCapacity(unit))throw new Error(`${unit.name}带兵须为 0～${troopCapacity(unit)} 人`);
-  initializeTacticLearning(unit,learningSeed);
-  return unit;
-}
 export function newGame(seed = 521200) {
   const cities=structuredClone(DEMO_CITY_DESIGNS);
   const state = {
@@ -196,7 +179,6 @@ export function newGame(seed = 521200) {
   return state;
 }
 export function log(state, text, type = 'info') { state.logs.unshift({ turn: state.turn, text, type }); state.logs = state.logs.slice(0, 60); }
-export const armyTroops = army => army.units.reduce((n, u) => n + u.troops, 0);
 export const cityById = (s, id) => mapNode(s,id);
 export const armyById = (s, id) => s.armies.find(a => a.id === id);
 export function findRoute(state, start, end) {

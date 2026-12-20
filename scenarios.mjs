@@ -1,4 +1,4 @@
-import {defaultCustomBattle,validateCustomBattle} from './custom-battle.mjs';
+import {defaultCustomBattle,validateCustomBattle} from './custom-battle-rules.mjs';
 import {generateBattle} from './battle-generator.mjs';
 export {SCENARIOS} from './scenario-catalog.mjs';
 export function scenarioDraft(id,seed){

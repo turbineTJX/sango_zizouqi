@@ -1,6 +1,6 @@
 import {citySupplyCapacity,allocateSupply,supplyRoadKeys} from '../army-supply.mjs';
 import {forecastArmySupply,localFoodUse,withCitySupplyQueries} from '../city-logistics.mjs';
-import {dailyConsumption,supplyConnection} from '../strategic-campaign.mjs';
+import {dailyConsumption,supplyConnection} from '../campaign-supply.mjs';
 import {chosenRoad,movementPoints,roadDistance} from '../strategic-movement.mjs';
 import {armyStrategicTrait} from '../strategic-traits.mjs';
 import {cityIntelligence,intelligenceWorld} from '../strategic-vision.mjs';

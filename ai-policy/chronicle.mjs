@@ -1,7 +1,7 @@
+import {isCampaignPlanningDay} from '../ai-turn.mjs';
+
 // Domain-restricted chronicles: explicit intervals, causal dependencies and
 // cumulative resources. No world mutation, random sampling or battle rollouts.
-import {validateTurnPlan} from './task-ledger.mjs';
-import {isCampaignPlanningDay} from '../ai-turn.mjs';
 const terminal = new Set(['complete', 'cancelled', 'failed']);
 export const liveChronicle = t => !terminal.has(t.status);
 export const newCoordination = () => ({version:3, nextId:1, missions:[], search:{}, events:[],turnPlan:null,reviewDay:0});
@@ -92,4 +92,37 @@ export function validateCoordination(v,day,validOfficer,validCity,validFaction,f
   fail(v.observations&&typeof v.observations==='object'&&!Array.isArray(v.observations)&&Object.keys(v.observations).length<=10000);
   for(const [key,o]of Object.entries(v.observations)){const parts=key.split('>');fail(parts.length===2&&validFaction(parts[0])&&validCity(parts[1])&&integer(o.day)&&o.day>0&&o.day<=day&&typeof o.signature==='string'&&o.signature.length<=40000);}
  }
+}
+
+export function validateTurnPlan(p,day,fail){
+ const int=n=>Number.isSafeInteger(n)&&n>=0;
+ fail(p&&p.version===1&&int(p.day)&&p.day>0&&p.day<=day&&int(p.revision)&&p.revision>0&&p.status==='authorized');
+ fail(Array.isArray(p.modules)&&p.modules.every(x=>typeof x==='string')&&Array.isArray(p.actions)&&p.actions.length<=2048&&Array.isArray(p.rejected)&&p.rejected.length<=128);
+ for(const a of p.actions)fail(int(a.sequence)&&typeof a.name==='string'&&typeof a.module==='string'&&Array.isArray(a.officerIds)&&a.officerIds.every(x=>typeof x==='string')&&Array.isArray(a.changes)&&a.changes.every(r=>typeof r.cityId==='string'&&['gold','grain','manpower'].includes(r.key)&&Number.isSafeInteger(r.delta)));
+ fail(p.ledger?.version===1&&Array.isArray(p.ledger.tasks)&&p.ledger.tasks.length<10000&&p.ledger.capacities&&Array.isArray(p.ledger.reservations));
+ fail(!chronicleError(p.ledger.tasks,p.ledger.capacities));
+ fail(Array.isArray(p.effects)&&p.effects.every(e=>typeof e.module==='string'&&Array.isArray(e.changes)));
+ if(p.methods!==undefined){
+  fail(Array.isArray(p.methods)&&p.methods.length<=256);
+  for(const m of p.methods){
+   fail(['capture','observe-to-decide'].includes(m.kind)&&typeof m.faction==='string'&&typeof m.staging==='string'&&typeof m.target==='string'&&typeof m.reason==='string');
+   if(m.kind==='capture')fail(validOccupationPayoff(m.payoff));
+   else fail(typeof m.taskId==='string'&&typeof m.continued==='boolean'&&m.evidence&&['attackPower','reportedDefense','uncertainDefense','scoreIfConfirmed'].every(k=>Number.isFinite(m.evidence[k]))&&validOccupationPayoff(m.evidence.payoffIfConfirmed));
+  }
+ }
+ const ids=new Set(p.ledger.tasks.map(t=>t.id));
+ fail(Array.isArray(p.ledger.steps));
+ for(const step of p.ledger.steps){
+  fail(typeof step.id==='string'&&Array.isArray(step.parents)&&step.parents.length>0&&step.parents.every(id=>ids.has(id))&&Array.isArray(step.officerIds));
+  for(const id of step.officerIds)fail(step.parents.some(parent=>p.ledger.tasks.find(t=>t.id===parent)?.claims.some(c=>c.resource==='officer:'+id)));
+ }
+ for(const r of p.ledger.reservations)fail(int(r.amount)&&int(r.funded)&&int(r.waiting)&&r.amount===r.funded+r.waiting);
+}
+
+export function validOccupationPayoff(p){
+ const nonnegative=n=>Number.isFinite(n)&&n>=0;
+ return p?.version===1&&p.conditional===true&&p.guaranteedRecruits===0&&nonnegative(p.confidence)&&p.confidence<=1
+  &&['retained','expected','production'].every(key=>p[key]&&['gold','grain','manpower'].every(k=>Number.isSafeInteger(p[key][k])&&p[key][k]>=0))
+  &&['retainedPoolWounded','arrivalDay','capturedWounded','recoveredWounded','earlierRecovered','woundedUpper','expectedCaptives','recoveryDays','stockValue','productionValue','woundedValue','talentValue','value','additionalScore'].every(k=>nonnegative(p[k]))
+  &&p.recoveredWounded<=p.capturedWounded&&p.capturedWounded<=p.woundedUpper+p.retainedPoolWounded&&['gold','grain','manpower'].every(k=>p.expected[k]<=p.retained[k]);
 }

@@ -1,6 +1,6 @@
 // Occupation-only itinerary: real outward route and camp, no speculative depot.
 // Shared supply formulas and stock/road reservations are unchanged.
-import {supplyConnection} from '../strategic-campaign.mjs';
+import {supplyConnection} from '../campaign-supply.mjs';
 import {citySupplyBudgets,forecastArmySupply,localFoodUse} from '../city-logistics.mjs';
 import {foodConsumption,citySupplyCapacity,supplyRoadKeys,armySupplyCapacity} from '../army-supply.mjs';
 import {chosenRoad,roadDistance,movementPoints} from '../strategic-movement.mjs';

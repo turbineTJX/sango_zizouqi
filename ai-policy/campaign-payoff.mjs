@@ -1,12 +1,15 @@
 import {cityCaptureResources} from '../city-resources.mjs';
-import {cityBaseIncome,resourceValue} from '../economy.mjs';
+import {cityBaseIncome} from '../city-income.mjs';
+import {resourceValue} from '../economy.mjs';
 import {OFFICER_FATE_RULES} from '../data/design/officer-fate-rules.mjs';
 import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-rules.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {cityWoundedRecovery} from '../city-wounded.mjs';
 import {cityMilitary,reportedCityMilitary} from '../city-military.mjs';
 import {foodConsumption} from '../army-supply.mjs';
-import {battleWounded} from '../engine.mjs';
+import {battleWounded} from '../combat-rules.mjs';
+
+export {validOccupationPayoff} from './chronicle.mjs';
 
 // Conditional receipts are utility, never funds. Inputs are the observer's
 // projected city and their own real units. No hidden person or future roll.
@@ -56,12 +59,3 @@ export function occupationPayoff(view,target,{intelligence,day,units,foodUse,app
   stockValue,productionValue,woundedValue,talentValue,value:stockValue+productionValue+woundedValue+talentValue,
   additionalScore:additional/R.victory.observedStockGoldPerPoint};
 }
-
-export function validOccupationPayoff(p){
- const nonnegative=n=>Number.isFinite(n)&&n>=0;
- return p?.version===1&&p.conditional===true&&p.guaranteedRecruits===0&&nonnegative(p.confidence)&&p.confidence<=1
-  &&['retained','expected','production'].every(key=>p[key]&&['gold','grain','manpower'].every(k=>Number.isSafeInteger(p[key][k])&&p[key][k]>=0))
-  &&['retainedPoolWounded','arrivalDay','capturedWounded','recoveredWounded','earlierRecovered','woundedUpper','expectedCaptives','recoveryDays','stockValue','productionValue','woundedValue','talentValue','value','additionalScore'].every(k=>nonnegative(p[k]))
-  &&p.recoveredWounded<=p.capturedWounded&&p.capturedWounded<=p.woundedUpper+p.retainedPoolWounded&&['gold','grain','manpower'].every(k=>p.expected[k]<=p.retained[k]);
-}
-

@@ -1,7 +1,7 @@
 import {cityForce} from '../city-units.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
-import {findCampaignRoute} from '../strategic-campaign.mjs';
-import {strategicTravelDays,strategicCapabilities} from '../strategic-ai.mjs';
+import {findCampaignRoute} from '../campaign-routes.mjs';
+import {strategicTravelDays,strategicCapabilities} from './force-assessment.mjs';
 import {gateDurability} from '../building-durability.mjs';
 import {forecastCoordinatedSupply} from '../strategic-route-supply.mjs';
 import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-rules.mjs';

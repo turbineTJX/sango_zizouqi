@@ -3,47 +3,28 @@ import {cityTroopUnlocked,technologyIncomeBonus} from './city-technology.mjs';
 import {cityDailyFood} from './city-logistics.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
-import {battleWounded} from './engine.mjs';
-import {cityPersonnel,residentOfficer} from './city-personnel.mjs';
+import {battleWounded} from './combat-rules.mjs';
+import {cityPersonnel} from './city-personnel.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
 import {productiveBuildingLevel} from './metropolitan-areas.mjs';
-import {domesticEffects} from './passives.mjs';
 import {DOMESTIC_ACTION_DESIGNS} from './data/design/domestic-actions.mjs';
 import {workProfile,workTraitIds,workChance,workQuantity,MAX_WORK_CAPACITY} from './work-traits.mjs';
 import {cityPayroll} from './officer-salaries.mjs';
+import {resourceBuilding,cityRecurringIncome} from './city-income.mjs';
+import {campaignTurn} from './campaign-calendar.mjs';
+
+export {resourceBuilding,cityManagementBaseIncome,cityBaseIncome,cityIncomeBreakdown,cityRecurringIncome} from './city-income.mjs';
 
 export const resourceValue=resources=>Object.entries(resources).reduce((n,[key,value])=>n+value*(ECONOMY_RULES.value[key]||0),0);
 export const economicWorkScale=ability=>ECONOMY_RULES.work.base+ability/ECONOMY_RULES.work.abilityDivisor;
 export const reserveWorkScale=ability=>ECONOMY_RULES.work.base+ability/ECONOMY_RULES.recruitment.workAbilityDivisor;
-export const resourceBuilding={gold:'commerce',grain:'farm',manpower:'barracks'};
-const economicTurn=s=>Math.floor((s.campaign.day-1)/10)+1;
-const rawCityBaseIncome=(s,c)=>Object.fromEntries(Object.entries(resourceBuilding).map(([key,field])=>{const p=ECONOMY_RULES.income[key];return [key,c.owner==='neutral'?0:(p.base+productiveBuildingLevel(s,c,field)*p[{gold:'perCommerce',grain:'perFarm',manpower:'perBarracks'}[key]])*(1+technologyIncomeBonus(c,key))];}));
-function cityGovernor(s,c){const o=residentOfficer(s,c.governor);return o?.location===c.id&&o.faction===c.owner?o.unit:null;}
-export function cityManagementBaseIncome(s,c){const factor=1+(cityGovernor(s,c)?.politics||0)/ECONOMY_RULES.income.governorPoliticsDivisor;return Object.fromEntries(Object.entries(rawCityBaseIncome(s,c)).map(([key,n])=>[key,n*factor]));}
-// Administered cities produce independently of appointments; neutral stores do not grow.
-export const cityBaseIncome=(s,c)=>Object.fromEntries(Object.entries(rawCityBaseIncome(s,c)).map(([key,n])=>[key,Math.floor(n)]));
-export function cityIncomeBreakdown(s,c,u=cityGovernor(s,c)){
- const raw=rawCityBaseIncome(s,c),effects=domesticEffects(u),factor=1+(u?.politics||0)/ECONOMY_RULES.income.governorPoliticsDivisor;
- const base={},governor={},management={},recurring={},work={},operations={},total={};
- for(const key of Object.keys(resourceBuilding)){
-  const extra=c.domestic.effects.filter(e=>e.key===key&&e.untilTurn>=economicTurn(s)).reduce((n,e)=>n+e.amount,0),governed=Math.floor(raw[key]*factor*(1+(effects[key]||0)));
-  base[key]=Math.floor(raw[key]);recurring[key]=Math.floor(raw[key]*factor*(1+(effects[key]||0)+extra));
-  governor[key]=governed-base[key];management[key]=recurring[key]-governed;
-  work[key]=c.domestic.production.turn===economicTurn(s)?c.domestic.production[key]:0;
-  operations[key]=governor[key]+management[key]+work[key];total[key]=base[key]+operations[key];
- }
- // Direct work was already credited on completion. Total is an informational
- // turn accounting view; only recurring income is credited at settlement.
- return {base,governor,management,recurring,work,operations,total};
-}
-export const cityRecurringIncome=(s,c)=>cityIncomeBreakdown(s,c).recurring;
 // Shared physical work throughput. Extra officers, cooperation and traits can
 // fill this allowance sooner, but cannot mint unlimited local resources.
 export function cityWorkLimit(s,c,key,multiplier=1){const p=ECONOMY_RULES.development;return Math.floor((p.workValueBase+productiveBuildingLevel(s,c,resourceBuilding[key])*p.workValuePerLevel)*(1+technologyIncomeBonus(c,key))/ECONOMY_RULES.value[key]*(key==='manpower'?ECONOMY_RULES.recruitment.workCapacityMultiplier:1)*Math.max(1,Math.min(MAX_WORK_CAPACITY,multiplier)));}
-export const cityWorkRemaining=(s,c,key,multiplier=1)=>Math.max(0,cityWorkLimit(s,c,key,multiplier)-(c.domestic.production.turn===economicTurn(s)?c.domestic.production[key]:0));
+export const cityWorkRemaining=(s,c,key,multiplier=1)=>Math.max(0,cityWorkLimit(s,c,key,multiplier)-(c.domestic.production.turn===campaignTurn(s.campaign.day)?c.domestic.production[key]:0));
 export function creditCityWork(s,c,key,amount,multiplier=1){
  const actual=Math.max(0,Math.floor(Math.min(amount,cityWorkRemaining(s,c,key,multiplier))));
- if(c.domestic.production.turn!==economicTurn(s))c.domestic.production={turn:economicTurn(s),gold:0,grain:0,manpower:0};
+ if(c.domestic.production.turn!==campaignTurn(s.campaign.day))c.domestic.production={turn:campaignTurn(s.campaign.day),gold:0,grain:0,manpower:0};
  c.domestic.production[key]+=actual;return actual;
 }
 export function sustainableRecruitment(s,c){

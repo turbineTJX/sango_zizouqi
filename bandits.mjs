@@ -5,8 +5,10 @@ import {banditCamps,banditCamp,banditRandom,knownBanditCamps} from './bandit-sta
 import {mapNode} from './map-node-data.mjs';
 import {cityForce} from './city-units.mjs';
 import {armySupplyCapacity,foodConsumption} from './army-supply.mjs';
-import {launchExpedition,findCampaignRoute} from './strategic-campaign.mjs';
-import {strategicDepartureError,strategicCityBudget} from './strategic-ai.mjs';
+import {launchExpedition} from './campaign-armies.mjs';
+import {findCampaignRoute} from './campaign-routes.mjs';
+import {strategicDepartureError} from './ai-policy/departure.mjs';
+import {strategicCityBudget} from './ai-policy/faction-assessment.mjs';
 import {marchItinerary} from './strategic-movement.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {cityPersonnel} from './city-personnel.mjs';

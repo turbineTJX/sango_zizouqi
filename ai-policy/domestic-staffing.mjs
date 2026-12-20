@@ -9,7 +9,7 @@ import {domesticStaffing,domesticAssignmentError} from '../domestic-staffing.mjs
 import {assignDomestic,assignmentFor,dismissDomestic,setDomesticPriority,domesticWorkBudget} from '../domestic.mjs';
 import {diplomaticOfficerCandidates} from '../diplomacy.mjs';
 import {necessaryEnvoyDefender} from './envoy-city-defense.mjs';
-import {appointGovernor} from '../strategic-campaign.mjs';
+import {appointGovernor} from '../campaign-personnel.mjs';
 import {DIRECTIONS} from '../domestic-designs.mjs';
 import {isAIControlled} from '../player-faction.mjs';
 import {rankOfficerCandidates} from '../officer-recommendation.mjs';

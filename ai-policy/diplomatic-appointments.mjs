@@ -9,7 +9,7 @@ import {necessaryEnvoyDefender} from './envoy-city-defense.mjs';
 import {economicStaffingError} from '../economy.mjs';
 import {cityBudget} from '../city-budget.mjs';
 import {withPlanningQueries} from '../planning-queries.mjs';
-import {factionStrategicProfile} from '../strategic-ai.mjs';
+import {factionStrategicProfile} from './faction-assessment.mjs';
 import {mapNode as town} from '../road-network.mjs';
 import {isAIControlled} from '../player-faction.mjs';
 

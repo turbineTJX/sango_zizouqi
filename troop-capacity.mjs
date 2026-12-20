@@ -25,3 +25,5 @@ export function troopCapacity(unit) {
   const level=Math.max(1,Math.min(10,unit.level||1));
   return Math.floor((3000+command*50+(level-1)*200)/100)*100;
 }
+
+export const armyTroops = army => army.units.reduce((n, u) => n + u.troops, 0);

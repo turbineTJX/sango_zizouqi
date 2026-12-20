@@ -3,7 +3,7 @@ import {admitCityWounded} from './city-wounded.mjs';
 import {armyStrategicTrait,hasStrategicTrait} from './strategic-traits.mjs';
 import {nearestTransportCity,redirectRetreat} from './strategic-retreat.mjs';
 import {rallyWithdrawn} from './army-rally.mjs';
-import {TACTICS} from './engine.mjs';
+import {TACTICS} from './battle-roster.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
 import {addCityGold} from './city-resources.mjs';
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
@@ -14,7 +14,7 @@ import {factionsHostile,diplomaticPassage,protectedDiplomaticTraffic} from './di
 import {resolveOfficerLoss,personnelEvent,sendOfficerHome} from './officer-fates.mjs';
 import {loseTreasureTransport} from './treasures.mjs';
 import {transportMerit,settleMeritCapacity,transportRelievesShortage} from './campaign-merit.mjs';
-import {findCampaignRoute} from './strategic-campaign.mjs';
+import {findCampaignRoute} from './campaign-routes.mjs';
 import {roadCost,roadDistance,chosenRoad,movementPoints,validMapRoute,threatenedTransportRoute} from './strategic-movement.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {cityFoodRequirement} from './city-logistics.mjs';

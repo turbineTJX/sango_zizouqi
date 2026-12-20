@@ -11,14 +11,16 @@ import {plannedOfficer} from '../strategic-intent.mjs';
 import {staffingOfficer} from '../strategic-staffing.mjs';
 import {officerCommitments} from './faction-coordination.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
-import {strategicArrivalDays,strategicPower,strategicTravelDays,safeStrategicTransportRoute,strategicDepartureError} from '../strategic-ai.mjs';
-import {findCampaignRoute} from '../strategic-campaign.mjs';
+import {strategicArrivalDays,strategicPower,strategicTravelDays} from './force-assessment.mjs';
+import {safeStrategicTransportRoute} from './transport-route.mjs';
+import {strategicDepartureError} from './departure.mjs';
+import {findCampaignRoute} from '../campaign-routes.mjs';
 import {roadDistance,roadCost,remainingMarchDays,threatenedTransportRoute} from '../strategic-movement.mjs';
 import {siegeDefensePlan} from '../siege-defense.mjs';
 import {basicRearStaff} from './faction-demand.mjs';
 import {friendlyArrivals} from './envoy-city-defense.mjs';
 import {projectDefenseMuster} from './local-defense-muster.mjs';
-import {macroDefenseThreats,requiredGarrisonPower} from './macro-defense.mjs';
+import {macroDefenseThreats,requiredGarrisonPower} from './defense-threats.mjs';
 
 // Only officers already unladen when this planning call began qualify. City
 // consolidation during this review can hand a unit's wounded to the city pool.

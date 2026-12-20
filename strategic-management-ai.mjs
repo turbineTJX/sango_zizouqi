@@ -6,7 +6,8 @@ import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {plannedOfficer,activePlans} from './strategic-intent.mjs';
 import {marchModes,armyStrategicTrait} from './strategic-traits.mjs';
 import {remainingMarchDays,marchItinerary} from './strategic-movement.mjs';
-import {canEditArmy,armyBattle,setArmyMarchMode,CAMPAIGN} from './strategic-campaign.mjs';
+import {canEditArmy,armyBattle,CAMPAIGN} from './campaign-state.mjs';
+import {setArmyMarchMode} from './campaign-armies.mjs';
 import {newMilitaryFlow,applyMilitaryFlow} from './army-management.mjs';
 
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};

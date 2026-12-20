@@ -27,7 +27,7 @@ export function readRuntimeVersions(root){
  const number=(file,pattern)=>{const m=readFileSync(resolve(root,file),'utf8').match(pattern);if(!m)throw Error('无法读取版本来源：'+file);return Number(m[1]);};
  return {
   rules:number('combat-rules.mjs',/RULES_VERSION\s*=\s*(\d+)/),
-  campaign:number('strategic-campaign.mjs',/CAMPAIGN\s*=\s*Object\.freeze\(\{version:(\d+)/),
+  campaign:number('campaign-state.mjs',/CAMPAIGN\s*=\s*Object\.freeze\(\{version:(\d+)/),
   ai:number('strategic-ai.mjs',/STRATEGIC_AI\s*=\s*Object\.freeze\(\{version:(\d+)/),
   strategy:number('data/design/strategic-planning-rules.mjs',/version:\s*(\d+)/),
   domestic:number('domestic.mjs',/s\.campaign\.domestic=\{version:(\d+)/),
