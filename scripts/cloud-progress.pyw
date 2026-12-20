@@ -86,9 +86,20 @@ def records():
            'observe-again':'等待复查','retry-pending':'等待重连','resume-started':'正在恢复',
            'verify-remote-outcome':'需要核对云端状态'}.get(state,'待检查')
         total=reg.get('total',0)
-        n=int(seen.get('approved',status.get('approved',current.get('checkpoint',0))))
-        if total:n=min(total,max(n,0))
+        same_thread=current.get('thread')==reg['thread']
+        checkpoint=current.get('checkpoint',0) if same_thread else 0
+        n=int(seen.get('approved',status.get('approved',checkpoint)))
         details=[]
+        # Voice sessions update their own checkpoints between scheduled scans.
+        # Only complete, approved packs advance the main progress bar.
+        lines=reg.get('voiceLines')
+        if type(lines) is int and lines>0 and same_thread:
+            for key,title,limit,unit in (('designed','声线设计',total,'人'),('generated','已录',lines,'句')):
+                value=current.get(key)
+                if type(value) is int and 0<=value<=limit:
+                    details.append(f'{title} {value:,}/{limit:,} {unit}')
+            if 'checkpoint' in current and type(checkpoint) is int and 0<=checkpoint<=total:n=checkpoint
+        if total:n=min(total,max(n,0))
         people=seen.get('complete',status.get('complete'))
         if people is not None:details.append('已完成 '+str(people)+' 人')
         details.append('上次巡检 '+stamp(status.get('checked')))
