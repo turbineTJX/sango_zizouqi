@@ -4,7 +4,11 @@ import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname,basename} from 'node:path';
 import {createHash} from 'node:crypto';
-import {OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {BASE_OFFICER_CATALOG,OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
+import {s11Template} from '../data/design/s11-abilities.mjs';
+import {FAMOUS_OFFICERS} from '../famous-officers.mjs';
+import {NAMED_VOICE_ROSTER,NAMED_VOICE_TAKES,namedVoiceId} from '../officer-voice-roster.mjs';
 import {allOfficerVoiceLines,officerVoiceLine,officerVoiceProfile,officerVoiceOptions,VOICE_PROFILES} from '../officer-voice-lines.mjs';
 import {BattleVoiceReader,StrategicVoiceReader,isVoiceRuler} from '../officer-voice-events.mjs';
 import {OfficerVoicePlayer,selectOfficerDeviceVoice} from '../officer-voice-player.mjs';
@@ -160,6 +164,77 @@ function playbackFixture(options={}){
 const first={...officerVoiceLine(OFFICER_BY_ID.cao,'start',{signature:true}),priority:8};
 const clip=line=>({url:'./assets/voices/'+line.id+'.wav',text:line.text,duration:2,sha256:'a'.repeat(64)});
 const recordings=()=>Object.fromEntries(allOfficerVoiceLines().map(line=>[line.id,clip(line)]));
+
+test('100 unique voice identities cover both catalogs without joining names or reused slots',()=>{
+ const ids=new Set(),profiles=[...BASE_OFFICER_CATALOG,...SP11_PEOPLE];
+ assert.equal(NAMED_VOICE_ROSTER.length,100);
+ assert.equal(new Set(NAMED_VOICE_TAKES).size,29);
+ for(const speaker of NAMED_VOICE_ROSTER){
+  for(const row of [speaker,speaker.counterpart].filter(Boolean)){
+   assert.ok(!ids.has(row.id),row.id);ids.add(row.id);
+   const matches=profiles.filter(o=>o.id===row.id);
+   assert.equal(matches.length,1,row.id);
+   const [o]=matches;
+   assert.equal(namedVoiceId(o),speaker.id,o.name);
+   assert.equal(namedVoiceId({...o,id:'custom-copy'}),undefined);
+   assert.equal(namedVoiceId({...o,name:'不同人物'}),undefined);
+   assert.equal(namedVoiceId({...o,sex:1-o.sex}),undefined);
+   assert.equal(namedVoiceId({...o,personality:o.personality%4+1}),undefined);
+   if(row!==speaker&&row.id.startsWith('s11-'))assert.equal(s11Template(o).counterpart,speaker.id);
+  }
+ }
+ assert.equal(ids.size,163);
+ for(const id of [...Object.keys(FAMOUS_OFFICERS),...Object.keys(OFFICER_CHARACTER_VOICES)])assert.ok(ids.has(id));
+ for(const row of profiles.filter(o=>!ids.has(o.id)))assert.equal(namedVoiceId(row),undefined);
+});
+
+test('SP11 counterparts keep their scenario speaker ID and use the original voice across all roles',()=>{
+ const recorded=recordings();
+ const matched=SP11_PEOPLE.filter(o=>OFFICER_CHARACTER_VOICES[namedVoiceId(o)]);
+ assert.equal(matched.length,10);
+ for(const o of matched){
+  const voice=namedVoiceId(o),pack=OFFICER_CHARACTER_VOICES[voice];
+  for(const sovereign of [true,false]){
+   for(const event of Object.keys(sovereign?pack.ruler:pack.lines)){
+    const line=officerVoiceLine(o,event,{sovereign});
+    assert.equal(line.character,voice);
+    assert.equal(line.officerId,o.id);
+    assert.equal(line.id,'character-'+voice+'-'+(sovereign?'ruler-':'')+event);
+    assert.equal(recorded[line.id].text,line.text);
+   }
+  }
+  assert.equal(officerVoiceLine({...o,personality:o.personality%4+1},'start').character,undefined);
+ }
+});
+
+test('new named packs activate atomically and never mix voices, roles or subtitles',async t=>{
+ const {p}=playbackFixture({random:()=>0});t.after(()=>p.destroy());
+ const speaker='s11-132',alias=OFFICER_BY_ID['person-816'];
+ const original=officerVoiceLine(alias,'acknowledge',{sovereign:true});
+ const library=recordings();
+ assert.ok(library[original.id]);
+ const id='character-'+speaker+'-ruler-acknowledge';
+ for(const key of NAMED_VOICE_TAKES){
+  const keyId='character-'+speaker+'-'+key;
+  library[keyId]={...clip({id:keyId,text:'录音 '+key}),sha256:createHash('sha256').update(keyId).digest('hex')};
+ }
+ const rare=library[id+'-rare'];delete library[id+'-rare'];
+ p.setLibrary(library);
+ assert.ok(await p.play(original,{preview:true}));assert.equal(p.current.line.id,original.id);
+ library[id+'-rare']=library[id];p.setLibrary(library);assert.equal(p.voicePacks.size,0);
+ library[id+'-rare']=rare;p.setLibrary(library);
+ assert.ok(await p.play(original,{preview:true}));assert.equal(p.current.line.id,id);
+ assert.equal(p.current.line.officerId,alias.id);assert.equal(p.current.line.character,speaker);p.stop();
+ assert.ok(await p.play(original));assert.equal(p.current.line.id,id+'-rare');
+ assert.equal(p.current.line.text,rare.text);
+ const other=officerVoiceLine(SP11_PEOPLE.find(o=>o.id===speaker),'acknowledge');
+ assert.ok(await p.play(other,{preview:true}));assert.equal(p.current.line.id,'character-'+speaker+'-acknowledge');
+ const samples=new Set();
+ for(let i=0;i<13;i++){assert.ok(await p.previewSample());samples.add(p.current.line.character);}
+ assert.equal(samples.size,13);assert.ok(samples.has(speaker));
+ p.setLibrary(recordings());
+ assert.ok(await p.play(original,{preview:true}));assert.equal(p.current.line.id,original.id);
+});
 
 test('alternative takes keep the matching pack, role and actual subtitle for every voice id',()=>{
  const byId=new Map(allOfficerVoiceLines().map(line=>[line.id,line]));

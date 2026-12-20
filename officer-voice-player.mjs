@@ -1,4 +1,6 @@
-import {VOICE_PROFILES,officerVoiceOptions,createOfficerVoiceSampler} from './officer-voice-lines.mjs';
+import {VOICE_PROFILES,officerVoiceOptions,createOfficerVoiceSampler,resolveNamedRecording} from './officer-voice-lines.mjs';
+import {OFFICER_CHARACTER_VOICES} from './officer-character-voices.mjs';
+import {availableVoicePacks} from './officer-voice-roster.mjs';
 import {sanitizeVoiceCatalog} from './asset-catalog.mjs';
 
 const mandarin=voice=>/^zh(?:[-_](?:CN|TW|SG|Hans|Hant))?(?:[-_]|$)/i.test(voice.lang);
@@ -22,10 +24,15 @@ const voiceRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32;
 export class OfficerVoicePlayer{
  constructor({context,preferences,active,onVoice=()=>{},onDuck=()=>{},speech=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,fetcher=(...args)=>fetch(...args),now=()=>performance.now(),random=voiceRandom}={}){
   Object.assign(this,{context,preferences,active,onVoice,onDuck,speech,Utterance,fetcher,now,random});
-  this.lastTakes=new Map();this.asideGap=0;this.nextSample=createOfficerVoiceSampler();
+  this.lastTakes=new Map();this.asideGap=0;this.voicePacks=new Set();this.nextSample=createOfficerVoiceSampler();
   this.library={};this.buffers=new Map();this.cooldowns=new Map();this.current=null;this.epoch=0;this.lastStart=-Infinity;this.destroyed=false;this.lastUnavailable=false;this.warmed=new Set();this.warmTask=null;this.warmAbort=null;
  }
- setLibrary(raw){this.stop();this.warmAbort?.abort();this.warmTask=null;this.warmed.clear();this.library=sanitizeVoiceCatalog(raw);this.buffers.clear();}
+ setLibrary(raw){
+  this.stop();this.warmAbort?.abort();this.warmTask=null;this.warmed.clear();
+  this.library=sanitizeVoiceCatalog(raw);this.buffers.clear();
+  this.voicePacks=availableVoicePacks(this.library,OFFICER_CHARACTER_VOICES);
+  this.nextSample=createOfficerVoiceSampler(this.voicePacks);
+ }
  // The service worker caches declared clips without retaining decoded speech
  // in memory. A missing pack is harmless; the local Mandarin voice is a fallback.
  warmLibrary(){
@@ -56,7 +63,7 @@ export class OfficerVoicePlayer{
  finish(epoch){if(epoch===this.epoch)this.stop();}
  previewSample(){return this.play(this.nextSample(this.random),{preview:true});}
  chooseTake(line,now){
-  const {regular,rare}=officerVoiceOptions(line);
+  const {regular,rare}=officerVoiceOptions(line,this.library);
   const group=regular.map(t=>t.id).sort().join('|');
   const previous=this.lastTakes.get(group);
   const available=take=>this.library[take.id]?.text===take.text;
@@ -84,6 +91,7 @@ export class OfficerVoicePlayer{
  }
  async play(line,{preview=false}={}){
   if(!line||!this.allowed())return false;
+  line=resolveNamedRecording(line,this.voicePacks,this.library);
   const now=this.now(),priority=line.priority||5;
   let selection;
   if(!preview){

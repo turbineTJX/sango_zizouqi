@@ -71,6 +71,24 @@ try{
  });
  assert.equal(new Set(characterVoices.map(row=>row.character)).size,12);
  for(const row of characterVoices){assert.equal(row.character,row.officerId);assert.equal(row.recorded,true);}
+ const sharedVoices=await page.evaluate(async()=>{
+  const {SP11_PEOPLE}=await import('./data/design/s11-openings.mjs');
+  const {officerVoiceLine}=await import('./officer-voice-lines.mjs');
+  const {s11Template}=await import('./data/design/s11-abilities.mjs');
+  const {OFFICER_CHARACTER_VOICES}=await import('./officer-character-voices.mjs');
+  const rows=[];
+  for(const officer of SP11_PEOPLE){
+   const expected=s11Template(officer)?.counterpart;
+   if(!OFFICER_CHARACTER_VOICES[expected])continue;
+   const line=officerVoiceLine(officer,'acknowledge');
+   const ok=await liveAudio.playOfficer(line,{preview:true});
+   const current=liveAudio.officerVoice.current;
+   rows.push({id:officer.id,expected,owner:current?.line.character,officerId:current?.line.officerId,recorded:ok&&!!current?.source});
+  }
+  liveAudio.stopOfficerSpeech();return rows;
+ });
+ assert.equal(sharedVoices.length,10);
+ for(const row of sharedVoices){assert.equal(row.id,row.officerId);assert.equal(row.owner,row.expected);assert.ok(row.recorded);}
  const prefs=await page.evaluate(()=>({...liveAudio.preferences}));
  await page.locator('[data-audio-volume="voice"]').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await page.evaluate(()=>liveAudio.officerVoice.current),null);assert.equal(await page.locator('#officer-voice').isVisible(),false);assert.equal(await page.evaluate(()=>liveAudio.preferences.music),prefs.music);assert.equal(await page.evaluate(()=>liveAudio.play('confirm')),true);

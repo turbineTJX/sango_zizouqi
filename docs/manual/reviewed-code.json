@@ -9272,7 +9272,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726": {
+    "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9668,8 +9668,9 @@
       "officer-salaries.mjs": "91d63c2cee66760bc23ee00705becc122f4e56be3d0ab6d5841216d24fae343e",
       "officer-traits.mjs": "7158639e0f918da4c9a9dae978b8178789cbd7a786a6fbec0513299a6f374e7d",
       "officer-voice-events.mjs": "3638575f75cabe48416b82cf056c8e3edd3c723a367630c5b99aa2f7650dd952",
-      "officer-voice-lines.mjs": "35dd2a06fe23537730089a4c003268f88158f0af2396ecc1756f19ce3b0e524d",
-      "officer-voice-player.mjs": "9ae2ca592261342f696b93051aa1bb4196dd0d5934320a04270415a98ec2e57b",
+      "officer-voice-lines.mjs": "5299289c2ffe9896692ca0fa7dfc213445d1358702039af7883f9f6184f66d54",
+      "officer-voice-player.mjs": "bee907304272c4e1334b5a829f12b2b3a7bf8b73c93fe4dedb97be314f03f0fe",
+      "officer-voice-roster.mjs": "37ff2f64c8afc40e3d2fd8ae26d13fbb920c6f5eaec50b3614d24c4b66a2014b",
       "opening-scout-lesson.mjs": "2990caec322e25488ada80fd6003ca2ceb194ae2afd6d8861aced86fa876dbcd",
       "packaging/desktop.mjs": "cb418525b8701c687de5238d4ef5eff8d651b7ec8e33c3d21e60faa0d243a6db",
       "packaging/preload.cjs": "2bfc7eb8aa1aee206e800134acae73376f9f6a3636ace55ee45421e8ef356753",
@@ -9953,20 +9954,20 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726",
+      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T05:02:26.482Z",
-      "note": "规则170复拍人物、典籍、国库授予与收回、三栏装备及宝物编辑器。核对新增谋主从0到1、曹操谋主从2到3、同人同项只取最高、多人相加、吴子先锋加2与横屏点数选择。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T05:19:14.502Z",
+      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726",
+      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T05:02:26.482Z",
-      "note": "规则170复拍人物、典籍、国库授予与收回、三栏装备及宝物编辑器。核对新增谋主从0到1、曹操谋主从2到3、同人同项只取最高、多人相加、吴子先锋加2与横屏点数选择。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T05:19:14.502Z",
+      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "screenshots": "unchanged"
     },
     "action-6": {
       "revision": "2e98379a7c7c8cbd7b94a4314c3e032032fe477a75bfa9c6cc7d6a847fda74d5",
@@ -10393,36 +10394,36 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726",
+      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T05:02:26.482Z",
-      "note": "规则170复拍人物、典籍、国库授予与收回、三栏装备及宝物编辑器。核对新增谋主从0到1、曹操谋主从2到3、同人同项只取最高、多人相加、吴子先锋加2与横屏点数选择。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T05:19:14.502Z",
+      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726",
+      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T05:02:26.482Z",
-      "note": "规则170复拍人物、典籍、国库授予与收回、三栏装备及宝物编辑器。核对新增谋主从0到1、曹操谋主从2到3、同人同项只取最高、多人相加、吴子先锋加2与横屏点数选择。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T05:19:14.502Z",
+      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726",
+      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T05:02:26.482Z",
-      "note": "规则170复拍人物、典籍、国库授予与收回、三栏装备及宝物编辑器。核对新增谋主从0到1、曹操谋主从2到3、同人同项只取最高、多人相加、吴子先锋加2与横屏点数选择。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T05:19:14.502Z",
+      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726",
+      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T05:02:26.482Z",
-      "note": "规则170复拍人物、典籍、国库授予与收回、三栏装备及宝物编辑器。核对新增谋主从0到1、曹操谋主从2到3、同人同项只取最高、多人相加、吴子先锋加2与横屏点数选择。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T05:19:14.502Z",
+      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "screenshots": "unchanged"
     },
     "action-63": {
       "revision": "b2facafa7c6dfe243e888d59df14a67ce148328816cb32d345f5a0da8bf8a9c1",
@@ -10721,12 +10722,12 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "e8fe7d47b0a9a8afa11609d7a44b0aa1ab972303ffb52cf0e8e11b7b65bd7726",
+      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T05:02:26.482Z",
-      "note": "规则170复拍人物、典籍、国库授予与收回、三栏装备及宝物编辑器。核对新增谋主从0到1、曹操谋主从2到3、同人同项只取最高、多人相加、吴子先锋加2与横屏点数选择。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-20T05:19:14.502Z",
+      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "screenshots": "unchanged"
     },
     "action-108": {
       "revision": "04e50f2e129e535b376ee14156a41c27de166f34347b7b3d3ba23769071f59d0",

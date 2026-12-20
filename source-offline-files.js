@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "84359b3296bc031ea2e0453cfa8f762307e69dab533116941070c070cb2b9355",
+  "revision": "d1b71c6c01c42a1e088e20fa5d44c48c13ad15a1fc5b3a2412e20e98093eb2be",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -383,6 +383,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "./officer-voice-events.mjs",
     "./officer-voice-lines.mjs",
     "./officer-voice-player.mjs",
+    "./officer-voice-roster.mjs",
     "./opening-scout-lesson.mjs",
     "./page-guide-targets.mjs",
     "./page-guide-view.mjs",
@@ -949,8 +950,9 @@ self.SANGO_SOURCE_OFFLINE = {
     "officer-salaries.mjs": "91d63c2cee66760bc23ee00705becc122f4e56be3d0ab6d5841216d24fae343e",
     "officer-traits.mjs": "7158639e0f918da4c9a9dae978b8178789cbd7a786a6fbec0513299a6f374e7d",
     "officer-voice-events.mjs": "3638575f75cabe48416b82cf056c8e3edd3c723a367630c5b99aa2f7650dd952",
-    "officer-voice-lines.mjs": "35dd2a06fe23537730089a4c003268f88158f0af2396ecc1756f19ce3b0e524d",
-    "officer-voice-player.mjs": "9ae2ca592261342f696b93051aa1bb4196dd0d5934320a04270415a98ec2e57b",
+    "officer-voice-lines.mjs": "5299289c2ffe9896692ca0fa7dfc213445d1358702039af7883f9f6184f66d54",
+    "officer-voice-player.mjs": "bee907304272c4e1334b5a829f12b2b3a7bf8b73c93fe4dedb97be314f03f0fe",
+    "officer-voice-roster.mjs": "37ff2f64c8afc40e3d2fd8ae26d13fbb920c6f5eaec50b3614d24c4b66a2014b",
     "opening-scout-lesson.mjs": "2990caec322e25488ada80fd6003ca2ceb194ae2afd6d8861aced86fa876dbcd",
     "page-guide-targets.mjs": "b8c7de28a1d1c257bf8f28185e1abda9b58af5c7118b8df7a05e21a2c70110fc",
     "page-guide-view.mjs": "a2e5f03d3413bbd109690c21d3f2b3cc7db39fb4bc759a8534d24f6c267b85bc",

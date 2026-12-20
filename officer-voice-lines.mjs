@@ -1,5 +1,6 @@
 import {OFFICER_BY_ID,BASE_OFFICER_CATALOG} from './officer-catalog.mjs';
 import {OFFICER_CHARACTER_VOICES} from './officer-character-voices.mjs';
+import {NAMED_VOICE_ROSTER,namedVoiceId} from './officer-voice-roster.mjs';
 
 // Presentation only. Gender and the recorded personality determine delivery,
 // independently of force, intellect, faction and game randomness.
@@ -352,14 +353,25 @@ const CHARACTER_PROFILES=Object.fromEntries(BASE_OFFICER_CATALOG.filter(o=>OFFIC
 export function officerVoiceLine(officer,event,{variant=0,signature=false,sovereign=false}={}){
  if(!officer?.id||!officer.name)return null;
  const profile=officerVoiceProfile(officer),personality=VOICE_PROFILES[profile].personality;
- const character=profile===CHARACTER_PROFILES[officer.id]?OFFICER_CHARACTER_VOICES[officer.id]:null;
+ const speaker=namedVoiceId({...OFFICER_BY_ID[officer.id],...officer});
+ const character=OFFICER_CHARACTER_VOICES[speaker];
  const characterText=character&&(sovereign?character.ruler[event]:null)||character?.lines[event];
- if(characterText)return {id:'character-'+officer.id+'-'+(sovereign&&character.ruler[event]?'ruler-':'')+event,text:characterText,profile,character:officer.id,officerId:officer.id,name:officer.name,event};
- if(sovereign&&RULER_LINES[personality][event])return {id:'ruler-'+profile+'-'+event,text:RULER_LINES[personality][event],profile,officerId:officer.id,name:officer.name,event};
+ const cue={profile,officerId:officer.id,name:officer.name,event};
+ if(characterText)return {...cue,id:'character-'+speaker+'-'+(sovereign&&character.ruler[event]?'ruler-':'')+event,text:characterText,character:speaker};
+ // Preserve the playable generic line until the player has a complete, approved pack.
+ if(speaker)cue.voicePack=speaker;
+ if(sovereign&&RULER_LINES[personality][event])return {...cue,id:'ruler-'+profile+'-'+event,text:RULER_LINES[personality][event]};
  const special=signature&&profile===SIGNATURE_PROFILES[officer.id]&&OFFICER_SIGNATURES[officer.id],lines=LINES[personality][event];
  if(!lines)return null;
  const index=Math.abs(Math.trunc(variant)||0)%lines.length;
- return {id:special?'signature-'+officer.id:profile+'-'+event+'-'+index,text:special||lines[index],profile,officerId:officer.id,name:officer.name,event};
+ return {...cue,id:special?'signature-'+officer.id:profile+'-'+event+'-'+index,text:special||lines[index]};
+}
+
+export function resolveNamedRecording(line,packs,library){
+ if(!line.voicePack||!packs.has(line.voicePack))return line;
+ const id='character-'+line.voicePack+'-'+(line.id.startsWith('ruler-')?'ruler-':'')+line.event;
+ const entry=library[id];
+ return entry?{...line,id,character:line.voicePack,text:entry.text}:line;
 }
 
 // Only these takes also fit a second situation. Never borrow another speaker,
@@ -378,10 +390,15 @@ const CHARACTER_ALTERNATES={
  'person-425':{start:'order',acknowledge:'recruit',rare:{start:'march'}},
  'person-376':{start:'order',rare:{start:'march'}}
 };
-export function officerVoiceOptions(line){
+export function officerVoiceOptions(line,library={}){
  const {character,profile,event,id}=line;
  const regular=[{id,text:line.text}],rare=[];
- if(character&&id==='character-'+character+'-'+event){
+ if(character&&character===line.voicePack){
+  for(const [suffix,list] of [['-alt',regular],['-rare',rare]]){
+   const take=id+suffix;
+   if(library[take])list.push({id:take,text:library[take].text});
+  }
+ }else if(character&&id==='character-'+character+'-'+event){
   const add=(list,key)=>{
    const text=OFFICER_CHARACTER_VOICES[character]?.lines[key];
    if(text)list.push({id:'character-'+character+'-'+key,text});
@@ -402,8 +419,9 @@ export function officerVoiceOptions(line){
 }
 
 // Settings can audition the ensemble without consuming in-game cooldowns.
-export function createOfficerVoiceSampler(){
- const ids=Object.keys(OFFICER_CHARACTER_VOICES),events=['start','acknowledge','tactic','complete','victory'];
+export function createOfficerVoiceSampler(packs=new Set()){
+ const cast=new Map(NAMED_VOICE_ROSTER.filter(o=>OFFICER_CHARACTER_VOICES[o.id]||packs.has(o.id)).map(o=>[o.id,o]));
+ const ids=[...cast.keys()],events=['start','acknowledge','tactic','complete','victory'];
  let remaining=ids.filter(id=>id!=='cao'),last=null;
  return random=>{
   let id='cao',event='start';
@@ -415,7 +433,7 @@ export function createOfficerVoiceSampler(){
    event=events[Math.floor(random()*events.length)];
   }
   last=id;
-  return officerVoiceLine(OFFICER_BY_ID[id],event);
+  return officerVoiceLine(OFFICER_BY_ID[id]||cast.get(id),event);
  };
 }
 export function allOfficerVoiceLines(){
