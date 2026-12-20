@@ -2,7 +2,7 @@ import {cityForce} from './city-units.mjs';
 import {cityIntelligence,intelligenceWorld} from './strategic-vision.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {trainingRate} from './troop-training.mjs';
-import {canTrain} from './domestic.mjs';
+import {canTrain} from './domestic-state.mjs';
 import {troopTypes} from './troop-equipment.mjs';
 import {factionsHostile} from './diplomacy-relations.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
@@ -19,7 +19,6 @@ export function estimatedEmergencyDefense(c,view){
  const men=Math.floor(Math.min(ECONOMY_RULES.ai.cityTroopTarget,Math.max(0,c.manpower-(c.domestic?.reserved||0)),Math.max(0,c.gold)/Math.min(...rates)));
  return men<MIN_UNIT_TROOPS?{men:0,power:0}:{men,power:men*PLANNING.opposition.emergencyPowerPerMan};
 }
-
 export function observedCityDefense(view,c,power,{emergency=true}={}){
  if(c.gold===null||(c.observedOwner&&c.observedOwner!==c.owner))return {field:MOVEMENT_RULES.vision.unknownDefense,emergencyMen:0,emergencyPower:0,walls:0,total:MOVEMENT_RULES.vision.unknownDefense};
  const remembered=rememberedGarrison(view,c).reduce((n,r)=>n+(r.army?power(view,r.army):r.troops),0);
@@ -28,7 +27,6 @@ export function observedCityDefense(view,c,power,{emergency=true}={}){
  const walls=local+muster.power>0?gateDurability(c).hp/6:0;
  return {field:local,emergencyMen:muster.men,emergencyPower:muster.power,walls,total:local+muster.power+walls};
 }
-
 export function rememberedGarrison(view,c){
  if(!c.observedArmies?.length||c.observedOwner&&c.observedOwner!==c.owner)return [];
  const {day,vision,playerFaction}=view.campaign,record=vision?.factions[playerFaction];
@@ -50,7 +48,6 @@ export function rememberedGarrison(view,c){
  }
  return stationed;
 }
-
 // A city can be relieved during the approach AND the ensuing battle. Observed
 // approaching armies count in full; possible departures retain home defenders.
 export function assessStrategicOpposition(s,{faction,target,approachDays,siegeDays,power,arrivalDays}){

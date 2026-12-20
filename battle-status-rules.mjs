@@ -2,7 +2,7 @@ import {STATUS_LIBRARY,STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES} from './dat
 import {hexDistance,hexNeighbors} from './hex-grid.mjs';
 import {canOccupy} from './battlefield.mjs';
 import {appendBattleLog} from './battle-log.mjs';
-import {bondBlocksEffect,bondSwiftEffect} from './bonds.mjs';
+import {bondBlocksEffect,bondSwiftEffect} from './bond-state.mjs';
 
 export {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES};
 export const effectiveStatus=(b,u,key)=>{const s=u.statuses?.[key];return (s?.sources||[s]).find(v=>v?.until>b.tick&&(!v.bondSwiftTier||bondSwiftEffect(b,u))&&!bondBlocksEffect(b,u,v,{beneficial:STATUS_DEFINITIONS[key]?.tone==='buff'}));};

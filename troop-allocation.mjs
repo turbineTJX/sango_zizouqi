@@ -1,8 +1,9 @@
 import {addCityGold} from './city-resources.mjs';
-import {canRefill} from './domestic.mjs';
+import {canRefill} from './domestic-state.mjs';
 import {trainingCost,affordableTraining} from './troop-training.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
+
 export const MIN_UNIT_TROOPS=1000;
 export function troopAllocationLimit(s,c,u,targets={},units=[]){
  const capacity=Math.max(0,troopCapacity(u)-(u.wounded||0));

@@ -1,13 +1,14 @@
 import {mapNode,mapNodes} from './road-network.mjs';
-import {FACTIONS} from './engine.mjs';
+import {FACTIONS} from './national-scenarios.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
 import {roadCost} from './strategic-movement.mjs';
-import {lightPersonnelSpeed} from './personnel-movement.mjs';
+import {lightPersonnelSpeed,recallOfficerMission} from './personnel-journey.mjs';
 import {personnelEvent,sendOfficerHome} from './officer-fates.mjs';
-import {validateDiplomaticMission} from './diplomacy.mjs';
+import {validateDiplomaticMission} from './diplomatic-travel.mjs';
 import {missionUnits} from './city-personnel.mjs';
 
 export {missionUnits,missionOfficer} from './city-personnel.mjs';
+export {recallOfficerMission,returnOfficerMission} from './personnel-journey.mjs';
 
 const town=mapNode;
 export function beginOfficerMission(s,a,unit,targetCity){
@@ -16,14 +17,6 @@ export function beginOfficerMission(s,a,unit,targetCity){
  unit.mission={actionId:a.action.id,homeCity:a.cityId,faction:town(s,a.cityId).owner,targetCity,location:a.cityId,route,progress:0,phase:'outbound',workDone:false,cancelled:false,lastDay:s.campaign.day-1};
  personnelEvent(s,`mission:${a.action.id}:out`,'MISSION',unit,`${unit.name}离开${town(s,a.cityId).name}，前往${town(s,targetCity).name}接洽人才。`);
 }
-export function recallOfficerMission(s,unit){
- const m=unit.mission;if(!m)return;m.cancelled=true;if(m.phase==='return')return;
- const first=m.route[0],p=m.progress;
- m.phase='return';
- if(first&&p>0){const from=m.location;m.location=first;m.route=[from,...(findCampaignRoute(s,from,m.homeCity)||[])];m.progress=roadCost(s,first,from)-p;}
- else {m.route=findCampaignRoute(s,m.location,m.homeCity)||[];m.progress=0;}
-}
-export function returnOfficerMission(s,unit){const m=unit.mission;if(!m)return;m.workDone=true;m.phase='return';m.route=findCampaignRoute(s,m.location,m.homeCity)||[];m.progress=0;}
 export function advanceOfficerMissions(s){
  for(const u of missionUnits(s)){
   const m=u.mission;if(m.type==='diplomacy'||m.lastDay===s.campaign.day)continue;m.lastDay=s.campaign.day;

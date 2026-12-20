@@ -1,6 +1,5 @@
 import {orderSummary} from './officer-commands.mjs';
 import {percentText} from './number-rules.mjs';
-import {stratagemScopeText} from './stratagem-area.mjs';
 import {OFFICER_BY_ID,officerTemplate} from './officer-catalog.mjs';
 import {STRATAGEMS} from './active-stratagems.mjs';
 import {OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
@@ -34,6 +33,14 @@ export function stratagemProfile(key,holder,bondBonus=0){
 }
 export function selectStratagemSource(commanders,key,bondBonus=0){
  return (commanders||[]).filter(c=>commanderStratagems(c).includes(key)).map(c=>stratagemProfile(key,c,bondBonus)).sort((a,b)=>b.power-a.power||Number(a.role!=='leader')-Number(b.role!=='leader')||a.id.localeCompare(b.id))[0]||null;
+}
+export function stratagemScopeText(s){
+ const r=s.scope;
+ if(r?.anchor==='provider')return `施放者本队周围${r.radius}格 · 其他友军`;
+ if(r?.shape==='unit')return '单支友军';
+ if(r?.shape==='circle')return `圆形半径${r.radius}格`;
+ if(r?.shape==='rectangle')return `矩形${r.width}×${r.height}格，可旋转`;
+ return r?.shape==='battlefield'?'全战场 · 不分敌我':r?.shape==='reserve'?'已抵达后备部队':'全军效果';
 }
 export function stratagemEffectSummary(p){
  if(!p)return '无可用提供者';

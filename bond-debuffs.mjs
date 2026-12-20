@@ -1,6 +1,6 @@
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
-import {bondOnField,bondLevels,sideBondDetails} from './bonds.mjs';
-import {hasStatus,setStatus} from './tactics.mjs';
+import {bondOnField,bondLevels,sideBondDetails} from './bond-state.mjs';
+import {hasStatus,setStatus} from './battle-status-effects.mjs';
 import {STATUS_DEFINITIONS,statusNotice} from './battle-status-rules.mjs';
 
 const designs=()=>Object.entries(BOND_DESIGNS).filter(([,d])=>d.onceDebuff);

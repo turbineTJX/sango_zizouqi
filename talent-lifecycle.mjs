@@ -1,28 +1,19 @@
-import {isAITurnStart} from './ai-turn.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
 import {conquerTreasures,followTreasureOfficerFaction} from './treasures.mjs';
 import {workProfile,workQuantity} from './work-traits.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
-import {appendActivityNode} from './activity-nodes.mjs';
 import {activityByDay} from './activity-query-index.mjs';
 import {retainFactionMerit,meritChangeText,PROGRESSION} from './progression.mjs';
 import {settleOfficerMerit,settleMeritCapacity} from './campaign-merit.mjs';
-import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
-import {cityNeedsAgriculture,cityNeedsCommerce} from './economy.mjs';
-import {plannedOfficer,domesticIntentWeight} from './strategic-intent.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
-import {dismissDiplomat} from './diplomacy.mjs';
+import {dismissDiplomat} from './diplomatic-operations.mjs';
 import {recallScout} from './scouting.mjs';
-import {domesticStaffing} from './domestic-staffing.mjs';
-import {assignDomestic,assignmentFor,setDomesticPriority} from './domestic.mjs';
+import {assignDomestic} from './domestic-appointments.mjs';
 import {appointGovernor} from './campaign-personnel.mjs';
 import {disbandCityUnits} from './campaign-muster.mjs';
-import {DIRECTIONS} from './domestic-designs.mjs';
-import {playerFaction,isAIControlled} from './player-faction.mjs';
-import {rankOfficerCandidates} from './officer-recommendation.mjs';
-import {withCitySupplyQueries} from './city-logistics.mjs';
-import {lightPersonnelSpeed,startPersonnelJourney} from './personnel-movement.mjs';
+import {playerFaction} from './player-faction.mjs';
+import {lightPersonnelSpeed,startPersonnelJourney} from './personnel-journey.mjs';
 import {roadCost} from './strategic-movement.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 import {OFFICER_BY_ID,OFFICER_CATALOG} from './officer-catalog.mjs';
@@ -30,26 +21,15 @@ import {passiveList} from './passives.mjs';
 import {makeOfficer,newGame,validateSave,log,FACTIONS} from './engine.mjs';
 import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} from './national-scenarios.mjs';
 import {relationshipInfo,changeRelationshipScore} from './relationships.mjs';
-import {strategicTraits} from './strategic-traits.mjs';
-import {contactProgress,recommendationFit,introductionProgress,TALENT_RULES,clamp,talentTurn,talentKey,talentQuality,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,nearby,localContact,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
+import {contactProgress,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
 import {scenarioDateDay} from './scenario-date.mjs';
 import {configuredScenarioOfficer} from './scenario-opening.mjs';
+import {data,day,talentRandom,report,record} from './talent-search.mjs';
 
-const data=s=>s.campaign.talent;
-const day=s=>s.campaign.day;
-export function talentRandom(s){const t=data(s);t.seed=(Math.imul(t.seed,1664525)+1013904223)>>>0;return t.seed/4294967296;}
+export {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
+export {talentRandom,seekTalent,seekIntroductions,discoverTalent,unknownTalent,talentCandidates} from './talent-search.mjs';
+
 const randomInt=(s,a,b)=>a+Math.floor(talentRandom(s)*(b-a+1));
-function report(s,code,id,text,faction=playerFaction(s),extra={}){
- const t=data(s);t.reports.unshift({day:day(s),code,personId:id,faction,text,...extra});t.reports=t.reports.slice(0,160);
- const person=servingPeople(s).get(id),project=t.projects[talentKey(id,faction)],cityId=project?.cityId||person?.location||s.campaign.domestic.people.find(p=>p.id===id)?.cityId||null;
- appendActivityNode(s,{sourceId:'talent:'+s.campaign.activity?.nextSequence,category:'talent',phase:code,faction,officerId:id,officerIds:project?.executorId?[project.executorId]:[],cityId,siteId:person?.location||s.campaign.domestic.people.find(p=>p.id===id)?.cityId||cityId,text,result:extra});
- if(faction===playerFaction(s)&&['discovered','signed','loyalty-low','resigned','changed-side','offer-paused','project-closed'].includes(code)){
-  const d=s.campaign.domestic,person=servingPeople(s).get(id),project=t.projects[talentKey(id,faction)];
-  d.events.unshift({id:d.nextId++,actionId:null,assignmentId:null,cityId:project?.cityId||person?.location||d.people.find(p=>p.id===id)?.cityId||null,officerId:id,faction,day:day(s),phase:'event',text,result:{talentCode:code},important:true,read:false});d.events=d.events.slice(0,240);
- }
- if(faction===playerFaction(s))log(s,`第${day(s)}天：${text}`,'event');
-}
-function record(s,id){return data(s).records[id]??={phase:'WAIT',phaseUntilDay:0,hardWaitUntilDay:0,defeatHistory:[],rejoinBlocks:{},idleTurns:0,idleDays:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0,graceUntilDay:day(s)+90,lastDutyDay:0,voluntaryFaction:null,meritFaction:null};}
 export function initializeTalent(s){
  s.campaign.talent={version:TALENT_RULES.version,seed:(s.seed^0x9a325f17)>>>0,records:{},projects:{},knowledge:{},demands:{},demandSignature:'',demandMonth:-1,reports:[],processedEvents:[],defeats:{},lastDay:day(s)-1,nextProject:1};
  const occupied=servingPeople(s),spec=nationalScenario(s.campaign.scenarioId),t=data(s),presets=new Map((spec?nationalPersonnel(spec.id,s.cities):[]).map(o=>[o.id,o]));let index=0,missing=0;
@@ -71,39 +51,6 @@ export function initializeTalent(s){
  if(missing)report(s,'initialization',null,`${missing}名人物暂无活动城市配置，暂按地图顺序分布；不代表历史地理。`);
  refreshTalentDemand(s,true);
 }
-// Hidden people are ranked only when an actual search ends. For an ordinary
-// search keep the existing draw, favor acquaintances and personal affinity.
-export function seekTalent(s,pool,u,faction,draw=0){
- const choices=pool.filter(p=>p.status==='FREE'&&!p.travel&&!data(s).knowledge[faction]?.[p.id]?.locationConfirmed);
- if(!choices.length)return null;
- const score=p=>recommendationFit(s,p.id,u.id)+(record(s,p.id).phase==='SEEK'?6:0);
- const scored=choices.map(p=>({p,value:score(p)})),top=Math.max(...scored.map(x=>x.value));
- const best=scored.filter(x=>x.value===top);
- const {p}=best[Math.floor(draw*best.length)];
- return discoverTalent(s,p.id,faction,u.id)?p:null;
-}
-// One actual search, even for a gifted finder. The second person must be
-// independently eligible at the same location and costs no additional draw.
-export function seekIntroductions(s,pool,u,faction,draw=0,full=true){
- const people=[],limit=full?strategicTraits(u,'seekPeers')[0]?.strategic.count??1:1;
- for(let i=0;i<limit;i++){
-  const p=seekTalent(s,pool,u,faction,draw);
-  if(!p)break;
-  people.push(p);
- }
- return people;
-}
-export function discoverTalent(s,id,faction,sourceId=null){
- const p=s.campaign.domestic.people.find(p=>p.id===id&&p.status==='FREE'&&!p.travel);if(!p)return false;
- const t=data(s),k=(t.knowledge[faction]??={})[id],r=record(s,id);
- const sponsorId=k?.locationConfirmed?k.sponsorId:sourceId&&servingPeople(s).get(sourceId)?.faction===faction?sourceId:null;
- const known=t.knowledge[faction][id]={discovered:true,lastKnownCityId:p.cityId,lastSeenDay:day(s),locationConfirmed:true,...(sponsorId?{sponsorId}:{})};
- const {W,sponsor}=willingness(s,id,faction);
- const attitude=known.lastReportedAttitude=W>=60?r.phase==='SEEK'?'ready':'waiting':'unwilling';
- const by=sponsor?`${OFFICER_BY_ID[sponsor.id].name}举荐，入仕意愿增加${sponsor.bonus}。`:'';
- if(!k?.locationConfirmed)report(s,'discovered',id,`发现${OFFICER_BY_ID[id].name}在${mapNode(s,p.cityId).name}。${by}${TALENT_REASONS[attitude]}。`,faction);
- return true;
-}
 export function activateScheduledScenarioPeople(s){
  if(!s.campaign.domestic.people.some(p=>p.status==='NOT_DEBUTED'&&p.debutDay<=day(s)))return;
  const spec=nationalScenario(s.campaign.scenarioId);if(!spec)return;
@@ -124,7 +71,6 @@ export function activateScheduledScenarioPeople(s){
   else {p.status='FREE';if(entry?.state==='serving'&&p.unit){p.unit.troops=0;p.unit.wounded=0;}}
  }
 }
-export function unknownTalent(s,cityId,faction){return s.campaign.domestic.people.filter(p=>p.status==='FREE'&&!p.travel&&!data(s).knowledge[faction]?.[p.id]?.locationConfirmed&&localContact(s,cityId,p.cityId));}
 // Invitations and local volunteers move the same real person from its actual
 // location, using the existing personnel journey rather than a duplicate.
 function moveFreeTalentIntoService(s,free,unit,faction,homeCity){
@@ -140,23 +86,6 @@ export function welcomeBanditTalent(s,id,faction,homeCity,campName){
  Object.assign(r,{meritFaction:faction,idleTurns:0,idleDays:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0,graceUntilDay:day(s)+91,voluntaryFaction:faction});
  for(const knowledge of Object.values(data(s).knowledge))if(knowledge[id])knowledge[id].locationConfirmed=false;
  report(s,'signed',id,`${unit.name}闻${campName}已平，前来投效${home.name}${recruit.destination?'，正沿道路赴任':''}。`,faction,{banditVolunteer:true});refreshTalentDemand(s,true);return true;
-}
-export function talentCandidates(s,c,mode){
- const context=talentContext(s,mode==='persuade'?c.owner:null),t=data(s),ids=mode==='hire'?s.campaign.domestic.people.filter(p=>p.status==='FREE'&&!p.travel&&nearby(s,c.id,p.cityId)&&t.knowledge[c.owner]?.[p.id]?.locationConfirmed).map(p=>p.id):persuasionTargets(s,c.owner).filter(o=>nearby(s,c.id,o.location)).map(o=>o.unit.id),f=context.factions[c.owner]||{N:0,D:1};
- const eligible=(id,city,kind)=>kind==='persuade'?persuasionEligibility(s,id,c.owner,city,context):talentEligibility(s,id,c.owner,city,kind,context);
- const candidates=[];
- for(const id of ids){
-  const check=eligible(id,c.id,mode);if(!check.ok)continue;
-  const saved=t.projects[talentKey(id,c.owner)],p=saved?.state==='CLOSED'?null:saved,need=projectNeed(id,mode);if(p?.progress>=need||p?.lastAttemptTurn===talentTurn(s))continue;
-  if(s.campaign.domestic.assignments.some(a=>{const reserved=a.action||a.proposal?.pick;return s.cities.find(c=>c.id===a.cityId)?.owner===c.owner&&reserved?.targetId===id&&['hire','persuade','disaffect'].includes(reserved.key);}))continue;
-  const score=(mode==='hire'?70:45)+Math.floor(15*(p?.progress||0)/need)+clamp((check.Q-70)/2,0,15)+(mode==='hire'&&check.W>=80?5:0);
-  candidates.push({id,score,check,progress:p?.progress||0,created:p?.createdOrder??Number.MAX_SAFE_INTEGER});
- }
- // Existing projects get first use of the faction's paid parallel slots.
- const all=Object.values(t.projects).filter(p=>p.factionId===c.owner&&p.state!=='CLOSED'&&p.progress>0&&p.progress<projectNeed(p.personId,p.mode)&&eligible(p.personId,p.cityId,p.mode).ok).sort((a,b)=>talentQuality(OFFICER_BY_ID[b.personId])-talentQuality(OFFICER_BY_ID[a.personId])||a.createdOrder-b.createdOrder);
- const limit=Math.max(1,f.D-f.N),active=s.campaign.domestic.assignments.filter(a=>s.cities.find(c=>c.id===a.cityId)?.owner===c.owner&&['hire','persuade'].includes(a.action?.key)).map(a=>a.action.targetId);
- const reserved=new Set([...active,...all.map(p=>p.personId)].slice(0,limit));
- return candidates.filter(x=>reserved.has(x.id)||reserved.size<limit).sort((a,b)=>Number(b.progress>0)-Number(a.progress>0)||b.score-a.score||a.created-b.created||a.id.localeCompare(b.id));
 }
 export function startTalentProject(s,a,c){
  const x=a.action,t=data(s),key=talentKey(x.targetId,c.owner);
@@ -366,7 +295,6 @@ export function refreshTalentProjects(s){
   if(attitude!==k.lastReportedAttitude){k.lastReportedAttitude=attitude;report(s,'attitude',id,`${OFFICER_BY_ID[id].name}：${TALENT_REASONS[attitude]}${w.H?'（有旧主顾虑）':''}。`,f);}
  }
 }
-export {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
 export function talentSummary(s,faction=playerFaction(s)){
  const context=talentContext(s),f=context.factions[faction]||{N:0,D:1},t=data(s);
  const knowledge=t.knowledge[faction]||{},ids=new Set(Object.keys(knowledge));

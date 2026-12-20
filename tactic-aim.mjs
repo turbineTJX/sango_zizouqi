@@ -2,7 +2,7 @@ import {hexDistance,insideHexGrid} from './hex-grid.mjs';
 import {tacticShapeCells} from './tactic-positioning.mjs';
 import {isTargetable} from './engagement.mjs';
 import {decoyTargets,statusOn,statusValue,STATUS_DEFINITIONS} from './battle-status-rules.mjs';
-import {bondBlocksEffect} from './bonds.mjs';
+import {bondBlocksEffect} from './bond-state.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {battleBuildings} from './building-rules.mjs';
 

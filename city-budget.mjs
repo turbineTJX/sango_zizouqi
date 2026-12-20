@@ -1,34 +1,22 @@
 import {completeDaysText} from './number-rules.mjs';
-import {cityRecurringIncome,cityMaintenance} from './economy.mjs';
-import {actionCandidates,ACTIONS,pendingDomesticOrder} from './domestic.mjs';
+import {cityRecurringIncome} from './economy.mjs';
+import {actionCandidates} from './domestic-candidates.mjs';
+import {ACTIONS} from './domestic-designs.mjs';
+import {pendingDomesticOrder} from './domestic-state.mjs';
 import {cityInformation} from './information-display.mjs';
 import {grainCapacity} from './city-resources.mjs';
 import {citySupplyBudgets,forecastArmySupply,localFoodUse} from './city-logistics.mjs';
-export {citySupplyBudgets} from './city-logistics.mjs';
 import {committedCityGrain,plannedOfficer} from './strategic-intent.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {diplomaticAssetReserve} from './diplomacy-relations.mjs';
-import {trainingCost} from './troop-training.mjs';
-import {DIPLOMACY_RULES,DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
-import {withPlanningQueries} from './planning-queries.mjs';
+import {withPlanningQueries,cachedBudget,cachedCityBudget} from './planning-queries.mjs';
+import {readCityGoldCommitment,committedCityGold} from './city-commitments.mjs';
+
+export {citySupplyBudgets} from './city-logistics.mjs';
+export {withCityBudgetQueries} from './planning-queries.mjs';
 
 const fmt=n=>Math.ceil(n).toLocaleString('zh-CN');
-let budgetQueryScope=null;
-export function withCityBudgetQueries(evaluate){
- if(budgetQueryScope)return evaluate();budgetQueryScope={cities:new WeakMap(),forecasts:new WeakMap(),nextForecast:0};
- try{return evaluate();}finally{budgetQueryScope=null;}
-}
-function cachedBudget(s,c,kind,key,evaluate){
- if(!budgetQueryScope)return evaluate();
- let cities=budgetQueryScope.cities.get(s);if(!cities){cities=new WeakMap();budgetQueryScope.cities.set(s,cities);}
- let values=cities.get(c);if(!values){values=new Map();cities.set(c,values);}
- const cacheKey=kind+key;if(!values.has(cacheKey))values.set(cacheKey,evaluate());
- // Summaries are flat records. Orders retain their original read-only source
- // references, just as the uncached filter does; containers remain detached.
- return Object.fromEntries(Object.entries(values.get(cacheKey)).map(([name,value])=>[name,Array.isArray(value)?[...value]:value&&typeof value==='object'?{...value}:value]));
-}
 // A read-only forecast. Paid work is excluded, and speculative work rewards
 // or cargo still on the road are never treated as spendable city stocks.
 // Estimate one executable round of work, rather than a separate construction
@@ -48,33 +36,15 @@ function nextWorkCost(s,c,assignments,workPolicy){
  return cost;
 }
 export function cityGoldCommitment(s,c,{includeWork=false,workPolicy='all'}={}){
- return cachedBudget(s,c,'gold',JSON.stringify([includeWork,workPolicy]),()=>readCityGoldCommitment(s,c,{includeWork,workPolicy}));
-}
-function readCityGoldCommitment(s,c,{includeWork,workPolicy}){
- const days=ECONOMY_RULES.budget.days,toHarvest=10-(s.campaign.day-1)%10;
- const assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
- const work=includeWork?nextWorkCost(s,c,assignments,workPolicy):0;
- const diplomacy=s.campaign.diplomacy,appointments=(diplomacy?.assignments||[]).filter(a=>a.faction===c.owner&&a.homeCity===c.id&&!a.projectId&&!a.dismissed);
- const farePerDay=[...c.units,...s.campaign.idle.filter(o=>o.location===c.id).map(o=>o.unit)].filter(u=>u.mission?.type==='diplomacy'&&u.mission.homeCity===c.id).length*DIPLOMACY_RULES.dailyFare;
- const contactFees=appointments.reduce((n,a)=>n+DIPLOMACY_DIRECTIONS[a.direction].fee,0),fees=contactFees+farePerDay*days;
- const obligations=(diplomacy?.contracts||[]).filter(p=>p.status==='signed'&&p.sites[c.owner]===c.id).flatMap(p=>p.clauses.filter(x=>x.kind==='gold'&&x.deferred&&x.from===c.owner&&x.status==='waiting'&&x.dueDay<s.campaign.day+days).map(x=>({due:x.dueDay,amount:Math.max(0,x.amount-x.delivered-(p.escrow.find(e=>e.clauseId===x.id)?.amount||0))})));
- const debt=obligations.reduce((n,x)=>n+x.amount,0),debtBefore=obligations.filter(x=>x.due<s.campaign.day+toHarvest).reduce((n,x)=>n+x.amount,0);
- const orders=s.campaign.domestic.orders.filter(q=>q.cityId===c.id);
- const training=orders.filter(q=>q.kind==='expedition').reduce((n,q)=>n+(q.troops?c.units.reduce((m,u)=>m+trainingCost(u,Math.max(0,(q.troops[u.id]||u.troops)-u.troops),c),0):0),0);
- const cargo=orders.filter(q=>q.kind==='transfer').reduce((n,q)=>n+(q.cargo?.gold||0),0);
- const goldBuffer=Math.max(c.budget.goldReserve,fees||debt?(diplomacy?.policies[c.owner]?.goldReserve||0):0);
- const goldReserved=goldBuffer+diplomaticAssetReserve(s,c.owner,'gold',c.id);
- const upkeep=cityMaintenance(s,c),maintenance=upkeep.gold;
- return {work,fees,training,cargo,debt,orders,contactFees,farePerDay,debtBefore,maintenance,payroll:{gold:upkeep.salary,arrears:upkeep.arrears,count:upkeep.officers.length},goldBuffer,goldReserved,total:Math.ceil(work+fees+training+cargo+debt+maintenance)+goldReserved};
+ if(!includeWork)return committedCityGold(s,c,workPolicy);
+ return cachedBudget(s,c,'gold',JSON.stringify([true,workPolicy]),()=>{
+  const assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
+  return readCityGoldCommitment(s,c,nextWorkCost(s,c,assignments,workPolicy));
+ });
 }
 export function cityBudget(s,c,{supplies=citySupplyBudgets(s),supplyForecast=forecastArmySupply(s,{supplies}),includeWork=true,workPolicy='all'}={}){
- // Supply forecasts can be caller-provided counterfactuals. Their object
- // identities are part of the query key, rather than just the city's id.
- if(!budgetQueryScope)return readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy});
- const roots=budgetQueryScope.forecasts;
- let bySupplies=roots.get(supplies);if(!bySupplies){bySupplies=new WeakMap();roots.set(supplies,bySupplies);}
- let token=bySupplies.get(supplyForecast);if(token===undefined){token=++budgetQueryScope.nextForecast;bySupplies.set(supplyForecast,token);}
- return cachedBudget(s,c,'budget',JSON.stringify([includeWork,workPolicy,token]),()=>readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}));
+ const options={supplies,supplyForecast,includeWork,workPolicy};
+ return cachedCityBudget(s,c,options,()=>readCityBudget(s,c,options));
 }
 function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
  const days=ECONOMY_RULES.budget.days,toHarvest=10-(s.campaign.day-1)%10;

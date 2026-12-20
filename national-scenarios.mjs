@@ -3,7 +3,7 @@ import {NATIONAL_MAP as MAP_SOURCE} from './data/national-map.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {NATIONAL_ROAD_DESIGNS} from './data/design/roads.mjs';
 import {ATLAS_CITY_ADDITIONS} from './data/design/atlas-cities.mjs';
-import {NATIONAL_SCENARIO_DESIGNS,SP11_OPENINGS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS,BUILTIN_PERSONNEL_EXCLUSIONS} from './data/design/national-scenarios.mjs';
+import {SP11_OPENINGS,EXTRA_FACTION_DESIGNS,ATLAS_SCENARIO_ANCHORS} from './data/design/national-scenarios.mjs';
 import {SP11_PEOPLE,SP11_EXCLUDED} from './data/design/s11-openings.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
@@ -12,14 +12,13 @@ export const NATIONAL_MAP_COUNTS=Object.fromEntries(['city','gate','port'].map(k
 import {OFFICER_CATALOG,OFFICER_BY_ID,currentOfficerLibrary,withOfficerLibrary} from './officer-catalog.mjs';
 import {regionalOfficerPack,s11OfficerId} from './officer-library-data.mjs';
 import {HAN_OPENINGS} from './data/design/han-openings.mjs';
-import {validateScenarioDocument,scenarioRuntimeId,scenarioPeople,scenarioTown} from './scenario-document.mjs';
+import {NATIONAL_SCENARIOS,referenceFaction,referencePerson,scenarioDebutYear,scenarioOfficerEligible,
+ validateScenarioDocument,scenarioRuntimeId,scenarioPeople,scenarioTown} from './scenario-rules.mjs';
+export {NATIONAL_SCENARIOS,scenarioDebutYear,scenarioOfficerEligible} from './scenario-rules.mjs';
 import {attachFactionTable,registerRuntimeFaction} from './faction-registry.mjs';
 import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
 
-const referenceFaction=n=>n===1?'cao':n===8?'yuan':n?`force-${n}`:'neutral';
-const referencePeople=new Map(REFERENCE_SCENARIO.people.map(p=>[p.sourceId,p]));
-export const scenarioDebutYear=u=>u.sourceKind==='common'?referencePeople.get(u.sourceId)?.debutYear??u.profileSource?.yearAvailable:REGIONAL_BY_ID[u.id]?.from??u.profileSource?.yearAvailable;
 const personDebutYear=(spec,u)=>Math.max((u.birthYear||spec.year-16)+16,scenarioDebutYear(u)||spec.year);
 const availableYear=(spec,u)=>Math.max(spec.year,personDebutYear(spec,u));
 const extraFactions=Object.fromEntries(Object.entries(EXTRA_FACTION_DESIGNS).map(([id,{leaderName,...f}])=>{
@@ -29,7 +28,15 @@ const extraFactions=Object.fromEntries(Object.entries(EXTRA_FACTION_DESIGNS).map
 const sourceFactions=Object.fromEntries(REFERENCE_SCENARIO.forces.map(f=>{const id=referenceFaction(f.sourceId);return [id,{...NATIONAL_MAP.forces[id],name:f.name,short:f.name.slice(0,1),leaderSourceId:f.leaderSourceId}];}));
 export const NATIONAL_FACTIONS={...NATIONAL_MAP.forces,...sourceFactions,...extraFactions};
 attachFactionTable(NATIONAL_FACTIONS);
-export const NATIONAL_SCENARIOS=Object.freeze(NATIONAL_SCENARIO_DESIGNS.map(spec=>({...spec,officerExclusions:[...BUILTIN_PERSONNEL_EXCLUSIONS,...(spec.officerExclusions||[])],factions:spec.factions|| (spec.layout==='reference'?REFERENCE_SCENARIO.forces.map(f=>referenceFaction(f.sourceId)):Object.keys(spec.cityGroups))})));
+
+// Both catalogues share registrations for factions added by the scenario editor.
+export const FACTIONS = {
+  ...NATIONAL_FACTIONS,
+  cao: { ...NATIONAL_FACTIONS.cao, name: '曹操', short: '曹', color: '#79b3a1' },
+  yuan: { ...NATIONAL_FACTIONS.yuan, name: '袁绍', short: '袁', color: '#c17d71' },
+  neutral: { name: '地方势力', short: '守', color: '#b29c77' },
+};
+attachFactionTable(FACTIONS);
 // The seven reference layouts remain the only legal map sources. Packaged
 // documents are additional playable entries and editable templates.
 const packaged=new Map(SP11_OPENINGS.map(row=>[row.runtimeId,row]));
@@ -100,7 +107,7 @@ export function talentScenarioEntry(id,u,cities){
  const spec=nationalScenario(id),historical=spec&&spec.kind!=='fictional';
  const year=historical?availableYear(spec,u):null;
  const earliestTurn=year===null?null:Math.max(0,(year-spec.year)*36);
- const source=referencePeople.get(u.sourceId)?.citySourceId??u.profileSource?.BelongCity;
+ const source=referencePerson(u.sourceId)?.citySourceId??u.profileSource?.BelongCity;
  const city=u.randomProfile?cities.find(c=>c.id===u.randomProfile.cityId):cities.find(c=>c.sourceId===source&&c.kind==='city');
  return {autoEligible:(u.sourceKind==='common'||u.sourceKind==='custom')&&u.profileSource.description>0&&!spec?.officerExclusions?.includes(u.sourceId)&&(!spec?.auditOnly||auditScenarios.get(id).talentIds.includes(u.id)),activityCityIds:city?[city.id]:[],earliestTurn,latestTurn:earliestTurn};
 }
@@ -137,9 +144,6 @@ export function nationalWorld(id){
  // Ports and passes are road nodes, never economic or officer residence cities.
  const nodes=cities.filter(c=>c.kind!=='city').map(({id,name,kind,x,y,province,sourceId})=>({id,name,kind,x,y,province,sourceId,owner:'neutral'}));
  return {cities:cities.filter(c=>c.kind==='city'),...network,junctions:[...network.junctions,...nodes]};
-}
-export function scenarioOfficerEligible(spec,u){
- return ['common','custom'].includes(u.sourceKind)&&!spec.officerExclusions?.includes(u.sourceId)&&(spec.kind==='fictional'||(!u.birthYear||u.birthYear+16<=spec.year)&&(!u.deathYear||u.deathYear>=spec.year)&&(!scenarioDebutYear(u)||scenarioDebutYear(u)<=spec.year));
 }
 const canAppear=(spec,u,includeFuture)=>includeFuture?['common','custom'].includes(u.sourceKind)&&!spec.officerExclusions?.includes(u.sourceId)&&(spec.kind==='fictional'||!u.deathYear||availableYear(spec,u)<=u.deathYear):scenarioOfficerEligible(spec,u);
 // Merge only into the active game or template. Local edits take priority, and
@@ -193,7 +197,7 @@ export function nationalPersonnel(id,cities){
 function openingPersonnel(spec,cities){
  const serving=new Map(hanRoster(spec,cities,true).map(o=>[o.id,o]));
  return OFFICER_CATALOG.map(u=>{
-  const p=u.sourceKind==='common'?referencePeople.get(u.sourceId):null,assignment=serving.get(u.id),year=spec.kind==='fictional'?spec.year:personDebutYear(spec,u);
+  const p=u.sourceKind==='common'?referencePerson(u.sourceId):null,assignment=serving.get(u.id),year=spec.kind==='fictional'?spec.year:personDebutYear(spec,u);
   const regional=REGIONAL_BY_ID[u.id];
   const outsideWindow=regional&&spec.kind!=='fictional'&&Math.max(spec.year,year)>regional.through&&!u.deathYear;
   const excluded=outsideWindow||(!p&&u.sourceKind!=='custom')||p?.state===0||!(u.profileSource?.description>0)||spec.officerExclusions?.includes(u.sourceId);

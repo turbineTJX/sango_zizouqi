@@ -10,7 +10,7 @@ import {playerFaction} from './player-faction.mjs';
 import {admitCityWounded} from './city-wounded.mjs';
 import {residentOfficer} from './city-personnel.mjs';
 import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
-import {canTrain,canRefill,reservedMen} from './domestic.mjs';
+import {canTrain,canRefill,reservedMen} from './domestic-state.mjs';
 import {refreshTalentDemand,addCityGold} from './talent-core.mjs';
 import {activeBattles,isPlanning,syncResources} from './campaign-state.mjs';
 import {mapNode as city} from './road-network.mjs';
@@ -84,13 +84,8 @@ export function prepareDepartureUnitsInPlace(s,cityId,ids,types={},reinforce=fal
 }
 export const createCampaignArmy=prepareCityUnits;
 export function prepareCityUnits(...args){return runCoordinatedAction('prepareCityUnits',args,()=>shared_prepareCityUnits(...args));}
-
 export function changeCityTroop(...args){return runCoordinatedAction('changeCityTroop',args,()=>shared_changeCityTroop(...args));}
-
 export function equipCityUnit(...args){return runCoordinatedAction('equipCityUnit',args,()=>shared_equipCityUnit(...args));}
-
 export function recruitLocalUnits(...args){return runCoordinatedAction('recruitLocalUnits',args,()=>shared_recruitLocalUnits(...args));}
-
 export function disbandCityUnits(...args){return runCoordinatedAction('disbandCityUnits',args,()=>shared_disbandCityUnits(...args));}
-
 export function prepareDepartureUnits(...args){return runCoordinatedAction('prepareDepartureUnits',args,()=>shared_prepareDepartureUnits(...args));}

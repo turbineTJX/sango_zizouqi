@@ -1,4 +1,6 @@
-import {assignDomestic,assignmentFor,besieged,pendingDomesticOrder,domesticPriority,setDomesticPriority,domesticWorkBudget,cancelDomestic,prioritizeManualAppointment} from './domestic.mjs';
+import {assignDomestic,setDomesticPriority,cancelDomestic,prioritizeManualAppointment} from './domestic-appointments.mjs';
+import {assignmentFor,besieged,pendingDomesticOrder,domesticPriority} from './domestic-state.mjs';
+import {domesticWorkBudget} from './domestic-candidates.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
@@ -10,6 +12,7 @@ import {cityNeedsAgriculture,cityNeedsCommerce} from './economy.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
 
 export {domesticPriority,setDomesticPriority};
+
 export function setCityFocus(s,cityId,mode,{faction=playerFaction(s),scheduled=false}={}){
  const c=s.cities.find(c=>c.id===cityId);
  if(!isAITurnStart(s)||!(scheduled?isAIControlled(s,faction):isPlayerControlled(s,faction))||c?.owner!==faction||c.domestic.owner!==faction)return '须在筹划阶段设置己方城市重心';
@@ -25,7 +28,6 @@ export function keepCityAppointment(s,officerId){
  prioritizeManualAppointment(s,a);
  return null;
 }
-
 // Reconsider only idle automatic appointments. A person hand-picked by the
 // player (including a queued appointment) takes precedence over this entire job.
 export function staffFocusedCity(s,c){

@@ -3,7 +3,8 @@ import {HEX_GRID,hexCenter,insideHexGrid,sideCell} from './hex-grid.mjs';
 import {isTargetable} from './engagement.mjs';
 import {CONTROL_STATUSES,STATUS_DEFINITIONS,statusOn} from './battle-status-rules.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
-import {bondBlocksEffect} from './bonds.mjs';
+import {bondBlocksEffect} from './bond-state.mjs';
+export {stratagemScopeText} from './stratagems.mjs';
 import {STRATAGEMS,availableBattleCommanders,selectStratagemSource,battleStratagemProfile} from './stratagems.mjs';
 import {combinationHasEffect,combinationAiTarget} from './stratagem-combinations.mjs';
 import {unitAttributes} from './unit-stats.mjs';
@@ -42,14 +43,6 @@ export function stratagemAreaContains(s,point,u){
  if(s.scope.shape==='unit')return point.x===u.x&&point.y===u.y;
  const a=areaPosition(point),b=areaPosition(u),dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y),r=s.scope;
  return r.shape==='circle'?dx*dx+dy*dy<=r.radius*r.radius+1e-9:dx<=(point.rotation===90?r.height:r.width)/2+1e-9&&dy<=(point.rotation===90?r.width:r.height)/2+1e-9;
-}
-export function stratagemScopeText(s){
- const r=s.scope;
- if(r?.anchor==='provider')return `施放者本队周围${r.radius}格 · 其他友军`;
- if(r?.shape==='unit')return '单支友军';
- if(r?.shape==='circle')return `圆形半径${r.radius}格`;
- if(r?.shape==='rectangle')return `矩形${r.width}×${r.height}格，可旋转`;
- return r?.shape==='battlefield'?'全战场 · 不分敌我':r?.shape==='reserve'?'已抵达后备部队':'全军效果';
 }
 export function stratagemAreaUnits(b,s,side=0){
  return b.sides[s.side===1?1-side:side].units.filter(u=>u.status==='active'&&u.hp>0&&insideHexGrid(u.x,u.y)&&(!s.combination||!u.withdrawing)&&!statusOn(b,u,'stasis')&&(s.side!==1||isTargetable(b,u)));
@@ -127,4 +120,3 @@ export function providerStratagemPoint(b,s,side=0){
  const u=profile&&b.sides[side].units.find(u=>u.id===profile.id&&u.status==='active');
  return u?{x:u.x,y:u.y,rotation:0}:null;
 }
-

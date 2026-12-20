@@ -15,12 +15,12 @@ import {strategicCityBudget,plannedCombatForce} from './ai-policy/faction-assess
 import {cityForce} from './city-units.mjs';
 import {factionsHostile} from './diplomacy-relations.mjs';
 import {activePlans} from './strategic-intent.mjs';
-import {removeDomesticOrder} from './domestic.mjs';
+import {removeDomesticOrder} from './domestic-appointments.mjs';
 import {chosenRoad,roadCost} from './strategic-movement.mjs';
 import {canEquip,equipmentTypes,equipmentCost} from './troop-equipment.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
-import {isTransport} from './personnel-movement.mjs';
+import {isTransport} from './personnel-journey.mjs';
 
 const food=units=>units.reduce((n,u)=>n+u.troops/100+u.wounded/200,0);
 const inBattle=(s,a)=>s.campaign.battles.some(r=>!r.settled&&r.armyIds.includes(a.id));

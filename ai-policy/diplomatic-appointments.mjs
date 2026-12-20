@@ -1,7 +1,8 @@
-import {assignDiplomat,dismissDiplomat,diplomaticCandidates,diplomaticOfficerCandidates,diplomaticOpening,
- prepareDiplomaticProposal,withDiplomaticRouteQueries} from '../diplomacy.mjs';
+import {assignDiplomat,diplomaticCandidates,diplomaticOfficerCandidates,diplomaticOpening,prepareDiplomaticProposal} from '../diplomatic-proposals.mjs';
+import {dismissDiplomat} from '../diplomatic-operations.mjs';
+import {withDiplomaticRouteQueries} from '../diplomatic-travel.mjs';
 import {diplomaticPriorities} from './diplomatic-purpose.mjs';
-import {assignmentFor} from '../domestic.mjs';
+import {assignmentFor} from '../domestic-state.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
 import {diplomaticRate,envoyMethod} from '../diplomatic-traits.mjs';
 import {DIPLOMACY_RULES as R,DIPLOMACY_AI as AI,DIPLOMACY_DIRECTIONS as DIRECTIONS} from '../data/design/diplomacy-rules.mjs';

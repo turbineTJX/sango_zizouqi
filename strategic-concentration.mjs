@@ -1,11 +1,10 @@
 import {inheritConcentration} from './ai-policy/faction-coordination.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {residentOfficer} from './city-personnel.mjs';
-import {removeDomesticOrder} from './domestic.mjs';
+import {removeDomesticOrder} from './domestic-appointments.mjs';
 import {STRATEGIC_PLANNING_RULES as R} from './data/design/strategic-planning-rules.mjs';
 
 export const activeConcentration=(s,faction)=>s.campaign.ai.concentrations.find(p=>p.faction===faction&&p.status==='active');
-
 export function closeConcentration(s,p,status,reason){
  if(p.status!=='active')return;
  p.status=status;p.finishedDay=s.campaign.day;p.reason=reason;
@@ -17,7 +16,6 @@ export function closeConcentration(s,p,status,reason){
   goal.status='cancelled';goal.requirements=[];goal.reason=reason;
  }
 }
-
 export function adoptConcentration(s,faction,candidate){
  const active=activeConcentration(s,faction);
  if(active&&candidate?.concentration&&candidate.staging===active.staging&&candidate.targetCity===active.target){active.score=candidate.score;active.reason=candidate.reason;active.requirements=structuredClone(candidate.requirements);active.full=candidate.concentration.full;return active;}
@@ -29,7 +27,6 @@ export function adoptConcentration(s,faction,candidate){
  s.campaign.ai.concentrations=s.campaign.ai.concentrations.filter(q=>q.status==='active'||q.faction!==faction||q.createdDay!==day);
  s.campaign.ai.concentrations.push(p);return p;
 }
-
 export function progressConcentrations(s,{power,unsafe,reviewFaction=null}){
  const day=s.campaign.day;
  // Keep a bounded diagnostic record; history never blocks a new decision.
@@ -59,7 +56,6 @@ export function progressConcentrations(s,{power,unsafe,reviewFaction=null}){
   if(reviewFaction===p.faction&&!travelling&&!waiting&&!allArrived)closeConcentration(s,p,'cancelled','当前已无有效集结步骤，释放人员与预算后重评');
  }
 }
-
 export function validateConcentrations(s,fail,claimed){
  const ai=s.campaign.ai,day=s.campaign.day,int=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max,city=id=>s.cities.some(c=>c.id===id),active=new Set(),keys=new Set();
  fail(Array.isArray(ai.concentrations)&&ai.concentrations.length<=Object.keys(ai.factions).length*4);

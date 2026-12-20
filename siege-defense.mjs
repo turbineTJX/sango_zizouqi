@@ -1,5 +1,5 @@
 import {cityPersonnel} from './city-personnel.mjs';
-import {canTrain,canRefill} from './domestic.mjs';
+import {canTrain,canRefill} from './domestic-state.mjs';
 import {troopTypes} from './troop-equipment.mjs';
 import {troopAptitude} from './tactic-learning.mjs';
 import {MIN_UNIT_TROOPS,troopAllocationLimit} from './troop-allocation.mjs';
@@ -12,7 +12,6 @@ import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 export function siegeDefenseCandidates(s,cityId){
  return cityPersonnel(s,cityId).filter(o=>(!o.army||o.army.defense&&s.campaign.battles.some(r=>r.awaiting&&!r.settled&&r.kind==='siege'&&r.cityId===cityId&&r.battle.tick===0&&r.armyIds.includes(o.army.id)))&&!o.unit.scouting&&!o.unit.mission);
 }
-
 // Read-only default for the AI and the player's automatic muster button.
 // Each target passes the same treasury, reserve and wounded limits as manual muster.
 export function siegeDefensePlan(s,cityId){

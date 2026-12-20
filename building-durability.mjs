@@ -1,13 +1,10 @@
 import {ensureWatchtowerPosition} from './regional-watchtower.mjs';
-import {BUILDING_DESIGNS,AUXILIARY_BUILDINGS} from './data/design/buildings.mjs';
+import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
+import {DURABLE_BUILDINGS,buildingUnitHp,completedLevel,completedBuildingHp,buildingDurability,buildingWorkMode} from './building-condition.mjs';
 import {buildingCombatState} from './building-rules.mjs';
 
-export const DURABLE_BUILDINGS={...BUILDING_DESIGNS,...AUXILIARY_BUILDINGS};
-export const buildingUnitHp=key=>DURABLE_BUILDINGS[key].durability;
-const completedLevel=(c,key,siteId)=>AUXILIARY_BUILDINGS[key]?(siteId===c.id&&c.domestic.techs.includes('watchtower')?c.domestic.techs.includes('beaconNetwork')?2:1:0):siteId===c.id?Math.max(0,c[key]-(c.domestic.buildingSites[key]||[]).length):(c.domestic.buildingSites[key]||[]).filter(id=>id===siteId).length;
-export const completedBuildingHp=(c,key,siteId=c.id)=>(key==='walls'&&siteId===c.id?12000:0)+completedLevel(c,key,siteId)*buildingUnitHp(key);
-export const buildingDurability=(c,key,siteId=c.id)=>c.buildings?.[key]?.[siteId]||{hp:0,maxHp:0};
-export const gateDurability=c=>buildingDurability(c,'walls');
+export {DURABLE_BUILDINGS,buildingUnitHp,completedBuildingHp,buildingDurability,gateDurability,buildingWorkMode} from './building-condition.mjs';
+
 export function completeTechnologyBuilding(c,id,s=null){
  if(!['watchtower','beaconNetwork'].includes(id))return;
  if(s)ensureWatchtowerPosition(s,c,()=>{const d=s.campaign.domestic;d.seed=(Math.imul(d.seed,1664525)+1013904223)>>>0;return d.seed/4294967296;});
@@ -19,10 +16,6 @@ export function initializeBuildingDurability(c){
  for(const key of Object.keys(DURABLE_BUILDINGS)){
   const maxHp=completedBuildingHp(c,key);if(maxHp)c.buildings[key][c.id]={hp:maxHp,maxHp};
  }
-}
-export function buildingWorkMode(c,key,siteId=c.id){
- const a=buildingDurability(c,key,siteId);
- return a.maxHp>completedBuildingHp(c,key,siteId)?'resume':a.hp<a.maxHp?'repair':'build';
 }
 export function buildingWorkQuote(c,key,siteId,cost,days){
  const a=buildingDurability(c,key,siteId),mode=buildingWorkMode(c,key,siteId),unit=buildingUnitHp(key);

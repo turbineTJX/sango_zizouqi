@@ -8,7 +8,8 @@ import {dispatchScout,recallScout,scoutCandidates,scoutRoute,scoutAssignments,sc
 import {offensivePlans,plannedOfficer} from './strategic-intent.mjs';
 import {factionsHostile,diplomaticAssignment,diplomaticProtection} from './diplomacy-relations.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
-import {assignmentFor,cancelDomestic} from './domestic.mjs';
+import {assignmentFor} from './domestic-state.mjs';
+import {cancelDomestic} from './domestic-appointments.mjs';
 import {STRATEGIC_SCOUTING_RULES as RULES} from './data/design/strategic-scouting-rules.mjs';
 import {staffingOfficer} from './strategic-staffing.mjs';
 import {cityGoldCommitment} from './city-budget.mjs';

@@ -1,6 +1,6 @@
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {localFoodUse} from '../city-logistics.mjs';
-import {personnelRouteDays} from '../personnel-movement.mjs';
+import {personnelRouteDays} from '../personnel-journey.mjs';
 import {safeStrategicTransportRoute} from './transport-route.mjs';
 
 // A forecast for future full-capacity troops is not an actual food emergency.
@@ -13,7 +13,6 @@ export function cityFoodRelief(s,c){
   .reduce((n,o)=>n+o.cargo.grain,0);
  return {urgent:c.grain+inbound<use*toHarvest,use,toHarvest,inbound};
 }
-
 // Historical origins do not reserve a city's stock after a force has left.
 // Release only current local people, carry claims and saved future departures.
 export function planCommitsCityResources(s,p,c){

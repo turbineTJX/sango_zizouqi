@@ -1,11 +1,13 @@
 import {isAIControlled} from '../player-faction.mjs';
-import {dismissDiplomat,diplomaticResources,relationAfterGift} from '../diplomacy.mjs';
+import {dismissDiplomat} from '../diplomatic-operations.mjs';
+import {diplomaticResources} from '../diplomatic-proposals.mjs';
+import {relationAfterGift} from '../diplomatic-traits.mjs';
 import {diplomaticRelation,diplomaticActionUnlocked} from '../diplomatic-access.mjs';
 import {factionsHostile} from '../diplomacy-relations.mjs';
 import {intelligenceWorld,cityIntelligence} from '../strategic-vision.mjs';
 import {cityRoads,mapNode} from '../road-network.mjs';
 import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
-import {cityFoodReserve} from '../domestic.mjs';
+import {cityFoodReserve} from '../domestic-state.mjs';
 import {cityBudget} from '../city-budget.mjs';
 import {DIPLOMACY_RULES as R,DIPLOMACY_RELATION_ACTIONS as ACTIONS,DIPLOMACY_WORK as WORK,DIPLOMACY_RELATION_TIERS as TIERS} from '../data/design/diplomacy-rules.mjs';
 

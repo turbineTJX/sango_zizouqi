@@ -3,16 +3,18 @@ import {mapNode} from './road-network.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
 import {officerActivities} from './officer-activity.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {FACTIONS,log} from './engine.mjs';
+import {FACTIONS} from './national-scenarios.mjs';
+import {log} from './game-log.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
 import {isPlanning} from './campaign-state.mjs';
 import {roadCost,roadDistance} from './strategic-movement.mjs';
-import {startPersonnelJourney} from './personnel-movement.mjs';
-import {cancelDomestic} from './domestic.mjs';
+import {startPersonnelJourney} from './personnel-journey.mjs';
+import {cancelDomestic} from './domestic-appointments.mjs';
 import {factionFundingCity} from './city-resources.mjs';
 import {addCityGold,factionLord,servingPeople} from './talent-core.mjs';
 import {OFFICER_FATE_RULES} from './data/design/officer-fate-rules.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
+
 const town=mapNode;
 export function personnelEvent(s,id,type,unit,text,context=null){
  if(s.campaign.personnelEvents.some(e=>e.id===id))return;

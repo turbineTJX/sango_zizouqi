@@ -1,5 +1,5 @@
-import {servingPeople} from '../talent-core.mjs';
-import {dismissDiplomat} from '../diplomacy.mjs';
+import {servingPeople} from '../serving-people.mjs';
+import {dismissDiplomat} from '../diplomatic-operations.mjs';
 import {isAIControlled} from '../player-faction.mjs';
 import {staffingOfficer} from '../strategic-staffing.mjs';
 import {defendingDiplomaticPost} from './task-ledger.mjs';

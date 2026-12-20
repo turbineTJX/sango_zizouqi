@@ -1,4 +1,4 @@
-import {buildingDurability,buildingWorkMode} from './building-durability.mjs';
+import {buildingDurability,buildingWorkMode} from './building-condition.mjs';
 import {METROPOLITAN_RULES as RULES} from './data/design/metropolitan-areas.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';

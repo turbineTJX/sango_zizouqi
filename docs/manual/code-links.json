@@ -69,7 +69,9 @@
         "ui-materials/scout.svg",
         "ui-materials/treaty.svg",
         "ui-materials/ritual.svg",
-        "ui-materials/standard.svg"
+        "ui-materials/standard.svg",
+        "building-condition.mjs",
+        "strategic-threats.mjs"
       ],
       "chapters": [
         "地图与查询"
@@ -165,7 +167,11 @@
         "data/design/domestic-decision-rules.mjs",
         "city-governance.mjs",
         "domestic-governance-view.mjs",
-        "ai-policy/rule-match.mjs"
+        "ai-policy/rule-match.mjs",
+        "domestic-state.mjs",
+        "domestic-candidates.mjs",
+        "domestic-appointments.mjs",
+        "serving-people.mjs"
       ],
       "exclude": [
         "修改城市保留预算",
@@ -183,7 +189,8 @@
         "city-budget.mjs",
         "finance-view.mjs",
         "city-resources.mjs",
-        "data/design/economy-rules.mjs"
+        "data/design/economy-rules.mjs",
+        "city-commitments.mjs"
       ],
       "actions": [
         "修改城市保留预算"
@@ -208,7 +215,10 @@
         "data/design/talent-rules.mjs",
         "domestic.mjs",
         "domestic-direction-view.mjs",
-        "domestic-proposal-view.mjs"
+        "domestic-proposal-view.mjs",
+        "talent-search.mjs",
+        "serving-people.mjs",
+        "personnel-journey.mjs"
       ],
       "actions": [
         "安排人才工作"
@@ -273,7 +283,9 @@
         "bandits.mjs",
         "bandit-view.mjs",
         "bandit-state.mjs",
-        "data/design/bandits.mjs"
+        "data/design/bandits.mjs",
+        "ai-policy/bandit-expedition.mjs",
+        "bandit-loot.mjs"
       ],
       "actions": [
         "讨伐贼寨"
@@ -312,7 +324,8 @@
         "strategic-command.mjs",
         "strategic-roster.mjs",
         "data/design/movement-rules.mjs",
-        "data/design/supply-rules.mjs"
+        "data/design/supply-rules.mjs",
+        "personnel-journey.mjs"
       ],
       "chapters": [
         "调任与运输"
@@ -329,7 +342,9 @@
         "decision-summary-view.mjs",
         "command-protection.mjs",
         "campaign-worker.mjs",
-        "campaign-runner.mjs"
+        "campaign-runner.mjs",
+        "domestic-appointments.mjs",
+        "diplomatic-operations.mjs"
       ],
       "chapters": [
         "执行时机与等待命令"
@@ -352,7 +367,10 @@
         "officer-fates.mjs",
         "data/design/diplomacy-rules.mjs",
         "data/design/officer-fate-rules.mjs",
-        "diplomatic-labels.mjs"
+        "diplomatic-labels.mjs",
+        "diplomatic-travel.mjs",
+        "diplomatic-proposals.mjs",
+        "diplomatic-operations.mjs"
       ],
       "chapters": [
         "外交与俘虏"
@@ -396,7 +414,9 @@
         "data/design/formation-deployment.mjs",
         "battle-combat-form.mjs",
         "native-model-batches.mjs",
-        "art-models.mjs"
+        "art-models.mjs",
+        "bond-state.mjs",
+        "tactic-catalog.mjs"
       ],
       "chapters": [
         "战前准备与布阵"
@@ -458,7 +478,10 @@
         "battle-environment-art.mjs",
         "battle-signals.mjs",
         "art-troop-models.mjs",
-        "troop-animation.mjs"
+        "troop-animation.mjs",
+        "battle-status-effects.mjs",
+        "bond-state.mjs",
+        "tactic-catalog.mjs"
       ],
       "chapters": [
         "战斗与战后"
@@ -472,7 +495,8 @@
         "stratagem-area-view.mjs",
         "stratagem-zones.mjs",
         "data/design/stratagems.mjs",
-        "data/design/stratagem-attributes.mjs"
+        "data/design/stratagem-attributes.mjs",
+        "battle-status-effects.mjs"
       ],
       "actions": [
         "施放全军型军略",
@@ -531,7 +555,8 @@
         "ui-materials/dawn-rider.webp",
         "ui-materials/junlin-ink.webp",
         "battle-briefing.mjs",
-        "battle-environment-art.mjs"
+        "battle-environment-art.mjs",
+        "scenario-rules.mjs"
       ],
       "exclude": [
         "新建或修改地图",
@@ -587,7 +612,8 @@
         "campaign-recording.mjs",
         "campaign-worker.mjs",
         "campaign-runner.mjs",
-        "grain-trade-receipts.mjs"
+        "grain-trade-receipts.mjs",
+        "game-log.mjs"
       ],
       "chapters": [
         "时间与结果查阅"

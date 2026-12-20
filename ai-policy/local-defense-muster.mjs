@@ -1,5 +1,5 @@
 import {cityGoldCommitment} from '../city-budget.mjs';
-import {besieged,canTrain,cityFoodReserve,reservedMen} from '../domestic.mjs';
+import {besieged,canTrain,cityFoodReserve,reservedMen} from '../domestic-state.mjs';
 import {sustainableRecruitment} from '../economy.mjs';
 import {cityReserve} from '../talent-core.mjs';
 import {committedCityGrain,plannedCargo} from '../strategic-intent.mjs';
@@ -14,7 +14,6 @@ import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 function emptyPlan(){
  return {officerIds:[],types:{},equipment:{},troops:{},gold:0,men:0};
 }
-
 // Officers may still be in other towns at proposal time. Only the receiving
 // city's current stocks and technology fund this projection.
 export function projectDefenseMuster(s,c,officers){
@@ -49,7 +48,6 @@ export function projectDefenseMuster(s,c,officers){
  }
  return plan;
 }
-
 export function applyDefenseMuster(s,c,officers){
  const city=s.cities.find(t=>t.id===c?.id&&t.owner===c.owner);
  if(!city)return {plan:emptyPlan(),error:null};

@@ -1,6 +1,6 @@
 import {runCoordinatedAction} from './ai-policy/action-runtime.mjs';
 import {pendingArmyAppointments} from './postbattle-appointments.mjs';
-import {deliverBanditLoot} from './bandits.mjs';
+import {deliverBanditLoot} from './bandit-loot.mjs';
 import {initializeTacticLearning} from './tactic-learning.mjs';
 import {rationStrength,baggagePortion} from './army-supply.mjs';
 import {armyStrategicTrait,marchModes} from './strategic-traits.mjs';
@@ -13,11 +13,12 @@ import {cityForce,canFormArmyAt} from './city-units.mjs';
 import {armyWaitingOrder,CAMPAIGN,campaignArmy,roundCampaignValue,isPlanning,armyBattle,canEditArmy,roadLength,syncResources} from './campaign-state.mjs';
 import {armyTroops,formedUnitCount} from './troop-capacity.mjs';
 import {settleMeritCapacity} from './campaign-merit.mjs';
-import {grainCapacity,reconcileDomestic,canTrain,canRefill} from './domestic.mjs';
+import {grainCapacity,syncResourceTotals,unloadArmyGrain} from './city-resources.mjs';
+import {reconcileDomestic} from './domestic-appointments.mjs';
+import {canTrain,canRefill} from './domestic-state.mjs';
 import {addCityGold} from './talent-core.mjs';
-import {declareDiplomaticWar} from './diplomacy.mjs';
+import {declareDiplomaticWar} from './diplomatic-operations.mjs';
 import {factionsHostile,diplomaticProtection,diplomaticPassage} from './diplomacy-relations.mjs';
-import {syncResourceTotals,unloadArmyGrain} from './city-resources.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
 import {recruitLocalUnits} from './campaign-muster.mjs';
 import {mapNode as city} from './road-network.mjs';
@@ -127,9 +128,6 @@ function shared_setArmyMarchMode(s,id,mode,{faction=playerFaction(s),scheduled=f
  a.marchMode=mode;a.marchRestUntil=old==='forced'?s.campaign.day+(rule?.recovery||2):(a.marchRestUntil||0);syncResources(s);return null;
 }
 export function launchExpedition(...args){return runCoordinatedAction('launchExpedition',args,()=>shared_launchExpedition(...args));}
-
 export function holdCampaignArmy(...args){return runCoordinatedAction('holdCampaignArmy',args,()=>shared_holdCampaignArmy(...args));}
-
 export function orderCampaignArmy(...args){return runCoordinatedAction('orderCampaignArmy',args,()=>shared_orderCampaignArmy(...args));}
-
 export function setArmyMarchMode(...args){return runCoordinatedAction('setArmyMarchMode',args,()=>shared_setArmyMarchMode(...args));}

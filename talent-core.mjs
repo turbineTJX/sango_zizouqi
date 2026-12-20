@@ -2,8 +2,11 @@ import {strategicTraits} from './strategic-traits.mjs';
 import {cityRoads,adjacentCityPath} from './road-network.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {cityUnitRows} from './city-units.mjs';
+import {servingPeople} from './serving-people.mjs';
+export {servingPeople,withServingPeopleQueries} from './serving-people.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {FACTIONS,battleWounded} from './engine.mjs';
+import {FACTIONS} from './national-scenarios.mjs';
+import {battleWounded} from './combat-rules.mjs';
 import {relationshipScore} from './relationships.mjs';
 import {compatibilityInfo} from './domestic-cooperation.mjs';
 import {diplomaticFeeReserve,diplomaticAssetReserve} from './diplomacy-relations.mjs';
@@ -20,22 +23,6 @@ export const talentQuality=u=>Math.max(...['leadership','force','intellect','pol
 export const righteousness=id=>{const raw=OFFICER_BY_ID[id]?.righteousness;return raw>=1&&raw<=5?(raw-1)*25:50;};
 export const relation=(s,a,b)=>!a||!b?50:a===b?100:relationshipScore(a,b,s.relationshipScores,s.relationshipTypes);
 export function affinityFit(a,b){const {distance}=compatibilityInfo(OFFICER_BY_ID[a],OFFICER_BY_ID[b]);return distance===null?50:100-distance*100/75;}
-let servingQueryScope=null;
-// Candidate evaluation is synchronous and read-only. Every perspective keeps
-// its own map, and all maps expire before an appointment or actual movement.
-export function withServingPeopleQueries(evaluate){
- if(servingQueryScope)return evaluate();servingQueryScope=new WeakMap();
- try{return evaluate();}finally{servingQueryScope=null;}
-}
-export function servingPeople(s){
- if(servingQueryScope?.has(s))return servingQueryScope.get(s);
- const result=new Map(cityUnitRows(s).map(o=>[o.unit.id,o]));
- for(const a of s.armies)if(!a.banditCampId)for(const unit of a.units)result.set(unit.id,{unit,faction:a.faction,location:a.location,army:a});
- for(const o of s.campaign.idle)result.set(o.unit.id,o);
- // A dissolved army can hold returnees until its current encounter settles.
- for(const a of s.armies)for(const o of a.returningOfficers||[])result.set(o.unit.id,o);
- servingQueryScope?.set(s,result);return result;
-}
 const lordIds=new Map();
 export function factionLord(s,faction){
  if(FACTIONS[faction]?.leaderId)return FACTIONS[faction].leaderId;

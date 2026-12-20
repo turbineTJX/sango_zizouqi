@@ -1,7 +1,9 @@
-import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
+import {runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
 import {residentOfficer} from './city-personnel.mjs';
-import {assignDomestic,assignmentFor,ACTIONS,DIRECTIONS} from './domestic.mjs';
+import {assignDomestic} from './domestic-appointments.mjs';
+import {assignmentFor} from './domestic-state.mjs';
+import {ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
 import {withFactionTask} from './ai-policy/faction-coordination.mjs';
@@ -15,7 +17,6 @@ export function reconcileStaffingExecution(s){
  s.campaign.ai.staffing=s.campaign.ai.staffing.filter(p=>
   s.cities.some(c=>c.id===p.cityId&&c.owner===p.faction)&&people.get(p.officerId)?.faction===p.faction);
 }
-
 // A staffing promise owns no resources and is fulfilled only by real arrival,
 // the shared appointment operation and an actual completed work attempt.
 export const staffingOfficer=(s,id)=>(s.campaign.ai?.staffing||[]).some(p=>p.officerId===id);
@@ -63,5 +64,4 @@ export function validateStrategicStaffing(s,fail){
   fail(!!residentOfficer(s,p.officerId)||s.campaign.idle.some(o=>o.unit.id===p.officerId)||s.cities.some(c=>c.owner===p.faction&&c.units.some(u=>u.id===p.officerId&&u.mission)));
  }
 }
-
 export function progressStrategicStaffing(...args){return runDecisionModule('progressStrategicStaffing',args,()=>policy_progressStrategicStaffing(...args));}

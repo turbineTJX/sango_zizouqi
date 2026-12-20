@@ -1,4 +1,4 @@
-import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
+import {runCoordinatedAction} from './ai-policy/action-runtime.mjs';
 import {mapNode,mapNodes,nodeKindName} from './map-node-data.mjs';
 import {observeBanditCamps,knownBanditCamps,banditCamp} from './bandit-state.mjs';
 import {roadCost} from './road-metrics.mjs';
@@ -11,7 +11,7 @@ import {NATIONAL_FACTIONS as FACTIONS} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {createOpportunity,scoutOpportunities,scoutVisits,freshScoutSite,opportunityName,opportunityUse} from './city-opportunities.mjs';
 import {scoutMethod,specialistSight,scoutMethodName} from './appointment-methods.mjs';
-import {seekIntroductions} from './talent-lifecycle.mjs';
+import {seekIntroductions} from './talent-search.mjs';
 import {finishScoutLesson} from './opening-scout-lesson.mjs';
 import {personnelEvent} from './officer-fates.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
@@ -21,11 +21,12 @@ import {scoutSight,sourceContains,updateVision,visionPosition,armyObservation,di
 import {cityReportData,reportedCityMilitary} from './city-military.mjs';
 import {cityPersonnel,residentOfficer} from './city-personnel.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
-import {scoutAssignments,scoutAssignment,scoutOperator,scoutVisionProxy,scoutRoute,scoutingNeighborhood,validScoutRoute} from './scouting-state.mjs';
+import {scoutAssignments,scoutAssignment,scoutOperator,scoutVisionProxy,scoutRoute,scoutingNeighborhood,validScoutRoute,scoutJourney,scoutFee} from './scouting-state.mjs';
 import {activitySinceDay} from './activity-query-index.mjs';
-import {scoutJourney,scoutFee} from './scouting-state.mjs';
 import {addCityGold} from './city-resources.mjs';
+
 export {scoutAssignments,scoutAssignment,scoutRoute,scoutTargets,scoutJourney} from './scouting-state.mjs';
+
 const copy=x=>structuredClone(x);
 export function initializeScouting(s){s.campaign.scouting={version:2,seed:(s.seed^0x731ca4b9)>>>0,nextId:1,tasks:[]};}
 export function scoutingDurationRange(intellect){
@@ -229,7 +230,5 @@ export function validateScouting(s){
  }
  for(const u of [...s.cities.flatMap(c=>c.units),...s.armies.flatMap(a=>a.units),...s.campaign.idle.map(o=>o.unit)])fail(!u.scouting||ids.has(u.scouting)&&officers.has(u.id));
 }
-
 export function dispatchScout(...args){return runCoordinatedAction('dispatchScout',args,()=>shared_dispatchScout(...args));}
-
 export function recallScout(...args){return runCoordinatedAction('recallScout',args,()=>shared_recallScout(...args));}

@@ -1,4 +1,4 @@
-import {runCoordinatedAction,runDecisionModule} from './action-runtime.mjs';
+import {runDecisionModule} from './action-runtime.mjs';
 import {rearOptionalHiring} from './faction-demand.mjs';
 import {isAITurnStart} from '../ai-turn.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
@@ -6,8 +6,10 @@ import {cityNeedsAgriculture,cityNeedsCommerce} from '../economy.mjs';
 import {plannedOfficer} from '../strategic-intent.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
 import {domesticStaffing,domesticAssignmentError} from '../domestic-staffing.mjs';
-import {assignDomestic,assignmentFor,dismissDomestic,setDomesticPriority,domesticWorkBudget} from '../domestic.mjs';
-import {diplomaticOfficerCandidates} from '../diplomacy.mjs';
+import {assignDomestic,dismissDomestic,setDomesticPriority} from '../domestic-appointments.mjs';
+import {assignmentFor} from '../domestic-state.mjs';
+import {domesticWorkBudget} from '../domestic-candidates.mjs';
+import {diplomaticOfficerCandidates} from '../diplomatic-proposals.mjs';
 import {necessaryEnvoyDefender} from './envoy-city-defense.mjs';
 import {appointGovernor} from '../campaign-personnel.mjs';
 import {DIRECTIONS} from '../domestic-designs.mjs';
@@ -38,7 +40,6 @@ function cargoNeeds(s){
  }
  return needs;
 }
-
 function freeCarriers(s,c,count){
  const reserved=new Set(),defenses=new Map();
  if(!count)return reserved;
@@ -52,7 +53,6 @@ function freeCarriers(s,c,count){
  }
  return reserved;
 }
-
 function policy_prepareEnemyDomestic(s){
  if(!isAITurnStart(s))return;
  if(!s.campaign.scenarioId)return;
@@ -131,5 +131,4 @@ function policy_prepareEnemyDomestic(s){
   }
  }
 }
-
 export function prepareEnemyDomestic(...args){return runDecisionModule('prepareEnemyDomestic',args,()=>policy_prepareEnemyDomestic(...args));}

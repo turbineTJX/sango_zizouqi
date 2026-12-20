@@ -14,6 +14,36 @@ import {strategicTravelDays} from '../ai-policy/force-assessment.mjs';
 import {makeOfficer,chooseArmyAdvisor} from '../battle-roster.mjs';
 import {validateCustomBattle} from '../custom-battle-rules.mjs';
 import {requestStrategicOrder,requestFactionOrder} from '../strategic-orders.mjs';
+import {cityGoldCommitment,cityBudget} from '../city-budget.mjs';
+import {committedCityGold} from '../city-commitments.mjs';
+import {actionCandidates,domesticWorkBudget} from '../domestic-candidates.mjs';
+import {withPlanningQueries} from '../planning-queries.mjs';
+
+test('candidate and budget previews share actual obligations and release caches even after an interruption',()=>{
+ const s=campaign.newCampaign(81,'guandu-200','cao');
+ const city=s.cities.find(c=>c.id==='xuchang');
+ const job={cityId:city.id,direction:'agriculture',officerId:city.units[0].id,lastKey:null,failures:0};
+ const before=campaign.serializeCampaign(s);
+ const base=committedCityGold(s,city),available=domesticWorkBudget(s,city,job);
+ const candidates=actionCandidates(s,job,{preview:true});
+ const budget=cityBudget(s,city);
+ assert.ok(candidates.length);
+ assert.throws(()=>withPlanningQueries(s,()=>{
+  const copy=cityGoldCommitment(s,city);
+  assert.deepEqual(copy,base);
+  copy.payroll.gold=-1;
+  copy.orders.length=0;
+  actionCandidates(s,job,{preview:true})[0].cost=-1;
+  assert.deepEqual(withPlanningQueries(s,()=>actionCandidates(s,job,{preview:true})),candidates);
+  assert.deepEqual(committedCityGold(s,city),base);
+  assert.deepEqual(domesticWorkBudget(s,city,job),available);
+  assert.deepEqual(cityBudget(s,city),budget);
+  throw Error('cancel preview');
+ }),/cancel preview/);
+ assert.equal(campaign.serializeCampaign(s),before);
+ city.budget.goldReserve=base.goldBuffer+100;
+ assert.equal(committedCityGold(s,city).goldBuffer,base.goldBuffer+100);
+});
 
 test('public entry points share command, assessment and validation implementations',()=>{
  for(const [entry,implementations] of [

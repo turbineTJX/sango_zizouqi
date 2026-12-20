@@ -1,5 +1,6 @@
 import {cityPersonnel} from '../city-personnel.mjs';
-import {assignmentFor,assignDomestic} from '../domestic.mjs';
+import {assignmentFor} from '../domestic-state.mjs';
+import {assignDomestic} from '../domestic-appointments.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
 import {loyaltyWarningThreshold} from '../talent-core.mjs';
 import {cityNeedsAgriculture,cityNeedsCommerce} from '../economy.mjs';
@@ -10,7 +11,6 @@ import {appendActivityNode} from '../activity-nodes.mjs';
 export function retentionNeeded(s,c){
  return cityPersonnel(s,c.id).some(o=>(s.campaign.domestic.loyalty[o.unit.id]??85)<Math.min(85,loyaltyWarningThreshold(s,o.unit.id,c.owner)+15));
 }
-
 // A front needs a real personnel officer while loyalty is deteriorating.
 // This is an explicit handoff from preparation to a paid civil duty, never an
 // extra free loyalty tick or a blanket release of the whole assembled force.

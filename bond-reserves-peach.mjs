@@ -1,6 +1,6 @@
 import {BOND_DESIGNS as D} from './data/design/bonds.mjs';
 import {TACTIC_DESIGNS as T} from './data/design/tactics.mjs';
-import {setStatus} from './tactics.mjs';
+import {setStatus} from './battle-status-effects.mjs';
 const field=u=>u.status==='active'&&u.hp>0&&!u.isDecoy;
 const peach=u=>u.bondGrowth?.levels?.bondPeach>0;
 export function syncPeach(b){if(!b.deploymentLocked)return;for(const side of b.sides){const members=side.units.filter(u=>field(u)&&peach(u));const s=side.bondPeach ||= {members:[],triple:false,defeated:[]};if(members.length>=2){s.members=[...new Set([...s.members,...members.map(u=>u.id)])].sort();if(members.length===3)s.triple=true;}}}

@@ -1,6 +1,6 @@
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {statusValue,statusOn,effectiveStatus} from './battle-status-rules.mjs';
-import {bondBlocksEffect,bondSwiftEffect} from './bonds.mjs';
+import {bondBlocksEffect,bondSwiftEffect} from './bond-state.mjs';
 import {passiveAttributes} from './passives.mjs';
 import {statusFraction} from './tactic-power.mjs';
 import {terrainMoveFactor,unitTerrain,TERRAIN_NAMES} from './battlefield.mjs';

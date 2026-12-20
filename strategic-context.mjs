@@ -1,32 +1,31 @@
-import {intelligenceWorld,cityIntelligence,observedArmies} from './strategic-vision.mjs';
+import {intelligenceWorld,cityIntelligence} from './strategic-vision.mjs';
 import {cityRoads} from './road-network.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {cityBudget} from './city-budget.mjs';
 import {citySupplyBudgets,forecastArmySupply} from './city-logistics.mjs';
-import {cityRecurringIncome,cityWorkLimit,cityWorkRemaining,economicWorkScale,cityManagementBaseIncome,cityMaintenance} from './economy.mjs';
+import {cityRecurringIncome,cityWorkLimit,cityWorkRemaining,economicWorkScale,cityManagementBaseIncome} from './economy.mjs';
+import {cityMaintenance} from './city-commitments.mjs';
 import {assessCombatForce} from './strategic-combat-assessment.mjs';
 import {cityForce} from './city-units.mjs';
-import {reservedMen} from './domestic.mjs';
+import {reservedMen} from './domestic-state.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
 import {domesticAbility} from './domestic-cooperation.mjs';
 import {residentOfficer} from './city-personnel.mjs';
 import {technologyIncomeBonus} from './city-technology.mjs';
-import {roadCost,threatenedTransportRoute} from './strategic-movement.mjs';
-import {personnelRouteDays} from './personnel-movement.mjs';
+import {threatenedTransportRoute} from './strategic-movement.mjs';
+import {personnelRouteDays} from './personnel-journey.mjs';
 import {factionsHostile} from './diplomacy-relations.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
+import {observedHostileArmies} from './strategic-threats.mjs';
+
+export {observedHostileArmies} from './strategic-threats.mjs';
 
 const power=army=>assessCombatForce(army).power;
 export function victoryContext(s,faction,view=intelligenceWorld(s,faction)){
  return {faction,ownCities:view.cities.filter(c=>c.owner===faction).map(c=>({id:c.id})),
   territory:{cities:view.cities.map(c=>({id:c.id,owner:c.owner,province:c.province||c.id,citySize:c.citySize})),edges:cityRoads(s).map(e=>[...e])},
   hostile:Object.fromEntries([...new Set(view.cities.map(c=>c.owner))].filter(f=>f!==faction).map(f=>[f,factionsHostile(s,faction,f)]))};
-}
-export function observedHostileArmies(s,faction){
- // Army-only assessments need the same visibility and sanitized observation,
- // without reconstructing every city, officer and historical record.
- return observedArmies(s,faction).filter(a=>!a.disbanded&&factionsHostile(s,faction,a.faction));
 }
 // A value-only DTO. Do not expose state, RNG, pre-drawn outcomes or private orders
 // to a goal evaluator. Foreign locations and resources come solely from reports.
@@ -71,7 +70,6 @@ function readStrategicContext(s,faction){
   militarySignature:JSON.stringify([reports.map(c=>[c.id,c.owner,c.known,c.visible,c.power,c.gateHp]),enemies]),
   critical:ownCities.some(c=>c.besieged||c.daysSupply!==null&&c.daysSupply<ECONOMY_RULES.budget.criticalFoodDays)};
 }
-
 export function recoveryCityFacts(s,c,units,budget,ownContext){
  const leaving=new Set(units.map(u=>u.id)),staying={...c,governor:leaving.has(c.governor)?null:c.governor};
  const income=Object.fromEntries(Object.entries(cityManagementBaseIncome(s,staying)).map(([k,n])=>[k,Math.floor(n)]));

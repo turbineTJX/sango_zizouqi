@@ -3,7 +3,7 @@ import {cityRoads} from './road-network.mjs';
 import {observedArmies} from './strategic-vision.mjs';
 import {activePlans,plannedOfficer} from './strategic-intent.mjs';
 import {diplomaticAssignment,factionsHostile} from './diplomacy-relations.mjs';
-import {pendingDomesticOrder} from './domestic.mjs';
+import {pendingDomesticOrder} from './domestic-state.mjs';
 import {officerRecommendation} from './officer-recommendation.mjs';
 import {STRATEGIC_PLANNING_RULES} from './data/design/strategic-planning-rules.mjs';
 

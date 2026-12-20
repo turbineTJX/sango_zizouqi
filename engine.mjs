@@ -45,8 +45,8 @@ import {DEMO_ROAD_DESIGNS} from './data/design/roads.mjs';
 import {assertDesignTables} from './design-catalog.mjs';
 import {DEMO_CITY_DESIGNS} from './data/design/cities.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {NATIONAL_FACTIONS,nationalWorld} from './national-scenarios.mjs';
-import {attachFactionTable} from './faction-registry.mjs';
+import {FACTIONS,nationalWorld} from './national-scenarios.mjs';
+import {log} from './game-log.mjs';
 import {battleBuildings,pulseBattleBuildings,validBuildingCombatState,combatBuildingRule,buildingTargetValue} from './building-rules.mjs';
 import {ATTACK_ORBS} from './attack-orbs.mjs';
 import {OFFICER_BY_ID,officerProfile,currentOfficerLibrary,withOfficerLibrary} from './officer-catalog.mjs';
@@ -154,13 +154,7 @@ export function skillVisual(unit) {
   if (['chu', 'dun'].includes(unit.id)) return 'shockwave';
   return combatFamily(unit) === 'cavalry' ? 'charge' : ['archer','ship','siege'].includes(combatFamily(unit)) ? 'volley' : 'slash';
 }
-export const FACTIONS = {
-  ...NATIONAL_FACTIONS,
-  cao: { ...NATIONAL_FACTIONS.cao, name: '曹操', short: '曹', color: '#79b3a1' },
-  yuan: { ...NATIONAL_FACTIONS.yuan, name: '袁绍', short: '袁', color: '#c17d71' },
-  neutral: { name: '地方势力', short: '守', color: '#b29c77' },
-};
-attachFactionTable(FACTIONS);
+export {FACTIONS,log};
 const STARTER_OFFICER_IDS=['cao','dun','liao','chu','jia','yu','yuanxia','jin','shao','yan','wen','he','ju','tian','gao'];
 export function newGame(seed = 521200) {
   const cities=structuredClone(DEMO_CITY_DESIGNS);
@@ -178,7 +172,6 @@ export function newGame(seed = 521200) {
   log(state, '建安五年，袁曹相争。立足许昌，调兵北上，逐鹿中原。', 'event');
   return state;
 }
-export function log(state, text, type = 'info') { state.logs.unshift({ turn: state.turn, text, type }); state.logs = state.logs.slice(0, 60); }
 export const cityById = (s, id) => mapNode(s,id);
 export const armyById = (s, id) => s.armies.find(a => a.id === id);
 export function findRoute(state, start, end) {

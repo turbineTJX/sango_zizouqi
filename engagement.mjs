@@ -3,7 +3,7 @@ import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {traitIgnoresZoc} from './trait-mechanics.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid} from './hex-grid.mjs';
 import {hidden,statusOn,detected} from './battle-status-rules.mjs';
-import {bondSwiftEffect} from './bonds.mjs';
+import {bondSwiftEffect} from './bond-state.mjs';
 
 export const isTargetable = (b,u) => !statusOn(b,u,'stasis')&&!hidden(b,u)&&(!u.isDecoy||!detected(b,u));
 export function knownOccupiedCells(b,mover,observerSide=mover.side){

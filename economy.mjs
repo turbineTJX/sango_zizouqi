@@ -1,4 +1,4 @@
-import {cityGoldCommitment} from './city-budget.mjs';
+import {committedCityGold as cityGoldCommitment,supportedSoldiers} from './city-commitments.mjs';
 import {cityTroopUnlocked,technologyIncomeBonus,TECHS,localTechnologies,requiredTechnologyBuildingLevel,cityHasWater} from './city-technology.mjs';
 import {BUILDINGS} from './domestic-designs.mjs';
 import {grainCapacity} from './city-resources.mjs';
@@ -10,17 +10,16 @@ import {cachedRead} from './read-query-scope.mjs';
 import {cityDailyFood} from './city-logistics.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
-import {battleWounded} from './combat-rules.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
 import {productiveBuildingLevel,availableConstructionSites} from './metropolitan-areas.mjs';
 import {DOMESTIC_ACTION_DESIGNS,CITY_DEVELOPMENT_RULES as INVESTMENT} from './data/design/domestic-actions.mjs';
 import {workProfile,workTraitIds,workChance,workQuantity,MAX_WORK_CAPACITY} from './work-traits.mjs';
-import {cityPayroll} from './officer-salaries.mjs';
 import {resourceBuilding,cityRecurringIncome} from './city-income.mjs';
 import {campaignTurn} from './campaign-calendar.mjs';
 
 export {resourceBuilding,cityManagementBaseIncome,cityBaseIncome,cityIncomeBreakdown,cityRecurringIncome} from './city-income.mjs';
+export {supportedSoldiers,cityMaintenance} from './city-commitments.mjs';
 
 export const resourceValue=resources=>Object.entries(resources).reduce((n,[key,value])=>n+value*(ECONOMY_RULES.value[key]||0),0);
 export const economicWorkScale=ability=>ECONOMY_RULES.work.base+ability/ECONOMY_RULES.work.abilityDivisor;
@@ -46,34 +45,7 @@ export function sustainableRecruitment(s,c){
  const stock=Math.max(0,c.grain-use*ECONOMY_RULES.ai.foodReserveDays);
  return Math.max(0,Math.floor(income*10+stock/ECONOMY_RULES.development.stockSupportDays*100-use*100));
 }
-
-// Read live battle soldiers, and attribute an away unit to one surviving home city.
-// Temporary siege armies replace city units; they must never be billed twice.
-export function supportedSoldiers(s,c){
- const rows=[{troops:0,wounded:c.wounded||0},...c.units.map(u=>({troops:u.troops,wounded:u.wounded}))];
- for(const a of s.armies.filter(a=>!a.disbanded&&a.faction===c.owner)){
-  const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
-  for(const u of a.units){
-   const home=s.cities.find(t=>t.id===(u.homeCity||a.homeCity)&&t.owner===a.faction)||s.cities.find(t=>t.owner===a.faction);
-   if(home?.id!==c.id)continue;
-   const live=battle?.battle.sides.flatMap(side=>side.units).find(v=>v.id===u.id&&v.armyId===a.id&&!v.retreatDispatched);
-   if(battle&&!live)continue;
-   rows.push({troops:live?.hp??u.troops,wounded:live?u.wounded+battleWounded(live):u.wounded});
-  }
- }
- for(const o of s.campaign.idle.filter(o=>o.faction===c.owner)){
-  const home=s.cities.find(t=>t.id===(o.unit.homeCity||o.location)&&t.owner===o.faction)||s.cities.find(t=>t.owner===o.faction);
-  if(home?.id===c.id)rows.push({troops:o.unit.troops,wounded:o.unit.wounded});
- }
- return rows.reduce((sum,u)=>({troops:sum.troops+u.troops,wounded:sum.wounded+u.wounded}),{troops:0,wounded:0});
-}
-export function cityMaintenance(s,c){
- const p=ECONOMY_RULES.maintenance,men=supportedSoldiers(s,c),payroll=cityPayroll(s,c);
- const troopsGold=Math.ceil((men.troops+men.wounded*p.woundedGoldFactor)*p.goldPerThousandTroops/1000);
- return {gold:troopsGold+payroll.gold+payroll.arrears,troopsGold,salary:payroll.gold,arrears:payroll.arrears,officers:payroll.officers};
-}
 export const reserveRecruitmentTarget=(s,c)=>Math.min(ECONOMY_RULES.capacity.manpowerMax,Math.max(ECONOMY_RULES.recruitment.reserveTargetBase,Math.ceil(supportedSoldiers(s,c).troops*ECONOMY_RULES.recruitment.reserveTargetTroopShare)));
-
 // Plan civil staffing against the garrison real military work can replenish,
 // rather than assuming opening stocks or temporarily unfilled units last forever.
 // Temporary income effects cannot replace a resident food producer.
@@ -89,7 +61,6 @@ export function cityNeedsAgriculture(s,c){
  const grain=cityRecurringIncome(s,c).grain,daily=cityDailyFood(s,c);
  return (daily+added/100)*10>grain||c.grain<daily*ECONOMY_RULES.ai.foodReserveDays;
 }
-
 // Pick a reachable local use for the single construction slot. No project is
 // reserved here. Re-evaluate when the city, workforce or security changes.
 export function localDevelopment(s,c,threat){
@@ -117,7 +88,6 @@ export function localDevelopment(s,c,threat){
   return projects.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0]||null;
  });
 }
-
 // A granary also increases daily dispatch. Estimate one column on the public
 // road to the border, without inspecting any enemy garrison or choosing a target.
 export function needsSupplyDepot(s,c){
@@ -135,7 +105,6 @@ export function needsSupplyDepot(s,c){
   });
  });
 }
-
 // All quantities refer to this warehouse. A full warehouse by itself is not
 // a reason to enlarge it. Include actual army supply and committed shipments.
 export function foodInvestment(c,income,turnUse,committed){
@@ -150,7 +119,6 @@ export function foodInvestment(c,income,turnUse,committed){
   cultivate:short||spare>0&&usable<turnUse*INVESTMENT.supplyDays/10
  };
 }
-
 export function cityNeedsCommerce(s,c){
  const b=cityGoldCommitment(s,c);
  return c.gold<b.total+cityRecurringIncome(s,c).gold;

@@ -3,9 +3,10 @@ import {hasStrategicTrait} from './strategic-traits.mjs';
 import {validMapRoute} from './strategic-movement.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {admitCityWounded} from './city-wounded.mjs';
-import {startPersonnelJourney,isTransport} from './personnel-movement.mjs';
+import {startPersonnelJourney,isTransport} from './personnel-journey.mjs';
 import {residentOfficer} from './city-personnel.mjs';
-import {cancelDomestic,reservedMen} from './domestic.mjs';
+import {cancelDomestic} from './domestic-appointments.mjs';
+import {reservedMen} from './domestic-state.mjs';
 import {addCityGold} from './talent-core.mjs';
 import {activeBattles,isPlanning,syncResources} from './campaign-state.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
@@ -48,5 +49,4 @@ function shared_appointGovernor(s,cityId,id,{faction=playerFaction(s),scheduled=
   c.governor=id||null;return null;
 }
 export function transferOfficer(...args){return runCoordinatedAction('transferOfficer',args,()=>shared_transferOfficer(...args));}
-
 export function appointGovernor(...args){return runCoordinatedAction('appointGovernor',args,()=>shared_appointGovernor(...args));}

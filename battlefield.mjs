@@ -17,6 +17,9 @@ export function terrainMoveFactor(b,u){
 export function canOccupy(b,u,x,y){
   return canTraverseTerrain(b,u,x,y)&&!blockedTerrain(b,x,y);
 }
+export function openCell(b,x,y,actor=null) {
+  return x>=0 && x<14 && y>=0 && y<8 && !blockedTerrain(b,x,y) && (!actor||canOccupy(b,actor,x,y)) && !b.sides.flatMap(s=>s.units).some(u=>u.status==='active' && u.hp>0 && u.x===x && u.y===y);
+}
 export function canTraverseTerrain(b,u,x,y){
   if(x<0||x>=14||y<0||y>=8)return false;
   const ground=terrainAt(b,x,y);

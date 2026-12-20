@@ -1,6 +1,6 @@
 import {cityIntelligence} from './strategic-vision.mjs';
 import {residentOfficer} from './city-personnel.mjs';
-import {pendingDomesticOrder} from './domestic.mjs';
+import {pendingDomesticOrder} from './domestic-state.mjs';
 import {STRATEGIC_PLANNING_RULES as R} from './data/design/strategic-planning-rules.mjs';
 import {strategicAlgorithmProfile} from './strategic-algorithms.mjs';
 import {emptyVictoryValue} from './strategic-victory.mjs';

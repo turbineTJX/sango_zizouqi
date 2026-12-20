@@ -1,4 +1,4 @@
-import {servingPeople} from './talent-core.mjs';
+import {servingPeople} from './serving-people.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {cachedRead} from './read-query-scope.mjs';
 

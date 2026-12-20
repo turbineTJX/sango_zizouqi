@@ -1,8 +1,8 @@
-import {makeOfficer} from './engine.mjs';
+import {makeOfficer} from './battle-roster.mjs';
 import {nationalScenario} from './national-scenarios.mjs';
 import {initializeBuildingDurability,completeTechnologyBuilding} from './building-durability.mjs';
 import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
-import {assignDomestic} from './domestic.mjs';
+import {assignDomestic} from './domestic-appointments.mjs';
 
 export function configuredScenarioOfficer(entry,troops,index,level,seed){
  const u=makeOfficer(entry.id,entry.troops??troops,index,entry.level??level,seed,entry.type);

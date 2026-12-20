@@ -2,10 +2,10 @@ import {CAMPAIGN_TIME} from '../combat-rules.mjs';
 import {STRATEGIC_SUPPORT_RULES as SUPPORT} from '../data/design/strategic-support-rules.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityForce} from '../city-units.mjs';
-import {assignmentFor,besieged,pendingDomesticOrder} from '../domestic.mjs';
+import {assignmentFor,besieged,pendingDomesticOrder} from '../domestic-state.mjs';
 import {economicStaffingError} from '../economy.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
-import {personnelRouteDays,remainingPersonnelDays,isTransport} from '../personnel-movement.mjs';
+import {personnelRouteDays,remainingPersonnelDays,isTransport} from '../personnel-journey.mjs';
 import {requestFactionOrder} from '../strategic-orders.mjs';
 import {plannedOfficer} from '../strategic-intent.mjs';
 import {staffingOfficer} from '../strategic-staffing.mjs';
@@ -28,7 +28,6 @@ export function lightReliefOfficers(s){
  const people=s.cities.flatMap(c=>c.units).concat(s.campaign.idle.map(o=>o.unit));
  return new Set(people.filter(u=>!u.troops&&!u.wounded).map(u=>u.id));
 }
-
 export function assignCityRelief(s,c,ids,days){
  const ai=s.campaign.ai,day=s.campaign.day,deadline=day+Math.max(SUPPORT.missionDays,days+CAMPAIGN_TIME.daysPerTurn);
  const q=ai.supports.find(q=>q.faction===c.owner&&q.kind==='city-relief'&&q.target===c.id);
@@ -36,7 +35,6 @@ export function assignCityRelief(s,c,ids,days){
   q.officerIds=[...new Set([...q.officerIds,...ids])];q.lastNeededDay=day;q.deadline=Math.max(q.deadline,deadline);
  }else ai.supports.push({id:ai.nextSupportId++,faction:c.owner,kind:'city-relief',target:c.id,battleId:null,officerIds:ids,createdDay:day,lastNeededDay:day,deadline});
 }
-
 export function committedAid(s,c,view){
  const arrivals=friendlyArrivals(s,c).filter(a=>a.days>0);
  for(const q of s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&['march','expedition'].includes(q.kind)&&q.target===c.id)){
@@ -60,7 +58,6 @@ export function committedAid(s,c,view){
  }
  return arrivals;
 }
-
 // A compatible arrival can use the common siege event during the turn.
 // Refitting unsupported equipment requires another strategic planning date.
 function musterDay(s,c,selected,u,days,plan){
@@ -74,7 +71,6 @@ function musterDay(s,c,selected,u,days,plan){
    idle:[...s.campaign.idle.filter(o=>!ids.has(o.unit.id)),...selected.map(unit=>({unit,location:c.id,destination:null,faction:c.owner}))]}};
  return siegeDefensePlan(current,c.id).troops[u.id]>=plan.troops[u.id]?days:nextReview;
 }
-
 function lightRoute(s,view,from,c){
  const strict=safeStrategicTransportRoute(s,from,c.id,c.owner);if(strict)return strict;
  // An enemy approaching the destination from a different road forbids the
@@ -92,7 +88,6 @@ function lightRoute(s,view,from,c){
  }
  return best;
 }
-
 function lightCandidates(s,c,view,eligible){
  const rows=[];
  for(const from of s.cities.filter(x=>x.owner===c.owner&&x.id!==c.id&&!besieged(s,x.id))){
@@ -114,7 +109,6 @@ function lightCandidates(s,c,view,eligible){
  }
  return rows.sort((a,b)=>a.days-b.days||b.unit.leadership-a.unit.leadership||a.unit.id.localeCompare(b.unit.id));
 }
-
 // Without a dispatch request this is a read-only estimate of relief already
 // moving or under orders. Never spend against a projected reinforcement.
 function cityReliefCoverage(s,c,threats,field,dispatch){

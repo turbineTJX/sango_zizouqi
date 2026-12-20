@@ -4,18 +4,20 @@ import {DOMESTIC_RECOMMENDATION_RULES} from './data/design/domestic-actions.mjs'
 import {knownTalentWorld} from './talent-core.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
 import {mechanicEntries} from './trait-mechanics.mjs';
-import {DIRECTION_STATS} from './domestic-designs.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {personnelSpeed} from './personnel-movement.mjs';
+import {DIRECTION_STATS,ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
+import {personnelSpeed} from './personnel-journey.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
-import {ACTIONS,actionCandidates,DIRECTIONS} from './domestic.mjs';
+import {actionCandidates} from './domestic-candidates.mjs';
 import {DOMESTIC_STAT_LABELS} from './domestic-cooperation.mjs';
 import {roleTraits,officerTraits,domesticDirectionTraits} from './officer-traits.mjs';
 import {PASSIVES} from './passives.mjs';
 import {troopAptitude} from './tactic-learning.mjs';
-import {unitTactics,TROOPS,officerStratagems,STRATAGEMS} from './engine.mjs';
+import {unitTactics} from './tactics.mjs';
+import {TROOPS} from './unit-stats.mjs';
+import {officerStratagems,STRATAGEMS} from './stratagems.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
 import {armyRoleScore} from './army-appointments.mjs';
+
 const round=n=>Math.round(n*10)/10;
 const traitInfo=ids=>ids.map(id=>({id,name:PASSIVES[id]?.name||id,description:PASSIVES[id]?.description||''}));
 // Deterministic, read-only heuristics. Scores compare candidates for the same job,

@@ -3,7 +3,7 @@ import {cityBudget} from '../city-budget.mjs';
 import {cityNeedsAgriculture,cityNeedsCommerce} from '../economy.mjs';
 import {personnelCityRole} from '../strategic-personnel.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
-import {assignmentFor} from '../domestic.mjs';
+import {assignmentFor} from '../domestic-state.mjs';
 import {technologyStaffTarget} from '../technology-research-staff.mjs';
 
 // Maturity is an operating fact, not a year, faction size or headcount. A

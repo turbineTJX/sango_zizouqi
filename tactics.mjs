@@ -1,39 +1,30 @@
 import {MOVES,UPGRADES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
 import {areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
 import {combatType,combatFamily,isWeaponTactic} from './troop-equipment.mjs';
-import {traitImmune} from './trait-mechanics.mjs';
-import {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES,statusOn,needsRemedy,createDecoy,decoyTargets} from './battle-status-rules.mjs';
-import {bondBlocksEffect,bondSwiftEffect} from './bonds.mjs';
+import {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES,needsRemedy,decoyTargets} from './battle-status-rules.mjs';
+import {bondSwiftEffect} from './bond-state.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {defenseLine} from './defense-line.mjs';
-import {describeTacticTempo,tacticUsesLeft,tacticReadyAt,useRecoveryTargets} from './tactic-tempo.mjs';
+import {tacticUsesLeft,tacticReadyAt,useRecoveryTargets} from './tactic-tempo.mjs';
 import {learnedTacticIds,learnedWeaponTactic,branchIds} from './tactic-learning.mjs';
-import {officerTemplate} from './officer-catalog.mjs';
 import {attackOrbDescription} from './attack-orbs.mjs';
 import {EXPANDED_ROLES} from './expanded-tactics.mjs';
 import {hexDistance, hexNeighbors, hexBeyond, approachNeighbors} from './hex-grid.mjs';
 import {tacticShapeTargets,positionedSupportTargets,supportPositionRank} from './tactic-positioning.mjs';
 import {createTacticAim,tacticAimTargets} from './tactic-aim.mjs';
 import {unitAttributes,isRear} from './unit-stats.mjs';
-import {blockedTerrain,canOccupy,gateTarget,terrainAt} from './battlefield.mjs';
+import {openCell,canOccupy,gateTarget,terrainAt} from './battlefield.mjs';
+export {openCell} from './battlefield.mjs';
 import {COMBAT,FORMATION,battleWounded} from './combat-rules.mjs';
 import {formationUnitView,deploymentBehaviorFor,formationPeer} from './formation-behavior.mjs';
-import {mergeTreasureStatus} from './treasure-statuses.mjs';
 import {tacticPowerProfile,tacticPowerDescription,tacticPowerValue} from './tactic-power.mjs';
-import {terrainTacticDescription} from './terrain-rules.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,isMelee,knownOccupiedCells} from './engagement.mjs';
 import {FAMOUS_OFFICERS,famousTacticId,famousTacticDescription} from './famous-officers.mjs';
-// Design table stores final combat parameters; no hidden second tuning pass.
-import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
-import {TROOP_TACTIC_POOLS,INTELLECT_TACTIC_POOLS,SUPPORT_TACTIC_POOLS,OFFICER_ASSIGNMENTS} from './data/design/assignments.mjs';
-export const TACTICS_BOOK=structuredClone(TACTIC_DESIGNS);
-for(const s of Object.values(TACTICS_BOOK)){s.tempoDescription=describeTacticTempo(s);s.description+='；'+s.tempoDescription;if(s.geometry)s.description+=`；锁定出手时的覆盖格，蓄势${s.geometry.delay}回合后命中仍在格内的敌军，移出可躲避；自身被控、位移或撤离会中断，已耗次数及战意不返还`;}
-for(const [id,s] of Object.entries(TACTICS_BOOK)){s.id=id;s.category ||= 'force';s.terrainDescription=terrainTacticDescription(s);s.power=tacticPowerProfile(s);s.powerDescription=tacticPowerDescription(s);}
-export const TROOP_TACTICS=structuredClone(TROOP_TACTIC_POOLS);
-export const INTELLECT_TACTICS=structuredClone(INTELLECT_TACTIC_POOLS);
-export const SUPPORT_TACTICS=structuredClone(SUPPORT_TACTIC_POOLS);
-export const SPECIAL_TACTICS=Object.fromEntries(Object.entries(OFFICER_ASSIGNMENTS).filter(([,a])=>a.specialTactic).map(([id,a])=>[id,a.specialTactic]));
-export const specialTacticId=id=>SPECIAL_TACTICS[id]||officerTemplate(id)?.specialTactic;
+import {TACTICS_BOOK,TROOP_TACTICS,INTELLECT_TACTICS,SUPPORT_TACTICS,specialTacticId} from './tactic-catalog.mjs';
+import {hasStatus,shieldLayers,shieldAmount} from './battle-status-effects.mjs';
+export * from './tactic-catalog.mjs';
+export * from './battle-status-effects.mjs';
+
 export const CATEGORY_NAMES = {force:'武技',intellect:'谋略',politics:'营务'};
 export function availableTactics(unit) {
   const type=combatType(unit);
@@ -98,75 +89,9 @@ export function configureTactics(unit,ids) {
   if(!validLoadout(unit,ids))return '掌握的战法由武将和出战形态决定';
   unit.tactics=[...ids];return null;
 }
-export const NEGATIVE_STATUSES=Object.keys(STATUS_DEFINITIONS).filter(k=>['debuff','control','damage'].includes(STATUS_DEFINITIONS[k].tone));
 export const statusPower = (unit,skill,b=null) => tacticPowerValue(unitAttributes(unit,b),skill);
 export const distance = hexDistance;
 export const living = (b,side) => b.sides[side].units.filter(u=>u.status==='active' && u.hp>0);
-export function shieldLayers(b,u) {
-  const shield=u.statuses?.shield;if(!shield)return [];
-  return shield.layers.filter(l=>l.until>b.tick&&l.amount>0).map(l=>({...l}));
-}
-export const shieldAmount=(b,u)=>shieldLayers(b,u).reduce((n,l)=>n+l.amount,0);
-export function refreshShield(b,u,layers=shieldLayers(b,u)) {
-  if(!layers.length){if(u.statuses)delete u.statuses.shield;return;}
-  u.statuses ||= {};u.statuses.shield={until:Math.max(...layers.map(l=>l.until)),amount:layers.reduce((n,l)=>n+l.amount,0),layers};
-}
-export function absorbShield(b,u,damage,onBreak=null) {
-  damage=Math.max(0,Math.round(damage));
-  const layers=shieldLayers(b,u).sort((a,c)=>a.until-c.until||a.source.localeCompare(c.source));
-  for(const l of layers){const used=Math.min(l.amount,damage);l.amount-=used;damage-=used;if(used>0&&l.amount===0)onBreak?.(l);if(!damage)break;}
-  refreshShield(b,u,layers.filter(l=>l.amount>0));return damage;
-}
-export const hasStatus = (b,u,key) => key==='shield'?shieldAmount(b,u)>0:statusOn(b,u,key);
-export function setStatus(b,u,key,duration,extra={}) {
-  if(bondBlocksEffect(b,u,extra,{beneficial:STATUS_DEFINITIONS[key]?.tone==='buff'}))return false;
-  if(!Object.hasOwn(STATUS_DEFINITIONS,key)||u.isDecoy||traitImmune(u,key))return false;
-  if(NEGATIVE_STATUSES.includes(key)&&(hasStatus(b,u,'stasis')||key!=='hunger'&&hasStatus(b,u,'magicImmune')))return false;
-  if(CONTROL_STATUSES.includes(key)&&hasStatus(b,u,'resolve'))return false;
-  // These are settled counts, unlike potency/fraction/movement rate parameters.
-  if(!Number.isFinite(duration)||duration<0)return false;
-  duration=Math.round(duration);
-  extra={...extra};
-  if(extra.amount!==undefined)extra.amount=Math.max(0,Math.round(extra.amount));
-  if(extra.percent!==undefined)extra.percent=Math.round(extra.percent);
-  if(key==='decoy')return createDecoy(b,u,extra,duration);
-  u.statuses ||= {};
-  const provenance=previous=>{
-    const origins=[...(previous?.origins||[]),...(extra.sourceSkillName?[{sourceName:extra.sourceName,sourceSkillName:extra.sourceSkillName}]:[])];
-    return [...new Map(origins.map(o=>[JSON.stringify(o),o])).values()];
-  };
-  if(key==='shield') {
-    const source=extra.source||'unattributed',layers=shieldLayers(b,u).filter(l=>l.source!==source);
-    const amount=Math.max(0,Math.min(extra.amount,u.maxHp-layers.reduce((n,l)=>n+l.amount,0)));
-    if(amount)layers.push({source,label:extra.label||'护盾',amount,until:b.tick+duration+1,...(extra.sourceId?{sourceId:extra.sourceId}:{}),...(extra.sourceTreasure?{sourceTreasure:extra.sourceTreasure}:{}),...(extra.bondGuardTier!==undefined?{bondGuardTier:extra.bondGuardTier,castTick:extra.castTick}:{}),...(extra.sourceCommand?{sourceCommand:extra.sourceCommand,castTick:extra.castTick}:{})});
-    refreshShield(b,u,layers);return;
-  }
-  // Independent applications build one bounded fire, not unlimited DOT instances.
-  // Retain the stronger per-layer snapshot; follow-up hits refresh only six steps.
-  if(key==='burn') {
-    const current=hasStatus(b,u,'burn')?u.statuses.burn:null;
-    const oldBase=current?.baseAmount??0;
-    const stacks=Math.min(3,(current?.stacks||0)+1),baseAmount=Math.max(oldBase,extra.amount);
-    const sourceId=oldBase>extra.amount?current.sourceId:extra.sourceId;
-    const origin=oldBase>extra.amount?current:extra;
-    u.statuses.burn={until:Math.max(current?.until||0,b.tick+duration+1),sourceId,sourceName:origin.sourceName,sourceSkillName:origin.sourceSkillName,origins:provenance(current),baseAmount,stacks,amount:baseAmount*stacks};return;
-  }
-  if(mergeTreasureStatus(b,u,key,{until:b.tick+duration+1,...extra}))return;
-  if(key==='ward'&&hasStatus(b,u,'ward')&&u.statuses.ward.percent>extra.percent)return;
-  const prior=hasStatus(b,u,key)?u.statuses[key]:null;
-  const magnitude=v=>['powerDown','armorBreak','weaken','valor','nexus'].includes(key)?(v.fraction??(key==='valor'?.25:.2)*(v.potency??1)):(v.percent??v.amount??v.fraction??v.potency??1);
-  const next={until:b.tick+duration+1,...extra};
-  if(key==='link'){
-    if(prior&&(prior.fraction??STATUS_DEFINITIONS.link.fraction)>=(extra.fraction??STATUS_DEFINITIONS.link.fraction))return false;
-    u.statuses[key]=next;return;
-  }
-  if(prior&&magnitude(prior)>magnitude(next))return;
-  if(prior&&(extra.sourceCommand||extra.sourceTactic)&&prior.until>next.until&&magnitude(prior)>=magnitude(next))return;
-  u.statuses[key]={...next,until:extra.commandRole||extra.sourceCommand||extra.sourceTactic?next.until:Math.max(prior?.until||0,next.until)};
-}
-export function openCell(b,x,y,actor=null) {
-  return x>=0 && x<14 && y>=0 && y<8 && !blockedTerrain(b,x,y) && (!actor||canOccupy(b,actor,x,y)) && !b.sides.flatMap(s=>s.units).some(u=>u.status==='active' && u.hp>0 && u.x===x && u.y===y);
-}
 export function routeTo(b,u,target,max=3,{range=1,charging=true,ignoreZoc=false,requireStrike=true}={}) {
   const inLine=defenseLine(b,u,target);
   const occupied=knownOccupiedCells(b,u);

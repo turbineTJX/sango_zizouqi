@@ -11,7 +11,7 @@ import {ACTIONS} from '../domestic-designs.mjs';
 import {taskTraits} from '../officer-traits.mjs';
 import {workDuration,workProfile} from '../work-traits.mjs';
 import {findCampaignRoute} from '../campaign-routes.mjs';
-import {personnelRouteDays} from '../personnel-movement.mjs';
+import {personnelRouteDays} from '../personnel-journey.mjs';
 
 // Use the friendly army's committed route, including progress on its current leg.
 // Hostile armies only expose the observed leg through macroDefenseThreats.
@@ -30,7 +30,6 @@ export function friendlyArrivals(s,c){
  }
  return rows;
 }
-
 export function defenseDuringAbsence(s,c,daysAway){
  const observed=macroDefenseThreats(s,c);
  if(!observed.length)return null;
@@ -53,7 +52,6 @@ export function defenseDuringAbsence(s,c,daysAway){
   &&q.target!==c.id&&['expedition','transfer'].includes(q.kind)).flatMap(q=>q.officerIds));
  return {required,leaving,units:c.units.filter(u=>u.troops>0&&!u.mission&&!leaving.has(u.id))};
 }
-
 // Talent work and its return journey finish at day end, after armies move.
 // Contact on the return day therefore still needs the remaining defenders.
 function talentVisitDays(s,c,target,unit,pick){
@@ -66,7 +64,6 @@ function talentVisitDays(s,c,target,unit,pick){
  const marchAlreadyRan=s.campaign.phase==='executing';
  return days(c.id,route)+work+days(target,back)-(marchAlreadyRan?1:0);
 }
-
 function remainingGarrisonPower(s,c,actor,leaving,cost){
  const away=new Set([...leaving,actor.id]);
  const pendingScouts=new Set(s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&q.cityId===c.id&&q.kind==='scout').flatMap(q=>q.officerIds));
@@ -81,7 +78,6 @@ function remainingGarrisonPower(s,c,actor,leaving,cost){
   .map(({unit})=>plan.troops[unit.id]?{...unit,type:plan.types[unit.id],troops:plan.troops[unit.id]}:unit);
  return strategicPower(s,cityForce(home,{units:formed}));
 }
-
 export function talentVisitNeedsDefender(s,c,id,target,pick){
  const actor=c.units.find(u=>u.id===id&&u.troops>0&&!u.mission);
  if(!actor||!target||target===c.id)return false;

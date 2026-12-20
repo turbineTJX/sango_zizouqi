@@ -11,16 +11,19 @@ import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.
 import {strategicDepartureError} from './ai-policy/departure.mjs';
 import {lastFrontlineDefender} from './ai-policy/frontline-garrison.mjs';
 import {missionOfficer,missionUnits,residentOfficer,queuedMarchArmy} from './city-personnel.mjs';
-import {recallOfficerMission,missionStatus} from './officer-missions.mjs';
-import {isTransport} from './personnel-movement.mjs';
-import {DIRECTIONS,TECHS,assignmentFor,assignDomestic,dismissDomestic,actionName,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic.mjs';
+import {recallOfficerMission,isTransport} from './personnel-journey.mjs';
+import {missionStatus} from './officer-missions.mjs';
+import {DIRECTIONS} from './domestic-designs.mjs';
+import {TECHS} from './city-technology.mjs';
+import {assignmentFor,actionName} from './domestic-state.mjs';
+import {assignDomestic,dismissDomestic,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic-appointments.mjs';
 import {appointGovernor,transferOfficer} from './campaign-personnel.mjs';
 import {prepareDepartureUnits} from './campaign-muster.mjs';
 import {expeditionError,launchExpedition,orderCampaignArmy,holdCampaignArmy} from './campaign-armies.mjs';
 import {isPlanning,armyBattle} from './campaign-state.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {requestDiplomaticInterruption,clearDiplomaticAppointments} from './diplomacy.mjs';
+import {requestDiplomaticInterruption,clearDiplomaticAppointments} from './diplomatic-operations.mjs';
 
 export {armyWaitingOrder} from './campaign-state.mjs';
 

@@ -4,13 +4,12 @@ import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {rankOfficerCandidates} from '../officer-recommendation.mjs';
 import {cityForce} from '../city-units.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
-import {cityFoodReserve} from '../domestic.mjs';
+import {cityFoodReserve} from '../domestic-state.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {factionLord,cityReserve} from '../talent-core.mjs';
 import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
 
 const OFFENSIVE=ECONOMY_RULES.ai.offensive;
-
 export const ownArmy=(s,f,id)=>s.armies.find(a=>a.faction===f&&!a.disbanded&&a.units.some(u=>u.id===id));
 export function plannedCombatForce(s,c,units){
  const role=key=>rankOfficerCandidates(s,units,{task:'role',role:key,city:c.id})[0]?.unit.id;

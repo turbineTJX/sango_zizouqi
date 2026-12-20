@@ -1,5 +1,5 @@
 import {combatType,combatFamily} from './troop-equipment.mjs';
-import {bondEntryIgnoresZoc,bondBlocksEffect} from './bonds.mjs';
+import {bondEntryIgnoresZoc,bondBlocksEffect} from './bond-state.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {workTraitIds} from './work-traits.mjs';
 
