@@ -8,7 +8,7 @@ import {factionsHostile} from './diplomacy-relations.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {STRATEGIC_PLANNING_RULES as PLANNING} from './data/design/strategic-planning-rules.mjs';
-import {MIN_UNIT_TROOPS} from './troop-allocation.mjs';
+import {MIN_UNIT_TROOPS,troopAllocationLimit} from './troop-allocation.mjs';
 
 // A bounded prior for unobserved resident officers, not an inspection of their
 // actual whereabouts, jobs or later orders. Only dated city observations enter.
@@ -16,8 +16,24 @@ export function estimatedEmergencyDefense(c,view){
  if(c.owner==='neutral'||!Number.isFinite(c.gold)||!Number.isFinite(c.manpower))return {men:0,power:0};
  const rates=troopTypes().filter(type=>canTrain(c,type)).map(type=>trainingRate(type,c)).filter(rate=>rate>0);
  if(!rates.length)return {men:0,power:0};
- const men=Math.floor(Math.min(ECONOMY_RULES.ai.cityTroopTarget,Math.max(0,c.manpower-(c.domestic?.reserved||0)),Math.max(0,c.gold)/Math.min(...rates)));
- return men<MIN_UNIT_TROOPS?{men:0,power:0}:{men,power:men*PLANNING.opposition.emergencyPowerPerMan};
+ const prior=Math.floor(Math.min(ECONOMY_RULES.ai.cityTroopTarget,Math.max(0,c.manpower-(c.domestic?.reserved||0)),Math.max(0,c.gold)/Math.min(...rates)));
+ // A report may show several depleted regiments. Spend one shared budget
+ // in report order, without looking up the defender's idle officers or jobs.
+ const selected=[],targets={};
+ let observed=0;
+ for(const u of c.units||[]){
+  if(selected.length===10)break;
+  if(u.mission||u.scouting||u.troops>=ECONOMY_RULES.ai.cityTroopTarget)continue;
+  const n=Math.min(ECONOMY_RULES.ai.cityTroopTarget,troopAllocationLimit(view,c,u,targets,selected));
+  if(n<MIN_UNIT_TROOPS||n<=u.troops)continue;
+  targets[u.id]=n;selected.push(u);observed+=n-u.troops;
+ }
+ const men=Math.max(prior,observed);
+ // An open breach makes it harder for a second wave of new recruits to
+ // hold. Bound the discount to one regiment even if many cadres are seen.
+ const gate=gateDurability(c),breach=1-Math.min(1,gate.hp/Math.max(1,gate.maxHp));
+ const effective=men-breach*Math.min(prior,(men-prior)*.7);
+ return men<MIN_UNIT_TROOPS?{men:0,power:0}:{men,power:effective*PLANNING.opposition.emergencyPowerPerMan};
 }
 export function observedCityDefense(view,c,power,{emergency=true}={}){
  if(c.gold===null||(c.observedOwner&&c.observedOwner!==c.owner))return {field:MOVEMENT_RULES.vision.unknownDefense,emergencyMen:0,emergencyPower:0,walls:0,total:MOVEMENT_RULES.vision.unknownDefense};

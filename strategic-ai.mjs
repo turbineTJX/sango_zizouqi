@@ -29,6 +29,7 @@ import {personnelRouteDays} from './personnel-journey.mjs';
 import {troopTypes,equipmentTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
 import {cityIntelligence,cityObservation,visionEnabled,cityVisible,intelligenceWorld} from './strategic-vision.mjs';
 import {planStrategicScouting,waitingForStrategicScout} from './strategic-scouting-ai.mjs';
+import {regionalPreference} from './ai-policy/faction-methods.mjs';
 import {scoutAssignment} from './scouting-state.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
@@ -182,7 +183,16 @@ export function offensiveFacts(s,{faction,staging,target,groups,assaultDays,sieg
  // an existing reservation a second time.
  for(const [i,g]of recoveryGroups.entries()){
   const carry=armySupplyCapacity(g.units),committed=activePlans(s).filter(p=>p.officerIds.some(id=>selected.has(id))).reduce((n,p)=>n+(p.reserves[g.c.id]||0),0);
-  recoveryInputs.cities[i].grain=Math.max(0,recoveryInputs.cities[i].grain-Math.max(0,carry-committed));
+  const depot=recoveryInputs.cities[i];
+  depot.grain=Math.max(0,depot.grain-Math.max(0,carry-committed));
+  // Credit only the shared time away for staggered columns. Retain the
+  // full home ration through assembly, and any withdrawals on the route.
+  const delay=columns?Math.max(0,...columns.filter(col=>col.cityId===g.c.id).map(col=>assaultDays-col.days)):0;
+  const start=assembly+delay,days=Math.max(0,logistics.days-2*delay);
+  const staying={...g.c,units:g.c.units.filter(u=>!selected.has(u.id))};
+  const daily=localFoodUse(g.c)-localFoodUse(staying)+foodUse(arrivals);
+  const draw=supply.sourceRequirements.find(r=>r.cityId===g.c.id)?.grain||0;
+  depot.baggage={start,days,daily,paid:Math.min(carry,Math.max(0,days*daily-draw))};
  }
  if(arrivals.length)recoveryInputs.cities[0].dailyFood+=foodUse(arrivals);
  const payoff=occupationPayoff(view,target,{intelligence:{known:!!intel.data,visible:intel.visible,observedDay:intel.day},day:s.campaign.day,units,foodUse:foodUse(units),approachDays:assembly+assaultDays,siegeDays,ownLosses:Math.ceil(units.reduce((n,u)=>n+u.troops,0)*estimateCombatLossFraction(cap.field,defense))});
@@ -794,7 +804,11 @@ function reviewPlan(s,faction,defenseShortfalls){
     variants++;
     const report=cityIntelligence(s,target.id,faction),age=report.day===null?PLANNING.maximumUncertainty:Math.min(PLANNING.maximumUncertainty,Math.max(0,s.campaign.day-report.day-PLANNING.recovery.freshIntelligenceDays)*PLANNING.uncertaintyPerDay);
     const candidateId=['capture',staging.id,target.id,units.map(u=>u.id).join(',')].join(':');
-    goals.push({candidateId,kind:'capture',targetFaction:target.owner,targetCity:target.id,staging:staging.id,ready,score:evaluation.score-offensivePolicy(s,faction).minimumValue-age,reason,requirements,forecast,forces:{unitCount:units.length,troops:men},offensiveEvaluation:evaluation,victoryValue:evaluation.victoryValue});
+    const localColumn=ready&&!columns&&selected.length===1&&selected[0].c.id===staging.id;
+    const retainsGarrison=localColumn&&staging.units.some(u=>u.troops>=MIN_UNIT_TROOPS&&!units.includes(u)&&!u.mission&&!u.scouting&&!plannedOfficer(s,u.id));
+    const canDepartNow=localColumn&&assaultDays>10&&expeditionTiming(s,staging.id,units.map(u=>u.id),{assaultTarget:target.id}).choice==='now';
+    goals.push({candidateId,kind:'capture',targetFaction:target.owner,targetCity:target.id,staging:staging.id,ready,score:evaluation.score-offensivePolicy(s,faction).minimumValue-age,reason,requirements,forecast,forces:{unitCount:units.length,troops:men},offensiveEvaluation:evaluation,victoryValue:evaluation.victoryValue,
+     assaultDays,localColumn,retainsGarrison,canDepartNow});
    }
    if(!ready)record(s,`city-force:${staging.id}`,'hold',target.id,reason);
    // A real supply preparation may reserve officers before arrival. Daily
@@ -1078,7 +1092,10 @@ function keepRecoveryBudget(s,p,assessment,groups,returnDays){
   const sustainingGold=Math.max(0,own.recurringGold-own.income.gold)*Math.ceil((returnDays+PLANNING.recovery.horizonDays)/10),men=row?.men||0;
   const r=p.requirements.find(r=>r.cityId===c.id)||{cityId:c.id,gold:0,grain:0,manpower:0};
   r.gold=b.goldNeed+Math.min((row?.gold||0)+sustainingGold,Math.max(0,c.gold-b.goldNeed));r.manpower=reservedMen(c)+Math.min(men,Math.max(0,c.manpower-reservedMen(c)));
-  r.grain=Math.ceil(Math.max(homeFood(s,c)+(p.reserves[c.id]||0),b.budget.reserve.grain+(row?.required.grain||0)));delete r.defensePower;if(!p.requirements.includes(r))p.requirements.push(r);
+  // The loading event releases baggage only. Keep the already budgeted
+  // road deliveries for every column drawing from this same depot.
+  const delivery=assessment.supplyForecast.sourceRequirements.find(x=>x.cityId===c.id)?.grain||0;
+  r.grain=Math.ceil(Math.max(homeFood(s,c)+(p.reserves[c.id]||0)+delivery,b.budget.reserve.grain+(row?.required.grain||0)));delete r.defensePower;if(!p.requirements.includes(r))p.requirements.push(r);
  }
  const goal=s.campaign.ai.factions[p.faction].strategy.goal;if(goal?.planId===p.id)goal.requirements=structuredClone(p.requirements);
 }
@@ -1500,7 +1517,11 @@ function policy_planStrategicAI(s){
  const ai=s.campaign.ai;ai.lastPlanDay=s.campaign.day;
  for(const faction of Object.keys(ai.factions)){
   runDecisionModule('observeOperationalNeeds',[s,faction],()=>{
-  planStrategicScouting(s,faction);
+  const context=victoryContext(s,faction);
+  const {targets}=planVictoryStrategy(context,ai.factions[faction].strategy.victory);
+  const regional=regionalPreference(context,factionStrategicProfile(s,faction));
+  planStrategicScouting(s,faction,{frontierValue:(staging,targetCity,days)=>
+   (targets[targetCity]?.score||0)+(regional({staging,targetCity})?6:0)-1.5*days});
   });
   const policy=ai.factions[faction],review=policy.lastReviewTurn!==s.turn;policy.style=factionStrategicProfile(s,faction).style;
   let defenseShortfalls;

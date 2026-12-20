@@ -38,11 +38,12 @@ function priority(s,faction,target,frontier,planned){
 }
 
 // Choose at the turn boundary from the same lawful observations as the player.
-function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospectiveTargets=[]}={}){
+function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospectiveTargets=[],frontierValue=null}={}){
  if(!isAITurnStart(s))return;
  if(!visionEnabled(s)||!s.campaign.scouting)return;
  const homes=s.cities.filter(c=>c.owner===faction),frontier=new Set(homes.flatMap(c=>adjacent(s,c.id)));
- const planned=new Set(offensivePlans(s).filter(p=>p.faction===faction).map(p=>p.target));
+ const approved=new Set(offensivePlans(s).filter(p=>p.faction===faction).map(p=>p.target));
+ const planned=new Set(approved);
  if(prospectiveTarget)planned.add(prospectiveTarget);
  for(const target of prospectiveTargets)planned.add(target);
  const goal=s.campaign.ai?.factions[faction]?.strategy?.goal;if(goal?.kind==='capture'&&!['complete','cancelled'].includes(goal.status))planned.add(goal.targetCity);
@@ -55,19 +56,32 @@ function policy_planStrategicScouting(s,faction,{prospectiveTarget=null,prospect
   const tasks=scoutAssignments(s).filter(t=>t.faction===faction&&t.homeCity===c.id).sort((a,b)=>score(a.targetCity)-score(b.targetCity)||b.id.localeCompare(a.id));
   for(const t of tasks){if(localWorkers(s,c)>=RULES.minimumLocalWorkers)break;recallScout(s,t.officerId,{faction});}
  }
+ if(scoutAssignments(s).filter(t=>t.faction===faction).length>=RULES.maxAssignments)return;
  const choices=[];
+ let preferred=null;
  for(const c of homes.filter(c=>!besieged(s,c.id))){
   const officer=availableScout(s,c,faction);
   if(!officer)continue;
   for(const target of new Set([...adjacent(s,c.id),...planned])){
-   const value=score(target);if(!value||cityVisible(s,target,faction))continue;
+   const value=score(target);
+   const explore=frontierValue&&!planned.size&&!cityIntelligence(s,target,faction).data&&priority(s,faction,target,true,true);
+   if(!value&&!explore||cityVisible(s,target,faction))continue;
    const path=scoutRoute(s,c.id,target);if(!path?.length)continue;
    const trip=scoutJourney(s,c.id,path);if(c.gold-cityGoldCommitment(s,c).total<trip.gold)continue;
    let from=c.id,distance=0;for(const to of path){distance+=roadCost(s,from,to);from=to;}
-   choices.push({c,target,officer,value,distance});
+   const rank=approved.has(target)?3:planned.has(target)&&goal?.targetCity===target?2:planned.has(target)?1:0;
+   const choice={c,target,officer,value,distance,rank};
+   if(value)choices.push(choice);
+   if(explore){
+    const interest=frontierValue(c.id,target,trip.days);
+    if(!preferred||interest>preferred.interest||interest===preferred.interest&&distance<preferred.distance)
+     preferred={...choice,value:explore,rank:1,interest};
+   }
   }
  }
- choices.sort((a,b)=>b.value-a.value||a.distance-b.distance||(b.officer?.unit.intellect||0)-(a.officer?.unit.intellect||0)||a.target.localeCompare(b.target)||a.c.id.localeCompare(b.c.id));
+ // One slot for an accessible front, the rest for ordinary exploration.
+ if(preferred)choices.push(preferred);
+ choices.sort((a,b)=>b.rank-a.rank||b.value-a.value||a.distance-b.distance||(b.officer?.unit.intellect||0)-(a.officer?.unit.intellect||0)||a.target.localeCompare(b.target)||a.c.id.localeCompare(b.c.id));
  for(const x of choices){
   const tasks=scoutAssignments(s).filter(t=>t.faction===faction);
   if(tasks.some(t=>t.targetCity===x.target))continue;

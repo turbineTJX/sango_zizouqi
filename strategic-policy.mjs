@@ -6,6 +6,19 @@ import {regionalPreference} from './ai-policy/faction-methods.mjs';
 
 export const newFactionStrategy=(totalCities=0,ownedCities=0)=>({version:R.version,revision:0,updatedDay:0,neighbors:{},goal:null,trace:[],militarySignature:'',critical:false,victory:emptyVictory(totalCities,ownedCities)});
 const key=g=>g&&[g.kind,g.targetFaction,g.targetCity,g.staging].join(':');
+// Once a front is selected, a close alternative can buy a margin against
+// changes during a long march. Never start a second round of upsizing.
+function longMarchAlternative(best,variants){
+ const base=best.offensiveEvaluation;
+ if(!best.localColumn||!best.canDepartNow||!(best.assaultDays>10&&base?.opposition?.field>0))return null;
+ return variants.find(g=>{
+  const e=g.offensiveEvaluation;
+  return key(g)===key(best)&&g.localColumn&&g.ready&&g.retainsGarrison&&g.canDepartNow
+   &&g.utility>=Math.max(0,best.utility-2)&&g.forces.unitCount===best.forces.unitCount+1
+   &&g.assaultDays<=best.assaultDays&&e?.accepted&&e.supplyDays<=base.supplyDays
+   &&e.consumedGrain<=base.consumedGrain*1.2&&e.advantage>base.advantage&&e.estimatedLosses<base.estimatedLosses;
+ });
+}
 export function chooseFactionStrategy(context,profile,previous,candidates,{activePlan=null,force=false,algorithms=R.algorithms,admission=[],temperament=null}={}){
  const {victory}=planVictoryStrategy(context,previous.victory);
  const neighbors=Object.fromEntries(context.neighbors.map(f=>{const pressure=context.enemies.filter(a=>a.faction===f).reduce((n,a)=>n+a.power,0);
@@ -43,6 +56,7 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  const incumbent=previous.goal&&!['complete','cancelled'].includes(previous.goal.status)&&goals.find(g=>key(g)===key(previous.goal)&&g.utility>=0);
  const targets=new Map();for(const g of goals.filter(g=>g.kind==='capture'))if(!targets.has(g.targetCity))targets.set(g.targetCity,g);
  const retained=incumbent?.kind==='capture'?[...targets.values()].filter(g=>g!==incumbent).slice(0,R.candidateLimit-1).concat(incumbent):[...targets.values()].slice(0,R.candidateLimit);
+ const variants=goals;
  goals=goals.filter(g=>g.kind!=='capture'||retained.includes(g));
  const selectedId=runStrategicAlgorithm('selector',algorithms,{context,profile,candidates:goals,previousGoal:previous.goal,rules:R});
  let best=goals.find(g=>g.id===selectedId);
@@ -50,6 +64,14 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  // campaign, block an executable attack with a wish, or veto recovery.
  if(!force&&!context.critical&&!threatened.length&&incumbent?.kind==='capture'&&best.kind==='capture'
   &&incumbent.ready===best.ready&&best.utility<incumbent.utility+R.switchMargin)best=incumbent;
+ if(methods&&!activePlan&&readyAttack(best)){
+  const extra=longMarchAlternative(best,variants);
+  if(extra){
+   extra.reason+='，远征增派一队以降低预计战损';
+   goals=[extra,...goals.filter(g=>g!==best&&g!==extra)];
+   best=extra;
+  }
+ }
  if(activePlan)best={id:previous.goal?.planId===activePlan.id?previous.goal.candidateId:'plan:'+activePlan.id,kind:'capture',targetFaction:context.territory.cities.find(c=>c.id===activePlan.target)?.owner||null,
   targetCity:activePlan.target,staging:activePlan.staging,ready:true,utility:previous.goal?.planId===activePlan.id?previous.goal.score:0,score:previous.goal?.planId===activePlan.id?previous.goal.score:0,reason:activePlan.reason,requirements:activePlan.requirements,forecast:previous.goal?.planId===activePlan.id?previous.goal.forecast:null,victoryValue:previous.goal?.planId===activePlan.id?previous.goal.victoryValue:null,military:activePlan.military};
  if(best.kind==='capture'){

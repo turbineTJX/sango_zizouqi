@@ -37,7 +37,11 @@ export function assessRecoveryCapacity({day,returnDays,cities},estimatedLosses){
   const allowances={...c.workRemaining};
   for(let offset=0;offset<=deadline;offset++){
    if(offset){
-    food-=c.dailyFood;
+    // The load already left opening stock. Spend the depot's share of
+    // resupply first, then use the remaining paid rations while away.
+    const b=c.baggage,remaining=b&&b.start+b.days-offset;
+    const prepaid=b&&offset>b.start&&remaining>=0?Math.min(b.daily,Math.max(0,b.paid-remaining*b.daily)):0;
+    food-=c.dailyFood-prepaid;
     for(const payment of c.payments||[])if(payment.afterDays===offset)cash-=payment.gold;
     for(const receipt of c.incoming)if(receipt.afterDays===offset){cash+=receipt.resources.gold;reserves+=receipt.resources.manpower;food+=receipt.resources.grain;}
     for(const op of c.operations)if(op.afterDays===offset){const amount=Math.max(0,Math.floor(Math.min(op.amount,allowances[op.key]||0)));allowances[op.key]-=amount;if(op.key==='gold')cash+=amount;else if(op.key==='manpower')reserves+=amount;else food+=amount;}
