@@ -1,51 +1,17 @@
 import {citySupplyCapacity,allocateSupply,supplyRoadKeys} from '../army-supply.mjs';
-import {forecastArmySupply,localFoodUse,withCitySupplyQueries} from '../city-logistics.mjs';
+import {forecastArmySupply,withCitySupplyQueries} from '../city-logistics.mjs';
+import {depotFoodFloor} from './depot-reserve.mjs';
 import {dailyConsumption,supplyConnection} from '../campaign-supply.mjs';
-import {chosenRoad,movementPoints,roadDistance} from '../strategic-movement.mjs';
-import {armyStrategicTrait} from '../strategic-traits.mjs';
+import {roadDistance} from '../strategic-movement.mjs';
+import {marchDays} from './march-days.mjs';
 import {cityIntelligence,intelligenceWorld} from '../strategic-vision.mjs';
 import {activePlans,committedCityGrain} from '../strategic-intent.mjs';
-import {diplomaticPassage,factionsHostile} from '../diplomacy-relations.mjs';
-import {mapNode,isJunction} from '../road-network.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {STRATEGIC_PLANNING_RULES as RULES} from '../data/design/strategic-planning-rules.mjs';
 import {canProvisionOccupation} from './occupation-supply.mjs';
 
 const limit=RULES.recovery.maximumForecastDays;
 const unfunded=()=>({feasible:false,days:null,remaining:null,firstShortDay:null});
-
-// Supply is settled before movement. Each sample is the day-opening position,
-// including the actual road and progress on an unfinished first leg.
-function marchDays(view,army,day,objective=null){
- let current={...army},positions=[];
- while(current.route.length&&positions.length<limit){
-  const next=current.route[0],node=mapNode(view,next),last=next===objective&&current.route.length===1;
-  if(!node||!isJunction(view,next)&&node.owner!==current.faction&&
-   !(last&&(node.owner==='neutral'||factionsHostile(view,current.faction,node.owner)))&&
-   !diplomaticPassage(view,current.faction,next,'military',null,current))break;
-  const travel=current.travel,road=chosenRoad(view,current.location,next,travel?(travel.road||'main'):current.roadPolicy);
-  if(!road||travel&&travel.to!==next)break;
-  positions.push(current);
-  const moving={...current,hunger:Math.max(0,current.hunger-1)};
-  if(current.cooldownDay>day+positions.length-1){current=moving;continue;}
-  const length=roadDistance(view,current.location,next),before=travel?.progress||0;
-  moving.travel={from:current.location,to:next,road:road.id,terrain:road.terrain,progress:before};
-  const speed=movementPoints(moving);
-  if(!(speed>0))break;
-  const progress=Math.min(length,Math.round((before+speed*length/road.cost)*1000)/1000);
-  if(progress<=before&&before<length)break;
-  if(moving.marchMode==='forced'&&progress>before){
-   const rule=armyStrategicTrait(moving,'forcedMarch')?.strategic;
-   if(rule&&moving.morale>=rule.minimum&&!moving.hunger)moving.morale=Math.max(0,moving.morale-rule.morale);
-   if(!rule||moving.morale<rule.minimum||moving.hunger>0)moving.marchMode='normal';
-  }
-  if(progress>=length){
-   moving.location=next;moving.travel=null;moving.route=current.route.slice(1);
-  }else moving.travel.progress=progress;
-  current=moving;
- }
- return {positions,end:current,arrived:!current.route.length};
-}
 
 function homewardDays(view,army,day,returnDepot){
  const home=returnDepot(army);
@@ -94,7 +60,7 @@ function assessRoutes(s,army,{target,siegeDays,returnDepot,reviewDays}){
  const ownIds=new Set(army.units.map(u=>u.id));
  const ownPlans=activePlans(s).filter(p=>p.faction===army.faction&&p.officerIds.every(id=>ownIds.has(id)));
  const depots=new Map(view.cities.filter(c=>c.owner===army.faction).map(c=>[c.id,{
-  city:c,capacity:citySupplyCapacity(c,view),local:localFoodUse(c),reserved:(c.budget?.grainReserve||0)+committedCityGrain(s,c.id)-ownPlans.reduce((n,p)=>n+(p.reserves[c.id]||0),0)
+  city:c,capacity:citySupplyCapacity(c,view),reserved:(c.budget?.grainReserve||0)+committedCityGrain(s,c.id)-ownPlans.reduce((n,p)=>n+(p.reserves[c.id]||0),0)
  }]));
  const links=new Map();
  function linkAt(position){
@@ -110,7 +76,8 @@ function assessRoutes(s,army,{target,siegeDays,returnDepot,reviewDays}){
   const stock=new Map();
   for(const [id,d] of depots){
    const otherDraw=other.cities[id].daily.slice(0,path.length).reduce((sum,n)=>sum+n,0);
-   stock.set(id,Math.max(0,d.city.grain-d.reserved-d.local*(path.length+ECONOMY_RULES.budget.criticalFoodDays)-otherDraw));
+   const home=depotFoodFloor(view,d.city,path.length+ECONOMY_RULES.budget.criticalFoodDays);
+   stock.set(id,Math.max(0,d.city.grain-d.reserved-home-otherDraw));
   }
   let remaining=army.supply;
   for(let i=0;i<path.length;i++){

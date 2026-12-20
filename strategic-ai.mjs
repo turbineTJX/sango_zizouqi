@@ -2,6 +2,7 @@ import {runDecisionModule,recordFactionMethod} from './ai-policy/action-runtime.
 import {occupationPayoff} from './ai-policy/campaign-payoff.mjs';
 import {scoreCapturePurpose,purposeReason} from './ai-policy/action-purpose.mjs';
 import {jointFormations} from './ai-policy/army-formations.mjs';
+import {complementaryColumns} from './ai-policy/assault-columns.mjs';
 import {recallConflictingGifts,reviewCampaignTruces} from './ai-policy/diplomatic-purpose.mjs';
 import {reconcileDiplomaticOrigins} from './ai-policy/diplomatic-handoff.mjs';
 import {operationObservationContext,rememberOperationObservation} from './ai-policy/operation-observation.mjs';
@@ -70,7 +71,7 @@ import {STRATEGIC_SUPPORT_RULES as SUPPORT} from './data/design/strategic-suppor
 import {hasStrategicTrait,armyStrategicTrait} from './strategic-traits.mjs';
 import {assessRecoveryCapacity,recoveryCityFacts} from './ai-policy/pool-recovery.mjs';
 import {fundedOperationAdvantage} from './ai-policy/operation-risk.mjs';
-import {occupationSupply} from './ai-policy/occupation-supply.mjs';
+import {occupationSupply,jointAdvanceFunded} from './ai-policy/occupation-supply.mjs';
 import {reviewExpeditionSupply} from './ai-policy/expedition-march-supply.mjs';
 import {cityBaseIncome as observedBaseIncome} from './city-income.mjs';
 import {withRouteSupplyQueries as withOccupationSupplyQueries} from './ai-policy/occupation-route-supply.mjs';
@@ -243,8 +244,19 @@ function evaluateOffensiveFacts(s,proposal,{facts:f,profile}){
   })},estimatedLosses);
   if(funded.feasible)preparedAdvantage=temperamentAdvantage(recoveryAdvantageRequirement(policy.ratio,funded,f.intelligence,f.day),temperamentTolerance(temperament,estimatedLosses/Math.max(1,f.men),funded));
  }
+ // If a relief force just turned us back and help is still visible, do
+ // not send the same unsupported column beyond its safe return range.
+ // Shorter routes, stronger forces and a funded round trip stay available.
+ const previous=!proposal.columns&&proposal.assaultDays>ECONOMY_RULES.capacity.armyFoodDays
+  &&f.assaultSupplyDays<proposal.assaultDays*2+f.siegeDays+2&&f.opposition.reinforcementPower>0
+  &&s.campaign.ai.plans.findLast(p=>p.faction===proposal.faction&&p.staging===proposal.staging.id&&p.target===proposal.target.id);
+ const reliefRisk=previous?.phase==='cancelled'&&previous.military?.reinforcementPower>0
+  &&previous.military.attackPower<previous.military.defensePower
+  &&previous.military.observedDay!=null&&f.day-previous.military.observedDay<=PLANNING.recovery.freshIntelligenceDays
+  &&f.fieldPower<previous.military.defensePower;
  let reason=null;
  if(f.fieldPower<=f.defense*preparedAdvantage)reason='预计攻守优势不足';
+ else if(reliefRisk)reason='此路刚因增援受阻，现有兵力仍难应对，另择进军方向';
  else if(!f.supply.feasible||!f.sourcesSupplied)reason='实际携粮与安全粮道不足以覆盖预计行军与攻城';
  else if(f.sources.some(g=>g.remainingPower<g.defenseNeed))reason='出兵后本城守备不足';
  else if(f.sources.some(g=>g.staffingError))reason='钱粮预算需要保留本城经济负责人，先安排替代人手';
@@ -644,9 +656,10 @@ function interruptedAssault(s,a,p){
   &&p.tasks.some(t=>t.kind==='assault'&&t.status==='running'&&t.refs.includes('army:'+a.id));
 }
 function followsApprovedAssault(s,a,p){
- return p?.phase==='attack'&&!p.columns&&p.faction===a.faction&&p.target===a.target
+ const roster=p?.columns?p.columns.find(c=>c.officerIds.includes(a.units[0]?.id))?.officerIds:p?.officerIds;
+ return p?.phase==='attack'&&p.faction===a.faction&&p.target===a.target
   &&a.route.at(-1)===p.target&&!a.diplomaticTask&&!a.diplomaticWithdrawal&&!armyWaitingOrder(s,a.id)
-  &&p.officerIds.length===a.units.length&&a.units.every(u=>p.officerIds.includes(u.id))
+  &&roster?.length===a.units.length&&a.units.every(u=>roster.includes(u.id))
   &&p.tasks.some(t=>t.kind==='assault'&&t.status==='running'&&t.refs.includes('army:'+a.id));
 }
 function emergencyOrders(s){
@@ -781,10 +794,24 @@ function reviewPlan(s,faction,defenseShortfalls){
     parallel.sort((a,b)=>a.index-b.index||a.x.days-b.x.days||a.x.c.id.localeCompare(b.x.c.id));
     if(new Set(parallel.map(v=>v.x.c.id)).size>=2)rosters.push(parallel);
    }
-   for(const candidates of rosters){
-   if(variants)break;
+   // A long approach and a short road seldom sustain identical columns.
+   // Compare intact pairs if the ordinary choice cannot leave this turn.
+   const alternatives=tempo.phase==='joint'&&combatGroups.length>1&&target.owner!=='neutral'&&defense>0
+    ?complementaryColumns(routeView,combatGroups,staging,target,(c,u)=>expeditionTiming(s,c.id,[u.id],{assaultTarget:target.id}).choice==='now'):[];
+   const tried=new Set();
+   let immediate=0;
+   for(const candidates of [...rosters,...alternatives]){
+   const pair=!rosters.includes(candidates);
+   if(immediate>=2*PLANNING.forceVariants||immediate&&!pair)break;
+   if(variants&&!pair)continue;
    selected.length=0;
-   for(const {x,u} of candidates){let group=selected.find(g=>g.c.id===x.c.id);if(!group){group={...x,units:[]};selected.push(group);}group.units.push(u);power=selected.reduce((n,g)=>n+strategicCapabilities(s,{...cityForce(g.c),units:g.units}).field,0);
+   for(const [index,{x,u}] of candidates.entries()){
+   let group=selected.find(g=>g.c.id===x.c.id);
+   if(!group){group={...x,units:[]};selected.push(group);}
+   group.units.push(u);
+   if(pair&&index+1<candidates.length)continue;
+   power=selected.reduce((n,g)=>n+strategicCapabilities(s,{...cityForce(g.c),units:g.units}).field,0);
+   if(pair&&power<=defense*PLANNING.recovery.minimumAdvantage)continue;
    // Even the final insufficient force needs a lawful information-value
    // check: a stale margin can be the only obstacle. This never admits it.
    if(power<=required&&selected.reduce((n,g)=>n+g.units.length,0)<candidates.length)continue;
@@ -792,6 +819,9 @@ function reviewPlan(s,faction,defenseShortfalls){
    // small variants must not hide the troops already gathered at the front.
    if(variants>=PLANNING.forceVariants&&!(tempo.phase!=='early'&&selected.flatMap(g=>g.units).length===candidates.length))continue;
    const units=selected.flatMap(x=>x.units),a={...cityForce(staging),units},cap=strategicCapabilities(s,a);
+   const rosterKey=units.map(u=>u.id).join(',');
+   if(pair&&tried.has(rosterKey))continue;
+   tried.add(rosterKey);
    if(tempo.phase!=='joint'&&units.length>10&&!jointFormations([{c:staging,units}],10))continue;
    // Joint capability is an option, not an obligation to split a sufficient
    // single depot's seven-to-ten-unit army into two incomplete columns.
@@ -827,7 +857,16 @@ function reviewPlan(s,faction,defenseShortfalls){
      grain:Math.ceil(homeFood(s,g.c)+(columns?armySupplyCapacity(g.units):g.c.id===staging.id?grain:armySupplyCapacity(g.units))),manpower:reservedMen(g.c)}));
    if(!requirements.some(r=>r.cityId===staging.id)&&!columns)requirements.push({cityId:staging.id,gold:strategicCityBudget(s,staging).goldNeed,grain:Math.ceil(homeFood(s,staging)+grain),manpower:0});
    addRecoveryRequirements(requirements,evaluation.recovery,id=>town(s,id));
-   for(const supply of routeSupply.sourceRequirements){const c=town(s,supply.cityId),r=requirements.find(r=>r.cityId===c.id);if(r)r.grain+=supply.grain;else requirements.push({cityId:c.id,gold:strategicCityBudget(s,c).goldNeed,grain:Math.ceil(homeFood(s,c)+supply.grain),manpower:0});}
+   for(const supply of routeSupply.sourceRequirements){
+    const c=town(s,supply.cityId),r=requirements.find(r=>r.cityId===c.id);
+    if(r){
+     // The departure check reserves a full garrison before loading. After
+     // departure the same soldiers eat in the column, not at home as well.
+     const group=columns&&selected.find(g=>g.c.id===c.id);
+     const released=group?homeFood(s,c)-homeFood(s,{...c,units:c.units.filter(u=>!group.units.includes(u))}):0;
+     r.grain+=Math.max(0,supply.grain-released);
+    }else requirements.push({cityId:c.id,gold:strategicCityBudget(s,c).goldNeed,grain:Math.ceil(homeFood(s,c)+supply.grain),manpower:0});
+   }
    const forecast=forecastStrategicPreparation(context,requirements,ai.algorithms),funded=requirements.every(r=>{const c=town(s,r.cityId);return ['gold','grain','manpower'].every(k=>c[k]>=r[k]);});
    const preparable=evaluation.accepted||recoverableBudget(evaluation)&&evaluation.score>=offensivePolicy(s,faction).minimumValue;
    const ready=evaluation.accepted&&funded&&!waiting;
@@ -839,9 +878,11 @@ function reviewPlan(s,faction,defenseShortfalls){
     const candidateId=['capture',staging.id,target.id,units.map(u=>u.id).join(',')].join(':');
     const localColumn=ready&&!columns&&selected.length===1&&selected[0].c.id===staging.id;
     const retainsGarrison=localColumn&&staging.units.some(u=>u.troops>=MIN_UNIT_TROOPS&&!units.includes(u)&&!u.mission&&!u.scouting&&!plannedOfficer(s,u.id));
-    const canDepartNow=localColumn&&assaultDays>10&&expeditionTiming(s,staging.id,units.map(u=>u.id),{assaultTarget:target.id}).choice==='now';
+    const canDepartNow=ready&&(localColumn||!!columns)&&selected.every(g=>
+     expeditionTiming(s,g.c.id,g.units.map(u=>u.id),{assaultTarget:target.id}).choice==='now');
+    if(canDepartNow)immediate++;
     goals.push({candidateId,kind:'capture',targetFaction:target.owner,targetCity:target.id,staging:staging.id,ready,score:evaluation.score-offensivePolicy(s,faction).minimumValue-age,reason,requirements,forecast,forces:{unitCount:units.length,troops:men},offensiveEvaluation:evaluation,victoryValue:evaluation.victoryValue,
-     assaultDays,localColumn,retainsGarrison,canDepartNow});
+     assaultDays,localColumn,retainsGarrison,canDepartNow,independentApproaches:!!columns&&selected.length>=2});
    }
    if(!ready)record(s,`city-force:${staging.id}`,'hold',target.id,reason);
    // A real supply preparation may reserve officers before arrival. Daily
@@ -1231,7 +1272,16 @@ function continueOperation(s,p,actors,staging,target){
   const temperament=p.military.temperament,tolerance=temperamentTolerance(temperament,losses/Math.max(1,unitForce.units.reduce((n,u)=>n+u.troops,0)),recovery);
   // Paid costs may reduce the cash buffer, but cannot raise an already
   // accepted combat margin. New opposition, food and recovery still veto.
-  const required=Math.min(p.military.requiredAdvantage,temperamentAdvantage(continuationAdvantageRequirement(offensivePolicy(s,p.faction).ratio,recovery,{known:!!intel.data,observedDay:intel.day},day),tolerance));
+  let required=Math.min(p.military.requiredAdvantage,temperamentAdvantage(continuationAdvantageRequirement(offensivePolicy(s,p.faction).ratio,recovery,{known:!!intel.data,observedDay:intel.day},day),tolerance));
+  // Once both approaches are committed to a last stronghold, a small
+  // change in the replacement buffer need not send both armies home.
+  // Unknown defenders, new relief and incomplete columns get no discretion.
+  if(homeIds.length>1&&p.columns&&actors.every(o=>o.army)&&armies.length===p.columns.length
+   &&intel.data&&day-intel.day<=CAMPAIGN_TIME.daysPerTurn&&!opposition.reinforcementPower&&!opposition.contestingPower
+   &&recovery.feasible&&recovery.projectedCoverage>=1.5&&recovery.currentCoverage>=.9
+   &&losses<=PLANNING.temperament.maximumLossShare*unitForce.units.reduce((n,u)=>n+u.troops,0)
+   &&planVictoryStrategy(context).targets[p.target]?.elimination)
+   required=Math.min(required,Math.max(PLANNING.recovery.minimumAdvantage,required-PLANNING.tempo.continuationMargin));
   p.military={model:'static-v2-no-bonds',attackOutput:cap.assessment.output,attackDurability:cap.assessment.durability,attackPower:cap.field,defensePower:defense,requiredAdvantage:required,estimatedLosses:losses,emergencyMen:opposition.emergencyMen,reinforcementPower:opposition.reinforcementPower,contestingPower:opposition.contestingPower,staleMargin:opposition.staleMargin,observedDay:intel.day,recovery,temperament:structuredClone(temperament)};
   if(cap.field<defense*required){cancelPlan(s,p,'新情报显示敌军动员或增援后优势不足，保存部队');return false;}
   const counter=occupationCounterRisk(s,view,p.faction,target,opposition,approach+siegeDays+PLANNING.assemblyDays);
@@ -1241,8 +1291,11 @@ function continueOperation(s,p,actors,staging,target){
   // Winning a field engagement clears the march order, not the position
   // on the road. Recheck each interrupted column from that actual point.
   // Do not issue a partial restart before the other columns pass review.
+  const coordinated=p.columns&&armies.length===p.columns.length&&armies.every(a=>followsApprovedAssault(s,a,p))
+   &&jointAdvanceFunded(s,armies,intel,approach,siegeDays);
   const resumes=[];
   for(const a of armies){
+   if(coordinated)continue;
    const resume=interruptedAssault(s,a,p);
    if(!resume&&!followsApprovedAssault(s,a,p))continue;
    let column=a;
@@ -1571,7 +1624,7 @@ function policy_planStrategicAI(s){
   const policy=ai.factions[faction],review=policy.lastReviewTurn!==s.turn;policy.style=factionStrategicProfile(s,faction).style;
   let defenseShortfalls;
   runDecisionModule('defendAndFulfilCommitments',[s,faction],()=>{
-  if(review)defenseShortfalls=reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record},lightOfficers);
+  if(review)defenseShortfalls=reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record,expeditionTiming},lightOfficers);
   refreshCityIntents(s,faction);
   planStrategicSupport(s,faction,{availableUnits,commandUnits,retreatArmy,cancelPlan,expeditionTiming});
   for(const p of activePlans(s).filter(p=>p.faction===faction))progressPlan(s,p);

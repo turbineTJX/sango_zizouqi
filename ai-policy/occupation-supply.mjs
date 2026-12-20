@@ -4,6 +4,7 @@ import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-r
 import {foodConsumption} from '../army-supply.mjs';
 import {cityBaseIncome} from '../economy.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
+import {dailyConsumption} from '../campaign-supply.mjs';
 import {forecastRouteSupply as forecastOutbound,forecastCoordinatedSupply as forecastOutboundColumns} from './occupation-route-supply.mjs';
 
 // Only a successful occupation can release these stores. Route funding is
@@ -33,4 +34,11 @@ export function occupationSupply(s,{force,path,target,columns,approachDays,siege
  if(days>=roundDays||!canProvisionOccupation(s,force.faction,target,use,intelligence,day))return {supply:full,days:roundDays,conditional:false};
  const outbound=forecast(days,false);
  return outbound.feasible?{supply:outbound,days,conditional:true}:{supply:full,days:roundDays,conditional:false};
+}
+
+export function jointAdvanceFunded(s,armies,intel,approachDays,siegeDays){
+ const day=s.campaign.day,use=armies.reduce((n,a)=>n+dailyConsumption(s,a),0);
+ if(!canProvisionOccupation(s,armies[0].faction,intel.data,use,{known:!!intel.data,observedDay:intel.day},day))return false;
+ const days=approachDays+siegeDays+R.tempo.executionBufferDays;
+ return forecastOutboundColumns(s,armies.map(army=>({army,path:army.route,days})),{underway:true}).feasible;
 }

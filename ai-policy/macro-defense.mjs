@@ -1,6 +1,12 @@
 import {STRATEGIC_SUPPORT_RULES as SUPPORT} from '../data/design/strategic-support-rules.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
-import {cityRoads} from '../road-network.mjs';
+import {adjacentCityPath,cityRoads} from '../road-network.mjs';
+import {armySupplyCapacity} from '../army-supply.mjs';
+import {CAMPAIGN_TIME} from '../campaign-calendar.mjs';
+import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
+import {STRATEGIC_PLANNING_RULES as PLANNING} from '../data/design/strategic-planning-rules.mjs';
+import {forecastRouteSupply} from '../strategic-route-supply.mjs';
+import {queuedSupplyCompatible} from './queued-supply.mjs';
 import {cityForce} from '../city-units.mjs';
 import {siegeDefensePlan} from '../siege-defense.mjs';
 import {cityGoldCommitment} from '../city-budget.mjs';
@@ -11,7 +17,7 @@ import {plannedCombatForce,strategicCityBudget,occupationRoster} from './faction
 import {armyWaitingOrder} from '../campaign-state.mjs';
 import {activePlans} from '../strategic-intent.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
-import {officerCommitments,withFactionTask} from './faction-coordination.mjs';
+import {frontlineMissions,handoffFrontlineToPlan,officerCommitments,withFactionTask} from './faction-coordination.mjs';
 import {applyDefenseMuster,projectDefenseMuster} from './local-defense-muster.mjs';
 import {assignCityRelief,committedAid,committedCityRelief,dispatchLightDefense,lightReliefOfficers} from './light-defense-relief.mjs';
 import {requiredGarrisonPower,macroDefenseThreats} from './defense-threats.mjs';
@@ -91,6 +97,51 @@ function sortieForce(s,c,candidates,gap){
  }
  return [];
 }
+// An occupied approach is part of its garrison's job. Only contest a real
+// field force on the first junction of this particular front. Moving scouts,
+// passing columns and small detachments get the ordinary response above.
+function garrisonSortie(s,c,point,rows,enemy,availableUnits,expeditionTiming){
+ const men=units=>units.reduce((sum,u)=>sum+u.troops,0);
+ if(!expeditionTiming||rows.some(r=>r.army.travel||r.army.location!==point)
+  ||rows.reduce((n,r)=>n+men(r.army.units),0)<PLANNING.tempo.columnUnits*ECONOMY_RULES.ai.cityTroopTarget)return [];
+ const view=intelligenceWorld(s,c.owner),path=findCampaignRoute(view,c.id,point,c.owner);
+ if(path?.length!==1)return [];
+ const duties=frontlineMissions(s,c.owner).filter(m=>m.cityId===c.id&&m.purpose==='garrison'
+  &&adjacentCityPath(view,c.id,m.target)?.[0]===point);
+ if(!duties.length)return [];
+ // Retain the full home reserve even if the interception fails. Remove only
+ // the matched garrison claims, never active preparations or other duties.
+ const ready=availableUnits(s,c,{ignoreConcentration:true,militaryRank:true}).filter(u=>
+  u.wounded/(u.troops+u.wounded)<=ECONOMY_RULES.ai.offensive.maxWoundedShare
+  &&officerCommitments(s,u.id).every(r=>r.kind==='frontline'&&duties.includes(r.owner))
+  &&expeditionTiming(s,c.id,[u.id]).choice==='now');
+ const units=sortieForce(s,c,ready,enemy*1.3);
+ if(!units.length)return [];
+ const remaining=occupationRoster(s,c).filter(u=>!u.scouting&&!units.includes(u));
+ if(men(remaining)<men(units))return [];
+ const army=plannedCombatForce(s,c,units),travel=strategicTravelDays(view,army,path);
+ if(!Number.isFinite(travel)||travel>SUPPORT.missionDays)return [];
+ const days=2*travel+CAMPAIGN_TIME.daysPerTurn,budget=strategicCityBudget(s,c);
+ const supply=forecastRouteSupply(s,army,path,days,{attack:true});
+ if(!supply.feasible||c.gold<budget.goldNeed||c.grain<budget.grainNeed+armySupplyCapacity(units)+supply.delivered
+  ||!queuedSupplyCompatible(s,{army,path,days}))return [];
+ return units;
+}
+// The shared order handler refuses officers still claimed by their post.
+// Restore their original claims and history if the final order is rejected.
+function dispatchGarrison(s,c,units,point,commandUnits){
+ const officerIds=units.map(u=>u.id),coordination=s.campaign.ai.coordination;
+ const saved=frontlineMissions(s,c.owner).filter(m=>m.officerIds.some(id=>officerIds.includes(id))).map(m=>[m,{...m}]);
+ const events=[...coordination.events];
+ let issued=false;
+ try{
+  handoffFrontlineToPlan(s,{faction:c.owner,officerIds});
+  issued=commandUnits(s,c,units,point,'guard','留足本城守军与往返口粮，调前线驻军迎击据守路口的敌军');
+  return issued;
+ }finally{
+  if(!issued){for(const [mission,previous] of saved)Object.assign(mission,previous);coordination.events=events;}
+ }
+}
 function interruptiblePlans(s,c){
  const local=new Set(c.units.filter(u=>u.troops>0&&!u.mission&&!u.scouting).map(u=>u.id));
  return activePlans(s).filter(p=>p.faction===c.owner&&['prepare','assemble'].includes(p.phase)
@@ -105,7 +156,7 @@ export function waitingForCityRelief(s,c){
  const {waves,committed}=committedCityRelief(s,c,threats,field);
  return committed>0&&waves.length===threats.length&&waves.every(w=>w.gap<=0);
 }
-export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record},lightOfficers=lightReliefOfficers(s)){
+export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record,expeditionTiming},lightOfficers=lightReliefOfficers(s)){
  musterMacroDefense(s,faction);
  const shortfalls=[];
  const cities=s.cities.filter(c=>c.owner===faction).map(c=>({c,rows:macroDefenseThreats(s,c)})).filter(x=>x.rows.length).sort((a,b)=>b.rows.reduce((n,r)=>n+r.power,0)-a.rows.reduce((n,r)=>n+r.power,0)||a.c.id.localeCompare(b.c.id));
@@ -151,8 +202,10 @@ export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancel
    const mission=s.campaign.ai.supports.find(q=>q.faction===faction&&q.kind==='guard'&&q.target===point);
    const gap=enemy*SORTIE_RATIO-(mission?committedGuardPower(s,mission):0);
    if(gap<=0)continue;
-   const units=sortieForce(s,c,availableUnits(s,c,{defenseTarget:point}),gap);
-   if((mission||s.campaign.ai.supports.filter(q=>q.faction===faction&&q.kind!=='city-relief').length<SUPPORT.maxMissions)&&units.length&&commandUnits(s,c,units,point,'guard','保留城防，按道路上可见敌军的实力补足迎击兵力')){
+   const capacity=mission||s.campaign.ai.supports.filter(q=>q.faction===faction&&q.kind!=='city-relief').length<SUPPORT.maxMissions;
+   const ordinary=sortieForce(s,c,availableUnits(s,c,{defenseTarget:point}),gap);
+   const units=ordinary.length||mission||!capacity?ordinary:garrisonSortie(s,c,point,rows,enemy,availableUnits,expeditionTiming);
+   if(capacity&&units.length&&(ordinary.length?commandUnits(s,c,units,point,'guard','保留城防，按道路上可见敌军的实力补足迎击兵力'):dispatchGarrison(s,c,units,point,commandUnits))){
     const ids=units.map(u=>u.id),army=s.armies.find(a=>a.faction===faction&&a.units.some(u=>ids.includes(u.id)));if(army)army.task='出击';
     if(mission)mission.officerIds.push(...ids);else s.campaign.ai.supports.push({id:s.campaign.ai.nextSupportId++,faction,kind:'guard',target:point,battleId:null,officerIds:ids,createdDay:s.campaign.day,lastNeededDay:s.campaign.day,deadline:s.campaign.day+SUPPORT.missionDays});
     continue;

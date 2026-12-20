@@ -68,6 +68,19 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  // campaign, block an executable attack with a wish, or veto recovery.
  if(!force&&!context.critical&&!threatened.length&&incumbent?.kind==='capture'&&best.kind==='capture'
   &&incumbent.ready===best.ready&&best.utility<incumbent.utility+R.switchMargin)best=incumbent;
+ // A nearby second depot can replace officers finishing a paid task.
+ // Buy back the missed review interval only at the same objective and
+ // only with a funded force at least as convincing as the delayed one.
+ if(!activePlan&&readyAttack(best)&&best.canDepartNow===false&&best.assaultDays>CAMPAIGN_TIME.daysPerTurn){
+  const alternative=variants.find(g=>readyAttack(g)&&g.targetCity===best.targetCity&&g.independentApproaches&&g.canDepartNow
+   &&g.assaultDays<best.assaultDays+CAMPAIGN_TIME.daysPerTurn&&g.utility>=best.utility-R.switchMargin
+   &&g.offensiveEvaluation?.advantage>=best.offensiveEvaluation?.advantage);
+  if(alternative){
+   alternative.reason+='，两城改派可即刻出发的部队，分路按期接敌';
+   goals=[alternative,...goals.filter(g=>g!==best&&g!==alternative)];
+   best=alternative;
+  }
+ }
  if(methods&&!activePlan&&readyAttack(best)){
   const extra=longMarchAlternative(best,variants);
   if(extra){
