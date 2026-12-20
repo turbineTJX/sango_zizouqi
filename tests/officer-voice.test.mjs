@@ -207,6 +207,37 @@ test('SP11 counterparts keep their scenario speaker ID and use the original voic
  }
 });
 
+test('partial pack review plays the requested take and reloads a replacement under the same id',async t=>{
+ const speaker='person-371',cue=officerVoiceLine(OFFICER_BY_ID[speaker],'acknowledge');
+ const id='character-'+speaker+'-acknowledge',library=recordings(),requests=[];
+ const candidate={...cue,character:speaker,id,text:'试听用例'};
+ const files=new Map();
+ const {p,context,announced}=playbackFixture({fetcher:async url=>{
+  requests.push(url);
+  const bytes=files.get(url);
+  return {ok:!!bytes,arrayBuffer:async()=>bytes.buffer};
+ }});
+ t.after(()=>p.destroy());
+ context.decodeAudioData=async bytes=>({duration:2,digest:createHash('sha256').update(new Uint8Array(bytes)).digest('hex')});
+ files.set(library[cue.id].url,Uint8Array.of(0));
+ for(const version of [1,2]){
+  const bytes=Uint8Array.of(version);
+  library[id]={...clip(candidate),sha256:createHash('sha256').update(bytes).digest('hex')};
+  files.set(library[id].url,bytes);
+  p.setLibrary(library);
+  assert.ok(!p.voicePacks.has(speaker));
+  assert.ok(await p.play(cue,{preview:true}));
+  assert.equal(requests.at(-1),library[cue.id].url);
+  assert.equal(announced.at(-1).id,cue.id);
+  assert.ok(await p.play(candidate,{preview:true}));
+  assert.equal(requests.at(-1),library[id].url);
+  assert.equal(p.current.source.buffer.digest,library[id].sha256);
+  assert.equal(announced.at(-1).id,id);
+  assert.equal(announced.at(-1).text,candidate.text);
+ }
+ assert.equal(requests.length,4);
+});
+
 test('new named packs activate atomically and never mix voices, roles or subtitles',async t=>{
  const {p}=playbackFixture({random:()=>0});t.after(()=>p.destroy());
  const speaker='s11-132',alias=OFFICER_BY_ID['person-816'];
