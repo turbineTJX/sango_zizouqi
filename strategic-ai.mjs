@@ -342,6 +342,17 @@ function availableUnits(s,c,{ignoreConcentration=false,militaryRank=false,defens
  return selected;
  });
 }
+// A captured settlement can inherit paid work at a neighbouring enemy city.
+// A temporary road interruption, siege, or an old pause flag after recovery
+// is not evidence of a lost work site.
+function strandedBuilder(s,c){
+ const project=c.project;
+ if(!project?.domestic||project.actionId==null||!s.cities.some(t=>t.id===project.siteId))return null;
+ const job=s.campaign.domestic.assignments.find(a=>a.cityId===c.id&&a.action?.id===project.actionId);
+ if(!job?.action.paused||job.action.siteId!==project.siteId)return null;
+ const site=cityObservation(s,project.siteId,c.owner);
+ return site&&site.owner!==c.owner?job:null;
+}
 // Check physical presence before examining work. A home-city registration on an
 // officer's away mission is not evidence that they can depart from that city.
 export function expeditionTiming(s,cityId,officerIds,{arrivalDeadline=null,travelDays=0,assaultTarget=null}={}){
@@ -352,10 +363,13 @@ export function expeditionTiming(s,cityId,officerIds,{arrivalDeadline=null,trave
  if(!assigned.length)return {choice:'now',reason:'参战武将均在据点且没有正在办理的事务'};
  // A paid city project survives its worker's departure. When this operation
  // must recover the site, its remaining work cannot finish before the march.
- const project=c.project;
- const site=assaultTarget&&project?.domestic&&project.siteId===assaultTarget?cityObservation(s,assaultTarget,c.owner):null;
- const work=assigned.filter(a=>!(site&&site.owner!==c.owner&&a.paused&&a.id===project.actionId&&a.siteId===assaultTarget));
- if(!work.length)return {choice:'now',reason:'须先收复停工地点，原城保留已付工程与进度'};
+ const job=assaultTarget&&strandedBuilder(s,c);
+ const recover=job&&job.action.siteId===assaultTarget;
+ const reform=job&&!recover&&offensivePlans(s).some(p=>p.faction===c.owner&&p.target===assaultTarget
+  &&p.phase==='prepare'&&s.campaign.day>p.deadline&&p.officerIds.includes(job.officerId));
+ const work=assigned.filter(a=>!((recover||reform)&&a===job.action));
+ if(!work.length)return recover?{choice:'now',reason:'须先收复停工地点，原城保留已付工程与进度'}
+  :{choice:'now',reform:true,reason:'异地工程无法复工，立即重编出征部队'};
  const remaining=Math.max(...work.map(a=>a.remaining));
  if(arrivalDeadline!==null&&travelDays<=arrivalDeadline-s.campaign.day&&remaining+travelDays>arrivalDeadline-s.campaign.day)return {choice:'now',reason:'等待事务结束将错过救援时限，立即出征'};
  if(work.some(a=>a.remaining<=2))return {choice:'after',reason:'当前事务已近完成，短暂等待后出征'};
@@ -366,7 +380,7 @@ function commandUnits(s,c,units,target,kind,reason,timingOptions={}){
  if(!units.length||target===c.id||kind!=='reinforce'&&economicStaffingError(s,c,units.map(u=>u.id)))return false;
  const leader=rankOfficerCandidates(s,units,{task:'role',role:'leader',city:c.id})[0].unit.id,advisor=rankOfficerCandidates(s,units,{task:'role',role:'advisor',city:c.id})[0].unit.id;
  const path=perceivedRoute(s,c.id,target,c.owner);if(!path)return false;
- const travelDays=strategicTravelDays(s,{...cityForce(c),units,leader},path),timing=expeditionTiming(s,c.id,units.map(u=>u.id),{...timingOptions,travelDays});if(timing.error)return false;
+ const travelDays=strategicTravelDays(s,{...cityForce(c),units,leader},path),timing=expeditionTiming(s,c.id,units.map(u=>u.id),{...timingOptions,travelDays});if(timing.error||timing.reform)return false;
  if(timingOptions.arrivalDeadline!==undefined&&travelDays>timingOptions.arrivalDeadline-s.campaign.day)return false;
  const support=['reinforce','guard'].includes(kind),capacity=armySupplyCapacity(units),journeyFood=Math.ceil(foodUse(units)*(travelDays+SUPPORT.guardFoodDays));
  if(support&&journeyFood>capacity&&!forecastRouteSupply(s,plannedCombatForce(s,c,units),path,travelDays+SUPPORT.guardFoodDays).feasible)return false;
@@ -745,8 +759,18 @@ function reviewPlan(s,faction,defenseShortfalls){
   })
   .sort((a,b)=>Number(b.target.id===previous.goal?.targetCity)-Number(a.target.id===previous.goal?.targetCity)||Number(b.empty)-Number(a.empty)||(victoryAssessment.targets[b.target.id]?.score||0)-(victoryAssessment.targets[a.target.id]?.score||0)||a.distance-b.distance||b.target.commerce-a.target.commerce||a.target.id.localeCompare(b.target.id)||a.staging.id.localeCompare(b.staging.id));
  const orderedPairs=coordinationPairs(s,faction,pairs,PLANNING.pairLimit);
+ // Keep this worker in the garrison for unrelated assaults. Recompute
+ // readiness, defence, route and supplies for the actual remaining roster.
+ const builders=cities.map(c=>strandedBuilder(s,c)).filter(Boolean);
+ function assaultPool(target){
+  if(!builders.length)return pool;
+  const eligible=new Map(pool);
+  for(const job of builders)if(job.action.siteId!==target.id)
+   eligible.set(job.cityId,pool.get(job.cityId).filter(u=>u.id!==job.officerId));
+  return eligible;
+ }
  if(canPlan)for(const {staging,target} of orderedPairs){
-  const pairPool=pool; // Full operations may lawfully take over earlier front duties after complete admission.
+  const pairPool=assaultPool(target);
   // Compare every pair in the bounded geography shortlist. Several roster
   // variants for one city must not consume the entire target search budget.
   if(observeStrategicThreat(s,staging).power>cityDefense(s,staging)){explain(staging,target,'guard','集结城已有来袭威胁，先保境');continue;}
@@ -907,7 +931,7 @@ function reviewPlan(s,faction,defenseShortfalls){
   const seen=new Set();let prepared=0;
   for(const pair of assemblyPairs){const key=pair.staging.id+':'+pair.target.id;if(seen.has(key))continue;seen.add(key);
    if(!(commitment?.staging===pair.staging.id&&commitment.target===pair.target.id)&&goals.some(g=>g.staging===pair.staging.id&&g.targetCity===pair.target.id))continue;
-   const candidate=captureAssemblyCandidate(s,faction,pair,new Map([...pool].map(([id,units])=>[id,units.filter(u=>assemblyOfficerCompatible(s,faction,u,pair.staging,pair.target))])),cities,context,victoryAssessment,candidateTolerance)
+   const candidate=captureAssemblyCandidate(s,faction,pair,new Map([...assaultPool(pair.target)].map(([id,units])=>[id,units.filter(u=>assemblyOfficerCompatible(s,faction,u,pair.staging,pair.target))])),cities,context,victoryAssessment,candidateTolerance)
     ||mobilizationCandidate(s,faction,pair,cities,context,victoryAssessment);
    if(candidate){goals.push(candidate);if(++prepared>=PLANNING.forceVariants)break;}
   }
@@ -1345,6 +1369,12 @@ function executeCapturePlan(s,p){
  if(staging.owner!==p.faction){cancelPlan(s,p,'集结地失守，撤销作战计划');return;}
  const actors=p.officerIds.map(id=>{const o=residentOfficer(s,id),a=ownArmy(s,p.faction,id);return o?.faction===p.faction?o:a?{unit:a.units.find(u=>u.id===id),army:a,location:a.location,faction:p.faction}:null;}).filter(Boolean);
  if(actors.length!==p.officerIds.length){cancelPlan(s,p,'人员损失或离队，重新评估战力');return;}
+ // Release an obsolete reservation before the normal review this turn.
+ // Never redirect a column already in the field or free a worker by force.
+ if(p.phase==='prepare'&&day>p.deadline&&actors.every(o=>!o.army)&&p.origins.some(g=>{
+  const c=town(s,g.cityId),job=c.owner===p.faction&&strandedBuilder(s,c);
+  return job&&g.officerIds.includes(job.officerId)&&expeditionTiming(s,c.id,[job.officerId],{assaultTarget:p.target}).reform;
+ })){cancelPlan(s,p,'异地工程停工，原经办人留守，重新评估进攻编组');return;}
  if(p.columns){progressCoordinatedPlan(s,p,actors,staging,target);return;}
  if(p.phase==='attack'){continueOperation(s,p,actors,staging,target);return;}
  if(actors.some(o=>!recovered(o.unit))){waitForPlanRepair(s,p,'参战部队伤兵过多，先救治整补');return;}

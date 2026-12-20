@@ -8683,7 +8683,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98": {
+    "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9156,7 +9156,7 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-      "strategic-ai.mjs": "bb5a24fda97e64525685b6d038dba0e0e1f1c9082977d34957cb13f59ff2933a",
+      "strategic-ai.mjs": "4534ad736d36d9d9be66fff4f446212a159166ad5d00450338be426fc0f421cc",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
@@ -9371,19 +9371,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -9491,19 +9491,19 @@
       "screenshots": "unchanged"
     },
     "action-19": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "60696e6d056ecc65a82764067b35c3a78f0088932cdcd530d5e87f82e8f426fa",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-20": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "0a81fff6408acda9d2f68b068982d6803bb318dc3ad6604c4a48a0018bf99182",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-21": {
@@ -9811,35 +9811,35 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-63": {
@@ -10139,11 +10139,11 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "7aac84e223f261928590bbfa4679cda00dc4f4cfb8c12acf228a068e2dd59e98",
+      "revision": "516ff2ef7507adb11b140e2954b66d5d54789cf3ca8669147a9baf13cd31ec71",
       "bindingHash": "cb4dd147fdfa2ae4b12233b9ce4921364ebb12edc2cdf84b84edeced803f15c9",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T13:11:28.077Z",
-      "note": "核对保留预算、人才安排、人物部队、敌情、宝物编辑及授收装备各页。策略改动只影响势力决策、驻守任务交接与筹粮预测，不改变这些页面展示的数值口径、审批操作、情报可见范围、按钮或截图。离线战报由独立命令导出。",
+      "reviewedAt": "2026-12-20T15:34:31.287Z",
+      "note": "此次只调整 AI 对异地停工工程经办人的出征安排及逾期未出发的攻城方案。已核对宝物配置与授收、人物部队查看、查敌、保留预算、人才工作、装备及锁定九项，玩家入口、操作和截图均无变化。",
       "screenshots": "unchanged"
     },
     "action-108": {

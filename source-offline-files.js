@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "3a91ce6915d7df6712095f28c7c8b26ed0bd76772cebbcd2d5783a186c7fc78e",
+  "revision": "66b4b46399e4ddc0ffcf1f6275ae7580ea312582c5268a7b34a9374dca2dcb18",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -1029,7 +1029,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
     "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
     "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-    "strategic-ai.mjs": "bb5a24fda97e64525685b6d038dba0e0e1f1c9082977d34957cb13f59ff2933a",
+    "strategic-ai.mjs": "4534ad736d36d9d9be66fff4f446212a159166ad5d00450338be426fc0f421cc",
     "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
     "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
     "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
