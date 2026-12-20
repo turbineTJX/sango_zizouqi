@@ -44,6 +44,8 @@ const {cityPersonnel}=await load('city-personnel');
 const {assignDomestic,domesticPriority,setDomesticPriority,setDomesticAutoApprove,TECHS}=await load('domestic');
 const {fillFactionAppointments,setCityFocus}=await load('faction-affairs');
 const {supportedSoldiers}=await load('economy');
+const {grainCapacity}=await load('city-resources');
+const {ECONOMY_RULES}=await load('data/design/economy-rules');
 result.rules=(await load('combat-rules')).RULES_VERSION;
 const jobs=(s,c)=>s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
 const validate=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -109,14 +111,35 @@ function paired(){
  result.summary=result.turns.filter(x=>x.d===60);
 }
 
+// End-of-day stocks include deliveries and direct work as well as harvests.
+// The denominator keeps every owned town, including those with no staff.
+function stores(s,d){
+ const cities=s.cities.filter(c=>c.owner!=='neutral'),row={d,cities:cities.length};
+ for(const key of ['grain','manpower']){
+  const full=[],near=[];
+  let room=Infinity;
+  for(const c of cities){
+   const cap=key==='grain'?grainCapacity(c):ECONOMY_RULES.capacity.manpowerMax;
+   room=Math.min(room,cap-c[key]);
+   if(c[key]>=cap)full.push(c.id);
+   if(c[key]*100>=cap*95)near.push(c.id);
+  }
+  row[key]={full:full.length,near:near.length,room,...(d%10?{}:{ids:full})};
+ }
+ result.stores.push(row);
+}
+
 function campaign(){
  const s=newCampaign(seed,name,'cao',{allAI:true});
+ result.stores=[];
+ stores(s,0);
  const scouts=new Set(),contracts=new Set(),battles=new Set();
  let sequence=0,signings=0,contacts=0;
  for(let d=1;d<=days&&!s.finished;d++){
   assert.equal(s.campaign.day,d);
   const tick=advanceCampaignDay(s);assert.ok(tick.dayEnded||s.finished);
   result.through=d;
+  stores(s,d);
   for(const a of s.campaign.scouting.tasks)scouts.add(a.id);
   for(const a of s.campaign.diplomacy.contracts)if(!a.initial)contracts.add(a.id);
   for(const n of s.campaign.activity.nodes){

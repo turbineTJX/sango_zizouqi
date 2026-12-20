@@ -4,6 +4,7 @@ import {invadeFromGuandu,fieldFromCity,peacefulCities} from './helpers/field-cam
 import {readyTalent} from './helpers/talent.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {grainCapacity} from '../city-resources.mjs';
 import {newCampaign,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,transferOfficer,orderCampaignArmy} from './helpers/auto-domestic-campaign.mjs';
 import {ACTIONS,assignDomestic,dismissDomestic,assignmentFor,actionCandidates,finishDomesticDay,cityMilitary} from '../domestic.mjs';
 import {compatibilityInfo,cooperationProfile,growCooperationRelationship} from '../domestic-cooperation.mjs';
@@ -117,7 +118,7 @@ test('parallel recruiting reserves different capacity and cooperation respects a
 test('cooperative healing conserves existing people and grain storage clips extra harvest',()=>{
  const healing=example(['heal'],r=>r.success&&r.actual>0,f=>{const {s,c}=f;setBuildingLevel(c,'clinic',1);for(const u of c.units){const n=Math.min(1500,u.troops);u.troops-=n;u.wounded+=n;}const military=cityMilitary(s,c);f.initialPeople=military.troops+military.wounded+c.manpower;},6);
  const {s,c}=healing,military=cityMilitary(s,c);assert.equal(military.troops+military.wounded+c.manpower,healing.initialPeople);restore(s);
- let clipped=false;for(let seed=1;seed<=30&&!clipped;seed++){const f=setup(seed,['cultivate']);f.c.grain=1000;advance(f.s,10);f.c.grain=10000+f.c.granary*10000;f.s.grain=f.s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0);advance(f.s,11);const r=f.s.campaign.domestic.cooperation[f.c.id+':'+f.dir];if(r?.success&&r.actual===0){assert.equal(r.relationGain,0);assert.ok(f.c.grain<=10000+f.c.granary*10000);restore(f.s);clipped=true;}}assert.ok(clipped);
+ let clipped=false;for(let seed=1;seed<=30&&!clipped;seed++){const f=setup(seed,['cultivate']);f.c.grain=1000;advance(f.s,10);f.c.grain=grainCapacity(f.c);f.s.grain=f.s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0);advance(f.s,11);const r=f.s.campaign.domestic.cooperation[f.c.id+':'+f.dir];if(r?.success&&r.actual===0){assert.equal(r.relationGain,0);assert.ok(f.c.grain<=grainCapacity(f.c));restore(f.s);clipped=true;}}assert.ok(clipped);
 });
 
 test('cooperative talent success stays capped and only one target outcome is settled',()=>{

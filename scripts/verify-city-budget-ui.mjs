@@ -36,8 +36,10 @@ try{
  const town=openingSave.cities.find(c=>c.id==='xuchang'),forecast=cityBudget(openingSave,town);
  const full=await openBudget(opening),grainRow=full.locator('tbody tr').filter({has:opening.getByRole('rowheader',{name:'粮',exact:true})});
  const displayed=async label=>Number((await grainRow.locator('[data-label="'+label+'"]').innerText()).replaceAll(',',''));
- assert.equal(await displayed('现存'),grainCapacity(town));assert.equal(await displayed('收入'),forecast.costs.grain);
- assert.equal(await displayed('结余'),grainCapacity(town));assert.ok(forecast.grainProduction>forecast.income.grain);
+ assert.equal(await displayed('现存'),town.grain);assert.equal(grainCapacity(town)-town.grain,5000);
+ assert.equal(await displayed('收入'),forecast.income.grain);
+ assert.equal(await displayed('结余'),forecast.projected.grain);assert.ok(forecast.grainProduction>forecast.income.grain);
+ assert.match(await full.locator('.budget-status').innerText(),/预留仓位/);
  assert.ok((await full.locator('.budget-status').innerText()).includes((forecast.grainProduction-forecast.income.grain).toLocaleString('zh-CN')));
  await full.screenshot({path:out+'/full-granary.png'});await opening.close();
  await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
@@ -46,7 +48,7 @@ try{
  assert.equal(await page.locator('.sovereign-resources [title="各城金钱合计"] b').innerText(),Math.round(JSON.parse(raw).gold).toLocaleString('zh-CN'));
  assert.match(await page.locator('.city-budget-alerts').innerText(),/许昌/);assert.equal(await page.locator('.city-budget-alerts').isVisible(),true);
  assert.equal(await page.locator('.strategy-world [data-city="xuchang"] .map-city-soldiers text').textContent(),'3,000 / 9,000');
- if(await page.locator('.modal-backdrop').isVisible()){assert.match(await page.locator('.modal-backdrop').innerText(),/钱粮预算不足/);await page.screenshot({path:out+'/report.png'});await page.locator('.modal-backdrop [data-action="close"]').last().click();}
+ if(await page.locator('.modal-backdrop').isVisible()){assert.match(await page.locator('.modal-backdrop').innerText(),/许昌钱粮不足/);await page.screenshot({path:out+'/report.png'});await page.getByRole('button',{name:'确认',exact:true}).click();}
  const budget=await openBudget(page);
  assert.equal(await budget.locator('tbody tr').count(),2);assert.match(await budget.innerText(),/预留金尚差/);assert.match(await budget.innerText(),/粮不足/);assert.match(await budget.locator('.budget-payroll').innerText(),/俸禄.*人.*金／旬/);
  const stored=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await page.screenshot({path:out+'/desktop.png'});await budget.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/desktop-budget.png'});

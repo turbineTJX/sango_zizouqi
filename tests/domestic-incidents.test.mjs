@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {grainCapacity} from '../city-resources.mjs';
 import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign,transferOfficer,appointGovernor,activeBattles,chooseEncounter} from '../strategic-campaign.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,setDomesticAutoApprove,siegeOpening,cancelDomestic,researchDailyRate} from '../domestic.mjs';
 import {DOMESTIC_INCIDENTS,DOMESTIC_INCIDENT_RULES,incidentFor,incidentModifiers,effectiveDomesticChance} from '../domestic-incidents.mjs';
@@ -147,7 +148,7 @@ test('surprise gifts arrive in full without taking normal work capacity and ente
  const f=example(full,'marketPeace'),credit=f.r.resources.delta.gold,firstProduction=f.c.domestic.production.gold;assert.equal(credit,2000);assert.equal(firstProduction,cityWorkLimit(f.s,f.c,'gold'));
  const node=f.s.campaign.activity.nodes.find(n=>n.result.incident?.id===f.r.id);assert.equal(node.result.resourceCredit.gold,credit);const gold=f.c.gold,copy=restore(f.s);assert.equal(copy.cities.find(c=>c.id===f.c.id).gold,gold);
  days(f.s,11);const harvest=f.s.campaign.activity.nodes.find(n=>n.phase==='harvest');assert.equal(harvest.result.cities.find(c=>c.id===f.c.id).work.gold,credit);assert.equal(f.c.domestic.production.gold,firstProduction);restore(f.s);
- const crowded=fixture();crowded.c.grain=19000;crowded.c.manpower=29500;for(let i=1;i<=100;i++){const seed=Math.imul(i,0x9e3779b1)>>>0,roll=((Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;if(roll>=DOMESTIC_INCIDENT_RULES.triggerChance)continue;const s=structuredClone(crowded.s);s.campaign.domestic.incidents.seed=seed;advanceCampaignDay(s);assert.ok(s.campaign.domestic.incidents.events.every(r=>!['protectHarvest','enlistHelp'].includes(r.code)));}
+ const crowded=fixture();crowded.c.grain=grainCapacity(crowded.c)-1000;crowded.c.manpower=29500;for(let i=1;i<=100;i++){const seed=Math.imul(i,0x9e3779b1)>>>0,roll=((Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;if(roll>=DOMESTIC_INCIDENT_RULES.triggerChance)continue;const s=structuredClone(crowded.s);s.campaign.domestic.incidents.seed=seed;advanceCampaignDay(s);assert.ok(s.campaign.domestic.incidents.events.every(r=>!['protectHarvest','enlistHelp'].includes(r.code)));}
 });
 test('story relationships respect tier boundaries and siege participation pauses incident checks',()=>{
  const base=fixture();setRelationshipType(base.s,'person-255','dun','friendly',69);const f=example(base,'marketPeace',r=>r.otherOfficerId==='dun');assert.equal(f.r.relationship.afterType,'liked');restore(f.s);

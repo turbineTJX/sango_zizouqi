@@ -1,7 +1,7 @@
 import {committedCityGold as cityGoldCommitment,supportedSoldiers} from './city-commitments.mjs';
 import {cityTroopUnlocked,technologyIncomeBonus,TECHS,localTechnologies,requiredTechnologyBuildingLevel,cityHasWater} from './city-technology.mjs';
 import {BUILDINGS} from './domestic-designs.mjs';
-import {grainCapacity} from './city-resources.mjs';
+import {ordinaryGrainLimit} from './city-resources.mjs';
 import {citySupplyCapacity,depotDeliveryRate,foodConsumption} from './army-supply.mjs';
 import {cityRoads,adjacentCityPath} from './road-network.mjs';
 import {roadCost} from './road-metrics.mjs';
@@ -108,7 +108,7 @@ export function needsSupplyDepot(s,c){
 // All quantities refer to this warehouse. A full warehouse by itself is not
 // a reason to enlarge it. Include actual army supply and committed shipments.
 export function foodInvestment(c,income,turnUse,committed){
- const capacity=grainCapacity(c),protectedStock=c.budget.grainReserve+committed;
+ const capacity=ordinaryGrainLimit(c),protectedStock=c.budget.grainReserve+committed;
  const usable=Math.max(0,c.grain-protectedStock);
  const short=turnUse*INVESTMENT.foodMargin>income;
  const spare=capacity-c.grain+committed+INVESTMENT.forecastTurns*(turnUse-income);

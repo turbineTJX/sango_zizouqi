@@ -13,7 +13,7 @@ import {cityForce,canFormArmyAt} from './city-units.mjs';
 import {armyWaitingOrder,CAMPAIGN,campaignArmy,roundCampaignValue,isPlanning,armyBattle,canEditArmy,roadLength,syncResources} from './campaign-state.mjs';
 import {armyTroops,formedUnitCount} from './troop-capacity.mjs';
 import {settleMeritCapacity} from './campaign-merit.mjs';
-import {grainCapacity,syncResourceTotals,unloadArmyGrain} from './city-resources.mjs';
+import {grainCapacity,syncResourceTotals,unloadArmyGrain,openingGrainLimit} from './city-resources.mjs';
 import {reconcileDomestic} from './domestic-appointments.mjs';
 import {canTrain,canRefill} from './domestic-state.mjs';
 import {addCityGold} from './talent-core.mjs';
@@ -33,8 +33,9 @@ export function consolidateCityArmies(s,{opening=false}={}){
  receiveResidentWounded(s);
  for(const c of s.cities)unloadArmyGrain(c);
  for(const a of [...s.armies]){const c=city(s,a.location);if(pendingArmyAppointments(s).some(p=>p.armyId===a.id)||a.diplomaticTask||a.travel||a.route.length||armyBattle(s,a.id)||a.disbanded||armyWaitingOrder(s,a.id)||c?.owner!==a.faction)continue;
-  // Opening garrisons only grant provisions up to the scenario's warehouse limit.
-  const grain=opening?Math.min(a.supply,grainCapacity(c)-c.grain):a.supply;
+  // A larger warehouse does not grant more starting provisions. Real returns
+  // after the opening always keep their whole load, including pending baggage.
+  const grain=opening?Math.min(a.supply,Math.max(0,openingGrainLimit(c)-c.grain)):a.supply;
   stationArmy(c,a,grain);
   s.armies=s.armies.filter(x=>x!==a);
  }

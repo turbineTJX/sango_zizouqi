@@ -62,7 +62,7 @@ import {initializeDiplomacy,advanceDiplomacy,planDiplomaticAI,validateDiplomacy}
 import {factionsHostile,diplomaticPassage} from './diplomacy-relations.mjs';
 import {gateDurability,buildingWorkMode,buildingWorkQuote,beginBuildingWork,buildingDurability,restoreBuilding,campaignBattleBuildings,validateBattleBuildingSources} from './building-durability.mjs';
 import {updateCityBudgetAlerts,validateCityBudget} from './city-budget.mjs';
-import {initializeCityResources,settleCityCaptureResources,unloadArmyGrain} from './city-resources.mjs';
+import {initializeCityResources,settleCityCaptureResources,unloadArmyGrain,harvestGrain,harvestReserves} from './city-resources.mjs';
 import {PROJECTS} from './domestic-designs.mjs';
 import {CAMPAIGN,campaignArmy,roundCampaignValue,battleRecord,activeBattles,isPlanning,armyBattle,roadLength,armyActionPoints,syncResources} from './campaign-state.mjs';
 import {sameEdge,findCampaignRoute} from './campaign-routes.mjs';
@@ -195,18 +195,20 @@ export function cityIncome(s,c){
  return cityRecurringIncome(s,c);
 }
 // Shared by the actual turn settlement and controlled economic audits.
-export function settleCityEconomy(s,c,{income=cityIncome(s,c)}={}){
+export function settleCityEconomy(s,c,{income:fixed}={}){
+ const income=fixed??cityIncome(s,c);
  const upkeep=cityMaintenance(s,c),p=c.payroll,turn=campaignTurn(s.campaign.day);
  const salaryDue=p.arrears+(p.lastTurn===turn?0:upkeep.salary);
  const paidSalary=Math.min(c.gold+income.gold,salaryDue),paidTroops=Math.min(c.gold+income.gold-paidSalary,upkeep.troopsGold),paidGold=paidSalary+paidTroops;
  if(p.lastTurn!==turn){p.lastTurn=turn;p.lastDue=salaryDue;p.lastPaid=0;}
  p.lastPaid+=paidSalary;p.arrears=salaryDue-paidSalary;
  addCityGold(s,c,income.gold-paidGold);
- c.grain=Math.min(grainCapacity(c),c.grain+income.grain);
- // Production fills available reserve capacity. Returned real soldiers are
- // already present: a full warehouse must never silently delete them.
- c.manpower+=Math.max(0,Math.min(income.manpower,ECONOMY_RULES.capacity.manpowerMax-c.manpower));
- return {income,upkeep,paidGold,paidSalary,paidTroops,salaryDue,salaryArrears:p.arrears,gold:income.gold-paidGold,grain:income.grain,manpower:income.manpower};
+ // A fixed receipt (e.g. zero income under siege) is already specified.
+ // Keep gross production for audits and report only actual additions as stock.
+ const grain=fixed?Math.max(0,Math.min(income.grain,grainCapacity(c)-c.grain)):harvestGrain(c.grain,income.grain,grainCapacity(c),c.budget.grainReserve);
+ const manpower=fixed?Math.max(0,Math.min(income.manpower,ECONOMY_RULES.capacity.manpowerMax-c.manpower)):harvestReserves(c.manpower,income.manpower);
+ c.grain+=grain;c.manpower+=manpower;
+ return {income,upkeep,paidGold,paidSalary,paidTroops,salaryDue,salaryArrears:p.arrears,gold:income.gold-paidGold,grain,manpower};
 }
 function advanceCommissionedProjects(s){
  for(const c of s.cities){const besieged=activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===c.id);
@@ -606,7 +608,7 @@ function validateCampaignInCatalog(value){
   for(const o of c.idle){validatePersonnelJourney(value,o);checkOfficer(o.unit);fail(Object.hasOwn(FACTIONS,o.faction)&&city(value,o.location)&&integer(o.remainingDays)&&(o.retreating?o.remainingDays>0&&(!o.destination||city(value,o.destination)):!o.destination?o.remainingDays===0:city(value,o.destination)&&o.remainingDays>0),'武将调任状态无效');
     validateSavedOfficer(o.unit);
   }
-  for(const town of value.cities){validateCityBudget(town,fail);validateCityPayroll(town,fail);for(const key of ['gold','grain','manpower'])fail(integer(town[key]),'城池资源须为非负整数');fail(num(town.order),'城池治安无效');fail(town.order<=100&&town.grain<=10000+town.granary*10000&&gateDurability(town).hp<=gateDurability(town).maxHp);
+  for(const town of value.cities){validateCityBudget(town,fail);validateCityPayroll(town,fail);for(const key of ['gold','grain','manpower'])fail(integer(town[key]),'城池资源须为非负整数');fail(num(town.order),'城池治安无效');fail(town.order<=100&&town.grain<=grainCapacity(town)&&gateDurability(town).hp<=gateDurability(town).maxHp);
     for(const key of ['farm','commerce','barracks','walls','granary'])fail(integer(town[key],buildingLimit(value,town,key))&&town[key]>=1,'设施等级无效');
     fail(town.pendingArmyGrain===undefined||integer(town.pendingArmyGrain)&&Number.isSafeInteger(town.grain+town.pendingArmyGrain),'待入仓军粮无效');
     fail(integer(town.drafted)&&integer(town.reliefTurn));

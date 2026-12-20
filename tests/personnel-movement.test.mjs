@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {grainCapacity} from '../city-resources.mjs';
 import {newCampaign,transferOfficer,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay,findCampaignRoute,armyActionPoints,activeBattles,chooseEncounter} from './helpers/auto-domestic-campaign.mjs';
 import {advancePersonnel,personnelSpeed,PERSONNEL_SPEED,TRANSPORT_SPEED,isTransport,personnelRouteDays} from '../personnel-movement.mjs';
 import {armyMapMarkers} from '../strategic-army-markers.mjs';
@@ -21,9 +22,9 @@ test('transport carries prepared troops and cargo once, projects position, then 
 });
 test('cargo-only convoys are visible and full warehouses retain cargo',()=>{
  const {s,c,dest}=fixture(),o=s.campaign.idle.find(o=>o.location===c.id&&o.unit.id!==c.governor&&o.faction==='cao');
- assert.equal(transferOfficer(s,o.unit.id,dest.id,{cargo:{grain:1000,manpower:0}}),null);assert.ok(isTransport(o));dest.grain=10000+dest.granary*10000;
+ assert.equal(transferOfficer(s,o.unit.id,dest.id,{cargo:{grain:1000,manpower:0}}),null);assert.ok(isTransport(o));dest.grain=grainCapacity(dest);
  for(let i=0,days=o.remainingDays;i<days&&o.location!==dest.id;i++)advancePersonnel(s,o);assert.equal(o.destination,dest.id);assert.match(o.journey.blocked,/粮仓/);assert.equal(o.cargo.grain,1000);s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));restore(s);
- dest.grain-=400;advancePersonnel(s,o);assert.equal(o.cargo.grain,600);assert.equal(o.destination,dest.id);restore(s);dest.grain-=600;advancePersonnel(s,o);assert.equal(o.destination,null);assert.equal(dest.grain,10000+dest.granary*10000);assert.ok(s.campaign.idle.includes(o));restore(s);
+ dest.grain-=400;advancePersonnel(s,o);assert.equal(o.cargo.grain,600);assert.equal(o.destination,dest.id);restore(s);dest.grain-=600;advancePersonnel(s,o);assert.equal(o.destination,null);assert.equal(dest.grain,grainCapacity(dest));assert.ok(s.campaign.idle.includes(o));restore(s);
 });
 test('deferred transport preserves cargo instructions without deducting resources or moving its officer',()=>{
  const {s,c,id}=busyFixture(),command={kind:'transfer',cityId:c.id,officerIds:[id],target:'chenliu',cargo:{gold:0,grain:600,manpower:200}},before=serializeCampaign(s);

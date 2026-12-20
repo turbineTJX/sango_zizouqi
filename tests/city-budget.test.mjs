@@ -19,9 +19,10 @@ const setup=()=>{const s=newCampaign(41),c=town(s,'xuchang'),other=town(s,'chenl
 test('the opening Xuchang grain budget matches the real stored harvest after ten daily rations',()=>{
  const s=newCampaign(20261202,'guandu-200'),c=town(s,'xuchang');
  const budget=cityBudget(s,c),capacity=grainCapacity(c);
- assert.equal(c.grain,capacity);
+ assert.equal(c.grain,20000);
+ assert.equal(capacity-c.grain,5000);
  assert.ok(budget.grainProduction>budget.income.grain);
- assert.ok(cityBudgetMarkup(s,c).includes('仓满预计少收 '+(budget.grainProduction-budget.income.grain).toLocaleString('zh-CN')+' 粮'));
+ assert.ok(cityBudgetMarkup(s,c).includes('预留仓位，预计少征 '+(budget.grainProduction-budget.income.grain).toLocaleString('zh-CN')+' 粮'));
  for(let day=1;day<=10;day++){s.campaign.day=day;dailySupply(s);}
  const before=c.grain;
  settleCityEconomy(s,c);
@@ -33,11 +34,14 @@ test('only remaining pre-harvest withdrawals free space, and reserved or waiting
  const {s,c}=setup(),cap=grainCapacity(c);
  c.grain=cap;c.budget.grainReserve=1000;
  s.campaign.day=10;
+ assert.equal(cityBudget(s,c).income.grain,0,'routine collection leaves room for deliveries');
+ c.budget.grainReserve=cap;
  const before=cityBudget(s,c);
  assert.ok(before.income.grain>0&&before.income.grain<before.costs.grain);
  s.campaign.dayPrepared=true;
  assert.equal(cityBudget(s,c).income.grain,0);
  s.campaign.dayPrepared=false;c.pendingArmyGrain=before.costs.grain;
+ c.budget.grainReserve=1000;
  const waiting=cityBudget(s,c);
  assert.equal(waiting.income.grain,0);
  assert.equal(waiting.stocks.grain,cap);

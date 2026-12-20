@@ -4,12 +4,19 @@ import {advanceCampaignDay,beginExecution,newCampaign,serializeCampaign,validate
 import {assignDomestic,cancelDomestic,reconcileDomestic,setDomesticAutoApprove,cityFoodReserve} from '../domestic.mjs';
 import {setCityBudget} from '../city-budget.mjs';
 import {cityDailyFood} from '../city-logistics.mjs';
+import {grainCapacity,syncResourceTotals} from '../city-resources.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityFinanceMarkup,factionFinanceMarkup} from '../finance-view.mjs';
 import {harvestStripMarkup,outcomeReportData} from '../reward-presentation.mjs';
 
 function startTurn(seed,cityId,direction,reserve,value){
  const s=newCampaign(seed),city=s.cities.find(c=>c.id===cityId);
+ // These purchase cases exercise the second convoy's partial refund. Preserve
+ // the original 1,250 empty places before rations, including after expansion.
+ if(direction==='agriculture'){
+  city.grain=grainCapacity(city)-1250;
+  syncResourceTotals(s);
+ }
  assert.equal(setDomesticAutoApprove(s,true),null);
  assert.equal(setCityBudget(s,city.id,reserve,value),null);
  const people=cityPersonnel(s,city.id).filter(o=>!o.unit.mission&&o.unit.id!==city.governor).slice(0,3);

@@ -4,7 +4,7 @@ import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
 import {cityRecurringIncome} from './city-income.mjs';
 import {dailyConsumption,supplyConnection} from './campaign-supply.mjs';
 import {citySupplyCapacity,allocateSupply,foodConsumption} from './army-supply.mjs';
-import {grainCapacity,unloadArmyGrain} from './city-resources.mjs';
+import {grainCapacity,unloadArmyGrain,harvestGrain} from './city-resources.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {withDiplomaticQueries} from './diplomacy-relations.mjs';
 import {withReadQueries} from './read-query-scope.mjs';
@@ -83,7 +83,7 @@ export function forecastArmySupply(s,{days=ECONOMY_RULES.budget.days,funded=fals
   for(const {depot,budget} of waiting){
    depot.grain=budget.stock;unloadArmyGrain(depot);budget.stock=depot.grain;
   }
-  for(const source of sources){const id=source.id,c=cities[id],n=withdrawals.get(id)||0;c.daily[day-1]=n;c.grain+=n;if(funded&&(s.campaign.day+day-1)%10===0)c.stock=Math.min(grainCapacity(source),c.stock+c.income);}
+  for(const source of sources){const id=source.id,c=cities[id],n=withdrawals.get(id)||0;c.daily[day-1]=n;c.grain+=n;if(funded&&(s.campaign.day+day-1)%10===0)c.stock+=harvestGrain(c.stock,c.income,grainCapacity(source),source.budget.grainReserve);}
  }
  const result={cities,armies:rows};if(scope){if(!scope.forecasts.has(supplies))scope.forecasts.set(supplies,new Map());scope.forecasts.get(supplies).set(key,result);}return result;
 }

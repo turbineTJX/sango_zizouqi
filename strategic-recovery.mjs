@@ -1,4 +1,5 @@
 import {STRATEGIC_PLANNING_RULES as R} from './data/design/strategic-planning-rules.mjs';
+import {harvestGrain,harvestReserves} from './city-resources.mjs';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const coverage=(available,need)=>need>0?available/need:3;
@@ -25,7 +26,9 @@ export function assessRecoveryCapacity({day,returnDays,cities},estimatedLosses){
     for(const op of c.operations)if(op.afterDays===offset){const amount=Math.max(0,Math.floor(Math.min(op.amount,allowances[op.key]||0)));allowances[op.key]-=amount;if(op.key==='gold')cash+=amount;else if(op.key==='manpower')reserves+=amount;else food+=amount;}
     if((day+offset-1)%10===0){
      // The current turn's bills were already retained in the initial free gold.
-     cash+=c.income.gold-(harvests?c.recurringGold:0);food+=c.income.grain;reserves+=c.income.manpower;
+     cash+=c.income.gold-(harvests?c.recurringGold:0);
+     food+=harvestGrain(food,c.income.grain,c.grainCapacity);
+     reserves+=harvestReserves(reserves,c.income.manpower,c.manpowerCapacity);
      Object.assign(allowances,c.workLimit);harvests++;
     }
     reserves=Math.min(Math.max(c.manpower,c.manpowerCapacity),reserves);food=Math.min(c.grainCapacity,food);

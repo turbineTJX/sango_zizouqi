@@ -1,7 +1,7 @@
 import {recoverCityWounded,cityWoundedRecovery} from './city-wounded.mjs';
 import {buildingDurability,gateDurability,buildingWorkQuote,buildingWorkMode} from './building-durability.mjs';
 import {committedCityGold as cityGoldCommitment} from './city-commitments.mjs';
-import {grainCapacity,unloadArmyGrain} from './city-resources.mjs';
+import {grainCapacity,unloadArmyGrain,harvestGrain,harvestReserves,ordinaryGrainLimit} from './city-resources.mjs';
 import {localOpportunities,opportunityReady,availableOpportunity} from './city-opportunities.mjs';
 import {chooseTalentContact} from './appointment-methods.mjs';
 import {cityFoodRequirement,cityDailyFood,citySupplyBudgets,forecastArmySupply,localFoodUse} from './city-logistics.mjs';
@@ -163,8 +163,8 @@ function untreatedByWorkday(s,c,wounded,duration){
    // receive the recurring food and occupy the newly recruited reserve space.
    unloadArmyGrain(depot);
    const income=cityRecurringIncome(s,c);
-   depot.grain=Math.min(grainCapacity(c),depot.grain+income.grain);
-   pool.manpower=Math.min(ECONOMY_RULES.capacity.manpowerMax,pool.manpower+income.manpower);
+   depot.grain+=harvestGrain(depot.grain,income.grain,grainCapacity(c),c.budget.grainReserve);
+   pool.manpower+=harvestReserves(pool.manpower,income.manpower);
   }
  }
  return untreated;
@@ -227,7 +227,7 @@ function rescueValue(s,c,unit,def,profile,pending,income){
     const saved=covered.includes(e)?Math.max(e.saved,factor):e.saved;
     depot.grain=Math.max(0,depot.grain-Math.floor(e.amount*(1-saved)));
    }
-   if(date%10===0){unloadArmyGrain(depot);depot.grain=Math.min(capacity,depot.grain+income);}
+   if(date%10===0){unloadArmyGrain(depot);depot.grain+=harvestGrain(depot.grain,income,capacity,c.budget.grainReserve);}
   }
   return fed+Math.min(reserve,depot.grain);
  }
@@ -246,10 +246,22 @@ export function domesticManagementEstimate(s,c,u,def){
  const outcomes=[[chance*OUTCOMES.criticalShare,OUTCOMES.criticalFactor],[chance*(1-OUTCOMES.criticalShare),1],[partial,OUTCOMES.partialFactor],[1-chance-partial,0]];
  const cycles=3+(wp.duration||0),basis=def.kind==='effect'?cityManagementBaseIncome(s,c)[def.value]:0;
  const construction=def.kind==='discount'?managementConstruction(s,c,u,def):null,before=construction?.before||0;
- const room=def.value==='grain'?Math.max(0,grainCapacity(c)-c.grain+cityDailyFood(s,c)*cycles*10-cityRecurringIncome(s,c).grain*cycles):Infinity;
+ // A paid irrigation bonus has value only when it can actually be collected.
+ // Compare identical food demand and the same intake rule over its lifetime.
+ const grain=def.value==='grain',yieldPerTurn=grain?cityRecurringIncome(s,c).grain:0,use=grain?cityDailyFood(s,c)*10:0;
+ function collected(extra){
+  let stock=c.grain,total=0;
+  for(let i=0;i<cycles;i++){
+   stock=Math.max(0,stock-use);
+   const receipt=harvestGrain(stock,yieldPerTurn+extra,grainCapacity(c),c.budget.grainReserve);
+   total+=receipt;stock+=receipt;
+  }
+  return total;
+ }
+ const standard=grain?collected(0):0;
  let gross=0;
  for(const [probability,result] of outcomes){const factor=workFactor(result,wp),amount=Math.min(def.kind==='discount'?.5:1,(managementPower(u,def)*factor+(def.kind==='discount'?(wp.discount||0):0))*(1+quantity)*workQuantity(factor,wp));
-  const value=!factor||def.kind==='discount'&&!construction?0:construction?Math.max(0,before-Math.ceil(construction.cost*(1-Math.min(.5,1-before/construction.cost+amount)))):Math.min(room,basis*amount*cycles)*ECONOMY_RULES.value[def.value];
+  const value=!factor||def.kind==='discount'&&!construction?0:construction?Math.max(0,before-Math.ceil(construction.cost*(1-Math.min(.5,1-before/construction.cost+amount)))):(grain?collected(basis*amount)-standard:basis*amount*cycles)*ECONOMY_RULES.value[def.value];
   gross+=probability*value;
  }
  const salary=officerSalary(u)*Math.ceil(workDuration(def.days,wp)/10);
@@ -262,6 +274,9 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
  const d=s.campaign.domestic,st=stats(s,c),cash=available.gold,wealth=c.gold>4000,threat=observedHostileArmies(s,c.owner).some(a=>near(s,c,a.travel?.to||a.location));
  const committedGrain=committedCityGrain(s,c.id),foodShort=c.grain<committedGrain+cityFoodReserve(s,c,ECONOMY_RULES.ai.foodReserveDays);
  const payroll=cityPayroll(s,c),income=cityRecurringIncome(s,c);
+ // The receiving space is for real shipments and emergency work, not a
+ // reason to start routine cultivation when the city is already well supplied.
+ const wellStocked=c.grain>=(grainCapacity(c)-ECONOMY_RULES.capacity.grainHeadroom)*DEVELOPMENT.storageShare;
  // The opening stock includes returned marching provisions. Wait for an
  // actual payroll/harvest before treating a full store as recurring surplus.
  const automatic=c.payroll.lastTurn>0&&(assignment.automatic||isAIControlled(s,c.owner))&&!focusDirections(cityFocus(c)).includes(assignment.direction);
@@ -292,15 +307,15 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     const required=investment?.fields.includes(field);
     if(!repairing&&!required&&field==='farm'){
      // Protect the city's last farmer until fields can support replenishment.
-     if((supply?!supply.farm:c.grain>=grainCapacity(c)*.9)&&!cityNeedsAgriculture(s,c))continue;
+     if((supply?!supply.farm:wellStocked)&&!cityNeedsAgriculture(s,c))continue;
     }
     if(!repairing&&!required&&field==='granary'&&supply&&!supply.granary&&
-       (c.grain<grainCapacity(c)*DEVELOPMENT.storageShare||!needsSupplyDepot(s,c)))continue;
+       (c.grain<ordinaryGrainLimit(c)*DEVELOPMENT.storageShare||!needsSupplyDepot(s,c)))continue;
     if(!repairing&&automatic&&field==='barracks'&&c.barracks>0&&c.manpower>=reserveRecruitmentTarget(s,c)&&!threat)continue;
     if(!repairing&&investment&&field==='commerce'&&!required&&!cashGrowth&&cash>=investment.cost)continue;
     if(!repairing&&mobilizing&&['workshop','clinic','drill','hall'].includes(field))continue;
     if(!repairing&&field==='barracks')score=64-c[field]*4;
-    if(field==='granary')score+=c.grain>grainCapacity(c)*.8?35:0;if(field==='farm')score+=c.grain<grainReserve(s,c)?30:0;
+    if(field==='granary')score+=c.grain>ordinaryGrainLimit(c)*.8?35:0;if(field==='farm')score+=c.grain<grainReserve(s,c)?30:0;
     if(field==='clinic')score+=st.wounded>300?30:-15;if(field==='barracks')score+=c.manpower<reserveRecruitmentTarget(s,c)?18:0;
     if(['walls','drill'].includes(field))score+=threat?20:0;
     if(BUILDINGS[field].combat&&!repairing)score=(threat?82:38)-c[field]*5+(field==='aidCamp'&&st.wounded>300?15:0);
@@ -314,10 +329,14 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     if(!repairing&&required)score=DEVELOPMENT.prerequisiteScore;
     break;}
    case 'cash':{const left=schedulableCashWork(s,c,assignment,def,capacity);if(!left)continue;cashShare=Math.min(1,left/Math.max(1,expectedCashWork(s,c,o.unit,def)));score=wealth?28:60;break;}
-   case 'effect':{if(def.value==='gold'&&!c.commerce||def.value==='grain'&&!c.farm||c.domestic.effects.some(e=>e.key===def.value&&e.untilTurn>=turn(s))||def.value==='grain'&&c.grain>=grainCapacity(c)*.9&&!cityNeedsAgriculture(s,c))continue;const value=domesticManagementEstimate(s,c,o.unit,def);if(value.net<=0)continue;score=42+Math.max(-20,Math.min(20,value.afterSalary/10));break;}
+   case 'effect':{if(def.value==='gold'&&!c.commerce||def.value==='grain'&&!c.farm||c.domestic.effects.some(e=>e.key===def.value&&e.untilTurn>=turn(s))||def.value==='grain'&&wellStocked&&!cityNeedsAgriculture(s,c))continue;const value=domesticManagementEstimate(s,c,o.unit,def);if(value.net<=0)continue;score=42+Math.max(-20,Math.min(20,value.afterSalary/10));break;}
    case 'discount':{if(c.domestic.effects.some(e=>e.key==='discount:'+def.value&&e.untilTurn>=turn(s)))continue;const value=domesticManagementEstimate(s,c,o.unit,def);if(value.net<=0)continue;score=(wealth?28:38)+Math.max(-20,Math.min(20,value.afterSalary/10));break;}
    case 'trade':if(!tradeAccessible(s,c,def))continue;if(def.value==='sell'){const promised=local.filter(a=>a.action.key==='sell').reduce((n,a)=>n+a.action.amount,0);amount=Math.min(1200,Math.floor(c.grain-grainReserve(s,c)-promised));if(amount<300)continue;score=wealth?20:55;}else {amount=Math.min(1200,Math.floor(grainCapacity(c)-c.grain));if(amount<300||c.grain>=grainReserve(s,c)&&!(hasStrategicTrait(o.unit,'provision')&&c.grain-committedGrain<cityFoodReserve(s,c)))continue;score=80;}break;
-   case 'grain':if(c.grain>=grainCapacity(c)*.9||!cityWorkRemaining(s,c,'grain',capacity)||supply&&!supply.cultivate&&!mobilizing&&!foodShort&&c.grain>=grainReserve(s,c))continue;score=foodShort?120:c.grain<grainReserve(s,c)?75:26;break;
+   case 'grain':
+    // Even an army preparing to march cannot store a second harvest.
+    if(c.grain>=grainCapacity(c)*.9||!cityWorkRemaining(s,c,'grain',capacity))continue;
+    if(!foodShort&&!mobilizing&&(wellStocked||supply&&!supply.cultivate&&c.grain>=grainReserve(s,c)))continue;
+    score=foodShort?120:c.grain<grainReserve(s,c)?75:26;break;
    case 'rescue':{
     const net=rescueValue(s,c,o.unit,def,resourceProfile,local,income.grain)-cost;
     if(net<=0)continue;

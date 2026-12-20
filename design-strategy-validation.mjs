@@ -98,7 +98,12 @@ export function validateStrategyDesigns(t){
    check([null,'farm','commerce','barracks'].includes(v.building)&&['any','civil','bold'].includes(v.actor)&&typeof v.text==='string'&&v.text.includes('{source}')&&v.text.includes('{other}')&&!/概率|成功率|%/.test(v.text),path,'故事当事人或叙述无效');
   }
  }
- for(const [group,keys] of Object.entries({income:['gold','grain','manpower','governorPoliticsDivisor'],capacity:['grainBase','grainPerGranary','manpowerMax','armyFoodDays'],ai:['foodReserveDays','recruitReserveDays','economicWorkersPerDirection','cityTroopTarget','rearUnitTarget','rearTroopTarget']})){
+ const cap=economy?.capacity;
+ if(cap){
+  check(cap.grainHeadroom<cap.grainBase&&cap.manpowerHeadroom<cap.manpowerMax,'economy.capacity','预留空间须小于基础容量');
+  check(cap.openingGrainLimit<=cap.grainBase+cap.grainPerGranary&&cap.openingGrainLimit>=economy.opening?.grain?.large,'economy.capacity','开局粮食上限须能容纳大城起始粮且在一级粮仓容量以内');
+ }
+ for(const [group,keys] of Object.entries({income:['gold','grain','manpower','governorPoliticsDivisor'],capacity:['grainBase','grainPerGranary','manpowerMax','armyFoodDays','openingGrainLimit','grainHeadroom','manpowerHeadroom'],ai:['foodReserveDays','recruitReserveDays','economicWorkersPerDirection','cityTroopTarget','rearUnitTarget','rearTroopTarget']})){
   const row=economy?.[group];if(!fields(row,group==='ai'?[...keys,'offensive']:keys,'economy.'+group))continue;
   for(const key of keys){const value=row[key];if(group==='income'&&key!=='governorPoliticsDivisor'){const subKeys={gold:['base','perCommerce'],grain:['base','perFarm'],manpower:['base','perBarracks']}[key];if(fields(value,subKeys,'economy.income.'+key))for(const sub of subKeys)check(num(value[sub],1),'economy.income.'+key+'.'+sub,'须为正数');}else check(Number.isSafeInteger(value)&&value>0,'economy.'+group+'.'+key,'须为正整数');}
  }

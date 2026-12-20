@@ -5,7 +5,7 @@ import {nearestTransportCity,redirectRetreat} from './strategic-retreat.mjs';
 import {rallyWithdrawn} from './army-rally.mjs';
 import {TACTICS} from './battle-roster.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
-import {addCityGold} from './city-resources.mjs';
+import {addCityGold,grainCapacity} from './city-resources.mjs';
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -105,7 +105,7 @@ export function advancePersonnel(s,o,traffic=[],dayFraction=1){
    if(c.owner===o.faction&&town(s,plan.target)?.owner===o.faction&&route&&validMapRoute(s,c.id,plan.target,route,o.faction,'trade')&&!threatenedTransportRoute(intelligenceWorld(s,o.faction),c.id,route,o.faction)&&c.grain-keep>=plan.batch){c.grain-=plan.batch;o.cargo.grain=plan.batch;o.destination=plan.target;plan.leg='out';startPersonnelJourney(s,o,route);return false;}
    delete o.convoyCycle;
   }
-  const c=town(s,o.destination),grain=Math.min(o.cargo?.grain||0,Math.max(0,Math.floor(10000+c.granary*10000-c.grain)));
+  const c=town(s,o.destination),grain=Math.min(o.cargo?.grain||0,Math.max(0,Math.floor(grainCapacity(c)-c.grain)));
   if(o.meritTransport){const m=o.meritTransport,men=m.troopsCredited?0:o.unit.troops+o.unit.wounded,amounts={gold:o.cargo?.gold||0,grain,manpower:(o.cargo?.manpower||0)+men};transportMerit(s,o.unit,o.faction,m.source,c.id,amounts,{sourceId:`${m.id}:${s.campaign.day}:${o.cargo?.grain||0}`,relief:transportRelievesShortage(s,c,amounts),reason:'完成运输交接'});m.troopsCredited=true;}
   addCityGold(s,c,o.cargo?.gold||0);c.grain+=grain;c.manpower+=o.cargo?.manpower||0;
   admitCityWounded(c,[o.unit]);

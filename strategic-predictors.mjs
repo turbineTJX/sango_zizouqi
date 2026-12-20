@@ -1,4 +1,5 @@
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
+import {harvestGrain,harvestReserves} from './city-resources.mjs';
 import {STRATEGIC_PLANNING_RULES as R} from './data/design/strategic-planning-rules.mjs';
 
 // Bounded forward projection for preparation, not a second world simulation.
@@ -26,8 +27,8 @@ export function forecastPreparationV2({context,requirements}){
    b.grain=Math.min(c.grainCapacity,b.grain);b.manpower=Math.min(ECONOMY_RULES.capacity.manpowerMax,b.manpower);
    if(harvest){
     b.gold+=c.income.gold-c.costs.gold+(harvests?c.oneTimeGold||0:0);
-    b.grain=Math.min(c.grainCapacity,b.grain+c.income.grain);
-    b.manpower=Math.min(ECONOMY_RULES.capacity.manpowerMax,b.manpower+c.income.manpower);
+    b.grain+=harvestGrain(b.grain,c.income.grain,c.grainCapacity,c.grainGoal);
+    b.manpower+=harvestReserves(b.manpower,c.income.manpower);
     Object.assign(allowance,c.workLimit||{});
    }
   }

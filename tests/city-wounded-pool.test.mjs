@@ -40,7 +40,7 @@ test('destroying and repairing military facilities changes discharge and depot d
    if(mode==='repaired')for(const field of fields)assert.equal(restoreBuilding(city,field,city.id,2000),2000);
   }
   assert.equal(city.grain,stock);
-  assert.equal(grainCapacity(city),built?30000:10000);
+  assert.equal(grainCapacity(city),built?35000:15000);
   const actor=state.campaign.idle.find(o=>o.location===city.id&&o.unit.id!==city.governor).unit;
   const assignment={cityId:city.id,officerId:actor.id,direction:'technology',lastKey:null,failures:0};
   assert.equal(actionCandidates(state,assignment).some(a=>a.key==='heal'),operational);

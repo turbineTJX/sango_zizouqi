@@ -64,8 +64,11 @@ export const ECONOMY_RULES = {
   },
   "capacity": {
     "armyFoodDays": 30,
-    "grainBase": 10000,
+    "grainBase": 15000,
     "grainPerGranary": 10000,
+    "openingGrainLimit": 20000,
+    "grainHeadroom": 3000,
+    "manpowerHeadroom": 1800,
     "manpowerMax": 30000
   },
   "ai": {

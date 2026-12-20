@@ -6,6 +6,20 @@ import {OFFICER_FATE_RULES} from './data/design/officer-fate-rules.mjs';
 export const factionGold=(s,faction)=>s.cities.filter(c=>c.owner===faction).reduce((n,c)=>n+c.gold,0);
 export const grainCapacity=c=>ECONOMY_RULES.capacity.grainBase+c.granary*ECONOMY_RULES.capacity.grainPerGranary;
 
+// Ordinary collection leaves room for actual deliveries, returning baggage,
+// wounded and deliberate work. It never takes anything out of an existing store.
+// Fill at most half the remaining gap each harvest, unless a saved food floor
+// explicitly calls for more. All incoming stock still obeys the physical limit.
+export function harvestIntake(stock,production,capacity,headroom,goal=0){
+ const space=Math.max(0,capacity-stock);
+ const pace=Math.max(0,Math.floor((space-headroom)/2),goal-stock);
+ return Math.max(0,Math.floor(Math.min(space,production,pace)));
+}
+export const harvestGrain=(stock,amount,capacity,goal=0)=>harvestIntake(stock,amount,capacity,ECONOMY_RULES.capacity.grainHeadroom,goal);
+export const harvestReserves=(stock,amount,capacity=ECONOMY_RULES.capacity.manpowerMax)=>harvestIntake(stock,amount,capacity,ECONOMY_RULES.capacity.manpowerHeadroom);
+export const ordinaryGrainLimit=c=>Math.min(grainCapacity(c),Math.max(c.budget?.grainReserve||0,grainCapacity(c)-ECONOMY_RULES.capacity.grainHeadroom));
+export const openingGrainLimit=c=>Math.min(grainCapacity(c),ECONOMY_RULES.capacity.openingGrainLimit);
+
 // The city holds any returned baggage that cannot yet fit into spendable stores.
 export function unloadArmyGrain(c,incoming=0){
  if(!incoming&&c.pendingArmyGrain===undefined)return;

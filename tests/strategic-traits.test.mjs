@@ -2,6 +2,7 @@ import './helpers/library-bonds.mjs';
 import './helpers/library-traits.mjs';
 import {initializeBuildingDurability} from '../building-durability.mjs';
 import {fundCities} from './resource-fixtures.mjs';
+import {syncResourceTotals} from '../city-resources.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,7 +40,8 @@ test('changing an appointment does not transfer a paid action through a trait',(
  const copy=restore(s);days(s,9);days(copy,9);assert.equal(serializeCampaign(s),serializeCampaign(copy));
 });
 test('military farming counts only actual available troops and produces bounded progress',()=>{
- const {s,c,units}=setup(['person-482']);only(c,'agriculture',['cultivate']);assignDomestic(s,c.id,'agriculture','person-482');beginDomesticTurn(s);const a=assignmentFor(s,'person-482');assert.equal(a.action.key,'cultivate');days(s,1);assert.equal(a.action.farmDays,1);assert.ok(a.action.farmContribution>0);restore(s);
+ const {s,c,units}=setup(['person-482']);c.grain=10000;syncResourceTotals(s);
+ only(c,'agriculture',['cultivate']);assignDomestic(s,c.id,'agriculture','person-482');beginDomesticTurn(s);const a=assignmentFor(s,'person-482');assert.equal(a.action.key,'cultivate');days(s,1);assert.equal(a.action.farmDays,1);assert.ok(a.action.farmContribution>0);restore(s);
  const bad=structuredClone(s);bad.campaign.domestic.assignments.find(a=>a.officerId===units[0].id).action.farmContribution=99;assert.throws(()=>restore(bad));
 });
 test('cross-direction cooperation uses actual resident Zhang Zhao and common daily settlement',()=>{
@@ -150,6 +152,8 @@ test('research continuation starts the next paid timed project and waiting order
 
 test('shared task ranking values farming only while the required troops are actually present',()=>{
  const {s,c,units}=setup(['person-482']);only(c,'agriculture',['cultivate']);assignDomestic(s,c.id,'agriculture','person-482');const a=assignmentFor(s,'person-482');
+ assert.ok(!actionCandidates(s,a).some(x=>x.key==='cultivate'),'a stocked city can leave room for deliveries');
+ c.grain=10000;syncResourceTotals(s);
  const armed=actionCandidates(s,a).find(x=>ACTIONS[x.key].kind==='grain');assert.ok(armed);for(const u of c.units)u.troops=0;const unarmed=actionCandidates(s,a).find(x=>x.key===armed.key);assert.ok(unarmed);assert.ok(armed.score>unarmed.score);assert.equal(armed.chance,unarmed.chance);
 });
 

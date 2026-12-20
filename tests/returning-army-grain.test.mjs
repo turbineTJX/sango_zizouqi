@@ -134,7 +134,9 @@ test('return supplies and bandit spoils share warehouse space without sharing lo
 test('national opening grain uses the configured cap without a backlog from initial garrisons',()=>{
   const s=newCampaign(11929,'hanzhong-219','cao');
   assert.ok(s.cities.every(c=>!c.pendingArmyGrain&&c.grain<=grainCapacity(c)));
-  assert.equal(city(s,'xuchang').grain,grainCapacity(city(s,'xuchang')));
+  const c=city(s,'xuchang');
+  assert.equal(c.grain,20000);
+  assert.equal(grainCapacity(c)-c.grain,5000);
 });
 
 test('disbanding a temporary siege guard preserves its baggage when the council warehouse is full',()=>{

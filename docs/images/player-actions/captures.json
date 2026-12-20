@@ -92,8 +92,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:29:45.973Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T03:26:40.404Z",
+    "sourceHash": "ee210a9c86c5c0a89e02f0100b4f1dea5e61d29505ba9e0bf2e26063ec7bedb7"
   },
   "budget-draft": {
     "title": "保留金粮修改后显示未保存",
@@ -104,8 +104,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:29:48.559Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T03:26:44.565Z",
+    "sourceHash": "ee210a9c86c5c0a89e02f0100b4f1dea5e61d29505ba9e0bf2e26063ec7bedb7"
   },
   "budget-saved": {
     "title": "点击保存预算后统一生效",
@@ -116,8 +116,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:29:54.108Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T03:26:48.858Z",
+    "sourceHash": "ee210a9c86c5c0a89e02f0100b4f1dea5e61d29505ba9e0bf2e26063ec7bedb7"
   },
   "affairs": {
     "title": "筹划阶段调整委任优先级与统一委任",

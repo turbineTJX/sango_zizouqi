@@ -59,7 +59,7 @@ function readStrategicContext(s,faction){
   income:cityRecurringIncome(s,c),costs:b.costs,reserve:b.reserve,shortages:b.shortages,daysSupply:b.daysSupply,
   oneTimeGold:b.work+b.training+b.cargo+b.debt,operations,incoming:incoming.filter(o=>o.cityId===c.id),
   workLimit:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,cityWorkLimit(s,c,k)])),workRemaining:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,cityWorkRemaining(s,c,k)])),
-  grainCapacity:ECONOMY_RULES.capacity.grainBase+c.granary*ECONOMY_RULES.capacity.grainPerGranary,
+  grainCapacity:ECONOMY_RULES.capacity.grainBase+c.granary*ECONOMY_RULES.capacity.grainPerGranary,grainGoal:c.budget.grainReserve,
   besieged:view.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===c.id)};});
  const enemies=observedHostileArmies(s,faction).map(a=>({id:a.id,faction:a.faction,location:a.location,
   next:a.travel?.to||null,power:power(a),troops:a.units.reduce((n,u)=>n+u.troops,0)}));
