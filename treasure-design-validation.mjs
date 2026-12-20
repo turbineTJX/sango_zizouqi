@@ -1,5 +1,5 @@
 import {ANCIENT_TREASURES,THREE_KINGDOMS_MASTERPIECES,ADDITIONAL_TREASURES} from './data/design/treasure-origins.mjs';
-import {validBondBonus,TREASURE_BOND_IDS,GEAR_EFFECTS,ENTRY_EFFECTS,TREASURE_RULES,TREASURE_IDS,EYE_ACTIONS,validWeaponBonus} from './data/design/treasures.mjs';
+import {defaultPrizeBondBonus,validBondBonus,TREASURE_BOND_IDS,GEAR_EFFECTS,ENTRY_EFFECTS,TREASURE_RULES,TREASURE_IDS,EYE_ACTIONS,validWeaponBonus} from './data/design/treasures.mjs';
 import {TREASURE_INITIAL_HOLDERS} from './data/design/national-scenarios.mjs';
 import {STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
 export function validateTreasureDesigns(tables,check){
@@ -11,8 +11,10 @@ export function validateTreasureDesigns(tables,check){
   const ref=ADDITIONAL_TREASURES[id];
   if(ref)check(t[ref.art]?.category===d.category&&!ADDITIONAL_TREASURES[ref.art],path,'新增宝物须引用同类图标');
   if(d.kind==='bond')check(TREASURE_BOND_IDS.includes(d.bondId)&&bonds[d.bondId]?.special==='field'&&validBondBonus(d.bonus),path,'宝物只可为一种在场羁绊增加1至3点');
-  if(ANCIENT_TREASURES.includes(id))check(!TREASURE_INITIAL_HOLDERS[id]&&d.kind==='bond'&&d.bonus>=2,path,'古代珍宝须未发现并提供2或3点羁绊');
-  else if(THREE_KINGDOMS_MASTERPIECES.includes(id))check(d.kind==='bond'&&d.bonus>=2,path,'三国至宝须提供2或3点羁绊');
+  if(ANCIENT_TREASURES.includes(id)||THREE_KINGDOMS_MASTERPIECES.includes(id)){
+   if(ANCIENT_TREASURES.includes(id))check(!TREASURE_INITIAL_HOLDERS[id],path,'古代珍宝须未发现');
+   check(d.kind==='bond'&&d.bonus===defaultPrizeBondBonus(id,d.bondId),path,'四点满档羁绊只加1点，枭雄与地利只加1点，赤霄剑枭雄加3点，其余珍宝加2点');
+  }
   else if(d.kind==='bond')check(d.bonus===1,path,'普通三国羁绊宝物只加1点');
   else if(d.kind==='attribute')check(d.category==='weapon'&&validWeaponBonus(d.attribute,d.percent),path,'武器须持续提高一项有效属性1%至15%');
   else if(d.kind==='gear')check(d.category!=='weapon'&&Object.hasOwn(GEAR_EFFECTS,d.effect),path,'装备效果无效');

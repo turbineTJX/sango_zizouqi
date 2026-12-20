@@ -21,6 +21,13 @@ export function entryTreasure(name,category,status,steps){
  return entry(name,status,steps,ENTRY_EFFECTS[status]+'，持续'+steps+'回合',category,status==='shield'?{fraction:.04,cap:400}:{});
 }
 export const validBondBonus=n=>Number.isInteger(n)&&n>=TREASURE_RULES.minBondBonus&&n<=TREASURE_RULES.maxBondBonus;
+// Default catalogue only. Editors can still opt into the full 1–3 point range.
+export function defaultPrizeBondBonus(id,bondId){
+ if(bondId==='bondWarlord')return id==='redFirmament'?3:1;
+ // Four points already hide ranged targets on forest and hill cells.
+ if(bondId==='bondTerrain')return 1;
+ return FIELD_BONDS[bondId]?.actions.length===3?1:2;
+}
 export function bondTreasure(name,category,bondId,bonus=1){
  if(!validBondBonus(bonus))throw Error('羁绊点数须为1至3的整数');
  const label=FIELD_BONDS[bondId].name;
@@ -30,12 +37,12 @@ export function bondTreasure(name,category,bondId,bonus=1){
 export const TREASURE_DESIGNS=Object.freeze({
  redFirmament:bondTreasure('赤霄剑','weapon','bondWarlord',3),
  darkSteel:bondTreasure('湛卢剑','weapon','bondFortress',2),
- greatEdge:bondTreasure('泰阿剑','weapon','bondMight',3),
- artOfWar:bondTreasure('孙子兵法','book','bondScheme',3),
- sixTeachings:bondTreasure('六韬','book','bondScheme',2),
- threeStrategies:bondTreasure('三略','book','bondWarlord',2),
+ greatEdge:bondTreasure('泰阿剑','weapon','bondDuel',1),
+ artOfWar:bondTreasure('孙子兵法','book','bondScheme',1),
+ sixTeachings:bondTreasure('六韬','book','bondScheme',1),
+ threeStrategies:bondTreasure('三略','book','bondWarlord',1),
  weiliao:bondTreasure('尉缭子','book','bondFortress',2),
- mozi:bondTreasure('墨子','book','bondEngineer',2),
+ mozi:bondTreasure('墨子','book','bondEngineer',1),
  skyHalberd:attributeWeapon('方天画戟','attack',12),
  greenDragon:attributeWeapon('青龙偃月刀','attack',10),
  serpentSpear:attributeWeapon('丈八蛇矛','attackSpeed',15),
@@ -43,7 +50,7 @@ export const TREASURE_DESIGNS=Object.freeze({
  heavenSword:attributeWeapon('倚天剑','attack',8),
  ancientBlade:attributeWeapon('古锭刀','attack',9),
  twinSwords:attributeWeapon('双股剑','discipline',10),
- legendaryBow:bondTreasure('养由基弓','weapon','bondArcher',3),
+ legendaryBow:bondTreasure('养由基弓','weapon','bondArcher',2),
  brightArmor:entryTreasure('明光铠','armor','shield',8),
  redHare:gear('赤兔','horse','march'),
  dillu:gear('的卢','horse','march'),
@@ -54,7 +61,7 @@ export const TREASURE_DESIGNS=Object.freeze({
  peaceBook:entryTreasure('太平要术','book','resolve',6),
  sevenStarBlade:attributeWeapon('七星宝刀','discipline',12),
  ganjiang:bondTreasure('干将','weapon','bondVanguard',2),
- moye:bondTreasure('莫邪','weapon','bondDefiant',2),
+ moye:bondTreasure('莫邪','weapon','bondDefiant',1),
  hundredSteel:attributeWeapon('百辟刀','attack',8),
  wuHook:attributeWeapon('吴钩','attackSpeed',10),
  ringPommel:attributeWeapon('环首刀','attack',6),
@@ -78,13 +85,13 @@ export const TREASURE_DESIGNS=Object.freeze({
  liangzhou:entryTreasure('凉州马','horse','ward',6),
  fourWheels:entryTreasure('四轮车','horse','ward',6),
  wuzi:bondTreasure('吴子','book','bondVanguard',2),
- simaArt:bondTreasure('司马法','book','bondMirror',2),
- sunBin:bondTreasure('孙膑兵法','book','bondTerrain',2),
+ simaArt:bondTreasure('司马法','book','bondMirror',1),
+ sunBin:bondTreasure('孙膑兵法','book','bondTerrain',1),
  twentyFour:bondTreasure('兵法二十四篇','book','bondMinister',1),
- hanFeizi:bondTreasure('韩非子','book','bondPoison',2),
- guanzi:bondTreasure('管子','book','bondWarlord',2),
+ hanFeizi:bondTreasure('韩非子','book','bondPoison',1),
+ guanzi:bondTreasure('管子','book','bondWarlord',1),
  shangJun:bondTreasure('商君书','book','bondFortress',2),
- warStates:bondTreasure('战国策','book','bondMirror',2),
+ warStates:bondTreasure('战国策','book','bondMirror',1),
  coldDamage:gear('伤寒杂病论','medicine','aid'),
  clearPeace:entryTreasure('太平清领道','medicine','resolve',6),
  dunjia:entryTreasure('遁甲天书','book','rapidAdvance',4),
@@ -96,7 +103,7 @@ export const TREASURE_DESIGNS=Object.freeze({
  linkedArmor:entryTreasure('连环铠','armor','shield',6),
  dragonScaleArmor:entryTreasure('龙鳞铠','armor','ward',8),
  phoenixRobe:gear('凤凰羽衣','armor','aid'),
- imperialSeal:bondTreasure('玉玺','book','bondWarlord',3),
+ imperialSeal:bondTreasure('玉玺','book','bondWarlord',1),
  bronzeBird:gear('铜雀','book','study'),
  // Personal equipment, writings and artefacts of the Three Kingdoms.
  dragonSpear:bondTreasure('龙胆亮银枪','weapon','bondEscape',1),
@@ -147,7 +154,7 @@ export const TREASURE_DESIGNS=Object.freeze({
  weiIce:attributeWeapon('清刚匕首','attackSpeed',5),
  weiSun:attributeWeapon('杨文匕首','attack',5),
  weiScales:attributeWeapon('龙鳞匕首','discipline',5),
- zhugeCrossbow:bondTreasure('诸葛连弩','weapon','bondEngineer',2),
+ zhugeCrossbow:bondTreasure('诸葛连弩','weapon','bondEngineer',1),
  jadeChaser:entryTreasure('玉追','horse','rapidAdvance',2),
  whiteCrane:bondTreasure('白鹄','horse','bondEscape',1),
  surpriseSail:bondTreasure('惊帆','horse','bondRelief',1),
@@ -170,8 +177,8 @@ export const TREASURE_DESIGNS=Object.freeze({
  longzhong:bondTreasure('隆中对','book','bondMinister',1),
  counsel:entryTreasure('出师表','book','resolve',4),
  understanding:entryTreasure('诫子书','book','resolve',3),
- qinScore:bondTreasure('胡笳十八拍','book','bondMusic',2),
- burntZither:bondTreasure('焦尾琴','book','bondMusic',2),
+ qinScore:bondTreasure('胡笳十八拍','book','bondMusic',1),
+ burntZither:bondTreasure('焦尾琴','book','bondMusic',1),
  goddess:entryTreasure('洛神赋','book','resolve',3),
  letters:entryTreasure('典论','book','resolve',3),
  declaration:entryTreasure('讨曹檄文','book','resolve',3),
@@ -193,7 +200,7 @@ export const TREASURE_DESIGNS=Object.freeze({
 // Keep all previously editable branches available for explicit custom loadouts.
 export const TREASURE_BOND_IDS=Object.freeze([...new Set([
  ...Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').map(d=>d.bondId),
- 'bondRider','bondFleet','bondSpear','bondHalberd','bondSiege',
+ 'bondRider','bondFleet','bondSpear','bondHalberd','bondSiege','bondMight',
 ])]);
 const treatiseNotes={
  wuzi:'选练锐卒，让轻捷精兵先行',

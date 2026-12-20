@@ -99,7 +99,7 @@ test('normal-mode actual encounter carries the custom catalogue into live and sa
 test('treasure imports accept the current pack format and legal weapon effects',()=>{
  const pack=custom();pack.version=1;
  assert.throws(()=>validateTreasurePack(pack),/版本/);
- pack.version=6;
+ pack.version=7;
  pack.treasures.skyHalberd={...changeTreasureEffect(pack.treasures.redHare,'entry','resolve',2),name:'试制画戟',category:'weapon'};
  assert.throws(()=>validateTreasurePack(pack),/入场增益/);
 });
@@ -115,18 +115,32 @@ test('不同宝物的两窗修改可合并与撤销，同一件的冲突保留�
  await assert.rejects(b.save(),/其他窗口更改/);assert.equal(b.draft.treasures.redFirmament.name,'乙窗保留');assert.equal(stored.treasures.redFirmament.name,'甲窗再改');
 });
 
-test('v5 defaults receive new points while edited effects and v6 manual values survive',()=>{
+test('v5 defaults receive new points while edited effects and v7 manual values survive',()=>{
  const p=custom();p.version=5;
  for(const d of Object.values(p.treasures))if(d.kind==='bond')d.bonus=1;
  p.treasures.wuzi.name='私藏吴子';
  p.treasures.sixTeachings=changeTreasureEffect(p.treasures.sixTeachings,'bond','bondTiger',1);
  const result=validateTreasurePack(p);
  assert.equal(result.treasures.wuzi.name,'私藏吴子');
- assert.equal(result.treasures.wuzi.bonus,2);assert.equal(result.treasures.artOfWar.bonus,3);
+ assert.equal(result.treasures.wuzi.bonus,2);assert.equal(result.treasures.artOfWar.bonus,1);
  assert.equal(result.treasures.sixTeachings.bonus,1);assert.equal(result.treasures.sixTeachings.bondId,'bondTiger');
  assert.equal(p.treasures.wuzi.bonus,1);
  result.treasures.wuzi.bonus=1;
  assert.equal(validateTreasurePack(result).treasures.wuzi.bonus,1);
+});
+test('v6 默认点数按新目录调整，保留自改点数、效果、名称及 v7 手动回调',()=>{
+ const p=custom();p.version=6;
+ const change=(id,key,n)=>p.treasures[id]=changeTreasureEffect(p.treasures[id],'bond',key,n);
+ change('greatEdge','bondMight',3);change('artOfWar','bondScheme',3);
+ change('hanFeizi','bondPoison',3);change('mozi','bondStrategist',2);
+ change('imperialSeal','bondWarlord',3);p.treasures.imperialSeal.name='传国之玺';
+ const copy=structuredClone(p),result=validateTreasurePack(p),t=result.treasures;
+ assert.deepEqual(p,copy);assert.equal(result.version,7);
+ assert.deepEqual(t.greatEdge,TREASURE_DESIGNS.greatEdge);
+ assert.equal(t.artOfWar.bonus,1);assert.equal(t.imperialSeal.bonus,1);assert.equal(t.imperialSeal.name,'传国之玺');
+ assert.deepEqual(t.hanFeizi,p.treasures.hanFeizi);assert.deepEqual(t.mozi,p.treasures.mozi);
+ t.artOfWar=p.treasures.artOfWar;
+ assert.deepEqual(validateTreasurePack(result),result);
 });
 function legacy(version){
  const p=custom();p.version=version;
@@ -140,7 +154,7 @@ test('upgrade the five old default treatises only, keeping edited powers, names 
  p.treasures.wuzi.name='家传吴子';
  p.treasures.skyHalberd=changeTreasureEffect(p.treasures.skyHalberd,'bond','bondHalberd');
  const original=structuredClone(p),loaded=validateTreasurePack(p);
- assert.deepEqual(p,original);assert.equal(loaded.version,6);
+ assert.deepEqual(p,original);assert.equal(loaded.version,7);
  for(const id of Object.keys(before))assert.equal(loaded.treasures[id].bondId,TREASURE_DESIGNS[id].bondId);
  assert.equal(loaded.treasures.wuzi.name,'家传吴子');
  assert.equal(loaded.treasures.skyHalberd.bondId,'bondHalberd');
@@ -157,7 +171,7 @@ test('v3 expands the exact old catalogue and preserves renamed items and edited 
  p.treasures.artOfWar=changeTreasureEffect({...p.treasures.artOfWar,name:'家传兵书'},'bond','bondStrategist',1);
  p.treasures.ironSerpent=changeTreasureEffect(p.treasures.ironSerpent,'attribute','attack',9);
  const result=validateTreasurePack(p);
- assert.equal(Object.keys(result.treasures).length,160);assert.equal(result.version,6);
+ assert.equal(Object.keys(result.treasures).length,160);assert.equal(result.version,7);
  assert.equal(result.treasures.ironSerpent.percent,9);assert.equal(result.treasures.artOfWar.name,'家传兵书');
  assert.equal(result.treasures.artOfWar.bondId,'bondScheme');
  assert.deepEqual(result.treasures.taiyi,TREASURE_DESIGNS.taiyi);
@@ -184,7 +198,7 @@ test('v2 restores the 166 defaults while preserving renamed items, custom effect
  p.treasures.redFirmament=changeTreasureEffect(p.treasures.redFirmament,'attribute','attack',8);
  p.treasures.ganjiang=changeTreasureEffect(p.treasures.ganjiang,'attribute','attackSpeed',9);
  const loaded=validateTreasurePack(p);
- assert.equal(loaded.version,6);
+ assert.equal(loaded.version,7);
  assert.equal(loaded.treasures.artOfWar.bondId,'bondScheme');
  assert.equal(loaded.treasures.artOfWar.name,'家传孙子');
  assert.equal(loaded.treasures.redFirmament.bondId,'bondWarlord');

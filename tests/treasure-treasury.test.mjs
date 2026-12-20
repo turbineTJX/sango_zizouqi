@@ -53,7 +53,7 @@ test('a confiscated bond treasure stops contributing but preserves the historica
 test('多名武将同时失去同项宝物，读档只保留原满档记录',()=>{
  const s=newCampaign(7),d=defaultCustomBattle();
  for(const id of ['threeStrategies','redFirmament','imperialSeal'])put(s,id,'cao');
- d.ownTeam=[{...d.ownTeam[0],id:'jia',treasureIds:['redFirmament','threeStrategies']},
+ d.ownTeam=[{...d.ownTeam[0],id:'person-368',treasureIds:['redFirmament','threeStrategies']},
   {...d.ownTeam[0],id:'chu',treasureIds:['imperialSeal']}];
  const b=generateBattle(d).battle,a=b.sides[0];lockDeployment(b);
  assert.equal(rank(b,0,'bondWarlord'),5);assert.ok(a.field.full.bondWarlord);

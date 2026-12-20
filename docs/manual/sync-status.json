@@ -1835,8 +1835,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -3742,8 +3742,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -3862,8 +3862,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -17003,8 +17003,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -17095,8 +17095,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -17187,8 +17187,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -17279,8 +17279,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -18202,6 +18202,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -18313,6 +18314,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -18419,6 +18421,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -18525,6 +18528,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -18631,6 +18635,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -18737,6 +18742,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -19124,6 +19130,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -19229,6 +19236,7 @@
         "design-strategy-validation.mjs",
         "engagement.mjs",
         "engine.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -19344,6 +19352,7 @@
         "field-rules.mjs",
         "field-save.mjs",
         "field-tactics.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -20260,6 +20269,7 @@
         "field-rules.mjs",
         "field-save.mjs",
         "field-tactics.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
@@ -20747,6 +20757,7 @@
         "field-rules.mjs",
         "field-save.mjs",
         "field-tactics.mjs",
+        "formation-behavior.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",

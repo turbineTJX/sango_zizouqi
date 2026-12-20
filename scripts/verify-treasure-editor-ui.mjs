@@ -22,6 +22,11 @@ try{
  await field('query').fill('古代珍宝');assert.equal(await action('select').count(),19);
  await field('query').fill('黄盖');assert.match(await page.locator('[data-treasure-editor-list]').innerText(),/黄盖铁鞭/);
  await field('query').fill('巧匠');assert.match(await page.locator('[data-treasure-editor-list]').innerText(),/墨子/);
+ for(const [name,bond,n] of [['韩非子','bondPoison',1],['泰阿剑','bondDuel',1],['玉玺','bondWarlord',1],['赤霄剑','bondWarlord',3]]){
+  await field('query').fill(name);await action('select').click();
+  assert.equal(await field('effect').inputValue(),bond);
+  assert.equal(await field('bonus').inputValue(),String(n));
+ }
  await field('query').fill('吴子');await action('select').click();
  assert.equal(await field('effect').inputValue(),'bondVanguard');
  assert.equal(await field('bonus').inputValue(),'2');

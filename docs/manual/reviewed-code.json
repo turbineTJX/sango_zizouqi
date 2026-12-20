@@ -9272,7 +9272,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2": {
+    "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9462,7 +9462,7 @@
       "city-wounded.mjs": "9734ed53e94a34bb8b27cf6f546cf98a5f93c149d105c65fa82268f684da46f1",
       "classical.css": "45fbbd4d3a8bccc58713f5d0cd7c11bf21fcfa0ff191e5236232672c85c94909",
       "combat-comparison.mjs": "1e254dd1e3fa7e8a3134227939bf6b8963123b379f5de70f8af31c3ead09c8da",
-      "combat-rules.mjs": "f6df4dd431c49cf7a5ca0b414868b4b5e167be1208e8884a25f9e4c97a43ffcc",
+      "combat-rules.mjs": "71e553448cbdf7cd580e81af50293a5edb76f7e08808414ffa33764ed1bd24ac",
       "command-cue.mjs": "aa364828b2d2e4bb562efed22de397e86417db28585c11b9f7220788db3808d9",
       "command-protection.mjs": "62a3cd96402ae83cd9ad41e83781f986fe1f016060c02ae83dea3b43c848e66a",
       "custom-battle-rules.mjs": "3a8ab88cb756e10e6ec47d513173e89e06b754867c5631526ad132e76680a2ee",
@@ -9539,7 +9539,7 @@
       "data/design/technologies.mjs": "2f35102a2aa95294078d56872ec4d5bf81253e6ee43da8686bcbecb8f31bab95",
       "data/design/traits.mjs": "53c160fbd26f2485614f0b03402f28245c848df3739e2b4a7c16443407db1845",
       "data/design/treasure-origins.mjs": "740880091d860361f4190d96ea9d2f8e1fff1fbbda4c4e12c150b777b28898ce",
-      "data/design/treasures.mjs": "d1747f5910db4487c5335b8afc08a1cba078423c89942c02f4c45a17a4f0a278",
+      "data/design/treasures.mjs": "e948d36fe92248cc287f259f7bca016bfb124a959ad01a58200d0f5fe3ae72f3",
       "data/design/troops.mjs": "1c25fdf7bd28912d834dbf015f307afb8cbab629ad86c0605763e1d877c9155b",
       "data/national-map.mjs": "7a36741335b8f793d1461d560372120f847b90e240212028c40c2aa719cc7019",
       "data/officer-profile-overrides.mjs": "0ea15978330fbe4f8295591647f6d935f9a4034a8637bf06e74aac4880a05258",
@@ -9592,7 +9592,7 @@
       "field-save.mjs": "fdb06bc3a2ddea10e6f83d13354ca0d34cf4c8c541d41ab20413122b7083e753",
       "field-tactics.mjs": "1bfeb2a924d95ad8fb50545f49a937a734cb11a83d291381c38a762f5444270f",
       "finance-view.mjs": "04fda72b91e81ffa30f11b4e47414473e8ffa99cab6b1aa19d8eea43ad36c4b1",
-      "formation-behavior.mjs": "c0d117b8d1af8d82db9b310e4b67014e86269e01c263803d0c29e316e40d38ad",
+      "formation-behavior.mjs": "94f67c9aaa480a00944020e6dc6633ef0dd04ace896b612e6be9aa3cce410db9",
       "game-audio.mjs": "14404f612e8e8b32a50538f815a66845eed493148460399837d6d5c6d18e8036",
       "game-log.mjs": "3ec919dd925d1eabd61cf0210f200d71f62a01c14282fbd0592c80e348f3a1f4",
       "game-save-validation.mjs": "2d2a03f4e5907d41e3fe0bd1d067e072b29473fc2dfffd43b12607d1de5cd5e8",
@@ -9814,8 +9814,8 @@
       "treasure-appearance.mjs": "b3953c72515303fca33a2afc0b4cc503a8a9441b03834d68df504881bc6e675b",
       "treasure-art.mjs": "5853a2dd0c9d730248e13249aec414c511f038145627bcd483e6224d2ccc3551",
       "treasure-battle.mjs": "b8ba593f76338fa84a5395fad0e648fb81ac8fc2474ce7e8254f479db7f89525",
-      "treasure-catalog.mjs": "49cb50e09e1331daf62784579e0160d57d1cb2733cfda58fb319eddd34eb60eb",
-      "treasure-design-validation.mjs": "a0ad837aa7e7ec6843f1649fc5e3e48ece53242d40b9f56ac5ead5f3948b7893",
+      "treasure-catalog.mjs": "540cc5d786b45aed3eacf389852cec0202b1735979c359d74d8be3f7f289380a",
+      "treasure-design-validation.mjs": "56c70f93e9e6f788ce5bfbb8135d38f0680eda9832dda580156e597cad5e09a3",
       "treasure-editor.css": "fc044d2cae830261a182a2fc98d3c23dd4570e5d5c4cabb4ddfd097d6613762a",
       "treasure-editor.mjs": "286c68e18822baf77d7db1c710380a37041be88949d8e68b05a0ed089f123da2",
       "treasure-equipment.mjs": "412d8f29a2e665da1cf1d8845b7d8b7b568047d9088d63a54486a1c310574c5e",
@@ -9954,19 +9954,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
+      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
+      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -10394,35 +10394,35 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
+      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
+      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
+      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
+      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged"
     },
     "action-63": {
@@ -10722,11 +10722,11 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "d259bec92140be7713d2459be1743d1e76224eb4ff2a67d12a60c5d61ac140d2",
+      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T05:19:14.502Z",
-      "note": "逐项核对人物与部队查阅、敌情查询及宝物编辑、授予、收回、装备、锁定。仅名将录音归属与备用对白选择变化，以上页面的进入方式、交互和显示不变。音频单测与实播已通过，沿用原截图。",
+      "reviewedAt": "2026-12-20T05:34:18.244Z",
+      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
       "screenshots": "unchanged"
     },
     "action-108": {

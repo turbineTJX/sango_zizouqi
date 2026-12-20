@@ -67,11 +67,13 @@ test('ancient prizes stay hidden, personal treasures start with their designated
  const counts=[0,0,0];
  for(const [key,d] of Object.entries(TREASURE_DESIGNS)){
   if(ANCIENT_TREASURES.includes(key)||THREE_KINGDOMS_MASTERPIECES.includes(key)){
-   assert.equal(d.kind,'bond');assert.ok([2,3].includes(d.bonus),d.name);
+   assert.equal(d.kind,'bond');
+   const twoPointBonds=['bondFortress','bondArcher','bondVanguard'];
+   assert.equal(d.bonus,key==='redFirmament'?3:twoPointBonds.includes(d.bondId)?2:1,d.name);
   }else if(d.kind==='bond')assert.equal(d.bonus,1,d.name);
   if(d.kind==='bond')counts[d.bonus-1]++;
  }
- assert.deepEqual(counts,[33,19,5]);
+ assert.deepEqual(counts,[48,8,1]);
  for(const spec of NATIONAL_SCENARIO_DESIGNS){
   const s=newCampaign(19,spec.id,'cao'),items=s.campaign.treasures.items;
   assert.ok(!s.campaign.treasures.events.some(e=>e.kind==='grant'));
@@ -88,8 +90,8 @@ test('ancient prizes stay hidden, personal treasures start with their designated
    const sunJian=treasureOfficerRows(s).find(row=>row.unit.id===treasureRecord(s,'imperialSeal').holderId).unit;
    const strength=personalBondStrength(sunJian);
    assert.equal(sunJian.id,'person-366');
-   assert.equal(strength.base.bondWarlord,undefined);assert.equal(strength.levels.bondWarlord,3);
-   assert.equal(strength.points,strength.nativePoints+3);
+   assert.equal(strength.base.bondWarlord,undefined);assert.equal(strength.levels.bondWarlord,1);
+   assert.equal(strength.points,strength.nativePoints+1);
    const bow=treasureRecord(s,'luBuBow');
    assert.equal(bow.state,'treasury');assert.equal(bow.originalOwner,'person-661');
    assert.equal(treasureRecord(s,'xuAxe').holderId,'person-291');
@@ -135,7 +137,7 @@ test('the five military classics reward their strategic theme independently of t
  const book={treasureIds:['wuzi'],bondGrowth:{levels:{bondSpear:2}}};
  assert.deepEqual(personalBondStrength(book).levels,{bondSpear:2,bondVanguard:2});
 });
-test('all 21 default bonds can be granted from zero or added to native points without truncation',()=>{
+test('all 20 default bonds can be granted from zero or added to native points without truncation',()=>{
  const keys=new Set();
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,v])=>v.kind==='bond')){
   keys.add(d.bondId);
@@ -146,7 +148,7 @@ test('all 21 default bonds can be granted from zero or added to native points wi
    assert.equal(power.nativePoints,n);assert.equal(power.treasurePoints,d.bonus);
   }
  }
- assert.equal(keys.size,21);
+ assert.equal(keys.size,20);
  for(const key of ['Charm','Heroine','Mercy','Wind'])assert.ok(!keys.has('bond'+key));
 });
 test('defensive treasures use a single reduction and independently expiring sources',()=>{

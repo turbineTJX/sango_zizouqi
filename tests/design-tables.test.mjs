@@ -19,6 +19,8 @@ test('design validation rejects invalid references, unsupported effects and miss
   [d=>d.treasures.skyHalberd={...d.treasures.redHare,category:'weapon',name:'测试武器'},'装备效果无效'],
   [d=>d.treasures.skyHalberd={...d.treasures.twinIronHalberds,name:'方天画戟',bondId:'bondBeauty'},'宝物只可为一种在场羁绊增加1至3点'],
   [d=>d.treasureRules.discoveryChance=.2,'获取概率'],
+  [d=>d.treasures.hanFeizi.bonus=2,'四点满档羁绊只加1点'],
+  [d=>d.treasures.imperialSeal.bonus=3,'赤霄剑枭雄加3点'],
   [d=>d.treasures.brightArmor.cap=4000,'护盾额度'],
   [d=>d.assignments.cao.traits.push('missing-trait'),'assignments.cao.traits'],
   [d=>d.domesticActions.exercise.stat='politics','同方向全部事务必须使用该方向唯一主属性'],

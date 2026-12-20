@@ -108,13 +108,41 @@ test('两名没有原生先锋的武将分别持书、持剑，各自贡献点�
  assert.deepEqual(sideBondDetails(b,0).bondVanguard,{points:2,tier:0,holders:1,treasurePoints:2});
  assert.equal(rank(b,0,'bondVanguard'),0);
 });
+test('默认目录里任意两件同项宝物都不能让两个零原生点武将直接满档',()=>{
+ const gear=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond');
+ for(const [i,[id,d]] of gear.entries())for(const [other,e] of gear.slice(i+1)){
+  if(d.bondId!==e.bondId)continue;
+  const units=[id,other].map((key,j)=>({id:neutral[40+j],side:0,hp:1,status:'active',treasureIds:[key]}));
+  const b={deploymentLocked:true,tick:0,sides:[{units}]};
+  const n=rank(b,0,d.bondId);
+  assert.equal(n,d.bonus+e.bonus);
+  assert.ok(n<FIELD_BONDS[d.bondId].actions.length+1,d.name+'和'+e.name);
+ }
+});
+test('贾诩加一名持书武将未满毒士，配程昱才触发开场伤兵',()=>{
+ for(const partner of [neutral[31],'程昱']){
+  const {b,state,army,theirs}=battle(['贾诩',partner],{gear:[null,'hanFeizi']});
+  const full=partner==='程昱';
+  assert.equal(rank(b,0,'bondPoison'),full?4:3);
+  assert.equal(army.field.receipts.bondPoison?.amount||0,full?3000:0);
+  assert.ok(theirs.every(u=>u.hp===(full?2250:3000)));
+  resume(state);
+ }
+});
+test('黄忠和吕布搭配只靠宝物的副将时不再直接获得满档弓将和猛将',()=>{
+ const bow=battle(['黄忠',neutral[32]],{gear:[null,'legendaryBow']});
+ assert.equal(rank(bow.b,0,'bondArcher'),5);
+ assert.ok(!bow.army.field.full.bondArcher);
+ const sword=battle(['吕布',neutral[33]],{gear:[null,'greatEdge']});
+ assert.equal(rank(sword.b,0,'bondMight'),0);assert.equal(rank(sword.b,0,'bondDuel'),2);
+});
 test('装备新增的奇策计作持有人，宝物点数不冒充核心人物',()=>{
  for(const core of [false,true]){
   const {state,b}=battle([core?'庞统':neutral[23],neutral[24]],{gear:['sixTeachings','artOfWar']});
   const row=sideBondDetails(b,0).bondScheme;
-  assert.equal(row.holders,2);assert.equal(row.treasurePoints,5);
-  assert.equal(row.points,core?7:5);assert.equal(rank(b,0,'bondScheme'),core?4:3);
-  assert.equal(rank(resume(state).battle,0,'bondScheme'),core?4:3);
+  assert.equal(row.holders,2);assert.equal(row.treasurePoints,2);
+  assert.equal(row.points,core?4:2);assert.equal(rank(b,0,'bondScheme'),core?4:2);
+  assert.equal(rank(resume(state).battle,0,'bondScheme'),core?4:2);
  }
 });
 test('276 people have fixed levels, no single holder activates even at 3 points',()=>{
@@ -225,7 +253,7 @@ test('shield and extra crossbows have independent schedules, pierce consumes no 
  assert.equal(x.ours[0].field.boltAt,4);assert.equal(x.ours[0].intent,0);resume(x.state);
 });
 test('原本没有死士的武将装备莫邪后也能在战斗中免死，读档不刷新',()=>{
- const x=isolate(battle([neutral[25],'曹昂'],{gear:['moye']})),t=x.ours[0],u=x.theirs[0];
+ const x=isolate(battle([neutral[25],'曹昂','祖茂'],{gear:['moye']})),t=x.ours[0],u=x.theirs[0];
  assert.equal(personalBondStrength(t).base.bondDefiant,undefined);
  assert.equal(rank(x.b,0,'bondDefiant'),4);
  t.hp=3;t.battleDamage=2997;u.cooldown=0;tick(x.b);
@@ -251,6 +279,21 @@ test('a delayed reserve replaces an escaping troop on the actual cell',()=>{
  assert.equal(u.status,'withdrawn');assert.equal(t.status,'active');
  assert.equal(t.deploymentBehavior.origin.x,col);assert.equal(t.deploymentBehavior.origin.y,y);
  assert.equal(x.army.field.receipts.bondEscape.count,1);resume(x.state);
+});
+test('白鹄补满血路后可在中场原地接防并续战，伪造落点或缺失撤离记录仍拒绝',()=>{
+ for(const side of [0,1]){
+  const x=battle(['曹洪','凌统',...neutral.slice(11,16)],{side,gear:[null,'whiteCrane']});
+  const u=x.ours.find(v=>v.status==='active'),t=x.ours.find(v=>v.status==='reserve');
+  assert.equal(rank(x.b,side,'bondEscape'),5);
+  const col=side?7:6;
+  Object.assign(u,{x:col,y:3,retreatAt:u.hp});
+  tick(x.b);assert.equal(u.status,'withdrawn');assert.equal(t.status,'active');
+  assert.deepEqual(t.deploymentBehavior.origin,{x:col,y:3});
+  const restored=resume(x.state);
+  t.deploymentBehavior.origin.y=4;assert.throws(()=>resume(x.state),/布阵职责/);
+  t.deploymentBehavior.origin.y=3;u.field.escape=4;assert.throws(()=>resume(x.state),/布阵职责/);
+  u.field.escape=5;tick(x.b);tick(restored.battle);assert.deepEqual(restored.battle,x.b);
+ }
 });
 test('full heroine upgrades do not add unlearned slots or reset on restore',()=>{
  const x=battle(['吕玲绮','马云𫘧','孙尚香'],{type:'archer'});

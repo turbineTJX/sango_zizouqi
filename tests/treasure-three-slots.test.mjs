@@ -37,10 +37,10 @@ test('separate equipped bonds can both count, duplicate sources and obsolete eff
 test('one holder uses only the strongest item, then falls back to the weaker item after removal',()=>{
  const u={treasureIds:['redFirmament','threeStrategies'],bondGrowth:{levels:{}}};
  assert.equal(personalBondStrength(u).levels.bondWarlord,3);
- assert.equal(treasureBondPreview({},'skyHalberd',u).text,'枭雄 3 → 2');
+ assert.equal(treasureBondPreview({},'skyHalberd',u).text,'枭雄 3 → 1');
  removeTreasureEquipment(u,'redFirmament');
- assert.equal(personalBondStrength(u).levels.bondWarlord,2);
- assert.equal(treasureBondPreview({},'wuzi',u).text,'先锋 0 → 2，枭雄 2 → 0');
+ assert.equal(personalBondStrength(u).levels.bondWarlord,1);
+ assert.equal(treasureBondPreview({},'wuzi',u).text,'先锋 0 → 2，枭雄 1 → 0');
  removeTreasureEquipment(u,'threeStrategies');assert.deepEqual(personalBondStrength(u).levels,{});
  const full={treasureIds:['ganjiang','wuzi'],bondGrowth:{levels:{bondMight:1,bondWarlord:2,bondRider:3,bondTiger:2}}};
  assert.equal(personalBondStrength(full).levels.bondVanguard,2);

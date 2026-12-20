@@ -93,6 +93,13 @@ const defaults167={
  hanFeizi:gear('','book','study'),warStates:gear('','book','study'),guanzi:entryTreasure('','book','ward',6),
  shangJun:entryTreasure('','book','resolve',6),
 };
+// v6 was the first pack in which the number of points could be customized.
+// Match the old bond and value together, and preserve the user's name.
+const changedV6={
+ greatEdge:3,artOfWar:3,legendaryBow:3,imperialSeal:3,sixTeachings:2,mozi:2,moye:2,
+ threeStrategies:2,guanzi:2,sunBin:2,
+ simaArt:2,hanFeizi:2,warStates:2,zhugeCrossbow:2,qinScore:2,burntZither:2,
+};
 function expandLegacyCatalogue(items,version){
  if(!items||typeof items!=='object'||Array.isArray(items))throw Error('旧宝物配置无效');
  if(version<4){
@@ -100,19 +107,18 @@ function expandLegacyCatalogue(items,version){
   if(Object.keys(items).length!==previous.length||!previous.every(id=>Object.hasOwn(items,id)))throw Error('旧宝物配置须包含原有全部70件');
   for(const id of Object.keys(ADDITIONAL_TREASURES))items[id]=structuredClone(TREASURE_DESIGNS[id]);
  }
- // Up to v5 all bond effects were +1. Restore the new value only for
- // unchanged default pairings. Custom choices and display names survive.
- const oldDefaults=version===5?{}:version===4?defaults168:defaults167;
+ const oldDefaults=version>=5?{}:version===4?defaults168:defaults167;
  for(const id of TREASURE_IDS){
-  const current=TREASURE_DESIGNS[id],old=oldDefaults[id]??current.bondId;
+  if(version===6&&!Object.hasOwn(changedV6,id))continue;
+  const current=TREASURE_DESIGNS[id],old=oldDefaults[id]??(id==='greatEdge'?'bondMight':current.bondId);
   if(!old)continue;
-  const d=items[id],before=typeof old==='string'?bondTreasure('',TREASURE_DESIGNS[id].category,old):old;
+  const d=items[id],before=typeof old==='string'?bondTreasure('',current.category,old,version===6?changedV6[id]:1):old;
   if(d&&text(d.description,500)&&Object.keys(before).length===Object.keys(d).length&&
    Object.keys(before).every(k=>Object.hasOwn(d,k)&&(['description','name'].includes(k)||before[k]===d[k])))items[id]={...TREASURE_DESIGNS[id],name:d.name};
  }
 }
 export function validateTreasurePack(input){
- if(input?.format!=='sango-treasure-pack'||![2,3,4,5,6].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
+ if(input?.format!=='sango-treasure-pack'||![2,3,4,5,6,7].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
  const items=structuredClone(input.treasures);
  // Only migrate editor configurations. Battle snapshots use the new rules version.
  const replacements={haste:'march',nexus:'study',regrowth:'aid',camp:'ward',bulwark:'ward',phase:'rapidAdvance'};
@@ -134,7 +140,7 @@ export function validateTreasurePack(input){
    items[id]={...current,name:item.name};
   }
  }
- if(input.version<6)expandLegacyCatalogue(items,input.version);
- return {format:'sango-treasure-pack',version:6,treasures:validateTreasureCatalog(items)};
+ if(input.version<7)expandLegacyCatalogue(items,input.version);
+ return {format:'sango-treasure-pack',version:7,treasures:validateTreasureCatalog(items)};
 }
-export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:6,treasures:structuredClone(TREASURE_DESIGNS)});
+export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:7,treasures:structuredClone(TREASURE_DESIGNS)});

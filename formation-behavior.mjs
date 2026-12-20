@@ -59,7 +59,16 @@ export function validDeploymentBehavior(b,u){
  if(!d)return !b.deploymentLocked||u.status!=='active';
  if(Object.keys(d).sort().join(',')!=='careIds,createdAt,flank,guardId,intentId,origin,screenId,troop')return false;
  if(!d.origin||Object.keys(d.origin).sort().join(',')!=='x,y'||!insideHexGrid(d.origin.x,d.origin.y)||!Number.isInteger(d.createdAt)||d.createdAt<0||d.createdAt>b.tick||!TROOP_DESIGNS[d.troop])return false;
- if(sideCell(d.origin,u.side).x>4)return false;
+ // A reserve can start beyond its deployment area only by taking the
+ // exact cell vacated by a full 血路 withdrawal on this side.
+ if(sideCell(d.origin,u.side).x>4){
+  const a=b.sides[u.side],escape=a.field?.receipts?.bondEscape;
+  if(!escape||!a.field.full?.bondEscape||a.field.full.bondEscape.tick>d.createdAt||
+   d.createdAt<escape.first||d.createdAt>escape.last||u.bondEntry?.tick!==d.createdAt||
+   u.field?.front!==-1||!u.passiveState?.reserveEntered||
+   !a.units.some(v=>v.status==='withdrawn'&&v.field?.escape===5&&v.field.order<u.field.order&&
+    v.x===d.origin.x&&v.y===d.origin.y))return false;
+ }
  if(![null,'upper','lower'].includes(d.flank)||!Array.isArray(d.careIds)||d.careIds.length>2||new Set(d.careIds).size!==d.careIds.length)return false;
  const ids=[d.screenId,d.intentId,d.guardId,...d.careIds];
  return ids.every(id=>id===null||typeof id==='string'&&id!==u.id&&b.sides[u.side].units.some(v=>v.id===id&&(v.arrivalTick||0)<=d.createdAt&&(!v.deploymentBehavior||v.deploymentBehavior.createdAt<=d.createdAt)));
