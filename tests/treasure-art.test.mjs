@@ -9,9 +9,9 @@ registerHooks({resolve(specifier,context,next){return specifier==='three'?{url:n
 const {createTroopModel,animateTroopModel}=await import('../art-troop-models.mjs');
 import {unitModelKey} from '../unit-appearance.mjs';
 import {TREASURE_APPEARANCES} from '../treasure-appearance.mjs';
-test('all 70 treasure IDs resolve real, distinct images through the portable asset catalogue',async()=>{
- const raw=JSON.parse(await readFile(new URL('../assets/manifest.json',import.meta.url))),catalog=sanitizeAssetCatalog(raw);assert.equal(Object.keys(catalog.treasures).length,70);assert.equal(new Set(Object.values(catalog.treasures)).size,70);
- let bytes=0;for(const id of TREASURE_IDS){const url=catalog.treasures[id];assert.ok(catalogAssetURLs(raw).includes(url));assert.match(url,/-v2\.webp$/);const file=await readFile(new URL('../'+url,import.meta.url));bytes+=file.length;assert.ok(file.length<20*1024);const metadata=await sharp(file).metadata();assert.equal(metadata.width,256);assert.equal(metadata.height,256);}assert.ok(bytes<700*1024);
+test('160 treasure IDs resolve the 70 existing portable illustrations, reusing the same files by type',async()=>{
+ const raw=JSON.parse(await readFile(new URL('../assets/manifest.json',import.meta.url))),catalog=sanitizeAssetCatalog(raw);assert.equal(Object.keys(catalog.treasures).length,160);assert.equal(new Set(Object.values(catalog.treasures)).size,70);
+ let bytes=0;const seen=new Set();for(const id of TREASURE_IDS){const url=catalog.treasures[id];if(seen.has(url))continue;seen.add(url);assert.ok(catalogAssetURLs(raw).includes(url));assert.match(url,/-v2\.webp$/);const file=await readFile(new URL('../'+url,import.meta.url));bytes+=file.length;assert.ok(file.length<20*1024);const metadata=await sharp(file).metadata();assert.equal(metadata.width,256);assert.equal(metadata.height,256);}assert.ok(bytes<700*1024);
 });
 test('named equipment builds distinct animated leader geometry while preserving the real troop family and both sides',()=>{
  for(const [id,a] of Object.entries(TREASURE_APPEARANCES))for(const side of [0,1])for(const type of ['spear','cavalry','archer']){

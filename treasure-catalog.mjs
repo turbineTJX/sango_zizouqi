@@ -1,10 +1,11 @@
+import {ADDITIONAL_TREASURES} from './data/design/treasure-origins.mjs';
 import {TREASURE_BOND_IDS,bondTreasure,TREASURE_DESIGNS,TREASURE_IDS,gear,entryTreasure,GEAR_EFFECTS,ENTRY_EFFECTS,attributeWeapon,validWeaponBonus} from './data/design/treasures.mjs';
 
 export const TREASURE_EFFECTS=Object.freeze({rapidAdvance:'突进',resolve:'坚定',shield:'护盾',ward:'减伤',march:'移速',study:'谋略与军纪',aid:'受伤救治'});
 const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[<>\u0000-\u001f]/.test(v);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export function validateTreasureCatalog(input){
- if(!input||Array.isArray(input)||Object.keys(input).sort().join()!==[...TREASURE_IDS].sort().join())throw Error('宝物目录须包含全部70件宝物');
+ if(!input||Array.isArray(input)||Object.keys(input).sort().join()!==[...TREASURE_IDS].sort().join())throw Error('宝物目录须包含全部'+TREASURE_IDS.length+'件宝物');
  const result={},names=new Set();
  for(const id of TREASURE_IDS){
   const d=input[id],fail=message=>{throw Error((TREASURE_DESIGNS[id].name||id)+'：'+message);};
@@ -81,8 +82,25 @@ const defaults166={
 };
 const retiredBonds=new Set(['bondEscort','bondSong','bondCrusher','bondSwift','bondPower','bondFinisher','bondScholar',
  'bondSteady','bondArmor','bondSiegebreak','bondHaste','bondMuster','bondBulwark','bondAntiHorse','bondSkirmish','bondVolley','bondRaid','bondSpread']);
+const defaults167={
+ redFirmament:'bondVanguard',darkSteel:'bondEscape',ganjiang:'bondDuel',artOfWar:'bondStrategist',
+ mozi:'bondFortress',simaArt:'bondDebate',sunBin:'bondAmbush',threePointBlade:'bondHalberd',southernMap:'bondTerrain',
+ legendaryBow:attributeWeapon('','attack',10),imperialSeal:entryTreasure('','book','resolve',8),
+ hanFeizi:gear('','book','study'),warStates:gear('','book','study'),guanzi:entryTreasure('','book','ward',6),
+ shangJun:entryTreasure('','book','resolve',6),
+};
+function expandLegacyCatalogue(items){
+ const previous=TREASURE_IDS.filter(id=>!Object.hasOwn(ADDITIONAL_TREASURES,id));
+ if(!items||typeof items!=='object'||Array.isArray(items)||Object.keys(items).length!==previous.length||!previous.every(id=>Object.hasOwn(items,id)))throw Error('旧宝物配置须包含原有全部70件');
+ for(const [id,old] of Object.entries(defaults167)){
+  const d=items[id],before=typeof old==='string'?bondTreasure('',TREASURE_DESIGNS[id].category,old):old;
+  if(d&&text(d.description,500)&&Object.keys(before).length===Object.keys(d).length&&
+   Object.keys(before).every(k=>Object.hasOwn(d,k)&&(['description','name'].includes(k)||before[k]===d[k])))items[id]={...TREASURE_DESIGNS[id],name:d.name};
+ }
+ for(const id of Object.keys(ADDITIONAL_TREASURES))items[id]=structuredClone(TREASURE_DESIGNS[id]);
+}
 export function validateTreasurePack(input){
- if(input?.format!=='sango-treasure-pack'||![2,3].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
+ if(input?.format!=='sango-treasure-pack'||![2,3,4].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
  const items=structuredClone(input.treasures);
  // Only migrate editor configurations. Battle snapshots use the new rules version.
  const replacements={haste:'march',nexus:'study',regrowth:'aid',camp:'ward',bulwark:'ward',phase:'rapidAdvance'};
@@ -104,6 +122,7 @@ export function validateTreasurePack(input){
    items[id]={...current,name:item.name};
   }
  }
- return {format:'sango-treasure-pack',version:3,treasures:validateTreasureCatalog(items)};
+ if(input.version<4)expandLegacyCatalogue(items);
+ return {format:'sango-treasure-pack',version:4,treasures:validateTreasureCatalog(items)};
 }
-export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:3,treasures:structuredClone(TREASURE_DESIGNS)});
+export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:4,treasures:structuredClone(TREASURE_DESIGNS)});

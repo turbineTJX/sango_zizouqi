@@ -1177,11 +1177,14 @@ const groups={
   await click('military-next');await shot('army-merge-review','核对两军合并前后的兵力、携粮和待整编人员');await click('military-confirm');
  },
  async treasures(){
-  const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'三分类装备与势力国库的隔离演示');await click('treasure-open');await shot('treasures','武器、坐骑、其它和势力国库');
-  await page.locator('.treasure-table .treasure-name').filter({hasText:'孙子兵法'}).click();
+  const t=newCampaign(7);
+  assert.equal(treasureRecord(t,'sunZiNotes').state,'treasury');
+  for(const id of ['artOfWar','mozi','wuzi'])assert.equal(treasureRecord(t,id).state,'hidden');
+  await load(t,'开局曹操本人的孙子略解');await click('treasure-open');await shot('treasures','武器、坐骑、其它和势力国库');
+  await page.locator('.treasure-table .treasure-name').filter({hasText:'孙子略解'}).click();
   await page.locator('.treasure-detail-art img').waitFor();await shot('treasure-effect','宝物效果');
-  await load(t,'三分类装备与势力国库的隔离演示');await click('treasure-open');await page.locator('[data-action="treasure-select"][data-id="artOfWar"]').click();await page.locator('#treasure-recipient').click();await shot('treasure-recipients','宝物接收武将表');
-  const receiver='cao';await page.locator('[data-assignment-choice="'+receiver+'"]').check();await click('assignment-picker-confirm');await shot('treasure-grant','授予后立即装备，同类宝物归还国库');await click('treasure-confirm');await shot('treasure-equipped','装备与收回势力国库入口');await page.locator('[data-action="treasure-store"][data-id="artOfWar"]').click();await shot('treasure-returned','原物收回势力国库');await click('close');
+  await load(t,'开局曹操本人的孙子略解');await click('treasure-open');await page.locator('[data-action="treasure-select"][data-id="sunZiNotes"]').click();await page.locator('#treasure-recipient').click();await shot('treasure-recipients','宝物接收武将表');
+  const receiver='cao';await page.locator('[data-assignment-choice="'+receiver+'"]').check();await click('assignment-picker-confirm');await shot('treasure-grant','授予后立即装备，同类宝物归还国库');await click('treasure-confirm');await shot('treasure-equipped','装备与收回势力国库入口');await page.locator('[data-action="treasure-store"][data-id="sunZiNotes"]').click();await shot('treasure-returned','原物收回势力国库');await click('close');
   await load(newCampaign(7),'武将开局装备');await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="cao"]').click();await shot('treasure-slots','武器坐骑其它三栏同时装备','.unit-treasure');
  },
  async diplomacyRelations(){

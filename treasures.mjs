@@ -1,8 +1,9 @@
 import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
-import {equippedTreasureIds,validTreasureLoadout,treasureSlot,treasureInSlot,setTreasureEquipment,removeTreasureEquipment} from './treasure-equipment.mjs';
+import {TREASURE_OPENING_ORDER,equippedTreasureIds,validTreasureLoadout,treasureSlot,treasureInSlot,setTreasureEquipment,removeTreasureEquipment} from './treasure-equipment.mjs';
 import {TREASURE_DESIGNS,TREASURE_IDS,TREASURE_RULES,EYE_ACTIONS,TREASURE_HIDE_REGIONS,DISCOVERY_CATEGORIES,treasureDesign,validTreasureId} from './data/design/treasures.mjs';
-import {TREASURE_INITIAL_HOLDERS,NATIONAL_SCENARIO_DESIGNS} from './data/design/national-scenarios.mjs';
+import {treasureOrigin} from './data/design/treasure-origins.mjs';
+import {NATIONAL_SCENARIO_DESIGNS} from './data/design/national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {hasStrategicTrait} from './strategic-traits.mjs';
 import {mapNode,mapNodes} from './road-network.mjs';
@@ -59,28 +60,28 @@ function announce(s,id,phase,faction,officerId,cityId,text,result={}){
  appendActivityNode(s,{sourceId:'treasure:'+id,category:'treasure',phase,faction,officerId,cityId,text,result});
 }
 export function initializeTreasures(s){
- const spec=NATIONAL_SCENARIO_DESIGNS.find(x=>x.id===s.campaign.scenarioId),year=spec?.year||200,fictional=spec?.kind==='fictional',towns=[...s.cities].sort((a,b)=>a.id.localeCompare(b.id));
+ const spec=NATIONAL_SCENARIO_DESIGNS.find(x=>x.id===s.campaign.scenarioId),towns=[...s.cities].sort((a,b)=>a.id.localeCompare(b.id));
  s.campaign.treasures={version:TREASURE_RULES.version,seed:hash(s.seed+':treasures'),items:[],events:[],sources:[],lastDiscovery:{},lastTurn:{}};
  for(const id of TREASURE_IDS){
-  const h=TREASURE_INITIAL_HOLDERS[id],holder=h&&(fictional?h.fictional||h.all:h[year]||h.all||(year<200?h.early:h.late)),o=holder&&treasureOfficer(s,holder);
-  const absent=!fictional&&(h?.absentBefore>year||h?.absentAfter<year);
+  const {absent,owner:holder}=treasureOrigin(id,spec),o=holder&&treasureOfficer(s,holder);
   const regions=TREASURE_HIDE_REGIONS[TREASURE_DESIGNS[id].category],regional=towns.filter(c=>regions.includes(c.province)),places=regional.length?regional:towns;
   const t={id,state:absent?'absent':o&&['city','army','free'].includes(o.kind)?'person':'hidden',holderId:null,cityId:places[hash(s.seed+':hide:'+id)%places.length].id};
   if(t.state==='person'){t.holderId=holder;t.cityId=null;}
   state(s).items.push(t);
  }
- const preferred=['skyHalberd','greenDragon','serpentSpear','twinSwords','mengde','ancientBlade','medicineBook','peaceBook','blueSteel'];
- const priority=id=>preferred.includes(id)?preferred.indexOf(id):100+TREASURE_IDS.indexOf(id);
- for(const t of [...state(s).items].sort((a,b)=>priority(a.id)-priority(b.id))){
+ const byId=new Map(state(s).items.map(t=>[t.id,t]));
+ for(const id of TREASURE_OPENING_ORDER){
+  const t=byId.get(id);
   const o=t.state==='person'&&treasureOfficer(s,t.holderId);
   if(!o)continue;
   if(!treasureInSlot(o.unit,treasureSlot(t.id))){setTreasureEquipment(o.unit,t.id,s);t.factionId=o.faction;}
-  else Object.assign(t,{state:o.faction!=='neutral'?'treasury':'hidden',holderId:null,cityId:o.faction!=='neutral'?null:closestTreasureCity(s,o.location),factionId:o.faction!=='neutral'?o.faction:null});
+  else if(o.faction!=='neutral')Object.assign(t,{state:'treasury',holderId:null,cityId:null,factionId:o.faction,originalOwner:o.unit.id});
+  else Object.assign(t,{state:'hidden',holderId:null,cityId:closestTreasureCity(s,o.location),factionId:null});
  }
 }
 function clearEquipped(s,id){for(const o of treasureOfficerRows(s))if(equippedTreasureIds(o.unit).includes(id))removeTreasureEquipment(o.unit,id);}
 export function followTreasureOfficerFaction(s,officerId,faction){for(const t of state(s)?.items||[])if(t.holderId===officerId&&t.state==='person')t.factionId=faction;}
-function moveItem(s,t,next){clearEquipped(s,t.id);Object.assign(t,{holderId:null,cityId:null,factionId:null},next);}
+function moveItem(s,t,next){clearEquipped(s,t.id);delete t.originalOwner;Object.assign(t,{holderId:null,cityId:null,factionId:null},next);}
 export function treasureDistributionError(s,id,faction=playerFaction(s)){
  const t=treasureRecord(s,id);if(!t)return '宝物不存在';
  if(!['person','treasury'].includes(t.state))return t.state==='captive'?'宝物随俘虏封存，不能分配':'该宝物尚不可使用';
@@ -227,9 +228,10 @@ function policy_manageTreasuresAI(s){
  if(!isAITurnStart(s))return;
  const t=state(s);if(!t)return;
  for(const item of t.items.filter(t=>t.state==='treasury')){
+  // Never give an original owner's surplus to an unrelated AI officer.
+  // A later transfer, conquest or discovery clears the initial reservation.
+  if(item.originalOwner)continue;
   const at=treasureLocation(s,item),faction=at.faction;if(!isAIControlled(s,faction)||treasureDistributionError(s,item.id,faction))continue;
-  const current=item.state==='person'?treasureOfficer(s,item.holderId):null;
-  if(current&&treasureInSlot(current.unit,treasureSlot(item.id)))continue;
   const candidates=treasureOfficerRows(s).filter(o=>!treasureInSlot(o.unit,treasureSlot(item.id))&&treasureRecipient(s,o.unit.id,faction));
   const d=treasureDesign(item.id,s);
   const good=o=>{
@@ -247,6 +249,7 @@ export function validateTreasures(s,fail){
  for(const item of t.items){
   fail(item&&TREASURE_DESIGNS[item.id]&&!ids.has(item.id),'宝物实体重复或未知');ids.add(item.id);
   fail(['absent','hidden','treasury','person','captive'].includes(item.state),'宝物位置状态无效');
+  if(item.originalOwner!==undefined)fail(item.state==='treasury'&&!!item.originalOwner&&item.originalOwner===treasureOrigin(item.id,NATIONAL_SCENARIO_DESIGNS.find(x=>x.id===s.campaign.scenarioId)).owner,'宝物原主记录无效');
   if(item.state==='treasury')fail(item.holderId===null&&item.cityId===null&&typeof item.factionId==='string'&&item.factionId!=='neutral'&&s.cities.some(c=>c.owner===item.factionId),'宝物国库归属无效');
   else if(['absent','hidden'].includes(item.state))fail(item.holderId===null&&s.cities.some(c=>c.id===item.cityId)&&!Object.hasOwn(item,'delivery'),'宝物城市引用无效');
   else{const o=get(item.holderId);fail(!!o&&item.cityId===null,'宝物携带者无效');

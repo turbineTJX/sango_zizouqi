@@ -17,7 +17,7 @@ test('design validation rejects invalid references, unsupported effects and miss
   [d=>d.treasures.brightArmor.steps=30,'持续时间未接入'],
   [d=>d.treasures.skyHalberd.percent=16,'武器须持续提高'],
   [d=>d.treasures.skyHalberd={...d.treasures.redHare,category:'weapon',name:'测试武器'},'装备效果无效'],
-  [d=>d.treasures.artOfWar.bondId='bondBeauty','宝物只可为开放的在场羁绊增加1点'],
+  [d=>d.treasures.skyHalberd={...d.treasures.twinIronHalberds,name:'方天画戟',bondId:'bondBeauty'},'宝物只可为开放的在场羁绊增加1点'],
   [d=>d.treasureRules.discoveryChance=.2,'获取概率'],
   [d=>d.treasures.brightArmor.cap=4000,'护盾额度'],
   [d=>d.assignments.cao.traits.push('missing-trait'),'assignments.cao.traits'],

@@ -1,4 +1,4 @@
-import {FIELD_BONDS} from './data/design/field-bonds.mjs';
+import {FIELD_BONDS,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {MOVES} from './data/design/battle-branches.mjs';
 import {boostingTreasure,canBoostBond} from './treasure-battle.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
@@ -25,6 +25,7 @@ export function validFieldBonds(b,side,strategic=false){
   if(!keys(f,['tick','members','confiscated'])||!integer(f.tick,b.tick)||!unique(f.members)||f.members.length<2)return false;
   const holders=f.members.map(key=>entered.find(u=>u.id===key));
   if(holders.some(u=>!u||u.bondEntry.tick>f.tick||!pointsOf(u)[id]))return false;
+  if(CORE_BOND_OFFICERS[id]&&!holders.some(u=>pointsOf(u)[id]===2))return false;
   // A conquered side can lose its loadout after reaching the top tier.
   let bonus=holders.some(u=>boostingTreasure(u,id,pointsOf(u)[id]));
   if(f.confiscated!==undefined){

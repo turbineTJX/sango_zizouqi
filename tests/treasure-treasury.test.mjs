@@ -25,7 +25,7 @@ test('national treasury survives an ordinary city loss and transfers all owned o
  const original=s.campaign.treasures.items.filter(t=>treasureLocation(s,t).faction==='cao').map(t=>t.id);
  for(const c of cities)c.owner='yuan';noteTalentCityCapture(s,'cao','yuan','last-city');
  for(const id of original){const t=treasureRecord(s,id);assert.equal(t.state,'treasury');assert.equal(t.factionId,'yuan');assert.equal(t.holderId,null);}
- assert.deepEqual(equippedTreasureIds(u),[]);assert.equal(s.campaign.treasures.items.length,70);validateTreasures(s,fail);
+ assert.deepEqual(equippedTreasureIds(u),[]);assert.equal(s.campaign.treasures.items.length,160);validateTreasures(s,fail);
  const snapshot=JSON.stringify(s.campaign.treasures);noteTalentCityCapture(s,'cao','yuan','last-city');assert.equal(JSON.stringify(s.campaign.treasures),snapshot);
 });
 test('extinction removes treasure effects from a different live battle',()=>{
@@ -57,5 +57,5 @@ test('an actual captive keeps its fate when the sealed original transfers to the
  for(const c of s.cities.filter(c=>c.owner==='cao'))c.owner='yuan';noteTalentCityCapture(s,'cao','yuan','captive-extinction');assert.equal(treasureRecord(s,'brightArmor').state,'treasury');assert.equal(treasureRecord(s,'brightArmor').factionId,'yuan');assert.equal(s.campaign.domestic.people.find(p=>p.id===u.id).status,'CAPTIVE');assert.deepEqual(equippedTreasureIds(u),[]);validateTreasures(s,fail);
 });
 test('returning a granted treasure releases the officer slot and creates no city inventory',()=>{
- const s=newCampaign(7),u=s.cities.find(c=>c.id==='chenliu').units[0];put(s,'brightArmor','cao');assert.equal(grantTreasure(s,'brightArmor',u.id),null);assert.equal(storeTreasure(s,'brightArmor'),null);assert.deepEqual(equippedTreasureIds(u),[]);assert.deepEqual(treasureRecord(s,'brightArmor'),{id:'brightArmor',state:'treasury',holderId:null,cityId:null,factionId:'cao'});validateCampaign(JSON.parse(serializeCampaign(s)));
+ const s=newCampaign(7),u=s.cities.find(c=>c.id==='chenliu').units[0],prior=[...equippedTreasureIds(u)];put(s,'brightArmor','cao');assert.equal(grantTreasure(s,'brightArmor',u.id),null);assert.equal(storeTreasure(s,'brightArmor'),null);assert.deepEqual(equippedTreasureIds(u),prior);assert.deepEqual(treasureRecord(s,'brightArmor'),{id:'brightArmor',state:'treasury',holderId:null,cityId:null,factionId:'cao'});validateCampaign(JSON.parse(serializeCampaign(s)));
 });

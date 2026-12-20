@@ -29,27 +29,48 @@ function battle(names,{side=0,type,defense=false,enemyType='spear',opponents=neu
  assert.equal(lockDeployment(b),null);
  return {state,b,army:b.sides[side],foes:b.sides[1-side],ours:b.sides[side].units,theirs:b.sides[1-side].units};
 }
-const kits=[
- ['redFirmament','曹纯','孙策'],
- ['darkSteel','曹洪','凌统'],
- ['greatEdge','黄忠','吕布'],
- ['ganjiang','华雄','潘凤'],
- ['moye','曹昂','祖茂'],
- ['twinIronHalberds','典韦','许褚'],
- ['ironSerpent','程普','皇甫嵩'],
- ['threePointBlade','纪灵','太史慈','周仓'],
- ['liGuangBow','孙尚香','黄忠'],
- ['artOfWar','曹操','郭嘉'],
- ['sixTeachings','张辽','马超'],
- ['threeStrategies','甘宁','周泰'],
- ['weiliao','刘晔','高顺'],
- ['mozi','曹仁','郝昭'],
- ['wuzi','张飞','赵云'],
- ['simaArt','鲁肃','阚泽'],
- ['sunBin','张辽','荀攸'],
- ['twentyFour','诸葛亮','张昭'],
- ['southernMap','王平','邓艾'],
-];
+const kitsByBond={
+ bondWarlord:['孙权','曹操'],
+ bondFortress:['曹仁','郝昭'],
+ bondMight:['黄忠','吕布'],
+ bondVanguard:['曹纯','孙策'],
+ bondDefiant:['曹昂','祖茂'],
+ bondTiger:['典韦','许褚'],
+ bondVeteran:['程普','皇甫嵩'],
+ bondHalberd:['魏延','太史慈'],
+ bondArcher:['孙尚香','黄忠'],
+ bondStrategist:['曹操','郭嘉'],
+ bondRider:['张辽','马超'],
+ bondFleet:['甘宁','周泰'],
+ bondSiege:['刘晔','高顺'],
+ bondEngineer:['刘晔','黄月英'],
+ bondSpear:['张飞','赵云'],
+ bondDebate:['鲁肃','阚泽'],
+ bondAmbush:['张辽','荀攸'],
+ bondMinister:['诸葛亮','张昭'],
+ bondTerrain:['王平','邓艾'],
+ bondDuel:['纪灵','华雄'],
+ bondScheme:['郭嘉','庞统'],
+ bondPoison:['李儒','贾诩'],
+ bondMirror:['李典','辛宪英'],
+ bondMusic:['周瑜','蔡琰'],
+ bondRelief:['曹真','张郃'],
+ bondEscape:['曹洪','凌统'],
+};
+const kits=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond').map(([id,d])=>[id,...kitsByBond[d.bondId]]);
+for(const item of ['artOfWar','mozi','hanFeizi','warStates','qinScore']){
+ const key=TREASURE_DESIGNS[item].bondId,d=FIELD_BONDS[key];
+ test(d.name+'没有核心人物，三名普通持有人加宝物也只到 3 点效果',()=>{
+  const {b,army,state}=battle(d.groups[0],{gear:[item]});
+  assert.equal(rank(b,0,key),3);
+  const display=sideBondDetails(b,0)[key];
+  assert.equal(display.tier,2);assert.equal(display.points,4);
+  assert.equal(display.missing,OFFICER_DESIGNS[d.groups[1][0]].name);
+  assert.equal(army.field.full[key],undefined);
+  army.field.full[key]={tick:0,members:d.groups[0]};
+  assert.throws(()=>resume(state),/在场羁绊/);
+ });
+}
 for(const [i,[item,...names]] of kits.entries())test(TREASURE_DESIGNS[item].name+'计入持有者，恰好补到满档，退出或换装后不残留',()=>{
  const key=TREASURE_DESIGNS[item].bondId,top=FIELD_BONDS[key].actions.length+1,side=i%2;
  const {state,b,ours,army}=battle(names,{side,gear:[item]}),u=ours.find(v=>v.id===byName[names[0]]);

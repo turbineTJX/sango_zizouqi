@@ -1,4 +1,5 @@
-import {treasureDesign} from './data/design/treasures.mjs';
+import {treasureOrigin} from './data/design/treasure-origins.mjs';
+import {TREASURE_IDS,treasureDesign} from './data/design/treasures.mjs';
 export const TREASURE_SLOTS=Object.freeze({weapon:'武器',mount:'坐骑',other:'其它'});
 export const treasureSlot=id=>{const c=treasureDesign(id)?.category;return c==='weapon'?'weapon':c==='horse'?'mount':c?'other':null;};
 // A singular ID is accepted only as a shorthand for scenario/test input. New
@@ -18,3 +19,13 @@ export function setTreasureEquipment(u,id,context=u){
 }
 
 export function removeTreasureEquipment(u,id){u.treasureIds=equippedTreasureIds(u).filter(t=>t!==id);delete u.treasureId;if(u.treasureDesigns){delete u.treasureDesigns[id];if(!u.treasureIds.length)delete u.treasureDesigns;}}
+const preferred=['skyHalberd','greenDragon','serpentSpear','twinSwords','mengde','ancientBlade','medicineBook','peaceBook','blueSteel'];
+export const TREASURE_OPENING_ORDER=Object.freeze([...preferred,...TREASURE_IDS.filter(id=>!preferred.includes(id))]);
+export function openingTreasures(officerId,scenario){
+ const seen=new Set();
+ return TREASURE_OPENING_ORDER.filter(id=>{
+  if(treasureOrigin(id,scenario).owner!==officerId)return false;
+  const slot=treasureSlot(id);if(seen.has(slot))return false;
+  seen.add(slot);return true;
+ });
+}

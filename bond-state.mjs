@@ -1,5 +1,6 @@
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 import {officerTemplate} from './officer-catalog.mjs';
+import {fieldBondLimit,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {troopFamily} from './troop-training.mjs';
@@ -41,17 +42,19 @@ export function validBondGrowth(u){
 }
 export const bondOnField=u=>u.status==='active'&&u.hp>0&&!u.isDecoy;
 export function sideBondDetails(b,side){
- const sums={},holders={},bonuses={},seen=new Set();
+ const sums={},holders={},bonuses={},cores={},seen=new Set();
  for(const u of b?.sides?.[side]?.units||[])if(contributes(b,u)&&!seen.has(u.id)){
   seen.add(u.id);
   const levels=nativeBondLevels(u);
   for(const bonus of treasureBondBonuses(u,levels))bonuses[bonus.id]=bonus.points;
-  for(const [id,n] of Object.entries(levels)){sums[id]=(sums[id]||0)+n;holders[id]=(holders[id]||0)+1;}
+  for(const [id,n] of Object.entries(levels)){sums[id]=(sums[id]||0)+n;holders[id]=(holders[id]||0)+1;if(n===2)cores[id]=true;}
  }
  return Object.fromEntries(Object.entries(sums).map(([id,base])=>{
   const treasurePoints=bonuses[id]||0,points=base+treasurePoints;
-  const d=BOND_DESIGNS[id],tier=d.thresholds.filter((n,i)=>points>=n&&holders[id]>=(d.special==='field'?TREASURE_RULES.minimumHolders:d.grade==='advanced'?1:[1,3,6][i])).length;
-  return [id,{points,tier,holders:holders[id],treasurePoints}];
+  const d=BOND_DESIGNS[id],missing=points>=4&&!cores[id]&&CORE_BOND_OFFICERS[id];
+  const effective=missing?fieldBondLimit(id,false):points;
+  const tier=d.thresholds.filter((n,i)=>effective>=n&&holders[id]>=(d.special==='field'?TREASURE_RULES.minimumHolders:d.grade==='advanced'?1:[1,3,6][i])).length;
+  return [id,{points,tier,holders:holders[id],treasurePoints,...(missing?{missing}:{})}];
  }));
 }
 export const sideBonds=(b,side)=>Object.fromEntries(Object.entries(sideBondDetails(b,side)).map(([id,{points,tier}])=>[id,{points,tier}]));

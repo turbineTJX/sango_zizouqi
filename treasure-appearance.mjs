@@ -1,3 +1,4 @@
+import {ADDITIONAL_TREASURES} from './data/design/treasure-origins.mjs';
 // Cosmetic IDs and shapes only; never imported by the simulation.
 export const TREASURE_APPEARANCES=Object.freeze({
  redFirmament:{shape:'sword',metal:'#c8a769',trim:'#984334'},darkSteel:{shape:'sword',metal:'#6f9a9a',trim:'#293c41'},greatEdge:{shape:'sword',metal:'#d6cda5',trim:'#a57c35'},
@@ -37,4 +38,4 @@ export const TREASURE_APPEARANCES=Object.freeze({
  dragonScaleArmor:{"shape":"armor","metal":"#788f76","trim":"#b08e4b","armorStyle":"scale"},
  phoenixRobe:{"shape":"robe","metal":"#c7a058","trim":"#8b3e32"}
 });
-export const treasureAppearance=id=>TREASURE_APPEARANCES[id]||null;
+export const treasureAppearance=id=>TREASURE_APPEARANCES[id]||TREASURE_APPEARANCES[ADDITIONAL_TREASURES[id]?.art]||null;

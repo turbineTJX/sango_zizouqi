@@ -1,6 +1,10 @@
 import {MOVES,UPGRADES,BRANCHES,FORM_BRANCH} from '../data/design/battle-branches.mjs';
 import {metropolitanMembers,localBuildingLimit,buildingLimit} from '../metropolitan-areas.mjs';
 import {METROPOLITAN_RULES} from '../data/design/metropolitan-areas.mjs';
+import {newCampaign} from '../strategic-campaign.mjs';
+import {treasureClass,TREASURE_INITIAL_HOLDERS} from '../data/design/treasure-origins.mjs';
+import {fieldBondGrade} from '../data/design/field-bonds.mjs';
+import {TREASURE_SLOTS,treasureSlot} from '../treasure-equipment.mjs';
 import {bondRosterAudit} from './bond-roster-report.mjs';
 import {NATIONAL_SCENARIOS,NATIONAL_FACTIONS,nationalWorld,nationalRoster,nationalPersonnel} from '../national-scenarios.mjs';
 import {traitExpansionMarkdown} from './trait-expansion-report.mjs';
@@ -39,6 +43,22 @@ assertPendingDesignTables(PENDING_DESIGN_TABLES,d,root);
 assertRuleSources(PENDING_DESIGN_TABLES,RULE_SOURCES,root);
 const cell=v=>String(v??'—').replaceAll('|','\\|').replaceAll('\r','').replaceAll('\n','<br>');
 const table=(head,rows)=>'| '+head.map(cell).join(' | ')+' |\n| '+head.map(()=>'---').join(' | ')+' |\n'+rows.map(r=>'| '+r.map(cell).join(' | ')+' |').join('\n')+'\n';
+function treasureTables(){
+ const openings=NATIONAL_SCENARIOS.map(spec=>{
+  const s=newCampaign(7,spec.id,'cao');
+  return [spec.name,Object.fromEntries(s.campaign.treasures.items.map(t=>[t.id,t]))];
+ });
+ const ownerName=id=>d.officers[id]?.name;
+ const origin=id=>[...new Set(Object.values(TREASURE_INITIAL_HOLDERS[id]||{}).map(ownerName).filter(Boolean))].join('、')||'—';
+ const start=t=>t.state==='person'?ownerName(t.holderId):t.state==='treasury'?(NATIONAL_FACTIONS[t.factionId]?.name||t.factionId)+'势力国库（'+ownerName(t.originalOwner)+'）':t.state==='absent'?'不投放':'未发现';
+ const names={attribute:'常驻属性',entry:'首次入场',gear:'装备效果'};
+ const items=Object.entries(d.treasures);
+ return '每件全局唯一，武器、坐骑、其它各可装备一件。羁绊加点计入持有者个人强度，同方同项最多加1点。至少两名原生持有者同时在场才激活，S档满档仍需核心人物。等级按羁绊的内部设计分档列出。\n\n'+
+  table(['ID','名称','栏位','来源','设定原主','效果类型','效果'],items.map(([id,t])=>[id,t.name,TREASURE_SLOTS[treasureSlot(id)],treasureClass(id),origin(id),t.kind==='bond'?fieldBondGrade(t.bondId)+' · '+d.bonds[t.bondId].name:names[t.kind],t.description]))+
+  '\n## 七个剧本的开局归属\n\n按种子 7 的标准新局实际登记列出。武将栏位冲突时，余件由原主所在势力保管，括号内标示原主。未发现的宝物不预配给任何人。\n\n'+
+  table(['宝物',...openings.map(([name])=>name)],items.map(([id,t])=>[t.name,...openings.map(([,records])=>start(records[id]))]))+
+  '\n'+table(['规则','参数'],Object.entries(d.treasureRules));
+}
 const parameterRows=(values,prefix='')=>Object.entries(values).flatMap(([key,value])=>value&&typeof value==='object'?parameterRows(value,prefix+key+'.'):[[prefix+key,value]]);
 const note=(type,id)=>{const n=DESIGN_NOTES[type]?.[id];return n?Object.entries(n).map(([k,v])=>`${k}：${v}`).join('；'):'';};
 const names=(ids,pool)=>ids.map(id=>pool[id]?.name||id).join('、')||'—';
@@ -74,7 +94,7 @@ const pages={
  '人员战后去向与俘虏一览表.md':page('人员战后去向与俘虏','officer-fate-rules','已接入普通模式共同战后结算，玩家与AI共用。野战、攻城、攻下最后一座主城分别采用对应俘虏概率；成功撤走者不重判，外地人员不因势力灭亡被远程俘获。脱身人才独立返回所属城，城失守则返回君主所在城，全势力无主城且未被俘则下野；人才路线允许穿过敌城。\n\n'+table(['参数','值'],parameterRows(d.officerFates))+'\n胜方接收未撤离敌军本场遗留伤兵，逐队向下取整。野战接收受幸存部队余量限制，攻城接收直接进入胜方城市池。同数从原军扣除，仍须休养。战报按本场实际收回人数显示，胜方合计包括接收的敌方伤兵。城池金粮兵继续按实际库存与占领保留比例接收。\n'),
  '战略护路增援与运输一览表.md':'# 战略护路增援与运输一览表\n\n正式来源：data/design/strategic-support-rules.mjs，已接入战略 AI。只影响决策，不提供资源或战斗加成。\n\n'+table(['参数','值'],Object.entries(d.strategicSupport).map(([key,value])=>[key,typeof value==='object'?JSON.stringify(value):value]))+'\n支援仅按合法情报、实际人员和路程安排，复用共同出征、行军、补给及运输处理器。\n',
  '势力战略规划一览表.md':'# 势力战略规划一览表\n\n正式来源：data/design/strategic-planning-rules.mjs，已接入统一全国的最终目标、区域方向、双方共用静态战前评估、守军动员与及时援军估计、有限准备预测和攻城任务规划。\n\n'+table(['参数','值'],parameterRows(d.strategicPlanning))+'\n周边关系战略和任务只使用合法情报；统一收益计入攻城价值，不能绕过兵粮、守备及条约。静态战前评估预算攻击、战法、承伤、克制和后备，不生成战场、不逐回合预演；效果权重是有界近似。实际花费、沿路运输、军团、内政成败和战果由共同处理器结算。预计动员与援军只用于判断，不能变成实际兵力；战略优势门槛不等同于经过校准的胜率。\n',
- '宝物一览表.md':page('宝物','treasures','每个新世界全局唯一，武器、坐骑、其它各可装备一件；19件羁绊宝物各给对应持有者的个人贡献加1点，计入个人合计。同方同项最多加1点，至少两名持有者同时在场才激活。普通模式双方未出征即可立即授予，跨城不需运送；出征配装继续锁定。\n\n'+table(['ID','名称','种类','效果'],Object.entries(d.treasures).map(([id,t])=>[id,t.name,t.kind==='bond'?'羁绊':t.kind==='attribute'?'常驻属性':t.kind==='gear'?'装备效果':'首次入场',t.description]))+'\n'+table(['规则','参数'],Object.entries(d.treasureRules))+''),
+ '宝物一览表.md':page('宝物','treasures',treasureTables()),
  '历史战役与援军一览表.md':page('历史战役与援军','historical-battles',historicalOverview()),
  '外交规则与原子动作一览表.md':page('外交规则与原子动作','diplomacy-rules','玩家只定方向和负责人；后台组合完整方案，玩家最终批准后才签署与实际履约。AI共用资格、预算、出使、签署与交付，仅用君主评分替代其自身批准。\n\n## 方向\n\n'+table(['ID','方向','唯一主属性','基准办理','接洽费'],Object.entries(d.diplomacy.directions).map(([id,x])=>[id,x.name,statNames[x.stat],x.days,x.fee]))+'\n## 原子处理器\n\n'+table(['ID','实际动作'],Object.entries(d.diplomacy.actions))+'\n## 办理复杂度\n\n'+table(['类别','基础天数','接洽费'],Object.entries(d.diplomacy.work).map(([id,x])=>[id,x.days,x.fee]))+'\n## 共用参数\n\n'+table(['参数','值'],Object.entries(d.diplomacy.rules))+'\n## AI决策系数\n\n'+table(['参数','值'],Object.entries(d.diplomacy.ai))+'\n## 换城门槛\n\n'+table(['参数','值'],Object.entries(d.diplomacy.cityExchange))+'\n## 交情与交易倍率\n\n'+table(['最低交情','交易倍率'],d.diplomacy.relationTiers.map(x=>[x.minimum,x.multiplier]))+'\n## 外交动作解锁\n\n'+table(['ID','动作','最低交情'],Object.entries(d.diplomacy.relationActions).map(([id,x])=>[id,x.name,x.minimum]))+'\n所有系数仅影响选择与评估，不生成资源、武将或兵力。外交收支绑定双方君主驻城；已签契约保存原收支城。粮兵由真实武将运输，金按实际交付节点结算。\n'),
  '剧本与开局配置一览表.md':page('剧本与开局配置一览表','national-scenarios',table(['ID','剧本','年代','类别','势力数','开局人物','可选君主','归属与人事设计'],NATIONAL_SCENARIOS.map(s=>[s.id,s.name,s.year,s.kind==='fictional'?'架空':'历史改编',s.factions.length,nationalRoster(s.id,nationalWorld(s.id).cities).length,s.factions.map(f=>NATIONAL_FACTIONS[f].name).join('、'),JSON.stringify(s)]))+'\n正式设计源为 data/design/national-scenarios.mjs；来源分布保存于 data/design/reference-scenario.mjs。七剧本的驻地和兵额读取 data/design/han-openings.mjs。群雄集结保留37个有城势力。开局不自动调任；规模、资源和战斗沿用共用规则。\n'),

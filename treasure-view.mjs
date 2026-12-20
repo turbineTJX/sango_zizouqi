@@ -1,6 +1,8 @@
 import {TREASURE_SLOTS,equippedTreasureIds,treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
 import {assignmentField} from './assignment-picker.mjs';
 import {TREASURE_DESIGNS,TREASURE_RULES,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
+import {treasureClass} from './data/design/treasure-origins.mjs';
+import {CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {TREASURE_EFFECTS} from './treasure-catalog.mjs';
 import {statusDescription} from './status-display.mjs';
@@ -16,7 +18,7 @@ function treasureEffectRows(d){
  if(d.kind==='bond'){
   const name=BOND_DESIGNS[d.bondId].name;
   return [['羁绊',name+' +'+d.bonus],['条件','原有'+name+' 1 或 2 点'],['个人单项上限',TREASURE_RULES.bondCap+' 点'],
-   ['同方同项','宝物合计最多 +1'],['激活','至少两名持有者在场']];
+   ['同方同项','宝物合计最多 +1'],['激活','至少两名持有者在场'],...(CORE_BOND_OFFICERS[d.bondId]?[['满档须有',CORE_BOND_OFFICERS[d.bondId]]]:[])];
  }
  if(d.kind==='gear')return [['装备效果',TREASURE_EFFECTS[d.effect]],...({
   march:[['移速','增加25个百分点'],['移动上限','每次 1 格']],
@@ -34,6 +36,7 @@ function treasureEffectRows(d){
 }
 function treasureButton(id,context){
  const d=treasureDesign(id,context),rows=treasureEffectRows(d).map(([label,value])=>[label,'',value]);
+ if(treasureClass(id)!=='未发现')rows.unshift(['类别','',treasureClass(id)]);
  const details={title:d.name,treasureId:id,groups:[{name:'效果',rows}]};
  return '<button class="unit-trait-name treasure-name" data-action="text-details" data-details="'+esc(JSON.stringify(details))+'">'+treasureImageMarkup(id,context)+'<span>'+esc(d.name)+' ↗'+(d.kind==='bond'?'<small>'+BOND_DESIGNS[d.bondId].name+' +1</small>':'')+'</span></button>';
 }

@@ -387,6 +387,7 @@
         "assignment-picker.mjs",
         "treasure-view.mjs",
         "treasure-statuses.mjs",
+        "data/design/treasure-origins.mjs",
         "data/design/treasures.mjs"
       ],
       "chapters": [
@@ -677,6 +678,7 @@
         "treasure-statuses.mjs",
         "treasure-view.mjs",
         "treasure-art.mjs",
+        "data/design/treasure-origins.mjs",
         "data/design/treasures.mjs",
         "data/design/field-bonds.mjs",
         "scenario-setup.mjs",

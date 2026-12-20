@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {ADDITIONAL_TREASURES} from '../data/design/treasure-origins.mjs';
 import {TREASURE_DESIGNS,treasureDesign} from '../data/design/treasures.mjs';
 import {defaultTreasurePack,validateTreasurePack,changeTreasureEffect} from '../treasure-catalog.mjs';
 import {sideBondDetails,personalBondStrength} from '../bonds.mjs';
@@ -24,7 +25,7 @@ test('treasure editor rejects malformed catalogues and unsupported powers withou
  await editor.importFile({size:1,async text(){return '{bad';}});assert.equal(editor.draft.treasures.skyHalberd.name,'本机画戟');
 });
 test('treasure editor saves, switches effects, imports atomically and supports undo and reset',async()=>{
- let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';assert.throws(()=>changeTreasureEffect(e.draft.treasures.skyHalberd,'bond','bondMusic'));
+ let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';assert.throws(()=>changeTreasureEffect(e.draft.treasures.skyHalberd,'bond','bondMercy'));
  e.change('kind','bond');e.change('effect','bondSpear');assert.equal(validateTreasurePack(e.draft).treasures.skyHalberd.bondId,'bondSpear');
  e.change('kind','attribute');e.change('effect','attackSpeed');e.change('percent',9);assert.equal(e.draft.treasures.skyHalberd.bondId,undefined);await e.save();assert.deepEqual(stored,e.pack);assert.equal(e.saved,true);
  await e.action('reset',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);await e.action('undo',{},null);assert.equal(e.saved,true);await e.action('redo',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);
@@ -44,7 +45,7 @@ test('edited equipment uses the saved attribute throughout combat',()=>{
 test('two edited items on different officers contribute a single shared point and retain both personal bonuses on reload',()=>{
  const pack=custom(),d=defaultCustomBattle();
  pack.treasures.skyHalberd=changeTreasureEffect(pack.treasures.skyHalberd,'bond','bondStrategist');
- d.ownTeam=[{...d.ownTeam[0],id:'cao',treasureIds:['skyHalberd']},{...d.ownTeam[0],id:'jia',treasureIds:['artOfWar']}];
+ d.ownTeam=[{...d.ownTeam[0],id:'cao',treasureIds:['skyHalberd']},{...d.ownTeam[0],id:'jia',treasureIds:['tenWins']}];
  const s=generateBattle(d,{treasureDesigns:pack.treasures}),b=s.battle;
  lockDeployment(b);
  for(const u of b.sides[0].units)assert.equal(personalBondStrength(u).levels.bondStrategist,3);
@@ -82,7 +83,7 @@ test('normal-mode actual encounter carries the custom catalogue into live and sa
 test('treasure imports accept the current pack format and legal weapon effects',()=>{
  const pack=custom();pack.version=1;
  assert.throws(()=>validateTreasurePack(pack),/版本/);
- pack.version=2;
+ pack.version=4;
  pack.treasures.skyHalberd={...changeTreasureEffect(pack.treasures.redHare,'entry','resolve',2),name:'试制画戟',category:'weapon'};
  assert.throws(()=>validateTreasurePack(pack),/入场增益/);
 });
@@ -98,13 +99,31 @@ test('不同宝物的两窗修改可合并与撤销，同一件的冲突保留�
  await assert.rejects(b.save(),/其他窗口更改/);assert.equal(b.draft.treasures.redFirmament.name,'乙窗保留');assert.equal(stored.treasures.redFirmament.name,'甲窗再改');
 });
 
+function legacy(version){
+ const p=custom();p.version=version;
+ for(const id of Object.keys(ADDITIONAL_TREASURES))delete p.treasures[id];
+ return p;
+}
+test('v3 expands the exact old catalogue and preserves renamed items and edited powers',()=>{
+ const p=legacy(3);
+ p.treasures.artOfWar=changeTreasureEffect({...p.treasures.artOfWar,name:'家传兵书'},'bond','bondStrategist');
+ p.treasures.ironSerpent=changeTreasureEffect(p.treasures.ironSerpent,'attribute','attack',9);
+ const result=validateTreasurePack(p);
+ assert.equal(Object.keys(result.treasures).length,160);assert.equal(result.version,4);
+ assert.equal(result.treasures.ironSerpent.percent,9);assert.equal(result.treasures.artOfWar.name,'家传兵书');
+ assert.equal(result.treasures.artOfWar.bondId,'bondScheme');
+ assert.deepEqual(result.treasures.taiyi,TREASURE_DESIGNS.taiyi);
+ assert.equal(Object.keys(p.treasures).length,70);
+ delete p.treasures.redHare;
+ assert.throws(()=>validateTreasurePack(p),/70件/);
+});
 test('old bond items retain their name and migrate while unrelated edits and the original file survive',()=>{
- const p=custom();p.version=2;
+ const p=legacy(2);
  p.treasures.artOfWar={kind:'bond',category:'book',bonus:1,bondId:'bondScholar',name:'私藏兵法',description:'智略增加1点'};
  const loaded=validateTreasurePack(p);
  assert.deepEqual(loaded.treasures.skyHalberd,p.treasures.skyHalberd);
  assert.equal(loaded.treasures.artOfWar.name,'私藏兵法');
- assert.equal(loaded.treasures.artOfWar.bondId,'bondStrategist');
+ assert.equal(loaded.treasures.artOfWar.bondId,'bondScheme');
  assert.equal(loaded.treasures.artOfWar.description,TREASURE_DESIGNS.artOfWar.description);
  assert.equal(p.treasures.artOfWar.bondId,'bondScholar');
  p.treasures.artOfWar.bonus=2;
@@ -112,15 +131,15 @@ test('old bond items retain their name and migrate while unrelated edits and the
 });
 
 test('v2 restores the 166 defaults while preserving renamed items, custom effects and new edits',()=>{
- const p=custom();p.version=2;
+ const p=legacy(2);
  p.treasures.artOfWar=changeTreasureEffect({...p.treasures.artOfWar,name:'家传孙子'},'entry','resolve',4);
  p.treasures.redFirmament=changeTreasureEffect(p.treasures.redFirmament,'attribute','attack',8);
  p.treasures.ganjiang=changeTreasureEffect(p.treasures.ganjiang,'attribute','attackSpeed',9);
  const loaded=validateTreasurePack(p);
- assert.equal(loaded.version,3);
- assert.equal(loaded.treasures.artOfWar.bondId,'bondStrategist');
+ assert.equal(loaded.version,4);
+ assert.equal(loaded.treasures.artOfWar.bondId,'bondScheme');
  assert.equal(loaded.treasures.artOfWar.name,'家传孙子');
- assert.equal(loaded.treasures.redFirmament.bondId,'bondVanguard');
+ assert.equal(loaded.treasures.redFirmament.bondId,'bondWarlord');
  assert.equal(loaded.treasures.ganjiang.percent,9);
  loaded.treasures.redFirmament=p.treasures.redFirmament;
  assert.deepEqual(validateTreasurePack(loaded),loaded);

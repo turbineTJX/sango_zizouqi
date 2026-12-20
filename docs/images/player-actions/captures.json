@@ -140,8 +140,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:30.888Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:19.305Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "officer": {
     "title": "完整窗口查看个人资料，返回保留名册",
@@ -152,8 +152,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:34.650Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:22.811Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "city-directory": {
     "title": "筛选有空闲武将的城市",
@@ -639,37 +639,37 @@
     "title": "武器、坐骑、其它和势力国库",
     "file": "images/player-actions/treasures.webp",
     "group": "treasures",
-    "sample": "三分类装备与势力国库的隔离演示",
+    "sample": "开局曹操本人的孙子略解",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:41:15.962Z",
-    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
+    "capturedAt": "2026-12-20T04:26:44.250Z",
+    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
   },
   "treasure-grant": {
     "title": "授予后立即装备，同类宝物归还国库",
     "file": "images/player-actions/treasure-grant.webp",
     "group": "treasures",
-    "sample": "三分类装备与势力国库的隔离演示",
+    "sample": "开局曹操本人的孙子略解",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:41:19.323Z",
-    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
+    "capturedAt": "2026-12-20T04:26:47.166Z",
+    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
   },
   "treasure-equipped": {
     "title": "装备与收回势力国库入口",
     "file": "images/player-actions/treasure-equipped.webp",
     "group": "treasures",
-    "sample": "三分类装备与势力国库的隔离演示",
+    "sample": "开局曹操本人的孙子略解",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:41:19.774Z",
-    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
+    "capturedAt": "2026-12-20T04:26:47.600Z",
+    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1304,8 +1304,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:35.491Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:23.608Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "army-menu": {
     "title": "军团管理与行军方式入口",
@@ -1664,8 +1664,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:31.462Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:19.890Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-tactics": {
     "title": "战法独立分栏，查看当前兵种已学战法和进阶",
@@ -1676,8 +1676,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:33.327Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:21.579Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-stratagems": {
     "title": "军略独立分栏，查看各武将持有的军略",
@@ -1688,8 +1688,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:33.877Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:22.091Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-aptitudes": {
     "title": "四系兵种适性，按真实等级比较与排序",
@@ -1700,8 +1700,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:32.253Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:20.595Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-bonds": {
     "title": "羁绊独立分栏，显示固定点数并可查看效果",
@@ -1712,8 +1712,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:32.791Z",
-    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
+    "capturedAt": "2026-12-20T04:22:21.107Z",
+    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "battle-officer-aptitudes": {
     "title": "战场所属武将的四系适性",
@@ -1971,13 +1971,13 @@
     "title": "宝物接收武将表",
     "file": "images/player-actions/treasure-recipients.webp",
     "group": "treasures",
-    "sample": "三分类装备与势力国库的隔离演示",
+    "sample": "开局曹操本人的孙子略解",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:41:18.820Z",
-    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
+    "capturedAt": "2026-12-20T04:26:46.716Z",
+    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -2295,13 +2295,13 @@
     "title": "原物收回势力国库",
     "file": "images/player-actions/treasure-returned.webp",
     "group": "treasures",
-    "sample": "三分类装备与势力国库的隔离演示",
+    "sample": "开局曹操本人的孙子略解",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:41:20.186Z",
-    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
+    "capturedAt": "2026-12-20T04:26:48.019Z",
+    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
   },
   "treasure-slots": {
     "title": "武器坐骑其它三栏同时装备",
@@ -2312,8 +2312,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:41:23.717Z",
-    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
+    "capturedAt": "2026-12-20T04:26:50.992Z",
+    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
   },
   "scenario-editor-overview": {
     "title": "剧本编辑概要",
@@ -2384,8 +2384,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:18.305Z",
-    "sourceHash": "d58e9ae9fd3e20d5792052bc4a3fa3cae5e6ee2623597b77af9dcaa51b34993a"
+    "capturedAt": "2026-12-20T04:27:00.270Z",
+    "sourceHash": "025d610d7ad5848b3f0f6b948381ae4cea759a09dbf0fb45fefaed3de56798a6"
   },
   "treasure-editor-landscape": {
     "title": "宝物编辑器手机横屏",
@@ -2396,8 +2396,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-20T03:38:18.653Z",
-    "sourceHash": "d58e9ae9fd3e20d5792052bc4a3fa3cae5e6ee2623597b77af9dcaa51b34993a"
+    "capturedAt": "2026-12-20T04:27:00.679Z",
+    "sourceHash": "025d610d7ad5848b3f0f6b948381ae4cea759a09dbf0fb45fefaed3de56798a6"
   },
   "officer-editor": {
     "title": "武将查找、五项能力与人物资料",
@@ -3219,13 +3219,13 @@
     "title": "宝物效果",
     "file": "images/player-actions/treasure-effect.webp",
     "group": "treasures",
-    "sample": "三分类装备与势力国库的隔离演示",
+    "sample": "开局曹操本人的孙子略解",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:41:16.430Z",
-    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
+    "capturedAt": "2026-12-20T04:26:44.687Z",
+    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
   },
   "diplomacy-visitors": {
     "title": "旬初答复对方来使",
@@ -3344,8 +3344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:24.158Z",
-    "sourceHash": "96e7061f53a88620e5cd2ad663a100a74cc105c78c3d4ee1244ff564bd9f47cb"
+    "capturedAt": "2026-12-20T04:22:11.073Z",
+    "sourceHash": "b632fdba6c335c85d849a12caa5c2d8b1dd5ace95433c68f57f296b7d0792624"
   },
   "ability-overview-bonds": {
     "title": "点开虎卫，查看分担与共用盾的生效条件",
@@ -3356,8 +3356,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:38:24.900Z",
-    "sourceHash": "96e7061f53a88620e5cd2ad663a100a74cc105c78c3d4ee1244ff564bd9f47cb"
+    "capturedAt": "2026-12-20T04:22:11.928Z",
+    "sourceHash": "b632fdba6c335c85d849a12caa5c2d8b1dd5ace95433c68f57f296b7d0792624"
   },
   "opportunity-market": {
     "title": "查看鄢陵商路的来源、用处和剩余天数",

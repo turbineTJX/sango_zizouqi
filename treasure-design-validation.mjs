@@ -1,3 +1,5 @@
+import {ANCIENT_TREASURES,THREE_KINGDOMS_MASTERPIECES,ADDITIONAL_TREASURES} from './data/design/treasure-origins.mjs';
+import {fieldBondGrade} from './data/design/field-bonds.mjs';
 import {TREASURE_BOND_IDS,GEAR_EFFECTS,ENTRY_EFFECTS,TREASURE_RULES,TREASURE_IDS,EYE_ACTIONS,validWeaponBonus} from './data/design/treasures.mjs';
 import {TREASURE_INITIAL_HOLDERS} from './data/design/national-scenarios.mjs';
 import {STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
@@ -7,6 +9,10 @@ export function validateTreasureDesigns(tables,check){
  if(t)for(const [id,d] of Object.entries(t)){
   const path='treasures.'+id,fields=['name','kind','category','description',...(d.kind==='bond'?['bondId','bonus']:d.kind==='attribute'?['attribute','percent']:d.kind==='gear'?['effect']:['status','steps','fraction','cap'])];
   check(d&&Object.keys(d).every(k=>fields.includes(k))&&typeof d.name==='string'&&d.name.length>0&&typeof d.description==='string'&&d.description.length>0&&['book','weapon','horse','armor','medicine'].includes(d.category),path,'宝物字段或类别无效');
+  const ref=ADDITIONAL_TREASURES[id];
+  if(ref)check(t[ref.art]?.category===d.category&&!ADDITIONAL_TREASURES[ref.art],path,'新增宝物须引用同类图标');
+  if(ANCIENT_TREASURES.includes(id))check(!TREASURE_INITIAL_HOLDERS[id]&&d.kind==='bond'&&fieldBondGrade(d.bondId)!=='B',path,'古代珍宝须未发现并提供高档羁绊');
+  else if(d.kind==='bond'&&!THREE_KINGDOMS_MASTERPIECES.includes(id))check(fieldBondGrade(d.bondId)==='B',path,'一般三国宝物只提供基础档羁绊');
   if(d.kind==='bond')check(TREASURE_BOND_IDS.includes(d.bondId)&&bonds[d.bondId]?.special==='field'&&d.bonus===1,path,'宝物只可为开放的在场羁绊增加1点');
   else if(d.kind==='attribute')check(d.category==='weapon'&&validWeaponBonus(d.attribute,d.percent),path,'武器须持续提高一项有效属性1%至15%');
   else if(d.kind==='gear')check(d.category!=='weapon'&&Object.hasOwn(GEAR_EFFECTS,d.effect),path,'装备效果无效');

@@ -1,6 +1,8 @@
 import {equippedTreasureIds,treasureSlot,setTreasureEquipment,removeTreasureEquipment} from '../treasure-equipment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {ANCIENT_TREASURES,THREE_KINGDOMS_MASTERPIECES,treasureOrigin} from '../data/design/treasure-origins.mjs';
+import {fieldBondGrade} from '../data/design/field-bonds.mjs';
 import {TREASURE_DESIGNS,TREASURE_RULES} from '../data/design/treasures.mjs';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,transferOfficer,appointGovernor} from '../strategic-campaign.mjs';
 import {treasureRecord,treasureOfficerRows,treasureResident,manageTreasuresAI,grantTreasure,equipTreasure,storeTreasure,recordTreasureWork,finishTreasureTurn,settleBattleTreasures,treasureCaptureCandidates,validateTreasures,conquerTreasures} from '../treasures.mjs';
@@ -53,15 +55,46 @@ const fail=(ok,message)=>assert.ok(ok,message);
 function storage(s,id,cityId){const t=treasureRecord(s,id);for(const o of treasureOfficerRows(s))if(equippedTreasureIds(o.unit).includes(id))removeTreasureEquipment(o.unit,id);Object.assign(t,{state:'treasury',cityId:null,factionId:s.cities.find(c=>c.id===cityId).owner,holderId:null});return t;}
 function battle(id='skyHalberd',holder=null){const d=defaultCustomBattle();if(holder)d.ownTeam[0].id=holder;d.ownTeam[0].treasureId=id;const s=generateBattle(d);lockDeployment(s.battle);return s;}
 test('catalogue is bounded and seven new worlds have one physical record per treasure',()=>{
- assert.equal(Object.keys(TREASURE_DESIGNS).length,70);assert.equal(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').length,19);
- assert.equal(new Set(Object.values(TREASURE_DESIGNS).map(d=>d.name)).size,70);
- for(const [slot,n] of Object.entries({weapon:30,mount:10,other:30}))assert.equal(Object.keys(TREASURE_DESIGNS).filter(id=>treasureSlot(id)===slot).length,n);
- for(const spec of NATIONAL_SCENARIO_DESIGNS){const s=newCampaign(23,spec.id,'cao');assert.equal(s.campaign.treasures.items.length,70);assert.equal(new Set(s.campaign.treasures.items.map(t=>t.id)).size,70);restore(s);}
+ assert.equal(Object.keys(TREASURE_DESIGNS).length,160);assert.equal(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').length,57);
+ assert.equal(new Set(Object.values(TREASURE_DESIGNS).map(d=>d.name)).size,160);
+ for(const [slot,n] of Object.entries({weapon:79,mount:16,other:65}))assert.equal(Object.keys(TREASURE_DESIGNS).filter(id=>treasureSlot(id)===slot).length,n);
+ for(const spec of NATIONAL_SCENARIO_DESIGNS){const s=newCampaign(23,spec.id,'cao');assert.equal(s.campaign.treasures.items.length,160);assert.equal(new Set(s.campaign.treasures.items.map(t=>t.id)).size,160);restore(s);}
+});
+test('ancient prizes stay hidden, personal treasures start with their designated owners and the AI leaves surplus in storage',()=>{
+ assert.equal(ANCIENT_TREASURES.length,19);
+ for(const key of ['mozi','wuzi','artOfWar','liGuangBow','redFirmament'])assert.ok(ANCIENT_TREASURES.includes(key));
+ for(const [key,d] of Object.entries(TREASURE_DESIGNS)){
+  if(ANCIENT_TREASURES.includes(key)){
+   assert.equal(d.kind,'bond');assert.ok(['A','S'].includes(fieldBondGrade(d.bondId)));
+  }else if(d.kind==='bond'&&!THREE_KINGDOMS_MASTERPIECES.includes(key))assert.equal(fieldBondGrade(d.bondId),'B',d.name);
+ }
+ for(const spec of NATIONAL_SCENARIO_DESIGNS){
+  const s=newCampaign(19,spec.id,'cao'),items=s.campaign.treasures.items;
+  assert.ok(!s.campaign.treasures.events.some(e=>e.kind==='grant'));
+  for(const t of items){
+   const {owner,absent}=treasureOrigin(t.id,spec);
+   if(ANCIENT_TREASURES.includes(t.id)||!owner&&!absent){
+    assert.equal(t.state,'hidden',t.id);assert.ok(!t.holderId&&!t.factionId&&t.cityId);
+   }
+   if(t.state==='person')assert.equal(t.holderId,owner,t.id);
+   if(t.state==='treasury')assert.equal(t.originalOwner,owner,t.id);
+   if(absent)assert.equal(t.state,'absent',t.id);
+  }
+  if(spec.kind==='fictional'){
+   const bow=treasureRecord(s,'luBuBow');
+   assert.equal(bow.state,'treasury');assert.equal(bow.originalOwner,'person-661');
+   assert.equal(treasureRecord(s,'xuAxe').holderId,'person-291');
+   assert.equal(treasureRecord(s,'crimsonBlade').holderId,'person-186');
+   assert.equal(treasureRecord(s,'ironWhip').holderId,'person-164');
+   assert.equal(treasureRecord(s,'whiteCrane').holderId,'person-337');
+   manageTreasuresAI(s);assert.equal(bow.state,'treasury');assert.equal(bow.holderId,null);
+  }
+ }
 });
 test('weapons supply one lasting attribute or one personal bond point while equipped',()=>{
  const weapons=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.category==='weapon');
- assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,21);
- assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,9);
+ assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,53);
+ assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,26);
  for(const [id,d] of weapons){
   const b=battle(id).battle,u=b.sides[0].units[0];assert.equal(u.treasureEntries?.[id],undefined);
   const bare={...u,treasureIds:[]};
@@ -84,14 +117,14 @@ test('every catalogue item uses the shared grant path and replaces only its own 
   if(old)assert.equal(treasureRecord(s,old).state,'treasury');restore(s);
  }
 });
-test('19 distinct bonds accept a point only for a native 1 or 2 and protect all eight unique roles',()=>{
+test('26 bonds accept a point only for a native 1 or 2, while unrelated bonds remain unavailable',()=>{
  const keys=new Set();
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,v])=>v.kind==='bond')){
   keys.add(d.bondId);
   for(const n of [0,1,2,3])assert.deepEqual(treasureBondBonuses({treasureIds:[id]},{[d.bondId]:n}),n===1||n===2?[{id:d.bondId,points:1}]:[],d.name);
  }
- assert.equal(keys.size,19);
- for(const key of ['Charm','Music','Heroine','Mercy','Engineer','Scheme','Poison','Mirror','Relief','Warlord','Wind'])assert.ok(!keys.has('bond'+key));
+ assert.equal(keys.size,26);
+ for(const key of ['Charm','Heroine','Mercy','Wind'])assert.ok(!keys.has('bond'+key));
 });
 test('defensive treasures use a single reduction and independently expiring sources',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['whiteFeatherFan','liangzhou','dragonScaleArmor'];const s=generateBattle(d),b=s.battle,u=b.sides[0].units[0];lockDeployment(b);
@@ -182,7 +215,7 @@ test('AI allocates a city treasure to an eligible officer in another city withou
 });
 
 test('a 3-point officer still needs a second holder even with a book',()=>{
- const u={...makeOfficer('cao'),status:'active',side:0,hp:3000,treasureId:'artOfWar'};
+ const u={...makeOfficer('cao'),status:'active',side:0,hp:3000,treasureId:'sunZiNotes'};
  assert.deepEqual(treasureBondBonus(u,nativeBondLevels(u)),{id:'bondStrategist',points:1});
  assert.equal(bondLevels(u).bondStrategist,3);
  assert.equal(personalBondStrength(u).points,8);
@@ -221,7 +254,7 @@ test('plunder requires real damage to the selected original holder and never cre
  const world=newCampaign(7),d=defaultCustomBattle();d.ownTeam[0].id='person-204';d.enemyTeam[0].treasureId='skyHalberd';const s=generateBattle(d);lockDeployment(s.battle);const b=s.battle,actor=b.sides[0].units[0],target=b.sides[1].units[0];
  // The battle units still follow the real entry processor; strategic rows represent its actors.
  world.campaign.idle.push({unit:makeOfficer(actor.id,3000),faction:'cao',location:'xuchang',destination:null,remainingDays:0});const enemy=treasureOfficerRows(world).find(o=>o.unit.id===target.id);assert.ok(enemy);const t=treasureRecord(world,'skyHalberd');Object.assign(t,{state:'person',holderId:target.id,cityId:null});target.hp=0;target.status='defeated';b.result={winner:0,reason:'测试真实战后入口'};
- recordTreasureDamage(b,actor,{...target,type:'gate'},1000);assert.equal(actor.treasureDamage,undefined);recordTreasureDamage(b,actor,target,target.initial*.1);const candidates=treasureCaptureCandidates(world,b),r={id:'loot-fixture',cityId:'guandu',battle:b};settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.find(e=>e.kind==='capture').probability,.05);const count=world.campaign.treasures.events.length;settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.length,count);assert.equal(world.campaign.treasures.items.length,70);
+ recordTreasureDamage(b,actor,{...target,type:'gate'},1000);assert.equal(actor.treasureDamage,undefined);recordTreasureDamage(b,actor,target,target.initial*.1);const candidates=treasureCaptureCandidates(world,b),r={id:'loot-fixture',cityId:'guandu',battle:b};settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.find(e=>e.kind==='capture').probability,.05);const count=world.campaign.treasures.events.length;settleBattleTreasures(world,r,candidates);assert.equal(world.campaign.treasures.events.length,count);assert.equal(world.campaign.treasures.items.length,160);
 });
 test('captivity seals the single equipped treasure, release equips it again, and death hides that same original',()=>{
  for(const fate of ['CAPTIVE','DEAD']){
@@ -236,7 +269,7 @@ test('ordinary transport interception still loses the travelling officer origina
  const s=newCampaign(7),courier=s.campaign.idle.find(o=>o.location==='xuchang'&&o.unit.id!=='cao');storage(s,'brightArmor','xuchang');assert.equal(grantTreasure(s,'brightArmor',courier.unit.id),null);assert.equal(transferOfficer(s,courier.unit.id,'chenliu',{cargo:{gold:0,grain:100,manpower:0}}),null);
  assert.equal(appointGovernor(s,'guandu',null,{faction:'yuan',scheduled:true}),null);
  const to=courier.journey.route[0],a=fieldFromCity(s,'guandu');a.location='xuchang';a.travel={from:'xuchang',to,road:'main',progress:0};a.route=[to];a.target=to;
- const battles=s.campaign.battles.length;advancePersonnel(s,courier);assert.equal(treasureRecord(s,'brightArmor').state,'hidden');assert.equal(treasureRecord(s,'brightArmor').cityId,'xuchang');assert.equal(s.campaign.battles.length,battles);assert.equal(s.campaign.treasures.items.length,70);restore(s);
+ const battles=s.campaign.battles.length;advancePersonnel(s,courier);assert.equal(treasureRecord(s,'brightArmor').state,'hidden');assert.equal(treasureRecord(s,'brightArmor').cityId,'xuchang');assert.equal(s.campaign.battles.length,battles);assert.equal(s.campaign.treasures.items.length,160);restore(s);
 });
 
 test('ordinary discovery records its actual primary actor and ignores failed work',()=>{

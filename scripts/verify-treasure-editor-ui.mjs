@@ -3,7 +3,7 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {validateTreasurePack} from '../treasure-catalog.mjs';
-const port=4387,out='outputs/treasure-editor',origin=`http://127.0.0.1:${port}`;
+const port=4387,out=process.env.TREASURE_EDITOR_UI_OUT||'outputs/treasure-editor',origin=`http://127.0.0.1:${port}`;
 await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},windowsHide:true,stdio:'pipe'});
 let browser,page;const errors=[];
@@ -15,14 +15,18 @@ try{
  const action=a=>page.locator(`[data-treasure-editor-action="${a}"]`),field=f=>page.locator(`[data-treasure-editor-field="${f}"]`),status=()=>page.locator('[data-treasure-editor-status]');
  const open=async()=>{await page.locator('[data-action="treasure-editor"]').first().click();await page.locator('.treasure-editor').waitFor();await page.evaluate(()=>document.fonts.ready);};
  const saved=()=>page.evaluate(async()=>{const s=await(await import('/treasure-editor.mjs')).openTreasureLibrary();try{return await s.read();}finally{s.close();}});
- await page.goto(origin);await open();assert.equal(await action('select').count(),70);
- await field('category').selectOption('mount');assert.equal(await action('select').count(),10);
- await field('category').selectOption('other');assert.equal(await action('select').count(),30);
- await field('category').selectOption('all');await field('query').fill('方天');assert.equal(await action('select').count(),1);assert.equal(await field('query').evaluate(el=>el===document.activeElement),true);
+ await page.goto(origin);await open();assert.equal(await action('select').count(),160);
+ await field('category').selectOption('mount');assert.equal(await action('select').count(),16);
+ await field('category').selectOption('other');assert.equal(await action('select').count(),65);
+ await field('category').selectOption('all');
+ await field('query').fill('古代珍宝');assert.equal(await action('select').count(),19);
+ await field('query').fill('黄盖');assert.match(await page.locator('[data-treasure-editor-list]').innerText(),/黄盖铁鞭/);
+ await field('query').fill('巧匠');assert.match(await page.locator('[data-treasure-editor-list]').innerText(),/墨子/);
+ await field('query').fill('方天');assert.equal(await action('select').count(),1);assert.equal(await field('query').evaluate(el=>el===document.activeElement),true);
  await action('select').click();await field('name').fill('');assert.equal(await field('name').inputValue(),'');await action('save').click();await page.locator('.treasure-editor-error').waitFor();assert.equal((await saved()).treasures.skyHalberd.name,'方天画戟');
  await field('name').fill('试制画戟');assert.equal(await field('name').evaluate(el=>el===document.activeElement),true);
  await field('kind').selectOption('bond');await field('effect').selectOption('bondTiger');
- assert.equal(await field('effect').locator('option').count(),19);
+ assert.equal(await field('effect').locator('option').count(),26);
  assert.match(await page.locator('.treasure-editor-effect').textContent(),/虎卫/);
  assert.equal(await field('steps').count(),0);await field('kind').selectOption('attribute');await field('effect').selectOption('discipline');await field('percent').fill('9');await field('percent').press('Tab');
  await action('save').click();await status().filter({hasText:'已保存'}).waitFor();assert.equal((await saved()).treasures.skyHalberd.attribute,'discipline');
@@ -41,6 +45,6 @@ try{
  const game=await page.evaluate(async()=>{const {readSavedGame}=await import('/save-storage.mjs');return JSON.parse(await readSavedGame('sango-historical-battle-v1'));});assert.equal(game.treasureDesigns.skyHalberd.name,'试制画戟');assert.equal(game.battle.sides[0].units[0].treasureDesigns.skyHalberd.percent,9);
  // A damaged stored pack stays intact and cannot be silently overwritten.
  const corrupt=await page.evaluate(async()=>{const {openTreasureLibrary,createTreasureEditor}=await import('/treasure-editor.mjs');const db=await new Promise((ok,no)=>{const r=indexedDB.open('sango-treasures',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});const raw={format:'damaged',work:'preserve'};await new Promise((ok,no)=>{const tx=db.transaction('config','readwrite');tx.objectStore('config').put(raw,'catalog');tx.oncomplete=ok;tx.onabort=()=>no(tx.error);});const editor=await createTreasureEditor();let refused=false;try{await editor.save();}catch{refused=true;}const retained=await new Promise((ok,no)=>{const tx=db.transaction('config'),r=tx.objectStore('config').get('catalog');tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error);});db.close();return{refused,retained};});assert.equal(corrupt.refused,true);assert.deepEqual(corrupt.retained,{format:'damaged',work:'preserve'});
- assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,checks:['70 items','search and category','input focus','validation','save and reload','undo and redo','JSON round trip','invalid import atomicity','desktop and landscape','new game snapshot','corrupt storage preserved'],errors},null,2));console.log('PASS treasure editor UI, persistence, import/export, responsive layout and actual game launch');
+ assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,checks:['160 items','search and category','input focus','validation','save and reload','undo and redo','JSON round trip','invalid import atomicity','desktop and landscape','new game snapshot','corrupt storage preserved'],errors},null,2));console.log('PASS treasure editor UI, persistence, import/export, responsive layout and actual game launch');
 }catch(e){await page?.screenshot({path:out+'/failure.png',fullPage:true}).catch(()=>{});throw e;}
 finally{await browser?.close();server.kill();}

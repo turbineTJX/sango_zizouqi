@@ -73,7 +73,7 @@ async function verifySelfGrant(){
 try{
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
  const {s,id}=fixture();await addSaveFixture(context, (raw, seedSave)=>{if(!localStorage.getItem('treasure-ui-fixture')){seedSave('sango-sovereign-v2',raw);localStorage.setItem('treasure-ui-fixture','1');}},serializeCampaign(s));await page.goto(base+'/#strategy');await page.locator('.sovereign-hud').waitFor();await action('treasure-open').first().click();await page.locator('.treasure-panel').waitFor();
- await page.locator('[data-action="treasure-select"][data-id="artOfWar"]').click();
+ await page.locator('[data-action="treasure-select"][data-id="sunZiNotes"]').click();
  await page.locator('#treasure-recipient').click();
  const cao=page.locator('tr').filter({has:page.locator('[data-assignment-choice="cao"]')});
  assert.match(await cao.innerText(),/谋主 2 → 3/);

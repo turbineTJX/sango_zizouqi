@@ -121,3 +121,12 @@ export const FIELD_BONDS={
   plan:"第一道门可以让给攻城器械，留预备队守第二道门",counter:"先清守军，拆掉内门前别提前消耗完攻门战法",
   groups:[["person-251","person-25","person-596","person-32","person-156","person-397","person-107","person-659","person-58","person-266","person-375","person-35","person-349","person-530","person-398","person-444"],["person-342","person-69","person-68","person-226"],[]]},
 };
+
+// These eight bonds always require the original two-point officer for the last tier.
+export const CORE_BOND_OFFICERS=Object.freeze({
+ bondMusic:'蔡琰',bondMercy:'吴国太',bondEngineer:'黄月英',bondMirror:'辛宪英',
+ bondCharm:'貂蝉',bondScheme:'庞统',bondPoison:'贾诩',bondHeroine:'吕玲绮',
+});
+const accessible=new Set(['bondTiger','bondEscape','bondStrategist','bondDebate','bondDuel','bondMinister','bondRelief','bondVeteran','bondAmbush']);
+export const fieldBondGrade=id=>CORE_BOND_OFFICERS[id]?'S':accessible.has(id)?'B':'A';
+export const fieldBondLimit=(id,hasCore)=>!hasCore&&CORE_BOND_OFFICERS[id]?3:FIELD_BONDS[id].actions.length+1;
