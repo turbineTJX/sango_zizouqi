@@ -61,6 +61,7 @@
         "data/design/bonds.mjs",
         "data/design/han-regional.mjs",
         "data/design/national-scenarios.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -271,6 +272,7 @@
         "data/design/han-regional.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -531,6 +533,7 @@
         "data/design/national-scenarios.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -819,6 +822,7 @@
         "data/design/national-scenarios.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -1101,6 +1105,7 @@
         "data/design/national-scenarios.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -1379,6 +1384,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -1601,6 +1607,7 @@
         "data/design/han-regional.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -1835,8 +1842,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -1941,6 +1948,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -2163,6 +2171,7 @@
         "data/design/han-regional.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -2387,6 +2396,7 @@
         "data/design/han-regional.mjs",
         "data/design/national-scenarios.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -2638,6 +2648,7 @@
         "data/design/national-scenarios.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -2884,6 +2895,7 @@
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -3120,6 +3132,7 @@
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -3742,8 +3755,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -3862,8 +3875,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -3940,6 +3953,7 @@
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -4215,6 +4229,7 @@
         "data/design/historical-road-plan.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/road-network.mjs",
@@ -4477,6 +4492,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -4499,6 +4515,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4637,6 +4654,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -4659,6 +4677,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4793,6 +4812,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -4815,6 +4835,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -4950,6 +4971,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -4972,6 +4994,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5107,6 +5130,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -5129,6 +5153,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5265,6 +5290,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -5287,6 +5313,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5421,6 +5448,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -5443,6 +5471,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5581,6 +5610,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -5603,6 +5633,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5741,6 +5772,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -5763,6 +5795,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -5897,6 +5930,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -5919,6 +5953,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6053,6 +6088,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -6075,6 +6111,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6209,6 +6246,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -6231,6 +6269,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6357,13 +6396,15 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
         "page-guides.mjs",
         "strategic-ai.mjs",
         "treasure-appearance.mjs",
-        "treasure-design-validation.mjs"
+        "treasure-design-validation.mjs",
+        "troop-capacity.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6471,6 +6512,7 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -6491,6 +6533,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -6651,6 +6694,7 @@
         "data/design/assignments.mjs",
         "data/design/battle-branches.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -6857,6 +6901,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -7074,6 +7119,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -7291,6 +7337,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -7469,6 +7516,7 @@
         "campaign-armies.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -7489,6 +7537,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7602,6 +7651,7 @@
         "campaign-armies.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -7622,6 +7672,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -7799,6 +7850,7 @@
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/road-network.mjs",
@@ -8040,6 +8092,7 @@
         "city-logistics.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -8060,6 +8113,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -8511,6 +8565,7 @@
         "campaign-armies.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -8531,6 +8586,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -12026,6 +12082,7 @@
         "campaign-armies.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -12046,6 +12103,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -13523,6 +13581,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -13740,6 +13799,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -13957,6 +14017,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -14507,6 +14568,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -14737,6 +14799,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -14959,6 +15022,7 @@
         "data/design/assignments.mjs",
         "data/design/battle-branches.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -15212,6 +15276,7 @@
         "data/design/historical-road-plan.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/road-network.mjs",
@@ -15494,6 +15559,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -15724,6 +15790,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -15954,6 +16021,7 @@
         "data/design/battle-events.mjs",
         "data/design/battle-statuses.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -17003,8 +17071,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -17095,8 +17163,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -17187,8 +17255,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -17279,8 +17347,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -17447,6 +17515,7 @@
         "data/design/domestic-incidents.mjs",
         "data/design/formation-deployment.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -18196,6 +18265,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -18217,6 +18288,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -18308,6 +18380,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -18328,6 +18402,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -18415,6 +18490,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -18435,6 +18512,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -18522,6 +18600,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -18542,6 +18622,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -18629,6 +18710,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -18649,6 +18732,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -18736,6 +18820,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -18756,6 +18842,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -19124,6 +19211,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -19144,6 +19233,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -19230,6 +19320,8 @@
         "bonds.mjs",
         "combat-rules.mjs",
         "data/design/bonds.mjs",
+        "data/design/formation-deployment.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -19250,6 +19342,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -19341,6 +19434,7 @@
         "data/design/bond-assignments.mjs",
         "data/design/bonds.mjs",
         "data/design/field-bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -19366,6 +19460,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -19514,6 +19609,7 @@
         "data/design/bond-assignments.mjs",
         "data/design/bonds.mjs",
         "data/design/field-bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -20064,6 +20160,7 @@
         "data/design/bond-assignments.mjs",
         "data/design/bonds.mjs",
         "data/design/field-bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -20258,6 +20355,7 @@
         "data/design/bond-assignments.mjs",
         "data/design/bonds.mjs",
         "data/design/field-bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -20283,6 +20381,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -20746,6 +20845,7 @@
         "data/design/bond-assignments.mjs",
         "data/design/bonds.mjs",
         "data/design/field-bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/s11-abilities.mjs",
         "design-catalog.mjs",
@@ -20772,6 +20872,7 @@
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
+        "troop-capacity.mjs",
         "unit-stats.mjs"
       ],
       "groups": [
@@ -21300,6 +21401,7 @@
         "data/design/domestic-incidents.mjs",
         "data/design/field-bonds.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -21606,6 +21708,7 @@
         "data/design/domestic-incidents.mjs",
         "data/design/field-bonds.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -21854,6 +21957,7 @@
         "data/design/assignments.mjs",
         "data/design/battle-branches.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -22080,6 +22184,7 @@
         "data/design/assignments.mjs",
         "data/design/battle-branches.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -22303,6 +22408,7 @@
         "data/design/assignments.mjs",
         "data/design/battle-branches.mjs",
         "data/design/bonds.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/rule-sources.mjs",
         "data/design/s11-abilities.mjs",
@@ -22919,6 +23025,7 @@
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/road-network.mjs",
@@ -23261,6 +23368,7 @@
         "data/design/historical-road-plan.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/road-network.mjs",
@@ -23584,6 +23692,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -23821,6 +23930,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -24058,6 +24168,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -24294,6 +24405,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -24530,6 +24642,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -24765,6 +24878,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -25006,6 +25120,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",
@@ -25259,6 +25374,7 @@
         "data/design/historical-cooperation.mjs",
         "data/design/notes.mjs",
         "data/design/progression-learning.mjs",
+        "data/design/progression.mjs",
         "data/design/random-officers.mjs",
         "data/design/road-distances.mjs",
         "data/design/roads.mjs",

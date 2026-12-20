@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {recruitCampaign} from '../strategic-campaign.mjs';
+import {troopCapacity} from '../troop-capacity.mjs';
 import {militaryFlowMarkup,newMilitaryFlow,previewMilitaryFlow} from '../military-flow.mjs';
 const scene=()=>{const s=newCampaign(33,'guandu-200'),a=fieldFromCity(s,'xuchang');return {s,a};};
 test('military adjustments are isolated drafts and validate before committing',()=>{
@@ -66,7 +67,7 @@ test('city reserves, gold, equipment and wounded constrain the numbers shown dur
  const penniless=militaryFlowMarkup(s,p);
  assert.match(penniless.body,/本城没有可用于整补的金/);assert.match(penniless.footer,/data-action="military-next"[^>]*disabled/);
  c.gold=beforeGold;c.manpower=103;c.domestic.reserved=3;
- const u=a.units.find(u=>u.id==='cao');u.troops=8100;u.wounded=97;
+ const u=a.units.find(u=>u.id==='cao');u.troops=troopCapacity(u)-100;u.wounded=97;
  preview=previewMilitaryFlow(s,p);
  assert.deepEqual(preview.reinforcements,{cao:0,dun:100});
  p.selected=['cao'];preview=previewMilitaryFlow(s,p);assert.deepEqual(preview.reinforcements,{cao:3});

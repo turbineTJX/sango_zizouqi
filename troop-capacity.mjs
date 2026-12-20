@@ -1,3 +1,5 @@
+import {TROOP_CAPACITY_RULES as capacity} from './data/design/progression.mjs';
+
 export const MAX_ARMY_UNITS = 10;
 export const formedUnitCount = units => units.filter(u => u.troops > 0).length;
 
@@ -23,7 +25,7 @@ export function armyReinforcementSlots(armies) {
 export function troopCapacity(unit) {
   const command=Math.max(0,Math.min(100,unit.leadership||0));
   const level=Math.max(1,Math.min(10,unit.level||1));
-  return Math.floor((3000+command*50+(level-1)*200)/100)*100;
+  return Math.floor((capacity.base+command*capacity.perLeadership+(level-1)*capacity.perLevel)/100)*100;
 }
 
 export const armyTroops = army => army.units.reduce((n, u) => n + u.troops, 0);

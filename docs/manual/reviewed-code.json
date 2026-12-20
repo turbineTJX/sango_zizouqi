@@ -9272,7 +9272,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666": {
+    "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9495,7 +9495,7 @@
       "data/design/events.mjs": "674f1b5ea5b66548553b932fbd6ac7834c0c66a6a4494f7a91a6acb1582d1208",
       "data/design/factions.mjs": "f6f92e61eacc50d64df70261bfd582ce52456da2ae900085584e8e683c65caf8",
       "data/design/field-bonds.mjs": "b6d282b08ffe7f20f06fb032006cd19a3d77e17c99e341067b7411a48f1afcf2",
-      "data/design/formation-deployment.mjs": "cabc4418114afc80bbaa5a67dd719cd3c353e16e8047052cece529f9dc8a67b7",
+      "data/design/formation-deployment.mjs": "5f48a4179cbbf6e9d3819b5c117651d4a4d0ae50939a5fe0def1b12d2a965d18",
       "data/design/han-openings.mjs": "8058eb4748bdd85910698d1275ac3cf9af4c694fd11ce144c4dfaa1fc4a5f432",
       "data/design/han-regional.mjs": "c71b2e6d90c03b04f9ecd9dfcb52be650f7eea8875f81be985197cc1aa0aa43c",
       "data/design/historical-battles.mjs": "a10a4d0741a461cb0b20a11404520cbffd97ecb3e7dfffb3b0f37d326fa22270",
@@ -9510,7 +9510,7 @@
       "data/design/officers.mjs": "b6d89a25b2811aeb0c3180b00b9cb8b26de9c7620a5d6fbdae1e4235d23b4231",
       "data/design/pending-tables.mjs": "34d77aea965045becc2b5dd21e9d12a3e5b4a239f82863ce8ed10bb51268d5d7",
       "data/design/progression-learning.mjs": "69cfc96df3b6bff552c05b22aca65ec1be6157cd3ee9c71e3a392c6e1aa03fc3",
-      "data/design/progression.mjs": "b6b09102292cb44803383ec1f20c018de3524c96847c2ca097fff8ed6b6098a6",
+      "data/design/progression.mjs": "f433d7413aa008cc0c1b178777434c3f1d07a6b906d949caa7512ca01f230b77",
       "data/design/random-officers.mjs": "76ce1f9eb10a607028b4392841f3e9a1c760aa04c5ee1270c79da2c3acd48283",
       "data/design/reference-scenario.mjs": "4079ccde530b1224433ab1ca880b83170fb62d8aa05927b0638f1a24039948c2",
       "data/design/relations-cooperation.mjs": "a3b2769d07d312df0ddc49ba9396c1c15d52704d32beaa968defb8cf68bb38a6",
@@ -9824,7 +9824,7 @@
       "treasures.mjs": "765f01ce84777a1d268d759ae32806a0586cdebe94b32d8d2b74ae90eacdeadf",
       "troop-allocation.mjs": "5c5fe70e7281c9cec9584c2e25a0c2c2c9c6ae9d833af06f7611feb025dee6c0",
       "troop-animation.mjs": "5fd935b008dc95c633bb9beb3fdd02c75606ba7640aaadc2bd3c3cec864a12c5",
-      "troop-capacity.mjs": "ffc2056d66941972857e3d26c8f746ca29d5bf49f50dcdad5e4a390fc9377b3a",
+      "troop-capacity.mjs": "edfa19625ed2efe30ebc51cf4b82e521d83d13fe2bfe00d97b7f94be5a3f2479",
       "troop-choice.mjs": "9036b7e6bd43221e88d4667960d6c50b4208a047f6094c4b719d1f5e5c3c1dd5",
       "troop-equipment.mjs": "535808b57a61603ea213a4b40599afd8206934e97cdb23a907c26faccffa0627",
       "troop-training.mjs": "224265b9408db2286f7b8dc27205e01bb53b1d385b0db74313b8455a9a852a42",
@@ -9954,19 +9954,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
+      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c56ac69a1fe691f706f77c77ab2026715c3b4a5d5412b15afec4b12ba36d39db",
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
+      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "4962dfa57c0efb5179e2bfdf757f8a187667e446136e242d335e9f9238da04be",
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -10394,35 +10394,35 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
+      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "295e5be40aec9e99e3a9a6100080b4c6ba54d473b95f661d787eb1df2dc71699",
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
+      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "11b9aced5cbe731860b4c7aafbcc621eb30e179b6f04310a7eae6417e5496351",
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
+      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "47232da26b15ed864c5312c1f8b8a8a490e8c68e7f17faf6392d4c5722fe6a72",
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
+      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "49edaa4e197dbeb39d2dc6a239ce6c700fb64e11392ffa8bf920553d87b14583",
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged"
     },
     "action-63": {
@@ -10722,11 +10722,11 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "2530cd6844dd12a62f6b21b0f6015a0f3b6979dcb9497a6b1cd989ea2a941666",
+      "revision": "248a7023936ab698303dd4904ebe3d8c6d84c185ec014e7c327f56caa0682401",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "60507d72b3ee39aeeef3ddb0a5b9063db58d4ad5a6da96a4137c8fcff1d70f55",
-      "reviewedAt": "2026-12-20T05:34:18.244Z",
-      "note": "规则171仅调整默认羁绊分配、旧配置迁移及血路接防读档。已核对人物与典籍、国库授予和收回、三类装备、锁定与编辑器。示例孙子略解仍为谋主加1，吴子仍为先锋加2，页面步骤及示例截图不变。",
+      "reviewedAt": "2026-12-20T05:39:51.641Z",
+      "note": "逐项核对人才名册、部队详情与敌情查询、宝物授予及回收、装备栏、效果与锁定和宝物编辑器。按规则171复核，每级新增带兵额度由200改为800，未改上述入口、固定战役实有兵力、视野和宝物效果。",
       "screenshots": "unchanged"
     },
     "action-108": {

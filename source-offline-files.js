@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "7285cae5ca1c6a305ece68c3e4e1b6b46b2e0268a12d1db8d8a30dad813e9666",
+  "revision": "7e52ca33541d8fc23b2b6e25080a8b5a65108442ce9f53d1968f1d6e3dec8cf5",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -799,7 +799,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "data/design/national-scenarios.mjs": "bca6cab8b9d006f2374dc711c1e5ef753c265dc7741c392ce27d346c25ad5ae7",
     "data/design/officer-fate-rules.mjs": "81e093c39714dcdbffee28ba62f07981536a025e42fa6b6d453836cd1a063feb",
     "data/design/officers.mjs": "b6d89a25b2811aeb0c3180b00b9cb8b26de9c7620a5d6fbdae1e4235d23b4231",
-    "data/design/progression.mjs": "b6b09102292cb44803383ec1f20c018de3524c96847c2ca097fff8ed6b6098a6",
+    "data/design/progression.mjs": "f433d7413aa008cc0c1b178777434c3f1d07a6b906d949caa7512ca01f230b77",
     "data/design/random-officers.mjs": "76ce1f9eb10a607028b4392841f3e9a1c760aa04c5ee1270c79da2c3acd48283",
     "data/design/reference-scenario.mjs": "4079ccde530b1224433ab1ca880b83170fb62d8aa05927b0638f1a24039948c2",
     "data/design/road-crossings.mjs": "c31602dbee0a6185d58bb2802206c07fedf8d83d85ee6a0daf403877e28271d0",
@@ -1102,7 +1102,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "treasures.mjs": "765f01ce84777a1d268d759ae32806a0586cdebe94b32d8d2b74ae90eacdeadf",
     "troop-allocation.mjs": "5c5fe70e7281c9cec9584c2e25a0c2c2c9c6ae9d833af06f7611feb025dee6c0",
     "troop-animation.mjs": "5fd935b008dc95c633bb9beb3fdd02c75606ba7640aaadc2bd3c3cec864a12c5",
-    "troop-capacity.mjs": "ffc2056d66941972857e3d26c8f746ca29d5bf49f50dcdad5e4a390fc9377b3a",
+    "troop-capacity.mjs": "edfa19625ed2efe30ebc51cf4b82e521d83d13fe2bfe00d97b7f94be5a3f2479",
     "troop-choice.mjs": "9036b7e6bd43221e88d4667960d6c50b4208a047f6094c4b719d1f5e5c3c1dd5",
     "troop-equipment.mjs": "535808b57a61603ea213a4b40599afd8206934e97cdb23a907c26faccffa0627",
     "troop-training.mjs": "224265b9408db2286f7b8dc27205e01bb53b1d385b0db74313b8455a9a852a42",

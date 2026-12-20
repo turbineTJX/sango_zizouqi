@@ -4,18 +4,35 @@ import assert from 'node:assert/strict';
 import {chooseEnemyCommand} from '../battle-ai.mjs';
 import {STRATAGEMS,battleStratagems,COMMAND_RESOURCE} from '../engine.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
+import {gainMerit,meritFloor} from '../progression.mjs';
+import {TROOP_CAPACITY_RULES} from '../data/design/progression.mjs';
 import {makeOfficer,validateSave,lockDeployment,stepBattle,issueCommand,settleBattle} from '../engine.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 
+test('each merit level opens the same number of places without creating soldiers',()=>{
+ const u=makeOfficer('cao',2500,0,1);
+ u.wounded=300;
+ for(let level=1;level<=10;level++){
+  if(level>1)gainMerit(u,meritFloor(level)-meritFloor(level-1));
+  assert.equal(u.level,level);
+  assert.equal(troopCapacity(u),7800+(level-1)*TROOP_CAPACITY_RULES.perLevel);
+  assert.deepEqual([u.troops,u.wounded],[2500,300]);
+ }
+ assert.equal(troopCapacity({leadership:0,level:1}),3000);
+ assert.equal(troopCapacity({leadership:95,level:1}),7700);
+ assert.equal(troopCapacity({leadership:100,level:10}),15200);
+});
+
 test('command and merit define individual capacity; fielded troops are independent',()=>{
  const lv=makeOfficer('person-661',8500,0,8),diao=makeOfficer('person-425',2000,0,8);
- assert.equal(troopCapacity(lv),8700);assert.equal(troopCapacity(diao),4900);
- assert.equal(troopCapacity({...lv,level:10}),9100);
- assert.throws(()=>makeOfficer('person-661',8701,0,8),/带兵/);
+ assert.equal(troopCapacity(lv),12900);assert.equal(troopCapacity(diao),9100);
+ assert.equal(troopCapacity({...lv,level:10}),14500);
+ assert.throws(()=>makeOfficer('person-661',12901,0,8),/带兵/);
  for(const soldiers of [-1,NaN,2.5])assert.throws(()=>makeOfficer('cao',soldiers));
- const s=generateBattle({...defaultCustomBattle(),seed:1,ownTeam:[{id:'person-661',type:'cavalry',troops:8500,level:8}],enemyTeam:[{id:'cao',type:'spear',troops:3000,level:8}]});validateSave(structuredClone(s));
+ const s=generateBattle({...defaultCustomBattle(),seed:1,ownTeam:[{id:'person-661',type:'cavalry',troops:troopCapacity(lv),level:8}],enemyTeam:[{id:'cao',type:'spear',troops:3000,level:8}]});validateSave(structuredClone(s));
+ assert.equal(s.battle.sides[0].units[0].initial,troopCapacity(lv));
  for(const mutate of [s=>s.armies[0].units[0].troops=99999,s=>s.armies[0].units[0].wounded=99999,s=>s.battle.sides[1].units[0].initial=99999]){
   const bad=structuredClone(s);mutate(bad);assert.throws(()=>validateSave(bad));
  }

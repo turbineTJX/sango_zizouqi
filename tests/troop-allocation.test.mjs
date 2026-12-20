@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import {troopAllocationLimit,allocateUnitTroops} from '../troop-allocation.mjs';
 import {trainingCost} from '../troop-training.mjs';
 import {makeOfficer} from '../engine.mjs';
+import {troopCapacity} from '../troop-capacity.mjs';
+
+test('a veteran draws real reserves and pays for five-digit strength, with wounds taking slots',()=>{
+ const u=makeOfficer('cao',3000,0,10);
+ u.wounded=500;
+ const city={owner:'cao',gold:10000,units:[u],manpower:18000,domestic:{reserved:0},barracks:1,drafted:0,grain:20000};
+ const state={cities:[city],gold:city.gold};
+ const max=troopCapacity(u)-500,added=max-u.troops;
+ assert.ok(max>=10000);
+ assert.equal(troopAllocationLimit(state,city,u),max);
+ assert.ok(allocateUnitTroops(state,city,[u.id],{cao:max+1}));
+ assert.equal(allocateUnitTroops(state,city,[u.id],{cao:max}),null);
+ assert.deepEqual([u.troops,u.wounded,city.manpower,city.gold,city.drafted],[max,500,18000-added,10000-trainingCost(u,added,city),added]);
+});
 test('troop slider budget reserves other drafts and rejects shortages without mutation',()=>{
  const u=makeOfficer('cao',1000,0,5),v=makeOfficer('liao',1000,1,5),c={owner:'cao',gold:10000,units:[u,v],manpower:3000,domestic:{reserved:500},barracks:10,drafted:0,grain:20000},s={cities:[c],gold:10000};
  c.id='xuchang';c.buildings={barracks:{xuchang:{hp:10000,maxHp:10000}}};

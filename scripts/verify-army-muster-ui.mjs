@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {defaultCustomBattle,validateCustomBattle} from '../custom-battle.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {troopCapacity} from '../troop-capacity.mjs';
 import {highestAptitudeTroop,battleTroopTypes} from '../troop-choice.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -44,6 +45,16 @@ try{
  await page.locator('.unit-muster-list').evaluate(el=>el.scrollTop=0);await page.locator('.modal').screenshot({path:output+'/desktop.png',animations:'disabled'});
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  assert.ok(await number('cao').evaluate(el=>el.getBoundingClientRect().right<=innerWidth));await page.locator('.modal').screenshot({path:output+'/mobile.png',animations:'disabled'});
+ // Free up enough of the shared budget to hit the officer's own five-digit limit.
+ for(const id of ids.slice(1,7)){await row(id).locator('[data-action="troop-min"]').click();await settle();}
+ const limit=troopCapacity({...OFFICER_BY_ID.cao,level:10});
+ assert.ok(limit>=10000);
+ await row('cao').locator('[data-action="troop-max"]').click();await settle();
+ assert.equal(await number('cao').inputValue(),String(limit));
+ assert.equal(await slider.inputValue(),String(limit));
+ assert.ok(await action('scenario-setup-next').isEnabled());
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+ await page.screenshot({path:output+'/mobile-veteran.png',animations:'disabled'});
  await action('scenario-setup-cancel').click();assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('sango-custom-draft-v46'))),draft);
  await page.setViewportSize({width:1440,height:1000});await own().click();await number('cao').fill('2345');await number('cao').press('Enter');await settle();
  for(let i=0;i<3;i++)await action('scenario-setup-next').click();await action('scenario-setup-confirm').click();

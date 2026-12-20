@@ -1,4 +1,5 @@
 // 可编辑设计底稿；不自动从引擎覆盖。接入状态见 integration。
+import {TROOP_CAPACITY_RULES as capacity} from './progression.mjs';
 export default {
   "schemaVersion": 1,
   "id": "formation-deployment",
@@ -11,7 +12,7 @@ export default {
       "name": "单队编制",
       "parameters": {
         "minimumTroops": 1000,
-        "capacity": "floor((3000+leadership*50+(level-1)*200)/100)*100"
+        "capacity": `floor((${capacity.base}+leadership*${capacity.perLeadership}+(level-1)*${capacity.perLevel})/100)*100`
       },
       "source": "troop-capacity.mjs",
       "todo": "细化字段并接入对应处理器"

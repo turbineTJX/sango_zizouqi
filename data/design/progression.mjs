@@ -1,3 +1,6 @@
+// Nominal troop capacity. Wounded soldiers occupy places until released.
+export const TROOP_CAPACITY_RULES=Object.freeze({base:3000,perLeadership:50,perLevel:800});
+
 // Contribution conversion and marginal costs from each level to the next.
 export const MERIT_RULES=Object.freeze({
  maxLevel:10,domestic:60,workDays:10,governor:60,governorMinimum:30,

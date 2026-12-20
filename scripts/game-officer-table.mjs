@@ -9,6 +9,7 @@ import {skillRoute,PASSIVES,intentIncome,commonRouteKey,SKILL_ROUTES,CIVIC_ROUTE
 import {availableTactics,unitTactics,recommendedTacticIds,validLoadout,TACTIC_ROLES,TACTICS_BOOK} from '../tactics.mjs';
 import {isWeaponTactic} from '../troop-equipment.mjs';
 import {troopCapacity} from '../troop-capacity.mjs';
+import {TROOP_CAPACITY_RULES as capacity} from '../data/design/progression.mjs';
 import {RULES_VERSION,COMBAT} from '../combat-rules.mjs';
 import {HISTORICAL_BATTLES} from '../data/design/historical-battles.mjs';
 import {customSideEntries} from '../custom-battle.mjs';
@@ -53,7 +54,7 @@ for(let i=0;i<OFFICER_TRAIT_SLOTS;i++){
  add(`passiveAvailability${i}`,`特性${i+1}实现状态`,'成长','已实现或预留未开放；外交未开放特性不分配。');
 }
 for(const level of [1,10]){
- add(`capacity${level}`,`${level}级带兵上限`,'部队','floor((3000 + 统率×50 + (等级−1)×200)/100)×100；伤兵也占名额。');
+ add(`capacity${level}`,`${level}级带兵上限`,'部队',`floor((${capacity.base} + 统率×${capacity.perLeadership} + (等级−1)×${capacity.perLevel})/100)×100。伤兵也占名额。`);
  add(`intentAttack${level}`,`${level}级普攻战意`,'部队','一次普攻的基础战意收入；抑气可削弱收入。伤害战法不给施法者攻击战意。');
  add(`intentHit${level}`,`${level}级受击战意`,'部队','存活且实际受直接伤害时的基础收入，较低且不随人数复制同次多段奖励；护盾完全吸收、反击与持续伤害不提供受击战意。');
 }
