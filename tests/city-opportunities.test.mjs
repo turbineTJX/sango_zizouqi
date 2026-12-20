@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
-import {domesticOutlook,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,reconcileDomestic,ACTIONS} from '../domestic.mjs';
+import {domesticRandom,domesticOutlook,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,reconcileDomestic,ACTIONS} from '../domestic.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {envoyOutlook,assignDiplomat,approveDiplomaticProposal,setDiplomaticGoal,diplomaticCandidates,diplomaticOpening,prepareDiplomaticProposal} from '../diplomacy.mjs';
 import {dispatchScout,recallScout,advanceScouting} from '../scouting.mjs';
@@ -70,15 +70,29 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
 });
 test('商路可以节省时间，部分开市仍按实入库，不能冒领商人引荐',()=>{
  const s=state(203),worker=officer(s,'吕虔');
- dispatchScout(s,'xuchang',officer(s,'夏侯恩').id,'junction:atlas-qiao:xuchang');turn(s);
- assignDomestic(s,'xuchang','commerce',worker.id);
- assert.equal(beginExecution(s),null);
- for(let i=0;i<6;i++)assert.ok(advanceCampaignDay(s).dayEnded);
- // Isolate the partial settlement from other cities' new completion dates.
+ assert.equal(dispatchScout(s,'xuchang',officer(s,'夏侯恩').id,'junction:atlas-qiao:xuchang'),null);
+ for(let day=1;day<=10;day++){s.campaign.day=day;advanceScouting(s);}
+ s.campaign.day=11;s.turn=2;
+ assert.equal(assignDomestic(s,'xuchang','commerce',worker.id),null);
+ s.campaign.phase='executing';
+ beginDomesticTurn(s);
+ for(let day=11;day<17;day++){s.campaign.day=day;finishDomesticDay(s);}
+ assert.equal(assignmentFor(s,worker.id).action.remaining,1);
+ // Two consecutive draws of the original fixture stream bracket the chance.
+ // The isolated branches pay and use the same market lead.
  s.campaign.domestic.seed=2027808452;
- for(let i=6;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
+ const full=structuredClone(s);
+ domesticRandom(s);
+ for(const branch of [full,s]){
+  for(let day=17;day<=20;day++){branch.campaign.day=day;finishDomesticDay(branch);}
+  assert.equal(lead(branch,'market'),undefined);
+ }
+ const success=full.campaign.activity.nodes.find(n=>n.officerId===worker.id&&n.key==='fair'&&n.phase==='complete');
+ assert.equal(success.day,17);assert.equal(success.result.resourceCredit.gold,225);
+ assert.ok(lead(full,'merchant'));
  const result=s.campaign.activity.nodes.find(n=>n.officerId===worker.id&&n.key==='fair'&&n.phase==='failure');
  assert.equal(result.day,17);assert.equal(result.result.resourceCredit.gold,173);
+ assert.equal(result.result.factor,.45);assert.equal(result.result.assistance.amountUsed,3);
  assert.equal(lead(s,'merchant'),undefined);assert.match(result.text,/未获商人引荐/);
 });
 test('出使报价、经费不足和取消侦察不消费机会；改派急使改变实际首轮工量',()=>{
@@ -144,12 +158,49 @@ test('人才与技术的选人预估只按已知线索，隐藏在野人数不�
  assert.equal(localTalentLink(s,c),localTalentLink(empty,town(empty,c.id)));
  assert.equal(serializeCampaign(s),before);
 });
+test('全国推进保留实际引荐与付费接洽，未达门槛不能预签',()=>{
+ const s=state(333),id='person-204',u=officer(s,'张绣','wan');
+ assert.equal(assignDomestic(s,'wan','talent',u.id),null);
+ turn(s);turn(s);
+ assert.equal(willingness(s,id,'cao').sponsor.id,u.id);
+ assert.equal(domesticOutlook(s,town(s,'wan'),u,'talent').progress,29);
+ turn(s);
+ const copy=restore(s),first=copy.campaign.talent.projects[talentKey(id,'cao')];
+ assert.equal(first.executorId,u.id);assert.equal(first.spent,180);
+ assert.equal(first.progress,29);assert.equal(first.attempts,1);
+ assert.ok(!servingPeople(copy).has(id));
+ // Keep the real 150-day window. A partial contact imposes a cooldown and
+ // the officer can legally work on other candidates before the next attempt.
+ const key=talentKey(id,'cao');
+ for(let i=0;i<12&&s.campaign.talent.projects[key].state!=='CLOSED';i++){
+  turn(s);
+  const p=s.campaign.talent.projects[key];
+  assert.ok(p.attempts>=first.attempts&&p.spent>=first.spent);
+  assert.equal(servingPeople(s).get(id)?.faction==='cao',p.reason==='signed');
+  if(p.reason==='signed')assert.equal(p.progress,projectNeed(id));
+  else assert.ok(!s.campaign.activity.nodes.some(n=>n.category==='talent'&&n.phase==='signed'&&n.officerId===id&&n.faction==='cao'));
+ }
+ restore(s);
+});
+// Run a single city's ordinary domestic lifecycle without starting an AI
+// planning round. Outside cities share the campaign's domestic random stream.
+// Full strategic turns are covered separately, including their other officers.
+function localTurn(s){
+ s.campaign.phase='executing';
+ beginDomesticTurn(s);
+ for(let i=0;i<10;i++){
+  finishDomesticDay(s);
+  s.campaign.day++;
+ }
+ s.turn++;
+ s.campaign.phase='planning';
+}
 test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名，接洽要付费且须实际签约',()=>{
  let s=state(333);
  const id='person-204',u=officer(s,'张绣','wan');
  assert.ok(willingness(s,id,'cao').W<60);assert.doesNotMatch(localTalentLink(s,town(s,'wan')),/胡车儿/);
  assert.equal(assignDomestic(s,'wan','talent',u.id),null);
- turn(s);turn(s);s=restore(s);
+ localTurn(s);localTurn(s);s=restore(s);
  const w=willingness(s,id,'cao');assert.equal(w.sponsor.id,u.id);assert.equal(w.sponsor.bonus,26);assert.ok(w.W>=60);
  const before=serializeCampaign(s),c=town(s,'wan');
  assert.match(localTalentLink(s,c),/胡车儿/);
@@ -164,11 +215,11 @@ test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名�
  assert.deepEqual([...alternative.matchAll(/<td class="appointment-outlook" data-outlook="\w+">(.*?)<\/td>/g)].slice(0,3).map(m=>m[1].replace(/<[^>]*>/g,'')),['登用胡车儿','+21','较高']);
  assert.equal(serializeCampaign(s),before);
  const key=talentKey(id,'cao');
- turn(s);
+ localTurn(s);
  const first=s.campaign.talent.projects[key];
  assert.equal(first.spent,180);assert.equal(first.progress,29);assert.equal(first.attempts,1);
  assert.ok(!servingPeople(s).has(id));
- for(let i=0;i<12&&s.campaign.talent.projects[key].state!=='CLOSED';i++)turn(s);
+ for(let i=0;i<12&&s.campaign.talent.projects[key].state!=='CLOSED';i++)localTurn(s);
  const copy=restore(s),p=copy.campaign.talent.projects[key];
  assert.equal(p.progress,projectNeed(id));assert.equal(p.reason,'signed');assert.equal(servingPeople(copy).get(id).faction,'cao');
  assert.equal(copy.campaign.domestic.people.some(o=>o.id===id),false);
