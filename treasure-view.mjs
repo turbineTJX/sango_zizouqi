@@ -1,6 +1,6 @@
 import {TREASURE_SLOTS,equippedTreasureIds,treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
 import {assignmentField} from './assignment-picker.mjs';
-import {treatiseNote,TREASURE_DESIGNS,TREASURE_RULES,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
+import {treatiseNote,TREASURE_DESIGNS,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
 import {treasureClass} from './data/design/treasure-origins.mjs';
 import {CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
@@ -9,7 +9,6 @@ import {statusDescription} from './status-display.mjs';
 import {treasureBondPreview,treasureOfficerRows,treasureRecipient,treasureLocation,treasureDistributionError,grantTreasure} from './treasures.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {mapNode} from './road-network.mjs';
-import {nativeBondLevels} from './bonds.mjs';
 import {boostingTreasure} from './treasure-battle.mjs';
 import {treasureImageMarkup} from './treasure-art.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,8 +16,8 @@ function treasureEffectRows(d){
  if(d.kind==='attribute')return [['装备效果',WEAPON_ATTRIBUTES[d.attribute]+'提高'+d.percent+'%']];
  if(d.kind==='bond'){
   const name=BOND_DESIGNS[d.bondId].name;
-  return [['羁绊',name+' +'+d.bonus],['条件','原有'+name+' 1 或 2 点'],['个人单项上限',TREASURE_RULES.bondCap+' 点'],
-   ['同方同项','宝物合计最多 +1'],['激活','至少两名持有者在场'],...(CORE_BOND_OFFICERS[d.bondId]?[['满档须有',CORE_BOND_OFFICERS[d.bondId]]]:[])];
+  return [['羁绊',name+' +'+d.bonus],['佩戴','可新增羁绊，原有点数照加'],
+   ['同人同项','宝物只取最高点数'],['不同武将','分别计点，至少两人在场'],...(CORE_BOND_OFFICERS[d.bondId]?[['满档须有',CORE_BOND_OFFICERS[d.bondId]]]:[])];
  }
  if(d.kind==='gear')return [['装备效果',TREASURE_EFFECTS[d.effect]],...({
   march:[['移速','增加25个百分点'],['移动上限','每次 1 格']],
@@ -40,16 +39,12 @@ function treasureButton(id,context){
  if(note)rows.splice(1,0,['取意','',note]);
  if(treasureClass(id)!=='未发现')rows.unshift(['类别','',treasureClass(id)]);
  const details={title:d.name,treasureId:id,groups:[{name:'效果',rows}]};
- return '<button class="unit-trait-name treasure-name" data-action="text-details" data-details="'+esc(JSON.stringify(details))+'">'+treasureImageMarkup(id,context)+'<span>'+esc(d.name)+' ↗'+(d.kind==='bond'?'<small>'+BOND_DESIGNS[d.bondId].name+' +1</small>':'')+'</span></button>';
+ return '<button class="unit-trait-name treasure-name" data-action="text-details" data-details="'+esc(JSON.stringify(details))+'">'+treasureImageMarkup(id,context)+'<span>'+esc(d.name)+' ↗'+(d.kind==='bond'?'<small>'+BOND_DESIGNS[d.bondId].name+' +'+d.bonus+'</small>':'')+'</span></button>';
 }
 export function treasureUnitMarkup(u,{manage=false}={}){
- const base=nativeBondLevels(u);
  function inactive(id,d){
-  if(d.kind!=='bond')return '';
-  const n=base[d.bondId];
-  if(boostingTreasure(u,d.bondId,n)===id)return '';
-  const name=BOND_DESIGNS[d.bondId].name;
-  return '<small class="muted">'+(!n?'无'+name:n>=TREASURE_RULES.bondCap?name+'已满':'同项不叠加')+'</small>';
+  if(d.kind!=='bond'||boostingTreasure(u,d.bondId)===id)return '';
+  return '<small class="muted">同项只取最高</small>';
  }
  return '<section class="unit-treasure"><h4>宝物</h4><div class="treasure-slots">'+Object.entries(TREASURE_SLOTS).map(([slot,label])=>{const id=treasureInSlot(u,slot),d=treasureDesign(id,u);return '<article data-treasure-slot="'+slot+'"><h5>'+label+'</h5>'+(d?treasureButton(id,u)+inactive(id,d):'<span class="muted">未装备</span>')+'</article>';}).join('')+'</div>'+(manage?'<button type="button" class="button secondary" data-action="treasure-open" data-officer="'+esc(u.id)+'">授予与国库</button>':'')+'</section>';
 }

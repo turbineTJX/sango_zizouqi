@@ -1,5 +1,5 @@
 import {ADDITIONAL_TREASURES} from './data/design/treasure-origins.mjs';
-import {TREASURE_BOND_IDS,bondTreasure,TREASURE_DESIGNS,TREASURE_IDS,gear,entryTreasure,GEAR_EFFECTS,ENTRY_EFFECTS,attributeWeapon,validWeaponBonus} from './data/design/treasures.mjs';
+import {validBondBonus,TREASURE_BOND_IDS,bondTreasure,TREASURE_DESIGNS,TREASURE_IDS,gear,entryTreasure,GEAR_EFFECTS,ENTRY_EFFECTS,attributeWeapon,validWeaponBonus} from './data/design/treasures.mjs';
 
 export const TREASURE_EFFECTS=Object.freeze({rapidAdvance:'突进',resolve:'坚定',shield:'护盾',ward:'减伤',march:'移速',study:'谋略与军纪',aid:'受伤救治'});
 const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[<>\u0000-\u001f]/.test(v);
@@ -16,7 +16,7 @@ export function validateTreasureCatalog(input){
   const fields=['name','kind','category','description',...(d.kind==='bond'?['bondId','bonus']:d.kind==='attribute'?['attribute','percent']:d.kind==='gear'?['effect']:['status','steps',...(d.status==='shield'?['fraction','cap']:[])])];
   if(Object.keys(d).some(k=>!fields.includes(k)))fail('含有未接入字段');
   if(d.kind==='bond'){
-   if(!TREASURE_BOND_IDS.includes(d.bondId)||d.bonus!==1)fail('宝物只可为开放的在场羁绊增加1点');
+   if(!TREASURE_BOND_IDS.includes(d.bondId)||!validBondBonus(d.bonus))fail('宝物只可为一种在场羁绊增加1至3点');
   }else if(d.kind==='attribute'){
    if(d.category!=='weapon'||!validWeaponBonus(d.attribute,d.percent))fail('武器属性增幅须为1%至15%的整数');
   }else if(d.kind==='gear'){
@@ -25,16 +25,16 @@ export function validateTreasureCatalog(input){
    if(d.category==='weapon'||d.kind!=='entry'||!Object.hasOwn(ENTRY_EFFECTS,d.status)||!Number.isInteger(d.steps)||d.steps<1||d.steps>8)fail('入场增益或持续时间无效');
    if(d.status==='shield'&&(d.fraction!==.04||d.cap!==400))fail('护盾须为4%、上限400');
   }
-  result[id]=d.kind==='attribute'?attributeWeapon(d.name,d.attribute,d.percent):d.kind==='gear'?gear(d.name,d.category,d.effect):d.kind==='entry'?entryTreasure(d.name,d.category,d.status,d.steps):bondTreasure(d.name,d.category,d.bondId);
+  result[id]=d.kind==='attribute'?attributeWeapon(d.name,d.attribute,d.percent):d.kind==='gear'?gear(d.name,d.category,d.effect):d.kind==='entry'?entryTreasure(d.name,d.category,d.status,d.steps):bondTreasure(d.name,d.category,d.bondId,d.bonus);
  }
  return result;
 }
-export function changeTreasureEffect(d,kind,effect,value=4){
+export function changeTreasureEffect(d,kind,effect,value=kind==='bond'?d.bonus??1:4){
  const allowed=d.category==='weapon'?['attribute','bond']:['entry','gear','bond'];
  if(!allowed.includes(kind))throw Error('该装备类别不支持此效果');
  if(kind==='bond'){
   if(!TREASURE_BOND_IDS.includes(effect))throw Error('该羁绊不接受宝物加点');
-  return bondTreasure(d.name,d.category,effect);
+  return bondTreasure(d.name,d.category,effect,value);
  }
  if(kind==='attribute')return attributeWeapon(d.name,effect,value);
  if(Object.hasOwn(GEAR_EFFECTS,effect))return gear(d.name,d.category,effect);
@@ -100,14 +100,19 @@ function expandLegacyCatalogue(items,version){
   if(Object.keys(items).length!==previous.length||!previous.every(id=>Object.hasOwn(items,id)))throw Error('旧宝物配置须包含原有全部70件');
   for(const id of Object.keys(ADDITIONAL_TREASURES))items[id]=structuredClone(TREASURE_DESIGNS[id]);
  }
- for(const [id,old] of Object.entries(version===4?defaults168:defaults167)){
+ // Up to v5 all bond effects were +1. Restore the new value only for
+ // unchanged default pairings. Custom choices and display names survive.
+ const oldDefaults=version===5?{}:version===4?defaults168:defaults167;
+ for(const id of TREASURE_IDS){
+  const current=TREASURE_DESIGNS[id],old=oldDefaults[id]??current.bondId;
+  if(!old)continue;
   const d=items[id],before=typeof old==='string'?bondTreasure('',TREASURE_DESIGNS[id].category,old):old;
   if(d&&text(d.description,500)&&Object.keys(before).length===Object.keys(d).length&&
    Object.keys(before).every(k=>Object.hasOwn(d,k)&&(['description','name'].includes(k)||before[k]===d[k])))items[id]={...TREASURE_DESIGNS[id],name:d.name};
  }
 }
 export function validateTreasurePack(input){
- if(input?.format!=='sango-treasure-pack'||![2,3,4,5].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
+ if(input?.format!=='sango-treasure-pack'||![2,3,4,5,6].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
  const items=structuredClone(input.treasures);
  // Only migrate editor configurations. Battle snapshots use the new rules version.
  const replacements={haste:'march',nexus:'study',regrowth:'aid',camp:'ward',bulwark:'ward',phase:'rapidAdvance'};
@@ -129,7 +134,7 @@ export function validateTreasurePack(input){
    items[id]={...current,name:item.name};
   }
  }
- if(input.version<5)expandLegacyCatalogue(items,input.version);
- return {format:'sango-treasure-pack',version:5,treasures:validateTreasureCatalog(items)};
+ if(input.version<6)expandLegacyCatalogue(items,input.version);
+ return {format:'sango-treasure-pack',version:6,treasures:validateTreasureCatalog(items)};
 }
-export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:5,treasures:structuredClone(TREASURE_DESIGNS)});
+export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:6,treasures:structuredClone(TREASURE_DESIGNS)});

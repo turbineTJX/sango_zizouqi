@@ -24,6 +24,10 @@ try{
  await field('query').fill('巧匠');assert.match(await page.locator('[data-treasure-editor-list]').innerText(),/墨子/);
  await field('query').fill('吴子');await action('select').click();
  assert.equal(await field('effect').inputValue(),'bondVanguard');
+ assert.equal(await field('bonus').inputValue(),'2');
+ await field('bonus').selectOption('3');
+ assert.match(await page.locator('.treasure-editor-effect').innerText(),/先锋 \+3/);
+ await field('bonus').selectOption('2');
  assert.match(await page.locator('.treasure-editor-effect').innerText(),/选练锐卒.*轻捷精兵/);
  await field('query').fill('方天');assert.equal(await action('select').count(),1);assert.equal(await field('query').evaluate(el=>el===document.activeElement),true);
  await action('select').click();await field('name').fill('');assert.equal(await field('name').inputValue(),'');await action('save').click();await page.locator('.treasure-editor-error').waitFor();assert.equal((await saved()).treasures.skyHalberd.name,'方天画戟');

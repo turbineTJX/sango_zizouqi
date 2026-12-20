@@ -2,7 +2,7 @@ import {contributes} from './field-rules.mjs';
 import {bondReference,bondGradeLabel} from './bond-reference.mjs';
 import {armyFrontlineCapacity} from './army-trait-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
-import {bondCaps,personalBondStrength,nativeBondLevels,bondLevels,sideBondDetails,bondOnField,activeBonds,adjacentBondAlly,bondSwiftEffect} from './bonds.mjs';
+import {personalBondStrength,nativeBondLevels,bondLevels,sideBondDetails,bondOnField,activeBonds,adjacentBondAlly,bondSwiftEffect} from './bonds.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {bondIcon,BOND_VISUALS} from './bond-icons.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,7 +13,7 @@ export function personalBondsMarkup(u,b=null,{compact=false}={}){
  if(!adjacentBondAlly(b,u))active.delete('bondMuster');
  if(!bondSwiftEffect(b,u))active.delete('bondSwift');
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
- return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${points} 点${treasurePoints?'（含宝物 +'+treasurePoints+'）':''}</small> <button class="text-button" data-action="bond-overview">一览</button></h4>`}${Object.keys(bondCaps(u)).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${levels[id]>base[id]?'（'+base[id]+'＋宝物1）':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
+ return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${points} 点${treasurePoints?'（含宝物 +'+treasurePoints+'）':''}</small> <button class="text-button" data-action="bond-overview">一览</button></h4>`}${Object.keys(levels).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${levels[id]>(base[id]||0)?'（'+(base[id]?base[id]+'＋':'')+'宝物'+(levels[id]-(base[id]||0))+'）':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
 }
 export function bondSummary(units,b=null,side=0){
  const eligible=b?(b.sides[side]?.units||[]).filter(u=>contributes(b,u)):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);
@@ -42,15 +42,14 @@ export function bondsMarkup(units,{battle=null,side=0,title=battle?'在场羁绊
 }
 export function bondContributors(units,b,side,id){
  const eligible=b?(b.sides[side]?.units||[]).filter(u=>contributes(b,u)):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);
- const rows=[],seen=new Set();let bonusUsed=false;
+ const rows=[],seen=new Set();
  for(const u of eligible){
-  const base=nativeBondLevels(u)[id];
-  if(!base||seen.has(u.id))continue;
+  const points=bondLevels(u)[id];
+  if(!points||seen.has(u.id))continue;
   seen.add(u.id);
-  const boosted=!bonusUsed&&bondLevels(u)[id]>base;
-  if(boosted)bonusUsed=true;
+  const treasurePoints=points-(nativeBondLevels(u)[id]||0);
   const concealed=b&&side===1&&hidden(b,u);
-  rows.push({id:concealed?null:u.id,name:concealed?'未侦察部队':u.name,points:base+Number(boosted),...(boosted&&!concealed?{treasurePoints:1}:{})});
+  rows.push({id:concealed?null:u.id,name:concealed?'未侦察部队':u.name,points,...(treasurePoints&&!concealed?{treasurePoints}:{})});
  }
  return rows;
 }

@@ -1,13 +1,14 @@
-import {FIELD_BONDS,fieldBondLimit} from './data/design/field-bonds.mjs';
+import {FIELD_BONDS,fieldBondLimit,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
-import {boostingTreasure} from './treasure-battle.mjs';
+import {treasureBondPoints,withTreasureBonds} from './treasure-battle.mjs';
 import {TREASURE_RULES} from './data/design/treasures.mjs';
 import {hexDistance} from './hex-grid.mjs';
 import {terrainAt} from './battlefield.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 import {appendBattleLog} from './battle-log.mjs';
 
-export const pointsOf=u=>u.bondGrowth?.levels??BOND_ASSIGNMENTS[u.id]??{};
+export const nativePointsOf=u=>u.bondGrowth?.levels??BOND_ASSIGNMENTS[u.id]??{};
+export const pointsOf=u=>withTreasureBonds(u,nativePointsOf(u));
 export const alive=u=>u?.status==='active'&&u.hp>0&&!u.isDecoy;
 export const turned=(b,u)=>u.field?.turnedUntil>b.tick;
 export const allegiance=(b,u)=>turned(b,u)?1-u.side:u.side;
@@ -21,18 +22,17 @@ export const ready=(b,u)=>contributes(b,u)&&!['stun','confuse'].some(k=>u.status
 export const inCover=(b,u)=>['hill','forest'].includes(terrainAt(b,u.x,u.y));
 export function rank(b,side,key){
  if(!b?.sides?.[side]||!b.deploymentLocked)return 0;
- let points=0,count=0,bonus=0,hasCore=false;
+ let points=0,count=0,hasCore=false;
  const units=b.sides[side].units;
  for(let i=0;i<units.length;i++){
-  const u=units[i],n=pointsOf(u)[key];
+  const u=units[i],base=nativePointsOf(u)[key]||0,n=base+treasureBondPoints(u,key);
   if(!n||!contributes(b,u))continue;
   if(count&&units.some((v,j)=>j<i&&v.id===u.id&&contributes(b,v)))continue;
   count++;points+=n;
-  if(n===2)hasCore=true;
-  if(!bonus&&boostingTreasure(u,key,n))bonus=TREASURE_RULES.bondBonus;
-  if(points+bonus>=6&&count>=TREASURE_RULES.minimumHolders)break;
+  if(base===2)hasCore=true;
+  if(points>=6&&count>=TREASURE_RULES.minimumHolders&&(hasCore||!CORE_BOND_OFFICERS[key]))break;
  }
- return count<TREASURE_RULES.minimumHolders?0:Math.min(points+bonus,fieldBondLimit(key,hasCore));
+ return count<TREASURE_RULES.minimumHolders?0:Math.min(points,fieldBondLimit(key,hasCore));
 }
 export const baseBonus=(b,side,key)=>Math.min(2,Math.max(0,rank(b,side,key)-1));
 export const fieldSide=(b,side)=>b.sides[side].field??={order:0,full:{},receipts:{}};

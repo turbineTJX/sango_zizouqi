@@ -30,9 +30,21 @@ test('two different source layers of the same entry status do not overwrite each
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['blueSteel','shadow','westernShuMap'];const s=generateBattle(d),u=s.battle.sides[0].units[0];lockDeployment(s.battle);assert.equal(u.statuses.rapidAdvance.sources.length,2);assert.ok(unitAttributes(u,s.battle).breakdown.martialPower.modifiers.some(m=>m.label==='青釭剑'));validateSave(s);
 });
 test('separate equipped bonds can both count, duplicate sources and obsolete effects cannot',()=>{
- const u={treasureIds:['ganjiang','redHare','sunZiNotes']},levels={bondVanguard:1,bondStrategist:2,bondMercy:1};
- const two=[{id:'bondVanguard',points:1},{id:'bondStrategist',points:1}];
- for(const bondId of ['bondVanguard','bondMercy','bondEscort'])assert.deepEqual(treasureBondBonuses({...u,treasureDesigns:{redHare:{kind:'bond',bondId,bonus:1}}},levels),two);
+ const u={treasureIds:['ganjiang','redHare','sunZiNotes']};
+ const two=[{id:'bondVanguard',points:2},{id:'bondStrategist',points:1}];
+ for(const bondId of ['bondVanguard','bondMercy','bondEscort'])assert.deepEqual(treasureBondBonuses({...u,treasureDesigns:{redHare:{kind:'bond',bondId,bonus:1}}}),two);
+});
+test('one holder uses only the strongest item, then falls back to the weaker item after removal',()=>{
+ const u={treasureIds:['redFirmament','threeStrategies'],bondGrowth:{levels:{}}};
+ assert.equal(personalBondStrength(u).levels.bondWarlord,3);
+ assert.equal(treasureBondPreview({},'skyHalberd',u).text,'枭雄 3 → 2');
+ removeTreasureEquipment(u,'redFirmament');
+ assert.equal(personalBondStrength(u).levels.bondWarlord,2);
+ assert.equal(treasureBondPreview({},'wuzi',u).text,'先锋 0 → 2，枭雄 2 → 0');
+ removeTreasureEquipment(u,'threeStrategies');assert.deepEqual(personalBondStrength(u).levels,{});
+ const full={treasureIds:['ganjiang','wuzi'],bondGrowth:{levels:{bondMight:1,bondWarlord:2,bondRider:3,bondTiger:2}}};
+ assert.equal(personalBondStrength(full).levels.bondVanguard,2);
+ assert.equal(personalBondStrength(full).points,10);
 });
 test('transfer, replacement, and storage update the real holder without changing native points',()=>{
  const s=newCampaign(7);

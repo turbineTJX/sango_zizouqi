@@ -9,7 +9,7 @@ const mapping=`
 查找空闲人员|city-directory city-idle-officers
 查找军团或战线|army-card army-detail army-units army-menu battle-history|地图点军团或本势力军团列表 → 信息卡片与当前粮道 → 驻守、变更目的地、详情或管理；战线列表 → 选择战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
 查阅人物与部队|personnel personnel-abilities personnel-aptitudes personnel-bonds personnel-tactics personnel-stratagems officer officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes
-查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds traits-guide|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|查能力时选“情报 → 典籍”，战法分陆战、名将、攻城与水战三页。特性按侦察与用人、治城、统军与转运分组。羁绊分支援、兵科、谋略、武技、统御和风水六类。两名同项持有者在场才激活，升级不加点。对应宝物能把个人原有的1或2点提高1点，同方同项只算一次。满档缺关键人物时会显示姓名。点短句展开规则和代表人物。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
+查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds traits-guide|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|查能力时选“情报 → 典籍”，战法分陆战、名将、攻城与水战三页。特性按侦察与用人、治城、统军与转运分组。羁绊分支援、兵科、谋略、武技、统御和风水六类。两名同项持有者在场才激活，升级不加点。每件羁绊宝物加一种羁绊1至3点。宝物可新增羁绊，佩戴者算一人。同一人的同项宝物取最高点数，不同人的点数相加。满档缺关键人物时会显示姓名。点短句展开规则和代表人物。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
 委任内政负责人|domestic domestic-landscape direction appointment appointment-selected appointment-cooperation appointment-landscape opportunity-fair traits-architect local-research local-research-mobile technology-details technology-details-mobile|筹划阶段 → 己方城市“委任” → 选择内政方向 → 比较事项、太守加成、工期和费用 → 可点“预计先办”下的事项名查看机会和效果 → 勾选人选，点另一人的协作概率比较配合效果 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和缺少的条件 → 点“研制条件”旁的项数查看全部要求|开市获利或通商持有者成功招徕商旅，可获商人引荐。督耕成功有粮入库或筹粮购足一批，可帮军务和武备。本人或本城太守有营造，图志可加快施工，工匠也能协助研究。事项按当前城况逐人估算。查看详情后返回，已勾选的人选不变。点事项名可看太守加的是进度、成果还是把握。把握加成按百分点显示，已扣除超过上限的部分。实际效果取决于在岗天数和可用产能。两人实际配对时才判定协作。交情达到50、相性距离不超过5且两人主属性都达到60，就有机会取得三倍成果。交情达到70、距离不超过10且两人主属性都达到80，数量类事务可达五倍。施工、进度和成功把握按各自规则结算。技术方向使用智力。点拟研的科技名可看本城缘由与期限。商税法让商路也能用于出使，农垦法让军粮可用于救治，军籍法让荐书可用于征兵，省工法让工匠可用于军务修缮，烽堠法让运作中的塔能借图志加快守城准备。技术归本城，每份机会仍只用一次。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
@@ -63,7 +63,7 @@ const mapping=`
 释放本方所俘人员|prisoner release-confirm release-result
 赎回己方被俘人员|captive ransom-confirm ransom-result|被俘人物详情 → 赎回 → 核对姓名和赎金 → 确认|取消不扣费，获释后仍须沿路返城。
 通过外交交换俘虏|prisoner-exchange
-授予宝物|treasures treasure-recipients treasure-grant treasure-equipped|宝物 → 授予 → 接收武将表查看羁绊变化 → 核对个人合计与同类替换提示 → 确认授予|能增加个人羁绊合计的武将优先列出。双铁戟能让典韦的虎卫从2点升到3点。古代珍宝开局未发现，取得后才能授予。可查找、排序并查看所在、任职与事务。
+授予宝物|treasures treasure-recipients treasure-grant treasure-equipped|宝物 → 授予 → 接收武将表查看羁绊变化 → 核对个人合计与同类替换提示 → 确认授予|能增加个人羁绊合计的武将优先列出。《吴子》能让原本没有先锋的武将获得先锋2点。双铁戟能让典韦的虎卫从2点升到3点。古代珍宝开局未发现，取得后才能授予。可查找、排序并查看所在、任职与事务。
 收回国库|treasure-equipped treasure-returned
 查看三类装备|treasure-slots
 查看效果与锁定|treasures treasure-effect treasure-equipped
@@ -114,7 +114,7 @@ const mapping=`
 查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次战斗自动显示操作入门 → 下一项按钮与图标 → 去布阵并开战 → 自动显示实战建议 → 下一项状态 → 完成|每项保持暂停。关闭、叉号或 Esc 跳过全部剩余指引，后续战斗不再自动弹出；右上问号和 F1 仍可随时重看。
 编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始|七个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；初始条约不产生费用或功绩。游戏保留剧本及人物快照。
 交换与管理剧本|scenario-editor-overview scenario-editor-factions|剧本编辑器 → 导入剧本、导出剧本或目录删除 → 确认|导入完整校验后写入，重复编号另存副本；删除前确认，不影响已开局进度。若另一窗口已修改同一剧本，可将本窗草稿另存副本。
-编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 按名称、原主或羁绊查找 → 选择宝物 → 修改名称与效果，可选26种羁绊之一或调整武器属性增幅 → 保存配置|《吴子》默认加先锋，详情可查兵书取意。保存后用于新局，已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
+编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 按名称、原主或羁绊查找 → 选择宝物 → 修改名称与效果，可选26种羁绊之一并设为加1、2或3点，或调整武器属性增幅 → 保存配置|《吴子》默认加先锋2点，详情可查兵书取意。保存后用于新局，已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页或战役页 → 武将编辑器 → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
 查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail||内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。有机会时可查看促成人和用途，已使用时显示实际节省的时间或额外进度。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。

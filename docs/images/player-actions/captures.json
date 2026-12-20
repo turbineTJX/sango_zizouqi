@@ -140,7 +140,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:19.305Z",
+    "capturedAt": "2026-12-20T05:00:59.577Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "officer": {
@@ -152,7 +152,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:22.811Z",
+    "capturedAt": "2026-12-20T05:01:03.057Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "city-directory": {
@@ -644,8 +644,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:27.991Z",
-    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
+    "capturedAt": "2026-12-20T05:00:29.581Z",
+    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
   },
   "treasure-grant": {
     "title": "授予后立即装备，同类宝物归还国库",
@@ -656,8 +656,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:30.717Z",
-    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
+    "capturedAt": "2026-12-20T05:00:32.364Z",
+    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
   },
   "treasure-equipped": {
     "title": "装备与收回势力国库入口",
@@ -668,8 +668,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:31.124Z",
-    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
+    "capturedAt": "2026-12-20T05:00:32.785Z",
+    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1304,7 +1304,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:23.608Z",
+    "capturedAt": "2026-12-20T05:01:03.930Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "army-menu": {
@@ -1664,7 +1664,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:19.890Z",
+    "capturedAt": "2026-12-20T05:01:00.118Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-tactics": {
@@ -1676,7 +1676,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:21.579Z",
+    "capturedAt": "2026-12-20T05:01:01.837Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-stratagems": {
@@ -1688,7 +1688,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:22.091Z",
+    "capturedAt": "2026-12-20T05:01:02.365Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-aptitudes": {
@@ -1700,7 +1700,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:20.595Z",
+    "capturedAt": "2026-12-20T05:01:00.844Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "personnel-bonds": {
@@ -1712,7 +1712,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:21.107Z",
+    "capturedAt": "2026-12-20T05:01:01.358Z",
     "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
   },
   "battle-officer-aptitudes": {
@@ -1976,8 +1976,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:30.281Z",
-    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
+    "capturedAt": "2026-12-20T05:00:31.934Z",
+    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -2300,8 +2300,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:31.534Z",
-    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
+    "capturedAt": "2026-12-20T05:00:33.186Z",
+    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
   },
   "treasure-slots": {
     "title": "武器坐骑其它三栏同时装备",
@@ -2312,8 +2312,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:34.334Z",
-    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
+    "capturedAt": "2026-12-20T05:00:35.966Z",
+    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
   },
   "scenario-editor-overview": {
     "title": "剧本编辑概要",
@@ -2384,8 +2384,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:43.185Z",
-    "sourceHash": "254492cac6390d2cc2e3bbccdf4f9989463eedab119cc76258eed6aa172bb73c"
+    "capturedAt": "2026-12-20T05:00:44.470Z",
+    "sourceHash": "f85efce80af3ee9751ab4e0eb212b4728360af0b260c023865234ff2c7b09cb2"
   },
   "treasure-editor-landscape": {
     "title": "宝物编辑器手机横屏",
@@ -2396,8 +2396,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-20T04:35:43.548Z",
-    "sourceHash": "254492cac6390d2cc2e3bbccdf4f9989463eedab119cc76258eed6aa172bb73c"
+    "capturedAt": "2026-12-20T05:00:44.823Z",
+    "sourceHash": "f85efce80af3ee9751ab4e0eb212b4728360af0b260c023865234ff2c7b09cb2"
   },
   "officer-editor": {
     "title": "武将查找、五项能力与人物资料",
@@ -3224,8 +3224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:35:28.421Z",
-    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
+    "capturedAt": "2026-12-20T05:00:30.005Z",
+    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
   },
   "diplomacy-visitors": {
     "title": "旬初答复对方来使",
@@ -3344,7 +3344,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:11.073Z",
+    "capturedAt": "2026-12-20T05:00:51.613Z",
     "sourceHash": "b632fdba6c335c85d849a12caa5c2d8b1dd5ace95433c68f57f296b7d0792624"
   },
   "ability-overview-bonds": {
@@ -3356,7 +3356,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:22:11.928Z",
+    "capturedAt": "2026-12-20T05:00:52.486Z",
     "sourceHash": "b632fdba6c335c85d849a12caa5c2d8b1dd5ace95433c68f57f296b7d0792624"
   },
   "opportunity-market": {

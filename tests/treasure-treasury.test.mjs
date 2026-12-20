@@ -47,7 +47,23 @@ test('a confiscated bond treasure stops contributing but preserves the historica
  assert.equal(rank(b,0,'bondTiger'),5);
  assert.equal(a.field.shield,0);assert.ok(validFieldBonds(b,a,true));
  assert.ok(!validFieldBonds(b,a,false));
- a.field.full.bondTiger.confiscated.owner='chu';
+ a.units.find(u=>u.id==='person-472').field.lostBondItems.twinIronHalberds=b.tick+1;
+ assert.ok(!validFieldBonds(b,a,true));
+});
+test('多名武将同时失去同项宝物，读档只保留原满档记录',()=>{
+ const s=newCampaign(7),d=defaultCustomBattle();
+ for(const id of ['threeStrategies','redFirmament','imperialSeal'])put(s,id,'cao');
+ d.ownTeam=[{...d.ownTeam[0],id:'jia',treasureIds:['redFirmament','threeStrategies']},
+  {...d.ownTeam[0],id:'chu',treasureIds:['imperialSeal']}];
+ const b=generateBattle(d).battle,a=b.sides[0];lockDeployment(b);
+ assert.equal(rank(b,0,'bondWarlord'),5);assert.ok(a.field.full.bondWarlord);
+ s.campaign.battles.push({id:'live',settled:false,battle:b});
+ for(const c of s.cities.filter(c=>c.owner==='cao'))c.owner='yuan';
+ noteTalentCityCapture(s,'cao','yuan','live-multiple');
+ assert.equal(rank(b,0,'bondWarlord'),0);
+ const restored=JSON.parse(JSON.stringify(b));
+ assert.ok(validFieldBonds(restored,restored.sides[0],true));
+ delete a.units.find(u=>u.id==='chu').field.lostBondItems;
  assert.ok(!validFieldBonds(b,a,true));
 });
 test('an actual captive keeps its fate when the sealed original transfers to the conquering treasury',()=>{

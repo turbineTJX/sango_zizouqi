@@ -2,7 +2,6 @@ import {equippedTreasureIds,treasureSlot,setTreasureEquipment,removeTreasureEqui
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ANCIENT_TREASURES,THREE_KINGDOMS_MASTERPIECES,treasureOrigin} from '../data/design/treasure-origins.mjs';
-import {fieldBondGrade} from '../data/design/field-bonds.mjs';
 import {TREASURE_DESIGNS,TREASURE_RULES} from '../data/design/treasures.mjs';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,transferOfficer,appointGovernor} from '../strategic-campaign.mjs';
 import {treasureRecord,treasureOfficerRows,treasureResident,manageTreasuresAI,grantTreasure,equipTreasure,storeTreasure,recordTreasureWork,finishTreasureTurn,settleBattleTreasures,treasureCaptureCandidates,validateTreasures,conquerTreasures} from '../treasures.mjs';
@@ -12,7 +11,7 @@ import {hasStrategicTrait} from '../strategic-traits.mjs';
 import {defaultCustomBattle,validateCustomBattle} from '../custom-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {makeOfficer,lockDeployment,stepBattle,validateSave,fillSlots} from '../engine.mjs';
-import {bondLevels,nativeBondLevels,personalBondStrength,sideBonds} from '../bonds.mjs';
+import {bondLevels,personalBondStrength,sideBonds} from '../bonds.mjs';
 import {bondSummary} from '../bond-display.mjs';
 import {treasureBondBonus,treasureBondBonuses,recordTreasureDamage} from '../treasure-battle.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
@@ -41,10 +40,10 @@ test('treasure details use short effect fields for all items and edited entry ef
  for(const [id,d] of Object.entries(TREASURE_DESIGNS)){
   const text=fields(id,d);
   if(d.kind==='attribute')assert.ok(text.includes(d.percent+'%'));
-  if(d.kind==='bond')assert.match(text,/原有.*1 或 2 点/);
+  if(d.kind==='bond')assert.match(text,/可新增羁绊/);
   if(d.kind==='entry')assert.ok(text.includes(TREASURE_EFFECTS[d.status]));
  }
- assert.match(fields('wuzi',TREASURE_DESIGNS.wuzi),/先锋 \+1.*选练锐卒/);
+ assert.match(fields('wuzi',TREASURE_DESIGNS.wuzi),/先锋 \+2.*选练锐卒/);
  assert.doesNotMatch(fields('wuzi',changeTreasureEffect(TREASURE_DESIGNS.wuzi,'bond','bondSpear')),/选练锐卒/);
  for(const [key,name] of Object.entries(TREASURE_EFFECTS)){
   const text=fields('redHare',changeTreasureEffect(TREASURE_DESIGNS.redHare,'entry',key,3));
@@ -65,11 +64,14 @@ test('catalogue is bounded and seven new worlds have one physical record per tre
 test('ancient prizes stay hidden, personal treasures start with their designated owners and the AI leaves surplus in storage',()=>{
  assert.equal(ANCIENT_TREASURES.length,19);
  for(const key of ['mozi','wuzi','artOfWar','liGuangBow','redFirmament'])assert.ok(ANCIENT_TREASURES.includes(key));
+ const counts=[0,0,0];
  for(const [key,d] of Object.entries(TREASURE_DESIGNS)){
-  if(ANCIENT_TREASURES.includes(key)){
-   assert.equal(d.kind,'bond');assert.ok(['A','S'].includes(fieldBondGrade(d.bondId)));
-  }else if(d.kind==='bond'&&!THREE_KINGDOMS_MASTERPIECES.includes(key))assert.equal(fieldBondGrade(d.bondId),'B',d.name);
+  if(ANCIENT_TREASURES.includes(key)||THREE_KINGDOMS_MASTERPIECES.includes(key)){
+   assert.equal(d.kind,'bond');assert.ok([2,3].includes(d.bonus),d.name);
+  }else if(d.kind==='bond')assert.equal(d.bonus,1,d.name);
+  if(d.kind==='bond')counts[d.bonus-1]++;
  }
+ assert.deepEqual(counts,[33,19,5]);
  for(const spec of NATIONAL_SCENARIO_DESIGNS){
   const s=newCampaign(19,spec.id,'cao'),items=s.campaign.treasures.items;
   assert.ok(!s.campaign.treasures.events.some(e=>e.kind==='grant'));
@@ -83,6 +85,11 @@ test('ancient prizes stay hidden, personal treasures start with their designated
    if(absent)assert.equal(t.state,'absent',t.id);
   }
   if(spec.kind==='fictional'){
+   const sunJian=treasureOfficerRows(s).find(row=>row.unit.id===treasureRecord(s,'imperialSeal').holderId).unit;
+   const strength=personalBondStrength(sunJian);
+   assert.equal(sunJian.id,'person-366');
+   assert.equal(strength.base.bondWarlord,undefined);assert.equal(strength.levels.bondWarlord,3);
+   assert.equal(strength.points,strength.nativePoints+3);
    const bow=treasureRecord(s,'luBuBow');
    assert.equal(bow.state,'treasury');assert.equal(bow.originalOwner,'person-661');
    assert.equal(treasureRecord(s,'xuAxe').holderId,'person-291');
@@ -93,7 +100,7 @@ test('ancient prizes stay hidden, personal treasures start with their designated
   }
  }
 });
-test('weapons supply one lasting attribute or one personal bond point while equipped',()=>{
+test('weapons supply one lasting attribute or one personal bond bonus while equipped',()=>{
  const weapons=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.category==='weapon');
  assert.equal(weapons.filter(([,d])=>d.kind==='attribute').length,53);
  assert.equal(weapons.filter(([,d])=>d.kind==='bond').length,26);
@@ -102,7 +109,7 @@ test('weapons supply one lasting attribute or one personal bond point while equi
   const bare={...u,treasureIds:[]};
   for(const tick of [0,20,180]){
    b.tick=tick;
-   if(d.kind==='bond'){assert.deepEqual(treasureBondBonuses(u,{[d.bondId]:1}),[{id:d.bondId,points:1}]);continue;}
+   if(d.kind==='bond'){assert.deepEqual(treasureBondBonuses(u),[{id:d.bondId,points:d.bonus}]);continue;}
    const withWeapon=unitAttributes(u,b),without=unitAttributes(bare,b);
    assert.ok(Math.abs(withWeapon[d.attribute]/without[d.attribute]-(1+d.percent/100))<1e-9,d.name);
    if(d.attribute==='attackSpeed')assert.ok(Math.abs(without.attackInterval/withWeapon.attackInterval-(1+d.percent/100))<1e-9,d.name);
@@ -125,15 +132,19 @@ test('the five military classics reward their strategic theme independently of t
   assert.equal(TREASURE_DESIGNS[id].bondId,key);
   assert.ok(ANCIENT_TREASURES.includes(id));
  }
- const book={treasureIds:['wuzi']};
- assert.deepEqual(treasureBondBonuses(book,{bondSpear:2}),[]);
- assert.deepEqual(treasureBondBonuses(book,{bondVanguard:1}),[{id:'bondVanguard',points:1}]);
+ const book={treasureIds:['wuzi'],bondGrowth:{levels:{bondSpear:2}}};
+ assert.deepEqual(personalBondStrength(book).levels,{bondSpear:2,bondVanguard:2});
 });
-test('21 default bonds accept a point only for a native 1 or 2, while unrelated bonds remain unavailable',()=>{
+test('all 21 default bonds can be granted from zero or added to native points without truncation',()=>{
  const keys=new Set();
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,v])=>v.kind==='bond')){
   keys.add(d.bondId);
-  for(const n of [0,1,2,3])assert.deepEqual(treasureBondBonuses({treasureIds:[id]},{[d.bondId]:n}),n===1||n===2?[{id:d.bondId,points:1}]:[],d.name);
+  for(const n of [0,1,2,3]){
+   const base=n?{[d.bondId]:n}:{};
+   const power=personalBondStrength({treasureIds:[id],bondGrowth:{levels:base}});
+   assert.equal(power.levels[d.bondId],n+d.bonus,d.name);
+   assert.equal(power.nativePoints,n);assert.equal(power.treasurePoints,d.bonus);
+  }
  }
  assert.equal(keys.size,21);
  for(const key of ['Charm','Heroine','Mercy','Wind'])assert.ok(!keys.has('bond'+key));
@@ -228,7 +239,7 @@ test('AI allocates a city treasure to an eligible officer in another city withou
 
 test('a 3-point officer still needs a second holder even with a book',()=>{
  const u={...makeOfficer('cao'),status:'active',side:0,hp:3000,treasureId:'sunZiNotes'};
- assert.deepEqual(treasureBondBonus(u,nativeBondLevels(u)),{id:'bondStrategist',points:1});
+ assert.deepEqual(treasureBondBonus(u),{id:'bondStrategist',points:1});
  assert.equal(bondLevels(u).bondStrategist,3);
  assert.equal(personalBondStrength(u).points,8);
  assert.deepEqual(sideBonds({sides:[{units:[u]}]},0).bondStrategist,{points:3,tier:0});

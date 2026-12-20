@@ -13,9 +13,8 @@ import {playerFaction,isAIControlled} from './player-faction.mjs';
 import {DOMESTIC_ACTION_DESIGNS} from './data/design/domestic-actions.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
 import {rank} from './field-rules.mjs';
-import {boostingTreasure} from './treasure-battle.mjs';
 import {FIELD_BONDS} from './data/design/field-bonds.mjs';
-import {nativeBondLevels,personalBondStrength} from './bonds.mjs';
+import {personalBondStrength} from './bonds.mjs';
 import {refreshTreasureStatuses} from './treasure-statuses.mjs';
 
 const integer=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
@@ -96,12 +95,12 @@ export function treasureBondPreview(s,id,u){
  if(d?.kind!=='bond'&&old?.kind!=='bond')return null;
  const next={...u};setTreasureEquipment(next,id,s);
  const before=personalBondStrength(u),after=personalBondStrength(next);
- const key=d?.bondId||old.bondId,label=FIELD_BONDS[key].name,base=before.base[key]||0;
+ const key=d?.bondId||old.bondId,label=FIELD_BONDS[key].name;
  const from=before.levels[key]||0,to=after.levels[key]||0;
- let text=!base?'无'+label:base===TREASURE_RULES.bondCap?label+'已满':from===to?label+'不变':label+' '+from+' → '+to;
+ let text=from===to?label+'不变':label+' '+from+' → '+to;
  const lost=old?.bondId;
- if(lost&&lost!==key&&before.levels[lost]>after.levels[lost]){
-  text+='，'+FIELD_BONDS[lost].name+' '+before.levels[lost]+' → '+after.levels[lost];
+ if(lost&&lost!==key&&before.levels[lost]>(after.levels[lost]||0)){
+  text+='，'+FIELD_BONDS[lost].name+' '+before.levels[lost]+' → '+(after.levels[lost]||0);
  }
  return {text,from,to,before:before.points,after:after.points};
 }
@@ -141,9 +140,8 @@ export function conquerTreasures(s,oldFaction,newFaction,eventId){
   for(const [key,status]of Object.entries(u.statuses||{}))if(status.sourceTreasure===id&&!status.sources)delete u.statuses[key];
   const shield=u.statuses?.shield;if(shield){if(!shield.layers.length)delete u.statuses.shield;else{shield.amount=shield.layers.reduce((n,l)=>n+l.amount,0);shield.until=Math.max(...shield.layers.map(l=>l.until));}}
   const key=treasureDesign(id,u)?.bondId,full=key&&r.battle.sides[u.side].field?.full[key];
-  if(full?.members.includes(u.id)&&boostingTreasure(u,key,nativeBondLevels(u)[key])===id){
-   full.confiscated??={owner:u.id,item:id,tick:r.battle.tick};
-  }
+  // Preserve the old loadout only as evidence for past triggers and spent protections.
+  if(key&&u.field)(u.field.lostBondItems??={})[id]=r.battle.tick;
   if(u.treasureEntries)delete u.treasureEntries[id];removeTreasureEquipment(u,id);
   if(full&&key==='bondTiger'&&rank(r.battle,u.side,key)<6)r.battle.sides[u.side].field.shield=0;
  }

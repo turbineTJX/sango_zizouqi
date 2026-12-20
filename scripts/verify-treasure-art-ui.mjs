@@ -46,7 +46,7 @@ try{
   await fight.locator('[data-unit="jia"] .map-portrait-row').click();assert.match(await fight.locator('.battle-brief-effects').innerText(),/减伤/);assert.doesNotMatch(await fight.locator('.battle-brief-effects').innerText(),/休整/);if(!await fight.locator('.battle-inspection-more').evaluate(e=>e.open))await fight.locator('.battle-inspection-more>summary').click();assert.equal(await fight.locator('.battle-inspection-more .attribute-card dl div').filter({has: fight.getByText('白羽扇',{exact:true})}).locator('dd').textContent(),'112%');for(const item of ['白羽扇','四轮车','凤凰羽衣'])assert.match(await fight.locator('.battle-inspection-more').innerText(),new RegExp(item));await fight.screenshot({path:`${out}/${name}-new-equipment.png`,animations:'disabled'});
   await fight.locator('[data-unit="liao"] .map-portrait-row').click();
   if(!await fight.locator('.battle-inspection-more').evaluate(e=>e.open))await fight.locator('.battle-inspection-more>summary').click();
-  assert.match(await fight.locator('.battle-inspection-more').innerText(),/先锋2.*宝物1/);
+  assert.match(await fight.locator('.battle-inspection-more').innerText(),/先锋3.*宝物2/);
   results.push({name,images:160,categories:true,threeSlots:true,replacementCancel:true,replacementConfirmed:true,otherSlotsPreserved:true,actualNativeModels:true,weaponBonusWithTwoStatuses:true,newEntryEffects:true,smallImages:true});await combat.close();
  }
  assert.deepEqual(errors,[]);await writeFile(`${out}/result.json`,JSON.stringify({passed:true,results,errors},null,2));console.log('PASS 160 item thumbnails, category filters, three slots, replacement/cancel and officer details in all three viewports; native models and simultaneous original/new battle effects on desktop and landscape; portrait rotation guard.');

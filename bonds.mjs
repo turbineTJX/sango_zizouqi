@@ -8,7 +8,7 @@ import {setStatus} from './battle-status-effects.mjs';
 import {STATUS_DEFINITIONS} from './data/design/battle-statuses.mjs';
 import {grantBondDebuffs} from './bond-debuffs.mjs';
 import {hexDistance} from './hex-grid.mjs';
-import {libraryBonds,activeBonds,bondBlocksEffect,bondCaps,bondLevels,bondOnField,bondOperational,bondSource,bondSwiftEffect,bondValorRule,sideBonds} from './bond-state.mjs';
+import {libraryBonds,activeBonds,bondBlocksEffect,nativeBondLevels,bondLevels,bondOnField,bondOperational,bondSource,bondSwiftEffect,bondValorRule,sideBonds} from './bond-state.mjs';
 export * from './bond-state.mjs';
 
 export function bondAttributes(b,u){
@@ -26,12 +26,16 @@ export function bondAttributes(b,u){
  return mods;
 }
 export function bondList(u,b){
- const current=bondLevels(u),side=sideBonds(b,u.side),active=new Set(activeBonds(b,u).filter(x=>x.special!=='entryPower'||(u.bondEntry?.powerUntil||0)>(b?.tick||0)).map(x=>x.id));
+ const current=bondLevels(u),native=nativeBondLevels(u),side=sideBonds(b,u.side),active=new Set(activeBonds(b,u).filter(x=>x.special!=='entryPower'||(u.bondEntry?.powerUntil||0)>(b?.tick||0)).map(x=>x.id));
  if(u.hp>u.maxHp*BOND_DESIGNS.bondLastStand.hpThreshold)active.delete('bondLastStand');
  if(!adjacentBondAlly(b,u))active.delete('bondMuster');
  if(!bondSwiftEffect(b,u))active.delete('bondSwift');
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
- return Object.entries(bondCaps(u)).map(([id,cap])=>({id,...BOND_DESIGNS[id],domain:'battle',level:current[id]||0,unlocked:!!current[id],cap:Math.max(cap,current[id]||0),nativePoints:cap,treasurePoints:Math.max(0,(current[id]||0)-cap),state:active.has(id)?'在场生效':'未生效',description:`个人贡献 ${current[id]||0} 点${current[id]>cap?'（含宝物 +1）':''}；${b?`场上合计 ${side[id]?.points||0} 点；`:''}${BOND_DESIGNS[id].description}`}));
+ return Object.entries(current).map(([id,level])=>{
+  const nativePoints=native[id]||0,treasurePoints=level-nativePoints;
+  return {id,...BOND_DESIGNS[id],domain:'battle',level,unlocked:!!level,cap:level,nativePoints,treasurePoints,state:active.has(id)?'在场生效':'未生效',
+   description:'个人贡献 '+level+' 点'+(treasurePoints?'（含宝物 +'+treasurePoints+'）':'')+'；'+(b?'场上合计 '+(side[id]?.points||0)+' 点；':'')+BOND_DESIGNS[id].description};
+ });
 }
 export const adjacentBondAlly=(b,u)=>(b?.sides?.[u.side]?.units||[]).some(v=>v!==u&&bondOnField(v)&&hexDistance(v,u)===1);
 export function bondDamage(b,u,target,kind){

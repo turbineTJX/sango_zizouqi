@@ -1,24 +1,37 @@
-import {TREASURE_BOND_IDS,TREASURE_RULES,treasureDesign} from './data/design/treasures.mjs';
+import {TREASURE_BOND_IDS,validBondBonus,treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
-export const canBoostBond=(d,points)=>d?.kind==='bond'&&d.bonus===TREASURE_RULES.bondBonus&&
- points>0&&points<TREASURE_RULES.bondCap&&TREASURE_BOND_IDS.includes(d.bondId);
-export function boostingTreasure(u,id,points){
- if(!points||points>=TREASURE_RULES.bondCap||!u.treasureId&&!u.treasureIds?.length)return null;
- for(const item of equippedTreasureIds(u)){
-  const d=treasureDesign(item,u);
-  if(d?.bondId===id&&canBoostBond(d,points))return item;
+export const canBoostBond=d=>d?.kind==='bond'&&validBondBonus(d.bonus)&&TREASURE_BOND_IDS.includes(d.bondId);
+// One winning item per wearer and bond. Equal bonuses retain slot order.
+export function boostingTreasure(u,id){
+ if(!u.treasureId&&!u.treasureIds?.length)return null;
+ let item=null,best=0;
+ for(const key of equippedTreasureIds(u)){
+  const d=treasureDesign(key,u);
+  if(d?.bondId===id&&d.bonus>best&&canBoostBond(d)){best=d.bonus;item=key;}
  }
- return null;
+ return item;
 }
-export function treasureBondBonuses(u,levels){
+export function treasureBondPoints(u,id){
+ const item=boostingTreasure(u,id);
+ return item?treasureDesign(item,u).bonus:0;
+}
+export function treasureBondBonuses(u){
  const bonuses=[];
- for(const id of equippedTreasureIds(u)){
-  const d=treasureDesign(id,u);
-  if(canBoostBond(d,levels[d?.bondId])&&!bonuses.some(b=>b.id===d.bondId))bonuses.push({id:d.bondId,points:d.bonus});
+ for(const key of equippedTreasureIds(u)){
+  const d=treasureDesign(key,u);
+  if(canBoostBond(d)&&boostingTreasure(u,d.bondId)===key)bonuses.push({id:d.bondId,points:d.bonus});
  }
  return bonuses;
 }
-export const treasureBondBonus=(u,levels)=>treasureBondBonuses(u,levels)[0]||null;
+export function withTreasureBonds(u,base){
+ if(!u.treasureId&&!u.treasureIds?.length)return base;
+ const bonuses=treasureBondBonuses(u);
+ if(!bonuses.length)return base;
+ const levels={...base};
+ for(const {id,points} of bonuses)levels[id]=(base[id]||0)+points;
+ return levels;
+}
+export const treasureBondBonus=u=>treasureBondBonuses(u)[0]||null;
 export function grantTreasureEntries(b,units,apply){
  for(const u of units){
   if(u.status!=='active'||u.hp<=0||u.isDecoy)continue;

@@ -64,26 +64,26 @@ for(const item of ['artOfWar','mozi','hanFeizi','warStates','qinScore','simaArt'
   const {b,army,state}=battle(d.groups[0],{gear:[item]});
   assert.equal(rank(b,0,key),3);
   const display=sideBondDetails(b,0)[key];
-  assert.equal(display.tier,2);assert.equal(display.points,4);
+  assert.equal(display.tier,2);assert.equal(display.points,3+TREASURE_DESIGNS[item].bonus);
   assert.equal(display.missing,OFFICER_DESIGNS[d.groups[1][0]].name);
   assert.equal(army.field.full[key],undefined);
   army.field.full[key]={tick:0,members:d.groups[0]};
   assert.throws(()=>resume(state),/在场羁绊/);
  });
 }
-for(const [i,[item,...names]] of kits.entries())test(TREASURE_DESIGNS[item].name+'计入持有者，恰好补到满档，退出或换装后不残留',()=>{
+for(const [i,[item,...names]] of kits.entries())test(TREASURE_DESIGNS[item].name+'计入持有者，达到满档并保留实际点数，退出或换装后不残留',()=>{
  const key=TREASURE_DESIGNS[item].bondId,top=FIELD_BONDS[key].actions.length+1,side=i%2;
  const {state,b,ours,army}=battle(names,{side,gear:[item]}),u=ours.find(v=>v.id===byName[names[0]]);
- const strength=personalBondStrength(u);
- assert.equal(strength.levels[key],strength.base[key]+1);
- assert.equal(strength.points,strength.nativePoints+1);
+ const strength=personalBondStrength(u),bonus=TREASURE_DESIGNS[item].bonus,total=top-1+bonus;
+ assert.equal(strength.levels[key],strength.base[key]+bonus);
+ assert.equal(strength.points,strength.nativePoints+bonus);
  assert.equal(bondList(u,b).find(r=>r.id===key).level,strength.levels[key]);
- assert.ok(personalBondsMarkup(u,b).includes('合计 '+strength.points+' 点（含宝物 +1）'));
- assert.equal(bondSummary(ours).find(row=>row.id===key).points,top);
+ assert.ok(personalBondsMarkup(u,b).includes('合计 '+strength.points+' 点（含宝物 +'+bonus+'）'));
+ assert.equal(bondSummary(ours).find(row=>row.id===key).points,total);
  assert.equal(rank(b,side,key),top);
- assert.deepEqual(sideBondDetails(b,side)[key],{holders:names.length,points:top,tier:top-1,treasurePoints:1});
+ assert.deepEqual(sideBondDetails(b,side)[key],{holders:names.length,points:total,tier:top-1,treasurePoints:bonus});
  const members=bondContributors(ours,b,side,key);
- assert.equal(members.reduce((n,r)=>n+r.points,0),top);
+ assert.equal(members.reduce((n,r)=>n+r.points,0),total);
  assert.ok(army.field.full[key]);
  if(key==='bondTiger')assert.equal(army.field.shield,3000);
  const copy=resume(state);tick(b);tick(copy.battle);assert.deepEqual(copy.battle,b);
@@ -96,6 +96,27 @@ for(const [i,[item,...names]] of kits.entries())test(TREASURE_DESIGNS[item].name
 });
 const tick=b=>stepBattle(b,{aiSides:[],pauseForReinforcements:false});
 const resume=state=>validateSave(JSON.parse(JSON.stringify(state)));
+test('两名没有原生先锋的武将分别持书、持剑，各自贡献点数并参与实战',()=>{
+ const {state,b,ours}=battle(neutral.slice(21,23),{gear:['wuzi','ganjiang']});
+ const u=ours[0];
+ assert.equal(rank(b,0,'bondVanguard'),4);
+ assert.deepEqual(sideBondDetails(b,0).bondVanguard,{points:4,tier:3,holders:2,treasurePoints:4});
+ assert.match(personalBondsMarkup(u,b),/先锋2（宝物2） · 生效/);
+ assert.deepEqual(bondContributors(ours,b,0,'bondVanguard').map(row=>row.treasurePoints),[2,2]);
+ assert.equal(rank(resume(state).battle,0,'bondVanguard'),4);
+ u.withdrawing=true;
+ assert.deepEqual(sideBondDetails(b,0).bondVanguard,{points:2,tier:0,holders:1,treasurePoints:2});
+ assert.equal(rank(b,0,'bondVanguard'),0);
+});
+test('装备新增的奇策计作持有人，宝物点数不冒充核心人物',()=>{
+ for(const core of [false,true]){
+  const {state,b}=battle([core?'庞统':neutral[23],neutral[24]],{gear:['sixTeachings','artOfWar']});
+  const row=sideBondDetails(b,0).bondScheme;
+  assert.equal(row.holders,2);assert.equal(row.treasurePoints,5);
+  assert.equal(row.points,core?7:5);assert.equal(rank(b,0,'bondScheme'),core?4:3);
+  assert.equal(rank(resume(state).battle,0,'bondScheme'),core?4:3);
+ }
+});
 test('276 people have fixed levels, no single holder activates even at 3 points',()=>{
  assert.equal(BOND_IDS.length,30);assert.equal(bondOverview().groups.length,6);
  const assigned=Object.keys(BOND_ASSIGNMENTS).filter(id=>Object.keys(BOND_ASSIGNMENTS[id]).length);
@@ -202,6 +223,16 @@ test('shield and extra crossbows have independent schedules, pierce consumes no 
  const t=x.theirs[0];tick(x.b);
  assert.ok(t.hp<3000);assert.equal(x.foes.field.shield,3000);
  assert.equal(x.ours[0].field.boltAt,4);assert.equal(x.ours[0].intent,0);resume(x.state);
+});
+test('原本没有死士的武将装备莫邪后也能在战斗中免死，读档不刷新',()=>{
+ const x=isolate(battle([neutral[25],'曹昂'],{gear:['moye']})),t=x.ours[0],u=x.theirs[0];
+ assert.equal(personalBondStrength(t).base.bondDefiant,undefined);
+ assert.equal(rank(x.b,0,'bondDefiant'),4);
+ t.hp=3;t.battleDamage=2997;u.cooldown=0;tick(x.b);
+ assert.equal(t.hp,1);assert.equal(x.army.field.receipts.bondDefiant.count,1);
+ const restored=resume(x.state).battle;
+ assert.equal(restored.sides[0].units[0].field.standUntil,t.field.standUntil);
+ tick(x.b);tick(restored);assert.deepEqual(restored,x.b);
 });
 test('one lifeline at a time, a second lethal hit cannot reset either protection',()=>{
  for(const [names,key] of [[['傅佥','曹昂'],'bondDefiant'],[['吴国太','卞氏','刘备'],'bondMercy']]){
