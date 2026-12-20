@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声线工作台 · 三国君临</title><link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header><div class="bar">
+ <div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#edb37a"/><path d="M7 15v6m5-11v16m6-20v24m6-19v14m5-10v6" stroke="#183d34" stroke-width="2.8" stroke-linecap="round"/></svg>声线工作台</div>
+ <span class="series">三国 · 君临</span><span class="grow"></span><span id="env">检测引擎中</span>
+ <button id="export" class="border">导出制作方案 ↓</button>
+</div></header>
+<main>
+ <aside>
+  <div class="section"><h2>武将名册</h2><span id="count" class="mute"></span></div>
+  <input type="search" placeholder="搜索武将、别名或编号" id="search" aria-label="搜索武将">
+  <div class="filters" id="filters"><button class="selected">全部</button><button>有录音</button><button>已选定</button></div>
+  <div id="roster"></div>
+ </aside>
+ <div id="center">
+  <div class="hero"><div id="seal"></div><div><h1 id="heroName">孙策</h1><div id="heroMeta"></div></div>
+   <span class="grow"></span><button class="subtle" id="restore">恢复默认</button>
+  </div>
+  <section>
+   <div class="section"><h2>选择声线</h2><span class="hint">Qwen3-TTS · 1.7B</span></div>
+   <div class="filters" id="banks"><button class="selected">中文预设</button><button>其他预设</button><button>原创设计</button></div>
+   <div id="voices"></div><div id="voiceInfo" class="hint"></div>
+  </section>
+  <section>
+   <div class="section"><h2>角色与表演</h2><button class="plain" id="save">保存设置</button></div>
+   <div class="double">
+    <label>年龄感 <span class="age"><input id="age" type="range" min="18" max="85"><output id="years"></output></span></label>
+    <label>音区<select id="pitch"></select></label>
+    <label>音色<select id="texture"></select></label>
+    <label>节奏<select id="pace"></select></label>
+   </div>
+   <label>发令力度<div id="acting" class="segments"></div></label>
+   <label>人物特征<textarea id="notes" rows="2" maxlength="120"></textarea></label>
+   <div class="double" id="lines">
+    <label>近身领命<input id="near" maxlength="44"></label>
+    <label>战场发令<input id="battle" maxlength="44"></label>
+   </div>
+   <details id="custom"><summary>单独指导战场发令</summary><textarea id="direction" aria-label="战场专用表演指令" maxlength="120" rows="3" placeholder="留空使用上方设置。填写后仅替换军令的完整表演指令，不改变近身应答。"></textarea></details>
+   <div class="row bottom"><label id="seedBox" hidden>声线编号 <input id="seed" type="number" min="1" max="9999"></label>
+   <label>录次 <input id="take" type="number" min="1" max="9999"></label><span class="grow"></span>
+   <button id="render" class="primary">生成两段试音</button></div>
+   <div class="hint" id="status" role="status"></div>
+  </section>
+ </div>
+ <div id="listening">
+  <section class="listen">
+   <div class="section"><h2>录音对比</h2><button id="blind" class="border">盲听</button></div>
+   <div id="slots"></div>
+   <div class="row"><button id="sequence" class="subtle">顺序播放</button><button id="download" class="subtle">试音包 ↓</button><button id="full" class="primary">制作 29 句语音包</button></div>
+   <div class="hint" id="comparison"></div>
+  </section>
+  <section id="qa"><div class="section"><h2>听审记录</h2><span class="hint" id="reviewTitle"></span></div>
+   <div id="checks"></div><textarea id="note" maxlength="200" placeholder="例如，军令字头清楚，但收尾偏轻" rows="2" aria-label="听审意见"></textarea>
+   <div class="row"><button class="primary" id="keep">选定这版声线</button><button id="revise" class="subtle">标记待修</button><button id="clear" class="plain">撤销</button></div>
+  </section>
+  <section><div class="section"><h2>版本记录</h2><span class="hint">点击载入设置</span></div><div id="history"></div></section>
+ </div>
+</main>
+<footer>AI 合成试音 · 本机离线运行 · 选定声线后仍需逐句审核，试音包不会覆盖游戏录音</footer>
+<dialog id="sheet">
+ <div class="section"><h2 id="sheetTitle"></h2><button class="subtle" id="close">关闭</button></div>
+ <div class="row"><select id="packList" aria-label="已生成的候选包"></select><button id="getPack" class="primary">下载候选包 ↓</button></div>
+ <p class="hint" id="sheetStatus"></p>
+ <div id="sheetRows"></div>
+ <div class="row actions"><button class="plain" id="saveSheet">保存台词</button><span class="grow"></span><button class="subtle" id="exportSheet">导出批量方案</button><button class="primary" id="makePack">生成候选包</button></div>
+ <div class="hint" id="sheetInfo">两句试音沿用当前版本。候选包需逐句复听和实机验收后再接入。</div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script type="module" src="/app.js"></script></body></html>
