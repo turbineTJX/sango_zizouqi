@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TREASURE_DESIGNS,treasureDesign} from '../data/design/treasures.mjs';
 import {defaultTreasurePack,validateTreasurePack,changeTreasureEffect} from '../treasure-catalog.mjs';
+import {sideBondDetails,personalBondStrength} from '../bonds.mjs';
+import {rank} from '../field-rules.mjs';
 import {TreasureEditor} from '../treasure-editor.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
@@ -22,7 +24,8 @@ test('treasure editor rejects malformed catalogues and unsupported powers withou
  await editor.importFile({size:1,async text(){return '{bad';}});assert.equal(editor.draft.treasures.skyHalberd.name,'本机画戟');
 });
 test('treasure editor saves, switches effects, imports atomically and supports undo and reset',async()=>{
- let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';assert.throws(()=>changeTreasureEffect(e.draft.treasures.skyHalberd,'bond','bondSpear'));
+ let stored;const e=new TreasureEditor({storage:{async write(p){stored=structuredClone(p);}}});e.selected='skyHalberd';assert.throws(()=>changeTreasureEffect(e.draft.treasures.skyHalberd,'bond','bondMusic'));
+ e.change('kind','bond');e.change('effect','bondSpear');assert.equal(validateTreasurePack(e.draft).treasures.skyHalberd.bondId,'bondSpear');
  e.change('kind','attribute');e.change('effect','attackSpeed');e.change('percent',9);assert.equal(e.draft.treasures.skyHalberd.bondId,undefined);await e.save();assert.deepEqual(stored,e.pack);assert.equal(e.saved,true);
  await e.action('reset',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);await e.action('undo',{},null);assert.equal(e.saved,true);await e.action('redo',{},null);assert.deepEqual(e.draft.treasures.skyHalberd,TREASURE_DESIGNS.skyHalberd);
  await e.importFile({size:100,async text(){return JSON.stringify(custom());}});assert.equal(e.draft.treasures.skyHalberd.name,'试制画戟');assert.notDeepEqual(e.draft,e.pack);
@@ -37,6 +40,21 @@ test('edited equipment uses the saved attribute throughout combat',()=>{
  assert.deepEqual(restored,s);assert.equal(boost(),1.09);
  const bad=structuredClone(s);bad.battle.sides[0].units[0].treasureDesigns.skyHalberd.percent=8;assert.throws(()=>validateSave(bad),/宝物配置/);
  removeTreasureEquipment(u,'skyHalberd');assert.equal(boost(),undefined);
+});
+test('two edited items on different officers contribute a single shared point and retain both personal bonuses on reload',()=>{
+ const pack=custom(),d=defaultCustomBattle();
+ pack.treasures.skyHalberd=changeTreasureEffect(pack.treasures.skyHalberd,'bond','bondStrategist');
+ d.ownTeam=[{...d.ownTeam[0],id:'cao',treasureIds:['skyHalberd']},{...d.ownTeam[0],id:'jia',treasureIds:['artOfWar']}];
+ const s=generateBattle(d,{treasureDesigns:pack.treasures}),b=s.battle;
+ lockDeployment(b);
+ for(const u of b.sides[0].units)assert.equal(personalBondStrength(u).levels.bondStrategist,3);
+ const expected={points:5,tier:4,holders:2,treasurePoints:1};
+ assert.deepEqual(sideBondDetails(b,0).bondStrategist,expected);
+ assert.equal(rank(b,0,'bondStrategist'),5);
+ assert.deepEqual(sideBondDetails(validateSave(structuredClone(s)).battle,0).bondStrategist,expected);
+ b.sides[0].units[0].withdrawing=true;
+ assert.deepEqual(sideBondDetails(b,0).bondStrategist,{points:3,tier:0,holders:1,treasurePoints:1});
+ assert.equal(rank(b,0,'bondStrategist'),0);
 });
 test('normal-mode grants, replacement and day execution preserve the saved treasure configuration',()=>{
  const s=newCampaign(7,null,'cao',{treasureDesigns:custom().treasures}),u=s.cities.find(c=>c.id==='chenliu').units[0];
@@ -81,18 +99,32 @@ test('不同宝物的两窗修改可合并与撤销，同一件的冲突保留�
 });
 
 test('old bond items retain their name and migrate while unrelated edits and the original file survive',()=>{
- const p=custom();
+ const p=custom();p.version=2;
  p.treasures.artOfWar={kind:'bond',category:'book',bonus:1,bondId:'bondScholar',name:'私藏兵法',description:'智略增加1点'};
  const loaded=validateTreasurePack(p);
  assert.deepEqual(loaded.treasures.skyHalberd,p.treasures.skyHalberd);
  assert.equal(loaded.treasures.artOfWar.name,'私藏兵法');
- assert.equal(loaded.treasures.artOfWar.kind,'entry');
+ assert.equal(loaded.treasures.artOfWar.bondId,'bondStrategist');
  assert.equal(loaded.treasures.artOfWar.description,TREASURE_DESIGNS.artOfWar.description);
  assert.equal(p.treasures.artOfWar.bondId,'bondScholar');
  p.treasures.artOfWar.bonus=2;
  assert.throws(()=>validateTreasurePack(p));
 });
 
+test('v2 restores the 166 defaults while preserving renamed items, custom effects and new edits',()=>{
+ const p=custom();p.version=2;
+ p.treasures.artOfWar=changeTreasureEffect({...p.treasures.artOfWar,name:'家传孙子'},'entry','resolve',4);
+ p.treasures.redFirmament=changeTreasureEffect(p.treasures.redFirmament,'attribute','attack',8);
+ p.treasures.ganjiang=changeTreasureEffect(p.treasures.ganjiang,'attribute','attackSpeed',9);
+ const loaded=validateTreasurePack(p);
+ assert.equal(loaded.version,3);
+ assert.equal(loaded.treasures.artOfWar.bondId,'bondStrategist');
+ assert.equal(loaded.treasures.artOfWar.name,'家传孙子');
+ assert.equal(loaded.treasures.redFirmament.bondId,'bondVanguard');
+ assert.equal(loaded.treasures.ganjiang.percent,9);
+ loaded.treasures.redFirmament=p.treasures.redFirmament;
+ assert.deepEqual(validateTreasurePack(loaded),loaded);
+});
 test('旧宝物编辑配置只迁移已知的合法效果，保留自定名及原文件',()=>{
  const p=custom(),m=p.treasures.medicineBook;
  p.treasures.medicineBook={name:'家传医书',category:m.category,kind:'entry',status:'regrowth',steps:6,description:'休整',fraction:.01,cap:100,totalFraction:.06,totalCap:600};

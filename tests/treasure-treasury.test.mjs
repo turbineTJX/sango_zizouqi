@@ -6,6 +6,8 @@ import {grantTreasure,storeTreasure,treasureRecord,treasureOfficerRows,treasureL
 import {noteTalentCityCapture} from '../talent-lifecycle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
+import {rank} from '../field-rules.mjs';
+import {validFieldBonds} from '../field-save.mjs';
 import {lockDeployment} from '../engine.mjs';
 import {hasStatus} from '../tactics.mjs';
 import {fateRoll,officerLossResult,resolveOfficerLoss} from '../officer-fates.mjs';
@@ -32,6 +34,21 @@ test('extinction removes treasure effects from a different live battle',()=>{
  s.campaign.battles.push({id:'live',settled:false,battle:b});assert.ok(hasStatus(b,b.sides[0].units[0],'shield'));
  for(const c of s.cities.filter(c=>c.owner==='cao'))c.owner='yuan';noteTalentCityCapture(s,'cao','yuan','live-extinction');
  assert.deepEqual(equippedTreasureIds(b.sides[0].units[0]),[]);assert.deepEqual(b.sides[0].units[0].treasureEntries,{});assert.ok(!hasStatus(b,b.sides[0].units[0],'shield'));validateTreasures(s,fail);
+});
+test('a confiscated bond treasure stops contributing but preserves the historical top tier only in campaign saves',()=>{
+ const s=newCampaign(7),d=defaultCustomBattle();
+ put(s,'twinIronHalberds','cao');
+ d.ownTeam=[{...d.ownTeam[0],id:'person-472',treasureIds:['twinIronHalberds']},{...d.ownTeam[0],id:'chu'}];
+ const b=generateBattle(d).battle,a=b.sides[0];lockDeployment(b);
+ assert.equal(rank(b,0,'bondTiger'),6);assert.ok(a.field.shield>0);
+ s.campaign.battles.push({id:'live',settled:false,battle:b});
+ for(const c of s.cities.filter(c=>c.owner==='cao'))c.owner='yuan';
+ noteTalentCityCapture(s,'cao','yuan','live-bond');
+ assert.equal(rank(b,0,'bondTiger'),5);
+ assert.equal(a.field.shield,0);assert.ok(validFieldBonds(b,a,true));
+ assert.ok(!validFieldBonds(b,a,false));
+ a.field.full.bondTiger.confiscated.owner='chu';
+ assert.ok(!validFieldBonds(b,a,true));
 });
 test('an actual captive keeps its fate when the sealed original transfers to the conquering treasury',()=>{
  const s=newCampaign(7),c=s.cities.find(c=>c.id==='xuchang'),u=c.units.find(u=>u.id!==c.governor);put(s,'brightArmor','cao');assert.equal(grantTreasure(s,'brightArmor',u.id,{replace:true}),null);

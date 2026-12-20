@@ -1,5 +1,8 @@
 import {FIELD_BONDS} from './data/design/field-bonds.mjs';
 import {MOVES} from './data/design/battle-branches.mjs';
+import {boostingTreasure,canBoostBond} from './treasure-battle.mjs';
+import {treasureDesign} from './data/design/treasures.mjs';
+import {equippedTreasureIds} from './treasure-equipment.mjs';
 import {pointsOf} from './field-rules.mjs';
 import {insideHexGrid} from './hex-grid.mjs';
 
@@ -10,7 +13,7 @@ const sideKeys='order full receipts relief fire shield charmed charged second in
 const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
 const timers={turnedUntil:8,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss'];
-export function validFieldBonds(b,side){
+export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
  if(!b.deploymentLocked)return !a&&side.units.every(u=>!u.field);
  const entered=side.units.filter(u=>u.bondEntry&&!u.isDecoy);
@@ -19,10 +22,19 @@ export function validFieldBonds(b,side){
  const idList=Object.keys(FIELD_BONDS);
  if(!keys(a.full,idList)||!keys(a.receipts,idList))return false;
  for(const [id,f] of Object.entries(a.full)){
-  if(!keys(f,['tick','members'])||!integer(f.tick,b.tick)||!unique(f.members)||f.members.length<2)return false;
+  if(!keys(f,['tick','members','confiscated'])||!integer(f.tick,b.tick)||!unique(f.members)||f.members.length<2)return false;
   const holders=f.members.map(key=>entered.find(u=>u.id===key));
   if(holders.some(u=>!u||u.bondEntry.tick>f.tick||!pointsOf(u)[id]))return false;
-  if(holders.reduce((sum,u)=>sum+pointsOf(u)[id],0)<=FIELD_BONDS[id].actions.length)return false;
+  // A conquered side can lose its loadout after reaching the top tier.
+  let bonus=holders.some(u=>boostingTreasure(u,id,pointsOf(u)[id]));
+  if(f.confiscated!==undefined){
+   const c=f.confiscated;
+   if(!strategic||!keys(c,['owner','item','tick'])||!integer(c.tick,b.tick)||c.tick<f.tick)return false;
+   const owner=holders.find(u=>u.id===c.owner),d=treasureDesign(c.item,b);
+   if(!owner||d?.bondId!==id||!canBoostBond(d,pointsOf(owner)[id])||all.some(u=>equippedTreasureIds(u).includes(c.item)))return false;
+   bonus=true;
+  }
+  if(holders.reduce((sum,u)=>sum+pointsOf(u)[id],Number(bonus))<=FIELD_BONDS[id].actions.length)return false;
  }
  for(const r of Object.values(a.receipts)){
   if(!keys(r,['count','amount','first','last','actor','targets','text'])||!integer(r.first,r.last)||!integer(r.last,b.tick)||!integer(r.count,100000)||!r.count||

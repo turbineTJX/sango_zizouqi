@@ -1,6 +1,23 @@
-import {TREASURE_RULES,treasureDesign} from './data/design/treasures.mjs';
+import {TREASURE_BOND_IDS,TREASURE_RULES,treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
-export const treasureBondBonuses=()=>[];
+export const canBoostBond=(d,points)=>d?.kind==='bond'&&d.bonus===TREASURE_RULES.bondBonus&&
+ points>0&&points<TREASURE_RULES.bondCap&&TREASURE_BOND_IDS.includes(d.bondId);
+export function boostingTreasure(u,id,points){
+ if(!points||points>=TREASURE_RULES.bondCap||!u.treasureId&&!u.treasureIds?.length)return null;
+ for(const item of equippedTreasureIds(u)){
+  const d=treasureDesign(item,u);
+  if(d?.bondId===id&&canBoostBond(d,points))return item;
+ }
+ return null;
+}
+export function treasureBondBonuses(u,levels){
+ const bonuses=[];
+ for(const id of equippedTreasureIds(u)){
+  const d=treasureDesign(id,u);
+  if(canBoostBond(d,levels[d?.bondId])&&!bonuses.some(b=>b.id===d.bondId))bonuses.push({id:d.bondId,points:d.bonus});
+ }
+ return bonuses;
+}
 export const treasureBondBonus=(u,levels)=>treasureBondBonuses(u,levels)[0]||null;
 export function grantTreasureEntries(b,units,apply){
  for(const u of units){

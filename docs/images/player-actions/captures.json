@@ -140,8 +140,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:06.299Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:30.888Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "officer": {
     "title": "完整窗口查看个人资料，返回保留名册",
@@ -152,8 +152,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:09.784Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:34.650Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "city-directory": {
     "title": "筛选有空闲武将的城市",
@@ -636,40 +636,40 @@
     "sourceHash": "569bd4e14f6ea6c79f8b46f4752d89799846c4525dcbfd48d43149845190cd28"
   },
   "treasures": {
-    "title": "势力国库与已授予宝物",
+    "title": "武器、坐骑、其它和势力国库",
     "file": "images/player-actions/treasures.webp",
-    "group": "diplomacy",
-    "sample": "有两件真实登记宝物的演示存档",
+    "group": "treasures",
+    "sample": "三分类装备与势力国库的隔离演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:16:17.264Z",
-    "sourceHash": "b530f80720f09d6855b6cc233ed6220dae801941c6baf157711f8b98bdf41e86"
+    "capturedAt": "2026-12-20T03:41:15.962Z",
+    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
   },
   "treasure-grant": {
     "title": "授予后立即装备，同类宝物归还国库",
     "file": "images/player-actions/treasure-grant.webp",
-    "group": "diplomacy",
-    "sample": "有两件真实登记宝物的演示存档",
+    "group": "treasures",
+    "sample": "三分类装备与势力国库的隔离演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:16:17.896Z",
-    "sourceHash": "b530f80720f09d6855b6cc233ed6220dae801941c6baf157711f8b98bdf41e86"
+    "capturedAt": "2026-12-20T03:41:19.323Z",
+    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
   },
   "treasure-equipped": {
-    "title": "已装备宝物与收回国库入口",
+    "title": "装备与收回势力国库入口",
     "file": "images/player-actions/treasure-equipped.webp",
-    "group": "diplomacy",
-    "sample": "有两件真实登记宝物的演示存档",
+    "group": "treasures",
+    "sample": "三分类装备与势力国库的隔离演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T16:16:18.377Z",
-    "sourceHash": "b530f80720f09d6855b6cc233ed6220dae801941c6baf157711f8b98bdf41e86"
+    "capturedAt": "2026-12-20T03:41:19.774Z",
+    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1304,8 +1304,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:10.512Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:35.491Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "army-menu": {
     "title": "军团管理与行军方式入口",
@@ -1664,8 +1664,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:06.859Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:31.462Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "personnel-tactics": {
     "title": "战法独立分栏，查看当前兵种已学战法和进阶",
@@ -1676,8 +1676,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:08.557Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:33.327Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "personnel-stratagems": {
     "title": "军略独立分栏，查看各武将持有的军略",
@@ -1688,8 +1688,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:09.098Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:33.877Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "personnel-aptitudes": {
     "title": "四系兵种适性，按真实等级比较与排序",
@@ -1700,8 +1700,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:07.546Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:32.253Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "personnel-bonds": {
     "title": "羁绊独立分栏，显示固定点数并可查看效果",
@@ -1712,8 +1712,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:04:08.067Z",
-    "sourceHash": "5fb54d7a0e9c7e5ceaa8c341b746e3f52e194511766f2599aa34bac055cf8525"
+    "capturedAt": "2026-12-20T03:38:32.791Z",
+    "sourceHash": "8d1bc360550819b019f741e0e2cae1151eea23e40c57a7d612368f6ad9bcc230"
   },
   "battle-officer-aptitudes": {
     "title": "战场所属武将的四系适性",
@@ -1976,8 +1976,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:04:16.225Z",
-    "sourceHash": "f3c85c1dc43348bcd9d0c03055b1cd58455cd2462d92591fac2692687ed58cc3"
+    "capturedAt": "2026-12-20T03:41:18.820Z",
+    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -2300,20 +2300,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:04:17.566Z",
-    "sourceHash": "f3c85c1dc43348bcd9d0c03055b1cd58455cd2462d92591fac2692687ed58cc3"
+    "capturedAt": "2026-12-20T03:41:20.186Z",
+    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
   },
   "treasure-slots": {
     "title": "武器坐骑其它三栏同时装备",
     "file": "images/player-actions/treasure-slots.webp",
     "group": "treasures",
-    "sample": "三分类装备与势力国库的隔离演示",
+    "sample": "武将开局装备",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:04:19.390Z",
-    "sourceHash": "f3c85c1dc43348bcd9d0c03055b1cd58455cd2462d92591fac2692687ed58cc3"
+    "capturedAt": "2026-12-20T03:41:23.717Z",
+    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
   },
   "scenario-editor-overview": {
     "title": "剧本编辑概要",
@@ -2384,8 +2384,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:15:57.937Z",
-    "sourceHash": "98775fc81a4f0ae10b86cc6f2cfc59dd1c07937df771abeac25cc0a8c8a7e8f7"
+    "capturedAt": "2026-12-20T03:38:18.305Z",
+    "sourceHash": "d58e9ae9fd3e20d5792052bc4a3fa3cae5e6ee2623597b77af9dcaa51b34993a"
   },
   "treasure-editor-landscape": {
     "title": "宝物编辑器手机横屏",
@@ -2396,8 +2396,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-13T10:15:58.293Z",
-    "sourceHash": "98775fc81a4f0ae10b86cc6f2cfc59dd1c07937df771abeac25cc0a8c8a7e8f7"
+    "capturedAt": "2026-12-20T03:38:18.653Z",
+    "sourceHash": "d58e9ae9fd3e20d5792052bc4a3fa3cae5e6ee2623597b77af9dcaa51b34993a"
   },
   "officer-editor": {
     "title": "武将查找、五项能力与人物资料",
@@ -3218,14 +3218,14 @@
   "treasure-effect": {
     "title": "宝物效果",
     "file": "images/player-actions/treasure-effect.webp",
-    "group": "workDetails",
-    "sample": "官渡剧本演示开局",
+    "group": "treasures",
+    "sample": "三分类装备与势力国库的隔离演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:32:35.939Z",
-    "sourceHash": "5d6f95754bcb2dbf9d762cedeb2710d0bf2cf3e83a7c0fb7bb9918ae3495ce71"
+    "capturedAt": "2026-12-20T03:41:16.430Z",
+    "sourceHash": "d4a5d7ff5239079958992866feb43780b47ee4420caa6bc74aad4114d467f2ff"
   },
   "diplomacy-visitors": {
     "title": "旬初答复对方来使",
@@ -3344,8 +3344,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:01:56.462Z",
-    "sourceHash": "4f8475859c18793ec4b75dd9c50e0b86cb7c35058e702fb87278f3bc96226d3f"
+    "capturedAt": "2026-12-20T03:38:24.158Z",
+    "sourceHash": "96e7061f53a88620e5cd2ad663a100a74cc105c78c3d4ee1244ff564bd9f47cb"
   },
   "ability-overview-bonds": {
     "title": "点开虎卫，查看分担与共用盾的生效条件",
@@ -3356,8 +3356,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:01:57.215Z",
-    "sourceHash": "4f8475859c18793ec4b75dd9c50e0b86cb7c35058e702fb87278f3bc96226d3f"
+    "capturedAt": "2026-12-20T03:38:24.900Z",
+    "sourceHash": "96e7061f53a88620e5cd2ad663a100a74cc105c78c3d4ee1244ff564bd9f47cb"
   },
   "opportunity-market": {
     "title": "查看鄢陵商路的来源、用处和剩余天数",

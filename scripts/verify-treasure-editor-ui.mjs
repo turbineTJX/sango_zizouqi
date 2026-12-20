@@ -21,6 +21,9 @@ try{
  await field('category').selectOption('all');await field('query').fill('方天');assert.equal(await action('select').count(),1);assert.equal(await field('query').evaluate(el=>el===document.activeElement),true);
  await action('select').click();await field('name').fill('');assert.equal(await field('name').inputValue(),'');await action('save').click();await page.locator('.treasure-editor-error').waitFor();assert.equal((await saved()).treasures.skyHalberd.name,'方天画戟');
  await field('name').fill('试制画戟');assert.equal(await field('name').evaluate(el=>el===document.activeElement),true);
+ await field('kind').selectOption('bond');await field('effect').selectOption('bondTiger');
+ assert.equal(await field('effect').locator('option').count(),19);
+ assert.match(await page.locator('.treasure-editor-effect').textContent(),/虎卫/);
  assert.equal(await field('steps').count(),0);await field('kind').selectOption('attribute');await field('effect').selectOption('discipline');await field('percent').fill('9');await field('percent').press('Tab');
  await action('save').click();await status().filter({hasText:'已保存'}).waitFor();assert.equal((await saved()).treasures.skyHalberd.attribute,'discipline');
  const dl=page.waitForEvent('download');await action('export').click();await(await dl).saveAs(out+'/treasures.json');const exported=validateTreasurePack(JSON.parse(await readFile(out+'/treasures.json','utf8')));assert.equal(exported.treasures.skyHalberd.name,'试制画戟');

@@ -380,6 +380,11 @@
       "name": "宝物",
       "sources": [
         "treasures.mjs",
+        "treasure-battle.mjs",
+        "data/design/field-bonds.mjs",
+        "treasure-equipment.mjs",
+        "bond-state.mjs",
+        "assignment-picker.mjs",
         "treasure-view.mjs",
         "treasure-statuses.mjs",
         "data/design/treasures.mjs"
@@ -673,7 +678,7 @@
         "treasure-view.mjs",
         "treasure-art.mjs",
         "data/design/treasures.mjs",
-        "data/design/bonds.mjs",
+        "data/design/field-bonds.mjs",
         "scenario-setup.mjs",
         "battle-generator.mjs",
         "campaign-lobby.mjs"

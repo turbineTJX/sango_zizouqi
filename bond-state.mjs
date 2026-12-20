@@ -3,6 +3,7 @@ import {officerTemplate} from './officer-catalog.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {troopFamily} from './troop-training.mjs';
+import {treasureBondBonuses} from './treasure-battle.mjs';
 import {TREASURE_RULES} from './data/design/treasures.mjs';
 
 // Growth and on-field eligibility never apply effects or trigger a new entry.
@@ -15,7 +16,24 @@ export function advanceBonds(u){
  u.bondGrowth.level=level;u.bondGrowth.levels={...levels};
  return [];
 }
-export const bondLevels=u=>u.bondGrowth?.levels??bondCaps(u);
+export const nativeBondLevels=u=>u.bondGrowth?.levels??bondCaps(u);
+// Personal strength is evaluated with the current loadout, even off the field.
+// Only a side tally can decide whether two holders or duplicate bonuses count.
+export function bondLevels(u){
+ const base=nativeBondLevels(u);
+ if(!u.treasureId&&!u.treasureIds?.length)return base;
+ const bonuses=treasureBondBonuses(u,base);
+ if(!bonuses.length)return base;
+ const levels={...base};
+ for(const {id,points} of bonuses)levels[id]+=points;
+ return levels;
+}
+export function personalBondStrength(u){
+ const base=nativeBondLevels(u),levels=bondLevels(u);
+ const sum=row=>Object.values(row).reduce((total,n)=>total+n,0);
+ const nativePoints=sum(base),points=sum(levels);
+ return {base,levels,nativePoints,treasurePoints:points-nativePoints,points};
+}
 export function validBondGrowth(u){
  const g=u.bondGrowth,caps=bondCaps(u);
  const valid=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===Object.keys(caps).length&&Object.entries(caps).every(([id,n])=>x[id]===n);
@@ -23,20 +41,23 @@ export function validBondGrowth(u){
 }
 export const bondOnField=u=>u.status==='active'&&u.hp>0&&!u.isDecoy;
 export function sideBondDetails(b,side){
- const sums={},holders={},seen=new Set();
+ const sums={},holders={},bonuses={},seen=new Set();
  for(const u of b?.sides?.[side]?.units||[])if(contributes(b,u)&&!seen.has(u.id)){
   seen.add(u.id);
-  for(const [id,n] of Object.entries(bondLevels(u))){sums[id]=(sums[id]||0)+n;holders[id]=(holders[id]||0)+1;}
+  const levels=nativeBondLevels(u);
+  for(const bonus of treasureBondBonuses(u,levels))bonuses[bonus.id]=bonus.points;
+  for(const [id,n] of Object.entries(levels)){sums[id]=(sums[id]||0)+n;holders[id]=(holders[id]||0)+1;}
  }
- return Object.fromEntries(Object.entries(sums).map(([id,points])=>{
-  const d=BOND_DESIGNS[id],tier=d.thresholds.filter((n,i)=>points>=n&&holders[id]>=(d.special==='field'?2:d.grade==='advanced'?1:TREASURE_RULES.minimumHolders[i])).length;
-  return [id,{points,tier,holders:holders[id],treasurePoints:0}];
+ return Object.fromEntries(Object.entries(sums).map(([id,base])=>{
+  const treasurePoints=bonuses[id]||0,points=base+treasurePoints;
+  const d=BOND_DESIGNS[id],tier=d.thresholds.filter((n,i)=>points>=n&&holders[id]>=(d.special==='field'?TREASURE_RULES.minimumHolders:d.grade==='advanced'?1:[1,3,6][i])).length;
+  return [id,{points,tier,holders:holders[id],treasurePoints}];
  }));
 }
 export const sideBonds=(b,side)=>Object.fromEntries(Object.entries(sideBondDetails(b,side)).map(([id,{points,tier}])=>[id,{points,tier}]));
 export function activeBonds(b,u){
  if(!b||!bondOnField(u))return [];
- const ids=Object.keys(bondLevels(u));
+ const ids=Object.keys(nativeBondLevels(u));
  if(b.deploymentLocked&&ids.every(id=>BOND_DESIGNS[id]?.special==='field')){
   if(!contributes(b,u))return [];
   return ids.flatMap(id=>{
@@ -47,7 +68,7 @@ export function activeBonds(b,u){
  return Object.entries(sideBonds(b,u.side)).filter(([id,s])=>s.tier>0&&(BOND_DESIGNS[id].family?troopFamily(u.type)===BOND_DESIGNS[id].family:(bondLevels(u)[id]||0)>0)).map(([id,s])=>({id,...BOND_DESIGNS[id],...s}));
 }
 export function libraryBonds(b,u){
- const levels=bondLevels(u);
+ const levels=nativeBondLevels(u);
  for(const id in levels)if(BOND_DESIGNS[id]?.special!=='field')return activeBonds(b,u);
  return [];
 }

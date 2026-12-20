@@ -20,7 +20,7 @@ import {sortRows,sortHeader} from './list-sort.mjs';
 import {cityStaffStatus} from './domestic-feedback.mjs';
 import {CAMPAIGN_TIME} from './combat-rules.mjs';
 import {nodeKindName} from './map-node-data.mjs';
-import {treasureRecipient,grantTreasure} from './treasures.mjs';
+import {treasureBondPreview,treasureRecipient,grantTreasure} from './treasures.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const assignmentField=(id,label,value,{kind,direction='',disabled=false,selection=''}={})=>`<label class="strategy-field">${label}<button type="button" id="${id}" class="button secondary map-target-field" data-action="assignment-picker-open" data-kind="${kind}" data-selected="${esc(selection)}" data-direction="${direction}" aria-haspopup="dialog" ${disabled?'disabled':''}>${esc(value||'选择'+(kind.endsWith('officer')?'武将':kind.endsWith('target')?'终点':'城市'))}</button></label>`;
 function unavailableEnvoy(s,r,faction){
@@ -39,7 +39,11 @@ export function assignmentCandidates(s,p){
   const trip=scoutJourney(s,p.city,scoutPreviewRoute(s,p.city,n.id,p.draft));
   return {id:n.id,name:n.name,kind:nodeKindName(n),days:trip?.days??'—',gold:trip?.gold??'—',reason:trip?'':'路线不可达'};
  }):[];
- if(p.kind==='treasure-officer')return roster.map(r=>({...r,id:r.unit.id,name:r.unit.name,reason:!treasureRecipient(s,r.unit.id,own)?'随军锁定':grantTreasure(s,p.treasureId,r.unit.id,{checkOnly:true})||''}));
+ if(p.kind==='treasure-officer')return roster.map(r=>{
+  const preview=treasureBondPreview(s,p.treasureId,r.unit);
+  return {...r,id:r.unit.id,name:r.unit.name,preview,bondChange:preview?.text,
+   reason:!treasureRecipient(s,r.unit.id,own)?'随军锁定':grantTreasure(s,p.treasureId,r.unit.id,{checkOnly:true})||''};
+ });
  const eligible=p.kind==='diplomacy-officer'?new Set(diplomaticOfficerCandidates(s,own,p.direction).map(o=>o.unit.id)):null;
  return roster.filter(r=>r.location===p.city).map(r=>{
   const assignment=diplomaticAssignment(s,r.unit.id),reason=p.kind==='scout-officer'?scoutOfficerReason(s,p.city,r.unit.id,own,{reassign:true}):!eligible.has(r.unit.id)?unavailableEnvoy(s,r,own):assignment?.projectId?'已有外交项目':assignment?.direction===p.direction?'已在此任职':'';
@@ -93,6 +97,7 @@ export function assignmentPickerMarkup(s,p){
  const benchmark=envoy&&all.some(r=>r.reference)&&!all.some(r=>r.other);
  const duties=officer&&!treasure?appointmentDuties(s,all):null;
  const columns=officer?[['name','武将']]:target?[['name','终点'],['kind','类型'],['days','用时（天）'],['gold','费用（金）']]:[['name','城市'],['people','武将'],['idle','空闲']];
+ if(treasure&&all.some(r=>r.preview))columns.push(['bondChange','羁绊变化']);
  if(scout)columns.push(['stat','智力'],['method','侦察方式'],['market','商路'],['survey','图志'],['visits','访贤'],['specialty','特性'],['sites','据点视野（天）'],['roads','道路视野（天）']);
  if(envoy){
   columns.push(['stat',DIPLOMACY_STAT_NAMES[DIPLOMACY_DIRECTIONS[p.direction].stat]],['method','出使作风']);
@@ -105,6 +110,10 @@ export function assignmentPickerMarkup(s,p){
  if(officer)columns.push(['place','所在'],...(duties?.columns||[['duty','任职'],['work','事务']]));
  const query=p.query?.trim(),sort=p.sort||(officer&&!treasure?'stat':'name'),direction=p.order||'desc';
  const rows=sortRows(all.filter(r=>!query||[r.name,r.unit?.courtesy].some(n=>n?.includes(query))),sort,direction,(r,k)=>r[k]).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason));
+ if(treasure&&!p.sort){
+  const gain=r=>r.preview?r.preview.after-r.preview.before:0;
+  rows.sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||gain(b)-gain(a)||(b.preview?.to||0)-(a.preview?.to||0));
+ }
  const selected=all.find(r=>r.id===p.selected&&!r.reason),title=treasure?'选择接收武将':officer?'选择执行人':target?'选择侦察终点':'选择派出城市';
  function cell(r,key){
   if(key==='name'&&officer)return `<button data-action="campaign-person-detail" data-officer="${esc(r.id)}">${esc(r.name)}</button>${!duties&&r.reason?`<small>${esc(r.reason)}</small>`:''}`;

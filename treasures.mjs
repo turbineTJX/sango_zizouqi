@@ -11,8 +11,10 @@ import {appendActivityNode} from './activity-nodes.mjs';
 import {playerFaction,isAIControlled} from './player-faction.mjs';
 import {DOMESTIC_ACTION_DESIGNS} from './data/design/domestic-actions.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
-import {treasureBondBonuses} from './treasure-battle.mjs';
-import {bondLevels} from './bonds.mjs';
+import {rank} from './field-rules.mjs';
+import {boostingTreasure} from './treasure-battle.mjs';
+import {FIELD_BONDS} from './data/design/field-bonds.mjs';
+import {nativeBondLevels,personalBondStrength} from './bonds.mjs';
 import {refreshTreasureStatuses} from './treasure-statuses.mjs';
 
 const integer=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
@@ -87,6 +89,21 @@ export function treasureDistributionError(s,id,faction=playerFaction(s)){
  return null;
 }
 function editable(s,faction,automatic){return !s.finished&&(automatic||!s.campaign.allAI&&s.campaign.phase==='planning')&&(!automatic||isAIControlled(s,faction));}
+// Compare the actual three slots, including the loss of a replaced item.
+export function treasureBondPreview(s,id,u){
+ const d=treasureDesign(id,s),old=treasureDesign(treasureInSlot(u,treasureSlot(id)),u);
+ if(d?.kind!=='bond'&&old?.kind!=='bond')return null;
+ const next={...u};setTreasureEquipment(next,id,s);
+ const before=personalBondStrength(u),after=personalBondStrength(next);
+ const key=d?.bondId||old.bondId,label=FIELD_BONDS[key].name,base=before.base[key]||0;
+ const from=before.levels[key]||0,to=after.levels[key]||0;
+ let text=!base?'无'+label:base===TREASURE_RULES.bondCap?label+'已满':from===to?label+'不变':label+' '+from+' → '+to;
+ const lost=old?.bondId;
+ if(lost&&lost!==key&&before.levels[lost]>after.levels[lost]){
+  text+='，'+FIELD_BONDS[lost].name+' '+before.levels[lost]+' → '+after.levels[lost];
+ }
+ return {text,from,to,before:before.points,after:after.points};
+}
 function shared_grantTreasure(s,id,recipientId,{replace=false,faction=playerFaction(s),automatic=false,checkOnly=false}={}){
  if(!editable(s,faction,automatic))return '须在筹划阶段授予宝物';
  const error=treasureDistributionError(s,id,faction);if(error)return error;
@@ -122,7 +139,12 @@ export function conquerTreasures(s,oldFaction,newFaction,eventId){
   const e=u.treasureEntries?.[id];if(e){e.removed=true;refreshTreasureStatuses(r.battle,u);}
   for(const [key,status]of Object.entries(u.statuses||{}))if(status.sourceTreasure===id&&!status.sources)delete u.statuses[key];
   const shield=u.statuses?.shield;if(shield){if(!shield.layers.length)delete u.statuses.shield;else{shield.amount=shield.layers.reduce((n,l)=>n+l.amount,0);shield.until=Math.max(...shield.layers.map(l=>l.until));}}
+  const key=treasureDesign(id,u)?.bondId,full=key&&r.battle.sides[u.side].field?.full[key];
+  if(full?.members.includes(u.id)&&boostingTreasure(u,key,nativeBondLevels(u)[key])===id){
+   full.confiscated??={owner:u.id,item:id,tick:r.battle.tick};
+  }
   if(u.treasureEntries)delete u.treasureEntries[id];removeTreasureEquipment(u,id);
+  if(full&&key==='bondTiger'&&rank(r.battle,u.side,key)<6)r.battle.sides[u.side].field.shield=0;
  }
  for(const t of items)moveItem(s,t,{state:'treasury',factionId:newFaction});
  if(items.length)announce(s,'conquest:'+eventId,'acquired',newFaction,null,null,'接收灭亡势力的'+items.length+'件宝物，已收入国库。',{treasureIds:[...ids],previous:oldFaction});
@@ -209,7 +231,12 @@ function policy_manageTreasuresAI(s){
   const current=item.state==='person'?treasureOfficer(s,item.holderId):null;
   if(current&&treasureInSlot(current.unit,treasureSlot(item.id)))continue;
   const candidates=treasureOfficerRows(s).filter(o=>!treasureInSlot(o.unit,treasureSlot(item.id))&&treasureRecipient(s,o.unit.id,faction));
-  const d=treasureDesign(item.id,s),good=o=>d.kind==='bond'?treasureBondBonuses({...o.unit,treasureIds:[...equippedTreasureIds(o.unit),item.id],treasureId:undefined,...(s.treasureDesigns?{treasureDesigns:{...o.unit.treasureDesigns,[item.id]:d}}:{})},bondLevels(o.unit)).some(b=>b.id===d.bondId):d.status==='longRange'?['archer','crossbow','longbow'].includes(o.unit.type):true;
+  const d=treasureDesign(item.id,s);
+  const good=o=>{
+   if(d.kind!=='bond')return true;
+   const preview=treasureBondPreview(s,item.id,o.unit);
+   return preview.after>preview.before;
+  };
   const selected=candidates.filter(good).sort((a,b)=>Number(b.unit.troops>0)-Number(a.unit.troops>0)||a.unit.id.localeCompare(b.unit.id))[0];
   if(selected)grantTreasure(s,item.id,selected.unit.id,{faction,automatic:true,equip:true});
  }

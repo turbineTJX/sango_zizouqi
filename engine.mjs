@@ -2012,7 +2012,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
     for(const [index,side] of b.sides.entries())validateBattleAppointments(b,index,[...new Set([...b.context.attackingIds,...b.context.defenderIds])].map(id=>armyById(value,id)).filter(a=>a.faction===side.faction).flatMap(armyCommanders),require);
     b.sides.forEach((side, index) => {
       require(validPeachState(b,side)&&validReserveState(b,side),'桃园或蓄锐记录无效');
-      require(validFieldBonds(b,side),'在场羁绊的入场、触发或消耗记录无效');
+      require(validFieldBonds(b,side,strategic),'在场羁绊的入场、触发或消耗记录无效');
       require(validBondDebuffs(b,index),'羁绊削弱施放记录无效');
       require(side.stratagemUses&&typeof side.stratagemUses==='object'&&!Array.isArray(side.stratagemUses),'军略次数记录缺失');
       for(const [key,n] of Object.entries(side.stratagemUses))require(STRATAGEMS[key]?.maxUses&&Number.isInteger(n)&&n>0&&n<=STRATAGEMS[key].maxUses,'军略次数记录无效');

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
-import {grantTreasure,treasureRecord,treasureOfficerRows} from '../treasures.mjs';
+import {personalBondStrength} from '../bonds.mjs';
+import {grantTreasure,storeTreasure,treasureBondPreview,treasureRecord,treasureOfficerRows} from '../treasures.mjs';
 import {equippedTreasureIds,treasureInSlot,removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {defaultCustomBattle,validateCustomBattle} from '../custom-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
@@ -28,9 +29,31 @@ test('equipped weapon and mount stay active after the entry shield expires',()=>
 test('two different source layers of the same entry status do not overwrite each other',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['blueSteel','shadow','westernShuMap'];const s=generateBattle(d),u=s.battle.sides[0].units[0];lockDeployment(s.battle);assert.equal(u.statuses.rapidAdvance.sources.length,2);assert.ok(unitAttributes(u,s.battle).breakdown.martialPower.modifiers.some(m=>m.label==='青釭剑'));validateSave(s);
 });
-test('neither equipment nor stale item settings can top up a field bond',()=>{
- const u={treasureIds:['redFirmament','redHare','artOfWar']};
- for(const treasureDesigns of [undefined,{redHare:{kind:'bond',bondId:'bondRider'}}])assert.deepEqual(treasureBondBonuses({...u,treasureDesigns},{bondRider:2,bondMusic:1}),[]);
+test('separate equipped bonds can both count, duplicate sources and obsolete effects cannot',()=>{
+ const u={treasureIds:['redFirmament','redHare','artOfWar']},levels={bondVanguard:1,bondStrategist:2,bondMusic:1};
+ const two=[{id:'bondVanguard',points:1},{id:'bondStrategist',points:1}];
+ for(const bondId of ['bondVanguard','bondMusic','bondEscort'])assert.deepEqual(treasureBondBonuses({...u,treasureDesigns:{redHare:{kind:'bond',bondId,bonus:1}}},levels),two);
+});
+test('transfer, replacement, and storage update the real holder without changing native points',()=>{
+ const s=newCampaign(7);
+ for(const id of ['artOfWar','sixTeachings'])put(s,id);
+ const officer=id=>treasureOfficerRows(s).find(row=>row.unit.id===id).unit;
+ const cao=officer('cao'),guo=officer('jia'),base=personalBondStrength(cao);
+ assert.equal(grantTreasure(s,'artOfWar',cao.id,{replace:true}),null);
+ const equipped=personalBondStrength(cao);
+ assert.equal(equipped.points,base.points+1);
+ assert.equal(equipped.levels.bondStrategist,3);
+ const before=serializeCampaign(s);
+ const p=treasureBondPreview(s,'sixTeachings',cao);
+ assert.equal(p.text,'骑将 1 → 2，谋主 3 → 2');
+ assert.equal(p.before,p.after);assert.equal(serializeCampaign(s),before);
+ assert.equal(grantTreasure(s,'artOfWar',guo.id,{replace:true}),null);
+ assert.deepEqual(personalBondStrength(cao),base);
+ const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
+ const savedGuo=treasureOfficerRows(restored).find(r=>r.unit.id===guo.id).unit;
+ assert.equal(personalBondStrength(savedGuo).levels.bondStrategist,3);
+ assert.equal(storeTreasure(restored,'artOfWar'),null);
+ assert.equal(personalBondStrength(savedGuo).levels.bondStrategist,2);
 });
 test('custom battles reject two items of one category and duplicates across armies',()=>{
  const d=defaultCustomBattle();d.ownTeam[0].treasureIds=['skyHalberd','greenDragon'];assert.throws(()=>validateCustomBattle(d),/宝物/);d.ownTeam[0].treasureIds=['skyHalberd','redHare','brightArmor'];d.enemyTeam[0].treasureIds=['redHare'];assert.throws(()=>validateCustomBattle(d),/宝物/);

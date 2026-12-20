@@ -18,7 +18,15 @@ const {TRAIT_DESIGNS:TR}=await load('data/design/traits.mjs');
 const {TACTIC_DESIGNS:T}=await load('data/design/tactics.mjs');
 const {BOND_DESIGNS:D}=await load('data/design/bonds.mjs');
 const {STRATAGEM_DESIGNS:ST}=await load('data/design/stratagems.mjs');
-const {sideBondDetails}=await load('bonds.mjs');
+const {sideBondDetails,personalBondStrength}=await load('bonds.mjs');
+const {TREASURE_INITIAL_HOLDERS}=await load('data/design/national-scenarios.mjs');
+const {TREASURE_DESIGNS}=await load('data/design/treasures.mjs');
+// Use the designated fictional-scenario loadout for bond items. A replacement
+// brings its own items, never those of the officer being replaced.
+const bondKit=id=>Object.keys(TREASURE_INITIAL_HOLDERS).filter(key=>{
+ const h=TREASURE_INITIAL_HOLDERS[key];
+ return TREASURE_DESIGNS[key].kind==='bond'&&(h.fictional||h.all)===id;
+});
 const {unitAttributes}=await load('unit-stats.mjs');
 const {canOccupy}=await load('battlefield.mjs');
 const {trainingCost}=await load('troop-training.mjs');
@@ -34,7 +42,7 @@ const ordinary=Object.values(O).filter(u=>!excluded.has(u.id)&&!A[u.id].specialT
 const helpers=ordinary.filter(u=>Math.max(u.leadership,u.force,u.intellect)<=75&&quality(u)>=120).sort((a,b)=>quality(b)-quality(a)||a.id.localeCompare(b.id)).slice(0,5);
 assert.equal(helpers.length,5);
 const enemy=ordinary.filter(u=>!helpers.some(h=>h.id===u.id)&&Math.max(u.leadership,u.force,u.intellect)<=85&&quality(u)<=165).sort((a,b)=>quality(b)-quality(a)||a.id.localeCompare(b.id)).slice(0,8);assert.equal(enemy.length,8);
-const e=(officer,type=O[officer].type,troops=3000)=>({id:officer,type,troops,level:10,retreatAt:null});
+const e=(officer,type=O[officer].type,troops=3000)=>({id:officer,treasureIds:bondKit(officer),type,troops,level:10,retreatAt:null});
 const kinds=['spear','halberd','cavalry','archer'];
 const best=o=>kinds.toSorted((a,b)=>o.aptitudes[b]-o.aptitudes[a]||Number(b===o.type)-Number(a===o.type)||kinds.indexOf(a)-kinds.indexOf(b))[0];
 const recipes={
@@ -52,7 +60,7 @@ const recipes={
  '郭嘉':['郭嘉','曹操','司马懿','张辽','乐进','李典','许褚','荀攸'],
  '庞统':['庞统','周瑜','阚泽','朱然','全琮','黄盖']
 };
-const labels={'吕布':'勇武满档','曹操':'同预算八队编制','刘备':'桃园三人','关羽':'桃园三人','张飞':'桃园三人','诸葛亮':'深谋满档','司马懿':'深谋满档','周瑜':'火谋满档','陆逊':'深谋满档','孙策':'破军满档','孙权':'护卫军团','郭嘉':'带后备的谋士支援团','庞统':'火谋连环配合'};
+const labels={'吕布':'骑将与虎卫','曹操':'同预算八队编制','刘备':'桃园三人','关羽':'桃园三人','张飞':'桃园三人','诸葛亮':'谋主军团','司马懿':'谋主军团','周瑜':'东风军团','陆逊':'谋主军团','孙策':'先锋与骑将','孙权':'护卫军团','郭嘉':'带后备的谋士支援团','庞统':'谋主与东风'};
 function specs(){const result=[];for(const [name,type]of picks){
  const focal=id(name),reference=mode==='combo'&&name==='曹操'?id('陈兰'):references[type];
  if(mode==='combo'&&!recipes[name]||args.only&&!args.only.split(',').includes(name))continue;
@@ -66,14 +74,14 @@ function specs(){const result=[];for(const [name,type]of picks){
  }
 }return result;}
 function fight(spec,seed,swapped,control,replay){
- const input=structuredClone(spec.draft);input.seed=seed;if(control)input.ownTeam[0].id=spec.reference;
+ const input=structuredClone(spec.draft);input.seed=seed;if(control)Object.assign(input.ownTeam[0],{id:spec.reference,treasureIds:bondKit(spec.reference)});
  // Use the shared role recommendation with no inherited template appointment.
  // A strategist must not be penalized by being the first row / default leader.
  for(const prefix of ['own','enemy'])input[prefix+'TeamRoles']=recommendArmyAppointments({units:input[prefix+'Team'].map(u=>({...O[u.id],...u}))},{previous:{}});
  if(swapped)for(const suffix of ['','Roles'])[input['ownTeam'+suffix],input['enemyTeam'+suffix]]=[input['enemyTeam'+suffix],input['ownTeam'+suffix]];input.ownTroopBudget=input.ownTeam.reduce((n,u)=>n+u.troops,0);
  const state=generateBattle(input),b=state.battle,side=Number(swapped),focal=control?spec.reference:spec.focal;
  planBattleCouncilsAI(b,[0,1]);assert.equal(lockDeployment(b),null);
- const opening={bonds:sideBondDetails(b,side),commanders:structuredClone(b.sides[side].commanders),units:b.sides[side].units.map(u=>({id:u.id,name:u.name,type:u.type,status:u.status,tactics:u.tactics,attributes:unitAttributes(u,b)}))};
+ const opening={bonds:sideBondDetails(b,side),commanders:structuredClone(b.sides[side].commanders),units:b.sides[side].units.map(u=>({id:u.id,name:u.name,type:u.type,status:u.status,treasureIds:u.treasureIds,bondStrength:personalBondStrength(u),tactics:u.tactics,attributes:unitAttributes(u,b)}))};
  let copy=null;while(!b.result){stepBattle(b,{aiSides:[0,1]});if(copy)stepBattle(copy.battle,{aiSides:[0,1]});
   const active=b.sides.flatMap(s=>s.units).filter(u=>u.status==='active'&&u.hp>0);assert.equal(new Set(active.map(u=>u.x+','+u.y)).size,active.length);
   for(const u of active)assert.ok(canOccupy(b,u,u.x,u.y)&&Number.isFinite(u.hp)&&u.hp<=u.maxHp);
@@ -100,7 +108,7 @@ for(const spec of cases){for(const seed of seeds)for(const swapped of [false,tru
  const replay=!args.pilot&&seed===seeds[0]&&!swapped,on=fight(spec,seed,swapped,false,replay),off=fight(spec,seed,swapped,true,replay);
  assert.equal(on.troops,off.troops);assert.equal(on.trainingGold,off.trainingGold);const p={name:spec.name,focal:spec.focal,reference:spec.reference,mode,context:spec.context,seed,swapped,on,off};pairs.push(p);appendFileSync(file,JSON.stringify(p)+'\n');
 }console.log(JSON.stringify({mode,name:spec.name,context:spec.context,battles:pairs.length*2,seconds:Math.round((Date.now()-started)/1000)}));}
-const info=([name,type])=>{const u=O[id(name)],a=A[u.id];return {...u,testType:type,traits:a.traits.map(t=>({id:t,name:TR[t].name,description:TR[t].description})),bonds:Object.entries(B[u.id]||{}).map(([id,cap])=>({id,name:D[id].name,cap})),special:a.specialTactic?T[a.specialTactic]:null,stratagems:a.stratagems.map(id=>({id,name:ST[id].name}))};};
-const report={mode,rulesVersion:RULES_VERSION,seeds,battles:pairs.length*2,level:10,source:root,scriptHash:createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex'),scope:'Whole legal officer replacement, not an ability ablation or universal ranking. Same types, troops and training gold within each pair. Both armies use public AI council and combat rules. Combo replacements can lower bond tiers and alter appointments; different reference officers and teammates prevent direct cross-officer causal rankings. Neutral land battle only; no long-term economy or naval evaluation.',
+const info=([name,type])=>{const u=O[id(name)],a=A[u.id],treasureIds=bondKit(u.id),bondStrength=personalBondStrength({...u,treasureIds});return {...u,treasureIds,bondStrength,testType:type,traits:a.traits.map(t=>({id:t,name:TR[t].name,description:TR[t].description})),bonds:Object.entries(B[u.id]||{}).map(([id,nativePoints])=>({id,name:D[id].name,nativePoints,cap:bondStrength.levels[id]})),special:a.specialTactic?T[a.specialTactic]:null,stratagems:a.stratagems.map(id=>({id,name:ST[id].name}))};};
+const report={mode,rulesVersion:RULES_VERSION,seeds,battles:pairs.length*2,level:10,source:root,scriptHash:createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex'),scope:'Whole legal officer replacement including personal bond treasures from fictional opening assignments, not an ability ablation or universal ranking. Same types, troops and training gold within each pair. Both armies use public AI council and combat rules. Combo replacements can lower bond tiers and alter appointments; different reference officers and teammates prevent direct cross-officer causal rankings. Neutral land battle only; no long-term economy or naval evaluation.',
  rows:picks.filter(([n])=>pairs.some(p=>p.name===n)).map(pick=>{const ps=pairs.filter(p=>p.name===pick[0]);return {name:pick[0],officer:info(pick),reference:O[ps[0].reference].name,all:summarize(ps),contexts:[...new Set(ps.map(p=>p.context))].map(context=>({context,...summarize(ps.filter(p=>p.context===context))}))};})};
 writeFileSync(join(out,mode+'-summary.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({done:mode,battles:report.battles,seconds:Math.round((Date.now()-started)/1000)}));

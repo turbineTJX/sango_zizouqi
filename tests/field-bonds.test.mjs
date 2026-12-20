@@ -9,7 +9,10 @@ import {BOND_IDS,BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
 import {lockDeployment,stepBattle,validateSave,makeOfficer,issueCommand} from '../engine.mjs';
 import {createScenario} from '../scenarios.mjs';
-import {sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
+import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
+import {bondContributors,bondSummary,personalBondsMarkup} from '../bond-display.mjs';
+import {removeTreasureEquipment} from '../treasure-equipment.mjs';
+import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
 import {rank} from '../field-rules.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {unitTactics} from '../tactics.mjs';
@@ -18,13 +21,58 @@ const byName=Object.fromEntries(Object.values(OFFICER_DESIGNS).map(p=>[p.name,p.
 const team=(names,type='spear')=>names.map((n,i)=>({id:byName[n]||n,type:type==='ship'?'archer':type==='ram'?'halberd':type,
  troops:3000,level:1,retreatAt:null,...(['ship','ram'].includes(type)?{equipment:{...emptyEquipment(),[type==='ship'?'ship':'siege']:type}}:{})}));
 const neutral=Object.keys(BOND_ASSIGNMENTS).filter(id=>!Object.keys(BOND_ASSIGNMENTS[id]).length);
-function battle(names,{side=0,type,defense=false,enemyType='spear',opponents=neutral.slice(0,4),seed=319}={}){
+function battle(names,{side=0,type,defense=false,enemyType='spear',opponents=neutral.slice(0,4),seed=319,gear=[]}={}){
  const a=team(names,type),c=team(opponents,defense?'ram':type==='ship'?'ship':enemyType);
+ gear.forEach((id,i)=>{if(id)a[i].treasureIds=[id];});
  const state=createScenario('custom-battle',seed,type==='ram'?0:20,null,{seed,terrain:type==='ship'?'river':'land',battleKind:defense?'defense':type==='ram'?(side?'defense':'siege'):'field',gateHp:50000,shieldPercent:0,ownTeam:side?c:a,enemyTeam:side?a:c});
  const b=state.battle;
  assert.equal(lockDeployment(b),null);
  return {state,b,army:b.sides[side],foes:b.sides[1-side],ours:b.sides[side].units,theirs:b.sides[1-side].units};
 }
+const kits=[
+ ['redFirmament','曹纯','孙策'],
+ ['darkSteel','曹洪','凌统'],
+ ['greatEdge','黄忠','吕布'],
+ ['ganjiang','华雄','潘凤'],
+ ['moye','曹昂','祖茂'],
+ ['twinIronHalberds','典韦','许褚'],
+ ['ironSerpent','程普','皇甫嵩'],
+ ['threePointBlade','纪灵','太史慈','周仓'],
+ ['liGuangBow','孙尚香','黄忠'],
+ ['artOfWar','曹操','郭嘉'],
+ ['sixTeachings','张辽','马超'],
+ ['threeStrategies','甘宁','周泰'],
+ ['weiliao','刘晔','高顺'],
+ ['mozi','曹仁','郝昭'],
+ ['wuzi','张飞','赵云'],
+ ['simaArt','鲁肃','阚泽'],
+ ['sunBin','张辽','荀攸'],
+ ['twentyFour','诸葛亮','张昭'],
+ ['southernMap','王平','邓艾'],
+];
+for(const [i,[item,...names]] of kits.entries())test(TREASURE_DESIGNS[item].name+'计入持有者，恰好补到满档，退出或换装后不残留',()=>{
+ const key=TREASURE_DESIGNS[item].bondId,top=FIELD_BONDS[key].actions.length+1,side=i%2;
+ const {state,b,ours,army}=battle(names,{side,gear:[item]}),u=ours.find(v=>v.id===byName[names[0]]);
+ const strength=personalBondStrength(u);
+ assert.equal(strength.levels[key],strength.base[key]+1);
+ assert.equal(strength.points,strength.nativePoints+1);
+ assert.equal(bondList(u,b).find(r=>r.id===key).level,strength.levels[key]);
+ assert.ok(personalBondsMarkup(u,b).includes('合计 '+strength.points+' 点（含宝物 +1）'));
+ assert.equal(bondSummary(ours).find(row=>row.id===key).points,top);
+ assert.equal(rank(b,side,key),top);
+ assert.deepEqual(sideBondDetails(b,side)[key],{holders:names.length,points:top,tier:top-1,treasurePoints:1});
+ const members=bondContributors(ours,b,side,key);
+ assert.equal(members.reduce((n,r)=>n+r.points,0),top);
+ assert.ok(army.field.full[key]);
+ if(key==='bondTiger')assert.equal(army.field.shield,3000);
+ const copy=resume(state);tick(b);tick(copy.battle);assert.deepEqual(copy.battle,b);
+ u.withdrawing=true;assert.equal(sideBondDetails(b,side)[key].treasurePoints,0);
+ assert.equal(personalBondStrength(u).points,strength.points);u.withdrawing=false;
+ removeTreasureEquipment(u,item);
+ assert.equal(personalBondStrength(u).points,strength.nativePoints);
+ assert.equal(rank(b,side,key),top-1);
+ assert.throws(()=>resume(state),/在场羁绊/);
+});
 const tick=b=>stepBattle(b,{aiSides:[],pauseForReinforcements:false});
 const resume=state=>validateSave(JSON.parse(JSON.stringify(state)));
 test('276 people have fixed levels, no single holder activates even at 3 points',()=>{

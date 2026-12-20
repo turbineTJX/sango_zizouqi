@@ -1,5 +1,7 @@
 import {FIELD_BONDS} from './data/design/field-bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
+import {boostingTreasure} from './treasure-battle.mjs';
+import {TREASURE_RULES} from './data/design/treasures.mjs';
 import {hexDistance} from './hex-grid.mjs';
 import {terrainAt} from './battlefield.mjs';
 import {combatFamily} from './troop-equipment.mjs';
@@ -19,16 +21,17 @@ export const ready=(b,u)=>contributes(b,u)&&!['stun','confuse'].some(k=>u.status
 export const inCover=(b,u)=>['hill','forest'].includes(terrainAt(b,u.x,u.y));
 export function rank(b,side,key){
  if(!b?.sides?.[side]||!b.deploymentLocked)return 0;
- let points=0,count=0;
+ let points=0,count=0,bonus=0;
  const units=b.sides[side].units;
  for(let i=0;i<units.length;i++){
   const u=units[i],n=pointsOf(u)[key];
   if(!n||!contributes(b,u))continue;
   if(count&&units.some((v,j)=>j<i&&v.id===u.id&&contributes(b,v)))continue;
   count++;points+=n;
-  if(points>=6)break;
+  if(!bonus&&boostingTreasure(u,key,n))bonus=TREASURE_RULES.bondBonus;
+  if(points+bonus>=6&&count>=TREASURE_RULES.minimumHolders)break;
  }
- return count<2?0:Math.min(points,FIELD_BONDS[key].actions.length+1);
+ return count<TREASURE_RULES.minimumHolders?0:Math.min(points+bonus,FIELD_BONDS[key].actions.length+1);
 }
 export const baseBonus=(b,side,key)=>Math.min(2,Math.max(0,rank(b,side,key)-1));
 export const fieldSide=(b,side)=>b.sides[side].field??={order:0,full:{},receipts:{}};

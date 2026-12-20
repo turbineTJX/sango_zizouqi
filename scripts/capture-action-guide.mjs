@@ -63,6 +63,7 @@ if(group==='system')files.push('audio.css','game-audio.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
 if(['selection','observer','setup','briefing'].includes(group))files.push('historical-battle-library.mjs','battle-environment-art.mjs','campaign-lobby.mjs','campaign-lobby.css','national-lobby.mjs','ui-materials/dawn-rider.webp','ui-materials/junlin-ink.webp');
 if(['sceneArt','mapSelection'].includes(group))files.push('national-map-view.mjs','art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','city-scene.mjs','city-scene.css','battle-environment-art.mjs','art-troop-models.mjs','battle-presentation.mjs','assets/manifest.json','troop-animation.mjs','battle-cinematic.mjs','battle-cast-animation.mjs','battle-signals.mjs','strategic-hud.mjs','metropolitan-map.mjs','ui-materials/dawn-rider.webp','ui-materials/hall.svg','ui-materials/scout.svg','ui-materials/treaty.svg','ui-materials/ritual.svg','ui-materials/standard.svg');
+if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-battle.mjs','data/design/treasures.mjs','bond-state.mjs');
 if(group==='treasure-editor')files.push('treasure-editor.mjs','treasure-editor.css','treasure-catalog.mjs','data/design/treasures.mjs');
 if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','battle-report-view.mjs','battle-log.mjs','opening-scout-lesson.mjs','national-lobby.mjs','strategic-hud.mjs','scouting.mjs');
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
@@ -402,8 +403,8 @@ const groups={
   await load(null,'宝物初始配置编辑演示');await click('treasure-editor');
   await page.locator('[data-treasure-editor-action="select"][data-id="skyHalberd"]').click();
   await page.locator('[data-treasure-editor-field="name"]').fill('试制画戟');
-  await page.locator('[data-treasure-editor-field="effect"]').selectOption('discipline');
-  await page.locator('[data-treasure-editor-field="percent"]').fill('9');await page.locator('[data-treasure-editor-field="percent"]').press('Tab');
+  await page.locator('[data-treasure-editor-field="kind"]').selectOption('bond');
+  await page.locator('[data-treasure-editor-field="effect"]').selectOption('bondTiger');
   await page.locator('[data-treasure-editor-action="save"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-treasure-editor-status]')?.textContent==='已保存'&&getComputedStyle(document.getElementById('toast')).opacity==='0');
   await shot('treasure-editor','宝物名称效果与本机配置');await page.setViewportSize({width:844,height:390});await shot('treasure-editor-landscape','宝物编辑器手机横屏');
@@ -595,10 +596,6 @@ const groups={
   await shot('governor-duties','按许昌在办事务与经办人比较太守督办预估');
   await duties.getByRole('button',{name:'返回',exact:true}).click();
   assert.ok(await choice.isChecked());assert.deepEqual(await save(),before);
-  await load();await click('treasure-open');
-  await page.locator('.treasure-table .treasure-name').first().click();
-  await page.locator('.treasure-detail-art img').waitFor();
-  await shot('treasure-effect','宝物效果');
  },
  async affairs(){
   await load();await click('faction-domestic');const before=await save(),second=page.locator('.priority-row').nth(1),direction=await second.getAttribute('data-priority-direction');
@@ -1180,8 +1177,12 @@ const groups={
   await click('military-next');await shot('army-merge-review','核对两军合并前后的兵力、携粮和待整编人员');await click('military-confirm');
  },
  async treasures(){
-  const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'三分类装备与势力国库的隔离演示');await click('treasure-open');await shot('treasures','武器、坐骑、其它和势力国库');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();await page.locator('#treasure-recipient').click();await shot('treasure-recipients','宝物接收武将表');
-  const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await page.locator('[data-assignment-choice="'+receiver+'"]').check();await click('assignment-picker-confirm');await shot('treasure-grant','授予后立即装备，同类宝物归还国库');await click('treasure-confirm');await shot('treasure-equipped','装备与收回势力国库入口');await page.locator('[data-action="treasure-store"][data-id="brightArmor"]').click();await shot('treasure-returned','原物收回势力国库');await click('close');await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="cao"]').click();await shot('treasure-slots','武器坐骑其它三栏同时装备','.unit-treasure');
+  const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'三分类装备与势力国库的隔离演示');await click('treasure-open');await shot('treasures','武器、坐骑、其它和势力国库');
+  await page.locator('.treasure-table .treasure-name').filter({hasText:'孙子兵法'}).click();
+  await page.locator('.treasure-detail-art img').waitFor();await shot('treasure-effect','宝物效果');
+  await load(t,'三分类装备与势力国库的隔离演示');await click('treasure-open');await page.locator('[data-action="treasure-select"][data-id="artOfWar"]').click();await page.locator('#treasure-recipient').click();await shot('treasure-recipients','宝物接收武将表');
+  const receiver='cao';await page.locator('[data-assignment-choice="'+receiver+'"]').check();await click('assignment-picker-confirm');await shot('treasure-grant','授予后立即装备，同类宝物归还国库');await click('treasure-confirm');await shot('treasure-equipped','装备与收回势力国库入口');await page.locator('[data-action="treasure-store"][data-id="artOfWar"]').click();await shot('treasure-returned','原物收回势力国库');await click('close');
+  await load(newCampaign(7),'武将开局装备');await page.locator('[data-action="map-quick-open"][data-kind="city"]').first().click();await page.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();await page.locator('.city-command-grid [data-action="campaign-city-personnel"]').click();await page.locator('#modal-panel-root [data-action="campaign-person-detail"][data-officer="cao"]').click();await shot('treasure-slots','武器坐骑其它三栏同时装备','.unit-treasure');
  },
  async diplomacyRelations(){
   const d=newCampaign(281,'guandu-200'),o=diplomaticOfficerCandidates(d,'cao','commerce')[0];assert.ok(assignDiplomat(d,o.unit.id,'commerce',{choice:'now'}).applied);await load(d,'已实际委任外交负责人的操作演示');await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();await shot('diplomat-assigned','已委任使臣与召回入口','[data-action="diplomacy-dismiss"]');

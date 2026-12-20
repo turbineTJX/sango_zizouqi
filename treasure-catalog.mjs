@@ -1,4 +1,4 @@
-import {TREASURE_DESIGNS,TREASURE_IDS,gear,entryTreasure,GEAR_EFFECTS,ENTRY_EFFECTS,attributeWeapon,validWeaponBonus} from './data/design/treasures.mjs';
+import {TREASURE_BOND_IDS,bondTreasure,TREASURE_DESIGNS,TREASURE_IDS,gear,entryTreasure,GEAR_EFFECTS,ENTRY_EFFECTS,attributeWeapon,validWeaponBonus} from './data/design/treasures.mjs';
 
 export const TREASURE_EFFECTS=Object.freeze({rapidAdvance:'突进',resolve:'坚定',shield:'护盾',ward:'减伤',march:'移速',study:'谋略与军纪',aid:'受伤救治'});
 const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[<>\u0000-\u001f]/.test(v);
@@ -12,9 +12,11 @@ export function validateTreasureCatalog(input){
   if(/["'&]/.test(d.name))fail('名称不能包含引号或&符号');
   if(d.name!==d.name.trim()||names.has(d.name))fail('名称不能重复或带首尾空格');names.add(d.name);
   if(d.category!==TREASURE_DESIGNS[id].category)fail('装备类别不能变更');
-  const fields=['name','kind','category','description',...(d.kind==='attribute'?['attribute','percent']:d.kind==='gear'?['effect']:['status','steps',...(d.status==='shield'?['fraction','cap']:[])])];
+  const fields=['name','kind','category','description',...(d.kind==='bond'?['bondId','bonus']:d.kind==='attribute'?['attribute','percent']:d.kind==='gear'?['effect']:['status','steps',...(d.status==='shield'?['fraction','cap']:[])])];
   if(Object.keys(d).some(k=>!fields.includes(k)))fail('含有未接入字段');
-  if(d.kind==='attribute'){
+  if(d.kind==='bond'){
+   if(!TREASURE_BOND_IDS.includes(d.bondId)||d.bonus!==1)fail('宝物只可为开放的在场羁绊增加1点');
+  }else if(d.kind==='attribute'){
    if(d.category!=='weapon'||!validWeaponBonus(d.attribute,d.percent))fail('武器属性增幅须为1%至15%的整数');
   }else if(d.kind==='gear'){
    if(d.category==='weapon'||!Object.hasOwn(GEAR_EFFECTS,d.effect))fail('装备效果无效');
@@ -22,13 +24,17 @@ export function validateTreasureCatalog(input){
    if(d.category==='weapon'||d.kind!=='entry'||!Object.hasOwn(ENTRY_EFFECTS,d.status)||!Number.isInteger(d.steps)||d.steps<1||d.steps>8)fail('入场增益或持续时间无效');
    if(d.status==='shield'&&(d.fraction!==.04||d.cap!==400))fail('护盾须为4%、上限400');
   }
-  result[id]=d.kind==='attribute'?attributeWeapon(d.name,d.attribute,d.percent):d.kind==='gear'?gear(d.name,d.category,d.effect):d.kind==='entry'?entryTreasure(d.name,d.category,d.status,d.steps):structuredClone(d);
+  result[id]=d.kind==='attribute'?attributeWeapon(d.name,d.attribute,d.percent):d.kind==='gear'?gear(d.name,d.category,d.effect):d.kind==='entry'?entryTreasure(d.name,d.category,d.status,d.steps):bondTreasure(d.name,d.category,d.bondId);
  }
  return result;
 }
 export function changeTreasureEffect(d,kind,effect,value=4){
- const allowed=d.category==='weapon'?['attribute']:['entry','gear'];
+ const allowed=d.category==='weapon'?['attribute','bond']:['entry','gear','bond'];
  if(!allowed.includes(kind))throw Error('该装备类别不支持此效果');
+ if(kind==='bond'){
+  if(!TREASURE_BOND_IDS.includes(effect))throw Error('该羁绊不接受宝物加点');
+  return bondTreasure(d.name,d.category,effect);
+ }
  if(kind==='attribute')return attributeWeapon(d.name,effect,value);
  if(Object.hasOwn(GEAR_EFFECTS,effect))return gear(d.name,d.category,effect);
  if(!Object.hasOwn(ENTRY_EFFECTS,effect))throw Error('该效果已退出正式状态表');
@@ -65,10 +71,18 @@ export function validateTreasureSnapshots(s){
  }
  visit(s,root,true);return s;
 }
+// v2 editor packs stored all 70 items, including the defaults from rules 166.
+// Upgrade untouched effects and preserve renames. Never rewrite saved battles.
+const defaults166={
+ redFirmament:'attack',darkSteel:'discipline',greatEdge:'martialPower',ganjiang:'attackSpeed',moye:'strategyPower',
+ twinIronHalberds:'discipline',ironSerpent:'martialPower',threePointBlade:'attackSpeed',liGuangBow:'attack',
+ artOfWar:'resolve',sixTeachings:'ward',threeStrategies:'shield',weiliao:'resolve',mozi:'ward',wuzi:'rapidAdvance',
+ simaArt:'shield',sunBin:'rapidAdvance',twentyFour:'resolve',southernMap:'ward',
+};
+const retiredBonds=new Set(['bondEscort','bondSong','bondCrusher','bondSwift','bondPower','bondFinisher','bondScholar',
+ 'bondSteady','bondArmor','bondSiegebreak','bondHaste','bondMuster','bondBulwark','bondAntiHorse','bondSkirmish','bondVolley','bondRaid','bondSpread']);
 export function validateTreasurePack(input){
- if(input?.format!=='sango-treasure-pack'||input.version!==2||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
- // Only the editor's full catalogue may still contain previous default bond
- // choices. Preserve unrelated edits and names. Never migrate a battle snapshot.
+ if(input?.format!=='sango-treasure-pack'||![2,3].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
  const items=structuredClone(input.treasures);
  // Only migrate editor configurations. Battle snapshots use the new rules version.
  const replacements={haste:'march',nexus:'study',regrowth:'aid',camp:'ward',bulwark:'ward',phase:'rapidAdvance'};
@@ -80,13 +94,16 @@ export function validateTreasurePack(input){
    ||aid&&(d.fraction!==.01||d.cap!==100||d.totalFraction!==.06||d.totalCap!==600))throw Error('旧宝物配置无效');
   items[id]=changeTreasureEffect(d,'entry',replacements[d.status],d.steps);
  }
- for(const [id,item] of Object.entries(items||{})){
+ if(input.version===2)for(const [id,item] of Object.entries(items||{})){
   const current=TREASURE_DESIGNS[id];
-  if(item?.kind==='bond'&&item.bonus===1&&/^bond[A-Z][a-zA-Z]+$/.test(item.bondId)&&
-    text(item.description,500)&&current?.category===item.category&&Object.keys(item).every(k=>['name','category','kind','description','bonus','bondId'].includes(k))){
+  if(!item||!current||current.category!==item.category||!text(item.description,500))continue;
+  const oldBond=item.kind==='bond'&&item.bonus===1&&retiredBonds.has(item.bondId)&&
+   Object.keys(item).every(k=>['name','category','kind','description','bonus','bondId'].includes(k));
+  const effect=defaults166[id],previous=effect&&(item.category==='weapon'?attributeWeapon(item.name,effect,8):entryTreasure(item.name,item.category,effect,4));
+  if(oldBond||previous&&Object.keys(previous).length===Object.keys(item).length&&Object.keys(previous).every(k=>previous[k]===item[k])){
    items[id]={...current,name:item.name};
   }
  }
- return {format:'sango-treasure-pack',version:2,treasures:validateTreasureCatalog(items)};
+ return {format:'sango-treasure-pack',version:3,treasures:validateTreasureCatalog(items)};
 }
-export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:2,treasures:structuredClone(TREASURE_DESIGNS)});
+export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:3,treasures:structuredClone(TREASURE_DESIGNS)});
