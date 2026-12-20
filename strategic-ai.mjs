@@ -944,7 +944,10 @@ function waitForPlanRepair(s,p,reason){
  p.reason=reason+'，保留目标并等待真实准备';return true;
 }
 function reinforcePreparingPlans(s,faction){
- for(const p of offensivePlans(s).filter(p=>p.faction===faction&&p.repairSince!==null&&p.reason.startsWith('预计攻守优势不足')&&(!p.columns||p.columns.every(c=>c.departureDay===null)))){
+ for(const plan of offensivePlans(s).filter(p=>p.faction===faction&&p.repairSince!==null&&p.reason.startsWith('预计攻守优势不足')&&(!p.columns||p.columns.every(c=>c.departureDay===null)))){
+  // A new origin can make the column layout or route impossible. Keep its
+  // officers and supplies uncommitted until the entire replacement is valid.
+  const p=plan.columns?structuredClone(plan):plan;
   const staging=town(s,p.staging),target=observedCity(s,town(s,p.target),faction),actors=p.officerIds.map(id=>residentOfficer(s,id)?.unit||ownArmy(s,faction,id)?.units.find(u=>u.id===id)).filter(Boolean);
   if(actors.length!==p.officerIds.length)continue;
   const donors=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id)).map(c=>({c,path:perceivedRoute(s,c.id,p.columns?p.target:p.staging,faction),units:availableUnits(s,c).filter(recovered)})).filter(g=>g.path).sort((a,b)=>a.path.length-b.path.length||a.c.id.localeCompare(b.c.id));
@@ -958,8 +961,16 @@ function reinforcePreparingPlans(s,faction){
    if(!p.columns&&donor.c.id!==p.staging)p.reserves[p.staging]=(p.reserves[p.staging]||0)+grain;
    for(const id of new Set([donor.c.id,...(!p.columns?[p.staging]:[])])){let r=p.requirements.find(r=>r.cityId===id);const c=town(s,id);if(!r){r={cityId:id,gold:strategicCityBudget(s,c).goldNeed,grain:0,manpower:0};p.requirements.push(r);}r.grain=Math.ceil(homeFood(s,c)+(p.reserves[id]||0));}
   }
-  if(added&&p.columns){const groups=p.origins.map(g=>({c:town(s,g.cityId),units:actors.filter(u=>g.officerIds.includes(u.id))})),columns=operationColumns(s,faction,target,groups,p.columnUnits);if(columns)p.columns=columns.map(({cityId,officerIds,route,days})=>({cityId,officerIds,route,days,departureDay:null}));}
-  if(added)p.reason='旬初为原目标补充真实现役部队，重新复核全部预算与守备';
+  if(!added)continue;
+  if(p.columns){
+   const groups=p.origins.map(g=>({c:town(s,g.cityId),units:actors.filter(u=>g.officerIds.includes(u.id))}));
+   const columns=operationColumns(s,faction,target,groups,p.columnUnits);
+   if(!columns||columns.length<2)continue;
+   plan.columns=columns.map(({cityId,officerIds,route,days})=>({cityId,officerIds,route,days,departureDay:null}));
+   plan.origins=p.origins;plan.officerIds=p.officerIds;
+   plan.requirements=p.requirements;plan.reserves=p.reserves;
+  }
+  plan.reason='旬初为原目标补充真实现役部队，重新复核全部预算与守备';
  }
 }
 function keepRecoveryBudget(s,p,assessment,groups,returnDays){

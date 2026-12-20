@@ -1,5 +1,12 @@
 // Authoritative design data. Edit here; no generated overview edits.
 export const DOMESTIC_RECOMMENDATION_RULES=Object.freeze({relatedTraitBonus:50});
+// Local investment preferences. No change to production, aptitude or prices.
+export const CITY_DEVELOPMENT_RULES=Object.freeze({
+ supplyDays:45,foodMargin:1.15,storageShare:.8,forecastTurns:3,
+ commercialBase:2,foundationTechs:2,prerequisiteScore:104,advancedResearch:98,advancedPriority:40,
+ columnUnits:6,surplusSale:63,
+ defenses:60,troops:35,equipment:25,craft:20
+});
 // These affect work after appointment only. The recommender ranks one person at a time.
 export const GOVERNOR_SUPERVISION_RULES=Object.freeze({ability:.1,style:6,specialty:10,rapport:.2,maximum:35});
 export const DOMESTIC_COOPERATION_RULES=Object.freeze({

@@ -1,0 +1,169 @@
+// node scripts/audit-domestic-development.mjs warlords-194 417 360 [source] [output directory]
+// Opening checks: opening / balanced. Matched 60-day runs: wu / xuchang.
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const [name='warlords-194',seedArg='417',length='360',root='.',out='work/domestic-development']=process.argv.slice(2);
+const seed=Number(seedArg),days=Number(length);
+assert.ok(Number.isSafeInteger(seed)&&Number.isSafeInteger(days)&&days>0);
+const url=file=>pathToFileURL(resolve(root,file+'.mjs')).href;
+const load=file=>import(url(file));
+const result={name,seed,through:0,turns:[],projects:[],battles:[],pressure:[],checked:false};
+mkdirSync(out,{recursive:true});
+const save=()=>writeFileSync(resolve(out,name+'-'+seed+'.json'),JSON.stringify(result));
+const sum=(rows,fn)=>rows.reduce((n,x)=>n+fn(x),0);
+const sumField=(rows,key)=>sum(rows,r=>r[key]);
+const total=()=>({grain:0,received:0,reserve:0,recruited:0,directGold:0,directGrain:0,directMen:0});
+let production=total();
+// Observe settlement before later transfers. In-game receipts cover only
+// the player. The observer does not write game state or draw randomness.
+globalThis.observeDomesticCredit=(s,c,before,income)=>{
+ if(c.owner==='neutral')return;
+ production.grain+=income.grain;production.received+=c.grain-before.grain;
+ production.reserve+=income.manpower;production.recruited+=c.manpower-before.manpower;
+ const p=c.domestic.production;
+ if(p.turn===s.turn){
+  production.directGold+=p.gold;production.directGrain+=p.grain;production.directMen+=p.manpower;
+ }
+};
+const observer=registerHooks({load(file,context,next){
+ const module=next(file,context);
+ if(file!==url('strategic-campaign'))return module;
+ const source=Buffer.from(module.source).toString();
+ const line='const result=settleCityEconomy(s,c,besieged?{income:{gold:0,grain:0,manpower:0}}:{}),income=result.income;';
+ assert.equal(source.split(line).length,2,'Review settlement observation point');
+ return {...module,source:source.replace(line,line+'globalThis.observeDomesticCredit(s,c,before,income);')};
+}});
+const {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign}=await load('strategic-campaign');
+observer.deregister();
+const {NATIONAL_SCENARIOS}=await load('national-scenarios');
+const {cityPersonnel}=await load('city-personnel');
+const {assignDomestic,domesticPriority,setDomesticPriority,setDomesticAutoApprove,TECHS}=await load('domestic');
+const {fillFactionAppointments,setCityFocus}=await load('faction-affairs');
+const {supportedSoldiers}=await load('economy');
+result.rules=(await load('combat-rules')).RULES_VERSION;
+const jobs=(s,c)=>s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
+const validate=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
+
+function opening(){
+ result.cities=[];
+ for(const spec of NATIONAL_SCENARIOS){
+  const s=newCampaign(seed,spec.id,'cao',{allAI:true});
+  const sample=s.cities.filter(c=>c.owner!=='neutral'&&cityPersonnel(s,c.id).length===2);
+  for(const [f,original] of Object.entries(Object.groupBy(sample,c=>c.owner))){
+   const w=newCampaign(seed,spec.id,f);
+   setDomesticAutoApprove(w,true);
+   const cities=original.map(x=>w.cities.find(c=>c.id===x.id));
+   for(const c of cities){
+    assert.equal(cityPersonnel(w,c.id).length,2);
+    if(name==='balanced')assert.equal(setCityFocus(w,c.id,'balanced'),null);
+   }
+   assert.equal(fillFactionAppointments(w).error,undefined);
+   assert.equal(beginExecution(w),null);
+   for(const c of cities){
+    const staff=jobs(w,c).map(a=>({who:a.officerId,direction:a.direction,work:a.action?.key,waiting:a.waiting}));
+    assert.equal(new Set(staff.map(a=>a.who)).size,staff.length);
+    result.cities.push({scenario:spec.id,f,city:c.name,staff,working:staff.filter(a=>a.work).length});
+   }
+   validate(w);
+  }
+  save();
+ }
+ result.through=1;
+ result.summary={cities:result.cities.length,both:result.cities.filter(c=>c.working===2).length};
+}
+
+function paired(){
+ const small=name==='wu',id=small?'town-24':'xuchang';
+ const s=small?newCampaign(seed,'warlords-194','force-24'):newCampaign(seed,'guandu-200','cao');
+ if(small)assert.equal(setDomesticPriority(s,['military',...domesticPriority(s).filter(d=>d!=='military')]),null);
+ setDomesticAutoApprove(s,true);
+ assert.ok(fillFactionAppointments(s).count);
+ const snapshot=serializeCampaign(s);
+ for(const manual of [false,true]){
+  const w=validateCampaign(JSON.parse(snapshot)),c=w.cities.find(x=>x.id===id);
+  const people=cityPersonnel(w,id).map(o=>o.unit);
+  const roster=()=>jobs(w,c).map(a=>a.officerId).sort();
+  const original=roster();assert.equal(original.length,small?2:6);
+  const move=(who,dir)=>assert.equal(assignDomestic(w,id,dir,people.find(u=>u.name===who).id),null);
+  if(manual){
+   if(small)move('严舆','military');
+   else {move('郭嘉','commerce');move('陈群','technology');}
+  }
+  assert.deepEqual(roster(),original);
+  for(let d=1;d<=60;d++){
+   if(w.campaign.phase==='planning'){
+    if(d>1)assert.equal(fillFactionAppointments(w).error,undefined);
+    assert.equal(beginExecution(w),null);
+   }
+   assert.ok(advanceCampaignDay(w).dayEnded);
+   if(d%10===0)result.turns.push({manual,d,...supportedSoldiers(w,c),gold:c.gold,grain:c.grain,reserve:c.manpower,
+    market:c.commerce,barracks:c.barracks,tech:[...c.domestic.techs],progress:c.domestic.research?.progress||0});
+  }
+  validate(w);
+ }
+ result.through=60;
+ result.summary=result.turns.filter(x=>x.d===60);
+}
+
+function campaign(){
+ const s=newCampaign(seed,name,'cao',{allAI:true});
+ const scouts=new Set(),contracts=new Set(),battles=new Set();
+ let sequence=0,signings=0,contacts=0;
+ for(let d=1;d<=days&&!s.finished;d++){
+  assert.equal(s.campaign.day,d);
+  const tick=advanceCampaignDay(s);assert.ok(tick.dayEnded||s.finished);
+  result.through=d;
+  for(const a of s.campaign.scouting.tasks)scouts.add(a.id);
+  for(const a of s.campaign.diplomacy.contracts)if(!a.initial)contracts.add(a.id);
+  for(const n of s.campaign.activity.nodes){
+   if(n.sequence<=sequence)continue;
+   if(n.category==='talent'&&n.phase==='signed')signings++;
+   if(n.category!=='domestic')continue;
+   if(n.phase==='start'&&['hire','persuade'].includes(n.key))contacts++;
+   const r=n.result?.reward;
+   if(n.phase!=='complete'||!r)continue;
+   const entry={day:n.day,id:n.cityId,f:n.faction};
+   if(r.kind==='building'&&r.mode==='build')result.projects.push({...entry,building:r.buildingKey});
+   if(r.kind==='technology')result.projects.push({...entry,tech:r.technologyId,tier:TECHS[r.technologyId].tier});
+  }
+  sequence=s.campaign.activity.nextSequence-1;
+  const siege=new Set();
+  for(const b of s.campaign.battles){
+   if(!b.settled&&b.kind==='siege')siege.add(b.cityId);
+   if(!b.settled||battles.has(b.id))continue;
+   battles.add(b.id);
+   const c=s.cities.find(c=>c.id===b.cityId);
+   const sides=b.report.stats.map(t=>({f:t.faction,initial:t.initial,loss:t.initial-t.remaining,wounded:t.retainedWounded}));
+   result.battles.push({d:b.endedDay,kind:b.kind,name:b.name,sides,bandit:sides.some(t=>t.f==='neutral'),
+    ...(c?{city:c.id,owner:c.owner,gold:c.gold,grain:c.grain,men:c.manpower}:{})});
+  }
+  const cities=s.cities.filter(c=>c.owner!=='neutral');
+  for(const c of cities)if(c.hunger||c.payroll.arrears)result.pressure.push({day:d,city:c.name,owner:c.owner,besieged:siege.has(c.id),hunger:c.hunger,arrears:c.payroll.arrears});
+  for(const a of s.armies)if(!a.disbanded&&a.hunger)result.pressure.push({day:d,army:a.id,f:a.faction,hunger:a.hunger});
+  if(d%10===0){
+   result.turns.push({d,...production,cities:cities.length,troops:sum(cities,c=>supportedSoldiers(s,c).troops),
+    gold:sumField(cities,'gold'),food:sumField(cities,'grain'),men:sumField(cities,'manpower'),scouts:scouts.size,treaties:contracts.size,contacts,signings});
+   production=total();
+  }
+  if(d%60===0||d===days){
+   const {turns,projects}=result,buildings=projects.filter(p=>p.building);
+   const lost=(k,a,rows=turns)=>Number((100*(1-sumField(rows,a)/sumField(rows,k))).toFixed(2));
+   const early=buildings.filter(p=>p.day<=180);
+   result.summary={through:d,foodLoss:lost('grain','received'),reserveLoss:lost('reserve','recruited'),
+    lastFood:lost('grain','received',turns.slice(-3)),lastReserve:lost('reserve','recruited',turns.slice(-3)),
+    early:early.length,food:early.filter(r=>['farm','granary'].includes(r.building)).length,workshops:early.filter(r=>r.building==='workshop').length,
+    advanced:projects.filter(r=>r.tier===2).map(r=>r.tech),battles:result.battles.filter(r=>!r.bandit).length,raids:result.battles.filter(r=>r.bandit).length,
+    troops:turns.at(-1)?.troops,pressure:result.pressure.length,scouts:scouts.size,treaties:contracts.size,contacts,signings};
+   console.log(name,JSON.stringify(result.summary));save();
+  }
+ }
+ assert.equal(result.through,days);validate(s);
+}
+if(['opening','balanced'].includes(name))opening();
+else if(['wu','xuchang'].includes(name))paired();
+else campaign();
+result.checked=true;save();console.log(JSON.stringify(result.summary));

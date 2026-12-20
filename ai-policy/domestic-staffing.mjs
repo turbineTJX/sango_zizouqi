@@ -100,16 +100,22 @@ function policy_prepareEnemyDomestic(s){
    const best=firstDomesticMatch(s,units.filter(u=>!assigned.has(u.id)),c.id,direction);
    if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{scheduled:true,faction:c.owner}))assigned.add(best.unit.id);
   }
-  // Additional civil officers perform real autonomous work, using the same
-  // recommendation scores and costs as player appointments. Never reassign work.
-  for(let slot=1;slot<(rationed?1:ECONOMY_RULES.ai.economicWorkersPerDirection);slot++)for(const direction of ['agriculture','commerce','military']){
-   if(s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.direction===direction).length>slot||!domesticStaffing(s,c.id,direction).remaining)continue;
-   const best=firstDomesticMatch(s,units.filter(u=>!assigned.has(u.id)),c.id,direction);
-   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{scheduled:true,faction:c.owner}))assigned.add(best.unit.id);
-  }
+  // A funded project requiring two researchers precedes optional duplicate
+  // jobs. Use only free residents or idle surplus staff after the first pass.
   const researchTarget=technologyStaffTarget(c,domesticWorkBudget(s,c).gold);
   while(s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.direction==='technology').length<researchTarget&&domesticStaffing(s,c.id,'technology').remaining){
-   const free=units.filter(u=>!assigned.has(u.id)),match=firstDomesticMatch(s,free,c.id,'technology');
+   const free=units.filter(u=>!assigned.has(u.id));
+   if(researchTarget>1&&!free.length){
+    const local=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
+    for(const {unit:u} of cityPersonnel(s,c.id)){
+     const job=local.find(a=>a.officerId===u.id);
+     if(!job||job.action||job.proposal||!['commerce','agriculture','military'].includes(job.direction))continue;
+     if(!local.some(a=>a!==job&&a.direction===job.direction))continue;
+     if(u.mission||u.scouting||diplomaticAssignment(s,u.id)||plannedOfficer(s,u.id)||staffingOfficer(s,u.id)||s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)))continue;
+     free.push(u);
+    }
+   }
+   const match=firstDomesticMatch(s,free,c.id,'technology');
    const team=match?[]:orderedDomesticRules(free,'technology').filter(x=>!domesticAssignmentError(s,c.id,'technology',[x.unit.id]));
    // Forming a missing team is a lawful appointment even when its first member
    // alone cannot yet start research. Require the whole team before committing.
@@ -117,6 +123,11 @@ function policy_prepareEnemyDomestic(s){
    const best=match||(forming?team[0]:null);
    if(!best||assignDomestic(s,c.id,'technology',best.unit.id,{scheduled:true,faction:c.owner}))break;
    assigned.add(best.unit.id);
+  }
+  for(let slot=1;slot<(rationed?1:ECONOMY_RULES.ai.economicWorkersPerDirection);slot++)for(const direction of ['agriculture','commerce','military']){
+   if(s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.direction===direction).length>slot||!domesticStaffing(s,c.id,direction).remaining)continue;
+   const best=firstDomesticMatch(s,units.filter(u=>!assigned.has(u.id)),c.id,direction);
+   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{scheduled:true,faction:c.owner}))assigned.add(best.unit.id);
   }
  }
 }

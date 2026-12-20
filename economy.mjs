@@ -1,13 +1,20 @@
 import {cityGoldCommitment} from './city-budget.mjs';
-import {cityTroopUnlocked,technologyIncomeBonus} from './city-technology.mjs';
+import {cityTroopUnlocked,technologyIncomeBonus,TECHS,localTechnologies,requiredTechnologyBuildingLevel,cityHasWater} from './city-technology.mjs';
+import {BUILDINGS} from './domestic-designs.mjs';
+import {grainCapacity} from './city-resources.mjs';
+import {citySupplyCapacity,depotDeliveryRate,foodConsumption} from './army-supply.mjs';
+import {cityRoads,adjacentCityPath} from './road-network.mjs';
+import {roadCost} from './road-metrics.mjs';
+import {CAMPAIGN} from './campaign-state.mjs';
+import {cachedRead} from './read-query-scope.mjs';
 import {cityDailyFood} from './city-logistics.mjs';
 import {plannedOfficer} from './strategic-intent.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {battleWounded} from './combat-rules.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
-import {productiveBuildingLevel} from './metropolitan-areas.mjs';
-import {DOMESTIC_ACTION_DESIGNS} from './data/design/domestic-actions.mjs';
+import {productiveBuildingLevel,availableConstructionSites} from './metropolitan-areas.mjs';
+import {DOMESTIC_ACTION_DESIGNS,CITY_DEVELOPMENT_RULES as INVESTMENT} from './data/design/domestic-actions.mjs';
 import {workProfile,workTraitIds,workChance,workQuantity,MAX_WORK_CAPACITY} from './work-traits.mjs';
 import {cityPayroll} from './officer-salaries.mjs';
 import {resourceBuilding,cityRecurringIncome} from './city-income.mjs';
@@ -81,6 +88,67 @@ export function cityNeedsAgriculture(s,c){
  const added=prepared.reduce((n,u)=>n+gap(u),0)+idle.reduce((n,o)=>n+gap(o.unit),0);
  const grain=cityRecurringIncome(s,c).grain,daily=cityDailyFood(s,c);
  return (daily+added/100)*10>grain||c.grain<daily*ECONOMY_RULES.ai.foodReserveDays;
+}
+
+// Pick a reachable local use for the single construction slot. No project is
+// reserved here. Re-evaluate when the city, workforce or security changes.
+export function localDevelopment(s,c,threat){
+ if(c.domestic.techs.length<INVESTMENT.foundationTechs||c.commerce<INVESTMENT.commercialBase)return null;
+ return cachedRead(s,'domestic-development',c.id+':'+threat,()=>{
+  const staff=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
+  if(!staff.some(a=>a.direction==='technology'))return null;
+  const staffed=new Set(staff.filter(a=>!a.action&&!a.proposal&&!plannedOfficer(s,a.officerId)).map(a=>a.direction));
+  const usable=key=>staffed.has(BUILDINGS[key].direction)&&availableConstructionSites(s,c,key).length>0;
+  const projects=[];
+  for(const id of localTechnologies(c)){
+   const t=TECHS[id];
+   if(t.tier!==2||c.domestic.techs.includes(id)||t.order>c.order||t.waterRequired&&!cityHasWater(c))continue;
+   if(!t.prerequisites.every(p=>c.domestic.techs.includes(p)))continue;
+   const missing=Object.entries(t.buildings).map(([key,n])=>[key,requiredTechnologyBuildingLevel(c,key,n)-c[key]]).filter(([,levels])=>levels>0);
+   const ready=missing.filter(([key])=>usable(key));
+   if(!ready.length)continue;
+   const days=missing.reduce((total,[k,n])=>total+n*BUILDINGS[k].days,0);
+   // Prefer the nearest useful unlock. Threats favor defenses. Local troop
+   // lines and discounted equipment can justify a longer investment.
+   const benefit=threat&&t.branch==='defense'?INVESTMENT.defenses:t.troopId?INVESTMENT.troops:t.militaryDiscount?INVESTMENT.equipment:t.branch==='craft'?INVESTMENT.craft:0;
+   const cost=Math.min(...ready.map(([key])=>BUILDINGS[key].cost));
+   projects.push({id,fields:ready.map(([key])=>key),cost,score:benefit-days});
+  }
+  return projects.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))[0]||null;
+ });
+}
+
+// A granary also increases daily dispatch. Estimate one column on the public
+// road to the border, without inspecting any enemy garrison or choosing a target.
+export function needsSupplyDepot(s,c){
+ return cachedRead(s,'border-depot',c.id,()=>{
+  const capacity=citySupplyCapacity(c,s);
+  const column=foodConsumption(ECONOMY_RULES.ai.cityTroopTarget*INVESTMENT.columnUnits);
+  if(depotDeliveryRate(capacity,CAMPAIGN.supplyRange)>=column)return false;
+  return cityRoads(s).some(([a,b])=>{
+   const id=a===c.id?b:b===c.id?a:null;
+   if(!id||s.cities.find(t=>t.id===id)?.owner===c.owner)return false;
+   const path=adjacentCityPath(s,c.id,id);
+   if(!path)return false;
+   const distance=path.reduce((n,to,i)=>n+roadCost(s,i?path[i-1]:c.id,to,'main'),0);
+   return depotDeliveryRate(capacity,Math.min(distance,CAMPAIGN.supplyRange))<column;
+  });
+ });
+}
+
+// All quantities refer to this warehouse. A full warehouse by itself is not
+// a reason to enlarge it. Include actual army supply and committed shipments.
+export function foodInvestment(c,income,turnUse,committed){
+ const capacity=grainCapacity(c),protectedStock=c.budget.grainReserve+committed;
+ const usable=Math.max(0,c.grain-protectedStock);
+ const short=turnUse*INVESTMENT.foodMargin>income;
+ const spare=capacity-c.grain+committed+INVESTMENT.forecastTurns*(turnUse-income);
+ return {
+  farm:short||!c.farm,
+  granary:(c.grain>=capacity*INVESTMENT.storageShare&&capacity<protectedStock+turnUse*INVESTMENT.supplyDays/10)||!!c.pendingArmyGrain,
+  sell:!short&&usable>turnUse*INVESTMENT.supplyDays/10&&c.grain-committed+income-turnUse>capacity,
+  cultivate:short||spare>0&&usable<turnUse*INVESTMENT.supplyDays/10
+ };
 }
 
 export function cityNeedsCommerce(s,c){
