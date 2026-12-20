@@ -59,7 +59,7 @@ export const TRAIT_HINTS={
  armyFarm:'让驻军留下屯田，粮食成果最多翻倍。',
  provision:'购粮工期减半，购足一批还能备齐军粮。',
  headhunter:'入城侦察、寻访或本城访贤可荐两人，合得来的人更愿入仕。',
- recruiter:'登用或劝说成功，一次会面能办两次的事。',
+ recruiter:'登用在野人才成功时，一次会面推进两次基础进度。',
  trailblazer:'沿途视野取最长，抵达兼得商路和图志，不访贤。',
  mediator:'交好、交涉谈得快，履约可兼得荐书和工匠。',
  merchantReach:'招来商旅也能引荐使臣，出使谈经贸更快。',

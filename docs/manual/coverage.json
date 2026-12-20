@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 289,
-  "referenceHash": "c300b25ce4e4a93c9be9a6b0f18d1ae409c441479dbaf02ae9d660c5b2d76c9d",
+  "screenshots": 293,
+  "referenceHash": "9cddbdb34c16a0bbafa13e8e04ca8814166ad016a54c8238277dd4558fa18db5",
   "items": [
     {
       "id": "action-85",
@@ -150,6 +150,7 @@
       "name": "查阅人物与部队",
       "screenshots": [
         "personnel",
+        "payroll-directory",
         "personnel-abilities",
         "personnel-aptitudes",
         "personnel-bonds",
@@ -314,7 +315,9 @@
       "screenshots": [
         "budget",
         "budget-draft",
-        "budget-saved"
+        "budget-saved",
+        "payroll-spending",
+        "payroll-arrears"
       ]
     },
     {
@@ -333,7 +336,9 @@
         "traits-recruit-landscape",
         "talent-signed",
         "talent-history",
-        "loyalty-roster"
+        "loyalty-roster",
+        "payroll-directory",
+        "payroll-demotion"
       ]
     },
     {

@@ -21,7 +21,8 @@ import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {cityRecurringIncome,cityBaseIncome,cityIncomeBreakdown} from './city-income.mjs';
 import {buildingLimit,canExpandBuilding,availableConstructionSites,constructionSiteAvailable,localBuildingLevel} from './metropolitan-areas.mjs';
 import {cityMaintenance} from './economy.mjs';
-import {validateCityPayroll} from './officer-salaries.mjs';
+import {retainPaidStaff} from './personnel-budget.mjs';
+import {validateCityPayroll,validateStipends,initializeStipends,settleStipends} from './officer-salaries.mjs';
 import {siegeDefensePlan} from './siege-defense.mjs';
 import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
@@ -115,7 +116,7 @@ export function newCampaign(seed=521200,scenarioId=null,faction='cao',{allAI=fal
     if(s.armies.some(a=>a.units.some(u=>u.id===source.id)))continue;
     s.campaign.idle.push({unit:{...makeOfficer(source.id,0,0,1,seed),homeCity:home},faction,location:home,destination:null,remainingDays:0});
   }
-  initializeCityResources(s);s.armies.forEach(a=>a.detached=false);materializeGarrisons(s);consolidateCityArmies(s,{opening:true});initializeDomestic(s);
+  initializeCityResources(s);s.armies.forEach(a=>a.detached=false);materializeGarrisons(s);consolidateCityArmies(s,{opening:true});initializeStipends(s);initializeDomestic(s);
   s.logs=[];log(s,'城内部队独立编制，出征时组建最多十队的军团，战场同时上阵六队。','event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
 }
 function initializeNationalCampaign(s,scenarioId){
@@ -145,7 +146,7 @@ function initializeNationalCampaign(s,scenarioId){
   }
   consolidateCityArmies(s,{opening:true});
   for(const entry of scenarioCityOverrides(spec)){const c=s.cities.find(c=>c.id===entry.id);for(const key of ['gold','grain','manpower'])if(entry[key]!==undefined)c[key]=entry[key];}
-  initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.length} 座城市即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
+  initializeStipends(s);initializeDomestic(s);applyScenarioCities(s);initializeStrategicAI(s);s.logs=[];s.campaign.lastNotice=s.campaign.allAI?`${spec.name} · 观战`:`${spec.name} · ${FACTIONS[playerFaction(s)].name}`;log(s,`${spec.era}，${spec.name}。占领全部 ${s.cities.length} 座城市即可获胜。`,'event');syncResources(s);initializeDiplomacy(s);applyScenarioAppointments(s);initializeScouting(s);initializeOfficerActivities(s);initializeTreasures(s);initializeBandits(s);initializeVision(s);updateCityBudgetAlerts(s);return s;
 }
 function materializeGarrisons(s){
   const used=new Set([...s.armies.flatMap(a=>a.units.map(u=>u.id)),...s.campaign.idle.map(o=>o.unit.id)]),pool=Object.keys(OFFICER_BY_ID).filter(id=>!used.has(id));let index=0;
@@ -197,18 +198,16 @@ export function cityIncome(s,c){
 // Shared by the actual turn settlement and controlled economic audits.
 export function settleCityEconomy(s,c,{income:fixed}={}){
  const income=fixed??cityIncome(s,c);
- const upkeep=cityMaintenance(s,c),p=c.payroll,turn=campaignTurn(s.campaign.day);
- const salaryDue=p.arrears+(p.lastTurn===turn?0:upkeep.salary);
- const paidSalary=Math.min(c.gold+income.gold,salaryDue),paidTroops=Math.min(c.gold+income.gold-paidSalary,upkeep.troopsGold),paidGold=paidSalary+paidTroops;
- if(p.lastTurn!==turn){p.lastTurn=turn;p.lastDue=salaryDue;p.lastPaid=0;}
- p.lastPaid+=paidSalary;p.arrears=salaryDue-paidSalary;
+ const upkeep=cityMaintenance(s,c),funds=c.gold+income.gold;
+ const {paidSalary,salaryDue,salaryArrears}=settleStipends(s,c,funds);
+ const paidTroops=Math.min(funds-paidSalary,upkeep.troopsGold),paidGold=paidSalary+paidTroops;
  addCityGold(s,c,income.gold-paidGold);
  // A fixed receipt (e.g. zero income under siege) is already specified.
  // Keep gross production for audits and report only actual additions as stock.
  const grain=fixed?Math.max(0,Math.min(income.grain,grainCapacity(c)-c.grain)):harvestGrain(c.grain,income.grain,grainCapacity(c),c.budget.grainReserve);
  const manpower=fixed?Math.max(0,Math.min(income.manpower,ECONOMY_RULES.capacity.manpowerMax-c.manpower)):harvestReserves(c.manpower,income.manpower);
  c.grain+=grain;c.manpower+=manpower;
- return {income,upkeep,paidGold,paidSalary,paidTroops,salaryDue,salaryArrears:p.arrears,gold:income.gold-paidGold,grain,manpower};
+ return {income,upkeep,paidGold,paidSalary,paidTroops,salaryDue,salaryArrears,gold:income.gold-paidGold,grain,manpower};
 }
 function advanceCommissionedProjects(s){
  for(const c of s.cities){const besieged=activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===c.id);
@@ -227,7 +226,7 @@ function finishTurn(s){
     if(c.owner===playerFaction(s)){
       const credited={gold:income.gold,grain:c.grain-before.grain,manpower:c.manpower-before.manpower};
       harvestCities.push({id:c.id,name:c.name,credited});
-      cityNotes.set(c.id,{expenses:`；官员俸禄实发${result.paidSalary}金${result.salaryArrears?'（欠俸'+result.salaryArrears+'金，后续补发）':''}${result.upkeep.troopsGold?'；军费'+result.paidTroops+'金':''}`});
+      cityNotes.set(c.id,{expenses:`${result.salaryDue?'，俸禄实发'+result.paidSalary+'金':''}${result.salaryArrears?'（欠俸'+result.salaryArrears+'金，后续补发）':''}${result.upkeep.troopsGold?'；军费'+result.paidTroops+'金':''}`});
     }
     if(besieged)continue;
     const governor=cityGovernor(s,c);
@@ -296,6 +295,7 @@ export function beginExecution(s){
   consolidateCityArmies(s);generateDomesticOpportunities(s);
   updateVision(s);
   runFactionPlanning(s,draft=>{
+   retainPaidStaff(draft);
    manageTreasuresAI(draft);
    if(draft.campaign.scenarioId){manageStrategicEconomy(draft);planStrategicAI(draft);}
    planDiplomaticAI(draft);beginDomesticTurn(draft);enemyOrders(draft);
@@ -657,7 +657,7 @@ function validateCampaignInCatalog(value){
   fail(c.resumeId===null||battleIds.has(c.resumeId));
   fail(value.gold===value.cities.filter(c=>c.owner===playerFaction(value)).reduce((n,c)=>n+c.gold,0),'金库汇总不一致');
   fail(value.grain===Math.floor(value.cities.filter(c=>c.owner===playerFaction(value)).reduce((n,c)=>n+c.grain,0)),'粮仓汇总不一致');
-  validateTreasures(value,fail);validateDomestic(value);validateDiplomacy(value);validateStrategicOrders(value);validateOfficerActivities(value);validateVision(value);validateBandits(value,fail);validateScouting(value);fail(validScoutLesson(c),'首旬侦察目标无效');if(c.scenarioId)validateStrategicAI(value);
+  validateTreasures(value,fail);validateDomestic(value);validateStipends(value,fail);validateDiplomacy(value);validateStrategicOrders(value);validateOfficerActivities(value);validateVision(value);validateBandits(value,fail);validateScouting(value);fail(validScoutLesson(c),'首旬侦察目标无效');if(c.scenarioId)validateStrategicAI(value);
   restoreReportedWounds(value);
   value.battle=c.focusId?battleRecord(value,c.focusId).battle:null;return value;
 }

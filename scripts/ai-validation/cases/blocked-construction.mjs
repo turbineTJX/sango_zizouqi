@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 
 // Unmodified nationwide save. The paid project in Pengcheng was inherited
 // during a capture. Its site in Xiapi is still held by another faction.
@@ -11,7 +11,7 @@ export async function exercise({source,save}){
  const {expeditionTiming}=await load('strategic-ai');
  const {withOfficerLibrary}=await load('officer-catalog');
  const {cityObservation}=await load('strategic-vision');
- const raw=save?await readFile(save):gunzipSync(await readFile(join(source,'tests/fixtures/heroes-417-day241.json.gz')));
+ const raw=save?await readFile(save):await payrollFixture(source,'heroes-417-day241');
  const state=validateCampaign(JSON.parse(raw));
  const plan=state.campaign.ai.plans.find(p=>p.faction==='cao'&&p.target==='atlas-zhongli'&&p.phase==='prepare');
  const town=state.cities.find(c=>c.id===plan.staging);

@@ -50,7 +50,15 @@ try{
  assert.equal(await page.locator('.strategy-world [data-city="xuchang"] .map-city-soldiers text').textContent(),'3,000 / 9,000');
  if(await page.locator('.modal-backdrop').isVisible()){assert.match(await page.locator('.modal-backdrop').innerText(),/许昌钱粮不足/);await page.screenshot({path:out+'/report.png'});await page.getByRole('button',{name:'确认',exact:true}).click();}
  const budget=await openBudget(page);
- assert.equal(await budget.locator('tbody tr').count(),2);assert.match(await budget.innerText(),/预留金尚差/);assert.match(await budget.innerText(),/粮不足/);assert.match(await budget.locator('.budget-payroll').innerText(),/俸禄.*人.*金／旬/);
+ assert.equal(await budget.locator('tbody tr').count(),2);assert.match(await budget.innerText(),/预留金尚差/);assert.match(await budget.innerText(),/粮不足/);
+ const {payroll}=cityBudget(s,c),fmt=n=>n.toLocaleString('zh-CN');
+ assert.equal(await budget.locator('.budget-payroll').innerText(),`在仕 ${payroll.count} 人 · 月俸 ${fmt(payroll.gold)} 金 · 本旬累计预留 ${fmt(payroll.reserved)} 金`);
+ const finance=page.locator('[data-finance-city="xuchang"]');
+ assert.equal(await finance.locator('[data-payroll-officer]').count(),payroll.count);
+ assert.equal(await finance.locator('[data-payroll-grade="cao"]').count(),0);
+ assert.ok(await finance.locator('[data-payroll-grade]').count()>0);
+ const categories=await finance.locator('.finance-spending dt').allTextContents();
+ for(const label of ['建设与科研','日常内政','军务与武备','人才事务','驻军维持费','出征补兵','本旬应发月俸','补发欠薪'])assert.ok(categories.includes(label),label);
  const stored=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await page.screenshot({path:out+'/desktop.png'});await budget.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/desktop-budget.png'});
  await page.setViewportSize({width:390,height:844});await budget.scrollIntoViewIfNeeded();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);await page.screenshot({path:out+'/mobile.png'});

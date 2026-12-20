@@ -710,6 +710,30 @@ body:has(.strategy-map-first){overflow:hidden}
 #overlay-root .talent-panel>.personnel-table :is(th,td){position:static;white-space:nowrap;height:auto;padding-block:var(--ui-space-1)}
 #overlay-root .talent-panel>details .personnel-table td:last-child{white-space:normal}
 .finance-detail>.city-budget{min-width:0}
+.finance-detail>:is(.payroll-city,.finance-spending,.finance-cities){min-width:0}
+.payroll-city>header,.officer-payroll,.directory-toolbar.payroll-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.payroll-city>header{justify-content:space-between;margin-bottom:8px}
+.payroll-city>header h3,.payroll-toolbar .personnel-count{margin:0}
+.payroll-city .payroll-table{max-height:min(44dvh,380px);overflow:auto}
+#overlay-root .payroll-table .personnel-table{width:100%;min-width:max-content;white-space:nowrap}
+#overlay-root .payroll-table .personnel-table :is(th,td){padding-inline:10px}
+#overlay-root .payroll-table .personnel-table :is(th,td):first-child{min-width:72px}
+#overlay-root :is(.payroll-table,.officer-payroll) [data-payroll-grade]{width:6em;min-height:32px;padding:3px 6px;font-size:14px;color:var(--ui-text);background:var(--ui-panel-recessed);border:1px solid var(--ui-line);border-radius:3px;cursor:pointer}
+#overlay-root [data-payroll-grade] option{color:var(--ui-text);background:var(--ui-panel)}
+#overlay-root .payroll-warning{color:var(--ui-warning);font-weight:var(--ui-weight-strong)}
+.payroll-toolbar,.officer-payroll,.payroll-rules,.finance-spending{font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}
+.payroll-toolbar .strategy-field{min-width:124px;max-width:300px}
+.payroll-rules{margin-top:8px}
+.payroll-rules summary{cursor:pointer;color:var(--ui-accent)}
+.payroll-rules p,.finance-spending p{margin:6px 0;color:var(--ui-muted)}
+.officer-directory>.payroll-rules{max-height:32%;overflow:auto;flex-shrink:0}
+@media(max-height:500px),(max-width:680px){
+ .directory-toolbar.payroll-toolbar{gap:3px 9px;font-size:12px}
+ .directory-toolbar.payroll-toolbar .strategy-field{display:flex;flex-direction:row;align-items:center;gap:6px}
+ .payroll-toolbar .strategy-field input{width:100%;min-width:80px}
+ #overlay-root .payroll-table .personnel-table :is(th,td){padding-inline:6px}
+ .payroll-rules{margin-top:3px;font-size:13px}
+}
 #overlay-root .finance-detail .city-budget .personnel-table :is(th,td):first-child{min-width:0}
 .domestic-proposals.domestic-proposals-empty{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-2);padding:var(--ui-space-2) 0}
 .domestic-proposals.domestic-proposals-empty>:is(p,.approval-policy){flex-basis:auto;margin:0;padding:0;border:0}
@@ -804,3 +828,31 @@ body:has(.strategy-map-first){overflow:hidden}
 }
 
 .city-affairs .city-garrison-count{float:right;color:var(--ui-hot-gold)}
+
+/* Keep the action, the name and the cost together on narrow panels. */
+#overlay-root .payroll-toolbar .personnel-name{color:var(--ui-accent);text-decoration:underline}
+#overlay-root .payroll-table{container:payroll / inline-size}
+@container payroll (max-width:540px){
+ #overlay-root .payroll-table .personnel-table{display:block;min-width:0;width:100%;table-layout:auto}
+ #overlay-root .payroll-table .personnel-table :is(thead,tbody){display:block;min-width:0}
+ #overlay-root .payroll-table .personnel-table thead{position:sticky;top:0;z-index:2;background:var(--ui-panel)}
+ #overlay-root .payroll-table .personnel-table thead tr{display:flex;flex-wrap:wrap;justify-content:flex-start}
+ #overlay-root .payroll-table .personnel-table thead th{display:none}
+ #overlay-root .payroll-table .personnel-table thead th:has(button){display:block;flex:1 1 30%;position:static;padding:2px 4px;text-align:center;min-width:0;font-size:13px}
+ #overlay-root .payroll-table .personnel-table thead th button{font-size:13px;padding:1px;min-height:28px;justify-content:center}
+ #overlay-root .payroll-table .personnel-table tbody tr[data-payroll-officer]{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 6px;padding:9px 8px;border-bottom:1px solid var(--ui-border);align-items:center}
+ #overlay-root .payroll-table .personnel-table tbody tr[data-payroll-officer] td{display:block;min-width:0;white-space:normal;border:0;padding:0;font-size:14px;line-height:1.55;position:static;text-align:left}
+ #overlay-root .payroll-table .personnel-table tbody tr[data-payroll-officer] td:before{content:attr(data-short);color:var(--ui-muted);font-size:12px;padding-right:4px}
+ #overlay-root .payroll-table .personnel-table td[data-field="person"]{grid-column:1;grid-row:1;font-weight:600}
+ #overlay-root .payroll-table .personnel-table td[data-field="loyalty"]{grid-column:2;grid-row:1}
+ #overlay-root .payroll-table .personnel-table td[data-field="order"]{grid-column:3;grid-row:1}
+ #overlay-root .payroll-table .personnel-table td[data-field="city"]{grid-column:1;grid-row:2}
+ #overlay-root .payroll-table .personnel-table td[data-field="grade"]{grid-column:2;grid-row:2}
+ #overlay-root .payroll-table .personnel-table td[data-field="pay"]{grid-column:3;grid-row:2}
+ #overlay-root .payroll-table .personnel-table td[data-field="debt"]{grid-column:1 / span 3;grid-row:3}
+ #overlay-root .payroll-table .personnel-table td[data-field="debt"]:not(:has(strong)){display:none}
+ #overlay-root .payroll-table .personnel-table tr[data-payroll-officer]:not(:has([data-field="city"])) [data-field="grade"]{grid-column:1}
+ #overlay-root .payroll-table .personnel-table tr[data-payroll-officer]:not(:has([data-field="city"])) [data-field="pay"]{grid-column:2}
+ #overlay-root .payroll-table .personnel-table tr[data-payroll-officer]:not(:has([data-field="city"])) [data-field="debt"]{grid-row:2;grid-column:3}
+ #overlay-root .payroll-table .personnel-table td [data-payroll-grade]{width:100%;max-width:92px}
+}

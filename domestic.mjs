@@ -40,7 +40,8 @@ import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
 import {domesticEffects} from './passives.mjs';
 import {relationshipInfo} from './relationships.mjs';
-import {knownTalentWorld,serviceProgress,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
+import {canFundHire} from './personnel-budget.mjs';
+import {expectedGrade,persuasionStep,knownTalentWorld,serviceProgress,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
 import {initializeTalent,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
 import {unknownTalent,discoverTalent,seekIntroductions} from './talent-search.mjs';
 import {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
@@ -235,7 +236,7 @@ export function domesticOutlook(s,c,u,direction){
   const room=projectNeed(target,def.kind)-((project?.state!=='CLOSED'&&project?.progress)||0);
   const effort=contactProgress(u,1,workQuantity(1,workProfile(taskTraits(u,def),def)));
   const interest=def.kind==='hire'?serviceProgress(estimate,target,c.owner,1):0;
-  progress=Math.min(room,effort.base+effort.extra+extra+interest);
+  progress=Math.min(room,def.kind==='persuade'?persuasionStep(target):effort.base+effort.extra+extra+interest);
  }
  if(def.kind==='explore')label='寻访人才';
  const needsClue=def.kind==='explore'||pick.key==='build_hall'&&!c.hall;
@@ -273,6 +274,9 @@ function shared_start(s,a,c,pick,{approved=false,siteId:approvedSite=null,allowP
   if(!allowProposal||!domesticApprovalPhase(s)){a.waiting='暂无无需批准的事务，空闲至下一旬';return;}
   a.routineDay=0;a.proposal={id:s.campaign.domestic.nextId++,pick:structuredClone(pick),siteId,days:duration,createdDay:day(s),expenses};a.waiting='资源冲突，待裁决';
   emit(s,a,'proposal',domesticProposalText(s,a),{proposalId:a.proposal.id,siteId});return;
+ }
+ if(['hire','persuade'].includes(def.kind)&&!canFundHire(s,c,expectedGrade(s,pick.targetId,c.owner,def.kind),pick.cost)){
+  a.waiting='本城预算不足，暂缓承担新俸禄';return;
  }
  const action={id:s.campaign.domestic.nextId++,key:pick.key,cost:pick.cost,amount:pick.amount,targetId:pick.targetId,chance:pick.chance,incidentId:null,traitIds:taskTraits(o.unit,def),unitCost:def.kind==='recruit'?(pick.key==='urgent'?.4:.25)*(1-taskTraitBonus(o.unit,def,'recruitDiscount')):0,farmDays:0,farmContribution:0,farmSource:null,farmRate:0,remaining:duration,startedDay:day(s),recipients:[],paused:false};
  if(def.kind==='recruit'){

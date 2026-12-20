@@ -23,6 +23,8 @@ import {treasureImageMarkup} from './treasure-art.mjs';
 import {grantTreasure,storeTreasure} from './treasures.mjs';
 import {buildingEffectText} from './building-rules.mjs';
 import {setCityBudget,updateCityBudgetAlerts} from './city-budget.mjs';
+import {changeOfficerGrade,repayPayroll} from './officer-salaries.mjs';
+import {payrollConfirmation} from './payroll-view.mjs';
 import {combatType,combatFamily,equipmentNames,troopTypes,isWeaponTactic} from './troop-equipment.mjs';
 import {siegeFigureMarkup,siegeAppearance} from './unit-appearance.mjs';
 import {highestAptitudeTroop,battleTroopTypes} from './troop-choice.mjs';
@@ -1062,7 +1064,7 @@ function passiveMarkup(u,b=null) {return personalBondsMarkup(u,b)+'<section clas
 const precise=integerText;
 function inspectionBattle(){if(ui.scenarioInspect||ui.commandInspect)return null;return ui.militaryReturn&&ui.inspectBattleId?battleRecord(state,ui.inspectBattleId)?.battle:state.battle;}
 function inspectionUnits(){if(ui.commandInspect&&ui.officerPick){const p=ui.officerPick,preview=prepareCommandFormation(state,{...p,selected:[...new Set([...p.selected,ui.inspectUnit].filter(Boolean))]});return campaignOfficers(preview.state||state).map(r=>r.unit);}if(ui.scenarioInspect){const units=scenarioSetupUnits(ui.scenarioSetup);if(!units.some(u=>u.id===ui.inspectUnit))units.push(scenarioSetupOfficer(ui.scenarioSetup,ui.inspectUnit));return units;}const b=inspectionBattle();return b?b.sides.flatMap(s=>s.units):state.campaign?campaignOfficers(state).map(r=>r.unit):state.armies.filter(a=>a.faction===playerFaction(state)).flatMap(a=>a.units);}
-function campaignInspectionStatus(id){if(ui.scenarioInspect||ui.commandInspect)return '';const b=inspectionBattle();if(b){const u=b.sides.flatMap(s=>s.units).find(u=>u.id===id);return u?battleUnitSummaryMarkup(b,u):'';}return state.campaign?campaignInfoSections(campaignInfoDetail(state,'officer',id),{sections:['status']}):'';}
+function campaignInspectionStatus(id){if(ui.scenarioInspect||ui.commandInspect)return '';const b=inspectionBattle();if(b){const u=b.sides.flatMap(s=>s.units).find(u=>u.id===id);return u?battleUnitSummaryMarkup(b,u):'';}return state.campaign?campaignInfoSections(campaignInfoDetail(state,'officer',id),{sections:ui.modal==='unit-officer'?['status','payroll']:['status']}):'';}
 function officerUnitModal(){
   const u=inspectionUnits().find(u=>u.id===ui.inspectUnit);if(!u)return modalShell('武将属性','暂无武将','');
   const profile=OFFICER_BY_ID[u.id]||u;
@@ -2358,6 +2360,12 @@ document.addEventListener('input',event=>{
  panel.querySelector('.personnel-table-wrap').scrollTop=0;
 });
 document.addEventListener('change', async event => {
+ if(state.campaign&&event.target.matches?.('[data-payroll-grade]')){
+  const id=event.target.dataset.payrollGrade,grade=Number(event.target.value);
+  event.target.value='';
+  if(grade)handleCampaignAction('payroll-grade',{dataset:{id,grade}});
+  return;
+ }
  if(event.target.matches?.('[data-city-focus]')){
   const error=setCityFocus(state,event.target.dataset.cityFocus,event.target.value);
   if(error){toast(error,'error');renderModal();return;}
@@ -2663,6 +2671,18 @@ function handleCampaignAction(action,el){
  }
  if(action==='city-budget-reset'){delete ui.cityBudgetDrafts?.[el.dataset.city];renderModal();return true;}
  if(action==='campaign-confirm-action'){const q=restoreCampaignConfirmation();if(!q)return true;return handleCampaignAction(q.action,{dataset:{...q.data,confirmed:'true'}});}
+ if(action==='payroll-grade'||action==='payroll-repay'){
+  const q=payrollConfirmation(state,action,el.dataset);
+  if(q.error){toast(q.error,'error');return true;}
+  if(el.dataset.confirmed!=='true'){
+   ui.pendingAction={action,...q,returnContext:detailContext(),returnSource:isObjectDetail(ui)?detailPanels.returnContext():null};
+   openModal('campaign-confirmation');return true;
+  }
+  if(q.data.amount!==el.dataset.amount||q.data.previous!==el.dataset.previous){toast('薪册已变动，请重新核对','error');return true;}
+  const error=action==='payroll-grade'?changeOfficerGrade(state,q.data.id,q.data.grade):repayPayroll(state,q.data.city);
+  if(error){toast(error,'error');return true;}
+  save();detailPanels.refreshSource();renderMapUI();toast(action==='payroll-grade'?'已调整官阶':'本城欠薪已补清');return true;
+ }
  if(['campaign-defense-relinquish','personnel-release','personnel-ransom'].includes(action)&&el.dataset.confirmed!=='true'){
   if(state.campaign.allAI){toast('观战时无法下令');return true;}
   const r=action==='campaign-defense-relinquish'?battleRecord(state,el.dataset.battle):null,p=state.campaign.domestic.people.find(p=>p.id===el.dataset.id&&p.status==='CAPTIVE');

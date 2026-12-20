@@ -5,7 +5,7 @@ import {CAMPAIGN_TIME,campaignTurn} from './campaign-calendar.mjs';
 import {syncResourceTotals} from './city-resources.mjs';
 
 // A day consists of a fixed number of real combat steps, never wall-clock time.
-export const CAMPAIGN = Object.freeze({version:74, ...CAMPAIGN_TIME, maxUnits:MAX_ARMY_UNITS, maxArmies:200, supplyRange:180});
+export const CAMPAIGN = Object.freeze({version:75, ...CAMPAIGN_TIME, maxUnits:MAX_ARMY_UNITS, maxArmies:200, supplyRange:180});
 export const campaignArmy=(s,id)=>s.armies.find(a=>a.id===id);
 export const roundCampaignValue=n=>Math.round(n*1000)/1000;
 export const battleRecord=(s,id)=>s.campaign.battles.find(r=>r.id===id);

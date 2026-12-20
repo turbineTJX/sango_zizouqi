@@ -24,22 +24,30 @@ const fmt=n=>Math.ceil(n).toLocaleString('zh-CN');
 function nextWorkCost(s,c,assignments,workPolicy){
  const slots=new Set(),slot=pick=>{const d=ACTIONS[pick.key];return ['build','repair'].includes(d.kind)?'construction':d.kind==='research'?'research':['effect','discount','prepare'].includes(d.kind)?d.kind+':'+d.value:null;};
  let cost=0;
- for(const a of assignments.filter(a=>!a.action&&a.proposal)){cost+=a.proposal.expenses.gold;const key=slot(a.proposal.pick);if(key)slots.add(key);}
+ const byKind={development:0,civil:0,military:0,talent:0};
+ const add=(pick,amount)=>{
+  const d=ACTIONS[pick.key];
+  const group=['build','repair','research'].includes(d.kind)?'development':
+   ['military','martial'].includes(d.direction)?'military':d.direction==='talent'?'talent':'civil';
+  byKind[group]+=amount;cost+=amount;
+ };
+ for(const a of assignments.filter(a=>!a.action&&a.proposal)){add(a.proposal.pick,a.proposal.expenses.gold);const key=slot(a.proposal.pick);if(key)slots.add(key);}
  let cash=Math.max(0,c.gold-cityGoldCommitment(s,c).total-cost);
  for(const a of assignments.filter(a=>!a.action&&!a.proposal&&!pendingDomesticOrder(s,a.officerId)&&!plannedOfficer(s,a.officerId))){
   const pick=actionCandidates(s,a).find(p=>{const d=ACTIONS[p.key],key=slot(p);
    const essential=['cash','grain','heal','rescue'].includes(d.kind)||d.kind==='recruit'&&p.recruitMode==='reserve'||d.kind==='trade'&&d.value==='buy';
    return p.cost<=cash&&(!key||!slots.has(key))&&(workPolicy!=='essential'||essential);
   });
-  if(!pick)continue;cost+=pick.cost;cash-=pick.cost;const key=slot(pick);if(key)slots.add(key);
+  if(!pick)continue;add(pick,pick.cost);cash-=pick.cost;const key=slot(pick);if(key)slots.add(key);
  }
- return cost;
+ return {cost,byKind};
 }
 export function cityGoldCommitment(s,c,{includeWork=false,workPolicy='all'}={}){
  if(!includeWork)return committedCityGold(s,c,workPolicy);
  return cachedBudget(s,c,'gold',JSON.stringify([true,workPolicy]),()=>{
   const assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
-  return readCityGoldCommitment(s,c,nextWorkCost(s,c,assignments,workPolicy));
+  const {cost,byKind}=nextWorkCost(s,c,assignments,workPolicy);
+  return {...readCityGoldCommitment(s,c,cost),byKind};
  });
 }
 export function cityBudget(s,c,{supplies=citySupplyBudgets(s),supplyForecast=forecastArmySupply(s,{supplies}),includeWork=true,workPolicy='all'}={}){
@@ -50,7 +58,7 @@ function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
  const days=ECONOMY_RULES.budget.days,toHarvest=10-(s.campaign.day-1)%10;
  const besieged=s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===c.id);
  const production=besieged?{gold:0,grain:0,manpower:0}:cityRecurringIncome(s,c);
- const {work,fees,training,cargo,debt,contactFees,farePerDay,debtBefore,maintenance,payroll,goldBuffer,goldReserved}=cityGoldCommitment(s,c,{includeWork,workPolicy});
+ const {work,byKind,fees,training,cargo,debt,contactFees,farePerDay,debtBefore,maintenance,payroll,goldBuffer,goldReserved}=cityGoldCommitment(s,c,{includeWork,workPolicy});
  const localDaily=localFoodUse(c),supply=supplyForecast.cities[c.id];
  const remainingRations=toHarvest-(s.campaign.dayPrepared?1:0);
  const grainBeforeHarvest=localDaily*remainingRations+supply.daily.slice(0,remainingRations).reduce((n,x)=>n+x,0);
@@ -68,11 +76,11 @@ function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
  const shortages={gold:Math.ceil(Math.max(0,-projected.gold,-beforeHarvest.gold)),grain:Math.ceil(Math.max(0,-projected.grain,-beforeHarvest.grain))};
  // A savings target is not a bill. Keep it in planning budgets, but report only
  // uncovered use and commitments; promised cargo and assets remain reserved.
- const buffer={gold:goldBuffer,grain:c.budget.grainReserve};
+ const buffer={gold:goldBuffer+payroll.reserved,grain:c.budget.grainReserve};
  const fundingShortages=Object.fromEntries(['gold','grain'].map(k=>[k,Math.max(0,shortages[k]-buffer[k])]));
  const reserveGaps=Object.fromEntries(['gold','grain'].map(k=>[k,shortages[k]-fundingShortages[k]]));
  const fundingDaysSupply=costs.grain?Math.max(0,c.grain-reserve.grain+buffer.grain)/(costs.grain/days):null;
- return {days,toHarvest,stocks:{gold:c.gold,grain:c.grain},income,grainProduction:production.grain,manpowerProduction:production.manpower,costs,reserve,projected,beforeHarvest,shortages,fundingShortages,reserveGaps,fundingDaysSupply,dailyGrain:costs.grain/days,daysSupply:costs.grain?Math.max(0,c.grain-reserve.grain)/(costs.grain/days):null,work,fees,training,cargo,debt,payroll};
+ return {days,toHarvest,stocks:{gold:c.gold,grain:c.grain},income,grainProduction:production.grain,manpowerProduction:production.manpower,costs,reserve,projected,beforeHarvest,shortages,fundingShortages,reserveGaps,fundingDaysSupply,dailyGrain:costs.grain/days,daysSupply:costs.grain?Math.max(0,c.grain-reserve.grain)/(costs.grain/days):null,work,byKind,fees,training,cargo,debt,payroll};
 }
 export function setCityBudget(s,cityId,key,value,{faction=playerFaction(s),scheduled=false}={}){
  const c=s.cities.find(c=>c.id===cityId);
@@ -100,15 +108,15 @@ export function updateCityBudgetAlerts(s){
 export function validateCityBudget(c,fail){
  const b=c.budget;fail(b&&['goldReserve','grainReserve','warningSequence'].every(k=>Number.isSafeInteger(b[k])&&b[k]>=0)&&b.goldReserve<=ECONOMY_RULES.budget.maxReserve&&b.grainReserve<=ECONOMY_RULES.budget.maxReserve&&['','gold','grain','gold,grain','grain-critical','gold,grain-critical'].includes(b.warning),'城市预算无效');
 }
-export function cityBudgetMarkup(s,c,{editable=false}={}){
- const b=cityBudget(s,c),short=b.shortages.gold||b.shortages.grain;
+export function cityBudgetMarkup(s,c,{editable=false,budget=cityBudget(s,c)}={}){
+ const b=budget,short=b.shortages.gold||b.shortages.grain;
  const funding=b.fundingShortages.gold||b.fundingShortages.grain;
  const overflow=b.grainProduction-b.income.grain;
  const fundingStatus=funding?[['gold','金'],['grain','粮']].filter(([k])=>b.fundingShortages[k]).map(([k,label])=>label+'不足约 '+fmt(b.fundingShortages[k])).join(' · '):'钱粮充足';
  const status=fundingStatus+(overflow>0?` · 预留仓位，预计少征 ${fmt(overflow)} 粮`:'')+
   (b.manpowerProduction>b.income.manpower?` · 预留兵额，预计少征 ${fmt(b.manpowerProduction-b.income.manpower)} 人`:'');
  const bufferStatus=[['gold','金'],['grain','粮']].filter(([k])=>b.reserveGaps[k]).map(([k,label])=>` · 预留${label}尚差 ${fmt(b.reserveGaps[k])}`).join('');
- const payrollStatus=`俸禄 ${b.payroll.count} 人 · ${fmt(b.payroll.gold)} 金／旬${b.payroll.arrears?' · 欠俸 '+fmt(b.payroll.arrears)+' 金':''}`;
+ const payrollStatus=`在仕 ${b.payroll.count} 人 · 月俸 ${fmt(b.payroll.gold)} 金 · ${b.payroll.due?'本旬应发 '+fmt(b.payroll.due)+' 金':'本旬累计预留 '+fmt(b.payroll.reserved)+' 金'}${b.payroll.arrears?' · 欠薪 '+fmt(b.payroll.arrears)+' 金':''}`;
  return `<section class="city-budget ${short?'budget-shortage':''}" data-city-budget="${c.id}"><h3>钱粮预算（未来一旬）</h3><div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>现存</th><th>收入</th><th>支出</th><th>预留</th><th>结余</th></tr></thead><tbody>${[['gold','金'],['grain','粮']].map(([k,label])=>`<tr><th>${label}</th><td data-label="现存">${fmt(b.stocks[k])}</td><td data-label="收入">${fmt(b.income[k])}</td><td data-label="支出">${fmt(b.costs[k])}</td><td data-label="预留">${fmt(b.reserve[k])}</td><td data-label="结余">${fmt(b.projected[k])}</td></tr>`).join('')}</tbody></table></div><p class="budget-status" role="status">${status}${bufferStatus}${b.fundingDaysSupply===null?'':` · 口粮约 ${completeDaysText(b.fundingDaysSupply)} 天`}</p><p class="budget-payroll">${payrollStatus}</p>${editable?`<div class="city-budget-settings">${[['goldReserve','保留金'],['grainReserve','保留粮']].map(([key,label])=>`<label class="strategy-field">${label}<input type="number" min="0" max="1000000" step="1" inputmode="numeric" data-city-budget-key="${key}" data-city-budget-id="${c.id}" value="${c.budget[key]}"></label>`).join('')}<button class="button secondary" data-action="city-budget-save" data-city="${c.id}">保存预算</button><button class="text-button" data-action="city-budget-reset" data-city="${c.id}">重置</button><span data-budget-draft-status="${c.id}" role="status"></span></div>`:''}</section>`;
 }
 export function citySoldierCounts(s,c){

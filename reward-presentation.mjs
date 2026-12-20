@@ -1,3 +1,5 @@
+import {gradeLabel} from './payroll-view.mjs';
+import {gradeSalary} from './officer-salaries.mjs';
 import {teamworkCard,teamworkFacts,harvestTeamwork} from './teamwork-feedback.mjs';
 import {technologyUseText} from './technology-opportunities.mjs';
 import {opportunityPanel} from './city-opportunities-view.mjs';
@@ -56,6 +58,7 @@ export function outcomeReportData(s,e){
  }else if(reward?.kind==='officer'){
   title=person+'加入本方';add('签约地点',place(reward.location));add('赴任状态',reward.destination?'赴任途中':'已在本城');if(reward.destination)add('赴任目的地',place(reward.destination));
   if(r.signing)add('促成签约',r.signing);
+  if(r.grade){add('签约官阶',gradeLabel(r.grade));number('月俸',gradeSalary(r.grade),'金');}
   number('接洽次数',r.attempts,'次');number('接洽总费用',r.cost,'金');number('接洽用时',r.elapsed,'天');
  }else if(e.phase==='budget-warning'&&r.budget){
   const b=r.budget,gap=b.fundingShortages||b.shortages;title=place(e.cityId)+'钱粮不足';
@@ -116,6 +119,7 @@ export function outcomeReportData(s,e){
   title=e.phase==='delivered'?'宝物已送达':'获得宝物';
   const catalog=treasureCatalog(s);for(const id of r.treasureIds||[r.treasureId])if(catalog[id]){add('宝物',catalog[id].name);add('效果',catalog[id].description);}
  }
+ if(e.phase==='signed'&&r.grade&&reward?.kind!=='officer'){add('签约官阶',gradeLabel(r.grade));number('月俸',gradeSalary(r.grade),'金');}
  if(e.key==='buy')number('预付费用',r.prepaid,'金');
  if(e.key==='sell'&&r.saleGross!==undefined){
   number('售出粮食',r.actual,'粮');number('货款',r.saleGross,'金');number('扣除手续费',r.spent,'金');
@@ -156,7 +160,7 @@ function rewardBody(s,e){
  const r=e.result?.reward;if(!r)return '';
  if(r.kind==='officer'){
   const u=OFFICER_BY_ID[r.officerId],home=mapNode(s,e.cityId),place=mapNode(s,r.location);
-  return `<span class="reward-kicker">新入麾下</span><h3>${esc(u.name)}${u.courtesy?`<small>字 ${esc(u.courtesy)}</small>`:''}</h3><div class="reward-arrival">${r.destination?`签约时在${esc(place?.name)}，沿路前往${esc(home?.name)}赴任`:`签约时已在${esc(home?.name)}`}</div><dl class="reward-attributes">${attrs.map(([k,label])=>`<div><dt>${label}</dt><dd>${fmt(r.stats[k])}</dd></div>`).join('')}</dl>${r.traits.length?`<div class="reward-traits">${r.traits.map(t=>link('ability-reference',esc(t.name),`data-kind="trait" data-id="${esc(t.id)}"`)).join('')}</div>`:''}${e.result.signing?`<div class="reward-cost">${esc(e.result.signing)}</div>`:''}${rewardFields([...(e.result.signing?[['接洽',fmt(e.result.attempts)+'次']]:[]),['投入',fmt(e.result.cost)+'金'],['耗时',fmt(e.result.elapsed)+'天']])}${link('campaign-info-detail','查看武将',`data-kind="officer" data-id="${esc(r.officerId)}"`)}${s.campaign.phase==='planning'&&s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s)?link('domestic-alert-city','人员安排',`data-town="${esc(e.cityId)}"`):''}`;
+  return `<span class="reward-kicker">新入麾下</span><h3>${esc(u.name)}${u.courtesy?`<small>字 ${esc(u.courtesy)}</small>`:''}</h3><div class="reward-arrival">${r.destination?`签约时在${esc(place?.name)}，沿路前往${esc(home?.name)}赴任`:`签约时已在${esc(home?.name)}`}</div><dl class="reward-attributes">${attrs.map(([k,label])=>`<div><dt>${label}</dt><dd>${fmt(r.stats[k])}</dd></div>`).join('')}</dl>${r.traits.length?`<div class="reward-traits">${r.traits.map(t=>link('ability-reference',esc(t.name),`data-kind="trait" data-id="${esc(t.id)}"`)).join('')}</div>`:''}${e.result.signing?`<div class="reward-cost">${esc(e.result.signing)}</div>`:''}${rewardFields([...(e.result.grade?[['官阶',gradeLabel(e.result.grade)],['月俸',fmt(gradeSalary(e.result.grade))+'金']]:[]),...(e.result.signing?[['接洽',fmt(e.result.attempts)+'次']]:[]),['投入',fmt(e.result.cost)+'金'],['耗时',fmt(e.result.elapsed)+'天']])}${link('campaign-info-detail','查看武将',`data-kind="officer" data-id="${esc(r.officerId)}"`)}${s.campaign.phase==='planning'&&s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s)?link('domestic-alert-city','人员安排',`data-town="${esc(e.cityId)}"`):''}`;
  }
  if(r.kind==='building'){
   const b=BUILDINGS[r.buildingKey],site=mapNode(s,r.siteId);

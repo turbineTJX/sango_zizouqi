@@ -27,6 +27,7 @@ import {TROOPS} from './unit-stats.mjs';
 import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
 import {domesticEffects} from './passives.mjs';
 import {relationshipInfo} from './relationships.mjs';
+import {canFundHire} from './personnel-budget.mjs';
 import {TALENT_RULES,cityReserve,isLord,reassuranceCap,persuasionTargets,disaffectionCandidates} from './talent-core.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {unknownTalent,talentCandidates} from './talent-search.mjs';
@@ -264,7 +265,7 @@ export function domesticManagementEstimate(s,c,u,def){
   const value=!factor||def.kind==='discount'&&!construction?0:construction?Math.max(0,before-Math.ceil(construction.cost*(1-Math.min(.5,1-before/construction.cost+amount)))):(grain?collected(basis*amount)-standard:basis*amount*cycles)*ECONOMY_RULES.value[def.value];
   gross+=probability*value;
  }
- const salary=officerSalary(u)*Math.ceil(workDuration(def.days,wp)/10);
+ const salary=Math.ceil(officerSalary(s,u.id)*workDuration(def.days,wp)/30);
  return {gross,cost:def.cost,salary,net:gross-def.cost,afterSalary:gross-def.cost-salary};
 }
 function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=false,resourceConflicts=false,preview=false}={}){
@@ -284,7 +285,7 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
  const supply=automatic&&['commerce','agriculture'].includes(assignment.direction)
   ?foodInvestment(c,income.grain,cityFoodReserve(s,c,10),committedGrain):null;
  const investment=automatic&&!foodShort&&!mobilizing&&!c.project?localDevelopment(s,c,threat):null;
- const cashGrowth=payroll.gold+payroll.arrears>income.gold+cityWorkLimit(s,c,'gold')||c.gold<6*payroll.gold;
+ const cashGrowth=payroll.gold+payroll.arrears>3*(income.gold+cityWorkLimit(s,c,'gold'))||c.gold<2*payroll.gold;
  const pending=pendingActions(s,assignment),local=pending.filter(a=>a.cityId===c.id),constructionClaims=pending.filter(a=>['build','repair'].includes(ACTIONS[a.action.key].kind));
  const candidates=[];let study;
  for(const [key,def]of Object.entries(ACTIONS)){
@@ -389,7 +390,8 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
    case 'explore':if(!preview&&!unknownTalent(s,c.id,c.owner).length)continue;score=40;break;
    case 'hire':case 'persuade':{
     const fee=p=>def.kind==='hire'&&p.check.interest&&s.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id?TALENT_RULES.localApplicantCost:def.cost;
-    const availableContacts=talentCandidates(s,c,def.kind).filter(p=>fee(p)<=cash);
+    const availableContacts=talentCandidates(s,c,def.kind).filter(p=>fee(p)<=cash&&
+     (ignoreFunds||resourceConflicts||canFundHire(s,c,p.grade,fee(p))));
     const candidate=chooseTalentContact(availableContacts,id=>relationshipInfo(o.unit.id,id,s.relationshipScores,s.relationshipTypes).score);
     if(!candidate)continue;
     target=def.kind==='hire'?d.people.find(p=>p.id===candidate.id):foreignTargets(s,c).find(o=>o.unit.id===candidate.id);

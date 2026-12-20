@@ -78,8 +78,8 @@ test('military maintenance follows actual soldiers once across city, expedition 
 test('shared income settlement preserves reserve stock and never charges it food or rotation',()=>{
  const {s,c}=fixture('recruit');c.manpower=20000;beginDomesticTurn(s);assert.equal(c.domestic.reserved,assignmentFor(s,s.campaign.domestic.assignments[0].officerId).action.amount);
  const start={gold:s.gold,grain:c.grain,manpower:c.manpower},income=cityIncome(s,c),bill=cityMaintenance(s,c),result=settleCityEconomy(s,c);
- assert.equal(s.gold-start.gold,income.gold-bill.gold);assert.equal(c.grain-start.grain,income.grain);
- assert.equal(c.manpower,start.manpower+income.manpower);assert.ok(c.manpower>=c.domestic.reserved);assert.equal(result.paidGold,bill.gold);
+ assert.equal(s.gold-start.gold,income.gold-bill.gold+bill.reserved);assert.equal(c.grain-start.grain,income.grain);
+ assert.equal(c.manpower,start.manpower+income.manpower);assert.ok(c.manpower>=c.domestic.reserved);assert.equal(result.paidGold,bill.gold-bill.reserved);
 
 });
 test('player formation spends money and reserve manpower, including with zero grain; only actual soldiers eat',()=>{

@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 
 // Public, unscripted positions. The second save predates the recall fix,
 // so even a campaign that has already sent its escort must be recoverable.
@@ -21,7 +21,7 @@ export async function exercise({source,save}){
  for(const [size,name] of [['four','standoff-four-cities-417-day901'],['six','returning-six-cities-643-day1011']]){
   const input=buildLocalCampaignInput(api,size+'-cities');
   if(!api.nationalScenario(input.spec.id))api.registerCampaignAuditScenario(input);
-  const s=validateCampaign(JSON.parse(gunzipSync(await readFile(join(source,'tests/fixtures/'+name+'.json.gz')))));
+  const s=validateCampaign(JSON.parse(await payrollFixture(source,name)));
   api.withOfficerLibrary(s.officerLibrary,()=>{
    const army=id=>s.armies.find(a=>a.id===id);
    if(size==='four'){

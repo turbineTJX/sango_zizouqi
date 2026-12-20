@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 
 export async function exercise({source,save}){
  const load=f=>import(pathToFileURL(join(source,f+'.mjs')));
@@ -17,7 +17,7 @@ export async function exercise({source,save}){
  const {forecastRouteSupply}=await load('ai-policy/occupation-route-supply');
  const {factionsHostile,diplomaticProtection}=await load('diplomacy-relations');
  const {marchDays}=await load('ai-policy/march-days');
- const fixture=async name=>validateCampaign(JSON.parse(gunzipSync(await readFile(join(source,'tests/fixtures/'+name+'.json.gz')))));
+ const fixture=async name=>validateCampaign(JSON.parse(await payrollFixture(source,name)));
  const checks={};
  if(save){
   const s=validateCampaign(JSON.parse(await readFile(save,'utf8'))),copy=validateCampaign(JSON.parse(serializeCampaign(s)));

@@ -8,7 +8,7 @@ const mapping=`
 打开城市命令|map city-menu city-detail|在大地图上点己方城市，点到建筑或工地也会选中本城 → 信息卡片 → 查看现役兵、预备兵、伤兵、城防耐久及金粮 → 选择委任、军事、人事等入口|城防耐久显示当前值／上限，伤兵为0也保留；完整详情使用同一兵员统计。城市、府和军团共用点选卡片，换选替换、空白或 Esc 收起。
 查找空闲人员|city-directory city-idle-officers
 查找军团或战线|army-card army-detail army-units army-menu battle-history|地图点军团或本势力军团列表 → 信息卡片与当前粮道 → 驻守、变更目的地、详情或管理；战线列表 → 选择战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
-查阅人物与部队|personnel personnel-abilities personnel-aptitudes personnel-bonds personnel-tactics personnel-stratagems officer officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes
+查阅人物与部队|personnel payroll-directory personnel-abilities personnel-aptitudes personnel-bonds personnel-tactics personnel-stratagems officer officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes
 查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds traits-guide|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|查能力时选“情报 → 典籍”，战法分陆战、名将、攻城与水战三页。特性按侦察与用人、治城、统军与转运分组。羁绊分支援、兵科、谋略、武技、统御和风水六类。两名同项持有者在场才激活，升级不加点。每件羁绊宝物加一种羁绊1至3点。宝物可新增羁绊，佩戴者算一人。同一人的同项宝物取最高点数，不同人的点数相加。满档缺关键人物时会显示姓名。点短句展开规则和代表人物。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
@@ -21,10 +21,10 @@ const mapping=`
 补齐全势力委任|affairs-focus affairs affairs-pin|内政 → 城市重心与审批 → 逐城选重心，或到委任优先级点统一委任|本城重心在旬初生效，手动指定的人选优先。统一委任立即补齐可用岗位。旬初开办时，若工地已占、原方向无事可办，自动人选可改任本城其他有需求的空缺。想留用自动选中的人，在本城相应岗位点“转手动”。
 同意一项内政提案|proposals proposals-approved||办完独立审批的最后一项会回到原地图或战场，原先播放则继续，原先暂停则停留。军务提案会列出拟征集或整补的人数。整补开办时预留兵源，可在城市军务负责人的“查看事务”中核对拟补部队，完工按实际补员扣除预备兵。
 暂缓提案|proposals
-同意本页提案|proposals proposals-approved
-委托太守审批|governor-delegation governor-delegated|先从城市人事任命太守 → 主界面内政 → 城市审批 → 找到本城 → 开启太守审批|任命与审批委托分开。再次关闭可收回委托；更换、解除、离城或易主后须重新委托。太守按本城实际资源代批或缓办，汇报收支及异常；未委托时保留人员事务、费用和耗时。
-修改城市保留预算|budget budget-draft budget-saved|城市详情 → 收支预算 → 查看未来一旬的收支和结余 → 修改保留金、粮 → 保存预算|粮食收入按预计入仓量显示。库存充足时，表下列出预留仓位和兵额少征的数量。调高保留粮可以动用预留仓位，仍须实际收获。三级、四级、五级粮仓分别可存5.5万、8.5万、12.5万粮，此后每级再加1万。重置恢复已保存值，关闭不提交。
-安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent-sponsor talent-sponsor-mobile talent-rapport traits-contacts traits-recruit traits-recruit-landscape talent-signed talent-history loyalty-roster||点“周边在野”比较举荐人、举荐加成、意愿与进度。五个三国历史剧本中，部分在野人才会主动到心仪势力的主城求仕。看到“有意来投”后，可在当地委任人才负责人。本城接待每次30金，派人去邻城接洽每次180金。到城后仍要谈妥，其他势力也能争取。整旬留城且无事可办时，负责人自动走访。识才可一次举荐两人。延揽在登用和劝说成功时推进两次基础进度，举荐只算一次。举荐能提高入仕意愿。登用和劝说时，对照“推进”和“把握”选人。“推进”是普通成功一次可增加的点数。付费赴访后仍要等旬末签约。成功后在“新入麾下”奏报或人才名册的“人才接洽”查看举荐、经办、接洽次数和总费用。负责人自动选择事务和对象。条件接近时优先拜访故交，已投入的接洽优先。技术负责人可探索未知人才，人才负责人可登用已有位置线索的在野武将，或赴可见邻城离间、劝说在仕武将。离间基础240金、当地10天，普通成果降低12点忠诚，同城冷却30天；劝说与签约另行办理。忠诚偏低提醒中的“人才事务”可直接进本城岗位；安抚优先选本城忠诚最低的合法人选，基础120金、10天、恢复15点，办理结束后在“能力”页查看实际忠诚。
+同意本页提案|proposals proposals-approved|打开内政提案 → 核对每项开支 → 同意可办
+委托太守审批|governor-delegation governor-delegated|先从城市人事任命太守 → 主界面内政 → 城市重心与审批 → 找到本城 → 开启太守审批|任命与审批委托分开。再次关闭可收回委托；更换、解除、离城或易主后须重新委托。太守按本城实际资源代批或缓办，汇报收支及异常；未委托时保留人员事务、费用和耗时。
+修改城市保留预算|budget budget-draft budget-saved payroll-spending payroll-arrears|城市详情 → 收支预算 → 比较未来一旬的收入、支出、预留和结余 → 修改保留金、保留粮 → 保存预算|在“未来一旬支出”分项查看建设与科研、日常内政、军务与武备、人才事务、驻军维持费、出征补兵、月俸、补发欠薪、外交与履约、调运金。驻军和在外军团的口粮另看粮食预算。月俸按官阶计算，上旬预留三分之一，中旬累计预留三分之二，月底发放。欠薪记在武将个人名下，同一势力内调任后由新发薪城承接。每旬优先补发旧欠。筹划时若城金足够，可在“本城薪册”点“补清欠薪”。整月未发时，首月忠诚减4点，连续第二月减6点，之后每月减8点。部分欠薪按比例扣减，补齐后仅恢复欠薪所损忠诚的一半，向下取整。粮食收入按预计入仓量显示。调高保留粮可动用预留仓位，仍须实际收获。三级、四级、五级粮仓分别可存5.5万、8.5万、12.5万粮，此后每级再加1万。重置恢复已保存值，关闭不提交。
+安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent-sponsor talent-sponsor-mobile talent-rapport traits-contacts traits-recruit traits-recruit-landscape talent-signed talent-history loyalty-roster payroll-directory payroll-demotion|在城市“委任”中选“人才”，或从忠诚偏低提醒点“人才事务” → 查看周边在野人才并任命负责人 → 在“人才名册”的“任职”页展开“人才接洽” → 在“薪册”查看官阶、月俸和忠诚|负责人自动选事、挑人并议定官阶。点“周边在野”可看举荐、意愿、进度和拟授待遇。五个三国历史剧本中，部分人才会到心仪势力的主城求仕。本城接待“有意来投”者每次30金，普通登用每次180金。整旬留城无事可办时，负责人自动访贤。识才可多荐一人，延揽可加快在野登用。劝说改仕时，负责人会从当前可见邻城中寻找忠诚偏低、没有带兵或外派的合适人选，考虑君主交情、故交引荐和用人缺口。君主、太守和新入仕未满90天者不接受劝说。每次赴访240金，最多三次拜访，须有两轮成功。一次失利间隔30天，谈崩后同势力90天内不能再访。部分达成不计，出色或延揽也不能一次签约。离间另付240金，普通成功降低12点忠诚，之后仍须劝说。登用和劝说都要在旬末复核。发薪城有欠薪或扣除已有开支后负担不起新人一个月的月俸，不能签约。筹划时在“薪册”点“调阶”或在城市“收支预算”的“本城薪册”操作。一至五阶月俸依次为15、30、45、90、180金。升阶不直接加忠诚，每降一阶立即扣12点，签约后90天内首次低于承诺官阶再扣15点。低忠诚可安排安抚，基础费用120金，办理10天，普通成功恢复15点。
 派遣侦察|scout-source scout-cities scout-officers traits-scout traits-road scout-endpoint-map local-scout scout-via scout-legs scout-running scout-completed scout-landscape player-handoff opportunity-market|侦察 → 城市表 → 比较视野天数、商路、图志和访贤人数 → 终点表或地图选点 → 点收获项数看用途，点路段数看路线 → 返回核对用时和费用 → 派遣|派出城有商税法时，商路可供开市或出使。派出城有运作中的瞭望塔时，图志也可加快守城准备。驻点留探在抵达的节点保留最长视野，可带回图志、入城访贤。沿路设哨在路段保留最长视野，可探明商路。踏勘沿途留探70天，兼得商路和图志，不访贤。识才入城可访两人。抵达终点时，原有的当地侦察视野若还剩十天以上，只更新情报。可选择在办内政、太守或原侦察负责人；确认冲突提示后立即解除可中止工作并派遣，取消保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
 调整侦察路线|scout-via scout-legs
 查看报告|scout-contacts scout-report
@@ -104,7 +104,7 @@ const mapping=`
 查看战史与回放|battle-replay battle-history battle-report|已结束战线 → 进入回放 → 播放或暂停 → 拖动时间条、调整回放速度 → 关闭返回当前局|实时大地图和战场共用一套时间。回放是独立只读记录，不回退世界或重算战果；新战斗逐步记录，旧战斗保留已有每日快照。
 查看整局结果|ending
 新建手动存档|settings save-create saves historical-archives
-读取存档|saves historical-archives save-unreadable-backup||普通模式核对势力、年月日和当前阶段，独立战役核对地图与阶段。读取中可关闭窗口或改选，完成后暂停。若其他窗口已更新这份进度，列表会刷新，可重新选择。无法读取时可点“备份原件”导出原始记录，再选其他存档或新开一局。
+读取存档|saves historical-archives save-unreadable-backup||普通模式请使用第 75 版战略存档。本次新增官阶和欠薪记录，旧战略存档需重新开局。读取时核对势力、年月日和当前阶段，独立战役核对地图与阶段。读取中可关闭窗口或改选，完成后暂停。若其他窗口已更新这份进度，列表会刷新，可重新选择。无法读取时可点“备份原件”导出原始记录，再选其他存档或新开一局。
 覆盖或删除手动档|saves save-overwrite save-delete||核对档名后确认。若另一窗口已更改这份存档，列表会刷新，须重新选择。
 导出当前进度|save-transfer archive-export-selection|设置 → 导出 → 对局中保存当前进度，首页选择要导出的存档|首页可按剧本、势力和日期选择本机存档。导出的正常存档可直接导入，损坏记录可备份原件。
 导入文件|save-transfer|设置 → 导入 → 选择 JSON 文件 → 校验通过后载入|校验期间可按 Esc 退出并保留原局，也可改选另一份文件。无效或不兼容的文件会提示失败，可重新选择当前规则的存档。

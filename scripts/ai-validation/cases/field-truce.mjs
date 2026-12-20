@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 
-// The same terms meet two different military situations. Only the first
-// encounter still occurs on schedule after the granary expansion.
+// The same terms meet two different military situations. Both are real
+// planning checkpoints. The new economy changes when peace is proposed.
 export async function exercise({source,save}){
  const load=file=>import(pathToFileURL(join(source,file+'.mjs')));
  const api={...await load('national-scenarios'),...await load('road-network'),...await load('officer-catalog')};
@@ -26,6 +26,16 @@ export async function exercise({source,save}){
  const offer=w=>w.campaign.diplomacy.proposals.find(p=>p.goal==='peace'&&p.status==='pending');
  const signed=(w,id)=>w.campaign.diplomacy.contracts.some(p=>p.id===id&&p.signedDay);
  advanceTo(121);
+ // Record the new timeline independently of the decision test. On the
+ // original v74 four-city seed 643 run, a 300-gold proposal was pending
+ // after 120 days. Its unedited checkpoint preserves that exact decision.
+ const today=offer(s);
+ if(!today){
+  assert.equal(s.campaign.day,121);
+  s=validateCampaign(JSON.parse(await payrollFixture(source,'truce-four-cities-643-day121')));
+  assert.equal(s.campaign.day,121);
+  assert.equal(s.campaign.scenarioId,input.spec.id);
+ }
  const first=offer(s);
  assert.ok(first&&first.clauses.some(c=>c.kind==='gold'&&c.amount===300));
  advanceTo(122);
@@ -33,8 +43,8 @@ export async function exercise({source,save}){
  // Exact planning checkpoint from a06e1d0d, four-cities, seed 643, day 341.
  // In the expanded economy the army is already in combat by this date and
  // there is no second offer. Replay the actual pending offer under live rules.
- const checkpoint=await readFile(join(source,'tests/fixtures/truce-four-cities-643-day341.json.gz'));
- s=validateCampaign(JSON.parse(gunzipSync(checkpoint).toString('utf8')));
+ const checkpoint=await payrollFixture(source,'truce-four-cities-643-day341');
+ s=validateCampaign(JSON.parse(checkpoint));
  assert.equal(s.campaign.day,341);
  assert.equal(s.campaign.scenarioId,input.spec.id);
  assert.equal(s.campaign.allAI,true);

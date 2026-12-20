@@ -18,6 +18,9 @@ export const ECONOMY_RULES = {
   "income": {
     "gold": {
       "base": 100,
+      "largeBase": 160,
+      "richBase": 200,
+      "seatGrant": 200,
       "perCommerce": 100
     },
     "grain": {
@@ -51,7 +54,7 @@ export const ECONOMY_RULES = {
     "stockSupportDays": 60
   },
   "maintenance": {
-    "officerSalaryByLevel": [5, 10, 15, 22, 30, 40, 52, 66, 82, 100],
+    "monthlySalaryByGrade": [15, 30, 45, 90, 180],
     "goldPerThousandTroops": 0,
     "woundedGoldFactor": 0.5
   },

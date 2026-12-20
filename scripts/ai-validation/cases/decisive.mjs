@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 
 // Two real depots face the remaining enemy. No city, roster, treaty, supply,
 // troop type or battle outcome is edited. Compare the same turn across a save.
@@ -15,7 +15,7 @@ export async function launch({source}){
  if(!api.nationalScenario(input.spec.id))api.registerCampaignAuditScenario(input);
  const {validateCampaign,serializeCampaign,advanceCampaignDay}=await load('strategic-campaign');
  const {planStrategicAI}=await load('strategic-ai');
- const bytes=gunzipSync(await readFile(join(source,'tests/fixtures/assault-four-cities-643-day1801.json.gz')));
+ const bytes=await payrollFixture(source,'assault-four-cities-643-day1801');
  const world=validateCampaign(JSON.parse(bytes)),t=world.campaign.day;
  return api.withOfficerLibrary(world.officerLibrary,()=>{
   const men=units=>units.reduce((n,u)=>n+u.troops,0);
@@ -55,7 +55,7 @@ export async function sortie({source}){
  const {armySupplyCapacity}=await load('army-supply');
  const {macroDefenseThreats}=await load('ai-policy/defense-threats');
  const {officerCommitments}=await load('ai-policy/faction-coordination');
- const bytes=gunzipSync(await readFile(join(source,'tests/fixtures/decisive-six-cities-643-day2401.json.gz')));
+ const bytes=await payrollFixture(source,'decisive-six-cities-643-day2401');
  const s=validateCampaign(JSON.parse(bytes)),poor=validateCampaign(JSON.parse(bytes)),peace=validateCampaign(JSON.parse(bytes));
  return api.withOfficerLibrary(s.officerLibrary,()=>{
   const home=w=>w.cities.find(c=>c.id==='town-12'),f=home(s).owner,day=s.campaign.day;

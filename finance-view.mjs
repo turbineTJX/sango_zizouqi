@@ -1,7 +1,8 @@
 import {campaignDate} from './national-scenarios.mjs';
 import {cityBudget,cityBudgetMarkup} from './city-budget.mjs';
 import {citySupplyBudgets,forecastArmySupply} from './city-logistics.mjs';
-import {cityIncomeBreakdown,cityWorkLimit,cityWorkRemaining} from './economy.mjs';
+import {cityIncomeBreakdown,cityMaintenance,cityWorkLimit,cityWorkRemaining} from './economy.mjs';
+import {cityPayrollMarkup} from './payroll-view.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,7 +20,7 @@ function actualFinanceMarkup(s,city=null){
  if(city&&!row)return `<section class="finance-actual"><h3>${campaignDate(s,{turn:r.turn,period:true})}结算</h3><p class="muted">暂无本城结算记录。</p></section>`;
  const credited=city?row.credited:r.recurring,work=city?row.work:r.work;
  const table=`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>旬末入库</th><th title="经营、粮食交易与纪事实际入库">即时入库</th><th>合计</th></tr></thead><tbody>${resources.map(([key,name])=>`<tr><th>${name}</th><td>${fmt(credited[key])}</td><td>${fmt(work[key])}</td><td>${fmt(credited[key]+work[key])}</td></tr>`).join('')}</tbody></table></div>`;
- const payroll=city&&city.payroll.lastTurn===r.turn?`<p>官员俸禄实发 ${fmt(city.payroll.lastPaid)} 金 · 欠俸 ${fmt(city.payroll.arrears)} 金</p>`:'';
+ const payroll=city&&city.payroll.lastTurn===r.turn?`<p>薪金本旬实发 ${fmt(city.payroll.lastPaid)} 金 · 结算时欠薪 ${fmt(city.payroll.arrears)} 金</p>`:'';
  const net=!city&&r.net?`<p class="finance-net">城仓净变化：${resources.map(([key,name])=>`${name} ${signed(r.net[key])}`).join(' · ')}</p>`:'';
  const report=!city?s.campaign.turnReports.find(report=>report.turn===r.turn):null;
  const details=report?`<details><summary>旬末收支明细</summary>${report.items.map(text=>`<p>${esc(text)}</p>`).join('')}</details>`:'';
@@ -29,12 +30,27 @@ function actualFinanceMarkup(s,city=null){
 export function cityProductionMarkup(s,c){
  const income=cityIncomeBreakdown(s,c),format=row=>resources.map(([key,name])=>fmt(row[key])+' '+name).join(' · ');
  const operations=Object.fromEntries(resources.map(([key])=>[key,income.governor[key]+income.management[key]]));
- return `<details class="finance-production"><summary>产出明细</summary><p>建设收入／旬：${format(income.base)}</p><p>经营加成／旬：${format(operations)}</p><p>本旬运营入库（占用产能）：${format(income.work)}</p><p>本旬剩余产能：${resources.map(([key,name])=>fmt(cityWorkRemaining(s,c,key))+' / '+fmt(cityWorkLimit(s,c,key))+' '+name).join(' · ')}</p></details>`;
+ return `<details class="finance-production"><summary>产出明细</summary><p>建设收入／旬：${format(income.base)}${income.seatGold?`（含治所收入 ${fmt(income.seatGold)} 金）`:''}</p><p>经营加成／旬：${format(operations)}</p><p>本旬运营入库（占用产能）：${format(income.work)}</p><p>本旬剩余产能：${resources.map(([key,name])=>fmt(cityWorkRemaining(s,c,key))+' / '+fmt(cityWorkLimit(s,c,key))+' '+name).join(' · ')}</p></details>`;
+}
+
+function spendingMarkup(s,rows){
+ const amounts=read=>fmt(rows.reduce((n,{budget,city})=>n+read(budget,city),0));
+ const items=[
+  ['建设与科研',b=>b.byKind.development],['日常内政',b=>b.byKind.civil],
+  ['军务与武备',b=>b.byKind.military],['人才事务',b=>b.byKind.talent],
+  ['驻军维持费',(_,c)=>cityMaintenance(s,c).troopsGold],['出征补兵',b=>b.training],
+  ['本旬应发月俸',b=>b.payroll.due],['补发欠薪',b=>b.payroll.arrears],
+  ['外交与履约',b=>b.fees+b.debt],['调运金',b=>b.cargo]
+ ];
+ return `<section class="finance-spending"><h3>未来一旬支出（金）</h3>
+ <dl class="info-fields">${items.map(([label,read])=>`<div><dt>${label}</dt><dd>${amounts(read)}</dd></div>`).join('')}</dl>
+ <p>内政与军务按下一轮可办事务估算，已付费用不重复扣。驻军和在外军团的口粮另看粮食预算。月俸月底发放。${rows.some(({budget})=>budget.payroll.reserved)?`本旬已计入预留的月俸共 ${amounts(b=>b.payroll.reserved)} 金。`:''}</p></section>`;
 }
 
 export function cityFinanceMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';
- return `<section class="finance-detail" data-finance-city="${esc(c.id)}">${actualFinanceMarkup(s,c)}${cityBudgetMarkup(s,c,{editable:editable(s,c)&&isPlayerControlled(s,c.owner)})}${cityProductionMarkup(s,c)}</section>`;
+ const budget=cityBudget(s,c);
+ return `<section class="finance-detail" data-finance-city="${esc(c.id)}">${actualFinanceMarkup(s,c)}${cityBudgetMarkup(s,c,{budget,editable:editable(s,c)&&isPlayerControlled(s,c.owner)})}${cityPayrollMarkup(s,c)}${spendingMarkup(s,[{city:c,budget}])}${cityProductionMarkup(s,c)}</section>`;
 }
 
 export function factionFinance(s){
@@ -49,6 +65,7 @@ export function factionFinanceMarkup(s,id){
  const {rows,totals}=factionFinance(s);
  const columns=[['stocks','现存'],['income','收入'],['costs','支出'],['reserve','预留'],['projected','结余']];
  const table=`<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th>${columns.map(([,name])=>`<th>${name}</th>`).join('')}</tr></thead><tbody>${resources.slice(0,2).map(([key,name])=>`<tr><th>${name}</th>${columns.map(([field,label])=>`<td data-label="${label}">${fmt(totals[field][key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
- const cities=`<div class="personnel-table-wrap finance-cities"><table class="personnel-table"><thead><tr><th>城市</th><th>金结余</th><th>粮结余</th><th>金缺口</th><th>粮缺口</th></tr></thead><tbody>${rows.map(({city,budget:b})=>`<tr><td>${cityLink(city)}</td><td>${fmt(b.projected.gold)}</td><td>${fmt(b.projected.grain)}</td><td>${fmt(b.fundingShortages.gold)}</td><td>${fmt(b.fundingShortages.grain)}</td></tr>`).join('')}</tbody></table></div>`;
- return `<section class="finance-detail" data-finance-faction="${esc(id)}">${actualFinanceMarkup(s)}<section class="finance-budget city-budget"><h3>各城预算合计 · 未来一旬</h3>${table}<p>各城独立核算 · 缺口合计：金 ${fmt(totals.fundingShortages.gold)} · 粮 ${fmt(totals.fundingShortages.grain)}</p></section><h3>各城预算</h3>${cities}</section>`;
+ const payroll=rows.map(({budget})=>budget.payroll),arrears=sum(payroll,'arrears');
+ const cities=`<div class="personnel-table-wrap finance-cities"><table class="personnel-table"><thead><tr><th>城市</th><th>月俸</th><th>欠薪</th><th>金结余</th><th>粮结余</th><th>金缺口</th><th>粮缺口</th></tr></thead><tbody>${rows.map(({city,budget:b})=>`<tr><td>${cityLink(city)}</td><td>${fmt(b.payroll.gold)}</td><td>${fmt(b.payroll.arrears)}</td><td>${fmt(b.projected.gold)}</td><td>${fmt(b.projected.grain)}</td><td>${fmt(b.fundingShortages.gold)}</td><td>${fmt(b.fundingShortages.grain)}</td></tr>`).join('')}</tbody></table></div>`;
+ return `<section class="finance-detail" data-finance-faction="${esc(id)}">${actualFinanceMarkup(s)}<section class="finance-budget city-budget"><h3>各城预算合计 · 未来一旬</h3>${table}<p>各城独立核算 · 缺口合计：金 ${fmt(totals.fundingShortages.gold)} · 粮 ${fmt(totals.fundingShortages.grain)}</p><p>在仕 ${sum(payroll,'count')} 人 · 月俸 ${fmt(sum(payroll,'gold'))} 金 · 欠薪 ${fmt(arrears)} 金</p></section>${spendingMarkup(s,rows)}<h3>各城预算</h3>${arrears?'<p class="payroll-warning">欠薪会降低忠诚。点城市名称可查薪册，筹划时可补清。</p>':''}${cities}</section>`;
 }

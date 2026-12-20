@@ -78,7 +78,7 @@ export function recoveryCityFacts(s,c,units,budget,ownContext){
  const payments=(s.campaign.diplomacy.contracts||[]).filter(p=>p.status==='signed'&&p.sites[c.owner]===c.id).flatMap(p=>p.clauses.filter(x=>x.kind==='gold'&&x.deferred&&x.from===c.owner&&x.status==='waiting'&&x.dueDay>=s.campaign.day+10).map(x=>({afterDays:x.dueDay-s.campaign.day,gold:Math.max(0,x.amount-x.delivered-(p.escrow.find(e=>e.clauseId===x.id)?.amount||0))})));
  return {cityId:c.id,men:units.reduce((n,u)=>n+u.troops,0),gold:Math.max(0,Math.floor(c.gold-budget.goldNeed)),manpower:Math.max(0,c.manpower-reserved),
   grain:Math.max(0,c.grain-budget.budget.reserve.grain),dailyFood:Math.ceil(budget.budget.dailyGrain),income,
-  recurringGold:budget.budget.payroll.gold+budget.budget.fees+cityMaintenance(s,c).troopsGold,payments,
+  recurringGold:Math.ceil(budget.budget.payroll.gold/3)+budget.budget.fees+cityMaintenance(s,c).troopsGold,payments,
   manpowerCapacity:Math.max(0,ECONOMY_RULES.capacity.manpowerMax-reserved),grainCapacity:own.grainCapacity,
   operations:own.operations.filter(o=>!leaving.has(o.officerId)),incoming:own.incoming,workRemaining:own.workRemaining,workLimit:own.workLimit};
 }

@@ -53,8 +53,8 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  const opening=tables.economy?.opening;
  const baggage=tables.economy?.capacity;
  check(Number.isSafeInteger(baggage?.armyFoodDays)&&numeric(baggage.armyFoodDays,10,40),'economy.capacity','军团携粮天数须为有界整数');
- const salaries=tables.economy?.maintenance?.officerSalaryByLevel;
- check(Array.isArray(salaries)&&salaries.length===10&&salaries.every((n,i)=>Number.isSafeInteger(n)&&n>0&&(!i||n>salaries[i-1])),'economy.maintenance.officerSalaryByLevel','须为1至10级严格递增的正整数旬俸');
+ const salaries=tables.economy?.maintenance?.monthlySalaryByGrade;
+ check(Array.isArray(salaries)&&salaries.length===5&&salaries.every((n,i)=>Number.isSafeInteger(n)&&n>0&&(!i||n>salaries[i-1])),'economy.maintenance.monthlySalaryByGrade','须为一至五阶严格递增的正整数旬俸');
  check(opening&&Object.keys(opening).sort().join(',')==='gold,grain,manpower','economy.opening','开局资源须配置金粮兵');
  for(const key of ['gold','grain','manpower'])check(opening?.[key]&&Object.keys(opening[key]).sort().join(',')==='large,small'&&Object.values(opening[key]).every(n=>Number.isSafeInteger(n)&&n>0)&&opening[key].large>=opening[key].small,'economy.opening.'+key,'大小城开局资源须为正整数且大城不少于小城');
  if(opening?.grain)check(Object.values(opening.grain).every(n=>n<=tables.economy.capacity.grainBase+tables.economy.capacity.grainPerGranary),'economy.opening.grain','开局粮草不得超出一级粮仓容量');

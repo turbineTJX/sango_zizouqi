@@ -80,44 +80,44 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:09:22.756Z",
-    "sourceHash": "90dd33bfb0ac9454330b40bf0f8d8bcdae6c8d78bf14fe88677bf37a3c8b367f"
+    "capturedAt": "2026-12-20T16:05:03.396Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "budget": {
     "title": "城市钱粮预算",
     "file": "images/player-actions/budget.webp",
-    "group": "civic",
+    "group": "payroll",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:26:40.404Z",
-    "sourceHash": "ee210a9c86c5c0a89e02f0100b4f1dea5e61d29505ba9e0bf2e26063ec7bedb7"
+    "capturedAt": "2026-12-20T15:57:53.041Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "budget-draft": {
     "title": "保留金粮修改后显示未保存",
     "file": "images/player-actions/budget-draft.webp",
-    "group": "civic",
+    "group": "payroll",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:26:44.565Z",
-    "sourceHash": "ee210a9c86c5c0a89e02f0100b4f1dea5e61d29505ba9e0bf2e26063ec7bedb7"
+    "capturedAt": "2026-12-20T15:57:54.675Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "budget-saved": {
     "title": "点击保存预算后统一生效",
     "file": "images/player-actions/budget-saved.webp",
-    "group": "civic",
+    "group": "payroll",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T03:26:48.858Z",
-    "sourceHash": "ee210a9c86c5c0a89e02f0100b4f1dea5e61d29505ba9e0bf2e26063ec7bedb7"
+    "capturedAt": "2026-12-20T15:57:56.335Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "affairs": {
     "title": "筹划阶段调整委任优先级与统一委任",
@@ -140,8 +140,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:59.577Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:02.021Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "officer": {
     "title": "完整窗口查看个人资料，返回保留名册",
@@ -152,8 +152,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:01:03.057Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:04.915Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "city-directory": {
     "title": "筛选有空闲武将的城市",
@@ -644,8 +644,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:29.581Z",
-    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
+    "capturedAt": "2026-12-20T16:07:27.881Z",
+    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
   },
   "treasure-grant": {
     "title": "授予后立即装备，同类宝物归还国库",
@@ -656,8 +656,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:32.364Z",
-    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
+    "capturedAt": "2026-12-20T16:07:30.119Z",
+    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
   },
   "treasure-equipped": {
     "title": "装备与收回势力国库入口",
@@ -668,8 +668,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:32.785Z",
-    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
+    "capturedAt": "2026-12-20T16:07:30.496Z",
+    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1124,8 +1124,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:40.527Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T16:05:18.883Z",
+    "sourceHash": "570973c0e5829470779db74cae2d6ac4ecfa5290045bf6fdc5d98c59b42006e5"
   },
   "ransom-confirm": {
     "title": "确认赎金与返城后果",
@@ -1136,8 +1136,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:41.305Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T16:05:19.482Z",
+    "sourceHash": "570973c0e5829470779db74cae2d6ac4ecfa5290045bf6fdc5d98c59b42006e5"
   },
   "ransom-result": {
     "title": "赎回后沿路返城",
@@ -1148,8 +1148,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:42.891Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T16:05:20.680Z",
+    "sourceHash": "570973c0e5829470779db74cae2d6ac4ecfa5290045bf6fdc5d98c59b42006e5"
   },
   "timing": {
     "title": "冲突事务的立即或完成后执行",
@@ -1304,8 +1304,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:01:03.930Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:05.479Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "army-menu": {
     "title": "军团管理与行军方式入口",
@@ -1328,8 +1328,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:44.939Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T16:05:22.222Z",
+    "sourceHash": "570973c0e5829470779db74cae2d6ac4ecfa5290045bf6fdc5d98c59b42006e5"
   },
   "release-confirm": {
     "title": "释放俘虏前确认对象与后果",
@@ -1340,8 +1340,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:45.806Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T16:05:22.793Z",
+    "sourceHash": "570973c0e5829470779db74cae2d6ac4ecfa5290045bf6fdc5d98c59b42006e5"
   },
   "release-result": {
     "title": "释放后返回更新的名册",
@@ -1352,8 +1352,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-01T16:44:47.406Z",
-    "sourceHash": "d472d9de5cb42fd5f89dff1638f2a2f53c437a4a70379b6b7b1c760fbd4dedea"
+    "capturedAt": "2026-12-20T16:05:23.950Z",
+    "sourceHash": "570973c0e5829470779db74cae2d6ac4ecfa5290045bf6fdc5d98c59b42006e5"
   },
   "save-transfer": {
     "title": "导入导出当前进度",
@@ -1508,8 +1508,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:47.715Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:11.705Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "diplomat-assigned": {
     "title": "已委任使臣与召回入口",
@@ -1664,8 +1664,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:01:00.118Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:02.487Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "personnel-tactics": {
     "title": "战法独立分栏，查看当前兵种已学战法和进阶",
@@ -1676,8 +1676,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:01:01.837Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:03.967Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "personnel-stratagems": {
     "title": "军略独立分栏，查看各武将持有的军略",
@@ -1688,8 +1688,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:01:02.365Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:04.397Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "personnel-aptitudes": {
     "title": "四系兵种适性，按真实等级比较与排序",
@@ -1700,8 +1700,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:01:00.844Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:03.129Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "personnel-bonds": {
     "title": "羁绊独立分栏，显示固定点数并可查看效果",
@@ -1712,8 +1712,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:01:01.358Z",
-    "sourceHash": "7be58c61d5936c2cae59a538b780eb9e91e3783e421b5ad5468aabb62a6125f5"
+    "capturedAt": "2026-12-20T16:01:03.560Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "battle-officer-aptitudes": {
     "title": "战场所属武将的四系适性",
@@ -1976,8 +1976,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:31.934Z",
-    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
+    "capturedAt": "2026-12-20T16:07:29.714Z",
+    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -2060,8 +2060,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:05.759Z",
-    "sourceHash": "f1f200f0540cb7f819dee53c34fba8dba9d8ae8ace6727b626a435d5795c31dc"
+    "capturedAt": "2026-12-20T16:01:09.846Z",
+    "sourceHash": "29a341804a504da19405d4414d2cb20f57c5b4e8d3d7b4172fa059eead761573"
   },
   "transfer-empty-review": {
     "title": "空身调任核阅：无随行部队与物资",
@@ -2084,8 +2084,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:06.844Z",
-    "sourceHash": "f1f200f0540cb7f819dee53c34fba8dba9d8ae8ace6727b626a435d5795c31dc"
+    "capturedAt": "2026-12-20T16:01:10.716Z",
+    "sourceHash": "29a341804a504da19405d4414d2cb20f57c5b4e8d3d7b4172fa059eead761573"
   },
   "loyalty-appointment": {
     "title": "按魅力及相关特性选择人才负责人",
@@ -2096,8 +2096,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:13:28.410Z",
-    "sourceHash": "f1bb04b3ecbf191bdd720cd00016b9fcc859507f7abe513b3b3fe6f7715a7a13"
+    "capturedAt": "2026-12-20T16:01:11.278Z",
+    "sourceHash": "29a341804a504da19405d4414d2cb20f57c5b4e8d3d7b4172fa059eead761573"
   },
   "loyalty-assigned": {
     "title": "人才负责人已委任，安抚须实际办理才提高忠诚",
@@ -2108,8 +2108,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:09.739Z",
-    "sourceHash": "f1f200f0540cb7f819dee53c34fba8dba9d8ae8ace6727b626a435d5795c31dc"
+    "capturedAt": "2026-12-20T16:01:12.414Z",
+    "sourceHash": "29a341804a504da19405d4414d2cb20f57c5b4e8d3d7b4172fa059eead761573"
   },
   "loyalty-roster": {
     "title": "人才名册能力页查看当前忠诚",
@@ -2120,8 +2120,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:13.050Z",
-    "sourceHash": "f1f200f0540cb7f819dee53c34fba8dba9d8ae8ace6727b626a435d5795c31dc"
+    "capturedAt": "2026-12-20T16:01:14.041Z",
+    "sourceHash": "29a341804a504da19405d4414d2cb20f57c5b4e8d3d7b4172fa059eead761573"
   },
   "transport-running": {
     "title": "运输队沿实际道路移动并显示在途位置",
@@ -2192,8 +2192,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:33.666Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:00.094Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-guide": {
     "title": "任命太守时比较人选",
@@ -2204,8 +2204,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:35.138Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:01.411Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-guide-mobile": {
     "title": "手机上的太守任命指引",
@@ -2216,8 +2216,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-16T07:49:36.046Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:02.029Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-delegation": {
     "title": "任命后在城市审批中另行开启委托",
@@ -2228,8 +2228,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:41.260Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:06.274Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-delegation-guide": {
     "title": "内政指引框选城市审批表",
@@ -2240,8 +2240,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:42.380Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:07.342Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-delegation-guide-mobile": {
     "title": "手机上的太守审批委托指引",
@@ -2252,8 +2252,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-16T07:49:43.105Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:07.939Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-delegated": {
     "title": "本城已开启太守审批，仍可随时收回",
@@ -2264,8 +2264,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:46.061Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:10.442Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-management-guide": {
     "title": "城市指引框选太守管理与解除入口",
@@ -2276,8 +2276,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:48.871Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:12.797Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-removed": {
     "title": "解除太守后同步收回本城审批委托",
@@ -2288,8 +2288,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:49:50.800Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-20T16:05:14.549Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "treasure-returned": {
     "title": "原物收回势力国库",
@@ -2300,8 +2300,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:33.186Z",
-    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
+    "capturedAt": "2026-12-20T16:07:30.867Z",
+    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
   },
   "treasure-slots": {
     "title": "武器坐骑其它三栏同时装备",
@@ -2312,8 +2312,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:35.966Z",
-    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
+    "capturedAt": "2026-12-20T16:07:33.203Z",
+    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
   },
   "scenario-editor-overview": {
     "title": "剧本编辑概要",
@@ -3224,8 +3224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T05:00:30.005Z",
-    "sourceHash": "b8387f3b1e52b91bcb072fb98d302499be4d0fbe5b1a1696821b88edd1f202f5"
+    "capturedAt": "2026-12-20T16:07:28.246Z",
+    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
   },
   "diplomacy-visitors": {
     "title": "旬初答复对方来使",
@@ -3308,8 +3308,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T02:58:01.170Z",
-    "sourceHash": "788d0053094a3300718e046923cef8efc4546f1d5d04902a544e2aff558fe7e8"
+    "capturedAt": "2026-12-20T16:05:04.146Z",
+    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
   },
   "governor-duties": {
     "title": "按许昌在办事务与经办人比较太守督办预估",
@@ -3410,62 +3410,62 @@
   "talent-sponsor": {
     "title": "在人才岗位查周边线索、举荐人、意愿和接洽情况",
     "file": "images/player-actions/talent-sponsor.webp",
-    "group": "opportunities",
-    "sample": "官渡，张绣在宛访得胡车儿",
+    "group": "talentPay",
+    "sample": "官渡本地接洽演示，许昌增兵一千，张绣在宛访得胡车儿",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T03:19:11.179Z",
-    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
+    "capturedAt": "2026-12-20T16:06:06.078Z",
+    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
   },
   "talent-sponsor-mobile": {
     "title": "手机横屏查看举荐和接洽进展",
     "file": "images/player-actions/talent-sponsor-mobile.webp",
-    "group": "opportunities",
-    "sample": "官渡，张绣在宛访得胡车儿",
+    "group": "talentPay",
+    "sample": "官渡本地接洽演示，许昌增兵一千，张绣在宛访得胡车儿",
     "viewport": {
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T03:19:11.855Z",
-    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
+    "capturedAt": "2026-12-20T16:06:06.612Z",
+    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
   },
   "talent-rapport": {
     "title": "比较人才负责人接洽同一人时的预估进展",
     "file": "images/player-actions/talent-rapport.webp",
-    "group": "opportunities",
-    "sample": "官渡，张绣在宛访得胡车儿",
+    "group": "talentPay",
+    "sample": "官渡本地接洽演示，许昌增兵一千，张绣在宛访得胡车儿",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T03:19:14.061Z",
-    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
+    "capturedAt": "2026-12-20T16:06:08.383Z",
+    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
   },
   "talent-signed": {
     "title": "胡车儿签约，查看举荐、经办、接洽次数和实际总费用",
     "file": "images/player-actions/talent-signed.webp",
-    "group": "opportunities",
-    "sample": "官渡，宛城持续任用张绣，胡车儿在第90天签约",
+    "group": "talentPay",
+    "sample": "官渡本地接洽演示，许昌增兵一千，胡车儿在第120天签约",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T03:19:57.094Z",
-    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
+    "capturedAt": "2026-12-20T16:06:12.015Z",
+    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
   },
   "talent-history": {
     "title": "在人才名册回看签约记录",
     "file": "images/player-actions/talent-history.webp",
-    "group": "opportunities",
-    "sample": "官渡，宛城持续任用张绣，胡车儿在第90天签约",
+    "group": "talentPay",
+    "sample": "官渡本地接洽演示，许昌增兵一千，胡车儿在第120天签约",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T03:19:58.710Z",
-    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
+    "capturedAt": "2026-12-20T16:06:13.583Z",
+    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
   },
   "traits-guide": {
     "title": "典籍按用途分组，展开特性查看用法和代表武将",
@@ -3476,8 +3476,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:54:25.339Z",
-    "sourceHash": "bab1ade7df9d8f2dbceb90927d74b5c1bac64e16a7156150b327af8bde9d2a04"
+    "capturedAt": "2026-12-20T16:06:20.550Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-scout": {
     "title": "陈群可入城访两人，曹纯兼得图志与商路",
@@ -3488,8 +3488,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:07:36.963Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-20T16:06:24.821Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-road": {
     "title": "横屏点收获项数，核对商路和图志的用处",
@@ -3500,32 +3500,32 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T10:07:40.893Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-20T16:06:26.835Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-contacts": {
     "title": "陈群探访洛阳，两人获荐，分别查看意愿与进展",
     "file": "images/player-actions/traits-contacts.webp",
     "group": "specialties",
-    "sample": "官渡，陈群实地侦察洛阳，比较登用人选",
+    "sample": "官渡，陈群实地侦察洛阳，比较在野与主动来投的人选",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:08:55.576Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-20T16:06:46.395Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-recruit": {
-    "title": "同样登用蔡琰，比较各人的推进、把握和太守加成",
+    "title": "同样登用王凌，比较各人的推进、把握和太守加成",
     "file": "images/player-actions/traits-recruit.webp",
     "group": "specialties",
-    "sample": "官渡，陈群实地侦察洛阳，比较登用人选",
+    "sample": "官渡，陈群实地侦察洛阳，比较在野与主动来投的人选",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T02:59:15.621Z",
-    "sourceHash": "4c9528a74dcf2feed76747e14f69a2c2f45732ccc46ab6151887d5af2f48b0d5"
+    "capturedAt": "2026-12-20T16:06:47.109Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-envoy": {
     "title": "比较董昭的折冲与普通使臣的洽谈时间和履约回礼",
@@ -3536,8 +3536,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:09:10.132Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-20T16:06:52.486Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-architect": {
     "title": "点满宠的“扩建市场”，查看娄圭如何让图志加快施工",
@@ -3548,20 +3548,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T02:59:34.939Z",
-    "sourceHash": "4c9528a74dcf2feed76747e14f69a2c2f45732ccc46ab6151887d5af2f48b0d5"
+    "capturedAt": "2026-12-20T16:07:02.088Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-recruit-landscape": {
-    "title": "手机横屏比较登用蔡琰的人选",
+    "title": "手机横屏比较登用王凌的人选",
     "file": "images/player-actions/traits-recruit-landscape.webp",
     "group": "specialties",
-    "sample": "官渡，陈群实地侦察洛阳，比较登用人选",
+    "sample": "官渡，陈群实地侦察洛阳，比较在野与主动来投的人选",
     "viewport": {
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T02:59:16.168Z",
-    "sourceHash": "4c9528a74dcf2feed76747e14f69a2c2f45732ccc46ab6151887d5af2f48b0d5"
+    "capturedAt": "2026-12-20T16:06:47.595Z",
+    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "local-research": {
     "title": "许昌获得商路，点郭嘉预计先办的商税法查看缘由",
@@ -3754,5 +3754,53 @@
     },
     "capturedAt": "2026-12-20T01:35:08.725Z",
     "sourceHash": "1facb15555601dac383732b6572bbf5137d705df3202e0f565c9ed63ef7b977a"
+  },
+  "payroll-spending": {
+    "title": "逐项核对内政、军务、俸禄、外交和运输开支",
+    "file": "images/player-actions/payroll-spending.webp",
+    "group": "payroll",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-20T15:57:56.719Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+  },
+  "payroll-directory": {
+    "title": "人才名册的薪册按欠薪、月俸或忠诚排序",
+    "file": "images/player-actions/payroll-directory.webp",
+    "group": "payroll",
+    "sample": "演示局，预设许昌欠郭嘉一月俸禄",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-20T15:57:58.065Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+  },
+  "payroll-demotion": {
+    "title": "降阶前查看每月支出和忠诚损失",
+    "file": "images/player-actions/payroll-demotion.webp",
+    "group": "payroll",
+    "sample": "演示局，预设许昌欠郭嘉一月俸禄",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-20T15:57:58.452Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+  },
+  "payroll-arrears": {
+    "title": "从城市收支预算补清欠薪",
+    "file": "images/player-actions/payroll-arrears.webp",
+    "group": "payroll",
+    "sample": "演示局，预设许昌欠郭嘉一月俸禄",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-20T15:57:59.597Z",
+    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   }
 }

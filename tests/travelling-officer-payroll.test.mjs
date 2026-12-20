@@ -32,7 +32,7 @@ function moveUntil(s,o,condition){
 }
 function verifySettlement(s,expected){
  // Settle a copy so the movement and cargo checks can continue independently.
- const ledger=structuredClone(s);
+ const ledger=structuredClone(s);ledger.campaign.day=Math.ceil(ledger.campaign.day/30)*30;
  for(const [id,amount] of Object.entries(expected)){
   const c=city(ledger,id);
   assert.equal(cityBudget(ledger,c,{includeWork:false}).payroll.gold,amount,c.name);
@@ -47,7 +47,7 @@ for(const [label,id,load] of [['loaded convoy','person-662',cargo],['unarmed tra
   const s=newCampaign(57123,'red-cliffs-208','sunquan');
   const original=Object.fromEntries([source,waypoint,target].map(key=>[key,cityBudget(s,city(s,key),{includeWork:false}).payroll.gold]));
   const destinationStock=stock(s,target),sourceStock=stock(s,source);
-  const o=dispatch(s,id,load),salary=officerSalary(o.unit);
+  const o=dispatch(s,id,load),salary=officerSalary(s,o.unit.id);
   assert.ok(salary>0);
   assert.equal(isTransport(o),load===cargo);
   for(const key of Object.keys(load))assert.equal(stock(s,source)[key],sourceStock[key]-load[key]);
@@ -85,7 +85,7 @@ test('after source ownership changes a single surviving friendly treasury pays t
  const control=structuredClone(s);
  control.campaign.idle=control.campaign.idle.filter(p=>p.unit.id!==id);
  const rest=cityPayroll(control,city(control,c.id)).gold;
- verifySettlement(s,{[c.id]:rest+officerSalary(o.unit)});
+ verifySettlement(s,{[c.id]:rest+officerSalary(s,o.unit.id)});
 });
 
 test('a saved convoy uses its dispatch city, including while waiting to unload at the destination',()=>{
@@ -149,7 +149,7 @@ for(const [seed,outcome] of [[57123,'ESCAPED'],[57127,'CAPTIVE']]){
   let s=newCampaign(seed,'red-cliffs-208','sunquan');
   const before=Object.fromEntries([source,target].map(key=>[key,cityPayroll(s,city(s,key)).gold]));
   const destinationStock=stock(s,target),o=dispatch(s,id,cargo),loadedStock=stock(s,source);
-  const salary=officerSalary(o.unit);
+  const salary=officerSalary(s,o.unit.id);
   moveUntil(s,o,()=>o.location!==source);
   s=restore(s);
 
@@ -178,7 +178,7 @@ for(const [seed,outcome] of [[57123,'ESCAPED'],[57127,'CAPTIVE']]){
   assert.equal(returning.returningHome,true);
   assert.equal(returning.destination,target);
   assert.equal(returning.cargo,undefined);
-  const returnSalary=officerSalary(returning.unit); // Transport losses can reduce merit and level.
+  const returnSalary=officerSalary(s,returning.unit.id); // Transport losses do not demote the officer.
   assert.deepEqual(payers(s,id),[source]);
   verifySettlement(s,{...before,[source]:before[source]-salary+returnSalary});
   moveUntil(s,returning,()=>!returning.destination);

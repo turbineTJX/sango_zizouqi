@@ -98,7 +98,7 @@ test('funded advanced research can use idle surplus staff without removing the l
  for(const [key,level] of Object.entries({commerce:2,workshop:3,granary:2}))setBuildingLevel(c,key,level);
  c.domestic.techs=['militaryRegistry','taxation'];c.order=80;
  const units=cityPersonnel(s,c.id).map(o=>o.unit);
- const jobs=['technology','commerce','commerce','agriculture','military','martial','talent','military','agriculture','commerce','talent','martial','agriculture','martial'];
+ const jobs=['technology','commerce','commerce','agriculture','military','martial','talent','military','agriculture','commerce','talent','martial','agriculture','martial','talent'];
  assert.equal(units.length,jobs.length);
  for(const [i,u] of units.entries())assert.equal(assignDomestic(s,c.id,jobs[i],u.id,{scheduled:true,faction:c.owner}),null);
  const gold=c.gold;

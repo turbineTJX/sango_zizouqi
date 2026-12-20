@@ -4,7 +4,7 @@ import {playerFaction} from './player-faction.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {log} from './game-log.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
-import {TALENT_RULES,willingToTalk,recommendationFit,clamp,talentTurn,talentKey,talentQuality,servingPeople,nearby,localContact,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
+import {TALENT_RULES,expectedGrade,willingToTalk,recommendationFit,clamp,talentTurn,talentKey,talentQuality,servingPeople,nearby,localContact,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,persuasionTargets,TALENT_REASONS} from './talent-core.mjs';
 
 export const data=s=>s.campaign.talent;
 export const day=s=>s.campaign.day;
@@ -73,8 +73,11 @@ export function talentCandidates(s,c,mode){
   const saved=t.projects[talentKey(id,c.owner)],p=saved?.state==='CLOSED'?null:saved,need=projectNeed(id,mode);if(p?.progress>=need||p?.lastAttemptTurn===talentTurn(s))continue;
   if(s.campaign.domestic.assignments.some(a=>{const reserved=a.action||a.proposal?.pick;return s.cities.find(c=>c.id===a.cityId)?.owner===c.owner&&reserved?.targetId===id&&['hire','persuade','disaffect'].includes(reserved.key);}))continue;
   const local=mode==='hire'&&t.knowledge[c.owner][id].lastKnownCityId===c.id;
-  const score=(mode==='hire'?70:45)+Math.floor(15*(p?.progress||0)/need)+clamp((check.Q-70)/2,0,15)+(mode==='hire'&&check.W>=80?5:0)+(check.interest?(local?22:10):0);
-  candidates.push({id,score,check,progress:p?.progress||0,created:p?.createdOrder??Number.MAX_SAFE_INTEGER});
+  // A visible defection opportunity is fleeting. A concrete introduction
+  // should beat routine subversion, even for a modest candidate like Su Fei.
+  const priority=mode==='hire'?70:check.introducerId||check.R>=70?75:61;
+  const score=priority+Math.floor(15*(p?.progress||0)/need)+clamp((check.Q-70)/2,0,15)+(mode==='hire'&&check.W>=80?5:0)+(check.interest?(local?22:10):0);
+  candidates.push({id,score,check,grade:expectedGrade(s,id,c.owner,mode),progress:p?.progress||0,created:p?.createdOrder??Number.MAX_SAFE_INTEGER});
  }
  // Existing projects get first use of the faction's paid parallel slots.
  const all=Object.values(t.projects).filter(p=>p.factionId===c.owner&&p.state!=='CLOSED'&&p.progress>0&&p.progress<projectNeed(p.personId,p.mode)&&eligible(p.personId,p.cityId,p.mode).ok).sort((a,b)=>talentQuality(OFFICER_BY_ID[b.personId])-talentQuality(OFFICER_BY_ID[a.personId])||a.createdOrder-b.createdOrder);

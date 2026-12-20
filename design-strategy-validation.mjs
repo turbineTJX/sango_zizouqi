@@ -109,10 +109,21 @@ export function validateStrategyDesigns(t){
  }
  for(const [group,keys] of Object.entries({income:['gold','grain','manpower','governorPoliticsDivisor'],capacity:['grainBase','grainPerGranary','manpowerMax','armyFoodDays','openingGrainLimit','grainHeadroom','manpowerHeadroom'],ai:['foodReserveDays','recruitReserveDays','economicWorkersPerDirection','cityTroopTarget','rearUnitTarget','rearTroopTarget']})){
   const row=economy?.[group];if(!fields(row,group==='ai'?[...keys,'offensive']:group==='capacity'?[...keys,'granaryBonusByLevel']:keys,'economy.'+group))continue;
-  for(const key of keys){const value=row[key];if(group==='income'&&key!=='governorPoliticsDivisor'){const subKeys={gold:['base','perCommerce'],grain:['base','perFarm'],manpower:['base','perBarracks']}[key];if(fields(value,subKeys,'economy.income.'+key))for(const sub of subKeys)check(num(value[sub],1),'economy.income.'+key+'.'+sub,'须为正数');}else check(Number.isSafeInteger(value)&&value>0,'economy.'+group+'.'+key,'须为正整数');}
+  for(const key of keys){
+   const value=row[key],path='economy.'+group+'.'+key;
+   if(group==='income'&&key!=='governorPoliticsDivisor'){
+    const subKeys={gold:['base','largeBase','richBase','seatGrant','perCommerce'],grain:['base','perFarm'],manpower:['base','perBarracks']}[key];
+    if(!fields(value,subKeys,path))continue;
+    for(const sub of subKeys)check(num(value[sub],1),path+'.'+sub,'须为正数');
+    if(key==='gold'){
+     check(Number.isSafeInteger(value.seatGrant),path+'.seatGrant','治所定额须为整数');
+     check(value.base<=value.largeBase&&value.largeBase<=value.richBase,path,'府、大城、富庶大城的底税不能倒挂');
+    }
+   }else check(Number.isSafeInteger(value)&&value>0,path,'须为正整数');
+  }
  }
  for(const [group,keys] of Object.entries({value:['gold','grain','manpower'],work:['base','abilityDivisor','managementDiscountBase','constructionSetbackShare','capacityMultiplierMax','preparationIntentMax','preparationShieldMax'],maintenance:['goldPerThousandTroops','woundedGoldFactor'],recruitment:['reserveCost','reserveTargetBase','reserveTargetTroopShare','workAbilityDivisor','workCapacityMultiplier']})){
-  const row=economy?.[group];if(fields(row,group==='maintenance'?[...keys,'officerSalaryByLevel']:keys,'economy.'+group))for(const key of keys)check(num(row[key],['reserveCost','goldPerThousandTroops'].includes(key)?0:Number.EPSILON),'economy.'+group+'.'+key,'参数须为有效非负数，比例及收益须大于零');
+  const row=economy?.[group];if(fields(row,group==='maintenance'?[...keys,'monthlySalaryByGrade']:keys,'economy.'+group))for(const key of keys)check(num(row[key],['reserveCost','goldPerThousandTroops'].includes(key)?0:Number.EPSILON),'economy.'+group+'.'+key,'参数须为有效非负数，比例及收益须大于零');
  }
  check(num(economy?.maintenance?.woundedGoldFactor,0,1)&&num(economy?.recruitment?.reserveTargetTroopShare,0,1),'economy.maintenance','比例须为0至1');
  check(num(economy?.work?.constructionSetbackShare,Number.EPSILON,1),'economy.work.constructionSetbackShare','工程延期比例须大于0且不超过1');

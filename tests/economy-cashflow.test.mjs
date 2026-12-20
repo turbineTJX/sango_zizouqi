@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,actionCandidates,beginDomesticTurn,finishDomesticDay,decideDomesticProposal,domesticProposalText,domesticOfficer,cityFoodReserve} from '../domestic.mjs';
-import {officerSalary} from '../officer-salaries.mjs';
+import {gradeSalary} from '../officer-salaries.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {DESIGN_TABLES,validateDesignTables} from '../design-catalog.mjs';
 
@@ -51,11 +51,11 @@ test('an in-progress sale protects promised real grain from another sale without
 });
 
 test('the salary curve makes early service affordable while high ranks retain a real recurring cost',()=>{
- assert.deepEqual(Array.from({length:10},(_,i)=>officerSalary({level:i+1})),[5,10,15,22,30,40,52,66,82,100]);
- assert.equal(officerSalary({level:10}),100);assert.equal(39*officerSalary({level:3}),585);
+ assert.deepEqual([1,2,3,4,5].map(gradeSalary),[15,30,45,90,180]);
+ assert.equal(gradeSalary(5),180);assert.equal(39*gradeSalary(3),1755);
  for(const change of [a=>a.pop(),a=>a[3]=a[2],a=>a[0]=0,a=>a[2]=15.5]){
-  const tables=structuredClone(DESIGN_TABLES);change(tables.economy.maintenance.officerSalaryByLevel);
-  assert.ok(validateDesignTables(tables).some(e=>e.includes('officerSalaryByLevel')));
+  const tables=structuredClone(DESIGN_TABLES);change(tables.economy.maintenance.monthlySalaryByGrade);
+  assert.ok(validateDesignTables(tables).some(e=>e.includes('monthlySalaryByGrade')));
  }
  assert.equal(ECONOMY_RULES.development.workValueBase,150);
 });

@@ -1,6 +1,7 @@
 import {listDetail} from './ui-detail-table.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {talentPanel} from './talent-view.mjs';
+import {payrollDirectory} from './payroll-view.mjs';
 import {cityStaffStatus} from './domestic-feedback.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {campaignOfficers,OFFICER_STATS,officerWorkMarkup} from './strategic-roster.mjs';
@@ -20,9 +21,11 @@ import {personalBondsMarkup} from './bond-display.mjs';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const FACTION_DIRECTORIES={city:'据点',army:'军团',officer:'人才',unit:'部队',battle:'战场'};
 export const FACTION_DIRECTORY_TITLES={city:'据点一览',army:'军团一览',officer:'人才名册',unit:'部队一览',battle:'战场一览'};
-const OFFICER_PAGES={status:'任职',abilities:'能力',aptitudes:'兵种适性',traits:'特性',bonds:'羁绊',tactics:'战法',stratagems:'军略'};
+const OFFICER_PAGES={status:'任职',payroll:'薪册',abilities:'能力',aptitudes:'兵种适性',traits:'特性',bonds:'羁绊',tactics:'战法',stratagems:'军略'};
 function officerDirectoryMarkup(s,filter){
  const tab=Object.hasOwn(OFFICER_PAGES,filter.tab)?filter.tab:'status',query=(filter.query||'').trim();
+ const tabs=`<nav class="directory-tabs" aria-label="人才名册分类">${Object.entries(OFFICER_PAGES).map(([key,label])=>`<button type="button" data-action="officer-directory-tab" data-tab="${key}" aria-pressed="${tab===key}">${label}</button>`).join('')}</nav>`;
+ if(tab==='payroll')return `<section class="faction-directory officer-directory" data-directory-kind="officer">${tabs}${payrollDirectory(s,filter)}</section>`;
  const all=campaignOfficers(s),aptitudes=all.some(r=>hasEquipmentAptitudes(r.unit))?ALL_APTITUDES:APTITUDE_COLUMNS;
  const columns={status:[['name','姓名'],['place','所在'],['duty','任职'],['work','事务']],abilities:[['name','姓名'],...OFFICER_STATS,['level','等级'],['loyalty','忠诚']],aptitudes:[['name','姓名'],...aptitudes],traits:[['name','姓名'],['traits','特性']],bonds:[['name','姓名'],['bonds','羁绊']],tactics:[['name','姓名'],['tactics','战法']],stratagems:[['name','姓名'],['stratagems','军略']]}[tab];
  const rows=all.filter(r=>[r.unit.name,r.unit.courtesy,r.place,r.duty].some(v=>String(v||'').includes(query)));
@@ -40,7 +43,7 @@ function officerDirectoryMarkup(s,filter){
   return esc(value(r,k));
  };
  return `<section class="faction-directory officer-directory" data-directory-kind="officer">
- <nav class="directory-tabs" aria-label="人才名册分类">${Object.entries(OFFICER_PAGES).map(([key,label])=>`<button type="button" data-action="officer-directory-tab" data-tab="${key}" aria-pressed="${tab===key}">${label}</button>`).join('')}</nav>
+ ${tabs}
  <div class="directory-toolbar"><label class="strategy-field">查找人才<input id="faction-directory-query" type="search" value="${esc(filter.query||'')}" placeholder="姓名 / 字 / 所在 / 任职"></label><p class="personnel-count" aria-live="polite">${query?`显示 ${rows.length} / ${all.length} 人`:`共 ${all.length} 人`}</p></div>
  <div class="personnel-table-wrap"><table class="personnel-table" data-officer-page="${tab}"><thead><tr>${columns.map(([k,label])=>['work','traits','bonds','tactics','stratagems'].includes(k)?`<th>${label}</th>`:sortHeader('faction-directory',k,label,sort,direction)).join('')}</tr></thead><tbody>${sortRows(rows,sort,direction,value).map(r=>`<tr>${columns.map(([k])=>`<td${typeof value(r,k)==='number'?' class="numeric"':''}>${cell(r,k)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">没有符合条件的人才。</td></tr>`}</tbody></table></div>
  ${tab==='status'?talentPanel(s):''}</section>`;

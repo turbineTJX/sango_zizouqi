@@ -10,7 +10,7 @@ import {createOpportunity,availableOpportunity,opportunityEnd,localOpportunities
 import {opportunityPanel} from '../city-opportunities-view.mjs';
 import {harvestStripMarkup} from '../reward-presentation.mjs';
 import {willingness,servingPeople,talentKey,projectNeed,refreshTalentDemand} from '../talent-core.mjs';
-import {seekTalent,talentSummary} from '../talent-lifecycle.mjs';
+import {completeTalentProject,seekTalent,talentSummary} from '../talent-lifecycle.mjs';
 import {domesticDirectionMarkup} from '../domestic-direction-view.mjs';
 import {campaignRosterMarkup} from '../strategic-roster.mjs';
 import {localTalentLink,talentPanel} from '../talent-view.mjs';
@@ -22,8 +22,9 @@ const officer=(s,name,city='xuchang')=>cityPersonnel(s,city).find(o=>o.unit.name
 const state=(seed=37)=>newCampaign(seed,'guandu-200');
 const lead=(s,kind)=>localOpportunities(s,town(s)).find(o=>o.kind===kind);
 const envoy=(s,name)=>({officerId:officer(s,name).id,direction:'friendship',homeCity:'xuchang',faction:'cao'});
-function turn(s){
+function turn(s,afterStart){
  assert.equal(beginExecution(s),null);
+ afterStart?.();
  for(let i=0;i<10;i++){
   let result=advanceCampaignDay(s);
   // A national campaign can pause for a player encounter (e.g. Hefei
@@ -173,10 +174,23 @@ test('全国推进保留实际引荐与付费接洽，未达门槛不能预签',
  turn(s);turn(s);
  assert.equal(willingness(s,id,'cao').sponsor.id,u.id);
  assert.equal(domesticOutlook(s,town(s,'wan'),u,'talent').progress,29);
- turn(s);
+ // The nationwide economy shares its random stream with every other city.
+ // Verify the normal result on a copy of the real paid assignment, then
+ // check that the live roll was recorded at its own exact outcome tier.
+ let actionId;
+ turn(s,()=>{
+  const sample=structuredClone(s),actor=sample.campaign.domestic.assignments.find(a=>a.officerId===u.id);
+  assert.equal(actor.action.targetId,id);actionId=actor.action.id;
+  assert.equal(completeTalentProject(sample,actor,town(sample,'wan'),1).actual,29);
+  assert.equal(sample.campaign.talent.projects[talentKey(id,'cao')].progress,29);
+ });
  const copy=restore(s),first=copy.campaign.talent.projects[talentKey(id,'cao')];
  assert.equal(first.executorId,u.id);assert.equal(first.spent,180);
- assert.equal(first.progress,29);assert.equal(first.attempts,1);
+ const event=copy.campaign.domestic.events.find(e=>e.actionId===actionId&&['complete','failure'].includes(e.phase));
+ assert.ok(event);
+ assert.equal(first.progress,event.result.actual);
+ assert.equal(first.progress,({0:0,0.45:6,1:29,1.2:37})[event.result.factor]);
+ assert.equal(first.attempts,1);
  assert.ok(!servingPeople(copy).has(id));
  // Keep the real 150-day window. A partial contact imposes a cooldown and
  // the officer can legally work on other candidates before the next attempt.

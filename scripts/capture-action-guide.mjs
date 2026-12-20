@@ -59,6 +59,7 @@ const manifestPath=`${out}/captures.json`,manifest=JSON.parse(await readFile(man
  const files=['battle-onboarding.mjs','battle-help.mjs','page-guide-view.mjs','app.js','military-flow.mjs','city-budget.mjs','page-guides.mjs','strategic-command.mjs','battle-council.mjs','army-appointments-view.mjs','combat-comparison.mjs','status-display.mjs','battle-presentation.css','battle-labels.mjs','battle-health-view.mjs','battle-effects.mjs','battle-info.mjs','battle-inspection-view.mjs','art-battle.mjs','art-models.mjs','strategic.css','faction-directory.mjs','detail-panels.mjs','map-object-menu.mjs','strategic-workspace.css','management-ui.css','assignment-picker.mjs','scouting-view.mjs','diplomacy-view.mjs'];
 files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-materials/roundel.svg');
 if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
+if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
 if(['selection','observer','setup','briefing'].includes(group))files.push('historical-battle-library.mjs','battle-environment-art.mjs','campaign-lobby.mjs','campaign-lobby.css','national-lobby.mjs','ui-materials/dawn-rider.webp','ui-materials/junlin-ink.webp');
@@ -180,6 +181,31 @@ async function captureCustomReview(){
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
 }
 const groups={
+ async payroll(){
+  await load();
+  await info('city','xuchang');await page.locator('[data-action="campaign-info-page"][data-page="收支预算"]').click();await shot('budget','城市钱粮预算');
+  const original=await save(),gold=page.locator('[data-city-budget-key="goldReserve"]');await gold.fill('900');await gold.press('Tab');assert.deepEqual(await save(),original);await shot('budget-draft','保留金粮修改后显示未保存','[data-action="city-budget-save"]');
+  const grain=page.locator('[data-city-budget-key="grainReserve"]');await grain.fill('1.5');await click('city-budget-save');assert.deepEqual(await save(),original);await grain.fill(String(original.cities.find(c=>c.id==='xuchang').budget.grainReserve));await click('city-budget-save');assert.equal((await save()).cities.find(c=>c.id==='xuchang').budget.goldReserve,900);await shot('budget-saved','点击保存预算后统一生效','[data-action="city-budget-save"]');
+  await shot('payroll-spending','逐项核对内政、军务、俸禄、外交和运输开支','.finance-spending');
+  const world=newCampaign(41),r=world.campaign.stipends.jia;
+  Object.assign(r,{arrears:90,loss:4,months:1});
+  world.campaign.domestic.loyalty.jia=81;
+  await load(world,'演示局，预设许昌欠郭嘉一月俸禄');
+  await page.locator('[data-action="faction-directory"][data-kind="officer"]').first().click();
+  await page.locator('[data-action="officer-directory-tab"][data-tab="payroll"]').click();
+  await shot('payroll-directory','人才名册的薪册按欠薪、月俸或忠诚排序');
+  await page.locator('[data-payroll-grade="jia"]').first().selectOption('3');
+  assert.match(await page.locator('.decision-risk').innerText(),/立即扣除 12/);
+  await shot('payroll-demotion','降阶前查看每月支出和忠诚损失');
+  await click('campaign-confirm-action');
+  await page.waitForFunction(async()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.stipends.jia.grade===3);
+  await page.reload();
+  await page.locator('[data-action="campaign-info-detail"][data-id="xuchang"][data-page="收支预算"]').first().click();
+  await shot('payroll-arrears','从城市收支预算补清欠薪','[data-action="payroll-repay"]');
+  await click('payroll-repay');await click('campaign-confirm-action');
+  await page.waitForFunction(async()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.stipends.jia.arrears===0);
+  assert.equal((await save()).campaign.domestic.loyalty.jia,71);
+ },
  selection:captureNationalSelection,
  async lessons(){
   await load(null,'从历史战役目录进入合肥，以默认阵容和真实结算守城',false,false,true);
@@ -659,7 +685,7 @@ const groups={
   await page.setViewportSize({width:1440,height:900});
   assert.equal(dispatchScout(s,'xuchang','person-449','luoyang'),null);
   advance(s,5);
-  await load(s,'官渡，陈群实地侦察洛阳，比较登用人选');
+  await load(s,'官渡，陈群实地侦察洛阳，比较在野与主动来投的人选');
   await city('luoyang');await click('city-domestic');
   await page.locator('[data-action="domestic-direction-open"][data-direction="talent"]').click();
   await page.locator('.domestic-direction-detail .list-detail-link').first().click();
@@ -670,18 +696,18 @@ const groups={
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   await page.locator('[data-personnel-choice="person-234"]').check();
   const recruit=page.locator('tr.selected .appointment-outlook');
-  assert.deepEqual((await recruit.allInnerTexts()).slice(0,3),['登用蔡琰','+37','较高']);
+  assert.deepEqual((await recruit.allInnerTexts()).slice(0,3),['登用王凌','+64','较高']);
   assert.equal(await page.locator('tr.selected [data-outlook="supervision"]').innerText(),'+9%');
-  await shot('traits-recruit','同样登用蔡琰，比较各人的推进、把握和太守加成');
+  await shot('traits-recruit','同样登用王凌，比较各人的推进、把握和太守加成');
   await page.setViewportSize({width:844,height:390});
-  await shot('traits-recruit-landscape','手机横屏比较登用蔡琰的人选');
+  await shot('traits-recruit-landscape','手机横屏比较登用王凌的人选');
   const workName=recruit.first().getByRole('button');
   const start=await save();
   await workName.click();
-  assert.match(await known.innerText(),/37点/);
+  assert.match(await known.innerText(),/64点/);
   assert.match(await known.innerText(),/把握 \+9 个百分点/);
   await known.getByRole('button',{name:'返回',exact:true}).click();
-  assert.equal(await workName.innerText(),'登用蔡琰');
+  assert.equal(await workName.innerText(),'登用王凌');
   assert.deepEqual(await save(),start);
   await page.setViewportSize({width:1440,height:900});
   const d=newCampaign(42,'guandu-200');
@@ -775,9 +801,24 @@ const groups={
   assert.match(await envoyPlan.innerText(),/吕虔/);assert.match(await envoyPlan.innerText(),/已省接洽费/);
   await envoyPlan.getByRole('button',{name:'返回',exact:true}).click();
   await shot('opportunity-envoys','比较商人引荐下的洽谈用时、接洽费和履约收获');
+  await groups.talentPay();
+ },
+ async talentPay(){
+  // Isolated recruitment example from the Wan introduction test. Other
+  // cities do not plan campaigns in this deliberately local demonstration.
+  const {refreshTalentDemand}=await import('../talent-core.mjs');
+  const {finishDomesticDay}=await import('../domestic.mjs');
+  const advance=s=>{
+   s.campaign.phase='executing';beginDomesticTurn(s);
+   for(let day=0;day<10;day++){finishDomesticDay(s);s.campaign.day++;}
+   s.turn++;s.campaign.phase='planning';
+   validateCampaign(JSON.parse(serializeCampaign(s)));
+  };
   const t=newCampaign(333,'guandu-200'),recruiter=cityPersonnel(t,'wan').find(o=>o.unit.name==='张绣').unit;
+  cityPersonnel(t,'xuchang').find(o=>o.unit.name==='曹操').unit.troops+=1000;
+  refreshTalentDemand(t,true);
   assert.equal(assignDomestic(t,'wan','talent',recruiter.id),null);advance(t);advance(t);
-  await load(t,'官渡，张绣在宛访得胡车儿');
+  await load(t,'官渡本地接洽演示，许昌增兵一千，张绣在宛访得胡车儿');
   await city('wan');await click('city-domestic');
   await page.locator('[data-action="domestic-direction-open"][data-direction="talent"]').click();
   const original=await save();
@@ -794,18 +835,18 @@ const groups={
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   const estimate=page.locator('.task-personnel .appointment-note');
   assert.match(await estimate.innerText(),/现任\s*张绣/);
-  assert.deepEqual(await estimate.locator('.contact-estimate>span').allInnerTexts(),['预计登用胡车儿','推进 +29','把握 一般']);
+  assert.deepEqual(await estimate.locator('.contact-estimate>span').allInnerTexts(),['预计登用胡车儿','推进 +29','把握 一般','拟授 二阶','月俸 30 金']);
   const alternate=page.locator('.task-personnel tbody tr').filter({hasText:'满宠'}).locator('.appointment-outlook');
   assert.deepEqual((await alternate.allInnerTexts()).slice(0,3),['登用胡车儿','+21','较高']);
   await shot('talent-rapport','比较人才负责人接洽同一人时的预估进展');
   let signed;
-  for(let i=0;i<12&&!signed;i++){
+  for(let i=0;i<24&&!signed;i++){
    advance(t);
    signed=pendingActivityReports(t).find(n=>n.phase==='signed'&&n.category==='talent'&&n.officerId==='person-204');
   }
   assert.ok(signed);
   acknowledgeActivityReports(t,pendingActivityReports(t).filter(n=>n.id!==signed.id).map(n=>n.id));
-  await load(t,'官渡，宛城持续任用张绣，胡车儿在第'+signed.day+'天签约',false,true);
+  await load(t,'官渡本地接洽演示，许昌增兵一千，胡车儿在第'+signed.day+'天签约',false,true);
   const card=page.locator('.reward-officer');
   assert.match(await card.innerText(),/张绣举荐并经办/);
   assert.doesNotMatch(await card.innerText(),/·/);
@@ -817,7 +858,7 @@ const groups={
   const columns=await contacts.locator('thead th').allInnerTexts();
   const cells=await contacts.locator('tbody tr').filter({hasText:'胡车儿'}).locator('td').allInnerTexts();
   assert.deepEqual(['姓名','状态','举荐','经办','次数','支出（金）'].map(k=>cells[columns.indexOf(k)]),
-   ['胡车儿','已签约','张绣','张绣','5','900']);
+   ['胡车儿','已签约','张绣','张绣',String(signed.result.attempts),String(signed.result.cost)]);
   await shot('talent-history','在人才名册回看签约记录','.talent-panel');
  },
  async appointments(){

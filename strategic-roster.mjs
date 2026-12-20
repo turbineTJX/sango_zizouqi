@@ -1,4 +1,5 @@
 import {opportunityName,opportunityBenefit,opportunityUse} from './city-opportunities.mjs';
+import {proposedPay} from './talent-view.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
 import {supervisionProfile,supervisionLabel,supervisionBonus} from './governor-supervision.mjs';
 import {listDetail} from './ui-detail-table.mjs';
@@ -159,7 +160,7 @@ function cooperationDetail(partner,helper,profile,direction){
  return listDetail('同岗协作预估',['项目','预估'],rows,'项',chance);
 }
 // Keep the comparison cell to the task name. Detail rows use the same read-only estimate.
-function outlookDetail(u,plan){
+function outlookDetail(s,u,plan){
  const rows=[['事务',plan.label]];
  if(plan.supervision)rows.push(['太守',OFFICER_BY_ID[plan.supervision.officerId].name],['太守加成',supervisionLabel(plan.supervision,plan.work)]);
  if(plan.approval)rows.push(['审批','待裁']);
@@ -167,6 +168,8 @@ function outlookDetail(u,plan){
  if(plan.amount)rows.push([plan.work.recruitMode?'兵力':plan.key==='buy'?'拟购':'拟售',plan.amount+(plan.work.recruitMode?'人':'粮')]);
  if(plan.chance!=null)rows.push(['办成把握',domesticConfidence(plan.chance)]);
  if(plan.progress!=null)rows.push(['成功推进',plan.progress+'点']);
+ const offer=proposedPay(s,plan.work);
+ if(offer)rows.push(['拟授官阶',offer[0]],['签约后月俸',offer[1]]);
  if(plan.days!=null)rows.push(['基准工期',plan.days+'天']);
  if(plan.savedDays)rows.push(['已缩短',plan.savedDays+'天']);
  if(plan.cost!=null)rows.push(['支出',plan.cost+'金']);
@@ -183,8 +186,9 @@ function outlookDetail(u,plan){
  if(plan.benefit)rows.push(['可能收获',plan.benefit]);
  return rows.length===1?esc(plan.label):listDetail(u.name+'的拟办事务',['项目','预估'],rows,'项',plan.label);
 }
-export function contactEstimate(plan){
- return `<span class="contact-estimate"><span>预计${esc(plan.label)}</span><span>推进 <b>+${esc(plan.progress)}</b></span><span>把握 <b>${domesticConfidence(plan.chance)}</b></span></span>`;
+export function contactEstimate(plan,s){
+ const offer=s&&proposedPay(s,plan.work);
+ return `<span class="contact-estimate"><span>预计${esc(plan.label)}</span><span>推进 <b>+${esc(plan.progress)}</b></span><span>把握 <b>${domesticConfidence(plan.chance)}</b></span>${offer?`<span>拟授 ${offer[0]}</span><span>月俸 ${offer[1]}</span>`:''}</span>`;
 }
 export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const military=['draft','expedition','defense'].includes(pick.task),main=military&&pick.single,appointment=['domestic','governor'].includes(pick.task),transfer=pick.task==='transfer';
@@ -240,7 +244,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
   }
   const profile=partner&&u.id!==partner.id&&!u.mission&&cooperationProfile(s,partner,u,{stat:DIRECTION_STATS[pick.direction]});
   const fields={
-   work:outlookDetail(u,plan),cooperation:profile?cooperationDetail(partner,u,profile,pick.direction):null,
+   work:outlookDetail(s,u,plan),cooperation:profile?cooperationDetail(partner,u,profile,pick.direction):null,
    supervision:bonusText(supervisionBonus(plan.supervision,plan.work)),skills:skills?.join('、')||'—',
    days:plan.days,cost:plan.cost
   };
@@ -271,7 +275,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  }
  const current=incumbent?.direction==='talent'&&source.find(r=>r.unit.id===incumbent.officerId)?.unit;
  const plan=current&&domesticOutlook(s,city,current,'talent');
- const estimate=plan?.key==='hire'?'<span>现任 <b>'+esc(current.name)+'</b></span>'+contactEstimate(plan):'';
+ const estimate=['hire','persuade'].includes(plan?.key)?'<span>现任 <b>'+esc(current.name)+'</b></span>'+contactEstimate(plan,s):'';
  const compare=partner&&chosen.length!==1&&(!estimate||partner.id!==current.id)?'<span>协作参考 <b>'+esc(partner.name)+'</b></span>':'';
  const heads='<th>任用</th>'+sortHeader(scope,'name','武将',sort,direction)+keys.map(k=>sortHeader(scope,k,labels[k],sort,direction)).join('')+columnsForPost.map(([,name])=>'<th>'+esc(name)+'</th>').join('')+(main?'<th>兵种适性</th><th>带兵上限</th>':'')+(showTroops?sortHeader(scope,'troops','兵力',sort,direction):'')+(located?'<th>所在</th>':'')+posts.map(([,title])=>'<th>'+title+'</th>').join('')+(!appointment?'<th>特性</th>':'')+traits.map(t=>`<th>${abilityButton('trait',t.id,t.name)}</th>`).join('');
  const cells=rows.map(r=>{

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 
 // Six-city development checkpoint, seed 643, before the review on day 571.
 // The first branch is unaltered. The following two isolate scheduling and
@@ -15,7 +14,7 @@ export async function exercise({source}){
  if(!api.nationalScenario(input.spec.id))api.registerCampaignAuditScenario(input);
  const {planStrategicAI}=await load('strategic-ai');
  const {validateCampaign,serializeCampaign,advanceCampaignDay}=await load('strategic-campaign');
- const bytes=gunzipSync(await readFile(join(source,'tests/fixtures/compact-six-cities-643-day571.json.gz')));
+ const bytes=await payrollFixture(source,'compact-six-cities-643-day571');
  const fresh=()=>validateCampaign(JSON.parse(bytes)),resume=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
  const plan=s=>s.campaign.ai.plans.find(p=>p.faction==='cao'&&p.createdDay===571&&p.target==='town-10');
  const column=(p,id)=>p?.columns?.find(c=>c.cityId===id);

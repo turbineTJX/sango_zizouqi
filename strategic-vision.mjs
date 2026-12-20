@@ -263,7 +263,17 @@ export function intelligenceWorld(s,faction=playerFaction(s)){
  const projectedActivity=activity?{...activity,meritTotals:{[faction]:activity.meritTotals[faction]||{}},records:Object.fromEntries(Object.entries(activity.records).filter(([id])=>ownIds.has(id))),
   get nodes(){return projectedNodes??=activityByFaction(activityNodes,faction,throughSequence);},
   set nodes(value){projectedNodes=value;}}:activity;
- const campaign={...s.campaign,bandits:s.campaign.bandits?{version:s.campaign.bandits.version,camps:knownBanditCamps(s,faction),observations:{[faction]:s.campaign.bandits.observations[faction]||{}}}:undefined,playerFaction:faction,idle,scouting:{...s.campaign.scouting,tasks:scoutAssignments(s).filter(t=>t.faction===faction)},battles:observedBattles(s,faction,sources),archive:(s.campaign.archive||[]).filter(r=>record?.battles.includes(r.id)),
+ // Current sight may reveal an appointment. Debts, loyalty losses and a
+ // hidden officer's recent change of service must stay private.
+ const visibleTerms={};
+ const remember=(id,employer)=>{
+  const r=s.campaign.stipends?.[id];
+  if(!ownIds.has(id)&&r&&r.faction===employer)visibleTerms[id]={grade:r.grade,since:r.since};
+ };
+ for(const o of idle)remember(o.unit.id,o.faction);
+ for(const c of s.cities)if(visibleCities.has(c.id))for(const u of c.units)if(!u.mission)remember(u.id,c.owner);
+ for(const a of armies)for(const u of a.units)remember(u.id,a.faction);
+ const campaign={...s.campaign,visibleTerms,stipends:Object.fromEntries(Object.entries(s.campaign.stipends||{}).filter(([id,r])=>r.faction===faction&&ownIds.has(id))),bandits:s.campaign.bandits?{version:s.campaign.bandits.version,camps:knownBanditCamps(s,faction),observations:{[faction]:s.campaign.bandits.observations[faction]||{}}}:undefined,playerFaction:faction,idle,scouting:{...s.campaign.scouting,tasks:scoutAssignments(s).filter(t=>t.faction===faction)},battles:observedBattles(s,faction,sources),archive:(s.campaign.archive||[]).filter(r=>record?.battles.includes(r.id)),
   personnelEvents:s.campaign.personnelEvents.filter(e=>ownIds.has(e.officerId)),ai:s.campaign.ai?{...s.campaign.ai,factions:{},plans:[],supports:[],decisions:[]}:undefined,
   ...(s.campaign.talent?{talent:{...s.campaign.talent,knowledge:{[faction]:s.campaign.talent.knowledge[faction]||{}},reports:s.campaign.talent.reports.filter(r=>r.faction===faction)}}:{}),
   domestic:{...s.campaign.domestic,...(s.campaign.domestic.leads?{leads:s.campaign.domestic.leads.filter(o=>o.faction===faction)}:{}),loyalty:Object.fromEntries(Object.entries(s.campaign.domestic.loyalty).filter(([id])=>knownLoyaltyIds.has(id))),priorities:{[faction]:s.campaign.domestic.priorities[faction]},orders:s.campaign.domestic.orders.filter(q=>q.faction===faction),assignments:s.campaign.domestic.assignments.filter(a=>ownIds.has(a.officerId)),people:s.campaign.domestic.people.filter(p=>p.fate&&(p.fate.originalFaction===faction||p.fate.captor===faction))},

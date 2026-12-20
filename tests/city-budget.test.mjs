@@ -62,8 +62,8 @@ test('every original scenario and playable faction starts without false reserve 
 test('a reserve target stays visible without issuing a report or changing stocks',()=>{
  const {s,c}=setup();c.gold=352;c.budget.grainReserve=c.grain;syncResourceTotals(s);
  const before=serializeCampaign(s),b=cityBudget(s,c),html=cityBudgetMarkup(s,c);
- assert.equal(b.shortages.gold,148);assert.equal(b.fundingShortages.gold,0);assert.equal(b.fundingShortages.grain,0);
- assert.match(html,/预留金尚差 148/);assert.match(html,/钱粮充足/);assert.doesNotMatch(html,/金不足约|粮不足约/);
+ assert.equal(b.shortages.gold,148+b.payroll.reserved);assert.equal(b.fundingShortages.gold,0);assert.equal(b.fundingShortages.grain,0);
+ assert.ok(html.includes('预留金尚差 '+(148+b.payroll.reserved)));assert.match(html,/钱粮充足/);assert.doesNotMatch(html,/金不足约|粮不足约/);
  assert.equal(serializeCampaign(s),before);updateCityBudgetAlerts(s);
  assert.equal(c.budget.warning,'');assert.equal(c.gold,352);
  assert.equal(pendingActivityReports(s).filter(n=>n.phase==='budget-warning').length,0);
@@ -122,7 +122,7 @@ test('a positive end-of-turn forecast still warns of food exhaustion before harv
 });
 test('forecasts exclude cargo in transit and already paid domestic costs',()=>{
  const {s,c}=setup();s.campaign.idle[0].cargo={gold:5000,grain:5000,manpower:0};s.campaign.idle[0].destination=c.id;
- const b=cityBudget(s,c);assert.equal(b.stocks.gold,c.gold);assert.equal(b.stocks.grain,c.grain);assert.equal(b.costs.gold,cityMaintenance(s,c).gold);
+ const b=cityBudget(s,c);assert.equal(b.stocks.gold,c.gold);assert.equal(b.stocks.grain,c.grain);assert.equal(b.costs.gold,cityMaintenance(s,c).gold-b.payroll.reserved);
 });
 test('real local shortages report once, persist across saves, and warn again after recovery',()=>{
  const {s,c}=setup();c.gold=0;c.grain=0;syncResourceTotals(s);updateCityBudgetAlerts(s);
@@ -134,7 +134,7 @@ test('real local shortages report once, persist across saves, and warn again aft
 test('deferred debts use their bound city and subtract only the unpaid, unfunded remainder',()=>{
  const {s,c,other}=setup();s.campaign.day=10;c.gold=1200;
  s.campaign.diplomacy.contracts.push({status:'signed',sites:{cao:c.id},clauses:[{id:1,kind:'gold',deferred:true,from:'cao',status:'waiting',dueDay:12,amount:1000,delivered:100}],escrow:[{clauseId:1,amount:200}]});
- const b=cityBudget(s,c);assert.equal(b.debt,700);assert.equal(b.costs.gold,700+cityMaintenance(s,c).gold);assert.equal(b.beforeHarvest.gold,700);assert.equal(cityBudget(s,other).debt,0);
+ const b=cityBudget(s,c);assert.equal(b.debt,700);assert.equal(b.costs.gold,700+cityMaintenance(s,c).gold-b.payroll.reserved);assert.equal(b.beforeHarvest.gold,700-b.payroll.reserved);assert.equal(cityBudget(s,other).debt,0);
 });
 test('queued local shipments and diplomatic promises reserve distinct stocks without a debit',()=>{
  const {s,c}=setup(),gold=c.gold,grain=c.grain;

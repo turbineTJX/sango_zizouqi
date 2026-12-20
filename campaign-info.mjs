@@ -1,6 +1,7 @@
 import {remainingDaysText} from './number-rules.mjs';
 import {administrationKnown,cityInformation} from './information-display.mjs';
 import {cityFinanceMarkup,factionFinanceMarkup} from './finance-view.mjs';
+import {officerPayrollMarkup} from './payroll-view.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {treasureUnitMarkup} from './treasure-view.mjs';
 import {equipmentNames} from './troop-equipment.mjs';
@@ -122,6 +123,10 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  }
  if(type==='city'&&entry.owner===playerFaction(s))sections.push(section('finance','收支预算',finance?cityFinanceMarkup(s,entry):''));
  if(type==='faction'&&id===playerFaction(s))sections.push(section('finance','收支预算',finance?factionFinanceMarkup(s,id):''));
+ if(type==='officer'&&entry.faction===playerFaction(s)&&!entry.personFate){
+  const salary=officerPayrollMarkup(s,id);
+  if(salary)sections.push(section('payroll','官阶与月俸',salary));
+ }
  if(type==='unit'||type==='officer')sections.push(section('treasure','宝物',treasureUnitMarkup(entry.unit,{manage:isPlanning(s)&&entry.faction===playerFaction(s)})));
  if((type==='unit'||type==='officer')&&OFFICER_BY_ID[id]?.s11Dates){
   const o=OFFICER_BY_ID[id];
@@ -154,7 +159,7 @@ const dossierPages={
  city:[['基本',['status','overview','resources']],['都市圈',['metropolis']],['收支预算',['finance']],['驻军',['units','armies']],['武将与内政',['officers','work']],['当前动态',['activity']]],
  army:[['基本',['status','overview','supply']],['所属部队',['units','followers']],['指挥与军略',['command','strategy','bonds']]],
  unit:[['基本',['visual','status','overview','troops','custody','treasure']],['能力',['combat']],['战法',['tactics']],['军略',['stratagems']],['特性',['traits']],['羁绊',['bonds']],['所属武将',['attributes','aptitudes','work','historicalProfile']]],
- officer:[['基本',['status','overview','work','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes','historicalProfile']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']]],
+ officer:[['基本',['status','overview','work','payroll','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes','historicalProfile']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']]],
  faction:[['基本',['status','overview']],['收支预算',['finance']],['城池与军团',['battles','cities','armies']],['部队与武将',['units','officers']]]
 };
 function dossierMarkup(s,type,view,ix,detail){

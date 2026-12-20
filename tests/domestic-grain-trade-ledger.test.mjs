@@ -64,7 +64,7 @@ test('seed 645 records both purchased grain deliveries, preserves the partial re
  const events=outcomes(s,city,'buy');
  assert.deepEqual(events.map(n=>[n.result.actual,n.result.spent]),[[1200,330],[1070,298]]);
  assert.equal(city.grain,grain-rations+2270);
- assert.equal(city.gold,gold+32+200-city.payroll.lastPaid);
+ assert.equal(city.gold,gold+32+260-city.payroll.lastPaid);
  assert.equal(city.domestic.production.grain,0);
  const row=checkLedger(s,city,'grain','粮',0,2270);
  assert.equal(row.work.gold,0);
@@ -87,9 +87,9 @@ test('two sales credit their actual net cash alongside market work while grain s
  assert.deepEqual(sales.map(n=>[n.result.actual,n.result.spent]),[[1200,30],[1200,30]]);
  assert.equal(outcomes(s,city,'fair')[0].result.actual,225);
  assert.equal(city.domestic.production.gold,225);
- assert.equal(city.gold,gold+225+186*2+275-city.payroll.lastPaid);
+ assert.equal(city.gold,gold+225+186*2+612-city.payroll.lastPaid);
  assert.equal(city.grain,grain-rations-2400+2339);
- const row=checkLedger(s,city,'gold','金',275,225+186*2);
+ const row=checkLedger(s,city,'gold','金',612,225+186*2);
  assert.equal(row.work.grain,0);
  for(const {result} of sales){
   assert.equal(result.saleGross,216);
@@ -129,7 +129,7 @@ test('a partial and a failed purchase on the same day credit only delivered food
   ['failure',540,330,165,165],['failure',0,330,300,30]
  ]);
  assert.deepEqual(events[0].result.resourceCredit,{gold:0,grain:540,manpower:0});
- assert.equal(city.gold,gold+165+300+200-city.payroll.lastPaid);
+ assert.equal(city.gold,gold+165+300+260-city.payroll.lastPaid);
  assert.equal(city.grain,grain-rations+540+1730);
  assert.equal(checkLedger(s,city,'grain','粮',1730,540).work.gold,0);
 });
@@ -142,8 +142,8 @@ test('when only 310 grain is left for two promised sales, only the first 25 net 
  city.budget.grainReserve=grain-rations-protection-310;
  advanceTo(s,11);
  assert.deepEqual(outcomes(s,city,'sell').map(n=>[n.result.actual,n.result.saleGross,n.result.spent]),[[310,55,30],[0,0,0]]);
- const row=checkLedger(s,city,'gold','金',275,225+25);
- assert.equal(city.gold,gold+225+25+275-city.payroll.lastPaid);
+ const row=checkLedger(s,city,'gold','金',612,225+25);
+ assert.equal(city.gold,gold+225+25+612-city.payroll.lastPaid);
  assert.equal(city.grain,grain-rations-310+row.credited.grain);
  assert.equal(city.grain-row.credited.grain,city.budget.grainReserve+protection);
 });

@@ -31,7 +31,7 @@ export function supportedSoldiers(s,c){
 export function cityMaintenance(s,c){
  const p=ECONOMY_RULES.maintenance,men=supportedSoldiers(s,c),payroll=cityPayroll(s,c);
  const troopsGold=Math.ceil((men.troops+men.wounded*p.woundedGoldFactor)*p.goldPerThousandTroops/1000);
- return {gold:troopsGold+payroll.gold+payroll.arrears,troopsGold,salary:payroll.gold,arrears:payroll.arrears,officers:payroll.officers};
+ return {gold:troopsGold+payroll.due+payroll.reserved+payroll.arrears,troopsGold,salary:payroll.gold,due:payroll.due,reserved:payroll.reserved,arrears:payroll.arrears,officers:payroll.officers};
 }
 
 export function readCityGoldCommitment(s,c,work){
@@ -45,9 +45,9 @@ export function readCityGoldCommitment(s,c,work){
  const training=orders.filter(q=>q.kind==='expedition').reduce((n,q)=>n+(q.troops?c.units.reduce((m,u)=>m+trainingCost(u,Math.max(0,(q.troops[u.id]||u.troops)-u.troops),c),0):0),0);
  const cargo=orders.filter(q=>q.kind==='transfer').reduce((n,q)=>n+(q.cargo?.gold||0),0);
  const goldBuffer=Math.max(c.budget.goldReserve,fees||debt?(diplomacy?.policies[c.owner]?.goldReserve||0):0);
- const goldReserved=goldBuffer+diplomaticAssetReserve(s,c.owner,'gold',c.id);
- const upkeep=cityMaintenance(s,c),maintenance=upkeep.gold;
- return {work,fees,training,cargo,debt,orders,contactFees,farePerDay,debtBefore,maintenance,payroll:{gold:upkeep.salary,arrears:upkeep.arrears,count:upkeep.officers.length},goldBuffer,goldReserved,total:Math.ceil(work+fees+training+cargo+debt+maintenance)+goldReserved};
+ const upkeep=cityMaintenance(s,c),maintenance=upkeep.gold-upkeep.reserved;
+ const goldReserved=goldBuffer+upkeep.reserved+diplomaticAssetReserve(s,c.owner,'gold',c.id);
+ return {work,fees,training,cargo,debt,orders,contactFees,farePerDay,debtBefore,maintenance,payroll:{gold:upkeep.salary,due:upkeep.due,reserved:upkeep.reserved,arrears:upkeep.arrears,count:upkeep.officers.length},goldBuffer,goldReserved,total:Math.ceil(work+fees+training+cargo+debt+maintenance)+goldReserved};
 }
 // Obligations already incurred are available to the planner before it evaluates new work.
 

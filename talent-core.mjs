@@ -2,17 +2,15 @@ import {HISTORICAL_SERVICE} from './data/design/historical-service.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
 import {cityRoads,adjacentCityPath} from './road-network.mjs';
-import {playerFaction} from './player-faction.mjs';
 import {cityUnitRows} from './city-units.mjs';
 import {servingPeople} from './serving-people.mjs';
 export {servingPeople,withServingPeopleQueries} from './serving-people.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {FACTIONS} from './national-scenarios.mjs';
 import {battleWounded} from './combat-rules.mjs';
 import {relationshipScore} from './relationships.mjs';
 import {compatibilityInfo} from './domestic-cooperation.mjs';
 import {diplomaticFeeReserve,diplomaticAssetReserve} from './diplomacy-relations.mjs';
-import {cityPayroll} from './officer-salaries.mjs';
+import {cityPayroll,initialGrade,officerGrade} from './officer-salaries.mjs';
 import {cityVisible,intelligenceWorld,observedArmies,visionSources} from './strategic-vision.mjs';
 import {TALENT_LOYALTY_RULES as LOYALTY} from './data/design/talent-loyalty.mjs';
 import {cachedRead,readQueryCache} from './read-query-scope.mjs';
@@ -25,17 +23,11 @@ export const talentQuality=u=>Math.max(...['leadership','force','intellect','pol
 export const righteousness=id=>{const raw=OFFICER_BY_ID[id]?.righteousness;return raw>=1&&raw<=5?(raw-1)*25:50;};
 export const relation=(s,a,b)=>!a||!b?50:a===b?100:relationshipScore(a,b,s.relationshipScores,s.relationshipTypes);
 export function affinityFit(a,b){const {distance}=compatibilityInfo(OFFICER_BY_ID[a],OFFICER_BY_ID[b]);return distance===null?50:100-distance*100/75;}
-const lordIds=new Map();
-export function factionLord(s,faction){
- if(FACTIONS[faction]?.leaderId)return FACTIONS[faction].leaderId;
- if(lordIds.has(faction))return lordIds.get(faction);
- const source=FACTIONS[faction]?.leaderSourceId;
- const id=Object.values(OFFICER_BY_ID).find(u=>u.sourceKind==='common'&&u.sourceId===source)?.id||({cao:'cao',yuan:'shao'}[faction])||null;lordIds.set(faction,id);return id;
-}
-export const isLord=(s,id,faction)=>factionLord(s,faction)===id;
+import {factionLord,isLord} from './faction-lord.mjs';
+export {factionLord,isLord} from './faction-lord.mjs';
 export {factionGold} from './city-resources.mjs';
 export {addCityGold} from './city-resources.mjs';
-export const cityReserve=(s,c)=>{const p=cityPayroll(s,c);return c.budget.goldReserve+p.gold+p.arrears+diplomaticFeeReserve(s,c.owner,c.id)+diplomaticAssetReserve(s,c.owner,'gold',c.id)+(s.campaign.domestic?.orders||[]).filter(q=>q.kind==='transfer'&&q.cityId===c.id).reduce((n,q)=>n+(q.cargo?.gold||0),0);};
+export const cityReserve=(s,c)=>{const p=cityPayroll(s,c);return c.budget.goldReserve+p.due+p.reserved+p.arrears+diplomaticFeeReserve(s,c.owner,c.id)+diplomaticAssetReserve(s,c.owner,'gold',c.id)+(s.campaign.domestic?.orders||[]).filter(q=>q.kind==='transfer'&&q.cityId===c.id).reduce((n,q)=>n+(q.cargo?.gold||0),0);};
 export const factionReserve=(s,f)=>s.cities.filter(c=>c.owner===f).reduce((n,c)=>n+cityReserve(s,c),0);
 export const cityBesieged=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===id);
 export const nearby=(s,a,b)=>cachedRead(s,'nearby',JSON.stringify([a,b]),()=>a===b||cityRoads(s).some(([x,y])=>x===a&&y===b||x===b&&y===a));
@@ -64,7 +56,7 @@ export function refreshTalentDemand(s,force=false){
 }
 export function persuasionTargets(s,faction){
  const sources=visionSources(s,faction);
- return s.campaign.idle.filter(o=>o.faction!==faction&&o.faction!=='neutral'&&cityVisible(s,o.location,faction,sources)&&!o.destination&&!o.retreating&&!o.unit.mission&&!o.unit.scouting);
+ return s.campaign.idle.filter(o=>o.faction!==faction&&o.faction!=='neutral'&&cityVisible(s,o.location,faction,sources)&&!o.destination&&!o.retreating&&!o.unit.mission&&!o.unit.scouting&&!o.unit.troops&&!o.unit.wounded);
 }
 // Subversion may also visit prepared city officers. It never targets a field
 // army, a traveller, a captive, or a person known only from an old report.
@@ -168,7 +160,71 @@ export function loyaltyResignationChance(s,id,faction){
  const loyalty=s.campaign.domestic.loyalty[id]??85,threshold=loyaltyWarningThreshold(s,id,faction);
  return loyalty>=threshold?0:Math.max(LOYALTY.minimumDailyResignationChance,LOYALTY.maximumDailyResignationChance*((threshold-loyalty)/threshold)**LOYALTY.severityExponent);
 }
-export const TALENT_REASONS=Object.freeze({ready:'愿意洽谈',unknown:'尚无有效位置情报',range:'不在可通行接洽范围',waiting:'暂不求仕',hardWait:'战后／辞官整理期',rejoin:'暂不接受原势力邀请',cooldown:'接洽冷却',unwilling:'暂不愿接受招揽',loyal:'忠诚稳定，不接受劝说',difference:'改仕意愿不足',invalid:'人物身份或归属已改变',lord:'在位君主不可劝说',full:'等待签约',limit:'并行接洽名额已占用'});
+export const TALENT_REASONS=Object.freeze({ready:'愿意洽谈',unknown:'尚无有效位置情报',range:'不在可通行接洽范围',waiting:'暂不求仕',hardWait:'战后／辞官整理期',rejoin:'暂不接受原势力邀请',cooldown:'接洽冷却',unwilling:'暂不愿接受招揽',loyal:'忠诚稳定，不接受劝说',difference:'改仕意愿不足',invalid:'人物身份或归属已改变',lord:'在位君主不可劝说',full:'等待签约',limit:'并行接洽名额已占用',protected:'新近入仕，暂不改仕',rank:'官阶未达要求',budget:'本城暂无余力承担俸禄',exhausted:'劝说未成，九十天后再议'});
+// A higher offer cannot buy willingness. Friends of the prospective lord and
+// people already considering resignation will accept a lateral appointment.
+export function expectedGrade(s,id,faction,mode='hire'){
+ const base=initialGrade(OFFICER_BY_ID[id]);
+ if(mode!=='persuade')return base;
+ const lateral=relation(s,id,factionLord(s,faction))>=70||(s.campaign.domestic.loyalty[id]??85)<50;
+ const current=s.campaign.visibleTerms?.[id]?.grade??officerGrade(s,id);
+ return Math.min(5,Math.max(base,current+(lateral?0:1)));
+}
+export function transferLoyaltyLimit(s,id,oldFaction){
+ return righteousness(id)>=75||relation(s,id,factionLord(s,oldFaction))>=80?50:70;
+}
+export const persuasionStep=id=>Math.ceil(projectNeed(id,'persuade')/2);
+function protectedHire(s,id,faction){
+ const row=s.campaign.stipends?.[id];
+ const since=s.campaign.visibleTerms?.[id]?.since??(row?.faction===faction?row.since:0);
+ return since>0&&s.campaign.day-since<90;
+}
+function closeFriends(s,id,units){
+ return units.filter(u=>u.id!==id&&relation(s,id,u.id)>=70);
+}
+// Introductions need a real friend at the sending post. The visitor may carry
+// their own introduction while physically away on this particular mission.
+function introduction(s,id,cityId,friends,context,project){
+ for(const u of friends){
+  const o=context.serving.get(u.id);
+  if(!o||(u.mission?.homeCity??o.location)!==cityId||o.destination||o.retreating||u.scouting||o.army)continue;
+  if(u.mission&&(project?.executorId!==u.id||u.mission.actionId!==project.visitId||u.mission.cancelled))continue;
+  return u.id;
+ }
+ return null;
+}
+// Only the paid audience and actual signature may compare hidden loyalties,
+// rosters and opportunities. Planning tests the inviting side alone.
+function transferPath(s,id,faction,cityId,context,owned,w,p){
+ const loyalty=s.campaign.domestic.loyalty[id]??85;
+ if(loyalty>=transferLoyaltyLimit(s,id,owned.faction))return {reason:'loyal'};
+ if(protectedHire(s,id,owned.faction))return {reason:'protected'};
+ const next=closeFriends(s,id,context.factions[faction].units).filter(u=>!protectedHire(s,u.id,faction));
+ const patron=w.R>=70&&w.W>=60;
+ const sponsor=w.W>=50&&introduction(s,id,cityId,next,context,p);
+ const vacancy=loyalty<60&&w.N<w.D&&w.W>=80;
+ if(context.observer){
+  if(patron||sponsor||vacancy)return {ok:true,...(sponsor?{introducerId:sponsor}:{})};
+  return {reason:'unwilling'};
+ }
+ const former=closeFriends(s,id,context.factions[owned.faction].units);
+ const oldW=willingness(s,id,owned.faction,context).W;
+ const better=w.W-oldW>=15+.2*righteousness(id);
+ if(patron&&better)return {ok:true,transferPath:'patron'};
+ if(sponsor&&Math.min(2,next.length)>Math.min(2,former.length)&&w.W>=oldW)
+  return {ok:true,transferPath:'friend',introducerId:sponsor};
+ if(vacancy&&!former.length&&better)return {ok:true,transferPath:'vacancy'};
+ return {reason:'difference'};
+}
+// An interrupted paid visit counts too. Projects are keyed by faction and
+// person so switching the sending city or officer cannot reset this lock.
+export function failPersuasion(s,p,reason){
+ p.settledVisit=true;
+ const exhausted=p.attempts>=3||p.attempts>=2&&!p.progress;
+ p.state=exhausted?'CLOSED':'PAUSED';
+ p.reason=exhausted?'exhausted':reason;
+ p.nextAttemptDay=s.campaign.day+(exhausted?90:30)+1;
+}
 // A decision is an invitation based on visible people and the inviting faction's
 // own roster and current sight. Old reports never disclose present loyalty.
 export function persuasionEligibility(s,id,faction,cityId,context=talentContext(s,faction)){
@@ -176,32 +232,39 @@ export function persuasionEligibility(s,id,faction,cityId,context=talentContext(
  const owned=context.serving.get(id),p=s.campaign.talent.projects[talentKey(id,faction)],w=willingness(s,id,faction,context),fail=reason=>({ok:false,reason,...w});
  if(s.cities.find(c=>c.id===cityId)?.owner!==faction)return fail('invalid');
  if(!owned||owned.faction===faction||!context.visibleTargets.has(id))return fail('unknown');
- if((s.campaign.domestic.loyalty[id]??85)>=70)return fail('loyal');
  if(isLord(s,id,owned.faction))return fail('lord');
  if(s.cities.some(c=>c.id===owned.location&&c.governor===id))return fail('invalid');
  if(p?.state!=='CLOSED'&&p?.targetFaction&&p.targetFaction!==owned.faction)return fail('invalid');
  if(!localContact(context.contactWorld,cityId,owned.location))return fail('range');
  if(s.campaign.day<(p?.nextAttemptDay||0))return fail('cooldown');
- if(w.W<60)return fail('unwilling');
- return {ok:true,reason:'ready',...w,tentative:true};
+ if(p?.state!=='CLOSED'&&p?.mode==='persuade'&&p.attempts>=3)return fail('limit');
+ const path=transferPath(s,id,faction,cityId,context,owned,w,p);
+ if(!path.ok)return fail(path.reason);
+ return {...path,reason:'ready',...w,tentative:true};
 }
 export function talentEligibility(s,id,faction,cityId,mode,context=talentContext(s),{ignoreCooldown=false}={}){
  const t=s.campaign.talent,record=t.records[id],w=willingness(s,id,faction,context),p=t.projects[talentKey(id,faction)],free=s.campaign.domestic.people.find(p=>p.id===id),owned=context.serving.get(id),now=s.campaign.day;
  const fail=reason=>({ok:false,reason,...w});
  if(!record||s.cities.find(c=>c.id===cityId)?.owner!==faction)return fail('invalid');
+ const lowOffer=()=>p&&p.state!=='CLOSED'&&p.mode===mode&&p.grade<expectedGrade(s,id,faction,mode);
  if(mode==='hire'){
   if(!free||free.status!=='FREE'||free.travel)return fail('invalid');
   const k=t.knowledge[faction]?.[id];if(!k?.locationConfirmed||k.lastKnownCityId!==free.cityId)return fail('unknown');
   if(!localContact(s,cityId,free.cityId))return fail('range');
   if(now<record.hardWaitUntilDay)return fail('hardWait');if(now<(record.rejoinBlocks[faction]||0))return fail('rejoin');
   if(!willingToTalk(record,w))return fail('waiting');
+  if(lowOffer())return fail('rank');
  }else {
-  if(!owned||owned.faction===faction||owned.faction==='neutral'||owned.army||owned.unit.mission||owned.destination||s.cities.some(c=>c.governor===id))return fail('invalid');
+  if(!owned||owned.faction===faction||owned.faction==='neutral'||owned.army||owned.cityUnit||owned.unit.mission||owned.unit.scouting||owned.unit.troops||owned.unit.wounded||owned.destination||owned.retreating||s.cities.some(c=>c.governor===id)||!s.cities.some(c=>c.id===owned.location&&c.owner===owned.faction))return fail('invalid');
   if(p?.state!=='CLOSED'&&p?.targetFaction&&p.targetFaction!==owned.faction)return fail('invalid');
   if(isLord(s,id,owned.faction))return fail('lord');
   if(!localContact(s,cityId,owned.location))return fail('range');
-  if((s.campaign.domestic.loyalty[id]??85)>=70)return fail('loyal');
-  if(w.W-willingness(s,id,owned.faction,context).W<15+.2*righteousness(id))return fail('difference');
+  if(p?.state!=='CLOSED'&&p?.targetCity&&owned.location!==p.targetCity)return fail('invalid');
+  if(!ignoreCooldown&&now<(p?.nextAttemptDay||0))return fail('cooldown');
+  const path=transferPath(s,id,faction,cityId,context,owned,w,p);
+  if(!path.ok)return fail(path.reason);
+  if(lowOffer())return fail('rank');
+  return {...path,reason:'ready',...w};
  }
  if(w.W<60)return fail('unwilling');
  if(!ignoreCooldown&&now<(p?.nextAttemptDay||0))return fail('cooldown');

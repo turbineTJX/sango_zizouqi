@@ -42,7 +42,7 @@ export function consumptionTrial(profile,{seed=9001,days=120,reserveBuffer=10000
   if(day%10)continue;
   const before={gold:c.gold,grain:c.grain,manpower:c.manpower};
   const settlement=settleCityEconomy(s,c,{income:empty()});
-  assert.equal(settlement.paidGold,settlement.upkeep.gold,'Measurement must fully fund upkeep');
+  assert.equal(settlement.paidGold,settlement.upkeep.gold-settlement.upkeep.reserved,'Measurement must fully fund upkeep');
   parts.militaryUpkeep.gold+=settlement.paidTroops;parts.officialSalaries.gold+=settlement.paidSalary;
   c.drafted=0;const preRecruit={gold:c.gold,grain:c.grain,manpower:c.manpower};
   if(profile.permanentLoss)assert.equal(recruitLocalUnits(s,c,c.units.slice(1).map(u=>u.id),{cap:frontTroops}),null);

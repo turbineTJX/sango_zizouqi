@@ -11,7 +11,7 @@ import {missionOfficer,residentOfficer} from './city-personnel.mjs';
 import {recallOfficerMission} from './personnel-journey.mjs';
 import {log} from './game-log.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {addCityGold} from './talent-core.mjs';
+import {addCityGold,failPersuasion,talentKey} from './talent-core.mjs';
 import {DIRECTIONS,BUILDINGS,ACTIONS} from './domestic-designs.mjs';
 import {domesticAssignmentError,expandDomesticStaffing} from './domestic-staffing.mjs';
 import {town,day,domesticOfficer,assignmentFor,pendingDomesticOrder} from './domestic-state.mjs';
@@ -52,6 +52,10 @@ export function cancelDomestic(s,officerId,reason='接到新的命令'){
  const d=s.campaign.domestic,a=d.assignments.find(a=>a.officerId===officerId);if(!a)return;
  const c=town(s,a.cityId),x=a.action;
  if(a.proposal){emit(s,a,'proposal-withdrawn',`${OFFICER_BY_ID[officerId].name}${reason}，提案已撤回，未扣钱粮。`,{proposalId:a.proposal.id,siteId:a.proposal.siteId});a.proposal=null;}
+ if(x?.key==='persuade'){
+  const project=s.campaign.talent.projects[talentKey(x.targetId,c.domestic.owner)];
+  if(project?.state!=='CLOSED'&&project?.visitId===x.id&&!project.settledVisit)failPersuasion(s,project,'cooldown');
+ }
  if(x){release(s,c,x);if(['build','repair'].includes(ACTIONS[x.key].kind)&&c.project?.actionId===x.id){c.domestic.suspended=structuredClone(x);c.project.actionId=null;}
   const unused=ACTIONS[x.key].kind==='recruit'&&x.recruitMode==='replenish'?x.cost-x.baseCost:x.key==='buy'?Math.max(0,x.cost-ACTIONS[x.key].cost+300):0;
   const refund=c.owner===c.domestic.owner?unused:0;

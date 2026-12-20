@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 
 // A fixed pair of real columns from the four-city checkpoint. This tests the
 // supply decision without prescribing which roster the selector must prefer.
@@ -22,7 +21,7 @@ export async function exercise({source}){
  const {plannedGrain}=await load('strategic-intent');
  const {occupationSupply}=await load('ai-policy/occupation-supply');
  const {fieldFromCity}=await load('tests/helpers/field-campaign');
- const bytes=gunzipSync(await readFile(join(source,'tests/fixtures/assault-four-cities-643-day1801.json.gz')));
+ const bytes=await payrollFixture(source,'assault-four-cities-643-day1801');
  const s=validateCampaign(JSON.parse(bytes));
  assert.equal(s.campaign.day,1801);assert.equal(s.campaign.scenarioId,input.spec.id);
  assert.equal(s.campaign.phase,'planning');assert.equal(s.campaign.allAI,true);

@@ -1,5 +1,5 @@
 import {cityCaptureResources} from '../city-resources.mjs';
-import {cityBaseIncome} from '../city-income.mjs';
+import {cityLocalIncome} from '../city-income.mjs';
 import {resourceValue} from '../economy.mjs';
 import {OFFICER_FATE_RULES} from '../data/design/officer-fate-rules.mjs';
 import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-rules.mjs';
@@ -22,7 +22,8 @@ export function occupationPayoff(view,target,{intelligence,day,units,foodUse,app
  // Ordinary base production needs no invented future appointment. Discount
  // unobserved damage and reserve a whole recovery window for the occupying
  // force before valuing any surplus. Governor/worker bonuses are excluded.
- const horizon=R.recovery.horizonDays,base=known?cityBaseIncome(view,target):{gold:0,grain:0,manpower:0};
+ // Capturing the enemy seat never grants a second seat allowance.
+ const horizon=R.recovery.horizonDays,base=known?cityLocalIncome(view,target):{gold:0,grain:0,manpower:0};
  const buildingConfidence=known?(visible?.5:.25):0;
  const production=Object.fromEntries(Object.entries(base).map(([k,n])=>[k,Math.floor(n*horizon/10*buildingConfidence)]));
  production.grain=Math.max(0,production.grain-Math.ceil(foodUse*horizon));

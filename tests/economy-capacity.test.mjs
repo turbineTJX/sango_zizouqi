@@ -5,14 +5,43 @@ import {newCampaign,cityIncome} from './helpers/auto-domestic-campaign.mjs';
 import {ACTIONS,actionCandidates,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,cityFoodReserve} from '../domestic.mjs';
 import {manageStrategicEconomy} from '../strategic-ai.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
+import {cityIncomeBreakdown,cityBaseIncome,cityLocalIncome,cityManagementBaseIncome,fiscalSeat} from '../city-income.mjs';
 import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 
 test('income uses the authoritative economy and applies equally to player and AI ownership',()=>{
  const s=newCampaign(417,'heroes-251'),c=s.cities.find(c=>c.id==='ye');c.governor=null;c.domestic.effects=[];
  const actual=cityIncome(s,c),p=ECONOMY_RULES.income;
- assert.deepEqual(actual,{gold:p.gold.base+c.commerce*p.gold.perCommerce,grain:p.grain.base+c.farm*p.grain.perFarm,manpower:p.manpower.base+c.barracks*p.manpower.perBarracks});
+ const tax=p.gold.richBase+c.commerce*p.gold.perCommerce;
+ assert.deepEqual(actual,{gold:tax,grain:p.grain.base+c.farm*p.grain.perFarm,manpower:p.manpower.base+c.barracks*p.manpower.perBarracks});
  c.owner='cao';assert.deepEqual(cityIncome(s,c),actual);
  const t=structuredClone(DESIGN_TABLES);t.economy.income.grain.base=-1;assert.ok(validateDesignTables(t).some(x=>x.includes('economy.income.grain')));
+ t.economy.income.gold.seatGrant=.5;assert.ok(validateDesignTables(t).some(x=>x.includes('economy.income.gold.seatGrant')));
+});
+
+test('one fixed grant per faction follows control of the original seat and never compounds',()=>{
+ const s=newCampaign(417,'guandu-200'),seat=s.cities.find(c=>c.id==='xuchang'),p=ECONOMY_RULES.income.gold;
+ const grant=(f)=>s.cities.filter(c=>c.owner===f).reduce((n,c)=>n+cityIncomeBreakdown(s,c).seatGold,0);
+ assert.equal(fiscalSeat(s,'cao'),seat.id);
+ const alt=s.cities.find(c=>c.owner==='cao'&&c.id!==seat.id&&c.citySize==='large');
+ seat.domestic.techs.push('taxation');
+ seat.domestic.effects.push({key:'gold',amount:.35,untilTurn:3});
+ const original=cityIncomeBreakdown(s,seat),managed=cityManagementBaseIncome(s,seat);
+ assert.equal(cityLocalIncome(s,seat).gold,original.base.gold-p.seatGrant);
+ assert.ok(original.governor.gold>0&&original.management.gold>0);
+ assert.equal(grant('cao'),p.seatGrant);
+ s.campaign.diplomacy.contacts.cao=alt.id;
+ const ordinary=cityIncomeBreakdown(s,seat);
+ assert.equal(original.recurring.gold-ordinary.recurring.gold,p.seatGrant);
+ assert.equal(original.base.gold-ordinary.base.gold,p.seatGrant);
+ assert.equal(original.total.gold-ordinary.total.gold,p.seatGrant);
+ assert.deepEqual(cityManagementBaseIncome(s,seat),managed);
+ assert.deepEqual(original.operations,ordinary.operations);
+ s.campaign.diplomacy.contacts.cao=seat.id;
+ seat.owner='yuan';
+ assert.notEqual(fiscalSeat(s,'cao'),seat.id);
+ assert.equal(grant('cao'),p.seatGrant);assert.equal(grant('yuan'),p.seatGrant);
+ seat.owner='neutral';assert.equal(cityBaseIncome(s,seat).gold,0);
+ seat.owner='cao';assert.equal(fiscalSeat(s,'cao'),seat.id);assert.equal(grant('cao'),p.seatGrant);
 });
 
 test('AI replenishment keeps food for existing soldiers and the next turn of new recruits',()=>{

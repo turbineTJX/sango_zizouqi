@@ -33,7 +33,7 @@ for(const faction of ['cao','yuan'])test(`${faction} persuasion decisions ignore
  const unseen=structuredClone(s);unseen.campaign.domestic.loyalty[target.unit.id]=1;
  assert.deepEqual(talentCandidates(unseen,unseen.cities.find(c=>c.id===home.id),'persuade'),talentCandidates(s,home,'persuade'));
  observe(f);assert.equal(persuasionEligibility(s,target.unit.id,faction,home.id).reason,'loyal','current sight reveals that subversion is needed first');
- s.campaign.domestic.loyalty[target.unit.id]=65;
+ s.campaign.domestic.loyalty[target.unit.id]=45;
  const before=serializeCampaign(s),candidates=talentCandidates(s,home,'persuade');
  assert.ok(candidates.some(p=>p.id===target.unit.id),'current sight reveals the actual low loyalty');
  assert.equal(serializeCampaign(s),before,'browsing candidates is read-only');
@@ -42,7 +42,7 @@ for(const faction of ['cao','yuan'])test(`${faction} persuasion decisions ignore
  assert.deepEqual(talentCandidates(changed,changed.cities.find(c=>c.id===home.id),'persuade'),candidates);
  const actor=cityPersonnel(s,home.id)[0].unit;
  assert.equal(actionChance(s,home,actor,ACTIONS.persuade,target),actionChance(changed,changed.cities.find(c=>c.id===home.id),actor,ACTIONS.persuade,target));
- const visible=intelligenceWorld(s,faction);assert.equal(visible.campaign.domestic.loyalty[target.unit.id],65);
+ const visible=intelligenceWorld(s,faction);assert.equal(visible.campaign.domestic.loyalty[target.unit.id],45);
  s.campaign.vision.factions[faction].scouted=[];updateVision(s);
  assert.notEqual(s.campaign.vision.factions[faction].cities[city.id].day,null,'old city reports remain');
  assert.equal(intelligenceWorld(s,faction).campaign.domestic.loyalty[target.unit.id],undefined,'loyalty is live sight, not an archived report');
@@ -50,7 +50,7 @@ for(const faction of ['cao','yuan'])test(`${faction} persuasion decisions ignore
 });
 
 test('an actual paid persuasion journey rejects a loyal target, saves its response and waits before retrying',()=>{
- const f=fixture(),{s,home,target}=f;observe(f);s.campaign.domestic.loyalty[target.unit.id]=65;
+ const f=fixture(),{s,home,target}=f;observe(f);s.campaign.domestic.loyalty[target.unit.id]=45;
  const actor=s.campaign.idle.find(o=>o.faction==='cao'&&o.location===home.id);
  for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='talent'&&key!=='persuade')home.domestic.cooldowns[key]=100000;
  assert.equal(assignDomestic(s,home.id,'talent',actor.unit.id),null);
@@ -59,7 +59,7 @@ test('an actual paid persuasion journey rejects a loyal target, saves its respon
  assert.equal(beginExecution(s),null);const project=s.campaign.talent.projects[talentKey(target.unit.id,'cao')];assert.ok(project);assert.ok(project.spent>0);assert.ok(actor.unit.mission,'the invitation uses a real journey');
  const active=talentPanel(s);
  assert.ok(active.includes(target.unit.name));assert.match(active,/<td>劝说<\/td><td>接洽中<\/td><td>0\/\d+<\/td>/);
- assert.doesNotMatch(active,/暂不求仕|旧主顾虑|忠诚65/);
+ assert.doesNotMatch(active,/暂不求仕|旧主顾虑|忠诚45/);
  s.campaign.domestic.loyalty[target.unit.id]=99; // Actual acceptance is rechecked after departure.
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));
  for(let i=0;i<60&&project.nextAttemptDay===0;i++){

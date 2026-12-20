@@ -1,7 +1,19 @@
 import {gateDurability} from '../building-durability.mjs';
 import {initializeTacticLearning} from '../tactic-learning.mjs';
 import {peacefulCities,fieldCampaign as newCampaign,approachDestination,approachFieldContact,marchTestTurns} from './helpers/field-campaign.mjs';
-import {initializeTalent} from '../talent-lifecycle.mjs';
+import {initializeTalent as resetTalent} from '../talent-lifecycle.mjs';
+import {initializeTreasures,treasureOfficerRows} from '../treasures.mjs';
+import {equippedTreasureIds,removeTreasureEquipment} from '../treasure-equipment.mjs';
+import {initializeStipends} from '../officer-salaries.mjs';
+
+// These fixtures deliberately remove whole armies. Rebuild dependent
+// ownership records at setup, before any orders or campaign days run.
+function initializeFixtureRoster(s){
+ resetTalent(s);
+ initializeStipends(s);
+ for(const {unit} of treasureOfficerRows(s))for(const id of equippedTreasureIds(unit))removeTreasureEquipment(unit,id);
+ initializeTreasures(s);
+}
 import {learnFixtureTactics} from './helpers/learn-tactics.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +35,7 @@ function runTo(s,day,{auto=true,planning=true}={}){
 function encounter(){const s=newCampaign();beginExecution(s);for(const a of s.armies.filter(a=>a.route.length))approachDestination(s,a,2);runTo(s,10,{auto:false});assert.ok(activeBattles(s).some(r=>r.awaiting));return s;}
 function prolongedEncounter(){
   const s=newCampaign(6),a=s.armies[0],d=s.armies.find(a=>a.faction==='yuan');s.armies=s.armies.filter(a=>!a.stationary);for(const a of s.armies)a.units=a.units.filter(u=>!u.cityGuard);
-  for(const extra of s.armies.filter(x=>x!==a&&x!==d))s.cities.find(c=>c.id===extra.location).units.push(...extra.units);s.armies=[a,d];for(const c of s.cities)for(const u of c.units)u.troops=0;initializeTalent(s);for(let day=2;day<=8;day++){s.campaign.day=day;recordOfficerActivities(s);}
+  for(const extra of s.armies.filter(x=>x!==a&&x!==d))s.cities.find(c=>c.id===extra.location).units.push(...extra.units);s.armies=[a,d];for(const c of s.cities)for(const u of c.units)u.troops=0;initializeFixtureRoster(s);for(let day=2;day<=8;day++){s.campaign.day=day;recordOfficerActivities(s);}
   for(const army of s.armies){army.tactic='defensive';army.units.forEach((u,i)=>{u.type='halberd';u.level=2;u.merit=0;u.first=i<6;u.retreatAt=null;initializeTacticLearning(u,s.seed);});}
   orderCampaignArmy(s,a.id,'guandu');d.route=['xuchang'];d.target='xuchang';beginExecution(s);approachDestination(s,a,2);d.travel={from:'guandu',to:'xuchang',road:'main',progress:0};runTo(s,10,{auto:false});return s;
 }
@@ -44,14 +56,14 @@ test('armies move visibly along road interiors before arriving',()=>{
 for(const owner of ['neutral','yuan'])test(`a ${owner} city with intact walls and no defenders is occupied on arrival without combat`,()=>{
   const s=newCampaign(),a=s.armies[0],target=s.cities.find(c=>c.id==='guandu');
   s.armies=[a];target.units=[];target.garrison=0;target.owner=owner;target.domestic.owner=owner;target.governor=null;gateDurability(target).hp=15000;
-  initializeTalent(s);assert.equal(orderCampaignArmy(s,a.id,target.id),null);beginExecution(s);
+  initializeFixtureRoster(s);assert.equal(orderCampaignArmy(s,a.id,target.id),null);beginExecution(s);
   for(let i=0,limit=marchTestTurns(s,a)*10;i<limit&&target.owner!==a.faction;i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignDay(s);}
   assert.equal(target.owner,a.faction);assert.equal(gateDurability(target).hp,15000);
   assert.equal(s.campaign.battles.filter(r=>r.cityId===target.id).length,0);
   assert.equal(a.travel,null);assert.equal(a.location,target.id);resume(s);
 });
 test('head-on marching armies meet on the road without passing through each other',()=>{
-  const s=newCampaign();s.armies=s.armies.filter(a=>['a1','a2'].includes(a.id));initializeTalent(s);const foe=s.armies[1];foe.location='guandu';foe.route=['xuchang'];foe.target='xuchang';orderCampaignArmy(s,'a1','guandu');approachFieldContact(s,s.armies[0],foe);beginExecution(s);runTo(s,10,{auto:false});
+  const s=newCampaign();s.armies=s.armies.filter(a=>['a1','a2'].includes(a.id));initializeFixtureRoster(s);const foe=s.armies[1];foe.location='guandu';foe.route=['xuchang'];foe.target='xuchang';orderCampaignArmy(s,'a1','guandu');approachFieldContact(s,s.armies[0],foe);beginExecution(s);runTo(s,10,{auto:false});
   const r=activeBattles(s)[0];assert.equal(r.kind,'field');assert.equal(r.armyIds.length,2);const [a,b]=s.armies;assert.ok(Math.abs(armyPosition(s,a).x-armyPosition(s,b).x)<.01);assert.ok(Math.abs(armyPosition(s,a).y-armyPosition(s,b).y)<.01);resume(s);
 });
 test('delegating locks deployment; takeover does not rewind date, RNG, casualties or cooldowns',()=>{
@@ -110,7 +122,7 @@ test('governors may prepare city units while retaining their post; relief remain
   assert.match(relieveCity(s,'xuchang'),/民心已停用/);resume(s);
 });
 test('officer transfers take real time and new armies require local idle officers and recruitment',()=>{
-  const s=newCampaign();s.armies=s.armies.filter(a=>a.faction==='cao');peacefulCities(s);initializeTalent(s);const o=s.campaign.idle.find(o=>o.location==='xuchang');assert.equal(transferOfficer(s,o.unit.id,'chenliu'),null);assert.ok(o.remainingDays>0);assert.ok(createCampaignArmy(s,'chenliu',[o.unit.id]));
+  const s=newCampaign();s.armies=s.armies.filter(a=>a.faction==='cao');peacefulCities(s);initializeFixtureRoster(s);const o=s.campaign.idle.find(o=>o.location==='xuchang');assert.equal(transferOfficer(s,o.unit.id,'chenliu'),null);assert.ok(o.remainingDays>0);assert.ok(createCampaignArmy(s,'chenliu',[o.unit.id]));
   beginExecution(s);runTo(s,11);assert.equal(o.destination,null);assert.equal(o.location,'chenliu');assert.equal(o.unit.homeCity,'chenliu');
   assert.equal(createCampaignArmy(s,'chenliu',[o.unit.id]),null);assert.equal(s.cities.flatMap(c=>c.units).find(u=>u.id===o.unit.id).troops,0);
   const local=s.campaign.idle.find(o=>o.location==='xuchang'&&!o.destination);assert.equal(createCampaignArmy(s,'xuchang',[local.unit.id]),null);assert.equal(s.cities.flatMap(c=>c.units).find(u=>u.id===local.unit.id).troops,0);resume(s);
@@ -129,7 +141,7 @@ test('supply reroutes around an occupied road and is cut when both roads are occ
   assert.ok(supplyConnection(s,a));enemy.location='guandu';enemy.travel={from:'guandu',to:'xuchang',progress:20,road:'main'};assert.equal(supplyConnection(s,a),null);
 });
 test('five days without food disband armies and preserve officers for their return',()=>{
-  const s=newCampaign();s.armies=s.armies.filter(a=>a.faction==='cao');initializeTalent(s);s.cities.forEach(c=>c.grain=0);s.armies.forEach(a=>a.supply=0);const ids=s.armies.flatMap(a=>a.units.map(u=>u.id));beginExecution(s);runTo(s,6);
+  const s=newCampaign();s.armies=s.armies.filter(a=>a.faction==='cao');initializeFixtureRoster(s);s.cities.forEach(c=>c.grain=0);s.armies.forEach(a=>a.supply=0);const ids=s.armies.flatMap(a=>a.units.map(u=>u.id));beginExecution(s);runTo(s,6);
   assert.equal(s.armies.length,0);assert.ok(ids.every(id=>s.campaign.idle.some(o=>o.unit.id===id)));assert.ok(s.campaign.idle.filter(o=>ids.includes(o.unit.id)).every(o=>o.unit.troops===0&&o.unit.wounded===0&&(o.destination||s.cities.some(c=>c.id===o.location&&c.owner===o.faction))));resume(s);
 });
 test('corrupt calendar, route, snapshot, duplicate participants and old saves are rejected',()=>{

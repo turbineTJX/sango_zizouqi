@@ -6,7 +6,7 @@ import {initializeTalent} from '../talent-lifecycle.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityIncomeBreakdown,cityBaseIncome,resourceValue} from '../economy.mjs';
 import {grainCapacity} from '../city-resources.mjs';
-import {officerSalary} from '../officer-salaries.mjs';
+import {gradeSalary,setHireGrade} from '../officer-salaries.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,actionCandidates,domesticManagementEstimate,beginDomesticTurn,finishDomesticDay} from '../domestic.mjs';
 import {directWorkTrial} from '../scripts/economy-balance-lib.mjs';
 import {setBuildingLevel} from './building-fixtures.mjs';
@@ -15,7 +15,7 @@ function fixture(ability=90,level=10,allAI=false){
  const s=newCampaign(417,'guandu-200','cao',{allAI}),c=s.cities.find(c=>c.id==='xuchang');
  const u=cityPersonnel(s,c.id).find(o=>o.unit.id==='person-715')?.unit||cityPersonnel(s,c.id).at(-1).unit;
  // Equal relevant ability and rank are deliberate mechanism-test inputs.
- u.politics=ability;u.level=level;c.governor=null;c.domestic.effects=[];c.gold=20000;c.grain=0;
+ u.politics=ability;u.level=level;setHireGrade(s,u.id,c.owner,5);c.governor=null;c.domestic.effects=[];c.gold=20000;c.grain=0;
  for(const key of ['commerce','farm','barracks'])setBuildingLevel(c,key,1);
  setBuildingLevel(c,'granary',5);s.campaign.domestic.assignments=[];s.campaign.domestic.incidents.enabled=false;
  return {s,c,u};
@@ -24,7 +24,7 @@ function fixture(ability=90,level=10,allAI=false){
 test('a capable resident governor adds more resource value than top-rank salary at basic facilities, without counting city base income',()=>{
  const {s,c,u}=fixture(80),base=cityBaseIncome(s,c);c.governor=u.id;
  const value=cityIncomeBreakdown(s,c);
- assert.deepEqual(value.base,base);assert.ok(resourceValue(value.governor)>officerSalary(u)*1.4);
+ assert.deepEqual(value.base,base);assert.ok(resourceValue(value.governor)>gradeSalary(5)/3*1.4);
  u.politics=90;assert.ok(resourceValue(cityIncomeBreakdown(s,c).governor)>resourceValue(value.governor));
  const resident=s.campaign.idle.find(o=>o.unit.id===u.id);if(resident)resident.location='chenliu';else {c.units=c.units.filter(x=>x!==u);s.cities.find(c=>c.id==='chenliu').units.push(u);}
  assert.deepEqual(cityIncomeBreakdown(s,c).governor,{gold:0,grain:0,manpower:0});
@@ -35,7 +35,7 @@ test('ordinary capable cash, food and reserve workers cover maximum salary in re
  for(const ability of [80,90])for(const key of ['fair','cultivate','recruit']){
   const runs=seeds.map(seed=>directWorkTrial(seed,ability,key,{level:10,prepareCity:(s,c)=>{for(const field of ['commerce','farm','barracks'])setBuildingLevel(c,field,1);}}));
   const mean=runs.reduce((n,r)=>n+r.value,0)/runs.length;
-  assert.ok(mean>officerSalary({level:10})*1.7,`${ability} ${key}: ${mean}`);
+  assert.ok(mean>gradeSalary(5)/3*1.7,`${ability} ${key}: ${mean}`);
   assert.ok(runs.some(r=>r.factor<1),'keep partial results and failures');
  }
 });
@@ -52,6 +52,7 @@ test('capable management covers its fee and maximum salary using incremental eff
 test('player and AI autonomous work reject wasteful management and full-warehouse irrigation, without granting predicted income',()=>{
  for(const allAI of [false,true]){
   const {s,c,u}=fixture(0,10,allAI);assert.equal(assignDomestic(s,c.id,'commerce',u.id,{scheduled:true,faction:c.owner}),null);
+  setBuildingLevel(c,'commerce',0);
   const a=assignmentFor(s,u.id),before=serializeCampaign(s);
   assert.ok(!actionCandidates(s,a).some(x=>x.key==='merchants'));
   assert.ok(actionCandidates(s,a).some(x=>x.key==='fair'));
@@ -87,7 +88,7 @@ test('management ability changes only the actually completed effect and respects
 
 test('a capable top-rank commercial worker earns more than actual salary over a real multi-turn operating calendar',()=>{
  const s=newCampaign(9001,'guandu-200','cao'),c=s.cities.find(c=>c.id==='xuchang'),u=makeOfficer('person-715',0,0,10);u.politics=90;u.homeCity=c.id;
- for(const town of s.cities){town.units=[];town.governor=null;}s.armies=[];s.campaign.idle=[{unit:u,faction:c.owner,location:c.id,destination:null,remainingDays:0}];initializeTalent(s);
+ for(const town of s.cities){town.units=[];town.governor=null;}s.armies=[];s.campaign.idle=[{unit:u,faction:c.owner,location:c.id,destination:null,remainingDays:0}];initializeTalent(s);setHireGrade(s,u.id,c.owner,5);
  s.campaign.domestic.assignments=[];s.campaign.domestic.incidents.enabled=false;s.campaign.domestic.autoApprove=true;c.gold=10000;
  for(const key of ['commerce','farm','barracks'])setBuildingLevel(c,key,1);
  for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&!['fair','merchants','tax'].includes(key))c.domestic.cooldowns[key]=10000;
@@ -97,7 +98,7 @@ test('a capable top-rank commercial worker earns more than actual salary over a 
   beginDomesticTurn(s);
   for(let day=0;day<10;day++){finishDomesticDay(s);if(day===9){const settlement=settleCityEconomy(s,c);paid+=settlement.paidGold;}s.campaign.day++;}
  }
- assert.equal(paid,1800);assert.equal(c.payroll.arrears,0);
+ assert.equal(paid,6*gradeSalary(5));assert.equal(c.payroll.arrears,0);
  const personalAfterSalary=c.gold-initial-base*18;
  assert.ok(personalAfterSalary>1000,`incremental six-month net value ${personalAfterSalary}`);
  const outcomes=s.campaign.domestic.events.filter(e=>e.officerId===u.id&&e.result.factor!==undefined);

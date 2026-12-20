@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {payrollFixture} from './payroll-fixture.mjs';
 import {exercise as columns} from './compact-contact.mjs';
 import {exercise as growth} from './force-budget.mjs';
 
@@ -17,7 +17,7 @@ export async function screen({source}){
  const {planStrategicAI}=await load('strategic-ai');
  const {armySupplyCapacity}=await load('army-supply');
  const {factionsHostile}=await load('diplomacy-relations');
- const bytes=gunzipSync(await readFile(join(source,'tests/fixtures/standoff-four-cities-417-day901.json.gz')));
+ const bytes=await payrollFixture(source,'standoff-four-cities-417-day901');
  const restore=()=>validateCampaign(JSON.parse(bytes));
  const probes=s=>s.armies.filter(a=>a.faction==='cao'&&!a.disbanded&&api.isJunction(s,a.target));
  const w=restore(),prior=restore(),peace=restore(),poor=restore(),fresh=restore();

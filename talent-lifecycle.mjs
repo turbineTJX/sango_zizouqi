@@ -21,7 +21,9 @@ import {passiveList} from './passives.mjs';
 import {makeOfficer,newGame,validateSave,log,FACTIONS} from './engine.mjs';
 import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} from './national-scenarios.mjs';
 import {relationshipInfo,changeRelationshipScore} from './relationships.mjs';
-import {contactProgress,firstService,serviceProgress,willingToTalk,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
+import {setHireGrade} from './officer-salaries.mjs';
+import {canFundHire} from './personnel-budget.mjs';
+import {expectedGrade,failPersuasion,persuasionStep,contactProgress,firstService,serviceProgress,willingToTalk,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
 import {scenarioDateDay} from './scenario-date.mjs';
 import {configuredScenarioOfficer} from './scenario-opening.mjs';
 import {data,day,talentRandom,report,record,discoverTalent} from './talent-search.mjs';
@@ -82,38 +84,81 @@ function moveFreeTalentIntoService(s,free,unit,faction,homeCity){
 export function welcomeBanditTalent(s,id,faction,homeCity,campName){
  const free=s.campaign.domestic.people.find(p=>p.id===id&&p.status==='FREE'&&!p.travel),home=mapNode(s,homeCity);if(!free||home?.owner!==faction)return false;
  const r=record(s,id);if(r.hardWaitUntilDay>day(s)||(r.rejoinBlocks[faction]||0)>day(s)||Object.values(data(s).projects).some(p=>p.personId===id&&p.state!=='CLOSED'))return false;
+ const grade=expectedGrade(s,id,faction);
+ if(!canFundHire(s,home,grade))return false;
  const unit=free.unit||makeOfficer(id,0,0,1,s.seed);if(r.meritFaction&&r.meritFaction!==faction)retainFactionMerit(unit);
  const recruit=moveFreeTalentIntoService(s,free,unit,faction,homeCity);s.campaign.domestic.loyalty[id]=80;
+ setHireGrade(s,id,faction,grade);
  Object.assign(r,{meritFaction:faction,idleTurns:0,idleDays:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0,graceUntilDay:day(s)+91,voluntaryFaction:faction});
  for(const knowledge of Object.values(data(s).knowledge))if(knowledge[id])knowledge[id].locationConfirmed=false;
- report(s,'signed',id,`${unit.name}闻${campName}已平，前来投效${home.name}${recruit.destination?'，正沿道路赴任':''}。`,faction,{banditVolunteer:true});refreshTalentDemand(s,true);return true;
+ report(s,'signed',id,`${unit.name}闻${campName}已平，前来投效${home.name}${recruit.destination?'，正沿道路赴任':''}。`,faction,{banditVolunteer:true,grade});refreshTalentDemand(s,true);return true;
+}
+// Keep the actual expense ledger when a former employee becomes a free
+// candidate, but do not turn a defection interview into a paid hire round.
+function resetContact(p){
+ p.progress=0;
+ for(const key of ['visitId','settledVisit','targetCity','introducerId','transferPath'])delete p[key];
+}
+function reopenAsHire(s,p){
+ resetContact(p);
+ Object.assign(p,{mode:'hire',targetFaction:null,grade:expectedGrade(s,p.personId,p.factionId),state:'PAUSED',reason:'hardWait'});
 }
 export function startTalentProject(s,a,c){
  const x=a.action,t=data(s),key=talentKey(x.targetId,c.owner);
- if(t.projects[key]?.state==='CLOSED')delete t.projects[key];
+ const previous=t.projects[key];
+ if(previous?.state==='CLOSED')delete t.projects[key];
+ else if(previous&&previous.mode!==x.key)resetContact(previous);
  const p=t.projects[key]??={personId:x.targetId,factionId:c.owner,mode:x.key,executorId:a.officerId,cityId:c.id,progress:0,attempts:0,spent:0,createdOrder:t.nextProject++,createdDay:day(s),lastContactDay:day(s),lastDecayDay:day(s),nextAttemptDay:0,lastAttemptTurn:-1,state:'ACTIVE',reason:'ready',meritPenalty:0};
  p.executorId=a.officerId;p.cityId=c.id;p.mode=x.key;p.state='ACTIVE';p.targetFaction=servingPeople(s).get(x.targetId)?.faction??null;p.lastAttemptTurn=talentTurn(s);p.attempts++;p.spent+=x.cost;
+ p.grade=expectedGrade(s,x.targetId,c.owner,x.key);
+ if(x.key==='persuade'){
+  p.targetCity=servingPeople(s).get(x.targetId)?.location;
+  p.visitId=x.id;p.settledVisit=false;
+  delete p.introducerId;
+  delete p.transferPath;
+ }
  const r=record(s,x.targetId);if(x.key==='hire'&&r.phase==='WAIT'){r.phase='SEEK';r.phaseUntilDay=day(s)+180;}
 }
 export function completeTalentProject(s,a,c,factor){
  const x=a.action,p=data(s).projects[talentKey(x.targetId,c.owner)];
- if(!p)return {actual:0,details:'项目已失效'};
+ if(!p||p.state==='CLOSED'||p.mode!==x.key||p.executorId!==a.officerId)return {actual:0,details:'项目已失效'};
+ if(p.mode==='persuade'&&(p.settledVisit||p.visitId!==x.id||p.progress>=projectNeed(p.personId,p.mode)))return {actual:0,details:'此轮已结束'};
  const actor=servingPeople(s).get(a.officerId)?.unit,actual=s.campaign.domestic.people.find(x=>x.id===p.personId)?.cityId||servingPeople(s).get(p.personId)?.location;
- if(actor?.mission&&actual!==actor.mission.location){p.state='PAUSED';p.reason='range';return {actual:0,details:'接洽对象已经离开，未产生远程接洽进度'};}
+ const moved=actor?.mission&&actual!==actor.mission.location;
+ if(moved&&p.mode==='hire'){p.state='PAUSED';p.reason='range';return {actual:0,details:'接洽对象已经离开，未产生远程接洽进度'};}
  const check=talentEligibility(s,p.personId,c.owner,c.id,p.mode);
- if(!check.ok||(p.mode==='persuade'&&servingPeople(s).get(p.personId)?.faction!==p.targetFaction)){p.state='PAUSED';p.reason=check.ok?'invalid':check.reason;p.nextAttemptDay=day(s)+(p.mode==='persuade'?30:20)+1;return {actual:0,details:`接洽中止：${TALENT_REASONS[p.reason]}，不退已付费用`};}
+ if(p.mode==='persuade'){
+  // A partial result earns no signature. A critical success is still one
+  // audience and cannot bypass the second paid journey.
+  p.settledVisit=true;
+  p.lastContactDay=p.lastDecayDay=day(s);
+  if(moved||!check.ok||factor<1){
+   failPersuasion(s,p,moved?'range':check.ok?'cooldown':check.reason);
+   return {actual:0,details:'本轮未谈妥，已付费用不退。'+TALENT_REASONS[p.reason]+'。'+(p.state==='CLOSED'?'':'三十天后可再访。')};
+  }
+  const gain=persuasionStep(p.personId);
+  p.progress+=gain;
+  p.transferPath=check.transferPath;
+  if(check.introducerId)p.introducerId=check.introducerId;
+  p.nextAttemptDay=day(s)+1;
+  const full=p.progress>=projectNeed(p.personId,'persuade');
+  const lead=p.introducerId?OFFICER_BY_ID[p.introducerId].name+'引荐，':'';
+  return {actual:gain,details:lead+(full?'两轮谈妥，等待旬末复核':'首轮谈妥，还需再访一次')};
+ }
+ if(!check.ok){p.state='PAUSED';p.reason=check.reason;p.nextAttemptDay=day(s)+21;return {actual:0,details:`接洽中止：${TALENT_REASONS[p.reason]}，不退已付费用`};}
  const room=Math.max(0,projectNeed(p.personId,p.mode)-p.progress);
  const {base,extra:audience}=contactProgress({id:a.officerId},factor,workQuantity(factor,workProfile(a.action.traitIds,ACTIONS[a.action.key])));
  const basic=Math.min(room,base+audience),assisted=Math.max(0,basic-base);
  const extra=p.mode==='hire'&&factor>=1?Math.min(room-basic,introductionProgress(s,p.personId,c.owner,a.officerId)):0;
  const interest=p.mode==='hire'?Math.min(room-basic-extra,serviceProgress(s,p.personId,c.owner,factor)):0;
  const gain=basic+extra+interest;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
- p.nextAttemptDay=day(s)+(factor<1?(p.mode==='hire'?20:30):0)+1;
+ p.nextAttemptDay=day(s)+(factor<1?20:0)+1;
  if(gain&&a.officerId!==p.personId){const info=relationshipInfo(a.officerId,p.personId,s.relationshipScores,s.relationshipTypes);if(info.type!=='disliked'&&info.score<65)changeRelationshipScore({relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes},a.officerId,p.personId,1);}
  return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，有意来投多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
 }
 function signingCredit(p){
  const executor=OFFICER_BY_ID[p.executorId].name;
+ if(p.introducerId&&p.introducerId!==p.executorId)return OFFICER_BY_ID[p.introducerId].name+'引荐，'+executor+'经办';
  if(!p.referredBy)return executor+'经办';
  return p.referredBy===p.executorId?executor+'举荐并经办':OFFICER_BY_ID[p.referredBy].name+'举荐，'+executor+'经办';
 }
@@ -122,7 +167,21 @@ export function resolveTalentOffers(s,cancel){
  const t=data(s);let offers=Object.values(t.projects).filter(p=>p.state!=='CLOSED'&&p.progress>=projectNeed(p.personId,p.mode));
  while(offers.length){
   const context=talentContext(s),valid=[];
-  for(const p of offers){const e=talentEligibility(s,p.personId,p.factionId,p.cityId,p.mode,context,{ignoreCooldown:true});if(e.ok)valid.push({p,e});else{if(p.reason!==e.reason)report(s,'offer-paused',p.personId,`${OFFICER_BY_ID[p.personId].name}签约暂停：${TALENT_REASONS[e.reason]}。`,p.factionId);p.state='PAUSED';p.reason=e.reason;}}
+  for(const p of offers){
+   if(p.state==='CLOSED')continue;
+   const e=talentEligibility(s,p.personId,p.factionId,p.cityId,p.mode,context,{ignoreCooldown:true});
+   if(e.ok&&canFundHire(s,mapNode(s,p.cityId),p.grade)){valid.push({p,e});continue;}
+   const reason=e.ok?'budget':e.reason;
+   if(p.mode==='persuade'){
+    // A rejected signature is final for this negotiation. Do not poll the
+    // other side's private roster to revive the project every ten days.
+    p.state='CLOSED';p.reason=reason;p.nextAttemptDay=day(s)+91;
+    report(s,'project-closed',p.personId,OFFICER_BY_ID[p.personId].name+'未能改仕，'+TALENT_REASONS[reason]+'。九十天后可再议。',p.factionId);
+   }else{
+    if(p.reason!==reason)report(s,'offer-paused',p.personId,OFFICER_BY_ID[p.personId].name+'签约暂停，'+TALENT_REASONS[reason]+'。',p.factionId);
+    p.state='PAUSED';p.reason=reason;
+   }
+  }
   if(!valid.length)break;
   const groups=new Map();for(const v of valid){if(!groups.has(v.p.personId))groups.set(v.p.personId,[]);groups.get(v.p.personId).push(v);}
   const winners=[];
@@ -142,11 +201,19 @@ export function resolveTalentOffers(s,cancel){
   record(s,p.personId).meritFaction=p.factionId;
   if(existing)report(s,'changed-side',p.personId,`${unit.name}接受其他势力邀请，离开本方。`,existing.faction);
   cancel(s,p.personId,'接受新势力邀请');
-  if(existing)s.campaign.idle=s.campaign.idle.filter(o=>o!==existing);
+  if(existing){
+   if(diplomaticAssignment(s,p.personId))dismissDiplomat(s,p.personId,{scheduled:true,faction:existing.faction});
+   if(s.campaign.ai)s.campaign.ai.staffing=s.campaign.ai.staffing.filter(o=>o.officerId!==p.personId);
+   s.campaign.idle=s.campaign.idle.filter(o=>o!==existing);
+   p.transferPath=e.transferPath;
+   if(e.introducerId)p.introducerId=e.introducerId;
+   else delete p.introducerId;
+  }
   let recruit;
   if(free)recruit=moveFreeTalentIntoService(s,free,unit,p.factionId,p.cityId);
   else {unit.homeCity=p.cityId;recruit={unit,faction:p.factionId,location,destination:location===p.cityId?null:p.cityId,remainingDays:0};if(recruit.destination)startPersonnelJourney(s,recruit);s.campaign.idle.push(recruit);}
   followTreasureOfficerFaction(s,unit.id,p.factionId);s.campaign.domestic.loyalty[p.personId]=free?80:65;
+  setHireGrade(s,p.personId,p.factionId,p.grade);
   const r=record(s,p.personId);Object.assign(r,{idleTurns:0,idleDays:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0,graceUntilDay:day(s)+91+(location===p.cityId?0:2),voluntaryFaction:p.factionId});
   for(const other of Object.values(t.projects).filter(x=>x.personId===p.personId)){
    if(other!==p&&other.state!=='CLOSED'){
@@ -163,7 +230,7 @@ export function resolveTalentOffers(s,cancel){
   // Preserve the actual signatories before later transfers or lost sight.
   if(p.mode==='hire'&&e.sponsor?.bonus)p.referredBy=e.sponsor.id;
   const signing=signingCredit(p);
-  report(s,'signed',p.personId,`${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{signing,...(p.referredBy?{referredBy:p.referredBy}:{}),attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
+  report(s,'signed',p.personId,`${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{grade:p.grade,signing,...(p.referredBy?{referredBy:p.referredBy}:{}),attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
   const executor=servingPeople(s).get(p.executorId);
   if(executor?.faction===p.factionId)settleOfficerMerit(s,executor.unit,{sourceId:`talent-signed:${p.createdOrder}`,amount:PROGRESSION.talentSigned,faction:p.factionId,cityId:p.cityId,category:'talent',reason:`促成${unit.name}签约`});
   settleMeritCapacity(s);
@@ -226,7 +293,10 @@ function freeOfficer(s,o,{hardDays=60,defeat=null}={}){
  Object.assign(r,{phase:'WAIT',phaseUntilDay:day(s)+hardDays+1,hardWaitUntilDay:day(s)+hardDays+1,idleDays:0,idleTurns:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0});
  if(defeat)r.defeatHistory.push(defeat);else r.rejoinBlocks[o.faction]=day(s)+181;
  // A free former employee starts a fresh project if they later approach the old employer.
- for(const p of Object.values(t.projects).filter(p=>p.personId===o.unit.id&&p.state!=='CLOSED')){p.mode='hire';p.state='PAUSED';p.reason='hardWait';}
+ for(const p of Object.values(t.projects).filter(p=>p.personId===o.unit.id&&p.state!=='CLOSED')){
+  if(p.mode==='persuade')reopenAsHire(s,p);
+  else {p.state='PAUSED';p.reason='hardWait';}
+ }
  (t.knowledge[o.faction]??={})[o.unit.id]={discovered:true,lastKnownCityId:o.location,lastSeenDay:day(s),locationConfirmed:true,lastReportedAttitude:'waiting'};
  report(s,defeat?'displaced':'resigned',o.unit.id,`${o.unit.name}${defeat?'因势力灭亡流离在野':'因忠诚低辞官'}，整理${hardDays}天后再考虑出仕。`,o.faction);
 }
@@ -300,7 +370,7 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   const high=righteousness(o.unit.id)>=80||relation(s,o.unit.id,factionLord(s,o.faction))>=80;let loyalty=s.campaign.domestic.loyalty[o.unit.id]??85;
   const penaltyStep=Math.floor(r.idleDays/30);
   if(day(s)>=r.graceUntilDay&&!hasDuty(s,o,completedScouts)&&penaltyStep>r.idlePenaltyStep){loyalty=Math.max(0,loyalty-(high?2:5)*(penaltyStep-r.idlePenaltyStep));r.idlePenaltyStep=penaltyStep;}
-  if(r.workedDays>=30&&day(s)%30===0&&loyalty<95)loyalty++;
+  // Monthly duty loyalty is awarded by settleStipends only after actual pay.
   s.campaign.domestic.loyalty[o.unit.id]=loyalty;
  }
  for(const p of s.campaign.domestic.people){
@@ -324,12 +394,19 @@ export function refreshTalentProjects(s){
  for(const p of Object.values(t.projects)){
   if(p.state==='CLOSED')continue;
   if(p.mode==='persuade'&&day(s)<p.nextAttemptDay){p.state='PAUSED';continue;}
-  if(s.campaign.domestic.people.some(x=>x.id===p.personId)&&t.knowledge[p.factionId]?.[p.personId]?.locationConfirmed)p.mode='hire';
+  if(p.mode==='persuade'&&t.knowledge[p.factionId]?.[p.personId]?.locationConfirmed)reopenAsHire(s,p);
   // Private changes are learned when a real contact or signing is settled,
   // never by polling the rival's current loyalty or willingness each day.
   const check=p.mode==='persuade'?persuasionEligibility(s,p.personId,p.factionId,p.cityId):talentEligibility(s,p.personId,p.factionId,p.cityId,p.mode,context,{ignoreCooldown:p.progress>=projectNeed(p.personId,p.mode)});
   if(check.ok&&p.state==='PAUSED')report(s,'project-resumed',p.personId,`${OFFICER_BY_ID[p.personId].name}的接洽项目可以恢复。`,p.factionId);
   p.state=check.ok?'ACTIVE':'PAUSED';p.reason=check.reason;
+  if(p.mode==='persuade'){
+   // Keep whole rounds only. An abandoned offer cannot sit open forever.
+   if(day(s)-p.lastContactDay>=120&&!s.campaign.domestic.assignments.some(a=>a.action&&a.action.id===p.visitId)){
+    p.state='CLOSED';p.reason='invalid';
+   }
+   continue;
+  }
   if(day(s)-p.lastContactDay>=120&&day(s)-p.lastDecayDay>=30){const ticks=Math.floor((day(s)-Math.max(p.lastDecayDay,p.lastContactDay+90))/30);if(ticks>0){p.progress=Math.max(0,p.progress-ticks*6);p.lastDecayDay+=Math.max(0,p.lastContactDay+90-p.lastDecayDay)+ticks*30;}}
  }
  for(const [f,known]of Object.entries(t.knowledge))for(const [id,k]of Object.entries(known)){
@@ -344,9 +421,9 @@ export function talentSummary(s,faction=playerFaction(s)){
  for(const p of Object.values(t.projects))if(p.factionId===faction)ids.add(p.personId);
  return {N:f.N,D:f.D,people:[...ids].map(id=>{
   const k=knowledge[id],p=t.projects[talentKey(id,faction)];
-  const row={id,progress:p?.progress||0,need:projectNeed(id,p?.mode),reason:p?.reason||k?.lastReportedAttitude};
+  const row={id,grade:p?.grade??(k?.locationConfirmed?expectedGrade(s,id,faction):undefined),attempts:p?.attempts,introducerId:p?.introducerId,transferPath:p?.transferPath,progress:p?.progress||0,need:projectNeed(id,p?.mode),reason:p?.reason||k?.lastReportedAttitude};
   if(p?.reason==='signed'&&p.state==='CLOSED'&&!k?.locationConfirmed)return {...row,signing:signingCredit(p),referredBy:p.referredBy,executorId:p.executorId,attempts:p.attempts,spent:p.spent};
-  if(p?.mode==='persuade')return {...row,mode:p.mode};
+  if(p?.mode==='persuade'&&!k?.locationConfirmed)return {...row,mode:p.mode,nextAttemptDay:p.nextAttemptDay};
   if(!k?.locationConfirmed)return {...row,...k};
   const w=willingness(s,id,faction,context);
   return {...row,...k,W:Math.round(w.W),H:w.H,interest:w.interest,phase:t.records[id].phase,sponsor:w.sponsor,executorId:p?.executorId,nextAttemptDay:p?.nextAttemptDay};
@@ -377,6 +454,14 @@ export function validateTalent(s){
  const orders=new Set();
  for(const [key,p]of Object.entries(t.projects)){
   fail(key===talentKey(p.personId,p.factionId)&&OFFICER_BY_ID[p.personId]&&factions.has(p.factionId)&&['hire','persuade'].includes(p.mode)&&OFFICER_BY_ID[p.executorId]&&city(p.cityId));
+  fail(int(p.grade,5)&&p.grade>=1,'招揽官阶无效');
+  if(p.mode==='persuade'){
+   fail(int(p.attempts,3)&&p.attempts>0&&city(p.targetCity)&&factions.has(p.targetFaction)&&p.targetFaction!==p.factionId,'改仕次数或目标无效');
+   fail(p.progress<=projectNeed(p.personId,p.mode)&&p.progress%persuasionStep(p.personId)===0,'改仕轮次无效');
+   fail(typeof p.settledVisit==='boolean'&&(p.visitId===undefined||int(p.visitId)),'改仕事务无效');
+   fail(p.transferPath===undefined||['patron','friend','vacancy'].includes(p.transferPath),'改仕缘由无效');
+   fail(p.introducerId===undefined||p.introducerId!==p.personId&&Object.hasOwn(OFFICER_BY_ID,p.introducerId),'改仕引荐人无效');
+  }
   fail(p.referredBy===undefined||p.mode==='hire'&&p.state==='CLOSED'&&p.reason==='signed'&&p.referredBy!==p.personId&&Object.hasOwn(OFFICER_BY_ID,p.referredBy),'签约举荐人无效');
   fail(Number.isSafeInteger(p.meritPenalty)&&p.meritPenalty>=0,'人才扣罚记录无效');fail(['progress','attempts','spent','createdOrder','createdDay','lastContactDay','lastDecayDay','nextAttemptDay'].every(k=>int(p[k]))&&p.progress<=projectNeed(p.personId,'persuade')&&p.createdOrder>0&&p.createdOrder<t.nextProject&&!orders.has(p.createdOrder)&&int(p.lastAttemptTurn)&&['ACTIVE','PAUSED','CLOSED'].includes(p.state)&&typeof p.reason==='string');orders.add(p.createdOrder);
  }
