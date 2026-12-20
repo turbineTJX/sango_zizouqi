@@ -82,25 +82,32 @@ const defaults166={
 };
 const retiredBonds=new Set(['bondEscort','bondSong','bondCrusher','bondSwift','bondPower','bondFinisher','bondScholar',
  'bondSteady','bondArmor','bondSiegebreak','bondHaste','bondMuster','bondBulwark','bondAntiHorse','bondSkirmish','bondVolley','bondRaid','bondSpread']);
+const defaults168={
+ wuzi:'bondSpear',sixTeachings:'bondRider',threeStrategies:'bondFleet',simaArt:'bondHalberd',weiliao:'bondSiege',
+};
 const defaults167={
+ ...defaults168,
  redFirmament:'bondVanguard',darkSteel:'bondEscape',ganjiang:'bondDuel',artOfWar:'bondStrategist',
  mozi:'bondFortress',simaArt:'bondDebate',sunBin:'bondAmbush',threePointBlade:'bondHalberd',southernMap:'bondTerrain',
  legendaryBow:attributeWeapon('','attack',10),imperialSeal:entryTreasure('','book','resolve',8),
  hanFeizi:gear('','book','study'),warStates:gear('','book','study'),guanzi:entryTreasure('','book','ward',6),
  shangJun:entryTreasure('','book','resolve',6),
 };
-function expandLegacyCatalogue(items){
- const previous=TREASURE_IDS.filter(id=>!Object.hasOwn(ADDITIONAL_TREASURES,id));
- if(!items||typeof items!=='object'||Array.isArray(items)||Object.keys(items).length!==previous.length||!previous.every(id=>Object.hasOwn(items,id)))throw Error('旧宝物配置须包含原有全部70件');
- for(const [id,old] of Object.entries(defaults167)){
+function expandLegacyCatalogue(items,version){
+ if(!items||typeof items!=='object'||Array.isArray(items))throw Error('旧宝物配置无效');
+ if(version<4){
+  const previous=TREASURE_IDS.filter(id=>!Object.hasOwn(ADDITIONAL_TREASURES,id));
+  if(Object.keys(items).length!==previous.length||!previous.every(id=>Object.hasOwn(items,id)))throw Error('旧宝物配置须包含原有全部70件');
+  for(const id of Object.keys(ADDITIONAL_TREASURES))items[id]=structuredClone(TREASURE_DESIGNS[id]);
+ }
+ for(const [id,old] of Object.entries(version===4?defaults168:defaults167)){
   const d=items[id],before=typeof old==='string'?bondTreasure('',TREASURE_DESIGNS[id].category,old):old;
   if(d&&text(d.description,500)&&Object.keys(before).length===Object.keys(d).length&&
    Object.keys(before).every(k=>Object.hasOwn(d,k)&&(['description','name'].includes(k)||before[k]===d[k])))items[id]={...TREASURE_DESIGNS[id],name:d.name};
  }
- for(const id of Object.keys(ADDITIONAL_TREASURES))items[id]=structuredClone(TREASURE_DESIGNS[id]);
 }
 export function validateTreasurePack(input){
- if(input?.format!=='sango-treasure-pack'||![2,3,4].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
+ if(input?.format!=='sango-treasure-pack'||![2,3,4,5].includes(input.version)||Object.keys(input).some(k=>!['format','version','treasures'].includes(k)))throw Error('宝物配置文件版本无效');
  const items=structuredClone(input.treasures);
  // Only migrate editor configurations. Battle snapshots use the new rules version.
  const replacements={haste:'march',nexus:'study',regrowth:'aid',camp:'ward',bulwark:'ward',phase:'rapidAdvance'};
@@ -122,7 +129,7 @@ export function validateTreasurePack(input){
    items[id]={...current,name:item.name};
   }
  }
- if(input.version<4)expandLegacyCatalogue(items);
- return {format:'sango-treasure-pack',version:4,treasures:validateTreasureCatalog(items)};
+ if(input.version<5)expandLegacyCatalogue(items,input.version);
+ return {format:'sango-treasure-pack',version:5,treasures:validateTreasureCatalog(items)};
 }
-export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:4,treasures:structuredClone(TREASURE_DESIGNS)});
+export const defaultTreasurePack=()=>({format:'sango-treasure-pack',version:5,treasures:structuredClone(TREASURE_DESIGNS)});

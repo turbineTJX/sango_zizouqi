@@ -1826,9 +1826,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "treasure-editor"
       ]
@@ -3722,8 +3722,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "reviewedAt": "2026-12-20T04:37:48.848Z",
+      "note": "核对人物与部队、查询敌情。关联的 combat-rules.mjs 只变更规则版本号，查看路径、典籍与人物截图内容均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -3842,8 +3842,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "reviewedAt": "2026-12-20T04:37:48.848Z",
+      "note": "核对人物与部队、查询敌情。关联的 combat-rules.mjs 只变更规则版本号，查看路径、典籍与人物截图内容均未变化。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -16861,9 +16861,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "treasures"
       ]
@@ -16953,9 +16953,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "treasures"
       ]
@@ -17045,9 +17045,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "treasures"
       ]
@@ -17137,9 +17137,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "treasures"
       ]

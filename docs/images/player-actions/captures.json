@@ -644,8 +644,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:26:44.250Z",
-    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
+    "capturedAt": "2026-12-20T04:35:27.991Z",
+    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
   },
   "treasure-grant": {
     "title": "授予后立即装备，同类宝物归还国库",
@@ -656,8 +656,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:26:47.166Z",
-    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
+    "capturedAt": "2026-12-20T04:35:30.717Z",
+    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
   },
   "treasure-equipped": {
     "title": "装备与收回势力国库入口",
@@ -668,8 +668,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:26:47.600Z",
-    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
+    "capturedAt": "2026-12-20T04:35:31.124Z",
+    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1976,8 +1976,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:26:46.716Z",
-    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
+    "capturedAt": "2026-12-20T04:35:30.281Z",
+    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -2300,8 +2300,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:26:48.019Z",
-    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
+    "capturedAt": "2026-12-20T04:35:31.534Z",
+    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
   },
   "treasure-slots": {
     "title": "武器坐骑其它三栏同时装备",
@@ -2312,8 +2312,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:26:50.992Z",
-    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
+    "capturedAt": "2026-12-20T04:35:34.334Z",
+    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
   },
   "scenario-editor-overview": {
     "title": "剧本编辑概要",
@@ -2376,7 +2376,7 @@
     "sourceHash": "b4314cf0a5c21676c1ed6412afb5132f7fa16b178659b033e6e419c9b64d3f64"
   },
   "treasure-editor": {
-    "title": "宝物名称效果与本机配置",
+    "title": "吴子的羁绊与用兵取意",
     "file": "images/player-actions/treasure-editor.webp",
     "group": "treasure-editor",
     "sample": "宝物初始配置编辑演示",
@@ -2384,8 +2384,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:27:00.270Z",
-    "sourceHash": "025d610d7ad5848b3f0f6b948381ae4cea759a09dbf0fb45fefaed3de56798a6"
+    "capturedAt": "2026-12-20T04:35:43.185Z",
+    "sourceHash": "254492cac6390d2cc2e3bbccdf4f9989463eedab119cc76258eed6aa172bb73c"
   },
   "treasure-editor-landscape": {
     "title": "宝物编辑器手机横屏",
@@ -2396,8 +2396,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-20T04:27:00.679Z",
-    "sourceHash": "025d610d7ad5848b3f0f6b948381ae4cea759a09dbf0fb45fefaed3de56798a6"
+    "capturedAt": "2026-12-20T04:35:43.548Z",
+    "sourceHash": "254492cac6390d2cc2e3bbccdf4f9989463eedab119cc76258eed6aa172bb73c"
   },
   "officer-editor": {
     "title": "武将查找、五项能力与人物资料",
@@ -3224,8 +3224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T04:26:44.687Z",
-    "sourceHash": "ed82749fc9a7465d5484182b1861f548f8cc6b5fc0465dd17db2a22ad9fccb6a"
+    "capturedAt": "2026-12-20T04:35:28.421Z",
+    "sourceHash": "de2ccc638cbd59f855a0c11d603cbef662f101289ed0f436f1c8ce88476e28b6"
   },
   "diplomacy-visitors": {
     "title": "旬初答复对方来使",

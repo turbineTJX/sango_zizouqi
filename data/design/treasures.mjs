@@ -30,9 +30,9 @@ export const TREASURE_DESIGNS=Object.freeze({
  darkSteel:bondTreasure('湛卢剑','weapon','bondFortress'),
  greatEdge:bondTreasure('泰阿剑','weapon','bondMight'),
  artOfWar:bondTreasure('孙子兵法','book','bondScheme'),
- sixTeachings:bondTreasure('六韬','book','bondRider'),
- threeStrategies:bondTreasure('三略','book','bondFleet'),
- weiliao:bondTreasure('尉缭子','book','bondSiege'),
+ sixTeachings:bondTreasure('六韬','book','bondScheme'),
+ threeStrategies:bondTreasure('三略','book','bondWarlord'),
+ weiliao:bondTreasure('尉缭子','book','bondFortress'),
  mozi:bondTreasure('墨子','book','bondEngineer'),
  skyHalberd:attributeWeapon('方天画戟','attack',12),
  greenDragon:attributeWeapon('青龙偃月刀','attack',10),
@@ -75,8 +75,8 @@ export const TREASURE_DESIGNS=Object.freeze({
  whiteHorse:gear('白马','horse','march'),
  liangzhou:entryTreasure('凉州马','horse','ward',6),
  fourWheels:entryTreasure('四轮车','horse','ward',6),
- wuzi:bondTreasure('吴子','book','bondSpear'),
- simaArt:bondTreasure('司马法','book','bondHalberd'),
+ wuzi:bondTreasure('吴子','book','bondVanguard'),
+ simaArt:bondTreasure('司马法','book','bondMirror'),
  sunBin:bondTreasure('孙膑兵法','book','bondTerrain'),
  twentyFour:bondTreasure('兵法二十四篇','book','bondMinister'),
  hanFeizi:bondTreasure('韩非子','book','bondPoison'),
@@ -188,8 +188,22 @@ export const TREASURE_DESIGNS=Object.freeze({
  redHeadgear:entryTreasure('江东赤帻','armor','resolve',2),
  yiling:bondTreasure('夷陵火攻图','book','bondStrategist'),
 });
-// Only bonds with a designated treasure are available in the editor.
-export const TREASURE_BOND_IDS=Object.freeze([...new Set(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').map(d=>d.bondId))]);
+// Keep all previously editable branches available for explicit custom loadouts.
+export const TREASURE_BOND_IDS=Object.freeze([...new Set([
+ ...Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').map(d=>d.bondId),
+ 'bondRider','bondFleet','bondSpear','bondHalberd','bondSiege',
+])]);
+const treatiseNotes={
+ wuzi:'选练锐卒，让轻捷精兵先行',
+ sixTeachings:'隐蔽意图，出奇制胜',
+ threeStrategies:'任用贤才，统率全军',
+ simaArt:'严明号令，临乱不惊',
+ weiliao:'坚守城池，待援解围',
+};
+export function treatiseNote(id,d){
+ const base=TREASURE_DESIGNS[id];
+ return d?.kind==='bond'&&d.name===base?.name&&d.bondId===base.bondId?treatiseNotes[id]||'':'';
+}
 export const TREASURE_IDS=Object.freeze(Object.keys(TREASURE_DESIGNS));
 export const treasureDesign=(id,context)=>context?.treasureDesigns?.[id]||TREASURE_DESIGNS[id]||null;
 export const validTreasureId=id=>id===null||id===undefined||Object.hasOwn(TREASURE_DESIGNS,id);

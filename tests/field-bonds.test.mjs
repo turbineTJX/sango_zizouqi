@@ -58,7 +58,7 @@ const kitsByBond={
  bondEscape:['曹洪','凌统'],
 };
 const kits=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond').map(([id,d])=>[id,...kitsByBond[d.bondId]]);
-for(const item of ['artOfWar','mozi','hanFeizi','warStates','qinScore']){
+for(const item of ['artOfWar','mozi','hanFeizi','warStates','qinScore','simaArt','sixTeachings']){
  const key=TREASURE_DESIGNS[item].bondId,d=FIELD_BONDS[key];
  test(d.name+'没有核心人物，三名普通持有人加宝物也只到 3 点效果',()=>{
   const {b,army,state}=battle(d.groups[0],{gear:[item]});
@@ -260,6 +260,19 @@ test('one paid order leaves exactly one additional order, including across saves
  assert.equal(issueCommand(saved,'shareIntent',source),null);
  assert.ok(saved.sides[0].units[1].intent>0);assert.equal(saved.sides[0].field.second,false);
  assert.equal(saved.commandProgress,0);
+});
+test('吴子随曹纯把先锋推到五点，戟兵也能在首次近战多击退一格',()=>{
+ for(const equipped of [false,true]){
+  const x=isolate(battle(['孙策','曹纯'],{type:'halberd',gear:equipped?[null,'wuzi']:[]}));
+  const u=x.ours[0],t=x.theirs[0];
+  assert.equal(rank(x.b,0,'bondVanguard'),equipped?5:4);
+  assert.equal(rank(x.b,0,'bondSpear'),0);
+  u.cooldown=t.cooldown=0;
+  tick(x.b);
+  assert.ok(x.army.field.receipts.bondVanguard);
+  assert.equal(t.x,equipped?8:7);
+  resume(x.state);
+ }
 });
 test('cavalry can pierce a line but must respect a real spear interceptor',()=>{
  for(const enemyType of ['halberd','spear']){

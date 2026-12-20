@@ -407,7 +407,10 @@ const groups={
   await page.locator('[data-treasure-editor-field="effect"]').selectOption('bondTiger');
   await page.locator('[data-treasure-editor-action="save"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-treasure-editor-status]')?.textContent==='已保存'&&getComputedStyle(document.getElementById('toast')).opacity==='0');
-  await shot('treasure-editor','宝物名称效果与本机配置');await page.setViewportSize({width:844,height:390});await shot('treasure-editor-landscape','宝物编辑器手机横屏');
+  await page.locator('[data-treasure-editor-field="query"]').fill('吴子');
+  await page.locator('[data-treasure-editor-action="select"][data-id="wuzi"]').click();
+  assert.match(await page.locator('.treasure-editor-effect').innerText(),/先锋/);
+  await shot('treasure-editor','吴子的羁绊与用兵取意');await page.setViewportSize({width:844,height:390});await shot('treasure-editor-landscape','宝物编辑器手机横屏');
  },
  async governor(){
   const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='chenliu');

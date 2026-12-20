@@ -36,7 +36,7 @@ test('separate equipped bonds can both count, duplicate sources and obsolete eff
 });
 test('transfer, replacement, and storage update the real holder without changing native points',()=>{
  const s=newCampaign(7);
- for(const id of ['sunZiNotes','sixTeachings'])put(s,id);
+ for(const id of ['sunZiNotes','southernMap'])put(s,id);
  const officer=id=>treasureOfficerRows(s).find(row=>row.unit.id===id).unit;
  const cao=officer('cao'),guo=officer('jia'),base=personalBondStrength(cao);
  assert.equal(grantTreasure(s,'sunZiNotes',cao.id,{replace:true}),null);
@@ -44,8 +44,8 @@ test('transfer, replacement, and storage update the real holder without changing
  assert.equal(equipped.points,base.points+1);
  assert.equal(equipped.levels.bondStrategist,3);
  const before=serializeCampaign(s);
- const p=treasureBondPreview(s,'sixTeachings',cao);
- assert.equal(p.text,'骑将 1 → 2，谋主 3 → 2');
+ const p=treasureBondPreview(s,'southernMap',cao);
+ assert.equal(p.text,'奇兵 1 → 2，谋主 3 → 2');
  assert.equal(p.before,p.after);assert.equal(serializeCampaign(s),before);
  assert.equal(grantTreasure(s,'sunZiNotes',guo.id,{replace:true}),null);
  assert.deepEqual(personalBondStrength(cao),base);

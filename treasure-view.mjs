@@ -1,6 +1,6 @@
 import {TREASURE_SLOTS,equippedTreasureIds,treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
 import {assignmentField} from './assignment-picker.mjs';
-import {TREASURE_DESIGNS,TREASURE_RULES,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
+import {treatiseNote,TREASURE_DESIGNS,TREASURE_RULES,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
 import {treasureClass} from './data/design/treasure-origins.mjs';
 import {CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
@@ -36,6 +36,8 @@ function treasureEffectRows(d){
 }
 function treasureButton(id,context){
  const d=treasureDesign(id,context),rows=treasureEffectRows(d).map(([label,value])=>[label,'',value]);
+ const note=treatiseNote(id,d);
+ if(note)rows.splice(1,0,['取意','',note]);
  if(treasureClass(id)!=='未发现')rows.unshift(['类别','',treasureClass(id)]);
  const details={title:d.name,treasureId:id,groups:[{name:'效果',rows}]};
  return '<button class="unit-trait-name treasure-name" data-action="text-details" data-details="'+esc(JSON.stringify(details))+'">'+treasureImageMarkup(id,context)+'<span>'+esc(d.name)+' ↗'+(d.kind==='bond'?'<small>'+BOND_DESIGNS[d.bondId].name+' +1</small>':'')+'</span></button>';

@@ -9272,7 +9272,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721": {
+    "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -9462,7 +9462,7 @@
       "city-wounded.mjs": "9734ed53e94a34bb8b27cf6f546cf98a5f93c149d105c65fa82268f684da46f1",
       "classical.css": "45fbbd4d3a8bccc58713f5d0cd7c11bf21fcfa0ff191e5236232672c85c94909",
       "combat-comparison.mjs": "1e254dd1e3fa7e8a3134227939bf6b8963123b379f5de70f8af31c3ead09c8da",
-      "combat-rules.mjs": "a71b9d808efc278ad33b132cd69d4e129a1e84e09d0f17c908882f53c2c03a03",
+      "combat-rules.mjs": "caa4f81595c6a404d2bf323af17f8b53f1e9345977e6840be63c5371d7cf9293",
       "command-cue.mjs": "aa364828b2d2e4bb562efed22de397e86417db28585c11b9f7220788db3808d9",
       "command-protection.mjs": "62a3cd96402ae83cd9ad41e83781f986fe1f016060c02ae83dea3b43c848e66a",
       "custom-battle-rules.mjs": "3a8ab88cb756e10e6ec47d513173e89e06b754867c5631526ad132e76680a2ee",
@@ -9539,7 +9539,7 @@
       "data/design/technologies.mjs": "2f35102a2aa95294078d56872ec4d5bf81253e6ee43da8686bcbecb8f31bab95",
       "data/design/traits.mjs": "53c160fbd26f2485614f0b03402f28245c848df3739e2b4a7c16443407db1845",
       "data/design/treasure-origins.mjs": "740880091d860361f4190d96ea9d2f8e1fff1fbbda4c4e12c150b777b28898ce",
-      "data/design/treasures.mjs": "1ed9a5acef76a20704761035caf484f7c3ada0c8831844d64887f4fc94f6f159",
+      "data/design/treasures.mjs": "b10cfa3b1e644f2e72e70197d2a30b50e5a0dc20d4ae8ed9f73d1095fba467f9",
       "data/design/troops.mjs": "1c25fdf7bd28912d834dbf015f307afb8cbab629ad86c0605763e1d877c9155b",
       "data/national-map.mjs": "7a36741335b8f793d1461d560372120f847b90e240212028c40c2aa719cc7019",
       "data/officer-profile-overrides.mjs": "0ea15978330fbe4f8295591647f6d935f9a4034a8637bf06e74aac4880a05258",
@@ -9813,13 +9813,13 @@
       "treasure-appearance.mjs": "b3953c72515303fca33a2afc0b4cc503a8a9441b03834d68df504881bc6e675b",
       "treasure-art.mjs": "5853a2dd0c9d730248e13249aec414c511f038145627bcd483e6224d2ccc3551",
       "treasure-battle.mjs": "a057fd136842b17a8f55de75f2a8e53985539644bd8a00071fa09d7aaa53dc94",
-      "treasure-catalog.mjs": "bebe2d5188b584882e5caa7cb9300920e2a915b601026841d981454fd40a91df",
+      "treasure-catalog.mjs": "2c7bc4dc3297da44b1d05126fd70b3bb3ade5d849a22a1ce2daae168b11de1f9",
       "treasure-design-validation.mjs": "602a6ae827e12133c299cb96ceb22750b3bc9c3553a2dc6833faad106572b19c",
       "treasure-editor.css": "fc044d2cae830261a182a2fc98d3c23dd4570e5d5c4cabb4ddfd097d6613762a",
-      "treasure-editor.mjs": "aeb79fda77c51a3ed18ae3567618222520491096c350e73757f7c4dfc08a8661",
+      "treasure-editor.mjs": "d696f57900a70465a37295a6767f4e2906e96a8d58af15c6914ebcc7197f9649",
       "treasure-equipment.mjs": "412d8f29a2e665da1cf1d8845b7d8b7b568047d9088d63a54486a1c310574c5e",
       "treasure-statuses.mjs": "09b0627d25a85bd6345f7d4432a170ad53b2f96875ef3d50dae057dd70fbabe5",
-      "treasure-view.mjs": "fa9328d64ef0bafeebc2c40add8aa832aa73aa90804d8482b856a451ec5d1abf",
+      "treasure-view.mjs": "360a8fb5cc412dbb7c9f6eeec4e701182c4d2e4df6261aa2d1467cd2422313de",
       "treasures.mjs": "6cc9f3367289dbf165755c23c310438094a3174ba6baf6cf24ea43f6f76a537a",
       "troop-allocation.mjs": "5c5fe70e7281c9cec9584c2e25a0c2c2c9c6ae9d833af06f7611feb025dee6c0",
       "troop-animation.mjs": "5fd935b008dc95c633bb9beb3fdd02c75606ba7640aaadc2bd3c3cec864a12c5",
@@ -9953,19 +9953,19 @@
       "screenshots": "recaptured"
     },
     "action-4": {
-      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
+      "revision": "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "31d1ae7a106f60d6e439f3e7e166277cfe03c6fa795a7e9fda369459ea8aa62e",
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "reviewedAt": "2026-12-20T04:37:48.848Z",
+      "note": "核对人物与部队、查询敌情。关联的 combat-rules.mjs 只变更规则版本号，查看路径、典籍与人物截图内容均未变化。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
+      "revision": "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
       "contentHash": "c6c25731d36558caf074d151ebdc6d81223e068cdc9ec62cb05cbc51931518a2",
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
+      "reviewedAt": "2026-12-20T04:37:48.848Z",
+      "note": "核对人物与部队、查询敌情。关联的 combat-rules.mjs 只变更规则版本号，查看路径、典籍与人物截图内容均未变化。",
       "screenshots": "unchanged"
     },
     "action-6": {
@@ -10393,36 +10393,36 @@
       "screenshots": "recaptured"
     },
     "action-59": {
-      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
+      "revision": "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
-      "contentHash": "8cb2c39fd9cb37c54da035e58d3a869b515f6fec56b41e618a61ef25b8f83180",
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged"
+      "contentHash": "610d58d6d09e7e3048ca6c82e6e29f75e99fa42fb02aa341bf004fc8ba700f8b",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured"
     },
     "action-60": {
-      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
+      "revision": "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
-      "contentHash": "ca9500f3ebd0243688f2c123298569adaaffb3f7ab85acaedb7a4b746805cd7d",
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged"
+      "contentHash": "addb09e15eea4af5f97f96a394794e1507853d166d6ce72d7d111579549ac951",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured"
     },
     "action-61": {
-      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
+      "revision": "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
-      "contentHash": "55861616605e2c03b28b72240d6e4848d9556b7f447ee0069067de08fc5606b0",
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged"
+      "contentHash": "e9c515fdf42f92a874b796bc64d533e86e6852a97f9efd8004f55f3177f3e2f9",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured"
     },
     "action-62": {
-      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
+      "revision": "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
-      "contentHash": "0bd02a6e448392a52d69bcd50a9ee6ccafee8acc7b4f9d1bc2aba7501c8faec3",
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged"
+      "contentHash": "c122a3dbbfdfe7add86057c856258af5575db9498c839f9f62de5484498c22e9",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured"
     },
     "action-63": {
       "revision": "b2facafa7c6dfe243e888d59df14a67ce148328816cb32d345f5a0da8bf8a9c1",
@@ -10721,12 +10721,12 @@
       "screenshots": "recaptured"
     },
     "action-110": {
-      "revision": "04501c3fe4d5b464f9ba1050dd847a25d56982299ccd9316818284b5520d3721",
+      "revision": "710d8817ce56c7ac77d7ce2079b3bdf3fdde70c4a2522a39960df447698ea3fe",
       "bindingHash": "30f4d21541e2c8cdc4a42fdef58e5f943033648f2958211ec5d7d5223bac94c2",
-      "contentHash": "8dbf93c3465f5f3913a21de0147b50b51fe74b7d418cabd2f5cb68767f99bc55",
-      "reviewedAt": "2026-12-20T04:33:02.508Z",
-      "note": "已按步骤和实拍核对名册、武将与部队详情、敌情筛选、宝物授予与收回、三类装备、效果和锁定提示及宝物编辑器。本轮修改限于 AI 整补、调运和出征评估，未改变上述交互、数据可见范围或宝物效果。",
-      "screenshots": "unchanged"
+      "contentHash": "395952dfc8b0ac8f5bd7b33b957ecb4d8cbffe215cd0f22af1490a0569cffeaa",
+      "reviewedAt": "2026-12-20T04:37:03.434Z",
+      "note": "规则169复拍宝物授予、收回、装备、详情和横屏编辑。查吴子可见先锋及选练锐卒的取意；改配、存读与普通模式和战场界面均已核对。",
+      "screenshots": "recaptured"
     },
     "action-108": {
       "revision": "04e50f2e129e535b376ee14156a41c27de166f34347b7b3d3ba23769071f59d0",

@@ -44,6 +44,8 @@ test('treasure details use short effect fields for all items and edited entry ef
   if(d.kind==='bond')assert.match(text,/原有.*1 或 2 点/);
   if(d.kind==='entry')assert.ok(text.includes(TREASURE_EFFECTS[d.status]));
  }
+ assert.match(fields('wuzi',TREASURE_DESIGNS.wuzi),/先锋 \+1.*选练锐卒/);
+ assert.doesNotMatch(fields('wuzi',changeTreasureEffect(TREASURE_DESIGNS.wuzi,'bond','bondSpear')),/选练锐卒/);
  for(const [key,name] of Object.entries(TREASURE_EFFECTS)){
   const text=fields('redHare',changeTreasureEffect(TREASURE_DESIGNS.redHare,'entry',key,3));
   assert.ok(text.includes(name));
@@ -117,13 +119,23 @@ test('every catalogue item uses the shared grant path and replaces only its own 
   if(old)assert.equal(treasureRecord(s,old).state,'treasury');restore(s);
  }
 });
-test('26 bonds accept a point only for a native 1 or 2, while unrelated bonds remain unavailable',()=>{
+test('the five military classics reward their strategic theme independently of troop type',()=>{
+ const themes={wuzi:'bondVanguard',threeStrategies:'bondWarlord',simaArt:'bondMirror',sixTeachings:'bondScheme',weiliao:'bondFortress'};
+ for(const [id,key] of Object.entries(themes)){
+  assert.equal(TREASURE_DESIGNS[id].bondId,key);
+  assert.ok(ANCIENT_TREASURES.includes(id));
+ }
+ const book={treasureIds:['wuzi']};
+ assert.deepEqual(treasureBondBonuses(book,{bondSpear:2}),[]);
+ assert.deepEqual(treasureBondBonuses(book,{bondVanguard:1}),[{id:'bondVanguard',points:1}]);
+});
+test('21 default bonds accept a point only for a native 1 or 2, while unrelated bonds remain unavailable',()=>{
  const keys=new Set();
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,v])=>v.kind==='bond')){
   keys.add(d.bondId);
   for(const n of [0,1,2,3])assert.deepEqual(treasureBondBonuses({treasureIds:[id]},{[d.bondId]:n}),n===1||n===2?[{id:d.bondId,points:1}]:[],d.name);
  }
- assert.equal(keys.size,26);
+ assert.equal(keys.size,21);
  for(const key of ['Charm','Heroine','Mercy','Wind'])assert.ok(!keys.has('bond'+key));
 });
 test('defensive treasures use a single reduction and independently expiring sources',()=>{
