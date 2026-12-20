@@ -5,7 +5,8 @@ import {passiveAttributes} from './passives.mjs';
 import {statusFraction} from './tactic-power.mjs';
 import {terrainMoveFactor,unitTerrain,TERRAIN_NAMES} from './battlefield.mjs';
 // Shared, derived battle attributes. Never store a second mutable copy in saves.
-import {TROOP_DESIGNS} from './data/design/troops.mjs';
+import {APTITUDE_PERCENT,TROOP_DESIGNS} from './data/design/troops.mjs';
+import {troopAptitude} from './tactic-learning.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {equippedTreasureIds,treasureInSlot} from './treasure-equipment.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
@@ -40,6 +41,15 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  }
  const leadership=u.leadership||0,politics=u.politics??65;
  const atk=[],def=[],martial=[],strategy=[],move=[],range=[],discipline=[];
+ // City guards and decoys have no officer training. A ship uses naval
+ // aptitude where available, otherwise the officer's embarked land branch.
+ if(!u.cityGuard&&!u.isDecoy){
+  const grade=troopAptitude(u),percent=APTITUDE_PERCENT[grade];
+  if(percent){
+   const training={label:'兵种适性 '+'CBAS'[grade],factor:1+percent/100};
+   atk.push(training);def.push(training);
+  }
+ }
  const cell=unitFormationCell(b,u);
  if(cell){
   const label=BATTLE_FORMATIONS[formationId(side,u.armyId)].name+'（'+cell.role+'）';
@@ -79,7 +89,7 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  if(on('slow'))move.push({label:'迟滞',factor:1-statusFraction(u,'slow',.5)});
  if(on('phalanx')||on('root')||on('stun'))move.push({label:on('stun')?'眩晕':on('root')?'定身':'方阵',factor:0});
  stat('supportPower',80,politics*1.4+(u.intellect||0)*.6,'政治 × 140% ＋ 智力 × 60%',supplyPenalty?[{label:'缺粮',factor:1-supplyPenalty}]:[]);
- stat('attack',t.attack+18,leadership*1.35,'统率 × 135%',atk);
+ stat('attack',t.attack+6,leadership*1.5,'统率 × 150%',atk);
  stat('defense',t.defense,leadership*.65,'统率 × 65%',def);
  if(t.range>1){const extra=Math.max(on('longRange')?statusValue(u,'longRange','amount'):0,on('emplaced')?1:0,on('anchored')?statusValue(u,'anchored','amount'):0)-(on('shortRange')?statusValue(u,'shortRange','amount'):0);range.length=0;if(extra)range.push({label:'射程状态（同类取最高）',add:Math.max((t.minRange||1)-t.range,extra)});}
  if(!u.formType&&u.equipment?.siege&&t.move>TROOPS[u.equipment.siege].move)move.push({label:'携带兵器',factor:TROOPS[u.equipment.siege].move/t.move});
@@ -89,9 +99,9 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  const speedFactors=(passives.attackSpeed||[]).reduce((factor,m)=>factor*(m.factor??1),1);
  const weaponSpeed=weapon?.attribute==='attackSpeed'?1+weapon.percent/100:1;
  out.attackInterval=t.interval*intervalFactor/(speedFactors*weaponSpeed);out.minRange=t.minRange||0;
- stat('discipline',t.discipline,politics*.8,'政治 × 80%',discipline);
- stat('martialPower',80,(u.force||0)*2,'武力 × 2',martial);
- stat('strategyPower',80,(u.intellect||0)*2,'智力 × 2',strategy);
+ stat('discipline',t.discipline,politics*.9,'政治 × 90%',discipline);
+ stat('martialPower',62,(u.force||0)*2.3,'武力 × 230%',martial);
+ stat('strategyPower',62,(u.intellect||0)*2.3,'智力 × 230%',strategy);
  out.controlResistance=Math.min(.6,out.discipline/(out.discipline+150));
  out.damageReduction=1-(on('phalanx')?1-statusFraction(u,'phalanx',.3):1)*(on('ward')?1-effectiveStatus(b||{tick},u,'ward').percent/100:1);
  return out;

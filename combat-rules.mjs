@@ -1,6 +1,6 @@
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 // Shared by targeting, simulation and UI; keep all intent sources on one cap.
-export const COMBAT = Object.freeze({ stepMs:700, damageScale:1.05, intentCap:100 });
+export const COMBAT = Object.freeze({ stepMs:700, damageScale:1.15, intentCap:100 });
 // Calendar pacing is independent of per-hit damage and playback speed.
 export const CAMPAIGN_TIME = Object.freeze({daysPerTurn:10,stepsPerDay:24,maxBattleDays:30});
 // Per basic attack / surviving direct hit. No passive regeneration or decay.
@@ -18,4 +18,4 @@ export const FORMATION = Object.freeze({maxMove:1,hasteMove:.25,localRange:3,nea
 export const WOUNDED_SHARE=.5;
 export const woundedTotal=u=>Math.floor(((u.battleDamage??u.initial-u.hp)-(u.battleDeserted||0))*WOUNDED_SHARE);
 export const battleWounded=u=>Math.max(0,woundedTotal(u)-(u.healed||0));
-export const RULES_VERSION = 164;
+export const RULES_VERSION = 165;

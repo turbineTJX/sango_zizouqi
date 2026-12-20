@@ -24,16 +24,18 @@ test('panel offense sums current soldiers, while defensive attributes do not shr
 });
 
 function remnant(id,type,skill,hp=100){
- const equipment=TROOPS[type].category==='equipment';const x=equipment?currentBattle(skill,type,{requireS:true}):null,b=x?.b??createScenario('officer-lab',771,20,[id]).battle,u=x?.u??b.sides[0].units[0];
- Object.assign(u,{type:equipment?u.type:type,hp,retreatAt:null,battleDamage:u.initial-hp,x:equipment?u.x:4,y:3,intent:0,cooldown:0});
+ const equipment=TROOPS[type].category==='equipment',weapon=TROOPS[type].equipmentSlot==='siege';
+ const x=equipment&&!weapon?currentBattle(skill,type,{requireS:true}):null,b=x?.b??createScenario('officer-lab',771,20,[id]).battle,u=x?.u??b.sides[0].units[0];
+ if(weapon)u.equipment.siege=type;
+ Object.assign(u,{type:weapon?'archer':x?u.type:type,hp,retreatAt:null,battleDamage:u.initial-hp,x:x?u.x:4,y:3,intent:0,cooldown:0});
  const fixed=learnedTacticIds(u);
- if(skill)assert.ok(fixed.includes(skill),`${id}/${type} must own ${skill}`);
- const loadout=[...new Set([...(skill?[skill]:[]),...fixed])];
- assert.equal(learnFixtureTactics(u,loadout),null);
+ assert.equal(learnFixtureTactics(u,fixed),null);
+ const loadout=unitTactics(u).map(t=>t.id);
+ if(skill)assert.ok(loadout.includes(skill),`${id}/${type} must own ${skill}`);
  u.skillReady=Object.fromEntries(loadout.map(s=>[s,s===skill?0:9999]));
  // Stationary targets isolate the attack under test; intent still comes from real basic attacks.
  b.sides[1].units.forEach((d,i)=>{
-  Object.assign(d,{hp:8000,maxHp:8000,initial:8000,level:1,x:(equipment?u.x+2:5)+i%2,y:equipment?3:2+Math.floor(i/2),cooldown:9999,intent:0});
+  Object.assign(d,{hp:8000,maxHp:8000,initial:8000,level:1,x:(equipment?u.x+2:5)+i%2,y:x?3:2+Math.floor(i/2),cooldown:9999,intent:0});
   d.skillReady=Object.fromEntries(unitTactics(d).map(s=>[s.id,9999]));d.statuses.phalanx={until:9999};if(equipment)syncCombatForm(b,d);
  });
  lockDeployment(b);return {b,u};
@@ -53,7 +55,7 @@ test('ordinary attacks use the displayed attack once, without a second troop mul
 for(const [id,type,skill] of [
  ['person-661','spear','unique-person-661'],['person-433','spear','unique-person-433'],
  ['person-99','cavalry','unique-person-99'],['person-246','archer','unique-person-246'],
- [tacticHolder('scatter','archer',[],true),'archer','scatter'],[tacticHolder('fire','archer',[],true),'archer','fire'],['ju','siege','tremor'],
+ [tacticHolder('scatter','archer',[],true),'archer','scatter'],[tacticHolder('fire','archer',[],true),'archer','fire'],['ju','tower','siegeVolley'],
  ['shao','siege','bombard'],['person-246','ship','broadside'],
 ])test(`100 survivors: ${skill} earns intent and cannot destroy a 48,000-soldier army`,()=>{
  const {b,u}=remnant(id,type,skill);let damage=0;
@@ -69,15 +71,18 @@ for(const [id,type,skill] of [
  assert.ok(b.sides[1].units.every(d=>d.hp>7000));
 });
 
-test('firestorm is bounded by friendly power, not enemy army size',()=>{
- function run(enemyHp){
-  const {b,u}=remnant('person-246','crossbow',null);
+test('firestorm scales with friendly power at fixed enemy unit count',()=>{
+ function run(hp,enemyHp){
+  const {b,u}=remnant('person-603','crossbow',null,hp);
   u.cooldown=9999;u.skillReady=Object.fromEntries(u.tactics.map(s=>[s,9999]));
   for(const d of b.sides[1].units)d.hp=d.initial=d.maxHp=enemyHp;
   for(let i=0;i<240&&!b.result&&b.commandProgress<COMMAND_RESOURCE.capacity;i++)stepBattle(b);
   assert.equal(issueCommand(b,'zhou-redcliffs',chooseStratagemPoint(b,AREA_DESIGNS['zhou-redcliffs'],0)),null);
-  const loss=b.sides[1].units.reduce((n,d)=>n+(d.statuses.burn?.amount||0)*12,0);
-  assert.ok(loss<100);return loss;
+  return b.sides[1].units.reduce((n,d)=>n+(d.statuses.burn?.amount||0)*AREA_DESIGNS['zhou-redcliffs'].duration,0);
  }
- assert.equal(run(3000),run(30000));
+ const small=run(100,3000),full=run(3000,3000);
+ assert.ok(small<100);
+ assert.ok(full>small);
+ assert.equal(small,run(100,30000));
+ assert.equal(full,run(3000,30000));
 });

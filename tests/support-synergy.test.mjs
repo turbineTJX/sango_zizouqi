@@ -26,14 +26,14 @@ const exhaust=u=>{for(const t of unitTactics(u))u.tacticCasts[t.id]=tacticUseLim
 
 test('二乔与甄氏提供战歌，郭淮提供护卫，每人至多一种',()=>{
  for(const n of ['小乔','大乔','甄氏'])assert.deepEqual(A[id(n)],{bondSong:2});
- assert.deepEqual(A[id('郭淮')],{bondEscort:1});
- assert.deepEqual(A[id('周瑜')],{bondSong:1});
+ assert.deepEqual(A[id('郭淮')],{bondEscort:2});
+ assert.deepEqual(A[id('周瑜')],{bondSong:2});
 });
 
 test('一千兵小乔真实普攻支援两格外周瑜，双方保存续战相同',()=>{
  for(const side of [0,1]){
   const x=scene([['周瑜','archer',5000],['小乔','archer']],side),[core,support]=x.us;
-  assert.deepEqual(sideBonds(x.b,side).bondSong,{points:3,tier:1});
+  assert.deepEqual(sideBonds(x.b,side).bondSong,{points:4,tier:1});
   core.intent=97;support.cooldown=0;stepBattle(x.b);
   assert.equal(core.intent,100);assert.ok(x.b.effects.some(e=>e.from===support.id&&e.to===core.id&&e.label==='战歌'&&e.intentGained===3));
   assert.ok(!x.b.effects.some(e=>e.label==='倾国'));
@@ -79,9 +79,9 @@ test('战歌排除三格外、后备、避战与离场友军，控制中的提�
 test('周瑜与二乔的战歌只计算实际在场者，两名后备不再提供点数',()=>{
  for(const side of [0,1]){
   const x=scene([['周瑜','archer',5000],['小乔','archer'],['大乔','archer']],side);
-  assert.deepEqual(sideBonds(x.b,side).bondSong,{points:5,tier:1});
-  x.us[2].status='reserve';assert.deepEqual(sideBonds(x.b,side).bondSong,{points:3,tier:1});
-  x.us[1].status='reserve';assert.deepEqual(sideBonds(x.b,side).bondSong,{points:1,tier:0});
+  assert.deepEqual(sideBonds(x.b,side).bondSong,{points:6,tier:2});
+  x.us[2].status='reserve';assert.deepEqual(sideBonds(x.b,side).bondSong,{points:4,tier:1});
+  x.us[1].status='reserve';assert.deepEqual(sideBonds(x.b,side).bondSong,{points:2,tier:1});
  }
 });
 

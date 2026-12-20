@@ -118,6 +118,9 @@ test('a funded large faction gathers actual troops and launches multiple columns
  const enemyIds=new Set(target.units.map(u=>u.id)),ids=Object.keys(OFFICER_BY_ID).filter(id=>!enemyIds.has(id));let at=0;
  for(const [i,c]of sources.entries()){
   Object.assign(c,{owner:'yuan',x:-i*8,y:0,gold:50000,grain:50000,manpower:30000,granary:6});c.domestic.owner='yuan';gateDurability(c).hp=100000;
+  // Keep a real depot buffer. With every soldier dispatched, the projected
+  // food demand alone can fall just below the 2500 home minimum.
+  c.budget.grainReserve=1000;
   c.units=Array.from({length:7},(_,n)=>({...makeOfficer(ids[at++],3000,n,3),homeCity:c.id}));
  }
  // planningFront normally starts with a destroyed gate, which awards an

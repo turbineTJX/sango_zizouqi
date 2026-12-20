@@ -980,8 +980,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T15:34:01.769Z",
-    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
+    "capturedAt": "2026-12-20T01:35:03.512Z",
+    "sourceHash": "1facb15555601dac383732b6572bbf5137d705df3202e0f565c9ed63ef7b977a"
   },
   "battle-appointments": {
     "title": "按实际军团任命指挥",
@@ -2744,8 +2744,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T08:03:57.257Z",
-    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
+    "capturedAt": "2026-12-20T01:39:51.216Z",
+    "sourceHash": "3460ca873c09e9c8fd76f181ed47d0a986a78a958902d070f509531f835fc25b"
   },
   "stratagem-cooldowns": {
     "title": "军略已满，列表显示剩余冷却与本场次数",
@@ -2948,8 +2948,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T15:34:03.997Z",
-    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
+    "capturedAt": "2026-12-20T01:35:07.276Z",
+    "sourceHash": "1facb15555601dac383732b6572bbf5137d705df3202e0f565c9ed63ef7b977a"
   },
   "lesson-catalog": {
     "title": "从合肥开始的六场教学战役",
@@ -3740,8 +3740,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T15:34:02.339Z",
-    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
+    "capturedAt": "2026-12-20T01:35:04.437Z",
+    "sourceHash": "1facb15555601dac383732b6572bbf5137d705df3202e0f565c9ed63ef7b977a"
   },
   "formation-details": {
     "title": "部队详细情报中的军团阵法和本队阵位",
@@ -3752,7 +3752,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T15:34:04.807Z",
-    "sourceHash": "20bccaa53f1c0ffead623dc1171d4e093103f225cfd6bb3330bf4c499a34b574"
+    "capturedAt": "2026-12-20T01:35:08.725Z",
+    "sourceHash": "1facb15555601dac383732b6572bbf5137d705df3202e0f565c9ed63ef7b977a"
   }
 }

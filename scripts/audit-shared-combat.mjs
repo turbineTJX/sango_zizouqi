@@ -1,4 +1,4 @@
-// Run the same inputs against different checkouts with --source=... --out=... [--validation] [--phase=base|formations|live|history].
+// Run the same inputs against different checkouts with --source=... --out=... [--validation] [--phase=base|formations|live|history|field].
 import assert from 'node:assert/strict';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -23,7 +23,9 @@ const validation=Object.hasOwn(args,'validation');
 const phase=args.phase||'base';
 const plans=phase==='formations'?await load('battle-formations'):null;
 const sum=(rows,fn)=>rows.reduce((n,r)=>n+fn(r),0);
-const seeds=phase==='history'?Array.from({length:16},(_,i)=>1072139+i*223):validation?[937181,953237]:[617113,683021];
+const seeds=phase==='history'?Array.from({length:16},(_,i)=>1072139+i*223)
+ :phase==='field'&&validation?[937181,953237,961721,973201,981437,997411]
+ :validation?[937181,953237]:[617113,683021];
 const types=['halberd','archer','spear','cavalry','archer','spear','halberd','cavalry','archer','spear'];
 const ships=['mengchong','louShip','ship','fightingShip'];
 // Separate armies have similar command and martial ability. The stronger
@@ -35,10 +37,15 @@ const people=ordered(ordinary),veterans=ordered(elite);
 const cases=[];
 for(const seed of seeds)for(const side of [0,1])for(const allocation of ['equal','weighted']){
  const options={seed,side,allocation};
- if(phase==='live'||phase==='history'){
+ // Preset budgets and scripted events are for scenario diagnostics only.
+ if(phase==='history'){
   if(allocation==='equal')for(const {id} of HISTORICAL_BATTLES)cases.push({...options,scene:id,comparison:'history'});
-  if(phase==='history')continue;
+ }else if(phase==='live'){
   for(const scene of ['pair','siege','water','columns'])for(const comparison of ['numbers','quality'])cases.push({...options,scene,comparison});
+ }else if(phase==='field'){
+  // Full personal kits and commands at equal strength, then vary one side.
+  for(const comparison of ['peer','plus5','plus10','numbers','quality','outnumbered'])
+   cases.push({...options,scene:'field',comparison});
  }else if(phase==='formations'){
   for(const scene of ['field','siege','water','columns'])for(const formation of Object.keys(plans.BATTLE_FORMATIONS))
    cases.push({...options,scene,comparison:'placement',formation});
@@ -57,14 +64,15 @@ function opening(job){
  }
  const strong=['quality','outnumbered'].includes(comparison);
  const count=({duel:1,pair:2,columns:10})[scene]||6;
- const mapId=(validation?['plain-crossroads','hill-plateau']:['plain-open','plain-ridges'])[seeds.indexOf(seed)];
+ const mapId=(validation?['plain-crossroads','hill-plateau']:['plain-open','plain-ridges'])[seeds.indexOf(seed)%2];
  const start=(validation?20:0)+seeds.indexOf(seed)*5;
  const team=i=>types.slice(0,count).map((type,j)=>{
   const p=people[(start+j*5)%people.length],q=people[(start+j*5+1)%people.length];
   const u=strong&&!i?veterans[(start+j)%veterans.length]:((i+j)%2?p:q);
   const weighted=allocation==='weighted'?[1.2,.8,1.1,.9,1,1,1.2,.8,1,1][j]:1;
-  const extra=comparison==='numbers'&&!i||comparison==='outnumbered'&&i;
-  const troops=Math.round((count<=2?2000:3000)*weighted*(extra?1.25:1));
+  const bonus=i===0?({plus5:1.05,plus10:1.10,numbers:1.25}[comparison]??1)
+    :comparison==='outnumbered'?1.25:1;
+  const troops=Math.round((count<=2?2000:3000)*weighted*bonus);
   const equipment={ship:scene==='water'?ships[j%4]:null,siege:scene==='siege'&&!i&&j===2?'ram':null};
   return {id:u.id,level:count<=2?1:5,type,troops,equipment,retreatAt:null};
  });

@@ -1,5 +1,5 @@
 import {hexDistance} from '../hex-grid.mjs';
-import {currentBattle} from './helpers/current-battle.mjs';
+import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {frontlineCapacity,validFrontline} from '../army-trait-rules.mjs';
 import {appointTestCommanders} from './helpers/commanders.mjs';
 import {TACTICS_BOOK} from '../tactics.mjs';
@@ -236,6 +236,9 @@ test('intent grows from actual attacks and surviving hits, never elapsed time', 
 });
 test('a ready tactic casts with fixed intent expenditure, regardless of morale or attack cooldown', () => {
   const s=duel(),b=s.battle,a=b.sides[0].units[0];
+  // A second learned move can outrank a single-target cleave when both are ready.
+  a.skillReady=Object.fromEntries(unitTactics(a).map(t=>[t.id,99]));
+  readyCurrent({u:a},'cleave');
   const intent=unitTactics(a).find(s=>s.id==='cleave').threshold+17;
   a.intent=intent;a.morale=0;a.cooldown=99;a.skillCooldown=999;
   stepBattle(b);

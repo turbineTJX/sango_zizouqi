@@ -10,21 +10,46 @@ import {captureScenarioDeployment,restoreScenarioDeployment} from '../scenario-d
 import {sideCell} from '../hex-grid.mjs';
 import {establishFormation} from '../formation-behavior.mjs';
 import {configureReserveEntry} from '../reserve-entry.mjs';
-import {recoverableWounded} from '../tactics.mjs';
+import {recoverableWounded,unitTactics} from '../tactics.mjs';
 import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {setStatus} from '../tactics.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {appointBattleRoles} from '../battle-appointments.mjs';
+import {sideBondDetails,advanceBonds,validBondGrowth} from '../bonds.mjs';
 
-test('leadership shifts both attack and defense, keeping 72 as pivot and attrition linear',()=>{
+test('leadership shifts both attack and defense, and attrition remains linear',()=>{
  const {u}=currentBattle('spearThrust','spear');
  for(const leadership of [60,72,90]){
-  const p={...u,hp:3000,leadership,commandBonus:0},stats=unitAttributes(p);
-  assert.ok(Math.abs(stats.attack-(86+18+leadership*1.35))<1e-8);
-  assert.ok(Math.abs(stats.defense-(100+leadership*.65))<1e-8);
+  const p={...u,id:'test-unit',aptitudes:{spear:2},hp:3000,leadership,commandBonus:0},stats=unitAttributes(p);
+  assert.ok(Math.abs(stats.attack-(88+6+leadership*1.5))<1e-8);
+  assert.ok(Math.abs(stats.defense-(102+leadership*.65))<1e-8);
   const half=unitAttributes({...p,hp:1500});
   for(const key of ['attack','siege','martialPower','strategyPower','supportPower'])assert.equal(half[key],stats[key]/2);
   assert.equal(half.defense,stats.defense);
+ }
+});
+test('training follows current form and grades, without scaling tactics or counting soldiers twice',()=>{
+ const x=currentBattle('spearThrust','spear');
+ const p={...x.u,id:'test-unit',hp:3000,commandBonus:0,advisorBonus:0,force:80,intellect:90,politics:70};
+ const neutral=unitAttributes({...p,aptitudes:{spear:2}});
+ assert.equal(neutral.discipline,103);
+ assert.equal(neutral.martialPower,246);
+ assert.ok(Math.abs(neutral.strategyPower-269)<1e-8);
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8);
+ for(const [grade,percent] of [94,97,100,103].entries()){
+  const u={...p,aptitudes:{spear:grade}},a=unitAttributes(u);
+  for(const key of ['attack','defense','siege'])close(a[key],neutral[key]*percent/100);
+  for(const key of ['martialPower','strategyPower','supportPower','discipline'])assert.equal(a[key],neutral[key]);
+  const ship={...u,formType:'ship'},naval=unitAttributes(ship);
+  const separate=unitAttributes({...ship,aptitudes:{spear:0,ship:grade,siege:2}});
+  const base=unitAttributes({...ship,aptitudes:{spear:2}});
+  for(const key of ['attack','defense']){
+   close(separate[key],naval[key]);close(naval[key],base[key]*percent/100);
+  }
+  const equipped={...u,equipment:{siege:'ram',ship:'ship'}};
+  assert.equal(unitAttributes(equipped).attack,a.attack);
+  assert.equal(unitAttributes({...equipped,formType:'ram',aptitudes:{spear:grade,ship:0,siege:2}}).siege,
+   unitAttributes({...equipped,formType:'ram',aptitudes:{spear:2}}).siege);
  }
 });
 test('actual basic, martial and intellect hits use distinct offense and resistance paths',()=>{
@@ -56,6 +81,24 @@ const draft=()=>({terrain:'land',seed:161701,limit:360,ownTeam:[unit('dun'),unit
  enemyTeam:[unit('yan'),unit('wen','cavalry'),unit('shao','archer')],
  reinforcements:[{side:0,tick:3,name:'后援',team:[unit('jin'),unit('jia','archer')]}]});
 const step=b=>stepBattle(b,{aiSides:[],pauseForReinforcements:true});
+test('real support grows into a second escort tier while the reserve cannot contribute',()=>{
+ const ids=['person-337','person-77','person-668','person-246','person-610','person-424','jin'];
+ const input={...draft(),reinforcements:[]};
+ input.ownTeam=ids.map((id,i)=>({...unit(id),level:10,first:i<6}));
+ const state=generateBattle(input),b=state.battle;
+ const troops=b.sides[0].units;
+ assert.equal(troops.at(-1).status,'reserve');
+ assert.equal(lockDeployment(b),null);
+ const details=sideBondDetails(b,0);
+ assert.deepEqual(details.bondEscort,{points:7,tier:2,holders:3,treasurePoints:0});
+ assert.deepEqual(details.bondSong,{points:2,tier:1,holders:1,treasurePoints:0});
+ validateSave(state);
+ const copy=structuredClone(troops[3]),actions=unitTactics(copy);
+ copy.level=1;advanceBonds(copy);assert.deepEqual(copy.bondGrowth.levels,{bondSong:1});
+ copy.level=10;advanceBonds(copy);assert.ok(validBondGrowth(copy));
+ assert.deepEqual(copy.bondGrowth,troops[3].bondGrowth);
+ assert.deepEqual(unitTactics(copy),actions);
+});
 test('each formation covers every home cell, rotates both axes and has bounded bonuses',()=>{
  for(const [id,plan] of Object.entries(BATTLE_FORMATIONS)){
   assert.equal(plan.rows.length,8);
@@ -64,7 +107,7 @@ test('each formation covers every home cell, rotates both axes and has bounded b
    const point={x,y},cell=formationCell(id,point);
    assert.ok(cell);roles.add(cell.role);
    assert.deepEqual(cell,formationCell(id,sideCell(point,1),1));
-   assert.ok(Math.abs(cell.attack??0)<=8&&Math.abs(cell.defense??0)<=8&&Math.abs(cell.intent??0)<=3);
+   assert.ok(Math.abs(cell.attack??0)<=13&&Math.abs(cell.defense??0)<=18&&Math.abs(cell.intent??0)<=4);
   }
   assert.equal(roles.size,3);
  }
@@ -83,8 +126,8 @@ for(const i of [0,1])test('the commander changes only the formation, preview and
  before.sides[i].formations[armyId]='wedge';
  assert.deepEqual(b,before);
  const preview=unitAttributes(u,b);
- assert.ok(Math.abs(preview.attack-base.attack*1.07)<1e-8);
- assert.ok(Math.abs(preview.defense-base.defense*.96)<1e-8);
+ assert.ok(Math.abs(preview.attack-base.attack*1.13)<1e-8);
+ assert.ok(Math.abs(preview.defense-base.defense*.94)<1e-8);
  assert.equal(unitFormationCell(b,u).role,'前锋');
  assert.equal(lockDeployment(b),null);
  assert.equal(unitAttributes(u,b).attack,preview.attack);

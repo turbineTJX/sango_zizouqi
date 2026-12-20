@@ -86,13 +86,18 @@ test('ranged fire remains single-target outside contact and siege minimum range 
 });
 
 test('shields and different defenses resolve independently without reallocating blocked damage',()=>{
-  const x=scene(3),control=scene(3);
+  const x=scene(3),control=scene(3),unarmored=scene(3);
   setStatus(x.b,x.targets[0],'shield',5,{amount:9999,source:'test',label:'护盾'});
-  x.targets[1].leadership=100;
-  stepBattle(x.b);stepBattle(control.b);
+  // Compare shields with identical defenses so the shared rounding remainder
+  // is identical too. Change only the middle defender in the third run.
+  x.targets[1].leadership=control.targets[1].leadership=100;
+  unarmored.targets[1].leadership=30;
+  stepBattle(x.b);stepBattle(control.b);stepBattle(unarmored.b);
   assert.equal(hits(x)[0].damage,0);assert.ok(hits(x)[0].shieldAbsorbed>0);
+  assert.equal(hits(x)[0].shieldAbsorbed,hits(control)[0].damage);
   assert.equal(hits(x)[2].damage,hits(control)[2].damage);
-  assert.ok(hits(x)[1].damage<hits(control)[1].damage);
+  assert.equal(hits(x)[1].damage,hits(control)[1].damage);
+  assert.ok(hits(x)[1].damage<hits(unarmored)[1].damage);
 });
 
 test('an enchanted contact attack consumes one charge and divides extra fire damage',()=>{

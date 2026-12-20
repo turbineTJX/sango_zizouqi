@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {createScenario} from './helpers/scenarios.mjs';
 import {battleStratagems,chooseArmyAdvisor,lockDeployment,stepBattle,validateSave,unitAttributes} from '../engine.mjs';
 import {planEnemyArmy} from '../battle-ai.mjs';
+import {chooseBattleFormation} from '../battle-formations.mjs';
 import {hexDistance} from '../hex-grid.mjs';
 import {canOccupy} from '../battlefield.mjs';
 import {validLoadout} from '../tactics.mjs';
@@ -19,6 +20,8 @@ test('自定义战役双方使用相同战略姿态，自动军师补充已有�
   const army=state.armies[i];
   assert.ok(state.armies.every(a=>a.tactic==='balanced'));assert.ok(state.battle.sides.every(a=>a.tactic==='balanced'));
   assert.equal(army.advisor,'person-366');assert.deepEqual(battleStratagems(state.battle,i),['fortify','swift']);
+  // Neutralize the automatic enemy formation before comparing the two commanders.
+  assert.equal(chooseBattleFormation(state.battle,army.id,'line',i),null);
  }
  const a=unitAttributes(b.sides[0].units[0],b),z=unitAttributes(reverse.battle.sides[1].units[0],reverse.battle);
  assert.equal(a.attack,z.attack);assert.equal(a.defense,z.defense);
