@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
-import {ASSET_ROOT,PROJECT_ROOT} from '../asset-workspace.mjs';
+import {ASSET_ROOT,PROJECT_ROOT,assetFile} from '../asset-workspace.mjs';
 import {allOfficerVoiceLines} from '../officer-voice-lines.mjs';
 import {NEURAL_VOICE_PROFILES,officerVoiceDirection} from './officer-voice-direction.mjs';
 import {QWEN_VOICE_PROFILES,officerQwenVoiceDirection} from './officer-qwen-voice-direction.mjs';
@@ -127,11 +127,26 @@ credits.characters=Object.fromEntries(Object.entries(OFFICER_CHARACTER_VOICES).m
 credits.characterReference=CHARACTER_VOICE_REFERENCE;
 credits.tool.characterModels={design:'https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign',reuse:'https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base',license:'Apache-2.0',method:'VoiceDesign original reference followed by Base voice reuse; no cast audio samples.'};
 credits.delivery=lines.map(({id,voice,rate,pitch,speaker,instruct,character,design})=>({id,voice,rate,pitch,speaker,instruct,character,design}));
-await writeFile(resolve(out,'credits.json'),JSON.stringify(credits,null,2)+'\n');
 // Read immediately before publishing so unrelated art updates are preserved.
-// A partial render never replaces the currently working public voice catalog.
+// This renderer owns the base dialogue only. Keep separately reviewed packs
+// and their provenance when the base voices are regenerated.
 const path=resolve(ASSET_ROOT,'manifest.json'),catalog=JSON.parse(await readFile(path,'utf8'));
-catalog.voices=voices;catalog.voiceCredits='./assets/voices/'+revision+'/credits.json';
+const retained=Object.keys(catalog.voices||{}).filter(id=>!Object.hasOwn(voices,id));
+if(retained.length){
+ const previous=JSON.parse(await readFile(assetFile(catalog.voiceCredits),'utf8'));
+ const delivery=new Map(previous.delivery.map(row=>[row.id,row]));
+ for(const id of retained){
+  const row=delivery.get(id);
+  if(!row||!previous.characters?.[row.character])throw Error('Missing retained voice credits: '+id);
+  credits.characters[row.character]=previous.characters[row.character];
+  credits.delivery.push(row);
+ }
+ credits.clips=credits.delivery.length;
+ credits.namedExpansion=previous.namedExpansion;
+}
+const creditName=retained.length?'credits-'+hash(JSON.stringify(credits)).slice(0,12)+'.json':'credits.json';
+await writeFile(resolve(out,creditName),JSON.stringify(credits,null,2)+'\n');
+catalog.voices={...catalog.voices,...voices};catalog.voiceCredits='./assets/voices/'+revision+'/'+creditName;
 catalog.revision=String(catalog.revision).replace(/-voice-[a-f0-9]+/g,'')+'-voice-'+hash(JSON.stringify(voices)).slice(0,8);
 const temporary=path+'.voice-tmp';await writeFile(temporary,JSON.stringify(catalog,null,2)+'\n');await rename(temporary,path);
 console.log(JSON.stringify({clips:lines.length,bytes,root:out,revision}));

@@ -9,7 +9,7 @@ import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
 import {s11Template} from '../data/design/s11-abilities.mjs';
 import {FAMOUS_OFFICERS} from '../famous-officers.mjs';
 import {NAMED_VOICE_ROSTER,NAMED_VOICE_TAKES,namedVoiceId} from '../officer-voice-roster.mjs';
-import {allOfficerVoiceLines,officerVoiceLine,officerVoiceProfile,officerVoiceOptions,VOICE_PROFILES} from '../officer-voice-lines.mjs';
+import {allOfficerVoiceLines,officerVoiceLine,officerVoiceProfile,officerVoiceOptions,resolveNamedRecording,VOICE_PROFILES} from '../officer-voice-lines.mjs';
 import {BattleVoiceReader,StrategicVoiceReader,isVoiceRuler} from '../officer-voice-events.mjs';
 import {OfficerVoicePlayer,selectOfficerDeviceVoice} from '../officer-voice-player.mjs';
 import {sanitizeVoiceCatalog,catalogAssetURLs} from '../asset-catalog.mjs';
@@ -205,6 +205,37 @@ test('SP11 counterparts keep their scenario speaker ID and use the original voic
   }
   assert.equal(officerVoiceLine({...o,personality:o.personality%4+1},'start').character,undefined);
  }
+});
+
+test('the shipped voice catalog resolves every reviewed take, including aliases and ruler variants',async t=>{
+ const raw=JSON.parse(await readFile(new URL('../assets/manifest.json',import.meta.url),'utf8'));
+ const library=sanitizeVoiceCatalog(raw.voices);
+ const {p}=playbackFixture();t.after(()=>p.destroy());p.setLibrary(library);
+ const expected=new Set(allOfficerVoiceLines().map(line=>line.id));
+ const credits=JSON.parse(await readFile(new URL('../'+raw.voiceCredits,import.meta.url),'utf8'));
+ assert.equal(p.voicePacks.size,88);
+ for(const person of NAMED_VOICE_ROSTER){
+  if(Object.hasOwn(OFFICER_CHARACTER_VOICES,person.id))continue;
+  assert.equal(credits.characters[person.id].name,person.name);
+  assert.equal(credits.characters[person.id].clips,NAMED_VOICE_TAKES.length);
+  for(const key of NAMED_VOICE_TAKES){
+   const id='character-'+person.id+'-'+key;
+   expected.add(id);
+   const event=key.replace(/^ruler-/,'').replace(/-(rare|alt)$/,'');
+   for(const o of [person,person.counterpart].filter(Boolean)){
+    const cue=officerVoiceLine(o,event,{sovereign:key.startsWith('ruler-')});
+    const resolved=resolveNamedRecording(cue,p.voicePacks,library);
+    assert.equal(resolved.officerId,o.id);
+    assert.equal(resolved.character,person.id);
+    const options=officerVoiceOptions(resolved,library);
+    assert.ok(options[key.endsWith('-rare')?'rare':'regular'].some(take=>take.id===id&&take.text===library[id].text),id);
+   }
+  }
+ }
+ assert.deepEqual(new Set(Object.keys(library)),expected);
+ assert.deepEqual(new Set(credits.delivery.map(item=>item.id)),expected);
+ assert.equal(credits.clips,expected.size);
+ assert.equal(new Set(Object.values(library).map(c=>c.sha256)).size,expected.size);
 });
 
 test('partial pack review plays the requested take and reloads a replacement under the same id',async t=>{

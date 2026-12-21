@@ -7,6 +7,8 @@ import {newCampaign,serializeCampaign,beginExecution,advanceCampaignDay} from '.
 import {assignDomestic,ACTIONS,decideDomesticProposal} from '../domestic.mjs';
 import {cityStaffStatus,pendingDomesticAlerts,acknowledgeDomesticAlerts} from '../domestic-feedback.mjs';
 import {allOfficerVoiceLines} from '../officer-voice-lines.mjs';
+import {NAMED_VOICE_ROSTER,NAMED_VOICE_TAKES} from '../officer-voice-roster.mjs';
+import {OFFICER_CHARACTER_VOICES} from '../officer-character-voices.mjs';
 
 const host=await audioBrowser(4316),out=fileURLToPath(new URL('../.local/officer-voice-ui/',import.meta.url)),errors=[];
 await mkdir(out,{recursive:true});
@@ -28,12 +30,12 @@ try{
  await page.locator('[data-action="audio-voice-preview"]').click();await page.waitForFunction(()=>heardExpectedVoice());
  assert.ok(await page.locator('#officer-voice').isVisible());assert.match(await page.locator('#officer-voice').innerText(),/曹操/);await page.screenshot({path:out+'settings-desktop.png'});
  const sample=page.locator('[data-action="audio-voice-preview"]');
- for(let i=1;i<12;i++){
+ for(let i=1;i<NAMED_VOICE_ROSTER.length;i++){
   await sample.click();
   await page.waitForFunction(count=>spoken.length>count,i);
  }
  const samples=await page.evaluate(()=>spoken.slice());
- assert.equal(new Set(samples.map(line=>line.name)).size,12);
+ assert.deepEqual(new Set(samples.map(line=>line.name)),new Set(NAMED_VOICE_ROSTER.map(o=>o.name)));
  assert.ok(samples.every(line=>line.recorded));assert.equal(await page.evaluate(()=>liveAudio.officerVoice.cooldowns.size),0);
  const aside=await page.evaluate(async()=>{
   const {officerVoiceLine}=await import('./officer-voice-lines.mjs'),{OFFICER_BY_ID}=await import('./officer-catalog.mjs');
@@ -72,14 +74,15 @@ try{
  assert.equal(new Set(characterVoices.map(row=>row.character)).size,12);
  for(const row of characterVoices){assert.equal(row.character,row.officerId);assert.equal(row.recorded,true);}
  const sharedVoices=await page.evaluate(async()=>{
+  const {NAMED_VOICE_ROSTER}=await import('./officer-voice-roster.mjs');
   const {SP11_PEOPLE}=await import('./data/design/s11-openings.mjs');
+  const {BASE_OFFICER_CATALOG}=await import('./officer-catalog.mjs');
+  const officers=new Map([...BASE_OFFICER_CATALOG,...SP11_PEOPLE].map(o=>[o.id,o]));
   const {officerVoiceLine}=await import('./officer-voice-lines.mjs');
-  const {s11Template}=await import('./data/design/s11-abilities.mjs');
-  const {OFFICER_CHARACTER_VOICES}=await import('./officer-character-voices.mjs');
   const rows=[];
-  for(const officer of SP11_PEOPLE){
-   const expected=s11Template(officer)?.counterpart;
-   if(!OFFICER_CHARACTER_VOICES[expected])continue;
+  for(const {id:expected,counterpart} of NAMED_VOICE_ROSTER){
+   if(!counterpart)continue;
+   const officer=officers.get(counterpart.id);
    const line=officerVoiceLine(officer,'acknowledge');
    const ok=await liveAudio.playOfficer(line,{preview:true});
    const current=liveAudio.officerVoice.current;
@@ -87,7 +90,7 @@ try{
   }
   liveAudio.stopOfficerSpeech();return rows;
  });
- assert.equal(sharedVoices.length,10);
+ assert.equal(sharedVoices.length,63);
  for(const row of sharedVoices){assert.equal(row.id,row.officerId);assert.equal(row.owner,row.expected);assert.ok(row.recorded);}
  const prefs=await page.evaluate(()=>({...liveAudio.preferences}));
  await page.locator('[data-audio-volume="voice"]').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -105,9 +108,23 @@ try{
  const spokenCount=await page.evaluate(()=>spoken.length);await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>spoken.length),spokenCount);
  const cached=await page.evaluate(async()=>{
   await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(ok=>navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true}));
-  await liveAudio.officerVoice.warmLibrary();const entries=Object.values(liveAudio.officerVoice.library);return {count:entries.length,all:(await Promise.all(entries.map(e=>caches.match(e.url)))).every(Boolean)};
- });assert.ok(cached.count===0||cached.count===allOfficerVoiceLines().length);assert.equal(cached.all,true);
+  await liveAudio.officerVoice.warmLibrary();
+  const entries=Object.values(liveAudio.officerVoice.library);
+  const urls=new Set((await (await caches.open('sango-assets-v1')).keys()).map(r=>r.url));
+  return {count:entries.length,all:entries.every(e=>urls.has(new URL(e.url,location.href).href))};
+ });
+ const additions=NAMED_VOICE_ROSTER.length-Object.keys(OFFICER_CHARACTER_VOICES).length;
+ assert.equal(cached.count,allOfficerVoiceLines().length+additions*NAMED_VOICE_TAKES.length);
+ assert.equal(cached.all,true);
  await page.context().setOffline(true);
+ const offlineNamed=await page.evaluate(async()=>{
+  const {officerVoiceLine}=await import('./officer-voice-lines.mjs');
+  const {OFFICER_BY_ID}=await import('./officer-catalog.mjs');
+  const p=liveAudio.officerVoice;p.buffers.clear();
+  const ok=await liveAudio.playOfficer(officerVoiceLine(OFFICER_BY_ID['person-255'],'start'),{preview:true});
+  return {id:p.current?.line.id,recorded:ok&&!!p.current.source,subtitle:document.querySelector('[data-voice-text]')?.textContent};
+ });
+ assert.deepEqual(offlineNamed,{id:'character-person-255-start',recorded:true,subtitle:'以正合，以奇胜！'});
  const offline=await page.evaluate(async()=>{const {officerVoiceLine}=await import('./officer-voice-lines.mjs'),{OFFICER_BY_ID}=await import('./officer-catalog.mjs');liveAudio.officerVoice.buffers.clear();return liveAudio.playOfficer({...officerVoiceLine(OFFICER_BY_ID.cao,'start',{signature:true}),priority:10},{preview:true});});assert.equal(offline,true);assert.equal(await page.evaluate(()=>!!(liveAudio.officerVoice.current.source||!Object.keys(liveAudio.officerVoice.library).length&&liveAudio.officerVoice.current.utterance)),true);
  const lifecycle=await page.evaluate(async()=>{await liveAudio.setHidden(true);const hidden=liveAudio.officerVoice.current===null&&!liveAudio.voiceSpeaking;await liveAudio.setHidden(false);return {hidden,replayed:liveAudio.officerVoice.current!==null};});assert.deepEqual(lifecycle,{hidden:true,replayed:false});await page.context().setOffline(false);
 
@@ -140,6 +157,7 @@ try{
  await importSaveFixture(map,serializeCampaign(completionFixture));await map.locator('.national-world').waitFor();await map.locator('[data-action="campaign-run"]').click();
  await map.waitForFunction(()=>heardExpectedVoice('complete'),{},{timeout:20000});await map.screenshot({path:out+'strategy-report-desktop.png'});
  const completion=await map.evaluate(()=>spoken.find(l=>l.event==='complete'));assert.ok(completion.reportId);
+ assert.ok(completion.recorded&&completion.id.startsWith('character-'+officer.id+'-complete'),'the actual executing officer uses the new pack');
  assert.ok(await map.locator(`[data-report-node="${completion.reportId}"]`).isVisible(),'completion speech belongs to a displayed report');
  assert.match(await map.locator('#officer-voice [data-voice-name]').innerText(),/任务完成/);
  await map.setViewportSize({width:390,height:844});assert.ok(await map.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await map.screenshot({path:out+'strategy-report-mobile.png'});
@@ -152,7 +170,7 @@ try{
  assert.equal(await map.evaluate(()=>spoken.length),afterClose,'browsing settings does not replay or invent speech');await map.locator('.modal [data-action="close"]').click();
  await map.reload();await map.locator('.national-world').waitFor();await instrument(map);await map.locator('[data-action="settings"]').click();await map.waitForTimeout(300);assert.equal(await map.evaluate(()=>spoken.length),0,'loading existing reports must not replay speech');
  assert.deepEqual(errors,[]);
- const result={passed:true,battle:await page.evaluate(()=>spoken),strategic:strategicSamples,samples,aside,personalityVoices,characterVoices,strategicAcknowledgement:true,realRescueReport:true,voicePlayback:cached.count?'recordings':'device',offline:cached,lifecycle,mobile:true,volumePersisted:true,errors};await writeFile(out+'result.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
+ const result={passed:true,battle:await page.evaluate(()=>spoken),strategic:strategicSamples,samples,aside,personalityVoices,characterVoices,sharedVoices,offlineNamed,strategicAcknowledgement:true,realRescueReport:true,voicePlayback:cached.count?'recordings':'device',offline:cached,lifecycle,mobile:true,volumePersisted:true,errors};await writeFile(out+'result.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 }catch(error){
  const pages=host.browser.contexts().flatMap(c=>c.pages());
  for(const [i,p]of pages.entries()){await p.screenshot({path:out+'failure-'+i+'.png'}).catch(()=>{});console.error(await p.evaluate(()=>({url:location.href,spoken:window.spoken,current:window.liveAudio?.officerVoice.current?.line,active:window.liveAudio?.active,muted:window.liveAudio?.preferences.muted,body:document.body.innerText.slice(-500)})).catch(()=>null));}
