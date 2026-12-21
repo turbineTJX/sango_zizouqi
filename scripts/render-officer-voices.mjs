@@ -147,6 +147,6 @@ if(retained.length){
 const creditName=retained.length?'credits-'+hash(JSON.stringify(credits)).slice(0,12)+'.json':'credits.json';
 await writeFile(resolve(out,creditName),JSON.stringify(credits,null,2)+'\n');
 catalog.voices={...catalog.voices,...voices};catalog.voiceCredits='./assets/voices/'+revision+'/'+creditName;
-catalog.revision=String(catalog.revision).replace(/-voice-[a-f0-9]+/g,'')+'-voice-'+hash(JSON.stringify(voices)).slice(0,8);
+catalog.revision=String(catalog.revision).replace(/-voice-[a-f0-9]+/g,'')+'-voice-'+hash(JSON.stringify(catalog.voices)).slice(0,8);
 const temporary=path+'.voice-tmp';await writeFile(temporary,JSON.stringify(catalog,null,2)+'\n');await rename(temporary,path);
 console.log(JSON.stringify({clips:lines.length,bytes,root:out,revision}));
