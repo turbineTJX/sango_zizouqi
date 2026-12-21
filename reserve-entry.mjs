@@ -3,7 +3,8 @@ import {hexDistance,sideCell,compareSideCells} from './hex-grid.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 import {isMelee,isTargetable} from './engagement.mjs';
 import {isRear} from './unit-stats.mjs';
-import {flankAt,inGateLane} from './formation-behavior.mjs';
+import {flankAt} from './formation-behavior.mjs';
+import {prefersGate} from './battle-formations.mjs';
 
 const council=b=>b&&!b.result&&(!b.deploymentLocked&&b.tick===0||b.reinforcementCouncil==='open');
 export const validReserveEntryPoint=(b,u,p)=>p===null||!!p&&Object.keys(p).sort().join(',')==='x,y'&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=(u.side===1?9:0)&&p.x<=(u.side===1?13:4)&&p.y>=0&&p.y<8&&canOccupy(b,u,p.x,p.y);
@@ -36,7 +37,7 @@ function reliefCell(b,u,cells,occupied){
  const enemies=occupied.filter(v=>v.side!==u.side&&isTargetable(b,v)&&present(v)&&isMelee(v));
  const adjacent=(a,c)=>hexDistance(a,c)===1;
  if(b.siege?.attackerSide===u.side&&u.equipment?.siege){
-  const approach=cells.find(p=>inGateLane(b,p)&&!enemies.some(e=>adjacent(p,e)));
+  const approach=cells.find(p=>prefersGate(b,u,p)&&!enemies.some(e=>adjacent(p,e)));
   if(approach)return approach;
  }
  if(line(u)){
@@ -86,7 +87,7 @@ export function planReserveEntriesAI(b,side){
   const {x,y}=line(u)?sideCell({x:4,y:3},side):defaultReserveEntryPoint(u);
   const cells=[];
   for(let row=0;row<8;row++)for(let col=side===1?9:0;col<=(side===1?13:4);col++)if(validReserveEntryPoint(b,u,{x:col,y:row}))cells.push({x:col,y:row});
-  const approach=p=>b.siege?.attackerSide===side&&u.equipment?.siege&&inGateLane(b,p)?1:0;
+  const approach=p=>u.equipment?.siege&&prefersGate(b,u,p)?1:0;
   cells.sort((a,c)=>approach(c)-approach(a)||hexDistance({x,y},a)-hexDistance({x,y},c)||Math.abs(y-a.y)-Math.abs(y-c.y)||compareSideCells(a,c,side));
   if(cells[0]){const error=configureReserveEntry(b,u.id,cells[0],side);if(error)throw Error(error);}
  }

@@ -1820,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T08:03:49.232Z",
-    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
+    "capturedAt": "2026-12-21T07:42:39.053Z",
+    "sourceHash": "fa8aa342819a251d1b79d40e54402bed73829c0de23558438ad9dcc1e94caeaa"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1892,8 +1892,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T08:03:46.183Z",
-    "sourceHash": "7ad9cd19bd44a22d734ec686cbdaf840ae0ad47366b7e56719a00b33aa2427cb"
+    "capturedAt": "2026-12-21T07:42:33.873Z",
+    "sourceHash": "fa8aa342819a251d1b79d40e54402bed73829c0de23558438ad9dcc1e94caeaa"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",
@@ -3696,16 +3696,16 @@
     "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
   },
   "siege-deployment": {
-    "title": "荀攸携投石车部署在城门正对行",
+    "title": "散阵的前锋接敌，荀攸在中军持投石车攻门",
     "file": "images/player-actions/siege-deployment.webp",
     "group": "siegeDeployment",
-    "sample": "荀攸携投石车对准城门，三队掩护",
+    "sample": "荀攸携投石车居中军，三队前锋掩护",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T14:22:13.794Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-21T07:51:07.094Z",
+    "sourceHash": "2df4a0f66bca1cb369c44a5527cbab71f6f5f292bb0a30cf79abbb5509e4723d"
   },
   "battle-reset": {
     "title": "军议中的重置阵型按钮",
@@ -3720,16 +3720,16 @@
     "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
   },
   "gate-defense": {
-    "title": "手机横屏布阵的中路护门与侧翼标注",
+    "title": "手机横屏查看守军的前锋、中军和殿后",
     "file": "images/player-actions/gate-defense.webp",
     "group": "siegeDeployment",
-    "sample": "同场换到守方查看护门位置",
+    "sample": "守军用前锋封路，弓弩从后方掩护",
     "viewport": {
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T14:22:16.313Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-21T07:51:10.269Z",
+    "sourceHash": "2df4a0f66bca1cb369c44a5527cbab71f6f5f292bb0a30cf79abbb5509e4723d"
   },
   "formation-landscape": {
     "title": "手机横屏在军议切换雁行阵",

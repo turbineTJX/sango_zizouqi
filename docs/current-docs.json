@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 171,
+  "rulesVersion": 172,
   "files": [
     "docs/主城与府分层设计候选.md",
     "docs/布阵与自动战斗重设计.md",
@@ -71,6 +71,7 @@
     "docs/内政六方向-规则56.md",
     "docs/内政协作实现与验证.md",
     "docs/内政系统最终设计.md",
+    "docs/历史人才归属.md",
     "docs/外交系统设计.md",
     "docs/军事命令分步交互.md",
     "docs/军略AI固定条件触发.md",
@@ -135,8 +136,8 @@
     "docs/后期进攻停滞诊断-20261104.md"
   ],
   "runtimeVersions": {
-    "rules": 171,
-    "campaign": 74,
+    "rules": 172,
+    "campaign": 75,
     "ai": 23,
     "strategy": 14,
     "domestic": 28

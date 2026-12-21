@@ -6,6 +6,7 @@ import {buildingCombatState} from '../building-rules.mjs';
 import {currentBattle} from './helpers/current-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {deployBattleUnit} from '../battle-deployment.mjs';
+import {chooseBattleFormation,prefersGate} from '../battle-formations.mjs';
 import {battleReadyTactic,planBattleCouncilsAI,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {betterTactic} from '../battle-tactic-ai.mjs';
 import {battleUnitSummary,battleTacticAvailability} from '../battle-info.mjs';
@@ -92,8 +93,11 @@ function siegeScene({side=0,siege='siege',field=false,enemy='spear',id='person-3
  planBattleCouncilsAI(b,[0,1]);
  const gate=b.siege?.gate,[u,ally]=b.sides[side].units,[e]=b.sides[1-side].units;
  const x=n=>(gate?.x??12)+(side?1:-1)*n;
+ // Keep the carrier in the middle without a formation bonus to starting intent.
+ if(!field)assert.equal(chooseBattleFormation(b,u.armyId,'line',side),null);
  assert.equal(deployBattleUnit(b,u.id,side?10:3,4,side),null);
  assert.equal(lockDeployment(b),null);
+ assert.equal(prefersGate(b,u),!field);
  Object.assign(u,{x:x(5),y:4});Object.assign(ally,{x:x(5),y:0});Object.assign(e,{x:x(1),y:0});
  return {b,u,gate,e,ally,x,state};
 }

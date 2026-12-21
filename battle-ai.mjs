@@ -8,8 +8,7 @@ import {tacticUsesLeft} from './tactic-tempo.mjs';
 import {learnedTacticIds} from './tactic-learning.mjs';
 import {canOccupy,unitTerrain} from './battlefield.mjs';
 import {deployBattleUnit} from './battle-deployment.mjs';
-import {inGateLane} from './formation-behavior.mjs';
-import {planFormationsAI} from './battle-formations.mjs';
+import {planFormationsAI,unitFormationCell} from './battle-formations.mjs';
 import {planReserveEntriesAI} from './reserve-entry.mjs';
 import {hexDistance,sideCell} from './hex-grid.mjs';
 import {unitAttributes,isRear} from './unit-stats.mjs';
@@ -96,6 +95,7 @@ export function planEnemyArmy(b,side=1){
   wingRows.sort((a,c)=>lane(a,counters)-lane(c,counters)||lane(c,isRear)-lane(a,isRear));
   const supportCore=active.filter(u=>['spear','halberd','cavalry'].includes(combatFamily(u))).sort(byStrength)[0];
   const gate=b.siege?.gate;
+  if(gate)planFormationsAI(b,side);
   let front=0,wing=0,rear=0;const placements=[];
   // Place the line and damage dealers before auxiliaries, so the latter can
   // cover an actual friendly position instead of an unrelated preferred cell.
@@ -108,10 +108,12 @@ export function planEnemyArmy(b,side=1){
       if(!canOccupy(b,u,x,y)||occupied.has(`${x},${y}`))continue;
       const ground=unitTerrain(b,{...u,x,y});
       let score=Math.abs(col-preferredX)*4+Math.abs(row-preferredY)*2;
-      // Give carriers a clear approach and cover the gate with the first line.
-      if(gate&&!inGateLane(b,{y})){
-        if(gate.side!==side&&u.equipment?.siege)score+=20;
-        if(gate.side===side&&combatFamily(u)!=='cavalry'&&Math.abs(preferredY-3.5)<=.5)score+=8;
+      // Choose the army's formation first: a column can mean different duties.
+      if(gate){
+        const frontCell=unitFormationCell(b,u,{x,y})?.role==='前锋';
+        if(gate.side!==side&&u.equipment?.siege){
+          if(frontCell)score+=20;
+        }else if(lineTroop(u)&&!frontCell)score+=8;
       }
       if(hasTrait(u,'formationSupport')&&supportCore&&u!==supportCore){
         const core=placements.find(p=>p.u===supportCore)||supportCore;
@@ -130,7 +132,7 @@ export function planEnemyArmy(b,side=1){
   if(placements.length!==active.length)return;
   for(const u of active){u.status='reserve';u.x=-1;u.y=-1;}
   for(const {u,x,y} of placements){const error=deployBattleUnit(b,u.id,x,y,side);if(error)throw Error(error);}
-  planFormationsAI(b,side);
+  if(!gate)planFormationsAI(b,side);
   planReserveEntriesAI(b,side);
 }
 

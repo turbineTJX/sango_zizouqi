@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lockDeployment,stepBattle,validateSave,issueCommand,planBattleCouncilsAI} from '../engine.mjs';
 import {captureScenarioDeployment,restoreScenarioDeployment} from '../scenario-deployment.mjs';
-import {deployedAtGate} from '../formation-behavior.mjs';
+import {prefersGate} from '../battle-formations.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 
 for(const kind of ['siege','defense'])test(kind+' 军议和原局重试按器械位置开战，续战不依赖全军意图',()=>{
@@ -19,8 +19,8 @@ for(const kind of ['siege','defense'])test(kind+' 军议和原局重试按器械
   for(const battle of [b,replay]){
     assert.equal(lockDeployment(battle),null);
     assert.ok(battle.sides.every(s=>!Object.hasOwn(s,'battleIntent')));
-    assert.ok(deployedAtGate(battle,battle.sides[side].units.find(u=>u.id==='yu')));
-    assert.ok(deployedAtGate(battle,battle.sides[1-side].units[0]));
+    assert.ok(prefersGate(battle,battle.sides[side].units.find(u=>u.id==='yu')));
+    assert.ok(!prefersGate(battle,battle.sides[1-side].units[0]));
   }
   const copy=validateSave(structuredClone(state));
   stepBattle(b);stepBattle(copy.battle);

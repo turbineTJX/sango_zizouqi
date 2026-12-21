@@ -82,7 +82,7 @@ let listDialog;
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
 import {hidden,decoyTargets,detected} from './battle-status-rules.mjs';
 import {battleStratagemSource} from './engine.mjs';
-import {BATTLE_FORMATIONS,formationId,formationCell,cellEffects,unitFormationCell,chooseBattleFormation} from './battle-formations.mjs';
+import {BATTLE_FORMATIONS,formationId,formationCell,gatePriorityCell,cellEffects,unitFormationCell,chooseBattleFormation} from './battle-formations.mjs';
 import {battleCouncilMarkup,battleReserveBenchMarkup,changeBattleCouncil,configureCouncilRetreat,syncCouncilDeployment} from './battle-council.mjs';
 import {createModalScrollMemory} from './modal-scroll.mjs';
 import {pageGuideId} from './page-guides.mjs';
@@ -163,7 +163,6 @@ import {assetCatalog} from './asset-catalog.mjs';
 import {tacticPowerPreview} from './tactic-power.mjs';
 import {statusPower,tacticGrid,personalTactic} from './tactics.mjs';
 import { HEX_GRID, HEX_ASPECT, hexCenter, hexCellStyle } from './hex-grid.mjs';
-import {inGateLane} from './formation-behavior.mjs';
 import { CommandCue } from './command-cue.mjs';
 import {generateBattle} from './battle-generator.mjs';
 import {mountLobbyPage,campaignLobby,modeLobby} from './campaign-lobby.mjs';
@@ -610,28 +609,16 @@ document.addEventListener('focusin',event=>{
  const marker=event.target.closest('.battle-unit.side-0,.unit-nameplate.side-0');
  if(isDeploying(state.battle)&&marker){ui.supportPreviewUnit=marker.dataset.unit||marker.dataset.inspect;updateDeploymentSupport();}
 });
+function siegeDuty(cell,unit){
+  if(!gatePriorityCell(cell))return '优先接敌';
+  return unit?.equipment?.siege?'主动寻找攻门位置':'射程内优先攻门';
+}
 function deploymentBoard(b) {
-  const bands=[],cells=[];
-  const duty=b.siege?.attackerSide===0?'器械攻门':'优先护门';
-  for(let y=0;y<GRID.rows;y++){
-    const center=inGateLane(b,{y});
-    const lane=b.siege?(center?'中路':'侧翼'):'';
-    if(lane){
-      if(bands.at(-1)?.lane!==lane)bands.push({lane,start:y,center});
-      bands.at(-1).end=y;
-    }
-    for(let x=0;x<5;x++){
-      const description=lane?'，'+lane+(center?'，'+duty:''):'';
-      cells.push(`<button class="deployment-cell${center?' gate-lane-cell':''}" data-deploy-x="${x}" data-deploy-y="${y}" style="${hexCellStyle(x,y)}" aria-label="布阵第${x+1}列第${y+1}行 · ${TERRAIN_NAMES[terrainAt(b,x,y)]}${description}"></button>`);
-    }
+  const cells=[];
+  for(let y=0;y<GRID.rows;y++)for(let x=0;x<5;x++){
+    cells.push(`<button class="deployment-cell" data-deploy-x="${x}" data-deploy-y="${y}" style="${hexCellStyle(x,y)}" aria-label="布阵第${x+1}列第${y+1}行 · ${TERRAIN_NAMES[terrainAt(b,x,y)]}"></button>`);
   }
-  // Place one bracket per group beyond the staggered edge of the five columns.
-  const halfRow=(hexCenter(0,1).y-hexCenter(0,0).y)/2;
-  const labels=bands.map(({start,end,lane,center})=>{
-    const top=hexCenter(0,start).y-halfRow,bottom=hexCenter(0,end).y+halfRow;
-    return `<div class="deployment-lane${center?' gate-lane':''}" aria-hidden="true" style="left:${hexCenter(5,0).x*100}%;top:${top*100}%;height:${(bottom-top)*100}%"><span>${lane}${center?'<small>'+duty+'</small>':''}</span></div>`;
-  });
-  return cells.join('')+labels.join('');
+  return cells.join('');
 }
 function updatePlacementCells(b){
   const grid=$('#deployment-grid');
@@ -652,7 +639,9 @@ function updatePlacementCells(b){
     const error=selected&&preview(b,selected,x,y).error;
     cell.classList.toggle('deploy-unavailable',!!error);
     const slot=formationCell(plan,{x,y}),effects=cellEffects(slot);
-    const description=[BATTLE_FORMATIONS[plan].name,slot.role,...effects].join('，');
+    const labels=[BATTLE_FORMATIONS[plan].name,slot.role,...effects];
+    if(b.siege?.attackerSide===0)labels.push(siegeDuty(slot,selectedUnit));
+    const description=labels.join('，');
     cell.dataset.terrainLabel??=cell.getAttribute('aria-label');
     cell.setAttribute('aria-label',cell.dataset.terrainLabel+'，'+description);
     cell.title=error||description;
@@ -1102,6 +1091,7 @@ function unitStatsModal() {
    states.push(['所在格',TERRAIN_NAMES[unitTerrain(b,u)]]);
    const cell=unitFormationCell(b,u);
    if(cell)states.push(['军团阵法',BATTLE_FORMATIONS[formationId(b.sides[u.side],u.armyId)].name],[cell.role,cellEffects(cell).join('，')]);
+   if(cell&&b.siege?.attackerSide===u.side)states.push(['攻城职责',siegeDuty(cell,u)]);
   }
   const statuses='<p class="muted">尚未交战</p>';
   const deploymentActions=(inBattle&&isDeploying(b)&&u.side===0&&['active','reserve'].includes(u.status)&&u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick&&!detailPanels.hasSource?'<button class="button secondary" data-action="deployment-select" data-inspect="'+u.id+'">调整站位</button>':'')+(inBattle&&isBattleCouncil(b)&&u.side===0&&u.status==='reserve'&&u.hp>0&&u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=b.tick&&!detailPanels.hasSource?'<button class="button secondary" data-action="reserve-entry-select" data-inspect="'+u.id+'">入场位置</button>'+(u.reserveEntry?'<button class="button secondary" data-action="reserve-entry-clear" data-inspect="'+u.id+'">自动入场</button>':''):'');

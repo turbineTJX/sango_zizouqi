@@ -87,12 +87,14 @@ function formationChoices(b,armies){
 export function battleCouncilMarkup(b,{selected=[],retreatOpen=false,destinations=[],armies=[],appointments={},appointmentsOpen=false}={}){
  if(!isBattleCouncil(b))return '';
  const units=b.sides[0].units;
-  const reinforcement=isReinforcementCouncil(b);
+ const reinforcement=isReinforcementCouncil(b);
+ const siegeHint=b.siege?.attackerSide===0
+  ?'<p class="siege-hint">前锋接敌。中军和殿后在射程内优先攻门，携带器械时会主动寻找攻门位置。</p>':'';
  const appointmentMarkup=[...new Set(battleAppointmentCandidates(b,0).map(u=>u.armyId))].map(id=>{
   const army=armies.find(a=>a.id===id)||{id,name:'军团'},roles=Object.fromEntries(['leader','advisor'].map(role=>[role,b.sides[0].commanders.find(c=>c.armyId===id&&c.role===role)?.id??null]));
   return appointmentFields(army,battleAppointmentCandidates(b,0,id),appointments[id]||roles);
  }).join('');
- return `<section class="battle-council"><h3>${reinforcement?'援军军议':'战前军议'}<small>出阵 ${units.filter(u=>u.status==='active').length} / ${frontlineCapacity(b,0)}</small></h3>${formationChoices(b,armies)}<details class="council-appointments" ${appointmentsOpen?'open':''}><summary>任命</summary>${appointmentMarkup}</details>${retreatCouncilMarkup(b,{selected,retreatOpen,destinations})}</section>`;
+ return `<section class="battle-council"><h3>${reinforcement?'援军军议':'战前军议'}<small>出阵 ${units.filter(u=>u.status==='active').length} / ${frontlineCapacity(b,0)}</small></h3>${siegeHint}${formationChoices(b,armies)}<details class="council-appointments" ${appointmentsOpen?'open':''}><summary>任命</summary>${appointmentMarkup}</details>${retreatCouncilMarkup(b,{selected,retreatOpen,destinations})}</section>`;
 
 }
 export function changeBattleCouncil(b,{tactic,id,offset,toId}={}){

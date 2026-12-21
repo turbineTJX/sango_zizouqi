@@ -8,11 +8,16 @@ export function formationCell(id,point,side=0){
  const plan=BATTLE_FORMATIONS[id],{x,y}=sideCell(point,side);
  return plan?.cells[plan.rows[y]?.[x]]??null;
 }
-export function unitFormationCell(b,u){
+export function unitFormationCell(b,u,placement){
  const side=b?.sides?.[u.side];
  if(!side||u.isDecoy||!u.armyId)return null;
- const origin=u.deploymentBehavior?.origin??(!b.deploymentLocked&&u.status==='active'?u:null);
+ const origin=u.deploymentBehavior?.origin??placement??(!b.deploymentLocked&&u.status==='active'?u:null);
  return origin?formationCell(formationId(side,u.armyId),origin,u.side):null;
+}
+// The same formation tile is used when placing a unit and after its first entry.
+export const gatePriorityCell=cell=>cell?.role==='中军'||cell?.role==='殿后';
+export function prefersGate(b,u,placement){
+ return b.siege?.attackerSide===u.side&&gatePriorityCell(unitFormationCell(b,u,placement));
 }
 export function cellEffects(cell){
  const parts=[];

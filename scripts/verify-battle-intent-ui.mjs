@@ -15,7 +15,7 @@ try {
     const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'}),errors=[];
     page.setDefaultTimeout(12000);
     page.on('pageerror',error=>errors.push(error.message));
-    const entry=(id,type)=>({id,type,troops:4000,level:5});
+    const entry=(id,type)=>({id,type,troops:4000,level:5,equipment:{siege:id==='person-246'?'siege':null,ship:null}});
     const s=generateBattle({battleKind:kind,seed:124,terrain:'land',gateHp:12000,ownTeam:[entry('person-246','spear'),entry('person-668','spear'),entry('chu','spear')],enemyTeam:[entry('shao','archer'),entry('wen','cavalry'),entry('yan','spear')],ownTeamRoles:{leader:'person-246',advisor:'person-668'}});
     await addSaveFixture(page,(state,seed)=>{
       seed('sango-historical-battle-v1',JSON.stringify(state));
@@ -42,26 +42,32 @@ try {
       await page.locator('.modal-footer [data-action="close"]').click();
       assert.ok(await page.locator('#battle-terrain').isVisible());
       assert.ok(await action('reset-deployment').isVisible());
-      const lanes=page.locator('#deployment-grid .deployment-lane');
-      assert.equal(await lanes.count(),kind==='field'?0:3);
-      const center=page.locator('#deployment-grid .gate-lane-cell');
-      assert.equal(await center.count(),kind==='field'?0:15);
-      if(kind!=='field'){
-        assert.deepEqual(await lanes.allTextContents(),['侧翼',kind==='siege'?'中路器械攻门':'中路优先护门','侧翼']);
-        const geometry=await page.locator('#deployment-grid').evaluate(grid=>{
-          const labels=[...grid.querySelectorAll('.deployment-lane')];
-          return [...grid.querySelectorAll('.deployment-cell')].every(cell=>{
-            const r=cell.getBoundingClientRect(),y=r.y+r.height/2;
-            const matching=labels.filter(el=>{const box=el.getBoundingClientRect();return box.top<=y&&y<box.bottom;});
-            if(matching.length!==1)return false;
-            const label=matching[0],middle=Math.abs(Number(cell.dataset.deployY)-4)<=1;
-            return label.classList.contains('gate-lane')===middle&&cell.classList.contains('gate-lane-cell')===middle
-              &&getComputedStyle(label).pointerEvents==='none'&&label.getBoundingClientRect().left>=r.right-1
-              &&label.getBoundingClientRect().right<innerWidth&&cell.ariaLabel.includes(middle?'中路':'侧翼');
-          });
-        });
-        assert.ok(geometry,'siege lanes align with each deployment row without intercepting drops');
+      const board=page.locator('#deployment-grid');
+      assert.equal(await page.locator('.battle-council .siege-hint:visible').count(),kind==='siege'?1:0);
+      assert.equal(await board.locator('.deployment-lane,.gate-lane-cell').count(),0);
+      for(const plan of ['wedge','wings','circle','line']){
+        await page.locator('[data-action="battle-formation"][data-formation="'+plan+'"]').click();
+        const tiles=await board.locator('.formation-tile').evaluateAll(nodes=>nodes.map(el=>[el.dataset.role,el.parentElement.ariaLabel,el.parentElement.title]));
+        assert.ok(tiles.length>=30);
+        assert.deepEqual(new Set(tiles.map(([role])=>role)),new Set(['前锋','中军','殿后']));
+        for(const [role,label,title] of tiles){
+          assert.ok(label.includes(role)&&title.includes(role));
+          assert.doesNotMatch(label,/中路|侧翼/);
+          if(kind==='siege')assert.ok(label.includes(role==='前锋'?'优先接敌':'射程内优先攻门'));
+          else assert.doesNotMatch(label,/攻门|护门/);
+        }
       }
+      await page.locator('.battle-unit.side-0 .map-portrait-row').first().click();
+      for(const [id,duty] of [['person-246','主动寻找攻门位置'],['person-668','射程内优先攻门'],['chu','优先接敌']]){
+        await page.locator('#inspect-unit').selectOption(id);
+        const details=page.locator('.battle-inspection-more');
+        if(!await details.locator('.unit-state-grid').isVisible())await details.locator(':scope > summary').click();
+        const info=await details.locator('.unit-state-grid').innerText();
+        assert.match(info,/军团阵法/);
+        if(kind==='siege')assert.ok(info.includes('攻城职责')&&info.includes(duty),info);
+        else assert.doesNotMatch(info,/攻城职责/);
+      }
+      await page.locator('.modal-footer [data-action="close"]').click();
     }
     await action('show-council').click();
     await action('pause').click();

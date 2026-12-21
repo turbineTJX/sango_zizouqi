@@ -85,7 +85,7 @@ if(['appointments','opportunities','specialties','teamwork','workDetails','gover
 if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
-if(group==='formations')files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
+if(['formations','siegeDeployment'].includes(group))files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
 if(group==='battle-review')files.push('engine.mjs','scenario-deployment.mjs','stratagem-area.mjs','battle-journal.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','battlefield.mjs','reinforcement-arrival.mjs','battle-experience-view.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='battle-archives')files.push('save-archives.mjs','scenario-catalog.mjs','campaign-lobby.mjs','campaign-lobby.css','classical.css','custom-battle.mjs','historical-battle-library.mjs');
@@ -1114,13 +1114,16 @@ const groups={
   const s=generateBattle(draft);
   const {deployBattleUnit}=await import('../battle-deployment.mjs');
   for(const [id,x,y] of [['yu',3,4],['dun',4,1],['chu',4,2],['person-342',4,3]])assert.equal(deployBattleUnit(s.battle,id,x,y,0),null);
-  await load(s,'荀攸携投石车对准城门，三队掩护',true);
+  await load(s,'荀攸携投石车居中军，三队前锋掩护',true);
+  await click('show-council');
   await page.waitForLoadState('networkidle');
-  await shot('siege-deployment','荀攸携投石车部署在城门正对行');
+  await shot('siege-deployment','散阵的前锋接敌，荀攸在中军持投石车攻门');
   const defense=generateBattle({...draft,battleKind:'defense',ownTeam:draft.enemyTeam,enemyTeam:draft.ownTeam});
-  await load(defense,'同场换到守方查看护门位置',true);
+  for(const [id,x,y] of [['yan',4,4],['he',4,3],['shao',2,4],['gao',2,5]])assert.equal(deployBattleUnit(defense.battle,id,x,y,0),null);
+  await load(defense,'守军用前锋封路，弓弩从后方掩护',true);
+  await click('show-council');
   await page.setViewportSize({width:844,height:390});
-  await shot('gate-defense','手机横屏布阵的中路护门与侧翼标注');
+  await shot('gate-defense','手机横屏查看守军的前锋、中军和殿后');
  },
  async formations(){
   const d=defaultCustomBattle();

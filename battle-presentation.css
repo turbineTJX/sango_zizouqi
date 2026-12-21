@@ -689,47 +689,6 @@ body.battle-view{overflow:hidden}
   background-repeat: no-repeat;
   filter: drop-shadow(0 1px 1px var(--ui-edge-dark));
 }
-.arena-page .deployment-cell.gate-lane-cell:not(:hover,:focus-visible,.deploy-preview,.touch-drop-target,.deploy-unavailable) {
-  background-image: linear-gradient(#efbd572c,#efbd572c);
-}
-.arena-page .deployment-lane {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  margin-left: 1.6cqw;
-  padding-left: 9px;
-  pointer-events: none;
-  user-select: none;
-  color: #f2efda;
-  font-size: clamp(12px,1.15cqw,17px);
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-.arena-page .deployment-lane::before {
-  content: "";
-  position: absolute;
-  inset: 3px auto 3px 0;
-  width: 6px;
-  border: 1.5px solid currentColor;
-  border-right: none;
-  filter: drop-shadow(0 1px 1px #241b10);
-}
-.arena-page .deployment-lane span {
-  padding: .24em .6em;
-  background: #172622db;
-  border: 1px solid #e5dfbe70;
-  border-radius: 3px;
-  text-align: center;
-}
-.arena-page .deployment-lane.gate-lane { color: #ffda86; }
-.arena-page .gate-lane span { border-color: #edc268b0; }
-.arena-page .gate-lane small {
-  display: block;
-  font-size: max(11px,.8em);
-  font-weight: 400;
-  color: #ffefca;
-}
 .arena-page .deployment-targeting .deployment-cell {
   cursor: crosshair;
   background-color: color-mix(in srgb, var(--ui-success) 16%, transparent);
@@ -842,7 +801,7 @@ body.battle-view{overflow:hidden}
 #deployment-guide .formation-option[aria-pressed=true]{
  color:#252415;border-color:#f5d79d;background:#ebca8c;font-weight:700;box-shadow:inset 0 0 0 2px #65482850
 }
-.arena-page .formation-choice p{margin:7px 0 0;color:#dce4db;line-height:1.4;font-size:13px}
+.arena-page .formation-choice p,.arena-page .battle-council .siege-hint{margin:7px 0 0;color:#dce4db;line-height:1.4;font-size:13px}
 .arena-page .deployment-cell .formation-tile{
  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
  font:600 clamp(10px,1.05vw,15px)/1.18 var(--serif);white-space:nowrap;

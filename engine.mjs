@@ -77,8 +77,8 @@ import {tacticTerrainEffect,fireTerrainFactor} from './terrain-rules.mjs';
 import {planEnemyArmy,chooseEnemyCommand,rankEnemyReserves} from './battle-ai.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,strongInterceptor} from './engagement.mjs';
 import {battleWounded,woundedTotal} from './combat-rules.mjs';
-import {formationTargetPreference,validFormations} from './battle-formations.mjs';
-import {lockFormation,establishFormation,deployedAtGate,formationPeer,validDeploymentBehavior} from './formation-behavior.mjs';
+import {formationTargetPreference,prefersGate,unitFormationCell,gatePriorityCell,validFormations} from './battle-formations.mjs';
+import {lockFormation,establishFormation,formationPeer,validDeploymentBehavior} from './formation-behavior.mjs';
 import {planBattleRoute,gateApproach,formationGuardOrder,formationRearRoute,routeMovementCost} from './battle-path-planning.mjs';
 import { SCENARIOS } from './scenario-catalog.mjs';
 import { COMBAT, RULES_VERSION, CAMPAIGN_TIME, INTENT_STATE, TARGETING, FORMATION } from './combat-rules.mjs';
@@ -672,14 +672,9 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
 function facilityTargetValue(b,a){
  return buildingTargetValue(b,a,{visible:u=>isTargetable(b,u),stasis:u=>hasStatus(b,u,'stasis'),wounded:battleWounded,healFactor:u=>hasStatus(b,u,'plague')?1-statusFraction(u,'plague',.5):1});
 }
-function attackingGate(b,enemy,gate){
-  if(enemy.isDecoy||enemy.status!=='active'||enemy.withdrawing||enemy.disengage||b.sides[enemy.side].retreat||enemy.passiveState?.targetId!==gate.id)return false;
-  const stats=unitAttributes(enemy,b),d=distance(enemy,gate);
-  return d>=stats.minRange&&d<=stats.range&&canStrikeFrom(b,enemy,gate);
-}
 function siegeApproach(b,u,target){
   const gate=gateTarget(b,u),army=b.sides[u.side];
-  if(!gate||!deployedAtGate(b,u)||u.disengage||army.focusUntil>b.tick)return null;
+  if(!gate||!prefersGate(b,u)||u.disengage||army.focusUntil>b.tick)return null;
   const stats=unitAttributes(u,b);
   if(tauntTarget(b,u,stats.range)||interceptorsAt(b,u,u,true).length||formationPeer(b,u,'guard'))return null;
   const previous=u.passiveState?.targetId;
@@ -766,15 +761,15 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
   const current=pool.find(t=>t.id===currentId&&inReach(t));
   const screen=formationPeer(b,unit,'screen'),shared=screen&&pool.find(t=>t.id===screen.passiveState?.targetId&&inReach(t));
   const nearby=pool.filter(inReach);
-  const threats=gate?.side===unit.side&&deployedAtGate(b,unit)&&!current&&!forced
-    ?nearby.filter(t=>attackingGate(b,t,gate)):null;
+  const assaultCell=gate&&unit.side===b.siege.attackerSide?unitFormationCell(b,unit):null;
+  const gateFirst=gatePriorityCell(assaultCell);
   let candidates;
   if(forced)candidates=[forced];
   else if(current)candidates=[current];
-  // Only uncommitted units use siege roles. Gate durability and the clock
-  // decide the outcome, never whether an ongoing engagement is abandoned.
-  else if(gate&&nearby.includes(gate)&&unit.equipment?.siege&&deployedAtGate(b,unit))candidates=[gate];
-  else if(threats?.length)candidates=threats;
+  // Only a free choice uses the tile. Only carriers seek a firing position
+  // via siegeOrder. Neither durability nor the clock interrupts an engagement.
+  else if(gateFirst&&nearby.includes(gate))candidates=[gate];
+  else if(assaultCell?.role==='前锋'&&nearby.includes(gate)&&nearby.some(t=>t.armyId))candidates=nearby.filter(t=>t!==gate);
   else if(!focused&&finishers.length)candidates=finishers;
   else if(shared)candidates=[shared];
   else if(chase&&(!inRangeOnly||inReach(chase)))candidates=[chase];
@@ -817,12 +812,11 @@ function pickTarget(b, unit, inRangeOnly = false, reachableOnly = false) {
         if(value>0&&unit.equipment?.siege)s-=TARGETING.siegeEquipment;
       }
       if(structureBattle&&unit.passiveState?.targetId===target.id&&(target.type!=='building'||buildingValue(target)>0))s-=TARGETING.continuity;
-      if(target===gate)s += unit.equipment?.siege&&deployedAtGate(b,unit)?-24:24;
+      if(target===gate)s += gateFirst&&unit.equipment?.siege?-24:24;
       if(duty&&target!==gate&&target.type!=='building'&&!target.isDecoy)s-=duty(target);
       if (counters(combatType(unit),combatType(target))) s -= 5;
       if (side.focus === target.id && side.focusUntil > b.tick) s -= 22;
       if (combatFamily(unit) === 'cavalry' && isRear(target)) s -= 5;
-      if(gate?.side===unit.side&&deployedAtGate(b,unit))s+=distance(target,gate)*4;
       return s;
     };
     if(!structureBattle){

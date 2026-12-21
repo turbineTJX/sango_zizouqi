@@ -8,14 +8,6 @@ const local=u=>sideCell(u,u.side);
 const range=u=>TROOP_DESIGNS[combatType(u)]?.range||1;
 const line=u=>['spear','halberd'].includes(combatFamily(u));
 const order=(u,a,c)=>{const p=sideCell(a,u.side),q=sideCell(c,u.side);return p.y-q.y||p.x-q.x||a.id.localeCompare(c.id);};
-// Use the actual landing cell throughout combat, even after a detour or a form change.
-export function inGateLane(b,cell){
- return !!b.siege&&Math.abs(cell.y-b.siege.gate.y)<=1;
-}
-export function deployedAtGate(b,u){
- const origin=u.deploymentBehavior?.origin;
- return !!origin&&inGateLane(b,origin);
-}
 export function flankAt(row,frontRows){
  const upper=frontRows.length?Math.min(...frontRows):3,lower=frontRows.length?Math.max(...frontRows):4;
  return row<upper?'upper':row>lower?'lower':null;
