@@ -26,11 +26,21 @@ import {nationalScenario,campaignDate} from './national-scenarios.mjs';
 import {officerActivities} from './officer-activity.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NATIONAL_LAND_PATH=LAND_PATH;
+// Keep the live captions and the initial map on the same intelligence projection.
+export function cityMapDetails(s,c,intel=cityIntelligence(s,c.id)){
+ const size=citySizeName(c),force=FACTIONS[c.owner],label=intelligenceLabel(s,c.id);
+ return {
+  aria:c.name+'，'+size+'，'+force.name+'，'+label,title:[c.name,size,force.name,label].join(' · '),
+  gold:c.gold===null?'—':Math.floor(c.gold).toLocaleString('zh-CN'),
+  grain:intel.visible?Math.floor(c.grain).toLocaleString('zh-CN'):campaignDate(s,{day:intel.day})+'情报',
+  soldiers:citySoldierLabel(s,c,c.citySize==='small'?-22:-30),staff:cityStaffBadge(s,c)
+ };
+}
 function cityPin(s,c,ui,activities,gpu=false){
  const intel=cityIntelligence(s,c.id);
  if(!intel.data)return `<g data-city="${c.id}" data-city-size="${c.citySize}" data-x="${c.x}" data-y="${c.y}" tabindex="0" role="button" aria-label="${esc(c.name)}，尚未侦察" class="strategy-city national-node node-city city-size-${c.citySize} fog-city ${ui.city===c.id?'selected':''}" style="--force-color:${FACTIONS[c.owner].color}" transform="translate(${c.x} ${c.y})">${cityLocationMarkup(c,{gpu})}${overviewSiteMarkup(c)}<g data-map-glyph>${cityMarkerShape(c,c.citySize==='small'?16:23,'class="city-size-mark"')}<rect class="map-city-banner" x="-27" y="12" width="54" height="18" rx="2"/><text class="national-place-name" y="24">${esc(c.name)}</text></g><title>${esc(c.name)} · 尚未侦察</title></g>`;
- const model=citySceneState(s,c,{activities}),small=c.citySize==='small',sizeName=citySizeName(c),force=FACTIONS[c.owner];
- return `<g data-city="${c.id}" data-metropolis="${model.metropolis.id}" data-city-size="${c.citySize}" data-x="${c.x}" data-y="${c.y}" tabindex="0" role="button" aria-label="${c.name}，${sizeName}，${force.name}，${intelligenceLabel(s,c.id)}" class="strategy-city national-node node-city city-size-${c.citySize} ${intel.visible?'':'fog-city'} ${ui.city===c.id?'selected':''}" style="--force-color:${force.color}" transform="translate(${c.x} ${c.y})"><script type="application/json" data-city-model>${JSON.stringify(model).replaceAll('<','\\u003c')}</script><g class="map-city-scene" data-city-scene transform="scale(${model.layout.mapScale})"></g>${cityCompactMarkup(model,{season:ui.mapSeason,gpu})}${overviewSiteMarkup(c)}<g data-map-glyph>${citySoldierLabel(s,c,small?-22:-30)}<circle class="city-halo" r="${small?14:20}"/>${cityMarkerShape(c,small?16:23,'class="city-size-mark"')}<rect class="map-city-banner" x="-27" y="12" width="54" height="38" rx="2"/><text class="national-place-name" y="24">${esc(c.name)}</text><text class="map-city-gold" y="35">${c.gold===null?'—':Math.floor(c.gold).toLocaleString('zh-CN')}金</text><text class="map-city-grain" y="45">${intel.visible?Math.floor(c.grain).toLocaleString('zh-CN'):campaignDate(s,{day:intel.day})+'情报'}</text><g ${small?'transform="translate(5 3) scale(.85)"':''}><path class="map-city-flag" d="M-26-17h12v19l-6 4-6-4Z"/><text class="map-city-sigil" x="-20" y="-5">${esc(force.short)}</text></g><g transform="translate(0 10)">${cityStaffBadge(s,c)}</g></g><title>${esc(c.name)} · ${sizeName} · ${force.name} · ${intelligenceLabel(s,c.id)}</title></g>`;
+ const model=citySceneState(s,c,{activities}),small=c.citySize==='small',details=cityMapDetails(s,c,intel),force=FACTIONS[c.owner];
+ return `<g data-city="${c.id}" data-metropolis="${model.metropolis.id}" data-city-size="${c.citySize}" data-x="${c.x}" data-y="${c.y}" tabindex="0" role="button" aria-label="${esc(details.aria)}" class="strategy-city national-node node-city city-size-${c.citySize} ${intel.visible?'':'fog-city'} ${ui.city===c.id?'selected':''}" style="--force-color:${force.color}" transform="translate(${c.x} ${c.y})"><script type="application/json" data-city-model>${JSON.stringify(model).replaceAll('<','\\u003c')}</script><g class="map-city-scene" data-city-scene transform="scale(${model.layout.mapScale})"></g>${cityCompactMarkup(model,{season:ui.mapSeason,gpu})}${overviewSiteMarkup(c)}<g data-map-glyph>${details.soldiers}<circle class="city-halo" r="${small?14:20}"/>${cityMarkerShape(c,small?16:23,'class="city-size-mark"')}<rect class="map-city-banner" x="-27" y="12" width="54" height="38" rx="2"/><text class="national-place-name" y="24">${esc(c.name)}</text><text class="map-city-gold" y="35">${details.gold}金</text><text class="map-city-grain" y="45">${details.grain}</text><g ${small?'transform="translate(5 3) scale(.85)"':''}><path class="map-city-flag" d="M-26-17h12v19l-6 4-6-4Z"/><text class="map-city-sigil" x="-20" y="-5">${esc(force.short)}</text></g><g transform="translate(0 10)">${details.staff}</g></g><title>${esc(details.title)}</title></g>`;
 }
 export function nationalTerrain(season='summer'){return ancientAtlasTerrain(season);}
 // The flight paths are decorative, independent of fog and campaign time.
@@ -70,7 +80,7 @@ export function nationalArtMap(s,ui,army,{preserveTerrain=false}={}){
  ${metropolitanMapMarkup(s,ui)}
  ${regionalWatchtowersMarkup(s)}
  ${armySupplyRouteMarkup(s,ui)}
- ${armyMapMarkers(s,ui)}${banditMapMarkup(s)}
- ${battleMapMarkers(s)}${fogMarkup(s)}${atlasSky()}</g></svg></div>
+ <g data-map-forces>${armyMapMarkers(s,ui)}</g>${banditMapMarkup(s)}
+ <g data-map-encounters>${battleMapMarkers(s)}</g>${fogMarkup(s)}${atlasSky()}</g></svg></div>
 `;
 }

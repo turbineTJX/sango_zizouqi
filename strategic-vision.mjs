@@ -282,10 +282,12 @@ export function intelligenceWorld(s,faction=playerFaction(s)){
  const result={...s,cities,armies,campaign,logs:record?.chronicle||[]};result[perspective]=faction;result[origin]=s;
  inheritRoadQueries(s,result);inheritMetropolitanTopology(s,result);scope?.views.set(faction,result);return result;
 }
+export function fogMaskContent(s,id='world-fog',project=null){
+ return '<rect width="1024" height="1024" fill="white"/>'+visionSources(s).map(v=>{const p=project?(v.kind==='city'?project({location:v.id}):project(v.object)):v;return `<circle cx="${p.x}" cy="${p.y}" r="${v.radius}" fill="url(#${id}-edge)"/>`+(!project?(v.regions||[]).map(r=>`<polygon data-vision-region="${r.id}" points="${r.points}" fill="black" stroke="black" stroke-width=".08"/>`).join(''):'');}).join('');
+}
 export function fogMarkup(s,id='world-fog',project=null){
  if(!visionEnabled(s))return '';
- const circles=visionSources(s).map(v=>{const p=project?(v.kind==='city'?project({location:v.id}):project(v.object)):v;return `<circle cx="${p.x}" cy="${p.y}" r="${v.radius}" fill="url(#${id}-edge)"/>`+(!project?(v.regions||[]).map(r=>`<polygon data-vision-region="${r.id}" points="${r.points}" fill="black" stroke="black" stroke-width=".08"/>`).join(''):'');}).join('');
- return `<defs><radialGradient id="${id}-edge"><stop offset="0" stop-color="black"/><stop offset=".42" stop-color="black"/><stop offset=".74" stop-color="black" stop-opacity=".55"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient><filter id="${id}-feather"><feGaussianBlur stdDeviation="2"/></filter><mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="white"/>${circles}</mask></defs><g class="war-fog" filter="url(#${id}-feather)" aria-hidden="true" pointer-events="none"><rect width="1024" height="1024" fill="#515a55" opacity=".28" mask="url(#${id}-mask)"/></g>`;
+ return `<defs><radialGradient id="${id}-edge"><stop offset="0" stop-color="black"/><stop offset=".42" stop-color="black"/><stop offset=".74" stop-color="black" stop-opacity=".55"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient><filter id="${id}-feather"><feGaussianBlur stdDeviation="2"/></filter><mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">${fogMaskContent(s,id,project)}</mask></defs><g class="war-fog" filter="url(#${id}-feather)" aria-hidden="true" pointer-events="none"><rect width="1024" height="1024" fill="#515a55" opacity=".28" mask="url(#${id}-mask)"/></g>`;
 }
 export function watchtowerObservations(s,faction=playerFaction(s)){
  const base=s[origin]||s,result=new Map(Object.entries(base.campaign.vision?.factions[faction]?.towers||{}));

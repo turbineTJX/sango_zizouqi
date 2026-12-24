@@ -17,7 +17,17 @@ self.onmessage=async({data})=>{
   if(state.campaign?.scenarioDocument){
    const {restoreCustomScenario}=await import('./national-scenarios.mjs');restoreCustomScenario(state.campaign);
   }
+  const day=state.campaign.day;
   const result=operation==='begin'?engine.beginExecution(state):engine.advanceCampaignDay(state);
-  self.postMessage({id,state,result,computeMs:performance.now()-start});
+  // Finish the usual autosave preparation on this detached world. The UI
+  // still owns cancellation, the commit and the actual storage transaction.
+  let saveRaw;
+  if(data.prepareSave&&state.campaign.day!==day){
+   const {updateCityBudgetAlerts}=await import('./city-budget.mjs');
+   const {recordOfficerActivities}=await import('./officer-activity.mjs');
+   updateCityBudgetAlerts(state);recordOfficerActivities(state);
+   saveRaw=engine.serializeCampaign(state);
+  }
+  self.postMessage({id,state,result,saveRaw,computeMs:performance.now()-start});
  }catch(error){self.postMessage({id,error:error?.message||String(error)});}
 };

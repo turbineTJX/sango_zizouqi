@@ -74,9 +74,12 @@ export function rememberStrategicDOM(root){
 export function forgetMarkup(root){previousTrees.delete(root);}
 export function patchMarkup(root,markup){
  if(!root)return false;
- const template=document.createElement('template');template.innerHTML=markup;
- const before=previousTrees.get(root);if(before?.isEqualNode(template.content)){syncControls(root,template.content);return false;}
- patch(root,template.content,false,before);previousTrees.set(root,template.content);return true;
+ const template=root instanceof SVGElement?document.createElementNS(root.namespaceURI,'g'):document.createElement('template');
+ template.innerHTML=markup;
+ const next=template.content||document.createDocumentFragment();
+ if(!template.content)next.append(...template.childNodes);
+ const before=previousTrees.get(root);if(before?.isEqualNode(next)){syncControls(root,next);return false;}
+ patch(root,next,false,before);previousTrees.set(root,next);return true;
 }
 export function patchElement(root,markup){
  if(!root)return;

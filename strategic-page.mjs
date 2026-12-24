@@ -1,9 +1,28 @@
 import {captureArmyMarch,animateArmyMarch} from './strategic-army-markers.mjs';
 import {attachStrategicMap,detachStrategicMap} from './art-strategic-map.mjs';
 import {patchStrategicDOM,rememberStrategicDOM} from './strategic-dom.mjs';
-import {withIntelligenceQueries} from './strategic-vision.mjs';
+import {cityIntelligence,withIntelligenceQueries} from './strategic-vision.mjs';
+import {banditMapMarkup} from './bandit-view.mjs';
+import {projectSiteId} from './metropolitan-areas.mjs';
 import {strategicView} from './strategic-view.mjs';
 import {mapSeasonForDay} from './national-map-view.mjs';
+
+export const MAP_DAY_MS=3000;
+
+// Ownership, revealed places and construction badges affect more than one
+// map layer. Fall back to mounting the complete map when its layout changes.
+function mapLayout(s){
+ return withIntelligenceQueries(s,()=>{
+  return JSON.stringify([s.campaign.playerFaction,banditMapMarkup(s),s.cities.map(c=>{
+   const info=cityIntelligence(s,c.id);
+   return [c.id,info.owner,info.visible,!!info.data,info.data?.project&&projectSiteId(info.data)];
+  })]);
+ });
+}
+export function canRefreshMapDay(root,source,state){
+ return state.campaign.day===source.campaign.day+1&&state.campaign.scenarioId===source.campaign.scenarioId&&
+  !!root.querySelector('.national-world.map-gpu-active [data-map-forces]')&&mapLayout(source)===mapLayout(state);
+}
 
 // A new or restored world gets fresh selections. Ordinary repaints keep drafts.
 export function resetCampaignPage(ui){
@@ -31,7 +50,7 @@ export function mountCampaignPage(root,state,ui,advanceMarch,render){
  const list=root.querySelector('.map-quick-directory .city-directory-list');
  if(list?.clientHeight)list.scrollTop=ui.mapQuickScrolls[kind]||0;
  attachStrategicMap(root,ui,render);
- animateArmyMarch(root,positions,{advance:advanceMarch});
+ animateArmyMarch(root,positions,{advance:advanceMarch,duration:ui.paused?undefined:MAP_DAY_MS});
 
  return ()=>{
   const visibleKind=root.querySelector('.map-quick-directory nav [aria-pressed="true"]')?.dataset.kind;

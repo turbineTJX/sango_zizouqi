@@ -25,6 +25,21 @@ test('worker failures reject without a partial world and the next request can re
  assert.equal(runner.busy,false);assert.ok(workers[0].terminated);
  const retry=runner.run({day:1}),id=workers[1].messages.at(-1).id;workers[1].reply({id,error:'engine failure'});await assert.rejects(retry,/engine failure/);runner.destroy();
 });
+test('pausing after receiving a daily snapshot still cancels the pending paint',async t=>{
+ const previous=globalThis.requestAnimationFrame,workers=[];
+ let paint;
+ globalThis.requestAnimationFrame=callback=>{paint=callback;};
+ const runner=new CampaignRunner({createWorker:()=>{const w=new FakeWorker();workers.push(w);return w;}});
+ t.after(()=>{runner.destroy();if(previous)globalThis.requestAnimationFrame=previous;else delete globalThis.requestAnimationFrame;});
+ const pending=runner.run({day:1});
+ workers[0].reply({id:workers[0].messages.at(-1).id,state:{day:2},saveRaw:'{"day":2}'});
+ assert.ok(runner.busy);runner.cancel();assert.equal(await pending,null);
+ const next=runner.run({day:1});
+ paint();await new Promise(resolve=>setTimeout(resolve,5));
+ assert.ok(runner.busy);
+ workers[1].reply({id:workers[1].messages.at(-1).id,state:{day:2}});
+ assert.equal((await next).state.day,2);
+});
 test('background natural all-AI days and saved continuations match the common engine byte for byte',async t=>{
  const url=new URL('../campaign-worker.mjs',import.meta.url).href;
  const createWorker=()=>{

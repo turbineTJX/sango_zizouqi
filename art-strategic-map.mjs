@@ -9,23 +9,25 @@ import {assetCatalog} from './asset-catalog.mjs';
 import {prepareMapSprites} from './map-sprite-cache.mjs';
 import {prepareTerrainTiles} from './map-terrain-tiles.mjs';
 import {prepareMapEffects} from './map-effect-cache.mjs';
-import {forgetMarkup} from './strategic-dom.mjs';
+import {forgetMarkup,patchMarkup} from './strategic-dom.mjs';
 import {metropolisLabelPosition} from './map-label-layout.mjs';
 import {layoutOverviewSites,regionalSiteOpacity} from './map-overview-layout.mjs';
-import {fogMarkup,intelligenceWorld,cityIntelligence} from './strategic-vision.mjs';
+import {fogMaskContent,fogMarkup,intelligenceWorld,cityIntelligence} from './strategic-vision.mjs';
 import {citySoldierLabel} from './city-budget.mjs';
 import {cityStaffBadge} from './domestic-feedback.mjs';
 import {clampMapView,centeredMapView,MIN_MAP_SIZE,mapDetailLevel,MAP_DETAIL_NAMES,metropolitanMemberView,metropolitanOverviewView} from './strategic-map-camera.mjs';
-import {cityBuildingCard,citySceneMarkup,cityCompactMarkup,cityLocationModelMarkup,CITY_DETAIL_THRESHOLD,CITY_INTERIOR_SIZE} from './city-scene.mjs';
+import {citySceneState,cityBuildingCard,citySceneMarkup,cityCompactMarkup,cityLocationModelMarkup,CITY_DETAIL_THRESHOLD,CITY_INTERIOR_SIZE} from './city-scene.mjs';
 import {TOWN_FRAME} from './town-art.mjs';
 import {mapDetailBlend,overviewSymbolBlend} from './map-detail-level.mjs';
 import {armyMapMarkers,battleMapMarkers,ARMY_CARD} from './strategic-army-markers.mjs';
 import {prepareScoutFigures} from './strategic-scout-model.mjs';
 import {renderRoads,renderMarchRoute,roadPoint,renderSupplyRoute} from './strategic-movement.mjs';
-import {nationalArtMap,nationalTerrain,mapSeasonForDay} from './national-map-view.mjs';
+import {regionalWatchtowersMarkup} from './regional-watchtower-view.mjs';
+import {officerActivities} from './officer-activity.mjs';
+import {cityMapDetails,nationalArtMap,nationalTerrain,mapSeasonForDay} from './national-map-view.mjs';
 import {art} from './art-assets.mjs';
 import {MAP_CITIES,terrainDrawing,cityDrawing} from './strategic-map-art.mjs';
-import {roadLength,supplyConnection} from './strategic-campaign.mjs';
+import {armyBattle,roadLength,supplyConnection} from './strategic-campaign.mjs';
 import {FACTIONS} from './engine.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -171,7 +173,7 @@ export function attachStrategicMap(root,ui,onFailure){
   cancelAnimationFrame(flight);flight=0;delete svg.dataset.mapFlight;
  };
  const sprites=gpu||(national&&!deferResources?prepareMapSprites(svg):null);
- let screenGlyphs=[],layoutScale=1,focusedCity=null,focusedLabelOffset=0,focusedLabelX=0;
+ let layoutForces,screenGlyphs=[],layoutScale=1,focusedCity=null,focusedLabelOffset=0,focusedLabelX=0;
  let commandMap=!!svg.closest('.map-command-screen'),workspace=svg.closest('.strategy-map-first');
  const detailLabel=root.querySelector('[data-map-detail-label]');
  const detailButtons=[...root.querySelectorAll('[data-map-view="metropolis"],[data-map-view="settlements"],[data-map-view="city"]')];
@@ -247,8 +249,9 @@ export function attachStrategicMap(root,ui,onFailure){
  });
  const metropolises=[...svg.querySelectorAll('[data-metropolis-focus]')].map((node,index)=>({node,index,glyph:node.querySelector('[data-map-glyph]'),x:+node.dataset.x,y:+node.dataset.y,width:+node.querySelector('.metropolis-label').getAttribute('width'),hidden:false})).sort(byPriority);
  const regions=[...svg.querySelectorAll('[data-map-region],[data-metropolis-region]')];
- const markers=[...svg.querySelectorAll('[data-map-army-anchor]')].sort((a,b)=>Number(b.classList.contains('selected'))-Number(a.classList.contains('selected'))).map((node,index)=>({node,index,x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-army-glyph]'),card:node.querySelector('[data-map-army-card]'),height:+node.querySelector('[data-map-army-card]')?.dataset.cardHeight||ARMY_CARD.height,line:node.querySelector('.army-location-line')}));
- const encounters=[...svg.querySelectorAll('[data-map-battle-anchor]')].map(node=>({x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-battle-glyph]')}));
+ const readMarkers=()=>[...svg.querySelectorAll('[data-map-army-anchor]')].sort((a,b)=>Number(b.classList.contains('selected'))-Number(a.classList.contains('selected'))).map((node,index)=>({node,index,x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-army-glyph]'),card:node.querySelector('[data-map-army-card]'),height:+node.querySelector('[data-map-army-card]')?.dataset.cardHeight||ARMY_CARD.height,line:node.querySelector('.army-location-line')}));
+ const readEncounters=()=>[...svg.querySelectorAll('[data-map-battle-anchor]')].map(node=>({x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-battle-glyph]')}));
+ let markers=readMarkers(),encounters=readEncounters();
  const bandits=[...svg.querySelectorAll('.bandit-map-marker')].map(node=>({x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-glyph]'),line:node.querySelector('[data-bandit-location]')}));
  // Opacity is not inherited. Set it on each visual layer instead of changing
  // root custom properties, which restyle every mountain, building and road.
@@ -398,23 +401,28 @@ export function attachStrategicMap(root,ui,onFailure){
    node.style.opacity=String(minor?1-distant:1);node.style.display=show?'':'none';if(show)sceneryLabels.push(r);
   }
 
-  const placed=encounters.map(p=>({x:p.x-56*pixelScale,y:p.y-27*pixelScale,w:112*pixelScale,h:68*pixelScale}));
-  for(const encounter of encounters)attr(encounter.glyph,'transform',`scale(${pixelScale})`);
-  for(const p of placedBandits)placed.push({x:(p.x-38)*pixelScale,y:(p.y-31)*pixelScale,w:76*pixelScale,h:57*pixelScale});
-  for(const marker of markers){
-   const mx=marker.x,my=marker.y,scale=pixelScale*.95,scout=marker.node.classList.contains('scout-map-marker'),width=+marker.card.dataset.cardWidth||ARMY_CARD.width,cardTop=scout?10:ARMY_CARD.top;
-   const choices=(scout?[10,-60,-26,42,-94]:[ARMY_CARD.top,ARMY_CARD.top-90,28,118,ARMY_CARD.top-180]).flatMap(dy=>(scout?(dy===-26?[-50,50]:[0,-62,62]):[0,-88,88,-112,112,-176,176]).map(dx=>({dx,dy,x:mx+(dx-width/2)*scale,y:my+dy*scale,w:width*scale,h:marker.height*scale}))).sort((a,b)=>Math.hypot(a.dx,a.dy-cardTop)-Math.hypot(b.dx,b.dy-cardTop));
-   const onScreen=r=>r.x>=view.x+4*pixelScale&&r.x+r.w<=view.x+view.width-4*pixelScale&&r.y>=view.y+4*pixelScale&&r.y+r.h<=view.y+view.height-4*pixelScale;
-   const clear=r=>onScreen(r)&&![...placed,...uiBlocks].some(p=>overlaps(r,p));
-   const choice=choices.find(r=>clear(r)&&![...metroLabels,...labels].some(p=>overlaps(r,p)))||choices.find(clear)||choices.find(onScreen)||choices[0];
-   placed.push(choice);
-   attr(marker.glyph,'transform',`scale(${scale})`);
-   attr(marker.card,'transform',`translate(${choice.dx-width/2} ${choice.dy})`);
-   attr(marker.line,'x2',choice.dx);attr(marker.line,'y2',choice.dy+(choice.dy<0?marker.height:0));
-  }
+  // A normal day moves units, while the camera and place labels stay put.
+  // Reuse this collision layout until the next camera or interface change.
+  layoutForces=()=>{
+   const placed=encounters.map(p=>({x:p.x-56*pixelScale,y:p.y-27*pixelScale,w:112*pixelScale,h:68*pixelScale}));
+   for(const encounter of encounters)attr(encounter.glyph,'transform',`scale(${pixelScale})`);
+   for(const p of placedBandits)placed.push({x:(p.x-38)*pixelScale,y:(p.y-31)*pixelScale,w:76*pixelScale,h:57*pixelScale});
+   for(const marker of markers){
+    const mx=marker.x,my=marker.y,scale=pixelScale*.95,scout=marker.node.classList.contains('scout-map-marker'),width=+marker.card.dataset.cardWidth||ARMY_CARD.width,cardTop=scout?10:ARMY_CARD.top;
+    const choices=(scout?[10,-60,-26,42,-94]:[ARMY_CARD.top,ARMY_CARD.top-90,28,118,ARMY_CARD.top-180]).flatMap(dy=>(scout?(dy===-26?[-50,50]:[0,-62,62]):[0,-88,88,-112,112,-176,176]).map(dx=>({dx,dy,x:mx+(dx-width/2)*scale,y:my+dy*scale,w:width*scale,h:marker.height*scale}))).sort((a,b)=>Math.hypot(a.dx,a.dy-cardTop)-Math.hypot(b.dx,b.dy-cardTop));
+    const onScreen=r=>r.x>=view.x+4*pixelScale&&r.x+r.w<=view.x+view.width-4*pixelScale&&r.y>=view.y+4*pixelScale&&r.y+r.h<=view.y+view.height-4*pixelScale;
+    const clear=r=>onScreen(r)&&![...placed,...uiBlocks].some(p=>overlaps(r,p));
+    const choice=choices.find(r=>clear(r)&&![...metroLabels,...labels].some(p=>overlaps(r,p)))||choices.find(clear)||choices.find(onScreen)||choices[0];
+    placed.push(choice);
+    attr(marker.glyph,'transform',`scale(${scale})`);
+    attr(marker.card,'transform',`translate(${choice.dx-width/2} ${choice.dy})`);
+    attr(marker.line,'x2',choice.dx);attr(marker.line,'y2',choice.dy+(choice.dy<0?marker.height:0));
+   }
+   layoutScale=pixelScale;screenGlyphs=[...overviewGlyphs.map(i=>i.node),...metropolises.map(i=>i.glyph),...markers.map(i=>i.glyph),...encounters.map(i=>i.glyph),...bandits.map(i=>i.glyph)].filter(Boolean).map(node=>({node,transform:node.getAttribute('transform')||''}));
+  };
+  layoutForces();
   if(commandMap){const target=places.find(p=>p.targetSelected)?.node;if(target?.parentNode&&target.parentNode.lastChild!==target)target.parentNode.append(target);}
   for(const {node,hidden} of metropolises)attr(node,'tabindex',level==='metropolis'&&!hidden?'0':'-1');
-  layoutScale=pixelScale;screenGlyphs=[...overviewGlyphs.map(i=>i.node),...metropolises.map(i=>i.glyph),...markers.map(i=>i.glyph),...encounters.map(i=>i.glyph),...bandits.map(i=>i.glyph)].filter(Boolean).map(node=>({node,transform:node.getAttribute('transform')||''}));
   if(gpu)gpu.update(view,screenBox);else sprites?.update(view,terrainPixels,continuous);
   // SVG animation keeps the saved/base view synchronized with the final camera.
   if(animate&&!national&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -634,10 +642,74 @@ export function attachStrategicMap(root,ui,onFailure){
  const metroByPlace=new Map();
  for(const item of metropolises)for(const member of JSON.parse(item.node.querySelector('[data-metropolis-members]').textContent))metroByPlace.set(member.id,item);
  const homeTransforms=new Map(nodes.flatMap(item=>item.labels.map(el=>[el,el.getAttribute('transform')])));
- function present(world,nextUI,{targets=null,army,onMapFailure}={}){
+ // The GPU keeps the original label elements offscreen. Update those sources
+ // and only re-read the glyphs whose contents changed.
+ function refreshDay(world){
+  let geometryChanged=false;
+  const locations=new Map([...world.cities,...world.junctions].map(c=>[c.id,c]));
+  const activities=officerActivities(world,{all:false}),changed=new Set();
+  const holder=document.createElementNS(svg.namespaceURI,'g');
+  for(const item of nodes){
+   const place=placeByNode.get(item.node);
+   if(!place?.source)continue;
+   const c=locations.get(place.id),model=citySceneState(world,c,{activities});
+   const json=JSON.stringify(model).replaceAll('<','\\u003c');
+   if(place.source.textContent!==json){
+    const previous=JSON.parse(place.source.textContent),options={season,gpu:true};
+    place.source.textContent=json;
+    const compact=cityCompactMarkup(model,options);
+    if(compact!==cityCompactMarkup(previous,options)){
+     geometryChanged=true;holder.innerHTML=compact;
+     const next=holder.firstElementChild;
+     place.compact.replaceWith(next);place.compact=next;registerSprite(place,next,'compact');
+    }
+    if(place.scene?.childElementCount){
+     geometryChanged=true;place.scene.innerHTML=citySceneMarkup(model,options);
+     art.decorate(place.scene);place.sites=[...place.scene.querySelectorAll('[data-city-building]')];
+     place.interactive=null;registerSprite(place,place.scene.querySelector('.city-scene'),'interior');
+    }
+   }
+   if(!item.city)continue;
+   const details=cityMapDetails(world,c);
+   attr(item.node,'aria-label',details.aria);
+   const title=item.node.querySelector(':scope>title');
+   if(title.textContent!==details.title)title.textContent=details.title;
+   for(const el of item.labels){
+    const text=el.matches('.map-city-gold')?details.gold+'金':el.matches('.map-city-grain')?details.grain:null;
+    if(text!==null){
+     if(el.textContent!==text)el.textContent=text;
+     continue;
+    }
+    const markup=el.matches('.map-staff-status')?details.staff:el.matches('.map-city-soldiers')?details.soldiers:null;
+    if(!markup)continue;
+    holder.innerHTML=markup;
+    const next=holder.firstElementChild;
+    if(el.textContent===next.textContent&&el.getAttribute('class')===next.getAttribute('class'))continue;
+    attr(el,'aria-label',next.getAttribute('aria-label'));
+    if(el.getAttribute('class')!==next.getAttribute('class')){
+     attr(el,'class',next.getAttribute('class'));changed.add(item.node);
+    }
+    const values=next.querySelectorAll('title,text');
+    el.querySelectorAll('title,text').forEach((child,i)=>{child.textContent=values[i].textContent;});
+   }
+  }
+  gpu.refreshPlaces(changed);
+  gpu.refreshText();
+  content.querySelector('.region-watchtowers').outerHTML=regionalWatchtowersMarkup(world);
+  patchMarkup(content.querySelector('[data-map-forces]'),armyMapMarkers(world,ui));
+  patchMarkup(content.querySelector('[data-map-encounters]'),battleMapMarkers(world));
+  markers=readMarkers();encounters=readEncounters();prepareScoutFigures(svg);
+  const mask=content.querySelector('#world-fog-mask');
+  if(mask&&patchMarkup(mask,fogMaskContent(world)))gpu.refreshFog();
+  const caption=workspace.querySelector('.strategy-map-panel>.strategy-map-caption:last-child b');
+  if(caption)caption.textContent=world.armies.filter(a=>a.route.length&&!armyBattle(world,a.id)).length+' 支军团行军中';
+  return !geometryChanged&&!changed.size;
+ }
+ function present(world,nextUI,{targets=null,army,onMapFailure,advanceDay=false}={}){
   const switching=!!targets!==commandMap;
   ui=nextUI;onFailure=onMapFailure;workspace=svg.closest('.strategy-map-first');
   commandMap=!!targets;closeBuilding();
+  const reuseLayout=advanceDay&&refreshDay(world)&&!ui.paused&&!switching&&layoutForces;
   if(!commandMap)army=world.armies.find(a=>a.id===ui.army)||world.armies.find(a=>a.faction===playerFaction(world));
   if(army&&army.faction!==playerFaction(world))army=world.armies.find(a=>a.id===army.id);
   const cameraState=operationMapView(world,ui,army),{focus}=cameraState;
@@ -689,6 +761,9 @@ export function attachStrategicMap(root,ui,onFailure){
   const march=renderMarchRoute(world,army),supply=armySupplyRouteMarkup(world,ui);
   if(march)content.querySelector('.prefecture-regions').insertAdjacentHTML('afterend',march);
   if(supply)content.insertAdjacentHTML('beforeend',supply);
+  if(reuseLayout&&!changed.size&&['x','y','width','height'].every(k=>view[k]===cameraState.view[k])){
+   layoutForces();return;
+  }
   view=cameraState.view;
   bounds=svg.getBoundingClientRect();camera.resize();
   if(commandMap)fitCommandViewport();

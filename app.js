@@ -43,7 +43,8 @@ import {battleJournalMarkup} from './report-presentation.mjs';
 import {captureScenarioDeployment,restoreScenarioDeployment} from './scenario-deployment.mjs';
 import {activityReportMarkup} from './reward-presentation.mjs';
 import {pendingDomesticAlerts,acknowledgeDomesticAlerts,domesticAlertsMarkup} from './domestic-feedback.mjs';
-import {mountCampaignPage,resetCampaignPage} from './strategic-page.mjs';
+import {MAP_DAY_MS,canRefreshMapDay,mountCampaignPage,resetCampaignPage} from './strategic-page.mjs';
+import {captureArmyMarch,animateArmyMarch} from './strategic-army-markers.mjs';
 import {historicalBattleDraft,HISTORICAL_BATTLES} from './historical-battle-library.mjs';
 import {battleMap} from './data/design/battle-maps.mjs';
 import {savedBattleScenario} from './scenario-catalog.mjs';
@@ -377,11 +378,11 @@ function toast(text,cue='notify') {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => notice.classList.remove('show'), 3400);
 }
-async function save(silent = true,{refreshMap=true}={}) {
+async function save(silent = true,{refreshMap=true,preparedRaw}={}) {
   if(ui.mode==='lobby')return true;
   if(refreshMap)mapNeedsRefresh=true;
   cancelCampaignCalculation();
-  if(state.campaign)withOfficerLibrary(state.officerLibrary,()=>{
+  if(state.campaign&&!preparedRaw)withOfficerLibrary(state.officerLibrary,()=>{
    const warnings=!mapNeedsRefresh&&state.cities.map(c=>c.budget.warning);
    updateCityBudgetAlerts(state);recordOfficerActivities(state);
    if(warnings&&state.cities.some((c,i)=>c.budget.warning!==warnings[i]))mapNeedsRefresh=true;
@@ -389,7 +390,7 @@ async function save(silent = true,{refreshMap=true}={}) {
   const current=state;
   let snapshot=automaticSnapshots.get(current);
   try {
-    const raw=current.campaign?serializeCampaign(current):JSON.stringify(current);
+    const raw=preparedRaw??(current.campaign?serializeCampaign(current):JSON.stringify(current));
     // Leaving an unchanged game must not replace newer progress from another window.
     // A repeated save while its write is pending shares that transaction's outcome.
     if(snapshot?.raw!==raw){
@@ -968,7 +969,7 @@ function restoreStrategicScreen(){
  $('#app').replaceChildren(parkedWorld);parkedWorld=null;
  return true;
 }
-function render(keepMap=false) {
+function render(keepMap=false,daySource=null) {
   syncGeneratedPortraits();
   const observedWorld=ui.observedBattleId&&state.campaign&&!state.battle&&!state.finished&&!isPlanning(state)?intelligenceWorld(state):null;
   const observed=observedWorld&&activeBattles(observedWorld).find(r=>r.id===ui.observedBattleId);
@@ -987,7 +988,9 @@ function render(keepMap=false) {
   renderedScene=scene;
   const root=$('#app');
   clearRouteEditor();
-  const retainMap=keepMap&&hasLiveWorld()&&restoreStrategicScreen();
+  const advanceDay=!!daySource&&daySource===renderedWorld&&!ui.mapCommandView&&!ui.observedBattleId&&!state.battle&&!state.finished&&
+   ui.mode!=='lobby'&&canReuseMap(root,state.campaign.day,ui.mapSeason)&&canRefreshMapDay(root,daySource,state);
+  const retainMap=advanceDay||keepMap&&hasLiveWorld()&&restoreStrategicScreen();
   parkedWorld=null;ui.mapCommandView=false;
   const previousView=retainMap?null:unmountPage?.();
   if(!retainMap)unmountPage=null;
@@ -1009,7 +1012,9 @@ function render(keepMap=false) {
     case 'map': {
       const markup=retainMap&&withIntelligenceQueries(state,()=>strategicView(state,ui,{preserveTerrain:true,retainMap:true,deferHiddenPanel:true}));
       if(markup&&patchStrategicDOM(root,markup)){
-        withIntelligenceQueries(state,()=>updateMapView(root,intelligenceWorld(state),ui,{onMapFailure:render}));
+        const positions=advanceDay&&captureArmyMarch(root);
+        withIntelligenceQueries(state,()=>updateMapView(root,intelligenceWorld(state),ui,{onMapFailure:render,advanceDay}));
+        if(positions)animateArmyMarch(root,positions,{advance:advanceMarch,duration:ui.paused?undefined:MAP_DAY_MS});
       }else{
         if(retainMap)unmountPage?.();
         unmountPage=mountCampaignPage(root,state,ui,advanceMarch,render);
@@ -2980,7 +2985,7 @@ function runCampaignClock(){
   // Map playback advances one day every three seconds; battle speed is local
   // to watching combat and must not accelerate marching after returning here.
   const observing=!!ui.observedBattleId,watching=!!state.battle||observing;
-  const now=performance.now(),delay=watching?(battleFx?.stepDelay(COMBAT.stepMs)??COMBAT.stepMs/ui.speed):3000;
+  const now=performance.now(),delay=watching?(battleFx?.stepDelay(COMBAT.stepMs)??COMBAT.stepMs/ui.speed):MAP_DAY_MS;
   if(now-ui.lastTime<delay)return;ui.lastTime=now;
   if(!watching&&typeof Worker!=='undefined'){void calculateCampaign('day');return;}
   const previous=state.battle,day=state.campaign.day;
@@ -3034,22 +3039,33 @@ function campaignProgress(){
 async function calculateCampaign(operation){
  const source=state,day=source.campaign.day;ui.campaignComputing=true;campaignProgress();
  try{
-  const computed=await campaignRunner.run(source,operation);
+  const computed=await campaignRunner.request({state:source,operation,prepareSave:operation==='day'});
   if(!computed||state!==source)return;
   ui.campaignComputing=false;
   if(typeof computed.result==='string'&&computed.result){ui.paused=true;toast(computed.result,'error');campaignProgress();return;}
-  if(source.campaign.openingScoutLesson===undefined)delete computed.state.campaign.openingScoutLesson;
+  if(source.campaign.openingScoutLesson===undefined&&computed.state.campaign.openingScoutLesson!==undefined){
+   delete computed.state.campaign.openingScoutLesson;computed.saveRaw=undefined;
+  }
   strategicVoice.continueWithState(state,computed.state);
   teamwork.continueWithState(state,computed.state);
-  state=computed.state;const result=computed.result||{};ui.lastTime=performance.now();
+  state=computed.state;const result=computed.result||{};
+  // The running clock already started this interval when dispatching the day.
+  // Don't add worker time to every step, or catch up after a long calculation.
+  if(operation!=='day'||ui.paused||performance.now()-ui.lastTime>=MAP_DAY_MS)ui.lastTime=performance.now();
   if(operation==='day')mapMarchDay=state.campaign.day;
   if(result.proposals)ui.domesticProposalDeferred=false;
   else if(result.appointments||result.paused||result.encounter||result.reinforcement||result.deployment||result.planning||(isPlanning(state)&&!state.campaign.allAI)||state.finished)ui.paused=true;
   if(result.encounter||result.reinforcement)ui.strategyTab='battles';
   presentDomesticAlerts();
   // Commit a completed day once. Camera movement may finish before its DOM patch.
-  if(operation==='begin'||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment)void save();
-  const refresh=()=>{if(state!==computed.state)return;if($('#app .map-camera-moving,#app [data-map-camera-moving="true"]')){setTimeout(refresh,100);return;}render();};refresh();
+  if(operation==='begin'||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment)void save(true,{preparedRaw:computed.saveRaw});
+  const refresh=()=>{
+   if(state!==computed.state)return;
+   if($('#app .map-camera-moving,#app [data-map-camera-moving="true"]')){setTimeout(refresh,100);return;}
+   if(operation==='day')withIntelligenceQueries(state,()=>render(false,source));
+   else render();
+  };
+  refresh();
  }catch(error){ui.campaignComputing=false;ui.paused=true;console.error('Campaign calculation:',error);toast('今日进度已暂停，点“进行”重试','error');campaignProgress();}
 }
 

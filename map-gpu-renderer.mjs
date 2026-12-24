@@ -233,7 +233,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   }
  }
  const footprints=svg.querySelector('.metropolis-footprints'),footprintGroups=[...footprints?.children||[]];
- let footprintsDirty=true;
+ let footprintsDirty=true,fogDirty=true;
  function buildEffects(){
   const land=atlas('territory/land'),edge=atlas('fog/edge');if(!land||!edge)return false;
   if(!territoryGraphic){
@@ -244,13 +244,19 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    // would allocate a camera-scaled framebuffer (32K pixels when zoomed in).
    territoryTexture=RenderTexture.create({width:2048,height:2048,resolution:1});territoryTexture.source.autoGarbageCollect=false;pool.renderer.render({container:territoryScene,target:territoryTexture,transform:new Matrix(2,0,0,2,0,0)});
    sceneTextures.delete(territoryMask.texture);territoryMask.texture.destroy();territoryScene.destroy({children:true});const plate=new Sprite(territoryTexture);plate.width=plate.height=1024;territoryLayer.addChild(plate);
+  }
+  if(fogDirty){
+   fogDirty=false;
    const fog=svg.querySelector('.war-fog');if(fog){
     const maskId=fog.querySelector('[mask]')?.getAttribute('mask')?.match(/#([^)]*)/)?.[1],source=maskId&&svg.querySelector('[id="'+maskId+'"]'),fogScene=new Container(),bg=new Graphics().rect(0,0,1024,1024).fill('#162c34');fogScene.addChild(bg);
     for(const circle of source?.querySelectorAll('circle')||[]){const s=new Sprite();spriteFrame(s,edge);const radius=+circle.getAttribute('r');s.position.set(+circle.getAttribute('cx')-radius,+circle.getAttribute('cy')-radius);s.width=s.height=radius*2;s.blendMode='erase';fogScene.addChild(s);}
     for(const polygon of source?.querySelectorAll('polygon')||[]){const g=new Graphics().poly(polygon.getAttribute('points').trim().split(/[ ,]+/).map(Number)).fill('#ffffff');g.blendMode='erase';fogScene.addChild(g);}
-    fogTexture=RenderTexture.create({width:2048,height:2048,resolution:1});fogTexture.source.autoGarbageCollect=false;pool.renderer.render({container:fogScene,target:fogTexture,transform:new Matrix(2,0,0,2,0,0)});
+    if(!fogTexture){
+     fogTexture=RenderTexture.create({width:2048,height:2048,resolution:1});fogTexture.source.autoGarbageCollect=false;
+     const sprite=new Sprite(fogTexture);sprite.width=sprite.height=1024;sprite.alpha=.24;fogLayer.addChild(sprite);
+    }
+    pool.renderer.render({container:fogScene,target:fogTexture,clear:true,transform:new Matrix(2,0,0,2,0,0)});
     for(const s of fogScene.children)if(s instanceof Sprite&&s.texture!==Texture.EMPTY){sceneTextures.delete(s.texture);s.texture.destroy();}fogScene.destroy({children:true});
-    const sprite=new Sprite(fogTexture);sprite.width=sprite.height=1024;sprite.alpha=.24;fogLayer.addChild(sprite);
    }
   }
   if(footprints&&footprintsDirty){
@@ -327,6 +333,8 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
  }
  const onContextLost=event=>{event.preventDefault();if(pool)pool.faulted=true;fail(Error('Map graphics context lost'));};
  const api={
+  refreshFog(){fogDirty=true;dirty=true;wake();},
+  refreshText(){screenLabels?.refreshText();},
   refreshPlaces(changed){
    if(!changed.size)return;
    if(screenLabels)withPlaces(()=>screenLabels.refreshPlaces(changed),changed);

@@ -23,7 +23,7 @@ import {hidden} from './battle-status-rules.mjs';
 import {ENVIRONMENT_WIDTH,ENVIRONMENT_HEIGHT} from './battle-environment-art.mjs';
 import {hexCenter} from './hex-grid.mjs';
 import {battleDay,battleDays} from './player-time.mjs';
-import {strategicHUD} from './strategic-hud.mjs';
+import {campaignTurnControl,strategicHUD} from './strategic-hud.mjs';
 import {marchModes} from './strategic-traits.mjs';
 import {FACTION_DIRECTORIES,factionDirectoryRows,mapQuickDirectory} from './faction-directory.mjs';
 import {factionStrategicProfile} from './strategic-ai.mjs';
@@ -70,7 +70,8 @@ export function strategicView(s,ui,options){
   const d=calendar(s),planning=isPlanning(s),a=s.armies.find(a=>a.id===ui.army)||s.armies.find(a=>a.faction===playerFaction(s)),selected=s.cities.find(c=>c.id===ui.city)||s.cities.find(c=>c.owner===playerFaction(s))||s.cities[0];
   const live=activeBattles(s),pending=live.filter(r=>r.awaiting||r.battle.reinforcementCouncil==='pending'),tabs=ui.strategyTab==='battles'?{battles:'战役'}:ui.strategyTab==='node'?{node:'据点'}:ui.strategyTab==='battle'?{battle:'战场'}:ui.strategyTab==='army'?{army:'军团'}:{city:'据点',officers:'人事'};
   const tab=ui.strategyTab||'city',unpaid=arrearsAlert(s),warnings=s.cities.filter(c=>c.owner===playerFaction(s)&&c.budget.warning);
-  return `<main class="campaign strategy-page strategy-map-first ${ui.paused?'map-paused':''} ${ui.mapPanelOpen?'panel-open':''} ${ui.mapDirectoryOpen?'directory-open':''}">${strategicHUD(s,ui)}
+  const classes=['campaign','strategy-page','strategy-map-first',campaignTurnControl(s,ui).running?'map-running':'map-paused',ui.mapPanelOpen&&'panel-open',ui.mapDirectoryOpen&&'directory-open'].filter(Boolean).join(' ');
+  return `<main class="${classes}">${strategicHUD(s,ui)}
   ${warnings.length||unpaid?`<aside class="city-budget-alerts" role="alert">${unpaid}${warnings.length?'<b>城市钱粮不足</b>':''}${warnings.map(c=>`<button data-action="domestic-alert-city" data-town="${c.id}">${esc(c.name)} · ${c.budget.warning.includes("gold")?"金不足":""}${c.budget.warning.includes("grain")?" 粮不足":""}</button>`).join("")}</aside>`:""}
   ${pending.map(r=>`<section class="encounter-callout"><div><b>${esc(r.name)}</b></div><div>${siegeDefenseOptionsMarkup(s,r)}${button(r.battle.reinforcementCouncil?'campaign-focus':'campaign-prepare',r.battle.reinforcementCouncil?'部署':'开战',false,`data-battle="${r.id}"`)}${r.battle.reinforcementCouncil?button('reinforcement-continue','继续作战',false,`data-battle="${r.id}"`):''}</div></section>`).join('')}
   <div class="strategy-layout">${mapQuickDirectory(s,ui)}<section class="strategy-map-panel" ${options?.retainMap?'data-retain-map':''}><div class="strategy-map-caption"><b>${s.campaign.scenarioId?'当前操作区域':'中原战区'}</b><span><i class="legend-own"></i>己方　<i class="legend-enemy"></i>敌军　<span class="supply-key">实线：道路 · 虚线：横向小路 · 蓝线：粮道</span></span></div>${options?.retainMap?'':map(s,ui,a,options)}<div class="strategy-map-caption"><b>${s.armies.filter(a=>a.route.length&&!armyBattle(s,a.id)).length} 支军团行军中</b></div></section>

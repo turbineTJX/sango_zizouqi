@@ -1,5 +1,6 @@
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {runCampaignDay} from './time-control-ui-helpers.mjs';
+import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';

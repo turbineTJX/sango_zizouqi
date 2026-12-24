@@ -82,6 +82,11 @@ export function prepareMapScreenLabels(svg){
     for(const {original,copy}of state.pairs)if(copy.matches('.national-place-name,.junction-name,.overview-place-name,.map-city-banner,.map-staff-status'))copy.style.visibility=hover?'visible':original.style.visibility;
    }
   },
+  refreshText(){
+   for(const state of states)if(state.place)for(const {original,copy}of state.pairs){
+    if((original.tagName==='text'||original.tagName==='title')&&original.textContent!==copy.textContent)copy.textContent=original.textContent;
+   }
+  },
   refresh(){for(const state of states)for(const {original,copy}of [...state.pairs,...state.hits]){
    if(copy===state.clone)continue;
    for(const key of dynamic){const value=original.getAttribute(key);if(value!==copy.getAttribute(key)){if(value===null)copy.removeAttribute(key);else copy.setAttribute(key,value);}}
