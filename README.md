@@ -62,7 +62,9 @@ EXE、APK 与二进制数据／资源封包的构建和交付见 [发行封包�
 
 电脑版只提供 Windows x64 安装版，`npm run build:desktop -- --with-art` 包含现有公开素材与离线操作手册。人物图片始终自动显示，缺图时自动使用基础图形，不提供美术模式切换。
 
-本机快速试玩当前项目：双击 `start-desktop.vbs`，或运行 `npm run start:desktop`。入口直接打开“项目最新版”桌面窗口，每次启动重新生成当前程序和规则，直接读取项目素材，不用重新制作安装包。再次启动会聚焦已打开的项目窗口；修改代码后先关闭该窗口再重新启动。项目窗口的存档独立保存在 `%APPDATA%/SangoSovereignPreview`，不覆盖旧安装版存档；内置操作手册、导入导出及 F11 全屏照常可用。首次需安装 Node.js 22 以上并运行 `npm ci`；启动出错可双击 `start-desktop.cmd` 查看原因。
+本机快速试玩当前项目可双击 `start-desktop.vbs`，或运行 `npm run start:desktop`。启动窗口会显示当前步骤、进度条和已用时间。地图缓存更新可能需要几分钟，百分比按步骤加权，地图计数显示当前步骤的处理进度。关闭加载窗口可取消启动。再次启动会聚焦已有的加载窗口或游戏窗口。
+
+“项目最新版”每次启动重新生成当前程序和规则，直接读取项目素材，不用重新制作安装包。修改代码后先关闭游戏再重新启动。项目窗口的存档独立保存在 `%APPDATA%/SangoSovereignPreview`，不覆盖旧安装版存档。内置操作手册、导入导出及 F11 全屏照常可用。首次需安装 Node.js 22 以上并运行 `npm ci`。启动出错可查看 `.local/desktop-preview/launcher-error.log`，或双击 `start-desktop.cmd`。
 
 需要 Node.js 20 或更高版本。Windows 双击 `start-game.cmd`，或在项目目录执行 `npm start`，打开 http://127.0.0.1:4173。不要直接用 file 协议打开页面。
 

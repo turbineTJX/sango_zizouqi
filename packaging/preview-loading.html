@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'">
+<title>三国 · 君临</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:52px 36px 30px;background:linear-gradient(0deg,#f5eedc 6%,#f5eedce0 28%,transparent 65%),url(../landscape-scroll.svg) center/cover,#f3ecd8;color:#243e37;font:14px 'Microsoft YaHei',sans-serif;user-select:none;app-region:drag}
+h1{display:flex;align-items:center;gap:14px;margin:0;font:700 44px SimSun,serif;letter-spacing:5px}
+small{display:inline-block;padding:5px 4px 4px 5px;color:#ffefd1;background:#913c2d;border:3px double #ffefd1;font:700 17px SimSun,serif;letter-spacing:1px;writing-mode:vertical-rl}
+section{display:grid;grid-template-columns:auto 1fr auto auto;align-items:baseline;gap:11px;font-variant-numeric:tabular-nums}
+#label{font-weight:600}
+#detail,time{font-size:12px;color:#59665b}
+strong{font:700 22px Georgia,serif}
+progress{grid-column:1/-1;appearance:none;width:100%;height:9px;border:1px solid #a09066;background:#e1d7be;padding:1px}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#21483f,#477967 70%,#c59b49)}
+</style>
+<h1><small>三国</small>君临</h1>
+<section>
+<span id="label" role="status">正在启动</span><span id="detail"></span><time></time><strong>1%</strong>
+<progress max="100" value="1" aria-label="启动进度"></progress>
+</section>
+</html>

@@ -5,6 +5,7 @@ import {resolve,join,extname,sep,dirname,basename} from 'node:path';
 import {serveAssets} from '../asset-server.mjs';
 import {loadPlaytestArt,serveLocalArt} from '../local-art-server.mjs';
 import {MAX_SAVE_BYTES} from '../save-storage.mjs';
+import {createLoadingWindow} from './preview-loading.mjs';
 
 protocol.registerSchemesAsPrivileged([{scheme:'sango',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
 const projectPreview=!app.isPackaged&&process.env.SANGO_PROJECT_PREVIEW==='1';
@@ -21,9 +22,20 @@ app.setPath('userData',process.env.SANGO_USER_DATA||join(app.getPath('appData'),
 const locked=app.requestSingleInstanceLock();
 if(!locked)app.quit();
 else{
- let window,manualWindow,manualClosed;
- app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.show();window.focus();}});
+ let window,manualWindow,manualClosed,loading;
+ app.on('second-instance',()=>{
+  const target=loading?.splash??window;
+  if(!target||target.isDestroyed()||process.env.SANGO_VERIFY==='1')return;
+  if(target.isMinimized())target.restore();
+  target.show();target.focus();
+ });
  app.whenReady().then(async()=>{
+  Menu.setApplicationMenu(null);
+  if(projectPreview&&process.env.SANGO_PREVIEW_NODE){
+   loading=createLoadingWindow(__dirname);
+   await loading.prepare();
+   if(loading.splash.isDestroyed())return;
+  }
   const code=join(__dirname,'code'),art=app.isPackaged?join(process.resourcesPath,'art'):projectPreview?resolve(process.env.SANGO_PREVIEW_ASSET_ROOT):join(__dirname,'art');
   const playtest=await loadPlaytestArt(projectPreview?resolve(process.env.SANGO_PREVIEW_PLAYTEST_ROOT):join(art,'playtest'));
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.bin':'application/octet-stream','.webmanifest':'application/manifest+json'};
@@ -46,7 +58,6 @@ else{
      'Content-Security-Policy':"default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"}});
    }catch{return new Response('Not found',{status:404});}
   });
-  Menu.setApplicationMenu(null);
   ipcMain.handle('sango:exit-game',event=>{
    if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame)throw Error('Invalid exit request');
    app.quit();
@@ -74,13 +85,20 @@ else{
    return manualClosed;
   });
   window=new BrowserWindow({width:Math.min(1440,area.width),height:Math.min(960,area.height),minWidth:Math.min(900,area.width),minHeight:Math.min(650,area.height),title:'三国 · 君临',backgroundColor:'#eee5cf',
-   show:process.env.SANGO_VERIFY!=='1',icon:join(__dirname,'icon.png'),autoHideMenuBar:true,
+   show:!loading&&process.env.SANGO_VERIFY!=='1',icon:join(__dirname,'icon.png'),autoHideMenuBar:true,
    webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,spellcheck:false,preload:join(__dirname,'preload.cjs')}});
   window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   window.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('sango://game/'))event.preventDefault();});
   window.webContents.on('before-input-event',(event,input)=>{if(input.type==='keyDown'&&input.key==='F11'){window.setFullScreen(!window.isFullScreen());event.preventDefault();}});
-  window.loadURL('sango://game/');
   if(projectPreview)window.on('page-title-updated',(event,title)=>{event.preventDefault();window.setTitle(title+' · 项目最新版');});
+  await window.loadURL('sango://game/');
+  if(loading){await loading.finish(window);loading=null;}
+ }).catch(async error=>{
+  if(loading?.splash.isDestroyed())return;
+  const detail=error.stack||error.message;
+  if(projectPreview)await writeFile(join(dirname(__dirname),'launcher-error.log'),new Date().toISOString()+'\n'+detail+'\n').catch(()=>{});
+  if(process.env.SANGO_VERIFY!=='1')dialog.showErrorBox('三国 · 君临启动失败',error.message.split('\n')[0]);
+  app.quit();
  });
  app.on('window-all-closed',()=>app.quit());
 }
