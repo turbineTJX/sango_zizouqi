@@ -43,7 +43,7 @@ try{
  const route=await page.evaluate(()=>location.hash),saveKey=route==='#historical-battle'?'sango-historical-battle-v1':route==='#battle-lab'?'sango-battle-lab-v1':'sango-sovereign-v2';
  const saved=await page.evaluate(async key=>await(await import('/save-storage.mjs')).readSavedGame(key),saveKey);
  assert.ok(saved);assert.equal(JSON.parse(saved).rulesVersion,RULES_VERSION);
- const skip=page.locator('[data-skip-onboarding]');if(await skip.isVisible())await skip.click();
+ await page.getByRole('button',{name:'关闭全部新手指引',exact:true}).click();
  await page.locator('[data-action="battle-panel"][data-panel="tools"]').click();
  await page.locator('[data-action="settings"]:visible').first().click();await page.locator('[data-action="export"]').click();await page.getByText('存档已导出',{exact:true}).waitFor();
  checks.push('real battle import, no retired formation markers, native export');
