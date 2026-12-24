@@ -188,7 +188,7 @@ dd b{color:var(--ui-gilding);font-size:var(--ui-text-sm);font-weight:600;margin-
 <body id="app">
 <div id="wrapper">
 <header>
-  <div class="title"><span class="seal">实战</span><div><h1>战场羁绊图谱</h1><small>两名持有者在场即可激活。2、3 点加强部队，4 点起改变打法。换兵种不掉点。</small></div></div>
+  <div class="title"><span class="seal">实战</span><div><h1>战场羁绊图谱</h1><small>在场合计满 2 点即激活，单将也可。2、3 点加强部队，4 点起改变打法。换兵种不掉点。</small></div></div>
   <div class="tools"><label>剧本 <select id="scenario" aria-label="开局剧本"></select></label><a class="ui-button" href="docs/战场羁绊与武将收集.md">设计全文</a></div>
 </header>
 <div class="pick" id="presets">
@@ -302,8 +302,7 @@ const record=(n,form)=>fieldOfficer(people[n],form);
 const categories=[...new Set(groups.map(g=>g.category))];
 const info=k=>measure(k,team);
 function state(k){
-  const {rank,total,size,full}=info(k);
-  if(size===1&&total>=2)return '缺搭档';
+  const {rank,full}=info(k);
   return full?'满档':rank>=4?'打法改变':rank===3?'基础加强':rank===2?'基础生效':'未激活';
 }
 function advice(group,main){
@@ -312,8 +311,6 @@ function advice(group,main){
   if(full)return hint+'。'+(total>cap?'超出满档的点数可在有人离场时抵补。':'');
   if(group.required&&!selected(main.name))return '少了'+main.name+'，其余三人齐上也只有 3 点。';
   if(!size)return hint+'。';
-  if(size===1&&total===3)return '单将无法激活。再加一位持有者，就能开启 4 点效果。';
-  if(size===1&&total===2)return '需要两名持有者在场。'+hint+'。';
   const missing=cap-total,room=team.length<6;
   const options=Object.values(people).filter(p=>!selected(p.name)&&p.points[name]>=missing)
     .sort((a,b)=>a.points[name]-b.points[name]);
@@ -399,7 +396,7 @@ function showEffects(g,rank,recipients){
   const rows=[line('提供点数',sources.join('、')||'尚未上阵')];
   if(g.form){
     const names=team.filter(u=>recipients.includes(u.name)).map(u=>display(u.name)+'（'+u.form+'）');
-    const note=!rank?'至少两名持有者在场才能生效。':names.length?'':'暂无对应部队，换兵即可受益，点数保持不变。';
+    const note=!rank?'在场合计满 2 点即可生效。':names.length?'':'暂无对应部队，换兵即可受益，点数保持不变。';
     rows.push(line(rank?'受益部队':'对应部队',(names.join('、')||'无'+g.form)+(note?'。'+note:'')));
   }
   if(g.name==='枪将'&&rank&&recipients.length){

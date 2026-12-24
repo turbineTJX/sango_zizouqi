@@ -85,18 +85,20 @@ function shortcuts(){
  return ['initial','current'].map(mode=>{
   const d=Object.fromEntries(gear.map(id=>[id,mode==='initial'?changeTreasureEffect(T[id],'bond',initialBond(id),original(id)):T[id]]));
   const unit=(u,item)=>({id:u.id,side:0,hp:1,status:'active',treasureIds:item?[item]:[],treasureDesigns:d});
-  const full=(id,a,b)=>rank({deploymentLocked:true,tick:0,sides:[{units:[a,b]}]},0,id)===FIELD_BONDS[id].actions.length+1;
-  const nativePairs=[],itemPairs=[];
+  const full=(id,...units)=>rank({deploymentLocked:true,tick:0,sides:[{units}]},0,id)===FIELD_BONDS[id].actions.length+1;
+  const solo=[],nativePairs=[],itemPairs=[];
   for(const [i,item] of gear.entries()){
    const key=d[item].bondId,a=unit(blank[0],item);
    for(const u of officers){
-    if(BOND_ASSIGNMENTS[u.id]?.[key]&&full(key,a,unit(u)))nativePairs.push([item,key,u.id]);
+    if(!BOND_ASSIGNMENTS[u.id]?.[key])continue;
+    if(full(key,unit(u,item)))solo.push([item,key,u.id]);
+    if(full(key,a,unit(u)))nativePairs.push([item,key,u.id]);
    }
    for(const other of gear.slice(i+1)){
     if(d[other].bondId===key&&full(key,a,unit(blank[1],other)))itemPairs.push([item,other,key]);
    }
   }
-  return {mode,treasures:new Set(nativePairs.map(r=>r[0])).size,nativePairs,itemPairs};
+  return {mode,treasures:new Set(nativePairs.map(r=>r[0])).size,solo,nativePairs,itemPairs};
  });
 }
 function variants(spec){

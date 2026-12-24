@@ -17,7 +17,7 @@ function treasureEffectRows(d){
  if(d.kind==='bond'){
   const name=BOND_DESIGNS[d.bondId].name;
   return [['羁绊',name+' +'+d.bonus],['佩戴','可新增羁绊，原有点数照加'],
-   ['同人同项','宝物只取最高点数'],['不同武将','分别计点，至少两人在场'],...(CORE_BOND_OFFICERS[d.bondId]?[['满档须有',CORE_BOND_OFFICERS[d.bondId]]]:[])];
+   ['同人同项','宝物只取最高点数'],['在场合计','满2点即激活，单将也可'],...(CORE_BOND_OFFICERS[d.bondId]?[['满档须有',CORE_BOND_OFFICERS[d.bondId]]]:[])];
  }
  if(d.kind==='gear')return [['装备效果',TREASURE_EFFECTS[d.effect]],...({
   march:[['移速','增加25个百分点'],['移动上限','每次 1 格']],

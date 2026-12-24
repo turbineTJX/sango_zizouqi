@@ -112,7 +112,7 @@ function measure(key,team){
   const {cap}=groups.find(g=>g.name===key);
   const holders=new Map(team.filter(u=>u.points[key]).map(u=>[u.name,u.points[key]]));
   const total=Array.from(holders.values()).reduce((a,b)=>a+b,0);
-  const rank=holders.size<2?0:Math.min(cap,total);
+  const rank=total<2?0:Math.min(cap,total);
   return {total,rank,size:holders.size,cap,full:rank===cap};
 }
 const landForms=Object.values(forms).filter(f=>!['舰船','器械'].includes(f));
@@ -187,12 +187,11 @@ for(const group of groups){
       assert.deepEqual(beneficiaries(group,changed),matching?names:[]);
     }
   }
-  for(const p of all)assert.equal(result(name,[p.name,p.name]).rank,0,'同一人不能重复计点');
+  for(const p of all)assert.equal(result(name,[p.name,p.name]).rank,p.points[name]>=2?p.points[name]:0,'同一人不能重复计点');
   for(let i=2;i<=3;i++)assert.equal(measure(name,all.slice(-i)).rank,i);
   assert.equal(measure(name,[best,single]).rank,best.points[name]+1);
   if(cap===6)assert.equal(measure(name,all.slice(0,2)).full,false);
-  // Retain one actual lineup per attainable score and size. A single officer
-  // with a printed 2 or 3 cannot serve as the witness for that rank.
+  // Retain one actual lineup per attainable score and size, including solo ranks.
   const scores=Array.from({length:7},()=>new Map());
   scores[0].set(0,[]);
   for(const p of all)for(let count=6;count>0;count--){
@@ -201,12 +200,12 @@ for(const group of groups){
       if(next<=cap)scores[count].set(next,[...ns,p.name]);
     }
   }
-  for(let i=2;i<=cap;i++)assert(scores.slice(2).some(s=>s.has(i)&&result(name,s.get(i)).rank===i),name+' 缺少 '+i+' 点阵容');
+  for(let i=2;i<=cap;i++)assert(scores.slice(1).some(s=>s.has(i)&&result(name,s.get(i)).rank===i),name+' 缺少 '+i+' 点阵容');
 }
 assert.equal(result('猛将',['吕布','张飞']).rank,4);
 assert(result('猛将',['吕布','关羽']).full);
 assert(result('猛将',['关羽','张飞','黄忠','典韦']).full);
-assert.equal(result('倾国',['貂蝉']).rank,0);
+assert.equal(result('倾国',['貂蝉']).rank,2);
 assert.equal(result('倾国',['小乔','大乔','甄氏']).rank,3);
 const both=['貂蝉','小乔','大乔','蔡琰'];
 for(const k of ['倾国','音律'])assert.equal(result(k,both).rank,4);
@@ -230,9 +229,9 @@ for(const [names,expected] of [
   [['曹操','刘备'],{枭雄:5}],
   [['曹操','袁绍','孙权'],{枭雄:5}],
   [['周瑜','陆逊','甘宁','蔡琰','小乔'],{水将:6,东风:5,音律:4}],
-  [['曹操','诸葛亮'],{谋主:5,枭雄:0,王佐:0}],
+  [['曹操','诸葛亮'],{谋主:5,枭雄:3,王佐:2}],
   [['张辽','甘宁'],{奇兵:4,先锋:2}],
-  [['赵云','关羽','张飞'],{枪将:6,猛将:3,斗将:0,血路:2}]
+  [['赵云','关羽','张飞'],{枪将:6,猛将:3,斗将:3,血路:2}]
 ]){
   const units=names.map(n=>fieldOfficer(people[n]));
   for(const [key,rank] of Object.entries(expected))assert.equal(measure(key,units).rank,rank,names+' '+key);

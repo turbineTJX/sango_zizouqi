@@ -43,7 +43,7 @@ function bondEffectText(d,i){
  default:throw new Error('Unknown bond handler: '+d.special);
  }
 }
-export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.actions[i]+(i===0?'。至少两名持有者在场。':'。'):bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
+export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.actions[i]+(i===0?'。单将达到2点即可激活。':'。'):bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
 export function bondReference(id){
  const d=BOND_DESIGNS[id];if(!d||!BOND_IDS.includes(id))return null;
  return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows:d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)])}]};

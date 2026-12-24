@@ -43,7 +43,7 @@ test('edited equipment uses the saved attribute throughout combat',()=>{
  const bad=structuredClone(s);bad.battle.sides[0].units[0].treasureDesigns.skyHalberd.percent=8;assert.throws(()=>validateSave(bad),/宝物配置/);
  removeTreasureEquipment(u,'skyHalberd');assert.equal(boost(),undefined);
 });
-test('先锋 +2 和 +1 分给两人得 3 点，集中给一人仅计 2 点且不足两人',()=>{
+test('先锋 +2 和 +1 分给两人得 3 点，集中给一人取最高 2 点也能生效',()=>{
  const {treasures}=defaultTreasurePack();
  treasures.skyHalberd=changeTreasureEffect(treasures.skyHalberd,'bond','bondVanguard',1);
  for(const split of [true,false]){
@@ -51,10 +51,10 @@ test('先锋 +2 和 +1 分给两人得 3 点，集中给一人仅计 2 点且不
   d.ownTeam=[{...d.ownTeam[0],id:'cao',treasureIds:split?['wuzi']:['skyHalberd','wuzi']},
    {...d.ownTeam[0],id:'jia',treasureIds:split?['skyHalberd']:[]}];
   const s=generateBattle(d,{treasureDesigns:treasures});lockDeployment(s.battle);
-  const expected=split?{points:3,tier:2,holders:2,treasurePoints:3}:{points:2,tier:0,holders:1,treasurePoints:2};
+  const expected=split?{points:3,tier:2,holders:2,treasurePoints:3}:{points:2,tier:1,holders:1,treasurePoints:2};
   for(const b of [s.battle,validateSave(structuredClone(s)).battle]){
    assert.deepEqual(sideBondDetails(b,0).bondVanguard,expected);
-   assert.equal(rank(b,0,'bondVanguard'),split?3:0);
+   assert.equal(rank(b,0,'bondVanguard'),split?3:2);
   }
  }
 });
@@ -70,8 +70,8 @@ test('two edited items on different officers contribute all three points and ret
  assert.equal(rank(b,0,'bondStrategist'),5);
  assert.deepEqual(sideBondDetails(validateSave(structuredClone(s)).battle,0).bondStrategist,expected);
  b.sides[0].units[0].withdrawing=true;
- assert.deepEqual(sideBondDetails(b,0).bondStrategist,{points:3,tier:0,holders:1,treasurePoints:1});
- assert.equal(rank(b,0,'bondStrategist'),0);
+ assert.deepEqual(sideBondDetails(b,0).bondStrategist,{points:3,tier:2,holders:1,treasurePoints:1});
+ assert.equal(rank(b,0,'bondStrategist'),3);
 });
 test('normal-mode grants, replacement and day execution preserve the saved treasure configuration',()=>{
  const s=newCampaign(7,null,'cao',{treasureDesigns:custom().treasures}),u=s.cities.find(c=>c.id==='chenliu').units[0];

@@ -1052,6 +1052,6 @@ export const BOND_DESIGNS = {
 
 for(const [id,{name,group,actions,plan,counter}] of Object.entries(FIELD_BONDS)){
  const thresholds=actions.map((_,i)=>i+2);
- const description='至少两名持有者同时在场。'+(CORE_BOND_OFFICERS[id]?'满档须有'+CORE_BOND_OFFICERS[id]+'在场。':'')+actions.map((v,i)=>(i+2)+'点 '+v+'。').join('')+'4点及以上保留3点基础效果，只取当前档特殊效果。';
+ const description='在场合计满2点即激活，单将也可。'+(CORE_BOND_OFFICERS[id]?'满档须有'+CORE_BOND_OFFICERS[id]+'在场。':'')+actions.map((v,i)=>(i+2)+'点 '+v+'。').join('')+'4点及以上保留3点基础效果，只取当前档特殊效果。';
  BOND_DESIGNS[id]={name,group,actions,thresholds,summary:actions.at(-1),tradeoff:plan,description,counter,grade:'field',special:'field'};
 }

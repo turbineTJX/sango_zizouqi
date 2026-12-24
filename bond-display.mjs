@@ -27,14 +27,13 @@ export function openingBondUnits(units,army={}){
 }
 export function bondDetail(d){
  const data=bondReference(d.id);
- if(d.grade==='field'&&d.holders<2)data.title=d.name+' · 还需一名持有者';
  data.groups[0].rows=data.groups[0].rows.map(row=>row[0]===`${d.thresholds[d.tier-1]} 点`?[row[0]+' · 当前','',row[2]]:row);
  return data;
 }
 export function bondsMarkup(units,{battle=null,side=0,title=battle?'在场羁绊':'首发羁绊',army={}}={}){
  const opening=battle?units:openingBondUnits(units,army),rows=bondSummary(opening,battle,side);
  return `<section class="bond-panel" aria-label="${esc(title)}"><h4>${esc(title)}</h4><div class="bond-list">${rows.map(d=>{
-  const progress=d.missing?'缺'+d.missing:d.holders<2&&d.grade==='field'?'单将'+d.points:`${d.points}/${d.next??d.thresholds.at(-1)}`;
+  const progress=d.missing?'缺'+d.missing:`${d.points}/${d.next??d.thresholds.at(-1)}`;
   const effectiveTier=d.tier;
   const lit=effectiveTier>0,display={...d,tier:lit?effectiveTier:0};
   return `<button class="bond-row bond-chip bond-grade-${d.grade} ${lit?'bond-lit':''}" style="--bond-color:${BOND_VISUALS[d.id].color}" data-bond="${d.id}" data-bond-tier="${d.tier}" data-bond-name="${esc(d.name)}" data-bond-hover-key="${esc(title+':'+side+':'+d.id)}" data-bond-contributors="${esc(JSON.stringify(bondContributors(opening,battle,side,d.id)))}" data-action="ability-reference" data-kind="bond" data-id="${d.id}" data-details="${esc(JSON.stringify(bondDetail(display)))}" aria-label="${esc(d.name)}，${progress}点${d.next?'，下一档'+d.next+'点':'，最高档'}，悬停查看贡献部队，点击查看详情">${bondIcon(d.id)}<span class="bond-heading"><span>${esc(d.name)}</span><small class="bond-progress">${progress}${d.treasurePoints?'<span>宝物+'+d.treasurePoints+'</span>':''}${d.grade==='field'?'<span>'+d.holders+'人</span>':''}</small></span><span class="bond-points" aria-hidden="true">${progress}</span><span class="bond-tier" aria-hidden="true">${d.thresholds.map((_,i)=>i+1).map(n=>`<i${n<=(lit?effectiveTier:0)?' class="lit"':''}></i>`).join('')}</span></button>`;

@@ -209,13 +209,17 @@ function fight(column,guardRow,due=null,weaponType='siege'){
     place('yu',column,4);place('dun',4,1);place('chu',4,2);place('person-342',4,3);
     place('shao',11,guardRow,1);place('yan',9,guardRow,1);place('he',9,next,1);place('gao',11,guardRow+1,1);
     assert.equal(lockDeployment(b),null);validateSave(s);
-    let first=null,damage=0,weapon=0,resumed,arrival,impact;
+    let first=null,damage=0,weapon=0,unitDamage=0,resumed,arrival,impact;
     while(!b.result){
       step(b);if(resumed)step(resumed.battle);
       const relief=b.sides[1].units.find(u=>u.id==='wen');
       if(relief?.status==='active')arrival??=b.tick;
       if(b.effects.some(e=>e.from==='wen'&&e.damage))impact??=b.tick;
-      for(const e of b.effects)if(e.from==='yu'&&e.to===b.siege.gate.id&&e.damage){
+      for(const e of b.effects)if(e.from==='yu'&&e.damage){
+        if(e.to!==b.siege.gate.id){
+          if(b.sides[1].units.some(u=>u.id===e.to))unitDamage+=e.damage;
+          continue;
+        }
         first??=b.tick;damage+=e.damage;
         assert.equal(b.sides[0].units.find(u=>u.id==='yu').formType,null);
         if(e.skill){assert.equal(e.troop,'siege');weapon+=e.damage;}
@@ -225,12 +229,13 @@ function fight(column,guardRow,due=null,weaponType='siege'){
     }
     if(resumed)assert.deepEqual(resumed.battle,b);
     validateSave(s);
-    return {...b.result,first,damage,weapon,arrival,impact,men:b.sides.map(s=>s.units.reduce((n,u)=>n+u.hp,0))};
+    return {...b.result,first,damage,weapon,unitDamage,arrival,impact,men:b.sides.map(s=>s.units.reduce((n,u)=>n+u.hp,0))};
 }
 
 test('同一行换阵位，前锋接敌，中军和殿后器械队主动寻位，普通连弩沿途接战',()=>{
   const front=fight(4,1),middle=fight(3,1),rear=fight(1,1),ordinary=fight(3,1,null,null),covered=fight(3,4);
-  assert.equal(front.damage,0);assert.equal(ordinary.damage,0);assert.equal(ordinary.winner,0);
+  for(const r of [front,ordinary]){assert.equal(r.damage,0);assert.ok(r.unitDamage>0);}
+  assert.equal(ordinary.winner,1);assert.equal(ordinary.reason,'击溃');
   assert.equal(middle.first,21);assert.ok(rear.first>middle.first);
   for(const r of [middle,rear])assert.ok(r.weapon>0&&r.weapon<r.damage);
   assert.ok(middle.damage>covered.damage);assert.equal(covered.winner,1);

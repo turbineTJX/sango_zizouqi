@@ -52,7 +52,7 @@ function treasureTables(){
  const start=t=>t.state==='person'?ownerName(t.holderId):t.state==='treasury'?(NATIONAL_FACTIONS[t.factionId]?.name||t.factionId)+'势力国库（'+ownerName(t.originalOwner)+'）':t.state==='absent'?'不投放':'未发现';
  const names={attribute:'常驻属性',entry:'首次入场',gear:'装备效果'};
  const items=Object.entries(d.treasures);
- return '每件全局唯一，武器、坐骑、其它各可装备一件。每件羁绊宝物只加一种羁绊，可加1、2或3点，也可新增持有者原本没有的羁绊。同一人同项宝物取最高，不同人分别计点。至少两人实际在场才激活，指定满档人物仍须在场。\n\n'+
+ return '每件全局唯一，武器、坐骑、其它各可装备一件。每件羁绊宝物只加一种羁绊，可加1、2或3点，也可新增持有者原本没有的羁绊。同一人同项宝物取最高，不同人分别计点。在场合计满2点即激活，单将也可，指定满档人物仍须在场。\n\n'+
   table(['ID','名称','栏位','来源','设定原主','效果类型','效果'],items.map(([id,t])=>[id,t.name,TREASURE_SLOTS[treasureSlot(id)],treasureClass(id),origin(id),t.kind==='bond'?d.bonds[t.bondId].name+' +'+t.bonus:names[t.kind],t.description]))+
   '\n## 七个剧本的开局归属\n\n按种子 7 的标准新局实际登记列出。武将栏位冲突时，余件由原主所在势力保管，括号内标示原主。未发现的宝物不预配给任何人。\n\n'+
   table(['宝物',...openings.map(([name])=>name)],items.map(([id,t])=>[t.name,...openings.map(([,records])=>start(records[id]))]))+

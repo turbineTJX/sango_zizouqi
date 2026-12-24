@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 96,
+  "pending": 113,
   "missing": [],
   "items": [
     {
@@ -1815,9 +1815,20 @@
     {
       "id": "action-110",
       "name": "编辑宝物配置",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "data/design/field-bonds.mjs",
+        "data/design/treasures.mjs",
+        "treasure-design-validation.mjs",
+        "treasure-view.mjs"
+      ],
       "groups": [
         "开始游戏与编辑",
         "宝物初始配置编辑"
@@ -3771,9 +3782,17 @@
     {
       "id": "action-4",
       "name": "查阅人物与部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路",
@@ -3881,9 +3900,18 @@
     {
       "id": "action-5",
       "name": "查询敌情",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "步骤或截图已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "地图与查询",
         "战略页面与地图选路",
@@ -5383,9 +5411,17 @@
     {
       "id": "action-11",
       "name": "任命或更换太守",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -5500,9 +5536,17 @@
     {
       "id": "action-12",
       "name": "解除太守",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -6594,9 +6638,17 @@
     {
       "id": "action-18",
       "name": "委托太守审批",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -6709,9 +6761,17 @@
     {
       "id": "action-19",
       "name": "修改城市保留预算",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "城市预算"
@@ -6800,9 +6860,17 @@
     {
       "id": "action-20",
       "name": "安排人才工作",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "人才工作",
@@ -6915,9 +6983,17 @@
     {
       "id": "action-21",
       "name": "派遣侦察",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -16741,9 +16817,17 @@
     {
       "id": "action-56",
       "name": "释放本方所俘人员",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -16841,9 +16925,17 @@
     {
       "id": "action-57",
       "name": "赎回己方被俘人员",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "外交与俘虏"
@@ -17294,9 +17386,21 @@
     {
       "id": "action-59",
       "name": "授予宝物",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "bond-state.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "data/design/field-bonds.mjs",
+        "data/design/treasures.mjs",
+        "treasure-design-validation.mjs",
+        "treasure-view.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "宝物"
@@ -17386,9 +17490,21 @@
     {
       "id": "action-60",
       "name": "收回国库",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "bond-state.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "data/design/field-bonds.mjs",
+        "data/design/treasures.mjs",
+        "treasure-design-validation.mjs",
+        "treasure-view.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "宝物"
@@ -17478,9 +17594,21 @@
     {
       "id": "action-61",
       "name": "查看三类装备",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "bond-state.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "data/design/field-bonds.mjs",
+        "data/design/treasures.mjs",
+        "treasure-design-validation.mjs",
+        "treasure-view.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "宝物"
@@ -17570,9 +17698,21 @@
     {
       "id": "action-62",
       "name": "查看效果与锁定",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "bond-state.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "data/design/field-bonds.mjs",
+        "data/design/treasures.mjs",
+        "treasure-design-validation.mjs",
+        "treasure-view.mjs"
+      ],
       "groups": [
         "战略页面与地图选路",
         "宝物"
@@ -19131,9 +19271,18 @@
     {
       "id": "action-71",
       "name": "布置攻门与护门部队",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "bond-state.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战前准备与布阵"
       ],
@@ -20082,9 +20231,22 @@
     {
       "id": "action-107",
       "name": "查看战场指引",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "关联代码已修改"
+      ],
+      "changes": [
+        "battle-help.mjs",
+        "bond-display.mjs",
+        "bond-reference.mjs",
+        "bond-state.mjs",
+        "combat-rules.mjs",
+        "data/design/bonds.mjs",
+        "data/design/field-bonds.mjs",
+        "field-rules.mjs",
+        "field-save.mjs",
+        "treasure-design-validation.mjs"
+      ],
       "groups": [
         "战斗与战后"
       ],
@@ -25778,6 +25940,7 @@
         "officer-voice-lines.mjs",
         "officer-voice-player.mjs",
         "officer-voice-roster.mjs",
+        "packaging/desktop.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",

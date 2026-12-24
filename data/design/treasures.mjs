@@ -1,6 +1,6 @@
 import {FIELD_BONDS,CORE_BOND_OFFICERS} from './field-bonds.mjs';
 // One physical instance per world; both modes read this authoritative catalogue.
-export const TREASURE_RULES=Object.freeze({version:5,discoveryChance:.02,eyeChance:.04,captureChance:.05,plunderChance:.10,discoveryInterval:30,minBondBonus:1,maxBondBonus:3,minimumHolders:2,plunderDamage:.10});
+export const TREASURE_RULES=Object.freeze({version:5,discoveryChance:.02,eyeChance:.04,captureChance:.05,plunderChance:.10,discoveryInterval:30,minBondBonus:1,maxBondBonus:3,plunderDamage:.10});
 export const WEAPON_ATTRIBUTES=Object.freeze({attack:'攻击',attackSpeed:'攻速',martialPower:'武技威力',strategyPower:'谋略威力',discipline:'军纪'});
 export const validWeaponBonus=(attribute,percent)=>Object.hasOwn(WEAPON_ATTRIBUTES,attribute)&&Number.isInteger(percent)&&percent>=1&&percent<=15;
 export const attributeWeapon=(name,attribute,percent)=>({name,category:'weapon',kind:'attribute',attribute,percent,description:`装备期间，本队${WEAPON_ATTRIBUTES[attribute]}提高${percent}%。`});
@@ -32,7 +32,7 @@ export function bondTreasure(name,category,bondId,bonus=1){
  if(!validBondBonus(bonus))throw Error('羁绊点数须为1至3的整数');
  const label=FIELD_BONDS[bondId].name;
  return {name,category,kind:'bond',bondId,bonus,
-  description:'装备者获得'+label+' +'+bonus+'，已有点数照加。同一人同项宝物取最高，不同人相加。至少两人同时在场才激活。'+(CORE_BOND_OFFICERS[bondId]?'满档须有'+CORE_BOND_OFFICERS[bondId]+'在场。':'')};
+  description:'装备者获得'+label+' +'+bonus+'，已有点数照加。同一人同项宝物取最高，不同人相加。在场合计满2点即激活，单将也可。'+(CORE_BOND_OFFICERS[bondId]?'满档须有'+CORE_BOND_OFFICERS[bondId]+'在场。':'')};
 }
 export const TREASURE_DESIGNS=Object.freeze({
  redFirmament:bondTreasure('赤霄剑','weapon','bondWarlord',3),

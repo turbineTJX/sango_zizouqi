@@ -23,7 +23,7 @@ export const FIELD_BONDS={
  bondEscape:{
   name:'血路',group:'支援',actions:["全军撤离移速 +25%","全军撤离移速 +50%","撤离中的部队不受拦截，仍须走到出口","撤离时立即带走现役和伤兵。已有后备就从原地接防，无需再从后方赶路"],
   plan:"给少兵先锋设撤离线，让满兵主力直接在交锋处换上来",counter:"以爆发越过撤离线，或用范围战法压住换防点",
-  groups:[["person-99","person-636","person-543","person-513","person-641","person-646","person-116","person-533","person-367","person-123","person-35","person-191","person-439","person-118","person-396","jin","person-556"],["person-337","person-652"],[]]},
+  groups:[["person-99","person-636","person-543","person-513","person-641","person-646","person-116","person-533","person-367","person-123","person-35","person-191","person-439","person-118","person-396","jin","person-556"],["person-652"],["person-337"]]},
  bondRider:{
   name:'骑将',group:'兵科',actions:["骑兵移速 +10%","骑兵移速 +20%","骑兵优先绕击后排","骑兵优先绕击后排，忽略普通拦截","保留绕后和免普通拦截。接敌时凿穿最多两排敌军，沿途出枪，直落敌后"],
   plan:"正面有空隙就绕，有人墙就凿穿。冲过前排后可以直接切入射手阵中",counter:"用枪兵强拦，或堵住敌后落点",
@@ -103,11 +103,11 @@ export const FIELD_BONDS={
  bondVeteran:{
   name:'宿将',group:'统御',actions:["全军受到的远程普攻伤害 −10%","全军受到的远程普攻伤害 −20%","每支弓弩队首次被贴住时，射击来敌后退到身后安全格","弓弩可边走边射。每次被贴身时立刻还击并退到安全格，不占正常普攻"],
   plan:"给射手身后留出退路，诱敌追着弓阵跑",counter:"从背后堵住退路，或用远程对射",
-  groups:[["person-155","person-250","person-176","person-252","person-518","person-438","person-478","person-117","person-670","person-167","person-466","person-186","person-164"],["person-467","person-190"],[]]},
+  groups:[["person-155","person-250","person-176","person-252","person-518","person-438","person-478","person-117","person-670","person-167","person-466","person-186","person-164"],["person-190"],["person-467"]]},
  bondTerrain:{
   name:'地利',group:'风水',actions:["林地、丘陵上的友军受伤 −10%","林地、丘陵上的友军受伤 −20%","林地、丘陵中的友军无法被 3 格外的敌军直接选中","我军在林地、丘陵中能隐蔽作战，出手不显形。每支敌军首次进这两种地形即中伏，混乱 4 回合"],
   plan:"把弓弩藏在林边持续射击，敌人进林就会中伏",counter:"绕开山林，或用范围战法覆盖林间道路",
-  groups:[["person-264","person-598","person-408","person-439","person-512","person-572","person-564","person-95","person-1","person-497","person-149","person-393","person-187","person-253","person-424","person-569","person-249","person-495"],["person-482","person-46","person-399"],[]]},
+  groups:[["person-264","person-598","person-408","person-439","person-512","person-572","person-564","person-95","person-1","person-497","person-149","person-393","person-187","person-253","person-424","person-569","person-249","person-495"],["person-46","person-399"],["person-482"]]},
  bondAmbush:{
   name:'奇兵',group:'风水',actions:["每队首次普攻伤害 +25%","每队首次普攻伤害 +50%","上下两翼的首发部队隐蔽接敌，破隐首击使命中者混乱 3 回合"],
   plan:"把高威力群攻或突击队放在两翼，抢先打乱后阵",counter:"留兵守侧翼，用范围攻击提前揭开伏兵",
@@ -119,7 +119,7 @@ export const FIELD_BONDS={
  bondFortress:{
   name:'铁壁',group:'风水',actions:["我方城门受到的伤害 −15%","我方城门受到的伤害 −30%","我方守军紧邻城门时，城门至少保留 1 点耐久","保留守军护门。城门首次将被击破时，内门立即落下，恢复完整耐久并把门旁敌军震退两格"],
   plan:"第一道门可以让给攻城器械，留预备队守第二道门",counter:"先清守军，拆掉内门前别提前消耗完攻门战法",
-  groups:[["person-251","person-25","person-596","person-32","person-156","person-397","person-107","person-659","person-58","person-266","person-375","person-35","person-349","person-530","person-398","person-444"],["person-342","person-69","person-68","person-226"],[]]},
+  groups:[["person-251","person-25","person-596","person-32","person-156","person-397","person-107","person-659","person-58","person-266","person-375","person-35","person-349","person-530","person-398","person-444"],["person-342","person-68","person-226"],["person-69"]]},
 };
 
 // These eight bonds always require the original two-point officer for the last tier.
@@ -129,4 +129,8 @@ export const CORE_BOND_OFFICERS=Object.freeze({
 });
 const accessible=new Set(['bondTiger','bondEscape','bondStrategist','bondDebate','bondDuel','bondMinister','bondRelief','bondVeteran','bondAmbush']);
 export const fieldBondGrade=id=>CORE_BOND_OFFICERS[id]?'S':accessible.has(id)?'B':'A';
-export const fieldBondLimit=(id,hasCore)=>!hasCore&&CORE_BOND_OFFICERS[id]?3:FIELD_BONDS[id].actions.length+1;
+export function fieldBondRank(id,points,hasCore){
+ if(points<2)return 0;
+ const limit=!hasCore&&CORE_BOND_OFFICERS[id]?3:FIELD_BONDS[id].actions.length+1;
+ return Math.min(points,limit);
+}

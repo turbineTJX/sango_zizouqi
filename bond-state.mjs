@@ -1,11 +1,10 @@
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 import {officerTemplate} from './officer-catalog.mjs';
-import {fieldBondLimit,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
+import {fieldBondRank,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {troopFamily} from './troop-training.mjs';
 import {withTreasureBonds} from './treasure-battle.mjs';
-import {TREASURE_RULES} from './data/design/treasures.mjs';
 
 // Growth and on-field eligibility never apply effects or trigger a new entry.
 export const bondCaps=u=>BOND_ASSIGNMENTS[u.id]||REGIONAL_BY_ID[u.id]?.bonds||officerTemplate(u.id)?.bonds||{};
@@ -49,8 +48,8 @@ export function sideBondDetails(b,side){
  return Object.fromEntries(Object.entries(sums).map(([id,points])=>{
   const treasurePoints=bonuses[id]||0;
   const d=BOND_DESIGNS[id],missing=points>=4&&!cores[id]&&CORE_BOND_OFFICERS[id];
-  const effective=missing?fieldBondLimit(id,false):points;
-  const tier=d.thresholds.filter((n,i)=>effective>=n&&holders[id]>=(d.special==='field'?TREASURE_RULES.minimumHolders:d.grade==='advanced'?1:[1,3,6][i])).length;
+  const tier=d.special==='field'?Math.max(0,fieldBondRank(id,points,cores[id])-1):
+   d.thresholds.filter((n,i)=>points>=n&&holders[id]>=(d.grade==='advanced'?1:[1,3,6][i])).length;
   return [id,{points,tier,holders:holders[id],treasurePoints,...(missing?{missing}:{})}];
  }));
 }

@@ -239,13 +239,13 @@ test('AI allocates a city treasure to an eligible officer in another city withou
  storage(s,'brightArmor',from.id);const people=s.campaign.idle.length;manageTreasuresAI(s);const t=treasureRecord(s,'brightArmor'),holder=treasureOfficerRows(s).find(o=>o.unit.id===t.holderId);assert.equal(t.state,'person');assert.equal(holder.location,to.id);assert.equal(equippedTreasureIds(holder.unit).includes(t.id),true);assert.equal(s.campaign.idle.length,people);restore(s);
 });
 
-test('a 3-point officer still needs a second holder even with a book',()=>{
+test('one officer activates both native and book-boosted three-point bonds',()=>{
  const u={...makeOfficer('cao'),status:'active',side:0,hp:3000,treasureId:'sunZiNotes'};
  assert.deepEqual(treasureBondBonus(u),{id:'bondStrategist',points:1});
  assert.equal(bondLevels(u).bondStrategist,3);
  assert.equal(personalBondStrength(u).points,8);
- assert.deepEqual(sideBonds({sides:[{units:[u]}]},0).bondStrategist,{points:3,tier:0});
- assert.deepEqual(sideBonds({sides:[{units:[u]}]},0).bondWarlord,{points:3,tier:0});
+ assert.deepEqual(sideBonds({sides:[{units:[u]}]},0).bondStrategist,{points:3,tier:2});
+ assert.deepEqual(sideBonds({sides:[{units:[u]}]},0).bondWarlord,{points:3,tier:2});
 });
 test('first real entry grants each status once; preview, reserves and save reload cannot refresh it',()=>{
  for(const [id,d] of Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='entry')){

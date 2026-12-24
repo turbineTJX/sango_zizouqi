@@ -24,7 +24,7 @@ export function validateTreasureDesigns(tables,check){
   }
  }
  check(t&&new Set(Object.values(t).map(d=>d.name)).size===TREASURE_IDS.length,'treasures','宝物名称不能重复');
- check(r&&Object.keys(r).sort().join(',')===Object.keys(TREASURE_RULES).sort().join(',')&&r.version===TREASURE_RULES.version&&r.discoveryChance>=0&&r.discoveryChance<=.02&&r.eyeChance>=r.discoveryChance&&r.eyeChance<=.04&&r.captureChance>=0&&r.captureChance<=.05&&r.plunderChance>=r.captureChance&&r.plunderChance<=.10&&r.discoveryInterval>=30&&r.minBondBonus===1&&r.maxBondBonus===3&&r.minimumHolders===2&&r.plunderDamage>=.10&&r.plunderDamage<=1,'treasureRules','宝物强度、获取概率或贡献门槛无效');
+ check(r&&Object.keys(r).sort().join(',')===Object.keys(TREASURE_RULES).sort().join(',')&&r.version===TREASURE_RULES.version&&r.discoveryChance>=0&&r.discoveryChance<=.02&&r.eyeChance>=r.discoveryChance&&r.eyeChance<=.04&&r.captureChance>=0&&r.captureChance<=.05&&r.plunderChance>=r.captureChance&&r.plunderChance<=.10&&r.discoveryInterval>=30&&r.minBondBonus===1&&r.maxBondBonus===3&&r.plunderDamage>=.10&&r.plunderDamage<=1,'treasureRules','宝物强度或获取概率无效');
  check(EYE_ACTIONS.every(k=>domesticActions[k]),'treasureEye','眼力须引用现有命令');
  for(const [id,row] of Object.entries(TREASURE_INITIAL_HOLDERS))check(t?.[id]&&Object.entries(row).every(([key,v])=>['absentBefore','absentAfter'].includes(key)?Number.isInteger(v):!!officers[v]),'treasureHolders.'+id,'宝物历史归属须引用真实人物');
 }

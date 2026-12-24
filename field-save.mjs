@@ -43,7 +43,7 @@ export function validFieldBonds(b,side,strategic=false){
  const idList=Object.keys(FIELD_BONDS);
  if(!keys(a.full,idList)||!keys(a.receipts,idList))return false;
  for(const [id,f] of Object.entries(a.full)){
-  if(!keys(f,['tick','members'])||!integer(f.tick,b.tick)||!unique(f.members)||f.members.length<2)return false;
+  if(!keys(f,['tick','members'])||!integer(f.tick,b.tick)||!unique(f.members)||!f.members.length)return false;
   const holders=f.members.map(key=>entered.find(u=>u.id===key));
   if(holders.some(u=>!u||u.bondEntry.tick>f.tick))return false;
   const contributions=holders.map(u=>at(u,f.tick)[id]);

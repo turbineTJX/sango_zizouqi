@@ -13,7 +13,7 @@ import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
 import {bondContributors,bondSummary,personalBondsMarkup} from '../bond-display.mjs';
 import {removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
-import {rank} from '../field-rules.mjs';
+import {rank,fieldMultiplier} from '../field-rules.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {unitTactics} from '../tactics.mjs';
 import {emptyEquipment} from '../troop-equipment.mjs';
@@ -31,12 +31,12 @@ function battle(names,{side=0,type,defense=false,enemyType='spear',opponents=neu
 }
 const kitsByBond={
  bondWarlord:['孙权','曹操'],
- bondFortress:['曹仁','郝昭'],
+ bondFortress:['曹仁','霍峻'],
  bondMight:['黄忠','吕布'],
  bondVanguard:['曹纯','孙策'],
  bondDefiant:['曹昂','祖茂'],
  bondTiger:['典韦','许褚'],
- bondVeteran:['程普','皇甫嵩'],
+ bondVeteran:['程普','严颜'],
  bondHalberd:['魏延','太史慈'],
  bondArcher:['孙尚香','黄忠'],
  bondStrategist:['曹操','郭嘉'],
@@ -48,14 +48,14 @@ const kitsByBond={
  bondDebate:['鲁肃','阚泽'],
  bondAmbush:['张辽','荀攸'],
  bondMinister:['诸葛亮','张昭'],
- bondTerrain:['王平','邓艾'],
+ bondTerrain:['王平','张燕'],
  bondDuel:['纪灵','华雄'],
  bondScheme:['郭嘉','庞统'],
  bondPoison:['李儒','贾诩'],
  bondMirror:['李典','辛宪英'],
  bondMusic:['周瑜','蔡琰'],
  bondRelief:['曹真','张郃'],
- bondEscape:['曹洪','凌统'],
+ bondEscape:['曹洪','关羽'],
 };
 const kits=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond').map(([id,d])=>[id,...kitsByBond[d.bondId]]);
 for(const item of ['artOfWar','mozi','hanFeizi','warStates','qinScore','simaArt','sixTeachings']){
@@ -105,8 +105,8 @@ test('两名没有原生先锋的武将分别持书、持剑，各自贡献点�
  assert.deepEqual(bondContributors(ours,b,0,'bondVanguard').map(row=>row.treasurePoints),[2,2]);
  assert.equal(rank(resume(state).battle,0,'bondVanguard'),4);
  u.withdrawing=true;
- assert.deepEqual(sideBondDetails(b,0).bondVanguard,{points:2,tier:0,holders:1,treasurePoints:2});
- assert.equal(rank(b,0,'bondVanguard'),0);
+ assert.deepEqual(sideBondDetails(b,0).bondVanguard,{points:2,tier:1,holders:1,treasurePoints:2});
+ assert.equal(rank(b,0,'bondVanguard'),2);
 });
 test('默认目录里任意两件同项宝物都不能让两个零原生点武将直接满档',()=>{
  const gear=Object.entries(TREASURE_DESIGNS).filter(([,d])=>d.kind==='bond');
@@ -134,7 +134,7 @@ test('黄忠和吕布搭配只靠宝物的副将时不再直接获得满档弓�
  assert.equal(rank(bow.b,0,'bondArcher'),5);
  assert.ok(!bow.army.field.full.bondArcher);
  const sword=battle(['吕布',neutral[33]],{gear:[null,'greatEdge']});
- assert.equal(rank(sword.b,0,'bondMight'),0);assert.equal(rank(sword.b,0,'bondDuel'),2);
+ assert.equal(rank(sword.b,0,'bondMight'),3);assert.equal(rank(sword.b,0,'bondDuel'),2);
 });
 test('装备新增的奇策计作持有人，宝物点数不冒充核心人物',()=>{
  for(const core of [false,true]){
@@ -145,7 +145,7 @@ test('装备新增的奇策计作持有人，宝物点数不冒充核心人物',
   assert.equal(rank(resume(state).battle,0,'bondScheme'),core?4:2);
  }
 });
-test('276 people have fixed levels, no single holder activates even at 3 points',()=>{
+test('276 people have fixed levels and each solo field bond activates from two points',()=>{
  assert.equal(BOND_IDS.length,30);assert.equal(bondOverview().groups.length,6);
  const assigned=Object.keys(BOND_ASSIGNMENTS).filter(id=>Object.keys(BOND_ASSIGNMENTS[id]).length);
  assert.equal(assigned.length,276);
@@ -155,15 +155,55 @@ test('276 people have fixed levels, no single holder activates even at 3 points'
    u.level=level;advanceBonds(u,111);assert.ok(validBondGrowth(u));assert.deepEqual(u.bondGrowth.levels,BOND_ASSIGNMENTS[id]);
   }
  }
- const {b}=battle(['赵云']);
- assert.deepEqual(sideBonds(b,0).bondSpear,{points:3,tier:0});assert.equal(rank(b,0,'bondSpear'),0);
+ for(const [name,points] of [['关平',1],['张飞',2],['赵云',3]]){
+  const {b,ours}=battle([name]);
+  const tier=points-1;
+  assert.equal(fieldMultiplier(b,b.sides[1].units[0],ours[0]),[1,.9,.8][tier]);
+  assert.deepEqual(sideBonds(b,0).bondSpear,{points,tier});
+  assert.equal(bondSummary(ours).find(d=>d.id==='bondSpear').tier,tier);
+  assert.equal(rank(b,0,'bondSpear'),tier?points:0);
+  assert.equal(personalBondsMarkup(ours[0],b).includes('枪将'+points+' · 生效'),tier>0);
+  b.sides[0].units.push({...ours[0]});
+  assert.equal(rank(b,0,'bondSpear'),tier?points:0);
+  assert.equal(sideBondDetails(b,0).bondSpear.holders,1);
+ }
 });
+test('五点羁绊的三点主将独自生效，与两点将合力满档，离场后按剩余点数结算',()=>{
+ for(const [key,lead,partner] of [
+  ['bondEscape','曹洪','凌统'],['bondVeteran','程普','皇甫嵩'],
+  ['bondTerrain','邓艾','王平'],['bondFortress','郝昭','曹仁']
+ ]){
+  const {b,ours}=battle([lead,partner]);
+  assert.equal(rank(b,0,key),5);
+  ours[1].withdrawing=true;
+  assert.equal(rank(b,0,key),3);
+  ours[1].withdrawing=false;ours[0].withdrawing=true;
+  assert.equal(rank(b,0,key),2);
+  ours[1].withdrawing=true;
+  assert.equal(rank(b,0,key),0);
+ }
+});
+for(const [key,names] of Object.entries({
+ bondWarlord:['曹操','刘备'],bondFortress:['郝昭'],bondDuel:['张飞'],bondVanguard:['孙策']
+}))for(const name of names)for(const [item,d] of Object.entries(TREASURE_DESIGNS)){
+ if(d.kind!=='bond'||d.bondId!==key||BOND_ASSIGNMENTS[byName[name]][key]+d.bonus<=FIELD_BONDS[key].actions.length)continue;
+ test(name+'单将装备'+d.name+'可满档，读档保留单人记录',()=>{
+  const side=key==='bondFortress'?1:0;
+  const {b,state,army,ours}=battle([name],{side,type:side?'ram':'spear',gear:[item]});
+  assert.equal(rank(b,side,key),FIELD_BONDS[key].actions.length+1);
+  assert.deepEqual(army.field.full[key].members,[ours[0].id]);
+  const copy=resume(state);tick(b);tick(copy.battle);assert.deepEqual(copy.battle,b);
+  removeTreasureEquipment(ours[0],item);
+  assert.equal(rank(b,side,key),BOND_ASSIGNMENTS[byName[name]][key]);
+  assert.throws(()=>resume(state),/在场羁绊/);
+ });
+}
 for(const [id,d] of Object.entries(FIELD_BONDS)){
  test(d.name+' uses the actual field lineup and resumes identically',()=>{
   const ids=[];let score=0;
   for(const key of d.groups.slice().reverse().flat()){
    ids.push(key);score+=BOND_ASSIGNMENTS[key][id];
-   if(score>d.actions.length&&ids.length>=2)break;
+   if(score>d.actions.length)break;
   }
   if(id==='bondRelief')ids.push(...neutral.slice(10,15));
   const side=id==='bondFortress'?1:0,type=({bondArcher:'archer',bondRider:'cavalry',bondHalberd:'halberd',bondFleet:'ship',bondSiege:'ram',bondFortress:'ram',bondVeteran:'archer'})[id];
@@ -282,7 +322,7 @@ test('a delayed reserve replaces an escaping troop on the actual cell',()=>{
 });
 test('白鹄补满血路后可在中场原地接防并续战，伪造落点或缺失撤离记录仍拒绝',()=>{
  for(const side of [0,1]){
-  const x=battle(['曹洪','凌统',...neutral.slice(11,16)],{side,gear:[null,'whiteCrane']});
+  const x=battle(['曹洪','关羽',...neutral.slice(11,16)],{side,gear:[null,'whiteCrane']});
   const u=x.ours.find(v=>v.status==='active'),t=x.ours.find(v=>v.status==='reserve');
   assert.equal(rank(x.b,side,'bondEscape'),5);
   const col=side?7:6;
