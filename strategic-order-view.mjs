@@ -1,4 +1,10 @@
 import {listDetail,listDetailTable} from './ui-detail-table.mjs';
+import {DIRECTIONS} from './domestic-designs.mjs';
+import {DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
+import {diplomaticAssignment} from './diplomacy-relations.mjs';
+import {displacedAutomaticStaff} from './domestic-appointments.mjs';
+import {mapNode} from './map-node-data.mjs';
+import {missionOfficer} from './city-personnel.mjs';
 import {domesticWaitingStatus} from './domestic-staffing.mjs';
 import {remainingDaysText} from './number-rules.mjs';
 import {campaignDate} from './national-scenarios.mjs';
@@ -6,21 +12,69 @@ import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {assignmentFor} from './domestic.mjs';
 import {canPlayerCancelOrder,currentDomesticWork,strategicOrderLabel} from './strategic-orders.mjs';
-import {scoutJourney,scoutRoute} from './scouting-state.mjs';
+import {scoutAssignment,scoutJourney,scoutRoute} from './scouting-state.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Preview from the original world. Expedition preparation can already have
+// removed the governor, scout or envoy from the disposable formation preview.
+export function orderRisks(s,{kind,cityId,officerIds,armyId,direction,target,route,reverse},{includeOrders=true}={}){
+ const army=armyId&&s.armies.find(a=>a.id===armyId&&a.faction===playerFaction(s));
+ const ids=officerIds??army?.units.map(u=>u.id)??[],rows=[];
+ const c=mapNode(s,cityId||army?.location);
+ const add=(id,what,verb='卸任')=>rows.push([OFFICER_BY_ID[id]?.name||'武将',what,verb]);
+ if(kind==='march'&&army){
+  if(army.target&&(army.target!==target||reverse||route&&route.join('/')!==army.route.slice(army.travel?1:0).join('/')))
+   rows.push([army.name,'前往'+mapNode(s,army.target)?.name+'的军令','替换']);
+  if(!army.travel&&army.location===target)return rows;
+ }
+ if(kind==='governor'&&ids.length&&c?.governor&&!ids.includes(c.governor)){
+  add(c.governor,'太守');if(c.domestic.approvalGovernor)add(c.governor,'太守审批','停止');
+ }
+ for(const id of ids){
+  const a=assignmentFor(s,id),d=diplomaticAssignment(s,id);
+  if(kind!=='governor'&&a&&(kind!=='assign'||a.direction!==direction)){
+   add(id,DIRECTIONS[a.direction]+'负责人');
+   if(a.proposal)add(id,'待批提案','撤回');
+  }
+  if(d&&(kind!=='diplomacy'||d.direction!==direction))add(id,DIPLOMACY_DIRECTIONS[d.direction].name+'使臣');
+  if(['scout','expedition','march'].includes(kind)&&c?.governor===id){
+   add(id,'太守');if(c.domestic.approvalGovernor)add(id,'太守审批','停止');
+  }
+  if(['scout','expedition'].includes(kind)&&scoutAssignment(s,id))add(id,'侦察任务','中止');
+ }
+ if(kind==='assign'&&ids.length)for(const a of displacedAutomaticStaff(s,cityId,direction,ids))add(a.officerId,DIRECTIONS[direction]+'自动委任','失去');
+ if(includeOrders)for(const q of [...s.campaign.domestic.orders,...s.campaign.diplomacy.orders]){
+  if(q.faction===playerFaction(s)&&q.officerIds.some(id=>ids.includes(id)))
+   for(const id of q.officerIds)add(id,'待执行的'+strategicOrderLabel(s,q.command||q),'取消');
+ }
+ return rows;
+}
+export function orderWarning(s,command){
+ const rows=orderRisks(s,command);
+ if(!rows.length)return '';
+ const [name,what,verb]=rows[0];
+ const label=rows.length===1?esc(name+'将'+verb+what):'将打断已有安排'+listDetail('将打断的安排',['对象','原安排','影响'],rows);
+ return `<span class="order-risk" role="alert">${label}</span>`;
+}
 export function interruptionMarkup(s,{command,work,replacing,duties=[]}){
  const trip=command.kind==='scout'?scoutJourney(s,command.cityId,command.route||scoutRoute(s,command.cityId,command.target)):null;
- const released=duties.flatMap(d=>d.titles.map(title=>[d.name,title]));
- const costs=work.reduce((sum,w)=>sum+w.cost,0);
+ const roles=orderRisks(s,command,{includeOrders:false});
+ const released=duties.length?duties.flatMap(d=>d.titles.map(title=>[d.name,title])):roles.filter(r=>r[2]==='卸任').map(([name,title])=>[name,title]);
+ const other=roles.filter(([,title,verb])=>verb!=='卸任'&&!(duties.length&&title==='侦察任务'));
  const affected=work.map(w=>[w.name,w.title,w.target||'—',remainingDaysText(w.remaining)+' 天',w.cost+' 金',w.paused?'暂停':'办理中']);
+ const details=listDetail('在办事务',['姓名','事务','目标','剩余','已付','状态'],affected,'项','明细');
  const orders=replacing.map(q=>[strategicOrderLabel(s,q),q.officerIds?.length??'—']);
- return `<p>新命令：<b>${esc(strategicOrderLabel(s,command))}</b></p>
-  ${trip?`<p>预计用时 ${trip.days} 天 · 费用 ${trip.gold} 金</p>`:''}
-  ${released.length?`<div class="personnel-table-wrap">${listDetailTable({columns:['姓名','将解除的职务'],rows:released})}</div>`:''}
-  ${work.length?`<div class="work-conflicts"><p>在办事务　已付 ${costs} 金　${listDetail('在办事务',['姓名','事务','目标','剩余','已付','状态'],affected,'项','明细')}</p>
-   ${affected.map(([name,title,,remaining])=>`<p>${esc(name)}　${esc(title)}　剩余 ${esc(remaining)}</p>`).join('')}</div>`:''}
-  ${orders.length?`<p>替换已有后续命令　${listDetail('将替换的命令',['命令','人数'],orders,'项','明细')}</p>${orders.map(([label])=>`<p>${esc(label)}</p>`).join('')}`:''}
-  <p class="strategy-muted">立即执行会中止当前事务；外出人员须先返城。</p>`;
+ const total=work.reduce((sum,w)=>sum+w.cost,0);
+ const label=command.kind==='diplomacy'?'改任'+DIPLOMACY_DIRECTIONS[command.direction].name+'使臣':strategicOrderLabel(s,command);
+ return `<section class="order-impact">
+  <h3>${esc(label)}</h3>
+  ${trip?`<p>预计用时 ${trip.days} 天</p><p>费用 ${trip.gold} 金</p>`:''}
+  ${released.length?`<div class="plan-table">${listDetailTable({columns:['姓名','将解除的职务'],rows:released})}</div>`:''}
+  ${other.length?`<div class="plan-table">${listDetailTable({columns:['对象','原安排','影响'],rows:other})}</div>`:''}
+  ${affected.length?`<div class="work-conflicts"><p class="order-risk">立即执行将中止在办事务　已付 ${total} 金　${details}</p>
+   ${affected.map(([name,title,,remaining])=>`<p class="plan-cost"><span>${esc(name)}</span> <span>${esc(title)}</span> <span>剩余 ${esc(remaining)}</span></p>`).join('')}
+   ${work.some(w=>missionOfficer(s,w.officerId))?'<p>外出人员须先返城</p>':''}</div>`:''}
+  ${orders.length?`<p class="order-risk">将替换已有后续命令　${listDetail('将替换的命令',['命令','人数'],orders,'项','明细')}</p>${orders.map(([name])=>`<p>${esc(name)}</p>`).join('')}`:''}
+ </section>`;
 }
 export function pendingOrdersMarkup(s){
  const orders=s.campaign.domestic.orders.filter(q=>q.faction===playerFaction(s));if(!orders.length)return '';

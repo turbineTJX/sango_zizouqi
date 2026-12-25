@@ -25,6 +25,24 @@
   ],
   "groups": [
     {
+      "name": "本旬安排与改派",
+      "sources": [
+        "turn-planning.mjs",
+        "turn-plan-view.mjs",
+        "turn-planning.css"
+      ],
+      "actions": [
+        "查找空闲人员",
+        "改任内政方向",
+        "进行",
+        "立即执行",
+        "完成后执行",
+        "返回修改",
+        "派遣侦察",
+        "补齐全势力委任"
+      ]
+    },
+    {
       "name": "电脑版图文手册",
       "sources": [
         "packaging/desktop.mjs",

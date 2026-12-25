@@ -14,6 +14,7 @@ import {campaignDate} from './national-scenarios.mjs';
 import {isPlanning,activeBattles} from './strategic-campaign.mjs';
 import {FACTION_DIRECTORIES,factionDirectoryRows} from './faction-directory.mjs';
 import {icon} from './ui-icons.mjs';
+import {turnPlanBadge} from './turn-plan-view.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>Math.round(v).toLocaleString('zh-CN');
 const button=(action,label,extra='')=>`<button data-action="${action}" ${extra}>${label}</button>`;
@@ -63,7 +64,7 @@ function openingPlan(s,ui){
   if(route)scout=choice('opening-scout',route.unknown?'探明'+route.target.name+'守军':(route.thisTurn?'本旬查探':'查探')+route.target.name,
    [route.city.name+'出发',route.days+'天',route.gold+'金',...(!route.idle?['需改任']:[])],false,`data-town="${esc(route.city.id)}"`);
  }
- const staff=choice('opening-domestic',appointed?'内政已委任'+appointed+'人':'安排内政',
+ const staff=choice('opening-domestic',appointed?'内政 '+appointed:'安排内政',
   domesticPriority(s).slice(0,2).map(key=>DIRECTIONS[key]+' '+covered(key)+'/'+total+'城'),!!appointed);
  const toggle=button('opening-toggle','首旬筹划'+icon('chevron'),`class="opening-toggle" aria-expanded="${!ui.openingFolded}"`);
  return `<aside class="opening-plan" aria-label="首旬筹划" data-ready="${!!appointed&&(!scout||!!tasks.length)}">${toggle}${ui.openingFolded?'':scout+staff}</aside>`;
@@ -74,7 +75,7 @@ export function strategicHUD(s,ui){
  const pendingOffers=s.campaign.diplomacy.proposals.filter(p=>awaitsPlayerReply(s,p)).length;
  const diplomacyPreview=pendingOffers?button('diplomacy-preview','提议','title="查看外交提议" aria-label="查看外交提议"'):'';
  return `<header class="sovereign-hud"><div class="sovereign-portrait" data-art-portrait="${esc(leader?.id)}"><span>${esc(faction.short)}</span></div><div class="sovereign-identity"><small>${campaignDate(s)}</small><h1>${esc(faction.name)}${s.campaign.allAI?'<span>观战</span>':''}</h1></div><div class="sovereign-resources"><span title="各城金钱合计">${icon('coin')}金钱 <b>${n(s.gold)}</b></span><span title="各城粮草合计">${icon('grain')}粮草 <b>${n(s.grain)}</b></span></div></header>
- <div class="world-turn" aria-busy="${!!ui.campaignComputing}"><button class="turn-seal" data-action="${turn.action}" data-running="${turn.running}" ${blocked?'disabled':''}>${turn.label}</button></div>
+ <div class="world-turn" aria-busy="${!!ui.campaignComputing}"><button class="turn-seal" data-action="${turn.action}" data-running="${turn.running}" ${blocked?'disabled':''}>${turn.label}</button>${turnPlanBadge(s,ui)}</div>
  ${scoutLessonMarkup(s)}${harvestStripMarkup(s)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
  <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角'):isPlanning(s)?managementCommands(pendingOffers):diplomacyPreview}${button('campaign-battles','战役')}</nav>
  <nav class="world-toolbar" aria-label="全局功能">${s.finished?button('ending-show','整局回顾'):''}${toolbarButton('campaign-info','情报','info')}${toolbarButton('journal','日志','scroll')}${toolbarButton('settings','设置','gear')}${toolbarButton('lobby','首页','home')}</nav>

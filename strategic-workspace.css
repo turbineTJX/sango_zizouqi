@@ -851,7 +851,7 @@ body:has(.strategy-map-first){overflow:hidden}
 .opening-choice[data-ordered=true] strong{color:var(--ui-text)}
 .opening-facts{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:0 12px;color:var(--ui-muted);font-size:var(--ui-text-sm)}
 .opening-facts span{white-space:nowrap}
-#app .map-paused:has(.opening-plan[data-ready=true]) .turn-seal{border-color:var(--ui-hot-gold);box-shadow:0 0 0 3px var(--ui-hud-black),0 0 0 5px var(--ui-gilding),var(--ui-hud-depth)}
+#app .map-paused:has(.turn-plan-badge[data-ready=true]) .turn-seal{border-color:var(--ui-hot-gold);box-shadow:0 0 0 3px var(--ui-hud-black),0 0 0 5px var(--ui-gilding),var(--ui-hud-depth)}
 .strategy-map-first:is(.map-running,.directory-open,.panel-open,:has(.map-object-menu,.map-information details[open],.city-building-card,.encounter-callout)) .opening-plan{display:none}
 @media(max-width:1099px) and (min-width:701px){
  .strategy-map-first .opening-plan{bottom:76px}

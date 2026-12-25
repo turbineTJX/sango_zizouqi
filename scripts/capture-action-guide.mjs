@@ -23,6 +23,8 @@ import {fieldFromCity,approachDestination,peacefulCities} from '../tests/helpers
 import {reinforcementCampaign} from '../tests/helpers/reinforcement-campaign.mjs';
 import {rewardReportFixture} from './reward-report-fixture.mjs';
 import {busyFixture} from '../tests/helpers/domestic-orders.mjs';
+import {staffedCampaign} from '../tests/helpers/turn-planning.mjs';
+import {setCityFocus,prepareCityAppointments,factionAppointmentChanges} from '../faction-affairs.mjs';
 import {siegeMobilizationFixture} from '../tests/helpers/siege-mobilization.mjs';
 import {treasureRecord,treasureOfficerRows} from '../treasures.mjs';
 import {lordCity,diplomaticOfficerCandidates,assignDiplomat} from '../diplomacy.mjs';
@@ -61,6 +63,7 @@ files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-ma
 if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
+if(['turnPlan','timing','scouting','cityDirectory','opening'].includes(group))files.push('strategic-hud.mjs','turn-planning.mjs','turn-plan-view.mjs','turn-planning.css','strategic-order-view.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
 if(['selection','observer','setup','briefing'].includes(group))files.push('historical-battle-library.mjs','battle-environment-art.mjs','campaign-lobby.mjs','campaign-lobby.css','national-lobby.mjs','ui-materials/dawn-rider.webp','ui-materials/junlin-ink.webp');
 if(['sceneArt','mapSelection'].includes(group))files.push('national-map-view.mjs','art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','city-scene.mjs','city-scene.css','battle-environment-art.mjs','art-troop-models.mjs','battle-presentation.mjs','assets/manifest.json','troop-animation.mjs','battle-cinematic.mjs','battle-cast-animation.mjs','battle-signals.mjs','strategic-hud.mjs','metropolitan-map.mjs','ui-materials/dawn-rider.webp','ui-materials/hall.svg','ui-materials/scout.svg','ui-materials/treaty.svg','ui-materials/ritual.svg','ui-materials/standard.svg');
@@ -181,6 +184,73 @@ async function captureCustomReview(){
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
 }
 const groups={
+ async turnPlan(){
+  await load();
+  const badge=()=>page.locator('.turn-plan-badge'),openTab=id=>badge().locator('[data-tab="'+id+'"]').click();
+  await shot('turn-overview','进行旁的武将与据点数');
+  await openTab('cities');await page.locator('.turn-city').first().waitFor();
+  await shot('turn-cities','尚缺委任的据点与太守人选入口');
+  await click('city-domestic');await page.locator('.domestic-workbench').waitFor();
+  await click('close');await page.locator('.turn-city').first().waitFor();
+  await click('close');
+  await openTab('officers');
+  const idle=page.locator('.turn-people article'),count=await idle.count();
+  assert.ok(count>0);
+  await shot('turn-idle','尚未受命的武将与所在据点');
+  const query=page.locator('[data-plan-search]');
+  await query.fill(await idle.first().locator('b').innerText());
+  assert.equal(await page.locator('[data-plan-person]:visible').count(),1);
+  await query.clear();
+  await idle.first().locator('[data-task="domestic"]').click();
+  await page.locator('[data-action="campaign-command-direction"]:enabled').first().click();
+  assert.equal(await page.locator('[data-personnel-choice]:checked').count(),1);
+  await click('campaign-pick-confirm');
+  assert.equal(await idle.count(),count-1);
+  await click('close');
+  assert.equal(await badge().locator('[data-tab="officers"] b').innerText(),String(count-1));
+  const focus=newCampaign(203,'guandu-200');
+  assert.equal(setCityFocus(focus,'xuchang','technology'),null);prepareCityAppointments(focus);
+  assert.equal(setCityFocus(focus,'xuchang','military'),null);
+  const changes=factionAppointmentChanges(focus);assert.ok(changes.length);
+  await load(focus,'许昌改换重心后核对统一委任的人员变化');
+  await openTab('officers');const before=await save();
+  await click('faction-appoint');await page.locator('.decision-risk [data-list-detail]').click();
+  assert.equal(await page.locator('dialog.list-detail tbody tr').count(),changes.length);
+  await shot('turn-reassign','统一委任前核对原职和新任');
+  await page.locator('dialog.list-detail footer button').click();
+  await click('close');assert.deepEqual(await save(),before);
+  await click('faction-appoint');await click('campaign-confirm-action');
+  const assigned=validateCampaign(await save());
+  for(const row of changes)assert.equal(assigned.campaign.domestic.assignments.find(a=>a.officerId===row.officerId)?.direction,row.to);
+  await load(staffedCampaign(),'两城已任职并实际推进一旬，开局调低粮草以演示改派建议');
+  const original=await save();
+  assert.equal(await badge().getAttribute('data-ready'),'true');
+  await shot('turn-ready','本旬诸事已定，卷轴另有提议');
+  await openTab('proposals');
+  const notes=page.locator('.turn-advice'),amount=await notes.count();assert.ok(amount>0);
+  await shot('turn-proposal','查看武将建议改派的缘由和原任职');
+  await click('turn-plan-pick');
+  await page.locator('#command-readiness .order-risk').waitFor();
+  await shot('turn-switch','确认改任前提示受影响的原安排');
+  await click('campaign-command-cancel');
+  await click('turn-plan-keep');
+  assert.equal(await notes.count(),amount-1);assert.deepEqual(await save(),original);
+  for(const [width,height] of [[390,844],[844,390]]){
+   await click('close');await page.setViewportSize({width,height});
+   const hit=await badge().locator('[data-tab="proposals"]').evaluate(el=>{
+    const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   });
+   assert.ok(hit,'回合入口被遮挡');
+   await page.screenshot({path:'outputs/action-guide/plan-map-'+width+'.png'});
+   await openTab('proposals');
+   await page.screenshot({path:'outputs/action-guide/plan-panel-'+width+'.png',animations:'disabled'});
+   assert.ok(await page.locator('.turn-plan').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
+  await click('turn-plan-pick');await click('campaign-pick-confirm');
+  assert.equal(await notes.count(),amount-2);
+  const result=validateCampaign(await save());assert.equal(result.campaign.day,original.campaign.day);
+  assert.ok(result.campaign.domestic.assignments.some(a=>a.direction==='agriculture'));
+ },
  async openingTouch(){
   for(const [width,height] of [[390,844],[844,390],[360,720],[1024,768]]){
    await load(newCampaign(203,'guandu-200'),'首旬筹划窄屏检验');
@@ -219,7 +289,7 @@ const groups={
   await click('opening-scout');
   const field=key=>page.locator('#scout-'+key).getAttribute('data-selected');
   assert.equal(await field('city'),home);assert.equal(await field('officer'),'');assert.equal(await field('target'),'');
-  await shot('opening-officer','本城闲将的侦察收获');
+  await shot('opening-officer','比较各人能带回的侦察收获');
   const choice=field=>page.locator(`[data-action="scout-choose"][data-field="${field}"]`).first();
   const officer=await choice('officer').getAttribute('data-id');await choice('officer').click();
   assert.equal(await field('officer'),officer);assert.equal(await field('target'),'');

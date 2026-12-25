@@ -1,0 +1,67 @@
+/* Keep the existing turn seal a separate, single-click action. */
+#app .world-turn .turn-plan-badge {
+ position:absolute;left:100%;top:50%;transform:translateY(-50%);display:flex;width:max-content;
+ background:var(--ui-hud-glass);box-shadow:0 2px 6px #0004;border-block:1px solid var(--ui-hairline);
+}
+.plan-gate {display:inline-block;width:20px;height:20px;mask:url("./ui-materials/hall.svg") center/contain no-repeat;background:currentColor}
+:is(#app,#overlay-root) .idle-mark {display:inline-flex;align-items:center;gap:5px;vertical-align:middle;font-variant-numeric:tabular-nums}
+.idle-mark .icon {width:17px;height:17px}
+.map-quick-staff>.idle-mark {margin-inline-start:8px}
+#app .turn-plan-badge button {
+ display:grid;place-items:center;gap:3px;min-width:50px;min-height:56px;padding:6px 9px;
+ color:var(--ui-gilding);background:none;border:0;cursor:pointer;font:650 17px/1.1 var(--ui-font-body);
+}
+#app .turn-plan-badge button+button {border-left:1px solid var(--ui-hairline)}
+#app .turn-plan-badge b {color:var(--ui-hot-gold);font-variant-numeric:tabular-nums}
+#app .turn-plan-badge [data-tab=proposals] {background:var(--ui-warning-fill);color:var(--ui-hot-gold)}
+#app .turn-plan-badge [data-tab=ready],.turn-plan .plan-empty .icon {color:var(--ui-success)}
+#app .turn-plan-badge [data-tab=ready] .icon {width:28px;height:28px;stroke-width:2.5}
+#app .turn-plan-badge button:is(:hover,:focus-visible) {color:white;background:var(--ui-command-active);box-shadow:inset 0 -2px var(--ui-gilding)}
+#app .map-running .turn-plan-badge {display:none}
+@media(min-height:651px) and (min-width:701px){
+ .strategy-map-first:has(.turn-plan-badge) .city-budget-alerts {left:245px;right:min(34vw,370px)}
+ .strategy-map-first:has(.turn-plan-badge button:nth-child(3)) .city-budget-alerts {left:341px}
+}
+.turn-plan nav {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.turn-plan nav button {display:grid;gap:4px;justify-items:center;cursor:pointer;color:var(--ui-porcelain);font:600 16px/1.45 var(--ui-font-title);background:var(--ui-hud-glass);border:1px solid var(--ui-hairline);padding:10px 4px}
+.turn-plan nav button:is([aria-pressed=true],:hover,:focus-visible) {background:var(--ui-command-active);border-color:var(--ui-gilding);box-shadow:inset 0 -2px var(--ui-gilding)}
+.turn-plan nav :is(span,b),.turn-plan .plan-empty {display:flex;align-items:center;justify-content:center;gap:6px}
+.turn-plan nav b {font:650 18px/1.3 var(--ui-font-body);color:var(--ui-success)}
+.turn-plan .plan-needed {color:var(--ui-hot-gold)}
+.turn-plan .plan-empty {text-align:center;line-height:1.75;margin:16px 0}
+.turn-people {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));column-gap:24px}
+.turn-plan article {display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ui-hairline)}
+.turn-plan article>b {color:var(--ui-porcelain);flex:1}
+.turn-plan .plan-tools {display:flex;gap:12px;justify-content:space-between;margin-bottom:8px}
+.turn-plan .plan-tools input {min-width:0;width:min(60%,320px);padding:6px 12px}
+.turn-people article[hidden],.turn-people:has(article:not([hidden]))+.plan-empty {display:none}
+.turn-plan .domestic-slot-portrait {flex:none;width:42px;height:46px}
+.turn-plan .turn-city {display:grid;grid-template-columns:1fr 1fr 1fr auto}
+.turn-city .button {justify-self:start}
+.turn-plan .turn-advice {align-items:start;padding:16px 0}
+.turn-advice .domestic-slot-portrait {width:64px;height:72px}
+.turn-advice p {margin:6px 0;line-height:1.6}
+.turn-advice-actions,.plan-cost {display:flex;gap:6px 12px;flex-wrap:wrap}
+.turn-advice-actions {margin-left:auto;justify-content:end}
+.plan-cost {color:var(--ui-warning)}
+.plan-table {max-width:100%;overflow:auto}
+.order-impact .personnel-table {min-width:100%;width:max-content}
+.order-impact .personnel-table :is(td,th) {text-align:left;padding:10px 16px}
+#overlay-root .order-risk,#app .order-risk {display:block;color:var(--ui-warning);background:var(--ui-warning-fill);border-left:3px solid var(--ui-warning-edge);line-height:1.5;font-weight:650;font-size:var(--ui-text-base);padding:5px 10px}
+.order-risk .list-detail-link {margin-left:6px}
+@media(max-height:650px) and (orientation:landscape),(max-width:700px) and (orientation:portrait){
+ #app .world-turn .turn-plan-badge {left:50%;top:calc(100% + 5px);transform:translateX(-50%);flex-wrap:wrap;max-width:84px}
+ #app .turn-plan-badge button {min-width:42px;min-height:46px;gap:1px;padding:4px 2px;font-size:15px}
+ #app .turn-plan-badge button:nth-child(odd) {border-left:none}
+}
+@media(max-width:600px){
+ .turn-plan nav {gap:3px}
+ .turn-plan nav button {font-size:14px;padding-inline:0}
+ .turn-plan nav b {font-size:16px}
+ .turn-plan article {gap:7px;flex-wrap:wrap}
+ .turn-plan .domestic-slot-portrait {width:34px;height:38px}
+ #overlay-root .turn-plan article .button {padding:6px 9px;min-width:0}
+ .turn-plan .turn-city {font-size:14px}
+ .turn-plan .turn-advice>div:first-of-type {flex:1 1 70%}
+ .turn-advice-actions {flex-basis:100%}
+}

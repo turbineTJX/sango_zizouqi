@@ -158,14 +158,14 @@
   "city-directory": {
     "title": "筛选有空闲武将的城市",
     "file": "images/player-actions/city-directory.webp",
-    "group": "listDetails",
+    "group": "cityDirectory",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:17:41.487Z",
-    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
+    "capturedAt": "2026-12-25T09:08:28.221Z",
+    "sourceHash": "bca5bae5c58e858c6af42243b0ad3645ba74440553f3649be87052af5053996d"
   },
   "journal": {
     "title": "按类别查阅日志",
@@ -188,8 +188,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:26.673Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-25T09:08:47.596Z",
+    "sourceHash": "2e06a0741a84a0e80c69d885dd446a56a1f4d197f883fa01ba8210ce70583414"
   },
   "scout-route": {
     "title": "侦察终点路线与预计抵达",
@@ -1160,8 +1160,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:49.298Z",
-    "sourceHash": "d32a3bbd05b409957b6e887e103838c9463934e21bfc51cced9bb985f46307cc"
+    "capturedAt": "2026-12-25T09:08:37.815Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
   },
   "waiting": {
     "title": "完成后执行的等待安排",
@@ -1172,8 +1172,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:49.663Z",
-    "sourceHash": "d32a3bbd05b409957b6e887e103838c9463934e21bfc51cced9bb985f46307cc"
+    "capturedAt": "2026-12-25T09:08:38.270Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
   },
   "postbattle-roles": {
     "title": "战后军团缺职时暂停补任",
@@ -2516,8 +2516,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:54:30.480Z",
-    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
+    "capturedAt": "2026-12-25T09:08:51.305Z",
+    "sourceHash": "2e06a0741a84a0e80c69d885dd446a56a1f4d197f883fa01ba8210ce70583414"
   },
   "observer-faction": {
     "title": "勾选观战",
@@ -3098,14 +3098,14 @@
   "city-idle-officers": {
     "title": "查看本城空闲武将",
     "file": "images/player-actions/city-idle-officers.webp",
-    "group": "listDetails",
+    "group": "cityDirectory",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:17:42.732Z",
-    "sourceHash": "ef7a135ed12c18df304163c22a4c75f81be60a4017d5b0d50c79e45504d561dd"
+    "capturedAt": "2026-12-25T09:08:28.788Z",
+    "sourceHash": "bca5bae5c58e858c6af42243b0ad3645ba74440553f3649be87052af5053996d"
   },
   "diplomacy-waiting": {
     "title": "我方已批准，等对方答复时可继续交涉或否决",
@@ -3816,7 +3816,7 @@
     "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
   },
   "opening-officer": {
-    "title": "本城闲将的侦察收获",
+    "title": "比较各人能带回的侦察收获",
     "file": "images/player-actions/opening-officer.webp",
     "group": "opening",
     "sample": "官渡风云，曹操首旬在许昌选将",
@@ -3824,8 +3824,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:46:13.388Z",
-    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+    "capturedAt": "2026-12-25T09:09:18.574Z",
+    "sourceHash": "b6972b2a3f9812d2fff1eda025713666ccc7cb38bc88fc2d64008ce207fb6789"
   },
   "opening-destinations": {
     "title": "比较探明邻城与就近探路",
@@ -3872,8 +3872,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:46:22.636Z",
-    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+    "capturedAt": "2026-12-25T09:09:39.143Z",
+    "sourceHash": "b6972b2a3f9812d2fff1eda025713666ccc7cb38bc88fc2d64008ce207fb6789"
   },
   "opening-intel": {
     "title": "从旬收获查阅本旬探报",
@@ -3884,7 +3884,91 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:46:29.169Z",
-    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+    "capturedAt": "2026-12-25T09:09:55.025Z",
+    "sourceHash": "b6972b2a3f9812d2fff1eda025713666ccc7cb38bc88fc2d64008ce207fb6789"
+  },
+  "turn-overview": {
+    "title": "进行旁的武将与据点数",
+    "file": "images/player-actions/turn-overview.webp",
+    "group": "turnPlan",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:08:00.939Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+  },
+  "turn-idle": {
+    "title": "尚未受命的武将与所在据点",
+    "file": "images/player-actions/turn-idle.webp",
+    "group": "turnPlan",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:08:02.670Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+  },
+  "turn-cities": {
+    "title": "尚缺委任的据点与太守人选入口",
+    "file": "images/player-actions/turn-cities.webp",
+    "group": "turnPlan",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:08:01.447Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+  },
+  "turn-ready": {
+    "title": "本旬诸事已定，卷轴另有提议",
+    "file": "images/player-actions/turn-ready.webp",
+    "group": "turnPlan",
+    "sample": "两城已任职并实际推进一旬，开局调低粮草以演示改派建议",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:08:14.058Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+  },
+  "turn-proposal": {
+    "title": "查看武将建议改派的缘由和原任职",
+    "file": "images/player-actions/turn-proposal.webp",
+    "group": "turnPlan",
+    "sample": "两城已任职并实际推进一旬，开局调低粮草以演示改派建议",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:08:14.501Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+  },
+  "turn-switch": {
+    "title": "确认改任前提示受影响的原安排",
+    "file": "images/player-actions/turn-switch.webp",
+    "group": "turnPlan",
+    "sample": "两城已任职并实际推进一旬，开局调低粮草以演示改派建议",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:08:14.936Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+  },
+  "turn-reassign": {
+    "title": "统一委任前核对原职和新任",
+    "file": "images/player-actions/turn-reassign.webp",
+    "group": "turnPlan",
+    "sample": "许昌改换重心后核对统一委任的人员变化",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:08:07.692Z",
+    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
   }
 }

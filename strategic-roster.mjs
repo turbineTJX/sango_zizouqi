@@ -1,5 +1,6 @@
 import {opportunityName,opportunityBenefit,opportunityUse} from './city-opportunities.mjs';
 import {proposedPay} from './talent-view.mjs';
+import {icon} from './ui-icons.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
 import {supervisionProfile,supervisionLabel,supervisionBonus} from './governor-supervision.mjs';
 import {columnHeader,columnHelp} from './column-help.mjs';
@@ -66,7 +67,7 @@ export function campaignOfficers(s){
    const kind=r.idle.retreating?'撤离':isTransport(r.idle)?'运输':'调任';
    r.duty=r.idle.journey?.blocked?kind+' · '+r.idle.journey.blocked:kind;
   }
-  else r.duty=r.appointments.join(' · ')||(r.availableIdle?'空闲':s.campaign.domestic.orders.some(q=>q.officerIds.includes(r.unit.id))?'待执行命令':'待出征');
+  else r.duty=r.appointments.join(' · ')||(r.availableIdle?'空闲':[s.campaign.domestic,s.campaign.diplomacy].some(d=>d.orders.some(q=>q.officerIds.includes(r.unit.id)))?'待执行命令':'待出征');
  }
  return [...rows.values()];
 }
@@ -324,7 +325,7 @@ export function campaignRosterMarkup(s,ui,pick=null,scope=null,roster=campaignOf
   return taskPickerMarkup(s,ui,pick,rows,recommendations,sort,{roster,reason});
  }
  const idle=all.filter(r=>r.availableIdle).length;
- return `<div class="personnel-summary"><b>${scope?esc(s.cities.find(c=>c.id===scope.cityId)?.name)+'武将':'麾下武将'} ${all.length} 人</b><span>空闲 <strong class="idle-officer-count">${idle}</strong> 人</span><span>已安排 ${all.length-idle} 人</span></div>
+ return `<div class="personnel-summary"><b>${scope?esc(s.cities.find(c=>c.id===scope.cityId)?.name)+'武将':'麾下武将'} ${all.length}</b><span class="idle-mark" title="尚未受命">${icon('people')}<strong class="idle-officer-count">${idle}</strong></span><span class="idle-mark" title="已有任命或军令">${icon('check')}${all.length-idle}</span></div>
  <div class="personnel-toolbar"><label>姓名<input type="search" data-personnel-filter="query" value="${esc(filter.query||'')}" placeholder="姓名 / 字"></label>${scope?'':`<label>所在据点<select data-personnel-filter="city"><option value="">全部据点（含途中）</option>${s.cities.filter(c=>c.owner===playerFaction(s)||all.some(r=>r.location===c.id)).map(c=>`<option value="${c.id}" ${filter.city===c.id?'selected':''}>${esc(c.name)}（${all.filter(r=>r.location===c.id).length} 人）</option>`).join('')}</select></label>`}<label>任职<select data-personnel-filter="status"><option value="">全部任职</option>${['空闲','内政','太守','侦察','外交','随军','军团长','军师','调任','运输','返城','撤离','待执行命令','待出征'].map(x=>`<option ${dutyFilter===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
  <div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>${sortHeader('personnel','name','武将',sort,direction)}${sortHeader('personnel','place','所在',sort,direction)}${sortHeader('personnel','duty','任职',sort,direction)}${columnHeader('事务')}${OFFICER_STATS.map(([k,n])=>sortHeader('personnel',k,n,sort,direction)).join('')}${sortHeader('personnel','level','等级',sort,direction)}${sortHeader('personnel','loyalty','忠诚',sort,direction)}</tr></thead><tbody>${rows.map(r=>{const u=r.unit,work=currentDomesticWork(s,u.id),queued=s.campaign.domestic.orders.find(q=>q.officerIds.includes(u.id));return `<tr><td><button class="personnel-name" data-action="campaign-person-detail" data-officer="${u.id}">${esc(u.name)} ↗</button></td><td>${esc(r.place)}<small>归属 ${esc(s.cities.find(c=>c.id===r.home)?.name||'—')}</small></td><td>${esc(r.duty)}</td><td>${work?`${esc(work.title)}<small>还需 ${remainingDaysText(work.remaining)} 天${work.paused?' · 暂停':''}</small>`:'—'}${queued?`<small class="queued-duty">待执行：${esc(strategicOrderLabel(s,queued))}</small>`:''}</td>${OFFICER_STATS.map(([k])=>`<td>${u[k]??OFFICER_BY_ID[u.id]?.[k]??'—'}</td>`).join('')}<td>${u.level}</td><td>${s.campaign.domestic.loyalty[u.id]??u.loyalty??85}</td></tr>`;}).join('')||'<tr><td colspan="11">没有符合筛选条件的武将。</td></tr>'}</tbody></table></div><p class="personnel-count">显示 ${rows.length} / ${all.length} 人</p>`;
 }

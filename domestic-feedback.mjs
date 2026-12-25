@@ -1,4 +1,5 @@
 import {scoutAssignment} from './scouting-state.mjs';
+import {icon} from './ui-icons.mjs';
 import {outcomeReportMarkup} from './reward-presentation.mjs';
 import {METRIC_ICONS} from './map-metrics.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
@@ -43,7 +44,8 @@ export function cityStaffStatus(s,c){
  const people=cityPersonnel(s,c.id).filter(o=>o.faction===c.owner&&!o.unit.mission),ids=new Set(people.map(o=>o.unit.id));
  const assignments=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&ids.has(a.officerId));
  const assigned=new Set(assignments.map(a=>a.officerId)),directions=new Set(assignments.map(a=>a.direction));
- const idle=people.filter(o=>!o.unit.scouting&&!assigned.has(o.unit.id)&&!diplomaticAssignment(s,o.unit.id)&&o.unit.id!==c.governor&&!o.army&&!plannedOfficer(s,o.unit.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id)));
+ const idle=people.filter(o=>!o.unit.scouting&&!assigned.has(o.unit.id)&&!diplomaticAssignment(s,o.unit.id)&&o.unit.id!==c.governor&&!o.army&&!plannedOfficer(s,o.unit.id)
+  &&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id))&&!s.campaign.diplomacy.orders.some(q=>q.officerIds.includes(o.unit.id)));
  return {filled:directions.size,total:Object.keys(DIRECTIONS).length,missing:Object.keys(DIRECTIONS).filter(k=>!directions.has(k)).map(k=>DIRECTIONS[k]),idle,governor:people.find(o=>o.unit.id===c.governor)?.unit,working:assignments.filter(a=>a.action&&!a.action.paused).length+people.filter(o=>{const t=scoutAssignment(s,o.unit.id);return t&&!t.paused;}).length};
 }
 export function cityStaffBadge(s,c){
@@ -54,7 +56,7 @@ export function cityStaffBadge(s,c){
 export function staffSummary(s,c,x=cityStaffStatus(s,c)){
  return [`太守　${x.governor?.name||'未任命'}`,`内政分工　${x.filled}/${x.total}`,x.missing.length?'缺少负责人　'+x.missing.join('、'):'各项内政均有负责人',`办事中　${x.working} 人`,`空闲武将　${x.idle.length} 人`].join('\n');
 }
-export function staffSummaryMarkup(s,c){if(c.owner!==playerFaction(s))return '';const x=cityStaffStatus(s,c);return `<p class="city-staff-summary"><span>太守 ${esc(x.governor?.name||'未任命')}</span><span>办事中 ${x.working} 人</span><span>空闲 ${x.idle.length} 人</span></p>`;}
+export function staffSummaryMarkup(s,c){if(c.owner!==playerFaction(s))return '';const x=cityStaffStatus(s,c);return `<p class="city-staff-summary"><span>太守 ${esc(x.governor?.name||'未任命')}</span><span>办事中 ${x.working} 人</span><span class="idle-mark" title="尚未受命">${icon('people')}${x.idle.length}</span></p>`;}
 export function importantDomesticEvent(phase,key,result={}){
  return importantActivityNode({category:'domestic',phase,key,result});
 }

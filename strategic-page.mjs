@@ -29,6 +29,7 @@ export function resetCampaignPage(ui){
  Object.assign(ui,{
   observedBattleId:null,commandTargets:null,cityBudgetDrafts:{},pendingAction:null,
   targetPick:null,diplomacyForm:null,diplomacyDetails:null,treasurePick:null,officerPick:null,
+  planTab:null,keptProposals:new Set(),commandReturn:null,interruption:null,
   endingMap:false,endingOfficersPage:0,endingEventsPage:0,postbattleAppointmentDraft:{},
   domesticAlertDeferred:false,domesticProposalDeferred:false,domesticReturnPaused:null,domesticProposalAction:'',encounterNotices:new Set(),
   strategicMapView:null,mapFocusKey:null,mapCameraManual:false,mapObject:null,openingFolded:false,

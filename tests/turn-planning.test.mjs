@@ -1,0 +1,152 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newCampaign,beginExecution,appointGovernor,validateCampaign,serializeCampaign} from './helpers/auto-domestic-campaign.mjs';
+import {staffedCampaign} from './helpers/turn-planning.mjs';
+import {busyFixture} from './helpers/domestic-orders.mjs';
+import {fieldFromCity} from './helpers/field-campaign.mjs';
+import {reinforcementCampaign} from './helpers/reinforcement-campaign.mjs';
+import {turnPlan} from '../turn-planning.mjs';
+import {turnPlanBadge,turnPlanMarkup} from '../turn-plan-view.mjs';
+import {orderRisks,orderWarning,interruptionMarkup} from '../strategic-order-view.mjs';
+import {campaignOfficers} from '../strategic-roster.mjs';
+import {assignDomestic,assignmentFor,dismissDomestic} from '../domestic.mjs';
+import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {setCityFocus,prepareCityAppointments,factionAppointmentChanges,fillFactionAppointments} from '../faction-affairs.mjs';
+import {intelligenceWorld} from '../strategic-vision.mjs';
+import {cityPersonnel} from '../city-personnel.mjs';
+import {syncResourceTotals} from '../city-resources.mjs';
+
+const idleIds=s=>turnPlan(s).idle.map(o=>o.unit.id).sort();
+const own=s=>s.campaign.playerFaction;
+const reload=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
+
+test('turn controls show just the outstanding counts or a check, with an independent scroll and no zero counters',()=>{
+ const pending=newCampaign(19),plan=turnPlan(pending);
+ const badge=s=>turnPlanBadge(s,{}),visible=s=>badge(s).replace(/<[^>]+>/g,' ').trim().split(/\s+/).filter(Boolean);
+ assert.deepEqual(visible(pending),[String(plan.counts.officers),String(plan.counts.cities)]);
+ assert.doesNotMatch(badge(pending),/data-tab="(battles|ready|proposals)"/);
+ const ready=staffedCampaign({advance:false});
+ assert.deepEqual(visible(ready),[]);assert.match(badge(ready),/data-tab="ready"/);
+ const id=plan.idle[0].unit.id;
+ pending.campaign.diplomacy.orders.push({faction:own(pending),officerIds:[id]});
+ assert.ok(!idleIds(pending).includes(id));
+ assert.equal(campaignOfficers(pending).find(o=>o.unit.id===id).availableIdle,false);
+});
+
+test('planning lists exactly the idle roster, including city units but excluding real orders, governors and personnel in transit',()=>{
+ const s=newCampaign(19),id='dun',home=s.cities.find(c=>c.id==='xuchang');
+ assert.ok(home.units.some(u=>u.id===id));assert.ok(idleIds(s).includes(id));
+ assert.ok(!idleIds(s).includes(home.governor));
+ assert.equal(assignDomestic(s,home.id,'commerce',id),null);
+ assert.ok(!idleIds(s).includes(id));
+ assert.equal(dismissDomestic(s,id),null);assert.ok(idleIds(s).includes(id));
+ const q={kind:'transfer',cityId:home.id,officerIds:[id],target:'chenliu'};
+ assert.ok(requestStrategicOrder(s,q).applied);assert.ok(!idleIds(s).includes(id));
+ assert.deepEqual(idleIds(s),campaignOfficers(s).filter(r=>r.availableIdle).map(r=>r.unit.id).sort());
+ assert.deepEqual(idleIds(reload(s)),idleIds(s));
+ const before=serializeCampaign(s);turnPlanMarkup(s,{});turnPlanBadge(s,{});assert.equal(serializeCampaign(s),before);
+ assert.equal(beginExecution(s),null);assert.equal(turnPlan(s),null);assert.equal(turnPlanBadge(s,{}),'');
+});
+
+test('city readiness tracks real gaps independently of the idle count and does not require every direction or a vacant city to be staffed',()=>{
+ const s=staffedCampaign({advance:false}),city=s.cities.find(c=>c.id==='chenliu'),id=city.governor;
+ assert.equal(turnPlan(s).ready,true);assert.equal(turnPlan(s).proposals.length,0);
+ assert.equal(appointGovernor(s,city.id,null),null);
+ const plan=turnPlan(s);assert.equal(plan.idle.length,0);assert.equal(plan.counts.cities,1);assert.equal(plan.ready,false);
+ assert.equal(appointGovernor(s,city.id,id),null);assert.equal(turnPlan(s).ready,true);
+ const fresh=newCampaign(5),other=fresh.cities.find(c=>c.id==='chenliu');
+ assert.ok(turnPlan(fresh).cities.find(x=>x.city.id===other.id).needsStaff);
+ assert.equal(setCityFocus(fresh,other.id,'balanced'),null);
+ assert.equal(turnPlan(fresh).cities.find(x=>x.city.id===other.id).needsStaff,false);
+ fieldFromCity(fresh,other.id,{target:'xuchang',ids:other.units.map(u=>u.id)});
+ fresh.campaign.idle=fresh.campaign.idle.filter(o=>o.location!==other.id);
+ assert.equal(cityPersonnel(fresh,other.id).length,0);
+ assert.equal(turnPlan(fresh).cities.find(x=>x.city.id===other.id).pending,false);
+});
+
+test('own delegated and deployed battles remain arranged, pending encounters and councils require attention and third-party battles stay out',()=>{
+ const {s,r}=reinforcementCampaign({manual:false});
+ // Project the same encounter into the individual planning states.
+ s.campaign.phase='planning';
+ assert.equal(turnPlan(s).counts.battles,0);assert.equal(turnPlan(s).battles.length,1);
+ r.control='manual';assert.equal(turnPlan(s).counts.battles,0);
+ r.battle.reinforcementCouncil='pending';assert.equal(turnPlan(s).counts.battles,1);
+ r.battle.reinforcementCouncil=null;r.battle.deploymentLocked=false;assert.equal(turnPlan(s).counts.battles,1);
+ r.awaiting=true;r.control='auto';assert.ok(turnPlan(s).battles[0].awaiting);
+ r.settled=true;assert.equal(turnPlan(s).battles.length,0);
+ r.settled=false;r.battle.sides.find(x=>x.faction===own(s)).faction='other';assert.equal(turnPlan(s).battles.length,0);
+ s.pendingAppointments=[{armyId:s.armies.find(a=>a.faction===own(s)).id,battleId:r.id}];assert.equal(turnPlan(s).counts.battles,1);
+});
+
+test('the next real turn can bring an optional reassignment with no idle officer, without changing the state or repeating it after acceptance',()=>{
+ const s=staffedCampaign(),before=serializeCampaign(s);
+ const plan=turnPlan(s),p=plan.proposals[0];
+ assert.ok(plan.ready&&p);assert.equal(plan.counts.officers,0);assert.equal(p.direction,'agriculture');
+ assert.match(turnPlanBadge(s,{}),/data-tab="ready".*data-tab="proposals"/);
+ assert.equal(new Set(plan.proposals.map(p=>p.city.id)).size,plan.proposals.length);
+ const keys=x=>turnPlan(x).proposals.map(p=>p.key);
+ assert.deepEqual(keys(reload(s)),keys(s));assert.deepEqual(keys(intelligenceWorld(s)),keys(s));
+ const keep={keptProposals:new Set([p.key])};
+ assert.ok(!turnPlan(s,keep).proposals.some(x=>x.key===p.key));assert.equal(turnPlan(s,keep).ready,true);
+ assert.equal(serializeCampaign(s),before);
+ const command={kind:'assign',cityId:p.city.id,officerIds:[p.unit.id],direction:p.direction};
+ assert.ok(orderRisks(s,command).some(([name])=>name===p.unit.name));
+ assert.ok(requestStrategicOrder(s,command,'now').applied);assert.equal(assignmentFor(s,p.unit.id).direction,p.direction);
+ assert.ok(!keys(s).includes(p.key));assert.equal(turnPlan(reload(s)).ready,true);
+});
+
+test('proposed changes respect work, later orders and the wait choice, preserving paid progress and the original save on cancellation',()=>{
+ const {s,c,id}=busyFixture();c.grain=3000;syncResourceTotals(s);
+ const row=turnPlan(s).cities.find(x=>x.city.id===c.id);
+ let i=0;
+ for(const {unit} of row.free)assert.equal(assignDomestic(s,c.id,['commerce','military','martial','technology','talent'][i++%5],unit.id),null);
+ const p=turnPlan(s).proposals.find(x=>x.unit.id===id);assert.ok(p?.from.action);
+ const work=structuredClone(p.from.action),before=serializeCampaign(s);
+ const command={kind:'assign',cityId:c.id,officerIds:[id],direction:p.direction};
+ const {confirmation}=requestStrategicOrder(s,command);
+ assert.equal(confirmation.work[0].cost,work.cost);
+ assert.ok(interruptionMarkup(s,confirmation).includes(String(work.cost)));
+ assert.equal(serializeCampaign(s),before);
+ assert.ok(requestStrategicOrder(s,command,'after').queued);
+ assert.deepEqual(assignmentFor(s,id).action,work);
+ const copy=reload(s);assert.ok(!idleIds(copy).includes(id));assert.ok(!turnPlan(copy).proposals.some(x=>x.unit.id===id));
+ const replacement={...command,direction:'commerce'};
+ assert.ok(orderRisks(copy,replacement).length>=2);
+ assert.equal(requestStrategicOrder(copy,replacement).confirmation.replacing.length,1);
+});
+
+test('changing a waiting appointment and displacing automatic staff are both visible before committing, while a compatible dual role is allowed',()=>{
+ const s=newCampaign(506,'guandu-200'),cityId='xuchang',c=s.cities.find(c=>c.id===cityId);
+ const cmd={kind:'assign',cityId,direction:'commerce',officerIds:[c.governor]};
+ assert.equal(orderWarning(s,cmd),'');assert.equal(assignDomestic(s,cityId,cmd.direction,c.governor),null);
+ assert.ok(orderWarning(s,{...cmd,direction:'talent'}));assert.equal(orderWarning(s,cmd),'');
+ assert.equal(orderRisks(s,{...cmd,kind:'scout'}).length,2);
+ assert.ok(orderWarning(s,{...cmd,kind:'diplomacy'}));
+ assert.ok(orderWarning(s,{...cmd,kind:'governor',officerIds:['dun']}));
+ assert.equal(setCityFocus(s,cityId,'military'),null);prepareCityAppointments(s);
+ const first=s.campaign.domestic.assignments.find(a=>a.cityId===cityId&&a.direction==='military');
+ const changed={...cmd,direction:'military'},before=serializeCampaign(s);
+ assert.ok(orderRisks(s,changed).length>1);assert.equal(serializeCampaign(s),before);
+ assert.ok(requestStrategicOrder(s,changed).applied);assert.equal(assignmentFor(s,first.officerId),undefined);
+ assert.ok(assignmentFor(s,c.governor));assert.ok(c.governor);
+});
+
+test('unified appointment preview only lists automatic posts actually replaced, with no simulation changes',()=>{
+ const s=newCampaign(203,'guandu-200');
+ setCityFocus(s,'xuchang','technology');prepareCityAppointments(s);
+ setCityFocus(s,'xuchang','military');
+ const old=structuredClone(s.campaign.domestic.assignments),raw=serializeCampaign(s);
+ const rows=factionAppointmentChanges(s);assert.equal(serializeCampaign(s),raw);assert.ok(rows.length);
+ fillFactionAppointments(s);
+ const changed=old.filter(a=>assignmentFor(s,a.officerId)?.direction!==a.direction);
+ assert.deepEqual(new Set(rows.map(r=>r.officerId)),new Set(changed.map(a=>a.officerId)));
+ for(const row of rows)assert.equal(row.to,assignmentFor(s,row.officerId)?.direction);
+});
+
+test('no proposals or planning controls for observers, finished games or hidden rivals',()=>{
+ const s=newCampaign(220,'guandu-200');
+ const view=turnPlan(s);assert.ok(view.cities.every(x=>x.city.owner===own(s)));
+ assert.deepEqual(idleIds(s),idleIds(intelligenceWorld(s)));
+ s.campaign.allAI=true;assert.equal(turnPlan(s),null);
+ s.campaign.allAI=false;s.finished=true;assert.equal(turnPlan(s),null);
+});

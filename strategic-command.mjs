@@ -23,6 +23,7 @@ import {siegeDefenseCandidates} from './siege-defense.mjs';
 import {DIRECTIONS,canTrain,reservedMen} from './domestic.mjs';
 import {TROOPS} from './engine.mjs';
 import {preparePlayerReassignment} from './strategic-orders.mjs';
+import {orderWarning} from './strategic-order-view.mjs';
 import {disbandCityUnits,prepareDepartureUnits,prepareSiegeUnits,findCampaignRoute,dailyConsumption,transferOfficer} from './strategic-campaign.mjs';
 import {marchItinerary,remainingMarchDays,roadCost,roadDistance,validMapRoute} from './strategic-movement.mjs';
 import {forecastDepartureSupply} from './strategic-route-supply.mjs';
@@ -179,12 +180,15 @@ export function commandMarkup(s,ui,mapMarkup){
  const departing=expedition&&p.step!=='commanders'?cityForce(town(rosterState,p.city),{units:chosen.map(({unit})=>unit.wounded?{...unit,wounded:0}:unit),leader:p.leader,advisor:p.advisor}):null;
  const preparedIds=p.task==='defense'?siegeDefenseCandidates(s,p.city).filter(o=>o.cityUnit||o.army).map(o=>o.unit.id):(c?.units||[]).filter(u=>!u.mission).map(u=>u.id);
  const missing=commandReadinessError(s,p,rows),canAdvance=!missing,selectionStep=['unit-select','officers'].includes(p.step);
- const footerStatus=`<span class="command-selection-status" id="command-readiness" role="status">${esc(missing||(selectionStep?`已选 ${p.selected.length}${p.step==='unit-select'?' / 10 队':' 人'}`:''))}</span>`;
+ const warn=(selectionStep||p.step==='review')&&['domestic','governor','transfer','expedition','march'].includes(p.task);
+ const risk=warn?orderWarning(s,{kind:p.task==='domestic'?'assign':p.task,cityId:p.city,officerIds:p.task==='march'?undefined:p.selected,
+  direction:p.direction,armyId:p.armyId,target:p.destination,route:p.task==='march'?commandRoute(s,p)?.route:null,reverse:p.reverse}):'';
+ const footerStatus=`<span class="command-selection-status" id="command-readiness" role="status">${esc(missing||(selectionStep?`已选 ${p.selected.length}${p.step==='unit-select'?' / 10 队':' 人'}`:''))}${risk}</span>`;
  let body='';
  if(p.step==='commanders')body=commanderSetupMarkup(s,chosen.map(r=>r.unit),p,{city:p.city});
  if(p.step==='direction')body=`<div class="command-choices">${Object.entries(DIRECTIONS).map(([id,name])=>{
   const slots=domesticStaffing(s,p.city,id);
-  return button('campaign-command-direction',`<b class="unit-facts"><span>${name}</span><span>${slots.used} / ${slots.limit} 人</span></b>`,`data-direction="${id}"`);
+  return button('campaign-command-direction',`<b class="unit-facts"><span>${name}</span><span>${slots.used} / ${slots.limit} 人</span></b>`,`data-direction="${id}" ${p.selected.length&&!slots.remaining?'disabled':''}`);
  }).join('')}</div>`;
  if(p.step==='officers')body=campaignRosterMarkup(s,ui,p,null,rows);
  if(p.step==='target'){

@@ -66,15 +66,18 @@ export function cancelDomestic(s,officerId,reason='接到新的命令'){
 }
 // A manual appointment takes over the direction without silently cancelling
 // paid work, outstanding proposals, or an officer's next explicit order.
+export function displacedAutomaticStaff(s,cityId,direction,ids){
+ if(!town(s,cityId)?.domestic.focus)return [];
+ return s.campaign.domestic.assignments.filter(old=>old.cityId===cityId&&old.direction===direction&&old.automatic
+  &&!ids.includes(old.officerId)&&!old.action&&!old.proposal&&!pendingDomesticOrder(s,old.officerId)&&!plannedOfficer(s,old.officerId));
+}
 
 export function prioritizeManualAppointment(s,a){
  delete a.automatic;
  const c=town(s,a.cityId);
  if(!c.domestic.focus)return;
  c.domestic.focus.excluded=c.domestic.focus.excluded.filter(id=>id!==a.officerId);
- for(const old of [...s.campaign.domestic.assignments]){
-  if(old.cityId===a.cityId&&old.direction===a.direction&&old.automatic&&!old.action&&!old.proposal&&!pendingDomesticOrder(s,old.officerId)&&!plannedOfficer(s,old.officerId))cancelDomestic(s,old.officerId,'手动委任优先');
- }
+ for(const old of displacedAutomaticStaff(s,a.cityId,a.direction,[a.officerId]))cancelDomestic(s,old.officerId,'手动委任优先');
 }
 function shared_assignDomestic(s,cityId,direction,officerId,{scheduled=false,automatic=false,faction=playerFaction(s)}={}){
  const c=town(s,cityId);if(!scheduled&&s.campaign.phase!=='planning'||s.finished||c?.owner!==faction||!DIRECTIONS[direction])return '须在筹划阶段委任己方城市';

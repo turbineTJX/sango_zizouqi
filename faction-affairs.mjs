@@ -81,6 +81,19 @@ export function prepareCityAppointments(s){
  if(!isAITurnStart(s))return;
  for(const c of s.cities)if(c.domestic.focus)staffFocusedCity(s,c);
 }
+// Focused cities may reallocate an unoccupied automatic post during a
+// faction-wide appointment. Use the same selection and exclusions as execution.
+export function factionAppointmentChanges(s){
+ const focused=new Set(s.cities.filter(c=>c.owner===playerFaction(s)&&c.domestic.focus).map(c=>c.id));
+ const previous=s.campaign.domestic.assignments.filter(a=>focused.has(a.cityId)&&a.automatic&&!a.action&&!a.proposal);
+ if(!previous.length)return [];
+ const preview=structuredClone(s);
+ fillFactionAppointments(preview);
+ return previous.flatMap(a=>{
+  const next=assignmentFor(preview,a.officerId)?.direction;
+  return next===a.direction?[]:[{officerId:a.officerId,cityId:a.cityId,from:a.direction,to:next}];
+ });
+}
 export function fillFactionAppointments(s,{faction=playerFaction(s),scheduled=false}={}){
  if(!scheduled&&(!isPlayerControlled(s,faction)||s.campaign.phase!=='planning')||s.finished)return {error:'须在筹划阶段统一委任'};
  let count=0;

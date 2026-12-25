@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 300,
-  "referenceHash": "0f6472a6f9d5c96775ebb22a1d32b7108a028e09a6c7a54541e9b53e6e010866",
+  "screenshots": 307,
+  "referenceHash": "b88b9b9d30da83d84780714b0fcedf21aa48bd4827be823c175dcce10277d403",
   "items": [
     {
       "id": "action-85",
@@ -132,6 +132,9 @@
       "id": "action-2",
       "name": "查找空闲人员",
       "screenshots": [
+        "turn-overview",
+        "turn-idle",
+        "turn-cities",
         "city-directory",
         "city-idle-officers"
       ]
@@ -235,6 +238,7 @@
       "screenshots": [
         "direction",
         "appointment",
+        "turn-switch",
         "timing"
       ]
     },
@@ -279,6 +283,7 @@
       "name": "补齐全势力委任",
       "screenshots": [
         "affairs-focus",
+        "turn-reassign",
         "opening-staff",
         "affairs",
         "affairs-pin"
@@ -951,8 +956,10 @@
       "id": "action-93",
       "name": "进行",
       "screenshots": [
-        "map",
+        "turn-overview",
         "opening-ready",
+        "turn-ready",
+        "turn-proposal",
         "teamwork-live",
         "harvest"
       ]

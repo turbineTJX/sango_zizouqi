@@ -12,6 +12,7 @@ import {buildingSiteName} from './metropolitan-areas.mjs';
 import {campaignOfficers,contactEstimate} from './strategic-roster.mjs';
 import {officerRecommendation} from './officer-recommendation.mjs';
 import {canPlayerCancelOrder,currentDomesticWork} from './strategic-orders.mjs';
+import {orderWarning} from './strategic-order-view.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
 import {isPlanning} from './strategic-campaign.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -41,7 +42,7 @@ export function domesticDirectionMarkup(s,cityId,direction){
   const plan=editable&&direction==='talent'&&a&&!x&&!a.proposal&&!order&&domesticOutlook(s,c,u,direction);
   const work=x?`${actionName(c,x.key)}${job?.paused?' · '+job.label:x.paused?' · 暂停':''}`:a?.proposal?'待批：'+actionName(c,a.proposal.pick.key):order?'待委任':domesticWaitingStatus(a?.waiting);
   const current=order&&currentDomesticWork(s,id);
-  const keep=a?.automatic?`<button type="button" class="button secondary" data-action="domestic-keep" data-officer="${esc(id)}" aria-label="固定${esc(u.name)}的委任" ${editable?'':'disabled'}>转手动</button>`:'';
+  const keep=a?.automatic?`<button type="button" class="button secondary" data-action="domestic-keep" data-officer="${esc(id)}" aria-label="固定${esc(u.name)}的委任" ${editable?'':'disabled'}>转手动</button>${orderWarning(s,{kind:'assign',cityId:c.id,direction,officerIds:[id]})}`:'';
   const details=x?domesticWorkLink(s,c,a,'查看事务'):'';
   return `<article class="domestic-slot${order?' reserved':''}" data-domestic-slot="${index}" data-domestic-officer="${id}"><header><button type="button" class="domestic-slot-person" data-action="campaign-person-detail" data-officer="${id}"><span class="domestic-slot-portrait" data-art-portrait="${id}"><span>${esc(u.name.slice(-1))}</span></span><b>${esc(u.name)}</b></button><button class="button secondary" aria-label="${order?'取消委任':'解除任职'}" data-action="${order?'campaign-cancel-order':'domestic-dismiss'}" ${order?`data-order="${order.id}"`:`data-officer="${id}"`} ${editable?'':'disabled'}>${order?'取消':'解除'}</button></header><p class="domestic-slot-work">${a?.automatic?'自动 · ':''}${['hire','persuade'].includes(plan?.key)?contactEstimate(plan,s):esc(work)} ${keep}</p>${x?`<p>${esc(buildingSiteName(s,x.siteId||c.id))} · 已付 ${x.cost} 金 · 剩余 ${remainingDaysText(x.remaining)} 天</p>`:''}${current?`<p>当前：${esc(current.title)} · 剩余 ${remainingDaysText(current.remaining)} 天</p>`:''}${order?'':''}<div class="domestic-slot-traits">${traits.map(t=>abilityButton('trait',t.id,t.name)).join('')||'<span>—</span>'}</div>${details}${a?incidentWorkMarkup(s,a):''}</article>`;
  }).join('');

@@ -129,7 +129,7 @@ export function assignmentPickerMarkup(s,p){
  const city=s.cities.find(c=>c.id===p.city);
  const explanations={
   stat:scout?'智力影响侦察留下的视野时长。实际保留多久还要看侦察方式和地点。':envoy?DIPLOMACY_DIRECTIONS[p.direction].name+'使臣的主属性。比较时还要看洽谈天数、接洽费和出使作风。':undefined,
-  idle:'可选人选中目前没有任职或待办安排的人数。优先从这里派人，可减少原有工作中断。',
+  idle:'尚未受命的武将人数。先从中选人，便可少动原有任命。',
   specialty:'影响侦察视野、带回的机会或访贤人数。点名称可看生效条件。',
   traits:'与本次出使方向有关的特性。点名称可核对费用、效率或履约收益。',
   name:!officer&&!target?'派出执行人的城市。人选来自本城，出发地点也会影响行程。':undefined
