@@ -1,5 +1,5 @@
-import {program,upload,bind} from './map-3d-gl.mjs';
-import {gridMesh,terrainField,FIELD_SIDE} from './map-3d-terrain.mjs';
+import {program,upload,bind,instanceStream} from './map-3d-gl.mjs';
+import {gridMesh,FIELD_SIDE} from './map-3d-terrain.mjs';
 import {settlementMesh} from './map-3d-geometry.mjs';
 import {landscapeLayout,SIDE} from './map-3d-country.mjs';
 import * as shader from './map-3d-country-shaders.mjs';
@@ -23,8 +23,8 @@ export class CountryScene{
   const buffer=(...args)=>{const b=upload(gl,...args);this.buffers.push(b);return b;};
   try{
    if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<lattice)throw Error('Insufficient terrain lattice resolution');
-   const {field,roads,woods}=landscapeLayout(places,paths);
-   this.prepare(field);
+   const {field,roads,woods,details}=landscapeLayout(places,paths);
+   this.prepare(field,details);
    this.ground=pass(shader.terrainVert,shader.terrainFrag);
    this.water=pass(shader.waterVert,shader.waterFrag);
    this.trail=pass(shader.roadVert,shader.roadFrag);
@@ -32,14 +32,15 @@ export class CountryScene{
    this.roads=buffer(roads,4);
    for(const [kind,instances] of Object.entries(woods)){
     if(!library?.parts[kind]||!instances.length)continue;
-    const models=[0,1,2].map(lod=>buffer(settlementMesh(library,{layout:{kind},gateCondition:1},lod),7,instances));
-    this.woods.push({instances,visible:new Float32Array(instances.length),models});
+    const stream=instanceStream(gl,instances.byteLength);this.buffers.push(stream);
+    const models=[0,1,2].map(lod=>buffer(settlementMesh(library,{layout:{kind},gateCondition:1},lod),7,stream));
+    this.woods.push({kind,instances,visible:new Float32Array(instances.length),stream,models});
    }
    if(this.woods.length)this.foliage=pass(shader.woodVert,shader.woodFrag);
    this.bytes=(lattice**2+2*SIDE**2+FIELD_SIDE**2)*4+this.buffers.reduce((sum,b)=>sum+b.bytes,0);
   }catch(e){this.destroy();throw e;}
  }
- prepare(field){
+ prepare(field,details){
   const gl=this.gl,frame=gl.createFramebuffer();
   const pre=gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),dither=gl.isEnabled(gl.DITHER);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -48,21 +49,22 @@ export class CountryScene{
   gl.disable(gl.SCISSOR_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);
   try{
    this.textures.push(dataTarget(gl,SIDE,field));
+   const detailsMap=dataTarget(gl,FIELD_SIDE,details);
+   this.textures[3]=detailsMap;
    // Retain the half-unit silhouette grid. Lighting varies over a wider
    // footprint, so a full world unit suffices for normals and horizon.
-   for(const [fragment,size] of [[shader.shape,lattice],[shader.lighting,SIDE]]){
+   for(const [fragment,size,slot] of [[shader.shape,lattice,1],[shader.lighting,SIDE,2]]){
     gl.viewport(0,0,size,size);
     const target=dataTarget(gl,size);
-    this.textures.push(target);
+    this.textures[slot]=target;
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,target,0);
     if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Terrain framebuffer incomplete');
     const p=program(gl,shader.screen,fragment);
     gl.useProgram(p.handle);
-    // Each pass has one active input, on unit zero.
-    bind(gl,0,this.textures.at(-2));
+    bind(gl,0,this.textures[slot-1]);
+    if(fragment===shader.shape){gl.uniform1i(p.offsets,1);bind(gl,1,detailsMap);}
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.deleteProgram(p.handle);
    }
-   this.textures.push(dataTarget(gl,FIELD_SIDE,terrainField()));
   }finally{
    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pre);
    if(dither)gl.enable(gl.DITHER);
@@ -94,24 +96,31 @@ export class CountryScene{
   gl.uniform4f(this.ground.patchGrid,left*span,top*span,span,right-left);
   gl.uniform1f(this.ground.morph,zoom>4.5?Math.max(0,Math.min(1,5.5-zoom)):0);
   if(count)this.grid.repeat(count);
-  use(this.water);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  use(this.water);gl.uniform1i(this.water.offsets,3);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.enable(gl.BLEND);gl.depthMask(false);
   use(this.trail);gl.uniform1f(this.trail.strength,roads);this.roads.render();
   let trees=0,treeTriangles=0;
   if(this.foliage){
    use(this.foliage);
-   for(const {instances:all,visible,models} of this.woods){
+   for(const {kind,instances:all,visible,stream,models} of this.woods){
     // At regional scale whole crowns are only a few pixels wide.
     // Reserve the additional branches for a street or a close hillside.
     const mesh=models[zoom<7.8?0:zoom<19?1:2];
+    // Small crowns merge into the continuous wash. Fade their
+    // projected size before culling so that panning never reseeds a stand.
+    const minimum=kind==='crag'?0:Math.min(.058,.088/zoom);
     let k=0;
     for(let i=0;i<all.length;i+=4){
      const x=all[i],y=all[i+1];
      if(x<view.x-5||x>view.x+view.width+5||y<view.y-4||y>view.y+view.height+46)continue;
-     visible[k++]=x;visible[k++]=y;visible[k++]=all[i+2];visible[k++]=all[i+3];
+     const height=all[i+2];
+     if(height<=minimum)continue;
+     visible[k++]=x;visible[k++]=y;
+     visible[k++]=height*Math.min(1,(height-minimum)/.012);
+     visible[k++]=all[i+3];
     }
     if(!k)continue;
-    mesh.update(visible,k/4);
+    stream.update(visible,k);
     gl.uniform1i(this.foliage.casting,1);gl.depthMask(false);mesh.shadow(k/4);
     gl.uniform1i(this.foliage.casting,0);gl.depthMask(true);mesh.repeat(k/4);
     trees+=k/4;treeTriangles+=mesh.triangles*k/4;
@@ -124,7 +133,7 @@ export class CountryScene{
  destroy(){
   const gl=this.gl;
   for(const p of this.programs)gl.deleteProgram(p.handle);
-  for(const mesh of this.buffers)mesh.destroy();
-  for(const t of this.textures)gl.deleteTexture(t);
+  for(let i=this.buffers.length-1;i>=0;i--)this.buffers[i].destroy();
+  for(const t of this.textures)if(t)gl.deleteTexture(t);
  }
 }

@@ -8079,7 +8079,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "5343c7599ec03072490d3d68a54ea697919a879d6068135ed9c0e17e3d1c2cb8": {
+    "d834f2bf0ceef1eb27e6748b59cb6194413dd7000b51c85da71c1e91e278701d": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -8427,13 +8427,13 @@
       "list-sort.mjs": "e4089e32ff5032417983df3c370aeeb308fa91744b936a166009ac55d0b33cee",
       "management-ui.css": "742d390218734941baaaa1b03a441a0bdabdb7b156dba2769f9e19dc4e8b11f0",
       "manifest.webmanifest": "318f8231f776eeb3e1ddb8e153ed91c87374bca81f4a00fa802db43869c7c41a",
-      "map-3d-country-renderer.mjs": "0cc0baf0c1d8025a530ecb66e41ec51cb551e6d4b14832db13bfae30d31c9192",
-      "map-3d-country-shaders.mjs": "13814899f02410b256870d1b045dc224d457eb3f388b54d81839edf90b887804",
-      "map-3d-country.mjs": "6058de240c4dc503f08cd7e0d7f36c90a25a2fce6c1fcd1b7e50b64e8c9028ff",
-      "map-3d-geometry.mjs": "83485801461f413aa3112922ca8bedce32aab55ce3ddc4e0bf8b307f734511dd",
-      "map-3d-gl.mjs": "6840642b18963730056954ef26bc827e8b22d7cffdb1eb166c37c5d59e4349a3",
-      "map-3d-renderer.mjs": "7643e1062e1e10522dd89f2351e447c833ee3622b0e5752c4af22b2980d85c73",
-      "map-3d-shaders.mjs": "a43c525652c12a5506a77b2e346a7a3630448f05e7f95d029e62ec8f5b5c6a07",
+      "map-3d-country-renderer.mjs": "14c4d2da28d079a3e91c5ab78c47ff1523ee14b90ce90d3334b36b5754cf9d20",
+      "map-3d-country-shaders.mjs": "309530e50cbce9f7e48d90f1f588d597283a166b7566db2af13d368602e896b8",
+      "map-3d-country.mjs": "99cd64d456967608aef11d7845b4ce8451b70a8f322003bc2884f5f4202ad1dd",
+      "map-3d-geometry.mjs": "2429f7bea5be634c401d7f33dda87e28ac802e927e18d0686fe95c380fca4320",
+      "map-3d-gl.mjs": "75a9774f1e23ba94b70dd1090c6b9b5362734b116d6fe1fb3744248798c61758",
+      "map-3d-renderer.mjs": "626cf8ffd10d0e5f523bdd6b8087bf7a6f6d88be24541abdc0908b62ed1f7e76",
+      "map-3d-shaders.mjs": "60c35974f397f0b903dd30bdad75abe8c980e5d7c8b09137b51e286f4a442a74",
       "map-3d-terrain.mjs": "185f5bb95b5cf95ec3850cad884596c350ef796705d475465bc61e97eda52afd",
       "map-art-delivery.mjs": "3ff9d52ddcd51df3d3a911a85c21a41b623d12311834f40f37415aea20dcb3d7",
       "map-camera-renderer.mjs": "171caa849148d97f8a6ba90db826888590c2f3bd546c98239a2191f5d81afcb0",
@@ -8757,11 +8757,11 @@
       "screenshots": "recaptured"
     },
     "action-1": {
-      "revision": "5343c7599ec03072490d3d68a54ea697919a879d6068135ed9c0e17e3d1c2cb8",
+      "revision": "d834f2bf0ceef1eb27e6748b59cb6194413dd7000b51c85da71c1e91e278701d",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "4ee55700fab03e1742fe6b7433a2ff8aacb6423806ec23fc49d4c53a4b64ffac",
-      "reviewedAt": "2026-12-25T11:05:51.533Z",
-      "note": "实机核对2.5D 山水全图、许昌点选与进城、市场详情、尉氏面板、柴桑停工进度、陈留出征选路和洛阳中转。城名、建筑、选路和工程数据可辨，点击与取消操作保持原样。",
+      "contentHash": "dcd5507354508cad31e90822d87c9e4ac08351c46454dfbfa2dcd0cc922ae683",
+      "reviewedAt": "2026-12-25T12:01:36.434Z",
+      "note": "实机核对 2.5D 山林、城市轮廓与过河路段、许昌点选与进城、市场详情、尉氏面板、柴桑停工进度、陈留出征选路和洛阳中转。城名、建筑、选路和工程数据可辨，点击与取消操作保持原样。",
       "screenshots": "recaptured"
     },
     "action-2": {
@@ -8797,19 +8797,19 @@
       "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "5343c7599ec03072490d3d68a54ea697919a879d6068135ed9c0e17e3d1c2cb8",
+      "revision": "d834f2bf0ceef1eb27e6748b59cb6194413dd7000b51c85da71c1e91e278701d",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "a0f9d0b6535daa032a49c8807f25ff02bb2cbf1a80af2d1bf5c3ecab3c4e5b9f",
-      "reviewedAt": "2026-12-25T11:05:51.533Z",
-      "note": "实机核对2.5D 山水全图、许昌点选与进城、市场详情、尉氏面板、柴桑停工进度、陈留出征选路和洛阳中转。城名、建筑、选路和工程数据可辨，点击与取消操作保持原样。",
+      "contentHash": "2752dc500c10c70e29af3cfed5767904b4fbdaff166b6972acfc7dade9a9432c",
+      "reviewedAt": "2026-12-25T12:01:36.434Z",
+      "note": "实机核对 2.5D 山林、城市轮廓与过河路段、许昌点选与进城、市场详情、尉氏面板、柴桑停工进度、陈留出征选路和洛阳中转。城名、建筑、选路和工程数据可辨，点击与取消操作保持原样。",
       "screenshots": "recaptured"
     },
     "action-7": {
-      "revision": "5343c7599ec03072490d3d68a54ea697919a879d6068135ed9c0e17e3d1c2cb8",
+      "revision": "d834f2bf0ceef1eb27e6748b59cb6194413dd7000b51c85da71c1e91e278701d",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "86353f92a62830e4ba2c087fdba6d16a3b319c60ec98051e4a0df0cb4077f899",
-      "reviewedAt": "2026-12-25T11:05:51.533Z",
-      "note": "实机核对2.5D 山水全图、许昌点选与进城、市场详情、尉氏面板、柴桑停工进度、陈留出征选路和洛阳中转。城名、建筑、选路和工程数据可辨，点击与取消操作保持原样。",
+      "contentHash": "c25bef5479a2213dcee25c2eceb1d179738cee361fdf4f230c6d936e7834e3a7",
+      "reviewedAt": "2026-12-25T12:01:36.434Z",
+      "note": "实机核对 2.5D 山林、城市轮廓与过河路段、许昌点选与进城、市场详情、尉氏面板、柴桑停工进度、陈留出征选路和洛阳中转。城名、建筑、选路和工程数据可辨，点击与取消操作保持原样。",
       "screenshots": "recaptured"
     },
     "action-8": {

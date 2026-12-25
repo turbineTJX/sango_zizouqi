@@ -50,6 +50,21 @@ function palette(library){
  return pigments.get(library);
 }
 
+// Dress only the permanent rear ward, gate and corner towers of the
+// large-city kit. Construction sites and their hit areas share the unmodified
+// town coordinates. These profiles follow the location, never its owner.
+const silhouettes=new Map([
+ ['luoyang', {hall:1.45,wings:1.27,gate:1.07,corners:.92,upper:'galleryHall',eaves:'gold'}],
+ ['town-18', {hall:1.12,wings:1.68,gate:1.19,corners:1.36,upper:'upper',eaves:'ridge'}],
+ ['xuchang', {hall:1.26,wings:1.05,gate:1.13,corners:1.17,upper:'upper',eaves:'trim'}],
+ ['ye',      {hall:1.55,wings:1.3, gate:.96,corners:1.28,eaves:'trim'}],
+ ['town-23', {hall:1.17,wings:1.32,gate:.91,corners:1.04,upper:'lofted',eaves:'ridge'}],
+ ['town-30', {hall:1.23,wings:1.21,gate:1.02,corners:1.45,eaves:'ridge'}],
+ ['town-31', {hall:1.09,wings:1.43,gate:1.05,corners:1.09,eaves:'trim'}],
+ ['town-40', {hall:1.22,wings:1.13,gate:.96,corners:1.11,upper:'storey',eaves:'trim'}]
+]);
+const roofline=(base,scale)=>(u,v,h)=>base(u,v,h*scale);
+
 // Flatten a bounded hierarchy once per LOD and saved appearance. Faces use
 // independent normals to retain cut stone edges and the folds of a tiled roof.
 export function settlementMesh(library,model,lod=2,season='summer'){
@@ -58,7 +73,8 @@ export function settlementMesh(library,model,lod=2,season='summer'){
  const root=(x,y,z)=>[a*x+c*y,b*x+d*y,z],foundation=(x,y,z)=>root(x*flip,y,z);
  const vertices=[],indices=[],ground=[],parts=library.parts;
  const kind=model.kind==='junction'?'prefecture':layout.kind;
- let weather=1,mirrored=flip,serial=0;
+ const style=kind==='large'?silhouettes.get(model.id):null;
+ let weather=1,mirrored=flip,serial=0,additionalRoof=false;
  function face(color,a,b,c,d){
   let x=b[0]-a[0],y=(b[1]-a[1])/aspect,z=b[2]-a[2];
   const u=c[0]-a[0],v=(c[1]-a[1])/aspect,w=c[2]-a[2];
@@ -99,7 +115,7 @@ export function settlementMesh(library,model,lod=2,season='summer'){
   const top=rect(t,w*ratio,d*ratio,h);
   skirt(color,rect(t,w,d,0),top);face(color,...top);
  }
- function roof(t,color,w,d,h,r=.52){
+ function roof(t,color,w,d,h,r=.52,ridge){
   const n=lod===2?6:lod?2:1,lip=h*.12;
   // Raised corners, concave pitch and a narrower, capped ridge.
   const outline=(f,z)=>{
@@ -116,8 +132,8 @@ export function settlementMesh(library,model,lod=2,season='summer'){
    const ring=outline(f,h*f*(.44+.56*f));
    skirt(color,prev,ring);prev=ring;
   }
+  if(lod||ridge)block(transform(t,0,0,h*.97),ridge||colors.cap,w*r+2,d*(ridge?.12:.084),h*.12);
   if(lod){
-   block(transform(t,0,0,h*.97),colors.cap,w*r+2,d*.084,h*.12);
    for(const dir of [-1,1])block(transform(t,dir*w*r/2,0,h),colors.trim,w*.046,d*.09,h*.23,.63);
   }
  }
@@ -166,6 +182,24 @@ export function settlementMesh(library,model,lod=2,season='summer'){
   for(const [op,name,x,y,z,w,d=0,h,a,b,step=0]of parts[key]){
    if(groups.has(op)){
     if((op==='+'&&!lod)||(op==='!'&&lod<2))continue;
+    if(style&&op==='@'&&key==='ridgeWard'){
+     const rear=transform(base,x,y,z,w,d);
+     if(name==='terrace'){
+      emit(name,roofline(rear,style.hall));
+      // Seat the additional eaves in the existing roof, well behind
+      // the service buildings. Smaller model libraries may omit them.
+      if(!additionalRoof&&style.upper&&parts[style.upper]){
+       additionalRoof=true;
+       emit(style.upper,transform(rear,0,-2,31*style.hall,.9));
+      }
+      continue;
+     }
+     if(name==='storey'||name==='long'){emit(name,roofline(rear,style.wings));continue;}
+    }
+    if(style&&op==='@'&&key==='large'&&['grandGate','bastion','spire'].includes(name)){
+     emit(name,roofline(transform(base,x,y,z,w,d),name==='grandGate'?style.gate:style.corners));
+     continue;
+    }
     for(let i=0;i<(op==='*'?h:1);i++)emit(name,transform(base,x+(a||0)*i,y+(b||0)*i,z+step*i,w,d));
     continue;
    }
@@ -183,7 +217,11 @@ export function settlementMesh(library,model,lod=2,season='summer'){
      for(const [u,v] of [[-.34,-.5],[.34,-.5],[.5,-.3],[.5,.3],[.34,.5],[-.34,.5],[-.5,.3],[-.5,-.3]])ring.push(t(w*u,d*v,h));
      wash(c,11,t(0,0,h),ring);break;
     }
-    case 'roof':roof(t,c,w,d,h,a);break;
+    case 'roof':{
+     const accent=style&&(key==='upper'||key==='galleryHall'||key==='belvedere');
+     roof(t,c,w,d,h,a,accent&&colors[style.eaves]);
+     break;
+    }
     case 'pin':case 'rock':case 'tree':{
      // 10 is an internal surface code, outside the kit's 0..9 range.
      const col=op==='tree'?[...(season==='autumn'?[.63,.39,.14]:season==='winter'?[.37,.42,.34]:c.slice(0,3)),10]:c;

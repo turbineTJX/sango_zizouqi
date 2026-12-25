@@ -222,6 +222,7 @@ precision highp sampler2DShadow;
 uniform sampler2DShadow sunDepth;
 uniform sampler2DShadow viewDepth;
 uniform float lineWidth;
+uniform float harbour;
 uniform bool floorOnly;
 uniform bool detailed;
 uniform bool shadows;
@@ -258,6 +259,19 @@ void main(){
  float light=sunLight();
  if(floorOnly){
   if(!shadows){
+   if(harbour!=0.){
+    // The two hulls and their landing stages follow the mirrored quay.
+    // Pin the keel to the water even outside the focus shadow map.
+    vec2 p=point.xy*vec2(harbour,1.);
+    vec2 a=p-vec2(-218.,-38.),b=p-vec2(-159.,79.);
+    mat2 along=mat2(.82,-.57,.57,.82);
+    vec2 u=(along*a)/vec2(86.,29.),v=(along*b)/vec2(83.,29.);
+    float keel=1.-smoothstep(.11,1.,min(dot(u,u),dot(v,v)));
+    vec2 dock=(p-vec2(-48.,2.))/vec2(224.,172.);
+    float pier=1.-smoothstep(.04,1.,dot(dock,dock));
+    float alpha=opacity*(.47*keel+.38*pier);
+    pixel=vec4(vec3(.049,.156,.152)*alpha,alpha);return;
+   }
    vec2 offset=(point.xy-vec2(14.,-9.))/vec2(279.,199.);
    float a=opacity*.48*(1.-smoothstep(.27,1.,dot(offset,offset)));
    pixel=vec4(vec3(.072,.103,.081)*a,a);return;
@@ -293,6 +307,15 @@ void main(){
   float k=.835+tex*.09+grain*.07+pool*.16;
   if(soil){
    k+=.16*(bleed(uv*vec2(.17,.42))-.5);
+   // The compacted lane and the broad earth yard share an apron.
+   // Resolve just the fine, staggered paving at the closest zoom.
+   vec2 course=uv/vec2(8.,4.);
+   course.x+=mod(floor(course.y),2.)*.5;
+   vec2 seam=abs(fract(course)-.5);
+   float joint=smoothstep(.36,.5,max(seam.x,seam.y));
+   float stones=.18*(noise2(floor(course))-.5)-.135*joint;
+   k+=stones*(material==12?1.:.61)*(1.-smoothstep(.65,2.45,footprint));
+   if(material==12)coverage=min(1.,coverage*1.43);
   }else if(material==1||material==5){
    vec2 brick=uv/(material==1?vec2(5.6,2.7):vec2(6.,4.));
    brick.x+=mod(floor(brick.y),2.)*.5;
@@ -344,7 +367,17 @@ void main(){
   if(material==1)rgb+=vec3(.187,.152,.083)*height;
   if(winter&&material==2)rgb=mix(rgb,vec3(.87,.86,.79),height*pooled*.68);
  }
- rgb=inkWash(rgb,.77);
+ rgb=inkWash(rgb,.84);
+ // Keep tiles and limewashed faces distinct at map scale. Interior
+ // thresholds and timber recede into cooler shadow below the eaves.
+ if(material==2){
+  float lip=smoothstep(.1,.86,bleed(point.xy*vec2(.028,.074)+.07*point.z));
+  rgb=rgb*vec3(.755,.893,.916)+vec3(.061,.096,.091)*lip;
+  rgb+=vec3(.074,.063,.039)*smoothstep(48.,81.,point.z);
+ }
+ if(material==3||material==6)rgb=rgb*vec3(1.16,.916,.862)+vec3(.02,.009,.003);
+ if(material==1)rgb=mix(rgb*vec3(.68,.767,.81),rgb*1.092+vec3(.037,.025,.012),smoothstep(0.,26.,point.z));
+
  if(material==1)rgb+=vec3(.055,.033,.008)*smoothstep(4.,24.,point.z);
  rgb=mix(rgb*vec3(.59,.69,.74)+vec3(.03,.043,.048),rgb,light);
  if(shadows&&!soil){

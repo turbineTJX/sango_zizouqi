@@ -9,6 +9,52 @@ import {ASSET_ROOT,PROJECT_ROOT} from '../asset-workspace.mjs';
 import {ATLAS_SEASONS} from '../asset-catalog.mjs';
 import {MAP_GPU_PROFILE} from '../map-gpu-assets.mjs';
 
+// Read back the production height pass in an isolated WebGL context. CPU
+// distances alone cannot catch erosion closing a tributary or a ridge
+// projecting over a mooring. Nothing is read back in the shipped renderer.
+async function verifyChannels(page){
+ const result=await page.evaluate(async()=>{
+  const {CountryScene}=await import('/map-3d-country-renderer.mjs');
+  const {RIVERS}=await import('/national-geography.mjs');
+  const {CITY_DESIGNS}=await import('/data/design/cities.mjs');
+  const {townLayout}=await import('/town-layout.mjs');
+  const gl=document.createElement('canvas').getContext('webgl2');
+  const paths=Array.from(document.querySelectorAll('[data-road-from]:not(.road-water)'),e=>e.getAttribute('d'));
+  const scene=new CountryScene(gl,null,{places:CITY_DESIGNS,paths});
+  const frame=gl.createFramebuffer(),side=2049,data=new Uint8Array(side*side*4);
+  try{
+   gl.bindFramebuffer(gl.FRAMEBUFFER,frame);
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,scene.textures[1],0);
+   gl.readPixels(0,0,side,side,gl.RGBA,gl.UNSIGNED_BYTE,data);
+   if(gl.getError()!==gl.NO_ERROR)throw Error('Cannot sample strategic elevations');
+  }finally{gl.deleteFramebuffer(frame);scene.destroy();}
+  const height=(x,y)=>{
+   const i=4*(Math.round(y*2)*side+Math.round(x*2));
+   return ((data[i]+data[i+1]/255)*64/255)-8;
+  };
+  let samples=0,moorings=0;
+  const check=(x,y,name)=>{
+   if(height(x,y)>=0)throw Error('Dry channel at '+[name,x,y]);
+   for(let dy=.5;dy<=37&&y+dy<=1024;dy+=.5){
+    if(height(x,y+dy)*.76>dy)throw Error('Hidden channel at '+[name,x,y]);
+   }
+  };
+  for(const {name,points} of RIVERS)for(let i=1;i<points.length;i++){
+   const [x,y]=points[i-1],[a,b]=points[i],n=Math.ceil(Math.hypot(a-x,b-y)*2);
+   for(let j=0;j<=n;j++){check(x+(a-x)*j/n,y+(b-y)*j/n,name);samples++;}
+  }
+  for(const p of CITY_DESIGNS.filter(p=>p.kind==='port')){
+   const {mapScale:t,flip}=townLayout(p);
+   for(const [u,v] of [[-218,-38],[-159,79]]){
+    check(p.x+t*(flip?-1:1)*u,p.y+t*v,p.name);moorings++;
+   }
+  }
+  return {samples,moorings};
+ });
+ assert.ok(result.samples>0&&result.moorings>0);
+ console.log('Visible river samples and moorings',result.samples,result.moorings);
+}
+
 // A private browser context sees the proposed catalog before publication.
 // A test run without an installed kit substitutes tiny synthetic primitives.
 export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
@@ -78,6 +124,7 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
    assert.deepEqual(loaded,faces.files.map(e=>e.url));
    assert.deepEqual(errors,[]);console.log('Portrait UI checks passed');return;
   }
+  await verifyChannels(page);
   for(const id of ['town-44','town-49','baima','town-8','junction:chenliu:xuchang','xuchang','luoyang']){
    if(id==='luoyang')await page.setViewportSize({width:966,height:388});
    await svg.evaluate((s,id)=>s.dispatchEvent(new CustomEvent('map-inspect-city',{detail:{id}})),id);

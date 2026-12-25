@@ -1,6 +1,7 @@
 import {LAND_POLYGON,LAKES,MOUNTAINS,RIVERS,nearestWaterPoint} from './national-geography.mjs';
 import {ATLAS_PORT_WATERS} from './data/design/atlas-cities.mjs';
 import {townLayout} from './town-layout.mjs';
+import {FIELD_SIDE,terrainField} from './map-3d-terrain.mjs';
 
 // The four scalar channels describe the *constraints* on the mesh. No colour
 // or elevation is read from the painted atlas. All distances are world units.
@@ -122,7 +123,7 @@ export function landscapeLayout(places,paths){
   for(let y=Math.max(0,Math.floor(p.y-reach));y<Math.min(n,p.y+reach);y++){
    for(let x=Math.max(0,Math.floor(p.x-reach));x<Math.min(n,p.x+reach);x++){
     const i=y*n+x,d=Math.sqrt(((x-p.x)/w)**2+((y-p.y)/h)**2);
-    pad[i]=Math.max(pad[i],sat(1-(d-.88)*w/8));
+    pad[i]=Math.max(pad[i],sat(1-(d-.88)*w/(p.kind==='city'?5:8)));
     if(gate)rise[i]=Math.max(rise[i],.69*sat(1-Math.abs(Math.hypot(x-p.x,y-p.y)-9)/14));
     if(p.kind==='city'&&d<1.12)bank[i]=Math.max(bank[i],Math.min(2,(1.12-d)*w));
    }
@@ -135,7 +136,51 @@ export function landscapeLayout(places,paths){
   field[4*i+2]=Math.round(route[i]*31.875);
   field[4*i+3]=Math.round(255*pad[i]);
  }
- return {field,roads,woods:groves(field)};
+ const woods=groves(field);
+ return {field,roads,woods,details:landscapeDetails(woods)};
+}
+
+// Positions along the public ridge lines, radius in world units and prominence.
+// The Qin range has successive high and low saddles, the Taihang a long scarp,
+// and the Three Gorges a tight group of narrower spurs.
+const summits={
+ '秦岭':[[.45,18,.37],[1.23,19,.7],[1.55,12,.55],[2.47,23,1],[2.83,14,.75],[3.29,18,.66],[4.12,13,.46]],
+ '太行山':[[.17,11,.44],[.61,19,.7],[1.03,13,.58],[1.94,21,.96],[2.4,18,.64],[2.97,14,.73],[3.29,12,.5]],
+ '泰山':[[.22,13,.38],[.85,18,.87],[1.29,11,.41]],
+ '大巴山':[[.25,22,.57],[1.37,15,.55],[2.06,16,.7],[2.61,12,.46]],
+ '巫山':[[.19,12,.79],[.6,9,.61],[1.22,10,.96],[1.67,8,.58]],
+ '武陵山':[[.43,22,.83],[1.49,14,.48],[2.73,15,.52]],
+ '雪山':[[.4,23,.88],[1.33,21,.67],[2.22,22,1],[3.35,19,.68],[4.4,24,.75]],
+ '祁连山':[[.63,20,.75],[1.5,21,.94],[2.32,20,.72]],
+ '武夷山':[[.67,16,.61],[1.75,18,.72],[2.32,12,.55]]
+};
+// Reuse the two channels that the picture registration does not sample.
+// Never modify the shared fallback field, even when several maps coexist.
+function landscapeDetails(woods){
+ const data=terrainField().slice(),w=FIELD_SIDE;
+ for(let i=0;i<data.length;i+=4)data[i]=data[i+3]=0;
+ for(const {name,points} of MOUNTAINS)for(const [along,r,height] of summits[name]||[]){
+  const k=Math.floor(along),t=along-k,[ax,ay]=points[k],[bx,by]=points[k+1];
+  const x=ax+(bx-ax)*t,y=ay+(by-ay)*t;
+  for(let v=Math.max(0,Math.floor((y-r)/2));v<w&&v*2<y+r;v++){
+   for(let u=Math.max(0,Math.floor((x-r)/2));u<w&&u*2<x+r;u++){
+    const i=(v*w+u)*4+3,d=Math.hypot(u*2-x,v*2-y)/r;
+    data[i]=Math.max(data[i],255*height*Math.max(0,1-d**1.25));
+   }
+  }
+ }
+ // Bleed the shade of adjacent crowns into one wash. Actual trunks,
+ // clearings and paths are retained at street scale.
+ for(const trees of [woods.cedar,woods.elm])for(let i=0;i<trees.length;i+=4){
+  const x=trees[i]*.5,y=trees[i+1]*.5,r=.95+trees[i+2]*18;
+  for(let v=Math.max(0,Math.ceil(y-r));v<w&&v<=y+r;v++){
+   for(let u=Math.max(0,Math.ceil(x-r));u<w&&u<=x+r;u++){
+    const j=4*(v*w+u),f=Math.max(0,1-((u-x)**2+(v-y)**2)/(r*r));
+    data[j]+=(255-data[j])*.63*f*f;
+   }
+  }
+ }
+ return data;
 }
 
 // Cluster the existing model library's cedars and elms. Jitter is a private
@@ -145,21 +190,31 @@ function groves(field){
  let state=152701;
  const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
  const trees={elm:[],cedar:[],crag:[]};
- for(let k=0;k<9400;k++){
-  const x=random()*1024,y=random()*1024,i=(Math.round(y)*n+Math.round(x))*4;
-  const hills=field[i]/255,coast=Math.abs(field[i+1]-128);
-  if(field[i+1]<110||random()>.22+.67*hills+(coast<47?.26:0))continue;
-  const count=4+Math.floor(random()*13),span=3+random()*5;
+ for(let k=0;k<9300;k++){
+  const x=1+random()*1022,y=1+random()*1022,i=(Math.round(y)*n+Math.round(x))*4;
+  const hills=field[i]/255,coast=field[i+1]-128;
+  const bank=coast<56&&coast>0,foothill=sat(1-Math.abs(hills-.47)*2);
+  if(coast<-15||random()>.135+.66*foothill+(bank?.42:0))continue;
+  // A stand follows the tangent of its valley or shoreline. Vary the
+  // undergrowth, height and foliage together, with gaps on the outer edge.
+  const channel=bank?1:0;
+  const dx=field[i+4+channel]-field[i-4+channel],dy=field[i+4*n+channel]-field[i-4*n+channel];
+  const angle=(dx||dy?Math.atan2(dx,-dy):random()*Math.PI)+.55*(random()-.5);
+  const a=Math.cos(angle),b=Math.sin(angle),size=random();
+  const count=4+Math.floor(size*size*31+9*foothill),span=3+size*8,colour=random();
   for(let j=0;j<count;j++){
-   const u=x+span*(random()+random()-1),v=y+span*.71*(random()+random()-1);
+   const along=span*(random()+random()-1),cross=(1.8+span*.38)*(random()+random()-1);
+   const u=x+along*a-cross*b,v=y+along*b+cross*a;
    if(u<1||v<1||u>1023||v>1023)continue;
    const q=(Math.round(v)*n+Math.round(u))*4;
    if(field[q+1]<143||field[q+2]<59||field[q+3]>90||field[q]>218)continue;
-   if(field[q]>67&&random()<.12){
-    trees.crag.push(u,v,.027+random()*.048,random());continue;
+   if(field[q]>97&&random()<.062){
+    trees.crag.push(u,v,.021+random()*.03,random());continue;
    }
-   const cedar=random()<.22+field[q]/245;
-   trees[cedar?'cedar':'elm'].push(u,v,.032+random()*.052,random());
+   const cedar=random()<.16+field[q]/233;
+   const height=.03+random()*.029+.022*(1-Math.abs(along)/span)*size;
+   const tone=.68*colour+.32*random();
+   trees[cedar?'cedar':'elm'].push(u,v,height,tone);
   }
  }
  return Object.fromEntries(Object.entries(trees).map(([id,t])=>[id,new Float32Array(t)]));

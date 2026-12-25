@@ -137,7 +137,7 @@ export class Strategic3D {
   let item=this.cache.get(key);
   if(item)this.cache.delete(key);
   else{
-   const visible=silhouette?{...model,layout:{...model.layout,angle:0},districts:[]}:model;
+   const visible=silhouette?{...model,id:null,layout:{...model.layout,angle:0},districts:[]}:model;
    const geometry=settlementMesh(this.library,visible,lod,season);
    item=upload(this.gl,lod===0?townBuffer(geometry):geometry,7);this.bytes+=item.bytes;
    while(this.bytes>24*1024*1024&&this.cache.size){
@@ -192,7 +192,8 @@ export class Strategic3D {
    gl.uniform1f(p.opacity,state.meshOpacity);
    gl.uniform1f(p.rise,this.country?1+.54*Math.min(1,Math.max(0,(158-state.pixels)/99)):1);
    gl.uniform1i(p.detailed,state.lod>=1?1:0);gl.uniform1i(p.shadows,focus===state?1:0);
-   if(focus===state||(this.country&&state.model.layout.kind!=='port')){
+   if(focus===state||this.country){
+    gl.uniform1f(p.harbour,state.model.layout.kind==='port'?(state.model.layout.flip?-1:1):0);
     gl.uniform1i(p.floorOnly,1);gl.bindVertexArray(null);gl.depthMask(false);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);
    }

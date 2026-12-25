@@ -175,6 +175,43 @@ test('Mesh constraints reserve real harbour basins, dry city sites, and clear th
   }
  }
 });
+test('Vegetation and crest masks reuse registration without altering the painted fallback',()=>{
+ const before=terrainField().slice(),layout=landscapeLayout(CITY_DESIGNS,[]);
+ const {details,woods}=layout;
+ assert.notEqual(details,terrainField());
+ assert.deepEqual(terrainField(),before);
+ assert.equal(details.length,before.length);
+ let registrationChanges=0;
+ for(let j=0;j<details.length;j+=4)if(details[j+1]!==before[j+1]||details[j+2]!==before[j+2])registrationChanges++;
+ assert.equal(registrationChanges,0);
+ const at=(x,y)=>(Math.round(y*.5)*FIELD_SIDE+Math.round(x*.5))*4;
+ for(const k of ['elm','cedar']){
+  const trees=woods[k];
+  for(let i=0;i<trees.length;i+=4)assert.ok(details[at(trees[i],trees[i+1])]>0);
+ }
+ assert.ok(details[at(678,290)+3]>170,'Taihang crest');
+ assert.equal(details[at(704,442)+3],0,'Xuchang plain');
+});
+test('Distinct rear wards keep the same district anchors and work on a reduced kit',()=>{
+ const kit=mockMapModels();
+ // Reuse the fixture components so this also runs before an art delivery.
+ kit.parts.large=[['@','ridgeWard',0,0,0,1]];
+ kit.parts.ridgeWard=[['@','terrace',0,-110,0,1]];
+ kit.parts.terrace=kit.parts.small;
+ kit.parts.galleryHall=kit.parts.gate;
+ validateMapModels(kit);
+ const layout=townLayout(CITY_DESIGNS.find(c=>c.id==='luoyang'));
+ const model=(id,districts=[])=>({layout,id,districts,gateCondition:1});
+ const hall=[{key:'hall',level:1,condition:1}];
+ for(const lod of [0,1,2]){
+  const mesh=(id,ds)=>settlementMesh(kit,model(id,ds),lod).vertices;
+  const a=mesh('luoyang'),b=mesh('town-18');
+  assert.ok(a.length>b.length);
+  assert.ok(b.every(Number.isFinite));
+  assert.deepEqual(mesh('luoyang',hall).slice(a.length),mesh('town-18',hall).slice(b.length));
+  assert.deepEqual(mesh('luoyang',[{key:'hall',level:0}]),a);
+ }
+});
 test('Road ribbon keeps the centreline used for map hits and never connects separate paths',()=>{
  const distances=new Float32Array(SIDE*SIDE).fill(8);
  const {vertices,indices}=roadStrips(['M1 1L4 5','M9 10L10 11','M2 3Lbad'],distances);

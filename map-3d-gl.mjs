@@ -29,6 +29,18 @@ export function townBuffer(geometry){
  }
  return {...geometry,vertices:packed};
 }
+// All detail levels of a tree species draw the same visible positions.
+// A single stream owns the storage and outlives its vertex arrays.
+export function instanceStream(gl,bytes){
+ const handle=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,handle);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.DYNAMIC_DRAW);
+ return {handle,bytes,
+  update(data,length){
+   gl.bindBuffer(gl.ARRAY_BUFFER,handle);gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,length);
+  },
+  destroy(){gl.deleteBuffer(handle);}
+ };
+}
 export function upload(gl,{vertices,indices,solidCount=indices.length},stride,instances=null){
  const half=vertices.BYTES_PER_ELEMENT===2;
  const bytes=half?16:stride*4,type=half?gl.HALF_FLOAT:gl.FLOAT;
@@ -41,17 +53,12 @@ export function upload(gl,{vertices,indices,solidCount=indices.length},stride,in
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,stride===7?3:stride,type,false,bytes,0);
  if(stride===7){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,type,false,bytes,half?8:12);}
  const total=indices.length;
- let offsets;
  if(instances){
-  offsets=gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER,offsets);gl.bufferData(gl.ARRAY_BUFFER,instances.byteLength,gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,instances.handle);
   gl.vertexAttribPointer(2,4,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(2);gl.vertexAttribDivisor(2,1);
  }
  gl.bindVertexArray(null);
- return {bytes:vertices.byteLength+indices.byteLength+(instances?.byteLength||0),triangles:indices.length/3,
-  update(data,count){
-   gl.bindBuffer(gl.ARRAY_BUFFER,offsets);gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,count*4);
-  },
+ return {bytes:vertices.byteLength+indices.byteLength,triangles:indices.length/3,
   shadow(count){gl.bindVertexArray(vao);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count);},
   repeat(count){gl.bindVertexArray(vao);gl.drawElementsInstanced(gl.TRIANGLES,solidCount,indexType,0,count);},
   render(){gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,solidCount,indexType,0);},
@@ -63,7 +70,7 @@ export function upload(gl,{vertices,indices,solidCount=indices.length},stride,in
    gl.drawElements(gl.TRIANGLES,total-solidCount,indexType,solidCount*elementBytes);
    gl.depthMask(true);
   },
-  destroy(){if(offsets)gl.deleteBuffer(offsets);gl.deleteVertexArray(vao);gl.deleteBuffer(v);gl.deleteBuffer(i);}
+  destroy(){gl.deleteVertexArray(vao);gl.deleteBuffer(v);gl.deleteBuffer(i);}
  };
 }
 export function bind(gl,unit,texture){
