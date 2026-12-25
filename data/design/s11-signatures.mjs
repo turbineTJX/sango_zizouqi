@@ -27,12 +27,12 @@ function explain(s){
  const shape=g?({burst:'目标周围1格',fan:'前方扇面',line:'沿直线'})[g.kind]:'';
  const ally=s.excludeSelf?'其他友军':'友军';
  list.push(s.range+'格内'+shape+'最多'+s.targets+'队'+(atk?'敌军':ally));
- if(s.scale)list.push((s.hits?s.hits+'次各':'')+s.scale+'倍'+(s.powerSource==='combined'?'合成':s.category==='force'?'武技':'谋略')+'伤害');
+ if(s.scale)list.push((s.hits?s.hits+'次各':'')+percent(s.scale)+(s.powerSource==='combined'?'合成':s.category==='force'?'武技':'谋略')+'伤害');
  if(s.targetRear)list.push('优先后排');
- if(s.moment)list.push(conditions[s.moment.when]+'时倍率加'+s.moment.scale);
- if(s.exploit)list.push('目标已有'+(s.exploit.anyNegative?'负面状态':s.exploit.statuses.map(label).join('或'))+'时倍率加'+s.exploit.scale);
- if(s.execute)list.push('目标兵力低于四成时倍率加'+s.execute);
- if(s.highIntent)list.push('目标战意达到'+s.highIntent.threshold+'时倍率加'+s.highIntent.scale+'，额外削减'+s.highIntent.drain+'战意');
+ if(s.moment)list.push(conditions[s.moment.when]+'时倍率增加'+Math.round(s.moment.scale*100)+'个百分点');
+ if(s.exploit)list.push('目标已有'+(s.exploit.anyNegative?'负面状态':s.exploit.statuses.map(label).join('或'))+'时倍率增加'+Math.round(s.exploit.scale*100)+'个百分点');
+ if(s.execute)list.push('目标兵力低于四成时倍率增加'+Math.round(s.execute*100)+'个百分点');
+ if(s.highIntent)list.push('目标战意达到'+s.highIntent.threshold+'时倍率增加'+Math.round(s.highIntent.scale*100)+'个百分点'+'，额外削减'+s.highIntent.drain+'战意');
  if(s.debuff)list.push((s.debuff==='seal'?'尝试':'施加')+label(s.debuff)+s.steps+'回合');
  if(s.control)list.push('尝试'+label(s.control)+s.steps+'回合');
  if(s.drain)list.push('削减'+s.drain+'战意');
@@ -40,7 +40,7 @@ function explain(s){
  if(s.link)list.push('至少两队命中后连环'+s.link.steps+'回合，传导后续伤害的'+percent(s.link.fraction));
  if(s.selfCleanse)list.push('自身镇静并坚定3回合');
  if(s.selfWard)list.push('自身减伤'+s.selfWard+'%，持续'+s.selfWardSteps+'回合');
- if(s.holdLine)list.push('命中时扇面内仍有至少'+s.holdLine.targets+'队敌军，基础倍率升为'+s.holdLine.scale+'，自身减伤升为'+s.holdLine.ward+'%，持续'+s.holdLine.steps+'回合');
+ if(s.holdLine)list.push('命中时扇面内仍有至少'+s.holdLine.targets+'队敌军，基础倍率升为'+percent(s.holdLine.scale)+'，自身减伤升为'+s.holdLine.ward+'%，持续'+s.holdLine.steps+'回合');
  if(s.selfRiposte)list.push('自身反击'+s.selfRiposte+'回合');
  if(s.allyIntent)list.push('鼓舞3格内最多'+s.allyTargets+'队其他友军，增加'+s.allyIntent+'战意');
  if(s.cleanse)list.push('解除镇静类异常并坚定3回合');

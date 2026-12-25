@@ -2,6 +2,11 @@
 // Rates, probabilities, coordinates and carried progress retain their precision.
 export const roundResult=value=>{const result=Math.round(value);return result===0?0:result;};
 export const integerText=value=>Number.isFinite(value)?roundResult(value).toLocaleString('zh-CN'):'—';
+// Keep a real gain visible even when it would round to zero.
+const smallGain=value=>value>0&&value<.5;
+export const gainText=value=>smallGain(value)?'不足1':integerText(value);
+export const signedGainText=value=>smallGain(value)?'增加不足1':'+'+integerText(value);
+export const playbackSpeedText=speed=>speed===.5?'半速':speed+'×';
 export const percentText=fraction=>integerText(fraction*100)+'%';
 export const remainingDaysText=value=>integerText(Math.ceil(Math.max(0,value)));
 export const completeDaysText=value=>integerText(Math.floor(Math.max(0,value)));

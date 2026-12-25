@@ -139,7 +139,7 @@ const bundle=await build({entryPoints:[fileURLToPath(file('officer-motion-previe
 const html=read('officer-signatures.template.html').replace('/*CATALOG*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
   .replace('/*MOTION*/',()=>bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
   .replace('/*THREE_LICENSE*/',()=>read('../vendor/three/LICENSE.txt').trim())
-  .replace('/*SLOTS*/',()=>[activeSlots,slotNames].map(fn=>fn.toString()).join('\n'))
+  .replace('/*SLOTS*/',()=>[activeSlots,slotNames].map(fn=>fn.toString().replaceAll('\r','')).join('\n'))
   .replace(/[ \t]+$/gm,'');
 if(process.argv.includes('--check')) assert(read(output)===html,'请运行 node scripts/build-officer-signatures.mjs 同步查阅版');
 else writeFileSync(file(output),html,'utf8');

@@ -1,3 +1,5 @@
+import {gainText,signedGainText,integerText} from './number-rules.mjs';
+import {fractionalBenefit} from './domestic-cooperation.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -10,7 +12,6 @@ import {campaignDate} from './national-scenarios.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const name=id=>OFFICER_BY_ID[id]?.name;
-const round=n=>Number(n.toFixed(2)).toLocaleString('zh-CN');
 const positive=n=>Number.isFinite(n)&&n>=.005;
 const personList=ids=>ids.map(name).join('、');
 const assistedKey=o=>[o.cityId,o.kind,o.day,o.usedDay,o.people.at(-1)].join('/');
@@ -19,17 +20,17 @@ const compare=(a,b)=>b.weight-a.weight||b.day-a.day||b.sequence-a.sequence;
 function workGain(key,amount){
  const def=ACTIONS[key];
  if(!def||!Number.isFinite(amount)||amount<=0)return '';
- const value=round(amount);
- if(def.kind==='prepare'&&def.value==='intent')return positive(amount)?'战意 +'+value:'';
- if(['effect','discount','prepare'].includes(def.kind))return ({effect:'经营加成',discount:'建设优惠',prepare:'防护'})[def.kind]+' +'+round(amount*100)+'%';
+ const value=gainText(amount),gain=signedGainText(amount);
+ if(def.kind==='prepare'&&def.value==='intent')return positive(amount)?'战意 '+gain:'';
+ if(fractionalBenefit(def))return ({effect:'经营加成',discount:'建设优惠',prepare:'防护'})[def.kind]+' '+signedGainText(amount*100)+'%';
  if(!positive(amount))return '';
  return ({cash:'增收 '+value+' 金',grain:'多入仓 '+value+' 粮',heal:'多救治 '+value+' 人',recruit:'多补充 '+value+' 人',
-  repair:'耐久 +'+value,research:'研究 +'+value+' 点',build:'施工 +'+value+' 天'})[def.kind]||'';
+  repair:'耐久 '+gain,research:'研究 '+gain+' 点',build:'施工 '+gain+' 天'})[def.kind]||'';
 }
 function saved(o){
  if(!positive(o?.amountUsed))return '';
- const v=round(o.amountUsed);
- return ({days:'省 '+v+' 天',gold:'省 '+v+' 金',talk:'首轮省 '+v+' 天',work:'施工 +'+v+' 天',research:'研究 +'+v+' 点',durability:'耐久 +'+v})[o.unit];
+ const v=gainText(o.amountUsed),gain=signedGainText(o.amountUsed);
+ return ({days:'省 '+v+' 天',gold:'省 '+v+' 金',talk:'首轮省 '+v+' 天',work:'施工 '+gain+' 天',research:'研究 '+gain+' 点',durability:'耐久 '+gain})[o.unit];
 }
 
 // Describe only measured effects. Never infer the contributors from today's
@@ -60,9 +61,9 @@ export function teamworkFacts(s,nodes){
    },o);
   }
   if(domestic&&n.phase==='cooperation'&&r.success&&r.actual>0&&r.productive!==false){
-   const gain=r.mode==='chance'?(r.productive&&positive(r.actual)?'把握 +'+round(r.actual)+' 个百分点':''):workGain(r.actionKey,r.actual);
-   const def=ACTIONS[r.actionKey],percent=def?.kind==='effect'||def?.kind==='discount'||def?.kind==='prepare'&&def.value==='shield';
-   const amount=v=>round(v*(percent?100:1))+(percent||r.mode==='chance'?'%':'');
+   const gain=r.mode==='chance'?(r.productive&&positive(r.actual)?'把握 '+signedGainText(r.actual)+' 个百分点':''):workGain(r.actionKey,r.actual);
+   const def=ACTIONS[r.actionKey],percent=fractionalBenefit(def);
+   const amount=v=>gainText(v*(percent?100:1))+(percent||r.mode==='chance'?'%':'');
    const changes=Number.isFinite(r.before)&&Number.isFinite(r.after)?{before:amount(r.before),after:amount(r.after)}:{};
    add(85,'合力',[r.helperId],actor,def?.name,gain,{job:def?.kind,...changes,rapport:r.relationGain>0?'+'+r.relationGain:undefined});
   }
@@ -79,12 +80,12 @@ export function teamworkFacts(s,nodes){
   if(domestic&&n.phase==='incident'&&r.incident){
    const i=r.incident,delta=i.resources?.delta;
    const good=Object.entries({gold:'金',grain:'粮',manpower:'预备兵'}).find(([k])=>positive(delta?.[k]));
-   const relation=positive(i.relationship?.delta)?'交情 +'+round(i.relationship.delta):'';
-   const gain=good?good[1]+' +'+round(delta[good[0]]):relation;
+   const relation=positive(i.relationship?.delta)?'交情 +'+integerText(i.relationship.delta):'';
+   const gain=good?good[1]+' +'+integerText(delta[good[0]]):relation;
    // For a colleague's ongoing project the reporter came to their aid.
    // Ordinary joint stories are filed under the reporter's own work.
    const owner=i.officerIds?.[0]||i.sourceOfficerId;
-   if(!Object.values(delta||{}).some(v=>v<0))add(95,'同心',[i.sourceOfficerId,i.otherOfficerId],owner,DOMESTIC_INCIDENTS[i.code]?.name,gain,{incident:i.code,rapport:good&&relation?'+'+round(i.relationship.delta):undefined});
+   if(!Object.values(delta||{}).some(v=>v<0))add(95,'同心',[i.sourceOfficerId,i.otherOfficerId],owner,DOMESTIC_INCIDENTS[i.code]?.name,gain,{incident:i.code,rapport:good&&relation?'+'+integerText(i.relationship.delta):undefined});
   }
  }
  return rows.sort(compare);

@@ -1,6 +1,6 @@
 import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {receiveResidentWounded,recoverCityWounded} from './city-wounded.mjs';
-import {integerText,progressText} from './number-rules.mjs';
+import {integerText,progressText,gainText} from './number-rules.mjs';
 import {campaignDate,FACTIONS} from './national-scenarios.mjs';
 import {ensureWatchtowerPosition,watchtowerPositionValid} from './regional-watchtower.mjs';
 import {recordTreasureWork} from './treasures.mjs';
@@ -45,7 +45,7 @@ import {expectedGrade,persuasionStep,knownTalentWorld,serviceProgress,introducti
 import {initializeTalent,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
 import {unknownTalent,discoverTalent,seekIntroductions} from './talent-search.mjs';
 import {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
-import {domesticAbility,cooperationProfile,growCooperationRelationship,cooperationFactor,constructionHelp,progressHelp,validCooperationRates} from './domestic-cooperation.mjs';
+import {domesticAbility,cooperationProfile,growCooperationRelationship,cooperationFactor,constructionHelp,progressHelp,validCooperationRates,fractionalBenefit} from './domestic-cooperation.mjs';
 import {DIRECTIONS,BUILDINGS,ACTIONS} from './domestic-designs.mjs';
 import {cityPriority,focusDirections,cityFocus,validCityFocus,manualDirection,domesticAssignmentError,expandDomesticStaffing,validDomesticStaffingExpansion,domesticStaffingLimit} from './domestic-staffing.mjs';
 import {prepareCityAppointments} from './faction-affairs.mjs';
@@ -407,7 +407,9 @@ function settleCooperation(s,a,c,r,before,after,metric,productive=after>before){
  const actor=domesticOfficer(s,r.officerId)?.unit,helper=domesticOfficer(s,r.helperId)?.unit;
  if(r.success&&r.actual>0&&productive&&actor&&helper)r.relationGain=growCooperationRelationship(s,actor,helper,turn(s));
  const names=`${actor?.name||OFFICER_BY_ID[r.officerId].name}与${helper?.name||OFFICER_BY_ID[r.helperId].name}`;
- const effect=!r.success?'本次未触发协作':r.actual>0?`${metric}额外提高${integerText(r.actual)}${r.mode==='chance'?'个百分点':''}${!productive?'，本次未增加实际成果':''}`:'本次协作未增加实际成果（行动结果或可用上限限制）';
+ const fraction=fractionalBenefit(ACTIONS[r.actionKey]);
+ const extra=gainText(fraction?r.actual*100:r.actual)+(fraction||r.mode==='chance'?'个百分点':'');
+ const effect=!r.success?'本次未触发协作':r.actual>0?`${metric}额外提高${extra}${!productive?'，本次未增加实际成果':''}`:'本次协作未增加实际成果（行动结果或可用上限限制）';
  emit(s,a,'cooperation',`${c.name}${DIRECTIONS[a.direction]}：${names}协作判定，${effect}${r.relationGain?'，双方关系+'+r.relationGain:''}。`,{...structuredClone(r),productive});
 }
 const outcome=(roll,chance)=>roll<chance*OUTCOMES.criticalShare?OUTCOMES.criticalFactor:roll<chance?1:roll<Math.min(OUTCOMES.partialCeiling,chance+OUTCOMES.partialChance)?OUTCOMES.partialFactor:0;
@@ -492,7 +494,7 @@ function complete(s,a,c){
    break;
   }
   case 'rescue':{const events=c.domestic.opportunities.filter(e=>rescueCovers(o.unit,def,e)&&e.expires>=day(s));if(events.length&&factor){const effects=[];for(const e of events){const before=Math.floor(e.amount*(1-(e.saved||0)));changed||=Math.min(1,factor)>(e.saved||0);e.saved=Math.max(e.saved||0,Math.min(1,factor));const after=Math.floor(e.amount*(1-e.saved));effects.push(`${e.kind==='mold'?'仓储霉变':'灾情'}预计损失上限${before}→${after}粮`);}details=effects.join('；')+'；结束时按实际库存结算';}else details='未挽回额外损失';break;}
-  case 'research':actual=x.researchActual;if(c.domestic.research?.type===x.targetId&&c.domestic.research.progress>=TECHS[x.targetId].requiredProgress){c.domestic.techs.push(x.targetId);expandDomesticStaffing(c);completeTechnologyBuilding(c,x.targetId,s);c.domestic.research=null;changed=true;reward={kind:'technology',technologyId:x.targetId};details=`掌握${TECHS[x.targetId].name}：${TECHS[x.targetId].description}${technologyUseText(x.targetId)}`.replace(/。$/,'');}else details=`${actual>0?'本轮研制有所进展，增加'+integerText(actual):'本轮研制未成，未有进展'}，已完成${progressText(c.domestic.research.progress)}%，下轮接续不重复收费`;break;
+  case 'research':actual=x.researchActual;if(c.domestic.research?.type===x.targetId&&c.domestic.research.progress>=TECHS[x.targetId].requiredProgress){c.domestic.techs.push(x.targetId);expandDomesticStaffing(c);completeTechnologyBuilding(c,x.targetId,s);c.domestic.research=null;changed=true;reward={kind:'technology',technologyId:x.targetId};details=`掌握${TECHS[x.targetId].name}：${TECHS[x.targetId].description}${technologyUseText(x.targetId)}`.replace(/。$/,'');}else details=`${actual>0?'本轮研制有所进展，增加'+gainText(actual):'本轮研制未成，未有进展'}，已完成${progressText(c.domestic.research.progress)}%，下轮接续不重复收费`;break;
     case 'recruit':{
    if(x.recruitMode==='reserve'){
     actual=creditCityWork(s,c,'manpower',boost(def.reserveValue*reserveWorkScale(domesticAbility(o.unit,def))*factor*(1+technologyIncomeBonus(c,'manpower')),ECONOMY_RULES.capacity.manpowerMax-c.manpower,Math.floor,'manpower'),productionCapacity);

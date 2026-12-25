@@ -11,7 +11,10 @@ import {PASSIVES} from '../passives.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {STATUS_DEFINITIONS} from '../data/design/battle-statuses.mjs';
 import {supplyDuration} from '../information-display.mjs';
-import {remainingDaysText,progressText,attributeText} from '../number-rules.mjs';
+import {MOVES} from '../data/design/battle-branches.mjs';
+import {BUILDING_DESIGNS} from '../data/design/buildings.mjs';
+import {detailTable,listDetailTable} from '../ui-detail-table.mjs';
+import {remainingDaysText,progressText,attributeText,playbackSpeedText} from '../number-rules.mjs';
 
 const visible=html=>html.replace(/<[^>]*>/g,' ');
 
@@ -55,8 +58,20 @@ test('integer rate displays preserve sub-unit speed and fractional calculations 
  assert.deepEqual(b,before,'viewing a rounded preview must not round the stored calculation');
 });
 
+test('面板只取整数值，保留名称、日期和输入精度，慢放以半速标示',()=>{
+ const rows=[['建安2.3',-0.2,12.5]];
+ assert.match(visible(listDetailTable({columns:[],rows})),/建安2\.3\s+0\s+13/);
+ assert.match(visible(detailTable({groups:[{rows}]})),/建安2\.3\s+13/);
+ assert.equal(rows[0][2],12.5);
+ assert.deepEqual([.5,1,2,4].map(playbackSpeedText),['半速','1×','2×','4×']);
+});
+
 test('stratagem and ability descriptions show whole settlement amounts and durations',()=>{
- const fractionalCount=/\d+\.\d+\s*(?:人|点|格|次|队|回合|天|金|粮)/;
+ const fractionalCount=/\d+\.\d+\s*(?:人|点|格|次|队|回合|天|金|粮|倍|%|万)/;
+ for(const item of [...Object.values(MOVES),...Object.values(BUILDING_DESIGNS)]){
+  for(const key of ['description','enhancement','bonus','projectDescription'])assert.doesNotMatch(item[key]||'',fractionalCount,item.name);
+ }
+ assert.match(MOVES.spearThrust.description,/145%/);
  for(const [id,keys] of Object.entries(OFFICER_STRATAGEMS))for(const key of keys){
   const profile=stratagemProfile(key,{...OFFICER_BY_ID[id],role:'leader'});
   assert.doesNotMatch(stratagemEffectText(profile),fractionalCount,id+' '+key);

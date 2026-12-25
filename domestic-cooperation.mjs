@@ -52,6 +52,8 @@ export function validCooperationRates(r){
  return Number.isFinite(r.gain)&&(ordinary||matched)&&Number.isFinite(r.chanceGain)&&
   r.chanceGain>=R.helpBase/100&&r.chanceGain<=(matched?R.helpMax:R.helpBase+100*R.helpAbility)/100;
 }
+// Production, discounts and shields are fractions. Chance records already use percentage points.
+export const fractionalBenefit=def=>def?.kind==='effect'||def?.kind==='discount'||def?.kind==='prepare'&&def.value==='shield';
 export const COOPERATION_MODES=Object.freeze({build:'progress',research:'quantity',cash:'quantity',grain:'quantity',effect:'quantity',discount:'quantity',recruit:'quantity',heal:'quantity',repair:'quantity',prepare:'quantity',trade:'chance',rescue:'chance',explore:'chance',hire:'chance',persuade:'chance',reassure:'chance'});
 // Strategic events change the world relationship only. Running battles retain
 // their opening snapshots, including when one of them is being controlled.

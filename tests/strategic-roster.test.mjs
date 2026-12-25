@@ -42,11 +42,11 @@ test('picker allows civil duties alongside prepared units and retains departure 
 test('city roster has a fixed local population and independent city context',()=>{
  const s=newCampaign(203,'guandu-200'),all=campaignOfficers(s),local=all.filter(r=>r.location==='xuchang');
  const html=cityRosterMarkup(s,{personnel:{city:'chenliu'}},'xuchang');
- assert.match(html,new RegExp('class="personnel-summary"><b>许昌[^<]* '+local.length+' 人'));
+ assert.ok(html.includes('许昌武将 '+local.length+'</b>'));
  assert.ok(!html.includes('全部据点'));assert.ok(!html.includes('麾下武将'));
  for(const r of all)assert.equal(html.includes('data-officer="'+r.unit.id+'"'),r.location==='xuchang');
  const empty=cityRosterMarkup(s,{personnel:{}},'missing');assert.ok(empty.includes('显示 0 / 0 人'));
- const global=campaignRosterMarkup(s,{personnel:{}});assert.ok(global.includes('麾下武将 '+all.length+' 人'));assert.ok(global.includes('全部据点'));
+ const global=campaignRosterMarkup(s,{personnel:{}});assert.ok(global.includes('麾下武将 '+all.length+'</b>'));assert.ok(global.includes('全部据点'));
 });
 
  test('siege preparation accepts prepared residents for replenishment and hides when no residents remain',async()=>{

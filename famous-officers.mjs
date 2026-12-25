@@ -78,6 +78,6 @@ export function famousTacticDescription(s){
  if(s.selfRiposte)parts.push(`自身进入反击 ${s.selfRiposte} 日：受相邻直接攻击后以武技反击，每日最多一次，无反击链或额外战意`);
  if(s.valor)parts.push('目标攻击 +25%，持续 5 日');
  if(s.cleanse||s.selfCleanse)parts.push(`镇静${s.selfCleanse?'自身':'目标'}，免控 3 日`);
- if(s.selfCost)parts.push(`自身损失当前兵力 ${s.selfCost*100}%（保留至少 1 人，不产生战意）`);
+ if(s.selfCost)parts.push(`自身损失当前兵力 ${Math.round(s.selfCost*100)}%（保留至少 1 人，不产生战意）`);
  return parts.join('；');
 }

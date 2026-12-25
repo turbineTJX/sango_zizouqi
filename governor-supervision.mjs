@@ -2,6 +2,7 @@ import {residentOfficer} from './city-personnel.mjs';
 import {relationshipInfo} from './relationships.mjs';
 import {taskTraits,WORK_TRAITS} from './officer-traits.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
+import {signedGainText} from './number-rules.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
 import {DOMESTIC_OUTCOME_RULES as OUTCOMES,GOVERNOR_SUPERVISION_RULES as SUPERVISION} from './data/design/domestic-actions.mjs';
 
@@ -66,8 +67,8 @@ export function supervisionBonus(profile,work,rate=(profile?.points||0)/100){
 export function supervisionLabel(profile,work,rate){
  const points=supervisionBonus(profile,work,rate);
  if(points==null)return '—';
- if(profile?.mode==='chance')return points?'把握 +'+points+' 个百分点':'把握已满';
- return (profile?.mode==='progress'?'进度':'成果')+' +'+points+'%';
+ if(profile?.mode==='chance')return points?'把握 '+signedGainText(points)+' 个百分点':'把握已满';
+ return (profile?.mode==='progress'?'进度':'成果')+' '+signedGainText(points)+'%';
 }
 export function recordSupervisedProgress(day,baseline,actual){
  if(day&&actual>baseline)day.row.extra=round(day.row.extra+actual-baseline);

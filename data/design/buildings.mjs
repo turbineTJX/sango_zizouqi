@@ -30,9 +30,9 @@ export const BUILDING_DESIGNS = {
     "direction": "agriculture",
     "cost": 500,
     "days": 10,
-    "description": "三级至五级可存5.5万、8.5万、12.5万粮，每级每日发送能力+120",
+    "description": "三级至五级可存55,000、85,000、125,000粮，每级每日发送能力+120",
     "projectName": "扩建粮仓",
-    "projectDescription": "一至五级库容依次为2.5万、3.5万、5.5万、8.5万、12.5万粮。以后每级再增1万。每级每日发送能力增加120。",
+    "projectDescription": "一至五级库容依次为25,000、35,000、55,000、85,000、125,000粮。以后每级再增1万。每级每日发送能力增加120。",
     "durability": 1000
   },
   "workshop": {
@@ -102,7 +102,7 @@ export const BUILDING_DESIGNS = {
   "aidCamp": {
     name:'救护营',direction:'technology',cost:700,days:10,durability:1000,
     technology:'battlefieldMedicine',maximumLevel:3,
-    description:'战地救护解锁；每8回合救治3格内友军本场伤兵，每级至多为本队初始兵力的0.4%，同类不叠加',
+    description:'战地救护解锁；每8回合救治3格内友军本场伤兵，每级至多为本队初始兵力的千分之四，同类不叠加',
     projectName:'建造救护营',projectDescription:'建成原址救护营，救治附近友军伤兵',
     combat:{effect:'heal',range:3,interval:8,healPerLevel:.004}
   },

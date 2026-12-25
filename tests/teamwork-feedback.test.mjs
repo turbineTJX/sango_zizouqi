@@ -26,8 +26,11 @@ test('实际获益才高亮。协作落空、仓满、未改变结果的把握�
  const pop=teamworkCard(r,{scene:true});
  assert.equal((pop.match(/data-art-portrait=/g)||[]).length,2);
  assert.match(pop,/许昌/);assert.doesNotMatch(pop,/[·→！!]/);
- assert.equal(teamworkFacts(s,[coop({actionKey:'fortify',actual:.003})])[0].gain,'防护 +0.3%');
- assert.equal(teamworkFacts(s,[coop({mode:'chance',actual:7.5})])[0].gain,'把握 +7.5 个百分点');
+ const [shield]=teamworkFacts(s,[coop({actionKey:'fortify',actual:.003,before:.135,after:.138})]);
+ assert.equal(shield.gain,'防护 增加不足1%');
+ assert.doesNotMatch(teamworkReview({rows:[shield]}),/\d+\.\d+|\+0%/);
+ assert.equal(teamworkFacts(s,[coop({actionKey:'research',actual:.25})])[0].gain,'研究 增加不足1 点');
+ assert.equal(teamworkFacts(s,[coop({mode:'chance',actual:7.5})])[0].gain,'把握 +8 个百分点');
 });
 test('纪事按实际承办人显示相助方向，交情按实增显示，损失不报喜',()=>{
  const s=world();
@@ -72,7 +75,7 @@ test('长工第一天实际用了图志就亮起。换日、存读、完工引�
  const work={key:'research',assistance:structuredClone(survey)};
  s.campaign.domestic.assignments.push({officerId:'jia',cityId:'xuchang',action:work});
  s.campaign.day=12;
- assert.equal(ui.read(s).gain,'研究 +12.5 点');
+ assert.equal(ui.read(s).gain,'研究 +13 点');
  assert.equal(ui.read(s),null);
  const after=new TeamworkReader();assert.equal(after.read(s),null);
  s.campaign.domestic.assignments.pop();
@@ -86,7 +89,7 @@ test('本城技术、举荐、太守和同岗协作分项展示，按真实出�
   node({supervision:{gain:11.8,supervisors:[{officerId:'cao'}] }},{id:'b'}),
   node({referredBy:'dun',reward:{kind:'officer'},signing:'夏侯惇举荐，曹操经办'},{id:'c',category:'talent',phase:'signed',officerIds:['jia','cao']})];
  const rows=teamworkFacts(s,entries);
- assert.deepEqual(rows.map(r=>r.gain),['签约成功','省 50 金','研究 +11.8 点']);
+ assert.deepEqual(rows.map(r=>r.gain),['签约成功','省 50 金','研究 +12 点']);
  assert.match(teamworkCard(rows[1],{scene:true}),/夏侯恩.*甄氏.*商税法.*许昌出使.*商路/s);
  assert.equal(rows[1].opportunity,'沿途商路');
  assert.equal(rows[1].action,'出使');

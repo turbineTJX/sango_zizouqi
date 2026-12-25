@@ -3,7 +3,7 @@ import {gradeSalary} from './officer-salaries.mjs';
 import {teamworkCard,teamworkFacts,harvestTeamwork} from './teamwork-feedback.mjs';
 import {technologyUseText} from './technology-opportunities.mjs';
 import {opportunityPanel} from './city-opportunities-view.mjs';
-import {completeDaysText} from './number-rules.mjs';
+import {completeDaysText,gainText} from './number-rules.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {campaignReportMarkup} from './battle-report-view.mjs';
@@ -199,11 +199,11 @@ function supervisionSummary(report){
  const names=report.supervisors.map(r=>OFFICER_BY_ID[r.officerId].name).join('、');
  const {points,gain,metric,grade}=report;
  const percentage=['经营加成','建设优惠','防护'].includes(metric);
- const amount=percentage?Math.round(gain*10000)/100+' 个百分点':Number(gain.toFixed(2))+(metric==='施工进度'?' 天':metric==='研究进度'?'点':'');
+ const amount=percentage?gainText(gain*100)+' 个百分点':gainText(gain)+(metric==='施工进度'?' 天':metric==='研究进度'?'点':'');
  const changes=[];
  if(grade)changes.push(`判定由${grade.before}转为${grade.after}`);
  if(gain)changes.push(`${metric}额外增加${amount}`);
- if(!changes.length)changes.push(`办成把握提高${points}个百分点`);
+ if(!changes.length)changes.push(`办成把握提高${gainText(points)}个百分点`);
  return `太守${names}督办，${changes.join('，')}。`;
 }
 function appointmentReceipts(s,e){

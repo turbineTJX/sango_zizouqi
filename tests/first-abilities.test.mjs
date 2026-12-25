@@ -14,7 +14,7 @@ import {abilityOverview,abilityReference} from '../ability-reference.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {advanceBonds,bondCaps,sideBonds,validBondGrowth} from '../bonds.mjs';
 import {officerTraits} from '../officer-traits.mjs';
-import {officerStratagems,STRATAGEMS} from '../stratagems.mjs';
+import {officerStratagems,STRATAGEMS,stratagemProfile,stratagemEffectText,stratagemEffectSummary} from '../stratagems.mjs';
 import {workTraitIds} from '../work-traits.mjs';
 import {makeOfficer,lockDeployment,stepBattle,validateSave,issueCommand} from '../engine.mjs';
 import {generateBattle} from '../battle-generator.mjs';
@@ -70,6 +70,22 @@ test('all playable sources use the same small catalogue, including regional, ran
  for(const o of SP11_PEOPLE)for(const s11Edition of [1,2])checkProfile(s11Template({...o,s11Edition})??{});
  for(const d of Object.values(TREASURE_DESIGNS))if(d.kind==='bond')assert.ok(bonds.has(d.bondId));
 });
+test('战法简述用文字交代强弱，展开与军略详情保留精确数值',()=>{
+ const rows=abilityOverview('tactic').groups.flatMap(g=>g.rows);
+ for(const [name,,summary,detail] of rows){
+  assert.doesNotMatch(summary,/\d+[%倍]|\d+\.\d+/,name);
+  assert.doesNotMatch(detail,/\d+\.\d+/,name);
+ }
+ assert.match(rows.find(r=>r[0]==='突刺')[2],/大量伤害/);
+ assert.match(rows.find(r=>r[0]==='震喝')[2],/少量伤害/);
+ for(const key of ['fortify','heal']){
+  const profile=stratagemProfile(key,{name:'主将',leadership:100,intellect:100});
+  assert.match(stratagemEffectSummary(profile),/大量/);
+  assert.match(stratagemEffectSummary({...profile,power:.5}),/少量/);
+  assert.match(stratagemEffectText(profile),/\d+%/);
+ }
+});
+
 test('the reference shows the six spear actions first, with no repeated bond rows or dormant skills',()=>{
  const rows=k=>abilityOverview(k).groups.flatMap(g=>g.rows);
  const field=abilityOverview('tactic').groups[0];

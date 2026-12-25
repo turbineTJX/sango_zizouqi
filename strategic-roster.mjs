@@ -9,7 +9,7 @@ import {cooperationProfile,pairFactor,constructionHelp,progressHelp,compatibilit
 import {DOMESTIC_COOPERATION_RULES as COOP} from './data/design/domestic-actions.mjs';
 import {cityIncomeBreakdown} from './economy.mjs';
 import {rosterSummary} from './roster-view.mjs';
-import {remainingDaysText} from './number-rules.mjs';
+import {remainingDaysText,integerText,signedGainText} from './number-rules.mjs';
 import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
 import {scoutAssignment} from './scouting-state.mjs';
 import {abilityButton} from './ability-reference.mjs';
@@ -142,7 +142,7 @@ export function appointmentDuties(s,rows){
   .filter(([key])=>key==='duty'||key==='work'||rows.some(r=>byId.get(r.unit.id)[key]));
  return {columns,cell:(id,key)=>byId.get(id)[key]??'—'};
 }
-const bonusText=points=>points==null?'—':'+'+points+'%';
+const bonusText=points=>points==null?'—':signedGainText(points)+'%';
 function cooperationDetail(partner,helper,profile,direction){
  const chance=Math.round(profile.chance*100)+'%',factor=pairFactor(profile);
  const example={...profile,success:true},distance=compatibilityInfo(partner,helper).distance;
@@ -152,9 +152,9 @@ function cooperationDetail(partner,helper,profile,direction){
   ['经办',partner.name],['协助',helper.name],['交情',profile.relation],['相性',distance==null?'未载':profile.affinity+'（距离'+distance+'）'],
   ['概率',chance],
   ...(tasks.some(d=>d.cooperation==='quantity')?[['成果',factor>1?'本次按'+factor+'倍计算':'本次增加'+Math.round(profile.gain*100)+'%']]:[]),
-  ['施工','额外推进最多'+Number(constructionHelp(example,100).toFixed(2))+'天'],
+  ['施工','额外推进最多'+integerText(constructionHelp(example,100))+'天'],
   ...(progress?[[progress,'当日进度增加'+Math.round(progressHelp(example)*100)+'%']]:[]),
-  ...(tasks.some(d=>d.cooperation==='chance')?[['把握','最多增加'+Number((profile.chanceGain*100).toFixed(2))+'个百分点']]:[]),
+  ...(tasks.some(d=>d.cooperation==='chance')?[['把握','最多增加'+integerText(profile.chanceGain*100)+'个百分点']]:[]),
   ['合拍','两人主属性都达到'+COOP.similarAbility+'、交情达到'+COOP.familiar+'且相性距离不超过'+COOP.similarDistance+'，就能加强协作。'],
   ['亲近','交情达到'+COOP.close+'时，两人主属性达到'+COOP.matchedAbility+'且距离不超过'+COOP.matchedDistance+'也可加强。两人达到'+COOP.excellentAbility+'且距离不超过'+COOP.excellentDistance+'时效果最强。'],
   ['结算','两人实际配对后才判定，每城每方向每旬最多一次。按事务取一项，受产能、仓容和剩余工作量限制。']
@@ -172,7 +172,7 @@ function outlookDetail(s,u,plan){
  if(plan.progress!=null)rows.push(['成功推进',plan.progress+'点']);
  const offer=proposedPay(s,plan.work);
  if(offer)rows.push(['拟授官阶',offer[0]],['签约后月俸',offer[1]]);
- if(plan.days!=null)rows.push(['基准工期',plan.days+'天']);
+ if(plan.days!=null)rows.push(['基准工期',remainingDaysText(plan.days)+'天']);
  if(plan.savedDays)rows.push(['已缩短',plan.savedDays+'天']);
  if(plan.cost!=null)rows.push(['支出',plan.cost+'金']);
  const lead=plan.opportunity;
@@ -251,7 +251,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
   const fields={
    work:outlookDetail(s,u,plan),cooperation:profile?cooperationDetail(partner,u,profile,pick.direction):null,
    supervision:bonusText(supervisionBonus(plan.supervision,plan.work)),skills:skills?.join('、')||'—',
-   days:plan.days,cost:plan.cost
+   days:plan.days==null?plan.days:remainingDaysText(plan.days),cost:plan.cost
   };
   if(plan.progress!=null)Object.assign(fields,{progress:'+'+plan.progress,confidence:domesticConfidence(plan.chance)});
   if(plan.opportunity)fields.opportunity=opportunityName(plan.opportunity);

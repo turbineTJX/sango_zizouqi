@@ -91,7 +91,7 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bo
 <div id="notice"></div>
 <div class="timeline"><div class="readout"><small id="frame"></small><small class="noSmall">空格播放或暂停　左右键逐帧</small><small id="phase"></small></div>
 <input id="seek" aria-label="回放进度" type="range" value="0" min="0" step="1">
-<div class="controls"><button id="play">▶ 播放</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="event">下一变化</button><button id="end">战果</button><select id="rate" aria-label="播放速度"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div></div>
+<div class="controls"><button id="play">▶ 播放</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="event">下一变化</button><button id="end">战果</button><select id="rate" aria-label="播放速度"><option value="0.5">半速</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div></div>
 </section>
 <aside><div class="rosterHead"><b id="who">参战部队</b><div id="inspect">点选棋子或名册，可持续跟踪一支部队。</div></div>
 <div class="rosters"><div class="roster a" id="side0"></div><div class="roster b" id="side1"></div></div></aside>

@@ -27,6 +27,7 @@ try{
  assert.equal(await dialog.locator('.stratagem-options [data-command]').count(),keys.length);
  for(const key of keys){
   const source=selectStratagemSource(state.battle.sides[0].commanders,key),text=await dialog.locator(`[data-command="${key}"]`).innerText();
+  assert.doesNotMatch(text,/\d+\.\d+|\d+%/);
   assert.ok(text.includes(STRATAGEMS[key].name));assert.ok(text.includes(stratagemEffectSummary(source)));
   assert.ok(!text.includes(stratagemEffectText(source)),'full rules stay in the detail panel');
   await dialog.locator(`.stratagem-choice:has([data-command="${key}"]) [data-action="ability-reference"]`).click();
@@ -43,11 +44,13 @@ try{
  const read=()=>page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1')));
  assert.deepEqual((await read()).battle,state.battle);
  await page.locator('#command-cue').click();
- await dialog.locator('[data-command="cao-wuchao"]').click();
+ await dialog.locator('[data-command="fortify"]').click();
  await dialog.waitFor({state:'detached'});
- const saved=await read();assert.equal(saved.battle.commandProgress,0);assert.equal(saved.battle.tick,state.battle.tick);assert.equal(saved.battle.lastCommand.key,'cao-wuchao');validateSave(saved);
+ await page.locator('.battle-unit.side-0 .map-portrait-row').first().click();
+ await page.locator('[data-area-action="confirm"]').click();
+ const saved=await read();assert.equal(saved.battle.commandProgress,0);assert.equal(saved.battle.tick,state.battle.tick);assert.equal(saved.battle.lastCommand.key,'fortify');validateSave(saved);
  await page.reload();await page.locator('#command-cue').click();
- assert.ok(await dialog.locator('[data-command="cao-wuchao"]').isDisabled());
+ assert.ok(await dialog.locator('[data-command="fortify"]').isDisabled());
  assert.deepEqual((await read()).battle,saved.battle);
  const emptyState=createScenario('custom-battle',4511,20,null,{seed:4511,terrain:'land',ownTeam:[unit('person-472'),unit('chu')],enemyTeam:[unit('shao')],ownTeamRoles:{leader:'person-472',advisor:'chu'}});
  lockDeployment(emptyState.battle);
@@ -59,6 +62,6 @@ try{
  assert.ok((await emptyDialog.innerText()).includes('暂无可用军略'));
  assert.equal(await emptyDialog.locator('[data-command="retreat"]').count(),1);
  assert.deepEqual(errors,[]);
- await writeFile('outputs/stratagem-picker-ui/result.json',JSON.stringify({keys,desktop:true,mobile:true,cancelPreservesBattle:true,oneClickCast:true,reloadPreservesBattle:true,noProvider:true,errors},null,2));
- console.log('Stratagem picker desktop/mobile, cancellation, one-click cast and reload passed.');
+ await writeFile('outputs/stratagem-picker-ui/result.json',JSON.stringify({keys,desktop:true,mobile:true,cancelPreservesBattle:true,areaCast:true,reloadPreservesBattle:true,noProvider:true,errors},null,2));
+ console.log('Stratagem picker desktop/mobile, cancellation, area cast and reload passed.');
 }finally{await browser?.close();server.kill();}

@@ -29,7 +29,7 @@ export default {
       "id": "granary",
       "name": "粮仓",
       "parameters": {
-        "description": "三级至五级可存5.5万、8.5万、12.5万粮，每级每日发送能力+120"
+        "description": "三级至五级可存55,000、85,000、125,000粮，每级每日发送能力+120"
       },
       "source": "strategic-campaign.mjs",
       "todo": "将说明拆成有单位的效果系数，逐项核对实际结算；费用和工期仍引用建筑表"
@@ -112,7 +112,7 @@ export default {
       "id": "aidCamp",
       "name": "救护营",
       "parameters": {
-        "description": "原址3格真实伤兵救治，每8回合每级初始兵力0.4%，同类不叠加",
+        "description": "原址3格真实伤兵救治，每8回合每级初始兵力千分之四，同类不叠加",
         "maximumLevel": 3
       },
       "source": "building-rules.mjs",

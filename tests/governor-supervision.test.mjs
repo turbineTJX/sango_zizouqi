@@ -101,7 +101,9 @@ test('同城同一经办人，每日督办改变正常成功时真正入库的�
 });
 test('实际研究工作日带来进度，完工前过量部分不计，原有研究抽取与费用不变',()=>{
  const source=fixture('research');beginDomesticTurn(source);
- const roll=assignment(source).action.researchRoll;
+ // Compare the same ordinary success across governors, independent of the opening RNG sequence.
+ const roll=.25;
+ assignment(source).action.researchRoll=roll;
  for(const [governor,elapsed] of [[null,10],['许褚',9],['荀彧',8]]){
   const s=structuredClone(source);appoint(s,governor);
   const c=town(s),a=assignment(s),rate=researchDailyRate(s,c,a),base=researchDailyRate(s,c,a,0);
@@ -150,6 +152,7 @@ test('督办与审批独立，围城停工、太守离开或兼办本人工作�
  runDay(paused);assert.equal(job.remaining,left);assert.equal(job.supervision,undefined);
 });
 test('太守加成按实际可增加的百分点显示，满额、无太守和产量加成各自保留含义',()=>{
+ assert.equal(supervisionLabel({mode:'progress',points:13.6},{}),'进度 +14%');
  const profile={mode:'chance',points:9},work={key:'reassure',chance:.6};
  assert.equal(supervisionBonus(profile,work),9);
  assert.equal(supervisionBonus(profile,{...work,chance:.92}),2);
@@ -198,7 +201,7 @@ test('真实跨日留存施工进度和督办，读档可续行，旬末对实�
   assert.equal(result.result.supervision.gain,2.62);
   assert.equal(result.result.supervision.supervisors.length,2);
   const prior=serializeCampaign(state),html=harvestStripMarkup(state);
-  assert.match(html,/曹操、荀彧督办/);assert.match(html,/施工进度/);
+  assert.match(html,/曹操、荀彧督办/);assert.match(html,/施工进度额外增加3 天/);
   assert.equal(serializeCampaign(state),prior);
  }
  assert.equal(serializeCampaign(s),serializeCampaign(copy));restore(s);

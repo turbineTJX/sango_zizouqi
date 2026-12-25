@@ -107,7 +107,15 @@ test('siege status includes the live battlefield state of a real defending unit'
 });
 
 test('prepared troops show active domestic work and deferred orders separately',()=>{
- const {s,id}=busyFixture();const before=JSON.stringify(s);assert.match(status(s,'unit',id),/办理内政事务/);assert.match(status(s,'officer',id),/事务剩余/);assert.equal(JSON.stringify(s),before);
+ const {s,id}=busyFixture();
+ s.campaign.domestic.assignments.find(a=>a.officerId===id).action.remaining=2.1;
+ const before=JSON.stringify(s);
+ for(const type of ['unit','officer']){
+  const {sections}=campaignInfoDetail(s,type,id);
+  assert.match(sections.find(x=>x.id==='work').html,/余 3 天/);
+  if(type==='unit')assert.match(sections.find(x=>x.id==='combat').html,/移速<\/dt><dd>\d+%.*攻速<\/dt><dd>\d+%/s);
+ }
+ assert.match(status(s,'unit',id),/办理内政事务/);assert.match(status(s,'officer',id),/事务剩余/);assert.equal(JSON.stringify(s),before);
  requestStrategicOrder(s,{kind:'assign',cityId:'xuchang',officerIds:[id],direction:'commerce'},'after');const html=status(s,'unit',id);assert.match(html,/办理内政事务/);assert.match(html,/等待命令/);assert.match(html,/事务完成后/);
 });
 

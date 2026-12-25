@@ -45,9 +45,15 @@ export function stratagemScopeText(s){
 export function stratagemEffectSummary(p){
  if(!p)return '无可用提供者';
  if(p.combination)return combinationText(p);
+ // Keep amounts in the detailed effect and targeting preview. These adjectives
+ // compare this commander's strength to the same order at its base power.
+ const amount=p.power<.75?'少量':p.power>=1.25?'大量':'';
+ if(p.key==='sowDiscord')return '削减至多两队战意，战意差越大削减越多';
+ if(p.key==='holdFirm')return '大幅减伤 '+p.duration+' 回合，解控后减伤更强并获得坚定';
+ if(p.key==='shareIntent')return '将富余战意分给至多两队';
  if(orderSummary(p))return orderSummary(p);
  const s=STRATAGEMS[p.key],effect=s.effect||p.key,percent=percentText;
- const text={shield:'护盾 '+percent(p.strength),heal:'救回伤兵 '+percent(p.woundedRecovery)+' · 兵力上限 '+percent(p.strength),cleanse:'驱散异常 · 坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队',tacticRefresh:'恢复战法次数 · 冷却 −'+percent(p.strength),catastrophe:s.strikes+' 道雷火 · 敌我皆伤',blockade:'封锁敌军补位',firestorm:'灼烧 · 总火势 '+percent(p.strength),invincible:'无敌',ambush:'伏兵',stun:'眩晕',rapidAdvance:'突进',magicImmunity:'魔免',eightFormation:'异常阵地'}[effect];
+ const text={shield:'为友军添加'+amount+'护盾',heal:'救回'+amount+'伤兵',cleanse:'驱散异常 · 坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队',tacticRefresh:'恢复战法次数 · 冷却 −'+percent(p.strength),catastrophe:s.strikes+' 道雷火 · 敌我皆伤',blockade:'封锁敌军补位',firestorm:'灼烧敌军，对舰船火势更强',invincible:'无敌',ambush:'伏兵',stun:'眩晕',rapidAdvance:'突进',magicImmunity:'魔免',eightFormation:'异常阵地'}[effect];
  const duration=s.disciplineDuration?commandProtectionDuration(0,p.power)+'～'+commandProtectionDuration(Infinity,p.power):p.duration;
  return text+(duration?' · '+duration+' 回合':'');
 }

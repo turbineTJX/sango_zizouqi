@@ -1,5 +1,5 @@
 import {recordScenarioFrame,scenarioReplayRecord} from './campaign-recording.mjs';
-import {integerText,percentText,attributeText} from './number-rules.mjs';
+import {integerText,percentText,attributeText,playbackSpeedText} from './number-rules.mjs';
 import {deploymentSupportModel,deploymentSupportInfo,deploymentSupportOverlay} from './deployment-support.mjs';
 import {equippedTreasureIds,treasureSlot} from './treasure-equipment.mjs';
 import {assignmentCandidates,assignmentPickerMarkup,selectScoutField} from './assignment-picker.mjs';
@@ -536,7 +536,7 @@ function battleHeader(b) {
 
 function battlePlayback(b){
  const deploying=isDeploying(b),councilLabel=isReinforcementCouncil(b)?'援军军议':'军议',playLabel=deploying?'开战':isReinforcementCouncil(b)?'继续作战':ui.paused?'继续战斗':'暂停';
- return `${isBattleCouncil(b)?'<button class="button secondary toolbar-icon-button" data-action="show-council" aria-controls="deployment-guide" aria-expanded="'+!!ui.councilOpen+'" title="'+councilLabel+'" aria-label="'+councilLabel+'">'+icon('people')+'</button>':''}<button class="button primary" data-action="pause" title="${playLabel}" aria-label="${playLabel}">${icon(ui.paused?'play':'pause')}${deploying?'开战':ui.paused?'继续':'暂停'}</button><button class="button secondary" data-action="speed" title="切换战斗速度" aria-label="切换战斗速度">${ui.speed}×</button>`;
+ return `${isBattleCouncil(b)?'<button class="button secondary toolbar-icon-button" data-action="show-council" aria-controls="deployment-guide" aria-expanded="'+!!ui.councilOpen+'" title="'+councilLabel+'" aria-label="'+councilLabel+'">'+icon('people')+'</button>':''}<button class="button primary" data-action="pause" title="${playLabel}" aria-label="${playLabel}">${icon(ui.paused?'play':'pause')}${deploying?'开战':ui.paused?'继续':'暂停'}</button><button class="button secondary" data-action="speed" title="切换战斗速度" aria-label="切换战斗速度">${playbackSpeedText(ui.speed)}</button>`;
 }
 
 
@@ -570,7 +570,7 @@ function battleSidebar(b) {
 function marchModeMetrics(army,mode){
  const trait=armyStrategicTrait(army,mode==='light'?'lightMarch':'forcedMarch');
  if(mode==='normal'||!trait)return '';
- const r=trait.strategic,rows=[['速度','×'+r.speed],...(mode==='light'?[['携粮容量',Math.round(r.capacity*100)+'%']]:[['每日士气','−'+r.morale],['最低士气',r.minimum],['停行休整',r.recovery+'天']])];
+ const r=trait.strategic,rows=[['速度',percentText(r.speed)],...(mode==='light'?[['携粮容量',Math.round(r.capacity*100)+'%']]:[['每日士气','−'+r.morale],['最低士气',r.minimum],['停行休整',r.recovery+'天']])];
  return '<dl class="info-fields march-mode-metrics">'+rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+abilityButton('trait',trait.id,trait.name+'详情');
 }
 function commands(b) {

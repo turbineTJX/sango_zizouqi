@@ -1,3 +1,4 @@
+import {TACTIC_HINTS} from './data/design/assignments.mjs';
 import {integerText} from './number-rules.mjs';
 import {battleFieldValue,battleUnitSummary,battleTacticConditions} from './battle-info.mjs';
 
@@ -18,7 +19,7 @@ export function battleInspectionBriefMarkup(b,u){
 }
 export function battleInspectionTacticsMarkup(b,u){
  if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '';
- const buttons=unitTactics(u).map(s=>`<button class="button secondary battle-brief-tactic${s.special?' special':''}" data-action="tactic-detail" data-inspect="${esc(u.id)}" data-skill="${esc(s.id)}" title="${esc(battleTacticConditions(b,u,s).join('；')||'查看战法')}"><span>${isWeaponTactic(s.id)?'兵器 · ':''}${esc(s.name)}</span><small>${s.passive?'被动':`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`}</small></button>`);
+ const buttons=unitTactics(u).map(s=>`<button class="button secondary battle-brief-tactic${s.special?' special':''}" data-action="tactic-detail" data-inspect="${esc(u.id)}" data-skill="${esc(s.id)}" title="${esc([TACTIC_HINTS[s.id],...battleTacticConditions(b,u,s)].filter(Boolean).join('；')||'查看战法')}"><span>${isWeaponTactic(s.id)?'兵器 · ':''}${esc(s.name)}</span><small>${s.passive?'被动':`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`}</small></button>`);
 
  return `<div class="battle-brief-tactics" aria-label="战法">${buttons.join('')||'<span class="muted">未携带战法</span>'}</div>`;
 }

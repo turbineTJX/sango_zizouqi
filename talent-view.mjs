@@ -39,7 +39,7 @@ export function localTalentLink(world,c){
   const result=talentEligibility(s,p.id,c.owner,c.id,'hire',context);
   const next=result.reason==='cooldown'&&p.nextAttemptDay?campaignDate(s,{day:p.nextAttemptDay}):'—';
   return [OFFICER_BY_ID[p.id].name,s.cities.find(x=>x.id===p.lastKnownCityId)?.name,
-   sponsorName(p),sponsorGain(p),Math.round(result.W*10)/10,p.progress+'/'+p.need,
+   sponsorName(p),sponsorGain(p),Math.round(result.W),p.progress+'/'+p.need,
    contactStatus(p,result.ok?'ready':result.reason),gradeLabel(p.grade),gradeSalary(p.grade),...(retry?[next]:[])];
  });
  return listDetail(c.name+'周边在野人才',['姓名','所在','举荐','加成','意愿','进度','状态','拟授官阶','月俸（金）',...(retry?['可再访']:[])],rows,'人','周边在野 '+rows.length+' 人');

@@ -49,7 +49,38 @@ export const TROOP_TACTIC_POOLS=pool(t=>t.category==='force');
 export const INTELLECT_TACTIC_POOLS=pool(t=>t.category==='intellect');
 export const SUPPORT_TACTIC_POOLS=pool(t=>t.category==='politics');
 export const TACTIC_IDS=Object.keys(MOVES);
-export const TACTIC_HINTS=Object.fromEntries(Object.entries(MOVES).map(([id,m])=>[id,m.description]));
+// The overview describes what to expect. Expand a row for the exact values and upgrades.
+export const TACTIC_HINTS={
+ phalanx:'贴敌列阵8回合，大幅减伤。期间不能移动，也不会被击退。',
+ spearThrust:'突刺相邻一队，造成大量伤害。',
+ warCry:'震慑前方相邻至多三队，造成少量伤害并削减少量战意。',
+ regroupRanks:'为自身和2格内现役比例最低的一队受损友军各添少量护盾。',
+ advanceOrder:'为2格内一队近战友军补充少量战意，使其突进3回合。',
+ discern:'攻击3格内一队，造成谋略伤害，优先攻击有增益的敌军。',
+ cleave:'横扫前方相邻至多三队，按敌军实际损兵救治自身伤兵并获得护盾。',
+ raiseShield:'贴敌或已有兵损时，为自身添上护盾。',
+ splitArmor:'重击相邻一队，造成大量伤害并破甲。',
+ rampart:'为2格内一队接敌友军添上护盾。无人可护时可护自身。',
+ disorder:'袭扰3格内至多两队，造成少量谋略伤害并削减战意。',
+ encircle:'攻击3格内一队，造成谋略伤害，优先攻击与友军接战的敌人。',
+ rush:'沿空路突进至多3格，重创一队。优先冲击后排，对后排伤害更高。',
+ pursuitCut:'追斩相邻一队，造成大量伤害，优先攻击已有兵损的敌人。',
+ breakout:'横击前方相邻至多三队，命中后自身突进3回合。',
+ assist:'为3格内正在接战、现役比例最低的一队友军添上少量护盾。',
+ raid:'攻击3格内一队，造成谋略伤害并削减少量战意，优先攻击远程部队。',
+ cutRoute:'伏击3格内至多两队，造成谋略伤害。',
+ scatter:'向目标周围2格内至多三队放箭，各受少量伤害，不能超出射程。',
+ snipe:'狙击射程内一队，造成大量伤害，优先攻击后排。',
+ horseShot:'伏射射程内一队，造成大量伤害，优先攻击骑兵。',
+ wildfire:'火攻4格内至多两队，造成谋略伤害并引发灼烧。',
+ rally:'为2格内战意至少缺15点的一队友军补充战意。',
+ silencePlan:'攻击4格内至多两队，造成少量谋略伤害，尝试封技2回合。',
+ ram:'撞击2格内的城门或设施，也能撞击相邻敌军。',
+ bombard:'向2至5格内投石，可命中城门、设施或敌军，至多三个目标。',
+ siegeVolley:'用井栏连续射击2次，目标为2至5格内的敌军、城门或设施。',
+ broadside:'齐射至多两支相邻敌军，目标须在射程内。',
+ navalRam:'沿水路突进至多2格，冲击一队敌军，造成大量伤害。',
+};
 
 export const TRAIT_HINTS={
  'hero-cao':'曹操任军团长，本军团能多上一队。',
