@@ -38,10 +38,11 @@ test('下邳同阵开局保留原军力和援军，成功军略可重新策反�
 });
 
 test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会重复补发',()=>{
- const s=xiapiCompany(),b=s.battle;
+ // Wait for the next pair of enemies to come into range of 连环计.
+ const s=xiapiCompany(undefined,{sixth:'zang'}),b=s.battle;
  assert.equal(lockDeployment(b),null);
  const unit=k=>b.sides[0].units.find(u=>u.id===XIAPI_IDS[k]);
- assert.equal(unit('hou').status,'active');
+ assert.equal(unit('zang').status,'active');
  const used=()=>b.sides[0].units.flatMap(u=>Object.entries(u.tacticRestored).map(([id,n])=>[u.id,id,n]));
  const order=(id,x,y,wait=0)=>{
   while(!b.result&&(b.commandProgress<COMMAND_RESOURCE.capacity||b.tick<wait))stepBattle(b);
@@ -51,27 +52,34 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
   assert.equal(issueCommand(b,id,{x,y,rotation:0}),null);
   validateSave(structuredClone(s));
  };
- order('disrupt',7,5,24);
- while(b.tick<40&&!unit('liao').statuses.rapidAdvance)stepBattle(b);
+ order('disrupt',6,5,33);
+ assert.equal(unit('gao').tacticRestored.spearThrust,1);
+ assert.equal(unit('gao').skillReady.spearThrust,undefined);
+ while(b.tick<49&&!unit('liao').statuses.rapidAdvance)stepBattle(b);
  assert.equal(unit('liao').statuses.rapidAdvance?.sourceTactic,'rush');
  const forged=validateSave(structuredClone(s));
  forged.battle.sides[0].units.find(t=>t.id===XIAPI_IDS.liao).statuses.rapidAdvance.until++;
  assert.throws(()=>validateSave(forged),/突进/);
- order('swift',3,4);
+ const ready=unit('gao').skillReady.spearThrust;
+ assert.equal(unit('gao').tacticCasts.spearThrust,2);
+ assert.ok(ready>b.tick);
+ order('swift',3,3);
+ assert.equal(unit('gao').skillReady.spearThrust,ready);
  assert.equal(unit('diao').tacticRestored.silencePlan,1);
  assert.equal(unit('diao').tacticCasts.wildfire,undefined);
  const copy=validateSave(JSON.parse(JSON.stringify(s)));
  for(const [uid,id,n] of used()){
   const u=b.sides[0].units.find(t=>t.id===uid);
-  assert.equal(n,1);assert.equal(u.tacticCasts[id],1);
-  assert.equal(u.skillReady[id],undefined);
+  assert.equal(n,1);
+  if(u===unit('gao'))continue;
+  assert.equal(u.tacticCasts[id],1);assert.equal(u.skillReady[id],undefined);
  }
  for(let i=0;i<8;i++){stepBattle(b);stepBattle(copy.battle);}
  assert.deepEqual(b,copy.battle);
  assert.equal(unit('diao').tacticCasts.silencePlan,2);
  assert.ok(b.logs.some(l=>l.text.includes('连环计')&&l.text.includes('倒戈续至')));
- order('disrupt',8,5);
- order('swift',4,3);
+ order('disrupt',6,5);
+ order('swift',3,3);
  assert.ok(used().every(([,id,n])=>['breakout','rush','spearThrust','silencePlan'].includes(id)&&n===1));
  assert.ok(b.sides[0].units.some(u=>Object.values(u.tacticCasts).includes(2)));
 });

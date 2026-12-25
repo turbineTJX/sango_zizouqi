@@ -227,7 +227,7 @@
     "verify:diplomacy-relations": "node scripts/verify-diplomacy-ui.mjs --relations-only",
     "audit:xiapi-playability": "node scripts/audit-xiapi-playability.mjs 8 && node scripts/audit-xiapi-playability.mjs 8 adapted",
     "validate:xiapi-playability": "node scripts/validate-xiapi-playability.mjs updated ai 32 && node scripts/validate-xiapi-playability.mjs updated main 32 && node scripts/validate-xiapi-playability.mjs updated mirror 16",
-    "test:xiapi-playability": "node --test tests/xiapi-player-lab.test.mjs tests/ai-bond-boundary.test.mjs",
+    "test:xiapi-playability": "node --test tests/xiapi-player-lab.test.mjs tests/ai-bond-boundary.test.mjs tests/officer-moments.test.mjs",
     "verify:xiapi-playability": "node scripts/verify-xiapi-player-ui.mjs",
     "test:battle-events": "node --test tests/battle-events.test.mjs",
     "verify:battle-events-ui": "node scripts/verify-battle-events-ui.mjs",

@@ -42,6 +42,15 @@ function fieldReport(r,battle,side){
  }).join('');
  return '<details class="field-bond-report"><summary>本方羁绊</summary><table class="report-table"><thead><tr><th>羁绊</th><th>首次满档</th><th>触发次数与最近效果</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
 }
+// Replays only reveal an event at impact. Seeking backwards hides it again.
+export function officerHighlights(moments=[],names,tick=null){
+ const lines=moments.filter(m=>m.moment==='officer'&&(tick===null||tick>=m.tick&&tick<m.tick+5))
+  .map(m=>(tick===null?'第 '+Math.max(1,battleDays(m.tick))+' 天 · ':'')+
+   esc(m.text.replace(/^(我军|敌军)/,label=>names[label==='我军'?0:1])));
+ if(!lines.length)return '';
+ return tick===null?'<details class="field-bond-report" open><summary>名将战绩 '+lines.length+' 项</summary><p>'+lines.join('<br>')+'</p></details>':
+  '<br><strong>'+lines.join('<br>')+'</strong>';
+}
 export function battleReportMarkup(r,{name=r.city,battle,side=0,labels,armies=[],title=battleResultTitle(r,side)}={}){
  const order=[side,1-side],names=labels??(side===0?['我军','敌军']:['敌军','我军']);
  const tick=battle?.tick??r.tick;
@@ -54,6 +63,7 @@ export function battleReportMarkup(r,{name=r.city,battle,side=0,labels,armies=[]
  return `<section class="battle-report" aria-label="本场战果">${header}
  ${gate?`<p>城门耐久 ${fmt(gate.remaining??gate.hp)} / ${fmt(gate.initial??gate.maxHp)}</p>`:''}
  <table class="report-table"><thead><tr><th>战果</th>${order.map(i=>'<th>'+esc(names[i])+'</th>').join('')}</tr></thead><tbody>${totals}</tbody></table>
+ ${officerHighlights(r.moments??battle?.moments,names)}
  ${fieldReport(r,battle,side)}${woundedCaptureMarkup(r.woundedCapture)}${banditLootMarkup(loot)}
  <div class="battle-report-units growth-report">${order.map(i=>unitTable(r,battle,i,names[i])).join('')}</div>
  ${battleAppointmentsMarkup(r.appointments,armies)}</section>`;

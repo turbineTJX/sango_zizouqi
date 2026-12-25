@@ -22,6 +22,7 @@ import {formationUnitView,deploymentBehaviorFor,formationPeer} from './formation
 import {tacticPowerProfile,tacticPowerDescription,tacticPowerValue} from './tactic-power.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,isMelee,knownOccupiedCells} from './engagement.mjs';
 import {FAMOUS_OFFICERS,famousTacticId,famousTacticDescription} from './famous-officers.mjs';
+import {MOMENT_BY_OFFICER,momentText} from './data/design/officer-moments.mjs';
 import {TACTICS_BOOK,TROOP_TACTICS,INTELLECT_TACTICS,SUPPORT_TACTICS,specialTacticId} from './tactic-catalog.mjs';
 import {hasStatus,shieldLayers,shieldAmount} from './battle-status-effects.mjs';
 export * from './tactic-catalog.mjs';
@@ -65,12 +66,14 @@ export function personalTactic(u,id){
  const base=TACTICS_BOOK[id],move=personal||MOVES[id],up=UPGRADES[u.id]===id||!!(u.field?.heroine&&!['ram','siegeVolley','bombard'].includes(id));
  const siege=combatFamily(u)==='siege';
  if(!move||(!up&&!siege))return base;
- const key=id+':'+up+':'+siege+(personal?':'+u.id:'');
+ const moment=up&&MOMENT_BY_OFFICER[u.id]?.move===id&&MOMENT_BY_OFFICER[u.id];
+ const key=id+':'+up+':'+siege+(personal||moment?':'+u.id:'');
  if(!variants.has(key)){
   const s={...base};
   if(up)Object.assign(s,{name:move.advanced,baseName:base.name,upgrade:move.trait,
    ...(personal?{signature:u.id}:{}),
    description:base.description+' 【'+move.trait+'】'+move.enhancement+move.bonus+(personal?RALLY_TEXT:tacticBondText(id))});
+  if(moment)s.description+=' '+momentText(moment);
   if(siege)s.powerSource='combined';
   s.power=tacticPowerProfile(s);s.powerDescription=tacticPowerDescription(s);
   variants.set(key,s);

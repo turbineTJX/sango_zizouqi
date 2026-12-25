@@ -8,6 +8,7 @@ import {chooseStratagemPoint,stratagemAreaContains} from '../stratagem-area.mjs'
 import {STRATAGEMS} from '../stratagems.mjs';
 import {appointBattleTestCommander} from './helpers/commanders.mjs';
 import {setStatus} from '../tactics.mjs';
+import {concealed} from '../field-rules.mjs';
 
 function combat(){const s=createScenario('history-guandu');lockDeployment(s.battle);return s.battle;}
 test('order effects distinguish actual recipients from nearby immune, protected and healthy units',()=>{
@@ -55,7 +56,15 @@ test('enemy harmful order marks our affected units and failed commands never cre
  const b=combat(),v=new BattleSignals();appointBattleTestCommander(b,'tian','advisor',1);v.update(b,0);
  assert.ok(issueCommand(b,'disrupt',chooseStratagemPoint(b,STRATAGEMS.disrupt,1),1));v.update(b,0);assert.equal(v.orders.length,0);
  b.enemyCommand.commandProgress=COMMAND_RESOURCE.capacity;assert.equal(issueCommand(b,'disrupt',chooseStratagemPoint(b,STRATAGEMS.disrupt,1),1),null);v.update(b,0);
- assert.equal(v.orders[0].targetSide,0);assert.ok(v.units.filter(u=>u.side===0&&stratagemAreaContains(STRATAGEMS.disrupt,b.enemyCommand.lastCommand.target,u)).every(u=>u.statuses.some(s=>s.key==='stun')));
+ assert.equal(v.orders[0].targetSide,0);
+ const area=v.units.filter(u=>u.side===0&&stratagemAreaContains(STRATAGEMS.disrupt,b.enemyCommand.lastCommand.target,u));
+ const marked=v.orders[0].targets.map(t=>t.id);
+ assert.ok(marked.length>0);
+ for(const u of area){
+  const hidden=concealed(b,b.sides[0].units.find(t=>t.id===u.id),1);
+  assert.equal(marked.includes(u.id),!hidden);
+  assert.equal(u.statuses.some(s=>s.key==='stun'),!hidden);
+ }
 });
 test('head markers follow current state, expire and cleanse immediately; army range only applies to bow troops',()=>{
  const b=combat(),u=b.sides[0].units[0];setStatus(b,u,'confuse',2);setStatus(b,u,'burn',4,{amount:5});setStatus(b,u,'shield',5,{amount:100});

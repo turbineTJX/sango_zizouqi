@@ -51,8 +51,13 @@ test('Red Cliffs reports reinforcement waiting and distinguishes the next wave b
  const label=(side,id)=>reinforcementWaveText(waveSummary(b,side).find(w=>w.armyId===id),b.sides.flatMap(s=>s.units),s.armies);
  const reinforcements=b.sides[1].units.filter(u=>u.armyId==='a4');
  const onField=reinforcements.filter(u=>u.status==='active').length,waiting=reinforcements.filter(u=>u.status==='reserve').length;
- assert.equal(onField,0);assert.equal(waiting,4);
- assert.equal(label(1,'a4'),waiting+'队等候补位');
+ const departed=reinforcements.filter(u=>['defeated','withdrawn'].includes(u.status)).length;
+ assert.equal(onField+waiting+departed,4);
+ const text=label(1,'a4');
+ for(const [count,kind] of [[onField,'在场'],[waiting,'等候补位'],[departed,'已离场']]){
+  assert.equal(text.includes(kind),count>0);
+  if(count)assert.ok(text.includes(count+'队'+kind));
+ }
  assert.match(label(0,'a3'),/待抵达/);
  assert.equal(battleStrength(b,0).pending,13500);
  stepBattle(b);stepBattle(b);

@@ -1,5 +1,6 @@
 import {FIELD_BONDS,CORE_BOND_OFFICERS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
 import {MOVES,UPGRADES} from './data/design/battle-branches.mjs';
+import {MOMENT_BY_OFFICER} from './data/design/officer-moments.mjs';
 import {canBoostBond} from './treasure-battle.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
@@ -17,7 +18,7 @@ export function validRushAdvance(side,u,tick){
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
 const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate'.split(' ');
 const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
-const timers={turnedUntil:8,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
+const timers={turnedUntil:8,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0,momentAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss','lostBondItems'];
 export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
@@ -78,6 +79,11 @@ export function validFieldBonds(b,side,strategic=false){
   if(f.escape!==undefined&&!integer(f.escape,5))return false;
   for(const [k,max] of Object.entries(timers))if(f[k]!==undefined&&!integer(f[k],b.tick+max))return false;
   const enemy=b.sides[1-u.side];
+  if(f.momentAt!==undefined){
+   const rule=MOMENT_BY_OFFICER[u.id];
+   if(!rule||u.bondEntry.tick>f.momentAt||!u.tacticCasts[rule.move]||!f.used.includes(rule.move)||
+     !rule.bonds.some(key=>a.full[key]?.tick<=f.momentAt))return false;
+  }
   if(f.poisonLoss!==undefined&&(!integer(f.poisonLoss,Math.min(u.battleDamage,Math.floor(u.initial/4)))||!enemy.field?.full.bondPoison))return false;
   if(f.dividedAt!==undefined){
    const source=enemy.units.find(v=>v.id==='person-425'&&!v.isDecoy);

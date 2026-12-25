@@ -38,6 +38,15 @@ try{
  assert.match(await dialog.innerText(),/连环计/);
  assert.match(await dialog.innerText(),/军略重整/);
  await dialog.locator('[data-action="close"]').first().click();
+ for(const [key,expected] of [
+  ['bondMight',['吕布','骑将','无双','90%','普攻']],
+  ['bondAmbush',['陈宫','锁谋','混乱','张辽','破阵','一击溃敌']],
+ ]){
+  await panel.locator('[data-bond="'+key+'"]').click();
+  const text=await dialog.innerText();
+  for(const word of expected)assert.ok(text.includes(word),word);
+  await dialog.locator('[data-action="close"]').first().click();
+ }
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
  assert.deepEqual(errors,[]);

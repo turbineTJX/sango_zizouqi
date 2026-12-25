@@ -1,6 +1,6 @@
 import {columnHelp,columnHeaders} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
-import {campaignReportMarkup} from './battle-report-view.mjs';
+import {campaignReportMarkup,officerHighlights} from './battle-report-view.mjs';
 import {integerText,playbackSpeedText} from './number-rules.mjs';
 import {planningRestriction,supplyDuration} from './information-display.mjs';
 import {isRoutineMerit} from './journal-record.mjs';
@@ -268,7 +268,8 @@ export function replayView(s,r,index){
  const {units,summary}=battlefieldOverview(b,{labels});
  const change=replayLineupAt(r,index);
  const lineup=change?listDetail('阵容变化',['阵营','武将','变动'],change.entries.map(e=>[labels[e.side],e.name,e.action]),'项','阵容变化 '+change.entries.length+' 项'):'';
- return {frame,position,units,lineup,summary:summary+(frame.final&&b.result?` · ${esc(r.standalone?r.report.reason:campaignBattleOutcome(r))}`:'')};
+ const highlights=frame.tick===undefined?'':officerHighlights(r.report?.moments??r.battle.moments,labels,frame.tick);
+ return {frame,position,units,lineup,summary:summary+(frame.final&&b.result?` · ${esc(r.standalone?r.report.reason:campaignBattleOutcome(r))}`:'')+highlights};
 }
 export function replayMarkup(s,r,index,playing,speed=1){
  if(!r.settled)return '<p>交战中</p>';

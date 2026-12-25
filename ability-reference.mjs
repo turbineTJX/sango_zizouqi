@@ -9,6 +9,7 @@ import {STRATAGEMS} from './stratagems.mjs';
 import {TACTICS_BOOK} from './tactics.mjs';
 import {PASSIVES} from './passives.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
+import {MOMENTS,momentText} from './data/design/officer-moments.mjs';
 export function abilityReference(kind,id){
 
  if(kind==='bond'||(kind==='trait'&&bondReference(id)))return bondReference(id);
@@ -22,6 +23,8 @@ export function abilityReference(kind,id){
   rows.push([move.advanced,move.trait,move.trait+'使'+item.name+'进阶。'+move.enhancement+move.bonus+tacticBondText(id)]);
   for(const [who,variant] of Object.entries(PERSONAL_UPGRADES))if(UPGRADES[who]===id)
    rows.push([variant.advanced,variant.trait,variant.officer+'独有「'+variant.trait+'」。'+variant.enhancement+variant.bonus+RALLY_TEXT]);
+  for(const m of MOMENTS)if(m.move===id)
+   rows.push([m.officers.map(k=>OFFICER_DESIGNS[k].name).join('、'),move.advanced,momentText(m)]);
  }
  return {title:tactic?'战法说明':kind==='stratagem'?'军略说明':'特性说明',groups:[{name:item.name,rows}]};
 }

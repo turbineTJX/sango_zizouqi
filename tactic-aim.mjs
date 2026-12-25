@@ -7,6 +7,11 @@ import {decoyTargets,statusOn,statusValue,STATUS_DEFINITIONS} from './battle-sta
 import {bondBlocksEffect} from './bond-state.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {battleBuildings} from './building-rules.mjs';
+import {officerMoment} from './officer-moments.mjs';
+import {FIRE_LIMIT} from './data/design/officer-moments.mjs';
+import {commandBlocksDamage} from './command-protection.mjs';
+
+export const eligibleSkillTarget=(b,u,t)=>!statusOn(b,t,'invincible')&&!bondBlocksEffect(b,t,u)&&!commandBlocksDamage(b,t,{skill:true});
 
 export function createTacticAim(b,u,s,target,range){
  const point={x:target.x,y:target.y},origin={x:u.x,y:u.y};
@@ -25,7 +30,9 @@ export function tacticAimTargets(b,u,aim,s,{impact=false}={}){
    &&(!statusOn(b,t,'link')||statusValue(t,'link','fraction')<STATUS_DEFINITIONS.link.fraction));
   if(targets.length<2)return [];
  }
- return targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,u.field?.pending?.expand?undefined:s.geometry.maxTargets);
+ const fire=impact&&s.id==='wildfire'&&officerMoment(b,u,s,targets,null,t=>eligibleSkillTarget(b,u,t))==='fire';
+ const limit=fire?FIRE_LIMIT:u.field?.pending?.expand?undefined:s.geometry.maxTargets;
+ return targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,limit);
 }
 export function validTacticAim(b,u,aim,book){
  if(aim===undefined||aim===null)return true;
