@@ -1524,7 +1524,7 @@
     "sourceHash": "4b7803e5f27b76dc51fc8b89be5bc14d1d25cb3a4428c7e25e33d1bb8f8d4920"
   },
   "stratagem-army": {
-    "title": "郭嘉提供奇兵突入，已到的后备可以上场",
+    "title": "郭嘉施放奇兵突入，一队后备可额外获得9点入场战意",
     "file": "images/player-actions/stratagem-army.webp",
     "group": "reserveOrder",
     "sample": "郭嘉任军师且有后备在场外待命，军略充能已满的操作演示",
@@ -1532,8 +1532,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T10:32:23.991Z",
-    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
+    "capturedAt": "2026-12-25T10:43:21.285Z",
+    "sourceHash": "3588f192a7c4025bedb96c1b3923b219a2baed43923e1581808939c1f8f16894"
   },
   "stratagem-army-result": {
     "title": "曹操任军团长，郭嘉用奇兵突入让一队后备上场",
@@ -1544,8 +1544,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T10:32:24.793Z",
-    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
+    "capturedAt": "2026-12-25T10:43:22.277Z",
+    "sourceHash": "3588f192a7c4025bedb96c1b3923b219a2baed43923e1581808939c1f8f16894"
   },
   "custom-select": {
     "title": "从编好的部队中选队",

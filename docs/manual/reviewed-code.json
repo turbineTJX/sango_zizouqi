@@ -7472,7 +7472,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605": {
+    "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -7579,7 +7579,7 @@
       "battle-formations.mjs": "28002ccf4ba3adc0847071dde1897c504fefe9f155a773bf9aa40c3c96b635a1",
       "battle-generator.mjs": "96ff0fcf0004282d205f7e59aa6da99063c23085f0b2d59ae9b97e24fc07b94a",
       "battle-health-view.mjs": "e7780665296d8ba4aa3b43302ff4b326320888014cb69a02845079b8a33c6f71",
-      "battle-help.mjs": "ba993005c6efcdd013a7ed1a0ca8f924b973c4907462522124d54b3ee1ad1609",
+      "battle-help.mjs": "05ad009b8616839508594303025f77777831e2b2d75dce00e00283afbe40c826",
       "battle-info.mjs": "5a5af81ec6d3cbeb5191d782cae3b01f5fb4ea91d864bea8dbfed40a2084a6b1",
       "battle-inspection-view.mjs": "adef75f0eb5e7161f7d5e4445d47f79bad4a242188ce5429602649583055b9a9",
       "battle-journal.mjs": "ed8b4d90d8b5cb3184f80391673dcc70616c3a7c47a93492534a0228ebfc52b1",
@@ -7668,14 +7668,14 @@
       "classical.css": "45fbbd4d3a8bccc58713f5d0cd7c11bf21fcfa0ff191e5236232672c85c94909",
       "column-help.mjs": "a32a3ffd34d0f25b2afd5332ca8156068bb605471d9b3fa31150f49ac68b5c5e",
       "combat-comparison.mjs": "10e14cf4956e690dcf718a0d0c875e2dc392e35d591c97e0ad5261330858f256",
-      "combat-rules.mjs": "541fc86f8e994de80a684a1d0d9021dbe9aba44a840fd2e8b7340c8bbc1a2884",
+      "combat-rules.mjs": "6f43a94b5fd87ed10abcdcc804f95d67563461405970d96a404eb76154b41df0",
       "command-cue.mjs": "aa364828b2d2e4bb562efed22de397e86417db28585c11b9f7220788db3808d9",
       "command-protection.mjs": "62a3cd96402ae83cd9ad41e83781f986fe1f016060c02ae83dea3b43c848e66a",
       "custom-battle-rules.mjs": "3a8ab88cb756e10e6ec47d513173e89e06b754867c5631526ad132e76680a2ee",
       "custom-battle.mjs": "d1079481bd1aa16e9c208079fcd671689e4bc4ef63afd6871616ef0cd4012d90",
       "data/design/ai-parameters.mjs": "1bc6027826d5f1cf43290ac991866f4f6df5c8f67884c2988e3a914235f83333",
       "data/design/ancient-atlas.mjs": "55a924d60863a0cbe9ce48810ffe63844714a40b52a23bff2953eb6124a04aa9",
-      "data/design/assignments.mjs": "959121cc464104fa2ae288885ae7a7204b84734bfa7251b4e847590f294e87bc",
+      "data/design/assignments.mjs": "e5e672ae029af9faa2d7d98f4409ef6900da0dd75ba236474207af7a95e6362d",
       "data/design/atlas-cities.mjs": "78480fe90e4961a1fcf45c149454541caa0f1eb11372a1321981f739a72c3a05",
       "data/design/atlas-layout.mjs": "fbaa43c2a4d45de7026ba1f1ffdebb1ff35ed228880093339ef2922140b0e93a",
       "data/design/bandits.mjs": "eb994fbea569a31dd5b8c5ff7460f7712e110b0ea5b368b2f5317f8ae1716da8",
@@ -7734,7 +7734,7 @@
       "data/design/schema.mjs": "1e5d3f6515e1b1e2d7c118ca554d6c76cbd7756b0dfc2ca58d2fdcabe87cee7b",
       "data/design/settlement-tier-proposal.mjs": "097b8e229247f37426154076a01fe90e0b2938b13be373f890d665e808935853",
       "data/design/stratagem-attributes.mjs": "ec7059085459afab486ecad51252e29ee488c5696a8ec60d60488bc32bd83f44",
-      "data/design/stratagems.mjs": "026e59c87cdbfeac8584ca1704d2e9ffcac9e7938b5131accbd3e5b0d7a2496f",
+      "data/design/stratagems.mjs": "e0365110041c29f2882d470e4ad5546041668ae650e667ff966027a208ef11b9",
       "data/design/strategic-planning-rules.mjs": "f1fdca182b2f2dc8bb6686887fb6dd3fdc1eb94e1c9ecc8723962eb73082eb5d",
       "data/design/strategic-scouting-rules.mjs": "bfabceff0fb2a39069482d654a4609c0664024d6da081b7544118b1b08321b49",
       "data/design/strategic-support-rules.mjs": "fb77ac41718f4f59f4f5fbf86c24a05cc3954c1027289569b6c0956fe549dea9",
@@ -7757,7 +7757,7 @@
       "decision-summary-view.mjs": "66de6c34be37393f7aea96e53c956121e7d16d8d944692bdcb03d19522901399",
       "defense-line.mjs": "bb9a41df1aed0c2826d1c65eefb88b79965bbe49dc9f334c87367c28c96ceaed",
       "deployment-support.mjs": "17e1af2f50c7a57cd25723be7db0bec7b808c2b7eff5b47fc34f0816cfaea09e",
-      "design-catalog.mjs": "8f96b15cd72e492b604e016afc8ffe5b4e114b44a87005748aa6542785c66023",
+      "design-catalog.mjs": "b153b41a221279759c87e44006e3a5323dc2a9fed30eb6632543efe0a5de5c52",
       "design-strategy-validation.mjs": "48cfae5122ac7dca6eb928fc868ba68802648b20e89fe88ab785274921b72403",
       "detail-panels.mjs": "0318c2823908876f8ba61e507d16189fa8fefd9c8e8a80702bc5e13018d0ad82",
       "diplomacy-relations.mjs": "d86571e07f1d03d1e2b988d0e6015c306b678e9b5af70b41d6a716c6270b519f",
@@ -7788,7 +7788,7 @@
       "economy.mjs": "68f54b27dc1ad2d63d6bf1310f17193d3e9be1e557f305e0ee93313d6e570135",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "e12fd00f9933217c91db0463096a4dad193c7121d74d1dd40fe1e423920e6efa",
-      "engine.mjs": "c1cf8e99929ac8635028e3c3d986c2c8e4e5cc7a878e13d3f09724e342270ea3",
+      "engine.mjs": "dbb2bb305b9d04888b4abaa91a35269b62dbd2905332c201d49b1c40effbe518",
       "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
       "faction-affairs.mjs": "d34bd6660b5dfbd5f3a6ead0a58c2aebeeb2e825f72bd4584aa430fdcfe9ba63",
       "faction-directory.mjs": "7eacd4ded745c5bbb5c52de6e0843c9faf82f9659fb3234aca81a425e0262cb9",
@@ -7951,7 +7951,7 @@
       "stratagem-combinations.mjs": "f96eda3c7beec6ee9f426855cb8ff9178fe3aa06e2762c5318f76274e57d1ff7",
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
-      "stratagems.mjs": "21fdce6204799658c13fc9bf0979b75187788187c6a8968c34a5494923005162",
+      "stratagems.mjs": "975ccd72b91429a1f50bdc7fa7b4e04f4943a0c42342f9b28c62196e0abf5bd0",
       "strategic-ai.mjs": "6889d35914c3996200fc77b6ed28481d047fe1feaaa8e7b95157f090770cd185",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
@@ -8202,11 +8202,11 @@
       "screenshots": "unchanged"
     },
     "action-8": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "a20aa992bd8ca965ed9e66dc07486786ca3e7b58340755d42b2fcc722af45e84",
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-9": {
@@ -8250,19 +8250,19 @@
       "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "cfe2df5df11590fea0f38b3496ed2089fb5996df3381c45a033c5f46422f330c",
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-15": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "7872e57591b925d2591d4a49e792a82e8a7c06daa34eefa38d57aaac2c90a683",
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-16": {
@@ -8338,11 +8338,11 @@
       "screenshots": "recaptured"
     },
     "action-25": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "430da463e45f92821d346ed0d7d07626163dea103c3e7dadc69e35c8a21200e3",
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-26": {
@@ -8354,11 +8354,11 @@
       "screenshots": "unchanged"
     },
     "action-27": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "875aa46f69042864a45d6424658a97ca9dc062ea4a4fbed75a8b650b60a08d54",
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-28": {
@@ -8466,11 +8466,11 @@
       "screenshots": "unchanged"
     },
     "action-41": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "a1f37dd7583887cfa6b527ef76397e27eb67d774a4501c632f91e02af00e81b0",
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-42": {
@@ -8498,35 +8498,35 @@
       "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "3110b33e4ae81c9679db5d5ec65cb59f38beead8cd82ff9ff91986bc9bbc077f",
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-46": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "c026e51b8e74f787319833540e801af420ce2e1dd3bbe82bcefbe867521f404d",
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-47": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "b4cfbfe39ef664ffe15a58e46a4775a4d5c50d065b3e13aeb0bfaddb8b5520f2",
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-48": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "6c384fd976955ff9d8909365b1a68a07f5c2822731de4d1898f207870d1e282a",
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-49": {
@@ -8546,11 +8546,11 @@
       "screenshots": "unchanged"
     },
     "action-51": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "4f1016446aa30e7a4df3509ff2652c1f463614d531079717ee735a1c40c54e38",
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-52": {
@@ -8562,19 +8562,19 @@
       "screenshots": "recaptured"
     },
     "action-53": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "87c8cceb9c89667efd5e31bd40023cdf876417f7cbdf299a12c28c0ba9bf1a1d",
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-54": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "71d429254da3838d5cd281fcb124668b4800354af92aae115db08d264eda4e25",
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged"
     },
     "action-55": {
@@ -8762,20 +8762,20 @@
       "screenshots": "recaptured"
     },
     "action-78": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "4d5cf6b862296fbb0217b935cd3ca3e47cbe594b052572be73aad54c3c8607fc",
-      "reviewedAt": "2026-12-25T10:36:47.860Z",
-      "note": "全军军略实测曹操七队，郭嘉奇兵突入只增加一队。范围军略复拍选区、横屏、取消再选和确认施放。",
+      "contentHash": "9f3fbf9af40f0920f22d585c40cb8bde05e161f18d61cedee68e13e3957a2180",
+      "reviewedAt": "2026-12-25T10:44:01.775Z",
+      "note": "实拍郭嘉奇兵突入卡片，显示额外一队和入场战意加9，曹操七队增至八队。",
       "screenshots": "recaptured"
     },
     "action-79": {
-      "revision": "9eab4ddaf7c38f18d22524a9908e7f71b17daca362d2d04c38a59e418d9b6605",
+      "revision": "beb22e3bd25a289abcdda31db18a4b4b38d03271f6b538810c9770272fe50210",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "c1ef5a114e4e76a78ed13c11eb458c2a38e86337d4d46613df89ee5202888ab1",
-      "reviewedAt": "2026-12-25T10:36:47.860Z",
-      "note": "全军军略实测曹操七队，郭嘉奇兵突入只增加一队。范围军略复拍选区、横屏、取消再选和确认施放。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:44:06.369Z",
+      "note": "已对照范围军略施放入口与刚复拍的选区、横屏、取消和确认流程。此次仅调整奇兵突入的结算与军略卡，范围预览未变。",
+      "screenshots": "unchanged"
     },
     "action-80": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",

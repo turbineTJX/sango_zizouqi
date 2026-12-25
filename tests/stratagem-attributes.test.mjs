@@ -51,7 +51,7 @@ test('caster attributes scale variable effects but never grant a second reserve 
   const id=s.roster[0],profiles=[60,80,100].map(n=>stratagemProfile(key,{id,leadership:n,intellect:n}));
   const primary=p=>s.scaling==='strength'?p.strength:s.scaling==='resolve'?p.resolve:s.scaling==='disciplineDuration'?commandProtectionDuration(100,p.power):p.duration;
   if(key==='reinforce')assert.deepEqual(profiles.map(p=>p.count),[1,1,1]);
-  else assert.deepEqual(profiles.map(primary),s.combination||s.scaling==='duration'?[Math.round(s.duration*.5),s.duration,Math.min(s.cooldown-1,s.duration*2)]:[primary(profiles[1])/2,primary(profiles[1]),primary(profiles[1])*2],key);
+  assert.deepEqual(profiles.map(primary),s.combination||s.scaling==='duration'?[Math.round(s.duration*.5),s.duration,Math.min(s.cooldown-1,s.duration*2)]:[primary(profiles[1])/2,primary(profiles[1]),primary(profiles[1])*2],key);
   assert.equal(stratagemProfile(key,{id,leadership:120,intellect:120}).power,2);
   assert.equal(stratagemProfile(key,{id,leadership:0,intellect:0}).power,.5);
   assert.deepEqual(stratagemProfile(key,{id,force:1,politics:1,charm:1}),stratagemProfile(key,{id,force:100,politics:100,charm:100}));

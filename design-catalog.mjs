@@ -1,3 +1,4 @@
+import {COMBAT} from './combat-rules.mjs';
 import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
 import {MAP_CATEGORIES,BUILTIN_MAP_CATEGORIES} from './data/design/battle-map-categories.mjs';
 import {BANDIT_RULES} from './data/design/bandits.mjs';
@@ -230,7 +231,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   if(s.effect==='firestorm'||s.openGroundFactor!==undefined)check(s.effect==='firestorm'&&numeric(s.openGroundFactor,0,1),'stratagems.'+id+'.openGroundFactor','普通目标火势比例无效');
   const r=s.scope,path='stratagems.'+id+'.scope';
   check(typeof s.ai==='string'&&DESIGN_EFFECTS.stratagems.includes(s.ai)&&s.ai===s.effect,'stratagems.'+id+'.ai','每项军略须明确配置已实现的简单AI触发类型');
-  const scaledEffect=['shield','heal','firestorm','tacticRefresh','catastrophe','shareIntent','sowDiscord'].includes(s.effect)?'strength':s.effect==='forceReserve'?'fixed':s.effect==='cleanse'?'resolve':s.disciplineDuration?'disciplineDuration':'duration';
+  const scaledEffect=['shield','heal','firestorm','tacticRefresh','catastrophe','shareIntent','sowDiscord','forceReserve'].includes(s.effect)?'strength':s.effect==='cleanse'?'resolve':s.disciplineDuration?'disciplineDuration':'duration';
   check(s.weights&&Object.keys(s.weights).sort().join(',')==='intellect,leadership'&&Object.values(s.weights).every(w=>numeric(w,0,1))&&Math.abs(s.weights.leadership+s.weights.intellect-1)<1e-9,'stratagems.'+id+'.weights','军略须按施放者统率与智力折算');
   check(s.scaling===scaledEffect,'stratagems.'+id+'.scaling','军略效果的属性折算方式无效');
   if(s.effect==='heal')check(numeric(s.woundedRecovery,0,1)&&s.woundedRecovery>0&&numeric(s.baseStrength,0,1)&&s.baseStrength>0,'stratagems.'+id,'救治伤兵比例及单次兵力上限须大于0且至多100%');
@@ -265,7 +266,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   check(Number.isInteger(s.cooldown)&&s.cooldown>0&&s.cooldown>maxDuration,'stratagems.'+id+'.cooldown','军略须有独立冷却且长于最高属性持续时间');
   check(Array.isArray(s.roster)&&s.roster.length>0&&new Set(s.roster).size===s.roster.length&&s.roster.every(id=>exists(tables.officers,id)),'stratagems.'+id+'.roster','军略须有明确人物名单');
   check([0,1,2].includes(s.side),'stratagems.'+id+'.side','军略目标阵营无效');
-  if(s.effect==='forceReserve')check(r?.shape==='reserve'&&s.side===0&&s.baseCount===1&&s.maxUses===1&&s.duration===0,'stratagems.'+id,'奇兵出场规则无效');
+  if(s.effect==='forceReserve')check(r?.shape==='reserve'&&s.side===0&&s.baseCount===1&&Number.isSafeInteger(s.baseStrength)&&s.baseStrength>0&&s.baseStrength*(attr?.max??2)<=COMBAT.intentCap&&s.maxUses===1&&s.duration===0,'stratagems.'+id,'奇兵出场规则无效');
   if(s.effect==='tacticRefresh')check(r?.shape==='army'&&s.side===0&&numeric(s.baseStrength,.1,.5)&&s.maxUses===1&&s.duration===0,'stratagems.'+id,'战法整备规则无效');
   if(s.effect==='catastrophe')check(r?.shape==='battlefield'&&s.side===2&&s.maxUses===1&&s.duration===0&&s.strikes===8&&s.strikeRadius===2&&s.randomDamage?.min===.75&&s.randomDamage?.max===1.25&&numeric(s.baseStrength,.1,.3),'stratagems.'+id,'雷火范围与随机伤害规则无效');
   if(s.effect!=='catastrophe')check(s.side!==2&&r?.shape!=='battlefield'&&s.strikes===undefined&&s.strikeRadius===undefined&&s.randomDamage===undefined,'stratagems.'+id,'未接入雷火参数');

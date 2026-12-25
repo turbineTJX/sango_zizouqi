@@ -376,7 +376,7 @@ export const STRATAGEM_DESIGNS = {
     "duration": 0,
     "cooldown": 96,
     "maxUses": 1,
-    "description": "每方每场一次。可突破通常上场人数和补位封锁，让一队已抵达的后备进入可用空位。该队溃败或离场后，额外名额消失。",
+    "description": "每方每场一次。可突破通常上场人数和补位封锁，让一队已抵达的后备进入可用空位。该队入场时额外获得战意，基准8点，按施放者统率与智力折算为4～16点。该队溃败或离场后，额外名额消失。",
     "side": 0,
     "effect": "forceReserve",
     "icon": "wind",
@@ -388,7 +388,8 @@ export const STRATAGEM_DESIGNS = {
       "leadership": 0.3,
       "intellect": 0.7
     },
-    "scaling": "fixed",
+    "baseStrength": 8,
+    "scaling": "strength",
     "roster": [
       "jia",
       "person-371",

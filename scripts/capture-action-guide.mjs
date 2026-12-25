@@ -1145,7 +1145,8 @@ const groups={
   await click('choose-stratagem');
   const order=page.locator('[data-command="reinforce"]');
   assert.ok(await order.isEnabled());
-  await shot('stratagem-army','郭嘉提供奇兵突入，已到的后备可以上场');
+  assert.match(await order.innerText(),/战意\s*\+9/);
+  await shot('stratagem-army','郭嘉施放奇兵突入，一队后备可额外获得9点入场战意');
   const units=page.locator('.battle-unit.side-0'),before=await units.count();
   await order.click();
   await page.waitForFunction(n=>document.querySelectorAll('.battle-unit.side-0').length>n,before);

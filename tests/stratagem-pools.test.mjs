@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
-import {STRATAGEMS,STRATAGEM_POOL,officerStratagems,stratagemEligible,stratagemLimit,commanderStratagems,selectStratagemSource,stratagemProfile} from '../stratagems.mjs';
+import {STRATAGEMS,STRATAGEM_POOL,officerStratagems,stratagemEligible,stratagemLimit,commanderStratagems,selectStratagemSource,stratagemProfile,stratagemEffectSummary,battleStratagemProfile} from '../stratagems.mjs';
 import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 import {nationalWorld,nationalRoster} from '../national-scenarios.mjs';
 import {createScenario} from '../scenarios.mjs';
@@ -10,7 +10,7 @@ import {frontlineCapacity} from '../army-trait-rules.mjs';
 
 function chargedArmy(leader,advisor){
  const seed=11101,entry=id=>({id,type:'spear',troops:4000,level:10,retreatAt:null});
- const ownTeam=['cao','liao','jia','dun','yuanxia','he','gao','yan','jin','person-17'].map(entry);
+ const ownTeam=['cao','liao','jia','person-147','person-482','he','gao','yan','jin','person-17'].map(entry);
  const enemyTeam=['shao','wen','person-70','person-186','person-516','person-243','person-439','person-433','person-255'].map(entry);
  const state=createScenario('custom-battle',seed,20,null,{seed,terrain:'land',ownTeam,enemyTeam,ownTeamRoles:{leader,advisor},enemyTeamRoles:{leader:'shao',advisor:'shao'}});
  const b=state.battle;
@@ -29,6 +29,32 @@ test('Zhang Liao gives rapid advance in either office without creating a slot',(
   assert.equal(activeUnits(b,0).length,cap);
   validateSave(structuredClone(state));
  }
+});
+test('only the summoned reserve gets the commander’s previewed intent on top of normal entry bonuses',()=>{
+ for(const [advisor,bonus] of [['person-147',4],['jia',9],['person-482',12]]){
+  const state=chargedArmy('cao',advisor),b=state.battle,profile=battleStratagemProfile(b,'reinforce');
+  assert.equal(profile.strength,bonus);
+  assert.ok(stratagemEffectSummary(profile).includes('战意 +'+bonus));
+  const units=b.sides[0].units,entrant=units.find(u=>u.status==='reserve');
+  const others=units.filter(u=>u!==entrant),before=others.map(u=>u.intent);
+  assert.equal(issueCommand(b,'reinforce'),null);
+  assert.deepEqual(others.map(u=>u.intent),before);
+  assert.deepEqual(b.sides[0].stratagemEvents[0].units,[entrant.id]);
+  // The same roster also gives the reserve 5 intent through 神速.
+  assert.equal(entrant.intent,5+bonus);
+  const restored=validateSave(structuredClone(state)).battle;
+  assert.equal(restored.sides[0].units.find(u=>u.id===entrant.id).intent,entrant.intent);
+  assert.equal(frontlineCapacity(restored,0),8);
+ }
+});
+test('two reserve commanders use one stronger source and respect the intent cap',()=>{
+ const state=chargedArmy('jia','person-482'),b=state.battle;
+ const entrant=b.sides[0].units.find(u=>u.status==='reserve');
+ entrant.intent=94;
+ assert.equal(issueCommand(b,'reinforce'),null);
+ assert.equal(b.lastCommand.source.id,'person-482');
+ assert.equal(entrant.intent,100);
+ assert.equal(activeUnits(b,0).length,7);
 });
 test('Cao Cao retains a refillable seventh slot after the sole extra reserve leaves',()=>{
  const state=chargedArmy('cao','jia'),b=state.battle;

@@ -606,11 +606,18 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
       const waiting=arrivedReserves(b,side),entered=[];
       while(waiting.length&&entered.length<profile.count&&activeUnits(b,side).length<11){
         const u=ai?rankEnemyReserves(b,waiting,side)[0]:waiting[0];waiting.splice(waiting.indexOf(u),1);
-        if(!spawn(b,u))continue;entered.push(u);battleLog(b,`${strategy.name}：${u.name}额外投入战线。`);
+        if(!spawn(b,u))continue;entered.push(u);
       }
       if(!entered.length)return '后备部队没有可用的出场位置';
       b.sides[side].stratagemEvents.push({key:command,source:{...profile},castTick:b.tick,units:entered.map(u=>u.id)});
-      finishEntries(b,side,entered);recordContribution(provider,'support',entered.length);
+      finishEntries(b,side,entered);
+      for(const u of entered){
+        const before=u.intent;
+        gainIntent(u,profile.strength);
+        const gained=u.intent-before;
+        battleLog(b,profile.name+'「'+strategy.name+'」：'+u.name+'额外上阵'+(gained?'，战意 +'+gained:'')+'。');
+      }
+      recordContribution(provider,'support',entered.length);
     }
     else if(effect==='tacticRefresh') {
       const units=refreshCandidates(b,side).map(u=>commandRefresh(u,profile,b.tick));

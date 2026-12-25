@@ -25,6 +25,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "map-detail-level.mjs",
         "number-rules.mjs",
@@ -1803,6 +1804,7 @@
         "data/design/treasures.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "list-sort.mjs",
@@ -2960,6 +2962,7 @@
         "data/design/battle-branches.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "page-guides.mjs",
         "strategic-workspace.css",
         "ui-theme.css"
@@ -3085,6 +3088,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "map-3d-renderer.mjs",
         "map-3d-shaders.mjs",
@@ -3598,6 +3602,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "faction-directory.mjs",
         "famous-officers.mjs",
         "index.html",
@@ -3760,6 +3765,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "faction-directory.mjs",
         "famous-officers.mjs",
         "index.html",
@@ -3923,6 +3929,7 @@
         "data/design/battle-branches.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "page-guides.mjs",
         "strategic-workspace.css",
         "ui-theme.css"
@@ -4041,6 +4048,7 @@
         "data/design/battle-branches.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "page-guides.mjs",
         "strategic-workspace.css",
         "ui-theme.css"
@@ -4251,8 +4259,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -4516,6 +4524,7 @@
         "domestic-feedback.mjs",
         "domestic-proposal-view.mjs",
         "domestic.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
         "map-3d-renderer.mjs",
@@ -4909,6 +4918,7 @@
         "domestic-proposal-view.mjs",
         "domestic-staffing.mjs",
         "domestic.mjs",
+        "engine.mjs",
         "faction-affairs.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
@@ -5080,6 +5090,7 @@
         "domestic-proposal-view.mjs",
         "domestic-staffing.mjs",
         "domestic.mjs",
+        "engine.mjs",
         "faction-affairs.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
@@ -5242,6 +5253,7 @@
         "domestic-feedback.mjs",
         "domestic-proposal-view.mjs",
         "domestic.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
         "map-3d-renderer.mjs",
@@ -5493,8 +5505,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -5611,8 +5623,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -6103,6 +6115,7 @@
         "domestic-proposal-view.mjs",
         "domestic-staffing.mjs",
         "domestic.mjs",
+        "engine.mjs",
         "faction-affairs.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
@@ -6265,6 +6278,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "finance-view.mjs",
         "index.html",
@@ -6402,6 +6416,7 @@
         "domestic-direction-view.mjs",
         "domestic-proposal-view.mjs",
         "domestic.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
         "index.html",
@@ -6563,6 +6578,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "map-3d-renderer.mjs",
         "map-3d-shaders.mjs",
@@ -6696,6 +6712,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "map-3d-renderer.mjs",
         "map-3d-shaders.mjs",
@@ -6820,6 +6837,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "map-3d-renderer.mjs",
         "map-3d-shaders.mjs",
@@ -6945,6 +6963,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "map-3d-renderer.mjs",
@@ -7138,8 +7157,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -7424,8 +7443,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -11928,8 +11947,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "lightTransfer",
@@ -13050,8 +13069,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -13148,8 +13167,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -13245,8 +13264,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -13338,8 +13357,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:23.718Z",
-      "note": "核对城内编制增减、调任和等待命令各步骤。共享战斗规则调整只涉及军略，未改编制、兵力返还、调任或冲突处理，原图与步骤均未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -13964,8 +13983,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -14398,8 +14417,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -14499,8 +14518,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T10:37:19.851Z",
-      "note": "逐项核对内政和外交的选人、提案与签署步骤。共享文件仅改战斗版本、军略分配与效果校验，任职、预计成效、预算和审批界面未变。",
+      "reviewedAt": "2026-12-25T10:44:11.110Z",
+      "note": "逐项对照原有核对记录与步骤，四个共享文件的差异限于战斗规则号、奇兵入场战意与校验。内政、外交、城内编制和调任等待界面均无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -14798,6 +14817,7 @@
         "design-catalog.mjs",
         "diplomacy-view.mjs",
         "diplomatic-matrix.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "list-sort.mjs",
@@ -14942,6 +14962,7 @@
         "design-catalog.mjs",
         "diplomacy-view.mjs",
         "diplomatic-matrix.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "list-sort.mjs",
@@ -15438,6 +15459,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "map-3d-renderer.mjs",
@@ -15572,6 +15594,7 @@
         "data/design/treasures.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "list-sort.mjs",
@@ -15710,6 +15733,7 @@
         "data/design/treasures.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "list-sort.mjs",
@@ -15849,6 +15873,7 @@
         "data/design/treasures.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "list-sort.mjs",
@@ -17535,6 +17560,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "index.html",
         "list-sort.mjs",
@@ -18597,6 +18623,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "field-rules.mjs",
         "field-save.mjs",
@@ -18713,6 +18740,7 @@
         "data/design/battle-branches.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "page-guides.mjs",
         "ui-theme.css"
       ],
@@ -18893,8 +18921,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-25T10:36:47.860Z",
-      "note": "全军军略实测曹操七队，郭嘉奇兵突入只增加一队。范围军略复拍选区、横屏、取消再选和确认施放。",
+      "reviewedAt": "2026-12-25T10:44:01.775Z",
+      "note": "实拍郭嘉奇兵突入卡片，显示额外一队和入场战意加9，曹操七队增至八队。",
       "screenshots": "recaptured",
       "captureGroups": [
         "reserveOrder"
@@ -18991,9 +19019,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-25T10:36:47.860Z",
-      "note": "全军军略实测曹操七队，郭嘉奇兵突入只增加一队。范围军略复拍选区、横屏、取消再选和确认施放。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:44:06.369Z",
+      "note": "已对照范围军略施放入口与刚复拍的选区、横屏、取消和确认流程。此次仅调整奇兵突入的结算与军略卡，范围预览未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders"
       ]
@@ -20543,6 +20571,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
         "map-3d-renderer.mjs",
@@ -20698,6 +20727,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
         "map-3d-renderer.mjs",
@@ -20843,6 +20873,7 @@
         "data/design/tactics.mjs",
         "decision-items.mjs",
         "design-catalog.mjs",
+        "engine.mjs",
         "famous-officers.mjs",
         "governor-supervision.mjs",
         "map-3d-renderer.mjs",
