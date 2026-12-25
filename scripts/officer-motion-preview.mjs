@@ -186,20 +186,21 @@ export function createComparison(panel,skills,forms) {
     if(playing&&(form?.id!==unitForm.id||actions?.[0]!==next[0]))time=.06;
     actions=next;form=unitForm;
     panel.querySelectorAll('figcaption strong').forEach((n,i)=>n.textContent=i?skill.advanced:skill.skill);
-    el('[data-hint]').textContent=actions[0].hint;
+    el('[data-hint]').textContent=actions[1].hint;
     refresh();
   }
   // The enlarged view can browse every pair without changing the selected
   // officer, filters, aptitude or loadout in the page underneath it.
   const picker=modal.querySelector('select');
-  let original;
+  let original,selected;
   const examples=skills.map(skill=>forms.find(f=>f.name===skill.role&&f.names.includes(skill.skill))||
     forms.find(f=>f.names.includes(skill.skill)));
   skills.forEach((s,i)=>picker.add(new Option(examples[i].name+'　'+s.skill+' / '+s.advanced,s.skill)));
   function browse(index){
     picker.selectedIndex=(index+skills.length)%skills.length;
     const i=picker.selectedIndex;
-    show(skills[i],i===original.index?original.form:examples[i]);
+    if(i===original.index)show(selected,original.form);
+    else show(skills[i],examples[i]);
   }
   modal.querySelector('[data-prev]').onclick=()=>browse(picker.selectedIndex-1);
   modal.querySelector('[data-next]').onclick=()=>browse(picker.selectedIndex+1);
@@ -208,15 +209,16 @@ export function createComparison(panel,skills,forms) {
     if(modal.open){modal.close();return;}
     picker.value=actions[0].base;
     original={form,index:picker.selectedIndex};
-    picker.selectedOptions[0].text=form.name+'　'+actions[0].base+' / '+actions[0].advanced;
+    picker.selectedOptions[0].text=form.name+'　'+actions[0].base+' / '+actions[1].advanced;
     modal.append(panel);expand.textContent='收起';modal.showModal();refresh();
   };
   modal.onclose=()=>{
     const {index}=original,skill=skills[index];
     picker.options[index].text=examples[index].name+'　'+skill.skill+' / '+skill.advanced;
-    host.append(panel);expand.textContent='放大';show(skill,original.form);
+    host.append(panel);expand.textContent='放大';show(selected,original.form);
   };
   return function compare(parent,skill,unitForm){
+    selected=skill;
     host=parent;
     host.append(panel);
     show(skill,unitForm);

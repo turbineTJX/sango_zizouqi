@@ -80,7 +80,7 @@ const mapping=`
 设置撤离目的地|retreat-node
 重置阵型|battle-reset
 开始战斗|battlefield council|完成任命、选阵与部署 → 用勾号确认或叉号取消站位预览 → 开战
-查看战场与部队|reinforcement-intel battlefield battle-unit formation-details battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点击战况查看各批次，在后备序列查看可补位和待援部队 → 点部队或头像 → 战况简报 → 点击状态名或悬停查看效果 → 按需展开属性影响、完整属性或战法说明|在场部队展开“详细情报”可查军团阵法、本队阵位和加成。攻城时还能查看攻方各队的攻城职责。陆军和舰船各有六格，武将按战况自动选用已掌握的招式。携带兵器另附一招，平时仍按原兵种普攻。点战法查看当前威力、门槛与效果。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起；手机轻点查看。数值显示整数；移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板；返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。
+查看战场与部队|reinforcement-intel battlefield battle-unit formation-details battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点击战况查看各批次，在后备序列查看可补位和待援部队 → 点部队或头像 → 战况简报 → 点击状态名或悬停查看效果 → 按需展开属性影响、完整属性或战法说明|在场部队展开“详细情报”可查军团阵法、本队阵位和加成。攻城时还能查看攻方各队的攻城职责。陆军和舰船各有六格，武将按战况自动选用已掌握的招式。携带兵器另附一招，平时仍按原兵种普攻。点战法查看当前威力、门槛与效果。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起；手机轻点查看。数值显示整数；移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板；返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。点击羁绊可查同阵人选，悬停看每队实际加点。同伴离场就会失去对应加点。满档说明中提到的个人进阶战法用尽后，可借军略重整一次。
 暂停与变速|battlefield stratagem-result|点击播放或暂停图标 → 点击速度按钮切换倍速|速度依次为正常、2倍、4倍和半速。焦点在战场空白处时，按一次空格可开战、暂停或继续。焦点在军议的“任命”或“撤离设置”上时，空格展开或收起该项。主动暂停和查看部队详情会暂停所有战场。确认切换视图并完成加载后自动继续，玩家同时只指挥一场。
 施放全军型军略|stratagem-army stratagem-army-result|点击军略条暂停 → 查看军略提供者、冷却剩余回合与本场次数 → 点击可用项 → 自动继续战斗|军略条满且有可用项时显示“施放军略”。显示“暂不可施放”时仍可打开列表查看原因。奇兵突入每方每场限一次，可多派一队已抵达的后备进入空位。军略卡显示施放者能为该队增加的入场战意，战意最高100点。该队溃败或离场后，额外名额消失。成功后短暂标记实际作用对象。
 施放范围军略|stratagem-list stratagem-area stratagem-landscape stratagem-result|点击军略条暂停 → 选择可用军略 → 选落点 → 按需旋转 → 核对目标和效果 → 施放 → 自动继续战斗|军略简述用“少量”“大量”等词说明强弱，点“详情”可查看当前主将提供的具体效果。抚军安众需要本场仍有可救伤兵。火烧连营的矩形范围可以转向。攻心乱敌可以打断正在蓄势的战法。取消或按 Esc 保留充能与暂停。
@@ -91,7 +91,7 @@ const mapping=`
 战后补任|postbattle-roles standalone-appointments standalone-journal
 开始普通模式|lobby scenarios faction opening-cities opening-officers map opening-ready|选剧本和势力 → 开始游戏 → 在地图下方查看首旬筹划|点侦察目标可从标出的城市选人。也可以先安排内政、收起筹划栏或直接点“进行”。筹划期间不走时间。
 全 AI 观察|scenarios observer-faction observer-map|首页 → 普通模式 → 选择剧本 → 选择观察势力 → 勾选“观战” → 开始观战|局中使用“切换视角”按钮改变观察势力，军政与战斗由 AI 安排。
-开始历史战役|lesson-catalog lesson-deploy lesson-review historical-resume|战役模式 → 进入布阵 → 调整站位，需要提示时点本关教学主题 → 开战 → 核阅战果 → 下一战或同局重试|从合肥开始逐步学习，也能直接选择任一关。调整双方与援军时点“调整剧本”进入编辑。列表上方显示上次战役的地图与进度，可继续布阵、接着打或查看战报。读取中可返回首页。另开战役前可先将当前进度保存为命名档。
+开始历史战役|lesson-catalog lesson-deploy lesson-review historical-resume|战役模式 → 进入布阵 → 调整站位，需要提示时点本关教学主题 → 开战 → 核阅战果 → 下一战或同局重试|从合肥开始逐步学习，也能直接选择任一关。下邳可将貂蝉换进首发，和吕布、陈宫同场凑满倾国。让貂蝉领弓弩，她的离间可将封谋进阶为连环计。等倒戈结束后保持满档，再施放军略可以策反新目标。调整双方与援军时点“调整剧本”进入编辑。列表上方显示上次战役的地图与进度，可继续布阵、接着打或查看战报。读取中可返回首页。另开战役前可先将当前进度保存为命名档。
 编辑自定义战役|custom-editor custom-army custom-reinforcements custom-review|自定义战役 → 选择地图与场景 → 编辑双方军团 → 设置援军 → 核阅开战
 编辑单支战役军团|custom-army custom-select custom-roles custom-army-review|该军编制 → 新增或调整部队 → 选择已编队伍 → 任命军团长、军师 → 核阅确认
 新建或修改地图|map-editor map-preview map-library|地图编辑器 → 选择用途分类 → 新图或载入 → 绘制地形与道路 → 预览 → 保存或用于战役

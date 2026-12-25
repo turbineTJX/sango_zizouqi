@@ -1,14 +1,45 @@
-import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
-import {createRequire} from 'node:module';import {spawn} from 'node:child_process';import {mkdirSync,writeFileSync} from 'node:fs';import assert from 'node:assert/strict';
-import {xiapiState,adaptedPlans} from './xiapi-player-lab.mjs';import {validateSave} from '../engine.mjs';
+import {createRequire} from 'node:module';
+import {spawn} from 'node:child_process';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
+import assert from 'node:assert/strict';
+import {xiapiCompany} from './xiapi-player-lab.mjs';
+
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const plan=adaptedPlans.find(p=>p.id==='concentrated-center'),state=xiapiState(plan,198198,{lock:false});validateSave(structuredClone(state));
-mkdirSync('outputs/xiapi-playability',{recursive:true});writeFileSync('outputs/xiapi-playability/推荐布阵-38000.json',JSON.stringify(state,null,2));writeFileSync('outputs/xiapi-playability/推荐布阵-34200.json',JSON.stringify(xiapiState(plan,198198,{ratio:.9,lock:false}),null,2));
-const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4238',SANGO_ART:'local'},stdio:'pipe',windowsHide:true});let browser;
+const folder=process.env.SANGO_XIAPI_OUT||'work/xiapi-playability',port=process.env.SANGO_PORT||'4238';
+await mkdir(folder,{recursive:true});
+const deployment=folder+'/下邳之战-五将同阵.json';
+await writeFile(deployment,JSON.stringify(xiapiCompany(),null,2));
+const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'local'},stdio:'pipe',windowsHide:true});
+let browser;
 try{
- await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(new Error('server exit '+c)));});browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await addSaveFixture(page, (s, seedSave)=>seedSave('sango-historical-battle-v1',JSON.stringify(s)),state);await page.goto('http://127.0.0.1:4238/#historical-battle');await page.locator('#battle-board').waitFor();assert.equal(await page.locator('.battle-unit.side-0').count(),6);
- const beauty=page.locator('#battle-bonds [data-id="bondBeauty"]'),valor=page.locator('#battle-bonds [data-id="bondValor"]');assert.match(await beauty.innerText(),/2\/3/);assert.match(await valor.innerText(),/3\/4/);
- await page.screenshot({path:'outputs/xiapi-playability/推荐布阵-桌面.png',animations:'disabled'});await beauty.hover();await page.locator('#bond-contributors-tooltip').waitFor({state:'visible'});assert.equal(await page.locator('#bond-contributors-tooltip [data-art-portrait]').count(),1);assert.match(await page.locator('#bond-contributors-tooltip').innerText(),/貂蝉/);await beauty.click();let text=await page.locator('.modal').innerText();assert.ok(text.includes('命中目标8战意'));assert.ok(text.includes('命中单位有30%'));await page.locator('.modal [data-action="close"]').first().click();await valor.click();text=await page.locator('.modal').innerText();assert.ok(text.includes('伤害 +15%'));assert.ok(text.includes('30%概率'));await page.locator('.modal [data-action="close"]').first().click();
- await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'outputs/xiapi-playability/推荐布阵-窄屏.png',animations:'disabled'});assert.deepEqual(errors,[]);writeFileSync('outputs/xiapi-playability/ui-result.json',JSON.stringify({errors,units:6,beauty:'2/3',valor:'3/4',currentStrength:true,desktop:true,mobile:true},null,2));console.log('PASS legal historical player deployment, current strengths, contributor portraits, desktop/mobile');
+ await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(new Error('server exit '+c)));});
+ browser=await chromium.launch({channel:'msedge',headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:'+port+'/');
+ await importSaveFixture(page,await readFile(deployment,'utf8'));
+ await page.locator('#battle-board').waitFor();
+ assert.equal(await page.locator('.battle-unit.side-0').count(),6);
+ const panel=page.locator('#battle-bonds .bond-panel').first();
+ for(const [key,tier] of Object.entries({bondCharm:3,bondMight:4,bondSiege:4,bondAmbush:3,bondRider:3})){
+  assert.equal(await panel.locator('[data-bond="'+key+'"]').getAttribute('data-bond-tier'),String(tier),key);
+ }
+ const charm=panel.locator('[data-bond="bondCharm"]');
+ await charm.hover();
+ const hover=page.locator('#bond-contributors-tooltip');
+ await hover.waitFor({state:'visible'});
+ assert.equal(await hover.locator('[data-art-portrait]').count(),3);
+ const text=await hover.innerText();
+ for(const name of ['貂蝉','吕布','陈宫'])assert.ok(text.includes(name));
+ await charm.click();
+ const dialog=page.locator('.modal');
+ for(const name of ['貂蝉','吕布','陈宫'])assert.ok((await dialog.innerText()).includes(name));
+ assert.match(await dialog.innerText(),/连环计/);
+ assert.match(await dialog.innerText(),/军略重整/);
+ await dialog.locator('[data-action="close"]').first().click();
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+ assert.deepEqual(errors,[]);
+ console.log('下邳五将存档导入、六队上阵、实际档位、贡献武将、详情和窄屏检查通过。');
 }finally{await browser?.close();server.kill();}

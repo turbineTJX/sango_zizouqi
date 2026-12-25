@@ -1,4 +1,5 @@
-import {MOVES,UPGRADES,BRANCHES} from './data/design/battle-branches.mjs';
+import {MOVES,UPGRADES,PERSONAL_UPGRADES,BRANCHES} from './data/design/battle-branches.mjs';
+import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
 import {tacticGrid,personalTactic} from './tactics.mjs';
 import {learnedWeaponTactic} from './tactic-learning.mjs';
 
@@ -15,14 +16,21 @@ export function abilityReference(kind,id){
  const tactic=kind==='tactic',catalog=tactic?TACTICS_BOOK:kind==='stratagem'?STRATAGEMS:PASSIVES,item=catalog[id];
  if(!item)return null;
  const row=t=>[t.name,'',[t.description,...(tactic?[t.powerDescription,t.terrainDescription,t.tradeoff]:[])].filter(Boolean).join('\n')];
- return {title:tactic?'战法说明':kind==='stratagem'?'军略说明':'特性说明',groups:[{name:item.name,rows:[row(item),...(tactic?[[MOVES[id].advanced,MOVES[id].trait,MOVES[id].trait+'使'+item.name+'进阶。'+MOVES[id].enhancement+MOVES[id].bonus]]:[])]}]};
+ const rows=[row(item)];
+ if(tactic){
+  const move=MOVES[id];
+  rows.push([move.advanced,move.trait,move.trait+'使'+item.name+'进阶。'+move.enhancement+move.bonus+tacticBondText(id)]);
+  for(const [who,variant] of Object.entries(PERSONAL_UPGRADES))if(UPGRADES[who]===id)
+   rows.push([variant.advanced,variant.trait,variant.officer+'独有「'+variant.trait+'」。'+variant.enhancement+variant.bonus+RALLY_TEXT]);
+ }
+ return {title:tactic?'战法说明':kind==='stratagem'?'军略说明':'特性说明',groups:[{name:item.name,rows}]};
 }
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function abilityButton(kind,id,label,effect='') {return `<button class="text-button ability-link" data-action="ability-reference" data-kind="${esc(kind)}" data-id="${esc(id)}" ${effect?`data-effect="${esc(effect)}"`:''}>${esc(label)}</button>`;}
 
 export function branchMarkup(u){
- const grid=tacticGrid(u),upgrade=MOVES[UPGRADES[u.id]];
+ const grid=tacticGrid(u),upgrade=PERSONAL_UPGRADES[u.id]||MOVES[UPGRADES[u.id]];
  const weaponId=learnedWeaponTactic(u),weapon=weaponId&&personalTactic(u,weaponId);
  const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
  return '<div class="branch-grid">'+grid.map(({skill,known})=>{

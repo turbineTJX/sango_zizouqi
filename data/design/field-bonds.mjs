@@ -1,3 +1,4 @@
+import {MOVES,PERSONAL_UPGRADES} from './battle-branches.mjs';
 // Fixed points by stable officer ID. Groups give one, two and three points respectively.
 export const FIELD_BONDS={
  bondMusic:{
@@ -45,12 +46,12 @@ export const FIELD_BONDS={
   plan:"让最厚的一队主动承受围攻，挨打一侧的敌人也会连累背后的同伴",counter:"用远程消耗，或只派一队贴住",
   groups:[["person-77","person-242","person-567","person-237","person-249","person-569","person-593","person-65","person-153","person-385","person-110","person-404","person-342","person-108","person-547","person-69","person-161","person-147"],["person-125","person-459","person-208","person-291","person-295"],["person-390"]]},
  bondSiege:{
-  name:'攻坚',group:'兵科',actions:["携带兵器的部队攻门伤害 +15%","携带兵器的部队攻门伤害 +30%","携带兵器的部队可按兵器射程普攻城门","兵器独立攻门。每次普攻都可同步轰击射程内的城门，原部队仍能照常打人，轰门还波及门旁敌军"],
-  plan:"给前排带冲车，既能砍守军又能拆门，不再二选一",counter:"在兵器射程外截住攻门队，或逼近投石车",
+  name:'攻坚',group:'兵科',actions:["携带兵器的部队攻门伤害 +15%","携带兵器的部队攻门伤害 +30%","兵器可按自身射程普攻城门。持有者领枪戟贴敌时，自身和 1 格内友军受到的普攻与战法直接伤害减 25%","兵器随普攻独立轰门并波及门旁敌军。持有者领枪戟贴敌时，自身和 2 格内友军受到的普攻与战法直接伤害减 50%，不叠加"],
+  plan:"高顺带枪戟顶在前面，弓弩跟在两格内。攻城再带兵器轰门",counter:"绕开枪戟，远射牵制，或用灼烧消耗",
   groups:[["person-642","person-509","person-304","person-411","person-428","person-264","person-596","person-567","person-655","person-211","person-662","person-9","person-456"],["person-70","person-38"],["person-170"]]},
  bondCharm:{
-  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","首次满档后，敌军下一次发动攻势时，兵力最多的两队临阵反戈，替我军作战 8 回合"],
-  plan:"敌人重兵守一路，就让他的两支主力转身打自己的阵地",counter:"把主力分兵，或让第二批援军避开变节时段",
+  name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","敌军发起攻势时，策反兵力最多的两队 8 回合。上一轮结束后，保持满档施放军略可再策反新目标。跳过眩晕、混乱和本场已倒戈者"],
+  plan:"等上一轮倒戈结束，用军略控制一翼，让貂蝉策反另一翼",counter:"分兵出击，先逼退貂蝉或协助她的同伴",
   groups:[["person-267","person-388","person-301"],["person-425"],[]]},
  bondStrategist:{
   name:'谋主',group:'谋略',actions:["全军谋略战法伤害 +8%","全军谋略战法伤害 +16%","截下敌军第一招对敌战法，我军不受其影响","夺取敌军前两招对敌战法，原招直接落在施法者及其所在敌阵，我军免受这两招"],
@@ -69,8 +70,8 @@ export const FIELD_BONDS={
   plan:"用两位名士封住两队先手，选四位普通论客就能拦四队",counter:"用攒战意快的部队抢先出招，主力稍后进场",
   groups:[["person-123","person-3","person-367","person-307","person-114","person-152","person-265","person-421","person-454","person-493","person-531","person-619","person-475","person-305","person-259","person-191","person-144","person-456","person-450","person-51","person-60"],["person-487","person-283","person-668"],[]]},
  bondMight:{
-  name:'猛将',group:'武技',actions:["持有者普攻伤害 +10%","持有者普攻伤害 +20%","武力最高的一队每次普攻连打两下","武力最高的两队每次普攻都连打两下。对方被打到两成兵力以下，立即斩溃"],
-  plan:"把重兵分给两员猛将，从两路强行收掉残兵",counter:"用厚盾拖住猛将，在两成兵力前撤下",
+  name:'猛将',group:'武技',actions:["持有者普攻伤害 +10%","持有者普攻伤害 +20%","武力最高的一队每次普攻连打两下","武力最高两队连击，主目标不足两成兵力时斩溃。近战部队第二击横扫邻敌，受击每回合还可反扫一次。自身突进或邻敌有眩晕、混乱、破甲、封技、灼烧时横扫威力翻倍。实伤的一半可救治本队伤兵"],
+  plan:"用疾风迅雷送两员猛将贴敌，或让军师控住他们身边的敌军",counter:"远射、缴械或控住猛将，别让他贴住密集阵形",
   groups:[["person-433","person-472","person-186","person-125"],["person-99"],["person-661"]]},
  bondDuel:{
   name:'斗将',group:'武技',actions:["持有者受到的近身伤害 −12%","持有者受到的近身伤害 −24%","每名持有者首次近身接敌时挑一队单挑 6 回合。对手只能攻击他，他只受对手的伤害"],
@@ -121,6 +122,53 @@ export const FIELD_BONDS={
   plan:"第一道门可以让给攻城器械，留预备队守第二道门",counter:"先清守军，拆掉内门前别提前消耗完攻门战法",
   groups:[["person-251","person-25","person-596","person-32","person-156","person-397","person-107","person-659","person-58","person-266","person-375","person-35","person-349","person-530","person-398","person-444"],["person-342","person-68","person-226"],["person-69"]]},
 };
+
+// A companion adds one team point only while the listed native holder is
+// present. This never grants personal ownership, core status or AI weights.
+export const FIELD_PARTNERS={
+ // 吕布、张辽、高顺；貂蝉、吕布、陈宫
+ bondMight:{'person-661':['liao','person-170'],'person-99':['person-636','person-433']},
+ bondCharm:{'person-425':['person-661','person-447']},
+ bondSiege:{'person-170':['liao','person-447']},
+ // 张辽的两支旧部、司马懿的关中守军
+ bondAmbush:{liao:['person-170','person-447','person-610','person-70'],'person-226':['person-77','person-482','person-228']},
+ bondSpear:{'person-70':['liao','person-610']},
+ // 曹魏宿卫、荀氏叔侄、蜀汉北伐军，刘备与关张
+ bondTiger:{'person-472':['cao']},
+ bondMinister:{'person-255':['yu'],'person-290':['person-137','person-125','person-46']},
+ bondEscape:{'person-636':['person-99','person-433']},
+ // 江东水军、夷陵诸将、黄巾三兄弟
+ bondVanguard:{'person-371':['person-246','person-119']},
+ bondWind:{'person-246':['person-467'],'person-603':['person-117','person-295'],'person-404':['person-436','person-441']},
+ // 西凉马氏、河北诸将、南中诸部
+ bondRider:{'person-516':['person-513']},
+ bondRelief:{he:['yan','wen']},
+ bondDuel:{yan:['shao']},
+ bondTerrain:{'person-569':['person-249','person-208']},
+};
+
+// Only an upgraded move can use a full formation bonus. Multiple matching
+// bonds unlock the same effect once. The battle guide uses this same table.
+export const TACTIC_BONDS={
+ breakout:{bonds:['bondMight'],effect:'有友军相邻或只打中一队，也能发挥 185% 威力'},
+ pursuitCut:{bonds:['bondMight','bondRelief'],effect:'敌军没有负面状态也能发挥 245% 威力'},
+ rush:{bonds:['bondAmbush','bondRider','bondVanguard'],effect:'命中后自身突进 3 回合'},
+ spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾'},
+ silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲 5 回合'},
+ 'person-425':{bonds:['bondCharm'],effect:'倒戈改为 8 回合，已有倒戈者则把剩余时间续至 8 回合'},
+};
+export const RALLY_TEXT='本人进阶战法用尽后，保持对应满档再施军略可恢复一次，冷却清除，战意补至门槛。每人每战限一次。';
+export function tacticBondText(id){
+ const rule=TACTIC_BONDS[id];
+ return rule?rule.bonds.map(k=>FIELD_BONDS[k].name).join('或')+'满档时，'+rule.effect+'。'+RALLY_TEXT:'';
+}
+for(const [id,{bonds,effect}] of Object.entries(TACTIC_BONDS)){
+ for(const key of bonds){
+  const {actions}=FIELD_BONDS[key];
+  const move=PERSONAL_UPGRADES[id]||MOVES[id];
+  actions[actions.length-1]+='。'+move.trait+'·'+move.advanced+'，'+effect;
+ }
+}
 
 // These eight bonds always require the original two-point officer for the last tier.
 export const CORE_BOND_OFFICERS=Object.freeze({

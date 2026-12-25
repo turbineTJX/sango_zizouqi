@@ -34,6 +34,7 @@ function attackGroup(b,u,id,targets,api,scale,options={}){
   if(n>0){total+=n;hits.push(t);}
  }
  if(hits.length)receipt(b,u.side,id,u,hits,'命中 '+new Set(hits).size+' 队，伤害 '+total,total);
+ return total;
 }
 function branchAttack(b,u,id,targets,api){
  if(!targets.length||u.field.branchAt>b.tick)return;
@@ -77,8 +78,21 @@ export function fieldAction(b,u,api){
   if(t)branchAttack(b,u,id,[t,t],api);
  }
 }
+function champion(b,u,level){
+ return level>=4&&fieldUnits(b,u.side).sort((a,c)=>c.force-a.force||inOrder(a,c)).slice(0,level-3).includes(u);
+}
+function sweep(b,u,targets,api){
+ const charge=hasStatus(b,u,'rapidAdvance')||targets.some(t=>['stun','confuse','armorBreak','seal','burn'].some(key=>hasStatus(b,t,key)));
+ const damage=attackGroup(b,u,'bondMight',targets,api,charge?2:1);
+ if(damage)api.heal(u,Math.floor(damage/2),'猛将');
+}
 export function fieldCounter(b,u,t,api){
- if(!t.field||!ready(b,t)||!adjacent(u,t)||combatFamily(t)!=='halberd'||rank(b,t.side,'bondHalberd')!==6||t.field.branchAt>b.tick)return;
+ if(!t.field||!ready(b,t))return;
+ if(!t.disengage&&!hasStatus(b,t,'disarm')&&t.field.mightAt!==b.tick&&rank(b,t.side,'bondMight')===5&&champion(b,t,5)&&unitAttributes(t,b).range===1){
+  const near=enemies(b,t).filter(e=>adjacent(t,e));
+  if(near.length){t.field.mightAt=b.tick;sweep(b,t,near,api);}
+ }
+ if(!adjacent(u,t)||combatFamily(t)!=='halberd'||rank(b,t.side,'bondHalberd')!==6||t.field.branchAt>b.tick)return;
  branchAttack(b,t,'bondHalberd',enemies(b,t).filter(a=>adjacent(t,a)),api);
 }
 export function contactEvents(b,u,api){
@@ -120,12 +134,12 @@ export function beforeBasic(b,u,t){
   extra=(ship||n===6?options:fan(u,t,options).slice(1)).slice(0,ship?Math.min(2,n-3):n===6?5:n-3);
  }
  const might=rank(b,u.side,'bondMight');
- const double=might>=4&&fieldUnits(b,u.side).sort((a,c)=>c.force-a.force||inOrder(a,c)).slice(0,might-3).includes(u);
+ const double=champion(b,u,might);
  const first=!u.field.basic,melee=adjacent(u,t),vanguard=rank(b,u.side,'bondVanguard');
  const knock=u.field.front>=0&&melee&&(vanguard===4&&first&&stats.range===1&&u.field.front===0||
    vanguard===5&&!u.field.melee&&u.field.front<2);
  const victims=knock?(vanguard===4?[t]:fan(u,t,enemies(b,u))):[];
- return {first,melee,extra,group:group&&n>=4,ship,double,might,victims,vanguard,ambush:u.field.ambush&&rank(b,u.side,'bondAmbush')===4};
+ return {first,melee,extra,group:group&&n>=4,ship,double,might,sweep:double&&might===5&&melee&&stats.range===1,victims,vanguard,ambush:u.field.ambush&&rank(b,u.side,'bondAmbush')===4};
 }
 export function afterBasic(b,u,t,snap,api){
  if(!u.field||!snap.extra)return;
@@ -137,7 +151,10 @@ export function afterBasic(b,u,t,snap,api){
  }
  if(t.isDecoy)return;
  if(extra.length)attackGroup(b,u,ship?'bondFleet':'bondHalberd',extra,api,.5);
- if(double&&alive(t)&&alive(u))attackGroup(b,u,'bondMight',[t],api,1);
+ if(double&&alive(u)){
+  if(snap.sweep)sweep(b,u,enemies(b,u).filter(e=>adjacent(u,e)),api);
+  else attackGroup(b,u,'bondMight',[t],api,1);
+ }
  if(double&&might===5&&alive(t)&&t.hp<t.initial*.2&&alive(u))api.execute(u,t);
  for(const v of victims)if(pushBack(b,u,v,vanguard===5?2:1,vanguard===5,api))receipt(b,u.side,'bondVanguard',u,[v],'冲击 '+v.name);
  if(alive(u)&&rank(b,u.side,'bondWind')>=4){

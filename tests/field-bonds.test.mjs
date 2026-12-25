@@ -4,7 +4,7 @@ import * as tactics from '../tactics.mjs';
 import {battleWounded} from '../combat-rules.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
+import {FIELD_BONDS,FIELD_PARTNERS} from '../data/design/field-bonds.mjs';
 import {BOND_IDS,BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
 import {lockDeployment,stepBattle,validateSave,makeOfficer,issueCommand} from '../engine.mjs';
@@ -13,7 +13,10 @@ import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
 import {bondContributors,bondSummary,personalBondsMarkup} from '../bond-display.mjs';
 import {removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
-import {rank,fieldMultiplier} from '../field-rules.mjs';
+import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
+import {tacticBond,finishTacticBond} from '../field-tactics.mjs';
+import {charm} from '../field-events.mjs';
+import {abilityReference} from '../ability-reference.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {unitTactics} from '../tactics.mjs';
 import {emptyEquipment} from '../troop-equipment.mjs';
@@ -218,6 +221,83 @@ for(const [id,d] of Object.entries(FIELD_BONDS)){
   resume(state);
  });
 }
+test('同阵只给团队加点，核心和同伴必须真实在场，不能借宝物冒充核心',()=>{
+ for(const [key,leads] of Object.entries(FIELD_PARTNERS))for(const [lead,peers] of Object.entries(leads)){
+  assert.ok(BOND_ASSIGNMENTS[lead][key]);
+  assert.equal(new Set([lead,...peers]).size,peers.length+1);
+  for(const p of peers){
+   const units=[lead,p].map(id=>({...makeOfficer(id,3000),side:0,status:'active',hp:3000}));
+   const b={sides:[{units}],tick:0,deploymentLocked:true};
+   const native=units.map(u=>personalBondStrength(u).levels[key]||0);
+   const row=sideBondDetails(b,0)[key];
+   assert.equal(row.points,native[0]+native[1]+1);
+   assert.equal(row.partnerPoints,1);
+   assert.equal(rank(b,0,key),row.tier+1);
+   assert.equal(bondContributors(units,b,0,key).reduce((n,r)=>n+r.points,0),row.points);
+   units.push({...units[1]});
+   assert.deepEqual(sideBondDetails(b,0)[key],row);
+   assert.equal(rank(b,0,key),row.tier+1);
+   units.pop();
+   units[0].withdrawing=true;
+   assert.equal(sideBondDetails(b,0)[key]?.points||0,native[1]);
+   assert.equal(personalBondStrength(units[1]).levels[key]||0,native[1]);
+  }
+ }
+});
+for(const side of [0,1])test('五将同阵和离场降档，双方共用同一套存档校验 '+side,()=>{
+ const {state,b,ours,army}=battle(['吕布','张辽','高顺','陈宫','貂蝉'],{side});
+ const [lu,liao,gao,chen,diao]=ours;
+ for(const [key,level] of Object.entries({bondMight:5,bondCharm:4,bondAmbush:4,bondSiege:5,bondRider:4})){
+  assert.equal(rank(b,side,key),level);
+  assert.equal(sideBondDetails(b,side)[key].points,level);
+ }
+ assert.equal(personalBondStrength(diao).levels.bondCharm,2);
+ assert.equal(personalBondStrength(lu).levels.bondCharm,undefined);
+ assert.deepEqual(new Set(army.field.full.bondCharm.members),new Set([lu.id,chen.id,diao.id]));
+ const forged=structuredClone(state);
+ forged.battle.sides[side].field.full.bondCharm.members=[lu.id,liao.id,diao.id];
+ assert.throws(()=>resume(forged),/在场羁绊/);
+ for(const change of [{status:'reserve'},{hp:0},{withdrawing:true},{statuses:{stasis:{until:1}}},{field:{turnedUntil:1}},{isDecoy:true}]){
+  const copy=structuredClone(b);
+  Object.assign(copy.sides[side].units.find(t=>t.id===chen.id),change);
+  assert.equal(rank(copy,side,'bondCharm'),3);
+  assert.equal(rank(copy,side,'bondAmbush'),3);
+  assert.equal(rank(copy,side,'bondSiege'),4);
+  assert.equal(rank(copy,side,'bondMight'),5);
+ }
+ gao.withdrawing=true;
+ assert.equal(rank(b,side,'bondMight'),4);
+ assert.equal(rank(b,side,'bondSiege'),0);
+ gao.withdrawing=false;
+ assert.equal(rank(resume(state).battle,side,'bondMight'),5);
+});
+test('枪戟贴敌才掩护两格内的队友，撤走同伴缩小保护圈，不减灼烧',()=>{
+ const x=isolate(battle(['高顺','陈宫','张辽','貂蝉'])),{b,ours:[gao,chen,liao,diao],theirs:[enemy]}=x;
+ Object.assign(diao,{x:3,y:3});
+ assert.equal(siegeCover(b,diao).source,gao);
+ assert.equal(siegeCover(b,diao).factor,.5);
+ const dot=fieldMultiplier(b,enemy,diao,{dot:true});
+ chen.withdrawing=true;
+ assert.equal(siegeCover(b,diao),null);
+ diao.x=4;
+ assert.equal(siegeCover(b,diao).factor,.75);
+ assert.equal(fieldMultiplier(b,enemy,diao,{dot:true}),dot);
+ enemy.x=8;
+ assert.equal(siegeCover(b,gao),null);
+ assert.equal(siegeCover(b,liao),null);
+});
+test('猛将近战受击反扫相邻敌军，每回合一次，救治不超过可救伤兵',()=>{
+ const {state,b,army,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry'}));
+ Object.assign(two,{x:5,y:4});
+ one.cooldown=two.cooldown=0;
+ lu.hp-=300;lu.battleDamage=300;
+ tick(b);
+ assert.equal(army.field.receipts.bondMight.count,1);
+ assert.ok([one,two].every(u=>u.hp<u.initial));
+ assert.ok(lu.healed>0&&lu.healed<=Math.floor(lu.battleDamage/2));
+ assert.equal(lu.field.mightAt,b.tick);
+ const copy=resume(state);tick(b);tick(copy.battle);assert.deepEqual(copy.battle,b);
+});
 test('music, charm and might activate together with a single team of six',()=>{
  const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','吕布','关羽']);
  assert.equal(rank(b,0,'bondMight'),5);
@@ -243,6 +323,73 @@ function cast(u,id){
  assert.ok(unitTactics(u).some(s=>s.id===id),u.name+' '+id);
  u.intent=100;u.skillReady[id]=0;
 }
+test('战法特性在命中时看本方满档，换兵、离场、再奏和反施不能额外触发',()=>{
+ for(const [names,type,id,key] of [
+  [['吕布','高顺','张辽'],'cavalry','breakout','bondMight'],
+  [['张辽','李典','乐进'],'cavalry','rush','bondAmbush'],
+  [['关羽','刘备','张飞'],'cavalry','pursuitCut','bondMight'],
+  [['高顺','张辽','陈宫'],'spear','spearThrust','bondSiege'],
+  [['陈宫','张辽','高顺'],'archer','silencePlan','bondAmbush'],
+  [['诸葛亮','魏延','姜维','王平'],'archer','silencePlan','bondMinister'],
+  [['貂蝉','陈宫','吕布'],'archer','silencePlan','bondCharm']
+ ]){
+  const {b,ours}=battle(names,{type}),u=ours[0];
+  const skill=unitTactics(u).find(s=>s.id===id);
+  assert.ok(skill?.upgrade,names[0]+' '+id);
+  assert.equal(tacticBond(b,u,skill),key);
+  assert.ok(JSON.stringify(abilityReference('tactic',id)).includes(FIELD_BONDS[key].name));
+  for(const flags of [{upgrade:null},{reprise:true},{reflected:true}])assert.equal(tacticBond(b,u,{...skill,...flags}),undefined);
+  ours.at(-1).withdrawing=true;
+  assert.equal(tacticBond(b,u,skill),undefined);
+ }
+});
+test('高顺贯甲实际命中后给近处两队加盾，距离过远或攻坚未满时没有额外保护',()=>{
+ for(const keep of [true,false]){
+  const x=isolate(battle(['高顺',keep?'张辽':'曹性','陈宫','貂蝉'])),[gao,other,chen,diao]=x.ours;
+  Object.assign(chen,{x:4,y:3});Object.assign(diao,{x:4,y:4});
+  cast(gao,'spearThrust');tick(x.b);
+  assert.ok(x.theirs[0].hp<3000);
+  for(const t of [chen,diao])assert.equal(tactics.shieldAmount(x.b,t),keep?360:0);
+  assert.equal(tactics.shieldAmount(x.b,other),0);
+  resume(x.state);
+ }
+});
+test('貂蝉独有离间，单独领弓弩也能策反，不能让普通封谋、神算或纵火继承',()=>{
+ const x=isolate(battle(['貂蝉','陈宫','周瑜'],{type:'archer'})),[diao,chen,zhou]=x.ours;
+ const skill=(u,id)=>unitTactics(u).find(t=>t.id===id);
+ assert.equal(skill(chen,'silencePlan').name,'锁谋');
+ assert.equal(skill(diao,'silencePlan').name,'连环计');
+ assert.equal(skill(diao,'silencePlan').upgrade,'离间');
+ assert.equal(skill(zhou,'wildfire').name,'燎原');
+ assert.equal(skill(zhou,'silencePlan').name,'封谋');
+ for(const type of ['archer','longbow','crossbow','ship','mengchong'])
+  assert.ok(unitTactics({...diao,formType:type}).every(t=>t.id!=='wildfire'));
+ assert.equal(rank(x.b,0,'bondCharm'),3);
+ cast(diao,'silencePlan');
+ for(let i=0;i<8&&!x.theirs[0].field.turnedUntil;i++)tick(x.b);
+ assert.equal(x.theirs[0].field.turnedUntil,x.b.tick+4);
+ assert.equal(x.theirs.filter(u=>u.field.turnedUntil).length,1);
+ assert.equal(x.army.field.charmed,undefined);
+ const saved=resume(x.state);
+ saved.battle.sides[1].units[0].field.turnedUntil++;
+ assert.throws(()=>resume(saved),/在场羁绊/);
+});
+test('连环计配倾国只延续正在倒戈的部队，空档命中另策一队，落空不触发',()=>{
+ const x=isolate(battle(['貂蝉','吕布','陈宫'],{type:'archer'})),{b,ours:[diao]}=x;
+ const s=unitTactics(diao).find(t=>t.id==='silencePlan'),api={link:tacticBond(b,diao,s),signal(){}};
+ const first=charm(b,0),others=x.theirs.filter(t=>!first.includes(t));
+ b.tick=3;
+ finishTacticBond(b,diao,s,[],api);
+ assert.equal(first[0].field.turnedUntil,8);
+ finishTacticBond(b,diao,s,others,api);
+ assert.deepEqual(first.map(t=>t.field.turnedUntil),[11,11]);
+ assert.equal(x.army.field.receipts.bondCharm.count,1);
+ b.tick=11;
+ finishTacticBond(b,diao,s,others,api);
+ assert.equal(others.filter(t=>t.field.turnedUntil===19).length,1);
+ assert.deepEqual(first.map(t=>t.field.turnedUntil),[11,11]);
+ assert.equal(x.army.field.receipts.bondCharm.count,2);
+});
 test('fixed music reprises the same rally and denial returns only one spend',()=>{
  const x=isolate(battle(['小乔','蔡琰','大乔'],{type:'archer'}));
  const [q,c]=x.ours;Object.assign(c,{x:6,y:2});

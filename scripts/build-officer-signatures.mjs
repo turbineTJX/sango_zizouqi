@@ -46,6 +46,10 @@ for(const s of skills) {
     assert(motion && motion.base===s.skill && motion.advanced===s.advanced,'动画与战法不符 '+label);
   }
 }
+for(const p of featured.filter(p=>p.signature)){
+ const motion=tacticMotion({skill:true,label:p.advanced});
+ assert(motion?.base===p.skill&&motion.advanced===p.advanced,p.name+' 专属进阶与基础战法不符');
+}
 const formsByName=new Map(forms.map(f=>[f.name,f]));
 assert.deepEqual([...formsByName.keys()].sort(),Object.values(TROOP_DESIGNS).map(o=>o.name).sort());
 for(const [id,troop] of Object.entries(TROOP_DESIGNS)) {

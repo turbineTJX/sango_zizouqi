@@ -1,11 +1,70 @@
-import {rank,fieldSide,fieldUnits,pointsOf,receipt,inOrder,alive,canFight,turned} from './field-rules.mjs';
+import {rank,fieldSide,fieldUnits,pointsOf,receipt,inOrder,alive,canFight,turned,contributes} from './field-rules.mjs';
+import {FIELD_BONDS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
+import {charm} from './field-events.mjs';
+import {appendBattleLog} from './battle-log.mjs';
+import {unitTactics} from './tactics.mjs';
+import {tacticUsesLeft} from './tactic-tempo.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid,toAxial,fromAxial} from './hex-grid.mjs';
-import {MOVES} from './data/design/battle-branches.mjs';
+import {MOVES,UPGRADES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
 import {combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {disarm} from './field-actions.mjs';
 
 export const ordinary=s=>!!MOVES[s.id]&&!isWeaponTactic(s.id);
 export const offensive=s=>s.mode!=='support'&&!['phalanx','rally'].includes(s.id);
+// Check at impact: an ally may have routed while this move was travelling.
+export function tacticBond(b,u,s){
+ if(!s.upgrade||UPGRADES[u.id]!==s.id||s.reprise||s.reflected||!contributes(b,u))return;
+ return TACTIC_BONDS[s.signature||s.id]?.bonds.find(id=>rank(b,u.side,id)===FIELD_BONDS[id].actions.length+1);
+}
+// Reuse the ordinary stock ledger. A full party can recover an exhausted
+// personal upgrade once. A different form or a borrowed upgrade cannot qualify.
+export function rallyUpgrades(b,side){
+ const restored=[];
+ for(const u of fieldUnits(b,side)){
+  const id=UPGRADES[u.id];
+  if(!TACTIC_BONDS[PERSONAL_UPGRADES[u.id]?u.id:id]||!u.tacticCasts[id]||u.tacticRestored[id])continue;
+  const skill=unitTactics(u).find(s=>s.id===id);
+  if(!skill||tacticUsesLeft(u,skill)||!tacticBond(b,u,skill))continue;
+  u.tacticRestored[id]=1;
+  delete u.skillReady[id];
+  u.intent=Math.max(u.intent,skill.threshold);
+  restored.push(u.name+'·'+skill.name);
+ }
+ if(restored.length)appendBattleLog(b,'军略重整　'+restored.join('、'),'event',side);
+}
+// Handle extra effects once for the whole cast. The two attacks with
+// conditional damage already used the same snapshot in resolveBranch.
+export function finishTacticBond(b,u,s,hit,api){
+ if(!hit.length||!alive(u)||b.result||s.reprise||s.reflected||turned(b,u))return;
+ if(s.signature==='person-425'&&s.signature===u.id){
+  const army=b.sides[1-u.side].units.filter(t=>alive(t)&&turned(b,t));
+  if(!army.length){
+   const next=charm(b,u.side,hit);
+   if(next)api.signal(u,'离间 · 策反'+next[0].name,{ongoing:true});
+  }else if(api.link==='bondCharm'&&army.some(t=>t.field.turnedUntil<b.tick+8)){
+   for(const t of army)t.field.turnedUntil=b.tick+8;
+   api.signal(u,'连环计 · '+army.map(t=>t.name).join('、')+'倒戈续至 8 回合',{ongoing:true});
+  }
+  return;
+ }
+ if(!api.link)return;
+ let detail='';
+ if(s.id==='spearThrust'){
+  const guards=fieldUnits(b,u.side).filter(t=>t!==u&&hexDistance(u,t)<=2)
+   .sort((a,c)=>a.hp/a.initial-c.hp/c.initial||inOrder(a,c)).slice(0,2);
+  if(!guards.length)return;
+  for(const t of guards)api.shield(t,.12);
+  detail='护住'+guards.map(t=>t.name).join('、');
+ }else if(s.id==='rush'){
+  api.advance(u);detail='突进';
+ }else if(s.id==='silencePlan'){
+  const targets=hit.filter(t=>alive(t)&&api.status(t,'armorBreak',5,{potency:1}));
+  if(!targets.length)return;
+  detail='破甲 '+targets.map(t=>t.name).join('、');
+ }else detail='全力一击';
+ const label=FIELD_BONDS[api.link].name+' · '+s.name+'　'+detail;
+ api.signal(u,label,{ongoing:true});
+}
 export function expandCells(cells){
  const result=new Map();
  for(const p of cells)for(const [x,y] of [[p.x,p.y],...hexNeighbors(p)])if(insideHexGrid(x,y))result.set(x+','+y,{x,y});

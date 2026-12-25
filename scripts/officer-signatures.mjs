@@ -19,7 +19,11 @@ export const skills=rows(section('战法与唯一升级'),9).map(([role,slot,ski
   assert(slots.includes(slot) && Number.isInteger(+cost) && +cost>0 && +cost<=100,skill);
   return {role,slot,skill,cost:+cost,base,trait,advanced,enhancement,bonus};
 });
-const labels=skills.flatMap(s=>[s.skill,s.trait,s.advanced]);
+export const personal=rows(section('人物专属进阶'),6).map(([officer,skill,trait,advanced,enhancement,bonus])=>{
+  assert(skills.some(s=>s.skill===skill),officer+' 基础战法');
+  return {officer,skill,trait,advanced,enhancement,bonus};
+});
+const labels=[...skills.flatMap(s=>[s.skill,s.trait,s.advanced]),...personal.flatMap(s=>[s.trait,s.advanced])];
 assert.equal(new Set(labels).size,labels.length,'战法、特性和进阶名不得重名');
 assert(labels.every(name=>!/[+＋]|plus/i.test(name)),'请为进阶战法单独命名');
 export const commands=rows(section('军略与用人'),4).map(([name,base,bonus,names])=>({name,base,bonus,changes:names.split('、')}));
@@ -43,16 +47,17 @@ for(let i=1;i<groups.length;i+=3){
   const lines=rows(groups[i+2],8);
   assert.equal(lines.length,+groups[i+1],group);
   for(const [name,pick,style,grade,learned,trait,command,ref] of lines) {
-    const action=skills.find(s=>s.trait===trait);
+    const signature=personal.find(s=>s.officer===name&&s.trait===trait);
+    const action=signature||skills.find(s=>s.trait===trait);
     assert(action && (command==='—' || commands.some(c=>c.name===command)),name);
-    people.push({name,pick,style,grade,learned,trait,command,ref,group,skill:action.skill,advanced:action.advanced});
+    people.push({name,pick,style,grade,learned,trait,command,ref,group,skill:action.skill,advanced:action.advanced,signature});
   }
 }
 assert.equal(people.length,168);
 assert.equal(new Set(people.map(p=>p.name)).size,people.length);
 assert.equal(people.filter(p=>p.command!=='—').length,86);
 assert.equal(people.filter(p=>p.ref==='14战法').length,100);
-assert.equal(new Set(people.map(p=>p.trait)).size,skills.length);
+assert.equal(new Set(people.map(p=>p.trait)).size,skills.length+personal.length);
 export const rules=section('共用口径').split('\n').filter(s=>s.startsWith('- ')).map(s=>s.slice(2).replaceAll('**',''));
 export const sources=[...section('选人依据').matchAll(/\[([^\]]+)\]\((https:[^)]+)\)/g)].map(([,label,url])=>[label,url]);
 

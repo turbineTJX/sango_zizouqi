@@ -1,5 +1,5 @@
 import {FIELD_BONDS} from './data/design/field-bonds.mjs';
-import {rank,baseBonus,fieldSide,fieldUnits,pointsOf,alive,inOrder,heavyFirst,inCover,receipt,contributes,turned} from './field-rules.mjs';
+import {rank,baseBonus,fieldSide,fieldUnits,pointsOf,nativePointsOf,partnerIds,alive,inOrder,heavyFirst,inCover,receipt,contributes,turned,ready} from './field-rules.mjs';
 import {appendBattleLog} from './battle-log.mjs';
 import {hexDistance} from './hex-grid.mjs';
 import {battleWounded} from './combat-rules.mjs';
@@ -40,9 +40,10 @@ export function syncField(b,api){
   for(const id of ids){
    const d=FIELD_BONDS[id];
    if(!d||a.full[id]||rank(b,side,id)!==d.actions.length+1)continue;
-   const holders=team.filter(u=>pointsOf(u)[id]).sort(inOrder);
+   const partners=partnerIds(team,id);
+   const holders=team.filter(u=>pointsOf(u)[id]||partners.has(u.id)).sort(inOrder);
    a.full[id]={tick:b.tick,members:holders.map(u=>u.id)};
-   if(!side)appendBattleLog(b,d.name+'满档　'+holders.map(u=>u.name).join('、'),'event',side);
+   if(!side)appendBattleLog(b,d.name+'满档　'+holders.map(u=>u.name).join('、')+(partners.size?'（同阵 +'+partners.size+'）':''),'event',side);
    if(id==='bondTiger')a.shield=Math.max(...team.map(u=>u.initial));
    if(id==='bondPoison'){
     const targets=fieldUnits(b,1-side);let amount=0;
@@ -73,17 +74,28 @@ export function syncField(b,api){
  }
 }
 export function firstOffense(b,u){
- const side=1-u.side,state=fieldSide(b,side);
- if(state.charmed||rank(b,side,'bondCharm')!==4||turned(b,u))return false;
- const targets=fieldUnits(b,u.side).sort((a,c)=>c.hp-a.hp||inOrder(a,c)).slice(0,2);
- if(!targets.length)return false;
- state.charmed=true;
+ if(turned(b,u))return true;
+ const side=1-u.side;
+ if(fieldSide(b,side).charmed)return false;
+ charm(b,side);
+ return turned(b,u);
+}
+export function charm(b,side,hit=null){
+ const full=rank(b,side,'bondCharm')===4;
+ if(b.result||!full&&!hit)return;
+ const enemies=hit||fieldUnits(b,1-side),state=fieldSide(b,side);
+ // Do not stack waves or turn the same unit twice, even after a reload.
+ if(b.sides[1-side].units.some(t=>alive(t)&&turned(b,t)))return;
+ const targets=enemies.filter(t=>t.side!==side&&ready(b,t)&&!t.field?.turnedUntil).sort((a,c)=>c.hp-a.hp||inOrder(a,c)).slice(0,hit?1:2);
+ if(!targets.length)return;
+ if(full)state.charmed=true;
  for(const t of targets){
-  t.field.turnedUntil=b.tick+8;t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
+  if(!full)t.field.dividedAt=b.tick;
+  t.field.turnedUntil=b.tick+(full?8:4);t.tacticAim=null;t.movementAim=null;t.disengage=null;t.action='倒戈';
  }
- const source=fieldUnits(b,side).find(v=>pointsOf(v).bondCharm===2);
+ const source=fieldUnits(b,side).find(v=>nativePointsOf(v).bondCharm===2);
  receipt(b,side,'bondCharm',source,targets,'倒戈 '+targets.map(t=>t.name).join('、'));
- return targets.includes(u);
+ return targets;
 }
 export function halfStrength(b,u,before){
  if(!u.field||u.field.half||u.hp>u.initial/2||before<=u.initial/2)return;

@@ -102,9 +102,9 @@ export function resolveBranch(b,u,s,target,impact,api){
    if(impact?.path.length&&isRear(target))signal(u,'突入后阵');
    break;
   }
-  case 'pursuitCut':hit(target,!up?1.55:NEGATIVE_STATUSES.some(k=>on(target,k))?2.45:1.8);break;
+  case 'pursuitCut':hit(target,!up?1.55:api.link||NEGATIVE_STATUSES.some(k=>on(target,k))?2.45:1.8);break;
   case 'breakout':
-   strikeAll(!up?1.1:multi&&!near(u,allies).length?1.85:1.3);
+   strikeAll(!up?1.1:api.link||multi&&!near(u,allies).length?1.85:1.3);
    if(real.length&&u.hp>0)advance(u);
    break;
   case 'assist':
@@ -151,9 +151,11 @@ export function resolveBranch(b,u,s,target,impact,api){
    if(up&&supplied){shield(target,.06);if(inFront(u,target))status(target,'resolve',4);}
    break;
   }
-  case 'silencePlan':
-   strikeAll(.8,t=>{if(up)drain(t,6);status(t,'seal',up&&multi&&melee(t).length?4:2);});
+  case 'silencePlan':{
+   const lock=up&&!s.signature;
+   strikeAll(.8,t=>{if(lock)drain(t,6);status(t,'seal',lock&&multi&&melee(t).length?4:2);});
    break;
+  }
   case 'ram':{
    const escort=melee(u),both=escort.some(a=>a.y<u.y)&&escort.some(a=>a.y>u.y);
    if(['gate','building'].includes(target.type))gate(3*(!up?1:both&&target.type==='gate'?1.28:1.1));

@@ -3,6 +3,10 @@ import {equipmentText} from './bond-equipment.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
+import {FIELD_PARTNERS,RALLY_TEXT,TACTIC_BONDS} from './data/design/field-bonds.mjs';
+const supportsRally=id=>Object.values(TACTIC_BONDS).some(rule=>rule.bonds.includes(id));
+const partnerText=id=>Object.entries(FIELD_PARTNERS[id]||{}).map(([lead,peers])=>
+ OFFICER_DESIGNS[lead].name+'在场时，'+peers.map(k=>OFFICER_DESIGNS[k].name).join('、')+'同场各加 1 点。').join('\n');
 export const bondHolders=id=>Object.entries(BOND_ASSIGNMENTS).filter(([,a])=>a[id]).map(([person,a])=>({id:person,name:OFFICER_DESIGNS[person].name,cap:a[id]}));
 export const BOND_STAT_NAMES={attack:'攻击',defense:'防御',move:'移速',attackSpeed:'攻速',siege:'攻城威力',martialPower:'武技威力',strategyPower:'谋略威力',discipline:'军纪'};
 export const bondGradeLabel=d=>d.group?d.group+'羁绊':d.grade==='advanced'?'高级羁绊':'低级羁绊';
@@ -46,13 +50,17 @@ function bondEffectText(d,i){
 export const bondTierText=(d,i)=>d.actions?(i>=2?d.actions[1]+'。':'')+d.actions[i]+(i===0?'。单将达到2点即可激活。':'。'):bondEffectText(d,i)+(d.grade==='basic'?'；至少'+[1,3,6][i]+'名持有者同时在场，宝物不能替代人数':'');
 export function bondReference(id){
  const d=BOND_DESIGNS[id];if(!d||!BOND_IDS.includes(id))return null;
- return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows:d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)])}]};
+ const rows=d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)]);
+ if(FIELD_PARTNERS[id])rows.unshift(['同阵','',partnerText(id)]);
+ if(supportsRally(id))rows.push(['军略重整','',RALLY_TEXT]);
+ return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows}]};
 }
 export function bondOverview(){
  return {overview:true,title:'羁绊一览',groups:[...new Set(BOND_IDS.map(id=>BOND_DESIGNS[id].group))].map(name=>({name,rows:BOND_IDS.filter(id=>BOND_DESIGNS[id].group===name).map(id=>{
   const d=BOND_DESIGNS[id];
   const holders=bondHolders(id).sort((a,c)=>c.cap-a.cap);
   const list=[3,2,1].map(n=>[n,holders.filter(h=>h.cap===n).map(h=>h.name)]).filter(([,people])=>people.length).map(([n,people])=>n+' 点　'+people.join('、')).join('\n');
-  return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)).join('\n')+(list?'\n\n持有武将\n'+list:'')];
+  const partners=[partnerText(id),supportsRally(id)?RALLY_TEXT:''].filter(Boolean).join('\n');
+  return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',(partners?'同阵加点\n'+partners+'\n\n':'')+d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)).join('\n')+(list?'\n\n持有武将\n'+list:'')];
  })}))};
 }

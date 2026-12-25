@@ -165,7 +165,7 @@ $('reading').innerHTML='<h3>开局即会，换兵换招</h3><p>每名武将都�
  '<h3>历代选人参考</h3><p>《三国志》VII 至 14 的人物和机制仅作选人参考。战法表与人物评选含社区整理。人物和原有能力从本项目规则 '+catalog.version+' 读取，个人分支与正式战斗配置逐项核对。</p>'+sources.map(link).join('');
 $('about').onclick=()=>$('rules').showModal();
 $('close').onclick=()=>$('rules').close();
-for(const [key,list] of Object.entries({group:groupNames,trait:[...skills.map(s=>s.trait),'—'],command:[...commands.map(c=>c.name),'—'],scenario:scenarios})){
+for(const [key,list] of Object.entries({group:groupNames,trait:[...new Set(people.map(p=>p.trait).filter(Boolean)),'—'],command:[...commands.map(c=>c.name),'—'],scenario:scenarios})){
   for(const s of list)$(key).add(new Option(s==='—'?(key==='trait'?'无战法特性':'无军略'):s,s));
 }
 const byForm=new Map(forms.map(f=>[f.name,f]));
@@ -202,10 +202,10 @@ function detail(){
     const tag=available?'战意 '+book.get(name).cost:'未掌握';
     return '<button class="tile" data-on="'+available+'" data-advanced="'+upgraded+'" aria-pressed="'+(name===focusSkill)+'"><small>'+slots[i]+'<span>'+tag+'</span></small><strong>'+esc(display[i])+'</strong></button>';
   }).join('');
-  const highlighted=book.get(focusSkill);
+  const highlighted={...book.get(focusSkill),...(p.skill===focusSkill?p.signature:null)};
   const applicable=focusSkill===p.skill && active;
   const preview=applicable?'本将生效':p.skill===focusSkill?'本分支未掌握':'进阶预览';
-  const others=people.filter(o=>o.skill===focusSkill);
+  const others=people.filter(o=>o.trait===highlighted.trait);
   const availText=focusSkill===p.skill?others.length+' 人持有':'持有此特性的武将';
   const chips=others.map(o=>'<button aria-pressed="'+(o===p)+'">'+esc(o.name)+'</button>').join('');
   $('page').innerHTML='<div class="line"><h2>'+esc(p.name)+'</h2>'+badge(p.style)+(p.trait?badge(p.trait):'')+

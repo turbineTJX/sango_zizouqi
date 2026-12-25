@@ -1,7 +1,7 @@
-import {validFieldBonds} from './field-save.mjs';
-import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells} from './field-tactics.mjs';
-import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
-import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend} from './field-events.mjs';
+import {validFieldBonds,validRushAdvance} from './field-save.mjs';
+import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
+import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
+import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend,charm} from './field-events.mjs';
 import {fieldAction,fieldCounter,contactEvents,gateInReach,gateImpact,beforeBasic,afterBasic,movingShot} from './field-actions.mjs';
 import {personalOrder,orderPlan,applyOrder,validOrderStatus} from './officer-commands.mjs';
 import {resolveBranch} from './branch-effects.mjs';
@@ -672,6 +672,10 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
   resource.commandSerial = (resource.commandSerial || 0) + 1;
   resource.lastCommand = { key:command, tick:b.tick, serial:resource.commandSerial,...(area?{target:{x:targetId.x,y:targetId.y,rotation:targetId.rotation||0}}:{}),...(profile?{source:profile}:{}) };
   if(STRATAGEMS[command])for(const u of b.sides.flatMap(s=>s.units))traitEvent(b,u,u.side===side?'ownCommand':'enemyCommand',{command});
+  if(STRATAGEMS[command]&&!b.result){
+    if(fieldSide(b,side).charmed)charm(b,side);
+    rallyUpgrades(b,side);
+  }
   if(b.siege&&!b.result)resolveRout(b);
   recordBattleEffects(b);
   return null;
@@ -962,7 +966,8 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const heavyBonus=!skill&&allowCounter&&!intellectual&&!target.isDecoy?(heavyRule(b,attacker)?.bonus||0):0;
   const bondCriticalChance=!skill&&allowCounter?bondFinisherCritical(b,attacker,target):0;
   const bondCritical=bondCriticalChance>0&&(bondCriticalChance===1||random(b)<bondCriticalChance);
-  const raw=base*fieldMultiplier(b,attacker,target,{skill,strategy:intellectual,area:definition?.areaHit||!!definition?.geometry,extra:attack?.extra})*(bowInMelee ? 0.55 : 1)*(1+heavyBonus)*(attack?.roll??(.9+random(b)*.2))*COMBAT.damageScale*(terrain?.damage??1)*(definition?.critical||bondCritical?POWER_RULES.criticalMultiplier:1);
+  const cover=siegeCover(b,target);
+  const raw=base*fieldMultiplier(b,attacker,target,{cover,skill,strategy:intellectual,area:definition?.areaHit||!!definition?.geometry,extra:attack?.extra})*(bowInMelee ? 0.55 : 1)*(1+heavyBonus)*(attack?.roll??(.9+random(b)*.2))*COMBAT.damageScale*(terrain?.damage??1)*(definition?.critical||bondCritical?POWER_RULES.criticalMultiplier:1);
   let damage;
   if(attack){
     // Round the combined budget, not each target's minimum-one share.
@@ -978,6 +983,8 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
   const packet=applyPeachDamage(b,attacker,target,damage,{skill,intellectual,valorChecked:true,pierce:attack?.pierce});
   damage=packet.damage;
   const shieldAbsorbed=packet.absorbed;
+  if(cover&&(damage||shieldAbsorbed)&&!fieldSide(b,target.side).receipts.bondSiege)
+    receipt(b,target.side,'bondSiege',cover.source,[target],'护住'+target.name+'，直接减伤 '+(1-cover.factor)*100+'%');
   if(shieldAbsorbed&&target.field?.ambush)delete target.field.ambush;
   if(damage>0){breakStealth(b,target,'受到伤害');if(!packet.shared)transmitDamage(b,attacker,target,damage);triggerPreparedDecoy(b,target);} target.morale = Math.max(15, target.morale - (skill ? 5 : 1));
   if(!attack){attacker.morale = Math.min(100, attacker.morale + 3);if(!skill)settleAttackInterval(b,attacker,own.attackInterval,generateIntent);}
@@ -1260,8 +1267,15 @@ function finishTacticInner(b,u,s,target,impact=null) {
       const added=t.intent-prior;
       signal(t,'战意 +'+added,{intentRestored:added,intentOverflow:amount-added});return added;
     };
+    const link=tacticBond(b,u,s),track=link||s.signature,struck=[];
     const branchApi={
-      hit,status,signal,control,boosted,power,shield,give,eligible,
+      link,status,signal,control,boosted,power,shield,give,eligible,
+      hit(t,...args){
+        const prior=track&&shieldAmount(b,t);
+        const damage=hit(t,...args);
+        if(track&&!t.isDecoy&&t.side!==u.side&&(damage>0||prior>shieldAmount(b,t))&&!struck.includes(t))struck.push(t);
+        return damage;
+      },
       shave(t,amount){
         if(!eligible(t)||t.isDecoy)return;
         const removed=Math.min(shieldAmount(b,t),Math.round(amount));
@@ -1291,6 +1305,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     else for(const recipient of affected)if(recipient.hp>0&&!b.result){
       resolveBranch(b,u,s,recipient,impact?{...impact,targets:[recipient],path:impact.path||[]}:null,branchApi);
     }
+    finishTacticBond(b,u,s,struck,branchApi);
     if(impact?.movement){
       const contact=b.effects.slice(effectStart).find(e=>e.from===u.id&&e.to===target.id);
       if(contact)Object.assign(contact,{fromX:impact.origin.x,fromY:impact.origin.y});
@@ -2123,8 +2138,9 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
           if(key==='rapidAdvance'&&!status.sourceCommand&&!status.sourceTreasure)
             {
               const source=side.units.find(v=>v.id===status.sourceId);
-              require(status.sourceTactic?source&&['advanceOrder','breakout'].includes(status.sourceTactic)&&
-                (status.sourceTactic==='breakout')===(source===u)&&source.tacticCasts[status.sourceTactic]>0&&
+              const validSource=source===u?status.sourceTactic==='breakout'||status.sourceTactic==='rush'&&validRushAdvance(side,u,status.castTick)
+                :status.sourceTactic==='advanceOrder';
+              require(status.sourceTactic?source&&validSource&&source.tacticCasts[status.sourceTactic]>0&&
                 status.sourceSkillName===personalTactic(source,status.sourceTactic).name&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&status.until===status.castTick+4
                 :validSwiftStatus(b,u,status),'突进来源或时长无效');
             }

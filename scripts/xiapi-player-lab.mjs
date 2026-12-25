@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import {historicalBattleDraft} from '../historical-battle-library.mjs';
+import {newBattleSetup,changeScenarioSetup,applyBattleSetup} from '../scenario-setup.mjs';
+import {appointBattleRoles} from '../battle-appointments.mjs';
+import {chooseBattleFormation} from '../battle-formations.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {lockDeployment,stepBattle,deployUnit,reserveDeploymentUnit,battleStratagems,STRATAGEMS,issueCommand,validateSave,COMMAND_RESOURCE,fillSlots} from '../engine.mjs';
 import {planEnemyArmy,chooseEnemyCommand} from '../battle-ai.mjs';
@@ -47,6 +50,36 @@ export function playerCommand(b,policy='human'){
  const key=[...new Set(priority)].find(key=>available.includes(key)&&chooseEnemyCommand(b,[key],STRATAGEMS,0)===key);
  if(!key)return null;
  return {key,point:chooseStratagemPoint(b,STRATAGEMS[key],0)};
+}
+
+// Reproducible, unlocked placement using the same council operations as a
+// player. Keep the historical troops, equipment, opposition and schedule.
+export function xiapiCompany(seed,{sixth='hou'}={}){
+ assert.ok(['hou','zang'].includes(sixth));
+ const draft=historicalBattleDraft('xiapi');
+ if(seed!==undefined)draft.seed=seed;
+ let state=generateBattle(draft);
+ state.testScenario.lessonId='xiapi';
+ const army=state.battle.sides[0].units[0].armyId;
+ const setup=newBattleSetup(state,army),ids=XIAPI_IDS;
+ for(const u of draft.ownTeam){
+  const type=[ids.lu,ids.liao].includes(u.id)?'tigerCavalry':u.id===ids.gao?'baier':'crossbow';
+  changeScenarioSetup(setup,'type',u.id,type);
+ }
+ state=applyBattleSetup(state,setup);
+ const b=state.battle,unit=k=>b.sides[0].units.find(u=>u.id===ids[k]);
+ assert.equal(appointBattleRoles(b,army,{leader:ids.liao,advisor:ids.chen}),null);
+ assert.equal(chooseBattleFormation(b,army,'circle'),null);
+ for(const [incoming,outgoing] of [['diao','hou'],['zang','song']]){
+  const {x,y}=unit(outgoing);
+  assert.equal(deployUnit(b,ids[incoming],x,y),null);
+ }
+ for(const [k,x,y] of [['lu',4,1],['liao',4,0],['gao',4,3],['chen',3,3],['diao',3,2],['zang',3,1]])
+  assert.equal(deployUnit(b,ids[k],x,y),null);
+ for(const key of ['cao','hou','wei','song'])assert.equal(reserveDeploymentUnit(b,ids[key]),null);
+ // Swapping the last archer leaves the other five and their positions intact.
+ if(sixth==='hou')assert.equal(deployUnit(b,ids.hou,unit('zang').x,unit('zang').y),null);
+ return validateSave(state);
 }
 
 export function xiapiState(plan,seed,{ratio=1,lock=true}={}){

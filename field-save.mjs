@@ -1,17 +1,23 @@
-import {FIELD_BONDS,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
-import {MOVES} from './data/design/battle-branches.mjs';
+import {FIELD_BONDS,CORE_BOND_OFFICERS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
+import {MOVES,UPGRADES} from './data/design/battle-branches.mjs';
 import {canBoostBond} from './treasure-battle.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
-import {pointsOf,nativePointsOf} from './field-rules.mjs';
+import {pointsOf,nativePointsOf,partnerIds} from './field-rules.mjs';
 import {insideHexGrid} from './hex-grid.mjs';
 
 const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
+// A full bond may drop after impact. Validate the source against the recorded
+// activation, not against whoever still happens to be on the field at save.
+export function validRushAdvance(side,u,tick){
+ return UPGRADES[u.id]==='rush'&&u.bondEntry?.tick<=tick&&
+  TACTIC_BONDS.rush.bonds.some(id=>side.field?.full?.[id]?.tick<=tick);
+}
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
 const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate'.split(' ');
 const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
-const timers={turnedUntil:8,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0};
+const timers={turnedUntil:8,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss','lostBondItems'];
 export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
@@ -46,7 +52,8 @@ export function validFieldBonds(b,side,strategic=false){
   if(!keys(f,['tick','members'])||!integer(f.tick,b.tick)||!unique(f.members)||!f.members.length)return false;
   const holders=f.members.map(key=>entered.find(u=>u.id===key));
   if(holders.some(u=>!u||u.bondEntry.tick>f.tick))return false;
-  const contributions=holders.map(u=>at(u,f.tick)[id]);
+  const partners=partnerIds(holders,id);
+  const contributions=holders.map(u=>(at(u,f.tick)[id]||0)+Number(partners.has(u.id)));
   if(contributions.some(n=>!n)||contributions.reduce((a,n)=>a+n,0)<=FIELD_BONDS[id].actions.length)return false;
   if(CORE_BOND_OFFICERS[id]&&!holders.some(u=>nativePointsOf(u)[id]===2))return false;
  }
@@ -72,7 +79,12 @@ export function validFieldBonds(b,side,strategic=false){
   for(const [k,max] of Object.entries(timers))if(f[k]!==undefined&&!integer(f[k],b.tick+max))return false;
   const enemy=b.sides[1-u.side];
   if(f.poisonLoss!==undefined&&(!integer(f.poisonLoss,Math.min(u.battleDamage,Math.floor(u.initial/4)))||!enemy.field?.full.bondPoison))return false;
-  if(f.turnedUntil&&!enemy.field?.charmed)return false;
+  if(f.dividedAt!==undefined){
+   const source=enemy.units.find(v=>v.id==='person-425'&&!v.isDecoy);
+   if(!source?.tacticCasts?.silencePlan||!(source.bondEntry?.tick<=f.dividedAt)||u.bondEntry.tick>f.dividedAt)return false;
+   if(f.turnedUntil!==f.dividedAt+4&&!(f.turnedUntil>=f.dividedAt+8&&f.turnedUntil<=f.dividedAt+11&&enemy.field?.full?.bondCharm?.tick<=f.turnedUntil-8))return false;
+  }else if(f.turnedUntil&&!enemy.field?.charmed)return false;
+  if(f.mightAt!==undefined&&(!a.full.bondMight||a.full.bondMight.tick>f.mightAt||u.bondEntry.tick>f.mightAt))return false;
   if(f.contacts&&(!unique(f.contacts)||f.contacts.some(id=>!find(id))))return false;
   if(f.duel&&(!integer(f.duel.until,b.tick+6)||!enemy.units.some(t=>t.id===f.duel.id&&t.field?.duel?.id===u.id)))return false;
   if(f.debated&&(!at(u).bondDebate||!enemy.units.some(t=>t.id===f.debated)))return false;

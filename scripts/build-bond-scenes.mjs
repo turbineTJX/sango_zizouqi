@@ -1,4 +1,4 @@
-import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
+import {FIELD_BONDS,FIELD_PARTNERS} from '../data/design/field-bonds.mjs';
 import {BOND_ASSIGNMENTS} from '../data/design/bond-assignments.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
@@ -108,10 +108,16 @@ function beneficiaries(group,team){
   if(!group.form)return [];
   return team.filter(u=>group.form==='器械'?u.form.endsWith('携械'):u.form.startsWith(group.form)).map(u=>u.name);
 }
+// Recruitment statistics describe the native roster. The interactive lineup
+// also includes partner points, once for each distinct ally on the field.
 function measure(key,team){
-  const {cap}=groups.find(g=>g.name===key);
+  const {cap,partners:links}=groups.find(g=>g.name===key);
   const holders=new Map(team.filter(u=>u.points[key]).map(u=>[u.name,u.points[key]]));
-  const total=Array.from(holders.values()).reduce((a,b)=>a+b,0);
+  const peers=new Set();
+  for(const [lead,partners] of Object.entries(links||{})){
+    if(holders.has(lead))for(const n of partners)if(team.some(u=>u.name===n))peers.add(n);
+  }
+  const total=Array.from(holders.values()).reduce((a,b)=>a+b,0)+peers.size;
   const rank=total<2?0:Math.min(cap,total);
   return {total,rank,size:holders.size,cap,full:rank===cap};
 }
@@ -369,6 +375,16 @@ const checks=groups.map(group=>{
   return [name,grade,needed,ways,...costs].map(String);
 });
 assert.deepEqual(rows('### 各项收集门槛'),checks,'请重新核对最少席位、搭法和 91 个开局');
+const personName=id=>OFFICER_CATALOG.find(o=>o.id===id).name;
+for(const [key,links] of Object.entries(FIELD_PARTNERS)){
+  const group=groups.find(g=>g.name===FIELD_BONDS[key].name);
+  group.partners=Object.fromEntries(Object.entries(links).map(([id,names])=>[personName(id),names.map(personName)]));
+  for(const [lead,others] of Object.entries(group.partners)){
+    assert(people[lead].points[group.name]&&others.every(n=>people[n]),lead);
+    group.holders.push(...others.filter(n=>!group.holders.includes(n)));
+  }
+}
+for(const key of ['猛将','倾国','奇兵','攻坚'])assert(result(key,['吕布','张辽','貂蝉','高顺','陈宫']).full,key);
 const data={groups,people,branchTeams,forms:options,scenarios:scenarios.map(({name,year,factions})=>({name,year,factions}))};
 const html=read('bond-scenes.template.html')
   .replace('/*BOND_SCENES*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))

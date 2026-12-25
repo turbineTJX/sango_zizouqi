@@ -1,4 +1,4 @@
-import {FIELD_BONDS,fieldBondRank,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
+import {FIELD_BONDS,fieldBondRank,CORE_BOND_OFFICERS,FIELD_PARTNERS} from './data/design/field-bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {treasureBondPoints,withTreasureBonds} from './treasure-battle.mjs';
 import {hexDistance} from './hex-grid.mjs';
@@ -19,18 +19,33 @@ export const heavyFirst=(a,c)=>c.initial-a.initial||inOrder(a,c);
 export const weakestFirst=(a,c)=>a.hp-c.hp||inOrder(a,c);
 export const ready=(b,u)=>contributes(b,u)&&!['stun','confuse'].some(k=>u.statuses?.[k]?.until>b.tick);
 export const inCover=(b,u)=>['hill','forest'].includes(terrainAt(b,u.x,u.y));
+// A partner may already contribute points of their own. Count each ID once
+// and recheck both ends on the live field, including during a change of sides.
+// With no battle argument the caller supplies an eligible preview/history.
+export function partnerIds(units,key,b=null){
+ const groups=FIELD_PARTNERS[key],ids=new Set();
+ if(groups)for(const u of units){
+  const peers=groups[u.id];
+  if(!peers||!nativePointsOf(u)[key]||b&&!contributes(b,u))continue;
+  for(const id of peers)if(units.some(t=>t.id===id&&(!b||contributes(b,t))))ids.add(id);
+ }
+ return ids;
+}
 export function rank(b,side,key){
  if(!b?.sides?.[side]||!b.deploymentLocked)return 0;
  let points=0,hasCore=false;
- const units=b.sides[side].units;
+ const units=b.sides[side].units,groups=FIELD_PARTNERS[key];
+ let hasLead=false;
  for(let i=0;i<units.length;i++){
   const u=units[i],base=nativePointsOf(u)[key]||0,n=base+treasureBondPoints(u,key);
   if(!n||!contributes(b,u))continue;
   if(points&&units.some((v,j)=>j<i&&v.id===u.id&&contributes(b,v)))continue;
   points+=n;
+  if(groups?.[u.id]&&base)hasLead=true;
   if(base===2)hasCore=true;
   if(points>=6&&(hasCore||!CORE_BOND_OFFICERS[key]))break;
  }
+ if(hasLead&&points<=FIELD_BONDS[key].actions.length)points+=partnerIds(units,key,b).size;
  return fieldBondRank(key,points,hasCore);
 }
 export const baseBonus=(b,side,key)=>Math.min(2,Math.max(0,rank(b,side,key)-1));
@@ -70,11 +85,19 @@ export function healLimit(b,u,n){
  if(u.field?.poisonUntil>b.tick)return 0;
  return Math.max(0,Math.floor(n*(1-.2*baseBonus(b,1-u.side,'bondPoison'))));
 }
-export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false}={}){
+export function siegeCover(b,t){
+ const level=rank(b,t.side,'bondSiege');
+ if(level<4||!contributes(b,t))return null;
+ const guards=fieldUnits(b,t.side).filter(a=>pointsOf(a).bondSiege&&['spear','halberd'].includes(combatFamily(a))&&hexDistance(a,t)<=level-3);
+ const source=guards.find(a=>fieldUnits(b,1-t.side).some(v=>hexDistance(a,v)===1));
+ return source?{source,level,factor:level===5?.5:.75}:null;
+}
+export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false,cover=dot?null:siegeCover(b,t)}={}){
  const own=allegiance(b,u),other=t.side,f=combatFamily(u),g=combatFamily(t);
  const add=(id,k)=>1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
  let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
  if(dot)return m*add('bondWind',.25);
+ if(cover)m*=cover.factor;
  if(pointsOf(t).bondDefiant)m*=reduce('bondDefiant',.08);
  if(hexDistance(u,t)===1&&pointsOf(t).bondDuel)m*=reduce('bondDuel',.12);
  if(skill)return m*reduce('bondTiger',.06)*(strategy?add('bondStrategist',.08):1)*(area?add('bondScheme',.08):1);

@@ -182,7 +182,7 @@ export const UPGRADES = {
   "person-661": "breakout",
   "person-170": "spearThrust",
   "person-447": "silencePlan",
-  "person-425": "wildfire",
+  "person-425": "silencePlan",
   "person-416": "rush",
   "person-518": "rush",
   "person-110": "disorder",
@@ -233,6 +233,16 @@ export const UPGRADES = {
   "person-708": "regroupRanks",
   "person-704": "regroupRanks",
   "person-709": "regroupRanks"
+};
+export const PERSONAL_UPGRADES = {
+  "person-425": {
+    "officer": "貂蝉",
+    "skill": "封谋",
+    "trait": "离间",
+    "advanced": "连环计",
+    "enhancement": "保留封谋。让命中且能行动的敌军中兵力最多的一队倒戈 4 回合，每队每战只会倒戈一次。",
+    "bonus": "倾国满档时改为 8 回合。已有部队倒戈就把剩余时间续至 8 回合，不叠加人数。"
+  }
 };
 export const COMMAND_CHANGES = {
   "person-342": "fortify",
@@ -373,7 +383,7 @@ export const OFFICER_BRANCHES = {
   "person-661": "32 13 312 21 213 1 1 1 13 13", // 吕布
   "person-170": "213 321 12 13 1 1 1 1 13 1", // 高顺
   "person-447": "65 56 65 641 36 1 1 1 64 6", // 陈宫
-  "person-425": "4 5 5 46 5 1 1 1 4 5", // 貂蝉
+  "person-425": "4 5 5 65 5 1 1 1 6 5", // 貂蝉
   "person-416": "23 31 162 32 236 1 1 1 1 16", // 张绣
   "person-518": "15 21 142 12 14 1 1 1 1 12", // 马腾
   "person-110": "6 564 56 36 56 1 1 1 1 15", // 韩遂

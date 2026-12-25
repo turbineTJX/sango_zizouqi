@@ -1,5 +1,6 @@
 import {rank,baseBonus,canFight,turned,opponent} from './field-rules.mjs';
-import {MOVES,UPGRADES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
+import {MOVES,UPGRADES,PERSONAL_UPGRADES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
+import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
 import {areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
 import {combatType,combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES,needsRemedy,decoyTargets} from './battle-status-rules.mjs';
@@ -60,14 +61,16 @@ export function validLoadout(unit,ids) {
 }
 const variants=new Map();
 export function personalTactic(u,id){
- const base=TACTICS_BOOK[id],move=MOVES[id],up=UPGRADES[u.id]===id||!!(u.field?.heroine&&!['ram','siegeVolley','bombard'].includes(id));
+ const personal=UPGRADES[u.id]===id&&PERSONAL_UPGRADES[u.id];
+ const base=TACTICS_BOOK[id],move=personal||MOVES[id],up=UPGRADES[u.id]===id||!!(u.field?.heroine&&!['ram','siegeVolley','bombard'].includes(id));
  const siege=combatFamily(u)==='siege';
  if(!move||(!up&&!siege))return base;
- const key=id+':'+up+':'+siege;
+ const key=id+':'+up+':'+siege+(personal?':'+u.id:'');
  if(!variants.has(key)){
   const s={...base};
   if(up)Object.assign(s,{name:move.advanced,baseName:base.name,upgrade:move.trait,
-   description:base.description+' 【'+move.trait+'】'+move.enhancement+move.bonus});
+   ...(personal?{signature:u.id}:{}),
+   description:base.description+' 【'+move.trait+'】'+move.enhancement+move.bonus+(personal?RALLY_TEXT:tacticBondText(id))});
   if(siege)s.powerSource='combined';
   s.power=tacticPowerProfile(s);s.powerDescription=tacticPowerDescription(s);
   variants.set(key,s);

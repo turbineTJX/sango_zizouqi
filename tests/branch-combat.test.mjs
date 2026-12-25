@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MOVES,UPGRADES,BRANCHES,FORM_BRANCH,OFFICER_BRANCHES} from '../data/design/battle-branches.mjs';
+import {MOVES,UPGRADES,PERSONAL_UPGRADES,BRANCHES,FORM_BRANCH,OFFICER_BRANCHES} from '../data/design/battle-branches.mjs';
 import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {stepBattle,validateSave,makeOfficer} from '../engine.mjs';
 import {unitTactics,tacticGrid,readyTactic} from '../tactics.mjs';
@@ -19,14 +19,14 @@ test('all reviewed branches agree with the six live slots and the sole upgrade',
    const expected=branchIds(id,type),skills=unitTactics(u);
    assert.deepEqual(skills.map(t=>t.id),expected);
    assert.deepEqual(tacticGrid(u).map(r=>r.skill.id),BRANCHES[index]);
-   for(const t of skills)assert.equal(t.name,t.id===UPGRADES[id]?MOVES[t.id].advanced:MOVES[t.id].name);
+   for(const t of skills)assert.equal(t.name,t.id===UPGRADES[id]?(PERSONAL_UPGRADES[id]||MOVES[t.id]).advanced:MOVES[t.id].name);
   }
  }
 });
 
 for(const [i,[id,move]] of Object.entries(MOVES).entries())test(move.advanced+' uses a live personal branch, one payment and resumable impact',()=>{
  const type=['spear','halberd','cavalry','archer'][Math.floor(i/6)]||['ram','siege','tower','ship','mengchong'][i-24];
- const holder=Object.keys(UPGRADES).find(k=>OFFICER_BY_ID[k]&&UPGRADES[k]===id&&branchIds(k,type).includes(id));
+ const holder=Object.keys(UPGRADES).find(k=>OFFICER_BY_ID[k]&&!PERSONAL_UPGRADES[k]&&UPGRADES[k]===id&&branchIds(k,type).includes(id));
  assert.ok(holder,id);
  const original={...BOND_ASSIGNMENTS};
  try{

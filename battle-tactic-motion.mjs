@@ -36,6 +36,8 @@ const lookup=new Map();
 for(const [base,advanced,stroke,kind,hint] of groups) {
   for(const label of [base,advanced]) lookup.set(label,Object.freeze({base,advanced,stroke,kind,hint,up:label===advanced}));
 }
+// Diao Chan keeps the existing seal gesture and the timing of her base slot.
+lookup.set('连环计',Object.freeze({...lookup.get('锁谋'),advanced:'连环计',hint:'木简合拢，两条封带交叉。貂蝉用连环计挑拨敌军。'}));
 export function tacticMotion(event) {
   if(!event?.skill || event.ongoing || event.militaryOrder || event.combo || event.enchantment ||
      event.damageKind==='dot' || event.abilityKind==='trait' || event.phase==='cast') return null;

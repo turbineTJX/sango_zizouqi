@@ -8,7 +8,7 @@ import {withTreasureBonds} from './treasure-battle.mjs';
 
 // Growth and on-field eligibility never apply effects or trigger a new entry.
 export const bondCaps=u=>BOND_ASSIGNMENTS[u.id]||REGIONAL_BY_ID[u.id]?.bonds||officerTemplate(u.id)?.bonds||{};
-import {contributes,rank} from './field-rules.mjs';
+import {contributes,rank,partnerIds} from './field-rules.mjs';
 // Keep the existing save envelope. Every level has the same fixed assignment.
 export function advanceBonds(u){
  const levels=bondCaps(u),level=Math.max(1,Math.min(10,u.level??1));
@@ -33,9 +33,10 @@ export function validBondGrowth(u){
 }
 export const bondOnField=u=>u.status==='active'&&u.hp>0&&!u.isDecoy;
 export function sideBondDetails(b,side){
- const sums={},holders={},bonuses={},cores={},seen=new Set();
+ const sums={},holders={},bonuses={},cores={},seen=new Set(),eligible=[];
  for(const u of b?.sides?.[side]?.units||[])if(contributes(b,u)&&!seen.has(u.id)){
   seen.add(u.id);
+  eligible.push(u);
   const base=nativeBondLevels(u);
   for(const [id,n] of Object.entries(withTreasureBonds(u,base))){
    const native=base[id]||0;
@@ -45,12 +46,13 @@ export function sideBondDetails(b,side){
    if(native===2)cores[id]=true;
   }
  }
- return Object.fromEntries(Object.entries(sums).map(([id,points])=>{
+ return Object.fromEntries(Object.entries(sums).map(([id,basePoints])=>{
+  const partnerPoints=partnerIds(eligible,id).size,points=basePoints+partnerPoints;
   const treasurePoints=bonuses[id]||0;
   const d=BOND_DESIGNS[id],missing=points>=4&&!cores[id]&&CORE_BOND_OFFICERS[id];
   const tier=d.special==='field'?Math.max(0,fieldBondRank(id,points,cores[id])-1):
    d.thresholds.filter((n,i)=>points>=n&&holders[id]>=(d.grade==='advanced'?1:[1,3,6][i])).length;
-  return [id,{points,tier,holders:holders[id],treasurePoints,...(missing?{missing}:{})}];
+  return [id,{points,tier,holders:holders[id],treasurePoints,...(partnerPoints?{partnerPoints}:{}),...(missing?{missing}:{})}];
  }));
 }
 export const sideBonds=(b,side)=>Object.fromEntries(Object.entries(sideBondDetails(b,side)).map(([id,{points,tier}])=>[id,{points,tier}]));

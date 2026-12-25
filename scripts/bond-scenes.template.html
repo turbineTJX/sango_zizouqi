@@ -204,6 +204,13 @@ dd b{color:var(--ui-gilding);font-size:var(--ui-text-sm);font-weight:600;margin-
   <button class="ui-button" data-preset="11">曹刘并立</button>
   <select id="more" aria-label="更多试搭">
     <option value="">更多试搭</option>
+    <optgroup label="名将同阵">
+      <option value="28">下邳 · 吕布五人</option>
+      <option value="29">合肥 · 张辽三人</option>
+      <option value="30">刘备、关羽、张飞</option>
+      <option value="31">赤壁 · 周瑜三人</option>
+      <option value="32">五丈原 · 诸葛亮四人</option>
+    </optgroup>
     <optgroup label="五种兵科 · 三人满档">
       <option value="23">骑将 · 马超</option>
       <option value="24">水将 · 周泰</option>
@@ -274,7 +281,12 @@ const presets=[
   ['枪将','赵云','张飞','许褚','关平'],
   ['枪将','陈到','关平','许褚'],
   ['枪将','张飞','关平','许褚'],
-  ...Object.entries(branchTeams).map(([name,ns])=>[name,...ns])
+  ...Object.entries(branchTeams).map(([name,ns])=>[name,...ns]),
+  ['倾国','吕布','张辽','高顺','陈宫','貂蝉'],
+  ['奇兵','张辽','李典','乐进'],
+  ['猛将','刘备','关羽','张飞'],
+  ['东风','周瑜','黄盖','程普'],
+  ['王佐','诸葛亮','姜维','魏延','王平']
 ];
 const melee={大乔:'枪兵',小乔:'戟兵',甄氏:'骑兵',貂蝉:'骑兵',蔡琰:'戟兵',吕布:'骑兵',关羽:'枪兵'};
 const spearGuard={赵云:'骑兵',张飞:'戟兵',许褚:'枪兵',关平:'骑兵',关羽:'骑兵',陈到:'戟兵'};
@@ -286,7 +298,8 @@ const defaultForms={
   11:{曹操:'枪兵',刘备:'枪兵'},
   12:{高顺:'戟兵携械',刘晔:'弓弩携械',马钧:'枪兵携械'},
   16:{赵云:'骑兵',关羽:'骑兵',张飞:'戟兵',许褚:'枪兵',曹操:'枪兵',吕蒙:'枪兵'},
-  18:spearGuard,19:spearGuard,20:spearGuard,21:spearGuard,22:spearGuard
+  18:spearGuard,19:spearGuard,20:spearGuard,21:spearGuard,22:spearGuard,
+  28:{吕布:'骑兵',张辽:'骑兵',高顺:'枪兵',陈宫:'弓弩',貂蝉:'弓弩'}
 };
 for(const i of [23,24,25,26,27]){
   const [key,...names]=presets[i];
@@ -307,13 +320,13 @@ function state(k){
 }
 function advice(group,main){
   const {name,cap,hint}=group,{size,total,full}=info(name);
-  if(full&&name==='倾国')return '貂蝉带上大乔、小乔、甄宓中的任意两人就能满档。双乔齐上还能兼得音律。';
+  if(full&&name==='倾国')return '吕布、陈宫同阵各补 1 点。也能选大乔、小乔、甄宓，双乔兼顾音律。';
   if(full)return hint+'。'+(total>cap?'超出满档的点数可在有人离场时抵补。':'');
   if(group.required&&!selected(main.name))return '少了'+main.name+'，其余三人齐上也只有 3 点。';
   if(!size)return hint+'。';
   const missing=cap-total,room=team.length<6;
-  const options=Object.values(people).filter(p=>!selected(p.name)&&p.points[name]>=missing)
-    .sort((a,b)=>a.points[name]-b.points[name]);
+  const options=group.holders.filter(n=>!selected(n)&&measure(name,[...team,record(n)]).full)
+    .map(n=>people[n]).sort((a,b)=>(a.points[name]||0)-(b.points[name]||0));
   if(!room)return '离满档差 '+missing+' 点，首发已满，换人时要扣掉离场者的贡献。';
   if(!options.length)return hint+'。';
   const examples=options.slice(0,3).map(p=>display(p.name)).join('、');
@@ -342,9 +355,10 @@ function updateList(){
   const q=$('query').value.trim(),key=groups.find(g=>g.name===q)?.name;
   const value=/^([123])\s*点?$/.exec(q);
   const count=/^([1-4])\s*(?:项|种)$/.exec(q);
-  const choices=Object.values(people).filter(p=>count?Object.keys(p.points).length===+count[1]:value?Object.values(p.points).includes(+value[1]):q?(key?p.points[key]:p.search.includes(q)):p.points[current])
+  const pool=groups.find(g=>g.name===(key||current)).holders;
+  const choices=Object.values(people).filter(p=>count?Object.keys(p.points).length===+count[1]:value?Object.values(p.points).includes(+value[1]):q&&!key?p.search.includes(q):pool.includes(p.name))
     .sort((a,b)=>(b.points[key||current]||0)-(a.points[key||current]||0));
-  $('heading').textContent=q?'查到 '+choices.length+' 人':current+'持有人';
+  $('heading').textContent=q?'查到 '+choices.length+' 人':current+'搭配人选';
   $('status').textContent=team.length===6?'已满，移走一人再试':'点头像增减人选';
   $('players').innerHTML=choices.map(p=>{
     const n=p.name,added=selected(n);
@@ -369,9 +383,9 @@ function completion(g){
   const pool=g.holders.filter(n=>!selected(n)).map(n=>people[n]);
   const next=team.slice(),more=[];
   while(pool.length&&next.length<6){
-    const gap=g.cap-measure(g.name,next).total;
-    const exact=pool.findIndex(p=>p.points[g.name]===gap);
-    const [p]=pool.splice(Math.max(0,exact),1);
+    const totals=pool.map(p=>measure(g.name,[...next,record(p.name)]).total);
+    const exact=totals.indexOf(g.cap);
+    const [p]=pool.splice(exact<0?totals.indexOf(Math.max(...totals)):exact,1);
     next.push(record(p.name));more.push(p.name);
     if(measure(g.name,next).full)return more;
   }
@@ -379,7 +393,7 @@ function completion(g){
 }
 function showPrize(g,rank,recipients){
   const box=$('prize'),full=rank===g.cap,add=completion(g);
-  const missingForm=g.form&&!recipients.length;
+  const missingForm=g.form&&!recipients.length&&g.name!=='攻坚';
   box.classList.toggle('earned',full);
   const title=full?'已满档':g.cap+' 点满档';
   const button=add.length?'<button class="ui-button" data-complete>试加'+add.map(display).join('、')+'</button>':'';
@@ -394,10 +408,17 @@ function showEffects(g,rank,recipients){
   const sources=team.filter(u=>u.points[g.name]).map(u=>display(u.name)+'（'+u.points[g.name]+'点）');
   const line=(title,body)=>`<p><b>${title}</b><span>${body}</span></p>`;
   const rows=[line('提供点数',sources.join('、')||'尚未上阵')];
+  for(const [lead,others] of Object.entries(g.partners||{})){
+    rows.push(line(display(lead)+'同阵',others.map(n=>display(n)+(selected(lead)&&selected(n)?' +1':'')).join('、')+'，每人另加 1 点'));
+  }
   if(g.form){
     const names=team.filter(u=>recipients.includes(u.name)).map(u=>display(u.name)+'（'+u.form+'）');
     const note=!rank?'在场合计满 2 点即可生效。':names.length?'':'暂无对应部队，换兵即可受益，点数保持不变。';
-    rows.push(line(rank?'受益部队':'对应部队',(names.join('、')||'无'+g.form)+(note?'。'+note:'')));
+    rows.push(line(g.name==='攻坚'?'攻门部队':rank?'受益部队':'对应部队',(names.join('、')||'无'+g.form)+(note?'。'+note:'')));
+    if(g.name==='攻坚'&&rank>=4){
+      const guards=team.filter(u=>u.points[g.name]&&/^(枪兵|戟兵)/.test(u.form)).map(u=>display(u.name));
+      rows.push(line('掩护部队',guards.length?guards.join('、')+'贴敌时掩护自身和 '+(rank-3)+' 格内友军。':'让攻坚持有者领枪戟贴敌即可掩护友军。'));
+    }
   }
   if(g.name==='枪将'&&rank&&recipients.length){
     if(rank<4)rows.push(line('缴械战法','4 点起可附加缴械。当前枪兵只享受普攻减伤。'));
@@ -409,7 +430,7 @@ function showEffects(g,rank,recipients){
       rows.push(line('缴械','4 回合内下一次普攻落空，仍可移动和施法。被挡后的下一次普攻免疫缴械。对敌招式缴械命中者，自保和支援招式缴械身旁一格的敌军。齐刺独立发动。'));
     }
   }
-  if(g.name==='倾国'&&rank)rows.push(line('作用对象',rank===4?'全体敌军普攻减弱。满档后敌军下次发动攻势时策反最重的两队，双方全带近战也能生效。':'全体敌军。双方都带近战也能生效。'));
+  if(g.name==='倾国'&&rank)rows.push(line('作用对象',rank===4?'全体敌军普攻减弱。首轮倒戈结束后，再下军略能策反两支新部队。':'全体敌军。双方都带近战也能生效。'));
   box.hidden=false;
   box.innerHTML=rows.join('');
 }
