@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "7c032b8107cb551c4b13fc4bbec9819009e7e8b0c504b92d89d5f7f349bf1060",
+  "revision": "a4f82b755d5548a1e8d6e128af90e7b537cd96866997ed394c33ca2fe0d9e19e",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -417,6 +417,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "./reinforcement-arrival.mjs",
     "./relationships.mjs",
     "./report-presentation.mjs",
+    "./report-scene.mjs",
     "./reserve-entry.mjs",
     "./reward-presentation.mjs",
     "./reward-reports.css",
@@ -639,7 +640,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
     "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
     "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-    "app.js": "12a5ae9785949bacf6e2d5d7f443ffb77324a175bd2a88cad7e7ca095d5a9056",
+    "app.js": "2888aa3ba28f7b1b0677585dab8b7ec89233cc118c3b38c645721793f853fd45",
     "appointment-methods.mjs": "607570b8792da658eed748a0fea6f0474355519892da70663b3aefb6f8efb959",
     "aptitude-display.mjs": "70ce9cb7b3fec5646f193394cb179ecf4fad47910a00e152bc77e58e854d6d9c",
     "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -1000,9 +1001,10 @@ self.SANGO_SOURCE_OFFLINE = {
     "reinforcement-arrival.mjs": "2f9120184cd6e046eabed155f826c042779895feb8cbabad7b803f7ed205fdc7",
     "relationships.mjs": "314e6ced8daa78c886d3c56386cf45fa1a2385bb76d25efdbcea1672b0b982c9",
     "report-presentation.mjs": "819bc2916459b31c7942da093bcaf8182163a19651273c7b250b66a47a9fc87b",
+    "report-scene.mjs": "de33648af4add3c79ac172132ffb840f7a03a797b597fc22f2deadc38fd15221",
     "reserve-entry.mjs": "796de98b825739c60fc893f0253fcdbcf2e3923d1df196dd741ab07b47a38c9f",
     "reward-presentation.mjs": "f09cc31dda967a4e3f4926d6d9a178f6c3d39c4edfc516e17fce51cc6e1e5b3e",
-    "reward-reports.css": "309747b540f167875a3f75951554473d2b31d8a7b827dad4f2ded9aecf017012",
+    "reward-reports.css": "8e4157428bf8fa4e5e72a5307957385153d144faffeff069ce4902a462c81fcb",
     "road-crossings.mjs": "16023cd141bddc5272fb39109ca0983719bde8d7b6f5befb82ff660593092bc7",
     "road-geometry.mjs": "22ac3b2e19268486267413c21dbafa71a2aa73674db7d8802ed8a7cd1efffc14",
     "road-metrics.mjs": "63cddddb8379f8566a8d91f2c58313c5bbf41aeec41f4882349df4fb30b1d0c6",

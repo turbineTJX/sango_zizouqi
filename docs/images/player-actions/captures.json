@@ -2724,7 +2724,7 @@
     "sourceHash": "db25b634b545631325b25d0dacc95c2e31c98c6d038d94a6f65a49eafc22ab69"
   },
   "report-detail": {
-    "title": "所选事项的前后变化、费用与办理结果",
+    "title": "签约武将、签约地点与办理结果",
     "file": "images/player-actions/report-detail.webp",
     "group": "reports",
     "sample": "许昌设施、技术完成与人才签约的隔离演示",
@@ -2732,8 +2732,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:33:59.295Z",
-    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
+    "capturedAt": "2026-12-25T09:18:28.532Z",
+    "sourceHash": "43fc8307489e8ed445988ddcc6cf744a4594b233491dcb660aa931600d2b66e5"
   },
   "battle-attributes": {
     "title": "完整属性整数显示，移速与攻速采用整数百分比",
@@ -3970,5 +3970,17 @@
     },
     "capturedAt": "2026-12-25T09:08:07.692Z",
     "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+  },
+  "report-facility": {
+    "title": "从许昌全景推近到扩建的农田",
+    "file": "images/player-actions/report-facility.webp",
+    "group": "reports",
+    "sample": "许昌设施、技术完成与人才签约的隔离演示",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:18:41.049Z",
+    "sourceHash": "43fc8307489e8ed445988ddcc6cf744a4594b233491dcb660aa931600d2b66e5"
   }
 }

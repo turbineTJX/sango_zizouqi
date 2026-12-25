@@ -85,7 +85,7 @@ if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic
 if(['specialties','opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('data/design/assignments.mjs','data/design/traits.mjs','appointment-methods.mjs','assignment-picker.mjs','scouting-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
 if(['reports','opportunities'].includes(group))files.push('teamwork-feedback.mjs','city-opportunities-view.mjs');
 if(['appointments','opportunities','specialties','teamwork','workDetails','governor'].includes(group))files.push('data/design/domestic-actions.mjs','governor-supervision.mjs','domestic-cooperation.mjs');
-if(group==='reports')files.push('reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
+if(group==='reports')files.push('report-scene.mjs','city-scene.mjs','town-layout.mjs','reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
 if(['formations','siegeDeployment'].includes(group))files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
@@ -1168,7 +1168,7 @@ const groups={
   await captureCustomArmy();
  },
  async reports(){
-  const s=rewardReportFixture();await load(s,'许昌设施、技术完成与人才签约的隔离演示',false,true);await shot('reports','战略奏报与查看事项');await page.locator('[data-action="activity-alert-record"]').first().click();await page.locator('.activity-report-detail').waitFor();await shot('report-detail','所选事项的前后变化、费用与办理结果');await page.getByRole('button',{name:'返回奏报',exact:true}).click();await dismiss();await page.locator('.harvest-strip>summary').click();await shot('harvest','旬收获与城仓净变化','.harvest-strip');
+  const s=rewardReportFixture();await load(s,'许昌设施、技术完成与人才签约的隔离演示',false,true);await shot('reports','战略奏报与查看事项');await page.locator('[data-action="activity-alert-record"]').first().click();await page.locator('.activity-report-detail').waitFor();await shot('report-detail','签约武将、签约地点与办理结果');await page.getByRole('button',{name:'返回奏报',exact:true}).click();await dismiss();await page.locator('.harvest-strip>summary').click();await shot('harvest','旬收获与城仓净变化','.harvest-strip');
   const before=await save(),receipt=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest');
   await page.locator('.appointment-receipts .list-detail-link').click();
   const results=page.locator('dialog.list-detail');
@@ -1188,6 +1188,11 @@ const groups={
   await results.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
   await click('harvest-review');await page.locator('.reward-building').waitFor();await page.locator('.reward-technology').waitFor();await shot('harvest-outcomes','本旬完成的设施与技术');
+  await page.locator('.reward-building [data-action="activity-alert-record"]').first().click();
+  await page.locator('[data-report-building="farm"]').waitFor();
+  await shot('report-facility','从许昌全景推近到扩建的农田');
+  await page.getByRole('button',{name:'返回成果',exact:true}).click();
+  assert.deepEqual(await save(),before);
  },
  async prisonerExchange(){
   const s=newCampaign(15,'guandu-200');fundCities(s,100000);for(const [from,to]of [['cao','yuan'],['yuan','cao']]){const prison=s.cities.find(c=>c.owner===to&&c.units.length).id,unit=s.cities.filter(c=>c.owner===from).flatMap(c=>c.units).find(u=>!['cao','shao'].includes(u.id));let eventId;for(let i=0;i<10000;i++){const key='guide-swap:'+from+':'+i,v=fateRoll(s,key);if(officerLossResult(v,to)==='CAPTIVE'){eventId=key;break;}}assert.equal(resolveOfficerLoss(s,{unit,faction:from,enemy:to,location:prison,eventId}),'CAPTIVE');}const {p}=proposeDiplomatic(s,{goal:'prisoners',direction:'negotiation',other:'yuan'});untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');await load(s,'双方固定合法被俘人员，经真实谈判至旬初的交换方案演示');await click('faction-diplomacy');await shot('prisoner-exchange','外交交换俘虏的双方名单与批准');

@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 307,
-  "referenceHash": "b88b9b9d30da83d84780714b0fcedf21aa48bd4827be823c175dcce10277d403",
+  "screenshots": 308,
+  "referenceHash": "5d7fc013633d7d73d1e8c8bea384af3d1e87ab2f81cfe32d5ed13e2edc051979",
   "items": [
     {
       "id": "action-85",
@@ -988,6 +988,7 @@
         "appointment-results-mobile",
         "governor-income",
         "harvest-outcomes",
+        "report-facility",
         "local-breakthrough"
       ]
     },

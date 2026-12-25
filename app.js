@@ -42,6 +42,7 @@ import {offersScoutLesson,scoutLessonStage,scoutLessonReport} from './opening-sc
 import {battleJournalMarkup} from './report-presentation.mjs';
 import {captureScenarioDeployment,restoreScenarioDeployment} from './scenario-deployment.mjs';
 import {activityReportMarkup} from './reward-presentation.mjs';
+import {reportSceneMarkup,reportBuildingView} from './report-scene.mjs';
 import {pendingDomesticAlerts,acknowledgeDomesticAlerts,domesticAlertsMarkup} from './domestic-feedback.mjs';
 import {MAP_DAY_MS,canRefreshMapDay,mountCampaignPage,resetCampaignPage} from './strategic-page.mjs';
 import {captureArmyMarch,animateArmyMarch} from './strategic-army-markers.mjs';
@@ -1494,7 +1495,11 @@ function renderModal() {
   if(ui.modal==='domestic-alerts')html=modalShell('战略奏报','',domesticAlertsMarkup(state,pendingDomesticAlerts(state)), '<button class="button primary" data-action="close">确认</button>',true);
   if(ui.modal==='domestic-proposals')html=modalShell('内政提案','',domesticApprovalMarkup(state,{actionKey:ui.domesticProposalAction||''}),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='harvest-review'){const receipt=state.campaign.activity.nodes.find(n=>n.id===ui.harvestReviewId),nodes=state.campaign.activity.nodes.filter(n=>receipt?.result.nodeIds.includes(n.id));html=modalShell('本旬成果','',domesticAlertsMarkup(state,nodes),'<button class="button secondary" data-action="close">返回</button>',true);}
-  if(ui.modal==='activity-record'){const p=ui.activityRecord,node=state.campaign.activity.nodes.find(n=>n.id===p.nodeId);html=modalShell('事项详情','',activityReportMarkup(state,node),`<button class="button secondary" data-action="close">${p.returnModal==='harvest-review'?'返回成果':'返回奏报'}</button>`,true);}
+  if(ui.modal==='activity-record'){
+   const p=ui.activityRecord,node=state.campaign.activity.nodes.find(n=>n.id===p.nodeId);
+   const scene=reportSceneMarkup(state,node),detail=activityReportMarkup(state,node);
+   html=modalShell('事项详情','',scene?`<div class="report-with-scene">${scene}${detail}</div>`:detail,`<button class="button secondary" data-action="close">${p.returnModal==='harvest-review'?'返回成果':'返回奏报'}</button>`,true);
+  }
   if(ui.modal==='city-domestic')html=modalShell('委任',state.cities.find(c=>c.id===ui.city)?.name||'',cityDomesticMarkup(state,ui.city,ui),'<button class="button secondary" data-action="close">'+(ui.affairsReturn?.plan?'返回据点':ui.affairsReturn?'返回内政':'返回地图')+'</button>',true);
   if(ui.modal==='domestic-direction')html=modalShell(DIRECTIONS[ui.domesticDirection]||'内政方向',state.cities.find(c=>c.id===ui.city)?.name||'',domesticDirectionMarkup(state,ui.city,ui.domesticDirection),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='city-personnel')html=modalShell((state.cities.find(c=>c.id===ui.personnelCity)?.name||'据点')+' · 武将','',cityRosterMarkup(state,ui,ui.personnelCity),'',true);
@@ -2754,8 +2759,16 @@ function handleCampaignAction(action,el){
  if(action==='reward-show-building'){
   const node=state.campaign.activity.nodes.find(n=>n.id===el.dataset.node&&n.faction===playerFaction(state)),reward=node?.result?.reward,site=reward?.kind==='building'?mapNode(state,reward.siteId):null;if(!site)return true;
   ui.rewardMapView=Object.fromEntries(['city','strategyTab','mapObject','mapPanelOpen','mapDirectoryOpen','mapFocusKey','mapCameraManual','strategicMapView'].map(key=>[key,ui[key]]));
-  ui.rewardMapReport=ui.modal;ui.paused=true;ui.city=site.id;ui.strategyTab='city';ui.mapObject=null;ui.mapPanelOpen=false;ui.mapDirectoryOpen=false;ui.mapFocusKey='place:'+site.id;ui.mapCameraManual=true;ui.strategicMapView={x:site.x-32,y:site.y-32,width:64,height:64};ui.modal=null;renderMapUI();
-  requestAnimationFrame(()=>document.querySelector(`[data-scene-city="${site.id}"] [data-city-building="${reward.buildingKey}"]`)?.dispatchEvent(new MouseEvent('click',{bubbles:true})));return true;
+  const bounds=$('.national-world')?.getBoundingClientRect();
+  ui.rewardMapReport=ui.modal;ui.paused=true;ui.city=site.id;ui.strategyTab='city';ui.mapObject=null;ui.mapPanelOpen=false;ui.mapDirectoryOpen=false;ui.mapFocusKey='place:'+site.id;ui.mapCameraManual=true;
+  ui.strategicMapView=reportBuildingView(site,reward,bounds?.width&&bounds.height?bounds:{width:innerWidth,height:innerHeight});
+  ui.modal=null;renderMapUI();
+  requestAnimationFrame(()=>{
+   if(!ui.rewardMapReport||ui.modal||ui.city!==site.id)return;
+   const target=$(`[data-scene-city="${CSS.escape(site.id)}"] [data-city-building="${CSS.escape(reward.buildingKey)}"]`);
+   if(target&&cityVisible(state,site.id))target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   else toast('暂时无法查看该设施，已定位到建设地点');
+  });return true;
  }
  if(action==='reward-return-report'){const target=ui.rewardMapReport,view=ui.rewardMapView;ui.rewardMapReport=null;ui.rewardMapView=null;if(view)Object.assign(ui,view);if(target)openModal(target);renderMapUI();return true;}
  if(action==='domestic-alert-city'){

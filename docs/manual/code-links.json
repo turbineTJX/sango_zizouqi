@@ -655,6 +655,7 @@
         "activity-nodes.mjs",
         "harvest-summary.mjs",
         "report-presentation.mjs",
+        "report-scene.mjs",
         "reward-presentation.mjs",
         "teamwork-feedback.mjs",
         "reward-reports.css",

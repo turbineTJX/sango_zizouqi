@@ -167,3 +167,45 @@
  .strategy-map-first .harvest-strip{max-height:max(145px,calc(100dvh - 382px));overflow:auto}
  .harvest-strip .harvest-body{max-height:none;overflow:visible}
 }
+
+/* The report camera is local to the dialog. The strategy viewport stays put. */
+.report-with-scene{display:grid;grid-template-columns:1.16fr 1fr;align-items:start;gap:clamp(14px,2vw,28px)}
+.report-with-scene>*{min-width:0}
+.report-with-scene .activity-report-detail{width:100%;margin:0}
+.report-with-scene .activity-report-detail>h3{margin-top:0}
+.report-with-scene .report-facts{grid-template-columns:1fr}
+.report-scene{position:sticky;top:0;margin:0;isolation:isolate;overflow:hidden;border:1px solid #bca37191;border-radius:4px;background:#645e3e;box-shadow:0 6px 16px #0e201f38}
+.report-scene>svg{display:block;width:100%;pointer-events:none}
+.report-scene .map-city-model{transform:none}
+.report-scene .map-building-hit{display:none}
+.report-camera{transform-origin:0 0;transform:var(--focus)}
+.report-brackets{stroke:#ffe69d;stroke-width:3;fill:none;stroke-linecap:round;filter:drop-shadow(0 1px 2px #382004)}
+.report-scene figcaption{display:flex;align-items:center;gap:12px;padding:8px 13px;font:14px/1.6 var(--serif);background:#162e2b;color:#f3e7cf;border-top:1px solid #c5a66969}
+.report-scene figcaption strong{font-size:17px;color:#f9d998}
+.report-scene label{position:relative;margin-left:auto;cursor:pointer;color:#f9d998;border-bottom:1px solid #b29c67;white-space:nowrap}
+.report-scene input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.report-scene label:focus-within{outline:2px solid #ebc786;outline-offset:3px}
+.report-scene input:not(:checked)~span:last-child,.report-scene input:checked+span,.report-scene:has(input:checked) .report-brackets{display:none}
+.report-scene:has(input:checked) .report-camera{transform:none;animation:none}
+.report-witness{position:absolute;left:2%;bottom:36px;width:33%;height:82%;pointer-events:none;filter:drop-shadow(1px 3px 4px #1c1709aa)}
+.report-witness:not(.has-art-portrait){visibility:hidden}
+.report-witness img{position:absolute;inset:0;width:100%;height:100%}
+.report-field{position:relative;background:#152824}
+.report-with-scene:has(.report-field){grid-template-columns:1fr}
+.report-field svg{max-height:34vh}
+@media(prefers-reduced-motion:no-preference){
+ .report-camera{animation:report-focus .85s cubic-bezier(.26,.65,.25,1) both;transition:transform .45s ease}
+ .report-brackets{animation:report-lock .26s .62s both}
+ @keyframes report-focus{from{transform:scale(.88)}}
+ @keyframes report-lock{from{opacity:0}to{opacity:1}}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:580px){
+ .report-with-scene{grid-template-columns:minmax(0,1fr)}
+ .report-scene{position:relative}
+ .report-scene figcaption{font-size:13px;gap:8px;padding:7px 10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .report-with-scene{grid-template-columns:minmax(0,min(43%,67vh)) minmax(0,1fr)}
+ .report-scene figcaption{padding:4px 8px;font-size:12px}
+ .report-scene figcaption strong{font-size:14px}
+}

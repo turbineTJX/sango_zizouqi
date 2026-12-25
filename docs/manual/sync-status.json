@@ -1,14 +1,19 @@
 {
   "version": 1,
-  "pending": 98,
+  "pending": 111,
   "missing": [],
   "items": [
     {
       "id": "action-85",
       "name": "开始普通模式",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "历史战役教学、战果与首旬目标",
         "首旬筹划",
@@ -2979,9 +2984,14 @@
     {
       "id": "action-2",
       "name": "查找空闲人员",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "本旬安排与改派",
         "地图与查询",
@@ -4356,9 +4366,14 @@
     {
       "id": "action-8",
       "name": "委任内政负责人",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事"
@@ -4684,9 +4699,14 @@
     {
       "id": "action-9",
       "name": "改任内政方向",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -5307,9 +5327,14 @@
     {
       "id": "action-13",
       "name": "调整全势力内政优先级",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "战略页面与地图选路",
         "内政人事",
@@ -5426,9 +5451,14 @@
     {
       "id": "action-14",
       "name": "补齐全势力委任",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -6584,9 +6614,14 @@
     {
       "id": "action-21",
       "name": "派遣侦察",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -6685,9 +6720,14 @@
     {
       "id": "action-22",
       "name": "调整侦察路线",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -6778,9 +6818,14 @@
     {
       "id": "action-23",
       "name": "查看报告",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "战略页面与地图选路",
         "侦察与情报"
@@ -13336,9 +13381,14 @@
     {
       "id": "action-45",
       "name": "立即执行",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -13432,9 +13482,14 @@
     {
       "id": "action-46",
       "name": "完成后执行",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -13528,9 +13583,14 @@
     {
       "id": "action-47",
       "name": "返回修改",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -13624,9 +13684,14 @@
     {
       "id": "action-48",
       "name": "取消等待命令",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js"
+      ],
       "groups": [
         "战略页面与地图选路",
         "执行时机与等待命令"
@@ -21511,9 +21576,16 @@
     {
       "id": "action-93",
       "name": "进行",
-      "pending": false,
-      "reasons": [],
-      "changes": [],
+      "pending": true,
+      "reasons": [
+        "代码关联清单已修改",
+        "关联代码已修改"
+      ],
+      "changes": [
+        "app.js",
+        "report-scene.mjs",
+        "reward-reports.css"
+      ],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -21579,6 +21651,7 @@
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
+        "report-scene.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",
@@ -21630,151 +21703,9 @@
     {
       "id": "action-94",
       "name": "处理奏报",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "ability-reference.mjs",
-        "ai-policy/action-runtime.mjs",
-        "ai-policy/army-formations.mjs",
-        "ai-policy/assault-columns.mjs",
-        "ai-policy/campaign-payoff.mjs",
-        "ai-policy/chronicle.mjs",
-        "ai-policy/defender-absence.mjs",
-        "ai-policy/depot-reserve.mjs",
-        "ai-policy/diplomatic-handoff.mjs",
-        "ai-policy/diplomatic-purpose.mjs",
-        "ai-policy/envoy-city-defense.mjs",
-        "ai-policy/expedition-march-supply.mjs",
-        "ai-policy/faction-coordination.mjs",
-        "ai-policy/faction-demand.mjs",
-        "ai-policy/faction-methods.mjs",
-        "ai-policy/food-relief.mjs",
-        "ai-policy/frontier-screen.mjs",
-        "ai-policy/light-defense-relief.mjs",
-        "ai-policy/local-defense-muster.mjs",
-        "ai-policy/macro-defense.mjs",
-        "ai-policy/march-days.mjs",
-        "ai-policy/occupation-route-supply.mjs",
-        "ai-policy/occupation-supply.mjs",
-        "ai-policy/pool-recovery.mjs",
-        "ai-policy/queued-supply.mjs",
-        "ai-policy/task-ledger.mjs",
-        "ai-policy/unit-readiness.mjs",
-        "ai-turn.mjs",
-        "app.js",
-        "art-model-parts.mjs",
-        "art-strategic-map.mjs",
-        "art.css",
-        "asset-catalog.mjs",
-        "battle-ai.mjs",
-        "battle-bond-effects.mjs",
-        "battle-journal.mjs",
-        "battle-labels.mjs",
-        "battle-status-rules.mjs",
-        "battle-tactic-ai.mjs",
-        "battle-tactic-motion.mjs",
-        "battle-tactic-strokes.mjs",
-        "bond-debuffs.mjs",
-        "bond-display.mjs",
-        "bond-hover.mjs",
-        "bond-icons.mjs",
-        "bond-reference.mjs",
-        "bond-reserves-peach.mjs",
-        "bonds.mjs",
-        "branch-effects.mjs",
-        "building-durability.mjs",
-        "campaign-calendar.mjs",
-        "campaign-routes.mjs",
-        "campaign-runner.mjs",
-        "campaign-settlement.mjs",
-        "campaign-state.mjs",
-        "campaign-worker.mjs",
-        "city-military.mjs",
-        "city-opportunities.mjs",
-        "column-help.mjs",
-        "combat-comparison.mjs",
-        "combat-rules.mjs",
-        "data/design/assignments.mjs",
-        "data/design/battle-branches.mjs",
-        "data/design/bonds.mjs",
-        "data/design/building-effects.mjs",
-        "data/design/buildings.mjs",
-        "data/design/progression.mjs",
-        "data/design/random-officers.mjs",
-        "data/design/rule-sources.mjs",
-        "data/design/s11-abilities.mjs",
-        "data/design/schema.mjs",
-        "data/design/tactics.mjs",
-        "data/design/traits.mjs",
-        "data/design/troops.mjs",
-        "design-catalog.mjs",
-        "design-strategy-validation.mjs",
-        "domestic-incidents.mjs",
-        "engagement.mjs",
-        "engine.mjs",
-        "formation-trial-view.mjs",
-        "formation-trial.css",
-        "formation-trial.mjs",
-        "game-log.mjs",
-        "governor-supervision.mjs",
-        "index.html",
-        "information-display.mjs",
-        "list-sort.mjs",
-        "map-gpu-renderer.mjs",
-        "map-screen-labels.mjs",
-        "metropolitan-areas.mjs",
-        "officer-commands.mjs",
-        "officer-missions.mjs",
-        "officer-recommendation.mjs",
-        "officer-voice-lines.mjs",
-        "officer-voice-player.mjs",
-        "officer-voice-roster.mjs",
-        "page-guide-targets.mjs",
-        "page-guides.mjs",
-        "planning-queries.mjs",
-        "random-officers-view.mjs",
-        "reserve-entry.mjs",
-        "reward-presentation.mjs",
-        "reward-reports.css",
-        "scenario-deployment.mjs",
-        "scenarios.mjs",
-        "strategic-ai.mjs",
-        "strategic-campaign.mjs",
-        "strategic-concentration.mjs",
-        "strategic-context.mjs",
-        "strategic-dom.mjs",
-        "strategic-management-ai.mjs",
-        "strategic-opposition.mjs",
-        "strategic-page.mjs",
-        "strategic-planner.mjs",
-        "strategic-policy.mjs",
-        "strategic-predictors.mjs",
-        "strategic-recovery.mjs",
-        "strategic-scouting-ai.mjs",
-        "strategic-staffing.mjs",
-        "strategic-support-ai.mjs",
-        "strategic-workspace.css",
-        "tactic-aim.mjs",
-        "tactic-cooperation.mjs",
-        "tactic-learning.mjs",
-        "tactic-outcomes.mjs",
-        "tactic-positioning.mjs",
-        "tactic-power.mjs",
-        "tactic-tempo.mjs",
-        "tactics.mjs",
-        "technology-opportunities.mjs",
-        "trait-mechanics.mjs",
-        "treasure-appearance.mjs",
-        "treasure-design-validation.mjs",
-        "trial-muster.mjs",
-        "troop-capacity.mjs",
-        "ui-theme.css",
-        "unit-appearance.mjs",
-        "unit-stats.mjs"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "战略页面与地图选路",
         "时间与结果查阅"
@@ -21837,6 +21768,7 @@
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
+        "report-scene.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",
@@ -21870,9 +21802,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-16T11:58:45.604Z",
-      "note": "核对人才接洽、签约和奏报。只调整地图与旬末双人画面的应答，委任、签约、查看事项和返回奏报的步骤及原图未变。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-25T09:19:53.471Z",
+      "note": "已实测签约地与设施近景，核对横竖屏切换、地图定位、原路返回和存档不变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "reports"
       ]
@@ -21947,6 +21879,7 @@
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
+        "report-scene.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",
@@ -21982,8 +21915,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
+      "reviewedAt": "2026-12-25T09:19:53.471Z",
+      "note": "已实测签约地与设施近景，核对横竖屏切换、地图定位、原路返回和存档不变。",
       "screenshots": "recaptured",
       "captureGroups": [
         "localTechnology",
@@ -22187,6 +22120,7 @@
         "random-officers-view.mjs",
         "random-officers.mjs",
         "read-query-scope.mjs",
+        "report-scene.mjs",
         "reserve-entry.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
@@ -22323,6 +22257,7 @@
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
+        "report-scene.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",
@@ -22541,6 +22476,7 @@
         "progression.mjs",
         "random-officers-view.mjs",
         "random-officers.mjs",
+        "report-scene.mjs",
         "reserve-entry.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
@@ -22669,6 +22605,7 @@
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
+        "report-scene.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",
@@ -22887,6 +22824,7 @@
         "progression.mjs",
         "random-officers-view.mjs",
         "read-query-scope.mjs",
+        "report-scene.mjs",
         "reserve-entry.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
@@ -23014,6 +22952,7 @@
         "player-time.mjs",
         "prefecture-village.mjs",
         "report-presentation.mjs",
+        "report-scene.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",

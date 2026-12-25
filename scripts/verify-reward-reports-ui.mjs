@@ -25,6 +25,10 @@ try{
  assert.match(await talentCard.innerText(),/新入麾下/);assert.equal(await talentCard.locator('.reward-attributes dd').count(),5);assert.match(await talentCard.innerText(),/签约时在陈留/);
  await talentCard.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/talent-desktop.png'});
  const saved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
+ await talentCard.locator('[data-action="activity-alert-record"]').click();
+ await page.locator(`[data-report-place="${talent.result.reward.location}"]`).waitFor();
+ await page.screenshot({path:out+'/signing.png',animations:'disabled'});
+ await page.getByRole('button',{name:'返回奏报',exact:true}).click();
  await talentCard.getByRole('button',{name:'查看武将',exact:true}).click();await page.locator('[data-info-kind="officer"]').waitFor();await page.locator('#modal-panel-root .close-button').click();await talentCard.waitFor();assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saved);
  await page.setViewportSize({width:390,height:844});await talentCard.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/talent-mobile.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
  await page.getByRole('button',{name:'确认',exact:true}).click();await page.locator('.harvest-strip').waitFor();
@@ -44,6 +48,27 @@ try{
  assert.ok(await strip.evaluate(el=>el.open));
  const confirmed=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));await strip.getByRole('button',{name:'查看成果',exact:true}).click();await page.getByRole('heading',{name:'本旬成果',exact:true}).waitFor();
  assert.ok(receipt.result.nodeIds.includes(building.id)&&receipt.result.nodeIds.includes(technology.id));
+ for(const [width,height] of [[390,844],[844,390],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await page.emulateMedia({reducedMotion:width===844?'reduce':'no-preference'});
+  await buildingCard.locator('[data-action="activity-alert-record"]').click();
+  const {siteId,buildingKey}=building.result.reward;
+  const scene=page.locator(`[data-report-place="${siteId}"][data-report-building="${buildingKey}"]`);
+  const target=scene.locator(`[data-model-building="${buildingKey}"] .town-building-sprite`).last();
+  await target.waitFor();
+  await scene.evaluate(async el=>Promise.all(el.getAnimations({subtree:true}).filter(a=>a.animationName==='report-focus').map(a=>a.finished)));
+  const spriteBounds=()=>target.evaluate(el=>{const m=el.getScreenCTM();return {x:m.e,y:m.f,width:m.a,height:m.d};});
+  const frame=await scene.locator('svg').boundingBox(),near=await spriteBounds();
+  assert.ok(Math.abs(near.x+near.width/2-frame.x-frame.width/2)<3&&Math.abs(near.y+near.height/2-frame.y-frame.height/2)<3);
+  assert.ok(near.width>frame.width*.3&&near.width<frame.width*.5);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await page.screenshot({path:out+'/focus-'+width+'.png'});
+  await scene.getByRole('checkbox').check();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.report-camera')).transform==='none');
+  assert.ok((await spriteBounds()).width<near.width*.8);
+  await page.getByRole('button',{name:'返回成果',exact:true}).click();
+ }
+ await page.setViewportSize({width:390,height:844});
  assert.equal(await buildingCard.locator('.reward-building-art').count(),1);assert.match(await buildingCard.innerText(),new RegExp(building.result.reward.afterLevel+'级'));
  assert.ok((await technologyCard.innerText()).includes(TECHS[technology.result.reward.technologyId].description));
  await technologyCard.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/technology-mobile.png'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
