@@ -1160,8 +1160,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:33.166Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-25T08:50:19.438Z",
+    "sourceHash": "836d814c4ba968acb861e212c36bc31eba8873c28b8fa7c9b16413aeb9854632"
   },
   "waiting": {
     "title": "完成后执行的等待安排",
@@ -2516,8 +2516,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:22.250Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:48:10.521Z",
+    "sourceHash": "727c77ea71a0f5f5e76d476b20917107bf42ab9366d822f90bdc56c13d617fde"
   },
   "observer-faction": {
     "title": "勾选观战",

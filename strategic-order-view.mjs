@@ -1,4 +1,4 @@
-import {listDetail} from './ui-detail-table.mjs';
+import {listDetail,listDetailTable} from './ui-detail-table.mjs';
 import {domesticWaitingStatus} from './domestic-staffing.mjs';
 import {remainingDaysText} from './number-rules.mjs';
 import {campaignDate} from './national-scenarios.mjs';
@@ -16,9 +16,10 @@ export function interruptionMarkup(s,{command,work,replacing,duties=[]}){
  const orders=replacing.map(q=>[strategicOrderLabel(s,q),q.officerIds?.length??'—']);
  return `<p>新命令：<b>${esc(strategicOrderLabel(s,command))}</b></p>
   ${trip?`<p>预计用时 ${trip.days} 天 · 费用 ${trip.gold} 金</p>`:''}
-  ${released.length?`<p>解除任职 ${listDetail('解除任职',['姓名','职务'],released)}</p>`:''}
-  ${work.length?`<div class="work-conflicts"><p>在办事务 ${listDetail('在办事务',['姓名','事务','目标','剩余','已付','状态'],affected)}　已付 ${costs} 金</p></div>`:''}
-  ${orders.length?`<p>替换已有后续命令 ${listDetail('将替换的命令',['命令','人数'],orders)}</p>`:''}
+  ${released.length?`<div class="personnel-table-wrap">${listDetailTable({columns:['姓名','将解除的职务'],rows:released})}</div>`:''}
+  ${work.length?`<div class="work-conflicts"><p>在办事务　已付 ${costs} 金　${listDetail('在办事务',['姓名','事务','目标','剩余','已付','状态'],affected,'项','明细')}</p>
+   ${affected.map(([name,title,,remaining])=>`<p>${esc(name)}　${esc(title)}　剩余 ${esc(remaining)}</p>`).join('')}</div>`:''}
+  ${orders.length?`<p>替换已有后续命令　${listDetail('将替换的命令',['命令','人数'],orders,'项','明细')}</p>${orders.map(([label])=>`<p>${esc(label)}</p>`).join('')}`:''}
   <p class="strategy-muted">立即执行会中止当前事务；外出人员须先返城。</p>`;
 }
 export function pendingOrdersMarkup(s){

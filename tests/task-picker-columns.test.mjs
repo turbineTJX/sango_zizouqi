@@ -50,6 +50,7 @@ test('appointment, transfer and expedition choices retain paused work and queued
   const html=campaignRosterMarkup(s,{personnel:{}},{task,city:c.id,direction:'technology',selected:[]});
   assert.match(html,/商业负责人/);
   if(task==='domestic'){
+   assert.match(html,/<td>太守<br>商业负责人<\/td>/);
    assert.match(heads(html).join('|'),/剩余\|状态\|待执行/);
    assert.match(html,/<td>\d+天<\/td><td>暂停<\/td><td>改任农业<\/td>/);
   }else{

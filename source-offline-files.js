@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "930c0d95e13bf842a2fb53771cc2d0278ae357c70be9d9da5770291e6663d05d",
+  "revision": "dbe5a4b27b845fb02722941078d22ebd4ef55b17d1d44c3c6033ec55515951fe",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -1055,7 +1055,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-map-camera.mjs": "224f6de4de6ce9e6629de62d1a4839e8d0066ee4a30e90c70254bb008701fed4",
     "strategic-movement.mjs": "a8e5df0d74269faaafb246feb11438f5a3ae6a78514ed06f6cbaf4aae6dbb7ff",
     "strategic-opposition.mjs": "305e4dcae9d2c4a812cbfb2defc3374e27c154e35db9c03ff3abcd670955b21a",
-    "strategic-order-view.mjs": "65f695cc1fdbb30e2351f3b76876d9a394c86f338e57afce41963be734c7bcdf",
+    "strategic-order-view.mjs": "671bcf756cf5684796e893634018a1c3a5cb96b29994faf115a58d953b39cf9c",
     "strategic-orders.mjs": "917fb635533d6046755d1e5d104e742dd076697ef30802bd5cecd5fe2e8199bf",
     "strategic-page.mjs": "3ae812b225824a4f5d9e3867b5a15cd010c73d0dac402c3d281295b04566e4b7",
     "strategic-personnel.mjs": "25c7bcc1c4a778305c33926e257782991c23fba6bc84842cd776097accfa9c1e",
@@ -1065,7 +1065,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-recovery.mjs": "745d809b9044b83f8b4885b363e709b72b72c3d730f4f0541cd1270605f7e271",
     "strategic-relief.mjs": "03ae15422eb885ceb66e09c224117d1d5d7d024b07dc06492b648f9bdd2ef048",
     "strategic-retreat.mjs": "51c9840d0423cbd8005e3f4673d6dd47135924b8089fd5400cbe0e1c5449d4be",
-    "strategic-roster.mjs": "992d8fa88b35f734c3f1d51f668f82195e2e8799c8a098fe9ea1049563d08a5b",
+    "strategic-roster.mjs": "431692b5466bc697b5282c1ce8860cd94d0e510ffb0be8cfdc514d50f9e2a5d9",
     "strategic-route-supply.mjs": "5a299df8e66eba4088421733218eb369076e571c0c6987d799ddaea4563f0012",
     "strategic-scout-model.mjs": "ffe8747b09d687da064cb46bf7d002509284199754842c26b305f8468d59dde8",
     "strategic-scouting-ai.mjs": "c8937067070f02273a6bcf95e669aceed95ac9ad50fe0cecb978f3a1c75abe37",

@@ -121,11 +121,11 @@ export function appointmentDuties(s,rows){
    if(scout)fields.work=esc(mapNode(s,scout.targetCity)?.name||'—');
   }else if(r.army&&!u.mission){
    const jobs=[['军团',r.army.name],...r.appointments.map(name=>['任职',name])];
-   if(r.army.leader===id)jobs.push(['军职','军团长']);
-   if(r.army.advisor===id)jobs.push(['军职','军师']);
-   fields.duty=listDetail(u.name+'的任职',['类别','名称'],jobs,'项','随军');
+   const roles=[r.army.leader===id?'军团长':'',r.army.advisor===id?'军师':''].filter(Boolean);
+   for(const role of roles)jobs.push(['军职',role]);
+   fields.duty=[listDetail(u.name+'的任职',['类别','名称'],jobs,'项',roles[0]||'随军'),...roles.slice(1),...r.appointments.map(esc)].join('<br>');
   }else if(!u.mission&&r.appointments?.length>1){
-   fields.duty=listDetail(u.name+'的任职',['任职'],r.appointments.map(name=>[name]),'职');
+   fields.duty=r.appointments.map(esc).join('<br>');
   }
   if(work){
    const town=s.cities.find(c=>c.id===work.cityId);

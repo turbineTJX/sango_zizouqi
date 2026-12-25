@@ -15,7 +15,7 @@ try{
  for(let i=0;i<100;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
  browser=await chromium.launch({channel:'msedge',headless:true});
  for(const mobile of (process.argv.includes('--mobile-only')?[true]:[false,true])){
-  const s=newCampaign(203,'guandu-200'),city=s.cities.find(c=>c.id==='xuchang'),o=scoutCandidates(s,city.id)[0],target=scoutTargets(s,city.id)[0];
+  const s=newCampaign(203,'guandu-200'),city=s.cities.find(c=>c.id==='xuchang'),o=scoutCandidates(s,city.id,city.owner,{reassign:true}).find(o=>o.unit.id===city.governor),target=scoutTargets(s,city.id)[0];
   assert.equal(assignDomestic(s,city.id,'commerce',o.unit.id),null);beginDomesticTurn(s);
   for(const r of treasureOfficerRows(s))if(r.unit.treasureId==='brightArmor')delete r.unit.treasureId;Object.assign(treasureRecord(s,'brightArmor'),{state:'treasury',cityId:null,factionId:city.owner,holderId:null});
   validateCampaign(JSON.parse(serializeCampaign(s)));const raw=serializeCampaign(s),context=await browser.newContext({serviceWorkers:'block',viewport:mobile?{width:390,height:844}:{width:1440,height:1000}});page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -25,7 +25,8 @@ try{
   const saved=()=>page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
   const before=await saved();assert.ok(JSON.parse(before).campaign.domestic.assignments.some(a=>a.officerId===o.unit.id),'browser must load the working-officer fixture');await action('scout-open').click();await chooseAssignment(page,'#scout-city',city.id);
   await page.locator('#scout-officer').click();const choice=page.locator(`[data-assignment-choice="${o.unit.id}"]`);assert.ok(await choice.isEnabled());
-  assert.match(await choice.locator('xpath=ancestor::tr').innerText(),/商业负责人/);
+  assert.equal(o.unit.name,'曹操');
+  assert.match(await choice.locator('xpath=ancestor::tr').innerText(),/太守\s+商业负责人/);
   const table=page.locator('.post-candidates .personnel-table');
   const singleLine=async()=>assert.deepEqual(await table.locator('tbody tr').evaluateAll(rows=>rows.flatMap(row=>[...row.cells].filter(cell=>cell.innerText.trim()&&(
    getComputedStyle(cell).whiteSpace!=='nowrap'||cell.scrollWidth>cell.clientWidth+1||/[，·、]/.test(cell.innerText)
@@ -86,7 +87,12 @@ try{
   await action('assignment-picker-confirm').click();await chooseAssignment(page,'#scout-target',target.id);
   await page.locator('#scout-city').click();await action('assignment-picker-cancel').click();assert.match(await page.locator('#scout-target').innerText(),new RegExp(target.name));
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-route.png`,fullPage:true});assert.equal(await saved(),before);
-  await action('scout-dispatch').click();assert.match(await page.locator('.decision-risk,.modal-body').last().innerText(),/商业|事务/);assert.equal(await saved(),before);
+  await action('scout-dispatch').click();
+  const released=page.locator('.modal-body table').filter({hasText:'将解除的职务'});
+  assert.deepEqual(await released.locator('tbody td').allInnerTexts(),['曹操','太守','曹操','商业负责人']);
+  assert.ok(await released.isVisible());
+  assert.match(await page.locator('.work-conflicts').innerText(),/曹操\s+扩建市场\s+剩余 30 天/);
+  assert.equal(await saved(),before);
   assert.equal(await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').count(),0);
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-handoff.png`,fullPage:true});
   await page.locator('[data-action="campaign-order-choice"][data-choice="now"]').click();
