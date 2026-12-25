@@ -14,16 +14,35 @@ import {buildRoadNetwork} from '../road-network.mjs';
 import {NATIONAL_ROAD_DESIGNS} from '../data/design/roads.mjs';
 import {roadCurve,curvedRoadPoint} from '../road-geometry.mjs';
 import {CITY_DESIGNS} from '../data/design/cities.mjs';
+import {ATLAS_PORT_WATERS} from '../data/design/atlas-cities.mjs';
+import {nearestWaterPoint} from '../national-geography.mjs';
 
 test('seasonal panorama samples the inked Han, Wei and Fen at the revised river beds',()=>{
  const field=terrainField(),height=reliefField();
- assert.equal(field.length,3*height.length);
+ assert.equal(field.length,4*height.length);
  for(const [now,ink] of [[[630,729],[630,693]],[[875,752],[875,785]],[[722,610],[722,650]],[[899,406],[863,406]],[[1000,850],[1000,850]]]){
   const [x,y]=atlasPoint(now),[u,v]=atlasPoint(ink);
   const i=Math.round(y/2)*FIELD_SIDE+Math.round(x/2);
-  assert.equal(field[3*i],height[i]);
-  assert.ok(Math.hypot(x+(field[3*i+1]-128)/4-u,y+(field[3*i+2]-128)/4-v)<1.5,now.join(','));
+  assert.equal(field[4*i],height[i]);
+  assert.ok(Math.hypot(x+(field[4*i+1]-128)/4-u,y+(field[4*i+2]-128)/4-v)<1.5,now.join(','));
  }
+});
+
+test('seasonal registration preserves sample order on both axes and covers every harbour approach',()=>{
+ const field=terrainField(),n=FIELD_SIDE;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=4*(y*n+x);
+  // Two world units between vertices, with offsets encoded in quarters.
+  if(x&&field[i+1]+8<=field[i-4+1])assert.fail('reversed longitude at '+x+','+y);
+  if(y&&field[i+2]+8<=field[i-4*n+2])assert.fail('reversed latitude at '+x+','+y);
+ }
+ const weight=({x,y})=>field[4*(Math.round(y/2)*n+Math.round(x/2))+3];
+ for(const p of CITY_DESIGNS.filter(p=>p.kind==='port')){
+  const bank=nearestWaterPoint(p,ATLAS_PORT_WATERS[p.id]);
+  assert.equal(weight(p),255,p.name);
+  assert.equal(weight(bank),255,p.name);
+ }
+ for(const id of ['luoyang','xuchang'])assert.equal(weight(CITY_DESIGNS.find(c=>c.id===id)),0,id);
 });
 
 test('Passes follow the two through roads regardless of road order and mirroring',()=>{

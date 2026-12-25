@@ -102,7 +102,7 @@ function districtMarkup(d,model,compact=false,gpu=false){
  return '<g class="city-district district-'+d.key+' '+(d.project?'under-construction':'')+' '+(d.busy?'district-busy':'')+'" data-city-building="'+d.key+'" data-level="'+level+'" tabindex="0" role="button" aria-label="'+esc(d.name)+'，'+esc(status+' · '+durabilityText)+'" transform="translate('+site.x+' '+site.y+')"><title>'+esc(d.name)+' · '+status+' · '+durabilityText+'</title><path class="city-district-hit" d="M'+(-width*.4)+' -'+width*.67+'H'+width*.4+'V'+width*.15+'H'+(-width*.4)+'Z"/>'+art+'</g>';
 }
 function siteLabels(model){
- return '<g class="city-site-labels" pointer-events="none">'+sceneDistricts(model).map(d=>{const {x,y}=model.layout.sites[d.key],status=d.project?(d.project.paused?'停工':Math.floor(d.project.progress*100)+'%'):d.maxHp?num(d.hp)+'/'+num(d.maxHp):'未建';return '<g class="city-site-label" data-building-label="'+d.key+'" transform="translate('+x+' '+(y+(d.officers?.length?39:14))+')"><rect x="-40" y="-10" width="80" height="19" rx="2"/><text y="2">'+esc(d.name)+' <tspan>'+status+'</tspan></text></g>';}).join('')+'</g>';
+ return '<g class="city-site-labels" pointer-events="none">'+sceneDistricts(model).map(d=>{const {x,y}=model.layout.sites[d.key],status=d.project?(d.project.paused?'停工':d.project.percent+'%'):d.maxHp?num(d.hp)+'/'+num(d.maxHp):'未建';return '<g class="city-site-label" data-building-label="'+d.key+'" transform="translate('+x+' '+(y+(d.officers?.length?39:14))+')"><rect x="-40" y="-10" width="80" height="19" rx="2"/><text y="2">'+esc(d.name)+' <tspan>'+status+'</tspan></text></g>';}).join('')+'</g>';
 }
 function siteOfficers(model){
  return '<g class="city-officers">'+sceneDistricts(model).map(d=>{
@@ -150,7 +150,7 @@ export function cityBuildingInfo(model,key){
  const rows=[['等级',d.level+' / '+d.limit],['方向',DIRECTIONS[d.direction]],['地点',model.name],['都市圈',model.metropolis.name]];
  if(d.administrators.length)rows.push(['所属',d.administrators.map(source=>[source.name,source.level+'级'])]);
  if(d.technology){const tech=TECHNOLOGIES.records.find(t=>t.id===d.technology);rows.push(['解锁技术',tech.name+(model.techs.includes(d.technology)?' · 已掌握':' · 尚未掌握')]);}
- if(d.project)rows.push(['工程',`${d.project.label} · ${num(d.project.completed)} / ${num(d.project.required)} · ${Math.floor(d.project.progress*100)}% · ${d.project.mode==='repair'?'修复后':'建成后'}${d.project.targetLevel}级`]);
+ if(d.project)rows.push(['工程',`${d.project.label} · ${num(d.project.completed)} / ${num(d.project.required)} · ${d.project.percent}% · ${d.project.mode==='repair'?'修复后':'建成后'}${d.project.targetLevel}级`]);
  if(d.project)rows.push(['建设城市',d.project.cityName]);
  if(d.project?.terms)rows.push(['工期与费用',d.project.terms]);
  if(d.project?.next)rows.push(['续工',d.project.next]);

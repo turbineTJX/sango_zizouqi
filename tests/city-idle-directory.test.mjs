@@ -38,7 +38,7 @@ test('own city list highlights real idle residents, dims zero-idle cities, sorts
 });
 test('idle-only filter and searching an unassigned officer lead to their actual own city',()=>{
  const s=newCampaign(203,'guandu-200'),rows=factionDirectoryRows(s,'city'),chosen=rows.find(r=>r.idle>0),html=mapQuickDirectory(s,{mapCityFilter:'idle'});
- assert.doesNotMatch(html,/class="city-directory-item city-fully-assigned/);assert.match(html,/data-filter="idle" aria-pressed="true"/);
+ assert.doesNotMatch(html,/class="city-directory-item city-fully-assigned/);assert.match(html,/data-filter="idle"[^>]* aria-pressed="true"/);
  const search=mapQuickDirectory(s,{mapQuickQueries:{city:chosen.idleNames[0]}}),ids=[...search.matchAll(/data-action="map-quick-select" data-kind="city" data-id="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(ids,[chosen.id]);
  const wild=s.campaign.domestic.people.find(p=>p.status==='FREE'&&!rows.some(r=>r.idleNames.includes(OFFICER_BY_ID[p.id].name)));assert.ok(wild);
  assert.doesNotMatch(mapQuickDirectory(s,{mapQuickQueries:{city:OFFICER_BY_ID[wild.id].name}}),/data-action="map-quick-select"/);

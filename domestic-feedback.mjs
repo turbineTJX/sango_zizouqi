@@ -20,7 +20,9 @@ export function constructionProjectStatus(s,c){
  const required=Math.max(0,maxHp-startHp),completed=Math.min(required,Math.max(0,hp-startHp));
  const progress=required?completed/required:0;
  const label=p.mode==='repair'?'修复中':'施工中';
- const status={hp,maxHp,completed,required,progress,paused:false,label,terms:'',next:''};
+ // Scale the integer work first. Flooring (570 / 1000) * 100 would show 56%.
+ const percent=required?Math.floor(completed*100/required):0;
+ const status={hp,maxHp,completed,required,progress,percent,paused:false,label,terms:'',next:''};
  if(c.owner!==playerFaction(s))return {...status,label:'在建工程'};
  const known=intelligenceWorld(s),source=known.cities.find(t=>t.id===c.id),site=known.cities.find(t=>t.id===siteId);
  const suspended=c.domestic?.suspended;

@@ -1,15 +1,15 @@
 {
   "map": {
-    "title": "首旬筹划与势力命令",
+    "title": "天下地图与进行按钮",
     "file": "images/player-actions/map.webp",
-    "group": "opening",
-    "sample": "官渡风云，曹操首旬在许昌选将",
+    "group": "mapSelection",
+    "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:46:12.638Z",
-    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+    "capturedAt": "2026-12-25T09:30:58.033Z",
+    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
   },
   "city-menu": {
     "title": "点选许昌后的城市命令与兵力、城防",
@@ -20,8 +20,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:56:03.357Z",
-    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
+    "capturedAt": "2026-12-25T09:30:58.553Z",
+    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
   },
   "domestic": {
     "title": "城市委任的六个方向与岗位",
@@ -278,14 +278,14 @@
   "transport-relay": {
     "title": "地图选择接力城后的预览",
     "file": "images/player-actions/transport-relay.webp",
-    "group": "logistics",
-    "sample": "官渡剧本演示开局",
+    "group": "mapTargets",
+    "sample": "官渡曹操开局，袁涣从许昌出发，选择洛阳接力至陈留",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-03T16:02:18.515Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-25T09:30:43.735Z",
+    "sourceHash": "b4bab545b70c36941753d5096cd2b4c73da033aed47feeb0d915b5b9b5305edb"
   },
   "transport-review": {
     "title": "运输核阅与最终下令",
@@ -410,14 +410,14 @@
   "expedition-route": {
     "title": "出征目标与路线预览",
     "file": "images/player-actions/expedition-route.webp",
-    "group": "formation",
+    "group": "mapTargets",
     "sample": "官渡剧本演示开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T15:13:18.409Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-25T09:30:39.183Z",
+    "sourceHash": "b4bab545b70c36941753d5096cd2b4c73da033aed47feeb0d915b5b9b5305edb"
   },
   "expedition-review": {
     "title": "出征最终费用与路线核阅",
@@ -1280,8 +1280,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:56:08.413Z",
-    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
+    "capturedAt": "2026-12-25T09:31:02.447Z",
+    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
   },
   "building-detail": {
     "title": "市场等级、耐久与负责人",
@@ -1292,8 +1292,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:56:08.941Z",
-    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
+    "capturedAt": "2026-12-25T09:31:02.880Z",
+    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
   },
   "talent": {
     "title": "任职栏下方查看人才接洽",
@@ -1988,8 +1988,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:56:13.226Z",
-    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
+    "capturedAt": "2026-12-25T09:31:05.841Z",
+    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
   },
   "army-card": {
     "title": "左键点选军团的信息卡片",
@@ -2012,8 +2012,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:56:03.924Z",
-    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
+    "capturedAt": "2026-12-25T09:30:59.003Z",
+    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
   },
   "domestic-landscape": {
     "title": "手机横屏选择六个委任方向",
@@ -2912,8 +2912,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:02:14.467Z",
-    "sourceHash": "725407e2b973bef77c255f91647fd6000862a22d44280f98b383d591d03ea6ed"
+    "capturedAt": "2026-12-25T09:31:24.473Z",
+    "sourceHash": "848e03c7adc0d3ba37673b8d4d9e8cc1aae126cdeef72940986a91a458d70eda"
   },
   "construction-progress": {
     "title": "柴桑农田的本次工程进度、总耐久与已付费用",
@@ -2924,8 +2924,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T05:02:16.852Z",
-    "sourceHash": "725407e2b973bef77c255f91647fd6000862a22d44280f98b383d591d03ea6ed"
+    "capturedAt": "2026-12-25T09:31:26.957Z",
+    "sourceHash": "848e03c7adc0d3ba37673b8d4d9e8cc1aae126cdeef72940986a91a458d70eda"
   },
   "battle-support": {
     "title": "振旅的站位优先对象与当前受援对象",

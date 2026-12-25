@@ -12,6 +12,23 @@ import {nearestWaterPoint} from '../national-geography.mjs';
 import {passLandforms,portBasins} from '../scripts/map-relief.mjs';
 import {approachWorkers} from '../town-workers.mjs';
 import {mapSeasonForDay} from '../national-map-view.mjs';
+import {mapLandscapeBlend} from '../map-detail-level.mjs';
+
+test('landscape detail, roads and territorial tint remain continuous at every zoom boundary',()=>{
+ const sample=size=>mapLandscapeBlend({width:size*1.6,height:size});
+ for(const size of [32,48,85,110,150,170,240,320,330,340,350,420,490,530,590,690,720,900,1024]){
+  const before=sample(size-.001),after=sample(size+.001);
+  assert.deepEqual(sample(size),mapLandscapeBlend({width:size,height:size*1.6}));
+  for(const key of ['roads','territory','detail']){
+   assert.ok(before[key]>=0&&before[key]<=1,key);
+   assert.ok(Math.abs(before[key]-after[key])<.0001,key+' at '+size);
+  }
+ }
+ assert.equal(sample(330).detail,0);
+ assert.equal(sample(48).detail,1);
+ assert.ok(sample(48).roads<sample(170).roads);
+ assert.ok(sample(170).territory<sample(900).territory);
+});
 
 test('national scenery follows the campaign quarter and honours an explicit preview',()=>{
  for(const [day,season] of [[1,'spring'],[90,'spring'],[91,'summer'],[180,'summer'],[181,'autumn'],[270,'autumn'],[271,'winter'],[360,'winter'],[361,'spring']]){

@@ -10,6 +10,7 @@ import {chromium} from 'playwright';
 import {newCampaign,serializeCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,validateCampaign,transferOfficer,disbandCityUnits,orderCampaignArmy} from '../strategic-campaign.mjs';
 import {roadDistance} from '../strategic-movement.mjs';
 import {assignDomestic,cancelDomestic,ACTIONS,setDomesticAutoApprove,beginDomesticTurn} from '../domestic.mjs';
+import {constructionProjectStatus} from '../domestic-feedback.mjs';
 import {resolveTalentResignations} from '../talent-lifecycle.mjs';
 import {scoutCandidates,scoutTargets,dispatchScout} from '../scouting.mjs';
 import {updateVision} from '../strategic-vision.mjs';
@@ -88,6 +89,8 @@ if(['appointments','opportunities','specialties','teamwork','workDetails','gover
 if(group==='reports')files.push('report-scene.mjs','city-scene.mjs','town-layout.mjs','reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
+if(['sceneArt','mapSelection','construction','mapTargets'].includes(group))files.push('map-3d-renderer.mjs','map-3d-terrain.mjs','map-3d-shaders.mjs','map-detail-level.mjs','road-network-view.mjs');
+if(group==='mapTargets')files.push('art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','map-target-picker.mjs','assets/manifest.json');
 if(['formations','siegeDeployment'].includes(group))files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
 if(group==='battle-review')files.push('engine.mjs','scenario-deployment.mjs','stratagem-area.mjs','battle-journal.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','battlefield.mjs','reinforcement-arrival.mjs','battle-experience-view.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
@@ -128,6 +131,12 @@ function campaignWithScoutReport(){
  assert.ok(state.campaign.scouting.tasks.find(task=>task.officerId===officer)?.contacts.length);
  validateCampaign(JSON.parse(serializeCampaign(state)));
  return state;
+}
+function waitForMap(){
+ return page.waitForFunction(()=>{
+  const map=document.querySelector('.national-world')?.dataset;
+  return map?.mapGPUReady==='true'&&map.mapSpritePending==='0'&&!map.mapFlight&&map.mapCameraMoving!=='true';
+ });
 }
 async function shot(id,title,selector=null,{keepPointer=false}={}){
  if(selector)await page.locator(selector).first().scrollIntoViewIfNeeded();
@@ -431,11 +440,17 @@ const groups={
   await page.locator('[data-action=map-quick-manage][data-id="'+origin.id+'"]').click();
   const facilities=page.locator('.domestic-facilities');await facilities.locator('summary').click();
   const job=facilities.locator('.project-progress');assert.match(await job.innerText(),/柴桑工地 · 停工 · 待农业负责人接续/);
+  await waitForMap();
   await shot('construction-site','在豫章的设施栏查看柴桑工地与接续岗位','.domestic-facilities .project-progress');
   await page.locator('.strategy-panel [data-action=map-panel-toggle]').click();await city(site);await click('map-object-close');
   const field=page.locator('[data-city="'+site+'"] [data-map-building=farm]');await field.dblclick();
   await page.locator('.is-town-focused [data-city-building=farm] .city-district-hit').click();
-  const card=page.locator('.city-building-card');assert.match(await card.innerText(),/500 \/ 1,000 · 50%/);assert.match(await card.innerText(),/耐久\s+1,500 \/ 2,000/);
+  const {completed,required}=constructionProjectStatus(s,origin);
+  assert.ok(completed>0&&completed<required);assert.equal(required,1000);
+  const text=await page.locator('.city-building-card').innerText();
+  assert.ok(text.includes(`${completed} / 1,000 · ${Math.floor(completed*100/required)}%`),text);
+  assert.ok(text.replace(/\s+/g,' ').includes(`耐久 ${(1000+completed).toLocaleString('zh-CN')} / 2,000`),text);
+  await waitForMap();
   await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
  },
  async expeditionSupply(){
@@ -1203,11 +1218,25 @@ const groups={
   await click('campaign-info-detail');await shot('army-detail','军团完整情报与补给','[data-info-section="supply"]');await page.locator('[data-action="campaign-info-page"][data-page="所属部队"]').click();await shot('army-units','军团各队现役兵与伤兵');await click('close');
   await page.locator(`[data-campaign-army="${army.id}"]`).press('Enter');await click('map-object-manage');await shot('army-menu','军团管理中的兵员、携粮与供给');
  },
+ async mapTargets(){
+  await load();await command('expedition','chenliu');
+  await page.locator('[data-command-army-unit]:not(:disabled)').first().check();
+  await click('campaign-command-next');await click('campaign-command-next');
+  await chooseCommandTarget(page,'runan');await waitForMap();
+  await shot('expedition-route','出征目标与路线预览');
+  await load(newCampaign(81,'guandu-200'),'官渡曹操开局，袁涣从许昌出发，选择洛阳接力至陈留');
+  await command('transfer','xuchang');
+  await page.locator('[data-personnel-choice="person-13"]').check();
+  await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');
+  await page.locator('[data-transfer-cargo="grain"]').fill('47');
+  await page.locator('.transport-options summary').click();
+  await chooseMapTarget(page,'[data-action="map-target-open"][data-kind="relay"]','luoyang');
+  await waitForMap();
+  assert.match(await page.locator('[data-kind="relay"]').innerText(),/洛阳/);
+  await shot('transport-relay','地图选择接力城后的预览');
+ },
  async mapSelection(){
-  const ready=()=>page.waitForFunction(()=>{
-   const map=document.querySelector('.national-world');
-   return map?.dataset.mapGPUReady==='true'&&map.dataset.mapSpritePending==='0'&&map.dataset.mapCameraMoving!=='true';
-  });
+  const ready=waitForMap;
   await load();await ready();await shot('map','天下地图与进行按钮');
   const market=()=>page.locator('.national-world [data-city="xuchang"] [data-map-building="commerce"] .map-building-hit');
   await market().click();await ready();

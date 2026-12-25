@@ -78,6 +78,8 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
    await svg.evaluate((s,id)=>s.dispatchEvent(new CustomEvent('map-inspect-city',{detail:{id}})),id);
    await page.waitForTimeout(420);await settle();
    const r=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
+   if(catalog.atlasPaint)assert.equal(await svg.getAttribute('data-map-painting'),'spring',id);
+   assert.ok(r.terrainBytes<=MAP_GPU_PROFILE.terrainBudget&&r.errors===0,JSON.stringify(r));
    assert.ok(r.reliefTriangles>0&&r.modelLibrary&&r.models>0&&r.modelTriangles>0&&r.meshBytes<=24*1024*1024,JSON.stringify(r));
    console.log(id,r.models,r.modelTriangles,r.meshBytes,r.shadows);
    if(id==='town-44'||id==='town-49'){

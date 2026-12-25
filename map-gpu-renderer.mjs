@@ -7,7 +7,7 @@ import {mapCityDrawCommands,townBearing,alignTownOverlay} from './map-gpu-city.m
 import {townBasis} from './town-geometry.mjs';
 import {townLayout} from './town-layout.mjs';
 import {hasSetting} from './town-setting.mjs';
-import {mapDetailBlend} from './map-detail-level.mjs';
+import {mapDetailBlend,mapLandscapeBlend} from './map-detail-level.mjs';
 import {prepareMapScreenLabels} from './map-screen-labels.mjs';
 import {mapGPUGeometry} from './map-gpu-geometry.mjs';
 const pools=new WeakMap(),manifests=new Map(),disabledRoots=new WeakSet();
@@ -72,9 +72,13 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
  const sceneTextures=new Set(),tileDisplays=new Map();let layerNames=[season+'/base',season+'/landscape',season+'/relief',season+'/foreground','roads'];
  let terrainOriginal,territoryOriginal,fogOriginal,territoryMask,fogTexture,territoryTexture,footprintTexture,territoryGraphic,screenLabels,labelCompact,failed=false;
  const labelBindings=new AbortController();
- const stats=()=>{if(pool){svg.dataset.mapGPUStats=JSON.stringify({...pool.resources.stats,...pool.scene?.stats,backend:'webgl',revision:pool.manifest.revision,driver:pool.driver,effectBytes:(fogTexture?16:0)*1024*1024+(territoryTexture?16:0)*1024*1024+(footprintTexture?4:0)*1024*1024,cities:states.size,tiles:[...tileDisplays.values()].filter(c=>c.visible).reduce((n,x)=>n+x.children.length,0)});svg.dataset.mapSpritePending=String(pool.resources.busy?1:0);}};
- const activeLayers=()=>{
+ const maskBytes=t=>t?t.width*t.height*4*(t.source.autoGenerateMipmaps?4/3:1):0;
+ const stats=()=>{if(pool){svg.dataset.mapGPUStats=JSON.stringify({...pool.resources.stats,...pool.scene?.stats,backend:'webgl',revision:pool.manifest.revision,driver:pool.driver,effectBytes:maskBytes(fogTexture)+maskBytes(territoryTexture)+maskBytes(footprintTexture),cities:states.size,tiles:[...tileDisplays.values()].filter(c=>c.visible).reduce((n,x)=>n+x.children.length,0)});svg.dataset.mapSpritePending=String(pool.resources.busy?1:0);}};
+ const activeLayers=(painting)=>{
   if(!pool.manifest.terrain[season+'/wide'])return layerNames;
+  // The ink painting supplies the contours at every distance. Only the
+  // local relief texture is streamed in under it as the camera approaches.
+  if(painting)return [season+(mapLandscapeBlend(currentView).detail>0?'/close':'/wide'),'roads'];
   const blend=mapDetailBlend(currentView).interior;
   return blend<=0?[season+'/wide','roads']:blend>=1&&pool.resources.get(pool.manifest.terrain[season+'/close'][0][0])?[season+'/close','roads']:layerNames;
  };
@@ -89,6 +93,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   const key=entry.page.uid+':'+entry.frame.x+':'+entry.frame.y+':'+entry.frame.width;
   if(sprite._mapFrame===key)return;sprite.texture!==Texture.EMPTY&&sceneTextures.delete(sprite.texture)&&sprite.texture.destroy();
   sprite.texture=textureFrame(entry.page,[entry.frame.x,entry.frame.y,entry.frame.width,entry.frame.height]);sprite._mapFrame=key;
+  return true;
  };
  function buildCities(){
   for(const state of states.values()){
@@ -108,11 +113,17 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
     (command.id.startsWith('ground/')?ground:c).addChild(sprite);return sprite;});
   }
  }
+ // The low pages stay pinned for this season. Resolve repeated roof and
+ // wall frames once instead of looking up each sprite on every wheel tick.
+ let baseURLs;
+ const lowFrames=new Map();
  function planCities(){
   buildCities();const r=pool.resources,scale=Math.min(bounds.width/currentView.width,bounds.height/currentView.height)*pool.renderer.resolution;
-  const baseURLs=new Set(Object.entries(pool.manifest.frames.low).filter(([id])=>!id.startsWith('ground/')||id.startsWith('ground/'+season+'/')).map(([,f])=>f.url));
+  baseURLs??=new Set(Object.entries(pool.manifest.frames.low).filter(([id])=>!id.startsWith('ground/')||id.startsWith('ground/'+season+'/')).map(([,f])=>f.url));
   for(const url of baseURLs){r.request(url,-25);r.pin(url);}
   let lowReady=[...baseURLs].every(url=>r.get(url));
+  const plate=pool.paint?.[season];
+  const harbourDetail=plate&&r.get(plate.url)?mapLandscapeBlend(currentView).detail:0;
   // A fast wheel gesture can bring dozens of distant towns into range
   // together. Keep their sprites until a mesh is ready or the camera rests.
   let newDistantMeshes=0;
@@ -140,30 +151,39 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
      state.ground.setFromMatrix(new Matrix(a*size,b*size,c*size,d*size,state.x,state.y));
     }
    }
-   // The wharves and gate depend on their ground for water and contact
-   // shadows. Keep the two layers together across zoom transitions.
-   const apron=hasSetting(layout.kind)?1:.13+.87*Math.min(1,Math.max(0,(footprint-80)/360));
-   // Keep the seasonal wash visible through the painted approach. Gates
-   // and wharves rely on their own cliff and water, so retain more coverage.
-   state.ground.alpha=state.container.alpha*apron*(pool.scene?(hasSetting(layout.kind)?.76:.52):1);if(!visible)continue;
+   const apron=hasSetting(layout.kind)?.7+.3*Math.min(1,footprint/220):.24+.76*Math.min(1,Math.max(0,(footprint-45)/270));
+   // Let the local inlet show through the apron as it resolves. Retain the
+   // original contact shadows when only the wharf sprite supplies the water.
+   const coverage=layout.kind==='port'?.78-.44*harbourDetail:hasSetting(layout.kind)?.78:.67;
+   state.ground.alpha=state.container.alpha*apron*(pool.scene?coverage:1);
+   if(!visible)continue;
    for(let i=0;i<state.commands.length;i++){
     const command=state.commands[i],sprite=state.sprites[i];
     if(!state.container.visible&&!command.id.startsWith('ground/'))continue;
-    const low=atlas(command.id,'low',-25);
+    let low=lowFrames.get(command.id);
+    if(!low){
+     low=atlas(command.id);
+     if(low)lowFrames.set(command.id,low);
+    }
     if(!low){lowReady=false;continue;}
-    const high=scale*state.model.layout.mapScale*Math.max(command.width,command.height)>160?atlas(command.id,'high',12):null;
-    spriteFrame(sprite,high||low);sprite.width=command.width;sprite.height=command.height;sprite.scale.x=Math.abs(sprite.scale.x)*command.flip;
+    const wantsHigh=scale*state.model.layout.mapScale*Math.max(command.width,command.height)>160;
+    // Keep an already loaded fine page, but do not evict one for a town
+    // which is only passing through the viewport on a wheel gesture.
+    const high=wantsHigh&&(!moving||r.get(pool.manifest.frames.high[command.id].url))?atlas(command.id,'high',12):null;
+    if(!spriteFrame(sprite,high||low))continue;
+    sprite.width=command.width;sprite.height=command.height;sprite.scale.x=Math.abs(sprite.scale.x)*command.flip;
     if(sprite._cast){sprite._cast.texture=sprite.texture;sprite._cast.scale.copyFrom(sprite.scale);}
    }
   }
   return lowReady;
  }
  function terrainPlan(){
-  const keys=activeLayers(),r=pool.resources,scale=Math.min(bounds.width/currentView.width,bounds.height/currentView.height)*pool.renderer.resolution;
-  const wide=season+'/wide',plate=keys.includes(wide)&&pool.paint?.[season];
+  const r=pool.resources,scale=Math.min(bounds.width/currentView.width,bounds.height/currentView.height)*pool.renderer.resolution;
+  const wide=season+'/wide',plate=pool.paint?.[season];
   const usePlate=plate&&!r.failed(plate.url);
+  const keys=activeLayers(usePlate);
   const budget=MAP_GPU_PROFILE.terrainBudget-(usePlate?plate.width*plate.height*4:0);
-  const level=mapBudgetedTileLevel(currentView,scale,keys.length-(usePlate?1:0),pool.manifest.profile.maxLevel,budget);
+  const level=mapBudgetedTileLevel(currentView,scale,keys.length-(usePlate&&keys.includes(wide)?1:0),pool.manifest.profile.maxLevel,budget);
   return {keys,r,scale,level,tiles:mapVisibleTiles(currentView,level,12/Math.max(.01,scale)),plate,wide};
  }
  function planTerrain(){
@@ -200,7 +220,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
  }
  function drawTerrain(){
   const {keys,r,scale,level,tiles,plate,wide}=terrainPlan(),blend=mapDetailBlend(currentView);
-  const picture=plate&&r.get(plate.url);
+  const picture=plate&&r.get(plate.url),wash=mapLandscapeBlend(currentView);
   svg.dataset.mapPainting=picture?season:'';
   drawSurface(scale/pool.renderer.resolution);
   for(const [key,c]of tileDisplays)c.visible=keys.includes(key);
@@ -212,11 +232,18 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
     if(key===wide)terrainLayer.addChildAt(c,0);
     else (key==='roads'?roadLayer:terrainLayer).addChild(c);
    }
-   c.visible=true;c.alpha=key==='roads'&&Math.min(currentView.width,currentView.height)<85?.24:key.endsWith('/close')?blend.interior:key.endsWith('/relief')?1-blend.interior*.22:key.endsWith('/landscape')?1-blend.interior*.12:key==='roads'?(pool.manifest.terrain[season+'/wide']?.55+blend.settlements*.45:1+blend.settlements*.82):1;
-   c.painted=!!picture&&key===wide;
-   c.registerPlate=c.painted&&plate.url.includes('/d4531c68fb438071/');
+   const close=key.endsWith('/close');
+   c.visible=true;
+   c.alpha=1;
+   if(key==='roads')c.alpha=wash.roads;
+   else if(close&&!picture&&keys.includes(wide))c.alpha=blend.interior;
+   else if(key.endsWith('/relief'))c.alpha=1-blend.interior*.22;
+   else if(key.endsWith('/landscape'))c.alpha=1-blend.interior*.12;
+   c.paintSource=picture&&key!=='roads'?picture.source:null;
+   c.detail=c.paintSource&&close?wash.detail:0;
+   c.registerPlate=!!c.paintSource&&plate.url.includes('/d4531c68fb438071/');
    const descriptors=tiles.map(tile=>{
-    if(c.painted){
+    if(c.paintSource&&key===wide){
      const size=plate.width/(2**level);
      return {url:plate.url,t:picture,tile,rect:[tile.x*size,tile.y*size,size,size]};
     }
@@ -234,6 +261,16 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
  }
  const footprints=svg.querySelector('.metropolis-footprints'),footprintGroups=[...footprints?.children||[]];
  let footprintsDirty=true,fogDirty=true;
+ // A 1536-square mask with its smaller levels uses at most 12 MiB. Keep
+ // the original flat texture on the Pixi-only fallback.
+ function renderMask(container,target){
+  const size=pool.scene?1536:2048,k=size/1024;
+  target??=RenderTexture.create({width:size,height:size,resolution:1,autoGenerateMipmaps:!!pool.scene});
+  target.source.autoGarbageCollect=false;
+  pool.renderer.render({container,target,clear:true,transform:new Matrix(k,0,0,k,0,0)});
+  target.source.updateMipmaps();
+  return target;
+ }
  function buildEffects(){
   const land=atlas('territory/land'),edge=atlas('fog/edge');if(!land||!edge)return false;
   if(!territoryGraphic){
@@ -242,8 +279,9 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    territoryScene.addChild(territoryGraphic);territoryMask=new Sprite();spriteFrame(territoryMask,land);territoryMask.width=territoryMask.height=1024;territoryScene.addChild(territoryMask);territoryGraphic.mask=territoryMask;
    // Resolve the mask once in bounded world space. A live world-sized SpriteMask
    // would allocate a camera-scaled framebuffer (32K pixels when zoomed in).
-   territoryTexture=RenderTexture.create({width:2048,height:2048,resolution:1});territoryTexture.source.autoGarbageCollect=false;pool.renderer.render({container:territoryScene,target:territoryTexture,transform:new Matrix(2,0,0,2,0,0)});
-   sceneTextures.delete(territoryMask.texture);territoryMask.texture.destroy();territoryScene.destroy({children:true});const plate=new Sprite(territoryTexture);plate.width=plate.height=1024;territoryLayer.addChild(plate);
+   territoryTexture=renderMask(territoryScene);
+   sceneTextures.delete(territoryMask.texture);territoryMask.texture.destroy();territoryScene.destroy({children:true});
+   if(!pool.scene){const plate=new Sprite(territoryTexture);plate.width=plate.height=1024;territoryLayer.addChild(plate);}
   }
   if(fogDirty){
    fogDirty=false;
@@ -251,11 +289,10 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
     const maskId=fog.querySelector('[mask]')?.getAttribute('mask')?.match(/#([^)]*)/)?.[1],source=maskId&&svg.querySelector('[id="'+maskId+'"]'),fogScene=new Container(),bg=new Graphics().rect(0,0,1024,1024).fill('#162c34');fogScene.addChild(bg);
     for(const circle of source?.querySelectorAll('circle')||[]){const s=new Sprite();spriteFrame(s,edge);const radius=+circle.getAttribute('r');s.position.set(+circle.getAttribute('cx')-radius,+circle.getAttribute('cy')-radius);s.width=s.height=radius*2;s.blendMode='erase';fogScene.addChild(s);}
     for(const polygon of source?.querySelectorAll('polygon')||[]){const g=new Graphics().poly(polygon.getAttribute('points').trim().split(/[ ,]+/).map(Number)).fill('#ffffff');g.blendMode='erase';fogScene.addChild(g);}
-    if(!fogTexture){
-     fogTexture=RenderTexture.create({width:2048,height:2048,resolution:1});fogTexture.source.autoGarbageCollect=false;
+    fogTexture=renderMask(fogScene,fogTexture);
+    if(!pool.scene&&!fogLayer.children.length){
      const sprite=new Sprite(fogTexture);sprite.width=sprite.height=1024;sprite.alpha=.24;fogLayer.addChild(sprite);
     }
-    pool.renderer.render({container:fogScene,target:fogTexture,clear:true,transform:new Matrix(2,0,0,2,0,0)});
     for(const s of fogScene.children)if(s instanceof Sprite&&s.texture!==Texture.EMPTY){sceneTextures.delete(s.texture);s.texture.destroy();}fogScene.destroy({children:true});
    }
   }
@@ -279,7 +316,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    }
    pool.renderer.render({container:scene,target:footprintTexture,clear:true});sceneTextures.delete(mask.texture);mask.texture.destroy();scene.destroy({children:true});footprintsDirty=false;
   }
-  territoryLayer.visible=!svg.classList.contains('hide-territory');territoryLayer.alpha=Math.min(currentView.width,currentView.height)<=420?.035:Math.min(currentView.width,currentView.height)>=720?.20:.09;
+  territoryLayer.visible=!svg.classList.contains('hide-territory');territoryLayer.alpha=mapLandscapeBlend(currentView).territory;
   footprintLayer.alpha=mapDetailBlend(currentView).metropolis;
   return true;
  }
@@ -308,19 +345,24 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   if(!scene){renderer.render({container:stage});return;}
   terrainLayer.visible=false;
   scene.terrain(terrainLayer.children,world,bounds);
+  if(territoryLayer.visible)scene.overlay(territoryTexture.source,territoryLayer.alpha,false);
   renderer.render({container:stage,clear:false});
-  if(scene.library){
-   scene.cities(states.values(),season);
-   if(fogLayer.children.length){
-    fogLayer.position.copyFrom(world.position);fogLayer.scale.copyFrom(world.scale);
-    renderer.render({container:fogLayer,clear:false});
-   }
-  }
+  if(scene.library)scene.cities(states.values(),season);
+  if(fogTexture)scene.overlay(fogTexture.source,.24,true);
  }
  function tick(upload=true){
   frame=0;if(disposed||!pool||failed)return;
   try{
-   const r=pool.resources;r.beginFrame();const terrainReady=planTerrain(),citiesReady=planCities(),effectsReady=buildEffects();r.endFrame();
+   const r=pool.resources;
+   // While travelling, apply() renders the latest camera immediately. A
+   // decoder notification between two wheel events only needs to upload.
+   // The next camera frame (or the final settled view) binds the new page.
+   if(upload&&moving&&active){
+    if(r.drain())dirty=true;
+    stats();if(r.busy)wake();
+    return;
+   }
+   r.beginFrame();const terrainReady=planTerrain(),citiesReady=planCities(),effectsReady=buildEffects();r.endFrame();
    // One page/tile upload per animation frame; decoding is capped at two jobs.
    const uploaded=upload?r.drain():false;if(uploaded)dirty=true;
    if(terrainReady&&citiesReady&&effectsReady&&!active)activate();
@@ -359,7 +401,6 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    const terrain=svg.querySelector('.ancient-atlas-terrain');if(terrainOriginal&&terrain)terrain.replaceChildren(...terrainOriginal.childNodes);
    const territory=svg.querySelector('.map-territories');if(territory&&territoryOriginal!==undefined)territory.style.display=territoryOriginal;
    const fog=svg.querySelector('.war-fog');if(fog&&fogOriginal!==undefined)fog.style.display=fogOriginal;
-   if(!fogLayer.parent)fogLayer.destroy({children:true});
    stage.destroy({children:true});for(const t of sceneTextures)t.destroy();fogTexture?.destroy(true);territoryTexture?.destroy(true);footprintTexture?.destroy(true);
    svg.classList.remove('map-gpu-active');delete svg.dataset.mapGPUReady;delete svg.dataset.mapRenderer;delete svg.dataset.mapDimension;delete svg.dataset.mapCameraMoving;delete svg.dataset.mapPainting;
    if(pool){pool.wake=null;pool.renderer.canvas.remove();pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);}
@@ -367,7 +408,6 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
  };
  context(root,assetCatalog.mapGPU).then(value=>{pool=value;if(pool.manifest.geometry!==geometry)throw Error('Map art geography is out of date');if(disposed){pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);return;}if(pool.manifest.terrain[season+'/wide'])layerNames=[season+'/wide',season+'/close','roads'];if(pool.scene){
    svg.dataset.mapDimension=pool.scene.library?'3d':'relief';
-   if(pool.scene.library)world.removeChild(fogLayer);
   }
   pool.wake=()=>{dirty=true;wake();};pool.resources.onError=fail;pool.renderer.canvas.addEventListener('webglcontextlost',onContextLost);svg.before(pool.renderer.canvas);pool.renderer.canvas.style.visibility='hidden';api.apply(currentView);}).catch(fail);
  return api;

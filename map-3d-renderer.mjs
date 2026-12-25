@@ -64,9 +64,12 @@ function texture(gl,depth,size){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
  }else{
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,size,size,0,gl.RGB,gl.UNSIGNED_BYTE,terrainField());
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+  // This is four independent data channels. Pixi normally premultiplies
+  // colour on upload, which would scale the river offsets by port coverage.
+  const premultiply=gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,terrainField());}
+  finally{gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,premultiply);}
  }
  return t;
 }
@@ -80,6 +83,7 @@ export class Strategic3D {
   const gl=this.gl;
   try{
    this.land=program(gl,shaders.terrainVertex,shaders.terrainFragment);
+   this.wash=program(gl,shaders.washVertex,shaders.washFragment);
    this.field=texture(gl,false,FIELD_SIDE);
    this.grid=upload(gl,gridMesh(48),2);
    if(library){
@@ -115,14 +119,16 @@ export class Strategic3D {
   this.camera=[2*s/bounds.width,-2*s/bounds.height,2*world.x/bounds.width-1,1-2*world.y/bounds.height];
   this.begin();gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(p.handle);gl.uniform4fv(p.camera,this.camera);
-  gl.uniform1i(p.ground,0);gl.uniform1i(p.relief,1);bind(gl,1,this.field);
+  gl.uniform1i(p.ground,0);gl.uniform1i(p.relief,1);gl.uniform1i(p.painting,2);bind(gl,1,this.field);
   // Stay within the streaming margin under extreme zoom.
   gl.uniform1f(p.rise,Math.min(5,11/(s*this.renderer.resolution)));
   let count=0;
   for(const layer of tiles){
    if(!layer.visible)continue;
    gl.uniform1f(p.opacity,layer.alpha);
-   gl.uniform1i(p.painted,layer.painted?1:0);
+   gl.uniform1i(p.painted,layer.paintSource?1:0);
+   gl.uniform1f(p.detail,layer.detail);
+   bind(gl,2,layer.paintSource?this.renderer.texture.getGlSource(layer.paintSource).texture:this.field);
    gl.uniform1i(p.registerPlate,layer.registerPlate?1:0);
    for(const sprite of layer.children){
     const {source,frame}=sprite.texture;
@@ -138,6 +144,19 @@ export class Strategic3D {
  }
  hasMesh(state,season,lod){
   return this.cache.has(state.meshKey+':'+season+':'+lod);
+ }
+ // Sample the cached world-space masks directly, before roads for the
+ // faction colour and after the settlements for the fog.
+ overlay(source,opacity,fog){
+  const gl=this.gl,p=this.wash;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.STENCIL_TEST);gl.disable(gl.CULL_FACE);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(p.handle);gl.uniform4fv(p.camera,this.camera);
+  gl.uniform1i(p.maskMap,0);bind(gl,0,this.renderer.texture.getGlSource(source).texture);
+  gl.uniform1f(p.opacity,opacity);gl.uniform1i(p.fog,fog?1:0);
+  gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  this.reset();
  }
  mesh(state,season){
   const {model,lod}=state,key=state.meshKey+':'+season+':'+lod;
@@ -170,10 +189,18 @@ export class Strategic3D {
  cities(states,season){
   if(!this.library)return;
   const gl=this.gl,p=this.town,byId=new Map();
-  for(const state of states)if(state.lod>=0&&state.container.alpha>(byId.get(state.id)?.container.alpha||0))byId.set(state.id,state);
+  // The compact and interactive groups crossfade, but they describe one
+  // physical mesh. Taking only the brighter half makes solid walls see-through.
+  for(const state of states){
+   if(state.lod<0)continue;
+   const previous=byId.get(state.id);
+   state.meshOpacity=state.container.alpha;
+   if(previous?.meshKey===state.meshKey)state.meshOpacity=Math.min(1,state.meshOpacity+previous.meshOpacity);
+   if(state.meshOpacity>(previous?.meshOpacity||0))byId.set(state.id,state);
+  }
   if(!byId.size)return;
   this.begin();
-  const focus=[...byId.values()].filter(s=>s.lod>=1).sort((a,b)=>b.pixels-a.pixels)[0];
+  const focus=[...byId.values()].filter(s=>s.lod>=1).sort((a,b)=>Number(b.interior)-Number(a.interior)||b.pixels-a.pixels)[0];
   if(focus)this.shadowMap(this.mesh(focus,season));
   gl.useProgram(p.handle);gl.uniform4fv(p.camera,this.camera);
   gl.uniform1i(p.sunDepth,0);bind(gl,0,this.depth);
@@ -185,7 +212,7 @@ export class Strategic3D {
    const {a,b,c,d}=townBasis(-(state.model.layout.angle||0));
    gl.uniformMatrix2fv(p.toLocal,false,[a,b,c,d]);
    gl.uniform3f(p.site,state.x,state.y,state.model.layout.mapScale);
-   gl.uniform1f(p.opacity,state.container.alpha);
+   gl.uniform1f(p.opacity,state.meshOpacity);
    gl.uniform1i(p.detailed,state.lod>=1?1:0);gl.uniform1i(p.shadows,focus===state?1:0);
    if(focus===state){
     gl.uniform1i(p.floorOnly,1);gl.bindVertexArray(null);gl.depthMask(false);
@@ -201,7 +228,7 @@ export class Strategic3D {
   const gl=this.gl;
   for(const mesh of this.cache.values())mesh.destroy();
   this.cache.clear();this.grid?.destroy();
-  for(const p of [this.land,this.cast,this.town])if(p)gl.deleteProgram(p.handle);
+  for(const p of [this.land,this.wash,this.cast,this.town])if(p)gl.deleteProgram(p.handle);
   if(this.depth)gl.deleteTexture(this.depth);
   if(this.outlines)gl.deleteTexture(this.outlines);
   if(this.frame)gl.deleteFramebuffer(this.frame);

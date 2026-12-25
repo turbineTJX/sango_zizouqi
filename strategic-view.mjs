@@ -167,7 +167,7 @@ function cityProjectsMarkup(s,c){
   const name=p.mode==='repair'?'修复'+DURABLE_BUILDINGS[p.key].name:PROJECTS[p.key].name;
   const place=source.id===c.id?site+'工地':source.name+'承办 · '+site+'工地';
   const details=[work.terms,work.next].filter(Boolean).join(' · ');
-  return `<div class="project-progress"><b>${esc(name)}</b><span>${esc(place)} · ${esc(work.label)} · ${fmt(work.completed)} / ${fmt(work.required)}（${Math.floor(work.progress*100)}%）</span>${details?`<span>${esc(details)}</span>`:''}</div>`;
+  return `<div class="project-progress"><b>${esc(name)}</b><span>${esc(place)} · ${esc(work.label)} · ${fmt(work.completed)} / ${fmt(work.required)}（${work.percent}%）</span>${details?`<span>${esc(details)}</span>`:''}</div>`;
  }).join('')||'<p class="strategy-muted">暂无在建工程</p>';
 }
 function cityPanel(s,c,ui){

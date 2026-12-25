@@ -5,6 +5,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {newCampaign,serializeCampaign,advanceCampaignDay,beginExecution,activeBattles,chooseEncounter} from '../strategic-campaign.mjs';
 import {retreatDestinations} from '../strategic-retreat.mjs';
+import {hasStrategicTrait} from '../strategic-traits.mjs';
 import {fieldFromCity,approachDestination} from '../tests/helpers/field-campaign.mjs';
 import {setDomesticAutoApprove} from '../domestic.mjs';
 import {scoutCandidates,scoutTargets} from '../scouting.mjs';
@@ -19,13 +20,13 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const load=async s=>{
   await page?.close();page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(save=>{localStorage.clear();localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));localStorage.setItem('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(s));
+  await addSaveFixture(page,(save,seed)=>{localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));seed('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},serializeCampaign(s));
   await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world,.arena-stage').first().waitFor();
  };
  const saved=()=>page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  const s=newCampaign(81,'guandu-200');
- // This transport case needs a relay officer in Luoyang and Xuchang as the midway stop.
- s.campaign.idle.find(o=>o.unit.id==='person-195').location='luoyang';
+ // Xuchang dispatches the cargo. A different officer must be free at the Luoyang relay.
+ assert.ok(s.campaign.idle.some(o=>o.location==='luoyang'));
  await load(s);
  // Geography selection and camera navigation never issue a command.
  await page.locator('[data-action="scout-open"]').first().click();const beforeScout=await saved();
@@ -46,7 +47,9 @@ try{
  // A real relay officer and his actual city exercise a transport draft.
  await page.locator('.map-search summary').click();await page.locator('#national-city-search').selectOption('xuchang');
  await page.locator('[data-action="map-city-commands"][data-group="personnel"]').click();await page.locator('.city-command-grid [data-action="campaign-pick"][data-task="transfer"]').click();
- await page.locator('[data-personnel-choice="person-195"]').check();await page.locator('[data-action="campaign-command-next"]').click();
+ const carrier=s.campaign.idle.find(o=>o.location==='xuchang'&&hasStrategicTrait(o.unit,'relayCargo'));
+ assert.ok(carrier);
+ await page.locator(`[data-personnel-choice="${carrier.unit.id}"]`).check();await page.locator('[data-action="campaign-command-next"]').click();
  assert.equal(await page.locator('.map-command-screen').count(),1);assert.equal(await page.locator('#command-destination').count(),0);
  await chooseCommandTarget(page,'chenliu');
  for(const [key,value] of Object.entries({gold:23,grain:47,manpower:10})){const field=page.locator(`[data-transfer-cargo="${key}"]`);await field.fill(String(value));await field.blur();}

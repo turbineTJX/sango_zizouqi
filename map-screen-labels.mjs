@@ -70,7 +70,7 @@ export function prepareMapScreenLabels(svg){
    const updated=affected.map(s=>readGlyph(s.source));
    for(const [i,s] of affected.entries()){
     s.clone.replaceWith(updated[i].clone);
-    Object.assign(s,updated[i]);s.source.replaceChildren(s.hit);
+    Object.assign(s,updated[i]);s.alpha=undefined;s.source.replaceChildren(s.hit);
     if(s.hover)s.clone.classList.add('atlas-hover');
    }
   },
@@ -111,7 +111,8 @@ export function prepareMapScreenLabels(svg){
     if(state.clone.style.display!==state.display)state.clone.style.display=state.display;
     if(!state.clone.parentNode)state.anchor.after(state.clone);
     if(state.place&&!state.display)state.clone.classList.toggle('town-caption',state.place.classList.contains('is-town-focused'));
-    state.clone.style.opacity=String(opacity*(state.geography&&svg.classList.contains('map-close')?.35:1));
+    const alpha=opacity*(state.geography&&svg.classList.contains('map-close')?.35:1);
+    if(state.alpha!==alpha){state.clone.style.opacity=String(alpha);state.alpha=alpha;}
     state.clone.setAttribute('transform',`matrix(${p.a},${p.b},${p.c},${p.d},${p.e},${p.f})`);
    }
   },

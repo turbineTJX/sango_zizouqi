@@ -51,23 +51,77 @@ in vec3 landscape;
 in float mist;
 uniform sampler2D ground;
 uniform sampler2D relief;
+uniform sampler2D painting;
 uniform bool painted;
 uniform bool registerPlate;
+uniform float detail;
 uniform float opacity;
 out vec4 pixel;
-void main(){
- vec2 sampleUV=uv;
- if(registerPlate){
-  vec2 offset=texture(relief,(landscape.xy*.5+.5)/513.).gb*255.-128.;
-  sampleUV+=offset/(4.*1024.);
+// One registered image owns the shoreline, tree lines and mountain silhouettes.
+// The relief pyramid contributes small differences in value, never a second
+// bank. The one-texel neighbours stay inside the streamed tile's gutter.
+vec3 panorama(){
+ vec2 p=landscape.xy;
+ vec4 field=texture(relief,(p*.5+.5)/513.);
+ vec2 at=p/1024.;
+ if(registerPlate)at+=(field.gb*255.-128.)/(4.*1024.);
+ vec2 texel=1./vec2(textureSize(painting,0));
+ float span=max(fwidth(p.x),fwidth(p.y));
+ float near=1.-smoothstep(.065,.32,span);
+ float close=1.-smoothstep(.024,.1,span);
+ // Break up a magnified texel along the brush direction, not in screen space.
+ float dry=.5,fibre=.5;
+ if(near>0.){
+  dry=bleed(p*vec2(2.4,5.1)+mist);
+  fibre=bleed(p*vec2(.73,2.4)+dry*.35);
+  at+=texel*vec2(dry-.5,fibre-.5)*near*(.44+.51*close);
  }
- vec4 tile=texture(ground,sampleUV);
+ vec3 c=texture(painting,at).rgb;
+ vec2 d=texel*mix(.56,1.15,near),e=vec2(d.x,-d.y);
+ vec3 average=.25*(texture(painting,at+d).rgb+texture(painting,at-d).rgb+
+                   texture(painting,at+e).rgb+texture(painting,at-e).rgb);
+ // Average fine strokes at national scale. Pick up dry edges as they resolve.
+ float value=inkValue(c);
+ float water=smoothstep(.018,.138,c.b-c.r)*smoothstep(.025,.105,c.g-c.r);
+ float ink=clamp(value-inkValue(average),-.15,.12);
+ c=mix(c,average,.55*smoothstep(.5,1.1,span));
+ c+=ink*(.09+.38*near);
+ if(detail>0.){
+  vec2 stepUV=1./vec2(textureSize(ground,0));
+  vec3 local=texture(ground,uv).rgb;
+  vec3 surround=.25*(texture(ground,uv+stepUV).rgb+texture(ground,uv-stepUV).rgb+
+   texture(ground,uv+vec2(stepUV.x,-stepUV.y)).rgb+texture(ground,uv-vec2(stepUV.x,-stepUV.y)).rgb);
+  float tooth=clamp(inkValue(local-surround),-.058,.058);
+  float channel=smoothstep(.105,.20,local.b-local.r);
+  float inlet=field.a*channel*smoothstep(0.,.21,detail);
+  // The georeferenced plate predates the small mooring basins. Continue
+  // its mineral blue only into the water cut out by the real harbour tile.
+  c=mix(c,vec3(.29,.55,.55)+.52*(inkValue(local)-.42),inlet*(1.-water));
+  water=max(water,inlet);
+  // Large painted tree masses recede into local fields at city scale.
+  // Suppress unrelated relief edges wherever the two water masks differ.
+  float land=(1.-water)*(1.-channel);
+  c=mix(c,inkWash(local,.62),.33*close*land);
+  c+=tooth*detail*land*.84;
+ }
+ // Mineral greens in the half tones, warm dry paper in the high lights.
+ float pale=smoothstep(.48,.91,value);
+ c+=(c-.56)*.045+mix(vec3(-.012,.003,.013),vec3(.032,.015,.022),pale);
+ c+=near*(.052*(dry-.5)+.04*(fibre-.5))*(1.-water*.6);
+ // Short, broken horizontal reflections follow the inked water itself.
+ c+=water*vec3(-.021,.009,.019);
+ if(near*water>0.){
+  float glint=bleed(p*vec2(.43,4.7)+fibre*.7);
+  c+=water*vec3(.13,.11,.08)*near*smoothstep(.67,.92,glint);
+ }
+ return mix(c*mix(1.,light,.28),vec3(.96,.93,.82),mist*(.054+.11*near));
+}
+void main(){
  if(painted){
-  // The artist already supplied atmospheric perspective and ink edges.
-  // Retain a little grazing light from the same relief as the near tiles.
-  pixel=vec4(tile.rgb*mix(1.,light,.24),tile.a)*opacity;
+  pixel=vec4(panorama(),1.)*opacity;
   return;
  }
+ vec4 tile=texture(ground,uv);
  // Preserve the tile's premultiplied coverage on transparent coastlines.
  vec3 c=tile.rgb/max(.001,tile.a);
  float v=inkValue(c);
@@ -89,6 +143,37 @@ void main(){
  float veil=.075+.19*mist+.12*ridge*mist;
  paint=mix(paint,vec3(.967,.94,.816),veil);
  pixel=vec4(paint,1.)*(tile.a*opacity);
+}`;
+
+// The mask is built only from the current public projection. Sample the
+// completed union, so neighbouring fields of view have no internal borders.
+export const washVertex=header+camera+`
+out vec2 uv;
+void main(){
+ uv=vec2(gl_VertexID%2,gl_VertexID/2);
+ gl_Position=vec4(project(uv*1024.),0.,1.);
+}`;
+export const washFragment=header+brush+`
+in vec2 uv;
+uniform sampler2D maskMap;
+uniform bool fog;
+uniform float opacity;
+out vec4 pixel;
+void main(){
+ vec2 p=uv*1024.;
+ float wind=bleed(p*vec2(.031,.076));
+ float wisp=bleed(p*vec2(.083,.32)+wind);
+ vec2 offset=vec2(wisp-.5,wind-.5)*(fog?7.:3.);
+ vec2 at=uv+offset/1024.;
+ if(fog){
+  float cover=mix(textureLod(maskMap,at,3.8).a,textureLod(maskMap,at,5.).a,.5);
+  float a=opacity*cover*(.9+.13*wind+.07*wisp);
+  pixel=vec4(vec3(.092,.17,.19)*a,a);
+ }else{
+  vec4 tint=textureLod(maskMap,at,3.2);
+  // Keep the dry-land cutout accurate at river mouths.
+  pixel=tint*(opacity*textureLod(maskMap,uv,0.).a);
+ }
 }`;
 
 const sun=`
@@ -242,13 +327,23 @@ void main(){
   float contact=(1.-smoothstep(0.,13.,point.z))*(1.-n.z);
   rgb*=k*(1.-contact*.28);
  }
+ // A modest change in value over each roof is more legible from a
+ // distance than a row of subpixel tiles. Ground floor timber stays dark.
+ if(!detailed){
+  float height=smoothstep(1.,32.,point.z);
+  float pooled=bleed(point.xy*vec2(.055,.105));
+  rgb*=mix(.84,1.08,height)+.18*(pooled-.5);
+  if(material==2)rgb*=vec3(.83,.94,.98);
+  if(material==1)rgb+=vec3(.107,.081,.043)*height;
+  if(winter&&material==2)rgb=mix(rgb,vec3(.87,.86,.79),height*pooled*.68);
+ }
  rgb=inkWash(rgb,.77);
- if(!detailed)rgb*=mix(.83,1.,smoothstep(0.,28.,point.z));
+ if(material==1)rgb+=vec3(.055,.033,.008)*smoothstep(4.,24.,point.z);
  rgb=mix(rgb*vec3(.59,.69,.74)+vec3(.03,.043,.048),rgb,light);
  if(shadows&&!soil){
   float ink=contour()*(.53+.25*noise2(floor(point.xy*1.5)));
   rgb=mix(rgb,vec3(.054,.074,.071),ink);
  }
- rgb=mix(rgb,vec3(.965,.921,.795),.034+.074*smoothstep(10.,190.,-point.y));
+ rgb=mix(rgb,vec3(.965,.921,.795),.034+.108*smoothstep(10.,190.,-point.y));
  pixel=vec4(rgb*coverage,coverage);
 }`;

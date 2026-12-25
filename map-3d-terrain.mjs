@@ -1,6 +1,7 @@
-import {MOUNTAINS,RIVERS,isLandPoint,isLakePoint} from './national-geography.mjs';
+import {MOUNTAINS,RIVERS,isLandPoint,isLakePoint,nearestWaterPoint} from './national-geography.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
 import {atlasPoint} from './data/design/ancient-atlas.mjs';
+import {ATLAS_PORT_WATERS} from './data/design/atlas-cities.mjs';
 
 // Sample public topography once per page. The field has a shared vertex on
 // each tile edge, including the last column and row at coordinate 1024.
@@ -47,17 +48,35 @@ function intersect(points,axis,value){
  return a[1-axis]+t*(b[1-axis]-a[1-axis]);
 }
 
-// Pack height and the inverse map offset (quarter world units) into one
-// world-aligned grid. Sampling in world coordinates keeps tile seams fixed.
+// The compiled terrain has the actual cut-outs for the hulls. Confine their
+// contribution to the approach of each port on its assigned body of water.
+function markApproaches(data,n){
+ for(const port of CITY_DESIGNS){
+  if(port.kind!=='port')continue;
+  const bank=nearestWaterPoint(port,ATLAS_PORT_WATERS[port.id]);
+  const x=(port.x+bank.x)*.5,y=(port.y+bank.y)*.5;
+  const radius=9+bank.distance*.5;
+  for(let j=Math.max(0,Math.ceil((y-radius)/2));j<n&&2*j<=y+radius;j++){
+   for(let i=Math.max(0,Math.ceil((x-radius)/2));i<n&&2*i<=x+radius;i++){
+    const t=Math.max(0,Math.min(1,(radius-Math.hypot(2*i-x,2*j-y))/6));
+    const k=4*(j*n+i)+3;
+    data[k]=Math.max(data[k],Math.round(255*t*t*(3-2*t)));
+   }
+  }
+ }
+}
+// R is height, GB is the inverse offset in quarter world units and A
+// weights the local harbour detail. All four channels share tile edges.
 let registeredField;
 export function terrainField(){
  if(registeredField)return registeredField;
- const n=FIELD_SIDE,data=new Uint8Array(3*n*n).fill(128);
- reliefField().forEach((h,i)=>{data[3*i]=h;});
+ const n=FIELD_SIDE,data=new Uint8Array(4*n*n);
+ reliefField().forEach((h,i)=>{data[4*i]=h;data[4*i+1]=data[4*i+2]=128;});
+ markApproaches(data,n);
  // Interpolate between the Wei and Han together. Independent offsets can
  // compress both sides of the same ridge into a single strip of texels.
  for(const axis of [0,1]){
-  const offsets=new Float32Array(n*n);
+  const offsets=new Float32Array(n*n),spread=new Uint8Array(n*n).fill(22);
   const lines=plateRivers.filter(r=>r[1]===axis).map(([id,,trace])=>({
    ink:trace.map(atlasPoint),course:RIVERS.find(r=>r.id===id).points
   }));
@@ -78,14 +97,24 @@ export function terrainField(){
    controls.push([controls.at(-1)[0]+60,0]);
    for(let j=Math.ceil(controls[0][0]/2);j<=controls.at(-1)[0]/2;j++){
     offsets[j*n+i]=intersect(controls,0,2*j);
+    // Keep the banks registered. Spread a sharp bend out over the foothills
+    // so the entire hillside does not inherit the same bend as the water.
+    for(let k=1;k<controls.length-1;k++){
+     const distance=Math.abs(controls[k][0]-2*j);
+     spread[j*n+i]=Math.min(spread[j*n+i],3+Math.max(0,distance-5)*.62);
+    }
    }
   }
-  // Feather turns in the registration grid, like the rounded atlas paths.
-  for(let j=0;j<n;j++)for(let i=3;i<n-3;i++){
-   const k=j*n+i;
-   const delta=(4*offsets[k]+3*(offsets[k-1]+offsets[k+1])+2*(offsets[k-2]+offsets[k+2])+offsets[k-3]+offsets[k+3])/16;
+  for(let j=0;j<n;j++)for(let i=22;i<n-22;i++){
+   const k=j*n+i,r=spread[k]+1;
+   let sum=r*offsets[k];
+   for(let u=1;u<r;u++)sum+=(r-u)*(offsets[k-u]+offsets[k+u]);
    const index=axis===0?j*n+i:i*n+j;
-   data[index*3+2-axis]=128+Math.round(4*delta);
+   // Preserve the ordering of neighbouring samples across even the
+   // sharpest bend. A two-unit step spans eight quarter-unit samples.
+   const channel=index*4+2-axis;
+   const prev=j?data[channel-4*(axis===0?n:1)]:128;
+   data[channel]=Math.max(prev-6,128+Math.round(4*sum/(r*r)));
   }
  }
  return registeredField=data;

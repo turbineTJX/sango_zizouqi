@@ -222,8 +222,11 @@ export function attachStrategicMap(root,ui,onFailure){
  const nodes=[...svg.querySelectorAll('.national-node,.node-metropolitan-site')].map((node,index)=>({node,index,x:+node.dataset.x,y:+node.dataset.y,selected:node.dataset.mapTarget==='selected'||node.classList.contains('selected'),city:node.classList.contains('node-city'),staff:!!node.querySelector('.map-staff-status'),name:node.querySelector('.national-place-name,.junction-name')?.textContent||'',labels:[...node.querySelectorAll('.map-city-banner,.national-place-name,.map-city-soldiers,.map-city-gold,.map-city-grain,.map-staff-status,.junction-name')]}));
  const byPriority=(a,b)=>priority(b.node)-priority(a.node)||a.index-b.index;
  nodes.sort(byPriority);
- for(const {node,labels} of nodes){
+ for(const item of nodes){
+  const {node,labels}=item;
   const glyph=node.querySelector('[data-map-glyph]');
+  item.legend=glyph?.querySelector('.town-legend');
+  item.seal=item.legend?.querySelector('.town-seal,.atlas-gate-outline');
   // The text is painted in screen space. Its invisible hit rectangle must
   // follow the same offset when neighbouring place names are moved apart.
   const nameHit=node.classList.contains('node-junction')&&glyph?.querySelector('.junction-hit');
@@ -293,7 +296,7 @@ export function attachStrategicMap(root,ui,onFailure){
   // Read layout before changing styles, classes, viewBox or city geometry.
   const screenWidth=svg.clientWidth,screenHeight=svg.clientHeight;
   const labelLimit=Math.max(6,Math.min(28,Math.floor(screenWidth*screenHeight/26000)));
-  const screenBox=svg.getBoundingClientRect(),occluders=workspace?[...workspace.querySelectorAll('.sovereign-hud,.world-toolbar,.faction-navigation,.world-turn,.world-commands,.opening-plan,.map-information,.map-search[open] .national-search,.national-legend[open]>div,.strategy-notice,.national-map-tools,.encounter-callout,.map-workspace-actions,.map-quick-directory')].map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height):[];
+  const screenBox=svg.getBoundingClientRect(),occluders=workspace?[...workspace.querySelectorAll('.sovereign-hud,.world-toolbar,.faction-navigation,.world-turn,.world-commands,.opening-plan,.turn-plan-badge,.map-information,.map-search[open] .national-search,.national-legend[open]>div,.strategy-notice,.national-map-tools,.encounter-callout,.map-workspace-actions,.map-quick-directory')].map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height):[];
   const previous=animate?svg.viewBox.animVal:null,from=previous?{x:previous.x,y:previous.y,width:previous.width,height:previous.height}:null;
   if(!continuous){clearTimeout(previewTimer);cancelAnimationFrame(restoreFrame);restoreFrame=0;}
   if(gpu)svg.dataset.mapCameraMoving=String(continuous);else svg.classList.toggle('map-camera-moving',continuous);
@@ -315,17 +318,19 @@ export function attachStrategicMap(root,ui,onFailure){
   const center={x:view.x+view.width/2,y:view.y+view.height/2},nearby=places.filter(p=>p.source&&visible(p,40));
   const sceneFocus=blend.interior>0?nearby.reduce((best,p)=>!best||Math.hypot(p.x-center.x,p.y-center.y)<Math.hypot(best.x-center.x,best.y-center.y)?p:best,null)?.node:null;
   const cityFocus=close?sceneFocus:null;
-  const site=places.find(p=>p.node===cityFocus),worldScale=Math.min(screenWidth/view.width,screenHeight/view.height);
-  // On a short screen keep the full plaque beside the walls, clear of
-  // both the city hit areas and the bottom command buttons.
-  const side=site&&screenWidth>screenHeight*1.45&&site.labelOffset*worldScale+85>screenHeight/2;
-  const focusLabelOffset=side?-12/worldScale:site?.labelOffset||0;
-  focusedCity=cityFocus;focusedLabelOffset=focusLabelOffset;
-  focusedLabelX=side?Math.min(view.width*.41,site.modelScale*264+62/worldScale):0;
-  const pixelScale=(overview?1.05:Math.min(1.45,Math.max(1.05,screenHeight/720)))/(Math.min(screenWidth/view.width,screenHeight/view.height)||1);
-  const focusMetropolis=places.find(p=>p.id===ui.city)?.metropolisId;
   const unit=Math.min(screenWidth/view.width,screenHeight/view.height)||1,left=screenBox.x+(screenWidth-view.width*unit)/2,top=screenBox.y+(screenHeight-view.height*unit)/2;
+  const pixelScale=(overview?1.05:Math.min(1.45,Math.max(1.05,screenHeight/720)))/unit;
   const uiBlocks=occluders.map(r=>({x:view.x+(r.x-left)/unit,y:view.y+(r.y-top)/unit,w:r.width/unit,h:r.height/unit}));
+  const site=places.find(p=>p.node===cityFocus);
+  // The opening plan occupies the bottom centre even on wide screens.
+  // Check the whole caption, including the last row of staffing information.
+  const below=site&&site.y+site.labelOffset;
+  const side=site&&screenWidth>screenHeight*1.45&&(below+68*pixelScale>view.y+view.height||
+   uiBlocks.some(r=>site.x+42*pixelScale>r.x&&site.x-42*pixelScale<r.x+r.w&&below+68*pixelScale>r.y&&below<r.y+r.h));
+  const focusLabelOffset=side?-12/unit:site?.labelOffset||0;
+  focusedCity=cityFocus;focusedLabelOffset=focusLabelOffset;
+  focusedLabelX=side?Math.min(view.width*.41,site.modelScale*264+62/unit):0;
+  const focusMetropolis=places.find(p=>p.id===ui.city)?.metropolisId;
   const overviewSites=layoutOverviewSites(places,{view,scale:pixelScale,selectedId:ui.city,limit:labelLimit,occluders:uiBlocks});
   if(buildingCard&&buildingCard.dataset.compact!=='true'&&buildingCard.dataset.cityId!==(cityFocus?.dataset.city||cityFocus?.dataset.commandCity||cityFocus?.dataset.junction))closeBuilding();
   if(buildingCard?.dataset.compact==='true'&&!nearby.some(p=>(p.node.dataset.city||p.node.dataset.commandCity||p.node.dataset.junction)===buildingCard.dataset.cityId))closeBuilding();
@@ -366,10 +371,24 @@ export function attachStrategicMap(root,ui,onFailure){
    showNode(item,show);
    if(!show||!blend.settlements)continue;
    const labelWidth=city?(staff?78:54):Math.max(24,[...item.name].length*13),port=node.classList.contains('node-port');
-   const x=item.x+(node===cityFocus?focusedLabelX:0)+(city?-(staff?39:27):port?-labelWidth/2:9)*pixelScale,y=item.y+(node===cityFocus?focusLabelOffset:0)+(city?12:port?9:-9)*pixelScale,w=labelWidth*pixelScale,h=(city?(commandMap?20:staff?55:overview?18:38):18)*pixelScale;
+   // Move the seal, name and hit shape together, leaving garrison counts
+   // above the walls. Reserve the displaced rectangle in the collision pass.
+   const gate=node.classList.contains('node-gate');
+   const underModel=item.legend&&!commandMap&&node!==cityFocus;
+   const drop=underModel?Math.max(0,placeByNode.get(node).labelOffset*.88+(gate?5:-10)*pixelScale):0;
+   const shift=gate&&!commandMap?-(labelWidth+9)/2:0;
+   if(item.legend)attr(item.legend,'transform',`translate(${shift} ${drop/pixelScale})`);
+   const x=item.x+(node===cityFocus?focusedLabelX:0)+(city?-(staff?39:36):port?-labelWidth/2:9+shift)*pixelScale;
+   const y=item.y+(node===cityFocus?focusLabelOffset:drop)+(city?12:port?9:-9)*pixelScale;
+   const w=(labelWidth+(city&&!staff?9:0))*pixelScale,h=(city?(commandMap?20:staff?55:overview?18:38):18)*pixelScale;
    const collides=dy=>labels.length>=labelLimit&&node.dataset.mapTarget!=='eligible'||[...uiBlocks,...labels].some(r=>x<r.x+r.w+10*pixelScale&&x+w+10*pixelScale>r.x&&y+dy*pixelScale<r.y+r.h+8*pixelScale&&y+(dy+h/pixelScale+8)*pixelScale>r.y);
    const offset=commandMap?[0,-46,24,-70].find(dy=>!collides(dy)):0;
    const hidden=!selected&&(commandMap?offset===undefined:collides(0));
+   // A displaced seal belongs to its caption, not to an adjacent town.
+   if(item.seal){
+    const opacity=hidden&&!commandMap?'0':'';
+    if(item.seal.style.opacity!==opacity)item.seal.style.opacity=opacity;
+   }
    if(commandMap)for(const el of item.labels)attr(el,'transform',`translate(0 ${offset||0})`);
    if(item.hidden!==hidden){for(const el of item.labels)el.style.visibility=hidden?'hidden':'';item.hidden=hidden;}
    if(!hidden&&(!overview||city||selected))labels.push({x,y:y+(offset||0)*pixelScale,w,h});

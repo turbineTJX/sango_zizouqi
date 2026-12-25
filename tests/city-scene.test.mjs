@@ -57,6 +57,10 @@ test('a paid expansion without a domestic appointee starts at zero progress and 
  restoreBuilding(c,'farm',c.id,300);
  const next=constructionProjectStatus(s,c);assert.equal(next.completed,300);assert.equal(next.required,1000);assert.equal(next.progress,.3);
  assert.match(citySceneMarkup(citySceneState(s,c)),/300\/1,000 · 2级/);
+ restoreBuilding(c,'farm',c.id,270);
+ const partial=citySceneState(s,c);
+ assert.match(Object.fromEntries(cityBuildingInfo(partial,'farm').rows).工程,/570 \/ 1,000 · 57%/);
+ assert.match(citySceneMarkup(partial),/57%/);
 });
 test('all twelve facilities reflect real levels, stocks, gate damage and active income effects without modifying state',()=>{
  const s=newCampaign(1,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang');c.grain=0;setBuildingLevel(c,'walls',c.walls,c.id,{hp:500});setBuildingLevel(c,'commerce',5);setBuildingLevel(c,'farm',4);
