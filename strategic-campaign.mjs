@@ -9,7 +9,7 @@ import {validScoutLesson} from './opening-scout-lesson.mjs';
 import {initializeScouting,advanceScouting,validateScouting,reconcileScouting} from './scouting.mjs';
 import {initializeTreasures,finishTreasureTurn,manageTreasuresAI,validateTreasures,treasureRecord} from './treasures.mjs';
 import {equippedTreasureIds,removeTreasureEquipment} from './treasure-equipment.mjs';
-import {initializeVision,updateVision,validateVision,battleVisible} from './strategic-vision.mjs';
+import {initializeVision,updateVision,validateVision,battleVisible,hasFullDayChronicle} from './strategic-vision.mjs';
 import {armySupplyCapacity,foodConsumption,hungerPenalty,citySupplyCapacity,allocateSupply} from './army-supply.mjs';
 import {plannedGrain} from './strategic-intent.mjs';
 import {armyStrategicTrait,validMarch} from './strategic-traits.mjs';
@@ -517,24 +517,35 @@ function prepareDay(s){
   for(const r of activeBattles(s))captureDay(s,r);
 }
 export function advanceCampaignStep(s){
+  return runCampaignStep(s,false);
+}
+function runCampaignStep(s,wholeDay){
   if(s.campaign.allAI&&isPlanning(s))beginExecution(s);
   if(pendingArmyAppointments(s).length)return {paused:true,appointments:true};
   const c=s.campaign;if(c.phase!=='executing'||s.finished)return {paused:true};
   if(pendingDomesticProposals(s).length)return {paused:true,proposals:true};
   prepareDay(s);
-  if(activeBattles(s).some(r=>r.awaiting))return {encounter:true};
-  if(activeBattles(s).some(r=>r.battle.reinforcementCouncil))return {reinforcement:true};
-  if(activeBattles(s).some(r=>r.control==='manual'&&!r.battle.deploymentLocked))return {deployment:true};
-  for(const r of activeBattles(s)){
+  const battles=activeBattles(s);
+  if(battles.some(r=>r.awaiting))return {encounter:true};
+  if(battles.some(r=>r.battle.reinforcementCouncil))return {reinforcement:true};
+  if(battles.some(r=>r.control==='manual'&&!r.battle.deploymentLocked))return {deployment:true};
+  for(const r of battles){
     recordCampaignFrame(r);
     if(r.battle.domesticOpening?.applied&&!r.openingConsumed){const c=city(s,r.cityId);for(const key of ['intent','shield'])if(c.domestic.preparation[key]?.actionId===r.battle.domesticOpening[key+'Id'])c.domestic.preparation[key]=null;r.openingConsumed=true;}
     const aiSides=r.battle.sides.map((side,i)=>isAIControlled(s,side.faction)||i===0&&r.control==='auto'?i:null).filter(i=>i!==null);
     stepBattle(r.battle,{aiSides,pauseForReinforcements:canCommandCampaignBattle(s,r)});syncEncounterAppointments(s,r);dispatchWithdrawn(s,r);if(r.battle.result)settleEncounter(s,r);recordCampaignFrame(r);
   }
   reconcileScouting(s);
-  for(const o of [...c.idle])if(o.retreating&&advancePersonnel(s,o,[],1/CAMPAIGN.stepsPerDay))talentArrived(s,o.unit.id);
-  if(activeBattles(s).length||c.idle.some(o=>o.retreating))recordOfficerActivities(s,{all:false});c.stepInDay++;
-  if(c.stepInDay<CAMPAIGN.stepsPerDay){updateVision(s);return {stepped:true};}
+  const retreating=c.idle.some(o=>o.retreating);
+  if(retreating)for(const o of [...c.idle])if(o.retreating&&advancePersonnel(s,o,[],1/CAMPAIGN.stepsPerDay))talentArrived(s,o.unit.id);
+  if(c.battles.some(r=>!r.settled)||c.idle.some(o=>o.retreating))recordOfficerActivities(s,{all:false});
+  c.stepInDay++;
+  if(c.stepInDay<CAMPAIGN.stepsPerDay){
+   updateVision(s);
+   // Only battles and retreats advance within a prepared day. After either
+   // changes, run the next step's pause checks before considering a shortcut.
+   if(!wholeDay||battles.length||retreating||hasFullDayChronicle(s))return {stepped:true};
+  }
   c.stepInDay=0;c.dayPrepared=false;
   finishDomesticDay(s);advanceCommissionedProjects(s);advanceScouting(s);resolveStrategicOrders(s);
   for(const town of s.cities){const governor=cityGovernor(s,town);if(!governor||activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===town.id))continue;const daily=Math.round((PROGRESSION.governorMinimum+(PROGRESSION.governor-PROGRESSION.governorMinimum)*governor.unit.politics/100)/10);settleOfficerMerit(s,governor.unit,{sourceId:`governor:${town.id}:${c.day}`,amount:daily,faction:town.owner,cityId:town.id,category:'domestic',reason:'治理城务'});}
@@ -554,7 +565,7 @@ export function advanceCampaignDay(s){
  return withOfficerLibrary(s.officerLibrary,()=>{
   const day=s.campaign.day;
   for(let i=0;i<CAMPAIGN.stepsPerDay+1&&s.campaign.day===day;i++){
-   const result=advanceCampaignStep(s);
+   const result=runCampaignStep(s,true);
    if(result.paused||result.encounter||result.deployment||result.reinforcement)return result;
   }
   return {dayEnded:true};

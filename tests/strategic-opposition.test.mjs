@@ -29,7 +29,12 @@ function relief(f,{troops=6000,moving=false}={}){
 }
 
 test('paid emergency defense is estimated from observed gold and reserves without creating soldiers',()=>{
- const f=front(),{s,target,home}=f;target.units=[];target.gold=500;target.manpower=9000;
+ const f=front(),{s,target,home}=f;target.units=[];target.manpower=9000;
+ // A single smaller regiment can occupy the empty town, but cannot beat
+ // its paid defenders. Keep the attacking roster fixed for both estimates.
+ home.units[0].troops=2000;
+ assert.ok(evaluateOffensive(s,proposal(f,home.units.slice(0,1))).accepted);
+ target.gold=500;
  const before=serializeCampaign(s),muster=estimatedEmergencyDefense(target),result=evaluateOffensive(s,proposal(f,home.units.slice(0,1)));
  assert.equal(muster.men,2000);assert.equal(result.opposition.emergencyMen,2000);
  assert.ok(result.estimatedLosses>0);assert.equal(result.accepted,false);assert.equal(serializeCampaign(s),before);
@@ -39,7 +44,10 @@ test('paid emergency defense is estimated from observed gold and reserves withou
 
 test('timely nearby field reinforcements raise defense losses and can veto a previously viable attack',()=>{
  const f=front(),baseline=evaluateOffensive(f.s,proposal(f));assert.equal(baseline.accepted,true);
- const a=relief(f),result=evaluateOffensive(f.s,proposal(f));
+ const a=relief(f);
+ assert.equal(evaluateOffensive(f.s,proposal(f)).opposition.reinforcementPower,0,'stationary relief outside city sight is private');
+ observeFixtureCity(f.s,f.rear.id,'yuan');
+ const result=evaluateOffensive(f.s,proposal(f));
  assert.ok(result.opposition.reinforcements.some(r=>r.id===a.id&&r.kind==='field'));
  assert.equal(result.opposition.reinforcementPower,strategicPower(f.s,a,{opponents:proposal(f).groups[0].units})*R.opposition.fieldSupportShare);
  assert.ok(result.estimatedLosses>baseline.estimatedLosses);assert.equal(result.accepted,false);assert.match(result.reason,/优势/);
@@ -99,7 +107,11 @@ test('a launched operation rechecks overwhelming newly observed relief at the ne
  const f=front(),{s,target}=f;target.units=[];planStrategicAI(s);
  const p=s.campaign.ai.plans.find(p=>p.faction==='yuan');assert.equal(p.phase,'attack');
  const enemy=relief(f,{troops:6000});enemy.units.push(...['cao','dun','chu'].map((id,i)=>({...makeOfficer(id,6000,i+1,3),homeCity:f.rear.id})));
- s.campaign.day=2;updateVision(s);planStrategicAI(s);assert.equal(p.phase,'attack','new intelligence cannot trigger a mid-turn strategic decision');s.campaign.day=11;s.turn=2;updateVision(s);planStrategicAI(s);
+ s.campaign.day=2;
+ observeFixtureCity(s,f.rear.id,'yuan',10);
+ assert.ok(s.campaign.vision.factions.yuan.armies[enemy.id]);
+ planStrategicAI(s);assert.equal(p.phase,'attack','new intelligence cannot trigger a mid-turn strategic decision');
+ s.campaign.day=11;s.turn=2;updateVision(s);planStrategicAI(s);
  assert.equal(p.phase,'cancelled');assert.match(p.reason,/增援.*优势不足/);
  const armies=s.armies.filter(a=>a.faction==='yuan');assert.ok(armies.every(a=>a.target===p.staging||!a.route.length));
 });

@@ -6732,7 +6732,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9": {
+    "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -6748,7 +6748,7 @@
       "ai-policy/campaign-payoff.mjs": "da37b85dc882a77a455e11f87689985dd63f312f8b07c00469a0d0260ca39c2e",
       "ai-policy/chronicle.mjs": "ce83db62393b443e90ba8636449309d1cbf0259589db8ac4aea226a8adb41cee",
       "ai-policy/defender-absence.mjs": "5d4e60a7fddb90d324527410b05b83da50f0d83a4ba9567732f63113db1fdc8c",
-      "ai-policy/defense-threats.mjs": "184c4b74a8e4a54e56d56418d9035c34003e03fdbcf78ddda91065e1bca007e2",
+      "ai-policy/defense-threats.mjs": "300e5571136b3a8d9fd3de30d9c57a9058718ed7ad6a59c9c118890caf85db94",
       "ai-policy/departure.mjs": "f66f36d7f78a9c7658b5bb08309f8cf482b21263ee1e3f3294a7c685176cba5d",
       "ai-policy/depot-reserve.mjs": "90d32de88da554dadd1af3676be96dd69a9f842359e64e14580cff48ca13a0be",
       "ai-policy/diplomatic-appointments.mjs": "456b5e8efaf90a08eb6fc96dafb59df8fadb27170dc55976f4873b4a3860758d",
@@ -6757,12 +6757,12 @@
       "ai-policy/domestic-staffing.mjs": "3270385466389e6215c4620dfd2dcc47e9ac4c3e33f9fad2d43a3b37db3f9205",
       "ai-policy/envoy-city-defense.mjs": "67b5094746c87676d30d19099dc48ea1fe0ab9274b1a00541f376441e6df0ed8",
       "ai-policy/expedition-march-supply.mjs": "66b9559e03f2341750d578cc0f844080a8779a9613d23e34743e70530778a03e",
-      "ai-policy/faction-assessment.mjs": "ef082545ac9397831c7818c608b4d60658819ac7abf070fed74979e2d7fed7d4",
+      "ai-policy/faction-assessment.mjs": "6555048766cbd63c242e81de20cc6280629333e479c2d03a5e986b877069c4f5",
       "ai-policy/faction-coordination.mjs": "be1feb5028894ed8c3f0544454008e0cf9b8f8cc4e4807ff982fb83e33ff397a",
       "ai-policy/faction-demand.mjs": "2bf195bde8df4ddbd792d3ebb547d678ea40d340c0984ebaf5a39ad88d12d2a1",
       "ai-policy/faction-methods.mjs": "f72ac865e5dfdf60ab9ec68e785a60b7e908ab4b5696c6a7b5b95a3a286a0049",
       "ai-policy/food-relief.mjs": "8ab43733d9bfb9505024b8bd0861c97efb283ac535333ae4264356b11031c7bc",
-      "ai-policy/force-assessment.mjs": "092cbe8c705714fcca898bb4638c16bc376059ba56c8384fc65aff864e7bd270",
+      "ai-policy/force-assessment.mjs": "83bd913b26140f97ad8d9b5c41235c7b70981c00c6d82533495808adfefa107f",
       "ai-policy/force-scale.mjs": "b84ea45e9a348d494cb49ef3c3987f2f506e0cc0e43842e58ce9efa3ede289e8",
       "ai-policy/frontier-screen.mjs": "e82e83bd609fca7df58567d13657333eb1d8069c717a4a73a7ae11abf5be3f69",
       "ai-policy/frontline-garrison.mjs": "8b1b84ee51890bf6ea14398bddc623f7ad60fa8ca706060820555266c6a6898c",
@@ -6781,7 +6781,7 @@
       "ai-policy/resource-commitments.mjs": "bf566e07136d8e3c7d815ba378f9a9b7bb3ce0e83e1b6e89acadc22cd8f24547",
       "ai-policy/rule-match.mjs": "334025d79f8979f2ec8c9d649c58bca064ac037ba36a1f3d0899ae005016d1ab",
       "ai-policy/task-ledger.mjs": "a12d11399a1a6d078078281fa3c1c87b9b7954cd3772d55d07479b5b23bcae16",
-      "ai-policy/transport-route.mjs": "d5da36adf5457439d5789e253ee4889ce685998691918b9226d45a13c9d266dc",
+      "ai-policy/transport-route.mjs": "059d5d65ec124d42bac0901791cbeb0fabd144dcb23f78dfe0d15d80fffd3c82",
       "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
       "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
       "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
@@ -6909,9 +6909,9 @@
       "campaign-state.mjs": "39858885d9fbe245c6bf58c309b5e06055106a5b1364eb238d47660657ea27c0",
       "campaign-supply.mjs": "9ec09fd2e040f6c13936b5b137fc8216d0d1d7e8721ec1875b40e3ea9ffa3181",
       "campaign-worker.mjs": "9be18a5cfea286c87bfed109d27d461c5d62f69be002dac474deb0fa3c9160d3",
-      "city-budget.mjs": "f91cdb7c367c311b92012e83f7d3c7e6fd2f4d0998057da9b51370f58a9e7c1c",
+      "city-budget.mjs": "6ce81122e3130c5b74b70972057e3dc95e9a5f80e32207f41d137d0fc657d2bc",
       "city-classification.mjs": "0bf177adbab08e32f97a2fd566a199bfabdd88b36c79a3f7faf94f07d6bdb429",
-      "city-commitments.mjs": "4e5fa1e3598950ca3ee8b7ec1bf4aab4422a837e4d0335d90df7ce257f2e5622",
+      "city-commitments.mjs": "513825748ab87b4daeac33811eac69eb36f12ea82dc537a3e7bd03f844f57ad0",
       "city-governance.mjs": "898a2c3a70fef19b251215ac753632d1c88a065d3b0ce7a3b8032a14dc2c0f33",
       "city-income.mjs": "1a0671f135e5fdffaff707fa101b27ca6dc554a2f701d413287f2cac19459d80",
       "city-logistics.mjs": "062e4249165cee895e1dede609189c739069e82fa4533ea87695035f3acabbf0",
@@ -7030,7 +7030,7 @@
       "diplomatic-traits.mjs": "f125913542785aefae42559cfe0db00de0f42a4974da30ca91b628796d2cf28e",
       "diplomatic-travel.mjs": "daa875750b457e3d514e4c8b31d1ba09b57288b79146bce73d7331b1ae933ce2",
       "domestic-appointments.mjs": "3c5117ec460065115c18f0f171599ebc500e3272addbb2d72edd80f7fa15fa33",
-      "domestic-candidates.mjs": "a169fe530362b5d4f5da2a95dfae16327383504545bee04bd24b87c66ca532e8",
+      "domestic-candidates.mjs": "be8323f6ae713ef6eea517564acaec1b5a1f0994c247b62fac04badecd83d219",
       "domestic-cooperation.mjs": "ee70ce2f1e34a7c20f7fbbb08029b4929b3dc2d3de6ba971a101a8c31780daa7",
       "domestic-designs.mjs": "ca0c030d3c364f50d7e8c7a3bd21533c33bad25c39437ea975f7ef090e5111ce",
       "domestic-direction-view.mjs": "d335c5a9ae12b46beeb283657a584ba9ff8f01288b94e71c627f2dc28e10983a",
@@ -7043,7 +7043,7 @@
       "domestic-reference.mjs": "109098a977b4b5a8e564659eb3de305c9689ca802a15154c4877565e2e2d46b4",
       "domestic-staffing.mjs": "78dee99708f65d51e8e3b461fcbaae2aa69c7f471f1f9fac3fa45d9f1436321e",
       "domestic-state.mjs": "b6cc10bb663b38f7df11e917346774141b841135b58f87126ca6fd78928d68d3",
-      "domestic.mjs": "af21cbdf4c048f8502158be46f832eb73027d4813baeadef9a7b8ed9e64f7ad7",
+      "domestic.mjs": "d9baedf4382f88d7a70cf6b6bc2041e94beece11c69050ed787b52827ba9dd34",
       "economy.mjs": "68f54b27dc1ad2d63d6bf1310f17193d3e9be1e557f305e0ee93313d6e570135",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "e12fd00f9933217c91db0463096a4dad193c7121d74d1dd40fe1e423920e6efa",
@@ -7210,11 +7210,11 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-      "strategic-ai.mjs": "4534ad736d36d9d9be66fff4f446212a159166ad5d00450338be426fc0f421cc",
+      "strategic-ai.mjs": "6889d35914c3996200fc77b6ed28481d047fe1feaaa8e7b95157f090770cd185",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
-      "strategic-campaign.mjs": "276e9c364a3254028fe0f58470ba64dbb7e3aeda6f693f7d464d188b5747f249",
+      "strategic-campaign.mjs": "900aee7c996fa07a68f461cdeea19d9ecb09ff6b477aeac81f045bc63ff562dc",
       "strategic-combat-assessment.mjs": "f5a3a382aa80f217b10febf2b9771dfc492f2c97fd639946b1719dded562a609",
       "strategic-command.mjs": "4fb5486e22317ec266e416b232a4a4927d70ee93a0db5d011d58ac6d898c89f4",
       "strategic-concentration.mjs": "0c65c6c2fad94eeb126b04a75e3ee9c0aa9463b341827f4844635fcd6e62d2bf",
@@ -7250,7 +7250,7 @@
       "strategic-traits.mjs": "b541d8691c687aacbfb61960de23212167a1c9458fea772be00e5f0fdd166368",
       "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
       "strategic-view.mjs": "088cd664c0f283bb39566752a5de2f1a7003683c14403903d1d83973651a947b",
-      "strategic-vision.mjs": "cc8c61b5cdbb1ce5950bc6b818d8803f8994be5be75e11a72a1e04e31bf5b7cc",
+      "strategic-vision.mjs": "946cb68b09e24ae18ff092139ecb06b9095586d5b69eb14c985ac654557ab9d0",
       "strategic-workspace.css": "9ee1579ed966aab7a47f54814a7100b29bba272ad6057abcc1a6743d3678b5d9",
       "strategic.css": "a7825f97b049724a275875bca850fb6ab3cd5ae992833c03682991cc34e63e4a",
       "styles.css": "fc0bf67d5fabbbdc63a4c145d40e8b1325d898719aceb7cac43dd85840e4bb78",
@@ -7943,7 +7943,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "344b3bb6d13008ef1a8bfd20953f4b18fefd5a37e72bd641221c2d07fa769f48": {
+    "654dba237bb9bc5926b8e5616485aa689ddb4a3bd1f1f2974f6699c2df107db5": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -7959,7 +7959,7 @@
       "ai-policy/campaign-payoff.mjs": "da37b85dc882a77a455e11f87689985dd63f312f8b07c00469a0d0260ca39c2e",
       "ai-policy/chronicle.mjs": "ce83db62393b443e90ba8636449309d1cbf0259589db8ac4aea226a8adb41cee",
       "ai-policy/defender-absence.mjs": "5d4e60a7fddb90d324527410b05b83da50f0d83a4ba9567732f63113db1fdc8c",
-      "ai-policy/defense-threats.mjs": "184c4b74a8e4a54e56d56418d9035c34003e03fdbcf78ddda91065e1bca007e2",
+      "ai-policy/defense-threats.mjs": "300e5571136b3a8d9fd3de30d9c57a9058718ed7ad6a59c9c118890caf85db94",
       "ai-policy/departure.mjs": "f66f36d7f78a9c7658b5bb08309f8cf482b21263ee1e3f3294a7c685176cba5d",
       "ai-policy/depot-reserve.mjs": "90d32de88da554dadd1af3676be96dd69a9f842359e64e14580cff48ca13a0be",
       "ai-policy/diplomatic-appointments.mjs": "456b5e8efaf90a08eb6fc96dafb59df8fadb27170dc55976f4873b4a3860758d",
@@ -7968,12 +7968,12 @@
       "ai-policy/domestic-staffing.mjs": "3270385466389e6215c4620dfd2dcc47e9ac4c3e33f9fad2d43a3b37db3f9205",
       "ai-policy/envoy-city-defense.mjs": "67b5094746c87676d30d19099dc48ea1fe0ab9274b1a00541f376441e6df0ed8",
       "ai-policy/expedition-march-supply.mjs": "66b9559e03f2341750d578cc0f844080a8779a9613d23e34743e70530778a03e",
-      "ai-policy/faction-assessment.mjs": "ef082545ac9397831c7818c608b4d60658819ac7abf070fed74979e2d7fed7d4",
+      "ai-policy/faction-assessment.mjs": "6555048766cbd63c242e81de20cc6280629333e479c2d03a5e986b877069c4f5",
       "ai-policy/faction-coordination.mjs": "be1feb5028894ed8c3f0544454008e0cf9b8f8cc4e4807ff982fb83e33ff397a",
       "ai-policy/faction-demand.mjs": "2bf195bde8df4ddbd792d3ebb547d678ea40d340c0984ebaf5a39ad88d12d2a1",
       "ai-policy/faction-methods.mjs": "f72ac865e5dfdf60ab9ec68e785a60b7e908ab4b5696c6a7b5b95a3a286a0049",
       "ai-policy/food-relief.mjs": "8ab43733d9bfb9505024b8bd0861c97efb283ac535333ae4264356b11031c7bc",
-      "ai-policy/force-assessment.mjs": "092cbe8c705714fcca898bb4638c16bc376059ba56c8384fc65aff864e7bd270",
+      "ai-policy/force-assessment.mjs": "83bd913b26140f97ad8d9b5c41235c7b70981c00c6d82533495808adfefa107f",
       "ai-policy/force-scale.mjs": "b84ea45e9a348d494cb49ef3c3987f2f506e0cc0e43842e58ce9efa3ede289e8",
       "ai-policy/frontier-screen.mjs": "e82e83bd609fca7df58567d13657333eb1d8069c717a4a73a7ae11abf5be3f69",
       "ai-policy/frontline-garrison.mjs": "8b1b84ee51890bf6ea14398bddc623f7ad60fa8ca706060820555266c6a6898c",
@@ -7992,7 +7992,7 @@
       "ai-policy/resource-commitments.mjs": "bf566e07136d8e3c7d815ba378f9a9b7bb3ce0e83e1b6e89acadc22cd8f24547",
       "ai-policy/rule-match.mjs": "334025d79f8979f2ec8c9d649c58bca064ac037ba36a1f3d0899ae005016d1ab",
       "ai-policy/task-ledger.mjs": "a12d11399a1a6d078078281fa3c1c87b9b7954cd3772d55d07479b5b23bcae16",
-      "ai-policy/transport-route.mjs": "d5da36adf5457439d5789e253ee4889ce685998691918b9226d45a13c9d266dc",
+      "ai-policy/transport-route.mjs": "059d5d65ec124d42bac0901791cbeb0fabd144dcb23f78dfe0d15d80fffd3c82",
       "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
       "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
       "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
@@ -8120,9 +8120,9 @@
       "campaign-state.mjs": "39858885d9fbe245c6bf58c309b5e06055106a5b1364eb238d47660657ea27c0",
       "campaign-supply.mjs": "9ec09fd2e040f6c13936b5b137fc8216d0d1d7e8721ec1875b40e3ea9ffa3181",
       "campaign-worker.mjs": "9be18a5cfea286c87bfed109d27d461c5d62f69be002dac474deb0fa3c9160d3",
-      "city-budget.mjs": "f91cdb7c367c311b92012e83f7d3c7e6fd2f4d0998057da9b51370f58a9e7c1c",
+      "city-budget.mjs": "6ce81122e3130c5b74b70972057e3dc95e9a5f80e32207f41d137d0fc657d2bc",
       "city-classification.mjs": "0bf177adbab08e32f97a2fd566a199bfabdd88b36c79a3f7faf94f07d6bdb429",
-      "city-commitments.mjs": "4e5fa1e3598950ca3ee8b7ec1bf4aab4422a837e4d0335d90df7ce257f2e5622",
+      "city-commitments.mjs": "513825748ab87b4daeac33811eac69eb36f12ea82dc537a3e7bd03f844f57ad0",
       "city-governance.mjs": "898a2c3a70fef19b251215ac753632d1c88a065d3b0ce7a3b8032a14dc2c0f33",
       "city-income.mjs": "1a0671f135e5fdffaff707fa101b27ca6dc554a2f701d413287f2cac19459d80",
       "city-logistics.mjs": "062e4249165cee895e1dede609189c739069e82fa4533ea87695035f3acabbf0",
@@ -8241,7 +8241,7 @@
       "diplomatic-traits.mjs": "f125913542785aefae42559cfe0db00de0f42a4974da30ca91b628796d2cf28e",
       "diplomatic-travel.mjs": "daa875750b457e3d514e4c8b31d1ba09b57288b79146bce73d7331b1ae933ce2",
       "domestic-appointments.mjs": "3c5117ec460065115c18f0f171599ebc500e3272addbb2d72edd80f7fa15fa33",
-      "domestic-candidates.mjs": "a169fe530362b5d4f5da2a95dfae16327383504545bee04bd24b87c66ca532e8",
+      "domestic-candidates.mjs": "be8323f6ae713ef6eea517564acaec1b5a1f0994c247b62fac04badecd83d219",
       "domestic-cooperation.mjs": "ee70ce2f1e34a7c20f7fbbb08029b4929b3dc2d3de6ba971a101a8c31780daa7",
       "domestic-designs.mjs": "ca0c030d3c364f50d7e8c7a3bd21533c33bad25c39437ea975f7ef090e5111ce",
       "domestic-direction-view.mjs": "d335c5a9ae12b46beeb283657a584ba9ff8f01288b94e71c627f2dc28e10983a",
@@ -8254,7 +8254,7 @@
       "domestic-reference.mjs": "109098a977b4b5a8e564659eb3de305c9689ca802a15154c4877565e2e2d46b4",
       "domestic-staffing.mjs": "78dee99708f65d51e8e3b461fcbaae2aa69c7f471f1f9fac3fa45d9f1436321e",
       "domestic-state.mjs": "b6cc10bb663b38f7df11e917346774141b841135b58f87126ca6fd78928d68d3",
-      "domestic.mjs": "af21cbdf4c048f8502158be46f832eb73027d4813baeadef9a7b8ed9e64f7ad7",
+      "domestic.mjs": "d9baedf4382f88d7a70cf6b6bc2041e94beece11c69050ed787b52827ba9dd34",
       "economy.mjs": "68f54b27dc1ad2d63d6bf1310f17193d3e9be1e557f305e0ee93313d6e570135",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "e12fd00f9933217c91db0463096a4dad193c7121d74d1dd40fe1e423920e6efa",
@@ -8422,11 +8422,11 @@
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
       "stratagems.mjs": "64527c16086c2139baa74d28e71085378a4dd4a7065df3822929b61f9a29bed7",
-      "strategic-ai.mjs": "4534ad736d36d9d9be66fff4f446212a159166ad5d00450338be426fc0f421cc",
+      "strategic-ai.mjs": "6889d35914c3996200fc77b6ed28481d047fe1feaaa8e7b95157f090770cd185",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
       "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
-      "strategic-campaign.mjs": "276e9c364a3254028fe0f58470ba64dbb7e3aeda6f693f7d464d188b5747f249",
+      "strategic-campaign.mjs": "900aee7c996fa07a68f461cdeea19d9ecb09ff6b477aeac81f045bc63ff562dc",
       "strategic-combat-assessment.mjs": "f5a3a382aa80f217b10febf2b9771dfc492f2c97fd639946b1719dded562a609",
       "strategic-command.mjs": "4fb5486e22317ec266e416b232a4a4927d70ee93a0db5d011d58ac6d898c89f4",
       "strategic-concentration.mjs": "0c65c6c2fad94eeb126b04a75e3ee9c0aa9463b341827f4844635fcd6e62d2bf",
@@ -8462,7 +8462,7 @@
       "strategic-traits.mjs": "b541d8691c687aacbfb61960de23212167a1c9458fea772be00e5f0fdd166368",
       "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
       "strategic-view.mjs": "42695ca30fdbb270a253cac6e5c675a6fc9a5aef3fb90311658bb85a261798b1",
-      "strategic-vision.mjs": "cc8c61b5cdbb1ce5950bc6b818d8803f8994be5be75e11a72a1e04e31bf5b7cc",
+      "strategic-vision.mjs": "946cb68b09e24ae18ff092139ecb06b9095586d5b69eb14c985ac654557ab9d0",
       "strategic-workspace.css": "9ee1579ed966aab7a47f54814a7100b29bba272ad6057abcc1a6743d3678b5d9",
       "strategic.css": "a7825f97b049724a275875bca850fb6ab3cd5ae992833c03682991cc34e63e4a",
       "styles.css": "fc0bf67d5fabbbdc63a4c145d40e8b1325d898719aceb7cac43dd85840e4bb78",
@@ -8552,12 +8552,12 @@
   },
   "actions": {
     "action-85": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "9eb3a86a7e34558b947c8e7b3c0374b8dbe47ca9279cd537a01b02acca50fcc7",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged"
     },
     "action-86": {
       "revision": "04e50f2e129e535b376ee14156a41c27de166f34347b7b3d3ba23769071f59d0",
@@ -8616,20 +8616,20 @@
       "screenshots": "recaptured"
     },
     "action-1": {
-      "revision": "344b3bb6d13008ef1a8bfd20953f4b18fefd5a37e72bd641221c2d07fa769f48",
+      "revision": "654dba237bb9bc5926b8e5616485aa689ddb4a3bd1f1f2974f6699c2df107db5",
       "bindingHash": "03be8516ed7ce5a74237770541463fbc4c70c714369b1d6942421b01c7bf65b6",
       "contentHash": "5f2813de80d381e7cfd82ff92b48b04f6b4b96fbb64ff216cdb81252e4767019",
-      "reviewedAt": "2026-12-25T09:33:22.853Z",
+      "reviewedAt": "2026-12-25T09:40:13.115Z",
       "note": "在四季地图实机逐项核对许昌命令与城市详情、城内市场与柴桑工地、陈留出征路线及洛阳接力。题签、费用和耐久可读，选路、取消与指令确认方式不变。",
       "screenshots": "recaptured"
     },
     "action-2": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "51a08134bf1bb6ce4d2343642493b784aed7af83f076d215e4c2455b1ec91376",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged"
     },
     "action-3": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",
@@ -8656,36 +8656,36 @@
       "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "344b3bb6d13008ef1a8bfd20953f4b18fefd5a37e72bd641221c2d07fa769f48",
+      "revision": "654dba237bb9bc5926b8e5616485aa689ddb4a3bd1f1f2974f6699c2df107db5",
       "bindingHash": "03be8516ed7ce5a74237770541463fbc4c70c714369b1d6942421b01c7bf65b6",
       "contentHash": "dbd533b8f02e51d4015f253edfeea37f60cdf60a2dbace8d8f03a3875d9c10b5",
-      "reviewedAt": "2026-12-25T09:33:22.853Z",
+      "reviewedAt": "2026-12-25T09:40:13.115Z",
       "note": "在四季地图实机逐项核对许昌命令与城市详情、城内市场与柴桑工地、陈留出征路线及洛阳接力。题签、费用和耐久可读，选路、取消与指令确认方式不变。",
       "screenshots": "recaptured"
     },
     "action-7": {
-      "revision": "344b3bb6d13008ef1a8bfd20953f4b18fefd5a37e72bd641221c2d07fa769f48",
+      "revision": "654dba237bb9bc5926b8e5616485aa689ddb4a3bd1f1f2974f6699c2df107db5",
       "bindingHash": "03be8516ed7ce5a74237770541463fbc4c70c714369b1d6942421b01c7bf65b6",
       "contentHash": "9b001ecd1605c011d4a6b6501152d7419e3aaf38b7942c7656b003f0d8f89200",
-      "reviewedAt": "2026-12-25T09:33:22.853Z",
+      "reviewedAt": "2026-12-25T09:40:13.115Z",
       "note": "在四季地图实机逐项核对许昌命令与城市详情、城内市场与柴桑工地、陈留出征路线及洛阳接力。题签、费用和耐久可读，选路、取消与指令确认方式不变。",
       "screenshots": "recaptured"
     },
     "action-8": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "6526fd0a4fec010c9a3e02bbe476e18bc7f735be96ec207c14075acbc17bef0e",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged"
     },
     "action-9": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "b7d1a476a9dcbed7ba3c1f6360e777de37206115e302e6ce2909a106ad2052e1",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged"
     },
     "action-10": {
       "revision": "3ff1db3a8e0abbbc46d8ae3c1a71b3283de6cb59a7a7432c06a58a91861fa6b8",
@@ -8712,20 +8712,20 @@
       "screenshots": "unchanged"
     },
     "action-13": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "92fd6e14a67dd58283cac407820e38ee6c99ff689b4c264c0758343540f71a10",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "8b48ee66255ec2cde2ba53426ea7a0a5d43fb65a0fe07e6e350491966fefa512",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged"
     },
     "action-15": {
       "revision": "3ff1db3a8e0abbbc46d8ae3c1a71b3283de6cb59a7a7432c06a58a91861fa6b8",
@@ -8776,28 +8776,28 @@
       "screenshots": "unchanged"
     },
     "action-21": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "96301b3f581ef694f3be4c7fe6f0f2990c7b4499304ed6d51ef3899498018c99",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:44.584Z",
+      "note": "核对侦察选人、途经点、路段与探报的步骤及截图。单次视野刷新按势力复用位置判断，保留情报边界、报告日期与操作入口。",
+      "screenshots": "unchanged"
     },
     "action-22": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "fdc152bfbe1631948ada57206e34d29fe797fe50e1b1ae8588c09fcd6cb2dd2d",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:44.584Z",
+      "note": "核对侦察选人、途经点、路段与探报的步骤及截图。单次视野刷新按势力复用位置判断，保留情报边界、报告日期与操作入口。",
+      "screenshots": "unchanged"
     },
     "action-23": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "cdfe672a0da0a585e7ece95940317bc5c0ab28f073d782352da3e18d7c06b5a8",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:44.584Z",
+      "note": "核对侦察选人、途经点、路段与探报的步骤及截图。单次视野刷新按势力复用位置判断，保留情报边界、报告日期与操作入口。",
+      "screenshots": "unchanged"
     },
     "action-24": {
       "revision": "704d1c18fde65a9b8eb6c8d027d9a41c30f31b6a5d76411ca1c8e2d556dfa2c6",
@@ -8968,36 +8968,36 @@
       "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "67745bed698d85f8450180e70976c480ac3eee0c25b5aae699c0fe14903ccd7b",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged"
     },
     "action-46": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "6979dc141d0f2d2c1dd3658836931b9717aef0571f55def042a84f74ba94f401",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged"
     },
     "action-47": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "ff48fe9ee3537e28ac6429ff6f158ae8b9dbb3d92bd001d4f23c6df2a476eacf",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged"
     },
     "action-48": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "a6f8b016046d9fc2748cb034b9e7b66dc59216e18057de1c5e13c61c60d61253",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged"
     },
     "action-49": {
       "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",
@@ -9288,12 +9288,12 @@
       "screenshots": "recaptured"
     },
     "action-93": {
-      "revision": "e1435a44a542c80f424995b1600282b3c4cf9b3309b889516f591133d66f63d9",
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
       "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
       "contentHash": "45f6c7fdebae1a82bf38190c1bcd84f93011195efe456319373c6741ba0f37bf",
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T09:31:48.824Z",
+      "note": "核对进行、暂停、跨旬提议与收获详情的步骤及截图。整日结算仅合并无战斗和撤退的空步，35 日逐日完整存档一致，无头浏览器已验证暂停和取消。",
+      "screenshots": "unchanged"
     },
     "action-94": {
       "revision": "958d69aa933a33e4cbf1cb38c90cbd5260391aed5ad31867666e0352ec95c87f",
@@ -9304,12 +9304,12 @@
       "screenshots": "recaptured"
     },
     "action-95": {
-      "revision": "958d69aa933a33e4cbf1cb38c90cbd5260391aed5ad31867666e0352ec95c87f",
-      "bindingHash": "03be8516ed7ce5a74237770541463fbc4c70c714369b1d6942421b01c7bf65b6",
-      "contentHash": "8ae7d175095b4d4e18cae111408fb0330265bcb193157182a287adb0f4d4acf5",
-      "reviewedAt": "2026-12-25T09:19:53.471Z",
-      "note": "已实测签约地与设施近景，核对横竖屏切换、地图定位、原路返回和存档不变。",
-      "screenshots": "recaptured"
+      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
+      "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
+      "contentHash": "2e66b38df8bef24a4eefd8de3f848f246086066555ac147211969bdb8d1a3896",
+      "reviewedAt": "2026-12-25T09:31:48.824Z",
+      "note": "核对进行、暂停、跨旬提议与收获详情的步骤及截图。整日结算仅合并无战斗和撤退的空步，35 日逐日完整存档一致，无头浏览器已验证暂停和取消。",
+      "screenshots": "unchanged"
     },
     "action-96": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",

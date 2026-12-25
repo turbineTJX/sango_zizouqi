@@ -6,8 +6,52 @@ import {cityVisible,intelligenceWorld} from '../strategic-vision.mjs';
 import {CAMPAIGN_TIME,isCampaignPlanningDay,isCampaignTurnEnd,nextCampaignPlanningDay} from '../campaign-calendar.mjs';
 import {requestStrategicOrder,requestFactionOrder} from '../strategic-orders.mjs';
 import {cityGoldCommitment,cityBudget} from '../city-budget.mjs';
-import {actionCandidates,domesticWorkBudget} from '../domestic.mjs';
+import {ACTIONS,DIRECTIONS,actionCandidates,domesticWorkBudget} from '../domestic.mjs';
+import {appendActivityNode} from '../activity-nodes.mjs';
 import {withPlanningQueries} from '../planning-queries.mjs';
+
+test('a resumed quiet day matches the individual steps, including a full daily chronicle',()=>{
+ const start=campaign.newCampaign(81);
+ assert.equal(campaign.beginExecution(start),null);
+ assert.ok(campaign.advanceCampaignStep(start).stepped);
+ assert.equal(start.campaign.stepInDay,1);
+ for(const count of [0,305]){
+  const day=campaign.validateCampaign(JSON.parse(campaign.serializeCampaign(start)));
+  for(let i=0;i<count;i++)appendActivityNode(day,{sourceId:'day-test:'+i,category:'personnel',phase:'event',faction:'cao',text:'调任记录 '+i});
+  const stepped=structuredClone(day);
+  const before=day.campaign.day;
+  assert.ok(campaign.advanceCampaignDay(day).dayEnded);
+  for(let i=0;i<CAMPAIGN_TIME.stepsPerDay&&stepped.campaign.day===before;i++)campaign.advanceCampaignStep(stepped);
+  assert.equal(stepped.campaign.day,before+1);
+  assert.equal(campaign.serializeCampaign(day),campaign.serializeCampaign(stepped));
+ }
+});
+
+test('essential spending selects the same ranked jobs as filtering the complete work preview',()=>{
+ const s=campaign.newCampaign(81,'guandu-200'),city=s.cities.find(c=>c.id==='xuchang');
+ const essential=pick=>{
+  const def=ACTIONS[pick.key];
+  return ['cash','grain','heal','rescue'].includes(def.kind)||def.kind==='trade'&&def.value==='buy'||
+   def.kind==='recruit'&&pick.recruitMode==='reserve';
+ };
+ let reserve=false,discretionary=false;
+ for(const manpower of [0,20000]){
+  Object.assign(city,{manpower,gold:15000,grain:16000,wounded:500});
+  const before=campaign.serializeCampaign(s);
+  withPlanningQueries(s,()=>{
+   for(const direction of Object.keys(DIRECTIONS)){
+    const job={cityId:city.id,officerId:city.units[0].id,direction,lastKey:null,failures:0};
+    const all=actionCandidates(s,job),expected=all.filter(essential);
+    reserve||=expected.some(p=>p.recruitMode==='reserve');
+    discretionary||=all.length>expected.length;
+    assert.deepEqual(actionCandidates(s,job,{essentialOnly:true}),expected,direction);
+    assert.deepEqual(actionCandidates(s,job),all);
+   }
+  });
+  assert.equal(campaign.serializeCampaign(s),before);
+ }
+ assert.ok(reserve&&discretionary);
+});
 
 test('candidate and budget previews share actual obligations and release caches even after an interruption',()=>{
  const s=campaign.newCampaign(81,'guandu-200','cao');

@@ -90,9 +90,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
         "opening",
@@ -1766,6 +1766,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "scenario-editor-panels.mjs",
+        "strategic-ai.mjs",
         "treasure-design-validation.mjs",
         "treasure-view.mjs",
         "ui-theme.css"
@@ -2978,7 +2979,7 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:33:22.853Z",
+      "reviewedAt": "2026-12-25T09:40:13.115Z",
       "note": "在四季地图实机逐项核对许昌命令与城市详情、城内市场与柴桑工地、陈留出征路线及洛阳接力。题签、费用和耐久可读，选路、取消与指令确认方式不变。",
       "screenshots": "recaptured",
       "captureGroups": [
@@ -3103,9 +3104,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
         "turnPlan"
@@ -3510,6 +3511,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-hud.mjs",
         "strategic-page.mjs",
@@ -3662,6 +3664,7 @@
         "road-network-view.mjs",
         "scouting-options.mjs",
         "scouting-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-hud.mjs",
         "strategic-page.mjs",
@@ -3883,7 +3886,7 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:33:22.853Z",
+      "reviewedAt": "2026-12-25T09:40:13.115Z",
       "note": "在四季地图实机逐项核对许昌命令与城市详情、城内市场与柴桑工地、陈留出征路线及洛阳接力。题签、费用和耐久可读，选路、取消与指令确认方式不变。",
       "screenshots": "recaptured",
       "captureGroups": [
@@ -3986,7 +3989,7 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:33:22.853Z",
+      "reviewedAt": "2026-12-25T09:40:13.115Z",
       "note": "在四季地图实机逐项核对许昌命令与城市详情、城内市场与柴桑工地、陈留出征路线及洛阳接力。题签、费用和耐久可读，选路、取消与指令确认方式不变。",
       "screenshots": "recaptured",
       "captureGroups": [
@@ -4117,9 +4120,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
         "appointments",
@@ -4471,9 +4474,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
         "timing",
@@ -4715,10 +4718,12 @@
         "combat-rules.mjs",
         "data/design/bonds.mjs",
         "domestic-appointments.mjs",
+        "domestic-candidates.mjs",
         "domestic-direction-view.mjs",
         "domestic-feedback.mjs",
         "domestic-governance-view.mjs",
         "domestic-staffing.mjs",
+        "domestic.mjs",
         "faction-affairs.mjs",
         "index.html",
         "list-sort.mjs",
@@ -4731,6 +4736,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-roster.mjs",
@@ -4868,10 +4874,12 @@
         "combat-rules.mjs",
         "data/design/bonds.mjs",
         "domestic-appointments.mjs",
+        "domestic-candidates.mjs",
         "domestic-direction-view.mjs",
         "domestic-feedback.mjs",
         "domestic-governance-view.mjs",
         "domestic-staffing.mjs",
+        "domestic.mjs",
         "faction-affairs.mjs",
         "index.html",
         "list-sort.mjs",
@@ -4884,6 +4892,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-roster.mjs",
@@ -5128,9 +5137,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "affairs"
       ]
@@ -5271,9 +5280,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:40.947Z",
+      "note": "核对委任、协作概率、改任和补缺优先级的步骤及截图。必要开支仅筛选预算预测，真实委任和提案仍按完整候选办理，协作抽签顺序及显示未变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
         "opening",
@@ -5942,10 +5951,12 @@
         "combat-rules.mjs",
         "data/design/bonds.mjs",
         "domestic-appointments.mjs",
+        "domestic-candidates.mjs",
         "domestic-direction-view.mjs",
         "domestic-feedback.mjs",
         "domestic-governance-view.mjs",
         "domestic-staffing.mjs",
+        "domestic.mjs",
         "faction-affairs.mjs",
         "index.html",
         "list-sort.mjs",
@@ -5958,6 +5969,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-roster.mjs",
@@ -6088,6 +6100,8 @@
         "battle-feedback.mjs",
         "bond-display.mjs",
         "bond-reference.mjs",
+        "city-budget.mjs",
+        "city-commitments.mjs",
         "column-help.mjs",
         "combat-comparison.mjs",
         "combat-rules.mjs",
@@ -6105,6 +6119,7 @@
         "page-guides.mjs",
         "payroll-view.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
@@ -6215,6 +6230,7 @@
         "combat-rules.mjs",
         "data/design/bonds.mjs",
         "domestic-direction-view.mjs",
+        "domestic.mjs",
         "index.html",
         "list-sort.mjs",
         "management-ui.css",
@@ -6229,6 +6245,7 @@
         "payroll-view.mjs",
         "reward-presentation.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-roster.mjs",
@@ -6451,9 +6468,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:44.584Z",
+      "note": "核对侦察选人、途经点、路段与探报的步骤及截图。单次视野刷新按势力复用位置判断，保留情报边界、报告日期与操作入口。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
         "mapSelection",
@@ -6564,9 +6581,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:44.584Z",
+      "note": "核对侦察选人、途经点、路段与探报的步骤及截图。单次视野刷新按势力复用位置判断，保留情报边界、报告日期与操作入口。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
       ]
@@ -6672,9 +6689,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:44.584Z",
+      "note": "核对侦察选人、途经点、路段与探报的步骤及截图。单次视野刷新按势力复用位置判断，保留情报边界、报告日期与操作入口。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "opening",
         "scoutContacts"
@@ -6704,7 +6721,9 @@
         "page-guides.mjs",
         "road-network-view.mjs",
         "scouting-view.mjs",
+        "strategic-ai.mjs",
         "strategic-page.mjs",
+        "strategic-vision.mjs",
         "strategic-workspace.css",
         "ui-theme.css"
       ],
@@ -13308,9 +13327,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "timing"
       ]
@@ -13419,9 +13438,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "timing"
       ]
@@ -13530,9 +13549,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "timing"
       ]
@@ -13637,9 +13656,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:37.424Z",
+      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "timing"
       ]
@@ -15538,6 +15557,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
@@ -15670,6 +15690,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
@@ -16149,6 +16170,7 @@
         "map-screen-labels.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
         "ui-theme.css"
@@ -16273,6 +16295,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
@@ -16399,6 +16422,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
@@ -16526,6 +16550,7 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
@@ -18158,6 +18183,7 @@
         "military-flow.mjs",
         "page-guide-targets.mjs",
         "page-guides.mjs",
+        "strategic-ai.mjs",
         "treasure-design-validation.mjs",
         "ui-theme.css"
       ],
@@ -19177,6 +19203,7 @@
         "map-detail-level.mjs",
         "page-guide-targets.mjs",
         "page-guides.mjs",
+        "strategic-ai.mjs",
         "treasure-design-validation.mjs",
         "ui-theme.css"
       ],
@@ -21692,9 +21719,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:11:45.570Z",
-      "note": "在官渡开局实测首旬侦察、调整路线、选择优先方向与统一委任，核对改派名单、工期和已付费用。两城实走一旬后核对绿勾与卷轴、保留或改任、等待撤回及读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:48.824Z",
+      "note": "核对进行、暂停、跨旬提议与收获详情的步骤及截图。整日结算仅合并无战斗和撤退的空步，35 日逐日完整存档一致，无头浏览器已验证暂停和取消。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "opening",
         "reports",
@@ -21719,6 +21746,8 @@
         "map-gpu-renderer.mjs",
         "map-screen-labels.mjs",
         "road-network-view.mjs",
+        "strategic-ai.mjs",
+        "strategic-campaign.mjs",
         "ui-theme.css"
       ],
       "groups": [
@@ -21829,9 +21858,12 @@
       "name": "查看旬收获",
       "pending": true,
       "reasons": [
+        "代码关联清单已修改",
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
+        "app.js",
         "art-strategic-map.mjs",
         "battle-feedback.mjs",
         "map-3d-renderer.mjs",
@@ -21840,6 +21872,8 @@
         "map-detail-level.mjs",
         "map-gpu-renderer.mjs",
         "map-screen-labels.mjs",
+        "report-scene.mjs",
+        "reward-reports.css",
         "road-network-view.mjs",
         "ui-theme.css"
       ],
@@ -21943,9 +21977,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:19:53.471Z",
-      "note": "已实测签约地与设施近景，核对横竖屏切换、地图定位、原路返回和存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T09:31:48.824Z",
+      "note": "核对进行、暂停、跨旬提议与收获详情的步骤及截图。整日结算仅合并无战斗和撤退的空步，35 日逐日完整存档一致，无头浏览器已验证暂停和取消。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
         "opening",

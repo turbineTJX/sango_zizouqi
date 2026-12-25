@@ -106,6 +106,22 @@ test('safe transport keeps shortest legal roads and immediately reacts to a visi
  assert.ok(!safeStrategicTransportRoute(s,'xuchang','chenliu','cao')?.includes(mid));
 });
 
+test('one donor can compare several destinations without changing routes or retaining a past blockade',()=>{
+ const s=newCampaign(217,'guandu-200'),enemy=fieldFromCity(s,'ye');
+ for(const location of ['ye','junction:chenliu:xuchang','ye']){
+  enemy.location=location;updateVision(s);
+  const view=intelligenceWorld(s,'cao'),targets=['xuchang','chenliu','ye','guandu','chenliu'];
+  const expected=targets.map(id=>originalTransport(view,'xuchang',id,'cao'));
+  withPlanningQueries(s,()=>{
+   for(const [i,id] of targets.entries()){
+    const path=safeStrategicTransportRoute(s,'xuchang',id,'cao');
+    assert.deepEqual(path,expected[i]);
+    path?.push('caller edit');
+   }
+  });
+ }
+});
+
 test('city and army queries match complete fog projection, preserve dates and exclude secret orders',()=>{
  const s=newCampaign(217,'guandu-200'),own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye');enemy.location=own.location;enemy.target='secret-target';enemy.route=['secret-route'];updateVision(s);
  for(const base of [s,intelligenceWorld(s,'cao')])for(const faction of ['cao','yuan']){

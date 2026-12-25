@@ -71,6 +71,9 @@ test('a winnable attack is refused when casualty replacement is unaffordable',()
  // Current recruitment can cover an empty reserve before the actual return.
  // Remove that production capacity to exercise an unaffordable replacement.
  home.barracks=0;const result=assess(setup);assert.equal(result.accepted,false);assert.match(result.reason,/预备兵/);
+ // Test the gold constraint separately. With the lighter garrison above,
+ // ordinary local tax alone now covers the entire replacement bill.
+ for(const unit of setup.target.units)unit.troops=1200;
  home.manpower=20000;
  home.gold=600;
  const funded=assess(setup);
@@ -79,6 +82,7 @@ test('a winnable attack is refused when casualty replacement is unaffordable',()
  home.commerce=0;
  const unfunded=assess(setup);
  assert.equal(unfunded.replacementGold,funded.replacementGold);
+ assert.ok(unfunded.recovery.rows.some(row=>row.shortfall.gold>0));
  assert.equal(unfunded.accepted,false);
  assert.match(unfunded.reason,/补兵金/);
 });
