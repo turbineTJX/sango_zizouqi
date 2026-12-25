@@ -1,11 +1,11 @@
-import {intelligenceWorld} from '../strategic-vision.mjs';
+import {intelligenceWorld,observedArmies} from '../strategic-vision.mjs';
 import {factionsHostile} from '../diplomacy-relations.mjs';
 import {cityRoads,isJunction} from '../road-network.mjs';
 import {findCampaignRoute} from '../campaign-routes.mjs';
 import {strategicPower,strategicArrivalDays as arrivalDays} from './force-assessment.mjs';
 import {gateDurability} from '../building-durability.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
-import {cityForces} from '../city-units.mjs';
+import {cityForce,cityForces} from '../city-units.mjs';
 import {STRATEGIC_PLANNING_RULES as PLANNING} from '../data/design/strategic-planning-rules.mjs';
 import {armyBattle as fighting} from '../campaign-state.mjs';
 
@@ -17,9 +17,11 @@ export const requiredGarrisonPower=(c,enemyPower)=>Math.max(1,requiredMacroDefen
 // Public roads and the visible current leg only. Never inspect a hostile target
 // or its remaining route, and never forecast a battle or a city's fall date.
 export function macroDefenseThreats(s,c,{prospectiveFaction=null}={}){
- const view=intelligenceWorld(s,c.owner),rows=[];
- for(const a of view.armies){
+ const rows=[];
+ let view;
+ for(const a of observedArmies(s,c.owner)){
   if(a.disbanded||!a.units.some(u=>u.troops>0)||!factionsHostile(s,a.faction,c.owner)&&a.faction!==prospectiveFaction)continue;
+  view??=intelligenceWorld(s,c.owner);
   const battle=view.campaign.battles.find(b=>!b.settled&&b.armyIds.includes(a.id));
   if(battle){if(battle.cityId===c.id)rows.push({army:a,power:strategicPower(view,a),point:null});continue;}
   if(a.travel?.to===c.id){rows.push({army:a,power:strategicPower(view,a),point:isJunction(view,a.travel.from)?a.travel.from:null});continue;}
@@ -47,8 +49,13 @@ export const forces=s=>[...s.armies.filter(a=>!a.disbanded),...cityForces(s)];
 export function observeStrategicThreat(s,c,{prospectiveFaction=null}={}){
  const view=intelligenceWorld(s,c.owner);
  const hostile=f=>factionsHostile(s,f,c.owner)||f===prospectiveFaction;
- const rows=macroDefenseThreats(s,c,{prospectiveFaction}).map(r=>({power:r.power,eta:arrivalDays(view,r.army,c.id)}));
- const nearby={};for(const a of forces(view).filter(a=>hostile(a.faction)&&!a.travel&&neighbors(s,c.id).includes(a.location))){
+ const rows=macroDefenseThreats(view,c,{prospectiveFaction}).map(r=>({power:r.power,eta:arrivalDays(view,r.army,c.id)}));
+ const adjacent=new Set(neighbors(s,c.id));
+ // Only neighboring garrisons can contribute. Preserve field-before-city
+ // order while avoiding construction of every garrison in the country.
+ const local=view.armies.filter(a=>!a.disbanded&&!a.travel&&adjacent.has(a.location)&&hostile(a.faction));
+ for(const town of view.cities)if(town.units.length&&adjacent.has(town.id)&&hostile(town.owner))local.push(cityForce(town));
+ const nearby={};for(const a of local){
   // A road-network neighbor may be many weeks away through shared junctions.
   // Potential departures belong to the next review window. Actual incoming
   // armies above remain full threats regardless of their arrival date.
