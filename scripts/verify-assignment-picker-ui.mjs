@@ -56,6 +56,32 @@ try{
   assert.ok(await choice.isVisible());
   await page.locator('[data-field-sort="assignment"][data-sort-key="stat"]').click();await choice.check();
   await page.screenshot({path:`${out}/${mobile?'mobile':'desktop'}-officers.png`,fullPage:true});
+  if(mobile)await page.setViewportSize({width:844,height:390});
+  const helpDialog=page.locator('dialog.column-explanation');
+  const pickerState=()=>table.evaluate(t=>({
+   position:[t.parentElement.scrollLeft,t.parentElement.scrollTop],
+   sort:t.querySelector('[aria-sort]:not([aria-sort="none"])')?.ariaSort,
+   checked:t.querySelector(':checked')?.dataset.assignmentChoice,
+   filter:document.querySelector('[data-assignment-query]').value
+  }));
+  for(const [title,meaning] of [['智力','时长'],['道路视野（天）','沿途道路']]){
+   const help=table.locator(`[data-column-title="${title}"]`);
+   await help.scrollIntoViewIfNeeded();
+   const prior=await pickerState();
+   if(title==='智力'){await help.focus();await page.keyboard.press('Enter');}
+   else await help.click();
+   assert.equal(await helpDialog.locator('h2').innerText(),title);
+   assert.ok((await helpDialog.locator('p').innerText()).includes(meaning));
+   assert.ok(await helpDialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().bottom<=innerHeight+1));
+   await page.screenshot({path:`${out}/${mobile?'landscape':'desktop'}-column.png`,animations:'disabled'});
+   if(title==='智力')await page.keyboard.press('Escape');
+   else await helpDialog.getByRole('button',{name:'返回'}).click();
+   await helpDialog.waitFor({state:'hidden'});
+   assert.deepEqual(await pickerState(),prior);
+   assert.ok(await help.evaluate(el=>document.activeElement===el));
+   assert.equal(await saved(),before);
+  }
+  if(mobile)await page.setViewportSize({width:390,height:844});
   await page.locator(`[data-action="campaign-person-detail"][data-officer="${o.unit.id}"]`).click();await action('close').click();assert.ok(await choice.isChecked());
   await action('assignment-picker-confirm').click();await chooseAssignment(page,'#scout-target',target.id);
   await page.locator('#scout-city').click();await action('assignment-picker-cancel').click();assert.match(await page.locator('#scout-target').innerText(),new RegExp(target.name));

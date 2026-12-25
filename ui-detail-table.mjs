@@ -17,11 +17,13 @@ export function listDetailTable({columns,rows}){
 // A native modal keeps the caller mounted, including unsaved form controls,
 // map selection, focus, scroll position and the current replay frame.
 export function openListDetail(trigger,render=listDetailTable){
- const data=JSON.parse(trigger.dataset.listDetail);
+ const {columnTitle,columnHelp}=trigger.dataset;
+ const data=columnHelp?{title:columnTitle}:JSON.parse(trigger.dataset.listDetail);
  const dialog=document.createElement('dialog');
- dialog.className='modal list-detail';
+ dialog.className='modal list-detail'+(columnHelp?' column-explanation':'');
+ if(columnHelp)dialog.setAttribute('aria-describedby','column-description');
  dialog.setAttribute('aria-labelledby','list-detail-title');
- dialog.innerHTML=`<header class="modal-header"><h2 id="list-detail-title">${esc(data.title)}</h2><button type="button" class="close-button" aria-label="关闭">×</button></header><div class="modal-body" tabindex="0">${render(data)}</div><footer class="modal-footer"><button type="button" class="button secondary">返回</button></footer>`;
+ dialog.innerHTML=`<header class="modal-header"><h2 id="list-detail-title">${esc(data.title)}</h2><button type="button" class="close-button" aria-label="关闭">×</button></header><div class="modal-body" tabindex="0">${columnHelp?'<p id="column-description">'+esc(columnHelp)+'</p>':render(data)}</div><footer class="modal-footer"><button type="button" class="button secondary">返回</button></footer>`;
  dialog.addEventListener('click',e=>{
   e.stopPropagation();
   if(e.target.closest('button'))dialog.close();

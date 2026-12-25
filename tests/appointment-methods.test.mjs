@@ -51,7 +51,8 @@ test('选人表逐人比较，选搭档、改派、查看拟办均不动存档�
  const before=serializeCampaign(s);
  for(const direction of ['agriculture','commerce','technology','military','martial','talent']){
   const html=campaignRosterMarkup(s,{personnel:{city}},{city,direction,task:'domestic',selected:[u.id]});
-  assert.match(html,/<th>协作<\/th><th>太守加成<\/th>/);
+  const headings=html.match(/<thead>.*?<\/thead>/s)[0].replace(/<[^>]*>/g,'');
+  assert.match(headings,/协作太守加成/);
   const bonuses=[...html.matchAll(/data-outlook="supervision">([^<]*)<\/td>/g)].map(m=>m[1]);
   assert.ok(bonuses.some(b=>b.startsWith('+')));
   for(const value of bonuses)assert.match(value,/^(?:—|\+\d+(?:\.\d+)?%)$/);
@@ -60,7 +61,7 @@ test('选人表逐人比较，选搭档、改派、查看拟办均不动存档�
   for(const name of workCells)assert.doesNotMatch(name,/[·，（）]|可获|待裁|把握|推进|线索|最多|可备/);
   if(direction==='agriculture'){
    assert.ok(workCells.includes('购粮'));assert.ok(workCells.includes('督耕'));
-   assert.match(html,/<th>预计先办<\/th><th>数量<\/th>/);
+   assert.match(headings,/预计先办数量/);
    assert.match(html,/>购粮<\/button><\/td><td class="appointment-outlook" data-outlook="amount">1200粮<\/td>/);
    assert.match(html,/省时 <b>5天/);
   }

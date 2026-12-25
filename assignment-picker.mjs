@@ -1,9 +1,12 @@
+import {columnHeader} from './column-help.mjs';
+import {treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
+import {treasureDesign} from './data/design/treasures.mjs';
 import {percentText} from './number-rules.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {factionLord} from './talent-core.mjs';
-import {campaignOfficers,officerWorkMarkup,appointmentDuties,appointmentRestriction} from './strategic-roster.mjs';
+import {campaignOfficers,appointmentDuties,appointmentRestriction} from './strategic-roster.mjs';
 import {scoutCandidates,scoutOfficerReason,scoutTargets,scoutSightRange,scoutJourney} from './scouting.mjs';
 import {scoutPreviewRoute} from './scouting-state.mjs';
 import {diplomaticOfficerCandidates,envoyOutlook} from './diplomacy.mjs';
@@ -34,19 +37,30 @@ function unavailableEnvoy(s,r,faction){
 }
 export function assignmentCandidates(s,p){
  const own=playerFaction(s),roster=campaignOfficers(s);
- if(p.kind.endsWith('city'))return s.cities.filter(c=>c.owner===own).map(c=>({id:c.id,name:c.name,people:roster.filter(r=>r.location===c.id).length,idle:cityStaffStatus(s,c).idle.length,reason:''}));
+ const eligible=p.kind.startsWith('diplomacy-')?new Set(diplomaticOfficerCandidates(s,own,p.direction).map(o=>o.unit.id)):null;
+ function reasonFor(r,city){
+  if(!eligible)return scoutOfficerReason(s,city,r.unit.id,own,{reassign:true});
+  if(!eligible.has(r.unit.id))return unavailableEnvoy(s,r,own);
+  const assignment=diplomaticAssignment(s,r.unit.id);
+  return assignment?.projectId?'已有外交项目':assignment?.direction===p.direction?'已在此任职':'';
+ }
+ if(p.kind.endsWith('city'))return s.cities.filter(c=>c.owner===own).map(c=>{
+  const candidates=roster.filter(r=>r.location===c.id&&!reasonFor(r,c.id));
+  const idle=new Set(cityStaffStatus(s,c).idle.map(o=>o.unit.id));
+  return {id:c.id,name:c.name,people:candidates.length,idle:candidates.filter(r=>idle.has(r.unit.id)).length,reason:''};
+ });
  if(p.kind==='scout-target')return scoutCandidates(s,p.city,own,{reassign:true}).some(o=>o.unit.id===p.officer)?scoutTargets(s,p.city).map(n=>{
   const trip=scoutJourney(s,p.city,scoutPreviewRoute(s,p.city,n.id,p.draft));
   return {id:n.id,name:n.name,kind:nodeKindName(n),days:trip?.days??'—',gold:trip?.gold??'—',reason:trip?'':'路线不可达'};
  }):[];
  if(p.kind==='treasure-officer')return roster.map(r=>{
   const preview=treasureBondPreview(s,p.treasureId,r.unit);
-  return {...r,id:r.unit.id,name:r.unit.name,preview,bondChange:preview?.text,
+  const old=treasureInSlot(r.unit,treasureSlot(p.treasureId));
+  return {...r,id:r.unit.id,name:r.unit.name,preview,bondChange:preview?.text,equipment:old?treasureDesign(old,s)?.name:null,
    reason:!treasureRecipient(s,r.unit.id,own)?'随军锁定':grantTreasure(s,p.treasureId,r.unit.id,{checkOnly:true})||''};
  });
- const eligible=p.kind==='diplomacy-officer'?new Set(diplomaticOfficerCandidates(s,own,p.direction).map(o=>o.unit.id)):null;
  return roster.filter(r=>r.location===p.city).map(r=>{
-  const assignment=diplomaticAssignment(s,r.unit.id),reason=p.kind==='scout-officer'?scoutOfficerReason(s,p.city,r.unit.id,own,{reassign:true}):!eligible.has(r.unit.id)?unavailableEnvoy(s,r,own):assignment?.projectId?'已有外交项目':assignment?.direction===p.direction?'已在此任职':'';
+  const reason=reasonFor(r,p.city);
   const range=scoutSightRange(r.unit);
   return {...r,id:r.unit.id,name:r.unit.name,stat:r.unit[p.kind==='scout-officer'?'intellect':DIPLOMACY_DIRECTIONS[p.direction].stat],duration:`${range.min/CAMPAIGN_TIME.daysPerTurn}–${range.max/CAMPAIGN_TIME.daysPerTurn} 回合`,reason};
  });
@@ -95,20 +109,32 @@ export function assignmentPickerMarkup(s,p){
  const all=assignmentCandidates(s,p);
  if(scout||envoy)withPlanningQueries(s,()=>addOutlooks(s,p,all));
  const benchmark=envoy&&all.some(r=>r.reference)&&!all.some(r=>r.other);
- const duties=officer&&!treasure?appointmentDuties(s,all):null;
- const columns=officer?[['name','武将']]:target?[['name','终点'],['kind','类型'],['days','用时（天）'],['gold','费用（金）']]:[['name','城市'],['people','武将'],['idle','空闲']];
+ const duties=officer?appointmentDuties(s,all):null;
+ const columns=officer?[['name','武将']]:target?[['name','终点'],['kind','类型'],['days','用时（天）'],['gold','费用（金）']]:[['name','城市'],['people','可选人数'],['idle','空闲']];
+ if(treasure&&all.some(r=>r.equipment))columns.push(['equipment','同类装备']);
  if(treasure&&all.some(r=>r.preview))columns.push(['bondChange','羁绊变化']);
- if(scout)columns.push(['stat','智力'],['method','侦察方式'],['market','商路'],['survey','图志'],['visits','访贤'],['specialty','特性'],['sites','据点视野（天）'],['roads','道路视野（天）']);
- if(envoy){
-  columns.push(['stat',DIPLOMACY_STAT_NAMES[DIPLOMACY_DIRECTIONS[p.direction].stat]],['method','出使作风']);
+ if(scout)columns.push(['stat','智力'],['method','侦察方式'],['market','商路'],['survey','图志'],['visits','访贤'],...(all.some(r=>r.specialty)?[['specialty','特性']]:[]),['sites','据点视野（天）'],['roads','道路视野（天）']);
+ if(envoy)columns.push(['stat',DIPLOMACY_STAT_NAMES[DIPLOMACY_DIRECTIONS[p.direction].stat]]);
+ if(envoy&&all.some(r=>r.method)){
+  columns.push(['method','出使作风']);
   if(!benchmark)columns.push(['other','拟访'],['terms','预计先谈']);
   if(all.some(r=>r.introduction))columns.push(['introduction','引荐减免']);
   columns.push(['days','洽谈（天）'],['fee','接洽费（金）']);
   if(!benchmark)columns.push(['date','预计核阅']);
-  columns.push(['promise','履约回礼'],['traits','特性']);
+  columns.push(['promise','履约回礼']);
+  if(all.some(r=>diplomaticTraits(r.unit,p.direction).length))columns.push(['traits','特性']);
  }
- if(officer)columns.push(['place','所在'],...(duties?.columns||[['duty','任职'],['work','事务']]));
- const query=p.query?.trim(),sort=p.sort||(officer&&!treasure?'stat':'name'),direction=p.order||'desc';
+ if(treasure)columns.push(['place','所在']);
+ if(duties)columns.push(...duties.columns.filter(([key])=>!treasure||key!=='work'||all.some(r=>duties.cell(r.id,key)!=='—')));
+ const city=s.cities.find(c=>c.id===p.city);
+ const explanations={
+  stat:scout?'智力影响侦察留下的视野时长。实际保留多久还要看侦察方式和地点。':envoy?DIPLOMACY_DIRECTIONS[p.direction].name+'使臣的主属性。比较时还要看洽谈天数、接洽费和出使作风。':undefined,
+  idle:'可选人选中目前没有任职或待办安排的人数。优先从这里派人，可减少原有工作中断。',
+  specialty:'影响侦察视野、带回的机会或访贤人数。点名称可看生效条件。',
+  traits:'与本次出使方向有关的特性。点名称可核对费用、效率或履约收益。',
+  name:!officer&&!target?'派出执行人的城市。人选来自本城，出发地点也会影响行程。':undefined
+ };
+ const query=p.query?.trim(),sort=p.sort||(treasure?null:officer?'stat':'name'),direction=p.order||'desc';
  const rows=sortRows(all.filter(r=>!query||[r.name,r.unit?.courtesy].some(n=>n?.includes(query))),sort,direction,(r,k)=>r[k]).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason));
  if(treasure&&!p.sort){
   const gain=r=>r.preview?r.preview.after-r.preview.before:0;
@@ -116,9 +142,8 @@ export function assignmentPickerMarkup(s,p){
  }
  const selected=all.find(r=>r.id===p.selected&&!r.reason),title=treasure?'选择接收武将':officer?'选择执行人':target?'选择侦察终点':'选择派出城市';
  function cell(r,key){
-  if(key==='name'&&officer)return `<button data-action="campaign-person-detail" data-officer="${esc(r.id)}">${esc(r.name)}</button>${!duties&&r.reason?`<small>${esc(r.reason)}</small>`:''}`;
+  if(key==='name'&&officer)return `<button data-action="campaign-person-detail" data-officer="${esc(r.id)}">${esc(r.name)}</button>`;
   if(duties&&duties.columns.some(([k])=>k===key))return duties.cell(r.id,key);
-  if(key==='work')return officerWorkMarkup(s,r.id);
   if(key==='specialty')return r.specialty?abilityButton('trait',r.specialty.id,r.specialty.name):'—';
   if(key==='traits')return diplomaticTraits(r.unit,p.direction).map(t=>abilityButton('trait',t.id,t.name)).join('')||'—';
   if(envoy&&key==='method')return r.method?envoyDetails(r,p.direction):'—';
@@ -126,15 +151,15 @@ export function assignmentPickerMarkup(s,p){
   if(key==='promise'&&r.returns?.length>1)return listDetail(r.name+'的履约回礼',['回礼','用途'],r.returns.map(kind=>[opportunityName({kind}),opportunityUse({kind})]));
   return esc(r[key]??'—');
  }
- const headers=columns.map(([key,label])=>['name','stat','place','duty','fee','days','kind','gold','people','idle'].includes(key)?sortHeader('assignment',key,label,sort,direction):`<th>${label}</th>`).join('');
+ const headers=columns.map(([key,label])=>['name','stat','place','duty','fee','days','kind','gold','people','idle'].includes(key)?sortHeader('assignment',key,label,sort,direction,explanations[key]):columnHeader(label,explanations[key])).join('');
  const intro=all.find(r=>r.routeIntro)||all.find(r=>r.introduction);
  const note=benchmark?`<span class="appointment-note">${envoyExample[p.direction]}示例</span>`:intro?
   listDetail('引荐来源',['项目','内容'],[
    ['来源',intro.routeIntro?'沿途商路':'商人引荐'],...intro.introduction.people.map(id=>['促成人',OFFICER_BY_ID[id].name]),
    ['共用一次',intro.routeIntro?'本城出使或开市':'本城下一位出发的使臣']
   ],'项',intro.routeIntro?'商税法':'商人引荐'):'';
- const body=rows.map(r=>`<tr class="${r.reason?'unavailable':''} ${p.selected===r.id?'selected':''}"><td><input type="radio" name="assignment-choice" data-assignment-choice="${esc(r.id)}" aria-label="选择${esc(r.name)}" ${p.selected===r.id?'checked':''} ${r.reason?'disabled':''}>${duties?appointmentRestriction(r.reason):''}</td>${columns.map(([key])=>`<td>${cell(r,key)}</td>`).join('')}</tr>`).join('');
- return {title,body:`<section class="task-personnel${duties?' post-candidates':''}"><div class="task-personnel-tools"><label>查找<input type="search" data-assignment-query value="${esc(p.query||'')}" placeholder="${officer?'姓名 / 字':'名称'}"></label>${note}</div><div class="task-candidate-list"><table class="personnel-table"><thead><tr><th>选择</th>${headers}</tr></thead><tbody>${body||`<tr><td colspan="${columns.length+1}">暂无人选或目标</td></tr>`}</tbody></table></div></section>`,footer:`<button class="button secondary" data-action="assignment-picker-cancel">取消</button><button class="button primary" data-action="assignment-picker-confirm" ${selected?'':'disabled'}>确认</button>`};
+ const body=rows.map(r=>`<tr class="${r.reason?'unavailable':''} ${p.selected===r.id?'selected':''}"><td><input type="radio" name="assignment-choice" data-assignment-choice="${esc(r.id)}" aria-label="选择${esc(r.name)}" ${p.selected===r.id?'checked':''} ${r.reason?'disabled':''}>${appointmentRestriction(r.reason)}</td>${columns.map(([key])=>`<td>${cell(r,key)}</td>`).join('')}</tr>`).join('');
+ return {title,body:`<section class="task-personnel${duties?' post-candidates':''}"><div class="task-personnel-tools">${(scout||envoy)&&city?`<span>所在　${esc(city.name)}</span>`:''}<label>查找<input type="search" data-assignment-query value="${esc(p.query||'')}" placeholder="${officer?'姓名 / 字':'名称'}"></label>${note}</div><div class="task-candidate-list"><table class="personnel-table"><thead><tr>${columnHeader('选择')}${headers}</tr></thead><tbody>${body||`<tr><td colspan="${columns.length+1}">暂无人选或目标</td></tr>`}</tbody></table></div></section>`,footer:`<button class="button secondary" data-action="assignment-picker-cancel">取消</button><button class="button primary" data-action="assignment-picker-confirm" ${selected?'':'disabled'}>确认</button>`};
 }
 export function selectScoutField(p,field,id){
  if(p[field]===id)return;

@@ -22,7 +22,7 @@ try{
     await header.click();
     const direction=await header.getAttribute('data-sort-current');
     const values=await page.locator('table.info-directory').evaluate((table,key)=>{
-     const column=[...table.querySelectorAll('thead button')].findIndex(n=>n.dataset.sortKey===key);
+     const column=table.querySelector(`thead [data-sort-key="${key}"]`).closest('th').cellIndex;
      return [...table.querySelectorAll('tbody tr')].map(row=>row.cells[column]?.textContent.trim().replace(/ ↗$/,''));
     },key);
     const compare=(a,b)=>/^[\d,]+$/.test(a)&&/^[\d,]+$/.test(b)?Number(a.replaceAll(',',''))-Number(b.replaceAll(',','')):a.localeCompare(b,'zh-CN',{numeric:true});

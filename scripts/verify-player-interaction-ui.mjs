@@ -1,3 +1,4 @@
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {readMapView} from './map-camera-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
 import assert from 'node:assert/strict';
@@ -46,7 +47,7 @@ try{
  };
 
  await cityCommand('xuchang','military','expedition');
- assert.equal(await page.locator('.expedition-selection').count(),1);assert.match(await page.locator('.expedition-selection thead').first().innerText(),/统／武／智[\s\S]*战法[\s\S]*羁绊/);
+ assert.equal(await page.locator('.expedition-selection').count(),1);assert.match(await page.locator('.expedition-selection thead').first().innerText(),/统率\s*武力\s*智力[\s\S]*战法[\s\S]*羁绊/);
  const unit=page.locator('[data-command-army-unit]:not(:disabled)').first(),unitId=await unit.getAttribute('data-command-army-unit');
  await unit.check();assert.ok(await unit.evaluate(el=>el===document.activeElement),'selecting a unit must retain keyboard focus');
  await page.keyboard.press('Space');assert.equal(await unit.isChecked(),false);await page.keyboard.press('Space');assert.equal(await unit.isChecked(),true);
@@ -78,9 +79,9 @@ try{
  checks.push('keyboard selection, visible focus loop, retained expedition draft and cancellation without game-state writes');
 
  await page.setViewportSize({width:1440,height:900});await cityCommand('luoyang','personnel','transfer');
- const person=page.locator('[data-personnel-choice="person-195"]');await person.check();assert.ok(await person.evaluate(el=>el===document.activeElement));
- const personDetail=page.locator('.modal [data-action="campaign-person-detail"][data-officer="person-195"]');
- await personDetail.click();await action('campaign-person-back').click();assert.ok(await person.isChecked());
+ const person=page.locator('[data-personnel-choice]:enabled').first(),personId=await person.getAttribute('data-personnel-choice');await person.check();assert.ok(await person.evaluate(el=>el===document.activeElement));
+ const personDetail=page.locator(`.modal [data-action="campaign-person-detail"][data-officer="${personId}"]`);
+ await personDetail.click();await page.locator('.modal-header [data-action="close"]:visible').last().click();assert.ok(await person.isChecked());
  assert.ok(await personDetail.evaluate(el=>el===document.activeElement),'returning from details restores the source control');
  await action('campaign-command-next').click();await chooseCommandTarget(page,'chenliu');
  const grain=page.locator('[data-transfer-cargo="grain"]');await grain.fill('47');await grain.press('Tab');

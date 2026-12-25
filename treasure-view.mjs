@@ -1,3 +1,4 @@
+import {columnHeaders} from './column-help.mjs';
 import {TREASURE_SLOTS,equippedTreasureIds,treasureSlot,treasureInSlot} from './treasure-equipment.mjs';
 import {assignmentField} from './assignment-picker.mjs';
 import {treatiseNote,TREASURE_DESIGNS,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
@@ -54,7 +55,13 @@ export function treasuresMarkup(s,p={}){
  const items=owned.filter(t=>(!p.category||p.category==='all'||treasureSlot(t.id)===p.category)&&(!p.officerId||t.holderId===p.officerId||t.state==='treasury')&&(!p.filter||p.filter==='all'||p.filter==='available'&&!treasureDistributionError(s,t.id)||p.filter==='locked'&&t.state==='person'&&!!treasureDistributionError(s,t.id)||p.filter===t.state));
  const selected=owned.find(t=>t.id===p.id),at=selected&&treasureLocation(s,selected),recipients=treasureOfficerRows(s).filter(o=>treasureRecipient(s,o.unit.id,faction));
  const to=recipients.find(o=>o.unit.id===p.recipientId),previousId=to&&selected&&treasureInSlot(to.unit,treasureSlot(selected.id)),previous=previousId!==selected?.id&&treasureDesign(previousId,s),error=selected&&to?grantTreasure(s,selected.id,to.unit.id,{replace:true,checkOnly:true}):null;
- const table='<div class="treasure-table-scroll"><table class="treasure-table"><thead><tr><th>宝物</th><th>类别</th><th>保管</th><th>状态</th><th>操作</th></tr></thead><tbody>'+items.map(t=>{const a=treasureLocation(s,t),locked=treasureDistributionError(s,t.id);return '<tr><td>'+treasureButton(t.id,s)+'</td><td>'+TREASURE_SLOTS[treasureSlot(t.id)]+'</td><td>'+esc(t.state==='treasury'?'势力国库':a.officer?.unit.name||'封存')+(t.state!=='treasury'?'<small>'+esc(mapNode(s,a.cityId)?.name||'沿路移动')+'</small>':'')+'</td><td>'+esc(locked&&t.state==='person'?'随军锁定':states[t.state])+'</td><td><div class="treasure-actions"><button data-action="treasure-select" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>授予</button>'+(t.state==='person'?'<button data-action="treasure-store" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>收回国库</button>':'')+'</div></td></tr>';}).join('')+'</tbody></table></div>';
+ const table='<div class="treasure-table-scroll"><table class="treasure-table"><thead><tr>'+columnHeaders([
+  ['宝物','点宝物名称可查看装备效果和触发条件，再决定授予哪位武将。'],
+  ['类别','武器、坐骑和其他宝物各可佩戴一件。同类换装后，原物归还势力国库。'],
+  ['保管','查看当前持有人和位置。国库中的宝物由势力统一保管，可跨城授予。'],
+  ['状态','区分国库保管、已授予和随俘封存。随军锁定期间不能转授或收回。'],
+  ['操作','授予时先选择接收人并核对替换结果。收回国库会解除当前装备。']
+ ])+'</tr></thead><tbody>'+items.map(t=>{const a=treasureLocation(s,t),locked=treasureDistributionError(s,t.id);return '<tr><td>'+treasureButton(t.id,s)+'</td><td>'+TREASURE_SLOTS[treasureSlot(t.id)]+'</td><td>'+esc(t.state==='treasury'?'势力国库':a.officer?.unit.name||'封存')+(t.state!=='treasury'?'<small>'+esc(mapNode(s,a.cityId)?.name||'沿路移动')+'</small>':'')+'</td><td>'+esc(locked&&t.state==='person'?'随军锁定':states[t.state])+'</td><td><div class="treasure-actions"><button data-action="treasure-select" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>授予</button>'+(t.state==='person'?'<button data-action="treasure-store" data-id="'+t.id+'" '+(!planning||locked?'disabled':'')+'>收回国库</button>':'')+'</div></td></tr>';}).join('')+'</tbody></table></div>';
  let form='';if(selected){
   form='<section class="treasure-grant"><h3>授予 '+esc(treasureDesign(selected.id,s).name)+'</h3><p>来源：'+esc(selected.state==='treasury'?'势力国库':at.officer?.unit.name)+'</p>'+assignmentField('treasure-recipient','接收武将',to?.unit.name,{kind:'treasure-officer',selection:to?.unit.id,disabled:!planning});
   const preview=to&&treasureBondPreview(s,selected.id,to.unit);

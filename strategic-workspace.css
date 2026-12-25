@@ -31,10 +31,15 @@ body:has(.strategy-map-first){overflow:hidden}
 .contact-estimate>span{white-space:nowrap}
 #overlay-root .modal .post-candidates .personnel-table :is(th,td){padding:var(--ui-space-1) var(--ui-space-2);vertical-align:middle}
 .post-candidates .task-candidate-list th{min-width:0}
+.task-candidate-list .personnel-table thead th{position:sticky;top:0;z-index:2}
+.task-candidate-list .personnel-table :is(th,td):nth-child(2){position:sticky;left:0;z-index:1;scroll-margin-inline-start:0}
+.task-candidate-list .personnel-table thead th:nth-child(2){z-index:3}
+.task-candidate-list .personnel-table :is(th,td):nth-child(n+3) button{scroll-margin-inline-start:8em}
 .post-candidates .task-candidate-list th:nth-child(2){width:5em;min-width:5em}
 .post-candidates .task-candidate-list td{white-space:nowrap}
 .post-candidates .appointment-limit{margin-inline-start:var(--ui-space-1)}
-.post-candidates .task-personnel-heading{justify-content:flex-end}
+.post-candidates .task-personnel-heading{justify-content:flex-end;flex-wrap:wrap}
+.task-personnel-tools>span,.task-personnel-heading>span:not(.appointment-note){white-space:nowrap}
 @media(min-width:980px) and (min-height:601px){
  .post-candidates:has(.task-personnel-heading){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ui-space-2)}
  .post-candidates .task-personnel-heading{grid-column:2;grid-row:1}
@@ -630,9 +635,9 @@ body:has(.strategy-map-first){overflow:hidden}
 .expedition-selection .personal-bonds h4{display:none}.expedition-selection .personal-bonds{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;border:0;background:none}.expedition-selection .personal-bonds button{font-size:12px}
 .command-flow .expedition-selection .personnel-table .ability-link{display:inline-flex;align-items:center;font-size:13px;line-height:1.4;margin:2px;padding:4px 7px;border:1px solid #a38c6055;white-space:nowrap}
 .expedition-selection .bond-panel:has(.bond-list>.muted:only-child){display:none}
-.expedition-selection .personnel-table{min-width:1040px}.expedition-selection .personnel-table td:nth-child(7){min-width:240px}.expedition-selection .personnel-table td:nth-child(8){min-width:250px}
-.expedition-selection .personnel-table :is(th,td):first-child{position:sticky;left:0;z-index:1;width:44px;min-width:44px;box-sizing:border-box;background:#303329}
-.expedition-selection .personnel-table :is(th,td):nth-child(2){position:sticky;left:44px;z-index:1;min-width:115px;background:#303329}
+.expedition-selection .personnel-table{min-width:1040px}.expedition-selection .personnel-table td:nth-last-child(3){min-width:240px}.expedition-selection .personnel-table td:nth-last-child(2){min-width:250px}
+.expedition-selection .personnel-table :is(th,td):first-child{position:sticky;left:0;z-index:1;width:80px;min-width:80px;box-sizing:border-box;background:#303329}
+.expedition-selection .personnel-table :is(th,td):nth-child(2){position:sticky;left:80px;z-index:1;min-width:115px;background:#303329}
 .expedition-selection .personnel-table thead :is(th:first-child,th:nth-child(2)){z-index:2;background:#e8ddc3}
 .expedition-selection .personnel-table tr.selected td:nth-child(-n+2){background:#494535}
 .expedition-selection .personnel-table td{padding-top:6px;padding-bottom:6px;vertical-align:middle}.expedition-selection .personnel-table td:nth-child(2)>button{display:block;line-height:1.4;text-align:left}.expedition-selection .personnel-table td:nth-child(2)>button small{margin-top:4px;white-space:nowrap}

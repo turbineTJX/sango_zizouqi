@@ -26,12 +26,17 @@ test('civil appointments show only their relevant attribute and transfers show t
   const columns=heads(campaignRosterMarkup(s,{personnel:{}},{task:'domestic',city:'xuchang',direction,selected:[]}));
   assert.ok(columns.includes(labels[key]));
   for(const [other,label]of OFFICER_STATS)if(other!==key)assert.ok(!columns.includes(label));
-  for(const label of ['所在','任职','事务'])assert.ok(columns.includes(label));
+  for(const label of ['任职','事务'])assert.ok(columns.includes(label));
+  assert.ok(columns.includes('所在'),'multiple locations must remain comparable');
  }
  const governor=heads(campaignRosterMarkup(s,{personnel:{}},{task:'governor',city:'xuchang',selected:[]}));
  assert.ok(governor.includes('政治'));assert.ok(!governor.includes('武力'));
  const transfer=heads(campaignRosterMarkup(s,{personnel:{}},{task:'transfer',city:'xuchang',selected:[]}));
- for(const label of [...OFFICER_STATS.map(([,name])=>name),'所在','任职','事务','特性'])assert.ok(transfer.includes(label));
+ for(const label of [...OFFICER_STATS.map(([,name])=>name),'所在','任职','事务','现役'])assert.ok(transfer.includes(label));
+ const local=campaignRosterMarkup(s,{personnel:{city:'luoyang'}},{task:'transfer',city:'luoyang',selected:[]});
+ assert.ok(local.includes('所在　洛阳'));
+ assert.ok(!heads(local).includes('所在'));
+ assert.equal(heads(local).includes('特性'),local.includes('class="picker-relevant-traits"'));
  assert.equal(JSON.stringify(s),before);
 });
 
@@ -45,14 +50,14 @@ test('appointment, transfer and expedition choices retain paused work and queued
   const html=campaignRosterMarkup(s,{personnel:{}},{task,city:c.id,direction:'technology',selected:[]});
   assert.match(html,/商业负责人/);
   if(task==='domestic'){
-   assert.match(html,/<th>剩余<\/th><th>状态<\/th><th>待执行<\/th>/);
+   assert.match(heads(html).join('|'),/剩余\|状态\|待执行/);
    assert.match(html,/<td>\d+天<\/td><td>暂停<\/td><td>改任农业<\/td>/);
   }else{
    assert.match(html,/还需 [\d.]+ 天 · 暂停/);assert.match(html,/待执行：改任农业/);
   }
  }
  const html=expeditionSelectionMarkup(s,[],c.units);
- assert.deepEqual(heads(html),['选择','部队','兵力','统／武／智','任职','事务','战法','羁绊','友好度']);
+ assert.deepEqual(heads(html),['选择','部队','兵力','统率','武力','智力','任职','事务','战法','羁绊','友好度']);
  assert.match(html,/太守 · 商业负责人/);assert.match(html,/待执行：改任农业/);assert.doesNotMatch(html,/ · 待命/);
  assert.equal(JSON.stringify(s),before);
 });
@@ -79,7 +84,7 @@ test('command appointments prioritize the role attribute and retain both stratag
 test('splitting compares fighting composition while replenishment compares real troop shortages',()=>{
  const s=scene(),army=fieldFromCity(s,'xuchang'),before=JSON.stringify(s);
  const split=heads(militaryFlowMarkup(s,newMilitaryFlow(s,army.id,'split')).body),recruit=heads(militaryFlowMarkup(s,newMilitaryFlow(s,army.id,'recruit')).body);
- assert.ok(split.includes('统／武／智'));assert.ok(split.includes('羁绊'));assert.ok(!split.includes('本次补入'));
+ assert.deepEqual(split.slice(5,9),['适性','统率','武力','智力']);assert.ok(split.includes('羁绊'));assert.ok(!split.includes('本次补入'));
  assert.ok(recruit.includes('现役'));assert.ok(recruit.includes('伤兵'));assert.ok(recruit.includes('编制缺额')&&recruit.includes('本次补入'));assert.ok(!recruit.includes('羁绊'));
  assert.equal(JSON.stringify(s),before);
 });

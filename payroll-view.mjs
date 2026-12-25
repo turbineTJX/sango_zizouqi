@@ -1,3 +1,4 @@
+import {columnHeader} from './column-help.mjs';
 import {cityPayroll,gradeSalary,gradeChangeError,gradeChangePenalty} from './officer-salaries.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
 import {withServingPeopleQueries} from './serving-people.mjs';
@@ -22,13 +23,13 @@ function ledger(s,rows,filter){
  const columns=[['name','姓名'],...(full?[['city','发薪城']]:[]),['grade','官阶'],['gold','月俸（金）'],['arrears','欠薪（金）'],['loyalty','忠诚']];
  const sort=columns.some(([k])=>k===filter?.sort)?filter.sort:'arrears',direction=sort===filter?.sort?filter.direction||'desc':'desc';
  const value=(r,k)=>k==='city'?r.city.name:r[k];
- const head=columns.map(([k,label])=>full?sortHeader('faction-directory',k,label,sort,direction):`<th scope="col">${label}</th>`).join('');
+ const head=columns.map(([k,label])=>full?sortHeader('faction-directory',k,label,sort,direction):columnHeader(label)).join('');
  const body=withServingPeopleQueries(()=>sortRows(rows,sort,direction,value).map(o=>`<tr data-payroll-officer="${esc(o.id)}">
  <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button></td>
  ${full?`<td data-field="city">${cityLink(o.city)}</td>`:''}<td data-field="grade" data-short="官阶">${gradeLabel(o.grade)}</td><td data-field="pay" data-short="月俸" class="numeric">${fmt(o.gold)}</td>
  <td data-field="debt" data-short="欠薪" class="numeric">${o.arrears?`<strong class="payroll-warning">${fmt(o.arrears)}</strong>`:'—'}</td>
  <td data-field="loyalty" data-short="忠诚" class="numeric">${fmt(o.loyalty)}</td>${canChange?`<td data-field="order">${gradePicker(s,o)}</td>`:''}</tr>`).join(''));
- return `<div class="personnel-table-wrap payroll-table"><table class="personnel-table" data-officer-page="payroll"><thead><tr>${head}${canChange?'<th scope="col">升降</th>':''}</tr></thead>
+ return `<div class="personnel-table-wrap payroll-table"><table class="personnel-table" data-officer-page="payroll"><thead><tr>${head}${canChange?columnHeader('升降'):''}</tr></thead>
  <tbody>${body||`<tr><td colspan="${columns.length+Number(canChange)}">暂无符合条件的在仕武将。</td></tr>`}</tbody></table></div>`;
 }
 const payRules=()=>`<details class="payroll-rules"><summary>发薪与忠诚</summary>

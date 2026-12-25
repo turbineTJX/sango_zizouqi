@@ -91,7 +91,7 @@ if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','ba
 if(group==='battle-archives')files.push('save-archives.mjs','scenario-catalog.mjs','campaign-lobby.mjs','campaign-lobby.css','classical.css','custom-battle.mjs','historical-battle-library.mjs');
 if(['battleHelp','officerInspection'].includes(group))files.push('battle-help.mjs','status-inspection.mjs','data/design/tactics.mjs');
 if(['tacticPowers','areaOrders','reserveOrder','abilityOverview'].includes(group))files.push('ability-reference.mjs','bond-reference.mjs','ui-detail-table.mjs','data/design/bond-assignments.mjs','data/design/stratagems.mjs','strategic.css','data/design/tactics.mjs','data/design/assignments.mjs','data/design/tactic-selection.mjs','tactics.mjs','tactic-learning.mjs','tactic-power.mjs','tactic-tempo.mjs','engine.mjs');
-const hash=createHash('sha256');for(const f of [...files,'personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
+const hash=createHash('sha256');for(const f of [...files,'column-help.mjs','list-sort.mjs','personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'on'},windowsHide:true,stdio:'pipe'});
 let browser,page,context,sample='',errors=[];
 const a=id=>page.locator(`[data-action="${id}"]`);
@@ -870,6 +870,11 @@ const groups={
   await chosen.check();
   assert.match(await page.locator('.task-personnel').innerText(),/协作/);
   await shot('appointment-selected','比较同岗协作机会并确认任命');
+  await page.locator('.task-personnel [data-column-title="太守加成"]').click();
+  assert.match(await page.locator('dialog.column-explanation').innerText(),/百分点/);
+  await shot('appointment-column','点表头问号查看太守加成的含义');
+  await page.locator('dialog.column-explanation').getByRole('button',{name:'返回'}).click();
+  assert.ok(await chosen.isChecked());
   const before=await save();
   const chance=page.locator('.task-personnel tbody tr').filter({has:page.locator('[data-personnel-choice="jia"]')}).locator('[data-outlook="cooperation"] button');
   assert.equal(await chance.innerText(),'90%');

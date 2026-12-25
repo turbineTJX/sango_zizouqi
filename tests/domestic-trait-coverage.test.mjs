@@ -39,7 +39,7 @@ test('appointments display every direction trait across cities and searches, wit
   const row=campaignOfficers(s).find(r=>r.unit.id===id);assert.ok(row);
   const pick={task:'domestic',city:row.location,direction,selected:[]};
   const html=campaignRosterMarkup(s,{personnel:{city:row.location,query:row.unit.name}},pick);
-  assert.match(html,new RegExp('<th>.*?data-id="'+trait+'"'));
+  assert.match(html,new RegExp('<th scope="col"><button [^>]*data-id="'+trait+'"'));
   assert.ok(html.includes('aria-label="'+row.unit.name+'：'+TRAIT_DESIGNS[trait].name+'，查看效果"'));
   const searched=campaignRosterMarkup(s,{personnel:{city:row.location,query:'不存在的武将'}},pick);
   assert.ok(searched.includes('data-id="'+trait+'"'));assert.match(searched,/没有符合条件的武将/);

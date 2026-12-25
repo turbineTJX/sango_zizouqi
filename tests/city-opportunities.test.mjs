@@ -237,7 +237,7 @@ test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名�
  assert.match(domesticDirectionMarkup(s,c.id,'talent'),current);
  const roster=campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,direction:'talent',task:'domestic',selected:[]});
  assert.match(roster,/现任 <b>张绣/);assert.match(roster,current);
- assert.match(roster,/<th>预计先办<\/th><th>推进<\/th><th>把握<\/th>/);
+ assert.match(roster.match(/<thead>.*?<\/thead>/s)[0].replace(/<[^>]*>/g,''),/预计先办推进把握/);
  const alternative=roster.split('<tr ').find(r=>r.includes('>满宠</button>'));
  assert.deepEqual([...alternative.matchAll(/<td class="appointment-outlook" data-outlook="\w+">(.*?)<\/td>/g)].slice(0,3).map(m=>m[1].replace(/<[^>]*>/g,'')),['登用胡车儿','+21','较高']);
  assert.equal(serializeCampaign(s),before);

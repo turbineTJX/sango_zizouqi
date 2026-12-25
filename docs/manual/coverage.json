@@ -2,7 +2,7 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 293,
+  "screenshots": 294,
   "referenceHash": "4f88791dd99a7e38c9017e009675ee9ac11f2e879857b9d890c56602339905b0",
   "items": [
     {
@@ -205,6 +205,7 @@
         "direction",
         "appointment",
         "appointment-selected",
+        "appointment-column",
         "appointment-cooperation",
         "appointment-landscape",
         "opportunity-fair",

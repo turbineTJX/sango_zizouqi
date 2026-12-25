@@ -1,3 +1,4 @@
+import {columnHeaders} from './column-help.mjs';
 import {opportunityPanel} from './city-opportunities-view.mjs';
 import {availableOpportunity,opportunityBenefit,opportunitySource,opportunityReceipt} from './city-opportunities.mjs';
 import {remainingDaysText} from './number-rules.mjs';
@@ -30,7 +31,10 @@ export function domesticGovernanceMarkup(s,{cityId=null}={}){
  };
  const filter=!cityId&&cities.length>5?'<input type="search" data-focus-filter aria-label="查找城市" placeholder="查找城市">':'';
  const header=cityId?'<h3>城市审批</h3>':`<header class="focus-heading"><h3>城市重心与审批</h3>${filter}</header>`;
- return `<section class="domestic-governance">${opportunityPanel(s,{cityId})}${header}<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>城市</th>${cityId?'':'<th>内政重心</th><th>手动 / 自动</th>'}<th>太守</th><th>审批委托</th><th>收支</th></tr></thead><tbody>${cities.map(c=>`<tr data-focus-city-name="${esc(c.name)}"><td>${esc(c.name)}</td>${cityId?'':focusCell(c)}<td>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</td><td>${governorApprovalControl(s,c)}</td><td>${cityLink(c)}</td></tr>`).join('')}</tbody></table></div><p data-focus-empty hidden>没有符合条件的城市</p></section>`;
+ return `<section class="domestic-governance">${opportunityPanel(s,{cityId})}${header}<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>${columnHeaders(['城市',...(cityId?[]:[
+  ['内政重心','为本城优先补充所选方向的人手。军事同时照顾军务和武备，手动指定的负责人优先保留。'],
+  ['手动 / 自动','左边是手动委任的负责人数量，右边是自动分配的数量。只统计当前内政岗位。']
+ ]),'太守',['审批委托','委托后由太守处理本城内政提案。收回后由你裁决，太守的增收和督办仍然有效。'],['收支','打开该城预算，核对未来一旬的支出、预留和结余，再决定内政重心。']])}</tr></thead><tbody>${cities.map(c=>`<tr data-focus-city-name="${esc(c.name)}"><td>${esc(c.name)}</td>${cityId?'':focusCell(c)}<td>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</td><td>${governorApprovalControl(s,c)}</td><td>${cityLink(c)}</td></tr>`).join('')}</tbody></table></div><p data-focus-empty hidden>没有符合条件的城市</p></section>`;
 }
 export function domesticWorkLink(s,c,a,label){
  const x=a.action,p=a.proposal,pick=x||p?.pick;
@@ -76,5 +80,5 @@ export function domesticWorkMarkup(s,{cityId=null}={}){
   return `<tr data-domestic-work="${esc(a.officerId)}"><td>${esc(c.name)}</td><td><button class="personnel-name" data-action="campaign-person-detail" data-officer="${esc(a.officerId)}">${esc(OFFICER_BY_ID[a.officerId]?.name)}</button></td><td>${esc(DIRECTIONS[a.direction])}${a.automatic?' · 自动':''}</td><td>${domesticWorkLink(s,c,a)}</td><td>${esc(status)}</td><td>${esc(costs)}</td><td>${esc(days)}</td></tr>`;
  }));
  if(!cities.length)return '';
- return `<section class="domestic-work-overview"><h3>人员事务</h3><div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>城市</th><th>姓名</th><th>任职</th><th>事务</th><th>状态</th><th>费用</th><th>剩余／耗时</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="7">暂无已委任的内政负责人</td></tr>'}</tbody></table></div></section>`;
+ return `<section class="domestic-work-overview"><h3>人员事务</h3><div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>${columnHeaders(['城市','姓名','任职','事务','状态',['费用','已付是开办时已经支出的金，拟付是提案获批后才需支付的金。'],['剩余／耗时','在办事务显示剩余工作天数，待裁提案显示预计总工期。']])}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="7">暂无已委任的内政负责人</td></tr>'}</tbody></table></div></section>`;
 }

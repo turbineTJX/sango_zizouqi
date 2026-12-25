@@ -114,6 +114,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :is(#app,#overlay-root) input::placeholder,#overlay-root .management-window input::placeholder {color:var(--ui-muted)}
 :is(#app,#overlay-root) input[type=range] {accent-color:var(--ui-accent)}
 :is(#app,#overlay-root) :is(select,textarea,input):not(:disabled):not([aria-invalid=true]):hover{border-color:var(--ui-bronze)}
+/* Column explanations share the native list dialog. Keep sorting a separate target. */
+:is(#app,#overlay-root) .task-personnel-tools .field-sort.active {color:var(--ui-accent)}
+:is(#app,#overlay-root) .sort-with-help {display:inline-flex;align-items:center}
+:is(#app,#overlay-root) button.column-help {
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--ui-space-1);
+  padding:0;min-height:28px;min-width:28px;vertical-align:middle;white-space:nowrap;
+  font:inherit;letter-spacing:normal;color:inherit;cursor:help;background:none;border:0;box-shadow:none
+}
+:is(#app,#overlay-root) .column-help::after {
+  content:"?";display:inline-grid;place-items:center;box-sizing:border-box;
+  width:1.15em;height:1.15em;border:1px solid currentColor;border-radius:50%;
+  font:var(--ui-weight-strong) var(--ui-text-xs)/1 var(--ui-font-body);color:var(--ui-accent)
+}
+:is(#app,#overlay-root) button.column-help:is(:hover,:focus-visible) {color:var(--ui-accent);background:var(--ui-row-hover)}
+:is(#app,#overlay-root) button.column-help:focus-visible {outline:2px solid var(--ui-accent);outline-offset:1px}
+:is(#app,#overlay-root) th:has(.column-help) {white-space:nowrap}
+:is(#app,#overlay-root) th:has(.column-help) .field-sort {vertical-align:middle;padding-inline:0}
+#overlay-root dialog.list-detail.column-explanation {width:min(440px,92vw);background-color:var(--ui-panel);animation:none}
+#overlay-root .column-explanation .modal-body p {margin:var(--ui-space-3);font-size:var(--ui-text-base);line-height:1.8}
+@media (pointer:coarse) {
+  :is(#app,#overlay-root) button.column-help {min-height:36px;min-width:36px}
+}
 /* Use the same tab strip in rosters, comparison sheets and battle briefs. */
 #overlay-root :is(.modal,.detail-source-panel) :is(.directory-tabs,.info-tabs,.intelligence-tabs,.combat-pages),
 #app :is(.ui-tabs,.combat-pages){

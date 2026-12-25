@@ -289,7 +289,7 @@ function guardMapPlayback(event){
 }
 for(const type of ['click','dblclick','keydown'])document.addEventListener(type,guardMapPlayback,true);
 document.addEventListener('click',event=>{
- const trigger=event.target.closest?.('[data-list-detail]');
+ const trigger=event.target.closest?.('[data-list-detail],[data-column-help]');
  if(!trigger)return;
  event.preventDefault();
  event.stopImmediatePropagation();

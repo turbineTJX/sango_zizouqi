@@ -1,3 +1,4 @@
+import {columnHeader} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {campaignDate} from './national-scenarios.mjs';
 import {talentPanel} from './talent-view.mjs';
@@ -45,7 +46,7 @@ function officerDirectoryMarkup(s,filter){
  return `<section class="faction-directory officer-directory" data-directory-kind="officer">
  ${tabs}
  <div class="directory-toolbar"><label class="strategy-field">查找人才<input id="faction-directory-query" type="search" value="${esc(filter.query||'')}" placeholder="姓名 / 字 / 所在 / 任职"></label><p class="personnel-count" aria-live="polite">${query?`显示 ${rows.length} / ${all.length} 人`:`共 ${all.length} 人`}</p></div>
- <div class="personnel-table-wrap"><table class="personnel-table" data-officer-page="${tab}"><thead><tr>${columns.map(([k,label])=>['work','traits','bonds','tactics','stratagems'].includes(k)?`<th>${label}</th>`:sortHeader('faction-directory',k,label,sort,direction)).join('')}</tr></thead><tbody>${sortRows(rows,sort,direction,value).map(r=>`<tr>${columns.map(([k])=>`<td${typeof value(r,k)==='number'?' class="numeric"':''}>${cell(r,k)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">没有符合条件的人才。</td></tr>`}</tbody></table></div>
+ <div class="personnel-table-wrap"><table class="personnel-table" data-officer-page="${tab}"><thead><tr>${columns.map(([k,label])=>['work','traits','bonds','tactics','stratagems'].includes(k)?columnHeader(label):sortHeader('faction-directory',k,label,sort,direction,tab==='aptitudes'&&k!=='name'?label+'适性从高到低为 S、A、B、C。按计划使用的兵种比较人选。':undefined)).join('')}</tr></thead><tbody>${sortRows(rows,sort,direction,value).map(r=>`<tr>${columns.map(([k])=>`<td${typeof value(r,k)==='number'?' class="numeric"':''}>${cell(r,k)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">没有符合条件的人才。</td></tr>`}</tbody></table></div>
  ${tab==='status'?talentPanel(s):''}</section>`;
 }
 const cityWorkClass=r=>r.idle>0?'city-needs-work':'city-fully-assigned';
@@ -67,10 +68,15 @@ export function factionDirectoryRows(s,kind){
 const COLUMNS={city:[['name','据点'],['place','地域'],['count','武将'],['governor','太守'],['staff','内政分工'],['idle','空闲武将'],['grain','粮草'],['manpower','预备兵']],army:[['name','军团'],['place','所在'],['status','状态'],['count','部队'],['troops','兵力'],['supply','携粮']],officer:[['name','武将'],['place','所在'],['duty','任职'],...OFFICER_STATS],unit:[['name','部队'],['type','兵种'],['aptitude','适性'],['place','所在'],['army','军团'],['troops','兵力'],['wounded','伤兵']],battle:[['name','战场'],['place','地点'],['status','状态'],['day','开战']]};
 export function factionDirectoryMarkup(s,kind,filter={}){
  if(kind==='officer')return officerDirectoryMarkup(s,filter);
+ const help={
+  city:{count:'当前位于本城的武将数，包括已有职务的武将。能立即补缺的人数请看空闲武将。'},
+  army:{name:'本方军团的名称。结合所在和携粮选择要调度的军团。',count:'这支军团拥有的部队数，可用来衡量分兵或合并的余地。',status:'当前的行军、交战或驻守情况，影响能否整军或改派。'},
+  battle:{status:'区分等待部署、亲自指挥和委托作战。需要布阵的战场应优先处理。'}
+ }[kind];
  const columns=COLUMNS[kind]||COLUMNS.city,all=factionDirectoryRows(s,kind),query=(filter.query||'').trim(),sort=columns.some(([k])=>k===filter.sort)?filter.sort:'name',direction=filter.direction||'asc';
  const rows=sortRows(all.filter(r=>[r.name,r.type,r.place,r.status,r.duty,r.army].some(v=>String(v||'').includes(query))),sort,direction,(r,k)=>r[k]);
  const button=(r)=>'<button class="personnel-name" data-action="faction-object" data-kind="'+kind+'" data-id="'+esc(r.id)+'">'+esc(r.name)+'</button>';
- return '<section class="faction-directory" data-directory-kind="'+kind+'"><div class="directory-toolbar"><label class="strategy-field">查找<input id="faction-directory-query" type="search" value="'+esc(filter.query||'')+'" placeholder="名称 / 所在 / 状态"></label><p class="personnel-count">'+rows.length+' / '+all.length+' 项</p></div>'+'<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>'+columns.map(([k,n])=>sortHeader('faction-directory',k,n,sort,direction)).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr '+(kind==='city'?'class="'+cityWorkClass(r)+'" data-idle-count="'+r.idle+'"':'')+'>'+columns.map(([k])=>'<td'+(typeof r[k]==='number'&&k!=='day'?' class="numeric"':'')+'>'+(k==='name'?button(r):esc(k==='day'?campaignDate(s,{day:r[k]}):k==='aptitude'?aptitudeGrade(r[k]):r[k]))+'</td>').join('')+'</tr>').join('')+(rows.length?'':'<tr><td colspan="'+columns.length+'">暂无'+FACTION_DIRECTORIES[kind]+'。</td></tr>')+'</tbody></table></div></section>';
+ return '<section class="faction-directory" data-directory-kind="'+kind+'"><div class="directory-toolbar"><label class="strategy-field">查找<input id="faction-directory-query" type="search" value="'+esc(filter.query||'')+'" placeholder="名称 / 所在 / 状态"></label><p class="personnel-count">'+rows.length+' / '+all.length+' 项</p></div>'+'<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>'+columns.map(([k,n])=>sortHeader('faction-directory',k,n,sort,direction,help?.[k])).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr '+(kind==='city'?'class="'+cityWorkClass(r)+'" data-idle-count="'+r.idle+'"':'')+'>'+columns.map(([k])=>'<td'+(typeof r[k]==='number'&&k!=='day'?' class="numeric"':'')+'>'+(k==='name'?button(r):esc(k==='day'?campaignDate(s,{day:r[k]}):k==='aptitude'?aptitudeGrade(r[k]):r[k]))+'</td>').join('')+'</tr>').join('')+(rows.length?'':'<tr><td colspan="'+columns.length+'">暂无'+FACTION_DIRECTORIES[kind]+'。</td></tr>')+'</tbody></table></div></section>';
 }
 
 const idleOfficers=count=>`空闲 ${count} 人`;

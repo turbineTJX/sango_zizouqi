@@ -56,8 +56,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:13:07.659Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-25T08:33:00.539Z",
+    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
   },
   "appointment-selected": {
     "title": "比较同岗协作机会并确认任命",
@@ -68,8 +68,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T03:26:29.341Z",
-    "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
+    "capturedAt": "2026-12-25T08:33:01.046Z",
+    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
   },
   "governor": {
     "title": "比较施政倾向、最高加成和每旬常规增收",
@@ -644,8 +644,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:07:27.881Z",
-    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
+    "capturedAt": "2026-12-25T08:35:15.289Z",
+    "sourceHash": "e9a4494080be68245fd21f4e05aa552353dd96d0ebc60fba103f8525af25df9e"
   },
   "treasure-grant": {
     "title": "授予后立即装备，同类宝物归还国库",
@@ -656,8 +656,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:07:30.119Z",
-    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
+    "capturedAt": "2026-12-25T08:35:17.736Z",
+    "sourceHash": "e9a4494080be68245fd21f4e05aa552353dd96d0ebc60fba103f8525af25df9e"
   },
   "treasure-equipped": {
     "title": "装备与收回势力国库入口",
@@ -668,8 +668,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:07:30.496Z",
-    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
+    "capturedAt": "2026-12-25T08:35:18.124Z",
+    "sourceHash": "e9a4494080be68245fd21f4e05aa552353dd96d0ebc60fba103f8525af25df9e"
   },
   "encounter": {
     "title": "遭遇敌情与真实日期",
@@ -1976,8 +1976,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:07:29.714Z",
-    "sourceHash": "66cb7bedf92c4686719a16da3297f21017506bc170afe2866ccf39eb6752f07e"
+    "capturedAt": "2026-12-25T08:35:17.290Z",
+    "sourceHash": "e9a4494080be68245fd21f4e05aa552353dd96d0ebc60fba103f8525af25df9e"
   },
   "node-panel": {
     "title": "地点归属、驻军与建筑入口",
@@ -3272,8 +3272,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T03:26:31.732Z",
-    "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
+    "capturedAt": "2026-12-25T08:33:04.184Z",
+    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
   },
   "appointment-results": {
     "title": "本旬任职成效与办理结果",
@@ -3692,8 +3692,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T03:26:30.552Z",
-    "sourceHash": "6269a89d7b1940a118a1ef5257eba4a041a98510f95b248cbc35c4125feec993"
+    "capturedAt": "2026-12-25T08:33:03.001Z",
+    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
   },
   "siege-deployment": {
     "title": "散阵的前锋接敌，荀攸在中军持投石车攻门",
@@ -3802,5 +3802,17 @@
     },
     "capturedAt": "2026-12-20T15:57:59.597Z",
     "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+  },
+  "appointment-column": {
+    "title": "点表头问号查看太守加成的含义",
+    "file": "images/player-actions/appointment-column.webp",
+    "group": "appointments",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T08:33:01.552Z",
+    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
   }
 }

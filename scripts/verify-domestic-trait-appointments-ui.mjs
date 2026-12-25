@@ -51,6 +51,17 @@ try{
    assert.ok(label.length>0);
    const list=page.locator('.task-candidate-list');
    const position=()=>list.evaluate(el=>[el.scrollLeft,el.scrollTop]);
+   const bonusHelp=page.locator('.task-personnel [data-column-title="太守加成"]');
+   await bonusHelp.scrollIntoViewIfNeeded();
+   const beforeHelp=await position();
+   await bonusHelp.click();
+   const explanation=page.locator('dialog.column-explanation');
+   assert.match(await explanation.innerText(),/百分点/);
+   await page.screenshot({path:`${out}/column-${width}.png`,animations:'disabled'});
+   await explanation.getByRole('button',{name:'关闭'}).click();
+   assert.deepEqual(await position(),beforeHelp);
+   assert.ok(await cell.isChecked());
+   await work.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
    const start=await position();
    assert.ok(await work.evaluate(el=>{
     const range=document.createRange();range.selectNodeContents(el);

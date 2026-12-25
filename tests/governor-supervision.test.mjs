@@ -177,7 +177,7 @@ test('六方向督办同一主属性，人才把握尊重上限，预览只读�
  beginDomesticTurn(s);
  const started=serializeCampaign(s);
  assert.match(domesticWorkLink(s,c,a,'详情'),/督办太守/);
- assert.match(campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,task:'governor',selected:[]}),/<th>在办事务<\/th><th>最高加成<\/th>/);
+ assert.match(campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,task:'governor',selected:[]}).match(/<thead>.*?<\/thead>/s)[0].replace(/<[^>]*>/g,''),/在办事务最高加成/);
  assert.equal(serializeCampaign(s),started);
 });
 test('真实跨日留存施工进度和督办，读档可续行，旬末对实际成果署名且不重复发放',()=>{
