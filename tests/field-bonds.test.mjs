@@ -16,6 +16,7 @@ import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,val
 import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
 import {tacticBond,finishTacticBond} from '../field-tactics.mjs';
 import {charm} from '../field-events.mjs';
+import {fieldCounter} from '../field-actions.mjs';
 import {abilityReference} from '../ability-reference.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {unitTactics} from '../tactics.mjs';
@@ -298,6 +299,18 @@ test('猛将近战受击反扫相邻敌军，每回合一次，救治不超过�
  assert.equal(lu.field.mightAt,b.tick);
  const copy=resume(state);tick(b);tick(copy.battle);assert.deepEqual(copy.battle,b);
 });
+test('猛将反扫减半，只强化受影响的一队，突进不重复叠加，以实伤四分之一救治',()=>{
+ const {b,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry'}));
+ Object.assign(two,{x:5,y:4});
+ tactics.setStatus(b,one,'seal',5);
+ const hit=new Map(),api={hit(_u,t,k){hit.set(t,k);return 100*k;},heal(_u,n){this.healed=n;}};
+ fieldCounter(b,one,lu,api);
+ assert.equal(hit.get(one),.75);assert.equal(hit.get(two),.5);assert.equal(api.healed,31);
+ b.tick++;
+ tactics.setStatus(b,lu,'rapidAdvance',3);
+ fieldCounter(b,one,lu,api);
+ assert.equal(hit.get(one),.75);assert.equal(hit.get(two),.75);assert.equal(api.healed,37);
+});
 test('music, charm and might activate together with a single team of six',()=>{
  const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','吕布','关羽']);
  assert.equal(rank(b,0,'bondMight'),5);
@@ -323,7 +336,7 @@ function cast(u,id){
  assert.ok(unitTactics(u).some(s=>s.id===id),u.name+' '+id);
  u.intent=100;u.skillReady[id]=0;
 }
-test('掩杀须追击已有异常的主目标，穿杨须长弓远射，满档本身不能斩杀',()=>{
+test('掩杀追击已有异常、穿杨长弓远射能提高伤害，同兵力不会保送斩杀',()=>{
  for(const bow of [false,true])for(const prepared of [false,true]){
   const x=isolate(bow?battle(['黄忠','严颜','张任'],{type:'longbow'}):battle(['关羽','刘备','张飞'],{type:'cavalry'}));
   const {b,ours:[u],theirs:[t]}=x;
@@ -333,7 +346,9 @@ test('掩杀须追击已有异常的主目标，穿杨须长弓远射，满档�
   assert.equal(u.hp,t.hp);assert.equal(t.hp,3000);
   tick(b);
   assert.equal(u.tacticCasts[bow?'snipe':'pursuitCut'],1);
-  assert.equal(t.hp===0,prepared);assert.equal(u.field.momentAt===b.tick,prepared);
+  assert.ok(t.hp>0&&t.hp<t.initial);
+  assert.equal(u.field.momentAt===b.tick,prepared);
+  if(prepared)assert.match(b.moments.find(m=>m.moment==='officer').text,/一档/);
  }
 });
 test('战法特性在命中时看本方满档，换兵、离场、再奏和反施不能额外触发',()=>{

@@ -4,9 +4,13 @@ import assert from 'node:assert/strict';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {deployUnit,issueCommand} from '../engine.mjs';
-import {xiapiCompany} from './xiapi-player-lab.mjs';
+import {xiapiCompany,XIAPI_IDS} from './xiapi-player-lab.mjs';
 
 const teams={
+ melee:[
+  ['吕布 张辽 高顺 陈宫 貂蝉 臧霸','tigerCavalry tigerCavalry baier crossbow crossbow crossbow','41 40 43 33 32 31'],
+  ['关羽 张飞 刘备 赵云 黄忠 诸葛亮','tigerCavalry baier spear tigerCavalry longbow crossbow','41 42 43 44 32 33'],
+ ],
  fire:[
   ['周瑜 陆逊 程普 黄盖 韩当 徐盛','crossbow archer baier baier spear spear','33 32 43 42 44 45'],
   ['曹洪 于禁 李典 曹彰 徐晃 韩浩','halberd halberd halberd halberd archer crossbow','43 42 44 41 45 46'],
@@ -20,16 +24,27 @@ const teams={
   ['潘璋 丁奉 蒋钦 朱然 凌统 陈武','longbow archer archer spear spear spear','40 41 42 44 45 46'],
  ],
 };
-export function momentGame(key,{seed=8913,side=0,concentrate=key==='charge'}={}){
- if(key==='fury')return xiapiCompany(undefined,{sixth:'zang'});
+export function momentGame(key,{seed,side=0,concentrate=key==='charge',opposition,leadTroops,sixth='zang',south=false}={}){
+ if(key==='fury'){
+  const s=xiapiCompany(seed,{sixth});
+  if(south)for(const [k,x,y] of [['lu',4,6],['liao',4,7],['gao',4,4],['chen',3,4],['diao',3,5],[sixth,3,6]])
+   assert.equal(deployUnit(s.battle,XIAPI_IDS[k],x,y),null);
+  return s;
+ }
+ seed??=8913;
+ const matchup=[teams[key][0],teams[opposition??key][1]];
  const total=key==='charge'?18000:30000;
- const squads=teams[key].map(([names,types],j)=>names.split(' ').map((name,i)=>({
+ // Transfer 1,000 at a time from the back of the roster. Both sides
+ // keep the same total, including the all-in 8,000 v 3,000 charge.
+ const transfer=leadTroops===undefined?(concentrate?2:0):(leadTroops-total/6)/1000;
+ assert.ok(Number.isInteger(transfer)&&transfer>=0&&transfer<=5);
+ const squads=matchup.map(([names,types],j)=>names.split(' ').map((name,i)=>({
   id:OFFICER_CATALOG.find(o=>o.name===name).id,type:types.split(' ')[i],level:8,first:true,retreatAt:null,
-  troops:total/6+(j===0&&concentrate?[2000,0,0,0,-1000,-1000][i]:0),
+  troops:total/6+(j===1?0:i===0?1000*transfer:i>=6-transfer?-1000:0),
  })));
  const state=generateBattle({seed,terrain:'land',mapId:'plain-open',battleKind:'field',limit:480,ownTeam:squads[side],enemyTeam:squads[1-side]});
  for(const [j,units] of squads.entries()){
-  const positions=teams[key][j][2].split(' '),facing=j===0?side:1-side;
+  const positions=matchup[j][2].split(' '),facing=j===0?side:1-side;
   for(const [i,u] of units.entries()){
    const [x,y]=Array.from(positions[i],Number);
    assert.equal(deployUnit(state.battle,u.id,facing?13-x:x,y,facing),null);
@@ -40,9 +55,10 @@ export function momentGame(key,{seed=8913,side=0,concentrate=key==='charge'}={})
 
 // Coordinates in the engine are zero-based. No command is issued in the
 // three custom examples. The enemy uses its regular command AI throughout.
-export const xiapiOrders=[[33,'disrupt',6,5],[57,'swift',3,3],[81,'disrupt',6,5],[105,'swift',3,3],[129,'disrupt',4,3]];
-export function playXiapiOrder(b){
- const order=xiapiOrders.find(([tick])=>tick===b.tick);
+export const xiapiOrders=[[33,'disrupt',6,5],[57,'swift',3,3],[81,'disrupt',8,4],[105,'swift',3,3]];
+export const caoXingOrders=[[26,'disrupt',7,5],[51,'swift',3,3],[76,'disrupt',9,2],[101,'swift',4,3],[126,'disrupt',6,2],[152,'swift',4,4]];
+export function playXiapiOrder(b,orders=xiapiOrders){
+ const order=orders.find(([tick])=>tick===b.tick);
  if(!order)return false;
  const [,key,x,y]=order;
  assert.equal(issueCommand(b,key,{x,y,rotation:0}),null);

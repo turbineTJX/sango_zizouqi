@@ -39,7 +39,7 @@ try{
  assert.match(await dialog.innerText(),/军略重整/);
  await dialog.locator('[data-action="close"]').first().click();
  for(const [key,expected] of [
-  ['bondMight',['吕布','骑将','无双','90%','普攻']],
+  ['bondMight',['吕布','骑将','无双','疾风迅雷','三档','80%','普攻']],
   ['bondAmbush',['陈宫','锁谋','混乱','张辽','破阵','一击溃敌']],
  ]){
   await panel.locator('[data-bond="'+key+'"]').click();

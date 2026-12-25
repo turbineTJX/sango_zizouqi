@@ -30,7 +30,7 @@ export function tacticAimTargets(b,u,aim,s,{impact=false}={}){
    &&(!statusOn(b,t,'link')||statusValue(t,'link','fraction')<STATUS_DEFINITIONS.link.fraction));
   if(targets.length<2)return [];
  }
- const fire=impact&&s.id==='wildfire'&&officerMoment(b,u,s,targets,null,t=>eligibleSkillTarget(b,u,t))==='fire';
+ const fire=impact&&s.id==='wildfire'&&officerMoment(b,u,s,targets,null,t=>eligibleSkillTarget(b,u,t))?.kind==='fire';
  const limit=fire?FIRE_LIMIT:u.field?.pending?.expand?undefined:s.geometry.maxTargets;
  return targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,limit);
 }

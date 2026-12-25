@@ -55,7 +55,7 @@ export function playerCommand(b,policy='human'){
 // Reproducible, unlocked placement using the same council operations as a
 // player. Keep the historical troops, equipment, opposition and schedule.
 export function xiapiCompany(seed,{sixth='hou'}={}){
- assert.ok(['hou','zang'].includes(sixth));
+ assert.ok(['hou','zang','cao'].includes(sixth));
  const draft=historicalBattleDraft('xiapi');
  if(seed!==undefined)draft.seed=seed;
  let state=generateBattle(draft);
@@ -78,7 +78,7 @@ export function xiapiCompany(seed,{sixth='hou'}={}){
   assert.equal(deployUnit(b,ids[k],x,y),null);
  for(const key of ['cao','hou','wei','song'])assert.equal(reserveDeploymentUnit(b,ids[key]),null);
  // Swapping the last archer leaves the other five and their positions intact.
- if(sixth==='hou')assert.equal(deployUnit(b,ids.hou,unit('zang').x,unit('zang').y),null);
+ if(sixth!=='zang')assert.equal(deployUnit(b,ids[sixth],unit('zang').x,unit('zang').y),null);
  return validateSave(state);
 }
 

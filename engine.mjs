@@ -1,6 +1,6 @@
 import {validFieldBonds,validRushAdvance} from './field-save.mjs';
 import {officerMoment,finishOfficerMoment} from './officer-moments.mjs';
-import {DUEL_KINDS,FIRE_POWER,FURY_STEPS,FURY_PERCENT,MOMENT_BY_OFFICER} from './data/design/officer-moments.mjs';
+import {DUEL_KINDS,furyProfile,MOMENT_BY_OFFICER} from './data/design/officer-moments.mjs';
 import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
 import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
 import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend,charm} from './field-events.mjs';
@@ -976,9 +976,6 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
     attack.total+=Math.max(1,raw)*scale;
     damage=Math.round(attack.total)-attack.rounded;attack.rounded+=damage;
   }else damage=Math.max(1,Math.round(raw*scale));
-  // Apply the killing strike before protection, never bypass shields, shared
-  // damage, tenacity or immunity by writing to the target's HP directly.
-  if(skill&&definition?.killingStrike)damage=Math.max(damage,Math.round(target.hp*(1-enemy.damageReduction)*(cover?.factor??1)));
   if(valorImmune)damage=0;
   if(target.isDecoy){hitDecoy(b,attacker,target,damage);if(!skill)settleAttackInterval(b,attacker,own.attackInterval,false);return 0;}
   if(allowCounter&&hasStatus(b,target,'guard')){
@@ -1231,12 +1228,11 @@ function finishTacticInner(b,u,s,target,impact=null) {
     }
     return criticalTargets.get(t.id);
   };
-  let sustainDamage=0,killingTarget=null;
+  let sustainDamage=0;
   const hit=(t,scale=1.5,charge=true)=>{
     if(u.hp<=0||t.hp<=0)return 0;
     const adjacent=distance(u,t)===1&&!t.isDecoy&&t.type!=='gate';
-    const definition=definitionFor(t);
-    const damage=damageUnit(b,u,t,true,scale*(1+bonus/100),t===killingTarget?{...definition,killingStrike:true}:definition,charge,!s.reflected&&!s.reprise,noteTerrain(t),intentTargets)||0;
+    const damage=damageUnit(b,u,t,true,scale*(1+bonus/100),definitionFor(t),charge,!s.reflected&&!s.reprise,noteTerrain(t),intentTargets)||0;
     if(adjacent)sustainDamage+=damage;
     return damage;
   };
@@ -1274,16 +1270,18 @@ function finishTacticInner(b,u,s,target,impact=null) {
       signal(t,'战意 +'+added,{intentRestored:added,intentOverflow:amount-added});return added;
     };
     const moment=officerMoment(b,u,s,affected,impact,eligible);
-    if(DUEL_KINDS.includes(moment))killingTarget=affected[0];
+    const strikeTarget=DUEL_KINDS.includes(moment?.kind)?affected[0]:null;
     const link=tacticBond(b,u,s),track=link||s.signature||moment,struck=[];
     let loss=0,primaryLoss=0;
     const branchApi={
       link,status,signal,control,boosted,power,shield,give,eligible,
       hit(t,scale,charge){
         const prior=track&&shieldAmount(b,t);
-        const damage=hit(t,moment==='fire'?FIRE_POWER:scale,charge);
+        if(moment?.kind==='fire')scale=moment.grade.fire/100;
+        if(t===strikeTarget)scale*=1+moment.grade.strike/100;
+        const damage=hit(t,scale,charge);
         if(!t.isDecoy)loss+=damage;
-        if(t===killingTarget)primaryLoss=damage;
+        if(t===strikeTarget)primaryLoss=damage;
         if(track&&!t.isDecoy&&t.side!==u.side&&(damage>0||prior>shieldAmount(b,t))&&!struck.includes(t))struck.push(t);
         return damage;
       },
@@ -1320,7 +1318,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
     if(moment)finishOfficerMoment(b,u,s,moment,struck,loss,affected[0],{
       signal,primaryLoss,
       confuse:(t,steps)=>applyControl(b,t,steps,'confuse',{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name}),
-      fury:steps=>setStatus(b,u,'ward',steps,{percent:FURY_PERCENT,sourceId:u.id,sourceName:u.name,sourceSkillName:s.upgrade+'·'+s.name,sourceTactic:s.id,castTick:b.tick}),
+      fury:({steps,percent})=>setStatus(b,u,'ward',steps,{percent,sourceId:u.id,sourceName:u.name,sourceSkillName:s.upgrade+'·'+s.name,sourceTactic:s.id,castTick:b.tick}),
     });
     if(impact?.movement){
       const contact=b.effects.slice(effectStart).find(e=>e.from===u.id&&e.to===target.id);
@@ -2174,8 +2172,8 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
           if(key==='pursuit')require(combatFamily(u)==='cavalry'&&text(status.targetId,40),'追击目标无效');
           if(key==='ward'){
             if(status.sourceTactic==='breakout')require(MOMENT_BY_OFFICER[u.id]?.kind==='fury'&&status.sourceId===u.id&&
-              status.sourceSkillName===MOVES.breakout.trait+'·'+MOVES.breakout.advanced&&status.percent===FURY_PERCENT&&
-              Number.isInteger(status.castTick)&&u.field?.momentAt===status.castTick&&status.until===status.castTick+FURY_STEPS+1,'无双来源或时长无效');
+              status.sourceSkillName===MOVES.breakout.trait+'·'+MOVES.breakout.advanced&&furyProfile(status)&&
+              Number.isInteger(status.castTick)&&u.field?.momentAt===status.castTick&&status.until===status.castTick+furyProfile(status).steps+1,'无双来源或时长无效');
             else require(number(status.percent,80));
           }
           if(key==='shield') {

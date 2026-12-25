@@ -1,4 +1,5 @@
 import {rank,baseBonus} from './field-rules.mjs';
+import {furyProfile} from './data/design/officer-moments.mjs';
 import {combatType,combatFamily} from './troop-equipment.mjs';
 import {statusValue,statusOn,effectiveStatus} from './battle-status-rules.mjs';
 import {bondBlocksEffect,bondSwiftEffect} from './bond-state.mjs';
@@ -42,8 +43,8 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  }
  const leadership=u.leadership||0,politics=u.politics??65;
  const atk=[],def=[],martial=[],strategy=[],move=[],range=[],discipline=[];
- const ward=effectiveStatus(b||{tick},u,'ward'),fury=ward?.sourceTactic==='breakout';
- if(fury)atk.push({label:'无双',factor:2});
+ const ward=effectiveStatus(b||{tick},u,'ward'),fury=furyProfile(ward);
+ if(fury)atk.push({label:'无双',factor:1+fury.attack/100});
  // City guards and decoys have no officer training. A ship uses naval
  // aptitude where available, otherwise the officer's embarked land branch.
  if(!u.cityGuard&&!u.isDecoy){
@@ -106,7 +107,7 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
   if(combatFamily(u)==='archer'&&rank(b,u.side,'bondArcher')>=5)range.push({label:'弓将',add:1});
  }
  stat('move',t.move,0,'兵种决定',move);if(out.move>FORMATION.maxMove){breakdown.move.modifiers.push({label:'每回合逐格移动上限',factor:FORMATION.maxMove/out.move});out.move=FORMATION.maxMove;breakdown.move.value=out.move;}stat('range',t.range,0,'兵种决定',range);stat('siege',out.attack*t.siegeFactor,0,`${t.name}攻城系数 × ${Math.round(t.siegeFactor*100)}%（已计入基础）`);
- const intervalFactor=fury?1/t.interval:(on('attackHaste')?1-statusValue(u,'attackHaste','fraction'):1)*(on('attackSlow')?1+statusValue(u,'attackSlow','fraction'):1);
+ const intervalFactor=fury?(fury.interval===null?1/t.interval:fury.interval/100):(on('attackHaste')?1-statusValue(u,'attackHaste','fraction'):1)*(on('attackSlow')?1+statusValue(u,'attackSlow','fraction'):1);
  stat('attackSpeed',1000/(700*t.interval),0,'兵种攻击间隔 '+Math.round(t.interval*700)+' 毫秒',[{label:'攻速状态',factor:1/intervalFactor}]);
  const speedFactors=(passives.attackSpeed||[]).reduce((factor,m)=>factor*(m.factor??1),1);
  const weaponSpeed=weapon?.attribute==='attackSpeed'?1+weapon.percent/100:1;

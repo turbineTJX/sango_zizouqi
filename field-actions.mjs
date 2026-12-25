@@ -30,7 +30,7 @@ function attackGroup(b,u,id,targets,api,scale,options={}){
  let total=0;const hits=[];
  for(const t of targets){
   if(!alive(t)||!alive(u)||!canFight(b,u,t))continue;
-  const n=api.hit(u,t,scale,options);
+  const n=api.hit(u,t,typeof scale==='function'?scale(t):scale,options);
   if(n>0){total+=n;hits.push(t);}
  }
  if(hits.length)receipt(b,u.side,id,u,hits,'命中 '+new Set(hits).size+' 队，伤害 '+total,total);
@@ -81,16 +81,18 @@ export function fieldAction(b,u,api){
 function champion(b,u,level){
  return level>=4&&fieldUnits(b,u.side).sort((a,c)=>c.force-a.force||inOrder(a,c)).slice(0,level-3).includes(u);
 }
-function sweep(b,u,targets,api){
- const charge=hasStatus(b,u,'rapidAdvance')||targets.some(t=>['stun','confuse','armorBreak','seal','burn'].some(key=>hasStatus(b,t,key)));
- const damage=attackGroup(b,u,'bondMight',targets,api,charge?2:1);
- if(damage)api.heal(u,Math.floor(damage/2),'猛将');
+function sweep(b,u,targets,api,counter=false){
+ const advancing=hasStatus(b,u,'rapidAdvance');
+ const exposed=t=>['stun','confuse','armorBreak','seal','burn'].some(key=>hasStatus(b,t,key));
+ const scale=t=>(counter ? .5 : 1)*(advancing||exposed(t)?1.5:1);
+ const damage=attackGroup(b,u,'bondMight',targets,api,scale);
+ if(damage)api.heal(u,Math.floor(damage/4),'猛将');
 }
 export function fieldCounter(b,u,t,api){
  if(!t.field||!ready(b,t))return;
  if(!t.disengage&&!hasStatus(b,t,'disarm')&&t.field.mightAt!==b.tick&&rank(b,t.side,'bondMight')===5&&champion(b,t,5)&&unitAttributes(t,b).range===1){
   const near=enemies(b,t).filter(e=>adjacent(t,e));
-  if(near.length){t.field.mightAt=b.tick;sweep(b,t,near,api);}
+  if(near.length){t.field.mightAt=b.tick;sweep(b,t,near,api,true);}
  }
  if(!adjacent(u,t)||combatFamily(t)!=='halberd'||rank(b,t.side,'bondHalberd')!==6||t.field.branchAt>b.tick)return;
  branchAttack(b,t,'bondHalberd',enemies(b,t).filter(a=>adjacent(t,a)),api);
