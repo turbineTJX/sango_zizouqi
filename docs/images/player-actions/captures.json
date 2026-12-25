@@ -8,8 +8,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:30:58.033Z",
-    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
+    "capturedAt": "2026-12-25T11:03:27.379Z",
+    "sourceHash": "e0f4efd929d10199a8266e5d58db1d3e3bbf02b1cd938dcdccaf7decc98d114e"
   },
   "city-menu": {
     "title": "点选许昌后的城市命令与兵力、城防",
@@ -20,8 +20,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:30:58.553Z",
-    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
+    "capturedAt": "2026-12-25T11:03:27.962Z",
+    "sourceHash": "e0f4efd929d10199a8266e5d58db1d3e3bbf02b1cd938dcdccaf7decc98d114e"
   },
   "domestic": {
     "title": "城市委任的六个方向与岗位",
@@ -284,8 +284,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:30:43.735Z",
-    "sourceHash": "b4bab545b70c36941753d5096cd2b4c73da033aed47feeb0d915b5b9b5305edb"
+    "capturedAt": "2026-12-25T11:04:13.380Z",
+    "sourceHash": "257d4d052a2e4156977f7053c9dedf7ed57b464c17296ec2f8b024bf3427d6b0"
   },
   "transport-review": {
     "title": "运输核阅与最终下令",
@@ -416,8 +416,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:30:39.183Z",
-    "sourceHash": "b4bab545b70c36941753d5096cd2b4c73da033aed47feeb0d915b5b9b5305edb"
+    "capturedAt": "2026-12-25T11:04:07.461Z",
+    "sourceHash": "257d4d052a2e4156977f7053c9dedf7ed57b464c17296ec2f8b024bf3427d6b0"
   },
   "expedition-review": {
     "title": "出征最终费用与路线核阅",
@@ -1280,8 +1280,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:31:02.447Z",
-    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
+    "capturedAt": "2026-12-25T11:03:32.539Z",
+    "sourceHash": "e0f4efd929d10199a8266e5d58db1d3e3bbf02b1cd938dcdccaf7decc98d114e"
   },
   "building-detail": {
     "title": "市场等级、耐久与负责人",
@@ -1292,8 +1292,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:31:02.880Z",
-    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
+    "capturedAt": "2026-12-25T11:03:32.981Z",
+    "sourceHash": "e0f4efd929d10199a8266e5d58db1d3e3bbf02b1cd938dcdccaf7decc98d114e"
   },
   "talent": {
     "title": "任职栏下方查看人才接洽",
@@ -1988,8 +1988,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:31:05.841Z",
-    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
+    "capturedAt": "2026-12-25T11:03:36.308Z",
+    "sourceHash": "e0f4efd929d10199a8266e5d58db1d3e3bbf02b1cd938dcdccaf7decc98d114e"
   },
   "army-card": {
     "title": "左键点选军团的信息卡片",
@@ -2012,8 +2012,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:30:59.003Z",
-    "sourceHash": "1a9231a2b85530d441676ad63cd6f8d90962d5f612a608838f4eae18494b25c8"
+    "capturedAt": "2026-12-25T11:03:28.476Z",
+    "sourceHash": "e0f4efd929d10199a8266e5d58db1d3e3bbf02b1cd938dcdccaf7decc98d114e"
   },
   "domestic-landscape": {
     "title": "手机横屏选择六个委任方向",
@@ -2912,8 +2912,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:31:24.473Z",
-    "sourceHash": "848e03c7adc0d3ba37673b8d4d9e8cc1aae126cdeef72940986a91a458d70eda"
+    "capturedAt": "2026-12-25T11:03:52.413Z",
+    "sourceHash": "e180671fa9f7cddce216331d2ba6090ec97468862f12576cc81ed14ad8312a15"
   },
   "construction-progress": {
     "title": "柴桑农田的本次工程进度、总耐久与已付费用",
@@ -2924,8 +2924,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:31:26.957Z",
-    "sourceHash": "848e03c7adc0d3ba37673b8d4d9e8cc1aae126cdeef72940986a91a458d70eda"
+    "capturedAt": "2026-12-25T11:03:54.812Z",
+    "sourceHash": "e180671fa9f7cddce216331d2ba6090ec97468862f12576cc81ed14ad8312a15"
   },
   "battle-support": {
     "title": "振旅的站位优先对象与当前受援对象",

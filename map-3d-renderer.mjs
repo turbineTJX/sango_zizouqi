@@ -1,3 +1,5 @@
+import {program,upload,bind,townBuffer} from './map-3d-gl.mjs';
+import {CountryScene} from './map-3d-country-renderer.mjs';
 import {settlementMesh,validateMapModels} from './map-3d-geometry.mjs';
 import {townBasis} from './town-geometry.mjs';
 import {gridMesh,terrainField,FIELD_SIDE} from './map-3d-terrain.mjs';
@@ -13,48 +15,6 @@ export function loadMapModels(url){
   return validateMapModels(JSON.parse(new TextDecoder().decode(bytes)));
  }).catch(error=>{libraryRequests.delete(url);console.warn('Strategic models unavailable',error);return null;}));
  return libraryRequests.get(url);
-}
-function program(gl,vs,fs){
- const handle=gl.createProgram();
- try{
-  for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
-   const shader=gl.createShader(type);
-   gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(handle,shader);gl.deleteShader(shader);
-   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
-  }
-  gl.linkProgram(handle);
-  if(!gl.getProgramParameter(handle,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(handle));
-  const result={handle};
-  for(let i=0;i<gl.getProgramParameter(handle,gl.ACTIVE_UNIFORMS);i++){
-   const name=gl.getActiveUniform(handle,i).name;
-   result[name]=gl.getUniformLocation(handle,name);
-  }
-  return result;
- }catch(e){gl.deleteProgram(handle);throw e;}
-}
-function upload(gl,{vertices,indices,solidCount=indices.length},stride){
- const vao=gl.createVertexArray(),v=gl.createBuffer(),i=gl.createBuffer();
- gl.bindVertexArray(vao);
- gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
- gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,stride===2?2:3,gl.FLOAT,false,stride*4,0);
- if(stride===7){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);}
- gl.bindVertexArray(null);
- return {bytes:vertices.byteLength+indices.byteLength,triangles:indices.length/3,
-  render(){gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,solidCount,gl.UNSIGNED_INT,0);},
-  // Earthen approaches overlap. Blend them behind the houses without
-  // writing invisible edges into the depth buffer or the shadow maps.
-  ground(){
-   if(indices.length===solidCount)return;
-   gl.depthMask(false);
-   gl.drawElements(gl.TRIANGLES,indices.length-solidCount,gl.UNSIGNED_INT,solidCount*4);
-   gl.depthMask(true);
-  },
-  destroy(){gl.deleteVertexArray(vao);gl.deleteBuffer(v);gl.deleteBuffer(i);}
- };
-}
-function bind(gl,unit,texture){
- gl.activeTexture(gl.TEXTURE0+unit);gl.bindSampler(unit,null);gl.bindTexture(gl.TEXTURE_2D,texture);
 }
 function texture(gl,depth,size){
  const t=gl.createTexture();bind(gl,0,t);
@@ -77,15 +37,22 @@ function texture(gl,depth,size){
 // Pixi retains ownership of the context, the streaming tile cache, the fog
 // mask and UI. Both native passes reset state at their boundary with Pixi.
 export class Strategic3D {
- constructor(renderer,library){
+ constructor(renderer,library,layout){
   this.renderer=renderer;this.library=library;this.gl=renderer.gl;
   this.cache=new Map();this.bytes=0;this.stats={};
   const gl=this.gl;
   try{
-   this.land=program(gl,shaders.terrainVertex,shaders.terrainFragment);
+   if(library&&layout){
+    try{this.country=new CountryScene(gl,library,layout);}
+    catch(e){console.warn('3D countryside unavailable',e);}
+   }
+   if(!this.country){
+    this.land=program(gl,shaders.terrainVertex,shaders.terrainFragment);
+    this.field=texture(gl,false,FIELD_SIDE);
+    this.grid=upload(gl,gridMesh(48),2);
+   }
    this.wash=program(gl,shaders.washVertex,shaders.washFragment);
-   this.field=texture(gl,false,FIELD_SIDE);
-   this.grid=upload(gl,gridMesh(48),2);
+
    if(library){
     this.town=program(gl,shaders.townVertex,shaders.townFragment);
     this.cast=program(gl,shaders.castVertex,shaders.castFragment);
@@ -114,10 +81,15 @@ export class Strategic3D {
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  }
- terrain(tiles,world,bounds){
+ terrain(tiles,world,bounds,view,season,roads,illustration){
   const gl=this.gl,p=this.land,s=world.scale.x;
   this.camera=[2*s/bounds.width,-2*s/bounds.height,2*world.x/bounds.width-1,1-2*world.y/bounds.height];
   this.begin();gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(this.country){
+   const painting=illustration?.source&&this.renderer.texture.getGlSource(illustration.source).texture;
+   this.stats={...this.country.draw(this.camera,view,s,season,roads,painting,!!illustration?.registered),modelLibrary:true,models:0,modelTriangles:0};
+   this.reset();return;
+  }
   gl.useProgram(p.handle);gl.uniform4fv(p.camera,this.camera);
   gl.uniform1i(p.ground,0);gl.uniform1i(p.relief,1);gl.uniform1i(p.painting,2);bind(gl,1,this.field);
   // Stay within the streaming margin under extreme zoom.
@@ -159,11 +131,15 @@ export class Strategic3D {
   this.reset();
  }
  mesh(state,season){
-  const {model,lod}=state,key=state.meshKey+':'+season+':'+lod;
+  const {model,lod,silhouette}=state;
+  const base=silhouette?[model.layout.kind,model.layout.flip,model.gateCondition<.7].join(':'):state.meshKey;
+  const key=base+':'+season+':'+lod;
   let item=this.cache.get(key);
   if(item)this.cache.delete(key);
   else{
-   item=upload(this.gl,settlementMesh(this.library,model,lod,season),7);this.bytes+=item.bytes;
+   const visible=silhouette?{...model,layout:{...model.layout,angle:0},districts:[]}:model;
+   const geometry=settlementMesh(this.library,visible,lod,season);
+   item=upload(this.gl,lod===0?townBuffer(geometry):geometry,7);this.bytes+=item.bytes;
    while(this.bytes>24*1024*1024&&this.cache.size){
     const [id,old]=this.cache.entries().next().value;
     this.cache.delete(id);this.bytes-=old.bytes;old.destroy();
@@ -211,10 +187,12 @@ export class Strategic3D {
    const mesh=this.mesh(state,season);
    const {a,b,c,d}=townBasis(-(state.model.layout.angle||0));
    gl.uniformMatrix2fv(p.toLocal,false,[a,b,c,d]);
-   gl.uniform3f(p.site,state.x,state.y,state.model.layout.mapScale);
+   gl.uniformMatrix2fv(p.bearing,false,state.silhouette?[a,-b,-c,d]:[1,0,0,1]);
+   gl.uniform3f(p.site,state.x,state.y,state.siteScale??state.model.layout.mapScale);
    gl.uniform1f(p.opacity,state.meshOpacity);
+   gl.uniform1f(p.rise,this.country?1+.54*Math.min(1,Math.max(0,(158-state.pixels)/99)):1);
    gl.uniform1i(p.detailed,state.lod>=1?1:0);gl.uniform1i(p.shadows,focus===state?1:0);
-   if(focus===state){
+   if(focus===state||(this.country&&state.model.layout.kind!=='port')){
     gl.uniform1i(p.floorOnly,1);gl.bindVertexArray(null);gl.depthMask(false);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);
    }
@@ -227,7 +205,7 @@ export class Strategic3D {
  destroy(){
   const gl=this.gl;
   for(const mesh of this.cache.values())mesh.destroy();
-  this.cache.clear();this.grid?.destroy();
+  this.cache.clear();this.grid?.destroy();this.country?.destroy();
   for(const p of [this.land,this.wash,this.cast,this.town])if(p)gl.deleteProgram(p.handle);
   if(this.depth)gl.deleteTexture(this.depth);
   if(this.outlines)gl.deleteTexture(this.outlines);

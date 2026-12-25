@@ -3,6 +3,13 @@
 :root {
   --ui-canvas: #1c2323;
   --ui-ink: #212726;
+  --ui-map-seal-shadow: #241f19;
+  --ui-map-seal-rim: #fff1cd;
+  --ui-map-seal-letter: #fff6dd;
+  --ui-map-place-ink: #162623;
+  --ui-map-place-paper: #f9ecc9;
+  --ui-map-pass-ink: #6c412e;
+  --ui-map-pass-paper: #ffedc5;
   --ui-river-paint: url("./ui-materials/river-command.webp");
   --ui-hud-black: #151e1e;
   --ui-hud-glass: #202927eb;

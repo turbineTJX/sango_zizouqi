@@ -20,7 +20,7 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
   browser=await chromium.launch({channel:'msedge',headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce',serviceWorkers:'block'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('console',m=>{if(!faces&&/GPU map fallback|INVALID_|Framebuffer is incomplete|3D map unavailable|Strategic models unavailable|GL_INVALID/.test(m.text()))errors.push(m.text());});
+  page.on('console',m=>{if(!faces&&/GPU map fallback|INVALID_|Framebuffer is incomplete|3D map unavailable|3D countryside unavailable|Strategic models unavailable|GL_INVALID/.test(m.text()))errors.push(m.text());});
   const save=serializeCampaign(newCampaign(81,'guandu-200'));
   await page.addInitScript(()=>{
    localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
@@ -38,6 +38,8 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
     await page.route('**/assets/mock-3d.json',r=>r.fulfill({json:mockMapModels()}));
    }
   }
+  const plates=new Set(Object.values(catalog.atlasPaint||{}).map(p=>p.url.slice(1))),requested=[];
+  page.on('request',r=>{if(plates.has(new URL(r.url()).pathname))requested.push(new URL(r.url()).pathname);});
   await page.route('**/assets/manifest.json',r=>r.fulfill({json:catalog}));
   // Test the real portrait loader in isolation from map initialization.
   if(faces)await page.route('**/check-portraits.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'}));
@@ -48,11 +50,14 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
    return s?.mapGPUReady==='true'&&s.mapSpritePending==='0'&&!s.mapFlight&&s.mapCameraMoving!=='true';
   });
   if(!faces){await settle();assert.equal(await svg.getAttribute('data-map-dimension'),'3d',errors.join(' '));}
-  if(!faces&&catalog.atlasPaint){
-   const season=await svg.getAttribute('data-map-painting');
+  if(!faces){
+   const season=await svg.getAttribute('data-map-season');
    assert.equal(season,'spring');
+   assert.equal(await svg.getAttribute('data-map-landscape'),catalog.atlasPaint?'ink':'mesh');
+   if(catalog.atlasPaint)assert.deepEqual([...new Set(requested)],[catalog.atlasPaint.spring.url.slice(1)]);
    const stats=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
-   assert.ok(stats.terrainBytes<=MAP_GPU_PROFILE.terrainBudget&&stats.errors===0,JSON.stringify(stats));
+   assert.ok(stats.terrainBytes>0&&stats.terrainBytes<=MAP_GPU_PROFILE.terrainBudget&&stats.errors===0,JSON.stringify(stats));
+   assert.ok(stats.roadTriangles>0&&stats.waterTriangles>0&&stats.models>0&&stats.tiles===0,JSON.stringify(stats));
   }
   if(faces){
    const loaded=await page.evaluate(async ids=>{
@@ -78,7 +83,7 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
    await svg.evaluate((s,id)=>s.dispatchEvent(new CustomEvent('map-inspect-city',{detail:{id}})),id);
    await page.waitForTimeout(420);await settle();
    const r=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
-   if(catalog.atlasPaint)assert.equal(await svg.getAttribute('data-map-painting'),'spring',id);
+   assert.equal(await svg.getAttribute('data-map-season'),'spring',id);
    assert.ok(r.terrainBytes<=MAP_GPU_PROFILE.terrainBudget&&r.errors===0,JSON.stringify(r));
    assert.ok(r.reliefTriangles>0&&r.modelLibrary&&r.models>0&&r.modelTriangles>0&&r.meshBytes<=24*1024*1024,JSON.stringify(r));
    console.log(id,r.models,r.modelTriangles,r.meshBytes,r.shadows);
@@ -100,7 +105,7 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
     assert.ok(hit);await page.mouse.click(hit.x,hit.y);await page.locator('.city-building-card').waitFor();await page.locator('[data-city-card-close]').click();
    }
   }
-  if(catalog.atlasPaint){
+  {
    // Remount on the same root, as after a day advances. Only the in-memory
    // preview date changes. A stale preserved terrain hides this kind of bug.
    await page.setViewportSize({width:1440,height:900});
@@ -116,17 +121,35 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
      (await import('/art-assets.mjs')).art.decorate(root);
     },{save,day:1+90*index});
     await settle();
-    assert.equal(await svg.getAttribute('data-map-painting'),season);
+    assert.equal(await svg.getAttribute('data-map-season'),season);
+    assert.equal(await svg.getAttribute('data-map-painting'),catalog.atlasPaint?season:'');
     const stats=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
     assert.ok(stats.terrainBytes<=MAP_GPU_PROFILE.terrainBudget&&stats.errors===0&&stats.deferred===0,JSON.stringify(stats));
     if(output&&index<4)await page.screenshot({path:resolve(output,season+'.png'),animations:'disabled'});
    }
-   // A corrupt optional image must leave the normal GPU tiles and models usable.
+   assert.deepEqual(new Set(requested),plates,'the painted landscape follows the campaign calendar');
+  }
+  if(catalog.atlasPaint){
+   // A rejected image cannot erase the geography, models or roads.
+   const url='**/'+catalog.atlasPaint.spring.url.slice(2);
+   await page.route(url,r=>r.fulfill({contentType:'image/webp',body:'bad checksum'}));
+   await page.reload();await settle();
+   const bare=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
+   assert.equal(await svg.getAttribute('data-map-landscape'),'mesh');
+   assert.ok(bare.errors===1&&bare.models>0&&bare.roadTriangles>0&&bare.tiles===0,JSON.stringify(bare));
+   await page.unroute(url);
+   // A missing model library still exercises the original painted fallback.
+   const fallback={...catalog};delete fallback.mapModels;
+   await page.route('**/assets/manifest.json',r=>r.fulfill({json:fallback}));
+   await page.reload();await settle();
+   assert.equal(await svg.getAttribute('data-map-dimension'),'relief');
+   assert.equal(await svg.getAttribute('data-map-painting'),'spring');
+   // A corrupt optional image must leave the normal GPU tiles usable.
    await page.route('**/'+catalog.atlasPaint.spring.url.slice(2),r=>r.fulfill({contentType:'image/webp',body:'bad checksum'}));
    await page.reload();await settle();
    const stats=await svg.evaluate(s=>JSON.parse(s.dataset.mapGPUStats));
    assert.equal(await svg.getAttribute('data-map-painting'),'');
-   assert.ok(stats.errors===1&&stats.reliefTriangles>0&&stats.modelLibrary,JSON.stringify(stats));
+   assert.ok(stats.errors===1&&stats.reliefTriangles>0&&!stats.modelLibrary,JSON.stringify(stats));
   }
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(async()=>await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),save);

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mockMapModels} from './map-3d-fixture.mjs';
 import {validateMapModels,settlementMesh} from '../map-3d-geometry.mjs';
+import {landscapeLayout,SIDE,roadStrips} from '../map-3d-country.mjs';
+import {townBuffer} from '../map-3d-gl.mjs';
 import {reliefField,terrainField,gridMesh,FIELD_SIDE} from '../map-3d-terrain.mjs';
 import {atlasPoint} from '../data/design/ancient-atlas.mjs';
 import {mergeOfficerFaces} from '../map-art-delivery.mjs';
@@ -15,7 +17,7 @@ import {NATIONAL_ROAD_DESIGNS} from '../data/design/roads.mjs';
 import {roadCurve,curvedRoadPoint} from '../road-geometry.mjs';
 import {CITY_DESIGNS} from '../data/design/cities.mjs';
 import {ATLAS_PORT_WATERS} from '../data/design/atlas-cities.mjs';
-import {nearestWaterPoint} from '../national-geography.mjs';
+import {nearestWaterPoint,RIVERS} from '../national-geography.mjs';
 
 test('seasonal panorama samples the inked Han, Wei and Fen at the revised river beds',()=>{
  const field=terrainField(),height=reliefField();
@@ -133,4 +135,63 @@ test('Private delivery only fills missing face slots and is included by the publ
  assert.equal(merged.cao,master);assert.equal(assetURL(merged['person-111'].portrait.url),files[1].url);
  assert.ok(!merged['person-111'].neutral);
  files[0].url=files[1].url;assert.throws(()=>mergeOfficerFaces({},faces));
+});
+
+test('Rounded bends keep the surveyed course of every river below water before city grading',()=>{
+ const {field}=landscapeLayout([],[]);
+ for(const {name,points} of RIVERS){
+  for(let i=1;i<points.length;i++){
+   const [ax,ay]=points[i-1],[bx,by]=points[i];
+   const count=Math.ceil(Math.hypot(ax-bx,ay-by)*2);
+   for(let j=0;j<=count;j++){
+    const x=Math.round(ax+(bx-ax)*j/count),y=Math.round(ay+(by-ay)*j/count);
+    assert.ok(field[(y*SIDE+x)*4+1]<128,`${name} at ${x},${y}`);
+   }
+  }
+ }
+});
+test('Mesh constraints reserve real harbour basins, dry city sites, and clear the roads for every season',()=>{
+ const paths=['M468 397L480 402L486 403','M30 50L60 90'];
+ const {field,woods,roads}=landscapeLayout(CITY_DESIGNS,paths);
+ assert.equal(field.length,4*SIDE*SIDE);
+ const at=(x,y)=>4*(Math.round(y)*SIDE+Math.round(x));
+ for(const c of CITY_DESIGNS){
+  const i=at(c.x,c.y);
+  assert.equal(field[i+3],255,c.name);
+  if(c.kind==='city')assert.ok(field[i+1]>128,c.name);
+  if(c.kind==='port'){
+   const {mapScale:s,flip}=townLayout(c);
+   assert.ok(field[at(c.x-192*s*(flip?-1:1),c.y+12*s)+1]<128,c.name);
+  }
+ }
+ assert.ok(roads.indices.length===18&&roads.indices.every(i=>4*i<roads.vertices.length));
+ assert.equal(field[at(480,402)+2],0);
+ assert.deepEqual(landscapeLayout(CITY_DESIGNS,paths).woods,woods);
+ for(const instances of Object.values(woods)){
+  assert.ok(instances.length>0&&instances.length%4===0);
+  for(let i=0;i<instances.length;i+=4){
+   const k=at(instances[i],instances[i+1]);
+   assert.ok(field[k+1]>128&&field[k+2]>58&&field[k+3]<=90);
+  }
+ }
+});
+test('Road ribbon keeps the centreline used for map hits and never connects separate paths',()=>{
+ const distances=new Float32Array(SIDE*SIDE).fill(8);
+ const {vertices,indices}=roadStrips(['M1 1L4 5','M9 10L10 11','M2 3Lbad'],distances);
+ assert.deepEqual(Array.from(indices),[0,1,2,2,1,3,4,5,6,6,5,7]);
+ for(const [i,[x,y]] of [[1,1],[4,5],[9,10],[10,11]].entries()){
+  assert.ok(Math.abs((vertices[8*i]+vertices[8*i+4])*.5-x)<.00001);
+  assert.ok(Math.abs((vertices[8*i+1]+vertices[8*i+5])*.5-y)<.00001);
+ }
+});
+test('Distant buffers retain the rendered silhouette, material codes and translucent draw sections',()=>{
+ const mesh=settlementMesh(mockMapModels(),{layout:{kind:'large'},gateCondition:1},0);
+ const packed=townBuffer(mesh);
+ assert.equal(packed.indices,mesh.indices);assert.equal(packed.solidCount,mesh.solidCount);
+ if(packed===mesh){assert.equal(typeof Float16Array,'undefined');return;}
+ assert.ok(packed.vertices.byteLength<mesh.vertices.byteLength);
+ for(let i=0,j=0;i<mesh.vertices.length;i+=7,j+=8){
+  for(let k=0;k<3;k++)assert.ok(Math.abs(packed.vertices[j+k]-mesh.vertices[i+k])<.17);
+  assert.equal(packed.vertices[j+7],mesh.vertices[i+6]);
+ }
 });

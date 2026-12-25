@@ -20,14 +20,19 @@ body, body:has(.campaign-lobby) {
   fill:transparent;stroke:none;
 }
 #app .national-world .map-metropolis .metropolis-halo {
-  fill:color-mix(in srgb,var(--force-color) 76%,#241f19);stroke:#fff1cd;stroke-width:.8;
+  fill:color-mix(in srgb,var(--force-color) 76%,var(--ui-map-seal-shadow));stroke:var(--ui-map-seal-rim);stroke-width:.8;
 }
 #app .national-world .map-metropolis .metropolis-symbol {
-  font:650 10.5px var(--ui-font-title);fill:#fff6dd;stroke:none;text-anchor:middle;pointer-events:none;
+  font:650 10.5px var(--ui-font-title);fill:var(--ui-map-seal-letter);stroke:none;text-anchor:middle;pointer-events:none;
+}
+/* Three-dimensional sites cast their own shadows. The SVG hit groups
+   should not trigger another filtered rasterisation on every zoom. */
+#app .national-world.map-gpu-active[data-map-landscape="mesh"] :is(.map-city-scene,.map-city-model,.map-port-model,.overview-architecture) {
+  filter:none;
 }
 #app .national-world .map-metropolis .metropolis-name,
 #app .strategy-map-first .national-world.map-gpu-active .strategy-city:not(.selected) .national-place-name {
-  font:700 13.5px var(--ui-font-title);letter-spacing:1.4px;fill:#162623;stroke:#f9ecc9;
+  font:700 13.5px var(--ui-font-title);letter-spacing:1.4px;fill:var(--ui-map-place-ink);stroke:var(--ui-map-place-paper);
   stroke-opacity:.86;stroke-width:2.7px;stroke-linejoin:round;paint-order:stroke;
 }
 #app .national-world .map-metropolis:is(.selected,:hover,:focus-visible) .metropolis-label {
@@ -38,28 +43,28 @@ body, body:has(.campaign-lobby) {
 }
 #app .national-world .metropolis-location-line { stroke:var(--ui-ink);stroke-width:.85;stroke-opacity:.48; }
 #app .strategy-map-first .atlas-city-caption:not(.atlas-picked,.atlas-hover,.town-caption) .map-city-banner {
-  fill:transparent!important;stroke:none!important;
+  fill:transparent;stroke:none;
 }
-#app .strategy-map-first .atlas-city-caption:is(.atlas-hover,.town-caption) .national-place-name {
-  fill:var(--ui-porcelain)!important;stroke:none!important;font-size:11px!important;
+#app .strategy-map-first .national-world .atlas-city-caption:is(.atlas-hover,.town-caption) .national-place-name {
+  fill:var(--ui-porcelain);stroke:none;font-size:11px;
 }
 #app .strategy-map-first .national-world .strategy-city .map-city-flag {
-  fill:color-mix(in srgb,var(--force-color) 76%,#241f19);
+  fill:color-mix(in srgb,var(--force-color) 76%,var(--ui-map-seal-shadow));
 }
 #app .national-world .town-seal :is(.map-city-flag,.map-city-sigil) { transform:none; }
-#app .national-world :is(.atlas-hover,.is-map-name-hidden:hover,.is-map-name-hidden:focus-visible) :is(.town-seal,.atlas-gate-outline) { opacity:1!important; }
+#app .national-world :is(.atlas-hover,.is-map-name-hidden:hover,.is-map-name-hidden:focus-visible) :is(.town-seal,.atlas-gate-outline) { opacity:1; }
 #app .national-world :is(.atlas-picked,.atlas-hover,.strategy-city.selected) .town-seal,
 :is(#app,#overlay-root) .command-map .national-world .town-seal { transform:translate(-36px,20px); }
 :is(#app,#overlay-root) .command-map .national-world .atlas-city-caption .national-place-name {
-  fill:var(--ui-porcelain)!important;stroke:none!important;font-size:11px!important;
+  fill:var(--ui-porcelain);stroke:none;font-size:11px;
 }
 #app .strategy-map-first .national-world .node-port .junction-name { text-anchor:middle; }
 #app .strategy-map-first .national-world:not(.command-map *) .node-port .junction-hit { x:-27px;y:7px; }
 #app .strategy-map-first .national-world[data-map-dimension="3d"]:not(.command-map *) [data-map-screen-labels] :is(.map-port-model,.junction-banner,.city-size-mark,.city-halo) {
-  opacity:0!important;
+  opacity:0;
 }
 #app .strategy-map-first .national-world[data-map-dimension="3d"]:not(.command-map *) [data-map-screen-labels] .atlas-gate-outline {
-  transform:scale(.48);fill:#6c412e!important;stroke:#ffedc5!important;stroke-width:2!important;
+  transform:scale(.48);fill:var(--ui-map-pass-ink);stroke:var(--ui-map-pass-paper);stroke-width:2;
 }
 button, input, select, textarea, summary { font-family: var(--ui-font-body); }
 :is(#app,#overlay-root,#page-guide-root) img[data-officer-art] { filter:var(--ui-face-pigment); }

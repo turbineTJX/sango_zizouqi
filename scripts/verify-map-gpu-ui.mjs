@@ -9,6 +9,7 @@ const port=4336,out='outputs/map-gpu-ui',save=serializeCampaign(newCampaign(81,'
 await mkdir(out,{recursive:true});
 const files=['art-strategic-map.mjs','art-assets.mjs','map-gpu-renderer.mjs','map-gpu-resources.mjs','map-gpu-assets.mjs','map-gpu-city.mjs','map-gpu-geometry.mjs','vendor/pixi/pixi.mjs','map-screen-labels.mjs','map-texture-worker.mjs','map-camera-renderer.mjs','map-route-editor.mjs','town-geometry.mjs','city-scene.mjs','national-map-view.mjs','assets/manifest.json','city-scene.css'];
 files.push('map-3d-renderer.mjs','map-3d-shaders.mjs','map-3d-geometry.mjs','ink-palette.mjs','ui-ink-tokens.css','ui-theme.css');
+files.push('map-3d-country.mjs','map-3d-country-renderer.mjs','map-3d-country-shaders.mjs','map-3d-gl.mjs','strategic-map-camera.mjs');
 files.push('map-3d-terrain.mjs','map-detail-level.mjs','metropolitan-map.mjs','road-network-view.mjs');
 const fingerprint=async()=>createHash('sha256').update(Buffer.concat(await Promise.all(files.map(f=>readFile(f))))).digest('hex');
 const signature=await fingerprint(),server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'off'},stdio:'pipe',windowsHide:true});

@@ -1,0 +1,166 @@
+import {LAND_POLYGON,LAKES,MOUNTAINS,RIVERS,nearestWaterPoint} from './national-geography.mjs';
+import {ATLAS_PORT_WATERS} from './data/design/atlas-cities.mjs';
+import {townLayout} from './town-layout.mjs';
+
+// The four scalar channels describe the *constraints* on the mesh. No colour
+// or elevation is read from the painted atlas. All distances are world units.
+export const SIDE=1025;
+const n=SIDE,sat=x=>Math.min(1,Math.max(0,x));
+function stroke(points,radius,put){
+ for(let i=1;i<points.length;i++){
+  const [x0,y0]=points[i-1],[x1,y1]=points[i],dx=x1-x0,dy=y1-y0,len=dx*dx+dy*dy||1;
+  const left=Math.max(0,Math.ceil(Math.min(x0,x1)-radius)),right=Math.min(n-1,Math.max(x0,x1)+radius);
+  const top=Math.max(0,Math.ceil(Math.min(y0,y1)-radius)),end=Math.min(n-1,Math.max(y0,y1)+radius);
+  for(let y=top;y<=end;y++)for(let x=left;x<=right;x++){
+   const u=x-x0,v=y-y0,t=sat((u*dx+v*dy)/len);
+   const d2=(u-t*dx)**2+(v-t*dy)**2;
+   if(d2<radius*radius)put(y*n+x,Math.sqrt(d2));
+  }
+ }
+}
+function shoreline(points,water,inside){
+ const ring=[...points,points[0]];
+ for(let y=0;y<n;y++){
+  const cuts=[];
+  for(let i=1;i<ring.length;i++){
+   const [ax,ay]=ring[i-1],[bx,by]=ring[i];
+   if((ay>y)!==(by>y))cuts.push(ax+(y-ay)*(bx-ax)/(by-ay));
+  }
+  cuts.sort((a,b)=>a-b);
+  for(let i=0;i<cuts.length;i+=2){
+   const start=Math.max(0,Math.min(n,Math.ceil(cuts[i]))),end=Math.max(0,Math.min(n,Math.ceil(cuts[i+1])));
+   water.fill(inside,y*n+start,y*n+end);
+  }
+ }
+}
+// Round survey corners with tangent arcs. The maximum offset at the
+// midpoint is trim * |u + v| / 4. Keeping it below .38 widths keeps
+// the original navigable centreline inside the water, even on a hairpin.
+function riverCourse(points,width){
+ const curve=[points[0]];
+ for(let i=1;i<points.length-1;i++){
+  const [x,y]=points[i],[ax,ay]=points[i-1],[bx,by]=points[i+1];
+  const a=Math.hypot(ax-x,ay-y),b=Math.hypot(bx-x,by-y);
+  if(!a||!b)continue;
+  const ux=(ax-x)/a,uy=(ay-y)/a,vx=(bx-x)/b,vy=(by-y)/b;
+  const turn=Math.hypot(ux+vx,uy+vy);
+  if(turn<.035){curve.push(points[i]);continue;}
+  // Leave one grid cell of clearance on small tributaries.
+  const clearance=Math.max(0,.5*width-1);
+  const trim=Math.min(.48*a,.48*b,4*Math.min(.38*width,clearance)/turn);
+  const steps=Math.max(2,Math.ceil(Math.sqrt(turn*trim/.25)));
+  for(let k=0;k<=steps;k++){
+   const t=k/steps,l=trim*(1-t)**2,r=trim*t*t;
+   curve.push([x+l*ux+r*vx,y+l*uy+r*vy]);
+  }
+ }
+ curve.push(points.at(-1));
+ return curve;
+}
+function waterDistances(places){
+ const water=new Uint8Array(n*n).fill(1),d=new Float32Array(n*n).fill(16);
+ shoreline(LAND_POLYGON,water,0);
+ for(const l of LAKES)shoreline(l.points,water,1);
+ for(const ring of [LAND_POLYGON,...LAKES.map(l=>l.points)]){
+  stroke([...ring,ring[0]],16,(i,r)=>{if(r<d[i])d[i]=r;});
+ }
+ for(let i=0;i<d.length;i++)if(water[i])d[i]*=-1;
+ const cut=(points,r)=>stroke(points,16+r,(i,v)=>{d[i]=Math.min(d[i],v-r);});
+ for(const r of RIVERS)cut(riverCourse(r.points,r.width),r.width*.5);
+ // Soften the inside bank where two adjoining channels meet. Only
+ // erode projections into the stream, never pinch off a narrow channel.
+ const bed=d.slice();
+ for(let y=3;y<n-3;y++)for(let i=y*n+3;i<(y+1)*n-3;i++){
+  if(Math.abs(bed[i])>4)continue;
+  const r=3*n;
+  const mean=(bed[i-3]+bed[i+3]+bed[i-r]+bed[i+r]+bed[i-2*n-2]+bed[i-2*n+2]+bed[i+2*n-2]+bed[i+2*n+2])*.125;
+  d[i]=Math.min(bed[i],mean);
+ }
+ // Keep each harbour open to its assigned waterway even on an inside bend.
+ for(const p of places){
+  if(p.kind!=='port')continue;
+  const {mapScale:s,flip}=townLayout(p),bank=nearestWaterPoint(p,ATLAS_PORT_WATERS[p.id]);
+  const local=(u,v)=>[p.x+u*s*(flip?-1:1),p.y+v*s];
+  const a=local(-218,-52),b=local(-145,85);
+  cut([a,local(-192,12),b,local(-64,119)],87*s);
+  cut([bank.y<p.y?a:b,[bank.x,bank.y]],Math.max(.86,73*s));
+ }
+ return d;
+}
+
+// The route picker already provides a sampled M/L path. Use those very same
+// centre lines to open passes, and to build the actual sloping road ribbons.
+export function roadStrips(paths,distances){
+ const vertices=[],indices=[];
+ for(const d of paths){
+  const points=d.slice(1).split('L').map(p=>p.trim().split(/[, ]+/).map(Number));
+  if(points.length<2||points.some(p=>p.length!==2||!p.every(Number.isFinite)))continue;
+  stroke(points,8,(i,v)=>{distances[i]=Math.min(distances[i],v);});
+  let along=0;
+  for(let i=0;i<points.length;i++){
+   const a=points[Math.max(0,i-1)],b=points[Math.min(i+1,points.length-1)],[x,y]=points[i];
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,k=vertices.length/4;
+   if(i)along+=Math.hypot(x-a[0],y-a[1]);
+   for(const side of [-1,1])vertices.push(x-side*dy/len*1.14,y+side*dx/len*1.14,side,along);
+   if(i)indices.push(k-2,k-1,k,k,k-1,k+1);
+  }
+ }
+ return {vertices:new Float32Array(vertices),indices:new Uint32Array(indices)};
+}
+export function landscapeLayout(places,paths){
+ const bank=waterDistances(places),rise=new Float32Array(n*n);
+ const route=new Float32Array(n*n).fill(8),pad=new Float32Array(n*n);
+ const roads=roadStrips(paths,route);
+ for(const m of MOUNTAINS){
+  const r=m.width*2.85;
+  stroke(m.points,r,(i,v)=>{rise[i]=Math.max(rise[i],(1-v/r)*Math.min(1,m.width/18));});
+ }
+ for(const p of places){
+  const {mapScale:s}=townLayout(p),gate=p.kind==='gate';
+  const w=s*(gate?174:300),h=w*.77;
+  const reach=gate?23:w+12;
+  for(let y=Math.max(0,Math.floor(p.y-reach));y<Math.min(n,p.y+reach);y++){
+   for(let x=Math.max(0,Math.floor(p.x-reach));x<Math.min(n,p.x+reach);x++){
+    const i=y*n+x,d=Math.sqrt(((x-p.x)/w)**2+((y-p.y)/h)**2);
+    pad[i]=Math.max(pad[i],sat(1-(d-.88)*w/8));
+    if(gate)rise[i]=Math.max(rise[i],.69*sat(1-Math.abs(Math.hypot(x-p.x,y-p.y)-9)/14));
+    if(p.kind==='city'&&d<1.12)bank[i]=Math.max(bank[i],Math.min(2,(1.12-d)*w));
+   }
+  }
+ }
+ const field=new Uint8Array(4*n*n);
+ for(let i=0;i<n*n;i++){
+  field[4*i]=Math.round(255*rise[i]);
+  field[4*i+1]=Math.round(128+bank[i]*7.9);
+  field[4*i+2]=Math.round(route[i]*31.875);
+  field[4*i+3]=Math.round(255*pad[i]);
+ }
+ return {field,roads,woods:groves(field)};
+}
+
+// Cluster the existing model library's cedars and elms. Jitter is a private
+// integer sequence, never the campaign generator. Breaks follow water, saddles,
+// city walls and the road network, independent of fog or camera position.
+function groves(field){
+ let state=152701;
+ const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ const trees={elm:[],cedar:[],crag:[]};
+ for(let k=0;k<9400;k++){
+  const x=random()*1024,y=random()*1024,i=(Math.round(y)*n+Math.round(x))*4;
+  const hills=field[i]/255,coast=Math.abs(field[i+1]-128);
+  if(field[i+1]<110||random()>.22+.67*hills+(coast<47?.26:0))continue;
+  const count=4+Math.floor(random()*13),span=3+random()*5;
+  for(let j=0;j<count;j++){
+   const u=x+span*(random()+random()-1),v=y+span*.71*(random()+random()-1);
+   if(u<1||v<1||u>1023||v>1023)continue;
+   const q=(Math.round(v)*n+Math.round(u))*4;
+   if(field[q+1]<143||field[q+2]<59||field[q+3]>90||field[q]>218)continue;
+   if(field[q]>67&&random()<.12){
+    trees.crag.push(u,v,.027+random()*.048,random());continue;
+   }
+   const cedar=random()<.22+field[q]/245;
+   trees[cedar?'cedar':'elm'].push(u,v,.032+random()*.052,random());
+  }
+ }
+ return Object.fromEntries(Object.entries(trees).map(([id,t])=>[id,new Float32Array(t)]));
+}

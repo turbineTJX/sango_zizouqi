@@ -89,7 +89,7 @@ if(['appointments','opportunities','specialties','teamwork','workDetails','gover
 if(group==='reports')files.push('report-scene.mjs','city-scene.mjs','town-layout.mjs','reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
-if(['sceneArt','mapSelection','construction','mapTargets'].includes(group))files.push('map-3d-renderer.mjs','map-3d-terrain.mjs','map-3d-shaders.mjs','map-detail-level.mjs','road-network-view.mjs');
+if(['sceneArt','mapSelection','construction','mapTargets'].includes(group))files.push('ui-theme.css','ui-ink-tokens.css','map-gpu-resources.mjs','map-3d-country.mjs','map-3d-country-renderer.mjs','map-3d-country-shaders.mjs','map-3d-gl.mjs','map-3d-geometry.mjs','strategic-map-camera.mjs','map-3d-renderer.mjs','map-3d-terrain.mjs','map-3d-shaders.mjs','map-detail-level.mjs','road-network-view.mjs');
 if(group==='mapTargets')files.push('art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','map-target-picker.mjs','assets/manifest.json');
 if(['formations','siegeDeployment'].includes(group))files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
 if(group==='battle-review')files.push('engine.mjs','scenario-deployment.mjs','stratagem-area.mjs','battle-journal.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');

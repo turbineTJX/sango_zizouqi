@@ -14,7 +14,7 @@ const pools=new WeakMap(),manifests=new Map(),disabledRoots=new WeakSet();
 const loadManifest=url=>{if(!manifests.has(url))manifests.set(url,fetch(url).then(r=>{if(!r.ok)throw Error('Map manifest HTTP '+r.status);return r.json();}).then(validateMapGPUManifest).catch(e=>{manifests.delete(url);throw e;}));return manifests.get(url);};
 const number=(node,key,fallback=1)=>node?.style[key]===''?fallback:Number(node?.style[key]??fallback);
 function releaseChildren(node){for(const child of node.removeChildren())child.destroy({children:true});}
-async function context(root,url){
+async function context(root,url,layout){
  let pool=pools.get(root);clearTimeout(pool?.timer);
  const paintKey=JSON.stringify(assetCatalog.atlasPaint);
  if(pool?.url===url&&pool.modelsURL===assetCatalog.mapModels&&pool.paintKey===paintKey&&!pool.faulted){await pool.promise;return pool;}
@@ -25,11 +25,11 @@ async function context(root,url){
   // Give fine eaves and parapets more than one sample on a 1x display.
   // Keep the existing native scale on large canvases and high-DPI screens.
   const native=devicePixelRatio||1;
-  const resolution=library&&native===1&&innerWidth*innerHeight<=2100000?1.5:Math.min(native,2);
+  const resolution=library&&native===1&&innerWidth*innerHeight<=2100000?1.125:Math.min(native,2);
   await renderer.init({width:1,height:1,backgroundAlpha:0,antialias:false,resolution,powerPreference:'high-performance',hello:false});
   const extension=renderer.gl.getExtension('WEBGL_debug_renderer_info');pool.driver=extension?renderer.gl.getParameter(extension.UNMASKED_RENDERER_WEBGL):renderer.gl.getParameter(renderer.gl.RENDERER);
   if(renderer.gl.createVertexArray&&renderer.gl.getContextAttributes()?.depth&&manifest.terrain['summer/wide']){
-   try{pool.scene=new Strategic3D(renderer,library);}catch(e){console.warn('3D map unavailable',e);}
+   try{pool.scene=new Strategic3D(renderer,library,layout);}catch(e){console.warn('3D map unavailable',e);}
   }
   renderer.canvas.className='map-gpu-canvas';renderer.canvas.setAttribute('aria-hidden','true');
   if(pool.scene&&assetCatalog.atlasPaint&&renderer.gl.getParameter(renderer.gl.MAX_TEXTURE_SIZE)>=3072){
@@ -38,7 +38,7 @@ async function context(root,url){
    // Keep the immutable, shared tile manifest intact across theme changes.
    pool.manifest={...manifest,files:{...manifest.files,...plates}};
   }
-  pool.resources=new MapGPUResources(renderer,pool.manifest,()=>pool.wake?.());
+  pool.resources=new MapGPUResources(renderer,pool.manifest,()=>pool.wake?.(),pool.scene?.country?.bytes);
  })();try{await pool.promise;}catch(e){if(pools.get(root)===pool)pools.delete(root);pool.renderer?.destroy();throw e;}return pool;
 }
 // GPU bulk artwork + a sparse SVG interaction/label layer. One world camera is shared.
@@ -52,7 +52,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
  for(const el of svg.querySelectorAll('.node-city[data-x],.node-metropolitan-site[data-x]')){
   const d=el.dataset,id=d.city||d.commandCity||d.junction;
   const kind=el.classList.contains('node-junction')?'junction':el.classList.contains('node-gate')?'gate':el.classList.contains('node-port')?'port':'city';
-  if(id)places.set(id,{id,x:+d.x,y:+d.y,kind});
+  if(id)places.set(id,{id,x:+d.x,y:+d.y,kind,citySize:d.citySize});
  }
  for(const path of roads){
   if(path.classList.contains('road-water')||path.classList.contains('strategy-side-road'))continue;
@@ -105,6 +105,16 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
     layout.angle=bearings.get(id);
     state.meshKey+=':'+layout.angle;
    }
+   if(pool.scene?.country){
+    state.sprites=[];
+    // The national layout still owns the hit box and typography. Fit the
+    // real town inside its reserved bounds instead of drawing a second icon.
+    const art=state.glyph?.querySelector('.overview-architecture');
+    if(art){
+     const old=art.style.opacity;art.style.opacity='0';restores.push(()=>{art.style.opacity=old;});
+    }
+    continue;
+   }
    state.sprites=state.commands.map(command=>{const sprite=new Sprite(Texture.EMPTY);sprite.position.set(command.flip<0?-command.x:command.x,command.y);sprite.alpha=command.alpha;
     if(command.id.startsWith('building/')){
      const shade=sprite._cast=new Sprite(Texture.EMPTY);shade.tint=0x201b11;shade.alpha=.24;
@@ -119,7 +129,8 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
  const lowFrames=new Map();
  function planCities(){
   buildCities();const r=pool.resources,scale=Math.min(bounds.width/currentView.width,bounds.height/currentView.height)*pool.renderer.resolution;
-  baseURLs??=new Set(Object.entries(pool.manifest.frames.low).filter(([id])=>!id.startsWith('ground/')||id.startsWith('ground/'+season+'/')).map(([,f])=>f.url));
+  const solid=!!pool.scene?.country;
+  baseURLs??=solid?new Set():new Set(Object.entries(pool.manifest.frames.low).filter(([id])=>!id.startsWith('ground/')||id.startsWith('ground/'+season+'/')).map(([,f])=>f.url));
   for(const url of baseURLs){r.request(url,-25);r.pin(url);}
   let lowReady=[...baseURLs].every(url=>r.get(url));
   const plate=pool.paint?.[season];
@@ -127,18 +138,30 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   // A fast wheel gesture can bring dozens of distant towns into range
   // together. Keep their sprites until a mesh is ready or the camera rests.
   let newDistantMeshes=0;
+  const distant=solid?Number(svg.dataset.distantBlend)||0:0;
   for(const state of states.values()){
    const node=state.node,parent=state.interior?node.parentElement:node;
    // A fixed world margin requests offscreen high-resolution atlases on
    // tight zooms. Cull against the actual footprint, including its apron.
    const size=state.model.layout.mapScale,dx=Math.abs(state.x-(currentView.x+currentView.width/2))-currentView.width/2,dy=Math.abs(state.y-(currentView.y+currentView.height/2))-currentView.height/2;
    state.container.alpha=number(parent,'opacity');
-   const visible=node.isConnected&&parent?.style.display!=='none'&&state.container.alpha>0&&dx<size*530&&dy<size*375;
-   state.ground.visible=visible;state.container.visible=visible&&dx<size*315&&dy<size*225;
+   const symbol=distant&&state.glyph?.style.display==='inline'?distant:0;
+   state.siteScale=size;
+   if(symbol){
+    const target=state.symbolWidth*1.05*pool.renderer.resolution/(scale*458);
+    state.siteScale=size+(target-size)*symbol;
+    state.container.alpha=Math.min(1,state.container.alpha+symbol);
+   }
+   const visible=node.isConnected&&(symbol||parent?.style.display!=='none')&&state.container.alpha>0&&dx<size*530&&dy<size*375;
+   state.ground.visible=visible&&!solid;state.container.visible=visible&&dx<size*315&&dy<size*225;
    const footprint=scale*state.model.layout.mapScale*520/pool.renderer.resolution;
    state.pixels=footprint;
-   state.lod=pool.scene?.library&&state.container.visible&&footprint>=44?(footprint>=480?2:footprint>=180?1:0):-1;
-   if(moving&&state.lod===0&&!pool.scene.hasMesh(state,season,0)&&newDistantMeshes++>0)state.lod=-1;
+   state.lod=pool.scene?.library&&state.container.visible&&(solid||footprint>=44)?(footprint>=480?2:footprint>=180?1:0):-1;
+   // Until the camera comes to rest, reuse a small mesh for newly
+   // arriving distant sites. Already-visible districts keep their geometry.
+   state.silhouette=solid&&moving&&state.lod===0&&footprint<74&&!pool.scene.hasMesh(state,season,0);
+   if(solid&&moving&&state.lod>0&&!pool.scene.hasMesh(state,season,state.lod)&&pool.scene.hasMesh(state,season,state.lod-1))state.lod--;
+   if(!solid&&moving&&state.lod===0&&!pool.scene.hasMesh(state,season,0)&&newDistantMeshes++>0)state.lod=-1;
    if(state.lod>=0)state.container.visible=false;
    const layout=state.model.layout;
    if(visible&&layout.angle&&!!state.aligned!==(state.lod>=0)){
@@ -151,6 +174,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
      state.ground.setFromMatrix(new Matrix(a*size,b*size,c*size,d*size,state.x,state.y));
     }
    }
+   if(solid)continue;
    const apron=hasSetting(layout.kind)?.7+.3*Math.min(1,footprint/220):.24+.76*Math.min(1,Math.max(0,(footprint-45)/270));
    // Let the local inlet show through the apron as it resolves. Retain the
    // original contact shadows when only the wharf sprite supplies the water.
@@ -187,6 +211,13 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   return {keys,r,scale,level,tiles:mapVisibleTiles(currentView,level,12/Math.max(.01,scale)),plate,wide};
  }
  function planTerrain(){
+  if(pool.scene?.country){
+   const plate=pool.paint?.[season],r=pool.resources;
+   // Draw the bare topography while the single optional painting decodes.
+   // Never block an offline map on an illustration.
+   if(plate){r.request(plate.url,0);r.pin(plate.url);}
+   return true;
+  }
   const {keys,r,level,tiles,plate,wide}=terrainPlan();
   // Both near/far parents stay resident, including when the browser goes offline
   // before the player first opens a city interior.
@@ -218,7 +249,14 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   }
   for(;i<surfaceLayer.children.length;i++)surfaceLayer.children[i].visible=false;
  }
+ let illustration;
  function drawTerrain(){
+  if(pool.scene?.country){
+   const plate=pool.paint?.[season],picture=plate&&pool.resources.get(plate.url);
+   illustration=picture?{source:picture.source,registered:plate.url.includes('/d4531c68fb438071/')}:null;
+   svg.dataset.mapLandscape=picture?'ink':'mesh';svg.dataset.mapSeason=season;
+   svg.dataset.mapPainting=picture?season:'';return;
+  }
   const {keys,r,scale,level,tiles,plate,wide}=terrainPlan(),blend=mapDetailBlend(currentView);
   const picture=plate&&r.get(plate.url),wash=mapLandscapeBlend(currentView);
   svg.dataset.mapPainting=picture?season:'';
@@ -344,7 +382,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   const {renderer,scene}=pool;
   if(!scene){renderer.render({container:stage});return;}
   terrainLayer.visible=false;
-  scene.terrain(terrainLayer.children,world,bounds);
+  scene.terrain(terrainLayer.children,world,bounds,currentView,season,mapLandscapeBlend(currentView).roads,illustration);
   if(territoryLayer.visible)scene.overlay(territoryTexture.source,territoryLayer.alpha,false);
   renderer.render({container:stage,clear:false});
   if(scene.library)scene.cities(states.values(),season);
@@ -391,7 +429,9 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    }
    const model=source?JSON.parse(source.textContent):{kind:place.classList.contains('node-junction')?'junction':'city',layout:townLayout({id,kind:'city',citySize:place.dataset.citySize,x:+place.dataset.x,y:+place.dataset.y}),gateCondition:1,districts:[]};
    const meshKey=JSON.stringify([id,model.layout.kind,model.layout.flip,model.gateCondition<.7,model.districts?.map(d=>[d.key,d.level,d.condition<.7,d.project?.progress,d.project?.paused])]);
-   states.set(node,{id,node,model,meshKey,x:+place.dataset.x,y:+place.dataset.y,commands:mapCityDrawCommands(model,season),interior,onChange});dirty=true;wake();
+   const glyph=interior?null:place.querySelector('[data-map-overview-glyph]');
+   const symbolWidth=Number(glyph?.dataset.overviewArtBounds?.split(' ')[2])||30;
+   states.set(node,{id,node,glyph,symbolWidth,model,meshKey,x:+place.dataset.x,y:+place.dataset.y,commands:mapCityDrawCommands(model,season),interior,onChange});dirty=true;wake();
   },
   apply(view,continuous=false,viewport){currentView={...view};moving=continuous;if(!continuous)bounds=viewport||svg.getBoundingClientRect();const scale=Math.min(bounds.width/view.width,bounds.height/view.height);world.scale.set(scale);world.position.set((bounds.width-view.width*scale)/2-view.x*scale,(bounds.height-view.height*scale)/2-view.y*scale);if(pool&&(pool.renderer.width!==Math.round(bounds.width*pool.renderer.resolution)||pool.renderer.height!==Math.round(bounds.height*pool.renderer.resolution)))pool.renderer.resize(Math.max(1,bounds.width),Math.max(1,bounds.height));screenLabels?.apply(view,bounds);dirty=true;if(continuous&&active){cancelAnimationFrame(frame);frame=0;tick(false);}else wake();},
   update(view,viewport){screenLabels?.refresh();api.apply(view,false,viewport);if(active){if(labelCompact!==(bounds.width<=700)){screenLabels.destroy();screenLabels=withPlaces(()=>prepareMapScreenLabels(svg));labelCompact=bounds.width<=700;screenLabels.refresh();screenLabels.apply(view,bounds);}cancelAnimationFrame(frame);frame=0;tick(false);}},pause(){},
@@ -402,11 +442,12 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    const territory=svg.querySelector('.map-territories');if(territory&&territoryOriginal!==undefined)territory.style.display=territoryOriginal;
    const fog=svg.querySelector('.war-fog');if(fog&&fogOriginal!==undefined)fog.style.display=fogOriginal;
    stage.destroy({children:true});for(const t of sceneTextures)t.destroy();fogTexture?.destroy(true);territoryTexture?.destroy(true);footprintTexture?.destroy(true);
-   svg.classList.remove('map-gpu-active');delete svg.dataset.mapGPUReady;delete svg.dataset.mapRenderer;delete svg.dataset.mapDimension;delete svg.dataset.mapCameraMoving;delete svg.dataset.mapPainting;
+   svg.classList.remove('map-gpu-active');delete svg.dataset.mapGPUReady;delete svg.dataset.mapRenderer;delete svg.dataset.mapDimension;delete svg.dataset.mapCameraMoving;delete svg.dataset.mapPainting;delete svg.dataset.mapLandscape;delete svg.dataset.mapSeason;
    if(pool){pool.wake=null;pool.renderer.canvas.remove();pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);}
   }
  };
- context(root,assetCatalog.mapGPU).then(value=>{pool=value;if(pool.manifest.geometry!==geometry)throw Error('Map art geography is out of date');if(disposed){pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);return;}if(pool.manifest.terrain[season+'/wide'])layerNames=[season+'/wide',season+'/close','roads'];if(pool.scene){
+ const layout={places:[...places.values()],paths:roads.filter(p=>!p.classList.contains('road-water')).map(p=>p.getAttribute('d'))};
+ context(root,assetCatalog.mapGPU,layout).then(value=>{pool=value;if(pool.manifest.geometry!==geometry)throw Error('Map art geography is out of date');if(disposed){pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);return;}if(pool.manifest.terrain[season+'/wide'])layerNames=[season+'/wide',season+'/close','roads'];if(pool.scene){
    svg.dataset.mapDimension=pool.scene.library?'3d':'relief';
   }
   pool.wake=()=>{dirty=true;wake();};pool.resources.onError=fail;pool.renderer.canvas.addEventListener('webglcontextlost',onContextLost);svg.before(pool.renderer.canvas);pool.renderer.canvas.style.visibility='hidden';api.apply(currentView);}).catch(fail);

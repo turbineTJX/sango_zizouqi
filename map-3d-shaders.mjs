@@ -1,11 +1,11 @@
 import {inkPalette} from './ink-palette.mjs';
 
-const header=`#version 300 es
+export const header=`#version 300 es
 precision highp float;
 `;
 // Texture coordinates here are fixed to the world or the local building.
 // Moving the camera should not move brush marks across a roof or tile seam.
-const brush=inkPalette+`
+export const brush=inkPalette+`
 float noise2(vec2 p){
  vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
  a+=dot(a,a.yzx+33.33);
@@ -18,7 +18,7 @@ float bleed(vec2 p){
             mix(noise2(i+vec2(0,1)),noise2(i+1.),f.x),f.y);
 }
 `;
-const camera=`
+export const camera=`
 uniform vec4 camera;
 vec2 project(vec2 p){return p*camera.xy+camera.zw;}
 `;
@@ -196,6 +196,8 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec4 pigment;
 uniform vec3 site;
 uniform mat2 toLocal;
+uniform mat2 bearing;
+uniform float rise;
 uniform bool floorOnly;
 out vec3 point;
 out vec3 shadow;
@@ -204,9 +206,9 @@ out vec3 base;
 out float inward;
 flat out int material;
 void main(){
- vec3 p=position;
+ vec3 p=vec3(bearing*position.xy,position.z);
  if(floorOnly)p=vec3((gl_VertexID%2==0?-355.:355.),(gl_VertexID<2?-255.:255.),-.05);
- vec3 view=viewSpace(p);
+ vec3 view=viewSpace(vec3(p.xy,p.z*rise));
  gl_Position=vec4(project(site.xy+site.z*view.xy),view.z,1.);
  point=vec3(toLocal*p.xy,p.z);
  shadow=sunSpace(p)*.5+.5;
@@ -255,6 +257,11 @@ float contour(){
 void main(){
  float light=sunLight();
  if(floorOnly){
+  if(!shadows){
+   vec2 offset=(point.xy-vec2(14.,-9.))/vec2(279.,199.);
+   float a=opacity*.48*(1.-smoothstep(.27,1.,dot(offset,offset)));
+   pixel=vec4(vec3(.072,.103,.081)*a,a);return;
+  }
   vec3 p=outline-vec3(0.,0.,.003);
   // Let the wall foot bleed just beyond the model, even on the unlit side.
   vec2 d=vec2(.0027,.0037);
@@ -333,8 +340,8 @@ void main(){
   float height=smoothstep(1.,32.,point.z);
   float pooled=bleed(point.xy*vec2(.055,.105));
   rgb*=mix(.84,1.08,height)+.18*(pooled-.5);
-  if(material==2)rgb*=vec3(.83,.94,.98);
-  if(material==1)rgb+=vec3(.107,.081,.043)*height;
+  if(material==2)rgb*=vec3(.68,.872,.966);
+  if(material==1)rgb+=vec3(.187,.152,.083)*height;
   if(winter&&material==2)rgb=mix(rgb,vec3(.87,.86,.79),height*pooled*.68);
  }
  rgb=inkWash(rgb,.77);

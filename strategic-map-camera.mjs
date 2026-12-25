@@ -4,7 +4,7 @@ import {armyPosition} from './strategic-campaign.mjs';
 import {METROPOLITAN_DETAIL_THRESHOLD} from './map-detail-level.mjs';
 export {METROPOLITAN_DETAIL_THRESHOLD,SETTLEMENT_DETAIL_THRESHOLD,MAP_DETAIL_NAMES,mapDetailLevel} from './map-detail-level.mjs';
 
-export const LOCAL_MAP_SIZE=560;
+export const LOCAL_MAP_SIZE=500;
 export const MIN_MAP_SIZE=9;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function clampMapView(view){

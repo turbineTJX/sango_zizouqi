@@ -100,7 +100,7 @@ export function settlementMesh(library,model,lod=2,season='summer'){
   skirt(color,rect(t,w,d,0),top);face(color,...top);
  }
  function roof(t,color,w,d,h,r=.52){
-  const n=lod===2?6:2,lip=h*.12;
+  const n=lod===2?6:lod?2:1,lip=h*.12;
   // Raised corners, concave pitch and a narrower, capped ridge.
   const outline=(f,z)=>{
    const rim=[],a=w*(1-f*(1-r))/2,b=d*(1-f*.955)/2;
@@ -122,8 +122,8 @@ export function settlementMesh(library,model,lod=2,season='summer'){
   }
  }
  function round(t,color,w,d,h,ratio,type,seed){
-  const jagged=type==='rock'||type==='tree',n=lod===2?(jagged?11:10):6;
-  const layers=jagged?type==='tree'?[[0,.5],[.22,1],[.64,.81],[1,.17]]:[[0,1],[.32,.93],[.73,.67],[.95,.39],[1,.19]]:[[0,1],[1,ratio]];
+  const jagged=type==='rock'||type==='tree',n=lod===2?(jagged?11:10):lod?6:4;
+  const layers=!lod&&jagged?[[0,.82],[.36,1],[1,.24]]:jagged?type==='tree'?[[0,.5],[.22,1],[.64,.81],[1,.17]]:[[0,1],[.32,.93],[.73,.67],[.95,.39],[1,.19]]:[[0,1],[1,ratio]];
   let prev;
   for(const [z,s]of layers){
    const ring=[];
@@ -151,7 +151,7 @@ export function settlementMesh(library,model,lod=2,season='summer'){
  }
  function arch(t,c,w,d,h){
   let last;
-  const n=lod===2?16:6;
+  const n=lod===2?16:lod?6:4;
   for(let i=0;i<=n;i++){
    const a=i/n*Math.PI,x=-w*Math.cos(a)*.5,z=h*(.53+.4*Math.sin(a));
    const edge=[t(x,d/2,z),t(x,d/2,h),t(x,-d/2,z),t(x,-d/2,h)];
@@ -170,6 +170,9 @@ export function settlementMesh(library,model,lod=2,season='summer'){
     continue;
    }
    const t=transform(base,x,y,z),seed=++serial,c=colors[name];
+   // Subpixel balusters, rafters and railing pins are invisible at this
+   // distance. Keep the walls and roofs that define the town silhouette.
+   if(!lod&&op==='box'&&Math.max(w,d,h)<12)continue;
    switch(op){
     case 'box':
      if(c[3]===0&&h<=.2)wash(c,12,t(0,0,h),rect(t,w,d,h));

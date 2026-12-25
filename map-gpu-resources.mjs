@@ -1,8 +1,8 @@
 import {ImageSource,Texture} from './vendor/pixi/pixi.mjs';
 import {MAP_GPU_PROFILE} from './map-gpu-assets.mjs';
 export class MapGPUResources{
- constructor(renderer,manifest,onChange){
-  Object.assign(this,{renderer,manifest,onChange,entries:new Map(),pending:new Map(),ready:[],sequence:0,active:0,disposed:false,pins:new Set(),wanted:new Set(),bytes:{art:0,terrain:0},uploads:0,uploadMaxMs:0,errors:0});
+ constructor(renderer,manifest,onChange,fixedTerrainBytes=0){
+  Object.assign(this,{renderer,manifest,onChange,entries:new Map(),pending:new Map(),ready:[],sequence:0,active:0,disposed:false,pins:new Set(),wanted:new Set(),bytes:{art:0,terrain:fixedTerrainBytes},uploads:0,uploadMaxMs:0,errors:0});
   this.worker=new Worker(new URL('./map-texture-worker.mjs',import.meta.url),{type:'module'});
   this.artURLs=new Set(Object.values(manifest.frames).flatMap(frames=>Object.values(frames).map(frame=>frame.url)));
   this.worker.onmessage=({data:m})=>{const job=this.pending.get(m.id);if(!job){m.bitmap?.close();return;}this.pending.delete(m.id);this.active--;if(this.disposed){m.bitmap?.close();return;}if(m.error){job.state='error';this.errors++;}else if(m.bitmap.width!==job.meta.width||m.bitmap.height!==job.meta.height){m.bitmap.close();job.state='error';this.errors++;}else{job.bitmap=m.bitmap;job.state='ready';this.ready.push(job);}if(job.state==='error'&&job.priority<0)this.onError?.(Error(m.error||'Invalid map texture dimensions'));this.onChange();this.pump();};
