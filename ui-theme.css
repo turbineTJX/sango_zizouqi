@@ -948,6 +948,18 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 :is(#app,#overlay-root) button.decision-item:is(:hover,:focus-visible){background:var(--ui-row-hover);border-color:var(--ui-accent);color:var(--ui-text)}
 :is(#app,#overlay-root) .decision-item>.icon{flex:none;color:var(--ui-accent);width:20px;height:20px}
 :is(#app,#overlay-root) .decision-item .roster-face{width:32px;height:32px}
+:is(#app,#overlay-root) .waiting-faces .decision-item{padding:1px}
+:is(#app,#overlay-root) .waiting-faces .roster-face{width:46px;height:46px}
+:is(#app,#overlay-root) button.order-stop{
+ width:38px;height:38px;display:flex;align-items:flex-start;justify-content:flex-start;
+ padding:1px;background:none;border:none;box-shadow:none;cursor:pointer;font-size:20px;line-height:24px;color:var(--ui-warning)
+}
+:is(#app,#overlay-root) button.order-stop>span{
+ box-sizing:border-box;width:26px;height:26px;border:1px solid var(--ui-warning-edge);text-align:center;
+ border-radius:50%;background:var(--ui-panel-recessed)
+}
+:is(#app,#overlay-root) button.order-stop:is(:hover,:focus-visible)>span{border-color:var(--ui-warning);background:var(--ui-row-hover)}
+@media(pointer:coarse){:is(#app,#overlay-root) button.order-stop{width:42px;height:42px}}
 .decision-preview{
  position:fixed;z-index:10001;pointer-events:none;white-space:pre-line;overflow-wrap:anywhere;
  width:max-content;max-width:min(23em,calc(100vw - 16px));box-sizing:border-box;

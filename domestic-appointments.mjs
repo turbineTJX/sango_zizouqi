@@ -50,7 +50,18 @@ export function cancelDomestic(s,officerId,reason='接到新的命令'){
  const traveler=missionOfficer(s,officerId);if(traveler&&traveler.unit.mission.type!=='diplomacy')recallOfficerMission(s,traveler.unit);
  cancelOrdersFor(s,[officerId],reason);
  const d=s.campaign.domestic,a=d.assignments.find(a=>a.officerId===officerId);if(!a)return;
- const c=town(s,a.cityId),x=a.action;
+ settleInterruption(s,a,reason);
+ d.assignments=d.assignments.filter(x=>x!==a);
+}
+
+// Stop the current job without revoking the appointment or its queued order.
+export function interruptDomesticWork(s,a,reason){
+ settleInterruption(s,a,reason);
+ a.action=null;a.waiting='待命';
+}
+
+function settleInterruption(s,a,reason){
+ const {officerId}=a,c=town(s,a.cityId),x=a.action;
  if(a.proposal){emit(s,a,'proposal-withdrawn',`${OFFICER_BY_ID[officerId].name}${reason}，提案已撤回，未扣钱粮。`,{proposalId:a.proposal.id,siteId:a.proposal.siteId});a.proposal=null;}
  if(x?.key==='persuade'){
   const project=s.campaign.talent.projects[talentKey(x.targetId,c.domestic.owner)];
@@ -62,7 +73,6 @@ export function cancelDomestic(s,officerId,reason='接到新的命令'){
   if(c.owner===c.domestic.owner)addCityGold(s,c,refund);
   const trade=x.key==='buy'?purchaseReceipt(0,x.cost,refund):x.key==='sell'?saleReceipt(0,0,0):{};
   emit(s,a,'cancel',`${domesticOfficer(s,officerId)?.unit.name||'执行人'}${reason}，${ACTIONS[x.key].name}中止${['build','research'].includes(ACTIONS[x.key].kind)?'，保留已完成进度':''}${refund?'，退回未使用费用'+refund+'金':''}。`,{spent:x.cost-refund,refund,...trade});}
- d.assignments=d.assignments.filter(x=>x!==a);
 }
 // A manual appointment takes over the direction without silently cancelling
 // paid work, outstanding proposals, or an officer's next explicit order.

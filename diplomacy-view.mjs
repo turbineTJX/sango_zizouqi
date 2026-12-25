@@ -173,7 +173,7 @@ export function diplomacyMarkup(s,draft={},proposalId=null){
  const risks=contracts.filter(p=>p.failure||p.clauses.some(c=>c.overdue)).map(p=>`<p class="decision-risk" role="status">${esc(FACTIONS[p.factions.find(f=>f!==own)]?.name)}：${esc(p.failure||'债务逾期')}</p>`).join('');
  const orders=d.orders.filter(q=>q.faction===own),after=orders.length?`<section class="strategy-ledger pending-orders"><h3>返城后安排 · ${orders.length}</h3>${orders.map(q=>`<article><div><b>${esc(strategicOrderLabel(s,q.command))}</b><small>${campaignDate(s,{day:q.requestedDay})} · ${q.choice==='now'?'召回中':'待返城'}</small>${q.officerIds.map(id=>{
   const u=people.get(id)?.unit;
-  return officerItem(u||OFFICER_BY_ID[id],[['当前',u?.mission?journeyStatus(s,u.mission):'等待同行武将'],['返城后',strategicOrderLabel(s,q.command)]]);
+  return officerItem(u||OFFICER_BY_ID[id],[['当前',u?.mission?journeyStatus(s,u.mission):'等待同行武将'],['返城后',strategicOrderLabel(s,q.command)]],{portraitOnly:true});
  }).join('')}</div><button class="button secondary" data-action="diplomacy-cancel-order" data-order="${q.id}" ${editable?'':'disabled'}>取消安排</button></article>`).join('')}</section>`:'';
  const plan=diplomaticPlanPreview(s,draft['diplomacy-goal']||policy.goal,draft['diplomacy-target']??policy.target);
  const nextDay=nextCampaignPlanningDay(s.campaign.day);

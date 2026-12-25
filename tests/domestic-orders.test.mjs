@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,serializeCampaign,validateCampaign,splitCampaignArmy,mergeCampaignArmies,setObserverFaction} from './helpers/auto-domestic-campaign.mjs';
 import {issueCommand} from '../engine.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,cancelDomestic,removeDomesticOrder,beginDomesticTurn} from '../domestic.mjs';
-import {cancelPlayerOrder,requestStrategicOrder,requestFactionOrder,resolveStrategicOrders,strategicOrderLabel} from '../strategic-orders.mjs';
+import {cancelPlayerOrder,executePendingOrder,requestStrategicOrder,requestFactionOrder,resolveStrategicOrders,strategicOrderLabel} from '../strategic-orders.mjs';
 import {pendingOrdersMarkup} from '../strategic-order-view.mjs';
 import {domesticDirectionMarkup} from '../domestic-direction-view.mjs';
 import {projectFactionTasks} from '../ai-policy/task-ledger.mjs';
@@ -77,6 +77,74 @@ test('queued departure reserves the exact garrison and leaves only after its act
  beginDomesticTurn(s);assert.equal(army.units.length,count);restore(s);
  const copy=restore(s);advance(s,61);advance(copy,61);assert.equal(serializeCampaign(s),serializeCampaign(copy));assert.equal(s.campaign.domestic.orders.length,0);assert.equal(assignmentFor(s,id),undefined);assert.ok(s.armies.some(a=>a.units.some(u=>u.id===id)&&a.target==='chenliu'));
  assert.ok(!s.campaign.domestic.events.some(e=>e.phase==='order-done'&&e.day<51));restore(s);
+});
+function waitingPair(){
+ const s=newCampaign(203,'guandu-200'),ids=['cao','dun'];
+ assert.equal(assignDomestic(s,'xuchang','commerce','cao'),null);
+ assert.equal(assignDomestic(s,'xuchang','technology','dun'),null);
+ beginDomesticTurn(s);
+ assert.ok(requestFactionOrder(s,'cao',{kind:'expedition',cityId:'xuchang',officerIds:ids,leader:'cao',advisor:'dun',target:'chenliu'},'after').queued);
+ return {s,q:s.campaign.domestic.orders[0]};
+}
+test('单独停办保留同行编制，存读后点最后一个人或整条立即执行都只出发一次',()=>{
+ for(const mode of ['all','individual','mixed']){
+  let {s,q}=waitingPair();
+  const [cao,dun]=q.waits,other=structuredClone(assignmentFor(s,'dun').action);
+  if(mode!=='all'){
+   assert.ok(executePendingOrder(s,q.id,cao).queued);
+   s=restore(s);
+   assert.deepEqual(s.campaign.domestic.orders[0],{...q,waits:[dun]});
+   assert.equal(assignmentFor(s,'cao').action,null);
+   assert.equal(s.cities.find(c=>c.id==='xuchang').domestic.suspended.id,cao.actionId);
+   assert.deepEqual(assignmentFor(s,'dun').action,other);
+   assert.ok(executePendingOrder(s,q.id,cao).error);
+   resolveStrategicOrders(s);assert.equal(s.armies.length,0);
+  }
+  assert.ok(executePendingOrder(s,q.id,mode==='individual'?dun:null).applied);
+  assert.ok(executePendingOrder(s,q.id).error);
+  s=restore(s);
+  assert.equal(s.campaign.domestic.orders.length,0);
+  assert.deepEqual(s.armies.map(a=>[a.target,a.units.map(u=>u.id)]),[['chenliu',q.officerIds]]);
+  for(const id of q.officerIds)assert.equal(s.campaign.domestic.workHistory[id][0].status,'interrupted');
+  assert.deepEqual(s.campaign.domestic.events.filter(e=>e.result.orderId===q.id).map(e=>e.phase),['order-done','order-wait']);
+ }
+});
+test('单人停办后其余人按原工期结算，全员自动出发',()=>{
+ const {s,q}=waitingPair();
+ assert.ok(executePendingOrder(s,q.id,q.waits[0]).queued);
+ const copy=restore(s);copy.campaign.ai.lastPlanDay=copy.campaign.day;
+ advance(copy,10);
+ assert.equal(assignmentFor(copy,'cao').action,null);
+ assert.equal(assignmentFor(copy,'dun').action.id,q.waits[1].actionId);
+ assert.equal(copy.campaign.domestic.orders.find(order=>order.id===q.id).waits.length,1);
+ advance(copy,11);
+ const result=copy.campaign.domestic.workHistory.dun[0];
+ assert.equal(result.actionId,q.waits[1].actionId);
+ assert.ok(['completed','failed'].includes(result.status));
+ assert.ok(copy.armies.some(a=>a.target==='chenliu'&&q.officerIds.every(id=>a.units.some(u=>u.id===id))));
+ assert.equal(copy.campaign.domestic.events.filter(e=>e.result.orderId===q.id&&e.phase==='order-done').length,1);
+ restore(copy);
+});
+test('等待改任可随时立即执行，已付工坊保留进度',()=>{
+ const {s,c,id}=busyFixture(),action=structuredClone(assignmentFor(s,id).action);
+ assert.ok(requestStrategicOrder(s,{kind:'assign',cityId:c.id,officerIds:[id],direction:'commerce'},'after').queued);
+ assert.ok(executePendingOrder(s,s.campaign.domestic.orders[0].id).applied);
+ const copy=restore(s);
+ assert.equal(assignmentFor(copy,id).direction,'commerce');
+ assert.deepEqual(copy.cities.find(city=>city.id===c.id).domestic.suspended,action);
+ assert.equal(copy.campaign.domestic.orders.length,0);
+});
+test('过期、观战、执行阶段和无效军令不能中止任何事务',()=>{
+ const {s,q}=waitingPair();
+ for(const change of [world=>world.campaign.allAI=true,world=>world.campaign.phase='executing',world=>world.campaign.domestic.orders[0].faction='yuan',world=>world.campaign.domestic.orders[0].target='missing']){
+  const world=structuredClone(s);change(world);const old=structuredClone(world);
+  assert.ok(executePendingOrder(world,q.id).error);
+  assert.ok(executePendingOrder(world,q.id,q.waits[0]).error);
+  assert.deepEqual(world,old);
+ }
+ const before=serializeCampaign(s);
+ assert.ok(executePendingOrder(s,q.id,{...q.waits[0],actionId:q.waits[1].actionId}).error);
+ assert.equal(serializeCampaign(s),before);
 });
 test('waiting departure prevents idle members from picking new work across turns',()=>{
  const {s,army,id}=busyFixture(),other=army.units.find(u=>u.id!==id).id;

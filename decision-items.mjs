@@ -11,8 +11,8 @@ export function decisionItem({symbol,person,title,label,facts,table}){
  return `<button type="button" class="decision-item" data-preview="${esc(tip)}" data-list-detail="${esc(JSON.stringify(detail))}" aria-label="${esc(title)}" aria-haspopup="dialog">${mark}${label?`<span>${esc(label)}</span>`:''}</button>`;
 }
 
-export function officerItem(person,facts,suffix=''){
- return decisionItem({person,title:person.name,label:person.name+suffix,facts:facts.filter(([,value])=>value!=null&&value!=='')});
+export function officerItem(person,facts,{portraitOnly=false}={}){
+ return decisionItem({person,title:person.name,label:portraitOnly?'':person.name,facts:facts.filter(([,value])=>value!=null&&value!=='')});
 }
 
 // Render outside scrollable tables, including the sticky columns of pickers.

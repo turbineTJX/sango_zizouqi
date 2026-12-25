@@ -1160,8 +1160,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:37.815Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-25T10:10:21.543Z",
+    "sourceHash": "38ccf631035481efd00ca84ce6e17e7685120a6e3f486690943c70cbf210ade2"
   },
   "waiting": {
     "title": "移到等待武将头像上核对事务、状态和剩余天数",
@@ -1172,8 +1172,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:49:19.849Z",
-    "sourceHash": "87833f6b96a57c7c6d61c2c23725178573ce8af28f4d94c810f43508dc63c0d9"
+    "capturedAt": "2026-12-25T10:10:22.761Z",
+    "sourceHash": "38ccf631035481efd00ca84ce6e17e7685120a6e3f486690943c70cbf210ade2"
   },
   "postbattle-roles": {
     "title": "战后军团缺职时暂停补任",
@@ -3992,7 +3992,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:53:58.655Z",
-    "sourceHash": "7067c3db94d8100c900d66017ccfd7d58add8999bedfacf2e758e1aa52ff4077"
+    "capturedAt": "2026-12-25T10:10:09.385Z",
+    "sourceHash": "1b698420bb8d37827d3c822c065e98e1ea436e69c79807212eeef2bab8320a6d"
   }
 }

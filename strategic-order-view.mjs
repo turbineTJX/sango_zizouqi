@@ -87,14 +87,21 @@ export function interruptionMarkup(s,{command,work,replacing,duties=[]}){
 export function pendingOrdersMarkup(s){
  const orders=s.campaign.domestic.orders.filter(q=>q.faction===playerFaction(s));if(!orders.length)return '';
  return `<section class="strategy-ledger pending-orders"><h3>待执行命令 · ${orders.length}</h3>${orders.map(q=>{
-  const cancel=canPlayerCancelOrder(s,q)?`<button class="button secondary" data-action="campaign-cancel-order" data-order="${q.id}">取消命令</button>`:'';
+  const editable=canPlayerCancelOrder(s,q);
+  let canStart=q.notBeforeDay>s.campaign.day;
   const waits=q.waits.map(({officerId,actionId})=>{
    const person=OFFICER_BY_ID[officerId],work=currentDomesticWork(s,officerId);
-   if(work?.actionId!==actionId)return officerItem(person,[['状态','原事务已完成，等待同行武将']],'　待同行');
-   const days=remainingDaysText(work.remaining)+' 天';
-   return officerItem(person,[['事务',work.title],['目标',work.target],['状态',work.paused?'暂停':'办理中'],['剩余',days]],work.paused?'　暂停':'　'+days);
+   if(work?.actionId!==actionId)return officerItem(person,[['状态','原事务已完成，等待同行武将']],{portraitOnly:true});
+   const returning=missionOfficer(s,officerId)?.unit.mission.phase==='return';
+   const face=officerItem(person,[['事务',work.title],['目标',work.target],['状态',returning?'返城后执行':work.paused?'暂停':'办理中'],['剩余',returning?'':remainingDaysText(work.remaining)+' 天']],{portraitOnly:true});
+   if(!editable||returning)return face;
+   canStart=true;
+   const label=esc(`中止${person.name}的${work.title}，保留这条命令`);
+   return `<span class="waiting-officer">${face}<button type="button" class="order-stop" data-action="campaign-order-stop" data-order="${q.id}" data-officer="${esc(officerId)}" data-work="${actionId}" title="${label}" aria-label="${label}"><span>×</span></button></span>`;
   }).join('');
-  return `<article><div><b>${esc(strategicOrderLabel(s,q))}</b><small>${esc(s.cities.find(c=>c.id===q.cityId)?.name)} · ${campaignDate(s,{day:q.requestedDay})}</small>${waits?'<div class="decision-items">等待人员 '+waits+'</div>':''}</div>${cancel}</article>`;
+  const now=canStart?`<button class="button primary" data-action="campaign-order-now" data-order="${q.id}" title="中止本条命令中所有等待武将的当前事务，外出武将返城后执行">立即执行</button>`:'';
+  const controls=editable?`<div class="pending-actions">${now}<button class="button secondary" data-action="campaign-cancel-order" data-order="${q.id}">取消命令</button></div>`:'';
+  return `<article><div><b>${esc(strategicOrderLabel(s,q))}</b><small>${esc(s.cities.find(c=>c.id===q.cityId)?.name)} · ${campaignDate(s,{day:q.requestedDay})}</small>${waits?'<div class="decision-items waiting-faces" role="group" aria-label="等待人员">'+waits+'</div>':''}</div>${controls}</article>`;
  }).join('')}</section>`;
 }
 export function officerWorkMarkup(s,id){

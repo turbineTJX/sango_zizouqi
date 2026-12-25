@@ -12,7 +12,7 @@ import {peacefulCities,fieldFromCity} from './helpers/field-campaign.mjs';
 import {personnelSpeed,TRANSPORT_SPEED,advancePersonnel,transportEnemy} from '../personnel-movement.mjs';
 import {fateRoll,officerLossResult,resolveOfficerLoss,releaseCaptive,updateCaptives,ransomCost} from '../officer-fates.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
-import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {requestStrategicOrder,executePendingOrder} from '../strategic-orders.mjs';
 import {campaignInfoDetail} from '../campaign-info.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function advance(s,target){for(let i=0;i<500&&s.campaign.day<target;i++){if(s.campaign.phase==='planning')beginExecution(s);for(const b of activeBattles(s).filter(b=>b.awaiting))chooseEncounter(s,b.id,false);advanceCampaignDay(s);}assert.equal(s.campaign.day,target);}
@@ -23,6 +23,19 @@ test('talent recruiters really travel, cannot act locally, and return after thei
 });
 test('an immediate new order recalls the recruiter physically before execution',()=>{
  const {s,o}=mission();advance(s,11);const command={kind:'transfer',cityId:'xuchang',officerIds:[o.unit.id],target:'chenliu',cargo:{grain:0,manpower:0}};assert.ok(requestStrategicOrder(s,command).confirmation);assert.ok(requestStrategicOrder(s,command,'now').queued);assert.equal(o.unit.mission.phase,'return');assert.equal(o.destination,null);const copy=restore(s);advance(s,21);advance(copy,21);assert.equal(serializeCampaign(s),serializeCampaign(copy));assert.equal(o.location,'chenliu');restore(s);
+});
+test('等待中的外访武将中止后按原路返城，读档后自动调任',()=>{
+ const {s,o}=mission(),id=o.unit.id;advance(s,11);
+ assert.ok(requestStrategicOrder(s,{kind:'transfer',cityId:'xuchang',officerIds:[id],target:'chenliu'},'after').queued);
+ const q=s.campaign.domestic.orders.find(q=>q.officerIds.includes(id));
+ assert.ok(executePendingOrder(s,q.id,q.waits[0]).returning);
+ assert.ok(executePendingOrder(s,q.id,q.waits[0]).error);
+ const copy=restore(s),traveler=copy.campaign.idle.find(p=>p.unit.id===id);
+ assert.equal(traveler.unit.mission.phase,'return');
+ assert.equal(traveler.destination,null);
+ advance(copy,21);
+ assert.equal(traveler.location,'chenliu');
+ assert.ok(!copy.campaign.domestic.orders.some(entry=>entry.id===q.id));restore(copy);
 });
 test('express transports outrun armies but swept enemy crossings cause total loss without a battle',()=>{
  const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang'),id='dun';

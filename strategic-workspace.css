@@ -649,7 +649,11 @@ body:has(.strategy-map-first){overflow:hidden}
 /* Compare candidates in one view and keep the current selection nearby. */
 .selection-lineup{position:sticky;top:0;z-index:3;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;background:#303a30;color:#f3e5c5;border:1px solid #ad925e;box-shadow:0 3px 6px #121a1829}
 .selection-lineup>.officer-lineup{flex:1;min-width:0;max-height:88px;overflow:auto}
+.pending-orders>article{flex-wrap:wrap}
 .pending-orders>article>div{min-width:0}
+.pending-orders .pending-actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-2);margin-left:auto}
+.pending-orders .waiting-faces{display:flex;margin-top:var(--ui-space-2)}
+.waiting-officer{display:inline-flex;align-items:flex-start}
 .pending-orders>article>.button{flex:none}
 .command-selection-status .order-risk{max-height:4.8em;overflow:auto}
 .technology-profile.technology-fields>div{flex-wrap:wrap}

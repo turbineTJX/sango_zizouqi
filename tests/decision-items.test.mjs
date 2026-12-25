@@ -21,6 +21,9 @@ test('同一军令的头像分别对应各自等待的事务，中止等待后�
  assignmentFor(s,'dun').action.paused=true;
  const before=serializeCampaign(s),html=pendingOrdersMarkup(s);
  assert.deepEqual([...html.matchAll(/data-art-portrait="([^"]+)"/g)].map(m=>m[1]),ids);
+ assert.doesNotMatch(visible(html),/曹操|夏侯惇|等待人员|暂停|天/);
+ assert.deepEqual([...html.matchAll(/data-action="campaign-order-stop"[^>]+data-officer="([^"]+)"/g)].map(m=>m[1]),ids);
+ assert.match(html,/data-action="campaign-order-now"/);
  const tips=[...html.matchAll(/data-preview="([^"]+)"/g)].map(m=>m[1]);
  assert.match(tips[0],/^曹操.*扩建市场.*办理中.*30 天/s);
  assert.match(tips[1],/^夏侯惇.*农垦法.*暂停.*10 天/s);
@@ -28,6 +31,7 @@ test('同一军令的头像分别对应各自等待的事务，中止等待后�
  // The original job has finished but the other participant is still busy.
  assignmentFor(s,'cao').action=null;
  assert.match(pendingOrdersMarkup(s),/data-preview="曹操[^"]*等待同行武将"/);
+ assert.doesNotMatch(pendingOrdersMarkup(s),/data-action="campaign-order-stop"[^>]+data-officer="cao"/);
 });
 
 test('头像和提示中的自建姓名逐字转义',()=>{

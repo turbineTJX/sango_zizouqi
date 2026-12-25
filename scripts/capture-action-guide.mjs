@@ -1727,6 +1727,8 @@ const groups={
   assert.equal(await tip.count(),0);
   await faces.first().focus();
   await page.keyboard.press('Tab');
+  assert.match(await page.locator(':focus').getAttribute('aria-label'),/中止曹操的扩建市场/);
+  await page.keyboard.press('Tab');
   assert.match(await tip.innerText(),/夏侯惇.*农垦法/s);
   await page.keyboard.press('Enter');
   assert.match(await page.locator('dialog.list-detail[open]').innerText(),/夏侯惇.*农垦法/s);
@@ -1740,7 +1742,24 @@ const groups={
    assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().bottom<=innerHeight+1));
    await dialog.getByRole('button',{name:'返回'}).tap();
    assert.deepEqual(await save(),before);
+   assert.ok(await page.locator('.pending-orders').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   }
+  const stop=page.locator('.pending-orders .order-stop');
+  assert.equal(await stop.count(),2);
+  await stop.first().tap();
+  const partial=await save(),order=partial.campaign.domestic.orders[0];
+  assert.deepEqual(order.officerIds,ids);
+  assert.deepEqual(order.waits.map(w=>w.officerId),['dun']);
+  assert.equal(partial.campaign.domestic.workHistory.cao[0].status,'interrupted');
+  await page.reload();await page.locator('.world-turn').waitFor();await dismiss();
+  await click('journal');await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
+  assert.equal(await faces.count(),1);
+  assert.equal(await stop.getAttribute('data-officer'),'dun');
+  await page.locator('[data-action="campaign-order-now"]').tap();
+  const done=await save();
+  assert.equal(done.campaign.domestic.orders.length,0);
+  assert.equal(done.campaign.domestic.workHistory.dun[0].status,'interrupted');
+  assert.ok(done.armies.some(a=>a.target==='chenliu'&&ids.every(id=>a.units.some(u=>u.id===id))));
  },
  async timing(){
   const busy=busyFixture();await load(busy.s,'有实际在办工程的演示存档');await city();await click('city-domestic');await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();await a('campaign-pick').filter({visible:true}).first().click();await page.locator(`[data-personnel-choice="${busy.id}"]`).check();await click('campaign-pick-confirm');await shot('timing','冲突事务的立即或完成后执行');await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();

@@ -3,7 +3,7 @@
   "workflows": 113,
   "chapters": 14,
   "screenshots": 309,
-  "referenceHash": "f2c43e5eaf58b186721413f388a610f20abbc2447a298b80d3f30dea93fe34b4",
+  "referenceHash": "023c86335edc76721c7a18dd1660d03e4e8770fb0cbae177e917d64210789029",
   "items": [
     {
       "id": "action-85",
@@ -598,7 +598,8 @@
       "id": "action-45",
       "name": "立即执行",
       "screenshots": [
-        "timing"
+        "timing",
+        "waiting-people"
       ]
     },
     {

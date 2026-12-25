@@ -113,7 +113,7 @@ import {previewBattlePlacement} from './battle-deployment.mjs';
 import {updateAppointmentSelection} from './army-appointments-view.mjs';
 import {tacticUsesLeft,tacticUseLimit,tacticThresholdText} from './tactic-tempo.mjs';
 import {commanderStratagems,selectStratagemSource,stratagemEffectText,stratagemEffectSummary} from './stratagems.mjs';
-import {cancelPlayerOrder,currentDomesticWork,requestStrategicOrder,strategicOrderLabel} from './strategic-orders.mjs';
+import {cancelPlayerOrder,executePendingOrder,currentDomesticWork,requestStrategicOrder,strategicOrderLabel} from './strategic-orders.mjs';
 import {DIRECTIONS,pendingDomesticProposals,decideDomesticProposal,setGovernorApproval,assignmentFor} from './domestic.mjs';
 import {domesticApprovalMarkup,visibleDomesticProposals} from './domestic-proposal-view.mjs';
 import {interruptionMarkup,officerWorkMarkup,reassignmentMarkup} from './strategic-order-view.mjs';
@@ -2881,6 +2881,14 @@ function handleCampaignAction(action,el){
   if(action==='campaign-info-tab'||action==='campaign-info-home'||action==='campaign-info-scope'){selectInfoDirectory(ui,el.dataset.kind||ui.infoView.type,el.dataset.scope||ui.infoView.scope);renderModal();return true;}
   if(action==='campaign-info-clear'){ui.infoView.query='';renderModal();document.querySelector('#campaign-info-query')?.focus({preventScroll:true});return true;}
   if(action==='campaign-order-choice'){submitStrategicOrder(ui.interruption.command,el.dataset.choice);return true;}
+  if(action==='campaign-order-stop'||action==='campaign-order-now'){
+   const stop=action==='campaign-order-stop'?{officerId:el.dataset.officer,actionId:Number(el.dataset.work)}:null;
+   const result=executePendingOrder(state,Number(el.dataset.order),stop);
+   if(result.error){toast(result.error,'error');return true;}
+   save();render();
+   toast(result.applied?'命令已执行':result.returning?'已下令折返，待武将返城后执行':'已中止该武将的事务，继续等待');
+   return true;
+  }
   if(action==='campaign-cancel-order'){
    if(cancelPlayerOrder(state,Number(el.dataset.order))){save();render();}
    return true;

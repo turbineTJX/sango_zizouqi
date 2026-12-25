@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pending": 102,
+  "pending": 100,
   "missing": [],
   "items": [
     {
@@ -4232,9 +4232,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:47.138Z",
+      "note": "复跑手动委任、统一委任改派与内政提案，比较已选人、表头说明、协作、改派及提案截图。停办只在待执行命令开放，以上流程与截图仍适用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
         "appointments",
@@ -4474,6 +4474,7 @@
       "pending": true,
       "reasons": [
         "代码关联清单已修改",
+        "步骤或截图已修改",
         "关联代码已修改"
       ],
       "changes": [
@@ -4488,6 +4489,7 @@
         "data/design/s11-signatures.mjs",
         "data/design/tactics.mjs",
         "decision-items.mjs",
+        "domestic-appointments.mjs",
         "domestic-cooperation.mjs",
         "domestic-direction-view.mjs",
         "domestic-feedback.mjs",
@@ -5209,6 +5211,7 @@
         "data/design/s11-signatures.mjs",
         "data/design/tactics.mjs",
         "decision-items.mjs",
+        "domestic-appointments.mjs",
         "domestic-cooperation.mjs",
         "domestic-direction-view.mjs",
         "domestic-feedback.mjs",
@@ -5465,9 +5468,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:47.138Z",
+      "note": "复跑手动委任、统一委任改派与内政提案，比较已选人、表头说明、协作、改派及提案截图。停办只在待执行命令开放，以上流程与截图仍适用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
         "opening",
@@ -5583,9 +5586,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:47.138Z",
+      "note": "复跑手动委任、统一委任改派与内政提案，比较已选人、表头说明、协作、改派及提案截图。停办只在待执行命令开放，以上流程与截图仍适用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
       ]
@@ -7099,9 +7102,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:51.721Z",
+      "note": "实测新增与解散城内部队、空身调任。核对编制核阅、解散返还、人员选择及空身调任核阅，保留姓名和兵员变更，操作及原图仍适用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "formation"
       ]
@@ -7385,9 +7388,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:51.721Z",
+      "note": "实测新增与解散城内部队、空身调任。核对编制核阅、解散返还、人员选择及空身调任核阅，保留姓名和兵员变更，操作及原图仍适用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "disband",
         "formation"
@@ -11889,9 +11892,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:51.721Z",
+      "note": "实测新增与解散城内部队、空身调任。核对编制核阅、解散返还、人员选择及空身调任核阅，保留姓名和兵员变更，操作及原图仍适用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "lightTransfer",
         "transportMovement"
@@ -12924,37 +12927,9 @@
     {
       "id": "action-45",
       "name": "立即执行",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "art-strategic-map.mjs",
-        "battle-feedback.mjs",
-        "column-help.mjs",
-        "data/design/assignments.mjs",
-        "data/design/battle-branches.mjs",
-        "data/design/building-effects.mjs",
-        "data/design/buildings.mjs",
-        "data/design/s11-signatures.mjs",
-        "data/design/tactics.mjs",
-        "decision-items.mjs",
-        "famous-officers.mjs",
-        "map-3d-renderer.mjs",
-        "map-3d-shaders.mjs",
-        "map-3d-terrain.mjs",
-        "map-detail-level.mjs",
-        "map-gpu-renderer.mjs",
-        "map-screen-labels.mjs",
-        "number-rules.mjs",
-        "page-guides.mjs",
-        "road-network-view.mjs",
-        "strategic-order-view.mjs",
-        "strategic-workspace.css",
-        "ui-theme.css"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -13039,11 +13014,12 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:31:37.424Z",
-      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "timing"
+        "timing",
+        "waitingPeople"
       ]
     },
     {
@@ -13136,8 +13112,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
       "screenshots": "recaptured",
       "captureGroups": [
         "timing"
@@ -13146,37 +13122,9 @@
     {
       "id": "action-47",
       "name": "返回修改",
-      "pending": true,
-      "reasons": [
-        "代码关联清单已修改",
-        "关联代码已修改"
-      ],
-      "changes": [
-        "app.js",
-        "art-strategic-map.mjs",
-        "battle-feedback.mjs",
-        "column-help.mjs",
-        "data/design/assignments.mjs",
-        "data/design/battle-branches.mjs",
-        "data/design/building-effects.mjs",
-        "data/design/buildings.mjs",
-        "data/design/s11-signatures.mjs",
-        "data/design/tactics.mjs",
-        "decision-items.mjs",
-        "famous-officers.mjs",
-        "map-3d-renderer.mjs",
-        "map-3d-shaders.mjs",
-        "map-3d-terrain.mjs",
-        "map-detail-level.mjs",
-        "map-gpu-renderer.mjs",
-        "map-screen-labels.mjs",
-        "number-rules.mjs",
-        "page-guides.mjs",
-        "road-network-view.mjs",
-        "strategic-order-view.mjs",
-        "strategic-workspace.css",
-        "ui-theme.css"
-      ],
+      "pending": false,
+      "reasons": [],
+      "changes": [],
       "groups": [
         "本旬安排与改派",
         "战略页面与地图选路",
@@ -13261,9 +13209,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:31:37.424Z",
-      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "timing"
       ]
@@ -13354,8 +13302,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
       "screenshots": "recaptured",
       "captureGroups": [
         "timing",
@@ -13980,9 +13928,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:56.957Z",
+      "note": "实测使臣选人、方案审批与交涉，比较使臣候选、条款及待答复截图。仅返城后安排收起头像旁姓名，以上页面、步骤与图片不受影响。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
         "localTechnology",
@@ -14414,9 +14362,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:56.957Z",
+      "note": "实测使臣选人、方案审批与交涉，比较使臣候选、条款及待答复截图。仅返城后安排收起头像旁姓名，以上页面、步骤与图片不受影响。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
       ]
@@ -14515,9 +14463,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-25T10:16:56.957Z",
+      "note": "实测使臣选人、方案审批与交涉，比较使臣候选、条款及待答复截图。仅返城后安排收起头像旁姓名，以上页面、步骤与图片不受影响。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
       ]

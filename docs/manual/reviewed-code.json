@@ -8009,7 +8009,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b": {
+    "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "846a37f7a512b895ebbfa514b09b97cd87ccd0e37032a4248b6da7d733071264",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -8062,7 +8062,7 @@
       "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
       "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
       "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-      "app.js": "6c88386b1fa2790f46d7aeea38fd7ce50be65e109ad627904105469ea9cca329",
+      "app.js": "cd3d5447b403f1c8e566eccfd629f63e6e0b438c40297d303ee0d9acc0685ae8",
       "appointment-methods.mjs": "607570b8792da658eed748a0fea6f0474355519892da70663b3aefb6f8efb959",
       "aptitude-display.mjs": "70ce9cb7b3fec5646f193394cb179ecf4fad47910a00e152bc77e58e854d6d9c",
       "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -8290,7 +8290,7 @@
       "data/officer-traits.mjs": "9a38347aa1ff6b261e1f091ce0f719f1de75b9973968b4ce7424a1397e17b339",
       "data/officers-source.json": "e4199bceb5ab613372970b84fdd2e1fbf495242a95a44de6ae7c39dd9a5572b8",
       "data/officers.mjs": "485f205fd69daece6e29d0fcbb2023704498b015bd4e7bff9554994967ee7503",
-      "decision-items.mjs": "625b476ec5be637801a73a836d790df9365898ef3e2287ee7898895f99845b70",
+      "decision-items.mjs": "ca09313e843c769cebd6ba111de12c68be501f7383a44c73492e5d20ad8113e3",
       "decision-summary-view.mjs": "66de6c34be37393f7aea96e53c956121e7d16d8d944692bdcb03d19522901399",
       "defense-line.mjs": "bb9a41df1aed0c2826d1c65eefb88b79965bbe49dc9f334c87367c28c96ceaed",
       "deployment-support.mjs": "17e1af2f50c7a57cd25723be7db0bec7b808c2b7eff5b47fc34f0816cfaea09e",
@@ -8298,7 +8298,7 @@
       "design-strategy-validation.mjs": "48cfae5122ac7dca6eb928fc868ba68802648b20e89fe88ab785274921b72403",
       "detail-panels.mjs": "0318c2823908876f8ba61e507d16189fa8fefd9c8e8a80702bc5e13018d0ad82",
       "diplomacy-relations.mjs": "d86571e07f1d03d1e2b988d0e6015c306b678e9b5af70b41d6a716c6270b519f",
-      "diplomacy-view.mjs": "e011b5ca17dd29a890bc34b7181692d6c9960c643804f884f6757d57d34ad2c6",
+      "diplomacy-view.mjs": "e08b0ae05758ce205d22348ef3783ba0a80b65c0e7f7861ea2796b65ec200f6c",
       "diplomacy.mjs": "93760ce616b4f5fa549549240d40ab85238e4728c02d749d1ff83d4dd69f3f35",
       "diplomatic-access.mjs": "c21e01444177c5f9a28b2cda53d40bf0388229f59b5082c63a11a7244dda5697",
       "diplomatic-labels.mjs": "39c108029ccd621ac2e560c491b08726fc7d0ed3dd520f5acca36a161ce9f899",
@@ -8307,7 +8307,7 @@
       "diplomatic-proposals.mjs": "fe42c88e50d05aa80b1d06f35a09ffa217416f38ed743a2c63fcad24dab68233",
       "diplomatic-traits.mjs": "f125913542785aefae42559cfe0db00de0f42a4974da30ca91b628796d2cf28e",
       "diplomatic-travel.mjs": "daa875750b457e3d514e4c8b31d1ba09b57288b79146bce73d7331b1ae933ce2",
-      "domestic-appointments.mjs": "3c5117ec460065115c18f0f171599ebc500e3272addbb2d72edd80f7fa15fa33",
+      "domestic-appointments.mjs": "8932cbc0f142ff98dcb0e00880fc41a74ae52d80359ee1f22e3f8cbfa2872dfc",
       "domestic-candidates.mjs": "be8323f6ae713ef6eea517564acaec1b5a1f0994c247b62fac04badecd83d219",
       "domestic-cooperation.mjs": "866e51d579470d805deb5797550f90d2a593b5d5b4286b5af946cf8e70d459d0",
       "domestic-designs.mjs": "ca0c030d3c364f50d7e8c7a3bd21533c33bad25c39437ea975f7ef090e5111ce",
@@ -8507,8 +8507,8 @@
       "strategic-map-camera.mjs": "224f6de4de6ce9e6629de62d1a4839e8d0066ee4a30e90c70254bb008701fed4",
       "strategic-movement.mjs": "a8e5df0d74269faaafb246feb11438f5a3ae6a78514ed06f6cbaf4aae6dbb7ff",
       "strategic-opposition.mjs": "305e4dcae9d2c4a812cbfb2defc3374e27c154e35db9c03ff3abcd670955b21a",
-      "strategic-order-view.mjs": "fba96ed2bb658dcbeafd55e59d7c69a9e5e353739dabad1049207ecfd41c0855",
-      "strategic-orders.mjs": "917fb635533d6046755d1e5d104e742dd076697ef30802bd5cecd5fe2e8199bf",
+      "strategic-order-view.mjs": "e86c0f8da2504ff1518295bc024520b2bcf61cad5a416125d0d83c60f62bf893",
+      "strategic-orders.mjs": "f1e9acbbb22ff612f8c2b701a746fe8079c147776ac02d993e73721ad94d70f1",
       "strategic-page.mjs": "8c68b7af8889ed01f8a0e4c5e4fa01daeb282d7626f55b6ec513bc4303155e33",
       "strategic-personnel.mjs": "25c7bcc1c4a778305c33926e257782991c23fba6bc84842cd776097accfa9c1e",
       "strategic-planner.mjs": "772cf396dbd3da2979400cce282d9a02c1183dde1b6ae8aedafc922bd2bf44ea",
@@ -8530,7 +8530,7 @@
       "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
       "strategic-view.mjs": "092181f25f2caac4e34c013ced53d853fceda025da12329e323a92851d824400",
       "strategic-vision.mjs": "946cb68b09e24ae18ff092139ecb06b9095586d5b69eb14c985ac654557ab9d0",
-      "strategic-workspace.css": "d9a7602e82836ad736ca82e20901fc59e9d97b831b7e1de94480b717211be80e",
+      "strategic-workspace.css": "7026f6396124334222272dc5705962b40e99ef5061f323aeacec32d542c59c71",
       "strategic.css": "a7825f97b049724a275875bca850fb6ab3cd5ae992833c03682991cc34e63e4a",
       "styles.css": "fc0bf67d5fabbbdc63a4c145d40e8b1325d898719aceb7cac43dd85840e4bb78",
       "sw.js": "93a339c178977bae2b2f15422e390b0405eda2021d350534fd0ba47a3a0592b4",
@@ -8603,7 +8603,7 @@
       "ui-materials/scout.svg": "fa5b955ab4720e0b0a65cbf8637585571ec975420473075691767a5e8bb423de",
       "ui-materials/standard.svg": "8bbbd6a213de371b6df3b05999242a5a1e3d71a912ef46e258cb6235199acb4a",
       "ui-materials/treaty.svg": "50d4b0030b80c3f1ad469dfdd355f58f4f8f706429c5e541e075604e1bfb2c71",
-      "ui-theme.css": "b94ff3e6c5465b119f97ae073224fd0ce333e00860e161d422f79f4874d4e6f0",
+      "ui-theme.css": "7b34c054e9182131b6f3624d16fd7eb76d00bc9ef0e8624dc1833736c0cfddd7",
       "ui-tokens.css": "4892817c910fd6fa9a025558fda6c89e2ccd5288d68a38cbe275cf1aae4b59fb",
       "unit-appearance.mjs": "27aa8432c188feb9aa591a62c257f5079c4f84242380057667120a74a7c1770d",
       "unit-stats.mjs": "8a2d6469511115d2fa649a931751bcfe7574af624ba94182b122f9d5f2a8326c",
@@ -8739,12 +8739,12 @@
       "screenshots": "unchanged"
     },
     "action-8": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "a20aa992bd8ca965ed9e66dc07486786ca3e7b58340755d42b2fcc722af45e84",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:47.138Z",
+      "note": "复跑手动委任、统一委任改派与内政提案，比较已选人、表头说明、协作、改派及提案截图。停办只在待执行命令开放，以上流程与截图仍适用。",
+      "screenshots": "unchanged"
     },
     "action-9": {
       "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
@@ -8787,20 +8787,20 @@
       "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "cfe2df5df11590fea0f38b3496ed2089fb5996df3381c45a033c5f46422f330c",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:47.138Z",
+      "note": "复跑手动委任、统一委任改派与内政提案，比较已选人、表头说明、协作、改派及提案截图。停办只在待执行命令开放，以上流程与截图仍适用。",
+      "screenshots": "unchanged"
     },
     "action-15": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "7872e57591b925d2591d4a49e792a82e8a7c06daa34eefa38d57aaac2c90a683",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:47.138Z",
+      "note": "复跑手动委任、统一委任改派与内政提案，比较已选人、表头说明、协作、改派及提案截图。停办只在待执行命令开放，以上流程与截图仍适用。",
+      "screenshots": "unchanged"
     },
     "action-16": {
       "revision": "3ff1db3a8e0abbbc46d8ae3c1a71b3283de6cb59a7a7432c06a58a91861fa6b8",
@@ -8875,12 +8875,12 @@
       "screenshots": "recaptured"
     },
     "action-25": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "430da463e45f92821d346ed0d7d07626163dea103c3e7dadc69e35c8a21200e3",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:51.721Z",
+      "note": "实测新增与解散城内部队、空身调任。核对编制核阅、解散返还、人员选择及空身调任核阅，保留姓名和兵员变更，操作及原图仍适用。",
+      "screenshots": "unchanged"
     },
     "action-26": {
       "revision": "3ff1db3a8e0abbbc46d8ae3c1a71b3283de6cb59a7a7432c06a58a91861fa6b8",
@@ -8891,12 +8891,12 @@
       "screenshots": "unchanged"
     },
     "action-27": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "875aa46f69042864a45d6424658a97ca9dc062ea4a4fbed75a8b650b60a08d54",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:51.721Z",
+      "note": "实测新增与解散城内部队、空身调任。核对编制核阅、解散返还、人员选择及空身调任核阅，保留姓名和兵员变更，操作及原图仍适用。",
+      "screenshots": "unchanged"
     },
     "action-28": {
       "revision": "3ff1db3a8e0abbbc46d8ae3c1a71b3283de6cb59a7a7432c06a58a91861fa6b8",
@@ -9003,12 +9003,12 @@
       "screenshots": "unchanged"
     },
     "action-41": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "a1f37dd7583887cfa6b527ef76397e27eb67d774a4501c632f91e02af00e81b0",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:51.721Z",
+      "note": "实测新增与解散城内部队、空身调任。核对编制核阅、解散返还、人员选择及空身调任核阅，保留姓名和兵员变更，操作及原图仍适用。",
+      "screenshots": "unchanged"
     },
     "action-42": {
       "revision": "e7e36ee96b31a3921588c93fc59ba4b8133f1b26e7d53f09a812bb86099ee2ae",
@@ -9035,35 +9035,35 @@
       "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
-      "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
-      "contentHash": "67745bed698d85f8450180e70976c480ac3eee0c25b5aae699c0fe14903ccd7b",
-      "reviewedAt": "2026-12-25T09:31:37.424Z",
-      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
-      "screenshots": "unchanged"
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
+      "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
+      "contentHash": "3110b33e4ae81c9679db5d5ec65cb59f38beead8cd82ff9ff91986bc9bbc077f",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
+      "screenshots": "recaptured"
     },
     "action-46": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "66ea0c5e405cb61c5f328dd0f3c2182ff9d3075ff2036e677bd62f4c718e2e31",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
+      "contentHash": "c026e51b8e74f787319833540e801af420ce2e1dd3bbe82bcefbe867521f404d",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
       "screenshots": "recaptured"
     },
     "action-47": {
-      "revision": "08f436f4cf34795faeb2082207daf84312d8f2128d33f98603e369d0404aa061",
-      "bindingHash": "b076959695f8f27a1b8758dea524e1bb07ca503b097cc1829f8d19cc90efa6da",
-      "contentHash": "ff48fe9ee3537e28ac6429ff6f158ae8b9dbb3d92bd001d4f23c6df2a476eacf",
-      "reviewedAt": "2026-12-25T09:31:37.424Z",
-      "note": "核对普通模式选势力、首旬人员列表及改派冲突的执行、返回与取消步骤和截图。战略 AI 仅在筹划中复用估算，玩家的选人入口、命令时机和待办操作未改动。",
-      "screenshots": "unchanged"
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
+      "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
+      "contentHash": "b4cfbfe39ef664ffe15a58e46a4775a4d5c50d065b3e13aeb0bfaddb8b5520f2",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
+      "screenshots": "recaptured"
     },
     "action-48": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "fa40ed5849146184082341a512d8cc503607bf389841a288a41d1edf07738d19",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
+      "contentHash": "6c384fd976955ff9d8909365b1a68a07f5c2822731de4d1898f207870d1e282a",
+      "reviewedAt": "2026-12-25T10:13:16.917Z",
+      "note": "实测改派时机与返回修改、保存和取消等待命令。重拍单人和双人等待名单，核对键盘、悬停、横竖屏点按、单人停办、读档和全员执行。",
       "screenshots": "recaptured"
     },
     "action-49": {
@@ -9083,12 +9083,12 @@
       "screenshots": "unchanged"
     },
     "action-51": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "4f1016446aa30e7a4df3509ff2652c1f463614d531079717ee735a1c40c54e38",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:56.957Z",
+      "note": "实测使臣选人、方案审批与交涉，比较使臣候选、条款及待答复截图。仅返城后安排收起头像旁姓名，以上页面、步骤与图片不受影响。",
+      "screenshots": "unchanged"
     },
     "action-52": {
       "revision": "ddb9c303992f4a553e7c10a56dc0366f00df38abced8a30ac7e88dd7e4a40982",
@@ -9099,20 +9099,20 @@
       "screenshots": "recaptured"
     },
     "action-53": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "87c8cceb9c89667efd5e31bd40023cdf876417f7cbdf299a12c28c0ba9bf1a1d",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:56.957Z",
+      "note": "实测使臣选人、方案审批与交涉，比较使臣候选、条款及待答复截图。仅返城后安排收起头像旁姓名，以上页面、步骤与图片不受影响。",
+      "screenshots": "unchanged"
     },
     "action-54": {
-      "revision": "559b39bb01a2881731e6504500794c2c37d9cd32e6b8221501db8c1140ca4d4b",
+      "revision": "5a13a9f701145d6c8a78c4e2470cef45450025d8b54a8302df9e2af7e7552e2c",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "71d429254da3838d5cd281fcb124668b4800354af92aae115db08d264eda4e25",
-      "reviewedAt": "2026-12-25T09:55:09.291Z",
-      "note": "实测委任与调任头像、编制变更、提案缺口、回礼及外交条款。双人等待逐个悬停核对事务、目标和天数，键盘与手机点按返回后存档不变。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-25T10:16:56.957Z",
+      "note": "实测使臣选人、方案审批与交涉，比较使臣候选、条款及待答复截图。仅返城后安排收起头像旁姓名，以上页面、步骤与图片不受影响。",
+      "screenshots": "unchanged"
     },
     "action-55": {
       "revision": "55a9f156b48c60ee9cf72621de23b9f915a66b0e71df6c2a26168b79989d4f8c",

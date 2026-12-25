@@ -16,7 +16,7 @@ import {missionStatus} from './officer-missions.mjs';
 import {DIRECTIONS} from './domestic-designs.mjs';
 import {TECHS} from './city-technology.mjs';
 import {assignmentFor,actionName} from './domestic-state.mjs';
-import {assignDomestic,dismissDomestic,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic-appointments.mjs';
+import {assignDomestic,dismissDomestic,interruptDomesticWork,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic-appointments.mjs';
 import {appointGovernor,transferOfficer} from './campaign-personnel.mjs';
 import {prepareDepartureUnits} from './campaign-muster.mjs';
 import {expeditionError,launchExpedition,orderCampaignArmy,holdCampaignArmy} from './campaign-armies.mjs';
@@ -138,6 +138,47 @@ export function cancelPlayerOrder(s,id){
  if(!canPlayerCancelOrder(s,order))return false;
  return removeDomesticOrder(s,id,'玩家取消等待');
 }
+function orderInBattle(s,q){
+ return q.kind==='march'&&armyBattle(s,q.armyId)||['expedition','scout'].includes(q.kind)&&s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===q.cityId);
+}
+export function executePendingOrder(s,id,stop=null){
+ const order=s.campaign.domestic.orders.find(q=>q.id===id);
+ if(!canPlayerCancelOrder(s,order))return {error:'当前无法调整这条命令'};
+ if(orderInBattle(s,order))return {error:'交战结束后才能执行这条命令'};
+ // Commit interruptions, refunds and the new command together, only if valid.
+ const next=structuredClone(s),d=next.campaign.domestic,q=d.orders.find(q=>q.id===id);
+ const error=check(next,q);if(error)return {error};
+ let changed=false,waiting=false,returning=false;
+ for(const w of [...q.waits]){
+  const a=assignmentFor(next,w.officerId);
+  if(a?.action?.id!==w.actionId){
+   const history=d.workHistory[w.officerId]?.find(x=>x.actionId===w.actionId);
+   if(a?.action||!history||history.status==='interrupted')return {error:'原事务已变化，请重新核对命令'};
+   continue;
+  }
+  if(stop&&(w.officerId!==stop.officerId||w.actionId!==stop.actionId)){waiting=true;continue;}
+  const unit=missionOfficer(next,w.officerId)?.unit;
+  if(unit){
+   if(unit.mission.actionId!==w.actionId)return {error:'外出任务已变化'};
+   waiting=true;
+   if(unit.mission.phase==='return')continue;
+   recallOfficerMission(next,unit);returning=true;
+  }else{
+   interruptDomesticWork(next,a,'接到立即停办的命令');
+   q.waits=q.waits.filter(entry=>entry!==w);
+  }
+  changed=true;
+ }
+ if(stop&&!changed)return {error:'该事务已结束或武将已在返程'};
+ if(!stop)delete q.notBeforeDay;
+ if(!waiting&&!(q.notBeforeDay>next.campaign.day)){
+  d.orders=d.orders.filter(entry=>entry!==q);
+  const failure=apply(next,q);if(failure)return {error:failure};
+  recordDomesticOrder(next,q,'order-done',`立即执行：${strategicOrderLabel(next,q)}。`);
+  Object.assign(s,next);return {applied:true};
+ }
+ Object.assign(s,next);return {queued:true,returning};
+}
 export function requestStrategicOrder(s,command,choice=null){
  if(s.campaign.allAI)return {error:'观战时无法下令'};
  if(!['expedition','scout'].includes(command.kind))return requestFactionOrder(s,playerFaction(s),command,choice,false);
@@ -200,7 +241,7 @@ export function resolveStrategicOrders(s,{timedOnly=false}={}){
    if(!result||result.status==='interrupted'){removeDomesticOrder(s,q.id,'原事务被中止或岗位已变化');failed=true;break;}
   }
   if(failed)continue;
-  if(q.kind==='march'&&armyBattle(s,q.armyId)||['expedition','scout'].includes(q.kind)&&s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===q.cityId)){continue;}
+  if(orderInBattle(s,q))continue;
   const error=check(s,q);if(error){removeDomesticOrder(s,q.id,error);continue;}
   if(waiting)continue;
   if(q.kind==='expedition'&&isAIControlled(s,q.faction)){
