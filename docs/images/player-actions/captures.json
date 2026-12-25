@@ -1052,8 +1052,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:44:08.184Z",
-    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
+    "capturedAt": "2026-12-25T10:34:48.676Z",
+    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
   },
   "stratagem-area": {
     "title": "军略范围落点旋转与实际目标",
@@ -1064,8 +1064,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:44:08.897Z",
-    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
+    "capturedAt": "2026-12-25T10:34:49.192Z",
+    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
   },
   "stratagem-landscape": {
     "title": "横屏范围军略与施放按钮",
@@ -1076,8 +1076,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-25T09:44:09.349Z",
-    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
+    "capturedAt": "2026-12-25T10:34:49.568Z",
+    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
   },
   "stratagem-result": {
     "title": "确认后执行军略并扣除资源",
@@ -1088,8 +1088,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:44:10.972Z",
-    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
+    "capturedAt": "2026-12-25T10:34:50.568Z",
+    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
   },
   "reinforcement": {
     "title": "夏侯渊军团抵达后选方圆阵，夏侯渊与于禁编入后备席",
@@ -1532,11 +1532,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:00:05.835Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-25T10:32:23.991Z",
+    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
   },
   "stratagem-army-result": {
-    "title": "奇兵突入让后备部队立即补入战场",
+    "title": "曹操任军团长，郭嘉用奇兵突入让一队后备上场",
     "file": "images/player-actions/stratagem-army-result.webp",
     "group": "reserveOrder",
     "sample": "郭嘉任军师且有后备在场外待命，军略充能已满的操作演示",
@@ -1544,8 +1544,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T15:00:06.818Z",
-    "sourceHash": "365a5b526bc478d5662cc65a3ac47e974e3b99f7134a9df1a6cbf32a6fe14475"
+    "capturedAt": "2026-12-25T10:32:24.793Z",
+    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
   },
   "custom-select": {
     "title": "从编好的部队中选队",

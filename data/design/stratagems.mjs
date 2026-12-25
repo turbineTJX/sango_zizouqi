@@ -376,19 +376,19 @@ export const STRATAGEM_DESIGNS = {
     "duration": 0,
     "cooldown": 96,
     "maxUses": 1,
-    "description": "每场一次；让已经抵达的后备部队额外出场，基准2队，队数按施放者统率与智力折算（1～4队）；突破通常上场人数，只能派已到达的后备部队进入可用空位。额外部队溃败或离场后不补充额外名额。",
+    "description": "每方每场一次。可突破通常上场人数和补位封锁，让一队已抵达的后备进入可用空位。该队溃败或离场后，额外名额消失。",
     "side": 0,
     "effect": "forceReserve",
     "icon": "wind",
     "scope": {
       "shape": "reserve"
     },
-    "baseCount": 2,
+    "baseCount": 1,
     "weights": {
       "leadership": 0.3,
       "intellect": 0.7
     },
-    "scaling": "count",
+    "scaling": "fixed",
     "roster": [
       "jia",
       "person-371",

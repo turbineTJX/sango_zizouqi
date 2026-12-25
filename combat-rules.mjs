@@ -18,4 +18,4 @@ export const FORMATION = Object.freeze({maxMove:1,hasteMove:.25,localRange:3,nea
 export const WOUNDED_SHARE=.5;
 export const woundedTotal=u=>Math.floor(Math.max(0,(u.battleDamage??u.initial-u.hp)-(u.battleDeserted||0)-(u.field?.poisonLoss||0))*WOUNDED_SHARE)+(u.field?.poisonLoss||0);
 export const battleWounded=u=>Math.max(0,woundedTotal(u)-(u.healed||0));
-export const RULES_VERSION = 173;
+export const RULES_VERSION = 174;

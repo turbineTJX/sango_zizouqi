@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 173,
+  "rulesVersion": 174,
   "files": [
     "docs/主城与府分层设计候选.md",
     "docs/布阵与自动战斗重设计.md",
@@ -136,7 +136,7 @@
     "docs/后期进攻停滞诊断-20261104.md"
   ],
   "runtimeVersions": {
-    "rules": 173,
+    "rules": 174,
     "campaign": 75,
     "ai": 23,
     "strategy": 14,

@@ -4,6 +4,53 @@ import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {STRATAGEMS,STRATAGEM_POOL,officerStratagems,stratagemEligible,stratagemLimit,commanderStratagems,selectStratagemSource,stratagemProfile} from '../stratagems.mjs';
 import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 import {nationalWorld,nationalRoster} from '../national-scenarios.mjs';
+import {createScenario} from '../scenarios.mjs';
+import {activeUnits,lockDeployment,stepBattle,issueCommand,COMMAND_RESOURCE,fillSlots,validateSave} from '../engine.mjs';
+import {frontlineCapacity} from '../army-trait-rules.mjs';
+
+function chargedArmy(leader,advisor){
+ const seed=11101,entry=id=>({id,type:'spear',troops:4000,level:10,retreatAt:null});
+ const ownTeam=['cao','liao','jia','dun','yuanxia','he','gao','yan','jin','person-17'].map(entry);
+ const enemyTeam=['shao','wen','person-70','person-186','person-516','person-243','person-439','person-433','person-255'].map(entry);
+ const state=createScenario('custom-battle',seed,20,null,{seed,terrain:'land',ownTeam,enemyTeam,ownTeamRoles:{leader,advisor},enemyTeamRoles:{leader:'shao',advisor:'shao'}});
+ const b=state.battle;
+ lockDeployment(b);
+ while(!b.result&&b.commandProgress<COMMAND_RESOURCE.capacity)stepBattle(b,{aiSides:[]});
+ assert.equal(b.result,null);
+ return state;
+}
+test('Zhang Liao gives rapid advance in either office without creating a slot',()=>{
+ for(const [leader,advisor,cap] of [['liao','cao',6],['cao','liao',7]]){
+  const state=chargedArmy(leader,advisor),b=state.battle,liao=activeUnits(b,0).find(u=>u.id==='liao');
+  assert.ok(issueCommand(b,'reinforce'));
+  assert.equal(issueCommand(b,'swift',{x:liao.x,y:liao.y}),null);
+  assert.equal(b.lastCommand.source.id,'liao');
+  assert.equal(liao.statuses.rapidAdvance.sourceCommand,'swift');
+  assert.equal(activeUnits(b,0).length,cap);
+  validateSave(structuredClone(state));
+ }
+});
+test('Cao Cao retains a refillable seventh slot after the sole extra reserve leaves',()=>{
+ const state=chargedArmy('cao','jia'),b=state.battle;
+ assert.equal(activeUnits(b,0).length,7);
+ assert.equal(issueCommand(b,'reinforce'),null);
+ assert.equal(activeUnits(b,0).length,8);
+ const invalid=structuredClone(state);
+ invalid.battle.sides[0].stratagemEvents[0].source.count=2;
+ assert.throws(()=>validateSave(invalid),/军略/);
+ const saved=validateSave(structuredClone(state)).battle;
+ const [event]=saved.sides[0].stratagemEvents;
+ assert.equal(event.units.length,1);
+ const leave=id=>{
+  activeUnits(saved,0).find(u=>u.id===id).status='withdrawn';
+  fillSlots(saved,0);
+  assert.equal(frontlineCapacity(saved,0),7);
+  assert.equal(activeUnits(saved,0).length,7);
+ };
+ leave(event.units[0]);
+ leave('cao');
+ assert.equal(activeUnits(saved,0).some(u=>u.id==='cao'||u.id===event.units[0]),false);
+});
 test('ten shared strategies use explicit character rosters; intellect and level never grant repertoire',()=>{
  assert.equal(STRATAGEM_POOL.length,10);
  let count=0;for(const u of OFFICER_CATALOG){const keys=officerStratagems(u.id);assert.equal(new Set(keys).size,keys.length);assert.ok(keys.length<=stratagemLimit(u.id));
@@ -12,7 +59,7 @@ test('ten shared strategies use explicit character rosters; intellect and level 
   for(const role of ['leader','advisor'])assert.deepEqual(commanderStratagems({...u,role,level:10,intellect:100}),keys);
  }
  assert.equal(count,106);assert.ok(OFFICER_CATALOG.some(u=>u.intellect>=90&&!stratagemEligible(u.id)));assert.ok(OFFICER_CATALOG.some(u=>u.intellect<70&&stratagemEligible(u.id)));
- for(const [name,key] of [['张飞','fortify'],['甘宁','swift'],['王平','heal']])assert.deepEqual(officerStratagems(OFFICER_CATALOG.find(u=>u.name===name).id),[key]);
+ for(const [name,key] of [['张飞','fortify'],['甘宁','swift'],['张辽','swift'],['王平','heal']])assert.deepEqual(officerStratagems(OFFICER_CATALOG.find(u=>u.name===name).id),[key]);
  for(const name of ['孙策','陆逊','吕蒙','钟会','张角','张宝','张梁','张鲁','阎圃','蒯良','蒯越','许攸','逢纪','张昭','张纮'])assert.ok(officerStratagems(OFFICER_CATALOG.find(u=>u.name===name).id).length,name);
  for(const id of ['chu','person-186','person-212'])assert.deepEqual(officerStratagems(id),[]);
  assert.deepEqual(officerStratagems('toString'),[]);assert.deepEqual(commanderStratagems({id:'person-290',role:'deputy'}),[]);

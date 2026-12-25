@@ -247,7 +247,7 @@ export const COMMAND_CHANGES = {
   "yuanxia": "swift",
   "person-661": "swift",
   "person-119": "swift",
-  "liao": "reinforce",
+  "liao": "swift",
   "person-125": "reinforce",
   "he": "reinforce",
   "person-246": "fireSignal",

@@ -1149,7 +1149,8 @@ const groups={
   const units=page.locator('.battle-unit.side-0'),before=await units.count();
   await order.click();
   await page.waitForFunction(n=>document.querySelectorAll('.battle-unit.side-0').length>n,before);
-  await shot('stratagem-army-result','奇兵突入让后备部队立即补入战场');
+  assert.equal(before,7);assert.equal(await units.count(),8);
+  await shot('stratagem-army-result','曹操任军团长，郭嘉用奇兵突入让一队后备上场');
  },
  async abilityOverview(){
   await load();await click('campaign-info');

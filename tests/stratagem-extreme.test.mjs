@@ -22,6 +22,7 @@ function continueSame(s,n=8){const copy=validateSave(structuredClone(s));for(let
 for(const side of [0,1])test('real reserves exceed the shared cap once, obey queue/AI order and lose extra slots on departure, side '+side,()=>{
  const s=scene('reinforce',side),b=s.battle,own=b.sides[side],waiting=own.units.filter(u=>u.status==='reserve'),order=side?rankEnemyReserves(b,waiting,side):waiting;
  const capacity=frontlineCapacity(b,side),n=stratagemProfile('reinforce',own.commanders[0]).count;
+ assert.equal(n,1);
  assert.equal(issueCommand(b,'reinforce',null,side),null);const e=own.stratagemEvents[0];assert.equal(e.units[0],order[0].id);assert.equal(e.units.length,Math.min(n,waiting.length));assert.equal(activeUnits(b,side).length,capacity+e.units.length);assert.ok(validFrontline(b,side));continueSame(s);
  const bad=structuredClone(s);bad.battle.sides[side].stratagemEvents[0].source.count=10;assert.throws(()=>validateSave(bad),/军略/);
  const extra=own.units.find(u=>u.id===e.units[0]);extra.status='withdrawn';fillSlots(b,side);assert.equal(frontlineCapacity(b,side),capacity+e.units.length-1);assert.equal(activeUnits(b,side).length,capacity+e.units.length-1);validateSave(structuredClone(s));

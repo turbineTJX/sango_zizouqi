@@ -110,5 +110,5 @@ export const STRATAGEM_HINTS={
  disrupt:'眩晕一片敌军，打断正在蓄势的战法。',
  'zhou-redcliffs':'点燃一片敌军。先用火计或眩晕，火势更强。',
  swift:'一片友军获得突进，加速行进并无视普通拦截。',
- reinforce:'让已到达的后备额外上场，每场一次。',
+ reinforce:'每场可多上一队已到达的后备，离场后不补名额。',
 };
