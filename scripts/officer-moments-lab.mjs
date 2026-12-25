@@ -19,6 +19,10 @@ const teams={
   ['陈宫 高顺 张辽 宋宪 侯成 臧霸','crossbow baier tigerCavalry spear crossbow crossbow','33 43 41 44 34 32'],
   ['曹洪 于禁 李典 曹彰 徐晃 韩浩','spear spear spear spear archer crossbow','43 42 44 41 45 46'],
  ],
+ support:[
+  ['陈宫 高顺 吕布 张辽 貂蝉 大乔','crossbow baier tigerCavalry tigerCavalry crossbow crossbow','41 43 32 40 33 31'],
+  ['关羽 张飞 刘备 赵云 黄忠 诸葛亮','tigerCavalry baier spear tigerCavalry longbow crossbow','41 42 43 44 32 33'],
+ ],
  charge:[
   ['张辽 李典 乐进 于禁 蔡琰 小乔','tigerCavalry spear spear spear crossbow crossbow','40 43 44 45 46 33'],
   ['潘璋 丁奉 蒋钦 朱然 凌统 陈武','longbow archer archer spear spear spear','40 41 42 44 45 46'],

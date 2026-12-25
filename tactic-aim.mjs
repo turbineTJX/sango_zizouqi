@@ -2,11 +2,21 @@ import {expandCells} from './field-tactics.mjs';
 import {canFight} from './field-rules.mjs';
 import {hexDistance,insideHexGrid} from './hex-grid.mjs';
 import {tacticShapeCells} from './tactic-positioning.mjs';
-import {isTargetable} from './engagement.mjs';
+import {isTargetable,holdsLine} from './engagement.mjs';
 import {decoyTargets,statusOn,statusValue,STATUS_DEFINITIONS} from './battle-status-rules.mjs';
 import {bondBlocksEffect} from './bond-state.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {battleBuildings} from './building-rules.mjs';
+
+// The inspection panel asks the same questions with visible targets only.
+export const breakoutOpening=(b,t)=>['seal','stun','confuse','armorBreak'].some(k=>statusOn(b,t,k));
+export const rushBonus=steps=>5+10*steps;
+export function lockLead(b,u,t){
+ const pinned=b.sides[u.side].units.some(a=>a!==u&&hexDistance(a,t)===1&&holdsLine(b,a)&&canFight(b,a,t));
+ return pinned?u.intent-t.intent:null;
+}
+export const fireSpreads=(b,u,aim,main)=>main?.id===aim.targetId&&!main.isDecoy&&
+ statusOn(b,main,'burn')&&!statusOn(b,main,'invincible')&&!statusOn(b,main,'magicImmune')&&!bondBlocksEffect(b,main,u);
 
 export function createTacticAim(b,u,s,target,range){
  const point={x:target.x,y:target.y},origin={x:u.x,y:u.y};
@@ -25,7 +35,11 @@ export function tacticAimTargets(b,u,aim,s,{impact=false}={}){
    &&(!statusOn(b,t,'link')||statusValue(t,'link','fraction')<STATUS_DEFINITIONS.link.fraction));
   if(targets.length<2)return [];
  }
- return targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id)).slice(0,u.field?.pending?.expand?undefined:s.geometry.maxTargets);
+ targets.sort((a,c)=>Number(c.id===aim.targetId)-Number(a.id===aim.targetId)||hexDistance(aim.point,a)-hexDistance(aim.point,c)||a.id.localeCompare(c.id));
+ // Only the original, still burning target can carry fire through the
+ // locked cells. An empty aim point or a decoy cannot start a chain.
+ const spread=s.id==='wildfire'&&s.upgrade&&fireSpreads(b,u,aim,targets[0]);
+ return u.field?.pending?.expand||spread?targets:targets.slice(0,s.geometry.maxTargets);
 }
 export function validTacticAim(b,u,aim,book){
  if(aim===undefined||aim===null)return true;

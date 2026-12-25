@@ -18,13 +18,18 @@ export function tacticBond(b,u,s){
 }
 // Reuse the ordinary stock ledger. A full party can recover an exhausted
 // personal upgrade once. A different form or a borrowed upgrade cannot qualify.
+export function rallyCandidate(b,u){
+ const id=UPGRADES[u.id];
+ if(!TACTIC_BONDS[PERSONAL_UPGRADES[u.id]?u.id:id]||!u.tacticCasts[id]||u.tacticRestored[id])return;
+ const skill=unitTactics(u).find(s=>s.id===id);
+ if(skill&&!tacticUsesLeft(u,skill)&&tacticBond(b,u,skill))return skill;
+}
 export function rallyUpgrades(b,side){
  const restored=[];
  for(const u of fieldUnits(b,side)){
-  const id=UPGRADES[u.id];
-  if(!TACTIC_BONDS[PERSONAL_UPGRADES[u.id]?u.id:id]||!u.tacticCasts[id]||u.tacticRestored[id])continue;
-  const skill=unitTactics(u).find(s=>s.id===id);
-  if(!skill||tacticUsesLeft(u,skill)||!tacticBond(b,u,skill))continue;
+  const skill=rallyCandidate(b,u);
+  if(!skill)continue;
+  const id=skill.id;
   u.tacticRestored[id]=1;
   delete u.skillReady[id];
   u.intent=Math.max(u.intent,skill.threshold);

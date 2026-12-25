@@ -3,6 +3,7 @@ import {battleBuildings} from './building-rules.mjs';
 import {terrainAt} from './battlefield.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 import {isTargetable,isMelee,interceptorsAt,strongInterceptor} from './engagement.mjs';
+import {breakoutOpening,rushBonus,lockLead} from './tactic-aim.mjs';
 import {isRear,unitAttributes} from './unit-stats.mjs';
 import {hasStatus,living,NEGATIVE_STATUSES,intentSupportNeed,shieldAmount,openCell} from './tactics.mjs';
 
@@ -95,7 +96,9 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   }
   case 'rush':{
-   hit(target,(isRear(target)?2.2:1.6)*(up?1.35:1));
+   // Movement can finish early when the target steps into the route.
+   const steps=impact?.movement?impact.path.length:0;
+   hit(target,(isRear(target)?2.2:1.6)*(up?1+rushBonus(steps)/100:1));
    if(up&&u.deploymentBehavior?.flank&&combatFamily(target)==='archer'&&live(target)){
     drain(target,12);control(target,2);
    }
@@ -103,10 +106,25 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   }
   case 'pursuitCut':hit(target,!up?1.55:api.link||NEGATIVE_STATUSES.some(k=>on(target,k))?2.75:1.8);break;
-  case 'breakout':
-   strikeAll(!up?1.1:api.link||multi&&!near(u,allies).length?1.85:1.3);
+  case 'breakout':{
+   // Take both snapshots before the first hit. The advance granted below
+   // cannot set up its own follow-up.
+   const advancing=up&&!s.reflected&&!s.reprise&&on(u,'rapidAdvance');
+   const exposed=advancing?real.filter(t=>breakoutOpening(b,t)):[];
+   const scale=!up?1.1:api.link||multi&&!near(u,allies).length?1.85:1.3;
+   let follow=false;
+   for(const [i,t] of targets.entries()){
+    if(u.hp<=0||b.result)break;
+    if(hit(t,scale,i===0)>0&&exposed.includes(t))follow=true;
+   }
+   if(follow&&u.hp>0&&!b.result){
+    u.cooldown=0;u.attackCarry=0;
+    status(u,'ward',4,{percent:35});
+    signal(u,'无双 · 普攻就绪');
+   }
    if(real.length&&u.hp>0)advance(u);
    break;
+  }
   case 'assist':
    shield(target,up?.11:.08);
    if(up&&!near(target,[u,...allies]).length)status(target,'resolve',4);
@@ -154,7 +172,18 @@ export function resolveBranch(b,u,s,target,impact,api){
   }
   case 'silencePlan':{
    const lock=up&&!s.signature;
-   strikeAll(.8,t=>{if(lock)drain(t,6);status(t,'seal',lock&&multi&&melee(t).length?8:2);});
+   // Neither hit income nor this spell's own drain changes its comparison.
+   const pinned=new Map();
+   if(lock&&multi)for(const t of real){
+    const lead=lockLead(b,u,t);
+    if(lead!==null)pinned.set(t,Math.floor(lead/10));
+   }
+   strikeAll(.8,t=>{
+    if(lock)drain(t,6);
+    status(t,'seal',pinned.has(t)?8:2);
+    const lead=pinned.get(t);
+    if(lead>0&&!s.reflected&&!s.reprise)control(t,lead);
+   });
    break;
   }
   case 'ram':{

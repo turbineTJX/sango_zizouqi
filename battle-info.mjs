@@ -11,6 +11,9 @@ import {hidden} from './battle-status-rules.mjs';
 import {battleArrivalLabel} from './reinforcement-arrival.mjs';
 import {ROUT_INTENT_LABEL} from './battle-log.mjs';
 import {frontlineCapacity} from './army-trait-rules.mjs';
+import {breakoutOpening,fireSpreads,lockLead,rushBonus,tacticAimTargets} from './tactic-aim.mjs';
+import {rallyCandidate} from './field-tactics.mjs';
+import {contributes} from './field-rules.mjs';
 
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>roundResult(v||0);
@@ -22,6 +25,31 @@ const fields=rows=>`<dl class="battle-info-fields">${rows.flatMap(([label,value]
 function activeTacticLabel(u){
  const aim=u.tacticAim||u.movementAim;
  return aim?personalTactic(u,aim.skillId).name+' · '+(u.tacticAim?'蓄势':'推进'):'';
+}
+function formationHint(b,u){
+ const aim=u.tacticAim||u.movementAim;
+ if(!aim)return;
+ const s=personalTactic(u,aim.skillId);
+ if(!s.upgrade||s.signature)return;
+ if(u.movementAim)return s.id==='rush'?'已冲 '+aim.index+' 格，当前增伤 '+rushBonus(aim.index)+'%，按实际推进结算':null;
+ const targets=tacticAimTargets(b,u,aim,s).filter(t=>!t.isDecoy&&!hidden(b,t));
+ if(!targets.length)return;
+ if(s.id==='wildfire'){
+  const main=targets.find(t=>t.id===aim.targetId);
+  if(!main)return;
+  if(fireSpreads(b,u,aim,main))return main.name+'已着火，燎原可烧遍锁区';
+  if(!hasStatus(b,main,'burn'))return '命中前点燃'+main.name+'，可烧遍锁区';
+ }
+ if(s.id==='breakout'){
+  const exposed=targets.find(t=>breakoutOpening(b,t));
+  if(exposed)return exposed.name+'已有破绽，'+(hasStatus(b,u,'rapidAdvance')?'保持突进，打伤后减伤并重置普攻':'横冲前获得突进，打伤后减伤并重置普攻');
+  return '先封技、破甲、眩晕或混乱敌军，配合突进抢出普攻';
+ }
+ if(s.id==='silencePlan'){
+  if(targets.length<2)return '需同时命中两队，前排贴住目标才能延长封技';
+  const pinned=targets.map(t=>[t,lockLead(b,u,t)]).filter(([,lead])=>lead!==null);
+  return pinned.map(([t,lead])=>t.name+'被贴住，'+(lead>=10?'我方战意高 '+lead+'，可尝试混乱':'再拉开 '+(10-lead)+' 战意可尝试混乱')).join('。')||'近战贴住敌人可延长封技，战意占优还能尝试混乱';
+ }
 }
 function tacticActionBlocks(b,u){
  const reasons=[];
@@ -99,6 +127,11 @@ export function battleUnitSummary(b,u){
    }
   }
   rows.push(['攻击',u.cooldown>0?'准备中':'就绪'],['战法',tactic]);
+  if(u.side===0&&contributes(b,u)&&!u.disengage){
+   const hint=formationHint(b,u),recover=rallyCandidate(b,u);
+   if(hint)rows.push(['战法配合',hint]);
+   if(recover)rows.push(['军略重整','保持羁绊满档，施放军略可恢复'+recover.name+'一次并清除冷却']);
+  }
  }
  const impacts=(b.effects||[]).filter(e=>e.from===u.id&&e.phase==='impact'&&!e.missed&&e.label!==ROUT_INTENT_LABEL);
  const units=b.sides.flatMap(s=>s.units),names=[];

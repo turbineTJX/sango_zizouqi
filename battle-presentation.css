@@ -456,6 +456,7 @@ body.battle-view{overflow:hidden}
 .battle-brief-meters{display:grid;grid-template-columns:1fr 1fr;gap:var(--ui-space-3);margin:var(--ui-space-2) 0 0}
 .battle-brief-meters>div{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ui-space-1)}
 .battle-brief-meters dd{margin:0}
+.battle-brief-hint{margin:var(--ui-space-1) 0 0;white-space:normal;overflow-wrap:anywhere}
 .battle-brief-action{margin:var(--ui-space-1) 0 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .battle-brief-effects{margin:0;min-width:0}
 .battle-brief-effects>summary{display:flex;align-items:center;gap:var(--ui-space-2);min-height:var(--ui-control-height);cursor:pointer}

@@ -8,6 +8,10 @@ import {unitAttributes} from '../unit-stats.mjs';
 import {rank} from '../field-rules.mjs';
 import {setStatus} from '../battle-status-effects.mjs';
 import {officerHighlights} from '../battle-report-view.mjs';
+import {battleUnitSummary} from '../battle-info.mjs';
+import {battleInspectionBriefMarkup,battleInspectionContextMarkup} from '../battle-inspection-view.mjs';
+import {tacticAimTargets,lockLead,rushBonus} from '../tactic-aim.mjs';
+import {resolveBranch} from '../branch-effects.mjs';
 
 const copy=s=>validateSave(JSON.parse(JSON.stringify(s)));
 const unit=(b,name)=>b.sides.flatMap(s=>s.units).find(u=>u.name===name);
@@ -35,23 +39,32 @@ test('同一战法特性共用说明和威力，貂蝉保留独有的离间与�
  assert.doesNotMatch(diao.description,/神算|燎原/);
 });
 
-test('东风负责火势，燎原仍按原锁区取目标，举火为号能提高实际杀伤',()=>{
+test('原主目标在锁区内着火，燎原才能扩到整片。扑灭、离开锁区、普通火计均不扩围',()=>{
  const s=opening('fire'),b=s.battle;
  assert.equal(rank(b,0,'bondWind'),5);advance(b,29);
  assert.equal(unit(b,'周瑜').tacticAim.skillId,'wildfire');
+ const zhou=unit(b,'周瑜'),aim=zhou.tacticAim;
+ assert.match(Object.fromEntries(battleUnitSummary(b,zhou))['战法配合'],/于禁/);
+ const cold=copy(s).battle,caster=unit(cold,'周瑜'),main=unit(cold,'于禁');
+ const skill=personalTactic(caster,'wildfire');
+ const count=(s=skill)=>tacticAimTargets(cold,caster,aim,s,{impact:true}).length;
+ setStatus(cold,main,'burn',3,{amount:10});
+ assert.ok(count()>2);assert.equal(count({...skill,upgrade:null}),2);
+ main.x=12;assert.ok(count()<=2);
  const other=copy(s).battle;
  assert.equal(issueCommand(other,'fireSignal',{x:6,y:2,rotation:0}),null);
  stepBattle(b);stepBattle(other);
  const normal=hits(b,'周瑜','燎原'),lit=hits(other,'周瑜','燎原');
- assert.equal(normal.length,2);assert.deepEqual(lit.map(e=>e.to),normal.map(e=>e.to));
- assert.ok(lit.every((e,i)=>e.damage>normal[i].damage));copy(s);
+ assert.equal(normal.length,2);assert.ok(lit.length>normal.length);
+ assert.ok(normal.every(e=>lit.some(f=>f.to===e.to&&f.damage>e.damage)));
+ assert.ok(lit.every(e=>aim.cells.some(c=>c.x===e.x&&c.y===e.y)));copy(s);
  const wide=opening('fire',{scheme:true,leadTroops:7000});
  assert.equal(rank(wide.battle,0,'bondScheme'),4);
  advance(wide.battle,23);
  assert.ok(hits(wide.battle,'周瑜','燎原').length>normal.length);copy(wide);
 });
 
-test('锁谋延长原有封技，奇兵提供破甲，不附赠额外混乱，坚定仍能免控',()=>{
+test('战意落后时锁谋仍延长封技，奇兵提供破甲，坚定仍能免控',()=>{
  const s=opening('control'),b=s.battle;advance(b,32);
  const m=unit(b,'陈宫');assert.equal(m.tacticAim.skillId,'silencePlan');
  const guarded=copy(s).battle;setStatus(guarded,unit(guarded,'于禁'),'resolve',4);
@@ -65,6 +78,51 @@ test('锁谋延长原有封技，奇兵提供破甲，不附赠额外混乱，�
   assert.notEqual(t.statuses.confuse?.sourceId,m.id);
  }
  assert.match(reports(b).find(m=>m.text.includes('锁谋')).text,/封技/);copy(s);
+});
+
+test('大乔先振军，锁谋按被牵制目标各自的战意差判定混乱，续战一致',()=>{
+ const s=opening('support',{leadTroops:8000}),b=s.battle;
+ advance(b,16);
+ const chen=unit(b,'陈宫');
+ assert.ok(b.effects.some(e=>e.to===chen.id&&e.name==='大乔'&&e.intentRestored>0));
+ advance(b,18);
+ const raw=JSON.stringify(s),rows=Object.fromEntries(battleUnitSummary(b,chen));
+ assert.match(rows['战法配合'],/张飞.*混乱/);assert.equal(JSON.stringify(s),raw);
+ const saved=copy(s),guarded=copy(s).battle;
+ setStatus(guarded,unit(guarded,'张飞'),'resolve',4);stepBattle(guarded);
+ assert.ok(!unit(guarded,'张飞').statuses.confuse);
+ stepBattle(b);stepBattle(saved.battle);assert.deepEqual(saved.battle,b);
+ for(const name of ['张飞','赵云']){
+  const t=unit(b,name);assert.equal(t.statuses.confuse?.sourceId,chen.id);
+  assert.ok(t.statuses.confuse.until>b.tick+1);assert.ok(t.statuses.seal);
+ }
+ copy(s);
+});
+
+test('锁谋使用命中前的战意，不追认自己的扣减，友军失去牵制或只命中一队没有混乱',()=>{
+ const b=opening('control').battle;advance(b,32);
+ const u=unit(b,'陈宫'),targets=['于禁','曹彰'].map(n=>unit(b,n));
+ u.intent=70;targets[0].intent=61;targets[1].intent=21;
+ const skill=personalTactic(u,'silencePlan'),calls=[];
+ const cast=ts=>resolveBranch(b,u,skill,ts[0],{targets:ts},{
+  hit:()=>1,eligible:()=>true,status:()=>true,drain:(t,n)=>{t.intent-=n;},control:(t,n)=>calls.push([t.name,n])
+ });
+ cast(targets);assert.deepEqual(calls,[['曹彰',4]]);
+ calls.length=0;cast([targets[1]]);assert.deepEqual(calls,[]);
+ for(const a of b.sides[0].units)if(a!==u)setStatus(b,a,'stun',3);
+ assert.equal(lockLead(b,u,targets[1]),null);cast(targets);assert.deepEqual(calls,[]);
+});
+
+test('破阵按实际走过的路径增伤，不把计划中尚未抵达的格子算进去',()=>{
+ const b=opening('charge').battle,u=unit(b,'张辽'),t=unit(b,'潘璋');
+ const s=personalTactic(u,'rush'),scales=[];
+ for(let n=0;n<=3;n++){
+  resolveBranch(b,u,s,t,{movement:true,path:Array(n).fill({})},{
+   hit:(_,k)=>scales.push(k),eligible:()=>true,drain(){},control(){},signal(){}
+  });
+  assert.equal(rushBonus(n),5+10*n);
+  assert.ok(Math.abs(scales[n]-2.2*(1.05+n*.1))<1e-9);
+ }
 });
 
 test('破阵按当前武技、兵种、暴击与防护结算，双方换边仍生效',()=>{
@@ -96,7 +154,34 @@ test('同一预算重兵侧击能打出高伤，满编击溃要靠实际伤害',
  const crit=charge(8000,11721);assert.ok(crit.critical);assert.equal(crit.damage,3000);
 });
 
-test('下邳重整后两次横冲独立结算，疾风迅雷与横冲都不会暗中改写普攻、攻速或减伤',()=>{
+test('下邳貂蝉先封曹操，横冲前用疾风迅雷才能抢出普攻并获减伤。保护消失后攻速恢复',()=>{
+ const s=opening('fury',{sixth:'hou',south:true}),b=s.battle;
+ advance(b,28);
+ const lu=unit(b,'吕布'),cao=unit(b,'曹操');
+ assert.equal(cao.statuses.seal.sourceId,unit(b,'貂蝉').id);
+ const rows=Object.fromEntries(battleUnitSummary(b,lu));
+ assert.match(rows['战法配合'],/曹操.*突进/);assert.match(rows['军略重整'],/横冲/);
+ assert.match(battleInspectionBriefMarkup(b,lu),/战法配合.*曹操.*军略重整.*横冲/);
+ assert.doesNotMatch(battleInspectionContextMarkup(b,lu),/战法配合|军略重整/);
+ const other=copy(s).battle,unmarked=copy(s).battle;
+ delete unit(unmarked,'曹操').statuses.seal;
+ for(const state of [b,unmarked])assert.equal(issueCommand(state,'swift',{x:4,y:2,rotation:0}),null);
+ const saved=copy(s);
+ for(const state of [b,unmarked,other,saved.battle])stepBattle(state);
+ assert.deepEqual(saved.battle,b);
+ assert.equal(lu.cooldown,0);assert.ok(lu.statuses.ward.percent>0);
+ const base=unitAttributes(unit(other,'吕布'),other);
+ for(const state of [unmarked,other]){
+  const u=unit(state,'吕布');assert.ok(!u.statuses.ward);assert.ok(u.cooldown>0);
+ }
+ assert.equal(unitAttributes(lu,b).attackInterval,base.attackInterval*.6);
+ assert.ok(!Object.fromEntries(battleUnitSummary(b,lu))['军略重整']);
+ const copyAfter=copy(s);advance(b,34);advance(copyAfter.battle,34);
+ assert.deepEqual(copyAfter.battle,b);assert.ok(!lu.statuses.ward);
+ assert.equal(unitAttributes(lu,b).attackInterval,base.attackInterval);
+});
+
+test('下邳重整后两次横冲独立结算，普通突进单独生效时不加攻速或减伤',()=>{
  const s=opening('fury',{sixth:'cao'}),b=s.battle,lu=unit(b,'吕布');
  let restored;
  while(!b.result){

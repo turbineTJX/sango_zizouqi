@@ -10,12 +10,14 @@ import {tacticUsesLeft,tacticUseLimit} from './tactic-tempo.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {inspectionStatuses,statusIcon,statusAttributeChanges,statusAmounts} from './status-display.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const coreFields=new Set(['阵营','状态','当前行动','当前兵 / 可恢复上限 / 原上限','本场伤兵','当前战意']);
+const hintFields=['战法配合','军略重整'];
+const coreFields=new Set([...hintFields,'阵营','状态','当前行动','当前兵 / 可恢复上限 / 原上限','本场伤兵','当前战意']);
 export function battleInspectionBriefMarkup(b,u){
  if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '<section class="battle-info-current battle-unit-brief">敌军伏兵，尚未识破</section>';
  const health=battleHealth(u),rows=new Map(battleUnitSummary(b,u));
+ const hints=hintFields.filter(key=>rows.has(key)).map(key=>`<p class="battle-brief-hint"><b>${key}</b>　${esc(rows.get(key))}</p>`).join('');
  const action=b.result?rows.get('当前行动'):u.status==='reserve'?u.arrivalConfirmed===false||(u.arrivalTick||0)>b.tick?'援军尚未抵达':'后备待命':!b.deploymentLocked&&b.tick===0?'待命':rows.get('当前行动');
- return `<section class="battle-info-current battle-unit-brief" data-side="${u.side}" aria-label="战况简报"><div class="battle-brief-health" style="${battleHealthStyle(health)}"><div><span>兵力</span><b title="${battleHealthText(health)}">${health.current} / ${health.recoverable} / ${health.maximum}</b></div><span class="battle-inspection-health" role="progressbar" aria-label="兵力" aria-valuemin="0" aria-valuemax="${health.maximum}" aria-valuenow="${health.current}" aria-valuetext="${battleHealthText(health)}"><i></i></span></div><dl class="battle-brief-meters"><div><dt>战意</dt><dd>${u.intent||0}<small> / ${COMBAT.intentCap}</small></dd></div><div><dt>护盾</dt><dd>${shieldAmount(b,u)}</dd></div></dl><p class="battle-brief-action" title="${esc(action)}">${esc(action)}</p></section>`;
+ return `<section class="battle-info-current battle-unit-brief" data-side="${u.side}" aria-label="战况简报"><div class="battle-brief-health" style="${battleHealthStyle(health)}"><div><span>兵力</span><b title="${battleHealthText(health)}">${health.current} / ${health.recoverable} / ${health.maximum}</b></div><span class="battle-inspection-health" role="progressbar" aria-label="兵力" aria-valuemin="0" aria-valuemax="${health.maximum}" aria-valuenow="${health.current}" aria-valuetext="${battleHealthText(health)}"><i></i></span></div><dl class="battle-brief-meters"><div><dt>战意</dt><dd>${u.intent||0}<small> / ${COMBAT.intentCap}</small></dd></div><div><dt>护盾</dt><dd>${shieldAmount(b,u)}</dd></div></dl><p class="battle-brief-action" title="${esc(action)}">${esc(action)}</p>${hints}</section>`;
 }
 export function battleInspectionTacticsMarkup(b,u){
  if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '';

@@ -20,7 +20,7 @@ export function tacticPowerProfile(s){
   const checks=[];
   if(s.id==='silencePlan')checks.push('seal');
   if(s.upgrade){
-    const extra={warCry:'confuse',discern:'seal',disorder:'confuse',encircle:'stun',rush:'confuse',raid:'seal',cutRoute:'stun',navalRam:'knockback'}[s.id];
+    const extra={warCry:'confuse',discern:'seal',disorder:'confuse',encircle:'stun',rush:'confuse',raid:'seal',cutRoute:'stun',navalRam:'knockback',silencePlan:s.signature?null:'confuse'}[s.id];
     if(extra)checks.push(extra);
   }
   if(s.control==='stun'||s.statusKey==='stun')checks.push('stun');

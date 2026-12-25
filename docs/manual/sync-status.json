@@ -44,9 +44,12 @@
         "number-rules.mjs",
         "page-guides.mjs",
         "reward-presentation.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "历史战役教学、战果与首旬目标",
@@ -1870,11 +1873,14 @@
         "page-guides.mjs",
         "scenario-editor-panels.mjs",
         "strategic-ai.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "treasure-view.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "开始游戏与编辑",
@@ -3122,8 +3128,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T15:09:03.850Z",
-      "note": "已核对城市命令、城内建筑、地图选点的入口与操作步骤。本次移除战斗中的独立爆发判定，调整原有战法数值及战报摘录，不影响这三项界面和截图。",
+      "reviewedAt": "2026-12-25T15:53:27.086Z",
+      "note": "已核对城市命令、城内建筑、地图选点的入口与操作步骤。本次仅调整战法条件、战况说明和配合提示，不影响这三项界面和截图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection"
@@ -3182,10 +3188,13 @@
         "strategic-map-camera.mjs",
         "strategic-view.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-detail-table.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -3724,11 +3733,14 @@
         "strategic-page.mjs",
         "strategic-view.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "ui-detail-table.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -3904,11 +3916,14 @@
         "strategic-view.mjs",
         "strategic-vision.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "ui-detail-table.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "地图与查询",
@@ -4123,8 +4138,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T15:09:03.850Z",
-      "note": "已核对城市命令、城内建筑、地图选点的入口与操作步骤。本次移除战斗中的独立爆发判定，调整原有战法数值及战报摘录，不影响这三项界面和截图。",
+      "reviewedAt": "2026-12-25T15:53:27.086Z",
+      "note": "已核对城市命令、城内建筑、地图选点的入口与操作步骤。本次仅调整战法条件、战况说明和配合提示，不影响这三项界面和截图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -4227,8 +4242,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-25T15:09:03.850Z",
-      "note": "已核对城市命令、城内建筑、地图选点的入口与操作步骤。本次移除战斗中的独立爆发判定，调整原有战法数值及战报摘录，不影响这三项界面和截图。",
+      "reviewedAt": "2026-12-25T15:53:27.086Z",
+      "note": "已核对城市命令、城内建筑、地图选点的入口与操作步骤。本次仅调整战法条件、战况说明和配合提示，不影响这三项界面和截图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -4261,9 +4276,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -4496,6 +4514,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "treasure-appearance.mjs",
@@ -4671,10 +4690,13 @@
         "road-network-view.mjs",
         "strategic-roster.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -4909,6 +4931,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "treasure-appearance.mjs",
@@ -5096,11 +5119,14 @@
         "strategic-page.mjs",
         "strategic-roster.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5281,11 +5307,14 @@
         "strategic-page.mjs",
         "strategic-roster.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5452,10 +5481,13 @@
         "road-network-view.mjs",
         "strategic-roster.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5598,9 +5630,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -5753,9 +5788,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -5984,6 +6022,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "treasure-appearance.mjs",
@@ -6220,6 +6259,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "treasure-appearance.mjs",
@@ -6406,11 +6446,14 @@
         "strategic-page.mjs",
         "strategic-roster.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "technology-view.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6581,10 +6624,13 @@
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6735,12 +6781,15 @@
         "strategic-page.mjs",
         "strategic-roster.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "talent-view.mjs",
         "teamwork-feedback.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -6901,9 +6950,12 @@
         "page-guides.mjs",
         "road-network-view.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -7050,9 +7102,12 @@
         "page-guides.mjs",
         "road-network-view.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7190,9 +7245,12 @@
         "page-guides.mjs",
         "road-network-view.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7336,9 +7394,12 @@
         "strategic-page.mjs",
         "strategic-vision.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7455,9 +7516,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7654,6 +7718,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -7777,9 +7842,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -7978,6 +8046,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -8535,6 +8604,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -12271,6 +12341,7 @@
         "strategic-workspace.css",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -12396,9 +12467,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -13553,9 +13627,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -13676,9 +13753,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -13798,9 +13878,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -13920,9 +14003,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -14579,9 +14665,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -15043,9 +15132,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -15169,9 +15261,12 @@
         "map-3d-shaders.mjs",
         "map-gpu-renderer.mjs",
         "map-gpu-resources.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -15597,10 +15692,13 @@
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -15755,10 +15853,13 @@
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -16271,9 +16372,12 @@
         "strategic-ai.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -16422,11 +16526,14 @@
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "treasure-view.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -16574,11 +16681,14 @@
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "treasure-view.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -16727,11 +16837,14 @@
         "strategic-dom.mjs",
         "strategic-page.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "treasure-view.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -17854,6 +17967,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -18023,6 +18137,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -18188,6 +18303,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -18353,6 +18469,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -18468,10 +18585,13 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic-ai.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战前准备与布阵"
@@ -18630,6 +18750,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -19091,6 +19212,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -19255,6 +19377,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -19435,6 +19558,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -19548,6 +19672,7 @@
         "battle-effects.mjs",
         "battle-feedback.mjs",
         "battle-help.mjs",
+        "battle-info.mjs",
         "battle-inspection-view.mjs",
         "battle-journal.mjs",
         "battle-log.mjs",
@@ -19591,10 +19716,13 @@
         "page-guide-targets.mjs",
         "page-guides.mjs",
         "strategic-ai.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-design-validation.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -19694,8 +19822,11 @@
         "ability-reference.mjs",
         "app.js",
         "battle-help.mjs",
+        "battle-info.mjs",
+        "battle-inspection-view.mjs",
         "battle-journal.mjs",
         "battle-log.mjs",
+        "battle-presentation.css",
         "battle-tactic-motion.mjs",
         "bond-display.mjs",
         "bond-hover.mjs",
@@ -19721,9 +19852,12 @@
         "map-3d-gl.mjs",
         "map-3d-landforms.mjs",
         "page-guides.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后"
@@ -19820,8 +19954,11 @@
       ],
       "changes": [
         "ability-reference.mjs",
+        "battle-info.mjs",
+        "battle-inspection-view.mjs",
         "battle-journal.mjs",
         "battle-log.mjs",
+        "battle-presentation.css",
         "battle-tactic-motion.mjs",
         "bond-display.mjs",
         "bond-hover.mjs",
@@ -19842,9 +19979,12 @@
         "map-3d-country.mjs",
         "map-3d-gl.mjs",
         "map-3d-landforms.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -19947,8 +20087,11 @@
       ],
       "changes": [
         "ability-reference.mjs",
+        "battle-info.mjs",
+        "battle-inspection-view.mjs",
         "battle-journal.mjs",
         "battle-log.mjs",
+        "battle-presentation.css",
         "battle-tactic-motion.mjs",
         "bond-display.mjs",
         "bond-hover.mjs",
@@ -19969,9 +20112,12 @@
         "map-3d-country.mjs",
         "map-3d-gl.mjs",
         "map-3d-landforms.mjs",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战斗与战后",
@@ -20532,6 +20678,7 @@
         "strategic-support-ai.mjs",
         "tactic-aim.mjs",
         "tactic-cooperation.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "treasure-appearance.mjs",
         "treasure-design-validation.mjs",
@@ -21673,10 +21820,13 @@
         "reward-reports.css",
         "road-network-view.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "teamwork-feedback.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "本旬安排与改派",
@@ -21845,10 +21995,13 @@
         "strategic-ai.mjs",
         "strategic-campaign.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "teamwork-feedback.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
@@ -22007,10 +22160,13 @@
         "reward-reports.css",
         "road-network-view.mjs",
         "strategic-workspace.css",
+        "tactic-aim.mjs",
+        "tactic-power.mjs",
         "tactics.mjs",
         "teamwork-feedback.mjs",
         "ui-ink-tokens.css",
-        "ui-theme.css"
+        "ui-theme.css",
+        "unit-stats.mjs"
       ],
       "groups": [
         "战略页面与地图选路",
