@@ -32,7 +32,7 @@ import {TALENT_RULES,cityReserve,isLord,reassuranceCap,persuasionTargets,disaffe
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {unknownTalent,talentCandidates} from './talent-search.mjs';
 import {domesticAbility,cooperationProfile} from './domestic-cooperation.mjs';
-import {BUILDINGS,ACTIONS} from './domestic-designs.mjs';
+import {BUILDINGS,ACTIONS,DIRECTIONS} from './domestic-designs.mjs';
 import {focusDirections,cityFocus} from './domestic-staffing.mjs';
 import {DOMESTIC_OUTCOME_RULES as OUTCOMES,CITY_DEVELOPMENT_RULES as DEVELOPMENT} from './data/design/domestic-actions.mjs';
 import {town,day,turn,besieged,localArmies,domesticOfficer,assignmentFor,cityFoodReserve,effect,canRefill,pendingDomesticOrder} from './domestic-state.mjs';
@@ -100,8 +100,20 @@ export function planDomesticReinforcements(s,c,limit){
  return plan;
 }
 
+// The strategic reserve covers only basic work. Filter before evaluating
+// unrelated construction, research and personnel, retaining design order.
+const actionsByDirection=new Map();
+const essentialsByDirection=new Map();
+for(const direction of Object.keys(DIRECTIONS)){
+ const actions=Object.entries(ACTIONS).filter(([,def])=>def.direction===direction);
+ actionsByDirection.set(direction,actions);
+ essentialsByDirection.set(direction,actions.filter(([,def])=>
+  ['cash','grain','heal','rescue','recruit'].includes(def.kind)||def.kind==='trade'&&def.value==='buy'));
+}
 export function actionCandidates(s,assignment,options={}){
- return cachedCandidates(s,assignment,options,()=>domesticActionCandidates(s,assignment,options));
+ const actions=(options.essentialOnly?essentialsByDirection:actionsByDirection).get(assignment.direction);
+ if(!actions?.length)return [];
+ return cachedCandidates(s,assignment,options,()=>domesticActionCandidates(s,assignment,options,actions));
 }
 
 export function domesticWorkBudget(s,c,assignment,{ignoreFunds=false,resourceConflicts=false}={}){
@@ -268,13 +280,13 @@ export function domesticManagementEstimate(s,c,u,def){
  const salary=Math.ceil(officerSalary(s,u.id)*workDuration(def.days,wp)/30);
  return {gross,cost:def.cost,salary,net:gross-def.cost,afterSalary:gross-def.cost-salary};
 }
-function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=false,resourceConflicts=false,preview=false}={}){
+function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=false,resourceConflicts=false,preview=false,essentialOnly=false},actions){
  const c=town(s,assignment.cityId),o=domesticOfficer(s,assignment.officerId);if(!c||!o||o.unit.mission||o.location!==c.id||o.faction!==c.owner||besieged(s,c.id))return [];
  if(researchTeamLeader(s,c,assignment))return [];
  const available=domesticWorkBudget(s,c,assignment,{ignoreFunds,resourceConflicts});
  const d=s.campaign.domestic,st=stats(s,c),cash=available.gold,wealth=c.gold>4000,threat=observedHostileArmies(s,c.owner).some(a=>near(s,c,a.travel?.to||a.location));
  const committedGrain=committedCityGrain(s,c.id),foodShort=c.grain<committedGrain+cityFoodReserve(s,c,ECONOMY_RULES.ai.foodReserveDays);
- const payroll=cityPayroll(s,c),income=cityRecurringIncome(s,c);
+ const income=cityRecurringIncome(s,c);
  // The receiving space is for real shipments and emergency work, not a
  // reason to start routine cultivation when the city is already well supplied.
  const wellStocked=c.grain>=(grainCapacity(c)-ECONOMY_RULES.capacity.grainHeadroom)*DEVELOPMENT.storageShare;
@@ -284,12 +296,13 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
  const mobilizing=automatic&&isAIControlled(s,c.owner)&&strategicDemand(s,c.id)?.kind==='capture';
  const supply=automatic&&['commerce','agriculture'].includes(assignment.direction)
   ?foodInvestment(c,income.grain,cityFoodReserve(s,c,10),committedGrain):null;
- const investment=automatic&&!foodShort&&!mobilizing&&!c.project?localDevelopment(s,c,threat):null;
- const cashGrowth=payroll.gold+payroll.arrears>3*(income.gold+cityWorkLimit(s,c,'gold'))||c.gold<2*payroll.gold;
- const pending=pendingActions(s,assignment),local=pending.filter(a=>a.cityId===c.id),constructionClaims=pending.filter(a=>['build','repair'].includes(ACTIONS[a.action.key].kind));
+ const investment=!essentialOnly&&automatic&&!foodShort&&!mobilizing&&!c.project?localDevelopment(s,c,threat):null;
+ const payroll=!essentialOnly&&cityPayroll(s,c);
+ const cashGrowth=payroll&&(payroll.gold+payroll.arrears>3*(income.gold+cityWorkLimit(s,c,'gold'))||c.gold<2*payroll.gold);
+ const pending=pendingActions(s,assignment),local=pending.filter(a=>a.cityId===c.id),constructionClaims=!essentialOnly&&pending.filter(a=>['build','repair'].includes(ACTIONS[a.action.key].kind));
  const candidates=[];let study;
- for(const [key,def]of Object.entries(ACTIONS)){
-  if(def.direction!==assignment.direction||(c.domestic.cooldowns[key]||0)>day(s))continue;
+ for(const [key,def]of actions){
+  if((c.domestic.cooldowns[key]||0)>day(s))continue;
   if(def.kind==='research'&&local.some(a=>ACTIONS[a.action.key].kind==='research'))continue;
   if(['effect','discount','prepare'].includes(def.kind)&&local.some(a=>ACTIONS[a.action.key].kind===def.kind&&ACTIONS[a.action.key].value===def.value))continue;
   if((def.opportunity||def.kind==='rescue')&&local.some(a=>{const other=ACTIONS[a.action.key];return (other.opportunity||other.kind==='rescue'&&other.value)===(def.opportunity||def.value);}))continue;
@@ -362,6 +375,7 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
      recruitMode='reserve';amount=Math.floor(Math.min(def.reserveValue*reserveWorkScale(domesticAbility(o.unit,def))*(1+technologyIncomeBonus(c,'manpower'))*workQuantity(1,resourceProfile),cityWorkRemaining(s,c,'manpower',capacity),ECONOMY_RULES.capacity.manpowerMax-c.manpower-pending));
      if(amount<=0)continue;cost=reserve.reserveCost+(key==='urgent'?def.cost:0);score=60+(threat?20:0)+Math.max(0,1-c.manpower/target)*25;
     }else{
+     if(essentialOnly)continue; // Reserve recruitment is essential, field replenishment is discretionary.
      recruitMode='replenish';
      const limit=Math.floor(Math.min(def.value,c.manpower-c.domestic.reserved-plannedCargo(s,c.id,'manpower'),recruitGrainBudget(s,c,c.domestic.reserved)));
      const plan=planDomesticReinforcements(s,c,limit);amount=plan.reduce((sum,r)=>sum+r.amount,0);if(!amount)continue;

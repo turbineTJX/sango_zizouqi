@@ -5,27 +5,36 @@ import {diplomaticAssetReserve} from './diplomacy-relations.mjs';
 import {trainingCost} from './troop-training.mjs';
 import {DIPLOMACY_RULES,DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
 import {cachedBudget} from './planning-queries.mjs';
+import {readQueryCache} from './read-query-scope.mjs';
 
 // Read live battle soldiers, and attribute an away unit to one surviving home city.
 // Temporary siege armies replace city units; they must never be billed twice.
 
 export function supportedSoldiers(s,c){
- const rows=[{troops:0,wounded:c.wounded||0},...c.units.map(u=>({troops:u.troops,wounded:u.wounded}))];
- for(const a of s.armies.filter(a=>!a.disbanded&&a.faction===c.owner)){
+ const cache=readQueryCache(s,'supported-soldiers');
+ if(cache?.has(c))return {...cache.get(c)};
+ const owned=s.cities.filter(t=>t.owner===c.owner),ids=new Set(owned.map(t=>t.id));
+ const supports=id=>(ids.has(id)?id:owned[0]?.id)===c.id;
+ let troops=0,wounded=c.wounded||0;
+ for(const u of c.units){troops+=u.troops;wounded+=u.wounded;}
+ for(const a of s.armies){
+  if(a.disbanded||a.faction!==c.owner)continue;
   const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
+  const combatants=battle?.battle.sides.flatMap(side=>side.units);
   for(const u of a.units){
-   const home=s.cities.find(t=>t.id===(u.homeCity||a.homeCity)&&t.owner===a.faction)||s.cities.find(t=>t.owner===a.faction);
-   if(home?.id!==c.id)continue;
-   const live=battle?.battle.sides.flatMap(side=>side.units).find(v=>v.id===u.id&&v.armyId===a.id&&!v.retreatDispatched);
+   if(!supports(u.homeCity||a.homeCity))continue;
+   const live=combatants?.find(v=>v.id===u.id&&v.armyId===a.id&&!v.retreatDispatched);
    if(battle&&!live)continue;
-   rows.push({troops:live?.hp??u.troops,wounded:live?u.wounded+battleWounded(live):u.wounded});
+   troops+=live?.hp??u.troops;
+   wounded+=live?u.wounded+battleWounded(live):u.wounded;
   }
  }
- for(const o of s.campaign.idle.filter(o=>o.faction===c.owner)){
-  const home=s.cities.find(t=>t.id===(o.unit.homeCity||o.location)&&t.owner===o.faction)||s.cities.find(t=>t.owner===o.faction);
-  if(home?.id===c.id)rows.push({troops:o.unit.troops,wounded:o.unit.wounded});
+ for(const o of s.campaign.idle){
+  if(o.faction!==c.owner||!supports(o.unit.homeCity||o.location))continue;
+  troops+=o.unit.troops;wounded+=o.unit.wounded;
  }
- return rows.reduce((sum,u)=>({troops:sum.troops+u.troops,wounded:sum.wounded+u.wounded}),{troops:0,wounded:0});
+ cache?.set(c,{troops,wounded});
+ return {troops,wounded};
 }
 
 export function cityMaintenance(s,c){

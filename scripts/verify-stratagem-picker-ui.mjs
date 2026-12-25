@@ -21,6 +21,11 @@ try{
  await addSaveFixture(page, (data, seedSave)=>{seedSave('sango-historical-battle-v1',JSON.stringify(data));},state);
  await page.goto('http://127.0.0.1:4329/#historical-battle');
  await page.getByRole('button',{name:'关闭全部新手指引'}).click();
+ const speed=page.locator('[data-action="speed"]');
+ for(const label of ['2×','4×','半速','1×']){
+  await speed.click();
+  assert.equal(await speed.innerText(),label);
+ }
  await page.locator('#command-cue').click();
  const dialog=page.getByRole('dialog',{name:'选择军略'});await dialog.waitFor();
  assert.equal(await dialog.locator('[data-action="command-category"]').count(),0);

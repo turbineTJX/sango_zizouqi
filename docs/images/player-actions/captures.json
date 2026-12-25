@@ -1046,50 +1046,50 @@
   "stratagem-list": {
     "title": "可用军略的来源充能与次数",
     "file": "images/player-actions/stratagem-list.webp",
-    "group": "battle",
+    "group": "areaOrders",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T14:30:49.057Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-25T09:44:08.184Z",
+    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
   },
   "stratagem-area": {
     "title": "军略范围落点旋转与实际目标",
     "file": "images/player-actions/stratagem-area.webp",
-    "group": "battle",
+    "group": "areaOrders",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T14:30:49.704Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-25T09:44:08.897Z",
+    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
   },
   "stratagem-landscape": {
     "title": "横屏范围军略与施放按钮",
     "file": "images/player-actions/stratagem-landscape.webp",
-    "group": "battle",
+    "group": "areaOrders",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T14:30:50.133Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-25T09:44:09.349Z",
+    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
   },
   "stratagem-result": {
     "title": "确认后执行军略并扣除资源",
     "file": "images/player-actions/stratagem-result.webp",
-    "group": "battle",
+    "group": "areaOrders",
     "sample": "充能已满的范围军略机制演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T14:30:51.733Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-25T09:44:10.972Z",
+    "sourceHash": "c1933e5c900371311306735c2258bab7b57b27494e3c0b8ec3e09d6f2ed4d108"
   },
   "reinforcement": {
     "title": "夏侯渊军团抵达后选方圆阵，夏侯渊与于禁编入后备席",

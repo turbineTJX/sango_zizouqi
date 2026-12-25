@@ -34,9 +34,9 @@ function nextWorkCost(s,c,assignments,workPolicy){
  for(const a of assignments.filter(a=>!a.action&&a.proposal)){add(a.proposal.pick,a.proposal.expenses.gold);const key=slot(a.proposal.pick);if(key)slots.add(key);}
  let cash=Math.max(0,c.gold-cityGoldCommitment(s,c).total-cost);
  for(const a of assignments.filter(a=>!a.action&&!a.proposal&&!pendingDomesticOrder(s,a.officerId)&&!plannedOfficer(s,a.officerId))){
-  const pick=actionCandidates(s,a).find(p=>{const d=ACTIONS[p.key],key=slot(p);
-   const essential=['cash','grain','heal','rescue'].includes(d.kind)||d.kind==='recruit'&&p.recruitMode==='reserve'||d.kind==='trade'&&d.value==='buy';
-   return p.cost<=cash&&(!key||!slots.has(key))&&(workPolicy!=='essential'||essential);
+  const pick=actionCandidates(s,a,workPolicy==='essential'?{essentialOnly:true}:{}).find(p=>{
+   const key=slot(p);
+   return p.cost<=cash&&(!key||!slots.has(key));
   });
   if(!pick)continue;add(pick,pick.cost);cash-=pick.cost;const key=slot(pick);if(key)slots.add(key);
  }

@@ -30,7 +30,7 @@ import {plannedOfficer} from './strategic-intent.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
 import {staffingOfficer} from './strategic-staffing.mjs';
 import {taskTraits,taskTraitBonus,WORK_TRAITS} from './officer-traits.mjs';
-import {missionOfficer,residentOfficer,cityPersonnel} from './city-personnel.mjs';
+import {missionUnits,residentOfficer,cityPersonnel} from './city-personnel.mjs';
 import {beginOfficerMission,advanceOfficerMissions} from './officer-missions.mjs';
 import {returnOfficerMission} from './personnel-journey.mjs';
 import {preparedUnits} from './city-units.mjs';
@@ -384,18 +384,30 @@ function completionAvailable(s,c,x){
  }
 }
 function planCooperation(s){
- const used=new Set();
- const d=s.campaign.domestic,groups=new Map();
- for(const a of d.assignments){if(besieged(s,a.cityId)||missionOfficer(s,a.officerId)||pendingDomesticOrder(s,a.officerId)||plannedOfficer(s,a.officerId))continue;const key=a.cityId+':'+a.direction;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a);}
+ const d=s.campaign.domestic,groups=new Map(),byCity=new Map();
+ const used=new Set(),cross=new Set(),away=new Set(missionUnits(s).map(u=>u.id));
+ // Eligibility stays fixed during the draw. Keep the original assignment
+ // order within each city, including helpers working in another direction.
+ for(const a of d.assignments){
+  if(besieged(s,a.cityId)||away.has(a.officerId)||pendingDomesticOrder(s,a.officerId)||plannedOfficer(s,a.officerId))continue;
+  const key=a.cityId+':'+a.direction;
+  if(!groups.has(key))groups.set(key,[]);
+  if(!byCity.has(a.cityId))byCity.set(a.cityId,[]);
+  groups.get(key).push(a);
+  byCity.get(a.cityId).push(a);
+  if(hasStrategicTrait(residentOfficer(s,a.officerId)?.unit,'crossCooperate'))cross.add(a);
+ }
  for(const [key,group]of [...groups].sort(([a],[b])=>a.localeCompare(b))){
   if(d.cooperation[key]?.turn===turn(s))continue;
-  const helpers=d.assignments.filter(a=>a.cityId===group[0].cityId&&!missionOfficer(s,a.officerId)&&!pendingDomesticOrder(s,a.officerId)&&!plannedOfficer(s,a.officerId)&&(hasStrategicTrait(domesticOfficer(s,a.officerId)?.unit,'crossCooperate')||group.some(g=>hasStrategicTrait(domesticOfficer(s,g.officerId)?.unit,'crossCooperate'))));
+  const local=byCity.get(group[0].cityId);
+  const helpers=group.some(a=>cross.has(a))?local:local.filter(a=>cross.has(a));
   const all=[...new Set([...group,...helpers])].filter(a=>!used.has(a.officerId));if(all.length<2)continue;
   group.sort((a,b)=>a.officerId.localeCompare(b.officerId));
   const actors=group.filter(a=>!used.has(a.officerId)&&a.action&&(['build','research'].includes(ACTIONS[a.action.key].kind)||a.action.remaining<=1)&&completionAvailable(s,town(s,a.cityId),a.action));
   if(!actors.length)continue;
-  // Each eligible ordered pair has the same weight without allocating N² pairs.
-  const pairs=actors.flatMap(a=>all.filter(h=>h!==a&&(h.direction===a.direction||hasStrategicTrait(domesticOfficer(s,h.officerId)?.unit,'crossCooperate')||hasStrategicTrait(domesticOfficer(s,a.officerId)?.unit,'crossCooperate'))).map(helper=>({a,helper})));if(!pairs.length)continue;const {a,helper}=pairs[Math.floor(domesticRandom(s)*pairs.length)];used.add(a.officerId);used.add(helper.officerId);
+  const pairs=actors.flatMap(a=>all.filter(h=>h!==a&&(h.direction===a.direction||cross.has(h)||cross.has(a))).map(helper=>({a,helper})));
+  if(!pairs.length)continue;
+  const {a,helper}=pairs[Math.floor(domesticRandom(s)*pairs.length)];used.add(a.officerId);used.add(helper.officerId);
   const profile=cooperationProfile(s,domesticOfficer(s,a.officerId).unit,domesticOfficer(s,helper.officerId).unit,ACTIONS[a.action.key]),def=ACTIONS[a.action.key];
   d.cooperation[key]={turn:turn(s),day:day(s),cityId:a.cityId,direction:a.direction,actionId:a.action.id,actionKey:a.action.key,officerId:a.officerId,helperId:helper.officerId,...profile,success:domesticRandom(s)<profile.chance,mode:def.cooperation,before:0,after:0,actual:0,relationGain:0,applied:false};
  }

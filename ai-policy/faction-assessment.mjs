@@ -1,5 +1,6 @@
 import {cityBudget} from '../city-budget.mjs';
-import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries} from '../city-logistics.mjs';
+import {citySupplyBudgets,forecastArmySupply} from '../city-logistics.mjs';
+import {withPlanningQueries} from '../planning-queries.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {rankOfficerCandidates} from '../officer-recommendation.mjs';
 import {cityForce} from '../city-units.mjs';
@@ -28,7 +29,7 @@ export function occupationRoster(s,c){
  return c.units.filter(u=>!u.mission&&!leaving.has(u.id));
 }
 export function strategicCityBudget(s,c,options={}){
- return withCitySupplyQueries(s,()=>{
+ return withPlanningQueries(s,()=>{
   const {supplies=citySupplyBudgets(s),supplyForecast=forecastArmySupply(s,{supplies})}=options;
   const budget=cityBudget(s,c,{supplies,supplyForecast,workPolicy:'essential'});
   return {budget,goldNeed:Math.ceil(Math.max(cityReserve(s,c),budget.costs.gold+budget.reserve.gold)),grainNeed:Math.ceil(Math.max(2500,cityFoodReserve(s,c,ECONOMY_RULES.ai.foodReserveDays)+plannedGrain(s,c.id)+c.budget.grainReserve))};

@@ -1,4 +1,5 @@
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -15,7 +16,7 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  await addSaveFixture(page, (raw, seedSave)=>{seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},raw);
- await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.cameraPreviewReady==='true');
+ await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.waitForFunction(mapResourcesReady);
  await page.evaluate(async()=>{
   const {patchMarkup}=await import('/strategic-dom.mjs'),root=document.createElement('div');
   const markup=model=>`<div class="node-city" data-city="fixture"><script data-city-model type="application/json">${JSON.stringify(model)}</script><svg data-city-scene></svg></div><input value=""><input type="checkbox"><textarea>draft</textarea><select><option value="a" selected>A</option><option value="b">B</option></select>`;
@@ -69,8 +70,10 @@ try{
   const draw=ModelLayer.prototype.draw;globalThis.modelDraws=0;ModelLayer.prototype.draw=function(...args){modelDraws++;return draw.apply(this,args);};
  });
  await importSaveFixture(page,battle);
- const onboarding=page.locator('[data-skip-onboarding]');if(await onboarding.isVisible())await onboarding.click();
- await page.waitForFunction(()=>globalThis.artUnderTest?.models?.objects.size===12&&artUnderTest.models.batches.batches.size>0);await page.waitForTimeout(700);
+ await page.waitForFunction(()=>globalThis.artUnderTest?.models?.objects.size===12&&artUnderTest.models.batches.batches.size>0);
+ const onboarding=page.getByRole('button',{name:'关闭全部新手指引',exact:true});
+ if(await onboarding.isVisible())await onboarding.click();
+ await page.waitForTimeout(700);
  const before=await page.evaluate(()=>modelDraws);await page.waitForTimeout(700);assert.equal(await page.evaluate(()=>modelDraws),before,'paused models stop rendering after their invalidation frame');
  const batched=await page.evaluate(()=>({calls:artUnderTest.models.renderer.info.render.calls,triangles:artUnderTest.models.renderer.info.render.triangles}));
  const canvas=page.locator('.art-models');const a=await canvas.screenshot();await writeFile(out+'/batched.png',a);

@@ -24,6 +24,12 @@ const origin=Symbol('intelligence origin');
 const observationSignatures=new WeakMap();
 const queryScopes=new WeakMap();
 export const armyReportLimit=200;
+const chronicleLimit=300;
+// If today's events filled a chronicle, a repeated observation can reinsert
+// an event that was just evicted. Such days still need each individual step.
+export function hasFullDayChronicle(s){
+ return Object.values(s.campaign.vision?.factions||{}).some(r=>r.chronicle.length===chronicleLimit&&r.chronicle.at(-1).day===s.campaign.day);
+}
 
 // Retain observations independently of the hidden, current army roster.
 export function excessArmyReports(reports){
@@ -121,15 +127,16 @@ export function initializeVision(s){
 export function updateVision(s){
  const vision=s.campaign.vision;if(!vision)return;
  const today=activityByDay(s.campaign.activity?.nodes||[],s.campaign.day);
- const observedCities=new Map(),areas=sightRegionsByCity(s);
+ const observedCities=new Map(),areas=sightRegionsByCity(s),towers=s.cities.map(regionalWatchtower);
  for(const [f,record]of Object.entries(vision.factions)){
   record.scouted=record.scouted.filter(v=>v.expiresDay>s.campaign.day);
-  const sources=collectVisionSources(s,f,areas),visible=p=>pointVisible(s,p,f,sources);
+  const sources=collectVisionSources(s,f,areas),visible=p=>pointVisible(s,p,f,sources),sight=new Map();
   observeBanditCamps(s,f,p=>sources.some(v=>['army','scout'].includes(v.kind)&&sourceContains(v,p)));
-  for(const c of s.cities){const tower=regionalWatchtower(c);if(tower&&(c.owner===f||visible(tower)))record.towers[c.id]={day:s.campaign.day,data:clone(tower)};
+  for(const [index,c] of s.cities.entries()){const tower=towers[index];if(tower&&(c.owner===f||visible(tower)))record.towers[c.id]={day:s.campaign.day,data:clone(tower)};
    else if(record.towers?.[c.id]?.data.owner===f)record.towers[c.id]={day:s.campaign.day,data:{...record.towers[c.id].data,owner:c.owner}};
   }
-  for(const c of s.cities)if(c.owner===f||visible(c)){
+  for(const c of s.cities)sight.set(c.id,c.owner===f||visible(c));
+  for(const c of s.cities)if(sight.get(c.id)){
    let observed=observedCities.get(c.id);
    if(!observed){const data=cityReportData(s,c);observed={data,signature:JSON.stringify([s.campaign.day,data])};observedCities.set(c.id,observed);}
    if(observationSignatures.get(record.cities[c.id])===observed.signature)continue;
@@ -147,8 +154,16 @@ export function updateVision(s){
   for(const r of s.campaign.battles)if((r.battle.sides.some(x=>x.faction===f)||r.settled&&visible(r.point))&&!record.battles.includes(r.id))record.battles.push(r.id);
   record.battles=record.battles.filter(id=>s.campaign.battles.some(r=>r.id===id)||s.campaign.archive?.some(r=>r.id===id));
   const known=new Set(record.chronicle.map(l=>l.sourceId));
-  for(const n of today)if((n.faction===f||n.cityId&&!n.phase.startsWith('SCOUT')&&visible(mapNode(s,n.cityId)))&&!known.has(n.sourceId)){record.chronicle.unshift({day:n.day,routineMerit:isRoutineMerit(n),turn:Math.floor((n.day-1)/10)+1,type:n.category==='battle'?'war':'event',text:n.text,sourceId:n.sourceId});known.add(n.sourceId);}
-  record.chronicle=record.chronicle.slice(0,300);
+  for(const n of today){
+   if(known.has(n.sourceId))continue;
+   if(n.faction!==f){
+    if(!n.cityId||n.phase.startsWith('SCOUT'))continue;
+    if(!sight.has(n.cityId))sight.set(n.cityId,visible(mapNode(s,n.cityId)));
+    if(!sight.get(n.cityId))continue;
+   }
+   record.chronicle.unshift({day:n.day,routineMerit:isRoutineMerit(n),turn:Math.floor((n.day-1)/10)+1,type:n.category==='battle'?'war':'event',text:n.text,sourceId:n.sourceId});known.add(n.sourceId);
+  }
+  if(record.chronicle.length>chronicleLimit)record.chronicle.length=chronicleLimit;
  }
 }
 export function cityIntelligence(s,id,faction=playerFaction(s)){
@@ -340,7 +355,7 @@ export function validateVision(s){
    const a=t?.data,c=s.cities.find(c=>c.id===id),area=c&&metropolitanRegions(s).find(p=>p.id===a?.siteId&&p.ownerId===id);
    fail(c&&a?.cityId===id&&area&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&regionContains(area,a)&&Number.isSafeInteger(t.day)&&t.day>=1&&t.day<=s.campaign.day&&(a.owner==='neutral'||Object.hasOwn(FACTIONS,a.owner))&&typeof a.name==='string'&&['active','damaged','construction'].includes(a.phase)&&Number.isFinite(a.progress)&&a.progress>=0&&a.progress<=100&&[0,32,38].includes(a.radius)&&Number.isSafeInteger(a.hp)&&a.hp>=0&&Number.isSafeInteger(a.maxHp)&&a.maxHp>0&&a.hp<=a.maxHp);
   }
-  fail(Object.hasOwn(FACTIONS,f)&&r&&r.cities&&Object.keys(r.cities).length===s.cities.length&&Array.isArray(r.battles)&&new Set(r.battles).size===r.battles.length&&r.battles.length<=1100&&r.battles.every(id=>s.campaign.battles.some(b=>b.id===id)||s.campaign.archive?.some(b=>b.id===id))&&Array.isArray(r.chronicle)&&r.chronicle.length<=300);
+  fail(Object.hasOwn(FACTIONS,f)&&r&&r.cities&&Object.keys(r.cities).length===s.cities.length&&Array.isArray(r.battles)&&new Set(r.battles).size===r.battles.length&&r.battles.length<=1100&&r.battles.every(id=>s.campaign.battles.some(b=>b.id===id)||s.campaign.archive?.some(b=>b.id===id))&&Array.isArray(r.chronicle)&&r.chronicle.length<=chronicleLimit);
   for(const c of s.cities){const i=r.cities[c.id];fail(i&&(i.owner==='neutral'||Object.hasOwn(FACTIONS,i.owner))&&(i.day===null?i.data===null:Number.isSafeInteger(i.day)&&i.day>=1&&i.day<=s.campaign.day&&i.data?.id===c.id&&i.data.owner===i.owner));
    if(i.data?.pendingArmyGrain!==undefined)fail(Number.isSafeInteger(i.data.pendingArmyGrain)&&i.data.pendingArmyGrain>=0&&Number.isSafeInteger(i.data.grain+i.data.pendingArmyGrain));
    if(i.data?.observedOwner!==undefined)fail(i.data.observedOwner===f&&i.owner!==f);
