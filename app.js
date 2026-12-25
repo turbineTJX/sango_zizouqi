@@ -1320,6 +1320,7 @@ function renderScouting(){
  showScoutRoute(p.mapUI,selected);
  const screen=commandScreen(p.mapUI),map=targetMapMarkup(screen.map,(selected.officer?selected.targets:selected.cities).map(n=>n.id),selected.officer?selected.target?.id:selected.city?.id);
  screen.show(`<main class="map-command-screen scouting-screen"><header><h1>侦察</h1><button class="button secondary" data-action="close">返回舆图</button></header>${scoutingMarkup(state,p,map,selected)}</main>`);
+ art.decorate($('.scouting-workbench>aside'));
  attachScoutRouteEditor(p,selected);
  mapCommandScroll.restore($('#app'),JSON.stringify(['scout',p.city]));restoreInteractionFocus($('#app'),focusSnapshot,{fallback:false});
  pageGuides.schedule();
@@ -1438,7 +1439,7 @@ function renderModal() {
   const focusSnapshot=captureInteractionFocus(detailPanels.panelRoot),mapFocusSnapshot=captureInteractionFocus($('#app'));
   if(!$('#app').inert&&ui.modal){
    const trigger=mapFocusSnapshot?.el;
-   commandOrigin=trigger?.matches('.force-numbers button,.main-menu button,.lobby-nav button,.world-commands button,.world-toolbar button,.faction-navigation button,.battle-header-tools button,.battle-playback button')?mapFocusSnapshot:null;
+   commandOrigin=trigger?.matches('.force-numbers button,.main-menu button,.lobby-nav button,.world-commands button,.opening-plan button,.world-toolbar button,.faction-navigation button,.battle-header-tools button,.battle-playback button')?mapFocusSnapshot:null;
   }
   const mapCommand=ui.modal==='scouting'||ui.modal==='map-target'||ui.modal==='campaign-picker'&&ui.officerPick?.step==='target'&&['march','expedition','transfer'].includes(ui.officerPick.task);
   const overScout=ui.assignmentPick?.returnModal==='scouting'||ui.modal==='scout-report';
@@ -1479,7 +1480,7 @@ function renderModal() {
   if(ui.modal==='domestic-interruption')html=modalShell('事务冲突','',interruptionMarkup(state,ui.interruption),`<button class="button secondary" data-action="campaign-command-return">返回</button><button class="button secondary" data-action="campaign-order-choice" data-choice="now">立即执行</button>${ui.interruption.immediateOnly?'':'<button class="button primary" data-action="campaign-order-choice" data-choice="after">办完执行</button>'}`,true);
   if(ui.modal==='faction-battle')html=modalShell('战场','',battlesPanel({...state,campaign:{...state.campaign,battles:state.campaign.battles.filter(r=>r.id===ui.directoryBattle),archive:[]}},isPlanning(state)),'<button class="button secondary" data-action="directory-back">返回</button>',true);
   if(ui.modal==='faction-directory')html=modalShell(FACTION_DIRECTORY_TITLES[ui.factionDirectoryKind],'',factionDirectoryMarkup(state,ui.factionDirectoryKind,ui.factionDirectories[ui.factionDirectoryKind]),'',true);
-  if(ui.modal==='campaign-affairs')html=modalShell(ui.affairsTab==='diplomacy'?'外交':'内政','',factionAffairsMarkup(state,ui.affairsTab||'domestic',ui.diplomacyForm||{},{actionKey:ui.domesticProposalAction||'',proposalId:ui.diplomacyReviewId}),'',true);
+  if(ui.modal==='campaign-affairs')html=modalShell(ui.affairsTab==='diplomacy'?'外交':'内政','',factionAffairsMarkup(state,ui.affairsTab||'domestic',ui.diplomacyForm||{},{actionKey:ui.domesticProposalAction||'',proposalId:ui.diplomacyReviewId,query:ui.affairsQuery}),'',true);
   if(ui.modal==='campaign-battles')html=modalShell('战役','',battlesPanel(state,isPlanning(state)),'',true);
   if(ui.modal==='campaign-navigation'&&ui.campaignNavigation){
    const q=ui.campaignNavigation;
@@ -1491,7 +1492,7 @@ function renderModal() {
   if(ui.modal==='domestic-proposals')html=modalShell('内政提案','',domesticApprovalMarkup(state,{actionKey:ui.domesticProposalAction||''}),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='harvest-review'){const receipt=state.campaign.activity.nodes.find(n=>n.id===ui.harvestReviewId),nodes=state.campaign.activity.nodes.filter(n=>receipt?.result.nodeIds.includes(n.id));html=modalShell('本旬成果','',domesticAlertsMarkup(state,nodes),'<button class="button secondary" data-action="close">返回</button>',true);}
   if(ui.modal==='activity-record'){const p=ui.activityRecord,node=state.campaign.activity.nodes.find(n=>n.id===p.nodeId);html=modalShell('事项详情','',activityReportMarkup(state,node),`<button class="button secondary" data-action="close">${p.returnModal==='harvest-review'?'返回成果':'返回奏报'}</button>`,true);}
-  if(ui.modal==='city-domestic')html=modalShell('委任',state.cities.find(c=>c.id===ui.city)?.name||'',cityDomesticMarkup(state,ui.city,ui),'<button class="button secondary" data-action="close">返回地图</button>',true);
+  if(ui.modal==='city-domestic')html=modalShell('委任',state.cities.find(c=>c.id===ui.city)?.name||'',cityDomesticMarkup(state,ui.city,ui),'<button class="button secondary" data-action="close">'+(ui.affairsReturn?'返回内政':'返回地图')+'</button>',true);
   if(ui.modal==='domestic-direction')html=modalShell(DIRECTIONS[ui.domesticDirection]||'内政方向',state.cities.find(c=>c.id===ui.city)?.name||'',domesticDirectionMarkup(state,ui.city,ui.domesticDirection),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='city-personnel')html=modalShell((state.cities.find(c=>c.id===ui.personnelCity)?.name||'据点')+' · 武将','',cityRosterMarkup(state,ui,ui.personnelCity),'',true);
   if(ui.modal==='campaign-personnel')html=modalShell('麾下武将','',campaignRosterMarkup(state,ui),'',true);
@@ -1606,6 +1607,12 @@ function closeModal() {if(ui.modal==='campaign-replay'&&state.testScenario){ui.r
  if(ui.modal==='campaign-navigation'){cancelCampaignNavigation();return;}
  if(ui.modal==='campaign-confirmation'){restoreCampaignConfirmation();return;}
  if(ui.modal==='domestic-direction'&&!ui.textDetails){openModal('city-domestic');return;}
+ if(ui.modal==='city-domestic'&&!ui.textDetails&&ui.affairsReturn){
+  const town=ui.city;
+  ui.city=ui.affairsReturn.city;ui.affairsReturn=null;openModal('campaign-affairs');
+  document.querySelector(`[data-action="affairs-city"][data-town="${CSS.escape(town)}"]`)?.focus({preventScroll:true});
+  return;
+ }
  if(!ui.textDetails&&isObjectDetail(ui)&&detailPanels.hasSource){restoreDetailSource(detailPanels.returnContext());renderModal();if(state.battle&&ui.mode!=='lobby')updateBattle();return;}
  if(ui.modal==='diplomacy-interruption'){ui.diplomaticInterruption=null;openModal('campaign-affairs');return;}
  if(ui.modal==='campaign-affairs'&&ui.diplomacyReportReturn){const target=ui.diplomacyReportReturn;ui.diplomacyReportReturn=null;if(target==='activity-record'&&state.campaign.activity.nodes.some(n=>n.id===ui.activityRecord?.nodeId)){openModal(target);return;}if(pendingDomesticAlerts(state).length){openModal('domestic-alerts');return;}ui.modal='domestic-alerts';}
@@ -2345,6 +2352,7 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('compositionend',event=>{if(event.target.id==='national-query'||event.target.id==='map-quick-query'||event.target.id==='faction-directory-query'||event.target.id==='campaign-info-query'||event.target.id==='catalog-query'||event.target.dataset.personnelFilter==='query'||event.target.dataset.scenarioQuery)event.target.dispatchEvent(new Event('input',{bubbles:true}));});
 document.addEventListener('input',event=>{
  if(!event.target.matches?.('[data-focus-filter]'))return;
+ ui.affairsQuery=event.target.value;
  const panel=event.target.closest('.domestic-governance'),name=event.target.value.trim();
  let shown=0;
  for(const row of panel.querySelectorAll('[data-focus-city-name]')){
@@ -2588,7 +2596,7 @@ function refreshStaffDisplays(cityId,{panel=false}={}){
 }
 function saveStaffChange(cityId,stayInDialog=false){
  saveCurrent();
- const panel=!stayInDialog||ui.mapPanelOpen;
+ const panel=!stayInDialog||ui.mapPanelOpen||!!$('.opening-plan');
  if(!mapNeedsRefresh&&(!hasLiveWorld()||ui.mapCommandView||!refreshStaffDisplays(cityId,{panel})))mapNeedsRefresh=true;
  if(stayInDialog&&(mapNeedsRefresh||!panel))renderModal();
  else renderMapUI();
@@ -2604,7 +2612,10 @@ function submitStrategicOrder(command,choice=null){
  const result=requestStrategicOrder(state,command,choice);
  if(result.error){toast(result.error,'error');return;}
  if(result.confirmation){ui.interruption=result.confirmation;openModal('domestic-interruption');return;}
- if(command.kind==='scout')ui.scout={city:command.cityId,mapUI:ui.scout.mapUI};
+ if(command.kind==='scout'){
+  const task=scoutAssignments(state).find(t=>t.officerId===command.officerIds[0]);
+  ui.scout={city:command.cityId,mapUI:ui.scout.mapUI,dispatched:task?.id};
+ }
  ui.modal=ui.commandReturn||(ui.modal==='city-domestic'?'city-domestic':null);ui.commandReturn=null;ui.officerPick=null;ui.interruption=null;ui.personnelReturn=null;toast(`${subject}：${result.queued?'办完后'+orderLabel:'已下令'+orderLabel}`,'order');
  const appointmentWindow=staffing&&['city-domestic','domestic-direction'].includes(ui.modal);
  if(staffOnly&&result.applied)saveStaffChange(command.cityId,appointmentWindow);
@@ -2642,6 +2653,9 @@ function cancelCampaignNavigation(){
  document.querySelector('#campaign-view-target')?.focus({preventScroll:true});
 }
 function handleCampaignAction(action,el){
+ if(action==='opening-toggle'){ui.openingFolded=!ui.openingFolded;renderMapUI();return true;}
+ if(action==='opening-scout')action='scout-open';
+ if(action==='opening-domestic')action='faction-domestic';
  if(action==='campaign-navigation-confirm'){
   const request=ui.campaignNavigation;if(!request)return true;
   ui.campaignNavigation=null;ui.modal=null;
@@ -2771,13 +2785,28 @@ function handleCampaignAction(action,el){
    ui.infoReturn='faction-directory';ui.infoHistory=[];ui.infoView={type:kind,id,objectOnly:true,page:kind==='officer'?({abilities:'能力',aptitudes:'兵种适性',traits:'特性',bonds:'羁绊',tactics:'战法',stratagems:'军略'}[ui.factionDirectories.officer.tab]||'基本'):undefined};openModal('campaign-info');return true;
   }
   if(action==='scout-report'){ui.scoutReport={task:el.dataset.task,key:el.dataset.key};openModal('scout-report');return true;}
+  if(action==='scout-choose'&&ui.modal==='scouting'&&isPlanning(state)){
+   const {field,id}=el.dataset,p=ui.scout;
+   if(field==='officer'){
+    if(!scoutSelection(state,p).candidates.some(o=>o.unit.id===id))return true;
+    selectScoutField(p,field,id);renderModal();
+   }else pickScoutPoint(p,id);
+   const next=$('.scout-options button')||$('.scouting-screen [data-action="scout-dispatch"]:enabled');
+   next?.focus({preventScroll:true});
+   next?.scrollIntoView({block:'nearest'});
+   return true;
+  }
   if(action==='scout-open'){
    if(!isPlanning(state)){
     const scout=scoutAssignments(state).find(t=>String(t.id)===el.dataset.scoutTask&&t.faction===playerFaction(state));
     if(scout)openMapInspection('officer',scout.officerId);
     return true;
    }
-   if(ui.modal!=='scout-report')ui.scout={city:el.dataset.town||null};openModal('scouting');return true;
+   if(ui.modal!=='scout-report'){
+    const task=el.dataset.action==='opening-scout'&&scoutAssignments(state).find(t=>t.faction===playerFaction(state));
+    ui.scout=task?{city:task.homeCity,dispatched:task.id}:{city:el.dataset.town||null};
+   }
+   openModal('scouting');return true;
   }
   if(action==='scout-dispatch'){ui.commandReturn='scouting';submitStrategicOrder({kind:'scout',cityId:ui.scout.city,officerIds:[ui.scout.officer],target:ui.scout.target,route:scoutSelection(state,ui.scout).route});return true;}
   if(action==='scout-recall'){const error=recallScout(state,el.dataset.officer);if(error)toast(error,'error');else{save();if(ui.modal==='scouting')renderModal();else render();}return true;}
@@ -2896,6 +2925,7 @@ function handleCampaignAction(action,el){
   if(action==='map-directory-toggle'){ui.mapObject=null;ui.mapDirectoryOpen=!ui.mapDirectoryOpen;renderMapUI();return true;}
   if(action==='campaign-tab'){ui.strategyTab=el.dataset.tab;renderMapUI();return true;}
   if(['faction-domestic','faction-diplomacy','diplomacy-preview','diplomacy-review'].includes(action)){
+   ui.affairsQuery='';ui.affairsReturn=null;
    ui.diplomacyDetails=null;
    ui.diplomacyReviewId=action==='diplomacy-review'?Number(el.dataset.proposal):null;
    ui.diplomacyReportReturn=action==='diplomacy-review'?ui.modal:null;
@@ -2943,8 +2973,27 @@ function handleCampaignAction(action,el){
   }
   if(action==='domestic-proposal-approve'||action==='domestic-proposal-reject'){const officer=pendingDomesticProposals(state).find(a=>a.proposal.id===Number(el.dataset.proposal))?.officerId,error=decideDomesticProposal(state,Number(el.dataset.proposal),action==='domestic-proposal-approve');if(error)toast(error,'error');finishDomesticDecision();if(!error&&action==='domestic-proposal-approve')acknowledgeOfficer(officer);return true;}
 
-  if(action==='faction-priority-up'||action==='faction-priority-down'){const p=[...domesticPriority(state)],i=p.indexOf(el.dataset.direction),next=i+(action==='faction-priority-up'?-1:1);if(i>=0&&next>=0&&next<p.length){[p[next],p[i]]=[p[i],p[next]];const error=setDomesticPriority(state,p);if(error)toast(error,'error');else saveCurrent();}renderModal();return true;}
-  if(action==='faction-appoint'){const result=fillFactionAppointments(state);toast(result.error||('已补齐 '+result.count+' 项委任'));save();renderModal();return true;}
+  if(action==='affairs-city'&&ui.modal==='campaign-affairs'&&ui.affairsTab==='domestic'){
+   const city=state.cities.find(c=>c.id===el.dataset.town&&c.owner===playerFaction(state));
+   if(city){ui.affairsReturn={city:ui.city};ui.city=city.id;openModal('city-domestic');}
+   return true;
+  }
+  if(['faction-priority-first','faction-priority-up','faction-priority-down'].includes(action)){
+   const p=[...domesticPriority(state)],i=p.indexOf(el.dataset.direction);
+   const next=action==='faction-priority-first'?0:i+(action==='faction-priority-up'?-1:1);
+   if(i>=0&&next>=0&&next<p.length&&next!==i){
+    p.splice(next,0,...p.splice(i,1));
+    const error=setDomesticPriority(state,p);if(error)toast(error,'error');else saveCurrent();
+    renderModal();
+   }
+   return true;
+  }
+  if(action==='faction-appoint'){
+   const result=fillFactionAppointments(state);
+   if(result.error){toast(result.error,'error');return true;}
+   toast(result.count?'已办理 '+result.count+' 项委任':'暂无可补的岗位');
+   save();renderModal();return true;
+  }
   if(action==='campaign-archive'){ui.snapshotReturn=ui.modal;ui.campaignHistory=el.dataset.battle;openModal('campaign-archive');return true;}
   if(action==='campaign-replay'){const r=battleRecord(intelligenceWorld(state),el.dataset.battle);if(!r?.settled){toast('战斗结束后才能回放');return true;}ui.snapshotReturn=ui.modal;ui.campaignHistory=el.dataset.battle;ui.replayIndex=0;ui.replayPlaying=false;ui.paused=true;detailPanels.clear();ui.modal=null;renderModal();openModal('campaign-replay');return true;}
 

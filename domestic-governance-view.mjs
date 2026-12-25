@@ -4,7 +4,7 @@ import {availableOpportunity,opportunityBenefit,opportunitySource,opportunityRec
 import {remainingDaysText} from './number-rules.mjs';
 import {governorApprover} from './city-governance.mjs';
 import {supervisionProfile,supervisionLabel,supervisedChance,projectedSupervisionRate} from './governor-supervision.mjs';
-import {CITY_FOCUS,cityFocus,domesticWaitingStatus} from './domestic-staffing.mjs';
+import {CITY_FOCUS,cityFocus,domesticWaitingStatus,staffingCoverage} from './domestic-staffing.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 
 import {playerFaction} from './player-faction.mjs';
@@ -21,20 +21,32 @@ export function governorApprovalControl(s,c){
  const enabled=!!governorApprover(s,c),disabled=s.finished||s.campaign.allAI||c.owner!==playerFaction(s)||!c.governor;
  return `<button class="button secondary" data-action="domestic-governor-approval" data-city="${esc(c.id)}" role="switch" aria-label="${esc(c.name)}太守审批" aria-checked="${enabled}" ${disabled?'disabled':''}>${enabled?'收回审批':'委托太守审批'}</button>`;
 }
-export function domesticGovernanceMarkup(s,{cityId=null}={}){
+export function staffingSummary(s,priorities,editable){
+ const {total,appointed,covered}=staffingCoverage(s,playerFaction(s));
+ const directions=Object.keys(DIRECTIONS).map(key=>{
+  return `<button type="button" data-action="faction-priority-first" data-direction="${key}" aria-pressed="${key===priorities[0]}" ${editable?'':'disabled'}><b>${DIRECTIONS[key]}</b><span>${covered(key)}/${total}城</span></button>`;
+ });
+ return `<section class="staffing-summary">
+  <header><h3 id="staffing-heading">补缺优先</h3><span role="status">已委任 <b>${appointed}</b> 人</span><button class="button primary" data-action="faction-appoint" ${editable?'':'disabled'}>统一委任</button></header>
+  <div role="group" aria-labelledby="staffing-heading">${directions.join('')}</div>
+ </section>`;
+}
+export function domesticGovernanceMarkup(s,{cityId=null,query=''}={}){
  const cities=s.cities.filter(c=>c.owner===playerFaction(s)&&(!cityId||c.id===cityId));
  const editable=s.campaign.phase==='planning'&&!s.finished&&!s.campaign.allAI;
  const focusCell=c=>{
   const modes=Object.entries(CITY_FOCUS).map(([key,label])=>`<option value="${key}" ${cityFocus(c)===key?'selected':''}>${label}</option>`).join('');
   const jobs=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id),manual=jobs.filter(a=>!a.automatic).length;
-  return `<td><select aria-label="${esc(c.name)}内政重心" data-city-focus="${esc(c.id)}" ${editable?'':'disabled'}>${modes}</select></td><td title="手动 ${manual} 人，自动 ${jobs.length-manual} 人">${jobs.length||cityPersonnel(s,c.id).length?manual+' / '+(jobs.length-manual):'无驻将'}</td>`;
+  return `<td><select aria-label="${esc(c.name)}内政重心" data-city-focus="${esc(c.id)}" ${editable?'':'disabled'}>${modes}</select></td><td><button class="personnel-name" data-action="affairs-city" data-town="${esc(c.id)}" aria-label="${esc(c.name)}委任">委任</button></td><td title="手动 ${manual} 人，自动 ${jobs.length-manual} 人">${jobs.length||cityPersonnel(s,c.id).length?manual+' / '+(jobs.length-manual):'无驻将'}</td>`;
  };
- const filter=!cityId&&cities.length>5?'<input type="search" data-focus-filter aria-label="查找城市" placeholder="查找城市">':'';
+ const filter=!cityId&&cities.length>5?`<input type="search" data-focus-filter aria-label="查找城市" placeholder="查找城市" value="${esc(query)}">`:'';
+ const matches=c=>!filter||c.name.includes(query.trim());
  const header=cityId?'<h3>城市审批</h3>':`<header class="focus-heading"><h3>城市重心与审批</h3>${filter}</header>`;
  return `<section class="domestic-governance">${opportunityPanel(s,{cityId})}${header}<div class="personnel-table-wrap"><table class="personnel-table"><thead><tr>${columnHeaders(['城市',...(cityId?[]:[
   ['内政重心','为本城优先补充所选方向的人手。军事同时照顾军务和武备，手动指定的负责人优先保留。'],
+  ['人选','打开本城委任，逐项查看担当武将或手动换人。'],
   ['手动 / 自动','左边是手动委任的负责人数量，右边是自动分配的数量。只统计当前内政岗位。']
- ]),'太守',['审批委托','委托后由太守处理本城内政提案。收回后由你裁决，太守的增收和督办仍然有效。'],['收支','打开该城预算，核对未来一旬的支出、预留和结余，再决定内政重心。']])}</tr></thead><tbody>${cities.map(c=>`<tr data-focus-city-name="${esc(c.name)}"><td>${esc(c.name)}</td>${cityId?'':focusCell(c)}<td>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</td><td>${governorApprovalControl(s,c)}</td><td>${cityLink(c)}</td></tr>`).join('')}</tbody></table></div><p data-focus-empty hidden>没有符合条件的城市</p></section>`;
+ ]),'太守',['审批委托','委托后由太守处理本城内政提案。收回后由你裁决，太守的增收和督办仍然有效。'],['收支','打开该城预算，核对未来一旬的支出、预留和结余，再决定内政重心。']])}</tr></thead><tbody>${cities.map(c=>`<tr data-focus-city-name="${esc(c.name)}" ${matches(c)?'':'hidden'}><td>${esc(c.name)}</td>${cityId?'':focusCell(c)}<td>${esc(OFFICER_BY_ID[c.governor]?.name||'未任命')}</td><td>${governorApprovalControl(s,c)}</td><td>${cityLink(c)}</td></tr>`).join('')}</tbody></table></div><p data-focus-empty ${cities.some(matches)?'hidden':''}>没有符合条件的城市</p></section>`;
 }
 export function domesticWorkLink(s,c,a,label){
  const x=a.action,p=a.proposal,pick=x||p?.pick;

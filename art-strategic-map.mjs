@@ -293,7 +293,7 @@ export function attachStrategicMap(root,ui,onFailure){
   // Read layout before changing styles, classes, viewBox or city geometry.
   const screenWidth=svg.clientWidth,screenHeight=svg.clientHeight;
   const labelLimit=Math.max(6,Math.min(28,Math.floor(screenWidth*screenHeight/26000)));
-  const screenBox=svg.getBoundingClientRect(),occluders=workspace?[...workspace.querySelectorAll('.sovereign-hud,.world-toolbar,.faction-navigation,.world-turn,.world-commands,.map-information,.map-search[open] .national-search,.national-legend[open]>div,.strategy-notice,.national-map-tools,.encounter-callout,.map-workspace-actions,.map-quick-directory')].map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height):[];
+  const screenBox=svg.getBoundingClientRect(),occluders=workspace?[...workspace.querySelectorAll('.sovereign-hud,.world-toolbar,.faction-navigation,.world-turn,.world-commands,.opening-plan,.map-information,.map-search[open] .national-search,.national-legend[open]>div,.strategy-notice,.national-map-tools,.encounter-callout,.map-workspace-actions,.map-quick-directory')].map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height):[];
   const previous=animate?svg.viewBox.animVal:null,from=previous?{x:previous.x,y:previous.y,width:previous.width,height:previous.height}:null;
   if(!continuous){clearTimeout(previewTimer);cancelAnimationFrame(restoreFrame);restoreFrame=0;}
   if(gpu)svg.dataset.mapCameraMoving=String(continuous);else svg.classList.toggle('map-camera-moving',continuous);

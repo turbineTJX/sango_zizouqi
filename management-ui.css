@@ -117,6 +117,23 @@
 #overlay-root .management-window .intelligence-grid .button {min-height:42px}
 #overlay-root .management-window:has(.domestic-ledger) {width:780px}
 #overlay-root .management-window .domestic-ledger {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:22px}
+#overlay-root .staffing-summary{grid-column:1/-1;min-width:0}
+#overlay-root .management-window .domestic-ledger .domestic-proposals-empty{display:none}
+#overlay-root .management-window .domestic-ledger .domestic-proposals{grid-column:1/-1;order:-1}
+#overlay-root .staffing-summary header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+#overlay-root .staffing-summary header h3{margin:0 auto 0 0}
+#overlay-root .staffing-summary [role="status"] b{font-variant-numeric:tabular-nums;color:var(--ui-hot-gold)}
+#overlay-root .staffing-summary [role="group"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#overlay-root .staffing-summary [aria-pressed]{min-height:52px;display:grid;place-items:center;gap:2px;padding:6px 2px;cursor:pointer;background:var(--ui-field-control);color:var(--ui-text);border:1px solid var(--ui-hairline);font:var(--ui-text-base)/1.4 var(--ui-font-body)}
+#overlay-root .staffing-summary [aria-pressed] span{font-size:var(--ui-text-sm);font-variant-numeric:tabular-nums}
+#overlay-root .staffing-summary [aria-pressed=true]{color:var(--ui-hot-gold);background:var(--ui-command-active);border-color:var(--ui-gilding);box-shadow:var(--ui-press)}
+#overlay-root .staffing-summary [aria-pressed=true] b:before{content:"✓";margin-inline-end:4px}
+#overlay-root .staffing-summary [aria-pressed]:is(:hover,:focus-visible):enabled{background-color:var(--ui-row-hover);border-color:var(--ui-gilding)}
+@media(max-width:570px){
+ #overlay-root .staffing-summary [role="group"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #overlay-root .staffing-summary header{gap:6px}
+ #overlay-root .staffing-summary header .button{padding-inline:10px}
+}
 #overlay-root .management-window :is(.domestic-governance,.domestic-work-overview) {min-width:0;max-width:100%}
 #overlay-root .management-window .domestic-work-overview .text-button {font:inherit;min-height:28px;white-space:nowrap}
 @media(max-width:600px){

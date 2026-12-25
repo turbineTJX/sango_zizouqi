@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 294,
-  "referenceHash": "4f88791dd99a7e38c9017e009675ee9ac11f2e879857b9d890c56602339905b0",
+  "screenshots": 300,
+  "referenceHash": "0f6472a6f9d5c96775ebb22a1d32b7108a028e09a6c7a54541e9b53e6e010866",
   "items": [
     {
       "id": "action-85",
@@ -13,7 +13,9 @@
         "scenarios",
         "faction",
         "opening-cities",
-        "opening-officers"
+        "opening-officers",
+        "map",
+        "opening-ready"
       ]
     },
     {
@@ -200,6 +202,7 @@
       "id": "action-8",
       "name": "委任内政负责人",
       "screenshots": [
+        "affairs-focus",
         "domestic",
         "domestic-landscape",
         "direction",
@@ -267,6 +270,7 @@
       "id": "action-13",
       "name": "调整全势力内政优先级",
       "screenshots": [
+        "affairs-focus",
         "affairs"
       ]
     },
@@ -275,6 +279,7 @@
       "name": "补齐全势力委任",
       "screenshots": [
         "affairs-focus",
+        "opening-staff",
         "affairs",
         "affairs-pin"
       ]
@@ -346,6 +351,10 @@
       "id": "action-21",
       "name": "派遣侦察",
       "screenshots": [
+        "map",
+        "opening-officer",
+        "opening-destinations",
+        "opening-preview",
         "scout-source",
         "scout-cities",
         "scout-officers",
@@ -375,7 +384,8 @@
       "name": "查看报告",
       "screenshots": [
         "scout-contacts",
-        "scout-report"
+        "scout-report",
+        "opening-intel"
       ]
     },
     {
@@ -942,6 +952,7 @@
       "name": "进行",
       "screenshots": [
         "map",
+        "opening-ready",
         "teamwork-live",
         "harvest"
       ]
@@ -959,6 +970,7 @@
       "name": "查看旬收获",
       "screenshots": [
         "harvest",
+        "opening-intel",
         "teamwork-harvest",
         "teamwork-detail-mobile",
         "teamwork-harvest-mobile",

@@ -163,6 +163,7 @@ export function assignmentPickerMarkup(s,p){
 }
 export function selectScoutField(p,field,id){
  if(p[field]===id)return;
+ delete p.dispatched;
  p.routeHistory=[];
  if(field==='city')Object.assign(p,{city:id,officer:null,target:null,route:null,waypoints:[],mapUI:null});
  else if(field==='officer')Object.assign(p,{officer:id,target:null,route:null,waypoints:[]});

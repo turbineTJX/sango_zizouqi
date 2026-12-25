@@ -1,5 +1,11 @@
 import {FACTIONS} from './engine.mjs';
 import {scoutLessonMarkup} from './opening-scout-lesson.mjs';
+import {scoutOrigins} from './scouting-options.mjs';
+import {staffingCoverage} from './domestic-staffing.mjs';
+import {domesticPriority} from './domestic-state.mjs';
+import {DIRECTIONS} from './domestic-designs.mjs';
+import {scoutAssignments,scoutJourney} from './scouting-state.mjs';
+import {mapNode} from './map-node-data.mjs';
 import {harvestStripMarkup} from './reward-presentation.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -38,6 +44,30 @@ function managementCommands(pendingOffers){
  const attrs=pendingOffers?`title="${pendingOffers} 项外交提案待批" aria-label="外交，${pendingOffers} 项提案待批"`:'';
  return button('faction-domestic','内政')+button('scout-open','侦察')+button('faction-diplomacy','外交'+notice,attrs)+button('treasure-open','宝物');
 }
+function openingPlan(s,ui){
+ const c=s.campaign;
+ if(!c.scenarioId||c.allAI||!isPlanning(s)||c.day!==(c.startDay??1)||c.openingScoutLesson)return '';
+ const own=playerFaction(s),{total,appointed,covered}=staffingCoverage(s,own);
+ if(!total)return '';
+ const tasks=scoutAssignments(s).filter(t=>t.faction===own);
+ const choice=(action,title,fields,done,attrs='')=>button(action,
+  `${icon(done?'check':action==='opening-scout'?'pennant':'people')}<span><strong>${esc(title)}</strong><span class="opening-facts">${fields.map(f=>'<span>'+esc(f)+'</span>').join('')}</span></span>${icon('chevron')}`,
+  `class="opening-choice" data-ordered="${done}" ${attrs}`);
+ let scout='';
+ if(tasks.length){
+  const task=tasks[0],trip=scoutJourney(s,task.location,task.route,task.progress);
+  scout=choice('opening-scout',tasks.length===1?'侦察'+mapNode(s,task.targetCity).name:'侦察任务',
+   tasks.length===1?['待出发',trip.days+'天',task.paidGold+'金']:['已派遣',tasks.length+'队'],true);
+ }else{
+  const route=scoutOrigins(s)[0];
+  if(route)scout=choice('opening-scout',route.unknown?'探明'+route.target.name+'守军':(route.thisTurn?'本旬查探':'查探')+route.target.name,
+   [route.city.name+'出发',route.days+'天',route.gold+'金',...(!route.idle?['需改任']:[])],false,`data-town="${esc(route.city.id)}"`);
+ }
+ const staff=choice('opening-domestic',appointed?'内政已委任'+appointed+'人':'安排内政',
+  domesticPriority(s).slice(0,2).map(key=>DIRECTIONS[key]+' '+covered(key)+'/'+total+'城'),!!appointed);
+ const toggle=button('opening-toggle','首旬筹划'+icon('chevron'),`class="opening-toggle" aria-expanded="${!ui.openingFolded}"`);
+ return `<aside class="opening-plan" aria-label="首旬筹划" data-ready="${!!appointed&&(!scout||!!tasks.length)}">${toggle}${ui.openingFolded?'':scout+staff}</aside>`;
+}
 export function strategicHUD(s,ui){
  const faction=FACTIONS[playerFaction(s)],leader=Object.values(OFFICER_BY_ID).find(o=>o.sourceId===faction.leaderSourceId),battles=activeBattles(s),blocked=!!s.finished||battles.some(b=>b.awaiting);
  const turn=campaignTurnControl(s,ui);
@@ -48,5 +78,5 @@ export function strategicHUD(s,ui){
  ${scoutLessonMarkup(s)}${harvestStripMarkup(s)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
  <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角'):isPlanning(s)?managementCommands(pendingOffers):diplomacyPreview}${button('campaign-battles','战役')}</nav>
  <nav class="world-toolbar" aria-label="全局功能">${s.finished?button('ending-show','整局回顾'):''}${toolbarButton('campaign-info','情报','info')}${toolbarButton('journal','日志','scroll')}${toolbarButton('settings','设置','gear')}${toolbarButton('lobby','首页','home')}</nav>
- ${factionNavigation(s,ui)}`;
+ ${factionNavigation(s,ui)}${openingPlan(s,ui)}`;
 }

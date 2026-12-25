@@ -72,7 +72,7 @@ if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css',
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(['specialties','opportunities','appointments','loyalty','governor','workDetails','diplomacy','scouting'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs','governor-supervision.mjs','strategic-roster.mjs','diplomatic-traits.mjs','talent-view.mjs');
-if(group==='affairs')files.push('domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css');
+if(['opening','affairs','scouting'].includes(group))files.push('strategic-hud.mjs','strategic-view.mjs','scouting-options.mjs','scouting-state.mjs','scouting.mjs','scouting-view.mjs','domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','reward-presentation.mjs','reward-reports.css');
 if(group==='teamwork')files.push('ui-detail-table.mjs','city-opportunities-view.mjs','teamwork-feedback.mjs','reward-reports.css','reward-presentation.mjs','city-opportunities.mjs','domestic.mjs','diplomacy.mjs','activity-nodes.mjs','talent-lifecycle.mjs');
 if(['localTechnology','technology'].includes(group))files.push('technology-tree.css','city-technology.mjs','technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
@@ -99,7 +99,7 @@ const click=async id=>{const modal=page.locator('#overlay-root [data-action="'+i
 const save=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
 async function dismiss(){for(let i=0;i<4;i++){if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').last().click();else break;}}
 async function load(s=newCampaign(203,'guandu-200'),label='官渡剧本演示开局',battle=false,keepReports=false,firstBattle=false){
- await context?.close();sample=label;context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',acceptDownloads:true});page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
+ await context?.close();sample=label;context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:group==='openingTouch',serviceWorkers:'block',acceptDownloads:true});page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  if(s?.campaign&&!keepReports)acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
  const key=battle?'sango-historical-battle-v1':'sango-sovereign-v2',raw=s?(s.campaign?serializeCampaign(s):JSON.stringify(s)):null;
  await addSaveFixture(context, ({raw,key,firstBattle}, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(!firstBattle)localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));if(raw&&!sessionStorage.getItem('action-guide-seeded')){seedSave(key,raw);sessionStorage.setItem('action-guide-seeded','1');}},{raw,key,firstBattle});
@@ -181,6 +181,89 @@ async function captureCustomReview(){
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
 }
 const groups={
+ async openingTouch(){
+  for(const [width,height] of [[390,844],[844,390],[360,720],[1024,768]]){
+   await load(newCampaign(203,'guandu-200'),'首旬筹划窄屏检验');
+   await page.setViewportSize({width,height});
+   const check=async(id,button)=>{
+    await page.waitForTimeout(300);
+    await page.screenshot({path:`outputs/action-guide/${width}-${id}.png`});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow '+id);
+    assert.ok(await button.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),width+' '+id+' is obscured');
+    await button.tap();
+   };
+   await check('map',a('opening-scout'));
+   await check('officer',page.locator('.scout-option[data-field="officer"]').first());
+   await check('target',page.locator('.scout-option[data-field="target"]').first());
+   await check('preview',a('scout-dispatch'));
+   await check('sent',a('faction-domestic'));
+   await check('affairs',a('faction-appoint'));
+   await click('close');
+   await page.locator('.opening-plan[data-ready=true]').waitFor();
+   await check('ready',a('campaign-begin'));
+  }
+ },
+ async opening(){
+  await load(null,'官渡风云，曹操首旬在许昌选将');
+  await click('strategy');await page.locator('[data-scenario="guandu-200"]').click();
+  await page.locator('.ruler-strip [data-faction="cao"]').click();await click('launch-national');
+  await page.locator('.opening-plan').waitFor({timeout:60000});
+  await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});await dismiss();
+  const before=await save(),home=await a('opening-scout').getAttribute('data-town');
+  assert.ok(home);
+  await click('opening-toggle');assert.equal(await a('opening-scout').count(),0);
+  await click('opening-toggle');await shot('map','首旬筹划与势力命令');
+  await click('opening-scout');
+  const field=key=>page.locator('#scout-'+key).getAttribute('data-selected');
+  assert.equal(await field('city'),home);assert.equal(await field('officer'),'');assert.equal(await field('target'),'');
+  await shot('opening-officer','本城闲将的侦察收获');
+  const choice=field=>page.locator(`[data-action="scout-choose"][data-field="${field}"]`).first();
+  const officer=await choice('officer').getAttribute('data-id');await choice('officer').click();
+  assert.equal(await field('officer'),officer);assert.equal(await field('target'),'');
+  await shot('opening-destinations','比较探明邻城与就近探路');
+  const target=await choice('target').getAttribute('data-id');await choice('target').click();
+  assert.equal(await field('target'),target);assert.deepEqual(await save(),before);
+  await shot('opening-preview','核对收获、行程和费用');
+  const gold=parseInt(await page.locator('.scout-cost').innerText());
+  await click('scout-dispatch');await a('scout-recall').waitFor();
+  const dispatched=await save(),task=dispatched.campaign.scouting.tasks.find(t=>t.officerId===officer);
+  const funds=s=>s.cities.find(c=>c.id===home).gold;
+  assert.equal(task.targetCity,target);assert.equal(funds(before)-funds(dispatched),gold);assert.equal(task.lastDay,0);
+  await click('faction-domestic');
+  const first=page.locator('[data-action="faction-priority-first"][aria-pressed=false]').first(),direction=await first.getAttribute('data-direction');
+  await first.click();assert.equal((await save()).campaign.domestic.priorities.cao[0],direction);
+  assert.equal((await save()).campaign.domestic.assignments.length,0);
+  await click('faction-appoint');
+  const appointed=validateCampaign(await save());
+  assert.ok(appointed.campaign.domestic.assignments.length);
+  assert.ok(!appointed.campaign.domestic.assignments.some(a=>a.officerId===officer));
+  assert.equal(funds(appointed),funds(dispatched));
+  await shot('opening-staff','统一委任后各方向已有负责人的城市数');
+  const filter=page.locator('[data-focus-filter]');
+  await filter.fill('许昌');await page.locator('[data-action="affairs-city"]:visible').click();
+  await page.locator('.domestic-workbench').waitFor();await click('close');
+  assert.equal(await filter.inputValue(),'许昌');assert.equal(await page.locator('[data-city-focus]:visible').count(),1);
+  await click('close');await page.reload();await page.locator('.opening-plan[data-ready=true]').waitFor();
+  assert.equal(funds(await save()),funds(appointed));await shot('opening-ready','已派斥候并安排内政，等待进行');
+  await click('opening-scout');
+  await page.locator('.scout-missions article').first().waitFor();
+  assert.equal(await a('scout-recall').count(),1);
+  await click('close');
+  assert.equal(funds(await save()),funds(appointed));
+  await click('campaign-begin');await page.locator('.opening-plan').waitFor({state:'hidden'});
+  setDomesticAutoApprove(appointed,true);
+  assert.equal(beginExecution(appointed),null);
+  for(let i=0;i<10;i++)advanceCampaignDay(appointed);
+  assert.equal(appointed.campaign.day,11);
+  await load(appointed,'许昌的斥候查勘鄢陵，次旬核对探报');
+  await page.locator('.scout-turn-summary .list-detail-link').click();
+  const report=page.locator('dialog.list-detail[open]');
+  assert.match(await report.innerText(),/鄢陵/);
+  await shot('opening-intel','从旬收获查阅本旬探报');
+ },
  async payroll(){
   await load();
   await info('city','xuchang');await page.locator('[data-action="campaign-info-page"][data-page="收支预算"]').click();await shot('budget','城市钱粮预算');
@@ -634,8 +717,8 @@ const groups={
   await page.locator('[data-city-focus="town-9"]').selectOption('agriculture');
   await page.locator('[data-city-focus="town-10"]').selectOption('military');
   assert.equal((await save()).cities.find(c=>c.id==='town-10').domestic.focus.mode,'military');
-  await shot('affairs-focus','按城市选择重心与自动委任','.focus-heading');
-  assert.ok(await a('faction-appoint').isEnabled());await shot('affairs','筹划阶段调整委任优先级与统一委任','.priority-ledger');
+  await shot('affairs-focus','补缺优先方向、统一委任和城市重心','.staffing-summary');
+  assert.ok(await a('faction-appoint').isEnabled());await shot('affairs','逐项调整委任优先级','.priority-ledger');
   await click('faction-appoint');assert.ok((await save()).campaign.domestic.assignments.length>before.campaign.domestic.assignments.length);
   await click('close');await city('town-10');await click('city-domestic');
   await page.locator('[data-action="domestic-direction-open"][data-direction="military"]').click();

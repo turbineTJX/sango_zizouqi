@@ -1,15 +1,15 @@
 {
   "map": {
-    "title": "天下地图与进行按钮",
+    "title": "首旬筹划与势力命令",
     "file": "images/player-actions/map.webp",
-    "group": "mapSelection",
-    "sample": "官渡剧本演示开局",
+    "group": "opening",
+    "sample": "官渡风云，曹操首旬在许昌选将",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T04:56:02.726Z",
-    "sourceHash": "3f5800075a715266273f2e2c8e2004e0e2d507641baf2f5430c36da2f29fbb87"
+    "capturedAt": "2026-12-25T08:46:12.638Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
   },
   "city-menu": {
     "title": "点选许昌后的城市命令与兵力、城防",
@@ -120,7 +120,7 @@
     "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "affairs": {
-    "title": "筹划阶段调整委任优先级与统一委任",
+    "title": "逐项调整委任优先级",
     "file": "images/player-actions/affairs.webp",
     "group": "affairs",
     "sample": "官渡剧本演示开局",
@@ -128,8 +128,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:23.788Z",
-    "sourceHash": "ae451668edf27d1945bd239fbe695701a48f10960186d7411b761d3678f68e88"
+    "capturedAt": "2026-12-25T08:46:53.807Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
   },
   "personnel": {
     "title": "人才名册查看所在、任职和事务",
@@ -180,16 +180,16 @@
     "sourceHash": "f9af2519b9df54ab419812290af8424967553dd99001fc9ff2b65df5ae762931"
   },
   "scout-source": {
-    "title": "主界面统一侦察，先确定派出城市",
+    "title": "侦察先确定派出城市",
     "file": "images/player-actions/scout-source.webp",
-    "group": "appointments",
-    "sample": "官渡剧本演示开局",
+    "group": "scouting",
+    "sample": "在办内政人员转任侦察的隔离演示：返回保留原工作，立即执行后才解除",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:53.767Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:54:26.673Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "scout-route": {
     "title": "侦察终点路线与预计抵达",
@@ -200,8 +200,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:20.812Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:54:28.826Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "scout-landscape": {
     "title": "横屏核对完整途经路线，确认前可撤销改线",
@@ -212,8 +212,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T07:45:36.168Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:54:44.282Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "scout-running": {
     "title": "侦察派遣后待出发，实际执行才开始观察",
@@ -224,8 +224,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:11:01.496Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-25T08:54:32.357Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "transfer-person": {
     "title": "调任选择来源城执行人",
@@ -860,8 +860,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:38:43.826Z",
-    "sourceHash": "ea1e6a25e1d50d449b2631a7b15ac46237105b65974c7de71f3a94b4c52f1429"
+    "capturedAt": "2026-12-25T08:39:22.357Z",
+    "sourceHash": "fff04f18ae52c25ffba84b8fff8c6200dc8ea51d07849589bfc9b9d049864809"
   },
   "scenarios": {
     "title": "选择剧本",
@@ -872,8 +872,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:49:02.181Z",
-    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
+    "capturedAt": "2026-12-25T08:39:23.360Z",
+    "sourceHash": "fff04f18ae52c25ffba84b8fff8c6200dc8ea51d07849589bfc9b9d049864809"
   },
   "faction": {
     "title": "选择势力",
@@ -884,8 +884,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:49:02.915Z",
-    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
+    "capturedAt": "2026-12-25T08:39:23.928Z",
+    "sourceHash": "fff04f18ae52c25ffba84b8fff8c6200dc8ea51d07849589bfc9b9d049864809"
   },
   "custom": {
     "title": "历史战役的先遣、援军和事件",
@@ -1160,8 +1160,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:50:19.438Z",
-    "sourceHash": "836d814c4ba968acb861e212c36bc31eba8873c28b8fa7c9b16413aeb9854632"
+    "capturedAt": "2026-12-25T08:54:49.298Z",
+    "sourceHash": "d32a3bbd05b409957b6e887e103838c9463934e21bfc51cced9bb985f46307cc"
   },
   "waiting": {
     "title": "完成后执行的等待安排",
@@ -1172,8 +1172,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:33.591Z",
-    "sourceHash": "72bd1a7baca58e874947e0a08f242352d7895c4cd7d0d66da0011580defb74e2"
+    "capturedAt": "2026-12-25T08:54:49.663Z",
+    "sourceHash": "d32a3bbd05b409957b6e887e103838c9463934e21bfc51cced9bb985f46307cc"
   },
   "postbattle-roles": {
     "title": "战后军团缺职时暂停补任",
@@ -1424,8 +1424,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:17:22.965Z",
-    "sourceHash": "f636bca884d2e9984eb8abe31885e6a0b4bdcdf3cb6b6e82cba8e9f63c20dbe6"
+    "capturedAt": "2026-12-25T08:47:20.521Z",
+    "sourceHash": "d32a3bbd05b409957b6e887e103838c9463934e21bfc51cced9bb985f46307cc"
   },
   "scout-report": {
     "title": "侦察报告的观察日期与具体情报",
@@ -1436,8 +1436,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:17:23.563Z",
-    "sourceHash": "f636bca884d2e9984eb8abe31885e6a0b4bdcdf3cb6b6e82cba8e9f63c20dbe6"
+    "capturedAt": "2026-12-25T08:47:21.199Z",
+    "sourceHash": "d32a3bbd05b409957b6e887e103838c9463934e21bfc51cced9bb985f46307cc"
   },
   "reports": {
     "title": "战略奏报与查看事项",
@@ -1928,8 +1928,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:18.724Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:54:27.097Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "scout-officers": {
     "title": "侦察执行人表",
@@ -1940,8 +1940,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:10:54.532Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-25T08:54:27.706Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "diplomacy-cities": {
     "title": "外交派出城市表",
@@ -2516,8 +2516,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:48:10.521Z",
-    "sourceHash": "727c77ea71a0f5f5e76d476b20917107bf42ab9366d822f90bdc56c13d617fde"
+    "capturedAt": "2026-12-25T08:54:30.480Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "observer-faction": {
     "title": "勾选观战",
@@ -2672,8 +2672,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:20.335Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:54:28.355Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "scout-completed": {
     "title": "抵达后斥候和任务消失，已留下的视野保留",
@@ -2684,8 +2684,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:27.204Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:54:37.212Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "battle-support-kit": {
     "title": "小乔带弓兵，振旅由余策进阶为振军",
@@ -3056,8 +3056,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:49:03.397Z",
-    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
+    "capturedAt": "2026-12-25T08:39:24.369Z",
+    "sourceHash": "fff04f18ae52c25ffba84b8fff8c6200dc8ea51d07849589bfc9b9d049864809"
   },
   "opening-officers": {
     "title": "武将驻地与能力",
@@ -3068,11 +3068,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:49:03.820Z",
-    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
+    "capturedAt": "2026-12-25T08:39:24.758Z",
+    "sourceHash": "fff04f18ae52c25ffba84b8fff8c6200dc8ea51d07849589bfc9b9d049864809"
   },
   "affairs-focus": {
-    "title": "按城市选择重心与自动委任",
+    "title": "补缺优先方向、统一委任和城市重心",
     "file": "images/player-actions/affairs-focus.webp",
     "group": "affairs",
     "sample": "官渡剧本演示开局",
@@ -3080,8 +3080,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:23.340Z",
-    "sourceHash": "ae451668edf27d1945bd239fbe695701a48f10960186d7411b761d3678f68e88"
+    "capturedAt": "2026-12-25T08:46:53.418Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
   },
   "affairs-pin": {
     "title": "从本城军务岗位将自动人选转为手动",
@@ -3092,8 +3092,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:48:27.297Z",
-    "sourceHash": "ae451668edf27d1945bd239fbe695701a48f10960186d7411b761d3678f68e88"
+    "capturedAt": "2026-12-25T08:46:57.684Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
   },
   "city-idle-officers": {
     "title": "查看本城空闲武将",
@@ -3152,8 +3152,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:45:34.442Z",
-    "sourceHash": "775a64f4c8f9dcc9f0de68033dde30551054c36009bb6d4ef31bf84f8848d498"
+    "capturedAt": "2026-12-25T08:54:42.440Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "scout-via": {
     "title": "途经鄢陵，终点仍是许昌",
@@ -3164,8 +3164,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:11:20.119Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-25T08:54:42.933Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "city-work-count": {
     "title": "点正在办理的项数",
@@ -3248,8 +3248,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:11:20.802Z",
-    "sourceHash": "c40db96d733d6d96e8a4cc216cb2258d04c97fffcc9333f7bce418b40fe8b5a0"
+    "capturedAt": "2026-12-25T08:54:43.395Z",
+    "sourceHash": "393cb7ecbbeb0389ba8feeb10550e49276e6d2c88570875e9e36df155a449dda"
   },
   "army-recruit-units": {
     "title": "逐队核对补员人数",
@@ -3814,5 +3814,77 @@
     },
     "capturedAt": "2026-12-25T08:33:01.552Z",
     "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
+  },
+  "opening-officer": {
+    "title": "本城闲将的侦察收获",
+    "file": "images/player-actions/opening-officer.webp",
+    "group": "opening",
+    "sample": "官渡风云，曹操首旬在许昌选将",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T08:46:13.388Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+  },
+  "opening-destinations": {
+    "title": "比较探明邻城与就近探路",
+    "file": "images/player-actions/opening-destinations.webp",
+    "group": "opening",
+    "sample": "官渡风云，曹操首旬在许昌选将",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T08:46:14.032Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+  },
+  "opening-preview": {
+    "title": "核对收获、行程和费用",
+    "file": "images/player-actions/opening-preview.webp",
+    "group": "opening",
+    "sample": "官渡风云，曹操首旬在许昌选将",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T08:46:15.155Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+  },
+  "opening-staff": {
+    "title": "统一委任后各方向已有负责人的城市数",
+    "file": "images/player-actions/opening-staff.webp",
+    "group": "opening",
+    "sample": "官渡风云，曹操首旬在许昌选将",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T08:46:19.538Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+  },
+  "opening-ready": {
+    "title": "已派斥候并安排内政，等待进行",
+    "file": "images/player-actions/opening-ready.webp",
+    "group": "opening",
+    "sample": "官渡风云，曹操首旬在许昌选将",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T08:46:22.636Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
+  },
+  "opening-intel": {
+    "title": "从旬收获查阅本旬探报",
+    "file": "images/player-actions/opening-intel.webp",
+    "group": "opening",
+    "sample": "许昌的斥候查勘鄢陵，次旬核对探报",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T08:46:29.169Z",
+    "sourceHash": "f3fe1fc93fb0f11bef4ed579a5b00954d182ce8ecce76f6fb56d1e4c242cd844"
   }
 }

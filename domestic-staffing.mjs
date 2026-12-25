@@ -8,6 +8,13 @@ export const CITY_FOCUS=Object.freeze({
  military:'重视军事',technology:'重视技术',talent:'重视人才'
 });
 export const cityFocus=c=>c?.domestic?.focus?.mode??'manual';
+// Multiple officers in the same post count as one covered city.
+export function staffingCoverage(s,faction){
+ const cities=new Set(s.cities.filter(c=>c.owner===faction).map(c=>c.id));
+ const jobs=s.campaign.domestic.assignments.filter(a=>cities.has(a.cityId));
+ const covered=key=>new Set(jobs.filter(a=>a.direction===key).map(a=>a.cityId)).size;
+ return {total:cities.size,appointed:jobs.length,covered};
+}
 // Saves can contain full scheduling notes or approval errors. Only show the
 // relevant state in personnel lists, officer details and activity records.
 export function domesticWaitingStatus(reason=''){

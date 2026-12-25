@@ -233,6 +233,21 @@
       ]
     },
     {
+      "name": "首旬筹划",
+      "sources": [
+        "strategic-hud.mjs",
+        "scouting-options.mjs",
+        "domestic-governance-view.mjs",
+        "reward-presentation.mjs"
+      ],
+      "actions": [
+        "开始普通模式",
+        "进行",
+        "查看旬收获",
+        "补齐全势力委任"
+      ]
+    },
+    {
       "name": "侦察与情报",
       "sources": [
         "city-opportunities.mjs",
@@ -241,6 +256,7 @@
         "appointment-methods.mjs",
         "assignment-picker.mjs",
         "scouting.mjs",
+        "scouting-options.mjs",
         "scouting-view.mjs",
         "scouting-state.mjs",
         "strategic-vision.mjs",

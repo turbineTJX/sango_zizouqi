@@ -15,6 +15,7 @@ import {FACTIONS} from './engine.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {playerFaction} from './player-faction.mjs';
+import {scoutAssignments,scoutJourney} from './scouting-state.mjs';
 import {reportText} from './report-presentation.mjs';
 import {reportArtScene} from './officer-art-scenes.mjs';
 import {townSprite} from './town-art.mjs';
@@ -230,8 +231,26 @@ function appointmentReceipts(s,e){
  });
  return `<div class="appointment-receipts"><b>任职成效</b>${listDetail('任职成效',['日期','武将','职事','相关特性','办理结果'],rows)}<div class="officer-receipt"><span class="domestic-slot-portrait" data-art-portrait="${esc(items[0].officerId)}"><span>${esc(rows[0][1].slice(-1))}</span></span><p>${esc(rows[0][4])}</p></div></div>${cityIncome}`;
 }
+// A finished scout leaves the active roster immediately. Keep its actual
+// observations and outcome accessible from the same receipt as the harvest.
+export function scoutTurnSummary(s,harvest){
+ const own=playerFaction(s);
+ if(!harvest||harvest.faction!==own||s.campaign.allAI)return '';
+ const ids=new Set(harvest.result.appointmentIds);
+ const reports=s.campaign.activity.nodes.filter(n=>ids.has(n.id)&&n.faction===own&&n.category==='personnel'&&
+  ['SCOUT_COMPLETE','SCOUT_INTEL'].includes(n.phase));
+ const tasks=scoutAssignments(s).filter(t=>t.faction===own);
+ const trips=tasks.map(t=>[mapNode(s,t.homeCity).name,mapNode(s,t.targetCity).name,t.paused?'暂停':scoutJourney(s,t.location,t.route,t.progress).days+'天']);
+ if(!reports.length&&!trips.length)return '';
+ const arrived=reports.filter(n=>n.phase==='SCOUT_COMPLETE').length;
+ const label=arrived?(arrived>1?arrived+'队':'')+'斥候已抵达，查看探报':'探报 '+reports.length+'条';
+ const intel=reports.length?listDetail('本旬探报',['日期','探报'],reports.map(n=>[campaignDate(s,{day:n.day}),n.text]),'条',label):'';
+ const eta=trips.length===1?`<span>${esc(trips[0][1])}</span><span>${tasks[0].paused?'侦察暂停':'侦察还需'+trips[0][2]}</span>`:
+  trips.length?listDetail('斥候行程',['派出','终点','剩余'],trips,'队','斥候 '+trips.length+'队'):'';
+ return `<span class="scout-turn-summary">${intel}${eta}</span>`;
+}
 export function harvestStripMarkup(s){
  const e=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction===playerFaction(s));if(!e)return '';
  const r=e.result,teams=harvestTeamwork(s,e);
- return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获</span><span class="harvest-totals">${resources.map(([k,label,icon])=>`<span>${metricIcon(icon,label)}<b>+${fmt(r.recurring[k]+r.work[k])}</b><small>${label}</small></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`<span>${label} <b>+${r.counts[k]}</b></span>`).join('')}</span>${teams.preview}</summary><div class="harvest-body">${teams.details}<dl class="harvest-net">${r.net?resources.map(([k,label])=>`<div><dt>${k==='gold'?'各城金':label+'城仓'}净变化</dt><dd class="${r.net[k]<0?'is-negative':''}">${signed(r.net[k])}</dd></div>`).join(''):''}</dl>${opportunityPanel(s)}${appointmentReceipts(s,e)}<details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
+ return `<details class="harvest-strip" data-harvest-turn="${r.turn}"><summary><span class="harvest-title">${campaignDate(s,{turn:r.turn,period:true})}收获</span><span class="harvest-totals">${resources.map(([k,label,icon])=>`<span>${metricIcon(icon,label)}<b>+${fmt(r.recurring[k]+r.work[k])}</b><small>${label}</small></span>`).join('')}</span><span class="harvest-counts">${[['officers','人才'],['buildings','设施'],['technologies','技术']].filter(([k])=>r.counts[k]).map(([k,label])=>`<span>${label} <b>+${r.counts[k]}</b></span>`).join('')}</span>${scoutTurnSummary(s,e)}${teams.preview}</summary><div class="harvest-body">${teams.details}<dl class="harvest-net">${r.net?resources.map(([k,label])=>`<div><dt>${k==='gold'?'各城金':label+'城仓'}净变化</dt><dd class="${r.net[k]<0?'is-negative':''}">${signed(r.net[k])}</dd></div>`).join(''):''}</dl>${opportunityPanel(s)}${appointmentReceipts(s,e)}<details class="harvest-city-details"><summary>各城入库</summary><table><thead><tr><th>城市</th>${resources.map(([,label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${r.cities.map(c=>`<tr><td>${esc(c.name)}</td>${resources.map(([k])=>`<td>+${fmt(c.credited[k]+c.work[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></details>${r.nodeIds.length?link('harvest-review','查看成果',`data-node="${esc(e.id)}"`):''}</div></details>`;
 }
