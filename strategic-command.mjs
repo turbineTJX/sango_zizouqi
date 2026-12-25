@@ -1,6 +1,6 @@
 import {listDetail,routeDetailLink} from './ui-detail-table.mjs';
 import {departureGuardTroops,supplyDuration} from './information-display.mjs';
-import {rosterSummary} from './roster-view.mjs';
+import {officerItem,officerLineup} from './decision-items.mjs';
 import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
 import {mapTargetField,targetMapMarkup} from './map-target-picker.mjs';
 import {canEquip,emptyEquipment,equipmentCost} from './troop-equipment.mjs';
@@ -213,7 +213,7 @@ export function commandMarkup(s,ui,mapMarkup){
   }else if(p.task==='march'&&a){body+=`<p>${trip}</p>`+decisionFacts([['兵力',a.units.reduce((n,u)=>n+u.troops,0)],['携粮',Math.floor(a.supply)],['每日耗粮',dailyConsumption(s,a)],['无补给续航',supplyDuration(a.supply,dailyConsumption(s,a))]])+routeItineraryMarkup(s,p,route,a)+decisionDetails('军团详情',armyDetailsMarkup(a));}
   else {
    const label=p.task==='transfer'?'调任武将':p.task==='domestic'?DIRECTIONS[p.direction]:p.task==='governor'?'太守':commandTitle(p);
-   body+=`<div class="roster-group"><b>${esc(label)}</b>${rosterSummary(chosen.map(r=>r.unit.name),'人',label)}</div>`;
+   body+=`<div class="roster-group"><b>${esc(label)}</b>${officerLineup(chosen)}</div>`;
   }
   body+=routeDetail+'</div>';
  }
@@ -222,7 +222,7 @@ export function commandMarkup(s,ui,mapMarkup){
   const editing=units.find(u=>u.id===p.unitOfficer);
   if(editing){
    const unavailable=[editing.type,...Object.values(editing.equipment||{})].filter(type=>type&&!(type===editing.type?canTrain(c,type):canEquip(c,type)));
-   if(unavailable.length)body+=`<p class="command-cost">无法补兵 ${listDetail('无法补兵的兵种',['兵种'],unavailable.map(id=>[TROOPS[id].name]),'种')}，可保留现役。</p>`;
+   if(unavailable.length)body+=`<p class="command-cost">无法补兵 ${unavailable.map(id=>esc(TROOPS[id].name)).join('、')}，可保留现役。</p>`;
   }
   body=unitManagementMarkup(units,{editAction:'campaign-unit-edit',newAction:'campaign-unit-new',editorId:p.unitOfficer,editorHtml:body,workbench:p.workbench});
  }
@@ -231,7 +231,10 @@ export function commandMarkup(s,ui,mapMarkup){
   const returns=p.disbandIds?.length?` · 解散返还预备兵 ${active} 人`:'';
   const patients=wounded?` · 转入城内伤兵池 ${wounded} 人`:'';
   if(p.step!=='review'||p.task==='expedition')body=`<p class="command-reserves">预备兵：${c.manpower} 人${returns}${patients}</p>`+body;
-  if(p.disbandIds?.length&&(p.step!=='review'||p.task==='expedition'))body+='<p>待解散 '+listDetail('待解散部队',['武将'],p.disbandIds.map(id=>[preparedCommandUnit(s,p,id)?.name||id]),'队')+'，编制金不返还</p>';
+  if(p.disbandIds?.length&&(p.step!=='review'||p.task==='expedition'))body+='<p>待解散 '+p.disbandIds.map(id=>{
+   const u=preparedCommandUnit(s,p,id);
+   return u?officerItem(u,[['返还预备兵',u.troops],['转入城内伤兵池',u.wounded||0]]):esc(id);
+  }).join('')+'，编制金不返还</p>';
  }
  if(p.task==='transfer'&&['target','review'].includes(p.step)){
   const transport=chosen.some(r=>r.unit.troops>0||r.unit.wounded>0)||p.cargo.gold>0||p.cargo.grain>0||p.cargo.manpower>0,route=commandRoute(s,p);
@@ -287,11 +290,14 @@ function garrisonReview(s,p,preview){
    const old=before?.equipment?.[slot],next=after.equipment?.[slot];
    if(old!==next&&(old||next))details.push((TROOPS[old]?.name||'无')+' → '+(TROOPS[next]?.name||'无'));
   }
-  if(details.length)changes.push([(before||after).name,details.join('\n')]);
+  if(details.length){
+   const portrait=officerItem(before||after,details.map(text=>['变更',text]));
+   changes.push('<div class="roster-group">'+portrait+'<span>'+details.map(esc).join('<br>')+'</span></div>');
+  }
  }
  const guard=battle?battle.battle.sides[1-battle.attackSide].units.filter(u=>u.hp>0&&u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=battle.battle.tick):units;
  const total=guard.reduce((sum,u)=>sum+(battle?u.hp:u.troops),0);
- return '<h4>本次变更 '+(changes.length?listDetail('编制变更',['武将','变更'],changes,'队'):'无')+'</h4>'+
+ return '<h4>本次变更 '+(changes.length?changes.length+' 队':'无')+'</h4>'+changes.join('')+
   '<h4>'+(battle?'确认后参战守军':'确认后本城编制')+'</h4><p>'+guard.length+' 队 · '+total.toLocaleString()+' 人</p>'+
   decisionFacts([['剩余预备兵',c.manpower.toLocaleString()+' 人'],['本次用金',preview.gold],['本次用粮',preview.grain]]);
 }

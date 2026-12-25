@@ -937,6 +937,26 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
 .army-roster li{display:flex;align-items:center;min-width:0;gap:var(--ui-space-2)}
 .roster-face{display:grid;place-items:center;flex:none;width:var(--ui-icon-size);aspect-ratio:1;overflow:hidden;position:relative;background:var(--ui-panel-recessed);color:var(--ui-accent);border:1px solid var(--ui-hairline);border-radius:var(--ui-radius)}
 .roster-name{overflow-wrap:anywhere}
+.decision-items,.decision-terms{display:inline-flex;align-items:center;gap:var(--ui-space-1);flex-wrap:wrap;max-width:100%;vertical-align:middle}
+.decision-terms{display:flex;flex-direction:column;align-items:flex-start}
+:is(#app,#overlay-root) button.decision-item{
+ display:inline-flex;align-items:center;gap:var(--ui-space-1);min-height:38px;min-width:38px;max-width:100%;padding:2px 4px;
+ justify-content:center;vertical-align:middle;text-align:left;white-space:normal;overflow-wrap:anywhere;
+ border:1px solid transparent;border-radius:var(--ui-radius);background:none;box-shadow:none;
+ font:inherit;line-height:1.45;color:inherit;cursor:pointer;text-decoration:none
+}
+:is(#app,#overlay-root) button.decision-item:is(:hover,:focus-visible){background:var(--ui-row-hover);border-color:var(--ui-accent);color:var(--ui-text)}
+:is(#app,#overlay-root) .decision-item>.icon{flex:none;color:var(--ui-accent);width:20px;height:20px}
+:is(#app,#overlay-root) .decision-item .roster-face{width:32px;height:32px}
+.decision-preview{
+ position:fixed;z-index:10001;pointer-events:none;white-space:pre-line;overflow-wrap:anywhere;
+ width:max-content;max-width:min(23em,calc(100vw - 16px));box-sizing:border-box;
+ padding:var(--ui-space-2) var(--ui-space-3);background:var(--ui-panel-recessed);color:var(--ui-text);
+ border:1px solid var(--ui-accent);box-shadow:0 4px 14px var(--ui-hud-shadow);
+ font:var(--ui-text-base)/1.6 var(--ui-font-body);border-radius:var(--ui-radius)
+}
+.decision-preview::first-line{color:var(--ui-accent);font-weight:bold}
+@media(pointer:coarse){:is(#app,#overlay-root) button.decision-item{min-width:42px;min-height:42px}}
 .name-list{display:flex;flex-wrap:wrap;gap:var(--ui-space-1) var(--ui-space-4);min-width:0;text-align:left}
 .name-list>[role="listitem"]{display:inline-block;min-width:3em;max-width:100%;overflow-wrap:anywhere;word-break:keep-all;white-space:normal}
 .roster-group{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:var(--ui-space-3);margin-block:var(--ui-space-2)}

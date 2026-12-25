@@ -11,7 +11,7 @@ import {requestFactionOrder} from '../strategic-orders.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const url=process.env.GAME_URL||'http://127.0.0.1:4347',out='outputs/domestic-orders-ui';
 const server=process.env.GAME_URL?null:spawn(process.execPath,['server.mjs'],{
- env:{...process.env,PORT:'4347',SANGO_ART:'off'},stdio:'pipe',windowsHide:true
+ env:{...process.env,PORT:'4347',SANGO_ART:'on'},stdio:'pipe',windowsHide:true
 });
 const ready=server?new Promise((resolve,reject)=>{
  server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('server '+code)));
@@ -23,7 +23,13 @@ const saved=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-stor
 const clickCity=()=>page.locator('.strategy-world [data-city="xuchang"]').click();
 async function checkPending(){
  const pending=page.locator('.pending-orders'),before=await saved();
- await pending.locator('[data-list-detail]').first().click();
+ const face=pending.locator('button.decision-item').filter({has:page.locator('[data-art-portrait="dun"]')}).first();
+ await face.hover();
+ const tip=page.getByRole('tooltip').filter({hasText:'夏侯惇'});
+ assert.match(await tip.innerText(),/夏侯惇[\s\S]*新建工坊[\s\S]*剩余\s*\d+ 天/);
+ assert.ok(await tip.isVisible());
+ await face.click();
+ assert.ok(!await tip.isVisible());
  const dialog=page.locator('dialog.list-detail[open]');
  assert.match(await dialog.innerText(),/工坊/);
  await dialog.locator('.close-button').click();

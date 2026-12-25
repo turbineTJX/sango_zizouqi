@@ -1,8 +1,7 @@
-import {listDetail} from './ui-detail-table.mjs';
+import {decisionItem,officerItem} from './decision-items.mjs';
 import {orderWarning} from './strategic-order-view.mjs';
 import {relationAfterGift} from './diplomatic-traits.mjs';
 import {diplomaticAccessError,diplomaticRelation} from './diplomatic-access.mjs';
-import {rosterSummary} from './roster-view.mjs';
 import {diplomaticRelationsMarkup} from './diplomatic-matrix.mjs';
 import {diplomaticProposalLabel,diplomaticOfferTitle} from './diplomatic-labels.mjs';
 import {isCampaignPlanning,nextCampaignPlanningDay} from './ai-turn.mjs';
@@ -69,7 +68,15 @@ export function diplomaticProposalMarkup(s,p,{buttons=true,travellers=[],arrival
  const side=f=>p.clauses.filter(c=>c.from===f).map(c=>`<li>${esc(diplomaticClauseText(s,c))}${c.after?.length?'<small>待交付</small>':''}${c.status?`<small>${clauseStatus(c)}${c.amount?' · '+fmt(c.delivered)+' / '+fmt(c.amount):''}${c.untilDay?' · 至'+campaignDate(s,{day:c.untilDay}):''}${c.overdue?' · 债务逾期':''}</small>`:''}${escrowNote(c)}${c.cityId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="city" data-id="${esc(c.cityId)}">查看城市</button>`:''}${c.officerId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="officer" data-id="${esc(c.officerId)}">查看武将</button>`:''}${c.armyId?`<button class="dispatch-link" data-action="campaign-info-detail" data-kind="army" data-id="${esc(c.armyId)}">查看军团</button>`:''}</li>`).join('');
  const summary=f=>{
   const clauses=p.clauses.filter(c=>c.from===f);
-  if(clauses.length>1)return listDetail(f===own?'我方给予':'对方给予',['条款','生效条件'],clauses.map(c=>[diplomaticClauseText(s,c),c.after?.length?'前置交付后生效':'—']),'项');
+  if(clauses.length>1){
+   const symbols={gold:'coin',grain:'grain',manpower:'people',city:'home',peace:'flag',nonaggression:'bond',alliance:'bond',trade:'coin',tradePass:'transfer',envoyPass:'scroll',militaryPass:'sword',supply:'grain',declare:'sword',deploy:'sword',withdraw:'transfer',intelligence:'map'};
+   const table={title:f===own?'我方给予':'对方给予',columns:['条款','生效条件'],rows:clauses.map(c=>[diplomaticClauseText(s,c),c.after?.length?'前置交付后生效':'—'])};
+   return '<span class="decision-terms">'+clauses.map((c,i)=>{
+    const [text,condition]=table.rows[i];
+    return decisionItem({symbol:symbols[c.kind]||'scroll',person:c.kind==='prisoner'?OFFICER_BY_ID[c.officerId]:null,
+     title:text,label:text+(c.after?.length?'（交付后）':''),facts:[['收支地点',mapNode(s,p.sites[f])?.name||'—'],...(c.after?.length?[['生效条件',condition]]:[])],table});
+   }).join('')+'</span>';
+  }
   const c=clauses[0];if(!c)return '无';
   if(c.kind==='gold'&&c.gift&&!c.after?.length&&!c.deferred&&!c.milestone)return fmt(c.amount)+' 金';
   return esc(diplomaticClauseText(s,c))+(c.after?.length?'（前置交付后生效）':'');
@@ -164,7 +171,10 @@ export function diplomacyMarkup(s,draft={},proposalId=null){
  pending.sort((a,b)=>Number(b.id===proposalId)-Number(a.id===proposalId)||a.expiresDay-b.expiresDay);
  const locked=d.contracts.flatMap(p=>p.escrow).filter(e=>e.faction===own&&e.kind==='gold').reduce((n,e)=>n+e.amount,0);
  const risks=contracts.filter(p=>p.failure||p.clauses.some(c=>c.overdue)).map(p=>`<p class="decision-risk" role="status">${esc(FACTIONS[p.factions.find(f=>f!==own)]?.name)}：${esc(p.failure||'债务逾期')}</p>`).join('');
- const orders=d.orders.filter(q=>q.faction===own),after=orders.length?`<section class="strategy-ledger pending-orders"><h3>返城后安排 · ${orders.length}</h3>${orders.map(q=>`<article><div><b>${esc(strategicOrderLabel(s,q.command))}</b><small>${campaignDate(s,{day:q.requestedDay})} · ${q.choice==='now'?'召回中':'待返城'}</small>${rosterSummary(q.officerIds.map(id=>OFFICER_BY_ID[id]?.name))}</div><button class="button secondary" data-action="diplomacy-cancel-order" data-order="${q.id}" ${editable?'':'disabled'}>取消安排</button></article>`).join('')}</section>`:'';
+ const orders=d.orders.filter(q=>q.faction===own),after=orders.length?`<section class="strategy-ledger pending-orders"><h3>返城后安排 · ${orders.length}</h3>${orders.map(q=>`<article><div><b>${esc(strategicOrderLabel(s,q.command))}</b><small>${campaignDate(s,{day:q.requestedDay})} · ${q.choice==='now'?'召回中':'待返城'}</small>${q.officerIds.map(id=>{
+  const u=people.get(id)?.unit;
+  return officerItem(u||OFFICER_BY_ID[id],[['当前',u?.mission?journeyStatus(s,u.mission):'等待同行武将'],['返城后',strategicOrderLabel(s,q.command)]]);
+ }).join('')}</div><button class="button secondary" data-action="diplomacy-cancel-order" data-order="${q.id}" ${editable?'':'disabled'}>取消安排</button></article>`).join('')}</section>`:'';
  const plan=diplomaticPlanPreview(s,draft['diplomacy-goal']||policy.goal,draft['diplomacy-target']??policy.target);
  const nextDay=nextCampaignPlanningDay(s.campaign.day);
  const replyTime=editable?'':`<p>${campaignDate(s,{day:nextDay})}旬初筹划时可答复。</p>`;

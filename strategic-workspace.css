@@ -648,6 +648,12 @@ body:has(.strategy-map-first){overflow:hidden}
 
 /* Compare candidates in one view and keep the current selection nearby. */
 .selection-lineup{position:sticky;top:0;z-index:3;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;background:#303a30;color:#f3e5c5;border:1px solid #ad925e;box-shadow:0 3px 6px #121a1829}
+.selection-lineup>.officer-lineup{flex:1;min-width:0;max-height:88px;overflow:auto}
+.pending-orders>article>div{min-width:0}
+.pending-orders>article>.button{flex:none}
+.command-selection-status .order-risk{max-height:4.8em;overflow:auto}
+.technology-profile.technology-fields>div{flex-wrap:wrap}
+.technology-profile.technology-fields dd{display:flex;flex-wrap:wrap;min-width:0}
 .selection-lineup b{white-space:nowrap}.selection-lineup p{margin:0}.selection-lineup small:empty{display:none}.selection-lineup span{overflow-wrap:anywhere}
 .selection-lineup .selected-unit-strip{display:flex;gap:16px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap}.selected-unit-strip>span{flex-shrink:0}.selected-unit-strip small{color:#d2c6a6}
 .selected-unit-chip{display:inline-flex;align-items:center;gap:8px}.command-flow .selected-unit-chip button{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;padding:0;color:#e6d9b9;background:#ffffff0a;border:1px solid #a38c6055;font-size:20px;line-height:1;cursor:pointer}

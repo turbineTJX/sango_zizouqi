@@ -884,12 +884,15 @@ const groups={
   await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();
   await chooseAssignment(page,'#diplomacy-city-friendship-button','luoyang');
   await page.locator('#diplomacy-officer-friendship-button').click();
-  const gifts=page.locator('.task-personnel tbody tr').filter({hasText:'董昭'}).getByRole('button',{name:'2 项'});
+  const gifts=page.locator('.task-personnel tbody tr').filter({hasText:'董昭'}).getByRole('button',{name:'名士荐书'});
+  await gifts.hover();
+  assert.match(await page.locator('.decision-preview:visible').innerText(),/名士荐书[\s\S]*人才接洽/);
   await gifts.click();
   const giftDetail=page.locator('dialog.list-detail');
   assert.deepEqual(await giftDetail.locator('tbody td:first-child').allInnerTexts(),['名士荐书','工匠来投']);
   await giftDetail.getByRole('button',{name:'返回',exact:true}).click();
-  await shot('traits-envoy','比较董昭的折冲与普通使臣的洽谈时间和履约回礼');
+  await gifts.hover();
+  await shot('traits-envoy','董昭的履约回礼，指向图标查看用途',null,{keepPointer:true});
   const w=newCampaign(42,'guandu-200');
   assert.equal(appointGovernor(w,'wan','person-666'),null);
   assert.equal(dispatchScout(w,'wan','person-61','xuchang'),null);
@@ -1172,8 +1175,8 @@ const groups={
   await captureCustomEditor();
  },
  async disband(){
-  const s=newCampaign(203,'guandu-200'),unit=s.cities.find(c=>c.id==='xuchang').units.find(u=>u.id==='dun');unit.troops-=800;unit.wounded+=800;
-  await load(s,'官渡许昌解散驻军的兵员去向示例：夏侯惇有1700现役、800随队伤兵');await command('draft');await page.locator('[data-action="campaign-unit-disband"][data-id="dun"]').click();await shot('troop-disband','核对解散后返还的预备兵与转入城内的伤兵');await click('campaign-command-next');await shot('troop-disband-review','解散军令最终核阅');
+  const s=newCampaign(203,'guandu-200'),unit=s.cities.find(c=>c.id==='xuchang').units.find(u=>u.id==='dun');const active=unit.troops-800;unit.troops=active;unit.wounded+=800;
+  await load(s,`官渡许昌解散驻军，夏侯惇有${active}现役、800随队伤兵`);await command('draft');await page.locator('[data-action="campaign-unit-disband"][data-id="dun"]').click();await shot('troop-disband','核对解散后返还的预备兵与转入城内的伤兵');await click('campaign-command-next');await shot('troop-disband-review','解散军令最终核阅');
  },
  async refinements(){
   const s=newCampaign(203,'guandu-200'),worker=s.campaign.idle.find(o=>o.location==='xuchang');assert.equal(assignDomestic(s,'xuchang','commerce',worker.unit.id),null);await load(s,'已实际委任负责人的操作演示');await city();await click('city-domestic');await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();await shot('direction-assigned','现任负责人及解除入口');
@@ -1700,7 +1703,13 @@ const groups={
   const transport=newCampaign(203,'guandu-200'),carrier=treasureOfficerRows(transport).find(o=>o.unit.id==='person-195');assert.ok(carrier);await load(transport);await command('transfer',carrier.location);await page.locator('[data-personnel-choice="person-195"]').check();await shot('transfer-person','调任选择来源城执行人');await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');await shot('transfer-empty','人员调任终点与物资');await page.locator('[data-transfer-cargo="grain"]').fill('47');await page.locator('[data-transfer-cargo="gold"]').fill('23');await shot('transport','运输物资与真实预计抵达');await page.locator('.transport-options summary').click();await shot('transport-options','接力运输选项');await chooseMapTarget(page,'[data-action="map-target-open"][data-kind="relay"]',carrier.location==='xuchang'?'luoyang':'xuchang');await shot('transport-relay','地图选择接力城后的预览');await click('campaign-command-next');await shot('transport-review','运输核阅与最终下令');await page.setViewportSize({width:844,height:390});await click('campaign-command-back');await shot('transport-landscape','横屏运输参数与常驻摘要');
  },
  async timing(){
-  const busy=busyFixture();await load(busy.s,'有实际在办工程的演示存档');await city();await click('city-domestic');await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();await a('campaign-pick').filter({visible:true}).first().click();await page.locator(`[data-personnel-choice="${busy.id}"]`).check();await click('campaign-pick-confirm');await shot('timing','冲突事务的立即或完成后执行');await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();await shot('waiting','完成后执行的等待安排');
+  const busy=busyFixture();await load(busy.s,'有实际在办工程的演示存档');await city();await click('city-domestic');await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();await a('campaign-pick').filter({visible:true}).first().click();await page.locator(`[data-personnel-choice="${busy.id}"]`).check();await click('campaign-pick-confirm');await shot('timing','冲突事务的立即或完成后执行');await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();
+  await page.reload();await page.locator('.world-turn').waitFor();
+  await click('journal');await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
+  const face=page.locator('.pending-orders [data-art-portrait="'+busy.id+'"]');
+  await face.hover();
+  await page.locator('.decision-preview:visible').filter({hasText:'工坊'}).waitFor();
+  await shot('waiting','移到等待武将头像上核对事务、状态和剩余天数',null,{keepPointer:true});
  },
  async garrisonReview(){
   await load();await command('draft');

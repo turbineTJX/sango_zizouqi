@@ -4,6 +4,7 @@ import {treasureDesign} from './data/design/treasures.mjs';
 import {percentText} from './number-rules.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {decisionItem} from './decision-items.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {factionLord} from './talent-core.mjs';
 import {campaignOfficers,appointmentDuties,appointmentRestriction} from './strategic-roster.mjs';
@@ -148,7 +149,12 @@ export function assignmentPickerMarkup(s,p){
   if(key==='traits')return diplomaticTraits(r.unit,p.direction).map(t=>abilityButton('trait',t.id,t.name)).join('')||'—';
   if(envoy&&key==='method')return r.method?envoyDetails(r,p.direction):'—';
   if(key==='introduction')return r.introduction?'−'+r.introduction.amount+(r.introduction.unit==='gold'?'金':'天'):'—';
-  if(key==='promise'&&r.returns?.length>1)return listDetail(r.name+'的履约回礼',['回礼','用途'],r.returns.map(kind=>[opportunityName({kind}),opportunityUse({kind})]));
+  if(key==='promise'&&r.returns?.length){
+   const table={title:r.name+'的履约回礼',columns:['回礼','用途'],rows:r.returns.map(kind=>[opportunityName({kind}),opportunityUse({kind})])};
+   return '<span class="decision-items">'+r.returns.map((kind,i)=>decisionItem({
+    symbol:kind==='letter'?'scroll':'gear',title:table.rows[i][0],facts:[['用途',table.rows[i][1]]],table
+   })).join('')+'</span>';
+  }
   return esc(r[key]??'—');
  }
  const headers=columns.map(([key,label])=>['name','stat','place','duty','fee','days','kind','gold','people','idle'].includes(key)?sortHeader('assignment',key,label,sort,direction,explanations[key]):columnHeader(label,explanations[key])).join('');

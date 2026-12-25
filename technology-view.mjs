@@ -1,6 +1,7 @@
 import {technologyUseText,linkedTechnology,cityLeadUse} from './technology-opportunities.mjs';
 import {localOpportunities,opportunityName,opportunityReady,opportunityEnd,opportunityUse} from './city-opportunities.mjs';
 import {playerFaction} from './player-faction.mjs';
+import {decisionItem} from './decision-items.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {progressText} from './number-rules.mjs';
 import {buildingSiteName} from './metropolitan-areas.mjs';
@@ -27,7 +28,8 @@ export function technologyMarkup(s,c){
   const use=link?opportunityUse(lead)+'或'+link.use:known?'瞭望塔停用':'研成前仅限原用途';
   return `<article class="technology-node is-${state}" data-technology="${id}" data-technology-state="${state}">
    <div class="technology-node-title"><b>${esc(t.name)}</b><span>${known?'已掌握':researching?'研究中':!allowed?'本城无资质':reasons.length?'条件未满足':'可研究'}</span></div>
-   ${t.prerequisites.length?`<small class="technology-parent">前置 ${listDetail(t.name+'前置科技',['科技'],t.prerequisites.map(p=>[TECHS[p].name]))}</small>`:''}
+   ${t.prerequisites.length?`<small class="technology-parent">前置 ${t.prerequisites.map(p=>decisionItem({symbol:knowsTechnology(c,p)?'check':'scroll',label:TECHS[p].name,title:TECHS[p].name,
+    facts:[['状态',knowsTechnology(c,p)?'已掌握':'未掌握'],['效果',TECHS[p].description]]})).join('')}</small>`:''}
    ${fields([['费用',t.cost+'金'],['基准工期',t.days+'天']])}
    ${lead?fields([['机会',opportunityName(lead)],['时限',status],['用途',use]],'technology-opportunity'):''}
    <details><summary>详情</summary><p>${esc(t.description)}</p>
@@ -37,8 +39,12 @@ export function technologyMarkup(s,c){
   </article>`;
  };
  const local=localTechnologies(c),others=Object.keys(TECHS).filter(id=>!technologyAllowed(c,id));
- const affinities=profile.affinities.map(a=>TECHNOLOGY_AFFINITIES[a]),troops=profile.troops.map(id=>TROOP_DESIGNS[id].name);
- const profileField=(label,names)=>names.length>1?listDetail(label,[label],names.map(name=>[name]),'种'):esc(names[0]||'无');
+ const profileField=(keys,field)=>keys.map(key=>{
+  const troop=field==='troopId',name=troop?TROOP_DESIGNS[key].name:TECHNOLOGY_AFFINITIES[key];
+  const related=local.filter(id=>TECHS[id][field]===key).map(id=>TECHS[id].name);
+  return decisionItem({symbol:troop?'sword':({trade:'coin',farming:'grain',garrison:'flag',craft:'gear',water:'wind',frontier:'pennant'})[key],
+   title:name,label:name,facts:[['相关科技',related.join('、')||'无']]});
+ }).join('')||'无';
  const progress=active?`<div class="technology-progress" role="status">
    <div class="technology-node-title"><b>${esc(TECHS[active.type].name)}</b><span>${pct(active.progress)}%</span></div>
    <progress max="100" value="${pct(active.progress)}" aria-label="${esc(TECHS[active.type].name)}研究进度"></progress>
@@ -48,8 +54,8 @@ export function technologyMarkup(s,c){
  const tower=cityVisionRadius(c,0)>0?fields([['瞭望塔','持续警戒'],...(watch?[['位置',buildingSiteName(s,watch.siteId)]]:[]),['视野半径',cityVisionRadius(c,0)]],'technology-tower'):'';
  return `<section class="domestic-tech technology-tree" data-city-technology="${esc(c.id)}">
   <dl class="technology-profile technology-fields">
-   <div><dt>科技方向</dt><dd>${profileField('科技方向',affinities)}</dd></div>
-   <div><dt>特色兵种</dt><dd>${profileField('特色兵种',troops)}</dd></div>
+   <div><dt>科技方向</dt><dd>${profileField(profile.affinities,'affinity')}</dd></div>
+   <div><dt>特色兵种</dt><dd>${profileField(profile.troops,'troopId')}</dd></div>
    <div><dt>本城开放</dt><dd>${local.length} 项</dd></div>
   </dl>${progress}${tower}
   <div class="technology-branches">${Object.entries(TECHNOLOGY_BRANCHES).map(([branch,name])=>`<section class="technology-branch"><h4>${name}</h4><div class="technology-levels">${[1,2].map(tier=>`<div class="technology-level" data-technology-tier="${tier}"><small>${tier===1?'基础':'进阶'}</small>${local.filter(id=>TECHS[id].branch===branch&&TECHS[id].tier===tier).map(card).join('')||'<p class="technology-empty">—</p>'}</div>`).join('')}</div></section>`).join('')}</div><details class="technology-other"><summary>其它城市科技（${others.length}项）</summary><div class="technology-other-nodes">${others.map(card).join('')}</div></details></section>`;

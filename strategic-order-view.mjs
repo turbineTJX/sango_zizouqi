@@ -1,3 +1,4 @@
+import {officerItem} from './decision-items.mjs';
 import {listDetail,listDetailTable} from './ui-detail-table.mjs';
 import {DIRECTIONS} from './domestic-designs.mjs';
 import {DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
@@ -51,8 +52,7 @@ export function orderRisks(s,{kind,cityId,officerIds,armyId,direction,target,rou
 export function orderWarning(s,command){
  const rows=orderRisks(s,command);
  if(!rows.length)return '';
- const [name,what,verb]=rows[0];
- const label=rows.length===1?esc(name+'将'+verb+what):'将打断已有安排'+listDetail('将打断的安排',['对象','原安排','影响'],rows);
+ const label=rows.map(([name,what,verb])=>esc(name+'将'+verb+what)).join('<br>');
  return `<span class="order-risk" role="alert">${label}</span>`;
 }
 export function interruptionMarkup(s,{command,work,replacing,duties=[]}){
@@ -80,11 +80,13 @@ export function pendingOrdersMarkup(s){
  const orders=s.campaign.domestic.orders.filter(q=>q.faction===playerFaction(s));if(!orders.length)return '';
  return `<section class="strategy-ledger pending-orders"><h3>待执行命令 · ${orders.length}</h3>${orders.map(q=>{
   const cancel=canPlayerCancelOrder(s,q)?`<button class="button secondary" data-action="campaign-cancel-order" data-order="${q.id}">取消命令</button>`:'';
-  const waits=q.waits.map(w=>{
-   const work=currentDomesticWork(s,w.officerId);
-   return work&&work.actionId===w.actionId?[work.name,work.title,remainingDaysText(work.remaining)+' 天',work.paused?'暂停':'办理中']:[OFFICER_BY_ID[w.officerId]?.name,'—','—','待同行'];
-  });
-  return `<article><div><b>${esc(strategicOrderLabel(s,q))}</b><small>${esc(s.cities.find(c=>c.id===q.cityId)?.name)} · ${campaignDate(s,{day:q.requestedDay})}</small><p>等待人员 ${listDetail('等待人员',['姓名','事务','剩余','状态'],waits,'人')}</p></div>${cancel}</article>`;
+  const waits=q.waits.map(({officerId,actionId})=>{
+   const person=OFFICER_BY_ID[officerId],work=currentDomesticWork(s,officerId);
+   if(work?.actionId!==actionId)return officerItem(person,[['状态','原事务已完成，等待同行武将']],'　待同行');
+   const days=remainingDaysText(work.remaining)+' 天';
+   return officerItem(person,[['事务',work.title],['目标',work.target],['状态',work.paused?'暂停':'办理中'],['剩余',days]],work.paused?'　暂停':'　'+days);
+  }).join('');
+  return `<article><div><b>${esc(strategicOrderLabel(s,q))}</b><small>${esc(s.cities.find(c=>c.id===q.cityId)?.name)} · ${campaignDate(s,{day:q.requestedDay})}</small>${waits?'<div class="decision-items">等待人员 '+waits+'</div>':''}</div>${cancel}</article>`;
  }).join('')}</section>`;
 }
 export function officerWorkMarkup(s,id){
