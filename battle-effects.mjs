@@ -3,13 +3,13 @@ import {ATTACK_ORBS} from './attack-orbs.mjs';
 import {hexCenter, HEX_GRID} from './hex-grid.mjs';
 import {outcomeLines} from './tactic-outcomes.mjs';
 import {ROUT_INTENT_LABEL} from './battle-log.mjs';
-import {drawFeaturedBanner,drawBattleAtmosphere,cinematicViewport} from './battle-cinematic.mjs';
+import {drawFeaturedBanner,drawBattleAtmosphere,drawTacticFocus,drawTacticReceipt} from './battle-cinematic.mjs';
 import {BattleSignals} from './battle-signals.mjs';
 import {TACTICS_BOOK} from './tactics.mjs';
 import {AbilityCues,isHighlightedAbility} from './ability-cues.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {battleDay} from './player-time.mjs';
-import {scheduleBattleActions,observedUnitAction,missedTacticArea,interruptedTacticArea} from './battle-presentation.mjs';
+import {scheduleBattleActions,observedUnitAction,missedTacticArea,interruptedTacticArea,tacticHighlights} from './battle-presentation.mjs';
 import {castPalette,castVisualEvents,drawCastSource,drawCastTarget,actorCastProgress} from './battle-cast-animation.mjs';
 import {BattleFeedback} from './battle-feedback.mjs';
 import {battleMapStatusMarkup} from './battle-labels.mjs';
@@ -31,7 +31,26 @@ const damageLabel = e => `${e.critical?'暴击 ':''}−${e.damage}`;
 const healthSnapshot=u=>({hp:u.hp,maxHp:u.maxHp,initial:u.initial??u.maxHp,type:u.type,battleDamage:u.battleDamage??(u.initial??u.maxHp)-u.hp,healed:u.healed||0,battleDeserted:u.battleDeserted||0});
 
 const majorTactics = new Set(Object.values(TACTICS_BOOK).filter(s=>s.threshold>=100).map(s=>s.name));
-export const isMajorCast = events => events.some(e=>!e.ongoing&&e.skill&&!missedTacticArea(e)&&(majorTactics.has(e.label)||e.comboLevel>=2||e.combo?.level>=2));
+const eligible=e=>e.skill&&!e.ongoing&&!e.missed&&!e.enchantment&&!e.concealedSource&&e.damageKind!=='dot'&&e.phase!=='cast';
+const majorOrLink=events=>events.some(e=>eligible(e)&&(majorTactics.has(e.label)||e.comboLevel>=2||e.combo?.level>=2));
+const signature=e=>eligible(e)&&e.upgrade&&!e.combo;
+export const isMajorCast=events=>majorOrLink(events)||events.some(signature)&&tacticHighlights(events).length>0;
+
+// The live branch system identifies the officer's upgraded move on the
+// impact packet. Choose a single beat without reordering the exchanges.
+function chooseHighlight(groups,tick,history){
+ if(tick-history.last<5||groups.some(g=>majorOrLink(g.events)))return;
+ let best,score=0;
+ for(const group of groups){
+  const e=group.events[0];
+  if(!signature(e)||tick-(history.byOfficer.get(e.from)??-Infinity)<16)continue;
+  const results=tacticHighlights(group.events);
+  if(!results.length)continue;
+  const weight=results[0].rank*10+Math.min(4,results.length)+(group.events.some(hit=>hit.critical)?2:0);
+  if(weight>score){best=group;score=weight;}
+ }
+ return best;
+}
 
 export class BattleEffects {
   constructor(canvas, feed, result = null, cues = null) {
@@ -57,6 +76,8 @@ export class BattleEffects {
   resizeCanvas() {
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width; this.height = rect.height;
+    const header=this.canvas.closest?.('.arena-page')?.querySelector('#battle-header')?.getBoundingClientRect();
+    this.headerInset=header?Math.max(0,header.bottom-rect.top):0;
     const ratio = Math.min(devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(rect.width * ratio); this.canvas.height = Math.round(rect.height * ratio);
     this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);this.invalidate();
@@ -64,6 +85,7 @@ export class BattleEffects {
   update(battle, { paused, speed, mode = 'clear' }) {
     const entering=this.battleId!==battle.id;
     if (entering) {
+      this.highlights={last:-Infinity,byOfficer:new Map()};
       this.items = []; this.cinematics = []; this.actions=[];this.sounds=[];this.healthFrom=null;this.healthTo=null;this.focusedUnit=null; this.batch = null;
       this.feedback.reset();
       this.bonds.reset();
@@ -113,6 +135,9 @@ export class BattleEffects {
       if(event.label===ROUT_INTENT_LABEL&&event.intentDrained>0&&(entering&&event.journaled||target?.side===1&&hidden(battle,target)||source?.side===1&&hidden(battle,source)))continue;
       const e = { ...event, ...(missedArea?{to:null}:{}), ...(event.intentDrained!==undefined?{text:''}:{}), tick:battle.tick, targetSide:target?.side,targetInitial:target?.initial||target?.maxHp,targetName:missedArea?'锁定区域':target?.name || event.combo?.targetName || '', fromX: event.fromX ?? source?.x ?? event.x, fromY: event.fromY ?? source?.y ?? event.y, visual: event.visual || 'slash', name: event.name || source?.name || '', label: event.label || source?.skill || '', side: event.side ?? source?.side ?? 0, troop: event.troop || source?.type || 'spear', phase: event.phase || 'impact', start: this.clock };
       e.duration = (e.combo ? 1000 : 650) / speed;
+      e.concealedSource=source?.side===1&&hidden(battle,source);
+      e.concealedTarget=target?.side===1&&target!==battle.siege?.gate&&hidden(battle,target);
+      e.structure=!!target&&target===battle.siege?.gate;
       if(e.damageKind==='dot')e.ongoing=true;
       e.tacticalNote=tacticalNotes.get(`${e.from}:${e.label}`);
       e.terrainNote=[...(terrainNotes.get(`${e.from}:${e.label}`)||[])].join('；');
@@ -152,7 +177,12 @@ export class BattleEffects {
     }
     if(!paused){
       const clock=Math.max(this.clock,...this.actions.map(a=>a.end));
-      for(const action of scheduleBattleActions(fresh.filter(e=>!orderEvents.has(e)),{clock,speed,isMajor:isMajorCast})){
+      const selectHighlight=groups=>chooseHighlight(groups,battle.tick,this.highlights);
+      for(const action of scheduleBattleActions(fresh.filter(e=>!orderEvents.has(e)),{clock,speed,isMajor:majorOrLink,selectHighlight})){
+        if(action.major){
+          this.highlights.last=battle.tick;
+          this.highlights.byOfficer.set(action.events[0].from,battle.tick);
+        }
         for(const e of action.events){e.start=action.start;e.duration=action.duration;e.cinematic=action.major;e.presentationKind=action.kind;}
         action.announced=action.events[0].abilityKind==='trait';this.actions.push(action);if(action.major)this.cinematics.push(action);
       }
@@ -256,13 +286,15 @@ export class BattleEffects {
   }
   syncPresentation(){
     const playing=this.isPresentationPlaying(),active=this.currentActions(),related=this.relatedUnitIds();
+    const cast=active.find(a=>a.major);
+    const landed=cast&&this.clock>=cast.start+cast.duration*.52;
     const order=this.mode==='full'&&!this.reduced&&active.find(a=>a.order)?.order;
     const progress=order?(this.clock-order.start)/order.duration:0;
     const conceal=clamp(Math.min((progress-.38)/.14,(1-progress)/.24),0,1);
     for(const action of this.actions)if(!action.resultShown&&this.clock>=action.start+action.duration*.52){
       action.resultShown=true;
       if(action.order)this.onOrderImpact?.(action.order);
-      if(isHighlightedAbility(action.events[0]))this.showResult(action.events);
+      if(action.major||isHighlightedAbility(action.events[0]))this.showResult(action.events);
     }
     const statusMarkup=new Map();
     for(const u of this.signals.units)u.statuses=this.feedback.statusesFor(u.id,this.clock);
@@ -278,6 +310,7 @@ export class BattleEffects {
     for(const el of this.elements||[]){
       const id=el.dataset.unit||el.dataset.inspect,source=active.find(a=>a.events[0]?.from===id),target=active.find(a=>a.events.some(e=>e.to===id&&e.from!==id));
       if(el.dataset.unit){
+        el.classList.toggle('tactic-name',!!landed&&(id===cast.events[0].from||id===cast.results[0]?.id));
         if(conceal&&order.targets.some(t=>t.id===id))presentationStyle(el,'--order-caption',1-conceal);
         else if(el.style?.getPropertyValue?.('--order-caption'))el.style.removeProperty('--order-caption');
       }
@@ -403,8 +436,8 @@ export class BattleEffects {
   }
   drawCutIn(cast,p,color,accent) {
     const e=cast.events[0],linked=cast.events.some(hit=>hit.combo||hit.comboLevel>=2),critical=cast.events.some(hit=>hit.critical);
-    drawFeaturedBanner(this,{id:e.from,name:e.name,title:e.label||'战法发动',side:e.side,kind:'战法',
-      subtitle:linked?'连 携 发 动':critical?'大 战 法 · 暴 击':'大 战 法',color,accent},p);
+    drawFeaturedBanner(this,{id:e.from,name:e.name,title:e.label||'战法发动',side:e.side,kind:linked?'连携':'战法',
+      subtitle:linked?'连携发动':e.upgrade?'特性　'+e.upgrade:critical?'战法暴击':'大战法',color,accent},p);
   }
   drawCinematic(cast, cell) {
     const c = this.ctx, e = cast.events[0];
@@ -432,12 +465,7 @@ export class BattleEffects {
       if(text&&this.focusedUnit===hit.to)this.label(text,flag?flag.x+flag.width/2:to.x,flag?flag.y-9:to.y-cell*.82,'#d4c59e',fade,10);
     }
     if(this.mode!=='clear'&&!this.reduced&&p<.52)this.drawCutIn(cast,p,color,accent);
-    // A short reprise fades into the field without covering the header.
-    else if(this.mode!=='clear'&&!this.reduced&&p<.81){
-      const v=cinematicViewport(this),center=v.left+v.width/2,y=this.height*.21;
-      const strength=Math.sin((p-.52)/.29*Math.PI);
-      this.label(`${e.name} · ${e.label}`,center,y,accent,strength,14);
-    }
+    else drawTacticReceipt(this,cast,p);
     c.restore();
   }
   draw(time) {
@@ -454,7 +482,9 @@ export class BattleEffects {
     const cell = Math.min(this.width / HEX_GRID.width, this.height / HEX_GRID.height);
     const clear = this.mode === 'clear' || this.reduced;
     const showTransient=!this.paused||this.isPresentationPlaying()||this.feedback.hits.some(e=>this.clock>=e.start&&this.clock<e.end)||this.feedback.changes.some(e=>this.clock>=e.start&&this.clock<e.end);
+    const cinematic=this.currentCinematic();
     this.signals.draw(this,cell);
+    if(cinematic)drawTacticFocus(this,cinematic,cell);
     if(showTransient)this.drawFocus(cell);
     // A fresh paused snapshot hides saved hits; pausing live playback keeps
     // the current presentation frame available for inspection.
@@ -485,7 +515,6 @@ export class BattleEffects {
       }
       c.restore();
     }
-    const cinematic=this.currentCinematic();
     if(!cinematic&&!this.paused&&!this.isPresentationPlaying())this.cues.draw(this,cell);
     this.bonds.draw(this,cell);
     this.signals.drawOrders(this,cell);

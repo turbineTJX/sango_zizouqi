@@ -50,6 +50,10 @@
 .battle-layout .observation-related .unit-map-caption{border-color:#fff1bd}
 .battle-layout .battle-unit.playback-fallen{opacity:0;pointer-events:none}
 .battle-layout .battle-unit{transition:opacity .16s ease}
+.arena-page .tactic-cinematic .battle-unit:not(.acting-source,.acting-target,.observation-related,.playback-fallen){opacity:.36}
+.arena-page .tactic-cinematic .acting-source .map-portrait-row{filter:drop-shadow(0 0 4px #ffda7c)}
+.arena-page .tactic-cinematic .acting-target .map-portrait-row{filter:drop-shadow(0 0 3px #fff3d4)}
+#app .arena-page:has(.tactic-cinematic) .ability-cues:not(:hover,:focus-within){visibility:hidden}
 .arena-page .ability-cues{height:78px;padding:4px 0}
 .arena-page .ability-cue{gap:8px}
 .arena-page .ability-portrait{flex-basis:48px;font-size:28px;line-height:66px}
@@ -353,6 +357,12 @@ body.battle-view{overflow:hidden}
 .arena-page .unit-map-caption .portrait>span{font-size:20px;line-height:calc(var(--battle-caption-portrait) - 4px)}
 .arena-page .unit-map-caption .map-troop-type,.arena-page .unit-map-caption .portrait>i{display:none}
 .arena-page .unit-map-caption>b,.arena-page .unit-map-caption .map-troops{display:none}
+.arena-page .tactic-cinematic .battle-unit.tactic-name .unit-map-caption>b{
+ display:block;position:absolute;grid-area:auto;left:calc(var(--battle-caption-portrait)/2);
+ transform:translateX(-50%);top:100%;padding:1px 5px;
+ background:#101718ed;color:#fff4db;font:700 clamp(12px,1.3vw,15px)/1.25 var(--serif);
+}
+.arena-page .tactic-cinematic .battle-unit.tactic-name.acting-source .unit-map-caption>b{color:#ffe09b}
 .arena-page .unit-map-caption .map-health-bar,.arena-page .unit-map-caption .map-intent-pips{display:block;grid-column:2;width:var(--battle-caption-bar);height:4px;min-height:4px;margin:0;padding:0;border:0;background:#101a18b3;box-shadow:0 0 0 1px #0a181859;overflow:hidden}
 .arena-page .unit-map-caption .map-health-bar{height:5px;align-self:end}
 .arena-page .unit-map-caption .map-health-bar{grid-row:1;background:linear-gradient(to right,#c9b27b 0 var(--troop-recoverable,100%),#13201d var(--troop-recoverable,100%) 100%)}

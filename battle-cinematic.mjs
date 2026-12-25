@@ -57,10 +57,10 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
  const f=cinematicFrame(progress);if(f.banner<=0)return;
  const c=fx.ctx,v=cinematicViewport(fx),w=Math.min(1020,v.width*.98);
  const order=kind==='军略',style=orderStyle(orderKey);
- const h=Math.min(order?148:202,v.height*.36,w*.29),left=v.left+(v.width-w)/2;
+ const h=order?Math.min(148,v.height*.36,w*.29):Math.min(300,v.height*.49,w*.36),left=v.left+(v.width-w)/2;
  const entry=art.resolvePortrait(id,'battle'),portrait=art.image(entry?.url),view=entry?.view;
  const press=ease((f.p-.038)/.13),lift=ease((f.p-.376)/.124);
- c.save();c.translate(left,v.height*.17-h*.09*lift);
+ c.save();c.translate(left,v.height*(order?.17:.26)-h*.09*lift);
  c.beginPath();c.rect(-w*.07,-h*.3,w*(.05+1.07*f.enter),h*1.65);c.clip();
  const base=c.createLinearGradient(0,0,w,0);
  base.addColorStop(0,'#16131800');base.addColorStop(.12,side?'#6f2820':'#234441');
@@ -80,11 +80,11 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
  if(portrait&&view){
   const [x,y,cw,ch]=view.crop,sw=portrait.width*cw,sh=portrait.height*ch;
   const wide=view.width>view.height*1.15;
-  const scale=Math.min(h*1.25/sh,w*(wide?.43:.365)/sw);
+  const scale=Math.min(h*(order?1.25:1.42)/sh,w*(wide?.43:.365)/sw);
   const iw=sw*scale,ih=sh*scale;
   // Legacy portrait plates are opaque. Feather their edges into the
   // same ink, including the lower edge of short, wide compositions.
-  const x0=px-iw*(wide?.35:.5),y0=ih>h?-.025*h:(h-ih)/2;
+  const x0=px-iw*(wide?.35:.5),y0=ih>h?(order?-.025:.015)*h:(h-ih)/2;
   c.drawImage(portrait,portrait.width*x,portrait.height*y,sw,sh,x0,y0,iw,ih);
   const wash=c.createLinearGradient(x0,0,x0+iw,0);
   wash.addColorStop(0,side?'#602621':'#213c39');wash.addColorStop(.24,'#19171800');
@@ -113,10 +113,10 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
  c.translate(w*((order?.604:.63)+.04*(1-press)+lift*.05),0);
  c.textAlign='center';c.textBaseline='middle';c.globalAlpha=f.banner*press;
  c.fillStyle=side?'#ffc3a2':'#baddce';
- c.font=`600 ${Math.max(11,h*(order?.122:.103))}px ${FONT}`;
+ c.font=`600 ${Math.max(13,h*(order?.122:.15))}px ${FONT}`;
  if(order){
   if(name)c.fillText(name,0,h*.293,w*.28);
- }else c.fillText(`${side?'敌军':'我军'} · ${name||'军令'}`,0,h*.202,w*.39);
+ }else c.fillText(`${side?'敌军':'我军'}　${name||'军令'}`,0,h*.18,w*.39);
  const titleSize=Math.min(h*.305,w*.393/Math.max(1,title.length),order?(v.width<850?22:30):Infinity);
  const gold=c.createLinearGradient(0,h*.35,0,h*.7);
  gold.addColorStop(0,'#fffae9');gold.addColorStop(.6,style?color:'#fbe0a8');gold.addColorStop(1,style?accent:'#d7a75d');
@@ -125,7 +125,7 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
  c.fillText(title,titleSize*.04,h*(order&&name?.583:.488),w*.41);
  if(order){c.restore();return;}
  c.shadowBlur=0;c.shadowOffsetY=0;
- c.letterSpacing='0px';c.font=`600 ${Math.max(10,h*.085)}px ${FONT}`;c.fillStyle='#e4cb9d';
+ c.letterSpacing='0px';c.font=`600 ${Math.max(12,h*.092)}px ${FONT}`;c.fillStyle='#e4cb9d';
  c.fillText(subtitle||kind,0,h*.793,w*.24);
  for(const dir of [-1,1]){
   c.strokeStyle='#ba955c';c.lineWidth=.9;c.beginPath();c.moveTo(w*.115*dir,h*.79);c.lineTo(w*.18*dir,h*.79);c.stroke();
@@ -136,6 +136,52 @@ export function drawFeaturedBanner(fx,{id,name,title,side=0,kind='战法',subtit
  c.strokeStyle='#e8ad7c';c.strokeRect(-seal*.62,-seal*1.24,seal*1.24,seal*2.48);
  c.fillStyle='#fff2ce';c.font=`700 ${seal*.9}px ${FONT}`;
  [...kind].slice(0,2).forEach((s,i)=>c.fillText(s,0,(i-.5)*seal));
+ c.restore();
+}
+
+// As the portrait recedes, expose the real impact point and let the rest
+// of the field recede. No camera movement or changes to hit testing.
+export function drawTacticFocus(fx,cast,cell){
+ if(fx.reduced||fx.mode==='clear'||fx.focusedUnit)return;
+ const p=(fx.clock-cast.start)/cast.duration;
+ const v=cinematicViewport(fx),c=fx.ctx,e=cast.events[0];
+ const hit=cast.events.find(h=>h.to===cast.results?.[0]?.id)||e;
+ const pos=fx.unitPosition?.(hit.to);
+ const point=pos?{x:pos.x*fx.width,y:pos.y*fx.height}:fx.point(hit.x,hit.y);
+ const shade=c.createRadialGradient(point.x,point.y,cell*.72,point.x,point.y,cell*3.1);
+ shade.addColorStop(0,'#08101a00');shade.addColorStop(1,'#08101a99');
+ c.save();c.globalAlpha=clamp(p/.12)*clamp((1-p)/.17);
+ c.fillStyle=shade;c.fillRect(v.left,0,v.width,v.height);c.restore();
+}
+
+export function drawTacticReceipt(fx,cast,p){
+ const e=cast.events[0],hit=p>=.52&&cast.results?.[0];
+ const v=cinematicViewport(fx),c=fx.ctx,small=v.height<360||v.width<520;
+ const size=small?15:23,h=small?32:48;
+ const fields=[
+  [e.name,e.side?'#ffbaa0':'#b0e8e3'],[e.label,'#ffe0a2'],
+  ...(hit?[[hit.name,'#fffae9'],[hit.amount,'#ffe1a0'],[hit.detail,'#ffbc88']]:[])
+ ].filter(([text])=>text);
+ c.save();c.font=`700 ${size}px ${FONT}`;c.textBaseline='middle';c.textAlign='left';
+ const widths=fields.map(([s])=>c.measureText(s).width),gap=size*.7;
+ const length=widths.reduce((a,b)=>a+b,0)+(fields.length-1)*gap+(hit?gap:0);
+ const scale=Math.min(1,(v.width-32)/length),w=length+size*2;
+ const center=v.left+v.width/2;
+ const top=Math.max((fx.headerInset||0)+h*.7,v.height*.12);
+ const occupied=[e.from,hit?.id].some(id=>{
+  const flag=fx.captionPositions?.get(id);
+  return flag&&flag.y<top+h&&Math.abs(flag.x+flag.width/2-center)<(w*scale+flag.width)/2;
+ });
+ c.translate(center,occupied?v.height-Math.max(h*.8,v.height*.11):top);c.scale(scale,1);
+ c.globalAlpha=fx.reduced?1:clamp((1-p)/.08);
+ const bg=c.createLinearGradient(-w/2,0,w/2,0);
+ for(const [x,color]of [[0,'#10161600'],[.06,'#101616f5'],[.94,'#101616f5'],[1,'#10161600']])bg.addColorStop(x,color);
+ c.fillStyle=bg;c.fillRect(-w/2,-h/2,w,h);
+ let x=-length/2;
+ fields.forEach(([text,color],i)=>{
+  if(i===2){c.fillStyle='#b59563';c.fillRect(x+gap/2,-size/2,1,size);x+=gap;}
+  c.fillStyle=color;c.fillText(text,x,1);x+=widths[i]+gap;
+ });
  c.restore();
 }
 

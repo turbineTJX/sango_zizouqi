@@ -449,25 +449,52 @@ test('a linked minor tactic and its multi-hit result get exactly one cut-in',t=>
  assert.equal(fx.isBusy(),false);assert.equal(JSON.stringify(b),before);
 });
 
-test('real zero-intent combat only queues 100-intent tactics or genuine links',async t=>{
+test('one visible signature takes the stage, at impact only, with global and per-officer spacing',t=>{
+ const {fx}=scene(t);
+ const attack={...event(),label:'破阵',upgrade:'骁袭',targetName:'袁绍',damage:315,
+  outcome:[{id:'shao',name:'袁绍',damage:315,changes:['混乱（2回合）：无法行动']}]};
+ const assist={...event(),from:'yu',name:'荀攸',label:'振军',upgrade:'余策',damage:0,
+  outcome:[{id:'shao',name:'袁绍',changes:['战意 +12']}]};
+ const b=battle(assist);b.effects.push(attack);
+ const advance=(tick,effects)=>{
+  b.tick=tick;b.effects=effects;
+  const before=JSON.stringify(b);fx.update(b,{paused:false,speed:1,mode:'full'});
+  const picked=fx.actions.filter(a=>a.featured);assert.equal(JSON.stringify(b),before);
+  fx.clock=Math.max(fx.clock,...fx.actions.map(a=>a.end))+1;fx.draw(0);
+  return picked.map(a=>a.events[0].name);
+ };
+ assert.deepEqual(advance(1,b.effects),['张辽']);
+ assert.deepEqual(advance(3,[assist]),[]);
+ assert.deepEqual(advance(6,[attack,assist]),['荀攸']);
+ assert.deepEqual(advance(11,[attack]),[]);
+ assert.deepEqual(advance(17,[{...attack,missed:true},{...assist,phase:'cast'}]),[]);
+ assert.deepEqual(advance(18,[{...attack,ongoing:true}]),[]);
+ assert.deepEqual(advance(19,[attack]),['张辽']);
+ b.id='fresh';assert.deepEqual(advance(1,[attack]),['张辽']);
+});
+
+test('real zero-intent combat only queues effective signatures, major tactics or genuine links',async t=>{
  const {createScenario}=await import('./helpers/scenarios.mjs');
  const {lockDeployment,stepBattle}=await import('../engine.mjs');
  const {isMajorCast}=await import('../battle-effects.mjs');
- const {fx}=scene(t);let small=0,big=0,links=0;
+ const {fx}=scene(t);let small=0;
  for(const seed of [17,18,19,20,21,22,23,24]){
  const state=createScenario('officer-lab',seed,20,['person-661','person-246','person-603','person-404','yu','shao']),b=state.battle;lockDeployment(b);
  while(!b.result){
   stepBattle(b);const before=JSON.stringify(b);fx.update(b,{paused:false,speed:1});
   const queued=fx.cinematics.flatMap(c=>c.events);
   for(const e of fx.items)if(e.skill&&!e.ongoing&&!e.cinematic)small++;
-  for(const cast of fx.cinematics){assert.ok(isMajorCast(cast.events));if(cast.events.some(e=>e.combo))links++;else big++;}
+  for(const cast of fx.cinematics){
+   assert.ok(isMajorCast(cast.events));
+   if(!cast.events.some(e=>e.combo))assert.ok(cast.featured&&cast.events[0].upgrade&&cast.results.length);
+  }
   assert.equal(new Set(queued).size,queued.length,'no linked hit is queued twice');
   // Finish presentation time before the next engine step, as the app does.
   fx.clock+=fx.cinematics.reduce((n,c)=>n+c.duration,0)+800;fx.draw(fx.lastFrame+1);
   assert.equal(JSON.stringify(b),before);
  }
  }
- assert.ok(small>0);assert.equal(big,0); // A natural link is optional. The fixed link case above checks its cue.
+ assert.ok(small>0);
 });
 
 test('real killing blows drive body reactions on impact without adding words or changing combat',async t=>{

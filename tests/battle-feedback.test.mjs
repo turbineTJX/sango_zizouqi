@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {BattleFeedback,actionImpacts,feedbackReaction,impactProfile} from '../battle-feedback.mjs';
+import {BattleFeedback,actionImpacts,feedbackReaction,impactProfile,visibleReceipts} from '../battle-feedback.mjs';
 import {BattleSignals} from '../battle-signals.mjs';
 import {createScenario} from './helpers/scenarios.mjs';
 import {lockDeployment,stepBattle} from '../engine.mjs';
@@ -9,6 +9,16 @@ import {STATUS_DEFINITIONS} from '../data/design/battle-statuses.mjs';
 
 const shield=n=>({key:'shield',name:'护盾',tone:'buff',state:{amount:n,until:10}});
 const unit=statuses=>({id:'target',x:6,y:3,statuses});
+test('routine numbers yield to decisive blows and never bleed into a later portrait',()=>{
+ const hits=Array.from({length:8},(_,i)=>({from:'a',to:i,start:100+i,end:1050,damage:20}));
+ const fx={clock:500};
+ assert.equal(visibleReceipts(hits,fx).length,2);
+ hits[0].defeated=true;hits[1].critical=true;hits[2].skill=true;
+ assert.deepEqual(visibleReceipts(hits,fx).map(h=>h.to),[0,1,2]);
+ fx.currentCinematic=()=>({start:400,duration:1000});
+ assert.deepEqual(visibleReceipts(hits,fx),[]);
+ assert.equal(hits.length,8);
+});
 const action=(events,start=0)=>({start,duration:1000,important:true,events:events.map(e=>({from:'caster',to:'target',name:'施法者',x:6,y:3,fromX:2,fromY:3,skill:true,...e}))});
 test('a queued fire order starts burning at its own impact, continues after the cut-in and stops on removal',()=>{
  const f=new BattleFeedback(),fire={key:'burn',name:'灼烧',state:{until:18,sourceId:'caster'}};

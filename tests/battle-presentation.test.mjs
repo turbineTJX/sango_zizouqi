@@ -1,8 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {scheduleBattleActions,placeBattleCaptions,observedUnitAction,battleActionKind} from '../battle-presentation.mjs';
+import {scheduleBattleActions,placeBattleCaptions,observedUnitAction,battleActionKind,tacticHighlights} from '../battle-presentation.mjs';
 
 const hit=(from,to,extra={})=>({from,to,label:'普攻',damage:100,skill:false,fromX:3,fromY:2,x:4,y:2,...extra});
+test('the headline uses a single observed recipient and counts neither failed effects nor repeated totals',()=>{
+ const outcome=[{id:'a',damage:200,changes:['混乱未成功（成功率 60%）']},
+  {id:'b',absorbed:75,changes:['眩晕免疫（成功率 40%）']},
+  {id:'c',damage:50,changes:['混乱（2回合）：无法行动']}];
+ const events=[hit('x','a',{outcome}),hit('x','a'),hit('x','b',{damage:0}),hit('x','c'),hit('x','d',{concealedTarget:true})];
+ assert.deepEqual(tacticHighlights(events).map(r=>[r.id,r.amount,r.detail]),[
+  ['c','损兵 50','混乱'],['a','损兵 200',''],['b','吸收 75','']]);
+});
 test('action choreography preserves recorded order and separates a skill from preceding attacks and following responses',()=>{
  const events=[hit('a','b'),hit('c','b'),hit('hero','b',{skill:true,label:'名将战法'}),hit('b','a')],before=JSON.stringify(events);
  const actions=scheduleBattleActions(events,{speed:4,isMajor:es=>es[0].skill});

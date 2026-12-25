@@ -37,6 +37,23 @@ export function feedbackReaction(hits,id,clock){
  const age=clock-hit.start,profile=impactProfile(hit),recover=clamp((age-55)/(profile.duration-55));
  return {hit,flash:clamp(1-age/150)*profile.flash,recoil:Math.sin(clamp(age/80)*Math.PI/2)*(1-recover*recover*(3-2*recover))*profile.recoil};
 }
+// Apply the display budget to floating text only. Every impact remains in
+// the timeline for health, armor, recoil and inspection.
+export function visibleReceipts(hits,fx){
+ const cast=fx.currentCinematic?.(),related=fx.focusedUnit&&fx.relatedUnitIds();
+ const rank=h=>h.defeated?6:h.cinematic||h.militaryOrder?5:h.critical?4:h.skill&&!h.ongoing||h.healing?3:h.ongoing?0:1;
+ const visible=hits.filter(h=>fx.clock>=h.start&&fx.clock<h.end&&
+  (!cast||h.start===cast.start+cast.duration*.52)&&(!related||related.has(h.from)||related.has(h.to)));
+ visible.sort((a,b)=>Number(b.to===fx.focusedUnit)-Number(a.to===fx.focusedUnit)||rank(b)-rank(a)||b.start-a.start);
+ if(related||cast)return visible.slice(0,6);
+ const selected=[],targets=new Set();
+ for(const h of visible){
+  if(rank(h)<=1&&(targets.has(h.to)||selected.length>=2))continue;
+  selected.push(h);targets.add(h.to);
+  if(selected.length===4)break;
+ }
+ return selected;
+}
 export class BattleFeedback{
  constructor(){this.reset();}
  reset(){this.units=null;this.hits=[];this.changes=[];this.seen=new WeakSet();}
@@ -87,21 +104,26 @@ export class BattleFeedback{
  reaction(id,clock){return feedbackReaction(this.hits,id,clock);}
  draw(fx,cell){
   const c=fx.ctx,point=e=>{const v=fx.unitPosition?.(e.id||e.to);return v?{x:v.x*fx.width,y:v.y*fx.height}:fx.point(e.x,e.y);};
-  const hits=this.hits.filter(e=>fx.clock>=e.start&&fx.clock<e.end).sort((a,b)=>Number(b.to===fx.focusedUnit)-Number(a.to===fx.focusedUnit)||Number(!!b.critical)-Number(!!a.critical)||b.start-a.start).slice(0,6),changes=this.changes.filter(e=>fx.clock>=e.start&&fx.clock<e.end);
+  const cast=fx.currentCinematic?.(),hits=visibleReceipts(this.hits,fx);
+  const changes=this.changes.filter(e=>fx.clock>=e.start&&fx.clock<e.end&&(!cast||e.start===cast.start+cast.duration*.52));
   for(const hit of hits){
-   if(fx.focusedUnit&&!fx.relatedUnitIds().has(hit.from)&&!fx.relatedUnitIds().has(hit.to))continue;
    const p=point(hit),age=fx.clock-hit.start,q=clamp(age/950),fade=Math.min(1,(1-q)*3),kick=fx.reduced?1:1+Math.sin(clamp(age/200)*Math.PI)*.08;
-   const lane=hit.lane||0,x=p.x+(fx.reduced?0:Math.sin(lane+1)*cell*.08),y=p.y-cell*(.85+(fx.reduced?0:q*.48))-lane*cell*.42;
+   const flag=fx.captionPositions?.get(hit.to);
+   const lift=fx.reduced?0:q*cell*.36;
+   const x=flag?flag.x+flag.width/2:p.x;
+   const y=flag&&flag.y>(fx.headerInset||0)+28?Math.max((fx.headerInset||0)+12,flag.y-14-lift-(hit.lane||0)*20):
+    flag?flag.y+flag.height+32+lift+(hit.lane||0)*20:p.y-cell*.85-lift-(hit.lane||0)*cell*.42;
    c.save();
    if(hit.absorbed>0){
     const flash=clamp(1-age/320);if(flash>0)drawArmorProtection(fx,p,cell,{id:hit.to,alpha:flash,pulse:flash});
     fx.label('吸收 '+hit.absorbed,x,y-(hit.damage?cell*.24:0),'#92c4d3',fade,clamp(cell*.17,10,12)*kick);
    }
    if(hit.damage>0){
-    const color=hit.critical?'#ffda70':hit.damageKind==='dot'?'#ffae8d':hit.damageKind==='intellect'?'#aee7ff':'#fff0d9';
+    const color=hit.defeated||hit.critical?'#ffda70':hit.damageKind==='dot'?'#ffae8d':hit.damageKind==='intellect'?'#aee7ff':'#fff0d9';
     const tag=[fx.focusedUnit?hit.name:'',hit.critical?'暴击':''].filter(Boolean).join(' · ');
     if(tag)fx.label(tag,x,y-cell*.23,color,fade,clamp(cell*.14,9,10));
-    fx.label('−'+hit.damage,x,y,color,fade,clamp(cell*(hit.critical?.22:.18),11,hit.critical?15:13)*kick);
+    const quiet=!hit.critical&&!hit.defeated&&!hit.skill&&!fx.focusedUnit;
+    fx.label('−'+hit.damage,x,y,color,fade*(quiet?.68:1),(quiet?11:hit.defeated||hit.cinematic?17:clamp(cell*(hit.critical?.22:.18),11,hit.critical?15:13))*kick);
     if(age<240&&!fx.reduced&&!hit.ongoing&&hit.damageKind!=='dot'){
      const profile=impactProfile(hit),q=age/240,flash=(1-q)*(1-q),origin=fx.point(hit.fromX??hit.x,hit.fromY??hit.y),angle=Math.atan2(p.y-origin.y,p.x-origin.x);
      for(const b of troopBodyAnchors(fx,hit.to,p,cell).slice(0,profile.force>1?3:2)){
@@ -140,7 +162,12 @@ export class BattleFeedback{
     return s.key==='shield'?(s.after?(s.refresh?'护盾强化':'获得护盾'):(s.broken?'破盾':'护盾结束')):s.after?(name+(s.refresh?'刷新':'')):['attackOrb','heavyAttack','illusion','riposte'].includes(s.key)?name+'耗尽':s.expired?name+'结束':'解除'+name;
    });
    const critical=group.some(s=>s.broken||s.after&&!s.refresh&&['stun','confuse','seal','root','disarm'].includes(s.key));
-   if(critical||fx.focusedUnit===change.id)fx.label(labels.slice(0,1).join(''),p.x,p.y-cell*(.95+(fx.reduced?0:q*.12)),group.some(s=>s.key==='shield')?'#a1c4cf':color,fade,clamp(cell*.15,9,10));
+   const featured=cast?.results?.[0];
+   if((critical||fx.focusedUnit===change.id)&&!(featured?.id===change.id&&featured.detail===labels[0])){
+    const flag=fx.captionPositions?.get(change.id);
+    const y=flag?(flag.y>(fx.headerInset||0)+45?flag.y-36:flag.y+flag.height+50):p.y-cell*(.95+(fx.reduced?0:q*.12));
+    fx.label(labels[0],flag?flag.x+flag.width/2:p.x,y,group.some(s=>s.key==='shield')?'#a1c4cf':color,fade,clamp(cell*.15,9,10));
+   }
    c.restore();
   }
  }

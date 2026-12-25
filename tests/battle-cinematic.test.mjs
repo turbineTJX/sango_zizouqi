@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cinematicFrame,cinematicViewport,drawFeaturedBanner,drawOrderField,orderVisualKind} from '../battle-cinematic.mjs';
+import {cinematicFrame,cinematicViewport,drawFeaturedBanner,drawOrderField,orderVisualKind,drawTacticReceipt} from '../battle-cinematic.mjs';
+
+test('compact highlights withhold the outcome until impact and clear the mobile header',()=>{
+ const text=[],ctx={fillText:s=>text.push(s),save(){},restore(){},scale(){},fillRect(){},
+  measureText:s=>({width:s.length*15}),createLinearGradient:()=>({addColorStop(){}}),
+  translate(x,y){assert.equal(x,180);assert.ok(y>38+16&&y<310-16);}};
+ const fx={width:360,height:310,headerInset:38,canvas:{},ctx,mode:'clear',reduced:true};
+ const cast={events:[{name:'张辽',label:'破阵'}],results:[{name:'张郃',amount:'损兵 589',detail:'混乱'}]};
+ drawTacticReceipt(fx,cast,.51);assert.deepEqual(text,['张辽','破阵']);
+ text.length=0;drawTacticReceipt(fx,cast,.52);assert.deepEqual(text,['张辽','破阵','张郃','损兵 589','混乱']);
+});
 
 test('the portrait clears before the shared hit boundary and fits the visible scrolled viewport',()=>{
  assert.equal(cinematicFrame(0).banner,0);assert.equal(cinematicFrame(.2).banner,1);

@@ -46,15 +46,45 @@ export function groupBattleActions(events){
  return groups;
 }
 
-export function scheduleBattleActions(events,{clock=0,speed=1,isMajor=()=>false}={}){
+// One cast can produce many packets. Its outcome already contains totals,
+// including absorbed damage. Never add the packets to those totals again.
+export function tacticHighlights(events){
+ const rows=events.find(e=>e.outcome)?.outcome||[];
+ const hits=events.filter(e=>!e.combo&&e.to&&!e.concealedTarget);
+ const results=[];
+ for(const id of new Set(hits.map(e=>e.to))){
+  const own=hits.filter(e=>e.to===id),first=own[0],row=rows.find(r=>r.id===id);
+  const total=k=>own.reduce((n,e)=>n+(e[k]||0),0);
+  const damage=row?.damage??total('damage'),healing=row?.healing??total('healing'),absorbed=row?.absorbed??total('shieldAbsorbed');
+  const fallen=row?.defeated||own.some(e=>e.defeated);
+  const changes=row?.changes||[];
+  // Match applied statuses, never the chance roll, immunity or overflow.
+  const control=changes.find(s=>/^(混乱|眩晕|封技|定身|灼烧|破甲)( |（|$)/u.test(s));
+  const buff=changes.find(s=>/^(护盾 |方阵（|突进（|坚定（|减伤（|无敌（|解除|削去护盾 |扣减战意 )/u.test(s));
+  const intent=changes.find(s=>/^战意 [−+]\d+$/.test(s));
+  const effect=(control||buff||intent||'').split(/[（：]/u)[0];
+  const amount=damage?(first.structure?'耐久 −':'损兵 ')+damage:healing?'恢复 '+healing:absorbed?'吸收 '+absorbed:'';
+  const detail=fallen?(first.structure?'摧毁':'溃败'):effect;
+  if(!amount&&!detail)continue;
+  const rank=fallen?4:control?3:damage||healing?2:1;
+  results.push({id,name:first.targetName||row?.name||'',amount,detail,rank,value:damage||healing||absorbed});
+ }
+ return results.sort((a,b)=>b.rank-a.rank||b.value-a.value);
+}
+
+export function scheduleBattleActions(events,{clock=0,speed=1,isMajor=()=>false,selectHighlight}={}){
  let cursor=clock,end=clock;
- return groupBattleActions(events).map(group=>{
-  const major=isMajor(group.events),important=major;
+ const groups=groupBattleActions(events);
+ const highlight=selectHighlight?.(groups);
+ return groups.map(group=>{
+  const featured=highlight===group;
+  const major=featured||isMajor(group.events),important=major;
   // Routine actions share a beat, with their hits still in recorded order.
   // Only a featured cast separates the preceding and following exchanges.
   if(important)cursor=Math.max(cursor,end);
-  const duration=major?clamp(1900/Math.sqrt(speed),1400,2300):480/speed;
-  const action={...group,major,important,start:cursor,duration,end:cursor+duration};
+  const duration=featured?clamp(2450/Math.sqrt(speed),1650,2750):major?clamp(1900/Math.sqrt(speed),1400,2300):480/speed;
+  const action={...group,major,important,featured,start:cursor,duration,end:cursor+duration};
+  if(major)action.results=tacticHighlights(group.events);
   end=Math.max(end,action.end);
   cursor=important?action.end:cursor+16/speed;
   return action;

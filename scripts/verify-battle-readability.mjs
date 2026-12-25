@@ -29,7 +29,10 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1600,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]})));
+ await page.addInitScript(()=>{
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+ });
  await page.goto(`http://127.0.0.1:${port}`);
  // Exercise the native model path in its browser import-map environment.
  const modelMotion=await page.evaluate(async()=>{
@@ -92,7 +95,7 @@ try{
   if(!captured.has('focus')&&view.tick>=10&&view.actions.length){
    const id=view.actions[0].from;
    const before=await page.evaluate(()=>JSON.stringify(actualBattle));
-   await page.locator(`[data-unit="${id}"] .unit-map-caption`).hover();await page.evaluate(()=>fx.syncPresentation());
+   await page.locator(`[data-unit="${id}"] .map-portrait-row`).hover();await page.evaluate(()=>fx.syncPresentation());
    const related=await page.locator('.battle-unit.observation-related').count();assert.ok(related>=1);
    assert.equal(await page.evaluate(()=>JSON.stringify(actualBattle)),before);
    await page.screenshot({path:out+'/focus.png'});await page.mouse.move(2,2);captured.add('focus');
@@ -116,8 +119,18 @@ try{
    const meta=await sharp(output,{animated:true}).metadata();assert.equal(meta.pages,frames.length);
    animation={output,frames:frames.length,states};
   }
-  if(view.major&&view.p>.12&&view.p<.4&&!captured.has('major')){await page.screenshot({path:out+'/major.png'});captured.add('major');samples.push(view);}
-  if(view.major&&view.p>.7&&view.p<.9&&!captured.has('impact')){await page.screenshot({path:out+'/impact.png'});captured.add('impact');samples.push(view);}
+  if(view.major&&view.p>.16&&view.p<.4&&!captured.has('major')){
+   await page.screenshot({path:out+'/major.png'});captured.add('major');samples.push(view);
+   await page.setViewportSize({width:844,height:390});await page.clock.runFor(50);
+   await page.screenshot({path:out+'/major-mobile.png'});
+   await page.setViewportSize({width:1600,height:1000});await page.clock.runFor(50);
+  }
+  if(view.major&&view.p>.63&&view.p<.9&&!captured.has('impact')){
+   await page.screenshot({path:out+'/impact.png'});captured.add('impact');samples.push(view);
+   await page.setViewportSize({width:844,height:390});await page.clock.runFor(50);
+   await page.screenshot({path:out+'/impact-mobile.png'});
+   await page.setViewportSize({width:1600,height:1000});await page.clock.runFor(50);
+  }
   if(captured.size===4||view.result)break;
  }
  assert.ok(captured.has('exchange'));assert.ok(captured.has('focus'));assert.ok(captured.has('major'));assert.ok(captured.has('impact'));
@@ -144,11 +157,16 @@ try{
  // Dense fights may overlap locally; identities must stay near their soldiers.
  const distances=await page.locator('.unit-map-caption').evaluateAll(xs=>xs.map(el=>{
   const p=el.getBoundingClientRect(),u=el.closest('[data-unit]').getBoundingClientRect(),b=el.closest('#battle-board').getBoundingClientRect();
-  const x=Math.max(b.x+2,Math.min(b.right-p.width-2,u.x+u.width/2-p.width/2)),y=Math.max(b.y+2,Math.min(b.bottom-p.height-2,u.bottom+3));
+  const x=Math.max(b.x+2,Math.min(b.right-p.width-2,u.x+u.width/2-p.width/2)),y=Math.max(b.y+2,Math.min(b.bottom-p.height-2,u.top-p.height-2));
   return Math.hypot(p.x-x,p.y-y);
  }));assert.ok(distances.every(d=>d<=91),'identity flags cannot drift to distant units');
- const rosterBoxes=await page.locator('.roster-side').evaluateAll(xs=>xs.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,right:r.right};}));
- assert.ok(rosterBoxes[0].right<=rosterBoxes[1].x+1,'both mobile rosters must have separate columns');
+ const rosterBoxes=[];
+ for(const side of [0,1]){
+  const dock=page.locator('.roster-side-'+side);
+  if(!await dock.isVisible())await page.locator('#battle-bond-side').click();
+  assert.ok(await dock.isVisible());rosterBoxes.push(await dock.boundingBox());
+ }
+ await page.locator('#battle-bond-side').click();
  await page.locator('[data-action="speed"]').click();await page.locator('[data-action="speed"]').click();assert.equal(await page.locator('[data-action="speed"]').innerText(),'4×');
  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('[data-action="pause"]').click();await page.clock.runFor(1600);await page.screenshot({path:out+'/reduced.png'});
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({captured:[...captured],samples,labels,rosterBoxes,errors,paused:true,speed4:true,captionInspection:true,defeat,defeatFrames,modelMotion,animation,shieldAnimation,feedbackSeen:[...feedbackSeen]},null,2));
