@@ -81,13 +81,13 @@ export class Strategic3D {
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  }
- terrain(tiles,world,bounds,view,season,roads,illustration){
+ terrain(tiles,world,bounds,view,season,roads,illustration,moving=false){
   const gl=this.gl,p=this.land,s=world.scale.x;
   this.camera=[2*s/bounds.width,-2*s/bounds.height,2*world.x/bounds.width-1,1-2*world.y/bounds.height];
   this.begin();gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   if(this.country){
    const painting=illustration?.source&&this.renderer.texture.getGlSource(illustration.source).texture;
-   this.stats={...this.country.draw(this.camera,view,s,season,roads,painting,!!illustration?.registered),modelLibrary:true,models:0,modelTriangles:0};
+   this.stats={...this.country.draw(this.camera,view,s,season,roads,painting,!!illustration?.registered,moving),modelLibrary:true,models:0,modelTriangles:0};
    this.reset();return;
   }
   gl.useProgram(p.handle);gl.uniform4fv(p.camera,this.camera);

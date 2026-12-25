@@ -27,8 +27,14 @@ body, body:has(.campaign-lobby) {
 }
 /* Three-dimensional sites cast their own shadows. The SVG hit groups
    should not trigger another filtered rasterisation on every zoom. */
-#app .national-world.map-gpu-active[data-map-landscape="mesh"] :is(.map-city-scene,.map-city-model,.map-port-model,.overview-architecture) {
+#app .national-world.map-gpu-active:is([data-map-landscape="mesh"],[data-map-landscape="ink"]) :is(.map-city-scene,.map-city-model,.map-port-model,.overview-architecture) {
   filter:none;
+}
+/* While panning, use the painted text outlines. Drop shadows otherwise
+   require a separate filtered surface for each moving SVG label. */
+#app .national-world.map-gpu-active[data-map-camera-moving="true"] :is([data-map-camera-scene],[data-map-screen-labels]) * {
+  filter:none;
+  text-shadow:none;
 }
 #app .national-world .map-metropolis .metropolis-name,
 #app .strategy-map-first .national-world.map-gpu-active .strategy-city:not(.selected) .national-place-name {

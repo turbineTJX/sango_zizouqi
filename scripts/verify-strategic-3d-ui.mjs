@@ -12,15 +12,29 @@ import {MAP_GPU_PROFILE} from '../map-gpu-assets.mjs';
 // Read back the production height pass in an isolated WebGL context. CPU
 // distances alone cannot catch erosion closing a tributary or a ridge
 // projecting over a mooring. Nothing is read back in the shipped renderer.
-async function verifyChannels(page){
- const result=await page.evaluate(async()=>{
+async function verifyChannels(page,save){
+ const result=await page.evaluate(async save=>{
   const {CountryScene}=await import('/map-3d-country-renderer.mjs');
   const {RIVERS}=await import('/national-geography.mjs');
-  const {CITY_DESIGNS}=await import('/data/design/cities.mjs');
+  const {townBearing}=await import('/map-gpu-city.mjs');
+  const {TOWN_ASPECT}=await import('/town-geometry.mjs');
   const {townLayout}=await import('/town-layout.mjs');
   const gl=document.createElement('canvas').getContext('webgl2');
-  const paths=Array.from(document.querySelectorAll('[data-road-from]:not(.road-water)'),e=>e.getAttribute('d'));
-  const scene=new CountryScene(gl,null,{places:CITY_DESIGNS,paths});
+  const roads=Array.from(document.querySelectorAll('[data-road-from]'),el=>{
+   const d=el.getAttribute('d');
+   return {d,points:d.slice(1).split('L').map(p=>p.trim().split(/[, ]+/).map(Number)),
+    from:el.dataset.roadFrom,to:el.dataset.roadTo,name:el.getAttribute('aria-label'),
+    mountain:el.classList.contains('road-mountain'),water:el.classList.contains('road-water')};
+  });
+  // The live label layer has already detached distant sites at this point.
+  const state=JSON.parse(save),places=[...state.cities,...state.junctions];
+  const byId=new Map(places.map(p=>[p.id,p]));
+  const paths=roads.filter(r=>!r.water),gates=places.filter(p=>p.kind==='gate');
+  for(const p of gates){
+   const adjacent=paths.filter(r=>r.from===p.id||r.to===p.id);
+   p.angle=townBearing(p,townLayout(p),adjacent.map(r=>byId.get(r.from===p.id?r.to:r.from)));
+  }
+  const scene=new CountryScene(gl,null,{places,paths});
   const frame=gl.createFramebuffer(),side=2049,data=new Uint8Array(side*side*4);
   try{
    gl.bindFramebuffer(gl.FRAMEBUFFER,frame);
@@ -43,16 +57,96 @@ async function verifyChannels(page){
    const [x,y]=points[i-1],[a,b]=points[i],n=Math.ceil(Math.hypot(a-x,b-y)*2);
    for(let j=0;j<=n;j++){check(x+(a-x)*j/n,y+(b-y)*j/n,name);samples++;}
   }
-  for(const p of CITY_DESIGNS.filter(p=>p.kind==='port')){
+  for(const p of places.filter(p=>p.kind==='port')){
    const {mapScale:t,flip}=townLayout(p);
    for(const [u,v] of [[-218,-38],[-159,79]]){
     check(p.x+t*(flip?-1:1)*u,p.y+t*v,p.name);moorings++;
    }
   }
-  return {samples,moorings};
- });
+  let landSamples=0,waterSamples=0,landings=0;
+  for(const r of roads){
+   const end=r.points.at(-1),start=r.points[0];
+   for(let i=1;i<r.points.length;i++){
+    const [a,b]=r.points[i-1],[u,v]=r.points[i],n=Math.ceil(Math.hypot(a-u,b-v)*2);
+    for(let k=0;k<n;k++){
+     const x=a+(u-a)*k/n,y=b+(v-b)*k/n,z=height(x,y);
+     // Navigable paths terminate at the landward port anchor. Only the
+     // short boarding approaches are permitted to leave the water.
+     if(r.water){
+      if(z>=0){
+       if([start,end].every(([s,t])=>Math.hypot(s-x,t-y)>5))throw Error('Dry waterway at '+[r.name,x,y]);
+       landings++;
+      }
+      waterSamples++;
+     }else{
+      if(z>1.25)throw Error('Cliff across road at '+[r.name,x,y]);
+      landSamples++;
+     }
+     for(let dy=.5;dy<=37&&y+dy<=1024;dy+=.5){
+      if((height(x,y+dy)-Math.max(0,z))*.76>dy)throw Error('Hidden route at '+[r.name,x,y]);
+     }
+    }
+   }
+  }
+  // Flood the rendered low ground around each gate. The control run must
+  // connect every approach, including real bridge decks. Once the wall's
+  // footprint is occupied, there must be no other low saddle next to it.
+  function checkPasses(){
+   const radius=30,n=radius*4+1,c=radius*2;
+   for(const gate of gates){
+    const {x,y,name}=gate;
+    const points=[],open=new Uint8Array(n*n),deck=new Set();
+    for(const road of roads){
+     if(road.water||road.from!==gate.id&&road.to!==gate.id)continue;
+     const line=road.from===gate.id?road.points:[...road.points].reverse();
+     let end;
+     for(let k=1;k<line.length;k++){
+      const [a,b]=line[k-1],[u,v]=line[k],count=Math.ceil(5*Math.hypot(a-u,b-v));
+      for(let i=0;i<=count;i++){
+       const dx=(a+(u-a)*i/count-x)*2,dy=(b+(v-b)*i/count-y)*2;
+       const index=(c+Math.round(dy))*n+c+Math.round(dx);
+       if(Math.abs(dx)<=c&&Math.abs(dy)<=c){
+        // Half a world unit of bridge deck either side of the route.
+        for(const j of [index,index-1,index+1,index-n,index+n])deck.add(j);
+       }
+       if(end==null&&Math.hypot(dx,dy)>=20)end=index;
+      }
+     }
+     points.push(end);
+    }
+    if(points.length<2||points.includes(undefined))throw Error('Missing pass approach at '+name);
+    // The permanent wing walls span about 230 model units per side.
+    // A two-unit contour is already higher than the raised road surface.
+    const span=townLayout(gate).mapScale*230;
+    for(let v=-c;v<=c;v++)for(let u=-c;u<=c;u++){
+     const index=(c+v)*n+c+u,z=height(x+u*.5,y+v*.5);
+     const distance=Math.hypot(u,v/TOWN_ASPECT)*.5;
+     if(distance>=radius||z>=2||z<0&&!deck.has(index))continue;
+     open[index]=distance<=span?2:1;
+    }
+    function walk(start,block){
+     const queue=[start],seen=new Set(queue);
+     if(!open[start])throw Error('Blocked approach at '+name);
+     for(let i=0;i<queue.length;i++){
+      const k=queue[i];
+      for(const next of [k-n,k-1,k+1,k+n]){
+       if(seen.has(next)||!open[next]||block&&open[next]===2)continue;
+       seen.add(next);queue.push(next);
+      }
+     }
+     return points.filter(p=>seen.has(p)).length;
+    }
+    if(walk(points[0],false)!==points.length)throw Error('Disconnected gate road at '+name);
+    for(const p of points)if(walk(p,true)>1)throw Error('Lowland bypass at '+name);
+   }
+  }
+  checkPasses();
+  return {samples,moorings,landSamples,waterSamples,landings,gates:gates.length,
+   land:paths.length,mountains:paths.filter(p=>p.mountain).length,water:roads.length-paths.length};
+ },save);
  assert.ok(result.samples>0&&result.moorings>0);
- console.log('Visible river samples and moorings',result.samples,result.moorings);
+ assert.deepEqual([result.gates,result.land,result.mountains,result.water],[12,186,24,37]);
+ console.log('Rendered channels, routes and passes',result);
 }
 
 // A private browser context sees the proposed catalog before publication.
@@ -124,7 +218,7 @@ export async function checkStrategic3D({catalog,root=ASSET_ROOT,faces}={}){
    assert.deepEqual(loaded,faces.files.map(e=>e.url));
    assert.deepEqual(errors,[]);console.log('Portrait UI checks passed');return;
   }
-  await verifyChannels(page);
+  await verifyChannels(page,save);
   for(const id of ['town-44','town-49','baima','town-8','junction:chenliu:xuchang','xuchang','luoyang']){
    if(id==='luoyang')await page.setViewportSize({width:966,height:388});
    await svg.evaluate((s,id)=>s.dispatchEvent(new CustomEvent('map-inspect-city',{detail:{id}})),id);

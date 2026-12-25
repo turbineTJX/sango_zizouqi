@@ -74,7 +74,14 @@ export function settlementMesh(library,model,lod=2,season='summer'){
  const vertices=[],indices=[],ground=[],parts=library.parts;
  const kind=model.kind==='junction'?'prefecture':layout.kind;
  const style=kind==='large'?silhouettes.get(model.id):null;
- let weather=1,mirrored=flip,serial=0,additionalRoof=false;
+ // The existing pass kit has a straight threshold but a stepped outer
+ // curtain. Keep its foot buried, raising the walk and turrets together
+ // as they run out to the two buttresses. Districts use the original root.
+ const rampart=(x,y,z)=>{
+  const climb=Math.max(0,Math.abs(x)-58)*.24;
+  return foundation(x,y,z*1.18+climb*Math.min(1,Math.max(0,z/23)));
+ };
+ let fortress=kind==='gate',weather=1,mirrored=flip,serial=0,additionalRoof=false;
  function face(color,a,b,c,d){
   let x=b[0]-a[0],y=(b[1]-a[1])/aspect,z=b[2]-a[2];
   const u=c[0]-a[0],v=(c[1]-a[1])/aspect,w=c[2]-a[2];
@@ -182,6 +189,17 @@ export function settlementMesh(library,model,lod=2,season='summer'){
   for(const [op,name,x,y,z,w,d=0,h,a,b,step=0]of parts[key]){
    if(groups.has(op)){
     if((op==='+'&&!lod)||(op==='!'&&lod<2))continue;
+    if(key==='gate'&&op==='@'){
+     if(name==='passFoot'||name==='passCrown'){
+      const tower=(u,v,h)=>foundation(u*1.19,v*1.14,h*1.28);
+      emit(name,transform(tower,x,y,z,w,d));
+      continue;
+     }
+     if(name==='bastion'||name==='spire'){
+      emit(name,transform(rampart,x,y,z,w,d));
+      continue;
+     }
+    }
     if(style&&op==='@'&&key==='ridgeWard'){
      const rear=transform(base,x,y,z,w,d);
      if(name==='terrace'){
@@ -218,8 +236,9 @@ export function settlementMesh(library,model,lod=2,season='summer'){
      wash(c,11,t(0,0,h),ring);break;
     }
     case 'roof':{
-     const accent=style&&(key==='upper'||key==='galleryHall'||key==='belvedere');
-     roof(t,c,w,d,h,a,accent&&colors[style.eaves]);
+     const accent=key==='upper'||key==='galleryHall'||key==='belvedere';
+     const ridge=fortress?colors.gold:style&&colors[style.eaves];
+     roof(t,c,w,d,h,a,accent&&ridge);
      break;
     }
     case 'pin':case 'rock':case 'tree':{
@@ -227,7 +246,7 @@ export function settlementMesh(library,model,lod=2,season='summer'){
      const col=op==='tree'?[...(season==='autumn'?[.63,.39,.14]:season==='winter'?[.37,.42,.34]:c.slice(0,3)),10]:c;
      round(t,op==='pin'?col:tint(col,.82+.32*hash(seed)),w,d,h,a??1,op,seed);break;
     }
-    case 'wall':wall(base,c,x,y,z,w,d,h,a);break;
+    case 'wall':wall(key==='gate'?rampart:base,key==='gate'?tint(c,1.18):c,x,y,z,w,d,h,a);break;
     case 'arch':arch(t,c,w,d,h);break;
     case 'hull':{
      const rim=(scale,height)=>[[-.54,0],[-.29,-.5],[.34,-.5],[.52,-.29],[.52,.29],[.34,.5],[-.29,.5]].map(([u,v])=>t(u*w*scale,v*d*scale,height+h*Math.pow(u*1.72,4)*.64));
@@ -247,8 +266,13 @@ export function settlementMesh(library,model,lod=2,season='summer'){
  const damaged=model.gateCondition<.7;
  weather=damaged?.78:1;
  emit(kind,foundation);
+ if(kind==='gate'&&parts.passCrown&&parts.flag&&!damaged){
+  // Two small standards on the permanent stone shoulders, independent
+  // of the owner and any undisclosed troops behind the gate.
+  for(const side of [-1,1])emit('flag',transform(foundation,side*43,12,71,1.48,side*26));
+ }
  if(damaged&&kind!=='prefecture')emit('rubble',transform(foundation,28,kind==='gate'?28:120,1,1.25));
- mirrored=1;
+ fortress=false;mirrored=1;
  for(const district of model.districts||[]){
   const {key,level,project,condition}=district,site=layout.sites[key];
   if(!site||!Object.hasOwn(parts,key)||(!level&&!project))continue;

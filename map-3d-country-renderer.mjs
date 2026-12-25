@@ -23,8 +23,8 @@ export class CountryScene{
   const buffer=(...args)=>{const b=upload(gl,...args);this.buffers.push(b);return b;};
   try{
    if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<lattice)throw Error('Insufficient terrain lattice resolution');
-   const {field,roads,woods,details}=landscapeLayout(places,paths);
-   this.prepare(field,details);
+   const {forms,field,roads,woods,details}=landscapeLayout(places,paths);
+   this.prepare(field,details,forms);
    this.ground=pass(shader.terrainVert,shader.terrainFrag);
    this.water=pass(shader.waterVert,shader.waterFrag);
    this.trail=pass(shader.roadVert,shader.roadFrag);
@@ -40,7 +40,7 @@ export class CountryScene{
    this.bytes=(lattice**2+2*SIDE**2+FIELD_SIDE**2)*4+this.buffers.reduce((sum,b)=>sum+b.bytes,0);
   }catch(e){this.destroy();throw e;}
  }
- prepare(field,details){
+ prepare(field,details,forms){
   const gl=this.gl,frame=gl.createFramebuffer();
   const pre=gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),dither=gl.isEnabled(gl.DITHER);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -51,18 +51,22 @@ export class CountryScene{
    this.textures.push(dataTarget(gl,SIDE,field));
    const detailsMap=dataTarget(gl,FIELD_SIDE,details);
    this.textures[3]=detailsMap;
+   this.textures[2]=dataTarget(gl,SIDE,forms);
    // Retain the half-unit silhouette grid. Lighting varies over a wider
    // footprint, so a full world unit suffices for normals and horizon.
    for(const [fragment,size,slot] of [[shader.shape,lattice,1],[shader.lighting,SIDE,2]]){
     gl.viewport(0,0,size,size);
-    const target=dataTarget(gl,size);
+    const target=this.textures[slot]??dataTarget(gl,size);
     this.textures[slot]=target;
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,target,0);
     if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Terrain framebuffer incomplete');
     const p=program(gl,shader.screen,fragment);
     gl.useProgram(p.handle);
     bind(gl,0,this.textures[slot-1]);
-    if(fragment===shader.shape){gl.uniform1i(p.offsets,1);bind(gl,1,detailsMap);}
+    if(fragment===shader.shape){
+     gl.uniform1i(p.offsets,1);bind(gl,1,detailsMap);
+     gl.uniform1i(p.divides,2);bind(gl,2,this.textures[2]);
+    }
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.deleteProgram(p.handle);
    }
   }finally{
@@ -71,7 +75,7 @@ export class CountryScene{
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(frame);
   }
  }
- draw(camera,view,zoom,season,roads,painting,registered){
+ draw(camera,view,zoom,season,roads,painting,registered,moving=false){
   const gl=this.gl,seasonId=['spring','summer','autumn','winter'].indexOf(season);
   const use=p=>{
    gl.useProgram(p.handle);
@@ -95,7 +99,12 @@ export class CountryScene{
   gl.uniform1i(this.ground.painted,!!painting);gl.uniform1i(this.ground.registerPlate,registered);
   gl.uniform4f(this.ground.patchGrid,left*span,top*span,span,right-left);
   gl.uniform1f(this.ground.morph,zoom>4.5?Math.max(0,Math.min(1,5.5-zoom)):0);
-  if(count)this.grid.repeat(count);
+  if(count){
+   // Folded slopes have back-facing triangles on the hidden side of a
+   // crest. Reject these before running the full ink shader.
+   gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(gl.CCW);
+   this.grid.repeat(count);gl.disable(gl.CULL_FACE);
+  }
   use(this.water);gl.uniform1i(this.water.offsets,3);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.enable(gl.BLEND);gl.depthMask(false);
   use(this.trail);gl.uniform1f(this.trail.strength,roads);this.roads.render();
@@ -108,7 +117,7 @@ export class CountryScene{
     const mesh=models[zoom<7.8?0:zoom<19?1:2];
     // Small crowns merge into the continuous wash. Fade their
     // projected size before culling so that panning never reseeds a stand.
-    const minimum=kind==='crag'?0:Math.min(.058,.088/zoom);
+    const minimum=kind==='crag'?0:moving?Math.min(.064,.15/zoom):Math.min(.058,.088/zoom);
     let k=0;
     for(let i=0;i<all.length;i+=4){
      const x=all[i],y=all[i+1];
@@ -121,6 +130,7 @@ export class CountryScene{
     }
     if(!k)continue;
     stream.update(visible,k);
+    gl.uniform1i(this.foliage.outcrop,kind==='crag'?1:0);
     gl.uniform1i(this.foliage.casting,1);gl.depthMask(false);mesh.shadow(k/4);
     gl.uniform1i(this.foliage.casting,0);gl.depthMask(true);mesh.repeat(k/4);
     trees+=k/4;treeTriangles+=mesh.triangles*k/4;

@@ -26,6 +26,7 @@ async function context(root,url,layout){
   // Keep the existing native scale on large canvases and high-DPI screens.
   const native=devicePixelRatio||1;
   const resolution=library&&native===1&&innerWidth*innerHeight<=2100000?1.125:Math.min(native,2);
+  pool.resolution=resolution;
   await renderer.init({width:1,height:1,backgroundAlpha:0,antialias:false,resolution,powerPreference:'high-performance',hello:false});
   const extension=renderer.gl.getExtension('WEBGL_debug_renderer_info');pool.driver=extension?renderer.gl.getParameter(extension.UNMASKED_RENDERER_WEBGL):renderer.gl.getParameter(renderer.gl.RENDERER);
   if(renderer.gl.createVertexArray&&renderer.gl.getContextAttributes()?.depth&&manifest.terrain['summer/wide']){
@@ -159,8 +160,12 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    state.lod=pool.scene?.library&&state.container.visible&&(solid||footprint>=44)?(footprint>=480?2:footprint>=180?1:0):-1;
    // Until the camera comes to rest, reuse a small mesh for newly
    // arriving distant sites. Already-visible districts keep their geometry.
-   state.silhouette=solid&&moving&&state.lod===0&&footprint<74&&!pool.scene.hasMesh(state,season,0);
-   if(solid&&moving&&state.lod>0&&!pool.scene.hasMesh(state,season,state.lod)&&pool.scene.hasMesh(state,season,state.lod-1))state.lod--;
+   if(solid&&moving){
+    // A large wheel step can skip a whole detail level. Keep the best
+    // cached mesh, and defer uncached roof trim to the settled camera.
+    while(state.lod>0&&!pool.scene.hasMesh(state,season,state.lod))state.lod--;
+   }
+   state.silhouette=solid&&moving&&state.lod===0&&footprint<136&&!pool.scene.hasMesh(state,season,0);
    if(!solid&&moving&&state.lod===0&&!pool.scene.hasMesh(state,season,0)&&newDistantMeshes++>0)state.lod=-1;
    if(state.lod>=0)state.container.visible=false;
    const layout=state.model.layout;
@@ -382,7 +387,7 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
   const {renderer,scene}=pool;
   if(!scene){renderer.render({container:stage});return;}
   terrainLayer.visible=false;
-  scene.terrain(terrainLayer.children,world,bounds,currentView,season,mapLandscapeBlend(currentView).roads,illustration);
+  scene.terrain(terrainLayer.children,world,bounds,currentView,season,mapLandscapeBlend(currentView).roads,illustration,moving);
   if(territoryLayer.visible)scene.overlay(territoryTexture.source,territoryLayer.alpha,false);
   renderer.render({container:stage,clear:false});
   if(scene.library)scene.cities(states.values(),season);
@@ -433,7 +438,25 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    const symbolWidth=Number(glyph?.dataset.overviewArtBounds?.split(' ')[2])||30;
    states.set(node,{id,node,glyph,symbolWidth,model,meshKey,x:+place.dataset.x,y:+place.dataset.y,commands:mapCityDrawCommands(model,season),interior,onChange});dirty=true;wake();
   },
-  apply(view,continuous=false,viewport){currentView={...view};moving=continuous;if(!continuous)bounds=viewport||svg.getBoundingClientRect();const scale=Math.min(bounds.width/view.width,bounds.height/view.height);world.scale.set(scale);world.position.set((bounds.width-view.width*scale)/2-view.x*scale,(bounds.height-view.height*scale)/2-view.y*scale);if(pool&&(pool.renderer.width!==Math.round(bounds.width*pool.renderer.resolution)||pool.renderer.height!==Math.round(bounds.height*pool.renderer.resolution)))pool.renderer.resize(Math.max(1,bounds.width),Math.max(1,bounds.height));screenLabels?.apply(view,bounds);dirty=true;if(continuous&&active){cancelAnimationFrame(frame);frame=0;tick(false);}else wake();},
+  apply(view,continuous=false,viewport){
+   currentView={...view};moving=continuous;
+   if(!continuous)bounds=viewport||svg.getBoundingClientRect();
+   const scale=Math.min(bounds.width/view.width,bounds.height/view.height);
+   world.scale.set(scale);
+   world.position.set((bounds.width-view.width*scale)/2-view.x*scale,(bounds.height-view.height*scale)/2-view.y*scale);
+   if(pool){
+    // Cap fill work while the camera is in motion. Only the backing
+    // buffer changes. World units, labels and hit areas stay in CSS
+    // pixels, and the settled frame restores full eave/foliage detail.
+    const {renderer,resolution}=pool,w=Math.max(1,bounds.width),h=Math.max(1,bounds.height);
+    const ratio=continuous&&pool.scene?.country?Math.min(resolution,Math.max(.75,Math.sqrt(950000/(w*h)))):resolution;
+    if(renderer.resolution!==ratio||renderer.width!==Math.round(w*ratio)||renderer.height!==Math.round(h*ratio)){
+     renderer.resize(w,h,ratio);
+    }
+   }
+   screenLabels?.apply(view,bounds);dirty=true;
+   if(continuous&&active){cancelAnimationFrame(frame);frame=0;tick(false);}else wake();
+  },
   update(view,viewport){screenLabels?.refresh();api.apply(view,false,viewport);if(active){if(labelCompact!==(bounds.width<=700)){screenLabels.destroy();screenLabels=withPlaces(()=>prepareMapScreenLabels(svg));labelCompact=bounds.width<=700;screenLabels.refresh();screenLabels.apply(view,bounds);}cancelAnimationFrame(frame);frame=0;tick(false);}},pause(){},
   destroy(){
    if(disposed)return;disposed=true;cancelAnimationFrame(frame);labelBindings.abort();pool?.renderer.canvas.removeEventListener('webglcontextlost',onContextLost);screenLabels?.destroy();for(const restore of restores)restore();
@@ -446,7 +469,15 @@ export function prepareMapGPU(root,svg,{season='summer',onFailure,withPlaces=rea
    if(pool){pool.wake=null;pool.renderer.canvas.remove();pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);}
   }
  };
- const layout={places:[...places.values()],paths:roads.filter(p=>!p.classList.contains('road-water')).map(p=>p.getAttribute('d'))};
+ // The throat and the fort must agree on the same through axis even
+ // when the camera initially culls the building itself.
+ for(const place of places.values())if(place.kind==='gate'&&neighbors.has(place.id)){
+  place.angle=townBearing(place,townLayout(place),neighbors.get(place.id));
+  bearings.set(place.id,place.angle);
+ }
+ const layout={places:[...places.values()],paths:roads.filter(p=>!p.classList.contains('road-water')).map(p=>({
+  d:p.getAttribute('d'),mountain:p.classList.contains('road-mountain')
+ }))};
  context(root,assetCatalog.mapGPU,layout).then(value=>{pool=value;if(pool.manifest.geometry!==geometry)throw Error('Map art geography is out of date');if(disposed){pool.timer=setTimeout(()=>{if(!pool.wake){pool.scene?.destroy();pool.resources.destroy();pool.renderer.destroy();if(pools.get(root)===pool)pools.delete(root);}},60000);return;}if(pool.manifest.terrain[season+'/wide'])layerNames=[season+'/wide',season+'/close','roads'];if(pool.scene){
    svg.dataset.mapDimension=pool.scene.library?'3d':'relief';
   }

@@ -221,6 +221,45 @@ test('Road ribbon keeps the centreline used for map hits and never connects sepa
   assert.ok(Math.abs((vertices[8*i+1]+vertices[8*i+5])*.5-y)<.00001);
  }
 });
+test('Gate grading follows the wall footprint without moving its centre, a port or a river',()=>{
+ const gates=CITY_DESIGNS.filter(p=>p.kind==='gate');
+ const {roads,junctions}=buildRoadNetwork(CITY_DESIGNS,NATIONAL_ROAD_DESIGNS);
+ const places=new Map([...CITY_DESIGNS,...junctions].map(p=>[p.id,p]));
+ const oriented=gates.map(p=>{
+  const neighbors=roads.filter(pair=>pair.includes(p.id)).map(pair=>places.get(pair.find(id=>id!==p.id)));
+  return {...p,angle:townBearing(p,townLayout(p),neighbors)};
+ });
+ const {forms,field}=landscapeLayout(oriented,[]);
+ const original=landscapeLayout([],[]).field;
+ const at=(x,y)=>4*(Math.round(y)*SIDE+Math.round(x));
+ for(const p of oriented){
+  const k=at(p.x,p.y);
+  assert.equal(field[k+3],255,p.name);
+  assert.ok(forms[k]>0&&forms[k+1]===255,p.name);
+  for(const dir of [-1,1]){
+   const local=townPoint(townBasis(p.angle),dir*256*townLayout(p).mapScale,0);
+   const j=at(p.x+local.x,p.y+local.y);
+   assert.ok(field[j+3]<128,p.name);
+   assert.ok(forms[j]>15||field[j+1]<128,p.name);
+  }
+ }
+ for(let k=1;k<field.length;k+=4)if(field[k]!==original[k])assert.fail('changed bank at '+k);
+});
+test('Long roads conform to the ground, preserve corners and classify only mountain corridors',()=>{
+ const paths=[{d:'M60 54L70 54L70 70',mountain:true},{d:'M125 55L148 55',mountain:false}];
+ const {roads,forms,field}=landscapeLayout([],paths);
+ const at=(x,y)=>4*(y*SIDE+x);
+ for(const [x,y] of [[67,54],[70,54],[70,70],[145,55]])assert.equal(field[at(x,y)+2],0);
+ assert.equal(forms[at(70,65)+2],255);
+ assert.equal(forms[at(135,55)+2],0);
+ let corners=0;
+ for(let i=0;i<roads.vertices.length;i+=8){
+  const v=roads.vertices,x=(v[i]+v[i+4])/2,y=(v[i+1]+v[i+5])/2;
+  if(x===70&&y===54)corners++;
+  if(v[i+3])assert.ok(v[i+3]-v[i-5]<=1.151);
+ }
+ assert.equal(corners,1);
+});
 test('Distant buffers retain the rendered silhouette, material codes and translucent draw sections',()=>{
  const mesh=settlementMesh(mockMapModels(),{layout:{kind:'large'},gateCondition:1},0);
  const packed=townBuffer(mesh);

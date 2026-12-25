@@ -1,6 +1,8 @@
 import {LAND_POLYGON,LAKES,MOUNTAINS,RIVERS,nearestWaterPoint} from './national-geography.mjs';
 import {ATLAS_PORT_WATERS} from './data/design/atlas-cities.mjs';
 import {townLayout} from './town-layout.mjs';
+import {townBasis} from './town-geometry.mjs';
+import {landforms,protectSightLines} from './map-3d-landforms.mjs';
 import {FIELD_SIDE,terrainField} from './map-3d-terrain.mjs';
 
 // The four scalar channels describe the *constraints* on the mesh. No colour
@@ -91,12 +93,29 @@ function waterDistances(places){
 
 // The route picker already provides a sampled M/L path. Use those very same
 // centre lines to open passes, and to build the actual sloping road ribbons.
-export function roadStrips(paths,distances){
+// Long straight stretches between two survey points still need to
+// conform to the river banks, bridge approaches and the valley floor.
+function grade(points){
+ const path=[points[0]];
+ for(let i=1;i<points.length;i++){
+  const [x,y]=points[i-1],[u,v]=points[i],count=Math.ceil(Math.hypot(x-u,y-v)/1.15);
+  for(let k=1;k<count;k++)path.push([x+(u-x)*k/count,y+(v-y)*k/count]);
+  path.push(points[i]);
+ }
+ return path;
+}
+export function roadStrips(paths,distances,relief){
  const vertices=[],indices=[];
- for(const d of paths){
-  const points=d.slice(1).split('L').map(p=>p.trim().split(/[, ]+/).map(Number));
-  if(points.length<2||points.some(p=>p.length!==2||!p.every(Number.isFinite)))continue;
-  stroke(points,8,(i,v)=>{distances[i]=Math.min(distances[i],v);});
+ for(const path of paths){
+  const d=typeof path==='string'?path:path.d;
+  const stops=d.slice(1).split('L').map(p=>p.trim().split(/[, ]+/).map(Number));
+  if(stops.length<2||stops.some(p=>p.length!==2||!p.every(Number.isFinite)))continue;
+  const hills=path.mountain&&relief;
+  stroke(stops,hills?18:8,(i,v)=>{
+   distances[i]=Math.min(distances[i],v);
+   if(hills)relief[4*i+2]=Math.max(relief[4*i+2],Math.round(255*sat((18-v)/12)));
+  });
+  const points=typeof path==='string'?stops:grade(stops);
   let along=0;
   for(let i=0;i<points.length;i++){
    const a=points[Math.max(0,i-1)],b=points[Math.min(i+1,points.length-1)],[x,y]=points[i];
@@ -111,33 +130,42 @@ export function roadStrips(paths,distances){
 export function landscapeLayout(places,paths){
  const bank=waterDistances(places),rise=new Float32Array(n*n);
  const route=new Float32Array(n*n).fill(8),pad=new Float32Array(n*n);
- const roads=roadStrips(paths,route);
+ const forms=landforms(n,places),roads=roadStrips(paths,route,forms);
  for(const m of MOUNTAINS){
   const r=m.width*2.85;
   stroke(m.points,r,(i,v)=>{rise[i]=Math.max(rise[i],(1-v/r)*Math.min(1,m.width/18));});
  }
  for(const p of places){
   const {mapScale:s}=townLayout(p),gate=p.kind==='gate';
-  const w=s*(gate?174:300),h=w*.77;
-  const reach=gate?23:w+12;
+  const w=s*(gate?157:300),h=w*.77;
+  const reach=gate?12:w+12;
+  const {a,b,c,d}=townBasis(-(p.angle||0));
   for(let y=Math.max(0,Math.floor(p.y-reach));y<Math.min(n,p.y+reach);y++){
    for(let x=Math.max(0,Math.floor(p.x-reach));x<Math.min(n,p.x+reach);x++){
-    const i=y*n+x,d=Math.sqrt(((x-p.x)/w)**2+((y-p.y)/h)**2);
-    pad[i]=Math.max(pad[i],sat(1-(d-.88)*w/(p.kind==='city'?5:8)));
-    if(gate)rise[i]=Math.max(rise[i],.69*sat(1-Math.abs(Math.hypot(x-p.x,y-p.y)-9)/14));
-    if(p.kind==='city'&&d<1.12)bank[i]=Math.max(bank[i],Math.min(2,(1.12-d)*w));
+    const i=y*n+x,dx=x-p.x,dy=y-p.y;
+    if(gate){
+     // Stop grading beneath the outer stones. The same foreshortened
+     // basis as the wall keeps both ends embedded in the closing spurs.
+     const u=Math.abs(a*dx+c*dy),v=Math.abs(b*dx+d*dy);
+     pad[i]=Math.max(pad[i],sat(1-Math.max(u-w,v-h)/1.25));
+    }else{
+     const r=Math.sqrt((dx/w)**2+(dy/h)**2);
+     pad[i]=Math.max(pad[i],sat(1-(r-.88)*w/(p.kind==='city'?5:8)));
+     if(p.kind==='city'&&r<1.12)bank[i]=Math.max(bank[i],Math.min(2,(1.12-r)*w));
+    }
    }
   }
  }
+ protectSightLines(n,forms,route,bank,pad);
  const field=new Uint8Array(4*n*n);
  for(let i=0;i<n*n;i++){
-  field[4*i]=Math.round(255*rise[i]);
+  field[4*i]=Math.max(Math.round(255*rise[i]),forms[4*i]);
   field[4*i+1]=Math.round(128+bank[i]*7.9);
   field[4*i+2]=Math.round(route[i]*31.875);
   field[4*i+3]=Math.round(255*pad[i]);
  }
- const woods=groves(field);
- return {field,roads,woods,details:landscapeDetails(woods)};
+ const woods=groves(field,roads);
+ return {forms,field,roads,woods,details:landscapeDetails(woods)};
 }
 
 // Positions along the public ridge lines, radius in world units and prominence.
@@ -186,7 +214,7 @@ function landscapeDetails(woods){
 // Cluster the existing model library's cedars and elms. Jitter is a private
 // integer sequence, never the campaign generator. Breaks follow water, saddles,
 // city walls and the road network, independent of fog or camera position.
-function groves(field){
+function groves(field,roads){
  let state=152701;
  const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
  const trees={elm:[],cedar:[],crag:[]};
@@ -216,6 +244,24 @@ function groves(field){
    const tone=.68*colour+.32*random();
    trees[cedar?'cedar':'elm'].push(u,v,height,tone);
   }
+ }
+ // Stagger short shelter belts on ONE side of a lowland track. Leave
+ // crossings, walls, high ground and long stretches of open field clear.
+ const strip=roads.vertices;
+ let next=0,sign=1,remaining=0;
+ for(let i=0;i<strip.length;i+=8){
+  const along=strip[i+3];
+  if(!along){remaining=0;next=6+random()*12;}
+  if(along<next)continue;
+  if(!remaining){remaining=Math.floor(2+random()*6);sign=random()<.5?1:-1;}
+  const dist=sign*(1.1+random()*.43);
+  const x=strip[i]+(strip[i+4]-strip[i])*(.5+dist);
+  const y=strip[i+1]+(strip[i+5]-strip[i+1])*(.5+dist);
+  const k=4*(Math.round(y)*n+Math.round(x));
+  if(x>190&&x<1023&&y>1&&y<1023&&field[k]<54&&field[k+1]>151&&field[k+2]>64&&field[k+3]<25){
+   trees.elm.push(x,y,.027+.023*random(),.2+.6*random());
+  }
+  next=along+(--remaining?1.1+random()*1.6:12+random()*24);
  }
  return Object.fromEntries(Object.entries(trees).map(([id,t])=>[id,new Float32Array(t)]));
 }

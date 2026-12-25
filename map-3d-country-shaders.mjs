@@ -18,6 +18,7 @@ float unpackHeight(vec2 pair){return dot(pair,vec2(64.,64./255.))-8.;}
 float altitude(vec2 p){return unpackHeight(textureLod(elevations,at(p),0.).rg);}
 `;
 export const shape=header+brush+field+`
+uniform highp sampler2D divides;
 out vec4 result;
 void main(){
  vec2 p=(gl_FragCoord.xy-.5)*.5;
@@ -28,6 +29,12 @@ void main(){
  float fine=bleed(p*.24+mid*.54);
  vec2 warped=p+drift*16.+(mid-.5)*4.;
  float peak=textureLod(offsets,((p+drift*6.+(mid-.5)*2.4)*.5+.5)/513.,0.).a;
+ vec4 relief=textureLod(divides,lightUV(p),0.);
+ float pass=smoothstep(.01,.99,relief.g);
+ float alpine=relief.b;
+ vec2 shift=(drift*13.+vec2(mid-.5,fine-.5)*3.6)*(1.-.68*pass);
+ float spine=textureLod(divides,lightUV(p+shift),0.).r;
+ spine=mix(spine,relief.r,.31+.23*pass);
  float zone=.45*site.r+.55*guide(warped).r;
  // Keep a readable mass behind each group of crags. Open saddles
  // between individual summits so the range is not a continuous wall.
@@ -46,7 +53,14 @@ void main(){
  float crown=smoothstep(.04,.98,peak);
  height=mix(height,5.+12.*peak+6.*rib+5.*flute+1.65*grit,crown*.68);
  height+=peak*(5.+flute*3.6);
+ // Uplift stays on the surveyed divide. The shorter rock faces in
+ // the clefts are less displaced than the secondary crests behind them.
+ float spur=1.-abs(2.*bleed(warped*vec2(.12,.064)+vec2(-.032*p.y,flute*.42))-1.);
+ float ridge=.42+.35*rib+.27*flute+.14*grit+.11*fine+.25*spur;
+ float ramp=spine*24.*ridge*(.82+.18*smoothstep(.12,.68,spur));
+ height=max(height,ramp);
  height=min(47.,height);
+ mass=max(mass,spine);
  // Roads cut a shallow saddle, not a ruler-straight trench. City plinths
  // and the approaches to the docks always meet the same ground plane.
  float pad=smoothstep(.04,.94,site.a);
@@ -56,24 +70,25 @@ void main(){
  // recede further on the outside bank than it can enter the channel.
  float erosion=(mid-.5)*2.65+(fine-.5)*1.67+(bleed(p*.55)-.5)*.7+drift.x*.91;
  shore+=clamp(erosion,-1.28,.42+.58*smoothstep(-.42,1.65,shore))*(1.-pad*.81);
- float bank=smoothstep(.02,12.,shore);
- float floorHeight=(.35+.82*low+.31*mid+.12*fine)*(1.-pad*.94);
- float z=(height*mix(.045,.79+.21*path,path)*(1.-pad)*bank+floorHeight)*smoothstep(0.,2.2,shore);
- // In this fixed view a high southern spur can project over a northern
- // dock or road. Taper it below the line of sight before that happens.
- if(z>1.){
-  float limit=50.;
-  for(int k=1;k<=14;k++){
-   float reach=2.25*float(k);
-   vec4 north=guide(p-vec2(0.,reach));
-   float water=smoothstep(.49,.57,north.g);
-   float town=1.-smoothstep(.32,.96,north.a);
-   float road=smoothstep(.0,.29,north.b);
-   limit=min(limit,reach*1.12+28.*min(water,min(town,road)));
-  }
-  float compression=max(0.,z-limit+5.);
-  z-=smoothstep(1.,5.,z)*compression*compression/(compression+5.);
- }
+ float bank=smoothstep(.02,mix(12.,1.8,max(pass,spine)),shore);
+ // Preserve dry shoulders in open country. Narrow the valley in
+ // mountain corridors and let the rock run right up to the wing walls.
+ float cleft=max(pass,alpine*smoothstep(.14,.77,spine+.32*mass));
+ float cut=smoothstep(1.29,mix(8.2,3.85+1.25*mid,cleft),8.*site.b);
+ path=mix(path,cut,.55+.45*cleft);
+ // Give lowland roads a shallow crown above the adjoining fields,
+ // with a drainage hollow and irregular banks beyond the compacted edge.
+ float margin=8.*site.b;
+ float ditch=(1.-smoothstep(.04,.82,abs(margin-1.67)))*(.11+.13*fine);
+ float causeway=.19*(1.-smoothstep(.65,1.67,margin))-ditch;
+ float floorHeight=(.28+.42*low+.21*mid+.06*fine+causeway*(1.-alpine))*(1.-pad*.94);
+ float z=(height*path*(.61+.39*path)*(1.-pad)*bank+floorHeight)*smoothstep(0.,mix(2.2,1.56,pass),shore);
+ float limit=51.*relief.a;
+ float soft=min(limit*mix(.52,.16,pass),4.);
+ float compression=max(0.,z-limit+soft);
+ // The limit restrains relief, never flattening the drainage profile
+ // on the very road that generated it.
+ z=max(min(z,floorHeight),z-compression*compression/(compression+soft+.001));
  z-=min(7.5,max(0.,-shore)*1.28);
  // Cross the water plane with the same gradient on both sides. A flat
  // dry shelf meeting a deep cut would snap the shore to mesh vertices.
@@ -159,6 +174,8 @@ vec3 haze(vec3 c,vec2 p,float z,float hills){
  // Roll the brightest washes into the paper colour without clipping
  // the straw and field divisions on a south-facing bank.
  c-=.56*max(vec3(0.),c-vec3(.856,.83,.756));
+  // Preserve the shape of the bottom of a defile through the mist.
+ fog*=.25+.75*smoothstep(.08,.58,guide(p).b);
  return mix(c,sky,fog);
 }
 `;
@@ -224,7 +241,7 @@ void main(){
  float slope=1.-N.z;
  float mass=smoothstep(.135,.62,f.b);
  float high=smoothstep(1.2,10.,z);
- float cliffs=smoothstep(.27,.78,slope+.16*high+.26*(b-.5));
+ float cliffs=smoothstep(.19,.64,slope+.18*high+.26*(b-.5));
  float moss=clamp(.19*n+.58*v+.21*b,0.,1.);
  // Pale cultivated basins, cool forested shoulders, broken mineral faces.
  vec3 straw=seasons(vec3(.946,.816,.588),vec3(.863,.801,.52),vec3(.953,.764,.469),vec3(.883,.842,.725));
@@ -233,7 +250,12 @@ void main(){
  float dry=1.-smoothstep(141.,417.,p.x+p.y*.27+90.*v);
  meadow=mix(meadow,vec3(.792,.593,.357),dry*.69);
  // Small families of terraced, staggered strips, only in sheltered valleys.
- float farm=(1.-smoothstep(.005,.15,slope))*(1.-smoothstep(1.2,3.8,z))*smoothstep(.23,.61,n*.48+v*.52);
+ // On the plains a drained track threads fields and wet hollows.
+ // Keep the verge tied to the real centreline, even around bends.
+ float verge=8.*site.b;
+ float plain=(1.-smoothstep(.08,.54,mass))*(1.-smoothstep(.024,.17,slope))*(1.-smoothstep(1.15,3.1,z));
+ float settled=1.-smoothstep(3.,8.,verge);
+ float farm=plain*smoothstep(.23,.61,n*.48+v*.52+.34*settled)*smoothstep(.87,1.67,verge);
  // Adjacent plots share a strip, while successive strips have different
  // widths, lengths and offsets. Feather the cultivated edge into rough grass.
  vec2 q=mat2(.91,.42,-.42,.91)*vec2(p.x,p.y*1.36)+3.2*vec2(v,n);
@@ -251,6 +273,16 @@ void main(){
  farm*=smoothstep(.3,.68,.54*drift+.22*b+.24*n)*(1.-smoothstep(.19,.91,site.a));
  meadow+=farm*(fine*vec3(.205,.172,.1)+vec3(.057,.035,.012))*(.4+.6*smoothstep(2.,9.,zoom));
  meadow+=.044*(drift-.5);
+ float drainage=1.-smoothstep(.082,.44,abs(verge-1.39+.31*(b-.5)));
+ float hedge=1.-smoothstep(.17,1.45,abs(verge-2.53+.82*(drift-.5)));
+ float outer=plain*(1.-site.a)*smoothstep(.3,.7,.53*drift+.31*b+.16*v);
+ // Waterlogged southern fields catch the sky behind the raised path.
+ // The narrow dry grid and crop lines keep them distinct from open water.
+ float paddy=smoothstep(.51,.94,moisture)*smoothstep(.29,.71,drift*.5+.5*crop);
+ float gleamField=smoothstep(.28,.56,bleed(p*vec2(.65,3.9)));
+ meadow=mix(meadow,vec3(.60,.738,.653)+.15*gleamField,farm*paddy*(1.-seam)*.57);
+ meadow=mix(meadow,grass*.66,outer*(.69*drainage+.51*hedge));
+ meadow+=vec3(.081,.05,.021)*plain*(1.-smoothstep(.5,1.32,verge));
  meadow=mix(meadow,meadow*vec3(.728,.905,.813),.67*smoothstep(.59,.83,.5*drift+.25*b+.25*n));
  vec3 pine=seasons(vec3(.018,.317,.302),vec3(.078,.352,.281),vec3(.327,.363,.217),vec3(.202,.372,.393));
  vec3 forest=mix(pine,vec3(.31,.515,.363),b*.49);
@@ -324,6 +356,14 @@ void main(){
  float chalk=smoothstep(.56,.82,.52*line+.48*wash);
  float score=1.-smoothstep(.28,.46,.55*line+.45*wash);
  c+=(vec3(.154,.14,.108)*chalk-vec3(.154,.12,.08)*score)*high*smoothstep(2.,10.,zoom);
+ // Tilted strata break up the broad faces. Small ledges catch
+ // warm light on one edge, cool ink gathers on the opposite edge.
+ float layer=face.y*.56+face.x*.15+1.28*wash+.41*groove;
+ float bedding=bleed(vec2(face.x*.39,layer*3.1));
+ float notch=smoothstep(.51,.79,line+.25*(groove-.5));
+ float block=smoothstep(.24,.41,abs(fract(layer)-.5));
+ float rockLight=.32*(notch-.42)+.23*(bedding-.5)+.15*(block-.46);
+ c+=(vec3(.82,.88,.85)*rockLight+vec3(-.033,.004,.014))*wallInk*smoothstep(1.4,7.,zoom);
  c+=vec3(.046,.043,.033)*(brush-.5)*smoothstep(.85,4.,zoom);
  c=haze(c,p,z,f.b);
  pixel=vec4(c,1.);
@@ -395,7 +435,8 @@ out vec4 pixel;
 void main(){
  float grain=bleed(pos*vec2(1.33,2.1));
  float u=abs(path.x)+(grain-.5)*.084;
- float width=.38+.21/(.4+zoom);
+ float hills=smoothstep(.08,.6,texture(elevations,at(pos)).b);
+ float width=.4+.22/(.4+zoom)-.073*hills;
  float alpha=(1.-smoothstep(width-.14,width+.22,u))*.73+.22*(1.-smoothstep(width,.98,u));
  vec3 c=mix(vec3(.924,.752,.47),vec3(.439,.283,.135),smoothstep(width-.19,width+.06,u));
  c+=.106*(grain-.5);
@@ -403,8 +444,9 @@ void main(){
  // road coordinates through turns, fading well before it aliases.
  float wear=smoothstep(6.,19.,zoom)*(1.-smoothstep(.027,.105,abs(u-.18)));
  c+=vec3(.113,.094,.064)*(grain-.5)-vec3(.093,.069,.048)*wear;
- c*=.81+.19*texture(slopes,lightUV(pos)).b;
- float a=clamp(strength*1.14,.36,.78)*alpha*(.84+.26*grain);
+ c=mix(c,vec3(.853,.73,.55),.22*hills);
+ c*=.76+.24*texture(slopes,lightUV(pos)).b;
+ float a=clamp(strength*1.14+.15*hills,.40,.9)*alpha*(.88+.24*grain);
  // Existing land routes alone carry a deck where they cross water.
  // Keep the hit centreline, shade the sides and resolve boards up close.
  float bank=(texture(elevations,at(pos)).a-.5)*24.;
@@ -424,20 +466,32 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec4 pigment;
 layout(location=2) in vec4 instance;
 uniform bool casting;
+uniform bool outcrop;
 out vec3 local;
 out vec3 tint;
 out float tone;
 flat out float crown;
 void main(){
  vec2 p=instance.xy;
+ // Both the tree and its contact shadow use the very same rock normal.
+ // Thin trees on steep scree and leave sheer faces bare.
+ vec2 normal=textureLod(slopes,lightUV(p),0.).xy*2.-1.;
+ float roots=1.-smoothstep(.19,.71,dot(normal,normal));
  float h=altitude(p);
+ float foot=altitude(p+vec2(0.,.8));
+ // A ridge can have a horizontal normal at its very tip. Test the
+ // downhill lip too, so boulders and trunks never hang over the void.
+ roots*=1.-smoothstep(.58,1.7,abs(h-foot));
+ if(roots<.34){gl_Position=vec4(2.,2.,2.,1.);return;}
+ h-=.24*(1.-roots);
+ if(outcrop)h-=instance.z*12.;
  float side=instance.w<.5?-1.:1.;
- vec3 point=position*vec3(side,1.,1.)*instance.z;
+ vec3 point=position*vec3(side,1.,1.)*(instance.z*roots);
  vec2 atTree=p+point.xy;
  // Project each crown along the same ray that lights the mountains.
  if(casting){
   vec2 quad=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
-  atTree=p+(quad*vec2(25.,14.)+vec2(10.,-3.))*instance.z;
+  atTree=p+(quad*vec2(25.,14.)+vec2(10.,-3.))*(instance.z*roots);
   gl_Position=projectLand(atTree,max(0.,altitude(atTree)));
   gl_Position.z-=.00031;
   local=vec3(quad,0.);
