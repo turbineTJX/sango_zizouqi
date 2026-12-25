@@ -97,7 +97,7 @@ if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','ba
 if(group==='battle-archives')files.push('save-archives.mjs','scenario-catalog.mjs','campaign-lobby.mjs','campaign-lobby.css','classical.css','custom-battle.mjs','historical-battle-library.mjs');
 if(['battleHelp','officerInspection'].includes(group))files.push('battle-help.mjs','status-inspection.mjs','data/design/tactics.mjs');
 if(['tacticPowers','areaOrders','reserveOrder','abilityOverview'].includes(group))files.push('ability-reference.mjs','bond-reference.mjs','ui-detail-table.mjs','data/design/bond-assignments.mjs','data/design/stratagems.mjs','strategic.css','data/design/tactics.mjs','data/design/assignments.mjs','data/design/tactic-selection.mjs','tactics.mjs','tactic-learning.mjs','tactic-power.mjs','tactic-tempo.mjs','engine.mjs');
-const hash=createHash('sha256');for(const f of [...files,'column-help.mjs','list-sort.mjs','personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
+const hash=createHash('sha256');for(const f of [...files,'decision-items.mjs','column-help.mjs','list-sort.mjs','personnel-movement.mjs','strategic-retreat.mjs','data/design/movement-rules.mjs','data/design/traits.mjs','ui-tokens.css','ui-ink-tokens.css','ui-theme.css','ink-palette.mjs','ui-fonts/font-face.css','ui-fonts/noto-serif-sc.woff2','ui-materials/ink-grain.svg','ui-materials/cloud-jade-frame.png','ui-materials/ink-silk-panel.png','ui-materials/river-command.webp'])hash.update(f).update(await readFile(f));const sourceHash=hash.digest('hex');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),SANGO_ART:'on'},windowsHide:true,stdio:'pipe'});
 let browser,page,context,sample='',errors=[];
 const a=id=>page.locator(`[data-action="${id}"]`);
@@ -105,7 +105,7 @@ const click=async id=>{const modal=page.locator('#overlay-root [data-action="'+i
 const save=()=>page.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
 async function dismiss(){for(let i=0;i<4;i++){if(await page.getByRole('heading',{name:'战略奏报',exact:true}).isVisible())await page.locator('.modal-header [data-action="close"]').last().click();else break;}}
 async function load(s=newCampaign(203,'guandu-200'),label='官渡剧本演示开局',battle=false,keepReports=false,firstBattle=false){
- await context?.close();sample=label;context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:group==='openingTouch',serviceWorkers:'block',acceptDownloads:true});page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
+ await context?.close();sample=label;context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:['openingTouch','waitingPeople'].includes(group),serviceWorkers:'block',acceptDownloads:true});page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  if(s?.campaign&&!keepReports)acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
  const key=battle?'sango-historical-battle-v1':'sango-sovereign-v2',raw=s?(s.campaign?serializeCampaign(s):JSON.stringify(s)):null;
  await addSaveFixture(context, ({raw,key,firstBattle}, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(!firstBattle)localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));if(raw&&!sessionStorage.getItem('action-guide-seeded')){seedSave(key,raw);sessionStorage.setItem('action-guide-seeded','1');}},{raw,key,firstBattle});
@@ -223,7 +223,9 @@ const groups={
   const changes=factionAppointmentChanges(focus);assert.ok(changes.length);
   await load(focus,'许昌改换重心后核对统一委任的人员变化');
   await openTab('officers');const before=await save();
-  await click('faction-appoint');await page.locator('.decision-risk [data-list-detail]').click();
+  await click('faction-appoint');
+  assert.equal(await page.locator('.roster-group .decision-item').count(),changes.length);
+  await page.locator('.decision-risk [data-list-detail]').click();
   assert.equal(await page.locator('dialog.list-detail tbody tr').count(),changes.length);
   await shot('turn-reassign','统一委任前核对原职和新任');
   await page.locator('dialog.list-detail footer button').click();
@@ -1701,6 +1703,44 @@ const groups={
  async logistics(){
   const s=await load();await click('scout-open');await shot('scout-source','侦察先确定派出城市');await page.locator('#scout-city').click();await shot('scout-cities','侦察派出城市表');await page.locator('[data-assignment-choice="town-8"]').check();await click('assignment-picker-confirm');await page.locator('#scout-officer').click();await shot('scout-officers','侦察执行人表');await page.locator('[data-assignment-choice="'+scoutCandidates(s,'town-8')[0].unit.id+'"]').check();await click('assignment-picker-confirm');await chooseAssignment(page,'#scout-target','town-5');await shot('scout-route','侦察终点路线及视野期限');await page.setViewportSize({width:844,height:390});await shot('scout-landscape','手机横屏侦察与固定派遣按钮');await page.setViewportSize({width:1440,height:900});await click('scout-dispatch');await shot('scout-running','侦察任务与停止入口');
   const transport=newCampaign(203,'guandu-200'),carrier=treasureOfficerRows(transport).find(o=>o.unit.id==='person-195');assert.ok(carrier);await load(transport);await command('transfer',carrier.location);await page.locator('[data-personnel-choice="person-195"]').check();await shot('transfer-person','调任选择来源城执行人');await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');await shot('transfer-empty','人员调任终点与物资');await page.locator('[data-transfer-cargo="grain"]').fill('47');await page.locator('[data-transfer-cargo="gold"]').fill('23');await shot('transport','运输物资与真实预计抵达');await page.locator('.transport-options summary').click();await shot('transport-options','接力运输选项');await chooseMapTarget(page,'[data-action="map-target-open"][data-kind="relay"]',carrier.location==='xuchang'?'luoyang':'xuchang');await shot('transport-relay','地图选择接力城后的预览');await click('campaign-command-next');await shot('transport-review','运输核阅与最终下令');await page.setViewportSize({width:844,height:390});await click('campaign-command-back');await shot('transport-landscape','横屏运输参数与常驻摘要');
+ },
+ async waitingPeople(){
+  const {requestFactionOrder}=await import('../strategic-orders.mjs');
+  const s=newCampaign(203,'guandu-200'),ids=['cao','dun'];
+  setDomesticAutoApprove(s,true);
+  assert.equal(assignDomestic(s,'xuchang','commerce','cao'),null);
+  assert.equal(assignDomestic(s,'xuchang','technology','dun'),null);
+  beginDomesticTurn(s);
+  assert.ok(requestFactionOrder(s,'cao',{kind:'expedition',cityId:'xuchang',officerIds:ids,
+   leader:'cao',advisor:'dun',target:'chenliu',policy:'auto'},'after').queued);
+  await load(validateCampaign(s),'官渡许昌同一条军令等待两名武将办完事务');
+  const before=await save();
+  await click('journal');await page.locator('[data-action="journal-tab"][data-tab="orders"]').click();
+  const faces=page.locator('.pending-orders .decision-item'),tip=page.locator('.decision-preview:visible');
+  assert.equal(await faces.count(),2);
+  await faces.first().hover();
+  assert.match(await tip.innerText(),/曹操.*扩建市场.*剩余\s*30 天/s);
+  await faces.last().hover();
+  assert.match(await tip.innerText(),/夏侯惇.*农垦法.*剩余\s*10 天/s);
+  await shot('waiting-people','指向任一头像查看这名武将正在办理的事务',null,{keepPointer:true});
+  await page.mouse.move(1,1);
+  assert.equal(await tip.count(),0);
+  await faces.first().focus();
+  await page.keyboard.press('Tab');
+  assert.match(await tip.innerText(),/夏侯惇.*农垦法/s);
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('dialog.list-detail[open]').innerText(),/夏侯惇.*农垦法/s);
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.list-detail').waitFor({state:'hidden'});
+  for(const [width,height] of [[844,390],[390,844]]){
+   await page.setViewportSize({width,height});
+   await faces.first().tap();
+   const dialog=page.locator('dialog.list-detail[open]');
+   assert.match(await dialog.innerText(),/曹操.*扩建市场/s);
+   assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().bottom<=innerHeight+1));
+   await dialog.getByRole('button',{name:'返回'}).tap();
+   assert.deepEqual(await save(),before);
+  }
  },
  async timing(){
   const busy=busyFixture();await load(busy.s,'有实际在办工程的演示存档');await city();await click('city-domestic');await page.locator('[data-action="domestic-direction-open"][data-direction="commerce"]').click();await a('campaign-pick').filter({visible:true}).first().click();await page.locator(`[data-personnel-choice="${busy.id}"]`).check();await click('campaign-pick-confirm');await shot('timing','冲突事务的立即或完成后执行');await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();

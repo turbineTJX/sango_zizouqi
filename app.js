@@ -116,7 +116,7 @@ import {commanderStratagems,selectStratagemSource,stratagemEffectText,stratagemE
 import {cancelPlayerOrder,currentDomesticWork,requestStrategicOrder,strategicOrderLabel} from './strategic-orders.mjs';
 import {DIRECTIONS,pendingDomesticProposals,decideDomesticProposal,setGovernorApproval,assignmentFor} from './domestic.mjs';
 import {domesticApprovalMarkup,visibleDomesticProposals} from './domestic-proposal-view.mjs';
-import {interruptionMarkup,officerWorkMarkup} from './strategic-order-view.mjs';
+import {interruptionMarkup,officerWorkMarkup,reassignmentMarkup} from './strategic-order-view.mjs';
 import {campaignOfficers,campaignRosterMarkup,cityRosterMarkup,pickerReason} from './strategic-roster.mjs';
 import {aptitudesMarkup,aptitudeGrade} from './aptitude-display.mjs';
 import {initializeTacticLearning,LEARNING_TROOPS,troopAptitude} from './tactic-learning.mjs';
@@ -1455,7 +1455,7 @@ function renderModal() {
   let html = '';
   if(ui.modal==='national-detail')html=modalShell(esc(ui.nationalDetail.name),'',nationalDetailMarkup(ui.nationalDetail),'',true);
   if(ui.modal==='assignment-picker'){const m=assignmentPickerMarkup(state,ui.assignmentPick);html=modalShell(m.title,'',m.body,m.footer,true);}
-  if(ui.modal==='campaign-confirmation'&&ui.pendingAction){const q=ui.pendingAction;html=modalShell(q.title,'',`<p class="decision-risk">${esc(q.consequence)}${q.rows?listDetail('将调整的自动委任',['姓名','据点','原任','改任'],q.rows,'人'):''}</p>`,'<button class="button secondary" data-action="close">取消</button><button class="button primary" data-action="campaign-confirm-action">确认</button>',true);}
+  if(ui.modal==='campaign-confirmation'&&ui.pendingAction){const q=ui.pendingAction;html=modalShell(q.title,'',q.changes?reassignmentMarkup(state,q.changes,q.consequence):'<p class="decision-risk">'+esc(q.consequence)+'</p>','<button class="button secondary" data-action="close">取消</button><button class="button primary" data-action="campaign-confirm-action">确认</button>',true);}
   if(ui.modal==='opening-scout-report'&&scoutLessonStage(state)==='report')html=modalShell('沿途探报','首旬目标',scoutLessonReport(state.campaign.openingScoutLesson,day=>campaignBattleDate(state,day)),'<button class="button primary" data-action="close">返回</button>');
   if(ui.modal==='scout-report'){const report=scoutingReportMarkup(state,ui.scoutReport);html=modalShell(report.title,'',report.body,'<button class="button secondary" data-action="scout-open">返回</button>',true);}
   if(ui.modal==='bandit-camp'){const camp=banditMarkup(state,ui.banditCamp);html=modalShell(camp.title,'',camp.body,'',true);}
@@ -3048,8 +3048,7 @@ function handleCampaignAction(action,el){
    if(el.dataset.confirmed!=='true'){
     const changes=factionAppointmentChanges(state);
     if(changes.length){
-     const rows=changes.map(q=>[OFFICER_BY_ID[q.officerId].name,mapNode(state,q.cityId).name,DIRECTIONS[q.from],DIRECTIONS[q.to]||'空闲']);
-     ui.pendingAction={action,data:{},returnContext:detailContext(),title:'将打断已有安排',consequence:'统一委任将调整原有自动委任',rows};
+     ui.pendingAction={action,data:{},returnContext:detailContext(),title:'将打断已有安排',consequence:'统一委任将调整原有自动委任',changes};
      openModal('campaign-confirmation');return true;
     }
    }

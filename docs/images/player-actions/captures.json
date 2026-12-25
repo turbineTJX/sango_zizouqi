@@ -68,8 +68,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:33:01.046Z",
-    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
+    "capturedAt": "2026-12-25T09:54:44.380Z",
+    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
   },
   "governor": {
     "title": "比较施政倾向、最高加成和每旬常规增收",
@@ -368,8 +368,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T15:13:09.556Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-25T09:54:12.737Z",
+    "sourceHash": "7067c3db94d8100c900d66017ccfd7d58add8999bedfacf2e758e1aa52ff4077"
   },
   "expedition-select": {
     "title": "出征选队与已选移除",
@@ -608,8 +608,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:39.952Z",
-    "sourceHash": "569bd4e14f6ea6c79f8b46f4752d89799846c4525dcbfd48d43149845190cd28"
+    "capturedAt": "2026-12-25T09:52:17.005Z",
+    "sourceHash": "bd986116980d561b0a101585af25abeba459e346425e762535cf90a973877365"
   },
   "diplomacy-terms": {
     "title": "完整条款与实际履约条件",
@@ -620,8 +620,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:40.485Z",
-    "sourceHash": "569bd4e14f6ea6c79f8b46f4752d89799846c4525dcbfd48d43149845190cd28"
+    "capturedAt": "2026-12-25T09:52:17.399Z",
+    "sourceHash": "bd986116980d561b0a101585af25abeba459e346425e762535cf90a973877365"
   },
   "diplomacy-approved": {
     "title": "实际批准后签署与履约",
@@ -788,8 +788,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T14:25:44.283Z",
-    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
+    "capturedAt": "2026-12-25T09:52:29.883Z",
+    "sourceHash": "3c4e182d988d656261923d1a5cdadbad250f26e74b3704b3f7cc69af32251172"
   },
   "proposals-landscape": {
     "title": "横屏资源冲突操作",
@@ -1164,7 +1164,7 @@
     "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
   },
   "waiting": {
-    "title": "完成后执行的等待安排",
+    "title": "移到等待武将头像上核对事务、状态和剩余天数",
     "file": "images/player-actions/waiting.webp",
     "group": "timing",
     "sample": "有实际在办工程的演示存档",
@@ -1172,8 +1172,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:38.270Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-25T09:49:19.849Z",
+    "sourceHash": "87833f6b96a57c7c6d61c2c23725178573ce8af28f4d94c810f43508dc63c0d9"
   },
   "postbattle-roles": {
     "title": "战后军团缺职时暂停补任",
@@ -1586,26 +1586,26 @@
   "troop-disband": {
     "title": "核对解散后返还的预备兵与转入城内的伤兵",
     "file": "images/player-actions/troop-disband.webp",
-    "group": "garrisonReview",
-    "sample": "官渡许昌解散驻军的兵员去向示例：夏侯惇有1700现役、800随队伤兵",
+    "group": "disband",
+    "sample": "官渡许昌解散驻军，夏侯惇有700现役、800随队伤兵",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T15:07:44.550Z",
-    "sourceHash": "5f00254c82744da297ee728be7fda41f67a6b2c026098fb9a03af6e697b309a0"
+    "capturedAt": "2026-12-25T09:54:27.712Z",
+    "sourceHash": "7067c3db94d8100c900d66017ccfd7d58add8999bedfacf2e758e1aa52ff4077"
   },
   "troop-disband-review": {
     "title": "解散军令最终核阅",
     "file": "images/player-actions/troop-disband-review.webp",
-    "group": "garrisonReview",
-    "sample": "官渡许昌解散驻军的兵员去向示例：夏侯惇有1700现役、800随队伤兵",
+    "group": "disband",
+    "sample": "官渡许昌解散驻军，夏侯惇有700现役、800随队伤兵",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T15:07:45.154Z",
-    "sourceHash": "5f00254c82744da297ee728be7fda41f67a6b2c026098fb9a03af6e697b309a0"
+    "capturedAt": "2026-12-25T09:54:28.271Z",
+    "sourceHash": "7067c3db94d8100c900d66017ccfd7d58add8999bedfacf2e758e1aa52ff4077"
   },
   "intelligence-menu": {
     "title": "按势力范围和对象类别查询",
@@ -1964,8 +1964,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:11:44.879Z",
-    "sourceHash": "0a1e935fcc259863e3a03b24cd2ac07fd6a3ef79cc1150395f94dfbadf46f518"
+    "capturedAt": "2026-12-25T09:52:06.820Z",
+    "sourceHash": "bd986116980d561b0a101585af25abeba459e346425e762535cf90a973877365"
   },
   "treasure-recipients": {
     "title": "宝物接收武将表",
@@ -2066,14 +2066,14 @@
   "transfer-empty-review": {
     "title": "空身调任核阅：无随行部队与物资",
     "file": "images/player-actions/transfer-empty-review.webp",
-    "group": "transportMovement",
+    "group": "lightTransfer",
     "sample": "真正空身、无部队无伤兵且不携物资的人员调任演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-01T07:34:39.097Z",
-    "sourceHash": "a9a2b221f7039a33887dfc09c4714b65797e377341f66544e049d9dcc74ed749"
+    "capturedAt": "2026-12-25T09:54:35.866Z",
+    "sourceHash": "7067c3db94d8100c900d66017ccfd7d58add8999bedfacf2e758e1aa52ff4077"
   },
   "loyalty-talent": {
     "title": "直接进入宛的人才方向，查看岗位及负责人",
@@ -2162,14 +2162,14 @@
   "light-transfer-person": {
     "title": "选择真正空身的调任武将",
     "file": "images/player-actions/light-transfer-person.webp",
-    "group": "transportMovement",
+    "group": "lightTransfer",
     "sample": "真正空身、无部队无伤兵且不携物资的人员调任演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-01T07:34:28.667Z",
-    "sourceHash": "a9a2b221f7039a33887dfc09c4714b65797e377341f66544e049d9dcc74ed749"
+    "capturedAt": "2026-12-25T09:54:34.344Z",
+    "sourceHash": "7067c3db94d8100c900d66017ccfd7d58add8999bedfacf2e758e1aa52ff4077"
   },
   "light-transfer-target": {
     "title": "空身人员选择终点，金粮与预备兵保持零",
@@ -2648,8 +2648,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:38:38.119Z",
-    "sourceHash": "cfa0f704f9ae543af3b997fd684c2a77bf384a1c735f49569a95cda1e86d52ce"
+    "capturedAt": "2026-12-25T09:49:13.380Z",
+    "sourceHash": "7f7f866dcb49d517dd6adeb100e72c63f21e0f73904fd981d6b8170d8886873a"
   },
   "technology-details-mobile": {
     "title": "手机查看进阶科技效果与缺少条件",
@@ -2660,8 +2660,8 @@
       "width": 390,
       "height": 844
     },
-    "capturedAt": "2026-12-16T11:38:38.526Z",
-    "sourceHash": "cfa0f704f9ae543af3b997fd684c2a77bf384a1c735f49569a95cda1e86d52ce"
+    "capturedAt": "2026-12-25T09:49:13.756Z",
+    "sourceHash": "7f7f866dcb49d517dd6adeb100e72c63f21e0f73904fd981d6b8170d8886873a"
   },
   "scout-endpoint-map": {
     "title": "在地图选择侦察终点并确认",
@@ -3116,8 +3116,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:43.358Z",
-    "sourceHash": "569bd4e14f6ea6c79f8b46f4752d89799846c4525dcbfd48d43149845190cd28"
+    "capturedAt": "2026-12-25T09:52:19.368Z",
+    "sourceHash": "bd986116980d561b0a101585af25abeba459e346425e762535cf90a973877365"
   },
   "map-running": {
     "title": "推进时只能观看和暂停",
@@ -3272,8 +3272,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-25T08:33:04.184Z",
-    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
+    "capturedAt": "2026-12-25T09:54:47.363Z",
+    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
   },
   "appointment-results": {
     "title": "本旬任职成效与办理结果",
@@ -3528,7 +3528,7 @@
     "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-envoy": {
-    "title": "比较董昭的折冲与普通使臣的洽谈时间和履约回礼",
+    "title": "董昭的履约回礼，指向图标查看用途",
     "file": "images/player-actions/traits-envoy.webp",
     "group": "specialties",
     "sample": "官渡，从洛阳派使者与孙策交好",
@@ -3536,8 +3536,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:06:52.486Z",
-    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
+    "capturedAt": "2026-12-25T09:51:48.742Z",
+    "sourceHash": "2af40a5a7d9a98e86182719559c62341ef43e9944611577822dc04240f76b200"
   },
   "traits-architect": {
     "title": "点满宠的“扩建市场”，查看娄圭如何让图志加快施工",
@@ -3692,8 +3692,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:33:03.001Z",
-    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
+    "capturedAt": "2026-12-25T09:54:46.162Z",
+    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
   },
   "siege-deployment": {
     "title": "散阵的前锋接敌，荀攸在中军持投石车攻门",
@@ -3812,8 +3812,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:33:01.552Z",
-    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
+    "capturedAt": "2026-12-25T09:54:44.865Z",
+    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
   },
   "opening-officer": {
     "title": "比较各人能带回的侦察收获",
@@ -3968,8 +3968,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:07.692Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-25T09:51:13.251Z",
+    "sourceHash": "9610842ce7ac43707947044efd95bb852fda8d1f44c9f6f7b4836dfe06ee3810"
   },
   "report-facility": {
     "title": "从许昌全景推近到扩建的农田",
@@ -3982,5 +3982,17 @@
     },
     "capturedAt": "2026-12-25T09:18:41.049Z",
     "sourceHash": "43fc8307489e8ed445988ddcc6cf744a4594b233491dcb660aa931600d2b66e5"
+  },
+  "waiting-people": {
+    "title": "指向任一头像查看这名武将正在办理的事务",
+    "file": "images/player-actions/waiting-people.webp",
+    "group": "waitingPeople",
+    "sample": "官渡许昌同一条军令等待两名武将办完事务",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-25T09:53:58.655Z",
+    "sourceHash": "7067c3db94d8100c900d66017ccfd7d58add8999bedfacf2e758e1aa52ff4077"
   }
 }

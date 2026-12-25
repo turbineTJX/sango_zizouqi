@@ -8,7 +8,7 @@ import {listDetail} from './ui-detail-table.mjs';
 import {cooperationProfile,pairFactor,constructionHelp,progressHelp,compatibilityInfo} from './domestic-cooperation.mjs';
 import {DOMESTIC_COOPERATION_RULES as COOP} from './data/design/domestic-actions.mjs';
 import {cityIncomeBreakdown} from './economy.mjs';
-import {officerLineup} from './decision-items.mjs';
+import {officerItem} from './decision-items.mjs';
 import {remainingDaysText,integerText,signedGainText} from './number-rules.mjs';
 import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
 import {scoutAssignment} from './scouting-state.mjs';
@@ -192,6 +192,13 @@ export function contactEstimate(plan,s){
  const offer=s&&proposedPay(s,plan.work);
  return `<span class="contact-estimate"><span>预计${esc(plan.label)}</span><span>推进 <b>+${esc(plan.progress)}</b></span><span>把握 <b>${domesticConfidence(plan.chance)}</b></span>${offer?`<span>拟授 ${offer[0]}</span><span>月俸 ${offer[1]}</span>`:''}</span>`;
 }
+export function officerLineup(s,rows){
+ return '<span class="decision-items officer-lineup">'+rows.map(({unit,place,duty,status})=>{
+  const work=s&&currentDomesticWork(s,unit.id);
+  return officerItem(unit,[['所在',place],['任职',duty],['状态',work?.paused?'暂停':status],
+   ['事务',work?.title],['目标',work?.target],['剩余',work?remainingDaysText(work.remaining)+' 天':null],['兵力',unit.troops]]);
+ }).join('')+'</span>';
+}
 export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const military=['draft','expedition','defense'].includes(pick.task),main=military&&pick.single,appointment=['domestic','governor'].includes(pick.task),transfer=pick.task==='transfer';
  const keys=pick.task==='domestic'?[DIRECTION_STATS[pick.direction]]:pick.task==='governor'?['politics']:transfer?OFFICER_STATS.map(([key])=>key):military?['leadership','force','intellect']:[],labels=Object.fromEntries(OFFICER_STATS);
@@ -304,7 +311,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const columns=2+keys.length+columnsForPost.length+(main?2:0)+Number(showTroops)+carried.length+Number(located)+posts.length+Number(showTraits)+traits.length;
  return `<section class="task-personnel${appointment?' post-candidates':''}"><div class="task-personnel-heading">${fixedPlace?`<span>所在　${esc(fixedPlace)}</span>`:adapter.title?`<span>${esc(adapter.title)}</span>`:''}${estimate||compare?`<span class="appointment-note">${estimate}${compare}</span>`:''}${count}</div>
  <div class="task-personnel-tools"><label>查找武将<input type="search" ${adapter.queryAttribute||'data-personnel-filter'}="query" value="${esc(ui.personnel?.query||'')}" placeholder="姓名 / 字"></label><span>${sortButton(scope,'recommended','任务推荐',sort,direction)}${columnHelp('任务推荐',recommendationHelp,true)}</span></div>
- <div class="task-selected selection-lineup"><b>${multi?'已选':'人选'}</b>${chosen.length?officerLineup(chosen):'<p>尚未选定</p>'}${selectionEffect}</div><div class="task-personnel-layout"><div class="task-candidate-list" aria-label="本任务候选武将"><table class="personnel-table"><thead><tr>${heads}</tr></thead><tbody>${cells||`<tr><td colspan="${columns}">没有符合条件的武将。</td></tr>`}</tbody></table></div></div></section>`;
+ <div class="task-selected selection-lineup"><b>${multi?'已选':'人选'}</b>${chosen.length?officerLineup(context?s:null,chosen):'<p>尚未选定</p>'}${selectionEffect}</div><div class="task-personnel-layout"><div class="task-candidate-list" aria-label="本任务候选武将"><table class="personnel-table"><thead><tr>${heads}</tr></thead><tbody>${cells||`<tr><td colspan="${columns}">没有符合条件的武将。</td></tr>`}</tbody></table></div></div></section>`;
 }
 
 export function cityRosterMarkup(s,ui,cityId){

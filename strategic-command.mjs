@@ -1,6 +1,6 @@
 import {listDetail,routeDetailLink} from './ui-detail-table.mjs';
 import {departureGuardTroops,supplyDuration} from './information-display.mjs';
-import {officerItem,officerLineup} from './decision-items.mjs';
+import {officerItem} from './decision-items.mjs';
 import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
 import {mapTargetField,targetMapMarkup} from './map-target-picker.mjs';
 import {canEquip,emptyEquipment,equipmentCost} from './troop-equipment.mjs';
@@ -18,7 +18,7 @@ import {combatComparison,expeditionSelectionMarkup} from './combat-comparison.mj
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {missionUnits} from './officer-missions.mjs';
 import {personnelRouteDays,isTransport} from './personnel-movement.mjs';
-import {campaignOfficers,campaignRosterMarkup,pickerReason,pickerTitle} from './strategic-roster.mjs';
+import {campaignOfficers,campaignRosterMarkup,pickerReason,pickerTitle,officerLineup} from './strategic-roster.mjs';
 import {siegeDefenseCandidates} from './siege-defense.mjs';
 import {DIRECTIONS,canTrain,reservedMen} from './domestic.mjs';
 import {TROOPS} from './engine.mjs';
@@ -213,7 +213,7 @@ export function commandMarkup(s,ui,mapMarkup){
   }else if(p.task==='march'&&a){body+=`<p>${trip}</p>`+decisionFacts([['兵力',a.units.reduce((n,u)=>n+u.troops,0)],['携粮',Math.floor(a.supply)],['每日耗粮',dailyConsumption(s,a)],['无补给续航',supplyDuration(a.supply,dailyConsumption(s,a))]])+routeItineraryMarkup(s,p,route,a)+decisionDetails('军团详情',armyDetailsMarkup(a));}
   else {
    const label=p.task==='transfer'?'调任武将':p.task==='domestic'?DIRECTIONS[p.direction]:p.task==='governor'?'太守':commandTitle(p);
-   body+=`<div class="roster-group"><b>${esc(label)}</b>${officerLineup(chosen)}</div>`;
+   body+=`<div class="roster-group"><b>${esc(label)}</b>${officerLineup(s,chosen)}</div>`;
   }
   body+=routeDetail+'</div>';
  }
@@ -285,7 +285,7 @@ function garrisonReview(s,p,preview){
    if(before.wounded)details.push('转入城内伤兵池 '+before.wounded.toLocaleString()+' 人');
   }
   else if(before.type!==after.type)details.push(TROOPS[before.type].name+' → '+TROOPS[after.type].name);
-  if(!before||!after||before.troops!==after.troops)details.push((before?.troops||0).toLocaleString()+' → '+(after?.troops||0).toLocaleString()+' 人');
+  if(after&&(!before||before.troops!==after.troops))details.push((before?.troops||0).toLocaleString()+' → '+(after?.troops||0).toLocaleString()+' 人');
   if(after)for(const slot of ['siege','ship']){
    const old=before?.equipment?.[slot],next=after.equipment?.[slot];
    if(old!==next&&(old||next))details.push((TROOPS[old]?.name||'无')+' → '+(TROOPS[next]?.name||'无'));

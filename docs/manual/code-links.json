@@ -19,6 +19,7 @@
     "page-guide-targets.mjs",
     "page-guides.css",
     "roster-view.mjs",
+    "decision-items.mjs",
     "ui-controls.mjs",
     "ui-materials/menu-brush.svg",
     "ui-materials/roundel.svg"

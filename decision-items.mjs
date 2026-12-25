@@ -15,12 +15,6 @@ export function officerItem(person,facts,suffix=''){
  return decisionItem({person,title:person.name,label:person.name+suffix,facts:facts.filter(([,value])=>value!=null&&value!=='')});
 }
 
-export function officerLineup(rows){
- return '<span class="decision-items officer-lineup">'+rows.map(({unit,place,duty,status})=>
-  officerItem(unit,[['所在',place],['任职',duty],['状态',status],['兵力',unit.troops]])
- ).join('')+'</span>';
-}
-
 // Render outside scrollable tables, including the sticky columns of pickers.
 export function installDecisionPreviews(){
  const tip=document.createElement('div');

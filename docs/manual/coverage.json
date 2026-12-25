@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 308,
-  "referenceHash": "25f5184f6f8014a0379a3d1588ceab96318c4e4e49bcc96e5b953e675e9b62c4",
+  "screenshots": 309,
+  "referenceHash": "f2c43e5eaf58b186721413f388a610f20abbc2447a298b80d3f30dea93fe34b4",
   "items": [
     {
       "id": "action-85",
@@ -620,7 +620,8 @@
       "id": "action-48",
       "name": "取消等待命令",
       "screenshots": [
-        "waiting"
+        "waiting",
+        "waiting-people"
       ]
     },
     {

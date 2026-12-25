@@ -34,7 +34,7 @@ export function technologyMarkup(s,c){
    ${lead?fields([['机会',opportunityName(lead)],['时限',status],['用途',use]],'technology-opportunity'):''}
    <details><summary>详情</summary><p>${esc(t.description)}</p>
    ${technologyUseText(id)?`<b>本城配合</b><p>${esc(technologyUseText(id))}</p>`:''}
-   <div class="technology-node-title">研制条件 ${listDetail(t.name+'研制条件',['条件'],technologyConditions(id,c).map(v=>[v]))}</div>
+   <div class="technology-node-title">研制条件 ${listDetail(t.name+'研制条件',['条件'],technologyConditions(id,c).map(v=>[v]),'项','全部条件')}</div>
    ${reasons.length?requirements('当前缺少',reasons,'technology-missing'):''}</details>
   </article>`;
  };

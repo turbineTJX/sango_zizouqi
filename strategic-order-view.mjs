@@ -49,6 +49,14 @@ export function orderRisks(s,{kind,cityId,officerIds,armyId,direction,target,rou
  }
  return rows;
 }
+export function reassignmentMarkup(s,changes,consequence){
+ const rows=changes.map(q=>[OFFICER_BY_ID[q.officerId].name,mapNode(s,q.cityId).name,DIRECTIONS[q.from],DIRECTIONS[q.to]||'空闲']);
+ const details=listDetail('将调整的自动委任',['姓名','据点','原任','改任'],rows,'人','全部明细');
+ return `<p class="decision-risk">${esc(consequence)}　${details}</p>`+rows.map(([,city,from,to],i)=>{
+  const person=OFFICER_BY_ID[changes[i].officerId];
+  return `<div class="roster-group">${officerItem(person,[['据点',city],['原任',from],['改任',to]])}<span>${esc(city)}　${esc(from)} → ${esc(to)}</span></div>`;
+ }).join('');
+}
 export function orderWarning(s,command){
  const rows=orderRisks(s,command);
  if(!rows.length)return '';
