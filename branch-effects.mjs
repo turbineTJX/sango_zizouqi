@@ -95,14 +95,14 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   }
   case 'rush':{
-   hit(target,(isRear(target)?2.2:1.6)*(up?1.12:1));
+   hit(target,(isRear(target)?2.2:1.6)*(up?1.35:1));
    if(up&&u.deploymentBehavior?.flank&&combatFamily(target)==='archer'&&live(target)){
     drain(target,12);control(target,2);
    }
    if(impact?.path.length&&isRear(target))signal(u,'突入后阵');
    break;
   }
-  case 'pursuitCut':hit(target,!up?1.55:api.link||NEGATIVE_STATUSES.some(k=>on(target,k))?2.45:1.8);break;
+  case 'pursuitCut':hit(target,!up?1.55:api.link||NEGATIVE_STATUSES.some(k=>on(target,k))?2.75:1.8);break;
   case 'breakout':
    strikeAll(!up?1.1:api.link||multi&&!near(u,allies).length?1.85:1.3);
    if(real.length&&u.hp>0)advance(u);
@@ -127,7 +127,7 @@ export function resolveBranch(b,u,s,target,impact,api){
    strikeAll(t=>.85*(!up?1:pinned.some(a=>adjacent(a,t))?1.28:1.10));
    break;
   }
-  case 'snipe':hit(target,!up?1.65:distance(u,target)>=4&&!engaged(u)?2.55:1.9);break;
+  case 'snipe':hit(target,!up?1.65:distance(u,target)>=4&&!engaged(u)?2.85:1.9);break;
   case 'horseShot':{
    const trapped=up&&interceptorsAt(b,target).some(a=>strongInterceptor(a,target));
    hit(target,!up?1.75:trapped?2.65:2);
@@ -138,7 +138,8 @@ export function resolveBranch(b,u,s,target,impact,api){
    const stacks=t=>on(t,'burn')?t.statuses.burn.stacks:0;
    const [hot,cold]=[...real].sort((a,c)=>stacks(c)-stacks(a));
    const spread=up&&multi&&adjacent(hot,cold)&&stacks(hot)>0;
-   strikeAll(on(target,'burn')?1.25:.85,t=>{
+   const burning=on(target,'burn');
+   strikeAll(up?(burning?2.4:1.1):(burning?1.25:.85),t=>{
     const amount=boosted(power*(6/280+.04)*100/(100+unitAttributes(t,b).discipline),null,null,false);
     status(t,'burn',up?8:6,{amount});
     if(spread&&t===cold)status(t,'burn',8,{amount});
@@ -153,7 +154,7 @@ export function resolveBranch(b,u,s,target,impact,api){
   }
   case 'silencePlan':{
    const lock=up&&!s.signature;
-   strikeAll(.8,t=>{if(lock)drain(t,6);status(t,'seal',lock&&multi&&melee(t).length?4:2);});
+   strikeAll(.8,t=>{if(lock)drain(t,6);status(t,'seal',lock&&multi&&melee(t).length?8:2);});
    break;
   }
   case 'ram':{

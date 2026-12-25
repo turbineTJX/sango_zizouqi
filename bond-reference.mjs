@@ -3,8 +3,6 @@ import {equipmentText} from './bond-equipment.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
-import {bondMoments,momentText} from './data/design/officer-moments.mjs';
-const momentRows=id=>bondMoments(id).map(m=>[m.officers.map(k=>OFFICER_DESIGNS[k].name).join('、'),'',momentText(m)]);
 import {FIELD_PARTNERS,RALLY_TEXT,TACTIC_BONDS} from './data/design/field-bonds.mjs';
 const supportsRally=id=>Object.values(TACTIC_BONDS).some(rule=>rule.bonds.includes(id));
 const partnerText=id=>Object.entries(FIELD_PARTNERS[id]||{}).map(([lead,peers])=>
@@ -55,7 +53,6 @@ export function bondReference(id){
  const rows=d.thresholds.map((n,i)=>[n+' 点','',bondTierText(d,i)]);
  if(FIELD_PARTNERS[id])rows.unshift(['同阵','',partnerText(id)]);
  if(supportsRally(id))rows.push(['军略重整','',RALLY_TEXT]);
- rows.push(...momentRows(id));
  return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows}]};
 }
 export function bondOverview(){
@@ -63,7 +60,7 @@ export function bondOverview(){
   const d=BOND_DESIGNS[id];
   const holders=bondHolders(id).sort((a,c)=>c.cap-a.cap);
   const list=[3,2,1].map(n=>[n,holders.filter(h=>h.cap===n).map(h=>h.name)]).filter(([,people])=>people.length).map(([n,people])=>n+' 点　'+people.join('、')).join('\n');
-  const partners=[partnerText(id),supportsRally(id)?RALLY_TEXT:'',...momentRows(id).map(([who,,text])=>who+'　'+text)].filter(Boolean).join('\n');
+  const partners=[partnerText(id),supportsRally(id)?RALLY_TEXT:''].filter(Boolean).join('\n');
   return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',(partners?'同阵加点\n'+partners+'\n\n':'')+d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)).join('\n')+(list?'\n\n持有武将\n'+list:'')];
  })}))};
 }

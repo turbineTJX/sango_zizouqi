@@ -9,7 +9,6 @@ import {fireTerrainFactor} from './terrain-rules.mjs';
 import {hasStatus,shieldLayers,shieldAmount} from './tactics.mjs';
 import {bondBlocksEffect} from './bonds.mjs';
 import {effectiveStatus} from './battle-status-rules.mjs';
-import {furyProfile,furyText} from './data/design/officer-moments.mjs';
 
 const entry=(name,icon,tone,priority,description)=>({name,icon,tone,priority,description});
 export function statusDescription(key,state={}){
@@ -26,7 +25,7 @@ export function statusDescription(key,state={}){
     nexus:`谋略威力与军纪提高 ${p(20)}%`,emplaced:`攻击 +${p(20)}%、普攻与投石射程 +1，停止移动`,
     attackSlow:`普攻间隔增加 ${integerText((state.fraction??.25)*100)}%`,
     plague:`持续损失兵力，受到救治降低 ${p(50)}%；可救护解除`,
-    ward:`减少所受直接伤害 ${integerText(state.percent??0)}%`+(furyProfile(state)?'。无双期间'+furyText(furyProfile(state))+'，仍会被控制':''),
+    ward:`减少所受直接伤害 ${integerText(state.percent??0)}%`,
   };
   return (dynamic[key]||STATUS_DISPLAY[key]?.description||'')+(state.sourceBond?'；羁绊满足条件时一次施加，可驱散':'');
 }

@@ -48,7 +48,7 @@ export function officerHighlights(moments=[],names,tick=null){
   .map(m=>(tick===null?'第 '+Math.max(1,battleDays(m.tick))+' 天 · ':'')+
    esc(m.text.replace(/^(我军|敌军)/,label=>names[label==='我军'?0:1])));
  if(!lines.length)return '';
- return tick===null?'<details class="field-bond-report" open><summary>名将战绩 '+lines.length+' 项</summary><p>'+lines.join('<br>')+'</p></details>':
+ return tick===null?'<details class="field-bond-report"><summary>进阶战绩 '+lines.length+' 项</summary><p>'+lines.join('<br>')+'</p></details>':
   '<br><strong>'+lines.join('<br>')+'</strong>';
 }
 export function battleReportMarkup(r,{name=r.city,battle,side=0,labels,armies=[],title=battleResultTitle(r,side)}={}){

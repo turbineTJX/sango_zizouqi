@@ -39,11 +39,12 @@ try{
  assert.match(await dialog.innerText(),/军略重整/);
  await dialog.locator('[data-action="close"]').first().click();
  for(const [key,expected] of [
-  ['bondMight',['吕布','骑将','无双','疾风迅雷','三档','80%','普攻']],
-  ['bondAmbush',['陈宫','锁谋','混乱','张辽','破阵','一击溃敌']],
+  ['bondMight',['吕布','张辽','高顺','反扫','普攻']],
+  ['bondAmbush',['陈宫','张辽','奇兵','军略重整']],
  ]){
   await panel.locator('[data-bond="'+key+'"]').click();
   const text=await dialog.innerText();
+  assert.doesNotMatch(text,/每战额外|升[一二三]档|[一二三]档无双/);
   for(const word of expected)assert.ok(text.includes(word),word);
   await dialog.locator('[data-action="close"]').first().click();
  }

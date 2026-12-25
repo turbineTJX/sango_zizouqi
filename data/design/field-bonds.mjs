@@ -151,7 +151,7 @@ export const FIELD_PARTNERS={
 // bonds unlock the same effect once. The battle guide uses this same table.
 export const TACTIC_BONDS={
  breakout:{bonds:['bondMight'],effect:'有友军相邻或只打中一队，也能发挥 185% 威力'},
- pursuitCut:{bonds:['bondMight','bondRelief'],effect:'敌军没有负面状态也能发挥 245% 威力'},
+ pursuitCut:{bonds:['bondMight','bondRelief'],effect:'敌军没有负面状态也能发挥 275% 威力'},
  rush:{bonds:['bondAmbush','bondRider','bondVanguard'],effect:'命中后自身突进 3 回合'},
  spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾'},
  silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲 5 回合'},

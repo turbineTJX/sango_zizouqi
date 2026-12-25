@@ -41,6 +41,10 @@ export function recordBattleEffects(b){
    result.outcome=result.outcome.filter(row=>!markers.some(m=>m.to===row.id)||real.some(e=>e.to===row.id));
    for(const m of markers)result.outcome.push({name:m.marker,changes:[m.text||'']});
   }
-  for(const line of outcomeLines(events,false,structureIds))appendBattleLog(b,header+' → '+line,e.kind,e.side);
+  // Reuse the visible, resolved results. The report never participates in combat.
+  const rows=outcomeLines(events,false,structureIds);
+  const summary=e.kind==='tactic'&&e.upgrade&&result?.outcome.some(t=>t.damage>0||t.healing>0||t.changes.length)
+   ?(header+' → '+outcomeLines(events,true,structureIds).join('，')).slice(0,999):null;
+  rows.forEach((line,i)=>appendBattleLog(b,header+' → '+line,e.kind,e.side,i===0&&summary?'officer':null,summary));
  }
 }

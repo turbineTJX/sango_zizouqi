@@ -24,7 +24,7 @@ const teams={
   ['潘璋 丁奉 蒋钦 朱然 凌统 陈武','longbow archer archer spear spear spear','40 41 42 44 45 46'],
  ],
 };
-export function momentGame(key,{seed,side=0,concentrate=key==='charge',opposition,leadTroops,sixth='zang',south=false}={}){
+export function momentGame(key,{seed,side=0,concentrate=key==='charge',opposition,leadTroops,sixth='zang',south=false,scheme=false}={}){
  if(key==='fury'){
   const s=xiapiCompany(seed,{sixth});
   if(south)for(const [k,x,y] of [['lu',4,6],['liao',4,7],['gao',4,4],['chen',3,4],['diao',3,5],[sixth,3,6]])
@@ -32,7 +32,9 @@ export function momentGame(key,{seed,side=0,concentrate=key==='charge',oppositio
   return s;
  }
  seed??=8913;
- const matchup=[teams[key][0],teams[opposition??key][1]];
+ const own=key==='fire'&&scheme?
+  ['周瑜 陆逊 陈宫 黄盖 庞统 法正','crossbow archer baier baier crossbow crossbow','42 32 43 33 34 35']:teams[key][0];
+ const matchup=[own,teams[opposition??key][1]];
  const total=key==='charge'?18000:30000;
  // Transfer 1,000 at a time from the back of the roster. Both sides
  // keep the same total, including the all-in 8,000 v 3,000 charge.
@@ -55,8 +57,8 @@ export function momentGame(key,{seed,side=0,concentrate=key==='charge',oppositio
 
 // Coordinates in the engine are zero-based. No command is issued in the
 // three custom examples. The enemy uses its regular command AI throughout.
-export const xiapiOrders=[[33,'disrupt',6,5],[57,'swift',3,3],[81,'disrupt',8,4],[105,'swift',3,3]];
-export const caoXingOrders=[[26,'disrupt',7,5],[51,'swift',3,3],[76,'disrupt',9,2],[101,'swift',4,3],[126,'disrupt',6,2],[152,'swift',4,4]];
+export const xiapiOrders=[[33,'disrupt',6,5],[57,'swift',3,3],[81,'disrupt',8,4],[108,'swift',3,3]];
+export const caoXingOrders=[[26,'disrupt',7,5],[51,'swift',3,3],[76,'disrupt',9,2],[101,'swift',4,3],[126,'disrupt',6,2],[153,'swift',4,4]];
 export function playXiapiOrder(b,orders=xiapiOrders){
  const order=orders.find(([tick])=>tick===b.tick);
  if(!order)return false;

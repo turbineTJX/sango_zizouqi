@@ -337,18 +337,21 @@ function cast(u,id){
  u.intent=100;u.skillReady[id]=0;
 }
 test('掩杀追击已有异常、穿杨长弓远射能提高伤害，同兵力不会保送斩杀',()=>{
- for(const bow of [false,true])for(const prepared of [false,true]){
-  const x=isolate(bow?battle(['黄忠','严颜','张任'],{type:'longbow'}):battle(['关羽','刘备','张飞'],{type:'cavalry'}));
-  const {b,ours:[u],theirs:[t]}=x;
-  if(bow){u.x=prepared?2:3;t.x=7;}
-  else if(prepared)tactics.setStatus(b,t,'armorBreak',4,{sourceId:u.id,sourceName:u.name,sourceSkillName:'裂甲',potency:1});
-  cast(u,bow?'snipe':'pursuitCut');
-  assert.equal(u.hp,t.hp);assert.equal(t.hp,3000);
-  tick(b);
-  assert.equal(u.tacticCasts[bow?'snipe':'pursuitCut'],1);
-  assert.ok(t.hp>0&&t.hp<t.initial);
-  assert.equal(u.field.momentAt===b.tick,prepared);
-  if(prepared)assert.match(b.moments.find(m=>m.moment==='officer').text,/一档/);
+ for(const bow of [false,true]){
+  const damage=[];
+  for(const prepared of [false,true]){
+   const x=isolate(bow?battle(['黄忠','严颜','张任'],{type:'longbow'}):battle(['关羽','刘备','张飞'],{type:'cavalry'}));
+   const {b,ours:[u],theirs:[t]}=x;
+   if(bow){u.x=prepared?3:4;t.x=7;}
+   else if(prepared)tactics.setStatus(b,t,'armorBreak',4,{sourceId:u.id,sourceName:u.name,sourceSkillName:'裂甲',potency:1});
+   cast(u,bow?'snipe':'pursuitCut');
+   assert.equal(u.hp,t.hp);assert.equal(t.hp,3000);
+   tick(b);
+   assert.equal(u.tacticCasts[bow?'snipe':'pursuitCut'],1);
+   assert.ok(t.hp>0&&t.hp<t.initial);
+   damage.push(t.initial-t.hp);
+  }
+  assert.ok(damage[1]>damage[0],String(damage));
  }
 });
 test('战法特性在命中时看本方满档，换兵、离场、再奏和反施不能额外触发',()=>{
