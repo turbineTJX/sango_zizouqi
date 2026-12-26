@@ -7,6 +7,7 @@ import {nationalWorld,nationalRoster} from '../national-scenarios.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {activeUnits,lockDeployment,stepBattle,issueCommand,COMMAND_RESOURCE,fillSlots,validateSave} from '../engine.mjs';
 import {frontlineCapacity} from '../army-trait-rules.mjs';
+import {rank} from '../field-rules.mjs';
 
 function chargedArmy(leader,advisor){
  const seed=11101,entry=id=>({id,type:'spear',troops:4000,level:10,retreatAt:null});
@@ -40,8 +41,9 @@ test('only the summoned reserve gets the commander’s previewed intent on top o
   assert.equal(issueCommand(b,'reinforce'),null);
   assert.deepEqual(others.map(u=>u.intent),before);
   assert.deepEqual(b.sides[0].stratagemEvents[0].units,[entrant.id]);
-  // The same roster also gives the reserve 5 intent through 神速.
-  assert.equal(entrant.intent,5+bonus);
+  // Three points of 神速 grant +10 to the entrant, separately from the order.
+  assert.equal(rank(b,0,'bondRelief'),3);
+  assert.equal(entrant.intent,10+bonus);
   const restored=validateSave(structuredClone(state)).battle;
   assert.equal(restored.sides[0].units.find(u=>u.id===entrant.id).intent,entrant.intent);
   assert.equal(frontlineCapacity(restored,0),8);

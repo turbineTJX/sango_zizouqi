@@ -7,18 +7,20 @@ import {chooseStratagemPoint} from '../stratagem-area.mjs';
 import {setStatus,unitTactics,hasStatus} from '../tactics.mjs';
 import {createScenario} from '../scenarios.mjs';
 import {appointTestCommanders} from './helpers/commanders.mjs';
+import {rank} from '../field-rules.mjs';
 const full=COMMAND_RESOURCE.capacity;
 function scene(leader='cao',advisor='jia'){const s=newGame();appointTestCommanders(s,leader,advisor);orderArmy(s,'a1','guandu');advanceTurn(s);startBattle(s);lockDeployment(s.battle);return s;}
 function still(b){for(const u of b.sides.flatMap(s=>s.units)){u.cooldown=999;u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));setStatus(b,u,'phalanx',999);}}
 function wound(u,amount){u.hp-=amount;u.battleDamage+=amount;}
-test('single gauge starts empty, uses active intellect, holds one charge and resets only on success',()=>{
+test('曹操三点枭雄按在场智力加速两成，仍只能存一道军略，成功才扣蓄势',()=>{
  const b=scene().battle;still(b);assert.equal(b.commandProgress,0);assert.ok(issueCommand(b,'cao-wuchao'));
- stepBattle(b);assert.equal(b.commandProgress,commandIntellect(b));
+ const income=()=>{assert.equal(rank(b,0,'bondWarlord'),3);return Math.round(commandIntellect(b)*1.2);};
+ stepBattle(b);assert.equal(b.commandProgress,income());
  const a=activeUnits(b,0).find(u=>!b.sides[0].commanders.some(c=>c.id===u.id));a.status='withdrawn';
- const before=b.commandProgress;stepBattle(b);assert.equal(b.commandProgress-before,commandIntellect(b));
+ const before=b.commandProgress;stepBattle(b);assert.equal(b.commandProgress-before,income());
  while(b.commandProgress<full)stepBattle(b);for(let i=0;i<10;i++)stepBattle(b);assert.equal(b.commandProgress,full);
  assert.equal(issueCommand(b,'cao-wuchao'),null);assert.equal(b.commandProgress,0);assert.ok(issueCommand(b,'swift',chooseStratagemPoint(b,STRATAGEMS.swift,0)));
- stepBattle(b);assert.equal(b.commandProgress,commandIntellect(b));
+ stepBattle(b);assert.equal(b.commandProgress,income());
 });
 test('leader and advisor union is sparse, duplicates collapse, unassigned officers unlock nothing',()=>{
  const s=scene(),a=s.armies[0],b=s.battle;assert.deepEqual(battleStratagems(b),armyStratagems(a));

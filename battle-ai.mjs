@@ -87,12 +87,8 @@ export function planEnemyArmy(b,side=1){
   const active=units.filter(u=>u.status==='active'&&u.hp>0);
   const occupied=new Set(b.sides[1-side].units.filter(u=>u.status==='active').map(u=>`${u.x},${u.y}`));
   const frontRows=[3,4,2,5,1,6],wingRows=[1,6,0,7];
-  // Visible enemy lanes inform flanking. Avoid spear/halberd concentrations
-  // first, then approach exposed ranged troops; never inspect future RNG.
-  const enemies=b.sides[1-side].units.filter(u=>u.status==='active'&&u.hp>0&&isTargetable(b,u));
-  const lane=(y,predicate)=>enemies.filter(predicate).reduce((n,u)=>n+u.hp/(1+Math.abs(y-sideCell(u,side).y)),0);
-  const counters=u=>['spear','halberd'].includes(combatFamily(u));
-  wingRows.sort((a,c)=>lane(a,counters)-lane(c,counters)||lane(c,isRear)-lane(a,isRear));
+  // Alternate cavalry wings in friendly coordinates. Terrain and occupancy
+  // can shift a position, but the opposing deployment never ranks the lanes.
   const supportCore=active.filter(u=>['spear','halberd','cavalry'].includes(combatFamily(u))).sort(byStrength)[0];
   const gate=b.siege?.gate;
   if(gate)planFormationsAI(b,side);

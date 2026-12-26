@@ -57,7 +57,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 0,
     "cooldown": 24,
-    "description": "圆形半径2格。每队立即救回本场可救伤兵的75%，单次上限为该队兵力上限的40%。两项基准按施放者统率与智力折算。",
+    "description": "圆形半径2格。每队立即救回本场可救伤兵的75%，单次上限为该队兵力上限的40%。两项基准按施放者统率与智力折算。实际救回伤兵的部队同时扑灭身上的灼烧，地面火场仍在。",
     "side": 0,
     "effect": "heal",
     "icon": "home",

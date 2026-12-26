@@ -45,11 +45,12 @@ test('固定阵容自动布阵可重复执行，不凭空改变战意或随机�
  validateSave(structuredClone(s));
 });
 
-test('骑兵侧翼响应可见枪戟兵力分布，锁定后不偷偷重排',()=>{
+test('骑兵按本方阵型走侧翼，不根据对手枪阵换边，锁定后也不重排',()=>{
  const enemy=[unit('person-396','cavalry',6000),unit('person-646','spear',1500),unit('person-123','halberd',1500)];
  const s=make([unit('jin','spear',3000)],enemy),b=s.battle,foe=b.sides[0].units[0];
- foe.x=4;foe.y=0;planEnemyArmy(b);assert.ok(b.sides[1].units[0].y>=6,'避开上翼枪阵');
- foe.y=7;planEnemyArmy(b);assert.ok(b.sides[1].units[0].y<=1,'避开下翼枪阵');
+ foe.x=4;foe.y=0;planEnemyArmy(b);const first=structuredClone(b.sides[1]);
+ assert.ok(first.units[0].y<=1||first.units[0].y>=6);
+ foe.y=7;planEnemyArmy(b);assert.deepEqual(b.sides[1],first);
  const copy=structuredClone(b);planEnemyArmy(b);assert.deepEqual(b,copy);
  lockDeployment(b);const locked=structuredClone(b);planEnemyArmy(b);assert.deepEqual(b,locked);
 });

@@ -648,7 +648,12 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
       }});
       b.sides[side].stratagemEvents.push(event);
     }
-    else if(effect==='heal') {for(const u of targets)healWounded(b,u,stratagemHealing(b,u,profile),false,provider||u);}
+    else if(effect==='heal') {
+      for(const u of targets){
+        const saved=healWounded(b,u,stratagemHealing(b,u,profile),false,provider||u);
+        if(saved>0&&hasStatus(b,u,'burn'))remedy(b,u,'quench');
+      }
+    }
     else if(effect==='firestorm') {
       for(const u of targets)setStatus(b,u,'burn',profile.duration,{sourceId:profile.id,sourceName:profile.name,sourceSkillName:strategy.name,amount:firestormAmount(b,strategy,profile,side,u)});
     }

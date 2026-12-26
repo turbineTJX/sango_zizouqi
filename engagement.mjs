@@ -31,6 +31,12 @@ export function interceptorsAt(b,u,cell=u,charging=false) {
   return (b.sides[1-u.side]?.units||[]).filter(e=>!turned(b,e)&&(!opponent(b,u)||opponent(b,u)===e)&&holdsLine(b,e)&&hexDistance(cell,e)===1&&(!ignoresOrdinary||strongInterceptor(e,u)));
 }
 export const strongInterceptor=(guard,mover)=>combatFamily(guard)==='spear'&&combatFamily(mover)==='cavalry';
+// Match live movement guards. A disabled spear, an unrelated duel or
+// a decoy in the next hex cannot set up a counterattack.
+export function pinningSpear(b,rider,{braced=false,side=1-rider.side}={}){
+  if(!b?.sides||combatFamily(rider)!=='cavalry')return;
+  return interceptorsAt(b,rider,rider,true).find(g=>g.side===side&&strongInterceptor(g,rider)&&canFight(b,g,rider)&&(!braced||statusOn(b,g,'phalanx')));
+}
 export function canStrikeFrom(b,u,target,cell=u,charging=false) {
   const guards=interceptorsAt(b,u,cell,charging);
   return !guards.length||guards.some(e=>e.id===target.id);

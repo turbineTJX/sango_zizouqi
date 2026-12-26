@@ -35,7 +35,20 @@ export function momentGame(key,{seed,side=0,concentrate=key==='charge',oppositio
    assert.equal(deployUnit(s.battle,XIAPI_IDS[k],x,y),null);
   return s;
  }
- seed??=8913;
+ const {draft,positions}=momentField(key,{seed,side,concentrate,opposition,leadTroops,scheme});
+ const state=generateBattle(draft);
+ for(const [facing,team] of [draft.ownTeam,draft.enemyTeam].entries()){
+  for(const [i,u] of team.entries()){
+   const [x,y]=Array.from(positions[facing][i],Number);
+   assert.equal(deployUnit(state.battle,u.id,facing?13-x:x,y,facing),null);
+  }
+ }
+ return state;
+}
+
+// Separate the army drafts from the two hand-placed lines used in the
+// position-only experiment. A player vs CPU game only places the human line.
+export function momentField(key,{seed=8913,side=0,concentrate=key==='charge',opposition,leadTroops,scheme=false}={}){
  const own=key==='fire'&&scheme?
   ['周瑜 陆逊 陈宫 黄盖 庞统 法正','crossbow archer baier baier crossbow crossbow','42 32 43 33 34 35']:teams[key][0];
  const matchup=[own,teams[opposition??key][1]];
@@ -48,19 +61,11 @@ export function momentGame(key,{seed,side=0,concentrate=key==='charge',oppositio
   id:OFFICER_CATALOG.find(o=>o.name===name).id,type:types.split(' ')[i],level:8,first:true,retreatAt:null,
   troops:total/6+(j===1?0:i===0?1000*transfer:i>=6-transfer?-1000:0),
  })));
- const state=generateBattle({seed,terrain:'land',mapId:'plain-open',battleKind:'field',limit:480,ownTeam:squads[side],enemyTeam:squads[1-side]});
- for(const [j,units] of squads.entries()){
-  const positions=matchup[j][2].split(' '),facing=j===0?side:1-side;
-  for(const [i,u] of units.entries()){
-   const [x,y]=Array.from(positions[i],Number);
-   assert.equal(deployUnit(state.battle,u.id,facing?13-x:x,y,facing),null);
-  }
- }
- return state;
+ return {draft:{seed,terrain:'land',mapId:'plain-open',battleKind:'field',limit:480,ownTeam:squads[side],enemyTeam:squads[1-side]},
+  positions:[side,1-side].map(i=>matchup[i][2].split(' '))};
 }
 
-// Coordinates in the engine are zero-based. No command is issued in the
-// three custom examples. The enemy uses its regular command AI throughout.
+// Coordinates in the engine are zero-based.
 export const xiapiOrders=[[33,'disrupt',6,5],[57,'swift',3,3],[81,'disrupt',8,4],[108,'swift',3,3]];
 export const caoXingOrders=[[26,'disrupt',7,5],[51,'swift',3,3],[76,'disrupt',9,2],[101,'swift',4,3],[126,'disrupt',6,2],[153,'swift',4,4]];
 export function playXiapiOrder(b,orders=xiapiOrders){

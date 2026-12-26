@@ -1,5 +1,6 @@
 import {rank,baseBonus} from './field-rules.mjs';
 import {combatType,combatFamily} from './troop-equipment.mjs';
+import {pinningSpear} from './engagement.mjs';
 import {statusValue,statusOn,effectiveStatus} from './battle-status-rules.mjs';
 import {bondBlocksEffect,bondSwiftEffect} from './bond-state.mjs';
 import {passiveAttributes} from './passives.mjs';
@@ -106,7 +107,7 @@ export function unitAttributes(u,b=null,{ignoreBonds=false}={}) {
  }
  stat('move',t.move,0,'兵种决定',move);if(out.move>FORMATION.maxMove){breakdown.move.modifiers.push({label:'每回合逐格移动上限',factor:FORMATION.maxMove/out.move});out.move=FORMATION.maxMove;breakdown.move.value=out.move;}stat('range',t.range,0,'兵种决定',range);stat('siege',out.attack*t.siegeFactor,0,`${t.name}攻城系数 × ${Math.round(t.siegeFactor*100)}%（已计入基础）`);
  const intervalFactor=(on('attackHaste')?1-statusValue(u,'attackHaste','fraction'):1)*(on('attackSlow')?1+statusValue(u,'attackSlow','fraction'):1);
- const protectedCharge=UPGRADES[u.id]==='breakout'&&branchIds(u.id,combatType(u)).includes('breakout')&&on('rapidAdvance')&&(on('ward')||on('shield'));
+ const protectedCharge=UPGRADES[u.id]==='breakout'&&branchIds(u.id,combatType(u)).includes('breakout')&&on('rapidAdvance')&&(on('ward')||on('shield'))&&!pinningSpear(b,u,{braced:true});
  const intervals=[{label:'攻速状态',factor:1/intervalFactor}];
  if(protectedCharge)intervals.push({label:'无双',factor:1/.6});
  stat('attackSpeed',1000/(700*t.interval),0,'兵种攻击间隔 '+Math.round(t.interval*700)+' 毫秒',intervals);

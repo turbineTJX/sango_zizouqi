@@ -2,7 +2,8 @@ import {battleSupplyPenalty} from './unit-stats.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {roundResult} from './number-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
-import {isDeploying,isReinforcementCouncil,attackRange,battleReadyTactic} from './engine.mjs';
+import {isDeploying,isReinforcementCouncil,attackRange,battleReadyTactic,battleStratagems} from './engine.mjs';
+import {pinningSpear} from './engagement.mjs';
 import {battleHealth} from './battle-health-view.mjs';
 import {hasStatus,unitTactics,openingTacticTarget,personalTactic} from './tactics.mjs';
 import {tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
@@ -41,6 +42,8 @@ function formationHint(b,u){
   if(!hasStatus(b,main,'burn'))return '命中前点燃'+main.name+'，可烧遍锁区';
  }
  if(s.id==='breakout'){
+  const blocker=pinningSpear(b,u,{braced:true});
+  if(blocker)return blocker.name+'的方阵正强拦本队，暂时无法追击或加速';
   const exposed=targets.find(t=>breakoutOpening(b,t));
   if(exposed)return exposed.name+'已有破绽，'+(hasStatus(b,u,'rapidAdvance')?'保持突进，打伤后减伤并重置普攻':'横冲前获得突进，打伤后减伤并重置普攻');
   return '先封技、破甲、眩晕或混乱敌军，配合突进抢出普攻';
@@ -50,6 +53,34 @@ function formationHint(b,u){
   const pinned=targets.map(t=>[t,lockLead(b,u,t)]).filter(([,lead])=>lead!==null);
   return pinned.map(([t,lead])=>t.name+'被贴住，'+(lead>=10?'我方战意高 '+lead+'，可尝试混乱':'再拉开 '+(10-lead)+' 战意可尝试混乱')).join('。')||'近战贴住敌人可延长封技，战意占优还能尝试混乱';
  }
+}
+// Advice uses the visible loadout and current telegraph. No prediction of
+// target selection, command timing or future control rolls.
+function counterHint(b,u){
+ if(u.isDecoy||hidden(b,u))return;
+ const skill=unitTactics(u).find(s=>s.upgrade);
+ if(!skill)return;
+ if(skill.id==='breakout'){
+  const guard=pinningSpear(b,u,{braced:true});
+  if(guard)return guard.name+'的方阵正强拦此骑，压住无双追击和攻速。横冲仍会造成伤害';
+  return '让枪兵正面接敌并列阵，压住无双追击和攻速。远射部队留在枪阵后方';
+ }
+ if(skill.id==='rush'){
+  const guard=pinningSpear(b,u);
+  if(guard)return guard.name+'已拦住骑兵，可用戟兵的摧坚夹击';
+  return '把枪兵放在骑兵和射手之间。拦住冲锋后，用摧坚或射马追击';
+ }
+ if(skill.id==='wildfire'){
+  const aim=u.tacticAim;
+  const main=aim?.skillId===skill.id&&tacticAimTargets(b,u,aim,skill).find(t=>t.id===aim.targetId&&!t.isDecoy);
+  if(main&&fireSpreads(b,u,aim,main)){
+   const rescue=battleHealth(main).wounded>0&&battleStratagems(b,0).includes('heal');
+   return main.name+'已着火，燎原可能烧遍锁区。'+(rescue?'命中前用抚军安众救回伤兵可扑火':'可尝试打断蓄势，阻止传火');
+  }
+  return '分开接敌，派骑兵绕向弓弩。燎原命中前扑灭主目标身上的火，可阻止传火';
+ }
+ if(skill.id==='silencePlan')return skill.signature?'别让重兵主力和护卫挤进连环计的同一片锁区':'分开前排，避免两队同时被贴住。战意落后越多，锁谋造成的混乱越久';
+ if(skill.id==='splitArmor')return '骑兵被枪兵拦住时容易遭到摧坚夹击，先牵制枪兵或换翼进攻';
 }
 function tacticActionBlocks(b,u){
  const reasons=[];
@@ -108,6 +139,10 @@ export function battleUnitSummary(b,u){
  const penalty=battleSupplyPenalty(u,b);if(penalty)rows.push(['军团缺粮','攻击与三项威力 −'+Math.round(penalty*100)+'%']);
  rows.push(['撤离',retreatLabel(u.retreatAt)]);
  if(u.withdrawing&&u.status==='active')rows.push(['撤离状态','前往己方出口，途中仍可受击；离场后本场不再入场']);
+ if(u.side===1&&!b.result&&contributes(b,u)){
+  const advice=counterHint(b,u);
+  if(advice)rows.push(['应对建议',advice]);
+ }
  if(reserve&&!b.result){
   const active=side.units.filter(v=>v.status==='active'&&v.hp>0).length;
   rows.push(['入场条件',side.retreat?'撤退中，不再入场':u.arrivalConfirmed===false||(u.arrivalTick||0)>b.tick?'援军尚未抵达（'+battleArrivalLabel(b,u)+'）':side.blockadeUntil>b.tick?'援路受阻':isDeploying(b)?'战前预备队':active>=frontlineCapacity(b,u.side)?`在场 ${active} 队，暂无出场名额；待撤离或溃败产生空缺`:'等待出场名额和可用位置']);

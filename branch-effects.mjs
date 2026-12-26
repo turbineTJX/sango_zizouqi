@@ -2,7 +2,7 @@ import {hexDistance as distance,hexBeyond} from './hex-grid.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {terrainAt} from './battlefield.mjs';
 import {combatFamily} from './troop-equipment.mjs';
-import {isTargetable,isMelee,interceptorsAt,strongInterceptor} from './engagement.mjs';
+import {isTargetable,isMelee,pinningSpear} from './engagement.mjs';
 import {breakoutOpening,rushBonus,lockLead} from './tactic-aim.mjs';
 import {isRear,unitAttributes} from './unit-stats.mjs';
 import {hasStatus,living,NEGATIVE_STATUSES,intentSupportNeed,shieldAmount,openCell} from './tactics.mjs';
@@ -44,8 +44,10 @@ export function resolveBranch(b,u,s,target,impact,api){
   }
   case 'spearThrust':case 'splitArmor':{
    const split=s.id==='splitArmor',pierced=up&&armored();
+   const pin=up&&split&&real.includes(target)&&pinningSpear(b,target,{side:u.side});
    if(pierced)shave(target,power*(split?1.5:1));
-   hit(target,split?(up?1.85:1.6):(up?1.65:1.45));
+   if(pin)signal(target,pin.name+'拦骑，摧坚夹击',{tacticCooperation:true});
+   hit(target,pin?3:split?(up?1.85:1.6):(up?1.65:1.45));
    if(live(target)&&(split||pierced))armor(target);
    break;
   }
@@ -110,6 +112,7 @@ export function resolveBranch(b,u,s,target,impact,api){
    // Take both snapshots before the first hit. The advance granted below
    // cannot set up its own follow-up.
    const advancing=up&&!s.reflected&&!s.reprise&&on(u,'rapidAdvance');
+   const guard=advancing&&pinningSpear(b,u,{braced:true});
    const exposed=advancing?real.filter(t=>breakoutOpening(b,t)):[];
    const scale=!up?1.1:api.link||multi&&!near(u,allies).length?1.85:1.3;
    let follow=false;
@@ -118,9 +121,12 @@ export function resolveBranch(b,u,s,target,impact,api){
     if(hit(t,scale,i===0)>0&&exposed.includes(t))follow=true;
    }
    if(follow&&u.hp>0&&!b.result){
-    u.cooldown=0;u.attackCarry=0;
-    status(u,'ward',4,{percent:35});
-    signal(u,'无双 · 普攻就绪');
+    if(guard)signal(u,guard.name+'列阵，挡住无双追击',{tacticCooperation:true});
+    else{
+     u.cooldown=0;u.attackCarry=0;
+     status(u,'ward',4,{percent:35});
+     signal(u,'无双 · 普攻就绪',{tacticCooperation:true});
+    }
    }
    if(real.length&&u.hp>0)advance(u);
    break;
@@ -147,7 +153,7 @@ export function resolveBranch(b,u,s,target,impact,api){
   }
   case 'snipe':hit(target,!up?1.65:distance(u,target)>=4&&!engaged(u)?2.85:1.9);break;
   case 'horseShot':{
-   const trapped=up&&interceptorsAt(b,target).some(a=>strongInterceptor(a,target));
+   const trapped=up&&pinningSpear(b,target,{side:u.side});
    hit(target,!up?1.75:trapped?2.65:2);
    if(trapped&&live(target))drain(target,10);
    break;

@@ -6,7 +6,7 @@ import {appointBattleTestCommander} from './helpers/commanders.mjs';
 import {learnFixtureTactics,syncFixtureLearning} from './helpers/learn-tactics.mjs';
 import {primeTactic} from './helpers/prime-tactic.mjs';
 import {battleTacticConditions} from '../battle-info.mjs';
-import {readyTactic} from '../tactics.mjs';
+import {readyTactic,statusPower} from '../tactics.mjs';
 import {learnedTacticIds} from '../tactic-learning.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -73,7 +73,8 @@ test('Zhang Fei checks the locked fan again at impact before taking the stronger
    stepBattle(b);assert.equal(u.tacticAim?.skillId,id);
    if(dodge)Object.assign(rear,{x:10,y:3});
    stepBattle(b);
-   assert.equal(u.statuses.ward.percent,dodge?s.selfWard:s.holdLine.ward);
+   const base=dodge?s.selfWard:s.holdLine.ward;
+   assert.equal(u.statuses.ward.percent,Math.min(80,Math.round(base*powerFactor(statusPower(u,s,b)))));
    assert.equal(b.effects.some(e=>e.from===u.id&&e.outcome?.some(t=>t.id===u.id&&t.changes.includes('当先拒敌'))),!dodge);
    assert.equal(u.tacticCasts[id],1);
  }
