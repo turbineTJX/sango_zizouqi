@@ -479,9 +479,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-26T04:18:26.692Z",
-      "note": "已复查战役入口、拖放直接落位、教学战报和继续入口。已重拍合肥布阵、战报与军略示例，原继续入口操作不变。下邳实测横屏落点标记吕布突进续至13回合，核对弓弩掩护战报与实际护盾。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-26T06:55:10.555Z",
+      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
         "lessons"
@@ -2917,8 +2917,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-26T04:18:21.987Z",
-      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。弓弩掩护和战法突进续时不改变三项操作及截图。",
+      "reviewedAt": "2026-12-26T06:55:10.555Z",
+      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection"
@@ -3942,8 +3942,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-26T04:18:21.987Z",
-      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。弓弩掩护和战法突进续时不改变三项操作及截图。",
+      "reviewedAt": "2026-12-26T06:55:10.555Z",
+      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -4046,8 +4046,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-26T04:18:21.987Z",
-      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。弓弩掩护和战法突进续时不改变三项操作及截图。",
+      "reviewedAt": "2026-12-26T06:55:10.555Z",
+      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -19703,6 +19703,7 @@
         "battle-log.mjs",
         "battle-presentation.css",
         "battle-presentation.mjs",
+        "battle-status-effects.mjs",
         "battle-tactic-motion.mjs",
         "bond-display.mjs",
         "bond-hover.mjs",
@@ -19857,6 +19858,7 @@
         "battle-journal.mjs",
         "battle-log.mjs",
         "battle-presentation.css",
+        "battle-status-effects.mjs",
         "battle-tactic-motion.mjs",
         "bond-display.mjs",
         "bond-hover.mjs",
@@ -19994,6 +19996,7 @@
         "battle-journal.mjs",
         "battle-log.mjs",
         "battle-presentation.css",
+        "battle-status-effects.mjs",
         "battle-tactic-motion.mjs",
         "bond-display.mjs",
         "bond-hover.mjs",
@@ -20213,9 +20216,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-26T04:18:26.692Z",
-      "note": "已复查战役入口、拖放直接落位、教学战报和继续入口。已重拍合肥布阵、战报与军略示例，原继续入口操作不变。下邳实测横屏落点标记吕布突进续至13回合，核对弓弩掩护战报与实际护盾。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-26T06:55:10.555Z",
+      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "areaOrders"
       ]

@@ -1,4 +1,4 @@
-import {statusRule} from './field-rules.mjs';
+import {statusRule,fieldUnits,pointsOf} from './field-rules.mjs';
 import {STATUS_DEFINITIONS,CONTROL_STATUSES,statusOn,createDecoy} from './battle-status-rules.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {bondBlocksEffect} from './bond-state.mjs';
@@ -34,6 +34,11 @@ export function setStatus(b,u,key,duration,extra={}) {
   if(!Number.isFinite(duration)||duration<0)return false;
   duration=Math.round(duration);
   extra={...extra};
+  // The active formation may change before the next save. Keep the original
+  // order duration for the cast and its separate post-control protection.
+  if(key==='stun'&&extra.sourceCommand&&duration!==extra.duration){
+    extra.mirrorMembers=fieldUnits(b,u.side).filter(t=>pointsOf(t).bondMirror).map(t=>t.id);
+  }
   if(extra.amount!==undefined)extra.amount=Math.max(0,Math.round(extra.amount));
   if(extra.percent!==undefined)extra.percent=Math.round(extra.percent);
   if(key==='decoy')return createDecoy(b,u,extra,duration);

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lineups,plans,prepareLineup,counterPlan,lineupDraft} from '../scripts/player-lineups.mjs';
-import {duels,validation,playOrder} from '../scripts/audit-player-lineups.mjs';
-import {lockDeployment,stepBattle,validateSave} from '../engine.mjs';
+import {lineups,plans,prepareLineup,counterPlan,lineupDraft,arrangeLineup} from '../scripts/player-lineups.mjs';
+import {duels,switches,validation,playOrder,faceOff} from '../scripts/audit-player-lineups.mjs';
+import {sideCell} from '../hex-grid.mjs';
+import {lockDeployment,stepBattle,validateSave,battleStratagems} from '../engine.mjs';
 import {unitTactics} from '../tactics.mjs';
 import {rank} from '../field-rules.mjs';
 const budget=a=>a.units.reduce((n,u)=>n+u.initial,0);
@@ -14,6 +15,9 @@ test('每条变式均能在军议中实现，双方三万，对手、逐队配�
   assert.ok(g.variants.length>1);
   for(const p of g.variants)for(const reverse of p.key===g.id?[false,true]:[false]){
    const {auto,player}=prepareLineup(p,198198,reverse);
+   for(const key of (reverse?counterPlan:p).orders.split(' ')){
+    assert.ok(battleStratagems(player.battle).includes(key),p.key+' '+key);
+   }
    assert.deepEqual(player.battle.sides[1],auto.battle.sides[1]);
    assert.deepEqual(player.battle.enemyCommand,auto.battle.enemyCommand);
    assert.deepEqual(roster(auto.battle.sides[0]),roster(player.battle.sides[0]));
@@ -43,12 +47,55 @@ test('关兴与张苞补点、关羽转骑、庞统转前排使用现有兵种�
  assert.ok(!lineup('fire').skills('庞统').includes('wildfire'));
 });
 test('互战不重名，保留全部验证种子和交换方向',()=>{
- const all=duels();
+ const mains=duels(),changes=switches(),all=[...mains,...changes];
+ for(const plan of plans)assert.ok(all.some(([p])=>p===plan),plan.key);
+ const keys=new Set(all.map(([a,n,,,z])=>[a.key,n,z.key].join('/')));
+ assert.equal(keys.size,all.length);
+ for(const [a,n,,,z] of changes)assert.ok(keys.has([a.id,n,z.id].join('/')));
  for(const [p,seed,,,rival] of all){
   const {ownTeam,enemyTeam}=lineupDraft(p,seed,rival);
   const ids=[...ownTeam,...enemyTeam].map(u=>u.id);
   assert.equal(new Set(ids).size,ids.length);
   assert.deepEqual(all.filter(([a,,,,z])=>z===p&&a===rival).map(([,n])=>n),validation);
+ }
+});
+test('双向布阵按本方视角落点，两方都保留任职、兵种、军略和后备',()=>{
+ const p=plans.find(t=>t.key==='family'),pairs=duels();
+ for(const g of lineups){
+  const q=g.variants[0],r=pairs.find(([a,,,,z])=>z===q)[0];
+  const {player}=prepareLineup(r,88103,false,q),b=player.battle;
+  const before=structuredClone(b.sides[0]);
+  arrangeLineup(b,q,1);
+  assert.deepEqual(b.sides[0],before);
+  for(const key of q.orders.split(' '))assert.ok(battleStratagems(b,1).includes(key));
+  for(const [i,u] of q.roster.entries()){
+   const t=b.sides[1].units.find(z=>z.id===u.id);
+   assert.equal(t.type,u.type);
+   if(i<6)assert.deepEqual({x:t.x,y:t.y},sideCell(u,1));
+   assert.equal(t.status==='active',i<6);
+  }
+  validateSave(structuredClone(player));
+  assert.equal(lockDeployment(b),null);
+ }
+ const dual=plans.find(t=>t.key==='caoDual');
+ const right=faceOff(p,dual,88103),left=faceOff(dual,p,88103);
+ for(const orders of [right.enemies,left.orders]){
+  assert.deepEqual(orders.slice(0,2).map(([t,key])=>[t,key]),[[1,'reinforce'],[2,'fortify']]);
+ }
+});
+test('名将可在不同主阵首发，关羽同班人马转兵后保留仁心并切换职责',()=>{
+ for(const name of ['关羽','曹操','司马懿','诸葛亮']){
+  const groups=lineups.filter(g=>g.variants[0].roster.slice(0,6).some(t=>t.name===name));
+  assert.ok(groups.length>=5,name);
+ }
+ const [wall,wing]=lineups.find(g=>g.id==='relief').variants;
+ assert.deepEqual(wall.roster.map(u=>u.id),wing.roster.map(u=>u.id));
+ assert.notEqual(wall.roster[0].type,wing.roster[0].type);
+ assert.notEqual(wall.focus,wing.focus);
+ for(const plan of [wall,wing]){
+  const b=prepareLineup(plan,88103).player.battle;
+  assert.equal(lockDeployment(b),null);
+  assert.equal(rank(b,0,'bondMercy'),4);
  }
 });
 test('接管从实际军议开始，存读档后仍能重放同一段操作',()=>{

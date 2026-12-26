@@ -118,6 +118,9 @@ export function fieldGuard(b,t){
 export function controlBlocked(b,t){
  return t.field?.standUntil>b.tick||rank(b,t.side,'bondTiger')===6&&b.sides[t.side].field?.shield>0;
 }
+export function mirrorControlDuration(duration,n){
+ return n?Math.max(1,Math.round(duration*(n===2?.8:.6))):duration;
+}
 export function statusRule(b,u,key,duration,source,control,reflect){
  if(!b.deploymentLocked)return duration;
  if(control&&controlBlocked(b,u))return 0;
@@ -128,5 +131,5 @@ export function statusRule(b,u,key,duration,source,control,reflect){
   receipt(b,u.side,'bondMirror',u,attacker?[attacker]:[],attacker?'反制'+attacker.name:'免疫');
   return 0;
  }
- return control&&n?Math.max(1,Math.round(duration*(n===2?.8:.6))):duration;
+ return control?mirrorControlDuration(duration,n):duration;
 }

@@ -1,4 +1,9 @@
 // Playable examples. This module is never loaded by either army planner.
+import guan from './lineups/guan.mjs';
+import cao from './lineups/cao.mjs';
+import kong from './lineups/kong.mjs';
+import sima from './lineups/sima.mjs';
+import {sideCell} from '../hex-grid.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {defaultCustomBattle,swapCustomBattle} from '../custom-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
@@ -101,6 +106,7 @@ arrows('arrows-ward','明镜护射','辛宪英、李典、张春华换下音律�
  replace:{蔡琰:'辛宪英/弓',大乔:'李典/枪',小乔:'张春华/弓'},cells:'03 02 04 12 13 14'
 });
 
+for(const register of [guan,cao,kong,sima])register(group);
 export const lineups=groups;
 export const plans=groups.flatMap(g=>g.variants);
 const entry=({id,type,troops})=>({id,type,troops,level:10,retreatAt:null});
@@ -117,10 +123,17 @@ export function prepareLineup(plan,seed,reverse=false,rival=null){
  const auto=generateBattle(reverse?swapCustomBattle(draft):draft);
  if(reverse)plan=counterPlan;
  planBattleCouncilsAI(auto.battle,[0,1]);
- const player=structuredClone(auto),b=player.battle,r=plan.roster;
- check(appointBattleRoles(b,'a1',{leader:r[plan.roles[0]].id,advisor:r[plan.roles[1]].id}));
- check(chooseBattleFormation(b,'a1',plan.form));
- for(const u of r)check(reserveDeploymentUnit(b,u.id));
- for(const u of r.slice(0,6))check(deployUnit(b,u.id,u.x,u.y));
+ const player=structuredClone(auto);
+ arrangeLineup(player.battle,plan);
  return {auto,player};
+}
+export function arrangeLineup(b,plan,side=0){
+ const r=plan.roster,armyId=b.sides[side].units[0].armyId;
+ check(appointBattleRoles(b,armyId,{leader:r[plan.roles[0]].id,advisor:r[plan.roles[1]].id},side));
+ check(chooseBattleFormation(b,armyId,plan.form,side));
+ for(const u of r)check(reserveDeploymentUnit(b,u.id,null,side));
+ for(const u of r.slice(0,6)){
+  const {x,y}=sideCell(u,side);
+  check(deployUnit(b,u.id,x,y,side));
+ }
 }

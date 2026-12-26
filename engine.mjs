@@ -1,4 +1,4 @@
-import {validFieldBonds,validRushAdvance} from './field-save.mjs';
+import {validFieldBonds,validRushAdvance,savedStunDuration} from './field-save.mjs';
 import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
 import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
 import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend,charm} from './field-events.mjs';
@@ -2124,6 +2124,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
           for(const field of ['sourceName','sourceSkillName','sourceNote'])if(status?.[field]!==undefined)require(text(status[field],100),'状态来源无效');
           if(status?.origins!==undefined)require(Array.isArray(status.origins)&&status.origins.length<=512&&status.origins.every(o=>o&&text(o.sourceSkillName,100)&&(o.sourceName===undefined||text(o.sourceName,100))),'叠层状态来源无效');
           require(Object.hasOwn(STATUS_DEFINITIONS,key) && status && number(status.until),'状态数据无效');
+          if(status.mirrorMembers!==undefined)require(key==='stun'&&STRATAGEMS[status.sourceCommand]?.effect==='stun','军略状态来源或时长无效');
           if(personalOrder(status.sourceCommand)){
             const design=STRATAGEMS[status.sourceCommand],provider=commandProvidersAt(side,status.castTick).find(c=>c.id===status.sourceId&&commanderStratagems(c).includes(status.sourceCommand));
             require(validOrderStatus(b,key,status,provider&&stratagemProfile(status.sourceCommand,provider),design),'军略来源或持续时间无效');
@@ -2134,12 +2135,23 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
             const skill=TACTICS_BOOK[status.sourceTactic];
             require(!status.sourceCommand&&skill?.statusKey===key&&skill.range===0&&status.sourceId===u.id&&allLearnedTacticIds(u).includes(skill.id)&&u.tacticCasts[skill.id]>0&&status.sourceSkillName===skill.name&&Number.isFinite(status.powerSnapshot)&&status.powerSnapshot>=0&&status.potency===powerFactor(status.powerSnapshot)&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&Number.isInteger(status.duration)&&status.duration>=powerDuration(skill.steps,status.powerSnapshot)&&status.duration<=powerDuration(skill.steps,status.powerSnapshot)+1&&status.until===status.castTick+status.duration+1,'御术来源或时长无效');
           }else if(status.sourceCommand||key==='magicImmune'){
-            const strategy=STRATAGEMS[status.sourceCommand],provider=b.sides.flatMap(s=>commandProvidersAt(s,status.castTick)).find(c=>c.id===status.sourceId&&commanderStratagems(c).includes(status.sourceCommand)),p=provider&&stratagemProfile(status.sourceCommand,provider);
+            const strategy=STRATAGEMS[status.sourceCommand],reflected=status.reflected===true;
+            const sourceSide=b.sides[strategy?.side===0?u.side:1-u.side];
+            // A reflected stun lands on the actual issuer. The unit hit by
+            // the original order is the source of 明镜, not its commander.
+            const casterSide=reflected?side:sourceSide,casterId=reflected?u.id:status.sourceId;
+            const provider=commandProvidersAt(casterSide,status.castTick).find(c=>c.id===casterId&&commanderStratagems(c).includes(status.sourceCommand));
+            const p=provider&&stratagemProfile(status.sourceCommand,provider);
+            const source=sourceSide.units.find(v=>v.id===status.sourceId);
+            const validSource=reflected
+              ?key==='stun'&&strategy?.effect==='stun'&&status.sourceSkillName==='明镜'&&source?.name===status.sourceName&&source?.bondEntry?.tick<=status.castTick&&sourceSide.field?.full?.bondMirror?.tick<=status.castTick
+              :status.reflected===undefined&&source&&status.sourceSkillName===strategy?.name;
             const specialProtection=!!strategy?.disciplineDuration,postControl=key==='resolve'&&strategy?.effect==='stun';
             const duration=specialProtection&&p?commandProtectionDuration(status.protectionDiscipline,p.power):key==='resolve'?(postControl?p?.duration+3:p?.resolve):p?.duration;
             const validDuration=(!specialProtection||Number.isFinite(status.protectionDiscipline)&&status.protectionDiscipline>=0&&status.protectionDiscipline<=100000)&&status.duration===(postControl?p?.duration:duration);
             const expectedKey={magicImmunity:'magicImmune',rapidAdvance:'rapidAdvance',invincible:'invincible',ambush:'stealth',cleanse:'resolve',stun:'stun'}[strategy?.effect];
-            require(provider&&b.sides[strategy.side===0?u.side:1-u.side].units.some(v=>v.id===provider.id)&&expectedKey&&(key===expectedKey||postControl)&&status.sourceSkillName===strategy.name&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&validDuration&&status.until===status.castTick+duration+1,'军略状态来源或时长无效');
+            const actual=key==='stun'?savedStunDuration(b,u,status,duration):duration;
+            require(provider&&validSource&&expectedKey&&(key===expectedKey||postControl)&&Number.isInteger(status.castTick)&&status.castTick>=0&&status.castTick<=b.tick&&validDuration&&status.until===status.castTick+actual+1,'军略状态来源或时长无效');
           }
           if(key==='invincible'&&!status.sourceCommand)
             require(status.sourceSkillName==='桃园'?validPeachStatus(b,u,key,status):validEscortStatus(b,u,key,status),'无敌来源或时长无效');

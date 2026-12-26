@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "8e0aacf3ee5f6ddedd5347ac52e0cdc9b9d673df0b9c5b97e81d066d39e2a47b",
+  "revision": "f6ad2663b89d83b36d35e428287fa9ae9779940ca49a8196018513a600d339f4",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -722,7 +722,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "battle-roster.mjs": "0a7c3c099af0a89a7959acb0df6dc89414d87e7a3c0b7556aa82f85bc6dacafd",
     "battle-signals.mjs": "2e77cd1769191f637e78302f0edaf6d0d6c36c4bec7d18b43a04cc2051e6b121",
     "battle-status-animation.mjs": "ca8ca9e9b2de6624dd5ee98be0899bd4eb7d5387e47a3a770d9d0637fcb91421",
-    "battle-status-effects.mjs": "415543527d52784af006f48fc9d0ec79f6e9ae376f115c217574bc96d892a5f1",
+    "battle-status-effects.mjs": "b7d4f4b919a25c2be3806910c4f7aeb1fd1b400a901bdc641beafb575cce34ee",
     "battle-status-rules.mjs": "06e34bf8158bb6c1f3afe7b4744bd9f428d5bfbe15eef4a476ffeb41624e24ca",
     "battle-tactic-ai.mjs": "caf3a0dda9f75acc306a1c782f701213e29c920882501deaa7e6b7808bc21a07",
     "battle-tactic-motion.mjs": "13cad1a2741b4746c261ebb9728be367602980e4dd3ba9677e9b44c9f0b4c76f",
@@ -891,7 +891,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "economy.mjs": "68f54b27dc1ad2d63d6bf1310f17193d3e9be1e557f305e0ee93313d6e570135",
     "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
     "engagement.mjs": "ac8d7cf7e0b58f907522731ddac3d7740862301ff3a04c8362be10ca53751244",
-    "engine.mjs": "0c9bdff391b17344640cf615e5a7a9a6b9351610d015e2202a43dae9ddf39444",
+    "engine.mjs": "bae606d1ef3612d594cd69f600871f194f2aed27dbcf8adda5156c12020453d8",
     "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
     "faction-affairs.mjs": "d34bd6660b5dfbd5f3a6ead0a58c2aebeeb2e825f72bd4584aa430fdcfe9ba63",
     "faction-directory.mjs": "7eacd4ded745c5bbb5c52de6e0843c9faf82f9659fb3234aca81a425e0262cb9",
@@ -900,8 +900,8 @@ self.SANGO_SOURCE_OFFLINE = {
     "famous-officers.mjs": "212d63c4568988e954bb583aca104a041186d5955cf73a65430e2b320c8cd962",
     "field-actions.mjs": "a1068e46618516ef52106ad59e009642da2c3e60876fa401fc3c23469dacd8df",
     "field-events.mjs": "d26a096b167937eac6aa119a6c9284fe3b4905af95e777db39cbcb71ac84d718",
-    "field-rules.mjs": "20e73848de95f332f6fcc216faf6e0eb4b36ec780359cb32a953263350026ddb",
-    "field-save.mjs": "1c0acbd2693c04e1e570fa6b83aa81fa58b1e155cc7556b4d67e1f5eea93f640",
+    "field-rules.mjs": "74fdacb5ebd3cfa83a1543d1fa3cfda40a15ba083f6c6615af042808146fde44",
+    "field-save.mjs": "b3f572a1d8b15b65765b6fde0e09d6bf355651abe9b64907a894957cb77dda76",
     "field-tactics.mjs": "07d82c5bb5a8ac98db3bc3c402cb203ad3c4d7a7757cb20752a03f7a51d3c057",
     "finance-view.mjs": "c85ca9eb94577cc1b8e97538191b036cba362e7685e940465c7944044c1be5d8",
     "formation-behavior.mjs": "c3ed4eb0cb937f87cf9c4bb842c20c9ce5b0703af5afa7820f9908a0e79545f0",

@@ -1,13 +1,39 @@
-import {FIELD_BONDS,CORE_BOND_OFFICERS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
+import {FIELD_BONDS,CORE_BOND_OFFICERS,TACTIC_BONDS,fieldBondRank} from './data/design/field-bonds.mjs';
 import {MOVES,UPGRADES} from './data/design/battle-branches.mjs';
 import {canBoostBond} from './treasure-battle.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
-import {pointsOf,nativePointsOf,partnerIds} from './field-rules.mjs';
+import {pointsOf,nativePointsOf,partnerIds,mirrorControlDuration} from './field-rules.mjs';
 import {insideHexGrid} from './hex-grid.mjs';
 
 const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
+function pointsAt(b,u,tick){
+ const lost=u.field?.lostBondItems;
+ if(!lost)return pointsOf(u);
+ const prior=Object.keys(lost).filter(id=>lost[id]>=tick);
+ return pointsOf({...u,treasureIds:[...equippedTreasureIds(u),...prior],treasureDesigns:b.treasureDesigns});
+}
+// Match the command's nominal duration against the holders at impact. Never
+// infer the old rank from survivors or accept a free-form reduced duration.
+export function savedStunDuration(b,u,status,duration){
+ const ids=status.mirrorMembers;
+ if(ids===undefined)return duration;
+ const units=b.sides[u.side].units;
+ if(!unique(ids)||!ids.length||ids.length>units.length)return NaN;
+ let points=0,core=false;
+ for(const id of ids){
+  const t=units.find(v=>v.id===id&&!v.isDecoy);
+  if(!(t?.bondEntry?.tick<=status.castTick))return NaN;
+  const n=pointsAt(b,t,status.castTick).bondMirror;
+  if(!n)return NaN;
+  points+=n;
+  if(nativePointsOf(t).bondMirror===2)core=true;
+ }
+ const rank=fieldBondRank('bondMirror',points,core);
+ if(!rank||rank===4&&!status.reflected)return NaN;
+ return mirrorControlDuration(duration,rank);
+}
 // A full bond may drop after impact. Validate the source against the recorded
 // activation, not against whoever still happens to be on the field at save.
 export function validRushAdvance(side,u,tick){
@@ -27,7 +53,7 @@ export function validFieldBonds(b,side,strategic=false){
  const all=b.sides.flatMap(s=>s.units),find=id=>all.find(t=>t.id===id);
  // A conquest can confiscate several items from different officers in one tick.
  // Only reconstruct historical equipment for validation, never for live ranks.
- const historical=new Map(),lostIds=new Set();
+ const lostIds=new Set();
  for(const u of all){
   const lost=u.field?.lostBondItems;
   if(lost===undefined)continue;
@@ -39,13 +65,8 @@ export function validFieldBonds(b,side,strategic=false){
     !integer(lost[item],b.tick)||lost[item]<u.bondEntry.tick)return false;
    lostIds.add(item);
   }
-  historical.set(u,ids);
  }
- function at(u,tick=0){
-  if(!historical.has(u))return pointsOf(u);
-  const prior=historical.get(u).filter(id=>u.field.lostBondItems[id]>=tick);
-  return pointsOf({...u,treasureIds:[...equippedTreasureIds(u),...prior],treasureDesigns:b.treasureDesigns});
- }
+ const at=(u,tick=0)=>pointsAt(b,u,tick);
  const idList=Object.keys(FIELD_BONDS);
  if(!keys(a.full,idList)||!keys(a.receipts,idList))return false;
  for(const [id,f] of Object.entries(a.full)){
