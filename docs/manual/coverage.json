@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 309,
-  "referenceHash": "279d2d0776ae5b6ed30651d397a246efe3e0edfd4ed2ff95843ce07c5891bbbb",
+  "screenshots": 310,
+  "referenceHash": "c11e0343e3ce953ec0dd6b437e0eb72f51b3bb6169a11858609c44122e50bcbd",
   "items": [
     {
       "id": "action-85",
@@ -905,6 +905,7 @@
         "stratagem-list",
         "stratagem-area",
         "stratagem-landscape",
+        "stratagem-advance",
         "stratagem-result"
       ]
     },

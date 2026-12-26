@@ -63,9 +63,17 @@ export function stratagemAreaTargets(b,s,point,side=0){
  return personalOrder(s.effect)?orderPlan(b,battleStratagemProfile(b,s.effect,side),units,side).map(r=>r.u):units;
 }
 export const stratagemNeedsCleanse=(b,u)=>Object.keys(STATUS_DEFINITIONS).some(k=>k!=='hunger'&&['debuff','control','damage'].includes(STATUS_DEFINITIONS[k].tone)&&statusOn(b,u,k));
-export function stratagemHasEffect(b,s,u,profile=null){
+export function stratagemHasEffect(b,s,u,profile=null,point=null){
  if(s.combination){const key=Object.keys(STRATAGEMS).find(k=>STRATAGEMS[k].name===s.name);return combinationHasEffect(b,s,u,profile||battleStratagemProfile(b,key,u.side));}
- if(s.effect==='rapidAdvance')return !statusOn(b,u,'rapidAdvance');
+ if(s.effect==='rapidAdvance'){
+  if(!statusOn(b,u,'rapidAdvance'))return true;
+  // A short tactical advance can be handed over to the command at close range.
+  // A null point asks whether a legal placement exists, before the player aims.
+  const active=u.statuses.rapidAdvance;
+  if(!active.sourceTactic||point&&hexDistance(point,u)>1)return false;
+  const source=profile||battleStratagemProfile(b,'swift',u.side);
+  return !!source&&active.until<b.tick+source.duration+1;
+ }
  if(s.effect==='magicImmunity')return !statusOn(b,u,'magicImmune');
  if(s.effect==='invincible')return !statusOn(b,u,'invincible');
  if(s.effect==='ambush')return !statusOn(b,u,'stealth');
@@ -106,7 +114,10 @@ export function chooseStratagemPoint(b,s,side){
   return best;
  }
  const units=b.sides[s.side===1?1-side:side].units;
- const useful=units.filter(u=>u.status==='active'&&u.hp>0&&(!s.combination||!u.withdrawing)&&insideHexGrid(u.x,u.y)&&!statusOn(b,u,'stasis')&&(s.side!==1||isTargetable(b,u))&&stratagemHasEffect(b,s,u,profile)&&(!s.combination||combinationAiTarget(b,s,u))&&
+ // The automatic placement still counts only fresh advances. A nearby
+ // tactical advance is extended incidentally under the same rules as a manual cast.
+ const useful=units.filter(u=>u.status==='active'&&u.hp>0&&(!s.combination||!u.withdrawing)&&insideHexGrid(u.x,u.y)&&!statusOn(b,u,'stasis')&&(s.side!==1||isTargetable(b,u))&&
+   !(s.effect==='rapidAdvance'&&statusOn(b,u,'rapidAdvance'))&&stratagemHasEffect(b,s,u,profile)&&(!s.combination||combinationAiTarget(b,s,u))&&
    (s.effect!=='firestorm'||!((u.statuses?.burn?.until||0)>b.tick)));
  if(!useful.length)return null;
  if(s.scope.anchor==='provider'){const point=providerStratagemPoint(b,s,side);return point&&useful.some(u=>stratagemAreaContains(s,point,u))?point:null;}

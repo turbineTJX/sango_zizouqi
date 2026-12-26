@@ -467,7 +467,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 12,
     "cooldown": 36,
-    "description": "圆形半径2格；友军获得突进，移动力+1、无视普通拦截；基准12回合，按施放者统智折算。",
+    "description": "圆形半径2格。友军突进，移动力+1、无视普通拦截。中心及相邻友军的战法突进可续至军略时长，剩余回合不累加。基准12回合，按施放者统智折算。",
     "side": 0,
     "effect": "rapidAdvance",
     "icon": "wind",

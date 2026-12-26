@@ -8079,7 +8079,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "48b370b6cf27cf936fa6669be9b130805c7a99638bb984dd2216c018a8b1ba62": {
+    "edb21af5b4767420a3f25cfda2af1b8cab42cc29c7927ad57c5f8b1178814df4": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "6bec8fb3374c5ba8d525e0b22e4b6d66134abc632e60c4db034fb7b214388887",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -8307,7 +8307,7 @@
       "data/design/economy-rules.mjs": "e202ec5a5393d07961272eae83e315e4c960a44fd5bbfdd1286125f823a683bc",
       "data/design/events.mjs": "674f1b5ea5b66548553b932fbd6ac7834c0c66a6a4494f7a91a6acb1582d1208",
       "data/design/factions.mjs": "f6f92e61eacc50d64df70261bfd582ce52456da2ae900085584e8e683c65caf8",
-      "data/design/field-bonds.mjs": "5ce6a7a26a12d9fcad0f98c7af3a3dcc0fc704b6d5590a4adbb79972fe00762f",
+      "data/design/field-bonds.mjs": "73fab6a88e4adc9b4247443e75908d0a3a5dd5370dd70325a526fa91f9130776",
       "data/design/formation-deployment.mjs": "5f48a4179cbbf6e9d3819b5c117651d4a4d0ae50939a5fe0def1b12d2a965d18",
       "data/design/han-openings.mjs": "a664307f5d16d9034715c9571d5fe6f382246ce348073980ddfb20fdbdb1d70d",
       "data/design/han-regional.mjs": "c71b2e6d90c03b04f9ecd9dfcb52be650f7eea8875f81be985197cc1aa0aa43c",
@@ -8341,7 +8341,7 @@
       "data/design/schema.mjs": "662a5c4b0e6954c71ffbe7ab67f50acbdc0c42daef88d6bb4c350709a6a386ee",
       "data/design/settlement-tier-proposal.mjs": "097b8e229247f37426154076a01fe90e0b2938b13be373f890d665e808935853",
       "data/design/stratagem-attributes.mjs": "ec7059085459afab486ecad51252e29ee488c5696a8ec60d60488bc32bd83f44",
-      "data/design/stratagems.mjs": "c4fe122fc41134cf3181f332c7157dff233add4665ad8cf7b20d89f19d7cf06e",
+      "data/design/stratagems.mjs": "927752b3e557cb58f9380f48b956bf9e874c8a6872019e780311f0e58754aaaa",
       "data/design/strategic-planning-rules.mjs": "f1fdca182b2f2dc8bb6686887fb6dd3fdc1eb94e1c9ecc8723962eb73082eb5d",
       "data/design/strategic-scouting-rules.mjs": "bfabceff0fb2a39069482d654a4609c0664024d6da081b7544118b1b08321b49",
       "data/design/strategic-support-rules.mjs": "fb77ac41718f4f59f4f5fbf86c24a05cc3954c1027289569b6c0956fe549dea9",
@@ -8395,7 +8395,7 @@
       "economy.mjs": "68f54b27dc1ad2d63d6bf1310f17193d3e9be1e557f305e0ee93313d6e570135",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "ac8d7cf7e0b58f907522731ddac3d7740862301ff3a04c8362be10ca53751244",
-      "engine.mjs": "30261679fa39c302aba837ced05a08d2dbdb906a84dab963d799de6f98e5a522",
+      "engine.mjs": "0c9bdff391b17344640cf615e5a7a9a6b9351610d015e2202a43dae9ddf39444",
       "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
       "faction-affairs.mjs": "d34bd6660b5dfbd5f3a6ead0a58c2aebeeb2e825f72bd4584aa430fdcfe9ba63",
       "faction-directory.mjs": "7eacd4ded745c5bbb5c52de6e0843c9faf82f9659fb3234aca81a425e0262cb9",
@@ -8406,7 +8406,7 @@
       "field-events.mjs": "d26a096b167937eac6aa119a6c9284fe3b4905af95e777db39cbcb71ac84d718",
       "field-rules.mjs": "20e73848de95f332f6fcc216faf6e0eb4b36ec780359cb32a953263350026ddb",
       "field-save.mjs": "1c0acbd2693c04e1e570fa6b83aa81fa58b1e155cc7556b4d67e1f5eea93f640",
-      "field-tactics.mjs": "ec50e346d7335aac14e208423bca4ad5557bb3dea025afd500ad0ce22953712a",
+      "field-tactics.mjs": "07d82c5bb5a8ac98db3bc3c402cb203ad3c4d7a7757cb20752a03f7a51d3c057",
       "finance-view.mjs": "c85ca9eb94577cc1b8e97538191b036cba362e7685e940465c7944044c1be5d8",
       "formation-behavior.mjs": "c3ed4eb0cb937f87cf9c4bb842c20c9ce5b0703af5afa7820f9908a0e79545f0",
       "game-audio.mjs": "14404f612e8e8b32a50538f815a66845eed493148460399837d6d5c6d18e8036",
@@ -8558,12 +8558,12 @@
       "siege-defense.mjs": "91cd491641d63aea6d429ddf45ff47c4bcbe0b5c3d07d71080800d7fde736be5",
       "status-display.mjs": "f1000cb35683a0e36188c360be90d20b34e82a9de56c071ac8edf72d26ae5255",
       "status-inspection.mjs": "67e34642a6ad66d4af471db04a8cecdaeb4d619791d3cad49a0bdbf8145d3e9c",
-      "stratagem-area-view.mjs": "024d3ed2b9f2c58ef8189767e10c9a5b46b8fc29a9e1e88fd12f621001f1ad55",
-      "stratagem-area.mjs": "a2aff85a946c7aeac8fa9c43edec89c6e5400d0048b992bf386342e3b7771485",
+      "stratagem-area-view.mjs": "1d5b1e23cf51deedf180955e350e8f69bb6c0af3715b213ce076b4c35153cc75",
+      "stratagem-area.mjs": "2ecd5c3b2f62a5d6f7ffcbb35cb31563244e75e778a4d7ca7e1b6343e88fc7c9",
       "stratagem-combinations.mjs": "f96eda3c7beec6ee9f426855cb8ff9178fe3aa06e2762c5318f76274e57d1ff7",
       "stratagem-events.mjs": "b4cb3e7c38899871b743747560a49ed93f967e88f6844d383d10344a6e36622c",
       "stratagem-zones.mjs": "a87e6a15ab8583145ab2849ffe2cb4dcb43fcbbbfff21a70eb79439cc0c34bd7",
-      "stratagems.mjs": "85951819095a92cc71444761f8205094286ab69b2310219f3f141a33695670c4",
+      "stratagems.mjs": "33a2c4d60b955b328d2b656b86e3732a7cb672b0eea12d12ea6448eec7c183c0",
       "strategic-ai.mjs": "6889d35914c3996200fc77b6ed28481d047fe1feaaa8e7b95157f090770cd185",
       "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
       "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
@@ -8710,11 +8710,11 @@
       "screenshots": "unchanged"
     },
     "action-87": {
-      "revision": "c196a5a3aae0549be030d0769c3d7de64bc253b4464d39f8b38d22cb0c2c7710",
-      "bindingHash": "ecf285f85fccf287ce3188e12bec6bf12557e8aeeed0d4ceb153062f590e343e",
-      "contentHash": "418fba6fbec7f4c5d182af1ae430f40fa8a6913795782624e4106264e5a489ba",
-      "reviewedAt": "2026-12-13T10:24:02.595Z",
-      "note": "已核对开局与观战、地图空闲人员展开、太守审批与优先级、编辑器、宝物、战前确认与重试、战场指引、奏报、结局及存档设置的操作步骤和实机截图。",
+      "revision": "edb21af5b4767420a3f25cfda2af1b8cab42cc29c7927ad57c5f8b1178814df4",
+      "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
+      "contentHash": "c3f4c0b91d8f8ca42fc0c5f1a14eda58c64ed47cea6352462ce25f13f5763f81",
+      "reviewedAt": "2026-12-26T04:18:26.692Z",
+      "note": "已复查战役入口、拖放直接落位、教学战报和继续入口。已重拍合肥布阵、战报与军略示例，原继续入口操作不变。下邳实测横屏落点标记吕布突进续至13回合，核对弓弩掩护战报与实际护盾。",
       "screenshots": "recaptured"
     },
     "action-88": {
@@ -8758,11 +8758,11 @@
       "screenshots": "recaptured"
     },
     "action-1": {
-      "revision": "48b370b6cf27cf936fa6669be9b130805c7a99638bb984dd2216c018a8b1ba62",
+      "revision": "edb21af5b4767420a3f25cfda2af1b8cab42cc29c7927ad57c5f8b1178814df4",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "f5eca62d58b238fde0ed517ddf78b1cdda9f537a92edb1e636c5b92835b8395e",
-      "reviewedAt": "2026-12-26T03:02:02.976Z",
-      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。军略护盾和进阶战法调整不改变三项操作及截图。",
+      "reviewedAt": "2026-12-26T04:18:21.987Z",
+      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。弓弩掩护和战法突进续时不改变三项操作及截图。",
       "screenshots": "unchanged"
     },
     "action-2": {
@@ -8798,19 +8798,19 @@
       "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "48b370b6cf27cf936fa6669be9b130805c7a99638bb984dd2216c018a8b1ba62",
+      "revision": "edb21af5b4767420a3f25cfda2af1b8cab42cc29c7927ad57c5f8b1178814df4",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "7cce2bc3224494e8eaeafe35e7dcf69112c13dcab8cd8ffb144561675e49fe2c",
-      "reviewedAt": "2026-12-26T03:02:02.976Z",
-      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。军略护盾和进阶战法调整不改变三项操作及截图。",
+      "reviewedAt": "2026-12-26T04:18:21.987Z",
+      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。弓弩掩护和战法突进续时不改变三项操作及截图。",
       "screenshots": "unchanged"
     },
     "action-7": {
-      "revision": "48b370b6cf27cf936fa6669be9b130805c7a99638bb984dd2216c018a8b1ba62",
+      "revision": "edb21af5b4767420a3f25cfda2af1b8cab42cc29c7927ad57c5f8b1178814df4",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "c9db857e2bc8a657bfb79db05903dcef84b2d5a342319521606a370bf4217db9",
-      "reviewedAt": "2026-12-26T03:02:02.976Z",
-      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。军略护盾和进阶战法调整不改变三项操作及截图。",
+      "reviewedAt": "2026-12-26T04:18:21.987Z",
+      "note": "已核对打开城市命令、查看城内与建筑、地图选点的入口和步骤。弓弩掩护和战法突进续时不改变三项操作及截图。",
       "screenshots": "unchanged"
     },
     "action-8": {
@@ -9382,11 +9382,11 @@
       "screenshots": "recaptured"
     },
     "action-79": {
-      "revision": "48b370b6cf27cf936fa6669be9b130805c7a99638bb984dd2216c018a8b1ba62",
+      "revision": "edb21af5b4767420a3f25cfda2af1b8cab42cc29c7927ad57c5f8b1178814df4",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "b9b1063d2fa08e6897c0ae4b901e3dfdb7135a412320fc3406d2413655035ffe",
-      "reviewedAt": "2026-12-26T03:02:07.772Z",
-      "note": "实测桌面及手机横屏的选择军略、选区提示、取消和确认。已重拍军略菜单、火烧连营矩形落点、金城汤池护盾双环及施放结果，核对预览总量与实际护盾一致。",
+      "contentHash": "3f41c02f92d439f8abc1c75203abeb2301e07b8ed745d2e1a951870a1066a4b3",
+      "reviewedAt": "2026-12-26T04:18:26.692Z",
+      "note": "已复查战役入口、拖放直接落位、教学战报和继续入口。已重拍合肥布阵、战报与军略示例，原继续入口操作不变。下邳实测横屏落点标记吕布突进续至13回合，核对弓弩掩护战报与实际护盾。",
       "screenshots": "recaptured"
     },
     "action-80": {

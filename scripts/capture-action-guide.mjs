@@ -34,7 +34,10 @@ import {fundCities} from '../tests/resource-fixtures.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {historicalBattleDraft} from '../historical-battle-library.mjs';
+import {preparePair} from './audit-battle-decisions.mjs';
+import {hexCenter} from '../hex-grid.mjs';
 import {captureScenarioDeployment} from '../scenario-deployment.mjs';
+import {recordScenarioFrame} from '../campaign-recording.mjs';
 import {syncCouncilDeployment} from '../battle-council.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {deployUnit,issueCommand,lockDeployment,stepBattle,settleBattle,validateSave} from '../engine.mjs';
@@ -383,7 +386,8 @@ const groups={
   assert.equal(await page.getByText('关闭全部新手指引',{exact:true}).count(),0);
   const from=await page.locator('.battle-unit[data-unit="person-70"]').boundingBox(),to=await page.locator('[data-deploy-x="2"][data-deploy-y="3"]').boundingBox();
   await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();
-  await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});await page.mouse.up();await click('deployment-confirm');
+  await page.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});await page.mouse.up();
+  assert.equal(await a('deployment-confirm').count(),0,'合法拖放应直接落位');
   await click('lesson-hints');await page.getByText(/乐进和李典已相邻/).waitFor();
   await page.reload();await click('lesson-hints');await page.getByText(/乐进和李典已相邻/).waitFor();
   await page.setViewportSize({width:844,height:390});await click('lesson-hints');
@@ -391,8 +395,31 @@ const groups={
   assert.ok(await page.locator('.lesson-instruction span').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await page.setViewportSize({width:1440,height:900});
-  await click('speed');await click('speed');await click('pause');
-  await a('retry-scenario').filter({visible:true}).first().waitFor({timeout:120000});
+  // Keep the formation committed by the real drag. Resolve the long wait
+  // with the same engine and replay recording, then let the UI finish it.
+  const raw=await page.evaluate(async()=>await (await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1'));
+  const lesson=validateSave(JSON.parse(raw)),board=lesson.battle;
+  assert.equal(lockDeployment(board),null);
+  lesson.testScenario.openingDeployment=captureScenarioDeployment(board);
+  recordScenarioFrame(lesson);
+  while(!board.result&&board.tick<board.holdUntil-1){
+   stepBattle(board,{pauseForReinforcements:false});
+   recordScenarioFrame(lesson);
+  }
+  assert.ok(!board.result&&board.tick===board.holdUntil-1);
+  await load(validateSave(lesson),'合肥守军沿用上一步布阵，守城期限前一回合',true);
+  await click('pause');
+  const reportRetry=page.locator('.modal-footer [data-action="retry-scenario"]');
+  const appointments=a('postbattle-appointments-confirm');
+  await appointments.or(reportRetry).first().waitFor();
+  if(await appointments.isVisible()){
+   for(const field of await page.locator('[data-postbattle-appointment-role]:enabled').all()){
+    await field.selectOption({index:1});
+   }
+   await click('postbattle-appointments-confirm');
+   await page.reload();
+  }
+  await reportRetry.waitFor();
   assert.equal(await page.locator('.battle-report-units tbody tr').count(),23);
   await shot('lesson-review','合肥七日战果、双方逐队贡献与下一战');
   await page.reload();await page.locator('.modal-footer [data-action="begin-lesson"][data-lesson="xiapi"]').click();
@@ -400,6 +427,7 @@ const groups={
   assert.match(await page.locator('.lesson-instruction').innerText(),/首发与后备/);
   await click('lobby');await click('campaign-lobby');
   assert.match(await page.locator('.historical-map-card').first().innerText(),/已通关/);
+  if(process.argv.includes('--battle-only'))return;
   await load(null,'官渡曹操从许昌派斥候前往陈留，随后用其真实完工存档核对探报');
   await click('strategy');await page.locator('[data-scenario="guandu-200"][data-action]').first().click();
   await page.locator('button[data-faction="cao"]').click();await page.locator('#opening-scout-choice').check();
@@ -1141,6 +1169,21 @@ const groups={
   await page.locator('#stratagem-area-overlay .area-inner').first().waitFor();
   await shot('stratagem-landscape','横屏确认金城汤池的双环名单和护盾总量');
   await page.setViewportSize({width:1440,height:900});await page.locator('[data-area-action="cancel"]').click();await click('choose-stratagem');assert.ok(await page.locator('[data-command="zhou-redcliffs"]').isEnabled());await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await page.locator('[data-area-action="confirm"]').click();await shot('stratagem-result','确认后执行军略并扣除资源');
+  const plan={key:'xiapi',swapped:false},{player,command}=preparePair(plan);
+  const b=player.battle,lu=b.sides[0].units.find(u=>u.name==='吕布');
+  assert.equal(lockDeployment(b),null);
+  while(b.tick<51&&!b.result){
+   stepBattle(b,{pauseForReinforcements:false});
+   if(b.tick<51)command(b,plan);
+  }
+  assert.equal(lu.statuses.rapidAdvance?.sourceTactic,'breakout');
+  await load(validateSave(player),'下邳吕布横冲后，张辽用疾风迅雷接续突进',true);
+  await page.setViewportSize({width:844,height:390});await click('choose-stratagem');
+  await page.locator('[data-command="swift"]').click();
+  const rect=await page.locator('#battle-board').boundingBox(),point=hexCenter(lu.x,lu.y);
+  await page.mouse.click(rect.x+rect.width*point.x,rect.y+rect.height*point.y);
+  await page.locator('.stratagem-area-heading [role="status"]').filter({hasText:/续至.*吕布/}).waitFor();
+  await shot('stratagem-advance','确认疾风迅雷能续上吕布的战法突进');
  },
  async reserveOrder(){
   const d=defaultCustomBattle();

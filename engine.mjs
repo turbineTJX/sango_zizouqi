@@ -546,7 +546,7 @@ function prepareBattleCommand(b, command, targetId, side, selecting) {
   }else if(choosePoint)candidates=stratagemAreaUnits(b,commandDesign,side);
   else if(area)candidates=stratagemAreaTargets(b,commandDesign,targetId,side);
   else if(commandDesign)candidates=activeUnits(b,commandDesign.side===1?other:side).filter(u=>!hasStatus(b,u,'stasis')&&(commandDesign.side!==1||isTargetable(b,u)));
-  const targets=candidates.filter(u=>stratagemHasEffect(b,commandDesign,u,profile)&&!(commandDesign.side===1&&bondBlocksEffect(b,u,profile)));
+  const targets=candidates.filter(u=>stratagemHasEffect(b,commandDesign,u,profile,targetId)&&!(commandDesign.side===1&&bondBlocksEffect(b,u,profile)));
   if(effect==='magicImmunity'&&!targets.length)return '在场部队均已受到魔免保护';
   if(area&&!commandDesign.zone&&!targets.length){
     if(choosePoint&&effect==='heal')return '在场部队暂无可救治的本场伤兵';
@@ -598,8 +598,9 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         const source={sourceId:profile.id,sourceName:profile.name,sourceSkillName:strategy.name,sourceCommand:command,castTick:b.tick,duration:steps,...(protectionDiscipline!==null?{protectionDiscipline}:{})};
         if(effect==='stun')applyControl(b,u,steps,key,source);
         else if(!(effect==='cleanse'&&hasStatus(b,u,'resolve')&&u.statuses.resolve.until>=b.tick+steps+1))setStatus(b,u,key,steps,{...source,...(effect==='shield'?{amount:fortifyShield(b,u,profile,targetId).amount,source:'command:'+command,label:strategy.name}:{})});
-        if(provider&&provider!==u&&(removed>0||hasStatus(b,u,key)&&(!wasActive||effect==='shield'&&shieldAmount(b,u)>shieldBefore)))recordContribution(provider,strategy.side===1?'control':'support',1);
-        if(provider)combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text:strategy.name+' · '+steps+'回合',ongoing:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});
+        const extended=effect==='rapidAdvance'&&wasActive&&u.statuses[key]?.sourceCommand===command&&u.statuses[key].castTick===b.tick;
+        if(provider&&provider!==u&&(removed>0||hasStatus(b,u,key)&&(!wasActive||extended||effect==='shield'&&shieldAmount(b,u)>shieldBefore)))recordContribution(provider,strategy.side===1?'control':'support',1);
+        if(provider)combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text:strategy.name+' · '+(extended?'突进续至 ':'')+steps+'回合',ongoing:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});
       }
     }
     else if(effect==='forceReserve') {
@@ -1266,6 +1267,7 @@ function finishTacticInner(b,u,s,target,impact=null) {
       status(t,'shield',6,{amount:Math.round(t.initial*fraction)});
       const added=shieldAmount(b,t)-prior;
       signal(t,added>0?'护盾 +'+added:'护盾未增加',{shieldGranted:Math.max(0,added)});
+      return added;
     };
     const give=(t,amount)=>{
       const prior=t.intent;gainIntent(t,amount,u);

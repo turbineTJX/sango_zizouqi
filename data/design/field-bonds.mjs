@@ -47,7 +47,7 @@ export const FIELD_BONDS={
   groups:[["person-77","person-242","person-567","person-237","person-249","person-569","person-593","person-65","person-153","person-385","person-110","person-404","person-342","person-108","person-547","person-69","person-161","person-147"],["person-125","person-459","person-208","person-291","person-295"],["person-390"]]},
  bondSiege:{
   name:'攻坚',group:'兵科',actions:["携带兵器的部队攻门伤害 +15%","携带兵器的部队攻门伤害 +30%","兵器可按自身射程普攻城门。持有者领枪戟贴敌时，自身和 1 格内友军受到的普攻与战法直接伤害减 25%","兵器随普攻独立轰门并波及门旁敌军。持有者领枪戟贴敌时，自身和 2 格内友军受到的普攻与战法直接伤害减 50%，不叠加"],
-  plan:"高顺带枪戟顶在前面，弓弩跟在两格内。攻城再带兵器轰门",counter:"绕开枪戟，远射牵制，或用灼烧消耗",
+  plan:"高顺领枪顶在前面，弓弩跟在两格内，贯甲时能互相掩护",counter:"控制弓弩，或把前排引出两格，再用灼烧消耗",
   groups:[["person-642","person-509","person-304","person-411","person-428","person-264","person-596","person-567","person-655","person-211","person-662","person-9","person-456"],["person-70","person-38"],["person-170"]]},
  bondCharm:{
   name:'倾国',group:'谋略',actions:["敌军普攻伤害 −6%","敌军普攻伤害 −12%","敌军发起攻势时，策反兵力最多的两队 8 回合。上一轮结束后，保持满档施放军略可再策反新目标。跳过眩晕、混乱和本场已倒戈者"],
@@ -149,24 +149,27 @@ export const FIELD_PARTNERS={
 
 // Only an upgraded move can use a full formation bonus. Multiple matching
 // bonds unlock the same effect once. The battle guide uses this same table.
+export const ARCHER_COVER={range:2,limit:2,fraction:.06};
+const coverText='攻坚满档时，两格内每队可行动且未被缴械的弓弩还为施放者提供初始兵力 6% 的护盾，最多两队';
 export const TACTIC_BONDS={
  breakout:{bonds:['bondMight'],effect:'有友军相邻或只打中一队，也能发挥 185% 威力'},
  pursuitCut:{bonds:['bondMight','bondRelief'],effect:'敌军没有负面状态也能发挥 275% 威力'},
  rush:{bonds:['bondAmbush','bondRider','bondVanguard'],effect:'命中后自身突进 3 回合'},
- spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾'},
+ spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾',extra:{bondSiege:coverText}},
  silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲 5 回合'},
  'person-425':{bonds:['bondCharm'],effect:'倒戈改为 8 回合，已有倒戈者则把剩余时间续至 8 回合'},
 };
 export const RALLY_TEXT='本人进阶战法用尽后，保持对应满档再施军略可恢复一次，冷却清除，战意补至门槛。每人每战限一次。';
 export function tacticBondText(id){
  const rule=TACTIC_BONDS[id];
- return rule?rule.bonds.map(k=>FIELD_BONDS[k].name).join('或')+'满档时，'+rule.effect+'。'+RALLY_TEXT:'';
+ return rule?[rule.bonds.map(k=>FIELD_BONDS[k].name).join('或')+'满档时，'+rule.effect,...Object.values(rule.extra||{}),RALLY_TEXT].join('。'):'';
 }
 for(const [id,{bonds,effect}] of Object.entries(TACTIC_BONDS)){
  for(const key of bonds){
   const {actions}=FIELD_BONDS[key];
   const move=PERSONAL_UPGRADES[id]||MOVES[id];
-  actions[actions.length-1]+='。'+move.trait+'·'+move.advanced+'，'+effect;
+  const extra=TACTIC_BONDS[id].extra?.[key];
+  actions[actions.length-1]+='。'+move.trait+'·'+move.advanced+'，'+effect+(extra?'。'+extra:'');
  }
 }
 

@@ -1052,8 +1052,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T02:57:15.584Z",
-    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
+    "capturedAt": "2026-12-26T04:04:17.258Z",
+    "sourceHash": "6b280e0f8eb8e10adfac7bb30a5aebcdda190e224c6742b872222aa0e8b67bdf"
   },
   "stratagem-area": {
     "title": "军略范围落点旋转与实际目标",
@@ -1064,8 +1064,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T02:57:16.115Z",
-    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
+    "capturedAt": "2026-12-26T04:04:17.856Z",
+    "sourceHash": "6b280e0f8eb8e10adfac7bb30a5aebcdda190e224c6742b872222aa0e8b67bdf"
   },
   "stratagem-landscape": {
     "title": "横屏确认金城汤池的双环名单和护盾总量",
@@ -1076,8 +1076,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T02:57:16.997Z",
-    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
+    "capturedAt": "2026-12-26T04:04:18.880Z",
+    "sourceHash": "6b280e0f8eb8e10adfac7bb30a5aebcdda190e224c6742b872222aa0e8b67bdf"
   },
   "stratagem-result": {
     "title": "确认后执行军略并扣除资源",
@@ -1088,8 +1088,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T02:57:18.280Z",
-    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
+    "capturedAt": "2026-12-26T04:04:20.127Z",
+    "sourceHash": "6b280e0f8eb8e10adfac7bb30a5aebcdda190e224c6742b872222aa0e8b67bdf"
   },
   "reinforcement": {
     "title": "夏侯渊军团抵达后选方圆阵，夏侯渊与于禁编入后备席",
@@ -2960,8 +2960,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-11T09:53:35.040Z",
-    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
+    "capturedAt": "2026-12-26T04:17:32.659Z",
+    "sourceHash": "a6d158ec4d717b666623d1f7474d30d3801bb620c80f1b7d78440eb215688360"
   },
   "lesson-deploy": {
     "title": "合肥布阵与守城目标",
@@ -2972,20 +2972,20 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-11T09:53:36.517Z",
-    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
+    "capturedAt": "2026-12-26T04:17:33.916Z",
+    "sourceHash": "a6d158ec4d717b666623d1f7474d30d3801bb620c80f1b7d78440eb215688360"
   },
   "lesson-review": {
     "title": "合肥七日战果、双方逐队贡献与下一战",
     "file": "images/player-actions/lesson-review.webp",
     "group": "lessons",
-    "sample": "从历史战役目录进入合肥，以默认阵容和真实结算守城",
+    "sample": "合肥守军沿用上一步布阵，守城期限前一回合",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-11T09:54:13.596Z",
-    "sourceHash": "1da4969859c3a9891bea4bc84c5f294739ceb9f4cd809c3c8d85d53d10df7063"
+    "capturedAt": "2026-12-26T04:17:44.609Z",
+    "sourceHash": "a6d158ec4d717b666623d1f7474d30d3801bb620c80f1b7d78440eb215688360"
   },
   "opening-scout": {
     "title": "官渡曹操的可选首旬侦察目标",
@@ -3994,5 +3994,17 @@
     },
     "capturedAt": "2026-12-25T10:10:09.385Z",
     "sourceHash": "1b698420bb8d37827d3c822c065e98e1ea436e69c79807212eeef2bab8320a6d"
+  },
+  "stratagem-advance": {
+    "title": "确认疾风迅雷能续上吕布的战法突进",
+    "file": "images/player-actions/stratagem-advance.webp",
+    "group": "areaOrders",
+    "sample": "下邳吕布横冲后，张辽用疾风迅雷接续突进",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-26T04:04:25.985Z",
+    "sourceHash": "6b280e0f8eb8e10adfac7bb30a5aebcdda190e224c6742b872222aa0e8b67bdf"
   }
 }

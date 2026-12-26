@@ -1,5 +1,5 @@
-import {rank,fieldSide,fieldUnits,pointsOf,receipt,inOrder,alive,canFight,turned,contributes} from './field-rules.mjs';
-import {FIELD_BONDS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
+import {rank,fieldSide,fieldUnits,pointsOf,receipt,inOrder,alive,canFight,turned,contributes,ready} from './field-rules.mjs';
+import {ARCHER_COVER,FIELD_BONDS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
 import {charm} from './field-events.mjs';
 import {appendBattleLog} from './battle-log.mjs';
 import {unitTactics} from './tactics.mjs';
@@ -53,13 +53,22 @@ export function finishTacticBond(b,u,s,hit,api){
   return;
  }
  if(!api.link)return;
- let detail='';
+ let detail='',covered=false;
  if(s.id==='spearThrust'){
-  const guards=fieldUnits(b,u.side).filter(t=>t!==u&&hexDistance(u,t)<=2)
-   .sort((a,c)=>a.hp/a.initial-c.hp/c.initial||inOrder(a,c)).slice(0,2);
+  const nearby=fieldUnits(b,u.side).filter(t=>t!==u&&hexDistance(u,t)<=ARCHER_COVER.range);
+  const guards=nearby.sort((a,c)=>a.hp/a.initial-c.hp/c.initial||inOrder(a,c)).slice(0,2);
   if(!guards.length)return;
   for(const t of guards)api.shield(t,.12);
   detail='护住'+guards.map(t=>t.name).join('、');
+  if(api.link==='bondSiege'&&contributes(b,u)){
+   const cover=nearby.filter(t=>combatFamily(t)==='archer'&&ready(b,t)&&
+    !(t.field?.disarmUntil>b.tick)&&!(t.statuses.disarm?.until>b.tick)).slice(0,ARCHER_COVER.limit);
+   // One layer per cast. A second archer increases its size, not its lifetime.
+   if(cover.length&&api.shield(u,cover.length*ARCHER_COVER.fraction)>0){
+    covered=true;
+    detail+='，'+cover.map(t=>t.name).join('、')+'掩护'+u.name;
+   }
+  }
  }else if(s.id==='rush'){
   api.advance(u);detail='突进';
  }else if(s.id==='silencePlan'){
@@ -68,7 +77,7 @@ export function finishTacticBond(b,u,s,hit,api){
   detail='破甲 '+targets.map(t=>t.name).join('、');
  }else detail='全力一击';
  const label=FIELD_BONDS[api.link].name+' · '+s.name+'　'+detail;
- api.signal(u,label,{ongoing:true});
+ api.signal(u,label,covered?{tacticCooperation:true}:{ongoing:true});
 }
 export function expandCells(cells){
  const result=new Map();
