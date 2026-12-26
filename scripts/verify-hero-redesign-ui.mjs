@@ -1,8 +1,11 @@
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import {unitTactics} from '../tactics.mjs';
+import {tacticThresholdText} from '../tactic-tempo.mjs';
+import {HERO_TEAMS,createHeroBattle} from './hero-redesign-cases.mjs';
+import {importSaveFixture} from './save-fixture-ui-helpers.mjs';
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4414'},stdio:'pipe',windowsHide:true});
 let browser;
@@ -11,21 +14,32 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:4414/#strategy');
- // Exercise the actual import control with the authored, current-version save.
- await page.locator('[data-action="settings"]').first().click();
- await page.locator('#import-file').setInputFiles(resolve('outputs/hero-v44/playable/wei.json'));
- await page.locator('[data-action="loadout"]').first().click();
- await page.locator('#loadout-unit').selectOption('person-255');
- assert.ok((await page.locator('.compact-loadout').allTextContents()).some(t=>t.includes('王佐之才')&&t.includes('门槛 35')&&t.includes('施放消耗 10')));
- await page.locator('.compact-loadout [data-action="tactic-detail"][data-skill="unique-person-255"]').click();
- assert.ok((await page.locator('body').innerText()).includes('只支援其他友军'));
- mkdirSync('outputs/hero-v44/ui',{recursive:true});
- await page.screenshot({path:'outputs/hero-v44/ui/xunyu-desktop.png',fullPage:true});
- await page.setViewportSize({width:390,height:844});
+ const state=createHeroBattle(HERO_TEAMS.wei),out='outputs/hero-battles/ui';
+ const officer=state.battle.sides[0].units.find(u=>u.id==='person-255');
+ const skills=unitTactics(officer);
+ assert.ok(skills.length);
+ await page.addInitScript(()=>localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0})));
+ await page.goto('http://127.0.0.1:4414/');
+ await importSaveFixture(page,state);
+ await page.locator('[data-action="show-council"]:visible').first().click();
+ await page.locator('[data-action="loadout"]:visible').first().click();
+ await page.locator('#loadout-unit').selectOption(officer.id);
+ assert.equal(await page.locator('#loadout-unit option:checked').innerText(),officer.name);
+ const cards=page.locator('.compact-loadout:not(.muted)');
+ assert.equal(await cards.count(),skills.length);
+ for(const skill of skills){
+  const card=cards.filter({has:page.locator(`[data-skill="${skill.id}"]`)});
+  assert.equal(await card.locator('h3').innerText(),skill.name);
+  assert.ok((await card.locator('footer').innerText()).includes(tacticThresholdText(skill)));
+ }
+ await cards.first().locator('[data-action="tactic-detail"]').click();
+ await page.locator('.text-detail-view').waitFor();
+ mkdirSync(out,{recursive:true});
+ await page.screenshot({path:out+'/xunyu-desktop.png',fullPage:true});
+ await page.setViewportSize({width:844,height:390});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await page.screenshot({path:'outputs/hero-v44/ui/xunyu-mobile.png',fullPage:true});
+ await page.screenshot({path:out+'/xunyu-mobile.png',fullPage:true});
  assert.deepEqual(errors,[]);
- writeFileSync('outputs/hero-v44/ui/result.json',JSON.stringify({passed:true,checks:['规则44战役实际导入','荀彧额外专属','门槛35与消耗10可见','明确仅支援其他友军','桌面与手机无横向溢出','无页面脚本错误']},null,2));
- console.log('PASS: 战役导入、荀彧专属与桌面/手机布局');
+ writeFileSync(out+'/result.json',JSON.stringify({passed:true,rulesVersion:state.rulesVersion,officer:officer.id,tactics:skills.map(s=>s.id)},null,2));
+ console.log('战役导入、荀彧当前战法和横屏布局检查通过');
 }finally{await browser?.close();server.kill();}

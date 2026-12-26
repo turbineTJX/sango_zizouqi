@@ -1,17 +1,24 @@
-import test, { before } from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { dirname, resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { snapshot, readJSON, writeJSON, verifySnapshot } from '../scripts/ai-validation/storage.mjs';
 import { runWorker } from '../scripts/ai-validation/cli.mjs';
 import { BATTLE_CASES } from '../scripts/ai-validation/rules.mjs';
 
 let directory, source;
+const scratch = resolve('.local');
 before(async () => {
-  await mkdir('.local', { recursive: true });
-  directory = await mkdtemp(resolve('.local/ai-validation-runtime-'));
+  await mkdir(scratch, { recursive: true });
+  directory = await mkdtemp(join(scratch, 'ai-validation-runtime-'));
   source = await snapshot(process.cwd(), join(directory, 'source'));
+});
+
+after(async () => {
+  if (!directory) return;
+  assert.equal(dirname(directory), scratch);
+  await rm(directory, { recursive: true, force: true, maxRetries: 3 });
 });
 
 async function run(id, body) {

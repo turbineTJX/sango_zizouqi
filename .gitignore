@@ -4,7 +4,14 @@ test-results/
 .local/
 dist/
 art.local.json
-outputs/local-art/
+__pycache__/
+*.py[co]
+
+# Local test evidence, experiments and scratch exports.
+/outputs/
+/work/
+/--out=work/
+
 # The desktop manual ships these screenshots with the application.
 !docs/images/player-actions/*.webp
 # Shared UI material is a source dependency, including in offline builds.
@@ -20,4 +27,9 @@ outputs/local-art/
 !ui-materials/standard.svg
 !ui-materials/menu-brush.svg
 !ui-materials/roundel.svg
+!ui-materials/battle-ground.webp
+!ui-materials/battle-trees.webp
+!ui-materials/battle-water.webp
+!ui-materials/river-command.webp
+!ui-materials/selection-atlas.webp
 !ui-fonts/noto-serif-sc.woff2

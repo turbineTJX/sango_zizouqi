@@ -1,1 +1,0 @@
-Domestic proposals UI passed: unpaid review, deny/approve, close/reopen, reload, auto approval and mobile layout.

@@ -15,5 +15,7 @@
 *.woff binary
 *.woff2 binary
 
-# Generated design tables are compared directly with the generator's LF output.
+# These generated files are compared directly with the generator's LF output.
 docs/design-tables/*.md text eol=lf
+docs/manual/coverage.json text eol=lf
+docs/manual/sync-status.json text eol=lf
