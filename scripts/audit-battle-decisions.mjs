@@ -1,8 +1,9 @@
-// Compare legal changes to the player's setup or orders. Keep the opponent,
-// events and reinforcement budgets of the swapped template intact.
+// Default: pair each full AI vs AI battle with one preselected plan.
+// --validation runs a separate batch. --variants isolates individual choices.
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
-import {historicalBattleDraft} from '../historical-battle-library.mjs';
+import {historicalBattleDraft,HISTORICAL_BATTLES} from '../historical-battle-library.mjs';
+import {matchAIOpponent,sideGame,playerOrder} from './audit-officer-counterplay.mjs';
 import {swapCustomBattle} from '../custom-battle.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {newScenarioSetup,newBattleSetup,applyBattleSetup,changeScenarioSetup,scenarioSetupDraft} from '../scenario-setup.mjs';
@@ -74,22 +75,57 @@ export function orderDecision(b,{key,variant}){
   if(!issueCommand(b,k,point))return [b.tick,k,point?.x,point?.y];
  }
 }
-export function runDecision(p,observe=()=>{}){
- const s=prepareDecision(p),b=s.battle,orders=[];
+function fight(s,p,command,observe=()=>{}){
+ const b=s.battle,orders=[],enemyOrders=[],aiSides=command?[1]:[0,1];
+ const record=(list,r)=>{
+  const {key,target}=r.lastCommand;
+  list.push([b.tick,key,target?.x,target?.y]);
+ };
  observe(s,'setup');
  assert.equal(lockDeployment(b),null);
  observe(s,'start');
  while(!b.result){
-  stepBattle(b,{pauseForReinforcements:false});
+  const before=b.commandSerial,opposing=b.enemyCommand.commandSerial;
+  stepBattle(b,{aiSides,pauseForReinforcements:false});
   observe(s,'step');
-  const order=orderDecision(b,p);
-  if(order){orders.push(order);observe(s,'order');}
+  if(!b.result)command?.(b,p);
+  if(b.enemyCommand.commandSerial!==opposing)record(enemyOrders,b.enemyCommand);
+  if(b.commandSerial!==before){record(orders,b);observe(s,'order');}
  }
  validateSave(structuredClone(s));
  const top=b.sides[0].units.map(u=>[u.name,u.contribution.damage]).sort((a,c)=>c[1]-a[1])[0];
  settleBattle(s);observe(s,'report');
  const stats=s.report.stats.map(r=>({loss:r.initial-r.remaining,wounded:r.wounded,remaining:r.remaining}));
- return {...p,win:b.result.winner===0,tick:b.tick,top,orders,stats};
+ return {winner:b.result.winner,reason:b.result.reason,tick:b.tick,top,orders,enemyOrders,stats};
+}
+export function runDecision(p,observe){
+ const outcome=fight(prepareDecision(p),p,orderDecision,observe);
+ return {...p,...outcome,win:outcome.winner===0};
+}
+
+export function preparePair({key,seed,swapped=true}){
+ const p={key,seed,swapped};
+ const auto=sideGame({...p,mode:'auto'});
+ const custom=swapped&&Object.hasOwn(plans,key);
+ const player=custom?prepareDecision({...p,variant:'area'}):sideGame({...p,mode:'play'});
+ const fixed=custom&&plans[key].troops?prepareDecision({...p,variant:'original'}):null;
+ const allocation=army=>new Map(army.units.map(u=>[u.id,u.initial]));
+ for(const state of [player,fixed].filter(Boolean)){
+  matchAIOpponent(state.battle,auto.battle);
+  if(state===fixed||!fixed)assert.deepEqual(allocation(state.battle.sides[0]),allocation(auto.battle.sides[0]));
+ }
+ return {auto,player,fixed,command:custom?orderDecision:playerOrder};
+}
+export function compareDecisions(p,observers={}){
+ const {auto,player,fixed,command}=preparePair(p);
+ return {...p,seed:auto.seed,defaultSeed:p.seed===undefined,
+  auto:fight(auto,p,null,observers.auto),
+  player:fight(player,{...p,variant:'area'},command,observers.player),
+  fixed:fixed?fight(fixed,{...p,variant:'original'},command,observers.fixed):undefined};
+}
+export function pairedCases(seeds=[undefined]){
+ return seeds.flatMap(seed=>HISTORICAL_BATTLES.flatMap(({id:key})=>
+  [false,true].map(swapped=>({key,seed,swapped}))));
 }
 export function decisionCases(seeds=[undefined]){
  return seeds.flatMap(seed=>Object.keys(plans).flatMap(key=>
@@ -98,5 +134,8 @@ export function decisionCases(seeds=[undefined]){
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const seeds=process.argv.includes('--validation')?[617113,937181,567301,38011]:[undefined];
- for(const p of decisionCases(seeds))console.log(JSON.stringify(runDecision(p)));
+ const variants=process.argv.includes('--variants');
+ for(const p of variants?decisionCases(seeds):pairedCases(seeds)){
+  console.log(JSON.stringify(variants?runDecision(p):compareDecisions(p)));
+ }
 }

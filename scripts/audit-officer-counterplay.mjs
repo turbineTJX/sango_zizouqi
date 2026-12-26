@@ -12,7 +12,7 @@ import {appointBattleRoles} from '../battle-appointments.mjs';
 import {chooseBattleFormation} from '../battle-formations.mjs';
 import {newBattleSetup,changeScenarioSetup,applyBattleSetup} from '../scenario-setup.mjs';
 import {hidden} from '../battle-status-rules.mjs';
-import {momentField,playXiapiOrder,caoXingOrders} from './officer-moments-lab.mjs';
+import {momentField,caoXingOrders} from './officer-moments-lab.mjs';
 import {xiapiCompany} from './xiapi-player-lab.mjs';
 
 const wei=[3000,5000,4000,8000,6000,4000],shu=[8000,7000,4000,4000,3000,4000];
@@ -53,7 +53,7 @@ export function sideGame({key,swapped=true,heavy=false,seed,mode='play'}){
  if(mode==='play'&&key==='xiapi'&&!swapped)return xiapiCompany(seed,{sixth:'cao'});
  let state=generateBattle(draft);
  const b=state.battle;
- if(mode==='auto'){planBattleCouncilsAI(b);return state;}
+ if(mode==='auto'){planBattleCouncilsAI(b,[0,1]);return state;}
  // Same CPU preview for all matched player runs. Its order of battle is
  // generated once by the game, with no player formation supplied to it.
  if(mode==='placement'||mode==='default')planBattleCouncilAI(b,0);
@@ -82,7 +82,14 @@ export function sideGame({key,swapped=true,heavy=false,seed,mode='play'}){
 
 export function playerOrder(b,{key,swapped=true}){
  if(b.result||b.commandProgress<COMMAND_RESOURCE.capacity)return;
- if(key==='xiapi'&&!swapped)return playXiapiOrder(b,caoXingOrders);
+ if(key==='xiapi'&&!swapped){
+  // A different seed can rout the provider or move the target out of range.
+  // Keep the attempt on its scheduled turn. Only successful orders count.
+  const order=caoXingOrders.find(([tick])=>tick===b.tick);
+  if(!order)return false;
+  const [,command,x,y]=order;
+  return !issueCommand(b,command,{x,y,rotation:0});
+ }
  const order=history.has(key)?plans[key][Number(swapped)]?.order:swapped?counters[key].order:
   directOrders[key];
  const choices=battleStratagems(b);
@@ -99,8 +106,26 @@ export function playerOrder(b,{key,swapped=true}){
  }
 }
 
+// generateBattle supplies a preview for the player. The two-AI council
+// proposes both armies independently, and may choose different starters.
+// Reuse that exact opposing proposal before locking the player's setup.
+export function matchAIOpponent(player,auto){
+ const {sides:[ours,enemy],...board}=player;
+ const {sides:[base,opponent],...reference}=auto;
+ assert.deepEqual(board,reference);
+ assert.equal(player.deploymentLocked,false);
+ const roster=a=>a.units.map(u=>[u.id,u.armyId,u.level,u.arrivalTick]).sort(([a],[b])=>a.localeCompare(b));
+ const troops=a=>a.units.reduce((n,u)=>n+u.initial,0);
+ for(const [a,b] of [[ours,base],[enemy,opponent]]){
+  assert.deepEqual(roster(a),roster(b));
+  assert.equal(troops(a),troops(b));
+ }
+ player.sides[1]=structuredClone(opponent);
+}
+
 export function runDuel(p,watch){
  const s=sideGame(p),b=s.battle;
+ if(p.mode!=='auto')matchAIOpponent(b,sideGame({...p,mode:'auto'}).battle);
  const ai=p.mode==='auto'||p.mode==='default'||p.mode==='placement'||p.mode==='formation';
  const army=b.sides.map(a=>a.units.map(u=>[u.id,u.type,u.initial,u.x,u.y]));
  const orders=[],peak=[null,null],who=new Map(b.sides.flatMap(a=>a.units).map(u=>[u.id,u]));
@@ -124,7 +149,7 @@ export function runDuel(p,watch){
  validateSave(structuredClone(s));
  settleBattle(s);
  const stats=s.report.stats.map(r=>({loss:r.initial-r.remaining,wounded:r.wounded,killed:r.killed}));
- return {...p,win:b.result.winner===0,tick:b.tick,army,orders,peak,stats};
+ return {...p,win:b.result.winner===0,winner:b.result.winner,tick:b.tick,army,orders,peak,stats};
 }
 export function cases({validation=false,historical=false,additional=false}={}){
  const batch=historical?[undefined]:additional?seeds.additional:validation?seeds.validation:seeds.dev;
