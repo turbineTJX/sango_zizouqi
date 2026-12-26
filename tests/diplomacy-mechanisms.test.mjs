@@ -341,14 +341,17 @@ test('intercepting a signed ransom transfers custody at the road contact and ref
  const delivered=peaceful.campaign.diplomacy.contracts.find(c=>c.id===p.id),payment=delivered.clauses.find(c=>c.kind==='gold');
  assert.equal(delivered.status,'signed');assert.equal(payment.delivered,0);
  const payer=lordCity(peaceful,'cao'),recipient=lordCity(peaceful,'sunce');
- // The real escort pays daily fares from the receiving city until handoff.
+ // A free officer at the prison can escort directly. Track their actual
+ // home city separately from the city that will receive the ransom.
  const escort=servingPeople(peaceful).get(delivered.clauses.find(c=>c.kind==='prisoner').carrierId);
- assert.equal(escort.unit.mission.homeCity,recipient.id);
+ const escortCity=peaceful.cities.find(c=>c.id===escort.unit.mission.homeCity);
+ assert.equal(escortCity.owner,'sunce');
  // The faction budget includes every mission. The payers of other fares
  // can be other cities, including when an envoy belongs to this same lord.
  const firstFare=peaceful.campaign.activity.nextSequence;
  const policy=peaceful.campaign.diplomacy.policies.sunce;
- const payerGold=payer.gold,recipientGold=recipient.gold,fares=policy.fees,turn=policy.feeTurn,escortFares=delivered.expenses.sunce;
+ const payerGold=payer.gold,recipientGold=recipient.gold,escortGold=escortCity.gold;
+ const fares=policy.fees,turn=policy.feeTurn,escortFares=delivered.expenses.sunce;
  untilDiplomatic(peaceful,()=>payment.status==='done');
  assert.equal(payment.delivered,gold.amount);
  assert.equal(policy.feeTurn,turn);
@@ -356,9 +359,16 @@ test('intercepting a signed ransom transfers custody at the road contact and ref
  const receipts=peaceful.campaign.activity.nodes.filter(n=>n.sequence>=firstFare&&n.faction==='sunce'&&n.phase.startsWith('fare-'));
  const expense=items=>items.reduce((n,r)=>n+r.result.fare,0);
  assert.equal(expense(receipts),policy.fees-fares);
- const paidHere=expense(receipts.filter(n=>n.cityId===recipient.id));
- assert.ok(paidHere>=delivered.expenses.sunce-escortFares);
- assert.equal(payer.gold,payerGold);assert.equal(recipient.gold,recipientGold+payment.amount-paidHere);
+ const escortReceipts=receipts.filter(n=>n.officerId===escort.unit.id);
+ assert.ok(escortReceipts.length&&escortReceipts.every(n=>n.cityId===escortCity.id));
+ assert.equal(expense(escortReceipts),delivered.expenses.sunce-escortFares);
+ // Include paid jobs that actually started during the handoff interval.
+ const spent=city=>expense(receipts.filter(n=>n.cityId===city.id))+peaceful.campaign.activity.nodes
+  .filter(n=>n.sequence>=firstFare&&n.cityId===city.id&&n.category==='domestic'&&n.phase==='start')
+  .reduce((sum,n)=>sum+n.result.cost,0);
+ assert.equal(payer.gold,payerGold);
+ assert.equal(recipient.gold,recipientGold+payment.amount-spent(recipient));
+ if(escortCity!==recipient)assert.equal(escortCity.gold,escortGold-spent(escortCity));
  const handoff=delivered.clauses.find(c=>c.kind==='prisoner');
  assert.equal(handoff.delivered,1);
  const returned=peaceful.campaign.idle.find(o=>o.unit.id===prisoner.id);

@@ -1,5 +1,5 @@
 // node scripts/audit-domestic-development.mjs warlords-194 417 360 [source] [output directory]
-// Opening checks: opening / balanced. Matched 60-day runs: wu / xuchang.
+// Opening checks: opening / balanced / appointments. See pairs for matched 60-day runs.
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {mkdirSync,writeFileSync} from 'node:fs';
@@ -42,7 +42,9 @@ observer.deregister();
 const {NATIONAL_SCENARIOS}=await load('national-scenarios');
 const {cityPersonnel}=await load('city-personnel');
 const {assignDomestic,domesticPriority,setDomesticPriority,setDomesticAutoApprove,TECHS}=await load('domestic');
-const {fillFactionAppointments,setCityFocus}=await load('faction-affairs');
+const {fillCityAppointments,fillFactionAppointments,setCityFocus}=await load('faction-affairs');
+const {prepareEnemyDomestic}=await load('talent-lifecycle');
+const {requestStrategicOrder}=await load('strategic-orders');
 const {supportedSoldiers}=await load('economy');
 const {grainCapacity}=await load('city-resources');
 const {ECONOMY_RULES}=await load('data/design/economy-rules');
@@ -78,31 +80,78 @@ function opening(){
  result.summary={cities:result.cities.length,both:result.cities.filter(c=>c.working===2).length};
 }
 
+// Compare the jobs themselves before military orders change the available pool.
+function appointments(){
+ result.cities=[];
+ for(const spec of NATIONAL_SCENARIOS){
+  const ai=newCampaign(seed,spec.id,spec.factions[0],{allAI:true});
+  prepareEnemyDomestic(ai);
+  for(const f of spec.factions){
+   const player=newCampaign(seed,spec.id,f),priority=domesticPriority(ai,f);
+   assert.equal(setDomesticPriority(player,priority),null);
+   const cities=ai.cities.filter(c=>c.owner===f);
+   for(const c of cities)if(c.domestic.focus)assert.equal(setCityFocus(player,c.id,c.domestic.focus.mode),null);
+   assert.equal(fillFactionAppointments(player).error,undefined);
+   for(const c of cities){
+    const posts=w=>jobs(w,c).map(a=>[a.officerId,a.direction,!!a.automatic]).sort();
+    const staff=posts(player);
+    assert.deepEqual(posts(ai),staff,[spec.id,f,c.name].join(' '));
+    result.cities.push({scenario:spec.id,f,city:c.name,priority,focus:c.domestic.focus?.mode,staff});
+   }
+  }
+ }
+ result.summary={scenarios:NATIONAL_SCENARIOS.length,cities:result.cities.length};
+}
+
+const xu=['guandu-200','cao','xuchang'],wu=['warlords-194','force-24','town-24'];
+const xin=['red-cliffs-208','force-2','town-29','military'];
+const pairs={
+ wu,'wu-rotate':wu,xuchang:xu,'xuchang-six':xu,'xuchang-commerce':[...xu,'commerce'],
+ 'jianye-tech':['guandu-200','sunce','town-23','technology'],
+ 'xinye-military':xin,'xinye-spare':xin
+};
 function paired(){
- const small=name==='wu',id=small?'town-24':'xuchang';
- const s=small?newCampaign(seed,'warlords-194','force-24'):newCampaign(seed,'guandu-200','cao');
- if(small)assert.equal(setDomesticPriority(s,['military',...domesticPriority(s).filter(d=>d!=='military')]),null);
+ const [spec,faction,id,focus]=pairs[name],s=newCampaign(seed,spec,faction);
+ if(id==='town-24')assert.equal(setDomesticPriority(s,['military',...domesticPriority(s).filter(d=>d!=='military')]),null);
  setDomesticAutoApprove(s,true);
+ if(focus)assert.equal(setCityFocus(s,id,focus),null);
  assert.ok(fillFactionAppointments(s).count);
  const snapshot=serializeCampaign(s);
  for(const manual of [false,true]){
   const w=validateCampaign(JSON.parse(snapshot)),c=w.cities.find(x=>x.id===id);
   const people=cityPersonnel(w,id).map(o=>o.unit);
   const roster=()=>jobs(w,c).map(a=>a.officerId).sort();
-  const original=roster();assert.equal(original.length,small?2:6);
-  const move=(who,dir)=>assert.equal(assignDomestic(w,id,dir,people.find(u=>u.name===who).id),null);
+  const original=roster();
+  assert.equal(original.length,{'town-24':2,xuchang:focus?7:6,'town-23':7,'town-29':8}[id]);
+  const officer=who=>people.find(u=>u.name===who).id;
+  const move=(dir,...names)=>{for(const who of names)assert.equal(assignDomestic(w,id,dir,officer(who)),null);};
   if(manual){
-   if(small)move('严舆','military');
-   else {move('郭嘉','commerce');move('陈群','technology');}
+   if(id==='town-24')move('military','严舆');
+   else if(id==='town-23'){move('technology','周瑜','鲁肃');move('commerce','程秉');}
+   else if(id==='town-29'){move('military','关羽','张飞');move('martial','周仓','赵云');}
+   else if(focus){move('commerce','荀彧','郭嘉');move('technology','荀攸');}
+   else {move('commerce','郭嘉');move('technology','陈群');}
   }
   assert.deepEqual(roster(),original);
+  if(manual&&name==='xinye-spare'){
+   move('commerce','马良','伊籍');move('agriculture','诸葛亮','黄月英');move('technology','庞统','徐庶');
+   assert.equal(roster().length,original.length+3);
+  }
   for(let d=1;d<=60;d++){
    if(w.campaign.phase==='planning'){
-    if(d>1)assert.equal(fillFactionAppointments(w).error,undefined);
+    if(d>1&&name==='xuchang-six'){
+     // Do not silently replace the vacant farmer with a seventh resident.
+     for(const other of w.cities)if(other.owner===faction&&other.id!==id)fillCityAppointments(w,other);
+    }else if(d>1)assert.equal(fillFactionAppointments(w).error,undefined);
+    if(manual&&name==='wu-rotate'&&d===21){
+     const order=requestStrategicOrder(w,{kind:'assign',cityId:id,direction:'commerce',officerIds:[officer('严舆')]},'after');
+     assert.ok(order.queued||order.applied,order.error);
+    }
     assert.equal(beginExecution(w),null);
+    if(name==='xuchang-six')assert.deepEqual(roster(),original);
    }
    assert.ok(advanceCampaignDay(w).dayEnded);
-   if(d%10===0)result.turns.push({manual,d,...supportedSoldiers(w,c),gold:c.gold,grain:c.grain,reserve:c.manpower,
+   if(d%10===0)result.turns.push({manual,d,owner:c.owner,staff:roster(),...supportedSoldiers(w,c),gold:c.gold,grain:c.grain,reserve:c.manpower,
     market:c.commerce,barracks:c.barracks,tech:[...c.domestic.techs],progress:c.domestic.research?.progress||0});
   }
   validate(w);
@@ -187,6 +236,7 @@ function campaign(){
  assert.equal(result.through,days);validate(s);
 }
 if(['opening','balanced'].includes(name))opening();
-else if(['wu','xuchang'].includes(name))paired();
+else if(name==='appointments')appointments();
+else if(Object.hasOwn(pairs,name))paired();
 else campaign();
 result.checked=true;save();console.log(JSON.stringify(result.summary));

@@ -292,7 +292,7 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
  const wellStocked=c.grain>=(grainCapacity(c)-ECONOMY_RULES.capacity.grainHeadroom)*DEVELOPMENT.storageShare;
  // The opening stock includes returned marching provisions. Wait for an
  // actual payroll/harvest before treating a full store as recurring surplus.
- const automatic=c.payroll.lastTurn>0&&(assignment.automatic||isAIControlled(s,c.owner))&&!focusDirections(cityFocus(c)).includes(assignment.direction);
+ const automatic=c.payroll.lastTurn>0&&assignment.automatic&&!focusDirections(cityFocus(c)).includes(assignment.direction);
  const mobilizing=automatic&&isAIControlled(s,c.owner)&&strategicDemand(s,c.id)?.kind==='capture';
  const supply=automatic&&['commerce','agriculture'].includes(assignment.direction)
   ?foodInvestment(c,income.grain,cityFoodReserve(s,c,10),committedGrain):null;

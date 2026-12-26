@@ -39,7 +39,10 @@ test('同样一级市场，实际入库三倍及五倍，额外额度只给本�
   const {s,c,post}=fixture();
   // Make operating the existing market the only commercial task in this mechanism test.
   for(const [id,def] of Object.entries(ACTIONS))if(def.direction==='commerce'&&id!=='fair')c.domestic.cooldowns[id]=10000;
-  post('commerce',worker,helper);beginDomesticTurn(s);
+  post('commerce',worker,helper);
+  // Isolate this market's actual settlement from other cities' staffing
+  // and their draws on the national domestic random stream.
+  s.campaign.phase='executing';beginDomesticTurn(s);
   const gold=c.gold;
   for(let i=1;i<=10;i++){s.campaign.day=i;finishDomesticDay(s);}
   const r=s.campaign.domestic.cooperation[c.id+':commerce'];

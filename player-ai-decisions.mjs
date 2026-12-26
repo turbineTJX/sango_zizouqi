@@ -2,9 +2,9 @@
 // is an explicit AI choice; it still uses the common legality and settlement.
 const entry=(pages,shared,ai,policy)=>({pages,shared,ai,policy});
 export const PLAYER_AI_DECISIONS=Object.freeze({
- domestic:entry(['city','domestic','appoint','personnel'],[['domestic.mjs','assignDomestic'],['domestic.mjs','dismissDomestic'],['officer-recommendation.mjs','rankOfficerCandidates']],[['talent-lifecycle.mjs','prepareEnemyDomestic']],'按本城真实需求补任；保留已开始工作'),
+ domestic:entry(['city','domestic','appoint','personnel'],[['domestic.mjs','assignDomestic'],['domestic.mjs','dismissDomestic'],['officer-recommendation.mjs','rankOfficerCandidates']],[['talent-lifecycle.mjs','prepareEnemyDomestic']],'与玩家统一委任共用本城自动选人和补缺，保留已开始工作'),
  proposals:entry(['proposals'],[['domestic.mjs','actionCandidates'],['domestic.mjs','decideDomesticProposal'],['domestic.mjs','setGovernorApproval']],[['domestic.mjs','beginDomesticTurn']],'旬初集中提案与批准；旬内完工后仅接续无需批准事务，否则空闲，同一预算和开办处理器'),
- priority:entry(['affairs'],[['domestic.mjs','setDomesticPriority'],['faction-affairs.mjs','fillFactionAppointments'],['faction-affairs.mjs','setCityFocus'],['faction-affairs.mjs','keepCityAppointment']],[['talent-lifecycle.mjs','prepareEnemyDomestic'],['faction-affairs.mjs','prepareCityAppointments']],'本城重心优先，手动任职和待命令优先保留。AI 默认按缺口选人'),
+ priority:entry(['affairs'],[['domestic.mjs','setDomesticPriority'],['faction-affairs.mjs','fillFactionAppointments'],['faction-affairs.mjs','setCityFocus'],['faction-affairs.mjs','keepCityAppointment']],[['talent-lifecycle.mjs','prepareEnemyDomestic'],['faction-affairs.mjs','fillCityAppointments']],'各势力自定顺序与重心，统一委任和按重心选人共用同一流程，手动任职和待执行命令优先'),
  budgets:entry(['budget'],[['city-budget.mjs','cityBudget'],['city-budget.mjs','setCityBudget']],[['strategic-ai.mjs','strategicCityBudget'],['strategic-ai.mjs','manageStrategicEconomy']],'城市保留底线采用保存值；动态需求随真实军政办理估算'),
  governor:entry(['governor'],[['strategic-campaign.mjs','appointGovernor']],[['talent-lifecycle.mjs','prepareEnemyDomestic']],'从合法驻城人选按共用太守评分任命'),
  scouting:entry(['scouting'],[['scouting.mjs','dispatchScout'],['scouting.mjs','recallScout']],[['strategic-scouting-ai.mjs','planStrategicScouting']],'合法周边终点、实际负责人、共同每日行程与情报期限'),
