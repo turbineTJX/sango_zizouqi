@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {createScenario} from '../scenarios.mjs';
 import {deployUnit,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {unitTactics} from '../tactics.mjs';
+import {setStatus} from '../battle-status-effects.mjs';
+import {battleUnitSummary} from '../battle-info.mjs';
 import {rank} from '../field-rules.mjs';
 import {beforeBasic,afterBasic} from '../field-actions.mjs';
 import {createDecoy,decoyTargets} from '../battle-status-rules.mjs';
@@ -46,6 +48,28 @@ for(const [side,type,allies] of [[0,'crossbow',['liao']],[1,'longbow',['liao','y
   assert.deepEqual(copy.battle,b);
  });
 }
+
+for(const side of [0,1])test('奇兵追射需要命中前已有控制和有效的近战牵制，不能自己起手再追射 '+side,()=>{
+ const {b,army,u,target}=scene({side});
+ const ally=army.units.find(t=>t!==u);
+ Object.assign(ally,sideCell({x:6,y:3},side));
+ const snap=beforeBasic(b,u,target),shots=[];
+ const api={hit(_a,t,k){shots.push([t.id,k]);return 50;}};
+ assert.equal(snap.pursuit,undefined);
+ setStatus(b,target,'seal',4);
+ afterBasic(b,u,target,snap,api);assert.deepEqual(shots,[]);
+ const follow=beforeBasic(b,u,target);
+ assert.equal(follow.pursuit,'bondAmbush');
+ if(!side)assert.match(Object.fromEntries(battleUnitSummary(b,u))['普攻配合'],/150%/);
+ afterBasic(b,u,target,follow,api);
+ assert.deepEqual(shots,[[target.id,1.5]]);assert.equal(u.intent,28);
+ assert.match(army.field.receipts.bondAmbush.text,/追射/);
+ for(const prop of ['disengage','withdrawing']){
+  ally[prop]=true;assert.equal(beforeBasic(b,u,target).pursuit,undefined);ally[prop]=false;
+ }
+ setStatus(b,ally,'stun',3);
+ assert.equal(beforeBasic(b,u,target).pursuit,undefined);
+});
 
 test('奇兵不足三点、非持有者或非弓弩保留普通攻击战意',()=>{
  for(const [options,expected] of [[{allies:['yu']},2],[{id:'person-170'},3],[{type:'spear'},3]]){

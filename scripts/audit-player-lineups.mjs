@@ -151,8 +151,8 @@ export function faceOff(plan,rival,seed,observe){
 export function switches(){
  const choices={
   tao:['lu','caoBow'],family:['lu','wei','sima-mirror','charm'],dragon:['lu','wei'],
-  phoenix:['lu','caoBow'],lu:['relief','arrows'],arrows:['lu','caoRide'],wei:['lu','tao'],
-  fire:['kong-debate','family','sima-veteran'],charm:['family','sima-mirror','caoRide'],
+  phoenix:['lu','caoBow'],lu:['relief','arrows'],arrows:['lu','caoRide'],wei:['lu','tao','tigers'],
+  fire:['kong-debate','family','sima-veteran'],charm:['family','sima-mirror','caoRide','tigers'],
   tigers:['lu','sima-poison'],halberds:['lu','wei','regents','sima-mirror','sima-veteran'],
   relief:['lu','arrows','caoBow','sima-veteran'],regents:['lu','arrows','tao','tigers'],
   caoRide:['lu','family','sima-veteran','charm'],caoBow:['lu','arrows','tigers'],
@@ -180,7 +180,10 @@ export function challenges(){
   ['arrows','lu'],['arrows-ward','lu'],['family-wing','wei'],['family-restore','wei'],
   ['relief','lu'],['lu','relief'],['relief-carry','lu'],['relief-carry','arrows'],
   ['family','caoRide'],['caoRide','family'],['caoRide','sima-veteran'],['sima-veteran','caoRide'],
-  ['sima-veteran','family'],['family','sima-veteran'],['kong-debate','fire'],['fire','kong-debate']
+  ['sima-veteran','family'],['family','sima-veteran'],['kong-debate','fire'],['fire','kong-debate'],
+  ['fire','tigers'],['tigers','fire'],['tao','lu'],['lu','tao'],
+  ['regents-tiger','lu'],['lu','regents-tiger'],['charm-fire','tigers'],['tigers','charm-fire'],
+  ['wei-intercept','tigers'],['tigers','wei-intercept'],['caoDual-intercept','tigers'],['tigers','caoDual-intercept']
  ]){
   for(const seed of [...development,...validation])list.push([byKey(team),seed,false,{},byKey(rival)]);
  }

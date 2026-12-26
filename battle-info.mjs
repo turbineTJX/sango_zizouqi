@@ -1,9 +1,10 @@
-import {battleSupplyPenalty} from './unit-stats.mjs';
+import {battleSupplyPenalty,unitAttributes} from './unit-stats.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {roundResult} from './number-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {isDeploying,isReinforcementCouncil,attackRange,battleReadyTactic,battleStratagems} from './engine.mjs';
-import {pinningSpear} from './engagement.mjs';
+import {pinningSpear,isTargetable,canStrikeFrom} from './engagement.mjs';
+import {pursuit} from './field-actions.mjs';
 import {hexDistance} from './hex-grid.mjs';
 import {battleHealth} from './battle-health-view.mjs';
 import {hasStatus,unitTactics,openingTacticTarget,personalTactic} from './tactics.mjs';
@@ -27,6 +28,20 @@ const fields=rows=>`<dl class="battle-info-fields">${rows.flatMap(([label,value]
 function activeTacticLabel(u){
  const aim=u.tacticAim||u.movementAim;
  return aim?personalTactic(u,aim.skillId).name+' · '+(u.tacticAim?'蓄势':'推进'):'';
+}
+function pursuitHint(b,u){
+ if(hasStatus(b,u,'disarm')||u.field?.disarmUntil>b.tick)return;
+ const {range,minRange}=unitAttributes(u,b);
+ const names=[];
+ for(const t of b.sides[1-u.side].units){
+  const key=pursuit(b,u,t);
+  if(!key||!isTargetable(b,t,u)||!canStrikeFrom(b,u,t))continue;
+  const d=hexDistance(u,t);
+  if(d>range||d<minRange)continue;
+  names.push(t.name);
+  if(key==='bondRelief')return '普攻'+t.name+'时可消耗 40 战意，追加 200% 威力一击';
+ }
+ if(names.length)return '普攻'+names.join('、')+'时可追加 150% 威力一箭，前排须保持牵制';
 }
 function formationHint(b,u){
  const aim=u.tacticAim||u.movementAim;
@@ -67,6 +82,7 @@ function counterHint(b,u){
  if(u.isDecoy||hidden(b,u))return;
  const skill=unitTactics(u).find(s=>s.upgrade);
  if(!skill)return;
+ if(skill.id==='discern')return '有盾、减伤、突进或方阵时容易被破计重创。跟敌军拉开距离，再给主力加盾';
  if(skill.id==='breakout'){
   const guard=pinningSpear(b,u,{braced:true});
   if(guard)return guard.name+'的方阵正强拦此骑，压住无双追击和攻速。横冲仍会造成伤害';
@@ -174,6 +190,8 @@ export function battleUnitSummary(b,u){
   if(u.side===0&&contributes(b,u)&&!u.disengage){
    const hint=formationHint(b,u),recover=rallyCandidate(b,u);
    if(hint)rows.push(['战法配合',hint]);
+   const follow=pursuitHint(b,u);
+   if(follow)rows.push(['普攻配合',follow]);
    if(recover)rows.push(['军略重整','保持羁绊满档，施放军略可恢复'+recover.name+'一次并清除冷却']);
   }
  }

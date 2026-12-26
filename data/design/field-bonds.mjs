@@ -98,8 +98,8 @@ export const FIELD_BONDS={
   plan:"把孙策对准密集前排，让前队在自己后排身上撞停",counter:"给前排留退路，或用方阵顶住冲击",
   groups:[["person-338","person-651","person-347","person-516","liao","person-119","dun"],["person-366","person-543"],["person-371"]]},
  bondRelief:{
-  name:'神速',group:'统御',actions:["后备和援军入场战意 +5","后备和援军入场战意 +10","首支已到且可出场的后备立即额外上阵，带满战意。常规六队能打成七队同场"],
-  plan:"把一支重兵放在后备队首，选好入场一路，打出局部兵力优势",counter:"打击补入位置，或集中先破另一路",
+  name:'神速',group:'统御',actions:["后备和援军入场战意 +5","后备和援军入场战意 +10","首支已到且可出场的后备立即额外上阵，带满战意。该队战意至少 80 时，普攻被另一友军近战牵制的目标，消耗 40 战意追加一次 200% 威力追击，与奇兵追射不叠加"],
+  plan:"重兵放在后备队首，前排先贴住敌人，再让援军追击",counter:"打断前排牵制，或先削减援军战意",
   groups:[["person-427","person-341","person-382","person-410","person-33","person-205","person-293","person-544","person-93","person-525","person-655","person-134","person-254","person-210","person-49","person-228","person-289","person-609","person-137","person-226"],["person-478","he"],[]]},
  bondVeteran:{
   name:'宿将',group:'统御',actions:["全军受到的远程普攻伤害 −10%","全军受到的远程普攻伤害 −20%","每支弓弩队首次被贴住时，射击来敌后退到身后安全格","弓弩可边走边射。每次被贴身时立刻还击并退到安全格，不占正常普攻"],
@@ -110,8 +110,8 @@ export const FIELD_BONDS={
   plan:"把弓弩藏在林边持续射击，敌人进林就会中伏",counter:"绕开山林，或用范围战法覆盖林间道路",
   groups:[["person-264","person-598","person-408","person-439","person-512","person-572","person-564","person-95","person-1","person-497","person-149","person-393","person-187","person-253","person-424","person-569","person-249","person-495"],["person-46","person-399"],["person-482"]]},
  bondAmbush:{
-  name:'奇兵',group:'风水',actions:["每队首次普攻伤害 +25%","每队首次普攻伤害 +50%。持有奇兵的弓弩队首次普攻打到敌方部队后获得 28 战意，疑兵除外","上下两翼的首发部队隐蔽接敌，破隐首击使命中者混乱 3 回合。保留奇兵弓弩首击获得 28 战意"],
-  plan:"把高威力群攻或突击队放在两翼，抢先打乱后阵",counter:"留兵守侧翼，用范围攻击提前揭开伏兵",
+  name:'奇兵',group:'风水',actions:["每队首次普攻伤害 +25%","每队首次普攻伤害 +50%。持有奇兵的弓弩队首次普攻打到敌方部队后获得 28 战意，疑兵除外。远程普攻已受封技、眩晕或混乱的敌军，若有另一友军近战牵制该目标，追加一箭，威力 150%","上下两翼的首发部队隐蔽接敌，破隐首击使命中者混乱 3 回合。保留奇兵弓弩首击加战意和追射"],
+  plan:"伏兵放在两翼。弓弩跟在枪戟身后，借前排牵制和封技追射",counter:"留兵守侧翼，用范围攻击提前揭开伏兵",
   groups:[["yu","person-504","person-59","person-510","person-161","person-162","person-40","person-463","person-460","person-594","person-245","person-437","person-512","cao","person-226","person-662","person-61","person-153","person-621"],["person-280","person-416","liao","person-119"],[]]},
  bondWind:{
   name:'东风',group:'风水',actions:["全军造成的灼烧伤害 +25%","全军造成的灼烧伤害 +50%","各队首次普攻点燃主目标，持续 4 回合","各队每次普攻都能在主目标脚下和周围一圈铺下火场，持续 4 回合，只烧敌军"],

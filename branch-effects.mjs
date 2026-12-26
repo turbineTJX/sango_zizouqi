@@ -76,8 +76,10 @@ export function resolveBranch(b,u,s,target,impact,api){
    break;
   }
   case 'discern':{
-   const special=on(target,'rapidAdvance')||on(target,'phalanx');
-   hit(target,1.1);
+   const special=up&&real.includes(target)&&(on(target,'rapidAdvance')||on(target,'phalanx')||on(target,'ward')||shieldAmount(b,target)>0);
+   const trapped=special&&(adjacent(u,target)||lockLead(b,u,target)!==null);
+   if(trapped&&shieldAmount(b,target))shave(target,power*2);
+   hit(target,trapped?3.3:special?2.2:1.1);
    if(up&&live(target)){drain(target,special?14:6);if(special)status(target,'seal',3);}
    break;
   }

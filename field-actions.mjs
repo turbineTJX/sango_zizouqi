@@ -2,7 +2,7 @@ import {rank,fieldSide,fieldUnits,pointsOf,ready,alive,opponent,receipt,weakestF
 import {gainFieldIntent,kindle} from './field-events.mjs';
 import {hexDistance as distance,hexNeighbors,hexBeyond} from './hex-grid.mjs';
 import {combatFamily,carriedWeaponTactic} from './troop-equipment.mjs';
-import {isTargetable,interceptorsAt,strongInterceptor,pinningSpear} from './engagement.mjs';
+import {isTargetable,interceptorsAt,strongInterceptor,pinningSpear,holdsLine} from './engagement.mjs';
 import {openCell} from './battlefield.mjs';
 import {hasStatus} from './battle-status-effects.mjs';
 import {unitAttributes} from './unit-stats.mjs';
@@ -33,7 +33,10 @@ function attackGroup(b,u,id,targets,api,scale,options={}){
   const n=api.hit(u,t,typeof scale==='function'?scale(t):scale,options);
   if(n>0){total+=n;hits.push(t);}
  }
- if(hits.length)receipt(b,u.side,id,u,hits,'命中 '+new Set(hits).size+' 队，伤害 '+total,total);
+ if(hits.length){
+  const action=id==='bondRelief'?'追击，战意 −40，':id==='bondAmbush'?'追射，':'';
+  receipt(b,u.side,id,u,hits,action+'命中 '+new Set(hits).size+' 队，伤害 '+total,total);
+ }
  return total;
 }
 function branchAttack(b,u,id,targets,api,power=1){
@@ -143,6 +146,16 @@ export function movingShot(b,u,api){
  const stats=unitAttributes(u,b),t=enemies(b,u).find(t=>inRange(u,t,stats));
  if(t)api.basic(u,t);
 }
+// Read the opening before the first blow. Its own knockback, confusion or
+// intent income cannot start a second attack on that same blow.
+export function pursuit(b,u,t,type=combatFamily(u)){
+ const relief=b.sides[u.side].field?.relief===u.id&&u.intent>=80&&rank(b,u.side,'bondRelief')===4;
+ const ambush=type==='archer'&&pointsOf(u).bondAmbush&&!adjacent(u,t)&&
+  ['seal','stun','confuse'].some(k=>hasStatus(b,t,k))&&rank(b,u.side,'bondAmbush')>=3;
+ if(!(relief||ambush)||!alive(t)||!ready(b,u)||u.disengage||!canFight(b,u,t)||hasStatus(b,t,'invincible'))return;
+ const guard=b.sides[u.side].units.some(a=>a!==u&&ready(b,a)&&adjacent(a,t)&&holdsLine(b,a)&&canFight(b,a,t));
+ if(guard)return relief?'bondRelief':'bondAmbush';
+}
 export function beforeBasic(b,u,t){
  if(!u.field)return {};
  const type=combatFamily(u),ship=type==='ship',n=rank(b,u.side,ship?'bondFleet':'bondHalberd');
@@ -159,7 +172,7 @@ export function beforeBasic(b,u,t){
  const knock=u.field.front>=0&&melee&&(vanguard===4&&first&&stats.range===1&&u.field.front===0||
    vanguard===5&&!u.field.melee&&u.field.front<2);
  const victims=knock?(vanguard===4?[t]:fan(u,t,enemies(b,u))):[];
- return {first,melee,extra,group:group&&n>=4,ship,double,might,sweep:double&&might===5&&melee&&stats.range===1,victims,vanguard,ambush:u.field.ambush&&rank(b,u.side,'bondAmbush')===4};
+ return {first,melee,extra,group:group&&n>=4,ship,double,might,sweep:double&&might===5&&melee&&stats.range===1,victims,vanguard,ambush:u.field.ambush&&rank(b,u.side,'bondAmbush')===4,pursuit:pursuit(b,u,t,type)};
 }
 export function afterBasic(b,u,t,snap,api){
  if(!u.field||!snap.extra)return;
@@ -178,6 +191,11 @@ export function afterBasic(b,u,t,snap,api){
   else attackGroup(b,u,'bondMight',[t],api,1);
  }
  if(double&&might===5&&alive(t)&&t.hp<t.initial*.2&&alive(u))api.execute(u,t);
+ if(snap.pursuit&&ready(b,u)&&alive(t)&&canFight(b,u,t)&&!hasStatus(b,t,'invincible')){
+  const relief=snap.pursuit==='bondRelief';
+  if(relief)u.intent=Math.max(0,u.intent-40);
+  attackGroup(b,u,snap.pursuit,[t],api,relief?2:1.5);
+ }
  for(const v of victims)if(pushBack(b,u,v,vanguard===5?2:1,vanguard===5,api))receipt(b,u.side,'bondVanguard',u,[v],'冲击 '+v.name);
  if(alive(u)&&rank(b,u.side,'bondWind')>=4){
   const amount=Math.max(1,Math.round(unitAttributes(u,b).strategyPower*(6/280+.04)*100/(100+unitAttributes(t,b).discipline)));

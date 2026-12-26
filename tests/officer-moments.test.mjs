@@ -12,6 +12,7 @@ import {battleUnitSummary} from '../battle-info.mjs';
 import {battleInspectionBriefMarkup,battleInspectionContextMarkup} from '../battle-inspection-view.mjs';
 import {tacticAimTargets,lockLead,rushBonus} from '../tactic-aim.mjs';
 import {resolveBranch} from '../branch-effects.mjs';
+import {currentBattle} from './helpers/current-battle.mjs';
 
 const copy=s=>validateSave(JSON.parse(JSON.stringify(s)));
 const unit=(b,name)=>b.sides.flatMap(s=>s.units).find(u=>u.name===name);
@@ -141,6 +142,30 @@ test('锁谋使用命中前的战意，不追认自己的扣减，友军失去�
  assert.deepEqual(scales.slice(-2),[.8,.8]);
 });
 
+test('破计只针对已经受保护的敌军，先牵制才削盾。普通识破与重复保护不叠加',()=>{
+ const {b,u,target:t,ally}=currentBattle('discern','spear',{holder:'person-61'});
+ const events=[];
+ const cast=(upgrade=personalTactic(u,'discern').upgrade)=>{
+  events.length=0;
+  resolveBranch(b,u,{id:'discern',upgrade},t,null,{
+   eligible:()=>true,power:175,hit:(_,k)=>events.push(k),shave:(_,n)=>events.push('削盾'+n),
+   drain:(_,n)=>events.push('扣'+n),status:(_,key,n)=>events.push(key+n)
+  });
+  return [...events];
+ };
+ assert.deepEqual(cast(),[1.1,'扣6']);
+ setStatus(b,t,'rapidAdvance',3);
+ assert.deepEqual(cast(),[3.3,'扣14','seal3']);
+ setStatus(b,t,'shield',4,{source:'guard',amount:600});
+ assert.deepEqual(cast(null),[1.1]);
+ assert.deepEqual(cast(),['削盾350',3.3,'扣14','seal3']);
+ u.x=2;
+ assert.deepEqual(cast(),[2.2,'扣14','seal3']);
+ Object.assign(ally,{x:4,y:3});
+ assert.deepEqual(cast(),['削盾350',3.3,'扣14','seal3']);
+ ally.withdrawing=true;
+ assert.deepEqual(cast(),[2.2,'扣14','seal3']);
+});
 test('破阵按实际走过的路径增伤，不把计划中尚未抵达的格子算进去',()=>{
  const b=opening('charge').battle,u=unit(b,'张辽'),t=unit(b,'潘璋');
  const s=personalTactic(u,'rush'),scales=[];

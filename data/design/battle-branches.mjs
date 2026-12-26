@@ -5,7 +5,7 @@ export const MOVES = {
   warCry: {"name":"震喝","threshold":34,"slot":2,"description":"相邻扇面最多三队各受75%伤害，扣5战意。","trait":"威震","advanced":"怒喝","enhancement":"每队改扣9战意。","bonus":"实际命中至少两队，另各尝试混乱2回合。要让敌人挤进来，还要留得住。"},
   regroupRanks: {"name":"整队","threshold":16,"slot":3,"description":"给自身和两格内现役比例最低的一支受损友军各6%盾。自身贴敌或有受损友军才用。","trait":"安军","advanced":"抚军","enhancement":"两份盾均提高至8%。","bonus":"受援者在同排正前方，再救回它20%可救伤兵，最多为其初始兵力的5%。"},
   advanceOrder: {"name":"进军","threshold":23,"slot":4,"description":"两格内一支有战意缺口的近战友军补8战意，获3回合突进。","trait":"激励","advanced":"奋进","enhancement":"补给提高至12点。","bonus":"若因此跨过门槛，身后两格内另一支缺战意的友军也得8点，最多传一次。"},
-  discern: {"name":"识破","threshold":32,"slot":5,"description":"3格内一队受110%谋略伤害，优先有增益者。","trait":"料敌","advanced":"破计","enhancement":"另扣6战意。","bonus":"目标正有突进或方阵时，改扣14战意，并尝试封技3回合。不能撤销已经蓄势的战法。"},
+  discern: {"name":"识破","threshold":32,"slot":5,"description":"3格内一队受110%谋略伤害，优先有增益者。","trait":"料敌","advanced":"破计","enhancement":"另扣6战意。","bonus":"目标有突进、方阵、减伤或个人护盾时，威力升至220%，改扣14战意并尝试封技3回合。若同时与本队相邻或被友军近战牵制，先削去至多200%谋略威力的护盾，威力升至330%。不打断已经蓄势的战法。"},
   cleave: {"name":"横扫","threshold":25,"slot":0,"description":"相邻扇面至多三队，各受135%伤害。实际兵损的30%救治自己、25%转盾，分别最多8%。","trait":"血战","advanced":"荡军","enhancement":"救伤比例提高至40%，保留上限。","bonus":"命中至少两队且自己现役不足七成，转盾比例提高至40%，盾量上限提高到12%。"},
   raiseShield: {"name":"架盾","threshold":18,"slot":1,"description":"贴敌或已有兵损时给自己10%盾。","trait":"拒守","advanced":"盾墙","enhancement":"盾提高至13%。","bonus":"贴住至少两队敌军，或紧邻己方城门、工事时，身后一格内一名受损友军也得12%盾。"},
   splitArmor: {"name":"裂甲","threshold":34,"slot":2,"description":"对相邻一队造成160%伤害，命中后破甲。","trait":"陷阵","advanced":"摧坚","enhancement":"伤害提高至185%。","bonus":"命中前已有盾或方阵时，先削去至多150%武技威力的盾量，再打伤害。自身突进时削盾上限翻倍，方阵不消失。友军枪兵正强拦目标骑兵时，摧坚威力改为300%。"},

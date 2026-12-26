@@ -56,6 +56,35 @@ test('每条变式均能在军议中实现，双方三万，对手、逐队配�
   }
  }
 });
+test('枭雄夺势与魏武宿卫只换站位，双枪换边后仍迎向关羽和马超',()=>{
+ const rival=plans.find(p=>p.key==='tigers');
+ const expected={
+  caoDual:['曹操','孙权','董卓','贾诩','郭嘉','程昱'],
+  wei:['许褚','夏侯惇','典韦','曹操','荀攸','荀彧']
+ };
+ for(const [id,names] of Object.entries(expected)){
+  const main=plans.find(p=>p.key===id),variant=plans.find(p=>p.key===id+'-intercept');
+  const seats=p=>p.roster.map(({x,y,...seat})=>seat);
+  assert.deepEqual(seats(variant),seats(main));
+  for(const key of ['form','roles','orders','focus'])assert.deepEqual(variant[key],main[key]);
+  for(const side of [0,1]){
+   const [left,right]=side?[rival,variant]:[variant,rival];
+   const {player}=prepareLineup(left,validation[0],false,right),b=player.battle;
+   arrangeLineup(b,right,1);
+   const army=b.sides[side].units;
+   for(const [i,cell] of ['46','47','45','36','37','35'].entries()){
+    const u=army.find(t=>t.name===names[i]);
+    assert.deepEqual({x:u.x,y:u.y},sideCell({x:+cell[0],y:+cell[1]},side),u.name);
+    if(i<2){
+     assert.equal(u.type,'baier');
+     const rider=b.sides[1-side].units.find(t=>t.name===['关羽','马超'][i]);
+     assert.equal(rider.y,u.y);
+    }
+   }
+   assert.equal(lockDeployment(b),null);
+  }
+ }
+});
 test('关兴与张苞补点、关羽转骑、庞统转前排使用现有兵种资格',()=>{
  function lineup(key){
   const b=prepareLineup(plans.find(p=>p.key===key)).player.battle;

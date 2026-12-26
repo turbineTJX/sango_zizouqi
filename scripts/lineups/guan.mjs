@@ -15,4 +15,5 @@ export default function guanLineups(group){
   '曹操/枪/6/33 司马懿/弩/6/23 郭嘉/弩/4/24 夏侯渊/弓/5/22 曹洪/枪/3/32 李典/戟/2/34 于禁/枪/2 韩浩/弩/2','circle',[0,1],'fortify holdFirm','曹操');
  steal('regents','借敌之招','用曹操居中保护郭嘉、司马懿，另让夏侯渊承担长弓输出。');
  steal('regents-heal','荀攸替郭嘉','荀攸一点谋主就够补满。用抚军安众替坚壁待变，让司马懿专注锁谋。',{replace:{郭嘉:'荀攸'},roles:[0,2],orders:'fortify heal'});
+ steal('regents-tiger','双卫截骑','许褚、典韦分守曹操两侧，凑满虎卫和谋主。双骑压上时先给曹操金城汤池，再用司马懿的坚壁待变救被围或受控的前排。',{replace:{曹洪:'许褚',李典:'典韦'}});
 }

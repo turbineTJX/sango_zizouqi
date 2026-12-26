@@ -16,7 +16,7 @@ import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,val
 import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
 import {tacticBond,finishTacticBond} from '../field-tactics.mjs';
 import {charm,syncField} from '../field-events.mjs';
-import {fieldCounter,beforeBasic,fieldAction,contactEvents} from '../field-actions.mjs';
+import {fieldCounter,beforeBasic,afterBasic,fieldAction,contactEvents} from '../field-actions.mjs';
 import {abilityReference} from '../ability-reference.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {unitTactics} from '../tactics.mjs';
@@ -222,6 +222,27 @@ for(const [id,d] of Object.entries(FIELD_BONDS)){
   resume(state);
  });
 }
+for(const side of [0,1])test('神速首名额外后备与前锋夹击才消耗战意，普攻当次补入不追认 '+side,()=>{
+ const {army,b,state,theirs:[t]}=isolate(battle(['曹真','张郃','田予',...neutral.slice(10,14)],{side}));
+ const u=army.units.find(t=>t.id===army.field.relief);
+ const a=army.units[0];
+ Object.assign(u,{x:7,y:3,intent:79});
+ const early=beforeBasic(b,u,t);
+ const hits=[],api={hit(v,target,k){hits.push([v.id,target.id,k]);return 100;}};
+ assert.equal(early.pursuit,undefined);
+ u.intent=80;afterBasic(b,u,t,early,api);assert.equal(u.intent,80);
+ assert.equal(beforeBasic(b,a,t).pursuit,undefined);
+ a.disengage=true;assert.equal(beforeBasic(b,u,t).pursuit,undefined);a.disengage=null;
+ const snap=beforeBasic(b,u,t);
+ assert.equal(snap.pursuit,'bondRelief');
+ afterBasic(b,u,t,snap,api);
+ assert.equal(u.intent,40);assert.deepEqual(hits,[[u.id,t.id,2]]);
+ assert.equal(beforeBasic(b,u,t).pursuit,undefined);
+ assert.equal(resume(state).battle.sides[side].units.find(v=>v.id===u.id).intent,40);
+ u.intent=100;const late=beforeBasic(b,u,t);
+ t.hp=0;afterBasic(b,u,t,late,api);
+ assert.equal(u.intent,100);assert.equal(hits.length,1);
+});
 test('同阵只给团队加点，核心和同伴必须真实在场，不能借宝物冒充核心',()=>{
  for(const [key,leads] of Object.entries(FIELD_PARTNERS))for(const [lead,peers] of Object.entries(leads)){
   assert.ok(BOND_ASSIGNMENTS[lead][key]);
