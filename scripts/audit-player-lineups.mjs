@@ -12,6 +12,7 @@ import {chooseStratagemPoint,stratagemAreaUnits,stratagemAreaContains,stratagemH
 import {rank,ready,turned} from '../field-rules.mjs';
 import {hexDistance,HEX_GRID,sideCell} from '../hex-grid.mjs';
 import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
+import {rallyCandidate} from '../field-tactics.mjs';
 
 const active=(b,side,name)=>b.sides[side].units.find(t=>t.status==='active'&&t.hp>0&&t.name===name);
 const near=(a,t)=>a&&hexDistance(a,t)===1;
@@ -54,6 +55,11 @@ function aim(b,key,focus,side){
 export function playOrder(b,plan,side=0){
  const resource=side?b.enemyCommand:b;
  if(b.result||(!b.sides[side].field?.second&&resource.commandProgress<COMMAND_RESOURCE.capacity))return;
+ // A player can hold the first order for the lead caster's recovery window.
+ if(plan.waitForWind&&!resource.commandSerial&&rank(b,side,'bondWind')===5){
+  const caster=active(b,side,plan.roster[0].name);
+  if(caster&&!rallyCandidate(b,caster)&&b.tick<36)return;
+ }
  if(plan.focus==='倾国'&&rank(b,side,'bondCharm')===4&&stratagemAreaUnits(b,STRATAGEMS.disrupt,side).some(t=>turned(b,t)))return;
  const available=battleStratagems(b,side);
  for(const key of plan.orders.split(' ')){

@@ -5,6 +5,7 @@ import {deployUnit,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {unitTactics} from '../tactics.mjs';
 import {setStatus} from '../battle-status-effects.mjs';
 import {battleUnitSummary} from '../battle-info.mjs';
+import {battleInspectionBriefMarkup} from '../battle-inspection-view.mjs';
 import {rank} from '../field-rules.mjs';
 import {beforeBasic,afterBasic} from '../field-actions.mjs';
 import {createDecoy,decoyTargets} from '../battle-status-rules.mjs';
@@ -60,7 +61,10 @@ for(const side of [0,1])test('奇兵追射需要命中前已有控制和有效�
  afterBasic(b,u,target,snap,api);assert.deepEqual(shots,[]);
  const follow=beforeBasic(b,u,target);
  assert.equal(follow.pursuit,'bondAmbush');
- if(!side)assert.match(Object.fromEntries(battleUnitSummary(b,u))['普攻配合'],/150%/);
+ if(!side){
+   assert.match(Object.fromEntries(battleUnitSummary(b,u))['普攻配合'],/150%/);
+   assert.match(battleInspectionBriefMarkup(b,u),/普攻配合.*150%/);
+  }
  afterBasic(b,u,target,follow,api);
  assert.deepEqual(shots,[[target.id,1.5]]);assert.equal(u.intent,28);
  assert.match(army.field.receipts.bondAmbush.text,/追射/);

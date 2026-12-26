@@ -156,6 +156,7 @@ export const TACTIC_BONDS={
  pursuitCut:{bonds:['bondMight','bondRelief'],effect:'敌军没有负面状态也能发挥 275% 威力'},
  rush:{bonds:['bondAmbush','bondRider','bondVanguard'],effect:'命中后自身突进 3 回合'},
  spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾',extra:{bondSiege:coverText}},
+ wildfire:{bonds:['bondWind'],effect:'至少两队可见在场敌军正灼烧时才可用军略重整，音律只再奏首发',rallyOnly:true},
  silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲 5 回合'},
  'person-425':{bonds:['bondCharm'],effect:'倒戈改为 8 回合。已有敌军倒戈时续至 8 回合，此时若另击中至少两队存活且未倒戈的敌军，各扣 18 战意'},
 };

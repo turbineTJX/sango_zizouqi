@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
+import {personalTactic,setStatus} from '../tactics.mjs';
+import {statusOn} from '../battle-status-rules.mjs';
+import {battleReadyTactic,stepBattle,lockDeployment,validateSave} from '../engine.mjs';
+import {battleTacticDetailMarkup,commandRallyPreview,battleUnitSummary} from '../battle-info.mjs';
+import {rallyCandidate,rallyUpgrades} from '../field-tactics.mjs';
+import {plans,prepareLineup} from '../scripts/player-lineups.mjs';
+import {playOrder} from '../scripts/audit-player-lineups.mjs';
+import {benchmarkArmy,tempoObserver} from '../scripts/audit-battle-tempo.mjs';
+
+const setup=(id,holder,side)=>{
+ const x=currentBattle(id,id==='warCry'?'spear':'crossbow',{holder,side});
+ const {b,u,ally,target,rear}=x;
+ readyCurrent(x,id);
+ if(id!=='warCry'){u.x=2;ally.x=4;}
+ Object.assign(rear,{x:5,y:2});
+ if(id==='wildfire')for(const t of [target,rear])setStatus(b,t,'burn',5,{amount:10});
+ return {...x,skill:personalTactic(u,id)};
+};
+for(const side of [0,1])for(const [id,holder,n] of [
+ ['warCry','person-433',28],['silencePlan','person-290',30],['wildfire','person-246',24]
+])test(id+' 只对准备好的进阶战法降低门槛，预览和结算一致 '+side,()=>{
+ const {b,u,ally,rear,target,skill}=setup(id,holder,side);
+ const choose=()=>battleReadyTactic(b,u)?.skill.id;
+ const detail=()=>battleTacticDetailMarkup(b,u,skill);
+ u.intent=n-1;
+ assert.equal(choose(),undefined);
+ assert.match(detail(),/战意不足，还差 1/);
+ u.intent=n;
+ const saved=structuredClone(b);
+ assert.equal(choose(),id);
+ assert.ok(detail().includes(n+' / '+n+' / 0'));
+ assert.deepEqual(b,saved);
+ if(id==='warCry'){
+  rear.x=7;assert.equal(choose(),undefined);rear.x=5;
+  u.skillReady.spearThrust=0;assert.equal(choose(),id);u.skillReady.spearThrust=999;
+ }else if(id==='wildfire'){
+  delete rear.statuses.burn;assert.equal(choose(),undefined);
+  setStatus(b,rear,'burn',5,{amount:10});
+ }else{
+  target.intent=rear.intent=n-9;assert.equal(choose(),undefined);
+  target.intent=rear.intent=n-10;assert.equal(choose(),id);
+  ally.disengage=true;assert.equal(choose(),undefined);ally.disengage=null;
+ }
+ assert.equal(choose(),id);
+ setStatus(b,rear,'invincible',3);assert.ok(statusOn(b,rear,'invincible'));
+ assert.equal(choose(),undefined);
+ assert.ok(detail().includes(n+' / '+skill.threshold+' / 0'));
+ u.intent=skill.threshold;assert.equal(choose(),id);
+});
+test('貂蝉的连环计不会借用锁谋的提前出手条件',()=>{
+ const {b,u,skill}=setup('silencePlan','person-425',0);
+ assert.equal(skill.name,'连环计');u.intent=30;
+ assert.equal(battleReadyTactic(b,u),null);
+ assert.ok(battleTacticDetailMarkup(b,u,skill).includes('30 / 36 / 0'));
+});
+test('东风必须保持两处可见灼烧，军略可恢复第二发，不能再恢复第三发',()=>{
+ const get=k=>plans.find(p=>p.key===k),plan=get('fire-wait');
+ const {player:s}=prepareLineup(plan,88103,false,get('tigers')),b=s.battle;
+ const lead=b.sides[0].units.find(u=>u.name==='周瑜');
+ assert.equal(lockDeployment(b),null);
+ const {observe,timeline}=tempoObserver();
+ observe(s,'start');
+ while(b.tick<21&&!b.result){stepBattle(b,{aiSides:[1],pauseForReinforcements:false});observe(s,'step');}
+ assert.equal(lead.tacticCasts.wildfire,1);
+ const before=structuredClone(b);
+ assert.ok(commandRallyPreview(b).includes('周瑜的燎原'));
+ assert.deepEqual(b,before);
+ const cold=structuredClone(b),zhou=cold.sides[0].units.find(u=>u.id===lead.id);
+ const lit=cold.sides[1].units.filter(t=>statusOn(cold,t,'burn'));
+ for(const t of lit.slice(1))delete t.statuses.burn;
+ assert.equal(rallyCandidate(cold,zhou),undefined);
+ assert.match(Object.fromEntries(battleUnitSummary(cold,zhou))['军略重整'],/还需点燃 1 队/);
+ rallyUpgrades(cold,0);assert.ok(!zhou.tacticRestored.wildfire);
+ for(const a of cold.sides[0].units)if(a!==zhou)a.withdrawing=true;
+ setStatus(cold,lit[1],'burn',3,{amount:10});
+ assert.equal(rallyCandidate(cold,zhou),undefined);
+ playOrder(b,plan);
+ assert.equal(lead.tacticRestored.wildfire,1);
+ assert.equal(b.lastCommand.key,'fireSignal');
+ assert.equal(lead.skillReady.wildfire,undefined);
+ assert.ok(!commandRallyPreview(b).includes('周瑜的燎原'));
+ const second=validateSave(structuredClone(s)).battle;
+ while(b.tick<35&&!b.result){
+  for(const battle of [b,second])stepBattle(battle,{aiSides:[1],pauseForReinforcements:false});
+  observe(s,'step');
+ }
+ assert.deepEqual(b,second);
+ assert.equal(lead.tacticCasts.wildfire,2);
+ assert.deepEqual(timeline.officers.周瑜.casts.filter(([,k])=>k==='燎原').map(([t])=>t),[20,32]);
+ assert.equal(rallyCandidate(b,lead),undefined);
+ validateSave(structuredClone(s));
+});
+test('普通阵、单核、三兄弟和全阵按同一批阵位兵种和逐队兵力比较',()=>{
+ const seats=p=>p.roster.map(({type,troops,x,y})=>[type,troops,x,y]);
+ for(const n of [0,1,3,6,8]){
+  const army=benchmarkArmy(n);
+  assert.deepEqual(seats(army),seats(benchmarkArmy(8)));
+  assert.equal(new Set(army.roster.map(u=>u.id)).size,8);
+ }
+});

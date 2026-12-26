@@ -7,7 +7,7 @@ import {pinningSpear,isTargetable,canStrikeFrom} from './engagement.mjs';
 import {pursuit} from './field-actions.mjs';
 import {hexDistance} from './hex-grid.mjs';
 import {battleHealth} from './battle-health-view.mjs';
-import {hasStatus,unitTactics,openingTacticTarget,personalTactic} from './tactics.mjs';
+import {hasStatus,unitTactics,openingTacticTarget,openingThreshold,personalTactic} from './tactics.mjs';
 import {tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
 import {TERRAIN_NAMES,unitTerrain} from './battlefield.mjs';
 import {hidden} from './battle-status-rules.mjs';
@@ -15,8 +15,8 @@ import {battleArrivalLabel} from './reinforcement-arrival.mjs';
 import {ROUT_INTENT_LABEL} from './battle-log.mjs';
 import {frontlineCapacity} from './army-trait-rules.mjs';
 import {breakoutOpening,fireSpreads,lockLead,lockPower,rushBonus,tacticAimTargets} from './tactic-aim.mjs';
-import {rallyCandidate} from './field-tactics.mjs';
-import {contributes} from './field-rules.mjs';
+import {rallyStatus} from './field-tactics.mjs';
+import {contributes,baseBonus} from './field-rules.mjs';
 
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>roundResult(v||0);
@@ -28,6 +28,17 @@ const fields=rows=>`<dl class="battle-info-fields">${rows.flatMap(([label,value]
 function activeTacticLabel(u){
  const aim=u.tacticAim||u.movementAim;
  return aim?personalTactic(u,aim.skillId).name+' · '+(u.tacticAim?'蓄势':'推进'):'';
+}
+// Only current friendly opportunities. The command itself rechecks after
+// resolving its effects, including a possible change to the active lineup.
+export function commandRallyPreview(b){
+ if(!b.deploymentLocked||b.result||b.sides[0].retreat)return [];
+ const skills=[];
+ for(const u of b.sides[0].units){
+  const skill=rallyStatus(b,u)?.skill;
+  if(skill)skills.push(u.name+'的'+skill.name);
+ }
+ return skills;
 }
 function pursuitHint(b,u){
  if(hasStatus(b,u,'disarm')||u.field?.disarmUntil>b.tick)return;
@@ -82,6 +93,7 @@ function counterHint(b,u){
  if(u.isDecoy||hidden(b,u))return;
  const skill=unitTactics(u).find(s=>s.upgrade);
  if(!skill)return;
+ if(skill.id==='warCry')return '别让两队并排贴进扇面。分路进攻，或在怒喝命中前打断他';
  if(skill.id==='discern')return '有盾、减伤、突进或方阵时容易被破计重创。跟敌军拉开距离，再给主力加盾';
  if(skill.id==='breakout'){
   const guard=pinningSpear(b,u,{braced:true});
@@ -120,8 +132,9 @@ function tacticActionBlocks(b,u){
  return reasons;
 }
 function currentIntentThreshold(b,u,s){
- if((s.flankScale||s.holdLine)&&u.hp>0&&u.status==='active'&&openingTacticTarget(b,u,s,attackRange(b,u)))return s.holdLine?.threshold??s.intentCost;
- return Math.max(s.threshold,s.intentCost);
+ const early=u.hp>0&&u.status==='active'&&openingTacticTarget(b,u,s,attackRange(b,u));
+ const threshold=early?openingThreshold(s):s.threshold;
+ return Math.max(s.intentCost,threshold+3*baseBonus(b,1-u.side,'bondDebate'));
 }
 export function battleTacticConditions(b,u,s){
  const reasons=[];
@@ -188,11 +201,11 @@ export function battleUnitSummary(b,u){
   }
   rows.push(['攻击',u.cooldown>0?'准备中':'就绪'],['战法',tactic]);
   if(u.side===0&&contributes(b,u)&&!u.disengage){
-   const hint=formationHint(b,u),recover=rallyCandidate(b,u);
+   const hint=formationHint(b,u),recover=rallyStatus(b,u);
    if(hint)rows.push(['战法配合',hint]);
    const follow=pursuitHint(b,u);
    if(follow)rows.push(['普攻配合',follow]);
-   if(recover)rows.push(['军略重整','保持羁绊满档，施放军略可恢复'+recover.name+'一次并清除冷却']);
+   if(recover)rows.push(['军略重整',recover.missing||'保持羁绊满档，施放军略可恢复'+recover.skill.name+'一次并清除冷却']);
   }
  }
  const impacts=(b.effects||[]).filter(e=>e.from===u.id&&e.phase==='impact'&&!e.missed&&e.label!==ROUT_INTENT_LABEL);
@@ -225,6 +238,6 @@ export function battleTacticAvailability(b,u,s){
 export function battleTacticDetailMarkup(b,u,s){
  const {state,target}=battleTacticAvailability(b,u,s);
  const rows=[['当前可用情况',state],['按当前局面可施放的目标',target]];
- if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${s.threshold} / ${s.intentCost}`],['冷却',tacticReadyAt(u,s)>b.tick?'冷却中':'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?'调息中':'就绪']);
+ if(!s.passive)rows.push(['剩余次数',`${tacticUsesLeft(u,s)} / ${tacticUseLimit(u,s)}`],['战意 / 门槛 / 消耗',`${num(u.intent)} / ${currentIntentThreshold(b,u,s)} / ${s.intentCost}`],['冷却',tacticReadyAt(u,s)>b.tick?'冷却中':'就绪'],['调息',(u.tacticRecoveryUntil||0)>b.tick?'调息中':'就绪']);
  return `<section class="battle-info-current" data-battle-info="tactic"><h3>战法</h3>${fields(rows)}</section>`;
 }

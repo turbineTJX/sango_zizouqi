@@ -3,7 +3,8 @@ import {combatFamily} from './troop-equipment.mjs';
 import {isRear} from './unit-stats.mjs';
 import {isTargetable} from './engagement.mjs';
 import {statusOn,STATUS_DEFINITIONS} from './battle-status-rules.mjs';
-import {createTacticAim,tacticAimTargets} from './tactic-aim.mjs';
+import {createTacticAim,tacticAimTargets,lockLead} from './tactic-aim.mjs';
+import {bondBlocksEffect} from './bond-state.mjs';
 
 const rating=(score,reason)=>({score,reason});
 const adjacent=(a,t)=>hexDistance(a,t)===1;
@@ -12,6 +13,21 @@ const health=t=>t.hp/t.maxHp;
 const highIntent=t=>t.intent>=30;
 const group=(count,reason)=>count>=2?rating(76+6*(count-2),reason):rating(35,'打击单队');
 
+// A favourable setup can move an advanced cast ahead of a cheaper attack.
+// The area is still locked and the effects are checked again on impact.
+const thresholds={warCry:28,wildfire:24,silencePlan:30};
+export const preparedThreshold=s=>s.upgrade&&!s.signature?thresholds[s.id]:undefined;
+function preparedArea(b,u,s,target,hits){
+ if(!preparedThreshold(s)||hits.length<2)return;
+ const real=hits.filter(t=>!t.isDecoy&&!statusOn(b,t,'invincible')&&!statusOn(b,t,'magicImmune')&&!bondBlocksEffect(b,t,u));
+ if(real.length<2||!real.includes(target))return;
+ if(s.id==='warCry')return rating(86,'扇面聚敌，提前怒喝');
+ if(s.id==='wildfire'&&statusOn(b,target,'burn')&&real.some(t=>t!==target&&statusOn(b,t,'burn')))
+  return rating(94,'两队着火，趁势燎原');
+ if(s.id==='silencePlan'&&real.some(t=>lockLead(b,u,t)>=10))
+  return rating(92,'前排牵制，抢先锁谋');
+}
+
 // Evaluate the same locked cells, target cap and visibility used at impact.
 // A legal aim still needs its anchor in the footprint, including behind terrain.
 export function areaRating(b,u,s,target,range){
@@ -19,6 +35,8 @@ export function areaRating(b,u,s,target,range){
  if(!aim.cells.some(p=>p.x===target.x&&p.y===target.y))return null;
  const hits=tacticAimTargets(b,u,aim,s),n=hits.length;
  if(!n)return null;
+ const prepared=preparedArea(b,u,s,target,hits);
+ if(prepared)return {...prepared,prepared:true};
  const advancing=()=>hits.some(t=>statusOn(b,t,'rapidAdvance'));
  const charged=()=>hits.some(highIntent);
  switch(s.id){
@@ -31,15 +49,14 @@ export function areaRating(b,u,s,target,range){
    if(target.type==='gate'||target.type==='building')return rating(n>=2?93:87,n>=2?'同时轰击工事与守军':'轰击工事');
    return group(n,'轰击密集敌军');
   case 'scatter':case 'broadside':return group(n,'覆盖多队敌军');
-  case 'wildfire':return statusOn(b,target,'burn')?rating(n>=2?86:68,'借已有火势追击'):group(n,'点燃密集敌军');
+  case 'wildfire':return statusOn(b,target,'burn')?rating(n>=2?86:s.upgrade?73:68,'借已有火势追击'):group(n,'点燃密集敌军');
   case 'silencePlan':return hits.some(t=>highIntent(t)&&!statusOn(b,t,'seal')&&!statusOn(b,t,'magicImmune'))
    ?rating(n>=2?90:80,'封锁高战意敌军'):group(n,'压制多队敌军');
   default:return group(n,'覆盖多队敌军');
  }
 }
 
-// Scores compare opportunities this turn. Neither officer, side, upgrade,
-// roster position nor a prediction of future actions enters the decision.
+// Scores compare current opportunities, without guessing future movement.
 export function tacticRating(b,u,s,t,{shieldAmount,intentSupportNeed}){
  const on=key=>statusOn(b,t,key);
  const rear=isRear(t),low=health(t)<=.35;

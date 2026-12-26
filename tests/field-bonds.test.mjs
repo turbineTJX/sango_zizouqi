@@ -556,6 +556,7 @@ test('战法特性在命中时看本方满档，换兵、离场、再奏和反�
   [['高顺','张辽','陈宫'],'spear','spearThrust','bondSiege'],
   [['陈宫','张辽','高顺'],'archer','silencePlan','bondAmbush'],
   [['诸葛亮','魏延','姜维','王平'],'archer','silencePlan','bondMinister'],
+  [['周瑜','陆逊'],'archer','wildfire','bondWind'],
   [['貂蝉','陈宫','吕布'],'archer','silencePlan','bondCharm']
  ]){
   const {b,ours}=battle(names,{type}),u=ours[0];

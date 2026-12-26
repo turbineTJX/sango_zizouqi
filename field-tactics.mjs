@@ -8,6 +8,8 @@ import {hexDistance,hexNeighbors,insideHexGrid,toAxial,fromAxial} from './hex-gr
 import {MOVES,UPGRADES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
 import {combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {disarm} from './field-actions.mjs';
+import {isTargetable} from './engagement.mjs';
+import {statusOn} from './battle-status-rules.mjs';
 
 export const ordinary=s=>!!MOVES[s.id]&&!isWeaponTactic(s.id);
 export const offensive=s=>s.mode!=='support'&&!['phalanx','rally'].includes(s.id);
@@ -18,11 +20,19 @@ export function tacticBond(b,u,s){
 }
 // Reuse the ordinary stock ledger. A full party can recover an exhausted
 // personal upgrade once. A different form or a borrowed upgrade cannot qualify.
-export function rallyCandidate(b,u){
+export function rallyStatus(b,u){
  const id=UPGRADES[u.id];
  if(!TACTIC_BONDS[PERSONAL_UPGRADES[u.id]?u.id:id]||!u.tacticCasts[id]||u.tacticRestored[id])return;
  const skill=unitTactics(u).find(s=>s.id===id);
- if(skill&&!tacticUsesLeft(u,skill)&&tacticBond(b,u,skill))return skill;
+ if(!skill||tacticUsesLeft(u,skill)||!tacticBond(b,u,skill))return;
+ if(id==='wildfire'){
+  const burning=fieldUnits(b,1-u.side).filter(t=>isTargetable(b,t)&&statusOn(b,t,'burn')).length;
+  if(burning<2)return {missing:'燎原还需点燃 '+(2-burning)+' 队可见敌军，再施军略'};
+ }
+ return {skill};
+}
+export function rallyCandidate(b,u){
+ return rallyStatus(b,u)?.skill;
 }
 export function rallyUpgrades(b,side){
  const restored=[];
@@ -56,7 +66,7 @@ export function finishTacticBond(b,u,s,hit,api){
   }
   return;
  }
- if(!api.link)return;
+ if(!api.link||TACTIC_BONDS[s.id]?.rallyOnly)return;
  let detail='',covered=false;
  if(s.id==='spearThrust'){
   const nearby=fieldUnits(b,u.side).filter(t=>t!==u&&hexDistance(u,t)<=ARCHER_COVER.range);

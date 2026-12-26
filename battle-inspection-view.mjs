@@ -10,7 +10,7 @@ import {tacticUsesLeft,tacticUseLimit} from './tactic-tempo.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {inspectionStatuses,statusIcon,statusAttributeChanges,statusAmounts} from './status-display.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hintFields=['战法配合','军略重整','应对建议'];
+const hintFields=['战法配合','普攻配合','军略重整','应对建议'];
 const coreFields=new Set([...hintFields,'阵营','状态','当前行动','当前兵 / 可恢复上限 / 原上限','本场伤兵','当前战意']);
 export function battleInspectionBriefMarkup(b,u){
  if(u.side===1&&b.deploymentLocked&&hidden(b,u))return '<section class="battle-info-current battle-unit-brief">敌军伏兵，尚未识破</section>';

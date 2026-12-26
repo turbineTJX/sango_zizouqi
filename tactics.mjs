@@ -2,7 +2,7 @@ import {rank,baseBonus,canFight,turned,opponent} from './field-rules.mjs';
 import {MOVES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
 import {personalTactic,unitTactics} from './unit-tactics.mjs';
 export {personalTactic,unitTactics};
-import {areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
+import {areaRating,tacticRating,betterTactic,preparedThreshold} from './battle-tactic-ai.mjs';
 import {combatType,combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES,needsRemedy,decoyTargets} from './battle-status-rules.mjs';
 import {bondSwiftEffect} from './bond-state.mjs';
@@ -306,7 +306,7 @@ function swiftTacticTargets(b,u,targets){
  const rear=targets.filter(t=>!t.isDecoy&&isRear(t));return rear.length?rear:targets;
 }
 export const tacticAimRange=(b,u,s,range)=>s.geometry.reach??((s.range??range)+(s.effect==='bombard'&&hasStatus(b,u,'emplaced')?1:0));
-export function tacticTarget(b,u,s,range,objective=undefined) {
+export function tacticTarget(b,u,s,range,objective=undefined,preparedOnly=false) {
   // Personal shooting-range states affect basic attacks only. Army range and
   // explicit weapon-setup rules retain their existing tactic semantics.
   if(hasStatus(b,u,'longRange')||hasStatus(b,u,'shortRange'))range=unitAttributes({...u,statuses:{...u.statuses,longRange:undefined,shortRange:undefined}},b).range;
@@ -381,7 +381,7 @@ export function tacticTarget(b,u,s,range,objective=undefined) {
     let best=null;
     for(const t of inRange){
       const value=areaRating(b,u,s,t,s.geometry.reach??range);
-      if(value&&(!best||value.score>best.score))best={target:t,...value};
+      if(value&&(!preparedOnly||value.prepared)&&(!best||value.score>best.score))best={target:t,...value};
     }
     return best?.target||null;
   }
@@ -469,7 +469,9 @@ export function flankStrike(u,s,target) {
 export function holdsMultipleTargets(s,targets){
   return Boolean(s.holdLine&&targets.filter(t=>!t.isDecoy&&t.hp>0).length>=s.holdLine.targets);
 }
+export const openingThreshold=s=>preparedThreshold(s)??s.holdLine?.threshold??s.intentCost;
 export function openingTacticTarget(b,u,s,range) {
+  if(preparedThreshold(s))return tacticTarget(b,u,s,range,undefined,true);
   if(!s.holdLine&&!(s.flankScale&&u.deploymentBehavior?.flank&&combatFamily(u)==='cavalry'))return null;
   const target=tacticTarget(b,u,s,range);
   if(target&&(flankStrike(u,s,target)||s.holdLine&&holdsMultipleTargets(s,famousTargets(b,u,s,target))))return target;
@@ -485,7 +487,7 @@ export function readyTactic(b,u,range,objective=undefined) {
   let best=null;
   for(const s of unitTactics(u)) {
     if(tacticUsesLeft(u,s)<=0 || u.intent<s.intentCost || tacticReadyAt(u,s)>b.tick)continue;
-    const early=u.intent<s.threshold+thresholdPenalty&&u.intent>=(s.holdLine?.threshold??s.intentCost)+thresholdPenalty?openingTacticTarget(b,u,s,range):null;
+    const early=u.intent<s.threshold+thresholdPenalty&&u.intent>=openingThreshold(s)+thresholdPenalty?openingTacticTarget(b,u,s,range):null;
     if(u.intent<s.threshold+thresholdPenalty&&!early)continue;
     const approach=formationSupportApproach(b,u,s);
     if(approach){

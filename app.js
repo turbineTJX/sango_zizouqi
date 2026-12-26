@@ -100,7 +100,7 @@ import {sortRows,sortButton} from './list-sort.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {newMilitaryFlow,militarySteps,previewMilitaryFlow,militaryFlowMarkup,encounterFlowMarkup,siegeDefenseOptionsMarkup} from './military-flow.mjs';
 import {releaseCaptive,ransomCost} from './officer-fates.mjs';
-import {battleUnitSummaryMarkup,battleTacticDetailMarkup,battleTacticAvailability} from './battle-info.mjs';
+import {battleUnitSummaryMarkup,battleTacticDetailMarkup,battleTacticAvailability,commandRallyPreview} from './battle-info.mjs';
 import {battleInspectionBriefMarkup,battleInspectionTacticsMarkup,battleInspectionContextMarkup,battleInspectionStatusesMarkup} from './battle-inspection-view.mjs';
 import {battleHelpMarkup,BATTLE_HELP_TOPICS} from './battle-help.mjs';
 import {createBattleOnboarding,BATTLE_ONBOARDING_TOPICS} from './battle-onboarding.mjs';
@@ -586,7 +586,9 @@ function commands(b) {
   };
   const strategies = Object.entries(STRATAGEMS).filter(([key])=>available.includes(key)).map(([key,s])=>{const source=battleStratagemSource(b,key);return `<article class="stratagem-choice">${command(key,s.icon,s.name,stratagemEffectSummary(source),s.cost,(source?.name||'')+' · '+stratagemScopeText(s))}${abilityButton('stratagem',key,'详情',stratagemEffectText(source))}</article>`;}).join('');
   const statuses=b.sides.flatMap((side,index)=>Object.entries(side.stratagemEffects||{}).filter(([field,p])=>side[field]>b.tick).map(([field,p])=>`<span class="army-buff ${index?'debuff':''}">${abilityButton('stratagem',p.key,STRATAGEMS[p.key].name,stratagemEffectText(p))}<b>${index?'敌军':'我军'}</b></span>`)).join('');
-  return `<div class="command-heading"><div><span class="eyebrow">军略</span><b>${Math.floor(progress*100)}<small>%</small></b></div><p>${isDeploying(b) ? '战前筹备' : ui.paused ? '已暂停' : '交战中'}</p></div><div class="command-resource"><span>军略</span><div class="meter" role="progressbar" aria-label="军略积累" aria-valuemin="0" aria-valuemax="${progress>1?200:100}" aria-valuenow="${Math.floor(progress*100)}"><i style="width:${Math.min(100,progress*100)}%"></i></div><small>${!available.length?'暂无军略':b.sides[0].field?.second?'枭雄再令':progress<1?'蓄势中':available.some(key=>!reasons.get(key))?'军略就绪':'暂不可施放'}</small></div>${statuses ? `<div class="army-buffs">${statuses}</div>` : ''}<div class="command-row stratagem-options">${strategies || '<p class="muted">暂无可用军略</p>'}</div><p class="basic-order-label">军令</p><div class="command-row tactical-orders">${command('retreat','wind','全军撤退','向己方边缘脱离',0)}</div>`;
+  const recover=available.some(key=>!reasons.get(key))?commandRallyPreview(b):[];
+  const recoveryHint=recover.length?'<p class="muted">此时下令有机会重整'+esc(recover.join('、'))+'</p>':'';
+  return `<div class="command-heading"><div><span class="eyebrow">军略</span><b>${Math.floor(progress*100)}<small>%</small></b></div><p>${isDeploying(b) ? '战前筹备' : ui.paused ? '已暂停' : '交战中'}</p></div><div class="command-resource"><span>军略</span><div class="meter" role="progressbar" aria-label="军略积累" aria-valuemin="0" aria-valuemax="${progress>1?200:100}" aria-valuenow="${Math.floor(progress*100)}"><i style="width:${Math.min(100,progress*100)}%"></i></div><small>${!available.length?'暂无军略':b.sides[0].field?.second?'枭雄再令':progress<1?'蓄势中':available.some(key=>!reasons.get(key))?'军略就绪':'暂不可施放'}</small></div>${statuses ? `<div class="army-buffs">${statuses}</div>` : ''}${recoveryHint}<div class="command-row stratagem-options">${strategies || '<p class="muted">暂无可用军略</p>'}</div><p class="basic-order-label">军令</p><div class="command-row tactical-orders">${command('retreat','wind','全军撤退','向己方边缘脱离',0)}</div>`;
 }
 function updateDeploymentSupport(draft=null){
  const b=state.battle,overlay=$('#deployment-support-overlay'),info=$('#deployment-support-info');
@@ -720,7 +722,7 @@ function updateArena(b) {
   const available=battleStratagems(b);
   const ready=(progress===100||b.sides[0].field?.second)&&available.some(key=>!commandUnavailableReason(b,key));
   $('#command-cue').classList.toggle('ready',ready);
-  $('#command-cue-label').textContent=b.sides[0].retreat?'正在撤退':!available.length?'暂无军略':ready?(b.sides[0].field?.second?'枭雄再令':b.commandProgress>=2*COMMAND_RESOURCE.capacity?'军略两份':'施放军略'):isDeploying(b)?'待开战':progress===100?'暂不可施放':'蓄势 '+progress+'%';
+  $('#command-cue-label').textContent=b.sides[0].retreat?'正在撤退':!available.length?'暂无军略':ready?(b.sides[0].field?.second?'枭雄再令':b.commandProgress>=2*COMMAND_RESOURCE.capacity?'军略两份':commandRallyPreview(b).length?'军略重整':'施放军略'):isDeploying(b)?'待开战':progress===100?'暂不可施放':'蓄势 '+progress+'%';
   $('#command-cue .cue-track').setAttribute('aria-valuenow',progress);
   $('#command-cue .cue-track i').style.width=progress+'%';
   if(commandCue.update(b,ready)) $('#command-announcement').textContent='军略就绪';
