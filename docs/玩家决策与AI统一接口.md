@@ -56,9 +56,9 @@
 
 | 决策 | AI 对应与当前策略 | 共用执行或校验 |
 | --- | --- | --- |
-| 内政委任、解除 | prepareEnemyDomestic：按本城需求补任，保留在办工作 | assignDomestic、dismissDomestic、rankOfficerCandidates |
+| 内政委任、解除 | prepareEnemyDomestic 预留履约人员后，和统一委任一样逐城补任，保留在办工作 | fillCityAppointments、assignDomestic、dismissDomestic、rankOfficerCandidates |
 | 内政提案 | beginDomesticTurn：从共同候选即时准奏；玩家可逐案裁示 | actionCandidates、同一 start 开办及完成处理器 |
-| 城市重心与势力顺序 | 默认由 AI 根据本城缺口选人，明确设定的城市重心使用共同自动选人流程 | setCityFocus、prepareCityAppointments、setDomesticPriority、assignDomestic。手动指定和等待中的改任优先 |
+| 城市重心与势力顺序 | 各势力决定顺序、重心和军令。无重心时逐方向补空缺，有重心时共用重心选人，均保留自动标记 | setCityFocus、setDomesticPriority、fillCityAppointments、staffFocusedCity。手动指定和等待中的改任优先 |
 | 城市预算 | 保存的保留底线及动态城市预算；当前不另行自动调节手动保留数值 | cityBudget、setCityBudget、实际征补和运输校验 |
 | 太守 | 真实驻城候选按共同评分；等待军令人员排除 | appointGovernor |
 | 侦察及停止 | 主攻与旧边境情报、合法负责人、真实路程 | dispatchScout、recallScout、共同侦察模拟 |

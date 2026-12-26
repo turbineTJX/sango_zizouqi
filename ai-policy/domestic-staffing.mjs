@@ -1,11 +1,10 @@
 import {runDecisionModule} from './action-runtime.mjs';
-import {rearOptionalHiring} from './faction-demand.mjs';
+import {fillCityAppointments,setCityFocus} from '../faction-affairs.mjs';
 import {isAITurnStart} from '../ai-turn.mjs';
-import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
 import {cityNeedsAgriculture,cityNeedsCommerce} from '../economy.mjs';
 import {plannedOfficer} from '../strategic-intent.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
-import {domesticStaffing,domesticAssignmentError} from '../domestic-staffing.mjs';
+import {manualDirection} from '../domestic-staffing.mjs';
 import {assignDomestic,dismissDomestic,setDomesticPriority} from '../domestic-appointments.mjs';
 import {assignmentFor} from '../domestic-state.mjs';
 import {domesticWorkBudget} from '../domestic-candidates.mjs';
@@ -21,7 +20,7 @@ import {staffingOfficer} from '../strategic-staffing.mjs';
 import {appendActivityNode} from '../activity-nodes.mjs';
 import {cityFoodRelief} from './food-relief.mjs';
 import {technologyStaffTarget,technologyResearchStaff} from '../technology-research-staff.mjs';
-import {firstDomesticMatch,orderedDomesticRules} from './rule-match.mjs';
+import {firstDomesticMatch} from './rule-match.mjs';
 import {preparePersonnelRetention} from './personnel-retention.mjs';
 
 // Contract settlement selects real couriers and receivers after appointments.
@@ -66,70 +65,60 @@ function policy_prepareEnemyDomestic(s){
   if(s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===c.id))continue;
   preparePersonnelRetention(s,c);
   if(!c.governor){const best=rankOfficerCandidates(s,cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.mission&&!u.scouting&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id))),{task:'governor',city:c.id}).find(x=>x.recommendation.available);if(best)appointGovernor(s,c.id,best.unit.id,{scheduled:true,faction:c.owner});}
-  // A selected city focus uses the shared planner in beginDomesticTurn.
-  // Otherwise the AI keeps its existing adaptive staffing policy.
-  if(c.domestic.focus)continue;
-  // Reuse a waiting optional worker when the city has lost its sole producer.
-  // Paid active work continues; this is a real appointment, never free income.
-  const {priorities,food}=withCitySupplyQueries(s,()=>({priorities:[cityNeedsAgriculture(s,c)?'agriculture':null,cityNeedsCommerce(s,c)?'commerce':null].filter(Boolean),food:cityFoodRelief(s,c)}));
-  for(const direction of priorities){
-   const resident=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.mission&&!u.scouting&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)));
-   if(resident.some(u=>assignmentFor(s,u.id)?.direction===direction))continue;
-   const eligible=resident.filter(u=>!assignmentFor(s,u.id)?.action&&!priorities.includes(assignmentFor(s,u.id)?.direction)&&(!staffingOfficer(s,u.id)||direction==='agriculture'&&food.urgent)),free=eligible.filter(u=>!assignmentFor(s,u.id));
-   const best=firstDomesticMatch(s,free.length?free:eligible,c.id,direction);
-   if(best){
-    const promise=s.campaign.ai.staffing.find(p=>p.officerId===best.unit.id);
-    if(!assignDomestic(s,c.id,direction,best.unit.id,{scheduled:true,faction:c.owner})&&promise&&direction!==promise.direction){
-     s.campaign.ai.staffing=s.campaign.ai.staffing.filter(p=>p!==promise);
-     appendActivityNode(s,{sourceId:`staffing-food-emergency:${best.unit.id}:${promise.createdDay}:${s.campaign.day}`,category:'personnel',phase:'staffing-released',faction:c.owner,cityId:c.id,officerId:best.unit.id,
-      text:`${c.name}实际口粮告急，${best.unit.name}解除调任${DIRECTIONS[promise.direction]}承诺，改任农业救急。`,
-      result:{reason:'staffing-food-emergency',formerDirection:promise.direction,nextDirection:direction,grain:c.grain,dailyFood:food.use}});
-    }
-   }
+  const reserved=freeCarriers(s,c,deliveries.get(c.id));
+  if(!c.domestic.focus)reviewLocalNeeds(s,c,reserved);
+  fillCityAppointments(s,c,{scheduled:true,reserved});
+ }
+}
+
+// Decide whether a force needs to release an idle worker or change its focus.
+// Ordinary openings, including in a rich capital, belong to the shared picker.
+function reviewLocalNeeds(s,c,reserved){
+ const faction=c.owner,options={scheduled:true,faction};
+ const priorities=withCitySupplyQueries(s,()=>[cityNeedsAgriculture(s,c)&&'agriculture',cityNeedsCommerce(s,c)&&'commerce'].filter(Boolean));
+ const team=technologyStaffTarget(c,domesticWorkBudget(s,c).gold)>1&&technologyResearchStaff(s,c)<2;
+ if(!priorities.length&&!team)return;
+ const residents=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!reserved.has(u.id)&&!u.mission&&!u.scouting
+  &&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)));
+ const free=residents.some(u=>!assignmentFor(s,u.id)&&!staffingOfficer(s,u.id));
+ const local=()=>s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
+ const idle=residents.filter(u=>{
+  const a=assignmentFor(s,u.id);
+  return a&&!a.action&&!a.proposal;
+ });
+ const missing=priorities.filter(direction=>!local().some(a=>a.direction===direction));
+ // The ordinary balanced focus can move unoccupied automatic staff and
+ // form a research team. Never pin its choices as manual appointments.
+ const canReassign=idle.some(u=>assignmentFor(s,u.id).automatic&&!staffingOfficer(s,u.id));
+ if((team&&!manualDirection(s,c.id,'technology'))||(!free&&missing.length&&canReassign)){
+  setCityFocus(s,c.id,'balanced',options);
+  return;
+ }
+ if(free||!idle.length)return;
+ // Only explicit orders remain. Relieve a local shortage by handing over
+ // an unused post. A staffing promise needs an actual food emergency.
+ for(const direction of missing){
+  const food=direction==='agriculture'?cityFoodRelief(s,c):null;
+  const pool=idle.filter(u=>!priorities.includes(assignmentFor(s,u.id)?.direction)&&(!staffingOfficer(s,u.id)||food?.urgent));
+  const best=firstDomesticMatch(s,pool,c.id,direction);
+  if(!best)continue;
+  const promise=s.campaign.ai.staffing.find(p=>p.officerId===best.unit.id);
+  if(assignDomestic(s,c.id,direction,best.unit.id,options))continue;
+  if(promise&&direction!==promise.direction){
+   s.campaign.ai.staffing=s.campaign.ai.staffing.filter(p=>p!==promise);
+   appendActivityNode(s,{sourceId:`staffing-food-emergency:${best.unit.id}:${promise.createdDay}:${s.campaign.day}`,category:'personnel',phase:'staffing-released',faction,cityId:c.id,officerId:best.unit.id,
+    text:`${c.name}实际口粮告急，${best.unit.name}解除调任${DIRECTIONS[promise.direction]}承诺，改任农业救急。`,
+    result:{reason:'staffing-food-emergency',formerDirection:promise.direction,nextDirection:direction,grain:c.grain,dailyFood:food.use}});
   }
-  const carriers=freeCarriers(s,c,deliveries.get(c.id));
-  const assigned=new Set(s.campaign.domestic.assignments.map(a=>a.officerId));
-  for(const id of carriers)assigned.add(id);
-  let units=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.scouting&&!assigned.has(u.id)&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!u.mission&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)));
-  const rationed=rearOptionalHiring(s,c);
-  const directions=Object.keys(DIRECTIONS).filter(direction=>(!rationed||['agriculture','commerce','martial','technology'].includes(direction))&&!s.campaign.domestic.assignments.some(a=>a.cityId===c.id&&a.direction===direction));
-  // Secure food staffing before optional jobs when planned soldiers outconsume
-  // recurring fields. Existing appointments and active work remain intact.
-  const foodPriority=cityNeedsAgriculture(s,c),cashPriority=cityNeedsCommerce(s,c);
-  directions.sort((a,b)=>(foodPriority?Number(b==='agriculture')-Number(a==='agriculture'):0)||(cashPriority?Number(b==='commerce')-Number(a==='commerce'):0));
-  for(const direction of directions){
-   const best=firstDomesticMatch(s,units.filter(u=>!assigned.has(u.id)),c.id,direction);
-   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{scheduled:true,faction:c.owner}))assigned.add(best.unit.id);
-  }
-  // A funded project requiring two researchers precedes optional duplicate
-  // jobs. Use only free residents or idle surplus staff after the first pass.
-  const researchTarget=technologyStaffTarget(c,domesticWorkBudget(s,c).gold);
-  while(s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.direction==='technology').length<researchTarget&&domesticStaffing(s,c.id,'technology').remaining){
-   const free=units.filter(u=>!assigned.has(u.id));
-   if(researchTarget>1&&!free.length){
-    const local=s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
-    for(const {unit:u} of cityPersonnel(s,c.id)){
-     const job=local.find(a=>a.officerId===u.id);
-     if(!job||job.action||job.proposal||!['commerce','agriculture','military'].includes(job.direction))continue;
-     if(!local.some(a=>a!==job&&a.direction===job.direction))continue;
-     if(u.mission||u.scouting||diplomaticAssignment(s,u.id)||plannedOfficer(s,u.id)||staffingOfficer(s,u.id)||s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)))continue;
-     free.push(u);
-    }
-   }
-   const match=firstDomesticMatch(s,free,c.id,'technology');
-   const team=match?[]:orderedDomesticRules(free,'technology').filter(x=>!domesticAssignmentError(s,c.id,'technology',[x.unit.id]));
-   // Forming a missing team is a lawful appointment even when its first member
-   // alone cannot yet start research. Require the whole team before committing.
-   const forming=researchTarget>1&&technologyResearchStaff(s,c)===0&&team.length>=researchTarget&&domesticStaffing(s,c.id,'technology').remaining>=researchTarget;
-   const best=match||(forming?team[0]:null);
-   if(!best||assignDomestic(s,c.id,'technology',best.unit.id,{scheduled:true,faction:c.owner}))break;
-   assigned.add(best.unit.id);
-  }
-  for(let slot=1;slot<(rationed?1:ECONOMY_RULES.ai.economicWorkersPerDirection);slot++)for(const direction of ['agriculture','commerce','military']){
-   if(s.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.direction===direction).length>slot||!domesticStaffing(s,c.id,direction).remaining)continue;
-   const best=firstDomesticMatch(s,units.filter(u=>!assigned.has(u.id)),c.id,direction);
-   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{scheduled:true,faction:c.owner}))assigned.add(best.unit.id);
-  }
+ }
+ if(team&&technologyResearchStaff(s,c)===1){
+  const surplus=idle.filter(u=>{
+   const a=assignmentFor(s,u.id);
+   return a&&!staffingOfficer(s,u.id)&&['commerce','agriculture','military'].includes(a.direction)
+    &&local().some(other=>other.officerId!==u.id&&other.direction===a.direction);
+  });
+  const best=firstDomesticMatch(s,surplus,c.id,'technology');
+  if(best)assignDomestic(s,c.id,'technology',best.unit.id,options);
  }
 }
 export function prepareEnemyDomestic(...args){return runDecisionModule('prepareEnemyDomestic',args,()=>policy_prepareEnemyDomestic(...args));}

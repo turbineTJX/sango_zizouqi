@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "6960f7276356d3bff70672e915219da51728bfd2a51ddeb74a31971c0bde1b0d",
+  "revision": "be2258529eca69551b9198d5ac8f2368292de763ccbd57049650e2d3a7bae5f1",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -616,7 +616,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/diplomatic-appointments.mjs": "456b5e8efaf90a08eb6fc96dafb59df8fadb27170dc55976f4873b4a3860758d",
     "ai-policy/diplomatic-handoff.mjs": "999f985118a1ef16d2eee67f0d01776808fca1c6fecfb46b8ca1fb120ca95b74",
     "ai-policy/diplomatic-purpose.mjs": "3eab2cfeb67310f7a04c17def493eecdede8004c4bbbdfb63a36bc999945d202",
-    "ai-policy/domestic-staffing.mjs": "9938ddcdfdd2d23694f1753b6b8802c1f94d4a69e97dd5e30d50094ff4941c2b",
+    "ai-policy/domestic-staffing.mjs": "ddd50f33f5e775e0a7c953301570e6efc315a3be3fffd1fb1ab3689055a9e54f",
     "ai-policy/envoy-city-defense.mjs": "67b5094746c87676d30d19099dc48ea1fe0ab9274b1a00541f376441e6df0ed8",
     "ai-policy/expedition-march-supply.mjs": "66b9559e03f2341750d578cc0f844080a8779a9613d23e34743e70530778a03e",
     "ai-policy/faction-assessment.mjs": "6555048766cbd63c242e81de20cc6280629333e479c2d03a5e986b877069c4f5",
@@ -875,7 +875,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "diplomatic-traits.mjs": "f125913542785aefae42559cfe0db00de0f42a4974da30ca91b628796d2cf28e",
     "diplomatic-travel.mjs": "daa875750b457e3d514e4c8b31d1ba09b57288b79146bce73d7331b1ae933ce2",
     "domestic-appointments.mjs": "8932cbc0f142ff98dcb0e00880fc41a74ae52d80359ee1f22e3f8cbfa2872dfc",
-    "domestic-candidates.mjs": "be8323f6ae713ef6eea517564acaec1b5a1f0994c247b62fac04badecd83d219",
+    "domestic-candidates.mjs": "058d65ccd5d5777ff02a56aafe0c530127c1af534fb9cd8e695f5de97bbeed1c",
     "domestic-cooperation.mjs": "866e51d579470d805deb5797550f90d2a593b5d5b4286b5af946cf8e70d459d0",
     "domestic-designs.mjs": "ca0c030d3c364f50d7e8c7a3bd21533c33bad25c39437ea975f7ef090e5111ce",
     "domestic-direction-view.mjs": "bcece8819cc67edca988d23013b3360b9f862259c892e9a307c0b786a664592c",
@@ -894,7 +894,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "engagement.mjs": "ac8d7cf7e0b58f907522731ddac3d7740862301ff3a04c8362be10ca53751244",
     "engine.mjs": "f91bb40a1443c6e96542020b5c80feeaab1c4d8beacaab9934b541a06297cd40",
     "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
-    "faction-affairs.mjs": "d34bd6660b5dfbd5f3a6ead0a58c2aebeeb2e825f72bd4584aa430fdcfe9ba63",
+    "faction-affairs.mjs": "f57881ad8484e28d45d3fe502ef2735bef15307c75e56b859a6a38c0a1f47dec",
     "faction-directory.mjs": "7eacd4ded745c5bbb5c52de6e0843c9faf82f9659fb3234aca81a425e0262cb9",
     "faction-lord.mjs": "a54942c9c5b6163dabbbf4e53b6dc87b11b57eb9f33e370afc29d71a3358fd5d",
     "faction-registry.mjs": "bb46f4528ac40f480367b6049f1d7b82b25c1a684bba1c53c964d94fec1d52b6",
