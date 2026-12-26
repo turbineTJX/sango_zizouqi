@@ -64,7 +64,13 @@ try{
  await archives();await row('袁绍 · 北方开局').locator('[data-action="archive-overwrite"]').click();await action('archive-confirm').click();await page.getByText('手动存档已更新',{exact:true}).waitFor();assert.equal(JSON.parse(JSON.parse((await snapshot())[key]).data).campaign.playerFaction,'sunce');
  await row('袁绍 · 北方开局').locator('[data-action="archive-delete"]').click();await action('archive-cancel').click();assert.ok((await snapshot())[key]);
  await row('袁绍 · 北方开局').locator('[data-action="archive-delete"]').click();await action('archive-confirm').click();assert.equal((await snapshot())[key],undefined);
- await page.evaluate(async()=>{const {writeSavedGame}=await import('/save-storage.mjs');await writeSavedGame('sango-manual-save-v1:broken','{');});await action('close').click();await archives();assert.equal(await row('无法识别').locator('[data-action="archive-load"]').isDisabled(),true);
+ const brokenKey='sango-manual-save-v1:broken',truncated='{"name":"残存进度","data":\r\n';
+ await page.evaluate(async({key,raw})=>{const {writeSavedGame}=await import('/save-storage.mjs');await writeSavedGame(key,raw);},{key:brokenKey,raw:truncated});
+ await action('close').click();await archives();assert.equal(await row('无法识别').locator('[data-action="archive-load"]').isDisabled(),true);
+ const original=page.waitForEvent('download');
+ await row('无法识别').locator('[data-action="archive-backup"]').click();
+ assert.deepEqual(await readFile(await (await original).path()),Buffer.from(truncated));
+ assert.equal((await snapshot())[brokenKey],truncated);
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:`${out}/mobile.png`,fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await action('close').click();await action('settings').first().click();const downloadPromise=page.waitForEvent('download');await action('export').click();const download=await downloadPromise;await download.saveAs(`${out}/export.json`);await page.locator('#import-file').setInputFiles(`${out}/export.json`);await page.locator('.strategy-page').waitFor();assert.equal(await page.locator('.sovereign-identity h1').innerText(),'孙策');
  const separate=await browser.newPage({viewport:{width:1440,height:1050}});

@@ -63,9 +63,12 @@ else{
    app.quit();
   });
   ipcMain.handle('sango:export-save',async(event,payload)=>{
-   if(!event.senderFrame?.url.startsWith('sango://game/')||typeof payload?.name!=='string'||typeof payload.data!=='string'||
+   if(event.sender!==window.webContents||event.senderFrame!==window.webContents.mainFrame||
+    !event.senderFrame?.url.startsWith('sango://game/')||typeof payload?.name!=='string'||typeof payload.data!=='string'||
     !/^[^\\/:*?"<>|\x00-\x1f]+\.json$/.test(payload.name)||Buffer.byteLength(payload.data)>MAX_SAVE_BYTES)throw Error('Invalid save export');
-   JSON.parse(payload.data);let path;
+   // The original bytes of an unreadable slot may be truncated mid-JSON.
+   if(payload.backup!==true)JSON.parse(payload.data);
+   let path;
    if(process.env.SANGO_VERIFY==='1'){const out=join(app.getPath('userData'),'exports');await mkdir(out,{recursive:true});path=join(out,payload.name);}
    else{const result=await dialog.showSaveDialog(window,{title:'导出君临存档',defaultPath:join(app.getPath('documents'),payload.name),filters:[{name:'JSON 存档',extensions:['json']}]});if(result.canceled)return false;path=result.filePath;}
    await writeFile(path,payload.data,'utf8');return true;

@@ -43,8 +43,15 @@ for(const allAI of [false,true]){
   beginDomesticTurn(s);
   const job=assignment.action;
   assert.equal(job.key,'merchants');
+  assert.equal(selectable(s),false,'the envoy cannot leave while the first job is in progress');
   for(let day=1;day<=10;day++){s.campaign.day=day;finishDomesticDay(s);}
-  assert.ok(s.campaign.domestic.workHistory[officerId].some(h=>h.actionId===job.id&&h.status==='completed'));
+  // The promise covers a full attempt. Even a partial result is recorded as failed.
+  const receipt=s.campaign.domestic.workHistory[officerId].find(h=>h.actionId===job.id);
+  assert.ok(receipt&&['completed','failed'].includes(receipt.status));
+  assert.equal(receipt.cityId,city.id);
+  assert.equal(receipt.key,job.key);
+  assert.equal(job.remaining,0);
+  assert.equal(assignment.action,null);
   assert.equal(selectable(s),false,'the next planning review has not released the promise yet');
   s.campaign.day=11;s.turn=2;
   progressStrategicStaffing(s);

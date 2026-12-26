@@ -9,9 +9,9 @@ export async function exitApplication(){
  globalThis.close?.();return false;
 }
 
-export async function exportSaveFile(name,data){
+export async function exportSaveFile(name,data,{backup=false}={}){
  name=name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');
- if(globalThis.sangoDesktop?.exportSave)return globalThis.sangoDesktop.exportSave(name,data);
+ if(globalThis.sangoDesktop?.exportSave)return backup?globalThis.sangoDesktop.backupSave(name,data):globalThis.sangoDesktop.exportSave(name,data);
  if(globalThis.Capacitor?.isNativePlatform?.()){
   const [{Filesystem,Directory,Encoding},{Share}]=await Promise.all([import('@capacitor/filesystem'),import('@capacitor/share')]);
   const result=await Filesystem.writeFile({path:'saves/'+name,data,directory:Directory.Cache,encoding:Encoding.UTF8,recursive:true});
@@ -24,7 +24,7 @@ export async function exportSaveFile(name,data){
 export async function installNativeLifecycle({pauseAndSave,back}){
  if(!globalThis.Capacitor?.isNativePlatform?.())return;
  const {App}=await import('@capacitor/app');
- await App.addListener('appStateChange',async({isActive})=>{if(!isActive)await pauseAndSave();});
+ await App.addListener('appStateChange',async({isActive})=>{if(!isActive)await pauseAndSave({background:true});});
  await App.addListener('backButton',async()=>{
   if(back())return;
   if(await pauseAndSave()===false)return;

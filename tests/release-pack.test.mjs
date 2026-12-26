@@ -7,6 +7,8 @@ import {zipSync,unzipSync} from 'fflate';
 import {createGameData,buildCodeRelease,sha256} from '../scripts/release-lib.mjs';
 import {decodeDataPack,loadDataPack} from '../packaging/data-pack.mjs';
 import {buildArtArchive} from '../scripts/build-art-pack.mjs';
+import {attachWebArt} from '../scripts/build-release.mjs';
+import {resolveAssetRoot} from '../asset-workspace.mjs';
 import {readAssetArchive,validateArchiveEntries} from '../asset-archive.mjs';
 import {serveAssets} from '../asset-server.mjs';
 import {buildDesktopArt} from '../scripts/build-desktop-art.mjs';
@@ -61,6 +63,46 @@ test('art archive preserves the public URL contract and excludes undeclared prod
  const entries=unzipSync(await readFile(join(target,'art.pack')));entries['private.json']=Buffer.from('private');assert.throws(()=>validateArchiveEntries(entries),/Undeclared/);
  delete entries['private.json'];entries['town/approved.webp'][0]^=1;assert.throws(()=>validateArchiveEntries(entries),/checksum/);
  await writeFile(join(target,'art.pack'),zipSync(entries));await assert.rejects(readAssetArchive(target),/checksum/);
+});
+test('web release mounts both small archives and oversized directories without publishing production files',async t=>{
+ const dir=await directory(t),assetRoot=join(dir,'source'),url='./assets/officers/generated/v8/cao/portrait.png';
+ const image=Buffer.from('approved portrait'),officers={version:1,id:'original-officers',productionQueue:['private'],
+  officers:{cao:{portrait:{url,width:1024,height:1024,sha256:sha256(image),prompt:'private prompt'}}}};
+ await mkdir(join(assetRoot,'officers/generated/v8/cao'),{recursive:true});
+ await writeFile(join(assetRoot,'manifest.json'),JSON.stringify({version:1,id:'web-art',revision:'9',town:{},officers:'./assets/officers/manifest.json'}));
+ await writeFile(join(assetRoot,'officers/manifest.json'),JSON.stringify(officers));
+ await writeFile(join(assetRoot,'private.json'),'private');
+ const source=join(assetRoot,'officers/generated/v8/cao/portrait.png');await writeFile(source,image);
+ for(const format of ['archive','directory']){
+  const release=join(dir,format),code=join(release,'code');await mkdir(code,{recursive:true});
+  // Exercise the real size switch with a tiny archive budget instead of a 512 MiB fixture.
+  await attachWebArt(release,{codeOnly:true},{assetRoot,archiveBudget:format==='directory'?1:undefined});
+  const manifest=JSON.parse(await readFile(join(code,'release.json'),'utf8')),art=resolveAssetRoot(code,{});
+  assert.equal(manifest.codeOnly,false);assert.equal(manifest.art.format,format);
+  assert.equal(art,join(release,'art'));assert.equal(manifest.art.revision,'9');
+  if(format==='archive'){
+   assert.deepEqual(await readdir(art),['art.pack']);
+   assert.equal(sha256(await readFile(join(art,'art.pack'))),manifest.art.sha256);
+  }else{
+   assert.deepEqual((await readdir(art)).sort(),['manifest.json','officers']);
+   const index=await readFile(join(release,'art-files.json')),files=JSON.parse(index).files;
+   assert.equal(sha256(index),manifest.art.sha256);
+   assert.deepEqual(files.map(file=>file.path),['manifest.json','officers/generated/v8/cao/portrait.png','officers/manifest.json']);
+   assert.equal(files.reduce((n,f)=>n+f.bytes,0),manifest.art.bytes);
+   for(const file of files)assert.equal(sha256(await readFile(join(art,file.path))),file.sha256);
+  }
+  const request=async path=>{
+   const result={};await serveAssets('/assets/'+path,{writeHead(code){result.status=code;},end(body){result.body=body;}},art);
+   return result;
+  };
+  assert.deepEqual(await request('officers/generated/v8/cao/portrait.png'),{status:200,body:image});
+  assert.doesNotMatch((await request('officers/manifest.json')).body.toString(),/private|productionQueue|prompt/);
+  assert.equal((await request('private.json')).status,404);
+ }
+ await writeFile(source,'changed');
+ const broken=join(dir,'broken');await mkdir(broken);
+ await assert.rejects(attachWebArt(broken,{codeOnly:true},{assetRoot,archiveBudget:1}),/hash mismatch/);
+ assert.deepEqual(await readdir(join(broken,'art')),[]);
 });
 test('published officer manifests keep presentation fields and omit embedded production metadata',async t=>{
  const dir=await directory(t),source=join(dir,'source'),url='./assets/officers/generated/v8/cao/portrait.png',image=Buffer.from('approved portrait');

@@ -66,7 +66,29 @@ try{
  await page.setViewportSize({width:1440,height:1000});const setting=budget.locator('[data-city-budget-key="goldReserve"]'),grainSetting=budget.locator('[data-city-budget-key="grainReserve"]');await setting.fill('900');await setting.press('Tab');assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),stored,'budget typing does not save');
  await grainSetting.fill('1.5');await budget.locator('[data-action="city-budget-save"]').click();assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),stored,'invalid grain never partially commits valid gold');assert.equal(await grainSetting.getAttribute('aria-invalid'),'true');
  await budget.locator('[data-action="city-budget-reset"]').click();assert.equal(await setting.inputValue(),'500');assert.equal(await grainSetting.inputValue(),'0');assert.equal(await budget.locator('[data-budget-draft-status]').innerText(),'');
+ // A failed commit must never briefly show success, even before the error toast.
+ await page.evaluate(()=>{
+  const original=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(value,key){
+   if(key==='sango-sovereign-v2'){
+    IDBObjectStore.prototype.put=original;
+    this.transaction.abort();
+    throw new DOMException('injected budget abort','AbortError');
+   }
+   return original.call(this,value,key);
+  };
+  window.budgetNotices=[];
+  const observer=new MutationObserver(records=>{
+   for(const record of records)for(const node of record.addedNodes)window.budgetNotices.push(node.textContent);
+  });
+  observer.observe(document.querySelector('#toast .toast-message'),{childList:true});
+ });
+ await setting.fill('800');await budget.locator('[data-action="city-budget-save"]').click();
+ await page.locator('#toast[data-cue="error"]').filter({hasText:'原存档已保留'}).waitFor();
+ assert.equal(await page.evaluate(()=>window.budgetNotices.includes('预算已保存')),false);
+ assert.ok(await page.evaluate(async original=>(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))===original,stored));
  await setting.fill('900');await budget.locator('[data-action="city-budget-save"]').click();
+ await page.getByText('预算已保存',{exact:true}).waitFor();
  await page.waitForFunction(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).cities.find(c=>c.id==='xuchang').budget.goldReserve===900);
  const changed=JSON.parse(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));assert.equal(changed.cities.find(c=>c.id==='xuchang').gold,200);assert.equal(changed.cities.find(c=>c.id==='chenliu').budget.goldReserve,500);
  await page.reload();await page.locator('.strategy-world').waitFor();assert.equal(await page.locator('.strategy-world [data-city="xuchang"] .map-city-soldiers text').textContent(),'3,000 / 9,000');

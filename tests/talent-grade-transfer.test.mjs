@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {newCampaign,serializeCampaign,settleCityEconomy,validateCampaign} from '../strategic-campaign.mjs';
-import {assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,domesticOutlook,setDomesticAutoApprove} from '../domestic.mjs';
+import {ACTIONS,assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,domesticOutlook,setDomesticAutoApprove} from '../domestic.mjs';
 import {mapNode} from '../road-network.mjs';
 import {factionLord,expectedGrade,persuasionEligibility,projectNeed,servingPeople,talentEligibility,talentKey,transferLoyaltyLimit} from '../talent-core.mjs';
 import {finishTalentDay,startTalentProject,completeTalentProject,resolveTalentOffers,talentCandidates} from '../talent-lifecycle.mjs';
@@ -33,12 +33,18 @@ function meet(s,day,factor){
 
 test('柴桑小乔实付出访，甘宁引荐，不能换人重置失败冷却',()=>{
  const s=scenario(),c=mapNode(s,city);
+ // A preview does not reserve work. Keep competing tasks such as hall construction on cooldown today.
+ for(const [key,def] of Object.entries(ACTIONS)){
+  if(def.direction==='talent'&&key!=='persuade')c.domestic.cooldowns[key]=s.campaign.day+1;
+ }
  setDomesticAutoApprove(s,true);
  assert.equal(assignDomestic(s,city,'talent',agent),null);
+ assert.equal(ready(s).introducerId,ally);
  const plan=domesticOutlook(s,c,servingPeople(s).get(agent).unit,'talent');
  assert.equal(plan.work.targetId,id);assert.equal(plan.progress,projectNeed(id,'persuade')/2);
  const gold=c.gold;
  beginDomesticTurn(s);
+ assert.equal(assignmentFor(s,agent).action.key,'persuade');
  assert.equal(gold-c.gold,240);
  assert.equal(project(s).grade,2);
  assert.equal(assignmentFor(s,agent).action.targetId,id);

@@ -93,17 +93,23 @@ test('store policy rejects invalid headroom and opening grants',()=>{
  }
 });
 
-test('mobilization can request cultivation, but not when at least nine tenths of the depot is occupied',()=>{
+test('mobilization can request automatic cultivation, but not when at least nine tenths of the depot is occupied',()=>{
  const {s,home:c}=planningFront();
  c.payroll.lastTurn=1;
- assert.equal(assignDomestic(s,c.id,'agriculture','ju',{faction:'yuan'}),null);
+ assert.equal(assignDomestic(s,c.id,'agriculture','ju',{faction:'yuan',automatic:true}),null);
+ const canFarm=()=>actionCandidates(s,assignmentFor(s,'ju')).some(p=>p.key==='cultivate');
+ c.grain=grainCapacity(c)*.8;
+ assert.equal(canFarm(),false,'routine work leaves receiving space without a mobilization order');
  s.campaign.ai.factions.yuan.strategy.goal={kind:'capture',staging:c.id,status:'preparing',
   requirements:[{cityId:c.id,gold:800,grain:2500,manpower:0}]};
- const job=assignmentFor(s,'ju'),canFarm=()=>actionCandidates(s,job).some(p=>p.key==='cultivate');
  for(const stock of [grainCapacity(c),grainCapacity(c)*.9]){
   c.grain=stock;
   assert.equal(canFarm(),false);
  }
+ c.grain=grainCapacity(c)*.9-1;
+ assert.equal(canFarm(),true,'mobilization can still use the last unit of space below the threshold');
  c.grain=grainCapacity(c)*.8;
  assert.equal(canFarm(),true);
+ assert.equal(assignDomestic(s,c.id,'agriculture','ju',{faction:'yuan'}),null);
+ assert.equal(canFarm(),false,'a manual appointment does not follow the AI mobilization order');
 });

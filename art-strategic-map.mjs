@@ -240,7 +240,7 @@ export function attachStrategicMap(root,ui,onFailure){
   if(show){if(item.node.parentNode!==slot.parentNode)slot.after(item.node);if(item.node.style.display)item.node.style.display='';}
   else if(item.node.parentNode)item.node.remove();
  };
- const glyphs=[...svg.querySelectorAll('[data-map-glyph]')].filter(node=>!node.closest('[data-metropolis-focus]')).map(node=>({node,place:node.closest('.node-city,.node-metropolitan-site')}));
+ const glyphs=[...svg.querySelectorAll('[data-map-glyph]')].filter(node=>!node.closest('[data-metropolis-focus],.bandit-map-marker')).map(node=>({node,place:node.closest('.node-city,.node-metropolitan-site')}));
  const banners=[...svg.querySelectorAll('.map-city-banner')];
  const overviewGlyphs=[...svg.querySelectorAll('[data-map-overview-glyph]')].map(node=>({node,label:node.querySelector('.overview-place-name'),place:placeByNode.get(node.closest('.node-city,.node-metropolitan-site'))}));
  const geography=[...svg.querySelectorAll('.geography-labels text')].map(node=>{
@@ -268,6 +268,13 @@ export function attachStrategicMap(root,ui,onFailure){
   ['.map-road',b=>.55+b.settlements*.45]
  ].map(([selector,value])=>({nodes:[...svg.querySelectorAll(selector)],value,last:null})):[];
  const attr=(node,key,value)=>{value=String(value);if(node.getAttribute(key)!==value)node.setAttribute(key,value);};
+ // The camp badge is offset from its road node. Keep its hit area and
+ // leader line together between collision passes, including wheel frames.
+ const positionCamp=({glyph,line,dx,dy},scale)=>{
+  const x=dx*scale,y=dy*scale;
+  attr(glyph,'transform',`translate(${x} ${y}) scale(${scale})`);
+  attr(line,'x2',x);attr(line,'y2',y);
+ };
  const detailStatus=level=>{
   if(national&&svg.dataset.mapDetail!==level)svg.dataset.mapDetail=level;
   const text=MAP_DETAIL_NAMES[level];if(detailLabel&&detailLabel.textContent!==text)detailLabel.textContent=text;
@@ -287,6 +294,7 @@ export function attachStrategicMap(root,ui,onFailure){
    const pixelScale=(Math.min(view.width,view.height)>=720?1.05:Math.min(1.45,Math.max(1.05,bounds.height/720)))/camera.scale(view);
    for(const item of screenGlyphs)if(item.node.isConnected&&item.node.style.display!=='none'&&!item.node.closest('.is-marker-hidden'))attr(item.node,'transform',`scale(${pixelScale/layoutScale}) ${item.transform}`);
    for(const glyph of glyphs)if(glyph.node.isConnected&&glyph.node.style.display!=='none')attr(glyph.node,'transform',`${glyph.place===focusedCity?`translate(${focusedLabelX} ${focusedLabelOffset}) `:''}scale(${pixelScale})`);
+   for(const marker of bandits)positionCamp(marker,pixelScale);
    for(const {node,x,y,transform}of geography)if(node.style.display!=='none')attr(node,'transform',`${transform} translate(${x} ${y}) scale(${pixelScale}) translate(${-x} ${-y})`);
    for(const item of nodes)showNode(item,placeByNode.get(item.node)?.renderable!==false&&visible(item,Math.max(40,100*pixelScale)));
    sprites?.pause();
@@ -362,7 +370,8 @@ export function attachStrategicMap(root,ui,onFailure){
   const placedBandits=[];
   for(const marker of bandits){
    const choices=[[20,-24],[-28,-24],[20,35],[-28,35],[55,-45],[-65,-45],[55,65],[-65,65]],clear=([dx,dy])=>!placedBandits.some(p=>Math.abs(marker.x/pixelScale+dx-p.x)<72&&Math.abs(marker.y/pixelScale+dy-p.y)<48),[dx,dy]=choices.find(clear)||choices.at(-1);
-   placedBandits.push({x:marker.x/pixelScale+dx,y:marker.y/pixelScale+dy});attr(marker.glyph,'transform',`translate(${dx*pixelScale} ${dy*pixelScale}) scale(${pixelScale})`);attr(marker.line,'x2',dx*pixelScale);attr(marker.line,'y2',dy*pixelScale);
+   marker.dx=dx;marker.dy=dy;positionCamp(marker,pixelScale);
+   placedBandits.push({x:marker.x/pixelScale+dx,y:marker.y/pixelScale+dy});
   }
   // Scale shaped text instead of changing its font and laying it out per frame.
   const labels=[];
@@ -437,7 +446,7 @@ export function attachStrategicMap(root,ui,onFailure){
     attr(marker.card,'transform',`translate(${choice.dx-width/2} ${choice.dy})`);
     attr(marker.line,'x2',choice.dx);attr(marker.line,'y2',choice.dy+(choice.dy<0?marker.height:0));
    }
-   layoutScale=pixelScale;screenGlyphs=[...overviewGlyphs.map(i=>i.node),...metropolises.map(i=>i.glyph),...markers.map(i=>i.glyph),...encounters.map(i=>i.glyph),...bandits.map(i=>i.glyph)].filter(Boolean).map(node=>({node,transform:node.getAttribute('transform')||''}));
+   layoutScale=pixelScale;screenGlyphs=[...overviewGlyphs.map(i=>i.node),...metropolises.map(i=>i.glyph),...markers.map(i=>i.glyph),...encounters.map(i=>i.glyph)].filter(Boolean).map(node=>({node,transform:node.getAttribute('transform')||''}));
   };
   layoutForces();
   if(commandMap){const target=places.find(p=>p.targetSelected)?.node;if(target?.parentNode&&target.parentNode.lastChild!==target)target.parentNode.append(target);}

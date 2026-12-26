@@ -1,25 +1,39 @@
 import './helpers/library-traits.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
-import {ACTIONS,actionCandidates,assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,cityFoodReserve,finishDomesticDay} from '../domestic.mjs';
+import {newCampaign,settleCityEconomy} from './helpers/auto-domestic-campaign.mjs';
+import {ACTIONS,actionCandidates,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay} from '../domestic.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
+import {syncResourceTotals} from '../city-resources.mjs';
 test('one timely reserve-grain specialist can cover two small risks and claims both once paid',()=>{
- const s=newCampaign(417,'all-heroes-251'),specialist='person-35',other='person-389';
+ const s=newCampaign(417,'all-heroes-251','force-17'),specialist='person-35',other='person-389';
  const c=s.cities.find(t=>cityPersonnel(s,t.id).some(o=>o.unit.id===specialist));
- c.gold=10000;c.grain=2500;c.budget.grainReserve=2200;
- c.domestic.opportunities=['disaster','mold'].map(kind=>({kind,amount:240,saved:0,expires:5}));
+ // Reserve the incoming crop too. Mold settles after daily work, while a
+ // field loss can only reduce grain actually collected at the turn end.
+ c.gold=10000;c.grain=8000;c.budget.grainReserve=10000;syncResourceTotals(s);
+ const risks=[{kind:'disaster',amount:200,saved:0,expires:10},{kind:'mold',amount:200,saved:0,expires:5}];
  const options=id=>actionCandidates(s,{cityId:c.id,direction:'agriculture',officerId:id,lastKey:null,failures:0}).filter(x=>ACTIONS[x.key].kind==='rescue').map(x=>x.key);
+ for(const risk of risks){
+  c.domestic.opportunities=[risk];
+  assert.deepEqual(options(specialist),[],'neither small risk alone justifies an intervention');
+ }
+ c.domestic.opportunities=risks;
  assert.deepEqual(options(other),[]);assert.deepEqual(options(specialist).sort(),['harvest','store']);
- for(const e of c.domestic.opportunities)e.expires=4;
- assert.deepEqual(options(specialist),[]);
- for(const e of c.domestic.opportunities){e.expires=5;e.amount=600;}
+ s.campaign.day=2;
+ assert.deepEqual(options(specialist),[],'starting tomorrow misses the warehouse deadline');
+ s.campaign.day=1;
+ for(const e of risks)e.amount=600;
  assert.ok(options(other).includes('harvest'));
  for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='agriculture'&&key!=='store')c.domestic.cooldowns[key]=1000;
- assert.equal(assignDomestic(s,c.id,'agriculture',specialist,{scheduled:true,faction:c.owner}),null);
+ assert.equal(assignDomestic(s,c.id,'agriculture',specialist),null);
  beginDomesticTurn(s);assert.equal(assignmentFor(s,specialist).action.key,'store');
+ assert.equal(c.gold,10000-ACTIONS.store.cost);
  delete c.domestic.cooldowns.harvest;assert.deepEqual(options(other),[]);
- for(let day=1;day<=5;day++){s.campaign.day=day;finishDomesticDay(s);}
- const losses=s.campaign.domestic.events.filter(e=>e.cityId===c.id&&e.day===5&&e.result.loss!==undefined);
- assert.deepEqual(losses.map(e=>e.result.loss),[0,0]);
+ for(let day=1;day<=10;day++){s.campaign.day=day;finishDomesticDay(s);}
+ assert.equal(c.grain,8000,'protection does not credit additional stock');
+ const harvest=settleCityEconomy(s,c);
+ assert.equal(c.grain,8000+harvest.income.grain);
+ const receipts=s.campaign.activity.nodes.filter(e=>e.cityId===c.id&&e.result?.hazard);
+ assert.deepEqual(receipts.map(e=>[e.day,e.result.hazard,e.result.loss,e.result.prevented]),[[5,'mold',0,600],[10,'disaster',0,600]]);
+ assert.ok(!c.domestic.opportunities.some(e=>e.kind==='disaster'||e.kind==='mold'));
 });

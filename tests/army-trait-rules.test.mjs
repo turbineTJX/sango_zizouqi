@@ -61,15 +61,18 @@ test('Qingnang enables actual clinic-free treatment but preserves grain and real
  assert.equal(assignDomestic(s,c.id,'technology',doctorId),null);
  assert.equal(assignDomestic(control,c.id,'technology','dun'),null);
  const doctor=assignmentFor(s,doctorId),ordinary=assignmentFor(control,'dun');
- const canTreat=(state,assignment)=>actionCandidates(state,assignment).some(p=>ACTIONS[p.key].kind==='heal');
- assert.equal(canTreat(control,ordinary),false);
+ const treatments=(state,assignment)=>actionCandidates(state,assignment).filter(p=>ACTIONS[p.key].kind==='heal').map(p=>p.key).sort();
+ assert.deepEqual(treatments(control,ordinary),[]);
  c.grain=199;
- assert.equal(canTreat(s,doctor),false);
+ assert.deepEqual(treatments(s,doctor),[]);
  c.grain=grain;c.wounded=0;
- assert.equal(canTreat(s,doctor),false);
+ assert.deepEqual(treatments(s,doctor),[]);
  c.wounded=wounded;
- assert.equal(canTreat(s,doctor),true);
+ assert.deepEqual(treatments(s,doctor),['heal','recover']);
 
+ // Both treatments qualify. Isolate the five-day, 30-gold course for the
+ // resource comparison instead of relying on the worker's weighted choice.
+ for(const city of [c,ordinaryCity])city.domestic.cooldowns.recover=11;
  assert.equal(beginExecution(control),null);
  assert.equal(beginExecution(s),null);
  assert.equal(ordinary.action,null);

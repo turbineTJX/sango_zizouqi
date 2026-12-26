@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "c508c7df8e8240bcc7c02cb0e74a207114b855cc759a034fc9c0908bedd472b8",
+  "revision": "dd5c847253fefa2d4ad919d4ed461d41599657569757bc76903de4a7581fc754",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -649,7 +649,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
     "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
     "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-    "app.js": "f35093bacc43ac7e00e9dc1e01dccbe16a207679bafd1b97f2eace7441ad8dc1",
+    "app.js": "9d66e6c8de0f503a6e44af9002eeb6b27aa85f4ea6a8d8cf0492f17e18631ee9",
     "appointment-methods.mjs": "ee31b00b2219d4a2f1efa6560c2441b1571e3107e6a7e81fef19062b64de1c58",
     "aptitude-display.mjs": "70ce9cb7b3fec5646f193394cb179ecf4fad47910a00e152bc77e58e854d6d9c",
     "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -669,7 +669,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "art-models.mjs": "4ed2c49ceca8cf06348f9a92f4a0232125fcdee71b3bcdc74e066e87a0a0a7f1",
     "art-ship-models.mjs": "2d7b81cdc0616061b94623d40f1c1788154782b404e271e8b5827795fa75d371",
     "art-siege-models.mjs": "0a27a9e63bd16d9e949e7da1914682b0b83a579d0bef01ee8b72e002d23e7763",
-    "art-strategic-map.mjs": "4f7e574569eab2b1151afa6f7b91a671e422ecfe6c90aa93429f481a41339e3f",
+    "art-strategic-map.mjs": "04584d613f0d993d72009a8c1737b46ae4fbeea20c2c1d6340176a147dfe0678",
     "art-troop-models.mjs": "25a466b568b1d79091c179b48765c7a53187f2a7323bee55ff9060d4104c59b2",
     "art.css": "51fe0a2fbacfe1e8791ebd78937a0e63f009e820719e03571e2342eaf7a1ade0",
     "asset-catalog.mjs": "fdff5ed1a670b06ed0b6866e83a591c1716eddd0f095c3b8160117653378022f",
@@ -1029,7 +1029,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "road-network.mjs": "d806b198e1c9c2867efb48af197b803e6c7ab338594ad9c2b3534f3cd7250dfe",
     "roster-view.mjs": "408b5e33c1563197d6aa4d7e7189d8d028188d61c93fc2d4f8970800814bfdb6",
     "route-queue.mjs": "9ef00eed60a3b4d1fb7650e37ec2d079da6887f571ecfdbef6cccc2dd9498615",
-    "runtime-platform.mjs": "da85b0086a360b5975cf702ba3637b54394285cda2305e328ea651a843739906",
+    "runtime-platform.mjs": "4e89bc5a4e098d5eb9159a1b4d519bdbe7890545f114ff58d812eb814e226f59",
     "save-archives.mjs": "e2d29c90234e500a394fa9441039de53a0f02b5d16af8bafaa2d29e4d3fe99d5",
     "save-storage.mjs": "56cabb0ae4183493d85603586cbcdac0b70d7cecaede37fc3090866621fd107f",
     "save-validation.mjs": "44b3563abc14d09c56dd23b8898716959185897113330a442d8395afd5a205b8",

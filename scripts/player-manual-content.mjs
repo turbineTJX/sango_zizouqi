@@ -106,8 +106,8 @@ const mapping=`
 新建手动存档|settings save-create saves historical-archives
 读取存档|saves historical-archives save-unreadable-backup||普通模式请使用第 75 版战略存档。本次新增官阶和欠薪记录，旧战略存档需重新开局。读取时核对势力、年月日和当前阶段，独立战役核对地图与阶段。读取中可关闭窗口或改选，完成后暂停。若其他窗口已更新这份进度，列表会刷新，可重新选择。无法读取时可点“备份原件”导出原始记录，再选其他存档或新开一局。
 覆盖或删除手动档|saves save-overwrite save-delete||核对档名后确认。若另一窗口已更改这份存档，列表会刷新，须重新选择。
-导出当前进度|save-transfer archive-export-selection|设置 → 导出 → 对局中保存当前进度，首页选择要导出的存档|首页可按剧本、势力和日期选择本机存档。导出的正常存档可直接导入，损坏记录可备份原件。
-导入文件|save-transfer|设置 → 导入 → 选择 JSON 文件 → 校验通过后载入|校验期间可按 Esc 退出并保留原局，也可改选另一份文件。无效或不兼容的文件会提示失败，可重新选择当前规则的存档。
+导出当前进度|save-transfer archive-export-selection|设置 → 导出 → 对局中保存当前进度，首页选择要导出的存档|首页可按剧本、势力和日期选择本机存档。导出的正常存档可直接导入。“备份原件”会原样保留无法读取的记录，包括不完整的内容，不会修复文件。
+导入文件|save-transfer|设置 → 导入 → 选择 JSON 文件 → 校验通过后载入|校验期间可按 Esc 退出并保留原局，也可改选另一份文件。若本机写入失败，游戏会暂停，切换到后台仍保留原档。请先在设置中导出当前进度，再重试保存。
 调整声音与表现|settings
 查阅指引|guide desktop-manual-settings desktop-manual-catalogue||电脑版：设置或全部指引 → 操作手册；可搜索操作、切换及放大截图，返回游戏或 Esc 关闭。手机版使用原有页面指引。
 设置指引偏好|settings guide

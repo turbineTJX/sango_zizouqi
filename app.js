@@ -384,7 +384,7 @@ function toast(text,cue='notify') {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => notice.classList.remove('show'), 3400);
 }
-async function save(silent = true,{refreshMap=true,preparedRaw}={}) {
+async function save(silent = true,{refreshMap=true,preparedRaw,confirmation}={}) {
   if(ui.mode==='lobby')return true;
   if(refreshMap)mapNeedsRefresh=true;
   cancelCampaignCalculation();
@@ -404,11 +404,24 @@ async function save(silent = true,{refreshMap=true,preparedRaw}={}) {
       automaticSnapshots.set(current,snapshot);
     }
     await snapshot.write;
-    ui.savedAt = new Date(); if (!silent) toast(state.testScenario ? '战役进度已单独保存' : '进度已保存到本机'); return true; }
-  catch { if(automaticSnapshots.get(current)===snapshot)automaticSnapshots.delete(current);cancelCampaignCalculation();ui.paused=true;render();toast('本机存档写入失败，原存档已保留，请在设置中导出当前进度','error');return false; }
+    if(state===current&&automaticSnapshots.get(current)===snapshot){
+      ui.savedAt=new Date();
+      if(confirmation)toast(confirmation);
+      else if(!silent)toast(current.testScenario?'战役进度已单独保存':'进度已保存到本机');
+    }
+    return true;
+  }catch{
+    if(automaticSnapshots.get(current)===snapshot)automaticSnapshots.set(current,{failed:true});
+    cancelCampaignCalculation();ui.paused=true;render();
+    toast('本机存档写入失败，原存档已保留，请在设置中导出当前进度','error');
+    return false;
+  }
 }
 // Saving an already rendered world or changing a preference leaves its markers intact.
 const saveCurrent=()=>save(true,{refreshMap:false});
+// Opening a file dialog, minimizing or closing must not silently repeat a failed
+// overwrite. The paused state remains exportable and the next explicit save can retry.
+const saveOnBackground=()=>automaticSnapshots.get(state)?.failed?false:saveCurrent();
 function openArchives(exporting=false){
   ui.paused=true;ui.archiveExporting=exporting;ui.archiveConfirm=null;ui.archiveEntries=null;ui.archiveError=null;
   if(ui.mode!=='lobby'){
@@ -1875,7 +1888,7 @@ async function act(action, el) {
     const score=action==='relationship-reset'?relationshipInfo(ui.catalogInspect,partner,state.relationshipScores,state.relationshipTypes).base:raw.trim()===''?NaN:Number(raw);
     const error=setRelationshipScore(state,ui.catalogInspect,partner,score);
     if(error)return toast(error,'error');
-    ui.relationshipPartner=partner;save();renderModal();toast('关系值已保存');return;
+    ui.relationshipPartner=partner;save(true,{confirmation:'关系值已保存'});renderModal();return;
   }
   if(action==='catalog-detail'){ui.catalogInspect=el.dataset.id;return openModal('catalog-detail');}
   if(action==='catalog-page'){ui.catalogPage=Math.max(0,Number(el.dataset.page)||0);renderModal();return;}
@@ -1958,7 +1971,7 @@ async function act(action, el) {
       if(!backup&&!row.version)await archiveReader.inspect(raw,manual,false);
       if(!current())return;
       const bytes=!backup&&manual?JSON.parse(raw).data:raw;
-      if(await exportSaveFile('君临-'+row.name+(backup?'-原件':'')+'.json',bytes)!==false&&current())toast(backup?'存档原件已导出':'存档已导出','confirm');
+      if(await exportSaveFile('君临-'+row.name+(backup?'-原件':'')+'.json',bytes,{backup})!==false&&current())toast(backup?'存档原件已导出':'存档已导出','confirm');
     }catch(error){if(current()){toast(error.message,'error');await refreshArchives();}}
     finally{if(el.isConnected)el.disabled=false;}
   }
@@ -2757,7 +2770,7 @@ function handleCampaignAction(action,el){
   const draft={...city,budget:{...city.budget}},preview={...state,cities:state.cities.map(c=>c===city?draft:c)};
   for(const input of fields){const error=input.value.trim()===''||setCityBudget(preview,id,input.dataset.cityBudgetKey,Number(input.value));if(error){input.setAttribute('aria-invalid','true');toast('保留金粮须为允许范围内的非负整数','error');input.focus();return true;}}
   city.budget=draft.budget;ui.cityBudgetDrafts??={};delete ui.cityBudgetDrafts[id];
-  saveCurrent();detailPanels.refreshSource();renderMapUI();toast('预算已保存');return true;
+  save(true,{refreshMap:false,confirmation:'预算已保存'});detailPanels.refreshSource();renderMapUI();return true;
  }
  if(action==='bandit-open'){ui.banditCamp=el.dataset.camp;openModal('bandit-camp');return true;}
  if(action==='observer-next'){const factions=nationalScenario(state.campaign.scenarioId).factions;const error=setObserverFaction(state,factions[(factions.indexOf(playerFaction(state))+1)%factions.length]);if(error)toast(error,'error');else{ui.city=playerHome(state);ui.army=null;ui.mapObject=null;ui.mapFocusKey=null;}save();render();return true;}
@@ -3006,7 +3019,7 @@ function handleCampaignAction(action,el){
    return true;
   }
   if(el.closest?.('.diplomacy-panel')&&action.startsWith('diplomacy-'))captureDiplomacyForm();
-  if(action==='diplomacy-goal'){const error=setDiplomaticGoal(state,document.querySelector('#diplomacy-goal').value,document.querySelector('#diplomacy-target').value||null);if(error)toast(error,'error');else{toast('外交目标已保存');saveCurrent();}renderModal();return true;}
+  if(action==='diplomacy-goal'){const error=setDiplomaticGoal(state,document.querySelector('#diplomacy-goal').value,document.querySelector('#diplomacy-target').value||null);if(error)toast(error,'error');else save(true,{refreshMap:false,confirmation:'外交目标已保存'});renderModal();return true;}
   if(action==='diplomacy-budget'){const values=Object.fromEntries(['feeBudget','goldReserve','grainReserve','manpowerReserve'].map(k=>[k,Number(document.querySelector('#diplomacy-'+k).value)])),error=setDiplomaticBudget(state,values);if(error)toast(error,'error');saveCurrent();renderModal();return true;}
   if(action==='diplomacy-assign'||action==='diplomacy-assign-now'||action==='diplomacy-assign-after'){
    const direction=el.dataset.direction,id=el.dataset.officer||document.querySelector('#diplomacy-officer-'+direction)?.value;
@@ -3196,11 +3209,14 @@ async function calculateCampaign(operation){
  }catch(error){ui.campaignComputing=false;ui.paused=true;console.error('Campaign calculation:',error);toast('今日进度已暂停，点“进行”重试','error');campaignProgress();}
 }
 
-document.addEventListener('visibilitychange', () => { void audio.setHidden(document.hidden); if (document.hidden){clearTeamworkNotice();teamwork.read(state,{active:false});battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});saveCurrent();} });
-window.addEventListener('pagehide', () => {campaignRunner.destroy();archiveReader.destroy();battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});void audio.setHidden(true);saveCurrent();});
+document.addEventListener('visibilitychange', () => { void audio.setHidden(document.hidden); if (document.hidden){clearTeamworkNotice();teamwork.read(state,{active:false});battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});saveOnBackground();} });
+window.addEventListener('pagehide', () => {campaignRunner.destroy();archiveReader.destroy();battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});void audio.setHidden(true);saveOnBackground();});
 window.addEventListener('pageshow', () => {if(!document.hidden)void audio.setHidden(false);});
 if (!isNativeApplication()&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{void audio.officerVoice.warmLibrary();},{once:true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});}
-installNativeLifecycle({pauseAndSave(){ui.paused=true;battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});void audio.setHidden(true);return saveCurrent();},back(){
+installNativeLifecycle({pauseAndSave({background=false}={}){
+ ui.paused=true;battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});void audio.setHidden(true);
+ return background?saveOnBackground():saveCurrent();
+},back(){
  if(listDialog?.open){listDialog.close();return true;}
  if(sceneLoading.busy)return true;
  if(pageGuides.isOpen){pageGuides.close();return true;}

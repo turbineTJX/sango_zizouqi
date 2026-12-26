@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {newCampaign,serializeCampaign,validateCampaign,appointGovernor,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
-import {assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,domesticOutlook} from '../domestic.mjs';
+import {ACTIONS,assignDomestic,assignmentFor,beginDomesticTurn,finishDomesticDay,domesticOutlook} from '../domestic.mjs';
 import {dispatchScout,advanceScouting,scoutingDurationRange,scoutSightRange} from '../scouting.mjs';
 import {assignmentPickerMarkup} from '../assignment-picker.mjs';
 import {scoutingMarkup} from '../scouting-view.mjs';
@@ -168,14 +168,24 @@ test('通商让招徕商旅本身也产生引荐，仍须本人实际办成',()=
  const plan=domesticOutlook(s,c,u,'commerce');
  assert.equal(plan.label,'招徕商旅');assert.match(plan.benefit,/商人引荐/);
  assert.equal(assignDomestic(s,city,'commerce',u.id),null);
+ // Settle this appointment in isolation. Other cities' planning and
+ // cooperation draws must not decide which outcome is under test.
+ for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='merchants')c.domestic.cooldowns[key]=11;
+ s.campaign.phase='executing';
  beginDomesticTurn(s);assert.deepEqual(kinds(s,city),[]);
+ assert.equal(assignmentFor(s,u.id).action.key,'merchants');
  for(let i=1;i<=9;i++){s.campaign.day=i;finishDomesticDay(s);}
- for(const [seed,expected] of [[1,1],[2010,.45],[1800,0]]){
+ assert.deepEqual(kinds(s,city),[]);
+ // The isolated completion rolls are 0.015, 0.236, 0.934 and 0.992.
+ for(const [seed,expected] of [[2010,1.2],[1,1],[1800,.45],[1950,0]]){
   const branch=structuredClone(s);branch.campaign.day=10;branch.campaign.domestic.seed=seed;
   finishDomesticDay(branch);
   const done=branch.campaign.activity.nodes.find(n=>n.officerId===u.id&&n.key==='merchants'&&['complete','failure'].includes(n.phase));
   assert.equal(done.result.factor,expected);
-  assert.equal(town(branch,city).domestic.effects.some(e=>e.key==='gold'&&e.amount>0),expected>0);
+  const home=town(branch,city),effect=home.domestic.effects.find(e=>e.key==='gold'&&e.amount>0);
+  assert.equal(!!effect,expected>0);
+  if(effect)assert.equal(effect.untilTurn,5);
   assert.deepEqual(kinds(branch,city),expected>=1?['merchant']:[]);
+  if(expected>=1)assert.deepEqual(localOpportunities(branch,home)[0].people,[u.id]);
  }
 });
