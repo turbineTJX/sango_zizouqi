@@ -6,7 +6,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 16,
     "cooldown": 28,
-    "description": "圆形半径2格；选区内在场友军获得护盾，基准为兵力上限45%，按施放者统率与智力折算；持续16回合，各来源独立吸收，不能为同源重复叠盾",
+    "description": "圆形半径2格。中心和相邻友军获得兵力上限45%的护盾，外圈为30%，均按施放者统率和智力折算。持续16回合，同源护盾不叠加。",
     "side": 0,
     "effect": "shield",
     "icon": "home",
@@ -15,6 +15,7 @@ export const STRATAGEM_DESIGNS = {
       "radius": 2
     },
     "baseStrength": 0.45,
+    "outerStrength": 0.30,
     "roster": [
       "shao",
       "person-368",

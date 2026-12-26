@@ -1133,8 +1133,14 @@ const groups={
   await shot('battle-officer-aptitudes','战场所属武将的四系适性','.catalog-aptitudes');
  },
  async areaOrders(){
-  const area=defaultCustomBattle();area.ownTeam=['person-164','person-668'].map(id=>({id,type:'spear',troops:3000,level:5}));area.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));area.ownTeamRoles={leader:'person-164',advisor:'person-668'};const magic=generateBattle(area);lockDeployment(magic.battle);magic.battle.commandProgress=COMMAND_RESOURCE.capacity;
-  await load(magic,'充能已满的范围军略机制演示',true);await click('choose-stratagem');await shot('stratagem-list','可用军略的来源充能与次数');await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await shot('stratagem-area','军略范围落点旋转与实际目标');await page.setViewportSize({width:844,height:390});await shot('stratagem-landscape','横屏范围军略与施放按钮');await page.setViewportSize({width:1440,height:900});await page.locator('[data-area-action="cancel"]').click();await click('choose-stratagem');assert.ok(await page.locator('[data-command="zhou-redcliffs"]').isEnabled());await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await page.locator('[data-area-action="confirm"]').click();await shot('stratagem-result','确认后执行军略并扣除资源');
+  const area=defaultCustomBattle();area.ownTeam=['person-164','person-368','person-668'].map(id=>({id,type:'spear',troops:3000,level:5}));area.enemyTeam=['shao','wen','yan'].map(id=>({id,type:'spear',troops:3000,level:5}));area.ownTeamRoles={leader:'person-164',advisor:'person-368'};const magic=generateBattle(area);lockDeployment(magic.battle);magic.battle.commandProgress=COMMAND_RESOURCE.capacity;
+  await load(magic,'充能已满的范围军略机制演示',true);await click('choose-stratagem');await shot('stratagem-list','可用军略的来源充能与次数');await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await shot('stratagem-area','军略范围落点旋转与实际目标');
+  await page.locator('[data-area-action="cancel"]').click();
+  await page.setViewportSize({width:844,height:390});await click('choose-stratagem');
+  await page.locator('[data-command="fortify"]').click();await portraitClick(0);
+  await page.locator('#stratagem-area-overlay .area-inner').first().waitFor();
+  await shot('stratagem-landscape','横屏确认金城汤池的双环名单和护盾总量');
+  await page.setViewportSize({width:1440,height:900});await page.locator('[data-area-action="cancel"]').click();await click('choose-stratagem');assert.ok(await page.locator('[data-command="zhou-redcliffs"]').isEnabled());await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await page.locator('[data-area-action="confirm"]').click();await shot('stratagem-result','确认后执行军略并扣除资源');
  },
  async reserveOrder(){
   const d=defaultCustomBattle();

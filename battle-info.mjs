@@ -4,6 +4,7 @@ import {roundResult} from './number-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {isDeploying,isReinforcementCouncil,attackRange,battleReadyTactic,battleStratagems} from './engine.mjs';
 import {pinningSpear} from './engagement.mjs';
+import {hexDistance} from './hex-grid.mjs';
 import {battleHealth} from './battle-health-view.mjs';
 import {hasStatus,unitTactics,openingTacticTarget,personalTactic} from './tactics.mjs';
 import {tacticUsesLeft,tacticUseLimit,tacticReadyAt} from './tactic-tempo.mjs';
@@ -29,7 +30,13 @@ function activeTacticLabel(u){
 }
 function formationHint(b,u){
  const aim=u.tacticAim||u.movementAim;
- if(!aim)return;
+ if(!aim){
+  const piercer=unitTactics(u).find(t=>t.upgrade&&['spearThrust','splitArmor'].includes(t.id)&&tacticUsesLeft(u,t)>0);
+  if(!piercer)return;
+  const enemy=b.sides[1-u.side].units.find(t=>contributes(b,t)&&!hidden(b,t)&&hexDistance(u,t)===1&&hasStatus(b,t,'shield'));
+  if(!enemy)return;
+  return enemy.name+'有盾，'+(hasStatus(b,u,'rapidAdvance')?'突进中，'+piercer.name+'的削盾上限已翻倍':'让本队在突进时打出'+piercer.name+'，削盾上限翻倍');
+ }
  const s=personalTactic(u,aim.skillId);
  if(!s.upgrade||s.signature)return;
  if(u.movementAim)return s.id==='rush'?'已冲 '+aim.index+' 格，当前增伤 '+rushBonus(aim.index)+'%，按实际推进结算':null;
@@ -80,7 +87,8 @@ function counterHint(b,u){
   return '分开接敌，派骑兵绕向弓弩。燎原命中前扑灭主目标身上的火，可阻止传火';
  }
  if(skill.id==='silencePlan')return skill.signature?'别让重兵主力和护卫挤进连环计的同一片锁区':'分开前排，避免两队同时被贴住。战意落后越多，锁谋造成的混乱越久';
- if(skill.id==='splitArmor')return '骑兵被枪兵拦住时容易遭到摧坚夹击，先牵制枪兵或换翼进攻';
+ if(skill.id==='splitArmor')return '摧坚在突进时削盾更强。别让己方骑兵被枪兵拦住，给敌军夹击的机会';
+ if(skill.id==='spearThrust')return '贯甲在突进时削盾更强，等敌军突进结束再补盾，或先控住枪兵';
 }
 function tacticActionBlocks(b,u){
  const reasons=[];

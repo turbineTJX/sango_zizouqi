@@ -99,6 +99,7 @@ export const DESIGN_FIELDS={
     "scope",
     "disciplineDuration",
     "baseStrength",
+    "outerStrength",
     "woundedRecovery",
     "cost",
     "description",

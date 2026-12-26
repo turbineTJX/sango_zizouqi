@@ -45,7 +45,13 @@ export function resolveBranch(b,u,s,target,impact,api){
   case 'spearThrust':case 'splitArmor':{
    const split=s.id==='splitArmor',pierced=up&&armored();
    const pin=up&&split&&real.includes(target)&&pinningSpear(b,target,{side:u.side});
-   if(pierced)shave(target,power*(split?1.5:1));
+   if(pierced){
+    const normal=power*(split?1.5:1);
+    const charge=on(u,'rapidAdvance')&&!s.reflected&&!s.reprise;
+    const removed=shave(target,charge?normal*2:normal);
+    const extra=removed-Math.round(normal);
+    if(extra>0)signal(target,'突进多削盾 '+extra,{tacticCooperation:true});
+   }
    if(pin)signal(target,pin.name+'拦骑，摧坚夹击',{tacticCooperation:true});
    hit(target,pin?3:split?(up?1.85:1.6):(up?1.65:1.45));
    if(live(target)&&(split||pierced))armor(target);

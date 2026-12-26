@@ -20,6 +20,7 @@ export function battleStratagemProfile(b,key,side=0){
 export const STRATAGEM_RULE_TEXT='军团长和军师各自最多提供一项军略。部队抵达且有兵力、未撤离时可用。两人军略相同，取效果较强者。军略蓄满后可下令，奇兵突入每场限一次。';
 
 const baseStrength={shield:.25,heal:.2,cleanse:1,firestorm:1};
+export const outerShieldStrength=p=>p.strength*(STRATAGEMS[p.key].outerStrength/STRATAGEMS[p.key].baseStrength);
 export function stratagemProfile(key,holder,bondBonus=0){
  const s=STRATAGEMS[key];if(!s||!holder)return null;
  const u={...OFFICER_BY_ID[holder.id],...holder},effect=s.effect||key;
@@ -53,7 +54,7 @@ export function stratagemEffectSummary(p){
  if(p.key==='shareIntent')return '将富余战意分给至多两队';
  if(orderSummary(p))return orderSummary(p);
  const s=STRATAGEMS[p.key],effect=s.effect||p.key,percent=percentText;
- const text={shield:'为友军添加'+amount+'护盾',heal:'救回'+amount+'伤兵，救治成功可扑火',cleanse:'驱散异常 · 坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength,tacticRefresh:'恢复战法次数 · 冷却 −'+percent(p.strength),catastrophe:s.strikes+' 道雷火 · 敌我皆伤',blockade:'封锁敌军补位',firestorm:'灼烧敌军，对舰船火势更强',invincible:'无敌',ambush:'伏兵',stun:'眩晕',rapidAdvance:'突进',magicImmunity:'魔免',eightFormation:'异常阵地'}[effect];
+ const text={shield:'中心和相邻友军获'+amount+'护盾，外圈盾量较少',heal:'救回'+amount+'伤兵，救治成功可扑火',cleanse:'驱散异常 · 坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength,tacticRefresh:'恢复战法次数 · 冷却 −'+percent(p.strength),catastrophe:s.strikes+' 道雷火 · 敌我皆伤',blockade:'封锁敌军补位',firestorm:'灼烧敌军，对舰船火势更强',invincible:'无敌',ambush:'伏兵',stun:'眩晕',rapidAdvance:'突进',magicImmunity:'魔免',eightFormation:'异常阵地'}[effect];
  const duration=s.disciplineDuration?commandProtectionDuration(0,p.power)+'～'+commandProtectionDuration(Infinity,p.power):p.duration;
  return text+(duration?' · '+duration+' 回合':'');
 }
@@ -62,7 +63,7 @@ export function stratagemEffectText(p){
  if(!p)return '无符合任职条件的提供者';const s=STRATAGEMS[p.key],e=s.effect||p.key,percent=percentText;
  const cooldown=' · 冷却 '+p.cooldown+' 回合';
  if(orderSummary(p))return p.name+' · '+stratagemScopeText(s)+' · '+orderSummary(p)+cooldown;
- const detail=({shield:'护盾 '+percent(p.strength)+' 兵力上限',heal:'救回本场可救伤兵的'+percent(p.woundedRecovery)+'，每队最多恢复兵力上限的'+percent(p.strength)+'，实际救回伤兵的部队解除灼烧，火场仍在',cleanse:'驱散全部战斗异常（保留缺粮），获得坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength+'，溃败或离场后不补名额',tacticRefresh:'刷新已抵达存活部队全部主动战法次数（含专属），剩余冷却缩短 '+percent(p.strength),catastrophe:'敌我皆受影响；全战场随机 '+s.strikes+' 道雷火，半径 '+s.strikeRadius+' 格；每次伤害 '+percent(p.strength*(s.randomDamage?.min||0))+'～'+percent(p.strength*(s.randomDamage?.max||0))+' 初始兵力',blockade:'阻止敌方预备队正常补位，可用奇兵突入突破',firestorm:'施加灼烧，总火势 '+percent(p.strength)+'，按全部合法在场敌军分摊',invincible:'军阵无敌，仍可行动',ambush:'伏兵，接敌首击使目标混乱',stun:'眩晕，停止行动并打断战法',rapidAdvance:'突进，移动力+1、无视普通拦截',magicImmunity:'魔免，驱散战斗异常，仅承受物理普攻',eightFormation:'奇阵每场一次，按目标军纪判定异常（10%～60%），异常持续 '+s.zone?.statusSteps+' 回合'})[e];
+ const detail=({shield:'中心和相邻友军获兵力上限 '+percent(p.strength)+' 的护盾，外圈 '+percent(outerShieldStrength(p)),heal:'救回本场可救伤兵的'+percent(p.woundedRecovery)+'，每队最多恢复兵力上限的'+percent(p.strength)+'，实际救回伤兵的部队解除灼烧，火场仍在',cleanse:'驱散全部战斗异常（保留缺粮），获得坚定 '+p.resolve+' 回合',forceReserve:'额外上阵 '+p.count+' 队，入场战意 +'+p.strength+'，溃败或离场后不补名额',tacticRefresh:'刷新已抵达存活部队全部主动战法次数（含专属），剩余冷却缩短 '+percent(p.strength),catastrophe:'敌我皆受影响；全战场随机 '+s.strikes+' 道雷火，半径 '+s.strikeRadius+' 格；每次伤害 '+percent(p.strength*(s.randomDamage?.min||0))+'～'+percent(p.strength*(s.randomDamage?.max||0))+' 初始兵力',blockade:'阻止敌方预备队正常补位，可用奇兵突入突破',firestorm:'施加灼烧，总火势 '+percent(p.strength)+'，按全部合法在场敌军分摊',invincible:'军阵无敌，仍可行动',ambush:'伏兵，接敌首击使目标混乱',stun:'眩晕，停止行动并打断战法',rapidAdvance:'突进，移动力+1、无视普通拦截',magicImmunity:'魔免，驱散战斗异常，仅承受物理普攻',eightFormation:'奇阵每场一次，按目标军纪判定异常（10%～60%），异常持续 '+s.zone?.statusSteps+' 回合'})[e];
  const duration=s.disciplineDuration?' · 按受益者军纪持续 '+commandProtectionDuration(0,p.power)+'～'+commandProtectionDuration(Infinity,p.power)+' 回合':p.duration?' · '+p.duration+' 回合':'';
  return p.name+'（统'+p.leadership+'／智'+p.intellect+'） · '+stratagemScopeText(s)+' · '+detail+duration+(s.shipFireBonus?' · 对舰船火势 +'+percent(s.shipFireBonus):'')+cooldown+(s.maxUses?' · 每场'+s.maxUses+'次':'');
 }

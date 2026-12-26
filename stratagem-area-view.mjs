@@ -1,6 +1,6 @@
 import {HEX_GRID} from './hex-grid.mjs';
 import {STRATAGEMS as STRATAGEM_DESIGNS} from './active-stratagems.mjs';
-import {AREA_HEIGHT,areaPosition,stratagemAreaTargets,stratagemHasEffect,stratagemScopeText,firestormAmount,providerStratagemPoint} from './stratagem-area.mjs';
+import {AREA_HEIGHT,areaPosition,stratagemAreaTargets,stratagemHasEffect,stratagemScopeText,firestormAmount,providerStratagemPoint,fortifyShield} from './stratagem-area.mjs';
 import {abilityButton} from './ability-reference.mjs';
 import {availableBattleCommanders,selectStratagemSource,stratagemEffectText,battleStratagemProfile} from './stratagems.mjs';
 import {statusOn} from './battle-status-rules.mjs';
@@ -32,11 +32,18 @@ export function areaPreview(b,s,draft){
  const targets=stratagemAreaTargets(b,s,p,side).filter(u=>stratagemHasEffect(b,s,u,source));
  const effect=source?abilityButton('stratagem',key,'详情',stratagemEffectText(source)+(s.effect==='firestorm'?'；火势是全军谋略输出系数，不是敌军兵力百分比。圈外目标不承受本次灼烧，也不把其份额转给圈内目标。':'')):'';
  const shape=!c?'':r.shape==='unit'?`<circle cx="${c.x}" cy="${c.y}" r="0.48"/>`:r.shape==='circle'?`<circle cx="${c.x}" cy="${c.y}" r="${r.radius}"/>`:`<rect x="${c.x-(p.rotation===90?r.height:r.width)/2}" y="${c.y-(p.rotation===90?r.width:r.height)/2}" width="${p.rotation===90?r.height:r.width}" height="${p.rotation===90?r.width:r.height}"/>`;
- const rings=targets.map(u=>{const q=areaPosition(u);return `<g class="area-target"><circle class="area-hit" cx="${q.x}" cy="${q.y}" r="0.32"/><path class="area-target-pointer" d="M${q.x-.12} ${q.y-.6} L${q.x} ${q.y-.43} L${q.x+.12} ${q.y-.6} Z"/></g>`;}).join('');
+ const shields=key==='fortify'&&source?targets.map(u=>fortifyShield(b,u,source,p)):[];
+ const innerNames=targets.filter((u,i)=>shields[i]?.close).map(u=>esc(u.name));
+ const shieldText=shields.length?' · 护盾合计 '+shields.reduce((n,h)=>n+h.amount,0)+' · 双环 '+(innerNames.join('、')||'无'):'';
+ const rings=targets.map((u,i)=>{
+  const q=areaPosition(u);
+  const inner=shields[i]?.close?`<circle class="area-hit area-inner" cx="${q.x}" cy="${q.y}" r="0.42"/>`:'';
+  return `<g class="area-target">${inner}<circle class="area-hit" cx="${q.x}" cy="${q.y}" r="0.32"/><path class="area-target-pointer" d="M${q.x-.12} ${q.y-.6} L${q.x} ${q.y-.43} L${q.x+.12} ${q.y-.6} Z"/></g>`;
+ }).join('');
  const fire=source&&s.effect==='firestorm'&&targets.length?targets.map(u=>firestormAmount(b,s,source,side,u)):[];
  const fireText=(fire.length?' · 每队基础灼伤 '+Math.min(...fire)+(Math.max(...fire)!==Math.min(...fire)?'～'+Math.max(...fire):'')+'/回合':'')+(s.scope.anchor==='provider'&&source?' · '+source.name+'承担疲弱':'')+(s.combination?.intentCost?' · 每队消耗'+s.combination.intentCost+'战意':'');
  const targetLabel=s.zone?'阵内可判定':s.side===1?'敌军':'友军';
- return {targetIds:targets.map(u=>u.id),svg:`<svg class="area-side-${s.side===1?1-side:side}" viewBox="0 0 ${HEX_GRID.width} ${AREA_HEIGHT}" preserveAspectRatio="none" aria-hidden="true">${shape}${rings}</svg>`,controls:`<button class="button secondary" data-area-action="cancel">取消</button><div class="stratagem-area-heading"><b title="${esc(stratagemScopeText(s))}">${s.name}</b><span role="status">${p?targetLabel+' '+targets.length+' 队'+fireText+(r.shape==='unit'&&targets[0]?' · '+esc(targets[0].name):''):r.shape==='unit'?'选择友军':'点击战场选择落点'}</span></div>${effect}<div class="stratagem-area-actions">${r.shape==='rectangle'?`<button type="button" class="button stratagem-area-action stratagem-area-rotate" data-area-action="rotate" title="旋转选区 90°" aria-label="旋转90°">${areaActionIcon('rotate')}</button>`:''}<button type="button" class="button stratagem-area-action stratagem-area-confirm" data-area-action="confirm" ${source&&(targets.length||s.zone&&p)?'':'disabled'} title="施放军略" aria-label="施放">${areaActionIcon('confirm')}</button></div>`};
+ return {targetIds:targets.map(u=>u.id),svg:`<svg class="area-side-${s.side===1?1-side:side}" viewBox="0 0 ${HEX_GRID.width} ${AREA_HEIGHT}" preserveAspectRatio="none" aria-hidden="true">${shape}${rings}</svg>`,controls:`<button class="button secondary" data-area-action="cancel">取消</button><div class="stratagem-area-heading"><b title="${esc(stratagemScopeText(s))}">${s.name}</b><span role="status">${p?targetLabel+' '+targets.length+' 队'+shieldText+fireText+(r.shape==='unit'&&targets[0]?' · '+esc(targets[0].name):''):r.shape==='unit'?'选择友军':'点击战场选择落点'}</span></div>${effect}<div class="stratagem-area-actions">${r.shape==='rectangle'?`<button type="button" class="button stratagem-area-action stratagem-area-rotate" data-area-action="rotate" title="旋转选区 90°" aria-label="旋转90°">${areaActionIcon('rotate')}</button>`:''}<button type="button" class="button stratagem-area-action stratagem-area-confirm" data-area-action="confirm" ${source&&(targets.length||s.zone&&p)?'':'disabled'} title="施放军略" aria-label="施放">${areaActionIcon('confirm')}</button></div>`};
 }
 export function stratagemZonesMarkup(b){
  const zones=b.stratagemZones.filter(z=>z.until>b.tick).map(z=>{

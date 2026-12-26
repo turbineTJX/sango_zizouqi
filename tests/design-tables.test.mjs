@@ -53,6 +53,8 @@ test('design validation rejects invalid references, unsupported effects and miss
   [d=>d.tactics['unique-person-636'].regrowthFraction=2,'休整参数无效'],
   [d=>d.tactics.thrust.effect='unimplemented','tactics.thrust.effect'],
   [d=>d.troops.spear.atack=200,'未接入字段 atack'],
+  [d=>d.stratagems.fortify.outerStrength=.9,'外圈护盾比例'],
+  [d=>d.stratagems.disrupt.outerStrength=.2,'外圈护盾比例'],
   [d=>d.traits.unimplemented={name:'未实现',description:'只写文字',domain:'battle'},'新特技须先接入效果处理器'],
   [d=>d.officers.cao.aptitudes.spear=4,'officers.cao.aptitudes.spear'],
   [d=>d.cities.push({...d.cities[0]}),'重复据点ID'],

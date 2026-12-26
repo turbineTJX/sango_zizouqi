@@ -34,7 +34,7 @@ import {frontlineCapacity,validFrontline,armyFrontlineCapacity} from './army-tra
 import {tickStratagemZones} from './stratagem-zones.mjs';
 import {arrivedReserves,refreshCandidates,needsCommandRefresh,commandRefresh,validStratagemEvents} from './stratagem-events.mjs';
 import {commandProtectionDuration,commandBlocksDamage} from './command-protection.mjs';
-import {isAreaStratagem,validStratagemPoint,stratagemAreaUnits,stratagemAreaTargets,stratagemHasEffect,chooseStratagemPoint,stratagemAreaContains,firestormAmount,stratagemHealing} from './stratagem-area.mjs';
+import {isAreaStratagem,validStratagemPoint,stratagemAreaUnits,stratagemAreaTargets,stratagemHasEffect,chooseStratagemPoint,stratagemAreaContains,firestormAmount,stratagemHealing,fortifyShield} from './stratagem-area.mjs';
 import {resolveTraitEvent} from './trait-effects.mjs';
 import {traitImmune,validTraitState,mechanicEntries,traitEligible} from './trait-mechanics.mjs';
 import {campaignLesson} from './campaign-lessons.mjs';
@@ -597,7 +597,7 @@ export function issueCommand(b, command, targetId = null, side = 0, {ai=side===1
         const wasActive=hasStatus(b,u,key),shieldBefore=effect==='shield'?shieldAmount(b,u):0;
         const source={sourceId:profile.id,sourceName:profile.name,sourceSkillName:strategy.name,sourceCommand:command,castTick:b.tick,duration:steps,...(protectionDiscipline!==null?{protectionDiscipline}:{})};
         if(effect==='stun')applyControl(b,u,steps,key,source);
-        else if(!(effect==='cleanse'&&hasStatus(b,u,'resolve')&&u.statuses.resolve.until>=b.tick+steps+1))setStatus(b,u,key,steps,{...source,...(effect==='shield'?{amount:Math.round(u.maxHp*profile.strength),source:'command:'+command,label:strategy.name}:{})});
+        else if(!(effect==='cleanse'&&hasStatus(b,u,'resolve')&&u.statuses.resolve.until>=b.tick+steps+1))setStatus(b,u,key,steps,{...source,...(effect==='shield'?{amount:fortifyShield(b,u,profile,targetId).amount,source:'command:'+command,label:strategy.name}:{})});
         if(provider&&provider!==u&&(removed>0||hasStatus(b,u,key)&&(!wasActive||effect==='shield'&&shieldAmount(b,u)>shieldBefore)))recordContribution(provider,strategy.side===1?'control':'support',1);
         if(provider)combatEffect(b,provider,u,true,0,'impact',{name:strategy.name,visual:'banner'},{text:strategy.name+' · '+steps+'回合',ongoing:true,...(provider.status!=='active'?{fromX:u.x,fromY:u.y}:{})});
       }
@@ -1282,9 +1282,10 @@ function finishTacticInner(b,u,s,target,impact=null) {
         return damage;
       },
       shave(t,amount){
-        if(!eligible(t)||t.isDecoy)return;
+        if(!eligible(t)||t.isDecoy)return 0;
         const removed=Math.min(shieldAmount(b,t),Math.round(amount));
         if(removed){absorbBattleShield(b,t,removed);signal(t,'削盾 −'+removed,{shieldRemoved:removed});}
+        return removed;
       },
       drain(t,amount){
         if(hasStatus(b,t,'magicImmune'))return;

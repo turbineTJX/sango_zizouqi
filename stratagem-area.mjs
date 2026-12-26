@@ -1,11 +1,11 @@
 import {personalOrder,orderPlan} from './officer-commands.mjs';
-import {HEX_GRID,hexCenter,insideHexGrid,sideCell} from './hex-grid.mjs';
+import {HEX_GRID,hexCenter,hexDistance,insideHexGrid,sideCell} from './hex-grid.mjs';
 import {isTargetable} from './engagement.mjs';
 import {CONTROL_STATUSES,STATUS_DEFINITIONS,statusOn} from './battle-status-rules.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
 import {bondBlocksEffect} from './bond-state.mjs';
 export {stratagemScopeText} from './stratagems.mjs';
-import {STRATAGEMS,availableBattleCommanders,selectStratagemSource,battleStratagemProfile} from './stratagems.mjs';
+import {STRATAGEMS,availableBattleCommanders,selectStratagemSource,battleStratagemProfile,outerShieldStrength} from './stratagems.mjs';
 import {combinationHasEffect,combinationAiTarget} from './stratagem-combinations.mjs';
 import {unitAttributes} from './unit-stats.mjs';
 import {combatFamily} from './troop-equipment.mjs';
@@ -22,6 +22,15 @@ export function firestormAmount(b,s,profile,side,target){
  const factor=trapped?1:s.openGroundFactor;
  const amount=Math.max(0,Math.floor(power*(18/280)*profile.strength*factor/Math.max(1,count)));
  return Math.floor(amount*(1+(combatFamily(target)==='ship'?(s.shipFireBonus||0):0)));
+}
+
+// Only measure the shield on cast. Later movement never changes its strength.
+export function fortifyShield(b,target,profile,point){
+ const close=hexDistance(point,target)<=1;
+ const strength=close?profile.strength:outerShieldStrength(profile);
+ const occupied=(target.statuses?.shield?.layers||[]).reduce((n,l)=>
+  n+(l.until>b.tick&&l.source!=='command:'+profile.key?l.amount:0),0);
+ return {close,amount:Math.min(target.maxHp-occupied,Math.round(target.maxHp*strength))};
 }
 
 export function stratagemHealing(b,target,profile){

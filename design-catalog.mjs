@@ -229,6 +229,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
  }
  for(const [id,s] of Object.entries(tables.stratagems)){
   if(s.effect==='firestorm'||s.openGroundFactor!==undefined)check(s.effect==='firestorm'&&numeric(s.openGroundFactor,0,1),'stratagems.'+id+'.openGroundFactor','普通目标火势比例无效');
+  if(s.effect==='shield'||s.outerStrength!==undefined)check(s.effect==='shield'&&numeric(s.baseStrength,0,1)&&numeric(s.outerStrength,0,s.baseStrength)&&s.outerStrength>0,'stratagems.'+id+'.outerStrength','外圈护盾比例须大于0且不超过中心');
   const r=s.scope,path='stratagems.'+id+'.scope';
   check(typeof s.ai==='string'&&DESIGN_EFFECTS.stratagems.includes(s.ai)&&s.ai===s.effect,'stratagems.'+id+'.ai','每项军略须明确配置已实现的简单AI触发类型');
   const scaledEffect=['shield','heal','firestorm','tacticRefresh','catastrophe','shareIntent','sowDiscord','forceReserve'].includes(s.effect)?'strength':s.effect==='cleanse'?'resolve':s.disciplineDuration?'disciplineDuration':'duration';

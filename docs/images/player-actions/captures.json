@@ -1052,8 +1052,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T10:34:48.676Z",
-    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
+    "capturedAt": "2026-12-26T02:57:15.584Z",
+    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
   },
   "stratagem-area": {
     "title": "军略范围落点旋转与实际目标",
@@ -1064,11 +1064,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T10:34:49.192Z",
-    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
+    "capturedAt": "2026-12-26T02:57:16.115Z",
+    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
   },
   "stratagem-landscape": {
-    "title": "横屏范围军略与施放按钮",
+    "title": "横屏确认金城汤池的双环名单和护盾总量",
     "file": "images/player-actions/stratagem-landscape.webp",
     "group": "areaOrders",
     "sample": "充能已满的范围军略机制演示",
@@ -1076,8 +1076,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-25T10:34:49.568Z",
-    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
+    "capturedAt": "2026-12-26T02:57:16.997Z",
+    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
   },
   "stratagem-result": {
     "title": "确认后执行军略并扣除资源",
@@ -1088,8 +1088,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T10:34:50.568Z",
-    "sourceHash": "833b6830a7373396e661d8956bf7b69c28f753120460167a2a6236515696cea7"
+    "capturedAt": "2026-12-26T02:57:18.280Z",
+    "sourceHash": "e8ee001b50a71ed008db325ed2e587ac9d3e804f91b15c8571a1ab69837d5445"
   },
   "reinforcement": {
     "title": "夏侯渊军团抵达后选方圆阵，夏侯渊与于禁编入后备席",
