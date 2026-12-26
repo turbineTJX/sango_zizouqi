@@ -27,5 +27,6 @@ export function roleSceneBrief(role,scene){
  return purposes[scene]+(activities[role.primary][scene]||'');
 }
 export function roleDescription(role){
- return `主类型：${OFFICER_ART_ROLES[role.primary]}；次类型：${role.secondary.map(r=>OFFICER_ART_ROLES[r]).join('、')||'无'}。依据：${role.evidence}。人物仪态：${role.bearing}。${role.propExceptions?'个人道具例外：'+role.propExceptions+'。':''}中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。`;
+ // Keep historical evidence on the job for review. Only visual direction belongs in a portrait.
+ return `主类型：${OFFICER_ART_ROLES[role.primary]}；次类型：${role.secondary.map(r=>OFFICER_ART_ROLES[r]).join('、')||'无'}。人物仪态：${role.bearing}。${role.propExceptions?'个人道具例外：'+role.propExceptions+'。':''}中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。`;
 }

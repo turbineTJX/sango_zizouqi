@@ -54,6 +54,75 @@ class CloudManagerTest(unittest.TestCase):
     def visible(self):
         return {row["name"]: row["label"] for row in self.rows()}
 
+    def test_portrait_holds_survive_restarts_and_block_delivery_until_resolved(self):
+        folder = self.add_task("剧本头像")
+        cfg = folder / "cloud-watch.json"
+        reg = json.loads(cfg.read_text(encoding="utf-8"))
+        hold = "SANGO_HOLD s11-131-彭越 彭越 neutral moderation"
+        resolved = "SANGO_RESOLVED s11-131-彭越 彭越 neutral"
+        reg["artHolds"] = [hold]
+        cfg.write_text(json.dumps(reg), encoding="utf-8")
+        log = folder / "run.jsonl"
+
+        def append(**event):
+            with log.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(event) + "\n")
+
+        def reply(text):
+            append(type="item.completed", item=dict(type="agent_message", text=text))
+
+        append(type="thread.started", thread_id=str(uuid.uuid4()))
+        reply(resolved)
+        append(type="thread.started", thread_id=reg["thread"])
+        append(type="item.completed", item=dict(type="command_execution", text=resolved))
+        reply(hold)
+        reply("SANGO_HOLD s11-132-韩信 韩信 work quality")
+        reply("SANGO_RESOLVED s11-131-彭越 韩信 neutral")
+        row, = self.rows()
+        self.assertEqual(row["label"], "待核对回传")
+        self.assertEqual(row["batch"].count("彭越"), 1)
+        self.assertIn("审核拦截", row["batch"])
+        self.assertIn("韩信·办事", row["batch"])
+        append(type="thread.started", thread_id=reg["thread"])
+        reply(resolved)
+        row, = self.rows()
+        self.assertNotIn("彭越", row["batch"])
+        self.assertIn("待返修", row["batch"])
+        reply("SANGO_RESOLVED s11-132-韩信 韩信 work")
+        self.assertEqual(self.rows(), [])
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows scheduled watcher")
+    def test_disconnected_stream_does_not_authorize_a_restart(self):
+        folder = self.add_task("头像", package=None)
+        (folder / "delivered.json").unlink()
+        cfg = folder / "cloud-watch.json"
+        reg = json.loads(cfg.read_text(encoding="utf-8"))
+        probe = folder / "watch-probe.py"
+        probe.write_text("""import json
+print(json.dumps(dict(approved=3, mtime=100, status='stream-only')))
+""", encoding="utf-8")
+        reg.update(artHolds=[], probeSha256=hashlib.sha256(probe.read_bytes()).hexdigest())
+        cfg.write_text(json.dumps(reg), encoding="utf-8")
+        state = dict(thread=reg["thread"], phase="interrupted", checkpoint=2)
+        (folder / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        (folder / "client.err").write_text("gRPC request timed out; request outcome may be unknown")
+        cmd = ["pwsh.exe", "-NoProfile", "-File", self.scripts / "check-cloud-tasks.ps1"]
+        def scan_task():
+            # A real client outside the fixture is listed separately as unassigned.
+            rows = json.loads(subprocess.check_output(cmd))
+            result, = [row for row in rows if row["thread"] == reg["thread"]]
+            return result
+
+        result = scan_task()
+        self.assertEqual(result["status"], "verify-remote-outcome")
+        self.assertFalse(result["localActive"])
+        self.assertNotIn("startedPid", result)
+        row, = self.rows()
+        self.assertIn("须确认原会话", row["batch"])
+        (folder / "client.err").write_text("quota exceeded")
+        result = scan_task()
+        self.assertEqual(result["status"], "blocked")
+
     def test_voice_recording_is_separate_from_pack_approval(self):
         folder = self.add_task("名将配音", package=None)
         (folder / "delivered.json").unlink()

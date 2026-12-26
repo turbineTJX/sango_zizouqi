@@ -1,5 +1,5 @@
 """Active Codex Cloud tasks and local delivery verification for the watcher."""
-import datetime, hashlib, json, os, queue, subprocess, sys, threading, shutil
+import datetime, hashlib, json, os, queue, re, subprocess, sys, threading, shutil
 from pathlib import Path
 
 project=Path(__file__).resolve().parents[1]
@@ -11,6 +11,40 @@ def read(path):
         return data if isinstance(data,dict) else {}
     except (OSError,ValueError):return {}
 
+art_event=re.compile(r'SANGO_(HOLD|RESOLVED) ([\w.-]{1,100}) ([\w·]{1,40}) (neutral|work|command)(?: (moderation|quality|reference))?')
+def art_holds(directory,reg):
+    """Only replay typed, completed messages from the original thread. Never issue work here."""
+    holds={}
+    if 'artHolds' not in reg:return holds
+    def apply(line):
+        match=art_event.fullmatch(line.strip())
+        if not match:return
+        action,key,name,scene,reason=match.groups()
+        if action=='HOLD' and reason:holds[key,scene]=(name,reason)
+        elif action=='RESOLVED' and not reason and holds.get((key,scene),(None,))[0]==name:
+            del holds[key,scene]
+    for line in reg['artHolds']:apply(line)
+    try:
+        with (directory/'run.jsonl').open(encoding='utf-8-sig',errors='replace') as stream:
+            active=False
+            for raw in stream:
+                try:event=json.loads(raw)
+                except ValueError:continue
+                if not isinstance(event,dict):continue
+                if event.get('type')=='thread.started':
+                    active=event.get('thread_id')==reg['thread']
+                item=event.get('item')
+                if active and event.get('type')=='item.completed' and isinstance(item,dict) and item.get('type')=='agent_message':
+                    for line in str(item.get('text','')).splitlines():apply(line)
+    except FileNotFoundError:pass
+    return holds
+
+def hold_summary(holds):
+    scenes={'neutral':'站立及依赖动作','work':'办事','command':'指挥'}
+    reasons={'moderation':'审核拦截','quality':'待返修','reference':'缺参考'}
+    entries=[f'{name}·{scenes[scene]}（{reasons[reason]}）' for (_,scene),(name,reason) in holds.items()]
+    return '暂缓 '+ '、'.join(entries[:2])+(f' 等 {len(entries)} 项' if len(entries)>2 else '')
+
 def returned(directory,reg,receipt):
     """Require local proof for this exact delivery. Never contact the cloud."""
     thread=reg.get('thread')
@@ -18,6 +52,7 @@ def returned(directory,reg,receipt):
         return False
     if receipt.get('accepted') is not True or receipt.get('thread',thread)!=thread:
         return False
+    if art_holds(directory,reg):return False
     if reg.get('total') and receipt.get('approved',reg['total'])!=reg['total']:
         return False
     name=reg.get('archive')
@@ -94,6 +129,13 @@ def records():
         n=int(seen.get('approved',status.get('approved',checkpoint)))
         details=[]
         batch=''
+        if same_thread and 'artHolds' in reg:
+            holds=art_holds(d,reg)
+            if holds:
+                batch=hold_summary(holds)
+                if current.get('phase')=='review-final-status' and state in ('needs-review','review-delivery'):
+                    label='暂缓项待复核'
+            if state=='verify-remote-outcome':batch='连接中断，须确认原会话是否已结束。'+batch
         # Voice sessions update their own checkpoints between scheduled scans.
         # Only complete, approved packs advance the main progress bar.
         lines=reg.get('voiceLines')

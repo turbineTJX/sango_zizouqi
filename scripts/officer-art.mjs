@@ -6,6 +6,7 @@ import {inflateSync} from 'node:zlib';
 import {OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {legacyFaceReferences} from './officer-art-face-references.mjs';
 import {artRole,roleSceneBrief,roleDescription} from './officer-art-roles.mjs';
+import {currentHolds} from './officer-art-holds.mjs';
 import {OFFICER_ART_KEYS,OFFICER_ART_SCENES,OFFICER_ART_SOURCE_KEYS,OFFICER_ART_SOURCES,OFFICER_ART_SOURCE_FALLBACKS,OFFICER_ART_STYLE,OFFICER_ART_LOCK,OFFICER_ART_FORMAT_VERSION,OFFICER_ART_LEGACY_VERSION,validArtCrop} from '../officer-art-scenes.mjs';
 import {OFFICER_ASSET_ROOT,artWorkspacePath,resolveArtWorkspacePath} from '../asset-workspace.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),base=OFFICER_ASSET_ROOT,output=resolve(base,'generated/v4');
@@ -69,12 +70,12 @@ async function refreshManifest(receipts){
  }
  await writeFile(manifestPath,JSON.stringify({version:1,id:'original-officers',styleVersion:direction.styleVersion,formatVersion:OFFICER_ART_FORMAT_VERSION,officers},null,2)+'\n');return officers;
 }
-async function jobsFor(ids,receipts){
- const officers=await refreshManifest(receipts),identities=await validIdentities(),faces=await legacyFaceReferences(ids);
+async function jobsFor(ids,officers){
+ const identities=await validIdentities(),faces=await legacyFaceReferences(ids);
  return ids.flatMap(id=>OFFICER_ART_SOURCE_KEYS.map(scene=>{const def=OFFICER_ART_SOURCES[scene],role=officerArtRole(id),master=officers[id]?.neutral,reference=scene==='neutral'?(identities[id]?'assets/officers/identity/'+id+'.png':null):master?.url.slice(2)||null;return {id:id+':'+scene,officerId:id,name:OFFICER_BY_ID[id].name,scene,label:def.label,size:[def.width,def.height],format:def.format,transparent:def.transparent,dependsOn:scene==='neutral'?[]:[id+':neutral'],status:officers[id]?.[scene]?'complete':!role?'blocked-role':scene!=='neutral'&&!master?'blocked-master':'pending',reusedFrom:officers[id]?.[scene]?.derivedFrom||null,role,roleNeedsReview:!role,identityNeedsReview:!identities[id],sourceFaceReference:scene==='neutral'?faces[id]||null:null,output:artWorkspacePath(pathFor(id,scene)),reference,referenceSha256:scene==='neutral'?identities[id]?.sha256||null:master?.sha256||null,identitySha256:identities[id]?.sha256||null,prompt:role?promptFor(OFFICER_BY_ID[id],scene,{hasIdentity:!!identities[id]}):null};})).map(job=>({...job,outputFile:resolveArtWorkspacePath(job.output),referenceFile:job.reference?resolveArtWorkspacePath(job.reference):null}));
 }
 export async function officerArtSnapshot(){return refreshManifest(await optionalJSON(receiptsPath));}
-export async function officerArtJobs(ids){return jobsFor(ids,await optionalJSON(receiptsPath));}
+export async function officerArtJobs(ids){return jobsFor(ids,await officerArtSnapshot());}
 export async function run(args=process.argv.slice(2)){
  const [command='status',...rest]=args,receipts=await optionalJSON(receiptsPath);
  if(command==='identity'){
@@ -91,11 +92,13 @@ export async function run(args=process.argv.slice(2)){
  }
  if(command==='import'){
   const [id,scene,input]=rest;if(!OFFICER_BY_ID[id]||!OFFICER_ART_SOURCE_KEYS.includes(scene)||!input)throw Error('用法：import <武将ID> <neutral|work|command> <PNG路径> --approve --prompt-file <实际提示词> [--replace]');
+  const current=await refreshManifest(receipts);
+  if((await currentHolds(current)).has(id+':'+scene))throw Error('暂缓项及其依赖动作不能直接导入');
   const role=officerArtRole(id);if(!role)throw Error('先记录该人物的美术类型与传记依据，再导入素材');
   if(!rest.includes('--approve'))throw Error('先检查身份、中性神态、自然姿态、取景画幅和透明边缘，再加--approve登记');
   const bytes=await readFile(resolve(input)),info=pngInfo(bytes,scene),old=receipts[id]?.[scene],sha256=hash(bytes);
   if(old?.formatVersion===OFFICER_ART_FORMAT_VERSION&&old.sha256!==sha256&&!rest.includes('--replace'))throw Error('已有不同素材；明确更换后使用--replace');
-  const current=await refreshManifest(receipts);if(scene!=='neutral'&&!current[id]?.neutral)throw Error('先导入站立母图，再生成办事和指挥母图');
+  if(scene!=='neutral'&&!current[id]?.neutral)throw Error('先导入站立母图，再生成办事和指挥母图');
   const flag=rest.indexOf('--prompt-file');if(flag<0||!rest[flag+1])throw Error('导入须记录实际使用的提示词：--prompt-file <文件>');
   const prompt=await readFile(resolve(rest[flag+1]),'utf8');if(!prompt.trim())throw Error('实际提示词不能为空');
   const recordFlag=rest.indexOf('--source-record'),sourceRecord=recordFlag<0?null:resolve(rest[recordFlag+1]),source=sourceRecord?await json(sourceRecord):null;
@@ -115,9 +118,11 @@ export async function run(args=process.argv.slice(2)){
  if(['plan','status','next','gallery'].includes(command)){
   const flag=rest.indexOf('--officers'),ids=rest.includes('--all')?OFFICER_CATALOG.map(o=>o.id):flag>=0?(rest[flag+1]||'').split(','):command==='gallery'?[...new Set([...direction.priority,...Object.keys(await officerArtSnapshot())])]:direction.priority;
   if(ids.some(id=>!OFFICER_BY_ID[id]))throw Error('未知武将ID：'+ids.filter(id=>!OFFICER_BY_ID[id]).join(','));
-  const jobs=await jobsFor([...new Set(ids)],receipts),counts=jobs.reduce((a,j)=>(a[j.status]=(a[j.status]||0)+1,a),{});
+  const manifest=await refreshManifest(receipts),jobs=await jobsFor([...new Set(ids)],manifest),holds=await currentHolds(manifest);
+  for(const j of jobs)if(holds.has(j.id)){j.status=holds.get(j.id);j.prompt=null;}
+  const counts=jobs.reduce((a,j)=>(a[j.status]=(a[j.status]||0)+1,a),{});
   if(command==='plan'){const file=resolve(base,rest.includes('--all')?'queue-all.jsonl':'queue.jsonl');await writeFile(file,jobs.map(j=>JSON.stringify(j)).join('\n')+'\n');console.log(JSON.stringify({officers:ids.length,jobs:jobs.length,counts,queue:relative(root,file)},null,2));return;}
-  if(command==='next'){console.log(JSON.stringify(jobs.find(j=>j.status==='pending')||jobs.find(j=>j.status==='blocked-role')||jobs.find(j=>j.status==='blocked-master')||{status:'complete'},null,2));return;}
+  if(command==='next'){console.log(JSON.stringify(jobs.find(j=>j.status==='pending')||jobs.find(j=>j.status==='blocked-role')||jobs.find(j=>j.status==='blocked-master')||{status:counts.deferred||counts['deferred-master']?'needs-review':'complete'},null,2));return;}
   if(command==='gallery'){
    const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
    const manifest=await officerArtSnapshot();

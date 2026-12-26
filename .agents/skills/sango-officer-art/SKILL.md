@@ -21,6 +21,14 @@ Use the exact officer's original Three Kingdoms XI portrait in the cloud workspa
 
 Read the exact stable ID's identity and biography before design. Record `profiles[id].role` with `primary`, `secondary`, `evidence`, and `bearing`; personal prop exceptions may be recorded. Art roles are martial, commander, strategist, civil, ruler, specialist. Separate history and novel evidence. Never infer them from troop type, stats, gender or faction. Martial officers retain military bearing during work; civil officers remain civil in military views. Calm does not mean a universal scholar. Personal pose overrides belong in `sourceActing[id]`.
 
+## Isolate blocked images
+
+Include `scripts/cloud-art-policy.txt` in the independent cloud task and register `artHolds: []` in its watcher configuration. Preserve existing holds across resumes. Keep biography evidence in the review record. Give the image tool only the visual direction needed for this portrait.
+
+In the cloud, record a single-image safety rejection immediately. Never resubmit it, rephrase it for another attempt, or switch tools. Use `node scripts/officer-art-batch.mjs defer <batch-id> <officer-id> <scene> <moderation|quality|reference>` for this rejection, a quality defect after two revisions, or a missing indispensable reference. In isolated cloud workspaces without the CLI, persist equivalent records by unique roster key and pose. Continue independent work in the same turn. Defer missing dependants of a held standing pose, but keep independent work and command poses eligible when only one fails.
+
+Replan when a batch has only deferred work left. Keep unresolved batches open. Stop with a review report if nothing eligible remains. Resolve the underlying issue and obtain explicit review before `release <batch-id> <officer-id> <scene> --reviewed`. Release allows evaluation and never counts as approval. Keep the cloud issue open until the image is accepted. Stop the full task for global failures such as loss of workspace, quota, access, or unavailable tools.
+
 ## Resume and generate
 
 Users can resume with “继续按三母图工作流生成下一批武将” or invoke `$sango-officer-art`. Resolve progress from `officers/batches/index.json`, the active batch, receipts and the public manifest in the configured asset workspace; never depend on chat memory or a frozen officer/count copied into this skill. The completed batch's real prompt/result records can serve as examples, but each next officer needs their own face, biography and pose direction.

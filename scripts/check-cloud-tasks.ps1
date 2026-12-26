@@ -167,7 +167,12 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
             $advanced = $null -ne $prev.remoteUpdate -and $live.mtime -gt $prev.remoteUpdate
             $row.status = Get-TaskDecision $state $busy $prev $row.key $advanced ($recent -join ' ') $config.total $live.approved
             if ($live.status -in 'active','running','queued') { $row.status='cloud-active' }
-            elseif ($live.status -and $live.status -notin 'idle','interrupted') { $row.status='needs-review' }
+            elseif ($live.status -eq 'stream-only' -and !$busy -and $state.phase -eq 'interrupted' -and
+                $row.status -ne 'blocked' -and ($recent -join ' ') -match 'outcome (may be )?unknown|do not automatically retry') {
+                # A final message can survive a disconnected client. It does not prove the remote turn ended.
+                $row.status='verify-remote-outcome'
+            }
+            elseif ($live.status -and $live.status -notin 'idle','interrupted' -and $row.status -ne 'blocked') { $row.status='needs-review' }
             if ($row.status -in 'observe-again','resume-candidate','verify-remote-outcome') {
                 $row.absentSince = if ($prev.key -eq $row.key -and $prev.absentSince) { $prev.absentSince } else { $now }
             }
