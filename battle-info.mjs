@@ -70,6 +70,7 @@ function counterHint(b,u){
  if(skill.id==='breakout'){
   const guard=pinningSpear(b,u,{braced:true});
   if(guard)return guard.name+'的方阵正强拦此骑，压住无双追击和攻速。横冲仍会造成伤害';
+  if(pinningSpear(b,u))return '枪兵已强拦此骑，猛将连击和反扫受阻。列阵还能压住无双追击和攻速';
   return '让枪兵正面接敌并列阵，压住无双追击和攻速。远射部队留在枪阵后方';
  }
  if(skill.id==='rush'){

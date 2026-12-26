@@ -89,12 +89,18 @@ export function siegeCover(b,t){
  const level=rank(b,t.side,'bondSiege');
  if(level<4||!contributes(b,t))return null;
  const guards=fieldUnits(b,t.side).filter(a=>pointsOf(a).bondSiege&&['spear','halberd'].includes(combatFamily(a))&&hexDistance(a,t)<=level-3);
- const source=guards.find(a=>fieldUnits(b,1-t.side).some(v=>hexDistance(a,v)===1));
+ // One opponent can be held in place. A second contact breaks this
+ // guard's cover, without cancelling other eligible guards or gate fire.
+ const enemies=fieldUnits(b,1-t.side);
+ const source=guards.find(a=>ready(b,a)&&!a.disengage&&
+  enemies.filter(v=>hexDistance(a,v)===1&&canFight(b,a,v)).length===1);
  return source?{source,level,factor:level===5?.5:.75}:null;
 }
 export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false,cover=dot?null:siegeCover(b,t)}={}){
  const own=allegiance(b,u),other=t.side,f=combatFamily(u),g=combatFamily(t);
- const add=(id,k)=>1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
+ // A turned unit can attack former allies but does not inherit the
+ // offensive bonuses of the army it temporarily assists.
+ const add=(id,k)=>turned(b,u)?1:1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
  let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
  if(dot)return m*add('bondWind',.25);
  if(cover)m*=cover.factor;

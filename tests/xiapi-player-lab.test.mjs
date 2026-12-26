@@ -38,7 +38,6 @@ test('下邳同阵开局保留原军力和援军，成功军略可重新策反�
 });
 
 test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会重复补发',()=>{
- // Wait for the next pair of enemies to come into range of 连环计.
  const s=xiapiCompany(undefined,{sixth:'zang'}),b=s.battle;
  assert.equal(lockDeployment(b),null);
  const unit=k=>b.sides[0].units.find(u=>u.id===XIAPI_IDS[k]);
@@ -52,9 +51,12 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
   assert.equal(issueCommand(b,id,{x,y,rotation:0}),null);
   validateSave(structuredClone(s));
  };
- order('disrupt',6,5,33);
+ // 高顺已用过贯甲，趁貂蝉还未出手先下攻心，留待第二道军略重整连环计。
+ order('disrupt',6,5,30);
  assert.equal(unit('gao').tacticRestored.spearThrust,1);
  assert.equal(unit('gao').skillReady.spearThrust,undefined);
+ assert.equal(unit('diao').tacticCasts.silencePlan,undefined);
+ assert.equal(unit('diao').tacticRestored.silencePlan,undefined);
  while(b.tick<49&&!unit('liao').statuses.rapidAdvance)stepBattle(b);
  assert.equal(unit('liao').statuses.rapidAdvance?.sourceTactic,'rush');
  const forged=validateSave(structuredClone(s));
@@ -63,7 +65,10 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
  const ready=unit('gao').skillReady.spearThrust;
  assert.equal(unit('gao').tacticCasts.spearThrust,2);
  assert.ok(ready>b.tick);
- order('swift',3,3);
+ // 张辽已从上翼突入下路，在他所在格施放疾风迅雷，保住后两道军略的施令者。
+ order('swift',3,6);
+ const rallyTick=b.tick;
+ assert.equal(unit('liao').statuses.rapidAdvance?.sourceCommand,'swift');
  assert.equal(unit('gao').skillReady.spearThrust,ready);
  assert.equal(unit('diao').tacticRestored.silencePlan,1);
  assert.equal(unit('diao').tacticCasts.wildfire,undefined);
@@ -77,7 +82,7 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
  for(let i=0;i<8;i++){stepBattle(b);stepBattle(copy.battle);}
  assert.deepEqual(b,copy.battle);
  assert.equal(unit('diao').tacticCasts.silencePlan,2);
- assert.ok(b.logs.some(l=>l.text.includes('连环计')&&l.text.includes('倒戈续至')));
+ assert.ok(b.logs.some(l=>l.tick>rallyTick&&l.text.includes('连环计')&&l.text.includes('倒戈续至')));
  order('disrupt',6,5);
  order('swift',3,3);
  assert.ok(used().every(([,id,n])=>['breakout','rush','spearThrust','silencePlan'].includes(id)&&n===1));

@@ -37,6 +37,11 @@ test('换边后只调整玩家，敌方保持默认首发、位置、任职和�
 
 test('张飞列阵强拦，吕布仍能打出横冲。枪阵被控后，无双可以再次发挥',()=>{
  const s=at('melee',18),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
+ // 张飞已贴住吕布，下一回合才发动列阵。普通拦骑还不能压制无双。
+ assert.equal(pinningSpear(b,lu),zhang);
+ assert.equal(pinningSpear(b,lu,{braced:true}),undefined);
+ playerOrder(b,options('melee'));
+ stepBattle(b);
  assert.equal(pinningSpear(b,lu,{braced:true}),zhang);
  const original=JSON.stringify(b);
  assert.match(battleInspectionBriefMarkup(b,lu),/应对建议.*张飞.*无双/);

@@ -13,13 +13,13 @@ import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
 const p={key:'xiapi',swapped:false};
 const at=(b,name)=>b.sides[0].units.find(u=>u.name===name);
 const opening=()=>{
- const {player:s,command}=preparePair(p);
+ const {player:s}=preparePair(p);
  assert.equal(lockDeployment(s.battle),null);
- return {s,command};
+ return s;
 };
 
 test('满攻坚的弓弩掩护按命中时的人数结算，不能用控住、倒戈、撤离或超距的弓弩补数',()=>{
- const {s}=opening(),b=s.battle,g=at(b,'高顺');
+ const b=opening().battle,g=at(b,'高顺');
  const archers=['貂蝉','陈宫','曹性'].map(n=>at(b,n));
  const t=b.sides[1].units.find(t=>t.status==='active');
  assert.equal(archers.length,3);
@@ -72,11 +72,11 @@ for(const side of [0,1])test('疾风迅雷只衔接内圈战法突进，不重�
 });
 
 test('下邳实战，贯甲掩护不重复入账，张辽续吕布突进的预览、实际效果和读档相符',()=>{
- const {s,command}=opening(),b=s.battle,g=at(b,'高顺'),lu=at(b,'吕布');
+ const s=opening(),b=s.battle,g=at(b,'高顺'),lu=at(b,'吕布');
  let covered=false;
+ // 留住首道军略，等横冲命中后再给吕布续突进。
  while(b.tick<51&&!b.result){
   stepBattle(b,{pauseForReinforcements:false});
-  if(b.tick<51)command(b,p);
   if(b.effects.some(e=>e.text?.includes('掩护高顺'))){
    const layers=g.statuses.shield.layers.filter(l=>l.source===g.id+':spearThrust');
    assert.equal(layers.length,1);
@@ -85,9 +85,11 @@ test('下邳实战，贯甲掩护不重复入账，张辽续吕布突进的预�
    assert.ok(b.moments.some(m=>m.tick===b.tick&&m.text.includes('掩护高顺')));
    covered=true;
   }
+  if(lu.statuses.rapidAdvance?.sourceTactic==='breakout')break;
  }
  assert.ok(covered);
- assert.equal(lu.statuses.rapidAdvance.sourceTactic,'breakout');
+ assert.equal(lu.statuses.rapidAdvance?.sourceTactic,'breakout');
+ assert.ok(lu.statuses.rapidAdvance.until>b.tick);
  const point={x:lu.x,y:lu.y},outer={x:lu.x+2,y:lu.y};
  const swift=STRATAGEMS.swift,preview=areaPreview(b,swift,{point});
  assert.match(preview.controls,/续至.*吕布/);

@@ -2,7 +2,7 @@ import {rank,fieldSide,fieldUnits,pointsOf,ready,alive,opponent,receipt,weakestF
 import {kindle} from './field-events.mjs';
 import {hexDistance as distance,hexNeighbors,hexBeyond} from './hex-grid.mjs';
 import {combatFamily,carriedWeaponTactic} from './troop-equipment.mjs';
-import {isTargetable,interceptorsAt,strongInterceptor} from './engagement.mjs';
+import {isTargetable,interceptorsAt,strongInterceptor,pinningSpear} from './engagement.mjs';
 import {openCell} from './battlefield.mjs';
 import {hasStatus} from './battle-status-effects.mjs';
 import {unitAttributes} from './unit-stats.mjs';
@@ -39,7 +39,12 @@ function attackGroup(b,u,id,targets,api,scale,options={}){
 function branchAttack(b,u,id,targets,api){
  if(!targets.length||u.field.branchAt>b.tick)return;
  u.field.branchAt=b.tick+6;
- attackGroup(b,u,id,targets,api,Math.min(1,2/targets.length));
+ const scale=Math.min(1,2/targets.length);
+ // The spear holding the rider does not give itself a follow-up bonus.
+ // Recheck at impact, as the blocker may be disabled or tied up in a duel.
+ const thrust=t=>combatFamily(t)==='cavalry'&&interceptorsAt(b,t,t,true)
+  .some(g=>g!==u&&g.side===u.side&&strongInterceptor(g,t)&&canFight(b,g,t))?scale*1.5:scale;
+ attackGroup(b,u,id,targets,api,id==='bondSpear'?thrust:scale);
 }
 function ride(b,u,targets,api){
  if(!free(b,u)||interceptorsAt(b,u,u,true).some(e=>strongInterceptor(e,u)))return;
@@ -88,13 +93,16 @@ function sweep(b,u,targets,api,counter=false){
  const damage=attackGroup(b,u,'bondMight',targets,api,scale);
  if(damage)api.heal(u,Math.floor(damage/4),'猛将');
 }
-export function fieldCounter(b,u,t,api){
- if(!t.field||!ready(b,t))return;
- if(!t.disengage&&!hasStatus(b,t,'disarm')&&t.field.mightAt!==b.tick&&rank(b,t.side,'bondMight')===5&&champion(b,t,5)&&unitAttributes(t,b).range===1){
+export function fieldCounter(b,u,t,api,damage){
+ if(!t.field||!ready(b,t)||!adjacent(u,t))return;
+ // A shield-only hit can still trigger the halberd branch below.
+ if(damage>0&&canFight(b,t,u)&&!t.disengage&&!hasStatus(b,t,'disarm')&&!(t.field.disarmUntil>b.tick)
+    &&t.field.mightAt!==b.tick&&rank(b,t.side,'bondMight')===5&&champion(b,t,5)
+    &&unitAttributes(t,b).range===1&&!pinningSpear(b,t)){
   const near=enemies(b,t).filter(e=>adjacent(t,e));
-  if(near.length){t.field.mightAt=b.tick;sweep(b,t,near,api,true);}
+  if(near.length>=2){t.field.mightAt=b.tick;sweep(b,t,near,api,true);}
  }
- if(!adjacent(u,t)||combatFamily(t)!=='halberd'||rank(b,t.side,'bondHalberd')!==6||t.field.branchAt>b.tick)return;
+ if(combatFamily(t)!=='halberd'||rank(b,t.side,'bondHalberd')!==6||t.field.branchAt>b.tick)return;
  branchAttack(b,t,'bondHalberd',enemies(b,t).filter(a=>adjacent(t,a)),api);
 }
 export function contactEvents(b,u,api){
@@ -136,7 +144,7 @@ export function beforeBasic(b,u,t){
   extra=(ship||n===6?options:fan(u,t,options).slice(1)).slice(0,ship?Math.min(2,n-3):n===6?5:n-3);
  }
  const might=rank(b,u.side,'bondMight');
- const double=champion(b,u,might);
+ const double=champion(b,u,might)&&!pinningSpear(b,u);
  const first=!u.field.basic,melee=adjacent(u,t),vanguard=rank(b,u.side,'bondVanguard');
  const knock=u.field.front>=0&&melee&&(vanguard===4&&first&&stats.range===1&&u.field.front===0||
    vanguard===5&&!u.field.melee&&u.field.front<2);

@@ -1169,12 +1169,12 @@ const groups={
   await page.locator('#stratagem-area-overlay .area-inner').first().waitFor();
   await shot('stratagem-landscape','横屏确认金城汤池的双环名单和护盾总量');
   await page.setViewportSize({width:1440,height:900});await page.locator('[data-area-action="cancel"]').click();await click('choose-stratagem');assert.ok(await page.locator('[data-command="zhou-redcliffs"]').isEnabled());await page.locator('[data-command="zhou-redcliffs"]').click();await portraitClick(1);await page.locator('[data-area-action="confirm"]').click();await shot('stratagem-result','确认后执行军略并扣除资源');
-  const plan={key:'xiapi',swapped:false},{player,command}=preparePair(plan);
+  const {player}=preparePair({key:'xiapi',swapped:false});
   const b=player.battle,lu=b.sides[0].units.find(u=>u.name==='吕布');
   assert.equal(lockDeployment(b),null);
   while(b.tick<51&&!b.result){
    stepBattle(b,{pauseForReinforcements:false});
-   if(b.tick<51)command(b,plan);
+   if(lu.statuses.rapidAdvance?.sourceTactic==='breakout')break;
   }
   assert.equal(lu.statuses.rapidAdvance?.sourceTactic,'breakout');
   await load(validateSave(player),'下邳吕布横冲后，张辽用疾风迅雷接续突进',true);

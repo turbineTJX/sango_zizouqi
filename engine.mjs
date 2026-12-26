@@ -1029,7 +1029,7 @@ function damageUnitInner(b, attacker, target, skill, scale=1, definition=null, g
     if(!skill){resolveBondHit(b,attacker,target,bondComboApi(b),{isolated});if(!attack)resolveBondAttack(b,attacker,bondComboApi(b));}
     if(target.hp<=0)traitEvent(b,attacker,'kill',{target,damage});
   }
-  if(allowCounter&&!definition?.reprise&&!definition?.reflected&&(damage||shieldAbsorbed))fieldCounter(b,attacker,target,fieldApi(b));
+  if(allowCounter&&!definition?.reprise&&!definition?.reflected&&(damage||shieldAbsorbed))fieldCounter(b,attacker,target,fieldApi(b),damage);
   if(attack)attack.targets.push(target);
   else if(allowCounter)counterAttack(b,attacker,target);
   return damage;
@@ -2334,7 +2334,7 @@ function bondComboApi(b){return {random,queueLure:(u,target)=>queueBondAim(b,u,t
 function applyPeachDamage(b,attacker,target,amount,kind={secondary:true}){
  if(amount<=0||battleInvincible(b,target)||opponent(b,target)&&attacker!==opponent(b,target))return {damage:0,absorbed:0,shared:false};
  if(target.field&&attacker&&!target.bondGrowth?.levels?.bondPeach){
-  const state=fieldSide(b,target.side),shieldPower=1+.25*baseBonus(b,attacker.side,'bondEngineer');
+  const state=fieldSide(b,target.side),shieldPower=turned(b,attacker)?1:1+.25*baseBonus(b,attacker.side,'bondEngineer');
   let remaining=amount,absorbed=0;
   if(!kind.pierce&&state.shield>0&&rank(b,target.side,'bondTiger')===6){
    absorbed=Math.min(state.shield,Math.round(amount*shieldPower));
@@ -2441,8 +2441,14 @@ function turncoatAction(b,u){
   }
  }
  if(distance(u,target)>s.range||distance(u,target)<s.minRange)moveUnit(b,u,target);
- else if(!u.cooldown&&!blockedStrike(b,u)){
+ else if(!u.cooldown){
+  if(hasStatus(b,u,'disarm')){u.action='缴械';return;}
+  if(blockedStrike(b,u))return;
+  breakStealth(b,u,'发动普攻');
+  const melee=distance(u,target)===1;
   damageUnit(b,u,target,false);
+  u.field.basic=true;
+  if(melee)u.field.melee=true;
  }
  u.action='倒戈 · 攻击'+target.name;
 }

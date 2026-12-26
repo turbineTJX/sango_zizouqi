@@ -258,14 +258,23 @@ test('三队前锋牵制，三队中军可在敌军尚存时破门，守军移�
     for(const side of aiSides)assert.equal(chooseBattleFormation(b,'a'+(side+1),'line',side),null);
     for(const [id,x,y] of [['yu',3,4],['dun',4,1],['chu',4,2],['person-342',4,3],['jia',3,5],['person-246',3,6]])
       assert.equal(deployBattleUnit(b,id,x,y,0),null);
-    for(const [id,x,y,z] of [['wen',9,0,5],['tian',11,0,3],['shao',11,1,4],['yan',9,1,4],['he',9,2,3],['gao',11,2,5]])
+    // Only move the guards across rows. Yuan Shao stays in the rear column,
+    // next to the gate when defending the breach.
+    for(const [id,x,y,z] of [['wen',9,0,5],['tian',11,0,3],['shao',12,1,3],['yan',9,1,4],['he',9,2,3],['gao',11,2,5]])
       assert.equal(deployBattleUnit(b,id,x,cover?z:y,1),null);
     assert.equal(lockDeployment(b),null);
+    const front=new Set(['dun','chu','person-342']);
+    for(const u of b.sides[0].units)
+      assert.equal(unitFormationCell(b,u).role,front.has(u.id)?'前锋':'中军');
     const shooters=new Set();
     while(!b.result){
       step(b);
-      for(const e of b.effects)if(e.to===b.siege.gate.id&&e.damage)shooters.add(e.from);
+      for(const e of b.effects)if(e.damage>0){
+        if(e.to===b.siege.gate.id)shooters.add(e.from);
+        else if(b.sides[1].units.some(u=>u.id===e.to))front.delete(e.from);
+      }
     }
+    assert.equal(front.size,0,'三队前锋都应与守军交战');
     validateSave(s);
     const relief=b.sides[1].units.filter(u=>u.arrivalTick===48);
     assert.equal(relief.length,2);assert.ok(relief.every(u=>u.arrivalConfirmed));

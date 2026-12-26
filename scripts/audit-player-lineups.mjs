@@ -101,7 +101,9 @@ function fight(s,plan,observe=()=>{},rival=null){
    for(const side of b.tick%2?[0,1]:[1,0])playOrder(b,side?rival:plan,side);
   }else if(plan&&!b.result)playOrder(b,plan);
   if(b.enemyCommand.commandSerial!==enemy)record(enemies,b.enemyCommand);
-  if(b.commandSerial!==own){record(orders,b);observe(s,'order');}
+  if(b.commandSerial!==own)record(orders,b);
+  // Both scripted armies issue their orders after the step frame.
+  if(b.commandSerial!==own||rival&&b.enemyCommand.commandSerial!==enemy)observe(s,'order');
  }
  validateSave(structuredClone(s));
  const damage=Object.fromEntries(units.map(u=>[u.name,u.contribution.damage]));
@@ -200,7 +202,7 @@ export function exportMatchup(key,rivalKey,root='work/matchups',seed=validation[
  return recordLineup(join(root,key+'-vs-'+rivalKey+'-'+seed),watch=>
   faceOff(plan,rival,seed,watch('match')));
 }
-function recordLineup(folder,run){
+export function recordLineup(folder,run){
  const files=new Map();
  const save=(s,kind)=>{
   const raw=JSON.stringify(s);
@@ -208,7 +210,10 @@ function recordLineup(folder,run){
   files.set(kind,raw);
  };
  const watch=kind=>(s,phase)=>{
-  if(phase==='setup'){if(kind!=='auto')save(s,'open');return;}
+  if(phase==='setup'){
+   if(kind!=='auto')save(s,kind==='match'&&files.has('open')?'match-open':'open');
+   return;
+  }
   if(phase==='report'){save(s,kind);return;}
   if(phase==='start')s.testScenario.openingDeployment=captureScenarioDeployment(s.battle);
   recordScenarioFrame(s);

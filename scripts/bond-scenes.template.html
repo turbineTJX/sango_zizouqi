@@ -417,7 +417,7 @@ function showEffects(g,rank,recipients){
     rows.push(line(g.name==='攻坚'?'攻门部队':rank?'受益部队':'对应部队',(names.join('、')||'无'+g.form)+(note?'。'+note:'')));
     if(g.name==='攻坚'&&rank>=4){
       const guards=team.filter(u=>u.points[g.name]&&/^(枪兵|戟兵)/.test(u.form)).map(u=>display(u.name));
-      rows.push(line('掩护部队',guards.length?guards.join('、')+'贴敌时掩护自身和 '+(rank-3)+' 格内友军。':'让攻坚持有者领枪戟贴敌即可掩护友军。'));
+      rows.push(line('掩护部队',guards.length?guards.join('、')+'只接战一队时掩护自身和 '+(rank-3)+' 格内友军。':'让攻坚持有者领枪戟单独接战一队，可掩护友军。'));
     }
   }
   if(g.name==='枪将'&&rank&&recipients.length){

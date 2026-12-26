@@ -15,7 +15,7 @@ const types={枪:'baier',戟:'greatHalberd',骑:'tigerCavalry',弩:'crossbow',�
 const officers=new Map(OFFICER_CATALOG.map(u=>[u.name,u.id]));
 // Six starters in deployment order, then two reserves. Last two digits of a
 // starter are zero-based column and row, matching deployUnit.
-function parse(text){
+export function parseLineupRoster(text){
  return text.split(' ').map((slot,i)=>{
   const [name,type,amount,cell]=slot.split('/');
   const id=officers.get(name);
@@ -23,10 +23,10 @@ function parse(text){
   return {name,id,type:types[type],troops:Number(amount)*1000,...(cell?{x:+cell[0],y:+cell[1]}:{})};
  });
 }
-export const opponent=parse('袁绍/枪/4.5/43 颜良/骑/6/40 文丑/骑/5/41 张郃/枪/4.5/42 沮授/弩/3/32 田丰/弓/3/33 审配/弩/2 高览/戟/2');
+export const opponent=parseLineupRoster('袁绍/枪/4.5/43 颜良/骑/6/40 文丑/骑/5/41 张郃/枪/4.5/42 沮授/弩/3/32 田丰/弓/3/33 审配/弩/2 高览/戟/2');
 const groups=[];
 function group(id,name,core,idea,weakness,roster,form,roles,orders,focus){
- const line={id,name,core,idea,weakness,roster:parse(roster),form,roles,orders,focus};
+ const line={id,name,core,idea,weakness,roster:parseLineupRoster(roster),form,roles,orders,focus};
  const variants=[];
  groups.push({id,name,core,idea,weakness,variants});
  return (key,title,tip,changes={})=>{

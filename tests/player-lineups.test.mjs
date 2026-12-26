@@ -2,11 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lineups,plans,prepareLineup,counterPlan,lineupDraft,arrangeLineup} from '../scripts/player-lineups.mjs';
 import {duels,switches,validation,playOrder,faceOff} from '../scripts/audit-player-lineups.mjs';
+import {flank,swapOfficer,swapCases} from '../scripts/audit-officer-swaps.mjs';
 import {sideCell} from '../hex-grid.mjs';
 import {lockDeployment,stepBattle,validateSave,battleStratagems} from '../engine.mjs';
 import {unitTactics} from '../tactics.mjs';
 import {rank} from '../field-rules.mjs';
 const budget=a=>a.units.reduce((n,u)=>n+u.initial,0);
+test('同一位置可自由换将，兵种、分兵、队友、任职和军略方案都保留',()=>{
+ const cases=swapCases();
+ assert.equal(cases.length,3*7*validation.length);
+ const strip=({id,name,...seat})=>seat;
+ for(const name of ['吕布','马超','张飞','许褚']){
+  const p=swapOfficer(flank,'吕布',name);
+  assert.equal(p.focus,name);
+  assert.equal(p.roster[0].name,name);
+  assert.deepEqual(p.roster.slice(1),flank.roster.slice(1));
+  assert.deepEqual(strip(p.roster[0]),strip(flank.roster[0]));
+  for(const k of ['form','roles','orders'])assert.deepEqual(p[k],flank[k]);
+ }
+ assert.equal(flank.roster[0].name,'吕布');
+ assert.throws(()=>swapOfficer(flank,'吕布','典韦'),/重名/);
+ assert.throws(()=>swapOfficer(flank,'马超','张飞'),/不存在/);
+ assert.throws(()=>swapCases(flank,'吕布',['关羽'],['tao']),/重名/);
+ for(const [p,rival,seed] of cases.filter(([,,n])=>n===validation[0])){
+  const {auto,player}=prepareLineup(p,seed,false,rival);
+  assert.deepEqual(player.battle.sides[1],auto.battle.sides[1]);
+  assert.deepEqual(roster(player.battle.sides[0]),roster(auto.battle.sides[0]));
+  assert.equal(lockDeployment(player.battle),null);
+ }
+});
 const roster=a=>a.units.map(u=>[u.id,u.initial,u.level,u.type]).sort(([a],[b])=>a.localeCompare(b));
 test('每条变式均能在军议中实现，双方三万，对手、逐队配兵及兵种固定',()=>{
  assert.equal(new Set(plans.map(p=>p.key)).size,plans.length);
@@ -58,6 +82,14 @@ test('互战不重名，保留全部验证种子和交换方向',()=>{
   assert.equal(new Set(ids).size,ids.length);
   assert.deepEqual(all.filter(([a,,,,z])=>z===p&&a===rival).map(([,n])=>n),validation);
  }
+});
+test('双方布阵回放包含对手单独下令后的当回合状态',()=>{
+ const turns=new Map(),rival=plans.find(t=>t.key==='charm');
+ const match=faceOff(flank,rival,validation[0],({battle:b},phase)=>{
+  if(phase==='step'||phase==='order')turns.set(b.tick,b.enemyCommand.commandSerial);
+ });
+ assert.ok(match.enemies.some(([tick])=>!match.orders.some(([t])=>t===tick)));
+ for(const [i,[tick]] of match.enemies.entries())assert.equal(turns.get(tick),i+1);
 });
 test('双向布阵按本方视角落点，两方都保留任职、兵种、军略和后备',()=>{
  const p=plans.find(t=>t.key==='family'),pairs=duels();

@@ -15,8 +15,8 @@ import {removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
 import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
 import {tacticBond,finishTacticBond} from '../field-tactics.mjs';
-import {charm} from '../field-events.mjs';
-import {fieldCounter} from '../field-actions.mjs';
+import {charm,syncField} from '../field-events.mjs';
+import {fieldCounter,beforeBasic,fieldAction} from '../field-actions.mjs';
 import {abilityReference} from '../ability-reference.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {unitTactics} from '../tactics.mjs';
@@ -128,8 +128,8 @@ test('贾诩加一名持书武将未满毒士，配程昱才触发开场伤兵',
   const {b,state,army,theirs}=battle(['贾诩',partner],{gear:[null,'hanFeizi']});
   const full=partner==='程昱';
   assert.equal(rank(b,0,'bondPoison'),full?4:3);
-  assert.equal(army.field.receipts.bondPoison?.amount||0,full?3000:0);
-  assert.ok(theirs.every(u=>u.hp===(full?2250:3000)));
+  assert.equal(army.field.receipts.bondPoison?.amount||0,full?1500:0);
+  assert.ok(theirs.every(u=>u.hp===(full?2625:3000)));
   resume(state);
  }
 });
@@ -288,7 +288,7 @@ test('枪戟贴敌才掩护两格内的队友，撤走同伴缩小保护圈，�
  assert.equal(siegeCover(b,liao),null);
 });
 test('猛将近战受击反扫相邻敌军，每回合一次，救治不超过可救伤兵',()=>{
- const {state,b,army,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry'}));
+ const {state,b,army,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry',enemyType:'halberd'}));
  Object.assign(two,{x:5,y:4});
  one.cooldown=two.cooldown=0;
  lu.hp-=300;lu.battleDamage=300;
@@ -300,16 +300,97 @@ test('猛将近战受击反扫相邻敌军，每回合一次，救治不超过�
  const copy=resume(state);tick(b);tick(copy.battle);assert.deepEqual(copy.battle,b);
 });
 test('猛将反扫减半，只强化受影响的一队，突进不重复叠加，以实伤四分之一救治',()=>{
- const {b,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry'}));
+ const {b,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry',enemyType:'halberd'}));
  Object.assign(two,{x:5,y:4});
  tactics.setStatus(b,one,'seal',5);
  const hit=new Map(),api={hit(_u,t,k){hit.set(t,k);return 100*k;},heal(_u,n){this.healed=n;}};
- fieldCounter(b,one,lu,api);
+ fieldCounter(b,one,lu,api,100);
  assert.equal(hit.get(one),.75);assert.equal(hit.get(two),.5);assert.equal(api.healed,31);
  b.tick++;
  tactics.setStatus(b,lu,'rapidAdvance',3);
- fieldCounter(b,one,lu,api);
+ fieldCounter(b,one,lu,api,100);
  assert.equal(hit.get(one),.75);assert.equal(hit.get(two),.75);assert.equal(api.healed,37);
+});
+test('枪兵强拦压住骑将连击，受控后立即恢复。反扫须被围且贴身受伤',()=>{
+ const {b,ours:[lu],theirs:[spear,other,far]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry'}));
+ Object.assign(other,{x:5,y:4});
+ const hits=[],api={hit(u,t){hits.push(t.id);return 100;},heal(){}};
+ const strike=(source=spear,n=100)=>fieldCounter(b,source,lu,api,n);
+ assert.equal(beforeBasic(b,lu,spear).double,false);
+ strike();
+ assert.equal(hits.length,0);
+ for(const t of [spear,other])tactics.setStatus(b,t,'stun',4);
+ assert.ok(beforeBasic(b,lu,spear).sweep);
+ strike(far);strike(spear,0);
+ lu.field.disarmUntil=b.tick+2;strike();delete lu.field.disarmUntil;
+ Object.assign(other,{x:12,y:2});strike();
+ assert.equal(hits.length,0);
+ assert.equal(lu.field.mightAt,undefined);
+ Object.assign(other,{x:5,y:4});strike();strike();
+ assert.equal(hits.length,2);
+ assert.equal(lu.field.mightAt,b.tick);
+});
+test('齐刺由另一支能强拦的枪兵配合，自己单独拦骑不加成',()=>{
+ const {b,ours:[front,back]}=isolate(battle(['关平','赵云','张飞','姜维'],{enemyType:'cavalry'}));
+ Object.assign(back,{x:4,y:3});
+ const hits=[],api={hit(u,t,k){hits.push(k);return 100;}};
+ fieldAction(b,front,api);
+ fieldAction(b,back,api);
+ tactics.setStatus(b,front,'stun',4);assert.ok(front.statuses.stun);
+ delete back.field.branchAt;
+ fieldAction(b,back,api);
+ assert.deepEqual(hits,[1,1.5,1]);
+});
+test('攻坚护卫遭第二队贴身、脱离接战或被控时，掩护出现空当',()=>{
+ const {b,ours:[gao,chen],theirs:[,other]}=isolate(battle(['高顺','陈宫','张辽']));
+ Object.assign(chen,{x:4,y:3});
+ assert.equal(siegeCover(b,chen).source,gao);
+ Object.assign(other,{x:5,y:4});assert.equal(siegeCover(b,chen),null);
+ Object.assign(other,{x:12,y:2});assert.equal(siegeCover(b,chen).source,gao);
+ gao.disengage={};assert.equal(siegeCover(b,chen),null);gao.disengage=null;
+ tactics.setStatus(b,gao,'stun',4);assert.equal(siegeCover(b,chen),null);
+});
+test('倒戈普攻不借奇兵首击，会破隐、消耗首次普攻并服从缴械',()=>{
+ const {b,theirs:[u,t]}=isolate(battle(['貂蝉','吕布','陈宫','张辽','高顺']));
+ Object.assign(u,{x:11,y:2,cooldown:0});
+ charm(b,0,[u]);assert.ok(u.field.turnedUntil);
+ assert.equal(rank(b,0,'bondAmbush'),4);
+ const actual=fieldMultiplier(b,u,t);u.field.basic=true;
+ assert.equal(fieldMultiplier(b,u,t),actual);delete u.field.basic;
+ u.field.ambush=true;u.field.disarmUntil=b.tick+4;
+ tick(b);assert.equal(t.hp,3000);assert.ok(!u.field.basic&&u.field.ambush);
+ assert.equal(u.field.disarmSafe,true);u.cooldown=0;tick(b);
+ assert.ok(t.hp<3000);assert.equal(u.field.basic,true);assert.ok(!u.field.ambush);
+ assert.equal(u.field.melee,true);
+});
+test('倒戈者打原军护盾不借原军巧匠',()=>{
+ function loss(withEngineer){
+  const {b,theirs:[u,t,engineer]}=isolate(battle(['貂蝉','吕布','陈宫'],{opponents:[...neutral.slice(0,2),'黄月英','刘晔']}));
+  if(!withEngineer)engineer.withdrawing=true;
+  assert.equal(rank(b,1,'bondEngineer')>=2,withEngineer);
+  Object.assign(u,{x:11,y:2,cooldown:0});
+  charm(b,0,[u]);
+  tactics.setStatus(b,t,'shield',5,{amount:2000,source:'guard'});
+  tick(b);
+  const spent=2000-tactics.shieldAmount(b,t);
+  assert.ok(spent>0&&spent<2000);
+  return spent;
+ }
+ assert.equal(loss(false),loss(true));
+});
+test('后补毒士首度满档，未伤、已有可救伤兵、伤兵救尽分别结算',()=>{
+ const {b,ours:[out,,,,,,late],theirs:[fresh,hurt,healed]}=battle(['曹洪','凌统','关羽','贾诩','李儒','孙乾','程昱']);
+ assert.equal(late.status,'reserve');
+ assert.equal(rank(b,0,'bondPoison'),3);
+ for(const t of [hurt,healed])Object.assign(t,{hp:2400,battleDamage:600});
+ healed.healed=battleWounded(healed);healed.hp+=healed.healed;
+ out.retreatAt=out.hp;
+ tick(b);
+ assert.equal(late.status,'active');
+ assert.equal(rank(b,0,'bondPoison'),4);
+ const losses=[fresh,hurt,healed].map(u=>u.field.poisonLoss);
+ assert.deepEqual(losses,[375,600,Math.floor((2400+healed.healed)/8)]);
+ syncField(b,{half(){assert.fail('二次中毒');}});
 });
 test('music, charm and might activate together with a single team of six',()=>{
  const {state,b,army,theirs}=battle(['貂蝉','大乔','小乔','蔡琰','吕布','关羽']);
@@ -458,9 +539,9 @@ test('spear troops use the field rank regardless of the contributing officers’
 test('poison records real wounds only once and cannot heal during the lockout',()=>{
  const x=battle(['贾诩','李儒','程昱']);
  const t=x.theirs[0];
- assert.equal(t.hp,2250);assert.equal(t.battleDamage,750);assert.equal(battleWounded(t),750);
+ assert.equal(t.hp,2625);assert.equal(t.battleDamage,375);assert.equal(battleWounded(t),375);
  const copy=resume(x.state);
- tick(copy.battle);assert.equal(copy.battle.sides[1].units[0].hp,2250);
+ tick(copy.battle);assert.equal(copy.battle.sides[1].units[0].hp,2625);
  assert.equal(copy.battle.sides[0].field.receipts.bondPoison.count,1);
  t.field.poisonLoss+=1;assert.throws(()=>resume(x.state),/羁绊/);
 });

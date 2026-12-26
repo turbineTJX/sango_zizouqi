@@ -8079,7 +8079,7 @@
       "waterway-geometry.mjs": "11c05140f5525d5e22c52950fadd697beeaa3d0f4cab329c5f9d13f42eb56fe2",
       "work-traits.mjs": "2a9b7ccdbab2300965499ae4dcfb45dcf0aa6bcfac08fa9a2914fcf636330bc6"
     },
-    "5a923d7db4fc8768e93f53917aa0b3a451b4ceebb6961377d367cb2cd32ed6f7": {
+    "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd": {
       "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
       "ability-reference.mjs": "6bec8fb3374c5ba8d525e0b22e4b6d66134abc632e60c4db034fb7b214388887",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -8187,7 +8187,7 @@
       "battle-generator.mjs": "96ff0fcf0004282d205f7e59aa6da99063c23085f0b2d59ae9b97e24fc07b94a",
       "battle-health-view.mjs": "e7780665296d8ba4aa3b43302ff4b326320888014cb69a02845079b8a33c6f71",
       "battle-help.mjs": "05ad009b8616839508594303025f77777831e2b2d75dce00e00283afbe40c826",
-      "battle-info.mjs": "4cc5e186b8ac6a3dcd9cc2d297908608ee1dad5fcd08796cb68ee8616afca219",
+      "battle-info.mjs": "65c06f06d6cad27a0be56912d572cd42699360b35b2d68cf13587b4f81efc623",
       "battle-inspection-view.mjs": "e5f92cb073c024ff98661657ae9ddeb58eaa22367a60dd3f68709f894e794f7d",
       "battle-journal.mjs": "9a2f1b73ebd43ae81e628744402e28c099e8e7168939940447efdb91fcc9beea",
       "battle-labels.mjs": "8ee4343c2498574a52834594ac61b1dc80d5ddfb4a1282a66c909c174484c1fd",
@@ -8307,7 +8307,7 @@
       "data/design/economy-rules.mjs": "e202ec5a5393d07961272eae83e315e4c960a44fd5bbfdd1286125f823a683bc",
       "data/design/events.mjs": "674f1b5ea5b66548553b932fbd6ac7834c0c66a6a4494f7a91a6acb1582d1208",
       "data/design/factions.mjs": "f6f92e61eacc50d64df70261bfd582ce52456da2ae900085584e8e683c65caf8",
-      "data/design/field-bonds.mjs": "73fab6a88e4adc9b4247443e75908d0a3a5dd5370dd70325a526fa91f9130776",
+      "data/design/field-bonds.mjs": "b8940182378206afac996b8e58d0a4ea6220a75c5cec91452059d8c54e18e384",
       "data/design/formation-deployment.mjs": "5f48a4179cbbf6e9d3819b5c117651d4a4d0ae50939a5fe0def1b12d2a965d18",
       "data/design/han-openings.mjs": "a664307f5d16d9034715c9571d5fe6f382246ce348073980ddfb20fdbdb1d70d",
       "data/design/han-regional.mjs": "c71b2e6d90c03b04f9ecd9dfcb52be650f7eea8875f81be985197cc1aa0aa43c",
@@ -8395,16 +8395,16 @@
       "economy.mjs": "68f54b27dc1ad2d63d6bf1310f17193d3e9be1e557f305e0ee93313d6e570135",
       "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
       "engagement.mjs": "ac8d7cf7e0b58f907522731ddac3d7740862301ff3a04c8362be10ca53751244",
-      "engine.mjs": "bae606d1ef3612d594cd69f600871f194f2aed27dbcf8adda5156c12020453d8",
+      "engine.mjs": "f91bb40a1443c6e96542020b5c80feeaab1c4d8beacaab9934b541a06297cd40",
       "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
       "faction-affairs.mjs": "d34bd6660b5dfbd5f3a6ead0a58c2aebeeb2e825f72bd4584aa430fdcfe9ba63",
       "faction-directory.mjs": "7eacd4ded745c5bbb5c52de6e0843c9faf82f9659fb3234aca81a425e0262cb9",
       "faction-lord.mjs": "a54942c9c5b6163dabbbf4e53b6dc87b11b57eb9f33e370afc29d71a3358fd5d",
       "faction-registry.mjs": "bb46f4528ac40f480367b6049f1d7b82b25c1a684bba1c53c964d94fec1d52b6",
       "famous-officers.mjs": "212d63c4568988e954bb583aca104a041186d5955cf73a65430e2b320c8cd962",
-      "field-actions.mjs": "a1068e46618516ef52106ad59e009642da2c3e60876fa401fc3c23469dacd8df",
-      "field-events.mjs": "d26a096b167937eac6aa119a6c9284fe3b4905af95e777db39cbcb71ac84d718",
-      "field-rules.mjs": "74fdacb5ebd3cfa83a1543d1fa3cfda40a15ba083f6c6615af042808146fde44",
+      "field-actions.mjs": "0ea4991a9e6ef42e5f2340522baadc4ad1962203d633196f26300d0a52b06756",
+      "field-events.mjs": "0d76cad06bbf92ff26b784baee701cf20e18ab0450ec0d07e245d5c6e15011e7",
+      "field-rules.mjs": "50306d5d2a157c87f9fc0135ca28b5117f8bc674ee19338d223e2215247a359f",
       "field-save.mjs": "b3f572a1d8b15b65765b6fde0e09d6bf355651abe9b64907a894957cb77dda76",
       "field-tactics.mjs": "07d82c5bb5a8ac98db3bc3c402cb203ad3c4d7a7757cb20752a03f7a51d3c057",
       "finance-view.mjs": "c85ca9eb94577cc1b8e97538191b036cba362e7685e940465c7944044c1be5d8",
@@ -8710,11 +8710,11 @@
       "screenshots": "unchanged"
     },
     "action-87": {
-      "revision": "5a923d7db4fc8768e93f53917aa0b3a451b4ceebb6961377d367cb2cd32ed6f7",
+      "revision": "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
-      "contentHash": "c3f4c0b91d8f8ca42fc0c5f1a14eda58c64ed47cea6352462ce25f13f5763f81",
-      "reviewedAt": "2026-12-26T06:55:10.555Z",
-      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
+      "contentHash": "4c88439539e3a49dce6ca43baa9f611dbd6638789451908fa42cb0d2acd0fe02",
+      "reviewedAt": "2026-12-26T07:54:23.436Z",
+      "note": "核对城市命令、城内建筑、地图选点、战役布阵和范围军略。城市与选点入口未改，战役补充枪兵强拦和掩护的提示。军略选区、预览及确认流程沿用，横冲续突进看战况决定时点，原操作配图适用。",
       "screenshots": "unchanged"
     },
     "action-88": {
@@ -8758,11 +8758,11 @@
       "screenshots": "recaptured"
     },
     "action-1": {
-      "revision": "5a923d7db4fc8768e93f53917aa0b3a451b4ceebb6961377d367cb2cd32ed6f7",
+      "revision": "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "f5eca62d58b238fde0ed517ddf78b1cdda9f537a92edb1e636c5b92835b8395e",
-      "reviewedAt": "2026-12-26T06:55:10.555Z",
-      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
+      "reviewedAt": "2026-12-26T07:54:23.436Z",
+      "note": "核对城市命令、城内建筑、地图选点、战役布阵和范围军略。城市与选点入口未改，战役补充枪兵强拦和掩护的提示。军略选区、预览及确认流程沿用，横冲续突进看战况决定时点，原操作配图适用。",
       "screenshots": "unchanged"
     },
     "action-2": {
@@ -8798,19 +8798,19 @@
       "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "5a923d7db4fc8768e93f53917aa0b3a451b4ceebb6961377d367cb2cd32ed6f7",
+      "revision": "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "7cce2bc3224494e8eaeafe35e7dcf69112c13dcab8cd8ffb144561675e49fe2c",
-      "reviewedAt": "2026-12-26T06:55:10.555Z",
-      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
+      "reviewedAt": "2026-12-26T07:54:23.436Z",
+      "note": "核对城市命令、城内建筑、地图选点、战役布阵和范围军略。城市与选点入口未改，战役补充枪兵强拦和掩护的提示。军略选区、预览及确认流程沿用，横冲续突进看战况决定时点，原操作配图适用。",
       "screenshots": "unchanged"
     },
     "action-7": {
-      "revision": "5a923d7db4fc8768e93f53917aa0b3a451b4ceebb6961377d367cb2cd32ed6f7",
+      "revision": "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "c9db857e2bc8a657bfb79db05903dcef84b2d5a342319521606a370bf4217db9",
-      "reviewedAt": "2026-12-26T06:55:10.555Z",
-      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
+      "reviewedAt": "2026-12-26T07:54:23.436Z",
+      "note": "核对城市命令、城内建筑、地图选点、战役布阵和范围军略。城市与选点入口未改，战役补充枪兵强拦和掩护的提示。军略选区、预览及确认流程沿用，横冲续突进看战况决定时点，原操作配图适用。",
       "screenshots": "unchanged"
     },
     "action-8": {
@@ -9382,11 +9382,11 @@
       "screenshots": "recaptured"
     },
     "action-79": {
-      "revision": "5a923d7db4fc8768e93f53917aa0b3a451b4ceebb6961377d367cb2cd32ed6f7",
+      "revision": "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd",
       "bindingHash": "88a030c3c91a05e7ff728da5db38078df592a167a7dca23b587cc827372bac2e",
       "contentHash": "3f41c02f92d439f8abc1c75203abeb2301e07b8ed745d2e1a951870a1066a4b3",
-      "reviewedAt": "2026-12-26T06:55:10.555Z",
-      "note": "核对历史战役选关及布阵、城市信息卡、城内建筑、地图选点和范围军略施放。改动只记录明镜受击成员并修正军略反射与减控读档校验，未改这些入口、落点预览、结算时长或显示，步骤和配图可沿用。",
+      "reviewedAt": "2026-12-26T07:54:23.436Z",
+      "note": "核对城市命令、城内建筑、地图选点、战役布阵和范围军略。城市与选点入口未改，战役补充枪兵强拦和掩护的提示。军略选区、预览及确认流程沿用，横冲续突进看战况决定时点，原操作配图适用。",
       "screenshots": "unchanged"
     },
     "action-80": {

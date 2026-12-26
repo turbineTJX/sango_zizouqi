@@ -48,7 +48,9 @@ export function syncField(b,api){
    if(id==='bondPoison'){
     const targets=fieldUnits(b,1-side);let amount=0;
     for(const t of targets){
-     const n=Math.floor(t.hp/4);
+     // Snapshot each target before applying poison. A late reserve
+     // can exploit existing wounds, but not its own poison loss.
+     const n=Math.floor(t.hp/(battleWounded(t)>0?4:8));
      t.hp-=n;t.battleDamage+=n;t.field.poisonLoss=n;t.field.poisonUntil=b.tick+9;amount+=n;
      api.half(t,t.hp+n);
     }
