@@ -87,10 +87,12 @@ test('音律入场后小乔振军接周瑜燎原，吕布先冲阵后横冲',()=
  assert.ok(line.support<line.fire);
  assert.ok(line.fire<line.hit&&line.charge<line.chargeHit&&line.chargeHit<line.finisher);
 });
-test('荀攸同队时只挪吕布，保留未发动与冲阵落空两种结果',()=>{
- const original=play('yu',3,7),forward=play('yu',3,2),wing=play('yu',2,6);
- assert.equal(original.support,undefined);
- assert.ok(original.charge<original.chargeMiss&&original.fire<original.hit);
+test('荀攸同队时只挪吕布，区分冲阵命中、未发动与落空',()=>{
+ const rear=play('yu',3,7),flank=play('yu',1,5),forward=play('yu',3,2),wing=play('yu',2,6);
+ assert.equal(rear.support,undefined);
+ assert.ok(rear.charge<rear.chargeHit&&rear.fire<rear.hit);
+ assert.ok(flank.charge<flank.chargeMiss&&flank.fire<flank.hit);
+ assert.equal(flank.chargeHit,undefined);
  assert.ok(forward.fire<forward.support&&wing.support<wing.fire);
  assert.equal(forward.charge,undefined);
  assert.ok(forward.finisher<wing.finisher&&wing.finisher<wing.charge);

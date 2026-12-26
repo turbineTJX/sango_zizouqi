@@ -50,7 +50,7 @@ export function stratagemEffectSummary(p){
  // compare this commander's strength to the same order at its base power.
  const amount=p.power<.75?'少量':p.power>=1.25?'大量':'';
  if(p.key==='sowDiscord')return '削减至多两队战意，战意差越大削减越多';
- if(p.key==='holdFirm')return '大幅减伤 '+p.duration+' 回合，解控后减伤更强并获得坚定';
+ if(p.key==='holdFirm')return '大幅减伤 '+p.duration+' 回合，被多队近战贴住或解控时更强。仅解控时获得坚定';
  if(p.key==='shareIntent')return '将富余战意分给至多两队';
  if(orderSummary(p))return orderSummary(p);
  const s=STRATAGEMS[p.key],effect=s.effect||p.key,percent=percentText;

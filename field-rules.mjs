@@ -96,6 +96,20 @@ export function siegeCover(b,t){
   enemies.filter(v=>hexDistance(a,v)===1&&canFight(b,a,v)).length===1);
  return source?{source,level,factor:level===5?.5:.75}:null;
 }
+function infantryLine(b,u,family){
+ const spear=family==='spear';
+ if(!spear&&family!=='halberd')return false;
+ if(!ready(b,u)||u.disengage||rank(b,u.side,spear?'bondSpear':'bondHalberd')!==6)return false;
+ // Check the actual formation at impact. A bond holder riding with the
+ // cavalry still supplies points but cannot fill a place in the spear line.
+ let needed=spear?3:1;
+ for(const ally of b.sides[u.side].units){
+  if(ally===u||combatFamily(ally)!==family||ally.disengage||!ready(b,ally))continue;
+  const distance=hexDistance(u,ally);
+  if((spear?distance<=3:distance===1)&&--needed===0)return true;
+ }
+ return false;
+}
 export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot=false,extra=false,cover=dot?null:siegeCover(b,t)}={}){
  const own=allegiance(b,u),other=t.side,f=combatFamily(u),g=combatFamily(t);
  // A turned unit can attack former allies but does not inherit the
@@ -103,11 +117,10 @@ export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot
  const add=(id,k)=>turned(b,u)?1:1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
  let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
  if(dot)return m*add('bondWind',.25);
- // Adjacent halberds protect each other until their line breaks. Only the
- // strongest direct protection applies, even if several allies qualify.
- const paired=g==='halberd'&&rank(b,other,'bondHalberd')===6&&ready(b,t)&&!t.disengage&&
-  fieldUnits(b,other).some(a=>a!==t&&combatFamily(a)==='halberd'&&ready(b,a)&&!a.disengage&&hexDistance(a,t)===1);
- m*=Math.min(cover?.factor??1,paired?.6:1);
+ // Infantry and siege cover use only the strongest direct protection.
+ const protection=infantryLine(b,t,g)?(g==='spear'?.8:.48):1;
+ m*=Math.min(cover?.factor??1,protection);
+ if(infantryLine(b,u,f))m*=1.5;
  if(pointsOf(t).bondDefiant)m*=reduce('bondDefiant',.08);
  if(hexDistance(u,t)===1&&pointsOf(t).bondDuel)m*=reduce('bondDuel',.12);
  if(skill)return m*reduce('bondTiger',.06)*(strategy?add('bondStrategist',.08):1)*(area?add('bondScheme',.08):1);

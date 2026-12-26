@@ -1,5 +1,6 @@
 import {hexDistance} from './hex-grid.mjs';
-import {canStrikeFrom,isTargetable} from './engagement.mjs';
+import {canStrikeFrom,holdsLine,isTargetable} from './engagement.mjs';
+import {canFight} from './field-rules.mjs';
 import {unitAttributes} from './unit-stats.mjs';
 import {unitTactics,hasStatus,intentSupportNeed,setStatus} from './tactics.mjs';
 import {tacticUsesLeft} from './tactic-tempo.mjs';
@@ -13,7 +14,7 @@ export function orderSummary(p){
  switch(p.key){
   case 'fireSignal':return '燃击 '+p.duration+' 回合，射程内有火势时延长 2 回合';
   case 'sowDiscord':return '削减 '+scaled(p,4)+' 至 '+scaled(p,12)+' 战意，至多两队';
-  case 'holdFirm':return '减伤 35% 持续 '+p.duration+' 回合，解控后减伤 50% 并坚定 '+scaled(p,4)+' 回合';
+  case 'holdFirm':return '直接减伤 45% 持续 '+p.duration+' 回合，被至少两队敌方近战贴住或解控时改为减伤 60% 持续 '+scaled(p,6)+' 回合。解除眩晕、混乱或封技的部队另获坚定 '+scaled(p,4)+' 回合';
   case 'shareIntent':return '转出至多 '+scaled(p,30)+' 战意，支援至多两队';
  }
 }
@@ -33,9 +34,11 @@ export function orderPlan(b,p,units,side,{ai=false}={}){
  if(p.key==='holdFirm'){
   const plan=units.map(u=>{
    const remove=controls.filter(k=>hasStatus(b,u,k));
-   return {u,remove,steps:remove.length?scaled(p,4):p.duration};
+   const adjacent=enemies.filter(e=>hexDistance(e,u)===1);
+   const strong=remove.length>0||adjacent.filter(e=>holdsLine(b,e)&&canFight(b,e,u)).length>=2;
+   return {u,remove,contact:adjacent.length>0,percent:strong?60:45,steps:strong?scaled(p,6):p.duration};
   });
-  return plan.some(r=>r.remove.length||enemies.some(e=>hexDistance(e,r.u)===1))?plan:[];
+  return plan.some(r=>r.remove.length||r.contact)?plan:[];
  }
  if(p.key==='sowDiscord'){
   return units.filter(u=>u.intent>0&&remaining(u).length&&!hasStatus(b,u,'magicImmune')&&!bondBlocksEffect(b,u,p))
@@ -60,7 +63,7 @@ export function orderPlan(b,p,units,side,{ai=false}={}){
  return plan.length?[{u:donor.u,delta:-plan.reduce((n,r)=>n+r.delta,0)},...plan]:[];
 }
 export function applyOrder(b,p,design,plan,notify){
- for(const {u,steps,delta,remove} of plan){
+ for(const {u,steps,delta,remove,percent} of plan){
   const source={sourceId:p.id,sourceName:p.name,sourceSkillName:design.name,sourceCommand:p.key,castTick:b.tick,duration:steps};
   if(delta!=null){u.intent+=delta;notify(u,'战意 '+(delta>0?'+':'')+delta);continue;}
   if(p.key==='fireSignal'){
@@ -69,15 +72,22 @@ export function applyOrder(b,p,design,plan,notify){
    notify(u,'燃击 '+steps+' 回合');
   }else{
    for(const key of remove)delete u.statuses[key];
-   const percent=remove.length?50:35;
    setStatus(b,u,'ward',steps,{...source,percent});
-   if(remove.length)setStatus(b,u,'resolve',steps,source);
+   if(remove.length){
+    const duration=scaled(p,4);
+    setStatus(b,u,'resolve',duration,{...source,duration});
+   }
    notify(u,(remove.length?'解控并坚定，':'')+'减伤 '+percent+'%');
   }
  }
 }
+// A pending pre-balance cast retains its original expiry, including its last-command snapshot.
+export const legacyHoldFirmDuration=(p,duration)=>p.key==='holdFirm'&&duration===scaled(p,3);
 export function validOrderStatus(b,key,v,p,design){
  if(!p||v.sourceSkillName!==design.name||!Number.isInteger(v.castTick)||v.castTick<0||v.castTick>b.tick||v.until!==v.castTick+v.duration+1)return false;
  if(p.key==='fireSignal')return key==='burningAttack'&&v.powerStat==='strategyPower'&&v.rate===6/280+.04&&[p.duration,p.duration+2].includes(v.duration);
- return p.key==='holdFirm'&&(key==='resolve'&&v.duration===scaled(p,4)||key==='ward'&&(v.percent===35&&v.duration===p.duration||v.percent===50&&v.duration===scaled(p,4)));
+ if(p.key!=='holdFirm')return false;
+ if(key==='resolve')return v.duration===scaled(p,4);
+ return key==='ward'&&(v.percent===45&&v.duration===p.duration||v.percent===60&&v.duration===scaled(p,6)
+  ||v.percent===35&&legacyHoldFirmDuration(p,v.duration)||v.percent===50&&v.duration===scaled(p,4));
 }

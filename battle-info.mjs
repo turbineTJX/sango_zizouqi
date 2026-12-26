@@ -13,7 +13,7 @@ import {hidden} from './battle-status-rules.mjs';
 import {battleArrivalLabel} from './reinforcement-arrival.mjs';
 import {ROUT_INTENT_LABEL} from './battle-log.mjs';
 import {frontlineCapacity} from './army-trait-rules.mjs';
-import {breakoutOpening,fireSpreads,lockLead,rushBonus,tacticAimTargets} from './tactic-aim.mjs';
+import {breakoutOpening,fireSpreads,lockLead,lockPower,rushBonus,tacticAimTargets} from './tactic-aim.mjs';
 import {rallyCandidate} from './field-tactics.mjs';
 import {contributes} from './field-rules.mjs';
 
@@ -45,7 +45,7 @@ function formationHint(b,u){
  if(s.id==='wildfire'){
   const main=targets.find(t=>t.id===aim.targetId);
   if(!main)return;
-  if(fireSpreads(b,u,aim,main))return main.name+'已着火，燎原可烧遍锁区';
+  if(fireSpreads(b,u,aim,main))return main.name+'已着火，燎原可烧遍锁区。再命中一支已燃敌军可打出 300% 威力';
   if(!hasStatus(b,main,'burn'))return '命中前点燃'+main.name+'，可烧遍锁区';
  }
  if(s.id==='breakout'){
@@ -58,7 +58,7 @@ function formationHint(b,u){
  if(s.id==='silencePlan'){
   if(targets.length<2)return '需同时命中两队，前排贴住目标才能延长封技';
   const pinned=targets.map(t=>[t,lockLead(b,u,t)]).filter(([,lead])=>lead!==null);
-  return pinned.map(([t,lead])=>t.name+'被贴住，'+(lead>=10?'我方战意高 '+lead+'，可尝试混乱':'再拉开 '+(10-lead)+' 战意可尝试混乱')).join('。')||'近战贴住敌人可延长封技，战意占优还能尝试混乱';
+  return pinned.map(([t,lead])=>t.name+'被贴住，'+(lead>=10?'我方战意高 '+lead+'，威力 '+lockPower(lead)+'%，可尝试混乱':'再拉开 '+(10-lead)+' 战意可尝试混乱')).join('。')||'近战贴住敌人可延长封技，战意占优还能尝试混乱';
  }
 }
 // Advice uses the visible loadout and current telegraph. No prediction of
@@ -87,7 +87,7 @@ function counterHint(b,u){
   }
   return '分开接敌，派骑兵绕向弓弩。燎原命中前扑灭主目标身上的火，可阻止传火';
  }
- if(skill.id==='silencePlan')return skill.signature?'别让重兵主力和护卫挤进连环计的同一片锁区':'分开前排，避免两队同时被贴住。战意落后越多，锁谋造成的混乱越久';
+ if(skill.id==='silencePlan')return skill.signature?'主力倒戈后分散护卫，避免连环计续时又打掉两队战意':'分开前排，避免两队同时被贴住。战意落后越多，锁谋造成的混乱越久';
  if(skill.id==='splitArmor')return '摧坚在突进时削盾更强。别让己方骑兵被枪兵拦住，给敌军夹击的机会';
  if(skill.id==='spearThrust')return '贯甲在突进时削盾更强，等敌军突进结束再补盾，或先控住枪兵';
 }

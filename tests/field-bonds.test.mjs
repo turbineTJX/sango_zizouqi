@@ -16,7 +16,7 @@ import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,val
 import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
 import {tacticBond,finishTacticBond} from '../field-tactics.mjs';
 import {charm,syncField} from '../field-events.mjs';
-import {fieldCounter,beforeBasic,fieldAction} from '../field-actions.mjs';
+import {fieldCounter,beforeBasic,fieldAction,contactEvents} from '../field-actions.mjs';
 import {abilityReference} from '../ability-reference.mjs';
 import {bondOverview} from '../bond-reference.mjs';
 import {unitTactics} from '../tactics.mjs';
@@ -287,6 +287,17 @@ test('枪戟贴敌才掩护两格内的队友，撤走同伴缩小保护圈，�
  assert.equal(siegeCover(b,gao),null);
  assert.equal(siegeCover(b,liao),null);
 });
+for(const side of [0,1])test('斗将单挑接敌时定时，突进或先控可延长，事后补控不延长 '+side,()=>{
+ for(const mode of ['normal','advance','seal']){
+  const {b,ours:[u],theirs:[t]}=isolate(battle(['张飞','吕布'],{type:'spear',side}));
+  if(mode==='advance')tactics.setStatus(b,u,'rapidAdvance',2);
+  if(mode==='seal')tactics.setStatus(b,t,'seal',4);
+  contactEvents(b,u,{});
+  tactics.setStatus(b,t,'seal',5);contactEvents(b,u,{});
+  assert.deepEqual(u.field.duel,{id:t.id,until:b.tick+(mode==='normal'?3:6)});
+  assert.equal(t.field.duel.until,u.field.duel.until);
+ }
+});
 test('猛将近战受击反扫相邻敌军，每回合一次，救治不超过可救伤兵',()=>{
  const {state,b,army,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry',enemyType:'halberd'}));
  Object.assign(two,{x:5,y:4});
@@ -305,11 +316,32 @@ test('猛将反扫减半，只强化受影响的一队，突进不重复叠加�
  tactics.setStatus(b,one,'seal',5);
  const hit=new Map(),api={hit(_u,t,k){hit.set(t,k);return 100*k;},heal(_u,n){this.healed=n;}};
  fieldCounter(b,one,lu,api,100);
- assert.equal(hit.get(one),.75);assert.equal(hit.get(two),.5);assert.equal(api.healed,31);
+ assert.equal(hit.get(one),.75);assert.equal(hit.get(two),.3);assert.equal(api.healed,26);
  b.tick++;
  tactics.setStatus(b,lu,'rapidAdvance',3);
  fieldCounter(b,one,lu,api,100);
  assert.equal(hit.get(one),.75);assert.equal(hit.get(two),.75);assert.equal(api.healed,37);
+});
+for(const side of [0,1])test('第二猛将须夹击、突进或抓住本次对手的破绽，不能借旁人的破绽反扫 '+side,()=>{
+ const {b,ours:[lu,liao,gao],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'halberd',enemyType:'halberd',side}));
+ Object.assign(lu,{x:1,y:1});Object.assign(liao,{x:5,y:3});Object.assign(two,{x:5,y:4});
+ const hits=[],api={hit(u,t,k){hits.push(k);return 10;},heal(){}};
+ assert.equal(beforeBasic(b,lu,one).double,true);
+ assert.equal(beforeBasic(b,liao,one).double,false);
+ Object.assign(lu,{x:7,y:3});
+ assert.equal(beforeBasic(b,liao,one).double,true);
+ lu.disengage=true;
+ assert.equal(beforeBasic(b,liao,one).double,false);
+ delete lu.disengage;
+ tactics.setStatus(b,lu,'stun',4);
+ assert.equal(beforeBasic(b,liao,one).double,false);
+ tactics.setStatus(b,two,'armorBreak',4);
+ assert.equal(beforeBasic(b,liao,two).double,true);
+ assert.equal(beforeBasic(b,gao,two).double,false);
+ fieldCounter(b,one,liao,api,100);assert.deepEqual(hits,[]);
+ fieldCounter(b,two,liao,api,100);assert.deepEqual(hits.sort(),[.3,.75]);
+ tactics.setStatus(b,liao,'rapidAdvance',3);
+ assert.equal(beforeBasic(b,liao,one).double,true);
 });
 test('枪兵强拦压住骑将连击，受控后立即恢复。反扫须被围且贴身受伤',()=>{
  const {b,ours:[lu],theirs:[spear,other,far]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry'}));
@@ -429,16 +461,46 @@ for(const side of [0,1]){
   hits.length=0;b.tick+=6;near.x=6;
   fieldAction(b,u,api);assert.deepEqual(hits,[]);
  });
+ test('满枪将需要三格内四队枪兵，组阵增伤减伤，换骑、控制和脱战会拆阵 '+side,()=>{
+  const {b,ours:[u,a,c,d,e],theirs:[t]}=isolate(battle(['关羽','关平','姜维','关兴','关索'],{type:'spear',side}));
+  assert.equal(rank(b,side,'bondSpear'),6);
+  const hit=options=>fieldMultiplier(b,u,t,options),taken=options=>fieldMultiplier(b,t,u,options);
+  const normal=hit(),skill=hit({skill:true}),basicTaken=taken(),skillTaken=taken({skill:true});
+  const burn=hit({dot:true}),burnTaken=taken({dot:true});
+  Object.assign(a,{x:4,y:3});Object.assign(c,{x:3,y:3});Object.assign(d,{x:1,y:3});
+  assert.equal(hit(),normal);assert.equal(taken(),basicTaken);
+  d.x=2;
+  assert.equal(hit(),normal*1.5);assert.equal(hit({skill:true}),skill*1.5);
+  assert.ok(Math.abs(taken()/basicTaken-.8)<1e-8);
+  assert.equal(taken({skill:true}),skillTaken*.8);
+  assert.equal(taken({skill:true,cover:{factor:.5}}),skillTaken*.5);
+  assert.equal(hit({dot:true}),burn);assert.equal(taken({dot:true}),burnTaken);
+  d.formType='cavalry';assert.equal(rank(b,side,'bondSpear'),6);
+  assert.equal(hit(),normal);assert.equal(taken(),basicTaken);
+  d.formType='spear';a.disengage=true;assert.equal(hit(),normal);
+  a.disengage=null;c.statuses.stun={until:b.tick+1};assert.equal(taken(),basicTaken);
+  b.tick++;assert.equal(hit(),normal*1.5);
+  u.statuses.confuse={until:b.tick+1};assert.equal(hit(),normal);assert.equal(taken(),basicTaken);
+  b.tick++;Object.assign(e,{x:5,y:4});
+  assert.equal(hit(),normal*1.5);
+  d.field.turnedUntil=b.tick+1;
+  assert.equal(rank(b,side,'bondSpear'),5);
+  assert.equal(hit(),normal);assert.equal(taken(),basicTaken);
+  b.tick++;assert.equal(hit(),normal*1.5);
+ });
  test('满羁绊戟兵并肩互保，拆阵或控制失效，多队与掩护不叠加 '+side,()=>{
   const {b,ours:[u,a,c],theirs:[t]}=isolate(battle(['太史慈','魏延','郭淮'],{type:'halberd',side}));
   const attack=options=>fieldMultiplier(b,t,u,options),normal=attack(),burn=attack({dot:true});
+  const hit=options=>fieldMultiplier(b,u,t,options),basic=hit(),skill=hit({skill:true}),dot=hit({dot:true});
   assert.equal(rank(b,side,'bondHalberd'),6);
   Object.assign(a,{x:4,y:3});Object.assign(c,{x:5,y:4});
-  assert.ok(Math.abs(attack()/normal-.6)<1e-8);
+  assert.ok(Math.abs(attack()/normal-.48)<1e-8);
+  assert.ok(Math.abs(hit()/basic-1.5)<1e-8);assert.equal(hit({skill:true}),skill*1.5);
+  assert.equal(hit({dot:true}),dot);
   assert.equal(attack({dot:true}),burn);
-  assert.equal(attack({cover:{factor:.5}}),normal*.5);
-  a.disengage=true;assert.ok(Math.abs(attack()/normal-.6)<1e-8);
-  c.statuses.stun={until:b.tick+1};assert.equal(attack(),normal);
+  assert.equal(attack({cover:{factor:.5}}),normal*.48);
+  a.disengage=true;assert.ok(Math.abs(attack()/normal-.48)<1e-8);
+  c.statuses.stun={until:b.tick+1};assert.equal(attack(),normal);assert.equal(hit(),basic);
   b.tick++;u.statuses.confuse={until:b.tick+1};assert.equal(attack(),normal);
   b.tick++;c.x=1;assert.equal(attack(),normal);
  });
@@ -518,17 +580,23 @@ test('貂蝉独有离间，单独领弓弩也能策反，不能让普通封谋�
 });
 test('连环计配倾国只延续正在倒戈的部队，空档命中另策一队，落空不触发',()=>{
  const x=isolate(battle(['貂蝉','吕布','陈宫'],{type:'archer'})),{b,ours:[diao]}=x;
- const s=unitTactics(diao).find(t=>t.id==='silencePlan'),api={link:tacticBond(b,diao,s),signal(){}};
+ const drained=[];
+ const s=unitTactics(diao).find(t=>t.id==='silencePlan'),api={link:tacticBond(b,diao,s),signal(){},drain(t,n){drained.push([t.id,n]);}};
  const first=charm(b,0),others=x.theirs.filter(t=>!first.includes(t));
  b.tick=3;
  finishTacticBond(b,diao,s,[],api);
  assert.equal(first[0].field.turnedUntil,8);
+ finishTacticBond(b,diao,s,[first[0],others[0]],api);
+ assert.deepEqual(drained,[]);
  finishTacticBond(b,diao,s,others,api);
+ assert.ok(others.length>=2);
+ assert.deepEqual(drained,others.map(t=>[t.id,18]));
  assert.deepEqual(first.map(t=>t.field.turnedUntil),[11,11]);
  assert.equal(x.army.field.receipts.bondCharm.count,1);
  b.tick=11;
  finishTacticBond(b,diao,s,others,api);
  assert.equal(others.filter(t=>t.field.turnedUntil===19).length,1);
+ assert.equal(drained.length,others.length);
  assert.deepEqual(first.map(t=>t.field.turnedUntil),[11,11]);
  assert.equal(x.army.field.receipts.bondCharm.count,2);
 });

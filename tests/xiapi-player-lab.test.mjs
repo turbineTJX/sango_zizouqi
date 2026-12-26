@@ -51,8 +51,8 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
   assert.equal(issueCommand(b,id,{x,y,rotation:0}),null);
   validateSave(structuredClone(s));
  };
- // 高顺已用过贯甲，趁貂蝉还未出手先下攻心，留待第二道军略重整连环计。
- order('disrupt',6,5,30);
+ // 高顺已用过贯甲，趁貂蝉还未出手先用攻心覆盖曹操、许褚和曹仁，留待第二道军略重整连环计。
+ order('disrupt',4,5,30);
  assert.equal(unit('gao').tacticRestored.spearThrust,1);
  assert.equal(unit('gao').skillReady.spearThrust,undefined);
  assert.equal(unit('diao').tacticCasts.silencePlan,undefined);
@@ -65,8 +65,8 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
  const ready=unit('gao').skillReady.spearThrust;
  assert.equal(unit('gao').tacticCasts.spearThrust,2);
  assert.ok(ready>b.tick);
- // 张辽已从上翼突入下路，在他所在格施放疾风迅雷，保住后两道军略的施令者。
- order('swift',3,6);
+ // 张辽正在上翼突进，在他所在格施放疾风迅雷。
+ order('swift',6,0);
  const rallyTick=b.tick;
  assert.equal(unit('liao').statuses.rapidAdvance?.sourceCommand,'swift');
  assert.equal(unit('gao').skillReady.spearThrust,ready);
@@ -84,7 +84,8 @@ test('下邳首轮军略重整只恢复用尽的个人进阶，续战后不会�
  assert.equal(unit('diao').tacticCasts.silencePlan,2);
  assert.ok(b.logs.some(l=>l.tick>rallyTick&&l.text.includes('连环计')&&l.text.includes('倒戈续至')));
  order('disrupt',6,5);
- order('swift',3,3);
+ // 陈宫已离场，张辽转战下翼，仍能在自己所在格再次施令。
+ order('swift',5,7);
  assert.ok(used().every(([,id,n])=>['breakout','rush','spearThrust','silencePlan'].includes(id)&&n===1));
  assert.ok(b.sides[0].units.some(u=>Object.values(u.tacticCasts).includes(2)));
 });

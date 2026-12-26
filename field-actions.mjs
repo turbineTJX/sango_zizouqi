@@ -1,5 +1,5 @@
 import {rank,fieldSide,fieldUnits,pointsOf,ready,alive,opponent,receipt,weakestFirst,inOrder,canFight,controlBlocked} from './field-rules.mjs';
-import {kindle} from './field-events.mjs';
+import {gainFieldIntent,kindle} from './field-events.mjs';
 import {hexDistance as distance,hexNeighbors,hexBeyond} from './hex-grid.mjs';
 import {combatFamily,carriedWeaponTactic} from './troop-equipment.mjs';
 import {isTargetable,interceptorsAt,strongInterceptor,pinningSpear} from './engagement.mjs';
@@ -36,10 +36,10 @@ function attackGroup(b,u,id,targets,api,scale,options={}){
  if(hits.length)receipt(b,u.side,id,u,hits,'命中 '+new Set(hits).size+' 队，伤害 '+total,total);
  return total;
 }
-function branchAttack(b,u,id,targets,api){
+function branchAttack(b,u,id,targets,api,power=1){
  if(!targets.length||u.field.branchAt>b.tick)return;
  u.field.branchAt=b.tick+6;
- const scale=Math.min(1,2/targets.length);
+ const scale=power*Math.min(1,2/targets.length);
  // The spear holding the rider does not give itself a follow-up bonus.
  // Recheck at impact, as the blocker may be disabled or tied up in a duel.
  const thrust=t=>combatFamily(t)==='cavalry'&&interceptorsAt(b,t,t,true)
@@ -83,18 +83,22 @@ export function fieldAction(b,u,api){
   // Test eligibility before picking the weakest, so an unreachable rear unit
   // never prevents a volley at an exposed front line.
   const observers=fieldUnits(b,u.side).filter(a=>a!==u&&ready(b,a)&&!a.disengage);
-  const t=legal.filter(t=>inRange(u,t,s)||distance(u,t)>s.range&&observers.some(a=>
-   adjacent(a,t)&&canFight(b,a,t))).sort(weakestFirst)[0];
-  if(t)branchAttack(b,u,id,[t,t],api);
+  const supported=t=>observers.some(a=>adjacent(a,t)&&canFight(b,a,t));
+  const t=legal.filter(t=>inRange(u,t,s)||distance(u,t)>s.range&&supported(t)).sort(weakestFirst)[0];
+  if(t)branchAttack(b,u,id,[t,t],api,distance(u,t)>=4&&!supported(t) ? .55 : 1);
  }
 }
-function champion(b,u,level){
- return level>=4&&fieldUnits(b,u.side).sort((a,c)=>c.force-a.force||inOrder(a,c)).slice(0,level-3).includes(u);
+const exposed=(b,t)=>['stun','confuse','armorBreak','seal','burn'].some(key=>hasStatus(b,t,key));
+function champion(b,u,target,level){
+ if(level<4||pinningSpear(b,u))return false;
+ const [lead,second]=fieldUnits(b,u.side).sort((a,c)=>c.force-a.force||inOrder(a,c));
+ // Follow a genuine contact, never a disabled or disengaging ally nearby.
+ return u===lead||level===5&&u===second&&(hasStatus(b,u,'rapidAdvance')||exposed(b,target)||
+  ready(b,lead)&&!lead.disengage&&adjacent(lead,target)&&canFight(b,lead,target));
 }
-function sweep(b,u,targets,api,counter=false){
+function sweep(b,u,main,targets,api,counter=false){
  const advancing=hasStatus(b,u,'rapidAdvance');
- const exposed=t=>['stun','confuse','armorBreak','seal','burn'].some(key=>hasStatus(b,t,key));
- const scale=t=>(counter ? .5 : 1)*(advancing||exposed(t)?1.5:1);
+ const scale=t=>(counter ? .5 : 1)*(advancing||exposed(b,t)?1.5:t===main?1:.6);
  const damage=attackGroup(b,u,'bondMight',targets,api,scale);
  if(damage)api.heal(u,Math.floor(damage/4),'猛将');
 }
@@ -102,10 +106,10 @@ export function fieldCounter(b,u,t,api,damage){
  if(!t.field||!ready(b,t)||!adjacent(u,t))return;
  // A shield-only hit can still trigger the halberd branch below.
  if(damage>0&&canFight(b,t,u)&&!t.disengage&&!hasStatus(b,t,'disarm')&&!(t.field.disarmUntil>b.tick)
-    &&t.field.mightAt!==b.tick&&rank(b,t.side,'bondMight')===5&&champion(b,t,5)
-    &&unitAttributes(t,b).range===1&&!pinningSpear(b,t)){
+    &&t.field.mightAt!==b.tick&&rank(b,t.side,'bondMight')===5&&champion(b,t,u,5)
+    &&unitAttributes(t,b).range===1){
   const near=enemies(b,t).filter(e=>adjacent(t,e));
-  if(near.length>=2){t.field.mightAt=b.tick;sweep(b,t,near,api,true);}
+  if(near.length>=2){t.field.mightAt=b.tick;sweep(b,t,u,near,api,true);}
  }
  if(combatFamily(t)!=='halberd'||rank(b,t.side,'bondHalberd')!==6||t.field.branchAt>b.tick)return;
  branchAttack(b,t,'bondHalberd',enemies(b,t).filter(a=>adjacent(t,a)),api);
@@ -116,7 +120,8 @@ export function contactEvents(b,u,api){
  if(!f.duel&&pointsOf(u).bondDuel&&rank(b,u.side,'bondDuel')===4){
   const t=near.find(t=>t.field&&!t.field.duel&&!t.withdrawing);
   if(t){
-   f.duel={id:t.id,until:b.tick+6};t.field.duel={id:u.id,until:b.tick+6};
+   const until=b.tick+(hasStatus(b,u,'rapidAdvance')||exposed(b,t)?6:3);
+   f.duel={id:t.id,until};t.field.duel={id:u.id,until};
    u.disengage=t.disengage=null;
    receipt(b,u.side,'bondDuel',u,[t],'单挑 '+t.name);
   }
@@ -149,7 +154,7 @@ export function beforeBasic(b,u,t){
   extra=(ship||n===6?options:fan(u,t,options).slice(1)).slice(0,ship?Math.min(2,n-3):n===6?5:n-3);
  }
  const might=rank(b,u.side,'bondMight');
- const double=champion(b,u,might)&&!pinningSpear(b,u);
+ const double=champion(b,u,t,might);
  const first=!u.field.basic,melee=adjacent(u,t),vanguard=rank(b,u.side,'bondVanguard');
  const knock=u.field.front>=0&&melee&&(vanguard===4&&first&&stats.range===1&&u.field.front===0||
    vanguard===5&&!u.field.melee&&u.field.front<2);
@@ -165,9 +170,11 @@ export function afterBasic(b,u,t,snap,api){
   if(t.statuses.confuse?.sourceId===u.id)receipt(b,u.side,'bondAmbush',u,[t],'破隐混乱');
  }
  if(t.isDecoy)return;
+ if(first&&alive(u)&&combatFamily(u)==='archer'&&pointsOf(u).bondAmbush&&rank(b,u.side,'bondAmbush')>=3)
+  gainFieldIntent(b,u,'bondAmbush',28);
  if(extra.length)attackGroup(b,u,ship?'bondFleet':'bondHalberd',extra,api,.5);
  if(double&&alive(u)){
-  if(snap.sweep)sweep(b,u,enemies(b,u).filter(e=>adjacent(u,e)),api);
+  if(snap.sweep)sweep(b,u,t,enemies(b,u).filter(e=>adjacent(u,e)),api);
   else attackGroup(b,u,'bondMight',[t],api,1);
  }
  if(double&&might===5&&alive(t)&&t.hp<t.initial*.2&&alive(u))api.execute(u,t);

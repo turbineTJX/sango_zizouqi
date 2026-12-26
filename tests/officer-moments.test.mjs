@@ -64,6 +64,24 @@ test('原主目标在锁区内着火，燎原才能扩到整片。扑灭、离�
  assert.ok(hits(wide.battle,'周瑜','燎原').length>normal.length);copy(wide);
 });
 
+test('燎原需要命中前两处火势，疑兵、原目标移走、再奏和反制不能引爆',()=>{
+ const b=opening('fire').battle,u=unit(b,'周瑜'),[a,c,d]=b.sides[1].units.filter(t=>t.status==='active');
+ const skill=personalTactic(u,'wildfire');
+ const cast=(targets=[a,c,d],flags={})=>{
+  const scales=[];
+  resolveBranch(b,u,{...skill,...flags},targets[0],{targets,aim:{targetId:a.id}},{
+   eligible:t=>t!==d,hit:(_,k)=>scales.push(k),status(){},signal(){},boosted:x=>x,power:100
+  });
+  return scales;
+ };
+ setStatus(b,a,'burn',3,{amount:10});setStatus(b,d,'burn',3,{amount:10});
+ assert.deepEqual(cast(),[2.4,2.4,2.4]);
+ setStatus(b,c,'burn',3,{amount:10});
+ assert.deepEqual(cast(),[3,3,3]);
+ assert.deepEqual(cast([a,{...c,isDecoy:true}]),[2.4,2.4]);
+ assert.deepEqual(cast([c,{...a,id:'other'}]),[2.4,2.4]);
+ for(const flags of [{reprise:true},{reflected:true}])assert.deepEqual(cast([a,c],flags),[2.4,2.4]);
+});
 test('战意落后时锁谋仍延长封技，奇兵提供破甲，坚定仍能免控',()=>{
  const s=opening('control'),b=s.battle;advance(b,32);
  const m=unit(b,'陈宫');assert.equal(m.tacticAim.skillId,'silencePlan');
@@ -80,8 +98,8 @@ test('战意落后时锁谋仍延长封技，奇兵提供破甲，坚定仍能�
  assert.match(reports(b).find(m=>m.text.includes('锁谋')).text,/封技/);copy(s);
 });
 
-test('大乔先振军，锁谋按被牵制目标各自的战意差判定混乱，续战一致',()=>{
- const s=opening('support',{leadTroops:8000}),b=s.battle;
+for(const seed of [8913,8914])test('大乔先振军，锁谋逐队判定混乱，成功与抵抗均可续战 '+seed,()=>{
+ const s=opening('support',{leadTroops:8000,seed}),b=s.battle;
  advance(b,16);
  const chen=unit(b,'陈宫');
  assert.ok(b.effects.some(e=>e.to===chen.id&&e.name==='大乔'&&e.intentRestored>0));
@@ -93,8 +111,14 @@ test('大乔先振军，锁谋按被牵制目标各自的战意差判定混乱�
  assert.ok(!unit(guarded,'张飞').statuses.confuse);
  stepBattle(b);stepBattle(saved.battle);assert.deepEqual(saved.battle,b);
  for(const name of ['张飞','赵云']){
-  const t=unit(b,name);assert.equal(t.statuses.confuse?.sourceId,chen.id);
-  assert.ok(t.statuses.confuse.until>b.tick+1);assert.ok(t.statuses.seal);
+  const t=unit(b,name);assert.equal(t.statuses.seal.sourceId,chen.id);
+  if(seed===8913&&name==='张飞'){
+   assert.ok(!t.statuses.confuse);
+   assert.ok(b.effects.some(e=>e.from===chen.id&&e.to===t.id&&e.text==='混乱未成功'));
+  }else{
+   assert.equal(t.statuses.confuse?.sourceId,chen.id);
+   assert.ok(t.statuses.confuse.until>b.tick+1);
+  }
  }
  copy(s);
 });
@@ -103,14 +127,18 @@ test('锁谋使用命中前的战意，不追认自己的扣减，友军失去�
  const b=opening('control').battle;advance(b,32);
  const u=unit(b,'陈宫'),targets=['于禁','曹彰'].map(n=>unit(b,n));
  u.intent=70;targets[0].intent=61;targets[1].intent=21;
- const skill=personalTactic(u,'silencePlan'),calls=[];
+ const skill=personalTactic(u,'silencePlan'),calls=[],scales=[];
  const cast=ts=>resolveBranch(b,u,skill,ts[0],{targets:ts},{
-  hit:()=>1,eligible:()=>true,status:()=>true,drain:(t,n)=>{t.intent-=n;},control:(t,n)=>calls.push([t.name,n])
+  hit:(_,k)=>scales.push(k),eligible:()=>true,status:()=>true,drain:(t,n)=>{t.intent-=n;},control:(t,n)=>calls.push([t.name,n])
  });
  cast(targets);assert.deepEqual(calls,[['曹彰',4]]);
+ assert.deepEqual(scales,[.8,2]);
+ u.intent=100;cast(targets);assert.deepEqual(scales.slice(-2),[2,2.3]);
  calls.length=0;cast([targets[1]]);assert.deepEqual(calls,[]);
+ assert.equal(scales.at(-1),.8);
  for(const a of b.sides[0].units)if(a!==u)setStatus(b,a,'stun',3);
  assert.equal(lockLead(b,u,targets[1]),null);cast(targets);assert.deepEqual(calls,[]);
+ assert.deepEqual(scales.slice(-2),[.8,.8]);
 });
 
 test('破阵按实际走过的路径增伤，不把计划中尚未抵达的格子算进去',()=>{

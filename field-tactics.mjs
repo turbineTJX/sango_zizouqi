@@ -46,9 +46,13 @@ export function finishTacticBond(b,u,s,hit,api){
   if(!army.length){
    const next=charm(b,u.side,hit);
    if(next)api.signal(u,'离间 · 策反'+next[0].name,{ongoing:true});
-  }else if(api.link==='bondCharm'&&army.some(t=>t.field.turnedUntil<b.tick+8)){
-   for(const t of army)t.field.turnedUntil=b.tick+8;
-   api.signal(u,'连环计 · '+army.map(t=>t.name).join('、')+'倒戈续至 8 回合',{ongoing:true});
+  }else if(api.link==='bondCharm'){
+   if(army.some(t=>t.field.turnedUntil<b.tick+8)){
+    for(const t of army)t.field.turnedUntil=b.tick+8;
+    api.signal(u,'连环计 · '+army.map(t=>t.name).join('、')+'倒戈续至 8 回合',{ongoing:true});
+   }
+   const guards=hit.filter(t=>alive(t)&&!turned(b,t));
+   if(guards.length>=2)for(const t of guards)api.drain(t,18);
   }
   return;
  }

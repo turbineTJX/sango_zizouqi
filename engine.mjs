@@ -3,7 +3,7 @@ import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,
 import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
 import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend,charm} from './field-events.mjs';
 import {fieldAction,fieldCounter,contactEvents,gateInReach,gateImpact,beforeBasic,afterBasic,movingShot} from './field-actions.mjs';
-import {personalOrder,orderPlan,applyOrder,validOrderStatus} from './officer-commands.mjs';
+import {personalOrder,orderPlan,applyOrder,validOrderStatus,legacyHoldFirmDuration} from './officer-commands.mjs';
 import {resolveBranch} from './branch-effects.mjs';
 import {MOVES} from './data/design/battle-branches.mjs';
 import {scenarioReplayRecord,validateCampaignRecording} from './campaign-recording.mjs';
@@ -2052,7 +2052,8 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
         const provider=commandProvidersAt(side,last.tick).find(c=>c.id===last.source?.id&&c.role===last.source?.role&&commanderStratagems(c).includes(last.key));
         const expected=provider&&stratagemProfile(last.key,provider,last.source?.bondStrength);
         require(expected&&last.source&&validBondStrength(last.source.bondStrength),'军略施放来源缺失');
-        for(const key of Object.keys(expected))require(JSON.stringify(last.source[key])===JSON.stringify(expected[key]),'军略施放来源无效');
+        for(const key of Object.keys(expected))require(JSON.stringify(last.source[key])===JSON.stringify(expected[key])||
+          key==='duration'&&legacyHoldFirmDuration(expected,last.source.duration),'军略施放来源无效');
       }
       for(const [field,p] of Object.entries(side.stratagemEffects)){
         require(p&&STRATAGEMS[p.key]?.field===field&&[0,1].includes(p.sourceSide)&&number(p.castTick,b.tick)&&p.until===side[field],'军略效果来源无效');

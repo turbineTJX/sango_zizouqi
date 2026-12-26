@@ -3,7 +3,7 @@ import {battleBuildings} from './building-rules.mjs';
 import {terrainAt} from './battlefield.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 import {isTargetable,isMelee,pinningSpear} from './engagement.mjs';
-import {breakoutOpening,rushBonus,lockLead} from './tactic-aim.mjs';
+import {breakoutOpening,rushBonus,lockLead,lockPower} from './tactic-aim.mjs';
 import {isRear,unitAttributes} from './unit-stats.mjs';
 import {hasStatus,living,NEGATIVE_STATUSES,intentSupportNeed,shieldAmount,openCell} from './tactics.mjs';
 
@@ -169,7 +169,12 @@ export function resolveBranch(b,u,s,target,impact,api){
    const [hot,cold]=[...real].sort((a,c)=>stacks(c)-stacks(a));
    const spread=up&&multi&&adjacent(hot,cold)&&stacks(hot)>0;
    const burning=on(target,'burn');
-   strikeAll(up?(burning?2.4:1.1):(burning?1.25:.85),t=>{
+   // A second fire must be prepared before impact. A reprise cannot cash in
+   // the flames that were just applied by its own first cast.
+   const prepared=up&&burning&&!s.reprise&&!s.reflected&&target.id===impact?.aim?.targetId&&
+    real.includes(target)&&real.some(t=>t!==target&&stacks(t)>0);
+   if(prepared)signal(u,'燎原 · 两处火势相接',{tacticCooperation:true});
+   strikeAll(prepared?3:up?(burning?2.4:1.1):(burning?1.25:.85),t=>{
     const amount=boosted(power*(6/280+.04)*100/(100+unitAttributes(t,b).discipline),null,null,false);
     status(t,'burn',up?8:6,{amount});
     if(spread&&t===cold)status(t,'burn',8,{amount});
@@ -188,13 +193,13 @@ export function resolveBranch(b,u,s,target,impact,api){
    const pinned=new Map();
    if(lock&&multi)for(const t of real){
     const lead=lockLead(b,u,t);
-    if(lead!==null)pinned.set(t,Math.floor(lead/10));
+    if(lead!==null)pinned.set(t,lead);
    }
-   strikeAll(.8,t=>{
+   strikeAll(t=>lockPower(pinned.get(t))/100,t=>{
     if(lock)drain(t,6);
     status(t,'seal',pinned.has(t)?8:2);
     const lead=pinned.get(t);
-    if(lead>0&&!s.reflected&&!s.reprise)control(t,lead);
+    if(lead>=10&&!s.reflected&&!s.reprise)control(t,Math.floor(lead/10));
    });
    break;
   }

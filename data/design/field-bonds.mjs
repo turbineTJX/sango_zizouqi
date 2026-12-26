@@ -34,15 +34,15 @@ export const FIELD_BONDS={
   plan:"把楼船开到多支敌舰之间，两舷同时开火",counter:"分散船队，在敌船射界外争水道",
   groups:[["person-164","person-220","person-395","person-652","person-470","person-295","person-268","person-355","person-167","person-601","person-578","person-176","person-547","person-366","person-33","person-38","person-99","person-376"],["person-662","person-117","person-246","person-119","person-603"],["person-243"]]},
  bondArcher:{
-  name:'弓将',group:'兵科',actions:["弓弩普攻伤害 +10%","弓弩普攻伤害 +20%","弓弩优先点射射程内兵力最少的敌军","保留点射，弓弩普攻射程增加 1 格","保留点射和额外射程。未被贴身时，向射程内或友军正贴身接战的可见敌军中兵力最少者连射两箭"],
+  name:'弓将',group:'兵科',actions:["弓弩普攻伤害 +10%","弓弩普攻伤害 +20%","弓弩优先点射射程内兵力最少的敌军","保留点射，弓弩普攻射程增加 1 格","保留点射和额外射程。未被贴身时，向射程内或友军正贴身接战的可见敌军中兵力最少者连射两箭。距离至少 4 格且无友军贴住目标接应时，每箭威力降至 55%"],
   plan:"派骑兵绕到敌军后排接敌，引导弓手越过前线点杀",counter:"用骑兵贴住射手，或控住深入后排的接应者",
   groups:[["person-343","person-332","person-163","person-604","person-670","person-348","person-360","person-268","person-46","person-559","person-395","person-601","person-578","person-502","person-596","person-55","person-598","person-176"],["yuanxia","person-376","person-424","person-126","person-155"],["person-186"]]},
  bondSpear:{
-  name:'枪将',group:'兵科',actions:["枪兵受到的普攻伤害 −10%","枪兵受到的普攻伤害 −20%","枪兵第三级战法附加一次缴械","枪兵第二、第三级战法附加一次缴械","全部枪兵战法附加一次缴械。两格内有敌军时，枪阵自动齐刺。对被其他友军枪兵强拦的骑兵，齐刺威力提高 50%"],
-  plan:"把会列阵、整队的枪兵摆在两路之间。无需先攒战意就能压住两路敌军",counter:"拉到两格外，用战法输出或用坚定抵御缴械",
+  name:'枪将',group:'兵科',actions:["枪兵受到的普攻伤害 −10%","枪兵受到的普攻伤害 −20%","枪兵第三级战法附加一次缴械","枪兵第二、第三级战法附加一次缴械","全部枪兵战法附加一次缴械。两格内有敌军时，枪阵自动齐刺。对被其他友军枪兵强拦的骑兵，齐刺威力提高 50%。三格内含自身有四队可行动且未脱离的友军枪兵时，本队造成的直接伤害 +50%，所受直接伤害 −20%，与掩护取强"],
+  plan:"用四队枪兵守住三格间距，让侧枪拦骑，中枪齐刺",counter:"拉到两格外，用战法输出或用坚定抵御缴械",
   groups:[["person-122","person-457","person-27","person-294","person-470","person-125","person-108","person-117","person-435","person-441","person-436","person-190","person-482","person-366","jin","person-337","shao","person-170"],["person-137","person-247","person-99","person-433","person-70"],["person-396"]]},
  bondHalberd:{
-  name:'戟将',group:'兵科',actions:["戟兵普攻伤害 +10%","戟兵普攻伤害 +20%","戟兵普攻同时扫两格，额外目标受半伤","戟兵普攻横扫正面三格，额外目标受半伤","普攻横扫身边六格，额外目标受半伤。挨近身攻击时反扫一圈。相邻戟兵均可行动且未脱离时，直接伤害降低 40%，与掩护取强"],
+  name:'戟将',group:'兵科',actions:["戟兵普攻伤害 +10%","戟兵普攻伤害 +20%","戟兵普攻同时扫两格，额外目标受半伤","戟兵普攻横扫正面三格，额外目标受半伤","普攻横扫身边六格，额外目标受半伤。挨近身攻击时反扫一圈。相邻戟兵均可行动且未脱离时，造成的直接伤害 +50%，所受直接伤害 −52%，与掩护取强"],
   plan:"两队戟兵并肩顶住围攻，再让侧翼切入",counter:"先控制一队或推开拆阵，再集火。持续伤害能穿过互保",
   groups:[["person-77","person-242","person-567","person-237","person-249","person-569","person-593","person-65","person-153","person-385","person-110","person-404","person-342","person-108","person-547","person-69","person-161","person-147"],["person-125","person-459","person-208","person-291","person-295"],["person-390"]]},
  bondSiege:{
@@ -70,11 +70,11 @@ export const FIELD_BONDS={
   plan:"用两位名士封住两队先手，选四位普通论客就能拦四队",counter:"用攒战意快的部队抢先出招，主力稍后进场",
   groups:[["person-123","person-3","person-367","person-307","person-114","person-152","person-265","person-421","person-454","person-493","person-531","person-619","person-475","person-305","person-259","person-191","person-144","person-456","person-450","person-51","person-60"],["person-487","person-283","person-668"],[]]},
  bondMight:{
-  name:'猛将',group:'武技',actions:["持有者普攻伤害 +10%","持有者普攻伤害 +20%","武力最高的一队普攻连击，骑兵受枪兵强拦时失去连击","武力最高两队连击，主目标不足两成兵力时斩溃。近战第二击横扫邻敌。贴身受伤且身边至少有两支可攻击的敌军时，每回合可半威力反扫一次。缴械时不能反扫。骑兵受枪兵强拦时失去连击、斩溃和反扫。自身突进时扫击威力提高 50%，否则只对眩晕、混乱、破甲、封技或灼烧的目标提高 50%。用扫击实伤的 25% 救治本队伤兵"],
-  plan:"先控住拦路的枪兵，再让猛将突进到敌群中",counter:"只派一队近身，其余在远处输出。用枪兵强拦骑将，或缴械打断反扫",
+  name:'猛将',group:'武技',actions:["持有者普攻伤害 +10%","持有者普攻伤害 +20%","武力最高的一队普攻连击，骑兵受枪兵强拦时失去连击","武力第一可连击、斩溃和反扫。第二须突进，或第一正贴住本次对手接战，或该对手有眩晕、混乱、破甲、封技或灼烧。连击后主目标不足两成兵力时斩溃。近战第二击横扫邻敌，对主目标或来袭者威力 100%，其余 60%。自身突进或该敌有上述状态时为 150%。贴身受伤且身边至少有两支可攻击的敌军时，每回合可半威力反扫一次。扫击实伤的 25% 救治本队伤兵。缴械不能反扫，骑兵被枪兵强拦时三项都失效"],
+  plan:"让武力第一的主力接敌，另一翼先破甲或封技，再让第二位猛将跟进",counter:"只派一队近身，其余在远处输出。用枪兵强拦骑将，或缴械打断反扫",
   groups:[["person-433","person-472","person-186","person-125"],["person-99"],["person-661"]]},
  bondDuel:{
-  name:'斗将',group:'武技',actions:["持有者受到的近身伤害 −12%","持有者受到的近身伤害 −24%","每名持有者首次近身接敌时挑一队单挑 6 回合。对手只能攻击他，他只受对手的伤害"],
+  name:'斗将',group:'武技',actions:["持有者受到的近身伤害 −12%","持有者受到的近身伤害 −24%","每名持有者首次近身接敌时挑一队单挑 3 回合。若正突进或对手有眩晕、混乱、破甲、封技、灼烧之一，改为 6 回合。双方只能相互攻击"],
   plan:"让张飞顶着敌军火力，单挑守在最前面的强将",counter:"派耐打的轻兵先接战，让主力绕开",
   groups:[["person-147","person-536","person-550","person-573","person-528","person-132","person-560","person-562","person-41","person-400","person-109","person-101","person-204","person-339","wen","person-516","person-661","person-390","person-371","person-445"],["person-96","yan"],["person-433"]]},
  bondHeroine:{
@@ -110,7 +110,7 @@ export const FIELD_BONDS={
   plan:"把弓弩藏在林边持续射击，敌人进林就会中伏",counter:"绕开山林，或用范围战法覆盖林间道路",
   groups:[["person-264","person-598","person-408","person-439","person-512","person-572","person-564","person-95","person-1","person-497","person-149","person-393","person-187","person-253","person-424","person-569","person-249","person-495"],["person-46","person-399"],["person-482"]]},
  bondAmbush:{
-  name:'奇兵',group:'风水',actions:["每队首次普攻伤害 +25%","每队首次普攻伤害 +50%","上下两翼的首发部队隐蔽接敌，破隐首击使命中者混乱 3 回合"],
+  name:'奇兵',group:'风水',actions:["每队首次普攻伤害 +25%","每队首次普攻伤害 +50%。持有奇兵的弓弩队首次普攻打到敌方部队后获得 28 战意，疑兵除外","上下两翼的首发部队隐蔽接敌，破隐首击使命中者混乱 3 回合。保留奇兵弓弩首击获得 28 战意"],
   plan:"把高威力群攻或突击队放在两翼，抢先打乱后阵",counter:"留兵守侧翼，用范围攻击提前揭开伏兵",
   groups:[["yu","person-504","person-59","person-510","person-161","person-162","person-40","person-463","person-460","person-594","person-245","person-437","person-512","cao","person-226","person-662","person-61","person-153","person-621"],["person-280","person-416","liao","person-119"],[]]},
  bondWind:{
@@ -157,7 +157,7 @@ export const TACTIC_BONDS={
  rush:{bonds:['bondAmbush','bondRider','bondVanguard'],effect:'命中后自身突进 3 回合'},
  spearThrust:{bonds:['bondSiege','bondSpear'],effect:'命中后为两格内兵力比例最低的两支友军各提供初始兵力 12% 的护盾',extra:{bondSiege:coverText}},
  silencePlan:{bonds:['bondAmbush','bondMinister'],effect:'命中时还会破甲 5 回合'},
- 'person-425':{bonds:['bondCharm'],effect:'倒戈改为 8 回合，已有倒戈者则把剩余时间续至 8 回合'},
+ 'person-425':{bonds:['bondCharm'],effect:'倒戈改为 8 回合。已有敌军倒戈时续至 8 回合，此时若另击中至少两队存活且未倒戈的敌军，各扣 18 战意'},
 };
 export const RALLY_TEXT='本人进阶战法用尽后，保持对应满档再施军略可恢复一次，冷却清除，战意补至门槛。每人每战限一次。';
 export function tacticBondText(id){

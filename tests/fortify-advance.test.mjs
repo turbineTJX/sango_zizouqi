@@ -32,7 +32,7 @@ for(const side of [0,1])test('金城汤池在落点、相邻格和外圈的预�
  for(const [i,u] of targets.entries()){
   const layer=u.statuses.shield.layers.find(l=>l.sourceCommand==='fortify');
   assert.equal(layer.amount,estimate[i].amount);
-  assert.equal(layer.amount,Math.round(u.maxHp*profile.power*(hexDistance(point,u)<=1?.45:.30)));
+  assert.equal(layer.amount,Math.round(u.maxHp*profile.power*(hexDistance(point,u)<=1?.45:.18)));
  }
  assert.deepEqual(validateSave(structuredClone(s)).battle,b);
 });

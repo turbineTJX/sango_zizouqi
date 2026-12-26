@@ -6,7 +6,7 @@ export const STRATAGEM_DESIGNS = {
     "cost": 1,
     "duration": 16,
     "cooldown": 28,
-    "description": "圆形半径2格。中心和相邻友军获得兵力上限45%的护盾，外圈为30%，均按施放者统率和智力折算。持续16回合，同源护盾不叠加。",
+    "description": "圆形半径2格。中心和相邻友军获得兵力上限45%的护盾，外圈为18%，均按施放者统率和智力折算。持续16回合，同源护盾不叠加。",
     "side": 0,
     "effect": "shield",
     "icon": "home",
@@ -15,7 +15,7 @@ export const STRATAGEM_DESIGNS = {
       "radius": 2
     },
     "baseStrength": 0.45,
-    "outerStrength": 0.30,
+    "outerStrength": 0.18,
     "roster": [
       "shao",
       "person-368",
@@ -789,7 +789,7 @@ export const STRATAGEM_DESIGNS = {
 for(const [effect,name,group,side,duration,icon,description] of [
  ['fireSignal','举火为号','offense',0,2,'fire','圈内友军主动普攻附带自身谋略威力20%的燃击，射程内已有灼烧敌军时延长2回合。'],
  ['sowDiscord','离间诸将','control',1,0,'wind','削减最多两队仍有战法的敌军战意，按与圈内相邻友军的战意差追加削减。'],
- ['holdFirm','坚壁待变','support',0,3,'shield','接战或受控时可用。圈内减伤35%，解除眩晕、混乱或封技的队伍改为减伤50%并获得坚定。'],
+ ['holdFirm','坚壁待变','support',0,5,'shield','接战或受控时可用。圈内友军直接减伤45%，基准5回合。被至少两队敌方近战贴住，或解除眩晕、混乱、封技时，改为直接减伤60%，基准6回合。仅解控的部队另获基准4回合坚定。'],
  ['shareIntent','众心归一','support',0,0,'heal','保留本队剩余战法最高门槛，将最多一队的富余战意转给至多两队，优先补足缺口小的队伍。'],
 ]){
  STRATAGEM_DESIGNS[effect]={name,group,side,duration,icon,description,effect,ai:effect,cost:1,cooldown:40,

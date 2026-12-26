@@ -21,9 +21,9 @@ export const MOVES = {
   scatter: {"name":"乱射","threshold":24,"slot":0,"description":"目标周围两格内至多三队，均须在射程内，每队受到85%伤害。","trait":"齐射","advanced":"箭雨","enhancement":"每队直接伤害提高10%。","bonus":"命中至少两队，且一支友方近战同时贴住其中两队，对这两队改为提高28%。"},
   snipe: {"name":"狙击","threshold":29,"slot":1,"description":"对射程内一队造成165%伤害，优先后排。","trait":"神射","advanced":"穿杨","enhancement":"提高至190%。","bonus":"命中时相距至少四格，且射手未贴敌，改为285%。前排掩护能保住射距。"},
   horseShot: {"name":"伏射","threshold":35,"slot":2,"description":"对射程内一队造成175%伤害，优先骑兵。","trait":"制骑","advanced":"射马","enhancement":"提高至200%。","bonus":"命中正被友军枪兵强拦截的骑兵，改为265%并扣10战意。普通枪兵即可配合。"},
-  wildfire: {"name":"火计","threshold":30,"slot":3,"description":"4格内锁区，至多两队各受85%谋略伤害和一层灼烧，主目标已灼烧时伤害改为125%，保留燃击。","trait":"传火","advanced":"燎原","enhancement":"直接伤害提高至110%，主目标已灼烧时改为240%。本次灼烧延长2回合。","bonus":"原主目标命中前已着火且仍在锁区内可受击时，火势覆盖锁区内全部敌军。命中相邻两队且其中一队先前已燃，可再传一层火。"},
+  wildfire: {"name":"火计","threshold":30,"slot":3,"description":"4格内锁区，至多两队各受85%谋略伤害和一层灼烧，主目标已灼烧时伤害改为125%，保留燃击。","trait":"传火","advanced":"燎原","enhancement":"直接伤害提高至110%，主目标已灼烧时改为240%。本次灼烧延长2回合。","bonus":"原主目标命中前已着火且仍在锁区内可受击时，火势覆盖锁区内全部敌军。此时若另有可受击的敌军已着火，直接伤害提高至300%，再奏和反制不享受此加成。命中相邻两队且其中一队先前已燃，可再传一层火。"},
   rally: {"name":"振旅","threshold":15,"slot":4,"description":"沿用两格内按站位与需求选一队、战意至少缺15点的规则，改按谋略威力补给。","trait":"余策","advanced":"振军","enhancement":"实际补入战意时，受援者另得6%盾。","bonus":"若受援队在同排正前方，再给4回合坚定。不能补次数或清冷却。"},
-  silencePlan: {"name":"封谋","threshold":36,"slot":5,"description":"4格内锁区，至多两队各受80%谋略伤害，尝试封技2回合。","trait":"神算","advanced":"锁谋","enhancement":"各另扣6战意。","bonus":"命中至少两队时，被己方近战牵制者封技基准延至8回合。对这些目标，命中前本队战意每领先10点，可尝试混乱1回合。每队只判定一次，实际时长受谋略威力和敌军军纪影响。"},
+  silencePlan: {"name":"封谋","threshold":36,"slot":5,"description":"4格内锁区，至多两队各受80%谋略伤害，尝试封技2回合。","trait":"神算","advanced":"锁谋","enhancement":"各另扣6战意。","bonus":"命中至少两队时，被己方近战牵制者封技基准延至8回合。对这些目标，命中前本队战意每领先10点，可尝试混乱1回合，直接伤害倍率增加30个百分点，最高230%。每队只判定一次，实际时长受谋略威力和敌军军纪影响。"},
   ram: {"name":"冲车","threshold":30,"slot":0,"description":"撞击两格内的敌方城门或设施，也能撞击相邻敌军。","trait":"破关","advanced":"撞关","enhancement":"直接伤害提高10%。","bonus":"上下两侧各有相邻的己方近战接应且实际打中城门时，对门增伤改为28%。"},
   bombard: {"name":"投石","threshold":30,"slot":0,"description":"在2至5格内锁区投石。可瞄准城门、设施或敌军，含中心最多命中三个目标。","trait":"崩垒","advanced":"飞石","enhancement":"中心伤害提高12%。","bonus":"中心命中带盾守军时，伤害前额外削去至多一次合成威力的盾量。"},
   siegeVolley: {"name":"攒射","threshold":30,"slot":0,"description":"用井栏向2至5格内的敌军、城门或设施连续射击两次。","trait":"连发","advanced":"连珠","enhancement":"第二击伤害提高15%。","bonus":"目标已被己方近战贴住，第二击改为提高40%。不追加第三击。"},
@@ -241,7 +241,7 @@ export const PERSONAL_UPGRADES = {
     "trait": "离间",
     "advanced": "连环计",
     "enhancement": "保留封谋。让命中且能行动的敌军中兵力最多的一队倒戈 4 回合，每队每战只会倒戈一次。",
-    "bonus": "倾国满档时改为 8 回合。已有部队倒戈就把剩余时间续至 8 回合，不叠加人数。"
+    "bonus": "倾国满档时改为 8 回合。已有部队倒戈就把剩余时间续至 8 回合，不叠加人数。续计时若另击中至少两队存活且未倒戈的敌军，各扣 18 战意。"
   }
 };
 export const COMMAND_CHANGES = {

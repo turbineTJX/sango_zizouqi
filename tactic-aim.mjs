@@ -11,6 +11,7 @@ import {battleBuildings} from './building-rules.mjs';
 // The inspection panel asks the same questions with visible targets only.
 export const breakoutOpening=(b,t)=>['seal','stun','confuse','armorBreak'].some(k=>statusOn(b,t,k));
 export const rushBonus=steps=>5+10*steps;
+export const lockPower=lead=>80+30*Math.min(5,Math.max(0,Math.floor((lead??0)/10)));
 export function lockLead(b,u,t){
  const pinned=b.sides[u.side].units.some(a=>a!==u&&hexDistance(a,t)===1&&holdsLine(b,a)&&canFight(b,a,t));
  return pinned?u.intent-t.intent:null;
