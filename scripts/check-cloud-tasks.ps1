@@ -74,7 +74,7 @@ function Test-TaskBusy($dir, $id, $processes) {
     return $false
 }
 
-function Get-TaskDecision($state,$busy,$previous,$key,$advanced,$reason,$total,$count) {
+function Get-TaskDecision($state,$busy,$previous,$key,$advanced,$reason,$total,$count,$handoff) {
     if ($busy) { return 'running' }
     if ($reason -match 'quota|limit exceeded|usage limit|rate limit|unauth|permission|cancel[le]+d|no space|insufficient|billing|forbidden|\b(401|403|429)\b|额度|权限不足|用户暂停|空间不足') {return 'blocked'}
     if (($total -gt 0 -and $count -ge $total) -or $state.phase -in 'review-final-status','check-count','finished','completed','done','delivering') {return 'review-delivery'}
@@ -83,7 +83,12 @@ function Get-TaskDecision($state,$busy,$previous,$key,$advanced,$reason,$total,$
     if ($advanced) {return 'cloud-progress'}
     if ($previous.attempt -eq "$($state.thread)/$count") {return 'recovery-unconfirmed'}
     if ($previous.key -ne $key -or !$previous.absentSince -or ($now-$previous.absentSince) -lt 480) {return 'observe-again'}
-    if ($reason -match 'outcome unknown|outcome may be unknown|do not automatically retry') {return 'verify-remote-outcome'}
+    if ($reason -match 'do not automatically retry') {return 'verify-remote-outcome'}
+    if ($reason -match 'outcome (may be )?unknown') {
+        if (!$handoff -or $reason -notmatch 'thread/items/list failed during turn completion') {
+            return 'verify-remote-outcome'
+        }
+    }
     return 'resume-candidate'
 }
 
@@ -151,6 +156,17 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
             if ($null -ne $live.complete) { $row.complete = $live.complete }
             $row.remoteUpdate = $live.mtime
             $row.key = "$id/$($live.approved)/$($live.mtime)"
+            # Only the registered, pinned probe may corroborate an interrupted final reply.
+            # A cached count, a nearly finished turn or a different handoff breaks the streak.
+            $portrait = $config.portraitQueue -in 'sango','sp11'
+            $handoff = $portrait -and !$busy -and $state.phase -eq 'interrupted' -and
+                $live.thread -eq $id -and $live.status -eq 'idle' -and $live.parts.source -eq 'private-progress' -and
+                $live.approved -gt $state.checkpoint -and $live.approved -lt $config.total -and
+                $live.handoff -cmatch '^[0-9a-f]{64}$'
+            if ($handoff) {
+                $row.handoff = $live.handoff
+                $row.key += "/$($state.turn)/$($live.handoff)"
+            }
             # A timestamp alone can change on reconnect. Limit recovery by completed work.
             $progressKey = "$id/$($live.approved)"
             $row.attempt = if ($prev.attempt -eq $progressKey) { $prev.attempt }
@@ -165,15 +181,15 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
             }
             if (Test-Path -LiteralPath $client) { $recent += Get-Content -LiteralPath $client -Tail 5 -Encoding utf8 }
             $advanced = $null -ne $prev.remoteUpdate -and $live.mtime -gt $prev.remoteUpdate
-            $row.status = Get-TaskDecision $state $busy $prev $row.key $advanced ($recent -join ' ') $config.total $live.approved
+            $row.status = Get-TaskDecision $state $busy $prev $row.key $advanced ($recent -join ' ') $config.total $live.approved $handoff
             if ($live.status -in 'active','running','queued') { $row.status='cloud-active' }
-            elseif ($live.status -eq 'stream-only' -and !$busy -and $state.phase -eq 'interrupted' -and
-                $row.status -ne 'blocked' -and ($recent -join ' ') -match 'outcome (may be )?unknown|do not automatically retry') {
+            elseif (!$busy -and $state.phase -eq 'interrupted' -and $row.status -notin 'blocked','review-delivery','recovery-unconfirmed' -and
+                (($portrait -and !$handoff) -or ($live.status -eq 'stream-only' -and ($recent -join ' ') -match 'outcome (may be )?unknown|do not automatically retry'))) {
                 # A final message can survive a disconnected client. It does not prove the remote turn ended.
                 $row.status='verify-remote-outcome'
             }
-            elseif ($live.status -and $live.status -notin 'idle','interrupted' -and $row.status -ne 'blocked') { $row.status='needs-review' }
-            if ($row.status -in 'observe-again','resume-candidate','verify-remote-outcome') {
+            elseif ($live.status -and $live.status -notin 'idle','interrupted' -and $row.status -notin 'blocked','review-delivery','recovery-unconfirmed') { $row.status='needs-review' }
+            if ($row.status -in 'observe-again','resume-candidate','verify-remote-outcome' -or ($handoff -and $row.status -eq 'cloud-progress')) {
                 $row.absentSince = if ($prev.key -eq $row.key -and $prev.absentSince) { $prev.absentSince } else { $now }
             }
             if ($busy -and ($now - $live.mtime) -gt 3600) {
@@ -192,10 +208,13 @@ function Measure-CloudTask($dir,$id,$config,$processes) {
                     if ($fresh.thread -ne $id -or $fresh.phase -ne $state.phase -or $fresh.time -ne $state.time -or
                         $fresh.pid -ne $state.pid -or $fresh.checkpoint -ne $state.checkpoint -or
                         $reg.thread -ne $id -or $reg.paused -or $reg.controllerSha256 -ne $config.controllerSha256 -or
+                        $reg.portraitQueue -ne $config.portraitQueue -or $reg.environmentId -cne $config.environmentId -or
+                        $reg.rosterSha256 -ne $config.rosterSha256 -or $fresh.turn -ne $state.turn -or
                         $reg.probeSha256 -ne $config.probeSha256 -or $reg.archive -ne $config.archive -or
                         $reg.total -ne $config.total -or $reg.manifest -ne $config.manifest -or
                         $reg.acceptSha256 -ne $config.acceptSha256 -or (Test-Path -LiteralPath $pause) -or
-                        (Test-Path -LiteralPath $receipt) -or (Test-TaskBusy $dir $id @(Get-CloudProcesses))) {
+                        (Test-Path -LiteralPath $receipt) -or (Test-Path -LiteralPath (Join-Path $dir 'awaiting-local-review.json')) -or
+                        (Test-TaskBusy $dir $id @(Get-CloudProcesses))) {
                         throw 'State changed during inspection. No restart.'
                     }
                     $argsList = @('-NoProfile','-NonInteractive','-File',('"' + $controller + '"'))

@@ -2,11 +2,14 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+from unittest.mock import patch
 import uuid
 
 
@@ -122,6 +125,123 @@ print(json.dumps(dict(approved=3, mtime=100, status='stream-only')))
         (folder / "client.err").write_text("quota exceeded")
         result = scan_task()
         self.assertEqual(result["status"], "blocked")
+
+    def test_portrait_handoff_matches_the_workspace_and_last_turn_only(self):
+        probe = runpy.run_path(str(SCRIPTS / 'portrait-cloud-probe.py'))
+        folder = self.add_task("三国", package=None)
+        cfg = json.loads((folder / 'cloud-watch.json').read_text())
+        thread = cfg['thread']
+        scope = "a" * 40
+        cfg.update(manifest=scope, portraitQueue='sango', environmentId='fixture',total=12)
+        def write(name, value):
+            (folder / name).write_text(json.dumps(value))
+        write('cloud-watch.json', cfg)
+        write('scope.json', dict(baselineManifestGitBlob=scope))
+        write('state.json', dict(thread=thread, phase='interrupted', checkpoint=3))
+        progress = dict(manifestBlob=scope, approved=6, completedIds=['a','b'])
+        write('progress.json', progress)
+        path = folder / 'progress.json'
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        t = int(path.stat().st_mtime)
+        marker = dict(thread=thread, ready=True, inFlight=0, approved=6, progressSha256=digest)
+        def message(phase,text):
+            return dict(type='item.completed',item=dict(type='agent_message',phase=phase,text=text))
+        history = [dict(type='thread.started',thread_id=thread), dict(type='turn.started'),
+                   message('commentary',f'SANGO_PROGRESS 6 2 {t} {scope}'),
+                   message('final_answer','SANGO_CHECKPOINT 6')]
+        def log(events):
+            (folder/'run.jsonl').write_text(''.join(json.dumps(e)+'\n' for e in events))
+        def local_query(base,env,kind,scope,thread):
+            return probe['read_remote'](base,kind,scope,thread),None
+        inspect = probe['inspect_task']
+        log(history)
+        with patch.dict(inspect.__globals__,query=local_query):
+            for invalid in [dict(ready=False),dict(inFlight=1),dict(thread='other'),
+                            dict(approved=5),dict(progressSha256='0'*64)]:
+                write('next-batch.json',marker | invalid)
+                self.assertNotIn('handoff',inspect(folder))
+            write('next-batch.json',marker)
+            self.assertEqual(inspect(folder)['handoff'],digest)
+            for events in [history[:-1],history+[dict(type='turn.started')],history+[dict(type='turn.failed')],
+                           history[:-1]+[message('final_answer','SANGO_CHECKPOINT 5')]]:
+                log(events)
+                self.assertNotIn('handoff',inspect(folder))
+            log(history)
+            write('progress.json',progress | {'approved':7})
+            self.assertNotIn('handoff',inspect(folder))
+            write('progress.json',progress | {'manifestBlob':'different'})
+            with self.assertRaises(ValueError):inspect(folder)
+        with patch.dict(inspect.__globals__,query=lambda *args:(None,'unavailable')):
+            result=inspect(folder)
+            self.assertEqual(result['status'],'stream-only')
+            self.assertNotIn('handoff',result)
+            write('cloud-count.json',result | dict(approved=7, handoff=digest, status='idle'))
+            cached=inspect(folder)
+            self.assertEqual((cached['approved'],cached['status']),(7,'stream-only'))
+            self.assertNotIn('handoff',cached)
+
+    def test_scenario_progress_uses_the_exact_roster_and_does_not_assume_an_idle_session(self):
+        probe = runpy.run_path(str(SCRIPTS / 'portrait-cloud-probe.py'))
+        folder = self.add_task('剧本',package=None)
+        (folder / 'scope.json').write_bytes(b'[]')
+        (folder / 'progress.json').write_bytes(b'{"approved":3,"complete":1}')
+        scope=hashlib.sha256(b'[]').hexdigest()
+        read=probe['read_remote']
+        result=read(folder,'sp11',scope,'fixture')
+        self.assertEqual(result['complete'],1)
+        self.assertNotIn('handoff',result)
+        (folder/'scope.json').write_bytes(b'[0]')
+        with self.assertRaises(ValueError):read(folder,'sp11',scope,'fixture')
+
+    @unittest.skipUnless(sys.platform == 'win32','Windows scheduled watcher')
+    def test_portrait_recovery_needs_two_matching_private_observations_and_runs_once(self):
+        folder = self.add_task('交接',package=None)
+        (folder / 'delivered.json').unlink()
+        cfg = folder / 'cloud-watch.json'
+        reg = json.loads(cfg.read_text())
+        thread = reg['thread']
+        probe = folder / 'watch-probe.py'
+        probe.write_text("from pathlib import Path\nprint(Path(__file__).with_name('sample.json').read_text())")
+        # The isolated controller never contacts a service or performs production.
+        controller = folder / 'continue.ps1'
+        controller.write_text("""$s=Get-Content state.json -Raw | ConvertFrom-Json
+$s.pid=$PID
+$s | ConvertTo-Json | Set-Content state.json
+Add-Content resumed.txt 'once'
+Start-Sleep -Milliseconds 650
+""")
+        reg.update(portraitQueue='sango',probeSha256=hashlib.sha256(probe.read_bytes()).hexdigest(),
+                   controllerSha256=hashlib.sha256(controller.read_bytes()).hexdigest())
+        cfg.write_text(json.dumps(reg))
+        state=dict(thread=thread,phase='interrupted',checkpoint=2,turn=4,pid=0)
+        (folder/'state.json').write_text(json.dumps(state))
+        error='thread/items/list failed during turn completion: gRPC request timed out; request outcome may be unknown'
+        (folder/'client.err').write_text(error)
+        data=dict(thread=thread,approved=3,complete=1,mtime=100,status='idle',
+                  parts=dict(source='private-progress'),handoff='a'*64)
+        sample=folder/'sample.json'
+        sample.write_text(json.dumps(data))
+        record=self.jobs/'cloud-watch'/(thread+'.json')
+        def scan(elapsed=0,scheduled=False):
+            if elapsed:
+                last=json.loads(record.read_text(encoding='utf-8-sig'))
+                last['absentSince']=int(time.time())-elapsed
+                record.write_text(json.dumps(last))
+            args=['pwsh.exe','-NoProfile','-File',self.scripts/'check-cloud-tasks.ps1']
+            subprocess.run(args+(['-Scheduled'] if scheduled else []),check=True,stdout=subprocess.PIPE)
+            return json.loads(record.read_text(encoding='utf-8-sig'))
+        self.assertEqual(scan()['status'],'observe-again')
+        sample.write_text(json.dumps(data | {'handoff':'b'*64}))
+        self.assertEqual(scan(600)['status'],'observe-again')
+        self.assertEqual(scan(600)['status'],'resume-candidate')
+        self.assertFalse((folder/'resumed.txt').exists())
+        (folder/'client.err').write_text(error+' do not automatically retry')
+        self.assertEqual(scan(600)['status'],'verify-remote-outcome')
+        (folder/'client.err').write_text(error)
+        self.assertEqual(scan(600,scheduled=True)['attempt'],thread+'/3')
+        time.sleep(1)
+        self.assertEqual(scan()['status'],'recovery-unconfirmed')
+        self.assertEqual((folder/'resumed.txt').read_text().splitlines(),['once'])
 
     def test_voice_recording_is_separate_from_pack_approval(self):
         folder = self.add_task("名将配音", package=None)
