@@ -1,5 +1,6 @@
 import {missedTacticArea,interruptedTacticArea} from './battle-presentation.mjs';
 import {hidden} from './battle-status-rules.mjs';
+import {campaignTurn} from './campaign-calendar.mjs';
 import {officerVoiceLine} from './officer-voice-lines.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {NATIONAL_FACTIONS} from './national-scenarios.mjs';
@@ -75,7 +76,7 @@ export class StrategicVoiceReader{
   }
   const out=[],presented=new Set(reportIds);
   for(const [id,n] of this.pending){
-   if(n.read){this.pending.delete(id);continue;}
+   if(n.read||campaignTurn(n.day)<campaignTurn(s.campaign.day)-1){this.pending.delete(id);continue;}
    if(!presented.has(id))continue;
    this.pending.delete(id);
    const event=reportEvent(n),city=s.cities?.find(c=>c.id===n.cityId),context=[city?.name,event==='complete'?'任务完成':event==='recruit'?'人才入仕':'发现人才'].filter(Boolean).join(' · ');

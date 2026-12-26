@@ -1,5 +1,7 @@
-import {pendingActivityReports} from './activity-nodes.mjs';
+import {recentActivityReports} from './activity-nodes.mjs';
 import {PROGRESSION} from './progression.mjs';
+import {playerFaction} from './player-faction.mjs';
+import {awaitsPlayerReply} from './diplomatic-labels.mjs';
 
 // Keep operational receipts, pending reports and battle facts. Civil history is
 // not a replay: completed turns are reduced to cumulative merit totals.
@@ -10,7 +12,12 @@ export function compactActivityState(s){
  const latestHarvest=ledger.nodes.findLast(n=>n.phase==='harvest');
  const keepIds=new Set(latestHarvest?[latestHarvest.id,...latestHarvest.result.nodeIds]:[]);
  const receiptIds=new Set(latestHarvest?.result.appointmentIds);
- if(!s.campaign.allAI)for(const n of pendingActivityReports(s))keepIds.add(n.id);
+ if(!s.campaign.allAI){
+  for(const n of recentActivityReports(s))keepIds.add(n.id);
+  // An unanswered offer may outlive the journal window or wait for planning.
+  const own=playerFaction(s),offers=new Map(s.campaign.diplomacy.proposals.filter(p=>awaitsPlayerReply(s,p)).map(p=>[p.id,p.version]));
+  if(offers.size)for(const n of ledger.nodes)if(n.faction===own&&!n.read&&n.category==='diplomacy'&&n.phase==='pending'&&offers.get(n.result.proposalId)===n.result.version)keepIds.add(n.id);
+ }
  const domestic=s.campaign.domestic;
  const activeIncidents=new Set([...domestic.assignments.map(a=>a.action?.incidentId),...s.cities.map(c=>c.domestic.suspended?.incidentId)].filter(id=>id!=null));
  const keep=n=>n.day>=from||['battle','occupation'].includes(n.category)||keepIds.has(n.id)||receiptIds.has(n.id)||n.phase==='incident'&&activeIncidents.has(n.result.incident.id);

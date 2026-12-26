@@ -58,7 +58,7 @@ export function staffFocusedCity(s,c,reserved){
   if(need<=0)return;
   const pool=available.filter(u=>!chosen.has(u.id));
   if(!pool.length)return;
-  const ranked=rankOfficerCandidates(s,pool,{task:'domestic',city:c.id,direction});
+  const ranked=rankOfficerCandidates(s,pool,{task:'domestic',city:c.id,direction,automatic:true});
   const team=direction==='technology'&&researchStaff===2;
   const candidates=ranked.filter(x=>x.recommendation.available||team&&!domesticAssignmentError(s,c.id,direction,[x.unit.id]));
   if(team&&candidates.length<need&&!candidates.some(x=>x.recommendation.available))return;
@@ -112,7 +112,7 @@ export function fillCityAppointments(s,c,{scheduled=false,reserved}={}){
  for(const direction of domesticPriority(s,faction)){
   if(!units.length)break;
   if(domesticStaffing(s,c.id,direction).used)continue;
-  const best=firstDomesticMatch(s,units,c.id,direction);
+  const best=firstDomesticMatch(s,units,c.id,direction,true);
   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{faction,scheduled,automatic:true})){
    units.splice(units.indexOf(best.unit),1);
    count++;

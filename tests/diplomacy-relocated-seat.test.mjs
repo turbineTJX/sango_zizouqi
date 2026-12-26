@@ -1,10 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
+import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from './helpers/auto-domestic-campaign.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {stationDiplomaticRuler,proposeDiplomatic,untilDiplomatic} from './helpers/diplomacy-campaign.mjs';
-import {decideDiplomaticProposal,lordCity,diplomaticApprovalError} from '../diplomacy.mjs';
+import {decideDiplomaticProposal,lordCity,diplomaticApprovalError,approveDiplomaticProposal} from '../diplomacy.mjs';
+import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {diplomacyMarkup} from '../diplomacy-view.mjs';
 import {factionLord,servingPeople} from '../talent-core.mjs';
+
+test('曹操带兵仍可批准购粮，刘表外出办事时双方仍从约定城市签署，不能绕过库存与归属',()=>{
+ const s=newCampaign(281,'guandu-200');fundCities(s,9000);
+ lordCity(s,'cao').grain=2000;
+ s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));
+ const {p}=proposeDiplomatic(s,{goal:'buyGrain',direction:'commerce',other:'force-7'});
+ untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
+ const sites=structuredClone(p.sites),target='junction:chenliu:xuchang';
+ assert.deepEqual(requestStrategicOrder(s,{kind:'expedition',cityId:sites.cao,officerIds:['cao'],leader:'cao',advisor:'cao',target,route:[target],policy:'auto'},'now'),{applied:true});
+ assert.ok(servingPeople(s).get('cao').army);
+ assert.ok(!lordCity(s,'cao'));
+ const read=validateCampaign(JSON.parse(serializeCampaign(s)));
+ assert.match(diplomacyMarkup(read),/已有方案可按原收支城审批/);
+ assert.equal(diplomaticApprovalError(read,p.id,p.version),null);
+ const ai=structuredClone(read);ai.campaign.allAI=true;
+ assert.equal(approveDiplomaticProposal(ai,p.id,p.version,{automatic:true,faction:'cao'}),null);
+ const invalid=structuredClone(read),payer=invalid.cities.find(c=>c.id===sites.cao);
+ payer.gold=0;
+ assert.match(approveDiplomaticProposal(invalid,p.id,p.version),/金不足/);
+ payer.owner='yuan';
+ assert.match(approveDiplomaticProposal(invalid,p.id,p.version),/易主/);
+ const before=structuredClone(read.cities),army=structuredClone(read.armies);
+ assert.equal(approveDiplomaticProposal(read,p.id,p.version),null);
+ assert.deepEqual(read.cities,before);assert.deepEqual(read.armies,army);
+ assert.equal(beginExecution(read),null);assert.ok(advanceCampaignDay(read).dayEnded);
+ const signed=read.campaign.diplomacy.contracts.find(q=>q.id===p.id);
+ assert.ok(signed);assert.deepEqual(signed.sites,sites);
+ assert.equal(servingPeople(read).get(factionLord(read,'force-7')).unit.mission.homeCity,sites['force-7']);
+ assert.equal(signed.approvals.cao.controller,'player');
+ assert.equal(signed.approvals['force-7'].controller,'ai');
+ assert.ok(signed.escrow.length>=2&&signed.escrow.every(e=>e.cityId===sites[e.faction]));
+ validateCampaign(JSON.parse(serializeCampaign(read)));
+});
 
 test('a recipient renegotiates at its current seat through actual envoy travel, without paying or teleporting',()=>{
  const s=newCampaign(281,'guandu-200');fundCities(s,9000);stationDiplomaticRuler(s,'sunce');

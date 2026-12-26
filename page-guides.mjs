@@ -210,10 +210,10 @@ export const PAGE_GUIDES={
   ['看状态','区分已建、施工、受阻、损毁和修复；新建完成才增加等级。'],
   ['看战场作用','箭塔射击可见敌军，军乐台支援附近战意，救护营救治真实伤兵。']
  ],['耐久归零会停用设施贡献，修复恢复，战后损坏不会自动重置。','建筑不是空城守军；没有实际守军的城市仍可直接占领。']),
- reports:guide('奏报与每日记录','经营与人事','奏报引用已经发生的真实结果，确认只表示已阅。',[
+ reports:guide('奏报与每日记录','经营与人事','本旬和上旬的结果可从“日志”点“查看奏报”查阅。只有需要答复的提议会主动弹出。',[
   ['核阅事项','看清人物、地点、发生日期、费用与实际成果。'],
   ['查看详情','查看事项只展开这件事的实际变化、费用和办理结果；相关入口可查看城市、人物、设施或战场回放。'],
-  ['继续安排','读完确认或关闭奏报，再处理待批提案与本旬安排。']
+  ['继续安排','点“核阅方案”决定是否接受外交条款。点“稍后处理”仍可在截止前从外交页答复。']
  ],['奖励在结算时发放，无须领取。','人才签约后仍需到任，才能在新城办事。']),
  harvest:guide('旬收获','经营与人事','收获只计入库的钱粮，库存变化还要扣除支出和消耗。',[
   ['看收入来源','点“城中机会”查看用途和期限。点“任职成效”查看经办和督办结果，点“太守常规增收”按城核账。'],
@@ -290,7 +290,7 @@ export function pageGuideId(ui,state){
   }
   return 'intelligence';
  }
- const modals={'bandit-camp':'bandits','postbattle-appointments':'commanders',scouting:'scouting','scout-report':'scoutReport','city-domestic':'domestic','domestic-direction':'domestic','domestic-proposals':'proposals','city-personnel':'personnel','campaign-personnel':'personnel',officers:'personnel','owned-officers':'personnel','catalog-detail':'officer','unit-officer':'officer','unit-stats':'unit','tactic-detail':'tactics',loadout:'tactics','stratagem-picker':'stratagems','battle-building':'buildings',gate:'buildings','domestic-alerts':'reports','activity-record':'reports','harvest-review':'harvest','domestic-interruption':'interruption','diplomacy-interruption':'interruption','campaign-battles':'battles','campaign-encounters':'encounter','faction-battle':'battles','encounter-flow':'encounter',encounter:'encounter','reinforcement-arrival':'reinforcements','march-mode':'marchMode','military-flow':'armies',army:'armies','scenario-army-info':'armies','scenario-review':'custom','info-menu':'intelligence',journal:'reports',report:'battleReport','campaign-history':'replay','campaign-replay':'replay','campaign-archive':'replay',settings:'saves',archives:'saves',scenarios:'custom'};
+ const modals={'bandit-camp':'bandits','postbattle-appointments':'commanders',scouting:'scouting','scout-report':'scoutReport','city-domestic':'domestic','domestic-direction':'domestic','domestic-proposals':'proposals','city-personnel':'personnel','campaign-personnel':'personnel',officers:'personnel','owned-officers':'personnel','catalog-detail':'officer','unit-officer':'officer','unit-stats':'unit','tactic-detail':'tactics',loadout:'tactics','stratagem-picker':'stratagems','battle-building':'buildings',gate:'buildings','domestic-alerts':'reports','journal-reports':'reports','activity-record':'reports','harvest-review':'harvest','domestic-interruption':'interruption','diplomacy-interruption':'interruption','campaign-battles':'battles','campaign-encounters':'encounter','faction-battle':'battles','encounter-flow':'encounter',encounter:'encounter','reinforcement-arrival':'reinforcements','march-mode':'marchMode','military-flow':'armies',army:'armies','scenario-army-info':'armies','scenario-review':'custom','info-menu':'intelligence',journal:'reports',report:'battleReport','campaign-history':'replay','campaign-replay':'replay','campaign-archive':'replay',settings:'saves',archives:'saves',scenarios:'custom'};
  if(modal==='treasures')return 'treasures';
  if(['split','merge'].includes(modal))return 'armies';
  if(['reset','archive-confirm'].includes(modal))return 'saves';

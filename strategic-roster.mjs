@@ -5,7 +5,7 @@ import {administrationStyle} from './appointment-methods.mjs';
 import {supervisionProfile,supervisionLabel,supervisionBonus} from './governor-supervision.mjs';
 import {columnHeader,columnHelp} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
-import {cooperationProfile,pairFactor,constructionHelp,progressHelp,compatibilityInfo} from './domestic-cooperation.mjs';
+import {cooperationProfile,pairFactor,constructionHelp,progressHelp,compatibilityInfo,cooperationSavingRate,specialistSaving} from './domestic-cooperation.mjs';
 import {DOMESTIC_COOPERATION_RULES as COOP} from './data/design/domestic-actions.mjs';
 import {cityIncomeBreakdown} from './economy.mjs';
 import {officerItem} from './decision-items.mjs';
@@ -21,7 +21,7 @@ import {relationshipInfo} from './relationships.mjs';
 import {sortRows,sortHeader,sortButton} from './list-sort.mjs';
 import {officerRecommendation,compareRecommendations} from './officer-recommendation.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
-import {domesticDirectionTraitCatalog} from './officer-traits.mjs';
+import {domesticDirectionTraitCatalog,WORK_TRAITS} from './officer-traits.mjs';
 import {missionStatus} from './officer-missions.mjs';
 import {isTransport,remainingPersonnelDays} from './personnel-movement.mjs';
 import {personnelPosition} from './campaign-info-status.mjs';
@@ -153,17 +153,28 @@ function cooperationDetail(partner,helper,profile,direction){
   ['概率',chance],
   ...(tasks.some(d=>d.cooperation==='quantity')?[['成果',factor>1?'本次按'+factor+'倍计算':'本次增加'+Math.round(profile.gain*100)+'%']]:[]),
   ['施工','额外推进最多'+integerText(constructionHelp(example,100))+'天'],
+  ...(factor>1&&tasks.some(d=>['build','research'].includes(d.kind))?[['节支','建设或研究首次实际提速，按多做的工程比例节省，最多为已付费用的'+cooperationSavingRate(profile)+'%。同一笔费用只算一次。']]:[]),
+  ...(direction==='military'?[['整补','最多补足本次计划人数。缺额已满时不会多补兵，也不另发奖励。']]:[]),
   ...(progress?[[progress,'当日进度增加'+Math.round(progressHelp(example)*100)+'%']]:[]),
   ...(tasks.some(d=>d.cooperation==='chance')?[['把握','最多增加'+integerText(profile.chanceGain*100)+'个百分点']]:[]),
   ['合拍','两人主属性都达到'+COOP.similarAbility+'、交情达到'+COOP.familiar+'且相性距离不超过'+COOP.similarDistance+'，就能加强协作。'],
   ['亲近','交情达到'+COOP.close+'时，两人主属性达到'+COOP.matchedAbility+'且距离不超过'+COOP.matchedDistance+'也可加强。两人达到'+COOP.excellentAbility+'且距离不超过'+COOP.excellentDistance+'时效果最强。'],
-  ['结算','两人实际配对后才判定，每城每方向每旬最多一次。按事务取一项，受产能、仓容和剩余工作量限制。']
+  ['结算','两人实际配对后才判定，每城每方向每旬最多一次。受产能、仓容和剩余工作量限制。']
  ];
  return listDetail('同岗协作预估',['项目','预估'],rows,'项',chance);
+}
+const workPercent=p=>p===1?'100%':p<.001?'不足0.1%':p>.999?'超过99.9%':Number((p*100).toFixed(1))+'%';
+function workChoiceDetail(u,plan){
+ if(!plan.alternatives?.length)return null;
+ const rows=plan.alternatives.map(p=>[p.label,workPercent(p.probability),p.traits.map(id=>WORK_TRAITS[id].name).join('、')||'—']);
+ return listDetail(u.name+(plan.work.urgent?'的紧急事务':'的可办事务'),['事务','先办概率','适用特性'],rows,'项',rows[0][1]);
 }
 // Keep the comparison cell to the task name. Detail rows use the same read-only estimate.
 function outlookDetail(s,u,plan){
  const rows=[['事务',plan.label]];
+ if(plan.alternatives?.length)rows.push(['先办概率',workPercent(plan.alternatives[0].probability)+(plan.work.urgent?'（急务优先）':'')]);
+ for(const id of plan.traits||[])rows.push([WORK_TRAITS[id].name,WORK_TRAITS[id].description]);
+ if(plan.traits?.includes('architect')&&ACTIONS[plan.key]?.kind==='build')rows.push(['完工可省','最多'+specialistSaving(plan.cost)+'金，含协作和完工节省合计不超过已付费用的一半。']);
  if(plan.supervision)rows.push(['太守',OFFICER_BY_ID[plan.supervision.officerId].name],['太守加成',supervisionLabel(plan.supervision,plan.work)]);
  if(plan.approval)rows.push(['审批','待裁']);
  if(plan.needsClue)rows.push(['条件','视当地线索而定']);
@@ -256,7 +267,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
   }
   const profile=partner&&u.id!==partner.id&&!u.mission&&cooperationProfile(s,partner,u,{stat:DIRECTION_STATS[pick.direction]});
   const fields={
-   work:outlookDetail(s,u,plan),cooperation:profile?cooperationDetail(partner,u,profile,pick.direction):null,
+   work:outlookDetail(s,u,plan),probability:workChoiceDetail(u,plan),cooperation:profile?cooperationDetail(partner,u,profile,pick.direction):null,
    supervision:bonusText(supervisionBonus(plan.supervision,plan.work)),skills:skills?.join('、')||'—',
    days:plan.days==null?plan.days:remainingDaysText(plan.days),cost:plan.cost
   };
@@ -277,6 +288,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
    ...(hasField('progress')?[['progress','推进'],['confidence','把握']]:[]),
    ...(hasField('opportunity')?[['opportunity','机会']]:[]),
    ...(hasField('amount')?[['amount','数量']]:[]),
+   ...(hasField('probability')?[['probability','先办概率']]:[]),
    ...([['cooperation','协作'],['supervision','太守加成'],['skills','可用特性'],['days','基准工期（天）'],['cost','支出（金）']].filter(([key])=>hasField(key))),
    ...(hasField('approval')?[['approval','审批']]:[])
   ]:[];
@@ -284,7 +296,7 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
   const fields=preview?.get(id);
   return columnsForPost.map(([key])=>{
    const value=fields?.[key]??'—';
-   return `<td class="appointment-outlook" data-outlook="${key}">${['work','policy','examples','cooperation'].includes(key)?value:esc(value)}</td>`;
+   return `<td class="appointment-outlook" data-outlook="${key}">${['work','policy','examples','probability','cooperation'].includes(key)?value:esc(value)}</td>`;
   }).join('');
  }
  const current=incumbent?.direction==='talent'&&source.find(r=>r.unit.id===incumbent.officerId)?.unit;

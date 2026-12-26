@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,chooseEncounter,validateCampaign,serializeCampaign,launchExpedition} from './helpers/auto-domestic-campaign.mjs';
 import {assignDiplomat,dismissDiplomat,setDiplomaticGoal,diplomaticOfficerCandidates,diplomaticCandidates,approveDiplomaticProposal,decideDiplomaticProposal,lordCity,evaluateDiplomaticProposal} from '../diplomacy.mjs';
 import {factionsHostile} from '../diplomacy-relations.mjs';
-import {pendingActivityReports,acknowledgeActivityReports} from '../activity-nodes.mjs';
-import {cityStaffStatus,pendingDomesticAlerts} from '../domestic-feedback.mjs';
+import {pendingActivityReports,acknowledgeActivityReports,recentActivityReports} from '../activity-nodes.mjs';
+import {cityStaffStatus,pendingDomesticAlerts,pendingReportDecisions} from '../domestic-feedback.mjs';
 import {strategicHUD} from '../strategic-hud.mjs';
 import {diplomacyMarkup,diplomaticPlanPreview} from '../diplomacy-view.mjs';
 
@@ -164,6 +164,7 @@ test('foreign gifts need no player appointment and prompt only for the live vers
  assert.equal(s.campaign.phase,'executing');
  assert.ok(pendingActivityReports(s).some(report));
  assert.ok(!pendingDomesticAlerts(s).some(report));
+ assert.deepEqual(pendingReportDecisions(s),[]);
  assert.match(strategicHUD(s,{}),/data-action="diplomacy-preview"/);
  const before=serializeCampaign(s),preview=diplomacyMarkup(s);
  assert.match(preview,/向我方赠礼/);
@@ -179,13 +180,18 @@ test('foreign gifts need no player appointment and prompt only for the live vers
  assert.deepEqual(p.approvals,{});
  assert.equal(p.expiresDay,offer.expiresDay);
  assert.equal(pendingDomesticAlerts(restored).filter(report).length,1);
+ assert.equal(pendingReportDecisions(restored).filter(report).length,1);
+ assert.ok(pendingReportDecisions(restored).every(n=>n.category==='diplomacy'&&n.phase==='pending'));
+ assert.ok(!recentActivityReports(restored).some(report));
  const other=incoming(restored).find(item=>item!==p);
  const node=pendingDomesticAlerts(restored).find(report);
  node.result.version++;
  assert.ok(!pendingDomesticAlerts(restored).some(report));
+ assert.ok(!pendingReportDecisions(restored).some(report));
  node.result.version--;
  assert.equal(approveDiplomaticProposal(restored,p.id,p.version),null);
  assert.ok(!pendingDomesticAlerts(restored).some(report));
+ assert.ok(!pendingReportDecisions(restored).some(report));
  assert.equal(p.approvals.cao.controller,'player');
  assert.equal(decideDiplomaticProposal(restored,other.id,'renegotiate'),null);
  assert.equal(other.status,'negotiating');

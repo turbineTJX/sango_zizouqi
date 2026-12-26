@@ -14,10 +14,10 @@ export function domesticRuleScore(unit,direction){
 export function orderedDomesticRules(units,direction,adjust=(unit,score)=>score){
  return units.map(unit=>({unit,score:adjust(unit,domesticRuleScore(unit,direction))})).sort((a,b)=>b.score-a.score||a.unit.id.localeCompare(b.unit.id));
 }
-export function firstDomesticMatch(s,units,city,direction){
+export function firstDomesticMatch(s,units,city,direction,automatic=false){
  return withPlanningQueries(s,()=>{
   for(const {unit}of orderedDomesticRules(units,direction)){
-   const match=rankOfficerCandidates(s,[unit],{task:'domestic',city,direction})[0];
+   const match=rankOfficerCandidates(s,[unit],{task:'domestic',city,direction,automatic})[0];
    if(match?.recommendation.available)return match;
   }
   return null;

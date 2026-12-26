@@ -37,7 +37,8 @@ import {emit,closePendingReports} from './diplomatic-operations.mjs';
 // Envoy assignment, candidate evaluation and bilateral approval use the same legal proposal rules.
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const factions=s=>Object.keys(s.campaign.diplomacy.policies).filter(f=>s.cities.some(c=>c.owner===f));
-export function lordCity(s,faction){const id=factionLord(s,faction),o=servingPeople(s).get(id);return o&&!o.army&&!o.destination&&!o.unit.mission?s.cities.find(c=>c.id===o.location&&c.owner===faction):null;}
+const awayOnOrders=o=>!!(o.army||o.destination||o.unit.mission);
+export function lordCity(s,faction){const id=factionLord(s,faction),o=servingPeople(s).get(id);return o&&!awayOnOrders(o)?s.cities.find(c=>c.id===o.location&&c.owner===faction):null;}
 export function diplomaticResources(s,faction,cityId=null,excludeDiplomacyId=null){const c=cityId?town(s,cityId):lordCity(s,faction),p=s.campaign.diplomacy.policies[faction];return {city:c?.owner===faction?c:null,gold:c?.owner===faction?Math.max(0,c.gold-Math.max(c.budget.goldReserve,p?.goldReserve||0)-diplomaticAssetReserve(s,faction,'gold',c.id,excludeDiplomacyId)):0,grain:c?.owner===faction?Math.max(0,Math.floor(c.grain-Math.max(p.grainReserve,cityFoodReserve(s,c,20))-plannedGrain(s,c.id,{excludeDiplomacyId}))):0,manpower:c?.owner===faction?Math.max(0,Math.floor(c.manpower-reservedMen(c)-p.manpowerReserve-plannedCargo(s,c.id,'manpower',{excludeDiplomacyId}))):0};}
 export function setDiplomaticBudget(s,values,{faction=playerFaction(s),scheduled=false}={}){if(s.finished||!scheduled&&(s.campaign.allAI||s.campaign.phase!=='planning')||!s.campaign.diplomacy.policies[faction])return '须在筹划阶段调整预算';const limits={feeBudget:10000,goldReserve:1000000,grainReserve:100000,manpowerReserve:30000};if(!values||Object.keys(values).some(k=>!Object.hasOwn(limits,k)||!Number.isSafeInteger(values[k])||values[k]<0||values[k]>limits[k]))return '外交预算无效';Object.assign(s.campaign.diplomacy.policies[faction],values);return null;}
 
@@ -92,7 +93,7 @@ function knownFactionTroops(view,cities,faction){
  for(const a of dated.values())troops+=a.troops;
  return troops;
 }
-export function context(s,f,observer=f){
+export function context(s,f,observer=f,settlementId=null){
  const view=intelligenceWorld(s,observer),known=observer===f?lordCity(s,f):view.cities.find(c=>c.owner===f&&c.units.some(u=>u.id===factionLord(s,f)));
  // A signed agreement discloses its settlement cities to its participants.
  // Keep that factual contact without revealing another faction's agreements
@@ -105,7 +106,7 @@ export function context(s,f,observer=f){
  const unknown=!!c&&!cityIntelligence(s,c.id,observer).data;
  // Unknown quantities are bounded requests to negotiate, never claims that
  // inventory exists. Only an actual meeting can validate the foreign offer.
- const r=observer===f?diplomaticResources(s,f):{city:c,gold:c?(unknown?R.loanAmount:Math.max(0,c.gold-R.goldReserve)):0,grain:c?(unknown?R.grainBatch:Math.max(0,c.grain-R.grainReserve)):0,manpower:c?(unknown?R.manpowerReserve:Math.max(0,c.manpower-R.manpowerReserve)):0};
+ const r=observer===f?diplomaticResources(s,f,settlementId):{city:c,gold:c?(unknown?R.loanAmount:Math.max(0,c.gold-R.goldReserve)):0,grain:c?(unknown?R.grainBatch:Math.max(0,c.grain-R.grainReserve)):0,manpower:c?(unknown?R.manpowerReserve:Math.max(0,c.manpower-R.manpowerReserve)):0};
  const cities=view.cities.filter(c=>c.owner===f);
  const garrisons=cities.filter(c=>(c.observedOwner??c.owner)===f);
  const threats=view.armies.filter(a=>a.faction!==f&&!a.disbanded&&factionsHostile(s,f,a.faction)&&cities.some(c=>a.travel?.to===c.id||a.location===c.id||view.roads.some(([x,y])=>x===c.id&&y===(a.travel?.to||a.location)||y===c.id&&x===(a.travel?.to||a.location))));
@@ -243,7 +244,7 @@ function readDiplomaticCandidates(s,a){
 }
 
 export function evaluateDiplomaticProposal(s,p,faction){
- const x=context(s,faction),other=p.factions.find(f=>f!==faction),y=context(s,other,faction),view=intelligenceWorld(s,faction);let benefit=0,cost=0;const reasons=[];
+ const x=context(s,faction,faction,p.sites?.[faction]),other=p.factions.find(f=>f!==faction),y=context(s,other,faction),view=intelligenceWorld(s,faction);let benefit=0,cost=0;const reasons=[];
  const profile=factionStrategicProfile(s,faction),grainValue=R.grainPrice*clamp((x.shortGrain+R.grainReserve)/Math.max(R.grainReserve,x.grain),AI.grainLowValue,AI.grainHighValue),goldValue=x.gold<AI.scarceGoldThreshold?AI.scarceGoldValue:1;
  // Peace, alliance and mutual pledges can all cover the same pair of factions.
  if(p.clauses.some(c=>clausePreventsWar(c,other,faction))){
@@ -297,7 +298,21 @@ export function clauseError(s,p,{signing=false,inherited=false,requester=null}={
  if(p.clauses.some(c=>c.kind==='city')&&p.goal!=='border'&&!isPeaceCession(p))return '只有调整边境或割地停战方案可以主动交城';
  if(isPeaceCession(p)){const cities=p.clauses.filter(c=>c.kind==='city');if(p.clauses.some(c=>['peace','nonaggression'].includes(c.kind)&&cities.some(t=>!c.after?.includes(t.id))))return '割地停战须先完成城池交付，再生效停战承诺';}
  const cityError=cityTransferError(s,p,requester);if(cityError)return cityError;
- const view=requester?intelligenceWorld(s,requester):s,sums={},objects=new Set();for(const f of p.factions){const c=inherited||requester&&f!==requester?town(s,p.sites[f]):lordCity(s,f);if(!c||(!requester||f===requester)&&(c.owner!==f||c.id!==p.sites[f]))return '君主驻城已变化，需要重新交涉';sums[f]={gold:0,grain:0,manpower:0};}
+ const view=requester?intelligenceWorld(s,requester):s,sums={},objects=new Set();
+ for(const f of p.factions){
+  const city=s.cities.find(c=>c.id===p.sites[f]);
+  if(!city)return '收支城不存在，需要重新交涉';
+  if(!requester||f===requester){
+   if(city.owner!==f)return '收支城已易主，需要重新交涉';
+   // Approval is a faction decision. A ruler away on orders still uses the
+   // quoted treasury. A new permanent seat requires a new agreement.
+   if(!inherited){
+    const ruler=servingPeople(s).get(factionLord(s,f));
+    if(ruler?.faction!==f||!awayOnOrders(ruler)&&ruler.location!==city.id)return '君主驻城已变化，需要重新交涉';
+   }
+  }
+  sums[f]={gold:0,grain:0,manpower:0};
+ }
  for(const c of p.clauses){const foreign=requester&&c.from!==requester,world=foreign?view:s;if(!ACTIONS[c.kind]||!p.factions.includes(c.from)||!p.factions.includes(c.to)||c.from===c.to)return '条款对象无效';
   if(['gold','grain','manpower','supply'].includes(c.kind)){if(!Number.isSafeInteger(c.amount)||c.amount<=0)return '交易数量无效';if(!c.deferred)sums[c.from][c.kind==='supply'?'grain':c.kind]+=c.amount;if(c.deferred&&(c.kind!=='gold'||!Number.isSafeInteger(c.dueOffset)||c.dueOffset<10||c.dueOffset>360))return '分期付款期限无效';if((c.aid||c.kind==='supply')&&militaryAidRestricted(s,c.from,c.to))return '已有不援助承诺限制这笔军事支持';}
   if(c.duration!==undefined&&(!Number.isSafeInteger(c.duration)||c.duration<1||c.duration>R.maximumDuration))return '条约期限无效';
@@ -318,7 +333,7 @@ export function clauseError(s,p,{signing=false,inherited=false,requester=null}={
   if(c.kind==='terminate'&&!s.campaign.diplomacy.contracts.some(q=>q.id===c.contractId&&q.status==='signed'))return '待解除契约已失效';
   if(c.kind==='intelligence'&&(!Array.isArray(c.information)||!c.information.length||c.information.some(i=>!world.campaign.activity.nodes.some(n=>n.id===i.nodeId&&n.faction===c.from&&n.text===i.text&&n.day===i.day))))return '情报须引用本方已掌握的事实和日期';
  }
- for(const f of p.factions){if(requester&&f!==requester)continue;const r=diplomaticResources(s,f,inherited?p.sites[f]:null,p.id);
+ for(const f of p.factions){if(requester&&f!==requester)continue;const r=diplomaticResources(s,f,p.sites[f],p.id);
   const mainOut=p.clauses.filter(c=>c.kind==='city'&&c.from===f&&isMainCity(town(s,c.cityId))).length,mainIncoming=p.clauses.filter(c=>c.kind==='city'&&c.to===f&&isMainCity(town(s,c.cityId))).length;
   if(s.cities.filter(c=>c.owner===f&&isMainCity(c)).length-mainOut+mainIncoming<1)return '交接后必须保留至少一座主城';
   for(const k of ['gold','grain','manpower'])if(sums[f][k]>r[k])return '君主城可用'+({gold:'金',grain:'粮',manpower:'预备兵'})[k]+'不足';

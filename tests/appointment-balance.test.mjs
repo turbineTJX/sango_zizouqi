@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
-import {ACTIONS,assignDomestic,beginDomesticTurn,finishDomesticDay,setDomesticAutoApprove} from '../domestic.mjs';
-import {cooperationProfile,pairFactor} from '../domestic-cooperation.mjs';
+import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
+import {ACTIONS,assignDomestic,beginDomesticTurn,finishDomesticDay,setDomesticAutoApprove,domesticOutlook} from '../domestic.mjs';
+import {cooperationProfile,pairFactor,projectSaving} from '../domestic-cooperation.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityWorkRemaining} from '../economy.mjs';
-import {fillFactionAppointments} from '../faction-affairs.mjs';
+import {fillFactionAppointments,setCityFocus} from '../faction-affairs.mjs';
 import {campaignRosterMarkup} from '../strategic-roster.mjs';
 import {createOpportunity,envoyIntroduction,validOpportunityReceipt,useOpportunity} from '../city-opportunities.mjs';
 
@@ -18,6 +18,76 @@ function fixture(scenario='guandu-200',faction='cao',id='xuchang',seed=203){
  return {s,c,who,post,roster};
 }
 
+function restrictWork(c,direction,keep){
+ for(const [id,d]of Object.entries(ACTIONS))if(d.direction===direction&&id!==keep)c.domestic.cooldowns[id]=61;
+}
+test('新野军务可办多种事务，只在整个方向无事时释放自动岗位',()=>{
+ const {s,c,who}=fixture('red-cliffs-208','force-2','town-29',417);
+ const before=serializeCampaign(s),officer=who('关羽');
+ const {alternatives:choices}=domesticOutlook(s,c,officer,'military');
+ assert.ok(choices.every(x=>x.probability>0));
+ assert.ok(Math.abs(choices.reduce((n,x)=>n+x.probability,0)-1)<1e-10);
+ for(const key of ['build_barracks','build_walls','recruit','fortify','labor'])assert.ok(choices.some(x=>x.key===key));
+ const html=campaignRosterMarkup(s,{personnel:{city:c.id}},{city:c.id,direction:'military',task:'domestic',selected:[]});
+ assert.match(html,/data-outlook="probability"/);
+ assert.equal(serializeCampaign(s),before);
+ assert.equal(setCityFocus(s,c.id,'military'),null);
+ restrictWork(c,'military','build_barracks');
+ const posts=state=>state.campaign.domestic.assignments.filter(a=>a.cityId===c.id&&a.direction==='military');
+ const empty=validateCampaign(JSON.parse(serializeCampaign(s)));
+ restrictWork(empty.cities.find(v=>v.id===c.id),'military');
+ fillFactionAppointments(empty);
+ assert.equal(posts(empty).length,0);
+ fillFactionAppointments(s);
+ assert.ok(posts(s).length>0);
+ const ready=validateCampaign(JSON.parse(serializeCampaign(s)));
+ ready.campaign.phase='executing';beginDomesticTurn(ready);
+ assert.ok(posts(ready).some(a=>a.action?.key==='build_barracks'));
+ restrictWork(c,'military');
+ s.campaign.phase='executing';beginDomesticTurn(s);
+ assert.equal(posts(s).length,0);
+});
+function completion(s,id){
+ for(let i=0;i<30;i++){
+  const event=s.campaign.domestic.events.find(e=>e.actionId===id&&e.phase==='complete');
+  if(event)return event.result;
+  if(s.campaign.phase==='planning')assert.equal(beginExecution(s),null);
+  advanceCampaignDay(s);
+ }
+ assert.fail('工程未按期完工');
+}
+test('建设协作按首次实际进度节省一次，读档后完工结算与入账一致',()=>{
+ const {s,c,post}=fixture('guandu-200','cao','xuchang',417);
+ restrictWork(c,'commerce','build_commerce');
+ post('commerce','荀彧','郭嘉');
+ assert.equal(beginExecution(s),null);
+ const before=c.gold;
+ advanceCampaignDay(s);
+ const r=s.campaign.domestic.cooperation[c.id+':commerce'];
+ assert.equal(r.actual,20);assert.equal(r.savedGold,225);
+ assert.equal(c.gold-before,r.savedGold);
+ assert.equal(projectSaving(r,500,0,40),0);
+ assert.equal(projectSaving(r,500,2,40),25);
+ const data=JSON.parse(serializeCampaign(s)),copy=validateCampaign(structuredClone(data));
+ const x=data.campaign.domestic.assignments.find(a=>a.action?.id===r.actionId).action;
+ assert.equal(x.teamSaved,r.savedGold);
+ const done=completion(copy,r.actionId);
+ assert.equal(done.teamSaved,r.savedGold);
+ // A critical completion can only save the 5% left below the 50% cap.
+ assert.equal(done.spent,done.factor>1?x.cost/2:x.cost-r.savedGold);
+ x.teamSaved=x.cost;
+ assert.throws(()=>validateCampaign(data),/协作已退费用/);
+});
+test('营造只在本人实际建成时返还工程费用',()=>{
+ const {s,c,post}=fixture('guandu-200','cao','town-12',417);
+ restrictWork(c,'military','build_barracks');
+ post('military','刘晔');
+ assert.equal(beginExecution(s),null);
+ const x=s.campaign.domestic.assignments.find(a=>a.cityId===c.id&&a.direction==='military').action;
+ assert.equal(x.key,'build_barracks');assert.equal(x.teamSaved,undefined);
+ const done=completion(s,x.id);
+ assert.equal(done.savedByTrait,Math.floor(x.cost*.2));assert.equal(done.spent,x.cost-done.savedByTrait);
+});
 test('实际名册按同一主属性、交情和环形相性分档，预览不写入配对',()=>{
  const {s,c,who}=fixture(),actor=who('荀彧'),helper=who('郭嘉');
  const before=serializeCampaign(s);

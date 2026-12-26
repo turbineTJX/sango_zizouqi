@@ -380,10 +380,13 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
      const limit=Math.floor(Math.min(def.value,c.manpower-c.domestic.reserved-plannedCargo(s,c.id,'manpower'),recruitGrainBudget(s,c,c.domestic.reserved)));
      const plan=planDomesticReinforcements(s,c,limit);amount=plan.reduce((sum,r)=>sum+r.amount,0);if(!amount)continue;
      const equipment=plan.reduce((sum,r)=>sum+r.amount*trainingRate(r.u,c),0);
-     cost=Math.ceil(cost*technologyMilitaryMultiplier(c))+Math.ceil(equipment*(key==='urgent'?1.6:1)*(1-taskTraitBonus(o.unit,def,'recruitDiscount')));score=60+(threat?20:0);
+     cost=Math.ceil(cost*technologyMilitaryMultiplier(c))+Math.ceil(equipment*(key==='urgent'?1.6:1)*(1-taskTraitBonus(o.unit,def,'recruitDiscount')));
+     // A small remaining gap makes another routine refill less attractive.
+     // It never disqualifies the officer or suppresses other military jobs.
+     const serving=st.units.reduce((n,u)=>n+u.troops,0);
+     score=threat?80:mobilizing?60:30+30*st.need/Math.max(1,serving+st.need);
     }
-    // The fast, costly order is an emergency choice; ordinary source work
-    // should not randomly pay its surcharge while the city is safe.
+    // The surcharge makes a rush order less likely in peacetime.
     if(key==='urgent')score+=threat?10:-25;
     break;}
    case 'heal':{
@@ -436,7 +439,11 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
   if(def.kind==='cash'&&availableOpportunity(s,c,o.unit.id,'cash'))score+=60;
   if(assignment.lastKey===key)score-=assignment.failures*12;
   if(!approving&&isAIControlled(s,c.owner))score*=Math.max(1,strategicDomesticPriority(s,c.id,def));
-  candidates.push({key,cost,amount,recruitMode,...(def.kind==='research'&&study.demand?{demand:study.demand.kind}:{}),targetId:typeof target==='string'?target:target?.unit?.id||target?.id||null,score:score*cashShare,chance:actionChance(s,c,o.unit,def,target)});
+  const urgent=foodShort&&(def.kind==='grain'||key==='buy')
+   ||c.payroll.arrears>0&&(def.kind==='cash'||key==='sell')
+   ||def.kind==='rescue'&&!foodShort
+   ||threat&&['recruit','repair','prepare'].includes(def.kind);
+  candidates.push({key,cost,amount,recruitMode,...(urgent?{urgent:true}:{}),...(def.kind==='research'&&study.demand?{demand:study.demand.kind}:{}),targetId:typeof target==='string'?target:target?.unit?.id||target?.id||null,score:score*cashShare,chance:actionChance(s,c,o.unit,def,target)});
  }
  return candidates.sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
 }

@@ -21,7 +21,7 @@ const count=(list,fn)=>list.filter(fn).length;
 const percent=(part,whole)=>100*part/whole;
 for(const mode of ['opening','balanced']){
  const {cities}=read(mode,417,1),both=count(cities,c=>c.working===2);
- check(mode,cities.length===122&&both>=100,both+'/'+cities.length);
+ check(mode,cities.length===125&&both>=100,both+'/'+cities.length);
 }
 const campaigns=[read('guandu-200',643,360),read('warlords-194',417,360),read('red-cliffs-208',1709,360)];
 const guard=read('coalition-190',1709,60);
@@ -52,7 +52,7 @@ for(const r of [...campaigns,guard]){
  }
  output[r.name]={...r.summary,repeated,alerts:r.pressure};
 }
-const wu=read('wu',417,60),xu=[203,417,643,941].map(seed=>read('xuchang',seed,60));
+const wu=read('wu',417,60),xu=[203,417,643,941].map(seed=>read('xuchang-six',seed,60));
 const advantage=(r,k)=>r.turns.some(t=>t.manual&&t.d<=30&&t[k]>r.turns.find(b=>!b.manual&&b.d===t.d)[k]);
 check('吴前期现役领先',advantage(wu,'troops'),wu.seed);
 const lead=count(xu,r=>advantage(r,'market'));

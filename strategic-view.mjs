@@ -4,6 +4,7 @@ import {campaignReportMarkup,officerHighlights} from './battle-report-view.mjs';
 import {integerText,playbackSpeedText} from './number-rules.mjs';
 import {planningRestriction,supplyDuration} from './information-display.mjs';
 import {isRoutineMerit} from './journal-record.mjs';
+import {recentActivityReports} from './activity-nodes.mjs';
 import {armyInfoCounts,armySupplyRouteMarkup} from './army-details.mjs';
 import {domesticStaffing} from './domestic-staffing.mjs';
 import {gateDurability,buildingDurability,DURABLE_BUILDINGS} from './building-durability.mjs';
@@ -80,6 +81,7 @@ export function strategicView(s,ui,options){
   ${pendingDomesticProposals(s).length?'<aside class="city-budget-alerts"><button data-action="domestic-proposals">待处理 '+pendingDomesticProposals(s).length+'</button></aside>':''}${mapObjectMenu(s,ui.mapObject)}</main>`;
 }
 export function campaignJournalMarkup(s,requested='all'){
+ const reports=recentActivityReports(s).length;
  s=intelligenceWorld(s);
  const tabs={all:'全部',domestic:'内政',personnel:'人员',battle:'战事',orders:'命令'},tab=Object.hasOwn(tabs,requested)?requested:'all';
  // Keep diagnostic rolls in the ledger, but omit no-result cooperation from the player journal.
@@ -121,7 +123,8 @@ export function campaignJournalMarkup(s,requested='all'){
  if(tab==='personnel')body=s.campaign.domestic.people.filter(p=>p.fate&&p.status==='CAPTIVE'&&(p.fate.originalFaction===playerFaction(s)||p.fate.captor===playerFaction(s))).map(p=>row(campaignDate(s,{day:p.fate.day}),`${infoLink('officer',p.id,p.unit.name)} · ${p.custody?'押送途中':'被俘'} · ${esc(FACTIONS[p.fate.captor].name)}`)).join('')+s.campaign.personnelEvents.slice(0,80).map(e=>row(date(e),esc(e.text))).join('');
  if(tab==='orders')body=pendingOrdersMarkup(s);
  if(tab==='battle')body=battlesPanel(s,isPlanning(s))+strategicAIMarkup(s);
- return `<section class="campaign-journal"><nav class="info-tabs" aria-label="日志分类">${Object.entries(tabs).map(([key,label])=>`<button class="button ${tab===key?'primary':'secondary'}" data-action="journal-tab" data-tab="${key}" aria-pressed="${tab===key}">${label}</button>`).join('')}</nav><div class="campaign-journal-content" data-journal-tab="${tab}">${body||'<p class="muted">暂无记录</p>'}</div></section>`;
+ const review=reports?`<button class="button secondary" data-action="journal-reports">查看奏报（${reports}）</button>`:'';
+ return `<section class="campaign-journal"><nav class="info-tabs" aria-label="日志分类">${Object.entries(tabs).map(([key,label])=>`<button class="button ${tab===key?'primary':'secondary'}" data-action="journal-tab" data-tab="${key}" aria-pressed="${tab===key}">${label}</button>`).join('')}${review}</nav><div class="campaign-journal-content" data-journal-tab="${tab}">${body||'<p class="muted">暂无记录</p>'}</div></section>`;
 }
 export function strategicAIMarkup(s){
  if(visionEnabled(s))return '';

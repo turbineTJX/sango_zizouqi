@@ -18,8 +18,9 @@ const port='4224',out='outputs/diplomacy-ui';mkdirSync(out,{recursive:true});
 // untouched opening treasury cannot pay this controlled proposal and journey.
 const planning=newCampaign(281,'guandu-200');fundCities(planning,9000);lordCity(planning,'cao').grain=2000;planning.grain=Math.floor(planning.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));
 planning.campaign.diplomacy.relations['cao:sunce']=55;planning.campaign.diplomacy.relations['cao:yuan']=85;
-// Liu Biao remains at the quoted settlement city through this fixture's first planning window.
-const pending=structuredClone(planning),{p,o}=proposeDiplomatic(pending,{goal:'buyGrain',direction:'commerce',other:'force-7'});untilDiplomatic(pending,()=>p.status==='pending'&&pending.campaign.phase==='executing');
+// No assignment pins the other ruler to the city during approval or signing.
+const pending=structuredClone(planning);
+const {p,o}=proposeDiplomatic(pending,{goal:'buyGrain',direction:'commerce',other:'force-7'});untilDiplomatic(pending,()=>p.status==='pending'&&pending.campaign.phase==='executing');
 const next=structuredClone(pending);untilDiplomatic(next,()=>next.campaign.phase==='planning');
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'on'},stdio:'pipe',windowsHide:true});let browser;
 try{
@@ -46,12 +47,8 @@ try{
   await mid.locator('.turn-seal').click();
   const [gift,counter]=gifts();
   const reviewGift=mid.locator(`[data-action="diplomacy-review"][data-proposal="${gift.id}"]`);
-  const deadline=Date.now()+60000;
-  while(Date.now()<deadline&&!await reviewGift.count()){
-   const confirm=mid.locator('.modal:visible').filter({has:mid.locator('.domestic-alert-list')}).getByRole('button',{name:'确认',exact:true});
-   if(await confirm.count())await confirm.click();
-   else await mid.waitForTimeout(150);
-  }
+  await reviewGift.waitFor({timeout:60000});
+  assert.equal(await mid.locator('[data-report-node]').filter({hasNot:mid.locator('[data-action="diplomacy-review"]')}).count(),0);
   assert.equal((await read(mid)).campaign.day,11);
   await reviewGift.click();
   await mid.screenshot({path:out+'/visitors-planning.png'});
@@ -136,7 +133,7 @@ try{
  const clock=review.locator('.turn-seal'),deadline=Date.now()+90000;
  while(Date.now()<deadline&&saved.campaign.day<=next.campaign.day+2&&!saved.campaign.diplomacy.contracts.some(x=>x.id===p.id)){
   const report=review.locator('.modal:visible').filter({has:review.locator('.domestic-alert-list')});
-  if(await report.count())await report.getByRole('button',{name:'确认',exact:true}).press('Enter');
+  if(await report.count())await report.getByRole('button',{name:'稍后处理',exact:true}).press('Enter');
   else if(!await review.locator('.modal-backdrop:visible').count()&&await clock.getAttribute('data-running')==='false')await clock.press('Enter');
   await review.waitForTimeout(250);
   saved=await review.evaluate(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));

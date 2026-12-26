@@ -9,9 +9,11 @@ import {cityForce} from '../city-units.mjs';
 import {assignDomestic,assignmentFor} from '../domestic.mjs';
 import {initializeVision,cityIntelligence,cityVisible,intelligenceWorld,updateVision,validateVision} from '../strategic-vision.mjs';
 import {planStrategicScouting,waitingForStrategicScout} from '../strategic-scouting-ai.mjs';
-import {advanceScouting,scoutAssignments,recallScout,scoutCandidates,dispatchScout,scoutRoute} from '../scouting.mjs';
+import {advanceScouting,scoutAssignments,recallScout,scoutCandidates,dispatchScout,scoutRoute,reconcileScouting} from '../scouting.mjs';
 import {initializeStrategicAI,planStrategicAI,evaluateOffensive,observeStrategicThreat,expeditionTiming} from '../strategic-ai.mjs';
 import {cityGoldCommitment} from '../city-budget.mjs';
+import {projectFactionTasks} from '../ai-policy/task-ledger.mjs';
+import {chronicleError} from '../ai-policy/chronicle.mjs';
 
 // A real city/unit front with deliberately separated visibility circles.
 function front(){
@@ -32,6 +34,27 @@ function assessment({s,home,targets}){
 const ownTasks=s=>scoutAssignments(s).filter(t=>t.faction==='yuan');
 const nextPlanning=s=>{s.campaign.day=(Math.floor((s.campaign.day-1)/10)+1)*10+1;s.turn=Math.floor((s.campaign.day-1)/10)+1;s.campaign.phase='planning';};
 function arrive(s){for(let days=0;ownTasks(s).some(t=>t.phase==='outbound')&&days<28;days++){s.campaign.day++;advanceScouting(s);validateVision(s);}assert.equal(ownTasks(s).length,0);}
+
+test('a besieged scout supervisor only defends the home city while the scout route is paused',()=>{
+ const {s,home}=front();planStrategicScouting(s,'yuan');
+ const [t]=ownTasks(s),u=home.units.find(u=>u.id===t.officerId);
+ const guard={id:'defender',defense:true,location:home.id,faction:home.owner,units:[u],route:[],target:null};
+ home.units=home.units.filter(v=>v!==u);s.armies.push(guard);
+ const siege={kind:'siege',cityId:home.id,armyIds:[guard.id],settled:false};
+ s.campaign.battles.push(siege);
+ const error=()=>{const p=projectFactionTasks(s);return chronicleError(p.tasks,p.capacities);};
+ assert.match(error(),/resource-conflict:officer/);
+ reconcileScouting(s);
+ assert.equal(t.paused,true);
+ const p=projectFactionTasks(s);
+ assert.equal(chronicleError(p.tasks,p.capacities),null);
+ const saved=p.steps.find(x=>x.id==='scout:'+t.id);
+ assert.deepEqual(saved.parents,['army:'+guard.id]);assert.equal(saved.kind,'suspended-scout');
+ assert.deepEqual(saved.route,[t.location,...t.route]);
+ guard.defense=false;assert.match(error(),/resource-conflict:officer/);
+ siege.settled=true;guard.disbanded=true;home.units.push(u);reconcileScouting(s);
+ assert.equal(t.paused,false);assert.ok(projectFactionTasks(s).tasks.some(x=>x.id==='scout:'+t.id));
+});
 
 test('AI scouting pays the common route fee while protecting committed city funds and existing work',()=>{
  const {s,home}=front(),gold=home.gold;planStrategicScouting(s,'yuan');assert.equal(ownTasks(s).length,2);assert.equal(home.gold+ownTasks(s).reduce((n,t)=>n+t.paidGold,0),gold);

@@ -62,9 +62,13 @@ export function staffSummaryMarkup(s,c){if(c.owner!==playerFaction(s))return '';
 export function importantDomesticEvent(phase,key,result={}){
  return importantActivityNode({category:'domestic',phase,key,result});
 }
-// Keep the original unread entry for save retention, but only interrupt when a reply is possible.
+// Reports can be read without stopping the campaign. Only a live offer
+// with a player decision may open the report window automatically.
 export function pendingDomesticAlerts(s){
  return pendingActivityReports(s).filter(e=>e.category!=='diplomacy'||e.phase!=='pending'||canReviewDiplomaticReport(s,e));
+}
+export function pendingReportDecisions(s){
+ return s.campaign.activity.nodes.filter(n=>!n.read&&n.category==='diplomacy'&&n.phase==='pending'&&canReviewDiplomaticReport(s,n));
 }
 export const acknowledgeDomesticAlerts=acknowledgeActivityReports;
 export function domesticAlertsMarkup(s,events){

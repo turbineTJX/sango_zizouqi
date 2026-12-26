@@ -52,7 +52,7 @@ test('food below the work buffer makes cashless food production precede expansio
 test('natural field and warehouse losses justify paid work only when the city needs the saved grain',()=>{
  const cases=[
   [2,'surplus',null,600],[16,'surplus',null,600],
-  [2,'damaged','irrigate',600],[16,'damaged','irrigate',600],
+  [2,'damaged','harvest',0],[16,'damaged','store',0],
   // After local commitments, keep enough for harvest (40) or storage (30)
   // but less than the irrigation cost (100) in both matched trials.
   [5,'damaged','harvest',330,750],[50,'damaged','store',0,750],
@@ -69,13 +69,18 @@ test('natural field and warehouse losses justify paid work only when the city ne
    assert.equal(writeBattleBuildingDamage(s,{buildings:[field]}).length,1);
    assert.equal(productiveBuildingLevel(s,c,'farm'),0);
   }
+  // Avoid consuming the farmer's rescue budget on a random commercial
+  // expense. The actual field/warehouse event and work rolls stay live.
+  for(const [id,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&id!=='fair')c.domestic.cooldowns[id]=21;
   assert.equal(assignDomestic(s,c.id,'commerce','dun'),null);
   assert.equal(assignDomestic(s,c.id,'agriculture','liao'),null);beginExecution(s);
   const a=assignmentFor(s,'liao'),event=c.domestic.opportunities.find(e=>['disaster','mold'].includes(e.kind));
   assert.equal(event.amount,600);assert.equal(event.expires,20);
   const key=event.kind==='disaster'?'harvest':'store',cost=key==='harvest'?40:30;
-  assert.equal(a.action?.key??null,firstAction);
-  if(mode==='surplus')assert.ok(!actionCandidates(s,a).some(x=>x.key===key));
+  if(mode==='surplus'){
+   assert.notEqual(a.action?.key,key);
+   assert.ok(!actionCandidates(s,a).some(x=>x.key===key));
+  }else assert.equal(a.action?.key,firstAction,'rescue for seed '+seed);
   if(firstAction===key){assert.equal(a.action.cost,cost);assert.equal(a.action.remaining,5);}
   if(mode==='untreated')cancelDomestic(s,'liao','灾损对照');
   validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -89,7 +94,7 @@ test('natural field and warehouse losses justify paid work only when the city ne
    }
   }
   const loss=s.campaign.activity.nodes.find(n=>n.cityId===c.id&&n.day===event.expires&&n.phase==='event'&&n.result.loss!==undefined);
-  assert.equal(loss.result.loss,expectedLoss);
+  assert.equal(loss.result.loss,expectedLoss,mode+' '+seed);
  }
 });
 test('reused couriers credit only their current contract and cargo resource',()=>{

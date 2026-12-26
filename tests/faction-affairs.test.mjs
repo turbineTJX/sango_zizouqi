@@ -55,9 +55,13 @@ test('when one worker claims the building site the other covers a real vacancy f
   const s=newCampaign(417,'warlords-194','force-24',{allAI});
   if(!allAI)assert.equal(fillFactionAppointments(s).count,2);
   beginDomesticTurn(s);
-  const rows=posts(s,'town-24').map(([dir,id,auto])=>[dir,id,auto,assignmentFor(s,id).action?.key]);
+  const rows=posts(s,'town-24').map(([dir,id,auto])=>{
+   const work=assignmentFor(s,id).action;
+   return [dir,id,auto,work?.recruitMode||work?.key];
+  });
   assert.equal(rows.length,2);
   assert.ok(rows.every(([, ,auto,work])=>auto&&work));
+  assert.deepEqual(rows.map(r=>r[3]),['build_commerce','replenish']);
   return rows;
  };
  assert.deepEqual(play(true),play(false));

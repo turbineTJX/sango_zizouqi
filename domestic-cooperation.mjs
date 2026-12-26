@@ -36,6 +36,18 @@ export function cooperationProfile(s,actor,helper,work){
 // capacity, and the city has a single running total even if both workers finish.
 export const pairFactor=profile=>profile?.gain>=R.matchedFactor-1?1+profile.gain:1;
 export const cooperationFactor=r=>r?.success?pairFactor(r):1;
+// Only actual progress on a paid building or technology can save work.
+// Troop, food and storage limits never turn into a different reward.
+export function cooperationSavingRate(profile){
+ const factor=pairFactor(profile);
+ return factor===R.excellentFactor?R.excellentSaving:factor===R.matchedFactor?R.matchedSaving:0;
+}
+export const savingLimit=paid=>Math.floor(paid*R.savingLimit/100);
+export const specialistSaving=paid=>Math.floor(paid*R.specialistSaving/100);
+export function projectSaving(profile,paid,extra,total){
+ if(!(paid>0&&extra>0&&total>0))return 0;
+ return Math.floor(paid*Math.min(cooperationSavingRate(profile)/100,extra/total));
+}
 export function constructionHelp(r,remaining){
  if(!r?.success)return 0;
  const factor=cooperationFactor(r);

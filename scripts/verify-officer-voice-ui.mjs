@@ -155,6 +155,9 @@ try{
  }
  assert.ok(completionFixture,'prepare the day before a successful rescue report');
  await importSaveFixture(map,serializeCampaign(completionFixture));await map.locator('.national-world').waitFor();await map.locator('[data-action="campaign-run"]').click();
+ const {openJournalReports,closeJournalReports,waitForSavedDay}=await import('./journal-reports-ui.mjs');
+ await waitForSavedDay(map,completionFixture.campaign.day+1);
+ await openJournalReports(map);
  await map.waitForFunction(()=>heardExpectedVoice('complete'),{},{timeout:20000});await map.screenshot({path:out+'strategy-report-desktop.png'});
  const completion=await map.evaluate(()=>spoken.find(l=>l.event==='complete'));assert.ok(completion.reportId);
  assert.ok(completion.recorded&&completion.id.startsWith('character-'+officer.id+'-complete'),'the actual executing officer uses the new pack');
@@ -162,10 +165,7 @@ try{
  assert.match(await map.locator('#officer-voice [data-voice-name]').innerText(),/任务完成/);
  await map.setViewportSize({width:390,height:844});assert.ok(await map.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await map.screenshot({path:out+'strategy-report-mobile.png'});
  const strategicSamples=await map.evaluate(()=>spoken);
- await map.locator('.modal [data-action="close"]').first().click();assert.equal(await map.evaluate(()=>liveAudio.officerVoice.current),null,'leaving the report immediately stops its speech');
- // Dismissing an automatic report resumes the map. Pause before the next day's reports.
- const running=map.locator('[data-action="campaign-run"][data-running="true"]');
- if(await running.isVisible())await running.click();
+ await closeJournalReports(map);assert.equal(await map.evaluate(()=>liveAudio.officerVoice.current),null,'leaving the report immediately stops its speech');
  const afterClose=await map.evaluate(()=>spoken.length);await map.locator('[data-action="settings"]').click();await map.waitForTimeout(300);
  assert.equal(await map.evaluate(()=>spoken.length),afterClose,'browsing settings does not replay or invent speech');await map.locator('.modal [data-action="close"]').click();
  await map.reload();await map.locator('.national-world').waitFor();await instrument(map);await map.locator('[data-action="settings"]').click();await map.waitForTimeout(300);assert.equal(await map.evaluate(()=>spoken.length),0,'loading existing reports must not replay speech');

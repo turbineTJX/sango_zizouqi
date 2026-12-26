@@ -20,6 +20,10 @@ const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 const town=(s,id='xuchang')=>s.cities.find(c=>c.id===id);
 const officer=(s,name,city='xuchang')=>cityPersonnel(s,city).find(o=>o.unit.name===name).unit;
 const state=(seed=37)=>newCampaign(seed,'guandu-200');
+// These cases settle a particular fair, independently of the weighted draw.
+function openMarketOnly(s){
+ for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='fair')town(s).domestic.cooldowns[key]=21;
+}
 const lead=(s,kind)=>localOpportunities(s,town(s)).find(o=>o.kind===kind);
 const envoy=(s,name)=>({officerId:officer(s,name).id,direction:'friendship',homeCity:'xuchang',faction:'cao'});
 function turn(s,afterStart){
@@ -51,6 +55,7 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
  assert.equal(domesticOutlook(s,town(s),officer(s,'袁涣'),'commerce').key,'build_commerce');
  assert.match(opportunityPanel(s),/沿途商路/);assert.match(harvestStripMarkup(s),/鄢陵/);
  assert.equal(serializeCampaign(s),before);
+ openMarketOnly(s);
  assert.equal(assignDomestic(s,'xuchang','commerce',worker),null);
  turn(s);s=restore(s);
  assert.equal(lead(s,'market'),undefined);
@@ -70,7 +75,14 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
  turn(s);s=restore(s);
  const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===id);
  assert.equal(p.status,'pending');assert.equal(p.introduction.amountUsed,90);
- assert.equal(lead(s,'merchant'),undefined);assert.equal(lead(s,'letter'),undefined);
+ // The introduction was spent. The next fair may already have supplied a new one.
+ const next=lead(s,'merchant');
+ if(next){
+  assert.ok(next.day>receipt.day);
+  assert.deepEqual(next.people,[worker]);
+  assert.ok(s.campaign.activity.nodes.some(n=>n.key==='fair'&&n.officerId===worker&&n.phase==='complete'&&n.day===next.day));
+ }
+ assert.equal(lead(s,'letter'),undefined);
  assert.equal(s.campaign.diplomacy.relations['cao:sunce']??0,relation);
  assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);assert.equal(lead(s,'letter'),undefined);
  turn(s);s=restore(s);
@@ -84,6 +96,7 @@ test('商路可以节省时间，部分开市仍按实入库，不能冒领商�
  for(let day=1;day<=10;day++){s.campaign.day=day;advanceScouting(s);}
  s.campaign.day=11;s.turn=2;
  assert.equal(assignDomestic(s,'xuchang','commerce',worker.id),null);
+ openMarketOnly(s);
  s.campaign.phase='executing';
  beginDomesticTurn(s);
  for(let day=11;day<17;day++){s.campaign.day=day;finishDomesticDay(s);}

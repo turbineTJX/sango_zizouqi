@@ -67,6 +67,11 @@ test('the concrete Xun Yu and Xiahou Dun market story loses real reserves and lo
  assert.equal(base.c.manpower,before-800);assert.equal(base.c.gold,gold);assert.equal(r.relationship.delta,-12);assert.equal(relationshipInfo('person-255','dun',s.relationshipScores,s.relationshipTypes).score,r.relationship.after);
  const report=pendingActivityReports(s).find(n=>n.phase==='incident');assert.match(report.text,/荀彧.+夏侯惇强夺/);assert.match(report.text,/预备兵减少800.+友好度下降12/);assert.equal(reportTone(report),'concern');
  for(const id of [r.sourceOfficerId,r.otherOfficerId])assert.ok(officerActivityDays(s,id,{beforeDay:report.day}).rows.some(d=>d.actions.some(a=>a.nodeId===report.id)));restore(s);
+ acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
+ days(s,11);
+ const planning=restore(s),snapshot=serializeCampaign(planning);
+ assert.match(factionAffairsMarkup(planning),/上旬纪事.*强夺市货/s);
+ assert.equal(serializeCampaign(planning),snapshot);
 });
 test('one commercial officer encounters good and bad farming and training stories with real colleagues',()=>{
  const base=fixture();for(const code of ['protectHarvest','wasteGrain','enlistHelp','bullyRecruits']){
@@ -109,6 +114,14 @@ test('positive stories improve friendship and saved settlement never rerolls or 
  assert.doesNotMatch(cityDomesticMarkup(f.s,f.c.id),/data-city-incident/);assert.match(factionAffairsMarkup(f.s),/已结算/);pendingActivityReports(f.s);assert.equal(serializeCampaign(f.s),before);
  const reports=pendingActivityReports(f.s);acknowledgeActivityReports(f.s,reports.map(n=>n.id));assert.equal(pendingActivityReports(restore(f.s)).length,0);acknowledgeActivityReports(copy,reports.map(n=>n.id));
  advanceCampaignDay(f.s);advanceCampaignDay(copy);assert.equal(serializeCampaign(f.s),serializeCampaign(copy));assert.equal(f.s.campaign.domestic.incidents.events.length,1);days(f.s,11);restore(f.s);
+ const planning=restore(f.s),saved=serializeCampaign(planning);
+ assert.match(factionAffairsMarkup(planning),/上旬纪事.*市肆解纷/s);
+ assert.equal(serializeCampaign(planning),saved);
+ const other=structuredClone(planning);
+ other.campaign.domestic.incidents.events.find(e=>e.id===r.id).participants[0].faction='sunce';
+ assert.ok(!factionAffairsMarkup(other).includes('data-city-incident="'+r.id+'"'));
+ days(planning,21);
+ assert.ok(!factionAffairsMarkup(planning).includes('data-city-incident="'+r.id+'"'));
 });
 test('unapproved work and nonresident characters never generate a story',()=>{
  const s=peacefulCities(newCampaign(7));fundCities(s,40000);const c=s.cities.find(c=>c.id==='xuchang'),id=s.campaign.idle.find(o=>o.location===c.id).unit.id;for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='technology'&&key!=='research')c.domestic.cooldowns[key]=10000;c.budget.goldReserve=c.gold;assignDomestic(s,c.id,'technology',id);beginExecution(s);assert.ok(assignmentFor(s,id).proposal);assert.equal(advanceCampaignDay(s).proposals,true);assert.equal(s.campaign.domestic.incidents.events.length,0);

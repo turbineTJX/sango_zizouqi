@@ -10,21 +10,31 @@ const policies={
 };
 export const administrationStyle=u=>policies[u?.personality];
 
-// Retain the former shortlist. A large need still beats a personal preference.
-export function chooseDomesticWork(options,actions,actor,governor,hasSpecialty,draw=0){
- const first=options[0];
- if(!first)return null;
+// Preview and execution use the same weights. Only execution takes a draw.
+// Every ten points double the relative weight. Subtract the largest score
+// before exponentiating so even a very strong specialist has a finite weight.
+export function domesticWorkChoices(options,actions,actor,governor,hasSpecialty){
+ if(!options.length)return [];
  const personal=administrationStyle(actor),policy=administrationStyle(governor);
- const best=[];
- let highest=-Infinity;
- for(const p of options){
-  if(p.score<first.score-14)break;
+ const urgent=options.filter(p=>p.urgent);
+ const choices=(urgent.length?urgent:options).map(p=>{
   const d=actions[p.key];
   const value=p.score+(hasSpecialty(d,p)?14:0)+(personal?.prefers(d,p)?5:0)+(policy?.prefers(d,p)?9:0);
-  if(value>highest){best.length=0;highest=value;}
-  if(value===highest)best.push(p);
+  return {pick:p,value};
+ }).sort((a,b)=>b.value-a.value);
+ let total=0;
+ for(const choice of choices){
+  choice.weight=2**((choice.value-choices[0].value)/10);
+  total+=choice.weight;
  }
- return best[Math.floor(draw*best.length)];
+ return choices.map(({pick,weight})=>({pick,probability:weight/total}));
+}
+export function chooseDomesticWork(choices,draw){
+ for(const {pick,probability} of choices){
+  if(draw<probability)return pick;
+  draw-=probability;
+ }
+ return choices.at(-1)?.pick??null;
 }
 
 // Only compare candidates that have passed contact, visibility and slot checks.

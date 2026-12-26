@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 314,
-  "referenceHash": "c11e0343e3ce953ec0dd6b437e0eb72f51b3bb6169a11858609c44122e50bcbd",
+  "screenshots": 319,
+  "referenceHash": "2851bde3375c43f7cbf2db346f3992d4bb26adb5ac36cc4bd34465f1164e61cf",
   "items": [
     {
       "id": "action-85",
@@ -214,6 +214,7 @@
         "appointment",
         "appointment-selected",
         "appointment-column",
+        "appointment-probability",
         "appointment-cooperation",
         "appointment-landscape",
         "opportunity-fair",
@@ -231,7 +232,9 @@
         "city-work-count",
         "city-work",
         "domestic-jobs",
-        "domestic-job-detail"
+        "domestic-job-detail",
+        "incident-review",
+        "incident-receipt"
       ]
     },
     {
@@ -974,6 +977,8 @@
       "id": "action-94",
       "name": "处理奏报",
       "screenshots": [
+        "journal-reports",
+        "incident-optional",
         "reports",
         "report-detail"
       ]
@@ -1003,6 +1008,7 @@
       "name": "查看当前动态与日志",
       "screenshots": [
         "journal",
+        "journal-reports",
         "officer"
       ]
     },

@@ -3,6 +3,7 @@ import TECHNOLOGIES from './data/design/technologies.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {playerFaction} from './player-faction.mjs';
+import {campaignTurn} from './campaign-calendar.mjs';
 import {validMeritGrowth,PROGRESSION} from './progression.mjs';
 import {activityBySource} from './activity-query-index.mjs';
 import {governorApprover} from './city-governance.mjs';
@@ -74,6 +75,16 @@ function reportedMeritPairs(s){
 export function pendingActivityReports(s){
  const covered=new Set(reportedMeritPairs(s).values());
  return (s.campaign?.activity?.nodes||[]).filter(n=>n.faction===playerFaction(s)&&importantActivityNode(n)&&!n.read&&!covered.has(n.id)).sort((a,b)=>a.sequence-b.sequence);
+}
+// Resolved events never need a reply. Keep their original receipts for the
+// current and previous ten-day turn, including stories settled by a governor.
+export function recentActivityReports(s){
+ const previousTurn=campaignTurn(s.campaign.day)-1,own=playerFaction(s);
+ const covered=new Set(reportedMeritPairs(s).values());
+ return s.campaign.activity.nodes.filter(n=>n.faction===own&&campaignTurn(n.day)>=previousTurn&&!covered.has(n.id)&&
+  !(n.category==='diplomacy'&&n.phase==='pending')&&
+  (importantActivityNode(n)||n.category==='domestic'&&['incident','event'].includes(n.phase)))
+  .sort((a,b)=>b.day-a.day||a.sequence-b.sequence);
 }
 export function acknowledgeActivityReports(s,ids){
  const selected=new Set(ids);for(const [outcome,merit]of reportedMeritPairs(s))if(selected.has(outcome))selected.add(merit);

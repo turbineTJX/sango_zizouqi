@@ -1,3 +1,4 @@
+import {openJournalReports} from './journal-reports-ui.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
@@ -27,7 +28,7 @@ try{
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await addSaveFixture(page,(save,seedSave)=>seedSave('sango-sovereign-v2',save),opening);
+ await addSaveFixture(page,(save,seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',save);},opening);
  await page.goto('http://127.0.0.1:'+port+'/#strategy');
  const begin=page.locator('[data-action="campaign-begin"]');
  const manage=page.locator('.modal [data-action="map-object-manage"][data-id="xuchang"]');
@@ -43,9 +44,11 @@ try{
  await page.locator('.modal').waitFor({state:'hidden'});
  await importSaveFixture(page,serializeCampaign(s));
  await page.locator('[data-action="campaign-run"]').click();
- await reports.first().waitFor();
- const pending=await ids();
- const source=reports.locator('[data-action="campaign-info-detail"][data-kind="city"]').first();
+ await begin.waitFor();
+ await openJournalReports(page);
+ const pending=(await saved()).campaign.activity.nodes.filter(n=>n.result.loss===200&&n.cityId===city.id).map(n=>n.id);
+ assert.equal(pending.length,1);
+ const source=page.locator(`[data-report-node="${pending[0]}"]`).locator('[data-action="campaign-info-detail"][data-kind="city"]').first();
  await source.click();
  await manage.click();
  await page.locator('.modal').waitFor({state:'hidden'});
@@ -53,7 +56,8 @@ try{
  const current=await saved();
  assert.ok(pending.every(id=>current.campaign.activity.nodes.some(n=>n.id===id&&!n.read)));
  await begin.click();
- await reports.first().waitFor();
+ await page.locator('[data-action="campaign-run"]').waitFor();
+ await openJournalReports(page);
  // The new turn can also produce fresh reports.
  const resumed=await ids();
  for(const id of pending)assert.equal(resumed.filter(value=>value===id).length,1,id);

@@ -28,7 +28,7 @@ export function officerRecommendation(s,u,p){
   const defs=Object.values(ACTIONS).filter(d=>d.direction===p.direction),ability=u[DIRECTION_STATS[p.direction]]??0;
   traits=domesticDirectionTraits(u,defs);
   const estimate=c&&['technology','talent'].includes(p.direction)?knownTalentWorld(s,c.owner):s;
-  const choices=c?actionCandidates(estimate,{cityId:c.id,direction:p.direction,officerId:u.id,lastKey:null,failures:0},{preview:true}):[];
+  const choices=c?actionCandidates(estimate,{cityId:c.id,direction:p.direction,officerId:u.id,automatic:!!p.automatic,lastKey:null,failures:0},{preview:true}):[];
   // Rank appointments by their displayed main attribute and related traits.
   // Actual work selection and results keep their own shared execution rules.
   score=ability+(traits.length?DOMESTIC_RECOMMENDATION_RULES.relatedTraitBonus:0);

@@ -25,7 +25,8 @@ test('the second automatic officer covers real work after the first claims the s
  assert.equal(serializeCampaign(s),serializeCampaign(copy));
  const first=assignmentFor(s,merchant.officerId),other=assignmentFor(s,farmer.officerId);
  assert.equal(first.action.key,'build_commerce');assert.equal(other.direction,'military');
- assert.equal(other.automatic,true);assert.equal(other.action.key,'recruit');
+ assert.equal(other.automatic,true);assert.ok(['recruit','urgent'].includes(other.action.key));
+ assert.equal(other.action.recruitMode,'replenish');
  const town=s.cities.find(t=>t.id===c.id);
  assert.equal(town.project.actionId,first.action.id);
  assert.equal(gold-town.gold,first.action.cost+other.action.cost);

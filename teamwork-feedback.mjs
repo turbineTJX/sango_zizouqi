@@ -65,7 +65,7 @@ export function teamworkFacts(s,nodes){
    const def=ACTIONS[r.actionKey],percent=fractionalBenefit(def);
    const amount=v=>gainText(v*(percent?100:1))+(percent||r.mode==='chance'?'%':'');
    const changes=Number.isFinite(r.before)&&Number.isFinite(r.after)?{before:amount(r.before),after:amount(r.after)}:{};
-   add(85,'合力',[r.helperId],actor,def?.name,gain,{job:def?.kind,...changes,rapport:r.relationGain>0?'+'+r.relationGain:undefined});
+   add(85,'合力',[r.helperId],actor,def?.name,gain,{job:def?.kind,...changes,...(r.savedGold?{extra:'节省 '+integerText(r.savedGold)+' 金'}:{}),rapport:r.relationGain>0?'+'+r.relationGain:undefined});
   }
   const g=completed&&r.supervision;
   if(g&&Array.isArray(g.supervisors)&&(g.gain>0||r.actual>0||r.changed)){

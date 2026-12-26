@@ -15,7 +15,8 @@ export const DOMESTIC_COOPERATION_RULES=Object.freeze({
  close:70,matchedDistance:25,excellentDistance:10,
  familiar:50,similarDistance:5,similarAbility:60,
  matchedAbility:70,excellentAbility:80,matchedChance:80,excellentChance:90,
- matchedFactor:3,excellentFactor:5,progressDays:5,helpMax:25
+ matchedFactor:3,excellentFactor:5,progressDays:5,helpMax:25,
+ matchedSaving:10,excellentSaving:45,specialistSaving:20,savingLimit:50
 });
 export const CITY_TEAMWORK_RULES=Object.freeze({
  introductionDivisor:2,cityRouteDivisor:4,marketRelayDivisor:10,

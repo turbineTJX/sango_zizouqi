@@ -1,4 +1,6 @@
-import {strategicView,campaignBattleOutcome} from '../strategic-view.mjs';
+import {strategicView,campaignBattleOutcome,campaignJournalMarkup} from '../strategic-view.mjs';
+import {recentActivityReports,appendActivityNode} from '../activity-nodes.mjs';
+import {pendingReportDecisions} from '../domestic-feedback.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +15,27 @@ import {resolveOfficerLoss,fateRoll} from '../officer-fates.mjs';
 import {peacefulCities,fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
+test('settled reports are optional, faction private and reviewable through the next turn without another settlement',()=>{
+ const s=peacefulCities(newCampaign(5)),c=s.cities.find(c=>c.id==='xuchang');
+ c.domestic.opportunities.push({kind:'mold',expires:1,amount:200,saved:0});
+ beginExecution(s);advanceCampaignDay(s);
+ const loss=recentActivityReports(s).find(n=>n.result.loss===200);
+ assert.ok(loss);
+ const other=appendActivityNode(s,{sourceId:'foreign',faction:'sunce',category:'domestic',phase:'event',text:'外城灾损'});
+ assert.ok(!recentActivityReports(s).includes(other));
+ assert.deepEqual(pendingReportDecisions(s),[]);
+ const before=serializeCampaign(s);
+ assert.match(campaignJournalMarkup(s),/data-action="journal-reports"/);
+ assert.match(domesticAlertsMarkup(s,recentActivityReports(s)),new RegExp('data-report-node="'+loss.id+'"'));
+ assert.equal(serializeCampaign(s),before);
+ while(s.campaign.day<21){
+  if(s.campaign.phase==='planning')beginExecution(s);
+  assert.ok(advanceCampaignDay(s).dayEnded);
+  if(s.campaign.day===11||s.campaign.day===20)assert.ok(recentActivityReports(restore(s)).some(n=>n.id===loss.id));
+ }
+ assert.ok(!recentActivityReports(restore(s)).some(n=>n.id===loss.id));
+ assert.ok(!s.campaign.activity.nodes.some(n=>n.id===loss.id));
+});
 function buildFixture(){const s=peacefulCities(newCampaign(81)),c=s.cities.find(c=>c.id==='xuchang'),u=cityStaffStatus(s,c).idle[0].unit;fundCities(s,40000);for(const [key,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&key!=='build_commerce')c.domestic.cooldowns[key]=1000;assignDomestic(s,c.id,'commerce',u.id);beginExecution(s);return {s,c,u};}
 test('a construction receipt links the exact daily fact, survives reload and stays out of immediate reports',()=>{
  const {s,u}=buildFixture();assert.equal(pendingDomesticAlerts(s).filter(e=>e.officerId===u.id).length,0);

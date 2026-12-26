@@ -54,12 +54,13 @@ export default {
       "id": "capture",
       "name": "缴获",
       "parameters": {
-        "trigger": "战后机会",
-        "probability": null,
-        "duration": null
+        "trigger": "玩家在战后仍持有的非路口据点获胜，败方编有攻城或弩兵",
+        "probability": 1,
+        "expiresAfterDays": 30,
+        "action": "imitate"
       },
-      "source": "domestic.mjs",
-      "todo": "核对战后产生条件、有效期与可用技术；未知值未填"
+      "source": "campaign-settlement.mjs",
+      "todo": "现行规则只给玩家胜方，连续获胜可以叠加。仿制改良仍须有本城可研项目。"
     }
   ]
 };

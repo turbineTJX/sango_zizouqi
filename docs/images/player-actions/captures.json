@@ -56,8 +56,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:33:00.539Z",
-    "sourceHash": "91acf9698a2a1e8002e1043d37536910c7b8503e2c97ff739345ba4167f653b0"
+    "capturedAt": "2026-12-26T11:20:36.476Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "appointment-selected": {
     "title": "比较同岗协作机会并确认任命",
@@ -68,8 +68,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:54:44.380Z",
-    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
+    "capturedAt": "2026-12-26T11:20:37.018Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "governor": {
     "title": "比较施政倾向、最高加成和每旬常规增收",
@@ -1440,7 +1440,7 @@
     "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
   },
   "reports": {
-    "title": "战略奏报与查看事项",
+    "title": "从日志查看签约奏报与相关事项",
     "file": "images/player-actions/reports.webp",
     "group": "reports",
     "sample": "许昌设施、技术完成与人才签约的隔离演示",
@@ -1448,8 +1448,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:33:56.488Z",
-    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
+    "capturedAt": "2026-12-26T12:27:50.080Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "harvest": {
     "title": "旬收获与城仓净变化",
@@ -1460,8 +1460,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:21:59.059Z",
-    "sourceHash": "bbfd7ef66f8887a7fab3398a19ea09b453e2ad16ead8daeaac10ce42fb9101df"
+    "capturedAt": "2026-12-26T12:27:51.681Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "standalone-report": {
     "title": "下邳战果、战场回放、战斗日志与重试选项",
@@ -2096,8 +2096,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:01:11.278Z",
-    "sourceHash": "29a341804a504da19405d4414d2cb20f57c5b4e8d3d7b4172fa059eead761573"
+    "capturedAt": "2026-12-26T11:30:39.029Z",
+    "sourceHash": "deaa2529eb29834cc730b62294895f196389eff78c3d59fa33e51c1075881868"
   },
   "loyalty-assigned": {
     "title": "人才负责人已委任，安抚须实际办理才提高忠诚",
@@ -2732,8 +2732,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:21:56.686Z",
-    "sourceHash": "bbfd7ef66f8887a7fab3398a19ea09b453e2ad16ead8daeaac10ce42fb9101df"
+    "capturedAt": "2026-12-26T12:27:50.587Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "battle-attributes": {
     "title": "完整属性整数显示，移速与攻速采用整数百分比",
@@ -3032,8 +3032,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:34:08.698Z",
-    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
+    "capturedAt": "2026-12-26T12:28:00.270Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "deployment-drop": {
     "title": "拖动松手立即换位，羁绊栏保持显示",
@@ -3272,8 +3272,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-25T09:54:47.363Z",
-    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
+    "capturedAt": "2026-12-26T11:20:42.178Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "appointment-results": {
     "title": "本旬任职成效与办理结果",
@@ -3284,8 +3284,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:34:03.851Z",
-    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
+    "capturedAt": "2026-12-26T12:27:54.270Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "appointment-results-mobile": {
     "title": "手机横屏查看任职成效",
@@ -3296,8 +3296,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T11:34:04.430Z",
-    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
+    "capturedAt": "2026-12-26T12:27:54.901Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "governor-supervision": {
     "title": "以六类具体事务比较太守督办效果",
@@ -3332,8 +3332,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T11:34:06.592Z",
-    "sourceHash": "35b21d3f77107d024b1500bc77684cef0c4b211fd45b8d80bc5f2cc4cdf6c0f9"
+    "capturedAt": "2026-12-26T12:27:57.578Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "ability-overview": {
     "title": "按兵种查阅战法，枪兵页列出六招",
@@ -3380,8 +3380,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-17T03:18:54.459Z",
-    "sourceHash": "3da5c3e74c192987d9b15112ba10cb7725ba4520a46e464084d8f697a4a636d6"
+    "capturedAt": "2026-12-26T11:32:23.207Z",
+    "sourceHash": "b88e1b80f8628b749bf141397630b28d8fb1c30ed684b4acc250ebba45e41dc6"
   },
   "opportunity-harvest": {
     "title": "从旬收获查看开市成果及本城下一次出使机会",
@@ -3434,14 +3434,14 @@
   "talent-rapport": {
     "title": "比较人才负责人接洽同一人时的预估进展",
     "file": "images/player-actions/talent-rapport.webp",
-    "group": "talentPay",
+    "group": "opportunities",
     "sample": "官渡本地接洽演示，许昌增兵一千，张绣在宛访得胡车儿",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:06:08.383Z",
-    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
+    "capturedAt": "2026-12-26T11:32:38.101Z",
+    "sourceHash": "b88e1b80f8628b749bf141397630b28d8fb1c30ed684b4acc250ebba45e41dc6"
   },
   "talent-signed": {
     "title": "胡车儿签约，查看举荐、经办、接洽次数和实际总费用",
@@ -3524,8 +3524,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:06:47.109Z",
-    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
+    "capturedAt": "2026-12-26T11:30:10.591Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "traits-envoy": {
     "title": "董昭的履约回礼，指向图标查看用途",
@@ -3548,8 +3548,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:07:02.088Z",
-    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
+    "capturedAt": "2026-12-26T11:30:28.799Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "traits-recruit-landscape": {
     "title": "手机横屏比较登用王凌的人选",
@@ -3560,8 +3560,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-20T16:06:47.595Z",
-    "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
+    "capturedAt": "2026-12-26T11:30:11.096Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "local-research": {
     "title": "许昌获得商路，点郭嘉预计先办的商税法查看缘由",
@@ -3572,8 +3572,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T10:15:38.560Z",
-    "sourceHash": "cd86e3e3bb5e6883f96f947be48c31a315df9dacc37edfea8fa7bb680b7c330b"
+    "capturedAt": "2026-12-26T11:29:16.050Z",
+    "sourceHash": "16922f8573fa2d2907fc61b6106f4993cafba6db089fd7d35250a95fd4cbc9b1"
   },
   "local-research-mobile": {
     "title": "手机横屏查看商路期限与许昌研成后的用途",
@@ -3584,8 +3584,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-16T10:15:39.773Z",
-    "sourceHash": "cd86e3e3bb5e6883f96f947be48c31a315df9dacc37edfea8fa7bb680b7c330b"
+    "capturedAt": "2026-12-26T11:29:16.746Z",
+    "sourceHash": "16922f8573fa2d2907fc61b6106f4993cafba6db089fd7d35250a95fd4cbc9b1"
   },
   "local-breakthrough": {
     "title": "旬收获显示商税法在本城新增的用途",
@@ -3692,8 +3692,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:54:46.162Z",
-    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
+    "capturedAt": "2026-12-26T11:20:40.696Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "siege-deployment": {
     "title": "散阵的前锋接敌，荀攸在中军持投石车攻门",
@@ -3812,8 +3812,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:54:44.865Z",
-    "sourceHash": "512d8d9eafdfccc668b20ea31250d956f06b2d0da7f7ef307fdee0ed5ee4a854"
+    "capturedAt": "2026-12-26T11:20:37.544Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
   },
   "opening-officer": {
     "title": "比较各人能带回的侦察收获",
@@ -3980,8 +3980,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:18:41.049Z",
-    "sourceHash": "43fc8307489e8ed445988ddcc6cf744a4594b233491dcb660aa931600d2b66e5"
+    "capturedAt": "2026-12-26T12:28:00.838Z",
+    "sourceHash": "6d5e983e90987afb2778fe51f99a3785a282aa67155465b8973399b7e33be69d"
   },
   "waiting-people": {
     "title": "指向任一头像查看这名武将正在办理的事务",
@@ -4042,5 +4042,65 @@
     },
     "capturedAt": "2026-12-26T09:48:09.560Z",
     "sourceHash": "6bf9bf1bf5930e69fbf88522152097a45ab14b1f6d1dbcd39bee904e19c18d63"
+  },
+  "appointment-probability": {
+    "title": "点先办概率比较郭嘉当前可办的事务和适用特性",
+    "file": "images/player-actions/appointment-probability.webp",
+    "group": "appointments",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-26T11:20:39.121Z",
+    "sourceHash": "ec284d5ce584389a049639548421de965f6faf6bbc7a56d9d9d062ba3de3c33c"
+  },
+  "incident-review": {
+    "title": "内政页下方可查本方城池的上旬纪事",
+    "file": "images/player-actions/incident-review.webp",
+    "group": "incidentReview",
+    "sample": "许昌强夺市货，到下一旬主动核对实际损失",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-26T12:27:38.496Z",
+    "sourceHash": "db5f7a38d319c3f70d82e676a2aaf3889f8b9e8684cf31db1d70bbb10252cb14"
+  },
+  "incident-receipt": {
+    "title": "核对荀彧和夏侯惇的交情及事发时实际扣除的预备兵",
+    "file": "images/player-actions/incident-receipt.webp",
+    "group": "incidentReview",
+    "sample": "许昌强夺市货，到下一旬主动核对实际损失",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-26T12:27:38.916Z",
+    "sourceHash": "db5f7a38d319c3f70d82e676a2aaf3889f8b9e8684cf31db1d70bbb10252cb14"
+  },
+  "journal-reports": {
+    "title": "从日志打开本旬与上旬的奏报",
+    "file": "images/player-actions/journal-reports.webp",
+    "group": "incidentReview",
+    "sample": "许昌强夺市货，到下一旬主动核对实际损失",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-26T12:27:36.741Z",
+    "sourceHash": "db5f7a38d319c3f70d82e676a2aaf3889f8b9e8684cf31db1d70bbb10252cb14"
+  },
+  "incident-optional": {
+    "title": "查看已结算的人物纪事及其他城中消息",
+    "file": "images/player-actions/incident-optional.webp",
+    "group": "incidentReview",
+    "sample": "许昌强夺市货，到下一旬主动核对实际损失",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-26T12:27:37.356Z",
+    "sourceHash": "db5f7a38d319c3f70d82e676a2aaf3889f8b9e8684cf31db1d70bbb10252cb14"
   }
 }

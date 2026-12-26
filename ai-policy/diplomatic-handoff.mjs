@@ -2,7 +2,7 @@ import {servingPeople} from '../serving-people.mjs';
 import {dismissDiplomat} from '../diplomatic-operations.mjs';
 import {isAIControlled} from '../player-faction.mjs';
 import {staffingOfficer} from '../strategic-staffing.mjs';
-import {defendingDiplomaticPost} from './task-ledger.mjs';
+import {defendingHomePost} from './task-ledger.mjs';
 
 export function availableForDiplomaticMission(s,unit){
  // Arrival starts the promised domestic work. Only its owning task can release the officer.
@@ -21,7 +21,7 @@ export function reconcileDiplomaticOrigins(s){
   // A retreat keeps its origin as the army's location until the first road
   // segment ends. Both sides lose the idle posting once home defense ends.
   if(!a.projectId&&o.army){
-   if(!defendingDiplomaticPost(s,o.army,a.homeCity))dismissDiplomat(s,a.officerId,{faction:a.faction,scheduled:true});
+   if(!defendingHomePost(s,o.army,a.homeCity))dismissDiplomat(s,a.officerId,{faction:a.faction,scheduled:true});
    continue;
   }
   if(!isAIControlled(s,a.faction))continue;

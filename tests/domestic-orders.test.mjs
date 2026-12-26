@@ -113,11 +113,16 @@ test('单人停办后其余人按原工期结算，全员自动出发',()=>{
  const {s,q}=waitingPair();
  assert.ok(executePendingOrder(s,q.id,q.waits[0]).queued);
  const copy=restore(s);copy.campaign.ai.lastPlanDay=copy.campaign.day;
- advance(copy,10);
- assert.equal(assignmentFor(copy,'cao').action,null);
- assert.equal(assignmentFor(copy,'dun').action.id,q.waits[1].actionId);
- assert.equal(copy.campaign.domestic.orders.find(order=>order.id===q.id).waits.length,1);
- advance(copy,11);
+ // Research can finish before day ten. Check every day up to the actual
+ // settlement, including that neither member leaves while work is ongoing.
+ const deadline=copy.campaign.day+Math.ceil(assignmentFor(copy,'dun').action.remaining);
+ while(assignmentFor(copy,'dun')?.action){
+  assert.ok(copy.campaign.day<deadline);
+  assert.equal(assignmentFor(copy,'cao').action,null);
+  assert.equal(assignmentFor(copy,'dun').action.id,q.waits[1].actionId);
+  assert.equal(copy.campaign.domestic.orders.find(order=>order.id===q.id).waits.length,1);
+  advance(copy,copy.campaign.day+1);
+ }
  const result=copy.campaign.domestic.workHistory.dun[0];
  assert.equal(result.actionId,q.waits[1].actionId);
  assert.ok(['completed','failed'].includes(result.status));

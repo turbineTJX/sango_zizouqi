@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from './helpers/auto-domestic-campaign.mjs';
-import {appendActivityNode,acknowledgeActivityReports,pendingActivityReports} from '../activity-nodes.mjs';
+import {appendActivityNode,recentActivityReports,pendingActivityReports} from '../activity-nodes.mjs';
 import {recordOfficerActivities,officerActivityDays} from '../officer-activity.mjs';
 import {compactActivityState} from '../activity-retention.mjs';
 import {settleOfficerMerit,transportMerit} from '../campaign-merit.mjs';
@@ -13,7 +13,7 @@ import {intelligenceWorld} from '../strategic-vision.mjs';
 function later(s,day){s.campaign.day=day;s.turn=Math.floor((day-1)/10)+1;recordOfficerActivities(s);}
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 
-test('finished civil history becomes compact totals while pending reports, battle facts and the latest harvest survive',()=>{
+test('optional reports expire after the next turn while battle facts, merit totals and the latest harvest survive',()=>{
  const s=newCampaign(911),o=s.campaign.idle[0],f=o.faction;
  settleOfficerMerit(s,o.unit,{sourceId:'past-work',amount:12,faction:f,cityId:o.location,category:'domestic',reason:'办理事务'});
  const old=appendActivityNode(s,{sourceId:'old-start',category:'domestic',phase:'start',faction:f,text:'开工'});
@@ -23,8 +23,8 @@ test('finished civil history becomes compact totals while pending reports, battl
  const harvest=appendActivityNode(s,{sourceId:'latest-harvest',category:'domestic',phase:'harvest',faction:f,text:'收获',result:{nodeIds:[gain.id]}});
  later(s,41);assert.ok(!s.campaign.activity.nodes.includes(old));assert.ok(!s.campaign.activity.nodes.some(n=>n.sourceId==='merit:past-work:'+o.unit.id));
  assert.deepEqual(s.campaign.activity.meritTotals[f][o.unit.id],{battle:0,domestic:12,other:0});
- for(const n of [pending,battle,gain,harvest])assert.ok(s.campaign.activity.nodes.includes(n));
- assert.ok(pendingActivityReports(s).includes(pending));acknowledgeActivityReports(s,[pending.id]);later(s,42);assert.ok(!s.campaign.activity.nodes.includes(pending));
+ for(const n of [battle,gain,harvest])assert.ok(s.campaign.activity.nodes.includes(n));
+ assert.ok(!s.campaign.activity.nodes.includes(pending));assert.deepEqual(recentActivityReports(s),[]);
  const totals=structuredClone(s.campaign.activity.meritTotals);later(s,43);assert.deepEqual(s.campaign.activity.meritTotals,totals);
 });
 

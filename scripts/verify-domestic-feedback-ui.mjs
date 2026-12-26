@@ -1,3 +1,4 @@
+import {openJournalReports,closeJournalReports,waitForSavedDay} from './journal-reports-ui.mjs';
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
@@ -25,7 +26,7 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'42
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await addSaveFixture(page, (save, seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(s));
+ await addSaveFixture(page, (save, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',save);},serializeCampaign(s));
  await page.goto('http://127.0.0.1:4204/#strategy');await page.locator('.national-world').waitFor();
  // Off-screen labels are culled. Check coverage before projection and the
  // actual selected city in the live view.
@@ -38,11 +39,12 @@ try{
  mkdirSync('outputs/domestic-feedback',{recursive:true});
  await page.locator('[data-map-view="national"]').click();await page.screenshot({path:'outputs/domestic-feedback/city-status.png',fullPage:true});
  await page.locator('[data-action="campaign-run"]').click();
- await page.getByRole('heading',{name:'战略奏报',exact:true}).waitFor({timeout:15000});
+ await page.locator('[data-action="campaign-begin"]').waitFor({timeout:15000});
+ await openJournalReports(page);
  assert.match(await page.locator('.domestic-alert-list').innerText(),/许昌/);
  const date=await page.locator('.sovereign-identity').innerText();await page.waitForTimeout(3400);assert.equal(await page.locator('.sovereign-identity').innerText(),date);
  await page.screenshot({path:'outputs/domestic-feedback/report-desktop.png',fullPage:true});
- const report=page.locator('[data-report-node]').first(),nodeId=await report.getAttribute('data-report-node'),saveBefore=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),data=JSON.parse(saveBefore),node=data.campaign.activity.nodes.find(n=>n.id===nodeId);
+ const report=page.locator('[data-report-node]').filter({hasText:'许昌'}).filter({hasText:'200'}).first(),nodeId=await report.getAttribute('data-report-node'),saveBefore=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),data=JSON.parse(saveBefore),node=data.campaign.activity.nodes.find(n=>n.id===nodeId);
  assert.ok(node&&!node.read);assert.equal(await report.locator('.report-message p').textContent(),node.text);
  const pendingCount=await page.locator('[data-report-node]').count();await report.locator('[data-action="activity-alert-record"]').click();await page.locator('.activity-report-detail').waitFor();
  assert.equal(await page.locator('.activity-report-detail').getAttribute('data-activity-node'),nodeId);assert.equal(await page.locator('.report-narrative').textContent(),node.text);assert.ok(await page.locator('.report-facts dd').count()>0);
@@ -51,18 +53,16 @@ try{
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);await page.screenshot({path:'outputs/domestic-feedback/source-record-mobile.png',fullPage:true});
  await page.getByRole('button',{name:'返回奏报',exact:true}).click();await page.locator('[data-report-node]').first().waitFor();assert.equal(await page.locator('[data-report-node]').count(),pendingCount);
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'outputs/domestic-feedback/report-mobile.png',fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
- const reportDay=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.day);
- await page.getByRole('button',{name:'确认'}).click();assert.equal(await page.locator('.domestic-alert-list').count(),0);
- const planning=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.phase==='planning');
- assert.match(await page.locator(`[data-action="${planning?'campaign-begin':'campaign-run'}"]`).innerText(),planning?/^进行/:/^暂停/);
- await page.waitForTimeout(3300);const afterDay=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.day);assert.ok(planning?afterDay===reportDay:afterDay>reportDay,'confirmation respects the campaign planning boundary and resumes an executing day');
+ await closeJournalReports(page);
+ assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saveBefore);
  await page.reload();await page.locator('.national-world').waitFor();assert.equal(await page.locator('.domestic-alert-list').count(),0);
- const acknowledged=await page.evaluate(async id=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.activity.nodes.find(n=>n.id===id),nodeId);
- assert.ok(acknowledged.read);assert.equal(acknowledged.text,node.text);
- // A real city-wide loss on day 2 covers source lookup without an officer and
- // confirmation during execution, separately from the construction boundary.
+ // A day-two loss must not interrupt execution. Read it voluntarily after it has continued into day four.
  const disaster=peacefulCities(newCampaign(81,'guandu-200')),town=disaster.cities.find(c=>c.id==='xuchang');town.domestic.opportunities.push({kind:'mold',expires:2,amount:200,saved:0});beginExecution(disaster);advanceCampaignDay(disaster);acknowledgeDomesticAlerts(disaster,pendingDomesticAlerts(disaster).map(n=>n.id));
- await importSaveFixture(page,serializeCampaign(disaster));await page.locator('.national-world').waitFor();await page.locator('[data-action="campaign-run"]').click();await page.getByRole('heading',{name:'战略奏报',exact:true}).waitFor({timeout:15000});
+ await importSaveFixture(page,serializeCampaign(disaster));await page.reload();await page.locator('.national-world').waitFor();await page.locator('[data-action="campaign-run"]').click();await waitForSavedDay(page,4);
+ assert.equal(await page.locator('[data-action="campaign-run"]').getAttribute('data-running'),'true');
+ assert.equal(await page.locator('.domestic-alert-list').count(),0);
+ await page.locator('[data-action="campaign-run"]').click();
+ await openJournalReports(page);
  const citySaved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),cityData=JSON.parse(citySaved),cityNode=cityData.campaign.activity.nodes.find(n=>n.category==='domestic'&&n.phase==='event'&&n.result.loss===200&&n.faction==='cao');assert.ok(cityNode);assert.equal(cityNode.officerId,null);assert.equal(cityData.campaign.phase,'executing');
  // A city link inspects stocks without acknowledging the report or sending the player to appointments.
  await page.locator(`[data-report-node="${cityNode.id}"] [data-action="campaign-info-detail"][data-kind="city"]`).click();
@@ -74,7 +74,8 @@ try{
  await page.getByRole('heading',{name:'战略奏报',exact:true}).waitFor();
  assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),citySaved);
  await page.locator(`[data-report-node="${cityNode.id}"] [data-action="activity-alert-record"]`).click();await page.locator('.activity-report-detail').waitFor();assert.equal(await page.locator('.report-narrative').textContent(),cityNode.text);assert.ok((await page.locator('.report-facts').innerText()).includes('200'));assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),citySaved);
- await page.screenshot({path:'outputs/domestic-feedback/city-source-record-mobile.png',fullPage:true,animations:'disabled'});await page.getByRole('button',{name:'返回奏报',exact:true}).click();await page.getByRole('button',{name:'确认',exact:true}).click();assert.match(await page.locator('[data-action="campaign-run"]').innerText(),/^暂停/);
- await page.waitForFunction(async day=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.day>day,cityData.campaign.day,{timeout:15000});await page.reload();await page.locator('.national-world').waitFor();assert.equal(await page.locator(`[data-report-node="${cityNode.id}"]`).count(),0);
- assert.deepEqual(errors,[]);console.log('PASS real daily source nodes, exact report text, read-only source lookup and return, desktop/mobile, confirmation resumes time, reload does not replay');
+ await page.screenshot({path:'outputs/domestic-feedback/city-source-record-mobile.png',fullPage:true,animations:'disabled'});await page.getByRole('button',{name:'返回奏报',exact:true}).click();await closeJournalReports(page);assert.equal(await page.locator('[data-action="campaign-run"]').getAttribute('data-running'),'false');
+ await page.locator('[data-action="campaign-run"]').click();
+ await waitForSavedDay(page,cityData.campaign.day+1);await page.reload();await page.locator('.national-world').waitFor();assert.equal(await page.locator(`[data-report-node="${cityNode.id}"]`).count(),0);
+ assert.deepEqual(errors,[]);console.log('PASS real daily source nodes, exact report text, read-only source lookup and return, desktop/mobile, optional review preserves playback, reload does not replay');
 }finally{await browser?.close();server.kill();}

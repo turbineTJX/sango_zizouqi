@@ -13,6 +13,16 @@ export function incidentWorkMarkup(s,a){
 }
 export function cityIncidentMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';
- const current=Math.floor((s.campaign.day-1)/10)+1;
- return s.campaign.domestic.incidents.events.filter(r=>r.cityId===c.id&&r.turn===current&&DOMESTIC_INCIDENTS[r.code].story).slice(-2).map(r=>{const e=DOMESTIC_INCIDENTS[r.code];return '<p class="domestic-incident-signal '+(concern(e)?'concern':'favorable')+'" data-city-incident="'+r.id+'">'+detailLink('内政纪事',[{name:e.name,rows:[['当事人','',OFFICER_BY_ID[r.sourceOfficerId].name+'、'+OFFICER_BY_ID[r.otherOfficerId].name],['纪事','',domesticIncidentText(s,r)],['结算','', '已记入城仓与武将交情。']]}],e.name)+' · '+campaignDate(s,{day:r.day})+' · 已结算</p>';}).join('');
+ // The faction menu opens in planning, after the turn that generated the report.
+ const planning=s.campaign.phase==='planning';
+ const period=Math.floor((s.campaign.day-1)/10)+(planning?0:1);
+ return s.campaign.domestic.incidents.events.filter(r=>r.cityId===c.id&&r.turn===period&&r.participants[0].faction===c.owner).map(r=>{
+  const e=DOMESTIC_INCIDENTS[r.code];
+  const rows=[['当事人','',OFFICER_BY_ID[r.sourceOfficerId].name+'、'+OFFICER_BY_ID[r.otherOfficerId].name]];
+  const key=e.story?.resource;
+  if(key)rows.push([({gold:'金',grain:'粮',manpower:'预备兵'})[key],'',r.resources.before[key]+' → '+r.resources.after[key]]);
+  rows.push(['友好度','',r.relationship.before+' → '+r.relationship.after],['纪事','',domesticIncidentText(s,r)]);
+  const label=detailLink('内政纪事',[{name:e.name,rows}],e.name);
+  return '<p class="domestic-incident-signal '+(concern(e)?'concern':'favorable')+'" data-city-incident="'+r.id+'">'+(planning?'上旬纪事 · ':'')+label+' · '+campaignDate(s,{day:r.day})+' · 已结算</p>';
+ }).join('');
 }

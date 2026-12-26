@@ -108,7 +108,7 @@ const xin=['red-cliffs-208','force-2','town-29','military'];
 const pairs={
  wu,'wu-rotate':wu,xuchang:xu,'xuchang-six':xu,'xuchang-commerce':[...xu,'commerce'],
  'jianye-tech':['guandu-200','sunce','town-23','technology'],
- 'xinye-military':xin,'xinye-spare':xin
+ 'xinye-military':xin,'xinye-spare':xin,'xinye-commerce':[...xin.slice(0,3),'commerce']
 };
 function paired(){
  const [spec,faction,id,focus]=pairs[name],s=newCampaign(seed,spec,faction);
@@ -122,12 +122,13 @@ function paired(){
   const people=cityPersonnel(w,id).map(o=>o.unit);
   const roster=()=>jobs(w,c).map(a=>a.officerId).sort();
   const original=roster();
-  assert.equal(original.length,{'town-24':2,xuchang:focus?7:6,'town-23':7,'town-29':8}[id]);
+  assert.equal(original.length,{'town-24':2,xuchang:focus?7:6,'town-23':7,'town-29':focus==='commerce'?7:8}[id]);
   const officer=who=>people.find(u=>u.name===who).id;
   const move=(dir,...names)=>{for(const who of names)assert.equal(assignDomestic(w,id,dir,officer(who)),null);};
   if(manual){
    if(id==='town-24')move('military','严舆');
    else if(id==='town-23'){move('technology','周瑜','鲁肃');move('commerce','程秉');}
+   else if(name==='xinye-commerce'){move('commerce','马良');move('technology','诸葛亮','庞统');move('agriculture','孙乾');}
    else if(id==='town-29'){move('military','关羽','张飞');move('martial','周仓','赵云');}
    else if(focus){move('commerce','荀彧','郭嘉');move('technology','荀攸');}
    else {move('commerce','郭嘉');move('technology','陈群');}
@@ -148,7 +149,8 @@ function paired(){
      assert.ok(order.queued||order.applied,order.error);
     }
     assert.equal(beginExecution(w),null);
-    if(name==='xuchang-six')assert.deepEqual(roster(),original);
+    // An idle post can end. Do not let either side borrow a seventh officer.
+    if(name==='xuchang-six')assert.ok(roster().every(id=>original.includes(id)));
    }
    assert.ok(advanceCampaignDay(w).dayEnded);
    if(d%10===0)result.turns.push({manual,d,owner:c.owner,staff:roster(),...supportedSoldiers(w,c),gold:c.gold,grain:c.grain,reserve:c.manpower,
@@ -178,8 +180,28 @@ function stores(s,d){
  result.stores.push(row);
 }
 
+// Read saved rolls and settlements, including unsuccessful checks. Never
+// re-run the chooser or add a draw to the campaign's random stream.
+function observeIncidents(s,d,log){
+ const incidents=s.campaign.domestic.incidents;
+ for(const [faction,check]of Object.entries(incidents.factionChecks)){
+  if(check.day!==d)continue;
+  log.checks++;
+  if(check.groupKey)log.selected++;
+  if(check.code){
+   const rows=incidents.events.filter(e=>e.day===d&&e.participants[0].faction===faction);
+   assert.equal(rows.length,1);
+   const [e]=rows;
+   assert.equal(e.code,check.code);
+   assert.ok(e.resources.after.manpower>=e.resources.reserved);
+   log.stories.push({d,faction,city:e.cityId,code:e.code,source:e.sourceDirection,direction:e.direction,
+    pair:[e.sourceOfficerId,e.otherOfficerId],relation:e.relationship.delta,delta:e.resources.delta});
+  }
+ }
+}
 function campaign(){
  const s=newCampaign(seed,name,'cao',{allAI:true});
+ const log=result.incidents={checks:0,selected:0,stories:[],opportunities:[],losses:[],actions:[]};
  result.stores=[];
  stores(s,0);
  const scouts=new Set(),contracts=new Set(),battles=new Set();
@@ -187,6 +209,7 @@ function campaign(){
  for(let d=1;d<=days&&!s.finished;d++){
   assert.equal(s.campaign.day,d);
   const tick=advanceCampaignDay(s);assert.ok(tick.dayEnded||s.finished);
+  observeIncidents(s,d,log);
   result.through=d;
   stores(s,d);
   for(const a of s.campaign.scouting.tasks)scouts.add(a.id);
@@ -195,6 +218,16 @@ function campaign(){
    if(n.sequence<=sequence)continue;
    if(n.category==='talent'&&n.phase==='signed')signings++;
    if(n.category!=='domestic')continue;
+   const item={d:n.day,city:n.cityId,f:n.faction};
+   if(n.phase==='event'&&n.result.opportunity){
+    const kind=n.result.opportunity,c=s.cities.find(c=>c.id===n.cityId);
+    const event=c?.domestic.opportunities.find(e=>e.kind===kind);
+    const post=kind==='master'?'technology':'agriculture';
+    log.opportunities.push({...item,kind,amount:event?.amount,staffed:jobs(s,c).some(a=>a.direction===post)});
+   }
+   if(n.phase==='event'&&Number.isFinite(n.result.loss))log.losses.push({...item,loss:n.result.loss});
+   if(['harvest','store','master','imitate'].includes(n.key)&&['start','complete','failure'].includes(n.phase))
+    log.actions.push({...item,key:n.key,phase:n.phase});
    if(n.phase==='start'&&['hire','persuade'].includes(n.key))contacts++;
    const r=n.result?.reward;
    if(n.phase!=='complete'||!r)continue;

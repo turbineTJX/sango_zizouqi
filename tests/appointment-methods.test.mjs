@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {assignDomestic,assignmentFor,domesticOutlook,ACTIONS} from '../domestic.mjs';
-import {chooseDomesticWork,chooseTalentContact,scoutMethod} from '../appointment-methods.mjs';
+import {domesticWorkChoices,chooseDomesticWork,chooseTalentContact,scoutMethod} from '../appointment-methods.mjs';
 import {campaignRosterMarkup} from '../strategic-roster.mjs';
 import {assignmentPickerMarkup} from '../assignment-picker.mjs';
 import {envoyOutlook,assignDiplomat,diplomaticCandidates,setDiplomaticGoal,approveDiplomaticProposal} from '../diplomacy.mjs';
@@ -25,17 +25,23 @@ const firstTurn=s=>{
  for(let i=0;i<10;i++)advanceCampaignDay(s);
  assert.equal(s.campaign.day,11);
 };
-test('突出需求优先，接近的工作由专长和在任太守决定，只有同分才抽选',()=>{
+test('可办事项按需求、专长、本人和太守倾向加权抽取，急务单独优先',()=>{
  const options=[{key:'fair',score:82,cost:0},{key:'build_commerce',score:80,cost:500}];
- const decide=(personality,skill='',draw=0)=>chooseDomesticWork(options,ACTIONS,{personality:3},{personality},d=>d.id===skill,draw).key;
- assert.equal(decide(1),'fair');
- assert.equal(decide(2),'build_commerce');
- assert.equal(decide(2,'fair'),'fair');
- options[0].score=96;
- assert.equal(decide(2,'build_commerce'),'fair');
- options[0].score=80;
- assert.equal(decide(3,'',.99),'build_commerce');
- assert.equal(decide(3,'',0),'fair');
+ const choices=(governor,skill='',actor=3)=>domesticWorkChoices(options,ACTIONS,{personality:actor},{personality:governor},d=>d.id===skill);
+ const fair=rows=>rows.find(p=>p.pick.key==='fair').probability;
+ assert.ok(fair(choices(1))>fair(choices(3)));
+ assert.ok(fair(choices(2))<.5);
+ assert.ok(fair(choices(2,'fair'))>.5);
+ assert.ok(fair(choices(3,'',1))>fair(choices(3)));
+ options[0].score=100;
+ const rows=choices(3);
+ assert.equal(fair(rows),.8);
+ const draws=Array.from({length:100},(_,i)=>chooseDomesticWork(rows,(i+.5)/100));
+ assert.equal(draws.filter(p=>p===options[0]).length,80);
+ assert.equal(draws.filter(p=>p===options[1]).length,20);
+ options[1].urgent=true;
+ assert.deepEqual(choices(1,'fair'),[{pick:options[1],probability:1}]);
+ assert.equal(chooseDomesticWork([],0),null);
 });
 test('人才负责人从合资格人选中优先拜访故交，保留在办项目次序',()=>{
  const a={id:'a',score:76,progress:0},b={id:'b',score:71,progress:0};

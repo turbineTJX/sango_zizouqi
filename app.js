@@ -43,7 +43,8 @@ import {battleJournalMarkup} from './report-presentation.mjs';
 import {captureScenarioDeployment,restoreScenarioDeployment} from './scenario-deployment.mjs';
 import {activityReportMarkup} from './reward-presentation.mjs';
 import {reportSceneMarkup,reportBuildingView} from './report-scene.mjs';
-import {pendingDomesticAlerts,acknowledgeDomesticAlerts,domesticAlertsMarkup} from './domestic-feedback.mjs';
+import {pendingReportDecisions,acknowledgeDomesticAlerts,domesticAlertsMarkup} from './domestic-feedback.mjs';
+import {recentActivityReports} from './activity-nodes.mjs';
 import {MAP_DAY_MS,canRefreshMapDay,mountCampaignPage,resetCampaignPage} from './strategic-page.mjs';
 import {captureArmyMarch,animateArmyMarch} from './strategic-army-markers.mjs';
 import {historicalBattleDraft,HISTORICAL_BATTLES} from './historical-battle-library.mjs';
@@ -272,7 +273,7 @@ function syncAudioScene(){
  voiceState=state;voiceBattle=b;voiceLobby=lobby;voicePaused=ui.paused;voiceModal=ui.modal;
  if(!b){battleAudio.read(null);battleVoice.read(null);}
  syncTeamwork(!lobby&&!b);
- const reportIds=ui.modal==='domestic-alerts'&&!ui.textDetails&&!pageGuides.isOpen?[...document.querySelectorAll('#overlay-root [data-report-node]')].map(el=>el.dataset.reportNode):[];
+ const reportIds=ui.modal==='journal-reports'&&!ui.textDetails&&!pageGuides.isOpen?[...document.querySelectorAll('#overlay-root [data-report-node]')].map(el=>el.dataset.reportNode):[];
  const currentReport=audio.officerVoice.current?.line.reportId;if(currentReport&&!reportIds.includes(currentReport))audio.stopOfficerSpeech();
  for(const line of strategicVoice.read(state,{faction:playerFaction(state),audible:!lobby&&!b&&!document.hidden&&!pageGuides.isOpen,reportIds}))void audio.playOfficer(line);
  audio.setScene(musicDirector.update(state,ui,performance.now()/1000),{soft:!!ui.modal||!!ui.textDetails||pageGuides.isOpen||!!b&&ui.paused});
@@ -886,7 +887,7 @@ function showDomesticReview(modal){
 }
 function presentDomesticAlerts(){
  if(!state.campaign||state.finished||state.campaign.allAI||ui.mode==='lobby'||ui.modal||ui.rewardMapReport)return false;
- const events=ui.domesticAlertDeferred?[]:pendingDomesticAlerts(state);
+ const events=ui.domesticAlertDeferred?[]:pendingReportDecisions(state);
  if(events.length){ui.domesticAlertIds=events.map(e=>e.id);showDomesticReview('domestic-alerts');return true;}
  if(pendingDomesticProposals(state).length&&!ui.domesticProposalDeferred){showDomesticReview('domestic-proposals');return true;}
  return false;
@@ -1496,7 +1497,8 @@ function renderModal() {
   }
   if(ui.modal==='info-menu'){const info=campaignInfoMenu(ui.infoScope||'self');html=modalShell(info.title,'',info.body,'');}
   if(ui.modal==='campaign-info'){const info=campaignInfoMarkup(state,ui.infoView?.id?{...ui.infoView,objectOnly:true}:ui.infoView);html=modalShell(info.title,'',info.body,`${ui.infoHistory?.length?'<button class="button secondary" data-action="campaign-info-back">返回</button>':''}${['city','army'].includes(ui.infoView?.type)&&ui.infoView?.id?mapObjectActions(state,ui.infoView.type,ui.infoView.id):''}${ui.infoReturn==='faction-directory'&&ui.infoView?.id?'<button class="button secondary" data-action="directory-back">返回名册</button>':!ui.infoView?.id||ui.infoView?.objectOnly||ui.infoHistory?.length?'':'<button class="button secondary" data-action="campaign-info-home">返回名册</button>'}`,true);}
-  if(ui.modal==='domestic-alerts')html=modalShell('战略奏报','',domesticAlertsMarkup(state,pendingDomesticAlerts(state)), '<button class="button primary" data-action="close">确认</button>',true);
+  if(ui.modal==='domestic-alerts')html=modalShell('战略奏报','待答复',domesticAlertsMarkup(state,pendingReportDecisions(state)), '<button class="button secondary" data-action="close">稍后处理</button>',true);
+  if(ui.modal==='journal-reports')html=modalShell('战略奏报','本旬与上旬',domesticAlertsMarkup(state,recentActivityReports(state)), '<button class="button secondary" data-action="close">返回日志</button>',true);
   if(ui.modal==='domestic-proposals')html=modalShell('内政提案','',domesticApprovalMarkup(state,{actionKey:ui.domesticProposalAction||''}),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='harvest-review'){const receipt=state.campaign.activity.nodes.find(n=>n.id===ui.harvestReviewId),nodes=state.campaign.activity.nodes.filter(n=>receipt?.result.nodeIds.includes(n.id));html=modalShell('本旬成果','',domesticAlertsMarkup(state,nodes),'<button class="button secondary" data-action="close">返回</button>',true);}
   if(ui.modal==='activity-record'){
@@ -1627,7 +1629,8 @@ function closeModal() {if(ui.modal==='campaign-replay'&&state.testScenario){ui.r
  }
  if(!ui.textDetails&&isObjectDetail(ui)&&detailPanels.hasSource){restoreDetailSource(detailPanels.returnContext());renderModal();if(state.battle&&ui.mode!=='lobby')updateBattle();return;}
  if(ui.modal==='diplomacy-interruption'){ui.diplomaticInterruption=null;openModal('campaign-affairs');return;}
- if(ui.modal==='campaign-affairs'&&ui.diplomacyReportReturn){const target=ui.diplomacyReportReturn;ui.diplomacyReportReturn=null;if(target==='activity-record'&&state.campaign.activity.nodes.some(n=>n.id===ui.activityRecord?.nodeId)){openModal(target);return;}if(pendingDomesticAlerts(state).length){openModal('domestic-alerts');return;}ui.modal='domestic-alerts';}
+ if(ui.modal==='campaign-affairs'&&ui.diplomacyReportReturn){const target=ui.diplomacyReportReturn;ui.diplomacyReportReturn=null;if(target==='activity-record'&&state.campaign.activity.nodes.some(n=>n.id===ui.activityRecord?.nodeId)){openModal(target);return;}if(pendingReportDecisions(state).length){openModal('domestic-alerts');return;}ui.modal='domestic-alerts';}
+ if(ui.modal==='journal-reports'&&!ui.textDetails){openModal('journal');return;}
  if(ui.modal==='activity-record'){const target=ui.activityRecord?.returnModal||'domestic-alerts';ui.activityRecord=null;openModal(target);return;}
  if(ui.modal==='domestic-proposals'&&!ui.textDetails){
   returnFromDomesticReview();ui.domesticProposalDeferred=pendingDomesticProposals(state).length>0;
@@ -1890,6 +1893,7 @@ async function act(action, el) {
     save(); return;
   }
   if(action==='journal-tab'){ui.journalTab=el.dataset.tab;renderModal();}
+  else if(action==='journal-reports'&&state.campaign&&ui.modal==='journal')openModal('journal-reports');
   else if(action==='battle-log-filter'){ui.battleLogFilter=el.dataset.kind;updateBattle();}
   else if(action==='battle-bonds-toggle'){ui.bondDockOpen=ui.bondDockOpen===false;updateBattle();}
   else if(action==='battle-bond-side'){ui.bondSide=ui.bondSide===1?0:1;updateBattle();}
@@ -2758,7 +2762,7 @@ function handleCampaignAction(action,el){
  if(action==='bandit-open'){ui.banditCamp=el.dataset.camp;openModal('bandit-camp');return true;}
  if(action==='observer-next'){const factions=nationalScenario(state.campaign.scenarioId).factions;const error=setObserverFaction(state,factions[(factions.indexOf(playerFaction(state))+1)%factions.length]);if(error)toast(error,'error');else{ui.city=playerHome(state);ui.army=null;ui.mapObject=null;ui.mapFocusKey=null;}save();render();return true;}
  if(state.campaign.allAI&&/^(campaign-pick|campaign-order|campaign-command|campaign-clear-governor|campaign-project|campaign-relief|campaign-create-army|campaign-transfer|campaign-defense-|city-idle-assign|domestic-dismiss|domestic-assign|domestic-auto|domestic-proposal-|faction-priority-|faction-appoint|scout-|diplomacy-|treasure-grant|treasure-equip|treasure-store|treasure-remove|march-mode-|interruption-)/.test(action)){toast('观战时无法下令');return true;}
- if(action==='activity-alert-record'){const node=state.campaign.activity.nodes.find(n=>n.id===el.dataset.node);if(!node||node.faction!==playerFaction(state))return true;ui.activityRecord={nodeId:node.id,beforeDay:node.day,returnModal:ui.modal};ui.paused=true;openModal('activity-record');return true;}
+ if(action==='activity-alert-record'){const node=state.campaign.activity.nodes.find(n=>n.id===el.dataset.node);if(!node||node.faction!==playerFaction(state))return true;ui.activityRecord={nodeId:node.id,beforeDay:node.day,returnModal:ui.modal};openModal('activity-record');return true;}
  if(action==='harvest-review'){const receipt=state.campaign.activity.nodes.find(n=>n.id===el.dataset.node&&n.phase==='harvest'&&n.faction===playerFaction(state));if(!receipt)return true;ui.harvestReviewId=receipt.id;ui.paused=true;openModal('harvest-review');return true;}
  if(action==='reward-show-building'){
   const node=state.campaign.activity.nodes.find(n=>n.id===el.dataset.node&&n.faction===playerFaction(state)),reward=node?.result?.reward,site=reward?.kind==='building'?mapNode(state,reward.siteId):null;if(!site)return true;

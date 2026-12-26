@@ -52,6 +52,8 @@ test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈�
  createOpportunity(other,neighbor,'market','jin',{siteId:'xuchang'});other.campaign.day=31;
  assert.equal(availableOpportunity(other,neighbor,'yuanxia','envoy'),undefined);
  const fair=restore(s);
+ // Exercise the market branch and compare it with using the same lead on a mission.
+ for(const [id,d]of Object.entries(ACTIONS))if(d.direction==='commerce'&&id!=='fair')town(fair).domestic.cooldowns[id]=31;
  assert.equal(assignDomestic(fair,c.id,'commerce',who(fair,'吕虔').id),null);
  assert.equal(beginExecution(fair),null);assert.ok(advanceCampaignDay(fair).dayEnded);
  assert.equal(assignmentFor(fair,who(fair,'吕虔').id).action.assistance.kind,'market');

@@ -187,7 +187,7 @@ export function diplomacyMarkup(s,draft={},proposalId=null){
    ${replyTime}${incoming?'<p>答复对方来使，无需委任我方使臣。</p>':''}
    ${pending.map(proposal).join('')}
   </section>`:''}
-  ${!c?'<p class="decision-risk">君主未驻城，资源交易暂停</p>':''}
+  ${!c?'<p class="decision-risk">君主在外，已有方案可按原收支城审批。新方案须等君主驻城。</p>':''}
   ${waiting.length?`<section class="diplomatic-waiting"><h3>等待结果（${waiting.length}）</h3>${waiting.map(proposal).join('')}</section>`:''}
   ${diplomaticRelationsMarkup(s)}
   <section class="diplomatic-policy">

@@ -1,7 +1,7 @@
 import {EYE_ACTIONS,TREASURE_RULES} from './treasures.mjs';
 export const TRAIT_DESIGNS = {
  architect:{name:'营造',tier:'普通',domain:'domestic',scope:'actor',kinds:['build','research'],strategic:{effect:'adaptPlans'},
-  description:'本人经办或在城任太守，地方图志每2点可折1天施工，工匠每1天可折8点研究进度。优先使用原用途。只在实际推进时用一份，仍须由促成人以外的武将承办。'},
+  description:'本人经办建设并完工可省已付费用的20%，与协作、完工节省合计最多50%。本人经办或在城任太守，地方图志每2点可折1天施工，工匠每1天可折8点研究进度。优先使用原用途。只在实际推进时用一份，仍须由促成人以外的武将承办。'},
  headhunter:{name:'识才',tier:'普通',domain:'domestic',scope:'actor',kinds:['explore','hire'],strategic:{effect:'seekPeers',count:2,bonus:30},
   description:'侦察采用驻点留探。新探入城、整旬本城访贤或成功寻访，每次最多发现两人。由本人举荐且交情不低于30的在野人才，入仕意愿加30点。仍须满足求仕和签约条件。'},
  recruiter:{name:'延揽',tier:'普通',domain:'domestic',scope:'actor',kinds:['hire'],strategic:{effect:'secondAudience',count:2},

@@ -1,3 +1,4 @@
+import {openJournalReports,closeJournalReports} from './journal-reports-ui.mjs';
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -19,7 +20,7 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('Server exited '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(page, (raw, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));seedSave('sango-sovereign-v2',raw);},raw);
- await page.goto('http://127.0.0.1:4291/#strategy');await page.getByRole('heading',{name:'战略奏报',exact:true}).waitFor();
+ await page.goto('http://127.0.0.1:4291/#strategy');await openJournalReports(page);
  const talentCard=page.locator(`[data-report-node="${talent.id}"]`),buildingCard=page.locator(`[data-report-node="${building.id}"]`);
  const technologyCard=page.locator(`[data-report-node="${technology.id}"]`);assert.equal(await buildingCard.count(),0);assert.equal(await technologyCard.count(),0);
  assert.match(await talentCard.innerText(),/新入麾下/);assert.equal(await talentCard.locator('.reward-attributes dd').count(),5);assert.match(await talentCard.innerText(),/签约时在陈留/);
@@ -31,7 +32,7 @@ try{
  await page.getByRole('button',{name:'返回奏报',exact:true}).click();
  await talentCard.getByRole('button',{name:'查看武将',exact:true}).click();await page.locator('[data-info-kind="officer"]').waitFor();await page.locator('#modal-panel-root .close-button').click();await talentCard.waitFor();assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saved);
  await page.setViewportSize({width:390,height:844});await talentCard.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/talent-mobile.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
- await page.getByRole('button',{name:'确认',exact:true}).click();await page.locator('.harvest-strip').waitFor();
+ await closeJournalReports(page);await page.locator('.harvest-strip').waitFor();
  const receipts=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))),receipt=receipts.campaign.activity.nodes.findLast(n=>n.phase==='harvest'&&n.faction==='cao');
  const strip=page.locator('.harvest-strip');assert.equal(await strip.getAttribute('data-harvest-turn'),String(receipt.result.turn));await strip.locator(':scope > summary').click();await page.screenshot({path:out+'/harvest-mobile.png'});assert.match(await strip.innerText(),/各城金净变化/);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
  const records=strip.locator('.appointment-receipts .list-detail-link');

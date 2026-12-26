@@ -84,6 +84,7 @@ if(group==='teamwork')files.push('ui-detail-table.mjs','city-opportunities-view.
 if(['localTechnology','technology'].includes(group))files.push('technology-tree.css','city-technology.mjs','technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
+if(group==='incidentReview')files.push('activity-retention.mjs','domestic-incident-view.mjs','domestic-incidents.mjs','strategic-view.mjs');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
 if(['specialties','opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('data/design/assignments.mjs','data/design/traits.mjs','appointment-methods.mjs','assignment-picker.mjs','scouting-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
@@ -810,6 +811,32 @@ const groups={
   await shot('army-recruit','核对预备兵与编制缺额');await click('military-next');await shot('army-recruit-review','核对补员总数与实际用金');
   await openList(page.locator('[data-list-detail][aria-label^="逐队补员"]'),'army-recruit-units','逐队核对补员人数');
  },
+ async incidentReview(){
+  const {domesticIncidentFixture}=await import('./domestic-incident-fixture.mjs');
+  const s=domesticIncidentFixture(false);
+  acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
+  while(s.campaign.day<11)assert.ok(advanceCampaignDay(s).dayEnded);
+  await load(s,'许昌强夺市货，到下一旬主动核对实际损失');
+  assert.equal(await page.locator('.domestic-alert-list').count(),0);
+  await click('journal');
+  await shot('journal-reports','从日志打开本旬与上旬的奏报');
+  await click('journal-reports');
+  const card=page.locator('[data-report-node]').filter({hasText:'强夺市货'});
+  await card.waitFor();
+  await shot('incident-optional','查看已结算的人物纪事及其他城中消息','[data-report-node]:has-text("强夺市货")');
+  await page.getByRole('button',{name:'返回日志',exact:true}).click();
+  await page.locator('.modal-header [data-action="close"]').last().click();
+  await click('faction-domestic');
+  const story=page.locator('[data-city-incident]').filter({hasText:'强夺市货'});
+  const before=await save();
+  await shot('incident-review','内政页下方可查本方城池的上旬纪事','[data-city-incident]');
+  await story.getByRole('button').click();
+  const detail=page.locator('.modal').filter({has:page.getByRole('heading',{name:'内政纪事',exact:true})});
+  assert.match(await detail.innerText(),/预备兵减少800.+友好度下降12/);
+  await shot('incident-receipt','核对荀彧和夏侯惇的交情及事发时实际扣除的预备兵');
+  await detail.getByRole('button',{name:'返回',exact:true}).click();
+  assert.deepEqual(await save(),before);
+ },
  async workDetails(){
   const s=newCampaign(203,'guandu-200'),c=s.cities.find(c=>c.id==='xuchang');
   const ids=cityPersonnel(s,c.id).map(o=>o.unit.id).filter(id=>id!==c.governor);
@@ -973,7 +1000,7 @@ const groups={
    assert.equal(s.campaign.phase,'planning');
    validateCampaign(JSON.parse(serializeCampaign(s)));
   };
-  const s=newCampaign(37,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit;
+  const s=newCampaign(43,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit;
   assert.equal(dispatchScout(s,home,who('夏侯恩').id,'junction:atlas-qiao:xuchang'),null);
   advance(s);
   await load(s,'官渡，夏侯恩派斥候到鄢陵，带回商路');
@@ -1101,16 +1128,26 @@ const groups={
   await page.locator('dialog.column-explanation').getByRole('button',{name:'返回'}).click();
   assert.ok(await chosen.isChecked());
   const before=await save();
+  const allocation=page.locator('.task-personnel tbody tr').filter({has:page.locator('[data-personnel-choice="jia"]')}).locator('[data-outlook="probability"] button');
+  await allocation.click();
+  const options=page.locator('dialog.list-detail');
+  assert.match(await options.innerText(),/先办概率.*适用特性/s);
+  assert.ok(await options.locator('tbody tr').count()>1);
+  await shot('appointment-probability','点先办概率比较郭嘉当前可办的事务和适用特性');
+  await options.getByRole('button',{name:'返回',exact:true}).click();
+  assert.ok(await chosen.isChecked());assert.deepEqual(await save(),before);
   const chance=page.locator('.task-personnel tbody tr').filter({has:page.locator('[data-personnel-choice="jia"]')}).locator('[data-outlook="cooperation"] button');
   assert.equal(await chance.innerText(),'90%');
   await chance.click();
   const detail=page.locator('dialog.list-detail');
-  assert.match(await detail.innerText(),/荀彧.*郭嘉.*5倍/s);
+  assert.match(await detail.innerText(),/荀彧.*郭嘉.*5倍.*45%/s);
   await shot('appointment-cooperation','点郭嘉的协作概率查看与荀彧同岗的实际条件');
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.ok(await chosen.isChecked());assert.deepEqual(await save(),before);
   await page.setViewportSize({width:844,height:390});
   await shot('appointment-landscape','手机横屏选择内政负责人');
+  await allocation.click();assert.match(await options.innerText(),/先办概率/);
+  await options.getByRole('button',{name:'返回',exact:true}).click();
   await chance.click();assert.match(await detail.innerText(),/额外推进最多20天/);
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.ok(await chosen.isChecked());assert.deepEqual(await save(),before);
@@ -1263,7 +1300,7 @@ const groups={
   await captureCustomArmy();
  },
  async reports(){
-  const s=rewardReportFixture();await load(s,'许昌设施、技术完成与人才签约的隔离演示',false,true);await shot('reports','战略奏报与查看事项');await page.locator('[data-action="activity-alert-record"]').first().click();await page.locator('.activity-report-detail').waitFor();await shot('report-detail','签约武将、签约地点与办理结果');await page.getByRole('button',{name:'返回奏报',exact:true}).click();await dismiss();await page.locator('.harvest-strip>summary').click();await shot('harvest','旬收获与城仓净变化','.harvest-strip');
+  const s=rewardReportFixture();await load(s,'许昌设施、技术完成与人才签约的隔离演示',false,true);await click('journal');await click('journal-reports');const signed=page.locator('[data-report-node]').filter({hasText:'新入麾下'}).first();await signed.scrollIntoViewIfNeeded();await shot('reports','从日志查看签约奏报与相关事项');await signed.locator('[data-action="activity-alert-record"]').click();await page.locator('.activity-report-detail').waitFor();await shot('report-detail','签约武将、签约地点与办理结果');await page.getByRole('button',{name:'返回奏报',exact:true}).click();await dismiss();await page.locator('.modal-header [data-action="close"]').last().click();await page.locator('.harvest-strip>summary').click();await shot('harvest','旬收获与城仓净变化','.harvest-strip');
   const before=await save(),receipt=s.campaign.activity.nodes.findLast(n=>n.phase==='harvest');
   await page.locator('.appointment-receipts .list-detail-link').click();
   const results=page.locator('dialog.list-detail');
@@ -1583,6 +1620,7 @@ const groups={
    return box.left>=0&&box.right<=innerWidth&&el.scrollWidth<=el.clientWidth+1&&
     [...el.querySelectorAll('.teamwork-line,.teamwork-person strong')].every(n=>n.getBoundingClientRect().bottom<=box.bottom-8);
   });
+  await page.evaluate(()=>document.fonts.ready);
   assert.ok(await readable(dialog.locator('.teamwork-scene')),'横屏姓名和台词须在框线内');
   await shot('teamwork-detail-mobile','手机横屏核对连携来源和实际受益日');
   await dialog.getByRole('button',{name:'返回',exact:true}).click();

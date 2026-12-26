@@ -8,7 +8,7 @@ export {validateTurnPlan} from './chronicle.mjs';
 const endOfLease=1000000000;
 const task=(id,start,end,ids,extra={})=>({id,start,end,after:[],claims:ids.map(id=>({resource:'officer:'+id,amount:1})),conditions:[],effects:[],...extra});
 
-export function defendingDiplomaticPost(s,army,homeCity){
+export function defendingHomePost(s,army,homeCity){
  return army?.defense&&!army.disbanded&&army.location===homeCity
   &&s.campaign.battles.some(b=>!b.settled&&b.armyIds.includes(army.id));
 }
@@ -60,7 +60,16 @@ export function projectFactionTasks(s){
   if(inherited.length){const parents=[...new Set(inherited.flatMap(id=>owners.get(id)||[]))].filter(compatible);steps.push({id:independent.length?id+':assigned':id,kind,officerIds:inherited,parents:parents.map(p=>p.id),...refs});}
   if(independent.length)add(id,independent,kind,refs);
  };
- for(const t of s.campaign.scouting.tasks)execution('scout:'+t.id,[t.officerId],'scout',{faction:t.faction,cityId:t.homeCity,target:t.targetCity,route:[t.location,...t.route]});
+ const suspendedPosts=[];
+ for(const t of s.campaign.scouting.tasks){
+  const refs={faction:t.faction,cityId:t.homeCity,target:t.targetCity,route:[t.location,...t.route]};
+  // The officer supervising the scouts stays home. During an actual siege
+  // the trip is paused and the defender owns the only active claim.
+  const defender=t.paused&&s.armies.find(a=>a.faction===t.faction&&defendingHomePost(s,a,t.homeCity)
+   &&a.units.some(u=>u.id===t.officerId&&u.scouting===t.id));
+  if(defender)suspendedPosts.push({id:'scout:'+t.id,kind:'suspended-scout',officerIds:[t.officerId],armyId:defender.id,...refs});
+  else execution('scout:'+t.id,[t.officerId],'scout',refs);
+ }
  const missions=missionUnits(s),deliveries=new Map();
  for(const u of missions)if(executesContractClause(s,u)){
   const m=u.mission,target=m.phase==='return'?m.homeCity:m.targetCity;
@@ -70,17 +79,16 @@ export function projectFactionTasks(s){
   });
   deliveries.set(u.id,t);
  }
- const suspendedDiplomats=[];
  for(const a of s.campaign.diplomacy.assignments){
   const delivery=deliveries.get(a.officerId);
   if(!a.projectId&&delivery?.faction===a.faction){
    steps.push({id:'diplomat:'+a.id,kind:'suspended-diplomat',officerIds:[a.officerId],parents:[delivery.id],cityId:a.homeCity,target:null});
    continue;
   }
-  const defender=!a.projectId&&s.armies.find(b=>defendingDiplomaticPost(s,b,a.homeCity)&&b.units.some(u=>u.id===a.officerId));
+  const defender=!a.projectId&&s.armies.find(b=>defendingHomePost(s,b,a.homeCity)&&b.units.some(u=>u.id===a.officerId));
   // Shared siege mobilisation temporarily suspends an unstarted embassy.
   // Preserve its appointment as a dependent continuation, not concurrent work.
-  if(defender)suspendedDiplomats.push({id:'diplomat:'+a.id,kind:'suspended-diplomat',officerIds:[a.officerId],armyId:defender.id,cityId:a.homeCity,target:null});
+  if(defender)suspendedPosts.push({id:'diplomat:'+a.id,kind:'suspended-diplomat',officerIds:[a.officerId],armyId:defender.id,cityId:a.homeCity,target:null});
   else execution('diplomat:'+a.id,[a.officerId],'diplomat',{faction:a.faction,cityId:a.homeCity,target:null,projectId:a.projectId});
  }
  for(const o of s.campaign.idle.filter(o=>o.destination))execution('travel:'+o.unit.id,[o.unit.id],'travel',{faction:o.faction,cityId:o.location,target:o.relayDestination||o.destination,route:[o.location,...(o.journey?.route||[])]},p=>[p.cityId,p.target].includes(o.relayDestination||o.destination));
@@ -90,7 +98,7 @@ export function projectFactionTasks(s){
    m.type==='diplomacy'?m.purpose==='envoy'&&p.kind==='diplomat'&&p.faction===m.faction&&p.projectId===m.projectId:p.kind==='staffing'&&p.cityId===m.homeCity);
  }
  for(const a of s.armies.filter(a=>!a.disbanded))execution('army:'+a.id,a.units.map(u=>u.id),'army',{faction:a.faction,cityId:a.location,target:a.target,route:[a.travel?.from||a.location,...a.route]},p=>['capture','support','diplomatic-deploy'].includes(p.kind));
- for(const d of suspendedDiplomats)steps.push({...d,parents:[...new Set(d.officerIds.flatMap(id=>(owners.get(id)||[]).map(p=>p.id)))]});
+ for(const d of suspendedPosts)steps.push({...d,parents:[...new Set(d.officerIds.flatMap(id=>(owners.get(id)||[]).map(p=>p.id)))]});
  const orderedArmies=new Set();
  for(const q of s.campaign.domestic.orders){
   const parents=q.officerIds.flatMap(id=>owners.get(id)||[]);
