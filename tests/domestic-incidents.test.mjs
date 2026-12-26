@@ -81,6 +81,23 @@ test('one commercial officer encounters good and bad farming and training storie
   assert.deepEqual(cityBaseIncome(f.s,f.c),cityBaseIncome(base.s,base.c));const report=pendingActivityReports(f.s).find(n=>n.phase==='incident');assert.doesNotMatch(report.text,/undefined|%|概率/);assert.ok(report.officerIds.includes(f.r.otherOfficerId));restore(f.s);
  }
 });
+test('work stories find a real colleague on the right job, with one saved modifier and no free stores',()=>{
+ for(const [key,code,prepare]of [
+  ['heal','aidTent',(s,c)=>{setBuildingLevel(c,'clinic',1);c.wounded=2000;}],
+  ['exercise','nightWatch',()=>{}],
+  ['harvest','relief',(s,c)=>{c.grain=6500;c.domestic.opportunities.push({kind:'disaster',expires:10,amount:1800,saved:0});}],
+  ['reassure','mediation',(s,c)=>{s.campaign.domestic.loyalty.dun=62;}]
+ ]){
+  const base=fixture(['fair',key],null,prepare);
+  assert.equal(assignmentFor(base.s,base.ids[1]).action?.key,key);
+  const f=example(base,code),a=assignmentFor(f.s,f.ids[1]),event=DOMESTIC_INCIDENTS[code];
+  assert.equal(f.r.sourceOfficerId,f.ids[0]);assert.equal(f.r.otherOfficerId,a.officerId);
+  assert.deepEqual(f.r.actionIds,[a.action.id]);assert.deepEqual(f.r.resources.delta,{gold:0,grain:0,manpower:0});
+  assert.ok(f.r.relationship.delta>0);assert.equal(incidentModifiers(f.s,a),event);
+  assert.ok(effectiveDomesticChance(f.s,a)>a.action.chance);
+  const copy=restore(f.s);assert.equal(incidentModifiers(copy,assignmentFor(copy,a.officerId)),event);
+ }
+});
 test('cross-domain incidents can help another existing approved research project',()=>{
  const f=example(fixture(['fair','research']),'insight');
  const found=f;

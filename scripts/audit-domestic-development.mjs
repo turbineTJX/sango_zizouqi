@@ -48,6 +48,7 @@ const {requestStrategicOrder}=await load('strategic-orders');
 const {supportedSoldiers}=await load('economy');
 const {grainCapacity}=await load('city-resources');
 const {ECONOMY_RULES}=await load('data/design/economy-rules');
+const {DOMESTIC_INCIDENT_RULES}=await load('data/design/domestic-incidents');
 result.rules=(await load('combat-rules')).RULES_VERSION;
 const jobs=(s,c)=>s.campaign.domestic.assignments.filter(a=>a.cityId===c.id);
 const validate=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -187,6 +188,7 @@ function observeIncidents(s,d,log){
  for(const [faction,check]of Object.entries(incidents.factionChecks)){
   if(check.day!==d)continue;
   log.checks++;
+  if(check.roll<DOMESTIC_INCIDENT_RULES.triggerChance)log.passed++;
   if(check.groupKey)log.selected++;
   if(check.code){
    const rows=incidents.events.filter(e=>e.day===d&&e.participants[0].faction===faction);
@@ -201,7 +203,7 @@ function observeIncidents(s,d,log){
 }
 function campaign(){
  const s=newCampaign(seed,name,'cao',{allAI:true});
- const log=result.incidents={checks:0,selected:0,stories:[],opportunities:[],losses:[],actions:[]};
+ const log=result.incidents={checks:0,passed:0,selected:0,stories:[],opportunities:[],losses:[],actions:[]};
  result.stores=[];
  stores(s,0);
  const scouts=new Set(),contracts=new Set(),battles=new Set();
@@ -222,10 +224,10 @@ function campaign(){
    if(n.phase==='event'&&n.result.opportunity){
     const kind=n.result.opportunity,c=s.cities.find(c=>c.id===n.cityId);
     const event=c?.domestic.opportunities.find(e=>e.kind===kind);
-    const post=kind==='master'?'technology':'agriculture';
-    log.opportunities.push({...item,kind,amount:event?.amount,staffed:jobs(s,c).some(a=>a.direction===post)});
+    const post=['master','capture'].includes(kind)?'technology':'agriculture';
+    log.opportunities.push({...item,kind,amount:n.result.amount??event?.amount,staffed:jobs(s,c).some(a=>a.direction===post)});
    }
-   if(n.phase==='event'&&Number.isFinite(n.result.loss))log.losses.push({...item,loss:n.result.loss});
+   if(n.phase==='event'&&Number.isFinite(n.result.loss))log.losses.push({...item,kind:n.result.hazard,amount:n.result.amount,loss:n.result.loss,prevented:n.result.prevented});
    if(['harvest','store','master','imitate'].includes(n.key)&&['start','complete','failure'].includes(n.phase))
     log.actions.push({...item,key:n.key,phase:n.phase});
    if(n.phase==='start'&&['hire','persuade'].includes(n.key))contacts++;

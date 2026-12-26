@@ -1,7 +1,11 @@
 // Player and AI use the same resident characters and real city stores.
-export const DOMESTIC_INCIDENT_RULES=Object.freeze({triggerChance:.03,closeRelation:70,hostileRelation:20,hostileChance:.3,closeChanceMultiplier:1,minimumRewardShare:.75,cityLimit:1,historyLimit:240});
+export const DOMESTIC_INCIDENT_RULES=Object.freeze({triggerChance:.03,workWeight:4,closeRelation:70,hostileRelation:20,hostileChance:.3,closeChanceMultiplier:1,minimumRewardShare:.75,cityLimit:1,historyLimit:240});
 const event=(name,{directions=null,kinds=null,social=null,story=null,relationDelta=0,chance=0,quantity=1,progress=1,description})=>Object.freeze({name,directions,kinds,social,story:story&&Object.freeze(story),relationDelta,chance,quantity,progress,description});
 export const DOMESTIC_INCIDENTS=Object.freeze({
+ aidTent:event('并帐救伤',{kinds:['heal'],relationDelta:8,chance:0.2,quantity:1.5,story:{resource:null,amount:0,source:null,building:null,actor:'civil',text:'{source}途经伤营，见{other}忙得无暇分身，便借来邻营帐篷，将轻重伤员分帐照料。这一批伤兵能得到更好的救治。'},description:'协助正在救治伤兵的同僚，提高本轮成功率和救治人数，仍需有伤兵和安置余地。'}),
+ nightWatch:event('共巡城堞',{kinds:['prepare'],relationDelta:8,chance:0.2,quantity:1.35,story:{resource:null,amount:0,source:null,building:null,actor:'bold',text:'{source}夜巡城堞，遇见正为守城做准备的{other}，二人当场试过几处换防，补上了交班的空当。此番守备更有把握。'},description:'协助同僚筹备城防，提高本次准备成功率和成效，仍受守城加成上限约束。'}),
+ relief:event('连夜抢险',{kinds:['rescue'],relationDelta:9,chance:0.28,quantity:1,story:{resource:null,amount:0,source:null,building:null,actor:'any',text:'{source}得知{other}正为保粮奔走，连夜调来车马和人手。两班人轮换搬运，粮食更有希望保住。'},description:'协助正在抢收或整理仓储的同僚，提高本轮成功率，到期按实际受灾量核算。'}),
+ mediation:event('促膝解忧',{kinds:['reassure'],relationDelta:7,chance:0.2,quantity:1.5,story:{resource:null,amount:0,source:null,building:null,actor:'civil',text:'{source}听说{other}正为同袍心事犯愁，便陪同登门，几人围炉长谈，终于说到了症结。此番安抚更易见效。'},description:'协助正在安抚武将的同僚，提高本轮成功率和忠诚增量，仍受目标忠诚上限约束。'}),
  unity:event('同心协力',{social:'close',relationDelta:6,chance:.45,quantity:2,progress:2,description:'两人相知甚笃，合办此事默契有加；本轮成功率与成果大增，工程和研制也更为顺遂。'}),
  rivalry:event('相互掣肘',{social:'hostile',relationDelta:-6,chance:-.45,quantity:.35,progress:.4,description:'两人素有嫌隙，办理时互不相让；本轮成功率与成果减损，工程和研制进展放缓。'}),
  marketAbuse:event('强夺市货',{directions:['military'],relationDelta:-12,story:{resource:'manpower',amount:-800,source:null,building:null,actor:'bold',text:'{source}巡察市肆，发现{other}强夺摊贩货物，出言制止，二人争执不休。此事传开，乡民离心，部分预备兵离营而去。'},description:'巡市发现同僚强夺市货，争执伤了交情，乡民离心，损失本城可用预备兵。'}),

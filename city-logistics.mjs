@@ -24,9 +24,9 @@ export function withCitySupplyQueries(s,evaluate){
  const owner=!queryFamily;if(owner)queryFamily=new WeakMap();
  try{const scope=supplyScope(s);supplyQueryScopes.set(s,scope);return withReadQueries(()=>withDiplomaticQueries(()=>withIntelligenceQueries(s,()=>withRoadQueries(s,evaluate))));}finally{supplyQueryScopes.delete(s);if(owner)queryFamily=null;}
 }
-export function citySupplyBudgets(s,{funded=false}={}){
+export function citySupplyBudgets(s,{funded=false,faction=null}={}){
  const includeUnloads=funded&&s.cities.some(c=>c.grain===0&&c.pendingArmyGrain>0);
- return withCitySupplyQueries(s,()=>readCitySupplyBudgets(s,includeUnloads));
+ return withCitySupplyQueries(s,()=>readCitySupplyBudgets(s,includeUnloads,faction));
 }
 function readCitySupplyBudgets(s,includeUnloads,faction=null){
  const scope=supplyScope(s),cache=includeUnloads?scope.fundedSupplies:scope.supplies;

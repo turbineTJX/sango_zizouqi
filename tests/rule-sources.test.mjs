@@ -13,8 +13,8 @@ import {STRATEGIC_PLANNING_RULES} from '../data/design/strategic-planning-rules.
 const root=fileURLToPath(new URL('..',import.meta.url));
 test('every draft has existing actual owners and is isolated from the game import graph',()=>{
  assert.ok(assertRuleSources(PENDING_DESIGN_TABLES,RULE_SOURCES,root)>100);
- const missing=structuredClone(RULE_SOURCES);missing.events=['missing.mjs'];assert.throws(()=>assertRuleSources(PENDING_DESIGN_TABLES,missing,root),/实际来源无效/);
- const duplicate=structuredClone(RULE_SOURCES);duplicate.events.push(duplicate.events[0]);assert.throws(()=>assertRuleSources(PENDING_DESIGN_TABLES,duplicate,root),/唯一实际来源/);
+ const missing=structuredClone(RULE_SOURCES);missing.factions=['missing.mjs'];assert.throws(()=>assertRuleSources(PENDING_DESIGN_TABLES,missing,root),/实际来源无效/);
+ const duplicate=structuredClone(RULE_SOURCES);duplicate.factions.push(duplicate.factions[0]);assert.throws(()=>assertRuleSources(PENDING_DESIGN_TABLES,duplicate,root),/唯一实际来源/);
 });
 test('a runtime bridge to a draft fails even when the file exists',t=>{
  const base=resolve(tmpdir()),dir=mkdtempSync(join(base,'sango-rule-sources-'));t.after(()=>{assert.equal(dirname(resolve(dir)),base);assert.ok(basename(dir).startsWith('sango-rule-sources-'));rmSync(dir,{recursive:true,force:true});});

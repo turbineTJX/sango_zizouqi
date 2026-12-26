@@ -1,5 +1,5 @@
 import {armySupplyCapacity} from '../army-supply.mjs';
-import {forecastArmySupply} from '../city-logistics.mjs';
+import {citySupplyBudgets,forecastArmySupply} from '../city-logistics.mjs';
 import {findCampaignRoute} from '../campaign-routes.mjs';
 import {isJunction,mapNode} from '../road-network.mjs';
 import {cityIntelligence,intelligenceWorld} from '../strategic-vision.mjs';
@@ -146,7 +146,9 @@ export function holdApproach(s,q,armies){
   const back=strategicTravelDays(view,a,[c.id]);
   const use=foodUse(a.units);
   if(a.supply>=use*(back+turn))return true;
-  forecast??=forecastArmySupply(view,{days:turn,funded:true});
+  // Observed enemies can block the route, but their private stores are
+  // unknown and cannot fund or draw on this faction's depots.
+  forecast??=forecastArmySupply(view,{days:turn,funded:true,supplies:citySupplyBudgets(view,{funded:true,faction:q.faction})});
   const row=forecast.armies.find(x=>x.army.id===a.id);
   return row&&!row.unfed&&row.stock>=use*(back+R.opposition.minimumBattleDays);
  });

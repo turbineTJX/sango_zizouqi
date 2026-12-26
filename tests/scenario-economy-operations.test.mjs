@@ -6,8 +6,8 @@ import {advanceDiplomacy,validateDiplomacy,diplomaticAIPlan,diplomaticOfficerCan
 import {prepareEnemyDomestic} from '../talent-lifecycle.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityNeedsAgriculture,cityRecurringIncome} from '../economy.mjs';
-import {localBuildingLimit,productiveBuildingLevel} from '../metropolitan-areas.mjs';
-import {campaignBattleBuildings,writeBattleBuildingDamage} from '../building-durability.mjs';
+import {localBuildingLimit} from '../metropolitan-areas.mjs';
+import {peacefulCities} from './helpers/field-campaign.mjs';
 
 test('a small AI roster assigns a farmer before filling optional departments',()=>{
  const s=newCampaign(417,'all-heroes-251'),c=s.cities.find(c=>c.id==='wan'),other=s.cities.find(x=>x.owner==='cao');
@@ -49,52 +49,41 @@ test('food below the work buffer makes cashless food production precede expansio
  const choices=actionCandidates(s,a),good=choices.filter(x=>x.score>=choices[0].score-14);
  assert.equal(choices[0].key,'cultivate');assert.ok(good.every(x=>['cultivate','buy'].includes(x.key)),JSON.stringify(good));
 });
-test('natural field and warehouse losses justify paid work only when the city needs the saved grain',()=>{
- const cases=[
-  [2,'surplus',null,600],[16,'surplus',null,600],
-  [2,'damaged','harvest',0],[16,'damaged','store',0],
-  // After local commitments, keep enough for harvest (40) or storage (30)
-  // but less than the irrigation cost (100) in both matched trials.
-  [5,'damaged','harvest',330,750],[50,'damaged','store',0,750],
-  [90,'damaged','store',0,750],[121,'damaged','harvest',0,750],
-  [90,'untreated','store',600,750],[121,'untreated','harvest',600,750]
- ];
- for(const [seed,mode,firstAction,expectedLoss,gold] of cases){
-  const s=newCampaign(seed),c=s.cities.find(t=>t.id==='xuchang');
-  if(mode!=='surplus'){
-   if(gold!==undefined)c.gold=gold;
-   c.grain=8000;
-   const field=campaignBattleBuildings(s,c.id,1).find(b=>b.kind==='farm'&&b.source.cityId===c.id);
-   assert.equal(c.farm,1);assert.equal(field.hp,field.maxHp);field.hp=0;
-   assert.equal(writeBattleBuildingDamage(s,{buildings:[field]}).length,1);
-   assert.equal(productiveBuildingLevel(s,c,'farm'),0);
-  }
-  // Avoid consuming the farmer's rescue budget on a random commercial
-  // expense. The actual field/warehouse event and work rolls stay live.
-  for(const [id,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&id!=='fair')c.domestic.cooldowns[id]=21;
-  assert.equal(assignDomestic(s,c.id,'commerce','dun'),null);
-  assert.equal(assignDomestic(s,c.id,'agriculture','liao'),null);beginExecution(s);
-  const a=assignmentFor(s,'liao'),event=c.domestic.opportunities.find(e=>['disaster','mold'].includes(e.kind));
-  assert.equal(event.amount,600);assert.equal(event.expires,20);
-  const key=event.kind==='disaster'?'harvest':'store',cost=key==='harvest'?40:30;
-  if(mode==='surplus'){
-   assert.notEqual(a.action?.key,key);
-   assert.ok(!actionCandidates(s,a).some(x=>x.key===key));
-  }else assert.equal(a.action?.key,firstAction,'rescue for seed '+seed);
-  if(firstAction===key){assert.equal(a.action.cost,cost);assert.equal(a.action.remaining,5);}
-  if(mode==='untreated')cancelDomestic(s,'liao','灾损对照');
-  validateCampaign(JSON.parse(serializeCampaign(s)));
-  for(let i=0;i<20;i++){
-   if(s.campaign.phase==='planning')beginExecution(s);
-   advanceCampaignDay(s);
-   if([6,11,21].includes(s.campaign.day))validateCampaign(JSON.parse(serializeCampaign(s)));
-   if(s.campaign.day===6&&mode==='damaged'&&firstAction===key){
-    const work=s.campaign.activity.nodes.find(n=>n.officerId==='liao'&&n.key===key&&['complete','failure'].includes(n.phase));
-    assert.equal(work.result.spent,cost);assert.equal(work.result.actual,0);
+test('natural risks vary in size, paid rescue only protects real grain and a marginal job is skipped',()=>{
+ for(const [seed,key,expiry,amount] of [[12,'harvest',20,1655],[27,'store',15,554],[2,'store',15,427]]){
+  const results=[];
+  for(const treat of [false,true]){
+   const s=peacefulCities(newCampaign(seed)),c=s.cities.find(t=>t.id==='xuchang');
+   c.grain=10500;
+   // Only isolate alternative jobs. Both the event and the farmer's roll
+   // come from normal execution, with the same city and resident officer.
+   for(const [id,def]of Object.entries(ACTIONS))if(def.direction==='agriculture'&&def.kind!=='rescue')c.domestic.cooldowns[id]=30;
+   assert.equal(assignDomestic(s,c.id,'agriculture','liao'),null);beginExecution(s);
+   const a=assignmentFor(s,'liao'),event=c.domestic.opportunities.find(e=>e.kind===ACTIONS[key].value);
+   assert.equal(event.amount,amount);assert.equal(event.expires,expiry);
+   if(seed===2){
+    assert.equal(a.action,null);
+    assert.ok(!actionCandidates(s,a).some(p=>p.key===key));break;
    }
+   assert.equal(a.action.key,key);assert.equal(a.action.cost,key==='harvest'?40:30);
+   assert.equal(a.action.remaining,5);
+   if(!treat)cancelDomestic(s,'liao','保粮对照');
+   for(let i=0;i<expiry;i++){
+    if(s.campaign.phase==='planning')beginExecution(s);
+    advanceCampaignDay(s);
+    if(treat&&s.campaign.day===6){
+     const work=s.campaign.activity.nodes.find(n=>n.officerId==='liao'&&n.key===key&&n.phase==='complete');
+     assert.equal(work.result.spent,ACTIONS[key].cost);assert.equal(work.result.actual,0);
+    }
+    if([6,11,16,21].includes(s.campaign.day))validateCampaign(JSON.parse(serializeCampaign(s)));
+   }
+   const receipts=s.campaign.activity.nodes.filter(n=>n.cityId===c.id&&n.day===expiry&&n.result?.hazard===event.kind);
+   assert.equal(receipts.length,1);
+   assert.equal(receipts[0].result.loss,treat?0:amount);
+   assert.equal(receipts[0].result.prevented,treat?amount:0);
+   results.push(c.grain);
   }
-  const loss=s.campaign.activity.nodes.find(n=>n.cityId===c.id&&n.day===event.expires&&n.phase==='event'&&n.result.loss!==undefined);
-  assert.equal(loss.result.loss,expectedLoss,mode+' '+seed);
+  if(results.length)assert.equal(results[1]-results[0],amount);
  }
 });
 test('reused couriers credit only their current contract and cargo resource',()=>{

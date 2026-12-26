@@ -7,6 +7,15 @@ import {fundCities} from '../tests/resource-fixtures.mjs';
 import {setBuildingLevel} from '../tests/building-fixtures.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 
+export function warehouseRiskFixture(){
+ const s=peacefulCities(newCampaign(27)),c=s.cities.find(c=>c.id==='xuchang');
+ assert.equal(beginExecution(s),null);
+ while(s.campaign.day<11)assert.ok(advanceCampaignDay(s).dayEnded);
+ assert.equal(s.campaign.phase,'planning');
+ assert.equal(c.domestic.opportunities.find(e=>e.kind==='mold')?.expires,15);
+ return s;
+}
+
 export function domesticIncidentFixture(joint,seed=joint?2710938419:3171201372){
  const s=peacefulCities(newCampaign(7));fundCities(s,40000);setDomesticAutoApprove(s,true);const c=s.cities.find(c=>c.id==='xuchang'),people=[...s.campaign.idle.filter(o=>o.location===c.id),...cityPersonnel(s,c.id).filter(o=>!s.campaign.idle.some(p=>p.unit.id===o.unit.id))];setBuildingLevel(c,'commerce',6);setBuildingLevel(c,'drill',1);c.grain=3000;
  for(const [id,def]of Object.entries(ACTIONS))if(def.direction==='commerce'&&id!=='fair')c.domestic.cooldowns[id]=10000;

@@ -12,7 +12,7 @@ import {technologyMarkup} from './technology-view.mjs';
 import {citySoldierLabel} from './city-budget.mjs';
 import {arrearsAlert} from './payroll-view.mjs';
 import {domesticPriority} from './faction-affairs.mjs';
-import {cityIncidentMarkup} from './domestic-incident-view.mjs';
+import {cityIncidentMarkup,cityEventMarkup} from './domestic-incident-view.mjs';
 import {domesticApprovalMarkup} from './domestic-proposal-view.mjs';
 import {domesticGovernanceMarkup,domesticWorkMarkup,governorApprovalControl,staffingSummary} from './domestic-governance-view.mjs';
 import {pendingDomesticProposals} from './domestic.mjs';
@@ -200,7 +200,7 @@ export function factionAffairsMarkup(s,tab='domestic',draft={},proposalOptions={
  const priorities=domesticPriority(s);
  const incidents=s.cities.filter(c=>c.owner===playerFaction(s)).map(c=>{const html=cityIncidentMarkup(s,c);return html?`<section class="domestic-events"><h3>${esc(c.name)}</h3>${html}</section>`:'';}).join('');
  const move=(d,step,disabled)=>`<button class="priority-move" data-action="faction-priority-${step}" data-direction="${d}" title="${DIRECTIONS[d]}${step==='up'?'上移':'下移'}" aria-label="${DIRECTIONS[d]}${step==='up'?'上移':'下移'}" ${disabled?'disabled':''}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="${step==='up'?'m5 12 5-5 5 5':'m5 8 5 5 5-5'}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
- return `<section class="faction-affairs domestic-ledger">${staffingSummary(s,priorities,editable)}${domesticApprovalMarkup(s,proposalOptions)}${domesticGovernanceMarkup(s,{query:proposalOptions.query})}
+ return `<section class="faction-affairs domestic-ledger">${staffingSummary(s,priorities,editable)}${domesticApprovalMarkup(s,proposalOptions)}${cityEventMarkup(s)}${domesticGovernanceMarkup(s,{query:proposalOptions.query})}
  <section class="priority-ledger" aria-labelledby="priority-heading"><header><h3 id="priority-heading">委任优先级</h3></header><div class="faction-priorities"><div class="priority-table-head"><span>${columnHelp('顺位','数字越小越优先。人手不足时，先为靠前的内政方向安排负责人。')}</span><span>${columnHelp('方向','统一委任时要安排人手的内政方向。具体事务由负责人按城况选择。')}</span><span>${columnHelp('调整','上移可提高优先级，下移可降低。排序本身不会把现任武将撤职。')}</span></div>${priorities.map((d,i)=>`<div class="priority-row" data-priority-direction="${d}"><span class="priority-rank">${i+1}</span><b>${DIRECTIONS[d]}</b><span class="priority-controls">${move(d,'up',!editable||i===0)}${move(d,'down',!editable||i===priorities.length-1)}</span></div>`).join('')}</div></section>
  ${domesticWorkMarkup(s)}${incidents}</section>`;
 }

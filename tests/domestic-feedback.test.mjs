@@ -39,7 +39,7 @@ test('rescue completion reports remaining potential loss without claiming an imm
   const s=peacefulCities(newCampaign(seed)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,40000);
   const u=cityStaffStatus(s,c).idle[0].unit,key=Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='rescue'&&ACTIONS[k].value===kind);
   c.grain=5000;
-  c.domestic.opportunities.push({kind,expires:8,amount:600,saved:.25});
+  c.domestic.opportunities.push({kind,expires:kind==='disaster'?10:8,amount:1200,saved:.25});
   for(const [k,d]of Object.entries(ACTIONS))if(d.direction===ACTIONS[key].direction&&k!==key)c.domestic.cooldowns[k]=1000;
   assert.equal(assignDomestic(s,c.id,ACTIONS[key].direction,u.id),null);beginExecution(s);
   assert.equal(s.campaign.domestic.assignments.find(a=>a.officerId===u.id).action.key,key);
@@ -47,8 +47,8 @@ test('rescue completion reports remaining potential loss without claiming an imm
   for(let i=0;i<8&&!event;i++){advanceCampaignDay(s);event=s.campaign.domestic.events.find(e=>e.officerId===u.id&&['complete','failure'].includes(e.phase));}
   assert.ok(event);
   if(event.result.factor>0){
-   const hazard=c.domestic.opportunities.find(e=>e.kind===kind),after=Math.floor(600*(1-hazard.saved));
-   assert.ok(event.text.includes(`预计损失上限450→${after}粮`));assert.match(event.text,/结束时按实际库存结算/);
+   const hazard=c.domestic.opportunities.find(e=>e.kind===kind),after=Math.floor(1200*(1-hazard.saved));
+   assert.ok(event.text.includes(`损失上限由900降至${after}粮`));assert.match(event.text,kind==='disaster'?/到期按实际收成结算/:/到期按实际库存结算/);
    assert.equal(event.result.actual,0);assert.equal(event.result.resourceCredit,undefined);reported++;
   }else assert.match(event.text,/未挽回额外损失/);
  }

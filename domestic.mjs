@@ -14,6 +14,7 @@ import {domesticWorkChoices,chooseDomesticWork} from './appointment-methods.mjs'
 import {TECHS,technologyAllowed,technologyIncomeBonus,technologyMilitaryMultiplier} from './city-technology.mjs';
 import {technologyUseText} from './technology-opportunities.mjs';
 import {technologyStaffTarget} from './technology-research-staff.mjs';
+import {CITY_EVENTS,rollCityEvent,capturedEquipment,grainAtRisk,isGrainRisk,researchExamples} from './city-events.mjs';
 import {recordOfficerActivities} from './officer-activity.mjs';
 import {initializeDomesticIncidents,planDomesticIncidents,validateDomesticIncidents,incidentModifiers,effectiveDomesticChance,incidentSupport,incidentFor} from './domestic-incidents.mjs';
 import {availableConstructionSites,chooseConstructionSite,constructionSiteAvailable,constructionSites,buildingSiteName,buildingLimit,canExpandBuilding,localBuildingLimit,localBuildingLevel,productiveBuildingLevel} from './metropolitan-areas.mjs';
@@ -102,7 +103,7 @@ function proposalEffect(c,u,p,def){
    return `普通成功预计${def.value==='gold'?'金':'粮'}产出加成${integerText(amount*100)}%，持续${3+(work.duration||0)}次旬末；覆盖同类加成，不叠加。预估不含事件与协作影响`;
   }
   case 'recruit':return p.pick.recruitMode==='reserve'?`${recruitmentPlanText(p.pick)}，编入部队时另付整补费用`:`用预备兵整补现有部队，计划补充${p.pick.amount.toLocaleString('zh-CN')}人；未使用费用退回`;
-  case 'rescue':return def.value==='mold'?'减少本次仓储霉变造成的粮食损失':'减少本次灾情造成的粮食损失';
+  case 'rescue':return def.value==='mold'?'到期时减少仓内存粮的霉变损失':'到期时保住当旬收成，最多保住实际可入仓的部分';
   case 'prepare':return `成功后为${work.durationDays||30}天内下一场本城守城战增加${def.value==='intent'?'初始战意':'防护'}，仅生效一次`;
   case 'heal':return '救治城市伤兵池，恢复后进入本城预备兵';
   case 'repair':return `恢复${p.pick.targetId==='walls'?'城防':'瞭望台'}耐久`;
@@ -537,7 +538,19 @@ function complete(s,a,c){
    }
    break;
   }
-  case 'rescue':{const events=c.domestic.opportunities.filter(e=>rescueCovers(o.unit,def,e)&&e.expires>=day(s));if(events.length&&factor){const effects=[];for(const e of events){const before=Math.floor(e.amount*(1-(e.saved||0)));changed||=Math.min(1,factor)>(e.saved||0);e.saved=Math.max(e.saved||0,Math.min(1,factor));const after=Math.floor(e.amount*(1-e.saved));effects.push(`${e.kind==='mold'?'仓储霉变':'灾情'}预计损失上限${before}→${after}粮`);}details=effects.join('；')+'；结束时按实际库存结算';}else details='未挽回额外损失';break;}
+  case 'rescue':{
+   const effects=[];
+   for(const e of c.domestic.opportunities){
+    if(!factor||!rescueCovers(o.unit,def,e)||e.expires<day(s))continue;
+    const before=grainAtRisk(e);
+    e.saved=Math.max(e.saved,Math.min(1,factor));
+    const after=grainAtRisk(e);
+    if(after>=before)continue;
+    changed=true;
+    effects.push(CITY_EVENTS[e.kind].name+'损失上限由'+before+'降至'+after+'粮，到期按实际'+(e.kind==='disaster'?'收成':'库存')+'结算');
+   }
+   details=effects.join('；')||'未挽回额外损失';break;
+  }
   case 'research':actual=x.researchActual;if(c.domestic.research?.type===x.targetId&&c.domestic.research.progress>=TECHS[x.targetId].requiredProgress){c.domestic.techs.push(x.targetId);expandDomesticStaffing(c);completeTechnologyBuilding(c,x.targetId,s);c.domestic.research=null;changed=true;reward={kind:'technology',technologyId:x.targetId};details=`掌握${TECHS[x.targetId].name}：${TECHS[x.targetId].description}${technologyUseText(x.targetId)}`.replace(/。$/,'');}else details=`${actual>0?'本轮研制有所进展，增加'+gainText(actual):'本轮研制未成，未有进展'}，已完成${progressText(c.domestic.research.progress)}%，下轮接续不重复收费`;break;
     case 'recruit':{
    if(x.recruitMode==='reserve'){
@@ -704,8 +717,9 @@ export function finishDomesticDay(s){
   if(x.remaining<=0){complete(s,a,c);if(m){returnOfficerMission(s,u);a.action=x;a.routineDay=0;x.remaining=1;}}
  }
  for(const c of s.cities){
-  for(const e of c.domestic.opportunities.filter(e=>e.expires===day(s))){if(['disaster','mold'].includes(e.kind)){const loss=Math.min(c.grain,Math.floor(e.amount*(1-(e.saved||0))));c.grain-=loss;emit(s,{cityId:c.id},'event',`${c.name}${e.kind==='mold'?'仓储霉变':'灾情'}结束，${loss?'损失'+loss+'粮':'未造成粮食损失'}。`,{loss});}}
-  c.domestic.opportunities=c.domestic.opportunities.filter(e=>e.expires>day(s));
+  for(const e of c.domestic.opportunities)if(e.expires===day(s)&&e.kind==='mold')c.grain-=settleGrainRisk(s,c,e,c.grain);
+  // The field is assessed at turn settlement, after any work finishing today.
+  c.domestic.opportunities=c.domestic.opportunities.filter(e=>e.expires>day(s)||e.kind==='disaster'&&e.expires===day(s)&&day(s)%10===0);
  }
  for(const r of Object.values(s.campaign.domestic.cooperation))if(r.day===day(s)&&!r.applied)settleCooperation(s,{cityId:r.cityId,direction:r.direction,officerId:r.officerId,action:{id:r.actionId}},town(s,r.cityId),r,0,0,'行动成果');
  // Use today's actual loyalty after completed reassurance when checking
@@ -716,12 +730,43 @@ export function finishDomesticDay(s){
  clearLostOpportunities(s,true);
  s.campaign.domestic.lastFinishedDay=day(s);
 }
+function settleGrainRisk(s,c,e,available){
+ const loss=grainAtRisk(e,available),prevented=grainAtRisk(e,available,0)-loss;
+ const result=e.kind==='mold'?'仓中损失':'本旬少收';
+ const text=loss?result+loss+'粮':'未造成粮食损失';
+ emit(s,{cityId:c.id},'event',c.name+CITY_EVENTS[e.kind].name+'结束，'+text+(prevented?'，处置保住'+prevented+'粮':'')+'。',{hazard:e.kind,amount:e.amount,loss,prevented});
+ return loss;
+}
+export function settleFieldHarvest(s,c,incoming){
+ if(!c.domestic?.opportunities?.length)return incoming;
+ const hazards=c.domestic.opportunities.filter(e=>e.kind==='disaster'&&e.expires===day(s));
+ if(!hazards.length)return incoming;
+ for(const e of hazards)incoming-=settleGrainRisk(s,c,e,incoming);
+ c.domestic.opportunities=c.domestic.opportunities.filter(e=>!hazards.includes(e));
+ return incoming;
+}
+function reportCityEvent(s,c,e){
+ const rule=CITY_EVENTS[e.kind],action=ACTIONS[rule.action],date=campaignDate(s,{day:e.expires});
+ let detail;
+ if(isGrainRisk(e)){
+  const deadline=campaignDate(s,{day:e.expires-action.days+1});
+  detail=(e.kind==='disaster'?'届时最多少收':'库存最多损失')+e.amount+'粮。农业可办'+action.name+'，按常规工期最迟'+deadline+'开工';
+ }else{
+  const types=researchExamples(s,c);
+  detail=types?'技术负责人可用「'+action.name+'」加快'+types+'的研究':'本城暂时没有可研项目';
+ }
+ emit(s,{cityId:c.id},'event',c.name+rule.name+'，'+date+'到期。'+detail+'。',{opportunity:e.kind,expires:e.expires,amount:e.amount});
+}
+export function recordBattleCapture(s,c,battle){
+ const event=capturedEquipment(s,c,battle);
+ if(event)reportCityEvent(s,c,event);
+}
 export function generateDomesticOpportunities(s){
  const d=s.campaign.domestic;if(d.lastOpportunityTurn===turn(s))return;d.lastOpportunityTurn=turn(s);
  for(const c of s.cities){c.domestic.effects=c.domestic.effects.filter(e=>e.untilTurn>=turn(s));if(besieged(s,c.id)||c.domestic.opportunities.length>=3)continue;
-  const r=domesticRandom(s);if(r>.28)continue;const kind=r<.1?'master':r<.18?'disaster':'mold';if(c.domestic.opportunities.some(e=>e.kind===kind))continue;
-  c.domestic.opportunities.push({kind,expires:day(s)+19,amount:kind==='master'?0:Math.min(600,Math.floor(c.grain*.08)),saved:0});
-  emit(s,{cityId:c.id},'event',`${c.name}${kind==='master'?'有名匠来访，可考虑聘请':kind==='disaster'?'出现田间灾情，可抢收保粮':'出现仓储霉变隐患，可整理仓储'}。`,{opportunity:kind});
+  const event=rollCityEvent(s,c,domesticRandom(s));if(!event)continue;
+  c.domestic.opportunities.push(event);
+  reportCityEvent(s,c,event);
  }
 }
 // The besieging army has reached the gate. Other occupied sites and roads still interrupt the drills.

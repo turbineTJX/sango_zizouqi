@@ -58,6 +58,7 @@ function storyCapacity(s,c,e){
 function storyResidents(s,c,sourceId,current){
  return cityPersonnel(s,c.id).filter(o=>{
   const a=s.campaign.domestic.assignments.find(a=>a.officerId===o.unit.id);
+  if(plannedOfficer(s,o.unit.id)||a?.proposal||a?.action?.paused||s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id)))return false;
   return o.unit.id!==sourceId&&o.faction===c.owner&&!o.unit.mission&&!o.unit.scouting&&!o.destination&&s.campaign.domestic.incidents.used[o.unit.id]!==current&&(!a?.action||a.action.siteId===c.id)&&!s.campaign.battles.some(b=>!b.settled&&(b.cityId===c.id||o.army&&b.armyIds.includes(o.army.id)));
  }).sort((a,b)=>a.unit.id.localeCompare(b.unit.id));
 }
@@ -88,7 +89,7 @@ export function planDomesticIncidents(s,{available,emit}={}){
  const d=s.campaign.domestic.incidents;if(!d.enabled)return;
  prune(s);
  const groups=new Map(),current=turn(s),working=s.campaign.domestic.assignments.filter(a=>present(s,a));
- for(const a of s.campaign.domestic.assignments){if(!present(s,a))continue;const key=a.cityId+':'+a.direction;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a);}
+ for(const a of working){const key=a.cityId+':'+a.direction;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(a);}
  const factions=new Map();
  for(const [key,group]of [...groups].sort(([a],[b])=>a.localeCompare(b))){
   const c=mapNode(s,group[0].cityId);
@@ -100,7 +101,15 @@ export function planDomesticIncidents(s,{available,emit}={}){
   if(d.factionChecks[faction]?.turn===current)continue;
   const roll=incidentRandom(s),check={turn:current,day:s.campaign.day,roll,groupKey:null,code:null};d.factionChecks[faction]=check;
   if(roll>=RULES.triggerChance)continue;
-  const selected=entries[Math.floor(incidentRandom(s)*entries.length)];check.groupKey=selected[0];chosen.push(selected);
+  // Keep the single faction check. Only draw a group if there is a local
+  // witness or a colleague on the same job at an outlying site.
+  const eligible=entries.filter(([,group])=>{
+   const c=mapNode(s,group[0].cityId);
+   return group.some(a=>a.action&&a.action.incidentId===null&&d.used[a.officerId]!==current&&available(s,c,a.action)&&
+    (a.action.siteId===c.id?storyResidents(s,c,a.officerId,current).length:group.some(b=>b!==a&&matchingWork(a,b))));
+  });
+  if(!eligible.length)continue;
+  const selected=eligible[Math.floor(incidentRandom(s)*eligible.length)];check.groupKey=selected[0];chosen.push(selected);
  }
  for(const [key,group]of chosen){
   if(d.checks[key]?.turn===current||d.cities[group[0].cityId]?.turn===current&&d.cities[group[0].cityId].count>=RULES.cityLimit)continue;
@@ -111,14 +120,18 @@ export function planDomesticIncidents(s,{available,emit}={}){
   let actor,source,otherId,partner=null,relation=null,code=null;
   if(pairs.length){const p=pairs[Math.floor(incidentRandom(s)*pairs.length)];check.pairRoll=incidentRandom(s);if(check.pairRoll<(p.relation.score>=RULES.closeRelation?p.relation.chance/100*RULES.closeChanceMultiplier:RULES.hostileChance)){actor=p.a;partner=p.b;relation=p.relation.score;code=relation>=RULES.closeRelation?'unity':'rivalry';}}
   if(!code){
-   source=actors[Math.floor(incidentRandom(s)*actors.length)];const c=mapNode(s,source.cityId),targets=working.filter(a=>a.cityId===c.id&&a.action&&a.action.incidentId===null&&d.used[a.officerId]!==current&&available(s,c,a.action));
-   const peers=source.action.siteId===c.id?storyResidents(s,c,source.officerId,current):[];
+   const locals=actors.filter(a=>a.action.siteId===a.cityId);if(!locals.length)continue;
+   source=locals[Math.floor(incidentRandom(s)*locals.length)];const c=mapNode(s,source.cityId),targets=working.filter(a=>a.cityId===c.id&&a.action&&a.action.incidentId===null&&d.used[a.officerId]!==current&&available(s,c,a.action));
+   const peers=storyResidents(s,c,source.officerId,current);
    const pool=Object.entries(EVENTS).filter(([,e])=>!e.social).flatMap(([id,e])=>{
     if(e.story.resource&&(storyCapacity(s,c,e)<(e.story.amount>0?e.story.amount*RULES.minimumRewardShare:1)||e.story.building&&productiveBuildingLevel(s,c,e.story.building)<=0))return [];
     const entries=peers.flatMap(person=>{const target=targets.find(a=>a.officerId===person.unit.id);return e.kinds?target&&(!e.directions||e.directions.includes(target.direction))&&e.kinds.includes(ACTIONS[target.action.key].kind)?[{person,target}]:[]:[{person,target:null}];});
-    return entries.length?[{id,entries}]:[];
+    return entries.length?[{id,entries,weight:e.kinds?RULES.workWeight:1}]:[];
    });
-   if(!pool.length)continue;const pick=pool[Math.floor(incidentRandom(s)*pool.length)],entry=chooseStoryActor(s,pick.entries,EVENTS[pick.id],check);code=pick.id;actor=entry.target;otherId=entry.person.unit.id;
+   if(!pool.length)continue;
+   let draw=incidentRandom(s)*pool.reduce((n,p)=>n+p.weight,0);
+   const pick=pool.find(p=>(draw-=p.weight)<0)??pool.at(-1),entry=chooseStoryActor(s,pick.entries,EVENTS[pick.id],check);
+   code=pick.id;actor=entry.target;otherId=entry.person.unit.id;
   }
   source=source||actor;const e=EVENTS[code],actorsAffected=actor?[actor,...(partner?.action?[partner]:[])]:[],affected=actor?[actor.officerId,...(partner?[partner.officerId]:[])]:[];
   otherId=otherId||partner.officerId;

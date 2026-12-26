@@ -131,6 +131,7 @@ export function reconcileDomestic(s){
  for(const c of s.cities)if(c.domestic.owner!==c.owner){
   for(const a of [...s.campaign.domestic.assignments].filter(a=>a.cityId===c.id))cancelDomestic(s,a.officerId,'因城池失守结束委任');
   if(c.domestic.suspended)delete c.domestic.suspended.assistance;
+  c.domestic.opportunities=c.domestic.opportunities.filter(e=>e.kind==='disaster'||e.kind==='mold');
   delete c.domestic.focus;c.domestic.owner=c.owner;c.domestic.approvalGovernor=null;c.domestic.preparation={intent:null,shield:null};c.domestic.reserved=0;c.domestic.effects=[];
  }
  for(const a of [...s.campaign.domestic.assignments]){const o=domesticOfficer(s,a.officerId),c=town(s,a.cityId);if(!o||o.location!==c.id||o.faction!==c.owner)cancelDomestic(s,a.officerId,'离开岗位');}

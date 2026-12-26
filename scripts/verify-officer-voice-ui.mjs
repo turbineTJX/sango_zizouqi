@@ -132,7 +132,7 @@ try{
  // reduces a loss still raises an individual report and can be spoken.
  const s=newCampaign(1,'guandu-200','cao'),city=s.cities.find(c=>c.id==='xuchang'),officer=cityStaffStatus(s,city).idle[0].unit;
  const key=Object.keys(ACTIONS).find(k=>ACTIONS[k].kind==='rescue'&&ACTIONS[k].value==='disaster'),direction=ACTIONS[key].direction;
- city.grain=1500;city.domestic.opportunities.push({kind:'disaster',expires:8,amount:600,saved:0});
+ city.grain=1500;city.domestic.opportunities.push({kind:'disaster',expires:10,amount:1200,saved:0});
  for(const [k,def]of Object.entries(ACTIONS))if(def.direction===direction&&k!==key)city.domestic.cooldowns[k]=1000;
  // Current approval is triggered by a budget conflict. Reserve existing funds
  // while proposing, then release the reserve so the player may approve/pay.

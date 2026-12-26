@@ -20,13 +20,14 @@ const turn=s=>{
  for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
  assert.equal(s.campaign.phase,'planning');
 };
-const setup=()=>{
- const s=newCampaign(37,'guandu-200'),c=town(s);
+const setup=(seed=37)=>{
+ const s=newCampaign(seed,'guandu-200'),c=town(s);
  return {s,c,u:who(s,'郭嘉'),source:who(s,'夏侯恩')};
 };
 
 test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈留仍需自行研究',()=>{
- const {s,c,u,source}=setup();
+ // In this opening Guo Jia chooses research over the eligible workshop.
+ const {s,c,u,source}=setup(9);
  assert.equal(dispatchScout(s,c.id,source.id,'junction:atlas-qiao:xuchang'),null);
  turn(s);
  const road=localOpportunities(s,c).find(o=>o.kind==='market');

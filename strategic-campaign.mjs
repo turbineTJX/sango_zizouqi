@@ -19,6 +19,8 @@ import {initializeRetreatDestinations,dispatchWithdrawn} from './strategic-retre
 import {isJunction,mapNode as city} from './road-network.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {cityRecurringIncome,cityBaseIncome,cityIncomeBreakdown} from './city-income.mjs';
+import {settleFieldHarvest} from './domestic.mjs';
+import {grainAtRisk} from './city-events.mjs';
 import {buildingLimit,canExpandBuilding,availableConstructionSites,constructionSiteAvailable,localBuildingLevel} from './metropolitan-areas.mjs';
 import {cityMaintenance} from './economy.mjs';
 import {retainPaidStaff} from './personnel-budget.mjs';
@@ -204,10 +206,11 @@ export function settleCityEconomy(s,c,{income:fixed}={}){
  addCityGold(s,c,income.gold-paidGold);
  // A fixed receipt (e.g. zero income under siege) is already specified.
  // Keep gross production for audits and report only actual additions as stock.
- const grain=fixed?Math.max(0,Math.min(income.grain,grainCapacity(c)-c.grain)):harvestGrain(c.grain,income.grain,grainCapacity(c),c.budget.grainReserve);
+ const incoming=fixed?Math.max(0,Math.min(income.grain,grainCapacity(c)-c.grain)):harvestGrain(c.grain,income.grain,grainCapacity(c),c.budget.grainReserve);
+ const grain=settleFieldHarvest(s,c,incoming);
  const manpower=fixed?Math.max(0,Math.min(income.manpower,ECONOMY_RULES.capacity.manpowerMax-c.manpower)):harvestReserves(c.manpower,income.manpower);
  c.grain+=grain;c.manpower+=manpower;
- return {income,upkeep,paidGold,paidSalary,paidTroops,salaryDue,salaryArrears,gold:income.gold-paidGold,grain,manpower};
+ return {income,upkeep,paidGold,paidSalary,paidTroops,salaryDue,salaryArrears,gold:income.gold-paidGold,grain,fieldLoss:incoming-grain,manpower};
 }
 function advanceCommissionedProjects(s){
  for(const c of s.cities){const besieged=activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===c.id);
@@ -222,6 +225,7 @@ function finishTurn(s){
 
     c.drafted=0;
     const before={grain:c.grain,manpower:c.manpower};
+    const field=c.domestic.opportunities.find(e=>e.kind==='disaster'&&e.expires===s.campaign.day);
     const result=settleCityEconomy(s,c,besieged?{income:{gold:0,grain:0,manpower:0}}:{}),income=result.income;
     if(c.owner===playerFaction(s)){
       const credited={gold:income.gold,grain:c.grain-before.grain,manpower:c.manpower-before.manpower};
@@ -234,6 +238,8 @@ function finishTurn(s){
       // Compare the same buildings and effects with no governor. Anything
       // clipped by capacity would not have entered the warehouse either way.
       const without=cityIncomeBreakdown(s,c,null).recurring,actual=harvestCities.at(-1).credited;
+      without.grain=harvestGrain(before.grain,without.grain,grainCapacity(c),c.budget.grainReserve);
+      if(field)without.grain-=grainAtRisk(field,without.grain);
       const extra=Object.fromEntries(['gold','grain','manpower'].map(k=>[k,Math.max(0,actual[k]-without[k])]));
       if(Object.values(extra).some(Boolean))appendActivityNode(s,{sourceId:`governance:${s.turn}:${c.id}`,category:'domestic',phase:'governance',faction:c.owner,officerId:governor.unit.id,cityId:c.id,text:`${c.name}太守${governor.unit.name}常规增收${extra.gold}金、${extra.grain}粮、${extra.manpower}预备兵。`,result:{extra}});
     }

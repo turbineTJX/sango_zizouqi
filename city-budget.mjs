@@ -1,5 +1,6 @@
 import {completeDaysText} from './number-rules.mjs';
 import {cityRecurringIncome} from './economy.mjs';
+import {grainAtRisk} from './city-events.mjs';
 import {actionCandidates} from './domestic-candidates.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
 import {pendingDomesticOrder} from './domestic-state.mjs';
@@ -64,15 +65,26 @@ function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
  const grainBeforeHarvest=localDaily*remainingRations+supply.daily.slice(0,remainingRations).reduce((n,x)=>n+x,0);
  // Returned baggage fills space before the harvest, but is spendable only after unloading.
  const waiting=remainingRations>0?(c.pendingArmyGrain||0):0;
- const grainAtHarvest=Math.max(0,c.grain+waiting-grainBeforeHarvest);
- const income={...production,grain:harvestGrain(grainAtHarvest,production.grain,grainCapacity(c),c.budget.grainReserve),
+ const harvestDay=s.campaign.day+toHarvest-1;
+ const mold=c.domestic.opportunities.find(e=>e.kind==='mold'&&e.expires>=s.campaign.day&&e.expires<s.campaign.day+days);
+ const field=c.domestic.opportunities.find(e=>e.kind==='disaster'&&e.expires===harvestDay);
+ function warehouseLoss(receipts){
+  const n=mold.expires-s.campaign.day+(s.campaign.dayPrepared?0:1);
+  const consumed=localDaily*n+supply.daily.slice(0,n).reduce((a,b)=>a+b,0);
+  return grainAtRisk(mold,c.grain+waiting+receipts-consumed);
+ }
+ const earlyLoss=mold&&mold.expires<=harvestDay?warehouseLoss(0):0;
+ const grainAtHarvest=Math.max(0,c.grain+waiting-grainBeforeHarvest-earlyLoss);
+ const crop=harvestGrain(grainAtHarvest,production.grain,grainCapacity(c),c.budget.grainReserve);
+ const income={...production,grain:crop-(field?grainAtRisk(field,crop):0),
   manpower:harvestReserves(c.manpower,production.manpower)};
+ const storageLoss=mold&&mold.expires>harvestDay?warehouseLoss(income.grain):earlyLoss;
  const grainReserved=committedCityGrain(s,c.id)+c.budget.grainReserve;
- const costs={gold:Math.ceil(work+fees+training+cargo+debt+maintenance),grain:Math.ceil(localDaily*days+supply.grain)};
+ const costs={gold:Math.ceil(work+fees+training+cargo+debt+maintenance),grain:Math.ceil(localDaily*days+supply.grain+storageLoss)};
  const reserve={gold:goldReserved,grain:grainReserved};
  const projected={gold:c.gold+income.gold-costs.gold-reserve.gold,grain:c.grain+income.grain-costs.grain-reserve.grain};
  // Upkeep is paid at the same settlement as recurring income, not before it.
- const beforeHarvest={gold:c.gold-Math.ceil(work+contactFees+farePerDay*toHarvest+training+cargo+debtBefore)-reserve.gold,grain:c.grain-grainBeforeHarvest-reserve.grain};
+ const beforeHarvest={gold:c.gold-Math.ceil(work+contactFees+farePerDay*toHarvest+training+cargo+debtBefore)-reserve.gold,grain:c.grain-grainBeforeHarvest-earlyLoss-reserve.grain};
  const shortages={gold:Math.ceil(Math.max(0,-projected.gold,-beforeHarvest.gold)),grain:Math.ceil(Math.max(0,-projected.grain,-beforeHarvest.grain))};
  // A savings target is not a bill. Keep it in planning budgets, but report only
  // uncovered use and commitments; promised cargo and assets remain reserved.
@@ -80,7 +92,7 @@ function readCityBudget(s,c,{supplies,supplyForecast,includeWork,workPolicy}){
  const fundingShortages=Object.fromEntries(['gold','grain'].map(k=>[k,Math.max(0,shortages[k]-buffer[k])]));
  const reserveGaps=Object.fromEntries(['gold','grain'].map(k=>[k,shortages[k]-fundingShortages[k]]));
  const fundingDaysSupply=costs.grain?Math.max(0,c.grain-reserve.grain+buffer.grain)/(costs.grain/days):null;
- return {days,toHarvest,stocks:{gold:c.gold,grain:c.grain},income,grainProduction:production.grain,manpowerProduction:production.manpower,costs,reserve,projected,beforeHarvest,shortages,fundingShortages,reserveGaps,fundingDaysSupply,dailyGrain:costs.grain/days,daysSupply:costs.grain?Math.max(0,c.grain-reserve.grain)/(costs.grain/days):null,work,byKind,fees,training,cargo,debt,payroll};
+ return {days,toHarvest,stocks:{gold:c.gold,grain:c.grain},income,fieldLoss:crop-income.grain,storageLoss,grainProduction:production.grain,manpowerProduction:production.manpower,costs,reserve,projected,beforeHarvest,shortages,fundingShortages,reserveGaps,fundingDaysSupply,dailyGrain:costs.grain/days,daysSupply:costs.grain?Math.max(0,c.grain-reserve.grain)/(costs.grain/days):null,work,byKind,fees,training,cargo,debt,payroll};
 }
 export function setCityBudget(s,cityId,key,value,{faction=playerFaction(s),scheduled=false}={}){
  const c=s.cities.find(c=>c.id===cityId);
@@ -111,9 +123,10 @@ export function validateCityBudget(c,fail){
 export function cityBudgetMarkup(s,c,{editable=false,budget=cityBudget(s,c)}={}){
  const b=budget,short=b.shortages.gold||b.shortages.grain;
  const funding=b.fundingShortages.gold||b.fundingShortages.grain;
- const overflow=b.grainProduction-b.income.grain;
+ const overflow=b.grainProduction-b.income.grain-(b.fieldLoss||0);
  const fundingStatus=funding?[['gold','金'],['grain','粮']].filter(([k])=>b.fundingShortages[k]).map(([k,label])=>label+'不足约 '+fmt(b.fundingShortages[k])).join(' · '):'钱粮充足';
- const status=fundingStatus+(overflow>0?` · 预留仓位，预计少征 ${fmt(overflow)} 粮`:'')+
+ const status=fundingStatus+(b.fieldLoss?` · 田灾预计少收 ${fmt(b.fieldLoss)} 粮`:'')+
+  (b.storageLoss?` · 霉变预计损失 ${fmt(b.storageLoss)} 粮`:'')+(overflow>0?` · 预留仓位，预计少征 ${fmt(overflow)} 粮`:'')+
   (b.manpowerProduction>b.income.manpower?` · 预留兵额，预计少征 ${fmt(b.manpowerProduction-b.income.manpower)} 人`:'');
  const bufferStatus=[['gold','金'],['grain','粮']].filter(([k])=>b.reserveGaps[k]).map(([k,label])=>` · 预留${label}尚差 ${fmt(b.reserveGaps[k])}`).join('');
  const payrollStatus=`在仕 ${b.payroll.count} 人 · 月俸 ${fmt(b.payroll.gold)} 金 · ${b.payroll.due?'本旬应发 '+fmt(b.payroll.due)+' 金':'本旬累计预留 '+fmt(b.payroll.reserved)+' 金'}${b.payroll.arrears?' · 欠薪 '+fmt(b.payroll.arrears)+' 金':''}`;

@@ -2,8 +2,8 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 319,
-  "referenceHash": "2851bde3375c43f7cbf2db346f3992d4bb26adb5ac36cc4bd34465f1164e61cf",
+  "screenshots": 320,
+  "referenceHash": "d378d7712ee012ef5fbe92a9efd20a4f3c3579e6c9347e8fb56d5a41e1597dc9",
   "items": [
     {
       "id": "action-85",
@@ -233,6 +233,7 @@
         "city-work",
         "domestic-jobs",
         "domestic-job-detail",
+        "incident-risks",
         "incident-review",
         "incident-receipt"
       ]

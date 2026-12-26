@@ -2,9 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,supplyConnection,dailyConsumption,serializeCampaign,advanceCampaignDay,activeBattles} from '../strategic-campaign.mjs';
 import {intelligenceWorld,supplyRoutingWorld,updateVision} from '../strategic-vision.mjs';
-import {citySupplyBudgets,withCitySupplyQueries} from '../city-logistics.mjs';
+import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries} from '../city-logistics.mjs';
 import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 
+test('a funded front forecast uses own armies only while observed opposition remains on the map',()=>{
+ const s=newCampaign(81,'guandu-200'),own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye');
+ enemy.location=own.location;updateVision(s);
+ const view=intelligenceWorld(s,own.faction);
+ assert.ok(view.armies.some(a=>a.faction===enemy.faction));
+ withCitySupplyQueries(view,()=>{
+  const all=citySupplyBudgets(view,{funded:true}),supplies=citySupplyBudgets(view,{funded:true,faction:own.faction});
+  assert.deepEqual(supplies,all.filter(row=>row.army.faction===own.faction));
+  const forecast=forecastArmySupply(view,{days:10,funded:true,supplies});
+  assert.ok(forecast.armies.some(row=>row.army.id===own.id));
+  assert.ok(forecast.armies.every(row=>row.army.faction===own.faction));
+ });
+});
 function originalBudgets(s){
  const views=new Map();return s.armies.filter(a=>!a.disbanded).map(a=>{
   if(!views.has(a.faction)){const view=intelligenceWorld(s,a.faction);views.set(a.faction,{view,empty:{...view,cities:view.cities.map(c=>c.grain>0?c:{...c,grain:1})}});}

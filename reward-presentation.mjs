@@ -3,6 +3,7 @@ import {gradeSalary} from './officer-salaries.mjs';
 import {teamworkCard,teamworkFacts,harvestTeamwork} from './teamwork-feedback.mjs';
 import {technologyUseText} from './technology-opportunities.mjs';
 import {opportunityPanel} from './city-opportunities-view.mjs';
+import {CITY_EVENTS} from './data/design/events.mjs';
 import {completeDaysText,gainText} from './number-rules.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
@@ -83,14 +84,16 @@ export function outcomeReportData(s,e){
   for(const [key,label]of resources)if(incident.resources?.delta[key])add(label+'变化',`${fmt(incident.resources.before[key])} → ${fmt(incident.resources.after[key])}（${signed(incident.resources.delta[key])}）`);
   if(incident.relationship)add('交情',`${OFFICER_BY_ID[incident.sourceOfficerId]?.name}与${OFFICER_BY_ID[incident.otherOfficerId]?.name}：${incident.relationship.before} → ${incident.relationship.after}`);
  }else if(e.phase==='event'&&Number.isFinite(r.loss)){
-  title=r.loss?'粮食受损':'灾情结束';number('实际损失',r.loss,'粮');
+  title=r.hazard?CITY_EVENTS[r.hazard].name+'结束':r.loss?'粮食受损':'灾情结束';
+  number(r.hazard==='disaster'?'实际少收':'实际损失',r.loss,'粮');
+  if(r.prevented)number('处置保住',r.prevented,'粮');
  }else if(e.category==='talent'){
   title=person+({discovered:'已发现','loyalty-low':'忠诚偏低',resigned:'离职','changed-side':'离开本方','offer-paused':'签约暂停','project-closed':'接洽结束',displaced:'离城'}[e.phase]||'人才消息');
  }else if(e.category==='personnel'){
   title=person+({DEAD:'战死',CAPTIVE:'被俘',ESCAPED:'脱身',TRANSPORT_LOST:'运输受损',RANSOM:'获赎',RELEASE:'获释',SCOUT_INTEL:'侦察发现'}[e.phase]||'人员消息');
  }else if(e.category==='domestic'){
   title=(task?.name||'事务')+({complete:'完成',failure:r.result==='部分达成'?'部分达成':'受阻',pause:'暂停',cancel:'中止','order-cancel':'取消',merit:'功绩结算',event:'消息'}[e.phase]||'');
-  if(e.phase==='event'&&r.opportunity)title={master:'名匠来访',disaster:'田间灾情',mold:'仓储霉变隐患'}[r.opportunity]||title;
+  if(e.phase==='event'&&r.opportunity)title=CITY_EVENTS[r.opportunity]?.name||title;
  }else if(e.category==='diplomacy'){
   title={pending:'外交方案待批准',signed:'外交方案已签署',fulfilled:'条约已履行',blocked:'外交履约受阻',failed:'外交失败',war:'战事变化',city:'领土交接',prisoner:'俘虏交接',aid:'援军消息','aid-end':'援军结束',withdrawal:'退兵消息',effective:'条约生效',expired:'条约到期',expiring:'条约即将到期'}[e.phase]||'外交消息';
   const p=[...(s.campaign.diplomacy?.proposals||[]),...(s.campaign.diplomacy?.contracts||[])].find(p=>p.id===r.proposalId&&p.version===r.version&&p.factions.includes(e.faction));

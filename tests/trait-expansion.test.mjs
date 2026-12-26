@@ -30,7 +30,7 @@ function fixture(key,id,seed=71){
  if(ACTIONS[key].opportunity)c.domestic.opportunities.push({kind:ACTIONS[key].opportunity,expires:100,saved:0,amount:600});
  if(ACTIONS[key].kind==='rescue'){
   c.grain=4000;c.budget.grainReserve=4000;
-  c.domestic.opportunities.push({kind:ACTIONS[key].value,expires:8,saved:0,amount:600});
+  c.domestic.opportunities.push({kind:ACTIONS[key].value,expires:10,saved:0,amount:1200});
  }
  for(const [k,d]of Object.entries(ACTIONS))if(d.direction===ACTIONS[key].direction&&k!==key)c.domestic.cooldowns[k]=1000;
  initializeBuildingDurability(c);gateDurability(c).hp=ACTIONS[key].kind==='repair'?1000:gateDurability(c).maxHp;

@@ -38,6 +38,20 @@ check('进阶科技',techs.length>=6&&count(campaigns,r=>r.summary.advanced.leng
 const ratio=(key,credit,list)=>percent(sum(list,r=>r[key]-r[credit]),sum(list,r=>r[key]));
 const loss=rows=>[ratio('grain','received',rows),ratio('reserve','recruited',rows)];
 const [grain,reserve]=loss(turns);
+// The original gate measures all uncredited harvest. Since field damage
+// reduces receipts, also report the narrower capacity-only figure.
+const risks=campaigns.flatMap(r=>r.incidents.losses);
+const capacityLoss=from=>{
+ const group=turns.filter(t=>t.d>=from);
+ const damage=sum(risks.filter(x=>x.kind==='disaster'&&x.d>=from),x=>x.loss);
+ return percent(sum(group,t=>t.grain-t.received)-damage,sum(group,t=>t.grain));
+};
+const eventSummary={
+ checks:sum(campaigns,r=>r.incidents.checks),passed:sum(campaigns,r=>r.incidents.passed),
+ stories:sum(campaigns,r=>r.incidents.stories.length),resolved:risks.length,protected:count(risks,x=>x.prevented>0),
+ grainSaved:sum(risks,x=>x.prevented),fieldLoss:sum(risks.filter(x=>x.kind==='disaster'),x=>x.loss),
+ storageLoss:sum(risks.filter(x=>x.kind==='mold'),x=>x.loss),capacityLoss:capacityLoss(1),last30CapacityLoss:capacityLoss(331)
+};
 check('粮食少收',grain<45,grain.toFixed(2)+'%');
 check('预备兵少收',reserve<28.6,reserve.toFixed(2)+'%');
 const troops=sum(campaigns,r=>r.turns.at(-1).troops),wars=sum(campaigns,r=>r.summary.battles);
@@ -58,5 +72,5 @@ check('吴前期现役领先',advantage(wu,'troops'),wu.seed);
 const lead=count(xu,r=>advantage(r,'market'));
 check('许昌前期市场领先',lead>=3,lead+'/4');
 console.table(checks);
-console.log(JSON.stringify({campaigns:output,last30:loss(turns.filter(t=>t.d>330)),wu:wu.summary,xuchang:xu.map(r=>({seed:r.seed,comparison:r.summary}))},null,2));
+console.log(JSON.stringify({campaigns:output,eventSummary,last30:loss(turns.filter(t=>t.d>330)),wu:wu.summary,xuchang:xu.map(r=>({seed:r.seed,comparison:r.summary}))},null,2));
 if([...campaigns,guard].some(r=>r.pressure.length))console.warn('存在饥饿或欠俸，请逐项核对战事与后方供给。');

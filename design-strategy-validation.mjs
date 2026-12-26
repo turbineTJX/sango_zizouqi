@@ -77,9 +77,24 @@ export function validateStrategyDesigns(t){
   check(support.maxMissions<=4&&support.maximumCycles>=2&&support.maximumCycles<=5,'strategicSupport','支援名额或真实往返批次超出范围');
   if(fields(support.minimumCargo,['gold','grain','manpower'],'strategicSupport.minimumCargo'))for(const key of ['gold','grain','manpower'])check(Number.isSafeInteger(support.minimumCargo[key])&&support.minimumCargo[key]>0,'strategicSupport.minimumCargo.'+key,'须为正整数');
  }
+ const events=t.cityEvents;
+ if(fields(events,['master','disaster','mold','capture'],'cityEvents')){
+  let chance=0;
+  for(const [kind,action]of Object.entries({master:'master',disaster:'harvest',mold:'store',capture:'imitate'})){
+   const e=events[kind],path='cityEvents.'+kind,hazard=['disaster','mold'].includes(kind);
+   if(!fields(e,['name','action','days',...(kind==='capture'?[]:['chance']),...(hazard?['minShare','maxShare','limit']:[]),...(kind==='mold'?['fullRiskAt','minimumStock']:[])],path))continue;
+   check(e.action===action&&t.domesticActions[action]&&typeof e.name==='string'&&e.name.length>0,path,'事件或对应事务无效');
+   check(Number.isSafeInteger(e.days)&&e.days>=t.domesticActions[action]?.days&&e.days<=90,path,'事件期限无效');
+   if(kind!=='capture'){check(num(e.chance,0,1),path,'发生概率无效');chance+=e.chance;}
+   if(hazard)check(num(e.minShare,0,1)&&num(e.maxShare,e.minShare,1)&&Number.isSafeInteger(e.limit)&&e.limit>0,path,'灾损范围无效');
+   if(kind==='mold')check(num(e.fullRiskAt,.01,1)&&Number.isSafeInteger(e.minimumStock)&&e.minimumStock>=0,path,'仓储风险无效');
+  }
+  check(chance<=1,'cityEvents','城中事件总概率超出范围');
+ }
  const incidents=t.domesticIncidents,rules=incidents?.rules;
- if(fields(rules,['triggerChance','closeRelation','hostileRelation','hostileChance','closeChanceMultiplier','minimumRewardShare','cityLimit','historyLimit'],'domesticIncidents.rules')){
+ if(fields(rules,['triggerChance','workWeight','closeRelation','hostileRelation','hostileChance','closeChanceMultiplier','minimumRewardShare','cityLimit','historyLimit'],'domesticIncidents.rules')){
   for(const key of ['triggerChance','hostileChance','closeChanceMultiplier','minimumRewardShare'])check(num(rules[key],0,1),'domesticIncidents.rules.'+key,'须为有效概率');
+  check(num(rules.workWeight,1,10),'domesticIncidents.rules.workWeight','在办事务权重无效');
   check(num(rules.closeRelation,70,100)&&num(rules.hostileRelation,0,20),'domesticIncidents.rules','关系门槛无效');
   for(const key of ['cityLimit','historyLimit'])check(Number.isSafeInteger(rules[key])&&rules[key]>0,'domesticIncidents.rules.'+key,'须为正整数');
  }

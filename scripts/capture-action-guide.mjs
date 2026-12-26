@@ -84,7 +84,7 @@ if(group==='teamwork')files.push('ui-detail-table.mjs','city-opportunities-view.
 if(['localTechnology','technology'].includes(group))files.push('technology-tree.css','city-technology.mjs','technology-opportunities.mjs','technology-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','domestic.mjs','diplomacy.mjs','strategic-roster.mjs','reward-presentation.mjs');
 if(group==='listDetails')files.push('ui-detail-table.mjs','faction-directory.mjs','scouting-view.mjs','map-target-picker.mjs','strategic.css','military-flow.mjs');
 if(group==='workDetails')files.push('campaign-info.mjs','campaign-info-status.mjs','domestic-governance-view.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','treasure-view.mjs','styles.css');
-if(group==='incidentReview')files.push('activity-retention.mjs','domestic-incident-view.mjs','domestic-incidents.mjs','strategic-view.mjs');
+if(group==='incidentReview')files.push('activity-retention.mjs','domestic-incident-view.mjs','domestic-incidents.mjs','strategic-view.mjs','city-events.mjs','data/design/events.mjs');
 if(group==='armyOrders')files.push('strategic-campaign.mjs','strategic-orders.mjs','strategic-vision.mjs','strategic-army-markers.mjs','map-target-picker.mjs');
 if(group==='expeditionSupply')files.push('strategic-route-supply.mjs','strategic-movement.mjs','army-supply.mjs','city-logistics.mjs');
 if(['specialties','opportunities','diplomacy','reports','scouting','appointments','loyalty'].includes(group))files.push('data/design/assignments.mjs','data/design/traits.mjs','appointment-methods.mjs','assignment-picker.mjs','scouting-view.mjs','city-opportunities.mjs','city-opportunities-view.mjs','talent-view.mjs','talent-lifecycle.mjs','talent-core.mjs','domestic.mjs','diplomacy.mjs','scouting.mjs','strategic-roster.mjs','reward-presentation.mjs','reward-reports.css');
@@ -812,7 +812,12 @@ const groups={
   await openList(page.locator('[data-list-detail][aria-label^="逐队补员"]'),'army-recruit-units','逐队核对补员人数');
  },
  async incidentReview(){
-  const {domesticIncidentFixture}=await import('./domestic-incident-fixture.mjs');
+  const {domesticIncidentFixture,warehouseRiskFixture}=await import('./domestic-incident-fixture.mjs');
+  await load(warehouseRiskFixture(),'许昌仓储霉变，进入下旬筹划');
+  await click('faction-domestic');
+  await page.locator('[data-city-event="mold"] button').click();
+  await page.getByRole('heading',{name:'许昌 · 仓储霉变',exact:true}).waitFor();
+  await shot('incident-risks','核对本城尚有几天能保粮、办理费用和当前负责人');
   const s=domesticIncidentFixture(false);
   acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
   while(s.campaign.day<11)assert.ok(advanceCampaignDay(s).dayEnded);
@@ -1564,7 +1569,7 @@ const groups={
   const t=newCampaign(7);for(const id of ['brightArmor','artOfWar'])Object.assign(treasureRecord(t,id),{state:'treasury',cityId:null,factionId:'cao',holderId:null});await load(t,'有两件真实登记宝物的演示存档');await click('treasure-open');await shot('treasures','势力国库与已授予宝物');await page.locator('[data-action="treasure-select"][data-id="brightArmor"]').click();const receiver=t.cities.find(c=>c.id==='chenliu').units[0].id;await chooseAssignment(page,'#treasure-recipient',receiver);await shot('treasure-grant','立即授予并装备');await click('treasure-confirm');await shot('treasure-equipped','已装备宝物与收回国库入口');
  },
  async teamwork(){
-  const s=newCampaign(37,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
+  const s=newCampaign(9,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
   const advance=()=>{
    assert.equal(beginExecution(s),null);
    for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
@@ -1613,7 +1618,9 @@ const groups={
   await link.click();
   const dialog=page.locator('dialog.list-detail[open]');
   assert.match(await dialog.innerText(),/商税法/);assert.match(await dialog.innerText(),/甄氏/);
-  assert.equal(await dialog.locator('.teamwork-person').count(),2);
+  const envoyScene=dialog.locator('.teamwork-scene').filter({hasText:'甄氏'}).filter({hasText:'夏侯恩'});
+  assert.equal(await envoyScene.count(),1);
+  assert.equal(await envoyScene.locator('.teamwork-person').count(),2);
   assert.doesNotMatch(await dialog.innerText(),/[·→]/);
   const readable=scene=>scene.evaluate(el=>{
    const box=el.getBoundingClientRect();
@@ -1621,7 +1628,7 @@ const groups={
     [...el.querySelectorAll('.teamwork-line,.teamwork-person strong')].every(n=>n.getBoundingClientRect().bottom<=box.bottom-8);
   });
   await page.evaluate(()=>document.fonts.ready);
-  assert.ok(await readable(dialog.locator('.teamwork-scene')),'横屏姓名和台词须在框线内');
+  assert.ok(await readable(envoyScene),'横屏姓名和台词须在框线内');
   await shot('teamwork-detail-mobile','手机横屏核对连携来源和实际受益日');
   await dialog.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
@@ -1631,7 +1638,7 @@ const groups={
   await shot('teamwork-harvest-mobile','手机查看收获栏中的连携');
   if(!await link.isVisible())await strip.locator(':scope>summary').click();
   await link.click();
-  assert.ok(await readable(dialog.locator('.teamwork-scene')),'竖屏姓名和台词须在框线内');
+  assert.ok(await readable(envoyScene),'竖屏姓名和台词须在框线内');
   await dialog.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
 
@@ -1659,7 +1666,7 @@ const groups={
   await shot('teamwork-market','程昱相助，荀彧开市从550金增至1651金，交情增加3点');
  },
  async localTechnology(){
-  const s=newCampaign(37,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
+  const s=newCampaign(9,'guandu-200'),home='xuchang',who=name=>cityPersonnel(s,home).find(o=>o.unit.name===name).unit.id;
   const advance=()=>{
    assert.equal(beginExecution(s),null);
    for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);

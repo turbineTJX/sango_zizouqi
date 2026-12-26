@@ -1,4 +1,5 @@
 import {recoverCityWounded,cityWoundedRecovery} from './city-wounded.mjs';
+import {grainAtRisk,isGrainRisk} from './city-events.mjs';
 import {buildingDurability,gateDurability,buildingWorkQuote,buildingWorkMode} from './building-durability.mjs';
 import {committedCityGold as cityGoldCommitment} from './city-commitments.mjs';
 import {grainCapacity,unloadArmyGrain,harvestGrain,harvestReserves,ordinaryGrainLimit} from './city-resources.mjs';
@@ -213,7 +214,7 @@ export function rescueCovers(unit,def,event){
 }
 function rescueValue(s,c,unit,def,profile,pending,income){
  const today=day(s),finish=today+workDuration(def.days,profile)-1;
- const hazards=c.domestic.opportunities.filter(e=>['disaster','mold'].includes(e.kind)&&e.expires>=today&&e.saved<1&&e.amount>0);
+ const hazards=c.domestic.opportunities.filter(e=>isGrainRisk(e)&&e.expires>=today&&e.saved<1&&e.amount>0);
  const covered=hazards.filter(e=>e.expires>=finish&&rescueCovers(unit,def,e)&&!pending.some(a=>{
   const other=ACTIONS[a.action.key];
   if(other.kind!=='rescue'||a.action.paused)return false;
@@ -226,7 +227,8 @@ function rescueValue(s,c,unit,def,profile,pending,income){
  const shipments=supplies.some(x=>x.link?.source===c.id)?forecastArmySupply(s,{days:last-firstSupply+1,supplies}).cities[c.id].daily:[];
  const garrison=localFoodUse(c),capacity=grainCapacity(c),reserve=grainReserve(s,c);
  const chance=actionChance(s,c,unit,def),partial=Math.min(OUTCOMES.partialChance,OUTCOMES.partialCeiling-chance);
- // Measure grain used for rations or retained inside the local food reserve.
+ // Rations and reserves take priority. Surplus still has value for trade
+ // and future expeditions, but ordinary harvests may replace part of it.
  // Compare with the same hazards left untreated, including their expiry and
  // the actual order of daily food use, loss and end-of-turn income.
  function foodAvailable(factor){
@@ -236,13 +238,16 @@ function rescueValue(s,c,unit,def,profile,pending,income){
     unloadArmyGrain(depot);
     const paid=Math.min(garrison+(shipments[date-firstSupply]||0),depot.grain);depot.grain-=paid;fed+=paid;
    }
-   for(const e of hazards)if(e.expires===date){
-    const saved=covered.includes(e)?Math.max(e.saved,factor):e.saved;
-    depot.grain=Math.max(0,depot.grain-Math.floor(e.amount*(1-saved)));
+   const loss=(e,n)=>grainAtRisk(e,n,covered.includes(e)?Math.max(e.saved,factor):e.saved);
+   for(const e of hazards)if(e.expires===date&&e.kind==='mold')depot.grain-=loss(e,depot.grain);
+   if(date%10===0){
+    unloadArmyGrain(depot);
+    let crop=harvestGrain(depot.grain,income,capacity,c.budget.grainReserve);
+    for(const e of hazards)if(e.expires===date&&e.kind==='disaster')crop-=loss(e,crop);
+    depot.grain+=crop;
    }
-   if(date%10===0){unloadArmyGrain(depot);depot.grain+=harvestGrain(depot.grain,income,capacity,c.budget.grainReserve);}
   }
-  return fed+Math.min(reserve,depot.grain);
+  return fed+Math.min(reserve,depot.grain)+Math.max(0,depot.grain-reserve)*.55;
  }
  const baseline=foodAvailable(0);
  const gain=factor=>foodAvailable(Math.min(1,workFactor(factor,profile)))-baseline;

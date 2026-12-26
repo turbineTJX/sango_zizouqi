@@ -18,7 +18,7 @@ import {battleMerit,battleMeritResult} from './progression.mjs';
 import {settleOfficerMerit} from './campaign-merit.mjs';
 import {recordCampaignFrame} from './campaign-recording.mjs';
 import {reconcileDomestic,cancelDomestic} from './domestic-appointments.mjs';
-import {completeBattleBuildingWork} from './domestic.mjs';
+import {completeBattleBuildingWork,recordBattleCapture} from './domestic.mjs';
 import {refreshTalentDemand} from './talent-core.mjs';
 import {noteTalentCityCapture,processTalentDefeats} from './talent-lifecycle.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
@@ -112,7 +112,6 @@ export function settleEncounter(s,r){
   if(s.campaign.focusId===r.id){s.campaign.focusId=null;s.battle=null;}
   if(battleVisible(s,r))s.campaign.lastNotice=`${r.name}结束：${b.result.reason}。战果已回写，军团就地整队或沿路撤退。`;
   log(s,`第 ${s.campaign.day} 天：${s.campaign.lastNotice}`,'war');
-  if(b.result.winner!==null&&b.sides[b.result.winner].faction===playerFaction(s)){const c=city(s,r.cityId);if(c.kind!=='junction'&&c.owner===playerFaction(s)&&b.sides[1-b.result.winner].units.some(u=>['siege','crossbow'].includes(u.type)))c.domestic.opportunities.push({kind:'capture',expires:s.campaign.day+30,amount:0,saved:0});}
   r.report.treasures=r.diplomaticCeasefire?[]:settleBattleTreasures(s,r,treasureCandidates);
   processTalentDefeats(s,cancelDomestic);
   const {totals,byFaction}=battleWoundCustody(r,(u,faction)=>{
@@ -131,6 +130,7 @@ export function settleEncounter(s,r){
    appendActivityNode(s,{sourceId:`battle:${r.id}:${faction}`,category:'battle',phase:'settled',faction,officerId:OFFICER_BY_ID[leader]?leader:null,officerIds:units.filter(u=>OFFICER_BY_ID[u.id]).map(u=>u.id),cityId:r.cityId,text:`${r.name}结束：${b.result.winner===null?'双方收兵':b.result.winner===side?'本方获胜':'本方败退'}（${b.result.reason==='撤退'&&b.result.winner!==null?(b.result.winner===side?'敌方撤退':'本方撤退'):b.result.reason}）。本方余兵${st.remaining}，收回伤兵${st.retainedWounded}，阵亡${st.killed}。${received?`其中接收敌方伤兵${received}人，待休养恢复。`:""}`,result:{battleId:r.id,winner:b.result.winner===null?null:b.result.winner===side?faction:b.sides[b.result.winner].faction,stats:st}});
   }
   preparePostbattleAppointments(s,b,r.armyIds,r.armies);consolidateCityArmies(s);reconcileDomestic(s);syncResources(s);
+  if(!r.diplomaticCeasefire)recordBattleCapture(s,city(s,r.cityId),b);
   recordCampaignFrame(r);
 }
 export function settleDiplomaticCeasefire(s,a,b){

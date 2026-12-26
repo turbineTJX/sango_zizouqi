@@ -117,7 +117,7 @@ const mapping=`
 编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 按名称、原主或羁绊查找 → 选择宝物 → 修改名称与效果，可选26种羁绊之一并设为加1、2或3点，或调整武器属性增幅 → 保存配置|《吴子》默认加先锋2点，详情可查兵书取意。保存后用于新局，已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页或战役页 → 武将编辑器 → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
-查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail incident-review incident-receipt||下一旬筹划时，点内政下方的上旬纪事，可核对人物交情、事发时库存和实际得失。内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。有机会时可查看促成人和用途，已使用时显示实际节省的时间或额外进度。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。
+查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail incident-risks incident-review incident-receipt||内政页有城中近况时，点开可看风险、常规工期、经费和负责人。田灾影响到期时能入仓的收成，霉变损及届时仍在仓中的粮食。技术负责人可借来访名匠或缴获器械加快研制。下一旬筹划时，点内政下方的上旬纪事，可核对人物交情、事发时库存和实际得失。内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。有机会时可查看促成人和用途，已使用时显示实际节省的时间或额外进度。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。
 `.trim().split('\n').map(line=>line.split('|'));
 
 export async function loadManualContent(root){
