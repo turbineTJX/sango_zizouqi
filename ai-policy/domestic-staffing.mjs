@@ -24,17 +24,18 @@ import {technologyStaffTarget,technologyResearchStaff} from '../technology-resea
 import {firstDomesticMatch,orderedDomesticRules} from './rule-match.mjs';
 import {preparePersonnelRetention} from './personnel-retention.mjs';
 
-// Cargo is dispatched by the shared contract settlement after domestic
-// appointments. Keep real residents available until it chooses its carriers.
-function cargoNeeds(s){
+// Contract settlement selects real couriers and receivers after appointments.
+function deliveryNeeds(s){
  const d=s.campaign.diplomacy,needs=new Map();
  for(const p of [...d.proposals,...d.contracts]){
   if(!['approved','signed'].includes(p.status)||p.failure)continue;
   for(const clause of p.clauses){
-   if(!['grain','manpower'].includes(clause.kind)||clause.carrierId||!isAIControlled(s,clause.from))continue;
+   if(!['grain','manpower','prisoner','city'].includes(clause.kind))continue;
    if(p.status==='signed'&&clause.status!=='waiting')continue;
-   const id=p.sites[clause.from];
-   if(!s.cities.some(c=>c.id===id&&c.owner===clause.from))continue;
+   const handover=clause.kind==='city';
+   if(handover?p.receivers?.[clause.id]:clause.carrierId)continue;
+   const faction=handover?clause.to:clause.from,id=p.sites[faction];
+   if(!isAIControlled(s,faction)||!s.cities.some(c=>c.id===id&&c.owner===faction))continue;
    needs.set(id,(needs.get(id)||0)+1);
   }
  }
@@ -60,7 +61,7 @@ function policy_prepareEnemyDomestic(s){
   const cities=s.cities.filter(c=>c.owner===faction),first=withCitySupplyQueries(s,()=>[cities.some(c=>cityNeedsAgriculture(s,c))?'agriculture':null,cities.some(c=>cityNeedsCommerce(s,c))?'commerce':null].filter(Boolean));
   setDomesticPriority(s,[...first,...Object.keys(DIRECTIONS).filter(d=>!first.includes(d))],{faction,scheduled:true});
  }
- const cargo=cargoNeeds(s);
+ const deliveries=deliveryNeeds(s);
  for(const c of s.cities.filter(c=>isAIControlled(s,c.owner))){
   if(s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===c.id))continue;
   preparePersonnelRetention(s,c);
@@ -86,7 +87,7 @@ function policy_prepareEnemyDomestic(s){
     }
    }
   }
-  const carriers=freeCarriers(s,c,cargo.get(c.id));
+  const carriers=freeCarriers(s,c,deliveries.get(c.id));
   const assigned=new Set(s.campaign.domestic.assignments.map(a=>a.officerId));
   for(const id of carriers)assigned.add(id);
   let units=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.scouting&&!assigned.has(u.id)&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!u.mission&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)));

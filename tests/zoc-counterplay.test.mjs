@@ -13,17 +13,20 @@ import {holdsLine,interceptorsAt,zocCells} from '../engagement.mjs';
 import {primeTactic} from './helpers/prime-tactic.mjs';
 import {syncFixtureLearning} from './helpers/learn-tactics.mjs';
 
-function scene(skill='harass',frontType='spear'){
+function scene(skill='harass',frontType='spear',overlap=false){
  // Keep automatic rescue shields out of the low-HP target and stasis probes.
  const escorts=Object.keys(BOND_ASSIGNMENTS).filter(id=>BOND_ASSIGNMENTS[id].bondEscort);
  const type='cavalry',supportId=tacticHolder(skill,type,escorts),chargerId=tacticHolder('gallop','cavalry',[supportId,...escorts]);
  const entry=(id,type)=>({id,type,troops:3000,level:1,retreatAt:null});
  const enemyId=tacticHolder('rally','archer',[supportId,chargerId]);
- const state=createScenario('custom-battle',1,20,null,{seed:1,terrain:'land',ownTeam:[entry(supportId,type),entry(chargerId,'cavalry')],enemyTeam:[entry('cao',frontType),entry(enemyId,'archer')],enemyTeamRoles:{leader:'cao',advisor:enemyId}});
- const b=state.battle;lockDeployment(b);const [support,charger]=b.sides[0].units,[front,rear]=b.sides[1].units;
+ const enemyTeam=[entry('cao',frontType),entry(enemyId,'archer')];
+ if(overlap)enemyTeam.push(entry('gao',frontType));
+ const state=createScenario('custom-battle',1,20,null,{seed:1,terrain:'land',ownTeam:[entry(supportId,type),entry(chargerId,'cavalry')],enemyTeam,enemyTeamRoles:{leader:'cao',advisor:enemyId}});
+ const b=state.battle;lockDeployment(b);const [support,charger]=b.sides[0].units,[front,rear,second]=b.sides[1].units;
  Object.assign(support,{x:3,y:3});Object.assign(charger,{x:4,y:3});Object.assign(front,{x:5,y:3});Object.assign(rear,{x:7,y:3});
- for(const u of [support,charger,front,rear]){u.cooldown=999;u.intent=0;u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));u.statuses={phalanx:{until:999}};}
- return {state,b,support,charger,front,rear};
+ if(second)Object.assign(second,{x:5,y:4});
+ for(const u of b.sides.flatMap(s=>s.units)){u.cooldown=999;u.intent=0;u.skillReady=Object.fromEntries(unitTactics(u).map(s=>[s.id,999]));u.statuses={phalanx:{until:999}};}
+ return {state,b,support,charger,front,rear,second};
 }
 
 test('real gallop bypasses ordinary halberd ZOC without removing enemy coverage and expires',()=>{
@@ -53,9 +56,11 @@ test('real harass disables only its target ZOC, respects resolve, and permits de
 });
 
 test('overlapping interception remains after harass disables one owner',()=>{
-  const {b,support,charger,front}=scene();support.type='cavalry';primeTactic(support,'harass');
-  const second={...structuredClone(front),id:'second-front',x:5,y:4};b.sides[1].units.push(second);
-  stepBattle(b);assert.equal(interceptorsAt(b,charger).length,1);
+  const {b,support,charger,front,second}=scene('harass','spear',true);
+  assert.deepEqual(interceptorsAt(b,charger),[front,second]);
+  primeTactic(support,'harass');stepBattle(b);
+  assert.ok(hasStatus(b,front,'disrupted'));
+  assert.deepEqual(interceptorsAt(b,charger),[second]);
 });
 
 test('basic fire prioritizes a nearer front even with the rear in range',()=>{

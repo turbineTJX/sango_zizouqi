@@ -1,4 +1,5 @@
 import './helpers/library-tactics.mjs';
+import {battleWounded} from '../combat-rules.mjs';
 import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {officerTraits} from '../officer-traits.mjs';
 import test from 'node:test';
@@ -79,7 +80,7 @@ test('exclusive tactics and independent traits remain fixed across level and tro
 
 test('Liu Bei support stays local and excludes reserves',()=>{const {b,u,ally,s}=fixture('person-636'),far={...structuredClone(ally),id:'far-ally',x:0,y:0},reserve={...structuredClone(ally),id:'reserve-ally',status:'reserve',arrivalTick:999};b.sides[0].units.push(far,reserve);const targets=famousTargets(b,u,s);assert.ok(targets.includes(ally));assert.ok(!targets.includes(far)&&!targets.includes(reserve));stepBattle(b);assert.ok(hasStatus(b,ally,'regrowth'));assert.equal(hasStatus(b,far,'regrowth'),false);assert.equal(hasStatus(b,reserve,'regrowth'),false);});
 
-test('Liu Bei regrowth consumes only actual wounded and never revives defeated units',()=>{const {b,u,ally,s}=fixture('person-636');u.battleDamage=0;ally.battleDamage=0;assert.equal(tacticTarget(b,u,s,3),null);ally.battleDamage=100;const before=ally.hp;stepBattle(b);assert.equal(ally.hp,before);assert.ok(hasStatus(b,ally,'regrowth'));for(let i=0;i<12;i++)stepBattle(b);assert.ok(ally.healed<=35);assert.ok(ally.hp<=before+35);ally.hp=0;ally.status='defeated';assert.equal(tacticTarget(b,u,s,3),null);});
+test('Liu Bei regrowth consumes only actual wounded and never revives defeated units',()=>{const {b,u,ally,s}=fixture('person-636');u.battleDamage=0;ally.battleDamage=0;assert.equal(tacticTarget(b,u,s,3),null);ally.battleDamage=100;const before=ally.hp,available=battleWounded(ally);stepBattle(b);assert.equal(ally.hp,before);assert.ok(hasStatus(b,ally,'regrowth'));for(let i=0;i<12;i++)stepBattle(b);assert.ok(ally.healed>0&&ally.healed<=available);assert.ok(ally.hp<=before+available);ally.hp=0;ally.status='defeated';assert.equal(tacticTarget(b,u,s,3),null);});
 
 test('burn stacks retain the strongest snapshot, refresh duration, and cap at three',()=>{
  const {b,d}=fixture('person-246');

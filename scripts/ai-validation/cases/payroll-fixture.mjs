@@ -10,25 +10,47 @@ import {gunzipSync} from 'node:zlib';
 export async function payrollFixture(source,name){
  const load=id=>import(pathToFileURL(join(source,id+'.mjs')));
  const {withOfficerLibrary}=await load('officer-catalog');
+ const {advanceBonds,validBondGrowth}=await load('bonds');
+ const {advanceTacticLearning,validTacticLearning}=await load('tactic-learning');
+ const {RULES_VERSION}=await load('combat-rules');
  const {initializeStipends}=await load('officer-salaries');
  const {expectedGrade}=await load('talent-core');
  const {validateCampaign,serializeCampaign}=await load('strategic-campaign');
  const data=gunzipSync(await readFile(join(source,'tests/fixtures',name+'.json.gz')));
  const state=JSON.parse(data),c=state.campaign;
  assert.equal(c.version,74);
+ assert.equal(state.rulesVersion,171);
+ assert.ok(c.battles.every(b=>b.settled));
  assert.equal(c.stipends,undefined);
  assert.ok(state.cities.every(t=>t.payroll.arrears===0));
+ // Fixed bonds and tactics are copied into troops, observations and battle
+ // templates. Refresh only those copies, retaining the original evidence.
+ const previous=[];
+ function refreshAssignments(node){
+  if(!node||typeof node!=='object')return;
+  if(node.bondGrowth&&!validBondGrowth(node)){
+   previous.push([node,{bondGrowth:node.bondGrowth}]);
+   node.bondGrowth=null;advanceBonds(node);
+  }
+  if(node.tacticLearning&&!validTacticLearning(node)){
+   previous.push([node,{tacticLearning:node.tacticLearning,tactics:node.tactics}]);
+   advanceTacticLearning(node);
+  }
+  for(const child of Object.values(node))refreshAssignments(child);
+ }
  withOfficerLibrary(state.officerLibrary,()=>{
+  refreshAssignments(state);
   initializeStipends(state);
   for(const p of Object.values(c.talent.projects)){
    assert.equal(p.mode,'hire');assert.equal(p.grade,undefined);
    p.grade=expectedGrade(state,p.personId,p.factionId,p.mode);
   }
  });
- c.version=75;
+ state.rulesVersion=RULES_VERSION;c.version=75;
  const snapshot=serializeCampaign(state);
  // No treasury, person, order, RNG or date from the checkpoint may change.
- c.version=74;delete c.stipends;
+ state.rulesVersion=171;c.version=74;delete c.stipends;
+ for(const [unit,assignments] of previous)Object.assign(unit,assignments);
  for(const p of Object.values(c.talent.projects))delete p.grade;
  assert.ok(JSON.stringify(state)===JSON.stringify(JSON.parse(data)),name);
  assert.ok(serializeCampaign(validateCampaign(JSON.parse(snapshot)))===snapshot,name);

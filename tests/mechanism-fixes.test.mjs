@@ -1,4 +1,4 @@
-import './helpers/library-tactics.mjs';
+import './helpers/library-siege.mjs';
 import {equipmentEntry,readyCurrent,resumeCurrent,currentBattle,tacticHolder} from './helpers/current-battle.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,8 +19,8 @@ test('short range targets remote troops within four hexes without growing its ra
  assert.equal(tacticTarget(b,u,TACTICS_BOOK.cutRange,4),r);r.x++;assert.equal(tacticTarget(b,u,TACTICS_BOOK.cutRange,4),null);
 });
 for(const side of [0,1])test(`unentered reserves withdraw without entry rewards, side ${side}, and entered snapshots remain mandatory`,()=>{
- const a=['shao','yan','wen','he','ju','tian','gao','jin'].map(id=>unit(id)),z=[unit('cao')];const state=generateBattle({seed:86,terrain:'land',ownTeam:side?z:a,enemyTeam:side?a:z}),b=state.battle;lockDeployment(b);
- const reserves=b.sides[side].units.filter(u=>u.status==='reserve'),starter=b.sides[side].units.find(u=>u.status==='active');assert.equal(reserves.length,2);assert.equal(issueCommand(b,'retreat',null,side),null);
+ const a=['gao','yan','wen','he','ju','tian','shao','jin','dun'].map(id=>unit(id)),z=[unit('cao')];const state=generateBattle({seed:86,terrain:'land',ownTeam:side?z:a,enemyTeam:side?a:z}),b=state.battle;lockDeployment(b);
+ const reserves=b.sides[side].units.filter(u=>u.status==='reserve'),starter=b.sides[side].units.find(u=>u.status==='active');assert.equal(reserves.length,side===0?2:3);assert.equal(issueCommand(b,'retreat',null,side),null);
  grantBondEntries(b);for(const u of reserves){assert.equal(u.status,'withdrawn');assert.equal(u.bondEntry,undefined);assert.equal(u.bondEquipment,undefined);assert.ok(validBondEntry(b,u));}
  assert.ok(starter.bondEntry);const bad=structuredClone(starter);delete bad.bondEntry;delete bad.bondFormation;delete bad.bondEquipment;assert.equal(validBondEntry(b,bad),false);
  const forged=structuredClone(reserves[0]);forged.x=0;assert.equal(validBondEntry(b,forged),false);forged.x=-1;forged.participated=true;assert.equal(validBondEntry(b,forged),false);

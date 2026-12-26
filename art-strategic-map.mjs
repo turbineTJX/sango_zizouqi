@@ -79,7 +79,7 @@ function prepareTerrain(svg){
  const generation=previewGeneration;
  for(const layer of cached.layers)layer.previewTask??=(async()=>{
   const img=new Image();img.src=layer.url;await img.decode();
-  await new Promise(resolve=>globalThis.requestIdleCallback?requestIdleCallback(resolve):setTimeout(resolve,0));
+  await new Promise(resolve=>globalThis.requestIdleCallback?requestIdleCallback(resolve,{timeout:100}):setTimeout(resolve,0));
   if(generation!==previewGeneration)return;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=2048;
   canvas.getContext('2d').drawImage(img,0,0,2048,2048);

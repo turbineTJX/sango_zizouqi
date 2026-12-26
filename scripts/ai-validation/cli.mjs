@@ -134,7 +134,9 @@ async function terminateTree(child) {
   if (!child.pid) return;
   if (process.platform === 'win32') await new Promise(resolve => {
     const killer = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-    killer.once('error', resolve); killer.once('close', resolve);
+    // Some Windows environments allow terminating an owned child but disallow taskkill.
+    const finish=code=>{if(code!==0&&child.exitCode===null&&child.signalCode===null&&!child.killed)child.kill('SIGKILL');resolve();};
+    killer.once('error',finish);killer.once('close',finish);
   });
   else child.kill('SIGKILL');
 }

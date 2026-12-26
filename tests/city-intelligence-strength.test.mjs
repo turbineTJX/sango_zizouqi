@@ -7,6 +7,7 @@ import {observeFixtureCity} from './helpers/observed-city.mjs';
 import {campaignInfoDetail} from '../campaign-info.mjs';
 import {cityMilitary} from '../domestic.mjs';
 import {reportedCityMilitary} from '../city-military.mjs';
+import {WOUNDED_SHARE} from '../combat-rules.mjs';
 import {cityIntelligence,cityVisible,intelligenceWorld,updateVision} from '../strategic-vision.mjs';
 import {siegeMobilizationFixture} from './helpers/siege-mobilization.mjs';
 import {advanceScouting,dispatchScout,scoutAssignment} from '../scouting.mjs';
@@ -109,7 +110,7 @@ test('a dated siege counts the defending army at its observed battlefield streng
   guard.battleDamage=(guard.battleDamage||0)+200;
   const observed=cityMilitary(s,c);
   assert.equal(observed.troops,initial.troops-200);
-  assert.equal(observed.wounded,initial.wounded+70);
+  assert.equal(observed.wounded,initial.wounded+Math.floor(200*WOUNDED_SHARE));
   updateVision(s);
   s.campaign.day++;
   updateVision(s);

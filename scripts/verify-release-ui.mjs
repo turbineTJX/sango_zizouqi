@@ -8,6 +8,7 @@ import {build} from 'esbuild';
 import {ROOT,buildCodeRelease,packedDataPlugin} from './release-lib.mjs';
 import {newCampaign,serializeCampaign,beginExecution,advanceCampaignStep,advanceCampaignDay,validateCampaign} from '../strategic-campaign.mjs';
 import {NATIONAL_SCENARIOS} from '../national-scenarios.mjs';
+import {withOfficerLibrary} from '../officer-catalog.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const directory=join(ROOT,'.local','verify-release-'+Date.now()),code=join(directory,'code');
@@ -48,8 +49,13 @@ try{
  const checkpoint=serializeCampaign(simulation),continued=validateCampaign(JSON.parse(checkpoint));for(let i=0;i<24;i++)advanceCampaignStep(continued);
  const packedRun=await page.evaluate(async()=>{const runtime=await import('./verify-runtime.js'),state=runtime.newCampaign(7);runtime.beginExecution(state);for(let i=0;i<48;i++)runtime.advanceCampaignStep(state);const checkpoint=runtime.serializeCampaign(state),continued=runtime.validateCampaign(JSON.parse(checkpoint));for(let i=0;i<24;i++)runtime.advanceCampaignStep(continued);return {checkpoint,continued:runtime.serializeCampaign(continued)};});
  assert.equal(packedRun.checkpoint,checkpoint);assert.equal(packedRun.continued,serializeCampaign(continued));
- const workerExpected=newCampaign(7);beginExecution(workerExpected);advanceCampaignDay(workerExpected);
- assert.equal(await workerDay(),serializeCampaign(workerExpected),'packed worker installs verified data before the engine and matches common begin/day handlers');
+ // The national scenarios above activate their own officer library. Replay the
+ // exact save and roster sent to the worker, including an absent library.
+ const workerExpected=withOfficerLibrary(state.officerLibrary,()=>{
+  const input=JSON.parse(initial);beginExecution(input);advanceCampaignDay(input);
+  return serializeCampaign(input);
+ });
+ assert.equal(await workerDay(),workerExpected,'packed worker installs verified data before the engine and matches common begin/day handlers');
  checkArchive(await workerArchive());
  const settings=page.locator('[data-action="settings"]');await settings.first().click();
  const download=page.waitForEvent('download');await page.locator('[data-action="export"]').click();const exported=await download,saveFile=join(directory,'save.json');await exported.saveAs(saveFile);
@@ -57,7 +63,7 @@ try{
  await page.locator('#import-file').setInputFiles(saveFile);await page.locator('.sovereign-hud').waitFor();await page.reload();await page.locator('.sovereign-hud').waitFor();
  await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await context.setOffline(true);await page.reload();await page.locator('.sovereign-hud').waitFor();
- assert.equal(await workerDay(),serializeCampaign(workerExpected),'a newly created worker and its engine also run after offline reload');
+ assert.equal(await workerDay(),workerExpected,'a newly created worker and its engine also run after offline reload');
  checkArchive(await workerArchive());
  await context.setOffline(false);
  const mobile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});await preferences(mobile);const phone=await mobile.newPage();phone.on('pageerror',error=>errors.push(error.message));await phone.goto(base+'/#strategy');await phone.locator('.sovereign-hud').waitFor();

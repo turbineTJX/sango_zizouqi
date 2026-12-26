@@ -2,7 +2,7 @@
   "date": "2026-11-01",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 310,
+  "screenshots": 314,
   "referenceHash": "c11e0343e3ce953ec0dd6b437e0eb72f51b3bb6169a11858609c44122e50bcbd",
   "items": [
     {
@@ -33,6 +33,8 @@
       "screenshots": [
         "lesson-catalog",
         "lesson-deploy",
+        "historical-redistribute",
+        "historical-redistributed",
         "lesson-review",
         "historical-resume"
       ]
@@ -759,7 +761,7 @@
       "screenshots": [
         "defense",
         "defense-manual",
-        "troop-edit",
+        "defense-edit",
         "defense-roster-review"
       ]
     },
@@ -803,7 +805,8 @@
       "screenshots": [
         "battle-support",
         "battle-unit",
-        "deployment-preview"
+        "deployment-preview",
+        "deployment-drop"
       ]
     },
     {
@@ -941,7 +944,7 @@
       "name": "核阅战果",
       "screenshots": [
         "lesson-review",
-        "battle-report",
+        "standalone-report",
         "reinforcement-report",
         "standalone-journal"
       ]

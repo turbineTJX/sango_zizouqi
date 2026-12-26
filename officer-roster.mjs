@@ -8,13 +8,15 @@ import {officerStratagems,STRATAGEMS,stratagemProfile,stratagemEffectText} from 
 import {OFFICER_BY_ID,searchOfficers,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
 import {relationshipInfo,RELATIONSHIP_TIERS} from './relationships.mjs';
 import {selectedTactics} from './tactic-learning.mjs';
+import {specialTacticId} from './tactic-catalog.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {personalTactic} from './tactics.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stats=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
 const origin=u=>u.sourceKind==='custom'?'自建':'武将库';
 function defaultActions(u){
- return selectedTactics(u).order.map(key=>personalTactic(u,key));
+ const {order,low,high}=selectedTactics(u);
+ return [specialTacticId(u.id),...(order??[...low,...high])].filter(Boolean).map(key=>personalTactic(u,key));
 }
 const statMarkup=u=>'<div class="officer-stats catalog-stats">'+stats.map(([key,label])=>'<div><b>'+u[key]+'</b><small>'+label+'</small></div>').join('')+'</div>';
 export function rosterMarkup({query='',sort='source',direction,kind='all',page=0,picker=null}={}){

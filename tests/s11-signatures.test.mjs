@@ -1,3 +1,4 @@
+import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {s11Template} from '../data/design/s11-abilities.mjs';
@@ -51,7 +52,7 @@ test('neither edition automatically activates the supplemental signature and com
   assert.deepEqual(officerStratagems(h.id),['reinforce']);
   assert.equal(STRATAGEMS['sp11-hanxin'],undefined);
  });
- assert.equal(Object.keys(STRATAGEMS).length,6);
+ assert.equal(Object.keys(STRATAGEMS).length,10);
  assert.equal(specialTacticId(h.id),undefined);
 });
 

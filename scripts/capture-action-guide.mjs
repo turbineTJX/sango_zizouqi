@@ -7,7 +7,7 @@ import {spawn} from 'node:child_process';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
-import {newCampaign,serializeCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,validateCampaign,transferOfficer,disbandCityUnits,orderCampaignArmy} from '../strategic-campaign.mjs';
+import {newCampaign,appointGovernor,serializeCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,validateCampaign,transferOfficer,disbandCityUnits,orderCampaignArmy} from '../strategic-campaign.mjs';
 import {roadDistance} from '../strategic-movement.mjs';
 import {assignDomestic,cancelDomestic,ACTIONS,setDomesticAutoApprove,beginDomesticTurn} from '../domestic.mjs';
 import {constructionProjectStatus} from '../domestic-feedback.mjs';
@@ -150,10 +150,19 @@ async function shot(id,title,selector=null,{keepPointer=false}={}){
  manifest[id]={title,file:`images/player-actions/${id}.webp`,group,sample,viewport:page.viewportSize(),capturedAt:new Date().toISOString(),sourceHash};
  await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');console.log('CAPTURE '+id+' '+title);
 }
+async function closeMapCard(){
+ if(await page.locator('[data-action="map-object-close"]').isVisible())await click('map-object-close');
+ else await page.keyboard.press('Escape');
+}
 async function city(id='xuchang'){
  if(!await page.locator('.national-world').count()){await page.locator('.strategy-world [data-city="'+id+'"]').first().click();return;}
  if(!await page.locator('#national-city-search').isVisible())await page.locator('.map-search summary').click();
  await page.locator('#national-city-search').selectOption(id);
+}
+function availableCarrier(s){
+ const c=s.cities.find(c=>c.id==='xuchang');
+ const o=s.campaign.idle.find(o=>o.location===c.id&&o.unit.id!==c.governor&&!o.unit.troops&&!o.unit.wounded);
+ assert.ok(o);return o;
 }
 async function command(task,place='xuchang'){
  await city(place);await page.locator(`[data-action="map-city-commands"][data-group="${['transfer','governor'].includes(task)?'personnel':'military'}"]`).click();await page.locator(`.city-command-grid [data-task="${task}"]`).click();
@@ -196,6 +205,21 @@ async function captureCustomReview(){
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
 }
 const groups={
+ async briefing(){
+  await captureCustomEditor();await captureCustomArmy();await captureCustomReview();
+  await load(null,'下邳之战军议，军团原有三万八千人');await click('campaign-lobby');
+  await page.locator('[data-action="begin-lesson"][data-lesson="xiapi"]').click();
+  await page.locator('.lesson-instruction').waitFor();
+  const army=page.locator('#deployment-guide [data-action="army"]');
+  if(!await army.isVisible())await click('show-council');
+  await army.click();await page.locator('.unit-muster').waitFor();
+  const troops=async(id,n)=>{const input=page.locator('[data-scenario-troops="'+id+'"]').first();await input.fill(String(n));await input.press('Enter');};
+  await troops('person-174',2000);
+  await page.locator('[data-scenario-troops="person-661"][max="7000"]').click();
+  await shot('historical-redistribute','侯成减兵后，本军待分配两千人');
+  await troops('person-661',7000);
+  await shot('historical-redistributed','吕布增至七千人，兵力已全部分配');
+ },
  async turnPlan(){
   await load();
   const badge=()=>page.locator('.turn-plan-badge'),openTab=id=>badge().locator('[data-tab="'+id+'"]').click();
@@ -466,13 +490,13 @@ const groups={
   validateCampaign(JSON.parse(serializeCampaign(s)));
   await load(s,'赤壁演示存档，孙瑜驻豫章，预设开工条件，柴桑农田实际施工五日后撤下负责人');
   await page.locator('.faction-navigation [data-kind=city]').click();
-  await page.locator('.city-directory-item[data-id="'+origin.id+'"]').click();await click('map-object-close');
+  await page.locator('.city-directory-item[data-id="'+origin.id+'"]').click();await closeMapCard();
   await page.locator('[data-action=map-quick-manage][data-id="'+origin.id+'"]').click();
   const facilities=page.locator('.domestic-facilities');await facilities.locator('summary').click();
   const job=facilities.locator('.project-progress');assert.match(await job.innerText(),/柴桑工地 · 停工 · 待农业负责人接续/);
   await waitForMap();
   await shot('construction-site','在豫章的设施栏查看柴桑工地与接续岗位','.domestic-facilities .project-progress');
-  await page.locator('.strategy-panel [data-action=map-panel-toggle]').click();await city(site);await click('map-object-close');
+  await page.locator('.strategy-panel [data-action=map-panel-toggle]').click();await city(site);await closeMapCard();
   const field=page.locator('[data-city="'+site+'"] [data-map-building=farm]');await field.dblclick();
   await page.locator('.is-town-focused [data-city-building=farm] .city-district-hit').click();
   const {completed,required}=constructionProjectStatus(s,origin);
@@ -484,14 +508,14 @@ const groups={
   await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
  },
  async expeditionSupply(){
-  await load(newCampaign(203,'guandu-200'),'官渡曹操开局，陈留刘岱率现役2,500人出征汝南');
+  await load(newCampaign(203,'guandu-200'),'官渡曹操开局，陈留张辽率现役2,000人出征汝南');
   await command('expedition','chenliu');
   await page.locator('[data-command-army-unit]:not(:disabled)').first().check();
   await click('campaign-command-next');await click('campaign-command-next');
   await chooseCommandTarget(page,'runan');await click('campaign-command-next');
   const review=page.locator('.command-decree');
-  assert.match(await review.innerText(),/去程粮需\s+1,650 粮 · 预计可供/);
-  assert.match(await review.innerText(),/原路往返 132 天\s+3,300 粮 · 预计不足/);
+  assert.match(await review.innerText(),/去程粮需\s+1,060 粮 · 预计可供/);
+  assert.match(await review.innerText(),/原路往返 106 天\s+2,120 粮 · 预计可供/);
   await shot('expedition-long-route','陈留出征汝南的去程与原路往返粮需','.command-decree .decision-facts:last-of-type');
  },
  async reinforcements(){
@@ -610,7 +634,7 @@ const groups={
   const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});
   assert.equal(orderCampaignArmy(s,army.id,'chenliu'),null);
   army.travel={from:army.location,to:army.route[0],road:'main',progress:roadDistance(s,army.location,army.route[0])/3};recordOfficerActivities(s);updateVision(s);
-  await load(s,'筹划阶段中途行军的己方军团，点选后驻守或变更目的地');await city(army.location);await click('map-object-close');
+  await load(s,'筹划阶段中途行军的己方军团，点选后驻守或变更目的地');await city(army.location);await closeMapCard();
   const card=()=>page.locator(`[data-campaign-army="${army.id}"]`);
   await card().press('Enter');const before=await save();await shot('army-card','军团驻守、变更目的地与兵员粮草');
   await page.setViewportSize({width:844,height:390});await shot('army-card-landscape','手机横屏军团驻守与变更目的地');await click('campaign-order-hold');await shot('army-hold-landscape','手机横屏驻守确认');await page.keyboard.press('Escape');assert.deepEqual(await save(),before);
@@ -675,8 +699,8 @@ const groups={
  },
  async transportCycles(){
   const s=newCampaign(203,'guandu-200'),carrier=treasureOfficerRows(s).find(o=>o.unit.id==='person-195');assert.ok(carrier);
-  if(s.cities.find(c=>c.id===carrier.location).units.some(u=>u.id===carrier.unit.id))assert.equal(disbandCityUnits(s,carrier.location,[carrier.unit.id]),null);
-  await load(s,'由本剧本实际驻城、无兵无伤兵的国渊安排循环运粮；已有部队时先经共同处理器解散的演示');await command('transfer',carrier.location);await page.locator('[data-personnel-choice="person-195"]').check();await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');
+  if(s.cities.find(c=>c.id===carrier.location).governor===carrier.unit.id)assert.equal(appointGovernor(s,carrier.location,'person-332'),null);
+  await load(s,'谯城改任太守后，由无兵无伤兵的国渊安排循环运粮');await command('transfer',carrier.location);await page.locator('[data-personnel-choice="'+carrier.unit.id+'"]').check();await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');
   await page.locator('[data-transfer-cargo="grain"]').fill('47');await page.locator('.transport-options summary').click();await page.locator('[data-transfer-cycles]').selectOption('3');assert.ok(await a('campaign-command-next').isEnabled());await shot('transport-cycles','无部队与伤兵的漕运人员选择真实循环批次');
  },
  async lightTransfer(){
@@ -715,12 +739,12 @@ const groups={
  },
  async transportMovement(){
   await groups.lightTransfer();
-  const s=newCampaign(203,'guandu-200'),unit=s.cities.find(c=>c.id==='xuchang').units.find(u=>u.id==='yuanxia');
+  const s=newCampaign(203,'guandu-200'),unit=s.cities.find(c=>c.id==='xuchang').units.find(u=>u.id==='dun');
   assert.equal(transferOfficer(s,unit.id,'chenliu',{cargo:{gold:0,grain:500,manpower:200}}),null);
   s.campaign.ai.lastPlanDay=s.campaign.day;beginExecution(s);advanceCampaignDay(s);
   const carrier=s.campaign.idle.find(o=>o.unit.id===unit.id);assert.ok(carrier?.journey.progress>0);
   await load(s,'通过共同调任处理器下令并真实推进一天的运兵与物资混载演示，未修改道路、速度或位置');
-  await city(carrier.location);await click('map-object-close');
+  await city(carrier.location);await closeMapCard();
   const marker=page.locator(`[data-transport-officer="${unit.id}"]`);
   await panMapTo(page,await marker.evaluate(el=>({x:+el.dataset.x,y:+el.dataset.y})));
   await shot('transport-running','运输队沿实际道路移动并显示在途位置');
@@ -772,7 +796,7 @@ const groups={
   const list=page.locator('.map-quick-directory');
   await list.locator('[data-filter="idle"]').click();
   await list.locator('[data-action="map-quick-select"][data-id="xuchang"]').click();
-  await click('map-object-close');await shot('city-directory','筛选有空闲武将的城市');
+  await closeMapCard();await shot('city-directory','筛选有空闲武将的城市');
   await openList(list.locator('.map-quick-staff [data-list-detail]'),'city-idle-officers','查看本城空闲武将');
   await load(newCampaign(203,'coalition-190'),'群雄讨董，陈留派荀攸途经鄢陵侦察许昌');
   await click('scout-open');await chooseAssignment(page,'#scout-city','chenliu');await chooseAssignment(page,'#scout-officer','yu');
@@ -1207,7 +1231,7 @@ const groups={
   await page.locator('[data-action="info-menu-scope"][data-scope="other"]').click();
   await page.locator('[data-action="info-reference"][data-kind="tactic"]').click();
   assert.equal(await page.locator('.ability-overview summary').count(),6);
-  await shot('ability-overview','战法一览先看陆战六招');
+  await shot('ability-overview','按兵种查阅战法');
   await page.locator('.modal-footer [data-action="close"]').click();
   await page.locator('[data-action="info-reference"][data-kind="bond"]').click();
   await page.locator('.ability-overview tr').filter({hasText:'虎卫'}).locator('summary').click();
@@ -1270,7 +1294,7 @@ const groups={
  },
  async armyStats(){
   const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,2).map(u=>u.id)});army.location='junction:chenliu:xuchang';army.units[0].troops-=175;army.units[0].wounded=175;army.supply-=125;for(const c of s.cities.filter(c=>c.owner===army.faction&&c.id!=='luoyang'))c.grain=0;syncResourceTotals(s);recordOfficerActivities(s);updateCityBudgetAlerts(s);validateCampaign(JSON.parse(serializeCampaign(s)));
-  await load(s,'演示存档中仅洛阳有存粮，沿当前有效道路向尉氏军团供粮');await city(army.location);await click('map-object-close');await page.locator(`[data-campaign-army="${army.id}"] [data-map-army-card]`).click();await page.locator('.map-selection-card[data-map-object-kind="army"]').waitFor();await shot('army-card','军团兵员、携粮与当前粮道');
+  await load(s,'演示存档中仅洛阳有存粮，沿当前有效道路向尉氏军团供粮');await city(army.location);await closeMapCard();await page.locator(`[data-campaign-army="${army.id}"] [data-map-army-card]`).click();await page.locator('.map-selection-card[data-map-object-kind="army"]').waitFor();await shot('army-card','军团兵员、携粮与当前粮道');
   await click('campaign-info-detail');await shot('army-detail','军团完整情报与补给','[data-info-section="supply"]');await page.locator('[data-action="campaign-info-page"][data-page="所属部队"]').click();await shot('army-units','军团各队现役兵与伤兵');await click('close');
   await page.locator(`[data-campaign-army="${army.id}"]`).press('Enter');await click('map-object-manage');await shot('army-menu','军团管理中的兵员、携粮与供给');
  },
@@ -1327,7 +1351,7 @@ const groups={
   const list=page.locator('.map-quick-directory');
   await list.locator('[data-filter="idle"]').click();
   await list.locator('[data-action="map-quick-select"][data-id="town-8"]').click();
-  await click('map-object-close');await shot('city-directory','筛选有空闲武将的城市');
+  await closeMapCard();await shot('city-directory','筛选有空闲武将的城市');
   await list.locator('.map-quick-staff [data-list-detail]').click();
   await page.locator('dialog.list-detail tbody tr').first().waitFor();await shot('city-idle-officers','查看本城空闲武将');
  },
@@ -1335,15 +1359,15 @@ const groups={
   await load();await city();await shot('city-menu','城市现役、预备、伤兵与城防耐久');await click('campaign-info-detail');await shot('city-detail','城市详情中的兵员与城防数量');
  },
  async nodes(){
-  await load();assert.equal((await page.locator('.national-world text').allTextContents()).some(text=>text.includes('未侦察')),false);await shot('map','天下地图与进行按钮');await city();await shot('city-menu','城市名称与一级命令');await click('map-object-close');await page.locator('.national-world [data-city="xuchang"] .map-city-banner').dblclick();await click('map-object-close');await shot('city-interior','近看城内建筑与施工');await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().press('Enter');await shot('building-detail','建筑等级状态与负责人');
+  await load();assert.equal((await page.locator('.national-world text').allTextContents()).some(text=>text.includes('未侦察')),false);await shot('map','天下地图与进行按钮');await city();await shot('city-menu','城市名称与一级命令');await closeMapCard();await page.locator('.national-world [data-city="xuchang"] .map-city-banner').dblclick();await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().waitFor({state:'attached'});await shot('city-interior','近看城内建筑与施工');await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().press('Enter');await shot('building-detail','建筑等级状态与负责人');
   await load();await city('junction:chenliu:xuchang');await shot('node-panel','地点归属、驻军与建筑入口');
   const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang'),army=fieldFromCity(s,home.id,{ids:home.units.filter(u=>!u.cityGuard&&u.id!==home.governor).slice(0,3).map(u=>u.id)});army.location='junction:chenliu:xuchang';
-  await load(s,'己方军团驻守尉氏的信息卡片演示');await city(army.location);await click('map-object-close');await page.locator(`[data-campaign-army="${army.id}"]`).press('Enter');await shot('army-card','左键点选军团的信息卡片');await click('map-object-manage');await shot('army-menu','主动进入军团管理');
+  await load(s,'己方军团驻守尉氏的信息卡片演示');await city(army.location);await closeMapCard();await page.locator(`[data-campaign-army="${army.id}"]`).press('Enter');await shot('army-card','左键点选军团的信息卡片');await click('map-object-manage');await shot('army-menu','主动进入军团管理');
  },
  async extras(){
-  await load();await city();await click('map-object-close');await page.locator('.national-world [data-city="xuchang"] .map-city-banner').dblclick();await click('map-object-close');await shot('city-interior','近看城内建筑与施工');await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().press('Enter');await shot('building-detail','建筑等级状态与负责人');
+  await load();await city();await closeMapCard();await page.locator('.national-world [data-city="xuchang"] .map-city-banner').dblclick();await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().waitFor({state:'attached'});await shot('city-interior','近看城内建筑与施工');await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().press('Enter');await shot('building-detail','建筑等级状态与负责人');
   await load();await page.locator('.faction-navigation [data-action="faction-directory"][data-kind="officer"]').click();await shot('talent','人才工作与人员动态');
-  const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'xuchang');army.leader='yuanxia';await load(s,'实际军团长持有急行特性的演示');await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="army"]').click();await page.locator('[data-action="map-quick-select"][data-kind="army"]').first().click();await page.locator('.map-selection-card [data-action="map-object-manage"]').click();await shot('army-menu','军团管理与行军方式入口');await click('march-mode-open');await shot('march-mode','行军方式速度代价与确认');
+  const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'chenliu');army.leader='yuanxia';await load(s,'实际军团长持有急行特性的演示');await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="army"]').click();await page.locator('[data-action="map-quick-select"][data-kind="army"]').first().click();await page.locator('.map-selection-card [data-action="map-object-manage"]').click();await shot('army-menu','军团管理与行军方式入口');await click('march-mode-open');await shot('march-mode','行军方式速度代价与确认');
   await groups.transportCycles();
   await groups.scoutContacts();
  },
@@ -1465,10 +1489,10 @@ const groups={
   await click('recruit');const candidates=page.locator('[data-military-unit]:enabled');await candidates.nth(0).check();await candidates.nth(1).check();await shot('army-recruit','选队时核对可用预备兵、编制缺额和本次补员');await click('military-next');await shot('army-recruit-review','核对逐队补员人数与实际用金');await click('military-cancel');
   await click('campaign-order');await chooseCommandTarget(page,'chenliu');await shot('march-route','军团调动与返城选路');await click('campaign-command-next');await shot('march-review','行军命令最终核阅');await click('campaign-command-cancel');
   if(await a('march-mode-open').filter({visible:true}).count()){await click('march-mode-open');await shot('march-mode','行军方式选择与确认');}
-  const mergeState=newCampaign(203,'guandu-200'),first=fieldFromCity(mergeState,'xuchang'),second=fieldFromCity(mergeState,'town-8');
+  const mergeState=newCampaign(203,'guandu-200'),first=fieldFromCity(mergeState,'chenliu'),second=fieldFromCity(mergeState,'town-11');
   second.location=first.location;first.units.find(u=>u.id==='jin').troops=0;
-  await load(mergeState,'原属曹操的两军受控同驻许昌，各有五支现役部队，于禁零兵随军');
-  await military('merge');await page.locator('[data-military-target]').first().check();await shot('army-merge','核对合并后的十队与随军待整编人员');
+  await load(mergeState,'原属曹操的两军受控同驻陈留，于禁零兵随军');
+  await military('merge');await page.locator('[data-military-target]').first().check();await shot('army-merge','核对合并后的部队与随军待整编人员');
   await click('military-next');await shot('army-merge-review','核对两军合并前后的兵力、携粮和待整编人员');await click('military-confirm');
  },
  async treasures(){
@@ -1661,7 +1685,7 @@ const groups={
   const s=newCampaign(1),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);c.domestic.techs=['militaryRegistry'];
   const u=s.campaign.idle.find(o=>o.location===c.id).unit;assert.equal(assignDomestic(s,c.id,'technology',u.id),null);
   await load(s,'已委任一名技术负责人，查看进阶科技真实设施与人员条件的隔离演示');
-  await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();if(await a('map-object-close').isVisible())await click('map-object-close');await page.locator('[data-action="map-quick-manage"][data-id="xuchang"]').click();
+  await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="xuchang"]').click();if(await a('map-object-close').isVisible())await closeMapCard();await page.locator('[data-action="map-quick-manage"][data-id="xuchang"]').click();
   await page.locator('[data-city-disclosure="xuchang:technology"]>summary').click();
   const node=page.locator('[data-technology="militarySupply"]');await node.locator('summary').click();
   assert.match(await node.innerText(),/本城技术负责人≥2人（当前1人）/);assert.match(await node.innerText(),/降低25%/);
@@ -1693,7 +1717,7 @@ const groups={
   for(let i=0;i<4;i++)assert.ok(advanceCampaignDay(s).dayEnded);
   await load(s,'群雄讨董，曹操开局，自动审批后推进至第5日');
   await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapGPUReady==='true');
-  await city('chenliu');await click('map-object-close');
+  await city('chenliu');await closeMapCard();
   await page.mouse.move(720,450);await page.mouse.wheel(0,-550);
   await page.waitForFunction(()=>document.querySelector('.national-world').dataset.mapCameraMoving!=='true');
   await click('campaign-run');
@@ -1753,7 +1777,8 @@ const groups={
  },
  async logistics(){
   const s=await load();await click('scout-open');await shot('scout-source','侦察先确定派出城市');await page.locator('#scout-city').click();await shot('scout-cities','侦察派出城市表');await page.locator('[data-assignment-choice="town-8"]').check();await click('assignment-picker-confirm');await page.locator('#scout-officer').click();await shot('scout-officers','侦察执行人表');await page.locator('[data-assignment-choice="'+scoutCandidates(s,'town-8')[0].unit.id+'"]').check();await click('assignment-picker-confirm');await chooseAssignment(page,'#scout-target','town-5');await shot('scout-route','侦察终点路线及视野期限');await page.setViewportSize({width:844,height:390});await shot('scout-landscape','手机横屏侦察与固定派遣按钮');await page.setViewportSize({width:1440,height:900});await click('scout-dispatch');await shot('scout-running','侦察任务与停止入口');
-  const transport=newCampaign(203,'guandu-200'),carrier=treasureOfficerRows(transport).find(o=>o.unit.id==='person-195');assert.ok(carrier);await load(transport);await command('transfer',carrier.location);await page.locator('[data-personnel-choice="person-195"]').check();await shot('transfer-person','调任选择来源城执行人');await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');await shot('transfer-empty','人员调任终点与物资');await page.locator('[data-transfer-cargo="grain"]').fill('47');await page.locator('[data-transfer-cargo="gold"]').fill('23');await shot('transport','运输物资与真实预计抵达');await page.locator('.transport-options summary').click();await shot('transport-options','接力运输选项');await chooseMapTarget(page,'[data-action="map-target-open"][data-kind="relay"]',carrier.location==='xuchang'?'luoyang':'xuchang');await shot('transport-relay','地图选择接力城后的预览');await click('campaign-command-next');await shot('transport-review','运输核阅与最终下令');await page.setViewportSize({width:844,height:390});await click('campaign-command-back');await shot('transport-landscape','横屏运输参数与常驻摘要');
+  const transport=newCampaign(203,'guandu-200'),carrier=availableCarrier(transport);
+  await load(transport);await command('transfer',carrier.location);await page.locator('[data-personnel-choice="'+carrier.unit.id+'"]').check();await shot('transfer-person','调任选择来源城执行人');await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');await shot('transfer-empty','人员调任终点与物资');await page.locator('[data-transfer-cargo="grain"]').fill('47');await page.locator('[data-transfer-cargo="gold"]').fill('23');await shot('transport','运输物资与真实预计抵达');await page.locator('.transport-options summary').click();await shot('transport-options','接力运输选项');await chooseMapTarget(page,'[data-action="map-target-open"][data-kind="relay"]',carrier.location==='xuchang'?'luoyang':'xuchang');await shot('transport-relay','地图选择接力城后的预览');await click('campaign-command-next');await shot('transport-review','运输核阅与最终下令');await page.setViewportSize({width:844,height:390});await click('campaign-command-back');await shot('transport-landscape','横屏运输参数与常驻摘要');
  },
  async waitingPeople(){
   const {requestFactionOrder}=await import('../strategic-orders.mjs');

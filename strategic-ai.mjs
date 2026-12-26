@@ -1112,7 +1112,10 @@ function prepareGarrison(s,faction){
  const g=s.campaign.ai.factions[faction].strategy.goal;
  const concentration=activeConcentration(s,faction);
  const demands=[...(g?.kind==='capture'&&g.status==='preparing'&&!g.candidateId.startsWith('capture-assembly:')?g.requirements:[]),...offensivePlans(s).filter(p=>p.faction===faction&&p.repairSince!==null).flatMap(p=>p.requirements)];
- for(const r of demands.filter(r=>r.defensePower))prepareCityGarrison(s,faction,r);
+ // Occupation was reviewed first, with its own incoming guards and food
+ // floor. A staging request may name that same city in this planning turn.
+ const consolidating=new Set(activePlans(s).filter(p=>p.faction===faction&&p.phase==='consolidate').map(p=>p.target));
+ for(const r of demands)if(r.defensePower&&!consolidating.has(r.cityId))prepareCityGarrison(s,faction,r);
  if(concentration)for(let n=0;n<PLANNING.concentration.partialUnits;n++)if(!prepareCityGarrison(s,faction,concentration.requirements[0],concentration))break;
 }
 function prepareCityGarrison(s,faction,r,concentration=null){

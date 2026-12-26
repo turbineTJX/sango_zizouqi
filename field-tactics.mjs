@@ -2,7 +2,7 @@ import {rank,fieldSide,fieldUnits,pointsOf,receipt,inOrder,alive,canFight,turned
 import {ARCHER_COVER,FIELD_BONDS,TACTIC_BONDS} from './data/design/field-bonds.mjs';
 import {charm} from './field-events.mjs';
 import {appendBattleLog} from './battle-log.mjs';
-import {unitTactics} from './tactics.mjs';
+import {unitTactics} from './unit-tactics.mjs';
 import {tacticUsesLeft} from './tactic-tempo.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid,toAxial,fromAxial} from './hex-grid.mjs';
 import {MOVES,UPGRADES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';

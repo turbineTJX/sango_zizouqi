@@ -34,16 +34,16 @@ export const FIELD_BONDS={
   plan:"把楼船开到多支敌舰之间，两舷同时开火",counter:"分散船队，在敌船射界外争水道",
   groups:[["person-164","person-220","person-395","person-652","person-470","person-295","person-268","person-355","person-167","person-601","person-578","person-176","person-547","person-366","person-33","person-38","person-99","person-376"],["person-662","person-117","person-246","person-119","person-603"],["person-243"]]},
  bondArcher:{
-  name:'弓将',group:'兵科',actions:["弓弩普攻伤害 +10%","弓弩普攻伤害 +20%","弓弩优先点射射程内兵力最少的敌军","保留点射，弓弩普攻射程增加 1 格","保留点射和额外射程。另可跨越全场，向最少兵力的可见敌军连发两箭"],
-  plan:"分守两翼的弓手也能同时点杀敌后军师",counter:"用骑兵贴住射手，或隐蔽最脆弱的队伍",
+  name:'弓将',group:'兵科',actions:["弓弩普攻伤害 +10%","弓弩普攻伤害 +20%","弓弩优先点射射程内兵力最少的敌军","保留点射，弓弩普攻射程增加 1 格","保留点射和额外射程。未被贴身时，向射程内或友军正贴身接战的可见敌军中兵力最少者连射两箭"],
+  plan:"派骑兵绕到敌军后排接敌，引导弓手越过前线点杀",counter:"用骑兵贴住射手，或控住深入后排的接应者",
   groups:[["person-343","person-332","person-163","person-604","person-670","person-348","person-360","person-268","person-46","person-559","person-395","person-601","person-578","person-502","person-596","person-55","person-598","person-176"],["yuanxia","person-376","person-424","person-126","person-155"],["person-186"]]},
  bondSpear:{
   name:'枪将',group:'兵科',actions:["枪兵受到的普攻伤害 −10%","枪兵受到的普攻伤害 −20%","枪兵第三级战法附加一次缴械","枪兵第二、第三级战法附加一次缴械","全部枪兵战法附加一次缴械。两格内有敌军时，枪阵自动齐刺。对被其他友军枪兵强拦的骑兵，齐刺威力提高 50%"],
   plan:"把会列阵、整队的枪兵摆在两路之间。无需先攒战意就能压住两路敌军",counter:"拉到两格外，用战法输出或用坚定抵御缴械",
   groups:[["person-122","person-457","person-27","person-294","person-470","person-125","person-108","person-117","person-435","person-441","person-436","person-190","person-482","person-366","jin","person-337","shao","person-170"],["person-137","person-247","person-99","person-433","person-70"],["person-396"]]},
  bondHalberd:{
-  name:'戟将',group:'兵科',actions:["戟兵普攻伤害 +10%","戟兵普攻伤害 +20%","戟兵普攻同时扫两格，额外目标受半伤","戟兵普攻横扫正面三格，额外目标受半伤","普攻横扫身边六格，额外目标受半伤。挨近身攻击时，还能立刻反扫一圈"],
-  plan:"让最厚的一队主动承受围攻，挨打一侧的敌人也会连累背后的同伴",counter:"用远程消耗，或只派一队贴住",
+  name:'戟将',group:'兵科',actions:["戟兵普攻伤害 +10%","戟兵普攻伤害 +20%","戟兵普攻同时扫两格，额外目标受半伤","戟兵普攻横扫正面三格，额外目标受半伤","普攻横扫身边六格，额外目标受半伤。挨近身攻击时反扫一圈。相邻戟兵均可行动且未脱离时，直接伤害降低 40%，与掩护取强"],
+  plan:"两队戟兵并肩顶住围攻，再让侧翼切入",counter:"先控制一队或推开拆阵，再集火。持续伤害能穿过互保",
   groups:[["person-77","person-242","person-567","person-237","person-249","person-569","person-593","person-65","person-153","person-385","person-110","person-404","person-342","person-108","person-547","person-69","person-161","person-147"],["person-125","person-459","person-208","person-291","person-295"],["person-390"]]},
  bondSiege:{
   name:'攻坚',group:'兵科',actions:["携带兵器的部队攻门伤害 +15%","携带兵器的部队攻门伤害 +30%","兵器可按自身射程普攻城门。持有者领枪戟单独接战一队时，自身和 1 格内友军受到的普攻与战法直接伤害减 25%","兵器随普攻独立轰门并波及门旁敌军。持有者领枪戟单独接战一队时，自身和 2 格内友军受到的普攻与战法直接伤害减 50%，不叠加"],

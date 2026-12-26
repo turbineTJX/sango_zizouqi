@@ -40,11 +40,20 @@ test('area dispel and speed preserve real tactic cooldowns and persist across cu
 });
 test('ordinary blockade delays replacement until its actual saved expiry',()=>{
  const state=encounter('person-264','jia'),b=state.battle;lockDeployment(b);
+ const active=()=>b.sides[1].units.filter(u=>u.status==='active');
+ const starters=active().length,reserve=b.sides[1].units.find(u=>u.status==='reserve');
+ assert.equal(starters,7);assert.ok(reserve);
  b.commandProgress=12000;assert.equal(issueCommand(b,'blockade'),null);
- const dead=b.sides[1].units.find(u=>u.status==='active');dead.hp=0;dead.battleDamage=dead.initial;dead.status='defeated';stepBattle(b);
- assert.equal(b.sides[1].units.filter(u=>u.status==='active').length,5);const copy=validateSave(structuredClone(syncFixtureLearning(state)));
- while(b.tick<b.sides[1].blockadeUntil){stepBattle(b);stepBattle(copy.battle);}assert.deepEqual(copy.battle,b);
- assert.equal(b.sides[1].units.filter(u=>u.status==='active').length,6);
+ const expiry=b.sides[1].blockadeUntil;
+ const dead=active()[0];dead.hp=0;dead.battleDamage=dead.initial;dead.status='defeated';stepBattle(b);
+ assert.ok(expiry>b.tick);
+ const copy=validateSave(structuredClone(syncFixtureLearning(state)));
+ while(b.tick<expiry){
+  assert.equal(active().length,starters-1);assert.equal(reserve.status,'reserve');
+  assert.ok(!b.result);stepBattle(b);stepBattle(copy.battle);
+ }
+ assert.deepEqual(copy.battle,b);
+ assert.equal(active().length,starters);assert.equal(reserve.status,'active');
 });
 test('mixed-loadout simulation saves and resumes deterministically with all new status shapes',()=>{
   const state=encounter();

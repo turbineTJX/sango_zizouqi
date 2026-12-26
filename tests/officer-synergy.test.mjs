@@ -35,8 +35,8 @@ test('全部专属跨九兵种携带，换兵种保留同一固定记录',()=>{
  }
 });
 
-test('军略沿用当前明确名单，张辽和张郃不获额外军略',()=>{
- assert.deepEqual(officerStratagems('liao'),[]);
- assert.deepEqual(officerStratagems('he'),[]);
+test('军略沿用当前明确名单，张辽仅有疾风迅雷，张郃仅有奇兵突入',()=>{
+ assert.deepEqual(officerStratagems('liao'),['swift']);
+ assert.deepEqual(officerStratagems('he'),['reinforce']);
  assert.deepEqual(officerStratagems('person-255'),['heal']);
 });

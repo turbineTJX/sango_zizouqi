@@ -31,6 +31,7 @@ try{
  await run('module-syntax',['scripts/check-module-syntax.mjs']);
  await run('source-offline-manifest',['scripts/source-offline-manifest.mjs','--check']);
  await run('source-first-offline',['scripts/verify-source-offline-ui.mjs']);
+ await run('map-gpu',['scripts/verify-map-gpu-ui.mjs']);
  await run('map-performance',['scripts/verify-map-performance-ui.mjs']);
  await run('campaign-responsiveness',['scripts/verify-campaign-responsiveness-ui.mjs']);
  await run('ui-performance',['scripts/verify-ui-performance.mjs']);

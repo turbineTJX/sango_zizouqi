@@ -19,6 +19,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {beginExecution,advanceCampaignDay,advanceCampaignStep,chooseEncounter,activeBattles,calendar,orderCampaignArmy,takeOverBattle,viewCampaignMap,readDailySnapshot,serializeCampaign,validateCampaign,commissionProject,relieveCity,appointGovernor,createCampaignArmy,transferOfficer,recruitCampaign,splitCampaignArmy,mergeCampaignArmies,supplyConnection,armyPosition,CAMPAIGN,canEditArmy} from './helpers/auto-domestic-campaign.mjs';
 import {lockDeployment,configureUnitTactics,deployUnit,activeUnits,armyTroops,battleWounded} from '../engine.mjs';
+import {commandEntrants} from '../army-trait-rules.mjs';
 import {recoverableWounded,configureTactics} from '../tactics.mjs';
 import {visibleStatuses} from '../status-display.mjs';
 import {battleSupplyPenalty,unitAttributes} from '../unit-stats.mjs';
@@ -107,11 +108,18 @@ test('mid-day and multi-battle saves continue deterministically without charging
   advanceCampaignStep(s);advanceCampaignStep(s);const restored=resume(s);assert.equal(restored.campaign.stepInDay,2);
   runTo(s,21);runTo(restored,21);assert.deepEqual(JSON.parse(serializeCampaign(restored)),JSON.parse(serializeCampaign(s)));
 });
-test('troops arriving on the map reinforce an existing battle, sharing six slots',()=>{
+test('troops arriving on the map reinforce an existing battle, sharing six regular slots',()=>{
   const s=newCampaign();for(const u of [...s.armies.flatMap(a=>a.units),...s.cities.flatMap(c=>c.units)])u.retreatAt=null;beginExecution(s);
   for(const a of s.armies.filter(a=>a.route.length))approachDestination(s,a,a.location==='guandu'?1:3);
   runTo(s,8);const r=s.campaign.battles.find(r=>r.armyIds.length>=3);assert.ok(r,'an arriving army joined a real battle, even if it finished before day eight');assert.ok(r.battle.sides.flatMap(x=>x.units).some(u=>u.arrivalTick!==undefined));
-  for(const side of [0,1])assert.ok(activeUnits(r.battle,side).length<=6);resume(s);
+  // 奇兵突入 and relief can each bring a named unit beyond the regular limit.
+  // Arrival alone never grants slots to the rest of a reinforcing army.
+  for(const side of [0,1]){
+    const extra=commandEntrants(r.battle.sides[side]);
+    const regular=activeUnits(r.battle,side).filter(u=>!extra.has(u.id));
+    assert.ok(regular.length<=6);
+  }
+  resume(s);
 });
 test('construction is paid once, completes at the turn boundary and reports income once',()=>{
   const s=newCampaign(),c=s.cities.find(c=>c.id==='xuchang'),gold=s.gold;assert.equal(commissionProject(s,c.id,'farm'),null);assert.equal(s.gold,gold-500);assert.ok(commissionProject(s,c.id,'commerce'));

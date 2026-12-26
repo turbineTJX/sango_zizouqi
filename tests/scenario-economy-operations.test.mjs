@@ -53,11 +53,11 @@ test('natural field and warehouse losses justify paid work only when the city ne
  const cases=[
   [2,'surplus',null,600],[16,'surplus',null,600],
   [2,'damaged','irrigate',600],[16,'damaged','irrigate',600],
-  // With the full treasury the officer now prefers irrigation. Limit the
-  // available cash to exercise both paid rescue jobs on a damaged farm.
-  [5,'damaged','harvest',330,600],[50,'damaged','store',0,600],
-  [90,'damaged','store',0,600],[121,'damaged','harvest',0,600],
-  [90,'untreated','store',600,600],[121,'untreated','harvest',600,600]
+  // After local commitments, keep enough for harvest (40) or storage (30)
+  // but less than the irrigation cost (100) in both matched trials.
+  [5,'damaged','harvest',330,750],[50,'damaged','store',0,750],
+  [90,'damaged','store',0,750],[121,'damaged','harvest',0,750],
+  [90,'untreated','store',600,750],[121,'untreated','harvest',600,750]
  ];
  for(const [seed,mode,firstAction,expectedLoss,gold] of cases){
   const s=newCampaign(seed),c=s.cities.find(t=>t.id==='xuchang');

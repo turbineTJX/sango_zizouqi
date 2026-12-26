@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {momentGame,playXiapiOrder,caoXingOrders} from '../scripts/officer-moments-lab.mjs';
+import {momentGame,playXiapiOrder} from '../scripts/officer-moments-lab.mjs';
 import {lockDeployment,stepBattle,validateSave,issueCommand,settleBattle} from '../engine.mjs';
 import {UPGRADES} from '../data/design/battle-branches.mjs';
 import {personalTactic} from '../tactics.mjs';
 import {unitAttributes} from '../unit-stats.mjs';
 import {rank} from '../field-rules.mjs';
-import {setStatus} from '../battle-status-effects.mjs';
+import {setStatus,hasStatus} from '../battle-status-effects.mjs';
 import {officerHighlights} from '../battle-report-view.mjs';
 import {battleUnitSummary} from '../battle-info.mjs';
 import {battleInspectionBriefMarkup,battleInspectionContextMarkup} from '../battle-inspection-view.mjs';
@@ -178,11 +178,19 @@ test('下邳貂蝉先封曹操，横冲前用疾风迅雷才能抢出普攻并�
  assert.ok(!Object.fromEntries(battleUnitSummary(b,lu))['军略重整']);
  const copyAfter=copy(s);advance(b,34);advance(copyAfter.battle,34);
  assert.deepEqual(copyAfter.battle,b);assert.ok(!lu.statuses.ward);
+ // An ally's shield keeps the protected charge active after the ward expires.
+ assert.ok(hasStatus(b,lu,'shield'));
+ assert.equal(unitAttributes(lu,b).attackInterval,base.attackInterval*.6);
+ advance(b,37);advance(copyAfter.battle,37);
+ assert.deepEqual(copyAfter.battle,b);assert.ok(hasStatus(b,lu,'rapidAdvance'));
+ assert.ok(!hasStatus(b,lu,'ward')&&!hasStatus(b,lu,'shield'));
  assert.equal(unitAttributes(lu,b).attackInterval,base.attackInterval);
 });
 
 test('下邳重整后两次横冲独立结算，普通突进单独生效时不加攻速或减伤',()=>{
  const s=opening('fury',{sixth:'cao'}),b=s.battle,lu=unit(b,'吕布');
+ // Wait until Cao Ren's shield is gone before restoring the second breakout.
+ const orders=[[26,'disrupt',7,5],[54,'swift',3,3]];
  let restored;
  while(!b.result){
   stepBattle(b,{pauseForReinforcements:false});
@@ -198,8 +206,8 @@ test('下邳重整后两次横冲独立结算，普通突进单独生效时不�
    if(!restored)restored=copy(s);
   }
   if(b.result)break;
-  playXiapiOrder(b,caoXingOrders);
-  if(restored)playXiapiOrder(restored.battle,caoXingOrders);
+  playXiapiOrder(b,orders);
+  if(restored)playXiapiOrder(restored.battle,orders);
  }
  assert.equal(lu.tacticCasts.breakout,2);assert.equal(lu.tacticRestored.breakout,1);
  assert.deepEqual(restored.battle,b);copy(s);

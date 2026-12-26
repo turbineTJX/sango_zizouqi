@@ -2,7 +2,7 @@ import './helpers/library-bonds.mjs';
 import './helpers/library-traits.mjs';
 import {initializeBuildingDurability} from '../building-durability.mjs';
 import {fundCities} from './resource-fixtures.mjs';
-import {syncResourceTotals} from '../city-resources.mjs';
+import {grainCapacity,syncResourceTotals} from '../city-resources.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,16 @@ import {setRelationshipType} from '../relationships.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function setup(ids,seed=71){
  const s=peacefulCities(newCampaign(seed)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,100000);c.governor=null;c.granary=5;c.grain=50000;c.clinic=1;c.workshop=1;c.farm=1;c.commerce=1;initializeBuildingDurability(c);
- for(const id of ids){for(const t of s.cities)t.units=t.units.filter(u=>u.id!==id);for(const a of s.armies)a.units=a.units.filter(u=>u.id!==id);s.campaign.idle=s.campaign.idle.filter(o=>o.unit.id!==id);s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==id);c.units.push({...makeOfficer(id,2000),homeCity:c.id});}
+ for(const id of ids){
+  // Keep real local loadouts in sync with the campaign treasure registry.
+  const resident=c.units.find(u=>u.id===id);
+  if(resident){resident.troops=2000;continue;}
+  for(const t of s.cities)t.units=t.units.filter(u=>u.id!==id);
+  for(const a of s.armies)a.units=a.units.filter(u=>u.id!==id);
+  s.campaign.idle=s.campaign.idle.filter(o=>o.unit.id!==id);
+  s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p.id!==id);
+  c.units.push({...makeOfficer(id,2000),homeCity:c.id});
+ }
  s.grain=Math.floor(s.cities.filter(c=>c.owner==='cao').reduce((n,c)=>n+c.grain,0));return {s,c,units:ids.map(id=>c.units.find(u=>u.id===id))};
 }
 function only(c,direction,keys){for(const [key,d]of Object.entries(ACTIONS))if(d.direction===direction&&!keys.includes(key))c.domestic.cooldowns[key]=1000;}
@@ -152,6 +161,7 @@ test('research continuation starts the next paid timed project and waiting order
 
 test('shared task ranking values farming only while the required troops are actually present',()=>{
  const {s,c,units}=setup(['person-482']);only(c,'agriculture',['cultivate']);assignDomestic(s,c.id,'agriculture','person-482');const a=assignmentFor(s,'person-482');
+ c.grain=grainCapacity(c)-ECONOMY_RULES.capacity.grainHeadroom;syncResourceTotals(s);
  assert.ok(!actionCandidates(s,a).some(x=>x.key==='cultivate'),'a stocked city can leave room for deliveries');
  c.grain=10000;syncResourceTotals(s);
  const armed=actionCandidates(s,a).find(x=>ACTIONS[x.key].kind==='grain');assert.ok(armed);for(const u of c.units)u.troops=0;const unarmed=actionCandidates(s,a).find(x=>x.key===armed.key);assert.ok(unarmed);assert.ok(armed.score>unarmed.score);assert.equal(armed.chance,unarmed.chance);

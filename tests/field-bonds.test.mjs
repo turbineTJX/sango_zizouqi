@@ -413,6 +413,36 @@ function isolate(x){
  Object.assign(x.ours[0],{x:5,y:3});Object.assign(x.theirs[0],{x:6,y:3});
  return x;
 }
+for(const side of [0,1]){
+ test('弓将连射需要接应，失去接应会换回射程内目标 '+side,()=>{
+  const x=isolate(battle(['黄忠','孙尚香','曹性'],{type:'archer',side}));
+  const {b,ours:[u,ally],theirs:[far,near]}=x,hits=[];
+  const api={hit:(_,t)=>{hits.push(t.id);return 1;}};
+  Object.assign(far,{x:11,hp:500});Object.assign(ally,{x:10,y:3});
+  ally.disengage=true;
+  fieldAction(b,u,api);assert.deepEqual(hits,[]);
+  delete ally.disengage;ally.statuses.stun={until:b.tick+1};
+  Object.assign(near,{x:8,y:3});
+  fieldAction(b,u,api);assert.deepEqual(hits,[near.id,near.id]);
+  hits.length=0;b.tick+=6;
+  fieldAction(b,u,api);assert.deepEqual(hits,[far.id,far.id]);
+  hits.length=0;b.tick+=6;near.x=6;
+  fieldAction(b,u,api);assert.deepEqual(hits,[]);
+ });
+ test('满羁绊戟兵并肩互保，拆阵或控制失效，多队与掩护不叠加 '+side,()=>{
+  const {b,ours:[u,a,c],theirs:[t]}=isolate(battle(['太史慈','魏延','郭淮'],{type:'halberd',side}));
+  const attack=options=>fieldMultiplier(b,t,u,options),normal=attack(),burn=attack({dot:true});
+  assert.equal(rank(b,side,'bondHalberd'),6);
+  Object.assign(a,{x:4,y:3});Object.assign(c,{x:5,y:4});
+  assert.ok(Math.abs(attack()/normal-.6)<1e-8);
+  assert.equal(attack({dot:true}),burn);
+  assert.equal(attack({cover:{factor:.5}}),normal*.5);
+  a.disengage=true;assert.ok(Math.abs(attack()/normal-.6)<1e-8);
+  c.statuses.stun={until:b.tick+1};assert.equal(attack(),normal);
+  b.tick++;u.statuses.confuse={until:b.tick+1};assert.equal(attack(),normal);
+  b.tick++;c.x=1;assert.equal(attack(),normal);
+ });
+}
 function cast(u,id){
  assert.ok(unitTactics(u).some(s=>s.id===id),u.name+' '+id);
  u.intent=100;u.skillReady[id]=0;
@@ -667,7 +697,7 @@ for(const [names,type,key] of [
  [['荀彧','诸葛亮'],'spear','bondMinister'],[['黄忠','孙尚香','曹性'],'archer','bondArcher']
 ])test(FIELD_BONDS[key].name+' records real contact or damage from a live action',()=>{
  const x=isolate(battle(names,{type})),u=x.ours[0],t=x.theirs[0];
- if(key==='bondArcher')t.x=11;
+ if(key==='bondArcher'){t.x=11;Object.assign(x.ours[1],{x:10,y:t.y});}
  if(key==='bondMinister'){u.hp=1502;u.battleDamage=1498;u.tacticCasts[unitTactics(u)[0].id]=1;}
  u.cooldown=t.cooldown=0;
  tick(x.b);

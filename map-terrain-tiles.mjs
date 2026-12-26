@@ -16,7 +16,7 @@ export function terrainTilePlan(view,scale,layerCount=4){
  return plan(level).sort((a,b)=>Math.hypot((a.x+.5)*a.span-cx,(a.y+.5)*a.span-cy)-Math.hypot((b.x+.5)*b.span-cx,(b.y+.5)*b.span-cy));
 }
 const cache={entries:new Map(),pending:new Map(),bytes:0,builds:0},groups=new WeakMap();let nextGroup=0,nextController=0;
-const idle=cb=>globalThis.requestIdleCallback?requestIdleCallback(cb):setTimeout(cb,0);
+const idle=cb=>globalThis.requestIdleCallback?requestIdleCallback(cb,{timeout:50}):setTimeout(cb,0);
 const cancelIdle=id=>globalThis.cancelIdleCallback?cancelIdleCallback(id):clearTimeout(id);
 export function prepareTerrainTiles(terrain,layers){
  if(!groups.has(layers))groups.set(layers,++nextGroup);const group=groups.get(layers);

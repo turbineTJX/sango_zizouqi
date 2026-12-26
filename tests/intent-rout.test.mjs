@@ -126,7 +126,8 @@ test('withdrawal and manually preexisting defeat never manufacture a new shock',
 });
 
 test('multiple real defeats in one legal cleave apply once each after its damage batch',()=>{
- const id=tacticHolder('cleave','halberd',['shao','yan','wen']),ids=['shao','yan','wen'];
+ // Pairing Yuan Shao with Yan Liang would trigger a duel and exclude the other target.
+ const ids=['gao','yan','wen'],id=tacticHolder('cleave','halberd',ids);
  const entry=(id,type)=>({id,type,troops:3000,level:1,retreatAt:null});
  const state=createScenario('custom-battle',971002,null,null,{seed:971002,terrain:'land',ownTeam:[entry(id,'halberd')],enemyTeam:ids.map(id=>entry(id,'spear'))}),b=state.battle;
  // Keep this damage-batch fixture outside all opening formation cells.
@@ -138,7 +139,9 @@ test('multiple real defeats in one legal cleave apply once each after its damage
  Object.assign(a,{x:5,y:3,hp:1,battleDamage:2999});Object.assign(d,{x:5,y:2,hp:1,battleDamage:2999});Object.assign(far,{x:13,y:7});
  stepBattle(b);assert.equal(u.tacticCasts.cleave,1);assert.ok(u.tacticAim);stepBattle(b);
  assert.equal(a.status,'defeated');assert.equal(d.status,'defeated');assert.equal(far.intent,10);
- const events=b.effects.filter(e=>e.label==='友军溃败');assert.equal(events.length,2);assert.ok(b.effects.indexOf(events[0])>b.effects.findLastIndex(e=>e.label==='浴血横扫'));
+ const damage=e=>e.from===u.id&&e.skill&&e.damage>0&&e.label==='横扫';
+ assert.deepEqual(new Set(b.effects.filter(damage).map(e=>e.to)),new Set([a.id,d.id]));
+ const events=b.effects.filter(e=>e.label==='友军溃败');assert.equal(events.length,2);assert.ok(b.effects.indexOf(events[0])>b.effects.findLastIndex(damage));
  const shocks=b.logs.filter(l=>l.kind==='event'&&l.text.includes('战意下降'));
  assert.equal(shocks.length,2);assert.ok([a,d].every(fallen=>shocks.some(l=>l.text.includes(fallen.name+'所部溃败')&&l.text.includes(far.name+' −20'))));
  validateSave(structuredClone(state));

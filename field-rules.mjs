@@ -103,7 +103,11 @@ export function fieldMultiplier(b,u,t,{skill=false,strategy=false,area=false,dot
  const add=(id,k)=>turned(b,u)?1:1+k*baseBonus(b,own,id),reduce=(id,k)=>1-k*baseBonus(b,other,id);
  let m=(u.sex===1?add('bondHeroine',.10):1)*(inCover(b,t)?reduce('bondTerrain',.1):1);
  if(dot)return m*add('bondWind',.25);
- if(cover)m*=cover.factor;
+ // Adjacent halberds protect each other until their line breaks. Only the
+ // strongest direct protection applies, even if several allies qualify.
+ const paired=g==='halberd'&&rank(b,other,'bondHalberd')===6&&ready(b,t)&&!t.disengage&&
+  fieldUnits(b,other).some(a=>a!==t&&combatFamily(a)==='halberd'&&ready(b,a)&&!a.disengage&&hexDistance(a,t)===1);
+ m*=Math.min(cover?.factor??1,paired?.6:1);
  if(pointsOf(t).bondDefiant)m*=reduce('bondDefiant',.08);
  if(hexDistance(u,t)===1&&pointsOf(t).bondDuel)m*=reduce('bondDuel',.12);
  if(skill)return m*reduce('bondTiger',.06)*(strategy?add('bondStrategist',.08):1)*(area?add('bondScheme',.08):1);

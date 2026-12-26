@@ -53,10 +53,10 @@ test('横扫按设计表倍率逐目标结算，蓄势时不提前造成伤害',
  }finally{skill.scale=scale;}
 });
 
-function play(other,wingX=null){
+function play(other,x,y){
   const state=createScenario('officer-lab',17,20,['person-661','person-246','person-267','person-99',other,'shao']),b=state.battle;
   const [lu,zhou,qiao]=b.sides[0].units;
-  if(wingX!==null)assert.equal(deployBattleUnit(b,lu.id,wingX,6),null);
+  assert.equal(deployBattleUnit(b,lu.id,x,y),null);
   assert.equal(lockDeployment(b),null);
   assert.equal(qiao.deploymentBehavior.intentId,zhou.id);
   assert.ok(qiao.tactics.includes('rally'));assert.ok(zhou.tactics.includes('wildfire'));
@@ -83,12 +83,12 @@ function play(other,wingX=null){
 }
 
 test('音律入场后小乔振军接周瑜燎原，吕布先冲阵后横冲',()=>{
- const line=play('dun');
+ const line=play('dun',2,1);
  assert.ok(line.support<line.fire);
  assert.ok(line.fire<line.hit&&line.charge<line.chargeHit&&line.chargeHit<line.finisher);
 });
 test('荀攸同队时只挪吕布，保留未发动与冲阵落空两种结果',()=>{
- const original=play('yu'),forward=play('yu',3),wing=play('yu',2);
+ const original=play('yu',3,7),forward=play('yu',3,2),wing=play('yu',2,6);
  assert.equal(original.support,undefined);
  assert.ok(original.charge<original.chargeMiss&&original.fire<original.hit);
  assert.ok(forward.fire<forward.support&&wing.support<wing.fire);

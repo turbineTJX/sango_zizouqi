@@ -1,7 +1,7 @@
 // Keep full-world SVG filters out of the live, zoomed viewport. A filter on
 // that viewport can allocate and repaint an enormous surface for every hover.
 const ns='http://www.w3.org/2000/svg',cache=new Map();
-const idle=()=>new Promise(resolve=>globalThis.requestIdleCallback?requestIdleCallback(resolve):setTimeout(resolve,0));
+const idle=()=>new Promise(resolve=>globalThis.requestIdleCallback?requestIdleCallback(resolve,{timeout:100}):setTimeout(resolve,0));
 function texture(source){
  let entry=cache.get(source);if(entry){cache.delete(source);cache.set(source,entry);return entry;}
  entry={vector:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)};cache.set(source,entry);

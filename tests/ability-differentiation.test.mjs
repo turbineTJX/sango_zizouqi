@@ -1,4 +1,4 @@
-import './helpers/library-tactics.mjs';
+import './helpers/library-siege.mjs';
 import {currentBattle,readyCurrent,resumeCurrent,tacticHolder,equipmentEntry} from './helpers/current-battle.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,8 @@ function resume(x){const copy=validateSave(structuredClone(x.state));for(let i=0
 
 for(const side of [0,1])test('carried siege small tactics apply real plague and short range on side '+side,()=>{
  const a=currentBattle('blight','ram',{side,requireS:true});Object.assign(a.target,{x:a.u.x,y:3});readyCurrent(a,'blight');stepBattle(a.b);assert.ok(hasStatus(a.b,a.target,'plague'));assert.equal(hasStatus(a.b,a.target,'attackSlow'),false);resumeCurrent(a);
- const b=currentBattle('cutRange','tower',{side,requireS:true,enemyTypes:['archer','archer']});const range=unitAttributes(b.target,b.b).range;readyCurrent(b,'cutRange');stepBattle(b.b);const reduced=[b.target,b.rear].find(u=>hasStatus(b.b,u,'shortRange'));assert.ok(reduced);assert.equal(unitAttributes(reduced,b.b).range,range-1);resumeCurrent(b);
+ const b=currentBattle('cutRange','tower',{side,requireS:true,enemyTypes:['archer','archer']});// Keep both archers outside the shared short-range plague slot.
+ Object.assign(b.u,{x:side?6:7});const range=unitAttributes(b.target,b.b).range;readyCurrent(b,'cutRange');stepBattle(b.b);const reduced=[b.target,b.rear].find(u=>hasStatus(b.b,u,'shortRange'));assert.ok(reduced);assert.equal(unitAttributes(reduced,b.b).range,range-1);resumeCurrent(b);
 });
 
 test('Ma Chao roots through a legal special, preserves ZOC and respects resolve',()=>{

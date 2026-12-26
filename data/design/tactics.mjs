@@ -1954,12 +1954,25 @@ export const TACTIC_DESIGNS = {
 const fan={kind:'fan',reach:1,maxTargets:3,delay:1};
 const burst={kind:'burst',radius:1,maxTargets:2,delay:2};
 const branchRules={
- phalanx:{range:1},spearThrust:{range:1},warCry:{range:1,geometry:fan,visual:'shockwave'},
- regroupRanks:{range:2,mode:'support'},advanceOrder:{range:2,mode:'support'},discern:{range:3},
- raiseShield:{range:1,mode:'support'},splitArmor:{range:1},rampart:{range:2,mode:'support'},
- disorder:{range:3,geometry:burst},encircle:{range:3},pursuitCut:{range:1},breakout:{range:1,geometry:fan},
- assist:{range:3,mode:'support'},raid:{range:3},cutRoute:{range:3,geometry:burst},
- snipe:{visual:'volley'},horseShot:{visual:'volley'},silencePlan:{range:4,geometry:burst},
+ phalanx:{range:1},
+ spearThrust:{range:1,role:'贴身突刺',tradeoff:'只能刺击一支相邻敌军'},
+ warCry:{range:1,geometry:fan,visual:'shockwave',role:'近身压制战意',tradeoff:'敌军散开时，扇面难以覆盖多队'},
+ regroupRanks:{range:2,mode:'support',role:'整队护持',tradeoff:'友军护盾只给两格内一支受损部队'},
+ advanceOrder:{range:2,mode:'support',role:'催动近战友军',tradeoff:'需要两格内有战意缺口的近战友军'},
+ discern:{range:3,role:'针对增益目标',tradeoff:'只打击一队，伤害受目标军纪抵御'},
+ raiseShield:{range:1,mode:'support',role:'自身防护',tradeoff:'只保护自己，未受损且未贴敌时不发动'},
+ splitArmor:{range:1,role:'破甲铺垫',tradeoff:'需要贴身，破甲在本次打击之后生效'},
+ rampart:{range:2,mode:'support',role:'接战掩护',tradeoff:'需要近处有部队贴敌，护盾只给一队'},
+ disorder:{range:3,geometry:burst,role:'扰乱战意',tradeoff:'最多覆盖两队，敌军移出锁定范围可避开'},
+ encircle:{range:3,role:'配合夹击',tradeoff:'只打击一队，需靠近至三格内'},
+ pursuitCut:{range:1,role:'追击伤敌',tradeoff:'只能追斩一支相邻敌军'},
+ breakout:{range:1,geometry:fan,role:'近战突围',tradeoff:'需要贴身，扇面之外的敌军不受打击'},
+ assist:{range:3,mode:'support',role:'驰援前线',tradeoff:'只能保护三格内一支正在接战的友军'},
+ raid:{range:3,role:'扰乱后排',tradeoff:'只能打击三格内一队，敌军后排过远时难以触及'},
+ cutRoute:{range:3,geometry:burst,role:'截击密集敌军',tradeoff:'最多命中两队，蓄势期间敌军可能移出范围'},
+ snipe:{visual:'volley',role:'后排狙击',tradeoff:'一次只能狙击一队，仍受自身射程限制'},
+ horseShot:{visual:'volley',role:'优先射骑',tradeoff:'只射击一队，无法追射范围外的骑兵'},
+ silencePlan:{range:4,geometry:burst,role:'远程封技',tradeoff:'最多覆盖两队，命中也可能被抵御封技'},
 };
 for(const [id,m] of Object.entries(MOVES)){
  const rule=branchRules[id],category=m.slot<3?'force':'intellect';

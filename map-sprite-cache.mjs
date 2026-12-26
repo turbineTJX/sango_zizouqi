@@ -8,7 +8,9 @@ export const MAP_SPRITE_BUDGET=64*1024*1024;
 let bytes=0;
 const dynamic='.city-officers,.city-site-labels,.city-scaffold,.town-activity,.town-life';
 const retain=dynamic+',.map-building-hit,.city-district-hit,title';
-const idle=callback=>globalThis.requestIdleCallback?requestIdleCallback(callback):setTimeout(callback,0);
+// Busy SVG fallbacks can run for minutes without an idle frame. Keep the
+// queue serial and recheck movement even when a task reaches its deadline.
+const idle=callback=>globalThis.requestIdleCallback?requestIdleCallback(callback,{timeout:50}):setTimeout(callback,0);
 const cancelIdle=id=>globalThis.cancelIdleCallback?cancelIdleCallback(id):clearTimeout(id);
 const dataURL=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);});
 const resource=href=>{

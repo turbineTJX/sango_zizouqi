@@ -1,6 +1,7 @@
 import {rank,baseBonus,canFight,turned,opponent} from './field-rules.mjs';
-import {MOVES,UPGRADES,PERSONAL_UPGRADES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
-import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
+import {MOVES,FORM_BRANCH,BRANCHES} from './data/design/battle-branches.mjs';
+import {personalTactic,unitTactics} from './unit-tactics.mjs';
+export {personalTactic,unitTactics};
 import {areaRating,tacticRating,betterTactic} from './battle-tactic-ai.mjs';
 import {combatType,combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {STATUS_DEFINITIONS,REMEDIES,CONTROL_STATUSES,needsRemedy,decoyTargets} from './battle-status-rules.mjs';
@@ -19,7 +20,7 @@ import {openCell,canOccupy,gateTarget,terrainAt} from './battlefield.mjs';
 export {openCell} from './battlefield.mjs';
 import {COMBAT,FORMATION,battleWounded} from './combat-rules.mjs';
 import {formationUnitView,deploymentBehaviorFor,formationPeer} from './formation-behavior.mjs';
-import {tacticPowerProfile,tacticPowerDescription,tacticPowerValue} from './tactic-power.mjs';
+import {tacticPowerValue} from './tactic-power.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,isMelee,knownOccupiedCells} from './engagement.mjs';
 import {FAMOUS_OFFICERS,famousTacticId,famousTacticDescription} from './famous-officers.mjs';
 import {TACTICS_BOOK,TROOP_TACTICS,INTELLECT_TACTICS,SUPPORT_TACTICS,specialTacticId} from './tactic-catalog.mjs';
@@ -58,29 +59,6 @@ export function defaultTacticIds(unit,category='force') {
 export function validLoadout(unit,ids) {
   const allowed=learnedTacticIds(unit);
   return Array.isArray(ids)&&ids.length===allowed.length&&ids.every((id,i)=>id===allowed[i]);
-}
-const variants=new Map();
-export function personalTactic(u,id){
- const personal=UPGRADES[u.id]===id&&PERSONAL_UPGRADES[u.id];
- const base=TACTICS_BOOK[id],move=personal||MOVES[id],up=UPGRADES[u.id]===id||!!(u.field?.heroine&&!['ram','siegeVolley','bombard'].includes(id));
- const siege=combatFamily(u)==='siege';
- if(!move||(!up&&!siege))return base;
- const key=id+':'+up+':'+siege+(personal?':'+u.id:'');
- if(!variants.has(key)){
-  const s={...base};
-  if(up)Object.assign(s,{name:move.advanced,baseName:base.name,upgrade:move.trait,
-   ...(personal?{signature:u.id}:{}),
-   description:base.description+' 【'+move.trait+'】'+move.enhancement+move.bonus+(personal?RALLY_TEXT:tacticBondText(id))});
-  if(siege)s.powerSource='combined';
-  s.power=tacticPowerProfile(s);s.powerDescription=tacticPowerDescription(s);
-  variants.set(key,s);
- }
- return variants.get(key);
-}
-export function unitTactics(unit) {
-  const ids=learnedTacticIds(unit),weapon=learnedWeaponTactic(unit);
-  if(weapon&&!ids.includes(weapon))ids.push(weapon);
-  return ids.map(id=>personalTactic(unit,id));
 }
 export function tacticGrid(u){
  const learned=u.tacticLearning?learnedTacticIds(u):branchIds(u.id,combatType(u));

@@ -67,7 +67,7 @@ export function learnedTacticIds(u){
  const pool=TROOP_DESIGNS[type]?.category==='equipment'?selectedTactics(u,type):record?.byTroop[type];
  if(!pool)return [];
  const special=record.special&&specialTacticId(u.id);
- return pool.order?[...pool.order]:[...(special?[special]:[]),...pool.low,...pool.high];
+ return [...(special?[special]:[]),...(pool.order??[...pool.low,...pool.high])];
 }
 export function initializeTacticLearning(u,seed=0){
  advanceBonds(u,seed);

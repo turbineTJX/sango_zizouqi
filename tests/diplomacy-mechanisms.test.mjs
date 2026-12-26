@@ -358,7 +358,9 @@ test('intercepting a signed ransom transfers custody at the road contact and ref
  assert.equal(expense(receipts),policy.fees-fares);
  const paidHere=expense(receipts.filter(n=>n.cityId===recipient.id));
  assert.ok(paidHere>=delivered.expenses.sunce-escortFares);
- assert.equal(payer.gold,payerGold);assert.equal(recipient.gold,recipientGold+payment.amount-paidHere);
+ // The escort can arrive on the same day as the city starts paid work.
+ const startedWork=peaceful.campaign.activity.nodes.filter(n=>n.sequence>=firstFare&&n.cityId===recipient.id&&n.category==='domestic'&&n.phase==='start').reduce((sum,n)=>sum+n.result.cost,0);
+ assert.equal(payer.gold,payerGold);assert.equal(recipient.gold,recipientGold+payment.amount-paidHere-startedWork);
  const handoff=delivered.clauses.find(c=>c.kind==='prisoner');
  assert.equal(handoff.delivered,1);
  const returned=peaceful.campaign.idle.find(o=>o.unit.id===prisoner.id);

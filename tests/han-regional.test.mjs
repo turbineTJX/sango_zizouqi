@@ -77,9 +77,11 @@ test('local edits override regional defaults without using up ordinary custom sl
 
 test('new scenario restores from its snapshot after removing the local pack',()=>{
  const d=createScenarioDocument('hanzhong-219');
- const saved=withOfficerLibrary(pack,()=>serializeCampaign(newCampaign(210,registerCustomScenario(d))));
+ const original=withOfficerLibrary(pack,()=>newCampaign(210,registerCustomScenario(d)));
+ const serving=servingPeople(original),saved=serializeCampaign(original);
  const s=validateCampaign(JSON.parse(saved));
- assert.equal(servingPeople(s).size,218);
+ assert.ok(serving.size>0);
+ assert.deepEqual(servingPeople(s),serving);
  assert.equal(serializeCampaign(s),saved);
  assert.equal(OFFICER_CATALOG.length,832);
 });

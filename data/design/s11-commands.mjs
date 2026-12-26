@@ -58,4 +58,4 @@ command('advance','万骑卷尘','162卫青 180拓跋珪 269慕容恪 377拓跋�
 command('ruse','出奇制胜','23先轸 163刘基 256张宾 266姚广孝 270慕容垂 390崔浩 486李绩 513李泌','focused-plan',44,[mind(.28,13),haste(10),shield(.18,12)]);
 command('surge','乘胜长驱','182徐达 198常遇春 231谢玄 248朱棣 319刘裕 359陈庆之 481刘秀','all-out',44,[valor(.34,10),speed(.24,10),haste(8)],{cost:10});
 command('navy','水陆并进','454杨素 655韩世忠 692郑成功','all-out',46,[speed(.26,12),mind(.2,10),ward(22,9)]);
-command('rally','众心归一','119乐毅 225赵匡胤 306王猛 365朱元璋 404宇文泰 455高熲 506郭子仪 635刘邦 664完颜旻','morale-bulwark',54,[shield(.32,14),resolve(6),valor(.21,10)],{radius:3});
+command('rally','众志成城','119乐毅 225赵匡胤 306王猛 365朱元璋 404宇文泰 455高熲 506郭子仪 635刘邦 664完颜旻','morale-bulwark',54,[shield(.32,14),resolve(6),valor(.21,10)],{radius:3});

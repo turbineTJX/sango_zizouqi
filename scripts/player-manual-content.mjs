@@ -7,32 +7,32 @@ import {resolve} from 'node:path';
 const mapping=`
 打开城市命令|map city-menu city-detail|在大地图上点己方城市，点到建筑或工地也会选中本城 → 信息卡片 → 查看现役兵、预备兵、伤兵、城防耐久及金粮 → 选择委任、军事、人事等入口|城防耐久显示当前值／上限，伤兵为0也保留；完整详情使用同一兵员统计。城市、府和军团共用点选卡片，换选替换、空白或 Esc 收起。
 查找空闲人员|turn-overview turn-idle turn-cities city-directory city-idle-officers
-查找军团或战线|army-card army-detail army-units army-menu battle-history|地图点军团或本势力军团列表 → 信息卡片与当前粮道 → 驻守、变更目的地、详情或管理；战线列表 → 选择战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
+查找军团或战线|army-card army-detail army-units army-menu battle-history|点地图上的己方军团，或从顶部“军团”列表选一支军团 → 在信息卡核对兵员、携粮和粮道 → 按需点“驻守”“变更目的地”“详情”或“管理”。查战史时点主界面“战役”，再选战场|军团直接列出现役兵、伤兵、部队数、士气、每日耗粮和携粮／容量。己方军团点选后高亮当前接通的粮道，换选随之切换，断开不画旧路线；完整详情与管理页共用统计。
 查阅人物与部队|personnel payroll-directory personnel-abilities personnel-aptitudes personnel-bonds personnel-tactics personnel-stratagems officer officer-current-sight captive-current-loyalty battle-unit battle-officer-aptitudes
-查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds traits-guide|情报 → 类别 → 本势力或天下 → 查找或排序 → 查看对象|查能力时选“情报 → 典籍”，战法分陆战、名将、攻城与水战三页。特性按侦察与用人、治城、统军与转运分组。羁绊分支援、兵科、谋略、武技、统御和风水六类。在场同项合计满2点即激活，单将也可，升级不加点。每件羁绊宝物加一种羁绊1至3点。宝物可新增羁绊，佩戴者算一人。同一人的同项宝物取最高点数，不同人的点数相加。满档缺关键人物时会显示姓名。点短句展开规则和代表人物。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
+查询敌情|intelligence-menu intelligence-directory officer-current-sight officer-lost-sight scout-report ability-overview ability-overview-bonds traits-guide|情报 → 选择“本势力”或“天下” → 选择对象类别 → 查找或排序 → 点名称查看详情|查能力时选“情报 → 典籍”，战法分枪兵、戟兵、骑兵、弓兵、攻城与水战五页。特性按侦察与用人、治城、统军与转运分组。羁绊分支援、兵科、谋略、武技、统御和风水六类。在场同项合计满2点即激活，单将也可，升级不加点。每件羁绊宝物加一种羁绊1至3点。宝物可新增羁绊，佩戴者算一人。同一人的同项宝物取最高点数，不同人的点数相加。满档缺关键人物时会显示姓名。点短句展开规则和代表人物。未知不表示零或中立；旧据点情报标观察日期。当前视野可查城内武将详情与忠诚，失去视野立即隐藏，不加入人物侦察报告；我方关押或押送的俘虏可实时查看资料。敌方势力数量只含已知据点和可见人员、军团，不能当作实时总量；返回恢复来源列表。
 查看城内与建筑|city-interior building-detail node-panel construction-site construction-progress|放大或双击城市、府、港口或关卡 → 点建筑、工地或人员头像查看详情 → 查看跨城工程时，从承办城或工地所在城的“管理”展开“设施” → 若提示待负责人接续，到承办城“委任”中安排对应方向的负责人|建筑卡的“工程”显示本次施工进度，“耐久”计入当地已有的同类设施。工地失守或道路受阻时，恢复施工条件即可续工。原负责人已离任时，由承办城空闲的对应方向负责人接手，已付费用保留。地点卡也可点所属主城名称进入详情。
 地图选点|expedition-route transport-relay
-委任内政负责人|affairs-focus domestic domestic-landscape direction appointment appointment-selected appointment-column appointment-cooperation appointment-landscape opportunity-fair traits-architect local-research local-research-mobile technology-details technology-details-mobile|筹划阶段 → 在地图点己方城市的“委任”，或从内政列表点城市行的“委任” → 选择内政方向 → 比较事项、太守加成、工期和费用 → 可点“预计先办”下的事项名查看机会和效果 → 勾选人选，点另一人的协作概率比较配合效果 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和缺少的条件 → 点“全部条件”查看研制要求|开市获利或通商持有者成功招徕商旅，可获商人引荐。督耕成功有粮入库或筹粮购足一批，可帮军务和武备。本人或本城太守有营造，图志可加快施工，工匠也能协助研究。“任职”列分行列出兼任职务。指向或点按已选武将头像可核对所在和任职。点表头的问号可查看该列怎么比较。带箭头的列点名称可排序，点特性名可查完整效果。事项按当前城况逐人估算。查看详情后返回，已勾选的人选不变。点事项名可看太守加的是进度、成果还是把握。把握加成按百分点显示，已扣除超过上限的部分。实际效果取决于在岗天数和可用产能。两人实际配对时才判定协作。交情达到50、相性距离不超过5且两人主属性都达到60，就有机会取得三倍成果。交情达到70、距离不超过10且两人主属性都达到80，数量类事务可达五倍。施工、进度和成功把握按各自规则结算。技术方向使用智力。点拟研的科技名可看本城缘由与期限。商税法让商路也能用于出使，农垦法让军粮可用于救治，军籍法让荐书可用于征兵，省工法让工匠可用于军务修缮，烽堠法让运作中的塔能借图志加快守城准备。技术归本城，每份机会仍只用一次。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
+委任内政负责人|affairs-focus domestic domestic-landscape direction appointment appointment-selected appointment-column appointment-cooperation appointment-landscape opportunity-fair traits-architect local-research local-research-mobile technology-details technology-details-mobile|筹划阶段 → 在地图点己方城市的“委任”，或从内政列表点城市行的“委任” → 选择内政方向 → 比较事项、太守加成、工期和费用 → 可点“预计先办”下的事项名查看机会和效果 → 勾选人选，点另一人的协作概率比较配合效果 → 确认；城市详情“管理” → 展开“城市科技” → 节点“详情”查看效果和缺少的条件 → 点“全部条件”查看研制要求|开市获利或通商持有者成功招徕商旅，可获商人引荐。督耕成功有粮入库或筹粮购足一批，可帮军务和武备。本人或本城太守有营造，图志可加快施工，工匠也能协助研究。“任职”列分行列出兼任职务。指向或点按已选武将头像可核对所在和任职。点表头的问号可查看该列怎么比较。带箭头的列点名称可排序，点特性名可查完整效果。事项按当前城况逐人估算。查看详情后返回，已勾选的人选不变。点事项名可看太守加的是进度、成果还是把握。把握加成按百分点显示，已扣除超过上限的部分。实际效果取决于在岗天数和可用产能。两人实际配对时才判定协作。两人交情达到50、相性距离不超过5且双方主属性都达到60，或交情达到70、相性距离不超过25且双方主属性都达到70，协作成功时数量类事务可达三倍。交情达到70、距离不超过10且两人主属性都达到80，数量类事务可达五倍。施工、进度和成功把握按各自规则结算。技术方向使用智力。点拟研的科技名可看本城缘由与期限。商税法让商路也能用于出使，农垦法让军粮可用于救治，军籍法让荐书可用于征兵，省工法让工匠可用于军务修缮，烽堠法让运作中的塔能借图志加快守城准备。技术归本城，每份机会仍只用一次。进阶科技需要同城两名技术负责人、多种设施及治安；详情列出缺少条件。金粮兵基础科技增产20%，对应进阶累计50%；军需法减费25%，省工法建设减费20%。研究目标由负责人自动选择，同城同时一项；已付研究中断后保留进度，接续不重复收费。
 改任内政方向|direction appointment turn-switch timing
 解除内政|direction-assigned timing
 任命或更换太守|governor-entry governor governor-supervision governor-duties governor-assigned traits-architect|筹划阶段 → 点击己方城市 → 人事 → 太守 → 比较施政倾向和常规增收 → 点“最高加成”查看各项预估 → 返回选择人选 → 确认|有营造的太守可让本城下属用图志加快施工、请工匠协助研究。日常督办按能力、施政倾向、专长及交情生效。已有事务时可以逐项查看经办人与全程督办预估，暂无事务时以交情50举例。本人经办的事不受自己督办。换任后保留前任已办的贡献，审批须另行委托。
 解除太守|governor-assigned governor-removed|点击己方城市 → 详情 → 管理 → 展开太守 → 解除|解除任命同时收回该城太守审批委托；不解除其他内政职务。
 调整全势力内政优先级|affairs-focus affairs|内政 → 点“补缺优先”中的方向将它置顶，或在委任优先级表逐项上移、下移|点方向不会立即派人。每次调整即保存本势力顺序，关闭不回滚。首位不能上移，末位不能下移。
 补齐全势力委任|affairs-focus turn-reassign opening-staff affairs affairs-pin|内政 → 选择补缺优先方向 → 统一委任 → 核对各方向有负责人的城市数 → 点城市行的“委任”可单独选人|本城重心在旬初生效，手动指定的人选优先。统一委任补齐可用岗位。若会调整原有自动委任，核对头像旁的据点和新旧职务，再决定是否确认。旬初开办时，若工地已占、原方向无事可办，自动人选可改任本城其他有需求的空缺。想留用自动选中的人，在本城相应岗位点“转手动”。
-同意一项内政提案|proposals proposals-approved||办完独立审批的最后一项会回到原地图或战场，原先播放则继续，原先暂停则停留。军务提案会列出拟征集或整补的人数。整补开办时预留兵源，可在城市军务负责人的“查看事务”中核对拟补部队，完工按实际补员扣除预备兵。
+同意一项内政提案|proposals proposals-approved|旬初筹划 → 点“进行” → 遇到资源冲突时查看暂停列出的提案 → 核对经办人、地点、费用、耗时和缺口 → 按需调整该城预算 → 点“同意”|办完独立审批的最后一项会回到原地图或战场，原先播放则继续，原先暂停则停留。军务提案会列出拟征集或整补的人数。整补开办时预留兵源，可在城市军务负责人的“查看事务”中核对拟补部队，完工按实际补员扣除预备兵。
 暂缓提案|proposals
-同意本页提案|proposals proposals-approved|打开内政提案 → 核对每项开支 → 同意可办
+同意本页提案|proposals proposals-approved|打开内政提案 → 按需筛选提案类型 → 核对各城开支和“同意可办”旁的数量 → 点“同意可办”|只同意当前筛选下能办理的提案。预算不足的项目需另行处理。
 委托太守审批|governor-delegation governor-delegated|先从城市人事任命太守 → 主界面内政 → 城市重心与审批 → 找到本城 → 开启太守审批|任命与审批委托分开。再次关闭可收回委托；更换、解除、离城或易主后须重新委托。太守按本城实际资源代批或缓办，汇报收支及异常；未委托时保留人员事务、费用和耗时。
 修改城市保留预算|budget budget-draft budget-saved payroll-spending payroll-arrears|城市详情 → 收支预算 → 比较未来一旬的收入、支出、预留和结余 → 修改保留金、保留粮 → 保存预算|在“未来一旬支出”分项查看建设与科研、日常内政、军务与武备、人才事务、驻军维持费、出征补兵、月俸、补发欠薪、外交与履约、调运金。驻军和在外军团的口粮另看粮食预算。月俸按官阶计算，上旬预留三分之一，中旬累计预留三分之二，月底发放。欠薪记在武将个人名下，同一势力内调任后由新发薪城承接。每旬优先补发旧欠。筹划时若城金足够，可在“本城薪册”点“补清欠薪”。整月未发时，首月忠诚减4点，连续第二月减6点，之后每月减8点。部分欠薪按比例扣减，补齐后仅恢复欠薪所损忠诚的一半，向下取整。粮食收入按预计入仓量显示。调高保留粮可动用预留仓位，仍须实际收获。三级、四级、五级粮仓分别可存5.5万、8.5万、12.5万粮，此后每级再加1万。重置恢复已保存值，关闭不提交。
 安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent-sponsor talent-sponsor-mobile talent-rapport traits-contacts traits-recruit traits-recruit-landscape talent-signed talent-history loyalty-roster payroll-directory payroll-demotion|在城市“委任”中选“人才”，或从忠诚偏低提醒点“人才事务” → 查看周边在野人才并任命负责人 → 在“人才名册”的“任职”页展开“人才接洽” → 在“薪册”查看官阶、月俸和忠诚|负责人自动选事、挑人并议定官阶。点“周边在野”可看举荐、意愿、进度和拟授待遇。五个三国历史剧本中，部分人才会到心仪势力的主城求仕。本城接待“有意来投”者每次30金，普通登用每次180金。整旬留城无事可办时，负责人自动访贤。识才可多荐一人，延揽可加快在野登用。劝说改仕时，负责人会从当前可见邻城中寻找忠诚偏低、没有带兵或外派的合适人选，考虑君主交情、故交引荐和用人缺口。君主、太守和新入仕未满90天者不接受劝说。每次赴访240金，最多三次拜访，须有两轮成功。一次失利间隔30天，谈崩后同势力90天内不能再访。部分达成不计，出色或延揽也不能一次签约。离间另付240金，普通成功降低12点忠诚，之后仍须劝说。登用和劝说都要在旬末复核。发薪城有欠薪或扣除已有开支后负担不起新人一个月的月俸，不能签约。筹划时在“薪册”点“调阶”或在城市“收支预算”的“本城薪册”操作。一至五阶月俸依次为15、30、45、90、180金。升阶不直接加忠诚，每降一阶立即扣12点，签约后90天内首次低于承诺官阶再扣15点。低忠诚可安排安抚，基础费用120金，办理10天，普通成功恢复15点。
-派遣侦察|map opening-officer opening-destinations opening-preview scout-source scout-cities scout-officers traits-scout traits-road scout-endpoint-map local-scout scout-via scout-legs scout-running scout-completed scout-landscape player-handoff opportunity-market|点首旬侦察目标或从“侦察”选城 → 选本城武将或打开执行人表 → 选去处或在地图选点 → 核对预计收获、用时和费用 → 派遣 → 安排内政或返回舆图|例如从许昌出发，鄢陵本旬可达。想探明汝南守军则需走得更远。点路段数查看路线，点收获项数查用途。派出城有商税法时，商路可供开市或出使。派出城有运作中的瞭望塔时，图志也可加快守城准备。驻点留探在抵达的节点保留最长视野，可带回图志、入城访贤。沿路设哨在路段保留最长视野，可探明商路。踏勘沿途留探70天，兼得商路和图志，不访贤。识才入城可访两人。抵达终点时，原有的当地侦察视野若还剩十天以上，只更新情报。可选正在办理内政的武将、太守或原侦察负责人。派遣前核对将解除的职务、在办事务和剩余天数，点“明细”查看目标及费用。点“立即执行”会解除所列职务并中止当前事务，点“返回”保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
+派遣侦察|map opening-officer opening-destinations opening-preview scout-source scout-cities scout-officers traits-scout traits-road scout-endpoint-map local-scout scout-via scout-legs scout-running scout-completed scout-landscape player-handoff opportunity-market|点首旬侦察目标或从“侦察”选城 → 选本城武将或打开执行人表 → 选去处或在地图选点 → 核对预计收获、用时和费用 → 派遣 → 安排内政或返回舆图|例如从许昌出发，鄢陵本旬可达。想探明汝南守军则需走得更远。点路段数查看路线，点收获项数查用途。派出城有商税法时，商路可供开市或出使。派出城有运作中的瞭望塔时，图志也可加快守城准备。驻点留探在抵达的节点保留最长视野，可带回图志、入城访贤。沿路设哨在路段保留最长视野，可探明商路。踏勘沿途留探70天，兼得商路和图志，不访贤。识才入城可访两人。抵达终点时，原有的当地侦察视野若剩余时间超过十天，只更新情报。可选正在办理内政的武将、太守或原侦察负责人。派遣前核对将解除的职务、在办事务和剩余天数，点“明细”查看目标及费用。点“立即执行”会解除所列职务并中止当前事务，点“返回”保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
 调整侦察路线|scout-via scout-legs
-查看报告|scout-contacts scout-report opening-intel
+查看报告|scout-contacts scout-report opening-intel|打开“侦察” → 展开在途任务的“情报” → 核对对象和观察日期 → 点“查看” → 返回|首旬侦察完成后，也可从旬收获查看探报。
 停止侦察|scout-running
 新增城内部队|troop-list troop-officer troop-officer-landscape troop-edit troop-configured troop-review|城市 → 军事 → 编制 → 新增并选择主将 → 设置兵种、兵力和装备 → 确认该队 → 核对本次变更与全城编制 → 确认编制
 调整城内部队|troop-list troop-edit troop-review|编制列表 → 修改目标队 → 调整兵种、兵力、装备 → 确认该队 → 核对本次变更与全城编制 → 确认编制|现役表示当前兵力。若本城无法补充现有兵种或装备，可以保留或调减现役，也可以改为本城支持的配置后补兵。返回保留草稿，取消不扣费。
 解散城内部队|troop-list troop-disband troop-disband-review|编制列表 → 解散目标队 → 核对返还预备兵、转入城内的伤兵与剩余驻军 → 确认编制|现役可立即用于同一份编制；随队伤兵进入城市伤兵池，恢复后才能整补。
-从现有部队出征|expedition-select expedition-roles expedition-route expedition-review expedition-long-route expedition-landscape||核对拟携粮、每日耗粮、无补给续航、预计行程和可用守军。远征时查看去程与原路往返的粮需。陈留至汝南去程预计可供，若立即原路返回，现有粮仓和粮道预计不足。守军只计留城且主将在场的现役兵。确认立即出发会中止可解除的旧工作，外出人员须先返城。
+从现有部队出征|expedition-select expedition-roles expedition-route expedition-review expedition-long-route expedition-landscape||核对拟携粮、每日耗粮、无补给续航、预计行程和可用守军。远征时查看去程与原路往返的粮需。图中张辽从陈留到汝南去程需 1,060 粮，原路往返需 2,120 粮，均预计可供。换将、增兵或改道后请重看预计结果。守军只计留城且主将在场的现役兵。确认立即出发会中止可解除的旧工作，外出人员须先返城。
 出征前临时编制|expedition-select troop-list troop-edit expedition-select|出征选队 → 编制 → 新增或调整部队 → 返回选队 → 任命并选路 → 下令
 移除已选部队|expedition-select expedition-landscape|已选部队条 → 点目标队的“×”|只取消本次选择，不解散部队。
 讨伐贼寨|bandit bandit-expedition expedition-roles expedition-review|已发现贼寨 → 查看武将与通用头像 → 选择派出城 → 选队与任命 → 核对路线 → 下令
@@ -62,41 +62,41 @@ const mapping=`
 查看履约|diplomacy-approved diplomacy-terms
 释放本方所俘人员|prisoner release-confirm release-result
 赎回己方被俘人员|captive ransom-confirm ransom-result|被俘人物详情 → 赎回 → 核对姓名和赎金 → 确认|取消不扣费，获释后仍须沿路返城。
-通过外交交换俘虏|prisoner-exchange
-授予宝物|treasures treasure-recipients treasure-grant treasure-equipped|宝物 → 授予 → 接收武将表核对同类装备和羁绊变化 → 核对个人合计与同类替换提示 → 确认授予|能增加个人羁绊合计的武将优先列出。《吴子》能让原本没有先锋的武将获得先锋2点。双铁戟能让典韦的虎卫从2点升到3点。古代珍宝开局未发现，取得后才能授予。可查找、排序并查看所在、任职与事务。
-收回国库|treasure-equipped treasure-returned
+通过外交交换俘虏|prisoner-exchange|打开“外交” → 在待答复的方案中核对双方交换的俘虏与附加条款 → 批准 → 双方签署后从“条约与履约”核对实际交接|批准后还要完成押送。可展开“条款与进度”核对履约情况。
+授予宝物|treasures treasure-recipients treasure-grant treasure-equipped|筹划时打开“宝物” → 点“授予” → 在接收武将表核对同类装备与羁绊变化 → 选人并核对个人合计 → 点“确认授予”，已有同类装备时点“确认替换”|能增加个人羁绊合计的武将优先列出。《吴子》能让原本没有先锋的武将获得先锋2点。双铁戟能让典韦的虎卫从2点升到3点。古代珍宝开局未发现，取得后才能授予。可查找、排序并查看所在、任职与事务。
+收回国库|treasure-equipped treasure-returned|筹划时打开“宝物” → 筛选“已授予” → 找到要解除的装备 → 点“收回国库”|随军锁定或随俘封存时不能收回。
 查看三类装备|treasure-slots
-查看效果与锁定|treasures treasure-effect treasure-equipped
-处理新战线|encounter defense encounter-control
-临时守城编制|defense defense-manual troop-edit defense-roster-review
+查看效果与锁定|treasures treasure-effect treasure-equipped|打开“宝物” → 按类别或“可分配”“随军锁定”“随俘封存”“国库”“已授予”筛选 → 点宝物名称查看效果和触发条件|随军锁定期间不能转授或收回。
+处理新战线|encounter defense encounter-control|待处理战线 → 查看敌情 → 整备部队 → 确认指挥 → 亲自指挥或委托作战 → 确认|没有现役守军时，先手动或自动编制守军，也可以放弃守城。
+临时守城编制|defense defense-manual defense-edit defense-roster-review|守城准备 → 守城编制 → 新增或修改部队 → 选兵种、填兵力 → 核对编制 → 确认编制|核对驻城武将、预备兵和钱粮消耗，再返回战前准备。
 自动编制守城|defense defense-auto
 放弃无兵守城|defense defense-confirm defense-result
-任命参战指挥|battle-appointments reinforcement-roles
+任命参战指挥|battle-appointments reinforcement-roles|战前军议或援军军议 → 任命 → 选本军团的军团长和军师 → 确认任命|援军抵达后才能在军议中调整该军团的任命。
 排列出阵顺序|battlefield council formation-landscape|打开军议 → 在军团长下方选阵 → 查看空格的职责和加成 → 在底部后备席拖动顺序|换阵保留配兵、位置和顺序。首发按开战格、后备按实际入场格取得加成，移动后继续有效。路线相近时，前锋偏向本路，中军可接应被围前锋，殿后倾向保护弓兵。拖动后备松手立即生效，待援部队单独标明。
-调整首发站位|battle-support battle-unit deployment-preview|桌面或手机直接拖动我军图形、头像或名牌至合法格或另一支我军 → 松手立即应用|看支援部队时，金色外框表示站位优先，淡绿内框表示战法按当前需要会选中该队。轻点可查看详情并选择“调整站位”。取消、无效落点或手势中断保留原位置与存档。
+调整首发站位|battle-support battle-unit deployment-preview deployment-drop|战前拖动我军兵模、头像或血条至合法空格或另一支我军 → 松手立即生效|看支援部队时，金色外框表示站位优先，淡绿内框表示战法按当前需要会选中该队。轻点可查看详情并选择“调整站位”。取消、无效落点或手势中断保留原位置与存档。
 设置后备入场位置|battlefield reserve-position reserve-entry-change|底部后备席 → 点已抵达的部队查看详情 → 入场位置 → 点合法格 → 确认|圆环表示已保存的位置，菱形表示新选的位置。入口被占时按实际入场格取得阵位加成。取消保留原设置。要清除指定位置，可在详情选择“自动入场”并确认。
-布置攻门与护门部队|siege-deployment gate-defense battle-help-tactics
-设置自动撤离人数|retreat-settings|军议 → 撤离设置 → 填单队人数，或勾选多队 → 兵力下限 → 应用|留空关闭自动撤离。
-设置撤离目的地|retreat-node
-重置阵型|battle-reset
-开始战斗|battlefield council|完成任命、选阵与部署 → 用勾号确认或叉号取消站位预览 → 开战
-查看战场与部队|reinforcement-intel battlefield battle-unit formation-details battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点击战况查看各批次，在后备序列查看可补位和待援部队 → 点部队或头像 → 战况简报 → 点击状态名或悬停查看效果 → 按需展开属性影响、完整属性或战法说明|在场部队展开“详细情报”可查军团阵法、本队阵位和加成。攻城时还能查看攻方各队的攻城职责。陆军和舰船各有六格，武将按战况自动选用已掌握的招式。携带兵器另附一招，平时仍按原兵种普攻。点战法查看当前威力、门槛与效果。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起；手机轻点查看。数值显示整数；移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板；返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。点击羁绊可查同阵人选，悬停看每队实际加点。同伴离场就会失去对应加点。满档说明中提到的个人进阶战法用尽后，可借军略重整一次。查看战法和羁绊详情，按说明选兵种、留射界或冲锋路线。点正在蓄势或冲锋的己方部队，在战况中看战法配合与军略重整。点可见敌军查看应对建议，枪兵列阵能截住无双，抚军安众救回伤兵即可扑火。用振旅为陈宫补战意，阵前近战贴住两队，锁谋能让战意落后的敌军混乱。
+布置攻门与护门部队|siege-deployment gate-defense battle-help-tactics|战前打开军议 → 选择阵法并查看格子职责 → 根据攻守方安排前锋和后排|攻方前锋牵制敌军，中军或殿后的器械队寻找攻门位置。能打到城门且尚未接敌时，中军和殿后优先攻门。守方用前锋拦路，弓弩在后掩护城门。
+设置自动撤离人数|retreat-settings|军议 → 撤离设置 → 直接修改单队人数，或勾选多队后填写“兵力下限”并点“应用”|留空关闭自动撤离。到达下限后，部队仍须走到出口。
+设置撤离目的地|retreat-node|普通模式军议 → 撤离设置 → 撤离地点 → 在地图选择可用地点 → 确认|独立战役沿本方战场出口撤离。
+重置阵型|battle-reset|开战前 → 打开军议 → 点击回转箭头重置阵型|重排当前首发的站位，保留选择的阵法。
+开始战斗|battlefield council|完成任命、选阵与部署 → 处理尚未确认的站位预览 → 开战|直接拖动部队松手即生效。从部队详情点“调整站位”后，用勾号确认预览，或点叉号取消。
+查看战场与部队|reinforcement-intel battlefield battle-unit formation-details battle-attributes battle-buffs battle-buffs-landscape battle-support-kit battle-support-power battle-support-power-landscape|点战况查双方兵力和援军 → 点部队或头像查看部队属性 → 点状态名查效果 → 按需展开“属性变化”“详细情报”或战法说明|在场部队展开“详细情报”可查军团阵法、本队阵位和加成。攻城时还能查看攻方各队的攻城职责。陆军和舰船各有六格，武将按战况自动选用已掌握的招式。携带兵器另附一招，平时仍按原兵种普攻。点战法查看当前威力、门槛与效果。状态名可直接点击、悬停或键盘聚焦查看效果、来源与剩余回合或次数，没有独立的“状态详情”入口。点击固定展开，再次点击或按 Esc 收起。手机轻点查看。数值显示整数。移速100%为每战斗回合1格，攻速100%为每秒1次普攻，普攻间隔显示整数毫秒。收起状态说明不关闭部队面板。返回战场或关闭面板保持暂停，普通战斗中点“继续战斗”才恢复。羁绊浮层可收起、切换敌我。点击羁绊可查同阵人选，悬停看每队实际加点。同伴离场就会失去对应加点。满档说明中提到的个人进阶战法用尽后，保持对应羁绊满档并成功施放军略，每名武将每战可重整一次。查看战法和羁绊详情，按说明选兵种、留射界或冲锋路线。点正在蓄势或冲锋的己方部队，在战况中看战法配合与军略重整。点可见敌军查看应对建议，枪兵列阵能截住无双，抚军安众救回伤兵时会扑灭该队身上的灼烧，地面火场仍在。用振旅为陈宫补战意，让前排贴住敌军。锁谋实际命中至少两队时，受近战牵制的目标封技基准延长至8回合。命中前陈宫的战意每领先目标10点，就有机会使其混乱1回合。
 暂停与变速|battlefield stratagem-result|点击播放或暂停图标 → 点击速度按钮切换倍速|速度依次为正常、2倍、4倍和半速。焦点在战场空白处时，按一次空格可开战、暂停或继续。焦点在军议的“任命”或“撤离设置”上时，空格展开或收起该项。主动暂停和查看部队详情会暂停所有战场。确认切换视图并完成加载后自动继续，玩家同时只指挥一场。
 施放全军型军略|stratagem-army stratagem-army-result|点击军略条暂停 → 查看军略提供者、冷却剩余回合与本场次数 → 点击可用项 → 自动继续战斗|军略条满且有可用项时显示“施放军略”。显示“暂不可施放”时仍可打开列表查看原因。奇兵突入每方每场限一次，可多派一队已抵达的后备进入空位。军略卡显示施放者能为该队增加的入场战意，战意最高100点。该队溃败或离场后，额外名额消失。成功后短暂标记实际作用对象。
 施放范围军略|stratagem-list stratagem-area stratagem-landscape stratagem-advance stratagem-result|点击军略条暂停 → 选择可用军略 → 选落点 → 按需旋转 → 核对目标和效果 → 施放 → 自动继续战斗|军略简述用“少量”“大量”等词说明强弱，点“详情”可查看当前主将提供的具体效果。金城汤池以双环标出中心和相邻部队，外圈单环获得较少护盾。疾风迅雷可将中心及相邻部队的战法突进续至本次军略时长，双环和姓名显示续时对象。抚军安众需要本场仍有可救伤兵。火烧连营的矩形范围可以转向。攻心乱敌可以打断正在蓄势的战法。取消或按 Esc 保留充能与暂停。
-全军撤退|stratagem-army reinforcement-report|军略 → 军令栏的全军撤退 → 等在场部队撤出战场|独立战役战报列出实际上阵、已到未上阵和未抵达的部队。
-援军抵达军议|reinforcement-arrival reinforcement reinforcement-roles reinforcement-queue|援军抵达时点击“援军军议” → 按需调整新到军团的阵法、任命、后备顺序、入场位置和撤离设置 → 继续作战|正在指挥的战场直接进入军议。从地图接管其他战场时先确认切换。选择“继续作战”可沿用原安排。
+全军撤退|stratagem-army reinforcement-report|点击军略条 → 在军令栏选“全军撤退” → 等在场部队撤出战场|全军撤退无需等军略条蓄满。战报按双方列出各队贡献，包括后备和援军。未上场的队伍也会列出，贡献为零。
+援军抵达军议|reinforcement-arrival reinforcement reinforcement-roles reinforcement-queue|援军抵达时点击“援军军议” → 按需调整新到军团的阵法、任命、后备顺序、入场位置和撤离设置 → 继续作战|援军抵达时，可在提示中直接点“继续作战”沿用原安排。进入援军军议也不能改动在场部队的站位。从地图接管其他战场时先确认切换。
 查看或接管其他战线|battle-navigation battle-navigation-confirm battle-navigation-loading|战斗顶部切换视图 → 选其他战场或大地图 → 核对战斗将继续的提示 → 确认 → 加载完成自动继续|玩家同时只指挥一场；原场交 AI 继续作战，返回大地图也继续后台战斗。取消保留原场与播放状态；待部署、军议等仍须完成确认，读档不自动开播。
-核阅战果|lesson-review battle-report reinforcement-report standalone-journal||展开“进阶战绩”可查进阶战法的交战日、武将、招式与实际结果。回放到命中时也会显示这条记录。在“战斗日志”中选“战况”，可查看近期每次溃败使哪些部队损失了多少战意。括号内是扣减瞬间的前后数值。战报保留最近300条。普通模式显示本场实际收回的伤兵，胜方合计包含接收的敌方伤兵。
-战后补任|postbattle-roles standalone-appointments standalone-journal
+核阅战果|lesson-review standalone-report reinforcement-report standalone-journal|战斗结束 → 核对胜负、阵亡与伤兵 → 查看进阶战绩、本方羁绊、部队贡献及成长 → 独立战役可点“战场回放”或“战斗日志”|展开“进阶战绩”可查进阶战法的交战日、武将、招式与实际结果。回放到命中时也会显示这条记录。在“战斗日志”中选“战况”，可查看近期每次溃败使哪些部队损失了多少战意。括号内是扣减瞬间的前后数值。战报保留最近300条。普通模式显示本场实际收回的伤兵，胜方合计包含接收的敌方伤兵。
+战后补任|postbattle-roles standalone-appointments standalone-journal|战后查看仍存军团的空缺职务 → 选择该军符合条件的现役武将 → 确认任命|确认前可打开战斗日志查阅战绩，返回后保留选择。
 开始普通模式|lobby scenarios faction opening-cities opening-officers map opening-ready|选剧本和势力 → 开始游戏 → 在地图下方查看首旬筹划|点侦察目标可从标出的城市选人。也可以先安排内政、收起筹划栏或直接点“进行”。筹划期间不走时间。
 全 AI 观察|scenarios observer-faction observer-map|首页 → 普通模式 → 选择剧本 → 选择观察势力 → 勾选“观战” → 开始观战|局中使用“切换视角”按钮改变观察势力，军政与战斗由 AI 安排。
-开始历史战役|lesson-catalog lesson-deploy lesson-review historical-resume|战役模式 → 进入布阵 → 调整站位，需要提示时点本关教学主题 → 开战 → 核阅战果 → 下一战或同局重试|从合肥开始逐步学习，也能直接选择任一关。下邳可将貂蝉换进首发，和吕布、陈宫同场凑满倾国。让貂蝉领弓弩，她的离间可将封谋进阶为连环计。等倒戈结束后保持满档，再施放军略可以策反新目标。让吕布领虎豹骑，张辽和高顺留在场上凑猛将 5、骑将 4。先控住强拦骑兵的敌枪。高顺领枪只接一队，避免被夹击。攻坚满档时，弓弩跟在两格内，贯甲命中便能相互掩护。先让貂蝉封技，吕布横冲蓄势时用疾风迅雷。横冲打伤已封技的目标能重置普攻并获得减伤。突进期间有护盾或减伤时，无双加快普攻。调整双方与援军时点“调整剧本”进入编辑。列表上方显示上次战役的地图与进度，可继续布阵、接着打或查看战报。读取中可返回首页。另开战役前可先将当前进度保存为命名档。
+开始历史战役|lesson-catalog lesson-deploy historical-redistribute historical-redistributed lesson-review historical-resume|战役模式 → 选择战役并进入布阵 → 军议 → 点军团旗帜进入部队管理 → 调整兵力和兵种 → 编组 → 下一步 → 下一步 → 确认编组 → 排好首发再开战|要集中兵力，先减后加。图中侯成从 4,000 减至 2,000，吕布从 5,000 加至 7,000。待分配归零后才能编组。只能在本军内调，不能挪用援军或剩余预备兵。下邳可让貂蝉领弓弩，与吕布、陈宫同场凑满倾国。让高顺先接敌，留意敌枪的拦截，再放骑兵切入。要改双方名单或援军，请在战役列表点“调整剧本”。战后可重试，也可从列表上方继续上次战役。
 编辑自定义战役|custom-editor custom-army custom-reinforcements custom-review|自定义战役 → 选择地图与场景 → 编辑双方军团 → 设置援军 → 核阅开战
 编辑单支战役军团|custom-army custom-select custom-roles custom-army-review|该军编制 → 新增或调整部队 → 选择已编队伍 → 任命军团长、军师 → 核阅确认
 新建或修改地图|map-editor map-preview map-library|地图编辑器 → 选择用途分类 → 新图或载入 → 绘制地形与道路 → 预览 → 保存或用于战役
 管理地图包|map-library|地图库 → 导入地图或导出已保存地图包|草稿尚未完成时也可导出已有地图。若另一窗口改了同一张地图，可以另存副本后保存手头的修改，或从目录重新选择最新地图。
-重试战役|standalone-report standalone-retry-deployment
+重试战役|standalone-report standalone-retry-deployment|独立战役结束 → 完成必要的战后补任 → 选择“同局重试”或“换局再战”|同局重试沿用原局，可重新布阵。换局再战会更换随机种子。
 进行|turn-overview opening-ready turn-ready turn-proposal teamwork-live harvest|点人像查武将、城楼查委任、兵刃查战场 → 进行 → 需要时暂停 → 下一旬点卷轴看提议|数字表示还剩多少人、多少城、几处战场尚未安排。三处都安排好时亮起绿勾。卷轴与绿勾可同时出现。点“维持原任”收起提议，点“查看改任”先核对原职。也可留人听用，直接过旬。连携时左侧是相助者，右侧是经办人，错过可在旬收获里查看。
 处理奏报|reports report-detail|核阅结果和关键数值 → 查看事项 → 查看事发地点或战场并核对办理结果 → 按需查看相关对象 → 返回奏报 → 确认|城镇画面显示当前可见的设施，战报显示终局阵位。钱粮缺口为报事时预测，查阅详情不会结算或标为已读。
 查看旬收获|harvest opening-intel teamwork-harvest teamwork-detail-mobile teamwork-harvest-mobile teamwork-market opportunity-harvest opportunity-market appointment-results appointment-results-mobile governor-income harvest-outcomes report-facility local-breakthrough||点探报查看上旬侦察发现和实际收获。斥候还在路上时可查所剩天数。有连携时，收获栏显示一项配合。展开后点“本旬连携”旁的次数，逐项回看两位武将的配合。协作前后的数值、交情变化各有一栏。增量已经计入实际结果。点“查看成果”核对技术在哪座城生效和新增用途。在设施卡上点“查看事项”，镜头会推近到实际工地。点“看全景”可对照周围建筑，点“查看设施”可在地图上定位。机会从下一旬起保留两旬，由本城其他武将自动使用一次。同类不叠加，逾期或失城即清除。点“任职成效”查看具体事务和督办结果，点“太守常规增收”逐城核对实际入库。
@@ -111,7 +111,7 @@ const mapping=`
 调整声音与表现|settings
 查阅指引|guide desktop-manual-settings desktop-manual-catalogue||电脑版：设置或全部指引 → 操作手册；可搜索操作、切换及放大截图，返回游戏或 Esc 关闭。手机版使用原有页面指引。
 设置指引偏好|settings guide
-查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次战斗自动显示操作入门 → 下一项按钮与图标 → 去布阵并开战 → 自动显示实战建议 → 下一项状态 → 完成|每项保持暂停。关闭、叉号或 Esc 跳过全部剩余指引，后续战斗不再自动弹出；右上问号和 F1 仍可随时重看。
+查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次进入非教学战斗 → 入门 → 操作 → 先去布阵，开战后继续 → 用兵 → 状态 → 完成新手指引|指引期间暂停。点“关闭全部新手指引”、叉号或按 Esc 跳过剩余指引，后续不再自动弹出。右上问号可重看战场指引，F1 打开当前页面的分步导览。
 编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始|七个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；初始条约不产生费用或功绩。游戏保留剧本及人物快照。
 交换与管理剧本|scenario-editor-overview scenario-editor-factions|剧本编辑器 → 导入剧本、导出剧本或目录删除 → 确认|导入完整校验后写入，重复编号另存副本；删除前确认，不影响已开局进度。若另一窗口已修改同一剧本，可将本窗草稿另存副本。
 编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 按名称、原主或羁绊查找 → 选择宝物 → 修改名称与效果，可选26种羁绊之一并设为加1、2或3点，或调整武器属性增幅 → 保存配置|《吴子》默认加先锋2点，详情可查兵书取意。保存后用于新局，已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。

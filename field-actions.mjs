@@ -79,7 +79,12 @@ export function fieldAction(b,u,api){
  if(type==='ship')branchAttack(b,u,id,legal.filter(e=>inRange(u,e,s)),api);
  if(type==='cavalry'&&!u.tacticAim)ride(b,u,legal,api);
  if(type==='archer'&&!legal.some(t=>adjacent(u,t))){
-  const t=legal.filter(t=>distance(u,t)>=s.minRange).sort(weakestFirst)[0];
+  // A friendly unit in contact gives the archers a target beyond their range.
+  // Test eligibility before picking the weakest, so an unreachable rear unit
+  // never prevents a volley at an exposed front line.
+  const observers=fieldUnits(b,u.side).filter(a=>a!==u&&ready(b,a)&&!a.disengage);
+  const t=legal.filter(t=>inRange(u,t,s)||distance(u,t)>s.range&&observers.some(a=>
+   adjacent(a,t)&&canFight(b,a,t))).sort(weakestFirst)[0];
   if(t)branchAttack(b,u,id,[t,t],api);
  }
 }

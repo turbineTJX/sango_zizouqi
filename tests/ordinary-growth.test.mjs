@@ -1,4 +1,5 @@
 import {learnFixtureTactics,syncFixtureLearning} from './helpers/learn-tactics.mjs';
+import {branchIds,learnedWeaponTactic} from '../tactic-learning.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
@@ -8,7 +9,7 @@ import {configureTactics,unitTactics,availableTactics,SPECIAL_TACTICS} from '../
 import {createScenario} from './helpers/scenarios.mjs';
 import {rosterMarkup} from '../officer-roster.mjs';
 
-test('ordinary officers may have no independent trait and never gain traits from levels',()=>{let checked=0;for(const p of OFFICER_CATALOG.filter(p=>!SPECIAL_TACTICS[p.id])){checked++;const a=makeOfficer(p.id,1000,0,1),b=makeOfficer(p.id,1000,0,10);assert.deepEqual(skillRoute(a),skillRoute(b));assert.equal(new Set(skillRoute(a)).size,skillRoute(a).length);assert.ok(unitTactics(a).length<=3);}assert.ok(checked>800);});
+test('ordinary officers may have no independent trait and never gain traits from levels',()=>{let checked=0;for(const p of OFFICER_CATALOG.filter(p=>!SPECIAL_TACTICS[p.id])){checked++;const a=makeOfficer(p.id,1000,0,1),b=makeOfficer(p.id,1000,0,10);assert.deepEqual(skillRoute(a),skillRoute(b));assert.equal(new Set(skillRoute(a)).size,skillRoute(a).length);assert.deepEqual(unitTactics(a).map(s=>s.id),[...branchIds(a.id,a.type),learnedWeaponTactic(a)].filter(Boolean));assert.deepEqual(unitTactics(a),unitTactics(b));}assert.ok(checked>800);});
 
 test('ordinary aptitude routes stay fixed through troop changes and keep specialization tradeoffs',()=>{
  for(const [id,key] of [['person-69','halberd'],['person-559','cavalry'],['person-46','archer'],['person-447','strategist'],['person-567','domestic']]){

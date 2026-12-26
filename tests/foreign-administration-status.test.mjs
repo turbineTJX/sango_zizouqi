@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
-import {intelligenceWorld,updateVision} from '../strategic-vision.mjs';
+import {cityVisible,intelligenceWorld,updateVision} from '../strategic-vision.mjs';
+import {observeFixtureCity} from './helpers/observed-city.mjs';
 import {campaignInfoIndex,campaignInfoDetail} from '../campaign-info.mjs';
 import {campaignCurrentStatus} from '../campaign-info-status.mjs';
 import {assignDomestic,assignmentFor,beginDomesticTurn} from '../domestic.mjs';
@@ -64,8 +65,13 @@ test('a city links a single count to the complete work table, including paused w
  assert.equal(serializeCampaign(s),before);
 });
 
-test('visible foreign city work page does not turn hidden assignments into an empty work roster',async()=>{
- const s=newCampaign(203,'guandu-200'),before=serializeCampaign(s),detail=campaignInfoDetail(s,'city','atlas-jingkou'),work=detail.sections.find(x=>x.id==='work').html;
+test('visible foreign city work page does not turn hidden assignments into an empty work roster',()=>{
+ const s=newCampaign(203,'guandu-200'),city='atlas-jingkou';
+ assert.equal(s.cities.find(c=>c.id===city).owner,'sunce');
+ // Knowing who owns 京口 does not grant current sight of its personnel.
+ observeFixtureCity(s,city,'cao');
+ assert.ok(cityVisible(s,city));
+ const before=serializeCampaign(s),detail=campaignInfoDetail(s,'city',city),work=detail.sections.find(x=>x.id==='work').html;
  assert.match(work,/未知/);assert.doesNotMatch(work,/<table/);assert.equal(serializeCampaign(s),before);
 });
 test('visible foreign civilian is present in town but not asserted to be idle',()=>{

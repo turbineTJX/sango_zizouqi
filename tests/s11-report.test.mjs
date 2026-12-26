@@ -38,7 +38,7 @@ test('SP11 report shows six independent aptitudes, source grades and the actual 
  assert.deepEqual(Object.keys(han.kits).sort(),[...troopTypes(),...equipmentTypes('siege'),...equipmentTypes('ship')].sort());
  assert.equal(han.kits.whiteHorse,'乱射');
  assert.equal(han.kits.cavalry,'冲阵');
- assert.equal(han.kits.archer,'火计');
+ assert.equal(han.kits.archer,'乱射');
  assert.equal((reportPage([{name:'</script>',rows:[han]}]).match(/<\/script>/g)||[]).length,1);
  const post=doc.officers.find(o=>o.id==='s11-132');
  const unit=state=>state.cities.find(c=>c.id===post.cityId).units.find(u=>u.id===post.id);

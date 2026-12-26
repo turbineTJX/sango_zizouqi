@@ -9,7 +9,7 @@ import {PERFORMANCE_BUDGETS} from './performance-budgets.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
 const baseline=process.argv.includes('--baseline'),out='outputs/map-performance-ui',port='4319';
-const sourceSignature=()=>createHash('sha256').update(['art-strategic-map.mjs','map-label-layout.mjs','map-overview-art.mjs','map-overview-layout.mjs','map-detail-level.mjs','map-camera-renderer.mjs','map-sprite-cache.mjs','map-terrain-tiles.mjs','map-route-editor.mjs','strategic-dom.mjs','city-scene.mjs','town-layout.mjs','town-art.mjs','road-network-view.mjs','national-map-view.mjs','national-geography.mjs','strategic-relief.mjs','ancient-atlas-terrain.mjs','metropolitan-map.mjs','city-scene.css','strategic-workspace.css'].map(path=>readFileSync(path,'utf8')).join('\n')).digest('hex');
+const sourceSignature=()=>createHash('sha256').update(['strategic-map-camera.mjs','art-strategic-map.mjs','map-label-layout.mjs','map-overview-art.mjs','map-overview-layout.mjs','map-detail-level.mjs','map-camera-renderer.mjs','map-sprite-cache.mjs','map-terrain-tiles.mjs','map-route-editor.mjs','strategic-dom.mjs','city-scene.mjs','town-layout.mjs','town-art.mjs','road-network-view.mjs','national-map-view.mjs','national-geography.mjs','strategic-relief.mjs','ancient-atlas-terrain.mjs','metropolitan-map.mjs','city-scene.css','strategic-workspace.css'].map(path=>readFileSync(path,'utf8')).join('\n')).digest('hex');
 const signature=sourceSignature();
 const roadSignature=()=>createHash('sha256').update(['road-geometry.mjs','map-landscape.mjs','strategic-movement.mjs','strategic-army-markers.mjs','strategic-scout-model.mjs','map-effect-cache.mjs'].map(path=>readFileSync(path,'utf8')).join('\n')).digest('hex');
 const roadSourceSignature=roadSignature();
@@ -27,19 +27,34 @@ try{
  await page.goto(`http://127.0.0.1:${port}/#strategy`);
  const main=page.locator('.national-world');await main.waitFor();
  if(process.env.MAP_PROFILE_CSS)await page.addStyleTag({content:process.env.MAP_PROFILE_CSS});
+ const saved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
+ const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
  if(!baseline){
+  // verify-map-gpu-ui exercises the accelerated renderer. Its SVG terrain
+  // group is only a placeholder. Take the actual context-loss path first.
+  await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapGPUReady==='true');
+  const view=await main.getAttribute('data-camera-view-box');
+  await page.locator('.map-gpu-canvas').evaluate(canvas=>{
+   const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');
+   const extension=gl?.getExtension('WEBGL_lose_context');
+   if(!extension)throw Error('Cannot exercise WebGL context loss');
+   extension.loseContext();
+  });
+  await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapGPUDisabled==='true');
+  await page.locator('.map-gpu-canvas').waitFor({state:'hidden'});
+  await main.locator('.ancient-atlas-terrain[data-isolated="true"]').waitFor();
+  assert.equal(await main.getAttribute('data-camera-view-box'),view,'GPU loss preserves the camera');
   // The previous renderer waited for its complete screenshot resource before
   // timing. Keep the same warm-resource condition, and report cold input too.
   const cold=await main.evaluate(async svg=>{const b=svg.getBoundingClientRect(),start=performance.now();svg.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:b.x+b.width/2,clientY:b.y+b.height/2,bubbles:true,cancelable:true}));const eventMs=performance.now()-start;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return {eventMs,firstPaintMs:performance.now()-start};});
   await page.locator('[data-map-view="selected"]').click();
   await main.locator('.ancient-atlas-terrain[data-preview-ready="true"]').waitFor();
   await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.mapSpritePending==='0');
+  await page.waitForFunction(()=>[...document.querySelectorAll('[data-map-effect-texture]')].every(n=>n.dataset.mapEffectReady==='true'));
   await page.waitForFunction(()=>document.querySelector('.national-world')?.dataset.cameraRendererReady==='true');
   await main.evaluate((svg,cold)=>{svg.dataset.coldInput=JSON.stringify(cold);},cold);
  }
  await page.locator('[data-map-view="selected"]').click();
- const saved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
- const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
  const metricsBefore=(await cdp.send('Performance.getMetrics')).metrics;
  const result=await main.evaluate(async svg=>{
   const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -65,6 +80,7 @@ try{
   return {eventMs,burstUpdates,burstView,initialView,eventP95:percentile(times,.95),eventMax:Math.max(...times),frameP95:percentile(frameTimes.filter(t=>t>0),.95),frameMax:Math.max(...frameTimes),sceneCount:svg.querySelectorAll('[data-city-scene]>.city-scene').length,animationCount:svg.querySelectorAll('[data-camera-animation]').length,finalView,nodeCount:svg.querySelectorAll('*').length};
  });
  const metricsAfter=(await cdp.send('Performance.getMetrics')).metrics;
+ if(!baseline)result.renderer='svg-after-context-loss';
  result.coldInput=await main.evaluate(svg=>JSON.parse(svg.dataset.coldInput||'null'));
  result.sourceSignature=signature;result.roadSourceSignature=roadSourceSignature;assert.equal(sourceSignature(),signature,'render sources stayed unchanged during measurement');assert.equal(roadSignature(),roadSourceSignature,'road and landscape sources stayed unchanged during measurement');
  result.cpu=Object.fromEntries(metricsAfter.filter(m=>['ScriptDuration','LayoutDuration','RecalcStyleDuration','TaskDuration'].includes(m.name)).map(m=>[m.name,m.value-metricsBefore.find(b=>b.name===m.name).value]));
@@ -85,7 +101,7 @@ try{
    const pixels=async markup=>{const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024">'+style+markup+'</svg>');await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(0,0,512,512).data;};
    const copy=terrain.cloneNode(true);
    for(const image of copy.querySelectorAll('image'))if(image.getAttribute('href').startsWith('blob:')){const blob=await(await fetch(image.getAttribute('href'))).blob();image.setAttribute('href',await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(blob);}));}
-   const a=await pixels(nationalTerrain('summer')),b=await pixels(new XMLSerializer().serializeToString(copy));
+   const a=await pixels(nationalTerrain(terrain.dataset.season)),b=await pixels(new XMLSerializer().serializeToString(copy));
    return a.reduce((sum,value,i)=>sum+Math.abs(value-b[i]),0)/a.length;
   });
   assert.ok(result.terrainPixelError<2,'isolated terrain preserves the source atlas: '+result.terrainPixelError);
@@ -94,11 +110,37 @@ try{
   // The old pre-paint idle timer repeatedly restored vectors in these cases.
   result.zoomLevels=[];
   for(const size of [560,180,60]){
-   await main.evaluate((svg,size)=>{
+   const coldZoom=await main.evaluate(async(svg,size)=>{
     svg.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));
-    const box=svg.getBoundingClientRect();for(let i=0;i<Math.round(Math.log(size/560)/Math.log(.88));i++)svg.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:box.x+box.width/2,clientY:box.y+box.height/2,bubbles:true,cancelable:true}));
+    const box=svg.getBoundingClientRect(),height=Number(svg.dataset.cameraViewBox.split(' ')[3]);
+    const start=performance.now();
+    svg.dispatchEvent(new WheelEvent('wheel',{deltaY:100*Math.log(size/height)/Math.log(1/.88),clientX:box.x+box.width/2,clientY:box.y+box.height/2,bubbles:true,cancelable:true}));
+    const eventMs=performance.now()-start;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    return {eventMs,firstPaintMs:performance.now()-start,start};
    },size);
-   await page.waitForFunction(()=>!document.querySelector('.national-world').classList.contains('map-camera-moving'));
+   await page.waitForFunction(size=>{
+    const svg=document.querySelector('.national-world');
+    return Math.abs(Number(svg.dataset.cameraViewBox.split(' ')[3])-size)<.001&&!svg.classList.contains('map-camera-moving');
+   },size);
+   const loading=await main.evaluate(async(svg,start)=>{
+    const terrain=svg.querySelector('.ancient-atlas-terrain'),sprites=Number(svg.dataset.mapSpritePending),tiles=Number(terrain.dataset.tilePending);
+    const frames=[],box=svg.getBoundingClientRect();
+    let last=await new Promise(resolve=>requestAnimationFrame(resolve));
+    for(let i=0;i<10;i++){
+     svg.dispatchEvent(new WheelEvent('wheel',{deltaY:i%2?100:-100,clientX:box.x+box.width/2,clientY:box.y+box.height/2,bubbles:true,cancelable:true}));
+     for(let j=0;j<2;j++){const now=await new Promise(resolve=>requestAnimationFrame(resolve));frames.push(now-last);last=now;}
+    }
+    return {sprites,tiles,frameP95Ms:frames.sort((a,b)=>a-b)[Math.floor(frames.length*.95)],elapsedMs:performance.now()-start};
+   },coldZoom.start);
+   // As in the GPU benchmark, measure a warm camera at each scale. Fallback
+   // sprites are prepared serially, and camera input pauses their decoding.
+   await page.waitForFunction(size=>{
+    const svg=document.querySelector('.national-world');
+    return Math.abs(Number(svg.dataset.cameraViewBox.split(' ')[3])-size)<.001&&!svg.classList.contains('map-camera-moving')&&svg.dataset.mapSpritePending==='0'&&svg.querySelector('.ancient-atlas-terrain').dataset.tilePending==='0';
+   },size,{timeout:150000});
+   const readyMs=await page.evaluate(start=>performance.now()-start,coldZoom.start);
+   delete coldZoom.start;
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const sample=await main.evaluate(async svg=>{
     const box=svg.getBoundingClientRect(),intervals=[],events=[],pauses=[],updates=[],frames=[];
@@ -107,14 +149,14 @@ try{
     for(let i=0;i<30;i++){
      const start=performance.now();svg.dispatchEvent(new WheelEvent('wheel',{deltaY:i%2?100:-100,clientX:box.x+box.width/2,clientY:box.y+box.height/2,bubbles:true,cancelable:true}));events.push(performance.now()-start);
      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));intervals.push(performance.now()-start);
-     if(i===9||i===19){await new Promise(resolve=>setTimeout(resolve,100));pauses.push(!!svg.dataset.cameraViewBox);}
+     if(i===9||i===19){await new Promise(resolve=>setTimeout(resolve,100));pauses.push(!!svg.dataset.cameraViewBox&&svg.classList.contains('map-camera-moving'));}
     }
     sampling=false;await Promise.resolve();observer.disconnect();
     const sorted=[...intervals].sort((a,b)=>a-b);
     const sortedFrames=[...frames].sort((a,b)=>a-b);
     return {intervals,eventMax:Math.max(...events),firstMs:intervals[0],p95Ms:sorted[Math.floor(sorted.length*.95)],maxMs:Math.max(...intervals),frameP95Ms:sortedFrames[Math.floor(sortedFrames.length*.95)],frameMaxMs:Math.max(...frames),rootUpdates:updates.length,retained:!!svg.querySelector('[data-map-camera-scene]'),pauses,nodeCount:svg.querySelectorAll('*').length};
    });
-   result.zoomLevels.push({size,...sample});
+   result.zoomLevels.push({size,coldZoom,loading,readyMs,...sample});
    writeFileSync(`${out}/measurement.json`,JSON.stringify(result,null,2));
    assert.equal(sample.rootUpdates,0,'camera movement keeps the SVG viewport fixed at size '+size);
    assert.ok(sample.retained&&sample.pauses.every(Boolean),'scene stays live during near zoom and wheel pauses at size '+size);
@@ -167,8 +209,8 @@ try{
   assert.deepEqual(result.cache.errors,[]);assert.ok(result.cache.tiles>0);assert.ok(result.cache.terrainBytes<=64*1024*1024);assert.ok(result.cache.sprites.bytes<=result.cache.sprites.budget);
   result.spritePixelError=await main.evaluate(async svg=>{
    const {citySceneMarkup}=await import('/city-scene.mjs'),{TOWN_FRAME}=await import('/town-art.mjs'),ns='http://www.w3.org/2000/svg',place=svg.querySelector('.is-town-focused'),model=JSON.parse(place.querySelector('[data-city-model]').textContent);
-   const live=place.querySelector('.city-scene').cloneNode(true),original=document.createElementNS(ns,'g');original.innerHTML=citySceneMarkup(model);
-   const dynamic='.city-officers,.city-site-labels,.city-scaffold,.town-activity,title,.map-building-hit,.city-district-hit';
+   const live=place.querySelector('.city-scene').cloneNode(true),original=document.createElementNS(ns,'g');original.innerHTML=citySceneMarkup(model,{season:svg.querySelector('.ancient-atlas-terrain').dataset.season});
+   const dynamic='.city-officers,.city-site-labels,.city-scaffold,.town-activity,.town-life,title,.map-building-hit,.city-district-hit';
    for(const node of [live,original])node.querySelectorAll(dynamic).forEach(n=>n.remove());
    const resources=new Map();for(const node of [live,original])for(const image of node.querySelectorAll('image[href]')){const href=image.getAttribute('href');if(!resources.has(href))resources.set(href,fetch(href).then(r=>r.blob()).then(blob=>new Promise(resolve=>{const f=new FileReader();f.onload=()=>resolve(f.result);f.readAsDataURL(blob);})));}
    for(const node of [live,original])for(const image of node.querySelectorAll('image[href]'))image.setAttribute('href',await resources.get(image.getAttribute('href')));

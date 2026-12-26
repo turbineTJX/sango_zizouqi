@@ -5,6 +5,7 @@ import {cityWorkLimit} from '../economy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TRAIT_DESIGNS as traits} from '../data/design/traits.mjs';
+import {DOMESTIC_COOPERATION_RULES} from '../data/design/domestic-actions.mjs';
 import {OFFICER_ASSIGNMENTS as assignments} from '../data/design/assignments.mjs';
 import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 import {workProfile,workFactor,workChance} from '../work-traits.mjs';
@@ -88,7 +89,23 @@ test('Liu Bei reassures at most three additional real local targets with full pr
  let seen=false;for(let seed=1;seed<30&&!seen;seed++){const f=fixture('reassure',holders('liuTrust')[0],seed),target=f.a.action.targetId,old={...f.s.campaign.domestic.loyalty},e=finish(f);if(e.result.factor>=1){const now=f.s.campaign.domestic.loyalty,gain=now[target]-old[target],others=f.c.units.filter(u=>u.id!==target&&now[u.id]>old[u.id]);assert.ok(gain>0);assert.ok(others.length>0&&others.length<=3);for(const u of others)assert.ok(now[u.id]-old[u.id]<=gain);seen=true;}}assert.ok(seen);
 });
 test('Zhuge Liang doubles only a successful real research cooperation contribution',()=>{
- let seen=false;for(let seed=1;seed<50&&!seen;seed++){const f=fixture('research',holders('zhugeCoordination')[0],seed),helper=f.c.units.find(u=>u.id!==f.u.id);assert.equal(assignDomestic(f.s,f.c.id,'technology',helper.id),null);beginDomesticTurn(f.s);const e=finish(f),coop=Object.values(f.s.campaign.domestic.cooperation).find(r=>r.actionId===f.actionId&&r.success);if(coop&&e.result.factor>0){assert.ok(e.result.actual>0&&e.result.actual<=100);assert.ok(Math.abs(coop.after-coop.before*(1+coop.gain*2))<.001);assert.ok(coop.applied);seen=true;}}assert.ok(seen);
+ for(const [seed,success,capped] of [[1,false,false],[30,true,false],[30,true,true]]){
+  const f=fixture('research',holders('zhugeCoordination')[0],seed);
+  assert.equal(assignDomestic(f.s,f.c.id,'technology','cao'),null);beginDomesticTurn(f.s);
+  // The effect library stacks other research traits on the same officer.
+  // Isolate coordination to measure the multiplier before the project cap.
+  assert.ok(f.a.action.traitIds.includes('zhugeCoordination'));
+  if(!capped)f.a.action.traitIds=['zhugeCoordination'];
+  const e=finish(f),coop=Object.values(f.s.campaign.domestic.cooperation).find(r=>r.actionId===f.actionId);
+  assert.ok(e.result.factor>0&&e.result.actual>0&&e.result.actual<=100);
+  assert.equal(coop.success,success);assert.ok(coop.applied&&coop.before>0);
+  assert.ok(coop.gain>0&&coop.gain<1);
+  const bonus=success?coop.before*coop.gain*DOMESTIC_COOPERATION_RULES.progressDays*2:0;
+  assert.equal(coop.before+bonus>100,capped);
+  const expected=Math.min(100,coop.before+bonus);
+  assert.ok(Math.abs(coop.after-expected)<.001);
+  assert.ok(Math.abs(coop.actual-(expected-coop.before))<.001);
+ }
 });
 test('capacity and invalidated target never create extra proceeds',()=>{
  const f=fixture('cultivate',holders('farmYield')[0]);f.c.grain=1000000;const e=finish(f);assert.equal(e.result.actual,0);assert.equal(f.c.grain,1000000);
