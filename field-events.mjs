@@ -128,7 +128,14 @@ export function fieldFatal(b,u,n){
 export function fieldPulse(b,api){
  for(const side of [0,1]){
   const a=fieldSide(b,side);
-  if(a.fire)a.fire=a.fire.filter(p=>p.until>b.tick);
+  if(a.fire)a.fire=a.fire.filter(p=>{
+   while(p.until<=b.tick&&p.embers?.length){
+    const {source,amount,until}=p.embers.shift();
+    Object.assign(p,{source,amount,until});
+   }
+   if(!p.embers?.length)delete p.embers;
+   return p.until>b.tick;
+  });
   for(const t of fieldUnits(b,1-side)){
    const p=a.fire?.find(c=>c.x===t.x&&c.y===t.y);
    if(p&&t.field.fireTick!==b.tick){
@@ -156,8 +163,18 @@ export function kindle(b,u,t,first,amount,api){
  for(let x=Math.max(0,t.x-1);x<=Math.min(13,t.x+1);x++)for(let y=Math.max(0,t.y-1);y<=Math.min(7,t.y+1);y++){
   if(hexDistance(t,{x,y})>1)continue;
   const old=fire.find(p=>p.x===x&&p.y===y);
-  if(old)old.until=b.tick+5;
-  else fire.push({x,y,until:b.tick+5,source:u.id,amount});
+  const next={until:b.tick+5,source:u.id,amount};
+  // Keep a single winning source per tile. Weaker fire may outlast a
+  // stronger shot but never prolong it. Same-tick hits cannot stack.
+  if(!old)fire.push({x,y,...next});
+  else if(amount>=old.amount){
+   if(amount>old.amount||old.until<next.until||u.id<old.source)Object.assign(old,next);
+   delete old.embers;
+  }else if(old.until<next.until){
+   const later=(old.embers||[]).filter(p=>p.amount>amount||p.amount===amount&&p.until===next.until&&p.source<u.id);
+   if(later.at(-1)?.until!==next.until)later.push(next);
+   old.embers=later;
+  }
  }
  receipt(b,u.side,'bondWind',u,[t],'铺设火场');
 }

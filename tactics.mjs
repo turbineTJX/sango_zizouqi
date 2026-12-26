@@ -14,7 +14,7 @@ import {attackOrbDescription} from './attack-orbs.mjs';
 import {EXPANDED_ROLES} from './expanded-tactics.mjs';
 import {hexDistance, hexNeighbors, hexBeyond, approachNeighbors} from './hex-grid.mjs';
 import {tacticShapeTargets,positionedSupportTargets,supportPositionRank} from './tactic-positioning.mjs';
-import {createTacticAim,tacticAimTargets} from './tactic-aim.mjs';
+import {createTacticAim,tacticAimTargets,pursuitOpening} from './tactic-aim.mjs';
 import {unitAttributes,isRear} from './unit-stats.mjs';
 import {openCell,canOccupy,gateTarget,terrainAt} from './battlefield.mjs';
 export {openCell} from './battlefield.mjs';
@@ -393,7 +393,7 @@ export function tacticTarget(b,u,s,range,objective=undefined,preparedOnly=false)
         case 'encircle':return allies.some(a=>a!==u&&distance(a,e)===1);
         case 'raid':case 'snipe':return isRear(e);
         case 'horseShot':return combatFamily(e)==='cavalry';
-        case 'pursuitCut':return e.hp<e.maxHp;
+        case 'pursuitCut':return s.upgrade&&pursuitOpening(b,u,e)?2:Number(e.hp<e.maxHp);
         default:return false;
       }
     };

@@ -15,7 +15,7 @@ import {removeTreasureEquipment} from '../treasure-equipment.mjs';
 import {bondList,sideBondDetails,personalBondStrength,sideBonds,advanceBonds,validBondGrowth} from '../bonds.mjs';
 import {rank,fieldMultiplier,siegeCover} from '../field-rules.mjs';
 import {tacticBond,finishTacticBond} from '../field-tactics.mjs';
-import {charm,syncField} from '../field-events.mjs';
+import {charm,syncField,kindle,fieldPulse} from '../field-events.mjs';
 import {fieldCounter,beforeBasic,afterBasic,fieldAction,contactEvents} from '../field-actions.mjs';
 import {abilityReference} from '../ability-reference.mjs';
 import {bondOverview} from '../bond-reference.mjs';
@@ -318,6 +318,46 @@ for(const side of [0,1])test('斗将单挑接敌时定时，突进或先控可�
   assert.deepEqual(u.field.duel,{id:t.id,until:b.tick+(mode==='normal'?3:6)});
   assert.equal(t.field.duel.until,u.field.duel.until);
  }
+});
+for(const side of [0,1])test('满猛将须打伤主目标才可斩溃，扫伤邻军不能穿盾斩溃 '+side,()=>{
+ const {b,ours:[lu],theirs:[main,other]}=isolate(battle(['吕布','张辽','高顺'],{side,type:'halberd',enemyType:'halberd'}));
+ Object.assign(other,{x:5,y:4});
+ main.hp=500;main.battleDamage=2500;
+ tactics.setStatus(b,main,'shield',4,{source:'guard',amount:2500});
+ lu.cooldown=0;tick(b);
+ assert.ok(other.hp<3000&&tactics.shieldAmount(b,main)<2500);
+ assert.equal(main.hp,500);
+ delete main.statuses.shield;
+ lu.cooldown=0;tick(b);
+ assert.equal(main.status,'defeated');
+});
+for(const side of [0,1])test('东风火场各自计时，每格取最强火力，续火不延长重兵伤害 '+side,()=>{
+ const {b,state,army,ours:[zhou,lu],theirs:[t]}=isolate(battle(['周瑜','陆逊'],{side,type:'archer'}));
+ const heat=[],api={fire:(source,target,n)=>{if(target===t)heat.push([source.id,n]);}};
+ const light=(u,n)=>kindle(b,u,t,false,n,api);
+ light(lu,30);light(zhou,100);light(lu,40);
+ const pulse=()=>{b.tick++;fieldPulse(b,api);fieldPulse(b,api);};
+ for(const n of [80,70,60,50]){pulse();light(lu,n);}
+ assert.deepEqual(heat,Array.from({length:4},()=>[zhou.id,100]));
+ assert.equal(army.field.fire.length,7);
+ const copy=resume(state),bad=structuredClone(state);
+ bad.battle.sides[side].field.fire[0].embers[0].amount=101;
+ assert.throws(()=>resume(bad));
+ for(let i=0;i<5;i++){pulse();const battle=copy.battle;battle.tick++;fieldPulse(battle,{fire(){}});}
+ assert.deepEqual(heat.slice(4),[80,70,60,50].map(n=>[lu.id,n]));
+ assert.deepEqual(copy.battle.sides[side].field.fire,[]);
+ assert.deepEqual(army.field.fire,[]);
+});
+test('满明镜反施时不会把封技记作施法者的成功控制',()=>{
+ const {b,state,ours:[chen],theirs:[target]}=isolate(battle(['陈宫'],{type:'crossbow',opponents:['辛宪英','张春华','李典']}));
+ chen.x=3;cast(chen,'silencePlan');
+ for(let i=0;i<3;i++)tick(b);
+ const event=b.effects.find(e=>e.from===chen.id&&e.resolution?.effect==='seal');
+ assert.ok(event);assert.equal(event.resolution.success,false);
+ assert.equal(chen.contribution.control,0);
+ assert.equal(target.statuses.seal,undefined);
+ assert.ok(chen.statuses.seal?.reflected);
+ resume(state);
 });
 test('猛将近战受击反扫相邻敌军，每回合一次，救治不超过可救伤兵',()=>{
  const {state,b,army,ours:[lu],theirs:[one,two]}=isolate(battle(['吕布','张辽','高顺'],{type:'cavalry',enemyType:'halberd'}));

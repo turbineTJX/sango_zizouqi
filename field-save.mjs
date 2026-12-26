@@ -7,6 +7,19 @@ import {pointsOf,nativePointsOf,partnerIds,mirrorControlDuration} from './field-
 import {insideHexGrid} from './hex-grid.mjs';
 
 const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+// At most one lower, later fire value can remain for each future tick.
+// Older saves have no embers and keep their original expiry.
+function validFire(p,tick,entered){
+ if(!p||!insideHexGrid(p.x,p.y))return false;
+ if(p.embers!==undefined&&(!Array.isArray(p.embers)||!p.embers.length||p.embers.length>4))return false;
+ let prev;
+ for(const v of [p,...(p.embers??[])]){
+  if(!v||!entered.some(u=>u.id===v.source)||!integer(v.amount,1000000)||!integer(v.until,tick+5))return false;
+  if(prev&&(v.embers!==undefined||v.until<=prev.until||v.amount>=prev.amount))return false;
+  prev=v;
+ }
+ return true;
+}
 const unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
 function pointsAt(b,u,tick){
  const lost=u.field?.lostBondItems;
@@ -87,8 +100,8 @@ export function validFieldBonds(b,side,strategic=false){
  for(const k of ['charmed','second','charged','innerGate'])if(a[k]!==undefined&&typeof a[k]!=='boolean')return false;
  if(a.charmed&&!a.full.bondCharm||a.second&&!a.full.bondWarlord||a.innerGate&&!a.full.bondFortress)return false;
  if(a.intercepts!==undefined&&!integer(a.intercepts,2))return false;
- if(a.fire&&(!a.full.bondWind||!Array.isArray(a.fire)||!unique(a.fire.map(p=>p.x+','+p.y))||
-  a.fire.some(p=>!insideHexGrid(p.x,p.y)||!entered.some(u=>u.id===p.source)||!integer(p.amount,1000000)||!integer(p.until,b.tick+5))))return false;
+ if(a.fire&&(!a.full.bondWind||!Array.isArray(a.fire)||a.fire.some(p=>!validFire(p,b.tick,entered))||
+  !unique(a.fire.map(p=>p.x+','+p.y))))return false;
  for(const u of side.units){
   const f=u.field;
   if(!entered.includes(u)){if(f!==undefined)return false;continue;}

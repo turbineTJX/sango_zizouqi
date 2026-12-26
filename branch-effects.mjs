@@ -1,9 +1,10 @@
 import {hexDistance as distance,hexBeyond} from './hex-grid.mjs';
 import {battleBuildings} from './building-rules.mjs';
+import {contributes} from './field-rules.mjs';
 import {terrainAt} from './battlefield.mjs';
 import {combatFamily} from './troop-equipment.mjs';
-import {isTargetable,isMelee,pinningSpear} from './engagement.mjs';
-import {breakoutOpening,rushBonus,lockLead,lockPower} from './tactic-aim.mjs';
+import {isTargetable,isMelee,pinningSpear,holdsLine} from './engagement.mjs';
+import {breakoutOpening,rushBonus,lockLead,lockPower,pursuitOpening} from './tactic-aim.mjs';
 import {isRear,unitAttributes} from './unit-stats.mjs';
 import {hasStatus,living,NEGATIVE_STATUSES,intentSupportNeed,shieldAmount,openCell} from './tactics.mjs';
 
@@ -39,7 +40,19 @@ export function resolveBranch(b,u,s,target,impact,api){
  switch(s.id){
   case 'phalanx':{
    status(u,'phalanx',up?10:8,{potency:1});signal(u,'方阵 · 减伤');
-   if(up)shield(near(u,allies).filter(engaged).sort(weakest)[0],.12);
+   if(!up)break;
+   const nearby=near(u,allies).filter(a=>contributes(b,a));
+   const pressured=nearby.filter(engaged).sort(weakest)[0];
+   if(pressured)shield(pressured,.12);
+   else if(holdsLine(b,u)&&near(u,enemies).length===1){
+    // With one lane to defend and no adjacent rescue, protect the archer
+    // directly behind the guard. A second melee contact breaks the setup.
+    const rear=nearby.find(a=>combatFamily(a)==='archer'&&inFront(a,u));
+    if(rear){
+     const added=shield(rear,.08);
+     if(added>0)signal(rear,'护阵 · 掩护后排',{tacticCooperation:true});
+    }
+   }
    break;
   }
   case 'spearThrust':case 'splitArmor':{
@@ -115,7 +128,13 @@ export function resolveBranch(b,u,s,target,impact,api){
    if(impact?.path.length&&isRear(target))signal(u,'突入后阵');
    break;
   }
-  case 'pursuitCut':hit(target,!up?1.55:api.link||NEGATIVE_STATUSES.some(k=>on(target,k))?2.75:1.8);break;
+  case 'pursuitCut':{
+   const strike=up&&!s.reprise&&!s.reflected&&real.includes(target)&&pursuitOpening(b,u,target);
+   const normal=api.link||NEGATIVE_STATUSES.some(k=>on(target,k));
+   const dealt=hit(target,!up?1.55:strike?4.25:normal?2.75:1.8);
+   if(strike&&dealt>0)signal(target,'掩杀 · 乘隙重击',{tacticCooperation:true});
+   break;
+  }
   case 'breakout':{
    // Take both snapshots before the first hit. The advance granted below
    // cannot set up its own follow-up.

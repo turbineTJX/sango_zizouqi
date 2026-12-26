@@ -2,7 +2,7 @@ import {expandCells} from './field-tactics.mjs';
 import {canFight} from './field-rules.mjs';
 import {hexDistance,insideHexGrid} from './hex-grid.mjs';
 import {tacticShapeCells} from './tactic-positioning.mjs';
-import {isTargetable,holdsLine} from './engagement.mjs';
+import {isTargetable,holdsLine,pinningSpear} from './engagement.mjs';
 import {decoyTargets,statusOn,statusValue,STATUS_DEFINITIONS} from './battle-status-rules.mjs';
 import {bondBlocksEffect} from './bond-state.mjs';
 import {traitImmune} from './trait-mechanics.mjs';
@@ -15,6 +15,12 @@ export const lockPower=lead=>80+30*Math.min(5,Math.max(0,Math.floor((lead??0)/10
 export function lockLead(b,u,t){
  const pinned=b.sides[u.side].units.some(a=>a!==u&&hexDistance(a,t)===1&&holdsLine(b,a)&&canFight(b,a,t));
  return pinned?u.intent-t.intent:null;
+}
+// A full bond supplies the ordinary follow-up. The stronger strike
+// requires a real opening and a charge or a second attacker.
+export function pursuitOpening(b,u,t){
+ return !t.isDecoy&&['stun','confuse','armorBreak'].some(k=>statusOn(b,t,k))&&
+  (statusOn(b,u,'rapidAdvance')||lockLead(b,u,t)!==null)&&!pinningSpear(b,u,{braced:true});
 }
 export const fireSpreads=(b,u,aim,main)=>main?.id===aim.targetId&&!main.isDecoy&&
  statusOn(b,main,'burn')&&!statusOn(b,main,'invincible')&&!statusOn(b,main,'magicImmune')&&!bondBlocksEffect(b,main,u);

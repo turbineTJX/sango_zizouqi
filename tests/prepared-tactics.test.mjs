@@ -9,6 +9,58 @@ import {rallyCandidate,rallyUpgrades} from '../field-tactics.mjs';
 import {plans,prepareLineup} from '../scripts/player-lineups.mjs';
 import {playOrder} from '../scripts/audit-player-lineups.mjs';
 import {benchmarkArmy,tempoObserver} from '../scripts/audit-battle-tempo.mjs';
+import {resolveBranch} from '../branch-effects.mjs';
+import {pursuitOpening} from '../tactic-aim.mjs';
+
+for(const side of [0,1]){
+ test('掩杀须先造破绽，再突进或夹击，列阵可截断重击 '+side,()=>{
+  const {b,u,ally,target,rear}=currentBattle('pursuitCut','cavalry',{holder:'person-99',side,enemyTypes:['halberd','spear']});
+  const skill=personalTactic(u,'pursuitCut');
+  assert.ok(skill.upgrade);
+  const strike=(flags={},link=false)=>{
+   let scale;
+   resolveBranch(b,u,{...skill,...flags},target,null,{eligible:()=>true,link,signal(){},hit:(t,k)=>scale=k});
+   return scale;
+  };
+  assert.equal(strike(),1.8);
+  assert.equal(strike({},true),2.75);
+  setStatus(b,target,'seal',4);
+  Object.assign(ally,{x:5,y:2});
+  assert.equal(strike(),2.75);
+  setStatus(b,target,'armorBreak',4,{potency:1});
+  assert.equal(pursuitOpening(b,u,target),true);
+  assert.equal(strike(),4.25);
+  assert.equal(strike({reprise:true}),2.75);
+  assert.equal(strike({reflected:true}),2.75);
+  ally.disengage=true;
+  assert.equal(strike(),2.75);
+  setStatus(b,u,'rapidAdvance',4);
+  assert.equal(strike(),4.25);
+  Object.assign(rear,{x:3,y:3});
+  setStatus(b,rear,'phalanx',4,{potency:1});
+  assert.equal(strike(),2.75);
+  setStatus(b,rear,'stun',4);
+  assert.equal(strike(),4.25);
+ });
+ test('护阵单面接战才掩护正后方弓弩，优先救援贴敌者 '+side,()=>{
+  const {b,u,ally,target,rear}=currentBattle('phalanx','spear',{holder:'person-396',side,allyType:'crossbow'});
+  const skill=personalTactic(u,'phalanx'),dir=side?-1:1;
+  assert.ok(skill.upgrade);
+  target.x=u.x+dir;
+  ally.x=u.x-dir;
+  const guard=()=>{
+   const shields=[];
+   resolveBranch(b,u,skill,u,null,{eligible:()=>true,signal(){},status(){},shield:(t,n)=>shields.push([t.id,n])});
+   return shields;
+  };
+  assert.deepEqual(guard(),[[ally.id,.08]]);
+  ally.x-=dir;assert.deepEqual(guard(),[]);ally.x+=dir;
+  Object.assign(rear,{x:u.x+(side?0:1),y:2});
+  assert.deepEqual(guard(),[]);
+  Object.assign(rear,{x:ally.x-dir,y:3});
+  assert.deepEqual(guard(),[[ally.id,.12]]);
+ });
+}
 
 const setup=(id,holder,side)=>{
  const x=currentBattle(id,id==='warCry'?'spear':'crossbow',{holder,side});

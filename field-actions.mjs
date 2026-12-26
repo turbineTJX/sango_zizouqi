@@ -172,7 +172,7 @@ export function beforeBasic(b,u,t){
  const knock=u.field.front>=0&&melee&&(vanguard===4&&first&&stats.range===1&&u.field.front===0||
    vanguard===5&&!u.field.melee&&u.field.front<2);
  const victims=knock?(vanguard===4?[t]:fan(u,t,enemies(b,u))):[];
- return {first,melee,extra,group:group&&n>=4,ship,double,might,sweep:double&&might===5&&melee&&stats.range===1,victims,vanguard,ambush:u.field.ambush&&rank(b,u.side,'bondAmbush')===4,pursuit:pursuit(b,u,t,type)};
+ return {first,melee,extra,targetHp:t.hp,group:group&&n>=4,ship,double,might,sweep:double&&might===5&&melee&&stats.range===1,victims,vanguard,ambush:u.field.ambush&&rank(b,u.side,'bondAmbush')===4,pursuit:pursuit(b,u,t,type)};
 }
 export function afterBasic(b,u,t,snap,api){
  if(!u.field||!snap.extra)return;
@@ -190,7 +190,9 @@ export function afterBasic(b,u,t,snap,api){
   if(snap.sweep)sweep(b,u,t,enemies(b,u).filter(e=>adjacent(u,e)),api);
   else attackGroup(b,u,'bondMight',[t],api,1);
  }
- if(double&&might===5&&alive(t)&&t.hp<t.initial*.2&&alive(u))api.execute(u,t);
+ // A shield can buy a wounded unit one more exchange. Splash damage to
+ // neighbours cannot execute an untouched primary target.
+ if(double&&might===5&&alive(t)&&t.hp<snap.targetHp&&t.hp<t.initial*.2&&alive(u))api.execute(u,t);
  if(snap.pursuit&&ready(b,u)&&alive(t)&&canFight(b,u,t)&&!hasStatus(b,t,'invincible')){
   const relief=snap.pursuit==='bondRelief';
   if(relief)u.intent=Math.max(0,u.intent-40);

@@ -11,8 +11,8 @@ import {personalTactic} from '../tactics.mjs';
 
 const options=key=>({key,seed:8913,swapped:true,heavy:true});
 const get=(b,name)=>b.sides.flatMap(a=>a.units).find(u=>u.name===name);
-function at(key,tick){
- const p=options(key),s=sideGame(p),b=s.battle;
+function at(key,tick,p=options(key)){
+ const s=sideGame(p),b=s.battle;
  assert.equal(lockDeployment(b),null);
  while(b.tick<tick){
   assert.ok(!b.result);
@@ -36,11 +36,12 @@ test('换边后只调整玩家，敌方保持默认首发、位置、任职和�
 });
 
 test('张飞列阵强拦，吕布仍能打出横冲。枪阵被控后，无双可以再次发挥',()=>{
- const s=at('melee',18),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
+ const p={...options('melee'),seed:88103};
+ const s=at('melee',23,p),b=s.battle,lu=get(b,'吕布'),zhang=get(b,'张飞');
  // 张飞已贴住吕布，下一回合才发动列阵。普通拦骑还不能压制无双。
  assert.equal(pinningSpear(b,lu),zhang);
  assert.equal(pinningSpear(b,lu,{braced:true}),undefined);
- playerOrder(b,options('melee'));
+ playerOrder(b,p);
  stepBattle(b);
  assert.equal(pinningSpear(b,lu,{braced:true}),zhang);
  const original=JSON.stringify(b);

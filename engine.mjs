@@ -1139,9 +1139,11 @@ function basicAttackCore(b,u,target,contacts){
   for(const enemy of attack.targets)counterAttack(b,u,enemy);
 }
 function applyControl(b,u,steps,key='confuse',source={}) {
-  if(bondBlocksEffect(b,u,source)||controlBlocked(b,u))return;
-  if(hasStatus(b,u,'resolve')||hasStatus(b,u,'magicImmune')||traitImmune(u,key))return;
-  if(setStatus(b,u,key,steps,source)!==false)setStatus(b,u,'resolve',steps+3,{...source,sourceNote:'受控保护'});
+  if(bondBlocksEffect(b,u,source)||controlBlocked(b,u))return false;
+  if(hasStatus(b,u,'resolve')||hasStatus(b,u,'magicImmune')||traitImmune(u,key))return false;
+  if(setStatus(b,u,key,steps,source)===false)return false;
+  setStatus(b,u,'resolve',steps+3,{...source,sourceNote:'受控保护'});
+  return true;
 }
 function spendTactic(b,u,s){
  u.participated=true;u.skillCasts=(u.skillCasts||0)+1;
@@ -1200,27 +1202,32 @@ function finishTacticInner(b,u,s,target,impact=null) {
   if(affected.length>1)s={...s,areaHit:true};
   const boosted=(n,t=null,kind=null,scalePower=true)=>Math.round(n*(scalePower?factor:1)*(1+bonus/100)*(t?supportMultiplier(u,t,kind):1));
   const duration=n=>n+(bonus?1:0),effectStart=b.effects.length;
-  const attempt=(t,key)=>{
+  const attempt=(t,key,apply)=>{
     if(t.side!==u.side&&!s.geometry&&!s.areaHit&&!s.reflected&&!isTargetable(b,t,u))return false;
-    const immune=bondBlocksEffect(b,t,u)||hasStatus(b,t,'magicImmune')||traitImmune(t,key)||CONTROL_STATUSES.includes(key)&&hasStatus(b,t,'resolve');
+    const immune=bondBlocksEffect(b,t,u)||hasStatus(b,t,'magicImmune')||traitImmune(t,key)||CONTROL_STATUSES.includes(key)&&(hasStatus(b,t,'resolve')||controlBlocked(b,t));
     const resistance=unitAttributes(t,b)[s.category==='intellect'?'discipline':'defense'];
-    const chance=immune?0:effectChance(power,resistance),success=!immune&&random(b)<chance;
-    const text=CHANCE_EFFECT_NAMES[key]+(immune?'免疫':success?'成功':'未成功');
-    combatEffect(b,u,t,true,0,'impact',s,{text,resolution:{effect:key,chance,success,immune}});
+    const chance=immune?0:effectChance(power,resistance),passed=!immune&&random(b)<chance;
+    // A successful roll may still be reflected. Only a landed effect should
+    // earn control credit, show success, or interrupt an interception.
+    const success=passed&&(!apply||apply());
+    const blocked=immune||passed&&!success;
+    const text=CHANCE_EFFECT_NAMES[key]+(blocked?'免疫':success?'成功':'未成功');
+    combatEffect(b,u,t,true,0,'impact',s,{text,resolution:{effect:key,chance:blocked?0:chance,success,immune:blocked}});
     return success;
   };
   const status=(t,key,steps,extra={})=>{
     if(bondBlocksEffect(b,t,u,{beneficial:STATUS_DEFINITIONS[key]?.tone==='buff'})){signal(t,'勇武 · 战法免疫');return false;}
     if(t.side!==u.side&&!s.geometry&&!s.areaHit&&!isTargetable(b,t,u))return false;
     if(t.side!==u.side&&hasStatus(b,t,'magicImmune')&&NEGATIVE_STATUSES.includes(key))return false;
-    if(['seal','taunt'].includes(key)&&!attempt(t,key))return false;
     if(DURATION_POWER_STATUSES.has(key))steps=powerDuration(steps,power);
     const terrain=terrainFor(t),adjusted=terrain.statuses.includes(key)?Math.max(1,Math.round(steps*noteTerrain(t).factor)):steps;
-    if(t!==u&&t.hp>0&&!hasStatus(b,t,key))recordContribution(u,t.side===u.side?'support':'control',1);
+    const fresh=t!==u&&t.hp>0&&!hasStatus(b,t,key);
     const lasting=key==='seal'?disciplineDuration(b,t,duration(adjusted)):key==='link'&&s.link?adjusted:duration(adjusted);
     if(key==='magicImmune')for(const negative of NEGATIVE_STATUSES)if(negative!=='hunger')delete t.statuses[negative];
-    setStatus(b,t,key,lasting,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,potency:factor,...extra,...(key==='magicImmune'?{sourceTactic:s.id,castTick:b.tick,duration:lasting,powerSnapshot:power}:{}),...(key==='ward'?{percent:Math.min(80,Math.round(extra.percent*factor))}:{}),...(key==='shield'?{source:u.id+':'+s.id,label:u.name+' · '+s.name}:{})});
-    return true;
+    const apply=()=>setStatus(b,t,key,lasting,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name,potency:factor,...extra,...(key==='magicImmune'?{sourceTactic:s.id,castTick:b.tick,duration:lasting,powerSnapshot:power}:{}),...(key==='ward'?{percent:Math.min(80,Math.round(extra.percent*factor))}:{}),...(key==='shield'?{source:u.id+':'+s.id,label:u.name+' · '+s.name}:{})})!==false;
+    const applied=['seal','taunt'].includes(key)?attempt(t,key,apply):apply();
+    if(applied&&fresh)recordContribution(u,t.side===u.side?'support':'control',1);
+    return applied;
   };
   const intentTargets=new Set();
   const criticalTargets=new Map();
@@ -1248,9 +1255,8 @@ function finishTacticInner(b,u,s,target,impact=null) {
     combatEffect(b,u,t,true,0,'impact',s,{text:`救治 +${amount}`,healing:amount});
   };
   const control=(t,steps,key='confuse')=>{
-    if(!attempt(t,key)||controlBlocked(b,t))return false;
     const held=holdsLine(b,t),scaled=duration(powerDuration(steps,power));
-    applyControl(b,t,s.category==='intellect'?disciplineDuration(b,t,scaled):scaled,key,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name});
+    if(!attempt(t,key,()=>applyControl(b,t,s.category==='intellect'?disciplineDuration(b,t,scaled):scaled,key,{sourceId:u.id,sourceName:u.name,sourceSkillName:s.name})))return false;
     if(held&&!holdsLine(b,t)){
       signal(t,'拦截中断');
       battleLog(b,`${u.name}「${s.name}」使${t.name}暂时失阵，骑兵可沿空隙突入；其他前排仍能阻挡。`);

@@ -183,6 +183,9 @@ export function switches(){
 export function challenges(){
  const list=[],byKey=k=>plans.find(p=>p.key===k);
  for(const [team,rival] of [
+  ['phoenix-deep','sima-poison'],['sima-poison','phoenix-deep'],['phoenix-deep','lu'],['lu','phoenix-deep'],
+  ['sima-ambush-wing','family'],['family','sima-ambush-wing'],['sima-ambush-wing','caoRide'],['caoRide','sima-ambush-wing'],
+  ['tao-music','caoRide'],['caoRide','tao-music'],
   ['arrows','lu'],['arrows-ward','lu'],['family-wing','wei'],['family-restore','wei'],
   ['relief','lu'],['lu','relief'],['relief-carry','lu'],['relief-carry','arrows'],
   ['family','caoRide'],['caoRide','family'],['caoRide','sima-veteran'],['sima-veteran','caoRide'],

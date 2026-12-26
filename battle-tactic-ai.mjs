@@ -3,7 +3,7 @@ import {combatFamily} from './troop-equipment.mjs';
 import {isRear} from './unit-stats.mjs';
 import {isTargetable} from './engagement.mjs';
 import {statusOn,STATUS_DEFINITIONS} from './battle-status-rules.mjs';
-import {createTacticAim,tacticAimTargets,lockLead} from './tactic-aim.mjs';
+import {createTacticAim,tacticAimTargets,lockLead,pursuitOpening} from './tactic-aim.mjs';
 import {bondBlocksEffect} from './bond-state.mjs';
 
 const rating=(score,reason)=>({score,reason});
@@ -82,7 +82,7 @@ export function tacticRating(b,u,s,t,{shieldAmount,intentSupportNeed}){
    ?rating(67,'打击有增益的敌军'):rating(39,'谋略打击');
   case 'encircle':return alongside()?rating(67,'配合友军夹击'):rating(41,'谋略打击');
   case 'rush':return rear?rating(82,'有通路突击后排'):rating(50,'有通路冲击敌军');
-  case 'pursuitCut':return low?rating(92,'追斩残军'):health(t)<.7?rating(65,'追斩受损敌军'):rating(49,'近身追斩');
+  case 'pursuitCut':return s.upgrade&&pursuitOpening(b,u,t)?rating(93,'乘隙重击'):low?rating(92,'追斩残军'):health(t)<.7?rating(65,'追斩受损敌军'):rating(49,'近身追斩');
   case 'raid':return rear&&highIntent(t)?rating(79,'扰乱高战意后排'):rating(rear?61:40,rear?'袭扰后排':'削减敌军战意');
   case 'snipe':return low?rating(84,'狙击残军'):rear?rating(65,'狙击后排'):rating(50,'集中射击');
   case 'horseShot':return combatFamily(t)==='cavalry'?rating(78,'阻击骑兵'):rating(47,'集中射击');

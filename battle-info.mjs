@@ -93,6 +93,8 @@ function counterHint(b,u){
  if(u.isDecoy||hidden(b,u))return;
  const skill=unitTactics(u).find(s=>s.upgrade);
  if(!skill)return;
+ if(skill.id==='pursuitCut')return '用列阵枪兵强拦骑将，别让他夹击破甲、眩晕或混乱的主力';
+ if(skill.id==='phalanx')return '从两面接敌，或贴住后排，别让枪兵只守一路给正后方的弓弩补盾';
  if(skill.id==='warCry')return '别让两队并排贴进扇面。分路进攻，或在怒喝命中前打断他';
  if(skill.id==='discern')return '有盾、减伤、突进或方阵时容易被破计重创。跟敌军拉开距离，再给主力加盾';
  if(skill.id==='breakout'){
