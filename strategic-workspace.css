@@ -140,6 +140,17 @@ body:has(.strategy-map-first){overflow:hidden}
 .selection-confirm label{display:flex;align-items:center;gap:var(--ui-space-2);min-height:var(--ui-control-height);cursor:pointer}
 .selection-confirm input{margin:0;accent-color:var(--ui-jade);width:1.15em;height:1.15em;cursor:pointer}
 .selection-confirm .primary{min-width:var(--ui-button-min)}
+.faction-strategies,.faction-choices,.faction-approaches{display:grid;gap:var(--ui-space-3)}
+.faction-strategies p{margin:0}
+.faction-approaches{grid-template-columns:repeat(2,minmax(0,1fr));font-size:var(--ui-text-sm)}
+.faction-approaches b{color:var(--ui-accent)}
+.faction-batch,.faction-strategies label{display:flex;align-items:center;gap:var(--ui-space-2)}
+.faction-batch{flex-wrap:wrap;border-block:1px solid var(--ui-line);padding-block:var(--ui-space-2)}
+.faction-choices{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--ui-space-5)}
+.faction-choices label{justify-content:space-between;min-width:0;overflow-wrap:anywhere}
+.faction-strategies select{min-width:6em;min-height:var(--ui-control-height)}
+@media(max-width:950px){.faction-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.faction-choices,.faction-approaches{grid-template-columns:1fr}.selection-confirm{flex-wrap:wrap}}
 .modal:has(.opening-directory){max-width:860px}
 .modal-body:has(>.opening-directory){display:flex;min-height:0;overflow:hidden}
 .opening-directory{display:flex;flex-direction:column;min-width:0;width:100%;gap:var(--ui-space-3)}

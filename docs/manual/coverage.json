@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 339,
-  "referenceHash": "3f3219a860ad1a94d54270a43751820627e08ee583b2f50c48ff08fc0ac62f0f",
+  "screenshots": 340,
+  "referenceHash": "57bcff62cd22e06143806d09e0ce825b6fc3ac445027de956b8c693598da42eb",
   "items": [
     {
       "id": "action-115",
@@ -44,6 +44,7 @@
       "screenshots": [
         "scenarios",
         "observer-faction",
+        "observer-strategies",
         "observer-map"
       ]
     },

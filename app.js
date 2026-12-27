@@ -122,7 +122,8 @@ import {interruptionMarkup,officerWorkMarkup,reassignmentMarkup} from './strateg
 import {campaignOfficers,campaignRosterMarkup,cityRosterMarkup,pickerReason} from './strategic-roster.mjs';
 import {aptitudesMarkup,aptitudeGrade} from './aptitude-display.mjs';
 import {initializeTacticLearning,LEARNING_TROOPS,troopAptitude} from './tactic-learning.mjs';
-import {nationalLobby,nationalDetail,nationalDetailMarkup} from './national-lobby.mjs';
+import {nationalLobby,nationalDetail,nationalDetailMarkup,nationalStrategies,nationalStrategyMarkup} from './national-lobby.mjs';
+import {setFactionStrategies} from './strategic-ai.mjs';
 import {campaignEndingMarkup} from './campaign-ending-view.mjs';
 import {nationalScenario,restoreCustomScenario} from './national-scenarios.mjs';
 import {canTrain} from './domestic.mjs';
@@ -1505,6 +1506,7 @@ function renderModal() {
   if(ui.modal==='scouting'){renderScouting();return;}
   let html = '';
   if(ui.modal==='national-detail')html=modalShell(esc(ui.nationalDetail.name),'',nationalDetailMarkup(ui.nationalDetail),'',true);
+  if(ui.modal==='national-strategies')html=modalShell('势力策略','普通模式',nationalStrategyMarkup(ui.nationalDraft,ui.strategyChoices),'<button class="button secondary" data-action="close">取消</button><button class="button primary" data-action="strategy-confirm">确定</button>',true);
   if(ui.modal==='assignment-picker'){const m=assignmentPickerMarkup(state,ui.assignmentPick);html=modalShell(m.title,'',m.body,m.footer,true);}
   if(ui.modal==='campaign-confirmation'&&ui.pendingAction){const q=ui.pendingAction;html=modalShell(q.title,'',q.changes?reassignmentMarkup(state,q.changes,q.consequence):'<p class="decision-risk">'+esc(q.consequence)+'</p>','<button class="button secondary" data-action="close">取消</button><button class="button primary" data-action="campaign-confirm-action">确认</button>',true);}
   if(ui.modal==='opening-scout-report'&&scoutLessonStage(state)==='report')html=modalShell('沿途探报','首旬目标',scoutLessonReport(state.campaign.openingScoutLesson,day=>campaignBattleDate(state,day)),'<button class="button primary" data-action="close">返回</button>');
@@ -1890,7 +1892,19 @@ async function act(action, el) {
   if(action==='campaign-lobby')return showLobby('custom');
   if(action==='strategy'){ui.nationalDraft??={step:'scenario'};return showLobby('national');}
   if(action==='scenario-editor'){ui.scenarioEditorReturn=ui.lobbyPage||'modes';return showLobby('scenario-editor');}
-  if(action==='select-national-scenario'){if(!nationalScenario(el.dataset.scenario))return;const old=ui.nationalDraft;ui.nationalDraft={step:'faction',scenarioId:el.dataset.scenario,faction:old?.scenarioId===el.dataset.scenario?old.faction:null,allAI:!!old?.allAI};render();window.scrollTo(0,0);return;}
+  if(action==='select-national-scenario'){if(!nationalScenario(el.dataset.scenario))return;const old=ui.nationalDraft,same=old?.scenarioId===el.dataset.scenario;ui.nationalDraft={step:'faction',scenarioId:el.dataset.scenario,faction:same?old.faction:null,allAI:!!old?.allAI,strategies:same?old.strategies:null};render();window.scrollTo(0,0);return;}
+  if(action==='national-strategies'){
+    ui.strategyChoices=nationalStrategies(ui.nationalDraft);
+    openModal('national-strategies');return;
+  }
+  if(action==='strategy-distribute'&&ui.modal==='national-strategies'){
+    ui.strategyChoices=nationalStrategies({...ui.nationalDraft,strategies:ui.strategyChoices},el.dataset.mode);
+    renderModal();return;
+  }
+  if(action==='strategy-confirm'&&ui.modal==='national-strategies'){
+    ui.nationalDraft.strategies={...ui.nationalDraft.strategies,...ui.strategyChoices};
+    closeModal();return;
+  }
   if(action==='national-detail'){
     const tab=el.dataset.tab;
     if(ui.modal==='national-detail'){
@@ -1920,7 +1934,14 @@ async function act(action, el) {
     target?.focus({preventScroll:true});return;
   }
   if(action==='continue-national')return continueAutomaticGame(el,SAVE_KEY);
-  if(action==='launch-national'){const draft=ui.nationalDraft;if(draft?.step!=='faction'||!nationalScenario(draft.scenarioId)?.factions.includes(draft.faction))return;state=newGame(draft.scenarioId,draft.faction,{allAI:!!draft.allAI});if(draft.scoutLesson&&offersScoutLesson(draft.scenarioId,draft.faction,draft.allAI))state.campaign.openingScoutLesson=true;ui.strategyTab='city';restoreUI(draft.allAI||state.campaign.openingScoutLesson?null:'strategy');save();return;}
+  if(action==='launch-national'){
+    const draft=ui.nationalDraft;
+    if(draft?.step!=='faction'||!nationalScenario(draft.scenarioId)?.factions.includes(draft.faction))return;
+    state=newGame(draft.scenarioId,draft.faction,{allAI:!!draft.allAI});
+    if(draft.strategies)setFactionStrategies(state,nationalStrategies(draft));
+    if(draft.scoutLesson&&offersScoutLesson(draft.scenarioId,draft.faction,draft.allAI))state.campaign.openingScoutLesson=true;
+    ui.strategyTab='city';restoreUI(draft.allAI||state.campaign.openingScoutLesson?null:'strategy');save();return;
+  }
   if(action==='continue-history')return continueAutomaticGame(el,HISTORY_SAVE_KEY);
   if(action==='inspect-building'){const b=state.battle,g=[...(b?.siege?.gate?[b.siege.gate]:[]),...(b?.buildings||[])].find(a=>a.id===el.dataset.building);if(g){ui.battleBuilding=g.id;openModal(g.type==='gate'?'gate':'battle-building');}return;}
   if (action === 'inspect-gate') {
@@ -2457,6 +2478,14 @@ document.addEventListener('change', async event => {
   if(error){toast(error,'error');renderModal();return;}
   patchElement($('.turn-plan-badge'),turnPlanBadge(state,ui));forgetMarkup($('#app'));
   await saveCurrent();return;
+ }
+ if(ui.modal==='national-strategies'){
+  if(event.target.matches('[data-strategy-all]')&&event.target.value){
+   ui.strategyChoices=nationalStrategies(ui.nationalDraft,event.target.value);
+   event.target.value='';renderModal();
+  }
+  if(event.target.matches('[data-faction-strategy]'))ui.strategyChoices[event.target.dataset.factionStrategy]=event.target.value;
+  return;
  }
  if(event.target.id==='national-observer'){
   const left=$('.ruler-strip').scrollLeft;

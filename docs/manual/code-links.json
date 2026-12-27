@@ -570,6 +570,7 @@
     {
       "name": "全 AI 势力筹划与行军",
       "sources": [
+        "ai-policy/faction-methods.mjs",
         "ai-policy/force-assessment.mjs",
         "ai-policy/faction-assessment.mjs",
         "ai-policy/defense-threats.mjs",

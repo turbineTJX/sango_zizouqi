@@ -72,6 +72,7 @@ if(group==='quickStart')files.push('opening-guide.mjs','page-guide-targets.mjs',
 if(['turnPlan','timing','scouting','cityDirectory','opening'].includes(group))files.push('strategic-hud.mjs','turn-planning.mjs','turn-plan-view.mjs','turn-planning.css','strategic-order-view.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
 if(['selection','observer','setup','briefing'].includes(group))files.push('historical-battle-library.mjs','battle-environment-art.mjs','campaign-lobby.mjs','campaign-lobby.css','national-lobby.mjs','ui-materials/dawn-rider.webp','ui-materials/junlin-ink.webp');
+if(['observer','selection','quickStart'].includes(group))files.push('ai-policy/faction-methods.mjs','strategic-hud.mjs');
 if(['sceneArt','mapSelection'].includes(group))files.push('national-map-view.mjs','art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','city-scene.mjs','city-scene.css','battle-environment-art.mjs','art-troop-models.mjs','battle-presentation.mjs','assets/manifest.json','troop-animation.mjs','battle-cinematic.mjs','battle-cast-animation.mjs','battle-signals.mjs','strategic-hud.mjs','metropolitan-map.mjs','ui-materials/dawn-rider.webp','ui-materials/hall.svg','ui-materials/scout.svg','ui-materials/treaty.svg','ui-materials/ritual.svg','ui-materials/standard.svg');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-battle.mjs','data/design/treasures.mjs','bond-state.mjs');
 if(group==='treasure-editor')files.push('treasure-editor.mjs','treasure-editor.css','treasure-catalog.mjs','data/design/treasures.mjs');
@@ -1889,8 +1890,16 @@ const groups={
   await load(null,'官渡风云观战');await click('strategy');
   await page.locator('[data-scenario="guandu-200"]').click();await page.locator('.ruler-strip [data-faction="cao"]').click();
   await page.locator('#national-observer').check();
-  assert.ok(await page.locator('#national-observer').isChecked());await shot('observer-faction','勾选观战');await click('launch-national');await page.locator('.national-world').waitFor();const before=await save();assert.equal(before.campaign.allAI,true);
-  await click('observer-next');const after=await save();assert.equal(after.campaign.allAI,true);assert.notEqual(after.campaign.playerFaction,before.campaign.playerFaction);assert.equal(after.campaign.day,before.campaign.day);await shot('observer-map','观战时切换视角');
+  assert.ok(await page.locator('#national-observer').isChecked());await shot('observer-faction','勾选观战');
+  await click('national-strategies');await page.locator('[data-mode="mix"][data-action="strategy-distribute"]').click();
+  const choices=page.locator('[data-faction-strategy]');
+  assert.deepEqual(await choices.evaluateAll(items=>items.map(i=>i.value)),['balanced','rush','guard','link']);
+  await shot('observer-strategies','为各势力交替分配四种策略');await click('strategy-confirm');
+  await click('launch-national');await page.locator('.national-world').waitFor();const before=await save();assert.equal(before.campaign.allAI,true);
+  assert.equal(before.campaign.ai.factions.yuan.approach,'rush');
+  await click('observer-next');const after=await save();assert.equal(after.campaign.allAI,true);assert.notEqual(after.campaign.playerFaction,before.campaign.playerFaction);assert.equal(after.campaign.day,before.campaign.day);
+  assert.equal(after.campaign.playerFaction,'yuan');assert.match(await page.locator('.sovereign-identity').innerText(),/观战 · 抢攻/);
+  await shot('observer-map','观战时切换视角，查看袁绍的抢攻策略');
  },
  async setup(){
   await captureNationalSelection();

@@ -79,9 +79,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:18.444Z",
-      "note": "实测首页新手指引进入桃园初战，沿用首页图并实拍委任、收支、配兵、上阵、布阵、军略到战报。核对各章操作和开局提示返回路径。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "peach",
         "quickStart"
@@ -167,9 +167,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T05:54:58.728Z",
+      "note": "核对官渡选人、电脑对手和四策交替分配，重拍个人开局与观战。实测取消、换君主、读档及切换到袁绍后显示抢攻。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "quickStart",
         "selection"
@@ -189,6 +189,7 @@
         "ai-policy/defense-threats.mjs",
         "ai-policy/departure.mjs",
         "ai-policy/faction-assessment.mjs",
+        "ai-policy/faction-methods.mjs",
         "ai-policy/force-assessment.mjs",
         "ai-policy/transport-route.mjs",
         "ancient-atlas-terrain.mjs",
@@ -252,9 +253,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T05:54:58.728Z",
+      "note": "核对官渡选人、电脑对手和四策交替分配，重拍个人开局与观战。实测取消、换君主、读档及切换到袁绍后显示抢攻。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "observer",
         "selection"
@@ -335,8 +336,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart"
@@ -413,8 +414,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -491,8 +492,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -542,8 +543,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -625,8 +626,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -715,8 +716,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -766,8 +767,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -844,8 +845,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -923,8 +924,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1001,8 +1002,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1105,8 +1106,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection"
@@ -1213,8 +1214,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1318,8 +1319,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1427,8 +1428,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
@@ -1550,8 +1551,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1657,8 +1658,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1762,8 +1763,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1879,8 +1880,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2001,8 +2002,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2123,8 +2124,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2242,8 +2243,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2360,8 +2361,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2480,8 +2481,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2602,8 +2603,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2732,8 +2733,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2852,8 +2853,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -2969,8 +2970,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3086,8 +3087,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3203,8 +3204,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3296,8 +3297,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll"
@@ -3410,8 +3411,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "loyalty",
@@ -3513,8 +3514,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3613,8 +3614,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3708,8 +3709,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3805,8 +3806,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:33.342Z",
-      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3900,8 +3901,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -3995,8 +3996,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4090,8 +4091,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4191,8 +4192,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4288,8 +4289,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4383,8 +4384,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4485,8 +4486,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits",
@@ -4581,8 +4582,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4680,8 +4681,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4778,8 +4779,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -4876,8 +4877,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -4973,8 +4974,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5070,8 +5071,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -5168,8 +5169,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5265,8 +5266,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5362,8 +5363,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5459,8 +5460,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5553,8 +5554,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5646,8 +5647,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5740,8 +5741,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5834,8 +5835,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5932,8 +5933,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6031,8 +6032,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6129,8 +6130,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6223,8 +6224,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6326,8 +6327,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6428,8 +6429,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6530,8 +6531,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -6635,8 +6636,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6737,8 +6738,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -6839,8 +6840,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -6941,8 +6942,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -7043,8 +7044,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7145,8 +7146,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7247,8 +7248,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7341,8 +7342,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7435,8 +7436,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7529,8 +7530,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7623,8 +7624,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:42.414Z",
-      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7690,8 +7691,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7757,8 +7758,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -7825,8 +7826,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7892,8 +7893,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7963,8 +7964,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8031,8 +8032,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8099,8 +8100,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8168,8 +8169,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8236,8 +8237,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -8304,8 +8305,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8371,8 +8372,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8438,8 +8439,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8505,8 +8506,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8599,8 +8600,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8697,8 +8698,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -8790,8 +8791,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8890,8 +8891,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -8990,8 +8991,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9090,8 +9091,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9186,8 +9187,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9279,8 +9280,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -9376,8 +9377,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9472,8 +9473,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:49.997Z",
-      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9592,8 +9593,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9706,8 +9707,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -9822,8 +9823,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -9937,8 +9938,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "civic",
@@ -10051,8 +10052,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10163,8 +10164,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10215,8 +10216,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10268,8 +10269,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10321,8 +10322,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10373,8 +10374,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10425,8 +10426,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10477,8 +10478,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10539,9 +10540,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:18.444Z",
-      "note": "实测首页新手指引进入桃园初战，沿用首页图并实拍委任、收支、配兵、上阵、布阵、军略到战报。核对各章操作和开局提示返回路径。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
         "peach",
@@ -10593,8 +10594,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:12:56.899Z",
-      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
+      "reviewedAt": "2026-12-27T05:54:54.045Z",
+      "note": "逐项比对 112 项步骤和原图指纹。共享入口的变化仅限普通开局与观战，地图只多传观战者选定的策略名。后台评分不改变其他操作入口和图片。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

@@ -884,8 +884,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:39:23.928Z",
-    "sourceHash": "fff04f18ae52c25ffba84b8fff8c6200dc8ea51d07849589bfc9b9d049864809"
+    "capturedAt": "2026-12-27T05:41:57.836Z",
+    "sourceHash": "b0df88b28919fc85ae05ca72a6817fec2be8f830fa9e57796c721b410a033238"
   },
   "custom": {
     "title": "历史战役的先遣、援军和事件",
@@ -2528,11 +2528,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:35.485Z",
-    "sourceHash": "5d70082ce1ba71b6f412fcb3b2a1c71c0dc84b892a08b7bef9d348af35f1d01c"
+    "capturedAt": "2026-12-27T05:51:28.822Z",
+    "sourceHash": "7f1f9d866ac06f7ef936bfbfc4c674024e065ad8203fdfd1130fc4eb43662bf5"
   },
   "observer-map": {
-    "title": "观战时切换视角",
+    "title": "观战时切换视角，查看袁绍的抢攻策略",
     "file": "images/player-actions/observer-map.webp",
     "group": "observer",
     "sample": "官渡风云观战",
@@ -2540,8 +2540,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-14T15:50:17.263Z",
-    "sourceHash": "876c0b4566bd46ee84a42cd77192abe81ff119485d2d49a1898c1c6b504638f6"
+    "capturedAt": "2026-12-27T05:51:38.813Z",
+    "sourceHash": "7f1f9d866ac06f7ef936bfbfc4c674024e065ad8203fdfd1130fc4eb43662bf5"
   },
   "army-card-landscape": {
     "title": "手机横屏军团驻守与变更目的地",
@@ -4220,8 +4220,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T04:09:04.095Z",
-    "sourceHash": "5df217a8ea0b48872727c6ee87aaa92aa8f5ad95bde05083994bf51fa229f0aa"
+    "capturedAt": "2026-12-27T05:42:48.316Z",
+    "sourceHash": "9568dc497bfc5bb689e8610d18f34bb28f8b78e3a712605e56ecefff49c5d47d"
   },
   "first-appoint": {
     "title": "保持补缺顺序，点统一委任",
@@ -4390,5 +4390,17 @@
     },
     "capturedAt": "2026-12-27T05:06:11.188Z",
     "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "observer-strategies": {
+    "title": "为各势力交替分配四种策略",
+    "file": "images/player-actions/observer-strategies.webp",
+    "group": "observer",
+    "sample": "官渡风云观战",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:51:29.632Z",
+    "sourceHash": "7f1f9d866ac06f7ef936bfbfc4c674024e065ad8203fdfd1130fc4eb43662bf5"
   }
 }

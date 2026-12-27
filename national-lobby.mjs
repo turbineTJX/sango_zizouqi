@@ -9,6 +9,7 @@ import {sortRows,sortHeader} from './list-sort.mjs';
 import {OFFICER_STATS} from './strategic-roster.mjs';
 import {geographyLabels} from './national-geography.mjs';
 import {citySizeName,cityMarkerShape} from './city-classification.mjs';
+import {FACTION_STRATEGIES,validApproach} from './ai-policy/faction-methods.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sizeLabel=c=>c.citySize==='small'?'小城':citySizeName(c);
 function scenarioCounts(world){
@@ -128,8 +129,36 @@ function nationalLobbyInCatalog(resume,draft,scenarios){
   }).join('')}</nav>
   <section class="selection-confirm">
    <label><input id="national-observer" type="checkbox" ${observer?'checked':''}>观战</label>
+   <button class="button secondary" data-action="national-strategies" aria-haspopup="dialog">势力策略</button>
    <button class="button primary" data-action="launch-national" ${force?'':'disabled'}>${observer?'开始观战':'开始游戏'}</button>
   </section>${footer}</main>`;
+}
+
+// Filter again on launch. The player can switch sides after editing the draft.
+export function nationalStrategies(draft,mode='current'){
+ const ids=Object.keys(FACTION_STRATEGIES);
+ const factions=nationalScenario(draft.scenarioId).factions.filter(f=>draft.allAI||f!==draft.faction);
+ return Object.fromEntries(factions.map((f,i)=>{
+  const id=draft.strategies?.[f]||'balanced';
+  if(mode==='mix')return [f,ids[i%ids.length]];
+  if(mode==='rotate')return [f,ids[(ids.indexOf(id)+1)%ids.length]];
+  return [f,validApproach(mode)?mode:id];
+ }));
+}
+export function nationalStrategyMarkup(draft,choices){
+ const policies=Object.entries(FACTION_STRATEGIES);
+ const options=current=>policies.map(([id,p])=>`<option value="${id}" ${id===current?'selected':''}>${p.name}</option>`).join('');
+ const player=draft.allAI?null:draft.faction;
+ return `<section class="faction-strategies">
+  <p>${player?esc(NATIONAL_FACTIONS[player].name)+'由你指挥。':draft.allAI?'观战时所有势力由电脑指挥。':'选定势力后，你将亲自指挥该势力。'}各方共用视野、兵粮和下令规则。开局后策略固定。</p>
+  <div class="faction-approaches">${policies.map(([,p])=>`<div><b>${p.name}</b> ${p.summary}</div>`).join('')}</div>
+  <div class="faction-batch">
+   <label>统一设置 <select data-strategy-all><option value="">选择策略</option>${options()}</select></label>
+   <button class="button secondary" data-action="strategy-distribute" data-mode="mix">交替分配</button>
+   <button class="button secondary" data-action="strategy-distribute" data-mode="rotate">轮换策略</button>
+  </div>
+  <div class="faction-choices">${Object.entries(choices).map(([f,id])=>`<label>${esc(NATIONAL_FACTIONS[f].name)}<select data-faction-strategy="${esc(f)}">${options(id)}</select></label>`).join('')}</div>
+ </section>`;
 }
 
 function portraits(spec){
