@@ -80,6 +80,7 @@ if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','cam
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
 if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
+if(group==='statecraft')files.push('talent-core.mjs','talent-lifecycle.mjs','domestic.mjs','ui-detail-table.mjs','strategic.css','strategic-vision.mjs','strategic-command.mjs','diplomacy.mjs','diplomacy-view.mjs','talent-view.mjs','diplomatic-proposals.mjs','data/design/diplomacy-rules.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(['specialties','opportunities','appointments','loyalty','governor','workDetails','diplomacy','scouting'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs','governor-supervision.mjs','strategic-roster.mjs','diplomatic-traits.mjs','talent-view.mjs');
 if(['opening','affairs','scouting'].includes(group))files.push('strategic-hud.mjs','strategic-view.mjs','scouting-options.mjs','scouting-state.mjs','scouting.mjs','scouting-view.mjs','domestic-governance-view.mjs','faction-affairs.mjs','domestic-staffing.mjs','domestic.mjs','management-ui.css','reward-presentation.mjs','reward-reports.css');
@@ -571,6 +572,54 @@ const groups={
   assert.ok(text.replace(/\s+/g,' ').includes(`耐久 ${(1000+completed).toLocaleString('zh-CN')} / 2,000`),text);
   await waitForMap();
   await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
+ },
+ async statecraft(){
+  const {discoverTalent}=await import('../talent-lifecycle.mjs');
+  const {earnEndorsement}=await import('../talent-core.mjs');
+  const {setRelationshipType}=await import('../relationships.mjs');
+  const demo=newCampaign(417,'red-cliffs-208','sunquan');
+  const home=demo.cities.find(c=>c.id==='town-26'),candidate=demo.campaign.domestic.people.find(p=>p.id==='person-263');
+  candidate.cityId=home.id;
+  assert.equal(setRelationshipType(demo,candidate.id,home.governor,'sworn',90),null);
+  discoverTalent(demo,candidate.id,home.owner);
+  earnEndorsement(demo,home,{supervisors:[{officerId:home.governor,days:5}]});
+  await load(demo,'保举演示，设定蒋琬在庐江，太守程普与他相熟且有督办成果');
+  await city(home.id);await click('city-domestic');
+  await page.locator('[data-action="domestic-direction-open"][data-direction="talent"]').click();
+  await page.locator('.domestic-direction-detail .list-detail-link').first().click();
+  const table=page.locator('dialog.list-detail');
+  assert.match(await table.innerText(),/故旧保举/);assert.match(await table.innerText(),/农商/);
+  await shot('talent-local-fit','庐江的人才官比较本城农商人手，程普保举蒋琬');
+  const {setDiplomaticGoal,approveDiplomaticProposal}=await import('../diplomacy.mjs');
+  const s=newCampaign(417,'red-cliffs-208','sunquan'),d=s.campaign.diplomacy;
+  await load(s,'赤壁孙权开局，刘备与孙权和平，交情65');
+  await click('faction-diplomacy');await page.locator('#diplomacy-goal').selectOption('alliance');
+  await shot('diplomacy-alliance','联合抗敌的期限、限援义务和使臣方向','#diplomacy-goal');
+  assert.equal(setDiplomaticGoal(s,'peace','force-7'),null);
+  const envoy=diplomaticOfficerCandidates(s,'sunquan','negotiation').find(o=>o.unit.name==='吕蒙');
+  assert.ok(assignDiplomat(s,envoy.unit.id,'negotiation',{choice:'now'}).applied);
+  for(const [name,target] of [['潘璋','atlas-hefei'],['徐琨','town-11']]){
+   const o=scoutCandidates(s,'town-26').find(x=>x.unit.name===name);
+   assert.equal(dispatchScout(s,'town-26',o.unit.id,target),null);
+  }
+  for(let day=1;day<=20;day++){
+   if(s.campaign.phase==='planning'){
+    for(const p of d.proposals.filter(x=>x.factions[0]==='sunquan'&&x.status==='pending'))
+     assert.equal(approveDiplomaticProposal(s,p.id,p.version),null);
+    assert.equal(beginExecution(s),null);
+   }
+   advanceCampaignDay(s);assert.equal(s.campaign.day,day+1);
+  }
+  await load(s,'赤壁孙权第21天，吕蒙议和，潘璋与徐琨分探合肥和寿春');
+  await command('expedition','town-26');
+  for(const id of ['person-467','person-164'])await page.locator('[data-command-army-unit="'+id+'"]').check();
+  await click('campaign-command-next');await click('campaign-command-next');
+  await chooseCommandTarget(page,'atlas-hefei');await click('campaign-command-next');
+  const pane=page.locator('.command-decree .approach-briefing');
+  assert.match(await pane.innerText(),/刘表停战/);assert.match(await pane.innerText(),/寿春方向/);
+  await shot('expedition-intelligence','出征前比较停战余期、去程和邻城军报','.approach-briefing');
+  await page.setViewportSize({width:844,height:390});
+  await shot('expedition-intelligence-mobile','手机横屏核对合肥守军与寿春方向','.approach-briefing');
  },
  async expeditionSupply(){
   await load(newCampaign(203,'guandu-200'),'官渡曹操开局，陈留张辽率现役2,000人出征汝南');
@@ -1168,11 +1217,12 @@ const groups={
   assert.ok(signed);
   acknowledgeActivityReports(t,pendingActivityReports(t).filter(n=>n.id!==signed.id).map(n=>n.id));
   await load(t,'官渡本地接洽演示，许昌增兵一千，胡车儿在第'+signed.day+'天签约',false,true);
-  const card=page.locator('.reward-officer');
+  await click('journal');await click('journal-reports');
+  const card=page.locator('.reward-officer').filter({hasText:'胡车儿'}).first();
   assert.match(await card.innerText(),/张绣举荐并经办/);
   assert.doesNotMatch(await card.innerText(),/·/);
-  await shot('talent-signed','胡车儿签约，查看举荐、经办、接洽次数和实际总费用','.reward-officer');
-  await dismiss();
+  await card.scrollIntoViewIfNeeded();await shot('talent-signed','在日志奏报查看胡车儿签约和经办记录');
+  await dismiss();await page.locator('.modal-header [data-action="close"]').last().click();
   await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();
   await page.locator('.talent-panel>summary').click();
   const contacts=page.locator('.talent-panel>table');
@@ -1646,6 +1696,8 @@ const groups={
  },
  async diplomacyReplies(){
   const visitors=newCampaign(281,'coalition-190','cao');
+  visitors.campaign.diplomacy.relations['force-17:force-19']=0;
+  visitors.campaign.diplomacy.wars['force-17:force-19'].active=true;
   for(const f of ['force-18','force-19'])prepareGrainBuyer(visitors,f);
   const gift=()=>visitors.campaign.diplomacy.proposals.find(p=>p.factions[1]==='cao'&&p.status==='pending'&&p.clauses[0].gift);
   untilDiplomatic(visitors,()=>!!gift(),10);

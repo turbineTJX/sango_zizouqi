@@ -957,6 +957,11 @@ function reviewPlan(s,faction,defenseShortfalls){
  if(!options.some(o=>o.ready)&&informationMethods.length){
   const method=informationMethods[0],before=new Set(s.campaign.scouting.tasks.map(t=>t.id));
   planStrategicScouting(s,faction,{prospectiveTarget:method.target});
+  // This last reconnaissance pass can invalidate a waiting force before
+  // strategy selection. Do not carry its old officer claims into a new plan.
+  const scouts=new Set(s.campaign.scouting.tasks.filter(t=>t.faction===faction).map(t=>t.officerId));
+  const stale=new Set(options.filter(o=>o.units.some(u=>scouts.has(u.id))).map(o=>o.candidateId));
+  for(const list of [options,goals])for(let i=list.length-1;i>=0;i--)if(stale.has(list[i].candidateId))list.splice(i,1);
   const assigned=s.campaign.scouting.tasks.find(t=>t.faction===faction&&t.targetCity===method.target);
   if(assigned){rememberOperationObservation(s,method);recordFactionMethod(s,{...method,taskId:assigned.id,continued:before.has(assigned.id)});}
  }

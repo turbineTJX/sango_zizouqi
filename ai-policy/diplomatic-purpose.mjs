@@ -1,10 +1,10 @@
 import {isAIControlled} from '../player-faction.mjs';
 import {dismissDiplomat} from '../diplomatic-operations.mjs';
-import {diplomaticResources,context as diplomaticContext,evaluateDiplomaticProposal,decideDiplomaticProposal} from '../diplomatic-proposals.mjs';
+import {commonFront,diplomaticResources,context as diplomaticContext,evaluateDiplomaticProposal,decideDiplomaticProposal} from '../diplomatic-proposals.mjs';
 import {relationAfterGift} from '../diplomatic-traits.mjs';
 import {diplomaticRelation,diplomaticActionUnlocked} from '../diplomatic-access.mjs';
 import {factionsHostile,clausePreventsWar} from '../diplomacy-relations.mjs';
-import {intelligenceWorld,cityIntelligence} from '../strategic-vision.mjs';
+import {intelligenceWorld,cityIntelligence,dispatchOffers} from '../strategic-vision.mjs';
 import {cityRoads,mapNode} from '../road-network.mjs';
 import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
 import {cityFoodReserve} from '../domestic-state.mjs';
@@ -141,12 +141,24 @@ export function diplomaticPriorities(s,faction){
   if(kind==='sellGrain')return !needGrain&&(needGold||candidate.priority>30)?motive(needGold?55:38,needGold?'出售余粮补足军费':'向缺粮方出售余粮换取军费'):null;
   if(kind==='funding')return needGold?motive(50,'借款弥补君主城资金缺口'):null;
   if(kind==='manpower')return needMen?motive(52,'补充作战所需的预备兵'):null;
-  if(kind==='aid'||kind==='alliance'){
+  if(kind==='contain'||kind==='alliance'){
+   const enemy=clauses.find(c=>c.kind==='restrictAid').enemy;
+   if(needGrain||needGold||!pressure.has(enemy)&&!dispatchOffers(s,faction,enemy).length)return null;
+   if(credit(other)<65||!commonFront(s,faction,other).some(x=>x.enemy===enemy))return null;
+   // Do not lock every possible front, or open concurrent identical bargains.
+   if([...pending,...d.contracts.filter(p=>p.status==='signed'&&p.factions.includes(faction))].some(p=>
+     p.clauses.some(c=>c.kind==='restrictAid'&&c.enemy===enemy&&c.from===faction)))return null;
+   const urgent=pressure.has(enemy)||attacking.has(enemy);
+   return motive((kind==='alliance'?65:50)+(urgent?12:0),kind==='alliance'?'结盟应对共同强敌，保留本方兵力':'限期稳住侧翼，约定双方不助共同强敌');
+  }
+  if(kind==='aid'){
    const deploy=clauses.find(c=>c.kind==='deploy');
    if(!deploy||!pressure.has(deploy.enemy))return null;
    return motive(deploy.task==='defend'?85:62,deploy.task==='defend'?'请援军协防受威胁城市':'联合出兵牵制来袭势力');
   }
   if(kind==='trade'||kind==='renew'){
+   const pledge=clauses.find(c=>c.kind==='restrictAid');
+   if(pledge&&(!commonFront(s,faction,other).some(x=>x.enemy===pledge.enemy)||!pressure.has(pledge.enemy)&&!attacking.has(pledge.enemy)))return null;
    const market=clauses.some(c=>c.kind==='trade');
    if(market){
     const foreign=cityIntelligence(s,targetCity,faction).data;
@@ -157,7 +169,11 @@ export function diplomaticPriorities(s,faction){
      (sideFront||totalPressure||goal?.kind==='recover'))return motive(55,'续约稳住侧翼，避免增加战线');
    return null;
   }
-  if(kind==='intelligence')return totalPressure||attacking.size?motive(32,'为当前战线交换近期战报'):null;
+  if(kind==='intelligence'){
+   const enemy=clauses[0].enemy;
+   return pressure.has(enemy)||attacking.has(enemy)||commonFront(s,faction,other).some(x=>x.enemy===enemy)?
+    motive(52,'交换共同敌军的驻兵军报，核对增援方向'):null;
+  }
   return kind==='border'?candidate:null;
  };
 }

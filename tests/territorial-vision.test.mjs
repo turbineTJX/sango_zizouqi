@@ -9,7 +9,7 @@ function fixture(faction='cao'){
  const city=(id,x,owner,size='large')=>({id,name:id,kind:'city',citySize:size,x,y:200,owner,units:[]});
  const cities=[city('west',100,faction),city('east',300,faction),city('foreign-town',550,other,'small'),city('foreign',700,other)];
  const prefecture={id:'prefecture',name:'府',kind:'junction',x:240,y:420};
- const record=()=>({cities:{},armies:{},scouted:[],battles:[],chronicle:[]});
+ const record=()=>({cities:{},dispatches:{},armies:{},scouted:[],battles:[],chronicle:[]});
  return {cities,junctions:[prefecture],roads:[['west','east'],['west','prefecture'],['prefecture','foreign-town'],['foreign-town','foreign']],roadSegments:{'foreign:foreign-town':{distance:1000}},armies:[],
   campaign:{scenarioId:'territorial-fixture',playerFaction:faction,day:1,battles:[],vision:{factions:{cao:record(),yuan:record()}}}};
 }

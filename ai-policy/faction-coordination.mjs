@@ -143,6 +143,8 @@ export function captureMethod(s,faction,proposal){
   // Taking a held force into a fully admitted operation is a parent-to-parent
   // handoff, unlike another partial relocation. Shared departure guards remain.
 
+  // Scouting can claim an officer after the expedition shortlist was built.
+  if(u.scouting||s.campaign.scouting.tasks.some(t=>t.officerId===u.id))return null;
   const owners=officerCommitments(s,u.id).filter(r=>!['concentration','frontline'].includes(r.kind));if(owners.length)return null;
   facts['officer:'+u.id]=true;claims.push({resource:'officer:'+u.id,amount:1});
  }

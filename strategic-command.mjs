@@ -5,9 +5,13 @@ import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs'
 import {mapTargetField,targetMapMarkup} from './map-target-picker.mjs';
 import {canEquip,emptyEquipment,equipmentCost} from './troop-equipment.mjs';
 import {cityForce} from './city-units.mjs';
-import {intelligenceWorld} from './strategic-vision.mjs';
+import {localTalentFit,talentContext} from './talent-core.mjs';
+import {intelligenceWorld,cityIntelligence,receivedDispatch} from './strategic-vision.mjs';
+import {cityMilitary,reportedCityMilitary} from './city-military.mjs';
+import {diplomaticClauses,activeDiplomaticClause,clausePreventsWar} from './diplomacy-relations.mjs';
+import {FACTIONS,campaignDate} from './national-scenarios.mjs';
 import {hasStrategicTrait} from './strategic-traits.mjs';
-import {mapNode,mapNodes,isJunction} from './road-network.mjs';
+import {mapNode,mapNodes,isJunction,cityRoads,adjacentCityPath} from './road-network.mjs';
 import {trainingCost} from './troop-training.mjs';
 import {allocateUnitTroops,troopAllocationLimit} from './troop-allocation.mjs';
 import {armyDetailsMarkup} from './army-details.mjs';
@@ -104,6 +108,67 @@ function departureFoodMarkup(s,p,route,army,ration,outwardDays){
  };
  return decisionFacts([['去程粮需',quote(outwardDays,estimate.outward)],[`原路往返 ${roundTrip} 天`,quote(roundTrip,estimate.roundTrip)]])+'<p class="muted">仅计行军。粮源按己方现存粮草与已知粮道估算，后续产粮和占城所得另计。</p>';
 }
+function approachReport(s,id,faction){
+ const i=cityIntelligence(s,id,faction),note=receivedDispatch(s,id,faction);
+ if(note)return {owner:note.owner,troops:note.troops,source:FACTIONS[note.from].name+'转报 · '+campaignDate(s,{day:note.day})};
+ if(!i.data||i.data.observedOwner)return {owner:i.owner,troops:null,source:'兵力未明'};
+ const troops=i.visible?cityMilitary(s,i.data).troops:reportedCityMilitary(i.data).troops;
+ return {owner:i.owner,troops,source:i.visible?'当前可见':campaignDate(s,{day:i.day})+'旧报'};
+}
+// Illustrate travel with ordinary forces on the same roads. A dated garrison
+// cannot reveal the enemy's composition, orders, or actual departure time.
+function reliefJourney(view,from,to){
+ const path=adjacentCityPath(view,from,to);
+ if(!path)return null;
+ const estimate=type=>marchItinerary(view,from,path,{leader:'estimate',morale:80,hunger:0,
+  units:[{id:'estimate',leadership:80,troops:1,type,equipment:{ship:'ship'}}]}).days;
+ const fast=estimate('cavalry'),slow=estimate('halberd');
+ return Number.isFinite(slow)?(fast===slow?String(fast):fast+'–'+slow)+'天':null;
+}
+export function approachBriefing(s,destination,days){
+ const f=playerFaction(s),view=intelligenceWorld(s,f),city=view.cities.find(c=>c.id===destination);
+ if(!city||!Number.isFinite(days))return '';
+ const target=approachReport(s,city.id,f);
+ if(target.owner===f||target.owner==='neutral')return '';
+ const rows=[],troopText=r=>r.troops===null?r.source:r.troops.toLocaleString('zh-CN')+'人 · '+r.source;
+ rows.push([city.name+'驻兵',troopText(target)]);
+ const protection=new Map();
+ for(const {p,c} of diplomaticClauses(s)){
+  const other=p.factions.find(x=>x!==f);
+  if(!p.factions.includes(f)||!activeDiplomaticClause(s,p,c)||!clausePreventsWar(c,other,f)||c.untilDay===null)continue;
+  protection.set(other,Math.max(protection.get(other)||0,c.untilDay-s.campaign.day+1));
+ }
+ for(const [other,left] of [...protection].sort((a,b)=>a[1]-b[1])){
+  const covers=left>=days?'覆盖去程':'比去程短'+(days-left)+'天';
+  rows.push([FACTIONS[other].name+'停战','余'+left+'天 · '+covers+(other===target.owner?' · 注意进攻限制':'')]);
+ }
+ const neighbors=cityRoads(view).filter(([a,b])=>a===destination||b===destination).map(([a,b])=>a===destination?b:a);
+ const marching=view.armies.filter(a=>a.faction===target.owner&&!a.disbanded&&a.travel?.to===destination);
+ for(const a of marching)rows.push(['可见行军',town(view,a.travel.from).name+'往'+city.name+' · '+a.units.reduce((n,u)=>n+u.troops,0).toLocaleString('zh-CN')+'人']);
+ const nearby=neighbors.map(id=>({id,...approachReport(s,id,f)})).filter(r=>r.owner===target.owner);
+ const known=nearby.filter(r=>r.troops>0).sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id)).slice(0,3);
+ for(const r of known){
+  const trip=reliefJourney(view,r.id,destination);
+  rows.push([town(view,r.id).name+'方向',troopText(r)+(trip?' · 路程约'+trip:'')]);
+ }
+ const unknown=nearby.filter(r=>r.troops===null).length;
+ if(unknown)rows.push(['邻城未探',unknown+'处 · '+nearby.filter(r=>r.troops===null).slice(0,3).map(r=>town(view,r.id).name).join('、')]);
+ return '<section class="approach-briefing"><h4>战前军情</h4>'+decisionFacts(rows)+
+  '<small>邻城驻兵未必出援。'+(known.length?'路程按常行骑兵和戟兵、有船估算。':'')+'视野外仍可能有援军。</small></section>';
+}
+export function departureCoverage(s,p){
+ if(p.task!=='expedition'||!p.selected?.length)return '';
+ const faction=playerFaction(s),context=talentContext(s),selected=new Set(p.selected),losses=new Map();
+ for(const id of selected){
+  const o=context.serving.get(id);
+  if(o?.faction!==faction||o.location!==p.city)continue;
+  const fit=localTalentFit(s,id,faction,p.city,context,selected);
+  if(!fit||losses.get(fit.role)?.skill>=fit.skill)continue;
+  losses.set(fit.role,{...fit,name:o.unit.name});
+ }
+ if(!losses.size)return '';
+ return decisionFacts([...losses].map(([role,v])=>[role+'留守',v.name+'出征后，'+(v.local?'本城可接手者最高'+v.local:'本城暂无替手')]));
+}
 function routeItineraryMarkup(s,p,route,speed,departureRation=null){
  s=intelligenceWorld(s);
  const continuing=p.task==='march'&&speed?.travel;
@@ -111,8 +176,9 @@ function routeItineraryMarkup(s,p,route,speed,departureRation=null){
  if(!route)return notice;
  if(continuing)speed=commandMarchPreview(s,speed,p);
  const trip=marchItinerary(s,route.from,route.route,speed,p.policy),days=trip.days+(typeof speed==='number'?0:remainingMarchDays(s,speed));
+ const briefing=['expedition','march'].includes(p.task)&&!p.banditTarget?approachBriefing(s,p.destination,days):'';
  const food=departureRation===null?'':departureFoodMarkup(s,p,route,speed,departureRation,days);
- return `<p class="route-itinerary">${Number.isFinite(days)?`预计 ${days} 天抵达`:'当前路线无法抵达'}</p>${notice}${food}`;
+ return `<p class="route-itinerary">${Number.isFinite(days)?`预计 ${days} 天抵达`:'当前路线无法抵达'}</p>${notice}${food}${briefing}${departureCoverage(s,p)}`;
 }
 export function commandRoute(s,p){
  if(!p.destination)return null;

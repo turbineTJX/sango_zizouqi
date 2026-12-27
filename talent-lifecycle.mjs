@@ -229,8 +229,10 @@ export function resolveTalentOffers(s,cancel){
   for(const knowledge of Object.values(t.knowledge))if(knowledge[p.personId])knowledge[p.personId].locationConfirmed=false;
   // Preserve the actual signatories before later transfers or lost sight.
   if(p.mode==='hire'&&e.sponsor?.bonus)p.referredBy=e.sponsor.id;
+  if(e.veteran)delete t.records[e.veteran.id].endorsement;
+  const note=(e.veteran?OFFICER_BY_ID[e.veteran.id].name+'保举故旧，':'')+(e.fit?'可补'+mapNode(s,p.cityId).name+e.fit.role+'，':'');
   const signing=signingCredit(p);
-  report(s,'signed',p.personId,`${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{grade:p.grade,signing,...(p.referredBy?{referredBy:p.referredBy}:{}),attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
+  report(s,'signed',p.personId,`${note}${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{grade:p.grade,signing,...(e.fit?{role:e.fit.role}:{}),...(e.veteran?{endorsedBy:e.veteran.id}:{}),...(p.referredBy?{referredBy:p.referredBy}:{}),attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
   const executor=servingPeople(s).get(p.executorId);
   if(executor?.faction===p.factionId)settleOfficerMerit(s,executor.unit,{sourceId:`talent-signed:${p.createdOrder}`,amount:PROGRESSION.talentSigned,faction:p.factionId,cityId:p.cityId,category:'talent',reason:`促成${unit.name}签约`});
   settleMeritCapacity(s);
@@ -291,6 +293,7 @@ function freeOfficer(s,o,{hardDays=60,defeat=null}={}){
  if(s.campaign.domestic.people.some(p=>p.id===o.unit.id))throw new Error('人物重复转为在野');
  s.campaign.domestic.people.push({id:o.unit.id,cityId:o.location,status:'FREE',debutDay:day(s),travel:null,unit:o.unit});
  Object.assign(r,{phase:'WAIT',phaseUntilDay:day(s)+hardDays+1,hardWaitUntilDay:day(s)+hardDays+1,idleDays:0,idleTurns:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0});
+ delete r.endorsement;
  if(defeat)r.defeatHistory.push(defeat);else r.rejoinBlocks[o.faction]=day(s)+181;
  // A free former employee starts a fresh project if they later approach the old employer.
  for(const p of Object.values(t.projects).filter(p=>p.personId===o.unit.id&&p.state!=='CLOSED')){
@@ -381,7 +384,7 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   if(day(s)%10||day(s)+1<r.phaseUntilDay||day(s)+1<r.hardWaitUntilDay)continue;
   if(r.phase==='WAIT'){r.phase='SEEK';r.phaseUntilDay=day(s)+180;if(r.hardWaitUntilDay){r.hardWaitUntilDay=0;moveFreePerson(s,p);}for(const [f,k]of Object.entries(t.knowledge))if(k[p.id]?.locationConfirmed)report(s,'seeking',p.id,`${OFFICER_BY_ID[p.id].name}开始求仕。`,f);}
   else {
-   const active=Object.values(t.projects).some(x=>x.personId===p.id&&x.state!=='CLOSED'&&x.progress>0&&day(s)-x.lastContactDay<=30&&willingness(s,p.id,x.factionId).W>=60&&talentEligibility(s,p.id,x.factionId,x.cityId,'hire',undefined,{ignoreCooldown:true}).ok)||s.campaign.domestic.assignments.some(a=>a.action?.targetId===p.id&&a.action.remaining<=1&&a.action.key==='hire');
+   const active=Object.values(t.projects).some(x=>x.personId===p.id&&x.state!=='CLOSED'&&x.progress>0&&day(s)-x.lastContactDay<=30&&talentEligibility(s,p.id,x.factionId,x.cityId,'hire',undefined,{ignoreCooldown:true}).ok)||s.campaign.domestic.assignments.some(a=>a.action?.targetId===p.id&&a.action.remaining<=1&&a.action.key==='hire');
    if(active){r.phaseUntilDay=day(s)+30;continue;}r.phase='WAIT';r.phaseUntilDay=day(s)+randomInt(s,6,18)*10;moveFreePerson(s,p);
   }
  }
@@ -425,8 +428,9 @@ export function talentSummary(s,faction=playerFaction(s)){
   if(p?.reason==='signed'&&p.state==='CLOSED'&&!k?.locationConfirmed)return {...row,signing:signingCredit(p),referredBy:p.referredBy,executorId:p.executorId,attempts:p.attempts,spent:p.spent};
   if(p?.mode==='persuade'&&!k?.locationConfirmed)return {...row,mode:p.mode,nextAttemptDay:p.nextAttemptDay};
   if(!k?.locationConfirmed)return {...row,...k};
-  const w=willingness(s,id,faction,context);
-  return {...row,...k,W:Math.round(w.W),H:w.H,interest:w.interest,phase:t.records[id].phase,sponsor:w.sponsor,executorId:p?.executorId,nextAttemptDay:p?.nextAttemptDay};
+  const home=p?.state&&p.state!=='CLOSED'?p.cityId:k.lastKnownCityId;
+  const w=willingness(s,id,faction,context,home);
+  return {...row,...k,W:Math.round(w.W),H:w.H,fit:w.fit,veteran:w.veteran,interest:w.interest,phase:t.records[id].phase,sponsor:w.sponsor,executorId:p?.executorId,nextAttemptDay:p?.nextAttemptDay};
  }),reports:t.reports.filter(r=>r.faction===faction).slice(0,16)};
 }
 export function validateTalent(s){
@@ -439,6 +443,7 @@ export function validateTalent(s){
  for(const [id,r]of Object.entries(t.records)){
   fail(OFFICER_BY_ID[id]&&r&&['WAIT','SEEK'].includes(r.phase)&&['phaseUntilDay','hardWaitUntilDay','idleTurns','idleDays','idlePenaltyStep','workedDays','graceUntilDay','lastDutyDay'].every(k=>int(r[k]))&&r.idleTurns===Math.floor(r.idleDays/10)&&r.lastDutyDay<=day(s));
   fail(typeof r.loyaltyWarning==='boolean'&&int(r.lastLoyaltyRiskDay,day(s))&&!Object.hasOwn(r,'leaveAtDay'));fail(r.voluntaryFaction===null||factions.has(r.voluntaryFaction));fail(r.meritFaction===null||factions.has(r.meritFaction));fail(map(r.rejoinBlocks)&&Object.entries(r.rejoinBlocks).every(([f,n])=>factions.has(f)&&int(n))&&Array.isArray(r.defeatHistory));
+  if(r.endorsement)fail(factions.has(r.endorsement.faction)&&city(r.endorsement.cityId)&&int(r.endorsement.day,day(s))&&r.endorsement.day>0);
   for(const h of r.defeatHistory)fail(factions.has(h.oldFactionId)&&factions.has(h.defeatingFactionId)&&(h.formerLordId===null||OFFICER_BY_ID[h.formerLordId])&&int(h.defeatedTurn)&&typeof h.eventId==='string');
  }
  const serving=servingPeople(s),seen=new Set(serving.keys());

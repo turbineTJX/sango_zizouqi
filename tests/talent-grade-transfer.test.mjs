@@ -75,7 +75,11 @@ test('张辽及与原主极亲近者须低于五十，旧交和真实缺人各�
  other.campaign.domestic.loyalty['person-666']=49;
  assert.equal(vacancy().transferPath,'vacancy');
  other.campaign.talent.demands[old].demand=1;
- assert.equal(vacancy().ok,false);
+ assert.equal(vacancy().transferPath,'vacancy');
+ assert.equal(vacancy().fit.role,'研究','全势力人手充足，本城仍缺研究人才');
+ const substitute=servingPeople(other).get('person-125').unit;
+ for(const k of ['leadership','force','intellect','politics','charm'])substitute[k]=90;
+ assert.equal(vacancy().ok,false,'本城也有替手时不能用缺人理由改仕');
 });
 
 test('接洽提案看不到对方亲友人数，高官无法替代关系，刚入仕者不能连锁引荐',()=>{

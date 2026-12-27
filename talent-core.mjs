@@ -9,7 +9,7 @@ import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {battleWounded} from './combat-rules.mjs';
 import {relationshipScore} from './relationships.mjs';
 import {compatibilityInfo} from './domestic-cooperation.mjs';
-import {diplomaticFeeReserve,diplomaticAssetReserve} from './diplomacy-relations.mjs';
+import {diplomaticFeeReserve,diplomaticAssetReserve,diplomaticProtection} from './diplomacy-relations.mjs';
 import {cityPayroll,initialGrade,officerGrade} from './officer-salaries.mjs';
 import {cityVisible,intelligenceWorld,observedArmies,visionSources} from './strategic-vision.mjs';
 import {TALENT_LOYALTY_RULES as LOYALTY} from './data/design/talent-loyalty.mjs';
@@ -66,12 +66,18 @@ export function disaffectionTargets(s,faction){
 }
 export function disaffectionCandidates(s,c){
  const contactWorld={...s,armies:observedArmies(s,c.owner)};
- return disaffectionTargets(s,c.owner).filter(o=>(s.campaign.domestic.loyalty[o.unit.id]??85)>=70&&nearby(s,c.id,o.location)&&localContact(contactWorld,c.id,o.location)&&!s.campaign.domestic.assignments.some(a=>s.cities.find(c=>c.id===a.cityId)?.owner===c.owner&&(a.action||a.proposal?.pick)?.targetId===o.unit.id&&['hire','persuade','disaffect'].includes((a.action||a.proposal?.pick)?.key)))
-  .map(o=>({...o,score:46+clamp((talentQuality(o.unit)-70)/2,0,15)})).sort((a,b)=>b.score-a.score||a.unit.id.localeCompare(b.unit.id));
+ return disaffectionTargets(s,c.owner).filter(o=>!diplomaticProtection(s,c.owner,o.faction)&&(s.campaign.domestic.loyalty[o.unit.id]??85)>=70&&nearby(s,c.id,o.location)&&localContact(contactWorld,c.id,o.location)&&!s.campaign.domestic.assignments.some(a=>s.cities.find(c=>c.id===a.cityId)?.owner===c.owner&&(a.action||a.proposal?.pick)?.targetId===o.unit.id&&['hire','persuade','disaffect'].includes((a.action||a.proposal?.pick)?.key)))
+  .map(o=>{
+   const id=o.unit.id,loyalty=s.campaign.domestic.loyalty[id]??85,limit=transferLoyaltyLimit(s,id,o.faction);
+   const approachable=!o.cityUnit&&!o.unit.troops&&!o.unit.wounded&&!s.cities.some(t=>t.governor===id);
+   const opening=approachable&&loyalty-12<limit;
+   const link=approachable&&relation(s,id,factionLord(s,c.owner))>=70;
+   return {...o,score:36+clamp((talentQuality(o.unit)-70)/2,0,15)+(opening?20:0)+(link?12:0)};
+  }).sort((a,b)=>b.score-a.score||a.unit.id.localeCompare(b.unit.id));
 }
 export function disaffectionAvailable(s,c,x,actor){
  const target=servingPeople(s).get(x.targetId),m=actor?.mission;
- return !!target&&target.faction===x.targetFaction&&target.faction!==c.owner&&!target.army&&!target.destination&&!target.retreating&&!target.unit.mission&&!target.unit.scouting&&!isLord(s,target.unit.id,target.faction)&&target.location===(m?.targetCity||c.id)&&(!m||m.phase==='work'&&m.location===target.location)&&s.cities.some(t=>t.id===target.location&&t.owner===target.faction)&&!cityBesieged(s,target.location)&&(s.campaign.domestic.loyalty[x.targetId]??85)>=70;
+ return !!target&&!diplomaticProtection(s,c.owner,target.faction)&&target.faction===x.targetFaction&&target.faction!==c.owner&&!target.army&&!target.destination&&!target.retreating&&!target.unit.mission&&!target.unit.scouting&&!isLord(s,target.unit.id,target.faction)&&target.location===(m?.targetCity||c.id)&&(!m||m.phase==='work'&&m.location===target.location)&&s.cities.some(t=>t.id===target.location&&t.owner===target.faction)&&!cityBesieged(s,target.location)&&(s.campaign.domestic.loyalty[x.targetId]??85)>=70;
 }
 // The roster and the nearby list may use only confirmed locations and
 // observable travel obstacles. Never inspect the pool to predict a discovery.
@@ -125,7 +131,48 @@ export function firstService(s,id){
 export function willingToTalk(r,w){
  return r.phase==='SEEK'||w.W>=85&&Math.max(w.friend,w.R)>=80;
 }
-export function willingness(s,id,faction,context=talentContext(s)){
+// A receiving city can have a real vacancy even in a very large faction.
+// Count local substitutes, not the ruler's entire roster. A governor and
+// troops in the field cannot simultaneously take over another desk.
+const roles={leadership:'军务',force:'武备',politics:'农商',intellect:'研究',charm:'人才'};
+export function localTalentFit(s,id,faction,cityId,context=talentContext(s),departing=null){
+ const city=s.cities.find(c=>c.id===cityId&&c.owner===faction);
+ if(!city)return null;
+ const candidate=context.serving.get(id)?.unit||OFFICER_BY_ID[id];
+ const staff=[...context.serving.values()].filter(o=>o.faction===faction&&o.location===cityId&&o.unit.id!==id&&
+  !departing?.has(o.unit.id)&&o.unit.id!==city.governor&&!o.destination&&!o.army&&!o.unit.mission&&!o.unit.scouting&&!o.retreating);
+ let best=null;
+ for(const [stat,role] of Object.entries(roles)){
+  const skill=candidate[stat]||0;
+  if(skill<70)continue;
+  const local=Math.max(0,...staff.map(o=>o.unit[stat]||0));
+  if(local>=70||skill-local<10)continue;
+  const value=skill-Math.max(40,local);
+  if(!best||value>best.value)best={role,stat,skill,local,value,cityId};
+ }
+ return best;
+}
+export function earnEndorsement(s,c,receipt){
+ for(const {officerId} of receipt?.supervisors||[]){
+  const r=s.campaign.talent.records[officerId],pay=s.campaign.stipends[officerId];
+  if(!r||officerId!==c.governor||pay?.faction!==c.owner||pay.arrears||pay.broken)continue;
+  r.endorsement={day:s.campaign.day,cityId:c.id,faction:c.owner};
+ }
+}
+export function veteranEndorsement(s,id,faction,context){
+ const t=s.campaign.talent;
+ if(context.serving.has(id)||!t.knowledge[faction]?.[id]?.locationConfirmed)return null;
+ const defeats=t.records[id]?.defeatHistory||[];
+ for(const u of context.factions[faction]?.units||[]){
+  const r=t.records[u.id],v=r?.endorsement,pay=s.campaign.stipends[u.id];
+  if(!v||v.faction!==faction||s.campaign.day-v.day>90||pay?.faction!==faction||pay.since>v.day||pay.arrears||pay.broken||
+     !s.cities.some(c=>c.id===v.cityId&&c.owner===faction&&c.governor===u.id))continue;
+  const old=defeats.some(a=>r.defeatHistory.some(b=>a.eventId===b.eventId&&a.oldFactionId===b.oldFactionId));
+  if((old&&relation(s,id,u.id)>=40)||relation(s,id,u.id)>=70)return {id:u.id,cityId:v.cityId,bonus:12};
+ }
+ return null;
+}
+export function willingness(s,id,faction,context=talentContext(s),cityId=null){
  const f=context.factions[faction]||{N:0,D:1,median:0,lord:factionLord(s,faction),units:[]},q=talentQuality(context.serving.get(id)?.unit||OFFICER_BY_ID[id]);
  const O=f.N<f.D?15:f.N>=Math.ceil(1.25*f.D)?-30:q>=f.median+10?5:-15;
  const A=affinityFit(id,f.lord),R=relation(s,id,f.lord),friends=f.units.filter(u=>u.id!==f.lord&&u.id!==id),friend=friends.length?Math.max(...friends.map(u=>relation(s,id,u.id))):50,F=clamp(.3*(friend-60),0,12);
@@ -137,7 +184,12 @@ export function willingness(s,id,faction,context=talentContext(s)){
  const sponsor=talentSponsor(s,id,faction,context.serving);
  const preferred=!context.serving.has(id)&&firstService(s,id)===faction;
  const interest=preferred&&R>=30?25-Math.min(0,O):0;
- return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H+interest+(sponsor?.bonus||0),0,100),A,R,F,O,H,friend,N:f.N,D:f.D,Q:q,...(interest?{interest}:{}),...(sponsor?{sponsor}:{})};
+ const fit=cityId&&localTalentFit(s,id,faction,cityId,context);
+ // A real opening can offset the overcrowding penalty, never stack it
+ // with the same exemption for a historical first employer.
+ const opportunity=fit&&!interest?Math.max(0,10-O):0;
+ const veteran=veteranEndorsement(s,id,faction,context);
+ return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H+interest+opportunity+(sponsor?.bonus||0)+(veteran?.bonus||0),0,100),A,R,F,O,H,friend,...(fit?{fit,opportunity}:{}),...(veteran?{veteran}:{}),N:f.N,D:f.D,Q:q,...(interest?{interest}:{}),...(sponsor?{sponsor}:{})};
 }
 export const projectNeed=(id,mode='hire')=>Math.round(80+2*Math.max(talentQuality(OFFICER_BY_ID[id])-70,0))+(mode==='persuade'?40:0);
 export const progressFor=factor=>factor>1?20:factor===1?12:factor>0?6:0;
@@ -202,13 +254,13 @@ function transferPath(s,id,faction,cityId,context,owned,w,p){
  const next=closeFriends(s,id,context.factions[faction].units).filter(u=>!protectedHire(s,u.id,faction));
  const patron=w.R>=70&&w.W>=60;
  const sponsor=w.W>=50&&introduction(s,id,cityId,next,context,p);
- const vacancy=loyalty<60&&w.N<w.D&&w.W>=80;
+ const vacancy=loyalty<60&&(w.N<w.D&&w.W>=80||w.fit&&w.W>=70);
  if(context.observer){
   if(patron||sponsor||vacancy)return {ok:true,...(sponsor?{introducerId:sponsor}:{})};
   return {reason:'unwilling'};
  }
  const former=closeFriends(s,id,context.factions[owned.faction].units);
- const oldW=willingness(s,id,owned.faction,context).W;
+ const oldW=willingness(s,id,owned.faction,context,owned.location).W;
  const better=w.W-oldW>=15+.2*righteousness(id);
  if(patron&&better)return {ok:true,transferPath:'patron'};
  if(sponsor&&Math.min(2,next.length)>Math.min(2,former.length)&&w.W>=oldW)
@@ -229,7 +281,7 @@ export function failPersuasion(s,p,reason){
 // own roster and current sight. Old reports never disclose present loyalty.
 export function persuasionEligibility(s,id,faction,cityId,context=talentContext(s,faction)){
  if(context.observer!==faction)context=talentContext(s,faction);
- const owned=context.serving.get(id),p=s.campaign.talent.projects[talentKey(id,faction)],w=willingness(s,id,faction,context),fail=reason=>({ok:false,reason,...w});
+ const owned=context.serving.get(id),p=s.campaign.talent.projects[talentKey(id,faction)],w=willingness(s,id,faction,context,cityId),fail=reason=>({ok:false,reason,...w});
  if(s.cities.find(c=>c.id===cityId)?.owner!==faction)return fail('invalid');
  if(!owned||owned.faction===faction||!context.visibleTargets.has(id))return fail('unknown');
  if(isLord(s,id,owned.faction))return fail('lord');
@@ -243,7 +295,7 @@ export function persuasionEligibility(s,id,faction,cityId,context=talentContext(
  return {...path,reason:'ready',...w,tentative:true};
 }
 export function talentEligibility(s,id,faction,cityId,mode,context=talentContext(s),{ignoreCooldown=false}={}){
- const t=s.campaign.talent,record=t.records[id],w=willingness(s,id,faction,context),p=t.projects[talentKey(id,faction)],free=s.campaign.domestic.people.find(p=>p.id===id),owned=context.serving.get(id),now=s.campaign.day;
+ const t=s.campaign.talent,record=t.records[id],w=willingness(s,id,faction,context,cityId),p=t.projects[talentKey(id,faction)],free=s.campaign.domestic.people.find(p=>p.id===id),owned=context.serving.get(id),now=s.campaign.day;
  const fail=reason=>({ok:false,reason,...w});
  if(!record||s.cities.find(c=>c.id===cityId)?.owner!==faction)return fail('invalid');
  const lowOffer=()=>p&&p.state!=='CLOSED'&&p.mode===mode&&p.grade<expectedGrade(s,id,faction,mode);

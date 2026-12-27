@@ -29,6 +29,9 @@ try{
  const page=await seeded(planning);await page.locator('[data-action="faction-diplomacy"]').click();await page.locator('.diplomacy-panel').waitFor();assert.equal(await page.locator('.diplomatic-direction').count(),3);
  if(!process.argv.includes('--relations-only')){
   const visitors=newCampaign(281,'coalition-190','cao');
+  // Keep the same two-gift fixture as the approval regression test.
+  visitors.campaign.diplomacy.relations['force-17:force-19']=0;
+  visitors.campaign.diplomacy.wars['force-17:force-19'].active=true;
   for(const f of ['force-18','force-19'])prepareGrainBuyer(visitors,f);
   const gifts=()=>visitors.campaign.diplomacy.proposals.filter(q=>q.status==='pending'&&q.factions[1]==='cao'&&q.clauses[0].gift);
   untilDiplomatic(visitors,()=>gifts().length>=2&&visitors.campaign.phase==='executing',10);
@@ -95,7 +98,10 @@ try{
  assert.equal(await page.locator('.diplomatic-relations-table').isVisible(),true);
  await page.screenshot({path:out+'/planning-desktop.png'});
  const matrix=page.locator('.diplomatic-relations-table'),sunce=matrix.locator('[data-diplomatic-faction="sunce"]'),yuan=matrix.locator('[data-diplomatic-faction="yuan"]');
- assert.equal(await matrix.locator('thead th').count(),20);
+ assert.equal(await matrix.locator('thead th').count(),21);
+ assert.equal(await sunce.locator('[data-diplomatic-action="contain"]').getAttribute('data-unlocked'),'true');
+ assert.equal(await sunce.locator('[data-diplomatic-action="alliance"]').innerText(),'60');
+ assert.equal(await sunce.locator('[data-diplomatic-action="aid"]').innerText(),'70');
  assert.equal(await sunce.locator('[data-diplomatic-relation]').innerText(),'55');assert.equal(await sunce.locator('[data-diplomatic-multiplier]').innerText(),'120%');
  assert.equal(await sunce.locator('[data-diplomatic-action="border"]').innerText(),'议价');assert.equal(await sunce.locator('[data-diplomatic-action="buyGrain"]').getAttribute('data-unlocked'),'true');
  assert.equal(await yuan.locator('[data-diplomatic-action="border"]').innerText(),'议价');

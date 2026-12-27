@@ -42,7 +42,7 @@ import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
 import {domesticEffects} from './passives.mjs';
 import {relationshipInfo} from './relationships.mjs';
 import {canFundHire} from './personnel-budget.mjs';
-import {expectedGrade,persuasionStep,knownTalentWorld,serviceProgress,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
+import {earnEndorsement,expectedGrade,persuasionStep,knownTalentWorld,serviceProgress,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
 import {initializeTalent,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
 import {unknownTalent,discoverTalent,seekIntroductions} from './talent-search.mjs';
 import {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
@@ -617,6 +617,7 @@ function complete(s,a,c){
  if(x.assistance?.kind==='market'&&!earnedLead&&factor<1)details+='。'+(factor?'集市只办成一部分':'集市未能办成')+'，未获商人引荐';
  if(earnedLead)details+='。'+(effectiveTrade?'通商促成':supplied?'筹粮促成':'')+opportunityName(earnedLead)+'，下旬起可用';
  const supervision=valid?supervisionReceipt(x,extraQuantity,withHelper(unsupervised),chance):null;
+ if(supervision&&productive&&factor>=1)earnEndorsement(s,c,supervision);
  if(supervision?.points){
   // Replay no actions. Compare only this same roll, with the same helper and
   // trait floors. A change in grade does not promise space for more goods.

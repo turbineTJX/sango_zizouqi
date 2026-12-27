@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 340,
-  "referenceHash": "57bcff62cd22e06143806d09e0ce825b6fc3ac445027de956b8c693598da42eb",
+  "screenshots": 344,
+  "referenceHash": "065217883c990a9caa92cee6f0a12d4e22fe66307efb06656717a94c40c3e25f",
   "items": [
     {
       "id": "action-115",
@@ -368,6 +368,7 @@
         "loyalty-assigned",
         "talent-sponsor",
         "talent-sponsor-mobile",
+        "talent-local-fit",
         "talent-rapport",
         "traits-contacts",
         "traits-recruit",
@@ -466,7 +467,9 @@
         "expedition-route",
         "expedition-review",
         "expedition-long-route",
-        "expedition-landscape"
+        "expedition-landscape",
+        "expedition-intelligence",
+        "expedition-intelligence-mobile"
       ]
     },
     {
@@ -657,7 +660,8 @@
       "id": "action-49",
       "name": "设置外交目标",
       "screenshots": [
-        "diplomacy"
+        "diplomacy",
+        "diplomacy-alliance"
       ]
     },
     {

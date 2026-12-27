@@ -157,6 +157,10 @@ test('AI uses real candidates and ruler valuation, never supplies player approva
 });
 test('foreign gifts need no player appointment and prompt only for the live version at planning',()=>{
  const s=newCampaign(281,'coalition-190','cao');
+ // Remove the opening grain partner in this two-gift approval fixture.
+ // In an ordinary game Tao Qian can buy from Kong Rong immediately.
+ s.campaign.diplomacy.relations['force-17:force-19']=0;
+ s.campaign.diplomacy.wars['force-17:force-19'].active=true;
  for(const f of ['force-18','force-19'])prepareGrainBuyer(s,f);
  const incoming=state=>state.campaign.diplomacy.proposals.filter(p=>p.factions[1]==='cao'&&p.status==='pending'&&p.clauses[0].gift);
  waitFor(s,()=>incoming(s).length>=2,10);

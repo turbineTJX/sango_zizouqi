@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign} from './helpers/auto-domestic-campaign.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {finishDomesticDay} from '../domestic.mjs';
-import {appendActivityNode} from '../activity-nodes.mjs';
+import {observeFixtureCity} from './helpers/observed-city.mjs';
 import {advanceDiplomacy} from '../diplomacy.mjs';
 import {advanceScouting,dispatchScout,scoutAssignment} from '../scouting.mjs';
 import {scoutVisionProxy} from '../scouting-state.mjs';
@@ -103,23 +103,27 @@ test('diplomatic delivery conveys the original event date without creating or re
   const before=structuredClone(records(s));
   assert.equal(before[known.id].day,1);
   assert.equal(before[hidden.id],undefined);
-  const fact=appendActivityNode(s,{sourceId:'diplomatic-sighting',category:'battle',phase:'result',
-    faction:'cao',cityId:'town-12',text:'濮阳战报',result:{armyId:hidden.id}});
+  observeFixtureCity(s,'town-23','cao',1);
+  observeFixtureCity(s,'town-27',observer,1);
   nextDate(s);
   nextDate(s);
-  const info={nodeId:fact.id,day:fact.day,text:fact.text};
-  const clause={id:1,kind:'intelligence',from:'cao',to:observer,information:[info],effectiveDay:3,status:'waiting'};
+  const clause={id:1,kind:'intelligence',from:'cao',to:observer,enemy:'sunce',effectiveDay:3,status:'waiting'};
+  const exchange={...clause,id:2,from:observer,to:'cao'};
   const diplomacy=s.campaign.diplomacy;
   // Begin at the delivery step of an already signed intelligence clause.
   diplomacy.contracts.push({id:diplomacy.nextId++,version:1,goal:'intelligence',status:'signed',
-    factions:['cao',observer],sites:{cao:'xuchang',yuan:'ye'},clauses:[clause],escrow:[]});
+    factions:['cao',observer],sites:{cao:'xuchang',yuan:'ye'},clauses:[clause,exchange],escrow:[]});
   advanceDiplomacy(s);
   assert.equal(clause.status,'done');
-  assert.deepEqual(diplomacy.policies[observer].intelligence,[{nodeId:fact.id,day:1,text:fact.text}]);
+  const dispatch=s.campaign.vision.factions[observer].dispatches['town-23'];
+  assert.equal(dispatch.day,1);
+  assert.equal(dispatch.receivedDay,3);
+  assert.equal(dispatch.from,'cao');
+  assert.equal(exchange.status,'done');
   assert.deepEqual(records(s),before);
   nextDate(s);
   advanceDiplomacy(s);
-  assert.equal(diplomacy.policies[observer].intelligence.length,1);
+  assert.equal(s.campaign.vision.factions[observer].dispatches['town-23'].receivedDay,3);
   assert.deepEqual(records(s),before);
 });
 

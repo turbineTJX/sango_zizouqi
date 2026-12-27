@@ -24,20 +24,20 @@ const mapping=`
 同意本页提案|proposals proposals-approved|打开内政提案 → 按需筛选提案类型 → 核对各城开支和“同意可办”旁的数量 → 点“同意可办”|只同意当前筛选下能办理的提案。预算不足的项目需另行处理。
 委托太守审批|governor-delegation governor-delegated|先从城市人事任命太守 → 主界面内政 → 城市重心与审批 → 找到本城 → 开启太守审批|任命与审批委托分开。再次关闭可收回委托；更换、解除、离城或易主后须重新委托。太守按本城实际资源代批或缓办，汇报收支及异常；未委托时保留人员事务、费用和耗时。
 修改城市保留预算|budget budget-draft budget-saved payroll-spending payroll-arrears|城市详情 → 收支预算 → 比较未来一旬的收入、支出、预留和结余 → 修改保留金、保留粮 → 保存预算|在“未来一旬支出”分项查看建设与科研、日常内政、军务与武备、人才事务、驻军维持费、出征补兵、月俸、补发欠薪、外交与履约、调运金。驻军和在外军团的口粮另看粮食预算。月俸按官阶计算，上旬预留三分之一，中旬累计预留三分之二，月底发放。欠薪记在武将个人名下，同一势力内调任后由新发薪城承接。每旬优先补发旧欠。筹划时若城金足够，可在“本城薪册”点“补清欠薪”。整月未发时，首月忠诚减4点，连续第二月减6点，之后每月减8点。部分欠薪按比例扣减，补齐后仅恢复欠薪所损忠诚的一半，向下取整。粮食收入按预计入仓量显示。调高保留粮可动用预留仓位，仍须实际收获。三级、四级、五级粮仓分别可存5.5万、8.5万、12.5万粮，此后每级再加1万。重置恢复已保存值，关闭不提交。
-安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent-sponsor talent-sponsor-mobile talent-rapport traits-contacts traits-recruit traits-recruit-landscape talent-signed talent-history loyalty-roster payroll-directory payroll-demotion|在城市“委任”中选“人才”，或从忠诚偏低提醒点“人才事务” → 查看周边在野人才并任命负责人 → 在“人才名册”的“任职”页展开“人才接洽” → 在“薪册”查看官阶、月俸和忠诚|负责人自动选事、挑人并议定官阶。点“周边在野”可看举荐、意愿、进度和拟授待遇。五个三国历史剧本中，部分人才会到心仪势力的主城求仕。本城接待“有意来投”者每次30金，普通登用每次180金。整旬留城无事可办时，负责人自动访贤。识才可多荐一人，延揽可加快在野登用。劝说改仕时，负责人会从当前可见邻城中寻找忠诚偏低、没有带兵或外派的合适人选，考虑君主交情、故交引荐和用人缺口。君主、太守和新入仕未满90天者不接受劝说。每次赴访240金，最多三次拜访，须有两轮成功。一次失利间隔30天，谈崩后同势力90天内不能再访。部分达成不计，出色或延揽也不能一次签约。离间另付240金，普通成功降低12点忠诚，之后仍须劝说。登用和劝说都要在旬末复核。发薪城有欠薪或扣除已有开支后负担不起新人一个月的月俸，不能签约。筹划时在“薪册”点“调阶”或在城市“收支预算”的“本城薪册”操作。一至五阶月俸依次为15、30、45、90、180金。升阶不直接加忠诚，每降一阶立即扣12点，签约后90天内首次低于承诺官阶再扣15点。低忠诚可安排安抚，基础费用120金，办理10天，普通成功恢复15点。
+安排人才工作|loyalty-warning loyalty-talent loyalty-appointment loyalty-assigned talent-sponsor talent-sponsor-mobile talent-local-fit talent-rapport traits-contacts traits-recruit traits-recruit-landscape talent-signed talent-history loyalty-roster payroll-directory payroll-demotion|在城市“委任”中选“人才”，或从忠诚偏低提醒点“人才事务” → 查看周边在野人才并任命负责人 → 签约后可在“日志”中查看奏报 → 在“人才名册”的“任职”页展开“人才接洽” → 在“薪册”查看官阶、月俸和忠诚|负责人自动选事、挑人并议定官阶。点“周边在野”可看举荐、意愿、进度和拟授待遇。“本城补缺”列出人选能接手的差事和现有替手的最高能力。例如庐江农商最高65，蒋琬有93。太守成功督办后90天内可保举一位已知下落的故旧，意愿加12，签约后用掉这次机会。五个三国历史剧本中，部分人才会到心仪势力的主城求仕。本城接待“有意来投”者每次30金，普通登用每次180金。整旬留城无事可办时，负责人自动访贤。识才可多荐一人，延揽可加快在野登用。劝说改仕时，负责人会从当前可见邻城中寻找忠诚偏低、没有带兵或外派的合适人选，考虑君主交情、故交引荐和用人缺口。君主、太守和新入仕未满90天者不接受劝说。每次赴访240金，最多三次拜访，须有两轮成功。一次失利间隔30天，谈崩后同势力90天内不能再访。部分达成不计，出色或延揽也不能一次签约。离间另付240金，普通成功降低12点忠诚，之后仍须劝说。登用和劝说都要在旬末复核。发薪城有欠薪或扣除已有开支后负担不起新人一个月的月俸，不能签约。筹划时在“薪册”点“调阶”或在城市“收支预算”的“本城薪册”操作。一至五阶月俸依次为15、30、45、90、180金。升阶不直接加忠诚，每降一阶立即扣12点，签约后90天内首次低于承诺官阶再扣15点。低忠诚可安排安抚，基础费用120金，办理10天，普通成功恢复15点。
 派遣侦察|map opening-officer opening-destinations opening-preview scout-source scout-cities scout-officers traits-scout traits-road scout-endpoint-map local-scout scout-via scout-legs scout-running scout-completed scout-landscape player-handoff opportunity-market|点首旬侦察目标或从“侦察”选城 → 选本城武将或打开执行人表 → 选去处或在地图选点 → 核对预计收获、用时和费用 → 派遣 → 安排内政或返回舆图|例如从许昌出发，鄢陵本旬可达。想探明汝南守军则需走得更远。点路段数查看路线，点收获项数查用途。派出城有商税法时，商路可供开市或出使。派出城有运作中的瞭望塔时，图志也可加快守城准备。驻点留探在抵达的节点保留最长视野，可带回图志、入城访贤。沿路设哨在路段保留最长视野，可探明商路。踏勘沿途留探70天，兼得商路和图志，不访贤。识才入城可访两人。抵达终点时，原有的当地侦察视野若剩余时间超过十天，只更新情报。可选正在办理内政的武将、太守或原侦察负责人。派遣前核对将解除的职务、在办事务和剩余天数，点“明细”查看目标及费用。点“立即执行”会解除所列职务并中止当前事务，点“返回”保留原工作。派遣后先待出发，实际执行才开始扫描，取消或读档不会提前探出贼寨；斥候每旬走27.5点，沿路观察野外军团，到达节点才探明当地据点和贼寨。费用为每4天10金，不足4天按4天计，确认时从派出城一次付清；余额不足不派遣，途中停止不退费。抵达后斥候消失并释放负责人，已留下的视野与据点情报保留。沿途留下固定地点的临时视野，类似侦察守卫；斥候离开或停止后，覆盖区域到期前仍实时可见，有其它覆盖则继续可见。
 调整侦察路线|scout-via scout-legs
-查看报告|scout-contacts scout-report opening-intel|打开“侦察” → 展开在途任务的“情报” → 核对对象和观察日期 → 点“查看” → 返回|首旬侦察完成后，也可从旬收获查看探报。
+查看报告|scout-contacts scout-report opening-intel|打开“侦察” → 展开在途任务的“情报” → 核对对象和观察日期 → 点“查看” → 返回|首旬侦察完成后，也可从旬收获查看探报。出征页若引用他方转报，只显示观察时的驻兵数、来源和时间。转报不提供实时视野和武将忠诚。
 停止侦察|scout-running
 新增城内部队|troop-list troop-officer troop-officer-landscape troop-edit troop-configured troop-review|城市 → 军事 → 编制 → 新增并选择主将 → 设置兵种、兵力和装备 → 确认该队 → 核对本次变更与全城编制 → 确认编制
 调整城内部队|troop-list troop-edit troop-review|编制列表 → 修改目标队 → 调整兵种、兵力、装备 → 确认该队 → 核对本次变更与全城编制 → 确认编制|现役表示当前兵力。若本城无法补充现有兵种或装备，可以保留或调减现役，也可以改为本城支持的配置后补兵。返回保留草稿，取消不扣费。
 解散城内部队|troop-list troop-disband troop-disband-review|编制列表 → 解散目标队 → 核对返还预备兵、转入城内的伤兵与剩余驻军 → 确认编制|现役可立即用于同一份编制；随队伤兵进入城市伤兵池，恢复后才能整补。
-从现有部队出征|expedition-select expedition-roles expedition-route expedition-review expedition-long-route expedition-landscape||核对拟携粮、每日耗粮、无补给续航、预计行程和可用守军。远征时查看去程与原路往返的粮需。图中张辽从陈留到汝南去程需 1,060 粮，原路往返需 2,120 粮，均预计可供。换将、增兵或改道后请重看预计结果。守军只计留城且主将在场的现役兵。确认立即出发会中止可解除的旧工作，外出人员须先返城。
+从现有部队出征|expedition-select expedition-roles expedition-route expedition-review expedition-long-route expedition-landscape expedition-intelligence expedition-intelligence-mobile||核对拟携粮、每日耗粮、无补给续航、预计行程和可用守军。远征时查看去程与原路往返的粮需。图中张辽从陈留到汝南去程需 1,060 粮，原路往返需 2,120 粮，均预计可供。攻城前看“战前军情”。图中去合肥要23天，刘表的停战还剩21天，最后2天侧翼可能受袭。寿春方向的兵数取自已知军情，估算路程不代表已派援军。再看看谁能接手出征将领的差事。换将、增兵或改道后请重看预计结果。守军只计留城且主将在场的现役兵。确认立即出发会中止可解除的旧工作，外出人员须先返城。
 出征前临时编制|expedition-select troop-list troop-edit expedition-select|出征选队 → 编制 → 新增或调整部队 → 返回选队 → 任命并选路 → 下令
 移除已选部队|expedition-select expedition-landscape|已选部队条 → 点目标队的“×”|只取消本次选择，不解散部队。
 讨伐贼寨|bandit bandit-expedition expedition-roles bandit-target expedition-review|点已发现的贼寨 → 查看守军 → 选择派出城 → 选队与任命 → 核对路线和终点 → 下令|贼寨与府同地时，可沿贼寨标记的引线核对位置。右侧列出出发城和目标贼寨。
 增援与护路|expedition-select expedition-route march-route|选来源城或军团 → 出征或调动 → 选战场或道路节点 → 确认军令|部队抵达后才参加增援或驻守。
-下达调动或改令|army-card march-route march-review
+下达调动或改令|army-card march-route march-review||若目标是其他势力的城，核对页还会列出战前军情，对照停战余期和行程后再下令。
 返城或驻守节点|march-route march-review
 重置行军路线|march-route
 切换行军方式|army-menu march-mode
@@ -53,13 +53,13 @@ const mapping=`
 完成后执行|timing waiting
 返回修改|timing
 取消等待命令|waiting waiting-people|日志 → 命令 → 指向或点按头像核对姓名、事务、状态和剩余天数 → 取消命令|取消命令会保留仍在办理的事务。头像右上方的“×”会中止该武将的事务，请留意区别。
-设置外交目标|diplomacy
+设置外交目标|diplomacy diplomacy-alliance||面对共同强敌，交情为零也可谈60天“相约限援”。交情达到60可谈180天“联合抗敌”。两种约定都让双方互不侵犯，并限制对共同敌人的军事支援。想让对方派兵，交情达到70后另谈“争取援军”。“互通情报”要求交情达到50，双方各交近60天亲察的驻兵军报，只有两方都能获得新情报才交换。
 设置外交底线|diplomacy-budget
 委任使臣|diplomacy-cities diplomacy-officers opportunity-envoys local-envoys traits-envoy diplomacy-appoint|外交 → 委任使臣 → 对应方向 → 城市表 → 点作风查看出使预估 → 比较引荐减免、洽谈时间、费用和回礼 → 委任|引荐减免已计入费用和洽谈天数。卷轴代表名士荐书，齿轮代表工匠来投。指向图标查看用途，点开可核对所有回礼。派出城有商税法时，商路可直接供使臣使用，与开市共用一次。已有商人引荐就先用引荐。借商路开市获利后，原侦察人出使可把接洽费或首轮洽谈工作量减至四分之一，换第三人可减至十分之一。委任不同的人可省接洽费或缩短首轮洽谈。折冲使臣办交好或交涉，洽谈进度翻倍，实际履约后派出城可兼得荐书和工匠。暂无合适方案时按同一示例比较。出使与谈判由使臣自行办理，最终条款须双方批准。有内政冲突时选择立即或完成后执行。
 解除使臣或取消待任|diplomat-assigned|外交 → 展开委任使臣并召回使臣，或在返城后安排中取消安排
 批准外交方案|diplomacy-visitors diplomacy-proposal diplomacy-terms diplomacy-approved|旬初点外交 → 待你答复，或从战略奏报点核阅方案 → 逐条核对双方给予的内容和期限，指向条款查看地点与生效条件 → 按需展开条款与进度 → 批准|对方派使来访时，无需委任我方使臣即可答复。君主办事、随军或在途时也能批准已有方案。签署时仍查原收支城的归属和库存。对方可能为购粮、补兵或求援先来赠礼。收礼只改善交情，后续提议仍须另行答复。“收支地点”只说明双方收付款来源；列出“移交城池”才代表交城。普通换城须双方各有至少两座主城，按城池价值、地理得失与补偿议价，交情只影响报价倍率，战时也可办理；减少战线可提出单方割地停战，交城后才生效停战。都城及最后原有主城不能交出。
 交涉或否决方案|diplomacy-visitors diplomacy-proposal diplomacy-waiting|旬初点外交 → 待你答复 → 交涉或否决|旬内暂停后可点“提议”查看条款和答复日期。等对方答复时，展开“条款与进度”仍可交涉或否决。交涉会撤回原批准，否决会结束本次接洽。
-查看履约|diplomacy-approved diplomacy-terms
+查看履约|diplomacy-approved diplomacy-terms||互换军报时，双方须各有一至三份能更新对方记录的亲察军报，否则两边都不会交付。限援、同盟等约定要守满期限才能改善交情。
 释放本方所俘人员|prisoner release-confirm release-result
 赎回己方被俘人员|captive ransom-confirm ransom-result|被俘人物详情 → 赎回 → 核对姓名和赎金 → 确认|取消不扣费，获释后仍须沿路返城。
 通过外交交换俘虏|prisoner-exchange|打开“外交” → 在待答复的方案中核对双方交换的俘虏与附加条款 → 批准 → 双方签署后从“条约与履约”核对实际交接|批准后还要完成押送。可展开“条款与进度”核对履约情况。
@@ -112,7 +112,7 @@ const mapping=`
 查阅指引|start-guide guide desktop-manual-settings desktop-manual-catalogue||首页“新手指引”进入桃园初战。点“开局提示”回首页重看短提示，按 Esc 跳过。按 F1 查规则。电脑版从“设置”或“全部指引”打开“操作手册”，按 Esc 返回游戏。
 设置指引偏好|settings guide
 查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次进入非教学战斗 → 入门 → 操作 → 先去布阵，开战后继续 → 用兵 → 状态 → 完成新手指引|指引期间暂停。点“关闭全部新手指引”、叉号或按 Esc 跳过剩余指引，后续不再自动弹出。右上问号可重看战场指引，F1 打开当前页面的分步导览。
-编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始游戏|七个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；初始条约不产生费用或功绩。游戏保留剧本及人物快照。
+编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始游戏|七个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；“和平无约”允许开局后宣战。停战、互不侵犯和同盟按设定天数生效，初始条约不产生费用或功绩。游戏保留剧本及人物快照。
 交换与管理剧本|scenario-editor-overview scenario-editor-factions|剧本编辑器 → 导入剧本、导出剧本或目录删除 → 确认|导入完整校验后写入，重复编号另存副本；删除前确认，不影响已开局进度。若另一窗口已修改同一剧本，可将本窗草稿另存副本。
 编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 按名称、原主或羁绊查找 → 选择宝物 → 修改名称与效果，可选26种羁绊之一并设为加1、2或3点，或调整武器属性增幅 → 保存配置|《吴子》默认加先锋2点，详情可查兵书取意。保存后用于新局，已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页点“武将编辑”，或战役页点“武将编辑器” → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。

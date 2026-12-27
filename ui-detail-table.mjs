@@ -7,9 +7,9 @@ export function detailLink(title,groups,label='查看详情'){
 }
 
 // Keep structured values intact. A name can itself contain punctuation.
-export function listDetail(title,columns,rows,unit='项',label=rows.length+' '+unit){
+export function listDetail(title,columns,rows,unit='项',label=rows.length+' '+unit,wide){
  if(!rows.length)return '无';
- return `<button type="button" class="list-detail-link" data-list-detail="${esc(JSON.stringify({title,columns,rows}))}" aria-haspopup="dialog" aria-label="${esc(title+'，'+label)}">${esc(label)}</button>`;
+ return `<button type="button" class="list-detail-link" data-list-detail="${esc(JSON.stringify({title,columns,rows,wide}))}" aria-haspopup="dialog" aria-label="${esc(title+'，'+label)}">${esc(label)}</button>`;
 }
 export function routeDetailLink(names){
  return listDetail('路线详情',['路段','起点','终点'],names.slice(1).map((to,i)=>[i+1,names[i],to]),'段');
@@ -24,6 +24,7 @@ export function openListDetail(trigger,render=listDetailTable){
  const data=columnHelp?{title:columnTitle}:JSON.parse(trigger.dataset.listDetail);
  const dialog=document.createElement('dialog');
  dialog.className='modal list-detail'+(columnHelp?' column-explanation':'');
+ if(data.wide)dialog.classList.add('wide-list');
  if(columnHelp)dialog.setAttribute('aria-describedby','column-description');
  dialog.setAttribute('aria-labelledby','list-detail-title');
  dialog.innerHTML=`<header class="modal-header"><h2 id="list-detail-title">${esc(data.title)}</h2><button type="button" class="close-button" aria-label="关闭">×</button></header><div class="modal-body" tabindex="0">${columnHelp?'<p id="column-description">'+esc(columnHelp)+'</p>':render(data)}</div><footer class="modal-footer"><button type="button" class="button secondary">返回</button></footer>`;

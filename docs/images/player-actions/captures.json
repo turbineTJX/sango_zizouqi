@@ -572,8 +572,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-16T07:46:21.247Z",
-    "sourceHash": "569bd4e14f6ea6c79f8b46f4752d89799846c4525dcbfd48d43149845190cd28"
+    "capturedAt": "2026-12-27T06:06:38.426Z",
+    "sourceHash": "c9488da1ecc2799f8e230233b84bec49e6461bf4b619663d3ebc4f340d6fbf3e"
   },
   "diplomacy-appoint": {
     "title": "先选出发城市再选使臣",
@@ -2492,8 +2492,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-14T15:49:59.431Z",
-    "sourceHash": "f2fb230e05efc0de1adcfa6b4a913fa24fe95d3fac53cd4ac11e8ad551348df4"
+    "capturedAt": "2026-12-27T06:11:08.360Z",
+    "sourceHash": "4bba92473656d9aecb3e9d8519f4fd190f4780a749a14b257d75de07c470b669"
   },
   "scenario-landscape-schedule": {
     "title": "手机横屏人物日期配置",
@@ -3416,8 +3416,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:06:06.078Z",
-    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
+    "capturedAt": "2026-12-27T06:06:16.035Z",
+    "sourceHash": "8fee1d2733dee6eb2e7b4c13de2db90645f99455bdcd1fdfa763c9607368dd6e"
   },
   "talent-sponsor-mobile": {
     "title": "手机横屏查看举荐和接洽进展",
@@ -3428,8 +3428,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-20T16:06:06.612Z",
-    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
+    "capturedAt": "2026-12-27T06:06:16.567Z",
+    "sourceHash": "8fee1d2733dee6eb2e7b4c13de2db90645f99455bdcd1fdfa763c9607368dd6e"
   },
   "talent-rapport": {
     "title": "比较人才负责人接洽同一人时的预估进展",
@@ -3444,7 +3444,7 @@
     "sourceHash": "b88e1b80f8628b749bf141397630b28d8fb1c30ed684b4acc250ebba45e41dc6"
   },
   "talent-signed": {
-    "title": "胡车儿签约，查看举荐、经办、接洽次数和实际总费用",
+    "title": "在日志奏报查看胡车儿签约和经办记录",
     "file": "images/player-actions/talent-signed.webp",
     "group": "talentPay",
     "sample": "官渡本地接洽演示，许昌增兵一千，胡车儿在第120天签约",
@@ -3452,8 +3452,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:06:12.015Z",
-    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
+    "capturedAt": "2026-12-27T06:06:22.918Z",
+    "sourceHash": "8fee1d2733dee6eb2e7b4c13de2db90645f99455bdcd1fdfa763c9607368dd6e"
   },
   "talent-history": {
     "title": "在人才名册回看签约记录",
@@ -3464,8 +3464,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:06:13.583Z",
-    "sourceHash": "dc072f5631c054b30ca101467f5405284790a1900e2de63bc5b782fb335e9ebb"
+    "capturedAt": "2026-12-27T06:06:23.892Z",
+    "sourceHash": "8fee1d2733dee6eb2e7b4c13de2db90645f99455bdcd1fdfa763c9607368dd6e"
   },
   "traits-guide": {
     "title": "典籍按用途分组，展开特性查看用法和代表武将",
@@ -4402,5 +4402,53 @@
     },
     "capturedAt": "2026-12-27T05:51:29.632Z",
     "sourceHash": "7f1f9d866ac06f7ef936bfbfc4c674024e065ad8203fdfd1130fc4eb43662bf5"
+  },
+  "talent-local-fit": {
+    "title": "庐江的人才官比较本城农商人手，程普保举蒋琬",
+    "file": "images/player-actions/talent-local-fit.webp",
+    "group": "statecraft",
+    "sample": "保举演示，设定蒋琬在庐江，太守程普与他相熟且有督办成果",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T06:09:47.755Z",
+    "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
+  },
+  "diplomacy-alliance": {
+    "title": "联合抗敌的期限、限援义务和使臣方向",
+    "file": "images/player-actions/diplomacy-alliance.webp",
+    "group": "statecraft",
+    "sample": "赤壁孙权开局，刘备与孙权和平，交情65",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T06:09:51.377Z",
+    "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
+  },
+  "expedition-intelligence": {
+    "title": "出征前比较停战余期、去程和邻城军报",
+    "file": "images/player-actions/expedition-intelligence.webp",
+    "group": "statecraft",
+    "sample": "赤壁孙权第21天，吕蒙议和，潘璋与徐琨分探合肥和寿春",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T06:10:05.234Z",
+    "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
+  },
+  "expedition-intelligence-mobile": {
+    "title": "手机横屏核对合肥守军与寿春方向",
+    "file": "images/player-actions/expedition-intelligence-mobile.webp",
+    "group": "statecraft",
+    "sample": "赤壁孙权第21天，吕蒙议和，潘璋与徐琨分探合肥和寿春",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-27T06:10:05.979Z",
+    "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
   }
 }

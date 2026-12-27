@@ -251,7 +251,8 @@
         "data/design/historical-service.mjs",
         "ai-policy/personnel-retention.mjs",
         "serving-people.mjs",
-        "personnel-journey.mjs"
+        "personnel-journey.mjs",
+        "ui-detail-table.mjs"
       ],
       "actions": [
         "安排人才工作"
@@ -285,7 +286,8 @@
         "scouting-view.mjs",
         "scouting-state.mjs",
         "strategic-vision.mjs",
-        "data/design/strategic-scouting-rules.mjs"
+        "data/design/strategic-scouting-rules.mjs",
+        "strategic-scouting-ai.mjs"
       ],
       "actions": [
         "查询敌情"
@@ -307,7 +309,10 @@
         "troop-allocation.mjs",
         "troop-equipment.mjs",
         "army-appointments.mjs",
-        "army-appointments-view.mjs"
+        "army-appointments-view.mjs",
+        "strategic-vision.mjs",
+        "talent-core.mjs",
+        "diplomacy-relations.mjs"
       ],
       "chapters": [
         "城市部队与出征"
@@ -356,7 +361,9 @@
         "army-setup-view.mjs",
         "army-appointments.mjs",
         "army-appointments-view.mjs",
-        "data/design/movement-rules.mjs"
+        "data/design/movement-rules.mjs",
+        "strategic-command.mjs",
+        "strategic-vision.mjs"
       ],
       "chapters": [
         "军团行军与整军"
@@ -419,7 +426,9 @@
         "diplomatic-labels.mjs",
         "diplomatic-travel.mjs",
         "diplomatic-proposals.mjs",
-        "diplomatic-operations.mjs"
+        "diplomatic-operations.mjs",
+        "ai-policy/diplomatic-purpose.mjs",
+        "strategic-vision.mjs"
       ],
       "chapters": [
         "外交与俘虏"
@@ -575,7 +584,11 @@
         "ai-policy/faction-assessment.mjs",
         "ai-policy/defense-threats.mjs",
         "ai-policy/transport-route.mjs",
-        "ai-policy/departure.mjs"
+        "ai-policy/departure.mjs",
+        "strategic-ai.mjs",
+        "ai-policy/faction-coordination.mjs",
+        "ai-policy/diplomatic-purpose.mjs",
+        "strategic-scouting-ai.mjs"
       ],
       "actions": [
         "全 AI 观察"

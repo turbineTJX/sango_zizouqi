@@ -17,7 +17,7 @@ import {scoutAssignments,scoutVisionProxy} from './scouting-state.mjs';
 import {activityByFaction,activityByDay} from './activity-query-index.mjs';
 import {metropolitanRegions,regionContains} from './metropolitan-region-data.mjs';
 import {regionalWatchtower} from './regional-watchtower.mjs';
-import {cityReportData} from './city-military.mjs';
+import {cityReportData,reportedCityMilitary} from './city-military.mjs';
 
 const perspective=Symbol('intelligence perspective');
 const origin=Symbol('intelligence origin');
@@ -119,7 +119,7 @@ export function battleVisible(s,r,faction=playerFaction(s),sources=null){
 }
 export function initializeVision(s){
  const factions=[...new Set(s.cities.map(c=>c.owner).filter(f=>f!=='neutral'))];
- s.campaign.vision={version:3,explored:'national',factions:Object.fromEntries(factions.map(f=>[f,{cities:{},armies:{},towers:{},scouted:[],nextSightId:1,battles:[],chronicle:clone(s.logs)}]))};
+ s.campaign.vision={version:3,explored:'national',factions:Object.fromEntries(factions.map(f=>[f,{cities:{},dispatches:{},armies:{},towers:{},scouted:[],nextSightId:1,battles:[],chronicle:clone(s.logs)}]))};
  // Geography and the opening political map are common knowledge; garrisons are not.
  for(const record of Object.values(s.campaign.vision.factions))for(const c of s.cities)record.cities[c.id]={day:null,owner:c.owner,data:null};
  updateVision(s);
@@ -137,6 +137,7 @@ export function updateVision(s){
   }
   for(const c of s.cities)sight.set(c.id,c.owner===f||visible(c));
   for(const c of s.cities)if(sight.get(c.id)){
+   delete record.dispatches[c.id];
    let observed=observedCities.get(c.id);
    if(!observed){const data=cityReportData(s,c);observed={data,signature:JSON.stringify([s.campaign.day,data])};observedCities.set(c.id,observed);}
    if(observationSignatures.get(record.cities[c.id])===observed.signature)continue;
@@ -168,11 +169,38 @@ export function updateVision(s){
   if(record.chronicle.length>chronicleLimit)record.chronicle.length=chronicleLimit;
  }
 }
+// An exchanged dispatch is a remembered troop count, never a sight source,
+// a city snapshot, or authority to inspect a named officer.
+export function dispatchOffers(s,faction,enemy){
+ const reports=s.campaign.vision?.factions[faction]?.cities||{};
+ return Object.values(reports).filter(r=>r.owner===enemy&&r.data&&!r.data.observedOwner&&r.day>=s.campaign.day-60)
+  .map(r=>({from:faction,owner:enemy,cityId:r.data.id,day:r.day,troops:reportedCityMilitary(r.data).troops}))
+  .sort((a,b)=>b.day-a.day||b.troops-a.troops||a.cityId.localeCompare(b.cityId));
+}
+export function receivedDispatch(s,id,faction=playerFaction(s)){
+ const base=s[origin]||s,record=base.campaign.vision?.factions[faction],note=record?.dispatches[id];
+ if(!note||note.day<=record.cities[id].day||cityVisible(base,id,faction))return null;
+ return note;
+}
+export function exchangeDispatches(s,clauses){
+ // Both sides must gain information. Decide both deliveries before writing either.
+ const deliveries=clauses.map(c=>{
+  const receiver=s.campaign.vision.factions[c.to];
+  const offers=dispatchOffers(s,c.from,c.enemy).filter(r=>r.day>Math.max(receiver.cities[r.cityId].day,receiver.dispatches[r.cityId]?.day||0)&&!cityVisible(s,r.cityId,c.to));
+  return {to:c.to,notes:offers.slice(0,3)};
+ });
+ if(deliveries.length!==2||deliveries.some(x=>!x.notes.length))return null;
+ for(const {to,notes} of deliveries)for(const note of notes)s.campaign.vision.factions[to].dispatches[note.cityId]={...note,receivedDay:s.campaign.day};
+ return deliveries;
+}
+export function dispatchText(s,note){
+ return FACTIONS[note.from].name+'转报 · '+campaignDate(s,{day:note.day})+' '+mapNode(s,note.cityId).name+'驻兵约'+note.troops+'人';
+}
 export function cityIntelligence(s,id,faction=playerFaction(s)){
  const base=s[origin]||s,c=mapNode(base,id),live=cityVisible(base,id,faction),record=base.campaign.vision?.factions[faction]?.cities[id];
  return {visible:live,day:live?base.campaign.day:record?.day??null,owner:live?c?.owner:record?.owner||'neutral',data:live?c:record?.data??null};
 }
-export function intelligenceLabel(s,id){const i=cityIntelligence(s,id);if(i.visible){const base=s[origin]||s,p=mapNode(base,id),until=Math.max(0,...visionSources(base,playerFaction(s)).filter(v=>v.kind==='scout'&&v.expiresDay&&sourceContains(v,p)).map(v=>v.expiresDay));return !directPointVisible(base,p)&&until>base.campaign.day?`当前视野 · 侦察视野剩余 ${until-base.campaign.day} 天`:'当前视野';}return i.day===null?'尚未侦察':`${campaignDate(s,{day:i.day})}情报 · 已失去视野`;}
+export function intelligenceLabel(s,id){const i=cityIntelligence(s,id);if(i.visible){const base=s[origin]||s,p=mapNode(base,id),until=Math.max(0,...visionSources(base,playerFaction(s)).filter(v=>v.kind==='scout'&&v.expiresDay&&sourceContains(v,p)).map(v=>v.expiresDay));return !directPointVisible(base,p)&&until>base.campaign.day?`当前视野 · 侦察视野剩余 ${until-base.campaign.day} 天`:'当前视野';}const note=receivedDispatch(s,id);if(note)return dispatchText(s,note)+' · 无当前视野';return i.day===null?'尚未侦察':`${campaignDate(s,{day:i.day})}情报 · 已失去视野`;}
 function observeArmyCasualties(s,a,units){
  const battle=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));
  if(!battle)return;
@@ -358,6 +386,11 @@ export function validateVision(s){
    fail(c&&a?.cityId===id&&area&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&regionContains(area,a)&&Number.isSafeInteger(t.day)&&t.day>=1&&t.day<=s.campaign.day&&(a.owner==='neutral'||Object.hasOwn(FACTIONS,a.owner))&&typeof a.name==='string'&&['active','damaged','construction'].includes(a.phase)&&Number.isFinite(a.progress)&&a.progress>=0&&a.progress<=100&&[0,32,38].includes(a.radius)&&Number.isSafeInteger(a.hp)&&a.hp>=0&&Number.isSafeInteger(a.maxHp)&&a.maxHp>0&&a.hp<=a.maxHp);
   }
   fail(Object.hasOwn(FACTIONS,f)&&r&&r.cities&&Object.keys(r.cities).length===s.cities.length&&Array.isArray(r.battles)&&new Set(r.battles).size===r.battles.length&&r.battles.length<=1100&&r.battles.every(id=>s.campaign.battles.some(b=>b.id===id)||s.campaign.archive?.some(b=>b.id===id))&&Array.isArray(r.chronicle)&&r.chronicle.length<=chronicleLimit);
+  fail(r.dispatches&&typeof r.dispatches==='object'&&!Array.isArray(r.dispatches));
+  for(const [id,n] of Object.entries(r.dispatches))fail(n&&n.cityId===id&&Object.hasOwn(r.cities,id)&&
+   new Set([f,n.from,n.owner]).size===3&&[n.from,n.owner].every(k=>Object.hasOwn(s.campaign.vision.factions,k))&&
+   Number.isSafeInteger(n.day)&&n.day>0&&Number.isSafeInteger(n.receivedDay)&&n.day<=n.receivedDay&&n.receivedDay<=s.campaign.day&&n.receivedDay-n.day<=60&&
+   Number.isSafeInteger(n.troops)&&n.troops>=0&&Object.keys(n).length===6);
   for(const c of s.cities){const i=r.cities[c.id];fail(i&&(i.owner==='neutral'||Object.hasOwn(FACTIONS,i.owner))&&(i.day===null?i.data===null:Number.isSafeInteger(i.day)&&i.day>=1&&i.day<=s.campaign.day&&i.data?.id===c.id&&i.data.owner===i.owner));
    if(i.data?.pendingArmyGrain!==undefined)fail(Number.isSafeInteger(i.data.pendingArmyGrain)&&i.data.pendingArmyGrain>=0&&Number.isSafeInteger(i.data.grain+i.data.pendingArmyGrain));
    if(i.data?.observedOwner!==undefined)fail(i.data.observedOwner===f&&i.owner!==f);

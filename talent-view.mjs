@@ -35,14 +35,18 @@ export function localTalentLink(world,c){
  const contacts=info.people.filter(p=>p.locationConfirmed&&nearby(s,c.id,p.lastKnownCityId));
  if(!contacts.length)return '';
  const retry=contacts.some(p=>p.nextAttemptDay>s.campaign.day);
- const rows=contacts.map(p=>{
-  const result=talentEligibility(s,p.id,c.owner,c.id,'hire',context);
+ const checks=contacts.map(p=>talentEligibility(s,p.id,c.owner,c.id,'hire',context));
+ const showFit=checks.some(r=>r.fit),showVeteran=checks.some(r=>r.veteran);
+ const rows=contacts.map((p,i)=>{
+  const result=checks[i];
   const next=result.reason==='cooldown'&&p.nextAttemptDay?campaignDate(s,{day:p.nextAttemptDay}):'—';
   return [OFFICER_BY_ID[p.id].name,s.cities.find(x=>x.id===p.lastKnownCityId)?.name,
+   ...(showFit?[result.fit?result.fit.role+' '+result.fit.skill+'（本城最高'+result.fit.local+'）':'—']:[]),
+   ...(showVeteran?[result.veteran?OFFICER_BY_ID[result.veteran.id].name+' +'+result.veteran.bonus:'—']:[]),
    sponsorName(p),sponsorGain(p),Math.round(result.W),p.progress+'/'+p.need,
    contactStatus(p,result.ok?'ready':result.reason),gradeLabel(p.grade),gradeSalary(p.grade),...(retry?[next]:[])];
  });
- return listDetail(c.name+'周边在野人才',['姓名','所在','举荐','加成','意愿','进度','状态','拟授官阶','月俸（金）',...(retry?['可再访']:[])],rows,'人','周边在野 '+rows.length+' 人');
+ return listDetail(c.name+'周边在野人才',['姓名','所在',...(showFit?['本城补缺']:[]),...(showVeteran?['故旧保举']:[]),'举荐','加成','意愿','进度','状态','拟授官阶','月俸（金）',...(retry?['可再访']:[])],rows,'人','周边在野 '+rows.length+' 人',true);
 }
 function contactRow(s,p){
  const row={name:OFFICER_BY_ID[p.id].name};
@@ -61,6 +65,8 @@ function contactRow(s,p){
  row.status=contactStatus(p,p.reason);
  row.phase=p.phase==='SEEK'?'求仕中':'暂不求仕';
  row.will=p.W;
+ if(p.fit)row.fit=s.cities.find(c=>c.id===p.fit.cityId).name+' · '+p.fit.role;
+ if(p.veteran)row.veteran=OFFICER_BY_ID[p.veteran.id].name+' +'+p.veteran.bonus;
  if(p.H)row.concern='−'+p.H;
  if(p.sponsor){row.sponsor=sponsorName(p);row.bonus=sponsorGain(p);}
  if(p.reason==='cooldown'&&p.nextAttemptDay>s.campaign.day)row.retry=campaignDate(s,{day:p.nextAttemptDay});
@@ -69,7 +75,7 @@ function contactRow(s,p){
 export function talentPanel(s){
  const info=talentSummary(s),rows=info.people.map(p=>contactRow(s,p));
  const columns=[['name','姓名'],['method','方式'],['status','状态'],['place','所在'],['phase','求仕'],['will','意愿'],
-  ['concern','旧主顾虑'],['progress','进度'],['grade','官阶'],['salary','月俸（金）'],['sponsor','举荐'],['bonus','加成'],['executor','经办'],['attempts','次数'],['cost','支出（金）'],['retry','可再访']]
+  ['fit','可补差事'],['veteran','故旧保举'],['concern','旧主顾虑'],['progress','进度'],['grade','官阶'],['salary','月俸（金）'],['sponsor','举荐'],['bonus','加成'],['executor','经办'],['attempts','次数'],['cost','支出（金）'],['retry','可再访']]
   .filter(([key])=>rows.some(r=>r[key]!=null));
  const table=rows.length?listDetailTable({columns:columns.map(([,label])=>label),rows:rows.map(r=>columns.map(([key])=>r[key]))}):'<p>暂无人才线索</p>';
  const reports=info.reports.map(r=>[campaignDate(s,{day:r.day}),r.text]);

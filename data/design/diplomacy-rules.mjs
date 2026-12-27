@@ -5,7 +5,7 @@ export const DIPLOMACY_CITY_EXCHANGE=Object.freeze({minimumMainCities:2,minimumC
 export const ENVOY_TERMS=Object.freeze({shortPeace:30,longPeace:60,grainLot:100,minimumGrain:500,giftLimit:2});
 export const DIPLOMACY_WORK=Object.freeze({resource:{days:5,fee:100},prisoner:{days:6,fee:150},peace:{days:6,fee:150},nonaggression:{days:8,fee:200},trade:{days:8,fee:200},military:{days:8,fee:200},city:{days:30,fee:300},alliance:{days:10,fee:300}});
 export const DIPLOMACY_DIRECTIONS=Object.freeze({friendship:{name:'交好',stat:'charm',days:5,fee:100},commerce:{name:'通商',stat:'politics',days:5,fee:100},negotiation:{name:'交涉',stat:'intellect',days:6,fee:150}});
-export const DIPLOMACY_GOALS=Object.freeze({auto:'自主判断',friendship:'改善关系',buyGrain:'补充粮食',sellGrain:'补充军费',manpower:'补充预备兵',funding:'筹措借款',prisoners:'救回人才',peace:'减少战线',alliance:'联合抗敌',aid:'争取援军',border:'调整边境',trade:'建立通商',intelligence:'互通情报',renew:'维持条约',withdraw:'协调撤军',terminate:'结束合作'});
+export const DIPLOMACY_GOALS=Object.freeze({auto:'自主判断',friendship:'改善关系',buyGrain:'补充粮食',sellGrain:'补充军费',manpower:'补充预备兵',funding:'筹措借款',prisoners:'救回人才',peace:'减少战线',contain:'相约限援',alliance:'联合抗敌',aid:'争取援军',border:'调整边境',trade:'建立通商',intelligence:'互通情报',renew:'维持条约',withdraw:'协调撤军',terminate:'结束合作'});
 export const DIPLOMACY_ACTIONS=Object.freeze({gold:'划付金',grain:'交付粮',manpower:'移交预备兵',city:'移交城池',prisoner:'释放俘虏',intelligence:'提供情报',peace:'结束战争',nonaggression:'互不侵犯',alliance:'建立同盟',trade:'开放经贸额度',restrictAid:'限制军事支持',terminate:'终止约定',envoyPass:'使臣通行',tradePass:'商队通行',militaryPass:'军团借道',station:'准许驻军',supply:'取用补给',declare:'宣战',deploy:'派遣军团',withdraw:'撤出军团',spoils:'战果归属'});
 export const DIPLOMACY_STAT_NAMES=Object.freeze({charm:'魅力',politics:'政治',intellect:'智力'});
 // Relation requirements are shared by the faction matrix and negotiations.
@@ -19,7 +19,19 @@ export const DIPLOMACY_RELATION_ACTIONS=Object.freeze({
  buyGrain:{name:'购粮',minimum:30},sellGrain:{name:'售粮',minimum:30},
  manpower:{name:'预备兵',minimum:40},trade:{name:'通商',minimum:50},
  funding:{name:'借款',minimum:50},intelligence:{name:'情报',minimum:50},
- alliance:{name:'同盟',minimum:60},aid:{name:'援军',minimum:70},
+ contain:{name:'限援',minimum:0},alliance:{name:'同盟',minimum:60},aid:{name:'援军',minimum:70},
  border:{name:'换城',minimum:0},renew:{name:'续约',minimum:0},
  withdraw:{name:'撤军',minimum:0},terminate:{name:'解约',minimum:0}
+});
+
+// Playable starting positions. A quiet frontier has no binding duration:
+// either side can declare war through the ordinary procedure.
+export const OPENING_RELATIONS=Object.freeze({
+ 'coalition-190':[['cao','yuan',62],['force-2','force-12',55],['force-3','force-9',50],['force-19','force-17',42]],
+ 'warlords-194':[['force-2','force-19',65],['force-17','force-2',52],['force-12','force-17',35],['force-24','force-23',50],['force-7','liuzhang',35]],
+ 'guandu-200':[['yuan','force-7',62],['sunce','force-7',15,true]],
+ 'red-cliffs-208':[['sunquan','force-2',65],['force-2','force-7',70],['force-7','liuzhang',45],['force-4','liuzhang',32]],
+ 'hanzhong-219':[['sunquan','force-2',52],['cao','gongsungong',36]],
+ 'heroes-251':[['force-2','sunce',55],['yuan','cao',20,true]],
+ 'all-heroes-251':[['force-2','force-12',55],['force-4','force-42',62],['force-32','force-33',45],['force-34','force-35',42],['force-27','force-28',51],['force-3','force-9',35]]
 });

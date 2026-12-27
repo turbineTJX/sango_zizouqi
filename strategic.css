@@ -228,6 +228,9 @@
  text-decoration:underline;text-underline-offset:4px;white-space:nowrap;cursor:pointer
 }
 #overlay-root dialog.list-detail{margin:auto;padding:0;width:min(620px,94vw);max-height:88dvh;overflow:hidden}
+.approach-briefing dd{text-wrap:balance}
+#overlay-root dialog.list-detail.wide-list{width:min(980px,94vw)}
+#overlay-root .list-detail.wide-list table :is(th,td){white-space:nowrap}
 #overlay-root dialog.list-detail:not([open]){display:none}
 #overlay-root dialog.list-detail::backdrop{background:var(--ui-modal-scrim)}
 #overlay-root .list-detail .modal-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--ui-space-3)}

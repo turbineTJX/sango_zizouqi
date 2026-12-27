@@ -76,12 +76,18 @@ export function talentCandidates(s,c,mode){
   // A visible defection opportunity is fleeting. A concrete introduction
   // should beat routine subversion, even for a modest candidate like Su Fei.
   const priority=mode==='hire'?70:check.introducerId||check.R>=70?75:61;
-  const score=priority+Math.floor(15*(p?.progress||0)/need)+clamp((check.Q-70)/2,0,15)+(mode==='hire'&&check.W>=80?5:0)+(check.interest?(local?22:10):0);
+  const score=priority+(check.fit?18:0)+(check.veteran?12:0)+Math.floor(15*(p?.progress||0)/need)+clamp((check.Q-70)/2,0,15)+(mode==='hire'&&check.W>=80?5:0)+(check.interest?(local?22:10):0);
   candidates.push({id,score,check,grade:expectedGrade(s,id,c.owner,mode),progress:p?.progress||0,created:p?.createdOrder??Number.MAX_SAFE_INTEGER});
  }
  // Existing projects get first use of the faction's paid parallel slots.
  const all=Object.values(t.projects).filter(p=>p.factionId===c.owner&&p.state!=='CLOSED'&&p.progress>0&&p.progress<projectNeed(p.personId,p.mode)&&eligible(p.personId,p.cityId,p.mode).ok).sort((a,b)=>talentQuality(OFFICER_BY_ID[b.personId])-talentQuality(OFFICER_BY_ID[a.personId])||a.createdOrder-b.createdOrder);
  const limit=Math.max(1,f.D-f.N),active=s.campaign.domestic.assignments.filter(a=>s.cities.find(c=>c.id===a.cityId)?.owner===c.owner&&['hire','persuade'].includes(a.action?.key)).map(a=>a.action.targetId);
  const reserved=new Set([...active,...all.map(p=>p.personId)].slice(0,limit));
- return candidates.filter(x=>reserved.has(x.id)||reserved.size<limit).sort((a,b)=>Number(b.progress>0)-Number(a.progress>0)||b.score-a.score||a.created-b.created||a.id.localeCompare(b.id));
+ // With a full roster a second paid negotiation may cover a different
+ // understaffed city. Existing work still has priority, even after a transfer.
+ const busyCities=new Set(all.map(p=>p.cityId));
+ for(const a of s.campaign.domestic.assignments)if(active.includes(a.action?.targetId))busyCities.add(a.cityId);
+ const total=new Set([...active,...all.map(p=>p.personId)]);
+ return candidates.filter(x=>reserved.has(x.id)||reserved.size<limit||total.has(x.id)||
+   (x.check.fit&&limit===1&&total.size===1&&!busyCities.has(c.id))).sort((a,b)=>Number(b.progress>0)-Number(a.progress>0)||b.score-a.score||a.created-b.created||a.id.localeCompare(b.id));
 }

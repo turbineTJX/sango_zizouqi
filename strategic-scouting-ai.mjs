@@ -3,7 +3,7 @@ import {cityRoads} from './road-network.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {roadCost} from './road-metrics.mjs';
-import {cityIntelligence,cityVisible,directPointVisible,visionEnabled} from './strategic-vision.mjs';
+import {receivedDispatch,cityIntelligence,cityVisible,directPointVisible,visionEnabled} from './strategic-vision.mjs';
 import {dispatchScout,recallScout,scoutCandidates,scoutRoute,scoutAssignments,scoutJourney} from './scouting.mjs';
 import {offensivePlans,plannedOfficer} from './strategic-intent.mjs';
 import {factionsHostile,diplomaticAssignment,diplomaticProtection} from './diplomacy-relations.mjs';
@@ -32,9 +32,14 @@ function priority(s,faction,target,frontier,planned){
  const i=cityIntelligence(s,target,faction);
  if(directPointVisible(s,mapNode(s,target),faction)||i.owner===faction||!factionsHostile(s,faction,i.owner)&&(!planned||diplomaticProtection(s,faction,i.owner)||diplomaticProtection(s,i.owner,faction)))return 0;
  if(!frontier&&!planned)return 0;
+ const dispatch=receivedDispatch(s,target,faction);
+ if(dispatch&&!planned&&s.campaign.day-dispatch.day<=30)return 0;
  if(i.data&&!planned)return 0; // Exploration ends once a useful report exists; known borders do not demand permanent staff.
  const age=i.day===null?RULES.unknownPriority:Math.min(RULES.maximumAgePriority,(s.campaign.day-i.day)*RULES.agePriorityPerDay);
- return (planned?RULES.planPriority:RULES.frontierPriority)+age;
+ // Verify a warning before committing. A partner's dated troop count
+ // cannot replace direct observation of leaders, roads or fortifications.
+ const verify=planned&&dispatch&&dispatch.troops>0?RULES.maximumAgePriority:0;
+ return (planned?RULES.planPriority:RULES.frontierPriority)+age+verify;
 }
 
 // Choose at the turn boundary from the same lawful observations as the player.

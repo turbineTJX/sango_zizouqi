@@ -33,8 +33,9 @@ export function diplomaticClauseText(s,c){
  if(c.kind==='prisoner')return '释放俘虏 · '+OFFICER_BY_ID[c.officerId]?.name;
  if(c.kind==='deploy')return `${c.task==='defend'?'防守':'出兵'}${target} · ${c.officerIds.length}队／${fmt(c.troops)}人 · ${campaignDate(s,{day:c.deadline})}前抵达`;
  if(c.kind==='declare')return '向'+FACTIONS[c.enemy]?.name+'宣战';
- if(c.kind==='restrictAid')return '不向'+FACTIONS[c.enemy]?.name+'提供军事支援';
- if(c.kind==='intelligence')return '共享'+c.information.length+'项已知情报';
+ if(c.kind==='restrictAid')return c.duration+'天内不向'+FACTIONS[c.enemy]?.name+'提供军事支援';
+ if(c.kind==='alliance'&&c.enemy)return '共同防备'+FACTIONS[c.enemy].name+' · '+c.duration+'天 · 不含出兵';
+ if(c.kind==='intelligence')return '互换'+FACTIONS[c.enemy].name+'驻兵军报 · 各交近60天亲察记录1至3份，沿用原日期。缺少新报则双方均不交付';
  if(c.kind==='supply')return `君主城补给 · 累计${fmt(c.amount)}粮`;
  if(c.kind==='withdraw')return `${s.armies.find(a=>a.id===c.armyId)?.name||'撤离军团'}撤往${target}`;
  if(c.kind==='terminate')return `终止契约${c.contractId}，已发生债务继续结算`;
@@ -121,6 +122,12 @@ function directionMarkup(s,key,def,draft,editable,people){
   return `<p><button class="personnel-name" data-action="campaign-info-detail" data-kind="officer" data-id="${a.officerId}">${esc(u.name)}</button> · ${esc(status)} <button class="button secondary" data-action="diplomacy-dismiss" data-officer="${a.officerId}" ${editable?'':'disabled'}>召回</button></p>`;}).join('')||'<p>未委任负责人</p>';
  return `<section class="diplomatic-direction" data-envoy-direction="${key}"><h3>${def.name}</h3>${current}${assignmentField('diplomacy-city-'+key+'-button','派出城市',city?.name,{kind:'diplomacy-city',direction:key,disabled:!editable,selection:city?.id})}<input type="hidden" id="diplomacy-city-${key}" value="${esc(city?.id||'')}">${assignmentField('diplomacy-officer-'+key+'-button','执行人',officer?.unit.name,{kind:'diplomacy-officer',direction:key,disabled:!editable||!city,selection:officer?.unit.id})}<input type="hidden" id="diplomacy-officer-${key}" value="${esc(officer?.unit.id||'')}">${city&&!candidates.length?'<p>本城暂无可委任人员</p>':''}${officer?`${orderWarning(s,{kind:'diplomacy',direction:key,cityId:city.id,officerIds:[officer.unit.id]})}<dl class="info-fields"><div><dt>任职</dt><dd>${esc(people.get(officer.unit.id)?.duty||'空闲')}</dd></div><div><dt>事务</dt><dd>${officerWorkMarkup(s,officer.unit.id)}</dd></div></dl>`:''}<button class="button secondary" data-action="diplomacy-assign" data-direction="${key}" ${editable&&officer?'':'disabled'}>委任</button></section>`;
 }
+const treatyIntent={
+ contain:'共同强敌压境时可约定60天互不侵犯，双方均不支援该敌。 ',
+ alliance:'约定180天互不侵犯并限制对共同敌人的援助，派军须另谈。 ',
+ aid:'请对方派出实际部队，核对守城、行程和抵达报酬。 ',
+ intelligence:'双方各交近60天亲察的共同敌军驻兵数，缺少新报就不交换。 '
+};
 export function diplomaticPlanPreview(s,goal,target){
  const own=playerFaction(s),d=s.campaign.diplomacy,policy=d.policies[own];
  const direction=Object.keys(DIRECTIONS).find(key=>diplomaticGoalsByDirection[key].includes(goal));
@@ -131,7 +138,7 @@ export function diplomaticPlanPreview(s,goal,target){
  const role=direction?DIRECTIONS[direction].name:'';
  const next=assigned.length?`已有 ${assigned.length} 名${role}使臣，谈妥后由你批准。`:
   role?`委任一名${role}使臣，谈妥后由你批准。`:'委任使臣后自动洽谈，谈妥后由你批准。';
- return {direction,changed,error,hint:relation+(error?`${error}，可先改善关系或改选势力。`:changed?'目标未保存。'+next:next)};
+ return {direction,changed,error,hint:relation+(treatyIntent[goal]||'')+(error?`${error}，可先改善关系或改选势力。`:changed?'目标未保存。'+next:next)};
 }
 function diplomaticGoals(policy){
  const option=key=>`<option value="${key}" ${policy.goal===key?'selected':''}>${GOALS[key]}</option>`;
