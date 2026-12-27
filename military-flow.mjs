@@ -59,7 +59,7 @@ export function militaryFlowMarkup(s,p){
    ?[['补入预备兵',integerText(preview.men)+' 人'],['消耗金',integerText(preview.gold)]]
    :[['消耗金',preview.gold],['消耗粮',preview.grain]];
   const increments=p.kind==='recruit'?listDetail('逐队补员',['武将','补员'],selected.map(u=>[u.name,integerText(preview.reinforcements[u.id])+' 人']),'队','逐队补员 '+selected.length+' 队'):'';
-  body+=armyChanges(before,after)+decisionFacts(costs)+increments+decisionDetails('部队与属性',armyDetailsMarkup(preview.army)+combatComparison(s,preview.army.units,preview.army));
+  body+=armyChanges(before,after)+decisionFacts(costs)+increments+decisionDetails('部队与属性',armyDetailsMarkup(preview.army)+combatComparison(s,preview.army.units,preview.army,{showBonds:false}));
  }
  if(p.step==='select'&&p.kind!=='merge'&&selected.length){
   const count=p.kind==='split'?formedUnitCount(selected):selected.length,followers=selected.length-count;

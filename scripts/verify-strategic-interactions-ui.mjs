@@ -1,8 +1,10 @@
 import {chromium} from 'playwright';
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {spawn} from 'node:child_process';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {fieldFromCity} from '../tests/helpers/field-campaign.mjs';
 import {recordOfficerActivities} from '../officer-activity.mjs';
+import {scoutCandidates} from '../scouting.mjs';
 import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 import assert from 'node:assert/strict';
 
@@ -14,8 +16,8 @@ try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('Server exited: '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});
  page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(raw=>{
-  localStorage.setItem('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));
+ await addSaveFixture(page,(raw,seedSave)=>{
+  seedSave('sango-sovereign-v2',raw);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));
   // Report paint latency, but check renderer identity independently of host speed.
   window.addEventListener('click',()=>{
    const start=performance.now();
@@ -47,7 +49,8 @@ try{
  const dir=k=>step(k+'-list','.faction-navigation [data-kind="'+k+'"]'),pick=id=>step('pick-'+id,'[data-action="map-quick-select"][data-id="'+id+'"]');
  {
   await dir('city');await step('idle','[data-filter="idle"]');await step('all','[data-filter="all"]');await pick(city.id);
-  await page.keyboard.press('Escape');await step('manage','[data-action="map-quick-manage"]:visible');await step('officers-tab','[data-tab="officers"]');await step('city-tab','[data-tab="city"]');await step('collapse','!map-panel-toggle');
+  await page.keyboard.press('Escape');await step('manage','[data-action="map-quick-manage"]:visible');
+  await step('officers-tab','.strategy-tabs [data-tab="officers"]');await step('city-tab','.strategy-tabs [data-tab="city"]');await step('collapse','!map-panel-toggle');
   await dir('city');await step('hide-list','.map-quick-directory [data-action="map-directory-toggle"]');
  }
  {
@@ -59,16 +62,23 @@ try{
   const originalView=await camera();
   assert.ok(originalView);
   await step('scout','!scout-open');
+  const source='town-8',choices={city:source,officer:scoutCandidates(s,source)[0].unit.id,target:'town-5'};
   for(const k of ['city','officer','target']){
    await step('choose-'+k,'#scout-'+k);
    if(k==='officer'){
     await page.keyboard.press('Tab');
     assert.ok(await page.evaluate(()=>!!document.activeElement.closest('.modal')));
    }
-   await step('radio-'+k,k==='city'?'[data-assignment-choice="xuchang"]':'[data-assignment-choice]:enabled');
+   await step('radio-'+k,`[data-assignment-choice="${choices[k]}"]:enabled`);
    await step('confirm-'+k,'!assignment-picker-confirm');
   }
-  await step('route-reset','!route-reset');await step('map-target','[data-action="map-target-open"][data-kind="scout-target"]');
+  const point=selector=>page.locator(selector).evaluate(el=>{const m=el.getScreenCTM();return {x:m.e,y:m.f};});
+  const handle=await point('[data-route-handle="0.5"]'),via=await point('[data-command-city="town-57"]');
+  await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move(via.x,via.y,{steps:10});await page.mouse.up();
+  assert.equal(await page.locator('.route-handle.pinned').count(),1);
+  await step('route-reset','!route-reset');
+  assert.equal(await page.locator('.route-handle.pinned').count(),0);
+  await step('map-target','[data-action="map-target-open"][data-kind="scout-target"]');
   await step('map-cancel','!map-target-cancel');await step('return-world','.scouting-screen [data-action="close"]');
   assert.equal(await camera(),originalView,'the scouting draft must not move the campaign camera');
  }

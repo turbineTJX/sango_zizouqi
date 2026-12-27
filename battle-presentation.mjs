@@ -105,23 +105,48 @@ export function observedUnitAction(b,u){
 
 // Place compact identity flags inside the board. Stable ID order and a small
 // preference for the previous position prevent labels swapping on every hit.
-export function placeBattleCaptions(entries,width,height,previous=new Map(),{top=2}={}){
+export function placeBattleCaptions(entries,width,height,previous=new Map(),{top=2,left=2}={}){
  const placed=[],placedFaces=[],result=new Map(),padding=3;
  const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.width+padding,b.x+b.width+padding)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.height+padding,b.y+b.height+padding)-Math.max(a.y,b.y));
  // Give the top ranks first choice. They have the least space between
  // their helmets and the fixed toolbar, especially on landscape phones.
- for(const entry of [...entries].sort((a,b)=>a.y-b.y||a.id.localeCompare(b.id))){
+ for(const entry of [...entries].sort((a,b)=>a.y-b.y||a.x-b.x||a.id.localeCompare(b.id))){
   const {id,x,y}=entry,w=Math.min(entry.width,width-4),h=Math.min(entry.height,height-4);
   const minY=Math.min(height-h-2,Math.max(2,top));
   const hex=width/14.5,maxDistance=hex*(entry.portraitWidth?1.15:.85);
   const head=entry.headY??y-hex*.27;
-  const anchor={x:clamp(x-w/2,2,width-w-2),y:clamp(head-h-2,minY,height-h-2)};
+  const minX=clamp(left,2,width-w-2);
+  const anchor={x:clamp(x-w/2,minX,width-w-2),y:clamp(head-h-2,minY,height-h-2)};
+  if(entry.portraitWidth===w&&h>w){
+   // In tight ranks the header may clamp several rows to the same point.
+   // Try the space immediately below the model and the edges of nearby
+   // captions as well. Prefer the same column over covering another face.
+   const below=clamp(y+hex*.24,minY,height-h-2),old=previous.get(id);
+   const xs=new Set([anchor.x,minX,width-w-2]),ys=new Set([anchor.y,below,minY,height-h-2]);
+   for(const q of placed){
+    if(Math.abs(q.x-anchor.x)>w*3)continue;
+    xs.add(q.x+q.width+padding);xs.add(q.x-w-padding);
+    ys.add(q.y+q.height+padding);ys.add(q.y-h-padding);
+   }
+   let best,lowest=Infinity;
+   for(const px of xs)for(const py of ys){
+    if(px<minX||px+w>width-2||py<minY||py+h>height-2)continue;
+    if(Math.abs(px-anchor.x)>w*1.5||Math.min(Math.abs(py-anchor.y),Math.abs(py-below))>h)continue;
+    const p={x:px,y:py,width:w,height:h};
+    const covered=placed.reduce((sum,q)=>sum+overlap(p,q),0);
+    const bodies=entries.reduce((sum,e)=>sum+overlap(p,{x:e.x-5,y:e.y-6,width:10,height:10}),0);
+    const score=covered*4+bodies*.4+Math.abs(px-anchor.x)*2+Math.min(Math.abs(py-anchor.y),Math.abs(py-below)+20)
+     +(old?Math.hypot(px-old.x,py-old.y)*.25:0);
+    if(score<lowest){best=p;lowest=score;}
+   }
+   placed.push(best);result.set(id,best);continue;
+  }
   const offsets=[[0,0],[-hex*.18,0],[hex*.18,0],[0,-h-3],[-hex*.45,0],[hex*.45,0],[-hex*.75,0],[hex*.75,0],[-hex,0],[hex,0],[0,hex],[-hex*.4,-hex*.45],[hex*.4,-hex*.45],[0,hex*.8],[-hex*.2,hex*.65],[hex*.2,hex*.65]];
   // A crowded label may overlap locally, but must not become another unit's
   // apparent nameplate. Focus raises the actual unit and its own caption.
   for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=1;dx++)offsets.push([dx*hex*.22,dy*hex*.22]);
-  let candidates=offsets.map(([dx,dy])=>({x:clamp(anchor.x+dx,2,width-w-2),y:clamp(anchor.y+dy,minY,height-h-2),width:w,height:h})).filter(p=>entry.headY===undefined?Math.hypot(p.x+w/2-x,p.y+h/2-y)<=maxDistance:Math.hypot(p.x-anchor.x,p.y-anchor.y)<=maxDistance);
-  if(!candidates.length)candidates=[entry.headY===undefined?{x:clamp(x-w/2,2,width-w-2),y:clamp(y-h/2,minY,height-h-2),width:w,height:h}:{...anchor,width:w,height:h}];
+  let candidates=offsets.map(([dx,dy])=>({x:clamp(anchor.x+dx,minX,width-w-2),y:clamp(anchor.y+dy,minY,height-h-2),width:w,height:h})).filter(p=>entry.headY===undefined?Math.hypot(p.x+w/2-x,p.y+h/2-y)<=maxDistance:Math.hypot(p.x-anchor.x,p.y-anchor.y)<=maxDistance);
+  if(!candidates.length)candidates=[entry.headY===undefined?{x:clamp(x-w/2,minX,width-w-2),y:clamp(y-h/2,minY,height-h-2),width:w,height:h}:{...anchor,width:w,height:h}];
   if(entry.portraitWidth&&entry.headY!==undefined){
    const above=candidates.filter(p=>p.y+h<=y-2);
    if(above.length)candidates=above;

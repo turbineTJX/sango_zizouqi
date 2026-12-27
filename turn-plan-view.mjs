@@ -1,6 +1,8 @@
 import {turnPlan,officerOpenings} from './turn-planning.mjs';
-import {DIRECTIONS} from './domestic-designs.mjs';
-import {CITY_FOCUS,cityFocus} from './domestic-staffing.mjs';
+import {ACTIONS,DIRECTIONS,DIRECTION_STATS} from './domestic-designs.mjs';
+import {DOMESTIC_STAT_LABELS} from './domestic-cooperation.mjs';
+import {CITY_FOCUS,cityFocus,domesticStaffing} from './domestic-staffing.mjs';
+import {domesticDirectionTraits,WORK_TRAITS} from './officer-traits.mjs';
 import {currentDomesticWork} from './strategic-orders.mjs';
 import {remainingDaysText} from './number-rules.mjs';
 import {icon} from './ui-icons.mjs';
@@ -24,6 +26,23 @@ export function turnPlanBadge(s,ui){
  const items=groups.filter(([key])=>n[key]).map(([key,,image,title])=>item(key,image,title(n[key]),n[key]));
  if(ready)items.unshift(item('ready','check','本旬诸事已定'));
  return `<nav class="turn-plan-badge" aria-label="本旬安排" data-ready="${ready}" aria-live="polite">${items.join('')}</nav>`;
+}
+// The player chose a person first. Compare real attributes across posts.
+// A trait can apply to a direction without applying to its first task.
+export function turnPlanDirectionMarkup(s,cityId,unit){
+ const choices=Object.entries(DIRECTIONS).map(([direction,name])=>{
+  const slots=domesticStaffing(s,cityId,direction);
+  const stat=DIRECTION_STATS[direction];
+  const traits=domesticDirectionTraits(unit,Object.values(ACTIONS).filter(d=>d.direction===direction));
+  const fields=`<b>${esc(name)}</b><span>${esc(DOMESTIC_STAT_LABELS[stat])} <b>${esc(unit[stat]??'—')}</b></span>
+   <span class="plan-needed">${traits.map(id=>`<span>${esc(WORK_TRAITS[id].name)}</span>`).join('')}</span>
+   <span>${slots.used} / ${slots.limit} 人</span>`;
+  return button('campaign-command-direction',`<span class="unit-facts">${fields}</span>`,
+   `data-direction="${direction}" ${slots.remaining?'':'disabled'}`);
+ });
+ return `<section class="turn-plan" data-plan-officer="${esc(unit.id)}">
+  <div class="plan-tools"><button type="button" class="domestic-slot-person" data-action="campaign-person-detail" data-officer="${esc(unit.id)}" aria-label="${esc(unit.name)}">${portrait(unit)}<b>${esc(unit.name)}</b></button></div>
+  <div class="command-choices">${choices.join('')}</div></section>`;
 }
 function officerList(s,plan,query){
  if(!plan.idle.length)return `<p class="plan-empty">${icon('check')} 武将均已受命</p>`;

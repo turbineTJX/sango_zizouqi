@@ -1,4 +1,5 @@
-import {completeDaysText} from './number-rules.mjs';
+import {completeDaysText,percentText} from './number-rules.mjs';
+import {hungerPenalty} from './army-supply.mjs';
 import {cityIntelligence,intelligenceLabel,visionEnabled} from './strategic-vision.mjs';
 import {cityMilitary,reportedCityMilitary} from './city-military.mjs';
 import {playerFaction} from './player-faction.mjs';
@@ -19,16 +20,25 @@ export function planningRestriction(s,{army=null}={}){
  return isPlanning(s)?'':'执行中';
 }
 export const supplyDuration=(supply,consumption)=>consumption>0?`${completeDaysText(supply/consumption)} 天`:'—';
+// Partial rations add a fraction of a day, so rounding can hide an active
+// penalty or wrongly report the disbandment threshold.
+export function hungerNotice(force,{city=false}={}){
+ if(!(force?.hunger>0))return '';
+ const days=force.hunger<1?'不足 1 天':'已满 '+completeDaysText(force.hunger)+' 天';
+ const impact=city?'新编和出征部队继承缺粮程度':'攻击和武技、谋略、营务威力降低 '+percentText(hungerPenalty(force));
+ return `缺粮${days}，${impact}。每日供足口粮可恢复 1 天，结算时满 3 天减员，满 5 天解散。`;
+}
 
 export function departureGuardTroops(s,city,selected){
  const leaving=new Set(selected),marching=new Set();
  const {domestic,diplomacy}=s.campaign;
  const localUnits=new Set(city.units.filter(u=>!leaving.has(u.id)).map(u=>u.id));
- // A deferred formation may still enlist a local officer. A member who has
- // already left with another army can no longer depart with this group.
+ // A deferred muster also needs the guards whose troops it will reallocate.
+ // Unformed local recruits can participate, but disbanding requires a unit.
  function canAssemble(ids,formation){
   if(formation?.disbandIds?.some(id=>!localUnits.has(id)))return false;
-  return ids.every(id=>localUnits.has(id)||formation&&s.campaign.idle.some(o=>
+  const required=formation?.garrisonIds?ids.concat(formation.garrisonIds):ids;
+  return required.every(id=>localUnits.has(id)||formation&&!leaving.has(id)&&s.campaign.idle.some(o=>
    o.unit.id===id&&o.location===city.id&&o.faction===city.owner&&!o.destination&&!o.retreating));
  }
  for(const order of [...domestic.orders,...diplomacy.orders]){

@@ -5,7 +5,7 @@ import {fieldFromCity,peacefulCities} from './helpers/field-campaign.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,beginExecution,advanceCampaignDay,activeBattles,chooseEncounter,validateCampaign,serializeCampaign,disbandCityUnits} from './helpers/auto-domestic-campaign.mjs';
-import {assignDomestic,assignmentFor,actionCandidates,ACTIONS,cancelDomestic,finishDomesticDay} from '../domestic.mjs';
+import {assignDomestic,assignmentFor,actionCandidates,ACTIONS,cancelDomestic,finishDomesticDay,beginDomesticTurn} from '../domestic.mjs';
 import {willingness,talentEligibility,talentKey,talentContext,projectNeed,progressFor,refreshTalentDemand,servingPeople,reassuranceCap,righteousness,isLord,affinityFit} from '../talent-core.mjs';
 import {discoverTalent,initializeTalent,finishTalentDay,resolveTalentResignations,resolveTalentOffers,startTalentProject,completeTalentProject,noteTalentCityCapture,processTalentDefeats,refreshTalentProjects,validateTalent} from '../talent-lifecycle.mjs';
 import {OFFICER_BY_ID,OFFICER_CATALOG} from '../officer-catalog.mjs';
@@ -15,6 +15,23 @@ import {strategicView} from '../strategic-view.mjs';
 
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function scene(seed=15){const s=newCampaign(seed);peacefulCities(s);fundCities(s,100000);return s;}
+test('an officer serving in a resident field army may recruit locally but cannot leave the army for an outside visit',()=>{
+ for(const city of ['xuchang','chenliu']){
+  const s=scene(),target=readyTalent(s,city),home=s.cities.find(c=>c.id==='xuchang');
+  for(const [key,d]of Object.entries(ACTIONS))if(d.direction==='talent'&&key!=='hire')home.domestic.cooldowns[key]=100000;
+  const actor=home.units.find(u=>u.id!=='cao');
+  assert.equal(assignDomestic(s,home.id,'talent',actor.id),null);
+  const a=assignmentFor(s,actor.id),eligible=()=>actionCandidates(s,a).some(p=>p.key==='hire'&&p.targetId===target.id);
+  assert.ok(eligible(),'a city unit may visit the known candidate');
+  const army=fieldFromCity(s,home.id,{ids:[actor.id]});army.stationary=true;
+  assert.equal(eligible(),city===home.id);
+  // Match a field army returning during planning, after turn-start consolidation.
+  beginDomesticTurn(s);
+  assert.equal(a.action?.key,city===home.id?'hire':undefined);
+  assert.ok(!actor.mission);
+  assert.ok(army.units.includes(actor));
+ }
+});
 function advance(s,target){for(let guard=0;guard<5000&&s.campaign.day<target;guard++){if(s.campaign.phase==='planning')beginExecution(s);for(const r of activeBattles(s).filter(r=>r.awaiting))chooseEncounter(s,r.id,false);advanceCampaignDay(s);}assert.equal(s.campaign.day,target);}
 function only(s,key,cityId='xuchang'){
  const c=s.cities.find(c=>c.id===cityId);for(const [k,d]of Object.entries(ACTIONS))if(d.direction==='talent'&&k!==key)c.domestic.cooldowns[k]=100000;

@@ -49,6 +49,24 @@ test('mobile flags remain associated with actual soldier centers after resizing 
  const placed=placeBattleCaptions(entries,474,236,stale);
  for(const e of entries){const p=placed.get(e.id);assert.ok(Math.hypot(p.x+p.width/2-e.x,p.y+p.height/2-e.y)<33,'cannot drift two or three mobile rows');}
 });
+test('leftmost portraits clear the bond dock on a short landscape field',()=>{
+ const entries=[{id:'left',x:40,y:82,headY:55,width:85,height:40,portraitWidth:40}];
+ const p=placeBattleCaptions(entries,667,293,new Map(),{top:38,left:52}).get('left');
+ assert.equal(p.x,52);
+ assert.equal(p.y,38);
+});
+test('compact portrait and both gauges stay separate in the crowded Guandu starting ranks',()=>{
+ const entries=[[196,121],[119,121],[81,121],[157,121],[196,55],[234,121],[177,88]].map(([x,y],i)=>({
+  id:'rank-'+i,x:x-43,y,headY:y-16,width:40,height:52,portraitWidth:40
+ }));
+ const place=list=>placeBattleCaptions(list,555,276,new Map(),{top:65,left:9});
+ const result=place(entries);
+ assert.deepEqual(result,place([...entries].reverse()));
+ for(const [id,p]of result){
+  assert.ok(p.x>=9&&p.y>=65&&p.x+p.width<=555&&p.y+p.height<=276);
+  for(const [other,q]of result)if(id!==other)assert.ok(Math.abs(p.x-q.x)>=40||Math.abs(p.y-q.y)>=52);
+ }
+});
 test('large portraits keep their full face below the header and inside the viewport',()=>{
  const entries=[{id:'upper',x:120,y:55,headY:12,width:77,height:40},{id:'edge',x:680,y:310,headY:285,width:77,height:40}];
  const placed=placeBattleCaptions(entries,700,344,new Map(),{top:42});

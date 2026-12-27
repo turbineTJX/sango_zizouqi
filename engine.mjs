@@ -1542,17 +1542,23 @@ function finishTacticInner(b,u,s,target,impact=null) {
   }
   u.action=s.name;if(!castEvents.length)appendBattleLog(b,`${u.name}发动「${s.name}」：无即时数值变化。`,'tactic',u.side);return true;
 }
+function lostTacticPosition(u,aim){
+ return u.hp<=0||u.status!=='active'||u.withdrawing||u.x!==aim.origin.x||u.y!==aim.origin.y;
+}
+function missTacticAim(b,u,aim,s,interrupted){
+ if(u.field)delete u.field.pending;
+ const target=b.sides[1-u.side].units.find(t=>t.id===aim.targetId)||battleBuildings(b).find(t=>t.id===aim.targetId);
+ combatEffect(b,u,target,true,0,'impact',s,{x:aim.point.x,y:aim.point.y,fromX:aim.origin.x,fromY:aim.origin.y,missed:true,text:interrupted?'蓄势中断':'落空',tacticGeometry:{kind:s.geometry.kind,cells:aim.cells}});
+}
 function resolveTacticAims(b,sequence){
  for(const side of sequence)for(const u of b.sides[side].units){
   const aim=u.tacticAim;if(!aim)continue;
-  const s=personalTactic(u,aim.skillId),interrupted=u.hp<=0||u.status!=='active'||u.withdrawing||u.disengage||b.sides[side].retreat||u.x!==aim.origin.x||u.y!==aim.origin.y||['stun','confuse','stasis'].some(key=>hasStatus(b,u,key));
+  const s=personalTactic(u,aim.skillId),interrupted=lostTacticPosition(u,aim)||u.disengage||b.sides[side].retreat||['stun','confuse','stasis'].some(key=>hasStatus(b,u,key));
   if(!interrupted&&aim.resolveAt>b.tick)continue;
   u.tacticAim=null;
   const targets=interrupted?[]:tacticAimTargets(b,u,aim,s,{impact:true});
   if(!targets.length){
-   if(u.field)delete u.field.pending;
-   const target=b.sides[1-side].units.find(t=>t.id===aim.targetId)||battleBuildings(b).find(t=>t.id===aim.targetId);
-   combatEffect(b,u,target,true,0,'impact',s,{x:aim.point.x,y:aim.point.y,fromX:aim.origin.x,fromY:aim.origin.y,missed:true,text:interrupted?'蓄势中断':'落空',tacticGeometry:{kind:s.geometry.kind,cells:aim.cells}});
+   missTacticAim(b,u,aim,s,interrupted);
   }else{
    finishTactic(b,u,s,targets[0],{aim,targets});
    if(b.siege&&(b.result||resolveRout(b)))return;
@@ -1843,9 +1849,16 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
 }
 function finishBattleStep(b){
   for(const u of b.sides.flatMap(s=>s.units)){
-    if(b.siege&&b.result){
-      // The last hit may end a siege before the pending impacts of this step.
+    // A later impact can rout or move a caster already checked this step.
+    // Record the interruption once, even if that hit ended the battle.
+    if(u.tacticAim&&lostTacticPosition(u,u.tacticAim)){
+      const aim=u.tacticAim;u.tacticAim=null;
+      missTacticAim(b,u,aim,personalTactic(u,aim.skillId),true);
+    }
+    if(b.result){
+      // No pending action can land after a field battle or siege has ended.
       if(u.tacticAim)u.tacticAim=null;
+      if(u.field)delete u.field.pending;
       if(u.movementAim)u.movementAim=null;
       for(const field of Object.values(bondAimFields))if(u[field])u[field]=[];
     }

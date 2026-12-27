@@ -18,7 +18,20 @@ const table=(heads,rows)=>`<div class="combat-comparison"><table class="personne
 
 const pageSelection=new Map();
 export function setCombatPage(group,page){pageSelection.set(group,page);}
-function pages(group,items){const active=items.some(x=>x[0]===pageSelection.get(group))?pageSelection.get(group):items[0][0];return '<nav class="combat-pages" aria-label="编制信息分页">'+items.map(([key,name])=>`<button class="button secondary" data-action="combat-page" data-group="${group}" data-page="${key}" aria-pressed="${active===key}">${name}</button>`).join('')+'</nav>'+items.map(([key,name,body])=>`<section class="combat-page" aria-label="${name}" ${active===key?'':'hidden'}>${body}</section>`).join('');}
+// The pages are already rendered. Only switch siblings of this tab bar so
+// nested trait tabs, open review sections, focus and scroll positions survive.
+export function switchCombatPage(button){
+ const nav=button.closest('.combat-pages');
+ const {group,page}=button.dataset;
+ setCombatPage(group,page);
+ for(const tab of nav.children)tab.setAttribute('aria-pressed',String(tab===button));
+ let panel=nav.nextElementSibling;
+ while(panel?.classList.contains('combat-page')){
+  panel.hidden=panel.dataset.combatPanel!==page;
+  panel=panel.nextElementSibling;
+ }
+}
+function pages(group,items){const active=items.some(x=>x[0]===pageSelection.get(group))?pageSelection.get(group):items[0][0];return '<nav class="combat-pages" aria-label="编制信息分页">'+items.map(([key,name])=>`<button class="button secondary" data-action="combat-page" data-group="${group}" data-page="${key}" aria-pressed="${active===key}">${name}</button>`).join('')+'</nav>'+items.map(([key,name,body])=>`<section class="combat-page" data-combat-panel="${key}" aria-label="${name}" ${active===key?'':'hidden'}>${body}</section>`).join('');}
 export function commanderComparison(s,units,roles,attribute,city){
  units=units.filter(u=>u.troops>0&&!u.mission);
  return pages(attribute,['leader','advisor'].map(role=>{

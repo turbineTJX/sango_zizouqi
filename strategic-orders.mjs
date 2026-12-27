@@ -1,4 +1,5 @@
 import {coordinatedOrderError} from './ai-policy/faction-coordination.mjs';
+import {pendingAidDeployments} from './ai-policy/resource-commitments.mjs';
 import {reconcileStaffingExecution} from './strategic-staffing.mjs';
 import {domesticAssignmentError} from './domestic-staffing.mjs';
 import {dispatchScout,scoutDispatchError,recallScout} from './scouting.mjs';
@@ -191,6 +192,32 @@ export function requestStrategicOrder(s,command,choice=null){
  if(choice===null&&duties.length)return {confirmation:{command:structuredClone(command),work:[],replacing:[],duties,immediateOnly:true}};
  if(duties.length)Object.assign(s,next);return result;
 }
+// Called on a disposable world by both the preview and the order transaction.
+// Only the marching roster can interrupt duties. Home edits share its budget.
+export function prepareExpeditionFormation(s,cityId,officerIds,formation,options={}){
+ const {garrisonIds=[],types,reinforce,troops,disbandIds=[],equipment}=formation;
+ const home=new Set([...garrisonIds,...disbandIds]);
+ if(home.size){
+  const {domestic,diplomacy}=s.campaign;
+  const reserved=[...domestic.orders,...diplomacy.orders].some(order=>{
+   const q=order.command??order;
+   return ['expedition','transfer'].includes(q.kind)&&
+    [...order.officerIds,...(q.formation?.garrisonIds||[]),...(q.formation?.disbandIds||[])].some(id=>home.has(id));
+  });
+  if(reserved)return '留守部队已有待执行军令';
+  for(const {clause} of pendingAidDeployments(s)){
+   if(clause.officerIds.some(id=>home.has(id)))return '留守部队已编入援军';
+  }
+ }
+ const away=missionUnits(s).filter(u=>officerIds.includes(u.id)).map(u=>({u,mission:u.mission}));
+ for(const {u} of away)delete u.mission;
+ try{
+  return prepareDepartureUnits(s,cityId,[...officerIds,...garrisonIds],types,reinforce,troops,disbandIds,equipment,options);
+ }finally{
+  for(const {u,mission} of away)u.mission=mission;
+ }
+}
+
 // Controller identity is explicit; never swap the player's faction or treasury.
 export function requestFactionOrder(s,faction,command,choice='after',scheduled=true){
  const coordinationError=coordinatedOrderError(s,faction,command);if(coordinationError)return {error:coordinationError};
@@ -202,9 +229,17 @@ export function requestFactionOrder(s,faction,command,choice='after',scheduled=t
   return {applied:true};
  }
  if(command.kind==='assign'){const error=domesticAssignmentError(s,command.cityId,command.direction,command.officerIds||[]);if(error)return {error};}
+ // Validate the full muster before recalling an envoy or replacing a pending order.
+ // A diplomatic wait queues the original command and pays only on actual return.
+ const muster=command.kind==='expedition'&&command.formation;
+ const next=muster?structuredClone(s):s;
+ if(muster){
+  const error=prepareExpeditionFormation(next,command.cityId,command.officerIds,muster,{scheduled,faction})||
+   check(next,{...normalize(next,command),faction});
+  if(error)return {error};
+ }
  const diplomatic=requestDiplomaticInterruption(s,faction,command,choice);if(diplomatic)return diplomatic;
- if(command.kind==='expedition'&&command.formation){
-  const next=structuredClone(s),away=missionUnits(next).filter(u=>command.officerIds.includes(u.id)).map(u=>({u,m:u.mission}));for(const x of away)delete x.u.mission;const error=prepareDepartureUnits(next,command.cityId,command.officerIds,command.formation.types,command.formation.reinforce,command.formation.troops,command.formation.disbandIds,command.formation.equipment);for(const x of away)x.u.mission=x.m;if(error)return {error};
+ if(muster){
   const clean={...command};delete clean.formation;const result=requestFactionOrder(next,faction,clean,choice,scheduled);
   if(result.confirmation)result.confirmation.command=structuredClone(command);
   else if(!result.error)Object.assign(s,next);

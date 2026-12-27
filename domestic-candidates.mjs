@@ -421,7 +421,10 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
    case 'explore':if(!preview&&!unknownTalent(s,c.id,c.owner).length)continue;score=40;break;
    case 'hire':case 'persuade':{
     const fee=p=>def.kind==='hire'&&p.check.interest&&s.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id?TALENT_RULES.localApplicantCost:def.cost;
-    const availableContacts=talentCandidates(s,c,def.kind).filter(p=>fee(p)<=cash&&
+    // Resident field commanders may hold a city post, but they cannot
+    // travel independently while responsible for a unit in that army.
+    const availableContacts=talentCandidates(s,c,def.kind).filter(p=>
+     (!o.army||def.kind==='hire'&&s.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id)&&fee(p)<=cash&&
      (ignoreFunds||resourceConflicts||canFundHire(s,c,p.grade,fee(p))));
     const candidate=chooseTalentContact(availableContacts,id=>relationshipInfo(o.unit.id,id,s.relationshipScores,s.relationshipTypes).score);
     if(!candidate)continue;
@@ -429,7 +432,7 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     if(!target)continue;
     cost=fee(candidate);
     score=candidate.score;break;}
-   case 'disaffect':{target=disaffectionCandidates(s,c)[0];if(!target)continue;score=target.score;break;}
+   case 'disaffect':{if(o.army)continue;target=disaffectionCandidates(s,c)[0];if(!target)continue;score=target.score;break;}
    case 'reassure':target=ownTargets(s,c).filter(u=>(d.loyalty[u.id]??85)<85&&!targetBusy(s,u.id,c.owner)).sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id))[0];if(!target)continue;score=60+Math.max(0,85-(d.loyalty[target.id]??85));break;
   }
   if(cost>Math.max(0,cash))continue;

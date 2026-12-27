@@ -133,7 +133,8 @@ try{
  const pending=await checkPending();
  await pending.locator(`[data-action="campaign-cancel-order"][data-order="${order.id}"]`).click();
  assert.equal((await saved()).campaign.domestic.orders.length,0);await page.reload();await page.locator('.world-turn').waitFor();
- await page.getByText(/待执行命令已取消/).first().waitFor();await page.getByRole('button',{name:'确认',exact:true}).click();
+ assert.equal((await saved()).campaign.domestic.orders.length,0,'canceled order reappeared after reload');
+ assert.ok(!await page.locator('.pending-orders').isVisible());
  await openAppointmentConflict(next.id);await page.locator('[data-action="campaign-order-choice"][data-choice="after"]').click();
  await page.reload();await page.locator('.world-turn').waitFor();state=await saved();
  assert.equal(state.campaign.domestic.orders[0].kind,'assign');

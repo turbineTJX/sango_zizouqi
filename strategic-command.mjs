@@ -1,5 +1,6 @@
 import {listDetail,routeDetailLink} from './ui-detail-table.mjs';
-import {departureGuardTroops,supplyDuration} from './information-display.mjs';
+import {turnPlanDirectionMarkup} from './turn-plan-view.mjs';
+import {departureGuardTroops,supplyDuration,hungerNotice} from './information-display.mjs';
 import {officerItem} from './decision-items.mjs';
 import {domesticStaffing,domesticAssignmentError} from './domestic-staffing.mjs';
 import {mapTargetField,targetMapMarkup} from './map-target-picker.mjs';
@@ -26,7 +27,7 @@ import {campaignOfficers,campaignRosterMarkup,pickerReason,pickerTitle,officerLi
 import {siegeDefenseCandidates} from './siege-defense.mjs';
 import {DIRECTIONS,canTrain,reservedMen} from './domestic.mjs';
 import {TROOPS} from './engine.mjs';
-import {preparePlayerReassignment} from './strategic-orders.mjs';
+import {prepareExpeditionFormation,preparePlayerReassignment} from './strategic-orders.mjs';
 import {orderWarning} from './strategic-order-view.mjs';
 import {disbandCityUnits,prepareDepartureUnits,prepareSiegeUnits,findCampaignRoute,dailyConsumption,transferOfficer} from './strategic-campaign.mjs';
 import {marchItinerary,remainingMarchDays,roadCost,roadDistance,validMapRoute} from './strategic-movement.mjs';
@@ -192,16 +193,31 @@ export function commandRoute(s,p){
  let at=from,cost=0;for(const id of route){cost+=roadCost(s,at,id,p.policy);at=id;}
  return {route,cost,from};
 }
+export function expeditionFormation(s,p){
+ const {types,reinforce,troops,disbandIds,equipment}=p;
+ // Only confirmed entries belong to the pool. A cancelled editor can leave
+ // default values in the input maps, and inspecting a guard is not an edit.
+ const garrisonIds=(p.formationPool||[]).filter(id=>{
+  if(p.selected.includes(id)||disbandIds?.includes(id))return false;
+  const u=preparedCommandUnit(s,p,id);
+  return !u||(types[id]&&types[id]!==u.type)||(troops[id]!==undefined&&troops[id]!==u.troops)||
+   (equipment?.[id]&&['siege','ship'].some(slot=>(equipment[id][slot]||null)!==(u.equipment?.[slot]||null)));
+ });
+ return {types,equipment,reinforce,troops,disbandIds,garrisonIds};
+}
 // Build the complete proposed formation on a copy. Cancellation never spends resources.
 export function prepareCommandFormation(s,p){
  if(p.task==='defense')return prepareSiegeUnits(s,p.battleId,p.selected,p.types,p.reinforce,p.troops,p.disbandIds,p.equipment);
  const next=structuredClone(s),rows=campaignOfficers(next);
  if(!p.selected.length&&!p.disbandIds?.length)return {error:'请选择武将'};
  for(const id of p.selected){const row=rows.find(r=>r.unit.id===id),error=row?pickerReason(next,row,p.task==='draft'&&row.cityUnit?{...p,task:'defense'}:p):'武将已离开';if(error)return {error};}
- if(p.task==='expedition'){preparePlayerReassignment(next,p.selected);const away=missionUnits(next).filter(u=>p.selected.includes(u.id)).map(u=>({u,m:u.mission}));for(const x of away)delete x.u.mission;const error=prepareDepartureUnits(next,p.city,p.selected,p.types,p.reinforce,p.troops,p.disbandIds,p.equipment);for(const x of away)x.u.mission=x.m;return error?{error}:{state:next,cityId:p.city,gold:town(s,p.city).gold-town(next,p.city).gold,grain:town(s,p.city).grain-town(next,p.city).grain,men:town(s,p.city).manpower-town(next,p.city).manpower};}
- const error=prepareDepartureUnits(next,p.city,p.selected,p.types,p.reinforce,p.troops,p.disbandIds,p.equipment);if(error)return {error};
+ const formation=p.task==='expedition'?expeditionFormation(s,p):null;
+ if(formation)preparePlayerReassignment(next,p.selected);
+ const error=formation?prepareExpeditionFormation(next,p.city,p.selected,formation):
+  prepareDepartureUnits(next,p.city,p.selected,p.types,p.reinforce,p.troops,p.disbandIds,p.equipment);
+ if(error)return {error};
  const c=town(next,p.city);
- return {state:next,cityId:c.id,gold:town(s,p.city).gold-town(next,p.city).gold,grain:town(s,p.city).grain-town(next,p.city).grain,men:town(s,p.city).manpower-town(next,p.city).manpower};
+ return {state:next,formation,cityId:c.id,gold:town(s,p.city).gold-town(next,p.city).gold,grain:town(s,p.city).grain-town(next,p.city).grain,men:town(s,p.city).manpower-town(next,p.city).manpower};
 }
 export function commandReadinessError(s,p,roster=null){
  if(p.step==='direction')return DIRECTIONS[p.direction]?'':'请选择委任方向';
@@ -252,7 +268,9 @@ export function commandMarkup(s,ui,mapMarkup){
  const footerStatus=`<span class="command-selection-status" id="command-readiness" role="status">${esc(missing||(selectionStep?`已选 ${p.selected.length}${p.step==='unit-select'?' / 10 队':' 人'}`:''))}${risk}</span>`;
  let body='';
  if(p.step==='commanders')body=commanderSetupMarkup(s,chosen.map(r=>r.unit),p,{city:p.city});
- if(p.step==='direction')body=`<div class="command-choices">${Object.entries(DIRECTIONS).map(([id,name])=>{
+ if(p.step==='direction'&&p.planOfficer&&chosen.length===1&&chosen[0].unit.id===p.planOfficer){
+  body=turnPlanDirectionMarkup(s,p.city,chosen[0].unit);
+ }else if(p.step==='direction')body=`<div class="command-choices">${Object.entries(DIRECTIONS).map(([id,name])=>{
   const slots=domesticStaffing(s,p.city,id);
   return button('campaign-command-direction',`<b class="unit-facts"><span>${name}</span><span>${slots.used} / ${slots.limit} 人</span></b>`,`data-direction="${id}" ${p.selected.length&&!slots.remaining?'disabled':''}`);
  }).join('')}</div>`;
@@ -268,14 +286,28 @@ export function commandMarkup(s,ui,mapMarkup){
   const route=commandRoute(s,p),formation=['draft','defense','expedition'].includes(p.task),preview=expedition||(formation?prepareCommandFormation(s,p):null),prepared=!expedition&&preview?.state?campaignOfficers(preview.state):rows,units=departing?.units||chosen.map(r=>prepared.find(x=>x.unit.id===r.unit.id)?.unit||r.unit);
   const trip=route?`${p.task==='march'&&a?.travel?'当前位置':esc(town(s,route.from)?.name)} → ${esc(commandDestinationName(s,p))}`:esc(c?.name),routeDetail=route?'<p>路线 '+routeDetailLink([route.from,...route.route].map(id=>town(s,id).name))+'</p>':'';
   body=`<div class="command-decree"><h3>${p.task==='march'?esc(a?.name):trip}</h3>`;
+  const shortage=formation?hungerNotice(c,{city:true}):p.task==='march'?hungerNotice(a):'';
+  if(shortage)body+=`<p role="alert">${shortage}</p>`;
   if(['draft','defense'].includes(p.task))body+=garrisonReview(s,p,preview);
   else if(formation){
    const preparedCity=town(preview.state||s,p.city),ration=departing?dailyConsumption(rosterState,departing):0;
-   const participants=units.length||!p.disbandIds?.length?`${units.length} 队 · ${units.reduce((n,u)=>n+u.troops,0).toLocaleString()} 人`:`拟解散 ${p.disbandIds.length} 队`;
-   body+=`<p>${participants}</p>`+decisionFacts([['编制金',preview.gold??'—'],['编制粮',preview.grain??'—'],...(departing?[['拟携粮',departing.supply],['每日耗粮',ration],['无补给续航',supplyDuration(departing.supply,ration)],['可用守军',`${departureGuardTroops(preview.state||s,preparedCity,p.selected).toLocaleString()} 人`],['军团长',units.find(u=>u.id===p.leader)?.name],['军师',units.find(u=>u.id===p.advisor)?.name]]:[])]);
+   body+=decisionFacts([
+    ['出征部队',units.length+' 队'],['出征兵力',units.reduce((n,u)=>n+u.troops,0).toLocaleString()+' 人'],
+    ['编制金',preview.gold],['编制粮',preview.grain],
+    ...(departing?[
+     ['拟携粮',departing.supply],['每日耗粮',ration],['无补给续航',supplyDuration(departing.supply,ration)],
+     ['可用守军',departureGuardTroops(rosterState,preparedCity,p.selected).toLocaleString()+' 人'],
+     ['剩余预备兵',preparedCity.manpower.toLocaleString()+' 人'],
+     ['军团长',units.find(u=>u.id===p.leader)?.name],['军师',units.find(u=>u.id===p.advisor)?.name]
+    ]:[])
+   ]);
+   if(preview.formation?.garrisonIds.length){
+    const changes=formationChanges(s,p,preparedCity.units,preview.formation.garrisonIds);
+    if(changes.length)body+=decisionDetails('留守调整 '+changes.length+' 队',changes.join(''));
+   }
    if(preview.error)body+=`<p role="alert">${esc(preview.error)}</p>`;
    if(departing)body+=routeItineraryMarkup(rosterState,p,route,departing,ration);
-   if(units.length)body+=decisionDetails('部队与属性',departing?armyDetailsMarkup(departing)+combatComparison(s,units,departing):unitReviewMarkup(units));
+   if(units.length)body+=decisionDetails('部队与属性',departing?armyDetailsMarkup(departing)+combatComparison(s,units,departing,{showBonds:false}):unitReviewMarkup(units));
   }else if(p.task==='march'&&a){body+=`<p>${trip}</p>`+decisionFacts([['兵力',a.units.reduce((n,u)=>n+u.troops,0)],['携粮',Math.floor(a.supply)],['每日耗粮',dailyConsumption(s,a)],['无补给续航',supplyDuration(a.supply,dailyConsumption(s,a))]])+routeItineraryMarkup(s,p,route,a)+decisionDetails('军团详情',armyDetailsMarkup(a));}
   else {
    const label=p.task==='transfer'?'调任武将':p.task==='domestic'?DIRECTIONS[p.direction]:p.task==='governor'?'太守':commandTitle(p);
@@ -296,7 +328,7 @@ export function commandMarkup(s,ui,mapMarkup){
   const {active,wounded}=disbandedTroops(s,p);
   const returns=p.disbandIds?.length?` · 解散返还预备兵 ${active} 人`:'';
   const patients=wounded?` · 转入城内伤兵池 ${wounded} 人`:'';
-  if(p.step!=='review'||p.task==='expedition')body=`<p class="command-reserves">预备兵：${c.manpower} 人${returns}${patients}</p>`+body;
+  if(p.step!=='review')body=`<p class="command-reserves">预备兵：${c.manpower} 人${returns}${patients}</p>`+body;
   if(p.disbandIds?.length&&(p.step!=='review'||p.task==='expedition'))body+='<p>待解散 '+p.disbandIds.map(id=>{
    const u=preparedCommandUnit(s,p,id);
    return u?officerItem(u,[['返还预备兵',u.troops],['转入城内伤兵池',u.wounded||0]]):esc(id);
@@ -333,15 +365,9 @@ export function commandMarkup(s,ui,mapMarkup){
  }
  return {title:commandTitle(p),subtitle:`${esc(c?.name)}${a?' · '+esc(a.name):''}`,body:`<div class="command-flow">${body}</div>`,footer:`${footerStatus}${p.task==='expedition'&&p.step==='unit-select'?button('campaign-unit-list','编制'):''}${button('campaign-command-cancel',['domestic','governor'].includes(p.task)?'返回':'取消')}${p.step==='formation'?button('campaign-unit-list','返回'):index>0&&p.task!=='domestic'&&p.step!=='unit-select'?button('campaign-command-back','上一步'):''}${['direction','armies'].includes(p.step)?'':`<button class="button primary" data-action="${p.step==='review'||(['domestic','governor'].includes(p.task)&&p.step==='officers')?'campaign-pick-confirm':'campaign-command-next'}" aria-describedby="command-readiness" ${canAdvance?'':'disabled'}>${['domestic','governor'].includes(p.task)&&p.step==='officers'?'确认':p.step==='review'?(['draft','defense'].includes(p.task)?'确认编制':'下令'):p.step==='formation'?'确认':p.step==='unit-review'&&['draft','defense'].includes(p.task)?'核对编制':'下一步'}</button>`}`};
 }
-function garrisonReview(s,p,preview){
- if(preview.error)return `<p role="alert">${esc(preview.error)}</p>`;
- const c=town(preview.state,p.city),units=c.units.filter(u=>!u.mission);
- const battle=p.task==='defense'&&preview.state.campaign.battles.find(r=>r.id===p.battleId);
- if(battle){
-  units.push(...preview.state.armies.filter(a=>a.defense&&battle?.armyIds.includes(a.id)).flatMap(a=>a.units));
- }
+function formationChanges(s,p,units,ids){
  const changes=[];
- for(const id of new Set([...p.selected,...(p.disbandIds||[])])){
+ for(const id of new Set(ids)){
   const before=preparedCommandUnit(s,p,id),after=units.find(u=>u.id===id);
   if(!before&&!after)continue;
   const details=[];
@@ -361,6 +387,16 @@ function garrisonReview(s,p,preview){
    changes.push('<div class="roster-group">'+portrait+'<span>'+details.map(esc).join('<br>')+'</span></div>');
   }
  }
+ return changes;
+}
+function garrisonReview(s,p,preview){
+ if(preview.error)return `<p role="alert">${esc(preview.error)}</p>`;
+ const c=town(preview.state,p.city),units=c.units.filter(u=>!u.mission);
+ const battle=p.task==='defense'&&preview.state.campaign.battles.find(r=>r.id===p.battleId);
+ if(battle){
+  units.push(...preview.state.armies.filter(a=>a.defense&&battle.armyIds.includes(a.id)).flatMap(a=>a.units));
+ }
+ const changes=formationChanges(s,p,units,[...p.selected,...(p.disbandIds||[])]);
  const guard=battle?battle.battle.sides[1-battle.attackSide].units.filter(u=>u.hp>0&&u.arrivalConfirmed!==false&&(u.arrivalTick||0)<=battle.battle.tick):units;
  const total=guard.reduce((sum,u)=>sum+(battle?u.hp:u.troops),0);
  return '<h4>本次变更 '+(changes.length?changes.length+' 队':'无')+'</h4>'+changes.join('')+

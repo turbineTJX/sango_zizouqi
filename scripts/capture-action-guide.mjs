@@ -8,7 +8,7 @@ import {spawn} from 'node:child_process';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
-import {newCampaign,appointGovernor,serializeCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,validateCampaign,transferOfficer,disbandCityUnits,orderCampaignArmy} from '../strategic-campaign.mjs';
+import {newCampaign,appointGovernor,launchExpedition,serializeCampaign,beginExecution,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,validateCampaign,transferOfficer,disbandCityUnits,orderCampaignArmy} from '../strategic-campaign.mjs';
 import {roadDistance} from '../strategic-movement.mjs';
 import {assignDomestic,cancelDomestic,ACTIONS,setDomesticAutoApprove,beginDomesticTurn} from '../domestic.mjs';
 import {constructionProjectStatus} from '../domestic-feedback.mjs';
@@ -103,7 +103,7 @@ if(group==='occupation')files.push('campaign-settlement.mjs','strategic-vision.m
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
 if(['sceneArt','mapSelection','construction','mapTargets'].includes(group))files.push('ui-theme.css','ui-ink-tokens.css','map-gpu-resources.mjs','map-3d-country.mjs','map-3d-country-renderer.mjs','map-3d-country-shaders.mjs','map-3d-gl.mjs','map-3d-geometry.mjs','strategic-map-camera.mjs','map-3d-renderer.mjs','map-3d-terrain.mjs','map-3d-shaders.mjs','map-detail-level.mjs','road-network-view.mjs');
-if(['mapTargets','bandits','formation'].includes(group))files.push('art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','map-label-layout.mjs','map-target-picker.mjs','assets/manifest.json');
+if(['mapTargets','bandits','formation','guardReview'].includes(group))files.push('art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','map-label-layout.mjs','map-target-picker.mjs','assets/manifest.json');
 if(['formations','siegeDeployment'].includes(group))files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
 if(group==='battle-review')files.push('engine.mjs','scenario-deployment.mjs','stratagem-area.mjs','battle-journal.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','battlefield.mjs','reinforcement-arrival.mjs','battle-experience-view.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
@@ -256,6 +256,8 @@ const groups={
   await shot('first-battle','默认阵容已就位，左下角开战');
   await click('pause');await page.locator('[aria-label="暂停"]').first().waitFor();
   await click('speed');await click('speed');
+  await page.locator('.lesson-instruction strong[data-day]').waitFor();
+  await shot('first-hold','战场上方显示守城天数');
   await page.locator('.modal-footer [data-lesson="xiapi"]').waitFor({timeout:180000});
   await shot('first-result','合肥守城成功，战报中可重试或进入下一战');
   await load(null,'从首页进入官渡风云，曹操按默认顺序统一委任');
@@ -302,12 +304,14 @@ const groups={
   await openTab('officers');
   const idle=page.locator('.turn-people article'),count=await idle.count();
   assert.ok(count>0);
-  await shot('turn-idle','尚未受命的武将与所在据点');
+  const candidate=idle.filter({hasText:'陈群'});
+  await candidate.scrollIntoViewIfNeeded();await shot('turn-idle','从尚未受命的武将中找到陈群');
   const query=page.locator('[data-plan-search]');
-  await query.fill(await idle.first().locator('b').innerText());
+  await query.fill(await candidate.locator('b').innerText());
   assert.equal(await page.locator('[data-plan-person]:visible').count(),1);
   await query.clear();
-  await idle.first().locator('[data-task="domestic"]').click();
+  await candidate.locator('[data-task="domestic"]').click();
+  await shot('turn-direction','按武将能力、特性和可用名额比较六个方向');
   await page.locator('[data-action="campaign-command-direction"]:enabled').first().click();
   assert.equal(await page.locator('[data-personnel-choice]:checked').count(),1);
   await click('campaign-pick-confirm');
@@ -1165,7 +1169,7 @@ const groups={
   await page.locator('#scout-officer').click();
   const table=page.locator('.task-personnel');
   assert.match(await table.innerText(),/踏勘/);assert.match(await table.innerText(),/识才/);
-  await shot('traits-scout','陈群可入城访两人，曹纯兼得图志与商路','[data-assignment-choice="person-338"]');
+  await shot('traits-scout','曹纯踏勘，沿途兼得图志与商路','[data-assignment-choice="person-338"]');
   await page.locator('[data-assignment-choice="person-338"]').check();await click('assignment-picker-confirm');
   await chooseAssignment(page,'#scout-target','wan');
   const finding=page.locator('.scout-finding button');assert.equal(await finding.innerText(),'2 项');
@@ -1364,7 +1368,7 @@ const groups={
  async appointments(){
   await load();await shot('map','天下地图与势力命令');await city();await shot('city-menu','城市委任、军事、人事与详情');
   await click('city-domestic');assert.equal(await page.locator('.domestic-direction').count(),6);await shot('domestic','城市委任的六个方向与岗位');
-  await page.setViewportSize({width:844,height:390});await shot('domestic-landscape','手机横屏选择六个委任方向');await page.setViewportSize({width:1440,height:900});
+  await page.setViewportSize({width:844,height:390});await shot('domestic-landscape','手机横屏委任，向下滚动查看其余方向');await page.setViewportSize({width:1440,height:900});
   await a('domestic-direction-open').first().click();await shot('direction','方向岗位与当前负责人');await page.locator('.domestic-slots .empty:not([disabled])').first().click();await shot('appointment','比较人选预计办理的事务与工期');
   const chosen=page.getByRole('checkbox',{name:'选择荀彧',exact:true});
   await chosen.check();
@@ -1427,7 +1431,7 @@ const groups={
   await shot('battle-buffs-landscape','横屏点击状态名固定展开说明','.battle-brief-effects');
  },
  async information(){
-  await load();await click('faction-domestic');await shot('affairs','全势力内政提案与方向优先级');
+  await load();await click('faction-domestic');await shot('affairs','全势力委任、城市审批与方向优先级');
   await load();await click('campaign-info');await page.locator('[data-action="info-menu-scope"][data-scope="all"]').click();await shot('intelligence-menu','按势力范围和对象类别查询');
   await page.locator('[data-action="info-menu-list"][data-kind="city"]').click();await shot('intelligence-directory','据点情报、分类筛选与固定表头');
   await load(campaignWithScoutReport(),'沿真实道路取得侦察情报的演示');await click('scout-open');await page.locator('.scout-contact-list>summary').first().click();await click('scout-report');await shot('scout-report','侦察报告的观察日期与具体情报');
@@ -1641,7 +1645,7 @@ const groups={
   await page.locator('.is-town-focused .city-scene').waitFor();await ready();
   await shot('city-interior','城内街巷与建筑');
   await page.locator('.is-town-focused [data-city-building="commerce"] .city-district-hit').click();
-  await page.locator('.city-building-card').waitFor();await shot('building-detail','市场等级、耐久与负责人');
+  await page.locator('.city-building-card').waitFor();await shot('building-detail','市场等级、方向与耐久');
   await load();await ready();await city('junction:chenliu:xuchang');await ready();
   await shot('node-panel','地点归属、驻军与建筑入口');
  },
@@ -1680,13 +1684,13 @@ const groups={
  async extras(){
   await load();await city();await closeMapCard();await page.locator('.national-world [data-city="xuchang"] .map-city-banner').dblclick();await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().waitFor({state:'attached'});await shot('city-interior','近看城内建筑与施工');await page.locator('[data-scene-city="xuchang"] [data-city-building]').first().press('Enter');await shot('building-detail','建筑等级状态与负责人');
   await load();await page.locator('.faction-navigation [data-action="faction-directory"][data-kind="officer"]').click();await shot('talent','人才工作与人员动态');
-  const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'chenliu');army.leader='yuanxia';await load(s,'实际军团长持有急行特性的演示');await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="army"]').click();await page.locator('[data-action="map-quick-select"][data-kind="army"]').first().click();await page.locator('.map-selection-card [data-action="map-object-manage"]').click();await shot('army-menu','军团管理与行军方式入口');await click('march-mode-open');await shot('march-mode','行军方式速度代价与确认');
+  const s=newCampaign(203,'guandu-200'),army=fieldFromCity(s,'chenliu');army.leader='yuanxia';await load(s,'实际军团长持有急行特性的演示');await page.locator('.faction-navigation [data-action="map-quick-open"][data-kind="army"]').click();await page.locator('[data-action="map-quick-select"][data-kind="army"]').first().click();await page.locator('.map-selection-card [data-action="map-object-manage"]').click();await shot('army-menu','军团管理与行军方式入口','[data-action="march-mode-open"]');await click('march-mode-open');await page.locator('[data-action="march-mode-select"]:not([data-mode="normal"])').first().click();await shot('march-mode','行军方式速度代价与确认');
   await groups.transportCycles();
   await groups.scoutContacts();
  },
  async defense(){
   const {s,c}=siegeMobilizationFixture({allAI:false});advanceCampaignStep(s);const r=activeBattles(s)[0];
-  await load(s,'真实接敌的空城守备机制演示');await click('campaign-prepare');await shot('encounter','遭遇敌情与真实日期');await click('encounter-next');await shot('defense','无现役守军时选择整备方式');await click('encounter-next');await shot('encounter-control','选择亲自指挥或自动作战');assert.ok(await a('encounter-confirm').isDisabled());const before=await save();
+  await load(s,'真实接敌的空城守备机制演示');await click('campaign-prepare');await shot('encounter','遭遇敌情与真实日期');await click('encounter-next');await shot('defense','无现役守军时选择整备方式');await click('encounter-next');await shot('encounter-control','选择亲自指挥或委托作战，空城须先编制守军');assert.ok(await a('encounter-confirm').isDisabled());const before=await save();
   await click('campaign-defense-relinquish');await shot('defense-confirm','放弃守城前确认失城后果');await click('close');assert.deepEqual(await save(),before);await click('campaign-defense-relinquish');await click('campaign-confirm-action');assert.equal((await save()).cities.find(x=>x.id===c.id).owner,'yuan');await shot('defense-result','确认放弃后的实际城池归属');
   await load(s,'真实接敌的自动守备编制演示');await click('campaign-prepare');await click('encounter-next');await click('campaign-defense-auto');await shot('defense-auto','自动编制后返回军议');await click('encounter-next');await click('encounter-confirm');await shot('campaign-battle','普通模式进入真实战场');await click('show-council');await page.locator('.retreat-council>summary').click();await shot('retreat-node','普通模式撤离地点与人数设置','.retreat-council');
   await load(s,'真实接敌的手动守备编制演示');await click('campaign-prepare');await click('campaign-defense-prepare');await shot('defense-manual','围城临编沿用本城部队表单');
@@ -1762,7 +1766,7 @@ const groups={
  },
  async postbattle(){
   const s=newCampaign(1),approaching=fieldFromCity(s,'xuchang',{target:'guandu'});approachDestination(s,approaching,.1);fieldFromCity(s,'guandu',{target:'xuchang'});beginExecution(s);for(let i=0;i<30&&!activeBattles(s).length;i++)advanceCampaignDay(s);const r=activeBattles(s)[0];chooseEncounter(s,r.id,true);lockDeployment(r.battle);for(const u of r.battle.sides.flatMap(v=>v.units)){u.cooldown=999;u.skillReady=Object.fromEntries(u.tactics.map(id=>[id,999]));}const army=s.armies.find(a=>a.id===r.armyIds.find(id=>s.armies.find(a=>a.id===id)?.faction==='cao')),leader=r.battle.sides[0].units.find(u=>u.id===army.leader);Object.assign(leader,{x:0,y:0,retreatAt:leader.hp});advanceCampaignStep(s);for(const u of r.battle.sides[1].units){u.battleDamage+=u.hp;u.hp=0;u.status='defeated';}advanceCampaignStep(s);assert.ok(pendingArmyAppointments(s).length);
-  await load(s,'控制伤亡以触发缺职的战后任命机制演示，非自然战果');await shot('postbattle-roles','战后军团缺职时暂停补任');await click('close');assert.ok(await a('postbattle-appointments-confirm').isVisible());const roles=recommendArmyAppointments(army);for(const role of ['leader','advisor']){const sel=page.locator(`[data-postbattle-appointment-role="${role}"][data-army-id="${army.id}"]`);if(!await sel.isDisabled())await sel.selectOption(roles[role]);}await click('postbattle-appointments-confirm');await click('campaign-battles');await shot('battle-history','战场战史与战报入口');await a('campaign-replay').first().click();await page.locator('#campaign-replay-frame').evaluate(el=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}));});assert.ok(r.report.woundedCapture.received>0);await page.locator('.battle-wounded-capture').scrollIntoViewIfNeeded();await shot('battle-report','实际伤亡、伤兵接收与任命变化');
+  await load(s,'控制伤亡以触发缺职的战后任命机制演示，非自然战果');await shot('postbattle-roles','战后军团缺职时暂停补任');await click('close');assert.ok(await a('postbattle-appointments-confirm').isVisible());const roles=recommendArmyAppointments(army);for(const role of ['leader','advisor']){const sel=page.locator(`[data-postbattle-appointment-role="${role}"][data-army-id="${army.id}"]`);if(!await sel.isDisabled())await sel.selectOption(roles[role]);}await click('postbattle-appointments-confirm');await click('campaign-battles');await shot('battle-history','战场战史与战报入口');await a('campaign-replay').first().click();await page.locator('#campaign-replay-frame').evaluate(el=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}));});assert.ok(r.report.woundedCapture.received>0);await page.locator('.replay-result > summary').click();await page.locator('.battle-wounded-capture').waitFor();await page.locator('.battle-wounded-capture').scrollIntoViewIfNeeded();await shot('battle-report','展开战后战报与部队详情，查看伤亡和接收的伤兵');
  },
  async captive(){
   for(const ransom of [true,false]){const s=newCampaign(15);fundCities(s,100000);const home=s.cities.find(c=>c.id===(ransom?'xuchang':'guandu')),unit=home.units.find(u=>u.id!==home.governor)||home.units[0];let eventId;for(let i=0;i<10000;i++){const key='guide-capture:'+i,roll=fateRoll(s,key);if(officerLossResult(roll,ransom?'yuan':'cao')==='CAPTIVE'){eventId=key;break;}}assert.equal(resolveOfficerLoss(s,{unit,faction:ransom?'cao':'yuan',location:ransom?'guandu':'xuchang',enemy:ransom?'yuan':'cao',eventId}),'CAPTIVE');for(let i=0;i<300&&s.campaign.domestic.people.find(p=>p.id===unit.id)?.custody;i++)updateCaptives(s);await load(s,'固定合法被俘结果的'+(ransom?'赎回':'释放')+'机制演示');await info('officer',unit.id,'all');await shot(ransom?'captive':'prisoner',ransom?'己方被俘武将与赎金':'关押敌方武将与释放入口','[data-info-section="custody"]');const before=await save(),action=ransom?'personnel-ransom':'personnel-release';await click(action);await shot(ransom?'ransom-confirm':'release-confirm',ransom?'确认赎金与返城后果':'释放俘虏前确认对象与后果');await click('close');assert.deepEqual(await save(),before);assert.equal(await a('campaign-confirm-action').count(),0);assert.equal(await page.locator('#detail-source-root .info-directory').count(),1);await click(action);await click('campaign-confirm-action');assert.ok(!(await save()).campaign.domestic.people.some(p=>p.id===unit.id&&p.status==='CAPTIVE'));assert.equal(await a('campaign-confirm-action').count(),0);assert.equal(await page.locator('#detail-source-root .info-directory').count(),ransom?1:0);assert.equal(await page.locator('.info-directory').count(),1);await shot(ransom?'ransom-result':'release-result',ransom?'赎回后沿路返城':'释放后返回更新的名册');}
@@ -1797,9 +1801,13 @@ const groups={
  async army(){
   const s=newCampaign(33,'guandu-200'),army=fieldFromCity(s,'xuchang');army.units.forEach(u=>u.troops=100);
   await load(s,'已动员军团的整军演示存档');await military('adjust');await shot('army-adjust','调整军团编制');await click('military-next');await shot('army-roles','整军中的指挥任命');await click('military-next');await shot('army-review','整军前后变化与费用');await click('military-cancel');
-  await click('army');await page.locator('[data-action="military-purpose"][data-kind="split"]').click();await page.locator('[data-military-unit]').first().check();await shot('army-split','选择拆出的部队');await click('military-next');await click('military-next');await click('military-next');await shot('army-split-review','新旧两军核阅');await click('military-confirm');await dismiss();
+  await click('army');await page.locator('[data-action="military-purpose"][data-kind="split"]').click();await page.locator('[data-military-unit]').first().check();await shot('army-split','选择拆出的部队');await click('military-next');await click('military-next');await shot('army-split-roles','为拆出的部队安排军团长和军师');await click('military-next');await shot('army-split-review','新旧两军核阅');await click('military-confirm');await dismiss();
   await click('army');await page.locator('[data-action="military-purpose"][data-kind="merge"]').click();await page.locator('[data-military-target]').first().check();await click('military-next');await click('military-confirm');await dismiss();
-  await click('recruit');const candidates=page.locator('[data-military-unit]:enabled');await candidates.nth(0).check();await candidates.nth(1).check();await shot('army-recruit','选队时核对可用预备兵、编制缺额和本次补员');await click('military-next');await shot('army-recruit-review','核对逐队补员人数与实际用金');await click('military-cancel');
+  await click('recruit');const candidates=page.locator('[data-military-unit]:enabled');await candidates.nth(0).check();await candidates.nth(1).check();await shot('army-recruit','选队时核对可用预备兵、编制缺额和本次补员');await click('military-next');await shot('army-recruit-review','核对逐队补员人数与实际用金');
+  await page.locator('[data-list-detail][aria-label^="逐队补员"]').click();
+  const recruits=page.locator('dialog.list-detail[open]');await recruits.locator('tbody tr').first().waitFor();
+  await shot('army-recruit-units','逐队核对补员人数');
+  await recruits.getByRole('button',{name:'返回'}).click();await click('military-cancel');
   await click('campaign-order');await chooseCommandTarget(page,'chenliu');await shot('march-route','军团调动与返城选路');await click('campaign-command-next');await shot('march-review','行军命令最终核阅');await click('campaign-command-cancel');
   if(await a('march-mode-open').filter({visible:true}).count()){await click('march-mode-open');await shot('march-mode','行军方式选择与确认');}
   const mergeState=newCampaign(203,'guandu-200'),first=fieldFromCity(mergeState,'chenliu'),second=fieldFromCity(mergeState,'town-11');
@@ -2028,8 +2036,10 @@ const groups={
   await shot('bandit','贼寨情报、随机武将通用头像与选择派出城');
   await page.locator(`[data-bandit-target="${camp.nodeId}"][data-town="chenliu"]`).click();await shot('bandit-expedition','讨伐沿用出征选队流程');
   await page.locator('[data-command-army-unit="yuanxia"]').check();
-  await click('campaign-command-next');await click('campaign-command-next');await waitForMap();
+  await click('campaign-command-next');await shot('bandit-roles','核对讨伐军团的任命');
+  await click('campaign-command-next');await waitForMap();
   await shot('bandit-target','核对从陈留到尉氏贼寨的路线与终点');
+  await click('campaign-command-next');await shot('bandit-review','下令前核对尉氏贼寨与出兵所需的钱粮');
  },
  async playback(){
   const s=newCampaign(81,'coalition-190','cao');
@@ -2203,6 +2213,54 @@ const groups={
   const candidates=page.locator('[data-military-unit]:enabled');await candidates.nth(0).check();await candidates.nth(1).check();
   await shot('army-recruit','选队时核对可用预备兵、编制缺额和本次补员');
   await click('military-next');await shot('army-recruit-review','核对逐队补员人数与实际用金');
+ },
+ async supplyRecovery(){
+  const s=newCampaign(203,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang');
+  home.hunger=4.58;
+  const sample='许昌补粮后的机制示例，预置尚未恢复的缺粮程度';
+  await load(s,sample);
+  await info('city',home.id);
+  await page.locator('[data-action="campaign-info-page"][data-page="收支预算"]').click();
+  const warning=page.locator('.city-budget [role="alert"]').filter({hasText:'缺粮'});
+  assert.match(await warning.innerText(),/已满 4 天/);
+  await warning.scrollIntoViewIfNeeded();await shot('budget-recovery','本旬预算够用，守军仍在恢复');
+  await load(s,sample);await command('expedition');
+  await page.locator('[data-command-army-unit="dun"]').check();
+  await click('campaign-command-next');await click('campaign-command-next');
+  await chooseCommandTarget(page,'chenliu');await click('campaign-command-next');
+  assert.match(await page.locator('.command-decree [role="alert"]').innerText(),/减员/);
+  await shot('expedition-shortage','即使能带足粮，出征时仍会继承驻地的缺粮程度');
+  home.hunger=.209;
+  assert.equal(launchExpedition(s,{cityId:home.id,officerIds:['dun'],leader:'dun',advisor:'dun',target:'chenliu',policy:'auto'}),null);
+  const army=s.armies.find(a=>a.leader==='dun');assert.equal(army.hunger,.209);
+  army.travel={from:army.location,to:army.route[0],road:'main',progress:roadDistance(s,army.location,army.route[0])/3};
+  recordOfficerActivities(s);updateVision(s);
+  await load(s,'行军时口粮没吃足一天的机制示例，预置少量缺粮');
+  await city(army.location);await closeMapCard();
+  await page.locator(`[data-campaign-army="${army.id}"]`).press('Enter');await click('map-object-manage');
+  const panel=page.locator('.strategy-panel .supply-status');
+  assert.match(await panel.innerText(),/不足 1 天.*10%/);
+  await panel.scrollIntoViewIfNeeded();await shot('army-shortage','军团缺粮不足一天，攻击和三类威力已降低一成');
+ },
+ async guardReview(){
+  await load();await command('expedition');await click('campaign-unit-list');
+  for(const [id,troops] of [['cao',1000],['dun',2500]]){
+   const input=page.locator(`[data-command-troops="${id}"]`);
+   await input.fill(String(troops));await input.press('Enter');
+   await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+  }
+  await click('campaign-command-next');await page.locator('[data-command-army-unit="dun"]').check();
+  await click('campaign-command-next');await click('campaign-command-next');
+  await chooseCommandTarget(page,'chenliu');await click('campaign-command-next');
+  const changes=page.locator('.command-decree details').filter({hasText:'留守调整'});
+  await changes.locator('summary').click();assert.match(await changes.innerText(),/曹操/);
+  await shot('expedition-guards','只派夏侯惇出征，展开留守调整核对曹操的兵力');
+  const info=page.locator('.command-decree details').filter({hasText:'部队与属性'});
+  await info.locator('summary').first().click();
+  await info.locator('[data-action="combat-page"][data-page="tactics"]').click();
+  const abilities=info.locator('.combat-page[aria-label="战法"] table');
+  assert.ok(await abilities.isVisible());await abilities.scrollIntoViewIfNeeded();
+  await shot('expedition-details','展开部队与属性，切到战法核对出征将领的招式');
  },
  async formation(){
   await load();await command('draft');await shot('troop-list','城内部队管理与新增解散');await click('campaign-unit-new');await click('campaign-unit-choose');await shot('troop-officer','单队编制内选择主将');await page.setViewportSize({width:844,height:390});await shot('troop-officer-landscape','横屏比较主将能力适性任职与事务');await page.setViewportSize({width:1440,height:900});await page.locator('[data-personnel-choice]:not(:disabled)').first().click();await shot('troop-edit','兵种兵力与装备配置');await click('campaign-command-next');await shot('troop-configured','单队确认后返回部队列表');await click('campaign-command-next');await shot('troop-review','城内编制最终核阅');

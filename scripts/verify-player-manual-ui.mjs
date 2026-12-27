@@ -20,7 +20,7 @@ try{
  assert.equal(await page.locator('.nav-action').count(),3);
  for(const [path,images] of [
   ['桃园初战',["lobby","start-guide","peach-appoint","peach-harvest","peach-troop","peach-bench","peach-bond","peach-deploy","peach-command","peach-aim","peach-win"]],
-  ['开始历史战役',['lobby','first-lesson','first-battle','first-result']],
+  ['开始历史战役',['lobby','first-lesson','first-battle','first-hold','first-result']],
   ['开始普通模式',['lobby','first-scenario','first-faction','guide','first-appoint','first-return','first-turn','first-harvest']]
  ]){
   const id=coverage.items.find(item=>item.name===path).id;

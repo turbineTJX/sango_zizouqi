@@ -4,7 +4,7 @@ import {grainAtRisk} from './city-events.mjs';
 import {actionCandidates} from './domestic-candidates.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
 import {pendingDomesticOrder} from './domestic-state.mjs';
-import {cityInformation} from './information-display.mjs';
+import {cityInformation,hungerNotice} from './information-display.mjs';
 import {grainCapacity,harvestGrain,harvestReserves} from './city-resources.mjs';
 import {citySupplyBudgets,forecastArmySupply,localFoodUse} from './city-logistics.mjs';
 import {committedCityGrain,plannedOfficer} from './strategic-intent.mjs';
@@ -123,14 +123,15 @@ export function validateCityBudget(c,fail){
 export function cityBudgetMarkup(s,c,{editable=false,budget=cityBudget(s,c)}={}){
  const b=budget,short=b.shortages.gold||b.shortages.grain;
  const funding=b.fundingShortages.gold||b.fundingShortages.grain;
+ const hunger=hungerNotice(c,{city:true});
  const overflow=b.grainProduction-b.income.grain-(b.fieldLoss||0);
- const fundingStatus=funding?[['gold','金'],['grain','粮']].filter(([k])=>b.fundingShortages[k]).map(([k,label])=>label+'不足约 '+fmt(b.fundingShortages[k])).join(' · '):'钱粮充足';
+ const fundingStatus=funding?[['gold','金'],['grain','粮']].filter(([k])=>b.fundingShortages[k]).map(([k,label])=>label+'不足约 '+fmt(b.fundingShortages[k])).join(' · '):c.hunger?'本旬预算可支应':'钱粮充足';
  const status=fundingStatus+(b.fieldLoss?` · 田灾预计少收 ${fmt(b.fieldLoss)} 粮`:'')+
   (b.storageLoss?` · 霉变预计损失 ${fmt(b.storageLoss)} 粮`:'')+(overflow>0?` · 预留仓位，预计少征 ${fmt(overflow)} 粮`:'')+
   (b.manpowerProduction>b.income.manpower?` · 预留兵额，预计少征 ${fmt(b.manpowerProduction-b.income.manpower)} 人`:'');
  const bufferStatus=[['gold','金'],['grain','粮']].filter(([k])=>b.reserveGaps[k]).map(([k,label])=>` · 预留${label}尚差 ${fmt(b.reserveGaps[k])}`).join('');
  const payrollStatus=`在仕 ${b.payroll.count} 人 · 月俸 ${fmt(b.payroll.gold)} 金 · ${b.payroll.due?'本旬应发 '+fmt(b.payroll.due)+' 金':'本旬累计预留 '+fmt(b.payroll.reserved)+' 金'}${b.payroll.arrears?' · 欠薪 '+fmt(b.payroll.arrears)+' 金':''}`;
- return `<section class="city-budget ${short?'budget-shortage':''}" data-city-budget="${c.id}"><h3>钱粮预算（未来一旬）</h3><div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>现存</th><th>收入</th><th>支出</th><th>预留</th><th>结余</th></tr></thead><tbody>${[['gold','金'],['grain','粮']].map(([k,label])=>`<tr><th>${label}</th><td data-label="现存">${fmt(b.stocks[k])}</td><td data-label="收入">${fmt(b.income[k])}</td><td data-label="支出">${fmt(b.costs[k])}</td><td data-label="预留">${fmt(b.reserve[k])}</td><td data-label="结余">${fmt(b.projected[k])}</td></tr>`).join('')}</tbody></table></div><p class="budget-status" role="status">${status}${bufferStatus}${b.fundingDaysSupply===null?'':` · 口粮约 ${completeDaysText(b.fundingDaysSupply)} 天`}</p><p class="budget-payroll">${payrollStatus}</p>${editable?`<div class="city-budget-settings">${[['goldReserve','保留金'],['grainReserve','保留粮']].map(([key,label])=>`<label class="strategy-field">${label}<input type="number" min="0" max="1000000" step="1" inputmode="numeric" data-city-budget-key="${key}" data-city-budget-id="${c.id}" value="${c.budget[key]}"></label>`).join('')}<button class="button secondary" data-action="city-budget-save" data-city="${c.id}">保存预算</button><button class="text-button" data-action="city-budget-reset" data-city="${c.id}">重置</button><span data-budget-draft-status="${c.id}" role="status"></span></div>`:''}</section>`;
+ return `<section class="city-budget ${short?'budget-shortage':''}" data-city-budget="${c.id}"><h3>钱粮预算（未来一旬）</h3><div class="personnel-table-wrap"><table class="personnel-table"><thead><tr><th>资源</th><th>现存</th><th>收入</th><th>支出</th><th>预留</th><th>结余</th></tr></thead><tbody>${[['gold','金'],['grain','粮']].map(([k,label])=>`<tr><th>${label}</th><td data-label="现存">${fmt(b.stocks[k])}</td><td data-label="收入">${fmt(b.income[k])}</td><td data-label="支出">${fmt(b.costs[k])}</td><td data-label="预留">${fmt(b.reserve[k])}</td><td data-label="结余">${fmt(b.projected[k])}</td></tr>`).join('')}</tbody></table></div><p class="budget-status" role="status">${status}${bufferStatus}${b.fundingDaysSupply===null?'':` · 口粮约 ${completeDaysText(b.fundingDaysSupply)} 天`}</p>${hunger?`<p role="alert">${hunger}</p>`:''}<p class="budget-payroll">${payrollStatus}</p>${editable?`<div class="city-budget-settings">${[['goldReserve','保留金'],['grainReserve','保留粮']].map(([key,label])=>`<label class="strategy-field">${label}<input type="number" min="0" max="1000000" step="1" inputmode="numeric" data-city-budget-key="${key}" data-city-budget-id="${c.id}" value="${c.budget[key]}"></label>`).join('')}<button class="button secondary" data-action="city-budget-save" data-city="${c.id}">保存预算</button><button class="text-button" data-action="city-budget-reset" data-city="${c.id}">重置</button><span data-budget-draft-status="${c.id}" role="status"></span></div>`:''}</section>`;
 }
 export function citySoldierCounts(s,c){
  const intel=cityInformation(s,c.id);

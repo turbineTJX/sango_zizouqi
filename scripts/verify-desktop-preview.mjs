@@ -63,7 +63,10 @@ try{
  checks.push('native current project with isolated profile, current rules, source artwork and sandboxed desktop bridge');
  await page.locator('[data-action="settings"]').first().click();
  const readerPromise=application.waitForEvent('window');await page.locator('[data-guide-action="manual"]').click();
- const reader=await readerPromise;await reader.getByRole('heading',{name:'开始普通模式',exact:true}).waitFor();await reader.close();
+ const reader=await readerPromise;
+ await reader.getByRole('heading',{name:'桃园初战',exact:true}).waitFor();
+ await reader.locator('.nav-action').filter({hasText:'开始普通模式'}).click();
+ await reader.getByRole('heading',{name:'开始普通模式',exact:true}).waitFor();await reader.close();
  checks.push('built-in desktop manual opens from settings');
  const fixture=createScenario('custom-battle',20261108,null,null,{seed:20261108,terrain:'land',ownTeam:[{id:'cao',type:'spear',level:10,troops:3000}],enemyTeam:[{id:'shao',type:'spear',level:10,troops:3000}]});
  await importSaveFixture(page,fixture);await page.locator('#battle-board').waitFor();

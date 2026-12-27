@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 360,
-  "referenceHash": "41fca64ec17560cb8b062a53d1d364d608ee8b0428a377efad7d7882e7854062",
+  "screenshots": 369,
+  "referenceHash": "f264cdbb6fa89d902522456d629084994cf04a1ed3425eb629879b56ed4e2eb0",
   "items": [
     {
       "id": "action-115",
@@ -55,6 +55,7 @@
         "lobby",
         "first-lesson",
         "first-battle",
+        "first-hold",
         "first-result"
       ]
     },
@@ -157,6 +158,7 @@
       "screenshots": [
         "turn-overview",
         "turn-idle",
+        "turn-direction",
         "turn-cities",
         "city-directory",
         "city-idle-officers"
@@ -170,6 +172,7 @@
         "army-detail",
         "army-units",
         "army-menu",
+        "army-shortage",
         "battle-history"
       ]
     },
@@ -360,6 +363,7 @@
         "budget",
         "budget-draft",
         "budget-saved",
+        "budget-recovery",
         "payroll-spending",
         "payroll-arrears"
       ]
@@ -478,6 +482,8 @@
         "expedition-roles",
         "expedition-route",
         "expedition-review",
+        "expedition-details",
+        "expedition-shortage",
         "expedition-long-route",
         "expedition-landscape",
         "expedition-intelligence",
@@ -492,7 +498,7 @@
         "expedition-select",
         "troop-list",
         "troop-edit",
-        "expedition-select"
+        "expedition-guards"
       ]
     },
     {
@@ -509,9 +515,9 @@
       "screenshots": [
         "bandit",
         "bandit-expedition",
-        "expedition-roles",
+        "bandit-roles",
         "bandit-target",
-        "expedition-review"
+        "bandit-review"
       ]
     },
     {
@@ -579,7 +585,7 @@
       "name": "拆分军团",
       "screenshots": [
         "army-split",
-        "army-roles",
+        "army-split-roles",
         "army-split-review"
       ]
     },
@@ -1051,9 +1057,8 @@
       "id": "action-96",
       "name": "查看当前动态与日志",
       "screenshots": [
-        "journal",
-        "journal-capture",
         "journal-reports",
+        "journal-capture",
         "journal-loss",
         "officer"
       ]
@@ -1062,8 +1067,8 @@
       "id": "action-97",
       "name": "查看战史与回放",
       "screenshots": [
-        "battle-replay",
         "battle-history",
+        "battle-replay",
         "battle-report"
       ]
     },

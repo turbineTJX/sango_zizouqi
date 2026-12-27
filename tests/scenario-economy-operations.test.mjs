@@ -8,6 +8,7 @@ import {cityPersonnel} from '../city-personnel.mjs';
 import {cityNeedsAgriculture,cityRecurringIncome} from '../economy.mjs';
 import {localBuildingLimit} from '../metropolitan-areas.mjs';
 import {peacefulCities} from './helpers/field-campaign.mjs';
+import {setBuildingLevel} from './building-fixtures.mjs';
 
 test('a small AI roster assigns a farmer before filling optional departments',()=>{
  const s=newCampaign(417,'all-heroes-251'),c=s.cities.find(c=>c.id==='wan'),other=s.cities.find(x=>x.owner==='cao');
@@ -27,12 +28,16 @@ test('AI diplomacy leaves the last necessary resident farmer at work while expli
  c.farm=localBuildingLimit(s,c,'farm');assert.ok(!cityNeedsAgriculture(s,c));assert.ok(diplomaticAIPlan(s,'yuan').some(p=>p.officerId===q.officerId));
 });
 test('food staffing forecasts domestic full-capacity replenishment beyond the strategic 4500 target',()=>{
- const s=newCampaign(417,'coalition-190'),c=s.cities.find(c=>c.id==='chenliu');c.farm=2;
+ const s=newCampaign(417,'coalition-190'),c=s.cities.find(c=>c.id==='chenliu');
+ setBuildingLevel(c,'farm',2);
  assert.equal(c.units.length,6);
  // Six ordinary 4500-person units fit these fields, but the actual officers'
  // legal full-capacity units do not. Existing money and grain remain plentiful.
  assert.ok(c.grain>10000);assert.ok(cityRecurringIncome(s,c).grain>=6*4500/100*10);assert.ok(cityNeedsAgriculture(s,c));
- c.farm=3;assert.ok(!cityNeedsAgriculture(s,c),'the current stronger fields can sustain full-capacity replenishment');
+ setBuildingLevel(c,'farm',3);
+ assert.ok(!cityNeedsAgriculture(s,c),'the current stronger fields can sustain full-capacity replenishment');
+ setBuildingLevel(c,'farm',3,c.id,{hp:2500});
+ assert.ok(cityNeedsAgriculture(s,c),'damage to the third field leaves full-strength units short of food again');
 });
 
 function agricultureFixture(){

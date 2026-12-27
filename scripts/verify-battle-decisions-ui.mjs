@@ -35,6 +35,7 @@ try{
  const roles=recommendArmyAppointments(army);for(const role of ['leader','advisor']){const select=page.locator(`[data-postbattle-appointment-role="${role}"][data-army-id="${army.id}"]`);if(!await select.isDisabled())await select.selectOption(roles[role]);}
  await page.locator('[data-action="postbattle-appointments-confirm"]').click();assert.equal(await page.locator('[data-postbattle-appointment-role]').count(),0);
  await page.setViewportSize({width:1440,height:1000});await page.locator('[data-action="campaign-battles"]').click();await page.locator('.battle-overview').waitFor();await page.locator('[data-action="campaign-replay"]').first().click();
+ await page.locator('.replay-result > summary').click();
  await page.locator('.battle-appointments').waitFor();assert.match(await page.locator('.battle-appointments').innerText(),/军团长.*→/);
  const saved=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  await page.screenshot({path:out+'/postbattle-desktop.png',fullPage:true});await page.setViewportSize({width:844,height:390});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.screenshot({path:out+'/postbattle-mobile.png',fullPage:true});assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),saved);

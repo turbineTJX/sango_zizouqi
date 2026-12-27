@@ -16,6 +16,36 @@ import {createDecoy,decoyTargets} from '../battle-status-rules.mjs';
 import {currentBattle,readyCurrent} from './helpers/current-battle.mjs';
 import {canOccupy} from '../battlefield.mjs';
 
+for(const lastUnit of [false,true])test('交错舷射击溃已检查过的蓄势者，当步可存读档：'+(lastUnit?'野战结束':'友军仍在场'),()=>{
+ const p=currentBattle('broadside','ship',{side:1}),{state,b,target}=p;
+ for(const v of b.sides.flatMap(s=>s.units))setStatus(b,v,'root',999);
+ Object.assign(target,{hp:83,battleDamage:target.initial-83});
+ if(lastUnit)for(const v of b.sides[target.side].units)if(v!==target){
+  Object.assign(v,{hp:0,battleDamage:v.initial,status:'defeated'});
+ }
+ const step=battle=>stepBattle(battle,{aiSides:[]});
+ readyCurrent(p,'broadside');step(b);
+ readyCurrent({u:target},'broadside');step(b);
+ assert.equal(p.u.tacticAim.resolveAt,3);assert.equal(target.tacticAim.resolveAt,4);
+ const pending=structuredClone(target.tacticAim),paid=target.tacticCasts.broadside;
+ const copy=validateSave(structuredClone(state));
+ step(b);step(copy.battle);
+ assert.deepEqual(b,copy.battle);
+ assert.equal(target.status,'defeated');assert.equal(!!b.result,lastUnit);
+ assert.equal(target.tacticAim,null);assert.equal(target.field.pending,undefined);
+ assert.equal(target.tacticCasts.broadside,paid);
+ const after=validateSave(structuredClone(state));
+ const broken=structuredClone(after);
+ broken.battle.sides[target.side].units.find(v=>v.id===target.id).tacticAim=pending;
+ assert.throws(()=>validateSave(broken),/战法蓄势或锁定覆盖格无效/);
+ assert.equal(b.effects.filter(e=>e.from===target.id&&e.text==='蓄势中断').length,1);
+ if(!lastUnit){
+  step(b);step(after.battle);
+  assert.deepEqual(b,after.battle);
+  assert.ok(!b.effects.some(e=>e.from===target.id));
+ }
+});
+
 function scene(skill='longbow-shot',type='longbow',{side=0,allies=1,enemies=4}={}){
  const caster=tacticHolder(skill,type,[],false),ids=OFFICER_CATALOG.filter(o=>o.id!==caster).map(o=>o.id);
  const entry=(id,type='archer')=>({id,type,troops:3000,level:10});

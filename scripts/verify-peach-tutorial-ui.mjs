@@ -93,6 +93,27 @@ async function lessons(){
  await chapterShot('05-full-bond');
 }
 
+async function checkDeployment(view){
+ await page.evaluate(()=>document.fonts.ready);
+ await shot(view);
+ return page.locator('.battle-unit .lesson-unit-name').evaluateAll(names=>{
+  const box=el=>el.getBoundingClientRect();
+  const overlap=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top);
+  const issues=[];
+  for(const name of names){
+   const r=box(name);
+   const face=name.closest('.battle-unit').querySelector('.map-portrait-row');
+   const dock=document.querySelector('#battle-unit-labels');
+   if(dock&&overlap(box(face),box(dock)))issues.push([name.innerText,'covered by bond dock']);
+   if(r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight)issues.push([name.innerText,'outside viewport']);
+   for(const el of document.querySelectorAll('.battle-unit :is(.map-portrait-row,.map-health-bar,.map-intent-pips,.lesson-unit-name)')){
+    if(el!==name&&overlap(r,box(el)))issues.push([name.innerText,el.closest('.battle-unit').dataset.unit,el.className]);
+   }
+  }
+  return {width:innerWidth,labels:names.length,issues};
+ });
+}
+
 async function battle(before){
  // Exercise the transition unlocked by Liu Bei.
  await page.locator('.peach-actions [data-action="peach-battle"]').click();
@@ -104,10 +125,17 @@ async function battle(before){
  assert.notDeepEqual(await position(zhang),await position(cell));
  await page.mouse.move(2,2);
  await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready',null,{timeout:60000});
- await shot('05-before-drag');
+ const results=[];
+ for(const [width,height] of [[844,390],[667,375],[1280,720],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await page.waitForTimeout(350);
+  results.push(await checkDeployment('05-before-drag'));
+ }
+ assert.deepEqual(results.map(r=>r.labels),[6,6,6,6]);
+ assert.deepEqual(results.filter(r=>r.issues.length),[]);
  await zhang.dragTo(cell);
  assert.deepEqual(await position(zhang),await position(cell));
- await shot('06-deployment');
+ assert.deepEqual((await checkDeployment('06-deployment')).issues,[]);
  assert.deepEqual(await slots(),before,'布阵改写存档');
  const play=page.locator('#battle-playback [data-action="pause"]');
  const speed=page.locator('#battle-playback [data-action="speed"]');

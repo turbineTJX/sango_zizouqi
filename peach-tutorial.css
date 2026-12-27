@@ -81,7 +81,34 @@
   .peach-face { width: min(100%,22vh); }
   .peach-line small { font-size: var(--ui-text-xs); }
 }
-#app:has([data-peach-step]) .lesson-unit-name { font-size: clamp(11px,1.1vw,16px); white-space: nowrap; top: 80%; transform: translateX(-50%); }
+/* Keep the lesson text inside the box measured by BattleLabels. */
+#battle-board:not(.stacked-captions) .unit-map-caption:has(> .lesson-unit-name) {
+  --battle-caption-bar: calc(3em + 4px);
+  font-size: var(--ui-text-sm);
+  grid-template-rows: 1fr 5px 4px;
+  gap: 2px 5px;
+  height: calc(2.2em + 14px);
+}
+#battle-board:not(.stacked-captions) .unit-map-caption:has(> .lesson-unit-name) .map-portrait-row { grid-row: 1 / -1; }
+#app .unit-map-caption > .lesson-unit-name {
+  grid-area: 1 / 2;
+  text-align: center;
+  font-size: inherit;
+  line-height: 1.1;
+  pointer-events: auto;
+}
+#app .unit-map-caption > .lesson-unit-name span { display: block; color: var(--ui-hot-gold); }
+#app .lesson-unit-name ~ .map-health-bar { grid-row: 2; }
+#app .lesson-unit-name ~ .map-intent-pips { grid-row: 3; }
+#battle-board.stacked-captions .unit-map-caption:has(> .lesson-unit-name) {
+  font-size: var(--ui-text-xs);
+  grid-template-rows: var(--battle-caption-portrait) 5px 3px 1.1em;
+  height: calc(var(--battle-caption-portrait) + 14px + 1.1em);
+}
+#battle-board.stacked-captions .unit-map-caption > .lesson-unit-name { grid-area: 4 / 1; }
+@media (max-height: 540px), (max-width: 940px) {
+  #battle-board:not(.stacked-captions) .unit-map-caption:has(> .lesson-unit-name) { font-size: var(--ui-text-xs); }
+}
 #app .arena-title [data-peach-step] { color: var(--ui-hot-gold); font-size: var(--ui-text-sm); line-height: 1.45; white-space: normal; }
 @media (max-height: 540px), (max-width: 940px) {
   #app .arena-title:has([data-peach-step]) h1 { display: none; }

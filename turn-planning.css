@@ -7,6 +7,22 @@
 :is(#app,#overlay-root) .idle-mark {display:inline-flex;align-items:center;gap:5px;vertical-align:middle;font-variant-numeric:tabular-nums}
 .idle-mark .icon {width:17px;height:17px}
 .map-quick-staff>.idle-mark {margin-inline-start:8px}
+.turn-plan[data-plan-officer] .unit-facts {
+ display:grid;grid-template-columns:max-content 4.5em minmax(0,1fr) max-content;gap:var(--ui-space-2);
+ width:100%;align-items:center;font-variant-numeric:tabular-nums;
+}
+.turn-plan[data-plan-officer] .plan-needed {display:flex;flex-wrap:wrap;gap:var(--ui-space-1)}
+@media(max-width:600px) {
+ .turn-plan[data-plan-officer] .command-choices {grid-template-columns:1fr}
+}
+@media(max-height:375px) and (orientation:landscape) {
+ .modal:has([data-plan-officer]) .modal-footer .command-selection-status {flex-basis:auto}
+ .modal-body:has([data-plan-officer]) {padding:var(--ui-space-2)}
+ .turn-plan[data-plan-officer] {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--ui-space-2)}
+ .turn-plan[data-plan-officer] .plan-tools {margin:0}
+ .turn-plan[data-plan-officer] .domestic-slot-person {flex-direction:column;gap:var(--ui-space-1)}
+ .turn-plan[data-plan-officer] :is(.command-choices,.unit-facts) {gap:var(--ui-space-1)}
+}
 #app .turn-plan-badge button {
  display:grid;place-items:center;gap:3px;min-width:50px;min-height:56px;padding:6px 9px;
  color:var(--ui-gilding);background:none;border:0;cursor:pointer;font:650 17px/1.1 var(--ui-font-body);

@@ -99,7 +99,7 @@ import {ARCHIVE_PREFIX,archiveSummary,listArchives,readArchiveSnapshot,readArchi
 import {SAVE_KEY,HISTORY_SAVE_KEY,openSaveStorage,MAX_SAVE_BYTES} from './save-storage.mjs';
 import {saveScenarioUnit,newScenarioSetup,newBattleSetup,scenarioSetupMarkup,scenarioSetupSteps,scenarioSetupError,scenarioSetupDraft,scenarioSetupUnits,scenarioSetupOfficer,changeScenarioSetup,applyBattleSetup,scenarioReviewMarkup} from './scenario-setup.mjs';
 import {playerFaction,playerHome} from './player-faction.mjs';
-import {setCombatPage,combatComparison} from './combat-comparison.mjs';
+import {setCombatPage,switchCombatPage,combatComparison} from './combat-comparison.mjs';
 import {sortRows,sortButton} from './list-sort.mjs';
 import {rankOfficerCandidates} from './officer-recommendation.mjs';
 import {newMilitaryFlow,militarySteps,previewMilitaryFlow,militaryFlowMarkup,encounterFlowMarkup,siegeDefenseOptionsMarkup} from './military-flow.mjs';
@@ -111,7 +111,7 @@ import {createBattleOnboarding,BATTLE_ONBOARDING_TOPICS} from './battle-onboardi
 import {campaignInfoMenu,campaignInfoMarkup,campaignInfoDetail,campaignInfoSections,rememberInfoDirectory,selectInfoDirectory} from './campaign-info.mjs';
 import {mapObjectActions,mapObjectMenu} from './map-object-menu.mjs';
 import {cityForce} from './city-units.mjs';
-import {commandMarchPreview,setCommandReverse,selectCommandOfficers,selectCommandArmy,resetCommandTarget,selectCommandPoint,editCommandWaypoint,removeCommandUnit,changeCommandUnit,newCommand,commandRoute,commandSteps,commandMarkup,commandCanAdvance,prepareCommandFormation} from './strategic-command.mjs';
+import {commandMarchPreview,setCommandReverse,selectCommandOfficers,selectCommandArmy,resetCommandTarget,selectCommandPoint,editCommandWaypoint,removeCommandUnit,changeCommandUnit,newCommand,commandRoute,commandSteps,commandMarkup,commandCanAdvance,prepareCommandFormation,expeditionFormation} from './strategic-command.mjs';
 import {diplomaticSelection,diplomaticPlanPreview} from './diplomacy-view.mjs';
 import {previewBattlePlacement} from './battle-deployment.mjs';
 import {updateAppointmentSelection} from './army-appointments-view.mjs';
@@ -487,7 +487,7 @@ let lobbyNavigation=0;
 async function showLobby(page = 'modes',nationalStep='scenario') {
   if(practice){
    ui.mode='lobby';ui.speed=practice.speed;state=practice.original;practice=null;
-   resetBattlePage();ui.commandTargets=null;ui.councilOpen=false;
+   resetBattlePage();ui.commandTargets=null;
   }
   if(ui.lobbyPage==='tutorial')tutorial.stop();
   const request=++lobbyNavigation,previousState=state;
@@ -574,7 +574,10 @@ function battleHeader(b) {
     return `<span class="side-${i}"><strong class="strength-side">${esc(name)}</strong><b>${fmt(s.active)} <small>在场</small></b><small class="strength-breakdown">${reserves.map(([label,n])=>`<span>${label} <em>${fmt(n)}</em></span>`).join('')}</small><i aria-hidden="true"><em style="width:${s.hp/Math.max(1,s.total)*100}%"></em></i></span>`;
   }).join('');
   const lesson=campaignLesson(state.testScenario?.lessonId);
-  const instruction=lesson?`<div class="lesson-instruction">${b.holdUntil?`<strong>守住城门 ${battleDays(b.holdUntil)} 天</strong>`:''}<button data-action="lesson-hints" aria-expanded="${!!ui.lessonHintsOpen}">${lesson.skill}</button>${ui.lessonHintsOpen?`<span>${lessonInstruction(lesson,b)}</span>`:''}</div>`:'';
+  const limit=battleDays(b.holdUntil||b.maxTicks);
+  const day=Math.min(battleDay(b.tick),limit);
+  const objective=b.holdUntil?(b.deploymentLocked?`守城 第 ${day}/${limit} 天`:`守住城门 ${limit} 天`):'';
+  const instruction=lesson?`<div class="lesson-instruction">${objective?`<strong data-day="${day}">${objective}</strong>`:''}<button data-action="lesson-hints" aria-expanded="${!!ui.lessonHintsOpen}">${lesson.skill}</button>${ui.lessonHintsOpen?`<span>${lessonInstruction(lesson,b)}</span>`:''}</div>`:'';
   return `<div class="arena-header"><div class="arena-title"><h1>${esc(title)}</h1><span>${BATTLE_TERRAINS[b.terrain]} · ${battleTimeText(b)}</span>${practice?peachBattleHint(b,ui,practice):''}</div><div class="arena-strength" aria-label="双方兵力：在场、后备、未抵达">${strengths}</div><div class="battle-header-tools"><button class="button secondary toolbar-icon-button" data-action="battle-help" title="战场指引" aria-label="战场指引">${icon('help')}</button><button class="button secondary toolbar-icon-button" data-action="lobby" title="${practice?'退出教学':'保存并返回模式首页'}" aria-label="${practice?'退出教学':'保存并返回模式首页'}">${icon('home')}</button><button class="button secondary toolbar-icon-button" data-action="battle-panel" data-panel="tools" title="战斗工具" aria-label="战斗工具">${icon('gear')}</button></div></div>${instruction}`;
 }
 
@@ -593,8 +596,9 @@ function battleUnitMarkup(u, b) {
   const health=battleHealth(u),intent=Math.max(0,Math.min(100,(u.intent||0)/COMBAT.intentCap*100));
   const statuses=inspectionStatuses(b,u),summary=statuses.map(s=>`${s.name} · ${s.time}`).join('；');
   const teachName=practice?!b.deploymentLocked:state.testScenario?.lessonId==='hefei'&&ui.lessonHintsOpen&&!b.deploymentLocked&&u.side===0&&['person-70','person-610'].includes(u.id);
-  return `${teachName?`<span class="lesson-unit-name">${esc(u.name)}${practice?' · '+TROOPS[combatType(u)].name:''}</span>`:''}<span class="unit-hit-target" aria-hidden="true"></span>${siegeFigureMarkup(u,b)}<span class="unit-type">${TROOPS[siegeAppearance(u,b)||combatType(u)].icon}</span>
+  return `<span class="unit-hit-target" aria-hidden="true"></span>${siegeFigureMarkup(u,b)}<span class="unit-type">${TROOPS[siegeAppearance(u,b)||combatType(u)].icon}</span>
   <span class="unit-map-caption" style="${battleHealthStyle(health)}" title="${esc(summary)}">
+    ${teachName?`<span class="lesson-unit-name">${esc(u.name)}${practice?`<span>${TROOPS[combatType(u)].name}</span>`:''}</span>`:''}
     <span class="map-portrait-row"><span class="map-portrait-ring">${avatar(u,true)}</span><span class="map-troop-type">${TROOPS[combatType(u)].icon}</span></span>
     <b>${esc(u.name)}</b><span class="map-troops">${Math.round(u.hp)}</span>
     <span class="map-health-bar" role="progressbar" aria-label="兵力" aria-valuemin="0" aria-valuemax="${health.maximum}" aria-valuenow="${health.current}" aria-valuetext="${battleHealthText(health)}" title="${battleHealthText(health)}"><i></i></span>
@@ -742,7 +746,9 @@ function hexBoard(b) {
 }
 function battle() {
   const b=state.battle;
-  return `${state.campaign?campaignBattleBar(state):''}<main class="battle-page arena-page"><div class="battle-rotate-notice" role="status"><span class="rotate-device" aria-hidden="true">▯ ↻ ▭</span><h2>请横屏游玩</h2><p>战斗已暂停</p><button class="button secondary" data-action="lobby">返回首页</button></div><div id="battle-header">${battleHeader(b)}</div><div id="stratagem-area-controls" class="stratagem-area-controls" hidden></div><div id="ability-cues" class="ability-cues" aria-label="特性与战法发动"></div><div class="battle-layout"><div id="battle-unit-labels" class="battle-bond-dock" aria-label="羁绊"><button id="battle-bonds-toggle" class="button secondary toolbar-icon-button" data-action="battle-bonds-toggle" aria-controls="battle-bond-panel" title="收起羁绊" aria-label="收起羁绊">${icon('bond')}</button><div id="battle-bond-panel" class="bond-dock-panel"><button id="battle-bond-side" class="button secondary" data-action="battle-bond-side" title="查看敌军羁绊" aria-label="查看敌军羁绊">我军</button><aside class="roster-side roster-side-0"><div id="battle-bonds" class="battle-bonds">${battleBondsMarkup(b,0)}</div></aside><aside class="roster-side roster-side-1"><div id="enemy-battle-bonds" class="battle-bonds">${battleBondsMarkup(b,1)}</div></aside></div></div><div class="arena-stage"><div class="battle-board" id="battle-board" style="--hex-aspect:${HEX_ASPECT}">${hexBoard(b)}<div id="siege-terrain">${siegeTerrain(b)}</div><div id="deployment-grid"></div><div id="deployment-support-overlay" aria-hidden="true"></div><div id="battle-units"></div><div id="stratagem-zone-overlay"></div><div id="stratagem-area-overlay"></div><canvas id="battle-effects" aria-hidden="true"></canvas></div></div></div><button id="tactic-result" class="tactic-result" data-action="battle-panel" data-panel="events" disabled>暂无记录</button><div class="arena-context"><span class="battlefield-name" title="${esc(battleMap(b).description)}">${esc(battleMap(b).name)}</span><span class="terrain-legend">${[...new Set(Array.from({length:112},(_,i)=>terrainAt(b,i%14,Math.floor(i/14))))].map(t=>`<span class="terrain-key terrain-${t}">${TERRAIN_NAMES[t]}</span>`).join('')}</span><span id="pause-note" hidden>已暂停</span><span class="arena-legend"><i></i>我军 <i></i>敌军</span><span id="enemy-command-note" class="enemy-command-state"></span><span id="gate-summary"></span></div><div id="deployment-guide" class="deployment-guide"></div><div id="deployment-preview"></div><aside id="deployment-support-info" class="deployment-support-info" aria-label="布阵支援预览" hidden></aside><footer class="arena-dock"><div id="battle-playback" class="battle-playback">${battlePlayback(b)}</div><section id="deployment-bench" class="deployment-bench" aria-label="后备席" hidden></section><button id="command-cue" class="command-cue" data-action="choose-stratagem" aria-haspopup="dialog"><span id="command-cue-label"></span><span class="cue-track" role="progressbar" aria-label="军略进度" aria-valuemin="0" aria-valuemax="100"><i></i></span></button><button class="button secondary toolbar-icon-button" data-action="battle-panel" data-panel="intel" title="战况" aria-label="战况">${icon('info')}</button><button class="button secondary toolbar-icon-button" data-action="battle-panel" data-panel="events" title="战斗日志" aria-label="战斗日志">${icon('scroll')}</button></footer><span id="command-announcement" class="sr-only" role="status" aria-live="polite"></span><section id="arena-panel" class="arena-panel" hidden><header><b id="arena-panel-title"></b><button class="button secondary toolbar-icon-button" data-action="close-battle-panel" title="收起" aria-label="收起">${icon('close')}</button></header><div id="battle-commands"></div><div id="battle-sidebar"></div><section class="battle-events" id="battle-events" aria-label="战斗动态"><div class="battle-events-heading"><span>战斗日志</span><span>最近300条</span></div><nav id="battle-log-filters" class="battle-log-filters" aria-label="日志筛选"></nav><div id="battle-journal" class="battle-journal" role="log" aria-label="战斗日志" aria-live="off"></div><div id="skill-feed" hidden class="skill-feed" role="log" aria-label="特性与战法战斗日志" aria-live="off"></div><div id="stratagem-feedback" aria-live="polite"></div></section><div id="battle-tools"><div class="arena-tools">${!practice&&state.testScenario?.customBattle?'<button class="button secondary" data-action="custom-edit">编辑战役</button>':''}<button class="button secondary" data-action="army">军团情报</button><button class="button secondary" data-action="effects-mode" id="effects-mode"></button><button class="button secondary" data-action="settings">设置</button><button class="button secondary" data-action="help">玩法说明</button></div><div id="scenario-controls">${scenarioControls()}</div></div></section></main>`;
+  return `${state.campaign?campaignBattleBar(state):''}<main class="battle-page arena-page"><div class="battle-rotate-notice" role="status"><span class="rotate-device" aria-hidden="true">▯ ↻ ▭</span><h2>请横屏游玩</h2><p>战斗已暂停</p><button class="button secondary" data-action="lobby">返回首页</button></div><div id="battle-header"><div data-battle-heading>${battleHeader(b)}</div>
+    <div id="ability-cues" class="ability-cues" aria-label="特性与战法发动"></div>
+  </div><div id="stratagem-area-controls" class="stratagem-area-controls" hidden></div><div class="battle-layout"><div id="battle-unit-labels" class="battle-bond-dock" aria-label="羁绊"><button id="battle-bonds-toggle" class="button secondary toolbar-icon-button" data-action="battle-bonds-toggle" aria-controls="battle-bond-panel" title="收起羁绊" aria-label="收起羁绊">${icon('bond')}</button><div id="battle-bond-panel" class="bond-dock-panel"><button id="battle-bond-side" class="button secondary" data-action="battle-bond-side" title="查看敌军羁绊" aria-label="查看敌军羁绊">我军</button><aside class="roster-side roster-side-0"><div id="battle-bonds" class="battle-bonds">${battleBondsMarkup(b,0)}</div></aside><aside class="roster-side roster-side-1"><div id="enemy-battle-bonds" class="battle-bonds">${battleBondsMarkup(b,1)}</div></aside></div></div><div class="arena-stage"><div class="battle-board" id="battle-board" style="--hex-aspect:${HEX_ASPECT}">${hexBoard(b)}<div id="siege-terrain">${siegeTerrain(b)}</div><div id="deployment-grid"></div><div id="deployment-support-overlay" aria-hidden="true"></div><div id="battle-units"></div><div id="stratagem-zone-overlay"></div><div id="stratagem-area-overlay"></div><canvas id="battle-effects" aria-hidden="true"></canvas></div></div></div><button id="tactic-result" class="tactic-result" data-action="battle-panel" data-panel="events" disabled>暂无记录</button><div class="arena-context"><span class="battlefield-name" title="${esc(battleMap(b).description)}">${esc(battleMap(b).name)}</span><span class="terrain-legend">${[...new Set(Array.from({length:112},(_,i)=>terrainAt(b,i%14,Math.floor(i/14))))].map(t=>`<span class="terrain-key terrain-${t}">${TERRAIN_NAMES[t]}</span>`).join('')}</span><span id="pause-note" hidden>已暂停</span><span class="arena-legend"><i></i>我军 <i></i>敌军</span><span id="enemy-command-note" class="enemy-command-state"></span><span id="gate-summary"></span></div><div id="deployment-guide" class="deployment-guide"></div><div id="deployment-preview"></div><aside id="deployment-support-info" class="deployment-support-info" aria-label="布阵支援预览" hidden></aside><footer class="arena-dock"><div id="battle-playback" class="battle-playback">${battlePlayback(b)}</div><section id="deployment-bench" class="deployment-bench" aria-label="后备席" hidden></section><button id="command-cue" class="command-cue" data-action="choose-stratagem" aria-haspopup="dialog"><span id="command-cue-label"></span><span class="cue-track" role="progressbar" aria-label="军略进度" aria-valuemin="0" aria-valuemax="100"><i></i></span></button><button class="button secondary toolbar-icon-button" data-action="battle-panel" data-panel="intel" title="战况" aria-label="战况">${icon('info')}</button><button class="button secondary toolbar-icon-button" data-action="battle-panel" data-panel="events" title="战斗日志" aria-label="战斗日志">${icon('scroll')}</button></footer><span id="command-announcement" class="sr-only" role="status" aria-live="polite"></span><section id="arena-panel" class="arena-panel" hidden><header><b id="arena-panel-title"></b><button class="button secondary toolbar-icon-button" data-action="close-battle-panel" title="收起" aria-label="收起">${icon('close')}</button></header><div id="battle-commands"></div><div id="battle-sidebar"></div><section class="battle-events" id="battle-events" aria-label="战斗动态"><div class="battle-events-heading"><span>战斗日志</span><span>最近300条</span></div><nav id="battle-log-filters" class="battle-log-filters" aria-label="日志筛选"></nav><div id="battle-journal" class="battle-journal" role="log" aria-label="战斗日志" aria-live="off"></div><div id="skill-feed" hidden class="skill-feed" role="log" aria-label="特性与战法战斗日志" aria-live="off"></div><div id="stratagem-feedback" aria-live="polite"></div></section><div id="battle-tools"><div class="arena-tools">${!practice&&state.testScenario?.customBattle?'<button class="button secondary" data-action="custom-edit">编辑战役</button>':''}<button class="button secondary" data-action="army">军团情报</button><button class="button secondary" data-action="effects-mode" id="effects-mode"></button><button class="button secondary" data-action="settings">设置</button><button class="button secondary" data-action="help">玩法说明</button></div><div id="scenario-controls">${scenarioControls()}</div></div></section></main>`;
 }
 function updateArena(b) {
   const enemy=b.enemyCommand,last=enemy.lastCommand;
@@ -799,7 +805,7 @@ function updateBattle() {
    practice.canTeachCommand=!practice.cast&&b.deploymentLocked&&!b.result&&battleStratagems(b).includes('disrupt')&&!commandUnavailableReason(b,'disrupt');
    if(practice.canTeachCommand&&!practice.instructed){practice.instructed=true;ui.paused=true;}
   }
-  patchMarkup($('#battle-header'),battleHeader(b));
+  patchMarkup($('#battle-header [data-battle-heading]'),battleHeader(b));
   patchMarkup($('#battle-playback'),battlePlayback(b));
   const playback=$('.battle-playback');if(playback&&!playback.querySelector('[data-action="audio-toggle"]'))playback.insertAdjacentHTML('beforeend',audio.buttonMarkup());
   $('#battle-board').classList.toggle('clear-effects',ui.effectMode==='clear');
@@ -1692,6 +1698,7 @@ function closeModal() {if(ui.modal==='campaign-replay'&&state.testScenario){ui.r
   return;
  }
  if(!ui.textDetails&&isObjectDetail(ui)&&detailPanels.hasSource){restoreDetailSource(detailPanels.returnContext());renderModal();if(state.battle&&ui.mode!=='lobby')updateBattle();return;}
+ if(!ui.textDetails&&ui.modal==='campaign-picker'&&returnToPlanDirections())return;
  if(ui.modal==='diplomacy-interruption'){ui.diplomaticInterruption=null;openModal('campaign-affairs');return;}
  if(ui.modal==='campaign-affairs'&&ui.diplomacyReportReturn){const target=ui.diplomacyReportReturn;ui.diplomacyReportReturn=null;if(target==='activity-record'&&state.campaign.activity.nodes.some(n=>n.id===ui.activityRecord?.nodeId)){openModal(target);return;}if(pendingReportDecisions(state).length){openModal('domestic-alerts');return;}ui.modal='domestic-alerts';}
  if(ui.modal==='journal-reports'&&!ui.textDetails){openModal('journal');return;}
@@ -1801,7 +1808,7 @@ async function act(action, el) {
   if(ui.modal==='turn-plan')ui.affairsReturn={city:ui.city,plan:true};
   ui.city=el.dataset.town||ui.city;ui.mapObject=null;openModal('city-domestic');return true;
  }
- if(action==='combat-page'){setCombatPage(el.dataset.group,el.dataset.page);renderModal();return;}
+ if(action==='combat-page'){switchCombatPage(el);return;}
   if(action==='scenario-setup-open'){
     if(!Number.isSafeInteger(ui.customBattle.seed)||ui.customBattle.seed<0||ui.customBattle.seed>0xffffffff)return toast('请先设置有效随机种子');
     ui.scenarioSetup=newScenarioSetup(ui.customBattle,el.dataset.team,el.dataset.reinforcement===undefined?null:Number(el.dataset.reinforcement));ui.scenarioSetup.treasureDesigns=treasureEditor.pack.treasures;ui.scenarioInspect=false;return openModal('scenario-setup');
@@ -2093,7 +2100,8 @@ async function act(action, el) {
 }
 function resetBattlePage(){
   Object.assign(ui,{
-    deploymentBattleId:null,deploymentDraft:null,deploymentSelection:null,
+    deploymentBattleId:null,deploymentDraft:null,deploymentSelection:null,reserveEntrySelection:false,
+    councilOpen:false,
     battleAppointmentDraft:{},battlePanel:null,areaDraft:null
   });
 }
@@ -2240,9 +2248,11 @@ function draftReserveEntry(id,x,y){
  if(draft.error)toast(draft.error,'error');else ui.deploymentDraft=draft;updateBattle();
 }
 
+// A tap handled on pointerup can replace the whole arena. Consume its native
+// click before document-level listeners see the button now under the finger.
+window.addEventListener('click',suppressDeploymentTouchClick,true);
 // Active targeting takes precedence over the ordinary detail buttons on labels.
 document.addEventListener('click',event=>{
- if(suppressDeploymentTouchClick(event))return;
  const portrait=prioritizeBattleCaption(event),el=portrait?.querySelector('.map-portrait-row')||event.target,board=el.closest('#battle-board'),marker=el.closest('.battle-unit,[data-action="unit-stats"][data-inspect]');
  if(ui.deploymentSelection&&isBattleCouncil(state.battle)&&el.closest('[data-reserve-bench]')&&!marker){event.preventDefault();event.stopImmediatePropagation();draftReservePlacement(ui.deploymentSelection);return;}
  if(!board&&!marker)return;
@@ -2597,8 +2607,8 @@ document.addEventListener('change', async event => {
   if(state.campaign&&el.dataset.domesticDirection){if(el.value)submitStrategicOrder({kind:'assign',cityId:el.dataset.town,direction:el.dataset.domesticDirection,officerIds:[el.value]});return;}
   if(state.campaign&&el.dataset.cityBudgetKey){return;}
   if(state.campaign&&el.id==='campaign-governor'){const error=appointGovernor(state,el.dataset.town,el.value);if(error)toast(error,'error');else saveStaffChange(el.dataset.town);return;}
-  if(state.campaign&&el.id==='campaign-replay-frame'){ui.replayIndex=Number(el.value);ui.replayPlaying=false;updateCampaignReplay();return;}
-  if(state.campaign&&el.id==='campaign-replay-speed'){ui.replaySpeed=Number(el.value);return;}
+  if(ui.modal==='campaign-replay'&&el.id==='campaign-replay-frame'){ui.replayIndex=Number(el.value);ui.replayPlaying=false;updateCampaignReplay();return;}
+  if(ui.modal==='campaign-replay'&&el.id==='campaign-replay-speed'){ui.replaySpeed=Number(el.value);return;}
   if(state.campaign&&el.id==='campaign-snapshot-day'){ui.campaignSnapshotDay=Number(el.value);renderModal();return;}
   if(state.campaign&&el.id==='relationship-type'&&activeBattles(state).length){toast('交战期间人物关系锁定');renderModal();return;}
   if(state.campaign&&el.id==='battle-terrain'){toast('战略战场地形由交战位置决定');updateBattle();return;}
@@ -2792,6 +2802,16 @@ function cancelCampaignNavigation(){
  renderModal();if(state.battle)updateBattle();
  document.querySelector('#campaign-view-target')?.focus({preventScroll:true});
 }
+function returnToPlanDirections(){
+ const p=ui.officerPick;
+ if(!p?.planOfficer||p.step!=='officers')return false;
+ const direction=p.direction;
+ Object.assign(p,{selected:[p.planOfficer],focused:p.planOfficer,direction:undefined,step:'direction'});
+ ui.personnel={city:p.city};ui.personnelReturn=null;
+ renderModal();
+ document.querySelector(`[data-action="campaign-command-direction"][data-direction="${CSS.escape(direction)}"]`)?.focus({preventScroll:true});
+ return true;
+}
 function handleTurnPlan(action,el){
  if(!isPlanning(state)||state.campaign.allAI||ui.campaignComputing)return;
  if(action==='turn-plan'){
@@ -2811,6 +2831,7 @@ function handleTurnPlan(action,el){
  if(!proposal&&(task==='governor'?!plan.cities.some(r=>r.city.id===city&&r.needsGovernor):!plan.idle.some(o=>o.city.id===city&&o.unit.id===id)))return;
  ui.commandReturn='turn-plan';ui.personnelReturn=null;ui.personnel={city};
  ui.officerPick=newCommand(state,task,city,{direction:proposal?.direction});
+ if(task==='domestic'&&!proposal&&id)ui.officerPick.planOfficer=id;
  if(id)selectCommandOfficers(ui.officerPick,[id]);
  openModal('campaign-picker');
 }
@@ -2913,7 +2934,7 @@ function handleCampaignAction(action,el){
  if(action==='map-object-close'){closeMapObjectCard();return true;}
  if(action==='map-object-manage'){if(el.dataset.kind==='army'){ui.army=el.dataset.id;ui.strategyTab='army';}else if(el.dataset.kind==='city'){ui.city=el.dataset.id;ui.strategyTab='city';}ui.mapSupplyArmy=el.dataset.kind==='army'?el.dataset.id:null;leaveDetailForMapManagement();ui.mapObject=null;ui.mapPanelOpen=true;renderMapUI();return true;}
  if(action==='city-domestic'){ui.city=el.dataset.town||ui.city;ui.mapObject=null;openModal('city-domestic');return true;}
- if(action==='combat-page'){setCombatPage(el.dataset.group,el.dataset.page);renderModal();return true;}
+ if(action==='combat-page'){switchCombatPage(el);return true;}
  if(['army','split','merge','recruit'].includes(action)&&selectedArmy()&&!state.battle){ui.militaryFlow=newMilitaryFlow(state,selectedArmy().id,action==='army'?'purpose':action);ui.militaryReturn=null;openModal('military-flow');return true;}
  if(action==='military-purpose'){ui.militaryFlow=newMilitaryFlow(state,ui.militaryFlow.armyId,el.dataset.kind);renderModal();return true;}
  if(action==='military-detail'){ui.militaryReturn=ui.modal;ui.inspectUnit=el.dataset.id;ui.inspectBattleId=el.dataset.battle||null;openModal('unit-stats');return true;}
@@ -3089,7 +3110,7 @@ function handleCampaignAction(action,el){
   if(action==='campaign-unit-disband'){const error=removeCommandUnit(state,ui.officerPick,el.dataset.id);if(error)toast(error,'error');renderModal();return true;}
   if(action==='campaign-unit-edit'||action==='campaign-unit-list'){const p=ui.officerPick;if(p.task==='expedition'&&p.step==='unit-select'){p.armySelection=[...p.selected];p.selected=[...(p.formationPool||[])];}Object.assign(p,{step:action==='campaign-unit-edit'?'formation':'unit-review',unitOfficer:el.dataset.id||null,choosingMain:false});renderModal();return true;}
   if(action==='campaign-unit-new'){const p=ui.officerPick;if(['unit-select','commanders','target','review'].includes(p.step)){p.armySelection=[...p.selected];if(p.formationPool)p.selected=[...p.formationPool];}Object.assign(p,{step:'formation',unitOfficer:null,choosingMain:false});renderModal();return true;}
-  if(action==='campaign-command-cancel'){ui.officerPick=null;ui.personnelReturn=null;ui.interruption=null;closeModal();return true;}
+  if(action==='campaign-command-cancel'){if(returnToPlanDirections())return true;ui.officerPick=null;ui.personnelReturn=null;ui.interruption=null;closeModal();return true;}
   if(action==='campaign-command-return'){ui.interruption=null;if(ui.officerPick)openModal('campaign-picker');else closeModal();return true;}
   if(action==='campaign-command-army'){const error=selectCommandArmy(state,ui.officerPick,el.dataset.army);if(error)toast(error,'error');renderModal();return true;}
   if(action==='campaign-command-direction'){
@@ -3108,7 +3129,7 @@ function handleCampaignAction(action,el){
   if(action==='campaign-pick-confirm'){
    const p=ui.officerPick,rows=campaignOfficers(state),chosen=p?.selected||[];
    if(!p||(p.step!=='review'&&!(['domestic','governor'].includes(p.task)&&p.step==='officers')))return true;
-   if(p.task==='expedition'){submitStrategicOrder({kind:'expedition',cityId:p.city,officerIds:p.selected,leader:p.leader,advisor:p.advisor,target:p.destination,policy:p.policy,...(p.route?{route:p.route}:{}),formation:{types:p.types,equipment:p.equipment,reinforce:p.reinforce,troops:p.troops,disbandIds:p.disbandIds}});return true;}
+   if(p.task==='expedition'){submitStrategicOrder({kind:'expedition',cityId:p.city,officerIds:p.selected,leader:p.leader,advisor:p.advisor,target:p.destination,policy:p.policy,...(p.route?{route:p.route}:{}),formation:expeditionFormation(state,p)});return true;}
    if(p.task==='march'){submitStrategicOrder({kind:'march',armyId:p.armyId,target:p.destination,policy:p.policy,...(p.reverse?{reverse:true}:{}),...(p.route?{route:p.route}:{})});return true;}
    if(!chosen.length&&!p.disbandIds?.length)return true;
    error=chosen.map(id=>{const row=rows.find(r=>r.unit.id===id);return row?pickerReason(state,row,p.task==='draft'&&row.cityUnit?{...p,task:'defense'}:p):'武将已离开';}).find(Boolean);

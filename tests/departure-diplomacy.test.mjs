@@ -4,12 +4,12 @@ import {findCampaignRoute,newCampaign,serializeCampaign,validateCampaign} from '
 import {diplomaticDay,proposeDiplomatic,untilDiplomatic,stationDiplomaticRuler} from './helpers/diplomacy-campaign.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 import {approveDiplomaticProposal,assignDiplomat,cancelDiplomaticOrder,diplomaticRoute,lordCity,prepareDiplomaticProposal} from '../diplomacy.mjs';
-import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {cancelPlayerOrder,requestFactionOrder,requestStrategicOrder} from '../strategic-orders.mjs';
 import {departureGuardTroops} from '../information-display.mjs';
 import {officerCommitments} from '../ai-policy/faction-coordination.mjs';
 import {resourceCommitments} from '../ai-policy/resource-commitments.mjs';
 import {projectFactionTasks} from '../ai-policy/task-ledger.mjs';
-import {commandMarkup,newCommand} from '../strategic-command.mjs';
+import {changeCommandUnit,commandMarkup,expeditionFormation,newCommand,prepareCommandFormation,selectCommandOfficers} from '../strategic-command.mjs';
 
 const cityId='xuchang',target='junction:chenliu:xuchang';
 
@@ -36,14 +36,19 @@ function reviewGuards(s,id){
  return Number(field[1].replaceAll(',',''));
 }
 
-test('an expedition waiting for an envoy commits its resident companions only while the army can still form',()=>{
- const s=envoyFixture();
- const envoy='dun',companion='yuanxia',secondCompanion='liao',leaving='jin',seat=lordCity(s,'sunce').id;
+function sendEnvoy(s,envoy){
+ const seat=lordCity(s,'sunce').id;
  assert.ok(assignDiplomat(s,envoy,'friendship',{choice:'now'}).applied);
  const assignment=s.campaign.diplomacy.assignments.find(a=>a.officerId===envoy);
  const proposal=prepareDiplomaticProposal(s,assignment,{goal:'friendship',other:'sunce',targetCity:seat,
   path:diplomaticRoute(s,cityId,seat,'cao','sunce'),clauses:[{kind:'gold',from:'cao',to:'sunce',amount:150,gift:true}],score:60,reason:'friendship'});
  assert.ok(proposal);
+}
+
+test('an expedition waiting for an envoy commits its resident companions only while the army can still form',()=>{
+ const s=envoyFixture();
+ const envoy='dun',companion='yuanxia',secondCompanion='liao',leaving='jin';
+ sendEnvoy(s,envoy);
  assert.equal(reviewGuards(s,leaving),10000);
  const command={kind:'expedition',cityId,officerIds:[envoy,companion,secondCompanion],leader:companion,advisor:envoy,target,route:[target],policy:'auto'};
  assert.deepEqual(requestStrategicOrder(s,command,'now'),{queued:true});
@@ -67,6 +72,99 @@ test('an expedition waiting for an envoy commits its resident companions only wh
  assert.equal(remaining,7500);
 });
 
+function expedition(officerIds,formation){
+ return {kind:'expedition',cityId,officerIds,leader:officerIds[0],advisor:officerIds.at(-1),target,route:[target],policy:'auto',formation};
+}
+
+test('redirecting a guard needed for a deferred muster releases its companions in the review',()=>{
+ const s=envoyFixture();
+ sendEnvoy(s,'dun');
+ const departure=expedition(['dun','yuanxia'],{garrisonIds:['liao'],troops:{dun:4000,liao:1000}});
+ assert.deepEqual(requestStrategicOrder(s,departure,'now'),{queued:true});
+ const saved=serializeCampaign(s),world=validateCampaign(JSON.parse(saved));
+ const conflicting=expedition(['jin'],{garrisonIds:['liao'],troops:{jin:4000,liao:1000}});
+ assert.ok(requestStrategicOrder(world,conflicting,'now').error);
+ assert.equal(serializeCampaign(world),saved);
+ // While Zhang Liao is present, the order commits Xiahou Yuan. If Zhang Liao leaves,
+ // the original order cannot assemble, even before the envoy returns.
+ assert.equal(reviewGuards(world,'jin'),7500);
+ assert.equal(reviewGuards(world,'liao'),10000);
+ assert.deepEqual(requestStrategicOrder(world,expedition(['liao']),'now'),{applied:true});
+ assert.equal(world.campaign.diplomacy.orders.length,1);
+ assert.equal(reviewGuards(world,'jin'),7500);
+ untilDiplomatic(world,()=>world.campaign.diplomacy.orders.length===0,4);
+ const home=world.cities.find(c=>c.id===cityId);
+ assert.ok(home.units.some(u=>u.id==='yuanxia'&&u.troops===2500));
+ assert.ok(home.units.some(u=>u.id==='dun'&&u.troops===2500));
+ assert.ok(!world.armies.some(a=>a.units.some(u=>u.id==='yuanxia')));
+});
+
+test('an envoy is recalled only after the whole muster validates, then the saved formation applies on return',()=>{
+ const s=envoyFixture();
+ sendEnvoy(s,'dun');
+ const delayed={...expedition(['jin']),notBeforeDay:s.campaign.day+2};
+ assert.deepEqual(requestStrategicOrder(s,delayed,'now'),{queued:true});
+ const formation={garrisonIds:['cao','chu'],disbandIds:['jin'],types:{cao:'archer'},troops:{dun:4000,cao:1000,chu:2500}};
+ const order=expedition(['dun','yuanxia'],formation);
+ const before=serializeCampaign(s);
+ const borrowing=expedition(['dun'],{garrisonIds:['jin'],troops:{dun:4000,jin:1000}});
+ assert.ok(requestStrategicOrder(s,borrowing,'now').error);
+ assert.equal(serializeCampaign(s),before);
+ assert.ok(requestStrategicOrder(s,order,'now').error);
+ assert.equal(serializeCampaign(s),before);
+ assert.ok(cancelPlayerOrder(s,s.campaign.domestic.orders[0].id));
+ const clean=serializeCampaign(s),city=s.cities.find(c=>c.id===cityId);
+ const initial=[city.gold,city.manpower];
+ assert.ok(requestStrategicOrder(s,{...order,advisor:'cao'},'now').error);
+ assert.equal(serializeCampaign(s),clean);
+ const p=Object.assign(newCommand(s,'expedition',cityId),formation,{selected:order.officerIds,formationPool:formation.garrisonIds});
+ const preview=prepareCommandFormation(s,p);
+ assert.equal(preview.error,undefined);
+ assert.equal(serializeCampaign(s),clean);
+ assert.deepEqual(requestStrategicOrder(s,order,'now'),{queued:true});
+ const world=validateCampaign(JSON.parse(serializeCampaign(s)));
+ const home=state=>state.cities.find(c=>c.id===cityId);
+ assert.deepEqual([home(world).gold,home(world).manpower],initial);
+ assert.ok(home(world).units.some(u=>u.id==='jin'));
+ assert.ok(home(world).units.some(u=>u.id==='cao'&&u.troops===2500));
+ // The unformed local recruit is still eligible, so Xiahou Yuan and Yu Jin
+ // (pending disbandment) are both unavailable to the next preview.
+ assert.equal(reviewGuards(world,'liao'),5000);
+ untilDiplomatic(world,()=>world.campaign.diplomacy.orders.length===0,4);
+ const army=world.armies.find(a=>a.units.some(u=>u.id==='dun'));
+ assert.deepEqual(army?.units.map(u=>[u.id,u.troops]),[['dun',4000],['yuanxia',2500]]);
+ assert.equal(home(world).governor,'cao');
+ const guards=units=>units.filter(u=>!order.officerIds.includes(u.id)).map(u=>[u.id,u.type,u.troops]);
+ assert.deepEqual(guards(home(world).units),guards(home(preview.state).units));
+});
+
+test('changing the marching commander preserves edits without enlisting a cancelled recruit',()=>{
+ const s=envoyFixture(),p=newCommand(s,'expedition',cityId),before=serializeCampaign(s);
+ assert.equal(changeCommandUnit(s,p,'cao','troops',1000),null);
+ assert.equal(changeCommandUnit(s,p,'dun','troops',4000),null);
+ p.formationPool.push('jin');p.troops.jin=2500;
+ p.troops.chu=1000; // Opening an editor initializes the field before confirmation.
+ for(const [leader,guard] of [['dun','cao'],['cao','dun'],['dun','cao']]){
+  selectCommandOfficers(p,[leader]);
+  const formation=expeditionFormation(s,p);
+  assert.deepEqual(formation.garrisonIds,[guard]);
+  const preview=prepareCommandFormation(s,p);
+  assert.equal(preview.error,undefined);
+  const home=preview.state.cities.find(c=>c.id===cityId);
+  assert.equal(home.units.find(u=>u.id==='dun').troops,4000);
+  assert.equal(home.units.find(u=>u.id==='cao').troops,1000);
+  assert.ok(!home.units.some(u=>u.id==='chu'));
+  const next=structuredClone(s);
+  assert.deepEqual(requestStrategicOrder(next,expedition(p.selected,formation),'now'),{applied:true});
+  const actual=validateCampaign(JSON.parse(serializeCampaign(next)));
+  const city=actual.cities.find(c=>c.id===cityId);
+  assert.equal(actual.armies.find(a=>a.leader===leader).units[0].troops,p.troops[leader]);
+  assert.equal(city.units.find(u=>u.id===guard).troops,p.troops[guard]);
+  assert.ok(!city.units.some(u=>u.id==='chu'));
+  assert.equal(serializeCampaign(s),before);
+ }
+});
+
 test('aid troops remain available during negotiation and are committed once the deployment is signed',()=>{
  const s=envoyFixture();
  const route=findCampaignRoute(s,cityId,'ye','cao'),leaving='jin',relief='yuanxia';
@@ -85,6 +183,9 @@ test('aid troops remain available during negotiation and are committed once the 
   }
  }
  assert.equal(reviewGuards(s,leaving),12500);
+ const formation={garrisonIds:[relief],troops:{[relief]:1000,[leaving]:4000}};
+ const adjust=expedition([leaving],formation);
+ assert.deepEqual(requestStrategicOrder(structuredClone(s),adjust,'now'),{applied:true});
  checkReservation(0);
  untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
  checkReservation(0);
@@ -97,6 +198,9 @@ test('aid troops remain available during negotiation and are committed once the 
  assert.equal(s.campaign.phase,'executing');assert.equal(p.status,'signed');
  assert.equal(deployment.status,'waiting');assert.equal(deployment.armyId,undefined);
  checkReservation(1);
+ const saved=serializeCampaign(s);
+ assert.ok(requestFactionOrder(s,'cao',adjust,'now',true).error);
+ assert.equal(serializeCampaign(s),saved);
  assert.equal(departureGuardTroops(s,s.cities.find(c=>c.id===cityId),[leaving]),10000);
  diplomaticDay(s);
  const army=s.armies.find(a=>a.id===deployment.armyId);

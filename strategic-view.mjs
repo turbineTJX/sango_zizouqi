@@ -2,7 +2,7 @@ import {columnHelp,columnHeaders} from './column-help.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {campaignReportMarkup,officerHighlights} from './battle-report-view.mjs';
 import {integerText,playbackSpeedText} from './number-rules.mjs';
-import {planningRestriction,supplyDuration} from './information-display.mjs';
+import {planningRestriction,supplyDuration,hungerNotice} from './information-display.mjs';
 import {isRoutineMerit} from './journal-record.mjs';
 import {recentActivityReports} from './activity-nodes.mjs';
 import {armyInfoCounts,armySupplyRouteMarkup} from './army-details.mjs';
@@ -211,7 +211,7 @@ function armyPanel(s,a){
   if(!a)return '<div class="strategy-panel-body">暂无出征军团</div>';
   const own=isPlayerControlled(s,a.faction),can=canEditArmy(s,a),r=armyBattle(s,a.id),counts=armyInfoCounts(s,a),need=dailyConsumption(s,a),connection=supplyConnection(s,a),byId=id=>mapNode(s,id),location=a.travel?`${byId(a.travel.from).name} → ${byId(a.travel.to).name}`:byId(a.location).name;
   return `<div class="strategy-panel-body"><h2>${esc(a.name)}</h2>${infoLink('army',a.id,'详情')}<p>${location} · ${armyWaitingOrder(s,a.id)?'等待内政完成后出发':r?'正在交战':a.task}</p><div class="strategy-stats"><span>部队数<b>${counts.unitCount} 队</b><small>待整编 ${a.units.filter(u=>u.troops===0).length} 人</small></span><span>现役兵<b>${fmt(counts.soldiers)}</b></span><span>伤兵<b>${fmt(counts.wounded)}</b></span><span>士气<b>${fmt(a.morale)} / 100</b></span><span>${{normal:'常行',light:'轻装',forced:'急行'}[a.marchMode||'normal']}行动力<b>${integerText(armyActionPoints(a))} 点</b></span><span>每日耗粮<b>${fmt(need)}</b></span><span>携粮<b>${fmt(a.supply)} / ${fmt(a.supplyCapacity)}</b></span><span>无补给续航<b>${supplyDuration(a.supply,need)}</b></span></div>
-  <div class="supply-status ${a.hunger?'danger':''}"><b>${connection?`粮道连接 · ${byId(connection.source).name}`:'粮道未连接'}</b><span>昨日运入 ${fmt(a.supplyIn)} · 缺粮程度 ${integerText(a.hunger)} 天</span><small>${a.hunger?'缺粮累计五天后部队解散':''}</small></div>
+  <div class="supply-status ${a.hunger?'danger':''}"><b>${connection?`粮道连接 · ${byId(connection.source).name}`:'粮道未连接'}</b><span>昨日运入 ${fmt(a.supplyIn)}</span><small>${hungerNotice(a)||'未缺粮'}</small></div>
   ${a.units.some(u=>u.spoilsGold||u.spoilsGrain)?`<p>待入库战利品：${a.units.reduce((n,u)=>n+(u.spoilsGold||0),0)}金、${a.units.reduce((n,u)=>n+(u.spoilsGrain||0),0)}粮</p>`:""}
   ${a.route.length?`<p class="march-road-summary">前往 ${esc(byId(a.route.at(-1)).name)}　${listDetail('行军路线',['起点','终点','道路','消耗'],a.route.map((to,i)=>{
    const from=i?a.route[i-1]:a.location,road=i===0&&a.travel?(a.travel.road||'main'):a.roadPolicy,cost=roadCost(s,from,to,road);

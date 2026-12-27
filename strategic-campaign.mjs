@@ -267,7 +267,10 @@ function disband(s,a){
 export function dailySupply(s){
  receiveResidentWounded(s);
  for(const c of s.cities)unloadArmyGrain(c);
- for(const c of s.cities){if(!c.units.length&&!c.wounded)continue;const need=foodConsumption(c.units.reduce((n,u)=>n+u.troops,0),c.wounded||0),paid=Math.min(c.grain,need);c.grain=roundCampaignValue(c.grain-paid);c.hunger=roundCampaignValue(Math.max(0,Math.min(5,c.hunger+(need&&paid<need?1-paid/need:-1))));
+ // A town with no mouths to feed recovers at the same rate as a zero-strength unit.
+ for(const c of s.cities){
+  if(!c.units.length&&!c.wounded&&!c.hunger)continue;
+  const need=foodConsumption(c.units.reduce((n,u)=>n+u.troops,0),c.wounded||0),paid=Math.min(c.grain,need);c.grain=roundCampaignValue(c.grain-paid);c.hunger=roundCampaignValue(Math.max(0,Math.min(5,c.hunger+(need&&paid<need?1-paid/need:-1))));
   if(c.hunger>=5){s.campaign.idle.push(...c.units.map(unit=>({unit:{...unit,troops:0,wounded:0},faction:c.owner,location:c.id,destination:null,remainingDays:0})));c.units=[];c.wounded=0;continue;}
   if(c.hunger>=3)for(const u of c.units)u.troops=Math.floor(u.troops*.9);
   if(c.hunger===0&&!activeBattles(s).some(b=>b.kind==='siege'&&b.cityId===c.id))recoverCityWounded(c,cityWoundedRecovery(c,s));

@@ -6,11 +6,12 @@ import {busyFixture} from './helpers/domestic-orders.mjs';
 import {fieldFromCity} from './helpers/field-campaign.mjs';
 import {reinforcementCampaign} from './helpers/reinforcement-campaign.mjs';
 import {turnPlan} from '../turn-planning.mjs';
-import {turnPlanBadge,turnPlanMarkup} from '../turn-plan-view.mjs';
+import {turnPlanBadge,turnPlanDirectionMarkup,turnPlanMarkup} from '../turn-plan-view.mjs';
 import {orderRisks,orderWarning,interruptionMarkup} from '../strategic-order-view.mjs';
 import {campaignOfficers} from '../strategic-roster.mjs';
 import {assignDomestic,assignmentFor,dismissDomestic} from '../domestic.mjs';
-import {requestStrategicOrder} from '../strategic-orders.mjs';
+import {cancelPlayerOrder,requestStrategicOrder} from '../strategic-orders.mjs';
+import {domesticStaffing} from '../domestic-staffing.mjs';
 import {setCityFocus,prepareCityAppointments,factionAppointmentChanges,fillFactionAppointments} from '../faction-affairs.mjs';
 import {intelligenceWorld} from '../strategic-vision.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
@@ -46,6 +47,34 @@ test('planning lists exactly the idle roster, including city units but excluding
  assert.deepEqual(idleIds(reload(s)),idleIds(s));
  const before=serializeCampaign(s);turnPlanMarkup(s,{});turnPlanBadge(s,{});assert.equal(serializeCampaign(s),before);
  assert.equal(beginExecution(s),null);assert.equal(turnPlan(s),null);assert.equal(turnPlanBadge(s,{}),'');
+});
+
+test('officer-first directions count queued appointments and reopen the last slot after cancellation',()=>{
+ const {s,c,id}=busyFixture();
+ const direction='agriculture',cityId=c.id;
+ const free=turnPlan(s).idle.filter(o=>o.city.id===cityId);
+ const remaining=domesticStaffing(s,cityId,direction).remaining;
+ const {unit}=free[remaining-1];
+ for(const row of free.slice(0,remaining-1))assert.equal(assignDomestic(s,cityId,direction,row.unit.id),null);
+ const command={kind:'assign',cityId,direction,officerIds:[id]};
+ assert.ok(requestStrategicOrder(s,command,'after').queued);
+ const next=reload(s),candidate={...command,officerIds:[unit.id]};
+ const disabled=()=>{
+  const before=serializeCampaign(next);
+  const view=turnPlanDirectionMarkup(next,cityId,unit);
+  const button=view.match(/<button\b[^>]*data-direction="agriculture"[^>]*>/)?.[0];
+  assert.ok(button);
+  assert.ok(before===serializeCampaign(next));
+  return /\bdisabled\b/.test(button);
+ };
+ assert.ok(disabled());
+ assert.ok(requestStrategicOrder(next,candidate).error);
+ const order=next.campaign.domestic.orders.find(q=>q.officerIds.includes(id));
+ assert.ok(cancelPlayerOrder(next,order.id));
+ assert.ok(!disabled());
+ assert.ok(requestStrategicOrder(next,candidate).applied);
+ assert.equal(assignmentFor(next,unit.id).direction,direction);
+ assert.ok(assignmentFor(next,id).action);
 });
 
 test('city readiness tracks real gaps independently of the idle count and does not require every direction or a vacant city to be staffed',()=>{

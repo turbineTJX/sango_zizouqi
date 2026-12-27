@@ -4,8 +4,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign,validateCampaign,assignDomestic} from './helpers/auto-domestic-campaign.mjs';
 import {campaignOfficers,pickerReason} from '../strategic-roster.mjs';
+import {requestStrategicOrder} from '../strategic-orders.mjs';
 import {changeCommandUnit,removeCommandUnit,newCommand,prepareCommandFormation,commandCanAdvance,commandReadinessError,commandRoute,commandMarkup,commandSteps} from '../strategic-command.mjs';
 
+test('expedition reallocates soldiers without sending the governor or dropping his post',()=>{
+ const s=newCampaign(203,'guandu-200'),p=newCommand(s,'expedition','xuchang');
+ const home=state=>state.cities.find(c=>c.id===p.city),guard=state=>home(state).units.find(u=>u.id==='cao');
+ assert.equal(home(s).governor,'cao');
+ const before=serializeCampaign(s),reserves=home(s).manpower;
+ changeCommandUnit(s,p,'cao','troops',1000);
+ changeCommandUnit(s,p,'dun','troops',2500);
+ Object.assign(p,{step:'review',selected:['dun'],leader:'dun',advisor:'dun',destination:'chenliu'});
+ const preview=prepareCommandFormation(s,p);
+ assert.equal(preview.error,undefined);
+ assert.equal(guard(preview.state).troops,1000);
+ assert.equal(home(preview.state).manpower,reserves);
+ assert.equal(home(preview.state).governor,'cao');
+ assert.equal(serializeCampaign(s),before);
+ const command={kind:'expedition',cityId:p.city,target:p.destination,officerIds:p.selected,leader:p.leader,advisor:p.advisor,formation:preview.formation};
+ assert.ok(requestStrategicOrder(s,{...command,advisor:'cao'},'now').error);
+ assert.equal(serializeCampaign(s),before);
+ assert.deepEqual(requestStrategicOrder(s,command,'now'),{applied:true});
+ const after=validateCampaign(JSON.parse(serializeCampaign(s)));
+ assert.deepEqual(after.armies[0].units.map(u=>[u.id,u.troops]),[['dun',2500]]);
+ assert.equal(guard(after).troops,1000);
+ assert.equal(home(after).manpower,reserves);
+ assert.equal(home(after).governor,'cao');
+ assert.equal(home(after).gold,home(preview.state).gold);
+});
 test('bandit expedition keeps its known camp name in target and final review without leaking unseen camps',()=>{
  const s=newCampaign(203,'guandu-200'),p=newCommand(s,'expedition','xuchang'),u=s.cities.find(c=>c.id===p.city).units[0];
  Object.assign(p,{selected:[u.id],leader:u.id,advisor:u.id,destination:'chenliu',banditTarget:'test-camp'});

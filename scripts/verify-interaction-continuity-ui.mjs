@@ -91,7 +91,9 @@ try{
    return {id:el.dataset.commandArmyUnit,x:Math.round(x+width/2),y:Math.round(y+height/2)};
   }));
   const original=await centers(),visible=original.slice(1,width<600?2:hasTouch?3:4);
-  assert.deepEqual(original.slice(1,4).map(p=>p.id).sort(),['dun','person-70','yuanxia']);
+  const garrison=JSON.parse(initial).cities.find(c=>c.id==='chenliu').units.filter(u=>!u.mission);
+  assert.ok(original.length>=4,'the comparison needs three rows after the first unit');
+  assert.deepEqual(original.map(p=>p.id).sort(),garrison.map(u=>u.id).sort());
   assert.equal(await bonds.count(),0);
   // Reuse the coordinates even after rerendering. Locator.check() would follow shifted rows.
   for(const selecting of [true,false]){

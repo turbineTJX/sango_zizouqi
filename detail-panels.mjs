@@ -22,7 +22,8 @@ export function restoreInteractionFocus(root,snapshot,{fallback=true}={}){
  if(match&&snapshot.start!=null&&typeof match.setSelectionRange==='function')match.setSelectionRange(snapshot.start,snapshot.end);
 }
 // Viewing an object leaves its source list available for the next selection.
-export const isObjectDetail=view=>!!view.textDetails||['unit-stats','unit-officer','tactic-detail','gate','battle-building','catalog-detail','scenario-army-info','campaign-history','campaign-archive','campaign-replay'].includes(view.modal)||view.modal==='campaign-info'&&!!view.infoView?.id;
+export const isObjectDetail=view=>!!view.textDetails||['unit-stats','unit-officer','tactic-detail','gate','battle-building','catalog-detail','scenario-army-info','campaign-history','campaign-archive'].includes(view.modal)||view.modal==='campaign-info'&&!!view.infoView?.id;
+const isBattleReview=modal=>modal==='campaign-replay'||modal==='scenario-journal';
 
 export function createDetailPanels(root){
  const sourceRoot=document.createElement('div'),panelRoot=document.createElement('div');
@@ -37,8 +38,12 @@ export function createDetailPanels(root){
   returnContext(){returning=!!source;return source?.context||null;},
   render(html,context){
    const detail=!!html&&isObjectDetail(context);
-   if(detail&&!source&&rendered&&!isObjectDetail(rendered)&&panelRoot.firstElementChild){
-    source={context:rendered,focus:captureInteractionFocus(panelRoot),replace:!!panelRoot.querySelector('.officer-directory')};forgetMarkup(panelRoot);
+   // Journals and replays use the whole dialog. Keep the report's open rows, scroll and
+   // focus intact behind it without leaving the report's actions clickable.
+   const review=!!html&&isBattleReview(context.modal);
+   const keepSource=detail||review;
+   if(keepSource&&!source&&rendered&&!isBattleReview(rendered.modal)&&!isObjectDetail(rendered)&&panelRoot.firstElementChild){
+    source={context:rendered,focus:captureInteractionFocus(panelRoot),replace:review||!!panelRoot.querySelector('.officer-directory')};forgetMarkup(panelRoot);
     const backdrop=panelRoot.firstElementChild;
     const positions=[backdrop,...backdrop.querySelectorAll('*')].filter(el=>el.scrollTop||el.scrollLeft).map(el=>({el,top:el.scrollTop,left:el.scrollLeft}));
     source.positions=positions;
@@ -49,7 +54,7 @@ export function createDetailPanels(root){
     for(const p of positions){p.el.scrollTop=p.top;p.el.scrollLeft=p.left;}
    }
    let restored=false,focus=null;
-   if(!detail&&source&&(returning||source.replace)&&context.modal===source.context.modal){
+   if(!keepSource&&source&&(returning||source.replace)&&context.modal===source.context.modal){
     const backdrop=sourceRoot.firstElementChild;
     const positions=source.replace?source.positions:[backdrop,...backdrop.querySelectorAll('*')].filter(el=>el.scrollTop||el.scrollLeft).map(el=>({el,top:el.scrollTop,left:el.scrollLeft}));
     for(const [oldClass,newClass]of Object.entries(aliases))for(const el of backdrop.querySelectorAll('.'+newClass))el.classList.replace(newClass,oldClass);
@@ -57,9 +62,9 @@ export function createDetailPanels(root){
     const dialog=backdrop.querySelector('[role="dialog"]');if(dialog){dialog.setAttribute('aria-labelledby','modal-title');dialog.setAttribute('aria-modal','true');}
     panelRoot.replaceChildren(backdrop);forgetMarkup(panelRoot);if(source.dirty)patchMarkup(panelRoot,html);for(const p of positions){p.el.scrollTop=p.top;p.el.scrollLeft=p.left;}restored=true;focus=source.focus;
    }
-   if(!detail){source=null;sourceRoot.replaceChildren();}
+   if(!keepSource){source=null;sourceRoot.replaceChildren();}
    if(!restored){if(rendered?.modal===context.modal)patchMarkup(panelRoot,html);else{panelRoot.innerHTML=html;forgetMarkup(panelRoot);}}
-   const replacing=!!(detail&&source?.replace);
+   const replacing=!!(keepSource&&source?.replace);
    root.classList.toggle('detail-replaces-source',replacing);
    sourceRoot.hidden=replacing;sourceRoot.inert=replacing;
    if(replacing)panelRoot.querySelector('[role="dialog"]')?.setAttribute('aria-modal','true');

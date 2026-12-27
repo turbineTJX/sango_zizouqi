@@ -6,11 +6,15 @@ import {cityBaseIncome,cityWorkLimit,reserveWorkScale} from '../economy.mjs';
 import {initializeVision} from '../strategic-vision.mjs';
 import {initializeStrategicAI,manageStrategicEconomy,strategicDepartureError} from '../strategic-ai.mjs';
 import {personnelCityProfile} from '../strategic-personnel.mjs';
+import {syncResourceTotals} from '../city-resources.mjs';
+import {setBuildingLevel} from './building-fixtures.mjs';
 
 test('military leadership improves real reserve candidates within the enlarged shared allowance',()=>{
  const s=newCampaign(417),c=s.cities.find(c=>c.id==='xuchang');
  const o=s.campaign.idle.find(o=>o.location===c.id&&o.faction===c.owner);
- c.manpower=0;c.grain=0;c.barracks=6;c.domestic.production={turn:1,gold:0,grain:0,manpower:0};
+ c.manpower=0;c.grain=0;syncResourceTotals(s);
+ setBuildingLevel(c,'barracks',6);
+ c.domestic.production={turn:1,gold:0,grain:0,manpower:0};
  const job={cityId:c.id,officerId:o.unit.id,direction:'military',lastKey:null,failures:0};
  o.unit.leadership=20;const weak=actionCandidates(s,job).find(x=>x.key==='recruit');
  o.unit.leadership=100;const strong=actionCandidates(s,job).find(x=>x.key==='recruit');

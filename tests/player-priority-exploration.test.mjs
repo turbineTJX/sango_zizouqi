@@ -6,6 +6,7 @@ import {dispatchScout,scoutTargets,scoutAssignments} from '../scouting.mjs';
 import {assignDomestic,assignmentFor} from '../domestic.mjs';
 import {busyFixture} from './helpers/domestic-orders.mjs';
 import {expeditionFrom} from './helpers/field-campaign.mjs';
+import {setBuildingLevel} from './building-fixtures.mjs';
 import {cityBaseIncome} from '../economy.mjs';
 import {foodConsumption} from '../army-supply.mjs';
 
@@ -43,7 +44,8 @@ test('a player can replace an existing scout route after confirmation',()=>{
 });
 
 test('two effective farms sustain one ordinary six-unit army plus a light rear guard',()=>{
- const s=newCampaign(417),c=s.cities.find(c=>c.id==='xuchang');c.farm=2;c.domestic.techs=[];
+ const s=newCampaign(417),c=s.cities.find(c=>c.id==='xuchang');c.domestic.techs=[];
+ setBuildingLevel(c,'farm',2);
  const need=(foodConsumption(27000,0)+foodConsumption(1000,0))*10;
  assert.ok(cityBaseIncome(s,c).grain>=need);
 });

@@ -120,7 +120,7 @@
     "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "affairs": {
-    "title": "全势力内政提案与方向优先级",
+    "title": "全势力委任、城市审批与方向优先级",
     "file": "images/player-actions/affairs.webp",
     "group": "information",
     "sample": "官渡剧本演示开局",
@@ -236,8 +236,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:44:21.141Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:52:23.827Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "transfer-empty": {
     "title": "人员调任终点与物资",
@@ -260,8 +260,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:44:23.438Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:52:26.136Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "transport-options": {
     "title": "接力运输选项",
@@ -296,8 +296,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:44:26.851Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:52:29.585Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "transport-landscape": {
     "title": "横屏运输参数与常驻摘要",
@@ -308,8 +308,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-11-03T16:02:29.335Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-27T17:52:30.993Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "troop-list": {
     "title": "城内部队管理与新增解散",
@@ -428,8 +428,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:26:02.032Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T16:54:20.309Z",
+    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
   },
   "army-adjust": {
     "title": "调整军团编制",
@@ -440,8 +440,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-03T16:00:51.791Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-27T17:49:48.218Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "army-roles": {
     "title": "整军中的指挥任命",
@@ -452,8 +452,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-03T16:00:52.209Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-27T17:49:48.729Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "army-review": {
     "title": "整军前后变化与费用",
@@ -464,8 +464,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-03T16:00:52.615Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-27T17:49:49.235Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "army-split": {
     "title": "选择拆出的部队",
@@ -476,8 +476,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-03T16:00:55.172Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-27T17:49:50.133Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "army-split-review": {
     "title": "新旧两军核阅",
@@ -488,8 +488,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-03T16:00:55.652Z",
-    "sourceHash": "9a1ba8973c4f5731502f3a093084baa40fe648318cd067bbf37de0c7bd76209f"
+    "capturedAt": "2026-12-27T17:49:50.880Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "army-merge": {
     "title": "核对合并后的部队与随军待整编人员",
@@ -524,8 +524,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:39:06.258Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:49:54.301Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "army-recruit-review": {
     "title": "核对逐队补员人数与实际用金",
@@ -536,8 +536,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:39:06.771Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:49:54.855Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "march-route": {
     "title": "军团调动与返城选路",
@@ -696,7 +696,7 @@
     "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
   },
   "encounter-control": {
-    "title": "选择亲自指挥或自动作战",
+    "title": "选择亲自指挥或委托作战，空城须先编制守军",
     "file": "images/player-actions/encounter-control.webp",
     "group": "defense",
     "sample": "真实接敌的空城守备机制演示",
@@ -1076,8 +1076,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:20:53.508Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:45:21.598Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "stratagem-result": {
     "title": "确认后执行军略并扣除资源",
@@ -1200,7 +1200,7 @@
     "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
   },
   "battle-report": {
-    "title": "实际伤亡、伤兵接收与任命变化",
+    "title": "展开战后战报与部队详情，查看伤亡和接收的伤兵",
     "file": "images/player-actions/battle-report.webp",
     "group": "postbattle",
     "sample": "控制伤亡以触发缺职的战后任命机制演示，非自然战果",
@@ -1208,8 +1208,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:27:51.830Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:02:07.714Z",
+    "sourceHash": "e4ecd30b775b169a11831484348f1588520dc75ca83f36f38e7b32db3c50bfcf"
   },
   "settings": {
     "title": "声音表现与存档设置",
@@ -1232,8 +1232,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:22:08.555Z",
-    "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
+    "capturedAt": "2026-12-27T16:54:59.007Z",
+    "sourceHash": "b76aaf695b92d13898c0bfab4368939630f08d2cdc95d7a2c2e1f442adf65c42"
   },
   "saves": {
     "title": "自动档手动档与读取",
@@ -1244,8 +1244,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:22:12.106Z",
-    "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
+    "capturedAt": "2026-12-27T16:54:59.648Z",
+    "sourceHash": "b76aaf695b92d13898c0bfab4368939630f08d2cdc95d7a2c2e1f442adf65c42"
   },
   "save-overwrite": {
     "title": "覆盖指定存档前核对名称",
@@ -1256,8 +1256,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:22:12.659Z",
-    "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
+    "capturedAt": "2026-12-27T16:55:00.072Z",
+    "sourceHash": "b76aaf695b92d13898c0bfab4368939630f08d2cdc95d7a2c2e1f442adf65c42"
   },
   "save-delete": {
     "title": "删除存档前确认",
@@ -1268,8 +1268,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:22:13.579Z",
-    "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
+    "capturedAt": "2026-12-27T16:55:00.706Z",
+    "sourceHash": "b76aaf695b92d13898c0bfab4368939630f08d2cdc95d7a2c2e1f442adf65c42"
   },
   "city-interior": {
     "title": "城内街巷与建筑",
@@ -1284,7 +1284,7 @@
     "sourceHash": "25b0f70c5688688f0dd97978514688be4b0782320e906bd13d217afebec29f75"
   },
   "building-detail": {
-    "title": "市场等级、耐久与负责人",
+    "title": "市场等级、方向与耐久",
     "file": "images/player-actions/building-detail.webp",
     "group": "mapSelection",
     "sample": "官渡剧本演示开局",
@@ -1308,16 +1308,16 @@
     "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
   },
   "army-menu": {
-    "title": "军团管理中的兵员、携粮与供给",
+    "title": "军团管理与行军方式入口",
     "file": "images/player-actions/army-menu.webp",
-    "group": "armyStats",
-    "sample": "演示存档中仅洛阳有存粮，沿当前有效道路向尉氏军团供粮",
+    "group": "extras",
+    "sample": "实际军团长持有急行特性的演示",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T04:01:23.025Z",
-    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
+    "capturedAt": "2026-12-27T17:58:31.326Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "prisoner": {
     "title": "关押敌方武将与释放入口",
@@ -1400,8 +1400,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:49:15.987Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:51:29.999Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "transport-cycles": {
     "title": "无部队与伤兵的漕运人员选择真实循环批次",
@@ -1760,8 +1760,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T01:24:15.052Z",
-    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
+    "capturedAt": "2026-12-27T17:45:03.652Z",
+    "sourceHash": "c4c2cb452fd290fe9f391b8068cf67d130a53b00fafa53603df8d174730e0a26"
   },
   "battle-navigation-confirm": {
     "title": "切换前确认目标与交还委托",
@@ -1772,8 +1772,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T01:24:15.082Z",
-    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
+    "capturedAt": "2026-12-27T17:45:03.691Z",
+    "sourceHash": "c4c2cb452fd290fe9f391b8068cf67d130a53b00fafa53603df8d174730e0a26"
   },
   "battle-navigation-loading": {
     "title": "等待实际部队画面加载",
@@ -1784,8 +1784,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T01:24:15.185Z",
-    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
+    "capturedAt": "2026-12-27T17:45:03.822Z",
+    "sourceHash": "c4c2cb452fd290fe9f391b8068cf67d130a53b00fafa53603df8d174730e0a26"
   },
   "battle-help-basics": {
     "title": "战场指引 · 入门",
@@ -1856,8 +1856,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:20:26.412Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-27T17:45:46.051Z",
+    "sourceHash": "183fab09701dec7a2f99493567473442a56ff9ddc05a31588a0062a317b761b2"
   },
   "battle-help-first": {
     "title": "首次战斗自动显示操作入门与直接关闭入口",
@@ -1904,8 +1904,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-11-08T08:46:26.295Z",
-    "sourceHash": "7a0dab29c49856aa2297ab6ed1cc0bf7ad1738febeab8144e869ddc6ecea4dc5"
+    "capturedAt": "2026-12-27T17:41:24.159Z",
+    "sourceHash": "e4837a82611e17635acc3833aaa05e4cb3539748ca714218a13cc40def4d683a"
   },
   "troop-officer-landscape": {
     "title": "横屏比较主将能力适性任职与事务",
@@ -2016,7 +2016,7 @@
     "sourceHash": "25b0f70c5688688f0dd97978514688be4b0782320e906bd13d217afebec29f75"
   },
   "domestic-landscape": {
-    "title": "手机横屏选择六个委任方向",
+    "title": "手机横屏委任，向下滚动查看其余方向",
     "file": "images/player-actions/domestic-landscape.webp",
     "group": "appointments",
     "sample": "官渡剧本演示开局",
@@ -2720,8 +2720,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:22:44.766Z",
-    "sourceHash": "89584ab28bfbe76dd86c3c42467c3885643b777a6cd3858fa92e567c087ad2c8"
+    "capturedAt": "2026-12-27T17:45:54.953Z",
+    "sourceHash": "a44dbca76ae982c513a89364bbe1413bd83d582afdaab2332c98a449584703f7"
   },
   "report-detail": {
     "title": "签约武将、签约地点与办理结果",
@@ -2828,8 +2828,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:50:08.869Z",
-    "sourceHash": "93456120a115793d6e5cdb3601ebdc91859e802c5bb38f7c664028f7bc307265"
+    "capturedAt": "2026-12-27T16:55:07.734Z",
+    "sourceHash": "b76aaf695b92d13898c0bfab4368939630f08d2cdc95d7a2c2e1f442adf65c42"
   },
   "archive-export-selection": {
     "title": "在首页按剧本、势力和日期选择导出存档",
@@ -2900,8 +2900,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:40:05.253Z",
-    "sourceHash": "27eed6233a8f34d33294a3594c29f80fe00474afe20aef4461e262405523ae26"
+    "capturedAt": "2026-12-27T17:50:20.259Z",
+    "sourceHash": "d5d731e19919f6ee73f918f334f2fccc2a44ccb99b5e85594cc3336973b9c93a"
   },
   "construction-site": {
     "title": "在豫章的设施栏查看柴桑工地与接续岗位",
@@ -3254,14 +3254,14 @@
   "army-recruit-units": {
     "title": "逐队核对补员人数",
     "file": "images/player-actions/army-recruit-units.webp",
-    "group": "listDetails",
-    "sample": "官渡许昌驻军使用本城兵源整补",
+    "group": "army",
+    "sample": "已动员军团的整军演示存档",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:30:39.153Z",
-    "sourceHash": "89bdfa4b78290583d73aa907d61cfbd5d73793f1d9ad082f5d86b17b30256906"
+    "capturedAt": "2026-12-27T17:49:55.369Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "appointment-landscape": {
     "title": "手机横屏选择内政负责人",
@@ -3480,7 +3480,7 @@
     "sourceHash": "161854e06df959c4dcdbd8bcc607f9a9a3b32bd2697fb5a1ebc24a6e997d1e1d"
   },
   "traits-scout": {
-    "title": "陈群可入城访两人，曹纯兼得图志与商路",
+    "title": "曹纯踏勘，沿途兼得图志与商路",
     "file": "images/player-actions/traits-scout.webp",
     "group": "specialties",
     "sample": "官渡，许昌比较识才与踏勘",
@@ -3728,8 +3728,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:22:01.162Z",
-    "sourceHash": "0105ba92872e90cde91f5698099774c34c474978dd7533afbfe34b40d1691474"
+    "capturedAt": "2026-12-27T17:44:03.934Z",
+    "sourceHash": "ba8198e83f5450a2a0d2ee3c8314df9e499cbf9bd416e6356f35071e39aafc2d"
   },
   "formation-landscape": {
     "title": "手机横屏在军议切换雁行阵",
@@ -3740,8 +3740,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:23:44.275Z",
-    "sourceHash": "0105ba92872e90cde91f5698099774c34c474978dd7533afbfe34b40d1691474"
+    "capturedAt": "2026-12-27T17:43:49.365Z",
+    "sourceHash": "ba8198e83f5450a2a0d2ee3c8314df9e499cbf9bd416e6356f35071e39aafc2d"
   },
   "formation-details": {
     "title": "部队详细情报中的军团阵法和本队阵位",
@@ -3900,7 +3900,7 @@
     "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
   },
   "turn-idle": {
-    "title": "尚未受命的武将与所在据点",
+    "title": "从尚未受命的武将中找到陈群",
     "file": "images/player-actions/turn-idle.webp",
     "group": "turnPlan",
     "sample": "官渡剧本演示开局",
@@ -3908,8 +3908,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T09:08:02.670Z",
-    "sourceHash": "e080705e5f4dec399658305196fbd5945b748eafd0828dbdec703962f4dce8a5"
+    "capturedAt": "2026-12-27T16:59:33.210Z",
+    "sourceHash": "1903af6d7d0d7cc99e51723ca1a239390ee742eccf73a303e36e6423d639dfa5"
   },
   "turn-cities": {
     "title": "尚缺委任的据点与太守人选入口",
@@ -4004,8 +4004,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:21:02.634Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T17:45:29.331Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "defense-edit": {
     "title": "临时守城的兵种和兵力编制",
@@ -4124,8 +4124,8 @@
       "width": 1424,
       "height": 921
     },
-    "capturedAt": "2026-12-27T01:24:15.014Z",
-    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
+    "capturedAt": "2026-12-27T17:45:03.602Z",
+    "sourceHash": "c4c2cb452fd290fe9f391b8068cf67d130a53b00fafa53603df8d174730e0a26"
   },
   "bandit-target": {
     "title": "核对从陈留到尉氏贼寨的路线与终点",
@@ -4136,8 +4136,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T01:24:11.460Z",
-    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
+    "capturedAt": "2026-12-27T16:51:45.447Z",
+    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
   },
   "journal-capture": {
     "title": "曹操军攻占邺后，日志只列一次交接",
@@ -4196,8 +4196,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:48:05.493Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-27T16:52:18.575Z",
+    "sourceHash": "aa5005ab4a047edacb6f6f890a5727633e22186e0149a124076dc792f20a7cf8"
   },
   "first-scenario": {
     "title": "选择 200 年官渡风云",
@@ -4280,8 +4280,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:48:51.922Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-27T16:52:59.239Z",
+    "sourceHash": "aa5005ab4a047edacb6f6f890a5727633e22186e0149a124076dc792f20a7cf8"
   },
   "peach-appoint": {
     "title": "农业优先，统一委任后点进行",
@@ -4352,8 +4352,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:05:49.613Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-27T16:54:29.941Z",
+    "sourceHash": "33340f7604e9dd5aa8c2867f3399ab8668fbcde32efe03e21f62f3e98b0eb929"
   },
   "peach-command": {
     "title": "军略蓄满，选关羽的攻心乱敌",
@@ -4364,8 +4364,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:06:03.003Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-27T16:54:42.830Z",
+    "sourceHash": "33340f7604e9dd5aa8c2867f3399ab8668fbcde32efe03e21f62f3e98b0eb929"
   },
   "peach-aim": {
     "title": "点敌将头像选定范围，确认施放",
@@ -4376,8 +4376,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T05:06:03.656Z",
-    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+    "capturedAt": "2026-12-27T16:54:43.374Z",
+    "sourceHash": "33340f7604e9dd5aa8c2867f3399ab8668fbcde32efe03e21f62f3e98b0eb929"
   },
   "peach-win": {
     "title": "战报中可重打此战或进入普通模式",
@@ -4436,8 +4436,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T06:10:05.234Z",
-    "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
+    "capturedAt": "2026-12-27T17:51:02.089Z",
+    "sourceHash": "3e38f595832eddd38bef63fd06a3495d3d051847b3213e0c1d5e32c3af9fdd80"
   },
   "expedition-intelligence-mobile": {
     "title": "手机横屏核对合肥守军与寿春方向",
@@ -4448,8 +4448,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T06:10:05.979Z",
-    "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
+    "capturedAt": "2026-12-27T17:51:02.969Z",
+    "sourceHash": "3e38f595832eddd38bef63fd06a3495d3d051847b3213e0c1d5e32c3af9fdd80"
   },
   "balance-coalition": {
     "title": "孙权按所知形势比较合纵伙伴和助饷方向",
@@ -4642,5 +4642,125 @@
     },
     "capturedAt": "2026-12-27T11:53:16.830Z",
     "sourceHash": "b8af95a676e241f416374aa5786ef26256a0bd7a9a0c7fe9353e02681d3a1c25"
+  },
+  "turn-direction": {
+    "title": "按武将能力、特性和可用名额比较六个方向",
+    "file": "images/player-actions/turn-direction.webp",
+    "group": "turnPlan",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T16:59:33.772Z",
+    "sourceHash": "1903af6d7d0d7cc99e51723ca1a239390ee742eccf73a303e36e6423d639dfa5"
+  },
+  "expedition-guards": {
+    "title": "只派夏侯惇出征，展开留守调整核对曹操的兵力",
+    "file": "images/player-actions/expedition-guards.webp",
+    "group": "guardReview",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T17:02:01.168Z",
+    "sourceHash": "5a644f6c1037839db867af615bb0c5508a5d2163702482e2183d53e707e2158d"
+  },
+  "expedition-details": {
+    "title": "展开部队与属性，切到战法核对出征将领的招式",
+    "file": "images/player-actions/expedition-details.webp",
+    "group": "guardReview",
+    "sample": "官渡剧本演示开局",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T17:02:01.757Z",
+    "sourceHash": "5a644f6c1037839db867af615bb0c5508a5d2163702482e2183d53e707e2158d"
+  },
+  "expedition-shortage": {
+    "title": "即使能带足粮，出征时仍会继承驻地的缺粮程度",
+    "file": "images/player-actions/expedition-shortage.webp",
+    "group": "supplyRecovery",
+    "sample": "许昌补粮后的机制示例，预置尚未恢复的缺粮程度",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T17:40:53.565Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
+  },
+  "budget-recovery": {
+    "title": "本旬预算够用，守军仍在恢复",
+    "file": "images/player-actions/budget-recovery.webp",
+    "group": "supplyRecovery",
+    "sample": "许昌补粮后的机制示例，预置尚未恢复的缺粮程度",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T17:40:45.372Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
+  },
+  "army-shortage": {
+    "title": "军团缺粮不足一天，攻击和三类威力已降低一成",
+    "file": "images/player-actions/army-shortage.webp",
+    "group": "supplyRecovery",
+    "sample": "行军时口粮没吃足一天的机制示例，预置少量缺粮",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T17:40:59.988Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
+  },
+  "bandit-roles": {
+    "title": "核对讨伐军团的任命",
+    "file": "images/player-actions/bandit-roles.webp",
+    "group": "bandits",
+    "sample": "群雄讨董，李典探明尉氏贼寨，次旬由陈留出征",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T16:51:44.631Z",
+    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
+  },
+  "bandit-review": {
+    "title": "下令前核对尉氏贼寨与出兵所需的钱粮",
+    "file": "images/player-actions/bandit-review.webp",
+    "group": "bandits",
+    "sample": "群雄讨董，李典探明尉氏贼寨，次旬由陈留出征",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T16:51:46.089Z",
+    "sourceHash": "ead83fe64512f264310e828a879f1085a8d73afae10f8898f0c657a573ae8482"
+  },
+  "first-hold": {
+    "title": "战场上方显示守城天数",
+    "file": "images/player-actions/first-hold.webp",
+    "group": "quickStart",
+    "sample": "从首页进入合肥之战，保留初始布阵",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T16:52:19.428Z",
+    "sourceHash": "aa5005ab4a047edacb6f6f890a5727633e22186e0149a124076dc792f20a7cf8"
+  },
+  "army-split-roles": {
+    "title": "为拆出的部队安排军团长和军师",
+    "file": "images/player-actions/army-split-roles.webp",
+    "group": "army",
+    "sample": "已动员军团的整军演示存档",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T17:57:49.318Z",
+    "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   }
 }
