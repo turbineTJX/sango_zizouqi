@@ -12,7 +12,7 @@ let browser;
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Server exited '+code)));});
  const unit=(id,type,troops)=>({id,type,troops,level:10});
- const state=createScenario('custom-battle',73000009,20,null,{seed:73000009,terrain:'land',ownTeam:[{...unit('person-396','cavalry',6000),equipment:{siege:'siege',ship:null}},unit('person-646','spear',1500),unit('person-123','halberd',1500)],enemyTeam:[unit('jin','spear',3000),unit('yuanxia','archer',3000),unit('person-610','crossbow',3000)]});
+ const state=createScenario('custom-battle',73000009,20,null,{seed:73000009,terrain:'land',ownTeam:[{...unit('person-396','cavalry',6000),equipment:{siege:'siege',ship:null}},{...unit('person-61','spear',1500),equipment:{ship:'louShip',siege:null}},unit('person-123','halberd',1500)],enemyTeam:[unit('jin','spear',3000),unit('yuanxia','archer',3000),unit('person-610','crossbow',3000)]});
  browser=await chromium.launch({channel:'msedge',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -34,6 +34,11 @@ try{
   assert.deepEqual(shown,[...expected].sort((a,b)=>MOVES[a].slot-MOVES[b].slot).map(id=>TACTICS_BOOK[id].name));
   assert.doesNotMatch((await cards.allTextContents()).join(''),/优先级|组装/);
   assert.match(await page.locator('.loadout-grid').locator('..').innerText(),/兵器战法.*投石/);
+  assert.equal(await page.locator('.ship-loadout').count(),0);
+  await page.locator('#loadout-unit').selectOption('person-61');
+  const preview=page.locator('.loadout-grid').locator('..').locator('.ship-loadout');
+  assert.equal(await preview.isVisible(),true);
+  assert.deepEqual(await preview.locator('button').allTextContents(),['舷射','封谋','火计','破计']);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  };
  await inspect();
@@ -46,5 +51,5 @@ try{
  assert.deepEqual(saved.battle.sides[0].units[0].tactics,expected);
  assert.equal(saved.battle.sides[0].units[0].equipment.siege,'siege');
  assert.deepEqual(errors,[]);
- console.log('PASS 六格战法、兵器附带战法、自动判断、只读查阅与横屏布局');
+ console.log('PASS 六格战法、舰船与水陆通用谋略预览、兵器附带战法、自动判断、只读查阅与横屏布局');
 }finally{await browser?.close();server.kill();}

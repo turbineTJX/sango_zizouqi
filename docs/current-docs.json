@@ -1,5 +1,5 @@
 {
-  "rulesVersion": 176,
+  "rulesVersion": 177,
   "files": [
     "docs/协作/开发与验收.md",
     "docs/协作/AI迭代与决策.md",
@@ -152,7 +152,7 @@
     "docs/后期进攻停滞诊断-20261104.md"
   ],
   "runtimeVersions": {
-    "rules": 176,
+    "rules": 177,
     "campaign": 76,
     "ai": 23,
     "strategy": 14,

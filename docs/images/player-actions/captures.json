@@ -1820,8 +1820,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:22.273Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-27T06:09:17.659Z",
+    "sourceHash": "3edfc47897fc72cd036d4c3a6cc6bcf90a2b2a814173365b6e9d6b64c28cffd7"
   },
   "battle-help-statuses": {
     "title": "战场指引 · 状态",
@@ -1892,8 +1892,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:18.607Z",
-    "sourceHash": "8de3771e13d10a473c9044743ebf758b2c72ceea77629c843021e7b8029ee7cc"
+    "capturedAt": "2026-12-27T06:09:14.717Z",
+    "sourceHash": "3edfc47897fc72cd036d4c3a6cc6bcf90a2b2a814173365b6e9d6b64c28cffd7"
   },
   "battle-replay": {
     "title": "战后只读回放与可拖动时间条",

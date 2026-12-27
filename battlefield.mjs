@@ -8,8 +8,7 @@ export function terrainAt(b,x,y){
   return battleMap(b)?.tiles[y]?.[x]||'land';
 }
 export function unitTerrain(b,u){
-  const ground=terrainAt(b,u.x,u.y);
-  return ground==='bridge'&&combatFamily(u)==='ship'?'water':ground;
+  return terrainAt(b,u.x,u.y);
 }
 export function terrainMoveFactor(b,u){
   return groundMoveFactor(unitTerrain(b,u),combatFamily(u));

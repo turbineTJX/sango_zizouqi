@@ -1,5 +1,5 @@
 import {syncCombatForm} from './battle-combat-form.mjs';
-import {canOccupy,blockedTerrain} from './battlefield.mjs';
+import {canOccupy,blockedTerrain,terrainAt} from './battlefield.mjs';
 import {frontlineCapacity,validFrontline} from './army-trait-rules.mjs';
 
 export function previewBattlePlacement(b,unitId,x,y){
@@ -11,6 +11,10 @@ export function previewBattlePlacement(b,unitId,x,y){
 }
 
 // One placement operation for the UI and either background controller.
+export function benchBattleUnit(b,u){
+ u.status='reserve';u.x=-1;u.y=-1;
+ syncCombatForm(b,u);
+}
 export function deployBattleUnit(b,unitId,x,y,side=0){
  return placeBattleUnit(b,unitId,x,y,side,true);
 }
@@ -22,7 +26,7 @@ function placeBattleUnit(b,unitId,x,y,side,apply){
  const unit=b.sides[side].units.find(u=>u.id===unitId&&['active','reserve'].includes(u.status)&&u.hp>0);
  if(unit&&((unit.arrivalTick||0)>b.tick||unit.arrivalConfirmed===false))return '援军尚未抵达，不能上阵';
  if(!unit)return '请选择本方部队';
- if(!canOccupy(b,unit,x,y))return '舰船只能布置在水道，陆军只能布置在陆地或桥面';
+ if(!canOccupy(b,unit,x,y))return terrainAt(b,x,y)==='water'?'这支部队未携船，不能布置在水面':'该地形不能布置部队';
  const occupied=b.sides.flatMap(s=>s.units).find(u=>u.status==='active'&&u.x===x&&u.y===y&&u!==unit);
  if(occupied?.side===1-side)return '不能与敌军重叠';
  if(occupied&&unit.status==='active'&&!canOccupy(b,occupied,unit.x,unit.y))return '交换后的部队不符合水陆限制';
@@ -37,9 +41,8 @@ function placeBattleUnit(b,unitId,x,y,side,apply){
  }
  if(!apply)return null;
  if(occupied){
-  occupied.x=unit.x;occupied.y=unit.y;
-  if(unit.status==='reserve'){occupied.status='reserve';occupied.x=-1;occupied.y=-1;}
-  else syncCombatForm(b,occupied);
+  if(unit.status==='reserve')benchBattleUnit(b,occupied);
+  else {occupied.x=unit.x;occupied.y=unit.y;syncCombatForm(b,occupied);}
  }
  unit.status='active';unit.x=x;unit.y=y;
  syncCombatForm(b,unit);

@@ -1,4 +1,5 @@
 import {MOVES} from './data/design/battle-branches.mjs';
+import {isShipTactic,SHARED_NAVAL_TACTICS} from './data/design/assignments.mjs';
 import {isWeaponTactic} from './troop-equipment.mjs';
 import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 // Thresholds, learning tiers, cooldowns and stocks come from the design table.
@@ -18,6 +19,9 @@ export function describeTacticTempo(skill){
 }
 export function tacticSlot(s,u=null){
  if(isWeaponTactic(s.id))return 'equipment:siege';
+ if(isShipTactic(s.id))return 'equipment:ship';
+ // Two different orders can now occupy the same numbered column on a ship.
+ if(SHARED_NAVAL_TACTICS.includes(s.id))return 'order:'+s.id;
  if(MOVES[s.id])return 'branch:'+MOVES[s.id].slot;
  if(s.special)return 'special:'+s.id;
  if(s.learningTier==='high')return 'high';

@@ -32,7 +32,8 @@ for(const [i,[id,move]] of Object.entries(MOVES).entries())test(move.advanced+' 
  try{
   for(const key of Object.keys(original))BOND_ASSIGNMENTS[key]={};
   const x=currentBattle(id,type,{holder,enemyTypes:['archer','archer']}),{b,u,target,ally,rear}=x;
-  if(['rush','navalRam'].includes(id)){target.x=7;rear.x=9;}
+  if(id==='rush'){target.x=7;rear.x=9;}
+  if(id==='navalRam'){ally.x=0;u.x=1;target.x=4;rear.x=5;}
   if(id==='assist'){ally.x=4;ally.y=4;target.x=5;target.y=4;}
   if(id==='advanceOrder'||id==='rally')ally.intent=0;
   if(id==='regroupRanks'){ally.hp-=500;ally.battleDamage+=500;}

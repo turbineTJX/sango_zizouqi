@@ -24,12 +24,19 @@ try{
  const campaign=newCampaign(33,'heroes-251','force-2'),city=campaign.cities.find(c=>c.id==='atlas-fuling'),unit=city.units[0];city.gold=100000;city.domestic.techs.push('militaryRegistry','crossbow','efficientConstruction','siegeEngineering','shipbuilding');syncResourceTotals(campaign);
  validateCampaign(JSON.parse(serializeCampaign(campaign)));
  await addSaveFixture(page, (save, seedSave)=>{if(location.search.includes('equipment-city=1'))seedSave('sango-sovereign-v2',save);},serializeCampaign(campaign));
+ await page.locator('button[data-action="lobby"]').click();
  await importSaveFixture(page,serializeCampaign(campaign));await page.goto('http://127.0.0.1:4237/?equipment-city=1#strategy');
  if(await page.locator('.modal [data-action="close"]').count())await page.locator('.modal [data-action="close"]').first().click();
 
- await page.locator('.faction-navigation [data-kind="city"]').click();await page.locator('.city-directory-item[data-id="atlas-fuling"]').click();await page.locator('[data-action="map-quick-manage"][data-id="atlas-fuling"]').click();await page.locator('.city-command-hub [data-task="draft"]').click();
+ if(!await page.locator('#national-city-search').isVisible())await page.locator('.map-search summary').click();
+ await page.locator('#national-city-search').selectOption(city.id);
+ await page.locator('[data-action="map-city-commands"][data-group="military"]').click();await page.locator('.city-command-grid [data-task="draft"]').click();
+ await page.locator('[data-action="campaign-unit-edit"][data-id="'+unit.id+'"]').click();
  await page.locator('[data-command-type="'+unit.id+'"]').selectOption('crossbow');await settle();await page.locator('[data-command-ship="'+unit.id+'"]').selectOption('louShip');await settle();await page.locator('[data-command-siege="'+unit.id+'"]').selectOption('tower');await settle();await page.screenshot({path:out+'/city-desktop.png'});
- await action('campaign-command-next').click();await action('campaign-pick-confirm').click();
+ const afloat=page.locator('.command-formation .ship-loadout');
+ assert.equal(await afloat.locator('[data-id="broadside"]').count(),1);
+ assert.equal(await afloat.locator('[data-id="siegeVolley"]').count(),0);
+ await action('campaign-command-next').click();await action('campaign-command-next').click();await action('campaign-pick-confirm').click();
  const current=await page.evaluate(async ()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));validateCampaign(current);const actualCity=current.cities.find(c=>c.id==='atlas-fuling'),actual=actualCity.units.find(u=>u.id===unit.id);assert.equal(actual.type,'crossbow');assert.deepEqual(actual.equipment,{ship:'louShip',siege:'tower'});assert.ok(actualCity.gold<city.gold);assert.equal(campaign.cities.find(c=>c.id==='atlas-fuling').units[0].type,unit.type);
  assert.deepEqual(errors,[]);writeFileSync(out+'/summary.json',JSON.stringify({custom:saved.ownTeam[0],cityUnit:actual,spent:city.gold-actualCity.gold},null,2));console.log('PASS synchronized troop and equipment UI, isolated drafts, paid city submission, keyboard focus and desktop/mobile layout');
-}catch(e){if(page){await page.screenshot({path:out+'/failure.png',fullPage:true});console.log(await page.locator('.modal').allInnerTexts());console.log('controls',await page.locator('[data-command-type]').evaluateAll(es=>es.map(e=>e.outerHTML))); }throw e;}finally{await browser?.close();server.kill();}
+}catch(e){if(page){await page.screenshot({path:out+'/failure.png',fullPage:true});console.log((await page.locator('body').innerText()).slice(-600));console.log('controls',await page.locator('[data-command-type]').evaluateAll(es=>es.map(e=>e.outerHTML))); }throw e;}finally{await browser?.close();server.kill();}

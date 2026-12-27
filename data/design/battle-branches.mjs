@@ -28,7 +28,7 @@ export const MOVES = {
   bombard: {"name":"投石","threshold":30,"slot":0,"description":"在2至5格内锁区投石。可瞄准城门、设施或敌军，含中心最多命中三个目标。","trait":"崩垒","advanced":"飞石","enhancement":"中心伤害提高12%。","bonus":"中心命中带盾守军时，伤害前额外削去至多一次合成威力的盾量。"},
   siegeVolley: {"name":"攒射","threshold":30,"slot":0,"description":"用井栏向2至5格内的敌军、城门或设施连续射击两次。","trait":"连发","advanced":"连珠","enhancement":"第二击伤害提高15%。","bonus":"目标已被己方近战贴住，第二击改为提高40%。不追加第三击。"},
   broadside: {"name":"舷射","threshold":28,"slot":0,"description":"向射程内相邻至多两支敌军齐射。","trait":"水练","advanced":"联射","enhancement":"直接伤害提高10%。","bonus":"自己身旁有另一支友船且本次命中两队，改为提高25%。"},
-  navalRam: {"name":"艨冲","threshold":12,"slot":0,"description":"沿最多两格合法水路冲击一队敌军。","trait":"破浪","advanced":"撞舰","enhancement":"伤害提高12%。","bonus":"实际走完两格并打中敌舰，尝试沿原航向击退一格，只能落入合法水格。"},
+  navalRam: {"name":"艨冲","threshold":12,"slot":0,"description":"沿连续水面突进至多两格，贴近一队敌舰后撞击。不能穿过桥面或岸地。","trait":"破浪","advanced":"撞舰","enhancement":"伤害提高12%。","bonus":"实际走完两格并打中敌舰，尝试沿原航向击退一格，只能落入合法水格。"},
 };
 export const BRANCHES = [
   ["phalanx","spearThrust","warCry","regroupRanks","advanceOrder","discern"],

@@ -2,7 +2,7 @@
 import {MOVES,UPGRADES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
 import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
 import {combatFamily} from './troop-equipment.mjs';
-import {learnedTacticIds,learnedWeaponTactic} from './tactic-learning.mjs';
+import {activeTacticIds} from './tactic-learning.mjs';
 import {tacticPowerProfile,tacticPowerDescription} from './tactic-power.mjs';
 import {TACTICS_BOOK} from './tactic-catalog.mjs';
 
@@ -25,7 +25,5 @@ export function personalTactic(u,id){
  return variants.get(key);
 }
 export function unitTactics(unit) {
-  const ids=learnedTacticIds(unit),weapon=learnedWeaponTactic(unit);
-  if(weapon&&!ids.includes(weapon))ids.push(weapon);
-  return ids.map(id=>personalTactic(unit,id));
+  return activeTacticIds(unit).map(id=>personalTactic(unit,id));
 }
