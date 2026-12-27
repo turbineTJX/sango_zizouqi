@@ -1213,5 +1213,14 @@
     "source": "approved-original-character",
     "tool": "built-in-imagegen",
     "referenceRecord": ".local/famous42/person-390-neutral.json"
+  },
+  "s11-167": {
+    "approved": true,
+    "sha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/sp11-local/s11-167/neutral.json"
   }
 }

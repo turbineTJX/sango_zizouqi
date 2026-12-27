@@ -3,12 +3,23 @@ import {resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {inflateSync} from 'node:zlib';
-import {OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
+import {OFFICER_CATALOG,OFFICER_BY_ID as baseOfficers} from '../officer-catalog.mjs';
+import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
 import {legacyFaceReferences} from './officer-art-face-references.mjs';
 import {artRole,roleSceneBrief,roleDescription} from './officer-art-roles.mjs';
 import {currentHolds} from './officer-art-holds.mjs';
 import {OFFICER_ART_KEYS,OFFICER_ART_SCENES,OFFICER_ART_SOURCE_KEYS,OFFICER_ART_SOURCES,OFFICER_ART_SOURCE_FALLBACKS,OFFICER_ART_STYLE,OFFICER_ART_LOCK,OFFICER_ART_FORMAT_VERSION,OFFICER_ART_LEGACY_VERSION,validArtCrop} from '../officer-art-scenes.mjs';
 import {OFFICER_ASSET_ROOT,artWorkspacePath,resolveArtWorkspacePath} from '../asset-workspace.mjs';
+// Explicit imports and manifest rebuilds also cover the campaign roster. A shared
+// scenario ID cannot safely select one person's art. Keep --all on the base roster.
+const OFFICER_BY_ID=Object.assign(Object.create(null),baseOfficers);
+const scenarioIds=new Set();
+for(const person of SP11_PEOPLE){
+ if(baseOfficers[person.id])continue;
+ if(scenarioIds.has(person.id))delete OFFICER_BY_ID[person.id];
+ else OFFICER_BY_ID[person.id]=person;
+ scenarioIds.add(person.id);
+}
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),base=OFFICER_ASSET_ROOT,output=resolve(base,'generated/v4');
 const json=async path=>JSON.parse(await readFile(path,'utf8')),direction=await json(resolve(base,'art-direction.json'));
 const receiptsPath=resolve(base,'receipts.json'),manifestPath=resolve(base,'manifest.json'),identityPath=resolve(base,'identities.json');
@@ -121,7 +132,7 @@ export async function run(args=process.argv.slice(2)){
   const target=pathFor(id,scene);await mkdir(dirname(target),{recursive:true});
   if(old&&old.sha256!==sha256){const archive=resolve(base,'receipts-history',id,scene+'-'+old.sha256+'.json');await mkdir(dirname(archive),{recursive:true});await writeFile(archive,JSON.stringify(old,null,2)+'\n');}
   if(resolve(input)!==target){await copyFile(resolve(input),target+'.incoming');await rename(target+'.incoming',target);}
-  (receipts[id]??={})[scene]={approved:true,tool:'built-in-imagegen',styleVersion:direction.styleVersion,formatVersion:OFFICER_ART_FORMAT_VERSION,sha256,masterSha256:identities[id].sha256,...info,prompt,role,...(source?{sourceRecord,referenceSha256:source.referenceSha256,referenceInputs:source.referenceInputs||[]}:{}),...(crops?{crops}:{}),qa:['身份和服饰一致','神态中性、动作自然且符合职责','真实透明，完整头饰至双脚','头像和半身裁剪后脸部清晰']};
+  (receipts[id]??={})[scene]={approved:true,tool:'built-in-imagegen',styleVersion:direction.styleVersion,formatVersion:OFFICER_ART_FORMAT_VERSION,sha256,masterSha256:identities[id].sha256,...info,prompt,role,...(source?{sourceRecord:relative(root,sourceRecord).replaceAll('\\','/'),referenceSha256:source.referenceSha256,referenceInputs:source.referenceInputs||[]}:{}),...(crops?{crops}:{}),qa:['身份和服饰一致','神态中性、动作自然且符合职责','真实透明，完整头饰至双脚','头像和半身裁剪后脸部清晰']};
   await writeFile(receiptsPath,JSON.stringify(receipts,null,2)+'\n');await refreshManifest(receipts);console.log(`${OFFICER_BY_ID[id].name} · ${OFFICER_ART_SOURCES[scene].label} ${info.width}×${info.height} 已接入`);return;
  }
  if(['plan','status','next','gallery'].includes(command)){

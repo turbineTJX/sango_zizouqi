@@ -12247,6 +12247,104 @@
           ]
         }
       }
+    },
+    "s11-167": {
+      "neutral": {
+        "url": "./assets/officers/generated/v4/s11-167/neutral.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.3099897,
+            0,
+            0.3810505,
+            0.2285361
+          ],
+          "half": [
+            0,
+            0,
+            1,
+            0.55
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "work": {
+        "url": "./assets/officers/generated/v4/s11-167/work.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "ae8944e6c0df06c39041e5cbd8e320f91d963df4bfb54df280effb19a1ccdb95",
+        "width": 793,
+        "height": 1983,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.2496847,
+            0.0312658,
+            0.5296343,
+            0.2118003
+          ],
+          "half": [
+            0,
+            0.026,
+            1,
+            0.436
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "command": {
+        "url": "./assets/officers/generated/v4/s11-167/command.png",
+        "format": "透明全身母图",
+        "fit": "contain",
+        "focus": "50% 50%",
+        "transparent": true,
+        "sha256": "8a07bd519591d3e1d0c667a9d905f8345aa07bf5dea5099a8f6120e5de9dddab",
+        "width": 971,
+        "height": 1619,
+        "sourceFormatVersion": "pose-reuse-v4",
+        "framing": "full",
+        "crops": {
+          "face": [
+            0.4057673,
+            0.0382952,
+            0.4016478,
+            0.2408894
+          ],
+          "half": [
+            0,
+            0.035,
+            1,
+            0.53
+          ],
+          "full": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
     }
   }
 }

@@ -157,6 +157,25 @@ test('officer production writes to the configured art checkout and returns actua
  assert.deepEqual(JSON.parse(await readFile(join(root,'officers/manifest.json'),'utf8')).officers,{});
 });
 
+test('campaign art survives a manifest rebuild and rejects ambiguous scenario IDs',async t=>{
+ const {root}=await fixture(t),folder=join(root,'officers'),id='s11-167';
+ const run=(...args)=>execFileSync(process.execPath,['scripts/officer-art.mjs',...args],{
+  cwd:PROJECT_ROOT,env:{...process.env,SANGO_ASSET_ROOT:root},windowsHide:true,encoding:'utf8',stdio:'pipe'
+ });
+ const role={primary:'commander',secondary:['martial'],evidence:'完颜娄室领军西征',bearing:'沉稳'};
+ await writeFile(join(folder,'receipts.json'),'{}');
+ await writeFile(join(folder,'art-direction.json'),JSON.stringify({styleVersion:'test',profiles:{[id]:{role}}}));
+ const file=join(root,'standing.png'),prompt=join(root,'prompt.txt');
+ const png=await sharp({create:{width:600,height:1000,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toBuffer();
+ await writeFile(file,png);
+ await writeFile(prompt,'test standing master');
+ run('import',id,'neutral',file,'--approve','--prompt-file',prompt);
+ run('status','--officers',id);
+ const {officers}=await validateAssetPack(root);
+ assert.equal(officers.officers[id].neutral.sha256,digest(png));
+ assert.throws(()=>run('status','--officers','s11-700'),/未知武将ID/);
+});
+
 test('old active batches retain candidates while resuming exactly three master tasks',async t=>{
  const {root}=await fixture(t),officers=join(root,'officers');
  await writeFile(join(officers,'art-direction.json'),JSON.stringify({styleVersion:'test',priority:['cao'],profiles:{cao:{identity:'曹操',signature:'测试',role:{primary:'ruler',secondary:[],evidence:'人物身份',bearing:'沉稳领袖'}}}}));

@@ -32127,5 +32127,167 @@
         "头像和半身裁剪后脸部清晰"
       ]
     }
+  },
+  "s11-167": {
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+      "masterSha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5422413677945153,
+      "prompt": "Use case: stylized-concept. One original, beautifully finished historical strategy game character illustration for the Chinese campaign 血色衣冠. The subject is 完颜娄室, Wanyan Loushi, veteran early Jin Jurchen cavalry commander in his late forties. Standing master pose. Tall 3:5 canvas, target 1536×2560, TRUE transparent alpha background. A single isolated whole figure from the very top of his helmet to BOTH entire feet. Centered, fills 90% of canvas height with breathing room above and below, and clear margin around both arms, boots and scabbard. No crop, no floor, shadow on the figure only.\nRestrained, detailed hand-painted realist Chinese historical game art. Rich opaque gouache, subtly visible interlocking brushwork, delicate ink accents, evocative portrait lighting, no photography or CGI. Deliberate crisp silhouette that reads as a tiny head portrait. A powerful and compactly built adult horseman, mature East Asian face, sun-darkened high cheekbones, square jaw, strong hooked nose, sharply focused narrow eyes under heavy level eyebrows, small break in one eyebrow, weather lines, swept black moustache with a short squarish salt-and-pepper beard. Tight closed mouth, deliberate cool discerning gaze almost directly at the viewer. Black side plaits visible by his cheeks. Distinctive low conical ridged iron helmet with a small bronze finial, single restrained russet red horsehair tuft swept back, dark sable brow band and short hanging lamellar neck protection, ears and face unobstructed. Dark petrol blue riding caftan beneath meticulously painted overlapping smoke-steel lamellar cuirass with brown lacing and two separate shoulder guards edged in dull ochre bronze. Warm cinnamon fur edging at his collar, short deep oxide-red half mantle visibly draped behind his right shoulder. Broad saddle brown belt with a single cast bronze round clasp, split armored riding skirts, tucked trousers, worn calf-high black riding boots. No fantasy horns or spikes. Three-quarter frontal standing at ease, body facing slightly toward viewer's left, broad planted stance, one foot half a step forward. His left hand on viewer's right rests lightly over the bronze pommel of ONE sheathed, slightly curved cavalry saber worn at the left hip, the closed dark scabbard hangs obliquely beside his leg. Right hand relaxed clearly at his side with natural separate fingers. Anatomically convincing hands and realistic adult proportions. Warm light from upper left, cool slate half-tones, natural highlights on worn metal. No other props, no horse, no background of any kind, no text, no labels, no outlines around the cutout, no watermark.",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "血色衣冠名册中完颜娄室的传记记载他曾率军西征，南征时任先锋，在富平指挥右军。",
+        "bearing": "老练的骑军统帅，立姿稳健，临阵以简明手势发令。"
+      },
+      "sourceRecord": ".local/sp11-local/s11-167/neutral.json",
+      "referenceSha256": null,
+      "referenceInputs": [],
+      "crops": {
+        "face": [
+          0.3099897,
+          0,
+          0.3810505,
+          0.2285361
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.55
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "ae8944e6c0df06c39041e5cbd8e320f91d963df4bfb54df280effb19a1ccdb95",
+      "masterSha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+      "width": 793,
+      "height": 1983,
+      "sourceFrame": "detail",
+      "transparentFraction": 0.47203626792426673,
+      "prompt": "Use case: identity-preserve. Repose the exact original full-body game character in the provided standing reference, Wanyan Loushi, a late-forties early Jin Jurchen cavalry commander, for his administrative work illustration. Preserve the reference's exact face and age, broken brow, black moustache and short squared silver-streaked beard, side plaits, low ridged iron helmet with sable band and russet horsehair crest, brown fur collar, teal caftan, bronze-edged lamellar armour, round bronze buckle, rust-red mantle, boots and one sheathed sabre on his left hip. Keep the same refined hand-painted historic realism, color palette, scale and upper left lighting.\nOne very legible new action: reviewing the march route. Standing securely on both feet, turned slightly toward viewer's right, his head inclined only slightly, focused eyes studying a small unrolled supple weathered buff field map supported between his two natural bare hands just below his chest. Top surface tilted toward him, an understated route line in fading ink, otherwise blank vellum, no text or symbols. Hands visible at opposite edges, believable thumbs wrapping, five fingers to each hand, forearms coming forward naturally. Nothing obscuring his face or collar. The scabbard hangs at the same hip, no drawn weapons. Both feet and both hands visible.\nOne isolated whole figure, vertical 3:5 target 1536×2560, TRUE TRANSPARENT alpha background. Zoom out a little to allow clear air around every edge of the silhouette including all of crest, plume, cape, boots, map and scabbard, 5 percent clear margin top and bottom. Absolutely no cropping, no second person, no ground plane, no background or cast shadow, no lettering, no watermark, no frame.",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "血色衣冠名册中完颜娄室的传记记载他曾率军西征，南征时任先锋，在富平指挥右军。",
+        "bearing": "老练的骑军统帅，立姿稳健，临阵以简明手势发令。"
+      },
+      "sourceRecord": ".local/sp11-local/s11-167/work.json",
+      "referenceSha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-167/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2496847,
+          0.0312658,
+          0.5296343,
+          0.2118003
+        ],
+        "half": [
+          0,
+          0.026,
+          1,
+          0.436
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
+      ]
+    },
+    "command": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "8a07bd519591d3e1d0c667a9d905f8345aa07bf5dea5099a8f6120e5de9dddab",
+      "masterSha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.5257406098664863,
+      "prompt": "Use case: identity-preserve. Repose this one original fully painted adult general in a new field command pose for a historical strategy game. Preserve the reference's precise identity, mature East Asian face, squared grizzled beard, broken eyebrow, plaits, ridged iron helmet, sable browband, russet plume, fur collar, blue-grey caftan, lamellar bronze-edged armor, round belt clasp, rust-red short mantle, sabre in sheath at left hip and dark riding boots. Exactly the same brushwork, realistic proportions, color and lighting.\nNew silhouette. The early Jin cavalry commander has taken a firm step forward, turns his upper body toward viewer's left, looking decisively to viewer's left with stern eyes, lips closed, both feet firmly braced. He raises his right arm (on viewer's left) to give a clear advance signal, elbow comfortably bent, right hand at shoulder level sweeping out diagonally toward the left side of the frame, palm angled downward and away, fingers extended together in a natural commanding gesture. Keep hand and all five anatomically correct fingers inside frame, separate from face, within a compact strong silhouette. His other hand rests gently on the pommel of his single sheathed saber at the same hip. Slight wind lifts his trailing cloak. Keep entire face visible in three quarter view. No new weapons, no other props.\nOnly one complete figure, helmet plume through both boot soles fully visible. Provide generous clear margin on every side, step camera back enough to include the signaling hand, boots and all of the cloak. Vertical canvas approximately 3:5, target 1536×2560, true transparent alpha background. No frame, no ground, no cast shadow, no text, no graphic effects, no battlefield or other figures.",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "血色衣冠名册中完颜娄室的传记记载他曾率军西征，南征时任先锋，在富平指挥右军。",
+        "bearing": "老练的骑军统帅，立姿稳健，临阵以简明手势发令。"
+      },
+      "sourceRecord": ".local/sp11-local/s11-167/command.json",
+      "referenceSha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/s11-167/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "a8cb0961282807f539b62a50eb8008c6fa79e99f3467213ebae8e1875e196a08"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.4057673,
+          0.0382952,
+          0.4016478,
+          0.2408894
+        ],
+        "half": [
+          0,
+          0.035,
+          1,
+          0.53
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
+      ]
+    }
   }
 }
