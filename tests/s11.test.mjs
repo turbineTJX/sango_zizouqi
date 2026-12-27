@@ -11,6 +11,7 @@ import {createScenarioDocument,validateScenarioDocument} from '../scenario-docum
 import {emptyScenarioLibrary,importScenarioDocument} from '../scenario-library.mjs';
 import {newCampaign,serializeCampaign,validateCampaign,beginExecution,advanceCampaignDay} from '../strategic-campaign.mjs';
 import {servingPeople} from '../talent-core.mjs';
+import {unknownTalent,seekTalent} from '../talent-search.mjs';
 import {makeOfficer,lockDeployment,stepBattle,validateSave} from '../engine.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {frontlineCapacity} from '../army-trait-rules.mjs';
@@ -19,7 +20,7 @@ import {OFFICER_STATS} from '../officer-library-data.mjs';
 import {officerTraits} from '../officer-traits.mjs';
 import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
 import {bondCaps} from '../bonds.mjs';
-import {BOND_DESIGNS} from '../data/design/bonds.mjs';
+import {BOND_IDS} from '../data/design/bond-assignments.mjs';
 import {commanderStratagems,STRATAGEMS} from '../stratagems.mjs';
 import {availableTactics,specialTacticId,unitTactics} from '../tactics.mjs';
 import {validTacticLearning} from '../tactic-learning.mjs';
@@ -126,12 +127,12 @@ function checkDistribution(source,doc){
   assert.equal(total(from,c=>c.士兵),total(to,c=>c.manpower)+total(staff.filter(o=>o.faction===f.id),o=>o.troops));
   assert.equal(staff.find(o=>o.id===f.leaderId).cityId,f.capitalId);
  }
- if(source.概要.剧本号===0)assert.equal(occupied.length,61);
+ if(source.概要.剧本号===0)assert.equal(occupied.length,70);
  if(source.概要.剧本号===7)assert.equal(occupied.length,41);
 }
 
 function checkProfiles(source,doc){
- const scores=new Map(),unique=[],caps=[];
+ const scores=new Map();
  const raw=new Map(source.武将.map(o=>[slot(o.编号),o]));
  const types={spear:'枪',halberd:'戟',archer:'弩',cavalry:'骑'};
  for(const o of doc.officerLibrary.officers){
@@ -159,22 +160,13 @@ function checkProfiles(source,doc){
   assert.ok(p.stratagems.every(k=>Object.hasOwn(STRATAGEMS,k)));
   assert.ok(p.traits.every(k=>TRAIT_DESIGNS[k]&&(p.counterpart||TRAIT_DESIGNS[k].tier!=='专属')));
   assert.deepEqual(bondCaps(u),u.bondGrowth.levels);
-  assert.ok(Object.values(bondCaps(u)).reduce((s,n)=>s+n,0)<=6);
-  caps.push(bondCaps(u));
-  if(specialTacticId(u.id))unique.push(u.name);
+  assert.deepEqual(bondCaps(u),p.bonds,o.name);
+  assert.ok(Object.keys(p.bonds).length<=4&&Object.entries(p.bonds).every(([id,n])=>BOND_IDS.includes(id)&&[1,2,3].includes(n)),o.name);
+  assert.equal(specialTacticId(u.id)??null,null,o.name);
  }
  const levels=[...scores].sort(([a],[b])=>a-b);
  assert.equal(levels.length,100);
  assert.deepEqual(levels.map(([,v])=>v),Array.from({length:100},(_,i)=>i+1));
- assert.equal(unique.length,source.概要.剧本号===3?96:95);
- for(const [id,d] of Object.entries(BOND_DESIGNS)){
-  const points=caps.map(a=>a[id]||0).sort((a,b)=>b-a);
-  if(d.grade==='advanced')assert.ok(points.filter(Boolean).length<=d.roster.length,id);
-  else{
-   const sum=n=>points.slice(0,n).reduce((a,b)=>a+b,0);
-   assert.ok(sum(5)<d.thresholds.at(-1)&&sum(6)>=d.thresholds.at(-1),id);
-  }
- }
 }
 
 const packaged=BUILTIN_SCENARIOS.filter(s=>s.series==='血色衣冠');
@@ -183,7 +175,7 @@ test('six SP11 openings are available in a fresh lobby, without touching the loc
  assert.equal(BUILTIN_SCENARIOS.length,NATIONAL_SCENARIOS.length+6);
  const before=OFFICER_CATALOG.length;
  const home=nationalLobby(null);
- const expected=[[42,61,746],[4,61,749],[4,63,746],[6,60,746],[12,41,750],[41,41,746]];
+ const expected=[[42,70,746],[4,61,749],[4,63,746],[6,60,746],[12,41,750],[41,41,746]];
  for(const [i,{id,name}] of packaged.entries()){
   assert.ok(home.includes('data-scenario="'+id+'"'));
   assert.ok(home.includes(name));
@@ -205,6 +197,69 @@ test('six SP11 openings are available in a fresh lobby, without touching the loc
  assert.equal((both.match(/data-action="select-national-scenario"/g)||[]).length,14);
  assert.match(both,/已编辑的血色衣冠/);
  assert.equal(OFFICER_CATALOG.length,before);
+});
+
+test('血色衣冠各朝连城分守，君主留在本城，分兵和分仓不增加势力总量',()=>{
+ const {id}=packaged[0],spec=nationalScenario(id),doc=spec.customDocument,world=nationalWorld(id);
+ const towns=new Map(world.cities.map(c=>[c.id,c]));
+ const starts={秦任好:'长安 安定 天水',刘邦:'成都 梓潼 汉中',刘秀:'宛 新野 江夏',杨坚:'广陵 彭城 下邳',李渊:'洛阳 许昌 汝南',赵匡胤:'陈留 谯 小沛',朱元璋:'建业 合肥 庐江'};
+ const sizes=[0,0,0,0],triples=[];
+ for(const f of doc.forces){
+  const cities=doc.cities.filter(c=>c.owner===f.id),staff=doc.officers.filter(o=>o.faction===f.id);
+  const lord=doc.officerLibrary.officers.find(o=>o.id===f.leaderId).name;
+  if(cities.length===3){
+   triples.push(lord);
+   assert.deepEqual(cities.map(c=>towns.get(c.id).name).sort(),starts[lord].split(' ').sort(),lord);
+  }
+  assert.equal(staff.find(o=>o.id===f.leaderId).cityId,f.capitalId);
+  assert.equal(towns.get(f.capitalId).citySize,'large');
+  sizes[cities.length]++;
+  // Allow passes and ports along the route, but no foreign or neutral cities.
+  const reached=new Set([f.capitalId]);
+  for(const from of reached)for(const edge of world.roads)if(edge.includes(from)){
+   const to=edge.find(n=>n!==from);
+   if(!towns.has(to)||towns.get(to).owner===spec.factionMap[f.id])reached.add(to);
+  }
+  for(const c of cities){
+   const garrison=staff.filter(o=>o.cityId===c.id),label=lord+' '+towns.get(c.id).name;
+   assert.ok(reached.has(c.id),label);
+   assert.ok(garrison.length>=(cities.length>1?4:2),label);
+   assert.ok(garrison.filter(o=>o.troops>0).length>=2&&c.manpower>0&&c.gold>0&&c.grain>0,label);
+  }
+  const total=key=>cities.reduce((sum,c)=>sum+c[key],0);
+  assert.deepEqual([total('gold'),total('grain'),total('manpower')+staff.reduce((sum,o)=>sum+o.troops,0)],[10000,12000,20000],lord);
+ }
+ assert.deepEqual(triples.sort(),Object.keys(starts).sort());
+ assert.deepEqual(sizes,[0,21,14,7]);
+});
+
+test('血色衣冠在野人才分布到本城、分城和中立城，能在当地访得且不占驻军',()=>{
+ const {id}=packaged[0],spec=nationalScenario(id),doc=spec.customDocument;
+ const faction=spec.factionMap[doc.forces.find(f=>f.leaderId===slot(86)).id];
+ try{
+  const s=newCampaign(2026,id,faction),active=servingPeople(s);
+  const free=s.campaign.domestic.people.filter(p=>p.status==='FREE');
+  assert.equal(active.size,496);
+  assert.equal(free.length,250);
+  assert.equal(new Set([...active.keys(),...free.map(p=>p.id)]).size,746);
+  assert.ok(free.every(p=>!p.unit.troops&&!p.unit.wounded));
+  for(const c of s.cities){
+   const count=free.filter(p=>p.cityId===c.id).length;
+   assert.ok(count>=3&&count<=4,c.name);
+  }
+  const city=name=>s.cities.find(c=>c.name===name);
+  for(const [n,town] of [[132,'汉中'],[162,'梓潼'],[475,'许昌'],[485,'汝南'],[225,'陈留'],[653,'谯'],[655,'小沛'],[182,'庐江']]){
+   assert.equal(active.get(slot(n)).location,city(town).id);
+  }
+  for(const [n,town] of [[678,'江陵'],[496,'晋阳'],[208,'敦煌'],[113,'吴']]){
+   assert.equal(free.find(p=>p.id===slot(n)).cityId,city(town).id);
+  }
+  const local=city('江陵'),pool=unknownTalent(s,local.id,faction).filter(p=>p.cityId===local.id);
+  assert.ok(pool.some(p=>p.id===slot(678)));
+  const found=seekTalent(s,pool,active.get(slot(86)).unit,faction);
+  assert.equal(s.campaign.talent.knowledge[faction][found.id].lastKnownCityId,local.id);
+  assert.ok(!unknownTalent(s,local.id,faction).some(p=>p.id===found.id));
+ }finally{activateOfficerLibrary();}
 });
 
 test('standalone SP11 launch and observer saves retain their own identity without a prior import',()=>{
@@ -238,14 +293,18 @@ if(path)for(const file of (await readdir(join(path,'JSON'))).sort()){
    checkProfiles(source,generated);
    const active=servingPeople(s);
    const originalStaff=source.武将.filter(o=>o.分类==='在仕'&&!['义渠戎王','蜀王','巴王'].includes(o.姓名));
-   assert.equal(active.size,originalStaff.length);
+   const released=source.概要.剧本号===0?42:0;
+   assert.equal(active.size,originalStaff.length-released);
+   const free=new Map(s.campaign.domestic.people.filter(p=>p.status==='FREE').map(p=>[p.id,p.unit]));
+   for(const o of source.武将.filter(o=>o.分类==='在野'))assert.ok(free.has(slot(o.编号)),o.姓名);
    for(const o of originalStaff){
-    const u=active.get(slot(o.编号)).unit;
-    assert.equal(draft.officers.find(p=>p.id===u.id).faction,'sp11-'+o.势力编号);
+    const id=slot(o.编号),u=active.get(id)?.unit??free.get(id);
+    if(free.has(id))assert.ok(released&&o.身份码!==0,o.姓名);
+    else assert.equal(draft.officers.find(p=>p.id===id).faction,'sp11-'+o.势力编号);
     assert.deepEqual([u.name,...OFFICER_STATS.map(([k])=>u[k])],[o.姓名,...OFFICER_STATS.map(([,k])=>Math.max(1,o[k]-10))]);
    }
    for(const [name,status] of [['在野','FREE'],['待登场','NOT_DEBUTED']]){
-    assert.equal(s.campaign.domestic.people.filter(p=>p.status===status).length,source.武将.filter(o=>o.分类===name).length);
+    assert.equal(s.campaign.domestic.people.filter(p=>p.status===status).length,source.武将.filter(o=>o.分类===name).length+(status==='FREE'?released:0));
    }
    const start=s.campaign.day;
    beginExecution(s);

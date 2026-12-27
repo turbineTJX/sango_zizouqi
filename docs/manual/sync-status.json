@@ -79,8 +79,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:18.031Z",
+      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -167,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:09.028Z",
+      "note": "已核对官渡开局、剧本编辑与导入导出画面。只有血色衣冠本篇的初始配置变化，实测西汉与赵宋的驻将明细、开局和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -257,9 +257,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T12:53:58.479Z",
+      "note": "已重拍血色衣冠选图并核对观战、交替分配和视角切换。新局赵宋等七家各据三城，选择步骤不变。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "observer",
         "selection"
@@ -340,8 +340,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:18.031Z",
+      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart"
@@ -418,8 +418,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:18.031Z",
+      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -496,8 +496,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:18.031Z",
+      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -630,8 +630,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:27.122Z",
+      "note": "已核对武将与宝物编辑的桌面及横屏画面。本次分驻和在野名单不改公共资料或编辑操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -720,8 +720,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:27.122Z",
+      "note": "已核对武将与宝物编辑的桌面及横屏画面。本次分驻和在野名单不改公共资料或编辑操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -849,8 +849,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:09.028Z",
+      "note": "已核对官渡开局、剧本编辑与导入导出画面。只有血色衣冠本篇的初始配置变化，实测西汉与赵宋的驻将明细、开局和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -928,8 +928,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:09.028Z",
+      "note": "已核对官渡开局、剧本编辑与导入导出画面。只有血色衣冠本篇的初始配置变化，实测西汉与赵宋的驻将明细、开局和读档。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1006,8 +1006,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T12:29:57.864Z",
-      "note": "开局、观战、教学和编辑器的输入步骤不变，原舰船战法和武将分配表仍随封包交付。",
+      "reviewedAt": "2026-12-27T12:54:18.031Z",
+      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"

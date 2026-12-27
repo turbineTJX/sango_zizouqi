@@ -49,10 +49,25 @@ try{
  await page.screenshot({path:join(out,'mobile.png')});
  await page.setViewportSize({width:1366,height:768});
  await page.locator('[data-scenario="'+entries[0].id+'"]').click();
- await page.locator('.ruler-strip button').filter({hasText:'刘邦'}).click();
- await page.locator('[data-action="national-detail"][data-tab="officers"]').click();
- await page.getByText('韩信',{exact:true}).first().waitFor();
- await page.keyboard.press('Escape');
+ const rows=page.locator('.opening-directory tbody tr');
+ for(const [lord,cities,posts,freeAgent] of [
+  ['赵匡胤',{陈留:9,谯:8,小沛:8},{赵匡胤:'陈留',岳飞:'谯',韩世忠:'小沛'},'王安石'],
+  ['刘邦',{成都:11,汉中:9,梓潼:9},{韩信:'汉中',卫青:'梓潼',萧何:'成都'},'贾谊']
+ ]){
+  await page.locator('.ruler-strip button').filter({hasText:lord}).click();
+  await page.locator('.force-numbers [data-tab="cities"]').click();
+  await rows.first().waitFor();
+  const counts=await rows.evaluateAll(rows=>Object.fromEntries(rows.map(r=>[r.cells[0].textContent,Number(r.cells[3].textContent)])));
+  assert.deepEqual(counts,cities);
+  if(lord==='赵匡胤')await page.screenshot({path:join(out,'song-cities.png')});
+  await page.locator('.opening-directory [data-tab="officers"]').click();
+  for(const [name,city] of Object.entries(posts)){
+   assert.equal(await rows.filter({hasText:name}).locator('td').nth(1).innerText(),city);
+  }
+  assert.equal(await rows.filter({hasText:freeAgent}).count(),0);
+  await page.keyboard.press('Escape');
+  await page.locator('.opening-directory').waitFor({state:'hidden'});
+ }
  await action('launch-national').click();
  await page.locator('.national-world').waitFor();
  const save=()=>page.evaluate(async()=>JSON.parse(await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')));
@@ -63,8 +78,11 @@ try{
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').leadership,98);
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
  assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2,siege:1,ship:1});
- const deployed=saved.cities.flatMap(c=>c.units).concat(saved.campaign.idle.map(o=>o.unit));
- assert.ok(deployed.find(u=>u.name==='韩信').tactics.includes('sp11-art-132'));
+ const defenders=saved.cities.find(c=>c.name==='汉中').units;
+ assert.deepEqual(defenders.find(u=>u.name==='韩信').tactics,['phalanx']);
+ const free=saved.campaign.domestic.people.filter(p=>p.status==='FREE');
+ assert.equal(free.length,250);
+ assert.equal(free.find(p=>p.unit.name==='班超').cityId,saved.cities.find(c=>c.name==='敦煌').id);
  await page.reload();
  await page.locator('.national-world').waitFor();
  assert.equal((await save()).campaign.playerFaction,saved.campaign.playerFaction);
@@ -102,5 +120,5 @@ try{
  await editor.locator('.scenario-editor-toolbar [role=status]').filter({hasText:'已保存'}).waitFor();
  assert.equal(await templates.count(),14);
  assert.deepEqual(errors,[]);
- console.log('PASS '+(release?'binary release':'source')+' · 13 scenarios, 6 SP11 previews, mobile, ruler selection, officer preview, launch and reload');
+ console.log('PASS '+(release?'binary release':'source')+' · 13 scenarios, 6 SP11 previews, mobile, Song and Han garrisons, free officers, launch and reload');
 }finally{await browser?.close();server.kill();}

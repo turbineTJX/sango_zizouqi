@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "dd1deb12e158de90b88f93b5b9054826e7a4cc9af90a7c7b22efac54b170d0bf",
+  "revision": "8806fbc6ea13ba8f9c91cb4f73f69f31abdcea1fbe3c14eb49e7452547c47ecc",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -855,7 +855,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "data/design/road-network.mjs": "d665c1c6c70f75ad2ee0dc64c830db46c40fb6b6e57947176c1aa5bc295dcb2a",
     "data/design/roads.mjs": "efeaaa8a758926a42bba89737d612ac683390eba3ac12e6d772b69c7ae103166",
     "data/design/s11-abilities.mjs": "6bfb1d10724fc85e446082079d38a73a5146248129a72b0b94a426073c73b17d",
-    "data/design/s11-openings.mjs": "ed67a2944636bed7fb3d683f928340ab365810729e011a38a5a67db3f5835345",
+    "data/design/s11-openings.mjs": "fee88e04dd9a59dfdc4fc0b6e8e6983fdc230ccfbc6c8bd9aa8d8f25270c9b8b",
     "data/design/s11-signatures.mjs": "0ccc9d158e7db61e767234f88b88054b00c0475e55c853ad4866f6dc2b831f21",
     "data/design/schema.mjs": "662a5c4b0e6954c71ffbe7ab67f50acbdc0c42daef88d6bb4c350709a6a386ee",
     "data/design/stratagem-attributes.mjs": "ec7059085459afab486ecad51252e29ee488c5696a8ec60d60488bc32bd83f44",

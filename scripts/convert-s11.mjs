@@ -64,7 +64,7 @@ const districts={
  汉中:['上庸'],陇西:['天水'],安定:['金城'],武威:['张掖','西平','敦煌'],武昌:['江夏'],庐江:['寻阳'],
  豫章:['柴桑'],宛:['新野'],江陵:['武陵','巴陵'],长沙:['桂阳','零陵'],江州:['涪陵','建宁','云南'],番禺:['龙编']
 };
-function distribute({world,places,seats,byCity,officers,forces,byId}){
+function distribute({world,places,seats,byCity,officers,forces,byId,fixedPosts}){
  const stationed=id=>officers.filter(o=>o.cityId===id&&o.state==='serving');
  const leaders=new Set(forces.map(f=>f.leaderId));
  const movable=o=>!o.role&&!leaders.has(o.id);
@@ -79,10 +79,8 @@ function distribute({world,places,seats,byCity,officers,forces,byId}){
    if(u)u.cityId=nanpi;
   }
  }
- const result=new Map();
- for(const [index,id] of seats.entries()){
-  const c=byCity.get(id),staff=stationed(id).sort(rank);
-  const owner=c.势力编号===null?'neutral':force(c.势力编号);
+ function splitDistrict(id,index,c){
+  const staff=stationed(id).sort(rank);
   const possible=districts[S11_SEATS[index]]||[];
   const count=Math.max(0,Math.min(possible.length,Math.floor((staff.length-2)/6),Math.floor(c.士兵/5000)-1));
   const cities=[id,...possible.slice(0,count).map(s=>places.get(s))];
@@ -97,11 +95,26 @@ function distribute({world,places,seats,byCity,officers,forces,byId}){
    if(i===2)pool.sort(rank);
    for(const to of cities.slice(1))pool.shift().cityId=to;
   }
-  const slots=[[6],[4,2],[3,2,1],[3,1,1,1]][count];
+  return cities;
+ }
+ // SCEN000 has one source treasury per faction. Follow the ruler and his
+ // actual garrisons, even when another ruler now holds the old capital.
+ const territory=new Map();
+ if(fixedPosts){
+  for(const f of forces)territory.set(f.id,new Set([f.capitalId]));
+  for(const o of officers)if(o.state==='serving')territory.get(o.faction).add(o.cityId);
+ }
+ const result=new Map();
+ for(const [index,id] of seats.entries()){
+  const c=byCity.get(id),owner=c.势力编号===null?'neutral':force(c.势力编号);
+  const cities=fixedPosts?[...territory.get(owner)]:splitDistrict(id,index,c);
+  const count=cities.length-1;
+  const slots=fixedPosts?[[6],[3,3],[2,2,2]][count]:[[6],[4,2],[3,2,1],[3,1,1,1]][count];
+  // Six field units at most. Leave reserves on both fronts of a three-city start.
+  const branchShare=n=>fixedPosts?Math.floor(n*(count===2?3:4)/10):Math.floor(n/(count+2));
   for(const [i,cityId] of cities.entries()){
    assert.ok(cityId&&!result.has(cityId),'城池分配冲突');
-   // Integer remainders stay in the original settlement.
-   const share=n=>i?Math.floor(n/(count+2)):n-count*Math.floor(n/(count+2));
+   const share=n=>i?branchShare(n):n-count*branchShare(n);
    const grain=share(Math.round(c.粮/10)),granary=Math.max(1,Math.ceil(grain/10000)-1);
    let manpower=share(c.士兵);
    const ready=stationed(cityId).sort(rank).slice(0,slots[i]);
@@ -130,18 +143,19 @@ export function convertS11(source){
  const points=pointScale(roster);
  const profiles=roster.map(o=>profile(o,links.get(o.编号),byNumber,texts.get(o.编号),points));
  const byId=new Map(profiles.map(o=>[o.id,o]));
+ const residence=o=>adapted.fixedPosts?places.get(o.驻城):seats[o.所属编号];
  const forces=adapted.forces.filter(f=>f.城市数>0).map(f=>{
   const lord=byNumber.get(f.君主编号);
   assert.ok(lord?.身份码===0&&lord.势力编号===f.势力编号,'君主与势力不符');
   const hue=f.势力色*2.399963;
   const color='#'+[0,1,2].map(i=>Math.round(119+62*Math.cos(hue+i*2*Math.PI/3)).toString(16)).join('');
   return {id:force(f.势力编号),name:f.国号?f.国号+'·'+f.君主:f.君主,color,
-   leaderId:officer(f.君主编号),capitalId:seats[lord.所属编号]};
+   leaderId:officer(f.君主编号),capitalId:residence(lord)};
  });
  // Keep relative years for BCE scenarios, since the native calendar starts at 1.
  const offset=meta.年<1?1-meta.年:0;
  const officers=roster.map(o=>{
-  const posting={id:officer(o.编号),cityId:seats[o.所属编号],state:o.分类==='在仕'?'serving':'free'};
+  const posting={id:officer(o.编号),cityId:residence(o),state:o.分类==='在仕'?'serving':'free'};
   if(posting.state==='serving'){
    posting.faction=force(o.势力编号);
    posting.loyalty=Math.min(100,o.忠诚);
@@ -150,13 +164,16 @@ export function convertS11(source){
   }else if(o.分类==='待登场')posting.debutDate={year:o.登场年+offset,month:1,day:1};
   return posting;
  });
- const cities=distribute({world,places,seats,byCity,officers,forces,byId});
+ const cities=distribute({world,places,seats,byCity,officers,forces,byId,fixedPosts:adapted.fixedPosts});
+ const description=adapted.fixedPosts
+  ?'秦、两汉、隋、唐、赵宋、明各据三城。四十二方共争天下，六座空城可取，二百五十位在野英才散居各地。'
+  :'五维百分制，按人物经历配置特性和战法。按原有城池与驻将分守邻城，共据'+cities.filter(c=>c.owner!=='neutral').length+'城。';
  // Explicitly exclude common officers, including those sharing a name with an SP11 officer.
  for(const u of BASE_OFFICER_CATALOG)officers.push({id:u.id,cityId:seats[0],state:'excluded'});
  const date=offset?'原作公元前'+(-meta.年)+'年，游戏以第1年起算。':'';
  return validateScenarioDocument({format:'sango-scenario',version:2,id:'scenario:sp11-'+meta.剧本号,sourceScenario,
   mapVariant:'s11-sp11',name:meta.剧本号===0?meta.剧本:'血色衣冠·'+meta.剧本,year:meta.年+offset,month:meta.月,day:meta.日,
-  description:date+'五维百分制，按人物经历配置特性和战法。按原有城池与驻将分守邻城，共据'+cities.filter(c=>c.owner!=='neutral').length+'城。',kind:'fictional',level,
+  description:date+description,kind:'fictional',level,
   officerLibrary:{...emptyOfficerLibrary(),officers:profiles},factions:forces.map(f=>f.id),forces,cities,officers,diplomacy:[]});
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){

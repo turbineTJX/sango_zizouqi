@@ -1,3 +1,5 @@
+import {placeDynasties} from './s11-dynasties.mjs';
+
 // SP11 dates are evidence from the supplied biographies, not the scenario's
 // artificial age settings. Only fill missing endpoints. These approximate years
 // are editorial estimates for this game, not asserted historical dates.
@@ -310,7 +312,8 @@ export function gameRoster(source){
    }
   }
  }
- return {officers:officers.filter(o=>!npc(o)),forces};
+ const roster=officers.filter(o=>!npc(o));
+ return {officers:roster,forces,fixedPosts:placeDynasties(source.概要,roster)};
 }
 const readYear=(token,estimate)=>{
  const match=token?.match(/^(前)?(\d+)(\?)?$/);
