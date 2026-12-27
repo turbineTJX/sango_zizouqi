@@ -1,5 +1,5 @@
 import {frontlineMissions} from './faction-coordination.mjs';
-import {resourceCommitments} from './resource-commitments.mjs';
+import {pendingAidDeployments,resourceCommitments} from './resource-commitments.mjs';
 import {missionUnits,queuedMarchArmy} from '../city-personnel.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 
@@ -46,9 +46,8 @@ export function projectFactionTasks(s){
  for(const m of frontlineMissions(s))add('frontline:'+m.id,m.officerIds,'frontline',{faction:m.faction,cityId:m.cityId,target:m.target});
  for(const p of ai?.supports||[])add('support:'+p.id,p.officerIds,'support',{faction:p.faction,cityId:null,target:p.target});
  for(const p of ai?.staffing||[])add('staffing:'+p.officerId,[p.officerId],'staffing',{faction:p.faction,cityId:p.cityId,target:p.cityId});
- for(const p of [...(s.campaign.diplomacy?.proposals||[]),...(s.campaign.diplomacy?.contracts||[])]){
-  if(!['outbound','negotiating','pending','approved','signed'].includes(p.status))continue;
-  for(const c of p.clauses)if(c.kind==='deploy'&&(p.status!=='signed'||c.status==='waiting'&&!c.armyId))add('diplomatic-deploy:'+p.id+':'+c.id,c.officerIds,'diplomatic-deploy',{faction:c.from,cityId:c.cityId,target:c.targetId});
+ for(const {contract,clause:c} of pendingAidDeployments(s)){
+  add('diplomatic-deploy:'+contract.id+':'+c.id,c.officerIds,'diplomatic-deploy',{faction:c.from,cityId:c.cityId,target:c.targetId});
  }
  // Physical executors retain their parent identity until a witnessed handoff.
  // Movement consumes the parent's officer claim, never a second claim.

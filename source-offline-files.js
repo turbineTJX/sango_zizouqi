@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "8806fbc6ea13ba8f9c91cb4f73f69f31abdcea1fbe3c14eb49e7452547c47ecc",
+  "revision": "860b0e11e158ad607b36938eef00e235b9931f2bbe2119f87809c7ab42c7bebd",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -635,7 +635,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/envoy-city-defense.mjs": "67b5094746c87676d30d19099dc48ea1fe0ab9274b1a00541f376441e6df0ed8",
     "ai-policy/expedition-march-supply.mjs": "66b9559e03f2341750d578cc0f844080a8779a9613d23e34743e70530778a03e",
     "ai-policy/faction-assessment.mjs": "06e3c29413ee0c8ca98dafaa4acccef02a73aeb612452bb6b3d390114388fd80",
-    "ai-policy/faction-coordination.mjs": "c41a0ff97aa10158b13d6414136e7a63e87fe08707ccdf91606afd4e843c8c74",
+    "ai-policy/faction-coordination.mjs": "2058caf935de03583592baf7b69aec3c12fef534f1fdbf8fea34172cdf7bb7c3",
     "ai-policy/faction-demand.mjs": "2bf195bde8df4ddbd792d3ebb547d678ea40d340c0984ebaf5a39ad88d12d2a1",
     "ai-policy/faction-methods.mjs": "ebfd68f03c015e9468e5eae55f7b6e00c0baaf187cdddce00dcc3a68ff7500ce",
     "ai-policy/food-relief.mjs": "8ab43733d9bfb9505024b8bd0861c97efb283ac535333ae4264356b11031c7bc",
@@ -655,9 +655,9 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/planning-transaction.mjs": "f3e89e9bb6bc13e305d9446a20980fc2277c7f9cc0e268f650a60fdab31d2620",
     "ai-policy/pool-recovery.mjs": "3403e26fe507d617d70c85310d78abea29ecb1dcf1f6e93088b092cf856e6038",
     "ai-policy/queued-supply.mjs": "d746930101a9ac2ee63387bd960545b55fe05167182f7b08ad06afbf86075753",
-    "ai-policy/resource-commitments.mjs": "bf566e07136d8e3c7d815ba378f9a9b7bb3ce0e83e1b6e89acadc22cd8f24547",
+    "ai-policy/resource-commitments.mjs": "9812fb79a7970209af98979ffdbca33c12ac8c35feba4f1a3ce1f28f3c6aa70f",
     "ai-policy/rule-match.mjs": "7e92bd4146e1fc2be8666900cc55bc8fa4223b8a27f654b8d9eb59ac44270783",
-    "ai-policy/task-ledger.mjs": "0a0758fbb017adc4e8d2048e787e8bc63ed24dc60624b9d4c088f5f76f4d0889",
+    "ai-policy/task-ledger.mjs": "4b953c72a51987e5d150f3ee0af769c125de75fa7b6b502ddd2e39f7786baba8",
     "ai-policy/transport-route.mjs": "059d5d65ec124d42bac0901791cbeb0fabd144dcb23f78dfe0d15d80fffd3c82",
     "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
     "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",

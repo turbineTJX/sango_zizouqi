@@ -2,7 +2,7 @@ import {WAR_RECOVERY_RULES as WAR} from '../data/design/domestic-actions.mjs';
 import {firstChronicleMethod,liveChronicle} from './chronicle.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
 import {isAITurnStart} from '../ai-turn.mjs';
-import {resourceCommitments} from './resource-commitments.mjs';
+import {pendingAidDeployments,resourceCommitments} from './resource-commitments.mjs';
 
 // A capability is scoped to this synchronous execution of a real saved task.
 // It cannot survive a cancellation, be serialized as blanket authority, or
@@ -36,10 +36,8 @@ export function officerCommitments(s,id,{excludeDiplomacyId=null,ignoreConcentra
  for(const p of ai?.plans||[])if(!['complete','cancelled','consolidate'].includes(p.phase)&&p.officerIds.includes(id))add('capture',p,p.staging,p.target);
  for(const p of ai?.supports||[])if(p.officerIds.includes(id))add('support',p,null,p.target);
  for(const p of ai?.staffing||[])if(p.officerId===id&&p.phase==='travel')add('staffing',p,p.cityId,p.cityId);
- for(const p of [...(s.campaign.diplomacy?.proposals||[]),...(s.campaign.diplomacy?.contracts||[])]){
-  if(p.id===excludeDiplomacyId||!(['outbound','negotiating','pending','approved'].includes(p.status)||p.status==='signed'&&p.clauses.some(c=>c.kind==='deploy'&&c.status==='waiting'&&!c.armyId)))continue;
-  const clause=p.clauses.find(c=>c.kind==='deploy'&&c.officerIds.includes(id));
-  if(clause)rows.push({kind:'diplomacy',owner:p,faction:clause.from,cityId:clause.cityId,target:clause.targetId});
+ for(const {contract,clause} of pendingAidDeployments(s,excludeDiplomacyId)){
+  if(clause.officerIds.includes(id))rows.push({kind:'diplomacy',owner:contract,faction:clause.from,cityId:clause.cityId,target:clause.targetId});
  }
  return rows;
 }

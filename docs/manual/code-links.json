@@ -439,6 +439,9 @@
         "assignment-picker.mjs",
         "diplomatic-traits.mjs",
         "ai-policy/diplomatic-appointments.mjs",
+        "ai-policy/faction-coordination.mjs",
+        "ai-policy/resource-commitments.mjs",
+        "ai-policy/task-ledger.mjs",
         "diplomacy.mjs",
         "diplomacy-view.mjs",
         "diplomatic-matrix.mjs",
@@ -612,6 +615,8 @@
         "ai-policy/departure.mjs",
         "strategic-ai.mjs",
         "ai-policy/faction-coordination.mjs",
+        "ai-policy/resource-commitments.mjs",
+        "ai-policy/task-ledger.mjs",
         "ai-policy/diplomatic-purpose.mjs",
         "strategic-scouting-ai.mjs"
       ],

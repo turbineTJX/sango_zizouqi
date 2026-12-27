@@ -6,6 +6,9 @@ import {fundCities} from './resource-fixtures.mjs';
 import {approveDiplomaticProposal,assignDiplomat,cancelDiplomaticOrder,diplomaticRoute,lordCity,prepareDiplomaticProposal} from '../diplomacy.mjs';
 import {requestStrategicOrder} from '../strategic-orders.mjs';
 import {departureGuardTroops} from '../information-display.mjs';
+import {officerCommitments} from '../ai-policy/faction-coordination.mjs';
+import {resourceCommitments} from '../ai-policy/resource-commitments.mjs';
+import {projectFactionTasks} from '../ai-policy/task-ledger.mjs';
 import {commandMarkup,newCommand} from '../strategic-command.mjs';
 
 const cityId='xuchang',target='junction:chenliu:xuchang';
@@ -69,18 +72,35 @@ test('aid troops remain available during negotiation and are committed once the 
  const route=findCampaignRoute(s,cityId,'ye','cao'),leaving='jin',relief='yuanxia';
  const {p}=proposeDiplomatic(s,{goal:'aid',clauses:[{kind:'deploy',from:'cao',to:'sunce',cityId,targetId:'ye',enemy:'yuan',
   officerIds:[relief],troops:2500,days:20,route,task:'attack',deadline:181,duration:20}]});
+ function checkReservation(expected){
+  const officers=officerCommitments(s,relief).filter(r=>r.kind==='diplomacy'&&r.owner.id===p.id);
+  const grain=resourceCommitments(s,cityId,'grain').filter(r=>r.kind==='diplomatic-deploy'&&r.owner.id===p.id);
+  const claims=projectFactionTasks(s).tasks.filter(t=>t.kind==='diplomatic-deploy'&&t.claims.some(c=>c.resource==='officer:'+relief));
+  assert.deepEqual([officers.length,grain.length,claims.length],[expected,expected,expected],p.status);
+  if(expected){
+   assert.ok(grain[0].amount>0);
+   const except={excludeDiplomacyId:p.id};
+   assert.ok(!officerCommitments(s,relief,except).some(r=>r.owner===p));
+   assert.ok(!resourceCommitments(s,cityId,'grain',except).some(r=>r.owner===p));
+  }
+ }
  assert.equal(reviewGuards(s,leaving),12500);
+ checkReservation(0);
  untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
+ checkReservation(0);
  for(const faction of p.factions)if(!p.approvals[faction]){
   assert.equal(approveDiplomaticProposal(s,p.id,p.version,{faction,automatic:faction!=='cao'}),null);
  }
+ checkReservation(0);
  diplomaticDay(s);
  const deployment=p.clauses[0];
  assert.equal(s.campaign.phase,'executing');assert.equal(p.status,'signed');
  assert.equal(deployment.status,'waiting');assert.equal(deployment.armyId,undefined);
+ checkReservation(1);
  assert.equal(departureGuardTroops(s,s.cities.find(c=>c.id===cityId),[leaving]),10000);
  diplomaticDay(s);
  const army=s.armies.find(a=>a.id===deployment.armyId);
  assert.deepEqual(army?.units.map(u=>u.id),[relief]);
  assert.equal(army.travel?.from,cityId);
+ checkReservation(0);
 });

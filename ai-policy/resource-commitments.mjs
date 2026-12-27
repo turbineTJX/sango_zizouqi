@@ -2,6 +2,15 @@ import {armySupplyCapacity} from '../army-supply.mjs';
 import {isAIControlled} from '../player-faction.mjs';
 import {diplomaticAssetReserve} from '../diplomacy-relations.mjs';
 
+// A request can name another faction's officers from an old sighting. Only
+// a signed clause owns the departure. Once formed, the army owns its load.
+export function* pendingAidDeployments(s,excludeDiplomacyId=null){
+ for(const contract of s.campaign.diplomacy?.contracts||[]){
+  if(contract.status!=='signed'||contract.id===excludeDiplomacyId)continue;
+  for(const clause of contract.clauses)if(clause.kind==='deploy'&&clause.status==='waiting'&&!clause.armyId)yield {contract,clause};
+ }
+}
+
 // One projection of real commitments, never a second mutable treasury.
 // Requirements are floors for preparation, not bills; only concrete reserved
 // loads and promised cargo appear here. Child orders share their parent load.
@@ -15,9 +24,8 @@ export function resourceCommitments(s,cityId,key,{excludeDiplomacyId=null,cargoO
  if(key!=='grain'||cargoOnly)return rows;
  for(const p of plans)add('capture',p,p.reserves[cityId]||0);
  for(const q of orders)if(q.kind==='expedition'&&q.cityId===cityId&&!plans.some(p=>p.reserves[cityId]&&q.officerIds.some(id=>p.officerIds.includes(id))))add('expedition',q,load(q.officerIds,q.troops));
- for(const p of [...(s.campaign.diplomacy?.proposals||[]),...(s.campaign.diplomacy?.contracts||[])]){
-  if(p.id===excludeDiplomacyId||!(['outbound','negotiating','pending','approved'].includes(p.status)||p.status==='signed'&&p.clauses.some(c=>c.kind==='deploy'&&c.status==='waiting'&&!c.armyId)))continue;
-  for(const c of p.clauses)if(c.kind==='deploy'&&c.cityId===cityId)add('diplomatic-deploy',p,load(c.officerIds));
+ for(const {contract,clause} of pendingAidDeployments(s,excludeDiplomacyId)){
+  if(clause.cityId===cityId)add('diplomatic-deploy',contract,load(clause.officerIds));
  }
  return rows;
 }
