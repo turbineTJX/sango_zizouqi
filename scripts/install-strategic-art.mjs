@@ -87,6 +87,24 @@ export async function verifyPreservedOfficers(root,masters,preserve,targets=[]){
  }
  return local;
 }
+// A full roster can arrive after an accepted subset or a separate scenario.
+// Reuse identical files, never replace a different face on ID alone.
+export function extendPortraitSet(previous,incoming,masters){
+ const rows=new Map();
+ for(const set of [previous,incoming]){
+  if(!set)continue;
+  for(const face of validateFaceSet(set)){
+   const {id}=face;
+   if(masters[id]?.neutral||masters[id]?.portrait)continue;
+   const saved=rows.get(id);
+   if(!saved)rows.set(id,face);
+   else assert.equal(face.sha256,saved.sha256,'Conflicting portrait: '+id);
+  }
+ }
+ const result={version:1,id:'officer-faces',files:[...rows.values()]};
+ validateFaceSet(result);
+ return result;
+}
 async function stagePortraits(entries,m,scope,root,catalog,digest){
  const ids=scope.targets.map(t=>t.id).sort();
  assert.ok(!m.mapModels);assert.equal(m.completedOfficers,718);assert.equal(m.preservedOfficers,114);
@@ -110,14 +128,22 @@ async function stagePortraits(entries,m,scope,root,catalog,digest){
   faces.files.push({id,url:folder+id+'.webp',sha256:e.sha256,width:info.width,height:info.height});
  }
  assert.equal(hashes.size,718);validateFaceSet(faces);
- // Audit every delivered face, then publish only those needed at runtime.
- faces.files=faces.files.filter(e=>!local.has(e.id));
- assert.equal(faces.files.length,718-local.size);
+ const previous=catalog.portraitSet?json(await readFile(assetFile(old.portraitSet,root))):null;
+ const combined=extendPortraitSet(previous,faces,masters);
+ const incoming=new Set(ids);
+ assert.equal(combined.files.filter(e=>incoming.has(e.id)).length,718-local.size);
  await mkdir(dir,{recursive:true});
- for(const {id} of faces.files)await save(join(dir,id+'.webp'),entries['portraits/'+id+'.webp']);
- const path=folder+'index.json';
- await save(assetFile(path,root),JSON.stringify(faces));
- return {field:'portraitSet',path,faces};
+ for(const {id,url,sha256} of combined.files){
+  if(url.startsWith(folder)&&incoming.has(id))await save(join(dir,id+'.webp'),entries['portraits/'+id+'.webp']);
+  else assert.equal(sha(await readFile(assetFile(url,root))),sha256,'Changed portrait: '+id);
+ }
+ if(isDeepStrictEqual(previous,combined))return {field:'portraitSet',path:old.portraitSet,faces:combined};
+ const body=JSON.stringify(combined,null,2)+'\n';
+ const index='./assets/officers/faces/'+sha(body).slice(0,16)+'/';
+ await mkdir(assetFile(index,root),{recursive:true});
+ const path=index+'index.json';
+ await save(assetFile(path,root),body);
+ return {field:'portraitSet',path,faces:combined};
 }
 // Only serialize the last catalog update. Independent network transfers and
 // browser verifications may run at the same time in either order.
@@ -157,7 +183,7 @@ export async function installStrategicArt({archive,digest,kind,scope,replaceMapS
  const m=json(entries['manifest.json']),manifest=join(root,'manifest.json'),catalog=json(await readFile(manifest));
  const {field,path,faces}=map?await stageMap(entries,m,root):atlas?await stageAtlas(entries,m,root,digest):await stagePortraits(entries,m,scope,root,catalog,digest);
  if(isDeepStrictEqual(catalog[field],path))return;
- if(catalog[field]){
+ if(catalog[field]&&field!=='portraitSet'){
   if(!map||!replaceMapSha256)throw Error('A different set is already installed: '+field);
   assert.equal(sha(await readFile(assetFile(catalog[field],root))),replaceMapSha256,'Unexpected previous map kit');
  }

@@ -13,11 +13,23 @@ import {publicAssetURL,assetCatalog,applyAssetCatalog,catalogAssetURLs,sanitizeA
 import {assetFile,resolveAssetRoot,PROJECT_ROOT} from '../asset-workspace.mjs';
 import {serveAssets} from '../asset-server.mjs';
 import {bundleAssetPack,validateAssetPack} from '../scripts/asset-pack.mjs';
-import {verifyPreservedOfficers} from '../scripts/install-strategic-art.mjs';
+import {extendPortraitSet,verifyPreservedOfficers} from '../scripts/install-strategic-art.mjs';
 import {art,sanitizeOfficerArt} from '../art-assets.mjs';
 import {TOWN_ART,townSprite} from '../town-art.mjs';
 
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+test('a later portrait delivery keeps other scenarios, existing URLs and reviewed three-pose art',()=>{
+ const face=(id,batch)=>({id,url:'./assets/officers/faces/'+batch.repeat(16)+'/'+id+'.webp',sha256:digest(id),width:384,height:384});
+ const pack=(...files)=>({version:1,id:'officer-faces',files});
+ const existing=pack(face('s11-132','a'),face('person-347','a'),face('chu','a'));
+ const next=pack(face('person-347','b'),face('person-751','b'),face('chu','b'));
+ const masters={chu:{neutral:{}}};
+ const combined=extendPortraitSet(existing,next,masters);
+ assert.deepEqual(combined,pack(existing.files[0],existing.files[1],next.files[1]));
+ assert.deepEqual(extendPortraitSet(combined,next,masters),combined);
+ assert.throws(()=>extendPortraitSet(existing,pack({...next.files[0],sha256:digest('other')}),masters),/Conflicting portrait/);
+ assert.throws(()=>extendPortraitSet(existing,pack(next.files[0],next.files[0]),masters),/Invalid officer face/);
+});
 async function fixture(t){
  const dir=await mkdtemp(join(tmpdir(),'sango-assets-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const root=join(dir,'art'),url='./assets/officers/generated/v8/cao/portrait.png',bytes=Buffer.from('approved image');

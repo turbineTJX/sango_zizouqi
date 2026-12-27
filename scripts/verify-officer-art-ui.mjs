@@ -7,11 +7,16 @@ import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {fieldFromCity} from '../tests/helpers/field-campaign.mjs';
 import {officerActivities} from '../officer-activity.mjs';
 import {activityArtScene,OFFICER_ART_KEYS,OFFICER_ART_SOURCE_KEYS} from '../officer-art-scenes.mjs';
-import {OFFICER_ASSET_ROOT} from '../asset-workspace.mjs';
+import {ASSET_ROOT,OFFICER_ASSET_ROOT,assetFile} from '../asset-workspace.mjs';
+import {mergeOfficerFaces} from '../map-art-delivery.mjs';
 import {FAMOUS_OFFICERS} from '../famous-officers.mjs';
 import {resolve} from 'node:path';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright'),port='4191',out='outputs/officer-art';mkdirSync(out,{recursive:true});
-const manifest=JSON.parse(readFileSync(resolve(OFFICER_ASSET_ROOT,'manifest.json'),'utf8')),expectedImages=Object.values(manifest.officers).reduce((n,s)=>n+Object.keys(s).length,0),expectedSources=Object.values(manifest.officers).reduce((n,s)=>n+OFFICER_ART_SOURCE_KEYS.filter(k=>s[k]).length,0);
+const manifest=JSON.parse(readFileSync(resolve(OFFICER_ASSET_ROOT,'manifest.json'),'utf8'));
+const {portraitSet}=JSON.parse(readFileSync(resolve(ASSET_ROOT,'manifest.json'),'utf8'));
+const published=portraitSet?mergeOfficerFaces(manifest.officers,JSON.parse(readFileSync(assetFile(portraitSet),'utf8'))):manifest.officers;
+const expectedImages=Object.values(published).reduce((n,s)=>n+Object.keys(s).length,0);
+const expectedSources=Object.values(manifest.officers).reduce((n,s)=>n+OFFICER_ART_SOURCE_KEYS.filter(k=>s[k]).length,0);
 const indexFile=resolve(OFFICER_ASSET_ROOT,'batches/index.json'),index=existsSync(indexFile)?JSON.parse(readFileSync(indexFile,'utf8')):{batches:[]},latest=index.batches.at(-1);
 const batch=latest?JSON.parse(readFileSync(resolve(OFFICER_ASSET_ROOT,'batches',latest+'.json'),'utf8')):{officerIds:[]};
 const revisedFile=resolve(OFFICER_ASSET_ROOT,'replacements.json');
@@ -218,6 +223,7 @@ try{
  if(revised.dun)await checkDelayedArmyPortrait(browser);
  const resolved=await component.evaluate(async()=>{const {art}=await import('/art-assets.mjs');return {active:art.active,pack:art.pack.id,urls:Object.keys(art.officers).flatMap(id=>Object.keys(art.officers[id]).map(scene=>art.portraitURL(id,scene)))};});
  assert.ok(resolved.active);assert.equal(resolved.pack,'builtin');assert.equal(resolved.urls.length,expectedImages);assert.equal(new Set(resolved.urls).size,expectedImages);
+ assert.deepEqual(new Set(resolved.urls),new Set(Object.values(published).flatMap(scenes=>Object.values(scenes).map(entry=>entry.url))));
  await component.evaluate(async()=>{
   const {art}=await import('/art-assets.mjs'),{BattleEffects}=await import('/battle-effects.mjs'),{newCampaign}=await import('/strategic-campaign.mjs'),{domesticAlertsMarkup}=await import('/domestic-feedback.mjs');
   const probe=document.createElement('div');probe.id='format-probes';probe.style.cssText='padding:24px;background:#18342b;';probe.innerHTML=domesticAlertsMarkup(newCampaign(81,'guandu-200'),[{id:'art-report-fixture',phase:'complete',category:'domestic',officerId:'cao',siteId:'xuchang',day:1,text:'示例成果奏报',result:{}}]);document.body.append(probe);art.decorate(probe);
