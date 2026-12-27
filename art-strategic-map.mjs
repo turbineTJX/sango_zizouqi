@@ -19,7 +19,7 @@ import {clampMapView,centeredMapView,MIN_MAP_SIZE,mapDetailLevel,MAP_DETAIL_NAME
 import {citySceneState,cityBuildingCard,citySceneMarkup,cityCompactMarkup,cityLocationModelMarkup,CITY_DETAIL_THRESHOLD,CITY_INTERIOR_SIZE} from './city-scene.mjs';
 import {TOWN_FRAME} from './town-art.mjs';
 import {mapDetailBlend,overviewSymbolBlend} from './map-detail-level.mjs';
-import {armyMapMarkers,battleMapMarkers,ARMY_CARD} from './strategic-army-markers.mjs';
+import {armyMapMarkers,battleMapMarkers,refreshArmyPortraits,ARMY_CARD} from './strategic-army-markers.mjs';
 import {prepareScoutFigures} from './strategic-scout-model.mjs';
 import {renderRoads,renderMarchRoute,roadPoint,renderSupplyRoute} from './strategic-movement.mjs';
 import {regionalWatchtowersMarkup} from './regional-watchtower-view.mjs';
@@ -657,6 +657,7 @@ export function attachStrategicMap(root,ui,onFailure){
  };
  listen(svg,'keydown',keyboard);
  listen(document,'sango-art-ready',event=>{
+  if(event.detail==='pack'||event.detail==='officers')refreshArmyPortraits(svg);
   if(event.detail==='officers'){art.decorate(root);return;}
   if(['map-catalog','catalog'].includes(event.detail)&&!gpu&&(deferResources||assetCatalog.mapGPU)&&svg.dataset.mapGPUDisabled!=='true'){attachStrategicMap(root,ui,onFailure);return;}
   if(gpu&&['map-catalog','catalog'].includes(event.detail))return;

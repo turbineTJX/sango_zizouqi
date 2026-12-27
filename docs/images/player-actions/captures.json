@@ -1316,8 +1316,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:23:39.056Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T04:01:23.025Z",
+    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "prisoner": {
     "title": "关押敌方武将与释放入口",
@@ -2000,8 +2000,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:23:36.127Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T04:01:20.424Z",
+    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "city-detail": {
     "title": "城市详情中的兵员与城防数量",
@@ -2036,8 +2036,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:23:36.968Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T04:01:21.142Z",
+    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "army-units": {
     "title": "军团各队现役兵与伤兵",
@@ -2048,8 +2048,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:23:37.649Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T04:01:21.763Z",
+    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "loyalty-warning": {
     "title": "忠诚偏低提醒及人才事务入口",
@@ -2132,8 +2132,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:48:18.639Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T04:02:22.184Z",
+    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "transport-detail": {
     "title": "运输队的随行兵力、物资、路段与剩余天数",
@@ -2144,8 +2144,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:48:19.286Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T04:02:22.749Z",
+    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "transport-detail-landscape": {
     "title": "手机横屏滚动查看随行物资与兵力",
@@ -2156,8 +2156,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-01T17:40:50.898Z",
-    "sourceHash": "c8cf16f7b68fd11cb9e11ebb45caf7b2da623697d0745ad0732bb54a555ae74e"
+    "capturedAt": "2026-12-27T04:02:23.441Z",
+    "sourceHash": "b009ae3e8f53131f715dccb55b364b7807f096bb9925d076047680e0babcc99d"
   },
   "light-transfer-person": {
     "title": "选择真正空身的调任武将",
@@ -2552,8 +2552,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-01T16:52:52.819Z",
-    "sourceHash": "5092390585e7fef995f510555bb2e2ad34ec697a6c9e2671798cdf50824cacb4"
+    "capturedAt": "2026-12-27T04:01:58.629Z",
+    "sourceHash": "55e9aca9352e30de343b169e7c8a9cbe72fd0a791cdb9cdcab5f7cece1c0ed7b"
   },
   "army-hold-landscape": {
     "title": "手机横屏驻守确认",

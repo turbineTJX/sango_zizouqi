@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "3a8ff930dacada1347c47056b7db06cce5d1e607a4c10b8d710d255271bda3f0",
+  "revision": "b8c1563193e4998fa75b1c58a6db958e493f96aa68b697058386536cfac8c1b6",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -598,7 +598,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "./source-offline-files.js"
   ],
   "hashes": {
-    "ability-cues.mjs": "adacd7ce92c8d7400709bc192d1627ca9346d59f70aa8d2c9e5e39de46872600",
+    "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
     "ability-reference.mjs": "6bec8fb3374c5ba8d525e0b22e4b6d66134abc632e60c4db034fb7b214388887",
     "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
     "activity-nodes.mjs": "13aa753d616b6826331379f313b9f713f88d4cd515823c7e8785a84f07dc5f0c",
@@ -670,7 +670,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "art-models.mjs": "4ed2c49ceca8cf06348f9a92f4a0232125fcdee71b3bcdc74e066e87a0a0a7f1",
     "art-ship-models.mjs": "2d7b81cdc0616061b94623d40f1c1788154782b404e271e8b5827795fa75d371",
     "art-siege-models.mjs": "0a27a9e63bd16d9e949e7da1914682b0b83a579d0bef01ee8b72e002d23e7763",
-    "art-strategic-map.mjs": "f0b3870e3e80a7dc0dfb899ec1038bf641a79ab51bd3a2dfc01a198af7640c02",
+    "art-strategic-map.mjs": "1634bbf4a4935bab1cb5b8ac48c927ccb47828d02d5991a229afe9b66507beff",
     "art-troop-models.mjs": "25a466b568b1d79091c179b48765c7a53187f2a7323bee55ff9060d4104c59b2",
     "art.css": "51fe0a2fbacfe1e8791ebd78937a0e63f009e820719e03571e2342eaf7a1ade0",
     "asset-catalog.mjs": "fdff5ed1a670b06ed0b6866e83a591c1716eddd0f095c3b8160117653378022f",
@@ -1066,7 +1066,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-ai.mjs": "40a6a4a20103bf7e2bc1bec44121f62950b4c2baae6f6c6009d6a5e314fe101c",
     "strategic-algorithm-defaults.mjs": "d1944fcb031c5625000ca30ce419749b4b0c6b4ff582373478d6ec2aec39ad95",
     "strategic-algorithms.mjs": "2a604f2f6a2d53a5693c4cbfd91efc49a803617d8df943a72f4cd95b7193a318",
-    "strategic-army-markers.mjs": "9ebbfa9a72188a71b449f8513b896bce5f5f726a7edcf95360c5844f9920b582",
+    "strategic-army-markers.mjs": "4592b626d5cb98cbf08d94a07413bdeb616fd503afa2022ca84ff1e8d87756b4",
     "strategic-campaign.mjs": "ba136029bb65f1eec5c40cd67a7d6671c533a80ebc64a088d846896e6fcb6689",
     "strategic-combat-assessment.mjs": "f5a3a382aa80f217b10febf2b9771dfc492f2c97fd639946b1719dded562a609",
     "strategic-command.mjs": "ac3f3e9c88b99ba9af5da2c555db1c1384f981b1a8da12af711f351755c97588",

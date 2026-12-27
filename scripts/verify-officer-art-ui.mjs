@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
+import {fieldFromCity} from '../tests/helpers/field-campaign.mjs';
 import {officerActivities} from '../officer-activity.mjs';
 import {activityArtScene,OFFICER_ART_KEYS,OFFICER_ART_SOURCE_KEYS} from '../officer-art-scenes.mjs';
 import {OFFICER_ASSET_ROOT} from '../asset-workspace.mjs';
@@ -56,6 +57,67 @@ async function checkReplacements(tab,ids,number){
  const sheet=tab.locator('#revised-portraits');
  await sheet.screenshot({path:out+'/revised-'+number+'.png'});
  await sheet.evaluate(el=>el.remove());
+ await checkMiniatures(tab,ids,number);
+}
+async function checkMiniatures(tab,ids,number){
+ const state=newCampaign(203,'guandu-200'),army=fieldFromCity(state,'xuchang',{ids:['cao']});
+ await tab.evaluate(async({state,armyId,ids})=>{
+  const {art}=await import('/art-assets.mjs'),{OFFICER_BY_ID}=await import('/officer-catalog.mjs');
+  const {armyMapMarkers}=await import('/strategic-army-markers.mjs'),{AbilityCues}=await import('/ability-cues.mjs');
+  const army=state.armies.find(a=>a.id===armyId),root=document.createElement('div');
+  root.id='small-portraits';root.style.cssText='position:fixed;left:0;top:0;z-index:99999;background:#182321;padding:10px;width:max-content';
+  document.body.append(root);
+  for(const id of ids){
+   const {name}=OFFICER_BY_ID[id],row=document.createElement('div');
+   row.style.cssText='display:flex;align-items:center;gap:12px;padding:6px';
+   army.leader=id;Object.assign(army.units[0],{id,name});
+   row.innerHTML='<svg class="strategy-world national-world" style="width:80px;height:66px;position:static" viewBox="-1 -1 80 66">'+armyMapMarkers(state,{},()=>({x:39,y:91}))+'</svg>';
+   root.append(row);
+   const marker=row.querySelector('[data-map-army-card] pattern'),neutral=art.resolvePortrait(id,'portrait');
+   const bounds=row.querySelector('[data-army-portrait]').getBBox();
+   if(bounds.width!==30||bounds.height!==40)throw Error('立绘改变军牌点选范围 '+name);
+   if(!marker||marker.querySelector('image').getAttribute('href')!==neutral.url||Math.abs(marker.viewBox.baseVal.height-neutral.view.height)>.01)throw Error('军牌头像取景错误 '+name);
+   if(getComputedStyle(row.querySelector('.army-portrait-frame')).fill!=='none')throw Error('军牌头像被边框遮挡');
+   const host=document.createElement('div');host.style.width='262px';row.append(host);
+   const cues=new AbilityCues(host);
+   cues.push([{from:id,name,side:0,label:'指挥',skill:true,combo:true,tick:1}],0);
+   cues.advance(0);
+   const card=host.querySelector('.active'),img=card.querySelector('img');
+   card.style.animation='none';host.querySelector(':disabled').remove();
+   await img.decode();
+   const command=art.resolvePortrait(id,'battle');
+   if(img.getAttribute('src')!==command.url)throw Error('战法来源错误 '+name);
+   for(const [w,h] of [[23,28],[48,66]]){
+    const box=img.parentElement;
+    box.style.flexBasis=w+'px';box.style.height=h+'px';
+    const frame=box.getBoundingClientRect(),image=img.getBoundingClientRect();
+    const [x,y,cw,ch]=command.crops.face;
+    if(Math.abs(image.height*ch-frame.height)>1||Math.abs(image.top+y*image.height-frame.top)>1||
+       Math.abs(image.left+(x+cw/2)*image.width-frame.left-frame.width/2)>1)throw Error('战法头像取景错误 '+name);
+   }
+  }
+ },{state,armyId:army.id,ids});
+ await tab.locator('#small-portraits').screenshot({path:out+'/small-'+number+'.png'});
+ await tab.locator('#small-portraits').evaluate(el=>el.remove());
+}
+async function checkDelayedArmyPortrait(browser){
+ const state=newCampaign(203,'guandu-200'),army=fieldFromCity(state,'xuchang',{ids:['dun']});
+ const tab=await browser.newPage({serviceWorkers:'block'});
+ let resume;
+ const promise=new Promise(done=>{resume=done;});
+ await tab.route('**/assets/officers/manifest.json',async route=>{await promise;await route.continue();});
+ await addSaveFixture(tab,(save,seedSave)=>seedSave('sango-sovereign-v2',save),serializeCampaign(state));
+ try{
+  await tab.goto(`http://127.0.0.1:${port}/#strategy`,{waitUntil:'domcontentloaded'});
+  const marker=tab.locator('[data-campaign-army="'+army.id+'"] [data-army-portrait="dun"]');
+  await marker.locator('.army-map-initial').waitFor({state:'attached',timeout:12000});
+  const host=await marker.elementHandle();
+  resume();
+  await marker.locator('pattern image').waitFor({state:'attached',timeout:12000});
+  assert.equal(await marker.locator('image').getAttribute('href'),manifest.officers.dun.neutral.url);
+  assert.equal(await marker.locator('.army-map-initial').count(),0);
+  assert.ok(await host.evaluate(el=>el.isConnected),'late portrait updates the existing card');
+ }finally{resume();await tab.close();}
 }
 const s=newCampaign(81,'guandu-200'),save=serializeCampaign(s),activityScene=activityArtScene(officerActivities(s).get('cao'));
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'off'},stdio:'pipe',windowsHide:true});let browser;
@@ -109,6 +171,7 @@ try{
  await ready(component);
  const revisedIds=Object.keys(revised);
  for(let i=0;i<revisedIds.length;i+=3)await checkReplacements(component,revisedIds.slice(i,i+3),1+i/3);
+ if(revised.dun)await checkDelayedArmyPortrait(browser);
  const resolved=await component.evaluate(async()=>{const {art}=await import('/art-assets.mjs');return {active:art.active,pack:art.pack.id,urls:Object.keys(art.officers).flatMap(id=>Object.keys(art.officers[id]).map(scene=>art.portraitURL(id,scene)))};});
  assert.ok(resolved.active);assert.equal(resolved.pack,'builtin');assert.equal(resolved.urls.length,expectedImages);assert.equal(new Set(resolved.urls).size,expectedImages);
  await component.evaluate(async()=>{
@@ -151,5 +214,5 @@ try{
  await fallback.evaluate(async()=>{const {art}=await import('/art-assets.mjs');const root=document.querySelector('#art-probe');root.firstElementChild.dataset.artPortrait='missing-officer';art.decorate(root);});
  assert.equal(await fallback.locator('#art-probe img').count(),0);
  assert.ok(await fallback.locator('#art-probe span span').isVisible());
- assert.deepEqual(errors,[]);writeFileSync(out+'/ui-result.json',JSON.stringify({passed:true,runtimeImages:expectedImages,sourceTargets:expectedSources,decodedSampleImages,sampleIds,reuse,scenes:OFFICER_ART_KEYS,actualActivityScene:activityScene,checks:['retained portrait thumbnails','full standee aspect and contain','real detail and current activity selection','desktop and mobile','current batch and original smoke sample decode','shared report and battle render','same mother URL supplies four views','same URL scene change refreshes crop','failed pose falls back to neutral','missing officer restores text','viewing preserves campaign save'],errors},null,2));console.log('PASS three-source reuse, '+expectedImages+' runtime references, '+decodedSampleImages+' decoded samples, same-URL cropping, fallback, read-only desktop/mobile');
+ assert.deepEqual(errors,[]);writeFileSync(out+'/ui-result.json',JSON.stringify({passed:true,runtimeImages:expectedImages,sourceTargets:expectedSources,decodedSampleImages,sampleIds,reuse,scenes:OFFICER_ART_KEYS,actualActivityScene:activityScene,checks:[...(revised.dun?['map portrait on delayed asset arrival']:[]),...(revisedIds.length?['30x40 map portrait hit bounds','23x28 and 48x66 command cue crops']:[]),'retained portrait thumbnails','full standee aspect and contain','real detail and current activity selection','desktop and mobile','current batch and original smoke sample decode','shared report and battle render','same mother URL supplies four views','same URL scene change refreshes crop','failed pose falls back to neutral','missing officer restores text','viewing preserves campaign save'],errors},null,2));console.log('PASS three-source reuse, '+expectedImages+' runtime references, '+decodedSampleImages+' decoded samples, same-URL cropping, fallback, read-only desktop/mobile');
 }catch(e){if(browser){const page=browser.contexts()[0]?.pages()[0];await page?.screenshot({path:out+'/ui-failure.png'});}throw e;}finally{await browser?.close();server.kill();}

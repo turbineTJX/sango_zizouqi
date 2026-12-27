@@ -1,5 +1,6 @@
 import {outcomeLines} from './tactic-outcomes.mjs';
-import {art,assetURL} from './art-assets.mjs';
+import {art} from './art-assets.mjs';
+import {officerArtView} from './officer-art-scenes.mjs';
 import {TRAIT_DESIGNS} from './data/design/traits.mjs';
 import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 import {battleOutcomeTags} from './battle-presentation.mjs';
@@ -42,8 +43,17 @@ export class AbilityCues {
    card.dataset.action='battle-panel';card.dataset.panel='events';
    if(!cue){card.disabled=true;card.textContent=(side?'敌军':'我军')+' · 等待发动';this.root.append(card);continue;}
    const portrait=document.createElement('span');portrait.className='ability-portrait';portrait.textContent=cue.name?.slice(0,1)||'将';
-   const url=art.portraitURL(cue.from,'battle');
-   if(url){const entry=art.resolvePortrait(cue.from,'battle');if(entry?.width>entry?.height*1.15)portrait.dataset.artShape='wide';const img=document.createElement('img');img.src=url;img.alt='';img.onload=()=>portrait.classList.add('loaded');img.onerror=()=>img.remove();portrait.append(img);}
+   const entry=art.resolvePortrait(cue.from,'battle');
+   if(entry){
+    const img=document.createElement('img');img.alt='';
+    if(entry.view.reusable&&entry.framing==='full'){
+     // Use the command pose's face in the small cue, keeping the cut-in half length.
+     const [x,y,w,h]=officerArtView(entry,entry.scene,'portrait').crop;
+     Object.assign(img.style,{inset:'auto',left:'50%',top:-100*y/h+'%',height:100/h+'%',width:'auto',maxWidth:'none',maxHeight:'none',transform:`translateX(${-100*(x+w/2)}%)`});
+    }else if(entry.width>entry.height*1.15)portrait.dataset.artShape='wide';
+    img.onload=()=>{portrait.firstChild.nodeValue='';portrait.classList.add('loaded');};
+    img.onerror=()=>img.remove();portrait.append(img);img.src=entry.url;
+   }
    const body=document.createElement('span');body.className='ability-body';
    const owner=document.createElement('span');owner.className='ability-owner';owner.textContent=`${side?'敌军':'我军'} · ${cue.name}`;
    const title=document.createElement('strong');title.textContent=cue.label;
