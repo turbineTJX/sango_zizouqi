@@ -7,7 +7,8 @@ import {createScenario} from './helpers/scenarios.mjs';
 import {stepBattle,lockDeployment,validateSave} from '../engine.mjs';
 import {setStatus,shieldAmount,unitTactics} from '../tactics.mjs';
 import {primeTactic} from './helpers/prime-tactic.mjs';
-import {outcomeLines} from '../tactic-outcomes.mjs';
+import {outcomeLines,snapshotTactic,tacticOutcome} from '../tactic-outcomes.mjs';
+import {tacticHighlights} from '../battle-presentation.mjs';
 
 function scene(type='crossbow',id='person-186'){
   const entry=(id,type)=>({id,type,troops:3000,level:1,retreatAt:null});
@@ -44,6 +45,17 @@ test('mixed damage and control report actual duration; resisted control is not c
     if(protectedTarget)assert.ok(target.changes.some(t=>t.startsWith('混乱免疫')));
     if(roll.success)assert.ok(target.changes.some(t=>t.includes(`（${d.statuses.confuse.until-b.tick-1}回合）`)));
     else if(!protectedTarget)assert.ok(target.changes.some(t=>t.startsWith('混乱未成功')));
+  }
+});
+test('intent details stay per target and only pair a drain with a differing net change',()=>{
+  const {b,a,d}=scene();
+  for(const [net,drain,text] of [[-7,9,'战意净减 7（战法扣减 9）'],[1,2,'战意净增 1（战法扣减 2）'],[0,2,'战意不变（战法扣减 2）'],[-9,9,'扣减战意 9'],[2,0,'战意 +2']]){
+    d.intent=40;const before=snapshotTactic(b);d.intent+=net;
+    const events=[{from:a.id,to:d.id,intentDrained:drain}];
+    events[0].outcome=tacticOutcome(b,a,before,events);
+    assert.deepEqual(outcomeLines(events),[d.name+'：'+text]);
+    assert.deepEqual(outcomeLines(events,true),outcomeLines(events));
+    assert.equal(tacticHighlights(events)[0].detail,text.split('（')[0]);
   }
 });
 test('healing results use wounded budget and show actual shield separately',()=>{

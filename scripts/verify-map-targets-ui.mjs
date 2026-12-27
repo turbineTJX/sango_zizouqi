@@ -11,6 +11,7 @@ import {setDomesticAutoApprove} from '../domestic.mjs';
 import {scoutCandidates,scoutTargets} from '../scouting.mjs';
 import {chooseMapTarget,locateMapTarget,chooseCommandTarget} from './map-target-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
+import {recordOfficerActivities} from '../officer-activity.mjs';
 
 const out='outputs/map-targets-ui',port='4317';mkdirSync(out,{recursive:true});
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'off'},stdio:'pipe',windowsHide:true});
@@ -74,7 +75,9 @@ try{
  const own=fieldFromCity(war,'xuchang',{target:near}),enemyCity=war.cities.find(c=>!['cao','neutral'].includes(c.owner)&&c.units.length),enemy=fieldFromCity(war,enemyCity.id);
  enemy.location=near;enemy.route=['xuchang'];enemy.target='xuchang';approachDestination(war,own,.1);beginExecution(war);
  for(let i=0;i<30&&!activeBattles(war).some(r=>r.armyIds.includes(own.id));i++)advanceCampaignDay(war);
- const r=activeBattles(war).find(r=>r.armyIds.includes(own.id));assert.ok(r);chooseEncounter(war,r.id,true);await load(war);
+ const r=activeBattles(war).find(r=>r.armyIds.includes(own.id));assert.ok(r);chooseEncounter(war,r.id,true);
+ // Match the game's save after taking command, before comparing retreat edits.
+ recordOfficerActivities(war);await load(war);
  if(await page.getByRole('heading',{name:'战略奏报',exact:true}).count())await page.locator('.modal-header [data-action="close"]').click();
  if(!await page.locator('.retreat-council summary').isVisible())await page.locator('[data-action="show-council"]:visible').click();
  await page.locator('.retreat-council summary').click();await page.locator('[data-retreat-batch]').fill('123');const beforeRetreat=await saved();

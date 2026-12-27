@@ -10,7 +10,7 @@ import {prepareMapSprites} from './map-sprite-cache.mjs';
 import {prepareTerrainTiles} from './map-terrain-tiles.mjs';
 import {prepareMapEffects} from './map-effect-cache.mjs';
 import {forgetMarkup,patchMarkup} from './strategic-dom.mjs';
-import {metropolisLabelPosition} from './map-label-layout.mjs';
+import {mapMarkerPosition,metropolisLabelPosition} from './map-label-layout.mjs';
 import {layoutOverviewSites,regionalSiteOpacity} from './map-overview-layout.mjs';
 import {fogMaskContent,fogMarkup,intelligenceWorld,cityIntelligence} from './strategic-vision.mjs';
 import {citySoldierLabel} from './city-budget.mjs';
@@ -218,7 +218,8 @@ export function attachStrategicMap(root,ui,onFailure){
    registerSprite(place,retained,'interior');
   }
  }
- const priority=node=>Number(node.dataset.mapTarget==='selected')*16+node.classList.contains('selected')*8+Number(node.dataset.mapTarget==='eligible')*4+node.classList.contains('node-city')*2+(node.dataset.citySize==='large');
+ const routeOrigin=node=>commandMap&&!!ui.commandRoute&&node.dataset.commandCity===ui.commandRoute[0];
+ const priority=node=>Number(node.dataset.mapTarget==='selected')*16+(node.classList.contains('selected')||routeOrigin(node))*8+Number(node.dataset.mapTarget==='eligible')*4+node.classList.contains('node-city')*2+(node.dataset.citySize==='large');
  const nodes=[...svg.querySelectorAll('.national-node,.node-metropolitan-site')].map((node,index)=>({node,index,x:+node.dataset.x,y:+node.dataset.y,selected:node.dataset.mapTarget==='selected'||node.classList.contains('selected'),city:node.classList.contains('node-city'),staff:!!node.querySelector('.map-staff-status'),name:node.querySelector('.national-place-name,.junction-name')?.textContent||'',labels:[...node.querySelectorAll('.map-city-banner,.national-place-name,.map-city-soldiers,.map-city-gold,.map-city-grain,.map-staff-status,.junction-name')]}));
  const byPriority=(a,b)=>priority(b.node)-priority(a.node)||a.index-b.index;
  nodes.sort(byPriority);
@@ -253,9 +254,9 @@ export function attachStrategicMap(root,ui,onFailure){
  const metropolises=[...svg.querySelectorAll('[data-metropolis-focus]')].map((node,index)=>({node,index,glyph:node.querySelector('[data-map-glyph]'),x:+node.dataset.x,y:+node.dataset.y,width:+node.querySelector('.metropolis-label').getAttribute('width'),hidden:false})).sort(byPriority);
  const regions=[...svg.querySelectorAll('[data-map-region],[data-metropolis-region]')];
  const readMarkers=()=>[...svg.querySelectorAll('[data-map-army-anchor]')].sort((a,b)=>Number(b.classList.contains('selected'))-Number(a.classList.contains('selected'))).map((node,index)=>({node,index,x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-army-glyph]'),card:node.querySelector('[data-map-army-card]'),height:+node.querySelector('[data-map-army-card]')?.dataset.cardHeight||ARMY_CARD.height,line:node.querySelector('.army-location-line')}));
- const readEncounters=()=>[...svg.querySelectorAll('[data-map-battle-anchor]')].map(node=>({x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-battle-glyph]')}));
+ const readEncounters=()=>[...svg.querySelectorAll('[data-map-battle-anchor]')].map(node=>({x:+node.dataset.x,y:+node.dataset.y,battle:true,width:112,height:24,glyph:node.querySelector('[data-map-battle-glyph]'),card:node.querySelector('.encounter-card')}));
  let markers=readMarkers(),encounters=readEncounters();
- const bandits=[...svg.querySelectorAll('.bandit-map-marker')].map(node=>({x:+node.dataset.x,y:+node.dataset.y,glyph:node.querySelector('[data-map-glyph]'),line:node.querySelector('[data-bandit-location]')}));
+ const bandits=[...svg.querySelectorAll('.bandit-map-marker')].map(node=>({x:+node.dataset.x,y:+node.dataset.y,width:Math.max(44,[...node.querySelector('text').textContent].length*11),height:50,glyph:node.querySelector('[data-map-glyph]'),line:node.querySelector('[data-bandit-location]')}));
  // Opacity is not inherited. Set it on each visual layer instead of changing
  // root custom properties, which restyle every mountain, building and road.
  const opacityLayers=national?[
@@ -367,14 +368,22 @@ export function attachStrategicMap(root,ui,onFailure){
   }
   for(const {node,label,place} of overviewGlyphs){const layout=place&&overviewSites.get(place.id),show=distant>0&&layout;attr(node,'transform',`scale(${pixelScale})`);node.style.opacity=String(distant);node.style.display=show?'inline':'none';if(label){label.style.display=layout?.labelVisible?'':'none';if(layout)attr(label,'y',layout.labelY);}}
   for(const banner of banners)attr(banner,'height',overview?'18':'38');for(const glyph of glyphs)attr(glyph.node,'transform',`${glyph.place&&glyph.place===cityFocus?`translate(${focusedLabelX} ${focusLabelOffset}) `:''}scale(${pixelScale})`);
-  const placedBandits=[];
-  for(const marker of bandits){
-   const choices=[[20,-24],[-28,-24],[20,35],[-28,35],[55,-45],[-65,-45],[55,65],[-65,65]],clear=([dx,dy])=>!placedBandits.some(p=>Math.abs(marker.x/pixelScale+dx-p.x)<72&&Math.abs(marker.y/pixelScale+dy-p.y)<48),[dx,dy]=choices.find(clear)||choices.at(-1);
-   marker.dx=dx;marker.dy=dy;positionCamp(marker,pixelScale);
-   placedBandits.push({x:marker.x/pixelScale+dx,y:marker.y/pixelScale+dy});
+  const overlaps=(a,b)=>a.x<b.x+b.w+3*pixelScale&&a.x+a.w+3*pixelScale>b.x&&a.y<b.y+b.h+3*pixelScale&&a.y+a.h+3*pixelScale>b.y;
+  // The route editor is mounted after this layout. Reserve the node centres
+  // and draggable midpoint of each leg before placing any selectable names.
+  const routeBlocks=[];
+  if(commandMap&&ui.commandRoute){
+   const route=ui.commandRoute.map(id=>places.find(p=>p.id===id));
+   const reserve=(x,y,r,node)=>routeBlocks.push({x:x-r,y:y-r,w:2*r,h:2*r,node});
+   for(const [i,p] of route.entries()){
+    if(!p)continue;
+    reserve(p.x,p.y,20*pixelScale,p.node);
+    const a=route[i-1];
+    if(a)reserve((a.x+p.x)/2,(a.y+p.y)/2,Math.min(18/unit,Math.hypot(p.x-a.x,p.y-a.y)*.3));
+   }
   }
   // Scale shaped text instead of changing its font and laying it out per frame.
-  const labels=[];
+  const labels=[],badgeBlocks=[];
   for(const item of nodes){
    const {node,staff,selected,city}=item,show=placeByNode.get(node)?.renderable!==false&&visible(item,Math.max(40,100*pixelScale));
    showNode(item,show);
@@ -386,27 +395,38 @@ export function attachStrategicMap(root,ui,onFailure){
    const underModel=item.legend&&!commandMap&&node!==cityFocus;
    const drop=underModel?Math.max(0,placeByNode.get(node).labelOffset*.88+(gate?5:-10)*pixelScale):0;
    const shift=gate&&!commandMap?-(labelWidth+9)/2:0;
-   if(item.legend)attr(item.legend,'transform',`translate(${shift} ${drop/pixelScale})`);
+   if(item.legend&&(!commandMap||!city))attr(item.legend,'transform',`translate(${shift} ${drop/pixelScale})`);
    const x=item.x+(node===cityFocus?focusedLabelX:0)+(city?-(staff?39:36):port?-labelWidth/2:9+shift)*pixelScale;
    const y=item.y+(node===cityFocus?focusLabelOffset:drop)+(city?12:port?9:-9)*pixelScale;
    const w=(labelWidth+(city&&!staff?9:0))*pixelScale,h=(city?(commandMap?20:staff?55:overview?18:38):18)*pixelScale;
-   const collides=dy=>labels.length>=labelLimit&&node.dataset.mapTarget!=='eligible'||[...uiBlocks,...labels].some(r=>x<r.x+r.w+10*pixelScale&&x+w+10*pixelScale>r.x&&y+dy*pixelScale<r.y+r.h+8*pixelScale&&y+(dy+h/pixelScale+8)*pixelScale>r.y);
-   const offset=commandMap?[0,-46,24,-70].find(dy=>!collides(dy)):0;
-   const hidden=!selected&&(commandMap?offset===undefined:collides(0));
+   const required=selected||routeOrigin(node),overLimit=labels.length>=labelLimit&&node.dataset.mapTarget!=='eligible'&&!required;
+   const clear=([dx,dy])=>{
+    const box={x:x+dx*pixelScale,y:y+dy*pixelScale,w,h};
+    return ![...uiBlocks,...labels].some(r=>box.x<r.x+r.w+10*pixelScale&&box.x+w+10*pixelScale>r.x&&box.y<r.y+r.h+8*pixelScale&&box.y+h+8*pixelScale>r.y)&&
+     !routeBlocks.some(r=>r.node!==node&&overlaps(box,r));
+   };
+   // A short leg often ends between two close prefectures. Let their
+   // captions flank the road while their selection circles stay on the map.
+   const offsets=!commandMap?[[0,0]]:routeBlocks.length&&node.classList.contains('node-junction')?
+    [[0,0],[-50,0],[14,0],[0,-46],[0,24],[0,-70],[0,48]]:[[0,0],[0,-46],[0,24],[0,-70]];
+   const offset=overLimit?null:offsets.find(clear),hidden=!required&&!offset,[dx,dy]=offset||[0,0];
    // A displaced seal belongs to its caption, not to an adjacent town.
    if(item.seal){
     const opacity=hidden&&!commandMap?'0':'';
     if(item.seal.style.opacity!==opacity)item.seal.style.opacity=opacity;
    }
-   if(commandMap)for(const el of item.labels)attr(el,'transform',`translate(0 ${offset||0})`);
+   if(commandMap)for(const el of city&&item.legend?[item.legend]:item.labels)attr(el,'transform',`translate(${dx} ${dy})`);
    if(item.hidden!==hidden){for(const el of item.labels)el.style.visibility=hidden?'hidden':'';item.hidden=hidden;}
-   if(!hidden&&(!overview||city||selected))labels.push({x,y:y+(offset||0)*pixelScale,w,h});
+   if(!hidden&&(!overview||city||required))labels.push({x:x+dx*pixelScale,y:y+dy*pixelScale,w,h});
+   // A selected prefecture has a frame wider than the text. On the main
+   // map the garrison is displayed above the model, outside its nameplate.
+   if(commandMap&&selected&&node.classList.contains('node-junction'))badgeBlocks.push({x:item.x+(dx-9)*pixelScale,y:item.y+(dy-11)*pixelScale,w:54*pixelScale,h:24*pixelScale});
+   if(!commandMap&&city&&item.labels.some(el=>el.classList.contains('map-city-soldiers')))badgeBlocks.push({x:item.x-45*pixelScale,y:item.y-(node.dataset.citySize==='small'?32:40)*pixelScale,w:90*pixelScale,h:15*pixelScale});
    node.classList.toggle('is-map-name-hidden',hidden);
   }
   // Labels must leave actual city and prefecture footprints unobscured, even
   // when their fixed screen size covers several nearby places on small screens.
   const footprints=places.filter(p=>p.compact&&p.renderable).map(p=>({x:p.x+TOWN_FRAME.x*p.modelScale*(1-distant)+p.overviewBounds.x*pixelScale*distant,y:p.y+TOWN_FRAME.y*p.modelScale*(1-distant)+p.overviewBounds.y*pixelScale*distant,w:TOWN_FRAME.width*p.modelScale*(1-distant)+p.overviewBounds.w*pixelScale*distant,h:TOWN_FRAME.height*p.modelScale*(1-distant)+p.overviewBounds.h*pixelScale*distant}));
-  const overlaps=(a,b)=>a.x<b.x+b.w+3*pixelScale&&a.x+a.w+3*pixelScale>b.x&&a.y<b.y+b.h+3*pixelScale&&a.y+a.h+3*pixelScale>b.y;
   const metroLabels=[];
   for(const item of metropolises){
    const {node,glyph,x:mx,y:my}=item;
@@ -421,6 +441,12 @@ export function attachStrategicMap(root,ui,onFailure){
   // Scenery names share the same free space as settlement names. Keep only a
   // few useful river/mountain labels instead of filling every gap with text.
   const sceneryLabels=[],occupied=distant>.5?[...overviewSites.values()]:[...labels,...metroLabels],sceneryLimit=Math.max(2,Math.floor(labelLimit/3));
+  const placedBandits=[];
+  for(const marker of bandits){
+   const pos=mapMarkerPosition(marker,pixelScale,view,{labels:[...occupied,...uiBlocks,...routeBlocks,...badgeBlocks],footprints});
+   marker.dx=pos.dx;marker.dy=pos.dy;positionCamp(marker,pixelScale);
+   placedBandits.push(pos);occupied.push(pos);
+  }
   for(const {node,x,y,anchorX,anchorY,transform} of geography){
    attr(node,'transform',`${transform} translate(${x} ${y}) scale(${pixelScale}) translate(${-x} ${-y})`);
    const minor=!['黄河','长江'].includes(node.textContent),size=Math.max(18,[...node.textContent].length*13)*pixelScale;
@@ -432,9 +458,16 @@ export function attachStrategicMap(root,ui,onFailure){
   // A normal day moves units, while the camera and place labels stay put.
   // Reuse this collision layout until the next camera or interface change.
   layoutForces=()=>{
-   const placed=encounters.map(p=>({x:p.x-56*pixelScale,y:p.y-27*pixelScale,w:112*pixelScale,h:68*pixelScale}));
-   for(const encounter of encounters)attr(encounter.glyph,'transform',`scale(${pixelScale})`);
-   for(const p of placedBandits)placed.push({x:(p.x-38)*pixelScale,y:(p.y-31)*pixelScale,w:76*pixelScale,h:57*pixelScale});
+   // Keep crossed swords on the battlefield. Move both force counts as a
+   // single clickable card and reserve the final position for marching units.
+   const placed=encounters.map(p=>({x:p.x-26*pixelScale,y:p.y-27*pixelScale,w:52*pixelScale,h:41*pixelScale}));
+   placed.push(...placedBandits);
+   for(const battle of encounters){
+    const pos=mapMarkerPosition(battle,pixelScale,view,{labels:[...labels,...metroLabels,...uiBlocks,...routeBlocks,...badgeBlocks,...placed],footprints});
+    attr(battle.glyph,'transform',`scale(${pixelScale})`);
+    attr(battle.card,'transform',`translate(${pos.dx-battle.width/2} ${pos.dy-battle.height/2})`);
+    placed.push(pos);
+   }
    for(const marker of markers){
     const mx=marker.x,my=marker.y,scale=pixelScale*.95,scout=marker.node.classList.contains('scout-map-marker'),width=+marker.card.dataset.cardWidth||ARMY_CARD.width,cardTop=scout?10:ARMY_CARD.top;
     const choices=(scout?[10,-60,-26,42,-94]:[ARMY_CARD.top,ARMY_CARD.top-90,28,118,ARMY_CARD.top-180]).flatMap(dy=>(scout?(dy===-26?[-50,50]:[0,-62,62]):[0,-88,88,-112,112,-176,176]).map(dx=>({dx,dy,x:mx+(dx-width/2)*scale,y:my+dy*scale,w:width*scale,h:marker.height*scale}))).sort((a,b)=>Math.hypot(a.dx,a.dy-cardTop)-Math.hypot(b.dx,b.dy-cardTop));

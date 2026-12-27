@@ -6,7 +6,11 @@ import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 import {chromium} from 'playwright';
 import {fieldCampaign,approachDestination} from '../tests/helpers/field-campaign.mjs';
-import {beginExecution,orderCampaignArmy,advanceCampaignDay,activeBattles,chooseEncounter,takeOverBattle,serializeCampaign,validateCampaign} from '../tests/helpers/auto-domestic-campaign.mjs';
+import {beginExecution,orderCampaignArmy,advanceCampaignDay,advanceCampaignStep,activeBattles,chooseEncounter,takeOverBattle,serializeCampaign,validateCampaign} from '../tests/helpers/auto-domestic-campaign.mjs';
+import {weishiBattle} from '../tests/helpers/weishi-battle.mjs';
+import {chooseBattleFormation} from '../battle-formations.mjs';
+import {deployUnit,lockDeployment} from '../engine.mjs';
+import {recentActivityReports} from '../activity-nodes.mjs';
 
 // Mechanism fixture: two legal encounters, with both columns near their targets.
 const state=fieldCampaign();
@@ -26,6 +30,43 @@ const ready=()=>page.locator('dialog.scene-loading[open]').waitFor({state:'detac
 const target=()=>page.locator('#campaign-view-target');
 const confirm=()=>page.locator('[data-action="campaign-navigation-confirm"]').click();
 const current=()=>page.locator('#battle-board').getAttribute('data-battle-id');
+async function verifyBattleReturn(){
+ // Play to the last attack, then let the actual browser clock settle it.
+ const s=weishiBattle(),battle=s.battle,id=s.campaign.focusId;
+ assert.equal(chooseBattleFormation(battle,battle.sides[0].units[0].armyId,'wings'),null);
+ assert.equal(deployUnit(battle,'yuanxia',4,1),null);
+ assert.equal(lockDeployment(battle),null);
+ const trial=validateCampaign(JSON.parse(serializeCampaign(s))),record=activeBattles(trial).find(r=>r.id===id);
+ for(let i=0;i<500&&trial.battle;i++)advanceCampaignStep(trial);
+ assert.ok(record.settled);
+ const report=recentActivityReports(trial).find(n=>n.phase==='settled'&&n.result.battleId===id);
+ assert.equal(report.result.winner,'cao');
+ for(let i=1;i<record.battle.tick;i++)advanceCampaignStep(s);
+ assert.equal(s.battle.tick,record.battle.tick-1);
+ await page.close();
+ page=await browser.newPage({viewport:{width:1424,height:921},serviceWorkers:'block'});
+ page.on('pageerror',e=>errors.push(e.message));
+ await addSaveFixture(page,(raw,seedSave)=>{
+  localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));
+  localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
+  seedSave('sango-sovereign-v2',raw);
+ },serializeCampaign(s));
+ await page.goto(origin+'/#strategy');await target().waitFor();await ready();
+ assert.equal(await current(),id);
+ await page.getByRole('button',{name:'继续战斗',exact:true}).click();
+ await page.locator('.strategy-map-first').waitFor();await ready();
+ await page.locator('.turn-seal[data-running="true"]').waitFor();
+ const notice=page.locator('#toast.show .toast-message');
+ assert.equal(await notice.innerText(),`${record.name}结束，本方获胜，余兵${report.result.stats.remaining.toLocaleString('zh-CN')}人。`);
+ assert.equal(await page.locator('#overlay-root [role="dialog"]').count(),0);
+ await page.screenshot({path:out+'/battle-return.png',animations:'disabled'});
+ await page.waitForFunction(async day=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')).campaign.day>day,trial.campaign.day);
+ await page.locator('.turn-seal[data-running="true"]').click();
+ await page.reload();await page.locator('.strategy-map-first').waitFor();await ready();
+ assert.equal(await page.locator('.turn-seal').getAttribute('data-running'),'false');
+ assert.equal(await notice.filter({hasText:record.name}).count(),0);
+ checks.push('亲指尉氏讨伐战后显示本方余兵并继续推进，读档保持暂停且不重报');
+}
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',code=>no(Error('server '+code)));});
  browser=await chromium.launch({channel:'msedge',headless:true});
@@ -103,11 +144,15 @@ try{
  // A graphics failure uses the existing sprite fallback and still releases loading.
  await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return String(kind).startsWith('webgl')?null:get.call(this,kind,...args);};});
  await page.reload();await ready();await target().waitFor();assert.equal(await current(),first.id);
- checks.push('三维初始化失败仍能完成加载并操作');assert.deepEqual(errors,[]);
+ checks.push('三维初始化失败仍能完成加载并操作');
+ await verifyBattleReturn();assert.deepEqual(errors,[]);
  if(process.argv.includes('--capture')){
   const manifestPath='docs/images/player-actions/captures.json',manifest=JSON.parse(await readFile(manifestPath,'utf8'));
   const hash=createHash('sha256');for(const file of ['app.js','strategic-view.mjs','scene-loading.mjs','art-battle.mjs','art-models.mjs','battle-presentation.css','ui-tokens.css','ui-theme.css'])hash.update(file).update(await readFile(file));
   const sourceHash=hash.digest('hex');
+  const file='images/player-actions/battle-return.webp';
+  await sharp(out+'/battle-return.png').webp({quality:86}).toFile('docs/'+file);
+  manifest['battle-return']={title:'亲自指挥结束后查看本方战果，回到地图继续行军',file,group:'navigation',sample:'群雄讨董，李典侦察尉氏后由夏侯渊率一队讨寨。隔离演示局从最后一击前继续战斗',viewport:{width:1424,height:921},capturedAt:new Date().toISOString(),sourceHash};
   for(const [id,name,title]of [['battle-navigation','battle-mobile','战斗顶部战场与大地图切换'],['battle-navigation-confirm','confirm-mobile','切换前确认目标与交还委托'],['battle-navigation-loading','switch-loading','等待实际部队画面加载']]){
    const file=`images/player-actions/${id}.webp`;await sharp(`${out}/${name}.png`).webp({quality:86}).toFile('docs/'+file);
    manifest[id]={title,file,group:'navigation',sample:'双战场机制演示，军团按测试夹具接近实际目标；延迟部队准备以实拍加载条，非自然局性能证据',viewport:name.includes('mobile')?{width:844,height:390}:{width:1440,height:900},capturedAt:new Date().toISOString(),sourceHash};

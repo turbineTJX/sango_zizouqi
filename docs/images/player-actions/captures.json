@@ -278,14 +278,14 @@
   "transport-relay": {
     "title": "地图选择接力城后的预览",
     "file": "images/player-actions/transport-relay.webp",
-    "group": "logistics",
-    "sample": "官渡剧本演示开局",
+    "group": "mapTargets",
+    "sample": "官渡曹操开局，袁涣从许昌出发，选择洛阳接力至陈留",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:44:25.883Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T01:24:12.874Z",
+    "sourceHash": "e973dd58b85024435e1ff8f61a97da11cd2159298fcda8a0a1e7c4d6c7c2fb9b"
   },
   "transport-review": {
     "title": "运输核阅与最终下令",
@@ -380,8 +380,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:25:57.779Z",
-    "sourceHash": "ff6130759be7435252e51e7a86a99ec433b01e59e1210506abaac233b1ca24ec"
+    "capturedAt": "2026-12-27T01:23:51.936Z",
+    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   },
   "expedition-landscape": {
     "title": "横屏选队与对照",
@@ -392,8 +392,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-17T15:13:15.789Z",
-    "sourceHash": "75c55723329d30e882ca9ecbc34d1481de4e05b66916666ca161bf760b5d68e2"
+    "capturedAt": "2026-12-27T01:23:52.555Z",
+    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   },
   "expedition-roles": {
     "title": "军团长与军师任命",
@@ -416,8 +416,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:27:18.225Z",
-    "sourceHash": "ac7978f0b899b4dad88d89533663e5c423a086d9c5f56bb7ae4fb9d6c544a73b"
+    "capturedAt": "2026-12-27T01:24:05.508Z",
+    "sourceHash": "e973dd58b85024435e1ff8f61a97da11cd2159298fcda8a0a1e7c4d6c7c2fb9b"
   },
   "expedition-review": {
     "title": "出征最终费用与路线核阅",
@@ -830,26 +830,26 @@
   "bandit": {
     "title": "贼寨情报、随机武将通用头像与选择派出城",
     "file": "images/player-actions/bandit.webp",
-    "group": "proposals",
-    "sample": "斥候实际执行后发现贼寨的隔离演示存档",
+    "group": "bandits",
+    "sample": "群雄讨董，李典探明尉氏贼寨，次旬由陈留出征",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T15:58:04.413Z",
-    "sourceHash": "3379e9cd610734a0c8559c34c600cb36e7db0c0c5f963bd550693d294db58849"
+    "capturedAt": "2026-12-27T01:24:09.548Z",
+    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   },
   "bandit-expedition": {
     "title": "讨伐沿用出征选队流程",
     "file": "images/player-actions/bandit-expedition.webp",
-    "group": "proposals",
-    "sample": "斥候实际执行后发现贼寨的隔离演示存档",
+    "group": "bandits",
+    "sample": "群雄讨董，李典探明尉氏贼寨，次旬由陈留出征",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-08T15:58:06.447Z",
-    "sourceHash": "3379e9cd610734a0c8559c34c600cb36e7db0c0c5f963bd550693d294db58849"
+    "capturedAt": "2026-12-27T01:24:10.093Z",
+    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   },
   "lobby": {
     "title": "游戏主菜单",
@@ -1760,8 +1760,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:24:37.141Z",
-    "sourceHash": "ea02fe02ab113c3eb519607ee3d11115b5d160fb322b1f68cdea898c61a7338b"
+    "capturedAt": "2026-12-27T01:24:15.052Z",
+    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
   },
   "battle-navigation-confirm": {
     "title": "切换前确认目标与交还委托",
@@ -1772,8 +1772,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-26T09:24:37.182Z",
-    "sourceHash": "ea02fe02ab113c3eb519607ee3d11115b5d160fb322b1f68cdea898c61a7338b"
+    "capturedAt": "2026-12-27T01:24:15.082Z",
+    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
   },
   "battle-navigation-loading": {
     "title": "等待实际部队画面加载",
@@ -1784,8 +1784,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:24:37.304Z",
-    "sourceHash": "ea02fe02ab113c3eb519607ee3d11115b5d160fb322b1f68cdea898c61a7338b"
+    "capturedAt": "2026-12-27T01:24:15.185Z",
+    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
   },
   "battle-help-basics": {
     "title": "战场指引 · 入门",
@@ -2828,8 +2828,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:19:57.750Z",
-    "sourceHash": "2c822ef400cc433a80959ad841004a4973a20b2a7bb9a0dfa226072626301c79"
+    "capturedAt": "2026-12-27T01:01:28.165Z",
+    "sourceHash": "5ee02018ab6962701a3e7ec6e185903713f35e598fee884117b779f4bb9a7d94"
   },
   "archive-export-selection": {
     "title": "在首页按剧本、势力和日期选择导出存档",
@@ -4114,5 +4114,29 @@
     },
     "capturedAt": "2026-12-26T13:32:50.984Z",
     "sourceHash": "9cad2911589911381e1b744e2437ae24ca7ec58dbd64a72b9f7987ebd4342683"
+  },
+  "battle-return": {
+    "title": "亲自指挥结束后查看本方战果，回到地图继续行军",
+    "file": "images/player-actions/battle-return.webp",
+    "group": "navigation",
+    "sample": "群雄讨董，李典侦察尉氏后由夏侯渊率一队讨寨。隔离演示局从最后一击前继续战斗",
+    "viewport": {
+      "width": 1424,
+      "height": 921
+    },
+    "capturedAt": "2026-12-27T01:24:15.014Z",
+    "sourceHash": "cf39ca26fc3e3e38aaf30110fa2a44c0c2c97da304c714593bb26aec07f7541b"
+  },
+  "bandit-target": {
+    "title": "核对从陈留到尉氏贼寨的路线与终点",
+    "file": "images/player-actions/bandit-target.webp",
+    "group": "bandits",
+    "sample": "群雄讨董，李典探明尉氏贼寨，次旬由陈留出征",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T01:24:11.460Z",
+    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   }
 }

@@ -94,7 +94,7 @@ if(group==='reports')files.push('report-scene.mjs','city-scene.mjs','town-layout
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
 if(['sceneArt','mapSelection','construction','mapTargets'].includes(group))files.push('ui-theme.css','ui-ink-tokens.css','map-gpu-resources.mjs','map-3d-country.mjs','map-3d-country-renderer.mjs','map-3d-country-shaders.mjs','map-3d-gl.mjs','map-3d-geometry.mjs','strategic-map-camera.mjs','map-3d-renderer.mjs','map-3d-terrain.mjs','map-3d-shaders.mjs','map-detail-level.mjs','road-network-view.mjs');
-if(group==='mapTargets')files.push('art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','map-target-picker.mjs','assets/manifest.json');
+if(['mapTargets','bandits','formation'].includes(group))files.push('art-strategic-map.mjs','map-gpu-renderer.mjs','map-screen-labels.mjs','map-label-layout.mjs','map-target-picker.mjs','assets/manifest.json');
 if(['formations','siegeDeployment'].includes(group))files.push('engine.mjs','battle-formations.mjs','data/design/battle-formations.mjs','unit-stats.mjs','battle-presentation.css');
 if(group==='battle-review')files.push('engine.mjs','scenario-deployment.mjs','stratagem-area.mjs','battle-journal.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
 if(group==='reinforcements')files.push('engine.mjs','strategic-campaign.mjs','battlefield.mjs','reinforcement-arrival.mjs','battle-experience-view.mjs','historical-battle-library.mjs','data/design/historical-battles.mjs','styles.css');
@@ -1742,18 +1742,19 @@ const groups={
   await page.setViewportSize({width:390,height:844});await shot('technology-details-mobile','手机查看进阶科技效果与缺少条件','[data-technology="militarySupply"]');
  },
  async bandits(){
-  const b=newCampaign(521200,'guandu-200'),camp=b.campaign.bandits.camps.find(c=>c.nodeId==='junction:chenliu:xuchang');
-  assert.equal(dispatchScout(b,'xuchang',scoutCandidates(b,'xuchang')[0].unit.id,camp.nodeId),null);
+  const b=newCampaign(521200,'coalition-190','cao'),camp=b.campaign.bandits.camps.find(c=>c.nodeId==='junction:chenliu:xuchang');
+  assert.equal(dispatchScout(b,'chenliu','person-610',camp.nodeId),null);
   assert.equal(beginExecution(b),null);
-  for(let i=0;i<20&&!b.campaign.bandits.observations.cao?.[camp.id];i++){
-   if(b.campaign.phase==='planning')assert.equal(beginExecution(b),null);
-   advanceCampaignDay(b);
-  }
-  assert.ok(b.campaign.bandits.observations.cao?.[camp.id]);await load(b,'斥候实际执行后发现贼寨的隔离演示存档');
+  for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(b).dayEnded);
+  assert.ok(b.campaign.bandits.observations.cao?.[camp.id]);await load(b,'群雄讨董，李典探明尉氏贼寨，次旬由陈留出征');
+  await waitForMap();
   await page.locator(`[data-action="bandit-open"][data-camp="${camp.id}"]`).press('Enter');
   await page.locator('.modal-body [data-art-portrait] img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();})));
   await shot('bandit','贼寨情报、随机武将通用头像与选择派出城');
-  await page.locator(`[data-bandit-target="${camp.nodeId}"][data-town="xuchang"]`).click();await shot('bandit-expedition','讨伐沿用出征选队流程');
+  await page.locator(`[data-bandit-target="${camp.nodeId}"][data-town="chenliu"]`).click();await shot('bandit-expedition','讨伐沿用出征选队流程');
+  await page.locator('[data-command-army-unit="yuanxia"]').check();
+  await click('campaign-command-next');await click('campaign-command-next');await waitForMap();
+  await shot('bandit-target','核对从陈留到尉氏贼寨的路线与终点');
  },
  async playback(){
   const s=newCampaign(81,'coalition-190','cao');

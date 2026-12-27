@@ -16,6 +16,8 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
   const units=[...b.sides.flatMap(s=>s.units),...battleBuildings(b)];
   return units.flatMap(u=>{
     const old=before.get(u.id),own=hits.filter(e=>e.to===u.id),changes=[];
+    const sum=key=>own.reduce((n,e)=>n+(e[key]||0),0);
+    const drained=sum('intentDrained'),intent=old?u.intent-old.intent:null;
     changes.push(...own.filter(e=>e.tacticCooperation||e.tacticUseChange||(e.openingTrigger&&!e.intentDrained)).map(e=>e.text));
     if(old){
       for(const [key,s] of Object.entries(u.statuses)){
@@ -36,13 +38,11 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
         }
       }
       for(const key of Object.keys(old.statuses))if(old.statuses[key].until>b.tick&&!u.statuses[key])changes.push(['shield','illusion'].includes(key)?`${STATUS_DISPLAY[key].name}耗尽`:`解除${STATUS_DISPLAY[key]?.name||key}`);
-      const intent=u.intent-old.intent;
-      if(intent&&!own.some(e=>e.intentDrained&&intent===-e.intentDrained))changes.push(`战意 ${intent>0?'+':'−'}${Math.abs(intent)}`);
+      if(intent&&!drained)changes.push(`战意 ${intent>0?'+':'−'}${Math.abs(intent)}`);
       const reductions=Object.keys(old.ready).map(id=>old.ready[id]-(u.skillReady[id]??old.ready[id])).filter(n=>n>0);
       if(reductions.length)changes.push(`冷却缩短最多 ${Math.max(...reductions)}回合`);
       if(old.x!==u.x||old.y!==u.y)changes.push(`位移至 ${u.x+1},${u.y+1}`);
     }
-    const sum=key=>own.reduce((n,e)=>n+(e[key]||0),0);
     const damage=sum('damage'),healing=sum('healing'),repaired=sum('repaired'),absorbed=sum('shieldAbsorbed');
     for(const e of own.filter(e=>e.resolution)){
       const r=e.resolution;
@@ -52,7 +52,13 @@ export function tacticOutcome(b, caster, before, events, {includeOngoing=false}=
     if(crit)changes.push(`${crit.critical?'暴击 '+percentText(POWER_RULES.criticalMultiplier):'未暴击'}（暴击率 ${percentText(crit.critChance)}${own.filter(e=>e.critical).length>1?'，多段共用判定':''}）`);
     if(sum('shieldRemoved'))changes.push('削去护盾 '+sum('shieldRemoved'));
     if(sum('intentOverflow'))changes.push('战意溢出 '+sum('intentOverflow'));
-    if(sum('intentDrained'))changes.push('扣减战意 '+sum('intentDrained'));
+    if(drained){
+      if(intent===null||intent===-drained)changes.push('扣减战意 '+drained);
+      else{
+        const net=intent===0?'不变':`净${intent>0?'增':'减'} ${Math.abs(intent)}`;
+        changes.push(`战意${net}（战法扣减 ${drained}）`);
+      }
+    }
     if(sum('intentDenied'))changes.push(`${own.find(e=>e.intentBlock).intentBlock}：阻止受击战意 +${sum('intentDenied')}`);
     const traitChanges=new Set(traitResults.filter(t=>t.id===u.id).flatMap(t=>t.changes));
     const attributed=changes.filter(text=>!traitChanges.has(text));

@@ -22,6 +22,25 @@ test('real ordinary attack and trait results enter saved journal once and retain
  const copy=validateSave(structuredClone(s));assert.deepEqual(copy.battle.logs,b.logs);
  for(let i=0;i<12&&!b.result;i++){stepBattle(b);stepBattle(copy.battle);}assert.deepEqual(b,copy.battle);
 });
+test('纪灵怒喝 states the net intent change and drain together for both targets',()=>{
+ const entry=id=>({id,type:'spear',troops:3000,level:1});
+ const {battle:b}=createScenario('custom-battle',713,20,null,{seed:713,terrain:'land',ownTeam:[entry('person-147')],enemyTeam:[entry('person-70'),entry('dun')]});
+ const [u]=b.sides[0].units,[first,second]=b.sides[1].units;
+ Object.assign(u,{x:4,y:3,intent:34});Object.assign(first,{x:5,y:3,intent:40});Object.assign(second,{x:5,y:2,intent:40});
+ for(const a of [u,first,second]){a.cooldown=999;a.skillReady=Object.fromEntries(a.tactics.map(key=>[key,999]));}
+ u.skillReady.warCry=0;assert.equal(lockDeployment(b),null);
+ for(let i=0;i<5&&!b.logs.some(e=>e.kind==='tactic');i++)stepBattle(b);
+ const lines=b.logs.filter(e=>e.kind==='tactic');
+ assert.equal(lines.length,2);
+ for(const target of [first,second]){
+  const {text}=lines.find(e=>e.text.includes(target.name+'：'));
+  assert.equal(target.intent,33);
+  assert.match(text,/战意净减 7（战法扣减 9）/);
+  assert.match(text,/混乱/);
+  assert.doesNotMatch(text,/；扣减战意|战意 −/);
+ }
+ assert.equal(b.moments.find(e=>e.moment==='officer').text.match(/战意净减 7（战法扣减 9）/g)?.length,2);
+});
 test('journal bounds are shared by routine battle messages and structured results',()=>{
  const b={tick:9,logs:[]};for(let i=0;i<400;i++)appendBattleLog(b,'记录 '+i,i%2?'attack':'event');
  assert.equal(b.logs.length,BATTLE_LOG_LIMIT);assert.equal(b.logs[0].text,'记录 399');

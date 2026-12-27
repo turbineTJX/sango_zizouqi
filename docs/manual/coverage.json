@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 320,
-  "referenceHash": "a28f051e81644e38dde1afa19038544bca2b13811b97ed35881383c15d885524",
+  "screenshots": 322,
+  "referenceHash": "932dd18daa4d95ccdb5b0d5004171e9b6097d5a34cd4e7b842f6534b3acd5f3f",
   "items": [
     {
       "id": "action-85",
@@ -473,6 +473,7 @@
         "bandit",
         "bandit-expedition",
         "expedition-roles",
+        "bandit-target",
         "expedition-review"
       ]
     },
@@ -947,6 +948,7 @@
       "id": "action-83",
       "name": "核阅战果",
       "screenshots": [
+        "battle-return",
         "lesson-review",
         "standalone-report",
         "reinforcement-report",

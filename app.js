@@ -41,7 +41,7 @@ import {battleReportMarkup} from './battle-report-view.mjs';
 import {offersScoutLesson,scoutLessonStage,scoutLessonReport} from './opening-scout-lesson.mjs';
 import {battleJournalMarkup} from './report-presentation.mjs';
 import {captureScenarioDeployment,restoreScenarioDeployment} from './scenario-deployment.mjs';
-import {activityReportMarkup} from './reward-presentation.mjs';
+import {activityReportMarkup,outcomeReportData} from './reward-presentation.mjs';
 import {reportSceneMarkup,reportBuildingView} from './report-scene.mjs';
 import {pendingReportDecisions,acknowledgeDomesticAlerts,domesticAlertsMarkup} from './domestic-feedback.mjs';
 import {recentActivityReports} from './activity-nodes.mjs';
@@ -423,6 +423,7 @@ const saveCurrent=()=>save(true,{refreshMap:false});
 // overwrite. The paused state remains exportable and the next explicit save can retry.
 const saveOnBackground=()=>automaticSnapshots.get(state)?.failed?false:saveCurrent();
 function openArchives(exporting=false){
+  ui.archiveFromSettings=ui.modal==='settings';
   ui.paused=true;ui.archiveExporting=exporting;ui.archiveConfirm=null;ui.archiveEntries=null;ui.archiveError=null;
   if(ui.mode!=='lobby'){
     const summary=archiveSummary(state);
@@ -990,20 +991,23 @@ function restoreStrategicScreen(){
  $('#app').replaceChildren(parkedWorld);parkedWorld=null;
  return true;
 }
-function render(keepMap=false,daySource=null) {
+function render(keepMap=false,daySource=null,settledBattleId=null) {
   syncGeneratedPortraits();
   const observedWorld=ui.observedBattleId&&state.campaign&&!state.battle&&!state.finished&&!isPlanning(state)?intelligenceWorld(state):null;
   const observed=observedWorld&&activeBattles(observedWorld).find(r=>r.id===ui.observedBattleId);
   if(!observed)ui.observedBattleId=null;
   const scene=state.campaign&&ui.mode!=='lobby'?(state.battle?'battle:'+state.battle.id:observed?'observe:'+observed.id:'map'):null;
   if(scene&&scene!==renderedScene&&!sceneLoading.busy){
-   const continueNavigation=ui.navigationContinue===scene;ui.navigationContinue=null;
+   const world=state,continueNavigation=ui.navigationContinue===scene;ui.navigationContinue=null;
+   const current=()=>world===state&&renderedScene===scene&&!automaticSnapshots.get(world)?.failed;
    ui.paused=true;
    void sceneLoading.run(state.battle||observed?'正在进入战场':'正在返回大地图',async report=>{
     render();
     let artLayer;
     do{artLayer=battleArt;await artLayer?.whenReady(report);await waitForSceneImages($('#app'),report);}while(artLayer!==battleArt);
-   }).catch(error=>toast(error.message,'error')).finally(()=>{if(continueNavigation)resumeCampaignNavigation(scene);});
+   }).then(()=>{
+    if(settledBattleId&&scene==='map'&&current())showBattleOutcome(settledBattleId);
+   }).catch(error=>toast(error.message,'error')).finally(()=>{if(continueNavigation&&current())resumeCampaignNavigation(scene);});
    return;
   }
   renderedScene=scene;
@@ -1523,7 +1527,10 @@ function renderModal() {
   if(ui.modal==='domestic-direction')html=modalShell(DIRECTIONS[ui.domesticDirection]||'内政方向',state.cities.find(c=>c.id===ui.city)?.name||'',domesticDirectionMarkup(state,ui.city,ui.domesticDirection),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='city-personnel')html=modalShell((state.cities.find(c=>c.id===ui.personnelCity)?.name||'据点')+' · 武将','',cityRosterMarkup(state,ui,ui.personnelCity),'',true);
   if(ui.modal==='campaign-personnel')html=modalShell('麾下武将','',campaignRosterMarkup(state,ui),'',true);
-  if(ui.modal==='campaign-picker'){const p=ui.officerPick,route=commandRoute(state,p),a=p.task==='expedition'?{...cityForce(state.cities.find(c=>c.id===p.city)),units:p.selected.map(id=>state.cities.find(c=>c.id===p.city).units.find(u=>u.id===id)).filter(Boolean),leader:p.leader,advisor:p.advisor,}:state.armies.find(a=>a.id===p.armyId);p.mapUI||={strategicMapView:ui.strategicMapView&&Math.min(ui.strategicMapView.width,ui.strategicMapView.height)<=360?{...ui.strategicMapView}:centeredMapView(mapNode(state,p.city),360,360)};p.mapUI.city=p.destination||p.city;p.mapUI.army=p.armyId;p.mapUI.strategyTab=!p.destination&&p.task==='march'?'army':'city';const projected=a&&p.task==='march'?commandMarchPreview(state,a,p):a;const preview=projected&&route?{...projected,location:projected.travel?projected.location:route.from,travel:projected.travel||null,route:projected.travel?[projected.travel.to,...route.route]:route.route,roadPolicy:p.policy}:projected;const screen=mapCommand?commandScreen(p.mapUI,preview):null;
+  if(ui.modal==='campaign-picker'){const p=ui.officerPick,route=commandRoute(state,p),a=p.task==='expedition'?{...cityForce(state.cities.find(c=>c.id===p.city)),units:p.selected.map(id=>state.cities.find(c=>c.id===p.city).units.find(u=>u.id===id)).filter(Boolean),leader:p.leader,advisor:p.advisor,}:state.armies.find(a=>a.id===p.armyId);p.mapUI||={strategicMapView:ui.strategicMapView&&Math.min(ui.strategicMapView.width,ui.strategicMapView.height)<=360?{...ui.strategicMapView}:centeredMapView(mapNode(state,p.city),360,360)};
+   p.mapUI.city=p.destination||p.city;
+   p.mapUI.commandRoute=route&&['march','expedition'].includes(p.task)?[route.from,...route.route]:null;
+   p.mapUI.army=p.armyId;p.mapUI.strategyTab=!p.destination&&p.task==='march'?'army':'city';const projected=a&&p.task==='march'?commandMarchPreview(state,a,p):a;const preview=projected&&route?{...projected,location:projected.travel?projected.location:route.from,travel:projected.travel||null,route:projected.travel?[projected.travel.to,...route.route]:route.route,roadPolicy:p.policy}:projected;const screen=mapCommand?commandScreen(p.mapUI,preview):null;
    const m=commandMarkup(state,ui,screen?.map||'');
    if(mapCommand){screen.show('<main class="map-command-screen"><header><h1>'+m.title+'</h1>'+(m.subtitle?'<p>'+m.subtitle+'</p>':'')+'</header>'+m.body+(m.footer?'<footer class="map-command-footer">'+m.footer+'</footer>':'')+'</main>');attachCommandRouteEditor(p);mapCommandScroll.restore($('#app'),JSON.stringify([p.task,p.city,p.armyId]));restoreInteractionFocus($('#app'),mapFocusSnapshot,{fallback:false});pageGuides.schedule();return;}html=modalShell(m.title,m.subtitle,m.body,m.footer,true);}
   if(ui.modal==='military-flow'){const m=militaryFlowMarkup(state,ui.militaryFlow);html=modalShell(m.title,'',m.body,m.footer,true);}
@@ -1544,7 +1551,10 @@ function renderModal() {
   }
   if (ui.modal === 'journal') html = modalShell('日志', '', state.campaign?campaignJournalMarkup(state,ui.journalTab):`<div class="journal">${state.logs.map(l => `<div class="${l.type}"><p>${esc(l.text)}</p></div>`).join('')}</div>`,'',true);
   if (ui.modal === 'settings') html = modalShell('游戏设置', currentScenario()?.name||'', `<h3 class="settings-section-title">存档</h3><div class="settings-actions"><button data-action="save" ${ui.mode==='lobby'?'disabled':''} title="新建命名存档或覆盖已有存档">${icon('save')}保存</button><button data-action="load" title="查看手动存档与自动存档">${icon('scroll')}读取</button><button data-action="export" title="下载 JSON 文件">${icon('upload')}导出</button><button data-action="import" title="选择 JSON 文件">${icon('download')}导入</button></div><p id="import-status" role="status" hidden>正在读取存档…</p><div class="settings-divider"></div><div class="reset-row"><button class="button danger" data-action="${state.testScenario?'retry-scenario':'reset-confirm'}">${state.testScenario?'重开本役':'新开一局'}</button></div>${pageGuides.settingsMarkup()}<input type="file" id="import-file" accept=".json,application/json" hidden>`);
-  if(ui.modal==='archives')html=modalShell(ui.archiveExporting?'导出存档':'游戏存档','',archiveListMarkup(),'<button class="button secondary" data-action="settings">返回设置</button>',true);
+  if(ui.modal==='archives'){
+    const back=ui.archiveFromSettings?'<button class="button secondary" data-action="settings">返回设置</button>':'<button class="button secondary" data-action="close">返回</button>';
+    html=modalShell(ui.archiveExporting?'导出存档':'游戏存档','',archiveListMarkup(),back,true);
+  }
   if(ui.modal==='archive-confirm'&&ui.archiveConfirm){const q=ui.archiveConfirm;html=modalShell(q.kind==='delete'?'删除存档':'覆盖存档','',`<p>${q.kind==='delete'?`删除「${esc(q.name)}」后无法恢复。`:`用当前进度覆盖「${esc(q.name)}」？`}</p>`,`<button class="button secondary" data-action="archive-cancel">取消</button><button class="button ${q.kind==='delete'?'danger':'primary'}" data-action="archive-confirm">${q.kind==='delete'?'删除':'覆盖'}</button>`);}
   if (ui.modal === 'reset') html = modalShell('新开一局', '', '<p class="modal-intro">新局将覆盖自动存档，手动存档保留。</p>', '<button class="button secondary" data-action="settings">取消</button><button class="button primary" data-action="reset">开始</button>');
   if (ui.modal === 'encounter' && state.pending) {
@@ -2678,6 +2688,13 @@ function restoreCampaignConfirmation(){
 function campaignPlaybackBlocked(){
  return !!(state.finished||isPlanning(state)||ui.modal||ui.textDetails||pageGuides.isOpen||document.hidden||(state.battle||ui.observedBattleId)&&battlePortrait.matches||pendingArmyAppointments(state).length||activeBattles(state).some(r=>r.awaiting||r.battle.reinforcementCouncil||r.control==='manual'&&!r.battle.deploymentLocked));
 }
+function showBattleOutcome(id){
+ // Use the same faction receipt as the journal, even when allied armies fought together.
+ const event=recentActivityReports(state).find(n=>n.category==='battle'&&n.phase==='settled'&&n.result.battleId===id);
+ if(!event)return;
+ const name=battleRecord(state,id)?.name||'战斗';
+ toast(`${name}结束，${outcomeReportData(state,event).title}，余兵${fmt(event.result.stats.remaining)}人。`);
+}
 function resumeCampaignNavigation(scene){
  if(renderedScene!==scene||!state.campaign)return;
  ui.paused=campaignPlaybackBlocked()||pendingDomesticProposals(state).length>0;ui.lastTime=performance.now();
@@ -3128,7 +3145,7 @@ function runCampaignClock(){
   const now=performance.now(),delay=watching?(battleFx?.stepDelay(COMBAT.stepMs)??COMBAT.stepMs/ui.speed):MAP_DAY_MS;
   if(now-ui.lastTime<delay)return;ui.lastTime=now;
   if(!watching&&typeof Worker!=='undefined'){void calculateCampaign('day');return;}
-  const previous=state.battle,day=state.campaign.day;
+  const previous=state.battle,focusId=state.campaign.focusId,day=state.campaign.day;
   const result=watching?advanceCampaignStep(state):advanceCampaignDay(state);
   mapMarchDay=state.campaign.day;
   if(result.proposals)ui.domesticProposalDeferred=false;
@@ -3148,7 +3165,13 @@ function runCampaignClock(){
    if(day!==state.campaign.day)save();
    return;
   }
-  if(domesticAlert||previous!==state.battle||!state.battle||result.encounter||result.reinforcement){if(result.encounter||result.reinforcement)ui.strategyTab='battles';render();}
+  if(domesticAlert||previous!==state.battle||!state.battle||result.encounter||result.reinforcement){
+   if(result.encounter||result.reinforcement)ui.strategyTab='battles';
+   // A turn boundary can also clear the focus without ending the battle.
+   const settledBattleId=previous?.result&&!state.battle?focusId:null;
+   if(settledBattleId&&!ui.paused)ui.navigationContinue='map';
+   render(false,null,settledBattleId);
+  }
   else updateBattle();
   if(day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment||previous!==state.battle)save();
 }

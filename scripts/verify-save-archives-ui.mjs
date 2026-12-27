@@ -15,6 +15,50 @@ const start=async(scenario,faction)=>{await action('strategy').click();await pag
 const archives=async()=>{await action('settings').first().click();await action('save').click();};
 const create=async name=>{await page.locator('#archive-name').fill(name);await action('archive-create').click();await row(name).waitFor();};
 const row=name=>page.locator('.archive-card').filter({has:page.locator('h3',{hasText:name})});
+async function returnFromArchives(page,fromSettings=false){
+ const back=page.locator('.modal-footer button');
+ assert.equal(await back.innerText(),fromSettings?'返回设置':'返回');
+ await back.click();
+ if(fromSettings)await page.getByRole('dialog',{name:'游戏设置'}).waitFor();
+ else assert.equal(await page.locator('#overlay-root [role="dialog"]').count(),0);
+}
+async function checkLobbyArchives(){
+ const direct=async()=>{
+  await action('load').click();
+  await page.locator('.archive-empty').first().waitFor();
+  assert.equal(await page.locator('.archive-empty').count(),2);
+  await returnFromArchives(page);
+  assert.ok(await action('load').evaluate(button=>document.activeElement===button));
+ };
+ await direct();
+ await action('settings').click();
+ for(const entry of ['load','export']){
+  await page.locator(`.settings-actions [data-action="${entry}"]`).click();
+  await page.locator('.archive-empty').first().waitFor();
+  await returnFromArchives(page,true);
+ }
+ await page.locator('.settings-actions [data-action="load"]').click();
+ await page.keyboard.press('Escape');
+ await page.locator('.main-menu [data-action="load"]').click();
+ await page.getByRole('button',{name:'关闭弹窗'}).click();
+ await action('strategy').click();
+ const scenario=page.locator('.scenario-ribbon[data-scenario="coalition-190"]');
+ await scenario.hover();
+ assert.equal(await scenario.getAttribute('aria-current'),'true');
+ await direct();
+ assert.equal(await scenario.getAttribute('aria-current'),'true');
+ assert.equal(await page.locator('.scenario-landscape').getAttribute('data-scenario-preview'),'coalition-190');
+ await scenario.click();
+ const faction=page.locator('button[data-action="select-national-faction"][data-faction="cao"]');
+ await faction.click();
+ await page.locator('#national-observer').check();
+ await direct();
+ assert.equal(await faction.getAttribute('aria-pressed'),'true');
+ assert.ok(await page.locator('#national-observer').isChecked());
+ await page.locator('#national-observer').uncheck();
+ await action('national-back').click();
+ await action('lobby').click();
+}
 const loaded=async(faction,name)=>{await page.locator('.sovereign-identity h1').filter({hasText:name}).waitFor();await page.locator('.archive-card').first().waitFor({state:'detached'});await page.waitForFunction(async faction=>{const {readSavedGame}=await import('/save-storage.mjs');return JSON.parse(await readSavedGame('sango-sovereign-v2')).campaign.playerFaction===faction;},faction);assert.equal(await page.locator('.sovereign-identity h1').innerText(),name);};
 try{
  const base=process.env.GAME_URL||'http://127.0.0.1:4329';
@@ -22,7 +66,7 @@ try{
  idle.on('pageerror',e=>errors.push(e.message));
  await idle.goto(base);await idle.locator('[data-action="exit-game"]').click();
  await idle.getByText('请关闭当前游戏标签页',{exact:true}).waitFor();
- await page.goto(base);await action('load').click();await page.locator('.archive-empty').first().waitFor();assert.equal(await page.locator('.archive-empty').count(),2);await action('close').click();
+ await page.goto(base);await checkLobbyArchives();
  await start('guandu-200','yuan');await archives();await create('袁绍 · 北方开局');assert.equal(await row('袁绍 · 北方开局').count(),1);
  const first=await snapshot(),key=Object.keys(first).find(k=>k.startsWith('sango-manual-save-v1:'));
  const nationalKey='sango-sovereign-v2';
@@ -43,6 +87,10 @@ try{
  },nationalKey);
  const versionBeforeLoad=await nationalVersion();
  await idle.locator('[data-action="load"]').click();
+ await idle.locator(`[data-action="archive-delete"][data-key="${key}"]`).click();
+ await idle.keyboard.press('Escape');
+ await returnFromArchives(idle);
+ await idle.locator('[data-action="load"]').click();
  await idle.locator('[data-action="archive-load"][data-key="'+nationalKey+'"]').click();
  await idle.getByText('已读取所选存档，游戏已暂停',{exact:true}).waitFor();
  assert.equal(await nationalVersion(),versionBeforeLoad,'loading an automatic slot retains its committed revision');
@@ -50,6 +98,8 @@ try{
  assert.equal(await nationalVersion(),versionBeforeLoad,'leaving an unchanged restored slot retains its revision');
  assert.equal((await snapshot())[key],first[key]);await page.screenshot({path:`${out}/desktop.png`,fullPage:true});
  await row('袁绍 · 北方开局').locator('[data-action="archive-overwrite"]').click();await action('archive-cancel').click();assert.equal((await snapshot())[key],first[key]);
+ await returnFromArchives(page,true);
+ await page.locator('.settings-actions [data-action="load"]').click();
  await row('袁绍 · 北方开局').locator('[data-action="archive-load"]').click();await loaded('yuan','袁绍');
  const currentNational=(await snapshot())[nationalKey];
  await idle.locator('[data-action="campaign-lobby"]').click();

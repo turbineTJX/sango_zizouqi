@@ -61,7 +61,7 @@ export function tacticHighlights(events){
   // Match applied statuses, never the chance roll, immunity or overflow.
   const control=changes.find(s=>/^(混乱|眩晕|封技|定身|灼烧|破甲)( |（|$)/u.test(s));
   const buff=changes.find(s=>/^(护盾 |方阵（|突进（|坚定（|减伤（|无敌（|解除|削去护盾 |扣减战意 )/u.test(s));
-  const intent=changes.find(s=>/^战意 [−+]\d+$/.test(s));
+  const intent=changes.find(s=>/^战意(?: [−+]\d+$|净[增减] |不变（)/.test(s));
   const effect=(control||buff||intent||'').split(/[（：]/u)[0];
   const amount=damage?(first.structure?'耐久 −':'损兵 ')+damage:healing?'恢复 '+healing:absorbed?'吸收 '+absorbed:'';
   const detail=fallen?(first.structure?'摧毁':'溃败'):effect;

@@ -3,11 +3,51 @@ import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 
 import {mkdir} from 'node:fs/promises';
+import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {serializeCampaign} from '../strategic-campaign.mjs';
+import {weishiBattle} from '../tests/helpers/weishi-battle.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const skipOnboarding=page=>page.addInitScript(()=>{
   localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));
 });
+async function checkCampaignOpening(browser){
+  const state=weishiBattle(),id='yuanxia';
+  const page=await browser.newPage({viewport:{width:1424,height:921},serviceWorkers:'block'}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));await skipOnboarding(page);
+  await addSaveFixture(page,(raw,seedSave)=>seedSave('sango-sovereign-v2',raw),serializeCampaign(state));
+  await page.goto('http://127.0.0.1:4196/#strategy');
+  await page.locator('#campaign-view-target').waitFor();
+  await page.locator('dialog.scene-loading[open]').waitFor({state:'hidden'});
+  const toggle=page.locator('#battle-playback [data-action="show-council"]');
+  await toggle.click();await page.locator('[data-formation="wings"]').click();await toggle.click();
+  const unit=page.locator(`[data-unit="${id}"]`),cell=page.locator('[data-deploy-x="4"][data-deploy-y="1"]');
+  await unit.dragTo(cell);
+  const position=element=>element.evaluate(el=>[el.style.left,el.style.top]);
+  assert.deepEqual(await position(unit),await position(cell));
+  // Inspect the first frame and the next paint, before movement can hide a stale offset.
+  const frames=await unit.evaluate(async el=>{
+    const read=()=>{
+      const bottom=document.querySelector('#battle-header').getBoundingClientRect().bottom;
+      return [...el.querySelectorAll('.map-portrait-row,.map-health-bar,.map-intent-pips')].map(node=>node.getBoundingClientRect().top-bottom);
+    };
+    const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(read())));
+    const before=await nextFrame();
+    document.querySelector('#battle-playback [data-action="pause"]').click();
+    return [before,await nextFrame(),await nextFrame()];
+  });
+  assert.equal(await unit.getAttribute('draggable'),'false');
+  assert.ok(frames.every(gaps=>gaps.length===3&&gaps.every(gap=>gap>=2)),JSON.stringify(frames));
+  await unit.locator('.map-portrait-row').hover();
+  const order=unit.locator('.unit-current-action');await order.waitFor();
+  const header=await page.locator('#battle-header').boundingBox();
+  assert.ok((await order.boundingBox()).y>=header.y+header.height,'the hovered order also clears the header');
+  await page.screenshot({path:'outputs/target-selection-ui/campaign-opening.png'});
+  await unit.locator('.map-portrait-row').click();
+  assert.equal(await page.locator('#inspect-unit').inputValue(),id);
+  assert.deepEqual(errors,[]);await page.close();
+  console.log('Campaign deployment passed: top wing portrait, health and intent clear the header when combat starts.');
+}
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'4196'},stdio:'pipe',windowsHide:true});
 let browser;
 try {
@@ -104,6 +144,7 @@ try {
   await touch.screenshot({path:'outputs/target-selection-ui/deployment-touch-mobile.png'});
   await touch.locator('[data-action="pause"]').tap();await touch.locator('.arena-page:not(.is-deploying)').waitFor();await touch.locator('[data-action="pause"]').click();const lockedUnit=touch.locator('.battle-unit.side-0').first(),lockedPosition=await position(lockedUnit);assert.equal(await lockedUnit.getAttribute('draggable'),'false');await drag(lockedUnit.locator('.map-portrait-row'),touch.locator('.arena-title'));assert.deepEqual(await position(lockedUnit),lockedPosition);assert.equal(await touch.locator('.deployment-drag-ghost').count(),0,'battle lock also disables touch dragging');
   assert.deepEqual(touchErrors,[]);await mobile.close();console.log('Touch deployment passed: tap details, immediate finger drop, visible bonds, portraits/models, reserves, cancellation, invalid drops and battle lock.');
+  await checkCampaignOpening(browser);
 } finally {
   await browser?.close();server.kill();
 }

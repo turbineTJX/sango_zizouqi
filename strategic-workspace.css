@@ -674,7 +674,22 @@ body:has(.strategy-map-first){overflow:hidden}
 .army-appointment>button{justify-self:start}
 .expedition-selection .personal-bonds h4{display:none}.expedition-selection .personal-bonds{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;border:0;background:none}.expedition-selection .personal-bonds button{font-size:12px}
 .command-flow .expedition-selection .personnel-table .ability-link{display:inline-flex;align-items:center;font-size:13px;line-height:1.4;margin:2px;padding:4px 7px;border:1px solid #a38c6055;white-space:nowrap}
-.expedition-selection .bond-panel:has(.bond-list>.muted:only-child){display:none}
+/* Reserve both strips before the first selection so the next row stays under the pointer. */
+.expedition-selection>:is(.selection-lineup,.bond-panel){padding-block:var(--ui-space-1);min-width:0;flex-wrap:nowrap}
+.expedition-selection :is(.selected-unit-strip,.bond-list){height:56px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.expedition-selection .bond-chip{flex:none}
+.modal:has(.expedition-selection) .command-selection-status{display:flex;align-items:center;gap:var(--ui-space-2)}
+@media(max-height:600px) and (orientation:landscape){
+ .expedition-selection>.selection-lineup{position:static}
+ .expedition-selection>.combat-comparison{max-height:max(136px,calc(100dvh - 216px))}
+}
+@media(min-width:520px) and (max-height:600px) and (orientation:landscape){
+ .modal:has(.expedition-selection) .command-selection-status{flex-basis:auto}
+ .expedition-selection{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:var(--ui-space-2)}
+ .expedition-selection>:is(.selection-lineup,.bond-panel){margin:0}
+ .expedition-selection>:is(.combat-comparison,.decision-details){grid-column:1/-1;min-width:0}
+ .expedition-selection>.combat-comparison{margin-top:var(--ui-space-1)}
+}
 .expedition-selection .personnel-table{min-width:1040px}.expedition-selection .personnel-table td:nth-last-child(3){min-width:240px}.expedition-selection .personnel-table td:nth-last-child(2){min-width:250px}
 .expedition-selection .personnel-table :is(th,td):first-child{position:sticky;left:0;z-index:1;width:80px;min-width:80px;box-sizing:border-box;background:#303329}
 .expedition-selection .personnel-table :is(th,td):nth-child(2){position:sticky;left:80px;z-index:1;min-width:115px;background:#303329}
@@ -699,7 +714,7 @@ body:has(.strategy-map-first){overflow:hidden}
 :is(.command-flow,.task-personnel) .personnel-table td:has(>input){padding:0}
 .command-flow .personnel-table :is(td,th){font-size:13px}.command-flow .personnel-table small{font-size:12px}
 @media(pointer:coarse){:is(.command-flow,.map-command-screen,.task-personnel,.domestic-proposals) :is(button,select,summary,input:not([type="checkbox"]):not([type="radio"]):not([type="range"])){min-height:44px}}
-@media(max-height:600px) and (orientation:landscape){.selection-lineup{padding:7px 10px;margin-bottom:6px;font-size:13px}.command-sidebar-scroll{padding:10px}.command-sidebar-summary{padding:8px 10px}.expedition-selection .combat-comparison{max-height:calc(100dvh - 216px)}}
+@media(max-height:600px) and (orientation:landscape){.selection-lineup{padding:7px 10px;margin-bottom:6px;font-size:13px}.command-sidebar-scroll{padding:10px}.command-sidebar-summary{padding:8px 10px}}
 @media(max-height:600px) and (orientation:landscape){
  .modal:has(.task-personnel) .modal-body{padding-block:var(--ui-space-2)}
  .command-flow:has(>.task-personnel)>p{margin-block:var(--ui-space-1)}

@@ -35,7 +35,7 @@ const mapping=`
 从现有部队出征|expedition-select expedition-roles expedition-route expedition-review expedition-long-route expedition-landscape||核对拟携粮、每日耗粮、无补给续航、预计行程和可用守军。远征时查看去程与原路往返的粮需。图中张辽从陈留到汝南去程需 1,060 粮，原路往返需 2,120 粮，均预计可供。换将、增兵或改道后请重看预计结果。守军只计留城且主将在场的现役兵。确认立即出发会中止可解除的旧工作，外出人员须先返城。
 出征前临时编制|expedition-select troop-list troop-edit expedition-select|出征选队 → 编制 → 新增或调整部队 → 返回选队 → 任命并选路 → 下令
 移除已选部队|expedition-select expedition-landscape|已选部队条 → 点目标队的“×”|只取消本次选择，不解散部队。
-讨伐贼寨|bandit bandit-expedition expedition-roles expedition-review|已发现贼寨 → 查看武将与通用头像 → 选择派出城 → 选队与任命 → 核对路线 → 下令
+讨伐贼寨|bandit bandit-expedition expedition-roles bandit-target expedition-review|点已发现的贼寨 → 查看守军 → 选择派出城 → 选队与任命 → 核对路线和终点 → 下令|贼寨与府同地时，可沿贼寨标记的引线核对位置。右侧列出出发城和目标贼寨。
 增援与护路|expedition-select expedition-route march-route|选来源城或军团 → 出征或调动 → 选战场或道路节点 → 确认军令|部队抵达后才参加增援或驻守。
 下达调动或改令|army-card march-route march-review
 返城或驻守节点|march-route march-review
@@ -87,7 +87,7 @@ const mapping=`
 全军撤退|stratagem-army reinforcement-report|点击军略条 → 在军令栏选“全军撤退” → 等在场部队撤出战场|全军撤退无需等军略条蓄满。战报按双方列出各队贡献，包括后备和援军。未上场的队伍也会列出，贡献为零。
 援军抵达军议|reinforcement-arrival reinforcement reinforcement-roles reinforcement-queue|援军抵达时点击“援军军议” → 按需调整新到军团的阵法、任命、后备顺序、入场位置和撤离设置 → 继续作战|援军抵达时，可在提示中直接点“继续作战”沿用原安排。进入援军军议也不能改动在场部队的站位。从地图接管其他战场时先确认切换。
 查看或接管其他战线|battle-navigation battle-navigation-confirm battle-navigation-loading|战斗顶部切换视图 → 选其他战场或大地图 → 核对战斗将继续的提示 → 确认 → 加载完成自动继续|玩家同时只指挥一场；原场交 AI 继续作战，返回大地图也继续后台战斗。取消保留原场与播放状态；待部署、军议等仍须完成确认，读档不自动开播。
-核阅战果|lesson-review standalone-report reinforcement-report standalone-journal|战斗结束 → 核对胜负、阵亡与伤兵 → 查看进阶战绩、本方羁绊、部队贡献及成长 → 独立战役可点“战场回放”或“战斗日志”|展开“进阶战绩”可查进阶战法的交战日、武将、招式与实际结果。回放到命中时也会显示这条记录。在“战斗日志”中选“战况”，可查看近期每次溃败使哪些部队损失了多少战意。括号内是扣减瞬间的前后数值。战报保留最近300条。普通模式显示本场实际收回的伤兵，胜方合计包含接收的敌方伤兵。
+核阅战果|battle-return lesson-review standalone-report reinforcement-report standalone-journal||普通模式亲自指挥结束后，回到地图会短暂显示本场胜负和本方余兵。没有待办时行军自动继续，遇到旬初筹划、军议或其他必办事项仍会暂停。展开“进阶战绩”可查进阶战法的交战日、武将、招式与实际结果。回放到命中时也会显示这条记录。在“战斗日志”中选“战况”，可查看近期每次溃败使哪些部队损失了多少战意。括号内是扣减瞬间的前后数值。战报保留最近300条。战意净变化与战法扣减不同时，两者合并显示，例如“战意净减 7（战法扣减 9）”。普通模式显示本场实际收回的伤兵，胜方合计包含接收的敌方伤兵。
 战后补任|postbattle-roles standalone-appointments standalone-journal|战后查看仍存军团的空缺职务 → 选择该军符合条件的现役武将 → 确认任命|确认前可打开战斗日志查阅战绩，返回后保留选择。
 开始普通模式|lobby scenarios faction opening-cities opening-officers map opening-ready|选剧本和势力 → 开始游戏 → 在地图下方查看首旬筹划|点侦察目标可从标出的城市选人。也可以先安排内政、收起筹划栏或直接点“进行”。筹划期间不走时间。
 全 AI 观察|scenarios observer-faction observer-map|首页 → 普通模式 → 选择剧本 → 选择观察势力 → 勾选“观战” → 开始观战|局中使用“切换视角”按钮改变观察势力，军政与战斗由 AI 安排。
@@ -100,11 +100,11 @@ const mapping=`
 进行|turn-overview opening-ready turn-ready turn-proposal teamwork-live harvest|点人像查武将、城楼查委任、兵刃查战场 → 进行 → 需要时暂停 → 下一旬点卷轴看提议|数字表示还剩多少人、多少城、几处战场尚未安排。三处都安排好时亮起绿勾。卷轴与绿勾可同时出现。点“维持原任”收起提议，点“查看改任”先核对原职。也可留人听用，直接过旬。连携时左侧是相助者，右侧是经办人，错过可在旬收获里查看。
 处理奏报|journal-reports incident-optional reports report-detail|暂停或在筹划时点日志 → 查看奏报 → 选一条消息点查看事项 → 按需查看城市、武将或战场 → 返回奏报 → 返回日志|本旬与上旬的灾损、人物纪事和签约等已结算消息不会打断推进。钱粮缺口为当时的预测。只有需要你答复的外交提议会主动弹出战略奏报。点“核阅方案”处理，或点“稍后处理”，在截止前从外交页答复。
 查看旬收获|harvest opening-intel teamwork-harvest teamwork-detail-mobile teamwork-harvest-mobile teamwork-market opportunity-harvest opportunity-market appointment-results appointment-results-mobile governor-income harvest-outcomes report-facility local-breakthrough||点探报查看上旬侦察发现和实际收获。斥候还在路上时可查所剩天数。有连携时，收获栏显示一项配合。展开后点“本旬连携”旁的次数，逐项回看两位武将的配合。可核对协作前后的数值和交情变化。建设或研究因协作省钱时，在“额外成果”中查实省金额。增量已经计入实际结果。点“查看成果”核对技术在哪座城生效和新增用途。在设施卡上点“查看事项”，镜头会推近到实际工地。点“看全景”可对照周围建筑，点“查看设施”可在地图上定位。机会从下一旬起保留两旬，由本城其他武将自动使用一次。同类不叠加，逾期或失城即清除。点“任职成效”查看具体事务和督办结果，点“太守常规增收”逐城核对实际入库。
-查看当前动态与日志|journal journal-reports officer||本方有奏报时，日志上方显示条数。点“查看奏报”能查到本旬和上旬的消息。己方军团从运输队接粮后，在日志“全部”可核对交接地点、运输人、接粮军团、实收粮数和车上余粮。
+查看当前动态与日志|journal journal-reports officer||日志“全部”中，同一次占领只列一份可见的交接记录，优先显示本方战报。接收的钱粮和预备兵归占领方。本方有奏报时，日志上方显示条数。点“查看奏报”能查到本旬和上旬的消息。己方军团从运输队接粮后，在日志“全部”可核对交接地点、运输人、接粮军团、实收粮数和车上余粮。
 查看战史与回放|battle-replay battle-history battle-report|已结束战线 → 进入回放 → 播放或暂停 → 拖动时间条、调整回放速度 → 关闭返回当前局|实时大地图和战场共用一套时间。回放是独立只读记录，不回退世界或重算战果；新战斗逐步记录，旧战斗保留已有每日快照。
 查看整局结果|ending
 新建手动存档|settings save-create saves historical-archives
-读取存档|saves historical-archives save-unreadable-backup||普通模式请使用第 75 版战略存档。本次新增官阶和欠薪记录，旧战略存档需重新开局。读取时核对势力、年月日和当前阶段，独立战役核对地图与阶段。读取中可关闭窗口或改选，完成后暂停。若其他窗口已更新这份进度，列表会刷新，可重新选择。无法读取时可点“备份原件”导出原始记录，再选其他存档或新开一局。
+读取存档|saves historical-archives save-unreadable-backup||从首页、剧本或势力选择页打开时，点“返回”回到原页，保留当前选择。从设置打开时可点“返回设置”。普通模式请使用第 75 版战略存档。本次新增官阶和欠薪记录，旧战略存档需重新开局。读取时核对势力、年月日和当前阶段，独立战役核对地图与阶段。读取中可关闭窗口或改选，完成后暂停。若其他窗口已更新这份进度，列表会刷新，可重新选择。无法读取时可点“备份原件”导出原始记录，再选其他存档或新开一局。
 覆盖或删除手动档|saves save-overwrite save-delete||核对档名后确认。若另一窗口已更改这份存档，列表会刷新，须重新选择。
 导出当前进度|save-transfer archive-export-selection|设置 → 导出 → 对局中保存当前进度，首页选择要导出的存档|首页可按剧本、势力和日期选择本机存档。导出的正常存档可直接导入。“备份原件”会原样保留无法读取的记录，包括不完整的内容，不会修复文件。
 导入文件|save-transfer|设置 → 导入 → 选择 JSON 文件 → 校验通过后载入|校验期间可按 Esc 退出并保留原局，也可改选另一份文件。若本机写入失败，游戏会暂停，切换到后台仍保留原档。请先在设置中导出当前进度，再重试保存。
