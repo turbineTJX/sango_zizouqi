@@ -20,7 +20,8 @@ for(const p of actual)if(!manifest.files.includes(p))errors.push('未纳入当�
 for(const p of manifest.files)if(!existsSync(join(root,p)))errors.push('文档清单引用不存在文件：'+p);
 const stale=[/历史(?:实现|资料|说明|设计|验证记录|版本)[:：]/,/以下保留为历史/,/当前规则(?:版本)?(?:为)?\s*(?:19|28|31|49)(?:[，。：；])/,
  /每级25%，5级必得/,/S适性5级保底/,/B适性8级保底/,/可随机学习的普通战法/,/进入骑兵谋略学习池/,/通过正常学习成为/,/迟滞／衰咒/,/一层衰咒/,/奸雄：邻接敌军概率混乱/,/战法随机学习-规则40\.md/,/辅兵\s*\|\s*200/,/辅兵(?:继续|暂)?按政治/,/当前.*?835名/,/抛锚.*?减伤 25%/,/锦帆.*?首次入场获得10日伏兵/,/疑兵和雾隐通过正常学习/,/玩家开战前只能调整施放顺序/,/每组相邻据点有两条独立道路/];
-const files=[...actual,'README.md','技能设计表.md','AGENTS.md'];
+const skills=walk(join(root,'.agents/skills')).filter(p=>p.endsWith('SKILL.md')).map(p=>relative(root,p));
+const files=[...actual,'README.md','技能设计表.md','AGENTS.md',...skills];
 for(const p of files){
  const text=readFileSync(join(root,p),'utf8');
  for(const m of text.matchAll(/当前(?:组合|战斗)?规则(?:版本)?(?:为)?\s*(\d+)/g))if(Number(m[1])!==RULES_VERSION)errors.push('当前规则版本标注失效：'+p+' '+m[0]);

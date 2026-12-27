@@ -1,7 +1,19 @@
+# Keep project artwork visible even with a global media exclusion.
+!/assets/
+!/assets/**
+!/art/
+!/art/**
+!icon.svg
+!landscape-scroll.svg
+
 node_modules/
 test-results/
 *.log
 .local/
+.codex/
+.env
+.env.*
+!.env.example
 dist/
 art.local.json
 __pycache__/

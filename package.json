@@ -5,6 +5,10 @@
   "type": "module",
   "description": "三国 · 君临：离线君主策略玩法原型",
   "scripts": {
+    "dev:setup": "node scripts/setup-dev.mjs",
+    "dev:check": "node scripts/setup-dev.mjs --check",
+    "dev:sync": "node scripts/sync-dev.mjs",
+    "test:dev": "node --test tests/dev-workflow.test.mjs",
     "start:desktop": "node scripts/start-desktop.mjs",
     "verify:desktop-preview": "node scripts/verify-desktop-preview.mjs",
     "test:scenario-editor": "node --test tests/main-city-rule.test.mjs tests/scenario-editor.test.mjs tests/han-garrisons.test.mjs tests/reference-scenarios.test.mjs tests/national-campaign.test.mjs",

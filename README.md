@@ -71,13 +71,13 @@ AI 与玩家统一在旬初筹划阶段根据各自合法局势作出全部战�
 
 ## 启动
 
-EXE、APK 与二进制数据／资源封包的构建和交付见 [发行封包与试玩发布](docs/发行封包与试玩发布.md)。开发构建需要 Node.js 22 以上；独立代码发行包仍可用 Node.js 20 以上启动。
+EXE、APK 与二进制数据／资源封包的构建和交付见 [发行封包与试玩发布](docs/发行封包与试玩发布.md)。开发构建需要 Node.js 22.12 以上。独立代码发行包仍可用 Node.js 20 以上启动。
 
 电脑版只提供 Windows x64 安装版，`npm run build:desktop -- --with-art` 包含现有公开素材与离线操作手册。人物图片始终自动显示，缺图时自动使用基础图形，不提供美术模式切换。
 
 本机快速试玩当前项目可双击 `start-desktop.vbs`，或运行 `npm run start:desktop`。启动窗口会显示当前步骤、进度条和已用时间。地图缓存更新可能需要几分钟，百分比按步骤加权，地图计数显示当前步骤的处理进度。关闭加载窗口可取消启动。再次启动会聚焦已有的加载窗口或游戏窗口。
 
-“项目最新版”每次启动重新生成当前程序和规则，直接读取项目素材，不用重新制作安装包。修改代码后先关闭游戏再重新启动。项目窗口的存档独立保存在 `%APPDATA%/SangoSovereignPreview`，不覆盖旧安装版存档。内置操作手册、导入导出及 F11 全屏照常可用。首次需安装 Node.js 22 以上并运行 `npm ci`。启动出错可查看 `.local/desktop-preview/launcher-error.log`，或双击 `start-desktop.cmd`。
+“项目最新版”每次启动重新生成当前程序和规则，直接读取项目素材，不用重新制作安装包。修改代码后先关闭游戏再重新启动。项目窗口的存档独立保存在 `%APPDATA%/SangoSovereignPreview`，不覆盖旧安装版存档。内置操作手册、导入导出及 F11 全屏照常可用。首次需安装 Node.js 22.12 以上并运行 `npm ci`。启动出错可查看 `.local/desktop-preview/launcher-error.log`，或双击 `start-desktop.cmd`。
 
 需要 Node.js 20 或更高版本。Windows 双击 `start-game.cmd`，或在项目目录执行 `npm start`，打开 http://127.0.0.1:4173。不要直接用 file 协议打开页面。
 
@@ -120,6 +120,8 @@ EXE、APK 与二进制数据／资源封包的构建和交付见 [发行封包�
 发行前运行 `npm run verify:delivery`：文档版本、实际规则来源、设计同步、全量回归、真实封包启动和自然大存档浏览器验证必须全部通过；Windows容器再运行 `npm run verify:delivery -- --desktop`。记录保存在新建的 `work/delivery-时间戳/`，包含逐文件指纹、版本及每步日志，途中源码变化不会报告发行通过。
 
 ## 修改与检查
+
+用 Codex 开发时直接打开包含 `AGENTS.md` 和 `package.json` 的游戏仓库。新电脑安装 Git 和 Node.js 22.12 以上版本后，运行 `npm run dev:setup`。换机开工运行 `npm run dev:sync`，再看[项目交接](docs/协作/项目交接.md)。已有本机改动或分支分叉时，按[跨电脑开发](docs/协作/跨电脑开发.md)处理。
 
 日常按改动范围选测。`npm test` 只运行快速行为回归，覆盖军令与粮食收支、日历、迷雾信息隔离、预览取消、保存失败保护和战中读档。它不依赖某次 AI 的选招、胜负或模块内的函数组织方式。
 

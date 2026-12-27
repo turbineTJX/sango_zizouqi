@@ -1,6 +1,9 @@
 {
   "rulesVersion": 177,
   "files": [
+    "docs/协作/跨电脑开发.md",
+    "docs/协作/项目交接.md",
+    "docs/协作/Codex长期迭代.md",
     "docs/协作/开发与验收.md",
     "docs/协作/AI迭代与决策.md",
     "docs/协作/出兵与防守.md",
