@@ -1,5 +1,6 @@
 import {contributes,partnerIds} from './field-rules.mjs';
-import {bondReference,bondGradeLabel} from './bond-reference.mjs';
+import {bondReference,bondGradeLabel,formationRows} from './bond-reference.mjs';
+import {scenarioFormations,OFFICER_BY_ID} from './officer-catalog.mjs';
 import {armyFrontlineCapacity} from './army-trait-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {personalBondStrength,nativeBondLevels,bondLevels,sideBondDetails,bondOnField,activeBonds,adjacentBondAlly,bondSwiftEffect} from './bonds.mjs';
@@ -7,13 +8,20 @@ import {hidden} from './battle-status-rules.mjs';
 import {bondIcon,BOND_VISUALS} from './bond-icons.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(id,label)=>`<button class="unit-trait-name bond-grade-${BOND_DESIGNS[id].grade}" aria-label="${esc(label)}，${bondGradeLabel(BOND_DESIGNS[id])}，查看详情" data-action="ability-reference" data-kind="bond" data-id="${esc(id)}">${bondIcon(id)}${esc(label)}</button>`;
+function formationButton(person,opening){
+ if(!scenarioFormations.length)return '';
+ const rows=formationRows(person,opening);
+ if(!rows.length)return '';
+ const title=person?'同阵搭档':'首发阵容',data={overview:true,title,groups:[{name:title,rows}]};
+ return ` <button class="text-button" data-formations data-action="text-details" data-details="${esc(JSON.stringify(data))}">${person?'搭档':'阵容'} ${rows.length}</button>`;
+}
 export function personalBondsMarkup(u,b=null,{compact=false}={}){
  const {base,levels,points,treasurePoints}=personalBondStrength(u),active=new Set(activeBonds(b,u).filter(d=>d.special!=='entryPower'||(u.bondEntry?.powerUntil||0)>(b?.tick||0)).map(d=>d.id));
  if((u.hp??Infinity)>(u.maxHp??0)*(BOND_DESIGNS.bondLastStand.hpThreshold))active.delete('bondLastStand');
  if(!adjacentBondAlly(b,u))active.delete('bondMuster');
  if(!bondSwiftEffect(b,u))active.delete('bondSwift');
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
- return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${points} 点${treasurePoints?'（含宝物 +'+treasurePoints+'）':''}</small> <button class="text-button" data-action="bond-overview">一览</button></h4>`}${Object.keys(levels).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${levels[id]>(base[id]||0)?'（'+(base[id]?base[id]+'＋':'')+'宝物'+(levels[id]-(base[id]||0))+'）':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
+ return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${points} 点${treasurePoints?'（含宝物 +'+treasurePoints+'）':''}</small> <button class="text-button" data-action="bond-overview">一览</button>${formationButton(u.id)}</h4>`}${Object.keys(levels).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${levels[id]>(base[id]||0)?'（'+(base[id]?base[id]+'＋':'')+'宝物'+(levels[id]-(base[id]||0))+'）':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
 }
 export function bondSummary(units,b=null,side=0){
  const eligible=b?(b.sides[side]?.units||[]).filter(u=>contributes(b,u)):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);
@@ -25,18 +33,28 @@ export function bondSummary(units,b=null,side=0){
 export function openingBondUnits(units,army={}){
  return units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy&&!(u.arrivalTick>0)).map((u,i)=>({u,i})).sort((a,b)=>Number(!!b.u.first)-Number(!!a.u.first)||a.i-b.i).slice(0,armyFrontlineCapacity(army)).map(({u})=>u);
 }
-export function bondDetail(d){
+export function bondDetail(d,ownUnits=null){
  const data=bondReference(d.id);
+ if(ownUnits&&d.partnerPoints&&scenarioFormations.length){
+  const peers=partnerIds(ownUnits,d.id),names=new Set(ownUnits.map(u=>u.id));
+  for(const f of scenarioFormations){
+   if(f.bond!==d.id||!names.has(f.lead))continue;
+   const joined=f.peers.filter(id=>peers.has(id));
+   if(joined.length)data.groups[0].rows.unshift([f.title,'',OFFICER_BY_ID[f.lead].name+'同阵　'+joined.map(id=>OFFICER_BY_ID[id].name+' +1').join('、')+'\n'+f.hint]);
+  }
+ }
  data.groups[0].rows=data.groups[0].rows.map(row=>row[0]===`${d.thresholds[d.tier-1]} 点`?[row[0]+' · 当前','',row[2]]:row);
  return data;
 }
 export function bondsMarkup(units,{battle=null,side=0,title=battle?'在场羁绊':'首发羁绊',army={}}={}){
  const opening=battle?units:openingBondUnits(units,army),rows=bondSummary(opening,battle,side);
- return `<section class="bond-panel" aria-label="${esc(title)}"><h4>${esc(title)}</h4><div class="bond-list">${rows.map(d=>{
+ const own=side===0&&scenarioFormations.length?(battle?battle.sides[side].units.filter(u=>contributes(battle,u)):opening):null;
+ const options=own&&!battle?formationButton(null,new Set(own.map(u=>u.id))):'';
+ return `<section class="bond-panel" aria-label="${esc(title)}"><h4>${esc(title)}${options}</h4><div class="bond-list">${rows.map(d=>{
   const progress=d.missing?'缺'+d.missing:`${d.points}/${d.next??d.thresholds.at(-1)}`;
   const effectiveTier=d.tier;
   const lit=effectiveTier>0,display={...d,tier:lit?effectiveTier:0};
-  return `<button class="bond-row bond-chip bond-grade-${d.grade} ${lit?'bond-lit':''}" style="--bond-color:${BOND_VISUALS[d.id].color}" data-bond="${d.id}" data-bond-tier="${d.tier}" data-bond-name="${esc(d.name)}" data-bond-hover-key="${esc(title+':'+side+':'+d.id)}" data-bond-contributors="${esc(JSON.stringify(bondContributors(opening,battle,side,d.id)))}" data-action="ability-reference" data-kind="bond" data-id="${d.id}" data-details="${esc(JSON.stringify(bondDetail(display)))}" aria-label="${esc(d.name)}，${progress}点${d.next?'，下一档'+d.next+'点':'，最高档'}，悬停查看贡献部队，点击查看详情">${bondIcon(d.id)}<span class="bond-heading"><span>${esc(d.name)}</span><small class="bond-progress">${progress}${d.partnerPoints?'<span>同阵+'+d.partnerPoints+'</span>':''}${d.treasurePoints?'<span>宝物+'+d.treasurePoints+'</span>':''}${d.grade==='field'?'<span>'+d.holders+'人</span>':''}</small></span><span class="bond-points" aria-hidden="true">${progress}</span><span class="bond-tier" aria-hidden="true">${d.thresholds.map((_,i)=>i+1).map(n=>`<i${n<=(lit?effectiveTier:0)?' class="lit"':''}></i>`).join('')}</span></button>`;
+  return `<button class="bond-row bond-chip bond-grade-${d.grade} ${lit?'bond-lit':''}" style="--bond-color:${BOND_VISUALS[d.id].color}" data-bond="${d.id}" data-bond-tier="${d.tier}" data-bond-name="${esc(d.name)}" data-bond-hover-key="${esc(title+':'+side+':'+d.id)}" data-bond-contributors="${esc(JSON.stringify(bondContributors(opening,battle,side,d.id)))}" data-action="ability-reference" data-kind="bond" data-id="${d.id}" data-details="${esc(JSON.stringify(bondDetail(display,own)))}" aria-label="${esc(d.name)}，${progress}点${d.next?'，下一档'+d.next+'点':'，最高档'}，悬停查看贡献部队，点击查看详情">${bondIcon(d.id)}<span class="bond-heading"><span>${esc(d.name)}</span><small class="bond-progress">${progress}${d.partnerPoints?'<span>同阵+'+d.partnerPoints+'</span>':''}${d.treasurePoints?'<span>宝物+'+d.treasurePoints+'</span>':''}${d.grade==='field'?'<span>'+d.holders+'人</span>':''}</small></span><span class="bond-points" aria-hidden="true">${progress}</span><span class="bond-tier" aria-hidden="true">${d.thresholds.map((_,i)=>i+1).map(n=>`<i${n<=(lit?effectiveTier:0)?' class="lit"':''}></i>`).join('')}</span></button>`;
  }).join('')||'<span class="muted">暂无羁绊</span>'}</div></section>`;
 }
 export function bondContributors(units,b,side,id){

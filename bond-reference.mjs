@@ -4,10 +4,34 @@ import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 import {FIELD_PARTNERS,RALLY_TEXT,TACTIC_BONDS} from './data/design/field-bonds.mjs';
-import {OFFICER_BY_ID,officerTemplate,scenarioOfficers,scenarioPartners,bondCores} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,officerTemplate,scenarioOfficers,scenarioFormations,bondCores} from './officer-catalog.mjs';
 const supportsRally=id=>Object.values(TACTIC_BONDS).some(rule=>rule.bonds.includes(id));
-const partnerText=id=>Object.entries((scenarioOfficers.length?scenarioPartners:FIELD_PARTNERS)[id]||{}).map(([lead,peers])=>
- OFFICER_BY_ID[lead].name+'在场时，'+peers.map(k=>OFFICER_BY_ID[k].name).join('、')+'同场各加 1 点。').join('\n');
+const nameOf=id=>OFFICER_BY_ID[id].name;
+const pairing=({lead,peers})=>nameOf(lead)+'在场时，'+peers.map(nameOf).join('、')+(peers.length===1?'同场加 1 点。':'同场各加 1 点。');
+const partnerText=id=>scenarioOfficers.length
+ ?scenarioFormations.filter(f=>f.bond===id).map(f=>f.title+'　'+pairing(f)).join('\n')
+ :Object.entries(FIELD_PARTNERS[id]||{}).map(([lead,peers])=>nameOf(lead)+'在场时，'+peers.map(nameOf).join('、')+'同场各加 1 点。').join('\n');
+
+// A zero-point companion can look up their role too. These are team points only.
+export function formationRows(person=null,opening=null){
+ const rows=[],active=[];
+ for(const f of scenarioFormations){
+  const {title,bond,lead,peers,hint}=f,d=BOND_DESIGNS[bond];
+  if(person&&person!==lead&&!peers.includes(person))continue;
+  const present=opening?peers.filter(id=>opening.has(id)):[];
+  if(opening&&!opening.has(lead)&&!present.length)continue;
+  const joined=opening?.has(lead)&&present.length>0;
+  const status=!opening?'':joined?'同阵 +'+present.length:opening.has(lead)?'待搭档':'待'+nameOf(lead);
+  const line=d.name+(status?' · '+status:'')+'　'+nameOf(lead)+' ＋ '+peers.map(nameOf).join('、');
+  const rule=pairing(f)+'同一人对同一羁绊只补一次，后备入场才算。';
+  const base=[lead,...peers].filter(id=>officerTemplate(id).bonds[bond]).map(id=>nameOf(id)+' '+officerTemplate(id).bonds[bond]+' 点');
+  const current=joined?'本阵加点　'+present.map(nameOf).join('、'):'';
+  const tiers=d.thresholds.map((n,i)=>n+' 点　'+d.actions[i]);
+  (joined?active:rows).push([title,'',line,[rule,current,'原生　'+base.join('、'),hint,bondCores[bond]?'满档需'+bondCores[bond]+'在场':'',
+   '3 点替换 2 点效果，4 点起保留 3 点效果并采用当前档。',...tiers].filter(Boolean).join('\n')]);
+ }
+ return [...active,...rows];
+}
 export function bondHolders(id){
  if(scenarioOfficers.length)return scenarioOfficers.map(o=>({id:o.id,name:o.name,cap:officerTemplate(o.id)?.bonds[id]})).filter(h=>h.cap);
  return Object.entries(BOND_ASSIGNMENTS).filter(([,a])=>a[id]).map(([person,a])=>({id:person,name:OFFICER_DESIGNS[person].name,cap:a[id]}));
@@ -62,12 +86,14 @@ export function bondReference(id){
  return {title:d.name+' · 羁绊说明',groups:[{name:d.name,rows}]};
 }
 export function bondOverview(){
- return {overview:true,title:'羁绊一览',groups:[...new Set(BOND_IDS.map(id=>BOND_DESIGNS[id].group))].map(name=>({name,rows:BOND_IDS.filter(id=>BOND_DESIGNS[id].group===name).map(id=>{
+ const groups=[...new Set(BOND_IDS.map(id=>BOND_DESIGNS[id].group))].map(name=>({name,rows:BOND_IDS.filter(id=>BOND_DESIGNS[id].group===name).map(id=>{
   const d=BOND_DESIGNS[id];
   const holders=bondHolders(id).sort((a,c)=>c.cap-a.cap);
   const list=[3,2,1].map(n=>[n,holders.filter(h=>h.cap===n).map(h=>h.name)]).filter(([,people])=>people.length).map(([n,people])=>n+' 点　'+people.join('、')).join('\n');
   const partners=partnerText(id);
   const notes=[scenarioOfficers.length&&bondCores[id]?'满档核心　'+bondCores[id]:'',partners?'同阵加点\n'+partners:'',supportsRally(id)?RALLY_TEXT:''];
   return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',[...notes,...d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)),list?'\n持有武将\n'+list:''].filter(Boolean).join('\n')];
- })}))};
+ })}));
+ if(scenarioFormations.length)groups.push({name:'阵容',search:'查阵名、武将或羁绊',rows:formationRows()});
+ return {overview:true,title:'羁绊一览',groups};
 }

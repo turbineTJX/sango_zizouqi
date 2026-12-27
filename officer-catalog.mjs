@@ -19,10 +19,10 @@ export const BASE_OFFICER_CATALOG=Object.values(OFFICER_DESIGNS).map(u=>({...str
 export const OFFICER_CATALOG=[...BASE_OFFICER_CATALOG];
 export const OFFICER_BY_ID=Object.fromEntries(OFFICER_CATALOG.map(u=>[u.id,u]));
 // Abilities follow the active library snapshot. Never consult editor drafts or storage here.
-import {s11Template,s11FieldPartners} from './data/design/s11-abilities.mjs';
+import {s11Template,s11Formations} from './data/design/s11-abilities.mjs';
 import {FIELD_PARTNERS,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
 import {UPGRADES} from './data/design/battle-branches.mjs';
-export let scenarioOfficers=[],scenarioPartners={},battlePartners=FIELD_PARTNERS,bondCores=CORE_BOND_OFFICERS;
+export let scenarioOfficers=[],scenarioFormations=[],scenarioPartners={},battlePartners=FIELD_PARTNERS,bondCores=CORE_BOND_OFFICERS;
 const scenarioProfiles=new Map();
 export function officerTemplate(id){
  return scenarioProfiles.get(id)??RANDOM_OFFICER_TEMPLATES[OFFICER_BY_ID[id]?.randomProfile?.template];
@@ -37,7 +37,7 @@ function installScenarioAbilities(rows){
   const profile=s11Template(o);
   if(profile)scenarioProfiles.set(o.id,profile);
  }
- scenarioPartners=s11FieldPartners(scenarioOfficers);
+ ({rows:scenarioFormations,partners:scenarioPartners}=s11Formations(scenarioOfficers));
  battlePartners={...FIELD_PARTNERS};
  for(const [id,groups] of Object.entries(scenarioPartners))battlePartners[id]={...FIELD_PARTNERS[id],...groups};
  bondCores={...CORE_BOND_OFFICERS};

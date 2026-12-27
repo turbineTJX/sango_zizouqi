@@ -250,6 +250,16 @@
 
 .text-detail-view th,.text-detail-view td{overflow-wrap:anywhere}
 .ability-overview .text-detail-scroll{max-height:none;overflow:visible}
+.ability-overview.has-search nav{flex-wrap:wrap}
+.ability-overview.has-search nav button{white-space:nowrap;padding:8px 14px}
+.ability-overview .detail-filter{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--ui-text)}
+.ability-overview .detail-filter input{min-width:0;flex:1;padding:8px}
+.ability-overview .detail-filter output{flex:none}
+@media (max-width:560px){
+ .ability-overview.has-search nav button{flex:auto;padding:7px 8px}
+ .ability-overview.has-search thead th:first-child{width:6em}
+ .ability-overview.has-search :is(th,td){padding:8px}
+}
 .ability-overview thead th:first-child{width:7em}
 .ability-overview :is(th,td){padding:var(--ui-space-2) var(--ui-space-3);line-height:1.45}
 .ability-overview summary{cursor:pointer}

@@ -1,6 +1,6 @@
 // Build the reference from the same six aptitudes and fixed kits as unit formation.
 import {makeOfficer} from '../engine.mjs';
-import {withOfficerLibrary,officerTemplate,officerUpgradeId,scenarioPartners,OFFICER_BY_ID,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from '../officer-catalog.mjs';
+import {withOfficerLibrary,officerTemplate,officerUpgradeId,scenarioFormations,OFFICER_BY_ID,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from '../officer-catalog.mjs';
 import {OFFICER_STATS,officerYear} from '../officer-library-data.mjs';
 import {ALL_APTITUDES,aptitudeGrade} from '../aptitude-display.mjs';
 import {troopAptitude} from '../tactic-learning.mjs';
@@ -32,10 +32,12 @@ export function scenarioReport(doc,source){
   const design=officerTemplate(o.id),advance=officerUpgradeId(u.id),orders=officerStratagems(u.id);
   const upgraded=advance&&personalTactic(u,advance),traits=officerTraits(u);
   const bonds=Object.entries(bondCaps(u)).map(([id,n])=>BOND_DESIGNS[id].name+n).join('、');
-  const partners=Object.entries(scenarioPartners).flatMap(([key,groups])=>Object.entries(groups).flatMap(([lead,peers])=>{
+  const partners=scenarioFormations.flatMap(({title,bond,lead,peers,hint})=>{
    const related=lead===o.id?peers:peers.includes(o.id)?[lead]:[];
-   return related.map(id=>OFFICER_BY_ID[id].name+'（'+BOND_DESIGNS[key].name+' +1）');
-  }));
+   if(!related.length)return [];
+   const text=related.map(id=>OFFICER_BY_ID[id].name+'（'+BOND_DESIGNS[bond].name+' +1）').join('、');
+   return [title+'　'+text+'。'+hint];
+  });
   // A ship brings its own move and shares learned plans with the initial land troop.
   // An engine contributes only its attached attack, in addition to the land branch.
   const upgradeForms=[];
@@ -109,7 +111,7 @@ function mountReport({reports,stats,families,troops,rawLabels}){
   add(body,'p',[row.status,row.city,row.role].join('　'));
   add(body,'p','性格 '+row.personality+'　特性 '+row.traits+'　军略 '+row.orders);
   add(body,'p','原生羁绊　'+row.bonds);
-  if(row.partners.length)add(body,'p','同阵加点　'+row.partners.join('、'));
+  for(const line of row.partners)add(body,'p',line);
   for(const [title,text] of row.details){add(body,'h4',title);add(body,'p',text);}
   const facts=add(body,'dl',undefined,'facts');
   for(const [key,value] of [['字',row.courtesy||'未载'],['性别',row.sex],['性格',row.personality],['义理',row.righteousness],

@@ -2458,6 +2458,17 @@ document.addEventListener('keydown',event=>{
 });
 document.addEventListener('compositionend',event=>{if(event.target.id==='national-query'||event.target.id==='map-quick-query'||event.target.id==='faction-directory-query'||event.target.id==='campaign-info-query'||event.target.id==='catalog-query'||event.target.dataset.personnelFilter==='query'||event.target.dataset.scenarioQuery)event.target.dispatchEvent(new Event('input',{bubbles:true}));});
 document.addEventListener('input',event=>{
+ if(event.target.matches?.('[data-detail-search]')){
+  const panel=event.target.closest('.text-detail-view'),words=event.target.value.trim().split(/\s+/);
+  let count=0;
+  for(const row of panel.querySelectorAll('tbody tr')){
+   const terms=row.cells[0].textContent+' '+row.querySelector('summary').textContent;
+   row.hidden=!words.every(word=>terms.includes(word));
+   if(!row.hidden)count++;
+  }
+  panel.querySelector('output').textContent=count?count+' 组':'无匹配';
+  return;
+ }
  if(event.target.matches?.('[data-plan-search]')){
   ui.planQuery=event.target.value;
   for(const row of document.querySelectorAll('[data-plan-person]'))row.hidden=!row.dataset.planPerson.includes(ui.planQuery.trim());

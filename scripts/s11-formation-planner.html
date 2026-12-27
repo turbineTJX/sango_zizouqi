@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>血色衣冠 · 阵容试搭</title>
+<style>
+:root{color-scheme:light;--ink:#1a3633;--gray:#5c6962;--gold:#a77236;--line:#d9d6c9;--red:#993e2f;--paper:#fffdf7}
+*{box-sizing:border-box}
+body{margin:0;background:#efede4;color:var(--ink);font:15px/1.55 "Microsoft YaHei",sans-serif}
+main,header>div{max-width:1340px;margin:auto;padding:20px clamp(12px,3.5vw,50px)}
+header{background:#173d37;color:var(--paper);border-bottom:4px solid #b89153}
+header>div,.heading,.spread,.tools{display:flex;align-items:center;gap:10px}
+header>div,.spread,.heading{justify-content:space-between}
+h1,h2,b{font-family:"STSong","SimSun",serif}
+h1{font-size:clamp(24px,3vw,36px);margin:0;letter-spacing:.07em}
+h2{font-size:21px;margin:0}
+small,.note{font-size:13px;color:var(--gray)}
+header small{color:#e5cfa7;letter-spacing:.2em}
+button,select,input{min-height:39px;max-width:100%;border:1px solid #c8c9bb;background:var(--paper);border-radius:5px;font:inherit;color:var(--ink);padding:6px 11px}
+button,summary,select{cursor:pointer}
+button:hover:not(:disabled),button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover:not(:disabled) small{color:#f3e6cd}
+button:disabled{cursor:default;opacity:.65}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cc873d;outline-offset:2px}
+.heading{margin-bottom:10px;flex-wrap:wrap}
+#slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.slot{min-width:0;min-height:92px;text-align:left;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gold);padding:8px 12px;border-radius:5px}
+.slot b{font-size:20px}
+.slot small{display:block}
+.empty{border:1px dashed #bab9ab;color:#737d74;display:grid;place-items:center;background:transparent}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin-top:14px}
+section{background:var(--paper);padding:18px;border:1px solid var(--line);min-width:0;border-radius:7px}
+.tools{flex-wrap:wrap}
+#force{flex:1;min-width:100px}
+#query{width:100%;margin:10px 0 4px}
+#choices{overflow:auto;max-height:62vh;padding-right:5px}
+article,details{border-top:1px solid var(--line);padding:11px 0}
+article b,summary b{font-size:18px}
+p{margin:5px 0}
+article em,.score{color:var(--red);font-style:normal;font-weight:bold}
+article em{margin-left:8px;font-size:13px}
+article .members{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.members button{min-height:34px;padding:4px 8px;font-size:14px}
+.meter{display:flex;gap:4px;width:100%;margin:7px 0}
+.meter i{height:5px;border-radius:3px;flex:1;background:#dfdfd6}
+.meter .on{background:#227363}
+.meter .full{background:var(--gold)}
+summary{list-style-position:inside}
+summary .score{float:right}
+#matched{background:#f3efe2;border-left:3px solid #b89153;padding:8px 12px;margin-bottom:12px}
+#matched:empty{display:none}
+#notice{font-size:14px;color:var(--red)}
+@media(max-width:850px){#slots{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}#choices{max-height:44vh}header>div{flex-wrap:wrap}section{padding:13px}.slot{padding:6px;min-height:83px}.slot b{font-size:17px}#slots{gap:5px}.slot small{font-size:12px}.heading{gap:6px}}
+</style>
+<header><div><div><small>三国君临　／　六席试搭</small><h1>血色衣冠 · 阵容羁绊</h1></div><select id="scenario" aria-label="选择剧本"></select></div></header>
+<main>
+<div class="heading"><h2 id="team"></h2><div class="tools"><button id="demo">西汉示例</button><button id="reset">清空</button></div></div>
+<div id="slots"></div>
+<p class="note">点已选武将移除。按六人同时在场、无宝物试算，不限制跨势力招募。兵种、地形、阵位和出场时机仍会影响实战。</p>
+<div class="grid">
+<section>
+<div class="tools"><button id="plans">阵容</button><button id="actors">武将</button><select id="force" aria-label="按开局势力筛选"></select></div>
+<input id="query" type="search" aria-label="搜索" placeholder="搜索阵名、人物、城池或羁绊，可用空格组合">
+<div class="heading"><small id="count"></small><span id="notice" role="status"></span></div>
+<div id="choices"></div>
+</section>
+<section>
+<div class="heading"><h2>在场效果</h2><small id="stats"></small></div>
+<div id="matched"></div>
+<div id="results"></div>
+<p class="note">展开查看本档和下一档。3 点替换 2 点，4 点起保留 3 点并采用当前档。每名同伴对同项只补 1 点，不成为原生持有人。</p>
+</section>
+</div>
+</main>
+<!--PLANNER-->
+</html>

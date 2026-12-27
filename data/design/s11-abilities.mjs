@@ -3,6 +3,7 @@ import {OFFICER_ASSIGNMENTS,TRAIT_IDS,STRATAGEM_IDS} from './assignments.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './bond-assignments.mjs';
 import {OFFICER_BRANCHES,UPGRADES,BRANCHES} from './battle-branches.mjs';
 import {FIELD_PARTNERS} from './field-bonds.mjs';
+import {S11_FORMATIONS} from './s11-formations.mjs';
 
 const templates=new Map();
 const identity=o=>Number(o.id.slice(4))+o.name;
@@ -348,9 +349,9 @@ const bonds={
  bondTiger:['89桓石虔 123盖延 148夏侯婴 193贾复 199铫期 300朱能 344周盘龙 373周文育 474李穆 517浑瑊 569李建及 570元行钦 571夏鲁奇 783杨存中','146樊哙 487秦琼 488尉迟恭'],
  bondMirror:['103老聃 168司马迁 496狄仁杰 609徒单镒 641包拯 643司马光','484魏徵'],
  bondEscape:['0齐小白 105越勾践 199铫期 248朱棣 322檀道济 344周盘龙 474李穆 517浑瑊 570元行钦 594朱瑾 624赵光义 635刘邦 784李显忠 797张煌言','148夏侯婴'],
- bondRider:['31赵雍 124完颜银术可 134耶律休哥 147灌婴 173赵充国 187吴汉 194耿弇 196马援 205李文忠 206窦宪 220蓝玉 248朱棣 253石勒 269慕容恪 336耶律亿 414高欢 426斛律光 428高长恭 485李靖 552李克用 553李存勖 560李存孝 566周德威 636耶律大石 659岳云 663杨再兴 768完颜宗弼','162卫青 164霍去病 167完颜娄室 180拓跋珪 270慕容垂 492苏定方 700冒顿单于','377拓跋焘'],
+ bondRider:['31赵雍 124完颜银术可 134耶律休哥 147灌婴 173赵充国 187吴汉 194耿弇 196马援 205李文忠 206窦宪 220蓝玉 243刘渊 248朱棣 253石勒 269慕容恪 336耶律亿 414高欢 426斛律光 428高长恭 485李靖 552李克用 553李存勖 560李存孝 566周德威 636耶律大石 659岳云 663杨再兴 768完颜宗弼','162卫青 164霍去病 167完颜娄室 180拓跋珪 270慕容垂 492苏定方 700冒顿单于','377拓跋焘'],
  bondFleet:['86熊旅 110吴夫差 114伍员 130英布 191岑彭 260苏章 261潘崇彻 268侯瑱 310郑和 324王镇恶 348陈霸先 360裴邃 366王僧辩 374吴明彻 459韩擒虎 478李孝恭 546钱元瓘 593杨行密 595李神福 604林仁肇 606顾全武 611许德勋 666虞允文 675李宝 680俞大猷 694廖永忠','319刘裕 358韦叡 365朱元璋 494刘仁轨 655韩世忠 692郑成功','454杨素'],
- bondArcher:['29赵毋恤 31赵雍 35赵奢 77蒙恬 79王贲 164霍去病 171李陵 213段熲 217傅友德 246徒单克宁 248朱棣 260苏章 267慕容翰 327朱超石 343李渊 348陈霸先 399奚康生 405拓跋仪 426斛律光 462长孙晟 475李世民 493耿恭 514李晟 554马芳 639狄青 657吴璘 754孟观 790张永德','92养由基 170李广 319刘裕 491薛仁贵 507李光弼 656吴玠','40李牧'],
+ bondArcher:['29赵毋恤 31赵雍 35赵奢 77蒙恬 79王贲 164霍去病 171李陵 213段熲 217傅友德 246徒单克宁 248朱棣 260苏章 267慕容翰 327朱超石 343李渊 348陈霸先 399奚康生 405拓跋仪 426斛律光 462长孙晟 475李世民 493耿恭 514李晟 554马芳 608华洪 639狄青 657吴璘 754孟观 790张永德','92养由基 170李广 319刘裕 491薛仁贵 507李光弼 656吴玠','40李牧'],
  bondSpear:['9匡章 23先轸 50吴起 102项燕 109吴阖闾 119乐毅 131彭越 162卫青 198常遇春 230桓温 232刘牢之 258冉闵 308邓羌 324王镇恶 359陈庆之 417高敖曹 486李绩 487秦琼 500王忠嗣 504哥舒翰 505秦良玉 549王彦章 636耶律大石 658刘錡 693李定国','71白起 132韩信 182徐达 475李世民 553李存勖 653岳飞','481刘秀'],
  bondHalberd:['5司马穰苴 28赵鞅 43魏舒 45魏无忌 72王翦 82章邯 130英布 132韩信 146樊哙 151周亚夫 192冯异 200马武 225赵匡胤 235祖逖 322檀道济 404宇文泰 488尉迟恭 518李愬 540葛从周 679谭纶 680俞大猷 682刘綎 660项籍 703戴偃','36廉颇 50吴起 145曹参 593杨行密 671孟珙 681戚继光','231谢玄'],
  bondSiege:['9匡章 11田单 20墨翟 24鲁班 64樗里疾 76蒙骜 79王贲 84司马错 119乐毅 149周勃 182徐达 194耿弇 217傅友德 221马隆 365朱元璋 527杜杲 535侯君集 622张辅 674完颜宗翰 684李如松 686完颜宗望 690袁崇焕 695邓愈','71白起 72王翦 359陈庆之 486李绩 681戚继光'],
@@ -363,8 +364,8 @@ const bonds={
  bondHeroine:['133萧绰 160吕雉 424武曌','505秦良玉'],
  bondDefiant:['93申包胥 171李陵 172苏武 215朱文正 251陈元达 257田横 314李特 368王琳 371方孝孺 493耿恭 511段秀实 512颜真卿 603刘仁赡 628杨业 660项籍 672文天祥 673达奚长儒 767完颜彝 797张煌言','526张巡 663杨再兴'],
  bondWarlord:['0齐小白 21晋重耳 31赵雍 44魏斯 86熊旅 105越勾践 109吴阖闾 141刘彻 180拓跋珪 253石勒 304苻坚 319刘裕 336耶律亿 343李渊 404宇文泰 414高欢 424武曌 435宇文邕 453杨坚 537朱温 553李存勖 582郭荣 664完颜旻','73嬴政 225赵匡胤 248朱棣 365朱元璋 475李世民 481刘秀 635刘邦'],
- bondMinister:['2鲍叔牙 22狐偃 54申不害 58百里奚 62商鞅 75李斯 87令尹子文 90孙叔敖 107文种 128子产 166霍光 178魏相 179李善长 186邓禹 188寇恂 226王导 320刘穆之 375杨士奇 482杜如晦 483长孙无忌 484魏徵 496狄仁杰 498姚崇 499宋璟 521裴度 523李德裕 625赵普 634寇准 640范仲淹 644王安石 662于谦 678张居正','106范蠡 116谢安 143萧何 289张良 306王猛 455高熲 480房玄龄','1管夷吾'],
- bondVanguard:['23先轸 109吴阖闾 130英布 147灌婴 167完颜娄室 187吴汉 191岑彭 217傅友德 220蓝玉 258冉闵 319刘裕 324王镇恶 358韦叡 377拓跋焘 458史万岁 475李世民 492苏定方 553李存勖 555李嗣源 566周德威 592薛万彻 659岳云 664完颜旻 700冒顿单于','164霍去病 198常遇春'],
+ bondMinister:['2鲍叔牙 22狐偃 54申不害 58百里奚 62商鞅 75李斯 87令尹子文 90孙叔敖 107文种 117郭隗 128子产 166霍光 178魏相 179李善长 186邓禹 188寇恂 226王导 320刘穆之 375杨士奇 482杜如晦 483长孙无忌 484魏徵 496狄仁杰 498姚崇 499宋璟 521裴度 523李德裕 613赵季良 625赵普 634寇准 640范仲淹 644王安石 662于谦 678张居正','106范蠡 116谢安 143萧何 289张良 306王猛 455高熲 480房玄龄','1管夷吾'],
+ bondVanguard:['23先轸 109吴阖闾 130英布 147灌婴 167完颜娄室 187吴汉 191岑彭 217傅友德 220蓝玉 258冉闵 319刘裕 324王镇恶 358韦叡 377拓跋焘 407王潮 458史万岁 475李世民 492苏定方 553李存勖 555李嗣源 566周德威 592薛万彻 659岳云 664完颜旻 700冒顿单于','164霍去病 198常遇春'],
  bondRelief:['9匡章 12孙膑 45魏无忌 84司马错 119乐毅 132韩信 134耶律休哥 180拓跋珪 182徐达 192冯异 196马援 205李文忠 206窦宪 231谢玄 270慕容垂 312吕光 428高长恭 459韩擒虎 478李孝恭 481刘秀 485李靖 502高仙芝 518李愬 533契苾何力 636耶律大石 693李定国','35赵奢 359陈庆之'],
  bondVeteran:['5司马穰苴 40李牧 72王翦 77蒙恬 145曹参 149周勃 151周亚夫 162卫青 170李广 173赵充国 182徐达 196马援 233陶侃 269慕容恪 322檀道济 427段韶 486李绩 500王忠嗣 507李光弼 650宗泽 655韩世忠 680俞大猷','36廉颇 506郭子仪 653岳飞'],
  bondTerrain:['33荀罃 35赵奢 71白起 84司马错 131彭越 169张骞 173赵充国 208班超 219沐英 427段韶 447韦孝宽 502高仙芝 507李光弼 529张议潮 637曹玮 639狄青 646章楶 656吴玠 657吴璘 658刘錡 671孟珙 702李左车','40李牧 113孙武 495裴行俭'],
@@ -399,33 +400,27 @@ for(const [id,groups] of Object.entries(bonds))groups.forEach((keys,i)=>{
  }
 });
 
-// 同阵只给在场团队加点。名单保留完整身份，剧本替换或改名后不会把加点转给同槽的另一人。
-const partners={
- bondAmbush:{'12孙膑':['10田忌'],'132韩信':['147灌婴','289张良','702李左车'],'485李靖':['486李绩']},
- bondMinister:{'1管夷吾':['2鲍叔牙'],'143萧何':['635刘邦'],'480房玄龄':['482杜如晦']},
- bondRelief:{'35赵奢':['36廉颇'],'481刘秀':['192冯异']},
- bondRider:{'162卫青':['164霍去病'],'269慕容恪':['270慕容垂']},
- bondTiger:{'146樊哙':['635刘邦'],'488尉迟恭':['475李世民']},
- bondSiege:{'72王翦':['79王贲']},
- bondMight:{'660项籍':['130英布'],'653岳飞':['659岳云']},
- bondHalberd:{'132韩信':['145曹参'],'231谢玄':['116谢安'],'681戚继光':['680俞大猷']},
- bondSpear:{'182徐达':['198常遇春']},
- bondFleet:{'655韩世忠':['653岳飞']},
-};
+// 让阵容说明和实际同阵加点共享一份名单。三国搭档也只取本剧本中身份吻合者。
 const byBase=new Map(Object.entries(counterparts).map(([key,id])=>[id,key]));
-for(const [id,groups] of Object.entries(FIELD_PARTNERS))for(const [leader,other] of Object.entries(groups)){
- const key=byBase.get(leader),peers=other.map(k=>byBase.get(k)).filter(Boolean);
- if(key&&peers.length)(partners[id]??={})[key]=peers;
-}
-for(const [id,groups] of Object.entries(partners))for(const [key,peers] of Object.entries(groups)){
- if(!entry(key).bonds[id])throw Error('同阵缺少原生持有人 '+key);
+const formations=S11_FORMATIONS.map(([title,bond,lead,other,hint])=>{
+ const leader=entry(lead);
+ const peers=other===null?FIELD_PARTNERS[bond]?.[leader.counterpart]?.map(id=>byBase.get(id)).filter(Boolean):other.split(' ');
+ if(!leader.bonds[bond]||!peers?.length||!title||!hint||new Set([lead,...peers]).size!==peers.length+1)
+  throw Error('剧本同阵配置错误 '+title+' '+lead);
  for(const peer of peers)entry(peer);
-}
-export function s11FieldPartners(officers){
- const active=new Map(officers.filter(s11Template).map(o=>[identity(o),o.id])),result={};
- for(const [id,groups] of Object.entries(partners))for(const [key,other] of Object.entries(groups)){
-  const leader=active.get(key),peers=other.map(k=>active.get(k)).filter(Boolean);
-  if(leader&&peers.length)(result[id]??={})[leader]=peers;
+ return {title,bond,lead,peers,hint};
+});
+export function s11Formations(officers){
+ const active=new Map(officers.filter(s11Template).map(o=>[identity(o),o.id])),rows=[],partners={};
+ for(const row of formations){
+  const lead=active.get(row.lead);
+  if(!lead)continue;
+  const peers=row.peers.map(key=>active.get(key)).filter(Boolean);
+  if(!peers.length)continue;
+  const group=partners[row.bond]??={};
+  if(group[lead])throw Error('剧本同阵重复 '+row.title);
+  group[lead]=peers;
+  rows.push({...row,lead,peers});
  }
- return result;
+ return {rows,partners};
 }
