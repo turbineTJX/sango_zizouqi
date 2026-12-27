@@ -42,8 +42,6 @@ const actions=Object.fromEntries(Object.entries(FORM_BRANCH).map(([type,index])=
 export const SHIP_TACTICS=Object.freeze({
  ship:actions.ship[0],louShip:actions.louShip[0],fightingShip:actions.fightingShip[0],mengchong:actions.mengchong[0],
 });
-const shipMoves=new Set(Object.values(SHIP_TACTICS));
-export const isShipTactic=id=>shipMoves.has(id);
 export const SHARED_NAVAL_TACTICS=Object.freeze(['wildfire','rally','silencePlan','discern','disorder','raid']);
 const pool=predicate=>Object.fromEntries(Object.entries(actions).map(([type,ids])=>[type,ids.filter(id=>predicate(TACTIC_DESIGNS[id]))]));
 export const TROOP_TACTIC_REPERTOIRES=Object.fromEntries(Object.entries(actions).map(([type,ids])=>[type,{

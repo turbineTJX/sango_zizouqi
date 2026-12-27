@@ -30,7 +30,8 @@ import {PENDING_DESIGN_TABLES} from '../data/design/pending-tables.mjs';
 import {assertPendingDesignTables} from '../design-pending-validation.mjs';
 import {RULE_SOURCES} from '../data/design/rule-sources.mjs';
 import {assertRuleSources} from './rule-source-contract.mjs';
-import {TRAIT_IDS,STRATAGEM_IDS,TACTIC_IDS,SHARED_NAVAL_TACTICS,isShipTactic} from '../data/design/assignments.mjs';
+import {TRAIT_IDS,STRATAGEM_IDS,TACTIC_IDS,SHARED_NAVAL_TACTICS} from '../data/design/assignments.mjs';
+import {isShipTactic} from '../tactic-tempo.mjs';
 import {BOND_IDS} from '../data/design/bond-assignments.mjs';
 const active=(defs,ids)=>Object.fromEntries(ids.map(id=>[id,defs[id]]));
 const d={...library,traits:active(library.traits,TRAIT_IDS),tactics:active(library.tactics,TACTIC_IDS),

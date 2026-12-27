@@ -1,9 +1,11 @@
 import {MOVES} from './data/design/battle-branches.mjs';
-import {isShipTactic,SHARED_NAVAL_TACTICS} from './data/design/assignments.mjs';
+import {SHIP_TACTICS,SHARED_NAVAL_TACTICS} from './data/design/assignments.mjs';
 import {isWeaponTactic} from './troop-equipment.mjs';
 import {COMBAT_TACTICS as TACTIC_DESIGNS} from './data/design/s11-signatures.mjs';
 // Thresholds, learning tiers, cooldowns and stocks come from the design table.
 // This module derives descriptions and resolves independent usage accounting.
+const shipMoves=new Set(Object.values(SHIP_TACTICS));
+export const isShipTactic=id=>shipMoves.has(id);
 export const TACTIC_RECOVERY_STEPS = 4;
 export function tacticThresholdText(s){
  if(s.flankScale)return s.threshold+'（侧翼突击弓弩 '+s.intentCost+'）';

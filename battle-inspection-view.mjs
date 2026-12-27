@@ -1,4 +1,4 @@
-import {TACTIC_HINTS,isShipTactic} from './data/design/assignments.mjs';
+import {TACTIC_HINTS} from './data/design/assignments.mjs';
 import {sharedNavalOrders} from './tactic-learning.mjs';
 import {integerText} from './number-rules.mjs';
 import {battleFieldValue,battleUnitSummary,battleTacticConditions} from './battle-info.mjs';
@@ -7,7 +7,7 @@ import {isWeaponTactic} from './troop-equipment.mjs';
 import {battleHealth,battleHealthText,battleHealthStyle} from './battle-health-view.mjs';
 import {COMBAT} from './combat-rules.mjs';
 import {unitTactics,shieldAmount} from './tactics.mjs';
-import {tacticUsesLeft,tacticUseLimit} from './tactic-tempo.mjs';
+import {tacticUsesLeft,tacticUseLimit,isShipTactic} from './tactic-tempo.mjs';
 import {hidden} from './battle-status-rules.mjs';
 import {inspectionStatuses,statusIcon,statusAttributeChanges,statusAmounts} from './status-display.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

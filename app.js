@@ -82,7 +82,6 @@ import {areaPreview,nearestAreaCell,stratagemZonesMarkup,stratagemTargetIds} fro
 import {retreatDestinations,configureRetreatDestination} from './strategic-retreat.mjs';
 import {bondOverview} from './bond-reference.mjs';
 import {abilityReference,abilityButton,abilityOverview,shipLoadoutMarkup} from './ability-reference.mjs';
-import {isShipTactic} from './data/design/assignments.mjs';
 import {traitChips} from './trait-display.mjs';
 import {detailTable,openListDetail,listDetail} from './ui-detail-table.mjs';
 let listDialog;
@@ -116,7 +115,7 @@ import {commandMarchPreview,setCommandReverse,selectCommandOfficers,selectComman
 import {diplomaticSelection,diplomaticPlanPreview} from './diplomacy-view.mjs';
 import {previewBattlePlacement} from './battle-deployment.mjs';
 import {updateAppointmentSelection} from './army-appointments-view.mjs';
-import {tacticUsesLeft,tacticUseLimit,tacticThresholdText} from './tactic-tempo.mjs';
+import {tacticUsesLeft,tacticUseLimit,tacticThresholdText,isShipTactic} from './tactic-tempo.mjs';
 import {commanderStratagems,selectStratagemSource,stratagemEffectText,stratagemEffectSummary} from './stratagems.mjs';
 import {cancelPlayerOrder,executePendingOrder,currentDomesticWork,requestStrategicOrder,strategicOrderLabel} from './strategic-orders.mjs';
 import {DIRECTIONS,pendingDomesticProposals,decideDomesticProposal,setGovernorApproval,assignmentFor} from './domestic.mjs';
