@@ -89,7 +89,7 @@ export function outcomeReportData(s,e){
   number(r.hazard==='disaster'?'实际少收':'实际损失',r.loss,'粮');
   if(r.prevented)number('处置保住',r.prevented,'粮');
  }else if(e.category==='talent'){
-  title=person+({discovered:'已发现','loyalty-low':'忠诚偏低',resigned:'离职','changed-side':'离开本方','offer-paused':'签约暂停','project-closed':'接洽结束',displaced:'离城'}[e.phase]||'人才消息');
+  title=person+({discovered:'已发现','career-request':({post:'求任',growth:'求历练',rank:'求晋阶'}[r.requestKind]||'提出诉求'),'loyalty-low':'忠诚偏低',resigned:'离职','changed-side':'离开本方','offer-paused':'签约暂停','project-closed':'接洽结束',displaced:'离城'}[e.phase]||'人才消息');
  }else if(e.category==='personnel'){
   title=person+({DEAD:'战死',CAPTIVE:'被俘',ESCAPED:'脱身',TRANSPORT_LOST:'运输受损',RANSOM:'获赎',RELEASE:'获释',SCOUT_INTEL:'侦察发现'}[e.phase]||'人员消息');
  }else if(e.category==='domestic'){
@@ -146,6 +146,8 @@ function reportContextMarkup(s,e){
 function reportActions(s,e,detail=false,battleId=e.result?.battleId){
  const ownCity=s.cities.find(c=>c.id===e.cityId)?.owner===playerFaction(s),r=e.result||{};
  return (detail&&r.reward?.kind==='officer'?link('campaign-info-detail','查看武将',`data-kind="officer" data-id="${esc(r.reward.officerId)}"`):'')+
+ (e.category==='talent'&&e.phase==='career-request'&&e.faction===playerFaction(s)&&s.campaign.stipends[e.officerId]?.faction===e.faction&&
+  s.campaign.stipends[e.officerId].career.request?.opened===e.day?link('faction-directory','查看诉求','data-kind="officer" data-petitions'):'')+
  (e.category==='diplomacy'&&e.phase==='pending'&&canReviewDiplomaticReport(s,e)?`<button class="button primary" data-action="diplomacy-review" data-proposal="${r.proposalId}">核阅方案</button>`:'')+
  (e.category==='battle'&&s.campaign.battles.some(b=>b.id===battleId&&b.settled)?link('campaign-replay','战场回放',`data-battle="${esc(battleId)}"`):'')+
  (ownCity&&(detail||!r.reward||r.reward.kind==='building')?link('campaign-info-detail','查看'+esc(mapNode(s,e.cityId).name),`data-kind="city" data-id="${esc(e.cityId)}"`):'');

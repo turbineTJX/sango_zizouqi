@@ -1,3 +1,4 @@
+import {CAREER_RULES} from '../data/design/talent-loyalty.mjs';
 import {ACTIONS,DIRECTION_STATS} from '../domestic-designs.mjs';
 import {DOMESTIC_RECOMMENDATION_RULES} from '../data/design/domestic-actions.mjs';
 import {domesticDirectionTraits} from '../officer-traits.mjs';
@@ -16,7 +17,11 @@ export function orderedDomesticRules(units,direction,adjust=(unit,score)=>score)
 }
 export function firstDomesticMatch(s,units,city,direction,automatic=false){
  return withPlanningQueries(s,()=>{
-  for(const {unit}of orderedDomesticRules(units,direction)){
+  const fit=(u,score)=>{
+   const request=s.campaign.stipends?.[u.id]?.career.request;
+   return score+(automatic&&score>=70&&['post','growth'].includes(request?.kind)?CAREER_RULES.staffingBonus:0);
+  };
+  for(const {unit}of orderedDomesticRules(units,direction,fit)){
    const match=rankOfficerCandidates(s,[unit],{task:'domestic',city,direction,automatic})[0];
    if(match?.recommendation.available)return match;
   }

@@ -12,7 +12,7 @@ import {compatibilityInfo} from './domestic-cooperation.mjs';
 import {diplomaticFeeReserve,diplomaticAssetReserve,diplomaticProtection} from './diplomacy-relations.mjs';
 import {cityPayroll,initialGrade,officerGrade} from './officer-salaries.mjs';
 import {cityVisible,intelligenceWorld,observedArmies,visionSources} from './strategic-vision.mjs';
-import {TALENT_LOYALTY_RULES as LOYALTY} from './data/design/talent-loyalty.mjs';
+import {TALENT_LOYALTY_RULES as LOYALTY,CAREER_RULES} from './data/design/talent-loyalty.mjs';
 import {cachedRead,readQueryCache} from './read-query-scope.mjs';
 
 export const TALENT_RULES=Object.freeze({version:3,standardSoldiers:6000,adultAge:16,seekDays:180,graceDays:90,localApplicantCost:30});
@@ -260,7 +260,10 @@ function transferPath(s,id,faction,cityId,context,owned,w,p){
   return {reason:'unwilling'};
  }
  const former=closeFriends(s,id,context.factions[owned.faction].units);
- const oldW=willingness(s,id,owned.faction,context,owned.location).W;
+ const request=s.campaign.stipends[id]?.career.request;
+ const betterPost=request&&s.campaign.day-request.opened>=CAREER_RULES.tolerance&&
+  (request.kind==='rank'?(p?.grade??expectedGrade(s,id,faction,'persuade'))>=request.target:!!w.fit);
+ const oldW=willingness(s,id,owned.faction,context,owned.location).W-(betterPost?CAREER_RULES.unmetOpportunity:0);
  const better=w.W-oldW>=15+.2*righteousness(id);
  if(patron&&better)return {ok:true,transferPath:'patron'};
  if(sponsor&&Math.min(2,next.length)>Math.min(2,former.length)&&w.W>=oldW)

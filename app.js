@@ -2931,7 +2931,12 @@ function handleCampaignAction(action,el){
   }
   if(action==='officer-directory-tab'){ui.factionDirectories.officer.tab=el.dataset.tab;renderModal();return true;}
   if(action==='directory-back'){if(detailPanels.hasSource)closeModal();else openModal('faction-directory');return true;}
-  if(action==='faction-directory'){const kind=el.dataset.kind;if(!FACTION_DIRECTORIES[kind])return true;ui.factionDirectoryKind=kind;ui.factionDirectories??={};ui.factionDirectories[kind]??={};openModal('faction-directory');return true;}
+  if(action==='faction-directory'){
+   const kind=el.dataset.kind;if(!FACTION_DIRECTORIES[kind])return true;
+   ui.factionDirectoryKind=kind;ui.factionDirectories??={};const filter=ui.factionDirectories[kind]??={};
+   if(kind==='officer'&&el.hasAttribute('data-petitions'))Object.assign(filter,{tab:'payroll',query:'诉求'});
+   openModal('faction-directory');return true;
+  }
   if(action==='faction-object'){
    const kind=el.dataset.kind,id=el.dataset.id;if(!factionDirectoryRows(state,kind).some(r=>String(r.id)===id)){toast('对象已不在本势力名册');renderModal();return true;}
    if(isPlanning(state)&&(kind==='city'||kind==='army')){if(kind==='city')ui.city=id;else ui.army=id;ui.mapSupplyArmy=kind==='army'?id:null;ui.strategyTab=kind;ui.mapFocusKey=null;ui.mapPanelOpen=true;ui.mapDirectoryOpen=false;ui.mapObject=null;ui.modal=null;renderMapUI();return true;}

@@ -57,7 +57,7 @@ export function importantActivityNode(n){
  if(n.category==='treasure')return ['acquired','delivered'].includes(n.phase);
  if(n.category==='battle'||n.category==='occupation')return true;
  if(n.category==='personnel')return ['DEAD','CAPTIVE','ESCAPED','TRANSPORT_LOST','RANSOM','RELEASE','SCOUT_INTEL'].includes(n.phase);
- if(n.category==='talent')return ['discovered','signed','loyalty-low','resigned','changed-side','offer-paused','project-closed','displaced'].includes(n.phase);
+ if(n.category==='talent')return ['discovered','signed','career-request','loyalty-low','resigned','changed-side','offer-paused','project-closed','displaced'].includes(n.phase);
  const kind=ACTIONS[n.key]?.kind,r=n.result;
  if(['hire','persuade'].includes(kind)&&['complete','failure'].includes(n.phase)&&!r?.leveled)return false;
  return ['budget-warning','event','pause','order-cancel','cancel'].includes(n.phase)||n.phase==='failure'&&['build','rescue'].includes(kind)||n.phase==='complete'&&(kind==='rescue'&&r.changed||r.leveled);

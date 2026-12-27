@@ -1,3 +1,4 @@
+import {reviewCareer,presentPetitions} from './officer-career.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {conquerTreasures,followTreasureOfficerFaction} from './treasures.mjs';
 import {workProfile,workQuantity} from './work-traits.mjs';
@@ -363,6 +364,7 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
  processTalentDefeats(s,cancel);
  // Completion releases the post immediately, while its actual last work day
  // still counts as employment. This set never reserves the officer tomorrow.
+ const petitions=new Map();
  const completedScouts=new Set(activityByDay(s.campaign.activity?.nodes||[],day(s)).filter(n=>n.phase==='SCOUT_COMPLETE').map(n=>n.officerId));
  for(const o of servingPeople(s).values()){
   if(o.faction==='neutral')continue;const r=record(s,o.unit.id);if(r.lastDutyDay===day(s))continue;r.lastDutyDay=day(s);
@@ -375,7 +377,9 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   if(day(s)>=r.graceUntilDay&&!hasDuty(s,o,completedScouts)&&penaltyStep>r.idlePenaltyStep){loyalty=Math.max(0,loyalty-(high?2:5)*(penaltyStep-r.idlePenaltyStep));r.idlePenaltyStep=penaltyStep;}
   // Monthly duty loyalty is awarded by settleStipends only after actual pay.
   s.campaign.domestic.loyalty[o.unit.id]=loyalty;
+  reviewCareer(s,o,r,high,report,petitions);
  }
+ presentPetitions(s,petitions,report);
  for(const p of s.campaign.domestic.people){
   const r=record(s,p.id);if(['DEAD','CAPTIVE','EXCLUDED'].includes(p.status))continue;
   if(p.status==='NOT_DEBUTED'){if(day(s)<p.debutDay)continue;p.status='FREE';}

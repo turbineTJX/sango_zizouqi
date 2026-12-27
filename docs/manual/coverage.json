@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 344,
-  "referenceHash": "065217883c990a9caa92cee6f0a12d4e22fe66307efb06656717a94c40c3e25f",
+  "screenshots": 350,
+  "referenceHash": "d6cd1886f3f868eb0cd62a27b24799172b0d7a2f321f3cd95f3f6bf89a798f94",
   "items": [
     {
       "id": "action-115",
@@ -377,7 +377,10 @@
         "talent-history",
         "loyalty-roster",
         "payroll-directory",
-        "payroll-demotion"
+        "payroll-demotion",
+        "career-petitions",
+        "career-petitions-mobile",
+        "career-promotion"
       ]
     },
     {
@@ -661,7 +664,9 @@
       "name": "设置外交目标",
       "screenshots": [
         "diplomacy",
-        "diplomacy-alliance"
+        "diplomacy-alliance",
+        "balance-coalition",
+        "balance-truce"
       ]
     },
     {
@@ -1008,7 +1013,8 @@
         "journal-reports",
         "incident-optional",
         "reports",
-        "report-detail"
+        "report-detail",
+        "career-report"
       ]
     },
     {

@@ -98,7 +98,7 @@ try{
  assert.equal(await page.locator('.diplomatic-relations-table').isVisible(),true);
  await page.screenshot({path:out+'/planning-desktop.png'});
  const matrix=page.locator('.diplomatic-relations-table'),sunce=matrix.locator('[data-diplomatic-faction="sunce"]'),yuan=matrix.locator('[data-diplomatic-faction="yuan"]');
- assert.equal(await matrix.locator('thead th').count(),21);
+ assert.equal(await matrix.locator('thead th').count(),22);
  assert.equal(await sunce.locator('[data-diplomatic-action="contain"]').getAttribute('data-unlocked'),'true');
  assert.equal(await sunce.locator('[data-diplomatic-action="alliance"]').innerText(),'60');
  assert.equal(await sunce.locator('[data-diplomatic-action="aid"]').innerText(),'70');

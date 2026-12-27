@@ -1,7 +1,8 @@
 import {committedCityGold} from './city-commitments.mjs';
 import {isAIControlled} from './player-faction.mjs';
 import {addCityGold} from './city-resources.mjs';
-import {settleStipends,gradeSalary} from './officer-salaries.mjs';
+import {CAREER_RULES} from './data/design/talent-loyalty.mjs';
+import {settleStipends,gradeSalary,changeOfficerGrade,cityPayroll} from './officer-salaries.mjs';
 import {strategicDemand} from './strategic-policy.mjs';
 
 // Called both before a paid visit and again at signing. Never call
@@ -24,11 +25,21 @@ export function canFundHire(s,c,grade,visitCost=0){
 // A planning decision, before any new spending. The last receipt may be
 // stale after a transfer, so use the live ledger of the receiving city.
 export function retainPaidStaff(s){
- if(!Object.values(s.campaign.stipends).some(r=>r.arrears))return;
+ if(!Object.values(s.campaign.stipends).some(r=>r.arrears||r.career.request?.kind==='rank'&&r.career.request.target>r.grade))return;
  for(const c of s.cities){
   if(!isAIControlled(s,c.owner))continue;
   const b=committedCityGold(s,c);
-  if(!b.payroll.arrears||c.gold<b.total)continue;
+  if(!b.payroll.arrears){
+   const queue=cityPayroll(s,c).officers.map(o=>({o,q:s.campaign.stipends[o.id]?.career.request}))
+    .filter(({o,q})=>q?.kind==='rank'&&q.target>o.grade)
+    .sort((a,b)=>a.o.loyalty-b.o.loyalty||a.q.opened-b.q.opened||a.o.id.localeCompare(b.o.id));
+   for(const {o,q} of queue){
+    const buffer=(gradeSalary(q.target)-o.gold)*CAREER_RULES.salaryBuffer;
+    if(canFundHire(s,c,q.target,buffer)&&!changeOfficerGrade(s,o.id,q.target,{faction:c.owner,scheduled:true}))break;
+   }
+   continue;
+  }
+  if(c.gold<b.total)continue;
   const {paidSalary}=settleStipends(s,c,b.payroll.arrears,{backpayOnly:true});
   addCityGold(s,c,-paidSalary);
  }

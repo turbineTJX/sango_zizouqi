@@ -214,6 +214,7 @@
         "city-budget.mjs",
         "finance-view.mjs",
         "payroll-view.mjs",
+        "officer-career.mjs",
         "officer-salaries.mjs",
         "city-resources.mjs",
         "data/design/economy-rules.mjs",
@@ -236,6 +237,7 @@
         "talent-core.mjs",
         "faction-lord.mjs",
         "payroll-view.mjs",
+        "officer-career.mjs",
         "personnel-budget.mjs",
         "officer-salaries.mjs",
         "talent-lifecycle.mjs",
@@ -426,6 +428,7 @@
         "diplomatic-labels.mjs",
         "diplomatic-travel.mjs",
         "diplomatic-proposals.mjs",
+        "diplomatic-balance.mjs",
         "diplomatic-operations.mjs",
         "ai-policy/diplomatic-purpose.mjs",
         "strategic-vision.mjs"

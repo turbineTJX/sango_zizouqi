@@ -92,8 +92,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T15:57:53.041Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-27T07:20:23.906Z",
+    "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "budget-draft": {
     "title": "保留金粮修改后显示未保存",
@@ -104,8 +104,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T15:57:54.675Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-27T07:20:26.573Z",
+    "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "budget-saved": {
     "title": "点击保存预算后统一生效",
@@ -116,8 +116,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T15:57:56.335Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-27T07:20:29.300Z",
+    "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "affairs": {
     "title": "全势力内政提案与方向优先级",
@@ -3764,8 +3764,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T15:57:56.719Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-27T07:20:29.738Z",
+    "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "payroll-directory": {
     "title": "人才名册的薪册按欠薪、月俸或忠诚排序",
@@ -3776,8 +3776,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T15:57:58.065Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-27T07:20:31.760Z",
+    "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "payroll-demotion": {
     "title": "降阶前查看每月支出和忠诚损失",
@@ -3788,8 +3788,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T15:57:58.452Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-27T07:20:32.183Z",
+    "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "payroll-arrears": {
     "title": "从城市收支预算补清欠薪",
@@ -3800,8 +3800,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T15:57:59.597Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-27T07:20:33.814Z",
+    "sourceHash": "100d0eef5ad83ca005c856fd968f15ab622b20d561837099dde4e0ee8869255d"
   },
   "appointment-column": {
     "title": "点表头问号查看太守加成的含义",
@@ -4450,5 +4450,77 @@
     },
     "capturedAt": "2026-12-27T06:10:05.979Z",
     "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
+  },
+  "balance-coalition": {
+    "title": "孙权按所知形势比较合纵伙伴和助饷方向",
+    "file": "images/player-actions/balance-coalition.webp",
+    "group": "balanceCareer",
+    "sample": "赤壁风云孙权开局，查看可联合的诸侯与助饷方向",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T07:19:28.725Z",
+    "sourceHash": "7047dbda77f353b0847fd155462393742f5bbd1aaa0c0a10a9e9cb0a8ecb18b6"
+  },
+  "balance-truce": {
+    "title": "两强对峙时查看短期休兵的代价与期限",
+    "file": "images/player-actions/balance-truce.webp",
+    "group": "balanceCareer",
+    "sample": "两强对峙，曹操与袁绍分别拥有两座和四座主城",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T07:19:31.857Z",
+    "sourceHash": "7047dbda77f353b0847fd155462393742f5bbd1aaa0c0a10a9e9cb0a8ecb18b6"
+  },
+  "career-petitions": {
+    "title": "薪册中搜索“诉求”，比较求任、历练和晋阶",
+    "file": "images/player-actions/career-petitions.webp",
+    "group": "balanceCareer",
+    "sample": "演示局，预设郭嘉闲置、张辽新增1200功绩、夏侯惇任职期间无新功",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T07:19:34.776Z",
+    "sourceHash": "7047dbda77f353b0847fd155462393742f5bbd1aaa0c0a10a9e9cb0a8ecb18b6"
+  },
+  "career-petitions-mobile": {
+    "title": "手机横屏查看武将诉求与调阶入口",
+    "file": "images/player-actions/career-petitions-mobile.webp",
+    "group": "balanceCareer",
+    "sample": "演示局，预设郭嘉闲置、张辽新增1200功绩、夏侯惇任职期间无新功",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-27T07:19:35.165Z",
+    "sourceHash": "7047dbda77f353b0847fd155462393742f5bbd1aaa0c0a10a9e9cb0a8ecb18b6"
+  },
+  "career-promotion": {
+    "title": "张辽请求晋阶，足额实领后才算兑现",
+    "file": "images/player-actions/career-promotion.webp",
+    "group": "balanceCareer",
+    "sample": "演示局，预设郭嘉闲置、张辽新增1200功绩、夏侯惇任职期间无新功",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T07:19:35.628Z",
+    "sourceHash": "7047dbda77f353b0847fd155462393742f5bbd1aaa0c0a10a9e9cb0a8ecb18b6"
+  },
+  "career-report": {
+    "title": "从新诉求奏报直达本方薪册",
+    "file": "images/player-actions/career-report.webp",
+    "group": "balanceCareer",
+    "sample": "演示局，预设郭嘉闲置、张辽新增1200功绩、夏侯惇任职期间无新功",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T07:19:34.097Z",
+    "sourceHash": "7047dbda77f353b0847fd155462393742f5bbd1aaa0c0a10a9e9cb0a8ecb18b6"
   }
 }

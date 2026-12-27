@@ -1,3 +1,4 @@
+import {balanceOfPower} from '../diplomatic-balance.mjs';
 import {isAIControlled} from '../player-faction.mjs';
 import {dismissDiplomat} from '../diplomatic-operations.mjs';
 import {commonFront,diplomaticResources,context as diplomaticContext,evaluateDiplomaticProposal,decideDiplomaticProposal} from '../diplomatic-proposals.mjs';
@@ -132,6 +133,7 @@ export function diplomaticPriorities(s,faction){
   if(kind==='withdraw'||kind==='terminate')return candidate;
   if(attacking.has(other))return null;
   if(kind==='peace'){
+   if(balanceOfPower(s,faction).duel&&(danger||needGrain||goal?.kind==='recover'))return motive(68,'两强对峙，支出军费换取短期休整');
    if(!danger&&!(goal?.kind==='peace'&&goal.targetFaction===other))return null;
    return motive(55+Math.round(25*danger/Math.max(1,totalPressure)),sideFront?'停战以集中兵力主攻':'缓解来袭方向的守城压力');
   }
@@ -141,6 +143,11 @@ export function diplomaticPriorities(s,faction){
   if(kind==='sellGrain')return !needGrain&&(needGold||candidate.priority>30)?motive(needGold?55:38,needGold?'出售余粮补足军费':'向缺粮方出售余粮换取军费'):null;
   if(kind==='funding')return needGold?motive(50,'借款弥补君主城资金缺口'):null;
   if(kind==='manpower')return needMen?motive(52,'补充作战所需的预备兵'):null;
+  if(kind==='balance'){
+   const donor=clauses[0].from===faction;
+   if(credit(other)<70||donor&&(needGold||needGrain))return null;
+   return motive(donor?72:80,donor?'助饷保住牵制强敌的另一条战线':'联手抗衡强敌，争取军饷');
+  }
   if(kind==='contain'||kind==='alliance'){
    const enemy=clauses.find(c=>c.kind==='restrictAid').enemy;
    if(needGrain||needGold||!pressure.has(enemy)&&!dispatchOffers(s,faction,enemy).length)return null;

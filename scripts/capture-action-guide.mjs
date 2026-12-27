@@ -80,6 +80,7 @@ if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','cam
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
 if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
+if(group==='balanceCareer')files.push('talent-search.mjs','activity-nodes.mjs','reward-presentation.mjs','officer-salaries.mjs','officer-career.mjs','talent-lifecycle.mjs','payroll-view.mjs','strategic.css','diplomatic-balance.mjs','diplomacy-view.mjs','diplomatic-proposals.mjs','data/design/diplomacy-rules.mjs','data/design/talent-loyalty.mjs');
 if(group==='statecraft')files.push('talent-core.mjs','talent-lifecycle.mjs','domestic.mjs','ui-detail-table.mjs','strategic.css','strategic-vision.mjs','strategic-command.mjs','diplomacy.mjs','diplomacy-view.mjs','talent-view.mjs','diplomatic-proposals.mjs','data/design/diplomacy-rules.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
 if(['specialties','opportunities','appointments','loyalty','governor','workDetails','diplomacy','scouting'].includes(group))files.push('ui-detail-table.mjs','domestic-direction-view.mjs','governor-supervision.mjs','strategic-roster.mjs','diplomatic-traits.mjs','talent-view.mjs');
@@ -572,6 +573,59 @@ const groups={
   assert.ok(text.replace(/\s+/g,' ').includes(`耐久 ${(1000+completed).toLocaleString('zh-CN')} / 2,000`),text);
   await waitForMap();
   await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
+ },
+ async balanceCareer(){
+  const red=newCampaign(417,'red-cliffs-208','sunquan');
+  await load(red,'赤壁风云孙权开局，查看可联合的诸侯与助饷方向');
+  await click('faction-diplomacy');
+  const original=await save();
+  await page.locator('#diplomacy-goal').selectOption('balance');
+  assert.match(await page.locator('.diplomacy-panel').innerText(),/曹操占25座主城/);
+  await shot('balance-coalition','孙权按所知形势比较合纵伙伴和助饷方向','#diplomacy-goal');
+  assert.deepEqual(await save(),original);
+  const two=newCampaign(81);
+  await load(two,'两强对峙，曹操与袁绍分别拥有两座和四座主城');
+  await click('faction-diplomacy');await page.locator('#diplomacy-goal').selectOption('peace');
+  assert.match(await page.locator('.diplomacy-panel').innerText(),/300金换30天/);
+  await shot('balance-truce','两强对峙时查看短期休兵的代价与期限','#diplomacy-goal');
+  const {servingPeople}=await import('../serving-people.mjs'),{changeMerit}=await import('../progression.mjs');
+  const {reviewCareer,presentPetitions}=await import('../officer-career.mjs');
+  const {report}=await import('../talent-search.mjs');
+  const demo=newCampaign(81);
+  for(const [id,day] of [['jia',160],['liao',170],['dun',180]]){
+   const o=servingPeople(demo).get(id),r=demo.campaign.talent.records[id];
+   demo.campaign.day=day;demo.turn=day/10;
+   if(id==='jia'){r.idleDays=70;r.idleTurns=7;}
+   else r.workedDays=100;
+   if(id==='liao')changeMerit(o.unit,1200);
+   const queue=new Map();
+   reviewCareer(demo,o,r,false,report,queue);presentPetitions(demo,queue,report);
+  }
+  demo.campaign.day=181;demo.turn=19;demo.campaign.domestic.lastFinishedDay=demo.campaign.talent.lastDay=180;
+  validateCampaign(JSON.parse(serializeCampaign(demo)));
+  await load(demo,'演示局，预设郭嘉闲置、张辽新增1200功绩、夏侯惇任职期间无新功',false,true);
+  await click('journal');await click('journal-reports');
+  const dispatch=page.locator('[data-report-node]').filter({hasText:'夏侯惇'}).filter({has:page.locator('[data-petitions]')}).first();
+  await dispatch.scrollIntoViewIfNeeded();
+  assert.match(await dispatch.innerText(),/求历练[\s\S]*30点新功/);
+  await shot('career-report','从新诉求奏报直达本方薪册');
+  await dispatch.locator('[data-petitions]').click();
+  assert.equal(await page.locator('#faction-directory-query').inputValue(),'诉求');
+  await page.locator('#faction-directory-query').fill('求晋阶');
+  await page.waitForFunction(()=>document.querySelectorAll('[data-payroll-officer]').length===1);
+  await page.locator('#faction-directory-query').fill('诉求');
+  const rows=page.locator('[data-payroll-officer]');
+  await page.waitForFunction(()=>document.querySelectorAll('[data-payroll-officer]').length===3);
+  for(const text of ['求晋阶','求任','求历练'])assert.match((await rows.allTextContents()).join(''),new RegExp(text));
+  await shot('career-petitions','薪册中搜索“诉求”，比较求任、历练和晋阶');
+  await page.setViewportSize({width:844,height:390});
+  await shot('career-petitions-mobile','手机横屏查看武将诉求与调阶入口');
+  await page.setViewportSize({width:1440,height:900});
+  await page.locator('[data-payroll-grade="liao"]').first().selectOption('4');
+  assert.match(await page.locator('.decision-risk').innerText(),/足额发薪/);
+  await shot('career-promotion','张辽请求晋阶，足额实领后才算兑现');
+  await click('campaign-confirm-action');const promoted=await save();
+  assert.equal(promoted.campaign.stipends.liao.grade,4);assert.ok(promoted.campaign.stipends.liao.career.request);
  },
  async statecraft(){
   const {discoverTalent}=await import('../talent-lifecycle.mjs');

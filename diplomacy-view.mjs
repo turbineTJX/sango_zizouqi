@@ -1,3 +1,4 @@
+import {balanceOutlook} from './diplomatic-balance.mjs';
 import {decisionItem,officerItem} from './decision-items.mjs';
 import {orderWarning} from './strategic-order-view.mjs';
 import {relationAfterGift} from './diplomatic-traits.mjs';
@@ -138,7 +139,7 @@ export function diplomaticPlanPreview(s,goal,target){
  const role=direction?DIRECTIONS[direction].name:'';
  const next=assigned.length?`已有 ${assigned.length} 名${role}使臣，谈妥后由你批准。`:
   role?`委任一名${role}使臣，谈妥后由你批准。`:'委任使臣后自动洽谈，谈妥后由你批准。';
- return {direction,changed,error,hint:relation+(treatyIntent[goal]||'')+(error?`${error}，可先改善关系或改选势力。`:changed?'目标未保存。'+next:next)};
+ return {direction,changed,error,hint:relation+(balanceOutlook(s,own,target,goal)||treatyIntent[goal]||'')+(error?`${error}，可先改善关系或改选势力。`:changed?'目标未保存。'+next:next)};
 }
 function diplomaticGoals(policy){
  const option=key=>`<option value="${key}" ${policy.goal===key?'selected':''}>${GOALS[key]}</option>`;

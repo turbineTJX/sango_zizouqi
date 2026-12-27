@@ -1,3 +1,4 @@
+import {careerText} from './officer-career.mjs';
 import {columnHeader} from './column-help.mjs';
 import {cityPayroll,gradeSalary,gradeChangeError,gradeChangePenalty} from './officer-salaries.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
@@ -18,14 +19,16 @@ function gradePicker(s,o){
 }
 
 // Read from the same home-city payroll as settlement, including away officers.
+const petition=(s,id)=>careerText(s.campaign.stipends[id],s.campaign.talent.records[id]);
 function ledger(s,rows,filter){
- const full=!!filter,canChange=editable(s);
+ const full=!!filter,canChange=editable(s),requests=new Map(rows.map(o=>[o.id,petition(s,o.id)]).filter(([,note])=>note));
  const columns=[['name','姓名'],...(full?[['city','发薪城']]:[]),['grade','官阶'],['gold','月俸（金）'],['arrears','欠薪（金）'],['loyalty','忠诚']];
  const sort=columns.some(([k])=>k===filter?.sort)?filter.sort:'arrears',direction=sort===filter?.sort?filter.direction||'desc':'desc';
  const value=(r,k)=>k==='city'?r.city.name:r[k];
+ if(requests.size&&!filter?.sort)rows=[...rows].sort((a,b)=>Number(requests.has(b.id))-Number(requests.has(a.id)));
  const head=columns.map(([k,label])=>full?sortHeader('faction-directory',k,label,sort,direction):columnHeader(label)).join('');
  const body=withServingPeopleQueries(()=>sortRows(rows,sort,direction,value).map(o=>`<tr data-payroll-officer="${esc(o.id)}">
- <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button></td>
+ <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button>${requests.has(o.id)?'<small class="career-request">'+esc(requests.get(o.id))+'</small>':''}</td>
  ${full?`<td data-field="city">${cityLink(o.city)}</td>`:''}<td data-field="grade" data-short="官阶">${gradeLabel(o.grade)}</td><td data-field="pay" data-short="月俸" class="numeric">${fmt(o.gold)}</td>
  <td data-field="debt" data-short="欠薪" class="numeric">${o.arrears?`<strong class="payroll-warning">${fmt(o.arrears)}</strong>`:'—'}</td>
  <td data-field="loyalty" data-short="忠诚" class="numeric">${fmt(o.loyalty)}</td>${canChange?`<td data-field="order">${gradePicker(s,o)}</td>`:''}</tr>`).join(''));
@@ -34,7 +37,9 @@ function ledger(s,rows,filter){
 }
 const payRules=()=>`<details class="payroll-rules"><summary>发薪与忠诚</summary>
  <p>每月月底按官阶发薪，每旬自动补发欠薪。整月未付时，首月忠诚减4，连续第二月减6，之后每月减8。部分拖欠按比例扣减，补齐只恢复欠薪所损忠诚的一半。</p>
- <p>筹划时可调阶。升阶不直接增加忠诚。每降一阶立即扣12点忠诚，到任90天内首次低于招揽承诺再扣15点。</p></details>`;
+ <p>筹划时可调阶。升阶不直接增加忠诚。每降一阶立即扣12点忠诚，到任90天内首次低于招揽承诺再扣15点。</p>
+ <p>求任要连续任事30天。求历练需在提出后新立30点功绩。求晋阶须调至所请官阶并按月实领。解决诉求后忠诚增加6点，最高100。欠薪须先补清。</p>
+ <p>晋阶或历练久候60天后，每30天扣4点忠诚，重义或深交者减半，累计最多16点。闲置或欠薪不重复扣。</p></details>`;
 
 export function cityPayrollMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';
@@ -58,10 +63,12 @@ export function arrearsAlert(s){
 
 export function payrollDirectory(s,filter={}){
  const people=withServingPeopleQueries(()=>s.cities.filter(c=>c.owner===playerFaction(s)).flatMap(city=>cityPayroll(s,city).officers.map(o=>({...o,city}))));
- const query=(filter.query||'').trim(),rows=people.filter(o=>o.name.includes(query)||o.city.name.includes(query));
+ const petitions=people.filter(o=>petition(s,o.id)).length;
+ const query=(filter.query||'').trim(),rows=people.filter(o=>o.name.includes(query)||o.city.name.includes(query)||(query==='诉求'?!!petition(s,o.id):petition(s,o.id).includes(query)));
  const total=key=>fmt(people.reduce((sum,o)=>sum+o[key],0));
- return `<div class="directory-toolbar payroll-toolbar"><label class="strategy-field">查找<input id="faction-directory-query" type="search" value="${esc(filter.query)}" placeholder="姓名 / 发薪城"></label>
+ return `<div class="directory-toolbar payroll-toolbar"><label class="strategy-field">查找<input id="faction-directory-query" type="search" value="${esc(filter.query)}" placeholder="${petitions?'姓名 / 发薪城 / 诉求':'姓名 / 发薪城'}"></label>
  <span class="personnel-count" aria-live="polite">${query?`${rows.length} / `:''}${people.length} 人</span>
+ ${petitions?'<span class="payroll-warning">有诉求 '+petitions+' 人</span>':''}
  <span>全势力月俸 ${total('gold')} 金</span>
  <span class="${people.some(o=>o.arrears)?'payroll-warning':''}">欠薪 ${total('arrears')} 金</span>
  ${factionFinanceLink(s)}</div>${ledger(s,rows,filter)}${payRules()}`;
@@ -74,7 +81,7 @@ export function officerPayrollMarkup(s,id){
  for(const city of s.cities.filter(c=>c.owner===playerFaction(s))){
   const o=cityPayroll(s,city).officers.find(o=>o.id===id);
   if(o)return `<div class="officer-payroll"><span>${gradeLabel(o.grade)}</span><span>月俸 ${fmt(o.gold)} 金</span>
-   <span>发薪城 ${cityLink(city)}</span>${o.arrears?`<strong class="payroll-warning">欠薪 ${fmt(o.arrears)} 金</strong>`:''}
+   <span>发薪城 ${cityLink(city)}</span>${petition(s,id)?'<strong class="career-request">'+esc(petition(s,id))+'</strong>':''}${o.arrears?`<strong class="payroll-warning">欠薪 ${fmt(o.arrears)} 金</strong>`:''}
    ${editable(s)?gradePicker(s,o):''}</div>`;
  }
  return '';
@@ -94,9 +101,10 @@ export function payrollConfirmation(s,action,{city,id,grade}){
   const o=cityPayroll(s,c).officers.find(o=>o.id===id);
   if(!o)continue;
   const penalty=gradeChangePenalty(s,id,target),loss=Math.min(o.loyalty,penalty);
+  const request=s.campaign.stipends[id]?.career.request;
   const warning=target<o.grade?`忠诚从 ${o.loyalty} 降至 ${o.loyalty-loss}，立即扣除 ${loss} 点。${penalty>12*(o.grade-target)?'本次低于招揽承诺，已计入违诺扣减。':''}`:'升阶不直接增加忠诚。';
   return {title:target>o.grade?'提升官阶':'降低官阶',data:{id,grade:target,previous:o.grade},
-   consequence:`${o.name}由${gradeLabel(o.grade)}调为${gradeLabel(target)}，${c.name}支付的月俸由 ${fmt(o.gold)} 金调整为 ${fmt(gradeSalary(target))} 金。${warning}`};
+   consequence:`${o.name}由${gradeLabel(o.grade)}调为${gradeLabel(target)}，${c.name}支付的月俸由 ${fmt(o.gold)} 金调整为 ${fmt(gradeSalary(target))} 金。${warning}${request?.kind==='rank'&&target>=request.target?'足额发薪后才能满足晋阶诉求。':''}`};
  }
  return {error:'该武将已不在本方薪册'};
 }

@@ -1,7 +1,9 @@
 import {servingPeople} from './serving-people.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {cachedRead} from './read-query-scope.mjs';
-import {playerFaction} from './player-faction.mjs';
+import {newCareer,validCareer} from './officer-career.mjs';
+import {isAITurnStart} from './ai-turn.mjs';
+import {isAIControlled,playerFaction} from './player-faction.mjs';
 import {addCityGold} from './city-resources.mjs';
 import {campaignTurn} from './campaign-calendar.mjs';
 import {isLord} from './faction-lord.mjs';
@@ -17,20 +19,20 @@ export function initialGrade(unit,isRuler=false){
 // Salary is attached to the appointment, not recalculated on level-up.
 // City receipts remain historical when a person moves. Only an active officer
 // of the same faction can claim their personal balance at a new pay office.
-function record(faction,grade,day=0){
- return {faction,grade,pledge:grade,since:day,broken:false,arrears:0,months:0,loss:0,lastMonth:0};
+function record(faction,grade,unit,day=0){
+ return {faction,grade,career:newCareer(unit,day),pledge:grade,since:day,broken:false,arrears:0,months:0,loss:0,lastMonth:0};
 }
 export function initializeStipends(s){
  const rows=s.campaign.stipends={};
- for(const [id,o] of servingPeople(s))if(o.faction!=='neutral')rows[id]=record(o.faction,initialGrade(o.unit,isLord(s,id,o.faction)));
+ for(const [id,o] of servingPeople(s))if(o.faction!=='neutral')rows[id]=record(o.faction,initialGrade(o.unit,isLord(s,id,o.faction)),o.unit);
 }
 export function setHireGrade(s,id,faction,grade){
  if(!validGrade(grade))throw Error('授予官阶无效');
- s.campaign.stipends[id]=record(faction,grade,s.campaign.day);
+ s.campaign.stipends[id]=record(faction,grade,servingPeople(s).get(id)?.unit||OFFICER_BY_ID[id],s.campaign.day);
 }
 function entry(s,id,o){
  const row=s.campaign.stipends?.[id];
- return row?.faction===o.faction?row:record(o.faction,initialGrade(o.unit,isLord(s,id,o.faction)));
+ return row?.faction===o.faction?row:record(o.faction,initialGrade(o.unit,isLord(s,id,o.faction)),o.unit);
 }
 export function officerGrade(s,id){
  const o=servingPeople(s).get(id);
@@ -53,16 +55,17 @@ export function gradeChangePenalty(s,id,grade){
  return grade<r.grade?12*(r.grade-grade)+(breach(s,r,grade)?15:0):0;
 }
 const planning=s=>!s.finished&&!s.campaign.allAI&&s.campaign.phase==='planning';
-export function gradeChangeError(s,id,grade){
+export function gradeChangeError(s,id,grade,{faction=playerFaction(s),scheduled=false}={}){
  const o=servingPeople(s).get(id);
- if(!planning(s)||!o||o.faction!==playerFaction(s))return '只能在筹划时调整本方在仕武将';
+ const eligible=scheduled?isAITurnStart(s)&&isAIControlled(s,faction):planning(s)&&faction===playerFaction(s);
+ if(!eligible||!o||o.faction!==faction)return '只能在筹划时调整本方在仕武将';
  if(isLord(s,id,o.faction))return '君主的俸禄固定';
  if(!validGrade(grade))return '官阶应为一至五阶';
  if(grade===entry(s,id,o).grade)return '官阶未变';
  return null;
 }
-export function changeOfficerGrade(s,id,grade){
- const error=gradeChangeError(s,id,grade);if(error)return error;
+export function changeOfficerGrade(s,id,grade,options){
+ const error=gradeChangeError(s,id,grade,options);if(error)return error;
  const r=entry(s,id,servingPeople(s).get(id));
  adjust(s,id,r.faction,-gradeChangePenalty(s,id,grade));
  if(breach(s,r,grade))r.broken=true;
@@ -117,6 +120,7 @@ export function settleStipends(s,c,funds,{backpayOnly=false}={}){
   if(!charge||!pending)continue;
   r.lastMonth=Math.ceil(turn/3);
   const gap=pending-pay[i];r.arrears+=gap;
+  r.career.paidGrade=r.arrears?0:r.grade;
   r.months=gap?r.months+1:0;
   const penalty=Math.round(gap*Math.min(8,2+2*r.months)/pending);
   r.loss-=adjust(s,id,c.owner,-penalty);
@@ -142,6 +146,7 @@ export function validateStipends(s,fail){
  const nat=n=>Number.isSafeInteger(n)&&n>=0;
  for(const [id,r] of Object.entries(ledger)){
   fail(OFFICER_BY_ID[id]&&r&&typeof r.faction==='string'&&r.faction.length>0&&validGrade(r.grade)&&validGrade(r.pledge)&&typeof r.broken==='boolean'&&nat(r.since)&&r.since<=s.campaign.day,'官阶或授官时间无效');
+  fail(validCareer(r,s.campaign.day),'武将任职诉求无效');
   fail(nat(r.arrears)&&nat(r.loss)&&nat(r.months)&&nat(r.lastMonth)&&r.lastMonth<=Math.ceil(s.campaign.day/30)&&(!r.arrears?!r.months&&!r.loss:r.months>0),'武将欠俸记录无效');
  }
 }
