@@ -4138,5 +4138,29 @@
     },
     "capturedAt": "2026-12-27T01:24:11.460Z",
     "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
+  },
+  "journal-capture": {
+    "title": "曹操军攻占邺后，日志只列一次交接",
+    "file": "images/player-actions/journal-capture.webp",
+    "group": "occupation",
+    "sample": "官渡剧本新局，全自动观察邺城攻守战。测试布置接敌位置和城内兵粮，实际推进至占领。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:02:40.813Z",
+    "sourceHash": "6ec7eb8067ac0360b66b50b589aab016d0b6af01640f9fc4836ec2ebd710a4af"
+  },
+  "journal-loss": {
+    "title": "袁绍军失守邺，奏报列出曹操军接收的物资",
+    "file": "images/player-actions/journal-loss.webp",
+    "group": "occupation",
+    "sample": "官渡剧本新局，全自动观察邺城攻守战。测试布置接敌位置和城内兵粮，实际推进至占领。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:02:45.290Z",
+    "sourceHash": "6ec7eb8067ac0360b66b50b589aab016d0b6af01640f9fc4836ec2ebd710a4af"
   }
 }

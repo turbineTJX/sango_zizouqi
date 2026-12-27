@@ -197,37 +197,44 @@ test('visible foreign settlement reports retain their speaker after receipts exp
  assert.equal(JSON.stringify(s),before);
 });
 
-test('one visible occupation handover per side without changing settlement, reports or fog',()=>{
- const s=newCampaign(203,'coalition-190','cao'),city=s.cities.find(c=>c.id==='xuchang');city.owner='cao';
- recordOccupation(s,city,'force-9','encounter-1',[],{retained:{gold:370,grain:1355,manpower:160},lost:{gold:370,grain:1355,manpower:640}});
+test('a new occupation keeps both receipts, but records only the visible perspective in each chronicle',()=>{
+ const s=newCampaign(203,'coalition-190','cao'),city=s.cities.find(c=>c.id==='xuchang');
+ const ledgers=s.campaign.vision.factions;
+ const entries=f=>ledgers[f].chronicle.filter(e=>e.sourceId?.startsWith('occupation:'));
+ const resources={retained:{gold:370,grain:1355,manpower:160},lost:{gold:370,grain:1355,manpower:640}};
+ city.owner='cao';
+ recordOccupation(s,city,'force-9','encounter-1',[],resources);
  updateVision(s);
- const ledgers=s.campaign.vision.factions,entries=ledgers.cao.chronicle.filter(e=>e.sourceId?.startsWith('occupation:'));
- assert.equal(entries.length,2);assert.equal(s.campaign.activity.nodes.filter(n=>n.category==='occupation').length,2);
+ const receipts=s.campaign.activity.nodes.filter(n=>n.category==='occupation');
+ assert.deepEqual(receipts.map(n=>[n.faction,n.phase]),[['force-9','lost'],['cao','captured']]);
+ for(const n of receipts){
+  assert.deepEqual(entries(n.faction).map(e=>e.text),[n.text]);
+  assert.deepEqual(n.result.resources,resources);
+ }
  const view=faction=>{
   s.campaign.playerFaction=faction;
   const before=JSON.stringify(s),html=campaignJournalMarkup(s,'all');
   assert.equal(JSON.stringify(s),before);return html;
  };
- const winner=view('cao');
- assert.match(winner,/许昌已由本方占领，归属由袁术变为曹操/);assert.doesNotMatch(winner,/许昌失守/);
- assert.equal(winner.match(/接收370金、1355粮、160预备兵/g)?.length,1);
- assert.equal(winner.match(/散失370金、1355粮、640预备兵/g)?.length,1);
- assert.doesNotMatch(view('yuan'),/许昌失守|许昌已由|接收370金/);
- // Even if the winner's entry comes first, the defender sees its own loss.
- ledgers['force-9'].chronicle=entries;
- const loser=view('force-9');
- assert.match(loser,/本方战报：许昌失守，归属由袁术变为曹操。占领方接收370金/);
- assert.doesNotMatch(loser,/许昌已由本方占领/);
-});
-
-test('observers keep visible occupation reports after expiry and distinguish separate captures of the same city',()=>{
- const s=newCampaign(203,'coalition-190','yuan'),record=s.campaign.vision.factions.yuan;
- const log=(event,faction,text)=>({turn:1,type:'event',sourceId:`occupation:occupation:a1:xuchang:${event}:${faction}`,text});
- const won='许昌已由本方占领，归属由袁术变为曹操。接收370金。',lost='许昌失守，归属由袁术变为曹操。接收370金。';
- record.chronicle=[log(3,'cao',won),log(3,'force-9',lost),log(2,'force-9',lost),log(1,'cao',won)];
- const before=JSON.stringify(s),html=campaignJournalMarkup(s,'all');
- assert.equal(html.match(/许昌已由曹操军占领/g)?.length,2);
- assert.match(html,/袁术战报：许昌失守，归属由袁术变为曹操。占领方接收370金/);
- assert.equal(html.match(/接收370金/g)?.length,3);
- assert.doesNotMatch(html,/本方占领/);assert.equal(JSON.stringify(s),before);
+ const winner=view('cao'),loser=view('force-9');
+ assert.match(winner,/曹操军占领许昌（原属袁术）/);
+ assert.match(loser,/袁术军失守许昌，曹操军接收370金/);
+ for(const html of [winner,loser]){
+  assert.equal(html.match(/接收370金、1355粮、160预备兵/g)?.length,1);
+  assert.equal(html.match(/散失370金、1355粮、640预备兵/g)?.length,1);
+ }
+ assert.deepEqual(entries('yuan'),[]);
+ assert.doesNotMatch(view('yuan'),/失守许昌|占领许昌|接收370金/);
+ // A third party gains sight later in the day. Re-observation must not duplicate the handover.
+ const army=fieldFromCity(s,'town-4');assert.equal(army.faction,'yuan');army.location=city.id;
+ updateVision(s);updateVision(s);
+ assert.deepEqual(entries('yuan').map(e=>e.text),[receipts[1].text]);
+ // A separate recapture on the same day has its own perspective even after the first city transfer.
+ city.owner='force-9';
+ recordOccupation(s,city,'cao','occupation:a1:xuchang:1',[],resources);
+ updateVision(s);
+ assert.deepEqual(entries('yuan').map(e=>e.sourceId),['occupation:occupation:a1:xuchang:1:force-9','occupation:encounter-1:cao']);
+ assert.match(view('yuan'),/袁术军占领许昌（原属曹操）/);
+ assert.match(view('cao'),/曹操军失守许昌，袁术军接收370金/);
+ assert.equal(entries('cao').length,2);
 });

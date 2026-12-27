@@ -160,6 +160,8 @@ export function updateVision(s){
     if(!n.cityId||n.phase.startsWith('SCOUT'))continue;
     if(!sight.has(n.cityId))sight.set(n.cityId,visible(mapNode(s,n.cityId)));
     if(!sight.get(n.cityId))continue;
+    // Each side has its own receipt. A third party with sight sees only the capture.
+    if(n.category==='occupation'&&(n.phase==='lost'||n.result.previous===f))continue;
    }
    record.chronicle.unshift({day:n.day,routineMerit:isRoutineMerit(n),turn:Math.floor((n.day-1)/10)+1,type:n.category==='battle'?'war':'event',text:n.text,sourceId:n.sourceId});known.add(n.sourceId);
   }

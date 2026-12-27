@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 322,
-  "referenceHash": "932dd18daa4d95ccdb5b0d5004171e9b6097d5a34cd4e7b842f6534b3acd5f3f",
+  "screenshots": 324,
+  "referenceHash": "9fedde2107e105aa2db41df30c686fccf027e96fa369b0ab4c1a0479f4371ebd",
   "items": [
     {
       "id": "action-85",
@@ -1011,7 +1011,9 @@
       "name": "查看当前动态与日志",
       "screenshots": [
         "journal",
+        "journal-capture",
         "journal-reports",
+        "journal-loss",
         "officer"
       ]
     },

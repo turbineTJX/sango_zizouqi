@@ -108,19 +108,7 @@ export function campaignJournalMarkup(s,requested='all'){
  let body='';
  if(tab==='all'){
   const entries=s.logs.filter(e=>!coveredMerits.has(e.sourceId)&&!diagnosticTexts.has(plainLog(e.text))),routine=[],main=[];
-  const viewer=playerFaction(s),occupations=new Set();
   for(const e of entries){
-   // Both sides record the same handover. Only choose between visible reports,
-   // retaining the full event ID (unopposed captures also contain colons).
-   const occupation=/^occupation:(.+):([^:]+)$/.exec(e.sourceId||'');
-   if(occupation&&Object.hasOwn(FACTIONS,occupation[2])){
-    const [,eventId,faction]=occupation,own=faction===viewer;
-    if(occupations.has(eventId)||!own&&visibleSources.has(`occupation:${eventId}:${viewer}`))continue;
-    occupations.add(eventId);
-    const label=own?'本方':FACTIONS[faction].name;
-    const text=e.text.includes('失守')?`${label}战报：${e.text.replace('。接收','。占领方接收')}`:own?e.text:e.text.replace('本方',label+'军');
-    main.push({...e,text});continue;
-   }
    const daily=e.routineMerit===true||isRoutineMerit(bySource.get(e.sourceId));
    (daily?routine:main).push(e);
   }

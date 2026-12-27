@@ -54,7 +54,12 @@ test('an autonomous siege applies the same stock losses only after the attacker 
  }
  assert.equal(battle.settled,true);assert.equal(battle.report.winner,battle.attackSide);assert.equal(c.owner,a.faction);
  const receipt=receiptAt(s,c.id);assert.ok(receipt);assert.equal(receipt.retained.gold,Math.floor(receipt.before.gold*.5));assert.equal(receipt.retained.manpower,Math.floor(receipt.before.manpower*.2));
- assert.equal(c.gold,receipt.retained.gold);assert.equal(c.manpower,receipt.retained.manpower);reload(s);
+ assert.equal(c.gold,receipt.retained.gold);assert.equal(c.manpower,receipt.retained.manpower);
+ const resumed=reload(s);
+ for(const faction of ['cao','yuan']){
+  const entries=resumed.campaign.vision.factions[faction].chronicle.filter(e=>e.sourceId?.startsWith('occupation:'));
+  assert.deepEqual(entries.map(e=>e.sourceId),[`occupation:${battle.id}:${faction}`]);
+ }
  const before=stocks(c);advanceCampaignStep(s);assert.deepEqual(stocks(c),before);
 });
 

@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "99d04a1721120c0dc42ddd5ea404cd818b188aa0f41498535ca61013d6fc0e88",
+  "revision": "2bb522ff9645197ac4c8ff5a362168feef9b679cbfb74cb3640a43f0471d67e1",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -769,7 +769,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "campaign-replay.mjs": "cdb278f0409d02a1caefc2b869a65a22b1b14b87a5fb2c60484bc49779c2c6f5",
     "campaign-routes.mjs": "d0d141c966bd6490a256ff3be7895ae33c93406379e1b1fb45ca6f5bb930e84b",
     "campaign-runner.mjs": "477137bbf44301e161be587f13e7188bd65c56e47934f0205235679c7195cba3",
-    "campaign-settlement.mjs": "9ebe96b6d80c70aa0893d6e7fefc780c5b07f8516f9aaadf29abeeded3318c83",
+    "campaign-settlement.mjs": "39a16a3f61b23af085d6da25d2e56634ee1fef82867cc3096496a695262cda2a",
     "campaign-state.mjs": "39858885d9fbe245c6bf58c309b5e06055106a5b1364eb238d47660657ea27c0",
     "campaign-supply.mjs": "9ec09fd2e040f6c13936b5b137fc8216d0d1d7e8721ec1875b40e3ea9ffa3181",
     "campaign-worker.mjs": "9be18a5cfea286c87bfed109d27d461c5d62f69be002dac474deb0fa3c9160d3",
@@ -1020,7 +1020,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "report-presentation.mjs": "819bc2916459b31c7942da093bcaf8182163a19651273c7b250b66a47a9fc87b",
     "report-scene.mjs": "de33648af4add3c79ac172132ffb840f7a03a797b597fc22f2deadc38fd15221",
     "reserve-entry.mjs": "796de98b825739c60fc893f0253fcdbcf2e3923d1df196dd741ab07b47a38c9f",
-    "reward-presentation.mjs": "7dbd0fc610bf72d2b5cf1daa32f22a57ce8483498c92f29d1462da00a2a88a27",
+    "reward-presentation.mjs": "5ab6ecc3ea78856cb5fb3e3a48ef538ecfa647db1cfe475c680d9e620d782242",
     "reward-reports.css": "8e4157428bf8fa4e5e72a5307957385153d144faffeff069ce4902a462c81fcb",
     "road-crossings.mjs": "16023cd141bddc5272fb39109ca0983719bde8d7b6f5befb82ff660593092bc7",
     "road-geometry.mjs": "22ac3b2e19268486267413c21dbafa71a2aa73674db7d8802ed8a7cd1efffc14",
@@ -1100,8 +1100,8 @@ self.SANGO_SOURCE_OFFLINE = {
     "strategic-threats.mjs": "ed232798a14e404b7d976773f2327db435ba670a2bc1c6d5ec63bad05ad00f39",
     "strategic-traits.mjs": "b541d8691c687aacbfb61960de23212167a1c9458fea772be00e5f0fdd166368",
     "strategic-victory.mjs": "a8dcc12d3f47cf05fd34d1578065d0bc91548212bbf3fd2b048513cd38369c36",
-    "strategic-view.mjs": "28b59a853fab816f2e391f267752da199c77776e87b7726a4621c03748c77a85",
-    "strategic-vision.mjs": "946cb68b09e24ae18ff092139ecb06b9095586d5b69eb14c985ac654557ab9d0",
+    "strategic-view.mjs": "e60b4faaf5efd6ce3663e39e336c7ea96e83d3d930625ed882bdfcc9013a3139",
+    "strategic-vision.mjs": "d11425869d21d4144ab653545d5f4f2a50190a454aa803a5033da175ece97035",
     "strategic-workspace.css": "2ea68ee8f4c2dd014694e782c318a00976db9fa8d70e96dd3bda19892f85a26d",
     "strategic.css": "a7825f97b049724a275875bca850fb6ab3cd5ae992833c03682991cc34e63e4a",
     "styles.css": "fc0bf67d5fabbbdc63a4c145d40e8b1325d898719aceb7cac43dd85840e4bb78",

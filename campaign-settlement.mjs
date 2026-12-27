@@ -63,10 +63,14 @@ function splitRetreatingArmy(s,a){
   }
 }
 export function recordOccupation(s,c,previous,eventId,armies,resources){
+ const from=FACTIONS[previous]?.name||'中立',owner=FACTIONS[c.owner].name;
+ const amounts=r=>`${r.gold}金、${r.grain}粮、${r.manpower}预备兵`;
  for(const faction of new Set([previous,c.owner]))if(faction&&faction!=='neutral'){
   const members=armies.filter(a=>a.faction===faction),officerId=OFFICER_BY_ID[members[0]?.leader]?members[0].leader:null;
-  const amounts=r=>`${r.gold}金、${r.grain}粮、${r.manpower}预备兵`;
-  appendActivityNode(s,{sourceId:`occupation:${eventId}:${faction}`,category:'occupation',phase:faction===c.owner?'captured':'lost',faction,officerId,officerIds:members.flatMap(a=>a.units.filter(u=>OFFICER_BY_ID[u.id]).map(u=>u.id)),cityId:c.id,text:`${c.name}${faction===c.owner?'已由本方占领':'失守'}，归属由${FACTIONS[previous]?.name||'中立'}变为${FACTIONS[c.owner]?.name||c.owner}。接收${amounts(resources.retained)}；散失${amounts(resources.lost)}。`,result:{previous,owner:c.owner,resources}});
+  const captured=faction===c.owner;
+  const transfer=captured?`${owner}军占领${c.name}（原属${from}），接收`:`${from}军失守${c.name}，${owner}军接收`;
+  const text=`${transfer}${amounts(resources.retained)}。散失${amounts(resources.lost)}。`;
+  appendActivityNode(s,{sourceId:`occupation:${eventId}:${faction}`,category:'occupation',phase:captured?'captured':'lost',faction,officerId,officerIds:members.flatMap(a=>a.units.filter(u=>OFFICER_BY_ID[u.id]).map(u=>u.id)),cityId:c.id,text,result:{previous,owner:c.owner,resources}});
  }
 }
 export function settleEncounter(s,r){

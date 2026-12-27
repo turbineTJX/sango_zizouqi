@@ -82,8 +82,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:23.962Z",
-      "note": "逐项核对开始、编辑器、设置、指引和存档操作图。返回按钮仅在直接打开的读档列表中更换，开局选择、档案确认、设置导出和其他操作步骤保持不变。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -1011,8 +1011,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection"
@@ -1118,8 +1118,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1222,8 +1222,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1330,8 +1330,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
@@ -1452,8 +1452,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1558,8 +1558,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1662,9 +1662,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:02.928Z",
-      "note": "逐项比对选择、移除、换编、护路、路线预览与接力操作，复拍桌面与横屏选队和选点图。选中条、羁绊和队列表保持原位，路线与目标可以核对。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
       ]
@@ -2624,8 +2624,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:31.707Z",
-      "note": "逐项核对内政、人事、城内部队、整军、外交和宝物操作及图示。固定选队区域只用于出征，未调整这些页面的控件、步骤与结果。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -3296,8 +3296,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:31.707Z",
-      "note": "逐项核对内政、人事、城内部队、整军、外交和宝物操作及图示。固定选队区域只用于出征，未调整这些页面的控件、步骤与结果。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "loyalty",
@@ -3398,8 +3398,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3497,8 +3497,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3591,8 +3591,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3687,8 +3687,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:43.671Z",
+      "note": "核对开局、城内、名册、地图、委任和侦察步骤与配图。战后交接仅在通过当前视野判断后选择日志记录，地图可见范围、人员和侦察入口保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -8427,8 +8427,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8523,8 +8523,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -8614,8 +8614,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8712,8 +8712,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -8810,8 +8810,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8908,8 +8908,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9002,8 +9002,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9093,9 +9093,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:12.275Z",
-      "note": "复拍双战场切换、确认、等待和亲指尉氏战后回图，验证战果、本方余兵和共同时间。核对日志筛选与进阶战绩，实测纪灵怒喝两队的战意净变化与扣减明细合并。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
       ]
@@ -9188,9 +9188,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:12.275Z",
-      "note": "复拍双战场切换、确认、等待和亲指尉氏战后回图，验证战果、本方余兵和共同时间。核对日志筛选与进阶战绩，实测纪灵怒喝两队的战意净变化与扣减明细合并。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
         "lessons",
@@ -9282,8 +9282,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T01:28:35.841Z",
-      "note": "核对军议、布阵、参战、战场指引、暂停、军略、撤退、援军与补任图。顶栏、头像和战法卡避让不改变原图所示操作，未涉及改写的战意明细。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9401,8 +9401,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:51.567Z",
+      "note": "核对进行、奏报和旬收获各步骤。原示例为筹划、人才、灾损、建设及收获，界面未变，失守时接收方标注另在日志操作中实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9514,8 +9514,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:51.567Z",
+      "note": "核对进行、奏报和旬收获各步骤。原示例为筹划、人才、灾损、建设及收获，界面未变，失守时接收方标注另在日志操作中实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -9629,8 +9629,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:51.567Z",
+      "note": "核对进行、奏报和旬收获各步骤。原示例为筹划、人才、灾损、建设及收获，界面未变，失守时接收方标注另在日志操作中实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -9743,12 +9743,13 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:20.029Z",
-      "note": "核对日志分类和奏报入口图，示例没有城池易主。补充全部日志的占领记录口径，验证攻方、守方、旁观和无视野的记录边界。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T02:03:39.548Z",
+      "note": "用两个全新官渡演示局实际推进邺城攻守战，核对曹操视角唯一交接记录、袁绍视角失守奏报及实际接收方。更新说明并复拍日志与事项详情。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "civic",
         "incidentReview",
+        "occupation",
         "personnel"
       ]
     },
@@ -9855,8 +9856,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -9966,8 +9967,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T01:28:27.982Z",
-      "note": "对照地图、侦察、调动运输、待执行命令、时间控制、收获、奏报和战史步骤及配图。可见标记的避让和战后短提示不改变这些操作的入口、路线编辑和确认流程。",
+      "reviewedAt": "2026-12-27T02:03:47.621Z",
+      "note": "核对战场指引、军略、军议、战报、历史与回放等图示，易主记录和交接数值标题仅用于战略日志、占领和失守奏报，战斗流程和结算数值未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"

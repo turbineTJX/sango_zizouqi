@@ -78,7 +78,8 @@ export function outcomeReportData(s,e){
   for(const [key,label]of [['remaining','本方余兵'],[r.stats?.retainedWounded===undefined?'wounded':'retainedWounded',r.stats?.retainedWounded===undefined?'本方伤兵':'本方收回伤兵'],['killed','本方阵亡'],['initial','本方参战'],['escaped','本方逃散']])number(label,r.stats?.[key],'人');
  }else if(e.category==='occupation'){
   title=place(e.cityId)+(e.phase==='lost'?'失守':'已占领');add('归属',faction(r.previous)+' → '+faction(r.owner));
-  for(const [key,label]of resources)if(r.resources){number('接收'+label,r.resources.retained?.[key]);number('散失'+label,r.resources.lost?.[key]);}
+  const receiver=e.phase==='lost'?faction(r.owner)+'军':'';
+  for(const [key,label]of resources)if(r.resources){number(receiver+'接收'+label,r.resources.retained?.[key]);number('散失'+label,r.resources.lost?.[key]);}
  }else if(e.phase==='incident'&&r.incident){
   const incident=r.incident;title=DOMESTIC_INCIDENTS[incident.code]?.name||'内政纪事';
   for(const [key,label]of resources)if(incident.resources?.delta[key])add(label+'变化',`${fmt(incident.resources.before[key])} → ${fmt(incident.resources.after[key])}（${signed(incident.resources.delta[key])}）`);

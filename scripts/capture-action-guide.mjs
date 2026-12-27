@@ -91,6 +91,7 @@ if(['specialties','opportunities','diplomacy','reports','scouting','appointments
 if(['reports','opportunities'].includes(group))files.push('teamwork-feedback.mjs','city-opportunities-view.mjs');
 if(['appointments','opportunities','specialties','teamwork','workDetails','governor'].includes(group))files.push('data/design/domestic-actions.mjs','governor-supervision.mjs','domestic-cooperation.mjs');
 if(group==='reports')files.push('report-scene.mjs','city-scene.mjs','town-layout.mjs','reward-presentation.mjs','reward-reports.css','activity-nodes.mjs');
+if(group==='occupation')files.push('campaign-settlement.mjs','strategic-vision.mjs','strategic-view.mjs','reward-presentation.mjs');
 if(group==='cityDirectory')files.push('strategic-hud.mjs','strategic-view.mjs','strategic-roster.mjs','domestic-feedback.mjs','army-inspection.mjs');
 if(group==='construction')files.push('city-scene.mjs','strategic-view.mjs','domestic-feedback.mjs','domestic-direction-view.mjs','building-durability.mjs','metropolitan-areas.mjs');
 if(['sceneArt','mapSelection','construction','mapTargets'].includes(group))files.push('ui-theme.css','ui-ink-tokens.css','map-gpu-resources.mjs','map-3d-country.mjs','map-3d-country-renderer.mjs','map-3d-country-shaders.mjs','map-3d-gl.mjs','map-3d-geometry.mjs','strategic-map-camera.mjs','map-3d-renderer.mjs','map-3d-terrain.mjs','map-3d-shaders.mjs','map-detail-level.mjs','road-network-view.mjs');
@@ -1303,6 +1304,34 @@ const groups={
   const d=newCampaign(281,'guandu-200'),o=diplomaticOfficerCandidates(d,'cao','commerce')[0];assert.ok(assignDiplomat(d,o.unit.id,'commerce',{choice:'now'}).applied);await load(d,'已实际委任外交负责人的操作演示');await click('faction-diplomacy');await page.locator('.diplomatic-staff>summary').click();await shot('diplomat-assigned','已委任使臣与召回入口','[data-action="diplomacy-dismiss"]');
   await groups.reserveOrder();
   await captureCustomArmy();
+ },
+ async occupation(){
+  // Fresh campaigns with the same near-contact setup as the occupation resource regression.
+  for(const faction of ['cao','yuan']){
+   const {s,c}=siegeMobilizationFixture({zeroPrepared:true});
+   s.campaign.playerFaction=faction;
+   c.units[0].troops=1000;Object.assign(c,{gold:10001,grain:17003,manpower:907});syncResourceTotals(s);
+   for(let step=0;c.owner==='yuan'&&step<1000;step++){
+    s.campaign.ai.lastPlanDay=s.campaign.day;s.campaign.diplomacy.lastDay=s.campaign.day;
+    if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignStep(s);
+   }
+   assert.equal(c.owner,'cao');validateCampaign(JSON.parse(serializeCampaign(s)));
+   const receipt=s.campaign.activity.nodes.find(n=>n.category==='occupation'&&n.faction===faction&&n.cityId===c.id);
+   await load(s,'官渡剧本新局，全自动观察邺城攻守战。测试布置接敌位置和城内兵粮，实际推进至占领。',false,true);
+   await click('journal');
+   const row=page.locator('.campaign-journal-row').filter({hasText:receipt.text});
+   await row.first().waitFor();
+   assert.equal(await page.locator('.campaign-journal-row').filter({hasText:/占领邺|失守邺/}).count(),1);
+   if(faction==='cao'){
+    await row.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await shot('journal-capture','曹操军攻占邺后，日志只列一次交接');
+   }else{
+    await click('journal-reports');
+    await page.locator(`[data-report-node="${receipt.id}"] [data-action="activity-alert-record"]`).click();
+    await page.locator('.report-facts').getByText('曹操军接收金',{exact:true}).waitFor();
+    await shot('journal-loss','袁绍军失守邺，奏报列出曹操军接收的物资','.report-facts');
+   }
+  }
  },
  async reports(){
   const s=rewardReportFixture();await load(s,'许昌设施、技术完成与人才签约的隔离演示',false,true);await click('journal');await click('journal-reports');const signed=page.locator('[data-report-node]').filter({hasText:'新入麾下'}).first();await signed.scrollIntoViewIfNeeded();await shot('reports','从日志查看签约奏报与相关事项');await signed.locator('[data-action="activity-alert-record"]').click();await page.locator('.activity-report-detail').waitFor();await shot('report-detail','签约武将、签约地点与办理结果');await page.getByRole('button',{name:'返回奏报',exact:true}).click();await dismiss();await page.locator('.modal-header [data-action="close"]').last().click();await page.locator('.harvest-strip>summary').click();await shot('harvest','旬收获与城仓净变化','.harvest-strip');

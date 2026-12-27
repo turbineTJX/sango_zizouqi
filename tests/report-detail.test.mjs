@@ -41,6 +41,7 @@ test('battle and occupation details keep own casualties and recorded resource ha
  assert.deepEqual(values(s,e),['1,800人','800人','300人','3,000人','100人']);assert.equal(reportTone(e),'concern');
  const occupation=node(s,'occupation','lost',{previous:'cao',owner:'yuan',resources:{before:{gold:100,grain:200,manpower:1000},retained:{gold:50,grain:100,manpower:200},lost:{gold:50,grain:100,manpower:800}}});
  assert.ok(values(s,occupation).includes('曹操 → 袁绍'));assert.ok(values(s,occupation).includes('800'));assert.equal(reportTone(occupation),'concern');
+ assert.deepEqual(outcomeReportData(s,occupation).facts.filter(f=>f.label.includes('接收')).map(f=>f.label),['袁绍军接收金','袁绍军接收粮','袁绍军接收预备兵']);
 });
 
 test('disaster, incident and merit details expose the saved changes, including zero losses',()=>{
