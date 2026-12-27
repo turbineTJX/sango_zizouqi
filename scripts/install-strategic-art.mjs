@@ -55,18 +55,28 @@ async function stageAtlas(entries,m,root,digest){
 }
 // A delivery can span local art revisions. Only a reviewed transition from the
 // pinned set to the exact installed set is valid. Never read approvals from a zip.
-export async function verifyPreservedOfficers(root,masters,preserve){
+export async function verifyPreservedOfficers(root,masters,preserve,targets=[]){
+ // Officers promoted from the incoming face list to local three-pose sets
+ // must match both the original job and a reviewed, installed set of PNGs.
+ const added=targets.filter(({id})=>Object.hasOwn(masters,id)),local=new Set(added.map(t=>t.id));
  let reviews;
- for(const {id,sha256} of preserve){
+ for(const {id,name,face,sha256,referenceSha256} of [...preserve,...added]){
   const current=Object.fromEntries(Object.entries(masters[id]||{}).map(([key,e])=>[key,e.sha256]));
-  if(isDeepStrictEqual(current,sha256))continue;
+  const incoming=local.has(id);
+  if(!incoming&&isDeepStrictEqual(current,sha256))continue;
   if(!reviews){
    try{reviews=json(await readFile(join(root,'officers','replacements.json')));}
    catch(error){if(error.code!=='ENOENT')throw error;reviews={};}
   }
   const revision=reviews.officers?.[id],message='Existing officer changed: '+id;
   assert.ok(reviews.version===1&&revision?.approved===true,message);
-  assert.deepEqual(revision.previous,sha256,message);
+  if(incoming){
+   // Some jobs predate the recovered portrait and explicitly pin a missing face.
+   const missing=face==='missing'&&referenceSha256===null&&!!name&&revision.name===name;
+   assert.ok(missing||/^[a-f0-9]{64}$/.test(referenceSha256),message);
+   assert.equal(revision.targetReferenceSha256,referenceSha256,message);
+  }
+  assert.deepEqual(revision.previous,incoming?{}:sha256,message);
   assert.deepEqual(current,revision.current,message);
   assert.deepEqual(Object.keys(current).sort(),[...OFFICER_ART_SOURCE_KEYS].sort(),message);
   const valid=sanitizeOfficerArt({version:1,id:'original-officers',officers:{[id]:masters[id]}})[id];
@@ -75,6 +85,7 @@ export async function verifyPreservedOfficers(root,masters,preserve){
    assert.equal(sha(await readFile(assetFile(valid[scene].url,resolve(root)))),current[scene],message);
   }
  }
+ return local;
 }
 async function stagePortraits(entries,m,scope,root,catalog,digest){
  const ids=scope.targets.map(t=>t.id).sort();
@@ -85,21 +96,25 @@ async function stagePortraits(entries,m,scope,root,catalog,digest){
  assert.equal(scope.preserve.length,114);assert.equal(ids.length,718);
  assert.deepEqual(m.files.map(t=>t.officerId).sort(),ids);
  const old=sanitizeAssetCatalog(catalog),masters=json(await readFile(assetFile(old.officers,root))).officers;
- await verifyPreservedOfficers(root,masters,scope.preserve);
+ assert.equal(new Set([...ids,...scope.preserve.map(o=>o.id)]).size,832,'Invalid portrait scope');
+ const local=await verifyPreservedOfficers(root,masters,scope.preserve,scope.targets);
  const key=digest.slice(0,16),folder='./assets/officers/faces/'+key+'/',dir=assetFile(folder,root);
  const faces={version:1,id:'officer-faces',files:[]};
  const hashes=new Set();
  for(const e of m.files){
   const id=e.officerId;
   assert.match(id,/^[a-z0-9-]+$/);assert.equal(e.path,'portraits/'+id+'.webp');assert.equal(e.approved,true);
-  assert.match(e.sourceSha256,/^[0-9a-f]{64}$/);assert.ok(!masters[id],'Existing officer overlaps portrait delta');
+  assert.match(e.sourceSha256,/^[0-9a-f]{64}$/);
   const image=entries[e.path];assert.equal(sha(image),e.sha256);hashes.add(e.sha256);
   const info=await sharp(image,{limitInputPixels:2048**2}).metadata();assert.equal(info.format,'webp');
   faces.files.push({id,url:folder+id+'.webp',sha256:e.sha256,width:info.width,height:info.height});
  }
  assert.equal(hashes.size,718);validateFaceSet(faces);
+ // Audit every delivered face, then publish only those needed at runtime.
+ faces.files=faces.files.filter(e=>!local.has(e.id));
+ assert.equal(faces.files.length,718-local.size);
  await mkdir(dir,{recursive:true});
- for(const e of m.files)await save(join(dir,e.officerId+'.webp'),entries[e.path]);
+ for(const {id} of faces.files)await save(join(dir,id+'.webp'),entries['portraits/'+id+'.webp']);
  const path=folder+'index.json';
  await save(assetFile(path,root),JSON.stringify(faces));
  return {field:'portraitSet',path,faces};

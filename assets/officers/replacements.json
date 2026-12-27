@@ -47,6 +47,516 @@
         "command": "4ce195d766813d18cbf61a1289b322a22208b1c985dc94f96217c982538b3bc9"
       },
       "review": "三图保留扇褶高纶巾、巾前玉饰和两侧卷云。阅简时虽未持扇，仍有相同巾带、脸型与长须。"
+    },
+    "cao": {
+      "name": "曹操",
+      "approved": true,
+      "previous": {
+        "neutral": "c84f5710f7f62326f2b9771b33c4985d237358ecb2cf11e7707774be0a3930e8",
+        "work": "3e6d50c13a567764d94be0b007c41243e0f6360f79bd7ffa59b10244baa2424a",
+        "command": "2ea8bfb56584b1b69e6feba9e08aeae63c37d210fb22bda9c647de07d3254674",
+        "portrait": "a49e0440c4825d66373c75a2fb0dd19d003e1e08771dfa0487f086e254c88d09"
+      },
+      "current": {
+        "neutral": "190252a42205c65cc09a7f6044fd2c045f1f7c45f789bae14af1382a416048a3",
+        "work": "93b483deda5574cf3565c3b34daa6751d270c2dd69d2e53fddcfe7e75c699f0a",
+        "command": "7abcb981367abc6ca301482b7806ecece57429f25c4a85623b24087dff7b6db6"
+      },
+      "review": "黑冠横金簪，短髭与尖髯夹银，沉着俯视。三图保持靛色披风、绛领和金兽肩扣，分别扶剑、阅简和举虎符。"
+    },
+    "person-636": {
+      "name": "刘备",
+      "approved": true,
+      "previous": {
+        "neutral": "be59aaec4676c26a70410d540fcc764b28c1ad046248aca0c2a52356c0422474",
+        "work": "54e21ad53913134886d6b66a29b173bbe12aa618b81bfc73c3c144ddd0263fc4",
+        "command": "aced11dc5487be1f9542aedc6e5fde8a3490aba60425be851f581f39a0701ff5",
+        "portrait": "3f5e1494bcfa36b210ad5c4ae9071a258897ad1af436d4c0bd44061c11dc7a74"
+      },
+      "current": {
+        "neutral": "b795528689a519e62cd0c3118595fd39bd4b6189e2eaac4bddde2eb13be6a450",
+        "work": "6bc251a3e59e5a1ba7b966b2cbbcfa7e9f7ad2af759ce49eee14d8c0268e346e",
+        "command": "61fd925ea3ecb272bbcd5d01e8b7e054b5b64f14d1d84f45da50025ec7d2b914"
+      },
+      "review": "金冠、厚耳垂、温和眉目与米白绿氅在三图一致，腰悬长短双剑。阅帛、举符时仍保持君主仪态。"
+    },
+    "person-396": {
+      "name": "赵云",
+      "approved": true,
+      "previous": {
+        "neutral": "f6ced00f8b7e6f3e33de3ec8e8bbc4b3bd1ab8f11e7dd1106257fa9e4fcd94f8",
+        "work": "492e79e060551b64a4300edde64ab6634ab55e7dc952f81f3b7bf2c2e16077b9",
+        "command": "219b257c1e479303a8e4603aa52ab25504b4835dcd3c6d96a87b2af0e3a37885",
+        "portrait": "a96ea5707dd40e17e7ec47b42fdf1cece9aa0837f7468a8e098013d28cd29949"
+      },
+      "current": {
+        "neutral": "ff7ebc60790eca30ec0937ff950f26a6d7cae23fd03925183872287c61e15674",
+        "work": "70a8be16d36670421349d41d1b954446d1e7fc952afbaea9c1e21c13ecaf920c",
+        "command": "fc461a96076f45ab815f6074b9ff2802b2efa53d7ef0d9ac3a1f6fbdb0d65ca0"
+      },
+      "review": "银盔白缨、无须俊面、银甲白披风。收枪查马具与斜执亮银枪时，白袍骑将的轮廓仍然鲜明。"
+    },
+    "person-99": {
+      "name": "关羽",
+      "approved": true,
+      "previous": {
+        "neutral": "cd4e74266d515a399ced51a19d3a71d840a6fc88d1dbe1ea748a857a93ef19b7",
+        "work": "be677a2130b6349443eef8baf56493adfabad92dfd0848cfd3804bdf9752a897",
+        "command": "0cfb1b63432b407441f18c334b2faf685f96e3a9223b28261bd66174ff44da50",
+        "portrait": "4112fb1ead978e9cb4d213ea5e338c9c22ec300f43a22f910ac6a2cc4377e0b4"
+      },
+      "current": {
+        "neutral": "622b5beceedb88e19d649e025b35510b248a7f240d99865e895162dae6011eb5",
+        "work": "41a970a17b57d1947a8286ea83ffd024d64dab7f490ad1dc3782db154edd9b12",
+        "command": "2b04b956ef889f02ec6d7ed752c5495471299ff181d206d8fe83e4f07e8bd722"
+      },
+      "review": "青巾金扣、枣红脸、丹凤眼与垂胸长髯贯穿三图，捋髯读简和斜持青龙偃月刀清晰可辨。"
+    },
+    "person-433": {
+      "name": "张飞",
+      "approved": true,
+      "previous": {
+        "neutral": "8cc16fcc47b5ff4c2165be243a50b2b69bb2b4272352505ac4ca5afe3cf75829",
+        "work": "c57ce1504f60cd8eff2f63547a80122b25c841d252e386ad634fcaf989d0c583",
+        "command": "333279e34718c51d70de7c2a0b73e5d2af4b238c0284eea401a4cbf925c3b096",
+        "portrait": "6cee47fc945d2398385ced9abbcd33e1c41fb2486a0ed87eb39533ef5ed51822"
+      },
+      "current": {
+        "neutral": "ddddb9c34116a43660421c3382eb6af08e8c3628394d2b57d8cfcefa9cc10ba4",
+        "work": "9617b3abb4bab06ceea33b0ec97f6aaa8c4a308d495595a12f6d7f032ea332e2",
+        "command": "e4b7df0a9a3da9ff594702ac8d054a763b4c18e1c6512c434326f8736dc1cc13"
+      },
+      "review": "宽脸、环眼、黑色虬髯和武巾红带一致。办事扣紧护腕，指挥时蛇矛刃形与缰绳清楚。"
+    },
+    "person-661": {
+      "name": "吕布",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "e3c763bc81dc440cc46128a0a7a16f1ba2f8294eb14b4eabbe2ead0dd0fb1739",
+        "work": "3cc454e1a104c306b5d6a31c026a7a4242a57ac8c80e443c4257d31983e95718",
+        "command": "9037775054a0eb16db8b8596472e5149a5c33f154f2ae7731938e1d322dcaf98"
+      },
+      "review": "双雉翎、紫金冠、吞兽铠和百花袍统一，检查马具时保留双翎，执戟时双月牙齐全。",
+      "targetReferenceSha256": "0dd86271a927c542229dd9e691ff0dfec47eae7f0762a4723a51cedddc2ce996"
+    },
+    "person-516": {
+      "name": "马超",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "4c15c2b99fff226f48abdc315eeecde67b94b21fd8e3be1268787389d744db8d",
+        "work": "a7432a62581a727e6a7fb8ea24a3196368c4e02ba478c079f3a59abe1e9ca0fd",
+        "command": "e9c26c61b85b651cf28ef2c738311bf43c4b9029d618e06dafdbacdd0782a315"
+      },
+      "review": "狮面银盔有一对琥珀色眼饰，白缨白裘和短髭使他与赵云易辨。验马具与持旗枪动作分明。",
+      "targetReferenceSha256": "0e472807ba2df98cc0663c64f74bd16de6d58f57ceca24ed51767671bbe1b89f"
+    },
+    "liao": {
+      "name": "张辽",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "e7fdb39ac41019c35d4f3e013c3a5ae1f6b79ae4d84f9cb28de4e1d14a2428e3",
+        "work": "05eabcd51a73caaf470d8f24a6929b9ba5d61410a7faac1849b9da3d34470fbf",
+        "command": "8e5a3c5545958da8b2eae10f0605603537ef73b34e4c087e99e37bf0aad1c664"
+      },
+      "review": "盔上双金翼、紫缨紫氅和短尖髯统一，核对虎符和持杖发令时仍是沉着宿将。",
+      "targetReferenceSha256": "de90b084d8b79f8a1dc43e1e1c246e7aaa71d9cc2e4aabcc77a830f0bbb3f36e"
+    },
+    "chu": {
+      "name": "许褚",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "b7145b33c1cfad17e433422e9067b7a5ea4aa66a63b4fa2f0b5ee4dc43341cf9",
+        "work": "62b6aca8d17086c7d134d4ef9233461d0d32a4ec923fbea10ccb7c8421dd268d",
+        "command": "a1cdf99831e6cdf2de8060ab68587fe686e29c7ce20ac8c71e1117ad595d42fb"
+      },
+      "review": "墨绿头巾、虎皮双肩、方片甲和粗壮双臂贯穿三图，束紧甲带与横刀护卫动作各异。",
+      "targetReferenceSha256": null
+    },
+    "person-186": {
+      "name": "黄忠",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "5eb8e84298e8b8178d8fd703aa5806dff504ae3c30df3fdf2ea168ebdcdbfc2e",
+        "work": "a47cbb9d9dff11adaa8a91acd662ff2ecc05d053a29c9b22496a1ba804075bab",
+        "command": "dacbc58233434679b243f1caca716cc8d778da8b7f3ad474bf1f65ec22c7d8f3"
+      },
+      "review": "白眉、霜髯和橙色盔缨突出老将面貌，背箭囊，验羽箭与持弓待令动作各异。",
+      "targetReferenceSha256": "2b2b5960d1dac419f1f6e705e5b486e26dfb07316537a67faa6703b00985c008"
+    },
+    "person-125": {
+      "name": "魏延",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "c39619593947c5b229d3dda31456dd0436ab5f07d64c933e2e4e3f11037b832c",
+        "work": "034e51c8d1ed8f5b6ffe51819b978a3414e38c81ff3fc0b6d89c5fece4343daf",
+        "command": "ac1fb01b287eccb94b73d090a3240e33e274891c3c94585ee7b4ac4850c3122c"
+      },
+      "review": "叠角护额、赭色盔缨、赤橙颈巾和铜兽肩甲统一，阅图指路与刀旗并举清楚。",
+      "targetReferenceSha256": "2500675469a9ceb37fe21224831f4d182909141756f24da21cd0d8c2410fd79d"
+    },
+    "person-472": {
+      "name": "典韦",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "ec7998bc55174bafeef8b4877368c97ec628001ab221ab8260f8eb1d140ee39e",
+        "work": "989ce75f32f2ff229cf21ffdaf9c0782d17a757069283db4e038d61f183b1ac3",
+        "command": "8fea185008796a8c6074a92d2b8b6675afbec74c04fdc51773b13baee51e5d7b"
+      },
+      "review": "束发红巾、硬须和双兽黄铜肩甲贯穿三图，检视牙旗绑带与双铁戟护卫分工清楚。",
+      "targetReferenceSha256": "4d9f0e3d831e9890a413a5f945e1994d2356683a89cad579b7cd8b59e075ae9c"
+    },
+    "person-371": {
+      "name": "孙策",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "e1932385b96fe065fa2f532167855732b3c04de78753de331658f890d9779739",
+        "work": "71078ecffc9ca8ddbd9f8b6d322b9ec89f284fe50a433f300025d3ea9c1e7124",
+        "command": "ea832551847033d4c32710ab68757f8786c697ba3952211e3100330fa049ace0"
+      },
+      "review": "火红盔缨、无须的年轻面容和虎皮领很醒目，办事端详玉玺，指挥以短杖示意。",
+      "targetReferenceSha256": "41c35a8520fd41c1bea7eeeb4337c84b889c81ed57c239c3f4dc10e1689a9c4a"
+    },
+    "person-226": {
+      "name": "司马懿",
+      "approved": true,
+      "previous": {
+        "neutral": "cf3e2585a0c6ed5df2378b44dee24ab5b823f9da308e89a9834ca82b15e08a27",
+        "work": "0d2e375cfdeb967c11978616b3d8b4e0a05308be5fadd318d8cd4a473c23e96c",
+        "command": "01e56c57ff06ba8a750958abc3d104d41ecd58020a085d0ea7861dbbfeaadaf4",
+        "portrait": "29462fda969bed4294e42c5aa74f13af8a04c634eb83ff417c552afee79d4aac"
+      },
+      "current": {
+        "neutral": "b457a3c43d4b4a6d90be7729c6b4439408c18217eb1335f5f79b700ed5108cd3",
+        "work": "0e0fd12855e73c87212c4fa7bb116e55afce944565837e36d1bf84875c03f2fe",
+        "command": "031f3afab93c07593923c1b6813cff2ef9ad292759f8357b60c11aba2ed28b6d"
+      },
+      "review": "高冠、冷峻侧目、灰鬓尖须和灰紫立领持续一致，阅卷捋须、手执木令姿态沉静。"
+    },
+    "shao": {
+      "name": "袁绍",
+      "approved": true,
+      "previous": {
+        "neutral": "58e3aa7bffc2168786369ffad43b906f73f34e535046188354fc42b6de267a82",
+        "work": "8caf8a314b2e4f4a31c08db2c7884bfb39a5c59fb25e38c7683266a82cff3f45",
+        "command": "ed2566b2b63368425f0f6d75e915e2ba65770b7309d7653445b204a4da15da3f",
+        "portrait": "e1d43cfeb348c7a23ee698471a6d5b8b091ea8e2b74014670e26dae53ff65e8f"
+      },
+      "current": {
+        "neutral": "bc7800d1acc9af7da99a2c0a01dd511484c3860378bb4b9d5829932b6b62f5e6",
+        "work": "218dd6cdd599c4b592694f1a88abaac75e211990c646efc40f9dc065e83a47d7",
+        "command": "825b89611197d7f3a52b4fd6942c7314de43c0da06f4621fed20d44ad34d3d7c"
+      },
+      "review": "金盔碧石、长黄缨、束髯和紫氅鲜明，读盟书及举金节杖保留盟主气度。"
+    },
+    "jia": {
+      "name": "郭嘉",
+      "approved": true,
+      "previous": {
+        "neutral": "89b84b970ae87612de33e12069c1397cd6996e925bbde6f0d788c35a81dbb8ea",
+        "work": "758eb1c7651d6aa18ea79d0d6e419a364ca82e3d3b88dbe946b6431bdc978b73",
+        "command": "6121d601ec6a6b0c6e99832edb4f5864b9b6cd6d12c2746ce7cdd59507d0160c"
+      },
+      "current": {
+        "neutral": "d5b2b6bac588b2d90d73bfbd582cda350f506b0ef0122a67aeeffe29f7f818eb",
+        "work": "899b6aad2d105801250987b257fa29499321974e9fde7869fc671212a0dc6efd",
+        "command": "18130d7f073160cb67d8b2f6de98d8f1ca12ee3f3bb33df01293155d4beb6e04"
+      },
+      "review": "玉小冠、无须瘦面和浅蓝衣配白披帛，酒葫芦始终在腰间，低头阅简与持筹献策都有书生气。"
+    },
+    "person-246": {
+      "name": "周瑜",
+      "approved": true,
+      "previous": {
+        "neutral": "01c5c5a87732f24ec15338a463a51116f1b5c78cda58634d1bfc732cc3dc46a1",
+        "work": "61a39c218253983375b819a17d2c669700a0fa73b7b91f7fd8d30433b34e9cb1",
+        "command": "b7355c6b198a0748efe63b5f4693a311a28f2eacf978f0e5a9e38be6deebe4e4",
+        "portrait": "26e692a7d2b473e99f6e8ed91c493298d89f5eca4b110e035d681a433f279c4b"
+      },
+      "current": {
+        "neutral": "de0ef680a1154249f105b0d230098cbb1f14b408bd44ebabe4f250aefcaa45a3",
+        "work": "8ade44559195d3f92eec106bfcf00d8ecd8fec27660a470783a2ceab2f15273b",
+        "command": "cc5235a2a6c9e38be26b2d2db29b9e69e39edf2d5a24aba485e82f6b04318152"
+      },
+      "review": "红巾束长发、白披风配红袍，眉目清朗无须，捧楼船与举水军旗突出水师都督身份。"
+    },
+    "person-558": {
+      "name": "庞统",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "071741dcefe1b7822e5c79df331bbeb8aabda62ef7266c03850ad3ea00786a15",
+        "work": "98e9cee8b4c17f15651e8f58b595bb39265e5fe58f2aac058a73c812d7de7284",
+        "command": "5c52a89f57fa894c0652f583143ac20417a7137edbceaf2215ceeffcb9d43c51"
+      },
+      "review": "歪髻、短乱颊须、粗布旧袍和大葫芦保留凤雏的疏放，演示铁环及持简献策都清晰。",
+      "targetReferenceSha256": "d6609d7dff084b47f24c4955b316a785a29a78ca9cbf4215245a6c3a9780c62d"
+    },
+    "person-255": {
+      "name": "荀彧",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "c138bd94d8df225901b639dfcd0f8a5618a1522ba56b427ff5349184e35c9960",
+        "work": "05b4594e6ba126c4aab1df7f79e6977476dd232858fb9ce3c3626c4d118f602f",
+        "command": "248ea3dd43712e76f2f6b1b97af0ffa6fcc0421d65f947e1ee7158c615761c21"
+      },
+      "review": "绛冠、细须、素白深衣、香囊与玉佩一致。核阅公文和递呈红绳简牍都保持文臣装束。",
+      "targetReferenceSha256": "54d1d81cbf17c7b2de1df58bf7e388cb31d61d953d1aec54a058c47f0a066507"
+    },
+    "yan": {
+      "name": "颜良",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "a8e3e66a9dd5cb7701e85e63ab717f9d0ea454216dff8a07be6d43350d77235d",
+        "work": "886b48693e866a0531fb2fe6d9e25e05d0d3935fa8538842a9c4a800bfbb40f4",
+        "command": "195c1ae41f8de558bc0fd4c13433b8ff65435e35d9bc7456f0b909f82b4ce725"
+      },
+      "review": "绿缨圆盔、两侧银护耳、浓黑短髯和宽肩铠清晰，持兵符时沉稳，执大刀指路时目光坚定。",
+      "targetReferenceSha256": "af8144b1044655e096f8b444c8f485b040678f47820ce392bee53f387a0216b0"
+    },
+    "person-119": {
+      "name": "甘宁",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "efe10f35e9325b7d2d6a56145a660c5b35fa0563cb563a86d873d50f33f10cdc",
+        "work": "2980cf9f1458bca614d8874cea86956489595bbeb51c3957fb1d6de1a2b1dc4e",
+        "command": "87b11246d865f1bd11d028c2f33dfdbade62245d1fe935aef5392934b79bfa8f"
+      },
+      "review": "红锦披肩、耳环和成串铜铃统一。办事手打缆结，指挥时高举红色船旗，保留锦帆特征。",
+      "targetReferenceSha256": "e6356bdc14079918124a368c6f176df7d91afa0c5a96d557ed4ddfdc384072bf"
+    },
+    "person-137": {
+      "name": "姜维",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "5a99122443431cadc0f857f49396bc90a8933b16504dded64f41f839800dd80f",
+        "work": "5ba6785fa4753682a669de67156ab1a0beae9435aaf85e5dcded0fb3065c9a05",
+        "command": "9c0f49f4286005961ff4c3c3aa6a9fefa143d45cadf88e2d233e96d991b7b8e9"
+      },
+      "review": "绿巾金箍配白披风，清秀无须，验读兵书与前举青色令箭保留儒将风度。",
+      "targetReferenceSha256": "f1f81f4364c881c4d2ddde6eac5a2f82082a42193e2def309ed8081610b80176"
+    },
+    "yu": {
+      "name": "荀攸",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "fd8d8e0af575a57b732526640d90377b092b76b9ff9486c49de632fd5e31c029",
+        "work": "1e27e9b808bfbd9ce413a37507486b563736461f3b93fe054b8ba6d83edfcd52",
+        "command": "12eeb3c5d71ac019cd6c5e708ddf75626eac9635cbd82def3fea8966384bd790"
+      },
+      "review": "金梁青冠、紫襟蓝袍和短尖髯贯穿三种姿态，腰际竹筒呼应手上竹筹，据图筹划和持筹指路各异。",
+      "targetReferenceSha256": "3988a146b76a0c05d5d5535c50942ae32ed165150f18781d22c771f21c3ca6de"
+    },
+    "wen": {
+      "name": "文丑",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "afd547a8c843db64c2a3baa67bda6179552edb787e54ebc4f49ddb655e3c6418",
+        "work": "72f1a56aa226729589b426c26012819f8dbfcd7e3321c120d00de7d3a45c4867",
+        "command": "c59bc74af33a877589616ba8c270166e17456d821f5d56406bea48200968b62f"
+      },
+      "review": "锥形金纹盔、灰缨、分束须和斜披绿绫可与颜良区分。检查羽箭与举绿旗时仍背着箭囊。",
+      "targetReferenceSha256": "a8d3ae71dff1a74f5fc90d96c9d1766fd9b4c12d70325a823d4913ae9d592888"
+    },
+    "person-164": {
+      "name": "黄盖",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "1e0e05aa9827a3353d911c654c60759590a20eb2ef7aa0e178f250e8d42a29f7",
+        "work": "9432161b45aad8613f4b7e09d4c08680c686987ae681c4f772de559112f1dc7d",
+        "command": "6ddd213ca0a5fb5cbcaa136b11172fd7c56a13c6e28f141e802a96cc8b9b1f17"
+      },
+      "review": "黑缨与赤铜肩甲映衬扇形白须，封扎陶罐保留节状铁鞭，举鞭号令时另持小红旗。",
+      "targetReferenceSha256": "a3235aa6b1062b43dcd9d41a3ba26c0c430d877ceebf2364ad604f05d2021897"
+    },
+    "person-425": {
+      "name": "貂蝉",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "c90e62ad78bea8940cbce2f34ad0b64f65b1090f70528f503f49fdc6b2da48b6",
+        "work": "d9b7e517d7c22a9853f0dd8d32582f96de6f1101899f270f69c2af848b835dbd",
+        "command": "5abed91fa20f45ecd9fbc017367dd5a5441a0bbbe7b42932f737d7aa2d01903f"
+      },
+      "review": "红白牡丹高髻、金步摇和胭脂红曲裾统一，低首检箫与侧举团扇时五官清楚、衣袖自然。",
+      "targetReferenceSha256": "ca7fe2b212220e9e85a7b5402cc7892917d0ea3ef94db2abc7465ef121fc08ff"
+    },
+    "yuanxia": {
+      "name": "夏侯渊",
+      "approved": true,
+      "previous": {
+        "neutral": "4b80b9b08b4eb9b89f3d75050576a75550b4538127ab432e42e497f2da95bf2d",
+        "work": "516f74478329f2bb196aa0b77185f44a243909237c27c2e6cb7b876ffb42fa89",
+        "command": "825afd263205228ee557d2d8aea1bbea1c435f15df13b75ef1c8d2c98103b690"
+      },
+      "current": {
+        "neutral": "9b4dbbb82bffd60717cf550128fbcdbaf6025ddc53ffb2737d30571b715817e1",
+        "work": "16f13d71ec224fe167b0593d7d7c757bc2c840403a4e0dd9d7e5629c0aa4e9f8",
+        "command": "7d02fd24b37d3305a3001dde79387480fa288cc8cc4ff5639a3f6411e15d2437"
+      },
+      "review": "蓝缨与蓝披肩呼应，双眼清晰，背负褐羽箭。检视山路与举箭号令都保留弓手身份。"
+    },
+    "jin": {
+      "name": "于禁",
+      "approved": true,
+      "previous": {
+        "neutral": "4db296e2d265b1e99f207313aa532ed697fb68db7206ba69447de5189a77c24a",
+        "work": "1c9f787ec13258450d29f08b78bf54b7212f28ba71a8810017d89750cd581d88",
+        "command": "eed237efbe9ca35abdf969cbff9f1654f0771d04769e266b9a5e5c34353dd2cc",
+        "portrait": "af6764db0efce783039c94d8b93d579c5eb9e9adc0fa741d90cc801d6075aaae"
+      },
+      "current": {
+        "neutral": "e9087619ff6c3bb2fbeadec9d5442415a034cb56f0795132c1344e35ffa72892",
+        "work": "25420ae2016f8a4fd9b925760583cc7976f4757b505f5c6f37ae7e4076324a81",
+        "command": "852a58164e4f86f676105031717fcfbd44d2f9f056edf82c10f87957ea71ea2f"
+      },
+      "review": "短蓝缨、卷云护耳与山羊须清楚，蓝紫披肩配齐整甲片，验牌和举旗时神情严正。"
+    },
+    "ju": {
+      "name": "沮授",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "1535da8c09b3bd56248a02e52b9e891d6392aa58b5b0db88d6a9480f1000851c",
+        "work": "5020bd5f228300010b4b395f76ac9cafcbde2dd2319bda78736afb095fe169e0",
+        "command": "032779cfee2d4c5cef3c5ee1f07f6074ffd96202070d117e39b9e34b9706140a"
+      },
+      "review": "窄脸、平髭、小漆冠与紫袍方纹衣襟统一，俯看简册与持牍进谏表现忧思和坚持。",
+      "targetReferenceSha256": "9358fafe4921c71e73927997543b65c12f427ab965c7182c49d929b325545be6"
+    },
+    "person-603": {
+      "name": "陆逊",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "20455d25931f4172e94fffc6d35a747d45ea00d8faf099c637878f95258818d7",
+        "work": "bd78439b49a054181e57cdf9e57dee923ea7e4f6fa0af16b61b8d78a9a425e69",
+        "command": "acbb67c44cfb907df94be92b15437e63ee160e5fdc2dbd72cd5d049e699e2aba"
+      },
+      "review": "黄色长缨和黄绿披肩衬出清秀书生面，手持红封信与执旗按剑清楚区分。",
+      "targetReferenceSha256": "336dee0fafcf2daa86b57aa6fc92616840c3a750dffd1fe8eb025ace77772faa"
+    },
+    "he": {
+      "name": "张郃",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "0e5a186f479bc02d8009cb42466d00c279445bd18ca22f8dfac7d6786feeccec",
+        "work": "da13cf2759900e318bfdb599f125c200010380507f4f3db0ce2d1e6cb8a60ade",
+        "command": "dce4c1eaabe664d744163f6913d92e5ece32b7aba2f04553d88b39608df3589d"
+      },
+      "review": "金翼护耳、橄榄色缨与紫领白氅一致，长枪立身、指点山隘和持令箭各有分工。",
+      "targetReferenceSha256": "dc5e2ceb821909897ad03e17de9ef04567b9d672bfd4574d186f0221c8f86d69"
+    },
+    "tian": {
+      "name": "田丰",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "d4b6640f2f62bcae252812bb80218676af9f2bbc09c1419d64119d309e9910df",
+        "work": "4ff7a4b010d87243a97ebe3643cb5222d7aa31187561567a3134a08871e51404",
+        "command": "198bb3dd65a931c02217570ae3653233a1c8a656f32cf1e69d89473952931bdc"
+      },
+      "review": "年长清瘦、黑色网纹冠与灰黑长须醒目，执笔推敲和持简直谏时都保留朴素布袍。",
+      "targetReferenceSha256": "1571fe484329705d8b01a914f4c320940c039a115c53062e841675f0667b5632"
+    },
+    "person-668": {
+      "name": "鲁肃",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "7f258b822f648b805b93f0bd6ef91213882d21f0d7a4f5fa3ae31af3e1d5bcff",
+        "work": "a390984a74fb55f799ee8e63a1b6c46a20d973bec27bf08cd75bea2f92363fc2",
+        "command": "33dcda6980ecc975753e1cc6348bfee56feabd95c82b1888af66295a54017eb2"
+      },
+      "review": "方冠、短八字髭与孔雀青袍统一，办事时捻谷验粮，指挥时持卷引导协同。",
+      "targetReferenceSha256": "52501ce0da02f10e720a5a07cc1c32501eb9e0f6e5c60b93607ea1d3d6d65bfa"
+    },
+    "person-404": {
+      "name": "张角",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "5709683711b6838b536ca90caff43a2d8c11df62b2e17657568d4991273e54bd",
+        "work": "6529c0f9124e15a224eaecaace075d835c45fa0a6ade9357d12dd689fe4b92f8",
+        "command": "1785f4a740e819086f3a5d63c6505218d00f5a3c4044af4a3929dbd08b9cb2c7"
+      },
+      "review": "额系明黄巾，长须散发，腰悬药葫芦。低首研读黄卷，高举缀黄绸的九节杖号令。",
+      "targetReferenceSha256": "368f7e08deba4ab66f8af3234b7153b45f2e5ebcb9ea204b29da31087bf073a3"
+    },
+    "person-291": {
+      "name": "徐晃",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "f592b904a52851cc396b2088575d2d13898363ee5be36b9ce598f1b99e80b370",
+        "work": "9e0d267a878a565b43bcffa199075c730aee73dbc3ef5f25a138f6f3dc0525d8",
+        "command": "75cf8a298c14116b7c68c131396bd184eb995c441b09c6670a17d847ce74a0a4"
+      },
+      "review": "白巾、深紫战袍和方髯贯穿三张，清点军牌后双手斜持单面大斧发令。",
+      "targetReferenceSha256": "1a3ac74bca1708f32db1cc8af9fd17e9279a6b4c00e45cc810b3f6575028d5ff"
+    },
+    "person-494": {
+      "name": "董卓",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "ca29a6c1db1785af741aabcf5339057081faf988a11035c029264c7bc32c760c",
+        "work": "45ad1683efbde7ebbd577c5ef38440dede9ee7840366ef1e2c3901c65a7ba0b9",
+        "command": "4ab0e29a04771052dde4ce5c59c2283826820a8385525c7c62d894c2a6089063"
+      },
+      "review": "绛紫高冠、黑褐大髯和黑金织锦突出魁梧体态，捧金印、持金杖时皆有威压。",
+      "targetReferenceSha256": "4220cd101f5ac841589e2d3afc089a056ce66d4377c590a7cdff78001b08e883"
+    },
+    "person-662": {
+      "name": "吕蒙",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "4a95ff4594e1ac47ef9ba8bbc534e6e191a59be294a044d7caffe07acf9ed300",
+        "work": "4e06e9f53f461680069d29dcd9858d83efa406aec021f1feee3eb192e69bd518",
+        "command": "3eda5e291dddc57fdfd7ad826bbb1f56cdf35a9813e41ded4f7cd18f953c1a5f"
+      },
+      "review": "红缨铁盔、白披风、短尖须与黑甲保持一致。读简显用功，低手示意呼应白衣渡江。",
+      "targetReferenceSha256": "95ce3204231c36d0a49a458fd44224621b683c91e7b5363d62cc9ecccb43aaed"
+    },
+    "gao": {
+      "name": "高览",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "0a1ca8a0d9b170a6c562836c861decf1d41bae7459a62c34ec93924c8fe311ff",
+        "work": "f5bafab4a8e2b902bb889d054af92dc07d6541b9cc0431af77ac0c1c8ea70500",
+        "command": "44b1ce85d8054b3215a5556c545baea05e7c74a6e806a93fd45fef6c824a4b5f"
+      },
+      "review": "圆短颊须、盔前圆银徽与浅绿长缨呼应草绿肩巾，黄衬里压在铁铠下。站立垂刀，办事验缰扣，指挥时抬头竖刀。",
+      "targetReferenceSha256": "404ed0ac5e65d9df58fba0bd3afea16db10d6ff7f235d6e292a68f0f57d29148"
+    },
+    "person-390": {
+      "name": "太史慈",
+      "approved": true,
+      "previous": {},
+      "current": {
+        "neutral": "f5b24c650ebd23cea89c573137333f500c7896fa5cc52c29a89199a1dbfa3642",
+        "work": "6422b5981ef34c56a700db5a35b9515f3fb4d0077d0b63c57e227d1e2301ef54",
+        "command": "77a2f9379c2765ccfa8323f6144493fe4735a59c8d198091d8c40917f6d9a4a5"
+      },
+      "review": "白缨红盔衬出方颌和锐目，绯甲银护心镜，肩后常见羽箭。站立持弓背双戟，办事低头验箭，指挥时举起一戟，背后留一戟。",
+      "targetReferenceSha256": "2f05d607ed365d06c5b96b1a21d6c99601d3cbabacd9d1692c7b7715273bf04b"
     }
   }
 }

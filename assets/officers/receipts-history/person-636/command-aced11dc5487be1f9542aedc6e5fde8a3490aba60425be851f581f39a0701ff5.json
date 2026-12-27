@@ -1,0 +1,22 @@
+{
+  "approved": true,
+  "tool": "built-in-imagegen",
+  "styleVersion": "han-neutral-v2",
+  "formatVersion": "scene-neutral-v3",
+  "sha256": "aced11dc5487be1f9542aedc6e5fde8a3490aba60425be851f581f39a0701ff5",
+  "masterSha256": "3f5e1494bcfa36b210ad5c4ae9071a258897ad1af436d4c0bd44061c11dc7a74",
+  "width": 1672,
+  "height": 941,
+  "prompt": "Use case: identity-preserve\n人物：刘备 / person-636\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。每张按用途独立设计头像、立绘、半身和横幅取景；场景差异主要通过坐立、道具、视线与构图体现，不为了区分而夸张表演。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n身份：A Chinese lord with a visual age around 45, a long oval face, straight nose, naturally slightly prominent ears, gentle steady dark eyes, tidy fine mustache and medium pointed black beard. Lean average build. Modest upright black cloth crown with small bronze fitting, dark olive-green robe with ivory inner collar and restrained dark bronze-edged lamellar shoulder armor. A plain sheathed Han-style straight sword at the belt; a modest natural leader, no drawn sword or theatrical gesture.\n输入图仅作该人物身份与服饰参考，不锁定原图动作或表情。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×864，宽幅场景，有场景背景。\n场景含义：自然端坐地图案前，略微前倾，一手轻触近处路线或图筹，另一手安放桌面或低位持扇，沉静研判，不俯压案面或伸长手臂。\n该人物独立表演（优先于通用示例手势）：Seated at a map desk turned slightly left, one hand lightly touches a nearby route marker, other hand rests on the desk. Calm attention to the map.\nCanvas requested: 1536x864, aspect 1536:864. Eye-level naturally proportioned original painting. Input 1 fixes ONLY this man's face, headwear and costume identity, never copies the headshot framing into a scene. Keep lips gently closed, brows naturally relaxed, gestures small and comfortable.\n",
+  "qa": [
+    "脸型、年龄、胡须、头饰、主色与身份参考一致",
+    "不同人物须在脸型、眼距、眉形、鼻梁、颧骨、下颌、嘴形或胡须中具有可见差异，不能仅靠冠饰与服色区分；比对同名既有头像提取面部结构，不继承夸张表情",
+    "神态中性克制，嘴唇闭合、眉眼自然，无怒吼、大笑、惊慌、鬼脸或紧绷五官",
+    "手势幅度小、关节舒适、头肩比例正常，无前伸手掌、挥击、扭身与夸张透视",
+    "场景通过画幅、坐立、视线与道具区别，不为了表情差异牺牲自然感",
+    "头像、透明全身立绘、半身与横幅各自独立构图",
+    "立绘完整头饰至双脚并具备真实透明背景",
+    "手部、五官与装备结构正确，无文字水印与其他主体人物",
+    "原图和界面显示均不以裁切伪造构图差异"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "tool": "built-in-imagegen",
+  "styleVersion": "han-neutral-v2",
+  "formatVersion": "scene-neutral-v3",
+  "sha256": "2ea8bfb56584b1b69e6feba9e08aeae63c37d210fb22bda9c647de07d3254674",
+  "masterSha256": "31768c756b3f5140cc6352c1f60e8cba375af3c2e5339044e8fc658eda64bff0",
+  "width": 1672,
+  "height": 941,
+  "prompt": "Use case: identity-preserve. Asset type: original Three Kingdoms strategy-game officer art. Input image 1 is ONLY an identity and costume reference, NOT an expression or pose template. Paint a new ORIGINAL illustration of the same man, with the reserved dignity of the Romance of the Three Kingdoms game series officer portraits: restrained semi-realistic hand-painted modeling, subtle brushwork, clean readable facial features, natural proportions, muted historical colors, soft balanced light. CRITICAL user correction: expressions and actions must be NEUTRAL, natural, restrained and calm. Relax forehead and brows; eyes naturally open, lips gently closed, jaw relaxed. Keep the identity but REMOVE the scowl from the reference. No extreme joy, distress, anger, grimacing, raised eyebrows, clenched jaw, shouting, open mouth, visible teeth, smirk, exaggerated squint, thrusting palm toward camera, beckoning, overextended pointing arm, contorted torso, fighting swing, lunging, heroic low-angle, dramatic foreshortening or flapping cloak. Hands rest comfortably below chest or handle a prop naturally; realistic anatomy, five fingers when visible. Different scenes differ through framing, seated/standing posture, gaze and task props, with only subtle facial nuance. Exactly one person, no other people or faces, no collage, no text, no watermarks, no decorative border.\nSubject: Cao Cao / 曹操 ONLY. Identity: a mature Chinese man in his late forties, broad cheekbones, small left-cheek mole, neatly trimmed mustache and short pointed beard, indigo outer robe, dark lamellar armor and dark red collar, black headwear with a small bronze front ornament; preserve his recognizable face and costume from the reference.\nCanvas: 1536x864. Composition: WIDE LANDSCAPE illustration, 16:9, waist-up seated at a campaign map table, eye-level, calm interior of a command pavilion, no overhead angle.\nNatural scene pose: Seated at a map table, body upright with a slight comfortable lean. One finger rests on a route near the edge of the map, other hand relaxed on the tabletop. Eyes calmly study the map.\n",
+  "qa": [
+    "脸型、年龄、胡须、头饰、主色与身份参考一致",
+    "神态中性克制，嘴唇闭合、眉眼自然，无怒吼、大笑、惊慌、鬼脸或紧绷五官",
+    "手势幅度小、关节舒适、头肩比例正常，无前伸手掌、挥击、扭身与夸张透视",
+    "场景通过画幅、坐立、视线与道具区别，不为了表情差异牺牲自然感",
+    "头像、透明全身立绘、半身与横幅各自独立构图",
+    "立绘完整头饰至双脚并具备真实透明背景",
+    "手部、五官与装备结构正确，无文字水印与其他主体人物",
+    "原图和界面显示均不以裁切伪造构图差异"
+  ]
+}

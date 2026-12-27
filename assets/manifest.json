@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "original-sango",
-  "revision": "1-music-epic1-e1bada08-gate2-24eec2ea-treasures-v2-70-battlefield-realism-v1-1f829240a906f5b7-36cfafd78f319484-32a5be0e654d6ae7-d4531c68fb438071-voice-29a1c313-officers-b48bc64acc99",
+  "revision": "1-music-epic1-e1bada08-gate2-24eec2ea-treasures-v2-70-battlefield-realism-v1-1f829240a906f5b7-36cfafd78f319484-32a5be0e654d6ae7-d4531c68fb438071-voice-29a1c313-officers-7be96fb79d5c",
   "officers": "./assets/officers/manifest.json",
   "town": {
     "art": {
@@ -18073,7 +18073,7 @@
     "ground": "./assets/battlefield/grass-v1.webp",
     "tree": "./assets/battlefield/elm-v1.webp"
   },
-  "mapGPU": "./assets/map/gpu/1e8959952f1cb8204953/manifest.json",
+  "mapGPU": "./assets/map/gpu/404a5971e384a5ff260b/manifest.json",
   "mapModels": "./assets/models/han-af0ef719edf2694c.json",
   "atlasPaint": {
     "spring": {

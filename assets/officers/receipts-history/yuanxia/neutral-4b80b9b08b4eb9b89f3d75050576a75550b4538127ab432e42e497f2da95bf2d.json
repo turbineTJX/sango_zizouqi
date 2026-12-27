@@ -1,0 +1,56 @@
+{
+  "approved": true,
+  "tool": "built-in-imagegen",
+  "styleVersion": "han-neutral-v2",
+  "formatVersion": "pose-reuse-v4",
+  "sha256": "4b80b9b08b4eb9b89f3d75050576a75550b4538127ab432e42e497f2da95bf2d",
+  "masterSha256": "4b80b9b08b4eb9b89f3d75050576a75550b4538127ab432e42e497f2da95bf2d",
+  "width": 972,
+  "height": 1619,
+  "transparentFraction": 0.6558041467450568,
+  "prompt": "Use case: identity-preserve. EDIT TARGET input image1: generated Xiahou Yuan / 夏侯渊 yuanxia full body. Keep exactly the same long angular face, long pointed beard and moustache, age, headwear and teal plume, armor, blue cloak, back quiver and undrawn bow, sheathed sword, both hands, boots and painterly rendering. FRAMING REPAIR: shrink the entire figure and all back-mounted equipment uniformly to ONLY 84 percent of canvas height. Center vertically with a visibly EMPTY TRANSPARENT MARGIN of about 8 percent ABOVE the entire highest plume tip and below both boots. Entire top plume must be fully drawn and inside frame, not touching border. Entire bow curve and quiver must be inside. Preserve comfortable empty hands low. Also gently relax eyebrows and inner glabella, no V-shaped frown, natural closed mouth with level corners. One same person, portrait target1536x2560, genuine transparent alpha PNG. No background or ground, no text, no watermark.\n",
+  "role": {
+    "primary": "commander",
+    "secondary": [
+      "martial"
+    ],
+    "evidence": "稳定ID yuanxia 夏侯渊，曹操重臣。演义记曹操举兵时从军、弓术出众、平凉州、先锋入汉中并守定军山；史条目记官渡确保兵粮、善奇袭。以统军和军需组织为主、武勇为次，弓箭作为演义武艺的美术标志，不把演义单挑结局或弓术排名称史实，不从兵种能力分类。",
+    "bearing": "成熟实务的军队统帅，暗铁盔短青蓝缨、青蓝短披和深蓝军装铁甲，深色护腕；工作检查补给皮袋，指挥低持短木杖观察部署。可保留小箭囊与背挂弓，但不拉弓射击，不因急躁叙述画怒容。",
+    "propExceptions": "演义明确弓术表现，可在固定装备中保留一只小箭囊及背挂未张弓，始终贴身，不做射击动作。"
+  },
+  "sourceRecord": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-1\\results\\yuanxia-neutral-02.json",
+  "referenceSha256": null,
+  "referenceInputs": [
+    {
+      "file": "C:\\Users\\tao50\\.codex\\generated_images\\01a16d82-ee46-70a2-a868-35ae1302c29f\\exec-bd2cafd1-dd06-4454-a879-675a52850fc2.png",
+      "role": "targeted-revision-source",
+      "sha256": "49e54913193e05b662c861942f5dbf4ab085cdb76150779660a3f6c17737316a"
+    }
+  ],
+  "crops": {
+    "face": [
+      0.3,
+      0.07,
+      0.4,
+      0.23
+    ],
+    "half": [
+      0.13,
+      0.07,
+      0.8,
+      0.54
+    ],
+    "full": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "qa": [
+    "身份和服饰一致",
+    "神态中性、动作自然且符合职责",
+    "真实透明，完整头饰至双脚",
+    "头像和半身裁剪后脸部清晰"
+  ]
+}

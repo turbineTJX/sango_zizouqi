@@ -49,6 +49,21 @@ test('a pending portrait delivery preserves only the pinned images or a fully ve
   await review(bad);await assert.rejects(check,/Existing officer changed/);
  }
  await review({});await check();
+ const targets=[{id:'cao',referenceSha256:digest('pinned face')},{id:'liao',referenceSha256:digest('another face')}];
+ const checkNew=()=>verifyPreservedOfficers(root,masters,[],targets);
+ await assert.rejects(checkNew,/Existing officer changed/);
+ await review({previous:{},targetReferenceSha256:targets[1].referenceSha256});
+ await assert.rejects(checkNew,/Existing officer changed/);
+ await review({previous:{},targetReferenceSha256:targets[0].referenceSha256});
+ assert.deepEqual(await checkNew(),new Set(['cao']));
+ const lost={id:'cao',face:'missing',name:'曹操',referenceSha256:null};
+ const checkMissing=()=>verifyPreservedOfficers(root,masters,[],[lost]);
+ await assert.rejects(checkMissing,/Existing officer changed/);
+ await review({previous:{},name:lost.name,targetReferenceSha256:null});
+ assert.deepEqual(await checkMissing(),new Set(['cao']));
+ for(const bad of [{face:'unique'},{name:'许褚'},{referenceSha256:undefined}])
+  await assert.rejects(verifyPreservedOfficers(root,masters,[],[{...lost,...bad}]),/Existing officer changed/);
+ await review({});
  const url=masters.cao.command.url;
  masters.cao.command.url=url.replace('/cao/','/other/');
  await assert.rejects(check,/Existing officer changed/);

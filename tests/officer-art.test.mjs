@@ -1,12 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {promptFor,officerArtRole,officerArtJobs} from '../scripts/officer-art.mjs';
+import sharp from 'sharp';
+import {promptFor,officerArtRole,officerArtJobs,pngInfo} from '../scripts/officer-art.mjs';
 import {artRole,roleSceneBrief} from '../scripts/officer-art-roles.mjs';
 import {OFFICER_CATALOG,OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {assetURL,sanitizeOfficerArt,art} from '../art-assets.mjs';
 import {workArtScene,reportArtScene,activityArtScene,OFFICER_ART_KEYS,OFFICER_ART_SOURCE_KEYS,OFFICER_ART_FORMAT_VERSION,OFFICER_ART_LEGACY_VERSION,officerArtView,validArtCrop} from '../officer-art-scenes.mjs';
 const own=(id,scene)=>`./assets/officers/generated/v3/${id}/${scene}.png`;
 const local='/local-art/files/'+'b'.repeat(24)+'.png';
+test('only approved action poses may use the high-resolution transparent detail frame',async()=>{
+ const make=async(width,height,alpha=0)=>sharp({create:{width,height,channels:4,background:{r:0,g:0,b:0,alpha}}}).png().toBuffer();
+ const bytes=await make(793,1983),options={allowDetailFrame:true};
+ for(const scene of ['work','command']){
+  assert.throws(()=>pngInfo(bytes,scene),/画幅/);
+  const info=pngInfo(bytes,scene,options);
+  assert.deepEqual([info.sourceFrame,info.width,info.height],['detail',793,1983]);
+ }
+ assert.throws(()=>pngInfo(bytes,'neutral',options),/画幅/);
+ assert.throws(()=>pngInfo(bytes,'command',{...options,legacy:true}),/画幅/);
+ for(const invalid of [await make(640,1600),await make(800,1920),await make(793,1983,1)])
+  assert.throws(()=>pngInfo(invalid,'work',options),/画幅|透明/);
+});
 test('art role follows recorded biography direction and cannot change with stats or combat troop type',()=>{
  assert.equal(officerArtRole('person-1').primary,'martial');
  assert.deepEqual(officerArtRole('person-1').secondary,['commander']);

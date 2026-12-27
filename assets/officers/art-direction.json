@@ -14,29 +14,47 @@
   ],
   "profiles": {
     "cao": {
-      "identity": "约48岁，方阔颧骨、略鹰钩鼻、狭长审慎眼、浓眉、左颊小痣、整齐髭须和短尖黑须夹少许银丝，结实体型。靛蓝袍、黑铁札甲、铜扣、暗酒红领、低冠黑头巾。",
-      "signature": "佩汉式直剑；战斗表现沉稳军姿，兵器留在鞘内，不挥剑怒吼。",
+      "identity": "曹操近五十，身材敦实，头略仰而双眼向下审视，宽颧骨、深眉弓、细长锐目和鹰钩鼻，颊有小痣，浓八字须与黑中带银的中长尖髯。魏王标志性黑色高梁金簪小冠、绛红交领、黑铁鎏金札甲、深靛蓝长披风，厚重暗金兽首肩扣，腰配倚天剑。",
+      "signature": "黑冠横金簪，短髭与尖髯夹银，沉着俯视。三图保持靛色披风、绛领和金兽肩扣，分别扶剑、阅简和举虎符。",
       "role": {
         "primary": "ruler",
         "secondary": [
           "commander",
           "strategist"
         ],
-        "evidence": "名册记为魏武王，兼政治、军事统领，亦有诗文创作",
-        "bearing": "有军政权威的君主，文武兼备；文书和军事装束须服务具体场景"
+        "evidence": "演义叙官渡胜袁绍、进爵魏王，史载擅政战与诗文。",
+        "bearing": "双肩平稳，下颌微抬，目光带有审视之意"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "cao",
+        "file": "art/playtest/files/31e774161b8d6c868f8e49e9.png",
+        "sha256": "31e774161b8d6c868f8e49e9987b8c88045379fd6e4f2a1c8710d8b7f392bc0d",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-99": {
-      "identity": "约43岁，长阔脸、自然红铜肤色、直鼻、长眉、沉稳细长眼，及胸浓密长黑须分为自然两绺，高大宽肩。松绿头巾、深绿袍、黑铁札甲、少量铜饰云纹。",
-      "signature": "长柄偃月刀自然近身持握；不大幅挥击，不添加兽首巨肩甲，保持沉稳威严。",
+      "identity": "关羽壮年，身材高而威仪沉静，面如重枣的深枣红肤色、丹凤眼半眯、外扬卧蚕眉、长阔颌、浓黑美髯飘至腰腹。他戴翡翠绿包头软巾，金色云扣，青绿战袍露出兽吞肩甲，里着深铁札甲。",
+      "signature": "青巾金扣、枣红脸、丹凤眼与垂胸长髯贯穿三图，捋髯读简和斜持青龙偃月刀清晰可辨。",
       "role": {
         "primary": "martial",
         "secondary": [
           "commander"
         ],
-        "evidence": "名册记为五虎将、镇守荆州的将领，并记好读春秋左氏传",
-        "bearing": "沉稳武勇将领；保持持刀、着甲及军职体态，不以怒目表现勇武",
+        "evidence": "演义记桃园结义、过五关和守荆州，史栏记好读《春秋左氏传》。",
+        "bearing": "长身端立，半垂凤眼，抚须时仍显沉稳威严",
         "propExceptions": "读春秋有传记依据，可在特定闲读或研读场景使用，不能让训练、外交、汇报都变成捧书"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-99",
+        "file": "art/playtest/files/934826c9d88ee4c3a8d0ac81.png",
+        "sha256": "934826c9d88ee4c3a8d0ac8120f59dedcb5612518838673535433b40544389dc",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-290": {
@@ -62,43 +80,66 @@
       }
     },
     "person-636": {
-      "identity": "A Chinese lord with a visual age around 45, a long oval face, straight nose, naturally slightly prominent ears, gentle steady dark eyes, tidy fine mustache and medium pointed black beard. Lean average build. Modest upright black cloth crown with small bronze fitting, dark olive-green robe with ivory inner collar and restrained dark bronze-edged lamellar shoulder armor.",
-      "signature": "A plain sheathed Han-style straight sword at the belt; a modest natural leader, no drawn sword or theatrical gesture.",
-      "designNote": "Appearance is an original visual design, not asserted historical physical fact.",
+      "identity": "刘备，四十五岁仁厚的汉中王，瘦长的正脸略丰颊，高鼻细眉，细长温和而坚毅的眼睛，自然明显的招风大耳与厚长耳垂，八字须和不太长的尖黑髯，发髻束小鎏金冠横簪。暖赭绣缘米白交领袍，青竹绿色锦氅，白玉带，两柄长短不同的雌雄双股剑同侧入鞘。",
+      "signature": "金冠、厚耳垂、温和眉目与米白绿氅在三图一致，腰悬长短双剑。阅帛、举符时仍保持君主仪态。",
       "role": {
         "primary": "ruler",
         "secondary": [
           "commander"
         ],
-        "evidence": "名册记为蜀汉昭烈帝，经历诸侯军政统领",
-        "bearing": "克制亲和的领袖，保留君主和军事主事者气质"
+        "evidence": "演义写三顾茅庐与建蜀，史栏提及修养，取汉中王气度。",
+        "bearing": "身形修长，肩膀自然下沉，神情温厚而从容"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-636",
+        "file": "art/playtest/files/36bb5b5abaf1a309bcb006df.png",
+        "sha256": "36bb5b5abaf1a309bcb006dfa36457720a31104c45d2dfd6bfde7c7ced0da5b5",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-433": {
-      "identity": "A sturdy broad-shouldered Chinese general with a visual age around 38, broad square-round face, warm tan skin, thick dark brows kept relaxed, naturally open dark eyes, short dense curly black beard and full mustache. Black wrapped headcloth with a small dull bronze ornament, charcoal lamellar armor and muted rust-brown outer robe.",
-      "signature": "A long dark-shafted spear with a modest sinuous blade, held close and safely upward; closed mouth, calm sturdy dignity rather than roaring.",
-      "designNote": "Appearance is an original visual design, not asserted historical physical fact.",
+      "identity": "张飞，蜀汉虎将，四十岁，身材壮硕，厚颈宽肩，黝黑古铜肌肤，豹头环眼，粗黑上挑扫帚眉，大眼炯炯，圆阔脸和满腮向两侧竖散的浓密钢针络腮胡，鬓角蓬卷。黑色武巾束红带，兽面金扣，赤褐披肩和黑甲铜兽护胸。",
+      "signature": "宽脸、环眼、黑色虬髯和武巾红带一致。办事扣紧护腕，指挥时蛇矛刃形与缰绳清楚。",
       "role": {
         "primary": "martial",
         "secondary": [
           "commander"
         ],
-        "evidence": "名册记为五虎将，勇武将领，亦有智擒严颜等指挥经历",
-        "bearing": "结实稳健的武人，长矛近身持握；不把勇武画成咆哮或怪相"
+        "evidence": "演义记桃园结义、长坂拒敌与义释严颜。",
+        "bearing": "双脚站稳，粗壮双臂略离开肋侧，目光炯炯，闭口蓄势"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-433",
+        "file": "art/playtest/files/42ab40de50af764c405e9b8e.png",
+        "sha256": "42ab40de50af764c405e9b8e29c53484b5dec6050f8aa1d831286ca3cef39475",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-396": {
-      "identity": "An athletic general with a visual age around 35, long angular rectangular face, defined cheekbones, strong broad straight jaw and blunt square chin, deeper-set narrow almond eyes, fairly straight substantial relaxed eyebrows, prominent long straight nose with a slightly broader bridge and a thin closed upper lip. Clean-shaven, natural skin texture. Restrained silver-grey helmet with small dark-red tassel, silver-grey lamellar armor, ivory collar and muted blue-teal cloak. Facial geometry guided by his own existing local portrait, visibly distinct from Zhou Yu.",
-      "signature": "A simple silver-bladed long spear with a dark shaft, held vertically or close to the body; calm alert posture, no lunge or swing.",
-      "designNote": "Appearance is an original visual design, not asserted historical physical fact.",
-      "faceReference": "existing-local-portrait:person-396",
+      "identity": "常山赵云，三十岁白袍小将，长身挺拔，英俊清朗的窄下颌、剑眉星目、眼距适中、鼻梁笔直，面容年轻无须。最重要的是素银亮盔配长而飘逸雪白盔缨，绝无红缨，银鳞甲，白色长袍和白披风，少量苍蓝滚边与银色护肩。",
+      "signature": "银盔白缨、无须俊面、银甲白披风。收枪查马具与斜执亮银枪时，白袍骑将的轮廓仍然鲜明。",
       "role": {
         "primary": "martial",
         "secondary": [
           "commander"
         ],
-        "evidence": "名册记为五虎将和军职将领",
-        "bearing": "沉着警戒的武勇将领，军装与长枪保持本人身份"
+        "evidence": "演义写长坂救主、汉中退敌，史栏记博望擒夏侯兰。",
+        "bearing": "身姿挺拔轻捷，神色冷静，持枪时力道内收"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-396",
+        "file": "art/playtest/files/b43e2aad7d18463c423e4573.png",
+        "sha256": "b43e2aad7d18463c423e45730a6ef3aff1b4ba3f5da226673b650b37d8bedc24",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-368": {
@@ -123,30 +164,45 @@
       }
     },
     "person-246": {
-      "identity": "An elegant commander with a visual age around 31, slender gently triangular face, somewhat broader temples and upper cheekbones narrowing to a small tapered chin, fine naturally curved relaxed eyebrows, more open elongated almond eyes, delicate straight narrow-bridge nose and small closed mouth with a fuller lower lip. Clean-shaven, natural skin texture. Modest upright folded dark-red cloth crown with bronze fitting, burgundy robe, ivory collar and restrained dark lamellar shoulders with muted bronze edging. Facial geometry guided by his own existing local portrait, visibly distinct from Zhao Yun.",
-      "signature": "A small plain wooden command baton or sheathed straight sword, not Zhuge Liang’s signature feather fan; calm cultivated military bearing.",
-      "designNote": "Appearance is an original visual design, not asserted historical physical fact.",
-      "faceReference": "existing-local-portrait:person-246",
+      "identity": "周瑜公瑾，三十二岁美周郎，长身玉立，五官端雅，眉长清秀，形如朗星的双眸，窄颌，无须，乌黑长发垂至肩。标志性朱红软巾冠配金色云扣，红袍，暗金札甲，紫绀滚边的白色水纹披风，腰佩雅致长剑，江东水师大都督的儒将风度。",
+      "signature": "红巾束长发、白披风配红袍，眉目清朗无须，捧楼船与举水军旗突出水师都督身份。",
       "role": {
         "primary": "commander",
         "secondary": [
           "strategist"
         ],
-        "evidence": "名册记为大都督、赤壁率军者，兼有名士风度",
-        "bearing": "儒雅的军事统帅，仪态有军职组织感，不能因儒雅全套画成书生"
+        "evidence": "演义记赤壁统领孙军，史栏强调其在赤壁与荆州事务中的主导。",
+        "bearing": "肩颈舒展，眉目清朗，持水军号旗时仍显从容"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-246",
+        "file": "art/playtest/files/4ed7f94b5942c558a100ddad.png",
+        "sha256": "4ed7f94b5942c558a100ddad7e0500c362f4f69cf5ca2c1d364545948e3da55a",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-226": {
-      "identity": "A slender mature Chinese scholar strategist with a visual age around 54, a long narrow face, high cheekbones, straight slender nose, naturally slightly hooded dark eyes and relaxed brows. Fine mustache and narrow medium black-grey beard, subtle grey at temples. Upright black scholar crown with three simple vertical panels, dark plum-grey outer robe, pale grey inner collar and a dark slate sash.",
-      "signature": "A low-held bamboo dispatch or plain dark wooden baton; a scholar strategist with composed analytical gaze, no villainous grin, no feather fan and no fighting weapon.",
-      "designNote": "Appearance is an original visual design, not asserted historical physical fact.",
+      "identity": "司马懿，五十八岁的魏国老谋臣，鹰视狼顾，微微低头侧目，眼距偏窄，削瘦长颊，颧骨高，双眼狭长冷峻，有眼袋，鼻弯如钩，山羊胡和两鬓明显灰白。高耸乌纱汉魏进贤冠，金色细梁，立起的浅灰披风领，玄色深紫宽袖长袍配玉带。",
+      "signature": "高冠、冷峻侧目、灰鬓尖须和灰紫立领持续一致，阅卷捋须、手执木令姿态沉静。",
       "role": {
         "primary": "strategist",
         "secondary": [
           "commander"
         ],
-        "evidence": "名册记为魏重臣，统括雍凉军务并参与战略部署",
-        "bearing": "成熟谋臣统帅，安静研判；不是通用文弱书生或奸笑反派"
+        "evidence": "演义记抵御北伐与辽东远征，史栏记平王凌之乱。",
+        "bearing": "身形微侧，收颌凝神，目光从眉下斜出，手势克制"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-226",
+        "file": "art/playtest/files/4c2def5fde816a7173b61275.png",
+        "sha256": "4c2def5fde816a7173b61275d1b12d851a0c7f29f79ae7b507fe56662add34b6",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-1": {
@@ -225,18 +281,25 @@
       }
     },
     "jin": {
+      "identity": "于禁文则，四十七岁，神情严峻，方正的下颌，颧骨宽平，双眼横长，须髭细整，黑色窄山羊须垂于颏下。银色铁盔以云纹包边、两侧圆涡形护耳，钢蓝短盔缨，深蓝紫色披肩在右胸打结，排列极整齐的银灰方片甲，军容严整。",
+      "signature": "短蓝缨、卷云护耳与山羊须清楚，蓝紫披肩配齐整甲片，验牌和举旗时神情严正。",
       "role": {
         "primary": "commander",
         "secondary": [
           "martial"
         ],
-        "evidence": "名册记为魏国武将，参与讨伐黄巾；演义条目有后防、水军督率与救援任务，史条目记对部下严格",
-        "bearing": "有纪律感的职业统帅，军姿稳健、装备实用；内政以检查军需和布防为主，接洽与奏报保留军职气质。不把传记遭遇转成惊慌、求饶或悲愤脸"
+        "evidence": "演义记约束青州兵和樊城之役。史栏记对部下严厉。",
+        "bearing": "双肩齐平，按剑端立，持军旗时神色严正"
       },
-      "identity": "A mature military commander with an original visual age around47. Broad rectangular face, long straight prominent nose with a gently downward rounded tip, deep-set narrow dark almond eyes, substantial naturally relaxed straight eyebrows, defined angular jaw and firm chin. Neat dark mustache and a compact narrow pointed black chin beard. Facial geometry follows his own local portrait, while relaxing its stern brow. Solid average build. Our ORIGINAL modest dull-silver iron helmet with simple narrow cheek guards and a very SHORT dark blue-grey crest, not the huge flying plume of the reference. Charcoal iron lamellar, muted slate-blue shoulder cloth, ivory inner collar and restrained dark brown belt. Ordinary human proportions, distinct from Yu Quan shorter rounder clean-shaven face and Wei Guan leaner cheek structure.",
-      "signature": "A modest sheathed Han-style straight sword and a small plain dark wooden command baton. Composed professional military bearing, no swinging blade, raised palm, feather fan or dramatic plume.",
-      "designNote": "Visual age, face interpretation and costume are original art choices, not asserted historical physical facts or a stat-based appearance.",
-      "faceReference": "existing-local-portrait:jin"
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "jin",
+        "file": "art/playtest/files/137adde1beeff61d8d2f1983.png",
+        "sha256": "137adde1beeff61d8d2f1983174f8b1e120775dc2fd1d0692d2d631c32591f94",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
     },
     "person-8": {
       "role": {
@@ -390,24 +453,24 @@
       "faceReference": "existing-local-portrait:person-18"
     },
     "shao": {
+      "identity": "袁绍本初，四十五岁河北盟主，高额方脸，细长浓眉、丹凤眼、鼻梁端直，微翘髭与齐整长及胸的分束美髯，神态自矜尊贵。华丽的鎏金兜鍪、金黄盔缨、额嵌一颗祖母绿，金甲鳞片、紫绶、深紫金边大披风和白玉腰带。",
+      "signature": "金盔碧石、长黄缨、束髯和紫氅鲜明，读盟书及举金节杖保留盟主气度。",
       "role": {
         "primary": "ruler",
         "secondary": [
           "commander"
         ],
-        "evidence": "名册身份为名门出身的袁绍，袁术堂兄（一说亲兄）。演义条目记其任反董卓联盟盟主、取得冀州、击败公孙瓒并统领河北，率势力与曹操交战；史条目记其推举刘虞与是否拥护献帝的政治选择。以其势力领袖和统军职责确定美术类型，不把演义事件全部宣称史实。",
-        "bearing": "成熟的区域君主兼统帅，保持正式而实用的领袖军政服饰；内政为治理与检查，外交为接见，训练为检阅，指挥与战斗为部署和督察。中性不靠骄狂、奸笑或大怒表现名门身份，也不变成通用捧书文士。"
+        "evidence": "演义中是名门出身的讨董盟主，后据河北，在官渡战败。",
+        "bearing": "肩背宽平，颔首审视，执节时有盟主威仪"
       },
-      "identity": "Original visual age48, broad sturdy adult leader build with normal head/shoulder proportions. Relatively SHORT WIDE TRAPEZOID face, broad low forehead, prominent full upper cheeks and a heavy WIDE angular jaw narrowing only slightly to a broad chin. Medium-spaced deep-set ordinary almond eyes, thick mostly STRAIGHT RESTING brows, SHORT BROAD nose bridge with a compact rounded slightly downturned tip, broad CLOSED mouth with full lower lip. Dense dark mustache following lip with gently downward ends, thick short-to-medium TRIANGULAR beard covering broad chin, a few quiet grey strands. Own legacy face guides the broad compact geometry; REMOVE contracted brows, glare and raised finger. Distinct from Cao Cao longer narrower face, Yuan Shu long diamond cheeks and fine narrow triangular beard, Yan Rou long rectangular clean-shaven chin, and Yuan Tan long oval clean chin. Original LOW dark-bronze FLAT-ROUNDED helmet with plain angled narrow cheek guards and one small horizontal front band, NO plume, tall gold crown, jewel or crest. Plain bronze-brown lamellar breastplate, muted burgundy fitted sleeves, brown wrist guards and belt, warm grey inner collar. NO cape, scarf, necklace or ornamental chest medallion. One short sword fully SHEATHED at hip, never drawn. Calm mature regional leader governing, receiving and supervising defense.",
-      "signature": "短宽梯形脸、宽颌、短宽鼻与浓密三角胡须；低暗铜盔、朴素铜甲、暗绛袖。",
-      "designNote": "视觉年龄、具体面部比例和服饰均为原创美术选择，并非从能力值推断或宣称史实。按本人现有脸保留短宽结构，删除夸张怒眉、指点和高羽饰。",
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
       "faceReference": {
         "officerId": "shao",
-        "file": "C:\\Users\\tao50\\Documents\\三国策略\\assets\\local_only\\xsyg_face_portraits\\source\\0005_袁绍_1.jpg",
+        "file": "art/playtest/files/65467d39061624e56d9baa51.png",
+        "sha256": "65467d39061624e56d9baa5119689b14f27bf40a439eb23085d719bc44b36d22",
         "source": "existing-local-officer-portrait",
-        "localOnly": true,
         "sharedWith": [],
-        "sha256": "dde468359195d231dd76cd15ddfa2b6f550f7f0351cefc904d98250d52a87f68"
+        "purpose": "visual-review"
       }
     },
     "person-20": {
@@ -1150,25 +1213,25 @@
       }
     },
     "jia": {
+      "identity": "郭嘉奉孝，三十出头的年轻谋士，文弱清瘦，面色略苍白，略凹的面颊，尖瘦下巴，剑眉，细亮双眼，神情机警洒脱，薄唇无须，乌发松束，两缕发丝垂鬓，白玉小冠横簪，淡青蓝宽袖袍，米金窄缘，霜白披帛，腰悬一枚小酒葫芦。",
+      "signature": "玉小冠、无须瘦面和浅蓝衣配白披帛，酒葫芦始终在腰间，低头阅简与持筹献策都有书生气。",
       "role": {
         "primary": "strategist",
         "secondary": [
           "civil"
         ],
-        "evidence": "名册史条为荀彧推举接替戏志才的曹操谋臣；演义记官渡前十胜论、建议先讨吕布及诸次战略判断。以军政谋划为主，不把谋臣通用画成武人；演义疾病不作为固定病容。",
-        "bearing": "青年成熟谋臣，修长清瘦但健康；蓝袍金缘、银色小冠，观察与低位研判，闭口自然。"
+        "evidence": "演义记十胜论和预见袁氏形势，史栏记荀彧举荐，葫芦为后世形象设计。",
+        "bearing": "身形清瘦，眼神灵动，捧简运筹时衣袖自然垂落"
       },
-      "identity": "Original visual age32, slim healthy male strategist. Long slender angular inverted-triangle face, broad high forehead, high narrow cheekbones, tapered lower jaw and small firm pointed chin. Dark nearly straight medium-thick brows, narrow focused almond eyes relaxed at rest, high straight slim nose with small rounded tip, medium thin closed lips. Clean shaven cheeks, upper lip and chin, absolutely no beard or moustache. Black hair pulled into a compact topknot under a small tall SILVER rectangular openwork crown with dark geometric inlay and short hairpin. Muted medium BLUE silk full-length civil robe with narrow muted GOLD woven lapel borders, pale grey-green inner collar, navy sash and dark shoes. No armor, weapon, fan, wine cup or sickly appearance. Distinct exact original facial proportions, relaxed expression; visual age and costume are original design.",
-      "signature": "高额长窄脸、高颧尖颏、无须；银色长方小冠、蓝袍窄金缘。",
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
       "faceReference": {
         "officerId": "jia",
-        "file": "C:\\Users\\tao50\\Documents\\三国策略\\assets\\local_only\\xsyg_face_portraits\\source\\0043_郭嘉_1.jpg",
+        "file": "art/playtest/files/74d214ccd46ae71ce8144f97.png",
+        "sha256": "74d214ccd46ae71ce8144f973858c734f608e05772f9375050bd9f36c7d76c41",
         "source": "existing-local-officer-portrait",
-        "localOnly": true,
         "sharedWith": [],
-        "sha256": "33358d112cc4b5df2402711c27d8a73e01dc4ec8a3feda2f500f93e4503bbe33"
-      },
-      "designNote": "脸部特征来自本人原头像目视提取；视觉年龄和服装是原创设定。"
+        "purpose": "visual-review"
+      }
     },
     "person-65": {
       "role": {
@@ -1704,26 +1767,26 @@
       "designNote": "Original costume and visual age; exact own legacy face geometry reviewed. No borrowed face."
     },
     "yuanxia": {
+      "identity": "夏侯渊妙才，四十五岁的魏军神射手，双眼健全且锐利，颊骨高，宽颌高鼻，粗黑刀眉，唇上八字须，下巴一束黑色尖长髯。磨亮的铁盔，盾形额饰，飘扬的孔雀蓝盔缨，亮蓝披肩在胸前紧结，褐边银铁铠，肩后有一束褐羽箭。",
+      "signature": "蓝缨与蓝披肩呼应，双眼清晰，背负褐羽箭。检视山路与举箭号令都保留弓手身份。",
       "role": {
-        "primary": "commander",
+        "primary": "martial",
         "secondary": [
-          "martial"
+          "commander"
         ],
-        "evidence": "稳定ID yuanxia 夏侯渊，曹操重臣。演义记曹操举兵时从军、弓术出众、平凉州、先锋入汉中并守定军山；史条目记官渡确保兵粮、善奇袭。以统军和军需组织为主、武勇为次，弓箭作为演义武艺的美术标志，不把演义单挑结局或弓术排名称史实，不从兵种能力分类。",
-        "bearing": "成熟实务的军队统帅，暗铁盔短青蓝缨、青蓝短披和深蓝军装铁甲，深色护腕；工作检查补给皮袋，指挥低持短木杖观察部署。可保留小箭囊与背挂弓，但不拉弓射击，不因急躁叙述画怒容。",
-        "propExceptions": "演义明确弓术表现，可在固定装备中保留一只小箭囊及背挂未张弓，始终贴身，不做射击动作。"
+        "evidence": "演义记铜雀台试射、镇守定军山。史栏记他善于奇袭。",
+        "bearing": "立姿轻捷，视线敏锐，检视险路与以箭传令都干脆利落",
+        "propExceptions": "演义写其弓术，保留背后箭囊，指挥时手持弓箭示意，不张弓射击"
       },
-      "identity": "Original visual age 46. Own face is LONG strong ANGULAR RECTANGULAR with broad high upper cheekbones, long slightly hollow lower cheeks, firm tapering jaw and a small pronounced rounded chin. Broad forehead. Dense dark almost straight eyebrows, ordinary long almond eyes slightly close-set, relaxed lids. High straight fairly broad nose with a substantial rounded tip. Dark moustache extending downward at corners, connected dark pointed chin beard distinctly LONGER than short goatee, sparse short jaw beard. Medium thin naturally closed lips. Rounded dark iron helmet with simple ridged central brow plate, practical cheek guards and modest muted teal-blue tied tuft. Dark navy military tunic, worn iron lamellar cuirass, rusty brown leather edging, close teal-blue short cloak tied at upper chest, brown leather bracers, charcoal sash, dark trousers and plain dark boots. One plain fully sheathed sword secured at belt. Small arrow quiver and a low-profile undrawn bow secured tightly to BACK; never held across face, no arrow drawn. Preserve own strong long face and chin beard while releasing original brow tension. No gold beast ornaments or huge fantasy crest.",
-      "signature": "长角方脸、高颧长下颊、收颌小圆颏；下垂髭接较长尖颏须。暗铁盔青蓝缨、青蓝短披深蓝铁甲，小箭囊背挂弓。",
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
       "faceReference": {
         "officerId": "yuanxia",
-        "file": "C:\\Users\\tao50\\Documents\\三国策略\\assets\\local_only\\xsyg_face_portraits\\source\\0006_夏侯渊_1.jpg",
+        "file": "art/playtest/files/2be76a9dcc81503f47da6521.png",
+        "sha256": "2be76a9dcc81503f47da652117bdd1e25aa3405ba1d40dc08616909d524de21a",
         "source": "existing-local-officer-portrait",
-        "localOnly": true,
         "sharedWith": [],
-        "sha256": "cad76d27354008e8c33babf90f1bc3ecd168903552c2961118e317eb3d4638ce"
-      },
-      "designNote": "视觉年龄和衣装配色为原创选择，原头像只作本人脸型、须发和头饰辨识输入；原图怒眉和侧睨不锁定。"
+        "purpose": "visual-review"
+      }
     },
     "person-80": {
       "role": {
@@ -2209,6 +2272,587 @@
         "sha256": "f456a8e0310ca8b777be939df75ce668f5bbd37474c793720044f79c364f29a3"
       },
       "designNote": "本人原头像脸部比例为基准，视觉年龄和全身衣装是原创延伸；史演证据分列。"
+    },
+    "person-661": {
+      "identity": "吕布奉先，三十出头，身量极高，挺拔健壮，棱角分明的长方脸，高鼻剑眉，深目傲视，英武无须，束发紫金冠与一对鲜红的长雉尾翎从冠上向左右弧形向外后弯下垂至肩膀，双翎轮廓务必清晰、不要长出画幅。黑金吞兽连环铠，朱红百花战袍、红披风，腰束狮蛮带。",
+      "signature": "双雉翎、紫金冠、吞兽铠和百花袍统一，检查马具时保留双翎，执戟时双月牙齐全。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "演义称人中吕布、马中赤兔，取其骁勇与骑将特征。",
+        "bearing": "肩背舒展，眉锋压低，斜持大戟时依然昂首"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-661",
+        "file": "art/playtest/files/5a3c76c2690771b924040841.png",
+        "sha256": "5a3c76c2690771b924040841e813feffe232171c2c2e048f3a4d947743edd476",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-516": {
+      "identity": "西凉锦马超，三十岁壮美骑将，宽额、轮廓硬朗，深眉高鼻，略带风霜的浅铜肤，短八字髭与下巴一小撮须，眉间有傲气。标志为银色狮盔，额心是带两枚琥珀眼的立体银狮面，白色盔缨从盔顶披下，肩绕白狼裘，青铜鎏金镶银明铠，金黄织锦披风，腰挂深红鞶带。",
+      "signature": "狮面银盔有一对琥珀色眼饰，白缨白裘和短髭使他与赵云易辨。验马具与持旗枪动作分明。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "演义称西凉锦马超、写渭水对阵，史栏记起兵缘由。",
+        "bearing": "昂首远望，白裘衬出宽肩，持枪时有骑将的轻捷"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-516",
+        "file": "art/playtest/files/728f333d4bfe8ca2de339a97.png",
+        "sha256": "728f333d4bfe8ca2de339a97d48cf5bd52e6facb8233dc85493dc1ffc7286b10",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "liao": {
+      "identity": "张辽，四十二岁，英武威严，面长方，眉黑如刀向上斜挑，双眼炯炯而深陷，鼻直颧骨立，细八字髭和整齐的中短锥形黑髯。鲜明的银色护颊铁盔，额冠为两片上耸的鎏金翼板，盔缨深紫，紫色披风配铁灰鱼鳞甲，紫披风在胸前以方铜扣束紧。",
+      "signature": "盔上双金翼、紫缨紫氅和短尖髯统一，核对虎符和持杖发令时仍是沉着宿将。",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "演义记白狼山、合肥逍遥津，史栏记与曹休败吕范。",
+        "bearing": "立身端稳，视线警觉，部署时手势干练"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "liao",
+        "file": "art/playtest/files/f7076d37e1f746af6b4a16e0.png",
+        "sha256": "f7076d37e1f746af6b4a16e081995a8c2deb283fc2aaf2062e4289dff2f5fa99",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "chu": {
+      "identity": "虎痴许褚，三十七岁，虎背熊腰，大腹厚肩，力士般粗壮，宽圆黝黑脸、大方下巴、短浓眉小而明亮的眼，鼻头宽厚，嘴角蓄浓黑髭，厚短鬓须，气质憨厚谨慎。墨绿包头巾有铜额箍，浅钢色大方片甲，虎纹毛皮护肩，宽铜护腕，肌肉结实的前臂外露。",
+      "signature": "墨绿头巾、虎皮双肩、方片甲和粗壮双臂贯穿三图，束紧甲带与横刀护卫动作各异。",
+      "role": {
+        "primary": "martial",
+        "secondary": [],
+        "evidence": "演义写潼关护主与战马超，史栏强调谨慎守法、外貌憨厚。",
+        "bearing": "宽肩厚胸，重心低，双臂随时可护在主君身前"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "chu",
+        "file": "art/playtest/files/ccaca1d2c65aead46637f51d.png",
+        "sha256": "ccaca1d2c65aead46637f51d6436673e411ea6a73e2567282204c78b6a47328d",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-186": {
+      "identity": "黄忠，六十余岁精壮老弓将，硬骨方脸满布风霜，浓密雪白长眉、锐目，银白长髯飘胸，古铜色汉盔有赭橙长缨，熟褐皮甲间镶旧铜，暗青色战袍，肩后露出一束黑羽箭。须发纯白，一望即辨的老将。",
+      "signature": "白眉、霜髯和橙色盔缨突出老将面貌，背箭囊，验羽箭与持弓待令动作各异。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "演义载长沙与关羽战、定军山建功，名册记弓箭名手。",
+        "bearing": "挺胸收腹，目光清明，持弓验箭时双手稳健"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-186",
+        "file": "art/playtest/files/3a19363a05d5ba819a2e69c7.png",
+        "sha256": "3a19363a05d5ba819a2e69c72fdbd21415b780fae01bc665bad1a95a0e586108",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-125": {
+      "identity": "魏延，四十岁锋锐的汉中守将，赭红肤色、窄长面，眼尾上扬，浓眉深目，大鼻梁，嘴角上扬的小胡与短硬络腮须，神情倔强。深铁尖顶兜鍪，额前层叠的金色倒V护额和赭黄马鬃，赤橙颈巾，黑褐鱼鳞甲，醒目铜虎肩吞。",
+      "signature": "叠角护额、赭色盔缨、赤橙颈巾和铜兽肩甲统一，阅图指路与刀旗并举清楚。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "演义写从征、汉中之功与北伐分路主张，史记任汉中太守。",
+        "bearing": "肩身略侧，双目锐利，检视地形时保持戒备"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-125",
+        "file": "art/playtest/files/cc620a3d6562b5afeddf3c17.png",
+        "sha256": "cc620a3d6562b5afeddf3c17216c68c7ad56c844aa148c5c0d8ae1bc6d7edf04",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-472": {
+      "identity": "古之恶来典韦，壮年高大魁梧，肌肉虬结、方颧阔口、虎目浓眉、短鼻，黝黑宽脸，双鬓与胡须向外炸开，发髻以红色布条扎住，后垂短红巾，不戴盔。赤红战衣，黄铜方札重甲，兽头护肩，厚重铁护臂。",
+      "signature": "束发红巾、硬须和双兽黄铜肩甲贯穿三图，检视牙旗绑带与双铁戟护卫分工清楚。",
+      "role": {
+        "primary": "martial",
+        "secondary": [],
+        "evidence": "演义记双铁戟与宛城护卫，史栏记力举牙门旗。",
+        "bearing": "肩宽臂壮，双脚略分，双戟分列两侧护卫"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-472",
+        "file": "art/playtest/files/02164f2f1368294b91153202.png",
+        "sha256": "02164f2f1368294b91153202583452a01b32452488caf0206f3fbcf61ece1032",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-371": {
+      "identity": "孙策，江东小霸王，二十四岁的英武青年，面容略方，浓黑剑眉，开阔明亮凤目，鼻挺直，清爽无须，透着意气。铁盔挑一大束火红长缨，赤金铠甲、肩披醒目的金棕虎皮围领，虎纹真实，胸前红结，朱红大氅。",
+      "signature": "火红盔缨、无须的年轻面容和虎皮领很醒目，办事端详玉玺，指挥以短杖示意。",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "martial",
+          "commander"
+        ],
+        "evidence": "演义记以玉玺借兵、平定江东，有小霸王之号。",
+        "bearing": "年轻挺拔，目光直视，举令时果决有力"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-371",
+        "file": "art/playtest/files/e58a4d41ae6f5701ff33bcd8.png",
+        "sha256": "e58a4d41ae6f5701ff33bcd8d7d80742c1eb51819d660e9e8b43b8d90a9fb70a",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-558": {
+      "identity": "庞统士元，号凤雏，三十多岁，矮壮厚实，宽颧塌鼻，眉毛浓而散乱，眉眼不对称，略带狡黠笑意，鬓毛蓬松，稀疏短乱的络腮胡，髻簪随意缠一方斜系的褪色米白旧巾，棕褐粗布宽衫、姜黄领边、藏蓝里衣，腰系褐红大酒葫芦。",
+      "signature": "歪髻、短乱颊须、粗布旧袍和大葫芦保留凤雏的疏放，演示铁环及持简献策都清晰。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "演义记凤雏貌不扬，擅连环计，耒阳饮酒断事。",
+        "bearing": "站姿稍松，头微偏，端详连环时神情专注而自得"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-558",
+        "file": "art/playtest/files/e8879ae952b9ab01acf40f75.png",
+        "sha256": "e8879ae952b9ab01acf40f75bf958d772abbc0a6b6b903548c962969e9df30db",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-255": {
+      "identity": "荀彧文若，四十岁，仪容清雅端方的汉室重臣，高额、眉清目秀、眼距适中，颧骨平缓，鼻直、圆润颌、整齐细髭和中长黑须。佩绛红色弧顶进贤冠，正中嵌金色圆饰，象牙白色的素绢大袖深衣，雅致浅杏织纹襟边，深蓝内领，腰佩香囊和玉佩。",
+      "signature": "绛冠、细须、素白深衣、香囊与玉佩一致。核阅公文和递呈红绳简牍都保持文臣装束。",
+      "role": {
+        "primary": "civil",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "演义记守兖州、迎献帝与辅佐曹操，史栏称王佐之才。",
+        "bearing": "衣襟端整，持简平稳，进言时恭谨而坚定"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-255",
+        "file": "art/playtest/files/6a9481558a4af1a25b8c84bd.png",
+        "sha256": "6a9481558a4af1a25b8c84bde933f9582b7d5495bb4e0cc475b51a814f5cec89",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "yan": {
+      "identity": "颜良，河北双雄之一，三十八岁，肩背如熊，宽圆古铜色脸，圆睁豹眼，短硬络腮虬髯，眉弓浓重。黑铁圆盔的两侧有夸张外展银色护耳，额间圆金徽，蓬松翠绿盔缨，大片亮银肩甲，深黑铁片扎甲、墨绿战袍。",
+      "signature": "绿缨圆盔、两侧银护耳、浓黑短髯和宽肩铠清晰，持兵符时沉稳，执大刀指路时目光坚定。",
+      "role": {
+        "primary": "martial",
+        "secondary": [],
+        "evidence": "演义写他与文丑并称袁军双璧，白马一战用刀连破数将。",
+        "bearing": "肩背厚实，下颌略收，持刀时重心平稳"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "yan",
+        "file": "art/playtest/files/5d55f10a30db5a7b586aa1c4.png",
+        "sha256": "5d55f10a30db5a7b586aa1c43ea6101144fdf50e6c942691e55c62336ad381af",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-119": {
+      "identity": "甘宁兴霸，三十五岁水军健将，精悍敏捷，锐利略挑的眼睛、墨黑粗眉、颧骨明显、宽下巴无须，发髻以鲜红绳束起，额边一缕长黑发，金耳环，绯红织锦披肩，青黑短鳞甲，露出有力前臂，腰间和肩襟有数枚十分明显的铜铃，背负入鞘环首刀。",
+      "signature": "红锦披肩、耳环和成串铜铃统一。办事手打缆结，指挥时高举红色船旗，保留锦帆特征。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "名册称锦帆贼首领、腰系铃铛，演义记百骑夜袭。",
+        "bearing": "目光锐利，站姿疏放，持旗和打绳结都显得熟练"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-119",
+        "file": "art/playtest/files/49476f374a2ec23b5e836f52.png",
+        "sha256": "49476f374a2ec23b5e836f52e416d8453a80f7500c95f8d320c864c84325deb0",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-137": {
+      "identity": "姜维伯约，三十二岁的天水青年儒将，脸颊略长，剑眉，鼻梁笔直，下颌线利落，清秀无须，目光坚定。青绿软盔，额上宽金箍祥云纹，脑后两道深绿长巾，银绿札甲，白色长披风于喉下打结，青玉带钩。",
+      "signature": "绿巾金箍配白披风，清秀无须，验读兵书与前举青色令箭保留儒将风度。",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "strategist",
+          "martial"
+        ],
+        "evidence": "演义写他自天水入蜀，受诸葛亮传授兵法，继而统兵北伐。",
+        "bearing": "身姿修长，目光专注，读兵书与举令箭皆有儒将风度"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-137",
+        "file": "art/playtest/files/cf863fe6bd382fca63f10b5b.png",
+        "sha256": "cf863fe6bd382fca63f10b5b7648246ed34a66cb43d8f2aba02c8ce2334dda4e",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "yu": {
+      "identity": "荀攸公达，四十八岁的随军谋主，面颊修长，眉峰微垂，狭长眼，神色内敛，颧骨稍显，细髭，下巴束起的短黑髯夹几缕灰色。头戴方正靛青布冠，用两条金梁分隔，青玉额扣，横簪。穿蓝灰窄边云纹丝袍，青白交领、紫色宽襟，腰挂竹制算筹筒。",
+      "signature": "金梁青冠、紫襟蓝袍和短尖髯贯穿三种姿态，腰际竹筒呼应手上竹筹，据图筹划和持筹指路各异。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "演义记从曹操征战，在下邳、官渡等战中献策，算筹是筹谋的造型设计。",
+        "bearing": "手势简省，视线沉稳，推演时将注意力放在地形与竹筹上"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "yu",
+        "file": "art/playtest/files/9a32ee031de133dd48168c66.png",
+        "sha256": "9a32ee031de133dd48168c66bd7b18008c4899d092806c326c11f79652aa1152",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "wen": {
+      "identity": "文丑，河北双雄之一，四十岁的高大骁将，脸型长方、两腮外张，黝黑面色，深陷锐眼、宽扁鼻，胡须粗黑，唇髭下垂，下巴有两缕分叉长须。三道金色人字饰的锥顶铁盔，硬直长护颈，青灰长缨，暗铜札甲，一条亮松绿色长绫斜过胸前肩头，背挂箭囊。",
+      "signature": "锥形金纹盔、灰缨、分束须和斜披绿绫可与颜良区分。检查羽箭与举绿旗时仍背着箭囊。",
+      "role": {
+        "primary": "martial",
+        "secondary": [],
+        "evidence": "演义写他长枪追击公孙瓒、延津射箭，史栏记其在延津阵亡。",
+        "bearing": "身材高大，抬头远眺，双肩朝向列阵方向"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "wen",
+        "file": "art/playtest/files/4de7b67170ae78e06334e160.png",
+        "sha256": "4de7b67170ae78e06334e1604376ff7f71ffa73b2f87b2d7238cb920516857d8",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-164": {
+      "identity": "黄盖公覆，六十岁江东老将，粗重白眉，老辣坚定的目光，烈日下古铜偏红的面孔，浓密银白胡须呈扇形覆满两颊。青黑兜鍪上有赭铜山字眉饰和黑缨，深蓝黑色厚重甲片，赤铜吞肩，腰系深绛红粗绳，肩披赤褐短披风。",
+      "signature": "黑缨与赤铜肩甲映衬扇形白须，封扎陶罐保留节状铁鞭，举鞭号令时另持小红旗。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "名册明记操使铁鞭。演义中为东吴三朝老将，赤壁苦肉计和火船诈降。",
+        "bearing": "银须老将仍腰背挺直，挥令时手臂稳健"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-164",
+        "file": "art/playtest/files/0528c03bcea6153ae9d7075d.png",
+        "sha256": "0528c03bcea6153ae9d7075dea15c7be827cef9934812e6a041cdff3fda21022",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-425": {
+      "identity": "貂蝉，二十五岁成年汉末女乐师，清丽典雅，鹅蛋脸，明净杏眼，细弯黛眉，鼻梁秀美，唇自然闭合似有心事。漆黑高髻别着红白两朵大牡丹和细金步摇，耳坠为红色水滴。胭脂红和藕荷色相间的汉代曲裾长衣、乳白高交领、深红织金宽腰封、轻盈淡紫披帛，端庄完整的长袖装束，绣鞋露在衣摆下。",
+      "signature": "红白牡丹高髻、金步摇和胭脂红曲裾统一，低首检箫与侧举团扇时五官清楚、衣袖自然。",
+      "role": {
+        "primary": "specialist",
+        "secondary": [],
+        "evidence": "演义写王允府中擅长歌舞，参与连环计。取成年时期的乐师形象，团扇与洞箫为设计道具。",
+        "bearing": "头颈舒展，步态轻缓，持箫和执扇时指节自然放松"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-425",
+        "file": "art/playtest/files/d6c2ce23925b7492058cc9d6.png",
+        "sha256": "d6c2ce23925b7492058cc9d6edfebb85de8991aa5705655f269483c54334cefa",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "ju": {
+      "identity": "沮授公与，四十一岁，脸窄颧骨高、长眼有深眼窝，双眉锋锐紧蹙，薄唇上方一道细长的平直短髭、下颌无须。乌发后束，发丝有一绺落在额前，小而高的黑褐色漆冠，暗紫葡萄色锦袍，白色交领和银蓝方折纹镶边，腰束黑玉。",
+      "signature": "窄脸、平髭、小漆冠与紫袍方纹衣襟统一，俯看简册与持牍进谏表现忧思和坚持。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "演义记他劝阻仓促决战并随袁绍出军，史栏记曾建议迎献帝。",
+        "bearing": "眉心略蹙，双手稳持书牍，进言时仍有忧思"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "ju",
+        "file": "art/playtest/files/92575bf11facba7c926d7c5d.png",
+        "sha256": "92575bf11facba7c926d7c5d9e8fa6c62c212da7083bfecd363031eaec3d2eed",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-603": {
+      "identity": "陆逊伯言，三十岁出头，书生面貌，窄长鹅蛋脸，细眉俊目，唇薄，下巴圆削，无须，目光从容含蓄。青蓝色轻盔有月牙形白银额饰与明黄色飘缨，明黄绿色缎披风，绀蓝儒袍外束银色轻甲，腰佩短剑。",
+      "signature": "黄色长缨和黄绿披肩衬出清秀书生面，手持红封信与执旗按剑清楚区分。",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "strategist"
+        ],
+        "evidence": "演义记他致信关羽及夷陵统兵火攻，史栏记其出身江东世家。",
+        "bearing": "眉目安静，执信时专注，举旗后目光坚定"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-603",
+        "file": "art/playtest/files/a79bd5a1fccaa1e8943a0abb.png",
+        "sha256": "a79bd5a1fccaa1e8943a0abb490a3744421032c2c7ddb04066dbc8857e66e2ea",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "he": {
+      "identity": "张郃儁乂，四十岁，清癯长脸，深邃机警的凤眼，斜长眉，唇上细髭，下巴一束短尖黑须。黑铁圆盔配金色扇贝额饰、双颊金色小翼，橄榄色长缨飘向一侧，紫领、青黛战袍、白色大披风、深银铠和松绿胸结。",
+      "signature": "金翼护耳、橄榄色缨与紫领白氅一致，长枪立身、指点山隘和持令箭各有分工。",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "演义记与高览同降曹操、汉中为先锋及街亭胜马谡。",
+        "bearing": "立姿灵活，侧目审视地形，持令箭明确指示行军方向"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "he",
+        "file": "art/playtest/files/ac463c792ec04d1cb578e51a.png",
+        "sha256": "ac463c792ec04d1cb578e51a6c11bb0b43133dfbe08323da7412c1428456f336",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "tian": {
+      "identity": "田丰元皓，五十六岁，额头宽阔，眉弓厚实，眉尾下挂，眼角皱纹明显，颊肉微陷，面色沉毅，嘴角两道向下的花白须，下巴浓密的灰黑长须近胸。黑色高耸网纹进贤冠，深灰近黑的布袍带暗方格纹，土黄色大襟，木簪，朴素革带。",
+      "signature": "年长清瘦、黑色网纹冠与灰黑长须醒目，执笔推敲和持简直谏时都保留朴素布袍。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil"
+        ],
+        "evidence": "演义称其刚直，力主与曹操久战，史栏记曾提出迎献帝之计。",
+        "bearing": "身形清瘦，目光严肃，直身进谏时不卑不亢"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "tian",
+        "file": "art/playtest/files/e3aa7f4c3372335e21e4d533.png",
+        "sha256": "e3aa7f4c3372335e21e4d53373d1618e2baa52ae145f98503d88451e79278802",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-668": {
+      "identity": "鲁肃子敬，四十岁，身高颀长而宽厚，方正饱满面庞，八字浓眉，鼻端丰厚，短八字髭，下颌整洁，双目诚恳而有主见。栗褐色高冠金边加绿石，孔雀青宽袍、暗金纹滚边、赭褐内襟，白玉绦带。",
+      "signature": "方冠、短八字髭与孔雀青袍统一，办事时捻谷验粮，指挥时持卷引导协同。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "commander",
+          "civil"
+        ],
+        "evidence": "演义记他促成联刘，继任周瑜，史栏记其向周瑜慷慨赠粮。",
+        "bearing": "肩身沉稳，眉目温和，协调军务时以卷图引导众人"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-668",
+        "file": "art/playtest/files/216a325c3b164d095afb9fc6.png",
+        "sha256": "216a325c3b164d095afb9fc6d38b8919a987c6be41204efe7860a967fbf60391",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-404": {
+      "identity": "张角，大贤良师，五十岁左右的清癯道人，眼窝深，眉毛黑而浓，额骨突出，目光灼灼，细长的八字髭沿口角垂下，颏下一束飘长的黑须夹白丝。飘散黑发半束髻，额系一条非常醒目的明黄头巾。赭黄大袖道袍、米白内襟，褐色绳结腰带，腰挂药葫芦。",
+      "signature": "额系明黄巾，长须散发，腰悬药葫芦。低首研读黄卷，高举缀黄绸的九节杖号令。",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "specialist"
+        ],
+        "evidence": "演义称他为大贤良师，以太平要术和治病聚众并领导黄巾军。",
+        "bearing": "长身肃立，目光沉静，举杖时宽袍顺着手肘垂下"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-404",
+        "file": "art/playtest/files/4369f2504af582fa6abd6c05.png",
+        "sha256": "4369f2504af582fa6abd6c0518d86090e8fe04fdc19d651faceee0a4cefc7dd4",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-291": {
+      "identity": "徐晃公明，四十二岁，脸长而有棱角，黑色高浓眉，平直有神的眼，八字髭和精心修齐的黑色方髯。白色包头巾裹住发髻，以窄金环箍住前额，额角有垂巾，紫褐领巾，暗紫长袍、银灰札甲、宽大银质兽面肩甲。",
+      "signature": "白巾、深紫战袍和方髯贯穿三张，清点军牌后双手斜持单面大斧发令。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "名册记擅使大斧，演义有樊城解围，史栏记其军纪严明。",
+        "bearing": "双脚分立，肩背厚实，持斧沉稳有力"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-291",
+        "file": "art/playtest/files/6e6d014ebbcf9eaa8200cc42.png",
+        "sha256": "6e6d014ebbcf9eaa8200cc42a5eba8cb904fc9657e63da7912412c3e5e821fe3",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-494": {
+      "identity": "董卓仲颖，五十余岁，异常魁梧肥硕，脖子粗短、脸颊肥厚，下巴重叠，粗眉倒竖、狭小却有威压的眼睛，蒜头鼻，两腮蓄着浓密大团蓬松黑褐胡须，粗长髭向两侧翘起，神色倨傲。绛紫色高梁金饰冠，宽大的玄黑缠金兽纹锦袍、绛紫内衫、极宽的金玉腰带，腰佩沉重环首剑。",
+      "signature": "绛紫高冠、黑褐大髯和黑金织锦突出魁梧体态，捧金印、持金杖时皆有威压。",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "martial"
+        ],
+        "evidence": "演义记他入洛掌权、废立天子和迁都长安，史栏记其以怪力自豪。",
+        "bearing": "体量厚重，挺腹昂首，下视时显出骄横的神态"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-494",
+        "file": "art/playtest/files/cdfb63f722d5d11e2081e621.png",
+        "sha256": "cdfb63f722d5d11e2081e62113cd1353227c3bdb8d3e046341b3b2e5bf1bcfc0",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-662": {
+      "identity": "吕蒙子明，接近四十的江东武将，方颌、浓剑眉深眼窝，下巴有细尖分束的短黑须，嘴唇上浓髭。铁灰盔两鬓银色折翼，顶上暗红盔缨。黝黑札甲压暗红内袍，肩披有粗麻布纹的白色斗篷，腰悬书袋和佩刀。",
+      "signature": "红缨铁盔、白披风、短尖须与黑甲保持一致。读简显用功，低手示意呼应白衣渡江。",
+      "role": {
+        "primary": "commander",
+        "secondary": [
+          "strategist",
+          "martial"
+        ],
+        "evidence": "演义中以白衣渡江取荆州，史栏记孙权劝学后鲁肃刮目相看。",
+        "bearing": "眉目沉着，捧简时凝神，示意行军时手臂压低"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-662",
+        "file": "art/playtest/files/e5bf3d0ef0ed000860f4c15a.png",
+        "sha256": "e5bf3d0ef0ed000860f4c15a2d1a215e1aa7524cf04c928d4aba5ea005ac8e83",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "gao": {
+      "identity": "高览，三十八岁，面庞厚实略圆，平宽的眉眼，短鼻、皮肤红棕，粗硬的颊须连着短短的圆胡茬。深灰铁盔有纵向脊棱、正中圆银徽，浅黄绿色高盔缨；草绿色肩巾胸前打结，橘黄里衬，黑铁护肩，暗铁重铠。",
+      "signature": "圆短颊须、盔前圆银徽与浅绿长缨呼应草绿肩巾，黄衬里压在铁铠下。站立垂刀，办事验缰扣，指挥时抬头竖刀。",
+      "role": {
+        "primary": "martial",
+        "secondary": [],
+        "evidence": "演义记和张郃出击曹营、后降曹操，汝南用刀与刘辟交锋。",
+        "bearing": "两脚踏实，腰背挺直，以竖刀示意队伍前行"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "gao",
+        "file": "art/playtest/files/ad00cb81b936ced74bfc367d.png",
+        "sha256": "ad00cb81b936ced74bfc367dee0152d8b6290a52c0656365c95462109a59d961",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
+    },
+    "person-390": {
+      "identity": "太史慈子义，三十一岁，身材修长，肩阔猿臂，英俊硬朗的宽额方颌，眉长入鬓，锐利黑眼睛，面颊干净，无须。朱红色战盔，眉心银色兽面额饰和雪白长缨，绯色札甲配白银护心镜，背负两支短手戟和箭囊。",
+      "signature": "白缨红盔衬出方颌和锐目，绯甲银护心镜，肩后常见羽箭。站立持弓背双戟，办事低头验箭，指挥时举起一戟，背后留一戟。",
+      "role": {
+        "primary": "martial",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "演义写他与孙策交锋，兼有手戟、弓箭等武艺特征。",
+        "bearing": "肩阔臂长，持弓端稳，验箭凝神，举戟时视线与发令方向一致",
+        "propExceptions": "演义写他与孙策酣斗、善射，保留手戟与羽箭，举起一戟时背后只余一戟"
+      },
+      "designNote": "形象采用大众熟悉的演义题材造型，具体年龄、色彩和服饰属于创作设定。",
+      "faceReference": {
+        "officerId": "person-390",
+        "file": "art/playtest/files/92a2d1280178eb4335f3765d.png",
+        "sha256": "92a2d1280178eb4335f3765d2e5a8151c6927c47d3ec4a65345ad96d59b8dfe4",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
+      }
     }
   },
   "qa": [
@@ -2221,97 +2865,6 @@
   ],
   "formatVersion": "scene-neutral-v3",
   "acting": {
-    "cao": {
-      "portrait": "Near-frontal head-and-upper-shoulders portrait, head turned only ten degrees to his left. Quiet steady eyes, relaxed forehead, gently closed mouth. Both shoulders level, no hands.",
-      "detail": "Upright balanced stance, right hand naturally holds the sheathed sword at his hip without gripping tightly, left arm relaxed under his robe. Head level, calm and dignified.",
-      "domestic": "Seated three-quarter to the left at a desk, shoulders relaxed. Left hand steadies a bamboo ledger, right hand holds a brush just above the desk. Quiet eyes directed at the ledger.",
-      "inspection": "Standing in side three-quarter view overlooking farmland, both hands low at waist holding a rolled plan. Head turns gently toward the works, steady thoughtful eyes.",
-      "training": "Cao Cao stands in a CLEAR RIGHT-FACING SIDE PROFILE at the practice ground, both hands relaxed behind his lower back and concealed by the sleeves. No hand on belt, no hand on sword, no weapon visible. Shoulders relaxed, head level, eyes quietly watching the equipment ahead to the RIGHT, mouth naturally closed. Only small comfortable body turn; ordinary eye-level illustration, no dramatic pose. This must differ from his three-quarter frontal battle pose with a hand on the sword. Keep face calm and eyebrows relaxed.",
-      "diplomacy": "Seated upright at a reception table, hands loosely folded one over the other on the tabletop. Head turns slightly to the right, attentive and courteous, faint softness around eyes only.",
-      "command": "Seated at a map table, body upright with a slight comfortable lean. One finger rests on a route near the edge of the map, other hand relaxed on the tabletop. Eyes calmly study the map.",
-      "travel": "A normal small walking step in side three-quarter view along a country path. Left hand lightly gathers robe hem, other arm relaxed. Head faces the path, calm closed-mouth expression.",
-      "report": "Standing waist-up with a small open bamboo dispatch held naturally in both hands near waist height. Shoulders relaxed, eyes meet a person off-screen, reserved satisfied expression without smiling broadly.",
-      "report-concern": "Seated at a desk reading a small document held in one hand, other hand rests on the desk. Lips closed, a very slight thoughtful brow, composed even when considering difficult news.",
-      "battle": "A calm military command portrait: standing three-quarter, shoulders square, one hand resting on the hilt of a SHEATHED straight sword at the waist, other arm relaxed. Head level, restrained firm gaze off-screen. No drawn sword, no gesture."
-    },
-    "person-99": {
-      "portrait": "Near-frontal head-and-upper-shoulders portrait, gaze slightly to the right of viewer. Forehead and eyes relaxed, mouth softly closed, composed dignity. No hands.",
-      "detail": "Stable full-length stance, one hand comfortably supports a vertical crescent glaive at his side, the other rests low inside the robe sleeve. Head level, quiet dignity, no beard-stroking.",
-      "domestic": "Seated angled to the right at a desk, right hand holding a thin bamboo ledger open and left hand resting on the table. Eyes quietly read downward, brow relaxed.",
-      "inspection": "Standing near a granary in left profile, upright with weight evenly distributed, one hand holds the glaive vertically at his side while the free hand rests at waist. Quietly observing the site.",
-      "training": "Standing beside a weapon rack, both hands gently support the glaive shaft at a low diagonal close to his body, blade facing safely upward. Quietly inspecting the equipment. No fighting stance.",
-      "diplomacy": "Standing in a natural shallow three-quarter angle, hands joined within robe sleeves at waist in a modest formal greeting, no exaggerated bow. Gentle attentive gaze, mouth closed, no grin.",
-      "command": "Seated upright at a military desk, one hand rests beside a map marker, the other keeps a folded dispatch at the near edge of the desk. Head slightly turned toward the map, quiet concentration.",
-      "travel": "Walking with an ordinary short step along a path, full body in side view. Glaive carried nearly vertical close to his shoulder, free arm lowered. Looks forward, composed face, no look-back contortion.",
-      "report": "Standing waist-up with a closed dispatch held loosely in one hand at waist, other hand rests calmly at belt. A small natural nod toward the listener, composed approval, no salute fist.",
-      "report-concern": "Seated in three-quarter view, left hand steadies a narrow urgent dispatch on the table, right hand rests near it. Eyes thoughtfully lowered, mouth closed, a subtly sober expression, no beard clutching.",
-      "battle": "A restrained martial portrait: body turned three-quarter, weight balanced, crescent glaive held diagonally near the torso with both hands at natural separation. Blade points upward and remains fully visible. Quiet resolute gaze, mouth closed. No swing or lunging."
-    },
-    "person-636": {
-      "portrait": "Near-frontal head-and-shoulders, calm gentle eyes, level chin, lips closed, a small natural turn to the right.",
-      "detail": "Standing upright and balanced, both hands loosely folded low over the belt, plain sword remains sheathed and untouched. Quiet gentle gaze, no smile.",
-      "domestic": "Seated in left three-quarter view, reading an open bamboo ledger with one hand steadying it on the table, the other relaxed beside it. Eyes calmly down.",
-      "inspection": "Standing in a right-facing three-quarter view, holding a rolled site plan with both hands at waist height, quietly observing cultivated fields.",
-      "training": "Standing side-on beside quiet practice equipment, both hands loosely behind his back, head level and eyes watching the ground. No hand on sword.",
-      "diplomacy": "Seated upright at a reception table, hands loosely folded on the table, head gently turned toward a listener. Polite neutral attentive gaze.",
-      "command": "Seated at a map desk turned slightly left, one hand lightly touches a nearby route marker, other hand rests on the desk. Calm attention to the map.",
-      "travel": "Ordinary short walking step toward the right, complete body and both feet visible. One hand lightly gathers robe hem, other arm down, sword stays sheathed.",
-      "report": "Standing waist-up in a slight left turn, holding a small open bamboo report naturally with both hands at waist. Reserved calm contentment, lips closed.",
-      "report-concern": "Seated in three-quarter view reading a narrow dispatch held in one hand, other hand on the desk. Subtly thoughtful lowered eyes, composed and calm.",
-      "battle": "Standing in shallow three-quarter military posture, one hand rests gently on the sword scabbard at waist and the other stays relaxed inside the sleeve. Quiet firm gaze toward the right, lips closed."
-    },
-    "person-433": {
-      "portrait": "Near-frontal square headshot, eyes naturally open and brows relaxed, closed mouth, broad sturdy face without a scowl.",
-      "detail": "Balanced full-length stance, one hand comfortably supports a vertical spear beside him, other hand rests low inside the robe sleeve. Entire spear blade and both feet visible.",
-      "domestic": "Seated turned slightly right at a work desk, one hand holds a brush just above a bamboo ledger and the other keeps it flat. Quiet eyes down, mouth closed.",
-      "inspection": "Standing near modest fortification works in left profile, both hands naturally behind his back, arms relaxed. No weapon grip or gesture, calmly observing the works.",
-      "training": "Seated on a low bench beside a spear rack, one hand lightly checks a spear shaft resting on a low support, other hand rests on his lap. No striking stance.",
-      "diplomacy": "Standing three-quarter with hands loosely joined inside sleeves at waist, head level, calmly listening. No deep bow and no open mouth.",
-      "command": "Seated upright at a military desk, right hand rests near a map token, left holds a folded dispatch at the near edge of the table. Quiet concentration.",
-      "travel": "Ordinary short walking step in three-quarter front view, spear carried nearly vertical close to his shoulder, free arm down. Entire body and both feet visible, gaze along the path.",
-      "report": "Standing waist-up, a closed bamboo dispatch held naturally in one hand at low waist, other hand resting at belt. A slight natural nod, calm face.",
-      "report-concern": "Seated and looking down at a small paper dispatch on the table, one hand at its edge, other hand relaxed beside it. Composed sober eyes, no clenched fist.",
-      "battle": "Standing balanced in three-quarter view, spear held almost vertical close beside the torso with one hand at hip height, free arm relaxed. Spear blade visible. Quiet resolute gaze, closed mouth, no thrust."
-    },
-    "person-396": {
-      "portrait": "Near-frontal head-and-shoulders, complete restrained silver helmet, gentle attentive eyes, relaxed mouth, head slightly to the left.",
-      "detail": "Full-length balanced stance in silver-grey armor, spear held vertically beside the body in one hand, free arm hangs naturally. Entire spear blade and both boots visible.",
-      "domestic": "Seated in side three-quarter view, one hand turns a page of a thin ledger, other rests beside a brush. Calm downward gaze.",
-      "inspection": "Standing by a watercourse in right-facing three-quarter view, holding a small rolled plan at waist in one hand, free arm relaxed. No spear in this scene.",
-      "training": "Standing beside a weapon rack, both hands gently support the spear shaft at a low diagonal near the torso, quietly checking the equipment. No combat stance.",
-      "diplomacy": "Seated in a reception chair in slight side view, one hand rests on a low armrest, the other in his lap. Calm polite gaze toward a listener, no weapon.",
-      "command": "Seated facing slightly right at a map table, one finger lightly touches a nearby route, other hand rests flat at the near table edge. Calm level shoulders.",
-      "travel": "Normal short walking step in right side view, spear carried close near shoulder, free hand gently gathers a small cloak fold. Full helmet to both boots visible, no running or cloak flourish.",
-      "report": "Standing waist-up, a small folded report held comfortably in both hands below the chest, eyes softly attentive to a person off-screen. Neutral reserved approval.",
-      "report-concern": "Seated turned slightly left, reading a narrow dispatch held low above the tabletop, free hand relaxed on the desk. Thoughtful neutral eyes, lips closed.",
-      "battle": "Standing in a calm three-quarter guard posture, silver spear held nearly vertical close to his body, free hand rests low beside the belt. Head level and alert steady gaze, no lunge or swing."
-    },
-    "person-246": {
-      "portrait": "Near-frontal head-and-shoulders, clean-shaven elegant face, softly attentive eyes, relaxed lips, small natural turn left.",
-      "detail": "Balanced full-length stance, a plain small wooden baton held low at waist in one hand, other hand rests behind his back. Calm head level, no flourish.",
-      "domestic": "Seated in right three-quarter view, quietly annotating a chart with a brush held low, free hand rests beside the paper. Eyes naturally directed down.",
-      "inspection": "Standing in left profile by river works, wooden baton held low near the waist, free arm relaxed inside a sleeve. Calmly considering the watercourse.",
-      "training": "Clearly SEATED in a right-facing three-quarter view beside a practice ground, shoulders relaxed. Both hands naturally hold a small OPEN bamboo training register low over his lap while his calm eyes read it. Wooden baton rests unused on a nearby low stool. No standing baton pose, no weapon, pointing or dramatic command. This must differ from his standing military battle portrait.",
-      "diplomacy": "Seated at a reception desk, one hand rests naturally on the tabletop and the other inside the sleeve in his lap. A small comfortable head turn toward a listener, neutral polite gaze.",
-      "command": "Seated upright in left three-quarter view at a map desk, one hand lightly touches a nearby wooden token, baton rests in the other hand low beside his lap. Quiet analytical gaze.",
-      "travel": "Ordinary short walking step in side view, wooden baton held low by his side, free hand lightly gathers his burgundy robe. Full body and both feet visible, gaze forward.",
-      "report": "Standing waist-up, a small folded dispatch held in one hand close to the waist, other hand holds the baton low beside it. Reserved composed satisfaction, mouth closed.",
-      "report-concern": "Seated upright reading a document held low over the desk, other hand rests beside the route chart. Subtly serious calm eyes and relaxed lips.",
-      "battle": "Standing in a shallow three-quarter military posture, wooden baton held naturally near the abdomen with one hand, other arm down. Sword stays sheathed at the belt. Quiet firm gaze, no gesture or feather fan."
-    },
-    "person-226": {
-      "portrait": "Near-frontal mature scholar headshot, calm slightly hooded eyes with relaxed brows, naturally closed lips, no smirk or villain expression.",
-      "detail": "Full-length upright natural posture, both hands rest inside folded sleeves at low waist, feet balanced. Level head, calm mature gaze, no weapon or fan.",
-      "domestic": "Seated in left three-quarter view, quietly reading a small open paper dispatch held near the desk, other hand rests beside a brush. Relaxed shoulders and sober neutral eyes.",
-      "inspection": "Standing in right three-quarter view beside a watercourse, rolled plan held low in one hand, other hand relaxed behind his back. Calmly observing the site, no arm extended.",
-      "training": "Seated at a low worktable with a modest crossbow mechanism, one hand lightly rests on a nearby small wooden component, other hand on his lap. Quiet attentive gaze, no squat or gesture.",
-      "diplomacy": "Standing in a shallow side turn, small closed dispatch held at waist in one hand, other arm comfortably inside the sleeve. Neutral polite mature gaze toward a listener.",
-      "command": "Seated at a map desk in side three-quarter view, one hand rests beside a nearby route marker, other holds a closed document on his lap. Calm measured reflection.",
-      "travel": "Ordinary short walking step in three-quarter front view, document held low within the sleeves, head faces along the path. Full body and both feet visible, slight robe movement.",
-      "report": "Standing waist-up in a slight right turn, a small open bamboo report supported naturally by both hands at waist level. Attentive composed face, lips closed, no smile.",
-      "report-concern": "Seated upright, reading a narrow dispatch on the tabletop, one hand at its edge and the other resting beside it. Quiet lowered eyes, subtle sober reflection, no forehead clutching.",
-      "battle": "Calm scholar commander standing in a shallow left-facing three-quarter posture on the LEFT of the wide canvas, BOTH hands naturally resting behind the LOWER back and completely concealed by the robe sleeves. Upright comfortable balance, level chin and quietly steady eyes. No visible dispatch, fan, weapon, desk or chair; this must differ from his one-handed diplomatic document pose. No gesture or evil grin."
-    },
     "person-1": {
       "portrait": "Near-frontal head-and-shoulders, a small natural turn right, relaxed brow and closed lips, calm steady eyes. No hands or weapon.",
       "detail": "Balanced full-length stance, halberd vertical at the left side, left hand supports its shaft comfortably near the waist and right arm relaxed. The entire weapon blade and shaft, complete headcloth and both feet fit safely inside the tall frame, with at least 5 percent genuinely transparent margin above the highest tip and below the feet. Use a modest shorter halberd, not an oversized fantasy blade.",
@@ -2389,19 +2942,6 @@
       "report": "Standing waist-up slightly facing right, both hands naturally support a small open bamboo book low above the waist. Eyes calmly toward listener, mouth gently closed.",
       "report-concern": "Civil scholar STANDING outside a quiet camp office in a CLEAR LEFT-FACING PROFILE, body and face turned approximately75 degrees toward the LEFT, nose points left and only the nearer eye visible. BOTH hands rest softly behind the LOWER back, no held paper, book or document. Close waist-up framing, no writing desk, table or chair. Quietly listening to an off-screen messenger to the LEFT, level head, relaxed brows and closed mouth. This must differ from his seated one-hand-paper domestic scene, standing front-held dispatch diplomacy, two-hand open-book report and seated right-profile battle. No armor, weapon, frown or frightened expression.",
       "battle": "Civil scholar seated upright on the LEFT of a wide quiet camp pavilion scene, in a clear RIGHT-facing profile. One hand rests comfortably on the near bench arm and the other naturally on the thigh, no held book or dispatch. A small closed book lies on a separate nearby table. Level shoulders, relaxed brows and closed lips. This seated listening posture differs from his standing two-hand book standee, folded-sleeve diplomacy, writing training and map-desk command. No armor, weapon, feather fan or exaggerated gesture."
-    },
-    "jin": {
-      "portrait": "Near-frontal head-and-shoulders with a slight natural turn LEFT. Resting almost horizontal brows, smooth glabella, calmly attentive eyes and naturally closed lips. Complete modest helmet and SHORT crest, no hands or weapons.",
-      "detail": "Balanced full-length military stance in shallow left three-quarter view, one hand comfortably holds the short wooden baton VERTICAL low at the left hip, the other arm naturally at the side. Sword stays sheathed. Complete helmet, crest, both feet and baton, generous transparent margins. No formal folded sleeves.",
-      "domestic": "Clearly SEATED in right three-quarter view beside a military supply bench, one hand rests comfortably on a small provision-crate lid and the other on the knee. Calm gaze at the prepared supplies, practical military wrist guards and lamellar visible. No brush, writing desk or open book.",
-      "inspection": "STANDING in clear LEFT-facing profile beside a city defense gate, BOTH hands rest naturally behind the LOWER back, elbows close. Quietly observe the gate fittings and fortifications to the LEFT. No held scroll, baton, extended arm or scholar sleeve greeting.",
-      "training": "STANDING in RIGHT-facing three-quarter view at a practice-yard equipment table, BOTH hands rest separately and comfortably on the two near edges of a plain spare helmet resting on the table, not lifted. Calmly inspecting its straps, with his own helmet still on his head. Baton lies unused nearby. No pointing, book or fighting stance.",
-      "diplomacy": "SEATED in a left-facing three-quarter military visitor-chair posture, one hand naturally on the chair armrest and the other on the knee. Small calm head turn toward an off-screen listener to the LEFT, no held prop, joined sleeves, bow or handshake.",
-      "command": "SEATED nearly front-facing at a deployment-map desk, one hand lightly rests beside a near route marker and the other holds a short closed wooden baton low by the lap. Calm professional planning gaze, no outstretched pointing or bamboo book.",
-      "travel": "Ordinary small walking step in a clear RIGHT-facing side profile, wooden baton held LOW down by the side and free arm gently relaxed. Sword stays sheathed. Complete modest helmet and both separate shoes, ample ground below, no flying cloth or exaggerated stride.",
-      "report": "STANDING waist-up in a shallow RIGHT turn near a military dispatch station, one hand rests gently on the near corner of a low table and the other hangs naturally by the side. Calm oral report toward an off-screen listener, no held baton, book, formal sleeve greeting or triumphant gesture.",
-      "report-concern": "SEATED in clear RIGHT-facing profile at a field-office bench, one hand holds ONE small folded military dispatch low near the waist and the other naturally rests on the near bench edge. Quietly checking this single message with a composed lowered gaze, no study books, inkstone, grimace or panic.",
-      "battle": "STANDING on the LEFT of the wide canvas in a shallow RIGHT-facing military posture, one hand relaxed on the belt away from the sword hilt and the other comfortably down at the side. Baton rests on a separate nearby camp rail. Quiet resolute gaze, mouth closed. This differs from the one-hand vertical-baton standee, hands-behind-back inspection and hand-on-table report. No sleeve greeting or dramatic command."
     },
     "person-8": {
       "portrait": "Near-frontal head-and-shoulders, slight natural turn RIGHT. Clean-shaven CLOSED mouth with ordinary medium lips, normal resting eye aperture, relaxed level eyebrows and smooth brow. Complete simple helmet and short cloth crest. No roar, gritted teeth, hands or spear.",
@@ -2545,19 +3085,6 @@
       "report": "STANDING clear RIGHT profile behind a LOW dispatch rail, BOTH hands resting separately flat on the rail. Calm oral military update, no held message, book, waving hand or proud smile.",
       "report-concern": "STANDING clear LEFT profile beside shaded camp gate, one hand naturally on sash LOW near waist, other comfortably behind lower back. Quiet listening off frame, no paper, writing desk, fear or furrow.",
       "battle": "SEATED at LEFT of a wide military-pavilion illustration, RIGHT-facing profile, one hand comfortably on bench BEHIND hip and other on nearer thigh. Quiet young leader observing defenses, no held object or hands on map; original light armor, sheathed sword and quiet scenery to RIGHT."
-    },
-    "shao": {
-      "portrait": "Independent square head-and-shoulders near front shallow LEFT turn. Complete LOW dark-bronze helmet with at least12percent quiet background above; SHORT WIDE trapezoid face, broad jaw and dense triangular beard, resting brows and closed lips, no hands.",
-      "detail": "Full-length balanced standing shallow LEFT three-quarter, one hand holds a small CLOSED dispatch wallet LOW beside left thigh, other arm hangs naturally down. ONE sheathed hip sword remains untouched, full helmet and BOTH complete separate boots; generous clear alpha margin.",
-      "domestic": "SEATED shallow RIGHT three-quarter at a granary counter. One hand rests FLAT on a closed ration crate at low table height, OTHER hand on his own knee. Calm ruler inspecting stocks, no held book or brush.",
-      "inspection": "STANDING clear RIGHT profile beside a low city-wall parapet, one hand lightly touches the low stone surface, other rests loosely on belt FAR from sword. Quiet territorial inspection, empty hands, wide environment.",
-      "training": "SEATED clear LEFT three-quarter at a review pavilion, BOTH hands resting separately on knees. Calm ruler observing a QUIET drill yard with stored equipment and practice targets, no held weapon or pointing.",
-      "diplomacy": "STANDING near front at reception counter, one hand rests flat LOW on the near counter corner, OTHER rests comfortably behind lower back. Natural slight RIGHT listening gaze, no joined sleeves or held object.",
-      "command": "SEATED near front at a plain defense map table, one hand comfortably beside a wooden position block, OTHER hand flat at table edge. Assessing deployment with small gaze, no raised finger, scroll or fan.",
-      "travel": "Complete full-length small step walking RIGHT in CLEAR side profile. One arm hangs naturally down, OTHER hand rests loosely at belt FAR from sheathed sword. Complete helmet and BOTH distinct full boots with visible ground between them.",
-      "report": "STANDING in clear shallow LEFT three-quarter at military government gate, BOTH arms comfortably down. Natural oral account, closed lips, no held object, no pose copied from seated work.",
-      "report-concern": "SEATED clear LEFT three-quarter, one hand rests on chair armrest, OTHER naturally on thigh. Listening quietly to off-frame news, no document, no panic, close half body.",
-      "battle": "STANDING at LEFT of wide lookout pavilion in shallow RIGHT three-quarter view, BOTH hands comfortably behind LOWER back. Calm leader observing defenses, single sword sheathed and untouched; quiet landscape occupies RIGHT, no aggressive pose."
     },
     "person-20": {
       "portrait": "Independent square head-and-shoulders near front shallow RIGHT turn. Complete LOW black cloth cap with12percent quiet background above; long narrow wedge face, fine long pointed nose, small pointed chin and sparse chin tuft. Brows relaxed, closed lips, no hands.",
@@ -2969,9 +3496,9 @@
       "command": "轻微右三分之四站立，右手低位持一份窄小闭合军务封套贴近大腿，左手自然靠近腰带；抬眼安静研判，保持文职重臣与高冠官袍。"
     },
     "jia": {
-      "neutral": "自然站立，右手轻靠腰带，左手自然下垂，无道具。",
-      "work": "轻侧身低位审阅一份小型闭合军情札，双手自然持边；不加桌案。",
-      "command": "四分之三朝前，抬眼沉静观察，左手低位轻持一根短木图筹，右手放松垂下；谋臣无甲无兵器。"
+      "neutral": "一手轻提腰间的葫芦，另一手负于背后，微偏脑袋思索，嘴角稍有笑意。",
+      "work": "酒葫芦挂腰，低首看手中横展的一卷竹简，另一手搭在简边，洒脱沉静。",
+      "command": "微转身抬眼，右手持一枚细竹筹向前作策，左手拢袖，腰间小酒葫芦仍在。"
     },
     "person-65": {
       "neutral": "高大武人自然稳立，左手低位轻持一柄完整方天戟贴近身侧，戟头和杆尾都在画内，右手放松，不怒吼。",
@@ -3104,9 +3631,9 @@
       "command": "身体向左侧转约45度，右手在髋部低位持单个窄小闭合军务联络封套贴近外侧大腿，左手自然靠腰带；头部和目光向左听取军务，仍可看清面孔。保持宫廷文官咨询仪态，无甲无兵器，不伸掌指点，与站立图有明确方向和手势差异。"
     },
     "yuanxia": {
-      "neutral": "头部平正、自然稳定军姿，双手空着舒适低放，弓与小箭囊固定贴背，佩剑入鞘，不拉弓不瞪眼。",
-      "work": "略侧身，一手腰部低位持一只小型闭合军需皮袋，另一手轻触袋扣核对，保留统帅甲装与背挂弓箭，无书卷桌案。",
-      "command": "四分之三站姿平静观察部署，一手低位轻持简短木指挥杖且贴身，另一手舒适下垂，弓箭固定贴背不取用，佩剑在鞘。"
+      "neutral": "一手握一张深木角弓自然垂于身侧，一手按住腰部佩刀，眼神警觉。",
+      "work": "将弓斜背肩后，低头用双手展开一张小型山川图，查勘险道，图上无字。",
+      "command": "侧转目视前进方向，一手握弓举到胸前，另一只手抬起一支羽箭，准备下令齐射，弓仍松弦。"
     },
     "person-80": {
       "neutral": "自然稳定近正面军姿，双手空着舒适低放，整把青釭佩剑固定腰侧入鞘，不拔剑不手举兵器。",
@@ -3232,6 +3759,191 @@
       "neutral": "身姿修长，一手低持白羽扇斜向上，另一手自然垂放。",
       "work": "双手舒展竹简，视线落在简牍上。",
       "command": "向侧前方看，持白羽扇示意部署，宽袖自然下垂。"
+    },
+    "cao": {
+      "neutral": "一手扶腰间入鞘剑柄，另一手把披风拢在身后，神色雄猜，威严自信。",
+      "work": "微垂首，双手将行军竹简展开到胸前，注视简牍，凝神议政。",
+      "command": "侧身抬眼，右手平举一枚短青铜虎符发令，左手按住佩剑。"
+    },
+    "person-636": {
+      "neutral": "双臂修长自然下垂，一手轻扶并排的双剑剑柄，沉静平视。",
+      "work": "温和低头双手恭敬接读一封展开的素色帛书，两耳清晰。",
+      "command": "略转头向侧前方，一手扶腰间双剑剑柄，另一手在胸前持青铜调兵符，稳健发令。"
+    },
+    "person-396": {
+      "neutral": "稳立，右手竖持一杆细长亮银枪，枪下白缨，枪尖在头侧，左手自然落于青釭剑柄，头盔和枪尖都完整。",
+      "work": "长枪收起，微垂目，双手在胸腹间细查一束带有铜扣的深色马缰，白缨银盔清晰。",
+      "command": "身略侧向，双手执银枪斜举，枪尖向上抵画面侧方，目光冷静望向枪尖方向，枪不遮脸。"
+    },
+    "person-99": {
+      "neutral": "一手低捋长髯，另一手稳握立于身侧的青龙偃月刀，刀刃宽如半月，龙口吞刃，整刀含底端完整在画内。",
+      "work": "去掉长刀，左手端读展开的竹简《春秋》，右手轻捋长髯，目光下垂专注，简上没有可读文字。",
+      "command": "转身望向画面左前方，长髯垂在胸前，双手持青龙偃月刀斜立身前，青龙吞口月牙刀锋向左上，不挡面部，静止督阵。"
+    },
+    "person-433": {
+      "neutral": "双腿略分稳稳站定，一手叉腰，另一手握竖起的丈八蛇矛，矛刃是波浪形的钢刃而非蛇，矛刃到矛尾均完整入画，闭嘴威严。",
+      "work": "去掉长矛，低头用粗壮双手扣紧左前臂的皮革护腕，神情专注，眼睛仍看得见。",
+      "command": "身向右微转，炯炯双目注视前军，手中蛇矛斜向右上，波浪矛刃在肩侧，另一手握缰绳垂在腰边，闭口压阵。"
+    },
+    "person-661": {
+      "neutral": "威仪从容，一手叉腰，一手执竖直的方天画戟，戟具有中央长尖及两侧对称向上的月牙刃。双翎、戟头、双足均完整入框。",
+      "work": "画戟移开，双手在胸前提起一副红褐色皮革马络头，低眼检查衔铁，双雉翎仍清楚。",
+      "command": "头微侧俯视阵前，立定，单手将方天画戟向侧方稍倾，另一手半握拳收在腰间。双月牙戟头完整，双翎对称。"
+    },
+    "person-516": {
+      "neutral": "一手扶红缨长枪竖在身旁，一手轻按腰带，双脚稳立。",
+      "work": "眼神向下，手持一卷皮革马具检查镂花铜环，收起长枪，白裘清晰。",
+      "command": "目光向画面右侧望去，左手握住斜竖的银枪，右手胸前握小令旗，旗无文字，锦袍自然垂下。"
+    },
+    "liao": {
+      "neutral": "一手持竖立的月牙长钩镰刀，另一手扶腰，目光冷厉，静如合肥守将。",
+      "work": "收起兵刃，低头将两半青铜虎符合验，双手姿态清楚，肩背挺拔。",
+      "command": "微转身向左望去，一臂持短指挥棒斜朝前方部署，另一手扣在佩刀上。"
+    },
+    "chu": {
+      "neutral": "双足分立，一手在胸侧握着竖起的大刀柄，一手轻搭粗腰带，站如铁塔。",
+      "work": "大刀入鞘，低头双手拉紧胸腹前的厚皮甲带，粗壮臂膀清晰。",
+      "command": "迈出半步护主，两手握住重背刀横斜护在身前，刀尖上斜，目光警觉而闭口。"
+    },
+    "person-186": {
+      "neutral": "昂首挺胸，一手握落弦的深木反曲弓弓把，弓竖在身侧弓弦清楚，另一手按腰。",
+      "work": "低目专注，一手拿单支羽箭横在胸前，一手整理箭尾飞羽，箭袋仍在背后，弓收起。",
+      "command": "转身向前方审视军阵，一手在胸前抬起反曲弓，另一手握箭搭在弓下，弓弦松弛，尚未拉弓，脸不遮挡。"
+    },
+    "person-125": {
+      "neutral": "一手握长柄厚背大刀竖于身侧，另一手轻扶腰带，嘴合拢，目光警觉。",
+      "work": "收起大刀，侧身审阅一张棕黄行军舆图，右手低指图中山路，左手托图。",
+      "command": "侧目远眺，一手扶竖直厚背长刀，另一手举短柄赤色三角号旗至胸前示意。"
+    },
+    "person-472": {
+      "neutral": "手持一对短柄双铁戟，一手一柄，每柄尖头侧方一弯钩，均垂于身侧，双脚分开稳立。",
+      "work": "双戟收起，双手检查大营旗杆上收卷紧的赭色牙旗绑带，审视绳结，没有文字。",
+      "command": "两手各执一支短柄铁戟，一高一低错开，朝侧前方护卫，戟钩朝外，不挡脸。"
+    },
+    "person-371": {
+      "neutral": "提一杆素色长枪竖于身侧，一手叉腰，身姿挺拔，迎风微微抬头。",
+      "work": "长枪暂收，垂眼以双手托住青玉方玺，小巧螭钮和绛色绶带，审视印玺。",
+      "command": "将身体转向前军，持一枚短指挥杖指向侧前方，另一手按腰，不持长枪，神采飞扬。"
+    },
+    "person-226": {
+      "neutral": "身体微侧，目光向身侧回望，双手拢在袖中，神秘而克制。",
+      "work": "左手托一卷展开帛书，眉间微蹙俯看，右手轻捋花白尖须。",
+      "command": "静立回首，狭长双目望向侧方，持一枚深色木令箭于胸前，另一手掩于袖中，衣冠不变。"
+    },
+    "shao": {
+      "neutral": "正身立定，微抬下巴，一手握着腰间环首剑的金柄，一手垂于身侧。",
+      "work": "双手展开一卷浅黄帛书，目光垂向帛书，细看盟约，帛书背面无字。",
+      "command": "转向诸军，挺胸举起带紫色短穗的金色节杖向前上方发号施令，另一手按佩剑。"
+    },
+    "person-246": {
+      "neutral": "一手抚佩剑，一手自然垂于披风外，直身望远，潇洒从容。",
+      "work": "低头凝神，双手捧看小巧精致的木制楼船模型，桅杆齐整，表现水师统帅。",
+      "command": "目视侧方，一臂握细长的红色金边水军令旗向斜上方示意，旗上无字，一手按剑。"
+    },
+    "person-558": {
+      "neutral": "一手搭腰间硕大酒葫芦，一手背在身后，斜肩偏头，悠然自得。",
+      "work": "稍稍低首，双手举至胸前，灵活地摆弄一串相扣的古铁链环，显露意味深长的笑意。",
+      "command": "抬头斜望，胸前捏起一卷细竹简，以简端点出侧前方的计策，另一手随意拢袖。"
+    },
+    "person-255": {
+      "neutral": "双手端持一枚白玉笏板于胸腹之间，直立端肃，神情温润。",
+      "work": "收起笏板，低目查阅双手托起的木牍公文，香囊依旧悬在腰间。",
+      "command": "侧身略抬头，一手持扎有朱丝带的军情简牍向前递呈，另一手拢袖，保持文职衣冠。"
+    },
+    "yan": {
+      "neutral": "横眉挺立，单手持一柄宽厚的长柄大刀竖靠身侧，另一手叉腰。",
+      "work": "大刀收起，双手捧着一只带绿穗的青铜兽纹兵符在胸腹间，低头核对。",
+      "command": "半侧跨步，单手竖握长柄大刀，另只手伸出食指明确地指向侧前方，瞪眼决断。"
+    },
+    "person-119": {
+      "neutral": "一手在腰际拈起一枚铜铃，一手轻扶腰带，侧目警醒，轻捷自信。",
+      "work": "垂首以双手打一束粗麻缆绳的绳结，铃铛与红锦披风醒目。",
+      "command": "面向另一侧抬眼，一手提短杆红色无字船旗示意突进，另一手收在腰间，腰铃清晰。"
+    },
+    "person-137": {
+      "neutral": "右手握着一杆竖直长枪，另一只手按住腰间的兵书囊，迎风肃立。",
+      "work": "收起枪，双手展开狭长的兵法竹简，低头细读，白披风搭在身后。",
+      "command": "侧身迈步，一手按腰，另一手持一支青色木令箭斜向前上方，目光坚定。"
+    },
+    "yu": {
+      "neutral": "双手拢袖持一束竹筹在腰前，垂眉静思，儒雅谦和。",
+      "work": "低首从卷起的帛图上盘算路线分配，右手在图上比划两枚竹算筹，外侧无字。",
+      "command": "微转肩抬眼向远方，单手举起一枚长竹筹点向前方献策，左手持卷在腰际。"
+    },
+    "wen": {
+      "neutral": "手持细长的骑兵铁枪立于一侧，一手稍搭腰间，肩微前倾，虎视远方。",
+      "work": "收起长枪，侧头低眼，用两手检查一支羽箭的箭簇与羽尾，箭横在胸前略向上。",
+      "command": "大步趋前，手擎一面无字墨绿三角令旗斜向上方，另一只手握拳护于腰侧，收起长枪。"
+    },
+    "person-164": {
+      "neutral": "一手执一支有清晰竹节的沉重方棱铁鞭立于身侧，一手叉腰，挺胸远望。",
+      "work": "铁鞭挂在身侧，低头检查一个水军火船用的小陶罐，双手系紧陶罐口的麻绳，无火。",
+      "command": "向侧前方凝望，一手擎起铜节铁鞭，另一手在腰侧提住紧卷的小红旗，稳立号令。"
+    },
+    "person-425": {
+      "neutral": "端立，双手在腰间轻持一柄小巧的素绢圆形团扇，扇上淡绘月下牡丹，面容不遮挡。",
+      "work": "团扇收起，双手自然托持一管温润竹箫于胸前，低首细看指孔，袖口露出手指。",
+      "command": "仪态从容，稍转身望向侧方，手持牡丹团扇横引身侧作无声示意，另一手轻拢披帛。"
+    },
+    "jin": {
+      "neutral": "威严端立，一手有力地握住腰间长剑剑柄，另一手背到身后。",
+      "work": "垂目双手持一块小型木质军令牌，细核令牌背面，令牌垂深蓝绳穗，无字。",
+      "command": "微侧身抬眼，握一面深蓝窄长无字三角号旗竖到身侧，空闲的手按剑柄。"
+    },
+    "ju": {
+      "neutral": "一手负在背后，一手握一卷束起的竹策自然下垂，忧心远望。",
+      "work": "低头展开青灰色军粮账册竹简，右手虚扶简侧，左手托住简卷，神情专注。",
+      "command": "抬头向侧方，一手将细长无字的深色谏书木牍递到胸前，另一手拢袖，持重谏言。"
+    },
+    "person-603": {
+      "neutral": "扶着佩剑，另一手虚握一封白色私信垂在腰前，身姿清朗。",
+      "work": "低首以双手展开浅色手札仔细阅读，信纸背面素净，留有红封绳。",
+      "command": "微微侧身，一手高举红色小令旗，另一手按剑柄，安静而果断，令旗无字。"
+    },
+    "he": {
+      "neutral": "手握一柄细直红缨长枪竖在身旁，另一手自然垂落，冷静审视远方。",
+      "work": "收起枪，双手持军用山地图，微蹙眉低首，手指停在险要山隘，地图无字。",
+      "command": "放下长枪，一手握合拢的卷轴按在腰间，一手执令箭斜向侧前方，目光追随军阵。"
+    },
+    "tian": {
+      "neutral": "两手持一块浅色长笏于身前，立身刚直，略仰下颌，敢于直言的年长谋臣。",
+      "work": "收起笏板，左手拿一卷短竹书，右手执毛笔悬于简上，低头推敲，笔尖清楚。",
+      "command": "微偏头正色谏言，一手将竹简卷抬至肩侧，另一手握住衣袖，姿态刚直克制。"
+    },
+    "person-668": {
+      "neutral": "双手拢袖相合于身前，平和庄重的外交使节仪态。",
+      "work": "垂眼沉思，一手托着一件竹制小斗，另一手轻捻一撮金黄稻谷，留意粮秣成色。",
+      "command": "手握卷拢的江防图，向侧前方摊开另一手示意协同，挺身远望，有统帅气度。"
+    },
+    "person-404": {
+      "neutral": "一手拄盘曲的古木九节杖，一手拿着扎好黄绳的书卷轻靠腰间，片缕黄巾随风飘扬。",
+      "work": "木杖收去，双手托黄缎卷轴，低首阅读太平要术，外侧无字，药葫芦仍挂在腰间。",
+      "command": "握起九节杖斜举过肩，杖端几条黄色布带随风飘扬，以此号令，另一手拢袖，无光效。"
+    },
+    "person-291": {
+      "neutral": "双足扎实分立，一手握着一柄不对称的大斧，长木柄竖立，宽厚单面扇形铁斧刃清楚完整，另一手收于腰。",
+      "work": "大斧暂收，俯首以两手逐一核点一串小竹制士卒名牌，牌面向本人，外侧无字。",
+      "command": "目视侧前方，一手上举一手在下，双手稳握长柄大斧斜靠肩侧，指挥兵士列阵。"
+    },
+    "person-494": {
+      "neutral": "一手撑在革带上，另一手按住佩剑，微仰首睥睨，衣袍下双靴完整露出。",
+      "work": "双手在胸腹间托一枚厚重的金印，印顶蹲兽，长长紫色印绶垂下，低目端详。",
+      "command": "眼神侧睨，一手握一柄短金色权杖朝斜前方示意，另一手仍按在剑柄上。"
+    },
+    "person-662": {
+      "neutral": "一手握着一束合拢的书简垂于腰侧，另一手抚佩刀，沉稳站立。",
+      "work": "低头，两手展开一卷竹简专心研读，武官的沉稳体态。",
+      "command": "侧首前望，右手向前手掌朝下，示意将士隐蔽行进，左手按刀柄，不持书简。"
+    },
+    "gao": {
+      "neutral": "一手持一把厚重宽刃斩马刀，单手长柄刀尖自然向下，一手叉腰，体态坚稳。",
+      "work": "刀入鞘，双手在胸前收拢棕色皮革缰绳，略垂目检查金属搭扣。",
+      "command": "迈出半步，握住刀柄，将宽刀单手竖立于肩侧示意，另一手扶腰，头转向行军方向。"
+    },
+    "person-390": {
+      "neutral": "执一张弧度优美的牛角弓立于身侧，另一手搭腰，眼望远处。",
+      "work": "弓暂收，双手在胸前拿一支羽箭，凝视箭杆是否笔直。",
+      "command": "弓暂收，右手高举一柄单月牙短手戟，左手前伸，侧首向前方示意进军，背后余一戟。"
     }
   }
 }

@@ -1,19 +1,21 @@
 {
   "cao": {
     "approved": true,
-    "sha256": "31768c756b3f5140cc6352c1f60e8cba375af3c2e5339044e8fc658eda64bff0",
-    "width": 1024,
-    "height": 1536,
+    "sha256": "190252a42205c65cc09a7f6044fd2c045f1f7c45f789bae14af1382a416048a3",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/cao-neutral.json"
   },
   "person-99": {
     "approved": true,
-    "sha256": "2bf2aa9e247809c7be585a1c612c4a908369d908d476d2517acb856869ed2941",
-    "width": 1024,
-    "height": 1536,
+    "sha256": "622b5beceedb88e19d649e025b35510b248a7f240d99865e895162dae6011eb5",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-99-neutral.json"
   },
   "person-290": {
     "approved": true,
@@ -26,28 +28,30 @@
   },
   "person-636": {
     "approved": true,
-    "sha256": "3f5e1494bcfa36b210ad5c4ae9071a258897ad1af436d4c0bd44061c11dc7a74",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "b795528689a519e62cd0c3118595fd39bd4b6189e2eaac4bddde2eb13be6a450",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-636-neutral.json"
   },
   "person-433": {
     "approved": true,
-    "sha256": "6cee47fc945d2398385ced9abbcd33e1c41fb2486a0ed87eb39533ef5ed51822",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "ddddb9c34116a43660421c3382eb6af08e8c3628394d2b57d8cfcefa9cc10ba4",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-433-neutral.json"
   },
   "person-396": {
     "approved": true,
-    "sha256": "a96ea5707dd40e17e7ec47b42fdf1cece9aa0837f7468a8e098013d28cd29949",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "ff7ebc60790eca30ec0937ff950f26a6d7cae23fd03925183872287c61e15674",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen",
-    "referenceRecord": "outputs/officer-art-batch-0001/person-396-face-framed-result.json"
+    "referenceRecord": ".local/famous42/person-396-neutral.json"
   },
   "person-368": {
     "approved": true,
@@ -60,20 +64,21 @@
   },
   "person-246": {
     "approved": true,
-    "sha256": "26e692a7d2b473e99f6e8ed91c493298d89f5eca4b110e035d681a433f279c4b",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "de0ef680a1154249f105b0d230098cbb1f14b408bd44ebabe4f250aefcaa45a3",
+    "width": 972,
+    "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen",
-    "referenceRecord": "outputs/officer-art-batch-0001/person-246-face-framed-result.json"
+    "referenceRecord": ".local/famous42/person-246-neutral.json"
   },
   "person-226": {
     "approved": true,
-    "sha256": "29462fda969bed4294e42c5aa74f13af8a04c634eb83ff417c552afee79d4aac",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "b457a3c43d4b4a6d90be7729c6b4439408c18217eb1335f5f79b700ed5108cd3",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-226-neutral.json"
   },
   "person-1": {
     "approved": true,
@@ -131,12 +136,12 @@
   },
   "jin": {
     "approved": true,
-    "sha256": "af6764db0efce783039c94d8b93d579c5eb9e9adc0fa741d90cc801d6075aaae",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "e9087619ff6c3bb2fbeadec9d5442415a034cb56f0795132c1344e35ffa72892",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen",
-    "referenceRecord": ".local/officer-art-results/batch-0004/jin-portrait-03.json"
+    "referenceRecord": ".local/famous42/jin-neutral.json"
   },
   "person-8": {
     "approved": true,
@@ -239,12 +244,12 @@
   },
   "shao": {
     "approved": true,
-    "sha256": "e1d43cfeb348c7a23ee698471a6d5b8b091ea8e2b74014670e26dae53ff65e8f",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "bc7800d1acc9af7da99a2c0a01dd511484c3860378bb4b9d5829932b6b62f5e6",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen",
-    "referenceRecord": ".local/officer-art-results/batch-0008/shao-portrait-02.json"
+    "referenceRecord": ".local/famous42/shao-neutral.json"
   },
   "person-20": {
     "approved": true,
@@ -548,11 +553,12 @@
   },
   "jia": {
     "approved": true,
-    "sha256": "89b84b970ae87612de33e12069c1397cd6996e925bbde6f0d788c35a81dbb8ea",
-    "width": 972,
+    "sha256": "d5b2b6bac588b2d90d73bfbd582cda350f506b0ef0122a67aeeffe29f7f818eb",
+    "width": 971,
     "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/jia-neutral.json"
   },
   "person-65": {
     "approved": true,
@@ -764,11 +770,12 @@
   },
   "yuanxia": {
     "approved": true,
-    "sha256": "4b80b9b08b4eb9b89f3d75050576a75550b4538127ab432e42e497f2da95bf2d",
-    "width": 972,
+    "sha256": "9b4dbbb82bffd60717cf550128fbcdbaf6025ddc53ffb2737d30571b715817e1",
+    "width": 971,
     "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/yuanxia-neutral.json"
   },
   "person-80": {
     "approved": true,
@@ -954,5 +961,257 @@
     "height": 1619,
     "source": "approved-original-character",
     "tool": "built-in-imagegen"
+  },
+  "person-661": {
+    "approved": true,
+    "sha256": "e3c763bc81dc440cc46128a0a7a16f1ba2f8294eb14b4eabbe2ead0dd0fb1739",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-661-neutral.json"
+  },
+  "person-516": {
+    "approved": true,
+    "sha256": "4c15c2b99fff226f48abdc315eeecde67b94b21fd8e3be1268787389d744db8d",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-516-neutral.json"
+  },
+  "liao": {
+    "approved": true,
+    "sha256": "e7fdb39ac41019c35d4f3e013c3a5ae1f6b79ae4d84f9cb28de4e1d14a2428e3",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/liao-neutral.json"
+  },
+  "chu": {
+    "approved": true,
+    "sha256": "b7145b33c1cfad17e433422e9067b7a5ea4aa66a63b4fa2f0b5ee4dc43341cf9",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/chu-neutral.json"
+  },
+  "person-186": {
+    "approved": true,
+    "sha256": "5eb8e84298e8b8178d8fd703aa5806dff504ae3c30df3fdf2ea168ebdcdbfc2e",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-186-neutral.json"
+  },
+  "person-125": {
+    "approved": true,
+    "sha256": "c39619593947c5b229d3dda31456dd0436ab5f07d64c933e2e4e3f11037b832c",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-125-neutral.json"
+  },
+  "person-472": {
+    "approved": true,
+    "sha256": "ec7998bc55174bafeef8b4877368c97ec628001ab221ab8260f8eb1d140ee39e",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-472-neutral.json"
+  },
+  "person-371": {
+    "approved": true,
+    "sha256": "e1932385b96fe065fa2f532167855732b3c04de78753de331658f890d9779739",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-371-neutral.json"
+  },
+  "person-558": {
+    "approved": true,
+    "sha256": "071741dcefe1b7822e5c79df331bbeb8aabda62ef7266c03850ad3ea00786a15",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-558-neutral.json"
+  },
+  "person-255": {
+    "approved": true,
+    "sha256": "c138bd94d8df225901b639dfcd0f8a5618a1522ba56b427ff5349184e35c9960",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-255-neutral.json"
+  },
+  "yan": {
+    "approved": true,
+    "sha256": "a8e3e66a9dd5cb7701e85e63ab717f9d0ea454216dff8a07be6d43350d77235d",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/yan-neutral.json"
+  },
+  "person-119": {
+    "approved": true,
+    "sha256": "efe10f35e9325b7d2d6a56145a660c5b35fa0563cb563a86d873d50f33f10cdc",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-119-neutral.json"
+  },
+  "person-137": {
+    "approved": true,
+    "sha256": "5a99122443431cadc0f857f49396bc90a8933b16504dded64f41f839800dd80f",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-137-neutral.json"
+  },
+  "yu": {
+    "approved": true,
+    "sha256": "fd8d8e0af575a57b732526640d90377b092b76b9ff9486c49de632fd5e31c029",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/yu-neutral.json"
+  },
+  "wen": {
+    "approved": true,
+    "sha256": "afd547a8c843db64c2a3baa67bda6179552edb787e54ebc4f49ddb655e3c6418",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/wen-neutral.json"
+  },
+  "person-164": {
+    "approved": true,
+    "sha256": "1e0e05aa9827a3353d911c654c60759590a20eb2ef7aa0e178f250e8d42a29f7",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-164-neutral.json"
+  },
+  "person-425": {
+    "approved": true,
+    "sha256": "c90e62ad78bea8940cbce2f34ad0b64f65b1090f70528f503f49fdc6b2da48b6",
+    "width": 972,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-425-neutral.json"
+  },
+  "ju": {
+    "approved": true,
+    "sha256": "1535da8c09b3bd56248a02e52b9e891d6392aa58b5b0db88d6a9480f1000851c",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/ju-neutral.json"
+  },
+  "person-603": {
+    "approved": true,
+    "sha256": "20455d25931f4172e94fffc6d35a747d45ea00d8faf099c637878f95258818d7",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-603-neutral.json"
+  },
+  "he": {
+    "approved": true,
+    "sha256": "0e5a186f479bc02d8009cb42466d00c279445bd18ca22f8dfac7d6786feeccec",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/he-neutral.json"
+  },
+  "tian": {
+    "approved": true,
+    "sha256": "d4b6640f2f62bcae252812bb80218676af9f2bbc09c1419d64119d309e9910df",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/tian-neutral.json"
+  },
+  "person-668": {
+    "approved": true,
+    "sha256": "7f258b822f648b805b93f0bd6ef91213882d21f0d7a4f5fa3ae31af3e1d5bcff",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-668-neutral.json"
+  },
+  "person-404": {
+    "approved": true,
+    "sha256": "5709683711b6838b536ca90caff43a2d8c11df62b2e17657568d4991273e54bd",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-404-neutral.json"
+  },
+  "person-291": {
+    "approved": true,
+    "sha256": "f592b904a52851cc396b2088575d2d13898363ee5be36b9ce598f1b99e80b370",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-291-neutral.json"
+  },
+  "person-494": {
+    "approved": true,
+    "sha256": "ca29a6c1db1785af741aabcf5339057081faf988a11035c029264c7bc32c760c",
+    "width": 972,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-494-neutral.json"
+  },
+  "person-662": {
+    "approved": true,
+    "sha256": "4a95ff4594e1ac47ef9ba8bbc534e6e191a59be294a044d7caffe07acf9ed300",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-662-neutral.json"
+  },
+  "gao": {
+    "approved": true,
+    "sha256": "0a1ca8a0d9b170a6c562836c861decf1d41bae7459a62c34ec93924c8fe311ff",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/gao-neutral.json"
+  },
+  "person-390": {
+    "approved": true,
+    "sha256": "f5b24c650ebd23cea89c573137333f500c7896fa5cc52c29a89199a1dbfa3642",
+    "width": 971,
+    "height": 1619,
+    "source": "approved-original-character",
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/famous42/person-390-neutral.json"
   }
 }

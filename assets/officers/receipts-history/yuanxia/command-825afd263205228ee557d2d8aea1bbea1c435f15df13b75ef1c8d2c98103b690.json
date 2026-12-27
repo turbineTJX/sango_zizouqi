@@ -1,0 +1,56 @@
+{
+  "approved": true,
+  "tool": "built-in-imagegen",
+  "styleVersion": "han-neutral-v2",
+  "formatVersion": "pose-reuse-v4",
+  "sha256": "825afd263205228ee557d2d8aea1bbea1c435f15df13b75ef1c8d2c98103b690",
+  "masterSha256": "4b80b9b08b4eb9b89f3d75050576a75550b4538127ab432e42e497f2da95bf2d",
+  "width": 971,
+  "height": 1619,
+  "transparentFraction": 0.637795005117525,
+  "prompt": "Use case: identity-preserve\n人物：夏侯渊 / yuanxia\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。同一人物只制作站立、办事、指挥三张可复用母图，头像、半身和横幅由界面裁剪与共享背景组合，不为每种界面重新作画。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n人物类型：主类型：战场统帅；次类型：武勇将领。依据：稳定ID yuanxia 夏侯渊，曹操重臣。演义记曹操举兵时从军、弓术出众、平凉州、先锋入汉中并守定军山；史条目记官渡确保兵粮、善奇袭。以统军和军需组织为主、武勇为次，弓箭作为演义武艺的美术标志，不把演义单挑结局或弓术排名称史实，不从兵种能力分类。。人物仪态：成熟实务的军队统帅，暗铁盔短青蓝缨、青蓝短披和深蓝军装铁甲，深色护腕；工作检查补给皮袋，指挥低持短木杖观察部署。可保留小箭囊与背挂弓，但不拉弓射击，不因急躁叙述画怒容。。个人道具例外：演义明确弓术表现，可在固定装备中保留一只小箭囊及背挂未张弓，始终贴身，不做射击动作。。中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。\n身份：Original visual age 46. Own face is LONG strong ANGULAR RECTANGULAR with broad high upper cheekbones, long slightly hollow lower cheeks, firm tapering jaw and a small pronounced rounded chin. Broad forehead. Dense dark almost straight eyebrows, ordinary long almond eyes slightly close-set, relaxed lids. High straight fairly broad nose with a substantial rounded tip. Dark moustache extending downward at corners, connected dark pointed chin beard distinctly LONGER than short goatee, sparse short jaw beard. Medium thin naturally closed lips. Rounded dark iron helmet with simple ridged central brow plate, practical cheek guards and modest muted teal-blue tied tuft. Dark navy military tunic, worn iron lamellar cuirass, rusty brown leather edging, close teal-blue short cloak tied at upper chest, brown leather bracers, charcoal sash, dark trousers and plain dark boots. One plain fully sheathed sword secured at belt. Small arrow quiver and a low-profile undrawn bow secured tightly to BACK; never held across face, no arrow drawn. Preserve own strong long face and chin beard while releasing original brow tension. No gold beast ornaments or huge fantasy crest. 长角方脸、高颧长下颊、收颌小圆颏；下垂髭接较长尖颏须。暗铁盔青蓝缨、青蓝短披深蓝铁甲，小箭囊背挂弓。\n输入图仅作该人物身份与服饰参考，不锁定原图动作或表情。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×2560，透明全身母图，真实透明背景。\n母图构图：完整头饰至双脚，轻微侧转研判或部署，保持本人的文武职责；自然低位持兵器、指挥物或本职道具，人物居中，不绘制军帐、战场或环境背景。\n职责：参与军团部署，表现本人实际指挥或辅助职责。在路线图、阵位图或营地前研判，近处轻触图筹即可。\n该人物母图动作：四分之三站姿平静观察部署，一手低位轻持简短木指挥杖且贴身，另一手舒适下垂，弓箭固定贴背不取用，佩剑在鞘。\nInput image1 is THIS officer's approved NEUTRAL FULL-BODY MASTER. Keep this exact face, age, facial hair, relaxed facial muscles, headwear, whole costume and equipment, materials and palette. Change only to requested small action; keep exact character identity. Preserve reference's generous framing: figure and ALL equipment only 83 percent of total canvas height with at least7 percent empty transparent margin ABOVE entire headwear/plume and BELOW both boots. One centered full person, complete hands and feet, natural joints. Cloak hangs DOWN closely BEHIND body with quiet vertical folds, NO wind or flying flap. Sword remains entirely sheathed; any bow/quiver stays attached on back. Target1536x2560 portrait TRUE transparent alpha PNG. Soft painterly rendering and fine ink. No scene, table, other person, ground/shadow plane, checkerboard pixels, text, watermark or collage. Smooth forehead, resting eyebrows, ordinary comfortable eyes and closed lips with level corners; no frown, smirk or glare. Hands low near body, no open palms or extended arms.\n",
+  "role": {
+    "primary": "commander",
+    "secondary": [
+      "martial"
+    ],
+    "evidence": "稳定ID yuanxia 夏侯渊，曹操重臣。演义记曹操举兵时从军、弓术出众、平凉州、先锋入汉中并守定军山；史条目记官渡确保兵粮、善奇袭。以统军和军需组织为主、武勇为次，弓箭作为演义武艺的美术标志，不把演义单挑结局或弓术排名称史实，不从兵种能力分类。",
+    "bearing": "成熟实务的军队统帅，暗铁盔短青蓝缨、青蓝短披和深蓝军装铁甲，深色护腕；工作检查补给皮袋，指挥低持短木杖观察部署。可保留小箭囊与背挂弓，但不拉弓射击，不因急躁叙述画怒容。",
+    "propExceptions": "演义明确弓术表现，可在固定装备中保留一只小箭囊及背挂未张弓，始终贴身，不做射击动作。"
+  },
+  "sourceRecord": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-1\\results\\yuanxia-command-01.json",
+  "referenceSha256": "4b80b9b08b4eb9b89f3d75050576a75550b4538127ab432e42e497f2da95bf2d",
+  "referenceInputs": [
+    {
+      "file": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-1\\assets\\officers\\generated\\v4\\yuanxia\\neutral.png",
+      "sha256": "4b80b9b08b4eb9b89f3d75050576a75550b4538127ab432e42e497f2da95bf2d",
+      "role": "approved-neutral-master"
+    }
+  ],
+  "crops": {
+    "face": [
+      0.3,
+      0.07,
+      0.4,
+      0.23
+    ],
+    "half": [
+      0.13,
+      0.07,
+      0.8,
+      0.54
+    ],
+    "full": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "qa": [
+    "身份和服饰一致",
+    "神态中性、动作自然且符合职责",
+    "真实透明，完整头饰至双脚",
+    "头像和半身裁剪后脸部清晰"
+  ]
+}

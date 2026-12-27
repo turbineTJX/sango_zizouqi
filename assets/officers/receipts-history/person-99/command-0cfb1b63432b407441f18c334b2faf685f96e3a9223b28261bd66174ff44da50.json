@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "tool": "built-in-imagegen",
+  "styleVersion": "han-neutral-v2",
+  "formatVersion": "scene-neutral-v3",
+  "sha256": "0cfb1b63432b407441f18c334b2faf685f96e3a9223b28261bd66174ff44da50",
+  "masterSha256": "2bf2aa9e247809c7be585a1c612c4a908369d908d476d2517acb856869ed2941",
+  "width": 1672,
+  "height": 941,
+  "prompt": "Use case: identity-preserve. Asset type: original Three Kingdoms strategy-game officer art. Input image 1 is ONLY an identity and costume reference, NOT an expression or pose template. Paint a new ORIGINAL illustration of the same man, with the reserved dignity of the Romance of the Three Kingdoms game series officer portraits: restrained semi-realistic hand-painted modeling, subtle brushwork, clean readable facial features, natural proportions, muted historical colors, soft balanced light. CRITICAL user correction: expressions and actions must be NEUTRAL, natural, restrained and calm. Relax forehead and brows; eyes naturally open, lips gently closed, jaw relaxed. Keep the identity but REMOVE the scowl from the reference. No extreme joy, distress, anger, grimacing, raised eyebrows, clenched jaw, shouting, open mouth, visible teeth, smirk, exaggerated squint, thrusting palm toward camera, beckoning, overextended pointing arm, contorted torso, fighting swing, lunging, heroic low-angle, dramatic foreshortening or flapping cloak. Hands rest comfortably below chest or handle a prop naturally; realistic anatomy, five fingers when visible. Different scenes differ through framing, seated/standing posture, gaze and task props, with only subtle facial nuance. Exactly one person, no other people or faces, no collage, no text, no watermarks, no decorative border.\nSubject: Guan Yu / 关羽 ONLY. Identity: a tall broad-shouldered Chinese general in his early forties, naturally ruddy bronze complexion, elongated broad face, long straight brows, long black beard, forest-green headwrap and green robe over restrained dark lamellar armor; preserve his recognizable face and costume from the reference.\nCanvas: 1536x864. Composition: WIDE LANDSCAPE illustration, 16:9, waist-up seated at a campaign map table, eye-level, calm interior of a command pavilion, no overhead angle.\nNatural scene pose: Seated upright at a military desk, one hand rests beside a map marker, the other keeps a folded dispatch at the near edge of the desk. Head slightly turned toward the map, quiet concentration.\n",
+  "qa": [
+    "脸型、年龄、胡须、头饰、主色与身份参考一致",
+    "神态中性克制，嘴唇闭合、眉眼自然，无怒吼、大笑、惊慌、鬼脸或紧绷五官",
+    "手势幅度小、关节舒适、头肩比例正常，无前伸手掌、挥击、扭身与夸张透视",
+    "场景通过画幅、坐立、视线与道具区别，不为了表情差异牺牲自然感",
+    "头像、透明全身立绘、半身与横幅各自独立构图",
+    "立绘完整头饰至双脚并具备真实透明背景",
+    "手部、五官与装备结构正确，无文字水印与其他主体人物",
+    "原图和界面显示均不以裁切伪造构图差异"
+  ]
+}

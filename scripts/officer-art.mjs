@@ -26,12 +26,17 @@ function transparentFraction(bytes,width,height){
  for(let y=0;y<height;y++){const offset=y*(stride+1),filter=data[offset];if(filter>4)throw Error('PNG滤波无效');for(let x=0;x<stride;x++){const a=x>=4?row[x-4]:0,b=prior[x],c=x>=4?prior[x-4]:0,v=data[offset+x+1];row[x]=(v+(filter===1?a:filter===2?b:filter===3?Math.floor((a+b)/2):filter===4?paeth(a,b,c):0))&255;if(x%4===3&&row[x]<16)empty++;}row.copy(prior);}
  return empty/(width*height);
 }
-export function pngInfo(bytes,scene,{legacy=false}={}){
+export function pngInfo(bytes,scene,{legacy=false,allowDetailFrame=false}={}){
  if(bytes.length<33||bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||bytes.subarray(12,16).toString()!=='IHDR')throw Error('需提供生成器输出的完整PNG原图');
  const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20),def=legacy?OFFICER_ART_SCENES[scene]:OFFICER_ART_SOURCES[scene]||OFFICER_ART_SCENES[scene];
  if(width<512||height<512||width>8192||height>8192)throw Error(`原图尺寸不符：${width}×${height}`);
- if(def&&Math.abs(width/height/(def.width/def.height)-1)>.08)throw Error(`${def.label}画幅不符：${width}×${height}；要求约${def.width}:${def.height}`);
- const info={width,height};if(def?.transparent){info.transparentFraction=transparentFraction(bytes,width,height);if(info.transparentFraction<.05)throw Error('立绘缺少真实透明背景，不能将白底或棋盘格画成背景');}
+ // The detail frame fits the same full figure with less empty space beside the arms.
+ // Only reviewed, individually framed action poses may use it. Neutral sets the identity.
+ const detail=OFFICER_ART_SCENES.detail;
+ const detailFrame=allowDetailFrame&&!legacy&&(scene==='work'||scene==='command')&&width>=768&&height>=1920&&Math.abs(width-height*detail.width/detail.height)<=1;
+ if(def&&!detailFrame&&Math.abs(width/height/(def.width/def.height)-1)>.08)throw Error(`${def.label}画幅不符：${width}×${height}；要求约${def.width}:${def.height}`);
+ const info={width,height};if(detailFrame)info.sourceFrame='detail';
+ if(def?.transparent){info.transparentFraction=transparentFraction(bytes,width,height);if(info.transparentFraction<.05)throw Error('立绘缺少真实透明背景，不能将白底或棋盘格画成背景');}
  return info;
 }
 async function validIdentities(){
@@ -96,7 +101,7 @@ export async function run(args=process.argv.slice(2)){
   if((await currentHolds(current)).has(id+':'+scene))throw Error('暂缓项及其依赖动作不能直接导入');
   const role=officerArtRole(id);if(!role)throw Error('先记录该人物的美术类型与传记依据，再导入素材');
   if(!rest.includes('--approve'))throw Error('先检查身份、中性神态、自然姿态、取景画幅和透明边缘，再加--approve登记');
-  const bytes=await readFile(resolve(input)),info=pngInfo(bytes,scene),old=receipts[id]?.[scene],sha256=hash(bytes);
+  const bytes=await readFile(resolve(input)),old=receipts[id]?.[scene],sha256=hash(bytes);
   if(old?.formatVersion===OFFICER_ART_FORMAT_VERSION&&old.sha256!==sha256&&!rest.includes('--replace'))throw Error('已有不同素材；明确更换后使用--replace');
   if(scene!=='neutral'&&!current[id]?.neutral)throw Error('先导入站立母图，再生成办事和指挥母图');
   const flag=rest.indexOf('--prompt-file');if(flag<0||!rest[flag+1])throw Error('导入须记录实际使用的提示词：--prompt-file <文件>');
@@ -108,6 +113,10 @@ export async function run(args=process.argv.slice(2)){
   }
   const cropFlag=rest.indexOf('--crop-file'),crops=cropFlag<0?undefined:await json(resolve(rest[cropFlag+1]));
   if(crops&&Object.entries(crops).some(([key,rect])=>!['face','half','full'].includes(key)||!validArtCrop(rect)))throw Error('裁剪框须为画面内的归一化[x,y,width,height]');
+  const neutralHash=current[id]?.neutral?.sha256;
+  const usesNeutral=!!neutralHash&&source?.referenceSha256===neutralHash&&source.referenceInputs?.some(ref=>ref.role==='approved-neutral'&&ref.sha256===neutralHash);
+  const framed=!!crops?.face&&!!crops.half&&crops.full?.join(',')==='0,0,1,1';
+  const info=pngInfo(bytes,scene,{allowDetailFrame:usesNeutral&&framed});
   let identities=await validIdentities();if(!identities[id]){await run(['identity',id,input,'--approve']);identities=await validIdentities();}
   const target=pathFor(id,scene);await mkdir(dirname(target),{recursive:true});
   if(old&&old.sha256!==sha256){const archive=resolve(base,'receipts-history',id,scene+'-'+old.sha256+'.json');await mkdir(dirname(archive),{recursive:true});await writeFile(archive,JSON.stringify(old,null,2)+'\n');}

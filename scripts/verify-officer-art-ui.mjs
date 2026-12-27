@@ -8,6 +8,7 @@ import {fieldFromCity} from '../tests/helpers/field-campaign.mjs';
 import {officerActivities} from '../officer-activity.mjs';
 import {activityArtScene,OFFICER_ART_KEYS,OFFICER_ART_SOURCE_KEYS} from '../officer-art-scenes.mjs';
 import {OFFICER_ASSET_ROOT} from '../asset-workspace.mjs';
+import {FAMOUS_OFFICERS} from '../famous-officers.mjs';
 import {resolve} from 'node:path';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright'),port='4191',out='outputs/officer-art';mkdirSync(out,{recursive:true});
 const manifest=JSON.parse(readFileSync(resolve(OFFICER_ASSET_ROOT,'manifest.json'),'utf8')),expectedImages=Object.values(manifest.officers).reduce((n,s)=>n+Object.keys(s).length,0),expectedSources=Object.values(manifest.officers).reduce((n,s)=>n+OFFICER_ART_SOURCE_KEYS.filter(k=>s[k]).length,0);
@@ -16,6 +17,46 @@ const batch=latest?JSON.parse(readFileSync(resolve(OFFICER_ASSET_ROOT,'batches',
 const revisedFile=resolve(OFFICER_ASSET_ROOT,'replacements.json');
 const revised=existsSync(revisedFile)?JSON.parse(readFileSync(revisedFile,'utf8')).officers:{};
 const sampleIds=[...new Set(['cao','person-99','person-290',...batch.officerIds,...Object.keys(revised)])].filter(id=>manifest.officers[id]);
+async function checkFamousGallery(tab){
+ const ids=Object.keys(FAMOUS_OFFICERS).filter(id=>revised[id]);
+ if(!ids.length)return;
+ const previous=tab.viewportSize();
+ await tab.setViewportSize({width:1320,height:132+Math.ceil(ids.length/7)*194});
+ const urls=await tab.evaluate(async ids=>{
+  const {art}=await import('/art-assets.mjs'),{OFFICER_BY_ID}=await import('/officer-catalog.mjs');
+  const sheet=document.createElement('div');sheet.id='famous-gallery';
+  sheet.style.cssText='position:fixed;inset:0 auto auto 0;z-index:99999;background:#142321;color:#f6e5bc;padding:26px 32px 22px;font:21px var(--serif);width:max-content';
+  const title=document.createElement('div');
+  title.style.cssText='font-size:30px;letter-spacing:5px;border-bottom:1px solid #a99361;padding-bottom:14px;margin-bottom:18px;display:flex;align-items:baseline;justify-content:space-between';
+  title.textContent='三国君临 · 名将图鉴';
+  const count=document.createElement('span');count.style.cssText='font-size:18px;letter-spacing:2px;color:#c9b386';
+  count.textContent=ids.length+' 人';title.append(count);sheet.append(title);
+  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(7,148px);gap:10px 16px;text-align:center';
+  for(const id of ids){
+   const card=document.createElement('div'),portrait=document.createElement('div'),name=document.createElement('div');
+   portrait.dataset.artPortrait=id;portrait.dataset.artScene='portrait';
+   portrait.style.cssText='width:148px;height:148px;outline:1px solid #b89b64aa';
+   name.textContent=OFFICER_BY_ID[id].name;name.style.cssText='line-height:36px;letter-spacing:3px';
+   card.append(portrait,name);grid.append(card);
+  }
+  sheet.append(grid);document.body.append(sheet);art.decorate(sheet);
+  const imgs=[...sheet.querySelectorAll('img')];
+  await Promise.all(imgs.map(el=>{el.loading='eager';return el.decode();}));
+  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+  return imgs.map((img,i)=>{
+   const id=ids[i],{crops}=art.resolvePortrait(id,'portrait'),[x,y,w,h]=crops.face;
+   const box=img.parentElement.getBoundingClientRect(),r=img.getBoundingClientRect();
+   if(Math.abs(r.left+x*r.width-box.left)>1||Math.abs(r.top+y*r.height-box.top)>1||
+      Math.abs(w*r.width-box.width)>1||Math.abs(h*r.height-box.height)>1)throw Error('名将头像偏离审定取景 '+id);
+   return img.getAttribute('src');
+  });
+ },ids);
+ assert.deepEqual(urls,ids.map(id=>manifest.officers[id].neutral.url));
+ const sheet=tab.locator('#famous-gallery');
+ await sheet.screenshot({path:out+'/famous-'+ids.length+'.png'});
+ await sheet.evaluate(el=>el.remove());
+ await tab.setViewportSize(previous);
+}
 async function checkReplacements(tab,ids,number){
  const loaded=await tab.evaluate(async ids=>{
   const {art}=await import('/art-assets.mjs'),{OFFICER_BY_ID}=await import('/officer-catalog.mjs');
@@ -126,7 +167,9 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await addSaveFixture(page, (save, seedSave)=>{seedSave('sango-sovereign-v2',save);localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));},save);
  await page.goto(`http://127.0.0.1:${port}/#strategy`);await page.locator('.national-world').waitFor();
- await page.locator('.sovereign-portrait img').evaluate(img=>img.decode());assert.match(await page.locator('.sovereign-portrait img').getAttribute('src'),/assets\/officers\/generated\/v3\/cao\/portrait.png$/);
+ const sovereign=page.locator('.sovereign-portrait img'),cao=manifest.officers.cao;
+ await sovereign.evaluate(img=>img.decode());
+ assert.equal(await sovereign.getAttribute('src'),(cao.portrait||cao.neutral).url);
  // Current campaigns may immediately present existing strategic alerts. Dismiss
  // the real report before measuring read-only officer inspection.
  if(await page.locator('#overlay-root #modal-title').count()){
@@ -170,6 +213,7 @@ try{
  });
  await ready(component);
  const revisedIds=Object.keys(revised);
+ await checkFamousGallery(component);
  for(let i=0;i<revisedIds.length;i+=3)await checkReplacements(component,revisedIds.slice(i,i+3),1+i/3);
  if(revised.dun)await checkDelayedArmyPortrait(browser);
  const resolved=await component.evaluate(async()=>{const {art}=await import('/art-assets.mjs');return {active:art.active,pack:art.pack.id,urls:Object.keys(art.officers).flatMap(id=>Object.keys(art.officers[id]).map(scene=>art.portraitURL(id,scene)))};});

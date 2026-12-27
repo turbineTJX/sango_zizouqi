@@ -1,0 +1,55 @@
+{
+  "approved": true,
+  "tool": "built-in-imagegen",
+  "styleVersion": "han-neutral-v2",
+  "formatVersion": "pose-reuse-v4",
+  "sha256": "6121d601ec6a6b0c6e99832edb4f5864b9b6cd6d12c2746ce7cdd59507d0160c",
+  "masterSha256": "89b84b970ae87612de33e12069c1397cd6996e925bbde6f0d788c35a81dbb8ea",
+  "width": 971,
+  "height": 1619,
+  "transparentFraction": 0.5349470658993454,
+  "prompt": "Use case: identity-preserve\n人物：郭嘉 / jia\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。同一人物只制作站立、办事、指挥三张可复用母图，头像、半身和横幅由界面裁剪与共享背景组合，不为每种界面重新作画。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n人物类型：主类型：谋士军师；次类型：文臣学士。依据：名册史条为荀彧推举接替戏志才的曹操谋臣；演义记官渡前十胜论、建议先讨吕布及诸次战略判断。以军政谋划为主，不把谋臣通用画成武人；演义疾病不作为固定病容。。人物仪态：青年成熟谋臣，修长清瘦但健康；蓝袍金缘、银色小冠，观察与低位研判，闭口自然。。中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。\n身份：Original visual age32, slim healthy male strategist. Long slender angular inverted-triangle face, broad high forehead, high narrow cheekbones, tapered lower jaw and small firm pointed chin. Dark nearly straight medium-thick brows, narrow focused almond eyes relaxed at rest, high straight slim nose with small rounded tip, medium thin closed lips. Clean shaven cheeks, upper lip and chin, absolutely no beard or moustache. Black hair pulled into a compact topknot under a small tall SILVER rectangular openwork crown with dark geometric inlay and short hairpin. Muted medium BLUE silk full-length civil robe with narrow muted GOLD woven lapel borders, pale grey-green inner collar, navy sash and dark shoes. No armor, weapon, fan, wine cup or sickly appearance. Distinct exact original facial proportions, relaxed expression; visual age and costume are original design. 高额长窄脸、高颧尖颏、无须；银色长方小冠、蓝袍窄金缘。\n输入图仅作该人物身份与服饰参考，不锁定原图动作或表情。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×2560，透明全身母图，真实透明背景。\n母图构图：完整头饰至双脚，轻微侧转研判或部署，保持本人的文武职责；自然低位持兵器、指挥物或本职道具，人物居中，不绘制军帐、战场或环境背景。\n职责：参与军团部署，表现本人实际指挥或辅助职责。在军情图、路线或图筹旁研判。\n该人物母图动作：四分之三朝前，抬眼沉静观察，左手低位轻持一根短木图筹，右手放松垂下；谋臣无甲无兵器。\nInput image 1 is Guo Jia's own approved NEUTRAL master. Preserve identical face with clean-shaven chin, small silver rectangular crown, blue robe/gold trim and navy sash. New command pose with upright head, slight three-quarter turn LEFT, calm attentive gaze into middle distance. LEFT hand low beside belt lightly holds one short plain wooden route counter, RIGHT arm comfortably lowered, fingers natural. Healthy young strategist planning deployment, no fan, armor or weapons. Whole crown and both complete shoes, single full figure centered with margins, target 1536×2560 portrait 3:5. Real transparent RGBA with no environment, floor, shadow plane or text.\n",
+  "role": {
+    "primary": "strategist",
+    "secondary": [
+      "civil"
+    ],
+    "evidence": "名册史条为荀彧推举接替戏志才的曹操谋臣；演义记官渡前十胜论、建议先讨吕布及诸次战略判断。以军政谋划为主，不把谋臣通用画成武人；演义疾病不作为固定病容。",
+    "bearing": "青年成熟谋臣，修长清瘦但健康；蓝袍金缘、银色小冠，观察与低位研判，闭口自然。"
+  },
+  "sourceRecord": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-4\\results\\jia-command-01.json",
+  "referenceSha256": "89b84b970ae87612de33e12069c1397cd6996e925bbde6f0d788c35a81dbb8ea",
+  "referenceInputs": [
+    {
+      "file": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-4\\assets\\officers\\generated\\v4\\jia\\neutral.png",
+      "sha256": "89b84b970ae87612de33e12069c1397cd6996e925bbde6f0d788c35a81dbb8ea",
+      "role": "approved-neutral-master-face-costume-style"
+    }
+  ],
+  "crops": {
+    "face": [
+      0.22,
+      0,
+      0.6,
+      0.36
+    ],
+    "half": [
+      0.04,
+      0,
+      0.92,
+      0.63
+    ],
+    "full": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "qa": [
+    "身份和服饰一致",
+    "神态中性、动作自然且符合职责",
+    "真实透明，完整头饰至双脚",
+    "头像和半身裁剪后脸部清晰"
+  ]
+}
