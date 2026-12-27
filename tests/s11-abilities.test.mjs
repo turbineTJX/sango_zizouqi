@@ -150,7 +150,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
  withOfficerLibrary(library(...own,...rival),()=>{
   const entries=names=>names.map(n=>({id:actor(n).id,type:actor(n).type,troops:3000,level:5,retreatAt:null}));
   const state=generateBattle({terrain:'land',seed:1227,ownTeam:entries(own),enemyTeam:entries(rival)});
-  assert.equal(state.officerDataVersion,7);
+  assert.equal(state.officerDataVersion,8);
   const b=state.battle;
   assert.equal(lockDeployment(b),null);
   assert.equal(sideBondDetails(b,0).bondRider.partnerPoints,1);
@@ -163,7 +163,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
   second.status=status;
   const step=b=>stepBattle(b,{aiSides:[0,1]});
   for(let n=0;n<40&&!b.result;n++)step(b);
-  const old=structuredClone(state);old.officerDataVersion=6;
+  const old=structuredClone(state);old.officerDataVersion=7;
   const original=structuredClone(old);
   assert.throws(()=>validateSave(old),/武将数据版本/);
   assert.deepEqual(old,original);

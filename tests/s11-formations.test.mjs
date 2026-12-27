@@ -39,7 +39,7 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    for(const roster of cities)assert.ok(canPair(roster),roster[0].cityId);
    assert.equal(cities.filter(roster=>canPair(roster.filter(o=>o.troops>0))).length,50);
   }
-  assert.equal(scenarioFormations.length,d.name.endsWith('三军夺帅')?141:140);
+  assert.equal(scenarioFormations.length,d.name.endsWith('三军夺帅')?148:147);
   for(const {title,bond,lead,peers} of scenarioFormations){
    types.add(bond);
    const n=officerTemplate(lead).bonds[bond];
@@ -56,7 +56,7 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    }
   }
  });
- assert.deepEqual([pairs.size,types.size,people.size],[234,29,308]);
+ assert.deepEqual([pairs.size,types.size,people.size],[251,30,311]);
  assert.equal(scenarioFormations.length,0);
  assert.ok(!bondOverview().groups.some(g=>g.name==='阵容'));
 });

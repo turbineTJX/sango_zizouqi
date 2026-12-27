@@ -3,8 +3,10 @@ import {emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {sideBondDetails} from '../bond-state.mjs';
 import {BOND_DESIGNS as bonds} from '../data/design/bonds.mjs';
 import {bondTierText} from '../bond-reference.mjs';
+import {lineupGuide,lineupForm,lineupOrders} from '../s11-lineup-reference.mjs';
+import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 
-const $=id=>document.getElementById(id),{people,rosters}=JSON.parse($('rosters').textContent);
+const $=id=>document.getElementById(id),{people,rosters,openings}=JSON.parse($('rosters').textContent);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let catalog,mode='plans',selected=[];
 const actor=id=>catalog.get(id);
@@ -23,7 +25,41 @@ function load(){
   return [id,{name,id,faction,wait,where:[affiliation,city,wait?'待配兵':''].filter(Boolean).join(' · ')}];
  }));
  $('force').replaceChildren(option(['','全部势力']),...forces.map(option));
- demo();
+ const previous=$('group').value||'family';
+ const groups=lineupGuide().filter(({p})=>p.id===p.key);
+ $('group').replaceChildren(...groups.map(({p})=>option([p.id,p.reference.name+' → '+p.name])));
+ $('group').value=previous;
+ variants();
+}
+const current=()=>lineupGuide().find(({p})=>p.key===$('variant').value);
+const starters=()=>current().p.roster.slice(0,6).map(u=>u.id);
+function variants(){
+ const previous=$('variant').value,rows=lineupGuide().filter(({p})=>p.id===$('group').value);
+ $('variant').replaceChildren(...rows.map(({p})=>option([p.key,(p.id===p.key?'主阵':'变式')+' · '+p.title])));
+ if(rows.some(({p})=>p.key===previous))$('variant').value=previous;
+ pickVariant();
+}
+function pickVariant(){
+ const {p,top,from,changes,different}=current(),ref=p.reference;
+ $('origin').textContent=ref.name+' · '+ref.title;
+ $('title').textContent=p.name+' · '+p.title;
+ $('top').textContent=top?'满档　'+top:'首发无满档羁绊';
+ $('tip').textContent=p.tip;
+ $('changes').textContent=changes?'相比主阵　'+changes:'';
+ $('delta').textContent=from?'换阵影响　'+from:'';
+ $('difference').textContent=different?'与三国原阵相比　'+different:'';
+ $('form').textContent=lineupForm(p)+'　军团长 '+p.roster[p.roles[0]].name+'　军师 '+p.roster[p.roles[1]].name;
+ $('orders').textContent='用令顺序　'+lineupOrders(p);
+ $('seats').innerHTML=p.roster.map((u,i)=>{
+  const pos=i<6?(u.x+1)+'列'+(u.y+1)+'行':'后备 '+(i-5);
+  const original=ref.roster[i],n=original.troops;
+  const cells=[pos,original.name,u.name,TROOP_DESIGNS[u.type].name,n===u.troops?n:n+' → '+u.troops];
+  return '<tr>'+cells.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>';
+ }).join('');
+ $('download').hidden=$('downloadHint').hidden=!openings[p.key];
+ selected=starters();
+ $('force').value='';$('query').value='';mode='plans';
+ render();
 }
 function demo(){
  selected=example.map(n=>[...catalog.values()].find(o=>o.name===n)?.id).filter(Boolean);
@@ -44,7 +80,7 @@ function choices(reset=true){
    const ids=[lead,...peers.filter(allowed)];
    if(!allowed(lead)||ids.length<2||!match([title,bonds[bond].name,...ids.map(format)].join(' ')))continue;
    const ready=selected.includes(lead)&&ids.slice(1).some(id=>selected.includes(id));
-   rows.push(`<article><div class="spread"><b>${esc(title)}<em>${bonds[bond].name}${ready?' · 已同阵':''}</em></b><button data-use="${ids.join(',')}">换用此阵</button></div>
+   rows.push(`<article><div class="spread"><b>${esc(title)}<em>${bonds[bond].name}${ready?' · 已同阵':''}</em></b><button data-use="${ids.join(',')}">换用此组</button></div>
     <p class="note">${esc(name(lead))}在场，${esc(ids.slice(1).map(name).join('、'))}${ids.length>2?'各':''}加 1 点。</p>
     <p>${esc(hint)}</p><div class="members">${ids.map(member).join('')}</div></article>`);
   }
@@ -54,7 +90,7 @@ function choices(reset=true){
    rows.push(`<article class="spread"><div><b>${esc(name(id))}</b>　<small>${esc(where)}</small><p>${caps(id)||'无原生羁绊'}</p></div>${member(id)}</article>`);
   }
  }
- $('count').textContent=rows.length+(mode==='plans'?' 组 · 点名字单独加入，换阵会替换已选武将':' 人 · 开局归属');
+ $('count').textContent=rows.length+(mode==='plans'?' 组 · 点名字单独加入，换组会替换已选武将':' 人 · 开局归属');
  list.innerHTML=rows.join('')||'<p>没有符合条件的人选。可切换到全部势力或清除搜索。</p>';
  list.scrollTop=reset?0:pos;
 }
@@ -81,6 +117,9 @@ function score(){
 }
 function render(reset=true){
  $('notice').textContent='';
+ const changed=selected.join(',')!==starters().join(',');
+ $('custom').textContent=changed?'下方已手动换将，试战仍按上表布阵':'';
+ $('restore').hidden=!changed;
  $('team').textContent='已选武将　'+selected.length+' / 6';
  $('slots').innerHTML=Array.from({length:6},(_,i)=>{
   const id=selected[i];
@@ -90,6 +129,15 @@ function render(reset=true){
 }
 $('scenario').replaceChildren(...rosters.map((d,i)=>option([i,d.name])));
 $('scenario').onchange=load;
+$('group').onchange=variants;
+$('variant').onchange=$('restore').onclick=pickVariant;
+$('download').onclick=()=>{
+ const {file,raw}=openings[current().p.key],a=document.createElement('a');
+ a.download=file;
+ a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
 $('demo').onclick=demo;
 $('reset').onclick=()=>{selected=[];render(false);};
 $('query').oninput=$('force').onchange=()=>choices();

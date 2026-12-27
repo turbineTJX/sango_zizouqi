@@ -1,4 +1,5 @@
 import {roundResult} from './number-rules.mjs';
+import {lineupGroup} from './s11-lineup-reference.mjs';
 import {equipmentText} from './bond-equipment.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
@@ -94,6 +95,8 @@ export function bondOverview(){
   const notes=[scenarioOfficers.length&&bondCores[id]?'满档核心　'+bondCores[id]:'',partners?'同阵加点\n'+partners:'',supportsRally(id)?RALLY_TEXT:''];
   return [d.name,'',d.summary+'\n'+d.thresholds.join(' / ')+' 点',[...notes,...d.thresholds.map((n,i)=>n+' 点　'+bondTierText(d,i)),list?'\n持有武将\n'+list:''].filter(Boolean).join('\n')];
  })}));
- if(scenarioFormations.length)groups.push({name:'阵容',search:'查阵名、武将或羁绊',rows:formationRows()});
+ const guide=lineupGroup();
+ if(guide)groups.push(guide);
+ if(scenarioFormations.length)groups.push({name:'搭档',search:'查同阵名称、武将或羁绊',rows:formationRows()});
  return {overview:true,title:'羁绊一览',groups};
 }

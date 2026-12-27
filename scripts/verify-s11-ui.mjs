@@ -79,7 +79,7 @@ try{
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
  assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2,siege:1,ship:1});
  const defenders=saved.cities.find(c=>c.name==='汉中').units;
- assert.equal(saved.officerDataVersion,7);
+ assert.equal(saved.officerDataVersion,8);
  const tactics=['phalanx','advanceOrder','discern','spearThrust'];
  assert.deepEqual(defenders.find(u=>u.name==='韩信').tactics,tactics);
  const free=saved.campaign.domestic.people.filter(p=>p.status==='FREE');
@@ -123,9 +123,18 @@ try{
  await page.locator('.modal-footer [data-action="close"]').last().click();
  await page.locator('.info-dossier [data-action="bond-overview"]').click();
  await overview.getByRole('button',{name:'阵容',exact:true}).click();
- assert.equal(await overview.locator('tbody tr').count(),140);
+ assert.equal(await overview.locator('tbody tr').count(),64);
  await page.setViewportSize({width:390,height:844});
  const filter=overview.locator('[data-detail-search]');
+ await filter.fill('关家枪阵 乐毅');
+ assert.equal(await overview.locator('tbody tr:visible').count(),1);
+ await overview.locator('tr:visible summary').click();
+ assert.match(await overview.innerText(),/张苞→乐毅/);
+ assert.match(await overview.innerText(),/军团长 白起/);
+ assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await page.screenshot({path:join(out,'lineup-mobile.png')});
+ await overview.getByRole('button',{name:'搭档',exact:true}).click();
+ assert.equal(await overview.locator('tbody tr').count(),147);
  await filter.fill('韩信 奇兵');
  assert.equal(await overview.locator('tbody tr:visible').count(),1);
  await filter.fill('王审知');

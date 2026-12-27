@@ -2462,7 +2462,7 @@ document.addEventListener('input',event=>{
   const panel=event.target.closest('.text-detail-view'),words=event.target.value.trim().split(/\s+/);
   let count=0;
   for(const row of panel.querySelectorAll('tbody tr')){
-   const terms=row.cells[0].textContent+' '+row.querySelector('summary').textContent;
+   const terms=[row.cells[0].textContent,row.querySelector('summary')?.textContent,row.dataset.terms].join(' ');
    row.hidden=!words.every(word=>terms.includes(word));
    if(!row.hidden)count++;
   }

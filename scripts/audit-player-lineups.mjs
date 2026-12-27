@@ -28,12 +28,16 @@ function pick(units,spell,points,value,avoid=[]){
 }
 const spot=t=>({x:t.x,y:t.y,rotation:0});
 const cells=Array.from({length:HEX_GRID.rows*HEX_GRID.cols},(_,i)=>spot({x:i%HEX_GRID.cols,y:Math.floor(i/HEX_GRID.cols)}));
-function aim(b,key,focus,side){
+function aim(b,key,plan,side){
+ const {focus,reference}=plan;
  const s=STRATAGEMS[key];
  const lead=focus&&active(b,side,focus);
  if(lead&&['fortify','swift'].includes(key))return spot(lead);
  if(focus==='关家'){
-  const guan=active(b,side,'关羽'),suo=active(b,side,'关索'),xing=active(b,side,'关兴');
+  // A variant can bench 关兴. Look up the corresponding officer before
+  // checking the field, so a replacement never inherits his targeting weight.
+  const role=name=>active(b,side,reference?plan.roster[reference.roster.findIndex(u=>u.name===name)]?.name:name);
+  const guan=role('关羽'),suo=role('关索'),xing=role('关兴');
   const units=stratagemAreaUnits(b,s,side).filter(t=>stratagemHasEffect(b,s,t));
   return pick(units,s,units.map(spot),t=>key==='disrupt'
    ?1+(near(guan,t)?2:0)+(near(suo,t)?1:0)+(t.tacticAim?2:0)
@@ -46,7 +50,7 @@ function aim(b,key,focus,side){
   return pick(units.filter(t=>ready(b,t)&&stratagemHasEffect(b,s,t)),s,side?cells.map(p=>spot(sideCell(p,side))):cells,
     t=>t.hp+(t.tacticAim?5000:0),saved);
  }
- if(key==='disrupt'&&lead&&focus==='关羽'){
+ if(key==='disrupt'&&lead&&(reference?.focus??focus)==='关羽'){
   const units=stratagemAreaUnits(b,s,side).filter(t=>!turned(b,t)&&stratagemHasEffect(b,s,t));
   return pick(units,s,units.map(spot),t=>1+(near(lead,t)?3:0)+(t.tacticAim?2:0))||chooseStratagemPoint(b,s,side);
  }
@@ -64,7 +68,7 @@ export function playOrder(b,plan,side=0){
  const available=battleStratagems(b,side);
  for(const key of plan.orders.split(' ')){
   if(!available.includes(key)||commandUnavailableReason(b,key,side))continue;
-  const p=aim(b,key,plan.focus,side);
+  const p=aim(b,key,plan,side);
   if(!p&&key==='disrupt')continue;
   if(!issueCommand(b,key,p,side,{ai:false}))break;
  }

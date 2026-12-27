@@ -1,6 +1,7 @@
 import {contributes,partnerIds} from './field-rules.mjs';
 import {bondReference,bondGradeLabel,formationRows} from './bond-reference.mjs';
-import {scenarioFormations,OFFICER_BY_ID} from './officer-catalog.mjs';
+import {lineupGroup} from './s11-lineup-reference.mjs';
+import {scenarioFormations,scenarioOfficers,OFFICER_BY_ID} from './officer-catalog.mjs';
 import {armyFrontlineCapacity} from './army-trait-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {personalBondStrength,nativeBondLevels,bondLevels,sideBondDetails,bondOnField,activeBonds,adjacentBondAlly,bondSwiftEffect} from './bonds.mjs';
@@ -9,11 +10,14 @@ import {bondIcon,BOND_VISUALS} from './bond-icons.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(id,label)=>`<button class="unit-trait-name bond-grade-${BOND_DESIGNS[id].grade}" aria-label="${esc(label)}，${bondGradeLabel(BOND_DESIGNS[id])}，查看详情" data-action="ability-reference" data-kind="bond" data-id="${esc(id)}">${bondIcon(id)}${esc(label)}</button>`;
 function formationButton(person,opening){
- if(!scenarioFormations.length)return '';
+ if(!scenarioOfficers.length)return '';
  const rows=formationRows(person,opening);
- if(!rows.length)return '';
- const title=person?'同阵搭档':'首发阵容',data={overview:true,title,groups:[{name:title,rows}]};
- return ` <button class="text-button" data-formations data-action="text-details" data-details="${esc(JSON.stringify(data))}">${person?'搭档':'阵容'} ${rows.length}</button>`;
+ const groups=rows.length?[{name:'搭档',rows}]:[];
+ const guide=lineupGroup(person,opening);
+ if(guide)groups.push(guide);
+ if(!groups.length)return '';
+ const data={overview:true,title:person?'搭档与阵容':'首发配阵',groups};
+ return ` <button class="text-button" data-formations data-action="text-details" data-details="${esc(JSON.stringify(data))}">${guide?'配阵':'搭档'} ${rows.length+(guide?.rows.length||0)}</button>`;
 }
 export function personalBondsMarkup(u,b=null,{compact=false}={}){
  const {base,levels,points,treasurePoints}=personalBondStrength(u),active=new Set(activeBonds(b,u).filter(d=>d.special!=='entryPower'||(u.bondEntry?.powerUntil||0)>(b?.tick||0)).map(d=>d.id));

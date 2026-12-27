@@ -50,16 +50,48 @@ summary .score{float:right}
 #matched{background:#f3efe2;border-left:3px solid #b89153;padding:8px 12px;margin-bottom:12px}
 #matched:empty{display:none}
 #notice{font-size:14px;color:var(--red)}
+#guide{margin-bottom:20px;border-top:3px solid var(--gold)}
+#guide .grid{align-items:center;gap:24px;margin-top:0}
+#guide .tools select{min-width:0}
+#guide h2{font-size:24px}
+#guide .summary{font-size:17px;color:var(--red);font-weight:bold;margin:10px 0}
+#guide .tools+small{display:block;margin-top:8px}
+#restore,#download{font-size:14px}
+#download{background:var(--ink);color:white}
+#guide .commands{border-top:1px solid var(--line);margin:10px 0;padding-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{padding:4px 7px;white-space:nowrap}
+th{color:#f8f5e9;background:#225349;font-weight:400}
+tr:nth-child(even){background:#f6f2e7}
+tr:nth-child(7){border-top:1px solid var(--gold)}
+td:nth-child(3){font-weight:bold}
+th:last-child,td:last-child{text-align:right}
+@media(max-width:850px){#guide .grid{gap:12px}#guide .tools select{font-size:14px}#guide h2{font-size:21px}th,td{padding:4px 2px;white-space:normal}table{font-size:13px}}
 @media(max-width:850px){#slots{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}#choices{max-height:44vh}header>div{flex-wrap:wrap}section{padding:13px}.slot{padding:6px;min-height:83px}.slot b{font-size:17px}#slots{gap:5px}.slot small{font-size:12px}.heading{gap:6px}}
 </style>
-<header><div><div><small>三国君临　／　六席试搭</small><h1>血色衣冠 · 阵容羁绊</h1></div><select id="scenario" aria-label="选择剧本"></select></div></header>
+<header><div><div><small>三国君临　／　阵容试搭</small><h1>血色衣冠 · 阵容羁绊</h1></div><select id="scenario" aria-label="选择剧本"></select></div></header>
 <main>
+<section id="guide">
+<div class="heading"><h2>三国原阵与华夏变式</h2><div class="tools"><select id="group" aria-label="原阵与华夏阵"></select><select id="variant" aria-label="主阵与变式"></select></div></div>
+<div class="grid">
+<div>
+<p id="origin" class="note"></p><h2 id="title"></h2>
+<p id="top" class="summary"></p><p id="tip"></p>
+<p id="changes" class="note"></p><p id="delta"></p><p id="difference" class="note"></p>
+<div class="commands"><p id="form"></p><p id="orders"></p></div>
+<div class="tools"><button id="download">下载本阵试战存档</button><button id="restore">恢复这套首发</button><small id="custom" role="status"></small></div>
+<small id="downloadHint">试战固定使用表中八将，对阵袁绍军。请先另存当前进度，再从游戏设置导入下载的 JSON。</small>
+</div>
+<div><table><thead><tr><th>阵位</th><th>三国</th><th>华夏</th><th>兵种</th><th>兵力</th></tr></thead><tbody id="seats"></tbody></table>
+<p class="note">从己方左上角起数，向右数列，向下数行。后备进场才计入羁绊。</p></div>
+</div>
+</section>
 <div class="heading"><h2 id="team"></h2><div class="tools"><button id="demo">西汉示例</button><button id="reset">清空</button></div></div>
 <div id="slots"></div>
 <p class="note">点已选武将移除。按六人同时在场、无宝物试算，不限制跨势力招募。兵种、地形、阵位和出场时机仍会影响实战。</p>
 <div class="grid">
 <section>
-<div class="tools"><button id="plans">阵容</button><button id="actors">武将</button><select id="force" aria-label="按开局势力筛选"></select></div>
+<div class="tools"><button id="plans">搭档</button><button id="actors">武将</button><select id="force" aria-label="按开局势力筛选"></select></div>
 <input id="query" type="search" aria-label="搜索" placeholder="搜索阵名、人物、城池或羁绊，可用空格组合">
 <div class="heading"><small id="count"></small><span id="notice" role="status"></span></div>
 <div id="choices"></div>
