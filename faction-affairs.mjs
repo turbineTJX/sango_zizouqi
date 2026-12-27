@@ -1,3 +1,4 @@
+import {reliefPosts} from './war-recovery.mjs';
 import {assignDomestic,setDomesticPriority,cancelDomestic,prioritizeManualAppointment} from './domestic-appointments.mjs';
 import {assignmentFor,besieged,pendingDomesticOrder,domesticPriority} from './domestic-state.mjs';
 import {domesticWorkBudget} from './domestic-candidates.mjs';
@@ -34,6 +35,21 @@ function availableForAppointment(s,u,reserved){
  return !reserved?.has(u.id)&&!u.mission&&!u.scouting&&!diplomaticAssignment(s,u.id)
   &&!pendingDomesticOrder(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id);
 }
+// An extra team is useful only if there is a real second task. The common
+// picker still checks work, funding and the city's manual choices.
+function staffDemand(s,c){
+ const war=c.domestic.war,needs=Object.keys(reliefPosts).filter(d=>war[reliefPosts[d]]>0);
+ const capacity=c.farm+c.commerce;
+ const demand={commerce:1,agriculture:1,military:1,martial:1,talent:1,technology:1};
+ if(capacity>=6){
+  if(cityNeedsCommerce(s,c)||c.commerce>=4)demand.commerce++;
+  if(cityNeedsAgriculture(s,c)||c.farm>=4)demand.agriculture++;
+ }
+ if(c.wounded>0||c.units.some(u=>u.wounded>0))demand.military++;
+ if(c.buildings.walls[c.id]?.hp<c.buildings.walls[c.id]?.maxHp)demand.military++;
+ for(const key of needs)demand[key]++;
+ return {needs,demand};
+}
 // Only idle automatic posts may be reconsidered. An explicit appointment
 // (including a queued one) takes precedence over the entire direction.
 export function staffFocusedCity(s,c,reserved){
@@ -46,7 +62,8 @@ export function staffFocusedCity(s,c,reserved){
  const order=cityPriority(c,domesticPriority(s,faction));
  const urgent=[cityNeedsAgriculture(s,c)&&'agriculture',cityNeedsCommerce(s,c)&&'commerce'].filter(Boolean);
  const preferred=focusDirections(focus.mode);
- const directions=[...new Set([...preferred,...urgent,...order])];
+ const {needs,demand}=staffDemand(s,c);
+ const directions=[...new Set([...preferred,...urgent,...needs,...order])];
  const researchStaff=technologyStaffTarget(c,domesticWorkBudget(s,c).gold);
  const chosen=new Set(),idle=new Set(available.map(u=>u.id));
  let count=0;
@@ -76,6 +93,7 @@ export function staffFocusedCity(s,c,reserved){
  }
  for(const direction of directions)fill(direction,direction==='technology'?researchStaff:1);
  for(const direction of preferred)fill(direction,2);
+ for(const direction of directions)if(demand[direction]>1)fill(direction,demand[direction]);
  for(const u of available){
   const a=assignmentFor(s,u.id);
   if(!chosen.has(u.id)&&a?.automatic&&manualDirection(s,c.id,a.direction))cancelDomestic(s,u.id,'手动委任优先');
@@ -100,8 +118,7 @@ export function factionAppointmentChanges(s){
   return next===a.direction?[]:[{officerId:a.officerId,cityId:a.cityId,from:a.direction,to:next}];
  });
 }
-// One local pass for the button and the computer's turn. Neither controller
-// searches for pairs or duplicates ordinary posts just because staff are free.
+// Fill missing directions before a second shift. Never displace hand-picked staff.
 export function fillCityAppointments(s,c,{scheduled=false,reserved}={}){
  if(!isAITurnStart(s)||c.domestic.owner!==c.owner||besieged(s,c.id))return 0;
  const faction=c.owner;
@@ -109,9 +126,12 @@ export function fillCityAppointments(s,c,{scheduled=false,reserved}={}){
  if(c.domestic.focus)return staffFocusedCity(s,c,reserved);
  const units=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!assignmentFor(s,u.id)&&availableForAppointment(s,u,reserved));
  let count=0;
- for(const direction of domesticPriority(s,faction)){
+ const {needs,demand}=staffDemand(s,c),priorities=domesticPriority(s,faction);
+ const order=[...new Set([...needs,...priorities])];
+ for(let shift=1;shift<=Math.max(...Object.values(demand));shift++)for(const direction of order){
   if(!units.length)break;
-  if(domesticStaffing(s,c.id,direction).used)continue;
+  const slots=domesticStaffing(s,c.id,direction);
+  if(slots.used>=shift||shift>demand[direction]||!slots.remaining||shift>1&&(slots.remaining<=1||manualDirection(s,c.id,direction)))continue;
   const best=firstDomesticMatch(s,units,c.id,direction,true);
   if(best&&!assignDomestic(s,c.id,direction,best.unit.id,{faction,scheduled,automatic:true})){
    units.splice(units.indexOf(best.unit),1);

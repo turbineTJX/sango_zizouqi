@@ -321,6 +321,7 @@ export function processTalentDefeats(s,cancel){
  }
 }
 function hasDuty(s,o,completedScouts){
+ if(o.cityUnit&&s.cities.some(c=>c.id===o.location&&c.owner===o.faction&&c.domestic.watch.some(r=>r.id===o.unit.id&&r.until>=day(s))))return true;
  if(completedScouts?.has(o.unit.id))return true;
  if(diplomaticAssignment(s,o.unit.id))return true;
  if(o.unit.mission||o.unit.scouting)return true;

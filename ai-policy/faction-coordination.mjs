@@ -1,3 +1,4 @@
+import {WAR_RECOVERY_RULES as WAR} from '../data/design/domestic-actions.mjs';
 import {firstChronicleMethod,liveChronicle} from './chronicle.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
 import {isAITurnStart} from '../ai-turn.mjs';
@@ -85,6 +86,15 @@ export function reviewFrontlineMissions(s,{unsafe,canPrepare}){
  for(const m of frontlineMissions(s)){
   const c=s.cities.find(c=>c.id===m.cityId);
   if(!c||c.owner!==m.faction||unsafe(m,c)){closeFrontlineMission(s,m,'cancelled','真实危局、目标或道路失效，重新分配前线任务');continue;}
+  // A staging reservation is not a permanent posting. Once the objective
+  // changes, release the people without moving their real troops or supplies.
+  if(m.purpose==='preparation'){
+   const age=s.campaign.day-m.createdDay,goal=s.campaign.ai.factions?.[m.faction]?.strategy?.goal;
+   const redirected=goal&&(goal.kind==='develop'||goal.targetCity&&goal.targetCity!==m.target);
+   if(age>=WAR.preparationLimit||age>=WAR.preparationReview&&redirected){
+    closeFrontlineMission(s,m,'cancelled','本轮备战结束，原地保留守军，释放人员与预算');continue;
+   }
+  }
   const remaining=m.officerIds.filter(id=>{const o=residentOfficer(s,id);return o?.faction===m.faction&&!o.destination&&o.location===c.id;});
   if(!remaining.length){closeFrontlineMission(s,m,'failed','原人员已离开或不再属于本势力');continue;}
   if(remaining.length!==m.officerIds.length){m.officerIds=remaining;event(s,m,'仅保留仍实际在前线的人员');}

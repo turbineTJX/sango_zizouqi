@@ -37,7 +37,8 @@ test('destroying and repairing military facilities changes discharge and depot d
    assert.equal(buildings.length,3);
    for(const building of buildings)building.hp=0;
    assert.equal(writeBattleBuildingDamage(state,{buildings}).length,3);
-   if(mode==='repaired')for(const field of fields)assert.equal(restoreBuilding(city,field,city.id,2000),2000);
+   assert.equal(city.barracks,1);
+   if(mode==='repaired')for(const field of fields)assert.equal(restoreBuilding(city,field,city.id,2000),field==='barracks'?1000:2000);
   }
   assert.equal(city.grain,stock);
   assert.equal(grainCapacity(city),built?35000:15000);
@@ -64,7 +65,8 @@ test('destroying and repairing military facilities changes discharge and depot d
   assert.equal(army.supplyIn,delivered);
 
   dailySupply(state);
-  const treated=operational?324:108;
+  // A repaired foundation is still one barracks level short of its prewar capacity.
+  const treated=mode==='repaired'?288:operational?324:108;
   assert.deepEqual([city.wounded,city.manpower],[5000-treated,14000+treated]);
  }
 });

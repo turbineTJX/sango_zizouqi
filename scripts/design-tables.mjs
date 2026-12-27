@@ -83,7 +83,7 @@ function historicalOverview(){
 }
 const domesticActions=resolveDomesticActions(d.domesticActions,d.buildings);
 const statNames={leadership:'统率',force:'武力',intellect:'智力',politics:'政治',charm:'魅力'};
-const actionKinds={build:'建设／扩建',cash:'现金收益',effect:'阶段产出加成',discount:'建设折扣',trade:'粮食买卖',grain:'粮食产出',rescue:'处置灾损',research:'研发进度',trial:'试制解锁',recruit:'补充兵员',heal:'真实伤兵救治',repair:'修复城防',prepare:'守城准备',explore:'发现人才',hire:'登用人才',persuade:'劝说人才',disaffect:'离间降低忠诚',reassure:'提升忠诚'};
+const actionKinds={restore:'战后重建',build:'建设／扩建',cash:'现金收益',effect:'阶段产出加成',discount:'建设折扣',trade:'粮食买卖',grain:'粮食产出',rescue:'处置灾损',research:'研发进度',trial:'试制解锁',recruit:'补充兵员',heal:'真实伤兵救治',repair:'修复城防',prepare:'守城准备',explore:'发现人才',hire:'登用人才',persuade:'劝说人才',disaffect:'离间降低忠诚',reassure:'提升忠诚'};
 const roadWorlds=[['全国',{cities:d.cities,...buildRoadNetwork(d.cities,d.roads)}],['入门地图',{cities:d.demoCities,roads:d.demoRoads}]];
 const roadRows=roadWorlds.flatMap(([scope,state])=>state.roads.map(([a,b])=>[scope,a,mapNode(state,a).name,b,mapNode(state,b).name,roadDistance(state,a,b),campaignRoads(state,a,b).map(r=>r.name+'：'+r.cost).join('；')]));
 function historicalRoadNotes(){

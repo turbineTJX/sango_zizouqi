@@ -42,7 +42,21 @@ export const DOMESTIC_DIRECTION_STATS = {
   "talent": "charm"
 };
 
+export const WAR_RECOVERY_RULES=Object.freeze({
+ watchDays:30,watchMaximum:8,preparationReview:30,preparationLimit:90,
+ economic:['commerce','farm','barracks'],limit:65,productionCap:80,orderDivisor:4,flightDivisor:4,siegeInterval:5,
+ fall:{basePercent:25,gateMultiplier:2,longDays:2},
+ siege:{markets:2,fields:2,displaced:1,disorder:1},
+ assault:{markets:6,fields:5,displaced:4,disorder:4},
+ raid:{markets:5,fields:8,displaced:3,disorder:3},
+ capture:{markets:32,fields:28,displaced:24,disorder:24},
+ unopposed:{markets:3,fields:2,displaced:4,disorder:3}
+});
 export const DOMESTIC_ACTION_DESIGNS = {
+  reopenMarket:{name:'恢复市集',direction:'commerce',cost:60,days:10,kind:'restore',value:'markets',power:12,stat:'politics',cooperation:'quantity'},
+  reclaimFarms:{name:'复耕荒田',direction:'agriculture',cost:50,days:10,kind:'restore',value:'fields',power:12,stat:'politics',cooperation:'quantity'},
+  resettle:{name:'安置流民',direction:'talent',cost:80,days:10,kind:'restore',value:'displaced',power:10,stat:'charm',cooperation:'quantity'},
+  restoreOrder:{name:'巡防安民',direction:'military',cost:40,days:10,kind:'restore',value:'disorder',power:10,stat:'leadership',cooperation:'quantity'},
   build_arrowTower:{kind:'build',value:'arrowTower',stat:'leadership',cooperation:'progress'},
   build_musicStage:{kind:'build',value:'musicStage',stat:'force',cooperation:'progress'},
   build_aidCamp:{kind:'build',value:'aidCamp',stat:'intellect',cooperation:'progress'},

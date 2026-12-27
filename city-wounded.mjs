@@ -17,7 +17,7 @@ export function receiveResidentWounded(s,admissions){
 }
 export function cityWoundedRecovery(c,s){
  const r=ECONOMY_RULES.wounded;
- return r.treatmentPlaces*(r.basePerPlace+productiveBuildingLevel(s,c,'barracks')*r.perBarracks+productiveBuildingLevel(s,c,'clinic')*r.perClinic);
+ return Math.floor(r.treatmentPlaces*(r.basePerPlace+productiveBuildingLevel(s,c,'barracks')*r.perBarracks+productiveBuildingLevel(s,c,'clinic')*r.perClinic));
 }
 export function recoverCityWounded(c,limit){
  const n=Math.max(0,Math.floor(Math.min(c.wounded||0,limit,ECONOMY_RULES.capacity.manpowerMax-c.manpower)));

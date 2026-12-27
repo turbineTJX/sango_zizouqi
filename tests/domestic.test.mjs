@@ -22,7 +22,7 @@ function selectOnly(s,key){const c=s.cities.find(c=>c.id==='xuchang');if(ACTIONS
 test('all six directions have independent work and a single stat; no city morale multiplier',()=>{
  const s=peaceful(),c=s.cities.find(c=>c.id==='xuchang');for(const dir of Object.keys(DIRECTIONS)){assert.ok(Object.values(BUILDINGS).some(b=>b.direction===dir));assert.ok(Object.values(ACTIONS).filter(a=>a.direction===dir).length>=2);}
  const before=cityIncome(s,c);c.order=0;assert.deepEqual(cityIncome(s,c),before);
- assert.deepEqual(Object.values(ACTIONS).filter(a=>a.direction==='talent'&&a.kind!=='build').map(a=>a.kind),['hire','persuade','disaffect','reassure']);
+ assert.deepEqual(Object.values(ACTIONS).filter(a=>a.direction==='talent'&&a.kind!=='build').map(a=>a.kind),['restore','hire','persuade','disaffect','reassure']);
 });
 test('assignments persist across turns, log starts and results, and reload deterministically',()=>{
  const s=peaceful(),c=s.cities.find(c=>c.id==='xuchang');addIdle(s,c.id,4);const officers=s.campaign.idle.filter(o=>o.location===c.id).slice(0,6);

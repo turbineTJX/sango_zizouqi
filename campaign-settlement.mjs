@@ -17,11 +17,13 @@ import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {battleMerit,battleMeritResult} from './progression.mjs';
 import {settleOfficerMerit} from './campaign-merit.mjs';
 import {recordCampaignFrame} from './campaign-recording.mjs';
-import {reconcileDomestic,cancelDomestic} from './domestic-appointments.mjs';
+import {DURABLE_BUILDINGS} from './building-condition.mjs';
+import {reconcileDomestic,cancelDomestic,emit} from './domestic-appointments.mjs';
 import {completeBattleBuildingWork,recordBattleCapture} from './domestic.mjs';
 import {refreshTalentDemand} from './talent-core.mjs';
 import {noteTalentCityCapture,processTalentDefeats} from './talent-lifecycle.mjs';
 import {appendActivityNode} from './activity-nodes.mjs';
+import {settleWarDamage,warDamageText} from './war-recovery.mjs';
 import {writeBattleBuildingDamage} from './building-durability.mjs';
 import {settleCityCaptureResources} from './city-resources.mjs';
 import {campaignArmy,activeBattles,armyBattle,roadLength,syncResources} from './campaign-state.mjs';
@@ -69,7 +71,7 @@ export function recordOccupation(s,c,previous,eventId,armies,resources){
   const members=armies.filter(a=>a.faction===faction),officerId=OFFICER_BY_ID[members[0]?.leader]?members[0].leader:null;
   const captured=faction===c.owner;
   const transfer=captured?`${owner}军占领${c.name}（原属${from}），接收`:`${from}军失守${c.name}，${owner}军接收`;
-  const text=`${transfer}${amounts(resources.retained)}。散失${amounts(resources.lost)}。`;
+  const text=`${transfer}${amounts(resources.retained)}。散失${amounts(resources.lost)}。`+(warDamageText(c)?`战后待办。${warDamageText(c)}。`:'');
   appendActivityNode(s,{sourceId:`occupation:${eventId}:${faction}`,category:'occupation',phase:captured?'captured':'lost',faction,officerId,officerIds:members.flatMap(a=>a.units.filter(u=>OFFICER_BY_ID[u.id]).map(u=>u.id)),cityId:c.id,text,result:{previous,owner:c.owner,resources}});
  }
 }
@@ -90,15 +92,26 @@ export function settleEncounter(s,r){
     if(OFFICER_BY_ID[u.id]&&(u.participated||battleMerit(u,false).score>0)){const merit=battleMeritResult(u,b),g=settleOfficerMerit(s,source,{sourceId:`battle:${r.id}`,amount:merit.net,faction:b.sides[side].faction,cityId:r.cityId,category:'battle',reason:'战果结算'});growth.push({id:u.id,side,name:u.name,...merit,...g});}
   }
   const woundedCapture=settleCapturedWounded(s,r);
-  const buildingChanges=writeBattleBuildingDamage(s,b);
+  const captured=r.kind==='siege'&&b.result.winner===r.attackSide&&factionHasMainCity(s,r.armies[0].faction);
+  const buildingChanges=writeBattleBuildingDamage(s,b,captured?city(s,r.cityId):null);
+  const warDamage=settleWarDamage(s,r,buildingChanges,captured);
   completeBattleBuildingWork(s,[...new Set([...(b.siege?.gate?[b.siege.gate]:[]),...b.buildings].map(a=>a.source?.cityId).filter(Boolean))]);
   if(r.kind==='siege'){
     const c=city(s,r.cityId);
     c.garrison=b.sides.flatMap(x=>x.units).filter(u=>u.armyId===`city:${c.id}`).reduce((n,u)=>n+u.hp,0);
-    if(b.result.winner===r.attackSide&&factionHasMainCity(s,r.armies[0].faction)){const previous=c.owner,resources=settleCityCaptureResources(c);c.owner=r.armies[0].faction;recordOccupation(s,c,previous,r.id,r.armies,resources);noteTalentCityCapture(s,previous,c.owner,r.id);displaceCityOfficers(s,c.id,previous,r.id);c.garrison=0;c.governor=null;reconcileDomestic(s);refreshTalentDemand(s);}
+    if(captured){const previous=c.owner,resources=settleCityCaptureResources(c);c.owner=r.armies[0].faction;recordOccupation(s,c,previous,r.id,r.armies,resources);noteTalentCityCapture(s,previous,c.owner,r.id);displaceCityOfficers(s,c.id,previous,r.id);c.garrison=0;c.governor=null;reconcileDomestic(s);refreshTalentDemand(s);}
+  }
+  // Detailed losses go to the city administration. The shared battle
+  // record only identifies the affected sites.
+  for(const cityId of warDamage){
+   const c=city(s,cityId),lost=buildingChanges.filter(a=>a.cityId===cityId&&(a.levelLost||a.fallDamage))
+    .map(a=>DURABLE_BUILDINGS[a.key].name+(a.fallDamage?'在破城时损失'+a.fallDamage+'耐久':'')+(a.levelLost?'降一级，需另行扩建':''));
+   const occupation=captured&&cityId===r.cityId;
+   if(!lost.length&&occupation)continue;
+   emit(s,{cityId},'event',c.name+'战后待办。'+(lost.length?lost.join('、')+'。':'')+(occupation?'':warDamageText(c)+'。'));
   }
   for(const id of r.armyIds){const a=campaignArmy(s,id);if(!a||a.disbanded||a.banditCampId)continue;const side=campaignBattleSide(s,r,a);const lost=b.result.winner!==side&&(b.result.winner!==null||side===r.attackSide);if(!r.diplomaticCeasefire)a.morale=Math.max(25,Math.min(100,a.morale+(lost?-18:8)));returnArmy(s,a,r,lost);}
-  r.settled=true;r.awaiting=false;r.endedDay=s.campaign.day;r.report={winner:b.result.winner,reason:b.result.reason,stats,growth,buildings:buildingChanges,woundedCapture};
+  r.settled=true;r.awaiting=false;r.endedDay=s.campaign.day;r.report={winner:b.result.winner,reason:b.result.reason,stats,growth,buildings:buildingChanges,warDamage,woundedCapture};
   if(woundedCapture.poolCityId){const c=city(s,woundedCapture.poolCityId);woundedCapture.poolFaction=c.owner;c.wounded+=woundedCapture.received;}
   receiveResidentWounded(s,admissions);
   if(r.banditCampId)settleBanditBattle(s,r);

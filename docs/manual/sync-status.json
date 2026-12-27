@@ -79,8 +79,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.941Z",
-      "note": "核对普通与全电脑开局、桃园、历史战役、编辑战役及军团、重试。新存档从开局初始化履历，都督最早半年后出现，开局与战役入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.527Z",
+      "note": "核对普通模式、全 AI、初战、战役开局、编辑军团与重试。战损随战略新局初始化，AI的备战复核不需人工选择。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -167,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.941Z",
-      "note": "核对普通与全电脑开局、桃园、历史战役、编辑战役及军团、重试。新存档从开局初始化履历，都督最早半年后出现，开局与战役入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.527Z",
+      "note": "核对普通模式、全 AI、初战、战役开局、编辑军团与重试。战损随战略新局初始化，AI的备战复核不需人工选择。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -257,8 +257,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.941Z",
-      "note": "核对普通与全电脑开局、桃园、历史战役、编辑战役及军团、重试。新存档从开局初始化履历，都督最早半年后出现，开局与战役入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.527Z",
+      "note": "核对普通模式、全 AI、初战、战役开局、编辑军团与重试。战损随战略新局初始化，AI的备战复核不需人工选择。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -340,8 +340,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.941Z",
-      "note": "核对普通与全电脑开局、桃园、历史战役、编辑战役及军团、重试。新存档从开局初始化履历，都督最早半年后出现，开局与战役入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.527Z",
+      "note": "核对普通模式、全 AI、初战、战役开局、编辑军团与重试。战损随战略新局初始化，AI的备战复核不需人工选择。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart"
@@ -418,8 +418,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.941Z",
-      "note": "核对普通与全电脑开局、桃园、历史战役、编辑战役及军团、重试。新存档从开局初始化履历，都督最早半年后出现，开局与战役入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.527Z",
+      "note": "核对普通模式、全 AI、初战、战役开局、编辑军团与重试。战损随战略新局初始化，AI的备战复核不需人工选择。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -496,8 +496,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.941Z",
-      "note": "核对普通与全电脑开局、桃园、历史战役、编辑战役及军团、重试。新存档从开局初始化履历，都督最早半年后出现，开局与战役入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.527Z",
+      "note": "核对普通模式、全 AI、初战、战役开局、编辑军团与重试。战损随战略新局初始化，AI的备战复核不需人工选择。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -547,8 +547,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.942Z",
-      "note": "核对地图与地图包、普通剧本编改交换、宝物和武将编辑。职务请命由在局功绩和任期产生，编辑器无新增操作。",
+      "reviewedAt": "2026-12-27T11:54:10.529Z",
+      "note": "核对地图与剧本交换、武将和宝物编辑。新增数据归战略局中结算，不需要在各编辑器另填初始损失或值勤人员。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -630,8 +630,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.942Z",
-      "note": "核对地图与地图包、普通剧本编改交换、宝物和武将编辑。职务请命由在局功绩和任期产生，编辑器无新增操作。",
+      "reviewedAt": "2026-12-27T11:54:10.529Z",
+      "note": "核对地图与剧本交换、武将和宝物编辑。新增数据归战略局中结算，不需要在各编辑器另填初始损失或值勤人员。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -720,8 +720,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.942Z",
-      "note": "核对地图与地图包、普通剧本编改交换、宝物和武将编辑。职务请命由在局功绩和任期产生，编辑器无新增操作。",
+      "reviewedAt": "2026-12-27T11:54:10.529Z",
+      "note": "核对地图与剧本交换、武将和宝物编辑。新增数据归战略局中结算，不需要在各编辑器另填初始损失或值勤人员。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -771,8 +771,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.942Z",
-      "note": "核对地图与地图包、普通剧本编改交换、宝物和武将编辑。职务请命由在局功绩和任期产生，编辑器无新增操作。",
+      "reviewedAt": "2026-12-27T11:54:10.529Z",
+      "note": "核对地图与剧本交换、武将和宝物编辑。新增数据归战略局中结算，不需要在各编辑器另填初始损失或值勤人员。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -849,8 +849,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.942Z",
-      "note": "核对地图与地图包、普通剧本编改交换、宝物和武将编辑。职务请命由在局功绩和任期产生，编辑器无新增操作。",
+      "reviewedAt": "2026-12-27T11:54:10.529Z",
+      "note": "核对地图与剧本交换、武将和宝物编辑。新增数据归战略局中结算，不需要在各编辑器另填初始损失或值勤人员。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -928,8 +928,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.942Z",
-      "note": "核对地图与地图包、普通剧本编改交换、宝物和武将编辑。职务请命由在局功绩和任期产生，编辑器无新增操作。",
+      "reviewedAt": "2026-12-27T11:54:10.529Z",
+      "note": "核对地图与剧本交换、武将和宝物编辑。新增数据归战略局中结算，不需要在各编辑器另填初始损失或值勤人员。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1006,8 +1006,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.941Z",
-      "note": "核对普通与全电脑开局、桃园、历史战役、编辑战役及军团、重试。新存档从开局初始化履历，都督最早半年后出现，开局与战役入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.527Z",
+      "note": "核对普通模式、全 AI、初战、战役开局、编辑军团与重试。战损随战略新局初始化，AI的备战复核不需人工选择。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1110,8 +1110,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.917Z",
-      "note": "逐项核对地图选点、城市命令、查找人员与军团、城内建筑入口。新增请命弹窗只由薪册按钮开启，原地图操作和点选结果不变。",
+      "reviewedAt": "2026-12-27T11:54:10.498Z",
+      "note": "核对城市命令、军团战线、人物和地图选点。战后信息放在委任内，地图既有入口与返回路径未动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection"
@@ -1218,8 +1218,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.917Z",
-      "note": "逐项核对地图选点、城市命令、查找人员与军团、城内建筑入口。新增请命弹窗只由薪册按钮开启，原地图操作和点选结果不变。",
+      "reviewedAt": "2026-12-27T11:54:10.500Z",
+      "note": "核对空闲人员筛选及调任入口。当班守军不计空闲，已补充去委任查看的方法。未轮值时仍可按原图查找。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1323,8 +1323,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.917Z",
-      "note": "逐项核对地图选点、城市命令、查找人员与军团、城内建筑入口。新增请命弹窗只由薪册按钮开启，原地图操作和点选结果不变。",
+      "reviewedAt": "2026-12-27T11:54:10.498Z",
+      "note": "核对城市命令、军团战线、人物和地图选点。战后信息放在委任内，地图既有入口与返回路径未动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1432,8 +1432,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.918Z",
-      "note": "人物与部队仍点姓名或头像查看资料，薪册的请命另占姓名下方一行，详图已收入安排人才工作。",
+      "reviewedAt": "2026-12-27T11:54:10.498Z",
+      "note": "核对城市命令、军团战线、人物和地图选点。战后信息放在委任内，地图既有入口与返回路径未动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
@@ -1556,8 +1556,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.920Z",
-      "note": "核对敌情、派遣、改线、报告与停止侦察。情报视图过滤外方都督和履历，侦察界面未增任期或人事操作。",
+      "reviewedAt": "2026-12-27T11:54:10.504Z",
+      "note": "核对敌情和侦察的委任、调整、查报与停止。轮值排除侦察中人员，敌情入口与路线选择流程保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1663,8 +1663,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.917Z",
-      "note": "逐项核对地图选点、城市命令、查找人员与军团、城内建筑入口。新增请命弹窗只由薪册按钮开启，原地图操作和点选结果不变。",
+      "reviewedAt": "2026-12-27T11:54:10.502Z",
+      "note": "核对设施卡上的原址、耐久与施工进度。完好设施原图仍适用，已补充经济设施受损后的有效产能说明。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1768,8 +1768,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.917Z",
-      "note": "逐项核对地图选点、城市命令、查找人员与军团、城内建筑入口。新增请命弹窗只由薪册按钮开启，原地图操作和点选结果不变。",
+      "reviewedAt": "2026-12-27T11:54:10.498Z",
+      "note": "核对城市命令、军团战线、人物和地图选点。战后信息放在委任内，地图既有入口与返回路径未动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1886,18 +1886,21 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.922Z",
-      "note": "核对内政委任、查看事务、改向、撤任、优先级和批量补齐。督办行按实际经办者显示太守或都督，原例为本城太守，选人和委任步骤一致。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T11:54:10.491Z",
+      "note": "实拍许昌委任与手机横屏，核对治安、三项减产与受损设施。补充交战陷落时城防损失的影响。从复耕荒田进入农业委任，原有方向选人流程仍可用。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "affairs",
         "appointments",
         "localTechnology",
         "opportunities",
         "specialties",
-        "technology"
+        "technology",
+        "warRecovery"
       ]
     },
     {
@@ -2011,13 +2014,16 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.922Z",
-      "note": "核对内政委任、查看事务、改向、撤任、优先级和批量补齐。督办行按实际经办者显示太守或都督，原例为本城太守，选人和委任步骤一致。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T11:54:10.496Z",
+      "note": "实拍战后委任中的轮值守备，展开显示当班三人、任事与减损规则。保留原城内进度和人员事务入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "incidentReview",
+        "warRecovery",
         "workDetails"
       ]
     },
@@ -2136,10 +2142,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.922Z",
-      "note": "核对内政委任、查看事务、改向、撤任、优先级和批量补齐。督办行按实际经办者显示太守或都督，原例为本城太守，选人和委任步骤一致。",
+      "reviewedAt": "2026-12-27T11:54:10.505Z",
+      "note": "核对方向改任、解任、任免太守及全势力优先级。重建沿用原任职与督办关系，手动人选仍优先。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2258,10 +2266,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.922Z",
-      "note": "核对内政委任、查看事务、改向、撤任、优先级和批量补齐。督办行按实际经办者显示太守或都督，原例为本城太守，选人和委任步骤一致。",
+      "reviewedAt": "2026-12-27T11:54:10.505Z",
+      "note": "核对方向改任、解任、任免太守及全势力优先级。重建沿用原任职与督办关系，手动人选仍优先。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2379,11 +2389,13 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.907Z",
-      "note": "实拍陈群由请命进入陈留太守任命，核对任期和确认步骤。已有的城市人事入口仍可照原图操作。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T11:54:10.505Z",
+      "note": "核对方向改任、解任、任免太守及全势力优先级。重建沿用原任职与督办关系，手动人选仍优先。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "governor",
         "officeCommand",
@@ -2503,11 +2515,13 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.912Z",
-      "note": "实拍荀彧的收权确认，显示忠诚降低10点、保留太守。兼任都督时先收权，之后沿用原来的解除入口。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T11:54:10.505Z",
+      "note": "核对方向改任、解任、任免太守及全势力优先级。重建沿用原任职与督办关系，手动人选仍优先。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "governor",
         "officeCommand",
@@ -2629,10 +2643,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.922Z",
-      "note": "核对内政委任、查看事务、改向、撤任、优先级和批量补齐。督办行按实际经办者显示太守或都督，原例为本城太守，选人和委任步骤一致。",
+      "reviewedAt": "2026-12-27T11:54:10.505Z",
+      "note": "核对方向改任、解任、任免太守及全势力优先级。重建沿用原任职与督办关系，手动人选仍优先。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2762,10 +2778,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.922Z",
-      "note": "核对内政委任、查看事务、改向、撤任、优先级和批量补齐。督办行按实际经办者显示太守或都督，原例为本城太守，选人和委任步骤一致。",
+      "reviewedAt": "2026-12-27T11:54:10.507Z",
+      "note": "核对统一委任、重心和改任预览。增补人选取决于城市需求，已更新文字，选择重心及确认流程沿用原图。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2885,10 +2903,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.923Z",
-      "note": "逐项核对单条同意、暂缓、整页审批、委托太守。辖城依旧独立裁决，委任都督不会打开或转移审批委托。",
+      "reviewedAt": "2026-12-27T11:54:10.509Z",
+      "note": "核对单次、批量及太守审批和本城留用预算。四类重建走现有付费审批，减产改动影响数字，原收支和审批控件仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3005,10 +3025,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.923Z",
-      "note": "逐项核对单条同意、暂缓、整页审批、委托太守。辖城依旧独立裁决，委任都督不会打开或转移审批委托。",
+      "reviewedAt": "2026-12-27T11:54:10.509Z",
+      "note": "核对单次、批量及太守审批和本城留用预算。四类重建走现有付费审批，减产改动影响数字，原收支和审批控件仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3125,10 +3147,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.923Z",
-      "note": "逐项核对单条同意、暂缓、整页审批、委托太守。辖城依旧独立裁决，委任都督不会打开或转移审批委托。",
+      "reviewedAt": "2026-12-27T11:54:10.509Z",
+      "note": "核对单次、批量及太守审批和本城留用预算。四类重建走现有付费审批，减产改动影响数字，原收支和审批控件仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3245,10 +3269,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery-view.mjs",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.923Z",
-      "note": "逐项核对单条同意、暂缓、整页审批、委托太守。辖城依旧独立裁决，委任都督不会打开或转移审批委托。",
+      "reviewedAt": "2026-12-27T11:54:10.509Z",
+      "note": "核对单次、批量及太守审批和本城留用预算。四类重建走现有付费审批，减产改动影响数字，原收支和审批控件仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3341,8 +3367,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.925Z",
-      "note": "城市预算中薪册仍是本城列表，姓名下的完整请命操作只在人才名册开放。保留额度、调阶与确认位置一致。",
+      "reviewedAt": "2026-12-27T11:54:10.509Z",
+      "note": "核对单次、批量及太守审批和本城留用预算。四类重建走现有付费审批，减产改动影响数字，原收支和审批控件仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll"
@@ -3458,11 +3484,12 @@
         "ui-materials/roundel.svg",
         "ui-theme.css",
         "ui-tokens.css",
+        "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.914Z",
-      "note": "实拍人才薪册三件请命和桌面、手机横屏都督任命。核对集市两城预估、任期、婉拒代价以及取消返回薪册。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T11:54:10.511Z",
+      "note": "核对人才接洽、求任和领军诉求。安置流民归人才委任，轮值只抵实际任事。请命、登用、薪俸及官阶沿用原入口。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
         "loyalty",
@@ -3567,8 +3594,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.920Z",
-      "note": "核对敌情、派遣、改线、报告与停止侦察。情报视图过滤外方都督和履历，侦察界面未增任期或人事操作。",
+      "reviewedAt": "2026-12-27T11:54:10.504Z",
+      "note": "核对敌情和侦察的委任、调整、查报与停止。轮值排除侦察中人员，敌情入口与路线选择流程保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3668,8 +3695,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.920Z",
-      "note": "核对敌情、派遣、改线、报告与停止侦察。情报视图过滤外方都督和履历，侦察界面未增任期或人事操作。",
+      "reviewedAt": "2026-12-27T11:54:10.504Z",
+      "note": "核对敌情和侦察的委任、调整、查报与停止。轮值排除侦察中人员，敌情入口与路线选择流程保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3764,8 +3791,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.920Z",
-      "note": "核对敌情、派遣、改线、报告与停止侦察。情报视图过滤外方都督和履历，侦察界面未增任期或人事操作。",
+      "reviewedAt": "2026-12-27T11:54:10.504Z",
+      "note": "核对敌情和侦察的委任、调整、查报与停止。轮值排除侦察中人员，敌情入口与路线选择流程保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3862,8 +3889,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.920Z",
-      "note": "核对敌情、派遣、改线、报告与停止侦察。情报视图过滤外方都督和履历，侦察界面未增任期或人事操作。",
+      "reviewedAt": "2026-12-27T11:54:10.504Z",
+      "note": "核对敌情和侦察的委任、调整、查报与停止。轮值排除侦察中人员，敌情入口与路线选择流程保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3960,8 +3987,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.928Z",
-      "note": "核对新增与调整部队、解散、临时编制、移除、讨贼及增援。领军加分只影响有请命时的推荐，原例没有请命，队伍编制和下令入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4058,8 +4085,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.928Z",
-      "note": "核对新增与调整部队、解散、临时编制、移除、讨贼及增援。领军加分只影响有请命时的推荐，原例没有请命，队伍编制和下令入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4156,8 +4183,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.928Z",
-      "note": "核对新增与调整部队、解散、临时编制、移除、讨贼及增援。领军加分只影响有请命时的推荐，原例没有请命，队伍编制和下令入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4265,9 +4292,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.915Z",
-      "note": "实拍张辽请领军，从请命打开许昌出征。下阶段仍由玩家选队、任命军团长、核对战前军情和粮需后下令。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
         "formation",
@@ -4367,8 +4394,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.928Z",
-      "note": "核对新增与调整部队、解散、临时编制、移除、讨贼及增援。领军加分只影响有请命时的推荐，原例没有请命，队伍编制和下令入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4465,8 +4492,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.928Z",
-      "note": "核对新增与调整部队、解散、临时编制、移除、讨贼及增援。领军加分只影响有请命时的推荐，原例没有请命，队伍编制和下令入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4570,8 +4597,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.928Z",
-      "note": "核对新增与调整部队、解散、临时编制、移除、讨贼及增援。领军加分只影响有请命时的推荐，原例没有请命，队伍编制和下令入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits",
@@ -4669,8 +4696,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.928Z",
-      "note": "核对新增与调整部队、解散、临时编制、移除、讨贼及增援。领军加分只影响有请命时的推荐，原例没有请命，队伍编制和下令入口不变。",
+      "reviewedAt": "2026-12-27T11:54:10.512Z",
+      "note": "核对驻兵、出征、讨伐和增援。编制兵力下限共用同一常量，轮值不占出征名额，部队操作与选将步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4770,8 +4797,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4870,8 +4897,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -4970,8 +4997,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5069,8 +5096,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5168,8 +5195,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -5268,8 +5295,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5367,8 +5394,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5466,8 +5493,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5565,8 +5592,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.929Z",
-      "note": "核对军团改令、驻守、返城、选路、行军、编制、拆合和整补。领军经历在实际执行后按天累计，原军团命令未增加步骤。",
+      "reviewedAt": "2026-12-27T11:54:10.514Z",
+      "note": "核对军团驻守、改令、归城、行军、拆合与整补。驻城轮值自动安排，未新增军团指令，原入口适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5659,8 +5686,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.516Z",
+      "note": "核对调任、携带物资、接力和分批运输。名册可标明守备，调离不另设换班确认，原选人和路线步骤可用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5752,8 +5779,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.516Z",
+      "note": "核对调任、携带物资、接力和分批运输。名册可标明守备，调离不另设换班确认，原选人和路线步骤可用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5846,8 +5873,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.516Z",
+      "note": "核对调任、携带物资、接力和分批运输。名册可标明守备，调离不另设换班确认，原选人和路线步骤可用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5940,8 +5967,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.516Z",
+      "note": "核对调任、携带物资、接力和分批运输。名册可标明守备，调离不另设换班确认，原选人和路线步骤可用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6038,8 +6065,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.518Z",
+      "note": "核对立即、办完再走、返回和取消等待。重建工作使用原事务冲突处理，轮值本身不产生付费冲突。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6137,8 +6164,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.518Z",
+      "note": "核对立即、办完再走、返回和取消等待。重建工作使用原事务冲突处理，轮值本身不产生付费冲突。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6235,8 +6262,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.518Z",
+      "note": "核对立即、办完再走、返回和取消等待。重建工作使用原事务冲突处理，轮值本身不产生付费冲突。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6329,8 +6356,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.931Z",
-      "note": "核对人员调任、运输批次、接力及立即执行、等待、返回和撤销。都督约束在太守任命入口，现有命令的资源与调任步骤保留。",
+      "reviewedAt": "2026-12-27T11:54:10.518Z",
+      "note": "核对立即、办完再走、返回和取消等待。重建工作使用原事务冲突处理，轮值本身不产生付费冲突。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6435,8 +6462,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.933Z",
-      "note": "核对外交目标、底线与使臣委任、解除和取消。太守请命确认会说明移除使臣委任，原外交页选人步骤保持。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -6542,8 +6569,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.933Z",
-      "note": "核对外交目标、底线与使臣委任、解除和取消。太守请命确认会说明移除使臣委任，原外交页选人步骤保持。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6647,8 +6674,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.933Z",
-      "note": "核对外交目标、底线与使臣委任、解除和取消。太守请命确认会说明移除使臣委任，原外交页选人步骤保持。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -6755,8 +6782,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.933Z",
-      "note": "核对外交目标、底线与使臣委任、解除和取消。太守请命确认会说明移除使臣委任，原外交页选人步骤保持。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6860,8 +6887,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.934Z",
-      "note": "核对外交批准、交涉否决、履约与释放、赎回和换俘。武将本方请命未加入外交条款或俘虏操作。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -6965,8 +6992,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.934Z",
-      "note": "核对外交批准、交涉否决、履约与释放、赎回和换俘。武将本方请命未加入外交条款或俘虏操作。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -7070,8 +7097,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.934Z",
-      "note": "核对外交批准、交涉否决、履约与释放、赎回和换俘。武将本方请命未加入外交条款或俘虏操作。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -7175,8 +7202,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.934Z",
-      "note": "核对外交批准、交涉否决、履约与释放、赎回和换俘。武将本方请命未加入外交条款或俘虏操作。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7280,8 +7307,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.934Z",
-      "note": "核对外交批准、交涉否决、履约与释放、赎回和换俘。武将本方请命未加入外交条款或俘虏操作。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7385,8 +7412,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.934Z",
-      "note": "核对外交批准、交涉否决、履约与释放、赎回和换俘。武将本方请命未加入外交条款或俘虏操作。",
+      "reviewedAt": "2026-12-27T11:54:10.520Z",
+      "note": "核对外交目标底线、使臣、交涉、履约和俘虏处置。守备排除实际使臣，原外交操作没有添加前置步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7479,8 +7506,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.936Z",
-      "note": "核对宝物授予、收回、装备和锁定。薪册答复不使用宝物交互，原有持有人与装备页仍适用。",
+      "reviewedAt": "2026-12-27T11:54:10.522Z",
+      "note": "核对宝物授予、回收、装备和锁定。城市耐久折减与战后委任不涉及宝物操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7573,8 +7600,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.936Z",
-      "note": "核对宝物授予、收回、装备和锁定。薪册答复不使用宝物交互，原有持有人与装备页仍适用。",
+      "reviewedAt": "2026-12-27T11:54:10.522Z",
+      "note": "核对宝物授予、回收、装备和锁定。城市耐久折减与战后委任不涉及宝物操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7667,8 +7694,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.936Z",
-      "note": "核对宝物授予、收回、装备和锁定。薪册答复不使用宝物交互，原有持有人与装备页仍适用。",
+      "reviewedAt": "2026-12-27T11:54:10.522Z",
+      "note": "核对宝物授予、回收、装备和锁定。城市耐久折减与战后委任不涉及宝物操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7761,8 +7788,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.936Z",
-      "note": "核对宝物授予、收回、装备和锁定。薪册答复不使用宝物交互，原有持有人与装备页仍适用。",
+      "reviewedAt": "2026-12-27T11:54:10.522Z",
+      "note": "核对宝物授予、回收、装备和锁定。城市耐久折减与战后委任不涉及宝物操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7828,8 +7855,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7895,8 +7922,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -7963,8 +7990,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8030,8 +8057,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8101,8 +8128,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8169,8 +8196,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8237,8 +8264,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8306,8 +8333,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8374,8 +8401,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -8442,8 +8469,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8509,8 +8536,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8576,8 +8603,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8643,8 +8670,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.937Z",
-      "note": "核对接战、守城编制与放弃、参战指挥、出阵及后备、城门、撤离、重置和开战。战略军团长历练不改变战前军议、布阵和开战操作。",
+      "reviewedAt": "2026-12-27T11:54:10.523Z",
+      "note": "核对战线受命、守城编制、指挥、布阵和开战。开战自动留存当班人数，不新增布阵或撤离操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8737,8 +8764,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8835,8 +8862,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -8928,8 +8955,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9028,8 +9055,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9128,8 +9155,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9228,8 +9255,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9324,8 +9351,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9417,8 +9444,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -9514,8 +9541,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9610,8 +9637,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.939Z",
-      "note": "核对战场查看、指引与变速、军略、撤退、援军、切线、战果和补任。请命在战略层记录，战场不弹出答复也不改军略操作。",
+      "reviewedAt": "2026-12-27T11:54:10.525Z",
+      "note": "核对战场观察、指引、变速、军略、撤退、援军、战线和战后补任。战损自动回写，破城对一处设施的影响在结算时生成，不改战场最后一帧。战后重建在城内委任办理，原战场步骤适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9730,8 +9757,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.944Z",
-      "note": "核对进行、旬收获、动态与日志、战史回放和整局结果。按旬奏报和每日督办沿用原展示位置，不额外打断时间推进。",
+      "reviewedAt": "2026-12-27T11:54:10.530Z",
+      "note": "核对推进、奏报、旬末收支、日志、回放与整局结果。新增战损记录和重建成果随原事务显示，不改变查看、继续或回放步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9844,8 +9871,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.946Z",
-      "note": "核对日志打开奏报、查看事项和返回。三类请命走已有的“查看诉求”直达薪册，原奏报实例仍适用，新增答复画面见安排人才工作。",
+      "reviewedAt": "2026-12-27T11:54:10.530Z",
+      "note": "核对推进、奏报、旬末收支、日志、回放与整局结果。新增战损记录和重建成果随原事务显示，不改变查看、继续或回放步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -9961,8 +9988,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.944Z",
-      "note": "核对进行、旬收获、动态与日志、战史回放和整局结果。按旬奏报和每日督办沿用原展示位置，不额外打断时间推进。",
+      "reviewedAt": "2026-12-27T11:54:10.530Z",
+      "note": "核对推进、奏报、旬末收支、日志、回放与整局结果。新增战损记录和重建成果随原事务显示，不改变查看、继续或回放步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -10076,8 +10103,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.944Z",
-      "note": "核对进行、旬收获、动态与日志、战史回放和整局结果。按旬奏报和每日督办沿用原展示位置，不额外打断时间推进。",
+      "reviewedAt": "2026-12-27T11:54:10.530Z",
+      "note": "核对推进、奏报、旬末收支、日志、回放与整局结果。新增战损记录和重建成果随原事务显示，不改变查看、继续或回放步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "civic",
@@ -10190,8 +10217,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.944Z",
-      "note": "核对进行、旬收获、动态与日志、战史回放和整局结果。按旬奏报和每日督办沿用原展示位置，不额外打断时间推进。",
+      "reviewedAt": "2026-12-27T11:54:10.530Z",
+      "note": "核对推进、奏报、旬末收支、日志、回放与整局结果。新增战损记录和重建成果随原事务显示，不改变查看、继续或回放步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10302,8 +10329,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.944Z",
-      "note": "核对进行、旬收获、动态与日志、战史回放和整局结果。按旬奏报和每日督办沿用原展示位置，不额外打断时间推进。",
+      "reviewedAt": "2026-12-27T11:54:10.530Z",
+      "note": "核对推进、奏报、旬末收支、日志、回放与整局结果。新增战损记录和重建成果随原事务显示，不改变查看、继续或回放步骤。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10354,8 +10381,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.947Z",
-      "note": "核对手动新建与读取、覆盖删除、导入导出。战略存档78增加履历与都督任命校验，当前版本存档按钮、槽位和确认方式没有改变。",
+      "reviewedAt": "2026-12-27T11:54:10.532Z",
+      "note": "核对手动存读、覆盖、删除及文件进出。战略存档79校验战损与轮值，当前存档的操作路径与确认界面保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10407,8 +10434,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.947Z",
-      "note": "核对手动新建与读取、覆盖删除、导入导出。战略存档78增加履历与都督任命校验，当前版本存档按钮、槽位和确认方式没有改变。",
+      "reviewedAt": "2026-12-27T11:54:10.532Z",
+      "note": "核对手动存读、覆盖、删除及文件进出。战略存档79校验战损与轮值，当前存档的操作路径与确认界面保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10460,8 +10487,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.947Z",
-      "note": "核对手动新建与读取、覆盖删除、导入导出。战略存档78增加履历与都督任命校验，当前版本存档按钮、槽位和确认方式没有改变。",
+      "reviewedAt": "2026-12-27T11:54:10.532Z",
+      "note": "核对手动存读、覆盖、删除及文件进出。战略存档79校验战损与轮值，当前存档的操作路径与确认界面保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10512,8 +10539,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.947Z",
-      "note": "核对手动新建与读取、覆盖删除、导入导出。战略存档78增加履历与都督任命校验，当前版本存档按钮、槽位和确认方式没有改变。",
+      "reviewedAt": "2026-12-27T11:54:10.532Z",
+      "note": "核对手动存读、覆盖、删除及文件进出。战略存档79校验战损与轮值，当前存档的操作路径与确认界面保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10564,8 +10591,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.947Z",
-      "note": "核对手动新建与读取、覆盖删除、导入导出。战略存档78增加履历与都督任命校验，当前版本存档按钮、槽位和确认方式没有改变。",
+      "reviewedAt": "2026-12-27T11:54:10.532Z",
+      "note": "核对手动存读、覆盖、删除及文件进出。战略存档79校验战损与轮值，当前存档的操作路径与确认界面保持不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10616,8 +10643,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.949Z",
-      "note": "核对音画设置、指引入口和指引偏好，新增的请命面板及说明不改这些页面的控件与开关。",
+      "reviewedAt": "2026-12-27T11:54:10.534Z",
+      "note": "核对声音表现、查阅指引及偏好开关。重建界面只扩展委任内容，设置和指引入口不受影响。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10678,8 +10705,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.949Z",
-      "note": "核对音画设置、指引入口和指引偏好，新增的请命面板及说明不改这些页面的控件与开关。",
+      "reviewedAt": "2026-12-27T11:54:10.534Z",
+      "note": "核对声音表现、查阅指引及偏好开关。重建界面只扩展委任内容，设置和指引入口不受影响。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -10732,8 +10759,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T09:18:25.949Z",
-      "note": "核对音画设置、指引入口和指引偏好，新增的请命面板及说明不改这些页面的控件与开关。",
+      "reviewedAt": "2026-12-27T11:54:10.534Z",
+      "note": "核对声音表现、查阅指引及偏好开关。重建界面只扩展委任内容，设置和指引入口不受影响。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

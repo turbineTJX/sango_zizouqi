@@ -164,6 +164,8 @@
     {
       "name": "内政人事",
       "sources": [
+        "war-recovery.mjs",
+        "war-recovery-view.mjs",
         "district-governance.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
@@ -230,6 +232,7 @@
     {
       "name": "人才工作",
       "sources": [
+        "war-recovery.mjs",
         "city-opportunities.mjs",
         "technology-opportunities.mjs",
         "city-opportunities-view.mjs",

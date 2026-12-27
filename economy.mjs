@@ -1,3 +1,4 @@
+import {productionFactor} from './war-recovery.mjs';
 import {committedCityGold as cityGoldCommitment,supportedSoldiers} from './city-commitments.mjs';
 import {cityTroopUnlocked,technologyIncomeBonus,TECHS,localTechnologies,requiredTechnologyBuildingLevel,cityHasWater} from './city-technology.mjs';
 import {BUILDINGS} from './domestic-designs.mjs';
@@ -26,7 +27,7 @@ export const economicWorkScale=ability=>ECONOMY_RULES.work.base+ability/ECONOMY_
 export const reserveWorkScale=ability=>ECONOMY_RULES.work.base+ability/ECONOMY_RULES.recruitment.workAbilityDivisor;
 // Shared physical work throughput. Extra officers, cooperation and traits can
 // fill this allowance sooner, but cannot mint unlimited local resources.
-export function cityWorkLimit(s,c,key,multiplier=1){const p=ECONOMY_RULES.development;return Math.floor((p.workValueBase+productiveBuildingLevel(s,c,resourceBuilding[key])*p.workValuePerLevel)*(1+technologyIncomeBonus(c,key))/ECONOMY_RULES.value[key]*(key==='manpower'?ECONOMY_RULES.recruitment.workCapacityMultiplier:1)*Math.max(1,Math.min(MAX_WORK_CAPACITY,multiplier)));}
+export function cityWorkLimit(s,c,key,multiplier=1){const p=ECONOMY_RULES.development;return Math.floor((p.workValueBase+productiveBuildingLevel(s,c,resourceBuilding[key])*p.workValuePerLevel)*(1+technologyIncomeBonus(c,key))*productionFactor(c,key)/ECONOMY_RULES.value[key]*(key==='manpower'?ECONOMY_RULES.recruitment.workCapacityMultiplier:1)*Math.max(1,Math.min(MAX_WORK_CAPACITY,multiplier)));}
 export const cityWorkRemaining=(s,c,key,multiplier=1)=>Math.max(0,cityWorkLimit(s,c,key,multiplier)-(c.domestic.production.turn===campaignTurn(s.campaign.day)?c.domestic.production[key]:0));
 export function creditCityWork(s,c,key,amount,multiplier=1){
  const actual=Math.max(0,Math.floor(Math.min(amount,cityWorkRemaining(s,c,key,multiplier))));

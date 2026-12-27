@@ -1,6 +1,7 @@
 import {TROOP_CAPACITY_RULES as capacity} from './data/design/progression.mjs';
 
 export const MAX_ARMY_UNITS = 10;
+export const MIN_UNIT_TROOPS = 1000;
 export const formedUnitCount = units => units.filter(u => u.troops > 0).length;
 
 // Only a positive allocation can turn a follower into another formed unit.

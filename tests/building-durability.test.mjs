@@ -13,6 +13,7 @@ import {hexNeighbors} from '../hex-grid.mjs';
 import {canStrikeFrom} from '../engagement.mjs';
 import {lockDeployment,stepBattle,issueCommand} from '../engine.mjs';
 import {peacefulCities,invadeFromGuandu} from './helpers/field-campaign.mjs';
+import {assignWatches} from '../war-recovery.mjs';
 import {setBuildingLevel} from './building-fixtures.mjs';
 import {fundCities} from './resource-fixtures.mjs';
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
@@ -63,7 +64,7 @@ test('a destroyed watchtower stops its sight until genuine military repairs rest
  beginExecution(s);assert.equal(c.project.key,'watchtower');assert.equal(assignmentFor(s,u.id).action.key,'repair');for(let i=0;i<30&&!buildingDurability(c,'watchtower').hp;i++)days(s,1);assert.ok(buildingDurability(c,'watchtower').hp>0);assert.equal(cityVisionRadius(c,22),32);restore(s);
 });
 test('destroyed facilities cease production and become operational after actual repair',()=>{
- const {s,c}=fixture({key:'commerce',level:1,hp:0});assert.equal(productiveBuildingLevel(s,c,'commerce'),0);beginExecution(s);days(s,1);assert.equal(buildingDurability(c,'commerce').hp,Math.round(1000/ACTIONS.build_commerce.days));assert.equal(productiveBuildingLevel(s,c,'commerce'),1);restore(s);
+ const {s,c}=fixture({key:'commerce',level:1,hp:0});assert.equal(productiveBuildingLevel(s,c,'commerce'),0);beginExecution(s);days(s,1);assert.equal(buildingDurability(c,'commerce').hp,Math.round(1000/ACTIONS.build_commerce.days));assert.equal(productiveBuildingLevel(s,c,'commerce'),Math.round(1000/ACTIONS.build_commerce.days)/1000);restore(s);
 });
 
 test('market construction spans multiple turns and resumes paid progress deterministically',()=>{
@@ -89,7 +90,7 @@ test('battle buildings preserve real damage and map repairs back to the same phy
  const next=campaignBattleBuildings(s,c.id,0);next.find(a=>a.kind==='commerce').hp=300;writeBattleBuildingDamage(s,{buildings:next});assert.equal(buildingDurability(c,'commerce').hp,300);restore(s);
 });
 test('actual siege attacks a functioning tower, preserves civilian works and returns physical damage after retreat',()=>{
- const s=newCampaign(81),c=s.cities.find(c=>c.id==='xuchang');setBuildingLevel(c,'commerce',1,c.id,{hp:400});setBuildingLevel(c,'arrowTower',1,c.id,{hp:400});gateDurability(c).hp=8000;invadeFromGuandu(s);beginExecution(s);let r;
+ const s=newCampaign(81),c=s.cities.find(c=>c.id==='xuchang');setBuildingLevel(c,'commerce',1,c.id,{hp:400});setBuildingLevel(c,'arrowTower',1,c.id,{hp:400});gateDurability(c).hp=8000;assignWatches(s);invadeFromGuandu(s);beginExecution(s);let r;
  for(let i=0;i<8&&!r;i++){advanceCampaignDay(s);r=activeBattles(s).find(r=>r.cityId===c.id&&r.kind==='siege');}
  assert.ok(r);assert.equal(r.battle.siege.gate.hp,8000);assert.equal(r.battle.buildings.find(a=>a.kind==='commerce').hp,400);chooseEncounter(s,r.id,true);lockDeployment(r.battle);restore(s);
  const b=r.battle,units=b.sides.flatMap(side=>side.units),attacker=b.sides[r.attackSide].units.find(u=>u.status==='active'&&u.type==='archer')||b.sides[r.attackSide].units.find(u=>u.status==='active'),occupied=new Set(units.filter(u=>u.status==='active'&&u.side===r.attackSide&&u!==attacker).map(u=>u.x+':'+u.y));
@@ -98,5 +99,7 @@ test('actual siege attacks a functioning tower, preserves civilian works and ret
  Object.assign(attacker,{...contact,cooldown:0,intent:0});advanceCampaignStep(s);restore(s);assert.ok(tower.hp<400);assert.equal(b.buildings.find(a=>a.kind==='commerce').hp,400);
  if(!r.battle.result)issueCommand(r.battle,'retreat',null,r.attackSide);chooseEncounter(s,r.id,false);
  for(let i=0;i<400&&!r.settled;i++){if(s.campaign.phase==='planning')beginExecution(s);advanceCampaignStep(s);}
- assert.ok(r.settled);assert.equal(gateDurability(c).hp,r.battle.siege.gate.hp);assert.ok(r.report.buildings.length>0);restore(s);
+ assert.ok(r.settled);assert.equal(gateDurability(c).hp,r.battle.siege.gate.hp);assert.ok(r.report.buildings.length>0);
+ assert.ok(r.cityWatch>0);assert.deepEqual(r.report.warDamage,[c.id]);
+ assert.equal(c.domestic.war.disorder,4-Math.min(2,r.cityWatch));assert.equal(c.order,80-c.domestic.war.disorder);restore(s);
 });

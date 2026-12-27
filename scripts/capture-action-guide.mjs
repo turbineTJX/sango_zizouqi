@@ -80,6 +80,7 @@ if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','cam
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
 if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
+if(group==='warRecovery')files.push('tests/helpers/war-damage.mjs','war-recovery.mjs','war-recovery-view.mjs','domestic-direction-view.mjs','strategic-view.mjs','strategic.css','domestic.mjs','data/design/domestic-actions.mjs');
 if(group==='officeCommand')files.push('office-view.mjs','office-decisions.mjs','district-governance.mjs','governor-supervision.mjs','officer-career.mjs','payroll-view.mjs','strategic.css','talent-lifecycle.mjs','data/design/talent-loyalty.mjs');
 if(group==='balanceCareer')files.push('talent-search.mjs','activity-nodes.mjs','reward-presentation.mjs','officer-salaries.mjs','officer-career.mjs','talent-lifecycle.mjs','payroll-view.mjs','strategic.css','diplomatic-balance.mjs','diplomacy-view.mjs','diplomatic-proposals.mjs','data/design/diplomacy-rules.mjs','data/design/talent-loyalty.mjs');
 if(group==='statecraft')files.push('talent-core.mjs','talent-lifecycle.mjs','domestic.mjs','ui-detail-table.mjs','strategic.css','strategic-vision.mjs','strategic-command.mjs','diplomacy.mjs','diplomacy-view.mjs','talent-view.mjs','diplomatic-proposals.mjs','data/design/diplomacy-rules.mjs');
@@ -574,6 +575,34 @@ const groups={
   assert.ok(text.replace(/\s+/g,' ').includes(`耐久 ${(1000+completed).toLocaleString('zh-CN')} / 2,000`),text);
   await waitForMap();
   await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
+ },
+ async warRecovery(){
+  const {damagedCity}=await import('../tests/helpers/war-damage.mjs');
+  const demo=damagedCity();
+  await load(demo,'演示局，许昌受过战火，市场剩余一半耐久，城防受损。');
+  const first=await save();
+  await city();await click('city-domestic');
+  const panel=page.locator('.war-recovery');
+  await panel.waitFor();
+  assert.equal(await panel.locator('.recovery-card').count(),4);
+  assert.match(await panel.innerText(),/治安 56/);
+  await shot('recovery-city','许昌的战后损失、受损设施与四个重建方向');
+  await page.setViewportSize({width:844,height:390});
+  await panel.scrollIntoViewIfNeeded();
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  await shot('recovery-mobile','在手机横屏上比较复耕、复市、巡防和安置所需人手');
+  await page.setViewportSize({width:1440,height:900});
+  await panel.locator('[data-direction="agriculture"]').click();
+  await page.locator('.domestic-direction-detail .recovery-hint').waitFor();
+  assert.match(await page.locator('.recovery-hint').innerText(),/复耕荒田/);
+  await shot('recovery-farms','农业委任中查看复耕费用与实际可恢复的损失');
+  await page.locator('.domestic-slots .empty:not([disabled])').first().click();
+  await page.locator('[data-personnel-choice]').first().waitFor();
+  await click('close');
+  assert.deepEqual((await save()).cities,first.cities);
+  await load(damagedCity(),'演示局，受损许昌的轮值守军。');
+  await city();await click('city-domestic');await page.locator('.watch-list summary').click();
+  await shot('recovery-guard','轮值守备计入任事，调离或改任后由其他部队接班');
  },
  async officeCommand(){
   const {officeScenario,districtId,governorId,commanderId}=await import('../tests/helpers/office-petitions.mjs');

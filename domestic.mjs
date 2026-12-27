@@ -44,6 +44,7 @@ import {relationshipInfo} from './relationships.mjs';
 import {canFundHire} from './personnel-budget.mjs';
 import {earnEndorsement,expectedGrade,persuasionStep,knownTalentWorld,serviceProgress,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
 import {initializeTalent,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
+import {newWarDamage,validWarDamage,assignWatches,validWatch,sufferSiegeDay,restoreCommunity,warLabels} from './war-recovery.mjs';
 import {finishDistrictDay} from './officer-career.mjs';
 import {unknownTalent,discoverTalent,seekIntroductions,report as talentReport} from './talent-search.mjs';
 import {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
@@ -79,7 +80,7 @@ export function initializeDomestic(s){
  const occupied=new Set([...preparedUnits(s).map(u=>u.id),...s.armies.flatMap(a=>a.units.map(u=>u.id)),...s.campaign.idle.map(o=>o.unit.id)]);
  for(const c of s.cities){
   Object.assign(c,{workshop:0,clinic:0,drill:0,hall:0,arrowTower:0,musicStage:0,aidCamp:0});
-  c.domestic={owner:c.owner,approvalGovernor:null,techs:[],research:null,watchtowerPosition:null,staffingExpansion:{construction:0,technology:0},effects:[],opportunities:[],reserved:0,cooldowns:{},preparation:{intent:null,shield:null}};
+  c.domestic={owner:c.owner,war:newWarDamage(),watch:[],approvalGovernor:null,techs:[],research:null,watchtowerPosition:null,staffingExpansion:{construction:0,technology:0},effects:[],opportunities:[],reserved:0,cooldowns:{},preparation:{intent:null,shield:null}};
   c.domestic.buildingSites=Object.fromEntries(Object.keys(BUILDINGS).map(key=>[key,[]]));
   c.domestic.production={turn:s.turn,gold:0,grain:0,manpower:0};
   initializeBuildingDurability(c);
@@ -97,6 +98,7 @@ const saleGold=(amount,work,factor=1,quantity=1)=>Math.floor(amount*.18*(factor>
 function proposalEffect(c,u,p,def){
  const work=workProfile(taskTraits(u,def),def,p.pick.targetId);
  switch(def.kind){
+  case 'restore':return '普通成功减少'+warLabels[def.value]+Math.min(def.power,c.domestic.war[def.value])+'点，按实际受损量封顶';
   case 'build':return buildingWorkMode(c,def.value,p.siteId)==='repair'?'修复设施耐久，恢复设施效用':BUILDINGS[def.value].description;
   case 'research':return TECHS[p.pick.targetId].description+technologyUseText(p.pick.targetId);
   case 'effect':{
@@ -394,6 +396,7 @@ function completionAvailable(s,c,x){
  const def=ACTIONS[x.key],d=s.campaign.domestic;
  if(def.opportunity&&!c.domestic.opportunities.some(e=>e.kind===def.opportunity&&e.expires>=day(s)))return false;
  switch(def.kind){
+  case 'restore':return c.domestic.war[def.value]>0;
   case 'build':return c.project?.actionId===x.id&&(c.project.mode==='repair'||canExpandBuilding(s,c,def.value,x.siteId))&&constructionSiteAvailable(s,c,x.siteId);
   case 'repair':return c.project?.actionId===x.id;
   case 'heal':return canProvideTreatment(s,c,x.traitIds);
@@ -509,6 +512,12 @@ function complete(s,a,c){
  let result=factor>=1?'成功':factor>0?'部分达成':'失败',details='',effectiveTrade=false,actual=0,refund=0,saleGross=0,saleFee=0,reward=null;
  if(!valid){details=['hire','persuade'].includes(def.kind)?completeTalentProject(s,a,c,0).details:'目标或执行条件已失效，没有新增成果';if(def.kind==='research'&&c.domestic.research?.type===x.targetId){actual=x.researchActual;details=`研究目标或机会已失效，本轮停止；累计已完成${progressText(c.domestic.research.progress)}%，保留实际进度与已付费用，下轮接续不重复收费`;}if(def.kind==='recruit'){release(s,c,x);if(x.recruitMode==='replenish')refund=x.cost-x.baseCost;}else if(x.key==='buy')refund=Math.max(0,x.cost-def.cost+300);addCityGold(s,c,refund);}
  else switch(def.kind){
+  case 'restore':{
+   const key=def.value,loss=c.domestic.war[key];
+   actual=restoreCommunity(c,key,boost(def.power*factor,loss));
+   details=warLabels[key]+'从'+loss+'降至'+c.domestic.war[key]+(key==='disorder'?'，治安恢复至'+c.order:'%');
+   break;
+  }
   case 'build':if(factor>=1){const before=cityBaseIncome(s,c),level=localBuildingLevel(c,def.value,x.siteId),mode=c.project.mode,beforeHp=c.project.startedHp;restoreBuilding(c,def.value,x.siteId,1);creditWorkMerit(s,a,c,c.project,buildingDurability(c,def.value,x.siteId).hp-c.project.meritOriginHp);if(mode==='build'){c[def.value]++;if(x.siteId!==c.id)c.domestic.buildingSites[def.value].push(x.siteId);}c.project=null;expandDomesticStaffing(c);const after=cityBaseIncome(s,c);reward={kind:'building',mode,beforeHp,afterHp:buildingDurability(c,def.value,x.siteId).hp,maxHp:buildingDurability(c,def.value,x.siteId).maxHp,buildingKey:def.value,siteId:x.siteId,beforeLevel:level,afterLevel:localBuildingLevel(c,def.value,x.siteId),incomeDelta:Object.fromEntries(['gold','grain','manpower'].map(k=>[k,after[k]-before[k]]))};refund=Math.min(savingLimit(x.cost)-(x.teamSaved||0),Math.floor(x.cost*(factor>1?(work.criticalRefund??.15):(work.completionRefund||0))));if(refund)addCityGold(s,c,refund);details=`${buildingSiteName(s,x.siteId)}的${BUILDINGS[def.value].name}${mode==='repair'?'已修复':'已建成'}，${c.name}设施合计${c[def.value]}级${refund?'，完工节省'+refund+'金':''}`;}
    else {x.remaining=work.setbackDays??Math.ceil(def.days*ECONOMY_RULES.work.constructionSetbackShare);c.project.remaining=x.remaining/10;details=`工程受阻，保留进度，延长${x.remaining}天，不追加费用`; }break;
   case 'cash':{const raw=Math.round(def.value*factor*economicWorkScale(domesticAbility(o.unit,def))*(1+technologyIncomeBonus(c,'gold')));actual=creditCityWork(s,c,'gold',raw>x.cost?boost(raw,Infinity,Math.round,'gold'):raw,productionCapacity);addCityGold(s,c,actual);details=`收入${actual}金，净${actual>=x.cost?'收益':'亏损'}${Math.abs(actual-x.cost)}金`;break;}
@@ -581,7 +590,7 @@ function complete(s,a,c){
   case 'reassure':{const d=s.campaign.domestic,u=ownTargets(s,c).find(u=>u.id===x.targetId);if(u){const d=s.campaign.domestic,g=residentOfficer(s,c.governor),bonus=Math.max(domesticEffects(g?.location===c.id&&g?.faction===c.owner?g.unit:null).relief||0,domesticEffects(o.unit).relief||0);actual=Math.max(0,Math.min(reassuranceCap(s,u.id)-(d.loyalty[u.id]??85),Math.floor((def.value+bonus)*factor*workQuantity(factor,work)*incidentModifiers(s,a).quantity)));d.loyalty[u.id]=(d.loyalty[u.id]??85)+actual;}const primary=actual;let others=0;if(primary>0&&factor>=1&&work.secondaryTargets){const targets=ownTargets(s,c).filter(v=>v.id!==x.targetId&&!targetBusy(s,v.id,c.owner)&&(d.loyalty[v.id]??85)<85&&reassuranceCap(s,v.id)>(d.loyalty[v.id]??85)).sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id)).slice(0,work.secondaryTargets);for(const v of targets){const n=Math.max(0,Math.min(reassuranceCap(s,v.id)-(d.loyalty[v.id]??85),Math.floor(primary*work.secondaryFraction)));d.loyalty[v.id]=(d.loyalty[v.id]??85)+n;others+=n;}}actual+=others;details=`原目标忠诚提高${primary}${others?'；其他本城目标合计提高'+others:''}`;break;}
  }
  if(coop&&!['research','repair'].includes(def.kind)){
-  const metric=({cash:'金收入',grain:'入仓粮食',research:'研究进度',recruit:'征募人数',heal:'恢复人数',repair:'城防耐久',effect:'临时产出倍率',discount:'建设折扣',prepare:'守城准备'})[def.kind]||'成功把握';
+  const metric=({restore:'消除战损',cash:'金收入',grain:'入仓粮食',research:'研究进度',recruit:'征募人数',heal:'恢复人数',repair:'城防耐久',effect:'临时产出倍率',discount:'建设折扣',prepare:'守城准备'})[def.kind]||'成功把握';
   if(coop.mode==='chance'){changed||=actual>0||valid&&factor>=1&&['hire','persuade'].includes(def.kind);settleCooperation(s,a,c,coop,baseChance*100,chance*100,metric,changed&&factor>baseFactor);}
   else settleCooperation(s,a,c,coop,coopBefore,coopAfter,metric);
  }
@@ -667,6 +676,8 @@ export function finishDomesticDay(s){
  if(s.campaign.domestic.lastFinishedDay===day(s))return;
  closeDomesticApproval(s);
  advanceOfficerMissions(s);reconcileDomestic(s);
+ assignWatches(s);
+ sufferSiegeDay(s,emit);
  finishTalentDay(s,cancelDomestic,{deferResignations:true});
  planDomesticIncidents(s,{available:completionAvailable,emit});planCooperation(s);
  for(const a of [...s.campaign.domestic.assignments]){if(!s.campaign.domestic.assignments.includes(a)||!a.action)continue;const c=town(s,a.cityId),x=a.action,u=domesticOfficer(s,a.officerId)?.unit,m=u?.mission;
@@ -783,6 +794,8 @@ export function validateDomestic(s){
  const map=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const occupiedSites=new Set();
  for(const c of s.cities){
+  fail(validWarDamage(c),'城市战损或治安无效');
+  fail(validWatch(c,day(s),OFFICER_BY_ID),'驻防轮值无效');
   fail(validDomesticStaffingExpansion(c),'内政扩容记录无效');
   for(const direction of Object.keys(DIRECTIONS))fail(d.assignments.filter(a=>a.cityId===c.id&&a.direction===direction).length<=domesticStaffingLimit(c),'内政委任超过人数上限');
   if(c.domestic.research)fail(validWorkMerit(c.domestic.research),'研究功绩记录无效');

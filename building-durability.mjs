@@ -1,3 +1,5 @@
+import {CAMPAIGN_TIME} from './campaign-calendar.mjs';
+import {WAR_RECOVERY_RULES} from './data/design/domestic-actions.mjs';
 import {ensureWatchtowerPosition} from './regional-watchtower.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
 import {DURABLE_BUILDINGS,buildingUnitHp,completedLevel,completedBuildingHp,buildingDurability,buildingWorkMode} from './building-condition.mjs';
@@ -64,14 +66,44 @@ export function campaignBattleBuildings(s,siteId,side,factions=null){
  }
  return result;
 }
-export function writeBattleBuildingDamage(s,b){
- const changed=[];
+// Losing the city after a fought siege exposes one production site. Use
+// only the gate damage from this battle, not the gate's pre-war condition.
+// The tactical replay retains its final frame. Occupation damage is a
+// separate, identified entry in the settlement, never a second direct hit.
+function siteAtFall(b,c){
+ if(!b.siege||!b.tick||!c||c.owner==='neutral')return null;
+ const {fall,economic}=WAR_RECOVERY_RULES,gate=b.siege.gate;
+ const sites=b.buildings.filter(a=>a.source?.cityId===c.id&&a.source.siteId===c.id&&economic.includes(a.kind));
+ if(sites.some(a=>a.hp<a.initialHp))return null;
+ const breach=Math.max(0,gate.initialHp-gate.hp);
+ const exposed=breach?'barracks':b.tick>=CAMPAIGN_TIME.stepsPerDay*fall.longDays?'farm':'commerce';
+ const target=sites.filter(a=>a.hp>0&&completedLevel(c,a.kind,c.id)>0)
+  .sort((a,b)=>a.hp*b.maxHp-b.hp*a.maxHp||Number(b.kind===exposed)-Number(a.kind===exposed)||economic.indexOf(a.kind)-economic.indexOf(b.kind))[0];
+ if(!target)return null;
+ const percent=Math.min(100,fall.basePercent+Math.floor(breach*100*fall.gateMultiplier/gate.maxHp));
+ return {target,damage:Math.min(target.hp,Math.ceil(target.maxHp*percent/100))};
+}
+export function writeBattleBuildingDamage(s,b,capturedCity=null){
+ const changed=[],fall=siteAtFall(b,capturedCity);
  for(const a of [...(b.siege?.gate?[b.siege.gate]:[]),...(b.buildings||[])]){
   const source=a.source;if(!source)continue;
   const c=s.cities.find(c=>c.id===source.cityId),record=c?.buildings?.[source.key]?.[source.siteId];
   if(!record||record.maxHp!==a.maxHp)throw new Error('战场建筑与建设地点不一致');
-  record.hp=a.hp;
-  if(a.hp!==a.initialHp)changed.push({...source,before:a.initialHp,hp:a.hp,maxHp:a.maxHp});
+  const fallDamage=fall?.target===a?fall.damage:0;
+  record.hp=a.hp-fallDamage;
+  if(record.hp===a.initialHp)continue;
+  const loss={...source,before:a.initialHp,hp:record.hp,maxHp:a.maxHp};
+  if(fallDamage)loss.fallDamage=fallDamage;
+  const {key,siteId}=source;
+  // Losing the entire site destroys one completed economic level. Keep
+  // one ruined foundation and never invalidate an already paid project.
+  if(!record.hp&&a.initialHp>0&&WAR_RECOVERY_RULES.economic.includes(key)&&completedLevel(c,key,siteId)>1&&
+     !(c.project?.key===key&&c.project.siteId===siteId)){
+   const sites=c.domestic.buildingSites[key];
+   if(siteId!==c.id)sites.splice(sites.indexOf(siteId),1);
+   c[key]--;record.maxHp-=buildingUnitHp(key);loss.levelLost=1;
+  }
+  changed.push(loss);
  }
  return changed;
 }

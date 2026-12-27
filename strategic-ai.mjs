@@ -8,6 +8,7 @@ import {reconcileDiplomaticOrigins} from './ai-policy/diplomatic-handoff.mjs';
 import {operationObservationContext,rememberOperationObservation} from './ai-policy/operation-observation.mjs';
 import {queuedSupplyCompatible} from './ai-policy/queued-supply.mjs';
 import {troopCapacity,MAX_ARMY_UNITS} from './troop-capacity.mjs';
+import {reliefPosts} from './war-recovery.mjs';
 import {MIN_UNIT_TROOPS} from './troop-allocation.mjs';
 import {readyStrength,musterReserve,fedRecruits} from './ai-policy/unit-readiness.mjs';
 import {withFactionTask,frontlineMissions,frontlineCompatible,transferFrontlineToConcentration,reviewFrontlineMissions,handoffFrontlineToPlan,coordinationPairs,closeFrontlineMission,assignFrontlineDuty,captureMethod} from './ai-policy/faction-coordination.mjs';
@@ -1591,17 +1592,18 @@ function policy_planStrategicPersonnel(s,faction){
  const cities=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id));
  const roles=new Map(cities.map(c=>[c.id,personnelCityRole(s,c)]));
  const residents=c=>cityPersonnel(s,c.id).filter(o=>!o.unit.scouting&&!busy(s,o.unit.id));
+ const rebuilding=c=>Object.values(c.domestic.war).some(Boolean);
  const needs=new Set(frontlineDemand(s,faction).map(c=>c.id));
- for(const c of [...cities].sort((a,b)=>Number(needs.has(b.id))-Number(needs.has(a.id))||residents(a).length-residents(b).length||a.id.localeCompare(b.id))){
+ for(const c of [...cities].sort((a,b)=>Number(rebuilding(b))-Number(rebuilding(a))||Number(needs.has(b.id))-Number(needs.has(a.id))||residents(a).length-residents(b).length||a.id.localeCompare(b.id))){
   const personnelArrival=o=>!o.convoyCycle&&!['gold','grain','manpower'].some(k=>o.cargo?.[k]>0);
   if(s.campaign.ai.staffing.some(p=>p.faction===faction&&p.cityId===c.id)||s.campaign.idle.some(o=>o.faction===faction&&o.destination===c.id&&personnelArrival(o))||s.campaign.domestic.orders.some(q=>q.faction===faction&&q.kind==='transfer'&&q.target===c.id&&personnelArrival(q)))continue;
   const slots=new Map(Object.keys(DIRECTIONS).map(d=>[d,domesticStaffing(s,c.id,d)]));
-  const directions=Object.keys(DIRECTIONS).filter(d=>slots.get(d).remaining&&slots.get(d).used<(['agriculture','commerce','military'].includes(d)?ECONOMY_RULES.ai.economicWorkersPerDirection:1));if(!directions.length)continue;
+  const directions=Object.keys(DIRECTIONS).filter(d=>slots.get(d).remaining&&slots.get(d).used<(c.domestic.war[reliefPosts[d]]?2:['agriculture','commerce','military'].includes(d)?ECONOMY_RULES.ai.economicWorkersPerDirection:1));if(!directions.length)continue;
   // Match the first lawful vacancy/source/officer. Expensive hypothetical work
   // is checked only for the current match, never for every officer/job pair.
   const best=withPlanningQueries(s,()=>{
    const foodPriority=cityNeedsAgriculture(s,c),cashPriority=cityNeedsCommerce(s,c);
-   directions.sort((a,b)=>(foodPriority?Number(b==='agriculture')-Number(a==='agriculture'):0)||(cashPriority?Number(b==='commerce')-Number(a==='commerce'):0)||(needs.has(c.id)?Number(b==='military')-Number(a==='military'):0)||slots.get(a).used-slots.get(b).used);
+   directions.sort((a,b)=>Number(!!c.domestic.war[reliefPosts[b]])-Number(!!c.domestic.war[reliefPosts[a]])||(foodPriority?Number(b==='agriculture')-Number(a==='agriculture'):0)||(cashPriority?Number(b==='commerce')-Number(a==='commerce'):0)||(needs.has(c.id)?Number(b==='military')-Number(a==='military'):0)||slots.get(a).used-slots.get(b).used);
    const donors=cities.filter(x=>x.id!==c.id&&(needs.has(c.id)&&rearOperatingSurplus(s,x)||residents(x).length>residents(c).length+1)).sort((a,b)=>
     (roles.get(c.id)==='rear'?Number(roles.get(a.id)==='front')-Number(roles.get(b.id)==='front'):0)||Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y)||a.id.localeCompare(b.id));
    const paths=new Map();
@@ -1622,7 +1624,8 @@ function policy_planStrategicPersonnel(s,faction){
      const match=rankOfficerCandidates(preview,[u],{task:'domestic',city:c.id,direction})[0];if(!match?.recommendation.available)continue;
      if(u.troops>0&&fromProfile.role==='front'&&roles.get(c.id)==='rear'){
       const shortages=strategicCityBudget(s,c).budget.fundingShortages;
-      if(!(direction==='agriculture'&&shortages.grain>0||direction==='commerce'&&shortages.gold>0))continue;
+      const essential=!slots.get(direction).used&&residents(c).length<4&&residents(from).length>=8;
+      if(!(essential||c.domestic.war[reliefPosts[direction]]||direction==='agriculture'&&shortages.grain>0||direction==='commerce'&&shortages.gold>0))continue;
      }
      return {from,u,path,direction};
     }

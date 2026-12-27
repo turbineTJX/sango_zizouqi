@@ -41,9 +41,11 @@ import {DIPLOMACY_DIRECTIONS} from './data/design/diplomacy-rules.mjs';
 import {aptitudeColumns,aptitudeGrade} from './aptitude-display.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const OFFICER_STATS=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
+import {watchOfficers} from './war-recovery.mjs';
 export function campaignOfficers(s){
  const town=id=>mapNode(s,id)?.name||'—',rows=new Map();
- const appointments=id=>{const a=assignmentFor(s,id),d=diplomaticAssignment(s,id);return [s.cities.some(c=>c.governor===id)?'太守':'',a?DIRECTIONS[a.direction]+'负责人':'',scoutAssignment(s,id)?'侦察负责人':'',d?DIPLOMACY_DIRECTIONS[d.direction].name+'使臣':''].filter(Boolean);};
+ const guard=new Set(s.cities.filter(c=>c.owner===playerFaction(s)).flatMap(c=>watchOfficers(c,s).map(u=>u.id)));
+ const appointments=id=>{const a=assignmentFor(s,id),d=diplomaticAssignment(s,id);return [s.cities.some(c=>c.governor===id)?'太守':'',guard.has(id)&&!a&&!d&&!scoutAssignment(s,id)?'轮值守备':'',a?DIRECTIONS[a.direction]+'负责人':'',scoutAssignment(s,id)?'侦察负责人':'',d?DIPLOMACY_DIRECTIONS[d.direction].name+'使臣':''].filter(Boolean);};
  for(const o of cityUnitRows(s).filter(o=>o.faction===playerFaction(s)))rows.set(o.unit.id,{...o,home:o.unit.homeCity,place:town(o.location),status:'驻城部队',duty:appointments(o.unit.id).join(' · ')||'—',appointments:appointments(o.unit.id)});
  for(const a of s.armies.filter(a=>a.faction===playerFaction(s)&&!a.disbanded))for(const unit of a.units){
   const moving=!!a.travel,battle=armyBattle(s,a.id);

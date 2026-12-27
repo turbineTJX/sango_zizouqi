@@ -25,6 +25,7 @@ export function ordinaryWorkMerit(def,x,{actual,factor,productive,netCost,scale=
  if(def.kind==='cash')ratio=Math.max(0,actual-netCost)/Math.max(1,def.value*scale-netCost);
  if(['grain','heal'].includes(def.kind))ratio=actual/Math.max(1,def.value*scale);
  if(def.kind==='recruit')ratio=actual/Math.max(1,x.recruitMode==='reserve'?def.reserveValue*scale:def.value);
+ if(def.kind==='restore')ratio=actual/def.power;
  if(def.kind==='trade')ratio=actual/1200;
  if(['hire','persuade'].includes(def.kind))ratio=actual/12;
  return productive?Math.max(0,Math.round(base*Math.min(1.5,ratio))):0;

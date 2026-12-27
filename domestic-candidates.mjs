@@ -320,7 +320,16 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
   // grain for its work and a normal partial-result extension before choosing it.
   if(def.direction==='agriculture'&&!['grain','trade'].includes(def.kind)&&c.grain<committedGrain+cityFoodReserve(s,c,Math.ceil(def.days*1.5)))continue;
   switch(def.kind){
+   case 'restore':{
+    const loss=c.domestic.war[def.value];
+    if(!loss||local.some(a=>a.action.key===key))continue;
+    score=95+Math.min(50,loss*2);break;
+   }
    case 'build':{const field=def.value,claimed=constructionClaims,sites=availableConstructionSites(s,c,field).filter(x=>!claimed.some(a=>a.action.siteId===x.node.id)&&(!BUILDINGS[field].technology||c.domestic.techs.includes(BUILDINGS[field].technology)||buildingWorkMode(c,field,x.node.id)!=='build'));if(c.project||local.some(a=>['build','repair'].includes(ACTIONS[a.action.key].kind))||!sites.length)continue;const repairing=sites.find(x=>buildingWorkMode(c,field,x.node.id)!=='build');target=repairing?.node.id||null;cost=repairing?buildingWorkQuote(c,field,target,buildCost(s,c,field,o.unit),def.days).cost:buildCost(s,c,field,o.unit);score=repairing?95:(c[field]===0?62:wealth?46:12)-c[field]*3;
+    // A long discretionary expansion must not monopolize the work site
+    // while the city has a military officer to repair a breached gate.
+    if(!repairing&&assignment.automatic&&!focusDirections(cityFocus(c)).includes(assignment.direction)&&
+       gateDurability(c).hp*2<gateDurability(c).maxHp&&d.assignments.some(a=>a.cityId===c.id&&a.direction==='military'))continue;
     if(!repairing&&['commerce','farm'].includes(field))score=82-c[field]*4;
     if(!repairing&&field==='commerce'&&cashGrowth)score+=60;
     const required=investment?.fields.includes(field);
@@ -447,6 +456,9 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
   const urgent=foodShort&&(def.kind==='grain'||key==='buy')
    ||c.payroll.arrears>0&&(def.kind==='cash'||key==='sell')
    ||def.kind==='rescue'&&!foodShort
+   ||def.kind==='restore'&&!(def.direction==='agriculture'&&foodShort||def.direction==='commerce'&&c.payroll.arrears)
+   ||def.kind==='repair'&&gateDurability(c).hp*2<gateDurability(c).maxHp
+   ||def.kind==='build'&&target&&buildingWorkMode(c,def.value,target)==='repair'
    ||threat&&['recruit','repair','prepare'].includes(def.kind);
   candidates.push({key,cost,amount,recruitMode,...(urgent?{urgent:true}:{}),...(def.kind==='research'&&study.demand?{demand:study.demand.kind}:{}),targetId:typeof target==='string'?target:target?.unit?.id||target?.id||null,score:score*cashShare,chance:actionChance(s,c,o.unit,def,target)});
  }

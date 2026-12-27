@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 356,
-  "referenceHash": "f6f6582c7fe63fb42240dce50ae1e225dcd0dcc0e1fd5c3f0dc7bdb23a778c90",
+  "screenshots": 360,
+  "referenceHash": "c455324e1f53e5b5f029e2d93236f42d96cc3e2c42acdee4ff131303bee4163e",
   "items": [
     {
       "id": "action-115",
@@ -231,6 +231,9 @@
         "affairs-focus",
         "domestic",
         "domestic-landscape",
+        "recovery-city",
+        "recovery-mobile",
+        "recovery-farms",
         "direction",
         "appointment",
         "appointment-selected",
@@ -256,7 +259,8 @@
         "domestic-job-detail",
         "incident-risks",
         "incident-review",
-        "incident-receipt"
+        "incident-receipt",
+        "recovery-guard"
       ]
     },
     {

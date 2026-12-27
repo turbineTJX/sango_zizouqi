@@ -14,7 +14,7 @@ const round=value=>Math.round(value*10000)/10000;
 export const activeGovernor=governorInSeat;
 export function supervisionMode(def,work){
  if(['build','research','repair'].includes(def.kind))return 'progress';
- if(['cash','grain','heal','effect','discount','prepare'].includes(def.kind)||def.kind==='recruit'&&work.recruitMode==='reserve')return 'quantity';
+ if(['cash','grain','heal','effect','discount','prepare','restore'].includes(def.kind)||def.kind==='recruit'&&work.recruitMode==='reserve')return 'quantity';
  return 'chance';
 }
 export function supervisionProfile(s,c,workerId,work,governor=activeGovernor(s,c)){
@@ -90,7 +90,7 @@ export function supervisionReceipt(x,quantity,baseChance,chance){
  const points=round(Math.max(0,chance-baseChance)*100);
  if(mode==='progress'&&!gain)return null;
  if(!gain&&!points)return null;
- const metric=({build:'施工进度',repair:'修复耐久',research:'研究进度',cash:'金',grain:'粮',recruit:'预备兵',heal:'救治人数',prepare:ACTIONS[x.key].value==='intent'?'战意':'防护',effect:'经营加成',discount:'建设优惠'})[kind];
+ const metric=({restore:'消除战损',build:'施工进度',repair:'修复耐久',research:'研究进度',cash:'金',grain:'粮',recruit:'预备兵',heal:'救治人数',prepare:ACTIONS[x.key].value==='intent'?'战意':'防护',effect:'经营加成',discount:'建设优惠'})[kind];
  const supervisors=x.supervision.filter(r=>!progress||r.extra>0).map(({officerId,days})=>({officerId,days}));
  return {supervisors,points,gain,metric:gain?metric:null};
 }

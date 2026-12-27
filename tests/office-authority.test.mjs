@@ -167,5 +167,5 @@ test('名册只列本方请命，隐藏都督任命，拒绝重叠辖区、伪�
  for(const damage of [v=>v.campaign.districts.push({...v.campaign.districts[0]}),v=>v.campaign.districts[0].peer='ye',v=>career(v,xun).request.progress=64,v=>career(v,liao).led=100,v=>delete v.campaign.districts]){
   const v=JSON.parse(raw);damage(v);assert.throws(()=>validateCampaign(v),/都督|任职诉求/);
  }
- const stale=JSON.parse(raw);stale.campaign.version=77;assert.throws(()=>validateCampaign(stale),/版本不兼容/);
+ const stale=JSON.parse(raw);stale.campaign.version=78;assert.throws(()=>validateCampaign(stale),/版本不兼容/);
 });

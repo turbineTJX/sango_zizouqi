@@ -164,7 +164,7 @@ export function validateStrategyDesigns(t){
    const row=offensive.styles[name];if(fields(row,['minimumValue','economicWeight','militaryWeight','ratio','reserve','patience'],path+'.styles.'+name)){check(num(row.minimumValue),path+'.styles.'+name+'.minimumValue','须为非负数');for(const key of ['economicWeight','militaryWeight'])check(num(row[key],.1,3),path+'.styles.'+name+'.'+key,'倾向权重须为0.1至3');check(num(row.ratio,1,3)&&num(row.reserve,0,1)&&Number.isSafeInteger(row.patience)&&row.patience>0,path+'.styles.'+name,'优势、守备或计划期限无效');}
   }
  }
- const modes={build:'progress',research:'quantity',cash:'quantity',grain:'quantity',effect:'quantity',discount:'quantity',recruit:'quantity',heal:'quantity',repair:'quantity',prepare:'quantity',trade:'chance',rescue:'chance',explore:'chance',hire:'chance',persuade:'chance',disaffect:'chance',reassure:'chance'};
+ const modes={restore:'quantity',build:'progress',research:'quantity',cash:'quantity',grain:'quantity',effect:'quantity',discount:'quantity',recruit:'quantity',heal:'quantity',repair:'quantity',prepare:'quantity',trade:'chance',rescue:'chance',explore:'chance',hire:'chance',persuade:'chance',disaffect:'chance',reassure:'chance'};
  for(const id of Object.keys(t.directions))check(['leadership','force','intellect','politics','charm'].includes(t.directionStats?.[id]),'directionStats.'+id,'方向须指定唯一主属性');
  check(new Set(Object.values(t.directionStats||{})).size===5,'directionStats','六方向须覆盖五种属性');
  const buildingIds=['commerce','farm','granary','workshop','barracks','clinic','drill','walls','hall','arrowTower','musicStage','aidCamp'];
@@ -201,10 +201,10 @@ export function validateStrategyDesigns(t){
    check(typeof a.name==='string'&&a.name.length>0,path+'.name','名称不能为空');check(Object.hasOwn(t.directions,a.direction),path+'.direction','未知内政方向');
    check(num(a.cost)&&Number.isInteger(a.cost),path+'.cost','费用须为非负整数');check(num(a.days,1)&&Number.isInteger(a.days),path+'.days','工期须为正整数天');
   }
-  const targets={effect:['gold','grain'],discount:['commerce','military'],trade:['sell','buy'],rescue:['disaster','mold'],prepare:['intent','shield']};
+  const targets={restore:['markets','fields','displaced','disorder'],effect:['gold','grain'],discount:['commerce','military'],trade:['sell','buy'],rescue:['disaster','mold'],prepare:['intent','shield']};
   if(targets[a.kind])check(targets[a.kind].includes(a.value),path+'.value','处理器不支持此目标');
   else if(a.kind!=='build')check(num(a.value),path+'.value','效果参数须为非负数');
-  if(['effect','prepare'].includes(a.kind))check(num(a.power),path+'.power','缺少有效效果强度');
+  if(['effect','prepare','restore'].includes(a.kind))check(num(a.power),path+'.power','缺少有效效果强度');
   if(a.risk!==undefined)check(num(a.risk,0,1),path+'.risk','风险须为0～1');
   if(a.kind==='recruit')check(Number.isSafeInteger(a.reserveValue)&&a.reserveValue>0,path+'.reserveValue','征集预备兵须有正整数产出');
   else check(a.reserveValue===undefined,path+'.reserveValue','该命令不支持征集兵源');

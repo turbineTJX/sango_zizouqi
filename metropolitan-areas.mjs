@@ -1,4 +1,5 @@
-import {buildingDurability,buildingWorkMode} from './building-condition.mjs';
+import {WAR_RECOVERY_RULES} from './data/design/domestic-actions.mjs';
+import {buildingDurability,buildingWorkMode,buildingUnitHp} from './building-condition.mjs';
 import {METROPOLITAN_RULES as RULES} from './data/design/metropolitan-areas.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
@@ -75,10 +76,17 @@ export const canExpandBuilding=(s,c,key,siteId)=>c[key]<buildingLimit(s,c,key)&&
  s.cities.reduce((n,source)=>n+localBuildingLevel(source,key,siteId),0)<localBuildingLimit(s,c,key,siteId);
 export function productiveBuildingLevel(s,c,key,access){
  const external=c.domestic?.buildingSites?.[key]||[];
- let level=buildingDurability(c,key).hp>0?Math.max(0,(c[key]||0)-external.length):0;
+ // New floors cannot produce before completion. Repairs restore only
+ // the output covered by actual durability, including on remote roads.
+ const economic=WAR_RECOVERY_RULES.economic.includes(key);
+ const operating=(site,count)=>{
+  const hp=buildingDurability(c,key,site).hp;
+  return economic?Math.min(count,hp/buildingUnitHp(key)):hp>0?count:0;
+ };
+ let level=operating(c.id,Math.max(0,(c[key]||0)-external.length));
  if(!external.length)return level;
  for(const site of new Set(external)){
-  if(s&&buildingDurability(c,key,site).hp>0&&constructionSiteAvailable(s,c,site,access))level+=localBuildingLevel(c,key,site);
+  if(s&&constructionSiteAvailable(s,c,site,access))level+=operating(site,localBuildingLevel(c,key,site));
  }
  return level;
 }

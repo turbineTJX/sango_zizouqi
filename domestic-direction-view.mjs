@@ -24,6 +24,7 @@ import {campaignDate} from './national-scenarios.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // A read-only view of the same appointments and reservations used by execution.
+import {reliefHint} from './war-recovery-view.mjs';
 export function domesticDirectionMarkup(s,cityId,direction){
  const c=s.cities.find(c=>c.id===cityId),name=DIRECTIONS[direction];
  if(!c||c.owner!==playerFaction(s)||!name)return '<p>无法查看该方向。</p>';
@@ -50,5 +51,5 @@ export function domesticDirectionMarkup(s,cityId,direction){
  const record=s.campaign.domestic.cooperation[c.id+':'+direction];
  const fraction=record&&fractionalBenefit(ACTIONS[record.actionKey]);
  const cooperation=record?detailLink('协作记录',[{name,rows:[['时间','',campaignDate(s,{turn:record.turn,period:true})],['协作武将','',OFFICER_BY_ID[record.officerId].name+'、'+OFFICER_BY_ID[record.helperId].name],['事务','',actionName(c,record.actionKey)],['触发机会','',Math.round(record.chance*100)+'%'],['成果','',!record.success?'未触发':record.actual>0?(record.mode==='chance'?'成功率':record.mode==='progress'?'施工进度（天）':'行动成果')+' '+signedGainText(fraction?record.actual*100:record.actual)+(fraction||record.mode==='chance'?'个百分点':''):'无额外成果'],...(record.savedGold?[['节省','',record.savedGold+'金']]:[]),['关系','',String(record.relationGain||0)]]}],'协作记录'):'';
- return `<section class="domestic-direction-detail" data-domestic-direction-detail="${direction}"><header class="task-personnel-heading">${direction==='talent'?localTalentLink(s,c):''}<span class="task-personnel-count${slots.remaining?'':' full'}">人数 <b>${slots.used}/${slots.limit}</b></span></header>${timing?`<p role="status">${esc(timing)}</p>`:''}${cityEventMarkup(s,c,direction)}${pendingProject}<div class="domestic-slots">${cards}</div><div class="domestic-direction-reference">${domesticReference(direction)}${cooperation}<p>${Object.entries(BUILDINGS).filter(([,b])=>b.direction===direction).map(([key])=>buildingReference(c,key)).join(' · ')}</p></div></section>`;
+ return `<section class="domestic-direction-detail" data-domestic-direction-detail="${direction}"><header class="task-personnel-heading">${direction==='talent'?localTalentLink(s,c):''}<span class="task-personnel-count${slots.remaining?'':' full'}">人数 <b>${slots.used}/${slots.limit}</b></span></header>${timing?`<p role="status">${esc(timing)}</p>`:''}${reliefHint(c,direction)}${cityEventMarkup(s,c,direction)}${pendingProject}<div class="domestic-slots">${cards}</div><div class="domestic-direction-reference">${domesticReference(direction)}${cooperation}<p>${Object.entries(BUILDINGS).filter(([,b])=>b.direction===direction).map(([key])=>buildingReference(c,key)).join(' · ')}</p></div></section>`;
 }

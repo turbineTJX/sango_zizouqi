@@ -145,6 +145,7 @@ export function cityCompactMarkup(model,{season='summer',gpu=false}={}){
  return '<g class="map-city-model town-season-'+esc(season)+'" data-model-size="'+model.citySize+'" transform="scale('+model.layout.mapScale+')" pointer-events="none">'+(gpu?'':townGround(model,true)+townFoundation(model,true))+districts.map(d=>districtMarkup(d,model,true,gpu)).join('')+towerMarkup(model)+'</g>';
 }
 
+import {WAR_RECOVERY_RULES as WAR} from './data/design/domestic-actions.mjs';
 export function cityBuildingInfo(model,key){
  const d=model.districts.find(d=>d.key===key);if(!d)return null;
  const rows=[['等级',d.level+' / '+d.limit],['方向',DIRECTIONS[d.direction]],['地点',model.name],['都市圈',model.metropolis.name]];
@@ -157,6 +158,7 @@ export function cityBuildingInfo(model,key){
  if(model.kind==='junction'&&!d.project)rows.push(['建设城市',model.metropolis.name]);
  if(key==='granary')rows.push([model.kind==='junction'?model.resourceCity.name+'库存':'库存',model.grain===null?'未知':`${num(model.grain)} / ${num(model.capacity)}`]);
  rows.push(['耐久',`${num(d.hp)} / ${num(d.maxHp||d.durability)}`]);
+ if(WAR.economic.includes(key)&&d.level&&d.hp<d.level*d.durability)rows.push(['可用产能',Math.floor(100*d.hp/(d.level*d.durability))+'% · 随耐久恢复，归零时多级设施损失一级']);
  if(key==='walls'&&model.watchtower.maxHp)rows.push(['瞭望塔耐久',num(model.watchtower.hp)+' / '+num(model.watchtower.maxHp)]);
  if(key==='walls'&&model.watchtowerRadius)rows.push(['瞭望塔','持续获取周围视野 · 半径'+model.watchtowerRadius]);
  if(key==='workshop'&&model.research){const tech=TECHNOLOGIES.records.find(t=>t.id===model.research.type);rows.push(['研究',`${tech?.name||model.research.type} · ${num(model.research.progress)} / ${tech?.parameters.requiredProgress||'—'}`]);}

@@ -375,3 +375,17 @@
 #overlay-root :is(.modal,.detail-source-panel):has(.diplomatic-relations[open]){width:min(1400px,96vw)}
 #overlay-root :is(.modal,.detail-source-panel) .diplomatic-relations-table td.unlocked{color:var(--ui-accent)}
 #overlay-root :is(.modal,.detail-source-panel) .diplomatic-relations-table td.locked{color:var(--ui-muted)}
+
+/* Recovery in the existing city and faction appointment views. */
+.war-recovery,.recovery-hint,.recovery-notice,.watch-list{color:#e9dcc1;border:1px solid #be945257;background:#1c2926bb;padding:10px 14px;line-height:1.5}
+.war-recovery header,.recovery-notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.war-recovery header{justify-content:space-between;margin-bottom:8px}
+.war-recovery header b,.recovery-notice b,.recovery-card strong{color:#f4d9a0}
+.war-recovery header span{color:#ffc5a0}
+.recovery-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:7px}
+.recovery-card{display:grid;padding:8px 10px;gap:3px;text-align:left;cursor:pointer;font:inherit;border:1px solid #bb975378;background:#3b4236;color:inherit}
+.recovery-card:hover,.recovery-card:focus-visible{background:#51543e;border-color:#e2c679}
+.recovery-card small,.war-recovery p,.watch-list{font-size:14px;color:#e2d8c3}
+.war-recovery p{margin:7px 0 0}
+.watch-list summary{cursor:pointer;color:#edd5a2}
+@media(max-height:500px){.war-recovery,.recovery-hint,.watch-list{padding:6px 10px}.recovery-card{padding:5px 6px;gap:0}.recovery-card small,.war-recovery p{font-size:13px}}

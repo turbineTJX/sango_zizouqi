@@ -1,3 +1,4 @@
+import {productionFactor} from './war-recovery.mjs';
 import {technologyIncomeBonus} from './city-technology.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {residentOfficer} from './city-personnel.mjs';
@@ -25,7 +26,7 @@ function localTax(c){
 const rawCityBaseIncome=(s,c)=>Object.fromEntries(Object.entries(resourceBuilding).map(([key,field])=>{
  const p=ECONOMY_RULES.income[key],base=key==='gold'?localTax(c):p.base;
  const perLevel=p[{gold:'perCommerce',grain:'perFarm',manpower:'perBarracks'}[key]];
- return [key,c.owner==='neutral'?0:(base+productiveBuildingLevel(s,c,field)*perLevel)*(1+technologyIncomeBonus(c,key))];
+ return [key,c.owner==='neutral'?0:(base+productiveBuildingLevel(s,c,field)*perLevel)*(1+technologyIncomeBonus(c,key))*productionFactor(c,key)];
 }));
 function cityGovernor(s,c){const o=residentOfficer(s,c.governor);return o?.location===c.id&&o.faction===c.owner?o.unit:null;}
 export function cityManagementBaseIncome(s,c){const factor=1+(cityGovernor(s,c)?.politics||0)/ECONOMY_RULES.income.governorPoliticsDivisor;return Object.fromEntries(Object.entries(rawCityBaseIncome(s,c)).map(([key,n])=>[key,n*factor]));}

@@ -4594,5 +4594,53 @@
     },
     "capturedAt": "2026-12-27T09:07:39.932Z",
     "sourceHash": "cfe00ed1d72fe8234d2862af00df378b4fd81ed6a598529c579e87bcbd02b4d1"
+  },
+  "recovery-city": {
+    "title": "许昌的战后损失、受损设施与四个重建方向",
+    "file": "images/player-actions/recovery-city.webp",
+    "group": "warRecovery",
+    "sample": "演示局，许昌受过战火，市场剩余一半耐久，城防受损。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T11:53:13.283Z",
+    "sourceHash": "b8af95a676e241f416374aa5786ef26256a0bd7a9a0c7fe9353e02681d3a1c25"
+  },
+  "recovery-mobile": {
+    "title": "在手机横屏上比较复耕、复市、巡防和安置所需人手",
+    "file": "images/player-actions/recovery-mobile.webp",
+    "group": "warRecovery",
+    "sample": "演示局，许昌受过战火，市场剩余一半耐久，城防受损。",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-27T11:53:13.868Z",
+    "sourceHash": "b8af95a676e241f416374aa5786ef26256a0bd7a9a0c7fe9353e02681d3a1c25"
+  },
+  "recovery-farms": {
+    "title": "农业委任中查看复耕费用与实际可恢复的损失",
+    "file": "images/player-actions/recovery-farms.webp",
+    "group": "warRecovery",
+    "sample": "演示局，许昌受过战火，市场剩余一半耐久，城防受损。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T11:53:14.338Z",
+    "sourceHash": "b8af95a676e241f416374aa5786ef26256a0bd7a9a0c7fe9353e02681d3a1c25"
+  },
+  "recovery-guard": {
+    "title": "轮值守备计入任事，调离或改任后由其他部队接班",
+    "file": "images/player-actions/recovery-guard.webp",
+    "group": "warRecovery",
+    "sample": "演示局，受损许昌的轮值守军。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T11:53:16.830Z",
+    "sourceHash": "b8af95a676e241f416374aa5786ef26256a0bd7a9a0c7fe9353e02681d3a1c25"
   }
 }
