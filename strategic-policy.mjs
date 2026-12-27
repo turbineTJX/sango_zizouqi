@@ -2,7 +2,7 @@ import {STRATEGIC_PLANNING_RULES as R} from './data/design/strategic-planning-ru
 import {runStrategicAlgorithm,strategicAlgorithmProfile} from './strategic-algorithms.mjs';
 import {emptyVictory,planVictoryStrategy} from './strategic-victory.mjs';
 import {offensivePlans} from './strategic-intent.mjs';
-import {regionalPreference} from './ai-policy/faction-methods.mjs';
+import {capturePreference,regionalPreference} from './ai-policy/faction-methods.mjs';
 import {grainCapacity} from './city-resources.mjs';
 import {localFoodUse} from './city-logistics.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
@@ -45,6 +45,7 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  goals.forEach((g,i)=>{
   g.id=g.candidateId||key(g)+':'+i;
   g.utility=runStrategicAlgorithm('goalEvaluator',algorithms,{candidate:g,context,profile,rules:R}).score;
+  if(methods&&g.kind==='capture'&&g.utility>=0)g.utility+=capturePreference(profile.approach,g);
   if(methods&&readyAttack(g)&&regional(g)){
    g.utility+=6;
    g.reason+='，顺势巩固根据地周边';

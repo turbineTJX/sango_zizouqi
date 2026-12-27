@@ -30,7 +30,7 @@ import {personnelRouteDays} from './personnel-journey.mjs';
 import {troopTypes,equipmentTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
 import {cityIntelligence,cityObservation,visionEnabled,cityVisible,intelligenceWorld} from './strategic-vision.mjs';
 import {planStrategicScouting,waitingForStrategicScout} from './strategic-scouting-ai.mjs';
-import {regionalPreference} from './ai-policy/faction-methods.mjs';
+import {committedAssaultHolds,frontierPreference,regionalPreference,validApproach} from './ai-policy/faction-methods.mjs';
 import {scoutAssignment} from './scouting-state.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
@@ -304,6 +304,16 @@ function usefulOperationObservation(s,proposal){
 export function initializeStrategicAI(s){
  const factions=nationalScenario(s.campaign.scenarioId).factions.filter(f=>isAIControlled(s,f));
  s.campaign.ai={version:STRATEGIC_AI.version,coordination:newCoordination(),temperamentSeed:(s.seed^0x5e73b91d)>>>0,algorithms:strategicAlgorithmProfile({...PLANNING.algorithms,selector:'faction-methods-v1',offensiveEvaluator:'action-purpose-v1'}),lastPlanDay:0,lastEconomyTurn:0,nextPlanId:1,nextSupportId:1,plans:[],supports:[],staffing:[],concentrations:[],cities:{},factions:Object.fromEntries(factions.map(f=>{const personality=OFFICER_BY_ID[factionLord(s,f)]?.personality;return [f,{style:personality===2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.length,s.cities.filter(c=>c.owner===f).length)}];})),decisions:[]};
+}
+export function setFactionStrategies(s,choices){
+ const {ai,phase,day,startDay=1}=s.campaign;
+ if(!ai||phase!=='planning'||day!==startDay||ai.lastPlanDay||ai.lastEconomyTurn)throw Error('仅可在新开局时设置势力策略');
+ const pairs=Object.entries(choices);
+ if(pairs.some(([f,id])=>!Object.hasOwn(ai.factions,f)||!validApproach(id)))throw Error('电脑势力或策略无效');
+ for(const [f,id] of pairs){
+  ai.factions[f].approach=id;
+  ai.factions[f].style=factionStrategicProfile(s,f).style;
+ }
 }
 const arrivalDays=strategicArrivalDays;
 function record(s,id,kind,target,reason){
@@ -736,7 +746,7 @@ function reviewPlan(s,faction,defenseShortfalls){
  }).sort((a,b)=>Number(b===focus?.targetCity)-Number(a===focus?.targetCity)||(victoryAssessment.targets[b]?.score||0)-(victoryAssessment.targets[a]?.score||0)||a.localeCompare(b)).slice(0,2);
  planStrategicScouting(s,faction,{prospectiveTarget:focus?.targetCity,prospectiveTargets:observationFronts});
  const cities=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id)),pool=withPlanningQueries(s,()=>new Map(cities.map(c=>[c.id,availableUnits(s,c,{ignoreConcentration:true,militaryRank:true}).filter(recovered)]))),options=[],goals=[],admission=[];
- const tempo=assessWarTempo(context,pool),canPlan=!existing||running.length<tempo.operationLimit&&running.every(p=>p.phase==='attack')&&!context.critical;
+ const tempo=assessWarTempo(context,pool),canPlan=!existing||policy.approach!=='guard'&&running.length<tempo.operationLimit&&running.every(p=>p.phase==='attack')&&!context.critical;
  const candidateTolerance=temperamentTolerance(policy.temperament,0,{feasible:true});
  // Secondary fronts have independent home depots. Shared road capacity is
  // still measured against all actual armies by the normal supply forecast.
@@ -1325,8 +1335,14 @@ function continueOperation(s,p,actors,staging,target){
    &&losses<=PLANNING.temperament.maximumLossShare*unitForce.units.reduce((n,u)=>n+u.troops,0)
    &&planVictoryStrategy(context).targets[p.target]?.elimination)
    required=Math.min(required,Math.max(PLANNING.recovery.minimumAdvantage,required-PLANNING.tempo.continuationMargin));
+  const previousRelief=p.military.reinforcementPower;
   p.military={model:'static-v2-no-bonds',attackOutput:cap.assessment.output,attackDurability:cap.assessment.durability,attackPower:cap.field,defensePower:defense,requiredAdvantage:required,estimatedLosses:losses,emergencyMen:opposition.emergencyMen,reinforcementPower:opposition.reinforcementPower,contestingPower:opposition.contestingPower,staleMargin:opposition.staleMargin,observedDay:intel.day,recovery,temperament:structuredClone(temperament)};
-  if(cap.field<defense*required){cancelPlan(s,p,'新情报显示敌军动员或增援后优势不足，保存部队');return false;}
+  if(cap.field<defense*required&&!committedAssaultHolds({
+   approach:s.campaign.ai.factions[p.faction].approach,ratio:cap.field/defense,required,previousRelief,opposition,recovery,
+   fresh:!!intel.data&&day-intel.day<=CAMPAIGN_TIME.daysPerTurn,
+   allMarching:!unitForce.hunger&&actors.every(o=>o.army?.target===p.target&&o.army.supply>0&&o.army.travel),
+   lossShare:losses/Math.max(1,unitForce.units.reduce((n,u)=>n+u.troops,0))
+  })){cancelPlan(s,p,'新情报显示敌军动员或增援后优势不足，保存部队');return false;}
   const counter=occupationCounterRisk(s,view,p.faction,target,opposition,approach+siegeDays+PLANNING.assemblyDays);
   const survivors=cap.field*(1-losses/Math.max(1,unitForce.units.reduce((n,u)=>n+u.troops,0)));
   if(!canHoldAfterCapture(survivors,counter.counterEstimate*OFFENSIVE.counterattackWeight,counter.immediateCounter,offensivePolicy(s,p.faction))){cancelPlan(s,p,'新情报显示敌军增援可在占领后反攻，预计守城优势不足，保存部队');return false;}
@@ -1666,9 +1682,9 @@ function policy_planStrategicAI(s){
   runDecisionModule('observeOperationalNeeds',[s,faction],()=>{
   const context=victoryContext(s,faction);
   const {targets}=planVictoryStrategy(context,ai.factions[faction].strategy.victory);
-  const regional=regionalPreference(context,factionStrategicProfile(s,faction));
+  const profile=factionStrategicProfile(s,faction),regional=regionalPreference(context,profile);
   planStrategicScouting(s,faction,{frontierValue:(staging,targetCity,days)=>
-   (targets[targetCity]?.score||0)+(regional({staging,targetCity})?6:0)-1.5*days});
+   (targets[targetCity]?.score||0)+(regional({staging,targetCity})?6:0)-1.5*days+frontierPreference(profile.approach,targets[targetCity],days)});
   });
   const policy=ai.factions[faction],review=policy.lastReviewTurn!==s.turn;policy.style=factionStrategicProfile(s,faction).style;
   let defenseShortfalls;
@@ -1706,7 +1722,7 @@ export function validateStrategicAI(s){
  fail(ai.algorithms&&typeof ai.algorithms==='object');
  strategicAlgorithmProfile(ai.algorithms);
  fail(int(ai.temperamentSeed,0xffffffff)&&int(ai.lastPlanDay,s.campaign.day)&&int(ai.lastEconomyTurn,s.turn)&&Array.isArray(ai.decisions)&&ai.decisions.length<=80);
- fail(ai.factions&&Object.keys(ai.factions).length===factions.length&&factions.every(f=>{const p=ai.factions[f];return p&&Object.hasOwn(STYLES,p.style)&&int(p.lastReviewTurn,s.turn)&&validTemperament(p.temperament,s.turn,id=>!!OFFICER_BY_ID[id])&&(p.lastReviewTurn===0?p.temperament===null:p.temperament?.turn===p.lastReviewTurn)&&['develop','attack'].includes(p.stance)&&!Object.hasOwn(p,'nextOffensiveDay');}));
+ fail(ai.factions&&Object.keys(ai.factions).length===factions.length&&factions.every(f=>{const p=ai.factions[f];return p&&(!Object.hasOwn(p,'approach')||validApproach(p.approach))&&Object.hasOwn(STYLES,p.style)&&int(p.lastReviewTurn,s.turn)&&validTemperament(p.temperament,s.turn,id=>!!OFFICER_BY_ID[id])&&(p.lastReviewTurn===0?p.temperament===null:p.temperament?.turn===p.lastReviewTurn)&&['develop','attack'].includes(p.stance)&&!Object.hasOwn(p,'nextOffensiveDay');}));
  validateCoordination(ai.coordination,s.campaign.day,id=>!!OFFICER_BY_ID[id],id=>!!town(s,id),f=>factions.includes(f),fail,s.campaign.startDay);
  validateStrategicStaffing(s,fail);
  for(const f of factions)validateFactionStrategy(ai.factions[f].strategy,s,f,fail);

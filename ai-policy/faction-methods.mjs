@@ -1,3 +1,45 @@
+import {STRATEGIC_PLANNING_RULES as R} from '../data/design/strategic-planning-rules.mjs';
+
+// A policy chooses among available actions. It never changes their cost,
+// timing, success roll, visibility or the rules for admitting an expedition.
+export const FACTION_STRATEGIES=Object.freeze({
+ balanced:Object.freeze({name:'均衡',summary:'遵循君主性格，兼顾地利、扩张与整补。',margin:.03}),
+ rush:Object.freeze({name:'抢攻',summary:'优先侦察近城，抓住能立即出兵的短途战机。',style:'bold',margin:.05}),
+ guard:Object.freeze({name:'稳守',summary:'多留守军，优先低战损目标，一次只打一个方向。',style:'cautious',margin:0}),
+ link:Object.freeze({name:'连城',summary:'优先打通分散领地，夺取通道，巩固同一地区。',margin:.02})
+});
+export const validApproach=id=>typeof id==='string'&&Object.hasOwn(FACTION_STRATEGIES,id);
+const links=v=>Math.min(36,(v?.connection||0)*2+(v?.corridor||0)+(v?.completion||0));
+export function frontierPreference(id,value,days){
+ if(id==='rush')return -2*days;
+ if(id==='guard')return -days;
+ return id==='link'?links(value):0;
+}
+export function capturePreference(id,g){
+ if(id==='rush')return (g.canDepartNow?12:0)+Math.max(0,30-(g.assaultDays??30));
+ if(id==='link')return links(g.victoryValue);
+ if(id==='guard'&&g.forces?.troops>0){
+  const losses=g.offensiveEvaluation?.estimatedLosses??g.forces.troops;
+  return (g.retainsGarrison?12:0)+Math.max(0,24-40*losses/g.forces.troops);
+ }
+ return 0;
+}
+
+// Only an already budgeted, hypothetical city detachment can be discounted.
+// Keep the full recorded requirement intact so successive reviews never
+// ratchet down the margin or weaken the next operation's admission test.
+export function committedAssaultHolds({approach='balanced',ratio,required,allMarching,fresh,previousRelief,opposition,recovery,lossShare}){
+ const margin=FACTION_STRATEGIES[approach].margin;
+ return margin>0&&allMarching&&fresh&&required<=1.25
+  &&ratio>=Math.max(R.tempo.minimumContinuationAdvantage,required-margin)
+  &&opposition.reinforcementPower>0&&opposition.reinforcementPower<=previousRelief
+  &&!opposition.contestingPower&&opposition.reinforcements.length>0
+  &&opposition.reinforcements.every(r=>r.kind==='city')
+  &&!opposition.lateArrivals?.some(r=>r.kind==='approaching')
+  &&recovery.feasible&&recovery.currentCoverage>=.4&&recovery.projectedCoverage>=1
+  &&lossShare<=R.temperament.maximumLossShare;
+}
+
 // Existing footholds shape a close choice. No scripted enemy, date, or
 // bonus to admission, combat strength or resources. IDs follow the ruler
 // across scenarios, not the faction slot or the controller.

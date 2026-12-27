@@ -9,6 +9,7 @@ import {cityFoodReserve} from '../domestic-state.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {factionLord,cityReserve} from '../talent-core.mjs';
 import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
+import {FACTION_STRATEGIES} from './faction-methods.mjs';
 
 const OFFENSIVE=ECONOMY_RULES.ai.offensive;
 export const ownArmy=(s,f,id)=>s.armies.find(a=>a.faction===f&&!a.disbanded&&a.units.some(u=>u.id===id));
@@ -21,7 +22,9 @@ export function factionStrategicProfile(s,faction){
  const stat=key=>Math.max(0,Math.min(100,lord?.[key]??50));
  const disposition=[1,2].includes(lord?.personality)?'cautious':lord?.personality===4?'bold':'balanced';
  const judgment=stat('leadership')*OFFENSIVE.judgmentLeadershipWeight+stat('intellect')*(1-OFFENSIVE.judgmentLeadershipWeight);
- return {lordId:id,name:lord?.name||'君主',personality:[1,2,3,4].includes(lord?.personality)?lord.personality:3,leadership:stat('leadership'),intellect:stat('intellect'),politics:stat('politics'),style:disposition,judgment,errorBound:(1-judgment/100)*OFFENSIVE.maxEstimateError,developmentWeight:.75+stat('politics')/100};
+ const approach=s.campaign.ai?.factions?.[faction]?.approach??'balanced';
+ const style=FACTION_STRATEGIES[approach]?.style||disposition;
+ return {lordId:id,name:lord?.name||'君主',personality:[1,2,3,4].includes(lord?.personality)?lord.personality:3,leadership:stat('leadership'),intellect:stat('intellect'),politics:stat('politics'),style,approach,judgment,errorBound:(1-judgment/100)*OFFENSIVE.maxEstimateError,developmentWeight:.75+stat('politics')/100};
 }
 export function occupationRoster(s,c){
  const outgoing=s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&q.cityId===c.id&&q.target!==c.id&&['transfer','expedition','march'].includes(q.kind));
