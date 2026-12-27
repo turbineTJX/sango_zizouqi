@@ -1,5 +1,6 @@
 import {AUDIO_TRACKS,scorePulse,SOUND_CUES} from './audio-score.mjs';
 import {createAudioGraph,synthVoice} from './audio-synth.mjs';
+import {battleMix} from './battle-audio-mix.mjs';
 import {sanitizeMusicCatalog} from './asset-catalog.mjs';
 import {OfficerVoicePlayer} from './officer-voice-player.mjs';
 
@@ -15,7 +16,7 @@ export class GameAudio{
   this.storage=storage;this.contextFactory=contextFactory||(()=>{const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;return Audio?new Audio({latencyHint:'interactive'}):null;});this.onChange=onChange;this.onError=onError;
   let saved;try{saved=JSON.parse(storage?.getItem(AUDIO_STORAGE_KEY)||'null');}catch{}
   this.preferences=audioPreferences(saved);this.context=null;this.graph=null;this.scene='lobby';this.soft=false;this.hidden=false;this.active=false;this.unavailable=false;this.destroyed=false;
-  this.voices=new Set();this.cooldowns=new Map();this.recent=[];this.sceneBus=null;this.pulse=0;this.nextPulse=0;this.timer=null;this.lastSchedule=0;this.pendingUnlock=null;
+  this.voices=new Set();this.cooldowns=new Map();this.recent=[];this.variation=0;this.sceneBus=null;this.pulse=0;this.nextPulse=0;this.timer=null;this.lastSchedule=0;this.pendingUnlock=null;
   this.desiredScene='lobby';this.library={};this.buffers=new Map();this.bufferLoads=new Map();this.musicEpoch=0;this.musicLoading=null;this.recording=null;this.positions=new Map();
   this.voiceSpeaking=false;this.officerVoice=new OfficerVoicePlayer({context:()=>this.context,preferences:()=>this.preferences,active:()=>this.active&&!this.hidden&&this.context?.state==='running',onVoice,onDuck:speaking=>{this.voiceSpeaking=speaking;this.applyLevels();}});
  }
@@ -121,24 +122,41 @@ export class GameAudio{
   }
   this.lastSchedule=ctx.currentTime;
  }
- play(key,{pan=0,priority=1}={}){
+ play(key,options={}){
   if(!this.active||this.hidden||this.preferences.muted||!this.preferences.sfx||this.context?.state!=='running'||!SOUND_CUES[key])return false;
-  const now=this.context.currentTime,interval=['melee','arrow','impact'].includes(key)?.13:['tactic','fire','heal'].includes(key)?.3:.055;
-  if(now-(this.cooldowns.get(key)??-Infinity)<interval)return false;
-  this.recent=this.recent.filter(t=>now-t<.12);if(this.recent.length>=4&&priority<5)return false;
-  this.cooldowns.set(key,now);this.recent.push(now);
-  // Reserve room for decisive feedback even during a dense melee.
-  if(priority>=7)for(const voice of this.voices)if(voice.bus==='sfx'&&voice.priority<5)voice.cancel(now,.025);
-  for(const e of SOUND_CUES[key]){const handle=this.voice({...e,pan:Math.max(-.7,Math.min(.7,(e.pan||0)+pan))},now+.004+(e.offset||0));if(handle)handle.priority=priority;}
-  if(['victory','defeat','draw'].includes(key)){
-   this.graph.music.gain.cancelScheduledValues(now);this.graph.music.gain.setTargetAtTime(this.preferences.music*.18,now,.08);
-   this.graph.music.gain.setTargetAtTime(this.preferences.music*(this.soft?.48:1)*(this.voiceSpeaking?.38:1),now+2.5,.4);
+  const {pan=0,priority=1,phase,style}=options,now=this.context.currentTime;
+  // A launch must never consume the slot for its own hit at 4x. Thin only
+  // sounds that actually overlap, leaving room for a critical or a cast.
+  const channel=phase||'general',id=phase?[phase,style,options.critical?'critical':key].join(':'):key;
+  const interval=phase==='release'?.1:phase==='impact'?.074:.055;
+  if(now-(this.cooldowns.get(id)??-Infinity)<interval)return false;
+  this.recent=this.recent.filter(e=>now-e.at<.1);
+  const count=this.recent.filter(e=>e.channel===channel).length;
+  const limit=phase==='release'?2:phase==='impact'?(priority>=4?4:3):4;
+  if(count>=limit&&priority<7)return false;
+  const variant=phase&&['thrust','slash','charge','arrow','bolt','impact','block','break'].includes(style);
+  const variation=variant?[1,.956,1.034,.978,1.052][this.variation++%5]:1;
+  const layers=battleMix({...options,key},variation);
+  if(this.voices.size+layers.length>96)return false;
+  this.cooldowns.set(id,now);this.recent.push({at:now,channel});
+  const gain=phase?(.73**count)*(this.voiceSpeaking?.78:1)*(key==='tactic'||options.major?1.1:1):1;
+  const result=['victory','defeat','draw'].includes(key);
+  // Local rout/entry cues can coincide with the blow that caused them.
+  if(result)for(const voice of this.voices)if(voice.bus==='sfx'&&voice.priority<5)voice.cancel(now,.025);
+  for(const e of layers){
+   const handle=this.voice({...e,level:e.level*gain,pan:Math.max(-.7,Math.min(.7,(e.pan||0)+pan))},now+.004+(e.offset||0));
+   if(handle)handle.priority=priority;
+  }
+  if(result||phase==='impact'&&(options.major||options.orderKey||options.critical)){
+   const music=this.graph.music.gain,level=this.preferences.music*(this.soft?.48:1)*(this.voiceSpeaking?.38:1);
+   music.cancelScheduledValues(now);music.setTargetAtTime(level*(result?.18:.64),now,result?.08:.022);
+   music.setTargetAtTime(level,now+(result?2.5:.19),result?.4:.16);
   }
   return true;
  }
  async setHidden(hidden){
   this.hidden=hidden;if(hidden)this.stopOfficerSpeech();if(!this.context)return;
-  if(hidden){this.rememberPosition();++this.musicEpoch;this.musicLoading=null;for(const v of this.voices)v.cancel(this.context.currentTime,0);this.active=false;clearInterval(this.timer);this.timer=null;try{await this.context.suspend();}catch{}}
+  if(hidden){this.cooldowns.clear();this.recent=[];this.rememberPosition();++this.musicEpoch;this.musicLoading=null;for(const v of this.voices)v.cancel(this.context.currentTime,0);this.active=false;clearInterval(this.timer);this.timer=null;try{await this.context.suspend();}catch{}}
   else await this.unlock();
  }
  buttonMarkup(){

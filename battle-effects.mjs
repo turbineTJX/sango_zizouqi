@@ -12,6 +12,7 @@ import {battleDay} from './player-time.mjs';
 import {scheduleBattleActions,observedUnitAction,missedTacticArea,interruptedTacticArea,tacticHighlights} from './battle-presentation.mjs';
 import {castPalette,castVisualEvents,drawCastSource,drawCastTarget,actorCastProgress} from './battle-cast-animation.mjs';
 import {BattleFeedback} from './battle-feedback.mjs';
+import {battleSoundBeats} from './audio-events.mjs';
 import {battleMapStatusMarkup} from './battle-labels.mjs';
 import {BattleTextCache} from './battle-text-cache.mjs';
 import {presentationStyle} from './presentation-style.mjs';
@@ -70,7 +71,7 @@ export class BattleEffects {
     this.stage=canvas.parentElement?.parentElement;
     this.onPan=()=>{this.manualPanUntil=this.clock+5000;this.invalidate();};
     this.stage?.addEventListener?.('pointerdown',this.onPan,{passive:true});this.stage?.addEventListener?.('wheel',this.onPan,{passive:true});
-    this.onVisibility=()=>{this.lastFrame=0;this.invalidate();};document.addEventListener?.('visibilitychange',this.onVisibility);this.resizeCanvas();this.invalidate();
+    this.onVisibility=()=>{this.lastFrame=0;if(document.hidden)this.sounds=[];this.invalidate();};document.addEventListener?.('visibilitychange',this.onVisibility);this.resizeCanvas();this.invalidate();
   }
   invalidate(){if(!this.destroyed&&!this.frame&&!document.hidden)this.frame=requestAnimationFrame(t=>{this.frame=0;if(this.resetClock){this.lastFrame=t;this.resetClock=false;}this.draw(t);});}
   resizeCanvas() {
@@ -106,7 +107,7 @@ export class BattleEffects {
     this.tick=battle.tick;
     if (this.batch !== batch) {
       // Stepping through paused turns must not queue historical hits for playback.
-      if (paused) { this.items = []; this.cinematics = [];this.actions=[]; }
+      if (paused) { this.items = []; this.cinematics = [];this.actions=[];this.sounds=[]; }
       this.healthFrom=this.healthTo;
       this.healthTo=new Map([...battle.sides.flatMap(s=>s.units),...(battle.siege?[battle.siege.gate]:[])].map(u=>[u.id,healthSnapshot(u)]));
       this.healthFrom ||= this.healthTo;
@@ -126,7 +127,7 @@ export class BattleEffects {
       notes.add(e.terrain);terrainNotes.set(key,notes);
     }
     const casts = new Map(),traits = new Map(),fresh=[];
-    for (const event of added) {
+    for (const [index,event] of added.entries()) {
       if(event.phase==='cast')continue; // A windup has no resolved hit to present.
       const source = battle.sides.flatMap(s => s.units).find(u => u.id === event.from);
       const missedArea=missedTacticArea(event);
@@ -134,6 +135,7 @@ export class BattleEffects {
       const target = missedArea?null:battle.sides.flatMap(s => s.units).find(u => u.id === event.to) || (battle.siege?.gate.id === event.to ? battle.siege.gate : null);
       if(event.label===ROUT_INTENT_LABEL&&event.intentDrained>0&&(entering&&event.journaled||target?.side===1&&hidden(battle,target)||source?.side===1&&hidden(battle,source)))continue;
       const e = { ...event, ...(missedArea?{to:null}:{}), ...(event.intentDrained!==undefined?{text:''}:{}), tick:battle.tick, targetSide:target?.side,targetInitial:target?.initial||target?.maxHp,targetName:missedArea?'锁定区域':target?.name || event.combo?.targetName || '', fromX: event.fromX ?? source?.x ?? event.x, fromY: event.fromY ?? source?.y ?? event.y, visual: event.visual || 'slash', name: event.name || source?.name || '', label: event.label || source?.skill || '', side: event.side ?? source?.side ?? 0, troop: event.troop || source?.type || 'spear', phase: event.phase || 'impact', start: this.clock };
+      e.effectIndex=this.consumed-added.length+index;
       e.duration = (e.combo ? 1000 : 650) / speed;
       e.concealedSource=source?.side===1&&hidden(battle,source);
       e.concealedTarget=target?.side===1&&target!==battle.siege?.gate&&hidden(battle,target);
@@ -224,15 +226,25 @@ export class BattleEffects {
   isPresentationPlaying(){return this.bonds.isOpening(this.clock)||this.actions.some(a=>a.end>this.clock)||this.signals.orders.some(o=>o.start+o.duration>this.clock);}
   stepDelay(standard){return Math.min(standard,this.actions.some(a=>a.major||a.order)?standard:480)/this.speed;}
   queueAudio(cue,play){
-    const action=cue.from?this.actions.find(a=>a.events.some(e=>e.tick===this.tick&&e.from===cue.from&&e.label===cue.label)):null;
     const order=cue.key==='order'?this.signals.orders.find(o=>o.side===cue.side&&o.serial===cue.serial):null;
+    if(!cue.voice&&(cue.effectIndex!==undefined||order)){
+      // Tie the exact receipt to its action. An order's healing packets share
+      // its impact, and a paused single step has no action to play on resume.
+      const action=order?this.actions.find(a=>a.order===order):this.actions.find(a=>!a.order&&a.events.some(e=>e.tick===this.tick&&e.effectIndex===cue.effectIndex));
+      if(!action)return;
+      for(const beat of battleSoundBeats(cue,action,this.feedback.changes)){
+        this.sounds.push({start:beat.start,priority:beat.cue.priority,play:()=>play(beat.cue)});
+      }
+      return;
+    }
+    const action=cue.from?this.actions.find(a=>a.events.some(e=>e.tick===this.tick&&e.from===cue.from&&e.label===cue.label)):null;
     // A voice needs its actual presentation window. Paused snapshots and
     // discarded actions must not turn into an unrelated line on resume.
     if(cue.voice&&(cue.from&&!action||cue.key==='order'&&!order))return;
     const transition=cue.transition?this.transitions.items.find(e=>e.id===cue.unitId&&e.kind===cue.transition&&e.tick===this.tick):null;
-    if(cue.transition&&!transition)return;
+    if(cue.transition&&(!transition||transition.reinforcement))return; // The order already sounds on arrival.
     const start=transition?transition.start:order?order.start+order.duration*.12:action?action.start+action.duration*(cue.voice?.08:.52):cue.terminal||['rout','victory','defeat','draw','order'].includes(cue.key)?Math.max(this.clock,...this.actions.map(a=>a.end),...this.transitions.items.map(e=>e.end)):this.clock;
-    this.sounds.push({start,play,voice:!!cue.voice});
+    this.sounds.push({start,play:()=>play(cue),priority:cue.priority,voice:!!cue.voice});
   }
   clearVoiceAudio(){this.sounds=this.sounds.filter(sound=>!sound.voice);}
   syncCinematicState() {
@@ -472,7 +484,11 @@ export class BattleEffects {
     if (this.destroyed) return;
     const delta = this.lastFrame ? Math.min(80, time - this.lastFrame) : 0; this.lastFrame = time;
     if (!this.paused && !document.hidden) this.clock += delta;
-    if(!this.paused&&!document.hidden){const ready=this.sounds.filter(s=>s.start<=this.clock);this.sounds=this.sounds.filter(s=>s.start>this.clock);for(const sound of ready)sound.play();}
+    if(!this.paused&&!document.hidden){
+      const ready=this.sounds.filter(s=>s.start<=this.clock);this.sounds=this.sounds.filter(s=>s.start>this.clock);
+      ready.sort((a,b)=>(b.priority||0)-(a.priority||0)||a.start-b.start);
+      for(const sound of ready)sound.play();
+    }
     const c = this.ctx; c.clearRect(0, 0, this.width, this.height);
     this.items = this.items.filter(e => this.clock - e.start < e.duration);
     this.cinematics = this.cinematics.filter(cast => this.clock - cast.start < cast.duration);

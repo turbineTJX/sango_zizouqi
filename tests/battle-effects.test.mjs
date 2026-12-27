@@ -2,6 +2,7 @@ import './helpers/library-orders.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BattleEffects } from '../battle-effects.mjs';
+import {BattleAudioReader} from '../audio-events.mjs';
 import {unitCastAction} from '../battle-cast-animation.mjs';
 import {observedUnitAction} from '../battle-presentation.mjs';
 import {battleUnitSummary} from '../battle-info.mjs';
@@ -90,13 +91,23 @@ test('real military orders queue separately and their status receipts share the 
   for(const e of order.events){assert.equal(e.start,order.start);assert.equal(e.duration,order.duration);assert.equal(e.militaryOrder,true);}
  }
  const shield=fx.feedback.changes.find(e=>e.key==='shield');assert.equal(shield.start,enemy.start+enemy.duration*.52);
+ const heard=[];
  for(const order of [own,enemy]){
-  fx.queueAudio({key:'order',side:order.side,serial:order.serial},()=>{});
-  assert.equal(fx.sounds.at(-1).start,order.start+order.duration*.12);
+  const prior=fx.sounds.length;
+  fx.queueAudio({key:'order',side:order.side,serial:order.serial,priority:7},cue=>heard.push(cue));
+  assert.deepEqual(fx.sounds.slice(prior).map(s=>s.start),[order.start+order.duration*.12,order.start+order.duration*.52]);
  }
  fx.clock=own.start+own.duration*.2;fx.draw(100);fx.update(b,{paused:true,speed:4,mode:'full'});fx.draw(300);
  assert.equal(fx.clock,own.start+own.duration*.2);
- assert.equal(JSON.stringify(b),before);assert.equal(fx.signals.orders.length,2);
+ assert.equal(fx.signals.orders.length,2);
+ assert.deepEqual(heard.map(c=>c.key),['order']);
+ fx.update(b,{paused:false,speed:4,mode:'full'});
+ for(const time of [own.start+own.duration*.52,enemy.start+enemy.duration*.12,shield.start]){
+  fx.clock=time;fx.draw(fx.lastFrame);
+ }
+ assert.deepEqual(heard.map(c=>c.orderKey||c.key),['order',own.key,'order','fortify']);
+ assert.equal(heard.at(-1).style,'shield');
+ assert.equal(JSON.stringify(b),before);
 });
 
 test('orb preparation stays a small cue and enchanted basics never replay spell announcements',t=>{
@@ -248,6 +259,38 @@ test('impact sounds follow their scheduled action, stay silent during pause and 
  fx.update(b,{paused:true,speed:4});fx.draw(500);assert.equal(heard,0);
  fx.update(b,{paused:false,speed:4});for(let i=0;i<8;i++)fx.draw(fx.lastFrame+50);
  assert.equal(heard,1);fx.update(b,{paused:false,speed:4});fx.draw(fx.lastFrame+50);assert.equal(heard,1);
+});
+
+test('arrows sound at release and shield break, never on paused steps or redraws',t=>{
+ const {fx}=scene(t),b=createScenario('custom-battle',521).battle,reader=new BattleAudioReader(),heard=[];
+ lockDeployment(b);
+ const source=b.sides[0].units.find(u=>u.status==='active'),target=b.sides[1].units.find(u=>u.status==='active');
+ target.statuses.shield={amount:120,until:30,layers:[{amount:120,until:30,source:'test'}]};
+ const update=paused=>{
+  fx.update(b,{paused,speed:4});
+  for(const cue of reader.read(b))fx.queueAudio(cue,c=>heard.push([c.phase,c.style]));
+ };
+ update(false);b.tick++;delete target.statuses.shield;
+ b.effects=[{...event(),from:source.id,to:target.id,skill:false,visual:'banner',troop:'archer',damage:0,shieldAbsorbed:120}];
+ update(false);update(false);
+ const a=fx.actions[0],landed=a.start+a.duration*.52;
+ fx.clock=a.start+a.duration*.24;fx.draw(50);assert.deepEqual(heard,[['release','arrow']]);
+ update(true);fx.draw(1000);assert.equal(heard.length,1);
+ update(false);fx.clock=landed;fx.draw(1000);
+ assert.deepEqual(heard,[['release','arrow'],['impact','break']]);
+ b.tick++;update(true);b.tick++;update(true);update(false);fx.draw(1050);fx.draw(1100);
+ assert.equal(heard.length,2);assert.equal(fx.sounds.length,0);
+});
+
+test('a cut-in between two ordinary contacts does not consume their sound budget',t=>{
+ const {fx}=scene(t),b=battle(),reader=new BattleAudioReader(),heard=[];
+ b.effects=[];fx.update(b,{paused:false,speed:1});reader.read(b);b.tick++;
+ b.effects=[{...event(),from:'first',skill:false},event(),{...event(),to:'second'}, {...event(),from:'last',skill:false}];
+ fx.update(b,{paused:false,speed:1});
+ for(const cue of reader.read(b))fx.queueAudio(cue,s=>{if(s.phase==='impact')heard.push(s.from);});
+ assert.ok(fx.actions[1].major);
+ for(const action of fx.actions){fx.clock=action.start+action.duration*.52;fx.draw(100);}
+ assert.deepEqual(heard,['first','liao','last']);
 });
 
 test('tactic voices follow the cast window and missing presentations never queue a stray voice',t=>{

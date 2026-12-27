@@ -861,7 +861,7 @@ function updateBattle() {
   battleFx.focusedUnit=ui.areaDraft?null:battleLabels.highlighted;
   battleFx.captionPositions=battleLabels.positions;
   battleFx.update(b, { paused: ui.paused || !!ui.modal, speed: ui.speed, mode: ui.effectMode });
-  for(const cue of battleAudio.read(b,{audible:ui.mode!=='lobby'&&!document.hidden}))battleFx.queueAudio(cue,()=>audio.play(cue.key,cue));
+  for(const cue of battleAudio.read(b,{audible:ui.mode!=='lobby'&&!document.hidden}))battleFx.queueAudio(cue,sound=>audio.play(sound.key,sound));
   for(const cue of battleVoice.read(b,{audible:ui.mode!=='lobby'&&!document.hidden}))battleFx.queueAudio(cue,()=>{void audio.playOfficer(cue);});
   syncAudioScene();
   if(!battleArt)battleArt=new BattleArt($('#battle-board'),battleFx);
@@ -1700,7 +1700,7 @@ async function act(action, el) {
   if(audio.preferences.muted||!audio.preferences.voice){toast('请先开启声音并调高武将语音音量','error');return;}
   void audio.unlock().then(async ok=>{if(!ok)return toast('声音暂不可用','error');const played=await audio.officerVoice.previewSample();if(!played)toast('中文语音暂不可用，请检查语音素材或设备中文语音设置','error');});return;
  }
- if(action==='audio-preview'){if(audio.preferences.muted){toast('请先开启声音','error');return;}if(!audio.preferences.sfx){toast('请先调高操作音效音量','error');return;}void audio.unlock().then(ok=>{if(ok)audio.play('order',{priority:7});else toast('声音暂不可用，请检查浏览器声音设置','error');});return;}
+ if(action==='audio-preview'){if(audio.preferences.muted){toast('请先开启声音','error');return;}if(!audio.preferences.sfx){toast('请先调高操作音效音量','error');return;}void audio.unlock().then(ok=>{if(ok)audio.play('melee',{style:'thrust',phase:'impact',priority:2});else toast('声音暂不可用，请检查浏览器声音设置','error');});return;}
  if(action==='assignment-picker-open'){openAssignmentPicker(el.dataset.kind,el.dataset.direction);return;}
  if(action==='assignment-picker-cancel'||action==='assignment-picker-confirm'){finishAssignmentPicker(action==='assignment-picker-confirm');return;}
  if(action==='map-target-open'){openMapTarget(el.dataset.kind);return;}

@@ -2,10 +2,89 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {AUDIO_TRACKS,scorePulse,SOUND_CUES} from '../audio-score.mjs';
 import {BattleVoiceReader} from '../officer-voice-events.mjs';
-import {BattleAudioReader} from '../audio-events.mjs';
+import {BattleAudioReader,battleSoundBeats} from '../audio-events.mjs';
+import {BattleSignals} from '../battle-signals.mjs';
+import {battleMix} from '../battle-audio-mix.mjs';
 import {GameAudio,audioPreferences} from '../game-audio.mjs';
 import {createScenario} from '../scenarios.mjs';
-import {lockDeployment,stepBattle} from '../engine.mjs';
+import {lockDeployment,stepBattle,issueCommand,COMMAND_RESOURCE,STRATAGEMS} from '../engine.mjs';
+import {stratagemAiFixture} from './helpers/stratagem-ai.mjs';
+import {chooseStratagemPoint} from '../stratagem-area.mjs';
+
+test('weapons use their real troop families, with separate contacts for simultaneous attackers',()=>{
+ const b=createScenario('custom-battle',521).battle,reader=new BattleAudioReader();reader.read(b);
+ const basic={to:'shao',damage:45,skill:false,visual:'banner',phase:'impact',x:12,fromX:2};
+ b.effects=['spear','qingzhou','halberd','tigerCavalry','longbow','crossbow','ship','heavyRam'].map(troop=>({...basic,troop,from:troop}));
+ b.effects.push({...basic,troop:'archer',from:'critical',visual:'fire',critical:true},{...basic,from:'dot',damageKind:'dot'});
+ const cues=reader.read(b);
+ assert.deepEqual(Object.fromEntries(cues.map(c=>[c.from,c.style])),{spear:'thrust',qingzhou:'thrust',halberd:'slash',tigerCavalry:'charge',longbow:'arrow',crossbow:'bolt',ship:'arrow',heavyRam:'impact',critical:'arrow'});
+ assert.equal(cues.find(c=>c.from==='critical').key,'critical');
+ assert.ok(cues.every(c=>c.pan>0&&c.sourcePan<0));assert.deepEqual(reader.read(b),[]);
+});
+
+test('a skill follows the resolved action, with no fake contact on misses, immunity or periodic damage',()=>{
+ const b=createScenario('custom-battle',521).battle,reader=new BattleAudioReader();reader.read(b);
+ const skill={from:'cao',to:'shao',troop:'spear',skill:true,visual:'slash',phase:'impact',damage:0};
+ const cue=(label,extra)=>{b.tick++;b.effects=[{...skill,label,...extra}];return reader.read(b)[0];};
+ assert.equal(cue('箭雨',{damage:40}).style,'arrow');
+ assert.equal(cue('燎原',{}).style,'fire');
+ assert.equal(cue('列阵',{to:'cao'}).style,'shield');
+ assert.equal(cue('整队',{to:'cao'}).style,'support');
+ assert.equal(cue('救治伤兵',{to:'cao',healing:50}).style,'heal');
+ assert.equal(cue('封谋',{resolution:{success:true}}).style,'control');
+ assert.equal(cue('封谋',{resolution:{success:false,immune:true}}).style,'resist');
+ const miss=cue('箭雨',{missed:true,text:'落空',tacticGeometry:{kind:'burst'}});
+ assert.deepEqual(battleSoundBeats(miss,{start:0,duration:480},[]).map(b=>b.cue.phase),['release']);
+ assert.equal(cue('箭雨',{missed:true,text:'蓄势中断',tacticGeometry:{kind:'burst'}}),undefined);
+ assert.equal(cue('燎原',{damage:50,damageKind:'dot'}),undefined);
+});
+
+test('each active stratagem has a distinct impact at its visible recipients after the order signal',()=>{
+ const styles=new Set(),mixes=new Set();
+ for(const [key,definition] of Object.entries(STRATAGEMS)){
+  const b=stratagemAiFixture(key,0).battle,reader=new BattleAudioReader(),signals=new BattleSignals();
+  reader.read(b);signals.update(b,0);b.commandProgress=COMMAND_RESOURCE.capacity;
+  assert.equal(issueCommand(b,key,chooseStratagemPoint(b,definition,0)),null,key);
+  signals.update(b,0);
+  const order=signals.orders[0],cue=reader.read(b).find(c=>c.key==='order');
+  order.events=b.effects.filter(e=>e.label===order.name||key==='heal'&&e.healing>0);
+  const action={start:400,duration:order.duration,order};
+  const beats=battleSoundBeats(cue,action,[]);
+  assert.deepEqual(beats.map(x=>x.start),[400+order.duration*.12,400+order.duration*.52],key);
+  const effect=beats[1].cue;
+  assert.equal(effect.orderKey,key);assert.ok(Number.isFinite(effect.pan));styles.add(effect.style);
+  mixes.add(JSON.stringify(battleMix(effect)));
+  assert.deepEqual(battleSoundBeats(cue,{...action,order:{...order,targets:[]}},[]).map(x=>x.cue.key),['order']);
+ }
+ assert.equal(styles.size,Object.keys(STRATAGEMS).length);
+ assert.equal(mixes.size,styles.size);
+});
+
+test('status accents follow a new visible application, never refresh, expiry or a different attack',()=>{
+ const cue={key:'melee',style:'thrust'},action={start:100,duration:1000,events:[{to:'target'}]};
+ const change={id:'target',start:620,key:'burn',after:{key:'burn'}};
+ const sound=changes=>battleSoundBeats(cue,action,changes).at(-1).cue;
+ const clean=battleMix(sound([]));
+ for(const patch of [{start:600},{id:'other'},{refresh:true},{after:null,expired:true}]){
+  assert.deepEqual(battleMix(sound([{...change,...patch}])),clean);
+ }
+ assert.notDeepEqual(battleMix(sound([change])),clean);
+ assert.notDeepEqual(battleMix(sound([{...change,key:'armorBreak'}])),clean);
+ action.events[0].concealedTarget=true;assert.deepEqual(battleMix(sound([change])),clean);
+});
+
+test('the mixer reserves contact capacity at high speed and softens dense volleys without silencing the next action',()=>{
+ const a=new GameAudio(),played=[];
+ a.active=true;a.context={state:'running',currentTime:1};a.voice=spec=>{played.push(spec);return {};};
+ const play=(style,phase='impact',priority=2)=>a.play('melee',{style,phase,priority});
+ assert.ok(play('thrust','release'));assert.ok(play('slash','release'));
+ assert.ok(!play('arrow','release'));assert.ok(play('thrust'));assert.ok(!play('thrust'));
+ assert.ok(play('slash'));const before=played.length;assert.ok(play('arrow'));assert.ok(!play('bolt'));
+ assert.ok(play('impact','impact',5));
+ assert.ok(played[before].level<battleMix({style:'arrow',phase:'impact'})[0].level);
+ a.context.currentTime+=.12;assert.ok(play('bolt'));
+ a.preferences.sfx=0;assert.equal(play('guard'),false);
+});
 
 test('a released area can sound over empty ground, while an interrupted cast stays silent',()=>{
  const b=createScenario('custom-battle',521).battle;lockDeployment(b);

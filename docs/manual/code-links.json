@@ -529,6 +529,7 @@
         "art-models.mjs",
         "native-model-batches.mjs",
         "audio-events.mjs",
+        "battle-audio-mix.mjs",
         "officer-voice-events.mjs",
         "battle-effects.mjs",
         "battle-cinematic.mjs",
