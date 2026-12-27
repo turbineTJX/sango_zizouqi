@@ -824,8 +824,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-15T14:25:49.969Z",
-    "sourceHash": "d0c660f370ec0812fc5ccbdaf5ad0d8bf0a870394f3e81fe28f3650086d7506d"
+    "capturedAt": "2026-12-27T02:50:40.789Z",
+    "sourceHash": "740651f5f44f088b78eace4116b5261f7a66003c4615b83c9f68e936dd632b38"
   },
   "bandit": {
     "title": "贼寨情报、随机武将通用头像与选择派出城",
@@ -852,16 +852,16 @@
     "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   },
   "lobby": {
-    "title": "游戏主菜单",
+    "title": "首页的两种玩法与新手指引",
     "file": "images/player-actions/lobby.webp",
-    "group": "selection",
-    "sample": "官渡风云开局",
+    "group": "quickStart",
+    "sample": "从首页进入合肥之战，保留初始布阵",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-25T08:39:22.357Z",
-    "sourceHash": "fff04f18ae52c25ffba84b8fff8c6200dc8ea51d07849589bfc9b9d049864809"
+    "capturedAt": "2026-12-27T02:58:07.001Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
   },
   "scenarios": {
     "title": "选择剧本",
@@ -1220,8 +1220,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:19:44.787Z",
-    "sourceHash": "2c822ef400cc433a80959ad841004a4973a20b2a7bb9a0dfa226072626301c79"
+    "capturedAt": "2026-12-27T02:49:58.843Z",
+    "sourceHash": "93456120a115793d6e5cdb3601ebdc91859e802c5bb38f7c664028f7bc307265"
   },
   "save-create": {
     "title": "命名并新建手动存档",
@@ -1368,16 +1368,16 @@
     "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
   },
   "guide": {
-    "title": "按需查看主界面与城市委任指引",
+    "title": "首旬筹划，先点内政",
     "file": "images/player-actions/guide.webp",
-    "group": "appointmentHelp",
-    "sample": "官渡剧本演示开局",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:22:18.017Z",
-    "sourceHash": "2350575f3ede1897cba70880dbb0f8292f544cb346a3ef04fedd8feafa46d39a"
+    "capturedAt": "2026-12-27T02:58:55.160Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
   },
   "ending": {
     "title": "整局结果与地图回看",
@@ -1733,11 +1733,11 @@
     "group": "desktop",
     "sample": "实际电脑版内置手册入口；独立验证配置，不使用玩家存档",
     "viewport": {
-      "width": 1426,
-      "height": 924
+      "width": 1424,
+      "height": 921
     },
-    "capturedAt": "2026-12-01T19:52:10.395Z",
-    "sourceHash": "acc2458df44bd53d73e65553e73fbd3b1ffa87ff09d5786b399849d9c814eac8"
+    "capturedAt": "2026-12-27T02:54:52.206Z",
+    "sourceHash": "4db24696395d3f86c731da43abe13131c9c184bc5cae06841f08a4861f4a8f57"
   },
   "desktop-manual-catalogue": {
     "title": "电脑版全部指引中的操作手册入口",
@@ -1745,11 +1745,11 @@
     "group": "desktop",
     "sample": "实际电脑版内置手册入口；独立验证配置，不使用玩家存档",
     "viewport": {
-      "width": 1426,
-      "height": 924
+      "width": 1424,
+      "height": 921
     },
-    "capturedAt": "2026-12-01T19:52:21.013Z",
-    "sourceHash": "acc2458df44bd53d73e65553e73fbd3b1ffa87ff09d5786b399849d9c814eac8"
+    "capturedAt": "2026-12-27T02:55:01.849Z",
+    "sourceHash": "4db24696395d3f86c731da43abe13131c9c184bc5cae06841f08a4861f4a8f57"
   },
   "battle-navigation": {
     "title": "战斗顶部战场与大地图切换",
@@ -2228,8 +2228,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:05:06.274Z",
-    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
+    "capturedAt": "2026-12-27T02:50:24.858Z",
+    "sourceHash": "e0d0b89d325b6c812744bccd070268bddc9d290ae0f4f18097496399cb8abb19"
   },
   "governor-delegation-guide": {
     "title": "内政指引框选城市审批表",
@@ -2264,8 +2264,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:05:10.442Z",
-    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
+    "capturedAt": "2026-12-27T02:50:29.139Z",
+    "sourceHash": "e0d0b89d325b6c812744bccd070268bddc9d290ae0f4f18097496399cb8abb19"
   },
   "governor-management-guide": {
     "title": "城市指引框选太守管理与解除入口",
@@ -2828,8 +2828,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T01:01:28.165Z",
-    "sourceHash": "5ee02018ab6962701a3e7ec6e185903713f35e598fee884117b779f4bb9a7d94"
+    "capturedAt": "2026-12-27T02:50:08.869Z",
+    "sourceHash": "93456120a115793d6e5cdb3601ebdc91859e802c5bb38f7c664028f7bc307265"
   },
   "archive-export-selection": {
     "title": "在首页按剧本、势力和日期选择导出存档",
@@ -2840,8 +2840,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:01.487Z",
-    "sourceHash": "2c822ef400cc433a80959ad841004a4973a20b2a7bb9a0dfa226072626301c79"
+    "capturedAt": "2026-12-27T02:50:11.392Z",
+    "sourceHash": "93456120a115793d6e5cdb3601ebdc91859e802c5bb38f7c664028f7bc307265"
   },
   "reinforcement-arrival": {
     "title": "普通模式当前战场收到援军，可进入军议或继续作战",
@@ -4162,5 +4162,125 @@
     },
     "capturedAt": "2026-12-27T02:02:45.290Z",
     "sourceHash": "6ec7eb8067ac0360b66b50b589aab016d0b6af01640f9fc4836ec2ebd710a4af"
+  },
+  "start-guide": {
+    "title": "新手指引跟随实际游戏按钮",
+    "file": "images/player-actions/start-guide.webp",
+    "group": "quickStart",
+    "sample": "从首页进入合肥之战，保留初始布阵",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:07.550Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-lesson": {
+    "title": "第 1 战合肥之战，点进入布阵",
+    "file": "images/player-actions/first-lesson.webp",
+    "group": "quickStart",
+    "sample": "从首页进入合肥之战，保留初始布阵",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:08.380Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-battle": {
+    "title": "默认阵容已就位，左下角开战",
+    "file": "images/player-actions/first-battle.webp",
+    "group": "quickStart",
+    "sample": "从首页进入合肥之战，保留初始布阵",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:09.826Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-scenario": {
+    "title": "选择 200 年官渡风云",
+    "file": "images/player-actions/first-scenario.webp",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:51.551Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-faction": {
+    "title": "选曹操，保留观战未勾选",
+    "file": "images/player-actions/first-faction.webp",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:52.061Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-appoint": {
+    "title": "保持补缺顺序，点统一委任",
+    "file": "images/player-actions/first-appoint.webp",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:55.677Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-return": {
+    "title": "核对已委任人数，关闭内政",
+    "file": "images/player-actions/first-return.webp",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:56.278Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-turn": {
+    "title": "回到地图，点进行",
+    "file": "images/player-actions/first-turn.webp",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:57.236Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-harvest": {
+    "title": "下一旬展开收获栏，查看收支",
+    "file": "images/player-actions/first-harvest.webp",
+    "group": "quickStart",
+    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:59:30.690Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+  },
+  "first-result": {
+    "title": "合肥守城成功，战报中可重试或进入下一战",
+    "file": "images/player-actions/first-result.webp",
+    "group": "quickStart",
+    "sample": "从首页进入合肥之战，保留初始布阵",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T02:58:49.896Z",
+    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
   }
 }

@@ -73,6 +73,9 @@ test('page resolution follows visible page, task and battle phase without mutati
  for(const type of ['city','faction'])assert.equal(pageGuideId({modal:'campaign-info',infoView:{type,id:'own',page:'收支预算'}},{}),'budget');
  assert.equal(pageGuideId({mode:'lobby',lobbyPage:'national',nationalDraft:{step:'faction'}},{}),'factions');
  assert.equal(pageGuideId({mode:'lobby',lobbyPage:'maps'},{}),'maps');
+ assert.equal(pageGuideId({mode:'lobby',lobbyPage:'scenario-editor'},{}),'scenario-editor');
+ assert.equal(pageGuideId({mode:'map',mapObject:{kind:'city'}},{campaign:{}}),'city');
+ assert.equal(pageGuideId({mode:'lobby',lobbyPage:'custom'},{}),'custom');
  assert.equal(pageGuideId({mode:'map'},{battle:{deploymentLocked:false}}),'deployment');
  assert.equal(pageGuideId({mode:'map'},{battle:{deploymentLocked:true}}),'combat');
  assert.equal(pageGuideId({mode:'map'},{battle:{deploymentLocked:true,reinforcementCouncil:'open'}}),'reinforcements');

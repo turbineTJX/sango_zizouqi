@@ -73,7 +73,7 @@ try{
  await page.keyboard.press('F1');
  await page.locator('.page-guide-speech').waitFor();
  assert.equal(await page.locator('#page-guide-title').innerText(),'选择游戏模式');
- assert.deepEqual(await page.locator('.page-guide-stage-nav [data-guide-index]').evaluateAll(items=>items.map(el=>el.getAttribute('aria-label'))),['普通模式','战役模式','继续游戏']);
+ assert.deepEqual(await page.locator('.page-guide-stage-nav [data-guide-index]').evaluateAll(items=>items.map(el=>el.getAttribute('aria-label'))),['战役模式','普通模式','继续游戏']);
  await page.locator('.page-guide-x').click();
  for(const viewport of [{width:667,height:375},{width:390,height:844},{width:1440,height:900}]){
   await page.setViewportSize(viewport);

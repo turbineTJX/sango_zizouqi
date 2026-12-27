@@ -2,20 +2,23 @@
   "date": "2026-12-27",
   "workflows": 113,
   "chapters": 14,
-  "screenshots": 324,
-  "referenceHash": "9fedde2107e105aa2db41df30c686fccf027e96fa369b0ab4c1a0479f4371ebd",
+  "screenshots": 330,
+  "referenceHash": "a0d0f894d4aa292a32d3cf78a0dce45d8a29ebfffbc40383ff28306e9cb63721",
   "items": [
     {
       "id": "action-85",
       "name": "开始普通模式",
       "screenshots": [
         "lobby",
-        "scenarios",
-        "faction",
+        "first-scenario",
+        "first-faction",
+        "guide",
+        "first-appoint",
+        "first-return",
+        "first-turn",
+        "first-harvest",
         "opening-cities",
-        "opening-officers",
-        "map",
-        "opening-ready"
+        "opening-officers"
       ]
     },
     {
@@ -31,12 +34,10 @@
       "id": "action-87",
       "name": "开始历史战役",
       "screenshots": [
-        "lesson-catalog",
-        "lesson-deploy",
-        "historical-redistribute",
-        "historical-redistributed",
-        "lesson-review",
-        "historical-resume"
+        "lobby",
+        "first-lesson",
+        "first-battle",
+        "first-result"
       ]
     },
     {
@@ -56,7 +57,9 @@
         "custom-army",
         "custom-select",
         "custom-roles",
-        "custom-army-review"
+        "custom-army-review",
+        "historical-redistribute",
+        "historical-redistributed"
       ]
     },
     {
@@ -1087,6 +1090,7 @@
       "id": "action-105",
       "name": "查阅指引",
       "screenshots": [
+        "start-guide",
         "guide",
         "desktop-manual-settings",
         "desktop-manual-catalogue"

@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "2bb522ff9645197ac4c8ff5a362168feef9b679cbfb74cb3640a43f0471d67e1",
+  "revision": "761d4794e9dd78c6e1a9ba152c329aad0af78218e3af827995a72b3c364f8d30",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -994,10 +994,10 @@ self.SANGO_SOURCE_OFFLINE = {
     "officer-voice-player.mjs": "bee907304272c4e1334b5a829f12b2b3a7bf8b73c93fe4dedb97be314f03f0fe",
     "officer-voice-roster.mjs": "37ff2f64c8afc40e3d2fd8ae26d13fbb920c6f5eaec50b3614d24c4b66a2014b",
     "opening-scout-lesson.mjs": "2990caec322e25488ada80fd6003ca2ceb194ae2afd6d8861aced86fa876dbcd",
-    "page-guide-targets.mjs": "0b3e57bb3cc49eab6d1426584d8d7a50c958f8a641c8e7bba8bb2a621995f3b2",
-    "page-guide-view.mjs": "a2e5f03d3413bbd109690c21d3f2b3cc7db39fb4bc759a8534d24f6c267b85bc",
-    "page-guides.css": "24c024369ad74f047937bcbe535b731fc92c39fc7576d89ed03f480a9ffb499a",
-    "page-guides.mjs": "13f53ef41342e48ed33b5c3a20d550d10faa6b84fb7f487a197298737f8f6ab0",
+    "page-guide-targets.mjs": "d58925b3935e8cefadf002ed2db9d00ed74802d05d750a3507649016ffc4aca8",
+    "page-guide-view.mjs": "50b572bb6766a1a7925b2c77cb1d65bbdd6a1eaa0f06717f570cea8c167621d0",
+    "page-guides.css": "82248b950e35330e7b1b523c3180e600b1e1adee2b24b748f7976aaad1cf5bd2",
+    "page-guides.mjs": "d3e90b44bb08200493f7a23a77cc4cba7db730f18149e342963a19f4d477b0b3",
     "passives.mjs": "4734ceaff8549ca656b18dfa7514d1aee32aa56665694713fd6562d957a3287d",
     "payroll-view.mjs": "6d9f53d3c03cdfb74b11266f6f7d60831fe4b746a28c133802122b3765cedb34",
     "personnel-budget.mjs": "9d1a924c05a8c132be23ccbdfe81a84e9d10e7edea67a757bc98d87f581baf05",

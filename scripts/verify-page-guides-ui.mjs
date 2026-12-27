@@ -43,6 +43,54 @@ const saved=(page,key='sango-sovereign-v2')=>page.evaluate(async key=>{const {is
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Server exited '+code)));});
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
+ for(const viewport of [{width:1440,height:900},{width:844,height:390}]){
+  // A fresh profile with the actual default preferences and no injected army or income.
+  const intro=await browser.newPage({viewport,serviceWorkers:'block',hasTouch:viewport.width<900});currentPage=intro;
+  intro.on('pageerror',e=>errors.push(e.message));
+  intro.setDefaultTimeout(15000);
+  const highlighted=async selector=>{
+   await expectSpotlight(intro,selector);
+   await intro.locator(selector).first().click();
+  };
+  await intro.goto(base);await action(intro,'strategy').waitFor();
+  assert.equal(await guide(intro).count(),0);
+  await intro.getByRole('button',{name:'新手指引'}).click();
+  await highlighted('[data-action="campaign-lobby"]');
+  const hefei='[data-action="begin-lesson"][data-lesson="hefei"]';
+  await intro.locator(hefei).waitFor();
+  await intro.locator(hefei).scrollIntoViewIfNeeded();
+  await expectSpotlight(intro,hefei);
+  await intro.screenshot({path:out+'/lessons-'+viewport.width+'.png'});
+  await highlighted(hefei);
+  await intro.locator('.lesson-instruction').waitFor();
+  await intro.locator('.scene-loading[open]').waitFor({state:'hidden'});
+  await expectSpotlight(intro,'[data-action="pause"]');
+  await intro.screenshot({path:out+'/first-battle-'+viewport.width+'.png'});
+  await action(intro,'pause').click();
+  await guide(intro).waitFor({state:'hidden'});
+  await intro.waitForFunction(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1'))?.battle?.tick>0);
+  await intro.goto(base);await action(intro,'strategy').waitFor();
+  await intro.keyboard.press('F1');await intro.locator('[data-guide-action="next"]').click();
+  await highlighted('[data-action="strategy"]');
+  await highlighted('[data-scenario="guandu-200"].scenario-ribbon');
+  await expectSpotlight(intro,'.ruler-strip');
+  await intro.locator('.ruler-strip [data-faction="cao"]').click();
+  await highlighted('[data-action="launch-national"]');
+  await intro.locator('.opening-plan').waitFor({timeout:60000});
+  await intro.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
+  await highlighted('.world-commands [data-action="faction-domestic"]');
+  const appointments=intro.locator('.staffing-summary [role="status"] b');
+  assert.equal(await appointments.innerText(),'0');
+  await highlighted('[data-action="faction-appoint"]');
+  await intro.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.innerText)>0);
+  await highlighted('#modal-panel-root .modal-header .close-button');
+  await highlighted('[data-action="campaign-begin"]');
+  await guide(intro).waitFor({state:'hidden'});
+  await intro.waitForFunction(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))?.campaign?.day>1,null,{timeout:60000});
+  assert.equal(JSON.parse(await saved(intro,PAGE_GUIDE_STORAGE_KEY)).enabled,false);
+  checks.push('manual guidance reaches real battle and strategic time advancement from home at '+viewport.width);console.log('PASS '+checks.at(-1));
+  await intro.context().close();currentPage=null;
+ }
  const page=await pageFor();await page.goto(base);
  await page.locator('.mode-selection').waitFor();assert.equal(await guide(page).count(),0);await page.screenshot({path:out+'/first-desktop.png'});
  await page.reload();await page.locator('.mode-selection').waitFor();assert.equal(await guide(page).count(),0);
@@ -62,6 +110,8 @@ try{
  await action(page,'launch-national').click();await guide(page).waitFor();
  if(await page.locator('#page-guide-title').innerText()==='奏报与每日记录'){await closeGuide(page);await page.keyboard.press('Escape');}
  await expectGuide(page,'天下大地图');
+ await expectSpotlight(page,'[data-action="faction-domestic"]');
+ await page.locator('[data-guide-action="previous"]').click();
  const mapBefore=await saved(page),preferencesBefore=await saved(page,PAGE_GUIDE_STORAGE_KEY);
  assert.equal(await page.locator('.page-guide-tips').isVisible(),false,'long rules start collapsed');
  await expectSpotlight(page,'.strategy-city.selected [data-map-glyph],.map-metropolis.selected [data-map-glyph],.self-city-navigation');
@@ -69,7 +119,7 @@ try{
  await page.screenshot({path:out+'/map-spotlight-desktop.png'});
  await page.locator('[data-guide-action="next"]').click();
  assert.equal(await guide(page).getAttribute('data-guide-step'),'1');
- await expectSpotlight(page,'.world-commands');
+ await expectSpotlight(page,'[data-action="faction-domestic"]');
  await page.keyboard.press('ArrowRight');assert.equal(await guide(page).getAttribute('data-guide-step'),'2');
  await expectSpotlight(page,'.turn-seal');
  await page.screenshot({path:out+'/map-turn-desktop.png'});
@@ -139,7 +189,7 @@ try{
  await closeGuide(domesticPage);assert.equal(await domesticPage.locator('#overlay-root').getAttribute('inert'),null);
  checks.push('companion frames a real appointment button; faction choice and domestic assignment work directly while coaching remains visible');console.log('PASS '+checks.at(-1));
 
- const draftPage=await pageFor({unseen:['custom','troops']});await draftPage.goto(base);await action(draftPage,'campaign-lobby').click();await expectGuide(draftPage,'战役编辑器');await closeGuide(draftPage);
+ const draftPage=await pageFor({unseen:['custom','troops']});await draftPage.goto(base);await action(draftPage,'campaign-lobby').click();await expectGuide(draftPage,'战役模式');await closeGuide(draftPage);
  await draftPage.locator('[data-action="scenario-setup-open"][data-team="ownTeam"]').click();await expectGuide(draftPage,'部队编制');await closeGuide(draftPage);
  await action(draftPage,'scenario-unit-edit').first().click();
  const count=draftPage.locator('input[data-scenario-troops]').first();await count.fill('2345');await count.press('Tab');await draftPage.waitForFunction(()=>document.querySelector('input[data-scenario-troops]')?.value==='2345');
@@ -155,12 +205,26 @@ try{
  const routeState=newCampaign(42,'guandu-200');fundCities(routeState,40000);for(const n of routeState.campaign.activity.nodes)n.read=true;
  const routePage=await pageFor({unseen:['routes'],save:serializeCampaign(routeState)});await routePage.goto(base+'/#strategy');await routePage.locator('.sovereign-hud').waitFor();
  await routePage.locator('.map-search summary').click();await routePage.locator('#national-city-search').selectOption('xuchang');
- await routePage.locator('[data-action="map-city-commands"][data-group="military"]').click();await routePage.locator('.city-command-grid [data-task="expedition"]').click();
+ await routePage.keyboard.press('F1');await expectGuide(routePage,'城市管理');
+ await routePage.locator('[data-guide-action="step"][data-guide-index="2"]').click();
+ await expectSpotlight(routePage,'[data-action="map-city-commands"][data-group="military"]');
+ await routePage.locator('[data-action="map-city-commands"][data-group="military"]').click();
+ await expectSpotlight(routePage,'.city-command-grid [data-task="expedition"]');
+ await routePage.locator('.city-command-grid [data-task="expedition"]').click();
+ await expectSpotlight(routePage,'[data-command-army-unit]:enabled');
  await routePage.locator('[data-command-army-unit]:not([disabled])').first().check();
- await action(routePage,'campaign-command-next').click();await action(routePage,'campaign-command-next').click();await expectGuide(routePage,'大地图选路');await closeGuide(routePage);
+ for(let step=0;step<2;step++){
+  await expectSpotlight(routePage,'[data-action="campaign-command-next"]:enabled');
+  await action(routePage,'campaign-command-next').click();
+ }
+ await expectGuide(routePage,'大地图选路');await closeGuide(routePage);
  await routePage.locator('[data-command-city="chenliu"]').first().press('Enter');await routePage.locator('[data-action="campaign-command-next"]').waitFor();const routeBefore=await saved(routePage);
  await routePage.locator('.map-command-screen [data-guide-action="open"]').click();await expectGuide(routePage,'大地图选路');await expectSpotlight(routePage,'.strategy-city.selected [data-map-glyph],.map-metropolis.selected [data-map-glyph]');await closeGuide(routePage);
  assert.match(await routePage.locator('.command-target-layout > aside').innerText(),/陈留/);assert.equal(await saved(routePage),routeBefore);
+ await action(routePage,'campaign-command-next').click();
+ await routePage.keyboard.press('F1');
+ await expectSpotlight(routePage,'[data-action="campaign-pick-confirm"]');await closeGuide(routePage);
+ assert.equal(await saved(routePage),routeBefore,'reading order review does not dispatch troops');
  checks.push('full-screen route guide leaves destination and unsubmitted military order intact');console.log('PASS '+checks.at(-1));
 
  const s=newCampaign(7);fundCities(s,40000);const c=s.cities.find(c=>c.id==='xuchang'),officer=s.campaign.idle.find(o=>o.location===c.id);

@@ -4,8 +4,7 @@ import {icon} from './ui-icons.mjs';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const coachLines={
- map:['点己方城池打开命令。','在主界面安排内政、外交和侦察。','点“进行”推进日期，每旬十天。','拖动地图，滚轮缩放。点“定位”回到所选对象。'],
- factions:['点君主头像或所属城池。','查看领地和麾下武将。','点“开始”进入剧本。'],
+ map:['点己方城池打开命令。','筹划时点“内政”，给各城安排人手。侦察和出征可以稍后再做。','点“进行”，日期才会走。遇到内政提案，选“同意”或“暂缓”。十天后看收获栏。','拖动地图，滚轮缩放。点“定位”回到所选对象。'],
  domestic:['选择委任方向。','点空缺岗位选人。','点在任武将可换人或解除任职。','点岗位查看事务进度。'],
  appoint:['选择空缺的方向。','按岗位所需能力挑选武将。','确认任命。'],
  city:['查看本城库存和驻军。','在地图上选中本城，点“委任”。','从本城信息卡进入“军事”，选择“出征”。','在据点详情打开“收支预算”。'],
@@ -25,7 +24,7 @@ export function guideMarkup(id,step=0){
   <div class="page-guide-highlights" aria-hidden="true"></div>
   <aside class="page-guide-coach" role="region" aria-labelledby="page-guide-title" aria-describedby="page-guide-description" tabindex="-1" data-guide-topic="${esc(id)}" data-guide-step="${step}">
   <div class="page-guide-advisor" data-art-portrait="jia" data-art-scene="roster">${advisor}</div><div class="page-guide-speech">
-  <header class="page-guide-header"><div><span class="page-guide-eyebrow" id="page-guide-title">${esc(g.title)}</span></div><button type="button" data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header>
+  <header class="page-guide-header"><div><span class="page-guide-eyebrow" id="page-guide-title">${esc(g.title)}</span></div><button type="button" class="page-guide-catalogue-link" data-guide-action="catalogue">全部指引</button><button type="button" data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header>
   <div class="page-guide-body page-guide-coach-body">
    <div class="page-guide-current" aria-live="polite" aria-atomic="true"><h3>${esc(title)}</h3><p id="page-guide-description">${esc(body)}</p></div>
    <p class="page-guide-target-note" hidden></p>
@@ -35,8 +34,11 @@ export function guideMarkup(id,step=0){
  </div></aside></div>`;
 }
 export function guideCatalogueMarkup(preferences,{manual=false}={}){
- const groups=[...new Set(Object.values(PAGE_GUIDES).map(g=>g.group))];
- return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${Object.entries(PAGE_GUIDES).filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已看':'未看'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
+ const first=['modes','custom','scenarios','factions','map','affairs','deployment','combat'];
+ const entries=Object.entries(PAGE_GUIDES);
+ const groups=[...new Set(entries.map(([,g])=>g.group))];
+ entries.sort(([a],[b])=>(first.includes(a)?first.indexOf(a):first.length)-(first.includes(b)?first.indexOf(b):first.length));
+ return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${entries.filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已看':'未看'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
 }
 
 export function createPageGuideView({root,storage,getTopic,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
@@ -53,7 +55,7 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   const card=root.querySelector('.page-guide-coach'),note=root.querySelector('.page-guide-target-note');
   if(!card)return;
   note.hidden=rects.length>0;
-  const message=active.id===getTopic()?'当前页面尚无此操作。':`操作位置见“${PAGE_GUIDES[active.id].title}”。`;
+  const message=active.id===getTopic()?'这个操作当前不可见。可滚动页面或先完成前一步。':`操作位置见“${PAGE_GUIDES[active.id].title}”。`;
   if(!rects.length&&note.textContent!==message)note.textContent=message;
   const key=JSON.stringify(rects.map(r=>Object.values(r).map(n=>Math.round(n*10)/10)));
   if(key!==layoutKey){
@@ -72,7 +74,23 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   const opening=!active;
   if(opening)originFocus=doc.activeElement;
   releaseBackground();
-  const context=getTopic(),first=id&&id===context?PAGE_GUIDES[id].steps.findIndex((_,step)=>resolveGuideTargets(doc,id,step,context).length):0;
+  const context=getTopic();
+  let first=0;
+  if(id&&id===context){
+   // Follow the player's actual progress. Never select a faction or issue a command here.
+   const visible=step=>resolveGuideTargets(doc,id,step,context).length>0;
+   // The menu and scenario list fade in. Wait for their first anchor instead
+   // of skipping ahead to a control that happened to paint earlier.
+   if(!['modes','scenarios'].includes(id))first=PAGE_GUIDES[id].steps.findIndex((_,step)=>visible(step));
+   if(id==='map'&&doc.querySelector('.opening-plan')){
+    const staffed=doc.querySelector('[data-action="opening-domestic"][data-ordered="true"]');
+    if((staffed||active?.id==='affairs'&&active.step===1)&&visible(2))first=2;
+    else if(visible(1))first=1;
+   }
+   if(id==='factions'&&visible(1))first=1;
+   if(id==='commanders'&&doc.querySelector('[data-expedition-role]')&&visible(2))first=2;
+   if(id==='deployment'&&doc.querySelector('[data-action="lesson-hints"]')&&visible(4))first=4;
+  }
   active={id,step:Math.max(0,first),context};root.innerHTML=id?guideMarkup(id,active.step):guideCatalogueMarkup(preferences,{manual:!!openManual});decorate(root);
   if(id===null){previousInert=[doc.getElementById('app'),doc.getElementById('overlay-root')].filter(Boolean).map(el=>({el,inert:el.hasAttribute('inert')}));doc.body.classList.add('page-guide-open');keepBackgroundInert();}
   if(opening)onOpen();
@@ -108,12 +126,22 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
    let button=host?.querySelector('[data-guide-current]');
    if(!id){button?.remove();continue;}
    if(!host)continue;
-   if(!button){button=doc.createElement('button');button.type='button';button.className='page-guide-trigger';button.dataset.guideAction='open';button.dataset.guideCurrent='';if(host.matches('.world-toolbar,.mode-lobby .lobby-nav,.modal-header')){button.classList.add('toolbar-icon-button');button.innerHTML=icon('help');}else button.textContent='指引';host.insertBefore(button,host.querySelector('.close-button'));}
-   button.dataset.guideId=id;button.setAttribute('aria-label','查看'+PAGE_GUIDES[id].title+'指引');button.title='查看'+PAGE_GUIDES[id].title+'指引';
+   if(!button){button=doc.createElement('button');button.type='button';button.className='page-guide-trigger';button.dataset.guideAction='open';button.dataset.guideCurrent='';if(host.matches('.world-toolbar,.modal-header')){button.classList.add('toolbar-icon-button');button.innerHTML=icon('help');}else button.textContent=host.matches('.mode-lobby .lobby-nav')?'新手指引':'指引';host.insertBefore(button,host.querySelector('.close-button'));}
+   button.dataset.guideId=id;
+   const label=host.matches('.mode-lobby .lobby-nav')?'新手指引':'查看'+PAGE_GUIDES[id].title+'指引';
+   button.setAttribute('aria-label',label);button.title=label+' (F1)';
   }
   if(active){
    if(active.id===null)keepBackgroundInert();
-   else if(id!==active.context){if(!id||PAGE_GUIDES[id].autoShow===false){close();return;}show(id);}
+   else if(id!==active.context){
+    // Keep a manually opened tour across the opening choices only. Visiting
+    // those screens on their own still never opens a guide.
+    const following=active.id===active.context&&(
+     (active.id==='modes'&&id==='scenarios')||(active.id==='scenarios'&&id==='factions')||
+     (active.id==='factions'&&id==='scenarios'));
+    if(!id||(!following&&!PAGE_GUIDES[id].autoShow)){close();return;}
+    show(id);
+   }
    resolveAt=0;return;
   }
   if(allowAutomatic()&&preferences.shouldShow(id))show(id);
@@ -124,7 +152,8 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   if(!button){
    if(active?.id&&!root.contains(event.target)){
     const control=event.target.closest?.('button,a,input,select,summary,[role="button"],[data-action]');
-    if(['pause','campaign-begin','campaign-run','start-battle','launch-national','launch-custom'].includes(control?.dataset.action)){close();return;}
+    if(['pause','campaign-begin','campaign-run','start-battle','launch-custom'].includes(control?.dataset.action)){close();return;}
+    if(control?.matches('[data-action="map-city-commands"][data-group="military"]')&&active.id==='city'){changeStep(2,'background');return;}
     if(control&&targets.some(target=>target===control||target.contains(control))){const current=active;queueMicrotask(()=>{if(active===current&&getTopic()===current.context)changeStep(current.step+1,'background');});}
    }
    return;

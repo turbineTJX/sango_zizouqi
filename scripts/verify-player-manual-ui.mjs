@@ -16,6 +16,22 @@ try{
  assert.equal(await page.locator('.nav-action').count(),coverage.workflows);
  await page.evaluate(async()=>{await Promise.all(Object.values(manual.captures).map(s=>new Promise((ok,no)=>{const image=new Image();image.onload=()=>image.naturalWidth?ok():no(Error(s.file));image.onerror=()=>no(Error(s.file));image.src=s.file;})));});
  await page.screenshot({path:out+'/desktop.png'});
+ await page.locator('#search').fill('新手入门');
+ assert.equal(await page.locator('.nav-action').count(),2);
+ for(const [path,images] of [
+  ['开始历史战役',['lobby','first-lesson','first-battle','first-result']],
+  ['开始普通模式',['lobby','first-scenario','first-faction','guide','first-appoint','first-return','first-turn','first-harvest']]
+ ]){
+  const id=coverage.items.find(item=>item.name===path).id;
+  await page.locator(`[data-start="${id}"]`).click();
+  await page.getByRole('heading',{name:path,exact:true}).waitFor();
+  assert.equal(await page.locator('[data-start-step]').count(),images.length);
+  for(const [index,image] of images.entries()){
+   await page.locator(`[data-start-step="${index}"]`).click();
+   assert.equal(await page.locator('#main-image').getAttribute('src'),'images/player-actions/'+image+'.webp');
+   assert.equal(await page.locator('[data-start-step][aria-current]').getAttribute('data-start-step'),String(index));
+  }
+ }
  await page.locator('#search').fill('预算');await page.locator('.nav-action').filter({hasText:'修改城市保留预算'}).click();
  assert.match(await page.locator('.steps').innerText(),/保存预算/);await page.locator('[data-shot="1"]').click();assert.match(await page.locator('#main-image').getAttribute('src'),/budget-draft/);
  await page.locator('#open-image').click();assert.ok(await page.locator('#lightbox').isVisible());await page.locator('#zoom-size').click();assert.match(await page.locator('#zoom-body').getAttribute('class'),/original/);await page.keyboard.press('Escape');assert.ok(!await page.locator('#lightbox').isVisible());
