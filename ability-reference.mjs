@@ -1,7 +1,8 @@
 import {MOVES,UPGRADES,PERSONAL_UPGRADES,BRANCHES} from './data/design/battle-branches.mjs';
 import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
-import {tacticGrid,personalTactic} from './tactics.mjs';
-import {learnedWeaponTactic} from './tactic-learning.mjs';
+import {tacticGrid,personalTactic,unitTactics} from './tactics.mjs';
+import {learnedWeaponTactic,sharedNavalOrders} from './tactic-learning.mjs';
+import {TROOP_DESIGNS} from './data/design/troops.mjs';
 
 import {TRAIT_IDS,TRAIT_GROUPS,OFFICER_ASSIGNMENTS,TACTIC_IDS,TACTIC_HINTS,TRAIT_HINTS,STRATAGEM_HINTS} from './data/design/assignments.mjs';
 import {bondReference} from './bond-reference.mjs';
@@ -29,13 +30,22 @@ export function abilityReference(kind,id){
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function abilityButton(kind,id,label,effect='') {return `<button class="text-button ability-link" data-action="ability-reference" data-kind="${esc(kind)}" data-id="${esc(id)}" ${effect?`data-effect="${esc(effect)}"`:''}>${esc(label)}</button>`;}
 
+export function shipLoadoutMarkup(u){
+ const ship=u.equipment?.ship;
+ if(!ship||u.formType||!u.tacticLearning)return '';
+ const shared=sharedNavalOrders(u),skills=unitTactics({...u,formType:ship});
+ const links=items=>items.map(s=>abilityButton('tactic',s.id,s.name)).join('、');
+ const orders=skills.filter(s=>shared.includes(s.id));
+ return '<small class="ship-loadout">入水换'+TROOP_DESIGNS[ship].name+'　'+links(skills.filter(s=>!shared.includes(s.id)))+
+  (orders.length?'　水陆通用 '+links(orders):'')+'</small>';
+}
 export function branchMarkup(u){
  const grid=tacticGrid(u),upgrade=PERSONAL_UPGRADES[u.id]||MOVES[UPGRADES[u.id]];
  const weaponId=learnedWeaponTactic(u),weapon=weaponId&&personalTactic(u,weaponId);
  const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
  return '<div class="branch-grid">'+grid.map(({skill,known})=>{
   return known?abilityButton('tactic',skill.id,skill.name,skill.upgrade?skill.baseName+'由'+skill.upgrade+'进阶为'+skill.name:''):'<span class="muted">'+esc(skill.name)+'（未掌握）</span>';
- }).join('')+'</div>'+(weapon?'<small>兵器战法 '+abilityButton('tactic',weapon.id,weapon.name)+'</small>':'')+(reason?'<small>'+esc(reason)+'</small>':'');
+ }).join('')+'</div>'+(weapon?'<small>兵器战法 '+abilityButton('tactic',weapon.id,weapon.name)+'</small>':'')+shipLoadoutMarkup(u)+(reason?'<small>'+esc(reason)+'</small>':'');
 }
 export function abilityOverview(kind){
  if(kind==='tactic'){

@@ -79,7 +79,8 @@ import {isAreaStratagem,stratagemScopeText} from './stratagem-area.mjs';
 import {areaPreview,nearestAreaCell,stratagemZonesMarkup,stratagemTargetIds} from './stratagem-area-view.mjs';
 import {retreatDestinations,configureRetreatDestination} from './strategic-retreat.mjs';
 import {bondOverview} from './bond-reference.mjs';
-import {abilityReference,abilityButton,abilityOverview} from './ability-reference.mjs';
+import {abilityReference,abilityButton,abilityOverview,shipLoadoutMarkup} from './ability-reference.mjs';
+import {isShipTactic} from './data/design/assignments.mjs';
 import {traitChips} from './trait-display.mjs';
 import {detailTable,openListDetail,listDetail} from './ui-detail-table.mjs';
 let listDialog;
@@ -121,7 +122,7 @@ import {domesticApprovalMarkup,visibleDomesticProposals} from './domestic-propos
 import {interruptionMarkup,officerWorkMarkup,reassignmentMarkup} from './strategic-order-view.mjs';
 import {campaignOfficers,campaignRosterMarkup,cityRosterMarkup,pickerReason} from './strategic-roster.mjs';
 import {aptitudesMarkup,aptitudeGrade} from './aptitude-display.mjs';
-import {initializeTacticLearning,LEARNING_TROOPS,troopAptitude} from './tactic-learning.mjs';
+import {initializeTacticLearning,LEARNING_TROOPS,troopAptitude,sharedNavalOrders} from './tactic-learning.mjs';
 import {nationalLobby,nationalDetail,nationalDetailMarkup,nationalStrategies,nationalStrategyMarkup} from './national-lobby.mjs';
 import {setFactionStrategies} from './strategic-ai.mjs';
 import {campaignEndingMarkup} from './campaign-ending-view.mjs';
@@ -1176,19 +1177,20 @@ function loadoutModal() {
   const units=loadoutUnits();if(!units.length)return modalShell('固定战法','暂无部队','');
   const u=units.find(u=>u.id===ui.loadoutUnit)||units[0];ui.loadoutUnit=u.id;
   const skills=unitTactics(u),grade=['C','B','A','S'][troopAptitude(u)];
+  const shared=u.equipment?.ship?sharedNavalOrders(u):[];
   const options=units.map(a=>'<option value="'+a.id+'" '+(a.id===u.id?'selected':'')+'>'+esc(a.name)+'</option>').join('');
   const cards=tacticGrid(u).map(({skill,known},i)=>{
-    const slot=['武一','武二','武三','智一','智二','智三'][i];
-    const description=known?'已掌握':'本分支未掌握';
+    const slot=['武一','武二','武三','智一','智二','智三'][i]||'谋略';
+    const description=!known?'本分支未掌握':isShipTactic(skill.id)?'舰船自带':shared.includes(skill.id)?'水陆通用':'已掌握';
     const detail=known?'<footer>每场 '+skill.maxUses+' 次 · 门槛 '+tacticThresholdText(skill)+' · 冷却 '+skill.cooldown+' 回合</footer><button class="unit-inspect-link" data-action="tactic-detail" data-inspect="'+u.id+'" data-skill="'+skill.id+'">战法说明</button>':'';
     return '<article class="loadout-card compact-loadout'+(known?'':' muted')+'"><header><b>'+slot+'</b><span>'+description+'</span></header><h3>'+esc(skill.name)+'</h3>'+(skill.upgrade?'<small>'+skill.upgrade+' · 由'+skill.baseName+'进阶</small>':'')+detail+'</article>';
   }).join('');
   const ledger=LEARNING_TROOPS.map(type=>{const p=u.tacticLearning.byTroop[type];return '<li><b>'+TROOPS[type].name+' · '+['C','B','A','S'][troopAptitude(u,type)]+'</b><p>'+p.order.map(id=>personalTactic(u,id).name).join('、')+'</p></li>';}).join('');
   return modalShell('部队固定战法','',
-    '<div class="loadout-toolbar"><label>选择部队<select id="loadout-unit">'+options+'</select></label><span>'+growthLabel(u)+' · '+TROOPS[u.type].name+'适性 '+grade+'</span></div>'+
+    '<div class="loadout-toolbar"><label>选择部队<select id="loadout-unit">'+options+'</select></label><span>'+growthLabel(u)+' · '+TROOPS[combatType(u)].name+'适性 '+grade+'</span></div>'+
     '<h3>本场携带 · '+skills.length+' 项</h3><div class="loadout-grid">'+cards+'</div>'+
     skills.filter(s=>isWeaponTactic(s.id)).map(s=>'<p>兵器战法 '+abilityButton('tactic',s.id,s.name)+'　平时按原兵种普攻，出招时使用兵器。</p>').join('')+
-    '<details class="profile-disclosure"><summary>全部兵种固定配置</summary><ul>'+ledger+'</ul></details>',
+    shipLoadoutMarkup(u)+'<details class="profile-disclosure"><summary>全部兵种固定配置</summary><ul>'+ledger+'</ul></details>',
     '<button class="button primary" data-action="close">完成</button>',true);
 }
 

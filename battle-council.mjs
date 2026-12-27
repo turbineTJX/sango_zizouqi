@@ -1,4 +1,5 @@
 import {mapTargetField} from './map-target-picker.mjs';
+import {benchBattleUnit} from './battle-deployment.mjs';
 import {BATTLE_FORMATIONS,canChooseFormation,formationCommander,formationId} from './battle-formations.mjs';
 import {battleAppointmentCandidates} from './battle-appointments.mjs';
 import {appointmentFields} from './army-appointments-view.mjs';
@@ -111,7 +112,7 @@ export function changeBattleCouncil(b,{tactic,id,offset,toId}={}){
  if((!toId&&![-1,1].includes(offset))||i<0||j<0||j>=units.length)return '出阵顺序无效';
  const shieldUnit=units.find(u=>shieldLayers(b,u).some(l=>l.source==='siege:opening'));const opening=shieldUnit&&shieldLayers(b,shieldUnit).find(l=>l.source==='siege:opening');const ratio=opening?opening.amount/shieldUnit.initial:0;
  if(i===j)return null;const [moved]=units.splice(i,1);units.splice(j,0,moved);
- for(const u of units){if(u.status==='active'||u.status==='reserve'){u.status='reserve';u.x=-1;u.y=-1;}}
+ for(const u of units)if(u.status==='active'||u.status==='reserve')benchBattleUnit(b,u);
  fillSlots(b,0);
  if(opening)for(const u of units){refreshShield(b,u,shieldLayers(b,u).filter(l=>l.source!=='siege:opening'));if(u.status==='active')setStatus(b,u,'shield',opening.until-b.tick,{amount:Math.round(u.initial*ratio),source:'siege:opening',label:'守城首发护盾'});}
  return null;

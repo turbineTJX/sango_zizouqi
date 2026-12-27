@@ -9,7 +9,8 @@ import {bondSwiftEffect} from './bond-state.mjs';
 import {battleBuildings} from './building-rules.mjs';
 import {defenseLine} from './defense-line.mjs';
 import {tacticUsesLeft,tacticReadyAt,useRecoveryTargets} from './tactic-tempo.mjs';
-import {learnedTacticIds,learnedWeaponTactic,branchIds} from './tactic-learning.mjs';
+import {learnedTacticIds,learnedWeaponTactic,activeTacticIds,branchIds} from './tactic-learning.mjs';
+import {SHARED_NAVAL_TACTICS} from './data/design/assignments.mjs';
 import {attackOrbDescription} from './attack-orbs.mjs';
 import {EXPANDED_ROLES} from './expanded-tactics.mjs';
 import {hexDistance, hexNeighbors, hexBeyond, approachNeighbors} from './hex-grid.mjs';
@@ -61,8 +62,10 @@ export function validLoadout(unit,ids) {
   return Array.isArray(ids)&&ids.length===allowed.length&&ids.every((id,i)=>id===allowed[i]);
 }
 export function tacticGrid(u){
- const learned=u.tacticLearning?learnedTacticIds(u):branchIds(u.id,combatType(u));
- return (BRANCHES[FORM_BRANCH[combatType(u)]]||[]).map(id=>{
+ const learned=u.tacticLearning?activeTacticIds(u):branchIds(u.id,combatType(u));
+ const slots=BRANCHES[FORM_BRANCH[combatType(u)]]||[];
+ const extra=combatFamily(u)==='ship'?learned.filter(id=>!slots.includes(id)&&SHARED_NAVAL_TACTICS.includes(id)):[];
+ return [...slots,...extra].map(id=>{
   const known=learned.includes(id);
   return {skill:known?personalTactic(u,id):TACTICS_BOOK[id],known};
  });
@@ -76,6 +79,8 @@ export const distance = hexDistance;
 export const living = (b,side) => b.sides[side].units.filter(u=>u.status==='active' && u.hp>0);
 export function routeTo(b,u,target,max=3,{range=1,charging=true,ignoreZoc=false,requireStrike=true}={}) {
   const inLine=defenseLine(b,u,target);
+  // Ordinary travel can change form. A charge must finish in its starting form.
+  const naval=combatFamily(u)==='ship';
   const occupied=knownOccupiedCells(b,u);
   const queue=[{x:u.x,y:u.y,path:[]}],seen=new Set([`${u.x},${u.y}`]);
   while(queue.length) {
@@ -84,6 +89,7 @@ export function routeTo(b,u,target,max=3,{range=1,charging=true,ignoreZoc=false,
     if(!ignoreZoc&&interceptorsAt(b,u,p,charging).length)continue;
     if(p.path.length>=max)continue;
     for(const [x,y] of approachNeighbors(p,target,u.side)) {
+      if(charging&&(terrainAt(b,x,y)==='water')!==naval)continue;
       const key=`${x},${y}`;
       const inDefenseLine=inLine({x,y});
       if(!seen.has(key)&&inDefenseLine&&!occupied.has(key)&&canOccupy(b,u,x,y)) {seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]});}
@@ -436,7 +442,7 @@ export function tacticTarget(b,u,s,range,objective=undefined,preparedOnly=false)
     case 'bulwark':case 'riposte':return distance(u,nearest)<=2&&!hasStatus(b,u,s.effect)?u:null;
     case 'emplace':return distance(u,nearest)>=2&&distance(u,nearest)<=range&&!hasStatus(b,u,'emplaced')?u:null;
     case 'anchor':return distance(u,nearest)<=range&&!hasStatus(b,u,'anchored')?u:null;
-    case 'navalRam':return enemies.find(e=>combatFamily(e)==='ship'&&distance(u,e)>1&&distance(u,e)<=3&&routeTo(b,u,e,2)?.length)||null;
+    case 'navalRam':return combatFamily(u)==='ship'&&enemies.find(e=>combatFamily(e)==='ship'&&terrainAt(b,e.x,e.y)==='water'&&distance(u,e)>1&&distance(u,e)<=3&&routeTo(b,u,e,2)?.length)||null;
     case 'curse':return inRange.sort(idOrder)[0]||null;
     case 'blight':case 'plague':return inRange.sort((a,c)=>Number(hasStatus(b,a,'plague'))-Number(hasStatus(b,c,'plague'))||recoverableWounded(c)-recoverableWounded(a)||idOrder(a,c))[0]||null;
     case 'gallop': return !hasStatus(b,u,'ward') && distance(u,nearest)<=FORMATION.nearEnemy ? u : null;

@@ -12,7 +12,7 @@ import {BOND_DESIGNS} from '../data/design/bonds.mjs';
 import {TACTIC_DESIGNS} from '../data/design/tactics.mjs';
 import {STRATAGEM_DESIGNS} from '../data/design/stratagems.mjs';
 import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
-import {OFFICER_ASSIGNMENTS} from '../data/design/assignments.mjs';
+import {OFFICER_ASSIGNMENTS,SHIP_TACTICS} from '../data/design/assignments.mjs';
 import {officerTraits} from '../officer-traits.mjs';
 import {skills,people as featured,groupNames as featuredGroups,forms,slots,rules,sources,commands,activeSlots,slotNames,treeFor} from './officer-signatures.mjs';
 import {officerTrees,branchOrder} from './officer-trees.mjs';
@@ -56,6 +56,7 @@ for(const [id,troop] of Object.entries(TROOP_DESIGNS)) {
   const form=formsByName.get(troop.name);
   form.id=id;
   form.family=troop.family;
+  if(troop.equipmentSlot==='ship')form.innate=TACTIC_DESIGNS[SHIP_TACTICS[id]].name;
 }
 const changes=new Map(commands.flatMap(c=>c.changes.map(n=>[n,c.name])));
 assert.equal(changes.size,19);

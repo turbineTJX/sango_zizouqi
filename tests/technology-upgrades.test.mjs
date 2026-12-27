@@ -47,14 +47,18 @@ test('longbow shoots at five hexes and white horse cavalry shoots at three in ac
  const x=battle('archer');Object.assign(x.u,{x:1,y:0,cooldown:0});Object.assign(x.target,{x:6,y:0});stepBattle(x.b);assert.equal(x.target.hp,3000);
 });
 test('boarding switches branches, landing restores the original troop and its independent weapon action',()=>{
- const x=battle('longbow',{equipment:{ship:'louShip',siege:'siege'},terrain:'river',kind:'siege'}),high=unitTactics(x.u).find(s=>s.learningTier==='high');
+ const x=battle('longbow',{equipment:{ship:'louShip',siege:'siege'},terrain:'river',kind:'siege'});
+ Object.assign(x.u,{x:1,y:0});syncCombatForm(x.b,x.u);
+ const high=unitTactics(x.u).find(s=>s.id==='scatter');
  x.u.tacticCasts[high.id]=1;x.u.skillReady={[high.id]:40};x.u.hp=2900;x.u.battleDamage=100;x.u.intent=67;
- Object.assign(x.u,{x:3,y:3});syncCombatForm(x.b,x.u);assert.equal(combatType(x.u),'louShip');assert.equal(x.u.type,'longbow');const shipHigh=unitTactics(x.u).find(s=>s.learningTier==='high');assert.equal(tacticUsesLeft(x.u,shipHigh),0);assert.equal(tacticReadyAt(x.u,shipHigh),40);
- assert.match(battleTacticDetailMarkup(x.b,x.u,shipHigh),/<dt>冷却<\/dt><dd>冷却中<\/dd>/);
+ Object.assign(x.u,{x:3,y:3});syncCombatForm(x.b,x.u);assert.equal(combatType(x.u),'louShip');assert.equal(x.u.type,'longbow');
+ const shipHigh=unitTactics(x.u).find(s=>s.id==='broadside');assert.equal(tacticUsesLeft(x.u,shipHigh),1);assert.equal(tacticReadyAt(x.u,shipHigh),0);
+ assert.match(battleTacticDetailMarkup(x.b,x.u,shipHigh),/<dt>冷却<\/dt><dd>就绪<\/dd>/);
  assert.ok(!unitTactics(x.u).some(s=>s.id==='bombard'));
  Object.assign(x.u,{x:8,y:1});syncCombatForm(x.b,x.u);assert.equal(combatType(x.u),'longbow');
  assert.deepEqual([x.u.hp,x.u.battleDamage,x.u.intent],[2900,100,67]);
  assert.equal(tacticUsesLeft(x.u,high),0);
+ assert.equal(tacticReadyAt(x.u,high),40);
  assert.equal(tacticUsesLeft(x.u,unitTactics(x.u).find(s=>s.id==='bombard')),1);
  Object.assign(x.u,{x:1,y:0});syncCombatForm(x.b,x.u,x.target);assert.equal(combatType(x.u),'longbow');validateSave(x.s);
  const copy=validateSave(structuredClone(x.s));for(let i=0;i<12;i++){stepBattle(x.b);stepBattle(copy.battle);}assert.deepEqual(x.s,copy);

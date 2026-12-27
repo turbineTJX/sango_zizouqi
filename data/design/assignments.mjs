@@ -38,6 +38,13 @@ for(const [trait,ids] of Object.entries(traitHolders))for(const id of ids)OFFICE
 for(const key of STRATAGEM_IDS)for(const id of STRATAGEM_DESIGNS[key].roster)OFFICER_ASSIGNMENTS[id].stratagems.push(key);
 
 const actions=Object.fromEntries(Object.entries(FORM_BRANCH).map(([type,index])=>[type,BRANCHES[index]]));
+// The first naval move comes with the hull, even if the personal branch omits it.
+export const SHIP_TACTICS=Object.freeze({
+ ship:actions.ship[0],louShip:actions.louShip[0],fightingShip:actions.fightingShip[0],mengchong:actions.mengchong[0],
+});
+const shipMoves=new Set(Object.values(SHIP_TACTICS));
+export const isShipTactic=id=>shipMoves.has(id);
+export const SHARED_NAVAL_TACTICS=Object.freeze(['wildfire','rally','silencePlan','discern','disorder','raid']);
 const pool=predicate=>Object.fromEntries(Object.entries(actions).map(([type,ids])=>[type,ids.filter(id=>predicate(TACTIC_DESIGNS[id]))]));
 export const TROOP_TACTIC_REPERTOIRES=Object.fromEntries(Object.entries(actions).map(([type,ids])=>[type,{
   small:ids.filter(id=>TACTIC_DESIGNS[id].learningTier==='low'),
@@ -79,7 +86,7 @@ export const TACTIC_HINTS={
  bombard:'向2至5格内投石，可命中城门、设施或敌军，至多三个目标。',
  siegeVolley:'用井栏连续射击2次，目标为2至5格内的敌军、城门或设施。',
  broadside:'齐射至多两支相邻敌军，目标须在射程内。',
- navalRam:'沿水路突进至多2格，冲击一队敌军，造成大量伤害。',
+ navalRam:'沿连续水面突进至多2格，冲击一队敌舰。桥面和岸地会截断航路。',
 };
 
 export const TRAIT_HINTS={

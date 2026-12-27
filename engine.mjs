@@ -72,7 +72,7 @@ import {intentIncome, hasPassive, initialPassiveState, moved as recordMovement, 
 import {TACTIC_RECOVERY_STEPS,tacticUsesLeft,tacticReadyAt,tacticSlot,tacticSlotTotal,tacticUseLimit,canRestoreTactic,useRecoveryTargets,recoverTacticUses} from './tactic-tempo.mjs';
 import {changeMerit, emptyContribution, recordContribution, battleMerit, battleMeritResult, meritChangeText, validMeritGrowth} from './progression.mjs';
 import {allLearnedTacticIds,initializeTacticLearning} from './tactic-learning.mjs';
-import { blockedTerrain, gateTarget, canOccupy, canTraverseTerrain, BATTLE_TERRAINS } from './battlefield.mjs';
+import { blockedTerrain, gateTarget, canOccupy, canTraverseTerrain, terrainAt, BATTLE_TERRAINS } from './battlefield.mjs';
 import {tacticTerrainEffect,fireTerrainFactor} from './terrain-rules.mjs';
 import {planEnemyArmy,chooseEnemyCommand,rankEnemyReserves} from './battle-ai.mjs';
 import {isTargetable,meleeTargetPool,interceptorsAt,canStrikeFrom,holdsLine,strongInterceptor} from './engagement.mjs';
@@ -340,7 +340,7 @@ export function startBattle(state,{deferEnemyDeployment=false}={}) {
 }
 export const activeUnits = (b, side) => b.sides[side].units.filter(u => u.status === 'active' && u.hp > 0);
 export {deployBattleUnit as deployUnit} from './battle-deployment.mjs';
-import {deployBattleUnit} from './battle-deployment.mjs';
+import {benchBattleUnit,deployBattleUnit} from './battle-deployment.mjs';
 import {syncCombatForm} from './battle-combat-form.mjs';
 
 import {tacticAimRange} from './tactics.mjs';
@@ -359,13 +359,13 @@ export function reserveDeploymentUnit(b,id,toId=null,side=0) {
     queue.splice(queue.indexOf(u),1);queue.splice(toId?queue.findIndex(v=>v.id===toId):queue.length,0,u);
     indexes.forEach((index,i)=>units[index]=queue[i]);return null;
   }
-  u.status='reserve';u.x=-1;u.y=-1;
+  benchBattleUnit(b,u);
   units.splice(units.indexOf(u),1);const index=toId?units.findIndex(v=>v.id===toId):units.length;units.splice(index,0,u);return null;
 }
 export function resetDeployment(b) {
   if (!isDeploying(b)) return '只能在开战前调整阵型';
   const own = activeUnits(b,0);
-  own.forEach(u=>{u.status = 'reserve';u.x=-1;u.y=-1;});
+  own.forEach(u=>benchBattleUnit(b,u));
   own.forEach(u=>spawn(b,u)); return null;
 }
 export function configureBattleTerrain(b,terrain) {
@@ -381,7 +381,7 @@ export function configureBattleTerrain(b,terrain) {
   }
   // Reset both armies so changing water lanes cannot strand either side.
   const units=b.sides.flatMap(s=>s.units).filter(u=>u.status==='active');
-  for(const u of units){u.status='reserve';u.x=-1;u.y=-1;u.moveProgress=0;}
+  for(const u of units){benchBattleUnit(b,u);u.moveProgress=0;}
   for(const u of units)spawn(b,u);
   planEnemyArmy(b);
   battleLog(b,`战场地形：${BATTLE_TERRAINS[terrain]}，双方重新列阵。`);
@@ -454,7 +454,7 @@ export function fillSlots(b, side, {ai=side===1,opponents}={}) {
     waiting.splice(waiting.indexOf(unit),1);
     if(!validFrontline(b,side,[...activeUnits(b,side),unit])||!spawn(b, unit))continue;
     entered.push(unit);
-    if (b.tick&&(side===0||!hidden(b,unit)))battleLog(b, `${unit.name}率${TROOPS[unit.type].name}补入战线。`);
+    if (b.tick&&(side===0||!hidden(b,unit)))battleLog(b, `${unit.name}率${TROOPS[combatType(unit)].name}补入战线。`);
   }
   if(b.deploymentLocked)finishEntries(b,side,entered);
 }
@@ -462,7 +462,7 @@ export function planBattleCouncilAI(b,side=1,opponents){
  if(!b||b.result||![0,1].includes(side)||b.sides[side].retreat)return;
  if(isDeploying(b)||isReinforcementCouncil(b))planBattleAppointmentsAI(b,side);
  if(isDeploying(b)){
-  for(const u of b.sides[side].units)if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
+  for(const u of b.sides[side].units)if(u.status==='active')benchBattleUnit(b,u);
   fillSlots(b,side,{ai:true});planEnemyArmy(b,side);
  }else fillSlots(b,side,{ai:true,opponents});
  planReserveEntriesAI(b,side);
@@ -487,9 +487,8 @@ export function planBattleCouncilsAI(b,aiSides=[1]){
  const initial=structuredClone(b);
  for(const army of initial.sides)army.formations={};
  for(const army of initial.sides)for(const u of army.units){
-  if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
+  if(u.status==='active'||u.status==='reserve')benchBattleUnit(initial,u);
   u.formation=['spear','halberd'].includes(u.type)?'front':u.type==='cavalry'?'left':'back';
-  u.formType=null;
   u.reserveEntry=null;
  }
  for(const side of [0,1])fillSlots(initial,side,{ai:false});
@@ -501,7 +500,7 @@ export function planBattleCouncilsAI(b,aiSides=[1]){
   for(const event of army.appointmentEvents.slice(b.sides[side].appointmentEvents.length)){
    const error=appointBattleRoles(b,event.armyId,event.roles,side);if(error)throw Error(error);
   }
-  for(const u of b.sides[side].units)if(u.status==='active'){u.status='reserve';u.x=-1;u.y=-1;}
+  for(const u of b.sides[side].units)if(u.status==='active')benchBattleUnit(b,u);
  }
  for(const {side,army} of proposals){
   b.sides[side].formations=army.formations;
@@ -1567,6 +1566,8 @@ function validMovementAim(b,u){
  if(Object.keys(a).sort().join(',')!=='index,origin,path,payment,point,skillId,startedAt,targetId'||!Number.isInteger(a.startedAt)||a.startedAt<0||a.startedAt>b.tick)return false;
  if(!a.origin||!a.point||!insideHexGrid(a.origin.x,a.origin.y)||!insideHexGrid(a.point.x,a.point.y)||!Array.isArray(a.path)||!a.path.length||a.path.length>(s.effect==='navalRam'?2:3)||!Number.isInteger(a.index)||a.index<0||a.index>=a.path.length)return false;
  if(!b.sides[1-u.side].units.some(t=>t.id===a.targetId)||!a.payment||!Number.isInteger(a.payment.before)||a.payment.before<0||a.payment.before>100||a.payment.cost!==s.intentCost||a.payment.after!==a.payment.before-a.payment.cost||a.payment.after<0)return false;
+ const naval=s.effect==='navalRam';
+ if([a.origin,...a.path].some(p=>(terrainAt(b,p.x,p.y)==='water')!==naval)||naval&&terrainAt(b,a.point.x,a.point.y)!=='water')return false;
  let prior=a.origin;for(const p of a.path){if(!insideHexGrid(p.x,p.y)||hexDistance(prior,p)!==1)return false;prior=p;}
  const here=a.index?a.path[a.index-1]:a.origin;
  return u.x===here.x&&u.y===here.y;
@@ -1584,14 +1585,16 @@ function movementInterrupted(b,u){
 function advanceMovementAim(b,u){
  const a=u.movementAim,s=personalTactic(u,a.skillId),target=b.sides[1-u.side].units.find(t=>t.id===a.targetId);
  if(movementInterrupted(b,u)){interruptMovement(b,u);return;}
- const contact=()=>target&&target.hp>0&&target.status==='active'&&isTargetable(b,target)&&distance(u,target)<=attackRange(b,u)&&canStrikeFrom(b,u,target)&&[a.point,...a.path.slice(a.index)].some(p=>p.x===target.x&&p.y===target.y);
+ // A ram collides at contact, not at the ship's normal firing range.
+ const inReach=()=>s.effect==='navalRam'?combatFamily(target)==='ship'&&distance(u,target)===1:distance(u,target)<=attackRange(b,u);
+ const contact=()=>target&&target.hp>0&&target.status==='active'&&isTargetable(b,target)&&inReach()&&canStrikeFrom(b,u,target)&&[a.point,...a.path.slice(a.index)].some(p=>p.x===target.x&&p.y===target.y);
  if(contact()){u.movementAim=null;finishTactic(b,u,s,target,{movement:true,origin:a.origin,path:a.path.slice(0,a.index)});return;}
  if(interceptorsAt(b,u).length){interruptMovement(b,u);return;}
  if(!advanceRoute(b,u,a.path.slice(a.index),s.name+' · 推进',target))return;
  a.index++;
  if(a.index<a.path.length){u.action=s.name+' · 推进';return;}
  u.movementAim=null;
- if(!target||target.hp<=0||target.status!=='active'||target.x!==a.point.x||target.y!==a.point.y||!isTargetable(b,target)||distance(u,target)>attackRange(b,u)||!canStrikeFrom(b,u,target)){combatEffect(b,u,target||u,true,0,'impact',s,{missed:true,text:'突进落空'});return;}
+ if(!target||target.hp<=0||target.status!=='active'||target.x!==a.point.x||target.y!==a.point.y||!isTargetable(b,target)||!inReach()||!canStrikeFrom(b,u,target)){combatEffect(b,u,target||u,true,0,'impact',s,{missed:true,text:'突进落空'});return;}
  finishTactic(b,u,s,target,{movement:true,origin:a.origin,path:a.path});
 }
 function triggerPreparedDecoy(b,u){

@@ -1,4 +1,5 @@
 import {scenarioSiege} from './scenario-deployment.mjs';
+import {benchBattleUnit} from './battle-deployment.mjs';
 import {equippedTreasureIds,validTreasureLoadout,treasureSlot,treasureInSlot,setTreasureEquipment} from './treasure-equipment.mjs';
 import {installTreasureCatalog} from './treasure-catalog.mjs';
 import {newGame,makeOfficer,startBattle,configureBattleTerrain,fillSlots} from './engine.mjs';
@@ -52,7 +53,7 @@ export function generateBattle(input,{id='custom-battle',name='自由对战',off
   if(b.siege){
     const gate=b.siege.gate;
     const occupant=b.sides[gate.side].units.find(u=>u.status==='active'&&u.x===gate.x&&u.y===gate.y);
-    if(occupant){occupant.status='reserve';occupant.x=-1;occupant.y=-1;}
+    if(occupant)benchBattleUnit(b,occupant);
     fillSlots(b,0);
   }
   fillSlots(b,1);planEnemyArmy(b);

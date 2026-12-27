@@ -96,7 +96,7 @@ test('water replaces the land branch, while siege adds a distinct shot without r
   Object.assign(u,{x:8,y:1});syncCombatForm(b,u,b.siege.gate);
   assert.equal(u.formType,null);assert.deepEqual(ordinary().map(t=>t.id),['phalanx','bombard']);
   assert.equal(tacticReadyAt(u,ordinary()[1]),0);
-  assert.equal(tacticReadyAt(u,ordinary()[0]),40);
+  assert.equal(tacticReadyAt(u,ordinary()[0]),0);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);assert.equal(u.formType,null);
   water();assert.equal(tacticReadyAt(u,shot),40);assert.equal(tacticUsesLeft(u,shot),left);
   validateSave(structuredClone(s));

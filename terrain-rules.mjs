@@ -8,7 +8,7 @@ const PROFILES = {
   fortify:{description:'按施放格：高地、桥面状态时长 +25%，湿地 −25%。',source:{hill:1.25,bridge:1.25,marsh:.75},statuses:['phalanx','bulwark','camp'],noDamage:true},
   mobility:{description:'按施放格：林地、桥面减伤与疾行时长 −25%，湿地 −50%。',source:{forest:.75,bridge:.75,marsh:.5},statuses:['ward','haste'],noDamage:true},
   emplace:{description:'按施放格：高地架设时长 +20%，湿地 −40%。',source:{hill:1.2,marsh:.6},statuses:['emplaced'],noDamage:true},
-  water:{description:'按目标格：水面伤害及迟滞、衰咒时长 +25%，岸地 −30%；舰船在桥下按水面，陆军在桥上按岸地。',target:{water:1.25,land:.7,forest:.7,hill:.7,marsh:.7,bridge:.7},statuses:['slow','curse']},
+  water:{description:'按目标格：水面伤害及迟滞、衰咒时长 +25%，岸地和桥面 −30%。',target:{water:1.25,land:.7,forest:.7,hill:.7,marsh:.7,bridge:.7},statuses:['slow','curse']},
 };
 export function tacticTerrainProfile(s){
   if(s.burn||['fire','wildfire'].includes(s.effect))return 'fire';

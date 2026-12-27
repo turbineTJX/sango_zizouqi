@@ -4,7 +4,7 @@ import {advanceBonds} from './bond-state.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {TACTICS_BOOK,specialTacticId} from './tactic-catalog.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
-import {TROOP_TACTIC_REPERTOIRES,FIXED_ACTIONS} from './data/design/assignments.mjs';
+import {TROOP_TACTIC_REPERTOIRES,FIXED_ACTIONS,SHIP_TACTICS,SHARED_NAVAL_TACTICS} from './data/design/assignments.mjs';
 import {tacticPrimaryCategory} from './data/design/tactic-selection.mjs';
 
 // Current fixed configuration. Level and random seed never grant tactics.
@@ -88,9 +88,22 @@ export function learnedWeaponTactic(u){
  const id=carriedWeaponTactic(u);
  return id&&u.tacticLearning&&branchIds(u.id,u.equipment.siege).includes(id)?id:null;
 }
+// Keep the saved personal branch separate from the actions contributed by
+// equipment. Only the troop actually mustered can bring its orders aboard.
+export function sharedNavalOrders(u){
+ return learnedTacticIds({...u,formType:null}).filter(id=>SHARED_NAVAL_TACTICS.includes(id));
+}
+export function activeTacticIds(u){
+ const ids=learnedTacticIds(u);
+ if(!u.tacticLearning)return ids;
+ const ship=u.equipment?.ship;
+ if(ship&&u.formType===ship)return [...new Set([SHIP_TACTICS[ship],...ids,...sharedNavalOrders(u)])];
+ const weapon=learnedWeaponTactic(u);
+ if(weapon&&!ids.includes(weapon))ids.push(weapon);
+ return ids;
+}
 export function allLearnedTacticIds(u){
- const land={...u,formType:null},ids=learnedTacticIds(land),weapon=learnedWeaponTactic(land);
- if(weapon)ids.push(weapon);
- if(u.equipment?.ship)ids.push(...learnedTacticIds({...u,formType:u.equipment.ship}));
+ const ids=activeTacticIds({...u,formType:null});
+ if(u.equipment?.ship)ids.push(...activeTacticIds({...u,formType:u.equipment.ship}));
  return [...new Set(ids)];
 }

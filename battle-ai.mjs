@@ -7,7 +7,7 @@ import {arrivedReserves,refreshCandidates,needsCommandRefresh} from './stratagem
 import {tacticUsesLeft} from './tactic-tempo.mjs';
 import {learnedTacticIds} from './tactic-learning.mjs';
 import {canOccupy,unitTerrain} from './battlefield.mjs';
-import {deployBattleUnit} from './battle-deployment.mjs';
+import {benchBattleUnit,deployBattleUnit} from './battle-deployment.mjs';
 import {planFormationsAI,unitFormationCell} from './battle-formations.mjs';
 import {planReserveEntriesAI} from './reserve-entry.mjs';
 import {hexDistance,sideCell} from './hex-grid.mjs';
@@ -126,7 +126,7 @@ export function planEnemyArmy(b,side=1){
     const cell=candidates[0];if(cell){placements.push({u,...cell});occupied.add(`${cell.x},${cell.y}`);}
   }
   if(placements.length!==active.length)return;
-  for(const u of active){u.status='reserve';u.x=-1;u.y=-1;}
+  for(const u of active)benchBattleUnit(b,u);
   for(const {u,x,y} of placements){const error=deployBattleUnit(b,u.id,x,y,side);if(error)throw Error(error);}
   if(!gate)planFormationsAI(b,side);
   planReserveEntriesAI(b,side);
