@@ -16,12 +16,13 @@ export const saveInteger = (v, max = Number.MAX_SAFE_INTEGER) => Number.isSafeIn
 export const saveText = (v, max = 250) => typeof v === 'string' && v.length <= max && !/[<>"'&]/.test(v);
 
 export const SAVE_VERSION=2;
-export const OFFICER_DATA_VERSION=5;
+// Only SP11 snapshots changed their saved learned orders and bond histories.
+export const officerDataVersion=library=>Array.isArray(library?.officers)&&library.officers.some(o=>o?.s11Edition)?6:5;
 
 export function validateSaveHeader(value){
   requireSave(value?.version===SAVE_VERSION,'存档版本不兼容，请重新开始');
   requireSave(value.rulesVersion===RULES_VERSION,'存档不是当前规则版本，请重新开始');
-  requireSave(value.officerDataVersion===OFFICER_DATA_VERSION,'存档不是当前武将数据版本，请重新开始');
+  requireSave(value.officerDataVersion===officerDataVersion(value.officerLibrary),'存档不是当前武将数据版本，请重新开始');
   requireSave(saveInteger(value.turn)&&value.turn>0&&saveInteger(value.seed),'存档日期或种子无效');
 }
 

@@ -5,7 +5,8 @@ import {appendBattleLog} from './battle-log.mjs';
 import {unitTactics} from './unit-tactics.mjs';
 import {tacticUsesLeft} from './tactic-tempo.mjs';
 import {hexDistance,hexNeighbors,insideHexGrid,toAxial,fromAxial} from './hex-grid.mjs';
-import {MOVES,UPGRADES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
+import {MOVES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
+import {officerUpgradeId} from './officer-catalog.mjs';
 import {combatFamily,isWeaponTactic} from './troop-equipment.mjs';
 import {disarm} from './field-actions.mjs';
 import {isTargetable} from './engagement.mjs';
@@ -15,13 +16,13 @@ export const ordinary=s=>!!MOVES[s.id]&&!isWeaponTactic(s.id);
 export const offensive=s=>s.mode!=='support'&&!['phalanx','rally'].includes(s.id);
 // Check at impact: an ally may have routed while this move was travelling.
 export function tacticBond(b,u,s){
- if(!s.upgrade||UPGRADES[u.id]!==s.id||s.reprise||s.reflected||!contributes(b,u))return;
+ if(!s.upgrade||officerUpgradeId(u.id)!==s.id||s.reprise||s.reflected||!contributes(b,u))return;
  return TACTIC_BONDS[s.signature||s.id]?.bonds.find(id=>rank(b,u.side,id)===FIELD_BONDS[id].actions.length+1);
 }
 // Reuse the ordinary stock ledger. A full party can recover an exhausted
 // personal upgrade once. A different form or a borrowed upgrade cannot qualify.
 export function rallyStatus(b,u){
- const id=UPGRADES[u.id];
+ const id=officerUpgradeId(u.id);
  if(!TACTIC_BONDS[PERSONAL_UPGRADES[u.id]?u.id:id]||!u.tacticCasts[id]||u.tacticRestored[id])return;
  const skill=unitTactics(u).find(s=>s.id===id);
  if(!skill||tacticUsesLeft(u,skill)||!tacticBond(b,u,skill))return;

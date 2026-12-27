@@ -1,4 +1,5 @@
-import {FIELD_BONDS,fieldBondRank,CORE_BOND_OFFICERS,FIELD_PARTNERS} from './data/design/field-bonds.mjs';
+import {FIELD_BONDS,fieldBondRank,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
+import {battlePartners} from './officer-catalog.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {treasureBondPoints,withTreasureBonds} from './treasure-battle.mjs';
 import {hexDistance} from './hex-grid.mjs';
@@ -23,7 +24,7 @@ export const inCover=(b,u)=>['hill','forest'].includes(terrainAt(b,u.x,u.y));
 // and recheck both ends on the live field, including during a change of sides.
 // With no battle argument the caller supplies an eligible preview/history.
 export function partnerIds(units,key,b=null){
- const groups=FIELD_PARTNERS[key],ids=new Set();
+ const groups=battlePartners[key],ids=new Set();
  if(groups)for(const u of units){
   const peers=groups[u.id];
   if(!peers||!nativePointsOf(u)[key]||b&&!contributes(b,u))continue;
@@ -34,7 +35,7 @@ export function partnerIds(units,key,b=null){
 export function rank(b,side,key){
  if(!b?.sides?.[side]||!b.deploymentLocked)return 0;
  let points=0,hasCore=false;
- const units=b.sides[side].units,groups=FIELD_PARTNERS[key];
+ const units=b.sides[side].units,groups=battlePartners[key];
  let hasLead=false;
  for(let i=0;i<units.length;i++){
   const u=units[i],base=nativePointsOf(u)[key]||0,n=base+treasureBondPoints(u,key);

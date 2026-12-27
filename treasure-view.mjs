@@ -3,7 +3,7 @@ import {TREASURE_SLOTS,equippedTreasureIds,treasureSlot,treasureInSlot} from './
 import {assignmentField} from './assignment-picker.mjs';
 import {treatiseNote,TREASURE_DESIGNS,WEAPON_ATTRIBUTES,treasureDesign} from './data/design/treasures.mjs';
 import {treasureClass} from './data/design/treasure-origins.mjs';
-import {CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
+import {bondCores} from './officer-catalog.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {TREASURE_EFFECTS} from './treasure-catalog.mjs';
 import {statusDescription} from './status-display.mjs';
@@ -18,7 +18,7 @@ function treasureEffectRows(d){
  if(d.kind==='bond'){
   const name=BOND_DESIGNS[d.bondId].name;
   return [['羁绊',name+' +'+d.bonus],['佩戴','可新增羁绊，原有点数照加'],
-   ['同人同项','宝物只取最高点数'],['在场合计','满2点即激活，单将也可'],...(CORE_BOND_OFFICERS[d.bondId]?[['满档须有',CORE_BOND_OFFICERS[d.bondId]]]:[])];
+   ['同人同项','宝物只取最高点数'],['在场合计','满2点即激活，单将也可'],...(bondCores[d.bondId]?[['满档核心',bondCores[d.bondId]]]:[])];
  }
  if(d.kind==='gear')return [['装备效果',TREASURE_EFFECTS[d.effect]],...({
   march:[['移速','增加25个百分点'],['移动上限','每次 1 格']],

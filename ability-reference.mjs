@@ -10,6 +10,7 @@ import {STRATAGEMS} from './stratagems.mjs';
 import {TACTICS_BOOK} from './tactics.mjs';
 import {PASSIVES} from './passives.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
+import {officerUpgradeId,officerTemplate,scenarioOfficers} from './officer-catalog.mjs';
 export function abilityReference(kind,id){
 
  if(kind==='bond'||(kind==='trait'&&bondReference(id)))return bondReference(id);
@@ -40,7 +41,7 @@ export function shipLoadoutMarkup(u){
   (orders.length?'　水陆通用 '+links(orders):'')+'</small>';
 }
 export function branchMarkup(u){
- const grid=tacticGrid(u),upgrade=PERSONAL_UPGRADES[u.id]||MOVES[UPGRADES[u.id]];
+ const grid=tacticGrid(u),upgrade=PERSONAL_UPGRADES[u.id]||MOVES[officerUpgradeId(u.id)];
  const weaponId=learnedWeaponTactic(u),weapon=weaponId&&personalTactic(u,weaponId);
  const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
  return '<div class="branch-grid">'+grid.map(({skill,known})=>{
@@ -61,7 +62,8 @@ export function abilityOverview(kind){
  const sections=trait?TRAIT_GROUPS:[{name:'全部',ids:Object.keys(STRATAGEMS)}];
  return {overview:true,title:trait?'特性一览':'军略一览',groups:sections.map(({name,ids})=>({name,rows:ids.map(id=>{
   const [label,,details]=abilityReference(kind,id).groups[0].rows[0];
-  const names=trait?Object.keys(OFFICER_ASSIGNMENTS).filter(k=>OFFICER_ASSIGNMENTS[k].traits.includes(id)).map(k=>OFFICER_DESIGNS[k].name):[];
+  const names=scenarioOfficers.length?scenarioOfficers.filter(o=>officerTemplate(o.id)?.[trait?'traits':'stratagems'].includes(id)).map(o=>o.name):
+   trait?Object.keys(OFFICER_ASSIGNMENTS).filter(k=>OFFICER_ASSIGNMENTS[k].traits.includes(id)).map(k=>OFFICER_DESIGNS[k].name):[];
   return [label,'',hints[id],details+(names.length?'\n代表人物　'+names.slice(0,4).join('、'):'')];
  })}))};
 }

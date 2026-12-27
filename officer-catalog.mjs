@@ -19,10 +19,31 @@ export const BASE_OFFICER_CATALOG=Object.values(OFFICER_DESIGNS).map(u=>({...str
 export const OFFICER_CATALOG=[...BASE_OFFICER_CATALOG];
 export const OFFICER_BY_ID=Object.fromEntries(OFFICER_CATALOG.map(u=>[u.id,u]));
 // Abilities follow the active library snapshot. Never consult editor drafts or storage here.
-import {s11Template} from './data/design/s11-abilities.mjs';
+import {s11Template,s11FieldPartners} from './data/design/s11-abilities.mjs';
+import {FIELD_PARTNERS,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
+import {UPGRADES} from './data/design/battle-branches.mjs';
+export let scenarioOfficers=[],scenarioPartners={},battlePartners=FIELD_PARTNERS,bondCores=CORE_BOND_OFFICERS;
+const scenarioProfiles=new Map();
 export function officerTemplate(id){
- const o=OFFICER_BY_ID[id];
- return o?.s11Edition?s11Template(o):RANDOM_OFFICER_TEMPLATES[o?.randomProfile?.template];
+ return scenarioProfiles.get(id)??RANDOM_OFFICER_TEMPLATES[OFFICER_BY_ID[id]?.randomProfile?.template];
+}
+export const officerUpgradeId=id=>UPGRADES[id]??scenarioProfiles.get(id)?.upgrade;
+// Rebuild on every snapshot switch, including nested previews. Never key a
+// permanent assignment by a scenario slot that another edition can reuse.
+function installScenarioAbilities(rows){
+ scenarioOfficers=rows.filter(o=>o.s11Edition);
+ scenarioProfiles.clear();
+ for(const o of scenarioOfficers){
+  const profile=s11Template(o);
+  if(profile)scenarioProfiles.set(o.id,profile);
+ }
+ scenarioPartners=s11FieldPartners(scenarioOfficers);
+ battlePartners={...FIELD_PARTNERS};
+ for(const [id,groups] of Object.entries(scenarioPartners))battlePartners[id]={...FIELD_PARTNERS[id],...groups};
+ bondCores={...CORE_BOND_OFFICERS};
+ if(scenarioOfficers.length)for(const id of Object.keys(bondCores)){
+  bondCores[id]=scenarioOfficers.find(o=>scenarioProfiles.get(o.id)?.bonds[id]===2)?.name??'本剧本无核心武将';
+ }
 }
 let activeLibrary=emptyOfficerLibrary(),activeKey=JSON.stringify(activeLibrary);
 export let officerCatalogRevision=0;
@@ -44,6 +65,7 @@ export function activateOfficerLibrary(input=emptyOfficerLibrary()){
  OFFICER_CATALOG.splice(0,OFFICER_CATALOG.length,...rows);
  for(const id of Object.keys(OFFICER_BY_ID))delete OFFICER_BY_ID[id];
  for(const row of rows)OFFICER_BY_ID[row.id]=row;
+ installScenarioAbilities(rows);
  activeLibrary=library;activeKey=JSON.stringify(library);
  officerCatalogRevision++;
 }

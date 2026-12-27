@@ -1,7 +1,8 @@
 import {grantReserveEntries,syncPeach} from './bond-reserves-peach.mjs';
 import {grantBondEquipment,validBondEquipment} from './bond-equipment.mjs';
 import {routDamageBonus,routSpeedBonus} from './bond-battlefield.mjs';
-import {BOND_DESIGNS} from './data/design/bonds.mjs';
+import {BOND_DESIGNS,fieldBondDescription} from './data/design/bonds.mjs';
+import {bondCores} from './officer-catalog.mjs';
 import {troopFamily} from './troop-training.mjs';
 import {grantTreasureEntries} from './treasure-battle.mjs';
 import {setStatus} from './battle-status-effects.mjs';
@@ -33,8 +34,9 @@ export function bondList(u,b){
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
  return Object.entries(current).map(([id,level])=>{
   const nativePoints=native[id]||0,treasurePoints=level-nativePoints;
+  const description=bondCores[id]?fieldBondDescription(id,bondCores[id]):BOND_DESIGNS[id].description;
   return {id,...BOND_DESIGNS[id],domain:'battle',level,unlocked:!!level,cap:level,nativePoints,treasurePoints,state:active.has(id)?'在场生效':'未生效',
-   description:'个人贡献 '+level+' 点'+(treasurePoints?'（含宝物 +'+treasurePoints+'）':'')+'；'+(b?'场上合计 '+(side[id]?.points||0)+' 点；':'')+BOND_DESIGNS[id].description};
+   description:'个人贡献 '+level+' 点'+(treasurePoints?'（含宝物 +'+treasurePoints+'）':'')+'；'+(b?'场上合计 '+(side[id]?.points||0)+' 点；':'')+description};
  });
 }
 export const adjacentBondAlly=(b,u)=>(b?.sides?.[u.side]?.units||[]).some(v=>v!==u&&bondOnField(v)&&hexDistance(v,u)===1);

@@ -1,5 +1,6 @@
 import {FIELD_BONDS,CORE_BOND_OFFICERS,TACTIC_BONDS,fieldBondRank} from './data/design/field-bonds.mjs';
-import {MOVES,UPGRADES} from './data/design/battle-branches.mjs';
+import {MOVES} from './data/design/battle-branches.mjs';
+import {officerUpgradeId} from './officer-catalog.mjs';
 import {canBoostBond} from './treasure-battle.mjs';
 import {treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
@@ -50,7 +51,7 @@ export function savedStunDuration(b,u,status,duration){
 // A full bond may drop after impact. Validate the source against the recorded
 // activation, not against whoever still happens to be on the field at save.
 export function validRushAdvance(side,u,tick){
- return UPGRADES[u.id]==='rush'&&u.bondEntry?.tick<=tick&&
+ return officerUpgradeId(u.id)==='rush'&&u.bondEntry?.tick<=tick&&
   TACTIC_BONDS.rush.bonds.some(id=>side.field?.full?.[id]?.tick<=tick);
 }
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));

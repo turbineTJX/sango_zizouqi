@@ -136,7 +136,7 @@ assert.equal(people.filter(p=>p.trait&&p.defaultForm===p.pick).length,156);
 assert.equal(people.filter(p=>p.command!==p.currentCommand && p.currentCommand!=='—').length,0);
 assert.equal(sources.length,16);
 const available=people.filter(p=>!p.unavailable).length;
-assert.equal(available,799);
+assert.equal(available,798);
 assert.equal(people.length,847);
 const data={people,available,branchOrder,skills,forms,slots,commands,scenarios:scenarios.map(s=>s.name),groupNames,rules,sources,version:RULES_VERSION};
 const bundle=await build({entryPoints:[fileURLToPath(file('officer-motion-preview.mjs'))],bundle:true,write:false,

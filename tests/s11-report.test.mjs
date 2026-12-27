@@ -6,6 +6,7 @@ import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campa
 import {newCommand,changeCommandUnit,prepareCommandFormation} from '../strategic-command.mjs';
 import {troopTypes,equipmentTypes,BASE_TROOPS} from '../troop-equipment.mjs';
 import {scenarioReport,reportPage} from '../scripts/s11-report.mjs';
+import {unitTactics} from '../unit-tactics.mjs';
 
 const scenarios=BUILTIN_SCENARIOS.filter(s=>s.series==='血色衣冠');
 test('each SP11 opening reserves S for eight officers per family while preserving dual specialists',()=>{
@@ -32,13 +33,18 @@ test('SP11 report shows six independent aptitudes, source grades and the actual 
  assert.deepEqual([han.spear,han.halberd,han.cavalry,han.archer,han.siege,han.ship],['S','S','B','A','B','B']);
  assert.deepEqual(han.raw,[...'绝绝极精精精']);
  assert.equal(report.rows.find(r=>r.name==='白起').raw,null);
- assert.equal(han.special,'—');
+ assert.equal(han.upgrade,'激励 · 奋进');
+ assert.ok(han.details.some(([name,description])=>name.includes('奋进')&&description.includes('枪兵')&&!description.includes('骑兵')));
+ assert.ok(han.partners.some(v=>v.includes('张良（奇兵 +1）')));
+ assert.equal(han.orders,'奇兵突入');
  assert.equal(han.initial,'spear');
  assert.equal(han.formed,true);
  assert.deepEqual(Object.keys(han.kits).sort(),[...troopTypes(),...equipmentTypes('siege'),...equipmentTypes('ship')].sort());
- assert.equal(han.kits.whiteHorse,'乱射');
- assert.equal(han.kits.cavalry,'冲阵');
- assert.equal(han.kits.archer,'乱射');
+ assert.equal(han.kits.spear,'列阵、奋进、识破、突刺');
+ assert.equal(han.kits.whiteHorse,'伏射、截道、扰后');
+ assert.equal(han.kits.cavalry,'冲阵、截道、扰后');
+ assert.equal(han.kits.archer,'伏射、封谋、乱射');
+ assert.equal(han.kits.ship,'舷射、封谋、识破');
  assert.equal((reportPage([{name:'</script>',rows:[han]}]).match(/<\/script>/g)||[]).length,1);
  const post=doc.officers.find(o=>o.id==='s11-132');
  const unit=state=>state.cities.find(c=>c.id===post.cityId).units.find(u=>u.id===post.id);
@@ -52,7 +58,7 @@ test('SP11 report shows six independent aptitudes, source grades and the actual 
    const u=unit(changed.state);
    assert.equal(u.type,type);
    assert.ok(!u.tactics.includes('sp11-art-132'));
-   assert.equal(u.tactics.length,han.kits[type].split('、').length);
+   assert.equal(unitTactics(u).map(t=>t.name).join('、'),han.kits[type]);
    assert.equal(unit(state).type,'spear');
    if(type==='cavalry'){
     const loaded=unit(validateCampaign(JSON.parse(serializeCampaign(changed.state))));

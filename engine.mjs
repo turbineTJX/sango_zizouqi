@@ -91,7 +91,7 @@ export { TROOPS, unitAttributes, disciplineDuration, isRear } from './unit-stats
 import { TACTICS_BOOK, unitTactics, readyTactic, hasStatus, setStatus, routeTo, retreatCell, openCell, configureTactics, validLoadout, defaultTacticIds, recommendedTacticIds, NEGATIVE_STATUSES, statusPower, lureCell, absorbShield, refreshShield, shieldAmount } from './tactics.mjs';
 export { TACTICS_BOOK, unitTactics, hasStatus } from './tactics.mjs';
 assertDesignTables();
-import {SAVE_VERSION as VERSION,OFFICER_DATA_VERSION,validateSaveHeader,validateSavedOfficer,requireSave as require,saveInteger as number,saveText as text} from './save-validation.mjs';
+import {SAVE_VERSION as VERSION,officerDataVersion,validateSaveHeader,validateSavedOfficer,requireSave as require,saveInteger as number,saveText as text} from './save-validation.mjs';
 export {VERSION};
 import {settleArmyAppointments,validArmyAppointmentChanges} from './army-appointments.mjs';
 export const GRID = { cols: 14, rows: 8 };
@@ -170,10 +170,10 @@ export function skillVisual(unit) {
 export {FACTIONS,log};
 const STARTER_OFFICER_IDS=['cao','dun','liao','chu','jia','yu','yuanxia','jin','shao','yan','wen','he','ju','tian','gao'];
 export function newGame(seed = 521200) {
-  const cities=structuredClone(DEMO_CITY_DESIGNS);
+  const cities=structuredClone(DEMO_CITY_DESIGNS),officerLibrary=currentOfficerLibrary();
   const state = {
-    ...(currentOfficerLibrary().officers.length?{officerLibrary:currentOfficerLibrary()}:{}),
-    pendingAppointments:[], version: VERSION, rulesVersion:RULES_VERSION, officerDataVersion:OFFICER_DATA_VERSION, relationshipScores:{}, relationshipTypes:{}, seed, turn: 1, gold: 3200, grain: 12800, fame: 120,
+    ...(officerLibrary.officers.length?{officerLibrary}:{}),
+    pendingAppointments:[], version: VERSION, rulesVersion:RULES_VERSION, officerDataVersion:officerDataVersion(officerLibrary), relationshipScores:{}, relationshipTypes:{}, seed, turn: 1, gold: 3200, grain: 12800, fame: 120,
     cities, roads:structuredClone(DEMO_ROAD_DESIGNS),
     armies: [
       { id: 'a1', name: '虎贲军', faction: 'cao', location: 'xuchang', route: [], target: null, supply: 900, morale: 80, tactic: 'balanced', leader: 'cao', advisor: 'jia',  units: STARTER_OFFICER_IDS.slice(0, 8).map((id, i) => makeOfficer(id, 3000, i)), task: '驻守' },

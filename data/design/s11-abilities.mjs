@@ -1,12 +1,13 @@
-// SP11 editions 1 and 2. Slots 700–702 change between scenarios.
-// Use game definitions only. A document never supplies executable abilities or their strength.
+// 两版 SP11 共用正式能力。槽位 700–702 各有两人，姓名和编号必须同时吻合。
 import {OFFICER_ASSIGNMENTS,TRAIT_IDS,STRATAGEM_IDS} from './assignments.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './bond-assignments.mjs';
+import {OFFICER_BRANCHES,UPGRADES,BRANCHES} from './battle-branches.mjs';
+import {FIELD_PARTNERS} from './field-bonds.mjs';
 
-// Both scenario editions use the same first set as the national and battle rosters.
 const templates=new Map();
+const identity=o=>Number(o.id.slice(4))+o.name;
 export function s11Template(o){
- const entry=templates.get(Number(o.id.slice(4))+o.name);
+ const entry=templates.get(identity(o));
  return entry?.name===o.name?entry:undefined;
 }
 function register(key,profile){
@@ -27,192 +28,404 @@ const counterparts={
  '419张昭':'person-420','432张飞':'person-433','439张辽':'liao','471典韦':'person-472','501杜预':'person-502',
  '515马超':'person-516','556法正':'person-557','557庞统':'person-558','577羊祜':'person-578','600陆抗':'person-601',
  '602陆逊':'person-603','623司马懿':'person-226','661吕蒙':'person-662','667鲁肃':'person-668','669卢植':'person-670',
- '698董卓':'person-494',
+ '528费禕':'person-529','698董卓':'person-494',
 };
 for(const [key,id] of Object.entries(counterparts)){
- register(key,{counterpart:id,role:'沿用本作同一人物',...OFFICER_ASSIGNMENTS[id],bonds:BOND_ASSIGNMENTS[id]||{}});
+ register(key,{counterpart:id,...(key==='528费禕'?{family:'spear'}:{}),role:'沿用本作同一人物',...OFFICER_ASSIGNMENTS[id],bonds:BOND_ASSIGNMENTS[id],
+  branches:OFFICER_BRANCHES[id],upgrade:UPGRADES[id]});
 }
 
-// Ties in the original five aptitude grades use this family. Choices still go
-// through the current troop's repertoire, primary category and slot limits.
-const styles={
- support:['halberd','cleanse relief purify fortify rally regrowth relay regroup'],
- scheme:['spear','ward doubt curse smoke poisonShot wildfire harass lure'],
- ambush:['spear','phalanx doubt bulwark smoke poisonShot wildfire gallop lure'],
- guard:['halberd','phalanx relief bulwark fortify rally regrowth relay regroup'],
- siege:['halberd','phalanx thrust bulwark cleave fire scatter gallop rush'],
- fire:['archer','ward doubt curse smoke fire wildfire harass lure'],
- bow:['archer','phalanx thrust bulwark cleave fire scatter gallop rush'],
- ride:['cavalry','phalanx thrust bulwark cleave fire scatter gallop rush'],
- march:['spear','phalanx thrust bulwark cleave fire scatter gallop rush'],
+// family 只供导入时同级适性择兵。依次为枪、戟、骑、弓、白马、走舸、艨艟的已学格，器械各自固定第一格。
+// 枪 列阵突刺震喝整队进军识破　戟 横扫架盾裂甲立垒乱阵合围　骑 冲阵追斩突围驰援扰后截道
+// 弓 乱射狙击伏射火计振旅封谋　白马 弓前三格加骑后三格　走舸 舷射狙击突围火计振旅封谋　艨艟 艨冲追斩突围火计扰后封谋
+function assign(keys,role,family,slots){
+ const row=slots.split(' ');
+ row.splice(5,0,'1','1','1');
+ const branches=row.join(' ');
+ for(const key of keys.split(' '))register(key,{role,family,branches,traits:[],stratagems:[],bonds:{}});
+}
+
+assign('0齐小白','尊贤会盟','halberd','45 245 4 51 4 15 1');
+assign('1管夷吾','相齐通货、富国理财','halberd','465 465 45 564 54 15 15');
+assign('2鲍叔牙','知人荐管仲','halberd','45 4 4 5 4 5 1');
+assign('3晏婴','出使与谏政','spear','64 54 5 65 5 56 6');
+assign('5司马穰苴','整肃军纪','halberd','145 2415 14 35 34 13 1');
+assign('7田因齐','稷下延士、整饬吏治','halberd','54 45 4 56 4 5 1');
+assign('11田单','即墨坚守与火牛反攻','archer','14 245 56 415 5 14 14');
+assign('12孙膑','围魏救赵、马陵诱敌','spear','651 564 654 654 65 56 56');
+assign('17孔丘','授徒兴学、周游列国','halberd','45 4 4 56 4 5 1');
+assign('20墨翟','守城与工巧','halberd','14 42 4 53 3 15 1');
+assign('23先轸','城濮奇正相用','spear','2651 365 165 36 36 16 15');
+assign('24鲁班','器械与工艺','halberd','4 42 4 1 1 1 1');
+assign('31赵雍','胡服骑射','cavalry','25 12 124 213 2134 12 12');
+assign('35赵奢','阏与救援','spear','254 24 14 531 34 15 1');
+assign('36廉颇','长平持重坚守','halberd','142 2413 42 31 34 13 13');
+assign('38蔺相如','出使与折冲','spear','64 54 4 65 5 5 6');
+assign('40李牧','雁门备边、诱敌而击','archer','162 26 164 3165 361 12 15');
+assign('45魏无忌','窃符救赵、礼贤下士','spear','154 245 14 15 4 15 1');
+assign('46李悝','尽地力与平籴','halberd','4 4 4 5 4 5 1');
+assign('47西门豹','治邺引水灌田','halberd','14 42 4 5 4 5 1');
+assign('50吴起','选练魏武卒、治军变法','halberd','1254 2634 246 351 34 13 12');
+assign('62商鞅','变法、重农与军功激励','halberd','54 25 4 65 5 5 1');
+assign('66张仪','连横游说','spear','65 54 5 65 5 56 6');
+assign('71白起','长平断援、分割围困','halberd','2631 136 56 136 36 1 1');
+assign('72王翦','伐楚持重、蓄锐而发','halberd','142 2416 24 315 31 12 1');
+assign('73嬴政','一统后推行政令与营建','halberd','54 25 4 165 15 15 1');
+assign('74吕不韦','经商与延揽宾客','halberd','54 4 4 15 4 5 1');
+assign('77蒙恬','北边筑塞','halberd','14 24 14 315 31 12 1');
+assign('84司马错','经略巴蜀','spear','621 236 15 14 5 14 15');
+assign('90孙叔敖','治水兴农','halberd','4 42 4 5 4 5 1');
+assign('92养由基','善射','archer','2 1 12 213 213 12 1');
+assign('105越勾践','休养生息、积蓄国力','halberd','152 231 12 13 1 13 13');
+assign('106范蠡','辅越谋国、陶朱经商','spear','645 456 56 654 56 56 56');
+assign('113孙武','兵法谋攻与治军','spear','6154 645 564 645 56 146 156');
+assign('114伍员','经营吴都、辅吴用兵','halberd','16 645 15 46 5 145 145');
+assign('119乐毅','合纵伐齐、抚定城邑','spear','5246 246 14 56 4 15 1');
+assign('120苏秦','合纵游说','spear','65 5 5 65 5 56 6');
+assign('129范增','辅项献策','spear','65 56 56 64 56 6 6');
+assign('131彭越','扰楚后方、截粮','spear','235 13 125 23 25 1 12');
+assign('132韩信','井陉背水、奇兵易帜','spear','1562 6243 165 361 365 16 15');
+assign('137陈平','离间与解围','spear','64 564 56 64 56 6 56');
+assign('141刘彻','用人开边','halberd','54 25 4 56 4 5 1');
+assign('143萧何','守关中、转漕补军、荐韩信','halberd','45 42 4 5 4 5 1');
+assign('151周亚夫','细柳治军、平叛断粮','halberd','14 246 45 36 36 13 1');
+assign('158桑弘羊','盐铁与平准','halberd','4 4 4 5 4 5 1');
+assign('162卫青','骑军远征、漠北会战','cavalry','125 2134 1423 31 134 1 1');
+assign('163刘基','辅明筹谋','spear','645 654 56 645 56 56 56');
+assign('164霍去病','轻骑深入、远征河西','cavalry','23 13 123 213 215 12 12');
+assign('169张骞','出使西域、通商','halberd','54 4 4 5 4 5 1');
+assign('170李广','骑射与边防','archer','23 1 12 213 21 12 1');
+assign('173赵充国','屯田筹粮、持重安边','halberd','14 24 416 35 34 1 1');
+assign('182徐达','北伐统军、治军严整','spear','2514 213 14 15 14 135 13');
+assign('208班超','经营西域、联络诸国','spear','625 56 15 63 35 1 1');
+assign('225赵匡胤','禁军整顿与统一筹划','halberd','254 1245 14 15 14 15 13');
+assign('231谢玄','组建北府兵、淝水决战','halberd','215 1632 14 36 36 13 13');
+assign('248朱棣','北征与营建','cavalry','251 23 123 2154 215 12 12');
+assign('266姚广孝','靖难谋划','spear','65 56 56 654 56 56 56');
+assign('269慕容恪','统骑列阵','cavalry','125 24 146 31 34 1 1');
+assign('270慕容垂','统骑用奇、复燕','cavalry','265 16 1652 216 265 1 15');
+assign('289张良','运筹帷幄、联络诸侯','spear','645 564 564 654 56 56 56');
+assign('306王猛','治秦理政、整顿吏治','halberd','146 6425 45 564 54 56 56');
+assign('310郑和','远航与外交','halberd','45 42 4 15 4 152 15');
+assign('319刘裕','北伐与水陆并进','spear','251 136 12 1254 12 143 123');
+assign('359陈庆之','北进连克诸城','spear','521 24 14 16 14 15 1');
+assign('365朱元璋','屯田筑城、整军立制','halberd','145 2416 14 451 14 1543 145');
+assign('377拓跋焘','统骑远征','cavalry','23 13 1324 21 21 12 12');
+assign('378元宏','迁都改制','halberd','54 42 4 5 4 5 1');
+assign('404宇文泰','军制与统军','halberd','154 2465 146 35 34 15 15');
+assign('424武曌','选才与察吏','halberd','54 54 4 65 5 5 1');
+assign('447韦孝宽','玉壁坚守、用间','halberd','164 526 56 64 56 6 6');
+assign('453杨坚','开皇治政与积谷','halberd','45 42 4 5 4 5 1');
+assign('455高熲','辅政、规划平陈','halberd','546 462 45 54 4 15 15');
+assign('475李世民','虎牢统军、临阵破敌与用人','spear','2561 16 125 2165 215 12 15');
+assign('481刘秀','昆阳驰援、中兴用人','spear','5214 124 14 35 34 15 1');
+assign('484魏徵','直谏与察人','halberd','64 54 5 65 5 5 1');
+assign('485李靖','远袭定襄、出奇制胜','cavalry','265 46 1564 364 365 146 1356');
+assign('491薛仁贵','骑射建功','archer','23 13 12 213 213 12 12');
+assign('506郭子仪','平叛统军与招抚','halberd','154 2415 14 15 14 15 1');
+assign('518李愬','雪夜入蔡州','spear','26 136 152 26 25 1 15');
+assign('526张巡','睢阳守城','halberd','142 2431 4 13 3 1 1');
+assign('531王守仁','平乱、讲学','spear','65 564 56 64 56 56 56');
+assign('552李克用','沙陀骑军','cavalry','23 1 123 213 213 12 1');
+assign('560李存孝','勇冠军中、冲阵','cavalry','23 13 312 2 2 1 12');
+assign('635刘邦','知人用将、联结诸侯','halberd','154 425 14 56 4 15 1');
+assign('640范仲淹','西北守边、兴学','halberd','14 245 4 35 34 15 1');
+assign('644王安石','新法与农田水利','halberd','45 42 4 5 4 5 1');
+assign('653岳飞','岳家军严整、练兵御敌','halberd','1235 12 124 31 31 132 1234');
+assign('655韩世忠','水军拒敌','halberd','12 24 12 132 13 123 132');
+assign('660项籍','巨鹿破釜沉舟、勇决','halberd','231 132 312 1 1 13 13');
+assign('662于谦','京师保卫、整备城防','halberd','145 241 4 35 34 15 1');
+assign('663杨再兴','轻骑陷阵','cavalry','23 13 132 2 2 1 12');
+assign('678张居正','清丈与赋役改革','halberd','54 42 4 5 4 5 1');
+assign('681戚继光','东南练兵、蓟镇修防','halberd','124 2413 4 135 31 132 13');
+assign('692郑成功','海上进军与经略','spear','251 14 12 14 1 124 123');
+assign('700冒顿单于','整合与统率骑军','cavalry','23 13 125 31 13 1 1');
+assign('700秦驷','用张仪、拓展秦地','halberd','54 4 4 56 4 5 1');
+assign('701蒯彻','纵横献策','spear','65 5 5 6 5 6 6');
+assign('701秦荡','好力尚勇','halberd','2 13 1 2 2 1 1');
+assign('702李左车','井陉献策','spear','615 56 56 63 36 6 6');
+assign('702秦稷','用将扩张','halberd','54 24 4 1 1 5 1');
+assign('9匡章','奇袭与破阵','spear','263 36 15 26 25 14 15');
+assign('10田忌','诱敌协同','spear','25 26 14 31 3 1 1');
+assign('21晋重耳','勤王合诸侯','halberd','154 245 14 15 4 15 1');
+assign('22狐偃','佐晋谋攻','spear','65 564 56 65 56 56 6');
+assign('33荀罃','持重制敌','spear','164 26 45 56 4 16 1');
+assign('43魏舒','步阵协击','spear','12 164 14 13 3 13 1');
+assign('64樗里疾','筹谋攻城','spear','16 46 56 641 36 14 15');
+assign('70范雎','离间与远交','spear','645 56 5 64 5 6 6');
+assign('79王贲','攻城与远射','halberd','23 13 12 132 13 12 1');
+assign('86熊旅','整军会战','halberd','254 162 14 16 14 135 13');
+assign('102项燕','拒敌急袭','spear','231 13 12 13 3 13 12');
+assign('109吴阖闾','临阵出击','halberd','235 13 12 1 1 13 12');
+assign('116谢安','镇定中枢','spear','456 42 4 56 4 15 1');
+assign('130英布','勇猛破军','halberd','23 132 12 12 2 13 12');
+assign('134耶律休哥','游骑袭后','cavalry','26 16 156 26 25 1 15');
+assign('146樊哙','宿卫陷阵','halberd','23 123 14 3 4 13 12');
+assign('167完颜娄室','突骑穿阵','cavalry','23 13 1234 12 21 1 12');
+assign('180拓跋珪 253石勒','骑军先驱','cavalry','25 13 125 12 21 1 12');
+assign('186邓禹','举贤辅政、督军进取','halberd','564 46 45 56 4 15 15');
+assign('191岑彭','水军进取','spear','25 14 14 145 14 134 123');
+assign('192冯异','整军持重','halberd','14 246 14 15 4 15 1');
+assign('194耿弇','骑军攻城','spear','25 13 125 13 21 14 12');
+assign('196马援','南征与安边','spear','25 12 145 13 14 13 12');
+assign('198常遇春','先登突阵','halberd','2315 13 123 12 12 13 12');
+assign('205李文忠 220蓝玉','突击追歼','cavalry','23 13 123 12 12 1 12');
+assign('209虞诩','增灶疑兵','spear','16 56 56 654 36 6 6');
+assign('230桓温','统兵北伐','spear','256 163 15 16 15 14 15');
+assign('256张宾 390崔浩','辅主筹兵','spear','645 564 56 654 56 56 6');
+assign('258冉闵','步战陷阵','halberd','321 13 12 1 1 1 12');
+assign('260苏章','水战远射','halberd','2 1 1 21 21 12 13');
+assign('304苻坚','延才抚众','halberd','54 24 145 15 14 15 1');
+assign('322檀道济','整队掩退','halberd','14 245 14 35 4 15 13');
+assign('324王镇恶','渡水奇袭','spear','265 13 15 16 15 13 125');
+assign('336耶律亿','骑军并进','cavalry','25 13 125 31 13 1 1');
+assign('348陈霸先','水陆协同','spear','25 12 12 135 13 135 13');
+assign('358韦叡','水陆设垒','halberd','145 426 4 45 4 1456 14');
+assign('414高欢','骑军谋略','cavalry','265 56 1654 36 36 1 15');
+assign('426斛律光','骑射制敌','cavalry','23 13 123 213 213 12 12');
+assign('427段韶','持重相援','halberd','146 24 14 36 34 15 13');
+assign('428高长恭','解围突击','halberd','23 13 143 12 1 1 13');
+assign('435宇文邕','整军征伐','spear','251 13 14 15 14 13 12');
+assign('454杨素','水陆奇袭','spear','256 16 15 14 15 134 1352');
+assign('462长孙晟','善射用间','halberd','6 5 15 26 25 12 1');
+assign('480房玄龄 482杜如晦','谋断辅政','halberd','46 456 45 56 4 15 1');
+assign('486李绩','步骑协同、攻城','spear','6251 46 165 36 36 16 15');
+assign('487秦琼','冲锋护主','halberd','213 21 14 2 2 1 12');
+assign('488尉迟恭','护主解围','halberd','12 214 14 3 4 1 13');
+assign('492苏定方','远征截击','spear','25 13 1265 13 36 13 12');
+assign('494刘仁轨','水上纵火','archer','16 25 5 415 1 1426 145');
+assign('495裴行俭','谋袭与伏击','spear','625 46 165 36 36 16 15');
+assign('500王忠嗣','守边突击','halberd','123 21 12 31 31 1 1');
+assign('505秦良玉','白杆兵持枪拦敌','halberd','125 21 14 13 3 1 1');
+assign('507李光弼','列阵制骑','halberd','14 24 14 3156 31 1 1');
+assign('513李泌','料敌筹兵','spear','654 56 56 645 56 56 6');
+assign('537朱温','设伏攻取','spear','263 136 15 26 25 1 15');
+assign('553李存勖','敢战突击','cavalry','2315 13 123 12 12 1 12');
+assign('582郭荣','整军进取','spear','25 126 14 15 14 15 1');
+assign('593杨行密','重甲水军','halberd','14 213 14 13 3 13 132');
+assign('636耶律大石','率众远征','cavalry','2516 13 15 13 15 1 12');
+assign('639狄青','奇袭与骑射','spear','26 13 12 231 21 12 12');
+assign('656吴玠 657吴璘','据险拒骑','halberd','14 21 4 312 31 1 1');
+assign('658刘錡','枪阵拒骑','halberd','123 21 14 31 3 1 1');
+assign('659岳云','冲锋追斩','halberd','23 13 123 1 1 1 12');
+assign('664完颜旻','激励进军','cavalry','523 13 12 13 13 1 12');
+assign('666虞允文','水军督战','halberd','45 465 4 54 4 145 145');
+assign('671孟珙','据垒固守','halberd','14 2416 14 35 34 15 13');
+assign('674完颜宗翰','统骑攻城','halberd','25 13 125 13 15 1 12');
+assign('675李宝','海船火攻','spear','2 1 1 14 1 14 14');
+assign('680俞大猷','步战与水战','halberd','23 123 14 1 1 13 123');
+assign('693李定国','迎击强敌','spear','231 13 12 1 1 13 12');
+assign('694廖永忠','水军强渡','spear','21 13 1 12 1 13 132');
+assign('768完颜宗弼','骑军压阵','cavalry','12 21 132 13 13 1 13');
+
+assign('459韩擒虎','先锋夜渡、直取建康','spear','251 13 12 16 15 13 125');
+assign('611许德勋','舟师乘虚袭取江陵','spear','25 12 15 13 15 13 125');
+assign('615赵廷隐','扼守剑州、反击入蜀敌军','halberd','12 21 14 31 31 1 1');
+
+// 相近职责共享基础分支，任职、进阶与羁绊仍逐人指定。
+assign('4田恒 68魏冉 160吕雉 166霍光 415高澄 483长孙无忌 596徐温','执掌朝政','halberd','45 45 4 5 4 5 1');
+assign('13薛文 34赵胜 101黄歇 117郭隗 115燕职','广纳门客','halberd','54 4 4 5 4 5 1');
+assign('14邹忌 127叔向 153贾谊 154袁盎 157主父偃 218杜乔 251陈元达 371方孝孺 391高允 510李绦 519陆贽','谏议','halberd','4 4 4 5 4 5 1');
+assign('15邹衍 55韩非 56庄周 103老聃 165杨朱 280扬雄','诸子学说','spear','6 5 5 6 5 6 6');
+assign('19孟轲 104荀况 159董仲舒 181宋濂 210郑玄 524韩愈 676朱熹','讲学授业','halberd','45 4 4 5 4 5 1');
+assign('16鲁仲连 30张孟谈 67公孙衍 91申公巫臣 93申包胥 99陈轸 111吴季札 121苏代 172苏武 273富弼 276郦食其 392李顺 448陆贾 651娄敬 758赵延寿','使节游说','spear','6 5 5 6 5 6 6');
+assign('44魏斯 57秦任好 61秦渠梁 125项梁 343李渊','延揽贤才','halberd','54 24 14 15 4 15 1');
+assign('59蹇叔 81尉缭 237温峤 283皇甫真 287权翼 297王买德 472李密 538敬翔 565郭崇韬 625赵普 755郗超','军政谋划','spear','65 56 56 65 56 56 6');
+assign('25荀息 88士蒍 155晁错 408斛斯椿 466徐阶 597严可求 785袁袭 792李振','谋划离间','spear','6 5 5 64 5 6 6');
+assign('26赵衰 48翟璜 202李膺 320刘穆之 342王俭 407王潮 497张九龄 521裴度 522高拱 762韩企先','荐贤辅政','halberd','45 4 4 5 4 5 1');
+assign('27赵盾 53韩厥 177萧望之 216李固 241王坦之 333蔡兴宗 375杨士奇 387杨溥 431崔暹 496狄仁杰 499宋璟 548杨廷和 609徒单镒 633李沆 641包拯 652赵鼎 763纥石烈良弼 777士会','整饬吏治','halberd','4 4 4 5 4 5 1');
+assign('41韩武 54申不害 75李斯 128子产 397李冲 446苏绰 638苏威 699王莽 781熊疑','制度与赋役','halberd','5 4 4 5 4 5 1');
+assign('42魏绦 203祭肜 212张奂 773王崇古 788由余','抚边交涉','halberd','5 4 4 5 4 5 1');
+assign('52惠施 100屈平 161司马相如 168司马迁 207班固 240王羲之 356范云 357沈约 449庾信 457李德林 512颜真卿 543苏轼 642欧阳修 643司马光 697完颜希尹','文史著述','halberd','4 4 4 5 4 5 1');
+assign('58百里奚 87令尹子文 139张俭 176丙吉 178魏相 226王导 288尹纬 294吕夷简 303苻雄 337王弘 386杨荣 433杨愔 498姚崇 587范质 588王溥 613赵季良 760萧孝穆','内政治理','halberd','4 4 4 5 4 5 1');
+assign('83赵佗 97沈诸梁 204窦融 219沐英 222张轨 264慕容廆 278冯跋 298李暠 316李雄 317刘隐 429王审知 468贺娄子干 525韦皋 607王建','安民开拓','halberd','14 24 4 5 4 5 1');
+assign('107文种 179李善长 188寇恂 281阳骛 381元澄 469文彦博 564张承业 761刘彦宗','留守供给','halberd','4 4 4 5 4 5 1');
+assign('133萧绰 138韩德让 523李德裕 586王朴 634寇准 796胡宗宪','军政统筹','halberd','46 45 4 56 4 15 1');
+assign('145曹参 233陶侃 277陈蒨 340萧道成 430留从效 509高崇文 555李嗣源 578刘知远 581郭威 599徐知诰 626曹彬','抚众治军','halberd','14 24 4 15 14 15 1');
+assign('211张衡 558祖冲之 677沈括 691徐光启','历算与工艺','halberd','4 4 4 5 4 5 1');
+assign('229庾亮 252游子远 279封弈 305苻融 321谢晦 380元勰 451王轨 563盖寓 576桑维翰 589魏仁浦 617梁震 632张齐贤 687完颜宗干 770窦婴 771韩安国 798薛赞','辅佐谋议','spear','6 5 5 6 5 6 6');
+assign('234刘琨 476李隆基 590王峻 668辛弃疾','文武振众','halberd','5 14 4 15 1 15 1');
+assign('272韩琦 355张全义 536娄师德 689熊廷弼','边地营田','halberd','14 24 4 35 3 1 1');
+assign('291姚兴 318范长生 353萧衍','教化安众','halberd','45 4 4 5 4 5 1');
+assign('520刘晏 598骆知祥 601宋齐丘 620高郁 793杨炎','理财度支','halberd','4 4 4 5 4 5 1');
+assign('572任圜 580冯道 612孟知祥 619马殷 757韩延徽','经营地方','halberd','5 4 4 5 4 5 1');
+assign('605钱镠','修堤治水','halberd','14 24 4 31 3 13 13');
+assign('49董安于 215朱文正 334臧质 345垣崇祖 361昌义之 450王思政 493耿恭 527杜杲 534张仁愿 542余玠 603刘仁赡 688孙承宗 690袁崇焕 787秦开','修城守塞','halberd','14 24 4 31 3 1 1');
+assign('224苟唏 238郗鉴 302苻健 346柳世隆 364羊侃 368王琳 562李嗣昭 648赵方 649李纲 650宗泽 765仆散揆','固守待机','halberd','12 21 14 31 31 13 13');
+assign('171李陵 257田横 672文天祥 673达奚长儒 767完颜彝 797张煌言','危局坚守','halberd','12 21 13 31 3 1 1');
+assign('195祭遵 214皇甫规 382长孙嵩 434于谨 479仆散忠义 511段秀实 516马燧 567符存审 631耶律仁先 679谭纶','整军训练','halberd','14 24 14 15 14 15 1');
+assign('418杨一清 529张议潮 530唐休璟 637曹玮 645王韶 646章楶 683李成梁','经营边防','halberd','14 24 4 31 34 1 1');
+assign('89桓石虔 148夏侯婴 199铫期 300朱能 344周盘龙 474李穆 517浑瑊 570元行钦 571夏鲁奇','亲卫救援','halberd','12 21 14 3 4 1 1');
+assign('112吴庆忌 123盖延 193贾复 200马武 249李庠 307张蚝 354李唐宾 373周文育 398杨大眼 409拓跋虔 422彭乐 442侯莫陈崇 444杨忠 489罗士信 540葛从周 549王彦章 569李建及 579史弘肇 584药元福 591薛万均 618苻生 682刘綎 786周本','临阵勇力','halberd','23 13 12 2 2 1 1');
+assign('95成得臣 308邓羌 332薛安都 349萧摩诃 400崔延伯 417高敖曹 438李弼 467张须陀 490程知节 592薛万彻 628杨业 783杨存中','冲锋陷阵','halberd','23 13 12 12 2 13 12');
+assign('124完颜银术可 147灌婴 187吴汉 201耿秉 267慕容翰 384于栗磾 405拓跋仪 458史万岁 477李道宗 508仆固怀恩 533契苾何力 554马芳 566周德威 568史建瑭 573高行周 594朱瑾 759高模翰 780完颜斡鲁','骑军突击','cavalry','2 1 12 2 21 1 1');
+assign('152耶律德光 243刘渊 265慕容皝 406尔朱荣 539安禄山','统率骑军','cavalry','25 12 14 13 14 1 1');
+assign('206窦宪 312吕光 502高仙芝 535侯君集 684李如松 772冯胜','远征奔袭','spear','25 13 12 21 21 1 1');
+assign('175陈汤 221马隆 244刘聪 246徒单克宁 247刘曜 327朱超石 399奚康生 413贺拔岳 425斛律金 445蔡佑 514李晟 574符彦卿 754孟观 790张永德','远射牵制','archer','2 1 12 21 21 12 1');
+assign('110吴夫差 268侯瑱 350陈显达 366王僧辩 372杜僧明 374吴明彻 478李孝恭 561李存进 604林仁肇 606顾全武 614李仁罕','水上转运与进军','spear','2 12 1 1 1 13 12');
+assign('546钱元瓘 595李神福 627潘美','水陆火攻','archer','16 25 5 41 1 14 14');
+assign('223张方 250王弥 255石虎 420侯景 551史思明 616高季兴 629王全斌','攻取辎重','spear','23 13 15 21 25 1 15');
+assign('135耶律斜轸 239谢艾 261潘崇彻 286姚苌 295沮渠蒙逊 299赫连勃勃 325沈田子 328沈林子 335耶律曷鲁 360裴邃 423慕容绍宗 465于仲文 550刘鄩 670毕再遇','出奇制胜','spear','26 16 15 26 25 1 15');
+assign('28赵鞅 29赵毋恤 51荀瑶 94沈尹戌 108耶律挞烈 156耶律屋质 174冯奉世 242桓冲 402邢峦 464宇文述 461纥石烈志宁 504哥舒翰 630李继隆 764完颜合达 789李重进','统军协同','halberd','15 24 14 15 14 1 1');
+assign('39庞煖 82章邯 235祖逖 416高洋 779栾书','统军进取','spear','25 13 12 12 21 13 12');
+assign('65甘茂 76蒙骜 96昭阳 149周勃 217傅友德 293张玉 326朱龄石 396慕容白曜 412秦彦晖 452尉迟迥 460贺若弼 622张辅 686完颜宗望 695邓愈','攻取城邑','halberd','2 13 1 1 1 1 1');
+assign('80李信 183郦商 190来歙 232刘牢之 274慕容隆 275慕容农 315李流 330沈庆之 363兰钦 369侯安都 388叔孙建 421窦泰 443达奚武 456梁睿 503封常清 541朱珍 545氏叔琮 559李从珂 583郭崇 608华洪 610许存 647种谔 784李显忠 791刘知俊 795完颜撒离喝','机动进军','spear','2 1 1 2 2 1 1');
+assign('32周访 197梁慬 213段熲 323刘道规 379元英 385奚斤 410徒单合喜 436宇文宪 437独孤信 473杨义臣 532黑齿常之 547杨师厚 585慕容延钊 685麻贵 696汤和 766仆散安贞 769完颜宗辅 775尉元 799姚硕德','独当一面','halberd','12 21 14 31 14 13 12');
+assign('122剧辛 309吕婆楼 311梁平老 394古弼 654张浚 665完颜撒改 776荀林父','军政参议','spear','5 4 4 5 4 5 1');
+assign('236王敦 271慕容德 284姚弋仲 285姚襄 292乞伏乾归 296秃发傉檀 301苻洪 313苻登 314李特 463杨玄感 470王世充 575石敬瑭 621周行逢 624赵光义 703戴偃','聚众经营','halberd','5 1 1 1 1 1 1');
+assign('329王玄谟 331柳元景 351裴叔业 352崔慧景 362曹景宗 383长孙道生 393陆俟 403李崇 440赵贵 441李虎 544庞师古 756杨安 774源贺 778郤克 782景阳','带兵出征','halberd','2 1 1 1 1 1 1');
+assign('794高骈','筑城与守边','halberd','14 24 4 35 3 1 1');
+
+// 独立特性按实际事务选人。守城巡备、部队行军和军粮运输分开安排。
+const traits={
+ architect:'20墨翟 24鲁班 47西门豹 49董安于 73嬴政 77蒙恬 90孙叔敖 114伍员 211张衡 378元宏 534张仁愿 542余玠 558祖冲之 605钱镠 677沈括 691徐光启 794高骈',
+ headhunter:'2鲍叔牙 17孔丘 26赵衰 48翟璜 104荀况 117郭隗 159董仲舒 186邓禹 202李膺 210郑玄 320刘穆之 342王俭 484魏徵 496狄仁杰 497张九龄 521裴度 522高拱 762韩企先',
+ recruiter:'0齐小白 7田因齐 13薛文 21晋重耳 34赵胜 44魏斯 45魏无忌 57秦任好 61秦渠梁 101黄歇 109吴阖闾 115燕职 141刘彻 304苻坚 343李渊 424武曌 475李世民 481刘秀 635刘邦 700秦驷',
+ mediator:'3晏婴 16鲁仲连 30张孟谈 38蔺相如 42魏绦 66张仪 67公孙衍 93申包胥 99陈轸 100屈平 111吴季札 120苏秦 121苏代 172苏武 212张奂 273富弼 276郦食其 289张良 310郑和 448陆贾 462长孙晟 506郭子仪 651娄敬 773王崇古',
+ merchantReach:'1管夷吾 74吕不韦 106范蠡 158桑弘羊 429王审知 619马殷 620高郁 757韩延徽',
+ trailblazer:'84司马错 169张骞 175陈汤 208班超 219沐英 495裴行俭 502高仙芝 525韦皋 529张议潮 637曹玮 645王韶 787秦开 788由余',
+ provision:'46李悝 72王翦 87令尹子文 107文种 179李善长 188寇恂 453杨坚 455高熲 564张承业 634寇准 644王安石 676朱熹 678张居正',
+ armyFarm:'62商鞅 173赵充国 272韩琦 337王弘 355张全义 365朱元璋 446苏绰 536娄师德 689熊廷弼 692郑成功',
+ recruitFill:'5司马穰苴 31赵雍 50吴起 82章邯 125项梁 225赵匡胤 231谢玄 235祖逖 306王猛 404宇文泰 582郭荣 681戚继光',
+ patrolReadiness:'11田单 36廉颇 40李牧 151周亚夫 215朱文正 345垣崇祖 358韦叡 447韦孝宽 450王思政 493耿恭 507李光弼 526张巡 527杜杲 603刘仁赡 640范仲淹 649李纲 650宗泽 656吴玠 662于谦 671孟珙 688孙承宗 690袁崇焕',
+ forcedMarch:'35赵奢 134耶律休哥 162卫青 180拓跋珪 182徐达 206窦宪 248朱棣 319刘裕 359陈庆之 377拓跋焘 492苏定方 553李存勖 636耶律大石 660项籍 700冒顿单于',
+ lightMarch:'71白起 131彭越 132韩信 164霍去病 167完颜娄室 198常遇春 205李文忠 270慕容垂 324王镇恶 485李靖 518李愬 639狄青 663杨再兴',
+ receiveGrain:'119乐毅 196马援 486李绩 653岳飞',
+ relayCargo:'143萧何 281阳骛 381元澄 386杨荣 469文彦博 520刘晏 612孟知祥 761刘彦宗',
 };
-function assign(keys,role,style,traits,command){
- const [family,tactics]=styles[style]||[];
- const profile={role,family,preferred:tactics?.split(' '),traits:traits?traits.split(' '):[],stratagems:command?[command]:[]};
- for(const key of keys.split(' '))register(key,{...profile,bonds:{}});
+// 军略只由实际到达的军团长或军师提供。需要后备、伤兵、火场等的条件沿用公共规则。
+const commands={
+ fortify:'20墨翟 36廉颇 49董安于 77蒙恬 114伍员 133萧绰 215朱文正 269慕容恪 345垣崇祖 365朱元璋 404宇文泰 450王思政 453杨坚 493耿恭 526张巡 527杜杲 542余玠 593杨行密 603刘仁赡 615赵廷隐 640范仲淹 649李纲 650宗泽 653岳飞 662于谦 688孙承宗 690袁崇焕 787秦开',
+ heal:'1管夷吾 17孔丘 87令尹子文 107文种 119乐毅 143萧何 145曹参 173赵充国 188寇恂 192冯异 226王导 233陶侃 306王猛 316李雄 340萧道成 378元宏 429王审知 506郭子仪 626曹彬',
+ disrupt:'12孙膑 22狐偃 33荀罃 64樗里疾 71白起 113孙武 129范增 163刘基 239谢艾 295沮渠蒙逊 297王买德 390崔浩 414高欢 423慕容绍宗 434于谨 486李绩 513李泌 531王守仁 537朱温 565郭崇韬 586王朴 597严可求 625赵普',
+ 'zhou-redcliffs':'11田单 494刘仁轨 546钱元瓘 595李神福 627潘美 675李宝',
+ fireSignal:'191岑彭 366王僧辩 454杨素 666虞允文',
+ sowDiscord:'66张仪 70范雎 106范蠡 120苏秦 137陈平 209虞诩 256张宾 266姚广孝 286姚苌 447韦孝宽 538敬翔 796胡宗宪',
+ holdFirm:'5司马穰苴 40李牧 50吴起 72王翦 105越勾践 116谢安 151周亚夫 162卫青 243刘渊 304苻坚 322檀道济 358韦叡 427段韶 500王忠嗣 507李光弼 581郭威 655韩世忠 656吴玠 671孟珙 681戚继光',
+ shareIntent:'0齐小白 21晋重耳 44魏斯 73嬴政 86熊旅 141刘彻 225赵匡胤 289张良 348陈霸先 435宇文邕 455高熲 582郭荣 635刘邦 660项籍 664完颜旻 692郑成功',
+ reinforce:'23先轸 35赵奢 45魏无忌 132韩信 231谢玄 261潘崇彻 270慕容垂 319刘裕 481刘秀 485李靖 518李愬 607王建 693李定国',
+ swift:'31赵雍 84司马错 102项燕 109吴阖闾 134耶律休哥 164霍去病 167完颜娄室 180拓跋珪 182徐达 187吴汉 194耿弇 198常遇春 220蓝玉 248朱棣 253石勒 312吕光 336耶律亿 359陈庆之 377拓跋焘 406尔朱荣 426斛律光 459韩擒虎 475李世民 492苏定方 552李克用 553李存勖 566周德威 611许德勋 636耶律大石 639狄青 674完颜宗翰 700冒顿单于',
+};
+// 战法特性不赠送新招。下列战法必须在本人的某个分支中，武技侧重武力，谋略侧重智力。
+const upgrades={
+ phalanx:'102项燕 487秦琼 505秦良玉 571夏鲁奇 653岳飞 658刘錡',
+ spearThrust:'9匡章 71白起 109吴阖闾 182徐达 198常遇春 308邓羌 324王镇恶 417高敖曹 500王忠嗣 549王彦章 553李存勖 693李定国',
+ warCry:'258冉闵 398杨大眼 490程知节 569李建及',
+ regroupRanks:'116谢安 427段韶',
+ advanceOrder:'23先轸 119乐毅 132韩信 186邓禹 359陈庆之 475李世民 481刘秀 636耶律大石 664完颜旻',
+ discern:'3晏婴 33荀罃 55韩非 59蹇叔 81尉缭 106范蠡 113孙武 120苏秦 163刘基 208班超 239谢艾 486李绩 513李泌 702李左车',
+ cleave:'130英布 146樊哙 200马武 225赵匡胤 307张蚝 349萧摩诃 540葛从周 660项籍 680俞大猷',
+ raiseShield:'5司马穰苴 151周亚夫 36廉颇 192冯异 215朱文正 345垣崇祖 488尉迟恭 526张巡 593杨行密 671孟珙 681戚继光',
+ splitArmor:'82章邯 193贾复 293张玉 467张须陀 518李愬 628杨业 701秦荡',
+ rampart:'20墨翟 45魏无忌 322檀道济 506郭子仪 640范仲淹 49董安于 143萧何 233陶侃 358韦叡 365朱元璋 542余玠 635刘邦 662于谦 688孙承宗',
+ disorder:'66张仪 137陈平 256张宾 289张良 390崔浩 447韦孝宽 531王守仁',
+ encircle:'50吴起 72王翦 114伍员 231谢玄 306王猛 404宇文泰 455高熲 537朱温',
+ rush:'164霍去病 167完颜娄室 180拓跋珪 205李文忠 220蓝玉 253石勒 377拓跋焘 458史万岁 552李克用 700冒顿单于',
+ pursuitCut:'147灌婴 194耿弇 426斛律光 492苏定方 566周德威 659岳云',
+ breakout:'428高长恭 560李存孝 663杨再兴 768完颜宗弼',
+ assist:'35赵奢 162卫青 196马援 269慕容恪',
+ raid:'131彭越 134耶律休哥 270慕容垂 485李靖',
+ cutRoute:'414高欢 495裴行俭',
+ scatter:'31赵雍 79王贲 171李陵 319刘裕 348陈霸先 655韩世忠',
+ snipe:'92养由基 170李广 248朱棣 260苏章 399奚康生 462长孙晟 491薛仁贵 514李晟 639狄青',
+ horseShot:'40李牧 77蒙恬 493耿恭 507李光弼 656吴玠 657吴璘',
+ wildfire:'11田单 191岑彭 494刘仁轨 546钱元瓘 595李神福 675李宝',
+ rally:'0齐小白 1管夷吾 17孔丘 38蔺相如 480房玄龄 586王朴 666虞允文',
+ silencePlan:'12孙膑 64樗里疾 70范雎 73嬴政 129范增 209虞诩 266姚广孝 482杜如晦 625赵普',
+ ram:'84司马错 149周勃 695邓愈',
+ bombard:'24鲁班 76蒙骜 221马隆 527杜杲 674完颜宗翰 690袁崇焕',
+ siegeVolley:'217傅友德 535侯君集 622张辅 684李如松',
+ broadside:'310郑和 366王僧辩 454杨素 478李孝恭 604林仁肇',
+ navalRam:'110吴夫差 360裴邃 692郑成功 694廖永忠',
+};
+
+// 逐项列出原生 1、2、3 点。分组只表示贡献，换兵种不改变点数。
+// 三国已有的原生两点核心由对应人物继承。缺席的核心只为剧本中确有相应定位的人物补位。
+const bonds={
+ bondMusic:['14邹忌 234刘琨 346柳世隆','476李隆基'],
+ bondMercy:['19孟轲 176丙吉 304苻坚','17孔丘'],
+ bondEngineer:['20墨翟 211张衡 558祖冲之 677沈括','24鲁班'],
+ bondTiger:['89桓石虔 123盖延 148夏侯婴 193贾复 199铫期 300朱能 344周盘龙 373周文育 474李穆 517浑瑊 569李建及 570元行钦 571夏鲁奇 783杨存中','146樊哙 487秦琼 488尉迟恭'],
+ bondMirror:['103老聃 168司马迁 496狄仁杰 609徒单镒 641包拯 643司马光','484魏徵'],
+ bondEscape:['0齐小白 105越勾践 199铫期 248朱棣 322檀道济 344周盘龙 474李穆 517浑瑊 570元行钦 594朱瑾 624赵光义 635刘邦 784李显忠 797张煌言','148夏侯婴'],
+ bondRider:['31赵雍 124完颜银术可 134耶律休哥 147灌婴 173赵充国 187吴汉 194耿弇 196马援 205李文忠 206窦宪 220蓝玉 248朱棣 253石勒 269慕容恪 336耶律亿 414高欢 426斛律光 428高长恭 485李靖 552李克用 553李存勖 560李存孝 566周德威 636耶律大石 659岳云 663杨再兴 768完颜宗弼','162卫青 164霍去病 167完颜娄室 180拓跋珪 270慕容垂 492苏定方 700冒顿单于','377拓跋焘'],
+ bondFleet:['86熊旅 110吴夫差 114伍员 130英布 191岑彭 260苏章 261潘崇彻 268侯瑱 310郑和 324王镇恶 348陈霸先 360裴邃 366王僧辩 374吴明彻 459韩擒虎 478李孝恭 546钱元瓘 593杨行密 595李神福 604林仁肇 606顾全武 611许德勋 666虞允文 675李宝 680俞大猷 694廖永忠','319刘裕 358韦叡 365朱元璋 494刘仁轨 655韩世忠 692郑成功','454杨素'],
+ bondArcher:['29赵毋恤 31赵雍 35赵奢 77蒙恬 79王贲 164霍去病 171李陵 213段熲 217傅友德 246徒单克宁 248朱棣 260苏章 267慕容翰 327朱超石 343李渊 348陈霸先 399奚康生 405拓跋仪 426斛律光 462长孙晟 475李世民 493耿恭 514李晟 554马芳 639狄青 657吴璘 754孟观 790张永德','92养由基 170李广 319刘裕 491薛仁贵 507李光弼 656吴玠','40李牧'],
+ bondSpear:['9匡章 23先轸 50吴起 102项燕 109吴阖闾 119乐毅 131彭越 162卫青 198常遇春 230桓温 232刘牢之 258冉闵 308邓羌 324王镇恶 359陈庆之 417高敖曹 486李绩 487秦琼 500王忠嗣 504哥舒翰 505秦良玉 549王彦章 636耶律大石 658刘錡 693李定国','71白起 132韩信 182徐达 475李世民 553李存勖 653岳飞','481刘秀'],
+ bondHalberd:['5司马穰苴 28赵鞅 43魏舒 45魏无忌 72王翦 82章邯 130英布 132韩信 146樊哙 151周亚夫 192冯异 200马武 225赵匡胤 235祖逖 322檀道济 404宇文泰 488尉迟恭 518李愬 540葛从周 679谭纶 680俞大猷 682刘綎 660项籍 703戴偃','36廉颇 50吴起 145曹参 593杨行密 671孟珙 681戚继光','231谢玄'],
+ bondSiege:['9匡章 11田单 20墨翟 24鲁班 64樗里疾 76蒙骜 79王贲 84司马错 119乐毅 149周勃 182徐达 194耿弇 217傅友德 221马隆 365朱元璋 527杜杲 535侯君集 622张辅 674完颜宗翰 684李如松 686完颜宗望 690袁崇焕 695邓愈','71白起 72王翦 359陈庆之 486李绩 681戚继光'],
+ bondStrategist:['22狐偃 23先轸 50吴起 64樗里疾 70范雎 106范蠡 114伍员 129范增 163刘基 239谢艾 256张宾 266姚广孝 306王猛 390崔浩 414高欢 447韦孝宽 482杜如晦 486李绩 531王守仁 625赵普','12孙膑 137陈平 289张良 485李靖 513李泌','113孙武'],
+ bondScheme:['12孙膑 129范增 163刘基 209虞诩 266姚广孝 289张良'],
+ bondPoison:['70范雎 137陈平 160吕雉 286姚苌'],
+ bondDebate:['3晏婴 16鲁仲连 30张孟谈 34赵胜 42魏绦 52惠施 56庄周 67公孙衍 91申公巫臣 93申包胥 99陈轸 101黄歇 111吴季札 121苏代 127叔向 154袁盎 157主父偃 169张骞 208班超 273富弼 276郦食其 448陆贾 462长孙晟 484魏徵 651娄敬 701蒯彻','38蔺相如 66张仪 120苏秦'],
+ bondMight:['130英布 146樊哙 198常遇春 258冉闵 349萧摩诃 417高敖曹 491薛仁贵 653岳飞 659岳云','560李存孝 663杨再兴','660项籍'],
+ bondDuel:['112吴庆忌 123盖延 193贾复 200马武 258冉闵 307张蚝 308邓羌 332薛安都 398杨大眼 400崔延伯 422彭乐 458史万岁 463杨玄感 467张须陀 487秦琼 488尉迟恭 489罗士信 490程知节 508仆固怀恩 549王彦章 571夏鲁奇 591薛万均 618苻生 628杨业 659岳云 660项籍 682刘綎 701秦荡','349萧摩诃 417高敖曹 560李存孝'],
+ bondHeroine:['133萧绰 160吕雉 424武曌','505秦良玉'],
+ bondDefiant:['93申包胥 171李陵 172苏武 215朱文正 251陈元达 257田横 314李特 368王琳 371方孝孺 493耿恭 511段秀实 512颜真卿 603刘仁赡 628杨业 660项籍 672文天祥 673达奚长儒 767完颜彝 797张煌言','526张巡 663杨再兴'],
+ bondWarlord:['0齐小白 21晋重耳 31赵雍 44魏斯 86熊旅 105越勾践 109吴阖闾 141刘彻 180拓跋珪 253石勒 304苻坚 319刘裕 336耶律亿 343李渊 404宇文泰 414高欢 424武曌 435宇文邕 453杨坚 537朱温 553李存勖 582郭荣 664完颜旻','73嬴政 225赵匡胤 248朱棣 365朱元璋 475李世民 481刘秀 635刘邦'],
+ bondMinister:['2鲍叔牙 22狐偃 54申不害 58百里奚 62商鞅 75李斯 87令尹子文 90孙叔敖 107文种 128子产 166霍光 178魏相 179李善长 186邓禹 188寇恂 226王导 320刘穆之 375杨士奇 482杜如晦 483长孙无忌 484魏徵 496狄仁杰 498姚崇 499宋璟 521裴度 523李德裕 625赵普 634寇准 640范仲淹 644王安石 662于谦 678张居正','106范蠡 116谢安 143萧何 289张良 306王猛 455高熲 480房玄龄','1管夷吾'],
+ bondVanguard:['23先轸 109吴阖闾 130英布 147灌婴 167完颜娄室 187吴汉 191岑彭 217傅友德 220蓝玉 258冉闵 319刘裕 324王镇恶 358韦叡 377拓跋焘 458史万岁 475李世民 492苏定方 553李存勖 555李嗣源 566周德威 592薛万彻 659岳云 664完颜旻 700冒顿单于','164霍去病 198常遇春'],
+ bondRelief:['9匡章 12孙膑 45魏无忌 84司马错 119乐毅 132韩信 134耶律休哥 180拓跋珪 182徐达 192冯异 196马援 205李文忠 206窦宪 231谢玄 270慕容垂 312吕光 428高长恭 459韩擒虎 478李孝恭 481刘秀 485李靖 502高仙芝 518李愬 533契苾何力 636耶律大石 693李定国','35赵奢 359陈庆之'],
+ bondVeteran:['5司马穰苴 40李牧 72王翦 77蒙恬 145曹参 149周勃 151周亚夫 162卫青 170李广 173赵充国 182徐达 196马援 233陶侃 269慕容恪 322檀道济 427段韶 486李绩 500王忠嗣 507李光弼 650宗泽 655韩世忠 680俞大猷','36廉颇 506郭子仪 653岳飞'],
+ bondTerrain:['33荀罃 35赵奢 71白起 84司马错 131彭越 169张骞 173赵充国 208班超 219沐英 427段韶 447韦孝宽 502高仙芝 507李光弼 529张议潮 637曹玮 639狄青 646章楶 656吴玠 657吴璘 658刘錡 671孟珙 702李左车','40李牧 113孙武 495裴行俭'],
+ bondAmbush:['9匡章 10田忌 23先轸 71白起 102项燕 105越勾践 113孙武 131彭越 134耶律休哥 164霍去病 205李文忠 209虞诩 239谢艾 256张宾 261潘崇彻 286姚苌 324王镇恶 423慕容绍宗 465于仲文 531王守仁 537朱温 550刘鄩 670毕再遇 702李左车','12孙膑 132韩信 270慕容垂 485李靖 518李愬 639狄青'],
+ bondWind:['114伍员 191岑彭 366王僧辩 454杨素 546钱元瓘 595李神福 627潘美 666虞允文 675李宝 692郑成功','11田单 494刘仁轨'],
+ bondFortress:['20墨翟 36廉颇 49董安于 77蒙恬 215朱文正 224苟唏 334臧质 345垣崇祖 361昌义之 450王思政 493耿恭 527杜杲 534张仁愿 603刘仁赡 640范仲淹 649李纲 650宗泽 656吴玠 681戚继光 688孙承宗 689熊廷弼 690袁崇焕 794高骈','11田单 447韦孝宽 542余玠 662于谦 671孟珙','526张巡'],
+};
+
+function entry(key){
+ const d=templates.get(key);
+ if(!d)throw Error('缺少剧本人物 '+key);
+ return d;
 }
+for(const [column,choices,ids] of [['traits',traits,TRAIT_IDS],['stratagems',commands,STRATAGEM_IDS]]){
+ for(const [id,keys] of Object.entries(choices))for(const key of keys.split(' ')){
+  const d=entry(key);
+  if(d.counterpart||d[column].length||!ids.includes(id))throw Error('剧本能力错误 '+key+' '+id);
+  d[column].push(id);
+ }
+}
+for(const [id,keys] of Object.entries(upgrades))for(const key of keys.split(' ')){
+ const d=entry(key);
+ if(d.counterpart||d.upgrade||!d.branches.split(' ').some((slots,i)=>[...slots].some(n=>BRANCHES[i][n-1]===id)))
+  throw Error('剧本进阶错误 '+key+' '+id);
+ d.upgrade=id;
+}
+for(const [id,groups] of Object.entries(bonds))groups.forEach((keys,i)=>{
+ for(const key of keys.split(' ')){
+  const d=entry(key);
+  if(d.counterpart||d.bonds[id]||!BOND_IDS.includes(id))throw Error('剧本羁绊错误 '+key+' '+id);
+  d.bonds[id]=i+1;
+ }
+});
 
-// Individual choices anchored in the local biographies and historical examples in 剧本编辑器.md.
-assign('0齐小白','尊贤会盟','support','talentHire speakerHandoff','morale-bulwark');
-assign('1管夷吾','相齐通货、富国理财','support','merchantReach taxOrder storageRescue');
-assign('2鲍叔牙','知人荐管仲','support','headhunter talentHire');
-assign('3晏婴','出使与谏政','scheme','speakerHandoff talentPersuade');
-assign('5司马穰苴','整肃军纪','guard','defenseDrill patrolReadiness','cleanse');
-assign('7田因齐','稷下延士、整饬吏治','support','hallConstruction talentHire');
-assign('11田单','即墨坚守与火牛反攻','fire','wallRepair urgentRepair','seize-opening');
-assign('12孙膑','围魏救赵、马陵诱敌','scheme','lightMarch','ambush');
-assign('17孔丘','授徒兴学、周游列国','support','headhunter hallConstruction talentCalm');
-assign('20墨翟','守城与工巧','guard','wallRepair craftsmanResearch','fortify');
-assign('23先轸','城濮奇正相用','scheme','defenseDrill','ambush');
-assign('24鲁班','器械与工艺','siege','craftsmanResearch focusedResearch masterResearch');
-assign('31赵雍','胡服骑射','ride','defenseDrill drillConstruction','swift');
-assign('35赵奢','阏与救援','march','forcedMarch taxOrder','reinforce');
-assign('36廉颇','长平持重坚守','guard','wallInspection defenseDrill','hold-relief');
-assign('38蔺相如','出使与折冲','scheme','speakerHandoff talentPersuade');
-assign('40李牧','雁门备边、诱敌而击','bow','patrolReadiness defenseDrill','ambush');
-assign('45魏无忌','窃符救赵、礼贤下士','march','talentHire hallConstruction','reinforce');
-assign('46李悝','尽地力与平籴','support','farmYield purchaseFill');
-assign('47西门豹','治邺引水灌田','support','irrigationYield farmConstruction');
-assign('50吴起','选练魏武卒、治军变法','guard','defenseDrill recruitFill patrolReadiness','cao-wuchao');
-assign('62商鞅','变法、重农与军功激励','support','taxOrder recruitFill farmYield');
-assign('66张仪','连横游说','scheme','speakerHandoff talentPersuade');
-assign('71白起','长平断援、分割围困','siege','forcedMarch','blockade');
-assign('72王翦','伐楚持重、蓄锐而发','guard','provision defenseDrill','seize-opening');
-assign('73嬴政','一统后推行政令与营建','support','laborDeal militaryConstruction taxOrder');
-assign('74吕不韦','经商与延揽宾客','support','merchantReach marketYield hallConstruction');
-assign('77蒙恬','北边筑塞','guard','militaryConstruction wallInspection','fortify');
-assign('84司马错','经略巴蜀','march','forcedMarch','seize-opening');
-assign('90孙叔敖','治水兴农','support','irrigationYield farmYield');
-assign('92养由基','善射','bow','defenseDrill');
-assign('105越勾践','休养生息、积蓄国力','support','reserveGrain recruitFill','refresh');
-assign('106范蠡','辅越谋国、陶朱经商','scheme','merchantReach grainSale partnershipDeal','focused-plan');
-assign('113孙武','兵法谋攻与治军','scheme','defenseDrill patrolReadiness','focused-plan');
-assign('114伍员','经营吴都、辅吴用兵','siege','militaryConstruction wallRepair','seize-opening');
-assign('119乐毅','合纵伐齐、抚定城邑','march','talentCalm speakerHandoff','heal');
-assign('120苏秦','合纵游说','scheme','speakerHandoff talentPersuade');
-assign('129范增','辅项献策','scheme','talentPersuade','focused-plan');
-assign('131彭越','扰楚后方、截粮','march','lightMarch forcedMarch','blockade');
-assign('132韩信','井陉背水、奇兵易帜','ambush','lightMarch defenseDrill','reinforce');
-assign('137陈平','离间与解围','scheme','speakerHandoff','disrupt');
-assign('141刘彻','用人开边','support','talentHire recruitFill');
-assign('143萧何','守关中、转漕补军、荐韩信','support','relayCargo provision headhunter','refresh');
-assign('151周亚夫','细柳治军、平叛断粮','guard','defenseDrill wallInspection','blockade');
-assign('158桑弘羊','盐铁与平准','support','taxOrder marketYield purchaseFill');
-assign('162卫青','骑军远征、漠北会战','ride','forcedMarch defenseDrill','cao-wuchao');
-assign('163刘基','辅明筹谋','scheme','talentPersuade','focused-plan');
-assign('164霍去病','轻骑深入、远征河西','ride','lightMarch forcedMarch','swift');
-assign('169张骞','出使西域、通商','support','speakerHandoff merchantReach');
-assign('170李广','骑射与边防','bow','patrolReadiness','seize-opening');
-assign('173赵充国','屯田筹粮、持重安边','guard','armyFarm provision','hold-relief');
-assign('182徐达','北伐统军、治军严整','march','defenseDrill forcedMarch','cao-wuchao');
-assign('208班超','经营西域、联络诸国','march','speakerHandoff lightMarch','ambush');
-assign('225赵匡胤','禁军整顿与统一筹划','guard','defenseDrill talentHire','cao-wuchao');
-assign('231谢玄','组建北府兵、淝水决战','siege','recruitFill defenseDrill','seize-opening');
-assign('248朱棣','北征与营建','ride','militaryConstruction forcedMarch','swift');
-assign('266姚广孝','靖难谋划','scheme','headhunter','focused-plan');
-assign('269慕容恪','统骑列阵','ride','defenseDrill','morale-bulwark');
-assign('270慕容垂','统骑用奇、复燕','ride','forcedMarch','ambush');
-assign('289张良','运筹帷幄、联络诸侯','scheme','speakerHandoff headhunter','focused-plan');
-assign('306王猛','治秦理政、整顿吏治','support','taxOrder talentHire patrolReadiness','cleanse');
-assign('310郑和','远航与外交','support','relayCargo speakerHandoff merchantReach');
-assign('319刘裕','北伐与水陆并进','march','forcedMarch relayCargo','seize-opening');
-assign('359陈庆之','北进连克诸城','march','forcedMarch','swift');
-assign('365朱元璋','屯田筑城、整军立制','guard','armyFarm militaryConstruction recruitFill','fortify');
-assign('377拓跋焘','统骑远征','ride','forcedMarch','swift');
-assign('378元宏','迁都改制','support','taxOrder laborDeal talentHire');
-assign('404宇文泰','军制与统军','guard','defenseDrill recruitFill','cao-wuchao');
-assign('424武曌','选才与察吏','support','recruiter taxOrder');
-assign('447韦孝宽','玉壁坚守、用间','guard','wallRepair wallInspection','disrupt');
-assign('453杨坚','开皇治政与积谷','support','storageRescue reserveGrain taxOrder');
-assign('455高熲','辅政、规划平陈','support','taxOrder provision','focused-plan');
-assign('475李世民','虎牢统军、临阵破敌与用人','march','defenseDrill talentHire forcedMarch','seize-opening');
-assign('481刘秀','昆阳驰援、中兴用人','march','talentHire talentCalm','reinforce');
-assign('484魏徵','直谏与察人','support','headhunter talentCalm');
-assign('485李靖','远袭定襄、出奇制胜','ride','lightMarch forcedMarch','ambush');
-assign('491薛仁贵','骑射建功','bow','defenseDrill','seize-opening');
-assign('506郭子仪','平叛统军与招抚','guard','talentCalm speakerHandoff','morale-bulwark');
-assign('518李愬','雪夜入蔡州','march','lightMarch forcedMarch','ambush');
-assign('526张巡','睢阳守城','guard','wallInspection urgentRepair','hold-relief');
-assign('531王守仁','平乱、讲学','scheme','talentCalm hallConstruction','disrupt');
-assign('552李克用','沙陀骑军','ride','forcedMarch','swift');
-assign('560李存孝','勇冠军中、冲阵','ride','lightMarch');
-assign('635刘邦','知人用将、联结诸侯','support','recruiter speakerHandoff','morale-bulwark');
-assign('640范仲淹','西北守边、兴学','guard','wallInspection hallConstruction','fortify');
-assign('644王安石','新法与农田水利','support','irrigationYield taxOrder marketYield');
-assign('653岳飞','岳家军严整、练兵御敌','guard','defenseDrill patrolReadiness drillConstruction','morale-bulwark');
-assign('655韩世忠','水军拒敌','guard','patrolReadiness','blockade');
-assign('660项籍','巨鹿破釜沉舟、勇决','siege','forcedMarch','all-out');
-assign('662于谦','京师保卫、整备城防','guard','urgentRepair militaryConstruction','fortify');
-assign('663杨再兴','轻骑陷阵','ride','lightMarch');
-assign('678张居正','清丈与赋役改革','support','taxOrder farmYield');
-assign('681戚继光','东南练兵、蓟镇修防','guard','defenseDrill wallRepair drillConstruction','cleanse');
-assign('692郑成功','海上进军与经略','march','relayCargo armyFarm','blockade');
-assign('700冒顿单于','整合与统率骑军','ride','defenseDrill forcedMarch','ambush');
-assign('700秦驷','用张仪、拓展秦地','support','talentHire speakerHandoff');
-assign('701蒯彻','纵横献策','scheme','talentPersuade');
-assign('701秦荡','好力尚勇','siege','recruitFill');
-assign('702李左车','井陉献策','scheme','lightMarch','blockade');
-assign('702秦稷','用将扩张','support','talentHire recruitFill');
-
-// Shared roles, by explicit roster. No skill is granted for a stat threshold or a guessed SIRE trait.
-assign('4田恒 68魏冉 160吕雉 166霍光 415高澄 483长孙无忌 596徐温','执掌朝政','support','successor');
-assign('13薛文 34赵胜 101黄歇 117郭隗 115燕职','广纳门客','support','recruiter');
-assign('14邹忌 127叔向 153贾谊 154袁盎 157主父偃 218杜乔 251陈元达 371方孝孺 391高允 510李绦 519陆贽','谏议','support','talentCalm');
-assign('15邹衍 55韩非 56庄周 103老聃 165杨朱 280扬雄','诸子学说','scheme','steadyResearch');
-assign('19孟轲 104荀况 159董仲舒 181宋濂 210郑玄 524韩愈 676朱熹','讲学授业','support','hallConstruction headhunter');
-assign('16鲁仲连 30张孟谈 67公孙衍 91申公巫臣 93申包胥 99陈轸 111吴季札 121苏代 172苏武 273富弼 276郦食其 392李顺 448陆贾 528费禕 651娄敬 758赵延寿','使节游说','scheme','mediator');
-assign('21晋重耳 44魏斯 57秦任好 61秦渠梁 86熊旅 109吴阖闾 125项梁 304苻坚 343李渊','延揽贤才','support','recruiter');
-assign('22狐偃 33荀罃 59蹇叔 64樗里疾 81尉缭 116谢安 237温峤 256张宾 283皇甫真 287权翼 297王买德 390崔浩 472李密 513李泌 538敬翔 565郭崇韬 625赵普 755郗超','军政谋划','scheme','headhunter','focused-plan');
-assign('25荀息 70范雎 88士蒍 155晁错 408斛斯椿 466徐阶 597严可求 785袁袭 792李振','谋划离间','scheme','talentPersuade');
-assign('26赵衰 48翟璜 186邓禹 202李膺 320刘穆之 342王俭 407王潮 497张九龄 521裴度 522高拱 762韩企先','荐贤辅政','support','headhunter');
-assign('27赵盾 53韩厥 177萧望之 260苏章 216李固 241王坦之 333蔡兴宗 375杨士奇 387杨溥 431崔暹 496狄仁杰 499宋璟 548杨廷和 609徒单镒 633李沆 641包拯 652赵鼎 763纥石烈良弼 777士会','整饬吏治','support','successor talentCalm');
-assign('41韩武 54申不害 75李斯 128子产 397李冲 446苏绰 638苏威 699王莽 781熊疑','制度与赋役','support','taxOrder successor');
-assign('42魏绦 203祭肜 212张奂 462长孙晟 773王崇古 788由余','抚边交涉','support','speakerHandoff talentCalm');
-assign('52惠施 100屈平 161司马相如 168司马迁 207班固 240王羲之 356范云 357沈约 449庾信 457李德林 512颜真卿 543苏轼 642欧阳修 643司马光 697完颜希尹','文史著述','support','steadyResearch');
-assign('58百里奚 87令尹子文 139张俭 176丙吉 178魏相 226王导 288尹纬 294吕夷简 303苻雄 337王弘 386杨荣 433杨愔 498姚崇 587范质 588王溥 613赵季良 760萧孝穆','内政治理','support','successor');
-assign('83赵佗 97沈诸梁 204窦融 219沐英 222张轨 264慕容廆 278冯跋 298李暠 316李雄 317刘隐 429王审知 468贺娄子干 525韦皋 607王建','安民开拓','support','talentCalm farmConstruction');
-assign('107文种 179李善长 188寇恂 281阳骛 381元澄 469文彦博 564张承业 761刘彦宗','留守供给','support','provision storageRescue');
-assign('133萧绰 138韩德让 480房玄龄 482杜如晦 523李德裕 586王朴 634寇准 666虞允文 796胡宗宪','军政统筹','support','talentHire provision','focused-plan');
-assign('145曹参 192冯异 233陶侃 277陈蒨 340萧道成 430留从效 509高崇文 555李嗣源 578刘知远 581郭威 599徐知诰 626曹彬','抚众治军','guard','talentCalm patrolReadiness','heal');
-assign('211张衡 558祖冲之 677沈括 691徐光启','历算与工艺','support','steadyResearch craftsmanResearch');
-assign('229庾亮 252游子远 279封弈 305苻融 321谢晦 380元勰 451王轨 563盖寓 576桑维翰 589魏仁浦 617梁震 632张齐贤 687完颜宗干 770窦婴 771韩安国 798薛赞','辅佐谋议','scheme','talentPersuade');
-assign('234刘琨 476李隆基 590王峻 668辛弃疾','文武振众','support','recruitFill');
-assign('272韩琦 355张全义 536娄师德 689熊廷弼','边地营田','support','armyFarm provision');
-assign('291姚兴 318范长生 353萧衍','教化安众','support','talentCalm');
-assign('520刘晏 598骆知祥 601宋齐丘 620高郁 793杨炎','理财度支','support','taxOrder marketYield');
-assign('572任圜 580冯道 612孟知祥 619马殷 757韩延徽','经营地方','support','merchantReach marketConstruction');
-assign('605钱镠','修堤治水','guard','irrigationYield wallRepair');
-assign('49董安于 215朱文正 334臧质 345垣崇祖 361昌义之 450王思政 493耿恭 527杜杲 534张仁愿 542余玠 603刘仁赡 688孙承宗 690袁崇焕 787秦开','修城守塞','guard','wallInspection wallRepair','fortify');
-assign('224苟唏 238郗鉴 302苻健 346柳世隆 358韦叡 364羊侃 368王琳 427段韶 562李嗣昭 648赵方 649李纲 650宗泽 656吴玠 657吴璘 658刘錡 671孟珙 765仆散揆','固守待机','guard','patrolReadiness','hold-relief');
-assign('171李陵 257田横 672文天祥 673达奚长儒 767完颜彝 797张煌言','危局坚守','guard','urgentRepair');
-assign('195祭遵 214皇甫规 322檀道济 382长孙嵩 434于谨 479仆散忠义 500王忠嗣 507李光弼 511段秀实 516马燧 567符存审 631耶律仁先 679谭纶 680俞大猷','整军训练','guard','defenseDrill','cleanse');
-assign('418杨一清 529张议潮 530唐休璟 637曹玮 645王韶 646章楶 683李成梁','经营边防','guard','patrolReadiness militaryConstruction','fortify');
-assign('89桓石虔 146樊哙 148夏侯婴 199铫期 300朱能 344周盘龙 474李穆 487秦琼 488尉迟恭 517浑瑊 570元行钦 571夏鲁奇','亲卫救援','guard','patrolReadiness');
-assign('112吴庆忌 123盖延 193贾复 200马武 249李庠 307张蚝 354李唐宾 373周文育 398杨大眼 409拓跋虔 422彭乐 442侯莫陈崇 444杨忠 489罗士信 540葛从周 549王彦章 569李建及 579史弘肇 584药元福 591薛万均 615赵廷隐 618苻生 682刘綎 786周本','临阵勇力','siege','');
-assign('95成得臣 130英布 198常遇春 258冉闵 308邓羌 332薛安都 349萧摩诃 400崔延伯 417高敖曹 428高长恭 438李弼 467张须陀 490程知节 592薛万彻 628杨业 659岳云 783杨存中','冲锋陷阵','siege','lightMarch');
-assign('124完颜银术可 134耶律休哥 147灌婴 167完颜娄室 187吴汉 201耿秉 205李文忠 220蓝玉 267慕容翰 384于栗磾 405拓跋仪 426斛律光 458史万岁 477李道宗 508仆固怀恩 533契苾何力 554马芳 566周德威 568史建瑭 573高行周 594朱瑾 759高模翰 780完颜斡鲁','骑军突击','ride','forcedMarch','swift');
-assign('152耶律德光 180拓跋珪 243刘渊 253石勒 265慕容皝 336耶律亿 406尔朱荣 414高欢 539安禄山 553李存勖 636耶律大石 664完颜旻 768完颜宗弼','统率骑军','ride','defenseDrill','seize-opening');
-assign('206窦宪 312吕光 492苏定方 502高仙芝 535侯君集 684李如松 772冯胜','远征奔袭','march','forcedMarch lightMarch','swift');
-assign('175陈汤 221马隆 244刘聪 246徒单克宁 247刘曜 327朱超石 399奚康生 413贺拔岳 425斛律金 445蔡佑 514李晟 574符彦卿 754孟观 790张永德','远射牵制','bow','patrolReadiness');
-assign('110吴夫差 268侯瑱 350陈显达 366王僧辩 372杜僧明 374吴明彻 454杨素 478李孝恭 561李存进 604林仁肇 606顾全武 611许德勋 614李仁罕 675李宝 694廖永忠','水上转运与进军','march','relayCargo','reinforce');
-assign('494刘仁轨 546钱元瓘 595李神福 627潘美','水陆火攻','fire','lightMarch','zhou-redcliffs');
-assign('223张方 250王弥 255石虎 420侯景 551史思明 616高季兴 629王全斌','攻取辎重','march','treasurePlunder');
-assign('9匡章 10田忌 102项燕 135耶律斜轸 209虞诩 239谢艾 261潘崇彻 286姚苌 295沮渠蒙逊 299赫连勃勃 324王镇恶 325沈田子 328沈林子 335耶律曷鲁 360裴邃 423慕容绍宗 459韩擒虎 465于仲文 495裴行俭 537朱温 550刘鄩 639狄青 670毕再遇','出奇制胜','ambush','lightMarch','ambush');
-assign('28赵鞅 29赵毋恤 51荀瑶 94沈尹戌 108耶律挞烈 156耶律屋质 174冯奉世 242桓冲 402邢峦 464宇文述 461纥石烈志宁 504哥舒翰 630李继隆 764完颜合达 789李重进','统军协同','guard','defenseDrill','morale-bulwark');
-assign('39庞煖 43魏舒 82章邯 191岑彭 194耿弇 230桓温 235祖逖 348陈霸先 416高洋 435宇文邕 486李绩 582郭荣 693李定国 779栾书','统军进取','march','recruitFill defenseDrill','seize-opening');
-assign('65甘茂 76蒙骜 79王贲 96昭阳 149周勃 217傅友德 293张玉 326朱龄石 396慕容白曜 412秦彦晖 452尉迟迥 460贺若弼 622张辅 686完颜宗望 695邓愈','攻取城邑','siege','militaryConstruction','seize-opening');
-assign('80李信 183郦商 190来歙 196马援 232刘牢之 274慕容隆 275慕容农 315李流 330沈庆之 363兰钦 369侯安都 388叔孙建 421窦泰 443达奚武 456梁睿 503封常清 541朱珍 545氏叔琮 559李从珂 583郭崇 608华洪 610许存 647种谔 784李显忠 791刘知俊 795完颜撒离喝','机动进军','march','forcedMarch');
-assign('704义渠戎王 705蜀王 706巴王','无列传，沿用通用分配','','');
-assign('32周访 197梁慬 213段熲 323刘道规 379元英 385奚斤 410徒单合喜 436宇文宪 437独孤信 473杨义臣 505秦良玉 532黑齿常之 547杨师厚 585慕容延钊 593杨行密 674完颜宗翰 685麻贵 696汤和 766仆散安贞 769完颜宗辅 775尉元 799姚硕德','独当一面','guard','defenseDrill','morale-bulwark');
-assign('122剧辛 309吕婆楼 311梁平老 394古弼 654张浚 665完颜撒改 776荀林父','军政参议','scheme','successor');
-assign('236王敦 271慕容德 284姚弋仲 285姚襄 292乞伏乾归 296秃发傉檀 301苻洪 313苻登 314李特 463杨玄感 470王世充 575石敬瑭 621周行逢 624赵光义 703戴偃','聚众经营','support','recruitFill');
-assign('329王玄谟 331柳元景 351裴叔业 352崔慧景 362曹景宗 383长孙道生 393陆俟 403李崇 440赵贵 441李虎 544庞师古 756杨安 774源贺 778郤克 782景阳','带兵出征','siege','patrolReadiness');
-assign('794高骈','筑城与守边','guard','militaryConstruction');
-
-// Keep identities and roles, including verified counterparts, without importing a
-// second pool of personal actions or allowing templates to bypass the roster limit.
-for(const entry of templates.values()){
- entry.traits=entry.traits.filter(id=>TRAIT_IDS.includes(id)).slice(0,1);
- entry.stratagems=entry.stratagems.filter(id=>STRATAGEM_IDS.includes(id)).slice(0,1);
- entry.bonds=Object.fromEntries(Object.entries(entry.bonds).filter(([id])=>BOND_IDS.includes(id)));
+// 同阵只给在场团队加点。名单保留完整身份，剧本替换或改名后不会把加点转给同槽的另一人。
+const partners={
+ bondAmbush:{'12孙膑':['10田忌'],'132韩信':['147灌婴','289张良','702李左车'],'485李靖':['486李绩']},
+ bondMinister:{'1管夷吾':['2鲍叔牙'],'143萧何':['635刘邦'],'480房玄龄':['482杜如晦']},
+ bondRelief:{'35赵奢':['36廉颇'],'481刘秀':['192冯异']},
+ bondRider:{'162卫青':['164霍去病'],'269慕容恪':['270慕容垂']},
+ bondTiger:{'146樊哙':['635刘邦'],'488尉迟恭':['475李世民']},
+ bondSiege:{'72王翦':['79王贲']},
+ bondMight:{'660项籍':['130英布'],'653岳飞':['659岳云']},
+ bondHalberd:{'132韩信':['145曹参'],'231谢玄':['116谢安'],'681戚继光':['680俞大猷']},
+ bondSpear:{'182徐达':['198常遇春']},
+ bondFleet:{'655韩世忠':['653岳飞']},
+};
+const byBase=new Map(Object.entries(counterparts).map(([key,id])=>[id,key]));
+for(const [id,groups] of Object.entries(FIELD_PARTNERS))for(const [leader,other] of Object.entries(groups)){
+ const key=byBase.get(leader),peers=other.map(k=>byBase.get(k)).filter(Boolean);
+ if(key&&peers.length)(partners[id]??={})[key]=peers;
+}
+for(const [id,groups] of Object.entries(partners))for(const [key,peers] of Object.entries(groups)){
+ if(!entry(key).bonds[id])throw Error('同阵缺少原生持有人 '+key);
+ for(const peer of peers)entry(peer);
+}
+export function s11FieldPartners(officers){
+ const active=new Map(officers.filter(s11Template).map(o=>[identity(o),o.id])),result={};
+ for(const [id,groups] of Object.entries(partners))for(const [key,other] of Object.entries(groups)){
+  const leader=active.get(key),peers=other.map(k=>active.get(k)).filter(Boolean);
+  if(leader&&peers.length)(result[id]??={})[leader]=peers;
+ }
+ return result;
 }

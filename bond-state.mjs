@@ -1,6 +1,6 @@
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
-import {officerTemplate} from './officer-catalog.mjs';
-import {fieldBondRank,CORE_BOND_OFFICERS} from './data/design/field-bonds.mjs';
+import {officerTemplate,bondCores} from './officer-catalog.mjs';
+import {fieldBondRank} from './data/design/field-bonds.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS} from './data/design/bond-assignments.mjs';
 import {troopFamily} from './troop-training.mjs';
@@ -49,7 +49,7 @@ export function sideBondDetails(b,side){
  return Object.fromEntries(Object.entries(sums).map(([id,basePoints])=>{
   const partnerPoints=partnerIds(eligible,id).size,points=basePoints+partnerPoints;
   const treasurePoints=bonuses[id]||0;
-  const d=BOND_DESIGNS[id],missing=points>=4&&!cores[id]&&CORE_BOND_OFFICERS[id];
+  const d=BOND_DESIGNS[id],missing=points>=4&&!cores[id]&&bondCores[id];
   const tier=d.special==='field'?Math.max(0,fieldBondRank(id,points,cores[id])-1):
    d.thresholds.filter((n,i)=>points>=n&&holders[id]>=(d.grade==='advanced'?1:[1,3,6][i])).length;
   return [id,{points,tier,holders:holders[id],treasurePoints,...(partnerPoints?{partnerPoints}:{}),...(missing?{missing}:{})}];

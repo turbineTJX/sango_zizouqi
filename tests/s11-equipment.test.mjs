@@ -6,7 +6,7 @@ import {withOfficerLibrary} from '../officer-catalog.mjs';
 import {makeOfficer,lockDeployment,validateSave,syncCombatForm} from '../engine.mjs';
 import {generateBattle} from '../battle-generator.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
-import {troopAptitude,tacticLearningLimits,learnedTacticIds} from '../tactic-learning.mjs';
+import {troopAptitude,tacticLearningLimits,learnedTacticIds,branchIds} from '../tactic-learning.mjs';
 import {equipmentTypes} from '../troop-equipment.mjs';
 import {TACTICS_BOOK,unitTactics} from '../tactics.mjs';
 import {tacticSlot,tacticUsesLeft,tacticReadyAt} from '../tactic-tempo.mjs';
@@ -72,7 +72,10 @@ test('all eight equipment forms use their own grades, even for zero and when swi
     const forms=['spear','longbow','tigerCavalry'].map(type=>({...u,type,formType}));
     for(const v of forms){
      assert.equal(troopAptitude(v),grade);
-     assert.deepEqual(tacticLearningLimits(v),{low:0,high:1});
+     const ids=branchIds(v.id,formType);
+     assert.deepEqual(learnedTacticIds(v),ids);
+     assert.deepEqual(tacticLearningLimits(v),Object.fromEntries(['low','high'].map(tier=>[tier,ids.filter(id=>TACTICS_BOOK[id].learningTier===tier).length])));
+     if(slot==='siege')assert.equal(ids.length,1);
      assert.deepEqual(learnedTacticIds(v),learnedTacticIds(forms[0]));
     }
    }
@@ -89,13 +92,15 @@ test('water replaces the land branch, while siege adds a distinct shot without r
   const u=b.sides[0].units[0],target=b.sides[1].units[0];
   const ordinary=()=>unitTactics(u).filter(t=>!t.special);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);
-  assert.deepEqual(ordinary().map(t=>t.id),['phalanx','bombard']);
+  const land=['advanceOrder','discern','bombard'];
+  assert.deepEqual(ordinary().map(t=>t.id),land);
   const water=()=>{Object.assign(u,{x:3,y:3});syncCombatForm(b,u);assert.equal(u.formType,'louShip');};
-  water();assert.deepEqual(ordinary().map(t=>t.id),['broadside']);
+  water();assert.deepEqual(ordinary().map(t=>t.id),['broadside','wildfire','rally','silencePlan','discern']);
+  assert.equal(ordinary()[1].name,'燎原');
   const [shot]=ordinary(),left=tacticUsesLeft(u,shot);u.skillReady[shot.id]=40;
   Object.assign(u,{x:8,y:1});syncCombatForm(b,u,b.siege.gate);
-  assert.equal(u.formType,null);assert.deepEqual(ordinary().map(t=>t.id),['phalanx','bombard']);
-  assert.equal(tacticReadyAt(u,ordinary()[1]),0);
+  assert.equal(u.formType,null);assert.deepEqual(ordinary().map(t=>t.id),land);
+  assert.equal(tacticReadyAt(u,ordinary().find(t=>t.id==='bombard')),0);
   assert.equal(tacticReadyAt(u,ordinary()[0]),0);
   Object.assign(u,{x:1,y:0});syncCombatForm(b,u,target);assert.equal(u.formType,null);
   water();assert.equal(tacticReadyAt(u,shot),40);assert.equal(tacticUsesLeft(u,shot),left);

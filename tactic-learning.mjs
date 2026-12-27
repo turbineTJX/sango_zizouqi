@@ -1,7 +1,7 @@
 import {BRANCHES,FORM_BRANCH,OFFICER_BRANCHES} from './data/design/battle-branches.mjs';
 import {combatType,carriedWeaponTactic,troopTypes} from './troop-equipment.mjs';
 import {advanceBonds} from './bond-state.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,officerTemplate} from './officer-catalog.mjs';
 import {TACTICS_BOOK,specialTacticId} from './tactic-catalog.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
 import {TROOP_TACTIC_REPERTOIRES,FIXED_ACTIONS,SHIP_TACTICS,SHARED_NAVAL_TACTICS} from './data/design/assignments.mjs';
@@ -32,11 +32,11 @@ const personalOrders=new Map();
 export function branchIds(id,type){
  const branch=FORM_BRANCH[type],slots=BRANCHES[branch];
  if(!slots)return [];
- const record=OFFICER_BRANCHES[id];
+ const record=OFFICER_BRANCHES[id]??officerTemplate(id)?.branches;
  // Unlisted generated troops use the first move of their current form.
  if(!record)return [slots[0]];
- if(!personalOrders.has(id))personalOrders.set(id,record.split(' ').map((order,i)=>Array.from(order,n=>BRANCHES[i][Number(n)-1])));
- return personalOrders.get(id)[branch];
+ if(!personalOrders.has(record))personalOrders.set(record,record.split(' ').map((order,i)=>Array.from(order,n=>BRANCHES[i][Number(n)-1])));
+ return personalOrders.get(record)[branch];
 }
 export function selectedTactics(u,type=u.type){
  const fixed=FIXED_ACTIONS[type]?.[smallTacticCategory(u)];

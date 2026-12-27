@@ -1,5 +1,6 @@
 // Resolving the current loadout must not depend on tactic selection or aiming.
-import {MOVES,UPGRADES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
+import {MOVES,PERSONAL_UPGRADES} from './data/design/battle-branches.mjs';
+import {officerUpgradeId} from './officer-catalog.mjs';
 import {tacticBondText,RALLY_TEXT} from './data/design/field-bonds.mjs';
 import {combatFamily} from './troop-equipment.mjs';
 import {activeTacticIds} from './tactic-learning.mjs';
@@ -8,8 +9,8 @@ import {TACTICS_BOOK} from './tactic-catalog.mjs';
 
 const variants=new Map();
 export function personalTactic(u,id){
- const personal=UPGRADES[u.id]===id&&PERSONAL_UPGRADES[u.id];
- const base=TACTICS_BOOK[id],move=personal||MOVES[id],up=UPGRADES[u.id]===id||!!(u.field?.heroine&&!['ram','siegeVolley','bombard'].includes(id));
+ const native=officerUpgradeId(u.id)===id,personal=native&&PERSONAL_UPGRADES[u.id];
+ const base=TACTICS_BOOK[id],move=personal||MOVES[id],up=native||!!(u.field?.heroine&&!['ram','siegeVolley','bombard'].includes(id));
  const siege=combatFamily(u)==='siege';
  if(!move||(!up&&!siege))return base;
  const key=id+':'+up+':'+siege+(personal?':'+u.id:'');

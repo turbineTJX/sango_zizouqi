@@ -1050,8 +1050,12 @@ export const BOND_DESIGNS = {
   }
 };
 
+export function fieldBondDescription(id,core=CORE_BOND_OFFICERS[id]){
+ const requirement=core==='本剧本无核心武将'?core+'，最高3点档。':core?'满档须有'+core+'在场。':'';
+ return '在场合计满2点即激活，单将也可。'+requirement+FIELD_BONDS[id].actions.map((v,i)=>(i+2)+'点 '+v+'。').join('')+'4点及以上保留3点基础效果，只取当前档特殊效果。';
+}
 for(const [id,{name,group,actions,plan,counter}] of Object.entries(FIELD_BONDS)){
  const thresholds=actions.map((_,i)=>i+2);
- const description='在场合计满2点即激活，单将也可。'+(CORE_BOND_OFFICERS[id]?'满档须有'+CORE_BOND_OFFICERS[id]+'在场。':'')+actions.map((v,i)=>(i+2)+'点 '+v+'。').join('')+'4点及以上保留3点基础效果，只取当前档特殊效果。';
+ const description=fieldBondDescription(id);
  BOND_DESIGNS[id]={name,group,actions,thresholds,summary:actions.at(-1),tradeoff:plan,description,counter,grade:'field',special:'field'};
 }
