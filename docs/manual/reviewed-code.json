@@ -1,7 +1,7 @@
 {
   "version": 1,
   "snapshots": {
-    "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6": {
+    "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054": {
       "ability-cues.mjs": "015cde405a110653aec8fdf56d712ea191829dfd43d15594dfa2b910eb3daae2",
       "ability-reference.mjs": "71beb1d6c44bbf257d270d823252f7a8028c96b21a17975ef16595c93e06908b",
       "active-stratagems.mjs": "5037be32207df6d4e4c1624ca88e244b4780f7b7806f35c861f2c466466fe34b",
@@ -466,7 +466,7 @@
       "reward-reports.css": "8e4157428bf8fa4e5e72a5307957385153d144faffeff069ce4902a462c81fcb",
       "road-crossings.mjs": "16023cd141bddc5272fb39109ca0983719bde8d7b6f5befb82ff660593092bc7",
       "road-geometry.mjs": "22ac3b2e19268486267413c21dbafa71a2aa73674db7d8802ed8a7cd1efffc14",
-      "road-metrics.mjs": "63cddddb8379f8566a8d91f2c58313c5bbf41aeec41f4882349df4fb30b1d0c6",
+      "road-metrics.mjs": "6cbf53769aef0c88d8b0237756dbc2f2b08f25510060bb84ca45ec7970d87ae5",
       "road-network-view.mjs": "7f795434637017cca22079c8decf0ef27c033510aeeaba171af6e67e12287dc3",
       "road-network.mjs": "d806b198e1c9c2867efb48af197b803e6c7ab338594ad9c2b3534f3cd7250dfe",
       "roster-view.mjs": "408b5e33c1563197d6aa4d7e7189d8d028188d61c93fc2d4f8970800814bfdb6",
@@ -639,916 +639,916 @@
   },
   "actions": {
     "action-85": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "46653b245f6c2b3fdb0a004be9e6b2e69ec75115eb24f8f961998ff170965c02",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-86": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "bc64756516d8be25bdc8eac26ef0a03c5d00c5361fcd957ac979dba432799cc8",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-87": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "99e1a65f4c7ac3e2c3ac4f515c8de95ae0ed9a9c32376dfc3b8bc32d9e251eaf",
-      "reviewedAt": "2026-12-27T18:46:06.043Z",
-      "note": "重新从首页打完桃园和合肥，复核守城天数、教学头像、战场回放与最终战报。核对回放拖动、变速和返回后原战报位置。在官渡开军议后直接回首页再进合肥，目标和敌将完整可见。合肥五步与五图逐项对应，守城天数在战场上方，最后一张为战报。单点首页不会连触桃园教学。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:55.954Z",
+      "note": "桃园、合肥五步和回放的实际图片与对应条目未改变，只读路网不改变战场提示。",
+      "screenshots": "unchanged"
     },
     "action-88": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "a6fa3161dc433b114e171821362a2555f0fa11628496ae10bceb56e00df2b4a8",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-89": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "da6aba821543e898d39ad1b44593bce327b8e511ecd1ca50cabddc1328d70b9b",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-90": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "f47f17a06d87a9ad3c7d692782215a3f518489ca80840399e0023bc759ba4ba3",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-91": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "cc57f618029b34203a92e1e94d1b63e745faa63aa4563b7580d53d6ffead0384",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-92": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "77cb1444812121e901f183eaea1acef5c30e5ac1324959d1ff10fbb076069c00",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-1": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "59a621143b0c1f9105ff5349a0feea8a939c501d7152325784571b1c28907b8f",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-2": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "67079229a1cc85cb97b7804a5f142fe5097f54796b46af3a56032a81b2dfd4c5",
-      "reviewedAt": "2026-12-27T18:47:01.240Z",
-      "note": "核对本旬安排和钱粮预算。补拍陈群六方向、少量缺粮的军团和补粮后尚在恢复的许昌，确认已占名额、实际惩罚和预算分开展示。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:15.894Z",
+      "note": "查人、查军团及保留预算界面不显示内部查路过程，六方向与缺粮提示的步骤和实拍仍一致。",
+      "screenshots": "unchanged"
     },
     "action-3": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "c7996e0e5fd7ec412d2479cbe1e8315055cba8d1817c02ea9b8b37a7f0258446",
-      "reviewedAt": "2026-12-27T18:47:01.240Z",
-      "note": "核对本旬安排和钱粮预算。补拍陈群六方向、少量缺粮的军团和补粮后尚在恢复的许昌，确认已占名额、实际惩罚和预算分开展示。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:15.894Z",
+      "note": "查人、查军团及保留预算界面不显示内部查路过程，六方向与缺粮提示的步骤和实拍仍一致。",
+      "screenshots": "unchanged"
     },
     "action-4": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "719561afea69264147553f27235c41fefc1fa3c397a106ebb1fe4276ec41ecb3",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-5": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "e2d3f005f501e27498de4309c55a233f3c6d8fd29f4733395da7b7934476c7d9",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-6": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "0f6e265d2fcba931ffb399f2b1c6b70458996087b5dd2a7eb5762fcdc632b795",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-7": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "609b7540b4e6b9a7ab5bb53f02041379f6af813af075182a2ece6a73c6c08d51",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-8": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "d0a0be0978ed04acdbaf7d2c21c430bf7983cf032911e70374a189db65266ebd",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-9": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "b14137c45846bccb1737a559622942e4bd01e90aedc843f1b9a1ccacbe872a71",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-10": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "77941e06b754787f150339be39accf64cdb8b34ff3e947ee4c5ce700fb384a6e",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-11": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "4a363ff014dfa60e5a7290fb7fd44d7ba02d80940c737610c826b5d8cc9e181c",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-12": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "489ed19fe8c3d1f5673d866abdbe849a1c5e3be8175d4503b2b6a33593c3d459",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-13": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "c27e290d986d4b073d977994687c52b6bf7d244892ef4b9297e8303de7bf2945",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-14": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "b594a41aaa1278e0714e6cc77e63de730fb5ec2204de793d7ee55a4607c86a7b",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-15": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "d841aa757cf86213ae34b637055a8c72495b86465defd682225d0f71c6d40b0d",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-16": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "2830cbe4eb8bd5a331e6db9610bcda7148976c309ccf387a8c6b4501d65031af",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-17": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "683e29b20beb0352d48cfaf38193a2459c87c749d71f9c61bb7f9f4d48efae8a",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-18": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "a2e986a53dfc562ec9e7d4c7de6d77faea463bd145fe44c515573291518b2320",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-19": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "8d2dd2f721555c3cb243853b4de691bbd7bd2e66bf25393be390f331663f0bc5",
-      "reviewedAt": "2026-12-27T18:47:01.240Z",
-      "note": "核对本旬安排和钱粮预算。补拍陈群六方向、少量缺粮的军团和补粮后尚在恢复的许昌，确认已占名额、实际惩罚和预算分开展示。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:15.894Z",
+      "note": "查人、查军团及保留预算界面不显示内部查路过程，六方向与缺粮提示的步骤和实拍仍一致。",
+      "screenshots": "unchanged"
     },
     "action-20": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "da265e676ef995d83111e6ede71808d80a917f797c70078c32fd4a2cebc47c3e",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-21": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "41e64a166f4521085dd8bd6591b2c529100dc36bf45159b03d5d1486d18748f0",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-22": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "fdc152bfbe1631948ada57206e34d29fe797fe50e1b1ae8588c09fcd6cb2dd2d",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-23": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "63616f43d82613389bc3fd285180a0995d11319581ff144f05d2a95c72400261",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-24": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "80426f740012ff551af0c48762a85a72844b2f08ec85daabcee23f3508ee60e7",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-25": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "fbb83ec4894a707e5ebe31f15b0a97e60f17a59586c53c0cc86626c26bd1615d",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-26": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "e6fc1ccf42d58c782fe1c4a3c0132eca66fcbd77e10d9ff31a206b1c480dfdc5",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-27": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "5d31013efe664f023af3ca7a4dc983cb4f1782ad596c4a01674e2c1ca6e96c49",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-28": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "9f6ae28bed44218bb331f637d43fc863e7dc782218fc3f7717537a4860f4d1fe",
-      "reviewedAt": "2026-12-27T18:47:14.936Z",
-      "note": "从许昌选队至陈留，分配夏侯惇与曹操的兵力，核对留守调整、战法页和缺粮提示。陈留讨伐尉氏贼寨另拍任命、路线与终点军令。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:24.547Z",
+      "note": "核对出征、守军调整、讨伐的路线与核阅，未改道路方向、选路顺序、可见情报和费用。",
+      "screenshots": "unchanged"
     },
     "action-29": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "53e3cf60bcd3e5f9b0873e0cd4cb45f61e9f904ab1d370ea7a8dac44b4800b79",
-      "reviewedAt": "2026-12-27T18:47:14.936Z",
-      "note": "从许昌选队至陈留，分配夏侯惇与曹操的兵力，核对留守调整、战法页和缺粮提示。陈留讨伐尉氏贼寨另拍任命、路线与终点军令。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:24.547Z",
+      "note": "核对出征、守军调整、讨伐的路线与核阅，未改道路方向、选路顺序、可见情报和费用。",
+      "screenshots": "unchanged"
     },
     "action-30": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "7262ea31047e5fccb80e6d951ba589cd27a39cdfe0984c64af67b97194886448",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-31": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "c342377973d4b10832a5dea0264b86e03ad74f5fa439c86ae09ae8707eb9a2b5",
-      "reviewedAt": "2026-12-27T18:47:14.936Z",
-      "note": "从许昌选队至陈留，分配夏侯惇与曹操的兵力，核对留守调整、战法页和缺粮提示。陈留讨伐尉氏贼寨另拍任命、路线与终点军令。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:24.547Z",
+      "note": "核对出征、守军调整、讨伐的路线与核阅，未改道路方向、选路顺序、可见情报和费用。",
+      "screenshots": "unchanged"
     },
     "action-32": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "31ff7513ea85da673e911fc4a9875ab57494f27e47b8aa4e337730be68f15d3b",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-33": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "b0194fc5c929820eb0ef937283d9aa3a5bcd7afd58a77f6192776e0434e2f1e2",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-34": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "4dffc8a766807ac3e892565ac93dfca753c3c80db1d210e8c2125b3b4b4cd793",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-35": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "3c663637963de661abecf6ce1985b4cafbfe0893ebb5ac89ab4dfe64cafe2dee",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-36": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "960f24effeb81c9ab2651a9cdb268ece27f1b667b96ca30c448f6ac83ff97713",
-      "reviewedAt": "2026-12-27T18:47:25.949Z",
-      "note": "逐页核对行军方式、编制调整、拆分与逐队补员。统一选队和费用核阅的示例，重拍许昌到陈留的运输及接力核阅和横屏。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:28.971Z",
+      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "screenshots": "unchanged"
     },
     "action-37": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "3f53f76814e9dd3daae44b60a0066c78fb0d3776aa1e81942379c8b84eb41102",
-      "reviewedAt": "2026-12-27T18:47:25.949Z",
-      "note": "逐页核对行军方式、编制调整、拆分与逐队补员。统一选队和费用核阅的示例，重拍许昌到陈留的运输及接力核阅和横屏。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:28.971Z",
+      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "screenshots": "unchanged"
     },
     "action-38": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "d3f3ac2b1b4ef12d912347379799b7b9ce1bf88be17ef3c95bb7f0b6d7577583",
-      "reviewedAt": "2026-12-27T18:47:25.949Z",
-      "note": "逐页核对行军方式、编制调整、拆分与逐队补员。统一选队和费用核阅的示例，重拍许昌到陈留的运输及接力核阅和横屏。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:28.971Z",
+      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "screenshots": "unchanged"
     },
     "action-39": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "372fa8d46861d0770aeaa78a702f3e1dd7a93b1d09eb51c5a12a00531357634d",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-40": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "8c94ae89644084262e6f3066089dd7a28e7b3acd5fc95e6e159f2bbe629813ea",
-      "reviewedAt": "2026-12-27T18:47:25.949Z",
-      "note": "逐页核对行军方式、编制调整、拆分与逐队补员。统一选队和费用核阅的示例，重拍许昌到陈留的运输及接力核阅和横屏。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:28.971Z",
+      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "screenshots": "unchanged"
     },
     "action-41": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "ec9a40c746c517c2771f31ca74c67585d4a37b2388fd1a3f0b8060ff041da198",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-42": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "f176afa1b71125c7b8681ecc4ef4a61841f45fe421b161870bf500de1dbc597a",
-      "reviewedAt": "2026-12-27T18:47:25.949Z",
-      "note": "逐页核对行军方式、编制调整、拆分与逐队补员。统一选队和费用核阅的示例，重拍许昌到陈留的运输及接力核阅和横屏。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:28.971Z",
+      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "screenshots": "unchanged"
     },
     "action-43": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "6f53e5769253c3d5f38ec483d29ad1ab2f00cf872f44316ef12d232ed756921e",
-      "reviewedAt": "2026-12-27T18:47:25.949Z",
-      "note": "逐页核对行军方式、编制调整、拆分与逐队补员。统一选队和费用核阅的示例，重拍许昌到陈留的运输及接力核阅和横屏。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:28.971Z",
+      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "screenshots": "unchanged"
     },
     "action-44": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "6f7480297167df37005bab4e4bb29ab190247839443e1f3b92939dd62df6486f",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-45": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "3110b33e4ae81c9679db5d5ec65cb59f38beead8cd82ff9ff91986bc9bbc077f",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-46": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "c026e51b8e74f787319833540e801af420ce2e1dd3bbe82bcefbe867521f404d",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-47": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "b4cfbfe39ef664ffe15a58e46a4775a4d5c50d065b3e13aeb0bfaddb8b5520f2",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-48": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "6c384fd976955ff9d8909365b1a68a07f5c2822731de4d1898f207870d1e282a",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-49": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "95f7b9cfb53bd93475cc6475307db3a20cd1425527ce9d7f78cc60c43d9c119a",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-50": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "3a10d6b01407b9654b4137cc0c827557e1e13403c4ec7d5e8056cc76fcec09f1",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-51": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "4f2fec6dc2d7454d746984bd8e571fe757459f1d08c815d3645772d40fe99761",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-52": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "94067a67f7926aaf994f262dd2acb3e3918c92681cf685ec5d3a9defd452eba9",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-53": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "67625e335da7fc32c2d08092fce61d030fd857e978d9f631fca58199476ea893",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-54": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "f1f6cfba93cac09b00294e7b99fdea599b19cd05894ba2e32529fd6bcf677e21",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-55": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "25392c383e6b1289c69fc00c7b3c1580dbe525b4f53c7337597f4546ef8b1cf5",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-56": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "e0473958e10b29bac5cb1294ad480599530628f2a9e0a2863aaba88e07ca9321",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-57": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "ff2e641320b046981e00709054b1b5573daf6d31a01c24f2b09898ae826da991",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-58": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "42aae4ef50bee3f166e071cb1ca8d886be6df5abc196af07007e668ff43bf676",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-59": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "84e5940cae6b900ea6c7e473b3f7def5a57a779a1caf010585f238f7161b05b3",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-60": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "31bb21d077adc06872068e96d6ace939dd6be2256faf16c89ce9536eb3691483",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-61": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "ef9b8f4ee6cc1eaa7046275aca32bf26f89070d5f572396eb243fc6678099936",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-62": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "518ace1ca08e1e60994a7ccf41398a57c4dd3c570e0406237feb037bc7e7fe93",
-      "reviewedAt": "2026-12-27T18:47:58.514Z",
-      "note": "核对外交政策、出使、审批、履约、俘虏和宝物的各步及实拍。外交后续出征的费用改在军令核验，外交与宝物各页无新增控件。",
+      "reviewedAt": "2026-12-27T20:24:38.073Z",
+      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
       "screenshots": "unchanged"
     },
     "action-63": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "7f7018f6fe69e060257ffa858bbbf18a66869d1fbda78a5796f508bdab6e80cc",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-64": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "dc22fd20350faaf6ba5383b8b5450abc66726b25ece25f4b51eaf1cff402a97b",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-65": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "3ac03b943f25aadf5f55c6f0df41d42d0ad626d29402435fa91b14a4e295c392",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-66": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "3a90f97d5214d511276f497d5a3e15b0861c092559bed31217535976b0b08fca",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-67": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "c603ddb3d6e40f3e6be27a2cf418a703bb33715037d2003c2fd67ba74ecbe419",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-68": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "8502cd9bb5a765e78a6b9f0f21848b88bd3daecc613a8884daef5507b04e031b",
-      "reviewedAt": "2026-12-27T18:45:54.576Z",
-      "note": "按手机横屏复核出阵、守门、部队状态、范围军略和战线切换。补拍头像下方兵力条及回到地图核阅战果的画面。复测从首页另开战役时军议默认收起，进入布阵后仍能打开。五个尺寸实测合肥展开时姓名、头像和兵力条互不遮挡。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:51.371Z",
+      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "screenshots": "unchanged"
     },
     "action-69": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "cba6d4b651a394b60515ab8944e386d472098da8a94c29a6f0a7eb5e22180323",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-70": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "abd266cd53085be85bbabf0943f4eba84ea3bc8ba53f213f89f7537776382278",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-71": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "e5578115f30783de69e057e7ff3b4c4e2ed168d4cbb298767584ed71daa2c437",
-      "reviewedAt": "2026-12-27T18:45:54.576Z",
-      "note": "按手机横屏复核出阵、守门、部队状态、范围军略和战线切换。补拍头像下方兵力条及回到地图核阅战果的画面。复测从首页另开战役时军议默认收起，进入布阵后仍能打开。五个尺寸实测合肥展开时姓名、头像和兵力条互不遮挡。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:51.371Z",
+      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "screenshots": "unchanged"
     },
     "action-72": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "6d4cafdac57bf02646d716c2400a3c16e0dfc0979335843010abd1802f328957",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-73": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "14e85a2f5ae19462f8f5308d384b4f52226816f15b20f3d6496a5c521aa8d6df",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-74": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "6a47700916d5640cdc83bc4012ab7e5016adbd5c5b70163d00f37c48a8027cdb",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-75": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "9c3d2da4ff8b04fc1bbb18f79d15bf20695250ed42eb2c7a03895f067d81d9ec",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-76": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "39871a0e8098a3c3f307b9f0d8c20a3cc95c384b6942e9d21956dd3d5996ec91",
-      "reviewedAt": "2026-12-27T18:45:54.576Z",
-      "note": "按手机横屏复核出阵、守门、部队状态、范围军略和战线切换。补拍头像下方兵力条及回到地图核阅战果的画面。复测从首页另开战役时军议默认收起，进入布阵后仍能打开。五个尺寸实测合肥展开时姓名、头像和兵力条互不遮挡。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:51.371Z",
+      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "screenshots": "unchanged"
     },
     "action-77": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "1be3eebf7d023c5c98e77aa778d969ff5f43418d0262b8fb9e659367caf60065",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-78": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "a46b5b8fe3ea8ffd879a48c980c254a3b306acef6cc30a651775ec1d617f4fd3",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-79": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "3f045b69e49d4fd289c323f9f0e606a669d1cef41bf941bad7804f2690732387",
-      "reviewedAt": "2026-12-27T18:45:54.576Z",
-      "note": "按手机横屏复核出阵、守门、部队状态、范围军略和战线切换。补拍头像下方兵力条及回到地图核阅战果的画面。复测从首页另开战役时军议默认收起，进入布阵后仍能打开。五个尺寸实测合肥展开时姓名、头像和兵力条互不遮挡。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:51.371Z",
+      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "screenshots": "unchanged"
     },
     "action-80": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "616c3a8deb3d4e3175a03332bbd486df8dcf8417a36bda2bc823d846a6dd005d",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-81": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "e23260ea7032530a4062e9055324f1b2d27b565bff7eb32d505ab077370c3c08",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-82": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "68ed1fc2039096678bbfc87831968539c1fac42d48abef8a1f930d780d032fd1",
-      "reviewedAt": "2026-12-27T18:45:54.576Z",
-      "note": "按手机横屏复核出阵、守门、部队状态、范围军略和战线切换。补拍头像下方兵力条及回到地图核阅战果的画面。复测从首页另开战役时军议默认收起，进入布阵后仍能打开。五个尺寸实测合肥展开时姓名、头像和兵力条互不遮挡。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:51.371Z",
+      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "screenshots": "unchanged"
     },
     "action-83": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "458da040d381540ef1b658e04ab73d7d0d5d9d95c0d5dde6387ab9eec9a8958c",
-      "reviewedAt": "2026-12-27T18:45:54.576Z",
-      "note": "按手机横屏复核出阵、守门、部队状态、范围军略和战线切换。补拍头像下方兵力条及回到地图核阅战果的画面。复测从首页另开战役时军议默认收起，进入布阵后仍能打开。五个尺寸实测合肥展开时姓名、头像和兵力条互不遮挡。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:51.371Z",
+      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "screenshots": "unchanged"
     },
     "action-84": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "01b36ae03887383499506eb35e97f6c61640ca80280b377b1b3a83892ceba222",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-93": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "5ff7917fa013e6a49dc8a57a222fadf87ef4915e7555ad2c655239638b922926",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-94": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "40acb1c3435c5dfcf17846646d1d7b7bef8678ebe77615f5722d3b2b4b357d3c",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-95": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "ef8eb49c935b9075d4bb01d65135443e15d4413fd855a607977f13dfb8659a22",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-96": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "01e09e1d578a03853b3c6d88c1afe0fd7a77eab08569b341bcc0dd0c4f662472",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-97": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "863390fbd3f301893583ef6b7de270a8c0806e2653c49471049337e77547c5ea",
-      "reviewedAt": "2026-12-27T18:46:06.043Z",
-      "note": "重新从首页打完桃园和合肥，复核守城天数、教学头像、战场回放与最终战报。核对回放拖动、变速和返回后原战报位置。在官渡开军议后直接回首页再进合肥，目标和敌将完整可见。合肥五步与五图逐项对应，守城天数在战场上方，最后一张为战报。单点首页不会连触桃园教学。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:55.954Z",
+      "note": "桃园、合肥五步和回放的实际图片与对应条目未改变，只读路网不改变战场提示。",
+      "screenshots": "unchanged"
     },
     "action-98": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "9c4e604851c5cada8dddedbe84ca1c040de8eb8e61652e291b96de719aad3655",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-99": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "ff80dc05fc20e12106187ed2e0c2b4320c2885625a0f61549923771c233fc388",
-      "reviewedAt": "2026-12-27T18:46:17.926Z",
-      "note": "从保存设置重新创建、读取、覆盖、删除并核对应急备份，移除旧存档版本号。保存仍检查存活及覆盖格，战斗收尾与存读档入口无冲突。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:25:00.408Z",
+      "note": "读写、覆盖、删除仍操作原存档，缓存不会写入存档。手册图示不变。",
+      "screenshots": "unchanged"
     },
     "action-100": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "f278a43da1c01a41d608802566e372afb49adf9f8091d70287aef7a1db451c4b",
-      "reviewedAt": "2026-12-27T18:46:17.926Z",
-      "note": "从保存设置重新创建、读取、覆盖、删除并核对应急备份，移除旧存档版本号。保存仍检查存活及覆盖格，战斗收尾与存读档入口无冲突。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:25:00.408Z",
+      "note": "读写、覆盖、删除仍操作原存档，缓存不会写入存档。手册图示不变。",
+      "screenshots": "unchanged"
     },
     "action-101": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "d35d7c750c06df9dbdc57568528fc949dc6e6851d9b4a4d7de72b78ce84bddb4",
-      "reviewedAt": "2026-12-27T18:46:17.926Z",
-      "note": "从保存设置重新创建、读取、覆盖、删除并核对应急备份，移除旧存档版本号。保存仍检查存活及覆盖格，战斗收尾与存读档入口无冲突。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:25:00.408Z",
+      "note": "读写、覆盖、删除仍操作原存档，缓存不会写入存档。手册图示不变。",
+      "screenshots": "unchanged"
     },
     "action-102": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "b6251b89751b6f23905600e04639919ebc2b9d4c49a63b0917daabb07c4b1ce9",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-103": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "dafff8b685fb821c6fdf71514a55c3c3ccf9221d2a35bb18094fd95788de8f02",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-104": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "c2b5e8e5e4fb1c1b3e1001f55a27f7ef35c2e26f8ba0e3042b0bc8268b0aaaf7",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-105": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "7e1697d88b836c0b4fbd4fb1e3ae24c85d17e126ea4a361c7e5ffef97d50c92b",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-106": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "cb6a65b082929a563f1094ecd38c1b38cd8a263b36d86299a71b5735941864c0",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-107": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "7b6ed84e40a249dc6d9791d28dcf90c4b151bb363aef9d73e42f17259cc5bddc",
-      "reviewedAt": "2026-12-27T18:46:29.269Z",
-      "note": "核对军议、布阵、撤离、军略、补任、自定战役与战场指引。修订空城选项、军略可用状态及日志返回说明，对应实拍仍适用。重新验证守城临时编制和战后报告折叠项，切换战役清空军议状态。核对交错舷射被打断后的战果与读档，已付次数不变，未增加操作。",
+      "reviewedAt": "2026-12-27T20:25:04.920Z",
+      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
       "screenshots": "unchanged"
     },
     "action-110": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "fbcc0bea04ad943c749c35c73a88e76235c6ea1fb9533812ae676e291a0e28ce",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-108": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "9b3a9aa299f19b87fd156bba9b051d9d42faeb15fc523e2106ba945aea9b144f",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-109": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "312c712a375663fc73801dccf14f0e8d5220feb94bdf644c3bf8bce4ae311ba3",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-111": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "94bd66c25fa271da5e1fdcf560c570e937eaaa73a96d613e1fabba3eb82b774c",
-      "reviewedAt": "2026-12-27T18:46:40.186Z",
-      "note": "核对普通开局与观战、战役重试、结局、指引设置、文件交换及地图、剧本、宝物与武将编辑。现有示例步骤和实拍均适用。切换战役后不会沿用上场已展开的军议。",
+      "reviewedAt": "2026-12-27T20:25:09.311Z",
+      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
       "screenshots": "unchanged"
     },
     "action-112": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "14e9abcd4a2b15b32a7e8645a19eb89ebc87b20ffe56bb19b7932302eb35884e",
-      "reviewedAt": "2026-12-27T18:47:48.599Z",
-      "note": "核对城内单队管理、选队移除、调动驻守、合并、调任和待执行命令。分兵结算与返城资格变化不改变这些截图所示的选择和返回操作。",
+      "reviewedAt": "2026-12-27T20:24:33.384Z",
+      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
       "screenshots": "unchanged"
     },
     "action-114": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "6e86f31b8f3d23af5b06933232be14855022c92a30a8d008014633dfe5d4ade5",
-      "reviewedAt": "2026-12-27T18:47:37.055Z",
-      "note": "逐项核对城市命令、任职、审批、侦察、旬结及奏报。原图仍显示对应入口和操作，补足空缺选人、军团外访资格与滚动提示，移除旧日志示例。",
+      "reviewedAt": "2026-12-27T20:24:20.219Z",
+      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
       "screenshots": "unchanged"
     },
     "action-115": {
-      "revision": "96d78692f9c1cf2daf61713e825bd977b4f15e58d77eddf48ac203c2991c4df6",
+      "revision": "5177a493bb39651890f7f20b48c507a6254f977b7322f1d0249ddf6be70d3054",
       "bindingHash": "b38d619a4a61d15ee5d3f393355a8a2bcc11f032ba93fcba5201823922d1df18",
       "contentHash": "18e019e374eec13126de9fb1ba40c490d5201ba98c67dcf300fb0da6da92c799",
-      "reviewedAt": "2026-12-27T18:46:06.043Z",
-      "note": "重新从首页打完桃园和合肥，复核守城天数、教学头像、战场回放与最终战报。核对回放拖动、变速和返回后原战报位置。在官渡开军议后直接回首页再进合肥，目标和敌将完整可见。合肥五步与五图逐项对应，守城天数在战场上方，最后一张为战报。单点首页不会连触桃园教学。",
-      "screenshots": "recaptured"
+      "reviewedAt": "2026-12-27T20:24:55.954Z",
+      "note": "桃园、合肥五步和回放的实际图片与对应条目未改变，只读路网不改变战场提示。",
+      "screenshots": "unchanged"
     }
   }
 }

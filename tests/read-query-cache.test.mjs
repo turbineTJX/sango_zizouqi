@@ -5,6 +5,7 @@ import {newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
 import {servingPeople,withServingPeopleQueries} from '../talent-core.mjs';
 import {intelligenceWorld,cityVisible} from '../strategic-vision.mjs';
 import {withRoadQueries,cityRoads,adjacentCityPath} from '../road-network.mjs';
+import {campaignRoads,chosenRoad,roadCost,withRoadMetricQueries,inheritRoadMetricQueries} from '../road-metrics.mjs';
 import {cityBudget,cityGoldCommitment,withCityBudgetQueries} from '../city-budget.mjs';
 import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries} from '../city-logistics.mjs';
 import {actionCandidates,withDomesticCandidateQueries} from '../domestic.mjs';
@@ -24,6 +25,30 @@ test('person query scopes isolate fog perspectives, leave state untouched and ex
  assert.equal(withServingPeopleQueries(()=>servingPeople(s)).get(unit.id).location,target.id);
  assert.throws(()=>withServingPeopleQueries(()=>{servingPeople(s);throw Error('closed');}),/closed/);
  target.units.pop();city.units.unshift(unit);assert.equal(servingPeople(s).get(unit.id).location,city.id);
+});
+
+test('direct road lookups in projected worlds reuse the public map only during the original read',()=>{
+ let reads=0,distance=17;
+ const s={cities:[{id:'east'},{id:'west'},{id:'north'}],roads:[['east','west']],
+  roadSegments:{get 'east:west'(){reads++;return {distance};}}};
+ const view=inheritRoadMetricQueries(s,{...s});
+ const expected=campaignRoads(s,'east','west');
+ assert.ok(expected.length);
+ assert.throws(()=>withRoadMetricQueries(s,()=>{
+  const roads=campaignRoads(s,'east','west'),firstReads=reads;
+  roads[0].cost=0;
+  const choice=chosenRoad(view,'west','east');
+  const cost=choice.cost;choice.cost=0;
+  assert.deepEqual(campaignRoads(view,'west','east'),expected);
+  assert.equal(roadCost(view,'east','west'),cost);
+  assert.equal(reads,firstReads,'consulting a view does not read the same segment again');
+  assert.equal(roadCost(view,'east','north'),Infinity);
+  throw Error('end query');
+ }),/end query/);
+ distance=48;
+ assert.notDeepEqual(campaignRoads(view,'east','west'),expected);
+ s.roads.length=0;
+ assert.equal(withRoadMetricQueries(s,()=>chosenRoad(view,'west','east')),null);
 });
 
 test('public road queries may share geometry across fog views while returning detached paths',()=>{

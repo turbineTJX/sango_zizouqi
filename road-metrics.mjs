@@ -3,6 +3,9 @@ import {MOVEMENT_RULES as RULES} from './data/design/movement-rules.mjs';
 const edge=(a,b)=>a<b?a+':'+b:b+':'+a;
 const segment=(s,a,b)=>s.roadSegments?.[edge(a,b)];
 const scopes=new WeakMap(),projections=new WeakMap();
+// A projected view can query a route directly, without opening another
+// search scope. Its public road geometry has the same lifetime as the origin.
+const geometryScope=s=>scopes.get(s)||scopes.get(projections.get(s));
 // Intelligence keeps public map geometry. Share only that geometry during the
 // originating read scope; no ownership, permissions, stock or army is cached.
 export function inheritRoadMetricQueries(origin,view){projections.set(view,origin);return view;}
@@ -16,7 +19,7 @@ export function withRoadMetricQueries(s,evaluate){
 // The map order breaks ties between equal-cost routes. Only physical adjacency
 // is shared in a read scope; each search checks its own passage and blockade rules.
 export function roadNeighborMap(s){
- const scope=scopes.get(s);
+ const scope=geometryScope(s);
  if(scope?.neighbors)return scope.neighbors;
  const neighbors=new Map();
  for(const [from,to] of s.roads){
@@ -28,12 +31,12 @@ export function roadNeighborMap(s){
  return neighbors;
 }
 function variants(s,a,b){
- const scope=scopes.get(s),key=edge(a,b);if(scope?.variants.has(key))return scope.variants.get(key);
+ const scope=geometryScope(s),key=edge(a,b);if(scope?.variants.has(key))return scope.variants.get(key);
  const value=calculateRoads(s,a,b);scope?.variants.set(key,value);return value;
 }
 export const roadDistance=(s,a,b)=>segment(s,a,b)?.distance??Math.max(RULES.distance.minimum,Math.round(Math.hypot(mapNode(s,a).x-mapNode(s,b).x,mapNode(s,a).y-mapNode(s,b).y)*RULES.distance.coordinateScale));
 function calculateRoads(s,a,b){
- const scope=scopes.get(s);
+ const scope=geometryScope(s);
  if(scope?!scope.edges.has(edge(a,b)):!s.roads.some(([x,y])=>x===a&&y===b||x===b&&y===a))return [];
  const x=scope?.nodes.get(a)||mapNode(s,a),y=scope?.nodes.get(b)||mapNode(s,b),distance=roadDistance(s,a,b),data=segment(s,a,b);
  const terrain=data?.terrain||(x.kind==='port'&&y.kind==='port'?'water':x.kind==='gate'||y.kind==='gate'?'mountain':'land');

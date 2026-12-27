@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "e65df89efe641081f1123c3bb661ef413f3c4c4d46cc8ca64740dcf1461b42f4",
+  "revision": "5dd7e500f5f986a3190d50623b12de9ee2b63c7a621c063083e9ecd6f43d25de",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -1063,7 +1063,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "reward-reports.css": "8e4157428bf8fa4e5e72a5307957385153d144faffeff069ce4902a462c81fcb",
     "road-crossings.mjs": "16023cd141bddc5272fb39109ca0983719bde8d7b6f5befb82ff660593092bc7",
     "road-geometry.mjs": "22ac3b2e19268486267413c21dbafa71a2aa73674db7d8802ed8a7cd1efffc14",
-    "road-metrics.mjs": "63cddddb8379f8566a8d91f2c58313c5bbf41aeec41f4882349df4fb30b1d0c6",
+    "road-metrics.mjs": "6cbf53769aef0c88d8b0237756dbc2f2b08f25510060bb84ca45ec7970d87ae5",
     "road-network-view.mjs": "7f795434637017cca22079c8decf0ef27c033510aeeaba171af6e67e12287dc3",
     "road-network.mjs": "d806b198e1c9c2867efb48af197b803e6c7ab338594ad9c2b3534f3cd7250dfe",
     "roster-view.mjs": "408b5e33c1563197d6aa4d7e7189d8d028188d61c93fc2d4f8970800814bfdb6",
