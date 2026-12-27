@@ -16,6 +16,7 @@ import {unitTactics} from './tactics.mjs';
 import {TROOPS} from './unit-stats.mjs';
 import {officerStratagems,STRATAGEMS} from './stratagems.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
+import {CAREER_RULES} from './data/design/talent-loyalty.mjs';
 import {armyRoleScore} from './army-appointments.mjs';
 
 const round=n=>Math.round(n*10)/10;
@@ -46,6 +47,11 @@ export function officerRecommendation(s,u,p){
  }else if(p.task==='recruit'){score=Math.max(0,troopCapacity(u)-u.troops-u.wounded);reasons=[`编制缺额 ${score} · 伤兵 ${u.wounded}`];
  }else{
   const type=p.types?.[u.id]||p.type||u.type,apt=troopAptitude(u,type);traits=ids.filter(id=>PASSIVES[id]?.domain==='battle');score=u.leadership*.4+Math.max(u.force,u.intellect)*.25+apt*8+Math.min(15,(u.troops||0)/300)+unitTactics({...u,type}).length*2;reasons=[`${TROOPS[type].name}适性 ${['C','B','A','S'][apt]}`,`统率 ${u.leadership} · 现役 ${u.troops||0}`];
+ }
+ const pay=s.campaign?.stipends?.[u.id],petition=pay?.career?.request;
+ const field=p.role==='leader'||!p.role&&['expedition','draft'].includes(p.task);
+ if(c&&pay?.faction===c.owner&&(p.task==='governor'&&petition?.kind==='governor'||field&&petition?.kind==='command')){
+  score+=CAREER_RULES.officeBonus;reasons.push((field?'请领军':'请任太守')+' · 推荐 +'+CAREER_RULES.officeBonus);
  }
  const assignment=s.campaign?.domestic?.assignments.find(a=>a.officerId===u.id),same=p.task==='domestic'&&assignment?.direction===p.direction&&assignment?.cityId===c?.id;
  if(u.mission){if(p.task!=='domestic')score*=.65;reasons.push('外出任务中，须返城');}

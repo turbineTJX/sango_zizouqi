@@ -89,7 +89,7 @@ export function outcomeReportData(s,e){
   number(r.hazard==='disaster'?'实际少收':'实际损失',r.loss,'粮');
   if(r.prevented)number('处置保住',r.prevented,'粮');
  }else if(e.category==='talent'){
-  title=person+({discovered:'已发现','career-request':({post:'求任',growth:'求历练',rank:'求晋阶'}[r.requestKind]||'提出诉求'),'loyalty-low':'忠诚偏低',resigned:'离职','changed-side':'离开本方','offer-paused':'签约暂停','project-closed':'接洽结束',displaced:'离城'}[e.phase]||'人才消息');
+  title=person+({discovered:'已发现','career-request':({post:'求任',growth:'求历练',rank:'求晋阶',command:'请领军',governor:'请任太守',district:'请督两城'}[r.requestKind]||'提出诉求'),'loyalty-low':'忠诚偏低',resigned:'离职','changed-side':'离开本方','offer-paused':'签约暂停','project-closed':'接洽结束',displaced:'离城'}[e.phase]||'人才消息');
  }else if(e.category==='personnel'){
   title=person+({DEAD:'战死',CAPTIVE:'被俘',ESCAPED:'脱身',TRANSPORT_LOST:'运输受损',RANSOM:'获赎',RELEASE:'获释',SCOUT_INTEL:'侦察发现'}[e.phase]||'人员消息');
  }else if(e.category==='domestic'){

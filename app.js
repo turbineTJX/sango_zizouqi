@@ -24,6 +24,8 @@ import {grantTreasure,storeTreasure} from './treasures.mjs';
 import {buildingEffectText} from './building-rules.mjs';
 import {setCityBudget,updateCityBudgetAlerts} from './city-budget.mjs';
 import {changeOfficerGrade,repayPayroll} from './officer-salaries.mjs';
+import {officePanel} from './office-view.mjs';
+import {officeConfirmation,respondToOffice} from './office-decisions.mjs';
 import {payrollConfirmation} from './payroll-view.mjs';
 import {combatType,combatFamily,equipmentNames,troopTypes,isWeaponTactic} from './troop-equipment.mjs';
 import {siegeFigureMarkup,siegeAppearance} from './unit-appearance.mjs';
@@ -1539,6 +1541,10 @@ function renderModal() {
   if(ui.modal==='march-mode'){const a=state.armies.find(a=>a.id===ui.marchArmy);html=modalShell('行军方式','',a?`<p>${a.name} · 士气 ${a.morale} · 携粮 ${Math.floor(a.supply)} / ${a.supplyCapacity}</p>${marchModeMetrics(a,ui.marchChoice)}<div class="button-row">${marchModes(a).map(m=>`<button class="button ${ui.marchChoice===m.id?'primary':'secondary'}" data-action="march-mode-select" data-mode="${m.id}">${m.name}</button>`).join('')}</div>`:'军团不存在','<button class="button secondary" data-action="close">取消</button><button class="button primary" data-action="march-mode-confirm">确认</button>',true);}
   if(ui.modal==='domestic-interruption')html=modalShell('将打断已有安排','',interruptionMarkup(state,ui.interruption),`<button class="button secondary" data-action="campaign-command-return">返回</button><button class="button secondary" data-action="campaign-order-choice" data-choice="now">立即执行</button>${ui.interruption.immediateOnly||!ui.interruption.work.length?'':'<button class="button primary" data-action="campaign-order-choice" data-choice="after">办完执行</button>'}`,true);
   if(ui.modal==='faction-battle')html=modalShell('战场','',battlesPanel({...state,campaign:{...state.campaign,battles:state.campaign.battles.filter(r=>r.id===ui.directoryBattle),archive:[]}},isPlanning(state)),'<button class="button secondary" data-action="directory-back">返回</button>',true);
+  if(ui.modal==='office-review'){
+   const p=officePanel(state,ui.petitioner);
+   html=modalShell(p.title,'',p.body,'<button class="button secondary" data-action="close">返回薪册</button>',true);
+  }
   if(ui.modal==='faction-directory')html=modalShell(FACTION_DIRECTORY_TITLES[ui.factionDirectoryKind],'',factionDirectoryMarkup(state,ui.factionDirectoryKind,ui.factionDirectories[ui.factionDirectoryKind]),'',true);
   if(ui.modal==='campaign-affairs')html=modalShell(ui.affairsTab==='diplomacy'?'外交':'内政','',factionAffairsMarkup(state,ui.affairsTab||'domestic',ui.diplomacyForm||{},{actionKey:ui.domesticProposalAction||'',proposalId:ui.diplomacyReviewId,query:ui.affairsQuery}),'',true);
   if(ui.modal==='turn-plan')html=modalShell('本旬安排','',turnPlanMarkup(state,ui),'<button class="button secondary" data-action="close">返回地图</button>',true);
@@ -1678,6 +1684,7 @@ function canContinueInspection(b){return b&&b===state.battle&&ui.mode!=='lobby'&
 function closeModal() {if(ui.modal==='campaign-replay'&&state.testScenario){ui.replayPlaying=false;openModal('report');return;}if(ui.modal==='scenario-journal'){openModal('report');return;}if(ui.modal==='assignment-picker'&&!ui.textDetails){finishAssignmentPicker(false);return;}if(ui.modal==='battle-help'&&ui.battleOnboarding){battleOnboarding.skip();ui.battleOnboarding=false;}if(ui.modal==='map-target'){finishMapTarget(false);return;}if(ui.modal==='postbattle-appointments'){ui.modal=null;save();render();return;}
  if(ui.modal==='campaign-navigation'){cancelCampaignNavigation();return;}
  if(ui.modal==='campaign-confirmation'){restoreCampaignConfirmation();return;}
+ if(ui.modal==='office-review'&&!ui.textDetails){openModal('faction-directory');return;}
  if(ui.modal==='domestic-direction'&&!ui.textDetails){openModal('city-domestic');return;}
  if(ui.modal==='city-domestic'&&!ui.textDetails&&ui.affairsReturn){
   const town=ui.city,{city,plan}=ui.affairsReturn;
@@ -2826,6 +2833,19 @@ function handleCampaignAction(action,el){
  }
  if(action==='city-budget-reset'){delete ui.cityBudgetDrafts?.[el.dataset.city];renderModal();return true;}
  if(action==='campaign-confirm-action'){const q=restoreCampaignConfirmation();if(!q)return true;return handleCampaignAction(q.action,{dataset:{...q.data,confirmed:'true'}});}
+ if(action==='office-review'){
+  ui.petitioner=el.dataset.id;openModal('office-review');return true;
+ }
+ if(action==='office-answer'){
+  if(el.dataset.confirmed!=='true'){
+   const q=officeConfirmation(state,el.dataset);
+   if(q.error){toast(q.error,'error');return true;}
+   ui.pendingAction={action,...q,returnContext:detailContext()};openModal('campaign-confirmation');return true;
+  }
+  const error=respondToOffice(state,el.dataset);
+  if(error){toast(error,'error');return true;}
+  save();openModal('faction-directory');renderMapUI();toast('已答复请命');return true;
+ }
  if(action==='payroll-grade'||action==='payroll-repay'){
   const q=payrollConfirmation(state,action,el.dataset);
   if(q.error){toast(q.error,'error');return true;}
@@ -3042,7 +3062,7 @@ function handleCampaignAction(action,el){
   }
   if(action==='campaign-pick'||action==='campaign-order'){
    if(el.dataset.task==='domestic'&&el.dataset.direction&&ui.modal!=='domestic-direction'){ui.city=el.dataset.town;ui.domesticDirection=el.dataset.direction;openModal('domestic-direction');return true;}
-   ui.commandReturn=['city-domestic','domestic-direction','assignment-picker'].includes(ui.modal)?ui.modal:null;ui.mapObject=null;
+   ui.commandReturn=['city-domestic','domestic-direction','assignment-picker','office-review'].includes(ui.modal)?ui.modal:null;ui.mapObject=null;
    if(action==='campaign-order'&&el.dataset.army)ui.army=el.dataset.army;
    const a=action==='campaign-order'?selectedArmy():null;
    ui.officerPick=newCommand(state,a?'march':el.dataset.task,a?.location||el.dataset.town,{direction:el.dataset.direction,armyId:a?.id});

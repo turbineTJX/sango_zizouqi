@@ -1,4 +1,5 @@
-import {residentOfficer} from './city-personnel.mjs';
+import {governorInSeat,supervisingDistrict} from './district-governance.mjs';
+import {CAREER_RULES} from './data/design/talent-loyalty.mjs';
 import {relationshipInfo} from './relationships.mjs';
 import {taskTraits,WORK_TRAITS} from './officer-traits.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
@@ -10,16 +11,25 @@ import {DOMESTIC_OUTCOME_RULES as OUTCOMES,GOVERNOR_SUPERVISION_RULES as SUPERVI
 // the same single ability for both people, including custom officers.
 export {SUPERVISION};
 const round=value=>Math.round(value*10000)/10000;
-export function activeGovernor(s,c){
- const g=c.governor&&residentOfficer(s,c.governor);
- return g?.location===c.id&&g.faction===c.owner&&!g.unit.mission&&!g.unit.scouting?g.unit:null;
-}
+export const activeGovernor=governorInSeat;
 export function supervisionMode(def,work){
  if(['build','research','repair'].includes(def.kind))return 'progress';
  if(['cash','grain','heal','effect','discount','prepare'].includes(def.kind)||def.kind==='recruit'&&work.recruitMode==='reserve')return 'quantity';
  return 'chance';
 }
 export function supervisionProfile(s,c,workerId,work,governor=activeGovernor(s,c)){
+ const local=personalProfile(s,workerId,work,governor);
+ const d=supervisingDistrict(s,c);
+ if(!d)return local;
+ if(d.local)return governor?.id===d.unit.id?sharedProfile(local,CAREER_RULES.homeShare):local;
+ const remote=sharedProfile(personalProfile(s,workerId,work,d.unit),CAREER_RULES.peerShare);
+ return remote&&remote.points>(local?.points||0)?remote:local;
+}
+function sharedProfile(profile,share){
+ const points=profile&&Math.round(profile.points*share);
+ return points?{...profile,points}:null;
+}
+function personalProfile(s,workerId,work,governor){
  const def=ACTIONS[work?.key];
  if(!governor||!def||governor.id===workerId)return null;
  const specialty=taskTraits(governor,def).some(id=>{

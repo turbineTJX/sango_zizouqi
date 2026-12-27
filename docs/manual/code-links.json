@@ -164,6 +164,9 @@
     {
       "name": "内政人事",
       "sources": [
+        "district-governance.mjs",
+        "office-decisions.mjs",
+        "office-view.mjs",
         "campaign-personnel.mjs",
         "city-income.mjs",
         "city-opportunities.mjs",
@@ -238,6 +241,9 @@
         "faction-lord.mjs",
         "payroll-view.mjs",
         "officer-career.mjs",
+        "district-governance.mjs",
+        "office-decisions.mjs",
+        "office-view.mjs",
         "personnel-budget.mjs",
         "officer-salaries.mjs",
         "talent-lifecycle.mjs",
@@ -318,6 +324,18 @@
       ],
       "chapters": [
         "城市部队与出征"
+      ]
+    },
+    {
+      "name": "领军请命与选将",
+      "sources": [
+        "office-view.mjs",
+        "officer-career.mjs",
+        "district-governance.mjs",
+        "data/design/talent-loyalty.mjs"
+      ],
+      "actions": [
+        "从现有部队出征"
       ]
     },
     {

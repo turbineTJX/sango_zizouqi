@@ -1,4 +1,4 @@
-import {reviewCareer,presentPetitions} from './officer-career.mjs';
+import {trackOfficeDay,reviewCareer,presentPetitions} from './officer-career.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {conquerTreasures,followTreasureOfficerFaction} from './treasures.mjs';
 import {workProfile,workQuantity} from './work-traits.mjs';
@@ -364,12 +364,18 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
  processTalentDefeats(s,cancel);
  // Completion releases the post immediately, while its actual last work day
  // still counts as employment. This set never reserves the officer tomorrow.
- const petitions=new Map();
+ const petitions=new Map(),seats=new Map(s.cities.filter(c=>c.governor&&isMainCity(c)).map(c=>[c.governor,c]));
+ const openOffices=new Set();
+ if(day(s)%10===0)for(const pay of Object.values(s.campaign.stipends)){
+  const q=pay.career.request;
+  if(q)openOffices.add(pay.faction+':'+q.kind);
+ }
  const completedScouts=new Set(activityByDay(s.campaign.activity?.nodes||[],day(s)).filter(n=>n.phase==='SCOUT_COMPLETE').map(n=>n.officerId));
  for(const o of servingPeople(s).values()){
   if(o.faction==='neutral')continue;const r=record(s,o.unit.id);if(r.lastDutyDay===day(s))continue;r.lastDutyDay=day(s);
   if(hasDuty(s,o,completedScouts)){r.workedDays++;if(r.workedDays>=30){r.idleDays=0;r.idleTurns=0;r.idlePenaltyStep=2;}}
   else {r.workedDays=0;if(day(s)>=r.graceUntilDay)r.idleDays++;}
+  trackOfficeDay(s,o,seats);
   r.idleTurns=Math.floor(r.idleDays/10);
   if(day(s)%10||isLord(s,o.unit.id,o.faction))continue;
   const high=righteousness(o.unit.id)>=80||relation(s,o.unit.id,factionLord(s,o.faction))>=80;let loyalty=s.campaign.domestic.loyalty[o.unit.id]??85;
@@ -377,7 +383,7 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   if(day(s)>=r.graceUntilDay&&!hasDuty(s,o,completedScouts)&&penaltyStep>r.idlePenaltyStep){loyalty=Math.max(0,loyalty-(high?2:5)*(penaltyStep-r.idlePenaltyStep));r.idlePenaltyStep=penaltyStep;}
   // Monthly duty loyalty is awarded by settleStipends only after actual pay.
   s.campaign.domestic.loyalty[o.unit.id]=loyalty;
-  reviewCareer(s,o,r,high,report,petitions);
+  reviewCareer(s,o,r,high,report,petitions,openOffices);
  }
  presentPetitions(s,petitions,report);
  for(const p of s.campaign.domestic.people){

@@ -10,6 +10,7 @@ import {assignmentFor} from '../domestic-state.mjs';
 import {domesticWorkBudget} from '../domestic-candidates.mjs';
 import {diplomaticOfficerCandidates} from '../diplomatic-proposals.mjs';
 import {necessaryEnvoyDefender} from './envoy-city-defense.mjs';
+import {considerOffices} from '../office-decisions.mjs';
 import {appointGovernor} from '../campaign-personnel.mjs';
 import {DIRECTIONS} from '../domestic-designs.mjs';
 import {isAIControlled} from '../player-faction.mjs';
@@ -64,7 +65,9 @@ function policy_prepareEnemyDomestic(s){
  for(const c of s.cities.filter(c=>isAIControlled(s,c.owner))){
   if(s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===c.id))continue;
   preparePersonnelRetention(s,c);
-  if(!c.governor){const best=rankOfficerCandidates(s,cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.mission&&!u.scouting&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id))),{task:'governor',city:c.id}).find(x=>x.recommendation.available);if(best)appointGovernor(s,c.id,best.unit.id,{scheduled:true,faction:c.owner});}
+  const candidates=cityPersonnel(s,c.id).map(o=>o.unit).filter(u=>!u.mission&&!u.scouting&&!diplomaticAssignment(s,u.id)&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(u.id)));
+  if(!c.governor){const best=rankOfficerCandidates(s,candidates,{task:'governor',city:c.id}).find(x=>x.recommendation.available);if(best)appointGovernor(s,c.id,best.unit.id,{scheduled:true,faction:c.owner});}
+  considerOffices(s,c,candidates);
   const reserved=freeCarriers(s,c,deliveries.get(c.id));
   if(!c.domestic.focus)reviewLocalNeeds(s,c,reserved);
   fillCityAppointments(s,c,{scheduled:true,reserved});

@@ -1,6 +1,7 @@
 import {servingPeople} from './serving-people.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {cachedRead} from './read-query-scope.mjs';
+import {validateDistricts} from './district-governance.mjs';
 import {newCareer,validCareer} from './officer-career.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
 import {isAIControlled,playerFaction} from './player-faction.mjs';
@@ -23,11 +24,13 @@ function record(faction,grade,unit,day=0){
  return {faction,grade,career:newCareer(unit,day),pledge:grade,since:day,broken:false,arrears:0,months:0,loss:0,lastMonth:0};
 }
 export function initializeStipends(s){
+ s.campaign.districts=[];
  const rows=s.campaign.stipends={};
  for(const [id,o] of servingPeople(s))if(o.faction!=='neutral')rows[id]=record(o.faction,initialGrade(o.unit,isLord(s,id,o.faction)),o.unit);
 }
 export function setHireGrade(s,id,faction,grade){
  if(!validGrade(grade))throw Error('授予官阶无效');
+ s.campaign.districts=s.campaign.districts.filter(d=>d.id!==id);
  s.campaign.stipends[id]=record(faction,grade,servingPeople(s).get(id)?.unit||OFFICER_BY_ID[id],s.campaign.day);
 }
 function entry(s,id,o){
@@ -146,9 +149,10 @@ export function validateStipends(s,fail){
  const nat=n=>Number.isSafeInteger(n)&&n>=0;
  for(const [id,r] of Object.entries(ledger)){
   fail(OFFICER_BY_ID[id]&&r&&typeof r.faction==='string'&&r.faction.length>0&&validGrade(r.grade)&&validGrade(r.pledge)&&typeof r.broken==='boolean'&&nat(r.since)&&r.since<=s.campaign.day,'官阶或授官时间无效');
-  fail(validCareer(r,s.campaign.day),'武将任职诉求无效');
+  fail(validCareer(r,s.campaign.day,s.cities),'武将任职诉求无效');
   fail(nat(r.arrears)&&nat(r.loss)&&nat(r.months)&&nat(r.lastMonth)&&r.lastMonth<=Math.ceil(s.campaign.day/30)&&(!r.arrears?!r.months&&!r.loss:r.months>0),'武将欠俸记录无效');
  }
+ validateDistricts(s,fail);
 }
 export function validateCityPayroll(c,fail){
  const p=c.payroll;

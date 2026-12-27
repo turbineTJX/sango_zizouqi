@@ -80,6 +80,7 @@ if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','cam
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
 if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
+if(group==='officeCommand')files.push('office-view.mjs','office-decisions.mjs','district-governance.mjs','governor-supervision.mjs','officer-career.mjs','payroll-view.mjs','strategic.css','talent-lifecycle.mjs','data/design/talent-loyalty.mjs');
 if(group==='balanceCareer')files.push('talent-search.mjs','activity-nodes.mjs','reward-presentation.mjs','officer-salaries.mjs','officer-career.mjs','talent-lifecycle.mjs','payroll-view.mjs','strategic.css','diplomatic-balance.mjs','diplomacy-view.mjs','diplomatic-proposals.mjs','data/design/diplomacy-rules.mjs','data/design/talent-loyalty.mjs');
 if(group==='statecraft')files.push('talent-core.mjs','talent-lifecycle.mjs','domestic.mjs','ui-detail-table.mjs','strategic.css','strategic-vision.mjs','strategic-command.mjs','diplomacy.mjs','diplomacy-view.mjs','talent-view.mjs','diplomatic-proposals.mjs','data/design/diplomacy-rules.mjs');
 if(group==='loyalty')files.push('talent-core.mjs','talent-lifecycle.mjs','data/design/talent-loyalty.mjs','domestic.mjs','domestic-direction-view.mjs','reward-presentation.mjs','activity-nodes.mjs');
@@ -573,6 +574,50 @@ const groups={
   assert.ok(text.replace(/\s+/g,' ').includes(`耐久 ${(1000+completed).toLocaleString('zh-CN')} / 2,000`),text);
   await waitForMap();
   await shot('construction-progress','柴桑农田的本次工程进度、总耐久与已付费用','.city-building-card');
+ },
+ async officeCommand(){
+  const {officeScenario,districtId,governorId,commanderId}=await import('../tests/helpers/office-petitions.mjs');
+  const demo=officeScenario();
+  await load(demo,'演示局，预设荀彧在许昌任职60天，荀彧、陈群、张辽各在本方立功800点。');
+  const first=await save();
+  await page.locator('[data-action="faction-directory"][data-kind="officer"]').first().click();
+  await page.locator('[data-action="officer-directory-tab"][data-tab="payroll"]').click();
+  await page.locator('#faction-directory-query').fill('诉求');
+  const openRequest=id=>page.locator('[data-action="office-review"][data-id="'+id+'"]').click();
+  const answer=choice=>page.locator('[data-action="office-answer"][data-choice="'+choice+'"]').first().click();
+  await page.waitForFunction(()=>document.querySelectorAll('[data-action="office-review"]').length===3);
+  await shot('office-roster','从薪册查看独立领军、出任太守和督领两城的请命');
+  await openRequest(districtId);
+  await page.locator('.office-petition').waitFor();
+  assert.match(await page.locator('.office-petition').innerText(),/许昌兼督陈留/);
+  await shot('office-district','荀彧兼督陈留前，比较许昌与陈留的督办变化');
+  await page.setViewportSize({width:844,height:390});
+  await shot('office-district-mobile','手机横屏核对都督职权、任期与婉拒代价');
+  assert.ok(await page.locator('.office-petition').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  await page.setViewportSize({width:1440,height:900});
+  await answer('district');await click('close');await page.locator('.office-petition').waitFor();
+  assert.deepEqual(await save(),first,'查看和取消不改变存档');
+  await answer('district');await click('campaign-confirm-action');
+  assert.equal((await save()).campaign.districts[0].peer,'chenliu');
+  await openRequest(districtId);await answer('recall');
+  await page.locator('.decision-risk').waitFor();
+  await shot('office-recall','提前收权保留太守职位，确认前核对忠诚代价');
+  await click('campaign-confirm-action');
+  const after=await save();assert.equal(after.campaign.districts.length,0);
+  assert.equal(after.campaign.domestic.loyalty[districtId],71);
+  await openRequest(governorId);await answer('governor');
+  await page.locator('.decision-risk').waitFor();
+  await shot('office-governor','陈群请任陈留太守，核对在任期限与旧职变动');
+  await click('campaign-confirm-action');
+  assert.equal((await save()).cities.find(c=>c.id==='chenliu').governor,governorId);
+  await openRequest(commanderId);
+  await shot('office-leader','张辽请领军，从请命页筹划许昌出征');
+  await page.locator('[data-task="expedition"][data-action="campaign-pick"]').click();
+  await page.locator('.office-petition').waitFor({state:'detached'});
+  await click('close');await page.locator('.office-petition').waitFor();
+  await answer('decline');await click('campaign-confirm-action');
+  const last=await save();assert.equal(last.campaign.domestic.loyalty[commanderId],77);
+  validateCampaign(last);
  },
  async balanceCareer(){
   const red=newCampaign(417,'red-cliffs-208','sunquan');

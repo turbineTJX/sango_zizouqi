@@ -40,6 +40,7 @@ function shared_transferOfficer(s,id,destination,{scheduled=false,cargo={gold:0,
 }
 function shared_appointGovernor(s,cityId,id,{faction=playerFaction(s),scheduled=false}={}){
   const c=city(s,cityId);if(s.finished||!scheduled&&(s.campaign.allAI||!isPlanning(s))||c?.owner!==faction)return '只能在筹划阶段任命';
+  if(c.governor&&c.governor!==id&&s.campaign.districts.some(d=>d.id===c.governor&&d.home===c.id))return '请先在人才名册的薪册收回都督职权';
   const officer=id?residentOfficer(s,id):null;
   if(id&&(!officer||officer.location!==cityId||officer.faction!==faction))return '太守必须仍在本城';
   if(officer?.unit.scouting)return '该武将正在负责侦察，请先停止侦察';

@@ -44,7 +44,8 @@ import {relationshipInfo} from './relationships.mjs';
 import {canFundHire} from './personnel-budget.mjs';
 import {earnEndorsement,expectedGrade,persuasionStep,knownTalentWorld,serviceProgress,introductionProgress,projectNeed,contactProgress,addCityGold,isLord,reassuranceCap,talentEligibility,talentKey,refreshTalentDemand,disaffectionCandidates,disaffectionAvailable} from './talent-core.mjs';
 import {initializeTalent,startTalentProject,completeTalentProject,finishTalentDay,resolveTalentResignations,resolveTalentOffers,refreshTalentProjects,validateTalent} from './talent-lifecycle.mjs';
-import {unknownTalent,discoverTalent,seekIntroductions} from './talent-search.mjs';
+import {finishDistrictDay} from './officer-career.mjs';
+import {unknownTalent,discoverTalent,seekIntroductions,report as talentReport} from './talent-search.mjs';
 import {prepareEnemyDomestic} from './ai-policy/domestic-staffing.mjs';
 import {domesticAbility,cooperationProfile,growCooperationRelationship,cooperationFactor,constructionHelp,progressHelp,validCooperationRates,fractionalBenefit,
  cooperationSavingRate,projectSaving,specialistSaving,savingLimit} from './domestic-cooperation.mjs';
@@ -723,6 +724,7 @@ export function finishDomesticDay(s){
   c.domestic.opportunities=c.domestic.opportunities.filter(e=>e.expires>day(s)||e.kind==='disaster'&&e.expires===day(s)&&day(s)%10===0);
  }
  for(const r of Object.values(s.campaign.domestic.cooperation))if(r.day===day(s)&&!r.applied)settleCooperation(s,{cityId:r.cityId,direction:r.direction,officerId:r.officerId,action:{id:r.actionId}},town(s,r.cityId),r,0,0,'行动成果');
+ finishDistrictDay(s,talentReport);
  // Use today's actual loyalty after completed reassurance when checking
  // spontaneous resignation risk. There is no scheduled departure date.
  resolveTalentResignations(s,cancelDomestic);

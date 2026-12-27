@@ -1,3 +1,4 @@
+import {officeKinds} from './district-governance.mjs';
 import {careerText} from './officer-career.mjs';
 import {columnHeader} from './column-help.mjs';
 import {cityPayroll,gradeSalary,gradeChangeError,gradeChangePenalty} from './officer-salaries.mjs';
@@ -20,6 +21,13 @@ function gradePicker(s,o){
 
 // Read from the same home-city payroll as settlement, including away officers.
 const petition=(s,id)=>careerText(s.campaign.stipends[id],s.campaign.talent.records[id]);
+function requestMarkup(s,full,id,label){
+ if(!label)return '';
+ if(full&&officeKinds.includes(s.campaign.stipends[id].career.request.kind)){
+  return '<button class="career-request office-link" data-action="office-review" data-id="'+esc(id)+'">'+esc(label)+' <span>›</span></button>';
+ }
+ return '<small class="career-request">'+esc(label)+'</small>';
+}
 function ledger(s,rows,filter){
  const full=!!filter,canChange=editable(s),requests=new Map(rows.map(o=>[o.id,petition(s,o.id)]).filter(([,note])=>note));
  const columns=[['name','姓名'],...(full?[['city','发薪城']]:[]),['grade','官阶'],['gold','月俸（金）'],['arrears','欠薪（金）'],['loyalty','忠诚']];
@@ -28,7 +36,7 @@ function ledger(s,rows,filter){
  if(requests.size&&!filter?.sort)rows=[...rows].sort((a,b)=>Number(requests.has(b.id))-Number(requests.has(a.id)));
  const head=columns.map(([k,label])=>full?sortHeader('faction-directory',k,label,sort,direction):columnHeader(label)).join('');
  const body=withServingPeopleQueries(()=>sortRows(rows,sort,direction,value).map(o=>`<tr data-payroll-officer="${esc(o.id)}">
- <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button>${requests.has(o.id)?'<small class="career-request">'+esc(requests.get(o.id))+'</small>':''}</td>
+ <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button>${requestMarkup(s,full,o.id,requests.get(o.id))}</td>
  ${full?`<td data-field="city">${cityLink(o.city)}</td>`:''}<td data-field="grade" data-short="官阶">${gradeLabel(o.grade)}</td><td data-field="pay" data-short="月俸" class="numeric">${fmt(o.gold)}</td>
  <td data-field="debt" data-short="欠薪" class="numeric">${o.arrears?`<strong class="payroll-warning">${fmt(o.arrears)}</strong>`:'—'}</td>
  <td data-field="loyalty" data-short="忠诚" class="numeric">${fmt(o.loyalty)}</td>${canChange?`<td data-field="order">${gradePicker(s,o)}</td>`:''}</tr>`).join(''));
@@ -39,7 +47,8 @@ const payRules=()=>`<details class="payroll-rules"><summary>发薪与忠诚</sum
  <p>每月月底按官阶发薪，每旬自动补发欠薪。整月未付时，首月忠诚减4，连续第二月减6，之后每月减8。部分拖欠按比例扣减，补齐只恢复欠薪所损忠诚的一半。</p>
  <p>筹划时可调阶。升阶不直接增加忠诚。每降一阶立即扣12点忠诚，到任90天内首次低于招揽承诺再扣15点。</p>
  <p>求任要连续任事30天。求历练需在提出后新立30点功绩。求晋阶须调至所请官阶并按月实领。解决诉求后忠诚增加6点，最高100。欠薪须先补清。</p>
- <p>晋阶或历练久候60天后，每30天扣4点忠诚，重义或深交者减半，累计最多16点。闲置或欠薪不重复扣。</p></details>`;
+ <p>请领军要当军团长，带至少3000人在外行军、驻防或作战累计10天。请任太守要在同一主城连续任职30天。都督兼顾两城90天，本城督办留七成，邻城可借八成。点姓名下的请命查看或答复。</p>
+ <p>晋阶、历练或请命久候60天后，每30天扣4点忠诚，重义或深交者减半，累计最多16点。闲置或欠薪不重复扣。</p></details>`;
 
 export function cityPayrollMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';

@@ -1,5 +1,5 @@
 import {HISTORICAL_SERVICE} from './data/design/historical-service.mjs';
-import {factionHasMainCity} from './city-classification.mjs';
+import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
 import {cityRoads,adjacentCityPath} from './road-network.mjs';
 import {cityUnitRows} from './city-units.mjs';
@@ -262,7 +262,10 @@ function transferPath(s,id,faction,cityId,context,owned,w,p){
  const former=closeFriends(s,id,context.factions[owned.faction].units);
  const request=s.campaign.stipends[id]?.career.request;
  const betterPost=request&&s.campaign.day-request.opened>=CAREER_RULES.tolerance&&
-  (request.kind==='rank'?(p?.grade??expectedGrade(s,id,faction,'persuade'))>=request.target:!!w.fit);
+  (request.kind==='rank'?(p?.grade??expectedGrade(s,id,faction,'persuade'))>=request.target:
+   request.kind==='governor'?s.cities.some(x=>x.id===cityId&&x.owner===faction&&!x.governor&&isMainCity(x)):
+   request.kind==='command'?s.cities.some(x=>x.id===cityId&&x.owner===faction&&x.manpower>=CAREER_RULES.commandTroops):
+   request.kind==='district'?false:!!w.fit);
  const oldW=willingness(s,id,owned.faction,context,owned.location).W-(betterPost?CAREER_RULES.unmetOpportunity:0);
  const better=w.W-oldW>=15+.2*righteousness(id);
  if(patron&&better)return {ok:true,transferPath:'patron'};

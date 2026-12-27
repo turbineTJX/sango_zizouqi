@@ -230,6 +230,20 @@
 #overlay-root dialog.list-detail{margin:auto;padding:0;width:min(620px,94vw);max-height:88dvh;overflow:hidden}
 .approach-briefing dd{text-wrap:balance}
 #overlay-root .management-window .payroll-toolbar .personnel-name{color:var(--ui-hot-gold)}
+.office-petition{display:grid;gap:12px;color:var(--ui-text);line-height:1.65}
+.office-petition p{margin:0;text-wrap:pretty}
+.office-petition .office-choice{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding:10px 0;border-block-start:1px solid var(--ui-border)}
+.office-choice>div{flex:1 1 18em}
+.office-petition :is(strong,b){color:var(--ui-hot-gold)}
+.office-choice small{display:block;color:var(--ui-muted);font-size:14px}
+#overlay-root .payroll-table .office-link{font-family:inherit;max-width:18em;text-align:left;min-height:30px;padding:0;border:none;background:transparent;color:var(--ui-hot-gold);cursor:pointer}
+#overlay-root .payroll-table .office-link:hover{text-decoration:underline}
+#overlay-root .payroll-table .office-link span{display:inline-block;margin-left:2px}
+@media (max-height:480px) and (min-width:680px){
+ .office-petition{gap:4px;line-height:1.36;font-size:14px}
+ .office-petition .office-choice{padding:4px 0}
+ .office-choice small{font-size:13px}
+}
 .career-request{display:block;color:var(--ui-hot-gold);font-size:.86em;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
 @media (min-width:740px) and (max-height:480px){
  #overlay-root .payroll-table .personnel-table td:has(.career-request){padding-block:1px}

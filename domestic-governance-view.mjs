@@ -68,7 +68,7 @@ export function domesticWorkLink(s,c,a,label){
   if(lead&&!x?.paused&&(x?.remaining??p?.days)>1)rows.push(['可用机会','',opportunitySource(lead)+'，'+opportunityBenefit(lead)]);
  }
  if(profile&&!x?.paused){
-  rows.push(['督办太守','',OFFICER_BY_ID[profile.officerId].name],
+  rows.push([profile.officerId===c.governor?'督办太守':'督办都督','',OFFICER_BY_ID[profile.officerId].name],
    ['当前督办','',supervisionLabel(profile,{...pick,chance})]);
  }
  for(const r of x?.supervision||[])rows.push([OFFICER_BY_ID[r.officerId].name+'已督办','',r.days+' 天']);

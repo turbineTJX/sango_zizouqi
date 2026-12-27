@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 350,
-  "referenceHash": "d6cd1886f3f868eb0cd62a27b24799172b0d7a2f321f3cd95f3f6bf89a798f94",
+  "screenshots": 356,
+  "referenceHash": "f6f6582c7fe63fb42240dce50ae1e225dcd0dcc0e1fd5c3f0dc7bdb23a778c90",
   "items": [
     {
       "id": "action-115",
@@ -286,7 +286,8 @@
         "governor-supervision",
         "governor-duties",
         "governor-assigned",
-        "traits-architect"
+        "traits-architect",
+        "office-governor"
       ]
     },
     {
@@ -294,7 +295,8 @@
       "name": "解除太守",
       "screenshots": [
         "governor-assigned",
-        "governor-removed"
+        "governor-removed",
+        "office-recall"
       ]
     },
     {
@@ -380,7 +382,10 @@
         "payroll-demotion",
         "career-petitions",
         "career-petitions-mobile",
-        "career-promotion"
+        "career-promotion",
+        "office-roster",
+        "office-district",
+        "office-district-mobile"
       ]
     },
     {
@@ -472,7 +477,8 @@
         "expedition-long-route",
         "expedition-landscape",
         "expedition-intelligence",
-        "expedition-intelligence-mobile"
+        "expedition-intelligence-mobile",
+        "office-leader"
       ]
     },
     {

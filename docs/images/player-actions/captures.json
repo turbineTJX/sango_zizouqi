@@ -4522,5 +4522,77 @@
     },
     "capturedAt": "2026-12-27T07:19:34.097Z",
     "sourceHash": "7047dbda77f353b0847fd155462393742f5bbd1aaa0c0a10a9e9cb0a8ecb18b6"
+  },
+  "office-roster": {
+    "title": "从薪册查看独立领军、出任太守和督领两城的请命",
+    "file": "images/player-actions/office-roster.webp",
+    "group": "officeCommand",
+    "sample": "演示局，预设荀彧在许昌任职60天，荀彧、陈群、张辽各在本方立功800点。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T09:07:34.605Z",
+    "sourceHash": "cfe00ed1d72fe8234d2862af00df378b4fd81ed6a598529c579e87bcbd02b4d1"
+  },
+  "office-district": {
+    "title": "荀彧兼督陈留前，比较许昌与陈留的督办变化",
+    "file": "images/player-actions/office-district.webp",
+    "group": "officeCommand",
+    "sample": "演示局，预设荀彧在许昌任职60天，荀彧、陈群、张辽各在本方立功800点。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T09:07:35.057Z",
+    "sourceHash": "cfe00ed1d72fe8234d2862af00df378b4fd81ed6a598529c579e87bcbd02b4d1"
+  },
+  "office-district-mobile": {
+    "title": "手机横屏核对都督职权、任期与婉拒代价",
+    "file": "images/player-actions/office-district-mobile.webp",
+    "group": "officeCommand",
+    "sample": "演示局，预设荀彧在许昌任职60天，荀彧、陈群、张辽各在本方立功800点。",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "capturedAt": "2026-12-27T09:07:35.457Z",
+    "sourceHash": "cfe00ed1d72fe8234d2862af00df378b4fd81ed6a598529c579e87bcbd02b4d1"
+  },
+  "office-recall": {
+    "title": "提前收权保留太守职位，确认前核对忠诚代价",
+    "file": "images/player-actions/office-recall.webp",
+    "group": "officeCommand",
+    "sample": "演示局，预设荀彧在许昌任职60天，荀彧、陈群、张辽各在本方立功800点。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T09:07:37.841Z",
+    "sourceHash": "cfe00ed1d72fe8234d2862af00df378b4fd81ed6a598529c579e87bcbd02b4d1"
+  },
+  "office-governor": {
+    "title": "陈群请任陈留太守，核对在任期限与旧职变动",
+    "file": "images/player-actions/office-governor.webp",
+    "group": "officeCommand",
+    "sample": "演示局，预设荀彧在许昌任职60天，荀彧、陈群、张辽各在本方立功800点。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T09:07:39.043Z",
+    "sourceHash": "cfe00ed1d72fe8234d2862af00df378b4fd81ed6a598529c579e87bcbd02b4d1"
+  },
+  "office-leader": {
+    "title": "张辽请领军，从请命页筹划许昌出征",
+    "file": "images/player-actions/office-leader.webp",
+    "group": "officeCommand",
+    "sample": "演示局，预设荀彧在许昌任职60天，荀彧、陈群、张辽各在本方立功800点。",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T09:07:39.932Z",
+    "sourceHash": "cfe00ed1d72fe8234d2862af00df378b4fd81ed6a598529c579e87bcbd02b4d1"
   }
 }
