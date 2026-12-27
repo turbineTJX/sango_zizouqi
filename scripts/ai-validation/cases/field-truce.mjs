@@ -13,7 +13,8 @@ export async function exercise({source,save}){
 
  const {planStrategicAI}=await load('strategic-ai');
  const {factionsHostile}=await load('diplomacy-relations');
- const {evaluateDiplomaticProposal}=await load('diplomatic-proposals');
+ const {clauseError,evaluateDiplomaticProposal}=await load('diplomatic-proposals');
+ const {BALANCE_TERMS}=await load('data/design/diplomacy-rules');
  const checks={};
  const input=buildLocalCampaignInput(api,'four-cities');
  if(!api.nationalScenario(input.spec.id))api.registerCampaignAuditScenario(input);
@@ -25,14 +26,36 @@ export async function exercise({source,save}){
  }
  const offer=w=>w.campaign.diplomacy.proposals.find(p=>p.goal==='peace'&&p.status==='pending');
  const signed=(w,id)=>w.campaign.diplomacy.contracts.some(p=>p.id===id&&p.signedDay);
+ // The historical offers predate two-power armistices. Keep the original
+ // parties, price and field positions. Apply the same current term and
+ // payment-first dependency to both pending offers, never to a signed pact.
+ async function armisticeCheckpoint(day){
+  const w=validateCampaign(JSON.parse(await payrollFixture(source,'truce-four-cities-643-day'+day)));
+  const p=offer(w);
+  assert.deepEqual(p.factions,['yuan','cao']);
+  assert.deepEqual(p.approvals,{});assert.deepEqual(p.escrow,[]);
+  assert.deepEqual(p.clauses,[
+   {id:1,kind:'peace',from:'yuan',to:'cao',duration:60},
+   {id:2,kind:'nonaggression',from:'yuan',to:'cao',duration:60},
+   {id:3,kind:'nonaggression',from:'cao',to:'yuan',duration:60},
+   {id:4,kind:'gold',from:'yuan',to:'cao',amount:300}
+  ]);
+  const payment={...p.clauses[3],id:1};
+  assert.equal(payment.amount,BALANCE_TERMS.indemnity);
+  p.clauses=[payment,...p.clauses.slice(0,3).map((c,i)=>({
+   ...c,id:i+2,duration:BALANCE_TERMS.armisticeDays,after:[payment.id]
+  }))];
+  assert.equal(clauseError(w,p),null);
+  return serializeCampaign(w);
+ }
  advanceTo(121);
  // Record the new timeline independently of the decision test. On the
  // original v74 four-city seed 643 run, a 300-gold proposal was pending
- // after 120 days. Its unedited checkpoint preserves that exact decision.
+ // after 120 days. Preserve its timing and the actual military situation.
  const today=offer(s);
  if(!today){
   assert.equal(s.campaign.day,121);
-  s=validateCampaign(JSON.parse(await payrollFixture(source,'truce-four-cities-643-day121')));
+  s=validateCampaign(JSON.parse(await armisticeCheckpoint(121)));
   assert.equal(s.campaign.day,121);
   assert.equal(s.campaign.scenarioId,input.spec.id);
  }
@@ -43,7 +66,7 @@ export async function exercise({source,save}){
  // Exact planning checkpoint from a06e1d0d, four-cities, seed 643, day 341.
  // In the expanded economy the army is already in combat by this date and
  // there is no second offer. Replay the actual pending offer under live rules.
- const checkpoint=await payrollFixture(source,'truce-four-cities-643-day341');
+ const checkpoint=await armisticeCheckpoint(341);
  s=validateCampaign(JSON.parse(checkpoint));
  assert.equal(s.campaign.day,341);
  assert.equal(s.campaign.scenarioId,input.spec.id);

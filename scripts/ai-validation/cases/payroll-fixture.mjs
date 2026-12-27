@@ -15,13 +15,16 @@ export async function payrollFixture(source,name){
  const {RULES_VERSION}=await load('combat-rules');
  const {initializeStipends}=await load('officer-salaries');
  const {expectedGrade}=await load('talent-core');
- const {validateCampaign,serializeCampaign}=await load('strategic-campaign');
+ const {newWarDamage}=await load('war-recovery');
+ const {CAMPAIGN,validateCampaign,serializeCampaign}=await load('strategic-campaign');
  const data=gunzipSync(await readFile(join(source,'tests/fixtures',name+'.json.gz')));
  const state=JSON.parse(data),c=state.campaign;
  assert.equal(c.version,74);
  assert.equal(state.rulesVersion,171);
+ assert.throws(()=>validateCampaign(state),/存档不是当前规则版本/);
  assert.ok(c.battles.every(b=>b.settled));
  assert.equal(c.stipends,undefined);
+ assert.equal(c.districts,undefined);
  assert.ok(state.cities.every(t=>t.payroll.arrears===0));
  // Fixed bonds and tactics are copied into troops, observations and battle
  // templates. Refresh only those copies, retaining the original evidence.
@@ -46,10 +49,19 @@ export async function payrollFixture(source,name){
    p.grade=expectedGrade(state,p.personId,p.factionId,p.mode);
   }
  });
- state.rulesVersion=RULES_VERSION;c.version=75;
+ // No exchange, watch duty or economic war damage occurred under these
+ // checkpoints' rules. Do not replay completed battles, assign new guards
+ // or refresh intelligence from the current (partly hidden) world.
+ for(const view of Object.values(c.vision.factions))view.dispatches={};
+ for(const town of state.cities)Object.assign(town.domestic,{war:newWarDamage(),watch:[]});
+ for(const battle of c.battles)battle.cityWatch=0;
+ state.rulesVersion=RULES_VERSION;c.version=CAMPAIGN.version;
  const snapshot=serializeCampaign(state);
  // No treasury, person, order, RNG or date from the checkpoint may change.
- state.rulesVersion=171;c.version=74;delete c.stipends;
+ state.rulesVersion=171;c.version=74;delete c.stipends;delete c.districts;
+ for(const view of Object.values(c.vision.factions))delete view.dispatches;
+ for(const town of state.cities){delete town.domestic.war;delete town.domestic.watch;}
+ for(const battle of c.battles)delete battle.cityWatch;
  for(const [unit,assignments] of previous)Object.assign(unit,assignments);
  for(const p of Object.values(c.talent.projects))delete p.grade;
  assert.ok(JSON.stringify(state)===JSON.stringify(JSON.parse(data)),name);

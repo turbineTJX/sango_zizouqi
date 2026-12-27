@@ -108,7 +108,12 @@ export async function exercise({source,save}) {
  Object.assign(donor,{governor:'shao',farm:5,grain:45000,gold:20000});
  const {assignDomestic,beginDomesticTurn,assignmentFor}=await load('domestic.mjs');
  assert.equal(assignDomestic(queued,donor.id,'technology',guardId,{scheduled:true,faction}),null);
+ // Keep the paid technology assignment under explicit city management. An
+ // automatic review could make this officer the only food producer instead.
+ const {setCityFocus}=await load('faction-affairs.mjs');
+ assert.equal(setCityFocus(queued,donor.id,'balanced',{scheduled:true,faction}),null);
  beginDomesticTurn(queued);
+ assert.equal(assignmentFor(queued,guardId).direction,'technology');
  const paidId=assignmentFor(queued,guardId).action.id;
  assert.ok(requestFactionOrder(queued,faction,order,'after').queued);
  planStrategicAI(queued);

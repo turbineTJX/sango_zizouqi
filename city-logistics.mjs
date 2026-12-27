@@ -1,4 +1,4 @@
-import {supplyRoutingWorld,withIntelligenceQueries} from './strategic-vision.mjs';
+import {supplyRoutingWorld,withIntelligenceQueries,isIntelligenceView} from './strategic-vision.mjs';
 import {withRoadQueries} from './road-network.mjs';
 import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
 import {cityRecurringIncome} from './city-income.mjs';
@@ -92,8 +92,21 @@ export function cityFoodRequirement(s,c,days=ECONOMY_RULES.budget.days,{supplies
   // A depot only supplies armies of its own faction. No such army means this
   // city pays garrison food alone; unrelated factions need no route forecast.
   if(!s.armies.some(a=>!a.disbanded&&a.faction===c.owner))return Math.ceil(localFoodUse(c)*days);
-  supplies=citySupplyBudgets(s);
+  return withCitySupplyQueries(s,()=>{
+   // Most domestic candidates are not supplying a field army. Only an
+   // actual depot's own side can draw here. A dated report may have a
+   // different owner, so never apply this shortcut to projected cities.
+   if(!isIntelligenceView(s)&&s.cities.includes(c)){
+    const own=readCitySupplyBudgets(s,false,c.owner);
+    if(!own.some(x=>x.link?.source===c.id))return Math.ceil(localFoodUse(c)*days);
+   }
+   // Once there is a withdrawal, all traffic competes for road capacity.
+   return foodFromDepot(s,c,days,citySupplyBudgets(s));
+  });
  }
+ return foodFromDepot(s,c,days,supplies);
+}
+function foodFromDepot(s,c,days,supplies){
  if(!supplies.some(x=>x.link?.source===c.id))return Math.ceil(localFoodUse(c)*days);
  return Math.ceil(localFoodUse(c)*days+forecastArmySupply(s,{days,supplies}).cities[c.id].grain);
 }

@@ -49,6 +49,7 @@ export function withIntelligenceQueries(s,evaluate){
 }
 const clone=x=>structuredClone(x);
 export const visionEnabled=s=>!!s.campaign?.vision;
+export const isIntelligenceView=s=>!!s[origin];
 export function visionPosition(s,o){
  return o.travel?travelPosition(s,o):mapNode(s,o.location);
 }

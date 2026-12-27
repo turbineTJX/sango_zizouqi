@@ -25,16 +25,20 @@ export function capturePreference(id,g){
  return 0;
 }
 
-// Only an already budgeted, hypothetical city detachment can be discounted.
+// Allow the style's limited marching tolerance for a budgeted hypothetical
+// detachment or fully funded columns approaching a visible last stronghold.
 // Keep the full recorded requirement intact so successive reviews never
 // ratchet down the margin or weaken the next operation's admission test.
-export function committedAssaultHolds({approach='balanced',ratio,required,allMarching,fresh,previousRelief,opposition,recovery,lossShare}){
+export function committedAssaultHolds({approach='balanced',ratio,required,allMarching,fresh,previousRelief,opposition,recovery,lossShare,jointFinalAssault=false}){
  const margin=FACTION_STRATEGIES[approach].margin;
+ const coveredAssault=jointFinalAssault&&recovery.currentCoverage>=1&&recovery.projectedCoverage>=1.5
+  &&!opposition.reinforcementPower&&!opposition.reinforcements.length&&!opposition.lateArrivals?.length;
+ const expectedDetachment=opposition.reinforcementPower>0&&opposition.reinforcementPower<=previousRelief
+  &&opposition.reinforcements.length>0&&opposition.reinforcements.every(r=>r.kind==='city');
  return margin>0&&allMarching&&fresh&&required<=1.25
   &&ratio>=Math.max(R.tempo.minimumContinuationAdvantage,required-margin)
-  &&opposition.reinforcementPower>0&&opposition.reinforcementPower<=previousRelief
-  &&!opposition.contestingPower&&opposition.reinforcements.length>0
-  &&opposition.reinforcements.every(r=>r.kind==='city')
+  &&(coveredAssault||expectedDetachment)
+  &&!opposition.contestingPower
   &&!opposition.lateArrivals?.some(r=>r.kind==='approaching')
   &&recovery.feasible&&recovery.currentCoverage>=.4&&recovery.projectedCoverage>=1
   &&lossShare<=R.temperament.maximumLossShare;

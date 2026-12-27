@@ -2,7 +2,8 @@ import {cityBudget} from '../city-budget.mjs';
 import {citySupplyBudgets,forecastArmySupply} from '../city-logistics.mjs';
 import {withPlanningQueries} from '../planning-queries.mjs';
 import {ECONOMY_RULES} from '../data/design/economy-rules.mjs';
-import {rankOfficerCandidates} from '../officer-recommendation.mjs';
+import {rankOfficerCandidates,compareRecommendations} from '../officer-recommendation.mjs';
+import {readQueryCache} from '../read-query-scope.mjs';
 import {cityForce} from '../city-units.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
 import {cityFoodReserve} from '../domestic-state.mjs';
@@ -14,7 +15,22 @@ import {FACTION_STRATEGIES} from './faction-methods.mjs';
 const OFFENSIVE=ECONOMY_RULES.ai.offensive;
 export const ownArmy=(s,f,id)=>s.armies.find(a=>a.faction===f&&!a.disbanded&&a.units.some(u=>u.id===id));
 export function plannedCombatForce(s,c,units){
- const role=key=>rankOfficerCandidates(s,units,{task:'role',role:key,city:c.id})[0]?.unit.id;
+ // The same officers appear in many prefixes and columns. Rank individual
+ // candidates once per city and read scope, never by officer id alone.
+ function role(key){
+  const request={task:'role',role:key,city:c.id};
+  const cities=readQueryCache(s,'planned-role-'+key);
+  if(!cities)return rankOfficerCandidates(s,units,request)[0]?.unit.id;
+  if(!cities.has(c))cities.set(c,new Map());
+  const rows=cities.get(c);
+  let best;
+  for(const u of units){
+   if(!rows.has(u))rows.set(u,rankOfficerCandidates(s,[u],request)[0]);
+   const row=rows.get(u);
+   if(!best||compareRecommendations(row,best)<0)best=row;
+  }
+  return best?.unit.id;
+ }
  return {...cityForce(c),units,leader:role('leader'),advisor:role('advisor')};
 }
 export function factionStrategicProfile(s,faction){

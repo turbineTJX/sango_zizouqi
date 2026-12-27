@@ -58,6 +58,20 @@ test('未出动的城内援兵只允许一次小幅偏差，实际援军、断�
   assert.equal(committedAssaultHolds({...facts,...change}),false);
 });
 
+test('两路攻向最后据点的在途容差仍要求整补充足、无增援、各路持续前进',()=>{
+ const facts={approach:'balanced',ratio:1.19,required:1.2,allMarching:true,fresh:true,jointFinalAssault:true,previousRelief:0,
+  opposition:{reinforcementPower:0,contestingPower:0,reinforcements:[],lateArrivals:[]},
+  recovery:{feasible:true,currentCoverage:1.2,projectedCoverage:1.8},lossShare:.45};
+ const original=structuredClone(facts);
+ assert.ok(committedAssaultHolds(facts));
+ assert.deepEqual(facts,original);
+ for(const change of [{approach:'guard'},{jointFinalAssault:false},{ratio:1.12},{allMarching:false},{fresh:false},{lossShare:.6},
+  {recovery:{...facts.recovery,currentCoverage:.9}},{recovery:{...facts.recovery,projectedCoverage:1.4}},
+  {recovery:{...facts.recovery,feasible:false}},{opposition:{...facts.opposition,lateArrivals:[{kind:'city'}]}},
+  {opposition:{...facts.opposition,contestingPower:1}},{opposition:{...facts.opposition,reinforcementPower:1,reinforcements:[{kind:'approaching'}]}}])
+  assert.equal(committedAssaultHolds({...facts,...change}),false,JSON.stringify(change));
+});
+
 test('各打法均执行合法出兵、旬内不重选、已知压倒性增兵时停止进攻',()=>{
  for(const strategy of ids){
   const {s,target}=planningFront();

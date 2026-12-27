@@ -29,7 +29,8 @@ export function personnelCityProfile(s,c,{departing=[]}={}){
  const area=personnelCityFront(s,c),front=area.role==='front',ignore=new Set(departing);
  const available=cityPersonnel(s,c.id).filter(o=>!o.unit.mission&&!o.unit.scouting&&!diplomaticAssignment(s,o.unit.id)&&(ignore.has(o.unit.id)||!plannedOfficer(s,o.unit.id)&&!pendingDomesticOrder(s,o.unit.id)));
  const military=u=>officerRecommendation(s,u,{task:'expedition',city:c.id}).score;
- const keepOfficerIds=front?[...available].sort((a,b)=>military(b.unit)-military(a.unit)||a.unit.id.localeCompare(b.unit.id)).slice(0,rules().frontKeepOfficers).map(o=>o.unit.id):[];
+ const keepOfficerIds=front?available.map(({unit})=>({id:unit.id,score:military(unit)}))
+  .sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,rules().frontKeepOfficers).map(o=>o.id):[];
  const guards=available.filter(o=>o.cityUnit&&o.unit.troops>0).map(o=>o.unit);
  return {...area,keepOfficerIds,guards,
   minimumGuardUnits:front?Math.min(rules().frontGuardUnits,guards.length):0,

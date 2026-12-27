@@ -79,8 +79,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:55.954Z",
-      "note": "桃园、合肥五步和回放的实际图片与对应条目未改变，只读路网不改变战场提示。",
+      "reviewedAt": "2026-12-27T23:43:31.049Z",
+      "note": "初战、历史战役与回放的步骤、实拍及入口均未变。持续进攻仅作用于普通模式战略筹划。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -167,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -259,8 +259,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -342,8 +342,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:55.954Z",
-      "note": "桃园、合肥五步和回放的实际图片与对应条目未改变，只读路网不改变战场提示。",
+      "reviewedAt": "2026-12-27T23:43:31.049Z",
+      "note": "初战、历史战役与回放的步骤、实拍及入口均未变。持续进攻仅作用于普通模式战略筹划。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart"
@@ -420,8 +420,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -498,8 +498,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -549,8 +549,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -632,8 +632,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -722,8 +722,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -773,8 +773,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -851,8 +851,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -930,8 +930,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1008,8 +1008,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1112,8 +1112,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -1221,8 +1221,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:15.894Z",
-      "note": "查人、查军团及保留预算界面不显示内部查路过程，六方向与缺粮提示的步骤和实拍仍一致。",
+      "reviewedAt": "2026-12-27T23:43:18.611Z",
+      "note": "空闲人员、军团查找使用原入口和筛选。预算沿用实际薪俸、调金和全体过路军团需求，离开只读比较即重算。核对原图的按钮和预留项仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1326,8 +1326,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:15.894Z",
-      "note": "查人、查军团及保留预算界面不显示内部查路过程，六方向与缺粮提示的步骤和实拍仍一致。",
+      "reviewedAt": "2026-12-27T23:43:18.611Z",
+      "note": "空闲人员、军团查找使用原入口和筛选。预算沿用实际薪俸、调金和全体过路军团需求，离开只读比较即重算。核对原图的按钮和预留项仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1437,8 +1437,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
@@ -1561,8 +1561,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1668,8 +1668,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1773,8 +1773,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1896,8 +1896,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2025,8 +2025,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2154,8 +2154,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2279,8 +2279,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2403,8 +2403,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2530,8 +2530,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2658,8 +2658,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2793,8 +2793,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2919,8 +2919,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3042,8 +3042,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3165,8 +3165,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3288,8 +3288,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3382,8 +3382,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:15.894Z",
-      "note": "查人、查军团及保留预算界面不显示内部查路过程，六方向与缺粮提示的步骤和实拍仍一致。",
+      "reviewedAt": "2026-12-27T23:43:18.611Z",
+      "note": "空闲人员、军团查找使用原入口和筛选。预算沿用实际薪俸、调金和全体过路军团需求，离开只读比较即重算。核对原图的按钮和预留项仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3503,8 +3503,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -3610,8 +3610,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3710,8 +3710,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3806,8 +3806,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3904,8 +3904,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4002,8 +4002,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4100,8 +4100,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4198,8 +4198,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4307,8 +4307,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:24.547Z",
-      "note": "核对出征、守军调整、讨伐的路线与核阅，未改道路方向、选路顺序、可见情报和费用。",
+      "reviewedAt": "2026-12-27T23:43:21.698Z",
+      "note": "核对出征选人、临时编制、讨伐和确认图。军团长与军师保持原推荐顺序，自动整补不替玩家选择或提交部队。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4411,8 +4411,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:24.547Z",
-      "note": "核对出征、守军调整、讨伐的路线与核阅，未改道路方向、选路顺序、可见情报和费用。",
+      "reviewedAt": "2026-12-27T23:43:21.698Z",
+      "note": "核对出征选人、临时编制、讨伐和确认图。军团长与军师保持原推荐顺序，自动整补不替玩家选择或提交部队。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4510,8 +4510,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4615,8 +4615,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:24.547Z",
-      "note": "核对出征、守军调整、讨伐的路线与核阅，未改道路方向、选路顺序、可见情报和费用。",
+      "reviewedAt": "2026-12-27T23:43:21.698Z",
+      "note": "核对出征选人、临时编制、讨伐和确认图。军团长与军师保持原推荐顺序，自动整补不替玩家选择或提交部队。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
@@ -4713,8 +4713,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4814,8 +4814,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4914,8 +4914,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5014,8 +5014,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5113,8 +5113,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5212,8 +5212,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:28.971Z",
-      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "reviewedAt": "2026-12-27T23:43:24.932Z",
+      "note": "核对行军模式、编制、拆分、整补人数与费用、运输和接力图。前线整补仅影响电脑的旬初人选，玩家仍逐队决定，原有核阅和扣费适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5311,8 +5311,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:28.971Z",
-      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "reviewedAt": "2026-12-27T23:43:24.932Z",
+      "note": "核对行军模式、编制、拆分、整补人数与费用、运输和接力图。前线整补仅影响电脑的旬初人选，玩家仍逐队决定，原有核阅和扣费适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5410,8 +5410,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:28.971Z",
-      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "reviewedAt": "2026-12-27T23:43:24.932Z",
+      "note": "核对行军模式、编制、拆分、整补人数与费用、运输和接力图。前线整补仅影响电脑的旬初人选，玩家仍逐队决定，原有核阅和扣费适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5509,8 +5509,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5608,8 +5608,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:28.971Z",
-      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "reviewedAt": "2026-12-27T23:43:24.932Z",
+      "note": "核对行军模式、编制、拆分、整补人数与费用、运输和接力图。前线整补仅影响电脑的旬初人选，玩家仍逐队决定，原有核阅和扣费适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5701,8 +5701,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5794,8 +5794,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:28.971Z",
-      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "reviewedAt": "2026-12-27T23:43:24.932Z",
+      "note": "核对行军模式、编制、拆分、整补人数与费用、运输和接力图。前线整补仅影响电脑的旬初人选，玩家仍逐队决定，原有核阅和扣费适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5888,8 +5888,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:28.971Z",
-      "note": "核对行军、整编拆分与运输，公开路段代价和调度控件不变，原图仍对应各步。",
+      "reviewedAt": "2026-12-27T23:43:24.932Z",
+      "note": "核对行军模式、编制、拆分、整补人数与费用、运输和接力图。前线整补仅影响电脑的旬初人选，玩家仍逐队决定，原有核阅和扣费适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5982,8 +5982,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6080,8 +6080,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6179,8 +6179,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6277,8 +6277,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6371,8 +6371,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:33.384Z",
-      "note": "核对单队编制、调任、增援驻守、待执行军令等流程，行军顺序和补给规则不变，手册无需换图。",
+      "reviewedAt": "2026-12-27T23:43:40.207Z",
+      "note": "核对编制、调任、增援、驻守、分批运粮及等待命令图。军团实到判定、留守、共用路段和执行时机对玩家操作无改动。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6480,8 +6480,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -6590,8 +6590,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6698,8 +6698,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -6809,8 +6809,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6917,8 +6917,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7025,8 +7025,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7133,8 +7133,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7241,8 +7241,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7349,8 +7349,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7457,8 +7457,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7551,8 +7551,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7646,8 +7646,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7741,8 +7741,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7835,8 +7835,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:38.073Z",
-      "note": "外交路线仍独立核对通行条件，俘虏、履约及宝物步骤和页面未变。",
+      "reviewedAt": "2026-12-27T23:43:43.439Z",
+      "note": "核对批准条款、履约、俘虏与宝物操作。仅测试按当前两强休兵条款装配历史提案，实际交涉条件与页面未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7903,8 +7903,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7970,8 +7970,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8038,8 +8038,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8105,8 +8105,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8176,8 +8176,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8244,8 +8244,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:51.371Z",
-      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "reviewedAt": "2026-12-27T23:43:27.995Z",
+      "note": "核对出阵顺序、攻守站位、战场信息、范围军略、切线和战果图。旬初战略评估不改战场任命、施放或呈现。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8312,8 +8312,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8381,8 +8381,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8449,8 +8449,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:51.371Z",
-      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "reviewedAt": "2026-12-27T23:43:27.995Z",
+      "note": "核对出阵顺序、攻守站位、战场信息、范围军略、切线和战果图。旬初战略评估不改战场任命、施放或呈现。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -8517,8 +8517,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8584,8 +8584,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8651,8 +8651,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8718,8 +8718,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8812,8 +8812,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:51.371Z",
-      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "reviewedAt": "2026-12-27T23:43:27.995Z",
+      "note": "核对出阵顺序、攻守站位、战场信息、范围军略、切线和战果图。旬初战略评估不改战场任命、施放或呈现。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8910,8 +8910,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9003,8 +9003,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9103,8 +9103,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9203,8 +9203,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:51.371Z",
-      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "reviewedAt": "2026-12-27T23:43:27.995Z",
+      "note": "核对出阵顺序、攻守站位、战场信息、范围军略、切线和战果图。旬初战略评估不改战场任命、施放或呈现。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9303,8 +9303,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9399,8 +9399,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9492,8 +9492,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:51.371Z",
-      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "reviewedAt": "2026-12-27T23:43:27.995Z",
+      "note": "核对出阵顺序、攻守站位、战场信息、范围军略、切线和战果图。旬初战略评估不改战场任命、施放或呈现。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -9589,8 +9589,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:24:51.371Z",
-      "note": "复核布阵、战斗、军略选区、切换战线与战报。路网查询不涉及战场坐标或回放呈现。",
+      "reviewedAt": "2026-12-27T23:43:27.995Z",
+      "note": "核对出阵顺序、攻守站位、战场信息、范围军略、切线和战果图。旬初战略评估不改战场任命、施放或呈现。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9685,8 +9685,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:04.920Z",
-      "note": "核对守城准备、援军军议、后备入场和战后补任，战场命令与地图只读查询分开，图示和步骤未变。",
+      "reviewedAt": "2026-12-27T23:43:46.445Z",
+      "note": "核对自定义战役、守城、任命、援军、后备入场、撤离和战后补任图。电脑在旬初是否继续进攻不改变战斗操作与校验。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9805,8 +9805,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9919,8 +9919,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -10036,8 +10036,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -10151,8 +10151,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:20.219Z",
-      "note": "核对城市管理与侦察选路，仍按本方可见信息和独立的通行条件查路，入口、步骤和图示未变。",
+      "reviewedAt": "2026-12-27T23:43:37.150Z",
+      "note": "核对城市、内政委任、查看情报、侦察、推进和奏报实拍。仍按本势力视野显示，旬内执行已下军令，收入和费用字段未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -10264,8 +10264,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:24:55.954Z",
-      "note": "桃园、合肥五步和回放的实际图片与对应条目未改变，只读路网不改变战场提示。",
+      "reviewedAt": "2026-12-27T23:43:31.049Z",
+      "note": "初战、历史战役与回放的步骤、实拍及入口均未变。持续进攻仅作用于普通模式战略筹划。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10376,8 +10376,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10428,8 +10428,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:00.408Z",
-      "note": "读写、覆盖、删除仍操作原存档，缓存不会写入存档。手册图示不变。",
+      "reviewedAt": "2026-12-27T23:43:34.073Z",
+      "note": "存档新建、读取、覆盖和删除步骤不变。只读比较数据不入档，旧存档仍被拒绝，历史检查点仅供测试。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10481,8 +10481,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:00.408Z",
-      "note": "读写、覆盖、删除仍操作原存档，缓存不会写入存档。手册图示不变。",
+      "reviewedAt": "2026-12-27T23:43:34.073Z",
+      "note": "存档新建、读取、覆盖和删除步骤不变。只读比较数据不入档，旧存档仍被拒绝，历史检查点仅供测试。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10534,8 +10534,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:00.408Z",
-      "note": "读写、覆盖、删除仍操作原存档，缓存不会写入存档。手册图示不变。",
+      "reviewedAt": "2026-12-27T23:43:34.073Z",
+      "note": "存档新建、读取、覆盖和删除步骤不变。只读比较数据不入档，旧存档仍被拒绝，历史检查点仅供测试。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10586,8 +10586,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10638,8 +10638,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10690,8 +10690,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10752,8 +10752,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -10806,8 +10806,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T20:25:09.311Z",
-      "note": "复核普通开局、观战、重试、存档交换、编辑器及设置。只在单轮读取中共享道路数据，未改变菜单或文件格式。",
+      "reviewedAt": "2026-12-27T23:43:49.438Z",
+      "note": "普通开局、全 AI 观察与轮换打法、编辑器、重试、读写交换及设置图均沿用。电脑改变在途复核时的选择，打法名称与交互未改。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

@@ -2,9 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,supplyConnection,dailyConsumption,serializeCampaign,advanceCampaignDay,activeBattles} from '../strategic-campaign.mjs';
 import {intelligenceWorld,supplyRoutingWorld,updateVision} from '../strategic-vision.mjs';
-import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries} from '../city-logistics.mjs';
+import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries,cityFoodRequirement} from '../city-logistics.mjs';
 import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 
+test('local food demand matches full road allocation for supplying and idle depots under fog',()=>{
+ const s=newCampaign(81,'guandu-200'),own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye');
+ own.supply=enemy.supply=0;
+ for(const location of ['ye','xuchang']){
+  enemy.location=location;
+  updateVision(s);
+  for(const world of [s,intelligenceWorld(s,'cao'),intelligenceWorld(s,'yuan')]){
+   const supplies=citySupplyBudgets(world);
+   const cities=world.cities.filter(c=>c.owner==='cao'||c.owner==='yuan');
+   const full=cities.map(c=>cityFoodRequirement(world,c,10,{supplies}));
+   assert.deepEqual(withCitySupplyQueries(world,()=>cities.map(c=>cityFoodRequirement(world,c,10))),full);
+  }
+ }
+});
 test('a funded front forecast uses own armies only while observed opposition remains on the map',()=>{
  const s=newCampaign(81,'guandu-200'),own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye');
  enemy.location=own.location;updateVision(s);

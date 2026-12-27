@@ -1,5 +1,5 @@
 import {STRATEGIC_SUPPORT_RULES as SUPPORT} from '../data/design/strategic-support-rules.mjs';
-import {intelligenceWorld} from '../strategic-vision.mjs';
+import {intelligenceWorld,withIntelligenceQueries} from '../strategic-vision.mjs';
 import {adjacentCityPath,cityRoads} from '../road-network.mjs';
 import {armySupplyCapacity} from '../army-supply.mjs';
 import {CAMPAIGN_TIME} from '../campaign-calendar.mjs';
@@ -159,7 +159,7 @@ export function waitingForCityRelief(s,c){
 export function reviewMacroDefense(s,faction,{availableUnits,commandUnits,cancelPlan,record,expeditionTiming},lightOfficers=lightReliefOfficers(s)){
  musterMacroDefense(s,faction);
  const shortfalls=[];
- const cities=s.cities.filter(c=>c.owner===faction).map(c=>({c,rows:macroDefenseThreats(s,c)})).filter(x=>x.rows.length).sort((a,b)=>b.rows.reduce((n,r)=>n+r.power,0)-a.rows.reduce((n,r)=>n+r.power,0)||a.c.id.localeCompare(b.c.id));
+ const cities=withIntelligenceQueries(s,()=>s.cities.filter(c=>c.owner===faction).map(c=>({c,rows:macroDefenseThreats(s,c)}))).filter(x=>x.rows.length).sort((a,b)=>b.rows.reduce((n,r)=>n+r.power,0)-a.rows.reduce((n,r)=>n+r.power,0)||a.c.id.localeCompare(b.c.id));
  for(const {c,rows} of cities){
   const enemy=rows.reduce((n,r)=>n+r.power,0);
   let field=localPower(s,c);

@@ -70,7 +70,11 @@ export function assessStrategicOpposition(s,{faction,target,approachDays,siegeDa
  const view=intelligenceWorld(s,faction),c=view.cities.find(c=>c.id===target.id),rules=PLANNING.opposition;
  const local=observedCityDefense(view,c,power),window=approachDays+Math.min(rules.maxBattleDays,Math.max(rules.minimumBattleDays,siegeDays));
  const potential=[];
- for(const a of [...view.armies.filter(a=>!a.disbanded),...view.cities.filter(c=>c.id!==target.id&&c.units.some(u=>u.troops>0)).map(cityForce)]){
+ // Do not build a full garrison and rank commanders for depots that cannot
+ // participate. Keep the same field-before-city order for eligible forces.
+ const depots=view.cities.filter(t=>t.id!==target.id&&t.owner!==faction&&t.owner!=='neutral'
+  &&(c.owner==='neutral'||t.owner===c.owner)&&t.units.some(u=>u.troops>0));
+ for(const a of [...view.armies.filter(a=>!a.disbanded),...depots.map(cityForce)]){
   if(a.faction===faction||a.faction==='neutral'||!a.units.some(u=>u.troops>0))continue;
   if(view.campaign.battles.some(b=>!b.settled&&b.armyIds.includes(a.id)))continue;
   const defender=a.faction===c.owner,contesting=c.owner==='neutral'&&factionsHostile(s,a.faction,faction);
