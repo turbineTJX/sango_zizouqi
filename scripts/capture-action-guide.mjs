@@ -211,7 +211,7 @@ const groups={
  async quickStart(){
   const guided=async key=>page.locator('[data-opening-hint="'+key+'"]').waitFor();
   await load(null,'从首页进入合肥之战，保留初始布阵');
-  await page.waitForLoadState('networkidle');await shot('lobby','第一次玩，选经营城池或先打一仗');
+  await page.waitForLoadState('networkidle');await shot('lobby','经营城池或单场作战');
   await page.getByRole('button',{name:'新手指引'}).click();await guided('start');
   await shot('start-guide','新手指引跟随实际游戏按钮');
   await click('campaign-lobby');await guided('hefei');
@@ -221,26 +221,26 @@ const groups={
   await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
   await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready',null,{timeout:60000});
   await shot('first-battle','默认阵容已就位，左下角开战');
-  await click('pause');await page.locator('.lesson-instruction span').waitFor();
+  await click('pause');await page.locator('[aria-label="暂停"]').first().waitFor();
   await click('speed');await click('speed');
   await page.locator('.modal-footer [data-lesson="xiapi"]').waitFor({timeout:180000});
   await shot('first-result','合肥守城成功，战报中可重试或进入下一战');
   await load(null,'从首页进入官渡风云，曹操按默认顺序统一委任');
-  await click('strategy');await guided('scenario');
+  await click('strategy');await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').waitFor();
   await shot('first-scenario','选择 200 年官渡风云');
   await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').click();
-  await page.locator('.ruler-strip [data-faction="cao"]').click();await guided('launch');
+  await page.locator('.ruler-strip [data-faction="cao"]').click();await page.locator('[data-action="launch-national"]:enabled').waitFor();
   await shot('first-faction','选曹操，保留观战未勾选');
   await click('launch-national');await page.locator('.opening-plan').waitFor({timeout:60000});
   await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
   await guided('domestic');await shot('guide','首旬筹划，先点内政');
   await click('faction-domestic');await guided('appoint');await shot('first-appoint','保持补缺顺序，点统一委任');
-  await click('faction-appoint');await guided('return');
+  await click('faction-appoint');await page.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.textContent)>0);
   assert.ok(Number(await page.locator('.staffing-summary [role="status"] b').innerText())>0);
   await shot('first-return','核对已委任人数，关闭内政');
   await click('close');await guided('turn');await shot('first-turn','回到地图，点进行');
   await click('campaign-begin');await page.locator('.harvest-strip>summary').waitFor({timeout:90000});
-  await guided('harvest');await page.locator('.harvest-strip>summary').click();await shot('first-harvest','下一旬展开收获栏，查看收支');
+  await page.locator('.teamwork-notice').waitFor({state:'hidden'});await page.locator('.harvest-strip>summary').click();await shot('first-harvest','下一旬展开收获栏，查看收支');
  },
  async briefing(){
   await captureCustomEditor();await captureCustomArmy();await captureCustomReview();

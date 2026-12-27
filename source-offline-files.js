@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "b8c1563193e4998fa75b1c58a6db958e493f96aa68b697058386536cfac8c1b6",
+  "revision": "8ec5045c3fdc031bc0f874d5e9896cd407b037bc3b19bf1ead0cf1bf7ceb86f4",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -650,7 +650,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
     "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
     "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-    "app.js": "915d1f04954d9d650d6e20cfcdfacfb9f123f1e6b6c168e2292a9fbc7325e270",
+    "app.js": "e761f4783727080621156fcc2e7841647592f3c2a88ac8ac04f21b11aebeedc3",
     "appointment-methods.mjs": "ee31b00b2219d4a2f1efa6560c2441b1571e3107e6a7e81fef19062b64de1c58",
     "aptitude-display.mjs": "70ce9cb7b3fec5646f193394cb179ecf4fad47910a00e152bc77e58e854d6d9c",
     "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -994,11 +994,11 @@ self.SANGO_SOURCE_OFFLINE = {
     "officer-voice-lines.mjs": "5299289c2ffe9896692ca0fa7dfc213445d1358702039af7883f9f6184f66d54",
     "officer-voice-player.mjs": "bee907304272c4e1334b5a829f12b2b3a7bf8b73c93fe4dedb97be314f03f0fe",
     "officer-voice-roster.mjs": "37ff2f64c8afc40e3d2fd8ae26d13fbb920c6f5eaec50b3614d24c4b66a2014b",
-    "opening-guide.mjs": "3d3c4ecfd87aa89e12be51143428d55065481d16cb5ab274e2339c0c273334c2",
+    "opening-guide.mjs": "a481896251184a6a87967a482af0dd0d63eb047492a3f85c6d38755c4e20fb83",
     "opening-scout-lesson.mjs": "2990caec322e25488ada80fd6003ca2ceb194ae2afd6d8861aced86fa876dbcd",
     "page-guide-targets.mjs": "d58925b3935e8cefadf002ed2db9d00ed74802d05d750a3507649016ffc4aca8",
-    "page-guide-view.mjs": "9d31339aca5e1d083244c0b707780494275f6da59cc5330fa218fc7a39245b14",
-    "page-guides.css": "0a3ee3ad8d16f80f6ed3ee49908313f3254802f6b2f738554f4491610c4e7573",
+    "page-guide-view.mjs": "b136825bf0dfa8f87f5b4a82333c2ca97b1cf892a7a2fc2298594d6859ad81b7",
+    "page-guides.css": "26e6a8bfea4db9961552249d5846c6fd42d4e890d8e90cb3920e13ab0c5d1a19",
     "page-guides.mjs": "d3e90b44bb08200493f7a23a77cc4cba7db730f18149e342963a19f4d477b0b3",
     "passives.mjs": "4734ceaff8549ca656b18dfa7514d1aee32aa56665694713fd6562d957a3287d",
     "payroll-view.mjs": "6d9f53d3c03cdfb74b11266f6f7d60831fe4b746a28c133802122b3765cedb34",

@@ -5,7 +5,13 @@ import {icon} from './ui-icons.mjs';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const coachLines={
- map:['点己方城池打开命令。','筹划时点“内政”，给各城安排人手。侦察和出征可以稍后再做。','点“进行”，日期才会走。遇到内政提案，选“同意”或“暂缓”。十天后看收获栏。','拖动地图，滚轮缩放。点“定位”回到所选对象。'],
+ modes:['首战推荐合肥。','选君主，经营城池。','从存档继续。'],
+ scenarios:['初次推荐官渡风云。','悬停预览版图。','继续上次的进度。'],
+ factions:['初次可选曹操。','亲自下令请勿勾选观战。','点城池或武将查详情。'],
+ custom:['在合肥之战点“进入布阵”。'],
+ deployment:['拖动部队换位。','拖动后备部队上场。','点羁绊图标查效果。','左下角人像打开军议。','部队自动作战，军略由你下令。'],
+ map:['点己方城池打开命令。','到“内政”安排人手。','点“进行”推进日期。','拖动地图，滚轮缩放。'],
+ affairs:['按补缺顺序自动选人。','点右上角 × 返回地图。'],
  domestic:['选择委任方向。','点空缺岗位选人。','点在任武将可换人或解除任职。','点岗位查看事务进度。'],
  appoint:['选择空缺的方向。','按岗位所需能力挑选武将。','确认任命。'],
  city:['查看本城库存和驻军。','在地图上选中本城，点“委任”。','从本城信息卡进入“军事”，选择“出征”。','在据点详情打开“收支预算”。'],
@@ -155,7 +161,6 @@ export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,o
  function click(event){
   const button=event.target.closest?.('[data-guide-action]');
   if(!button){
-   if(event.target.closest?.('.harvest-strip>summary,[data-action="campaign-begin"]'))opening.collected();
    if(active?.id&&!root.contains(event.target)){
     const control=event.target.closest?.('button,a,input,select,summary,[role="button"],[data-action]');
     if(['pause','campaign-begin','campaign-run','start-battle','launch-custom'].includes(control?.dataset.action)){close();return;}

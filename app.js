@@ -1798,7 +1798,7 @@ async function act(action, el) {
     if(!campaignLesson(el.dataset.lesson))return;
     return launchScenario(historicalBattleDraft(el.dataset.lesson),{lessonId:el.dataset.lesson});
   }
-  if(action==='lesson-hints'){pageGuides.opening.toggleLesson();ui.lessonHintsOpen=!ui.lessonHintsOpen;updateBattle();return;}
+  if(action==='lesson-hints'){ui.lessonHintsOpen=!ui.lessonHintsOpen;updateBattle();return;}
   if(action==='dismiss-scout-lesson'&&scoutLessonStage(state)){
     delete state.campaign.openingScoutLesson;save();render();return;
   }
@@ -1953,7 +1953,7 @@ async function act(action, el) {
   else if (action === 'recruit') { const error = state.campaign?recruitCampaign(state,selectedArmy()?.id):recruit(state, selectedArmy()?.id); toast(error || '兵员已补充，粮草已拨付',error?'error':'confirm'); save(); render(); }
   else if (action === 'start-battle') { const error = startBattle(state); if (error) toast(error,'error'); else { ui.modal = null; ui.paused = true; ui.deploymentSelection = null; save(); render(); window.scrollTo(0, 0); } }
   else if(action==='retreat-batch-apply'){const value=$('[data-retreat-batch]').value,ids=ui.retreatBattleId===state.battle?.id?ui.retreatSelected:[];const error=configureCouncilRetreat(state.battle,ids,value===''?null:Number(value));if(error)toast(error,'error');else{syncCouncilDraft();save();}updateBattle();}
-  else if (action === 'pause' || action === 'tactical-pause') { if(battlePortrait.matches)return; if(ui.deploymentSelection){toast('请先确认或取消站位调整');return;} if(ui.areaDraft){toast('请先确认或取消军略选区');return;} if(isReinforcementCouncil(state.battle)){confirmReinforcementCouncil(state.battle);ui.deploymentSelection=null;ui.paused=false;} else if (isDeploying(state.battle)) { const error=lockDeployment(state.battle);if(error){toast(error,'error');return;} if(pageGuides.opening.deployed())ui.lessonHintsOpen=true; if(state.testScenario){state.testScenario.openingDeployment=captureScenarioDeployment(state.battle);recordScenarioFrame(state);}ui.deploymentSelection = null; ui.paused = false; } else ui.paused = !ui.paused; if(!ui.paused) ui.battlePanel=null; ui.lastTime = performance.now(); updateBattle(); save(); }
+  else if (action === 'pause' || action === 'tactical-pause') { if(battlePortrait.matches)return; if(ui.deploymentSelection){toast('请先确认或取消站位调整');return;} if(ui.areaDraft){toast('请先确认或取消军略选区');return;} if(isReinforcementCouncil(state.battle)){confirmReinforcementCouncil(state.battle);ui.deploymentSelection=null;ui.paused=false;} else if (isDeploying(state.battle)) { const error=lockDeployment(state.battle);if(error){toast(error,'error');return;} pageGuides.opening.deployed(); if(state.testScenario){state.testScenario.openingDeployment=captureScenarioDeployment(state.battle);recordScenarioFrame(state);}ui.deploymentSelection = null; ui.paused = false; } else ui.paused = !ui.paused; if(!ui.paused) ui.battlePanel=null; ui.lastTime = performance.now(); updateBattle(); save(); }
   else if(action==='show-council'){ui.councilOpen=!ui.councilOpen;updateBattle();}
   else if(action==='council-order'){const error=changeBattleCouncil(state.battle,{id:el.dataset.id,offset:Number(el.dataset.offset)});if(error)toast(error,'error');else{audio.play('confirm');ui.deploymentSelection=null;syncCouncilDraft();save();}updateBattle();}
   else if (action === 'reset-deployment') {ui.deploymentDraft=null; const error = resetDeployment(state.battle); if (error) toast(error,'error'); else { ui.deploymentSelection = null; updateBattle(); save(); } }

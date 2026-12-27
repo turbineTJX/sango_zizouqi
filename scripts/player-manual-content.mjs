@@ -89,7 +89,7 @@ const mapping=`
 查看或接管其他战线|battle-navigation battle-navigation-confirm battle-navigation-loading|战斗顶部切换视图 → 选其他战场或大地图 → 核对战斗将继续的提示 → 确认 → 加载完成自动继续|玩家同时只指挥一场；原场交 AI 继续作战，返回大地图也继续后台战斗。取消保留原场与播放状态；待部署、军议等仍须完成确认，读档不自动开播。
 核阅战果|battle-return lesson-review standalone-report reinforcement-report standalone-journal||普通模式亲自指挥结束后，回到地图会短暂显示本场胜负和本方余兵。没有待办时行军自动继续，遇到旬初筹划、军议或其他必办事项仍会暂停。展开“进阶战绩”可查进阶战法的交战日、武将、招式与实际结果。回放到命中时也会显示这条记录。在“战斗日志”中选“战况”，可查看近期每次溃败使哪些部队损失了多少战意。括号内是扣减瞬间的前后数值。战报保留最近300条。战意净变化与战法扣减不同时，两者合并显示，例如“战意净减 7（战法扣减 9）”。普通模式显示本场实际收回的伤兵，胜方合计包含接收的敌方伤兵。
 战后补任|postbattle-roles standalone-appointments standalone-journal|战后查看仍存军团的空缺职务 → 选择该军符合条件的现役武将 → 确认任命|确认前可打开战斗日志查阅战绩，返回后保留选择。
-开始普通模式|lobby first-scenario first-faction guide first-appoint first-return first-turn first-harvest opening-cities opening-officers|首页点“普通模式” → 选 200 年“官渡风云” → 点曹操，不勾“观战”，点“开始游戏” → 地图左侧点“内政” → 点“统一委任” → 看已委任人数，点右上角 × → 回地图点“进行” → 下一旬展开收获栏|首次游玩直接选模式，照着提示让各城开工，十天后看钱粮变化。筹划时日期不动，不用填满岗位或先派侦察。遇到内政提案可选“同意”或“暂缓”。下一旬想出兵，点有驻军的己方城，选“军事”再选“出征”。
+开始普通模式|lobby first-scenario first-faction guide first-appoint first-return first-turn first-harvest opening-cities opening-officers|首页点“普通模式” → 选 200 年“官渡风云” → 点曹操，不勾“观战”，点“开始游戏” → 地图左侧点“内政” → 点“统一委任” → 看已委任人数，点右上角 × → 回地图点“进行” → 下一旬展开收获栏|第一旬先安排钱粮。筹划时日期不动，不用填满岗位或先派侦察。遇到内政提案可选“同意”或“暂缓”。下一旬想出兵，点有驻军的己方城，选“军事”再选“出征”。
 全 AI 观察|scenarios observer-faction observer-map|首页 → 普通模式 → 选择剧本 → 选择观察势力 → 勾选“观战” → 开始观战|局中使用“切换视角”按钮改变观察势力，军政与战斗由 AI 安排。
 开始历史战役|lobby first-lesson first-battle first-result|首页点“战役模式” → 在第 1 战“合肥之战”点“进入布阵” → 沿用现有阵容，点左下“开战” → 看战报，获胜后可点“下一战”|首战要守住城门 7 天。部队会自动移动、攻击和施放战法。开战后点武将头像可暂停查看兵力。想练布阵，可在开战前点上方“前后排布阵”，把乐进拖到李典旁的空格。落位后松手即可。战后可点“同局重试”。
 编辑自定义战役|custom-editor custom-army custom-reinforcements custom-review|战役模式 → 下翻至“自定义战役” → 选择地图与场景 → 编制双方军团 → 按需添加援军 → 战前确认 → 进入布阵 → 开战|也可在历史战役卡上点“调整剧本”，将双方配置载入自定义战役。
@@ -109,7 +109,7 @@ const mapping=`
 导出当前进度|save-transfer archive-export-selection|设置 → 导出 → 对局中保存当前进度，首页选择要导出的存档|首页可按剧本、势力和日期选择本机存档。导出的正常存档可直接导入。“备份原件”会原样保留无法读取的记录，包括不完整的内容，不会修复文件。
 导入文件|save-transfer|设置 → 导入 → 选择 JSON 文件 → 校验通过后载入|校验期间可按 Esc 退出并保留原局，也可改选另一份文件。若本机写入失败，游戏会暂停，切换到后台仍保留原档。请先在设置中导出当前进度，再重试保存。
 调整声音与表现|settings
-查阅指引|start-guide guide desktop-manual-settings desktop-manual-catalogue||开局时直接操作发亮的按钮，提示会跟着变。点“跳过”或按 Esc 可结束教学。按 F1 查看完整页面指引时游戏暂停，箭头只翻阅说明。电脑版可从“设置”或“全部指引”打开“操作手册”，查找操作、切换及放大截图。点“返回游戏”或按 Esc 关闭手册。手机版保留页面指引。
+查阅指引|start-guide guide desktop-manual-settings desktop-manual-catalogue||短提示不暂停游戏。按 Esc 跳过。按 F1 查规则时暂停。电脑版可从“设置”或“全部指引”打开“操作手册”，查找操作、切换及放大截图。点“返回游戏”或按 Esc 关闭手册。手机版保留页面指引。
 设置指引偏好|settings guide
 查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次进入非教学战斗 → 入门 → 操作 → 先去布阵，开战后继续 → 用兵 → 状态 → 完成新手指引|指引期间暂停。点“关闭全部新手指引”、叉号或按 Esc 跳过剩余指引，后续不再自动弹出。右上问号可重看战场指引，F1 打开当前页面的分步导览。
 编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始游戏|七个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；初始条约不产生费用或功绩。游戏保留剧本及人物快照。
