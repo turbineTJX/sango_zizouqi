@@ -1,5 +1,6 @@
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
 import {chooseAssignment} from './assignment-picker-ui-helpers.mjs';
+import {nationalScenario} from '../national-scenarios.mjs';
 // Real UI captures for the maintained action guide. Isolated browser contexts
 // and labelled demonstration saves never touch a player's browser profile.
 import assert from 'node:assert/strict';
@@ -1293,7 +1294,7 @@ const groups={
   const table=page.locator('.task-personnel');
   assert.match(await table.innerText(),/−90金/);
   assert.match(await table.innerText(),/−\d+天/);
-  const method=table.locator('tr').filter({hasText:'甄氏'}).getByRole('button',{name:'常礼往来'});
+  const method=table.locator('tr').filter({hasText:'荀攸'}).getByRole('button',{name:'常礼往来'});
   await method.click();
   const envoyPlan=page.locator('dialog.list-detail');
   assert.match(await envoyPlan.innerText(),/吕虔/);assert.match(await envoyPlan.innerText(),/已省接洽费/);
@@ -1848,11 +1849,12 @@ const groups={
    validateCampaign(JSON.parse(serializeCampaign(s)));
   };
   assert.equal(dispatchScout(s,home,who('夏侯恩'),'junction:atlas-qiao:xuchang'),null);advance();
+  s.campaign.domestic.seed=4;
   assert.equal(assignDomestic(s,home,'technology',who('郭嘉')),null);advance();
   const {setDiplomaticGoal}=await import('../diplomacy.mjs');
   assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
-  const envoy=who('甄氏');assert.ok(assignDiplomat(s,envoy,'friendship').applied);
-  await load(s,'官渡，许昌研成商税法，甄氏将借夏侯恩探明的商路出使');
+  const envoy=who('荀攸');assert.ok(assignDiplomat(s,envoy,'friendship').applied);
+  await load(s,'官渡，许昌研成商税法，荀攸将借夏侯恩探明的商路出使');
   assert.equal(await page.locator('.teamwork-notice').count(),0);
   await page.evaluate(()=>document.fonts.ready);
   await click('campaign-begin');
@@ -1865,7 +1867,7 @@ const groups={
    await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
    return {text:el.innerText,pointer:getComputedStyle(el).pointerEvents,running:document.querySelector('.turn-seal').dataset.running};
   });
-  assert.match(shown.text,/夏侯恩.*甄氏/s);
+  assert.match(shown.text,/夏侯恩.*荀攸/s);
   assert.match(shown.text,/商税法/);assert.match(shown.text,/省 50 金/);
   assert.equal(shown.pointer,'none');assert.equal(shown.running,'true');
   await live.locator('.teamwork-person .has-art-portrait').last().waitFor();
@@ -1874,7 +1876,7 @@ const groups={
   assert.equal(await live.locator('.teamwork-person .has-art-portrait').count(),2);
   assert.ok((await live.locator('.teamwork-face').first().boundingBox()).width>=150);
   await page.waitForTimeout(730);
-  await shot('teamwork-live','夏侯恩探明商路，甄氏从许昌出使省下50金');
+  await shot('teamwork-live','夏侯恩探明商路，荀攸从许昌出使省下50金');
   assert.ok(await live.isVisible(),'即时提示应在实拍时可见');
   await live.waitFor({state:'detached',timeout:6000});
   advance();
@@ -1889,8 +1891,8 @@ const groups={
   const link=strip.locator('.teamwork-review button');
   await link.click();
   const dialog=page.locator('dialog.list-detail[open]');
-  assert.match(await dialog.innerText(),/商税法/);assert.match(await dialog.innerText(),/甄氏/);
-  const envoyScene=dialog.locator('.teamwork-scene').filter({hasText:'甄氏'}).filter({hasText:'夏侯恩'});
+  assert.match(await dialog.innerText(),/商税法/);assert.match(await dialog.innerText(),/荀攸/);
+  const envoyScene=dialog.locator('.teamwork-scene').filter({hasText:'荀攸'}).filter({hasText:'夏侯恩'});
   assert.equal(await envoyScene.count(),1);
   assert.equal(await envoyScene.locator('.teamwork-person').count(),2);
   assert.doesNotMatch(await dialog.innerText(),/[·→]/);
@@ -1963,6 +1965,7 @@ const groups={
   await shot('local-research-mobile','手机横屏查看商路期限与许昌研成后的用途');
   await detail.getByRole('button',{name:'返回',exact:true}).click();
   assert.deepEqual(await save(),before);
+  s.campaign.domestic.seed=4;
   assert.equal(assignDomestic(s,home,'technology',who('郭嘉')),null);advance();
   assert.ok(s.cities.find(c=>c.id===home).domestic.techs.includes('taxation'));
   const {setDiplomaticGoal}=await import('../diplomacy.mjs');
@@ -1985,9 +1988,9 @@ const groups={
   assert.match(await leads.innerText(),/夏侯恩/);assert.match(await leads.innerText(),/本城出使或开市/);
   await leads.getByRole('button',{name:'返回',exact:true}).click();
   await shot('local-envoys','许昌商路只用一次，比较使臣省钱或抢时间的效果');
-  const envoy=who('甄氏');assert.ok(assignDiplomat(s,envoy,'friendship').applied);advance();
+  const envoy=who('荀攸');assert.ok(assignDiplomat(s,envoy,'friendship').applied);advance();
   assert.equal(s.campaign.diplomacy.proposals.find(p=>p.officerId===envoy)?.introduction?.viaTech,'taxation');
-  await load(s,'官渡第31天，甄氏已经用掉上一份商路，夏侯恩准备从许昌侦察陈留');
+  await load(s,'官渡第31天，荀攸已经用掉上一份商路，夏侯恩准备从许昌侦察陈留');
   const saved=await save();
   await click('scout-open');await chooseAssignment(page,'#scout-city',home);await chooseAssignment(page,'#scout-officer',who('夏侯恩'));
   await page.locator('[data-command-city="chenliu"]').press('Enter');
@@ -2073,7 +2076,8 @@ const groups={
   assert.ok(await page.locator('#national-observer').isChecked());await shot('observer-faction','勾选观战');
   await click('national-strategies');await page.locator('[data-mode="mix"][data-action="strategy-distribute"]').click();
   const choices=page.locator('[data-faction-strategy]');
-  assert.deepEqual(await choices.evaluateAll(items=>items.map(i=>i.value)),['balanced','rush','guard','link']);
+  const cycle=['balanced','rush','guard','link'];
+  assert.deepEqual(await choices.evaluateAll(items=>items.map(i=>i.value)),nationalScenario('guandu-200').factions.map((_,i)=>cycle[i%cycle.length]));
   await shot('observer-strategies','为各势力交替分配四种策略');await click('strategy-confirm');
   await click('launch-national');await page.locator('.national-world').waitFor();const before=await save();assert.equal(before.campaign.allAI,true);
   assert.equal(before.campaign.ai.factions.yuan.approach,'rush');

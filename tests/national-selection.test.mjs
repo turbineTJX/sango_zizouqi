@@ -40,6 +40,6 @@ test('the two preview directories agree with the opening garrisons for every sce
 test('lobby requires scenario then faction and invalid faction cannot start',()=>{
  assert.doesNotMatch(nationalLobby(null),/data-action="launch-national"/);
  assert.match(nationalLobby(null,{step:'faction',scenarioId:'guandu-200'}),/data-action="launch-national" disabled/);
- assert.throws(()=>newCampaign(1,'guandu-200','force-2'),/剧本势力无效/);
- const s=newCampaign(1,'guandu-200','yuan');s.campaign.playerFaction='force-2';assert.throws(()=>restore(s),/玩家势力无效/);
+ assert.throws(()=>newCampaign(1,'guandu-200','force-11'),/剧本势力无效/);
+ const s=newCampaign(1,'guandu-200','yuan');s.campaign.playerFaction='force-11';assert.throws(()=>restore(s),/玩家势力无效/);
 });

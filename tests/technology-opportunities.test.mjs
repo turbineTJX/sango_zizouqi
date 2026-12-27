@@ -41,6 +41,7 @@ test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈�
  assert.equal(serializeCampaign(s),before);
  const without=structuredClone(s);delete without.campaign.domestic.leads;
  assert.notEqual(domesticOutlook(without,town(without),who(without,'郭嘉'),'technology').work?.targetId,'taxation');
+ s.campaign.domestic.seed=4;
  assert.equal(assignDomestic(s,c.id,'technology',u.id),null);
  turn(s);
  const result=s.campaign.domestic.events.find(e=>e.cityId===c.id&&e.result.reward?.technologyId==='taxation');
@@ -63,11 +64,11 @@ test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈�
  const actor=name=>({officerId:who(s,name).id,direction:'friendship',homeCity:c.id,faction:c.owner});
  const peek=name=>envoyOutlook(s,actor(name),who(s,name));
  const snapshot=serializeCampaign(s);
- assert.equal(peek('甄氏').date,31);assert.equal(peek('夏侯惇').date,31);
- assert.equal(peek('甄氏').fee,50);assert.equal(peek('夏侯惇').days,2);
+ assert.equal(peek('荀攸').date,31);assert.equal(peek('夏侯惇').date,31);
+ assert.equal(peek('荀攸').fee,50);assert.equal(peek('夏侯惇').days,2);
  assert.match(peek('夏侯惇').introEffect,/商税法/);assert.match(opportunityPanel(s,{envoys:true}),/沿途商路/);
  assert.equal(serializeCampaign(s),snapshot);
- const env=actor('甄氏'),pick=diplomaticCandidates(s,env)[0],policy=s.campaign.diplomacy.policies.cao;
+ const env=actor('荀攸'),pick=diplomaticCandidates(s,env)[0],policy=s.campaign.diplomacy.policies.cao;
  policy.feeBudget=0;assert.equal(prepareDiplomaticProposal(s,env,pick),null);
  assert.ok(availableOpportunity(s,c,u.id,'cash'));policy.feeBudget=600;
  assert.ok(assignDiplomat(s,env.officerId,env.direction).applied);

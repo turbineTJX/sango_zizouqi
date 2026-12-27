@@ -65,12 +65,12 @@ test('官渡许昌，斥候访路、开市引荐、派使、双方批准、回�
  assert.equal(setDiplomaticGoal(s,'friendship','sunce'),null);
  const saved=serializeCampaign(s);
  const outlook=name=>envoyOutlook(s,envoy(s,name),officer(s,name));
- assert.deepEqual([outlook('甄氏').fee,outlook('甄氏').days,outlook('甄氏').promise],[10,3,'名士荐书']);
+ assert.deepEqual([outlook('荀攸').fee,outlook('荀攸').days,outlook('荀攸').promise],[10,3,'名士荐书']);
  assert.deepEqual([outlook('夏侯惇').fee,outlook('夏侯惇').days,outlook('夏侯惇').promise],[100,1,'工匠来投']);
  assert.equal(serializeCampaign(s),saved);
  // Reusing the scout is legal, but does not add a third participant.
  assert.equal(outlook('夏侯恩').fee,25);
- const id=officer(s,'甄氏').id,relation=s.campaign.diplomacy.relations['cao:sunce']??0;
+ const id=officer(s,'荀攸').id,relation=s.campaign.diplomacy.relations['cao:sunce']??0;
  assert.ok(assignDiplomat(s,id,'friendship').applied);
  turn(s);s=restore(s);
  const p=s.campaign.diplomacy.proposals.find(p=>p.officerId===id);
@@ -183,6 +183,9 @@ test('人才与技术的选人预估只按已知线索，隐藏在野人数不�
 });
 test('全国推进保留实际引荐与付费接洽，未达门槛不能预签',()=>{
  const s=state(333),id='person-204',u=officer(s,'张绣','wan');
+ // Fix the applicant's job search and the opening hall construction roll.
+ Object.assign(s.campaign.talent.records[id],{phase:'SEEK',phaseUntilDay:181});
+ s.campaign.domestic.seed=1;
  assert.equal(assignDomestic(s,'wan','talent',u.id),null);
  turn(s);turn(s);
  assert.equal(willingness(s,id,'cao').sponsor.id,u.id);
@@ -233,8 +236,8 @@ function localTurn(s){
 }
 test('真实人物的举荐改变入仕意愿，首次访贤前不显示姓名，接洽要付费且须实际签约',()=>{
  let s=state(333);
- // 王朗归曹后，原局签下司马芝就会达到超编线。只在本城举荐测试里
- // 给许昌现役补一千人，留出两次签约的实际用人需求。上面的全国推进仍用原局。
+ // 固定胡车儿的求仕期，并为本城后续签约保留人手需求。
+ Object.assign(s.campaign.talent.records['person-204'],{phase:'SEEK',phaseUntilDay:181});
  officer(s,'曹操').troops+=1000;
  refreshTalentDemand(s,true);
  const id='person-204',u=officer(s,'张绣','wan');

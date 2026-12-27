@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import {NATIONAL_MAP_COUNTS,NATIONAL_SCENARIOS,nationalWorld,nationalRoster} from '../national-scenarios.mjs';
 import {newCampaign,findCampaignRoute,beginExecution,advanceCampaignDay,validateCampaign,serializeCampaign,orderCampaignArmy,splitCampaignArmy} from './helpers/auto-domestic-campaign.mjs';
 const restored=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
-// Legacy layouts retain initialization, topology and save checks.
+// Keep the two original openings covered even when their layouts change.
 // Natural combat timing is observed separately from mechanism regressions.
-for(const spec of NATIONAL_SCENARIOS.filter(s=>s.layout.startsWith('legacy'))){
+for(const spec of NATIONAL_SCENARIOS.filter(s=>['guandu-200','heroes-251'].includes(s.id))){
  test(`${spec.name}: connected national map, valid unique officers and reproducible saves`,()=>{
   const s=newCampaign(203,spec.id);assert.equal(s.cities.length,NATIONAL_MAP_COUNTS.city);assert.ok(s.cities.every(c=>c.kind==='city'));assert.deepEqual(['gate','port','junction'].map(k=>s.junctions.filter(c=>c.kind===k).length),[NATIONAL_MAP_COUNTS.gate,NATIONAL_MAP_COUNTS.port,nationalWorld(spec.id).junctions.filter(c=>c.kind==='junction').length]);
   for(const c of s.cities)assert.ok(findCampaignRoute(s,'xuchang',c.id),c.name);

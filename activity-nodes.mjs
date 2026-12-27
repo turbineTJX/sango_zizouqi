@@ -1,4 +1,5 @@
 import {ACTIONS,BUILDINGS} from './domestic-designs.mjs';
+import {GOVERNOR_SUPERVISION_RULES} from './data/design/domestic-actions.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
 import {mapNode} from './map-node-data.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
@@ -110,7 +111,7 @@ export function validateActivityNodes(s,fail){
    const g=r.supervision;
    fail(n.category==='domestic'&&['complete','failure'].includes(n.phase)&&ACTIONS[n.key]&&g&&Array.isArray(g.supervisors)&&g.supervisors.length&&
     g.supervisors.every(v=>v&&Object.hasOwn(OFFICER_BY_ID,v.officerId)&&Number.isSafeInteger(v.days)&&v.days>0&&v.days<=n.day)&&
-    new Set(g.supervisors.map(v=>v.officerId)).size===g.supervisors.length&&Number.isFinite(g.points)&&g.points>=0&&g.points<=25&&
+    new Set(g.supervisors.map(v=>v.officerId)).size===g.supervisors.length&&Number.isFinite(g.points)&&g.points>=0&&g.points<=GOVERNOR_SUPERVISION_RULES.maximum&&
     Number.isFinite(g.gain)&&g.gain>=0&&(g.gain>0?typeof g.metric==='string':g.metric===null),'太守督办凭据无效');
    if(g.grade!==undefined){
     const grades=['失败','部分达成','成功','出色'];

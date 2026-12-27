@@ -74,7 +74,7 @@ test('real water marching keeps the arrival port when a mid-river order changes 
  const old=JSON.parse(serializeCampaign(s));old.campaign.version=64;assert.throws(()=>validateCampaign(old),/重新开始/);
 });
 test('an army missing ships stays on its departure bank and can march back by land next turn',()=>{
- const s=newCampaign(617,'guandu-200'),home='town-9',port='town-60',across='town-71';
+ const s=newCampaign(617,'guandu-200','force-2'),home='town-9',port='town-60',across='town-71';
  const unit=mapNode(s,home).units.find(u=>u.troops>0&&!u.equipment.ship);
  assert.ok(unit);
  assert.deepEqual(requestStrategicOrder(s,{kind:'expedition',cityId:home,officerIds:[unit.id],leader:unit.id,advisor:unit.id,target:across,route:[port,across]},'now'),{applied:true});
@@ -119,7 +119,7 @@ test('an army missing ships stays on its departure bank and can march back by la
  assert.equal(serializeCampaign(s),serializeCampaign(restored));
 });
 test('a save cannot place an unequipped army on a water road',()=>{
- const s=newCampaign(617,'guandu-200'),army=fieldFromCity(s,'town-9');
+ const s=newCampaign(617,'guandu-200','force-2'),army=fieldFromCity(s,'town-9');
  army.location='town-60';
  assert.equal(orderCampaignArmy(s,army.id,'town-71'),null);
  army.travel={from:army.location,to:'town-71',progress:0,road:'main'};

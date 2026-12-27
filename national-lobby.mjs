@@ -16,7 +16,7 @@ function scenarioCounts(world){
  const large=world.cities.filter(c=>c.citySize==='large').length;
  return `<dl class="scenario-counts"><div><dt>大城</dt><dd>${large}</dd></div><div><dt>小城</dt><dd>${world.cities.length-large}</dd></div><div><dt>关隘</dt><dd>${NATIONAL_MAP_COUNTS.gate}</dd></div><div><dt>港口</dt><dd>${NATIONAL_MAP_COUNTS.port}</dd></div></dl>`;
 }
-const leader=f=>OFFICER_BY_ID[NATIONAL_FACTIONS[f].leaderId]||Object.values(OFFICER_BY_ID).find(u=>u.sourceId===NATIONAL_FACTIONS[f].leaderSourceId)||Object.values(OFFICER_BY_ID).find(u=>u.name===NATIONAL_FACTIONS[f].name);
+const leader=f=>NATIONAL_FACTIONS[f].leaderId||Object.values(OFFICER_BY_ID).find(u=>u.sourceId===NATIONAL_FACTIONS[f].leaderSourceId)?.id;
 function map(spec,selected,w=nationalWorld(spec.id)){
  // Labels extend east. Draw eastern markers last so nearby names cannot intercept a city click.
  const cities=w.cities.filter(c=>c.kind==='city').sort((a,b)=>a.x-b.x);
@@ -39,6 +39,13 @@ const footer=`<footer class="selection-footer"><span>占领全部 ${NATIONAL_MAP
 // Exact imports of the two distributed Han packages are superseded. Keep
 // their saved games, editor documents and every modified work addressable.
 const hanImports=new Set([
+  "custom-play:han-guandu-200:41c6424a-4faadd3c",
+  "custom-play:han-heroes-251:2a393e78-67c1bcd8",
+  "custom-play:han-coalition-190:e5738f66-b24e6924",
+  "custom-play:han-warlords-194:6b814d94-f6d48130",
+  "custom-play:han-red-cliffs-208:2ba2c446-663679e2",
+  "custom-play:han-hanzhong-219:cdf741ae-8a0e7fb2",
+  "custom-play:han-all-heroes-251:c5a136d5-72b27bcd",
   "custom-play:han-garrisons-v1-guandu-200:91fe8bd1-45dde28f",
   "custom-play:han-regional-v1-guandu-200:182409af-f4046a13",
   "custom-play:han-garrisons-v1-heroes-251:e2f9f63c-23026fb0",
@@ -55,11 +62,17 @@ const hanImports=new Set([
   "custom-play:han-regional-v1-all-heroes-251:9aed3895-880c109f"
 ]);
 for(const row of Object.values(HAN_OPENINGS))hanImports.add(row.runtimeId);
+// Keep the historical timeline together, then both 251 openings. Other
+// series retain their own order, and player edits stay below the built-ins.
+const lobbyScenarios=[
+ ...BUILTIN_SCENARIOS.filter(s=>!s.series).sort((a,b)=>a.year-b.year),
+ ...BUILTIN_SCENARIOS.filter(s=>s.series)
+];
 
 export function nationalLobby(resume,draft={},customDocuments=[]){
  // A previous manual import of the exact same snapshot needs only one row.
  // Edits and copies have different runtime IDs and remain selectable.
- const scenarios=[...BUILTIN_SCENARIOS];
+ const scenarios=[...lobbyScenarios];
  for(const doc of customDocuments){
   const id=registerCustomScenario(doc);
   if(!hanImports.has(id)&&!scenarios.some(s=>s.id===id))scenarios.push(nationalScenario(id));
@@ -99,7 +112,7 @@ export function bindScenarioPreviews(root,decorate){
  list.addEventListener('focusin',preview);
 }
 function nationalLobbyInCatalog(resume,draft,scenarios){
- const spec=nationalScenario(draft.scenarioId)||BUILTIN_SCENARIOS[0],forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
+ const spec=nationalScenario(draft.scenarioId)||scenarios[0],forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
  const nav=`<header class="selection-header"><h1>${forceStep?(draft.allAI?'选择视角':'选择势力'):'选择剧本'}</h1>${forceStep?`<span>${spec.year} 年 · ${esc(spec.name)}</span>`:''}<button class="text-button" data-action="${forceStep?'national-back':'lobby'}">${forceStep?'返回剧本':'返回'}</button>${!forceStep?'<button class="button secondary" data-action="scenario-editor">剧本编辑器</button>':''}</header>`;
  const world=nationalWorld(spec.id);
  if(!forceStep)return `<main class="campaign-lobby national-lobby selection-screen">${nav}
@@ -116,7 +129,7 @@ function nationalLobbyInCatalog(resume,draft,scenarios){
  return `<main class="campaign-lobby national-lobby selection-screen">${nav}
   <section class="force-stage">
    <div class="force-showcase">${selected?`
-    <div class="ruler-portrait" data-art-portrait="${esc(leader(selected)?.id)}" data-art-scene="detail"><span>${esc(f.short)}</span></div>
+    <div class="ruler-portrait" data-art-portrait="${esc(leader(selected))}" data-art-scene="detail"><span>${esc(f.short)}</span></div>
     <div class="force-summary"><h2>${esc(f.name)}</h2>
      ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog">${label}<b>${count}</b>${icon('chevron')}</button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
     </div>`:portraits(spec)}
@@ -125,7 +138,7 @@ function nationalLobbyInCatalog(resume,draft,scenarios){
   </section>
   <nav class="ruler-strip" aria-label="${observer?'选择视角':'选择势力'}">${spec.factions.map(id=>{
    const ruler=NATIONAL_FACTIONS[id];
-   return `<button data-action="select-national-faction" data-faction="${id}" aria-label="选择${esc(ruler.name)}" aria-pressed="${selected===id}" style="--force-color:${ruler.color}"><i data-art-portrait="${esc(leader(id)?.id)}"><span>${esc(ruler.short)}</span></i><b>${esc(ruler.name)}</b></button>`;
+   return `<button data-action="select-national-faction" data-faction="${id}" aria-label="选择${esc(ruler.name)}" aria-pressed="${selected===id}" style="--force-color:${ruler.color}"><i data-art-portrait="${esc(leader(id))}"><span>${esc(ruler.short)}</span></i><b>${esc(ruler.name)}</b></button>`;
   }).join('')}</nav>
   <section class="selection-confirm">
    <label><input id="national-observer" type="checkbox" ${observer?'checked':''}>观战</label>
@@ -162,7 +175,7 @@ export function nationalStrategyMarkup(draft,choices){
 }
 
 function portraits(spec){
- return `<div class="scenario-portraits" aria-hidden="true">${spec.factions.slice(0,3).map(id=>`<div data-art-portrait="${esc(leader(id)?.id)}" data-art-scene="portrait"><span>${esc(NATIONAL_FACTIONS[id].name)}</span></div>`).join('')}</div>`;
+ return `<div class="scenario-portraits" aria-hidden="true">${spec.factions.slice(0,3).map(id=>`<div data-art-portrait="${esc(leader(id))}" data-art-scene="portrait"><span>${esc(NATIONAL_FACTIONS[id].name)}</span></div>`).join('')}</div>`;
 }
 
 function openingForce(spec,faction,world){

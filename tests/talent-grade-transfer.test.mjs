@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {afterGanNingDefects} from './helpers/guandu-defection.mjs';
 import {newCampaign,serializeCampaign,settleCityEconomy,validateCampaign} from '../strategic-campaign.mjs';
 import {ACTIONS,assignDomestic,assignmentFor,beginDomesticTurn,cancelDomestic,domesticOutlook,setDomesticAutoApprove} from '../domestic.mjs';
 import {mapNode} from '../road-network.mjs';
@@ -14,7 +15,7 @@ const project=s=>s.campaign.talent.projects[talentKey(id,f)];
 const ready=s=>persuasionEligibility(s,id,f,city);
 const actual=s=>talentEligibility(s,id,f,city,'persuade');
 function scenario(){
- const s=newCampaign(417,'guandu-200',f);
+ const s=afterGanNingDefects();
  s.campaign.domestic.loyalty[id]=67;
  observeFixtureCity(s,origin,f,100);
  return s;
@@ -71,13 +72,17 @@ test('张辽及与原主极亲近者须低于五十，旧交和真实缺人各�
  assert.equal(check().reason,'loyal');
  const other=scenario();
  assert.equal(transferLoyaltyLimit(other,id,old),70);
+ const scholar=other.campaign.idle.find(o=>o.location==='town-29'&&o.unit.id==='person-34');
+ const officer=servingPeople(other).get('person-68').unit;
+ officer.intellect=65;
+ scholar.location=scholar.unit.homeCity='town-30';
  const vacancy=()=>talentEligibility(other,'person-666',old,'town-29','persuade');
  other.campaign.domestic.loyalty['person-666']=49;
  assert.equal(vacancy().transferPath,'vacancy');
  other.campaign.talent.demands[old].demand=1;
  assert.equal(vacancy().transferPath,'vacancy');
  assert.equal(vacancy().fit.role,'研究','全势力人手充足，本城仍缺研究人才');
- const substitute=servingPeople(other).get('person-125').unit;
+ const substitute=officer;
  for(const k of ['leadership','force','intellect','politics','charm'])substitute[k]=90;
  assert.equal(vacancy().ok,false,'本城也有替手时不能用缺人理由改仕');
 });
@@ -159,7 +164,7 @@ test('签约复核忠诚、官阶、引荐人与预算，失效后不自动监�
 });
 
 test('实发才加任职忠诚，连续三月欠俸后可以洽谈，原主补发能在签约前留人',()=>{
- const s=newCampaign(417,'guandu-200',old),home=mapNode(s,origin),zero={gold:0,grain:0,manpower:0};
+ const s=afterGanNingDefects(old),home=mapNode(s,origin),zero={gold:0,grain:0,manpower:0};
  assert.equal(assignDomestic(s,origin,'military',id),null);
  const r=s.campaign.talent.records[id],loyalty=()=>s.campaign.domestic.loyalty[id];
  r.workedDays=29;

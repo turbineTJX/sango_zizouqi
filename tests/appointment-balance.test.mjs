@@ -137,6 +137,7 @@ test('吴只有严白虎和严舆，自动分管商农，合办军务不必先�
  const profile=cooperationProfile(s,...roster,ACTIONS.recruit);
  assert.equal(profile.relation,50);assert.equal(pairFactor(profile),3);
  assert.equal(pairFactor(cooperationProfile(s,...roster,ACTIONS.fair)),1);
+ restrictWork(c,'military','build_barracks');
  post('military','严白虎','严舆');beginDomesticTurn(s);finishDomesticDay(s);
  const r=s.campaign.domestic.cooperation[c.id+':military'];
  assert.equal(r.actionKey,'build_barracks');assert.ok(r.actual>6&&r.actual<7);
@@ -158,7 +159,7 @@ test('本城只驻一人也能统一委任，不从邻城借人或自行领用�
 });
 
 test('商税法与商路按实到地点计费，三人接力可省九成接洽费，凭据有上限',()=>{
- const {s,c,who}=fixture(),scout=who('夏侯恩'),worker=who('吕虔'),envoy=who('甄氏');
+ const {s,c,who}=fixture(),scout=who('夏侯恩'),worker=who('吕虔'),envoy=who('荀攸');
  c.domestic.techs.push('taxation');
  const road=createOpportunity(s,c,'market',scout.id,{siteId:'chenliu'});
  s.campaign.day=11;

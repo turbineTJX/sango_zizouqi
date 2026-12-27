@@ -14032,14 +14032,13 @@
     },
     {
       "id": "custom-53414e474f2026121300000000000022",
-      "state": "free",
-      "cityId": "atlas-pingyang",
+      "state": "serving",
+      "faction": "force-21",
+      "cityId": "atlas-lishi",
+      "level": 1,
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 251,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 251,
         "month": 1,
         "day": 1
@@ -14253,14 +14252,13 @@
     },
     {
       "id": "custom-53414e474f2026121300000000000037",
-      "state": "free",
-      "cityId": "jinyang",
+      "state": "serving",
+      "faction": "force-21",
+      "cityId": "atlas-changzi",
+      "level": 1,
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 251,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 251,
         "month": 1,
         "day": 1
@@ -15599,7 +15597,7 @@
     {
       "id": "custom-53414e474f2026121300000000000128",
       "state": "free",
-      "cityId": "town-32",
+      "cityId": "atlas-wuchang",
       "debutDate": {
         "year": 251,
         "month": 1,
@@ -15612,5 +15610,48 @@
       }
     }
   ],
-  "diplomacy": []
+  "diplomacy": [
+    {
+      "a": "force-2",
+      "b": "force-12",
+      "state": "neutrality",
+      "relation": 55,
+      "days": 60
+    },
+    {
+      "a": "force-4",
+      "b": "force-42",
+      "state": "neutrality",
+      "relation": 62,
+      "days": 60
+    },
+    {
+      "a": "force-32",
+      "b": "force-33",
+      "state": "neutrality",
+      "relation": 45,
+      "days": 60
+    },
+    {
+      "a": "force-34",
+      "b": "force-35",
+      "state": "neutrality",
+      "relation": 42,
+      "days": 60
+    },
+    {
+      "a": "force-27",
+      "b": "force-28",
+      "state": "neutrality",
+      "relation": 51,
+      "days": 60
+    },
+    {
+      "a": "force-3",
+      "b": "force-9",
+      "state": "neutrality",
+      "relation": 35,
+      "days": 60
+    }
+  ]
 }

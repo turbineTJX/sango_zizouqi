@@ -27,7 +27,7 @@ test('route days and fees are shared by the endpoint table, map summary and alwa
 });
 
 test('ordered scouting stops and a detour to an existing city quote the same trip without losing a draft',()=>{
- const s=newCampaign(203,'coalition-190'),before=serializeCampaign(s),city='chenliu',officer='yu';
+ const s=newCampaign(203,'coalition-190'),before=serializeCampaign(s),city='chenliu',officer='person-447';
  const w='junction:chenliu:xuchang',y='junction:atlas-qiao:xuchang',end='xuchang';
  const pick=(draft,id)=>scoutPointPlan(s,draft,scoutSelection(s,draft),id);
  for(const points of [[w,y,end],[end,y]]){

@@ -111,8 +111,8 @@ test('an earlier physician reserves the expected discharge, with room for a seco
  const s=newCampaign(417,'guandu-200'),c=s.cities.find(t=>t.id==='luoyang');
  setBuildingLevel(c,'clinic',1);c.wounded=1297;
  for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='technology'&&key!=='heal')c.domestic.cooldowns[key]=99;
- assert.equal(assignDomestic(s,c.id,'technology','person-226'),null);beginDomesticTurn(s);
- const first=assignmentFor(s,'person-226');assert.equal(first.action.key,'heal');
+ assert.equal(assignDomestic(s,c.id,'technology','person-462'),null);beginDomesticTurn(s);
+ const first=assignmentFor(s,'person-462');assert.equal(first.action.key,'heal');
  dailySupply(s);finishDomesticDay(s);s.campaign.day++;
  assert.equal(c.wounded,1081);assert.equal(first.action.remaining,4);
  const second={cityId:c.id,direction:'technology',officerId:'person-234',lastKey:null,failures:0};
@@ -124,7 +124,7 @@ test('a physician whose clinic was destroyed before completion spends no medicin
  const s=newCampaign(417,'guandu-200'),city=s.cities.find(c=>c.id==='luoyang');
  setBuildingLevel(city,'clinic',1);city.wounded=5000;city.grain=10000;
  for(const [key,def] of Object.entries(ACTIONS))if(def.direction==='technology'&&key!=='heal')city.domestic.cooldowns[key]=99;
- const id='person-226';
+ const id='person-462';
  assert.equal(assignDomestic(s,city.id,'technology',id),null);beginDomesticTurn(s);
  const job=assignmentFor(s,id).action;
  assert.equal(job.key,'heal');

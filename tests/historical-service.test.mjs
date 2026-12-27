@@ -34,7 +34,10 @@ test('志向名单使用正式编号和实际势力，未给缺席主家或自�
   const rows=nationalPersonnel(spec.id,nationalWorld(spec.id).cities);
   for(const p of rows)if(expected[p.id]&&p.state==='serving')assert.equal(p.faction,expected[p.id],spec.id+' '+p.id);
  }
- assert.equal(firstService(newCampaign(417,'guandu-200'),'person-99'),null);
+ const guandu=newCampaign(417,'guandu-200');
+ assert.equal(firstService(guandu,'person-99'),null);
+ assert.equal(servingPeople(guandu).get('person-99').faction,'force-2');
+ assert.equal(firstService(guandu,'person-396'),'force-2');
  assert.equal(firstService(newCampaign(417,'heroes-251'),id),null);
  const doc=createScenarioDocument('coalition-190');
  doc.name='自建讨董';
@@ -68,7 +71,7 @@ test('求仕须本人走到，封路不通报，途中无位置，报名不入�
 
 test('本城接待按预览收费，普通接洽两次，失败冷却，满进度仍复核线索且不能重复签约',()=>{
  const s=world(),p=applicant(s),c=s.cities.find(c=>c.id===p.cityId);
- const u=s.campaign.idle.find(o=>o.location===c.id&&o.faction==='cao'&&o.unit.id==='person-255').unit;
+ const u=s.campaign.idle.find(o=>o.location===c.id&&o.faction==='cao'&&o.unit.id==='person-447').unit;
  const snapshot=serializeCampaign(s),plan=domesticOutlook(s,c,u,'talent');
  assert.equal(plan.work.targetId,id);
  assert.equal(plan.cost,30);

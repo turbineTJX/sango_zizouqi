@@ -42,7 +42,7 @@ function verifySettlement(s,expected){
  }
 }
 
-for(const [label,id,load] of [['loaded convoy','person-662',cargo],['unarmed transfer','person-119',empty]]){
+for(const [label,id,load] of [['loaded convoy','person-662',cargo],['unarmed transfer','person-470',empty]]){
  test(label+' bills the source on the road and the destination only after arrival, including reload',()=>{
   const s=newCampaign(57123,'red-cliffs-208','sunquan');
   const original=Object.fromEntries([source,waypoint,target].map(key=>[key,cityBudget(s,city(s,key),{includeWork:false}).payroll.gold]));
@@ -111,7 +111,7 @@ test('a saved convoy uses its dispatch city, including while waiting to unload a
 });
 
 test('a light transfer redirected after the destination falls keeps its source payroll until the new arrival',()=>{
- const s=newCampaign(57123,'red-cliffs-208','sunquan'),id='person-119',lost='atlas-jingkou';
+ const s=newCampaign(57123,'red-cliffs-208','sunquan'),id='person-470',lost='atlas-jingkou';
  const original=cityPayroll(s,city(s,source)).gold;
  const outbound=dispatch(s,id,empty,lost);
  advancePersonnel(s,outbound);
@@ -133,7 +133,7 @@ test('a light transfer redirected after the destination falls keeps its source p
 });
 
 test('saved transfer origins must identify a real city treasury',()=>{
- const s=newCampaign(57123,'red-cliffs-208','sunquan'),id='person-119';
+ const s=newCampaign(57123,'red-cliffs-208','sunquan'),id='person-470';
  dispatch(s,id,empty);
  const saved=serializeCampaign(s);
  for(const invalid of [undefined,'absent-city',s.junctions[0].id]){

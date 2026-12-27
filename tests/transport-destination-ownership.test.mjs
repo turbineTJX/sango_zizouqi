@@ -21,6 +21,19 @@ const restore = s => validateCampaign(JSON.parse(serializeCampaign(s)));
 
 function world(){
   const s = newCampaign(281,'guandu-200');
+  // This convoy leaves after Cao has retaken Xiapi. Move Zang Ba and
+  // the displaced defenders explicitly so both ends start on friendly soil.
+  const beihai=city(s,'town-8'),from=city(s,xiapi),refuge=city(s,'town-10');
+  for(const u of from.units.splice(0))refuge.units.push({...u,homeCity:refuge.id});
+  for(const o of s.campaign.idle.filter(o=>o.location===xiapi)){
+    o.location=refuge.id;o.unit.homeCity=refuge.id;
+  }
+  from.governor=null;
+  const index=beihai.units.findIndex(u=>u.id===commander);
+  assert.ok(index>=0);
+  const [unit]=beihai.units.splice(index,1);
+  from.units.push({...unit,homeCity:xiapi});
+  owner(s,xiapi,'cao');
   s.campaign.diplomacy.wars['cao:sunce'].active = false;
   return s;
 }
@@ -263,8 +276,7 @@ test('loss of a relay, final warehouse or cycle destination ends the old plan wi
 test('an empty return leg remains a convoy after losing its loading city and never debits a second batch',()=>{
   const s = world(), id = 'person-195', batch = {gold:0,grain:500,manpower:0};
   assert.equal(appointGovernor(s,carrier(s,id).location,null),null);
-  assert.equal(transferOfficer(s,id,pengcheng),null);
-  finish(s,id);
+  assert.equal(carrier(s,id).location,pengcheng);
   const startStock = stock(city(s,pengcheng)), targetStock = stock(city(s,zhongli));
   assert.equal(transferOfficer(s,id,zhongli,{cargo:batch,cycles:2}),null);
   const o = carrier(s,id);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {afterGanNingDefects} from './helpers/guandu-defection.mjs';
 import {newCampaign,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
 import {balanceOfPower,levyPartner,balanceOutlook,recentTruce} from '../diplomatic-balance.mjs';
 import {diplomaticCandidates,diplomaticOpening,clauseError,reviewFinalProposal,signProposal,
@@ -158,7 +159,9 @@ test('玩家与电脑守同一薪册，电脑须在旬初且有余金才替本�
  city.gold=9000;retainPaidStaff(s);assert.equal(pay.grade,4);assert.ok(gradeSalary(pay.grade)>gradeSalary(3));
 });
 test('苏飞久候时二阶待遇影响劝说，预览看不到对方诉求，也不能绕过忠诚门槛',()=>{
- const s=newCampaign(417,'guandu-200','sunce'),id='person-355',city='town-27',f='sunce';
+ const s=afterGanNingDefects(),id='person-355',city='town-27',f='sunce';
+ // Match full staffing so that the improved grade is the deciding factor.
+ s.campaign.talent.demands[f].demand=[...servingPeople(s).values()].filter(o=>o.faction===f).length;
  s.campaign.day=160;s.campaign.domestic.loyalty[id]=67;
  observeFixtureCity(s,'town-28',f,100);
  assert.equal(setRelationshipType(s,id,factionLord(s,'force-7'),'friendly',69),null);

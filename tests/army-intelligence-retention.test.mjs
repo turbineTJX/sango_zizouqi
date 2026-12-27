@@ -94,7 +94,7 @@ test('army memory rejects over-limit and invalid records, and valid disbanded ID
 test('diplomatic delivery conveys the original event date without creating or refreshing army observations',()=>{
   const s=newCampaign(682791,'guandu-200');
   const known=fieldFromCity(s,'town-12',{ids:['person-342']});
-  const hidden=fieldFromCity(s,'town-12',{ids:['person-399']});
+  const hidden=fieldFromCity(s,'town-12',{ids:['person-254']});
   known.location='ye';
   updateVision(s);
   known.location=hidden.location;
@@ -177,7 +177,7 @@ test('a passing scout keeps a dated army sighting after losing sight and bounds 
   assert.deepEqual(loadedContacts.find(c=>c.key===recent.key),recent);
 
   const loadedTask=scoutAssignment(loaded,'ju');
-  const returning=fieldFromCity(loaded,'town-12',{id:'a99',ids:['person-399']});
+  const returning=fieldFromCity(loaded,'town-12',{id:'a99',ids:['person-254']});
   returning.units.forEach(u=>u.equipment.ship='ship');
   Object.assign(returning,scoutVisionProxy(loaded,loadedTask),{target:loadedTask.targetCity,route:[...loadedTask.route]});
   nextDate(loaded);

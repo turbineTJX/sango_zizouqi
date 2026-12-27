@@ -7,6 +7,7 @@ import {decideDiplomaticProposal,lordCity,diplomaticApprovalError,approveDiploma
 import {requestStrategicOrder} from '../strategic-orders.mjs';
 import {diplomacyMarkup} from '../diplomacy-view.mjs';
 import {factionLord,servingPeople} from '../talent-core.mjs';
+import {transferOfficer,appointGovernor} from '../campaign-personnel.mjs';
 
 test('曹操带兵仍可批准购粮，刘表外出办事时双方仍从约定城市签署，不能绕过库存与归属',()=>{
  const s=newCampaign(281,'guandu-200');fundCities(s,9000);
@@ -15,6 +16,11 @@ test('曹操带兵仍可批准购粮，刘表外出办事时双方仍从约定�
  const {p}=proposeDiplomatic(s,{goal:'buyGrain',direction:'commerce',other:'force-7'});
  untilDiplomatic(s,()=>p.status==='pending'&&s.campaign.phase==='planning');
  const sites=structuredClone(p.sites),target='junction:chenliu:xuchang';
+ // Put Liu Biao on the road explicitly, independent of AI contact selection.
+ const liu=factionLord(s,'force-7'),options={scheduled:true,faction:'force-7'};
+ if(lordCity(s,'force-7').governor===liu)assert.equal(appointGovernor(s,sites['force-7'],null,options),null);
+ assert.equal(transferOfficer(s,liu,'town-29',options),null);
+ assert.equal(lordCity(s,'force-7'),null);
  assert.deepEqual(requestStrategicOrder(s,{kind:'expedition',cityId:sites.cao,officerIds:['cao'],leader:'cao',advisor:'cao',target,route:[target],policy:'auto'},'now'),{applied:true});
  assert.ok(servingPeople(s).get('cao').army);
  assert.ok(!lordCity(s,'cao'));
@@ -34,7 +40,9 @@ test('曹操带兵仍可批准购粮，刘表外出办事时双方仍从约定�
  assert.equal(beginExecution(read),null);assert.ok(advanceCampaignDay(read).dayEnded);
  const signed=read.campaign.diplomacy.contracts.find(q=>q.id===p.id);
  assert.ok(signed);assert.deepEqual(signed.sites,sites);
- assert.equal(servingPeople(read).get(factionLord(read,'force-7')).unit.mission.homeCity,sites['force-7']);
+ const moving=read.campaign.idle.find(o=>o.unit.id===liu);
+ assert.equal(moving.transferOrigin,sites['force-7']);
+ assert.equal(moving.destination,'town-29');
  assert.equal(signed.approvals.cao.controller,'player');
  assert.equal(signed.approvals['force-7'].controller,'ai');
  assert.ok(signed.escrow.length>=2&&signed.escrow.every(e=>e.cityId===sites[e.faction]));

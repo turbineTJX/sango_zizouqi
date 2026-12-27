@@ -9,20 +9,20 @@ import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 const NATIONAL_MAP={...MAP_SOURCE,cities:CITY_DESIGNS,roads:NATIONAL_ROAD_DESIGNS};
 export const NATIONAL_MAP_COUNTS=Object.fromEntries(['city','gate','port'].map(kind=>[kind,CITY_DESIGNS.filter(c=>c.kind===kind).length]));
-import {OFFICER_CATALOG,OFFICER_BY_ID,currentOfficerLibrary,withOfficerLibrary} from './officer-catalog.mjs';
+import {OFFICER_CATALOG,OFFICER_BY_ID,currentOfficerLibrary,withOfficerLibrary,officerLibraryCatalog} from './officer-catalog.mjs';
 import {regionalOfficerPack,s11OfficerId} from './officer-library-data.mjs';
 import {HAN_OPENINGS} from './data/design/han-openings.mjs';
-import {NATIONAL_SCENARIOS,referenceFaction,referencePerson,scenarioDebutYear,scenarioOfficerEligible,
+import {NATIONAL_SCENARIOS,referenceFaction,referencePerson,scenarioOfficerWindow,scenarioOfficerEligible,
  validateScenarioDocument,scenarioRuntimeId,scenarioPeople,scenarioTown} from './scenario-rules.mjs';
 export {NATIONAL_SCENARIOS,scenarioDebutYear,scenarioOfficerEligible} from './scenario-rules.mjs';
 import {attachFactionTable,registerRuntimeFaction} from './faction-registry.mjs';
 import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
 
-const personDebutYear=(spec,u)=>Math.max((u.birthYear||spec.year-16)+16,scenarioDebutYear(u)||spec.year);
-const availableYear=(spec,u)=>Math.max(spec.year,personDebutYear(spec,u));
+const availableYear=(spec,u)=>Math.max(spec.year,scenarioOfficerWindow(spec,u).from);
 const extraFactions=Object.fromEntries(Object.entries(EXTRA_FACTION_DESIGNS).map(([id,{leaderName,...f}])=>{
- const leader=OFFICER_CATALOG.find(u=>u.sourceKind==='common'&&u.name===leaderName);if(!leader)throw Error('剧本君主不在公共人物库：'+leaderName);
+ const leader=f.leaderId?officerLibraryCatalog(regionalOfficerPack()).find(u=>u.id===f.leaderId):OFFICER_CATALOG.find(u=>u.sourceKind==='common'&&u.name===leaderName);
+ if(!leader)throw Error('剧本君主不在人物库：'+f.name);
  return [id,{...f,leaderSourceId:leader.sourceId}];
 }));
 const sourceFactions=Object.fromEntries(REFERENCE_SCENARIO.forces.map(f=>{const id=referenceFaction(f.sourceId);return [id,{...NATIONAL_MAP.forces[id],name:f.name,short:f.name.slice(0,1),leaderSourceId:f.leaderSourceId}];}));
@@ -108,21 +108,20 @@ export function talentScenarioEntry(id,u,cities){
  const year=historical?availableYear(spec,u):null;
  const earliestTurn=year===null?null:Math.max(0,(year-spec.year)*36);
  const source=referencePerson(u.sourceId)?.citySourceId??u.profileSource?.BelongCity;
- const city=u.randomProfile?cities.find(c=>c.id===u.randomProfile.cityId):cities.find(c=>c.sourceId===source&&c.kind==='city');
+ const local=u.randomProfile?.cityId||HAN_OPENINGS[id]?.freeCities[u.id];
+ const city=local?cities.find(c=>c.id===local):cities.find(c=>c.sourceId===source&&c.kind==='city');
  return {autoEligible:(u.sourceKind==='common'||u.sourceKind==='custom')&&u.profileSource.description>0&&!spec?.officerExclusions?.includes(u.sourceId)&&(!spec?.auditOnly||auditScenarios.get(id).talentIds.includes(u.id)),activityCityIds:city?[city.id]:[],earliestTurn,latestTurn:earliestTurn};
 }
 const key=n=>NATIONAL_MAP.cities.find(c=>c.sourceId===n).id;
-const guanduOwners={};
-for(const [owner,ids] of Object.entries({cao:[8,9,10,11,12,13,14,16,17,18],yuan:[2,3,4,5,6,7],'force-13':[1],'force-2':[15],'force-4':[20,21,22],sunce:[23,24,25,26,27],'force-7':[19,28,29,30,31,32,33,34,35],liuzhang:[36,38,39,40,41,42],'force-10':[37]}))for(const id of ids)guanduOwners[key(id)]=owner;
 const heroOwners={};
 for(const [owner,ids]of Object.entries({cao:[12,13,14,15,16,17,18,19,20,21,22],yuan:[1,2,3,4,5,6,7,8],'force-2':[30,31,33,35,36,37,38,39,40,41,42],sunce:[9,10,11,23,24,25,26,27,28,29,32,34]}))for(const n of ids)heroOwners[key(n)]=owner;
 const gateParents={43:7,44:16,45:18,46:18,47:18,48:37,49:38,50:38,51:40,52:40};
 export function scenarioCityOwners(spec){
- if(spec.layout==='legacy-guandu'||spec.layout==='legacy-heroes')return {...(spec.layout==='legacy-guandu'?guanduOwners:heroOwners),...Object.fromEntries(ATLAS_CITY_ADDITIONS.map(c=>[c.id,c.owners[spec.layout==='legacy-guandu'?0:1]]))};
+ if(spec.layout==='legacy-heroes')return {...heroOwners,...Object.fromEntries(ATLAS_CITY_ADDITIONS.map(c=>[c.id,c.owners[1]]))};
  const owners={};
  if(spec.layout==='reference')for(const c of REFERENCE_SCENARIO.cities)owners[key(c.sourceId)]=referenceFaction(c.forceId);
  else for(const [faction,ids] of Object.entries(spec.cityGroups))for(const sourceId of ids)owners[key(sourceId)]=faction;
- for(const [id,sourceId] of Object.entries(ATLAS_SCENARIO_ANCHORS))owners[id]=owners[key(sourceId)]||'neutral';
+ for(const [id,sourceId] of Object.entries(ATLAS_SCENARIO_ANCHORS))owners[id]??=owners[key(sourceId)]||'neutral';
  return owners;
 }
 export function nationalWorld(id){
@@ -145,7 +144,6 @@ export function nationalWorld(id){
  const nodes=cities.filter(c=>c.kind!=='city').map(({id,name,kind,x,y,province,sourceId})=>({id,name,kind,x,y,province,sourceId,owner:'neutral'}));
  return {cities:cities.filter(c=>c.kind==='city'),...network,junctions:[...network.junctions,...nodes]};
 }
-const canAppear=(spec,u,includeFuture)=>includeFuture?['common','custom'].includes(u.sourceKind)&&!spec.officerExclusions?.includes(u.sourceId)&&(spec.kind==='fictional'||!u.deathYear||availableYear(spec,u)<=u.deathYear):scenarioOfficerEligible(spec,u);
 // Merge only into the active game or template. Local edits take priority, and
 // the editor's persistent library keeps all its free slots.
 export function hanOfficerLibrary(){
@@ -170,9 +168,10 @@ function hanRoster(spec,cities,includeFuture){
    for(const [personId,count] of Object.entries(troops)){
     const u=OFFICER_BY_ID[personId];
     if(!u)throw Error('剧本人事不在人物库：'+personId);
-    if(!canAppear(spec,u,includeFuture))continue;
+    const current=scenarioOfficerEligible(spec,u);
+    if(!current&&(!includeFuture||!scenarioOfficerEligible({...spec,year:availableYear(spec,u)},u)))continue;
     const row={id:personId,cityId,faction};
-    if(count!==null&&scenarioOfficerEligible(spec,u)){
+    if(count!==null&&current){
      row.troops=count;
      row.wounded=0;
      if(REGIONAL_BY_ID[personId])row.level=1;
@@ -197,13 +196,14 @@ export function nationalPersonnel(id,cities){
 function openingPersonnel(spec,cities){
  const serving=new Map(hanRoster(spec,cities,true).map(o=>[o.id,o]));
  return OFFICER_CATALOG.map(u=>{
-  const p=u.sourceKind==='common'?referencePerson(u.sourceId):null,assignment=serving.get(u.id),year=spec.kind==='fictional'?spec.year:personDebutYear(spec,u);
+  const p=u.sourceKind==='common'?referencePerson(u.sourceId):null,assignment=serving.get(u.id);
+  const {from,death,through}=scenarioOfficerWindow(spec,u),year=spec.kind==='fictional'?spec.year:from;
   const regional=REGIONAL_BY_ID[u.id];
-  const outsideWindow=regional&&spec.kind!=='fictional'&&Math.max(spec.year,year)>regional.through&&!u.deathYear;
-  const excluded=outsideWindow||(!p&&u.sourceKind!=='custom')||p?.state===0||!(u.profileSource?.description>0)||spec.officerExclusions?.includes(u.sourceId);
-  const dead=spec.kind!=='fictional'?u.deathYear&&Math.max(spec.year,year)>u.deathYear:p?.state===9;
+  const dead=p?.state===9||spec.kind!=='fictional'&&Math.max(spec.year,year)>death;
+  const excluded=(!dead&&Math.max(spec.year,year)>through)||(!p&&u.sourceKind!=='custom')||p?.state===0||!(u.profileSource?.description>0)||spec.officerExclusions?.includes(u.sourceId);
   const state=excluded?'excluded':dead?'dead':assignment?'serving':'free';
-  const declaredCity=assignment?.cityId||u.randomProfile?.cityId||(regional?cities.find(c=>c.name===regional.places[0]):cities.find(c=>c.sourceId===p?.citySourceId))?.id;
+  const local=HAN_OPENINGS[spec.id].freeCities?.[u.id];
+  const declaredCity=assignment?.cityId||u.randomProfile?.cityId||(local?cities.find(c=>c.id===local):regional?cities.find(c=>c.name===regional.places[0]):cities.find(c=>c.sourceId===p?.citySourceId))?.id;
   if(regional&&!declaredCity)throw Error('地方人物缺少活动城市：'+u.name);
   if(!excluded&&!dead&&u.sourceKind==='common'&&!declaredCity)throw Error('剧本人物缺少声明驻地：'+u.name);
   const cityId=declaredCity||cities.find(c=>c.id===spec.capital)?.id||cities[0].id;

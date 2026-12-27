@@ -4,7 +4,7 @@
   "id": "scenario:han-hanzhong-219",
   "sourceScenario": "hanzhong-219",
   "name": "汉中争雄",
-  "description": "曹操据守北方与汉中，刘备以益州为根基，孙权控制江东。汉中与荆州两线决定天下局势。",
+  "description": "夏侯渊、张郃守汉中，刘备与黄忠屯兵梓潼。关羽在荆州牵制曹军，孙权已领交州。",
   "year": 219,
   "month": 1,
   "day": 1,
@@ -3107,7 +3107,7 @@
       "name": "刘备",
       "color": "#744893",
       "leaderId": "person-636",
-      "capitalId": "town-40"
+      "capitalId": "town-38"
     },
     {
       "id": "sunquan",
@@ -3199,7 +3199,8 @@
     },
     {
       "id": "town-18",
-      "owner": "cao"
+      "owner": "cao",
+      "grain": 19000
     },
     {
       "id": "town-19",
@@ -3223,7 +3224,8 @@
     },
     {
       "id": "town-23",
-      "owner": "sunquan"
+      "owner": "sunquan",
+      "grain": 19000
     },
     {
       "id": "town-24",
@@ -3242,12 +3244,12 @@
     {
       "id": "town-27",
       "owner": "sunquan",
-      "grain": 13600
+      "grain": 19000
     },
     {
       "id": "town-28",
       "owner": "sunquan",
-      "grain": 10000
+      "grain": 18000
     },
     {
       "id": "town-29",
@@ -3257,7 +3259,7 @@
     {
       "id": "town-30",
       "owner": "cao",
-      "grain": 18000
+      "grain": 20000
     },
     {
       "id": "town-31",
@@ -3266,8 +3268,7 @@
     },
     {
       "id": "town-32",
-      "owner": "sunquan",
-      "grain": 18000
+      "owner": "sunquan"
     },
     {
       "id": "town-33",
@@ -3291,12 +3292,13 @@
     },
     {
       "id": "town-37",
-      "owner": "cao"
+      "owner": "cao",
+      "grain": 20000
     },
     {
       "id": "town-38",
       "owner": "force-2",
-      "grain": 18000
+      "grain": 20000
     },
     {
       "id": "town-39",
@@ -3306,7 +3308,7 @@
     {
       "id": "town-40",
       "owner": "force-2",
-      "grain": 20000
+      "grain": 19000
     },
     {
       "id": "town-41",
@@ -3395,11 +3397,11 @@
     },
     {
       "id": "atlas-panyu",
-      "owner": "neutral"
+      "owner": "sunquan"
     },
     {
       "id": "atlas-longbian",
-      "owner": "neutral"
+      "owner": "sunquan"
     },
     {
       "id": "atlas-liucheng",
@@ -3429,7 +3431,7 @@
     {
       "id": "atlas-hefei",
       "owner": "cao",
-      "grain": 10000
+      "grain": 17000
     },
     {
       "id": "atlas-guangling",
@@ -3490,13 +3492,15 @@
   "officers": [
     {
       "id": "person-1",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 217,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -3531,14 +3535,12 @@
     },
     {
       "id": "person-4",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-21",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 213,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 213,
         "month": 1,
         "day": 1
@@ -3561,14 +3563,12 @@
     },
     {
       "id": "person-6",
-      "state": "free",
-      "cityId": "town-38",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-40",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 212,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 212,
         "month": 1,
         "day": 1
@@ -3604,10 +3604,14 @@
     },
     {
       "id": "person-9",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "luoyang",
       "debutDate": {
+        "year": 239,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 239,
         "month": 1,
         "day": 1
@@ -3675,7 +3679,7 @@
       "id": "person-16",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-3",
+      "cityId": "atlas-feiru",
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
@@ -3713,7 +3717,7 @@
       "id": "person-22",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-19",
+      "cityId": "luoyang",
       "troops": 0,
       "wounded": 0,
       "debutDate": {
@@ -3754,14 +3758,12 @@
     },
     {
       "id": "person-27",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-8",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 219,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 219,
         "month": 1,
         "day": 1
@@ -3769,10 +3771,14 @@
     },
     {
       "id": "person-28",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "runan",
+      "state": "free",
+      "cityId": "town-21",
       "debutDate": {
+        "year": 236,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 236,
         "month": 1,
         "day": 1
@@ -3815,14 +3821,12 @@
     },
     {
       "id": "person-32",
-      "state": "free",
-      "cityId": "town-40",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-41",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 215,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 215,
         "month": 1,
         "day": 1
@@ -3918,14 +3922,12 @@
     },
     {
       "id": "person-41",
-      "state": "free",
-      "cityId": "town-21",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-xiping",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 219,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 219,
         "month": 1,
         "day": 1
@@ -3938,14 +3940,12 @@
     },
     {
       "id": "person-43",
-      "state": "free",
-      "cityId": "jinyang",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-3",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 207,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 207,
         "month": 1,
         "day": 1
@@ -3984,9 +3984,9 @@
     {
       "id": "person-46",
       "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-38",
-      "troops": 2500,
+      "faction": "cao",
+      "cityId": "town-37",
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
         "year": 216,
@@ -3996,14 +3996,12 @@
     },
     {
       "id": "person-47",
-      "state": "free",
+      "state": "serving",
+      "faction": "force-2",
       "cityId": "town-40",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 190,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 190,
         "month": 1,
         "day": 1
@@ -4016,14 +4014,12 @@
     },
     {
       "id": "person-49",
-      "state": "free",
-      "cityId": "jinyang",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-pingcheng",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 191,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 191,
         "month": 1,
         "day": 1
@@ -4049,14 +4045,12 @@
     },
     {
       "id": "person-52",
-      "state": "free",
-      "cityId": "jinyang",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-hefei",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 197,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 197,
         "month": 1,
         "day": 1
@@ -4117,14 +4111,12 @@
     },
     {
       "id": "person-58",
-      "state": "free",
-      "cityId": "luoyang",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "xuchang",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 199,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 199,
         "month": 1,
         "day": 1
@@ -4188,11 +4180,15 @@
     },
     {
       "id": "person-65",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-41",
       "debutDate": {
-        "year": 220,
+        "year": 223,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 223,
         "month": 1,
         "day": 1
       }
@@ -4214,14 +4210,12 @@
     },
     {
       "id": "person-69",
-      "state": "free",
-      "cityId": "jinyang",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-20",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 204,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 204,
         "month": 1,
         "day": 1
@@ -4307,7 +4301,7 @@
       "state": "serving",
       "faction": "cao",
       "cityId": "town-37",
-      "troops": 0,
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
         "year": 206,
@@ -4319,7 +4313,7 @@
       "id": "person-78",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "atlas-qiao",
       "debutDate": {
         "year": 220,
         "month": 1,
@@ -4331,7 +4325,7 @@
       "state": "serving",
       "faction": "cao",
       "cityId": "town-37",
-      "troops": 0,
+      "troops": 2500,
       "wounded": 0,
       "debutDate": {
         "year": 184,
@@ -4348,7 +4342,7 @@
       "id": "person-81",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "atlas-qiao",
       "debutDate": {
         "year": 223,
         "month": 1,
@@ -4359,7 +4353,7 @@
       "id": "person-82",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "atlas-qiao",
       "debutDate": {
         "year": 222,
         "month": 1,
@@ -4370,7 +4364,7 @@
       "id": "person-83",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-11",
+      "cityId": "atlas-qiao",
       "debutDate": {
         "year": 224,
         "month": 1,
@@ -4482,14 +4476,12 @@
     },
     {
       "id": "person-93",
-      "state": "free",
+      "state": "serving",
+      "faction": "sunquan",
       "cityId": "town-25",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 189,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 189,
         "month": 1,
         "day": 1
@@ -4508,10 +4500,14 @@
     },
     {
       "id": "person-95",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
       "debutDate": {
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 225,
         "month": 1,
         "day": 1
@@ -4553,14 +4549,12 @@
     },
     {
       "id": "person-100",
-      "state": "free",
-      "cityId": "town-32",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-29",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 184,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 184,
         "month": 1,
         "day": 1
@@ -4595,10 +4589,14 @@
     },
     {
       "id": "person-104",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "town-11",
       "debutDate": {
+        "year": 240,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 240,
         "month": 1,
         "day": 1
@@ -4634,12 +4632,14 @@
     },
     {
       "id": "person-109",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-33",
-      "troops": 1500,
-      "wounded": 0,
+      "state": "free",
+      "cityId": "town-31",
       "debutDate": {
+        "year": 216,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 216,
         "month": 1,
         "day": 1
@@ -4709,14 +4709,12 @@
     },
     {
       "id": "person-118",
-      "state": "free",
-      "cityId": "town-20",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-22",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 199,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 199,
         "month": 1,
         "day": 1
@@ -4760,7 +4758,7 @@
       "state": "serving",
       "faction": "force-2",
       "cityId": "town-31",
-      "troops": 2500,
+      "troops": 2000,
       "wounded": 0,
       "debutDate": {
         "year": 202,
@@ -4790,7 +4788,7 @@
       "id": "person-125",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-40",
+      "cityId": "town-38",
       "troops": 2000,
       "wounded": 0,
       "debutDate": {
@@ -4832,7 +4830,7 @@
     {
       "id": "person-130",
       "state": "free",
-      "cityId": "town-10",
+      "cityId": "luoyang",
       "debutDate": {
         "year": 201,
         "month": 1,
@@ -4851,14 +4849,12 @@
     },
     {
       "id": "person-132",
-      "state": "free",
-      "cityId": "wan",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-11",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 201,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 201,
         "month": 1,
         "day": 1
@@ -4866,10 +4862,14 @@
     },
     {
       "id": "person-133",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "luoyang",
       "debutDate": {
+        "year": 255,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 255,
         "month": 1,
         "day": 1
@@ -4882,10 +4882,14 @@
     },
     {
       "id": "person-135",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "runan",
+      "state": "free",
+      "cityId": "luoyang",
       "debutDate": {
+        "year": 251,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 251,
         "month": 1,
         "day": 1
@@ -4909,12 +4913,14 @@
     },
     {
       "id": "person-138",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-33",
-      "troops": 0,
-      "wounded": 0,
+      "state": "free",
+      "cityId": "town-31",
       "debutDate": {
+        "year": 197,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 197,
         "month": 1,
         "day": 1
@@ -4972,7 +4978,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 189,
+        "year": 195,
         "month": 1,
         "day": 1
       }
@@ -4994,13 +5000,15 @@
     },
     {
       "id": "person-149",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 217,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -5069,10 +5077,14 @@
     },
     {
       "id": "person-156",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "town-21",
       "debutDate": {
+        "year": 243,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 243,
         "month": 1,
         "day": 1
@@ -5085,14 +5097,12 @@
     },
     {
       "id": "person-158",
-      "state": "free",
-      "cityId": "town-24",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-23",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 188,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 188,
         "month": 1,
         "day": 1
@@ -5100,14 +5110,12 @@
     },
     {
       "id": "person-159",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-4",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 190,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 190,
         "month": 1,
         "day": 1
@@ -5212,14 +5220,12 @@
     },
     {
       "id": "person-171",
-      "state": "free",
+      "state": "serving",
+      "faction": "force-2",
       "cityId": "town-38",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 213,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 213,
         "month": 1,
         "day": 1
@@ -5327,8 +5333,8 @@
       "id": "person-186",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-40",
-      "troops": 2000,
+      "cityId": "town-38",
+      "troops": 2500,
       "wounded": 0,
       "debutDate": {
         "year": 184,
@@ -5338,27 +5344,27 @@
     },
     {
       "id": "person-187",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-41",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 209,
+        "year": 223,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 223,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "person-188",
-      "state": "free",
-      "cityId": "chenliu",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-leling",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 210,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 210,
         "month": 1,
         "day": 1
@@ -5406,14 +5412,12 @@
     },
     {
       "id": "person-195",
-      "state": "free",
-      "cityId": "town-8",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-donglai",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 184,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 184,
         "month": 1,
         "day": 1
@@ -5472,14 +5476,12 @@
     },
     {
       "id": "person-201",
-      "state": "free",
-      "cityId": "town-27",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-23",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 206,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 206,
         "month": 1,
         "day": 1
@@ -5487,14 +5489,12 @@
     },
     {
       "id": "person-202",
-      "state": "free",
-      "cityId": "town-11",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "runan",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 214,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 214,
         "month": 1,
         "day": 1
@@ -5502,14 +5502,12 @@
     },
     {
       "id": "person-203",
-      "state": "free",
-      "cityId": "town-8",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "ye",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 196,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 196,
         "month": 1,
         "day": 1
@@ -5522,14 +5520,12 @@
     },
     {
       "id": "person-205",
-      "state": "free",
-      "cityId": "town-20",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-chengle",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 219,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 219,
         "month": 1,
         "day": 1
@@ -5542,14 +5538,12 @@
     },
     {
       "id": "person-207",
-      "state": "free",
-      "cityId": "town-25",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-24",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 219,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 219,
         "month": 1,
         "day": 1
@@ -5557,13 +5551,15 @@
     },
     {
       "id": "person-208",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 217,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -5588,7 +5584,7 @@
       "state": "serving",
       "faction": "force-2",
       "cityId": "town-40",
-      "troops": 0,
+      "troops": 2000,
       "wounded": 0,
       "debutDate": {
         "year": 190,
@@ -5631,10 +5627,14 @@
     },
     {
       "id": "person-214",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "town-18",
       "debutDate": {
+        "year": 241,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 241,
         "month": 1,
         "day": 1
@@ -5682,14 +5682,12 @@
     },
     {
       "id": "person-221",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "ye",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 207,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 207,
         "month": 1,
         "day": 1
@@ -5734,7 +5732,7 @@
       "id": "person-225",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "town-18",
       "debutDate": {
         "year": 234,
         "month": 1,
@@ -5749,17 +5747,21 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 198,
+        "year": 208,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "person-227",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "luoyang",
       "debutDate": {
+        "year": 252,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 252,
         "month": 1,
         "day": 1
@@ -5789,10 +5791,14 @@
     },
     {
       "id": "person-230",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "luoyang",
       "debutDate": {
+        "year": 243,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 243,
         "month": 1,
         "day": 1
@@ -5824,10 +5830,14 @@
     },
     {
       "id": "person-233",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "luoyang",
       "debutDate": {
+        "year": 264,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 264,
         "month": 1,
         "day": 1
@@ -5860,14 +5870,12 @@
     },
     {
       "id": "person-237",
-      "state": "free",
+      "state": "serving",
+      "faction": "force-2",
       "cityId": "town-33",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 206,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 206,
         "month": 1,
         "day": 1
@@ -5913,11 +5921,11 @@
       "id": "person-242",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-33",
-      "troops": 0,
+      "cityId": "town-31",
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
-        "year": 184,
+        "year": 200,
         "month": 1,
         "day": 1
       }
@@ -5930,7 +5938,7 @@
       "troops": 2500,
       "wounded": 0,
       "debutDate": {
-        "year": 189,
+        "year": 195,
         "month": 1,
         "day": 1
       }
@@ -5972,14 +5980,12 @@
     },
     {
       "id": "person-247",
-      "state": "free",
-      "cityId": "town-24",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-27",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 196,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 196,
         "month": 1,
         "day": 1
@@ -5987,14 +5993,12 @@
     },
     {
       "id": "person-248",
-      "state": "free",
-      "cityId": "town-24",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-23",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 209,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 209,
         "month": 1,
         "day": 1
@@ -6002,13 +6006,15 @@
     },
     {
       "id": "person-249",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 1500,
-      "wounded": 0,
       "debutDate": {
-        "year": 214,
+        "year": 223,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 223,
         "month": 1,
         "day": 1
       }
@@ -6046,27 +6052,27 @@
     },
     {
       "id": "person-253",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-41",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 209,
+        "year": 223,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 223,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "person-254",
-      "state": "free",
-      "cityId": "town-5",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "xuchang",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 189,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 189,
         "month": 1,
         "day": 1
@@ -6124,10 +6130,14 @@
     },
     {
       "id": "person-261",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "town-11",
       "debutDate": {
+        "year": 238,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 238,
         "month": 1,
         "day": 1
@@ -6153,7 +6163,7 @@
       "state": "serving",
       "faction": "force-2",
       "cityId": "town-40",
-      "troops": 0,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
         "year": 207,
@@ -6163,10 +6173,14 @@
     },
     {
       "id": "person-264",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "xuchang",
       "debutDate": {
+        "year": 241,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 241,
         "month": 1,
         "day": 1
@@ -6201,25 +6215,23 @@
       "id": "person-268",
       "state": "serving",
       "faction": "sunquan",
-      "cityId": "town-26",
-      "troops": 0,
+      "cityId": "town-28",
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
-        "year": 187,
+        "year": 195,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "person-269",
-      "state": "free",
-      "cityId": "town-11",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-zhongli",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 207,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 207,
         "month": 1,
         "day": 1
@@ -6262,14 +6274,12 @@
     },
     {
       "id": "person-273",
-      "state": "free",
-      "cityId": "town-30",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-33",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 214,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 214,
         "month": 1,
         "day": 1
@@ -6292,10 +6302,14 @@
     },
     {
       "id": "person-275",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "town-11",
       "debutDate": {
+        "year": 246,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 246,
         "month": 1,
         "day": 1
@@ -6305,7 +6319,7 @@
       "id": "person-276",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-38",
+      "cityId": "town-40",
       "debutDate": {
         "year": 232,
         "month": 1,
@@ -6342,14 +6356,12 @@
     },
     {
       "id": "person-279",
-      "state": "free",
-      "cityId": "town-30",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-35",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 196,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 196,
         "month": 1,
         "day": 1
@@ -6377,7 +6389,7 @@
       "id": "person-282",
       "state": "serving",
       "faction": "sunquan",
-      "cityId": "town-27",
+      "cityId": "town-23",
       "debutDate": {
         "year": 220,
         "month": 1,
@@ -6412,10 +6424,14 @@
     },
     {
       "id": "person-285",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "luoyang",
       "debutDate": {
+        "year": 237,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 237,
         "month": 1,
         "day": 1
@@ -6423,10 +6439,14 @@
     },
     {
       "id": "person-286",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-31",
+      "state": "free",
+      "cityId": "town-40",
       "debutDate": {
+        "year": 262,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 262,
         "month": 1,
         "day": 1
@@ -6434,10 +6454,14 @@
     },
     {
       "id": "person-287",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "town-11",
       "debutDate": {
+        "year": 257,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 257,
         "month": 1,
         "day": 1
@@ -6445,10 +6469,14 @@
     },
     {
       "id": "person-288",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-31",
+      "state": "free",
+      "cityId": "town-40",
       "debutDate": {
+        "year": 243,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 243,
         "month": 1,
         "day": 1
@@ -6458,7 +6486,7 @@
       "id": "person-289",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-11",
+      "cityId": "xuchang",
       "debutDate": {
         "year": 225,
         "month": 1,
@@ -6486,7 +6514,7 @@
       "troops": 2000,
       "wounded": 0,
       "debutDate": {
-        "year": 188,
+        "year": 196,
         "month": 1,
         "day": 1
       }
@@ -6547,14 +6575,12 @@
     },
     {
       "id": "person-296",
-      "state": "free",
-      "cityId": "town-3",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-10",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 190,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 190,
         "month": 1,
         "day": 1
@@ -6577,14 +6603,12 @@
     },
     {
       "id": "person-298",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-19",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 209,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 209,
         "month": 1,
         "day": 1
@@ -6644,14 +6668,12 @@
     },
     {
       "id": "person-303",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-19",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 207,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 207,
         "month": 1,
         "day": 1
@@ -6682,14 +6704,12 @@
     },
     {
       "id": "person-307",
-      "state": "free",
-      "cityId": "town-40",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-39",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 192,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 192,
         "month": 1,
         "day": 1
@@ -6697,14 +6717,12 @@
     },
     {
       "id": "person-308",
-      "state": "free",
-      "cityId": "jinyang",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-pingyang",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 211,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 211,
         "month": 1,
         "day": 1
@@ -6815,14 +6833,12 @@
     },
     {
       "id": "person-320",
-      "state": "free",
-      "cityId": "town-10",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "atlas-panyu",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 206,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 206,
         "month": 1,
         "day": 1
@@ -6895,14 +6911,12 @@
     },
     {
       "id": "person-326",
-      "state": "free",
-      "cityId": "town-24",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-23",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 202,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 202,
         "month": 1,
         "day": 1
@@ -6940,7 +6954,7 @@
       "id": "person-329",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "ye",
       "debutDate": {
         "year": 221,
         "month": 1,
@@ -6949,10 +6963,14 @@
     },
     {
       "id": "person-330",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "ye",
       "debutDate": {
+        "year": 262,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 262,
         "month": 1,
         "day": 1
@@ -6962,7 +6980,7 @@
       "id": "person-331",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "ye",
       "debutDate": {
         "year": 226,
         "month": 1,
@@ -6986,7 +7004,7 @@
       "id": "person-333",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "ye",
       "debutDate": {
         "year": 228,
         "month": 1,
@@ -7000,14 +7018,12 @@
     },
     {
       "id": "person-335",
-      "state": "free",
-      "cityId": "town-26",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "atlas-wuchang",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 194,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 194,
         "month": 1,
         "day": 1
@@ -7023,7 +7039,7 @@
       "state": "serving",
       "faction": "cao",
       "cityId": "town-29",
-      "troops": 1000,
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
         "year": 188,
@@ -7110,7 +7126,7 @@
       "id": "person-345",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "ye",
       "debutDate": {
         "year": 223,
         "month": 1,
@@ -7155,10 +7171,14 @@
     },
     {
       "id": "person-350",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "ye",
       "debutDate": {
+        "year": 248,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 248,
         "month": 1,
         "day": 1
@@ -7166,10 +7186,14 @@
     },
     {
       "id": "person-351",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "ye",
       "debutDate": {
+        "year": 257,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 257,
         "month": 1,
         "day": 1
@@ -7225,10 +7249,14 @@
     },
     {
       "id": "person-358",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 239,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 239,
         "month": 1,
         "day": 1
@@ -7236,10 +7264,14 @@
     },
     {
       "id": "person-359",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 240,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 240,
         "month": 1,
         "day": 1
@@ -7280,10 +7312,14 @@
     },
     {
       "id": "person-363",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 251,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 251,
         "month": 1,
         "day": 1
@@ -7334,10 +7370,14 @@
     },
     {
       "id": "person-369",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 258,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 258,
         "month": 1,
         "day": 1
@@ -7376,10 +7416,14 @@
     },
     {
       "id": "person-373",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 251,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 251,
         "month": 1,
         "day": 1
@@ -7387,10 +7431,14 @@
     },
     {
       "id": "person-374",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 238,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 238,
         "month": 1,
         "day": 1
@@ -7424,10 +7472,14 @@
     },
     {
       "id": "person-377",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 253,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 253,
         "month": 1,
         "day": 1
@@ -7445,10 +7497,14 @@
     },
     {
       "id": "person-380",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 250,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 250,
         "month": 1,
         "day": 1
@@ -7458,7 +7514,7 @@
       "id": "person-381",
       "state": "serving",
       "faction": "sunquan",
-      "cityId": "town-27",
+      "cityId": "town-23",
       "debutDate": {
         "year": 225,
         "month": 1,
@@ -7477,10 +7533,14 @@
     },
     {
       "id": "person-384",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 259,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 259,
         "month": 1,
         "day": 1
@@ -7488,14 +7548,12 @@
     },
     {
       "id": "person-385",
-      "state": "free",
-      "cityId": "town-3",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-liucheng",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 204,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 204,
         "month": 1,
         "day": 1
@@ -7552,13 +7610,15 @@
     },
     {
       "id": "person-391",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 217,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -7580,13 +7640,15 @@
     },
     {
       "id": "person-393",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 217,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -7619,7 +7681,7 @@
       "troops": 2500,
       "wounded": 0,
       "debutDate": {
-        "year": 187,
+        "year": 191,
         "month": 1,
         "day": 1
       }
@@ -7646,14 +7708,12 @@
     },
     {
       "id": "person-401",
-      "state": "free",
-      "cityId": "town-24",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-23",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 210,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 210,
         "month": 1,
         "day": 1
@@ -7686,14 +7746,12 @@
     },
     {
       "id": "person-405",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-18",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 189,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 189,
         "month": 1,
         "day": 1
@@ -7731,14 +7789,12 @@
     },
     {
       "id": "person-408",
-      "state": "free",
-      "cityId": "town-40",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-39",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 209,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 209,
         "month": 1,
         "day": 1
@@ -7753,7 +7809,7 @@
       "id": "person-410",
       "state": "serving",
       "faction": "cao",
-      "cityId": "atlas-pengcheng",
+      "cityId": "atlas-suifang",
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
@@ -7772,7 +7828,7 @@
       "state": "serving",
       "faction": "cao",
       "cityId": "town-37",
-      "troops": 0,
+      "troops": 2000,
       "wounded": 0,
       "debutDate": {
         "year": 184,
@@ -7784,7 +7840,7 @@
       "id": "person-413",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-31",
+      "cityId": "town-40",
       "debutDate": {
         "year": 226,
         "month": 1,
@@ -7821,10 +7877,14 @@
     },
     {
       "id": "person-418",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-31",
+      "state": "free",
+      "cityId": "town-40",
       "debutDate": {
+        "year": 240,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 240,
         "month": 1,
         "day": 1
@@ -7876,14 +7936,12 @@
     },
     {
       "id": "person-423",
-      "state": "free",
-      "cityId": "town-9",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-24",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 197,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 197,
         "month": 1,
         "day": 1
@@ -7918,7 +7976,7 @@
       "id": "person-427",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-31",
+      "cityId": "town-40",
       "debutDate": {
         "year": 225,
         "month": 1,
@@ -7947,14 +8005,12 @@
     },
     {
       "id": "person-430",
-      "state": "free",
-      "cityId": "town-33",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-36",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 209,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 209,
         "month": 1,
         "day": 1
@@ -8028,14 +8084,12 @@
     },
     {
       "id": "person-439",
-      "state": "free",
-      "cityId": "town-40",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "atlas-fuling",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 207,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 207,
         "month": 1,
         "day": 1
@@ -8045,8 +8099,8 @@
       "id": "liao",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-11",
-      "troops": 1500,
+      "cityId": "atlas-hefei",
+      "troops": 2000,
       "wounded": 0,
       "debutDate": {
         "year": 188,
@@ -8061,14 +8115,12 @@
     },
     {
       "id": "person-442",
-      "state": "free",
+      "state": "serving",
+      "faction": "force-2",
       "cityId": "town-31",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 202,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 202,
         "month": 1,
         "day": 1
@@ -8078,8 +8130,8 @@
       "id": "person-443",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-19",
-      "troops": 1000,
+      "cityId": "ye",
+      "troops": 0,
       "wounded": 0,
       "debutDate": {
         "year": 184,
@@ -8109,14 +8161,12 @@
     },
     {
       "id": "person-448",
-      "state": "free",
-      "cityId": "town-9",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-11",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 194,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 194,
         "month": 1,
         "day": 1
@@ -8130,7 +8180,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 186,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -8172,14 +8222,12 @@
     },
     {
       "id": "person-453",
-      "state": "free",
-      "cityId": "town-40",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-38",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 210,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 210,
         "month": 1,
         "day": 1
@@ -8187,14 +8235,12 @@
     },
     {
       "id": "person-454",
-      "state": "free",
-      "cityId": "wan",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-36",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 189,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 189,
         "month": 1,
         "day": 1
@@ -8204,7 +8250,7 @@
       "id": "person-455",
       "state": "serving",
       "faction": "cao",
-      "cityId": "xuchang",
+      "cityId": "luoyang",
       "debutDate": {
         "year": 226,
         "month": 1,
@@ -8218,14 +8264,12 @@
     },
     {
       "id": "person-457",
-      "state": "free",
-      "cityId": "runan",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-36",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 194,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 194,
         "month": 1,
         "day": 1
@@ -8269,7 +8313,7 @@
       "troops": 1500,
       "wounded": 0,
       "debutDate": {
-        "year": 184,
+        "year": 192,
         "month": 1,
         "day": 1
       }
@@ -8324,14 +8368,12 @@
     },
     {
       "id": "person-469",
-      "state": "free",
-      "cityId": "runan",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "atlas-baling",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 191,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 191,
         "month": 1,
         "day": 1
@@ -8339,14 +8381,12 @@
     },
     {
       "id": "person-470",
-      "state": "free",
-      "cityId": "town-26",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-27",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 207,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 207,
         "month": 1,
         "day": 1
@@ -8379,10 +8419,14 @@
     },
     {
       "id": "person-474",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "xuchang",
+      "state": "free",
+      "cityId": "town-3",
       "debutDate": {
+        "year": 237,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 237,
         "month": 1,
         "day": 1
@@ -8480,10 +8524,14 @@
     },
     {
       "id": "person-483",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "runan",
+      "state": "free",
+      "cityId": "town-21",
       "debutDate": {
+        "year": 248,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 248,
         "month": 1,
         "day": 1
@@ -8590,14 +8638,12 @@
     },
     {
       "id": "person-493",
-      "state": "free",
-      "cityId": "town-12",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "luoyang",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 184,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 184,
         "month": 1,
         "day": 1
@@ -8610,10 +8656,14 @@
     },
     {
       "id": "person-495",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "runan",
       "debutDate": {
+        "year": 246,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 246,
         "month": 1,
         "day": 1
@@ -8636,13 +8686,15 @@
     },
     {
       "id": "person-497",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 217,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -8674,14 +8726,12 @@
     },
     {
       "id": "person-501",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-18",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 184,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 184,
         "month": 1,
         "day": 1
@@ -8689,10 +8739,14 @@
     },
     {
       "id": "person-502",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "luoyang",
       "debutDate": {
+        "year": 241,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 241,
         "month": 1,
         "day": 1
@@ -8778,14 +8832,12 @@
     },
     {
       "id": "person-511",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "town-21",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 215,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 215,
         "month": 1,
         "day": 1
@@ -8796,7 +8848,7 @@
       "state": "serving",
       "faction": "force-2",
       "cityId": "town-33",
-      "troops": 1500,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
         "year": 209,
@@ -8819,14 +8871,12 @@
     },
     {
       "id": "person-514",
-      "state": "free",
-      "cityId": "town-27",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-28",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 205,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 205,
         "month": 1,
         "day": 1
@@ -8834,14 +8884,12 @@
     },
     {
       "id": "person-515",
-      "state": "free",
-      "cityId": "town-38",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-42",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 205,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 205,
         "month": 1,
         "day": 1
@@ -8890,10 +8938,10 @@
       "state": "serving",
       "faction": "force-2",
       "cityId": "town-31",
-      "troops": 2500,
+      "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 206,
+        "year": 209,
         "month": 1,
         "day": 1
       }
@@ -8935,14 +8983,12 @@
     },
     {
       "id": "person-524",
-      "state": "free",
-      "cityId": "town-33",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-31",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 193,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 193,
         "month": 1,
         "day": 1
@@ -8953,7 +8999,7 @@
       "state": "serving",
       "faction": "sunquan",
       "cityId": "town-28",
-      "troops": 0,
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
         "year": 196,
@@ -9004,14 +9050,12 @@
     },
     {
       "id": "person-531",
-      "state": "free",
-      "cityId": "town-21",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-35",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 195,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 195,
         "month": 1,
         "day": 1
@@ -9040,7 +9084,7 @@
       "state": "serving",
       "faction": "force-2",
       "cityId": "town-31",
-      "troops": 2000,
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
         "year": 188,
@@ -9050,14 +9094,12 @@
     },
     {
       "id": "person-535",
-      "state": "free",
-      "cityId": "town-21",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-18",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 211,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 211,
         "month": 1,
         "day": 1
@@ -9070,14 +9112,12 @@
     },
     {
       "id": "person-537",
-      "state": "free",
-      "cityId": "town-31",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-36",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 201,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 201,
         "month": 1,
         "day": 1
@@ -9100,14 +9140,12 @@
     },
     {
       "id": "person-539",
-      "state": "free",
-      "cityId": "town-3",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-31",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 201,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 201,
         "month": 1,
         "day": 1
@@ -9130,14 +9168,12 @@
     },
     {
       "id": "person-541",
-      "state": "free",
-      "cityId": "town-18",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "xuchang",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 184,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 184,
         "month": 1,
         "day": 1
@@ -9145,14 +9181,12 @@
     },
     {
       "id": "person-542",
-      "state": "free",
-      "cityId": "town-29",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-36",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 207,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 207,
         "month": 1,
         "day": 1
@@ -9160,10 +9194,14 @@
     },
     {
       "id": "person-543",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "town-11",
       "debutDate": {
+        "year": 238,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 238,
         "month": 1,
         "day": 1
@@ -9173,8 +9211,8 @@
       "id": "person-544",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-11",
-      "troops": 0,
+      "cityId": "town-9",
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
         "year": 217,
@@ -9184,10 +9222,14 @@
     },
     {
       "id": "person-545",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "town-11",
       "debutDate": {
+        "year": 243,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 243,
         "month": 1,
         "day": 1
@@ -9237,8 +9279,8 @@
     {
       "id": "person-551",
       "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-40",
+      "faction": "cao",
+      "cityId": "xuchang",
       "debutDate": {
         "year": 221,
         "month": 1,
@@ -9247,13 +9289,15 @@
     },
     {
       "id": "person-552",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 217,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -9293,10 +9337,10 @@
       "state": "serving",
       "faction": "force-2",
       "cityId": "town-38",
-      "troops": 0,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 195,
+        "year": 196,
         "month": 1,
         "day": 1
       }
@@ -9361,13 +9405,15 @@
     },
     {
       "id": "person-564",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-41",
-      "troops": 0,
-      "wounded": 0,
+      "state": "free",
+      "cityId": "town-42",
       "debutDate": {
-        "year": 216,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -9376,8 +9422,8 @@
       "id": "person-565",
       "state": "serving",
       "faction": "sunquan",
-      "cityId": "town-25",
-      "troops": 0,
+      "cityId": "atlas-panyu",
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
         "year": 196,
@@ -9408,7 +9454,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 189,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -9420,13 +9466,15 @@
     },
     {
       "id": "person-569",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 2000,
-      "wounded": 0,
       "debutDate": {
-        "year": 212,
+        "year": 223,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 223,
         "month": 1,
         "day": 1
       }
@@ -9461,13 +9509,15 @@
     },
     {
       "id": "person-572",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-41",
-      "troops": 0,
-      "wounded": 0,
+      "state": "free",
+      "cityId": "town-42",
       "debutDate": {
-        "year": 215,
+        "year": 223,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 223,
         "month": 1,
         "day": 1
       }
@@ -9484,27 +9534,27 @@
     },
     {
       "id": "person-575",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-41",
-      "troops": 2000,
-      "wounded": 0,
       "debutDate": {
-        "year": 207,
+        "year": 223,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 223,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "person-576",
-      "state": "free",
-      "cityId": "town-30",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-40",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 209,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 209,
         "month": 1,
         "day": 1
@@ -9512,10 +9562,14 @@
     },
     {
       "id": "person-577",
-      "state": "serving",
-      "faction": "cao",
-      "cityId": "runan",
+      "state": "free",
+      "cityId": "town-21",
       "debutDate": {
+        "year": 239,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 239,
         "month": 1,
         "day": 1
@@ -9523,10 +9577,14 @@
     },
     {
       "id": "person-578",
-      "state": "serving",
-      "faction": "cao",
+      "state": "free",
       "cityId": "luoyang",
       "debutDate": {
+        "year": 240,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 240,
         "month": 1,
         "day": 1
@@ -9564,14 +9622,12 @@
     },
     {
       "id": "person-583",
-      "state": "free",
+      "state": "serving",
+      "faction": "cao",
       "cityId": "luoyang",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 194,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 194,
         "month": 1,
         "day": 1
@@ -9633,14 +9689,12 @@
     },
     {
       "id": "person-590",
-      "state": "free",
-      "cityId": "town-21",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "town-22",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 197,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 197,
         "month": 1,
         "day": 1
@@ -9653,13 +9707,15 @@
     },
     {
       "id": "person-592",
-      "state": "serving",
-      "faction": "force-2",
+      "state": "free",
       "cityId": "town-42",
-      "troops": 0,
-      "wounded": 0,
       "debutDate": {
-        "year": 213,
+        "year": 225,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
+        "year": 225,
         "month": 1,
         "day": 1
       }
@@ -9676,14 +9732,12 @@
     },
     {
       "id": "person-595",
-      "state": "free",
-      "cityId": "town-25",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "atlas-yuzhang",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 209,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 209,
         "month": 1,
         "day": 1
@@ -9706,14 +9760,12 @@
     },
     {
       "id": "person-597",
-      "state": "free",
-      "cityId": "town-33",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "atlas-fuling",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 206,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 206,
         "month": 1,
         "day": 1
@@ -9721,14 +9773,12 @@
     },
     {
       "id": "person-598",
-      "state": "free",
+      "state": "serving",
+      "faction": "force-2",
       "cityId": "town-41",
+      "troops": 2000,
+      "wounded": 0,
       "debutDate": {
-        "year": 194,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 194,
         "month": 1,
         "day": 1
@@ -9756,10 +9806,14 @@
     },
     {
       "id": "person-601",
-      "state": "serving",
-      "faction": "sunquan",
-      "cityId": "town-27",
+      "state": "free",
+      "cityId": "town-23",
       "debutDate": {
+        "year": 242,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 242,
         "month": 1,
         "day": 1
@@ -9767,14 +9821,12 @@
     },
     {
       "id": "person-602",
-      "state": "free",
-      "cityId": "town-24",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-23",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 206,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 206,
         "month": 1,
         "day": 1
@@ -9914,12 +9966,14 @@
     },
     {
       "id": "person-621",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-35",
-      "troops": 0,
-      "wounded": 0,
+      "state": "free",
+      "cityId": "town-31",
       "debutDate": {
+        "year": 204,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 204,
         "month": 1,
         "day": 1
@@ -9927,14 +9981,12 @@
     },
     {
       "id": "person-622",
-      "state": "free",
-      "cityId": "town-25",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "atlas-jingkou",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 202,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 202,
         "month": 1,
         "day": 1
@@ -9965,14 +10017,12 @@
     },
     {
       "id": "person-626",
-      "state": "free",
-      "cityId": "ye",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-zhongshan",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 212,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 212,
         "month": 1,
         "day": 1
@@ -9995,10 +10045,14 @@
     },
     {
       "id": "person-628",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-31",
+      "state": "free",
+      "cityId": "town-40",
       "debutDate": {
+        "year": 254,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 254,
         "month": 1,
         "day": 1
@@ -10006,10 +10060,14 @@
     },
     {
       "id": "person-629",
-      "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-31",
+      "state": "free",
+      "cityId": "town-40",
       "debutDate": {
+        "year": 240,
+        "month": 1,
+        "day": 1
+      },
+      "freeDate": {
         "year": 240,
         "month": 1,
         "day": 1
@@ -10019,7 +10077,7 @@
       "id": "person-630",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-31",
+      "cityId": "town-40",
       "debutDate": {
         "year": 223,
         "month": 1,
@@ -10043,14 +10101,12 @@
     },
     {
       "id": "person-634",
-      "state": "free",
-      "cityId": "town-35",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-39",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 205,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 205,
         "month": 1,
         "day": 1
@@ -10065,8 +10121,8 @@
       "id": "person-636",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-40",
-      "troops": 2000,
+      "cityId": "town-38",
+      "troops": 2500,
       "wounded": 0,
       "debutDate": {
         "year": 184,
@@ -10159,11 +10215,11 @@
       "id": "person-646",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-36",
-      "troops": 2500,
+      "cityId": "town-33",
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
-        "year": 186,
+        "year": 200,
         "month": 1,
         "day": 1
       }
@@ -10180,14 +10236,12 @@
     },
     {
       "id": "person-649",
-      "state": "free",
-      "cityId": "chenliu",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "jinyang",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 187,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 187,
         "month": 1,
         "day": 1
@@ -10195,14 +10249,12 @@
     },
     {
       "id": "person-650",
-      "state": "free",
-      "cityId": "town-21",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "atlas-xiping",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 217,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 217,
         "month": 1,
         "day": 1
@@ -10217,8 +10269,8 @@
       "id": "person-652",
       "state": "serving",
       "faction": "sunquan",
-      "cityId": "town-28",
-      "troops": 0,
+      "cityId": "atlas-xunyang",
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
         "year": 205,
@@ -10228,14 +10280,12 @@
     },
     {
       "id": "person-653",
-      "state": "free",
-      "cityId": "town-33",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-31",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 200,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 200,
         "month": 1,
         "day": 1
@@ -10243,14 +10293,12 @@
     },
     {
       "id": "person-654",
-      "state": "free",
-      "cityId": "town-42",
+      "state": "serving",
+      "faction": "force-2",
+      "cityId": "town-41",
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 213,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 213,
         "month": 1,
         "day": 1
@@ -10273,14 +10321,12 @@
     },
     {
       "id": "person-656",
-      "state": "free",
-      "cityId": "town-12",
+      "state": "serving",
+      "faction": "cao",
+      "cityId": "runan",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 192,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 192,
         "month": 1,
         "day": 1
@@ -10298,14 +10344,12 @@
     },
     {
       "id": "person-659",
-      "state": "free",
-      "cityId": "town-9",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-23",
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 184,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 184,
         "month": 1,
         "day": 1
@@ -10313,14 +10357,12 @@
     },
     {
       "id": "person-660",
-      "state": "free",
-      "cityId": "runan",
+      "state": "serving",
+      "faction": "sunquan",
+      "cityId": "town-27",
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 188,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 188,
         "month": 1,
         "day": 1
@@ -10339,7 +10381,7 @@
       "troops": 2500,
       "wounded": 0,
       "debutDate": {
-        "year": 194,
+        "year": 195,
         "month": 1,
         "day": 1
       }
@@ -10353,7 +10395,7 @@
       "id": "person-664",
       "state": "serving",
       "faction": "gongsungong",
-      "cityId": "atlas-pingguo",
+      "cityId": "town-1",
       "troops": 0,
       "wounded": 0,
       "debutDate": {
@@ -10396,7 +10438,7 @@
       "id": "person-669",
       "state": "serving",
       "faction": "sunquan",
-      "cityId": "town-27",
+      "cityId": "town-23",
       "debutDate": {
         "year": 226,
         "month": 1,
@@ -11237,7 +11279,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11248,10 +11290,10 @@
       "faction": "cao",
       "cityId": "atlas-pengcheng",
       "level": 1,
-      "troops": 0,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -11265,7 +11307,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11308,7 +11350,7 @@
     {
       "id": "custom-53414e474f2026121300000000000011",
       "state": "free",
-      "cityId": "atlas-pingguo",
+      "cityId": "town-8",
       "debutDate": {
         "year": 190,
         "month": 1,
@@ -11329,7 +11371,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -11343,7 +11385,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11357,7 +11399,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -11371,7 +11413,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 208,
         "month": 1,
         "day": 1
       }
@@ -11385,7 +11427,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11399,7 +11441,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11413,7 +11455,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11424,7 +11466,7 @@
       "faction": "cao",
       "cityId": "town-3",
       "level": 1,
-      "troops": 0,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
         "year": 201,
@@ -11441,7 +11483,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -11450,12 +11492,12 @@
       "id": "custom-53414e474f2026121300000000000021",
       "state": "serving",
       "faction": "cao",
-      "cityId": "atlas-pingcheng",
+      "cityId": "atlas-lishi",
       "level": 1,
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11469,7 +11511,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11483,7 +11525,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11497,7 +11539,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 199,
         "month": 1,
         "day": 1
       }
@@ -11511,7 +11553,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -11525,7 +11567,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 193,
         "month": 1,
         "day": 1
       }
@@ -11553,7 +11595,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11576,12 +11618,12 @@
       "id": "custom-53414e474f2026121300000000000030",
       "state": "serving",
       "faction": "cao",
-      "cityId": "town-12",
+      "cityId": "atlas-linshi",
       "level": 1,
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -11595,7 +11637,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 196,
         "month": 1,
         "day": 1
       }
@@ -11609,7 +11651,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11633,12 +11675,12 @@
       "id": "custom-53414e474f2026121300000000000036",
       "state": "serving",
       "faction": "cao",
-      "cityId": "atlas-feiru",
+      "cityId": "town-2",
       "level": 1,
-      "troops": 1000,
+      "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11647,12 +11689,12 @@
       "id": "custom-53414e474f2026121300000000000037",
       "state": "serving",
       "faction": "cao",
-      "cityId": "jinyang",
+      "cityId": "atlas-changzi",
       "level": 1,
-      "troops": 0,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11686,7 +11728,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11705,7 +11747,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11719,7 +11761,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11733,7 +11775,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 199,
         "month": 1,
         "day": 1
       }
@@ -11747,7 +11789,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 201,
         "month": 1,
         "day": 1
       }
@@ -11761,7 +11803,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 202,
         "month": 1,
         "day": 1
       }
@@ -11785,7 +11827,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11850,12 +11892,12 @@
       "state": "free",
       "cityId": "atlas-guangling",
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       },
       "freeDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11865,12 +11907,12 @@
       "state": "free",
       "cityId": "atlas-pengcheng",
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       },
       "freeDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11884,7 +11926,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 186,
         "month": 1,
         "day": 1
       }
@@ -11898,7 +11940,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -11912,7 +11954,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 202,
         "month": 1,
         "day": 1
       }
@@ -11931,7 +11973,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 186,
         "month": 1,
         "day": 1
       }
@@ -11950,7 +11992,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11964,7 +12006,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -11978,7 +12020,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -11992,7 +12034,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 213,
         "month": 1,
         "day": 1
       }
@@ -12006,7 +12048,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 211,
         "month": 1,
         "day": 1
       }
@@ -12020,7 +12062,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 202,
         "month": 1,
         "day": 1
       }
@@ -12034,7 +12076,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -12044,12 +12086,12 @@
       "state": "free",
       "cityId": "town-38",
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       },
       "freeDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -12063,7 +12105,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 195,
         "month": 1,
         "day": 1
       }
@@ -12077,7 +12119,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 200,
         "month": 1,
         "day": 1
       }
@@ -12091,7 +12133,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 198,
         "month": 1,
         "day": 1
       }
@@ -12105,7 +12147,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 200,
         "month": 1,
         "day": 1
       }
@@ -12119,7 +12161,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -12133,7 +12175,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -12162,7 +12204,7 @@
       "troops": 2000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -12191,7 +12233,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -12205,7 +12247,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -12216,10 +12258,10 @@
       "faction": "force-2",
       "cityId": "town-35",
       "level": 1,
-      "troops": 0,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -12233,7 +12275,7 @@
       "troops": 1500,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -12247,7 +12289,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -12266,7 +12308,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 201,
         "month": 1,
         "day": 1
       }
@@ -12280,7 +12322,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -12294,7 +12336,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 213,
         "month": 1,
         "day": 1
       }
@@ -12308,7 +12350,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 200,
         "month": 1,
         "day": 1
       }
@@ -12322,7 +12364,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 209,
         "month": 1,
         "day": 1
       }
@@ -12336,7 +12378,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 207,
         "month": 1,
         "day": 1
       }
@@ -12350,7 +12392,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -12359,9 +12401,9 @@
       "id": "custom-53414e474f2026121300000000000101",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-41",
+      "cityId": "town-42",
       "level": 1,
-      "troops": 1500,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
         "year": 212,
@@ -12373,12 +12415,12 @@
       "id": "custom-53414e474f2026121300000000000102",
       "state": "serving",
       "faction": "force-2",
-      "cityId": "town-41",
+      "cityId": "town-42",
       "level": 1,
-      "troops": 0,
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 210,
         "month": 1,
         "day": 1
       }
@@ -12392,7 +12434,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 194,
         "month": 1,
         "day": 1
       }
@@ -12406,7 +12448,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 212,
         "month": 1,
         "day": 1
       }
@@ -12430,7 +12472,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 218,
         "month": 1,
         "day": 1
       }
@@ -12444,7 +12486,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 210,
         "month": 1,
         "day": 1
       }
@@ -12458,7 +12500,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 201,
         "month": 1,
         "day": 1
       }
@@ -12487,22 +12529,21 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 200,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "custom-53414e474f2026121300000000000112",
-      "state": "free",
+      "state": "serving",
+      "faction": "sunquan",
       "cityId": "town-24",
+      "level": 1,
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 219,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -12516,7 +12557,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
@@ -12544,7 +12585,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 202,
         "month": 1,
         "day": 1
       }
@@ -12563,7 +12604,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 200,
         "month": 1,
         "day": 1
       }
@@ -12577,7 +12618,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 210,
         "month": 1,
         "day": 1
       }
@@ -12606,7 +12647,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 215,
         "month": 1,
         "day": 1
       }
@@ -12620,7 +12661,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 216,
         "month": 1,
         "day": 1
       }
@@ -12634,7 +12675,7 @@
       "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
@@ -12648,7 +12689,7 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 204,
         "month": 1,
         "day": 1
       }
@@ -12656,27 +12697,26 @@
     {
       "id": "custom-53414e474f2026121300000000000124",
       "state": "serving",
-      "faction": "force-2",
-      "cityId": "town-35",
+      "faction": "sunquan",
+      "cityId": "town-32",
       "level": 1,
-      "troops": 1500,
+      "troops": 1000,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 207,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "custom-53414e474f2026121300000000000125",
-      "state": "free",
+      "state": "serving",
+      "faction": "sunquan",
       "cityId": "atlas-longbian",
+      "level": 1,
+      "troops": 1500,
+      "wounded": 0,
       "debutDate": {
-        "year": 186,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
         "year": 186,
         "month": 1,
         "day": 1
@@ -12684,30 +12724,28 @@
     },
     {
       "id": "custom-53414e474f2026121300000000000126",
-      "state": "free",
+      "state": "serving",
+      "faction": "sunquan",
       "cityId": "atlas-panyu",
+      "level": 1,
+      "troops": 1000,
+      "wounded": 0,
       "debutDate": {
-        "year": 219,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
-        "year": 219,
+        "year": 190,
         "month": 1,
         "day": 1
       }
     },
     {
       "id": "custom-53414e474f2026121300000000000127",
-      "state": "free",
+      "state": "serving",
+      "faction": "sunquan",
       "cityId": "atlas-longbian",
+      "level": 1,
+      "troops": 0,
+      "wounded": 0,
       "debutDate": {
-        "year": 219,
-        "month": 1,
-        "day": 1
-      },
-      "freeDate": {
-        "year": 219,
+        "year": 208,
         "month": 1,
         "day": 1
       }
@@ -12721,11 +12759,26 @@
       "troops": 0,
       "wounded": 0,
       "debutDate": {
-        "year": 219,
+        "year": 205,
         "month": 1,
         "day": 1
       }
     }
   ],
-  "diplomacy": []
+  "diplomacy": [
+    {
+      "a": "sunquan",
+      "b": "force-2",
+      "state": "neutrality",
+      "relation": 52,
+      "days": 60
+    },
+    {
+      "a": "cao",
+      "b": "gongsungong",
+      "state": "neutrality",
+      "relation": 36,
+      "days": 60
+    }
+  ]
 }

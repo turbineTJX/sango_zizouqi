@@ -79,9 +79,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.953Z",
-      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:25.529Z",
+      "note": "复核新排列，五个历史剧本按年代列在两套集结之前，历代与自建保持原顺序。重拍首页、合肥指引与官渡首旬，七个三国剧本均实机开局和读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "peach",
         "quickStart"
@@ -167,9 +167,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.959Z",
-      "note": "已核对官渡开局、剧本编辑与导入导出画面。只有血色衣冠本篇的初始配置变化，实测西汉与赵宋的驻将明细、开局和读档。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:25.529Z",
+      "note": "复核新排列，五个历史剧本按年代列在两套集结之前，历代与自建保持原顺序。重拍首页、合肥指引与官渡首旬，七个三国剧本均实机开局和读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "quickStart",
         "selection"
@@ -259,9 +259,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.176Z",
-      "note": "核对普通模式选剧本、观战、分配策略和观察地图。签约前的求援名单不再阻断旬初筹划，观战操作与实拍一致。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:25.529Z",
+      "note": "复核新排列，五个历史剧本按年代列在两套集结之前，历代与自建保持原顺序。重拍首页、合肥指引与官渡首旬，七个三国剧本均实机开局和读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "observer",
         "selection"
@@ -342,9 +342,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.961Z",
-      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:25.529Z",
+      "note": "复核新排列，五个历史剧本按年代列在两套集结之前，历代与自建保持原顺序。重拍首页、合肥指引与官渡首旬，七个三国剧本均实机开局和读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "quickStart"
       ]
@@ -420,8 +420,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.963Z",
-      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
+      "reviewedAt": "2026-12-27T13:51:29.992Z",
+      "note": "本次复查只改普通模式的菜单顺序。已核对独立战役和人物宝物编辑入口，普通剧本配置、日期、导入与开局沿用本轮已验证的实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -498,8 +498,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.965Z",
-      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
+      "reviewedAt": "2026-12-27T13:51:29.992Z",
+      "note": "本次复查只改普通模式的菜单顺序。已核对独立战役和人物宝物编辑入口，普通剧本配置、日期、导入与开局沿用本轮已验证的实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -632,8 +632,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.969Z",
-      "note": "已核对武将与宝物编辑的桌面及横屏画面。本次分驻和在野名单不改公共资料或编辑操作。",
+      "reviewedAt": "2026-12-27T13:51:29.992Z",
+      "note": "本次复查只改普通模式的菜单顺序。已核对独立战役和人物宝物编辑入口，普通剧本配置、日期、导入与开局沿用本轮已验证的实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -722,8 +722,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.971Z",
-      "note": "已核对武将与宝物编辑的桌面及横屏画面。本次分驻和在野名单不改公共资料或编辑操作。",
+      "reviewedAt": "2026-12-27T13:51:29.992Z",
+      "note": "本次复查只改普通模式的菜单顺序。已核对独立战役和人物宝物编辑入口，普通剧本配置、日期、导入与开局沿用本轮已验证的实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -851,8 +851,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.975Z",
-      "note": "已核对官渡开局、剧本编辑与导入导出画面。只有血色衣冠本篇的初始配置变化，实测西汉与赵宋的驻将明细、开局和读档。",
+      "reviewedAt": "2026-12-27T13:51:29.992Z",
+      "note": "本次复查只改普通模式的菜单顺序。已核对独立战役和人物宝物编辑入口，普通剧本配置、日期、导入与开局沿用本轮已验证的实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -930,8 +930,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.976Z",
-      "note": "已核对官渡开局、剧本编辑与导入导出画面。只有血色衣冠本篇的初始配置变化，实测西汉与赵宋的驻将明细、开局和读档。",
+      "reviewedAt": "2026-12-27T13:51:29.992Z",
+      "note": "本次复查只改普通模式的菜单顺序。已核对独立战役和人物宝物编辑入口，普通剧本配置、日期、导入与开局沿用本轮已验证的实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1008,8 +1008,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.979Z",
-      "note": "已逐项核对桃园教学、历史战役、自定义战役、编组和重试画面。这些流程使用各自的战役阵容，不读取血色衣冠本篇驻地。",
+      "reviewedAt": "2026-12-27T13:51:29.992Z",
+      "note": "本次复查只改普通模式的菜单顺序。已核对独立战役和人物宝物编辑入口，普通剧本配置、日期、导入与开局沿用本轮已验证的实拍。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1112,11 +1112,12 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.980Z",
-      "note": "地图命令、空闲人员、部队及敌情查询沿用原控件。人物页的舰船战法标识读取同一份随船战法表。薪册与委任样式分出后，查找和名册入口仍一致。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "mapSelection"
+        "mapSelection",
+        "opening"
       ]
     },
     {
@@ -1893,9 +1894,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:58.996Z",
-      "note": "样式移至管理簿册后在 Windows 实包复查四项重建、守备展开与复耕入口，桌面和窄屏均可用。未改任免、提案或预算操作。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:44.148Z",
+      "note": "重拍官渡夏侯恩探路、郭嘉研究商税法、荀攸借商路出使、旬收获与协作明细，核对费用和日期。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "affairs",
         "appointments",
@@ -2790,9 +2791,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.009Z",
-      "note": "样式移至管理簿册后在 Windows 实包复查四项重建、守备展开与复耕入口，桌面和窄屏均可用。未改任免、提案或预算操作。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "affairs",
         "information",
@@ -3499,8 +3500,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.021Z",
-      "note": "实包从薪册进入请督两城，核对三份请命、桌面与窄屏任命信息。识别战法的函数及面板样式移动未影响侦察和报告步骤。",
+      "reviewedAt": "2026-12-27T13:39:01.441Z",
+      "note": "核对人才委任与薪册、使臣待任和俘虏三种处理操作。主家和初始外交变化只影响每局可选目标，功能入口和确认方式一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -3606,12 +3607,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.024Z",
-      "note": "实包从薪册进入请督两城，核对三份请命、桌面与窄屏任命信息。识别战法的函数及面板样式移动未影响侦察和报告步骤。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "localTechnology",
-        "mapSelection",
         "opening",
         "opportunities",
         "scouting",
@@ -3803,9 +3803,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.027Z",
-      "note": "实包从薪册进入请督两城，核对三份请命、桌面与窄屏任命信息。识别战法的函数及面板样式移动未影响侦察和报告步骤。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "information",
         "opening",
@@ -6477,9 +6477,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.170Z",
-      "note": "复核外交目标、经费底线、使臣委任与召回。签约前的求援不再占用援军，未改变使臣受命步骤。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:48.816Z",
+      "note": "按官渡新势力列表重新委任使臣，核对外交目标、底线、来使、批准、条款及履约入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "balanceCareer",
         "diplomacy",
@@ -6587,9 +6587,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.170Z",
-      "note": "复核外交目标、经费底线、使臣委任与召回。签约前的求援不再占用援军，未改变使臣受命步骤。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:48.816Z",
+      "note": "按官渡新势力列表重新委任使臣，核对外交目标、底线、来使、批准、条款及履约入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "diplomacy"
       ]
@@ -6695,9 +6695,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.170Z",
-      "note": "复核外交目标、经费底线、使臣委任与召回。签约前的求援不再占用援军，未改变使臣受命步骤。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:48.816Z",
+      "note": "按官渡新势力列表重新委任使臣，核对外交目标、底线、来使、批准、条款及履约入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "diplomacy",
         "localTechnology",
@@ -6806,8 +6806,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.170Z",
-      "note": "复核外交目标、经费底线、使臣委任与召回。签约前的求援不再占用援军，未改变使臣受命步骤。",
+      "reviewedAt": "2026-12-27T13:39:01.441Z",
+      "note": "核对人才委任与薪册、使臣待任和俘虏三种处理操作。主家和初始外交变化只影响每局可选目标，功能入口和确认方式一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6914,11 +6914,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.173Z",
-      "note": "复核旬初核阅方案、批准或否决、条约与履约。请求不预占武将和粮食，签约及交付仍按原步骤核验，履约界面沿用原实拍。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:48.816Z",
+      "note": "按官渡新势力列表重新委任使臣，核对外交目标、底线、来使、批准、条款及履约入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "diplomacyReplies"
+        "diplomacy"
       ]
     },
     {
@@ -7022,11 +7022,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.173Z",
-      "note": "复核旬初核阅方案、批准或否决、条约与履约。请求不预占武将和粮食，签约及交付仍按原步骤核验，履约界面沿用原实拍。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:48.816Z",
+      "note": "按官渡新势力列表重新委任使臣，核对外交目标、底线、来使、批准、条款及履约入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "diplomacyReplies"
+        "diplomacy"
       ]
     },
     {
@@ -7130,11 +7130,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.173Z",
-      "note": "复核旬初核阅方案、批准或否决、条约与履约。请求不预占武将和粮食，签约及交付仍按原步骤核验，履约界面沿用原实拍。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:48.816Z",
+      "note": "按官渡新势力列表重新委任使臣，核对外交目标、底线、来使、批准、条款及履约入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "diplomacyReplies"
+        "diplomacy"
       ]
     },
     {
@@ -7238,8 +7238,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.175Z",
-      "note": "释放、赎回与交换俘虏的操作和条款保持原样，预留调整只涉及援军条款。",
+      "reviewedAt": "2026-12-27T13:39:01.441Z",
+      "note": "核对人才委任与薪册、使臣待任和俘虏三种处理操作。主家和初始外交变化只影响每局可选目标，功能入口和确认方式一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7346,8 +7346,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.175Z",
-      "note": "释放、赎回与交换俘虏的操作和条款保持原样，预留调整只涉及援军条款。",
+      "reviewedAt": "2026-12-27T13:39:01.441Z",
+      "note": "核对人才委任与薪册、使臣待任和俘虏三种处理操作。主家和初始外交变化只影响每局可选目标，功能入口和确认方式一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7454,8 +7454,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.175Z",
-      "note": "释放、赎回与交换俘虏的操作和条款保持原样，预留调整只涉及援军条款。",
+      "reviewedAt": "2026-12-27T13:39:01.441Z",
+      "note": "核对人才委任与薪册、使臣待任和俘虏三种处理操作。主家和初始外交变化只影响每局可选目标，功能入口和确认方式一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7548,10 +7548,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.084Z",
-      "note": "核对外交交涉、俘虏、宝物与装备查询，变更仅移动舰船判定函数，未修改这些操作。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:39.378Z",
+      "note": "重拍共用首页和宝物授予、收回画面。已核对桃园指引、历史战役入口和宝物操作，战役编组不读取本次分城名单。",
+      "screenshots": "recaptured",
       "captureGroups": [
+        "diplomacy",
         "treasures"
       ]
     },
@@ -7642,10 +7643,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.085Z",
-      "note": "核对外交交涉、俘虏、宝物与装备查询，变更仅移动舰船判定函数，未修改这些操作。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:39.378Z",
+      "note": "重拍共用首页和宝物授予、收回画面。已核对桃园指引、历史战役入口和宝物操作，战役编组不读取本次分城名单。",
+      "screenshots": "recaptured",
       "captureGroups": [
+        "diplomacy",
         "treasures"
       ]
     },
@@ -7830,10 +7832,11 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.089Z",
-      "note": "核对外交交涉、俘虏、宝物与装备查询，变更仅移动舰船判定函数，未修改这些操作。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:38:39.378Z",
+      "note": "重拍共用首页和宝物授予、收回画面。已核对桃园指引、历史战役入口和宝物操作，战役编组不读取本次分城名单。",
+      "screenshots": "recaptured",
       "captureGroups": [
+        "diplomacy",
         "treasures"
       ]
     },
@@ -9799,9 +9802,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.139Z",
-      "note": "推进、奏报、收支、回放及结果操作不变，战法次数仍取相同的随船战法编号。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "opening",
         "reports",
@@ -9913,8 +9916,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.141Z",
-      "note": "推进、奏报、收支、回放及结果操作不变，战法次数仍取相同的随船战法编号。",
+      "reviewedAt": "2026-12-27T13:39:09.610Z",
+      "note": "核对奏报、对象动态、战史与整局结束画面。督办凭据按实际规则上限校验，不改变这些记录的展示和操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -10030,9 +10033,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.143Z",
-      "note": "推进、奏报、收支、回放及结果操作不变，战法次数仍取相同的随船战法编号。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "localTechnology",
         "opening",
@@ -10145,8 +10148,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.145Z",
-      "note": "推进、奏报、收支、回放及结果操作不变，战法次数仍取相同的随船战法编号。",
+      "reviewedAt": "2026-12-27T13:39:09.610Z",
+      "note": "核对奏报、对象动态、战史与整局结束画面。督办凭据按实际规则上限校验，不改变这些记录的展示和操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "civic",
@@ -10259,8 +10262,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.147Z",
-      "note": "推进、奏报、收支、回放及结果操作不变，战法次数仍取相同的随船战法编号。",
+      "reviewedAt": "2026-12-27T13:39:09.610Z",
+      "note": "核对奏报、对象动态、战史与整局结束画面。督办凭据按实际规则上限校验，不改变这些记录的展示和操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10371,8 +10374,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.148Z",
-      "note": "推进、奏报、收支、回放及结果操作不变，战法次数仍取相同的随船战法编号。",
+      "reviewedAt": "2026-12-27T13:39:09.610Z",
+      "note": "核对奏报、对象动态、战史与整局结束画面。督办凭据按实际规则上限校验，不改变这些记录的展示和操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10747,9 +10750,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.163Z",
-      "note": "核对存读档、文件导入导出、设置和指引。此次封包修复不改变存档或任何可见操作。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "desktop",
         "peach",
@@ -10801,9 +10804,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T13:20:59.165Z",
-      "note": "核对存读档、文件导入导出、设置和指引。此次封包修复不改变存档或任何可见操作。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T13:51:34.408Z",
+      "note": "从官渡首旬实机核对城市命令、侦察选人和路线、统一委任、进行、查探报和收获。更新相关画面并核对指引开关与偏好入口。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "quickStart",
         "system"

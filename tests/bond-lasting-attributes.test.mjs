@@ -41,8 +41,8 @@ test('one Crusher point still needs a second contributor',()=>{
  assert.equal(sideBonds({sides:[{units}]},0).bondCrusher.tier,1);
  assert.deepEqual(D.bondCrusher.thresholds,[2,6,11]);
 });
-test('Sun Jian can deploy two ordinary officers from the same opening city for first-tier Crusher',()=>{
- const seed=521202,campaign=newCampaign(seed,'coalition-190','cao'),names=['凌操','吴景'];
+test('Sun Ce can deploy two ordinary officers from the same opening city for first-tier Crusher',()=>{
+ const seed=521202,campaign=newCampaign(seed,'warlords-194','sunce'),names=['凌操','吴景'];
  const people=[
   ...campaign.cities.flatMap(c=>c.units.map(u=>({u,location:c.id,faction:c.owner}))),
   ...campaign.armies.flatMap(a=>a.units.map(u=>({u,location:a.location,faction:a.faction}))),

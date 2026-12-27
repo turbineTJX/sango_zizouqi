@@ -9,6 +9,7 @@ import {replayFrame} from '../campaign-replay.mjs';
 
 test('extinction transfers originals without rewriting the concluded battle loadout',()=>{
  const s=newCampaign(23,'coalition-190','cao',{allAI:true}),c=s.cities.find(c=>c.id==='chenliu');
+ s.campaign.diplomacy.wars['cao:yuan'].active=true;
  const a=fieldFromCity(s,'town-4'),edge=s.roads.find(pair=>pair.includes(c.id));
  a.location=edge.find(id=>id!==c.id);a.route=[c.id];a.target=c.id;approachDestination(s,a,0);
  s.campaign.phase='executing';s.campaign.ai.lastPlanDay=s.campaign.day;s.campaign.diplomacy.lastDay=s.campaign.day;
@@ -35,8 +36,9 @@ test('confiscating the last custom weapon preserves both days of a concurrent ba
  const pack=defaultTreasurePack();
  pack.treasures.blueSteel=changeTreasureEffect(pack.treasures.blueSteel,'attribute','martialPower',14);
  const s=newCampaign(23,'coalition-190','cao',{allAI:true,treasureDesigns:pack.treasures});
- assert.equal(grantTreasure(s,'blueSteel','jia',{faction:'cao',automatic:true}),null);
- const expedition=fieldFromCity(s,'chenliu',{ids:['jia']}),enemy=fieldFromCity(s,'ye');
+ s.campaign.diplomacy.wars['cao:yuan'].active=true;
+ assert.equal(grantTreasure(s,'blueSteel','person-342',{faction:'cao',automatic:true}),null);
+ const expedition=fieldFromCity(s,'chenliu',{ids:['person-342']}),enemy=fieldFromCity(s,'ye');
  const [left,right]=s.roads.find(([a,b])=>a.startsWith('junction:')&&b.startsWith('junction:')&&a.endsWith(':ye')&&b.endsWith(':ye'));
  expedition.location=left;expedition.route=[right];expedition.target=right;
  enemy.location=right;enemy.route=[left];enemy.target=left;approachFieldContact(s,expedition,enemy);
@@ -55,7 +57,7 @@ test('confiscating the last custom weapon preserves both days of a concurrent ba
  const save=serializeCampaign(s),restored=validateCampaign(JSON.parse(save));
  assert.equal(serializeCampaign(restored),save);
  const r=restored.campaign.battles.find(b=>b.id===ongoing.id);
- const holder=b=>b.sides.flatMap(side=>side.units).find(u=>u.id==='jia');
+ const holder=b=>b.sides.flatMap(side=>side.units).find(u=>u.id==='person-342');
  for(const before of [readDailySnapshot(r,1),replayFrame(r,0).battle]){
   const u=holder(before);assert.deepEqual(u.treasureIds,['blueSteel']);assert.equal(u.treasureDesigns.blueSteel.percent,14);
  }

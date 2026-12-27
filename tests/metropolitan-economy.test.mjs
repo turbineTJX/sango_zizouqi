@@ -64,7 +64,7 @@ test('disrupted external farms stop income and conquest transfers facilities wit
  small.owner='cao';assert.equal(cityIncome(s,c).grain,before-ECONOMY_RULES.income.grain.perFarm);
  reconcileDomestic(s);assert.equal(c.farm,1);assert.equal(small.farm,2);
  assert.equal(c.farm+small.farm,3);assert.equal(cityIncome(s,c).grain,before-ECONOMY_RULES.income.grain.perFarm);
- const poor=s.cities.find(c=>c.id==='town-1'),rich=s.cities.find(c=>c.id==='xuchang');
+ const poor=s.cities.find(c=>c.id==='runan'),rich=s.cities.find(c=>c.id==='xuchang');
  for(const key of ['commerce','farm','barracks']){poor[key]=buildingLimit(s,poor,key);rich[key]=buildingLimit(s,rich,key);}
  const value=x=>resourceValue(cityIncome(s,x))+resourceValue(Object.fromEntries(['gold','grain','manpower'].map(k=>[k,cityWorkLimit(s,x,k)])));
  assert.ok(value(rich)>value(poor)*2,'richness must survive equally numerous hypothetical workers at the throughput ceiling');

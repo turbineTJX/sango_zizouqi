@@ -9,8 +9,8 @@ const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:por
 try{
  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',c=>no(Error('server '+c)));});
  browser=await chromium.launch({channel:'msedge',headless:true});const errors=[],checks=[];
- const samples={'coalition-190':'cao','warlords-194':'lijue','red-cliffs-208':'sunquan','hanzhong-219':'force-2','all-heroes-251':'force-18'};
- for(const spec of NATIONAL_SCENARIOS.filter(s=>s.rosterDistribution==='reference')){
+ const samples={'coalition-190':'cao','warlords-194':'sunce','guandu-200':'force-2','red-cliffs-208':'sunquan','hanzhong-219':'force-2','all-heroes-251':'force-18'};
+ for(const spec of NATIONAL_SCENARIOS){
   const page=await browser.newPage({viewport:{width:1440,height:1050}});page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${port}/`);await page.locator('[data-action="strategy"]').click();await page.locator('.scenario-ribbon').first().waitFor();
   assert.equal(await page.locator('[data-action="select-national-scenario"]').count(),13);
   const ribbon=page.locator(`[data-scenario="${spec.id}"]`);assert.match(await ribbon.locator('span').innerText(),spec.kind==='fictional'?/架空/:/历史改编/);await ribbon.click();

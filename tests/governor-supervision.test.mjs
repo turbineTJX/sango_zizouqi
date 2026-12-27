@@ -7,7 +7,7 @@ import {cityIncomeBreakdown} from '../economy.mjs';
 import {taskTraits} from '../officer-traits.mjs';
 import {syncResourceTotals} from '../city-resources.mjs';
 import {setBuildingLevel} from './building-fixtures.mjs';
-import {supervisionProfile,supervisionRate,supervisedChance,supervisionBonus,supervisionLabel} from '../governor-supervision.mjs';
+import {SUPERVISION,supervisionProfile,supervisionRate,supervisedChance,supervisionBonus,supervisionLabel} from '../governor-supervision.mjs';
 import {campaignRosterMarkup} from '../strategic-roster.mjs';
 import {domesticWorkLink} from '../domestic-governance-view.mjs';
 import {harvestStripMarkup} from '../reward-presentation.mjs';
@@ -205,4 +205,9 @@ test('真实跨日留存施工进度和督办，读档可续行，旬末对实�
   assert.equal(serializeCampaign(state),prior);
  }
  assert.equal(serializeCampaign(s),serializeCampaign(copy));restore(s);
+ const receipt=s.campaign.activity.nodes.find(n=>n.officerId===u.id&&n.key==='build_workshop'&&n.result?.supervision).result.supervision;
+ receipt.points=SUPERVISION.maximum;
+ restore(s);
+ receipt.points++;
+ assert.throws(()=>restore(s),/太守督办凭据无效/);
 });

@@ -1,4 +1,4 @@
-import {NATIONAL_SCENARIO_DESIGNS,BUILTIN_PERSONNEL_EXCLUSIONS} from './data/design/national-scenarios.mjs';
+import {NATIONAL_SCENARIO_DESIGNS,BUILTIN_PERSONNEL_EXCLUSIONS,HAN_DEBUT_FLOORS,HAN_LAST_YEARS} from './data/design/national-scenarios.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
 import {officerLibraryCatalog} from './officer-catalog.mjs';
@@ -19,8 +19,20 @@ export const referenceFaction=n=>n===1?'cao':n===8?'yuan':n?`force-${n}`:'neutra
 const referencePeople=new Map(REFERENCE_SCENARIO.people.map(p=>[p.sourceId,p]));
 export const referencePerson=sourceId=>referencePeople.get(sourceId);
 export const scenarioDebutYear=u=>u.sourceKind==='common'?referencePerson(u.sourceId)?.debutYear??u.profileSource?.yearAvailable:REGIONAL_BY_ID[u.id]?.from??u.profileSource?.yearAvailable;
+// Authored campaigns and their editor copies carry explicit dates. Apply the
+// Han chronology only while constructing a built-in historical opening.
+export function scenarioOfficerWindow(spec,u){
+ const han=spec.layout==='historical'&&!spec.customDocument&&u.sourceKind==='common';
+ const from=Math.max(u.birthYear?u.birthYear+16:1,scenarioDebutYear(u)||spec.year,han?HAN_DEBUT_FLOORS[u.sourceId]||1:1);
+ const death=Math.min(u.deathYear||Infinity,han?HAN_LAST_YEARS[u.sourceId]||Infinity:Infinity);
+ const through=spec.layout==='historical'&&!spec.customDocument?REGIONAL_BY_ID[u.id]?.through??Infinity:Infinity;
+ return {from,death,through};
+}
 export function scenarioOfficerEligible(spec,u){
- return ['common','custom'].includes(u.sourceKind)&&!spec.officerExclusions?.includes(u.sourceId)&&(spec.kind==='fictional'||(!u.birthYear||u.birthYear+16<=spec.year)&&(!u.deathYear||u.deathYear>=spec.year)&&(!scenarioDebutYear(u)||scenarioDebutYear(u)<=spec.year));
+ if(!['common','custom'].includes(u.sourceKind)||spec.officerExclusions?.includes(u.sourceId))return false;
+ if(spec.kind==='fictional')return true;
+ const {from,death,through}=scenarioOfficerWindow(spec,u);
+ return from<=spec.year&&spec.year<=Math.min(death,through);
 }
 export const NATIONAL_SCENARIOS=Object.freeze(NATIONAL_SCENARIO_DESIGNS.map(spec=>({...spec,officerExclusions:[...BUILTIN_PERSONNEL_EXCLUSIONS,...(spec.officerExclusions||[])],factions:spec.factions|| (spec.layout==='reference'?REFERENCE_SCENARIO.forces.map(f=>referenceFaction(f.sourceId)):Object.keys(spec.cityGroups))})));
 

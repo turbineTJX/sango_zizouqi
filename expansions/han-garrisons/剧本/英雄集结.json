@@ -15301,5 +15301,20 @@
       }
     }
   ],
-  "diplomacy": []
+  "diplomacy": [
+    {
+      "a": "force-2",
+      "b": "sunce",
+      "state": "neutrality",
+      "relation": 55,
+      "days": 60
+    },
+    {
+      "a": "yuan",
+      "b": "cao",
+      "state": "war",
+      "relation": 20,
+      "days": 60
+    }
+  ]
 }

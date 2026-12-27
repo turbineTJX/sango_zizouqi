@@ -39,9 +39,9 @@ for(const [via,days,fee,gateDay] of [[[],15,40,null],[['junction:atlas-qiao:xuch
   const target='xuchang',gate='town-44',home='chenliu',route=scoutRoute(s,home,target,via);
   const camp=s.campaign.bandits.camps.find(c=>c.nodeId===gate);
   assert.deepEqual(scoutJourney(s,home,route),{days,gold:fee});
-  assert.equal(dispatchScout(s,home,'yu',target,{route}),null);
+  assert.equal(dispatchScout(s,home,'person-447',target,{route}),null);
   for(let day=1;day<=days;day++){
-    const task=scoutAssignment(s,'yu');
+    const task=scoutAssignment(s,'person-447');
     assert.equal(scoutJourney(s,task.location,task.route,task.progress).days,days-day+1);
     s.campaign.phase='executing';
     advanceScouting(s);
@@ -61,13 +61,13 @@ for(const [via,days,fee,gateDay] of [[[],15,40,null],[['junction:atlas-qiao:xuch
       s.campaign.phase='planning';
       s=validateCampaign(JSON.parse(serializeCampaign(s)));
       const stopped=structuredClone(s);
-      assert.equal(recallScout(stopped,'yu'),null);
+      assert.equal(recallScout(stopped,'person-447'),null);
       updateVision(stopped);
       assert.equal(cityIntelligence(stopped,target).day,null);
       assert.equal(cityVisible(stopped,gate),false);
     }
   }
-  assert.equal(scoutAssignment(s,'yu'),undefined);
+  assert.equal(scoutAssignment(s,'person-447'),undefined);
   updateVision(s);
   assert.equal(cityVisible(s,target),true);
   assert.equal(cityVisible(s,gate),gateDay!==null);

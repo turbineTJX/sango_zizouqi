@@ -76,7 +76,7 @@ function envoyAppointments(s,officerId){
 }
 
 for(const [scenario,seed,officerId,cityId] of [
- ['coalition-190',290163,'person-255','chenliu'],
+ ['coalition-190',290163,'person-447','chenliu'],
  ['warlords-194',290164,'person-549','xuchang'],
 ]){
  test(`same-day envoy reappointments keep distinct facts through retries and reloads in ${scenario}`,()=>{
@@ -129,7 +129,7 @@ test('envoy appointment and reassignment prompts record only the confirmed choic
 });
 
 test('reassigning an envoy from an unversioned save preserves the original fact',()=>{
- const s=newCampaign(290163,'coalition-190','cao'),id='person-255';
+ const s=newCampaign(290163,'coalition-190','cao'),id='person-447';
  assert.ok(assignDiplomat(s,id,'friendship').applied);
  assert.ok(assignDiplomat(s,id,'commerce').applied);
  // Earlier saves kept the latest role but only the initial appointment node.
@@ -435,12 +435,15 @@ test('real allied aid keeps its faction and joins the recipient battle on the co
  // actual boats at eligible cities before selecting a traversable route.
  for(const c of s.cities.filter(c=>['yuan','sunce'].includes(c.owner)&&canEquip(c,'ship')))for(const u of c.units.filter(u=>u.troops>0))assert.equal(equipCityUnit(s,c.id,u.id,{...u.equipment,ship:'ship'},{faction:c.owner}),null);
  for(const target of s.cities.filter(c=>c.owner==='cao'&&c.units.length)){
-  const enemy=s.cities.filter(c=>c.owner==='yuan'&&c.units.length>1).map(c=>{const units=c.units.filter(u=>!u.mission&&u.troops>0).slice(0,2),path=findCampaignRoute(s,c.id,target.id,'yuan');return {c,units,path,days:units.length&&path?strategicTravelDays(s,{units,leader:units[0].id,morale:80,hunger:0},path,c.id):Infinity};}).filter(x=>Number.isFinite(x.days)).sort((a,b)=>a.days-b.days)[0];if(!enemy)continue;
+  // The raid is staged at the last approach below. Only the relief
+  // force has to obtain passage across the full route.
+  const enemy=s.cities.filter(c=>c.owner==='yuan'&&c.units.length>1).map(c=>{const units=c.units.filter(u=>!u.mission&&u.troops>0).slice(0,2),path=findCampaignRoute(s,c.id,target.id);return {c,units,path,days:units.length&&path?strategicTravelDays(s,{units,leader:units[0].id,morale:80,hunger:0},path,c.id):Infinity};}).filter(x=>Number.isFinite(x.days)).sort((a,b)=>a.days-b.days)[0];if(!enemy)continue;
   for(const source of s.cities.filter(c=>c.owner==='sunce')){const unit=source.units.find(u=>u.troops>0&&u.id!==factionLord(s,'sunce')&&u.id!==source.governor),path=diplomaticRoute(s,source.id,target.id,'sunce','cao','military');if(unit&&path){const days=strategicTravelDays(s,{units:[unit],leader:unit.id,morale:80,hunger:0},path,source.id);if(Number.isFinite(days))choices.push({target,enemy,source,unit,path,days});}}
  }
  choices.sort((a,b)=>a.days-b.days);const x=choices[0];assert.ok(x);
+ lordCity(s,'cao').gold=250000;
  const raidDays=x.enemy.days,permissionDays=Math.min(360,x.days*2+raidDays+80);
- const {p}=proposeDiplomatic(s,{goal:'aid',clauses:[...peaceTerms(permissionDays),leg('militaryPass','cao','sunce',{route:x.path,duration:permissionDays,officerIds:[x.unit.id],troopCap:troopCapacity(x.unit)}),leg('station','cao','sunce',{cityId:x.target.id,duration:permissionDays,officerIds:[x.unit.id],troopCap:troopCapacity(x.unit)}),leg('deploy','sunce','cao',{cityId:x.source.id,targetId:x.target.id,enemy:'yuan',officerIds:[x.unit.id],troops:x.unit.troops,days:x.days,route:x.path,task:'defend',deadline:s.campaign.day+x.days+90,duration:Math.min(360,raidDays+60)}),leg('gold','cao','sunce',{amount:1500,milestone:'arrival',aid:true})]});approveAndSign(s,p);const task=p.clauses.find(c=>c.kind==='deploy');
+ const {p}=proposeDiplomatic(s,{goal:'aid',clauses:[...peaceTerms(permissionDays),leg('militaryPass','cao','sunce',{route:x.path,duration:permissionDays,officerIds:[x.unit.id],troopCap:troopCapacity(x.unit)}),leg('station','cao','sunce',{cityId:x.target.id,duration:permissionDays,officerIds:[x.unit.id],troopCap:troopCapacity(x.unit)}),leg('deploy','sunce','cao',{cityId:x.source.id,targetId:x.target.id,enemy:'yuan',officerIds:[x.unit.id],troops:x.unit.troops,days:x.days,route:x.path,task:'defend',deadline:s.campaign.day+x.days+90,duration:Math.min(360,x.days+raidDays+60)}),leg('gold','cao','sunce',{amount:15000,milestone:'arrival',aid:true})]});approveAndSign(s,p);const task=p.clauses.find(c=>c.kind==='deploy');
  untilDiplomatic(s,()=>!!task.armyId,x.days+60);checkAidOnTheRoad(s,task,x.enemy.c);
  untilDiplomatic(s,()=>task.status==='active',x.days+60);const helper=s.armies.find(a=>a.id===task.armyId);assert.equal(helper.faction,'sunce');assert.equal(helper.location,x.target.id);
 // Relief has completed its actual journey. Stage the hostile column on the final

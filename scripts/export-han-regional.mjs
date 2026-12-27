@@ -25,9 +25,9 @@ const roster=['姓名,字,编号,统率,武力,智力,政治,魅力,枪,戟,骑,
 const placement=['剧本,姓名,字,编号,身份,势力,活动地,登场年'];
 const csv=cells=>cells.map(s=>'"'+String(s??'').replaceAll('"','""')+'"').join(',');
 for(const [id,r] of Object.entries(REGIONAL_BY_ID)){
- const [bond,n]=Object.entries(r.bonds)[0];
+ const bonds=Object.entries(r.bonds).map(([bond,n])=>BOND_DESIGNS[bond].name+n);
  roster.push(csv([r.name,r.courtesy,id,r.leadership,r.force,r.intellect,r.politics,r.charm,
- ...Object.values(r.aptitudes).map(v=>'CBAS'[v]),BOND_DESIGNS[bond].name+n,r.traits.map(t=>TRAIT_DESIGNS[t].name).join('、'),
+ ...Object.values(r.aptitudes).map(v=>'CBAS'[v]),bonds.join('、'),r.traits.map(t=>TRAIT_DESIGNS[t].name).join('、'),
  r.from,r.through,r.places.join('、'),'https://zh.wikisource.org/zh-hans/三國志/卷'+String(r.volume).padStart(2,'0'),r.san14,r.biography]));
 }
 for(const spec of NATIONAL_SCENARIOS){
@@ -37,7 +37,7 @@ for(const spec of NATIONAL_SCENARIOS){
   const r=REGIONAL_BY_ID[o.id];if(!r)continue;
   const state=o.debutDate?.year>spec.year?'future':o.state;
   placement.push(csv([spec.name,r.name,r.courtesy,o.id,
-   {serving:'在仕',free:'在野',future:'待登场（在野）',dead:'已故',excluded:'超出适用年代'}[state],
+   {serving:'在仕',free:'在野',future:o.state==='serving'?'待登场（在仕）':'待登场（在野）',dead:'已故',excluded:'超出适用年代'}[state],
    NATIONAL_FACTIONS[o.faction]?.name||'',o.debutDate?cities.find(c=>c.id===o.cityId).name:'',o.debutDate?.year]));
  }
 }

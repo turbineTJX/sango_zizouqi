@@ -111,13 +111,13 @@ test('营造太守当天调配图志用于下属施工，换人不追溯，工�
  assert.equal(x.assistance,used);
 });
 
-test('陈群寻到蔡琰后，司马朗与司马懿的接洽进度不同，延揽不重复举荐、不绕过费用、失败或上限',()=>{
+test('陈群寻到蔡琰后，司马朗与程昱的接洽进度不同，延揽不重复举荐、不绕过费用、失败或上限',()=>{
  const s=state();probe(s,'陈群','luoyang');s.campaign.day=51;
- const c=town(s,'luoyang'),u=officer(s,c.id,'司马朗'),other=officer(s,c.id,'司马懿');
+ const c=town(s,'luoyang'),u=officer(s,c.id,'司马朗'),other=officer(s,c.id,'程昱');
  const before=serializeCampaign(s),plan=domesticOutlook(s,c,u,'talent'),normal=domesticOutlook(s,c,other,'talent');
  assert.equal(plan.work.targetId,normal.work.targetId);
  assert.equal(plan.label,'登用蔡琰');assert.equal(normal.label,plan.label);
- assert.deepEqual([plan.progress,normal.progress],[37,30]);
+ assert.deepEqual([plan.progress,normal.progress],[37,25]);
  assert.match(localTalentLink(s,c),/陈群&quot;,&quot;\+30/);
  assert.equal(before,serializeCampaign(s));
  const id=plan.work.targetId,key=talentKey(id,c.owner),gold=c.gold;

@@ -16,7 +16,7 @@ test('city preferences are local, persistent and applied at the planning boundar
  const s=newCampaign(203,'guandu-200'),order=[...domesticPriority(s)];
  assert.equal(setCityFocus(s,'chenliu','commerce'),null);
  assert.equal(setCityFocus(s,'xuchang','military'),null);
- assert.equal(setCityFocus(s,'town-10','agriculture'),null);
+ assert.equal(setCityFocus(s,'town-11','agriculture'),null);
  assert.deepEqual(domesticPriority(s),order);
  assert.deepEqual(cityPriority(city(s),order).slice(0,2),['military','martial']);
  assert.equal(jobs(s).length,0);
@@ -27,7 +27,7 @@ test('city preferences are local, persistent and applied at the planning boundar
  assert.ok(jobs(copy).some(a=>a.direction==='military'&&a.automatic));
  assert.ok(jobs(copy).some(a=>a.direction==='martial'&&a.automatic));
  assert.equal(jobs(copy,'chenliu')[0].direction,'commerce');
- assert.equal(jobs(copy,'town-10')[0].direction,'agriculture');
+ assert.equal(jobs(copy,'town-11')[0].direction,'agriculture');
  assert.equal(jobs(copy,'town-12').length,0);
  assert.equal(cityFocus(city(restore(copy))),'military');
 });
@@ -79,7 +79,7 @@ test('a manual successor takes priority while the incumbent finishes an active a
  assert.deepEqual(jobs(s).filter(x=>x.direction==='technology').map(x=>x.officerId),[id,successor]);restore(s);
 });
 test('changing one small city focus reuses its free officer and cannot borrow from another city',()=>{
- const s=newCampaign(203,'red-cliffs-208','cao'),c=city(s,'atlas-lishi');
+ const s=newCampaign(203,'hanzhong-219','cao'),c=city(s,'atlas-jingxing');
  assert.equal(cityPersonnel(s,c.id).length,1);
  setCityFocus(s,c.id,'commerce');prepareCityAppointments(s);
  const first=jobs(s,c.id)[0];assert.equal(first.direction,'commerce');

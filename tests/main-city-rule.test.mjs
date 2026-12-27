@@ -38,6 +38,7 @@ test('losing the last main city frees distant residents and field forces, neutra
 });
 for(const allAI of [false,true])test(`a real empty-city occupation destroys a faction with a surviving small holding (${allAI?'AI':'player'})`,()=>{
  const s=newCampaign(23,'coalition-190','cao',{allAI}),seat=s.cities.find(c=>c.id==='chenliu'),small=s.cities.find(c=>c.id==='atlas-jingxing');small.owner='cao';
+ s.campaign.diplomacy.wars[diplomaticPair('cao','yuan')].active=true;
  seat.manpower=0;for(const u of seat.units)u.troops=0;
  const a=fieldFromCity(s,'town-4');const from=s.roads.find(e=>e.includes(seat.id)).find(id=>id!==seat.id);a.location=from;a.route=[seat.id];a.target=seat.id;approachDestination(s,a,.5);reconcileDomestic(s);syncResourceTotals(s);
  s.campaign.ai.lastPlanDay=s.campaign.day;beginExecution(s);advanceCampaignDay(s);
@@ -65,6 +66,7 @@ test('AI values a known last main city for elimination even when the enemy retai
 });
 test('an already engaged expedition settles its real battle after extinction without reviving the faction by taking a main city',()=>{
  const s=newCampaign(23,'coalition-190','cao',{allAI:true}),seat=s.cities.find(c=>c.id==='chenliu'),target=s.cities.find(c=>c.id==='town-12'),owner=target.owner;
+ s.campaign.diplomacy.wars[diplomaticPair('cao',owner)].active=true;
  const a=fieldFromCity(s,seat.id),ids=a.units.map(u=>u.id);a.location=s.roads.find(e=>e.includes(target.id)).find(id=>id!==target.id);a.route=[target.id];a.target=target.id;approachDestination(s,a,.5);
  s.campaign.ai.lastPlanDay=s.campaign.day;beginExecution(s);advanceCampaignDay(s);
  const r=s.campaign.battles.find(r=>!r.settled&&r.armyIds.includes(a.id));assert.ok(r);assert.equal(r.kind,'siege');

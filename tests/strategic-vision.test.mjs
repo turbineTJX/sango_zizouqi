@@ -119,7 +119,7 @@ test('field sight detects an approaching column before exposing a garrison at th
 
 test('scouts see farther than a fixed trail and a saved longer observation expires on its original date',()=>{
  const s=newCampaign(203,'coalition-190','cao');
- assert.equal(dispatchScout(s,'chenliu','yu','xuchang'),null);
+ assert.equal(dispatchScout(s,'chenliu','person-447','xuchang'),null);
  advanceScouting(s);
  const sources=visionSources(s).filter(v=>v.kind==='scout'),active=sources.find(v=>!v.id),fixed=sources.find(v=>v.id);
  assert.equal(active.radius,16);
@@ -129,7 +129,7 @@ test('scouts see farther than a fixed trail and a saved longer observation expir
  const spot=s.campaign.vision.factions.cao.scouted[0];
  spot.expiresDay=spot.seenDay+100;
  const restored=validateCampaign(JSON.parse(serializeCampaign(s)));
- assert.equal(recallScout(restored,'yu'),null);
+ assert.equal(recallScout(restored,'person-447'),null);
  const hasSpot=()=>visionSources(restored).some(v=>v.kind==='scout'&&v.id===spot.id);
  restored.campaign.day=spot.expiresDay-1;assert.ok(hasSpot());
  restored.campaign.day++;assert.ok(!hasSpot());
@@ -245,7 +245,7 @@ test('scouting a port road endpoint clamps floating point progress and retains a
 });
 
 test('a civilian scouting officer has real employment and persists its employment recovery',()=>{
- const s=newCampaign(203,'guandu-200'),home='town-8',id='person-35',o=scoutCandidates(s,home).find(o=>o.unit.id===id);
+ const s=newCampaign(203,'guandu-200'),home='town-8',id='person-361',o=scoutCandidates(s,home).find(o=>o.unit.id===id);
  assert.equal(disbandCityUnits(s,home,[id]),null); // This case specifically exercises a civilian after real demobilization.
  assert.equal(o.unit.troops,0);assert.equal(dispatchScout(s,home,id,scoutTargets(s,home)[0].id),null);
  const r=s.campaign.talent.records[id];Object.assign(r,{graceUntilDay:1,idleDays:180,idleTurns:18,workedDays:0});s.campaign.domestic.loyalty[id]=80;

@@ -17,7 +17,7 @@ function envoyFixture(){
  const s=newCampaign(281,'guandu-200');fundCities(s,9000);stationDiplomaticRuler(s,'sunce');
  const home=s.cities.find(c=>c.id===cityId);
  // Fix the headcount independently of changes to the historical garrison.
- for(const source of s.cities.filter(c=>['chenliu','town-9'].includes(c.id))){
+ for(const source of s.cities.filter(c=>c.id==='chenliu')){
   home.units.push(...source.units.splice(0));
  }
  assert.equal(home.units.length,6);

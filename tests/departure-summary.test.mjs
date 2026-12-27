@@ -90,11 +90,11 @@ function reviewedGuards(s,q){
 test('Chenliu departure review matches the two orders actually executed from the same save',async t=>{
  const s=newCampaign(113487,'coalition-190','cao'),cityId='chenliu',target='junction:chenliu:town-10';
  setDomesticAutoApprove(s,true);
- const c=s.cities.find(c=>c.id===cityId),first=c.units.filter(u=>u.id!=='chu');
+ const c=s.cities.find(c=>c.id===cityId),first=c.units.filter(u=>u.id!=='person-342');
  assert.ok(first.length>0);
  const guards=first.reduce((n,u)=>n+u.troops,0);
  assert.deepEqual(requestStrategicOrder(s,expedition(cityId,first.map(u=>u.id),target),'now'),{applied:true});
- const snapshot=serializeCampaign(s),second=expedition(cityId,['chu'],target);
+ const snapshot=serializeCampaign(s),second=expedition(cityId,['person-342'],target);
  for(const hold of [false,true])await t.test(hold?'Cao Cao holds in Chenliu':'both armies march to Kaocheng',()=>{
   const world=validateCampaign(JSON.parse(snapshot));
   const army=world.armies.find(a=>a.leader==='cao');
@@ -106,7 +106,7 @@ test('Chenliu departure review matches the two orders actually executed from the
   const town=world.cities.find(c=>c.id===cityId);
   const stationed=world.armies.filter(a=>a.location===cityId&&residentArmy(world,a)).flatMap(a=>a.units);
   const actual=[...town.units.filter(u=>!u.mission),...stationed].reduce((n,u)=>n+u.troops,0);
-  assert.deepEqual(world.armies.filter(a=>a.faction==='cao'&&a.travel?.from===cityId).map(a=>a.leader).sort(),hold?['chu']:['cao','chu']);
+  assert.deepEqual(world.armies.filter(a=>a.faction==='cao'&&a.travel?.from===cityId).map(a=>a.leader).sort(),hold?['person-342']:['cao','person-342']);
   assert.equal(actual,hold?guards:0);
   assert.equal(quote,actual);
  });

@@ -32,10 +32,10 @@ export const DIPLOMACY_RELATION_ACTIONS=Object.freeze({
 // Playable starting positions. A quiet frontier has no binding duration:
 // either side can declare war through the ordinary procedure.
 export const OPENING_RELATIONS=Object.freeze({
- 'coalition-190':[['cao','yuan',62],['force-2','force-12',55],['force-3','force-9',50],['force-19','force-17',42]],
- 'warlords-194':[['force-2','force-19',65],['force-17','force-2',52],['force-12','force-17',35],['force-24','force-23',50],['force-7','liuzhang',35]],
- 'guandu-200':[['yuan','force-7',62],['sunce','force-7',15,true]],
- 'red-cliffs-208':[['sunquan','force-2',65],['force-2','force-7',70],['force-7','liuzhang',45],['force-4','liuzhang',32]],
+ 'coalition-190':[['cao','yuan',62],['force-2','force-12',55],['force-3','force-9',50],['force-19','force-17',42],['zhangyang','yuan',48],['cao','force-18',45],['yuan','force-15',48],['cao','force-9',42],['force-2','force-17',55]],
+ 'warlords-194':[['force-2','force-19',65],['force-17','force-2',52],['force-12','force-17',35],['force-24','force-23',50],['force-7','liuzhang',35],['sunce','force-9',55],['zhangyang','force-11',58],['cao','yuan',60]],
+ 'guandu-200':[['yuan','force-7',62],['sunce','force-7',15,true],['yuan','force-2',68],['cao','force-4',43],['force-10','force-4',40]],
+ 'red-cliffs-208':[['sunquan','force-2',65],['force-2','force-7',70],['force-7','liuzhang',45],['force-4','liuzhang',32],['cao','force-4',46],['cao','gongsunkang',52]],
  'hanzhong-219':[['sunquan','force-2',52],['cao','gongsungong',36]],
  'heroes-251':[['force-2','sunce',55],['yuan','cao',20,true]],
  'all-heroes-251':[['force-2','force-12',55],['force-4','force-42',62],['force-32','force-33',45],['force-34','force-35',42],['force-27','force-28',51],['force-3','force-9',35]]
