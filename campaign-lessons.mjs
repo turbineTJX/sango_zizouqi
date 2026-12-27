@@ -3,7 +3,7 @@ import {hexDistance} from './hex-grid.mjs';
 // Teaching order follows the decisions available to the player's starting army.
 export const campaignLessons = [
   {id:'hefei', skill:'前后排布阵',
-    deploy:'张辽、乐进、李典同场可凑满奇兵。把乐进拖到李典旁边。', fight:'敌军过桥时可暂停查看李典的兵力。'},
+    deploy:'张辽、乐进、李典同场可凑满奇兵。把乐进拖到李典旁边。', fight:'部队会自动交战。点武将头像可暂停查看兵力。'},
   {id:'xiapi', skill:'首发与后备',
     deploy:'用貂蝉换下宋宪，保留吕布、陈宫凑满倾国。让她领弓弩，用离间发动连环计。', fight:'上一轮倒戈结束后再施放军略。倾国满档可策反新目标，已用尽的连环计还能恢复一次。'},
   {id:'guandu', skill:'军略时机',

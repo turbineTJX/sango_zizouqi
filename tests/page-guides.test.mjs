@@ -3,9 +3,32 @@ import assert from 'node:assert/strict';
 import {PAGE_GUIDES,PAGE_GUIDE_STORAGE_KEY,createGuidePreferences,pageGuideId} from '../page-guides.mjs';
 import {guideMarkup,guideCatalogueMarkup} from '../page-guide-view.mjs';
 import {PAGE_GUIDE_TARGETS,placeGuideCard} from '../page-guide-targets.mjs';
+import {openingProgress,OPENING_KEY} from '../opening-guide.mjs';
 const memory=()=>{const values=new Map();return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};};
 
-test('opening game, scenario and faction selection never interrupts with automatic help',()=>{
+test('first visit offers each opening once, with independent replay and persistent skip',()=>{
+ const storage=memory(),p=openingProgress(storage,false);
+ assert.equal(p.offer('strategy'),true);assert.equal(p.offer('hefei'),true);
+ p.finish('hefei');
+ const next=openingProgress(storage,true);
+ assert.equal(next.offer('hefei'),false);assert.equal(next.offer('strategy'),true);
+ next.finish('skip');
+ const disabled=openingProgress(storage,false);
+ assert.equal(disabled.offer('strategy'),false);
+ disabled.restart();assert.equal(disabled.offer('hefei'),true);
+ disabled.finish('hefei');assert.equal(disabled.offer('strategy'),false);
+ assert.equal(storage.getItem(PAGE_GUIDE_STORAGE_KEY),null);
+ assert.ok(storage.getItem(OPENING_KEY));
+});
+test('existing saves, explicit page preferences and unavailable storage',()=>{
+ const storage=memory();
+ assert.equal(openingProgress(storage,true).offer('strategy'),false);
+ createGuidePreferences(storage).setEnabled(false);
+ assert.equal(openingProgress(storage,false).offer('strategy'),false);
+ const p=openingProgress({getItem(){throw Error()},setItem(){throw Error()}},false);
+ p.finish('skip');assert.equal(p.offer('hefei'),false);
+});
+test('opening choices never trigger the full reference dialog',()=>{
  const storage=memory(),p=createGuidePreferences(storage);
  assert.equal(p.enabled,false);assert.equal(p.shouldShow('map'),false);
  p.setEnabled(true);

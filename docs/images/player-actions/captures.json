@@ -852,7 +852,7 @@
     "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   },
   "lobby": {
-    "title": "首页的两种玩法与新手指引",
+    "title": "第一次玩，选经营城池或先打一仗",
     "file": "images/player-actions/lobby.webp",
     "group": "quickStart",
     "sample": "从首页进入合肥之战，保留初始布阵",
@@ -860,8 +860,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:07.001Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:35:57.354Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "scenarios": {
     "title": "选择剧本",
@@ -1376,8 +1376,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:55.160Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:48.370Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "ending": {
     "title": "整局结果与地图回看",
@@ -4172,8 +4172,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:07.550Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:35:57.950Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-lesson": {
     "title": "第 1 战合肥之战，点进入布阵",
@@ -4184,8 +4184,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:08.380Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:35:58.851Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-battle": {
     "title": "默认阵容已就位，左下角开战",
@@ -4196,8 +4196,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:09.826Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:00.500Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-scenario": {
     "title": "选择 200 年官渡风云",
@@ -4208,8 +4208,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:51.551Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:43.901Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-faction": {
     "title": "选曹操，保留观战未勾选",
@@ -4220,8 +4220,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:52.061Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:44.480Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-appoint": {
     "title": "保持补缺顺序，点统一委任",
@@ -4232,8 +4232,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:55.677Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:48.960Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-return": {
     "title": "核对已委任人数，关闭内政",
@@ -4244,8 +4244,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:56.278Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:49.633Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-turn": {
     "title": "回到地图，点进行",
@@ -4256,8 +4256,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:57.236Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:50.845Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-harvest": {
     "title": "下一旬展开收获栏，查看收支",
@@ -4268,8 +4268,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:59:30.690Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:37:25.785Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   },
   "first-result": {
     "title": "合肥守城成功，战报中可重试或进入下一战",
@@ -4280,7 +4280,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T02:58:49.896Z",
-    "sourceHash": "479c448076f92f680966325e6eba05e64b188afb39c53c0abd7fd7d2685bcf17"
+    "capturedAt": "2026-12-27T03:36:42.247Z",
+    "sourceHash": "ebf7777cd3f467b202279448b9127e46d865a0adceed8577e3f0df8381a57402"
   }
 }

@@ -16,6 +16,7 @@
     "modal-scroll.mjs",
     "page-guides.mjs",
     "page-guide-view.mjs",
+    "opening-guide.mjs",
     "page-guide-targets.mjs",
     "page-guides.css",
     "roster-view.mjs",

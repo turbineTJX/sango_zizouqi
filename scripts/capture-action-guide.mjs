@@ -67,7 +67,7 @@ files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-ma
 if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
-if(group==='quickStart')files.push('page-guide-targets.mjs','page-guides.css','campaign-lobby.mjs','national-lobby.mjs','historical-battle-library.mjs','campaign-lessons.mjs','strategic-hud.mjs','domestic-governance-view.mjs','reward-presentation.mjs');
+if(group==='quickStart')files.push('opening-guide.mjs','page-guide-targets.mjs','page-guides.css','campaign-lobby.mjs','national-lobby.mjs','historical-battle-library.mjs','campaign-lessons.mjs','strategic-hud.mjs','domestic-governance-view.mjs','reward-presentation.mjs');
 if(['turnPlan','timing','scouting','cityDirectory','opening'].includes(group))files.push('strategic-hud.mjs','turn-planning.mjs','turn-plan-view.mjs','turn-planning.css','strategic-order-view.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
 if(['selection','observer','setup','briefing'].includes(group))files.push('historical-battle-library.mjs','battle-environment-art.mjs','campaign-lobby.mjs','campaign-lobby.css','national-lobby.mjs','ui-materials/dawn-rider.webp','ui-materials/junlin-ink.webp');
@@ -114,7 +114,7 @@ async function load(s=newCampaign(203,'guandu-200'),label='官渡剧本演示开
  await context?.close();sample=label;context=await browser.newContext({viewport:{width:1440,height:900},hasTouch:['openingTouch','waitingPeople'].includes(group),serviceWorkers:'block',acceptDownloads:true});page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  if(s?.campaign&&!keepReports)acknowledgeActivityReports(s,pendingActivityReports(s).map(n=>n.id));
  const key=battle?'sango-historical-battle-v1':'sango-sovereign-v2',raw=s?(s.campaign?serializeCampaign(s):JSON.stringify(s)):null;
- await addSaveFixture(context, ({raw,key,firstBattle}, seedSave)=>{localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(!firstBattle)localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));if(raw&&!sessionStorage.getItem('action-guide-seeded')){seedSave(key,raw);sessionStorage.setItem('action-guide-seeded','1');}},{raw,key,firstBattle});
+ await addSaveFixture(context, ({raw,key,firstBattle,fresh}, seedSave)=>{if(!fresh)localStorage.setItem('sango-page-guides-v1',JSON.stringify({version:1,enabled:false,seen:[]}));localStorage.setItem('sango-audio-v1',JSON.stringify({muted:true}));if(!firstBattle)localStorage.setItem('sango-battle-onboarding-v1',JSON.stringify({version:1,status:'skipped',battleKey:null,step:0}));if(raw&&!sessionStorage.getItem('action-guide-seeded')){seedSave(key,raw);sessionStorage.setItem('action-guide-seeded','1');}},{raw,key,firstBattle,fresh:group==='quickStart'});
  await page.goto(origin+(s?battle?'/#historical-battle':'/#strategy':'/'));await page.locator(s?battle?'.arena-stage,[data-action="retry-scenario"],[data-action="postbattle-appointments-confirm"]':'.national-world,.strategy-world,.campaign-ending':'[data-action="strategy"]').first().waitFor();
  await page.locator('.scene-loading[open]').waitFor({state:'hidden'});if(!keepReports)await dismiss();
  if(battle&&s?.battle&&!s.battle.result){await page.waitForFunction(()=>{const b=document.querySelector('#battle-board');return b?.dataset.modelStatus==='ready'&&Number(b.dataset.modelCount)>=b.querySelectorAll('[data-unit]').length;});await page.locator('#battle-board').evaluate(async el=>{await Promise.all([...el.querySelectorAll('img')].map(img=>img.complete?null:new Promise(ok=>{img.addEventListener('load',ok,{once:true});img.addEventListener('error',ok,{once:true});})));await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));});}
@@ -209,38 +209,38 @@ async function captureCustomReview(){
 }
 const groups={
  async quickStart(){
-  const guided=async(id,step,count=1)=>page.locator(`.page-guide-coach[data-guide-topic="${id}"][data-guide-step="${step}"][data-guide-target-count="${count}"]`).waitFor();
+  const guided=async key=>page.locator('[data-opening-hint="'+key+'"]').waitFor();
   await load(null,'从首页进入合肥之战，保留初始布阵');
-  await page.waitForLoadState('networkidle');await shot('lobby','首页的两种玩法与新手指引');
-  await page.getByRole('button',{name:'新手指引'}).click();await guided('modes',0);
+  await page.waitForLoadState('networkidle');await shot('lobby','第一次玩，选经营城池或先打一仗');
+  await page.getByRole('button',{name:'新手指引'}).click();await guided('start');
   await shot('start-guide','新手指引跟随实际游戏按钮');
-  await click('campaign-lobby');await guided('custom',0);
+  await click('campaign-lobby');await guided('hefei');
   await shot('first-lesson','第 1 战合肥之战，点进入布阵');
   await page.locator('[data-lesson="hefei"]').click();
-  await guided('deployment',4);
+  await guided('deploy');
   await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
   await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready',null,{timeout:60000});
   await shot('first-battle','默认阵容已就位，左下角开战');
-  await click('pause');await page.locator('.page-guide-coach').waitFor({state:'hidden'});
+  await click('pause');await page.locator('.lesson-instruction span').waitFor();
   await click('speed');await click('speed');
   await page.locator('.modal-footer [data-lesson="xiapi"]').waitFor({timeout:180000});
   await shot('first-result','合肥守城成功，战报中可重试或进入下一战');
   await load(null,'从首页进入官渡风云，曹操按默认顺序统一委任');
-  await page.keyboard.press('F1');await click('strategy');await guided('scenarios',0);
+  await click('strategy');await guided('scenario');
   await shot('first-scenario','选择 200 年官渡风云');
   await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').click();
-  await page.locator('.ruler-strip [data-faction="cao"]').click();await guided('factions',1);
+  await page.locator('.ruler-strip [data-faction="cao"]').click();await guided('launch');
   await shot('first-faction','选曹操，保留观战未勾选');
   await click('launch-national');await page.locator('.opening-plan').waitFor({timeout:60000});
   await page.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
-  await guided('map',1);await shot('guide','首旬筹划，先点内政');
-  await click('faction-domestic');await guided('affairs',0);await shot('first-appoint','保持补缺顺序，点统一委任');
-  await click('faction-appoint');await guided('affairs',1,2);
+  await guided('domestic');await shot('guide','首旬筹划，先点内政');
+  await click('faction-domestic');await guided('appoint');await shot('first-appoint','保持补缺顺序，点统一委任');
+  await click('faction-appoint');await guided('return');
   assert.ok(Number(await page.locator('.staffing-summary [role="status"] b').innerText())>0);
   await shot('first-return','核对已委任人数，关闭内政');
-  await click('close');await guided('map',2);await shot('first-turn','回到地图，点进行');
+  await click('close');await guided('turn');await shot('first-turn','回到地图，点进行');
   await click('campaign-begin');await page.locator('.harvest-strip>summary').waitFor({timeout:90000});
-  await page.locator('.harvest-strip>summary').click();await shot('first-harvest','下一旬展开收获栏，查看收支');
+  await guided('harvest');await page.locator('.harvest-strip>summary').click();await shot('first-harvest','下一旬展开收获栏，查看收支');
  },
  async briefing(){
   await captureCustomEditor();await captureCustomArmy();await captureCustomReview();

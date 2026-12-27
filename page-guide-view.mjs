@@ -1,5 +1,6 @@
 import {PAGE_GUIDES,createGuidePreferences} from './page-guides.mjs';
 import {resolveGuideTargets,visibleGuideRect,placeGuideCard} from './page-guide-targets.mjs';
+import {createOpeningGuide} from './opening-guide.mjs';
 import {icon} from './ui-icons.mjs';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -41,8 +42,9 @@ export function guideCatalogueMarkup(preferences,{manual=false}={}){
  return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${entries.filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已看':'未看'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
 }
 
-export function createPageGuideView({root,storage,getTopic,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
+export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
  const preferences=createGuidePreferences(storage),doc=root.ownerDocument,win=doc.defaultView;
+ const opening=createOpeningGuide(root,storage,hasSavedGames);
  let active=null,originFocus=null,previousInert=[],queued=false,frame=0,targets=[],resolveAt=0,layoutKey='';
  const persist=result=>{if(!result)onStorageError();};
  function keepBackgroundInert(){for(const el of [doc.getElementById('app'),doc.getElementById('overlay-root')])el?.setAttribute('inert','');}
@@ -71,8 +73,9 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
  function show(id){
   if(id!==null&&!Object.hasOwn(PAGE_GUIDES,id))return;
   if(active?.id)persist(preferences.dismiss(active.id));
-  const opening=!active;
-  if(opening)originFocus=doc.activeElement;
+  opening.hide();
+  const firstOpen=!active;
+  if(firstOpen)originFocus=doc.activeElement;
   releaseBackground();
   const context=getTopic();
   let first=0;
@@ -93,7 +96,7 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   }
   active={id,step:Math.max(0,first),context};root.innerHTML=id?guideMarkup(id,active.step):guideCatalogueMarkup(preferences,{manual:!!openManual});decorate(root);
   if(id===null){previousInert=[doc.getElementById('app'),doc.getElementById('overlay-root')].filter(Boolean).map(el=>({el,inert:el.hasAttribute('inert')}));doc.body.classList.add('page-guide-open');keepBackgroundInert();}
-  if(opening)onOpen();
+  if(firstOpen)onOpen();
   startTracking();
   if(id===null)root.querySelector('[data-guide-done]')?.focus({preventScroll:true});
  }
@@ -127,9 +130,10 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
    if(!id){button?.remove();continue;}
    if(!host)continue;
    if(!button){button=doc.createElement('button');button.type='button';button.className='page-guide-trigger';button.dataset.guideAction='open';button.dataset.guideCurrent='';if(host.matches('.world-toolbar,.modal-header')){button.classList.add('toolbar-icon-button');button.innerHTML=icon('help');}else button.textContent=host.matches('.mode-lobby .lobby-nav')?'新手指引':'指引';host.insertBefore(button,host.querySelector('.close-button'));}
+   button.dataset.guideAction=host.matches('.mode-lobby .lobby-nav')&&id==='modes'?'intro':'open';
    button.dataset.guideId=id;
    const label=host.matches('.mode-lobby .lobby-nav')?'新手指引':'查看'+PAGE_GUIDES[id].title+'指引';
-   button.setAttribute('aria-label',label);button.title=label+' (F1)';
+   button.setAttribute('aria-label',label);button.title=button.dataset.guideAction==='intro'?label:label+' (F1)';
   }
   if(active){
    if(active.id===null)keepBackgroundInert();
@@ -144,12 +148,14 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
    }
    resolveAt=0;return;
   }
-  if(allowAutomatic()&&preferences.shouldShow(id))show(id);
+  if(!opening.replay&&allowAutomatic()&&preferences.shouldShow(id))show(id);
+  else opening.sync(id);
  }
  function schedule(){if(queued)return;queued=true;queueMicrotask(sync);}
  function click(event){
   const button=event.target.closest?.('[data-guide-action]');
   if(!button){
+   if(event.target.closest?.('.harvest-strip>summary,[data-action="campaign-begin"]'))opening.collected();
    if(active?.id&&!root.contains(event.target)){
     const control=event.target.closest?.('button,a,input,select,summary,[role="button"],[data-action]');
     if(['pause','campaign-begin','campaign-run','start-battle','launch-custom'].includes(control?.dataset.action)){close();return;}
@@ -160,7 +166,9 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   }
   event.preventDefault();event.stopImmediatePropagation();
   const action=button.dataset.guideAction;
-  if(action==='open')show(button.dataset.guideId||getTopic());
+  if(action==='intro'){close();opening.start();}
+  else if(action==='skip')opening.skip();
+  else if(action==='open')show(button.dataset.guideId||getTopic());
   else if(action==='topic')show(button.dataset.guideId);
   else if(action==='catalogue')show(null);
   else if(action==='manual')void openManual?.();
@@ -168,10 +176,11 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
   else if(action==='step')changeStep(Number(button.dataset.guideIndex));
   else if(action==='previous')changeStep(active?.step-1,'previous');
   else if(action==='next')changeStep(active?.step+1,'next');
-  else if(action==='toggle'){persist(preferences.setEnabled(!preferences.enabled));onPreferences();}
+  else if(action==='toggle'){persist(preferences.setEnabled(!preferences.enabled));if(!preferences.enabled)opening.skip();onPreferences();}
   else if(action==='reset'){persist(preferences.reset());onPreferences();}
  }
  function keydown(event){
+  if(!active&&event.key==='Escape'&&opening.visible){event.preventDefault();event.stopImmediatePropagation();opening.skip();return;}
   if(!active){if(event.key==='F1'){event.preventDefault();event.stopImmediatePropagation();show(getTopic());}return;}
   if(event.key==='F1'){event.preventDefault();event.stopImmediatePropagation();return;}
   if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();close();return;}
@@ -191,8 +200,8 @@ export function createPageGuideView({root,storage,getTopic,openManual=null,decor
  doc.addEventListener('click',click,true);
  doc.addEventListener('keydown',keydown,true);
  return {
-  get isOpen(){return !!active;},preferences,schedule,open:show,close,
+  get isOpen(){return !!active;},opening,preferences,schedule,open:show,close,
   settingsMarkup(){return `<section class="page-guide-settings"><div><b>页面指引</b></div><div><button data-guide-action="toggle" aria-label="自动提示" aria-pressed="${preferences.enabled}">${preferences.enabled?'关闭自动提示':'开启自动提示'}</button><button data-guide-action="reset">清除已读记录</button><button data-guide-action="catalogue">全部指引</button>${openManual?'<button data-guide-action="manual">操作手册</button>':''}</div></section>`;},
-  destroy(){close();doc.removeEventListener('click',click,true);doc.removeEventListener('keydown',keydown,true);}
+  destroy(){close();opening.hide();doc.removeEventListener('click',click,true);doc.removeEventListener('keydown',keydown,true);}
  };
 }

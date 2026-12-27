@@ -43,58 +43,106 @@ const saved=(page,key='sango-sovereign-v2')=>page.evaluate(async key=>{const {is
 try{
  await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',code=>reject(Error('Server exited '+code)));});
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
- for(const viewport of [{width:1440,height:900},{width:844,height:390}]){
+ for(const viewport of [{width:844,height:390},{width:1440,height:900}]){
   // A fresh profile with the actual default preferences and no injected army or income.
   const intro=await browser.newPage({viewport,serviceWorkers:'block',hasTouch:viewport.width<900});currentPage=intro;
   intro.on('pageerror',e=>errors.push(e.message));
   intro.setDefaultTimeout(15000);
-  const highlighted=async selector=>{
-   await expectSpotlight(intro,selector);
+  const hint=async (key,selector)=>{
+   const note=intro.locator('[data-opening-hint="'+key+'"]');
+   await note.waitFor({timeout:30000});
+   await intro.waitForFunction(()=>document.querySelector('.opening-hint')&&getComputedStyle(document.querySelector('.opening-hint')).opacity==='1');
+   await intro.waitForFunction(selector=>{
+    const target=document.querySelector(selector)?.getBoundingClientRect(),ring=document.querySelector('.opening-ring')?.getBoundingClientRect();
+    return target&&ring&&ring.width>0&&Math.abs(target.x-ring.x)<2&&Math.abs(target.y-ring.y)<2;
+   },selector);
+   assert.equal(await guide(intro).count(),0);
+   assert.ok(await note.evaluate(el=>{
+    const r=el.firstElementChild.getBoundingClientRect(),a=el.lastElementChild.getBoundingClientRect();
+    return a.left>=0&&a.top>=0&&a.right<=innerWidth&&a.bottom<=innerHeight&&a.height<102&&
+     (a.right<=r.left||a.left>=r.right||a.bottom<=r.top||a.top>=r.bottom);
+   }),'one compact hint beside its live target');
+  };
+  const step=async(key,selector)=>{
+   await hint(key,selector);
+   const covered=await intro.locator('.opening-advice').evaluate(el=>{
+    const a=el.getBoundingClientRect();
+    const scope=el.closest('[data-opening-hint="appoint"],[data-opening-hint="return"]')?document.getElementById('modal-panel-root'):document;
+    return [...scope.querySelectorAll('.main-menu button,.scenario-ribbon,.ruler-strip button,.world-commands button,.world-turn button,.staffing-summary button,.modal-header button')].filter(b=>{
+     const r=b.getBoundingClientRect();
+     return r.width&&Math.min(a.right,r.right)>Math.max(a.left,r.left)&&Math.min(a.bottom,r.bottom)>Math.max(a.top,r.top);
+    }).map(b=>b.dataset.action);
+   });
+   assert.deepEqual(covered,[],key+' avoids adjacent commands');
+   await intro.screenshot({path:out+'/'+key+'-'+viewport.width+'.png'});
    await intro.locator(selector).first().click();
   };
-  await intro.goto(base);await action(intro,'strategy').waitFor();
+  await intro.goto(base);await intro.locator('.main-menu [aria-description]').first().waitFor();
+  assert.equal(await intro.locator('.main-menu [aria-description]').count(),2);
   assert.equal(await guide(intro).count(),0);
-  await intro.getByRole('button',{name:'新手指引'}).click();
-  await highlighted('[data-action="campaign-lobby"]');
+  await intro.screenshot({animations:'disabled',path:out+'/modes-'+viewport.width+'.png'});
+  await action(intro,'campaign-lobby').click();
   const hefei='[data-action="begin-lesson"][data-lesson="hefei"]';
   await intro.locator(hefei).waitFor();
+  if(viewport.height<400)await intro.locator('[data-opening-hint="hefei"][data-below]').waitFor();
+  await intro.screenshot({animations:'disabled',path:out+'/library-'+viewport.width+'.png'});
   await intro.locator(hefei).scrollIntoViewIfNeeded();
-  await expectSpotlight(intro,hefei);
-  await intro.screenshot({path:out+'/lessons-'+viewport.width+'.png'});
-  await highlighted(hefei);
+  await intro.locator('[data-opening-hint="hefei"]:not([data-below])').waitFor();
+  await step('hefei',hefei);
   await intro.locator('.lesson-instruction').waitFor();
   await intro.locator('.scene-loading[open]').waitFor({state:'hidden'});
-  await expectSpotlight(intro,'[data-action="pause"]');
-  await intro.screenshot({path:out+'/first-battle-'+viewport.width+'.png'});
-  await action(intro,'pause').click();
-  await guide(intro).waitFor({state:'hidden'});
+  await step('deploy','[data-action="pause"]');
+  await intro.locator('.lesson-instruction span').waitFor();
+  await intro.screenshot({path:out+'/fight-'+viewport.width+'.png'});
+  assert.equal(await intro.locator('.opening-hint').count(),0);
   await intro.waitForFunction(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-historical-battle-v1'))?.battle?.tick>0);
   await intro.goto(base);await action(intro,'strategy').waitFor();
-  await intro.keyboard.press('F1');await intro.locator('[data-guide-action="next"]').click();
-  await highlighted('[data-action="strategy"]');
-  await highlighted('[data-scenario="guandu-200"].scenario-ribbon');
-  await expectSpotlight(intro,'.ruler-strip');
-  await intro.locator('.ruler-strip [data-faction="cao"]').click();
-  await highlighted('[data-action="launch-national"]');
+  assert.equal(await intro.locator('.main-menu [aria-description]').count(),0);
+  await action(intro,'strategy').click();
+  await step('scenario','[data-scenario="guandu-200"].scenario-ribbon');
+  await intro.locator('#national-observer').check();
+  assert.equal(await intro.locator('.opening-hint').count(),0,'no orders in observer mode');
+  await intro.locator('#national-observer').uncheck();
+  await step('ruler','.ruler-strip [data-faction="cao"]');
+  await step('launch','[data-action="launch-national"]');
   await intro.locator('.opening-plan').waitFor({timeout:60000});
   await intro.locator('.scene-loading[open]').waitFor({state:'hidden',timeout:60000});
-  await highlighted('.world-commands [data-action="faction-domestic"]');
+  await step('domestic','.world-commands [data-action="faction-domestic"]');
   const appointments=intro.locator('.staffing-summary [role="status"] b');
   assert.equal(await appointments.innerText(),'0');
-  await highlighted('[data-action="faction-appoint"]');
+  await step('appoint','[data-action="faction-appoint"]');
   await intro.waitForFunction(()=>Number(document.querySelector('.staffing-summary [role="status"] b')?.innerText)>0);
-  await highlighted('#modal-panel-root .modal-header .close-button');
-  await highlighted('[data-action="campaign-begin"]');
-  await guide(intro).waitFor({state:'hidden'});
-  await intro.waitForFunction(async()=>JSON.parse(await(await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'))?.campaign?.day>1,null,{timeout:60000});
-  assert.equal(JSON.parse(await saved(intro,PAGE_GUIDE_STORAGE_KEY)).enabled,false);
-  checks.push('manual guidance reaches real battle and strategic time advancement from home at '+viewport.width);console.log('PASS '+checks.at(-1));
+  await hint('return','#modal-panel-root .modal-header .close-button');
+  assert.ok((await intro.locator('.opening-advice p').innerText()).includes(await appointments.innerText()));
+  await step('return','#modal-panel-root .modal-header .close-button');
+  await step('turn','[data-action="campaign-begin"]');
+  await intro.locator('.harvest-strip>summary').waitFor({timeout:90000});
+  await step('harvest','.harvest-strip>summary');
+  await intro.locator('.harvest-strip[open]').waitFor();
+  assert.equal(await intro.locator('.opening-hint').count(),0);
+  assert.ok(JSON.parse(await saved(intro)).campaign.day>1);
+  assert.equal(await saved(intro,PAGE_GUIDE_STORAGE_KEY),null,'no change to full guide preferences');
+  await intro.goto(base);await action(intro,'strategy').click();
+  await intro.locator('.scenario-ribbon').first().waitFor();
+  assert.equal(await intro.locator('.opening-hint').count(),0);
+  await action(intro,'lobby').click();
+  await intro.getByRole('button',{name:'新手指引'}).click();
+  await hint('start','[data-action="campaign-lobby"]');
+  await intro.screenshot({path:out+'/restart-'+viewport.width+'.png'});
+  await intro.locator('[data-guide-action="skip"]').click();
+  await intro.reload();await action(intro,'campaign-lobby').click();
+  await intro.locator(hefei).waitFor();assert.equal(await intro.locator('.opening-hint').count(),0);
+  checks.push('automatic first visit, manual replay and skip, real battle and strategic time advancement from home at '+viewport.width);console.log('PASS '+checks.at(-1));
   await intro.context().close();currentPage=null;
  }
  const page=await pageFor();await page.goto(base);
  await page.locator('.mode-selection').waitFor();assert.equal(await guide(page).count(),0);await page.screenshot({path:out+'/first-desktop.png'});
  await page.reload();await page.locator('.mode-selection').waitFor();assert.equal(await guide(page).count(),0);
- await page.locator('#app [data-guide-action="open"]').click();await expectGuide(page,'选择游戏模式');await page.keyboard.press('Escape');assert.equal(await guide(page).count(),0);
+ assert.equal(await page.locator('.main-menu [aria-description]').count(),0);
+ await page.getByRole('button',{name:'新手指引'}).click();await page.locator('[data-opening-hint="start"]').waitFor();
+ await action(page,'strategy').click();await page.locator('[data-opening-hint="scenario"]').waitFor();
+ await page.keyboard.press('Escape');await action(page,'lobby').click();await page.locator('.main-menu').waitFor();
+ await page.keyboard.press('F1');await expectGuide(page,'选择游戏模式');await page.keyboard.press('Escape');assert.equal(await guide(page).count(),0);
  await action(page,'strategy').click();await page.locator('[data-action="select-national-scenario"]').first().waitFor();assert.equal(await guide(page).count(),0);
  await page.screenshot({path:out+'/scenario-desktop.png'});await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/scenario-mobile.png'});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.setViewportSize({width:1440,height:1000});
