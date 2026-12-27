@@ -1,4 +1,4 @@
 interface:
   display_name: "三国君临 · 迭代优化"
-  short_description: "按本轮目标复现问题，对照验证改动，并把证据和下一步留给后续会话"
-  default_prompt: "使用 $sango-iterate 接续《三国君临》的上一轮优化，核实当前进度，优先解决一个能复现的问题。"
+  short_description: "主动设计新玩法或改进现有系统，验证玩家体验并留下跨会话交接"
+  default_prompt: "使用 $sango-iterate 进行一轮自主迭代，结合现有进度选取最能提升游戏乐趣的创意或问题，实现并验证。"
