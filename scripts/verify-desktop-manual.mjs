@@ -53,7 +53,7 @@ async function openReader(){
  const button=await catalogue.count()?catalogue:page.locator('#overlay-root [data-guide-action="manual"]');
  [reader]=await Promise.all([application.waitForEvent('window'),button.click()]);reader.on('pageerror',e=>errors.push(e.message));
  reader.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
- await reader.getByRole('heading',{name:'开始普通模式',exact:true}).waitFor();
+ await reader.getByRole('heading',{name:'桃园初战',exact:true}).waitFor();
  return reader;
 }
 async function closeReader(key=false){
@@ -65,6 +65,13 @@ async function closeReader(key=false){
 try{
  await page.locator('[data-action="settings"]').first().waitFor();
  assert.equal(await page.evaluate(()=>typeof window.sangoDesktop.openManual),'function');
+ await page.locator('[data-guide-action="intro"]').click();
+ await page.locator('[data-action="peach-priority"][data-key="military"]').click();
+ await page.locator('[data-action="peach-appoint"]').click();
+ await page.locator('[data-action="peach-advance"]').click();
+ await page.locator('.peach-orders table').waitFor();
+ await page.locator('[data-action="peach-exit"]').click();
+ checks.push('packed tutorial worker completed a turn and returned to the menu');
  await page.locator('[data-action="settings"]').first().click();
  const before=await page.locator('.modal').innerHTML();
  await screenshot('desktop-manual-settings','电脑版设置中的操作手册入口');

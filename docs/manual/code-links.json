@@ -45,6 +45,11 @@
       ]
     },
     {
+      "name": "桃园初战",
+      "sources": ["peach-tutorial.mjs", "peach-tutorial.css", "peach-affairs.mjs", "campaign-worker.mjs", "peach-battle.mjs"],
+      "actions": ["桃园初战", "查阅指引"]
+    },
+    {
       "name": "电脑版图文手册",
       "sources": [
         "packaging/desktop.mjs",

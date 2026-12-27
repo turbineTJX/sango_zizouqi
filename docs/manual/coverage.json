@@ -1,10 +1,27 @@
 {
   "date": "2026-12-27",
-  "workflows": 113,
+  "workflows": 114,
   "chapters": 14,
-  "screenshots": 330,
-  "referenceHash": "25f36a8dd2aea8e6a7499443f18fb6c0adbe92d0e9a22b65cf1278692c850572",
+  "screenshots": 339,
+  "referenceHash": "3f3219a860ad1a94d54270a43751820627e08ee583b2f50c48ff08fc0ac62f0f",
   "items": [
+    {
+      "id": "action-115",
+      "name": "桃园初战",
+      "screenshots": [
+        "lobby",
+        "start-guide",
+        "peach-appoint",
+        "peach-harvest",
+        "peach-troop",
+        "peach-bench",
+        "peach-bond",
+        "peach-deploy",
+        "peach-command",
+        "peach-aim",
+        "peach-win"
+      ]
+    },
     {
       "id": "action-85",
       "name": "开始普通模式",

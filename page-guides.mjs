@@ -24,8 +24,8 @@ export const PAGE_GUIDES={
   ['保存剧本','按开局检查修正错误后保存。内置模板会另存副本。'],
   ['进入新局','点“选择势力”进入开局选择。']
  ],['想直接游玩，可返回首页选择“普通模式”。'],{autoShow:false}),
- modes:guide('选择游戏模式','开始游戏','两种模式共用同一套布阵和战斗规则。',[
-  ['战役模式','想先打一仗，点“战役模式”。第 1 战有现成的军队。想经营城池、统一天下，点“普通模式”。'],
+ modes:guide('选择游戏模式','开始游戏','初次游玩，点首页“新手指引”，跟刘关张讨黄巾。',[
+  ['战役模式','点“战役模式”打一场仗。第 1 战已备好守军。'],
   ['普通模式','点“普通模式”。先选剧本和君主，第一旬学会委任和推进日期，再考虑出征。'],
   ['继续游戏','点“读取存档”找回进度。新开一局前可先在原局的设置中保存命名存档。']
  ],['直接点框里的游戏按钮就能继续。左右箭头只翻阅说明。','随时按 F1 重看当前页的指引。'],{autoShow:false}),
@@ -305,6 +305,7 @@ export function pageGuideId(ui,state){
  if(['reset','archive-confirm'].includes(modal))return 'saves';
  if(modal)return modals[modal]||null;
  if(ui.mode==='lobby'){
+  if(ui.lobbyPage==='tutorial')return null;
   if(ui.lobbyPage==='national')return ui.nationalDraft?.step==='faction'?'factions':'scenarios';
   if(['officers','treasure-editor','scenario-editor','maps'].includes(ui.lobbyPage))return ui.lobbyPage;
   return ['campaign','custom'].includes(ui.lobbyPage)?'custom':'modes';

@@ -4,6 +4,90 @@
   "missing": [],
   "items": [
     {
+      "id": "action-115",
+      "name": "桃园初战",
+      "pending": false,
+      "reasons": [],
+      "changes": [],
+      "groups": [
+        "桃园初战",
+        "开始游戏与编辑"
+      ],
+      "sources": [
+        "ancient-atlas-terrain.mjs",
+        "app.js",
+        "archive-reader.mjs",
+        "army-setup-view.mjs",
+        "battle-briefing.mjs",
+        "battle-environment-art.mjs",
+        "battle-generator.mjs",
+        "battle-roster.mjs",
+        "campaign-lobby.css",
+        "campaign-lobby.mjs",
+        "campaign-runner.mjs",
+        "campaign-worker.mjs",
+        "classical.css",
+        "custom-battle-rules.mjs",
+        "custom-battle.mjs",
+        "data/design/han-openings.mjs",
+        "data/design/han-regional.mjs",
+        "data/design/historical-battles.mjs",
+        "data/design/national-scenarios.mjs",
+        "data/design/reference-scenario.mjs",
+        "data/design/s11-openings.mjs",
+        "decision-items.mjs",
+        "editor-library-storage.mjs",
+        "faction-registry.mjs",
+        "historical-battle-library.mjs",
+        "index.html",
+        "modal-scroll.mjs",
+        "national-lobby.mjs",
+        "national-scenarios.mjs",
+        "opening-guide.mjs",
+        "page-guide-targets.mjs",
+        "page-guide-view.mjs",
+        "page-guides.css",
+        "page-guides.mjs",
+        "peach-affairs.mjs",
+        "peach-battle.mjs",
+        "peach-tutorial.css",
+        "peach-tutorial.mjs",
+        "roster-view.mjs",
+        "scenario-catalog.mjs",
+        "scenario-date.mjs",
+        "scenario-document.mjs",
+        "scenario-editor-panels.mjs",
+        "scenario-editor.css",
+        "scenario-editor.mjs",
+        "scenario-library.mjs",
+        "scenario-opening.mjs",
+        "scenario-preflight.mjs",
+        "scenario-rules.mjs",
+        "scenario-setup.mjs",
+        "styles.css",
+        "ui-controls.mjs",
+        "ui-fonts/font-face.css",
+        "ui-fonts/noto-serif-sc.woff2",
+        "ui-icons.mjs",
+        "ui-materials/cloud-jade-frame.png",
+        "ui-materials/dawn-rider.webp",
+        "ui-materials/ink-grain.svg",
+        "ui-materials/ink-silk-panel.png",
+        "ui-materials/junlin-ink.webp",
+        "ui-materials/menu-brush.svg",
+        "ui-materials/roundel.svg",
+        "ui-theme.css",
+        "ui-tokens.css"
+      ],
+      "reviewedAt": "2026-12-27T05:12:18.444Z",
+      "note": "实测首页新手指引进入桃园初战，沿用首页图并实拍委任、收支、配兵、上阵、布阵、军略到战报。核对各章操作和开局提示返回路径。",
+      "screenshots": "recaptured",
+      "captureGroups": [
+        "peach",
+        "quickStart"
+      ]
+    },
+    {
       "id": "action-85",
       "name": "开始普通模式",
       "pending": false,
@@ -83,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -168,8 +252,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -251,8 +335,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart"
@@ -329,8 +413,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -407,8 +491,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -458,8 +542,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -541,8 +625,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -631,8 +715,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -682,8 +766,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -760,8 +844,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -839,8 +923,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -917,8 +1001,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1021,8 +1105,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection"
@@ -1129,8 +1213,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1234,8 +1318,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1343,8 +1427,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
@@ -1466,8 +1550,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1573,8 +1657,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1678,8 +1762,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1795,8 +1879,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -1917,8 +2001,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2039,8 +2123,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2158,8 +2242,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2276,8 +2360,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2396,8 +2480,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2518,8 +2602,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2648,8 +2732,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2768,8 +2852,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -2885,8 +2969,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3002,8 +3086,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3119,8 +3203,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3212,8 +3296,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll"
@@ -3326,8 +3410,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "loyalty",
@@ -3429,8 +3513,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3529,8 +3613,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3624,8 +3708,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3721,8 +3805,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:33.342Z",
+      "note": "核对城市、人物、内政、委任、提案及侦察入口。平原教学仅调用独立工作线程的教学操作，普通局的城池菜单、岗位和审批按原流程。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3816,8 +3900,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -3911,8 +3995,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4006,8 +4090,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4107,8 +4191,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4204,8 +4288,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4299,8 +4383,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4401,8 +4485,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits",
@@ -4497,8 +4581,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4596,8 +4680,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4694,8 +4778,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -4792,8 +4876,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -4889,8 +4973,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -4986,8 +5070,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -5084,8 +5168,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5181,8 +5265,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5278,8 +5362,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5375,8 +5459,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -5469,8 +5553,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5562,8 +5646,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5656,8 +5740,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5750,8 +5834,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5848,8 +5932,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -5947,8 +6031,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6045,8 +6129,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6139,8 +6223,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6242,8 +6326,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6344,8 +6428,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6446,8 +6530,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -6551,8 +6635,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6653,8 +6737,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -6755,8 +6839,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -6857,8 +6941,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacyReplies"
@@ -6959,8 +7043,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7061,8 +7145,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7163,8 +7247,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7257,8 +7341,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7351,8 +7435,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7445,8 +7529,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7539,8 +7623,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:42.414Z",
+      "note": "核对部队、调动、运输、驻守、外交和宝物的操作分支。桃园兵种练习只读本次教学的名单，未改正式局的编队、军令、派遣或装备页面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7606,8 +7690,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7673,8 +7757,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -7741,8 +7825,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7808,8 +7892,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7879,8 +7963,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -7947,8 +8031,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8015,8 +8099,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8084,8 +8168,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8152,8 +8236,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -8220,8 +8304,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8287,8 +8371,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8354,8 +8438,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8421,8 +8505,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8515,8 +8599,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8613,8 +8697,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -8706,8 +8790,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8806,8 +8890,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -8906,8 +8990,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9006,8 +9090,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9102,8 +9186,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9195,8 +9279,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -9292,8 +9376,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9388,8 +9472,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:49.997Z",
+      "note": "核对战线、布阵、战场指引、军略选区、撤离、援军和战报。教学目标和暂停仅在桃园出现，普通军略修正未蓄满时误亮，现有就绪、选区和施放实拍仍对应实际操作。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9508,8 +9592,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9622,8 +9706,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -9738,8 +9822,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -9853,8 +9937,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "civic",
@@ -9967,8 +10051,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10079,8 +10163,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10131,8 +10215,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10184,8 +10268,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10237,8 +10321,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10289,8 +10373,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10341,8 +10425,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10393,8 +10477,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10407,6 +10491,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "桃园初战",
         "电脑版图文手册",
         "存档与设置"
       ],
@@ -10429,6 +10514,10 @@
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "peach-affairs.mjs",
+        "peach-battle.mjs",
+        "peach-tutorial.css",
+        "peach-tutorial.mjs",
         "presentation-style.mjs",
         "roster-view.mjs",
         "runtime-platform.mjs",
@@ -10450,11 +10539,12 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-27T05:12:18.444Z",
+      "note": "实测首页新手指引进入桃园初战，沿用首页图并实拍委任、收支、配兵、上阵、布阵、军略到战报。核对各章操作和开局提示返回路径。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "desktop",
+        "peach",
         "quickStart"
       ]
     },
@@ -10503,8 +10593,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-27T05:08:42.198Z",
-      "note": "本次共享入口只改战场声音回调和试听内容，核对全部步骤及截图指纹无变动。实测战场暂停、四倍速、静音、音量与试听，控制位置及操作不变。",
+      "reviewedAt": "2026-12-27T05:12:56.899Z",
+      "note": "复测首页两种模式、首旬、合肥、战报和提示开关。新手指引沿用原按钮，桃园独立退出不改存档。对照编辑器、推进、日志、存读档与声音入口，原图和步骤仍适用。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

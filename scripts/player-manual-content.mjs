@@ -109,7 +109,7 @@ const mapping=`
 导出当前进度|save-transfer archive-export-selection|设置 → 导出 → 对局中保存当前进度，首页选择要导出的存档|首页可按剧本、势力和日期选择本机存档。导出的正常存档可直接导入。“备份原件”会原样保留无法读取的记录，包括不完整的内容，不会修复文件。
 导入文件|save-transfer|设置 → 导入 → 选择 JSON 文件 → 校验通过后载入|校验期间可按 Esc 退出并保留原局，也可改选另一份文件。若本机写入失败，游戏会暂停，切换到后台仍保留原档。请先在设置中导出当前进度，再重试保存。
 调整声音与表现|settings
-查阅指引|start-guide guide desktop-manual-settings desktop-manual-catalogue||短提示不暂停游戏。按 Esc 跳过。按 F1 查规则时暂停。电脑版可从“设置”或“全部指引”打开“操作手册”，查找操作、切换及放大截图。点“返回游戏”或按 Esc 关闭手册。手机版保留页面指引。
+查阅指引|start-guide guide desktop-manual-settings desktop-manual-catalogue||首页“新手指引”进入桃园初战。点“开局提示”回首页重看短提示，按 Esc 跳过。按 F1 查规则。电脑版从“设置”或“全部指引”打开“操作手册”，按 Esc 返回游戏。
 设置指引偏好|settings guide
 查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次进入非教学战斗 → 入门 → 操作 → 先去布阵，开战后继续 → 用兵 → 状态 → 完成新手指引|指引期间暂停。点“关闭全部新手指引”、叉号或按 Esc 跳过剩余指引，后续不再自动弹出。右上问号可重看战场指引，F1 打开当前页面的分步导览。
 编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始游戏|七个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；初始条约不产生费用或功绩。游戏保留剧本及人物快照。
@@ -118,6 +118,7 @@ const mapping=`
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页点“武将编辑”，或战役页点“武将编辑器” → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
 查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail incident-risks incident-review incident-receipt||内政页有城中近况时，点开可看风险、常规工期、经费和负责人。田灾影响到期时能入仓的收成，霉变损及届时仍在仓中的粮食。技术负责人可借来访名匠或缴获器械加快研制。下一旬筹划时，点内政下方的上旬纪事，可核对人物交情、事发时库存和实际得失。内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。有机会时可查看促成人和用途，已使用时显示实际节省的时间或额外进度。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。
+桃园初战|lobby start-guide peach-appoint peach-harvest peach-troop peach-bench peach-bond peach-deploy peach-command peach-aim peach-win||可直接选章练习。内政单独结算一旬，战斗固定三人各领三千兵。教学不写存档。
 `.trim().split('\n').map(line=>line.split('|'));
 
 export async function loadManualContent(root){

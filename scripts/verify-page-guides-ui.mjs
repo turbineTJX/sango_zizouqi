@@ -136,6 +136,7 @@ try{
   assert.equal(await intro.locator('.opening-hint').count(),0);
   await action(intro,'lobby').click();
   await intro.getByRole('button',{name:'新手指引'}).click();
+  await action(intro,'peach-guides').click();
   await hint('start','[data-action="campaign-lobby"]');
   await intro.screenshot({path:out+'/restart-'+viewport.width+'.png'});
   await intro.locator('[data-guide-action="skip"]').click();
@@ -143,6 +144,7 @@ try{
   await intro.locator(hefei).waitFor();assert.equal(await intro.locator('.opening-hint').count(),0);
   await intro.locator('button[data-action="lobby"]').click();
   await intro.getByRole('button',{name:'新手指引'}).click();
+  await action(intro,'peach-guides').click();
   await action(intro,'campaign-lobby').click();
   await intro.locator('[data-opening-hint="hefei"]').waitFor({timeout:3000});
   checks.push('automatic first visit, manual replay and skip, real battle and strategic time advancement from home at '+viewport.width);console.log('PASS '+checks.at(-1));
@@ -152,7 +154,7 @@ try{
  await page.locator('.mode-selection').waitFor();assert.equal(await guide(page).count(),0);await page.screenshot({path:out+'/first-desktop.png'});
  await page.reload();await page.locator('.mode-selection').waitFor();assert.equal(await guide(page).count(),0);
  assert.equal(await page.locator('.main-menu [aria-description]').count(),0);
- await page.getByRole('button',{name:'新手指引'}).click();await page.locator('[data-opening-hint="start"]').waitFor();
+ await page.getByRole('button',{name:'新手指引'}).click();await action(page,'peach-guides').click();await page.locator('[data-opening-hint="start"]').waitFor();
  await page.keyboard.press('Escape');assert.equal(await page.locator('.opening-hint').count(),0);
  await page.keyboard.press('F1');await expectGuide(page,'选择游戏模式');await page.keyboard.press('Escape');assert.equal(await guide(page).count(),0);
  await action(page,'strategy').click();await page.locator('[data-action="select-national-scenario"]').first().waitFor();assert.equal(await guide(page).count(),0);

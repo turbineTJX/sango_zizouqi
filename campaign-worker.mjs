@@ -1,8 +1,20 @@
 // Release tables must be installed before loading the synchronous engine graph.
 // The worker calls the same handlers as the foreground and headless audits.
-let engine;
+let engine,peachAffairs;
 self.onmessage=async({data})=>{
- if(!data.id){if(data.runtimeData)globalThis[Symbol.for('sango.runtime-data')]=data.runtimeData;return;}
+ if(!data.id){
+  if(data.runtimeData)globalThis[Symbol.for('sango.runtime-data')]=data.runtimeData;
+  // The lesson runs in a separate worker instance and receives only snapshots.
+  if(data.action){
+   try{
+    if(!['snapshot','select','appoint','advance'].includes(data.action))throw Error('无效的教学操作');
+    peachAffairs??=import('./peach-affairs.mjs').then(m=>m.createPeachAffairs());
+    const lesson=await peachAffairs;
+    self.postMessage(lesson[data.action](data.key));
+   }catch(error){self.postMessage({error:error?.message||String(error)});}
+  }
+  return;
+ }
  const {id,state,operation}=data;
  try{
   engine??=await import('./strategic-campaign.mjs');

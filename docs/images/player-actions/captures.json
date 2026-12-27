@@ -4164,16 +4164,16 @@
     "sourceHash": "6ec7eb8067ac0360b66b50b589aab016d0b6af01640f9fc4836ec2ebd710a4af"
   },
   "start-guide": {
-    "title": "新手指引跟随实际游戏按钮",
+    "title": "首页点新手指引，选择平原内政重心",
     "file": "images/player-actions/start-guide.webp",
-    "group": "quickStart",
-    "sample": "从首页进入合肥之战，保留初始布阵",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T04:08:17.618Z",
-    "sourceHash": "5df217a8ea0b48872727c6ee87aaa92aa8f5ad95bde05083994bf51fa229f0aa"
+    "capturedAt": "2026-12-27T05:05:45.902Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
   },
   "first-lesson": {
     "title": "第 1 战合肥之战，点进入布阵",
@@ -4282,5 +4282,113 @@
     },
     "capturedAt": "2026-12-27T04:09:01.925Z",
     "sourceHash": "5df217a8ea0b48872727c6ee87aaa92aa8f5ad95bde05083994bf51fa229f0aa"
+  },
+  "peach-appoint": {
+    "title": "农业优先，统一委任后点进行",
+    "file": "images/player-actions/peach-appoint.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:05:46.353Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-harvest": {
+    "title": "一旬后的任职成果和府库净增减",
+    "file": "images/player-actions/peach-harvest.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:05:47.023Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-troop": {
+    "title": "刘备的特性和战法，选弓兵在后排远射",
+    "file": "images/player-actions/peach-troop.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:05:47.417Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-bench": {
+    "title": "关张同阵，猛将还差一点",
+    "file": "images/player-actions/peach-bench.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:05:47.865Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-bond": {
+    "title": "刘备上场，猛将达到五点",
+    "file": "images/player-actions/peach-bond.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:05:48.226Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-deploy": {
+    "title": "拖张飞到亮格，枪兵拦骑兵",
+    "file": "images/player-actions/peach-deploy.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:05:49.613Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-command": {
+    "title": "军略蓄满，选关羽的攻心乱敌",
+    "file": "images/player-actions/peach-command.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:06:03.003Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-aim": {
+    "title": "点敌将头像选定范围，确认施放",
+    "file": "images/player-actions/peach-aim.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:06:03.656Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
+  },
+  "peach-win": {
+    "title": "战报中可重打此战或进入普通模式",
+    "file": "images/player-actions/peach-win.webp",
+    "group": "peach",
+    "sample": "桃园初战，刘备在平原委任三将，率军讨伐黄巾",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "capturedAt": "2026-12-27T05:06:11.188Z",
+    "sourceHash": "766af9678e81e21802739e91812abe8abb59fe8bb040ca1fdab06e6879cbef15"
   }
 }

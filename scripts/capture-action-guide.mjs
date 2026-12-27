@@ -67,6 +67,7 @@ files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-ma
 if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
+if(group==='peach')files.push('peach-tutorial.mjs','peach-tutorial.css','peach-battle.mjs','peach-affairs.mjs','campaign-worker.mjs','battle-presentation.css');
 if(group==='quickStart')files.push('opening-guide.mjs','page-guide-targets.mjs','page-guides.css','campaign-lobby.mjs','national-lobby.mjs','historical-battle-library.mjs','campaign-lessons.mjs','strategic-hud.mjs','domestic-governance-view.mjs','reward-presentation.mjs');
 if(['turnPlan','timing','scouting','cityDirectory','opening'].includes(group))files.push('strategic-hud.mjs','turn-planning.mjs','turn-plan-view.mjs','turn-planning.css','strategic-order-view.mjs');
 if(['setup','briefing','configuration','refinements'].includes(group))files.push('roster-view.mjs','ui-icons.mjs','battle-briefing.mjs','custom-battle.mjs','battle-events.mjs','data/design/battle-events.mjs','data/design/battle-statuses.mjs','army-setup-view.mjs','scenario-setup.mjs','bond-display.mjs');
@@ -208,12 +209,38 @@ async function captureCustomReview(){
   await page.locator('[data-history="xiapi"]').click();await click('launch-custom');await shot('custom-review','战前确认');await click('close');
 }
 const groups={
+ async peach(){
+  await load(null,'桃园初战，刘备在平原委任三将，率军讨伐黄巾');
+  await page.getByRole('button',{name:'新手指引'}).click();
+  await a('peach-priority').first().waitFor();await page.waitForLoadState('networkidle');
+  await shot('start-guide','首页点新手指引，选择平原内政重心');
+  await page.locator('[data-action="peach-priority"][data-key="agriculture"]').click();
+  await click('peach-appoint');await a('peach-advance').waitFor();
+  await shot('peach-appoint','农业优先，统一委任后点进行');
+  await click('peach-advance');await a('peach-next').waitFor();
+  await shot('peach-harvest','一旬后的任职成果和府库净增减');
+  await click('peach-next');await shot('peach-troop','刘备的特性和战法，选弓兵在后排远射');
+  for(const key of ['archer','cavalry','spear'])await page.locator('[data-action="peach-troop"][data-key="'+key+'"]').click();
+  await click('peach-next');await shot('peach-bench','关张同阵，猛将还差一点');
+  await click('peach-liu');await shot('peach-bond','刘备上场，猛将达到五点');
+  await click('peach-battle');
+  await page.waitForFunction(()=>document.querySelector('#battle-board')?.dataset.modelStatus==='ready',null,{timeout:60000});
+  await shot('peach-deploy','拖张飞到亮格，枪兵拦骑兵');
+  await page.locator('.battle-unit[data-unit="person-433"]').dragTo(page.locator('[data-deploy-x="4"][data-deploy-y="4"]'));
+  await click('pause');await click('speed');await click('speed');
+  await page.locator('[data-peach-step="command"]').waitFor({timeout:90000});
+  await page.locator('#command-cue.ready').click();await shot('peach-command','军略蓄满，选关羽的攻心乱敌');
+  await page.locator('[data-command="disrupt"]').click();await portraitClick(1);
+  await page.locator('[data-area-action="confirm"]:enabled').waitFor();await shot('peach-aim','点敌将头像选定范围，确认施放');
+  await page.locator('[data-area-action="confirm"]').click();
+  await page.locator('.modal-footer [data-action="peach-finish"]').waitFor({timeout:90000});
+  await shot('peach-win','战报中可重打此战或进入普通模式');
+ },
  async quickStart(){
   const guided=async key=>page.locator('[data-opening-hint="'+key+'"]').waitFor();
   await load(null,'从首页进入合肥之战，保留初始布阵');
   await page.waitForLoadState('networkidle');await shot('lobby','经营城池或单场作战');
-  await page.getByRole('button',{name:'新手指引'}).click();await guided('start');
-  await shot('start-guide','新手指引跟随实际游戏按钮');
+  await page.getByRole('button',{name:'新手指引'}).click();await click('peach-guides');await guided('start');
   await click('campaign-lobby');await guided('hefei');
   await shot('first-lesson','第 1 战合肥之战，点进入布阵');
   await page.locator('[data-lesson="hefei"]').click();

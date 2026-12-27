@@ -48,7 +48,7 @@ export function guideCatalogueMarkup(preferences,{manual=false}={}){
  return `<div class="page-guide-backdrop"><section class="page-guide-dialog page-guide-catalogue" role="dialog" aria-modal="true" aria-labelledby="page-guide-title" tabindex="-1"><header class="page-guide-header"><div><h2 id="page-guide-title">全部指引</h2></div><button data-guide-action="close" class="page-guide-x" aria-label="关闭指引">×</button></header><div class="page-guide-body">${groups.map(group=>`<section class="page-guide-group"><h3>${esc(group)}</h3><div>${entries.filter(([,g])=>g.group===group).map(([id,g])=>`<button data-guide-action="topic" data-guide-id="${esc(id)}"><b>${esc(g.title)}</b><small>${preferences.hasSeen(id)?'已看':'未看'}</small></button>`).join('')}</div></section>`).join('')}</div><footer class="page-guide-footer"><p>自动提示${preferences.enabled?'已开启':'已关闭'}</p><div>${manual?'<button data-guide-action="manual" class="button secondary">操作手册</button>':''}<button data-guide-action="close" class="button primary" data-guide-done>返回</button></div></footer></section></div>`;
 }
 
-export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
+export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,onIntro,openManual=null,decorate=()=>{},allowAutomatic=()=>true,onOpen=()=>{},onClose=()=>{},onPreferences=()=>{},onStorageError=()=>{}}){
  const preferences=createGuidePreferences(storage),doc=root.ownerDocument,win=doc.defaultView;
  const opening=createOpeningGuide(root,storage,hasSavedGames);
  let active=null,originFocus=null,previousInert=[],queued=false,frame=0,targets=[],resolveAt=0,layoutKey='';
@@ -139,7 +139,7 @@ export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,o
    button.dataset.guideAction=host.matches('.mode-lobby .lobby-nav')&&id==='modes'?'intro':'open';
    button.dataset.guideId=id;
    const label=host.matches('.mode-lobby .lobby-nav')?'新手指引':'查看'+PAGE_GUIDES[id].title+'指引';
-   button.setAttribute('aria-label',label);button.title=button.dataset.guideAction==='intro'?label:label+' (F1)';
+   button.setAttribute('aria-label',label);button.title=button.dataset.guideAction==='intro'?'桃园初战 · 带刘关张讨黄巾':label+' (F1)';
   }
   if(active){
    if(active.id===null)keepBackgroundInert();
@@ -171,7 +171,7 @@ export function createPageGuideView({root,storage,hasSavedGames=false,getTopic,o
   }
   event.preventDefault();event.stopImmediatePropagation();
   const action=button.dataset.guideAction;
-  if(action==='intro'){close();opening.start();}
+  if(action==='intro'){close();onIntro();}
   else if(action==='skip')opening.skip();
   else if(action==='open')show(button.dataset.guideId||getTopic());
   else if(action==='topic')show(button.dataset.guideId);

@@ -11,14 +11,15 @@ page.on('pageerror',e=>errors.push(e.message));
 try{
  // File URLs also prove that the delivered manual needs no web server or CDN.
  await page.goto(pathToFileURL(resolve('docs/玩家行动交互图册.html')).href);
- await page.getByRole('heading',{name:'开始普通模式',exact:true}).waitFor();
+ await page.getByRole('heading',{name:'桃园初战',exact:true}).waitFor();
  const coverage=JSON.parse(await readFile('docs/manual/coverage.json','utf8'));
  assert.equal(await page.locator('.nav-action').count(),coverage.workflows);
  await page.evaluate(async()=>{await Promise.all(Object.values(manual.captures).map(s=>new Promise((ok,no)=>{const image=new Image();image.onload=()=>image.naturalWidth?ok():no(Error(s.file));image.onerror=()=>no(Error(s.file));image.src=s.file;})));});
  await page.screenshot({path:out+'/desktop.png'});
  await page.locator('#search').fill('新手入门');
- assert.equal(await page.locator('.nav-action').count(),2);
+ assert.equal(await page.locator('.nav-action').count(),3);
  for(const [path,images] of [
+  ['桃园初战',["lobby","start-guide","peach-appoint","peach-harvest","peach-troop","peach-bench","peach-bond","peach-deploy","peach-command","peach-aim","peach-win"]],
   ['开始历史战役',['lobby','first-lesson','first-battle','first-result']],
   ['开始普通模式',['lobby','first-scenario','first-faction','guide','first-appoint','first-return','first-turn','first-harvest']]
  ]){

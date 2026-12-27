@@ -74,6 +74,8 @@
     "test:asset-pack": "node --test tests/asset-pack.test.mjs tests/art.test.mjs tests/city-scene.test.mjs tests/art-strategic-map.test.mjs",
     "test:page-guides": "node --test tests/page-guides.test.mjs",
     "test:battle-help": "node --test tests/battle-onboarding.test.mjs tests/page-guides.test.mjs tests/battle-inspection-view.test.mjs",
+    "test:peach": "node --test tests/peach-affairs.test.mjs tests/peach-battle.test.mjs",
+    "verify:peach-ui": "node scripts/verify-peach-tutorial-ui.mjs",
     "verify:page-guides-ui": "node scripts/verify-page-guides-ui.mjs",
     "verify:battle-help-ui": "node scripts/verify-battle-help-ui.mjs",
     "verify:player-interaction-ui": "node scripts/verify-player-interaction-ui.mjs",

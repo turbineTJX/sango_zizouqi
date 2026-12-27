@@ -1,0 +1,100 @@
+/* 桃园初战 uses the same painted ground, portraits and controls as the lobby. */
+.peach-school {
+  height: 100dvh; overflow: auto; display: flex; flex-direction: column;
+  color: var(--ui-text); background: var(--ui-selection-wash);
+  background-size: cover; background-position: center;
+  padding: max(12px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
+  font-family: var(--ui-font-body);
+}
+#app .peach-school .lobby-nav { justify-content: flex-start; }
+#app .peach-school .lobby-nav, .peach-school footer {
+  display: flex; align-items: center; gap: 12px; flex: none; padding: 8px 0;
+  color: var(--ui-muted); height: auto; width: 100%; border-bottom: 1px solid var(--ui-hairline);
+}
+.peach-school h1 { margin: 0 auto 0 0; font: 600 clamp(22px,2vw,32px) var(--ui-font-title); letter-spacing: .12em; color: var(--ui-hot-gold); }
+.peach-school footer { border: 0; font-size: var(--ui-text-sm); justify-content: center; }
+.peach-book { margin: auto; width: min(100%,1140px); padding: clamp(12px,4vh,48px) 0; }
+.peach-book nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-bottom: 1px solid var(--ui-hairline); }
+#app .peach-book nav button {
+  color: var(--ui-muted); border: 0; background: none; font-size: clamp(15px,1.45vw,21px);
+  padding: 12px 0; box-shadow: none;
+}
+#app .peach-book nav button:is(:hover,[aria-current]) {
+  background: var(--ui-command-glow); color: var(--ui-hot-gold); box-shadow: var(--ui-press);
+}
+.peach-book nav span { color: var(--ui-accent); margin-right: .7em; }
+.peach-scene {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  min-height: clamp(395px,54vh,590px); gap: clamp(20px,4vw,64px);
+  padding: clamp(20px,3vw,48px); background: var(--ui-panel-fill); border-bottom: 1px solid var(--ui-hairline);
+}
+.peach-line { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px,1vw,18px); }
+.peach-line>div,.peach-officer { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.peach-face {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 2/3;
+  border: 1px solid var(--ui-brass); background: var(--ui-field-fill); box-shadow: var(--ui-hud-depth);
+}
+.peach-officer .peach-face { width: min(100%,26vh,240px); }
+.peach-line strong,.peach-officer strong { font-size: clamp(18px,1.5vw,24px); letter-spacing: .1em; color: var(--ui-gilding); }
+.peach-school small { font-size: var(--ui-text-sm); color: var(--ui-muted); font-weight: normal; }
+.peach-orders { font-size: clamp(16px,1.35vw,20px); line-height: 1.65; }
+.peach-orders h2 { font-size: clamp(22px,2vw,32px); line-height: 1.4; color: var(--ui-hot-gold); margin: 0 0 1em; }
+.peach-orders h3 { margin: 1em 0 0; font-size: 1.1em; }
+.peach-orders p { margin: .5em 0; color: var(--ui-muted); }
+.peach-orders b,.peach-orders p.peach-error { color: var(--ui-gilding); }
+.peach-error:empty { display: none; }
+.peach-options,.peach-actions,.peach-meter { display: flex; gap: 10px; align-items: center; }
+.peach-actions { flex-wrap: wrap; margin-top: 1.2em; min-height: 44px; }
+#app .peach-options .button { flex: 1; height: auto; min-width: 0; padding: 14px 0; display: grid; gap: 4px; font-size: 1.1em; }
+#app .peach-options button[aria-pressed=true] { background: var(--ui-jade); box-shadow: var(--ui-tab-edge); border-color: var(--ui-gilding); }
+.peach-actions button { flex: 1; }
+.peach-school table { width: 100%; font-size: 1em; font-variant-numeric: tabular-nums; }
+.peach-school :is(td,th) { text-align: end; border-bottom: 1px solid var(--ui-hairline); padding: .25em; }
+.peach-school th:first-child { text-align: start; }
+.peach-meter i { height: 10px; flex: 1; background: var(--ui-line-soft); }
+.peach-meter .filled { background: var(--ui-gilding); }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .peach-book nav span { display: none; }
+  .peach-school { padding-inline: 10px; }
+  .peach-school h1 { font-size: 19px; letter-spacing: normal; }
+  #app .peach-school .lobby-nav { gap: 6px; }
+  #app .peach-school .button { padding-inline: 8px; min-width: 0; }
+  .peach-scene { grid-template-columns: 1fr; padding: 16px; gap: 14px; }
+  .peach-face { width: min(100%,12vh); }
+  .peach-officer .peach-face { width: min(100%,15vh); }
+  .peach-book { padding-block: 10px; }
+  .peach-orders h2 { margin-bottom: .5em; }
+  .peach-line small { font-size: var(--ui-text-xs); }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .peach-school { padding-block: 0; }
+  #app .peach-school .lobby-nav,.peach-school footer { padding: 3px 0; }
+  .peach-book { padding: 0; }
+  .peach-scene { grid-template-columns: 44% 1fr; padding: 10px; min-height: 0; gap: 16px; }
+  #app .peach-book nav button { padding: 5px 0; }
+  #app .peach-school .button { padding: 5px 8px; min-height: 36px; min-width: 0; }
+  .peach-orders { font-size: var(--ui-text-sm); line-height: 1.35; }
+  .peach-orders :is(h2,h3,p) { margin: .35em 0; }
+  .peach-orders h2 { font-size: 18px; }
+  .peach-actions { margin-top: 6px; }
+  .peach-face { width: min(100%,22vh); }
+  .peach-line small { font-size: var(--ui-text-xs); }
+}
+#app:has([data-peach-step]) .lesson-unit-name { font-size: clamp(11px,1.1vw,16px); white-space: nowrap; top: 80%; transform: translateX(-50%); }
+#app .arena-title [data-peach-step] { color: var(--ui-hot-gold); font-size: var(--ui-text-sm); line-height: 1.45; white-space: normal; }
+@media (max-height: 540px), (max-width: 940px) {
+  #app .arena-title:has([data-peach-step]) h1 { display: none; }
+  #app .arena-title [data-peach-step] { font-size: var(--ui-text-xs); line-height: 1.25; }
+}
+#app:has([data-peach-step=drag]) .battle-unit[data-unit="person-433"] .map-portrait-row,
+#app:has([data-peach-step=start]) #battle-playback [data-action="pause"],
+#app:has([data-peach-step=confirm]) [data-action="deployment-confirm"],
+#app:has([data-peach-step=command]) #command-cue,
+#app:has([data-peach-step=cast]) [data-area-action="confirm"],
+body:has([data-peach-step=command]) .stratagem-picker [data-command="disrupt"]:enabled {
+  outline: 2px solid var(--ui-hot-gold); outline-offset: 2px; box-shadow: 0 0 14px var(--ui-gilding);
+}
+#app:has([data-peach-step=drag],[data-peach-step=cell]) .deployment-cell[data-deploy-x="4"][data-deploy-y="4"] {
+  background: var(--ui-gilding); opacity: .78;
+}
