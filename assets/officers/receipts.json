@@ -578,21 +578,56 @@
       "approved": true,
       "tool": "built-in-imagegen",
       "styleVersion": "han-neutral-v2",
-      "formatVersion": "scene-neutral-v3",
-      "sha256": "0e937740a543bfddf7c3a2f5454dc9d7ab6ac373b3a945f5c768e994439b4f68",
-      "masterSha256": "35eff10600336df16a84601fbaacc34454b7c2e0ee1781a0cc4faf695dacc4dd",
-      "width": 1672,
-      "height": 940,
-      "prompt": "Use case: identity-preserve. Asset type: original Three Kingdoms strategy-game officer art. Input image 1 is ONLY an identity and costume reference, NOT an expression or pose template. Paint a new ORIGINAL illustration of the same man, with the reserved dignity of the Romance of the Three Kingdoms game series officer portraits: restrained semi-realistic hand-painted modeling, subtle brushwork, clean readable facial features, natural proportions, muted historical colors, soft balanced light. CRITICAL user correction: expressions and actions must be NEUTRAL, natural, restrained and calm. Relax forehead and brows; eyes naturally open, lips gently closed, jaw relaxed. Keep the identity but REMOVE the scowl from the reference. No extreme joy, distress, anger, grimacing, raised eyebrows, clenched jaw, shouting, open mouth, visible teeth, smirk, exaggerated squint, thrusting palm toward camera, beckoning, overextended pointing arm, contorted torso, fighting swing, lunging, heroic low-angle, dramatic foreshortening or flapping cloak. Hands rest comfortably below chest or handle a prop naturally; realistic anatomy, five fingers when visible. Different scenes differ through framing, seated/standing posture, gaze and task props, with only subtle facial nuance. Exactly one person, no other people or faces, no collage, no text, no watermarks, no decorative border.\nSubject: Zhuge Liang / 诸葛亮 ONLY. Identity: a slender Chinese scholar strategist in his late thirties, elongated oval face, fine mustache and narrow black goatee, dark grey soft scholar headwrap, ivory robe and faded blue-green outer coat, simple white feather fan; preserve his recognizable face and costume from the reference.\nCanvas: 1536x864. Composition: WIDE LANDSCAPE illustration, 16:9, waist-up seated at a campaign map table, eye-level, calm interior of a command pavilion, no overhead angle.\nNatural scene pose: Seated in a three-quarter angle at a map desk, fan rests in left hand at lap, right hand lightly touches a wooden route marker close to him. Chin slightly lowered, calm analytical gaze.\n",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "4ce195d766813d18cbf61a1289b322a22208b1c985dc94f96217c982538b3bc9",
+      "masterSha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.41785974864651165,
+      "prompt": "Use case: identity-preserve. 这是本项目三国演义原创人物的动作立绘，附图是同一人物已经通过的站立母图。请严格保持附图人物的脸型、五官、年龄、气质、头饰、体型、服装、配色、材质、半写实中国历史人物手绘画风，精细真实的衣褶和面容，重新画出下述新动作，要能一眼看出姿势和视线的变化。单人，真透明背景，竖版3:5，目标1536×2560，完整全身。头部居中，保持冠顶和鞋底完整，上下至少各留3%的透明边距，避免切掉鞋或头饰。手指自然，神情克制闭口，画面清爽，不画环境、桌案、地面、文字、贴纸、边框、光圈或其他人物。诸葛亮，清瘦、睿智、温和镇定。青黑高纶巾有清楚的扇形褶和两侧卷云，巾前小玉，巾后垂带，修长黑须、月白宽袖、灰青外氅、藏青织边，与参考同一张脸与衣饰，文臣统帅无甲无剑。指挥部署，身躯明显转向画面左侧三十度，头部抬起，视线从容越过画面左方，用附图同款的一把大白羽扇做低缓的部署手势。持扇的右手在腰胸间向画面左前方小幅抬起，扇尖斜向画面左侧，避开脸部，另一只手与宽袖自然收在身后，衣褶根据手势改变。镇定自信，文士从容，避免挥打或伸掌。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil",
+          "commander"
+        ],
+        "evidence": "名册演义栏记三顾茅庐、出使东吴和北伐，史栏侧重其丞相政务。纶巾、羽扇为演义题材形象。",
+        "bearing": "从容自持的文臣统帅，处理政务与部署军务都不着甲。"
+      },
+      "sourceRecord": ".local/portrait-rework-20261227/person-290-command.json",
+      "referenceSha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/person-290/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.3377961,
+          0,
+          0.4098867,
+          0.2458308
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.54
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "qa": [
-        "脸型、年龄、胡须、头饰、主色与身份参考一致",
-        "神态中性克制，嘴唇闭合、眉眼自然，无怒吼、大笑、惊慌、鬼脸或紧绷五官",
-        "手势幅度小、关节舒适、头肩比例正常，无前伸手掌、挥击、扭身与夸张透视",
-        "场景通过画幅、坐立、视线与道具区别，不为了表情差异牺牲自然感",
-        "头像、透明全身立绘、半身与横幅各自独立构图",
-        "立绘完整头饰至双脚并具备真实透明背景",
-        "手部、五官与装备结构正确，无文字水印与其他主体人物",
-        "原图和界面显示均不以裁切伪造构图差异"
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
       ]
     },
     "travel": {
@@ -698,6 +733,123 @@
         "立绘完整头饰至双脚并具备真实透明背景",
         "手部、五官与装备结构正确，无文字水印与其他主体人物",
         "原图和界面显示均不以裁切伪造构图差异"
+      ]
+    },
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+      "masterSha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4477118715765221,
+      "prompt": "Use case: stylized-concept. 三国君临，原创三国演义历史人物的游戏站立母图。画一张单人高精度半写实中国人物手绘全身立绘。竖版3:5目标1536×2560，真透明背景，头顶留3%，冠缨到两脚连鞋底都要画全。完整人物占满高度，头部居中，略微四分之三面朝前，站姿重心自然。脸部有手绘笔触、明确的冷暖和眼神，色块清晰，缩成小头像时仍一眼可认。材质可见磨痕、织纹、细线和柔和的边缘光，沉着有神，嘴闭合，双手手指自然。不画地面、风景、光晕、文字、边框、标签、拼图或其他人物，避免塑料3D、照片和夸张奇幻铠甲。人物为蜀汉丞相诸葛亮，重新创作该人物全身形象。附图1是本项目角色头像，只参考其狭长脸、高颧骨、细眉、清亮睿智的眼睛与鼻形，附图2只参考其服饰和白羽扇。重新以竖版3:5构图，头顶、双袖和鞋底都留足透明边距。突出人们熟悉的卧龙纶巾羽扇：四十三岁左右、修长挺拔，有温和的笃定与从容，神情像已成竹在胸；换掉原来塌软的灰布帽，戴轮廓非常鲜明的青黑色高筒鹤氅纶巾，扇形纵褶、两侧清楚的卷云形布折，前额一颗小玉饰，后垂两条深青巾带；细长而整洁的上髭与飘垂至胸的三绺乌黑美髯。宽袖月白深衣、灰青飘逸外氅、藏青窄织边，腰系素带。一手稳持一把有弧度的白羽扇在胸腹间斜向上，扇不遮脸和须，另手自然收在衣袖内。无甲无剑，无夸张符号和神仙光效。不要沿用输入图比例，要3:5完整全身。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil",
+          "commander"
+        ],
+        "evidence": "名册演义栏记三顾茅庐、出使东吴和北伐，史栏侧重其丞相政务。纶巾、羽扇为演义题材形象。",
+        "bearing": "从容自持的文臣统帅，处理政务与部署军务都不着甲。"
+      },
+      "sourceRecord": ".local/portrait-rework-20261227/person-290-neutral.json",
+      "referenceSha256": "aae5459d51b6edac0114fbc435a9427bbf246aff5c652a973248822285161230",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v3/person-290/portrait.png",
+          "role": "project-portrait",
+          "sha256": "aae5459d51b6edac0114fbc435a9427bbf246aff5c652a973248822285161230"
+        },
+        {
+          "file": "assets/officers/generated/v3/person-290/detail.png",
+          "role": "project-costume",
+          "sha256": "71395d2344cf157f133c28a0822c6655c71e01c62491ca6c651d3d825f2317f6"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2672503,
+          0,
+          0.4315139,
+          0.2588017
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.54
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
+      ]
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "c0a4e9544db055d6b2c44a947ed3f1e0110d75fa822967c8c55f33936835aa14",
+      "masterSha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.435742779010069,
+      "prompt": "Use case: identity-preserve. 这是本项目三国演义原创人物的动作立绘，附图是同一人物已经通过的站立母图。请严格保持附图人物的脸型、五官、年龄、气质、头饰、体型、服装、配色、材质、半写实中国历史人物手绘画风，精细真实的衣褶和面容，重新画出下述新动作，要能一眼看出姿势和视线的变化。单人，真透明背景，竖版3:5，目标1536×2560，完整全身。头部居中，保持冠顶和鞋底完整，上下至少各留3%的透明边距，避免切掉鞋或头饰。手指自然，神情克制闭口，画面清爽，不画环境、桌案、地面、文字、贴纸、边框、光圈或其他人物。诸葛亮，清瘦、睿智、温和镇定。青黑高纶巾有清楚的扇形褶和两侧卷云，巾前小玉，巾后垂带，修长黑须、月白宽袖、灰青外氅、藏青织边，与参考同一张脸与衣饰，文臣统帅无甲无剑。办理政务，身子稍稍侧转，头轻轻低下来，视线专注地落在手中的奏牍上。双手在腰腹上方舒适地托住一幅窄而展开的浅棕竹简，竹片背部朝外，不画文字，手露在自然下垂的两只宽袖口。阅简时放下了羽扇，画面里没有扇子。儒雅专注。",
+      "role": {
+        "primary": "strategist",
+        "secondary": [
+          "civil",
+          "commander"
+        ],
+        "evidence": "名册演义栏记三顾茅庐、出使东吴和北伐，史栏侧重其丞相政务。纶巾、羽扇为演义题材形象。",
+        "bearing": "从容自持的文臣统帅，处理政务与部署军务都不着甲。"
+      },
+      "sourceRecord": ".local/portrait-rework-20261227/person-290-work.json",
+      "referenceSha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/person-290/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2554068,
+          0,
+          0.4572606,
+          0.2742434
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.51
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
       ]
     }
   },
@@ -1571,22 +1723,55 @@
       "approved": true,
       "tool": "built-in-imagegen",
       "styleVersion": "han-neutral-v2",
-      "formatVersion": "scene-neutral-v3",
-      "sha256": "fabb55dd48692e891fd40cd25c27272e96376c9de3fc1f5778ffb1562d223224",
-      "masterSha256": "265405a6d2f0b886b45c75bdfcc7b6c9b7691d3f5216543fbd1a1fc8660eb7cb",
-      "width": 1672,
-      "height": 941,
-      "prompt": "Use case: identity-preserve\n人物：孙权 / person-368\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。每张按用途独立设计头像、立绘、半身和横幅取景；场景差异主要通过坐立、道具、视线与构图体现，不为了区分而夸张表演。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n身份：A Chinese ruler with a visual age around 31, a broad oval face and firm jaw, natural warm skin, attentive dark brown eyes, neat dark-brown mustache and short auburn-brown goatee. Medium build. Modest upright black crown with a narrow bronze-gold front fitting, dark wine-red robe, black lamellar shoulder armor and modest bronze details. A sheathed straight sword and low-held rolled dispatch; restrained dignified bearing, normal natural eye color and no flamboyant crown.\n输入图仅作该人物身份与服饰参考，不锁定原图动作或表情。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×864，宽幅场景，有场景背景。\n场景含义：自然端坐地图案前，略微前倾，一手轻触近处路线或图筹，另一手安放桌面或低位持扇，沉静研判，不俯压案面或伸长手臂。\n该人物独立表演（优先于通用示例手势）：Seated turned slightly left at a map desk, a small wooden marker lightly touched by one hand, other hand resting on the armrest. Calm thoughtful gaze down.\nCanvas requested: 1536x864, aspect 1536:864. Eye-level naturally proportioned original painting. Input 1 fixes ONLY this man's face, headwear and costume identity, never copies the headshot framing into a scene. Keep lips gently closed, brows naturally relaxed, gestures small and comfortable.\n",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "2f8e5047ef4f2c26239bc1da212695dfe3f68e719e4188caf343fc75ba7bac28",
+      "masterSha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.42811388194642785,
+      "prompt": "Use case: identity-preserve. 这是本项目三国演义原创人物的动作立绘，附图是同一人物已经通过的站立母图。请严格保持附图人物的脸型、五官、年龄、气质、头饰、体型、服装、配色、材质、半写实中国历史人物手绘画风，精细真实的衣褶和面容，重新画出下述新动作，要能一眼看出姿势和视线的变化。单人，真透明背景，竖版3:5，目标1536×2560，完整全身。头部居中，保持冠顶和鞋底完整，上下至少各留3%的透明边距，避免切掉鞋或头饰。手指自然，神情克制闭口，画面清爽，不画环境、桌案、地面、文字、贴纸、边框、光圈或其他人物。孙权，与输入图完全相同的面孔与形象，必须保留清晰的翡翠碧绿色虹膜和黑色瞳孔（jade green irises），黑发，紫褐浓长髯，绛红袍、黑底金饰甲、乌金冠和横簪，剑在鞘内。三十五岁左右，年轻而威严的江东君主。指挥动作，江东君主临阵镇定下令，身体向画面右方稍转，昂首远望，清晰碧色双眼。左手低位搭在腰间原有的佩剑柄头，右小臂抬到胸前，右手持一枚合拢的汉代青铜虎符，虎形轮廓，约手掌长，横在胸前出示军令。姿势威严但克制，不能把东西举到脸边或伸向镜头，保留剑鞘，不拔剑，不加其它道具。",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "名册演义栏记继掌江东、赤壁结盟抗曹，史栏记其用人之才。以演义形象的碧眼紫髯突出江东主君。",
+        "bearing": "年轻持重，阅牍凝神，临阵果断。"
+      },
+      "sourceRecord": ".local/portrait-rework-20261227/person-368-command.json",
+      "referenceSha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/person-368/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2667353,
+          0,
+          0.4284243,
+          0.2569487
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.54
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
       "qa": [
-        "脸型、年龄、胡须、头饰、主色与身份参考一致",
-        "不同人物须在脸型、眼距、眉形、鼻梁、颧骨、下颌、嘴形或胡须中具有可见差异，不能仅靠冠饰与服色区分；比对同名既有头像提取面部结构，不继承夸张表情",
-        "神态中性克制，嘴唇闭合、眉眼自然，无怒吼、大笑、惊慌、鬼脸或紧绷五官",
-        "手势幅度小、关节舒适、头肩比例正常，无前伸手掌、挥击、扭身与夸张透视",
-        "场景通过画幅、坐立、视线与道具区别，不为了表情差异牺牲自然感",
-        "头像、透明全身立绘、半身与横幅各自独立构图",
-        "立绘完整头饰至双脚并具备真实透明背景",
-        "手部、五官与装备结构正确，无文字水印与其他主体人物",
-        "原图和界面显示均不以裁切伪造构图差异"
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
       ]
     },
     "travel": {
@@ -1675,6 +1860,131 @@
         "立绘完整头饰至双脚并具备真实透明背景",
         "手部、五官与装备结构正确，无文字水印与其他主体人物",
         "原图和界面显示均不以裁切伪造构图差异"
+      ]
+    },
+    "neutral": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+      "masterSha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4587808649730384,
+      "prompt": "Use case: precise-object-edit. In this original full-length portrait of Sun Quan make two precise corrections. MOST IMPORTANT: change BOTH brown irises to noticeably clear JADE GREEN with turquoise flecks. Keep black pupils and catchlights. Bright jade green irises should be distinctly visible against his warm skin, natural, no glow. Second: show BOTH complete boots and full crown without clipping, fit the whole subject including both soles in frame with a small transparent margin above and below. Keep his East Asian features, masculine bearing, deep wine-purple beard, black and gold crown, red robes, shoulder armor, sword and stance, light, detailed hand-painted semi-realistic style exactly the same. One full figure only, same vertical 3:5 aspect ratio, real transparent background. No text, no ground, no props or extra objects. 双眼必须是明显碧绿色虹膜，保留黑色瞳孔，修复鞋底出框，完整头脚，真透明背景。",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "名册演义栏记继掌江东、赤壁结盟抗曹，史栏记其用人之才。以演义形象的碧眼紫髯突出江东主君。",
+        "bearing": "年轻持重，阅牍凝神，临阵果断。"
+      },
+      "sourceRecord": ".local/portrait-rework-20261227/person-368-neutral.json",
+      "referenceSha256": "061bc772ccd280faa233609a219065bd38c3a789a8ae6879ebc2c457c4544d98",
+      "referenceInputs": [
+        {
+          "file": ".local/portrait-rework-20261227/person-368-before.png",
+          "role": "rejected-draft",
+          "sha256": "061bc772ccd280faa233609a219065bd38c3a789a8ae6879ebc2c457c4544d98"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2868177,
+          0,
+          0.4376931,
+          0.2625077
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.54
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
+      ],
+      "revision": {
+        "sha256": "061bc772ccd280faa233609a219065bd38c3a789a8ae6879ebc2c457c4544d98",
+        "prompt": "Use case: stylized-concept. 三国君临，原创三国演义历史人物的游戏站立母图。画一张单人高精度半写实中国人物手绘全身立绘。竖版3:5目标1536×2560，真透明背景，头顶留3%，冠缨到两脚连鞋底都要画全。完整人物占满高度，头部居中，略微四分之三面朝前，站姿重心自然。脸部有手绘笔触、明确的冷暖和眼神，色块清晰，缩成小头像时仍一眼可认。材质可见磨痕、织纹、细线和柔和的边缘光，沉着有神，嘴闭合，双手手指自然。不画地面、风景、光晕、文字、边框、标签、拼图或其他人物，避免塑料3D、照片和夸张奇幻铠甲。人物为江东之主孙权，重新创作该人物的全身形象。附图1是本项目角色头像，只参考相貌和气质，附图2是原本的服饰参考，重新按竖版3:5的透明全身立绘取景，头顶、肩侧和双脚周围都有清楚的透明留白。维持三十五岁左右、丰颐宽颌、气度沉稳的东吴君主，头戴高束乌金进贤冠，横簪，绛红暗纹外袍与黑底铜饰札甲、兽首带扣、朴素汉式直剑入鞘。一手自然按带，另一手在宽袖中垂下。重点落实演义的碧眼紫髯：浓黑斜眉下可见一双清澈的深青碧色虹膜，深瞳仁，眼神果决，饱满的上髭向两侧展开，连至两鬓，浓密厚实的中长髯直垂到上胸，发色乌黑而胡髯是很明显的深桑葚紫褐色，在受光处泛紫红。强烈的须髯轮廓、冠与双眼使人一眼认出。保留真实东亚五官，避免发光的眼睛、鲜艳染发感或山羊小胡须。不要沿用输入图比例，要3:5完整全身。",
+        "referenceInputs": [
+          {
+            "file": "assets/officers/generated/v3/person-368/portrait.png",
+            "sha256": "265405a6d2f0b886b45c75bdfcc7b6c9b7691d3f5216543fbd1a1fc8660eb7cb"
+          },
+          {
+            "file": "assets/officers/generated/v3/person-368/detail.png",
+            "sha256": "b47b735bc0ddfb67e923125fa63d52c6550c8a3192c7b5d63c04d44ae118ed3e"
+          }
+        ],
+        "reason": "双眼仍为褐色，靴底触及画幅下缘。"
+      }
+    },
+    "work": {
+      "approved": true,
+      "tool": "built-in-imagegen",
+      "styleVersion": "han-neutral-v2",
+      "formatVersion": "pose-reuse-v4",
+      "sha256": "02223189445c6b29c4c40e4f545db50173b687c79752504b1f4e633862194fbc",
+      "masterSha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+      "width": 971,
+      "height": 1619,
+      "transparentFraction": 0.4673270362437812,
+      "prompt": "Use case: identity-preserve. 这是本项目三国演义原创人物的动作立绘，附图是同一人物已经通过的站立母图。请严格保持附图人物的脸型、五官、年龄、气质、头饰、体型、服装、配色、材质、半写实中国历史人物手绘画风，精细真实的衣褶和面容，重新画出下述新动作，要能一眼看出姿势和视线的变化。单人，真透明背景，竖版3:5，目标1536×2560，完整全身。头部居中，保持冠顶和鞋底完整，上下至少各留3%的透明边距，避免切掉鞋或头饰。手指自然，神情克制闭口，画面清爽，不画环境、桌案、地面、文字、贴纸、边框、光圈或其他人物。孙权，与输入图完全相同的面孔与形象，必须保留清晰的翡翠碧绿色虹膜和黑色瞳孔（jade green irises），黑发，紫褐浓长髯，绛红袍、黑底金饰甲、乌金冠和横簪，剑在鞘内。三十五岁左右，年轻而威严的江东君主。办事动作，江东议政时接阅密封奏牍。将身体转向画面左方约三十度，微微低头，目光专注看着手中的文书，要能看见碧色的眼睛；双手在身前腰胸之间横托一卷收好的象牙色丝帛奏牍，中央用细朱绳捆好。手臂自然垂肘，宽袖随手势下垂。衣冠形制、佩剑原样，书卷上无字。",
+      "role": {
+        "primary": "ruler",
+        "secondary": [
+          "commander"
+        ],
+        "evidence": "名册演义栏记继掌江东、赤壁结盟抗曹，史栏记其用人之才。以演义形象的碧眼紫髯突出江东主君。",
+        "bearing": "年轻持重，阅牍凝神，临阵果断。"
+      },
+      "sourceRecord": ".local/portrait-rework-20261227/person-368-work.json",
+      "referenceSha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+      "referenceInputs": [
+        {
+          "file": "assets/officers/generated/v4/person-368/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de"
+        }
+      ],
+      "crops": {
+        "face": [
+          0.2687951,
+          0,
+          0.4675592,
+          0.28042
+        ],
+        "half": [
+          0,
+          0,
+          1,
+          0.51
+        ],
+        "full": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "qa": [
+        "身份和服饰一致",
+        "神态中性、动作自然且符合职责",
+        "真实透明，完整头饰至双脚",
+        "头像和半身裁剪后脸部清晰"
       ]
     }
   },
@@ -23431,41 +23741,41 @@
       "tool": "built-in-imagegen",
       "styleVersion": "han-neutral-v2",
       "formatVersion": "pose-reuse-v4",
-      "sha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
-      "masterSha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
-      "width": 972,
+      "sha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
+      "masterSha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
+      "width": 971,
       "height": 1619,
-      "transparentFraction": 0.5063761860824519,
-      "prompt": "Use case: historical-scene\n人物：夏侯惇 / dun\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。同一人物只制作站立、办事、指挥三张可复用母图，头像、半身和横幅由界面裁剪与共享背景组合，不为每种界面重新作画。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n人物类型：主类型：战场统帅；次类型：武勇将领。依据：名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。。人物仪态：沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。。中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。\n身份：Visual age about 42, ORIGINAL PORTRAIT PHASE with BOTH EYES VISIBLE as shown in the exact source; fixed artistic snapshot before his recorded left-eye loss. Preserve the source face, do not invent an eyepatch or scar. LONG SQUARISH OBLONG face, broad flat high cheekbones, strong rectangular lower jaw and firm squared-rounded chin. Moderately spaced narrow dark eyes under THICK almost straight low BLACK eyebrows, relaxed not frowning; long straight prominent nose with narrow high bridge and moderately broad rounded tip. Broad neat black moustache with sharp outward-and-down tips, connected pointed triangular black CHIN BEARD with sparse short jaw whiskers. Naturally CLOSED lips. Dark iron helmet with GOLD angular brow frame and a large upright DIAMOND central plate with cross-shaped internal ribs, slim gold-edged cheek plates and compact BUFF-tan horsehair plume bent backward, entire plume in frame. Worn dark iron-brown lamellar cuirass over charcoal navy underrobe, desaturated BLUE-TEAL shoulder cape tied at upper chest, practical brown belt and dark boots, ONE sheathed plain saber. Broad-shouldered sturdy normal human proportions. 长方阔颌脸、平直低浓眉、长直鼻、阔八字须与三角尖须；双眼可见的原头像阶段；金菱饰深铁盔、浅褐短缨和青蓝肩披。\n新建本人物的原创视觉身份，不借用其他人物的脸型；外貌与视觉年龄是美术设定，不宣称史实外貌。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×2560，透明全身母图，真实透明背景。\n母图构图：完整头饰至双脚，自然稳定站立，面容清晰；头饰顶部留白约3%，头部居中并位于画面上部，手臂舒适低放，标志物靠近身体。\n职责：透明全身人物立绘，完整头饰至双脚，自然稳定站姿。\n该人物母图动作：近正面自然稳健军姿，右手轻放腰带旁，左手舒适低放；佩刀留鞘，嘴唇闭合，保持双眼可见的固定原头像阶段。\nInput image1 is ONLY the exact officer's own original Sangokushi XI portrait for facial identity. Preserve individual face geometry and facial hair; replace dramatic expressions with natural closed lips and relaxed brows. Generate ONE complete neutral standing FULL BODY from entire headwear/plume to BOTH complete shoes, natural visible hands at low comfortable positions. Genuine transparent RGBA cutout; target1536x2560 pixels, highest native resolution,3:5 vertical portrait. Leave transparent breathing room all around, subject90-94% of canvas height. Same restrained semi-realistic hand-painted strategy-game style, subtle ink contours, natural metal, leather and cloth. No environment, floor, table, text, panel, other people or flying cape. Normal human proportions; keep military bearing and armor. All weapons remain fully sheathed.\n",
+      "transparentFraction": 0.48239399662478716,
+      "prompt": "Use case: stylized-concept. 三国君临，原创三国演义历史人物的游戏站立母图。画一张单人高精度半写实中国人物手绘全身立绘。竖版3:5目标1536×2560，真透明背景，头顶留3%，冠缨到两脚连鞋底都要画全。完整人物占满高度，头部居中，略微四分之三面朝前，站姿重心自然。脸部有手绘笔触、明确的冷暖和眼神，色块清晰，缩成小头像时仍一眼可认。材质可见磨痕、织纹、细线和柔和的边缘光，沉着有神，嘴闭合，双手手指自然。不画地面、风景、光晕、文字、边框、标签、拼图或其他人物，避免塑料3D、照片和夸张奇幻铠甲。编辑目标是附图本项目夏侯惇原立绘。保留这位曹魏大将的长方脸、浓眉、外撇髭须与短硬尖须、四十多岁体貌、深铁金边盔、淡赭盔缨、青蓝披肩、札甲、腰带、归鞘佩刀和站姿。最重要的改动是采用他失去左眼后的经典独眼形象：以深色哑光旧皮制眼罩完全盖住人物本人的左眼（画面右侧眼睛），眼罩贴合眼眶，窄皮带在额旁收进盔内，鼻梁和另一眼不受遮挡。画面左侧唯一露出的右眼锐利坚定，配宽颧、紧实的下颌和饱经风霜的肤色。英武沉毅，避免凶相。没有伤口、血迹或花哨装饰。",
       "role": {
         "primary": "commander",
         "secondary": [
           "martial"
         ],
-        "evidence": "名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。",
-        "bearing": "沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。"
+        "evidence": "名册演义栏记夏侯惇左眼中箭，史栏记失左眼后称盲夏侯，后任大将军。固定采用失眼后的形象，眼罩为演义题材造型选择。",
+        "bearing": "魏将身姿端稳，检查军需和部署都保持军职仪态。"
       },
-      "sourceRecord": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-3\\results\\dun-neutral-01.json",
-      "referenceSha256": null,
+      "sourceRecord": ".local/portrait-rework-20261227/dun-neutral.json",
+      "referenceSha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
       "referenceInputs": [
         {
-          "file": "C:\\Users\\tao50\\Documents\\三国策略\\assets\\local_only\\xsyg_face_portraits\\source\\0007_夏侯惇_1.jpg",
-          "sha256": "ed90da746a63c59973e9bec92c4c0c2d955b9e6ec1db132232fbf9bda8dad22c",
-          "role": "exact-officer-sangokushi11-face"
+          "file": "assets/officers/identity/archive/dun-702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d.png",
+          "role": "previous-neutral",
+          "sha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d"
         }
       ],
       "crops": {
         "face": [
-          0.22,
+          0.2667353,
           0,
-          0.56,
-          0.336
+          0.430484,
+          0.2581841
         ],
         "half": [
           0,
           0,
           1,
-          0.64
+          0.54
         ],
         "full": [
           0,
@@ -23486,41 +23796,41 @@
       "tool": "built-in-imagegen",
       "styleVersion": "han-neutral-v2",
       "formatVersion": "pose-reuse-v4",
-      "sha256": "b4102b922e93a17e9313695de7d20b9f22a2a36941278020fb68e823af04c4dc",
-      "masterSha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
+      "sha256": "d52691c852f46667f37aaff4a38e2233cf9e942d761b89ece9a71f32a4f79ffc",
+      "masterSha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
       "width": 971,
       "height": 1619,
-      "transparentFraction": 0.4944343337898501,
-      "prompt": "Use case: identity-preserve\n人物：夏侯惇 / dun\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。同一人物只制作站立、办事、指挥三张可复用母图，头像、半身和横幅由界面裁剪与共享背景组合，不为每种界面重新作画。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n人物类型：主类型：战场统帅；次类型：武勇将领。依据：名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。。人物仪态：沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。。中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。\n身份：Visual age about 42, ORIGINAL PORTRAIT PHASE with BOTH EYES VISIBLE as shown in the exact source; fixed artistic snapshot before his recorded left-eye loss. Preserve the source face, do not invent an eyepatch or scar. LONG SQUARISH OBLONG face, broad flat high cheekbones, strong rectangular lower jaw and firm squared-rounded chin. Moderately spaced narrow dark eyes under THICK almost straight low BLACK eyebrows, relaxed not frowning; long straight prominent nose with narrow high bridge and moderately broad rounded tip. Broad neat black moustache with sharp outward-and-down tips, connected pointed triangular black CHIN BEARD with sparse short jaw whiskers. Naturally CLOSED lips. Dark iron helmet with GOLD angular brow frame and a large upright DIAMOND central plate with cross-shaped internal ribs, slim gold-edged cheek plates and compact BUFF-tan horsehair plume bent backward, entire plume in frame. Worn dark iron-brown lamellar cuirass over charcoal navy underrobe, desaturated BLUE-TEAL shoulder cape tied at upper chest, practical brown belt and dark boots, ONE sheathed plain saber. Broad-shouldered sturdy normal human proportions. 长方阔颌脸、平直低浓眉、长直鼻、阔八字须与三角尖须；双眼可见的原头像阶段；金菱饰深铁盔、浅褐短缨和青蓝肩披。\n输入图仅作该人物身份与服饰参考，不锁定原图动作或表情。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×2560，透明全身母图，真实透明背景。\n母图构图：完整头饰至双脚，轻微侧身办理本职事务，以自然低位手势和个人道具区别站立母图；人物居中，不绘制桌案、建筑或环境背景。\n职责：办理城务、补给或研究等内政事务；依人物职责选择实际工作。检查军需调配或城防事务，呈现组织军务的职责。\n该人物母图动作：轻微右三分之四站姿，腰前低位一手持单个小型闭合军需皮封套，另一手自然轻触封扣检查；保持深铁甲与重臣统帅仪态，无书册桌案。\nInput image1 is ONLY this exact officer's reviewed neutral master. Preserve EXACT same face, age, facial hair, headwear/plume, costume layers and ornaments, colors, footwear and body proportions. Change only the specified small work/command pose. ONE complete FULL BODY from entire headwear/plume to BOTH complete shoes. Genuine RGBA transparent background, target1536x2560 pixels, highest native resolution,3:5 portrait. Transparent breathing room on every side, subject90-94% canvas height. Natural fingers and wrists, hands low and close to body; brows relaxed, mouth fully closed, head level. Same restrained semi-realistic hand-painted art with fine ink edges and natural metal, leather and fabric. No environment, floor, table, cast shadow patch, text, panel or other people. Keep this officer's practical military armor and bearing. Weapons remain fully sheathed, no pointing, roaring, waving or flying cape. The task's small work/command gesture must differ clearly from neutral.\n",
+      "transparentFraction": 0.5042342827736286,
+      "prompt": "Use case: identity-preserve. 这是本项目三国演义原创人物的动作立绘，附图是同一人物已经通过的站立母图。请严格保持附图人物的脸型、五官、年龄、气质、头饰、体型、服装、配色、材质、半写实中国历史人物手绘画风，精细真实的衣褶和面容，重新画出下述新动作，要能一眼看出姿势和视线的变化。单人，真透明背景，竖版3:5，目标1536×2560，完整全身。头部居中，保持冠顶和鞋底完整，上下至少各留3%的透明边距，避免切掉鞋或头饰。手指自然，神情克制闭口，画面清爽，不画环境、桌案、地面、文字、贴纸、边框、光圈或其他人物。四十多岁的魏将夏侯惇，画面右边即他本人的左眼始终遮着深色皮眼罩，画面左边露出一只坚毅右眼。外展黑髭与短尖须，金边菱饰铁盔，淡赭盔缨，青蓝披肩，深铁札甲，刀留在腰间鞘内。不要镜像或换眼。办事动作，轻微三分之二侧身朝画面右前方，头稍稍俯下，右眼专注看着腰间双手，腰腹前一手托着一只小型棕色合拢的军需皮封套，另一手正在检查封扣，肘略弯，自然稳立如将领在军中验收军需。",
       "role": {
         "primary": "commander",
         "secondary": [
           "martial"
         ],
-        "evidence": "名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。",
-        "bearing": "沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。"
+        "evidence": "名册演义栏记夏侯惇左眼中箭，史栏记失左眼后称盲夏侯，后任大将军。固定采用失眼后的形象，眼罩为演义题材造型选择。",
+        "bearing": "魏将身姿端稳，检查军需和部署都保持军职仪态。"
       },
-      "sourceRecord": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-3\\results\\dun-work-01.json",
-      "referenceSha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
+      "sourceRecord": ".local/portrait-rework-20261227/dun-work.json",
+      "referenceSha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
       "referenceInputs": [
         {
-          "file": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-3\\assets\\officers\\generated\\v4\\dun\\neutral.png",
-          "sha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
-          "role": "approved-neutral-master"
+          "file": "assets/officers/generated/v4/dun/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402"
         }
       ],
       "crops": {
         "face": [
-          0.22,
+          0.2801236,
           0,
-          0.56,
-          0.336
+          0.46138,
+          0.276714
         ],
         "half": [
           0,
           0,
           1,
-          0.64
+          0.51
         ],
         "full": [
           0,
@@ -23541,41 +23851,41 @@
       "tool": "built-in-imagegen",
       "styleVersion": "han-neutral-v2",
       "formatVersion": "pose-reuse-v4",
-      "sha256": "285c8d13713817f6346a64d8785b974d7efe901733650895b3a12bb00d16482a",
-      "masterSha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
+      "sha256": "3aa885086a34ecfe2a21fdccb4744ec388402e40f289d740b3fbe4c7735ffc08",
+      "masterSha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
       "width": 971,
       "height": 1619,
-      "transparentFraction": 0.49065455338860303,
-      "prompt": "Use case: identity-preserve\n人物：夏侯惇 / dun\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。同一人物只制作站立、办事、指挥三张可复用母图，头像、半身和横幅由界面裁剪与共享背景组合，不为每种界面重新作画。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n人物类型：主类型：战场统帅；次类型：武勇将领。依据：名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。。人物仪态：沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。。中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。\n身份：Visual age about 42, ORIGINAL PORTRAIT PHASE with BOTH EYES VISIBLE as shown in the exact source; fixed artistic snapshot before his recorded left-eye loss. Preserve the source face, do not invent an eyepatch or scar. LONG SQUARISH OBLONG face, broad flat high cheekbones, strong rectangular lower jaw and firm squared-rounded chin. Moderately spaced narrow dark eyes under THICK almost straight low BLACK eyebrows, relaxed not frowning; long straight prominent nose with narrow high bridge and moderately broad rounded tip. Broad neat black moustache with sharp outward-and-down tips, connected pointed triangular black CHIN BEARD with sparse short jaw whiskers. Naturally CLOSED lips. Dark iron helmet with GOLD angular brow frame and a large upright DIAMOND central plate with cross-shaped internal ribs, slim gold-edged cheek plates and compact BUFF-tan horsehair plume bent backward, entire plume in frame. Worn dark iron-brown lamellar cuirass over charcoal navy underrobe, desaturated BLUE-TEAL shoulder cape tied at upper chest, practical brown belt and dark boots, ONE sheathed plain saber. Broad-shouldered sturdy normal human proportions. 长方阔颌脸、平直低浓眉、长直鼻、阔八字须与三角尖须；双眼可见的原头像阶段；金菱饰深铁盔、浅褐短缨和青蓝肩披。\n输入图仅作该人物身份与服饰参考，不锁定原图动作或表情。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×2560，透明全身母图，真实透明背景。\n母图构图：完整头饰至双脚，轻微侧转研判或部署，保持本人的文武职责；自然低位持兵器、指挥物或本职道具，人物居中，不绘制军帐、战场或环境背景。\n职责：参与军团部署，表现本人实际指挥或辅助职责。在路线图、阵位图或营地前研判，近处轻触图筹即可。\n该人物母图动作：身体向左轻转约30度，一手低位持简短朴素木指挥杖贴近外侧大腿，另一手轻靠腰带；抬眼安静研判部署，不挥击伸指，固定同一双眼可见脸部。\nInput image1 is ONLY this exact officer's reviewed neutral master. Preserve EXACT same face, age, facial hair, headwear/plume, costume layers and ornaments, colors, footwear and body proportions. Change only the specified small work/command pose. ONE complete FULL BODY from entire headwear/plume to BOTH complete shoes. Genuine RGBA transparent background, target1536x2560 pixels, highest native resolution,3:5 portrait. Transparent breathing room on every side, subject90-94% canvas height. Natural fingers and wrists, hands low and close to body; brows relaxed, mouth fully closed, head level. Same restrained semi-realistic hand-painted art with fine ink edges and natural metal, leather and fabric. No environment, floor, table, cast shadow patch, text, panel or other people. Keep this officer's practical military armor and bearing. Weapons remain fully sheathed, no pointing, roaring, waving or flying cape. The task's small work/command gesture must differ clearly from neutral.\n",
+      "transparentFraction": 0.4698823001064216,
+      "prompt": "Use case: identity-preserve. 这是本项目三国演义原创人物的动作立绘，附图是同一人物已经通过的站立母图。请严格保持附图人物的脸型、五官、年龄、气质、头饰、体型、服装、配色、材质、半写实中国历史人物手绘画风，精细真实的衣褶和面容，重新画出下述新动作，要能一眼看出姿势和视线的变化。单人，真透明背景，竖版3:5，目标1536×2560，完整全身。头部居中，保持冠顶和鞋底完整，上下至少各留3%的透明边距，避免切掉鞋或头饰。手指自然，神情克制闭口，画面清爽，不画环境、桌案、地面、文字、贴纸、边框、光圈或其他人物。四十多岁的魏将夏侯惇，画面右边即他本人的左眼始终遮着深色皮眼罩，画面左边露出一只坚毅右眼。外展黑髭与短尖须，金边菱饰铁盔，淡赭盔缨，青蓝披肩，深铁札甲，刀留在腰间鞘内。不要镜像或换眼。指挥动作，双脚错开，身躯明显转向画面左方约三十度，头略回转，保持能看到眼罩。目光向远方抬起，正在布置战线，右手在身前腰胸之间斜向上握一根短而朴素的深色木质指挥杖向前示意，杖不过肩，左手扶住腰间刀柄但不出鞘。沉着果断，幅度克制，不指手不怒吼。",
       "role": {
         "primary": "commander",
         "secondary": [
           "martial"
         ],
-        "evidence": "名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。",
-        "bearing": "沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。"
+        "evidence": "名册演义栏记夏侯惇左眼中箭，史栏记失左眼后称盲夏侯，后任大将军。固定采用失眼后的形象，眼罩为演义题材造型选择。",
+        "bearing": "魏将身姿端稳，检查军需和部署都保持军职仪态。"
       },
-      "sourceRecord": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-3\\results\\dun-command-01.json",
-      "referenceSha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
+      "sourceRecord": ".local/portrait-rework-20261227/dun-command.json",
+      "referenceSha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
       "referenceInputs": [
         {
-          "file": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-3\\assets\\officers\\generated\\v4\\dun\\neutral.png",
-          "sha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
-          "role": "approved-neutral-master"
+          "file": "assets/officers/generated/v4/dun/neutral.png",
+          "role": "approved-neutral",
+          "sha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402"
         }
       ],
       "crops": {
         "face": [
-          0.22,
+          0.3187436,
           0,
-          0.56,
-          0.336
+          0.4212152,
+          0.2526251
         ],
         "half": [
           0,
           0,
           1,
-          0.64
+          0.54
         ],
         "full": [
           0,

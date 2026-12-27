@@ -1,0 +1,55 @@
+{
+  "approved": true,
+  "tool": "built-in-imagegen",
+  "styleVersion": "han-neutral-v2",
+  "formatVersion": "pose-reuse-v4",
+  "sha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
+  "masterSha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
+  "width": 972,
+  "height": 1619,
+  "transparentFraction": 0.5063761860824519,
+  "prompt": "Use case: historical-scene\n人物：夏侯惇 / dun\n原创汉末三国策略游戏的半写实手绘人物，参考三国志系列人物像的克制、沉稳和自然比例：细墨线、柔和笔触、低饱和青绿与暖赭、自然布帛和铁铜，面容清晰，柔和均衡光线。表情尽量中性，眉眼放松、嘴唇自然闭合，动作幅度小、手部舒适。同一人物只制作站立、办事、指挥三张可复用母图，头像、半身和横幅由界面裁剪与共享背景组合，不为每种界面重新作画。完整头饰，无文字、水印、边框和拼图，只有一名主体人物。\n人物类型：主类型：战场统帅；次类型：武勇将领。依据：名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。。人物仪态：沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。。中性仅限制表情和动作幅度，不能改变人物职业气质；具体个人动作也必须符合该类型。\n身份：Visual age about 42, ORIGINAL PORTRAIT PHASE with BOTH EYES VISIBLE as shown in the exact source; fixed artistic snapshot before his recorded left-eye loss. Preserve the source face, do not invent an eyepatch or scar. LONG SQUARISH OBLONG face, broad flat high cheekbones, strong rectangular lower jaw and firm squared-rounded chin. Moderately spaced narrow dark eyes under THICK almost straight low BLACK eyebrows, relaxed not frowning; long straight prominent nose with narrow high bridge and moderately broad rounded tip. Broad neat black moustache with sharp outward-and-down tips, connected pointed triangular black CHIN BEARD with sparse short jaw whiskers. Naturally CLOSED lips. Dark iron helmet with GOLD angular brow frame and a large upright DIAMOND central plate with cross-shaped internal ribs, slim gold-edged cheek plates and compact BUFF-tan horsehair plume bent backward, entire plume in frame. Worn dark iron-brown lamellar cuirass over charcoal navy underrobe, desaturated BLUE-TEAL shoulder cape tied at upper chest, practical brown belt and dark boots, ONE sheathed plain saber. Broad-shouldered sturdy normal human proportions. 长方阔颌脸、平直低浓眉、长直鼻、阔八字须与三角尖须；双眼可见的原头像阶段；金菱饰深铁盔、浅褐短缨和青蓝肩披。\n新建本人物的原创视觉身份，不借用其他人物的脸型；外貌与视觉年龄是美术设定，不宣称史实外貌。\n固定脸型、年龄、胡须、头饰、体型、主色与标志物，身份参考不锁定皱眉或动作。重新设计自然姿态与取景，只做细微神态差异。禁止怒吼、露齿、大笑、瞪眼、挑眉、鬼脸、抓须扶额、向镜头伸掌、大幅挥击、伸臂指点、扭身、飞扬披风和夸张透视；手臂靠近身体，头肩与五官比例正常。中性与自然优先于表情差异。\n画幅：1536×2560，透明全身母图，真实透明背景。\n母图构图：完整头饰至双脚，自然稳定站立，面容清晰；头饰顶部留白约3%，头部居中并位于画面上部，手臂舒适低放，标志物靠近身体。\n职责：透明全身人物立绘，完整头饰至双脚，自然稳定站姿。\n该人物母图动作：近正面自然稳健军姿，右手轻放腰带旁，左手舒适低放；佩刀留鞘，嘴唇闭合，保持双眼可见的固定原头像阶段。\nInput image1 is ONLY the exact officer's own original Sangokushi XI portrait for facial identity. Preserve individual face geometry and facial hair; replace dramatic expressions with natural closed lips and relaxed brows. Generate ONE complete neutral standing FULL BODY from entire headwear/plume to BOTH complete shoes, natural visible hands at low comfortable positions. Genuine transparent RGBA cutout; target1536x2560 pixels, highest native resolution,3:5 vertical portrait. Leave transparent breathing room all around, subject90-94% of canvas height. Same restrained semi-realistic hand-painted strategy-game style, subtle ink contours, natural metal, leather and cloth. No environment, floor, table, text, panel, other people or flying cape. Normal human proportions; keep military bearing and armor. All weapons remain fully sheathed.\n",
+  "role": {
+    "primary": "commander",
+    "secondary": [
+      "martial"
+    ],
+    "evidence": "名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。",
+    "bearing": "沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。"
+  },
+  "sourceRecord": "C:\\Users\\tao50\\Documents\\ChatGPT\\sango\\sango_zizouqi\\.local\\officer-art-parallel\\run-20261024-1792838605637\\worker-3\\results\\dun-neutral-01.json",
+  "referenceSha256": null,
+  "referenceInputs": [
+    {
+      "file": "C:\\Users\\tao50\\Documents\\三国策略\\assets\\local_only\\xsyg_face_portraits\\source\\0007_夏侯惇_1.jpg",
+      "sha256": "ed90da746a63c59973e9bec92c4c0c2d955b9e6ec1db132232fbf9bda8dad22c",
+      "role": "exact-officer-sangokushi11-face"
+    }
+  ],
+  "crops": {
+    "face": [
+      0.22,
+      0,
+      0.56,
+      0.336
+    ],
+    "half": [
+      0,
+      0,
+      1,
+      0.64
+    ],
+    "full": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "qa": [
+    "身份和服饰一致",
+    "神态中性、动作自然且符合职责",
+    "真实透明，完整头饰至双脚",
+    "头像和半身裁剪后脸部清晰"
+  ]
+}

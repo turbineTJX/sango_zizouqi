@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "officers": {
+    "dun": {
+      "name": "夏侯惇",
+      "approved": true,
+      "previous": {
+        "neutral": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
+        "work": "b4102b922e93a17e9313695de7d20b9f22a2a36941278020fb68e823af04c4dc",
+        "command": "285c8d13713817f6346a64d8785b974d7efe901733650895b3a12bb00d16482a"
+      },
+      "current": {
+        "neutral": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
+        "work": "d52691c852f46667f37aaff4a38e2233cf9e942d761b89ece9a71f32a4f79ffc",
+        "command": "3aa885086a34ecfe2a21fdccb4744ec388402e40f289d740b3fbe4c7735ffc08"
+      },
+      "review": "检查三图人物左眼均有皮罩、右眼可见。盔缨、髭须、青蓝披肩和甲片延续，办事验封，临阵持杖。"
+    },
+    "person-368": {
+      "name": "孙权",
+      "approved": true,
+      "previous": {
+        "neutral": "b47b735bc0ddfb67e923125fa63d52c6550c8a3192c7b5d63c04d44ae118ed3e",
+        "work": "0eb591f40cf41bdf96069ec79037ea2270b3219150913ef9164984727aaf9c24",
+        "command": "fabb55dd48692e891fd40cd25c27272e96376c9de3fc1f5778ffb1562d223224",
+        "portrait": "265405a6d2f0b886b45c75bdfcc7b6c9b7691d3f5216543fbd1a1fc8660eb7cb"
+      },
+      "current": {
+        "neutral": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+        "work": "02223189445c6b29c4c40e4f545db50173b687c79752504b1f4e633862194fbc",
+        "command": "2f8e5047ef4f2c26239bc1da212695dfe3f68e719e4188caf343fc75ba7bac28"
+      },
+      "review": "初稿的褐眼和触底鞋尖已退修。新版保留碧色虹膜、紫褐髯、绛红袍、冠簪和双靴，低头接阅帛卷与举虎符分明。"
+    },
+    "person-290": {
+      "name": "诸葛亮",
+      "approved": true,
+      "previous": {
+        "neutral": "71395d2344cf157f133c28a0822c6655c71e01c62491ca6c651d3d825f2317f6",
+        "work": "5a7fb37c7e3da7e028431b8200e47b0c8f79a1a66b6b3677a2aa02064df6601e",
+        "command": "0e937740a543bfddf7c3a2f5454dc9d7ab6ac373b3a945f5c768e994439b4f68",
+        "portrait": "aae5459d51b6edac0114fbc435a9427bbf246aff5c652a973248822285161230"
+      },
+      "current": {
+        "neutral": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+        "work": "c0a4e9544db055d6b2c44a947ed3f1e0110d75fa822967c8c55f33936835aa14",
+        "command": "4ce195d766813d18cbf61a1289b322a22208b1c985dc94f96217c982538b3bc9"
+      },
+      "review": "三图保留扇褶高纶巾、巾前玉饰和两侧卷云。阅简时虽未持扇，仍有相同巾带、脸型与长须。"
+    }
+  }
+}

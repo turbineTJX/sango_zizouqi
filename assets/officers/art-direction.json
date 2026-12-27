@@ -40,16 +40,25 @@
       }
     },
     "person-290": {
-      "identity": "约38岁，修长椭圆脸、高颧骨、略弯长鼻、清醒温和杏眼、柔弧眉、细髭与中长窄黑须，修长体型。简洁深灰软巾、象牙色袍、褪色蓝绿外衣、藏青领。",
-      "signature": "米白羽扇与深色竹柄，手臂放松、低幅度持扇；保持丞相与文臣统帅身份，不扭身挥扇或挥舞武器。",
+      "identity": "约四十三岁，清瘦长脸、高颧骨、温和清醒的眼神，细髭与修长乌黑须髯。青黑高纶巾，扇形纵褶和两侧卷云、额前小玉与后垂巾带。月白深衣、灰青外氅、藏青缘边。",
+      "signature": "高纶巾卷云轮廓与长须在头像中清楚可辨。站立和指挥持白羽扇，阅简时双手持简。",
       "role": {
         "primary": "strategist",
         "secondary": [
           "civil",
           "commander"
         ],
-        "evidence": "名册记为蜀汉丞相、政治家与北伐军务统筹者",
-        "bearing": "文臣统帅，筹划和治理兼具；羽扇是本人标志物，不能变成所有军师的模板"
+        "evidence": "名册演义栏记三顾茅庐、出使东吴和北伐，史栏侧重其丞相政务。纶巾、羽扇为演义题材形象。",
+        "bearing": "从容自持的文臣统帅，处理政务与部署军务都不着甲。"
+      },
+      "designNote": "按演义题材创作的固定形象，外貌和视觉年龄属于美术设定。",
+      "faceReference": {
+        "officerId": "person-290",
+        "file": "art/playtest/files/a51a5ea46f5ce503fbe0837a.png",
+        "sha256": "a51a5ea46f5ce503fbe0837a57c7d89345807a45dcd3e493d60f58365dee79c3",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-636": {
@@ -93,16 +102,24 @@
       }
     },
     "person-368": {
-      "identity": "A Chinese ruler with a visual age around 31, a broad oval face and firm jaw, natural warm skin, attentive dark brown eyes, neat dark-brown mustache and short auburn-brown goatee. Medium build. Modest upright black crown with a narrow bronze-gold front fitting, dark wine-red robe, black lamellar shoulder armor and modest bronze details.",
-      "signature": "A sheathed straight sword and low-held rolled dispatch; restrained dignified bearing, normal natural eye color and no flamboyant crown.",
-      "designNote": "Appearance is an original visual design, not asserted historical physical fact.",
+      "identity": "约三十五岁的江东君主，丰颐宽颌，斜眉，碧绿色虹膜、黑色瞳孔，乌发和浓密的深紫褐色长髯。乌金冠横簪，绛红暗纹袍，铜饰黑甲，兽首带扣，腰佩入鞘直剑。",
+      "signature": "碧眼紫髯，赤袍乌冠。保持虹膜自然明暗，三种动作均可辨认紫褐髯。",
+      "designNote": "按演义题材创作的固定形象，外貌和视觉年龄属于美术设定。",
       "role": {
         "primary": "ruler",
         "secondary": [
           "commander"
         ],
-        "evidence": "名册记为吴大帝与江东统治者",
-        "bearing": "年轻而稳重的统治者，接见、检阅与部署体现主事者身份"
+        "evidence": "名册演义栏记继掌江东、赤壁结盟抗曹，史栏记其用人之才。以演义形象的碧眼紫髯突出江东主君。",
+        "bearing": "年轻持重，阅牍凝神，临阵果断。"
+      },
+      "faceReference": {
+        "officerId": "person-368",
+        "file": "art/playtest/files/ca1f1a58700f61cc1eade6df.png",
+        "sha256": "ca1f1a58700f61cc1eade6df3ff07ecc12a8e170627b5392b6eb959a25e08401",
+        "source": "existing-local-officer-portrait",
+        "sharedWith": [],
+        "purpose": "visual-review"
       }
     },
     "person-246": {
@@ -1905,19 +1922,19 @@
         "secondary": [
           "martial"
         ],
-        "evidence": "名册 dun 夏侯惇为曹操重臣，演义栏记多次参战、救援曹操和军队撤退等情节；史栏明确失去左眼称盲夏侯、曹丕时为大将军。以重臣统军与大将军职责归为战场统帅，兼武职。视觉时点按本人准确原头像采用双眼可见的早期阶段，这是原创美术时点选择，不否认史栏失眼记载。",
-        "bearing": "沉稳干练的重臣统帅，青蓝肩披、深铁甲和金饰低盔；军需组织与部署均保持军职仪态。面部放松闭口，既不狂怒也不文弱。"
+        "evidence": "名册演义栏记夏侯惇左眼中箭，史栏记失左眼后称盲夏侯，后任大将军。固定采用失眼后的形象，眼罩为演义题材造型选择。",
+        "bearing": "魏将身姿端稳，检查军需和部署都保持军职仪态。"
       },
-      "identity": "Visual age about 42, ORIGINAL PORTRAIT PHASE with BOTH EYES VISIBLE as shown in the exact source; fixed artistic snapshot before his recorded left-eye loss. Preserve the source face, do not invent an eyepatch or scar. LONG SQUARISH OBLONG face, broad flat high cheekbones, strong rectangular lower jaw and firm squared-rounded chin. Moderately spaced narrow dark eyes under THICK almost straight low BLACK eyebrows, relaxed not frowning; long straight prominent nose with narrow high bridge and moderately broad rounded tip. Broad neat black moustache with sharp outward-and-down tips, connected pointed triangular black CHIN BEARD with sparse short jaw whiskers. Naturally CLOSED lips. Dark iron helmet with GOLD angular brow frame and a large upright DIAMOND central plate with cross-shaped internal ribs, slim gold-edged cheek plates and compact BUFF-tan horsehair plume bent backward, entire plume in frame. Worn dark iron-brown lamellar cuirass over charcoal navy underrobe, desaturated BLUE-TEAL shoulder cape tied at upper chest, practical brown belt and dark boots, ONE sheathed plain saber. Broad-shouldered sturdy normal human proportions.",
-      "signature": "长方阔颌脸、平直低浓眉、长直鼻、阔八字须与三角尖须；双眼可见的原头像阶段；金菱饰深铁盔、浅褐短缨和青蓝肩披。",
-      "designNote": "Original costume and visual age; exact own legacy face geometry reviewed. No borrowed face.",
+      "identity": "约四十二岁，长方脸，颧宽颌硬，浓眉直鼻，外展的八字黑髭与短尖须。人物左眼佩深色哑光皮眼罩，右眼坚定。金菱额饰铁盔、浅赭盔缨、深铁札甲、青蓝肩披，披风在胸前打结。",
+      "signature": "左眼眼罩、金边盔和青蓝披肩在三种动作中保持一致。右眼无遮挡，佩刀留鞘。",
+      "designNote": "按演义题材创作的固定形象，外貌和视觉年龄属于美术设定。",
       "faceReference": {
         "officerId": "dun",
-        "file": "C:\\Users\\tao50\\Documents\\三国策略\\assets\\local_only\\xsyg_face_portraits\\source\\0007_夏侯惇_1.jpg",
+        "file": "art/playtest/files/b56c13c6aa071b6f8b58a438.png",
+        "sha256": "b56c13c6aa071b6f8b58a438d5c0bd81fda7a8936d8514d2a7ebd6b5e7e121aa",
         "source": "existing-local-officer-portrait",
-        "localOnly": true,
         "sharedWith": [],
-        "sha256": "ed90da746a63c59973e9bec92c4c0c2d955b9e6ec1db132232fbf9bda8dad22c"
+        "purpose": "visual-review"
       }
     },
     "person-87": {
@@ -2230,19 +2247,6 @@
       "report-concern": "Seated in three-quarter view, left hand steadies a narrow urgent dispatch on the table, right hand rests near it. Eyes thoughtfully lowered, mouth closed, a subtly sober expression, no beard clutching.",
       "battle": "A restrained martial portrait: body turned three-quarter, weight balanced, crescent glaive held diagonally near the torso with both hands at natural separation. Blade points upward and remains fully visible. Quiet resolute gaze, mouth closed. No swing or lunging."
     },
-    "person-290": {
-      "portrait": "Near-frontal head-and-upper-shoulders portrait, chin level, eyes softly attentive, relaxed brow, lips naturally closed. Quiet intelligence without a smirk. No hands or fan in the headshot.",
-      "detail": "Natural upright full-length posture, right hand holds the feather fan low in front of his abdomen, other hand hidden naturally within the sleeve at his side. Calm gentle face, head level.",
-      "domestic": "Seated in right three-quarter view at a desk, one hand turns the edge of a paper chart, other hand rests beside a brush. Eyes read downward, relaxed mouth and brow. Feather fan laid flat beside the papers.",
-      "inspection": "Standing in side view near a watercourse, fan held low at waist, left hand rests inside the opposite sleeve. Head turned gently toward the water, neutral reflective gaze. No outstretched arm.",
-      "training": "Seated beside a crossbow apparatus on a low worktable, one hand lightly touches a small wooden part, other hand rests in his lap. Attentive calm gaze at the mechanism, no squatting or theatrics.",
-      "diplomacy": "Seated at a reception desk with shoulders relaxed, fan rests across his lap and one hand lies on the table. Head gently turns toward a listener, polite neutral attentive face, mouth closed.",
-      "command": "Seated in a three-quarter angle at a map desk, fan rests in left hand at lap, right hand lightly touches a wooden route marker close to him. Chin slightly lowered, calm analytical gaze.",
-      "travel": "Ordinary short walking step along a path, full body in three-quarter front view, fan held low at his side, free hand gently gathers sleeve. Gaze along path, natural composed face, modest fabric movement.",
-      "report": "Standing waist-up turned slightly toward a listener, left hand holds a small folded report at waist, right hand holds fan close to abdomen. Eyes attentive with subtle contentment, mouth closed, no hand raised.",
-      "report-concern": "Seated upright at a desk, a small paper dispatch on the tabletop, one hand resting beside it and fan in the other low beside his lap. Slightly lowered eyes and quiet serious thought, no forehead clutching.",
-      "battle": "A quiet strategist command portrait: standing in a shallow three-quarter turn beside a campaign tent, feather fan held at lower chest naturally, free hand relaxed inside his sleeve. Level chin, steady thoughtful gaze off-screen, closed lips. No pointing, twisting or fan flourish."
-    },
     "person-636": {
       "portrait": "Near-frontal head-and-shoulders, calm gentle eyes, level chin, lips closed, a small natural turn to the right.",
       "detail": "Standing upright and balanced, both hands loosely folded low over the belt, plain sword remains sheathed and untouched. Quiet gentle gaze, no smile.",
@@ -2281,19 +2285,6 @@
       "report": "Standing waist-up, a small folded report held comfortably in both hands below the chest, eyes softly attentive to a person off-screen. Neutral reserved approval.",
       "report-concern": "Seated turned slightly left, reading a narrow dispatch held low above the tabletop, free hand relaxed on the desk. Thoughtful neutral eyes, lips closed.",
       "battle": "Standing in a calm three-quarter guard posture, silver spear held nearly vertical close to his body, free hand rests low beside the belt. Head level and alert steady gaze, no lunge or swing."
-    },
-    "person-368": {
-      "portrait": "Near-frontal headshot, natural dark-brown eyes, closed relaxed mouth, level chin and a slight turn to the right.",
-      "detail": "Upright full-body stance, one hand rests on a low robe fold near the belt and other arm rests inside the sleeve at his side. Sheathed sword untouched, neutral dignity.",
-      "domestic": "Seated at a desk, one hand opens a small folded paper document, the other rests beside a bamboo ledger. Natural attentive eyes toward the papers.",
-      "inspection": "Clearly standing in a left-facing side profile on a granary balcony, visible from complete crown through upper thighs. Both hands naturally support a small rolled plan close to the lower abdomen, elbows comfortably near the body, shoulders relaxed, eyes quietly toward the stores to the left. No chair, seated posture, desk or armrest; this must differ from his seated training scene.",
-      "training": "Seated upright at the side of a quiet practice ground, a small rolled report rests across his lap held loosely. Calm supervisory gaze, no raised hands.",
-      "diplomacy": "Standing in a shallow three-quarter turn in a modest reception hall, hands resting low inside the sleeves, shoulders relaxed, politely listening with a neutral face.",
-      "command": "Seated turned slightly left at a map desk, a small wooden marker lightly touched by one hand, other hand resting on the armrest. Calm thoughtful gaze down.",
-      "travel": "Ordinary short walking step in three-quarter side view along a path, rolled dispatch held low in one hand, other arm down. Entire body and both feet visible, gaze along the path.",
-      "report": "Standing waist-up, holding a narrow open bamboo dispatch in one hand close at waist height, other hand supports its lower edge naturally. Subtle calm satisfaction without a grin.",
-      "report-concern": "Seated reading a small paper document on the tabletop, one hand rests beside it and other on the chair armrest. Quiet serious reflection, no tense grimace.",
-      "battle": "Standing composed in military attire in shallow three-quarter view, one hand rests gently on the belt and the other stays down inside the robe sleeve. Sheathed sword remains untouched. Calm resolute gaze off-screen."
     },
     "person-246": {
       "portrait": "Near-frontal head-and-shoulders, clean-shaven elegant face, softly attentive eyes, relaxed lips, small natural turn left.",
@@ -3163,9 +3154,9 @@
       "command": "轻微右三分之四站姿，一手低位松握朴素短木指挥杖贴近外侧大腿，另一手轻放腰带，闭口平静判断营防；不挥杖伸指。"
     },
     "dun": {
-      "neutral": "近正面自然稳健军姿，右手轻放腰带旁，左手舒适低放；佩刀留鞘，嘴唇闭合，保持双眼可见的固定原头像阶段。",
-      "work": "轻微右三分之四站姿，腰前低位一手持单个小型闭合军需皮封套，另一手自然轻触封扣检查；保持深铁甲与重臣统帅仪态，无书册桌案。",
-      "command": "身体向左轻转约30度，一手低位持简短朴素木指挥杖贴近外侧大腿，另一手轻靠腰带；抬眼安静研判部署，不挥击伸指，固定同一双眼可见脸部。"
+      "neutral": "面向前方稳立，右手靠腰带，目光坚定。",
+      "work": "低头看军需皮封套，一手托住，一手检查封扣。",
+      "command": "目光抬起，右手持短杖向阵前示意，左手扶刀柄。"
     },
     "person-87": {
       "neutral": "近正面自然稳健站立，双手舒适低放，佩刀留鞘；完整银盔绿缨、双脚和自然闭口面孔。",
@@ -3231,6 +3222,16 @@
       "neutral": "自然站立军姿，双手低放，右手轻靠腰带，左手垂下，单刀留在鞘内。",
       "work": "略侧身低位检查单个小型闭合军需皮袋，左手托袋、右手轻触扣带；不捧书执笔。",
       "command": "轻侧转平静观察前方，一手低位靠近刀鞘上端而不拔刀，另一手自然垂下，不指点挥击。"
+    },
+    "person-368": {
+      "neutral": "稳立平视，右手轻扶腰带，剑在鞘内。",
+      "work": "双手托起朱绳束起的帛卷，低头查阅。",
+      "command": "昂首远望，右手于胸前出示虎符，左手轻按剑柄。"
+    },
+    "person-290": {
+      "neutral": "身姿修长，一手低持白羽扇斜向上，另一手自然垂放。",
+      "work": "双手舒展竹简，视线落在简牍上。",
+      "command": "向侧前方看，持白羽扇示意部署，宽袖自然下垂。"
     }
   }
 }

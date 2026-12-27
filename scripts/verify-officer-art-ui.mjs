@@ -12,7 +12,51 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'
 const manifest=JSON.parse(readFileSync(resolve(OFFICER_ASSET_ROOT,'manifest.json'),'utf8')),expectedImages=Object.values(manifest.officers).reduce((n,s)=>n+Object.keys(s).length,0),expectedSources=Object.values(manifest.officers).reduce((n,s)=>n+OFFICER_ART_SOURCE_KEYS.filter(k=>s[k]).length,0);
 const indexFile=resolve(OFFICER_ASSET_ROOT,'batches/index.json'),index=existsSync(indexFile)?JSON.parse(readFileSync(indexFile,'utf8')):{batches:[]},latest=index.batches.at(-1);
 const batch=latest?JSON.parse(readFileSync(resolve(OFFICER_ASSET_ROOT,'batches',latest+'.json'),'utf8')):{officerIds:[]};
-const sampleIds=[...new Set(['cao','person-99','person-290',...batch.officerIds])].filter(id=>manifest.officers[id]);
+const revisedFile=resolve(OFFICER_ASSET_ROOT,'replacements.json');
+const revised=existsSync(revisedFile)?JSON.parse(readFileSync(revisedFile,'utf8')).officers:{};
+const sampleIds=[...new Set(['cao','person-99','person-290',...batch.officerIds,...Object.keys(revised)])].filter(id=>manifest.officers[id]);
+async function checkReplacements(tab,ids,number){
+ const loaded=await tab.evaluate(async ids=>{
+  const {art}=await import('/art-assets.mjs'),{OFFICER_BY_ID}=await import('/officer-catalog.mjs');
+  const sheet=document.createElement('div');sheet.id='revised-portraits';
+  sheet.style.cssText='position:fixed;inset:0 auto auto 0;z-index:99999;background:#182321;color:#efe2c8;width:1100px;padding:22px 34px 30px;font:18px var(--serif)';
+  const grid='display:grid;align-items:center;justify-items:center;grid-template-columns:112px 190px 168px 150px 1fr 1fr';
+  const row=document.createElement('div');row.style.cssText=grid+';height:52px;color:#d8bd86';
+  for(const label of ['名将','头像','40 · 36 · 28 px','立绘','办事','指挥']){
+   const title=document.createElement('span');title.textContent=label;row.append(title);
+  }
+  sheet.append(row);
+  for(const id of ids){
+   const strip=document.createElement('div');strip.style.cssText=grid+';height:264px;border-top:1px solid #aa966354';
+   const name=document.createElement('strong');name.textContent=OFFICER_BY_ID[id].name;name.style.fontSize='26px';strip.append(name);
+   const portrait=(scene,w,h=w)=>{
+    const box=document.createElement('div');box.dataset.artPortrait=id;box.dataset.artScene=scene;
+    box.style.cssText='width:'+w+'px;height:'+h+'px;'+(w<=40?'border-radius:50%;outline:1px solid #a08a5f':'');
+    return box;
+   };
+   const small=document.createElement('div');small.style.cssText='display:flex;align-items:center;gap:10px';
+   small.append(...[40,36,28].map(n=>portrait('roster',n)));
+   strip.append(portrait('portrait',180),small,portrait('detail',144,240),portrait('domestic',190,210),portrait('battle',190,210));
+   sheet.append(strip);
+  }
+  document.body.append(sheet);art.decorate(sheet);
+  const imgs=[...sheet.querySelectorAll('img')];
+  await Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();}));
+  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+  return imgs.map(img=>{
+   const el=img.parentElement;
+   if(el.dataset.artSource==='neutral'&&el.dataset.artScene!=='detail'&&img.height<=el.clientHeight)throw Error('头像未按脸部取景');
+   return img.getAttribute('src');
+  });
+ },ids);
+ assert.deepEqual(loaded,ids.flatMap(id=>{
+  const {neutral,work,command}=manifest.officers[id];
+  return [...Array(5).fill(neutral.url),work.url,command.url];
+ }));
+ const sheet=tab.locator('#revised-portraits');
+ await sheet.screenshot({path:out+'/revised-'+number+'.png'});
+ await sheet.evaluate(el=>el.remove());
+}
 const s=newCampaign(81,'guandu-200'),save=serializeCampaign(s),activityScene=activityArtScene(officerActivities(s).get('cao'));
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:port,SANGO_ART:'off'},stdio:'pipe',windowsHide:true});let browser;
 try{
@@ -29,14 +73,43 @@ try{
  }
  const before=await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2'));
  await page.locator('[data-action="faction-directory"][data-kind="officer"]').click();await page.locator('[data-action="faction-object"][data-id="cao"]').click();
- const face=page.locator('.info-portrait img');await face.evaluate(img=>img.decode());assert.match(await face.getAttribute('src'),/\/cao\/detail.png$/);assert.equal(await face.evaluate(img=>getComputedStyle(img).objectFit),'contain');const standee=await page.locator('.info-portrait').boundingBox();assert.ok(Math.abs(standee.width/standee.height-.4)<.01);await page.screenshot({path:out+'/detail-desktop.png'});
+ const face=page.locator('.info-portrait img');
+ // The dossier now has a fixed-size control. Check the illustration inside it.
+ async function checkStandee(){
+  await face.evaluate(img=>img.decode());
+  const source=manifest.officers.cao.neutral;
+  assert.equal(await face.getAttribute('src'),source.url);
+  const frame=await face.evaluate(img=>{
+   const box=img.getBoundingClientRect(),outer=img.parentElement.getBoundingClientRect();
+   return {width:img.naturalWidth,height:img.naturalHeight,fit:getComputedStyle(img).objectFit,
+    visible:box.width>0&&box.height>0&&box.left>=outer.left-1&&box.right<=outer.right+1&&box.top>=outer.top-1&&box.bottom<=outer.bottom+1};
+  });
+  assert.deepEqual(frame,{width:source.width,height:source.height,fit:'contain',visible:true});
+ }
+ await checkStandee();await page.screenshot({path:out+'/detail-desktop.png'});
  await page.locator('[data-action="campaign-info-page"][data-page="当前动态"]').click();await face.evaluate(img=>img.decode());assert.equal(await face.getAttribute('src'),await page.evaluate(async scene=>(await import('/art-assets.mjs')).art.portraitURL('cao',scene),activityScene));
  assert.equal(await page.evaluate(async ()=>await (await import('/save-storage.mjs')).readSavedGame('sango-sovereign-v2')),before);
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);const mobileStandee=await page.locator('.info-portrait').boundingBox();assert.ok(mobileStandee.height<=230&&mobileStandee.y+mobileStandee.height<=844,'complete mobile standee stays in view');await page.screenshot({path:out+'/detail-mobile.png'});
+ await page.locator('[data-action="campaign-info-page"][data-page="基本"]').click();await checkStandee();
  const component=await browser.newPage({viewport:{width:1440,height:1000}});await component.goto(`http://127.0.0.1:${port}/assets/officers/gallery.html`);
  const sample=component.locator(sampleIds.map(id=>'section[data-officer-id="'+id+'"] img').join(','));await sample.evaluateAll(imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode();})));const decodedSampleImages=await sample.count();assert.equal(await component.locator('img').count(),expectedSources);for(const id of sampleIds)await component.locator('section[data-officer-id="'+id+'"]').screenshot({path:out+'/'+id+'-final.png'});
  await component.goto(`http://127.0.0.1:${port}/`);
- const resolved=await component.evaluate(async()=>{const {art}=await import('/art-assets.mjs');await art.init();return {active:art.active,pack:art.pack.id,urls:Object.keys(art.officers).flatMap(id=>Object.keys(art.officers[id]).map(scene=>art.portraitURL(id,scene)))};});
+ // app.js owns initialization. A second init can race it and clear the test data.
+ const ready=tab=>tab.evaluate(async()=>{
+  const {art}=await import('/art-assets.mjs');
+  if(art.hasOfficerArt)return;
+  await new Promise((done,fail)=>{
+   const timer=setTimeout(()=>fail(Error('没有加载武将清单')),15000);
+   document.addEventListener('sango-art-ready',function check(){
+    if(!art.hasOfficerArt)return;
+    clearTimeout(timer);document.removeEventListener('sango-art-ready',check);done();
+   });
+  });
+ });
+ await ready(component);
+ const revisedIds=Object.keys(revised);
+ for(let i=0;i<revisedIds.length;i+=3)await checkReplacements(component,revisedIds.slice(i,i+3),1+i/3);
+ const resolved=await component.evaluate(async()=>{const {art}=await import('/art-assets.mjs');return {active:art.active,pack:art.pack.id,urls:Object.keys(art.officers).flatMap(id=>Object.keys(art.officers[id]).map(scene=>art.portraitURL(id,scene)))};});
  assert.ok(resolved.active);assert.equal(resolved.pack,'builtin');assert.equal(resolved.urls.length,expectedImages);assert.equal(new Set(resolved.urls).size,expectedImages);
  await component.evaluate(async()=>{
   const {art}=await import('/art-assets.mjs'),{BattleEffects}=await import('/battle-effects.mjs'),{newCampaign}=await import('/strategic-campaign.mjs'),{domesticAlertsMarkup}=await import('/domestic-feedback.mjs');
@@ -44,11 +117,11 @@ try{
   // The probe can be below the viewport; explicitly load its lazy images before decoding.
   await Promise.all([...probe.querySelectorAll('img')].map(async i=>{i.loading='eager';try{await i.decode();}catch(e){throw Error('Report image decode failed: '+i.src,{cause:e});}}));
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=500;canvas.style.cssText='display:block;width:1024px;height:500px;';probe.append(canvas);
-  const url=art.portraitURL('cao','battle');art.image(url);await art.images.get(url).decode();const fx=Object.create(BattleEffects.prototype);Object.assign(fx,{canvas,ctx:canvas.getContext('2d'),width:1024,height:500,reduced:true});fx.drawCutIn({events:[{from:'cao',name:'曹操',side:0,label:'魏武之强'}]},.25,'#f6df9e','#c2ae7b');
+  const url=art.portraitURL('cao','battle');art.image(url);await art.images.get(url).decode();const fx=Object.create(BattleEffects.prototype);Object.assign(fx,{canvas,ctx:canvas.getContext('2d'),width:1024,height:500,mode:'full',reduced:false});fx.drawCutIn({events:[{from:'cao',name:'曹操',side:0,label:'魏武之强'}]},.25,'#f6df9e','#c2ae7b');
  });
  const reportFrame=await component.locator('#format-probes .report-portrait').boundingBox();assert.ok(reportFrame.width>0&&reportFrame.height>0);await component.locator('#format-probes canvas').screenshot({path:out+'/battle-wide.png'});await component.locator('#format-probes .report-dispatch').screenshot({path:out+'/report-reused.png'});
  const reuse=await component.evaluate(async()=>{
-  const {art}=await import('/art-assets.mjs'),id=Object.keys(art.officers).find(id=>art.officers[id].neutral&&!art.officers[id].neutral.derivedFrom);if(!id)throw Error('需要至少一张已接入的新母图验证裁剪');
+  const {art}=await import('/art-assets.mjs'),{OFFICER_BY_ID}=await import('/officer-catalog.mjs'),id=Object.keys(art.officers).find(id=>art.officers[id].neutral&&!art.officers[id].neutral.derivedFrom);if(!id)throw Error('需要至少一张已接入的新母图验证裁剪');
   const root=document.createElement('div');root.id='reuse-probes';root.style.cssText='display:flex;gap:20px;padding:20px;background:#20362f';
   root.innerHTML=['roster','detail','domestic','battle'].map(scene=>`<div><p>${scene}</p><div data-art-portrait="${id}" data-art-scene="${scene}" style="width:${scene==='roster'?128:180}px;height:${scene==='detail'?300:scene==='roster'?128:220}px"><span>人物</span></div></div>`).join('');document.body.append(root);art.decorate(root);
   await Promise.all([...root.querySelectorAll('img')].map(i=>{i.loading='eager';return i.decode();}));
@@ -61,17 +134,22 @@ try{
   const fallbackURLs=[...root.querySelectorAll('img')].map(i=>i.getAttribute('src'));
   art.failed=savedFailed;art.decorate(root);await Promise.all([...root.querySelectorAll('img')].map(i=>{i.loading='eager';return i.decode();}));
   const {BattleEffects}=await import('/battle-effects.mjs'),canvas=document.querySelector('#format-probes canvas'),url=art.portraitURL(id,'battle');art.image(url);await art.images.get(url).decode();
-  const fx=Object.create(BattleEffects.prototype);Object.assign(fx,{canvas,ctx:canvas.getContext('2d'),width:1024,height:500,reduced:true});fx.ctx.clearRect(0,0,1024,500);fx.drawCutIn({events:[{from:id,name:'王肃',side:0,label:'军务部署'}]},.25,'#f6df9e','#c2ae7b');
+  const fx=Object.create(BattleEffects.prototype);Object.assign(fx,{canvas,ctx:canvas.getContext('2d'),width:1024,height:500,mode:'full',reduced:false});fx.ctx.clearRect(0,0,1024,500);fx.drawCutIn({events:[{from:id,name:OFFICER_BY_ID[id].name,side:0,label:'军务部署'}]},.25,'#f6df9e','#c2ae7b');
+  if(!fx.ctx.getImageData(0,0,1024,500).data.some(v=>v))throw Error('战法切入为空');
   return {id,url:src,fallbackURLs,expectedPoseURLs:['neutral','work','command'].map(key=>art.officers[id][key]?.url||src),views:[...root.querySelectorAll('[data-art-portrait]')].map(el=>({scene:el.dataset.artScene,source:el.dataset.artSource,background:el.dataset.artBackground,src:el.querySelector('img').getAttribute('src')}))};
  });
  assert.equal(new Set(reuse.fallbackURLs).size,1);assert.equal(new Set(reuse.views.map(v=>v.src)).size,new Set(reuse.expectedPoseURLs).size);await component.locator('#reuse-probes').screenshot({path:out+'/mother-reuse-desktop.png'});await component.locator('#format-probes canvas').screenshot({path:out+'/mother-battle.png'});
  await component.setViewportSize({width:390,height:844});await component.locator('#reuse-probes').evaluate(el=>{el.style.flexWrap='wrap';});await component.locator('#reuse-probes').screenshot({path:out+'/mother-reuse-mobile.png'});
  // A fresh page/context makes the simulated 404 a real first image request,
  // rather than accidentally reusing the cut-in image already decoded above.
- const fallback=await browser.newPage();await fallback.route('**/'+manifest.officers.cao.command.url.slice(2),route=>route.fulfill({status:404,body:'missing'}));
+ const fallback=await browser.newPage({serviceWorkers:'block'});await fallback.route('**/'+manifest.officers.cao.command.url.slice(2),route=>route.fulfill({status:404,body:'missing'}));
  await fallback.goto(`http://127.0.0.1:${port}/`);
- await fallback.evaluate(async()=>{const {art}=await import('/art-assets.mjs');await art.init();const root=document.createElement('div');root.id='art-probe';root.innerHTML='<span data-art-portrait="cao" data-art-scene="battle"><span>曹</span></span>';document.body.append(root);art.decorate(root);});
+ await ready(fallback);
+ await fallback.evaluate(async()=>{const {art}=await import('/art-assets.mjs');const root=document.createElement('div');root.id='art-probe';root.innerHTML='<span data-art-portrait="cao" data-art-scene="battle"><span>曹</span></span>';document.body.append(root);art.decorate(root);});
  await fallback.waitForFunction(expected=>document.querySelector('#art-probe img')?.getAttribute('src')===expected,manifest.officers.cao.neutral.url);
- await fallback.evaluate(async()=>{const {art}=await import('/art-assets.mjs');art.toggle();art.decorate(document.querySelector('#art-probe'));});assert.equal(await fallback.locator('#art-probe img').count(),0);
- assert.deepEqual(errors,[]);writeFileSync(out+'/ui-result.json',JSON.stringify({passed:true,runtimeImages:expectedImages,sourceTargets:expectedSources,decodedSampleImages,sampleIds,reuse,scenes:OFFICER_ART_KEYS,actualActivityScene:activityScene,checks:['retained portrait thumbnails','full standee aspect and contain','real detail and current activity selection','desktop and mobile','current batch and original smoke sample decode','shared report and battle render','same mother URL supplies four views','same URL scene change refreshes crop','failed pose falls back to neutral','switch removes old image','viewing preserves campaign save'],errors},null,2));console.log('PASS three-source reuse, '+expectedImages+' runtime references, '+decodedSampleImages+' decoded samples, same-URL cropping, fallback, read-only desktop/mobile');
+ await fallback.locator('#art-probe img').evaluate(img=>img.decode());
+ await fallback.evaluate(async()=>{const {art}=await import('/art-assets.mjs');const root=document.querySelector('#art-probe');root.firstElementChild.dataset.artPortrait='missing-officer';art.decorate(root);});
+ assert.equal(await fallback.locator('#art-probe img').count(),0);
+ assert.ok(await fallback.locator('#art-probe span span').isVisible());
+ assert.deepEqual(errors,[]);writeFileSync(out+'/ui-result.json',JSON.stringify({passed:true,runtimeImages:expectedImages,sourceTargets:expectedSources,decodedSampleImages,sampleIds,reuse,scenes:OFFICER_ART_KEYS,actualActivityScene:activityScene,checks:['retained portrait thumbnails','full standee aspect and contain','real detail and current activity selection','desktop and mobile','current batch and original smoke sample decode','shared report and battle render','same mother URL supplies four views','same URL scene change refreshes crop','failed pose falls back to neutral','missing officer restores text','viewing preserves campaign save'],errors},null,2));console.log('PASS three-source reuse, '+expectedImages+' runtime references, '+decodedSampleImages+' decoded samples, same-URL cropping, fallback, read-only desktop/mobile');
 }catch(e){if(browser){const page=browser.contexts()[0]?.pages()[0];await page?.screenshot({path:out+'/ui-failure.png'});}throw e;}finally{await browser?.close();server.kill();}

@@ -17,11 +17,12 @@
   },
   "person-290": {
     "approved": true,
-    "sha256": "35eff10600336df16a84601fbaacc34454b7c2e0ee1781a0cc4faf695dacc4dd",
-    "width": 1024,
-    "height": 1536,
+    "sha256": "a7a91c617e4a17c4216a05e663e5f415568bc6ce3e4e0c0a7da599e2cda76ed7",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/portrait-rework-20261227/person-290-neutral.json"
   },
   "person-636": {
     "approved": true,
@@ -50,11 +51,12 @@
   },
   "person-368": {
     "approved": true,
-    "sha256": "265405a6d2f0b886b45c75bdfcc7b6c9b7691d3f5216543fbd1a1fc8660eb7cb",
-    "width": 1254,
-    "height": 1254,
+    "sha256": "908d416a58d97d580244bc9d735ba0a71cbfad717147cbea4787840a6fac68de",
+    "width": 971,
+    "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/portrait-rework-20261227/person-368-neutral.json"
   },
   "person-246": {
     "approved": true,
@@ -842,11 +844,12 @@
   },
   "dun": {
     "approved": true,
-    "sha256": "702f0b3c5e2183f259bec34ece1099482ae0a15b01f30ca6033921433aa2bf0d",
-    "width": 972,
+    "sha256": "8c622c9f26f619938ce35f756691455628e9059d2338b889d25db371edaa2402",
+    "width": 971,
     "height": 1619,
     "source": "approved-original-character",
-    "tool": "built-in-imagegen"
+    "tool": "built-in-imagegen",
+    "referenceRecord": ".local/portrait-rework-20261227/dun-neutral.json"
   },
   "person-87": {
     "approved": true,

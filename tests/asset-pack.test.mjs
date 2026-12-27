@@ -13,6 +13,7 @@ import {publicAssetURL,assetCatalog,applyAssetCatalog,catalogAssetURLs,sanitizeA
 import {assetFile,resolveAssetRoot,PROJECT_ROOT} from '../asset-workspace.mjs';
 import {serveAssets} from '../asset-server.mjs';
 import {bundleAssetPack,validateAssetPack} from '../scripts/asset-pack.mjs';
+import {verifyPreservedOfficers} from '../scripts/install-strategic-art.mjs';
 import {art,sanitizeOfficerArt} from '../art-assets.mjs';
 import {TOWN_ART,townSprite} from '../town-art.mjs';
 
@@ -28,6 +29,33 @@ async function fixture(t){
  await writeFile(join(root,'officers/receipts.json'),'private production');await writeFile(join(root,'officers/candidate.png'),'unapproved');
  return {dir,root,url,catalog,officers};
 }
+test('a pending portrait delivery preserves only the pinned images or a fully verified local replacement',async t=>{
+ const {root,officers}=await fixture(t);
+ const previous={portrait:officers.officers.cao.portrait.sha256},preserve=[{id:'cao',sha256:previous}];
+ await verifyPreservedOfficers(root,officers.officers,preserve);
+ const masters={cao:{}},current={};
+ for(const scene of ['neutral','work','command']){
+  const url='./assets/officers/generated/v8/cao/'+scene+'.png';
+  await writeFile(assetFile(url,root),scene);
+  current[scene]=digest(scene);
+  masters.cao[scene]={url,sha256:current[scene]};
+ }
+ const check=()=>verifyPreservedOfficers(root,masters,preserve);
+ const review=changes=>writeFile(join(root,'officers/replacements.json'),JSON.stringify({
+  version:1,officers:{cao:{approved:true,previous,current,...changes}}
+ }));
+ await assert.rejects(check,/Existing officer changed/);
+ for(const bad of [{approved:false},{previous:{portrait:digest('other')}},{current:{...current,work:digest('other')}}]){
+  await review(bad);await assert.rejects(check,/Existing officer changed/);
+ }
+ await review({});await check();
+ const url=masters.cao.command.url;
+ masters.cao.command.url=url.replace('/cao/','/other/');
+ await assert.rejects(check,/Existing officer changed/);
+ masters.cao.command.url=url;
+ await writeFile(assetFile(url,root),'unreviewed');
+ await assert.rejects(check,/Existing officer changed/);
+});
 test('the optional seasonal atlas is all-or-nothing and its published files are hash checked',async t=>{
  const {root,dir,catalog}=await fixture(t);
  const atlas=catalog.atlasPaint={};

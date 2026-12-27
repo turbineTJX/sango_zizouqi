@@ -9,6 +9,8 @@ import {isDeepStrictEqual} from 'node:util';
 import {unzipSync} from 'fflate';
 import sharp from 'sharp';
 import {ASSET_ROOT,assetFile} from '../asset-workspace.mjs';
+import {sanitizeOfficerArt} from '../art-assets.mjs';
+import {OFFICER_ART_SOURCE_KEYS} from '../officer-art-scenes.mjs';
 import {validateMapModels} from '../map-3d-geometry.mjs';
 import {validateFaceSet} from '../map-art-delivery.mjs';
 import {ATLAS_SEASONS,sanitizeAssetCatalog} from '../asset-catalog.mjs';
@@ -51,6 +53,29 @@ async function stageAtlas(entries,m,root,digest){
  for(const e of m.files)await save(assetFile(path[e.season].url,root),entries[e.path]);
  return {field:'atlasPaint',path};
 }
+// A delivery can span local art revisions. Only a reviewed transition from the
+// pinned set to the exact installed set is valid. Never read approvals from a zip.
+export async function verifyPreservedOfficers(root,masters,preserve){
+ let reviews;
+ for(const {id,sha256} of preserve){
+  const current=Object.fromEntries(Object.entries(masters[id]||{}).map(([key,e])=>[key,e.sha256]));
+  if(isDeepStrictEqual(current,sha256))continue;
+  if(!reviews){
+   try{reviews=json(await readFile(join(root,'officers','replacements.json')));}
+   catch(error){if(error.code!=='ENOENT')throw error;reviews={};}
+  }
+  const revision=reviews.officers?.[id],message='Existing officer changed: '+id;
+  assert.ok(reviews.version===1&&revision?.approved===true,message);
+  assert.deepEqual(revision.previous,sha256,message);
+  assert.deepEqual(current,revision.current,message);
+  assert.deepEqual(Object.keys(current).sort(),[...OFFICER_ART_SOURCE_KEYS].sort(),message);
+  const valid=sanitizeOfficerArt({version:1,id:'original-officers',officers:{[id]:masters[id]}})[id];
+  for(const scene of OFFICER_ART_SOURCE_KEYS){
+   assert.ok(valid?.[scene],message);
+   assert.equal(sha(await readFile(assetFile(valid[scene].url,resolve(root)))),current[scene],message);
+  }
+ }
+}
 async function stagePortraits(entries,m,scope,root,catalog,digest){
  const ids=scope.targets.map(t=>t.id).sort();
  assert.ok(!m.mapModels);assert.equal(m.completedOfficers,718);assert.equal(m.preservedOfficers,114);
@@ -60,7 +85,7 @@ async function stagePortraits(entries,m,scope,root,catalog,digest){
  assert.equal(scope.preserve.length,114);assert.equal(ids.length,718);
  assert.deepEqual(m.files.map(t=>t.officerId).sort(),ids);
  const old=sanitizeAssetCatalog(catalog),masters=json(await readFile(assetFile(old.officers,root))).officers;
- for(const o of scope.preserve)for(const [key,digest] of Object.entries(o.sha256))assert.equal(masters[o.id]?.[key]?.sha256,digest,'Existing officer changed: '+o.id);
+ await verifyPreservedOfficers(root,masters,scope.preserve);
  const key=digest.slice(0,16),folder='./assets/officers/faces/'+key+'/',dir=assetFile(folder,root);
  const faces={version:1,id:'officer-faces',files:[]};
  const hashes=new Set();
