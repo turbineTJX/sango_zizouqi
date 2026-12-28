@@ -1,4 +1,4 @@
-// Export the editable regional library and its assignments in the seven official openings.
+// Export the editable regional library and its assignments in the official Han openings.
 import {mkdir, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
@@ -42,6 +42,6 @@ for(const spec of NATIONAL_SCENARIOS){
  }
 }
 outputs.set('人物名册.csv','\uFEFF'+roster.join('\r\n')+'\r\n');
-outputs.set('七剧本人事.csv','\uFEFF'+placement.join('\r\n')+'\r\n');
+outputs.set('剧本人事.csv','\uFEFF'+placement.join('\r\n')+'\r\n');
 await mkdir(dir,{recursive:true});
 for(const [file,data] of outputs)await writeFile(join(dir,file),data);

@@ -59,7 +59,7 @@ test('catalogue is bounded and seven new worlds have one physical record per tre
  assert.equal(Object.keys(TREASURE_DESIGNS).length,160);assert.equal(Object.values(TREASURE_DESIGNS).filter(d=>d.kind==='bond').length,57);
  assert.equal(new Set(Object.values(TREASURE_DESIGNS).map(d=>d.name)).size,160);
  for(const [slot,n] of Object.entries({weapon:79,mount:16,other:65}))assert.equal(Object.keys(TREASURE_DESIGNS).filter(id=>treasureSlot(id)===slot).length,n);
- for(const spec of NATIONAL_SCENARIO_DESIGNS){const s=newCampaign(23,spec.id,'cao');assert.equal(s.campaign.treasures.items.length,160);assert.equal(new Set(s.campaign.treasures.items.map(t=>t.id)).size,160);restore(s);}
+ for(const spec of NATIONAL_SCENARIO_DESIGNS){const s=newCampaign(23,spec.id);assert.equal(s.campaign.treasures.items.length,160);assert.equal(new Set(s.campaign.treasures.items.map(t=>t.id)).size,160);restore(s);}
 });
 test('ancient prizes stay hidden, personal treasures start with their designated owners and the AI leaves surplus in storage',()=>{
  assert.equal(ANCIENT_TREASURES.length,19);
@@ -75,7 +75,7 @@ test('ancient prizes stay hidden, personal treasures start with their designated
  }
  assert.deepEqual(counts,[48,8,1]);
  for(const spec of NATIONAL_SCENARIO_DESIGNS){
-  const s=newCampaign(19,spec.id,'cao'),items=s.campaign.treasures.items;
+  const s=newCampaign(19,spec.id),items=s.campaign.treasures.items;
   assert.ok(!s.campaign.treasures.events.some(e=>e.kind==='grant'));
   for(const t of items){
    const {owner,absent}=treasureOrigin(t.id,spec);

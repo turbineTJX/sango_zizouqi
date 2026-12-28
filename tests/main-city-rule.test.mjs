@@ -14,7 +14,7 @@ import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 import {diplomaticOfficerCandidates,assignDiplomat,prepareDiplomaticProposal,lordCity,diplomaticRoute} from '../diplomacy.mjs';
 import {diplomaticPair} from '../diplomacy-relations.mjs';
 
-test('all seven built-in openings give every playable faction a fixed main city',()=>{
+test('all built-in openings give every playable faction a fixed main city',()=>{
  for(const spec of NATIONAL_SCENARIOS){const w=nationalWorld(spec.id);for(const f of spec.factions)assert.ok(factionHasMainCity(w,f),spec.id+':'+f);assert.ok(isMainCity(w.cities.find(c=>c.id==='chenliu')));validateScenarioDocument(createScenarioDocument(spec.id));}
 });
 test('custom scenarios reject factions owning only small cities, even with a valid ruler and seat',()=>{

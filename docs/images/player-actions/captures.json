@@ -852,28 +852,28 @@
     "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
   },
   "lobby": {
-    "title": "经营城池或单场作战",
+    "title": "游戏主菜单",
     "file": "images/player-actions/lobby.webp",
-    "group": "quickStart",
-    "sample": "从首页进入合肥之战，保留初始布阵",
+    "group": "selection",
+    "sample": "官渡风云开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:48:01.497Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-28T05:13:52.031Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "scenarios": {
     "title": "选择剧本",
     "file": "images/player-actions/scenarios.webp",
     "group": "selection",
-    "sample": "普通模式的内置血色衣冠剧本",
+    "sample": "普通模式三国编年与各期主家",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:47:52.828Z",
-    "sourceHash": "b1ae63892a9abc678c30a89f4e0dd7339f2ea06f3a4fe90e99aef16808d5c752"
+    "capturedAt": "2026-12-28T05:13:52.701Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "faction": {
     "title": "选择势力",
@@ -884,8 +884,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:47:53.642Z",
-    "sourceHash": "b1ae63892a9abc678c30a89f4e0dd7339f2ea06f3a4fe90e99aef16808d5c752"
+    "capturedAt": "2026-12-28T05:13:53.715Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "custom": {
     "title": "历史战役的先遣、援军和事件",
@@ -2324,8 +2324,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:17.881Z",
-    "sourceHash": "41ba2eed990d30a7c7ae85f2880ed760134c722af821018a4d30c8b9d32a4eda"
+    "capturedAt": "2026-12-28T05:12:49.585Z",
+    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
   },
   "scenario-editor-cities": {
     "title": "城池归属与开局资源",
@@ -2336,8 +2336,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:18.103Z",
-    "sourceHash": "41ba2eed990d30a7c7ae85f2880ed760134c722af821018a4d30c8b9d32a4eda"
+    "capturedAt": "2026-12-28T05:12:49.758Z",
+    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
   },
   "scenario-editor-officers": {
     "title": "武将驻地安排",
@@ -2348,8 +2348,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:18.295Z",
-    "sourceHash": "41ba2eed990d30a7c7ae85f2880ed760134c722af821018a4d30c8b9d32a4eda"
+    "capturedAt": "2026-12-28T05:12:49.893Z",
+    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
   },
   "scenario-editor-factions": {
     "title": "势力目录与增减",
@@ -2360,8 +2360,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:18.448Z",
-    "sourceHash": "41ba2eed990d30a7c7ae85f2880ed760134c722af821018a4d30c8b9d32a4eda"
+    "capturedAt": "2026-12-28T05:12:50.071Z",
+    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
   },
   "scenario-editor-landscape": {
     "title": "手机横屏武将表与排序",
@@ -2372,8 +2372,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T13:15:18.586Z",
-    "sourceHash": "41ba2eed990d30a7c7ae85f2880ed760134c722af821018a4d30c8b9d32a4eda"
+    "capturedAt": "2026-12-28T05:12:50.196Z",
+    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
   },
   "treasure-editor": {
     "title": "吴子的羁绊与用兵取意",
@@ -2444,8 +2444,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:46.843Z",
-    "sourceHash": "997ea9f57fda3a4511caf66e3baa15b39d04c21ceb7db4fac9026a47d1b60e30"
+    "capturedAt": "2026-12-28T05:13:09.076Z",
+    "sourceHash": "847fedfc938dfd7c147020497a5fd0fac37da6be9cd2a28312614bc769275eb7"
   },
   "scenario-person-appointment": {
     "title": "逐人等级、忠诚与任职",
@@ -2456,8 +2456,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:47.014Z",
-    "sourceHash": "997ea9f57fda3a4511caf66e3baa15b39d04c21ceb7db4fac9026a47d1b60e30"
+    "capturedAt": "2026-12-28T05:13:09.197Z",
+    "sourceHash": "847fedfc938dfd7c147020497a5fd0fac37da6be9cd2a28312614bc769275eb7"
   },
   "scenario-person-schedule": {
     "title": "武将登场与在野日期",
@@ -2468,8 +2468,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:47.191Z",
-    "sourceHash": "997ea9f57fda3a4511caf66e3baa15b39d04c21ceb7db4fac9026a47d1b60e30"
+    "capturedAt": "2026-12-28T05:13:09.334Z",
+    "sourceHash": "847fedfc938dfd7c147020497a5fd0fac37da6be9cd2a28312614bc769275eb7"
   },
   "scenario-custom-force": {
     "title": "以自建武将建立势力",
@@ -2480,8 +2480,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:47.400Z",
-    "sourceHash": "997ea9f57fda3a4511caf66e3baa15b39d04c21ceb7db4fac9026a47d1b60e30"
+    "capturedAt": "2026-12-28T05:13:09.508Z",
+    "sourceHash": "847fedfc938dfd7c147020497a5fd0fac37da6be9cd2a28312614bc769275eb7"
   },
   "scenario-initial-diplomacy": {
     "title": "初始同盟与期限",
@@ -2492,8 +2492,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-27T13:15:47.632Z",
-    "sourceHash": "997ea9f57fda3a4511caf66e3baa15b39d04c21ceb7db4fac9026a47d1b60e30"
+    "capturedAt": "2026-12-28T05:13:09.631Z",
+    "sourceHash": "847fedfc938dfd7c147020497a5fd0fac37da6be9cd2a28312614bc769275eb7"
   },
   "scenario-landscape-schedule": {
     "title": "手机横屏人物日期配置",
@@ -2504,8 +2504,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T13:15:47.738Z",
-    "sourceHash": "997ea9f57fda3a4511caf66e3baa15b39d04c21ceb7db4fac9026a47d1b60e30"
+    "capturedAt": "2026-12-28T05:13:09.711Z",
+    "sourceHash": "847fedfc938dfd7c147020497a5fd0fac37da6be9cd2a28312614bc769275eb7"
   },
   "player-handoff": {
     "title": "侦察与在办事务冲突：返回保留原工作，立即执行才中止",
@@ -2528,8 +2528,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:14:17.008Z",
-    "sourceHash": "80091f0be034c9bde8652b3e1aaece81d57db2b32b71c7cf39a31ab8848921f9"
+    "capturedAt": "2026-12-28T05:13:59.900Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "observer-map": {
     "title": "观战时切换视角，查看袁绍的抢攻策略",
@@ -2540,8 +2540,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:14:23.534Z",
-    "sourceHash": "80091f0be034c9bde8652b3e1aaece81d57db2b32b71c7cf39a31ab8848921f9"
+    "capturedAt": "2026-12-28T05:14:06.151Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "army-card-landscape": {
     "title": "手机横屏军团驻守与变更目的地",
@@ -3056,8 +3056,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:47:54.095Z",
-    "sourceHash": "b1ae63892a9abc678c30a89f4e0dd7339f2ea06f3a4fe90e99aef16808d5c752"
+    "capturedAt": "2026-12-28T05:13:54.576Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "opening-officers": {
     "title": "武将驻地与能力",
@@ -3068,8 +3068,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:47:54.573Z",
-    "sourceHash": "b1ae63892a9abc678c30a89f4e0dd7339f2ea06f3a4fe90e99aef16808d5c752"
+    "capturedAt": "2026-12-28T05:13:54.985Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "affairs-focus": {
     "title": "补缺优先方向、统一委任和城市重心",
@@ -4202,26 +4202,26 @@
   "first-scenario": {
     "title": "选择 200 年官渡风云",
     "file": "images/player-actions/first-scenario.webp",
-    "group": "quickStart",
-    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "group": "selection",
+    "sample": "普通模式三国编年与各期主家",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:48:54.160Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-28T05:13:53.124Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "first-faction": {
     "title": "选曹操，保留观战未勾选",
     "file": "images/player-actions/first-faction.webp",
-    "group": "quickStart",
-    "sample": "从首页进入官渡风云，曹操按默认顺序统一委任",
+    "group": "selection",
+    "sample": "官渡风云开局",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:48:54.817Z",
-    "sourceHash": "bf860dd518ac759ac5eabe2ced1c6a1f6037754610dee8678ba6600009de4e1f"
+    "capturedAt": "2026-12-28T05:13:54.089Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "first-appoint": {
     "title": "保持补缺顺序，点统一委任",
@@ -4400,8 +4400,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T13:14:17.673Z",
-    "sourceHash": "80091f0be034c9bde8652b3e1aaece81d57db2b32b71c7cf39a31ab8848921f9"
+    "capturedAt": "2026-12-28T05:14:00.564Z",
+    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
   },
   "talent-local-fit": {
     "title": "庐江的人才官比较本城农商人手，程普保举蒋琬",

@@ -4,6 +4,9 @@
 .scenario-editor-workspace { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: var(--ui-space-4); align-items: start; }
 .scenario-editor .ui-panel-body { padding: var(--ui-space-4); }
 .scenario-editor-library .button { white-space: normal; text-align: left; }
+@media (min-width: 601px) {
+ .scenario-editor-library details:first-of-type { max-height: 55dvh; overflow-y: auto; }
+}
 .scenario-editor-library details > .button { display: block; width: 100%; margin-block: var(--ui-space-1); }
 .scenario-editor-library-row { display: flex; gap: var(--ui-space-1); margin-block: var(--ui-space-1); }
 .scenario-editor-library-row > :first-child { flex: 1; min-width: 0; }

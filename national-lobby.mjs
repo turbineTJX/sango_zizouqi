@@ -1,9 +1,9 @@
 import {atlasOverviewMarkup} from './ancient-atlas-terrain.mjs';
 import {assetCatalog} from './asset-catalog.mjs';
-import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,campaignDate,nationalWorld,nationalRoster,registerCustomScenario,hanOfficerLibrary} from './national-scenarios.mjs';
+import {NATIONAL_MAP_COUNTS,NATIONAL_FACTIONS,BUILTIN_SCENARIOS,nationalScenario,nationalWorld,nationalRoster,nationalPersonnel,registerCustomScenario,hanOfficerLibrary} from './national-scenarios.mjs';
+import {scenarioDateNumber} from './scenario-date.mjs';
 import {HAN_OPENINGS} from './data/design/han-openings.mjs';
 import {OFFICER_BY_ID,withOfficerLibrary} from './officer-catalog.mjs';
-import {offersScoutLesson} from './opening-scout-lesson.mjs';
 import {icon} from './ui-icons.mjs';
 import {sortRows,sortHeader} from './list-sort.mjs';
 import {OFFICER_STATS} from './strategic-roster.mjs';
@@ -62,28 +62,66 @@ const hanImports=new Set([
   "custom-play:han-regional-v1-all-heroes-251:9aed3895-880c109f"
 ]);
 for(const row of Object.values(HAN_OPENINGS))hanImports.add(row.runtimeId);
-// Keep the historical timeline together, then both 251 openings. Other
-// series retain their own order, and player edits stay below the built-ins.
-const lobbyScenarios=[
- ...BUILTIN_SCENARIOS.filter(s=>!s.series).sort((a,b)=>a.year-b.year),
- ...BUILTIN_SCENARIOS.filter(s=>s.series)
+// Dates in the other series and in player copies do not belong to the Han timeline.
+const chronology=BUILTIN_SCENARIOS.filter(s=>!s.series&&s.kind==='historical');
+const groups=[
+ ['三国编年 · 历史改编',chronology],
+ ['架空集结',BUILTIN_SCENARIOS.filter(s=>!s.series&&s.kind==='fictional')],
+ ['历代 · 血色衣冠',BUILTIN_SCENARIOS.filter(s=>s.series)]
 ];
 
 export function nationalLobby(resume,draft={},customDocuments=[]){
  // A previous manual import of the exact same snapshot needs only one row.
  // Edits and copies have different runtime IDs and remain selectable.
- const scenarios=[...lobbyScenarios];
+ const custom=[];
  for(const doc of customDocuments){
   const id=registerCustomScenario(doc);
-  if(!hanImports.has(id)&&!scenarios.some(s=>s.id===id))scenarios.push(nationalScenario(id));
+  if(!hanImports.has(id)&&!BUILTIN_SCENARIOS.some(s=>s.id===id)&&!custom.some(s=>s.id===id))custom.push(nationalScenario(id));
  }
- const selected=nationalScenario(draft.scenarioId)?.customDocument;
- const render=()=>nationalLobbyInCatalog(resume,draft,scenarios);
- return selected?withOfficerLibrary(selected.officerLibrary,render):render();
+ const spec=nationalScenario(draft.scenarioId)||nationalScenario('guandu-200');
+ const render=()=>nationalLobbyInCatalog(resume,draft,spec,custom);
+ return spec.customDocument?withOfficerLibrary(spec.customDocument.officerLibrary,render):render();
 }
-function scenarioRow(s,current){
- const kind=s.series?'历代':s.customDocument?'自建':s.kind==='fictional'?'架空':'历史改编';
- return `<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"${current?' aria-current="true"':''}><span>${kind}</span><strong>${s.year} 年　${esc(s.name)}</strong></button>`;
+function scenarioGroup([title,list],current){
+ if(!list.length)return '';
+ return `<section class="scenario-group${list===chronology?' scenario-timeline':''}" aria-label="${title}"><h2>${title}</h2>
+  ${list.map(s=>`<button class="scenario-ribbon" data-action="select-national-scenario" data-scenario="${s.id}"${s.id===current?' aria-current="true"':''}>
+   <span>${s.year} 年</span><strong>${esc(s.name)}</strong><small>${s.factions?.length??s.forceCount} 势力</small>
+  </button>`).join('')}</section>`;
+}
+function personnelCounts(spec,world){
+ const start=scenarioDateNumber({year:spec.year,month:spec.month??1,day:spec.day??1});
+ let serving=0,free=0,future=0;
+ let people;
+ try{people=nationalPersonnel(spec.id,world.cities);}
+ catch{ // Editing a ruler's dates can make the historical opening unplayable.
+  return '<p role="alert">武将年代不符</p>';
+ }
+ for(const person of people){
+  if(person.state!=='serving'&&person.state!=='free')continue;
+  if(scenarioDateNumber(person.debutDate)>start||(person.state==='free'&&scenarioDateNumber(person.freeDate)>start))future++;
+  else if(person.state==='serving')serving++;
+  else free++;
+ }
+ return `<dl class="scenario-counts scenario-people"><div><dt>在仕</dt><dd>${serving}</dd></div><div><dt>在野</dt><dd>${free}</dd></div><div><dt>待登场</dt><dd>${future}</dd></div></dl>`;
+}
+function scenarioStory(spec,world){
+ // A custom document inherits a base map's data, never its historical narrative.
+ const description=spec.customDocument?spec.customDocument.description:spec.description;
+ const index=chronology.findIndex(s=>s.id===spec.id),previous=chronology[index-1];
+ const change=index>=0&&spec.change;
+ if(!description&&!change)return '';
+ return `<div class="scenario-story">
+  ${description?`<p>${esc(description)}</p>`:''}
+  ${change?`<p class="scenario-change"><b>${previous?`自 ${previous.year} 年以来`:'天下大势'}</b>${esc(change)}</p>`:''}
+  ${index>=0?personnelCounts(spec,world):''}
+ </div>`;
+}
+function scenarioPreview(spec,world){
+ return `<div class="scenario-scene">${map(spec,undefined,world)}${portraits(spec)}</div>
+  <aside><h2>${esc(spec.name)}<small>${spec.year} 年 · ${spec.factions.length} 家势力</small></h2>
+   ${scenarioStory(spec,world)}${scenarioCounts(world)}
+  </aside>`;
 }
 export function bindScenarioPreviews(root,decorate){
  const list=root.querySelector('.scenario-scroll'),figure=root.querySelector('.scenario-landscape');
@@ -96,10 +134,7 @@ export function bindScenarioPreviews(root,decorate){
   const spec=nationalScenario(row.dataset.scenario);
   if(!spec)return;
   const render=()=>{
-   const world=nationalWorld(spec.id);
-   figure.querySelector('.selection-map').outerHTML=map(spec,undefined,world);
-   figure.querySelector('.scenario-counts').outerHTML=scenarioCounts(world);
-   figure.querySelector('.scenario-portraits').outerHTML=portraits(spec);
+   figure.innerHTML=scenarioPreview(spec,nationalWorld(spec.id));
    decorate?.(figure);
   };
   if(spec.customDocument)withOfficerLibrary(spec.customDocument.officerLibrary,render);
@@ -108,20 +143,20 @@ export function bindScenarioPreviews(root,decorate){
   row.setAttribute('aria-current','true');
   figure.dataset.scenarioPreview=spec.id;
  };
- list.addEventListener('pointerover',preview);
+ // A scroll to the focused year can move another row under a stationary mouse.
+ // Only an actual pointer movement should replace the keyboard preview.
+ list.addEventListener('pointermove',event=>{if(event.pointerType!=='touch')preview(event);});
  list.addEventListener('focusin',preview);
 }
-function nationalLobbyInCatalog(resume,draft,scenarios){
- const spec=nationalScenario(draft.scenarioId)||scenarios[0],forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
+function nationalLobbyInCatalog(resume,draft,spec,custom){
+ const forceStep=draft.step==='faction',selected=spec.factions.includes(draft.faction)?draft.faction:null;
  const nav=`<header class="selection-header"><h1>${forceStep?(draft.allAI?'选择视角':'选择势力'):'选择剧本'}</h1>${forceStep?`<span>${spec.year} 年 · ${esc(spec.name)}</span>`:''}<button class="text-button" data-action="${forceStep?'national-back':'lobby'}">${forceStep?'返回剧本':'返回'}</button>${!forceStep?'<button class="button secondary" data-action="scenario-editor">剧本编辑器</button>':''}</header>`;
  const world=nationalWorld(spec.id);
  if(!forceStep)return `<main class="campaign-lobby national-lobby selection-screen">${nav}
   <section class="scenario-stage"><div class="scenario-scroll">
-   ${scenarios.map(s=>scenarioRow(s,s.id===draft.scenarioId)).join('')}
+   ${[...groups,['自建剧本',custom]].map(group=>scenarioGroup(group,spec.id)).join('')}
    ${resume?`<button class="scenario-continue" data-action="continue-national">${resume.allAI?'继续观战':'继续游戏'} · ${esc(nationalScenario(resume.scenarioId)?.name)}<small>${esc(NATIONAL_FACTIONS[resume.playerFaction]?.name)} · 第 ${resume.day} 天</small></button>`:''}
-  </div><div class="scenario-landscape" data-scenario-preview="${esc(spec.id)}">${map(spec,undefined,world)}${portraits(spec)}
-   <aside>${scenarioCounts(world)}</aside>
-  </div></section>${footer}</main>`;
+  </div><div class="scenario-landscape" data-scenario-preview="${esc(spec.id)}">${scenarioPreview(spec,world)}</div></section>${footer}</main>`;
  const observer=!!draft.allAI;
  const f=selected&&NATIONAL_FACTIONS[selected];
  let force;
@@ -132,7 +167,7 @@ function nationalLobbyInCatalog(resume,draft,scenarios){
     <div class="ruler-portrait" data-art-portrait="${esc(leader(selected))}" data-art-scene="detail"><span>${esc(f.short)}</span></div>
     <div class="force-summary"><h2>${esc(f.name)}</h2>
      ${force?`<div class="force-numbers">${forceTabs(force,(key,label,count)=>`<button class="button secondary" data-action="national-detail" data-tab="${key}" aria-haspopup="dialog">${label}<b>${count}</b>${icon('chevron')}</button>`)}</div>`:'<p role="alert">武将年代不符</p>'}
-    </div>`:portraits(spec)}
+    </div>`:`<div class="scenario-scene">${portraits(spec)}</div>${scenarioStory(spec,world)}`}
    </div>
    <div class="force-map">${map(spec,selected,world)}<small>□ 大城　○ 小城</small></div>
   </section>

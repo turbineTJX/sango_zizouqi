@@ -25,7 +25,7 @@ try{
  await page.goto('http://127.0.0.1:'+port+'/');
  await action('strategy').click();
  await action('select-national-scenario').first().waitFor();
- assert.equal(await action('select-national-scenario').count(),13);
+ assert.equal(await action('select-national-scenario').count(),BUILTIN_SCENARIOS.length);
  await page.screenshot({path:join(out,'lobby.png')});
  for(const [i,s] of entries.entries()){
   if(i===3)await page.setViewportSize({width:390,height:844});
@@ -156,7 +156,7 @@ try{
  await editor.locator('[data-action="scenario-editor"]').click();
  const templates=editor.locator('.scenario-editor-library [data-se-action="load"]');
  await templates.first().waitFor();
- assert.equal(await templates.count(),13);
+ assert.equal(await templates.count(),BUILTIN_SCENARIOS.length);
  await templates.filter({hasText:'六世遗烈'}).click();
  const confirm=editor.locator('[data-se-action="confirm-load"]');
  if(await confirm.isVisible())await confirm.click();
@@ -165,7 +165,7 @@ try{
  assert.match(await name.inputValue(),/六世遗烈 副本/);
  await editor.locator('[data-se-action="save"]').click();
  await editor.locator('.scenario-editor-toolbar [role=status]').filter({hasText:'已保存'}).waitFor();
- assert.equal(await templates.count(),14);
+ assert.equal(await templates.count(),BUILTIN_SCENARIOS.length+1);
  assert.deepEqual(errors,[]);
- console.log('PASS '+(release?'binary release':'source')+' · 13 scenarios, 6 SP11 previews, mobile, Song and Han garrisons, free officers, launch and reload');
+ console.log('PASS '+(release?'binary release':'source')+' · '+BUILTIN_SCENARIOS.length+' scenarios, 6 SP11 previews, mobile, Song and Han garrisons, free officers, launch and reload');
 }finally{await browser?.close();server.kill();}

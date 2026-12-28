@@ -37,11 +37,13 @@ export const FACTIONS = {
   neutral: { name: '地方势力', short: '守', color: '#b29c77' },
 };
 attachFactionTable(FACTIONS);
-// The seven reference layouts remain the only legal map sources. Packaged
+// Han openings provide the maps for the scenario editor. Packaged
 // documents are additional playable entries and editable templates.
 const packaged=new Map(SP11_OPENINGS.map(row=>[row.runtimeId,row]));
-export const BUILTIN_SCENARIOS=Object.freeze([...NATIONAL_SCENARIOS,
- ...SP11_OPENINGS.map(({runtimeId:id,opening:{name,year,kind}})=>Object.freeze({id,name,year,kind,series:'血色衣冠'}))
+export const BUILTIN_SCENARIOS=Object.freeze([
+ ...NATIONAL_SCENARIOS.filter(s=>s.kind==='historical').sort((a,b)=>a.year-b.year),
+ ...NATIONAL_SCENARIOS.filter(s=>s.kind==='fictional'),
+ ...SP11_OPENINGS.map(({runtimeId:id,opening:{name,year,kind,factions}})=>Object.freeze({id,name,year,kind,forceCount:factions.length,series:'血色衣冠'}))
 ]);
 function installOpening({runtimeId,opening,profiles}){
  const officers=profiles.map(p=>Array.isArray(p)?{...SP11_PEOPLE[p[0]],relations:p[1]}:SP11_PEOPLE[p]);

@@ -102,7 +102,7 @@ export const TREASURE_INITIAL_HOLDERS={
  meteorHammer:{all:'person-41'},
  dunjia:{all:'person-708'},
  clearPeace:{all:'person-704'},
- imperialSeal:{194:'person-371',fictional:'person-366'},
+ imperialSeal:{194:'person-371',197:'person-17',fictional:'person-366'},
  sevenStarBlade:{190:'person-26',fictional:'person-26'},
  twinIronHalberds:{all:'person-472'},
  ironSerpent:{all:'person-467'},
@@ -118,17 +118,17 @@ export const TREASURE_INITIAL_HOLDERS={
  skyHalberd:{early:'person-661',fictional:'person-661'},
  greenDragon:{all:'person-99'},
  serpentSpear:{all:'person-433'},
- blueSteel:{190:'cao',194:'cao',200:'cao',208:'cao',219:'person-396',fictional:'person-396'},
+ blueSteel:{190:'cao',194:'cao',197:'cao',200:'cao',208:'cao',211:'person-396',215:'person-396',219:'person-396',222:'person-396',225:'person-396',228:'person-396',fictional:'person-396'},
  heavenSword:{all:'cao'},
- ancientBlade:{190:'person-366',194:'person-371',200:'person-371',208:'person-368',219:'person-368',fictional:'person-366'},
+ ancientBlade:{184:'person-366',190:'person-366',194:'person-371',197:'person-371',200:'person-371',208:'person-368',211:'person-368',215:'person-368',219:'person-368',222:'person-368',225:'person-368',228:'person-368',234:'person-368',249:'person-368',fictional:'person-366'},
  twinSwords:{all:'person-636'},
  redHare:{early:'person-661',late:'person-99',fictional:'person-661'},
- dillu:{208:'person-636',219:'person-636',fictional:'person-636'},
+ dillu:{208:'person-636',211:'person-636',215:'person-636',219:'person-636',222:'person-636',fictional:'person-636'},
  shadow:{early:'cao',fictional:'cao',absentAfter:197},
  yellowLightning:{all:'cao'},
  medicineBook:{190:'person-705',194:'person-705',200:'person-705',fictional:'person-705'},
  mengde:{late:'cao',fictional:'cao',absentBefore:200},
- peaceBook:{fictional:'person-404'}
+ peaceBook:{184:'person-404',fictional:'person-404'}
 };
 export function treasureOrigin(id,scenario){
  const h=TREASURE_INITIAL_HOLDERS[id];

@@ -43,7 +43,7 @@ export {relationAfterGift} from './diplomatic-traits.mjs';
 export {diplomaticAIPlan} from './ai-policy/diplomatic-appointments.mjs';
 
 import {exchangeDispatches,dispatchText} from './strategic-vision.mjs';
-import {OPENING_RELATIONS} from './data/design/diplomacy-rules.mjs';
+import {openingDiplomacy} from './data/design/diplomacy-rules.mjs';
 
 // Only this layer coordinates turn planning, contract execution and deferred orders.
 export function initializeDiplomacy(s){
@@ -51,13 +51,10 @@ export function initializeDiplomacy(s){
  const wars={};for(let i=0;i<factions.length;i++)for(let j=i+1;j<factions.length;j++)wars[diplomaticPair(factions[i],factions[j])]={active:true,day:1};
  s.campaign.diplomacy={version:R.version,nextId:1,lastDay:0,lastAIReview:0,contacts:Object.fromEntries(factions.map(f=>[f,lordCity(s,f)?.id||s.cities.find(c=>c.owner===f).id])),assignments:[],orders:[],proposals:[],contracts:[],wars,relations:{},credit:{},policies:Object.fromEntries(factions.map(f=>[f,{goal:'auto',target:null,goldReserve:R.goldReserve,grainReserve:R.grainReserve,manpowerReserve:R.manpowerReserve,feeBudget:R.feeBudget,fees:0,feeTurn:0}]))};
  const spec=nationalScenario(s.campaign.scenarioId),d=s.campaign.diplomacy;
- if(!spec?.customDocument)for(const [a,b,relation,war=false] of OPENING_RELATIONS[s.campaign.scenarioId]||[]){
-  const pair=diplomaticPair(a,b);
-  if(!d.wars[pair])continue;
-  d.wars[pair].active=war;d.relations[pair]=relation;
- }
- for(const row of spec?.customDocument?.diplomacy||[]){
-  const a=spec.factionMap[row.a],b=spec.factionMap[row.b],pair=diplomaticPair(a,b);d.wars[pair]={active:row.state==='war',day:s.campaign.day};d.relations[pair]=row.relation;
+ const rows=spec?.customDocument?.diplomacy??openingDiplomacy(s.campaign.scenarioId);
+ for(const row of rows){
+  const a=spec.factionMap?.[row.a]??row.a,b=spec.factionMap?.[row.b]??row.b,pair=diplomaticPair(a,b);
+  d.wars[pair]={active:row.state==='war',day:s.campaign.day};d.relations[pair]=row.relation;
   if(row.state==='war'||row.state==='neutrality')continue;
   const sites={[a]:lordCity(s,a).id,[b]:lordCity(s,b).id},clauses=mutual(row.state,a,b,row.days).map((c,i)=>({...c,id:i+1,status:'active',effectiveDay:s.campaign.day,untilDay:s.campaign.day+row.days-1}));
   const p={id:d.nextId++,version:1,initial:true,factions:[a,b],officerId:factionLord(s,a),direction:'negotiation',goal:'auto',sites,clauses,status:'signed',approvals:{},createdDay:s.campaign.day,expiresDay:s.campaign.day+row.days,workDays:0,progress:0,expenses:{},attempts:0,reason:'剧本初始外交',escrow:[],receivers:{},signedDay:s.campaign.day,deadline:s.campaign.day+row.days,meritAwards:{effective:null,fulfilled:null}};

@@ -21,7 +21,7 @@ function geography(){
 const proposal=({home,target})=>({faction:'yuan',staging:home,target,groups:[{c:home,units:home.units.slice(0,-1),days:0}],assaultDays:1,siegeDays:0});
 
 test('every ruler in every original scenario retains unification as the final victory objective',()=>{
- for(const spec of NATIONAL_SCENARIOS){const s=newCampaign(119,spec.id,'cao',{allAI:true});
+ for(const spec of NATIONAL_SCENARIOS){const s=newCampaign(119,spec.id,undefined,{allAI:true});
   for(const [f,p] of Object.entries(s.campaign.ai.factions)){
    assert.equal(p.strategy.victory.objective,'unify');assert.equal(p.strategy.victory.totalCities,s.cities.length);
    assert.equal(p.strategy.victory.ownedCities,s.cities.filter(c=>c.owner===f).length);assert.equal(p.strategy.victory.status,'active');

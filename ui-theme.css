@@ -348,11 +348,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #app .mode-card:before { color: var(--ui-accent); border-color: var(--ui-line); }
 #app .mode-card:hover { background: var(--ui-row-hover); border-color: var(--ui-accent); transform: none; }
 #app .selection-header h1 { background: var(--ui-header-fill); border-left: 1px solid var(--ui-bronze); font-size: var(--ui-text-page); text-shadow: var(--ui-title-shadow); }
-#app .scenario-ribbon { background: var(--ui-header-fill); color: var(--ui-text); border: 1px solid var(--ui-bronze); border-radius: var(--ui-radius); box-shadow: var(--ui-frame-shadow); }
-#app .scenario-ribbon:hover { border-color: var(--ui-accent); transform: none; }
-#app .scenario-ribbon strong { font: var(--ui-text-title) var(--ui-font-title); }
-#app .scenario-ribbon>span { color: var(--ui-muted); background: var(--ui-panel-recessed); }
-#app .scenario-ribbon em { color: var(--ui-accent); }
 #app :is(.scenario-landscape aside,.force-summary,.scenario-portraits>div,.ruler-portrait) { background: var(--ui-panel-fill); color: var(--ui-text); border-color: var(--ui-line); }
 #app :is(.scenario-landscape h2,.force-summary h2,.force-summary p,.force-numbers b,.ruler-portrait>span) { color: var(--ui-text); }
 #app .historical-map-card { background: var(--ui-panel-fill); border: 1px solid var(--ui-edge); border-radius: var(--ui-radius); box-shadow: var(--ui-frame-shadow); }
@@ -732,11 +727,17 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
  background:var(--ui-command-active);color:var(--ui-porcelain);border-left:3px solid var(--ui-brass);
  padding:.3em 1em;letter-spacing:.17em
 }
+#app .scenario-group h2{font:var(--ui-weight-strong) var(--ui-text-base) var(--ui-font-title);color:var(--ui-gilding);letter-spacing:var(--ui-tracking-title)}
+#app .scenario-group h2::after{background:linear-gradient(90deg,var(--ui-brass),transparent)}
 #app .national-lobby .scenario-ribbon{
- background:var(--ui-ink-wash);border:0;border-left:2px solid var(--ui-hairline);
- box-shadow:none;border-radius:0;transition:border-color .24s,background-color .24s
+ background:var(--ui-ink-wash);border:0;border-left:2px solid transparent;color:var(--ui-text);
+ box-shadow:none;border-radius:0;transition:border-color .24s,background-color .24s;font:var(--ui-weight-label) var(--ui-text-base) var(--ui-font-title)
 }
-#app .national-lobby .scenario-ribbon strong{color:var(--ui-porcelain);font-weight:650;letter-spacing:var(--ui-tracking-title)}
+#app .national-lobby .scenario-ribbon strong{color:var(--ui-porcelain);font:var(--ui-weight-strong) var(--ui-text-title-compact) var(--ui-font-title);letter-spacing:var(--ui-tracking-title)}
+#app .scenario-ribbon small{color:var(--ui-muted);font-size:var(--ui-text-sm)}
+#app .scenario-timeline .scenario-ribbon::before{background:var(--ui-hairline)}
+#app .scenario-timeline .scenario-ribbon::after{background:var(--ui-ink);border:1px solid var(--ui-brass)}
+#app .scenario-timeline .scenario-ribbon[aria-current]::after{background:var(--ui-hot-gold);border-color:var(--ui-gilding);box-shadow:0 0 8px var(--ui-brass)}
 #app .national-lobby .ruler-portrait{
  background:transparent;
  mask-image:linear-gradient(to bottom,var(--ui-ink) 82%,transparent),linear-gradient(to right,transparent,var(--ui-ink) 18% 82%,transparent);
@@ -750,14 +751,20 @@ progress::-moz-progress-bar { background:var(--ui-accent); }
  #app .national-lobby .force-numbers button{padding:var(--ui-space-1) var(--ui-space-2)}
  #app .national-lobby .force-numbers b{font-size:var(--ui-text-section)}
 }
-#app .national-lobby .scenario-ribbon>span{background:var(--ui-hud-accent);color:var(--ui-gilding);border:1px solid var(--ui-hairline)}
+#app .national-lobby .scenario-ribbon>span{color:var(--ui-gilding)}
 #app .national-lobby .scenario-ribbon:is(:hover,:focus-visible,[aria-current=true]){border-color:var(--ui-hot-gold);background-image:var(--ui-command-active);outline-offset:0}
 #app .national-lobby .scenario-ribbon:hover:not(:focus-visible){outline:0}
-#app .national-lobby .scenario-landscape>.selection-map{opacity:.22;mask-image:radial-gradient(ellipse 62% 64%,var(--ui-ink) 32%,transparent)}
+#app .national-lobby .scenario-scene>.selection-map{opacity:.32;mask-image:radial-gradient(ellipse 62% 64%,var(--ui-ink) 32%,transparent)}
 #app .national-lobby .scenario-portraits>div{border:0;background:var(--ui-ink-wash);box-shadow:none;aspect-ratio:3/4;height:auto;clip-path:polygon(13% 5%,100% 0,87% 95%,0 100%);margin-inline:-1%}
-#app .national-lobby .scenario-portraits>div::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--ui-portrait-wash)}
+#app .national-lobby .scenario-portraits>div::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--ui-portrait-wash)}
+#app .scenario-portraits .has-art-portrait>span{visibility:visible;display:block;position:absolute;inset:auto 14% 8%;z-index:2;height:auto;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:var(--ui-weight-title) var(--ui-text-section) var(--ui-font-title);color:var(--ui-porcelain);letter-spacing:var(--ui-tracking-title);text-shadow:var(--ui-copy-shadow)}
+@media(max-width:980px){#app .scenario-portraits .has-art-portrait>span{font-size:var(--ui-text-sm)}}
 #app .national-lobby .scenario-portraits>div:nth-child(2){width:36%;z-index:1}
-#app .national-lobby .scenario-landscape aside{background:var(--ui-menu-rule) center top/100% 1px no-repeat;border:0;text-align:center;color:var(--ui-gilding);letter-spacing:.08em}
+#app .national-lobby .scenario-landscape aside{background:var(--ui-menu-rule) center top/100% 1px no-repeat;border:0;color:var(--ui-text)}
+#app .scenario-landscape h2{font:var(--ui-weight-title) var(--ui-text-title) var(--ui-font-title);color:var(--ui-porcelain);letter-spacing:var(--ui-tracking-title)}
+#app .scenario-landscape h2 small{color:var(--ui-gilding);font:var(--ui-weight-label) var(--ui-text-base) var(--ui-font-title)}
+#app .scenario-change{color:var(--ui-muted)}
+#app .scenario-change b,#app .scenario-counts dt{color:var(--ui-gilding)}
 #app .scenario-counts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25em 0;margin:0;font:var(--ui-text-sm) var(--ui-font-title)}
 #app .scenario-counts>div{display:flex;gap:.45em;padding:0 .75em;line-height:1.2}
 #app .scenario-counts>div+div{border-left:1px solid var(--ui-bronze)}

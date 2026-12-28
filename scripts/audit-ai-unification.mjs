@@ -26,7 +26,7 @@ const digest=async file=>createHash('sha256').update(await readFile(join(root,fi
 const sourceHashes=Object.fromEntries(await Promise.all(files.map(async file=>[file,await digest(file)])));
 const sourceHash=createHash('sha256').update(JSON.stringify(sourceHashes)).digest('hex');
 const spec=NATIONAL_SCENARIOS.find(s=>s.id===scenario);assert.ok(spec,'Unknown ordinary scenario');
-const s=args.save?validateCampaign(JSON.parse(await readFile(resolve(args.save),'utf8'))):newCampaign(seed,scenario,'cao',{allAI:true});
+const s=args.save?validateCampaign(JSON.parse(await readFile(resolve(args.save),'utf8'))):newCampaign(seed,scenario,undefined,{allAI:true});
 assert.equal(s.campaign.scenarioId,scenario);assert.equal(s.campaign.allAI,true);assert.ok(spec.factions.every(f=>isAIControlled(s,f)));assert.equal(s.campaign.domestic.incidents.enabled,true);
 const startDay=s.campaign.day,endDay=startDay+days,start=performance.now(),startUTC=new Date().toISOString();
 const referenceText=args.reference?await readFile(resolve(args.reference),'utf8'):null;

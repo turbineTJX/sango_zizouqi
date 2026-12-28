@@ -196,7 +196,7 @@ test('six SP11 openings are available in a fresh lobby, without touching the loc
  assert.equal(nationalLobby(null,{},[original]),home);
  const edited={...original,name:'已编辑的血色衣冠'};
  const both=nationalLobby(null,{},[edited]);
- assert.equal((both.match(/data-action="select-national-scenario"/g)||[]).length,14);
+ assert.equal((both.match(/data-action="select-national-scenario"/g)||[]).length,BUILTIN_SCENARIOS.length+1);
  assert.match(both,/已编辑的血色衣冠/);
  assert.equal(OFFICER_CATALOG.length,before);
 });

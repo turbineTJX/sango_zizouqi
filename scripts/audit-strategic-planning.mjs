@@ -29,7 +29,7 @@ async function walk(folder){for(const e of await readdir(join(root,folder),{with
 await walk('data');const hashes=Object.fromEntries(await Promise.all(files.map(async f=>[f.replaceAll('\\','/'),hash(await readFile(join(root,f)))])));
 const scenarios=args.scenario?args.scenario.split(','):NATIONAL_SCENARIOS.map(s=>s.id),seeds=(args.seeds||'417').split(',').map(Number),days=Number(args.days||30),rows=[];
 for(const scenario of scenarios)for(const seed of seeds){
- const start=performance.now(),s=newCampaign(seed,scenario,'cao',{allAI:true}),departures=new Map(),plans=new Map(),goals=new Map(),events=[];
+ const start=performance.now(),s=newCampaign(seed,scenario,undefined,{allAI:true}),departures=new Map(),plans=new Map(),goals=new Map(),events=[];
  if(algorithmRuntime)assert.equal(algorithmRuntime.setStrategicAlgorithms(s,changes),null);
  const hunger=new Map(),samples=[];let calls=0;
  const sum=(xs,fn)=>xs.reduce((n,x)=>n+fn(x),0);

@@ -14,7 +14,7 @@ const scenarios=NATIONAL_SCENARIOS.filter(s=>s.kind==='historical'&&(!key||s.id=
 assert(scenarios.length,'请指定三国历史剧本编号');
 
 function audit(spec){
- const s=newCampaign(seed,spec.id,'cao',{allAI:true}),roster=HISTORICAL_SERVICE[spec.id];
+ const s=newCampaign(seed,spec.id,undefined,{allAI:true}),roster=HISTORICAL_SERVICE[spec.id];
  const people=nationalPersonnel(spec.id,s.cities),start=servingPeople(s),first=new Map();
  const rows=people.filter(p=>Object.hasOwn(roster,p.id)&&p.debutDate).map(p=>{
   const expected=roster[p.id],now=start.get(p.id);

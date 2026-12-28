@@ -10,8 +10,8 @@ import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
 import {canOccupy} from '../battlefield.mjs';
 
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
-test('all seven ordinary scenarios expose every faction to AI, including the viewing faction',()=>{
- for(const spec of NATIONAL_SCENARIOS){const s=newCampaign(81,spec.id,'cao',{allAI:true});
+test('all ordinary scenarios expose every faction to AI, including the viewing faction',()=>{
+ for(const spec of NATIONAL_SCENARIOS){const s=newCampaign(81,spec.id,undefined,{allAI:true});
   assert.deepEqual(Object.keys(s.campaign.ai.factions).sort(),[...spec.factions].sort());
   assert.ok(spec.factions.every(f=>isAIControlled(s,f)&&!isPlayerControlled(s,f)));
   assert.equal(restore(s).campaign.allAI,true);

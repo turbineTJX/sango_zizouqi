@@ -55,7 +55,7 @@ for(const spec of added){
 }
 test('full source scenario preserves the project city owners and serving public people; the historical eras really differ',()=>{
  const w=nationalWorld('all-heroes-251'),r=nationalRoster('all-heroes-251',w.cities).filter(o=>!o.id.startsWith('custom-')),faction=n=>n===1?'cao':n===8?'yuan':n?`force-${n}`:'neutral';
- assert.equal(NATIONAL_SCENARIOS.length,7);assert.equal(NATIONAL_SCENARIOS.find(s=>s.id==='all-heroes-251').factions.length,37);assert.equal(REFERENCE_SCENARIO.people.length,832);
+ assert.equal(NATIONAL_SCENARIOS.length,17);assert.equal(NATIONAL_SCENARIOS.find(s=>s.id==='all-heroes-251').factions.length,37);assert.equal(REFERENCE_SCENARIO.people.length,832);
  for(const c of REFERENCE_SCENARIO.cities)assert.equal(w.cities.find(x=>x.sourceId===c.sourceId).owner,faction(c.forceId));
  const sourceActive=REFERENCE_SCENARIO.people.filter(p=>[1,2,3,4].includes(p.state)&&REFERENCE_SCENARIO.forces.some(f=>f.sourceId===p.forceId));assert.equal(r.length,sourceActive.length);
  for(const p of sourceActive){const row=r.find(o=>OFFICER_BY_ID[o.id].sourceId===p.sourceId);assert.equal(row.faction,faction(p.forceId));assert.equal(w.cities.find(c=>c.id===row.cityId).owner,row.faction);}
@@ -72,7 +72,7 @@ test('reference snapshot carries all public source years and reproducible proven
  for(const [sourceId,year]of [[226,198],[290,208],[137,225],[482,216]])assert.equal(REFERENCE_SCENARIO.people.find(p=>p.sourceId===sourceId).debutYear,year);
 });
 
-test('all seven editor templates carry every person, allegiance, source location and availability date',()=>{
+test('all Han editor templates carry every person, allegiance, source location and availability date',()=>{
  for(const spec of NATIONAL_SCENARIOS){
   const world=nationalWorld(spec.id),personnel=nationalPersonnel(spec.id,world.cities),doc=createScenarioDocument(spec.id),s=newCampaign(93,spec.id),serving=servingPeople(s);
   assert.equal(doc.kind,spec.kind);assert.equal(doc.officers.length,960);assert.deepEqual(doc.officers,personnel);

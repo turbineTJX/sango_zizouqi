@@ -25,7 +25,7 @@ for(const spec of NATIONAL_SCENARIOS)test(spec.name+': editable template preserv
  assert.equal(s.cities.length,76);assert.deepEqual(s.roads,original.roads);assert.deepEqual(s.roadSegments,original.roadSegments);assert.deepEqual(opening(s),opening(original));
  assert.deepEqual(s.cities.map(c=>[c.id,originalFaction(s,c.owner),c.gold,c.grain,c.manpower]),original.cities.map(c=>[c.id,c.owner,c.gold,c.grain,c.manpower]));
  assert.deepEqual(nationalRoster(id,nationalWorld(id).cities).map(o=>({id:o.id,faction:originalFaction(s,o.faction),cityId:o.cityId})).sort((a,b)=>a.id.localeCompare(b.id)),opening(s));
- validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(NATIONAL_SCENARIOS.length,7);
+ validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(NATIONAL_SCENARIOS.length,17);
 });
 
 test('authoring rejects duplicate or unknown people, missing rulers, invalid homes, malformed files and illegal dates',()=>{
@@ -125,7 +125,7 @@ test('editor personnel assignment preserves uniqueness and the lobby includes pl
  const editor=new ScenarioEditor({storage:{write:async()=>{}}});t.after(()=>clearTimeout(editor.timer));const d=editor.draft,row=d.officers.find(o=>o.state==='serving'),home=d.cities.find(c=>c.owner===row.faction);editor.officerId=row.id;editor.change('officer-city',home.id);assert.equal(d.officers.filter(o=>o.id===row.id).length,1);
  assert.ok(OFFICER_BY_ID[row.id]);editor.change('officer-city','');assert.equal(d.officers.some(o=>o.id===row.id),false);
  const valid=createScenarioDocument();assert.match(nationalLobby(null,{},[valid]),/data-action="scenario-editor"/);assert.match(nationalLobby(null,{},[valid]),new RegExp(scenarioRuntimeId(valid)));
- assert.equal((nationalLobby(null).match(/data-action="select-national-scenario"/g)||[]).length,13);
+ assert.equal((nationalLobby(null).match(/data-action="select-national-scenario"/g)||[]).length,NATIONAL_SCENARIOS.length+6);
 });
 
 test('incomplete metadata persists as a draft; undo and redo restore ownership and faction removal',async t=>{

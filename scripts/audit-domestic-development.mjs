@@ -56,7 +56,7 @@ const validate=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
 function opening(){
  result.cities=[];
  for(const spec of NATIONAL_SCENARIOS){
-  const s=newCampaign(seed,spec.id,'cao',{allAI:true});
+  const s=newCampaign(seed,spec.id,undefined,{allAI:true});
   const sample=s.cities.filter(c=>c.owner!=='neutral'&&cityPersonnel(s,c.id).length===2);
   for(const [f,original] of Object.entries(Object.groupBy(sample,c=>c.owner))){
    const w=newCampaign(seed,spec.id,f);
@@ -202,7 +202,7 @@ function observeIncidents(s,d,log){
  }
 }
 function campaign(){
- const s=newCampaign(seed,name,'cao',{allAI:true});
+ const s=newCampaign(seed,name,undefined,{allAI:true});
  const log=result.incidents={checks:0,passed:0,selected:0,stories:[],opportunities:[],losses:[],actions:[]};
  result.stores=[];
  stores(s,0);

@@ -11,9 +11,9 @@ import {planningFront} from './helpers/strategic-planning.mjs';
 import {ACTIONS,actionCandidates,assignmentFor,assignDomestic,domesticManagementEstimate} from '../domestic.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 
-test('seven national openings and the tutorial keep usable space without creating new supplies',()=>{
+test('all national openings and the tutorial keep usable space without creating new supplies',()=>{
  for(const id of [null,...NATIONAL_SCENARIOS.map(x=>x.id)]){
-  const s=id?newCampaign(417,id,'cao',{allAI:true}):newCampaign(417);
+  const s=id?newCampaign(417,id,undefined,{allAI:true}):newCampaign(417);
   for(const c of s.cities.filter(c=>c.owner!=='neutral')){
    const size=c.citySize==='small'?'small':'large';
    assert.equal(c.gold,rules.opening.gold[size]);

@@ -27,7 +27,7 @@ async function walk(folder){for(const entry of await readdir(join(root,folder),{
 await walk('data');const digest=file=>readFile(join(root,file)).then(b=>createHash('sha256').update(b).digest('hex'));
 const sourceHashes=Object.fromEntries(await Promise.all(files.map(async f=>[f,await digest(f)])));
 const input=args.save?await readFile(resolve(args.save),'utf8'):null;
-const s=input?validateCampaign(JSON.parse(input)):newCampaign(seed,scenario,'cao',{allAI:true}),spec=NATIONAL_SCENARIOS.find(x=>x.id===scenario),start=performance.now();
+const s=input?validateCampaign(JSON.parse(input)):newCampaign(seed,scenario,undefined,{allAI:true}),spec=NATIONAL_SCENARIOS.find(x=>x.id===scenario),start=performance.now();
 assert.equal(s.campaign.scenarioId,scenario);const startDay=s.campaign.day,endDay=startDay+days,existingArmies=new Set(s.armies.map(a=>a.id));
 const inputSave=input?{path:resolve(args.save),sha256:createHash('sha256').update(input).digest('hex'),day:startDay}:null;
 assert.ok(spec);assert.ok(spec.factions.every(f=>isAIControlled(s,f)));assert.equal(s.campaign.domestic.incidents.enabled,true);

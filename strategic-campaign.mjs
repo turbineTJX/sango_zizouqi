@@ -94,9 +94,10 @@ export {PROJECTS};
 const copy=x=>structuredClone(x);
 export {armyPosition};
 export {hungerPenalty} from './army-supply.mjs';
-export function newCampaign(seed=521200,scenarioId=null,faction='cao',{allAI=false,treasureDesigns=null}={}){
+export function newCampaign(seed=521200,scenarioId=null,faction,{allAI=false,treasureDesigns=null}={}){
   const spec=nationalScenario(scenarioId),customDocument=spec?.customDocument;
   if(spec&&!spec.auditOnly)activateOfficerLibrary(customDocument?.officerLibrary??hanOfficerLibrary());
+  if(faction===undefined)faction=spec?.factions[0]??'cao';
   if(customDocument)faction=nationalScenario(scenarioId).factionMap[faction]||faction;
   if(typeof allAI!=='boolean'||allAI&&!scenarioId)throw new Error('观战须选择天下剧本');
   const s=newGame(seed);if(treasureDesigns)installTreasureCatalog(s,treasureDesigns);s.cities.forEach(c=>{c.units=[];c.hunger=0;});

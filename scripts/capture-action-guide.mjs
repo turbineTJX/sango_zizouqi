@@ -185,13 +185,18 @@ async function captureNationalSelection(){
   await shot('lobby','游戏主菜单');
   await click('strategy');
   if(group==='selection'){
-   sample='普通模式的内置血色衣冠剧本';
-   await page.locator('.scenario-ribbon').filter({hasText:'血色衣冠'}).first().hover();
+   sample='普通模式三国编年与各期主家';
+   await page.locator('.scenario-ribbon[data-scenario="yellow-184"]').focus();
   }
   await shot('scenarios','选择剧本');
+  if(group==='selection'){
+   await page.locator('.scenario-ribbon[data-scenario="guandu-200"]').focus();
+   await shot('first-scenario','选择 200 年官渡风云');
+  }
   sample='官渡风云开局';
   await page.locator('[data-scenario="guandu-200"]').click();await page.locator('.ruler-strip [data-faction="cao"]').click();
   await shot('faction','选择势力');
+  if(group==='selection')await shot('first-faction','选曹操，保留观战未勾选');
   await page.locator('.force-numbers [data-tab="cities"]').click();await shot('opening-cities','城池与驻将人数');
   await page.locator('.opening-directory [data-tab="officers"]').click();await shot('opening-officers','武将驻地与能力');
   await click('close');

@@ -34,7 +34,7 @@ export function scenarioOfficerEligible(spec,u){
  const {from,death,through}=scenarioOfficerWindow(spec,u);
  return from<=spec.year&&spec.year<=Math.min(death,through);
 }
-export const NATIONAL_SCENARIOS=Object.freeze(NATIONAL_SCENARIO_DESIGNS.map(spec=>({...spec,officerExclusions:[...BUILTIN_PERSONNEL_EXCLUSIONS,...(spec.officerExclusions||[])],factions:spec.factions|| (spec.layout==='reference'?REFERENCE_SCENARIO.forces.map(f=>referenceFaction(f.sourceId)):Object.keys(spec.cityGroups))})));
+export const NATIONAL_SCENARIOS=Object.freeze(NATIONAL_SCENARIO_DESIGNS.map(spec=>({...spec,officerExclusions:[...BUILTIN_PERSONNEL_EXCLUSIONS,...(spec.officerExclusions||[])],factions:spec.factions|| (spec.layout==='reference'?REFERENCE_SCENARIO.forces.map(f=>referenceFaction(f.sourceId)):Object.keys(spec.cityGroups).filter(id=>id!=='neutral'))})));
 
 // SP11 city index -> a unique site on the game's Han map. The province and
 // roads stay with the destination. The 42 source cities all count as cities.

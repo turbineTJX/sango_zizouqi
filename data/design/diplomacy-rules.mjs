@@ -29,14 +29,26 @@ export const DIPLOMACY_RELATION_ACTIONS=Object.freeze({
  withdraw:{name:'撤军',minimum:0},terminate:{name:'解约',minimum:0}
 });
 
-// Playable starting positions. A quiet frontier has no binding duration:
-// either side can declare war through the ordinary procedure.
+// [first faction, second faction, relation, state, duration]. Omitted state is unbound neutrality.
 export const OPENING_RELATIONS=Object.freeze({
  'coalition-190':[['cao','yuan',62],['force-2','force-12',55],['force-3','force-9',50],['force-19','force-17',42],['zhangyang','yuan',48],['cao','force-18',45],['yuan','force-15',48],['cao','force-9',42],['force-2','force-17',55]],
  'warlords-194':[['force-2','force-19',65],['force-17','force-2',52],['force-12','force-17',35],['force-24','force-23',50],['force-7','liuzhang',35],['sunce','force-9',55],['zhangyang','force-11',58],['cao','yuan',60]],
- 'guandu-200':[['yuan','force-7',62],['sunce','force-7',15,true],['yuan','force-2',68],['cao','force-4',43],['force-10','force-4',40]],
+ 'guandu-200':[['yuan','force-7',62],['sunce','force-7',15,'war'],['yuan','force-2',68],['cao','force-4',43],['force-10','force-4',40]],
  'red-cliffs-208':[['sunquan','force-2',65],['force-2','force-7',70],['force-7','liuzhang',45],['force-4','liuzhang',32],['cao','force-4',46],['cao','gongsunkang',52]],
  'hanzhong-219':[['sunquan','force-2',52],['cao','gongsungong',36]],
- 'heroes-251':[['force-2','sunce',55],['yuan','cao',20,true]],
+ 'yellow-184':[['force-30','force-29',0,'war']],
+ 'wan-197':[['force-26','force-7',68],['cao','yuan',58],['cao','force-2',62],['force-11','force-2',32],['force-11','force-9',44],['force-7','liuzhang',45],['force-4','force-10',48],['sunce','force-9',28],['force-26','cao',10,'war']],
+ 'tong-211':[['cao','machao',12,'war'],['cao','force-10',22],['cao','gongsungong',42],['cao','force-2',10,'war'],['cao','sunquan',19,'war'],['sunquan','force-2',72,'alliance',180],['force-2','liuzhang',58],['force-10','liuzhang',11,'war'],['force-10','machao',48]],
+ 'jing-215':[['cao','force-10',12,'war'],['cao','force-2',12,'war'],['cao','sunquan',21,'war'],['cao','gongsungong',45],['sunquan','force-2',30],['force-10','force-2',24]],
+ 'yiling-222':[['caopi','force-2',8,'war'],['caopi','sunquan',51],['caopi','gongsungong',48],['sunquan','force-2',5,'war']],
+ 'nanzhong-225':[['caopi','liushan',10,'war'],['caopi','sunquan',18,'war'],['liushan','sunquan',67,'alliance',180],['caopi','gongsungong',50],['liushan','force-27',8,'war'],['sunquan','force-27',45]],
+ 'qishan-228':[['caorui','liushan',10,'war'],['caorui','sunquan',18,'war'],['liushan','sunquan',78,'alliance',180],['caorui','gongsungong',50]],
+ 'wuzhang-234':[['caorui','liushan',10,'war'],['caorui','sunquan',18,'war'],['liushan','sunquan',78,'alliance',180],['caorui','gongsunyuan',30],['sunquan','gongsunyuan',8,'war']],
+ 'gaoping-249':[['caofang','liushan',10,'war'],['caofang','sunquan',18,'war'],['liushan','sunquan',78,'alliance',180]],
+ 'jiange-263':[['caohuan','liushan',10,'war'],['caohuan','sunxiu',18,'war'],['liushan','sunxiu',78,'alliance',180]],
+ 'heroes-251':[['force-2','sunce',55],['yuan','cao',20,'war']],
  'all-heroes-251':[['force-2','force-12',55],['force-4','force-42',62],['force-32','force-33',45],['force-34','force-35',42],['force-27','force-28',51],['force-3','force-9',35]]
 });
+
+// Keep editor copies and live openings on the same diplomacy terms.
+export const openingDiplomacy=id=>(OPENING_RELATIONS[id]||[]).map(([a,b,relation,state='neutrality',days=60])=>({a,b,relation,state,days}));

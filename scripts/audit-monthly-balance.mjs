@@ -92,7 +92,7 @@ function firstMonth(s,rows){
 }
 const scenarios=[],all=[];
 for(const spec of NATIONAL_SCENARIOS.filter(x=>x.kind==='historical').sort((a,b)=>a.year-b.year)){
- const s=newCampaign(seed,spec.id,'cao',{allAI:true});
+ const s=newCampaign(seed,spec.id,undefined,{allAI:true});
  const rows=s.cities.filter(c=>c.owner!=='neutral').map(c=>opening(s,c));
  assert.equal(rows.filter(r=>r.seat).length,new Set(rows.map(r=>r.faction)).size);
  all.push(...rows);

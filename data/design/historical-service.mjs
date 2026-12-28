@@ -1,4 +1,4 @@
-// 首仕志向按五个起局分别编列。用人物编号区分同名者，不按籍贯、驻地或当前城主猜测。
+// 首仕志向按各期开局分别编列。用人物编号区分同名者，不按籍贯、驻地或当前城主猜测。
 // 同一列也用于核对在职与预定人事，但不会为已入仕者改主。年代口径见 docs/历史人才归属.md。
 const openings=['coalition-190','warlords-194','guandu-200','red-cliffs-208','hanzhong-219'];
 const cao='cao',yuan='yuan',bei='force-2',biao='force-7',teng='force-4',zhang='liuzhang';
@@ -6,7 +6,7 @@ const wei=[cao,cao,cao,cao,cao],shu=[bei,bei,bei,bei,bei];
 const wu=['force-3','sunce','sunce','sunquan','sunquan'];
 const yi=['force-5',zhang,zhang,zhang,bei];
 const groups=[
- // 魏书。兼列沿用曹氏势力的魏末人物。姜维取天水初仕，后续投蜀留给局势。
+ // 魏书。兼列沿用曹氏势力的魏末人物。姜维取天水初仕，234 年起的剧本另列在蜀。
  [wei,['dun','yuanxia','chu','yu','jia',255,291,342,462,472,551]], // 荀彧、徐晃、曹仁、程昱、典韦、庞会
  [['force-6','lijue',cao,cao,cao],[277]], // 钟繇随汉廷，后为曹操守关中
  [[null,bei,cao,cao,cao],[449]], // 陈群
@@ -41,7 +41,7 @@ const groups=[
  [wu,[246,243,662,668,660,268]], // 周瑜、周泰、吕蒙、鲁肃、吕范、蒋钦
  [[null,null,biao,'sunquan','sunquan'],[119]], // 甘宁
 ];
-export const HISTORICAL_SERVICE=Object.freeze(Object.fromEntries(openings.map((key,index)=>{
+const service=Object.fromEntries(openings.map((key,index)=>{
  const roster={};
  for(const [forces,ids] of groups)for(const value of ids){
   const id=typeof value==='number'?'person-'+value:value;
@@ -49,4 +49,29 @@ export const HISTORICAL_SERVICE=Object.freeze(Object.fromEntries(openings.map((k
   roster[id]=forces[index];
  }
  return [key,Object.freeze(roster)];
-})));
+}));
+
+// Share a period's list only where the same households are present. Changes of
+// service below apply to this opening, never to a character already in play.
+function period(key,base,successors,exceptions){
+ const roster={};
+ for(const [person,f] of Object.entries(service[base]||{}))roster[person]=successors[f]??f;
+ for(const [force,ids] of exceptions)for(const id of ids)roster[typeof id==='number'?'person-'+id:id]=force;
+ service[key]=Object.freeze(roster);
+}
+period('yellow-184',null,{},[
+ ['force-30',['cao','dun','yuanxia','he','ju','tian',92,190,250,670,494,661,636,99,433,366,191,277,17,'shao',121,181,447,472]],
+ ['force-29',[404,436,441,510,437,59,640,140,101,399]]
+]);
+period('wan-197','guandu-200',{},[[bei,[449]],['force-11',['liao']],['force-26',[61]]]);
+period('tong-211','hanzhong-219',{},[
+ ['machao',[559,516,513]],[zhang,[604,480,557,167,163,481,598,307,213,144,634]]
+]);
+period('jing-215','hanzhong-219',{},[['force-10',[559]]]);
+period('yiling-222','hanzhong-219',{cao:'caopi'},[['sunquan',[524]],[bei,[46]]]);
+period('nanzhong-225','yiling-222',{[bei]:'liushan'},[['caopi',[167]],['force-27',[569,249,187,253]]]);
+period('qishan-228','nanzhong-225',{caopi:'caorui','force-27':'liushan'},[]);
+period('wuzhang-234','qishan-228',{},[['liushan',[137]]]);
+period('gaoping-249','wuzhang-234',{caorui:'caofang'},[]);
+period('jiange-263','gaoping-249',{caofang:'caohuan',sunquan:'sunxiu'},[]);
+export const HISTORICAL_SERVICE=Object.freeze(service);

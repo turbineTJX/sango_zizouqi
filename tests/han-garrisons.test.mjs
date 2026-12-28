@@ -10,10 +10,14 @@ import {MIN_UNIT_TROOPS} from '../troop-capacity.mjs';
 import {withOfficerLibrary,OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {regionalOfficerId} from '../data/design/han-regional.mjs';
 import {factionLord} from '../faction-lord.mjs';
+import {factionsAllied,factionsHostile} from '../diplomacy-relations.mjs';
 import {diplomaticRoute} from '../diplomatic-travel.mjs';
 
 const read=spec=>JSON.parse(readFileSync(new URL('../expansions/han-garrisons/剧本/'+spec.name+'.json',import.meta.url)));
 const totals={
+ 'yellow-184':[140,182000],'wan-197':[242,281000],'tong-211':[302,297000],'jing-215':[310,290000],
+ 'yiling-222':[275,278000],'nanzhong-225':[284,274000],'qishan-228':[260,261000],
+ 'wuzhang-234':[222,240000],'gaoping-249':[192,211500],'jiange-263':[128,185000],
  'coalition-190':[210,234500],'warlords-194':[248,258000],'guandu-200':[291,230000],
  'red-cliffs-208':[305,195000],'hanzhong-219':[298,196000],'heroes-251':[543,380000],'all-heroes-251':[470,382000]
 };
@@ -21,8 +25,8 @@ for(const spec of NATIONAL_SCENARIOS)test(spec.name+' 的选势力、编辑器�
  const source=read(spec),d=validateScenarioDocument(createScenarioDocument(spec.id));
  assert.deepEqual({...d,id:source.id,name:source.name,description:source.description},source);
  const expected=source.officers.filter(o=>o.state==='serving'&&o.debutDate.year<=spec.year);
- const preview=nationalDetail({scenarioId:spec.id,faction:'cao'},'officers');
- assert.equal(preview.officers.length,expected.filter(o=>o.faction==='cao').length);
+ const preview=nationalDetail({scenarioId:spec.id,faction:spec.factions[0]},'officers');
+ assert.equal(preview.officers.length,expected.filter(o=>o.faction===spec.factions[0]).length);
  const game=newCampaign(217,spec.id);
  const restored=validateCampaign(JSON.parse(serializeCampaign(game))),actual=servingPeople(restored);
  assert.equal(restored.campaign.scenarioId,spec.id);
@@ -58,7 +62,7 @@ for(const spec of NATIONAL_SCENARIOS)test(spec.name+' 的选势力、编辑器�
  assert.deepEqual(resources(restored),resources(imported));
 }));
 
-test('五个历史开局区分当时主家、待仕与乡野人才',()=>{
+test('讨董至汉中各期开局区分当时主家、待仕与乡野人才',()=>{
  const personnel=year=>new Map(read(NATIONAL_SCENARIOS.find(s=>s.year===year)).officers.map(o=>[o.id,o]));
  const early=personnel(190),divided=personnel(194),guandu=personnel(200),cliffs=personnel(208),late=personnel(219);
  const check=(map,faction,ids)=>{
@@ -132,11 +136,64 @@ test('交州士氏有独立君主和驻军，汉中开局已归孙权',()=>withO
 test('正式剧本只列一次，同名自建修改仍可选择',()=>{
  const menu=nationalLobby(null,{});
  const ids=[...menu.matchAll(/data-action="select-national-scenario" data-scenario="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(ids.slice(0,7),['coalition-190','warlords-194','guandu-200','red-cliffs-208','hanzhong-219','heroes-251','all-heroes-251']);
+ assert.deepEqual(ids.slice(0,NATIONAL_SCENARIOS.length),[
+  'yellow-184','coalition-190','warlords-194','wan-197','guandu-200','red-cliffs-208','tong-211','jing-215',
+  'hanzhong-219','yiling-222','nanzhong-225','qishan-228','wuzhang-234','gaoping-249','jiange-263',
+  'heroes-251','all-heroes-251'
+ ]);
  const spec=NATIONAL_SCENARIOS.find(s=>s.id==='guandu-200'),source=read(spec);
  const edited=structuredClone(source);
  edited.cities[0].gold=12000;
  const ribbonCount=docs=>nationalLobby(null,{},docs).split(spec.name+'</strong>').length-1;
  assert.equal(ribbonCount([source]),1);
  assert.equal(ribbonCount([edited]),2);
+});
+
+test('从黄巾到伐蜀，主家、驻地和君主先后随开局阶段变化',()=>{
+ const cast=(year,expected,absent=[])=>{
+  const spec=NATIONAL_SCENARIOS.find(s=>s.year===year),s=newCampaign(14,spec.id),people=servingPeople(s);
+  const at=name=>[...people.values()].find(p=>p.unit.name===name);
+  for(const [name,faction,city] of expected){
+   const person=at(name);
+   assert.equal(person?.faction,faction,year+' '+name);
+   if(city)assert.equal(s.cities.find(c=>c.id===person.location)?.name,city,year+' '+name);
+  }
+  for(const name of absent){
+   assert.ok(!at(name),name);
+   const id=Object.values(OFFICER_BY_ID).find(u=>u.name===name).id;
+   assert.ok(['EXCLUDED','DEAD'].includes(s.campaign.domestic.people.find(p=>p.id===id).status),year+' '+name);
+  }
+  return s;
+ };
+ const early=cast(184,[['张角','force-29','邺'],['何进','force-30','洛阳'],['曹操','force-30'],['夏侯惇','force-30','谯'],['孙坚','force-30'],['刘备','force-30','蓟']]);
+ assert.throws(()=>newCampaign(14,early.campaign.scenarioId,'cao'),/势力无效/);
+ const wan=cast(197,[['典韦','cao','许昌'],['贾诩','force-26','宛'],['张辽','force-11','下邳'],['朱灵','cao']],['董卓','孙坚']);
+ assert.equal(wan.cities.find(c=>c.name==='豫章').owner,'neutral');
+ assert.equal(wan.campaign.domestic.people.find(p=>p.id==='person-60').status,'FREE');
+ cast(211,[['马超','machao','安定'],['庞德','machao'],['法正','liuzhang'],['刘备','force-2','江陵']],['周瑜']);
+ cast(215,[['马超','force-2'],['庞德','force-10','汉中'],['刘备','force-2','成都'],['关羽','force-2','江陵']]);
+ cast(222,[['曹丕','caopi','洛阳'],['王平','force-2','汉中'],['黄权','force-2'],['陆逊','sunquan','江陵']],['曹操','张飞','关羽','黄忠']);
+ cast(225,[['刘禅','liushan','成都'],['孟获','force-27','云南'],['黄权','caopi']],['刘备','马超']);
+ cast(228,[['曹叡','caorui'],['姜维','caorui','天水'],['赵云','liushan','汉中']]);
+ cast(234,[['姜维','liushan','汉中'],['司马懿','caorui','长安'],['公孙渊','gongsunyuan']],['赵云']);
+ cast(249,[['曹芳','caofang'],['夏侯霸','caofang'],['司马懿','caofang','洛阳']],['诸葛亮','陆逊','公孙渊']);
+ cast(263,[['曹奂','caohuan'],['钟会','caohuan','长安'],['邓艾','caohuan','天水'],['姜维','liushan','汉中'],['孙休','sunxiu','建业']],['孙权','司马懿']);
+});
+
+test('孙刘关系从联合、相争、交战到复盟，模板与存档保留同样期限',()=>{
+ for(const [id,a,b,allied,war] of [
+  ['tong-211','force-2','sunquan',true,false],['jing-215','force-2','sunquan',false,false],
+  ['yiling-222','force-2','sunquan',false,true],['nanzhong-225','liushan','sunquan',true,false],
+  ['jiange-263','liushan','sunxiu',true,false]
+ ]){
+  const doc=createScenarioDocument(id),copy=registerCustomScenario(doc);
+  for(const opening of [id,copy]){
+   const game=newCampaign(14,opening,a),s=validateCampaign(JSON.parse(serializeCampaign(game)));
+   const x=s.campaign.playerFaction,y=s.cities.find(c=>c.name==='建业').owner;
+   assert.equal(factionsAllied(s,x,y),allied,id);
+   assert.equal(factionsHostile(s,x,y),war,id);
+   if(allied)assert.ok(s.campaign.diplomacy.contracts.some(p=>p.initial&&p.clauses.some(c=>c.kind==='alliance'&&c.untilDay===180)));
+   assert.equal(doc.diplomacy.find(p=>[p.a,p.b].includes(a)&&[p.a,p.b].includes(b)).state,allied?'alliance':war?'war':'neutrality');
+  }
+ }
 });

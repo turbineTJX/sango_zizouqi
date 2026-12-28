@@ -7,7 +7,7 @@ import {COMBAT_TACTICS} from '../data/design/s11-signatures.mjs';
 import {MOVES} from '../data/design/battle-branches.mjs';
 import {EXPANDED_TACTICS} from '../expanded-tactics.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
-import {NATIONAL_SCENARIOS,NATIONAL_FACTIONS,nationalPersonnel,nationalRoster,nationalWorld} from '../national-scenarios.mjs';
+import {BUILTIN_SCENARIOS,NATIONAL_FACTIONS,nationalPersonnel,nationalRoster,nationalWorld} from '../national-scenarios.mjs';
 
 const file=name=>new URL(name,import.meta.url);
 const read=name=>readFileSync(file(name),'utf8').replaceAll('\r','');
@@ -48,13 +48,14 @@ const groups=categories.flat();
 assert.deepEqual(groups.filter(g=>g.category==='兵科').map(g=>g.name),Object.keys(forms));
 assert.deepEqual(lists.map(l=>l[0]),groups.map(g=>g.name));
 assert.equal(new Set(groups.map(g=>g.name)).size,30);
-const scenarios=NATIONAL_SCENARIOS.map(({id,name,year})=>{
+const scenarios=BUILTIN_SCENARIOS.filter(s=>!s.series).map(({id,name,year,kind,factions})=>{
   const {cities}=nationalWorld(id),roster=nationalRoster(id,cities);
   const serving=new Map(roster.map(o=>[o.id,o.faction]));
+  assert.deepEqual(new Set(serving.values()),new Set(factions),name+' 需逐一统计可选势力');
   const opening=Object.fromEntries(nationalPersonnel(id,cities).map(o=>[o.id,
     serving.has(o.id)?NATIONAL_FACTIONS[serving.get(o.id)].name:o.state==='free'&&o.freeDate.year<=year?'在野':
       ['free','serving'].includes(o.state)?'待登场':'缺席']));
-  return {name,year,opening,factions:[...new Set(serving.values())].map(f=>NATIONAL_FACTIONS[f].name)};
+  return {name,year,kind,opening,factions:factions.map(f=>NATIONAL_FACTIONS[f].name)};
 });
 const live=Object.entries(FIELD_BONDS);
 assert.deepEqual(groups.map(g=>[g.name,g.category,g.actions]),live.map(([,d])=>[d.name,d.group,d.actions]));
@@ -294,20 +295,27 @@ for(const form of options){
   assert.equal(measure('倾国',team).rank,4);
   assert.equal(measure('音律',team).rank,2);
 }
-const stats=scenarios.map(({name,factions},i)=>{
+const stats=scenarios.map(({name,year,factions},i)=>{
   const openings=factions.map(f=>Object.values(people).filter(p=>p.opening[i]===f));
   const available=Object.values(people).filter(p=>!['缺席','待登场'].includes(p.opening[i]));
   const count=check=>openings.filter(team=>groups.some(g=>check(measure(g.name,team)))).length;
-  return {name,factions:factions.length,basic:count(m=>m.rank>=2),full:count(m=>m.full),
+  return {name,year,factions:factions.length,basic:count(m=>m.rank>=2),full:count(m=>m.full),
     beauty:measure('倾国',available).rank,music:measure('音律',available).rank,
     both:both.every(n=>available.includes(people[n]))};
 });
-assert.deepEqual(rows('### 收集可达性').map(row=>row.slice(0,3)),
-  stats.map(s=>[s.name,s.basic+' / '+s.factions,s.full+' / '+s.factions]),'剧本覆盖表需要核对');
-for(const [i,row] of rows('### 收集可达性').entries()){
-  assert.equal(row[3]==='能',stats[i].beauty===4,row[0]+' 倾国');
-  assert.equal(row[4]==='能',stats[i].music===4,row[0]+' 音律');
+function missingHolders(key,i,rank){
+  const {holders,cap}=groups.find(g=>g.name===key);
+  if(rank===cap)return '能';
+  const missing=holders.filter(n=>people[n].opening[i]==='缺席');
+  const future=holders.filter(n=>people[n].opening[i]==='待登场');
+  if(missing.length===holders.length)return '全员缺席';
+  if(future.length===holders.length)return '全员待登场';
+  const names=ns=>ns.join('、').replace(/小乔、大乔|大乔、小乔/,'两乔');
+  return [missing.length?'缺'+names(missing):'',future.length?names(future)+'待登场':''].filter(Boolean).join('，');
 }
+assert.deepEqual(rows('### 收集可达性'),
+  stats.map((s,i)=>[s.year+' 年 '+s.name,s.basic+' / '+s.factions,s.full+' / '+s.factions,
+    missingHolders('倾国',i,s.beauty),missingHolders('音律',i,s.music)]),'剧本覆盖表需要核对');
 const roster=Object.values(people),pairs=roster.filter(p=>Object.keys(p.points).length===2).length;
 const counts=[1,2,3,4].map(count=>roster.filter(p=>Object.keys(p.points).length===count).length);
 const leads=roster.filter(p=>Object.values(p.points).includes(3)).length;
@@ -326,7 +334,7 @@ const classOf=new Map(classifications.flatMap(([grade,count,,,names])=>{
   assert.equal(members.length,+count,grade);
   return members.map(name=>[name,grade]);
 }));
-assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','9'],['A','13'],['S','8']]);
+assert.deepEqual(classifications.map(r=>[r[0],r[1]]),[['B','12'],['A','10'],['S','8']]);
 assert.equal(classOf.size,30);
 function recruitment(name,cap){
   const ranked=Object.values(people).filter(p=>p.points[name]).sort((a,b)=>b.points[name]-a.points[name]);
@@ -360,13 +368,17 @@ const checks=groups.map(group=>{
   const {name,cap,required}=group;
   const {needed,ways,costs}=recruitment(name,cap);
   const [ready]=costs;
+  const gaps=scenarios.filter((s,i)=>!result(name,group.openings[i]).full);
+  assert(gaps.every(s=>s.kind==='historical'),name+' 跨年代剧本应可凑满');
+  assert.equal(gaps.reduce((n,s)=>n+s.factions.length,0),costs[3],name+' 全图不足的势力数');
+  assert.equal(costs.reduce((total,n)=>total+n,0),sum('factions'),name+' 收集门槛应覆盖所有势力');
   const branch=branchesByName.get(name);
   if(branch){
     const points=Object.values(people).map(p=>p.points[name]);
     assert.deepEqual([cap,...[3,2,1].map(v=>points.filter(p=>p===v).length),needed,ways],[6,1,5,18,3,110],name);
     const row=lists.find(r=>r[0]===name);
     assert.deepEqual(branch.slice(1,4),[row[2],row[3].replace('马云𫘧','马云騄'),ready+' / '+sum('factions')],name);
-    assert.equal(costs[3],0,name+' 在开局全图不可达');
+    assert.equal(branch[5],gaps.map(s=>s.name).join('、')||'无',name+' 需要核对全图不足的剧本');
     assert.deepEqual(branchTeams[name].map(n=>people[n].points[name]),[3,2,1],name+' 三人示例');
     group.special=branch[4];
   }
@@ -374,7 +386,7 @@ const checks=groups.map(group=>{
   assert.equal(classOf.get(name),grade,name+' 需要重新评估收集成本');
   return [name,grade,needed,ways,...costs].map(String);
 });
-assert.deepEqual(rows('### 各项收集门槛'),checks,'请重新核对最少席位、搭法和 91 个开局');
+assert.deepEqual(rows('### 各项收集门槛'),checks,'请重新核对最少席位、搭法和 '+sum('factions')+' 个开局');
 const personName=id=>OFFICER_CATALOG.find(o=>o.id===id).name;
 for(const [key,links] of Object.entries(FIELD_PARTNERS)){
   const group=groups.find(g=>g.name===FIELD_BONDS[key].name);

@@ -15,7 +15,7 @@ const {trainingCost}=await load('troop-training');
 const {NATIONAL_FACTIONS}=await load('national-scenarios');
 const {foodConsumption}=await load('army-supply');
 const scenario=args.scenario||'warlords-194',days=Number(args.days||120),seed=Number(args.seed||417);
-const s=newCampaign(seed,scenario,'cao',{allAI:true});
+const s=newCampaign(seed,scenario,undefined,{allAI:true});
 const sum=(list,fn)=>list.reduce((n,u)=>n+fn(u),0);
 const start=Object.groupBy(s.cities.filter(c=>c.owner!=='neutral'),c=>c.owner);
 const output={scenario,days,seed,rules:RULES_VERSION,opening:[],turns:[],battles:[]};

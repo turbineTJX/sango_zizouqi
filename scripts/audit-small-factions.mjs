@@ -11,7 +11,7 @@ const [scenario='warlords-194',length='180',player,seedText='417']=process.argv.
 const days=Number(length),seed=Number(seedText);
 assert.ok(Number.isSafeInteger(days)&&days>=10&&Number.isSafeInteger(seed));
 const spec=NATIONAL_SCENARIOS.find(v=>v.id===scenario);
-const s=newCampaign(seed,scenario,player||'cao',{allAI:!player});
+const s=newCampaign(seed,scenario,player||undefined,{allAI:!player});
 if(player)setDomesticAutoApprove(s,true);
 const snapshot=c=>({gold:c.gold,grain:c.grain,reserve:c.manpower,active:c.units.reduce((n,u)=>n+u.troops,0)});
 const cities=f=>s.cities.filter(c=>c.owner===f);

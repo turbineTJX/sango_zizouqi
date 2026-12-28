@@ -18,7 +18,7 @@
 | [军略一览表](军略一览表.md) | [stratagems.mjs](../../data/design/stratagems.mjs) | 6项；固定人物资格、实际统智效果、持续时间与来源 |
 | [兵种一览表](兵种一览表.md) | [troops.mjs](../../data/design/troops.mjs) | 20种部队及携带装备形态；基础属性、攻城系数、克制 |
 | [武将一览表](武将一览表.md) | [officers.mjs](../../data/design/officers.mjs) | 832名；五维、适性、身份、关系、默认部队资料 |
-| [剧本与开局配置](剧本与开局配置一览表.md) | [national-scenarios.mjs](../../data/design/national-scenarios.mjs)、[reference-scenario.mjs](../../data/design/reference-scenario.mjs) | 七个剧本；群雄集结保留37个来源势力，历史剧本按年代适配人物与领地 |
+| [剧本与开局配置](剧本与开局配置一览表.md) | [national-scenarios.mjs](../../data/design/national-scenarios.mjs)、[reference-scenario.mjs](../../data/design/reference-scenario.mjs) | 15 个历史开局和 2 个架空集结，按年代适配人物、领地与初始外交 |
 | [城市一览表](城市一览表.md) | [cities.mjs](../../data/design/cities.mjs) | 全国123据点（76城、12关、35港）及入门地图9据点；大城、小城明确分类 |
 | [能力分配一览表](能力分配一览表.md) | [assignments.mjs](../../data/design/assignments.mjs) | 武将的特技／军略／专属战法，以及各形态的固定战法来源 |
 | [内政动作库](内政动作一览表.md) | [domestic-actions.mjs](../../data/design/domestic-actions.mjs) | 各方向43项动作；建设动作引用建筑表 |

@@ -26,7 +26,7 @@ function fiscalSummary(rows){return {cities:rows.length,officers:sum(rows,'offic
  salary:sum(rows,'salary'),arrears:sum(rows,'arrears'),recurringGold:sum(rows,'recurringGold'),
  ordinaryGoldWorkAllowance:sum(rows,'ordinaryGoldWorkAllowance'),fullGrainCities:rows.filter(c=>c.grain===c.grainCapacity).length};}
 const opening=NATIONAL_SCENARIOS.map(spec=>{
- const s=newCampaign(20261013,spec.id,'cao',{allAI:true});
+ const s=newCampaign(20261013,spec.id,undefined,{allAI:true});
  return {scenario:spec.id,name:spec.name,factions:spec.factions.map(faction=>{
   const local=cities(s,faction),totals=fiscalSummary(local);
   return {faction,name:name(faction),...totals,ordinaryCapacityMargin:totals.recurringGold+totals.ordinaryGoldWorkAllowance-totals.salary,
@@ -46,7 +46,7 @@ for(const directory of inputs){
  assert.deepEqual(currentDifferences,[],`Natural run differs from current game: ${directory}`);
  // Validate a copy: validation is not allowed to silently alter the evidence.
  validateCampaign(structuredClone(s));
- const initial=newCampaign(audit.metrics.seed,spec.id,'cao',{allAI:true});
+ const initial=newCampaign(audit.metrics.seed,spec.id,undefined,{allAI:true});
  const factions=spec.factions.map(faction=>{
   const start=cities(initial,faction),end=cities(s,faction),nodes=s.campaign.activity.nodes.filter(n=>n.faction===faction&&n.category==='domestic');
   const starts=nodes.filter(n=>n.phase==='start'),completed=nodes.filter(n=>['complete','failure'].includes(n.phase));

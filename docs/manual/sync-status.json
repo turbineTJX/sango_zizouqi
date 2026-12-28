@@ -79,12 +79,12 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T05:22:59.752Z",
+      "note": "重拍共用首页，复核桃园教学的委任、布阵、军略及战报，战役教学的合肥开战、守城和战果。两项均不经过普通模式剧本列表。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "peach",
-        "quickStart"
+        "selection"
       ]
     },
     {
@@ -167,9 +167,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T05:23:03.042Z",
+      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "quickStart",
         "selection"
@@ -259,9 +259,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T05:23:03.042Z",
+      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "observer",
         "selection"
@@ -342,11 +342,12 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T05:22:59.752Z",
+      "note": "重拍共用首页，复核桃园教学的委任、布阵、军略及战报，战役教学的合肥开战、守城和战果。两项均不经过普通模式剧本列表。",
+      "screenshots": "recaptured",
       "captureGroups": [
-        "quickStart"
+        "quickStart",
+        "selection"
       ]
     },
     {
@@ -420,8 +421,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:56.124Z",
+      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -498,8 +499,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:56.124Z",
+      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -549,8 +550,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -632,8 +633,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:56.124Z",
+      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -722,8 +723,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:52.597Z",
+      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -773,8 +774,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -851,9 +852,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T05:23:03.042Z",
+      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "scenario-editor",
         "scenario-opening"
@@ -930,9 +931,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T05:23:03.042Z",
+      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "scenario-editor"
       ]
@@ -1008,8 +1009,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:56.124Z",
+      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1112,8 +1113,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -1221,8 +1222,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1326,8 +1327,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1437,8 +1438,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
@@ -1561,8 +1562,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1668,8 +1669,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1773,8 +1774,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:28.260Z",
-      "note": "复核开局、名册、编辑器与地图实拍。血色衣冠沿用原入口，另验新版羁绊与阵容。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1896,8 +1897,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2025,8 +2026,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2154,8 +2155,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2279,8 +2280,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2403,8 +2404,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2530,8 +2531,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2658,8 +2659,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2793,8 +2794,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2919,8 +2920,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3042,8 +3043,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3165,8 +3166,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3288,8 +3289,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3382,8 +3383,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3503,8 +3504,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:45.244Z",
+      "note": "复核人才事务、在野接洽、签约、薪册与请命共 22 张实拍。改用编年范围说明，初仕表不改变旧局演示和委任条件。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -3610,8 +3611,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3710,8 +3711,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3806,8 +3807,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3904,8 +3905,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:31.480Z",
-      "note": "复核城务、太守和侦察截图，调整开局搭档后城内任职及寻访步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4002,8 +4003,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4100,8 +4101,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4198,8 +4199,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4307,8 +4308,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4411,8 +4412,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4510,8 +4511,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4615,8 +4616,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
@@ -4713,8 +4714,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4814,8 +4815,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4914,8 +4915,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5014,8 +5015,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5113,8 +5114,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5212,8 +5213,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5311,8 +5312,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5410,8 +5411,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5509,8 +5510,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5608,8 +5609,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5701,8 +5702,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5794,8 +5795,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5888,8 +5889,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5982,8 +5983,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6080,8 +6081,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6179,8 +6180,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6277,8 +6278,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6371,8 +6372,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6480,8 +6481,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -6590,8 +6591,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6698,8 +6699,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -6809,8 +6810,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6917,8 +6918,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7025,8 +7026,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7133,8 +7134,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7241,8 +7242,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7349,8 +7350,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7457,8 +7458,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:49.022Z",
+      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7551,8 +7552,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:52.597Z",
+      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7646,8 +7647,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:52.597Z",
+      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7741,8 +7742,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:52.597Z",
+      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7835,8 +7836,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:34.604Z",
-      "note": "核对行军、派遣、运输、交涉、宝物图。八件宝物改为待寻，授予与回收操作不变。",
+      "reviewedAt": "2026-12-28T05:22:52.597Z",
+      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7903,8 +7904,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7970,8 +7971,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8038,8 +8039,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8105,8 +8106,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8176,8 +8177,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8244,8 +8245,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8312,8 +8313,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8381,8 +8382,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8449,8 +8450,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -8517,8 +8518,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8584,8 +8585,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8651,8 +8652,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8718,8 +8719,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:40.784Z",
-      "note": "复核开战实拍，调整开局首发效果后部署与开战步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8812,8 +8813,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8910,8 +8911,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9003,8 +9004,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9103,8 +9104,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9203,8 +9204,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9303,8 +9304,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9399,8 +9400,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9492,8 +9493,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -9589,8 +9590,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9685,8 +9686,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:25.178Z",
-      "note": "核对军议、选将、后备和军略图。同阵点数与援军效果的起点已改，三国示例和操作步骤不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9805,8 +9806,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9919,8 +9920,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -10036,8 +10037,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -10151,8 +10152,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -10264,8 +10265,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10376,8 +10377,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10428,8 +10429,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10481,8 +10482,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10534,8 +10535,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10586,8 +10587,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10638,8 +10639,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10690,8 +10691,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10752,8 +10753,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -10806,8 +10807,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T04:28:37.703Z",
-      "note": "核对旬报、设置、回放、读写存档图。历代旧档提示重开，三国存档操作不变。",
+      "reviewedAt": "2026-12-28T05:22:40.668Z",
+      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

@@ -49,9 +49,9 @@ function snapshot(s,faction){
 }
 
 for(const spec of specs){
- const initial=newCampaign(seed,spec.id),alternate=[...spec.factions].filter(f=>f!=='cao').sort((a,b)=>initial.cities.filter(c=>c.owner===b).length-initial.cities.filter(c=>c.owner===a).length||a.localeCompare(b))[0];
- const player=args.player==='alternate'?alternate:args.player||'cao';
- const s=player==='cao'?initial:newCampaign(seed,spec.id,player),start=performance.now(),rows=[],events=[],decisions=[],departures=new Map(),seenDecisions=new WeakSet();
+ const initial=newCampaign(seed,spec.id),primary=initial.campaign.playerFaction,alternate=spec.factions.filter(f=>f!==primary).sort((a,b)=>initial.cities.filter(c=>c.owner===b).length-initial.cities.filter(c=>c.owner===a).length||a.localeCompare(b))[0];
+ const player=args.player==='alternate'?alternate:args.player||primary;
+ const s=player===primary?initial:newCampaign(seed,spec.id,player),start=performance.now(),rows=[],events=[],decisions=[],departures=new Map(),seenDecisions=new WeakSet();
  let sequence=0,guard=0,error=null,stopped=null,lastProgress=0;
  const trackers=Object.fromEntries(spec.factions.map(f=>[f,{faction:f,name:NATIONAL_FACTIONS[f].name,controller:f===player?'player-domestic-delegation':'AI',aliveDays:0,staffedCityDays:0,cityHungerDays:0,severeCityHungerDays:0,rearCityHungerDays:0,armyDays:0,armyHungerDays:0,severeArmyHungerDays:0,lowGoldDays:0,reserveBlockedCityDays:0,fullGrainCityDays:0,fullReserveCityDays:0,cityDays:0,minGold:Infinity,minGrain:Infinity,minManpower:Infinity,longestLowGold:0,currentLowGold:0,longestCityHunger:0,cityHungerRuns:{},domesticStarted:0,domesticCompleted:0,sourceCommands:{},civilGoldSpent:0,eliminatedDay:null}]));
  const collect=()=>{

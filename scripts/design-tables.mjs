@@ -1,5 +1,5 @@
 import {CAREER_RULES} from '../data/design/talent-loyalty.mjs';
-import {BALANCE_TERMS,OPENING_RELATIONS} from '../data/design/diplomacy-rules.mjs';
+import {BALANCE_TERMS,openingDiplomacy} from '../data/design/diplomacy-rules.mjs';
 import {MOVES,UPGRADES,PERSONAL_UPGRADES,BRANCHES,FORM_BRANCH} from '../data/design/battle-branches.mjs';
 import {metropolitanMembers,localBuildingLimit,buildingLimit} from '../metropolitan-areas.mjs';
 import {METROPOLITAN_RULES} from '../data/design/metropolitan-areas.mjs';
@@ -7,7 +7,7 @@ import {newCampaign} from '../strategic-campaign.mjs';
 import {treasureClass,TREASURE_INITIAL_HOLDERS} from '../data/design/treasure-origins.mjs';
 import {TREASURE_SLOTS,treasureSlot} from '../treasure-equipment.mjs';
 import {bondRosterAudit} from './bond-roster-report.mjs';
-import {NATIONAL_SCENARIOS,NATIONAL_FACTIONS,nationalWorld,nationalRoster,nationalPersonnel} from '../national-scenarios.mjs';
+import {BUILTIN_SCENARIOS,NATIONAL_FACTIONS,nationalWorld,nationalRoster,nationalPersonnel} from '../national-scenarios.mjs';
 import {traitExpansionMarkdown} from './trait-expansion-report.mjs';
 import {bondRecipients,bondTierText} from '../bond-reference.mjs';
 import {buildRoadNetwork,mapNode} from '../road-network.mjs';
@@ -43,11 +43,12 @@ for(const group of BATTLE_VALIDATION_CASES)for(const variant of group.variants)v
 for(const history of HISTORICAL_BATTLES)validateCustomBattle(history.draft);
 assertPendingDesignTables(PENDING_DESIGN_TABLES,d,root);
 assertRuleSources(PENDING_DESIGN_TABLES,RULE_SOURCES,root);
+const hanOpenings=BUILTIN_SCENARIOS.filter(spec=>!spec.series);
 const cell=v=>String(v??'—').replaceAll('|','\\|').replaceAll('\r','').replaceAll('\n','<br>');
 const table=(head,rows)=>'| '+head.map(cell).join(' | ')+' |\n| '+head.map(()=>'---').join(' | ')+' |\n'+rows.map(r=>'| '+r.map(cell).join(' | ')+' |').join('\n')+'\n';
 function treasureTables(){
- const openings=NATIONAL_SCENARIOS.map(spec=>{
-  const s=newCampaign(7,spec.id,'cao');
+ const openings=hanOpenings.map(spec=>{
+  const s=newCampaign(7,spec.id);
   return [spec.name,Object.fromEntries(s.campaign.treasures.items.map(t=>[t.id,t]))];
  });
  const ownerName=id=>d.officers[id]?.name;
@@ -57,7 +58,7 @@ function treasureTables(){
  const items=Object.entries(d.treasures);
  return '每件全局唯一，武器、坐骑、其它各可装备一件。每件羁绊宝物只加一种羁绊，可加1、2或3点，也可新增持有者原本没有的羁绊。同一人同项宝物取最高，不同人分别计点。在场合计满2点即激活，单将也可，指定满档人物仍须在场。\n\n'+
   table(['ID','名称','栏位','来源','设定原主','效果类型','效果'],items.map(([id,t])=>[id,t.name,TREASURE_SLOTS[treasureSlot(id)],treasureClass(id),origin(id),t.kind==='bond'?d.bonds[t.bondId].name+' +'+t.bonus:names[t.kind],t.description]))+
-  '\n## 七个剧本的开局归属\n\n按种子 7 的标准新局实际登记列出。武将栏位冲突时，余件由原主所在势力保管，括号内标示原主。未发现的宝物不预配给任何人。\n\n'+
+  '\n## 三国剧本的开局归属\n\n按种子 7 的标准新局实际登记列出。武将栏位冲突时，余件由原主所在势力保管，括号内标示原主。未发现的宝物不预配给任何人。\n\n'+
   table(['宝物',...openings.map(([name])=>name)],items.map(([id,t])=>[t.name,...openings.map(([,records])=>start(records[id]))]))+
   '\n'+table(['规则','参数'],Object.entries(d.treasureRules));
 }
@@ -99,7 +100,7 @@ const pages={
  '宝物一览表.md':page('宝物','treasures',treasureTables()),
  '历史战役与援军一览表.md':page('历史战役与援军','historical-battles',historicalOverview()),
  '外交规则与原子动作一览表.md':page('外交规则与原子动作','diplomacy-rules','玩家只定方向和负责人；后台组合完整方案，玩家最终批准后才签署与实际履约。AI共用资格、预算、出使、签署与交付，仅用君主评分替代其自身批准。\n\n## 方向\n\n'+table(['ID','方向','唯一主属性','基准办理','接洽费'],Object.entries(d.diplomacy.directions).map(([id,x])=>[id,x.name,statNames[x.stat],x.days,x.fee]))+'\n## 原子处理器\n\n'+table(['ID','实际动作'],Object.entries(d.diplomacy.actions))+'\n## 办理复杂度\n\n'+table(['类别','基础天数','接洽费'],Object.entries(d.diplomacy.work).map(([id,x])=>[id,x.days,x.fee]))+'\n## 共用参数\n\n'+table(['参数','值'],Object.entries(d.diplomacy.rules))+'\n## AI决策系数\n\n'+table(['参数','值'],Object.entries(d.diplomacy.ai))+'\n## 合纵与两强休兵\n\n'+table(['参数','值'],Object.entries(BALANCE_TERMS))+'\n## 换城门槛\n\n'+table(['参数','值'],Object.entries(d.diplomacy.cityExchange))+'\n## 交情与交易倍率\n\n'+table(['最低交情','交易倍率'],d.diplomacy.relationTiers.map(x=>[x.minimum,x.multiplier]))+'\n## 外交动作解锁\n\n'+table(['ID','动作','最低交情'],Object.entries(d.diplomacy.relationActions).map(([id,x])=>[id,x.name,x.minimum]))+'\n所有系数仅影响选择与评估，不生成资源、武将或兵力。外交收支绑定双方君主驻城；已签契约保存原收支城。粮兵由真实武将运输，金按实际交付节点结算。\n'),
- '剧本与开局配置一览表.md':page('剧本与开局配置一览表','national-scenarios',table(['ID','剧本','年代','类别','势力数','开局人物','可选君主','归属与人事设计'],NATIONAL_SCENARIOS.map(s=>[s.id,s.name,s.year,s.kind==='fictional'?'架空':'历史改编',s.factions.length,nationalRoster(s.id,nationalWorld(s.id).cities).length,s.factions.map(f=>NATIONAL_FACTIONS[f].name).join('、'),JSON.stringify(s)]))+'\n正式设计源为 data/design/national-scenarios.mjs；来源分布保存于 data/design/reference-scenario.mjs。七剧本的驻地和兵额读取 data/design/han-openings.mjs。群雄集结保留37个有城势力。开局不自动调任；规模、资源和战斗沿用共用规则。\n'),
+ '剧本与开局配置一览表.md':page('剧本与开局配置一览表','national-scenarios',table(['ID','剧本','年代','类别','势力数','开局人物','可选君主','归属与人事设计'],hanOpenings.map(s=>[s.id,s.name,s.year,s.kind==='fictional'?'架空':'历史改编',s.factions.length,nationalRoster(s.id,nationalWorld(s.id).cities).length,s.factions.map(f=>NATIONAL_FACTIONS[f].name).join('、'),JSON.stringify(s)]))+'\n正式设计源为 data/design/national-scenarios.mjs；来源分布保存于 data/design/reference-scenario.mjs。三国剧本的驻地和兵额读取 data/design/han-openings.mjs。群雄集结保留37个有城势力。开局不自动调任；规模、资源和战斗沿用共用规则。\n'),
  '功绩成长一览表.md':page('功绩成长','progression',table(['当前等级','升级功绩'],d.progression.costs.map((n,i)=>[i+1,n]))+'\n战斗贡献分除以 '+d.progression.battleDivisor+' 兑换功绩，获胜乘 1.25；无贡献不得功绩。\n'),
  '战斗验证对照表.md':page('战斗验证对照','battle-validation',table(['ID','问题','方案','配置'],BATTLE_VALIDATION_CASES.flatMap(g=>g.variants.map(v=>[g.id,g.question,v.id,JSON.stringify(v.draft)])))),
  '内政动作一览表.md':page('内政动作库','domestic-actions',`每城每方向初始${d.domesticStaffing.base}人，最多${d.domesticStaffing.maximum}人。相对开局${d.domesticStaffing.initialBuildingLevels}级设施总量，每增加${d.domesticStaffing.buildingLevelsPerSlot}级已建设施增加1人，建设最多加${d.domesticStaffing.constructionBonusMaximum}人；每完成${d.domesticStaffing.technologiesPerSlot}项科技增加1人，技术最多加${d.domesticStaffing.technologyBonusMaximum}人。扩容永久保留，待执行改任预留目标岗位，双方共用限额。委任推荐按对应主属性＋相关特性加分${d.domesticRecommendation.relatedTraitBonus}（多项不重复）计算，玩家与AI共用，只影响推荐排序。\n\n`+Object.entries(d.directions).map(([direction,name])=>'## '+name+'\n\n'+table(['ID','动作','主属性','基础费用','工期（天）','处理类型','效果参数','协作','机会前提'],Object.entries(domesticActions).filter(([,a])=>a.direction===direction).map(([id,a])=>[id,a.name,statNames[a.stat],a.kind==='research'?'按科技项目一次支付':a.cost,a.kind==='research'?'按科技项目10／20':a.days,actionKinds[a.kind],params(a,['name','direction','cost','days','stat','cooperation','opportunity']),a.cooperation,a.opportunity||'由动作处理器判断']))).join('\n')+'\n研究方法的费用和工期由实际科技项目决定，忽略动作的通用基准值；每日进度读取方法效果及科技表。其它费用为基础费用，征兵等仍有按人数计算的追加费用。建设动作的名称、方向、费用、工期来自建筑表；可用条件、成功率与自动选事权重目前仍由内政引擎判断。\n'),
@@ -135,8 +136,8 @@ pages['内政机会与事件一览表.md']=page('内政机会与事件一览表'
 pages['内政机会与事件一览表.md']+='\n## 已接入的内政纪事\n\n正式来源：data/design/domestic-incidents.mjs。报事方向不限定事件领域；同岗关系事件与跨领域意外共用玩家及 AI 处理器。每势力每旬仅一次总判定，通过后最多发生一项，不按城市或委任数重复抽取。意外纪事以真实在城人物的故事呈现，资源和交情在发生时结算一次；强夺市货和欺压乡勇可损失未预留兵源，正面故事为罕见私资、私仓献赠或整批乡勇投效，不占日常运营额度，但受库容及兵源上限约束，接收能力不足基准奖励75%时不抽取对应故事。同岗关系事件与协助研制、施工、救伤、守城、抢险、安抚只影响实际在办事务。匹配在办事务的每则故事权重采用 workWeight，普通故事为 1。随机结果、当事人、来源事务、资源和关系前后凭据保存，核阅不重抽、不重复结算。\n\n'+table(['参数','值'],Object.entries(d.domesticIncidents.rules))+'\n'+table(['ID','纪事','社会关系／目标领域','事务类型','成功率变化','成果倍率','进展倍率','友好度变化','故事及资源','说明'],Object.entries(d.domesticIncidents.events).map(([id,e])=>[id,e.name,e.social||(e.directions||[]).map(k=>d.directions[k]).join('、'),(e.kinds||[]).join('、'),e.chance,e.quantity,e.progress,e.relationDelta,e.story?JSON.stringify(e.story):'—',e.description]));
 pages['经济规则一览表.md']+='\n## 在仕武将的诉求\n\n正式来源为 data/design/talent-loyalty.mjs。详见[在仕武将的诉求](../内政系统最终设计.md#在仕武将的诉求)。\n\n'+table(['参数','值'],Object.entries(CAREER_RULES));
 pages['经济规则一览表.md']+='\n## 中立库存与占领交接\n\n势力开局使用opening，中立开局使用neutralOpening，中立期间周期产出为0。武力占领（含空城接收、放弃守城和攻城获胜）按occupation逐项保留金粮兵并向下取整；中立先按其规模的小额库存封顶，实际空仓不补齐。占领记录保存原库存、接收量与散失量，一次结算；己方驻军进城、守方胜利和停战不扣，和平移交仍沿外交契约。行军军团自带粮与在途运输物资单独核算。AI只根据合法新鲜情报估算接收量，不计入出发预算。\n';
-pages['剧本与开局配置一览表.md']+='\n## 人物身份与登场配置\n\n七个剧本都含832名公共人物和128名地方人物，编辑器副本带入各人的身份、驻地和兵额。历史开局按年初处理，登场取来源、年满16岁和剧本最早年份的最大值，另核对生卒与活动期。每处有主城府均有带兵驻将，中立城府均有当年在野人物。两个架空集结均不受年代限制。未来在职的预设驻城失守时转为原地在野。\n\n'+table(['剧本','开局在职','未来在职','开局在野','未来在野','死亡','不登场'],NATIONAL_SCENARIOS.map(s=>{const people=nationalPersonnel(s.id,nationalWorld(s.id).cities),count=(state,future)=>people.filter(o=>o.state===state&&(future===undefined||(o.debutDate.year>s.year)===future)).length;return [s.name,count('serving',false),count('serving',true),count('free',false),count('free',true),count('dead'),count('excluded')];}))+'\n来源、字段和更新入口见[剧本编辑器](../剧本编辑器.md)。\n';
-pages['外交规则与原子动作一览表.md']+='\n## 剧本开局关系\n\n未列出的组合默认交战，交情为零。和平无约时可宣战。\n\n'+table(['剧本','势力','对象','交情','状态'],NATIONAL_SCENARIOS.flatMap(s=>(OPENING_RELATIONS[s.id]||[]).map(([a,b,relation,war])=>[s.name,NATIONAL_FACTIONS[a].name,NATIONAL_FACTIONS[b].name,relation,war?'交战':'和平无约'])));
+pages['剧本与开局配置一览表.md']+='\n## 人物身份与登场配置\n\n三国剧本都含832名公共人物和128名地方人物，编辑器副本带入各人的身份、驻地和兵额。历史开局按年初处理，登场取来源、年满16岁和剧本最早年份的最大值，另核对生卒与活动期。每处有主城府均有带兵驻将，中立城府均有当年在野人物。两个架空集结均不受年代限制。未来在职的预设驻城失守时转为原地在野。\n\n'+table(['剧本','开局在职','未来在职','开局在野','未来在野','死亡','不登场'],hanOpenings.map(s=>{const people=nationalPersonnel(s.id,nationalWorld(s.id).cities),count=(state,future)=>people.filter(o=>o.state===state&&(future===undefined||(o.debutDate.year>s.year)===future)).length;return [s.name,count('serving',false),count('serving',true),count('free',false),count('free',true),count('dead'),count('excluded')];}))+'\n来源、字段和更新入口见[剧本编辑器](../剧本编辑器.md)。\n';
+pages['外交规则与原子动作一览表.md']+='\n## 剧本开局关系\n\n未列出的组合默认交战，交情为零。和平无约时可宣战。\n\n'+table(['剧本','势力','对象','交情','状态'],hanOpenings.flatMap(s=>openingDiplomacy(s.id).map(({a,b,relation,state,days})=>[s.name,NATIONAL_FACTIONS[a].name,NATIONAL_FACTIONS[b].name,relation,state==='alliance'?'同盟 '+days+' 天':state==='war'?'交战':'和平无约'])));
 const counts={宝物:Object.keys(d.treasures).length,待接入表:PENDING_DESIGN_TABLES.length,内政动作:Object.keys(d.domesticActions).length,建筑:Object.keys(d.buildings).length,全国道路:roadWorlds[0][1].roads.length,野外路口:roadWorlds[0][1].junctions.length,横向小路:Object.values(roadWorlds[0][1].roadSegments).filter(r=>r.trail).length,入门道路:d.demoRoads.length,特性:Object.keys(d.traits).length,羁绊:Object.keys(d.bonds).length,战法:Object.keys(d.tactics).length,军略:Object.keys(d.stratagems).length,兵种:Object.keys(d.troops).length,武将:Object.keys(d.officers).length,全国据点:d.cities.length,入门据点:d.demoCities.length};
 pages['固定贼寨与随机贼将一览表.md']=page('固定贼寨与随机贼将','bandits','全国已登场武将为生成基准；固定据点、随机姓名、等级与能力快照保存，侦察或读档不重抽。通过共同真实出征与战场处理，战利品随军返城入库。以下为可继续讨论的初始参数。\n\n'+table(['参数','值'],Object.entries(d.bandits)));
 if(mode==='export'||mode==='verify'){

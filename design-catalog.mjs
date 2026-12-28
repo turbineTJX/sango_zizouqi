@@ -362,7 +362,7 @@ export function validateDesignTables(tables=DESIGN_TABLES){
   check(['historical','fictional'].includes(spec.kind)&&Number.isInteger(spec.year)&&cityIds.has(spec.capital),'nationalScenarios.'+spec.id,'剧本年代、分类或中心城无效');
   const groups=Object.entries(spec.cityGroups||{}),sources=groups.flatMap(([,ids])=>ids);
   check(new Set(sources).size===sources.length&&sources.every(id=>tables.cities.some(c=>c.sourceId===id&&c.kind==='city')),'nationalScenarios.'+spec.id,'城池归属重复或不存在');
-  check([...(spec.factions||[]),...groups.map(([f])=>f)].every(f=>factions.has(f)),'nationalScenarios.'+spec.id,'势力不存在');
+  check([...(spec.factions||[]),...groups.map(([f])=>f).filter(f=>f!=='neutral')].every(f=>factions.has(f)),'nationalScenarios.'+spec.id,'势力不存在');
   check((spec.officerPlacements||[]).every(p=>publicSources.has(p.sourceId)&&cityIds.has(p.cityId)&&factions.has(p.faction)),'nationalScenarios.'+spec.id,'人事引用无效');
  }
  check(Object.entries(ATLAS_SCENARIO_ANCHORS).every(([id,sourceId])=>cityIds.has(id)&&tables.cities.some(c=>c.sourceId===sourceId&&c.kind==='city')),'nationalScenarios.anchors','区域城池引用无效');

@@ -1,5 +1,5 @@
 import {NATIONAL_SCENARIOS,NATIONAL_FACTIONS,nationalScenario,nationalWorld,nationalRoster,nationalPersonnel,hanOfficerLibrary,scenarioCityOverrides} from './national-scenarios.mjs';
-import {OPENING_RELATIONS} from './data/design/diplomacy-rules.mjs';
+import {openingDiplomacy} from './data/design/diplomacy-rules.mjs';
 import {OFFICER_BY_ID,withOfficerLibrary,currentOfficerLibrary} from './officer-catalog.mjs';
 
 export {S11_SEATS,scenarioTown,SCENARIO_TECHS,SCENARIO_BUILDINGS,SCENARIO_DUTIES,SCENARIO_STATES,
@@ -22,5 +22,5 @@ function createHanDocument(spec){
  const sourceId=spec.id,world=nationalWorld(sourceId),assigned=nationalRoster(sourceId,world.cities);
  const grain=new Map(scenarioCityOverrides(spec).map(c=>[c.id,c.grain]));
  const forces=spec.factions.map(id=>{const f=NATIONAL_FACTIONS[id],leaderId=Object.values(OFFICER_BY_ID).find(u=>u.sourceId===f.leaderSourceId)?.id;return {id,name:f.name,color:scenarioColor(f.color),leaderId,capitalId:assigned.find(o=>o.id===leaderId)?.cityId||world.cities.find(c=>c.owner===id)?.id};});
- return {format:'sango-scenario',version:2,id:newScenarioId(),sourceScenario:sourceId,name:spec.name+' 副本',description:'',year:spec.year,month:1,day:1,kind:spec.kind,level:3,officerLibrary:currentOfficerLibrary(),factions:[...spec.factions],forces,cities:world.cities.map(c=>({id:c.id,owner:c.owner,...(grain.get(c.id)===undefined?{}:{grain:grain.get(c.id)})})),officers:nationalPersonnel(sourceId,world.cities),diplomacy:(OPENING_RELATIONS[sourceId]||[]).map(([a,b,relation,war])=>({a,b,relation,state:war?'war':'neutrality',days:60}))};
+ return {format:'sango-scenario',version:2,id:newScenarioId(),sourceScenario:sourceId,name:spec.name+' 副本',description:'',year:spec.year,month:1,day:1,kind:spec.kind,level:3,officerLibrary:currentOfficerLibrary(),factions:[...spec.factions],forces,cities:world.cities.map(c=>({id:c.id,owner:c.owner,...(grain.get(c.id)===undefined?{}:{grain:grain.get(c.id)})})),officers:nationalPersonnel(sourceId,world.cities),diplomacy:openingDiplomacy(sourceId)};
 }
