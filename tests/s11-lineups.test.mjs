@@ -39,6 +39,13 @@ test('only the home force or explicitly named free agents fill each main-campaig
     const a=o.aptitudes;
     if(Math.max(a.spear,a.halberd,a.cavalry,a.archer)>0)assert.ok(troopAptitude(o,u.type)>0,p.key+u.name);
    }
+   if(p.naval){
+    const canSail=u=>lib.officers.find(o=>o.id===u.id).aptitudes.ship>0;
+    // 吴只有五人适合水战，东汉只有两人。两队由擅长水战者领船，其余按登陆分工。
+    const sailors=p.roster.slice(0,6).filter(canSail);
+    assert.equal(sailors.length,p.key==='han-east-river'?2:p.key==='wu-sea'?5:6);
+    assert.ok(p.roster.slice(0,2).every(canSail));
+   }
    assert.deepEqual(p.recruits,recruits);
    assert.deepEqual(p.roles.flatMap(i=>officerTemplate(p.roster[i].id).stratagems),p.orders.split(' '),p.key);
    assert.equal(new Set(p.orders.split(' ')).size,2);
@@ -61,8 +68,11 @@ test('counts use distinct starting jobs, exclude substitutes and never require i
   const han=lineupRole(id('韩信'));
   assert.deepEqual([han.native,han.extra,han.total],[3,0,3]);
   assert.deepEqual([...han.routes.keys()],['戟兵','枪兵','弓弩']);
-  assert.deepEqual([...lineupRole(id('李世民')).routes.keys()],['枪兵','骑兵','弓弩']);
+  assert.deepEqual([...lineupRole(id('李世民')).routes.keys()],['枪兵','骑兵','弓弩','水战']);
   assert.equal(lineupRole(id('岳飞')).native,4);
+  assert.deepEqual(lineupRole(id('刘秀')).routes.get('随船登陆'),['岑彭渡江']);
+  assert.equal(lineupRole(id('刘基')).routes.has('水战'),false);
+  assert.equal(lineupRole(id('薛仁贵')).routes.has('水战'),false);
   assert.equal(lineupRole(id('杨再兴')).native,0);
   assert.equal(lineupRole(id('杨再兴')).extra,2);
   for(const name of ['李信','灌婴','杨再兴'])assert.ok(!officerTemplate(id(name)).bonds.bondSpear);

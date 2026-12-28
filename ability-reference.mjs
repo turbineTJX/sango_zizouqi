@@ -11,8 +11,8 @@ import {TACTICS_BOOK} from './tactics.mjs';
 import {PASSIVES} from './passives.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 import {officerUpgradeId,officerTemplate,scenarioOfficers} from './officer-catalog.mjs';
-import {S11_TRAIT_IDS,TRAIT_DESIGNS} from './data/design/traits.mjs';
-const scenarioTrait=id=>S11_TRAIT_IDS.includes(id)&&scenarioOfficers.some(o=>officerTemplate(o.id)?.traits.includes(id));
+import {S11_AVAILABLE_TRAITS,TRAIT_DESIGNS} from './data/design/traits.mjs';
+const scenarioTrait=id=>S11_AVAILABLE_TRAITS.includes(id)&&scenarioOfficers.some(o=>officerTemplate(o.id)?.traits.includes(id));
 export function abilityReference(kind,id){
 
  if(kind==='bond'||(kind==='trait'&&bondReference(id)))return bondReference(id);
@@ -44,12 +44,14 @@ export function shipLoadoutMarkup(u){
   (orders.length?'　水陆通用 '+links(orders):'')+'</small>';
 }
 export function branchMarkup(u){
+ const profile=officerTemplate(u.id);
+ const duty=profile?.deed?'<small class="s11-role"><b>'+esc(profile.role+' · '+profile.posting)+'</b>　'+esc(profile.deed)+'。'+esc(profile.advice)+'</small>':'';
  const special=unitTactics(u).find(t=>t.special);
  const extra=special?'<small>专属战法 '+abilityButton('tactic',special.id,special.name)+'</small>':'';
  const grid=tacticGrid(u),upgrade=PERSONAL_UPGRADES[u.id]||MOVES[officerUpgradeId(u.id)];
  const weaponId=learnedWeaponTactic(u),weapon=weaponId&&personalTactic(u,weaponId);
  const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
- return '<div class="branch-grid">'+grid.map(({skill,known})=>{
+ return duty+'<div class="branch-grid">'+grid.map(({skill,known})=>{
   return known?abilityButton('tactic',skill.id,skill.name,skill.upgrade?skill.baseName+'由'+skill.upgrade+'进阶为'+skill.name:''):'<span class="muted">'+esc(skill.name)+'（未掌握）</span>';
  }).join('')+'</div>'+extra+(weapon?'<small>兵器战法 '+abilityButton('tactic',weapon.id,weapon.name)+'</small>':'')+shipLoadoutMarkup(u)+(reason?'<small>'+esc(reason)+'</small>':'');
 }
@@ -71,13 +73,13 @@ export function abilityOverview(kind){
  if(kind!=='trait'&&kind!=='stratagem')return null;
  const trait=kind==='trait',hints=trait?TRAIT_HINTS:STRATAGEM_HINTS;
  const sections=trait?TRAIT_GROUPS.map(g=>{
-  const extra=S11_TRAIT_IDS.filter(id=>g.ids.includes(TRAIT_DESIGNS[id].domain==='movement'?'lightMarch':'recruitFill')&&scenarioTrait(id));
+  const extra=S11_AVAILABLE_TRAITS.filter(id=>g.ids.includes(TRAIT_DESIGNS[id].domain==='movement'?'lightMarch':'recruitFill')&&scenarioTrait(id));
   return {...g,ids:[...g.ids,...extra]};
  }):[{name:'全部',ids:Object.keys(STRATAGEMS)}];
  return {overview:true,title:trait?'特性一览':'军略一览',groups:sections.map(({name,ids})=>({name,rows:ids.map(id=>{
   const [label,,details]=abilityReference(kind,id).groups[0].rows[0];
   const names=scenarioOfficers.length?scenarioOfficers.filter(o=>officerTemplate(o.id)?.[trait?'traits':'stratagems'].includes(id)).map(o=>o.name):
    trait?Object.keys(OFFICER_ASSIGNMENTS).filter(k=>OFFICER_ASSIGNMENTS[k].traits.includes(id)).map(k=>OFFICER_DESIGNS[k].name):[];
-  return [label,'',hints[id]||{s11Wuzu:'征募增兵，失败保留八成',s11Coast:'巡备护盾翻倍，延至75天',s11Raid:'轻装提速八成',s11Rush:'急行速度翻倍'}[id],details+(names.length?'\n代表人物　'+names.slice(0,4).join('、'):'')];
+  return [label,'',hints[id]||{s11Wuzu:'征募增兵，失败保留八成',s11Coast:'巡备护盾翻倍，延至75天',s11Raid:'轻装提速八成',s11Rush:'急行速度翻倍'}[id]||details.split(/[；。]/)[0],details+(names.length?'\n代表人物　'+names.slice(0,4).join('、'):'')];
  })}))};
 }

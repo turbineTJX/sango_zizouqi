@@ -1244,6 +1244,8 @@ export const TRAIT_DESIGNS = {
 
 // 剧本限定。沿用征募、巡备和行军结算，保留原产能上限、携粮代价与士气消耗。
 export const S11_TRAIT_IDS=Object.freeze(['s11Wuzu','s11Coast','s11Raid','s11Rush']);
+// 血色衣冠另启用已有的六种事务特性。共用原结算，三国的开放名单保持不变。
+export const S11_AVAILABLE_TRAITS=Object.freeze([...S11_TRAIT_IDS,'taxOrder','talentCalm','defenseDrill','steadyResearch','wallRepair','irrigationYield']);
 TRAIT_DESIGNS.s11Wuzu={
  ...TRAIT_DESIGNS.recruitFill,name:'武卒',tier:'专属',
  work:{...TRAIT_DESIGNS.recruitFill.work,quantity:1.5,capacityMultiplier:2,failureFloor:.8},

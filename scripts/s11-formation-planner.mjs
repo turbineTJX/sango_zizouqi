@@ -48,7 +48,7 @@ function groups(){
   const titles=[...profile.traits.map(k=>TRAIT_DESIGNS[k].name),...profile.stratagems.map(k=>STRATAGEM_DESIGNS[k].name)];
   const gear=Object.keys(S11_OWNERS).filter(k=>S11_OWNERS[k]===Number(id.slice(4))+name(id)).map(k=>treasures[k].name);
   const info=[person.where,...titles,gear.length?'本篇携带 '+gear.join('、'):''].filter(Boolean).join(' · ');
-  $('officer-note').innerHTML='<div><b>'+esc(name(id)+'　'+role.summary)+'</b><p>'+esc(role.note||profile.role)+'</p><small>'+esc(info)+'</small></div><div><b>'+esc(role.special?.name||'首发分工')+'</b><small>'+esc(role.special?.description||role.text)+'</small></div>';
+  $('officer-note').innerHTML='<div><b>'+esc(name(id)+'　'+role.summary)+'</b><p>'+esc(role.job+'　'+profile.deed+'。'+role.note)+'</p><small>'+esc(info)+'</small></div><div><b>'+esc(role.special?.name||'首发分工')+'</b><small>'+esc(role.special?.description||role.text)+'</small></div>';
  }
  variants();
 }
@@ -97,7 +97,10 @@ function member(id){
 function choices(reset=true){
  const list=$('choices'),pos=list.scrollTop,rows=[],words=$('query').value.trim().split(/\s+/);
  const match=text=>words.every(w=>text.includes(w)),allowed=id=>!$('force').value||actor(id).faction===$('force').value;
- const format=id=>name(id)+' '+actor(id).where;
+ const format=id=>{
+  const p=officerTemplate(id);
+  return [name(id),actor(id).where,p.role,p.posting,p.deed,...p.traits.map(k=>TRAIT_DESIGNS[k].name),...p.stratagems.map(k=>STRATAGEM_DESIGNS[k].name)].join(' ');
+ };
  for(const key of ['plans','actors'])$(key).setAttribute('aria-pressed',String(key===mode));
  if(mode==='plans'){
   for(const {title,bond,lead,peers,hint} of scenarioFormations){
@@ -111,7 +114,11 @@ function choices(reset=true){
  }else{
   for(const {id,where} of catalog.values()){
    if(!allowed(id)||!match(format(id)+' '+caps(id)))continue;
-   rows.push(`<article class="spread"><div><b>${esc(name(id))}</b>　<small>${esc(where)}</small><p>${caps(id)||'无原生羁绊'}</p></div>${member(id)}</article>`);
+   const p=officerTemplate(id);
+   const kit=[...p.traits.map(k=>TRAIT_DESIGNS[k].name),...p.stratagems.map(k=>STRATAGEM_DESIGNS[k].name),caps(id)].filter(Boolean);
+   rows.push(`<article><div class="spread"><b>${esc(name(id))} · ${esc(p.role+' · '+p.posting)}</b>${member(id)}</div>
+    <small>${esc(where)}</small><p>${esc(p.deed)}。${esc(p.advice)}</p>
+    <small>${esc(kit.join(' · ')||'无原生羁绊')}</small></article>`);
   }
  }
  $('count').textContent=rows.length+(mode==='plans'?' 组 · 点名字单独加入，换组会替换已选武将':' 人 · 开局归属');

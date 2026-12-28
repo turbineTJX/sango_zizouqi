@@ -79,7 +79,7 @@ try{
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
  assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2,siege:1,ship:1});
  const defenders=saved.cities.find(c=>c.name==='汉中').units;
- assert.equal(saved.officerDataVersion,9);
+ assert.equal(saved.officerDataVersion,10);
  const tactics=['sp11-art-132','phalanx','advanceOrder','discern','spearThrust'];
  assert.deepEqual(defenders.find(u=>u.name==='韩信').tactics,tactics);
  assert.ok(defenders.find(u=>u.name==='韩信').treasureIds.includes('divination'));
@@ -108,6 +108,7 @@ try{
  await page.screenshot({path:join(out,'han-aptitudes.png')});
  await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();
  await page.getByText('约前228',{exact:true}).first().waitFor();
+ assert.match(await page.locator('.info-dossier .s11-role').innerText(),/持重统军.*枪兵、戟兵或弓弩.*井陉背水/);
  await page.screenshot({path:join(out,'han-profile.png')});
  await page.locator('[data-action="campaign-info-page"][data-page="战法"]').click();
  assert.deepEqual(await page.locator('.info-dossier [data-kind="tactic"]').allTextContents(),['背水一战','列阵','奋进','识破','突刺']);
@@ -142,7 +143,7 @@ try{
  assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.screenshot({path:join(out,'lineup-mobile.png')});
  await overview.getByRole('button',{name:'搭档',exact:true}).click();
- assert.equal(await overview.locator('tbody tr').count(),157);
+ assert.equal(await overview.locator('tbody tr').count(),183);
  await filter.fill('韩信 奇兵');
  assert.equal(await overview.locator('tbody tr:visible').count(),1);
  await filter.fill('王审知');

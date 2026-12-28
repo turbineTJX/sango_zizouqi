@@ -85,21 +85,22 @@ export function lineupGuide(){
 // 一个主阵只计一次。换位、改任、单人替补和后备都不额外增加首发套数。
 export function lineupRole(person){
  const profile=officerTemplate(person),o=OFFICER_BY_ID[person];
- if(!o||!profile)return null;
+ if(!o||!profile?.deed)return null;
  const mains=lineupGuide().filter(({p})=>p.key===p.id&&p.roster.slice(0,6).some(u=>u.id===person));
  const native=mains.filter(({p})=>!p.recruits.length).length,extra=mains.length-native;
  const routes=new Map();
  for(const {p} of mains){
   const seat=p.roster.find(u=>u.id===person);
-  const type=seat.ship?'水战':({spear:'枪兵',halberd:'戟兵',cavalry:'骑兵',archer:'弓弩'})[TROOP_DESIGNS[seat.type].family];
+  const type=seat.ship?(o.aptitudes.ship?'水战':'随船登陆'):({spear:'枪兵',halberd:'戟兵',cavalry:'骑兵',archer:'弓弩'})[TROOP_DESIGNS[seat.type].family];
   if(!routes.has(type))routes.set(type,[]);
   routes.get(type).push(p.title);
  }
  const special=S11_TACTICS[profile.specialTactic];
  const summary='本篇首发 '+mains.length+' 套（同势力 '+native+'，需招募 '+extra+'）';
- const note=special?S11_TROOP_ROLES[o.name]:'';
- const text=[summary,note,...[...routes].map(([kind,titles])=>kind+'　'+titles.join('、'))].filter(Boolean).join('\n');
- return {native,extra,total:mains.length,routes,special,note,summary,text};
+ const note=(special&&S11_TROOP_ROLES[o.name])||profile.advice;
+ const job=profile.role+' · '+profile.posting,history=profile.deed;
+ const text=[summary,job+' · '+history+'。',note,...[...routes].map(([kind,titles])=>kind+'　'+titles.join('、'))].filter(Boolean).join('\n');
+ return {native,extra,total:mains.length,routes,special,note,job,history,summary,text};
 }
 export function lineupGroup(person=null,opening=null){
  const entries=lineupGuide().filter(({p})=>!person||p.roster.some(u=>u.id===person));
@@ -112,14 +113,16 @@ export function lineupGroup(person=null,opening=null){
   const note=missing.length?'已有 '+(6-missing.length)+'/6　首发还缺 '+missing.map(u=>u.name).join('、'):'首发六人已齐';
   return {missing:missing.length,row:[row[0],row[1],note+'\n'+row[2],row[3],row[4]]};
  }).filter(e=>e.missing<6).sort((a,b)=>a.missing-b.missing).map(e=>e.row):entries.map(e=>e.row);
- if(!rows.length)return null;
  if(person&&!opening){
   const role=lineupRole(person);
+  if(!role)return null;
   for(const [i,{p,row}] of entries.entries()){
    const index=p.roster.findIndex(u=>u.id===person),seat=p.roster[index];
    rows[i]=[row[0],row[1],(index<6?'首发':'后备')+' · '+lineupTroop(seat)+'　'+row[2],row[3],row[4]];
   }
-  rows.unshift([OFFICER_BY_ID[person].name+' · 兵种定位','',role.summary,role.text.split('\n').slice(1).join('\n')||'本篇仅列为后备，未计入首发。']);
+  const access=role.total?role.summary:entries.length?'只列后备或变式，未计首发':'未列入本篇推荐阵容，可自行编组';
+  rows.unshift([OFFICER_BY_ID[person].name+(entries.length?' · 兵种定位':' · 用人定位'),'',role.job+'　'+access,role.text.split('\n').slice(1).join('\n')]);
  }
+ if(!rows.length)return null;
  return {name:'阵容',search:'查势力、武将、兵种或阵名',rows};
 }

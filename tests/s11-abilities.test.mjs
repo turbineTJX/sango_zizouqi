@@ -58,9 +58,16 @@ test('each SP11 identity has legal personal branches, attainable upgrades and fi
     const other=profile.counterpart;
     if(other){
      peers.add(other);
-     assert.deepEqual(officerTraits(u),officerTraits({id:other}));
+     const duties={曹植:['steadyResearch'],张华:['relayCargo']};
+     assert.deepEqual(officerTraits(u),duties[name]||officerTraits({id:other}));
      assert.deepEqual(officerStratagems(id),officerStratagems(other));
-     assert.deepEqual(bondCaps(u),bondCaps({id:other}));
+     const local={
+      袁绍:{bondWarlord:1,bondArcher:1},夏侯惇:{bondSpear:1,bondVanguard:1},
+      司马炎:{bondWarlord:1},曹丕:{bondWarlord:1},
+      孙策:{bondFleet:1,bondDuel:1,bondVanguard:3},太史慈:{bondRider:1,bondArcher:2,bondDuel:1},
+      赵云:{bondTiger:2,bondEscape:2,bondRider:1,bondArcher:1}
+     };
+     assert.deepEqual(bondCaps(u),local[name]||bondCaps({id:other}));
      assert.equal(officerUpgradeId(id),officerUpgradeId(other));
     }
     const upgraded=new Set();
@@ -151,7 +158,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
  withOfficerLibrary(library(...own,...rival),()=>{
   const entries=names=>names.map(n=>({id:actor(n).id,type:actor(n).type,troops:3000,level:5,retreatAt:null}));
   const state=generateBattle({terrain:'land',seed:1227,ownTeam:entries(own),enemyTeam:entries(rival)});
-  assert.equal(state.officerDataVersion,9);
+  assert.equal(state.officerDataVersion,10);
   const b=state.battle;
   assert.equal(lockDeployment(b),null);
   assert.equal(sideBondDetails(b,0).bondRider.partnerPoints,1);
@@ -164,7 +171,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
   second.status=status;
   const step=b=>stepBattle(b,{aiSides:[0,1]});
   for(let n=0;n<40&&!b.result;n++)step(b);
-  const old=structuredClone(state);old.officerDataVersion=8;
+  const old=structuredClone(state);old.officerDataVersion=9;
   const original=structuredClone(old);
   assert.throws(()=>validateSave(old),/武将数据版本/);
   assert.deepEqual(old,original);

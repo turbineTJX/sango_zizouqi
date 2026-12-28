@@ -26,7 +26,7 @@ import {campaignCurrentStatus,factionBattles,armyDestinationLabel,personnelPosit
 import {officerActivityMarkup,siteActivityMarkup} from './officer-activity-view.mjs';
 import {unitAttributes,ATTRIBUTE_LABELS} from './unit-stats.mjs';
 import {FACTIONS,TROOPS} from './engine.mjs';
-import {OFFICER_BY_ID,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,officerTemplate,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
 import {officerYear} from './officer-library-data.mjs';
 import {OFFICER_STATS} from './strategic-roster.mjs';
 import {unitTactics} from './tactics.mjs';
@@ -129,8 +129,9 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  }
  if(type==='unit'||type==='officer')sections.push(section('treasure','宝物',treasureUnitMarkup(entry.unit,{manage:isPlanning(s)&&entry.faction===playerFaction(s)})));
  if((type==='unit'||type==='officer')&&OFFICER_BY_ID[id]?.s11Dates){
-  const o=OFFICER_BY_ID[id];
-  sections.push(section('historicalProfile','人物资料',fields([
+  const o=OFFICER_BY_ID[id],profile=officerTemplate(id);
+  const advice=profile?.deed?'<p class="s11-role"><b>'+esc(profile.role+' · '+profile.posting)+'</b>　'+esc(profile.deed)+'。'+esc(profile.advice)+'</p>':'';
+  sections.push(section('historicalProfile','人物资料',advice+fields([
    ['字',esc(o.courtesy||'未载')],['性别',o.sex===1?'女':o.sex===0?'男':'未载'],
    ['性格',esc(PERSONALITY_NAMES[o.personality])],['义理',esc(RIGHTEOUSNESS_NAMES[o.righteousness])],['相性',esc(o.compatibility)],
    ['常用兵种',esc(TROOPS[o.type]?.name)],['出生年',officerYear(o,'birthYear')],['死亡年',officerYear(o,'deathYear')]

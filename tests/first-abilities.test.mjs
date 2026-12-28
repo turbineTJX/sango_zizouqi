@@ -6,7 +6,7 @@ import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
 import {HAN_REGIONAL,regionalOfficerId} from '../data/design/han-regional.mjs';
 import {RANDOM_OFFICER_TEMPLATES} from '../data/design/random-officers.mjs';
 import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
-import {S11_TRAIT_IDS} from '../data/design/traits.mjs';
+import {S11_AVAILABLE_TRAITS} from '../data/design/traits.mjs';
 import {S11_ELITE,s11Identity,s11Template} from '../data/design/s11-abilities.mjs';
 import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
@@ -27,7 +27,7 @@ import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 // Only shipping data here. Validate actual units and instructions in addition to catalogue sizes.
 const only=(ids,allowed)=>assert.ok(ids.length<=1&&ids.every(id=>allowed.includes(id)),JSON.stringify(ids));
 function checkProfile({traits=[],stratagems=[],bonds={},specialTactic},o=null){
- only(traits,o?[...TRAIT_IDS,...S11_TRAIT_IDS]:TRAIT_IDS);
+ only(traits,o?[...TRAIT_IDS,...S11_AVAILABLE_TRAITS]:TRAIT_IDS);
  only(stratagems,STRATAGEM_IDS);
  assert.ok(Object.keys(bonds).length<=4&&Object.keys(bonds).every(id=>BOND_IDS.includes(id)));
  if(o)assert.equal(specialTactic??null,S11_ELITE.includes(s11Identity(o))?'sp11-art-'+Number(o.id.slice(4)):null);

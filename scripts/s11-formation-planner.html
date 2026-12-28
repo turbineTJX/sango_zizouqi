@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>血色衣冠 · 名将兵种与阵容</title>
+<title>血色衣冠 · 全员定位与阵容</title>
 <style>
 :root{color-scheme:light;--ink:#1a3633;--gray:#5c6962;--gold:#a77236;--line:#d9d6c9;--red:#993e2f;--paper:#fffdf7}
 *{box-sizing:border-box}
@@ -83,7 +83,7 @@ th:last-child,td:last-child{text-align:right}
 #kit-index td:last-child{max-width:38em}
 @media(max-width:850px){#officer-note{grid-template-columns:1fr;gap:8px}#guide .heading .tools{width:100%}#guide select{max-width:100%;flex:auto}#kit-index th:nth-child(4),#kit-index td:nth-child(4){display:none}}
 </style>
-<header><div><div><small>三国君临　／　阵容试搭</small><h1>血色衣冠 · 名将兵种与阵容</h1></div><select id="scenario" aria-label="选择剧本"></select></div></header>
+<header><div><div><small>三国君临　／　阵容试搭</small><h1>血色衣冠 · 全员定位与阵容</h1></div><select id="scenario" aria-label="选择剧本"></select></div></header>
 <main>
 <section id="guide">
 <div class="heading"><h2>按武将看打法</h2><div class="tools"><select id="general" aria-label="选择首发武将"></select><select id="group" aria-label="本篇势力与阵容"></select><select id="variant" aria-label="主阵与变式"></select></div></div>
@@ -110,7 +110,7 @@ th:last-child,td:last-child{text-align:right}
 <div class="grid">
 <section>
 <div class="tools"><button id="plans">搭档</button><button id="actors">武将</button><select id="force" aria-label="按开局势力筛选"></select></div>
-<input id="query" type="search" aria-label="搜索" placeholder="搜索阵名、人物、城池或羁绊，可用空格组合">
+<input id="query" type="search" aria-label="搜索" placeholder="搜索姓名、事迹、职责、城池或羁绊">
 <div class="heading"><small id="count"></small><span id="notice" role="status"></span></div>
 <div id="choices"></div>
 </section>

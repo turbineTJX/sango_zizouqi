@@ -39,7 +39,7 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    for(const roster of cities)assert.ok(canPair(roster),roster[0].cityId);
    assert.equal(cities.filter(roster=>canPair(roster.filter(o=>o.troops>0))).length,52);
   }
-  assert.equal(scenarioFormations.length,d.name.endsWith('三军夺帅')?158:157);
+  assert.equal(scenarioFormations.length,183);
   for(const {title,bond,lead,peers} of scenarioFormations){
    types.add(bond);
    const n=officerTemplate(lead).bonds[bond];
@@ -56,7 +56,7 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    }
   }
  });
- assert.deepEqual([pairs.size,types.size,people.size],[263,29,312]);
+ assert.deepEqual([pairs.size,types.size,people.size],[291,29,347]);
  assert.equal(scenarioFormations.length,0);
  assert.ok(!bondOverview().groups.some(g=>g.name==='阵容'));
 });
@@ -91,12 +91,13 @@ test('a non-holder can discover their partner without acquiring a personal bonus
 
 test('SP11 plans count each optional companion once and respect the named core, even at five points',()=>{
  withOfficerLibrary(doc.officerLibrary,()=>{
-  const units=team('武曌','萧绰','吕雉'),b=battle(units),key='bondHeroine';
+  assert.equal(sideBondDetails(battle(team('武曌','萧绰','吕雉')),0).bondHeroine.partnerPoints,undefined);
+  const units=team('萧绰','武曌','吕雉','韩德让','耶律斜轸'),b=battle(units),key='bondHeroine';
   const summary=()=>sideBondDetails(b,0)[key];
   assert.equal(summary().points,5);
   assert.equal(summary().missing,'秦良玉');
   assert.equal(rank(b,0,key),3);
-  units.push({...units[2]},...team('秦良玉'));
+  units.push({...units[3]},...team('秦良玉'));
   assert.equal(summary().points,7);
   assert.equal(summary().partnerPoints,2);
   assert.equal(rank(b,0,key),4);

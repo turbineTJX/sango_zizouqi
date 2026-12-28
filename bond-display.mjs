@@ -19,7 +19,8 @@ function formationButton(person,opening){
   else groups.push(guide);
  }
  if(!groups.length)return '';
- const label=person&&guide?'首发 '+lineupRole(person).total+' 套 · 搭档 '+rows.length+' 组':(guide?'配阵':'搭档')+' '+(rows.length+(guide?.rows.length||0));
+ const role=person&&guide&&lineupRole(person);
+ const label=role?(role.total?'首发 '+role.total+' 套':'用人定位')+(rows.length?' · 搭档 '+rows.length+' 组':''):(guide?'配阵':'搭档')+' '+(rows.length+(guide?.rows.length||0));
  const data={overview:true,title:person?'搭档与阵容':'首发配阵',groups};
  return ` <button class="text-button" data-formations data-action="text-details" data-details="${esc(JSON.stringify(data))}">${label}</button>`;
 }
