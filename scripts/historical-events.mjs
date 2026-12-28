@@ -26,7 +26,7 @@ function rulerHistory({snapshots,changes,rulerChanges}){
  return (f,day)=>f==='neutral'?'中立':history.get(f)?.findLast(r=>r.day<=day)?.name;
 }
 
-function cooperation(saves,lordAt,date){
+function cooperation(saves,lordAt,date,battles){
  const name='孙刘军事合作',years=[...saves.keys()].map(y=>typeof y==='number'?y+'年':y).join('、');
  const scope=years?'仅核对'+years+'存档时点及留档契约。':'未提供外交存档。';
  const candidates=[];
@@ -52,8 +52,21 @@ function cooperation(saves,lordAt,date){
       (c.arrivedDay?'，'+date(c.arrivedDay)+'援军抵达':'');
      const sides=ruler(a)+'与'+ruler(b);
      const place=sites.length?'（约定城池为'+sites.join('、')+'）':'';
-     candidates.push({day:signedDay,opening:signedDay===1&&(day===1||pact.initial),
-      text:date(signedDay)+sides+action+place+'。'});
+     let evidence='';
+     if(c.kind==='alliance'&&c.enemy&&cao(ruler(c.enemy))){
+      evidence='约定共同应对曹操。';
+      // A promise is not a battle. Require actual encounters with the
+      // named enemy by both signatories while the agreement was in force.
+      if(['active','expired'].includes(c.status)&&c.effectiveDay<day){
+       const engagements=factions.map(id=>battles.find(b=>b.day>=c.effectiveDay&&b.day<=c.untilDay&&b.day<day&&
+        b.sides?.includes(id)&&b.sides.includes(c.enemy)&&b.lords[b.sides.indexOf(id)]===ruler(id)&&
+        cao(b.lords[b.sides.indexOf(c.enemy)])));
+       if(engagements.every(Boolean))evidence+='生效后双方分别对曹接战，'+engagements.map((b,i)=>
+        date(b.day)+ruler(factions[i])+'参加'+(b.name||'战斗')).join('，')+'。分开统计，不能据此认定联军会战。';
+      }
+     }
+     candidates.push({day:signedDay,asOf:day,opening:signedDay===1&&(day===1||pact.initial),
+      text:date(signedDay)+sides+action+place+'。'+evidence});
     }else if(c.kind==='deploy'&&party(c.from,day)&&!party(c.to,day)&&c.enemy&&status==='signed'&&
      c.status==='active'&&c.arrivedDay<=day&&c.effectiveDay<=day&&c.untilDay>=day){
      aid.push(c);
@@ -70,7 +83,7 @@ function cooperation(saves,lordAt,date){
     (lordAt(a.to,day)??a.to)+'，共同应对'+(lordAt(a.enemy,day)??a.enemy)+'。未据此认定结盟。'});
   }
  }
- const first=candidates.sort((a,b)=>a.day-b.day)[0];
+ const first=candidates.sort((a,b)=>a.day-b.day||(b.asOf??b.day)-(a.asOf??a.day))[0];
  return first?observed(name,first.opening,first.text+scope):unseen(name,'未见孙氏与刘备签订同盟、军援约定，或同期援助同一方抵御同一敌手。'+scope);
 }
 
@@ -145,7 +158,7 @@ export function historicalEvents(report,saves){
   combat('曹袁',yuan),
   foothold('孙氏据江东','ruler',c=>c.ruler+'据'+c.east.join('、'),'孙氏同一主君在建业、吴、会稽中占两城'),
   takeover('曹军南下荆州',jing,cao),
-  cooperation(saves,lordAt,date),
+  cooperation(saves,lordAt,date,battles),
   combat('曹孙',sun),
   combat('曹刘',name=>name==='刘备'),
   ...(report.rulerChanges?.length?[observed('主君更替',false,'按首次观测的清晨记录。'+

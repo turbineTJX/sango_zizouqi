@@ -73,6 +73,17 @@ test('孙刘只承认留档实约，排除友好、互不侵犯、拟议、失�
  assert.match(cooperation(aid).detail,/刘备支援孙坚，目标为新野，190年12月3日援军抵达/);
 });
 
+test('孙刘同盟对曹须有指定敌手，分别接战须核对双方开战日与实际阵营',()=>{
+ const r=report(),s=saves(pact('alliance','sun','liu',{enemy:'cao',untilDay:350,status:'expired'}));
+ const evidence=()=>byName(historicalEvents(r,s),'孙刘军事合作').detail;
+ const fight=(id,day,name)=>({sides:[id,'cao'],lords:[rulers[id],'曹操'],day,name});
+ r.battles=[fight('sun',330,'曲阿港口战'),fight('liu',301,'盟前战'),fight('liu',351,'盟后战'),fight('biao',312,'他军之战')];
+ assert.match(evidence(),/约定共同应对曹操/);
+ assert.doesNotMatch(evidence(),/分别对曹接战/);
+ r.battles.push(fight('liu',350,'汝南攻守战'));
+ assert.match(evidence(),/分别对曹接战.*孙坚参加曲阿港口战.*刘备参加汝南攻守战.*不能据此认定联军会战/);
+});
+
 test('共同军援要求存档见双方已经抵达，同期援同一方且敌手相同',()=>{
  const help=(from,extra={},to='biao')=>pact('deploy',from,to,{enemy:'cao',targetId:'xinye',arrivedDay:312,...extra});
  const a=help('sun');
