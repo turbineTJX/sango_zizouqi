@@ -42,7 +42,10 @@ export function officerReturnCity(s,unit,faction){
 export function sendOfficerHome(s,unit,faction,location,{edge=null,reason='返城',transferOrigin}={}){
  delete unit.mission;
  const destination=officerReturnCity(s,unit,faction);
- if(!destination){unit.troops=0;unit.wounded=0;s.campaign.domestic.people.push({id:unit.id,unit,cityId:location,status:'FREE',debutDay:s.campaign.day,travel:null});const r=s.campaign.talent.records[unit.id];r.phase='WAIT';r.phaseUntilDay=s.campaign.day+OFFICER_FATE_RULES.noHomeWaitDays;r.hardWaitUntilDay=r.phaseUntilDay;return null;}
+ if(!destination){
+  const history=s.campaign.talent.records[unit.id].defeatHistory,defeat=s.campaign.talent.defeats[faction];
+  if(defeat&&!history.some(h=>h.eventId===defeat.eventId))history.push({...defeat});
+  unit.troops=0;unit.wounded=0;s.campaign.domestic.people.push({id:unit.id,unit,cityId:location,status:'FREE',debutDay:s.campaign.day,travel:null});const r=s.campaign.talent.records[unit.id];r.phase='WAIT';r.phaseUntilDay=s.campaign.day+OFFICER_FATE_RULES.noHomeWaitDays;r.hardWaitUntilDay=r.phaseUntilDay;return null;}
  const options=[];
  for(const end of edge?[edge.from,edge.to]:[location]){
   const route=findCampaignRoute(s,end,destination.id);if(!route)continue;

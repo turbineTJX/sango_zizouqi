@@ -31,6 +31,7 @@ self.onmessage=async({data})=>{
   if(state.campaign?.scenarioDocument){
    const {restoreCustomScenario}=await import('./national-scenarios.mjs');restoreCustomScenario(state.campaign);
   }
+  if(state.campaign.revolts?.foundings.length)(await import('./revolt-state.mjs')).restoreHouses(state.campaign);
   const day=state.campaign.day;
   const result=operation==='begin'?engine.beginExecution(state):engine.advanceCampaignDay(state);
   // Finish the usual autosave preparation on this detached world. The UI

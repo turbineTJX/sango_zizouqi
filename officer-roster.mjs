@@ -1,3 +1,4 @@
+import {officerAmbition} from './revolt-state.mjs';
 import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup} from './aptitude-display.mjs';
 import {officerYear} from './officer-library-data.mjs';
@@ -39,7 +40,7 @@ export function officerProfileMarkup(u,scores={},types={}){
  if(!u||!Object.hasOwn(OFFICER_BY_ID,u.id))return '';
  const facts=[
   ['性格',traitName(PERSONALITY_NAMES,u.personality)],
-  ['义理',traitName(RIGHTEOUSNESS_NAMES,u.righteousness)],
+  ['义理',traitName(RIGHTEOUSNESS_NAMES,u.righteousness)],['野心',officerAmbition(u.id)],
   ['相性',u.compatibility??'未载'],['性别',u.sex===0?'男':u.sex===1?'女':'未载'],
   ['出生年',officerYear(u,'birthYear')],['死亡年',officerYear(u,'deathYear')]
  ];

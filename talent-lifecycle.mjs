@@ -1,6 +1,7 @@
 import {trackOfficeDay,reviewCareer,presentPetitions} from './officer-career.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {conquerTreasures,followTreasureOfficerFaction} from './treasures.mjs';
+import {REVOLT_RULES} from './data/design/talent-loyalty.mjs';
 import {workProfile,workQuantity} from './work-traits.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
@@ -273,6 +274,40 @@ function seekFirstPost(s,p,r){
   break;
  }
 }
+// Displaced officers can seek a new patron. A surviving former ruler or an
+// old comrade is a reason to travel, not a substitute for a paid appointment.
+function seekRefuge(s,p,r){
+ const loss=r.defeatHistory.at(-1),now=day(s);
+ if(!loss||now<p.debutDay||now<r.hardWaitUntilDay||now-p.debutDay>REVOLT_RULES.refugeDays||
+    loss.defeatedTurn<Math.floor((p.debutDay-1)/10)-1||cityBesieged(s,p.cityId))return false;
+ if(Object.values(data(s).projects).some(q=>q.personId===p.id&&q.state!=='CLOSED'&&now-q.lastContactDay<=30)||
+    s.campaign.domestic.assignments.some(a=>(a.action||a.proposal?.pick)?.targetId===p.id))return true;
+ const context=talentContext(s),patron=context.serving.get(loss.formerLordId)?.faction;
+ const here=mapNode(s,p.cityId);
+ const seats=[];
+ for(const seat of s.cities){
+  const f=seat.owner;
+  if(f==='neutral'||!isMainCity(seat)||cityBesieged(s,seat.id)||now<(r.rejoinBlocks[f]||0))continue;
+  const w=willingness(s,p.id,f,context,seat.id);
+  if(w.W<60)continue;
+  const score=w.W+(patron===f&&relation(s,p.id,loss.formerLordId)>=70?35:0)-
+   Math.hypot(seat.x-here.x,seat.y-here.y)/6;
+  seats.push({seat,score});
+ }
+ for(const {seat} of seats.sort((a,b)=>b.score-a.score||a.seat.id.localeCompare(b.seat.id))){
+  const path=findCampaignRoute(s,p.cityId,seat.id);
+  if(!path||!path.every((to,i)=>legalRoad(s,path[i-1]??p.cityId,to)))continue;
+  r.phase='SEEK';r.phaseUntilDay=now+TALENT_RULES.seekDays;r.hardWaitUntilDay=0;
+  if(!path.length){
+   if(!data(s).knowledge[seat.owner]?.[p.id]?.locationConfirmed)discoverTalent(s,p.id,seat.owner);
+  }else{
+   p.travel={path,progress:0,remainingDays:Math.ceil(roadCost(s,p.cityId,path[0])/lightPersonnelSpeed(p))};
+   invalidateLocation(s,p.id,p.cityId);
+  }
+  return true;
+ }
+ return false;
+}
 function moveFreePerson(s,p){
  const routes=new Map([[p.cityId,[]]]),queue=[p.cityId];
  while(queue.length){const current=queue.shift(),path=routes.get(current);if(path.filter(id=>!isJunction(s,id)).length>=2)continue;
@@ -285,7 +320,13 @@ function moveFreePerson(s,p){
  choices.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));const pick=choices[0];
  if(pick?.path.length){p.travel={path:pick.path,progress:0,remainingDays:Math.ceil(roadCost(s,p.cityId,pick.path[0])/lightPersonnelSpeed(p))};invalidateLocation(s,p.id,p.cityId);return true;}return false;
 }
-function freeOfficer(s,o,{hardDays=60,defeat=null}={}){
+export function departForFrontier(s,o,path,hardDays){
+ freeOfficer(s,o,{hardDays,departing:true});
+ const p=s.campaign.domestic.people.find(p=>p.id===o.unit.id);
+ p.travel={path:[...path],progress:0,remainingDays:Math.ceil(roadCost(s,p.cityId,path[0])/lightPersonnelSpeed(p))};
+ invalidateLocation(s,p.id,p.cityId);
+}
+function freeOfficer(s,o,{hardDays=60,defeat=null,departing=false}={}){
  followTreasureOfficerFaction(s,o.unit.id,'neutral');
  const t=data(s),r=record(s,o.unit.id);s.campaign.idle=s.campaign.idle.filter(x=>x!==o);
  // A former employee cannot retain a staffing promise after leaving service.
@@ -302,6 +343,7 @@ function freeOfficer(s,o,{hardDays=60,defeat=null}={}){
   else {p.state='PAUSED';p.reason='hardWait';}
  }
  (t.knowledge[o.faction]??={})[o.unit.id]={discovered:true,lastKnownCityId:o.location,lastSeenDay:day(s),locationConfirmed:true,lastReportedAttitude:'waiting'};
+ if(departing)return;
  report(s,defeat?'displaced':'resigned',o.unit.id,`${o.unit.name}${defeat?'因势力灭亡流离在野':'因忠诚低辞官'}，整理${hardDays}天后再考虑出仕。`,o.faction);
 }
 export function noteTalentCityCapture(s,oldFaction,newFaction,eventId){if(oldFaction==='neutral'||data(s).defeats[oldFaction]?.eventId===eventId)return;conquerTreasures(s,oldFaction,newFaction,eventId);data(s).defeats[oldFaction]={oldFactionId:oldFaction,formerLordId:factionLord(s,oldFaction),defeatingFactionId:newFaction,defeatedTurn:talentTurn(s),eventId};}
@@ -391,7 +433,10 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   const r=record(s,p.id);if(['DEAD','CAPTIVE','EXCLUDED'].includes(p.status))continue;
   if(p.status==='NOT_DEBUTED'){if(day(s)<p.debutDay)continue;p.status='FREE';}
   if(p.travel){let budget=lightPersonnelSpeed(p);while(p.travel&&budget>0){const t=p.travel,next=t.path[0];if(!legalRoad(s,p.cityId,next))break;const cost=roadCost(s,p.cityId,next),used=Math.min(budget,cost-t.progress);t.progress+=used;budget-=used;if(t.progress>=cost){p.cityId=t.path.shift();t.progress=0;if(!t.path.length){p.travel=null;r.phaseUntilDay=day(s)+(r.phase==='SEEK'?180:randomInt(s,6,18)*10);}}if(p.travel)p.travel.remainingDays=Math.max(1,Math.ceil((roadCost(s,p.cityId,p.travel.path[0])-p.travel.progress)/lightPersonnelSpeed(p)));}continue;}
-  if(day(s)%10===0)seekFirstPost(s,p,r);
+  if(day(s)%10===0){
+   if(r.defeatHistory.length&&seekRefuge(s,p,r))continue;
+   seekFirstPost(s,p,r);
+  }
   if(day(s)%10||day(s)+1<r.phaseUntilDay||day(s)+1<r.hardWaitUntilDay)continue;
   if(r.phase==='WAIT'){r.phase='SEEK';r.phaseUntilDay=day(s)+180;if(r.hardWaitUntilDay){r.hardWaitUntilDay=0;moveFreePerson(s,p);}for(const [f,k]of Object.entries(t.knowledge))if(k[p.id]?.locationConfirmed)report(s,'seeking',p.id,`${OFFICER_BY_ID[p.id].name}开始求仕。`,f);}
   else {

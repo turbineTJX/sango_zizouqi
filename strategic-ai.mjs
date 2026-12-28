@@ -16,7 +16,7 @@ import {rearOperatingSurplus,mayReleaseRearWorker,frontlineDemand} from './ai-po
 import {newCoordination,validateCoordination} from './ai-policy/chronicle.mjs';
 import {musterMacroDefense,reviewMacroDefense,waitingForCityRelief} from './ai-policy/macro-defense.mjs';
 import {cityFoodRelief,planCommitsCityResources} from './ai-policy/food-relief.mjs';
-import {activeConcentration,adoptConcentration,progressConcentrations,validateConcentrations} from './strategic-concentration.mjs';
+import {closeConcentration,activeConcentration,adoptConcentration,progressConcentrations,validateConcentrations} from './strategic-concentration.mjs';
 import {planBanditExpedition} from './ai-policy/bandit-expedition.mjs';
 import {isAITurnStart} from './ai-turn.mjs';
 import {gateDurability} from './building-durability.mjs';
@@ -50,7 +50,7 @@ import {cityPersonnel,residentOfficer} from './city-personnel.mjs';
 import {canTrain,canRefill,assignmentFor,pendingDomesticOrder,reservedMen,cityFoodReserve} from './domestic-state.mjs';
 import {DIRECTIONS,ACTIONS} from './domestic-designs.mjs';
 import {removeDomesticOrder} from './domestic-appointments.mjs';
-import {nationalScenario} from './national-scenarios.mjs';
+import {campaignFactions} from './revolt-state.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {armyWaitingOrder,CAMPAIGN,armyBattle as fighting} from './campaign-state.mjs';
 import {requestFactionOrder} from './strategic-orders.mjs';
@@ -349,9 +349,13 @@ function usefulOperationObservation(s,{proposal,front,measured},review){
   reason:observation.changedFront?'已观察的城战或领土变化使旧驻军报告不足以决定下一步，实际侦察核实可进攻机会；不预先视为空城':'现有部队与粮道已具备条件，实际侦察若确认旧报告即可重新核对进攻；不提前承诺战果',
   evidence:{attackPower:f.fieldPower,reportedDefense:defense,uncertainDefense:f.defense,scoreIfConfirmed:result.score,payoffIfConfirmed:result.payoff}};
 }
+export function newFactionAI(s,f){
+ const personality=OFFICER_BY_ID[factionLord(s,f)]?.personality;
+ return {style:personality===2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.length,s.cities.filter(c=>c.owner===f).length)};
+}
 export function initializeStrategicAI(s){
- const factions=nationalScenario(s.campaign.scenarioId).factions.filter(f=>isAIControlled(s,f));
- s.campaign.ai={version:STRATEGIC_AI.version,coordination:newCoordination(),temperamentSeed:(s.seed^0x5e73b91d)>>>0,algorithms:strategicAlgorithmProfile({...PLANNING.algorithms,selector:'faction-methods-v1',offensiveEvaluator:'action-purpose-v1'}),lastPlanDay:0,lastEconomyTurn:0,nextPlanId:1,nextSupportId:1,plans:[],supports:[],staffing:[],concentrations:[],cities:{},factions:Object.fromEntries(factions.map(f=>{const personality=OFFICER_BY_ID[factionLord(s,f)]?.personality;return [f,{style:personality===2?'cautious':personality===4?'bold':'balanced',lastReviewTurn:0,temperament:null,stance:'develop',strategy:newFactionStrategy(s.cities.length,s.cities.filter(c=>c.owner===f).length)}];})),decisions:[]};
+ const factions=campaignFactions(s.campaign).filter(f=>isAIControlled(s,f));
+ s.campaign.ai={version:STRATEGIC_AI.version,coordination:newCoordination(),temperamentSeed:(s.seed^0x5e73b91d)>>>0,algorithms:strategicAlgorithmProfile({...PLANNING.algorithms,selector:'faction-methods-v1',offensiveEvaluator:'action-purpose-v1'}),lastPlanDay:0,lastEconomyTurn:0,nextPlanId:1,nextSupportId:1,plans:[],supports:[],staffing:[],concentrations:[],cities:{},factions:Object.fromEntries(factions.map(f=>[f,newFactionAI(s,f)])),decisions:[]};
 }
 export function setFactionStrategies(s,choices){
  const {ai,phase,day,startDay=1}=s.campaign;
@@ -662,6 +666,23 @@ function refreshCityIntentFacts(s,faction){
   }
   ai.cities[c.id]={faction,role,defenseNeed:Math.ceil(Math.max(0,reserveNeed(s,c,threat))),goldNeed:required?.gold||0,grainNeed:Math.ceil(Math.max(required?.grain||0,2500,cityFoodReserve(s,c,ECONOMY_RULES.ai.foodReserveDays)+c.budget.grainReserve+plannedGrain(s,c.id),homeFood(s,c)+plannedGrain(s,c.id))),manpowerNeed:Math.max((required?.manpower||0)-reservedMen(c),['front','staging','recovery'].includes(role)&&c.units.length?musterReserve():0),updatedDay:s.campaign.day};
  }
+}
+// A change of allegiance releases reservations. Do not issue new movement
+// orders to the old faction's field armies during end-of-turn settlement.
+export function releaseRevoltCommitments(s,parent,cityId,residents){
+ const ai=s.campaign.ai,reason='将领离任，解除原调度';
+ const lost=p=>p.faction===parent&&p.officerIds.some(id=>residents.has(id));
+ ai.staffing=ai.staffing.filter(p=>!residents.has(p.officerId));
+ ai.supports=ai.supports.filter(p=>!lost(p));
+ for(const m of frontlineMissions(s,parent))if(m.cityId===cityId||lost(m))closeFrontlineMission(s,m,'cancelled',reason);
+ for(const p of ai.concentrations)if(lost(p)||p.faction===parent&&p.staging===cityId)closeConcentration(s,p,'cancelled',reason);
+ for(const p of ai.plans)if(!['complete','cancelled'].includes(p.phase)&&
+    (lost(p)||p.faction===parent&&(p.staging===cityId||p.phase==='consolidate'&&p.target===cityId))){
+  Object.assign(p,{phase:'cancelled',updatedDay:s.campaign.day,reason,reserves:{},repairSince:null});
+  const goal=ai.factions[parent]?.strategy.goal;
+  if(goal?.planId===p.id)Object.assign(goal,{status:'cancelled',reason});
+ }
+ if(cityId)delete ai.cities[cityId];
 }
 function cancelPlan(s,p,reason){
  const operational=p.phase!=='consolidate';
@@ -1858,7 +1879,7 @@ function policy_planStrategicAI(s){
 }
 export function validateStrategicAI(s){
  const ai=s.campaign.ai,fail=(ok,msg='战略AI存档无效')=>{if(!ok)throw new Error(msg);},int=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
- const factions=nationalScenario(s.campaign.scenarioId).factions.filter(f=>isAIControlled(s,f));
+ const factions=campaignFactions(s.campaign).filter(f=>isAIControlled(s,f));
  fail(ai?.version===STRATEGIC_AI.version,'战略AI存档版本不兼容，请重新开始');fail(!Object.hasOwn(ai,'treasuries'));
  fail(ai.algorithms&&typeof ai.algorithms==='object');
  strategicAlgorithmProfile(ai.algorithms);

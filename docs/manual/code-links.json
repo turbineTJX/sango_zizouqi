@@ -231,6 +231,26 @@
       ]
     },
     {
+      "name": "自立与反叛",
+      "sources": [
+        "officer-revolt.mjs",
+        "revolt-state.mjs",
+        "data/design/talent-loyalty.mjs"
+      ],
+      "actions": [
+        "全 AI 观察",
+        "查阅人物与部队",
+        "任命或更换太守",
+        "解除太守",
+        "安排人才工作",
+        "从现有部队出征",
+        "处理奏报",
+        "查看整局结果",
+        "读取存档",
+        "导入文件"
+      ]
+    },
+    {
       "name": "人才工作",
       "sources": [
         "war-recovery.mjs",

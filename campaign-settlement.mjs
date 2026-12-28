@@ -5,7 +5,7 @@ import {battleVisible} from './strategic-vision.mjs';
 import {rationStrength,baggagePortion} from './army-supply.mjs';
 import {dispatchWithdrawn,nearestRetreat,diplomaticRetreat} from './strategic-retreat.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {factionHasMainCity} from './city-classification.mjs';
+import {isMainCity,factionHasMainCity} from './city-classification.mjs';
 import {resolveOfficerLoss,removeOfficer,sendOfficerHome,roadEdgeForArmy,displaceCityOfficers,cityCaptureContext} from './officer-fates.mjs';
 import {settleCapturedWounded,battleWoundCustody,woundPoolFaction} from './battle-aftermath.mjs';
 import {receiveResidentWounded} from './city-wounded.mjs';
@@ -66,6 +66,8 @@ function splitRetreatingArmy(s,a){
 }
 export function recordOccupation(s,c,previous,eventId,armies,resources){
  const from=FACTIONS[previous]?.name||'中立',owner=FACTIONS[c.owner].name;
+ const leader=armies.find(a=>a.faction===c.owner)?.leader;
+ if(s.campaign.revolts&&isMainCity(c)&&OFFICER_BY_ID[leader])s.campaign.revolts.commands[c.id]={day:s.campaign.day,leader,faction:c.owner,neutral:previous==='neutral'};
  const amounts=r=>`${r.gold}金、${r.grain}粮、${r.manpower}预备兵`;
  for(const faction of new Set([previous,c.owner]))if(faction&&faction!=='neutral'){
   const members=armies.filter(a=>a.faction===faction),officerId=OFFICER_BY_ID[members[0]?.leader]?members[0].leader:null;

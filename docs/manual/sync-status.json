@@ -79,9 +79,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:59.752Z",
-      "note": "重拍共用首页，复核桃园教学的委任、布阵、军略及战报，战役教学的合肥开战、守城和战果。两项均不经过普通模式剧本列表。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "peach",
         "selection"
@@ -167,9 +167,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:23:03.042Z",
-      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
         "selection"
@@ -182,6 +182,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "自立与反叛",
         "全 AI 势力筹划与行军",
         "开始游戏与编辑"
       ],
@@ -217,6 +218,7 @@
         "data/design/national-scenarios.mjs",
         "data/design/reference-scenario.mjs",
         "data/design/s11-openings.mjs",
+        "data/design/talent-loyalty.mjs",
         "decision-items.mjs",
         "editor-library-storage.mjs",
         "faction-registry.mjs",
@@ -225,11 +227,13 @@
         "modal-scroll.mjs",
         "national-lobby.mjs",
         "national-scenarios.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
+        "revolt-state.mjs",
         "roster-view.mjs",
         "scenario-catalog.mjs",
         "scenario-date.mjs",
@@ -259,9 +263,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:23:03.042Z",
-      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "observer",
         "selection"
@@ -342,9 +346,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:59.752Z",
-      "note": "重拍共用首页，复核桃园教学的委任、布阵、军略及战报，战役教学的合肥开战、守城和战果。两项均不经过普通模式剧本列表。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
         "selection"
@@ -421,8 +425,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:56.124Z",
-      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -499,8 +503,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:56.124Z",
-      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -550,8 +554,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -633,8 +637,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:56.124Z",
-      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
       "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
@@ -723,8 +727,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:52.597Z",
-      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -774,8 +778,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -852,9 +856,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:23:03.042Z",
-      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
         "scenario-opening"
@@ -931,9 +935,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:23:03.042Z",
-      "note": "实拍编年列表和官渡选君、驻地目录、观察视角与策略、模板目录、人物日期、设施、势力和外交。核对手机横屏、导入导出与实际开局读档。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
       ]
@@ -1009,8 +1013,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:56.124Z",
-      "note": "逐项核对战役自定义、编组重分配、重试、武将编辑与导入画面，均未进入普通模式剧本选择或剧本模板列表。",
+      "reviewedAt": "2026-12-28T06:06:48.699Z",
+      "note": "逐项对照教学、选剧本、策略、战役编组、各编辑器与重试图。切换视角入口仍在原处，补注可观察新势力，独立战役与教学不判自立。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1113,8 +1117,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -1222,8 +1226,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1327,8 +1331,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1346,6 +1350,7 @@
       "groups": [
         "地图与查询",
         "战略页面与地图选路",
+        "自立与反叛",
         "策略簿册布局"
       ],
       "sources": [
@@ -1366,6 +1371,7 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/talent-loyalty.mjs",
         "decision-items.mjs",
         "detail-panels.mjs",
         "faction-directory.mjs",
@@ -1393,6 +1399,7 @@
         "metropolitan-map.mjs",
         "modal-scroll.mjs",
         "national-map-view.mjs",
+        "officer-revolt.mjs",
         "officer-roster.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
@@ -1400,6 +1407,7 @@
         "page-guides.css",
         "page-guides.mjs",
         "prefecture-village.mjs",
+        "revolt-state.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
         "road-network-view.mjs",
@@ -1438,13 +1446,14 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T06:06:43.421Z",
+      "note": "在官渡演示局实拍能力页、薪册异动、预警与反叛后的失城奏报，点击人才事务进入长安委任。核对预算草稿、保存和补薪步骤及新实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "officerInspection",
         "payroll",
         "personnel",
+        "revolt",
         "talent-subversion"
       ]
     },
@@ -1562,8 +1571,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1669,8 +1678,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1774,8 +1783,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1897,8 +1906,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2026,8 +2035,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2155,8 +2164,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2280,8 +2289,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2296,7 +2305,8 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
-        "内政人事"
+        "内政人事",
+        "自立与反叛"
       ],
       "sources": [
         "ai-policy/domestic-staffing.mjs",
@@ -2322,6 +2332,7 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/talent-loyalty.mjs",
         "data/design/technologies.mjs",
         "decision-items.mjs",
         "district-governance.mjs",
@@ -2361,12 +2372,14 @@
         "modal-scroll.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "prefecture-village.mjs",
+        "revolt-state.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
         "road-network-view.mjs",
@@ -2404,8 +2417,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2423,7 +2436,8 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
-        "内政人事"
+        "内政人事",
+        "自立与反叛"
       ],
       "sources": [
         "ai-policy/domestic-staffing.mjs",
@@ -2449,6 +2463,7 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/talent-loyalty.mjs",
         "data/design/technologies.mjs",
         "decision-items.mjs",
         "district-governance.mjs",
@@ -2488,12 +2503,14 @@
         "modal-scroll.mjs",
         "office-decisions.mjs",
         "office-view.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "prefecture-village.mjs",
+        "revolt-state.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
         "road-network-view.mjs",
@@ -2531,8 +2548,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2659,8 +2676,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2794,8 +2811,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2920,8 +2937,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3043,8 +3060,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3166,8 +3183,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3289,8 +3306,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:53.683Z",
+      "note": "核过城池点选、空闲人员、军团卡、情报与建筑、内政委任、太守人事和提案各步实拍。补记太守长期掌兵的风险，任免和审批入口未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3383,9 +3400,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T06:06:43.421Z",
+      "note": "在官渡演示局实拍能力页、薪册异动、预警与反叛后的失城奏报，点击人才事务进入长安委任。核对预算草稿、保存和补薪步骤及新实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "payroll",
         "supplyRecovery"
@@ -3399,6 +3416,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "自立与反叛",
         "人才工作",
         "策略簿册布局"
       ],
@@ -3454,6 +3472,7 @@
         "office-decisions.mjs",
         "office-view.mjs",
         "officer-career.mjs",
+        "officer-revolt.mjs",
         "officer-roster.mjs",
         "officer-salaries.mjs",
         "opening-guide.mjs",
@@ -3465,6 +3484,7 @@
         "personnel-budget.mjs",
         "personnel-journey.mjs",
         "prefecture-village.mjs",
+        "revolt-state.mjs",
         "reward-presentation.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
@@ -3504,15 +3524,16 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:45.244Z",
-      "note": "复核人才事务、在野接洽、签约、薪册与请命共 22 张实拍。改用编年范围说明，初仕表不改变旧局演示和委任条件。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T06:06:43.421Z",
+      "note": "在官渡演示局实拍能力页、薪册异动、预警与反叛后的失城奏报，点击人才事务进入长安委任。核对预算草稿、保存和补薪步骤及新实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "balanceCareer",
         "loyalty",
         "officeCommand",
         "opportunities",
         "payroll",
+        "revolt",
         "specialties",
         "statecraft",
         "talentPay"
@@ -3611,8 +3632,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3711,8 +3732,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3807,8 +3828,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3905,8 +3926,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4003,8 +4024,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4101,8 +4122,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4199,8 +4220,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4215,6 +4236,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "自立与反叛",
         "编制与出征",
         "领军请命与选将",
         "出征去程与回程粮需"
@@ -4267,12 +4289,14 @@
         "modal-scroll.mjs",
         "office-view.mjs",
         "officer-career.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "prefecture-village.mjs",
+        "revolt-state.mjs",
         "road-crossings.mjs",
         "road-geometry.mjs",
         "road-network-view.mjs",
@@ -4308,8 +4332,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4412,8 +4436,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4511,8 +4535,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4616,8 +4640,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
@@ -4714,8 +4738,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4815,8 +4839,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4915,8 +4939,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5015,8 +5039,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5114,8 +5138,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5213,8 +5237,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5312,8 +5336,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5411,8 +5435,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5510,8 +5534,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5609,8 +5633,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5702,8 +5726,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5795,8 +5819,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5889,8 +5913,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5983,8 +6007,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6081,8 +6105,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6180,8 +6204,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6278,8 +6302,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6372,8 +6396,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:06:58.620Z",
+      "note": "核过侦察选路、城内编制、出征与任命、驻守、拆并军团、调任运输和冲突命令各步实拍。补记夺城后留驻的风险，军令的下达、核阅与撤销步骤未变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6481,8 +6505,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -6591,8 +6615,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6699,8 +6723,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -6810,8 +6834,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6918,8 +6942,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7026,8 +7050,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7134,8 +7158,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7242,8 +7266,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7350,8 +7374,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7458,8 +7482,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:49.022Z",
-      "note": "逐项核对目标、底线、使臣、批准否决、履约、俘虏交涉共 24 张不同实拍。补充编年开局同盟的期限入口，原局交情与交涉步骤不变。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7552,8 +7576,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:52.597Z",
-      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7647,8 +7671,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:52.597Z",
-      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7742,8 +7766,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:52.597Z",
-      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7836,8 +7860,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:52.597Z",
-      "note": "核对宝物授予、回收、三槽详情、效果和编辑共 9 张不同实拍。仅新增年代的随身归属有变，原示例和吴子编辑仍一致。",
+      "reviewedAt": "2026-12-28T06:07:03.610Z",
+      "note": "逐项对照外交目标、使臣、审批和履约、俘虏交接与宝物授受实拍。新势力独立建立外交关系，原交涉与装备入口不变。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7904,8 +7928,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7971,8 +7995,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8039,8 +8063,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8106,8 +8130,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8177,8 +8201,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8245,8 +8269,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8313,8 +8337,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8382,8 +8406,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8450,8 +8474,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -8518,8 +8542,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8585,8 +8609,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8652,8 +8676,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8719,8 +8743,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8813,8 +8837,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8911,8 +8935,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9004,8 +9028,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9104,8 +9128,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9204,8 +9228,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9304,8 +9328,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9400,8 +9424,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9493,8 +9517,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -9590,8 +9614,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9686,8 +9710,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:08.939Z",
+      "note": "依次核对守城筹备、军议、布阵、指引、军略、撤离、援军、切换战线及战后任命实拍。反叛在旬末结算，交战与战后确认界面没有变更。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9806,8 +9830,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9824,6 +9848,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "自立与反叛",
         "时间与结果查阅"
       ],
       "sources": [
@@ -9852,6 +9877,7 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/talent-loyalty.mjs",
         "decision-items.mjs",
         "game-log.mjs",
         "governor-supervision.mjs",
@@ -9878,6 +9904,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-activity-view.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -9887,6 +9914,7 @@
         "prefecture-village.mjs",
         "report-presentation.mjs",
         "report-scene.mjs",
+        "revolt-state.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",
@@ -9920,13 +9948,14 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-28T06:06:43.421Z",
+      "note": "在官渡演示局实拍能力页、薪册异动、预警与反叛后的失城奏报，点击人才事务进入长安委任。核对预算草稿、保存和补薪步骤及新实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "balanceCareer",
         "incidentReview",
-        "reports"
+        "reports",
+        "revolt"
       ]
     },
     {
@@ -10037,8 +10066,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -10152,8 +10181,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -10265,8 +10294,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10281,6 +10310,7 @@
       "changes": [],
       "groups": [
         "战略页面与地图选路",
+        "自立与反叛",
         "时间与结果查阅"
       ],
       "sources": [
@@ -10309,6 +10339,7 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/talent-loyalty.mjs",
         "decision-items.mjs",
         "game-log.mjs",
         "governor-supervision.mjs",
@@ -10335,6 +10366,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-activity-view.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -10344,6 +10376,7 @@
         "prefecture-village.mjs",
         "report-presentation.mjs",
         "report-scene.mjs",
+        "revolt-state.mjs",
         "reward-presentation.mjs",
         "reward-reports.css",
         "road-crossings.mjs",
@@ -10377,8 +10410,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10429,8 +10462,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10444,6 +10477,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "自立与反叛",
         "存档与设置"
       ],
       "sources": [
@@ -10453,17 +10487,20 @@
         "campaign-runner.mjs",
         "campaign-worker.mjs",
         "classical.css",
+        "data/design/talent-loyalty.mjs",
         "decision-items.mjs",
         "game-audio.mjs",
         "game-save-validation.mjs",
         "index.html",
         "modal-scroll.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "presentation-style.mjs",
+        "revolt-state.mjs",
         "roster-view.mjs",
         "runtime-platform.mjs",
         "save-archives.mjs",
@@ -10482,8 +10519,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10535,8 +10572,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10587,8 +10624,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10601,6 +10638,7 @@
       "reasons": [],
       "changes": [],
       "groups": [
+        "自立与反叛",
         "存档与设置"
       ],
       "sources": [
@@ -10610,17 +10648,20 @@
         "campaign-runner.mjs",
         "campaign-worker.mjs",
         "classical.css",
+        "data/design/talent-loyalty.mjs",
         "decision-items.mjs",
         "game-audio.mjs",
         "game-save-validation.mjs",
         "index.html",
         "modal-scroll.mjs",
+        "officer-revolt.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
         "page-guides.css",
         "page-guides.mjs",
         "presentation-style.mjs",
+        "revolt-state.mjs",
         "roster-view.mjs",
         "runtime-platform.mjs",
         "save-archives.mjs",
@@ -10639,8 +10680,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10691,8 +10732,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10753,8 +10794,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -10807,8 +10848,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T05:22:40.668Z",
-      "note": "逐项复核本组 88 个操作和 268 张不同实拍。样式仅改选剧本和选君主，校验只处理明确中立的城，默认君主只在未指定时选取。地图、军政、作战、战史、存读档、引导和战场编辑等步骤均未涉及改版画面。",
+      "reviewedAt": "2026-12-28T06:07:13.784Z",
+      "note": "对照推进、旬收获、动态、回放、战绩、存读档与设置各项实拍。新档随局恢复势力记录，存档和导入的操作入口与步骤保持原样。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

@@ -46,10 +46,21 @@ import {exchangeDispatches,dispatchText} from './strategic-vision.mjs';
 import {openingDiplomacy} from './data/design/diplomacy-rules.mjs';
 
 // Only this layer coordinates turn planning, contract execution and deferred orders.
+const newDiplomaticPolicy=()=>({goal:'auto',target:null,goldReserve:R.goldReserve,grainReserve:R.grainReserve,manpowerReserve:R.manpowerReserve,feeBudget:R.feeBudget,fees:0,feeTurn:0});
+export function registerIndependentDiplomacy(s,faction,city,parent,hostile=true){
+ const d=s.campaign.diplomacy;
+ for(const other of Object.keys(d.policies)){
+  const pair=diplomaticPair(faction,other),war=hostile&&other===parent;
+  d.wars[pair]={active:war,day:s.campaign.day};
+  d.relations[pair]=war?5:40;
+ }
+ d.contacts[faction]=city;
+ d.policies[faction]=newDiplomaticPolicy();
+}
 export function initializeDiplomacy(s){
  const factions=[...new Set(s.cities.map(c=>c.owner))].filter(f=>f!=='neutral');
  const wars={};for(let i=0;i<factions.length;i++)for(let j=i+1;j<factions.length;j++)wars[diplomaticPair(factions[i],factions[j])]={active:true,day:1};
- s.campaign.diplomacy={version:R.version,nextId:1,lastDay:0,lastAIReview:0,contacts:Object.fromEntries(factions.map(f=>[f,lordCity(s,f)?.id||s.cities.find(c=>c.owner===f).id])),assignments:[],orders:[],proposals:[],contracts:[],wars,relations:{},credit:{},policies:Object.fromEntries(factions.map(f=>[f,{goal:'auto',target:null,goldReserve:R.goldReserve,grainReserve:R.grainReserve,manpowerReserve:R.manpowerReserve,feeBudget:R.feeBudget,fees:0,feeTurn:0}]))};
+ s.campaign.diplomacy={version:R.version,nextId:1,lastDay:0,lastAIReview:0,contacts:Object.fromEntries(factions.map(f=>[f,lordCity(s,f)?.id||s.cities.find(c=>c.owner===f).id])),assignments:[],orders:[],proposals:[],contracts:[],wars,relations:{},credit:{},policies:Object.fromEntries(factions.map(f=>[f,newDiplomaticPolicy()]))};
  const spec=nationalScenario(s.campaign.scenarioId),d=s.campaign.diplomacy;
  const rows=spec?.customDocument?.diplomacy??openingDiplomacy(s.campaign.scenarioId);
  for(const row of rows){

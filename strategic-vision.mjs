@@ -118,9 +118,16 @@ export function armyVisible(s,a,faction=playerFaction(s),sources=null){
 export function battleVisible(s,r,faction=playerFaction(s),sources=null){
  return !visionEnabled(s)||r.battle?.sides.some(x=>x.faction===faction)||pointVisible(s,r.point,faction,sources);
 }
+const newVisionRecord=chronicle=>({cities:{},dispatches:{},armies:{},towers:{},scouted:[],nextSightId:1,battles:[],chronicle});
+export function registerIndependentVision(s,faction,parent){
+ const vision=s.campaign.vision.factions;
+ const record=vision[faction]=newVisionRecord([]);
+ // The founder remembers political boundaries, never other garrisons or orders.
+ for(const c of s.cities)record.cities[c.id]={day:null,owner:vision[parent].cities[c.id].owner,data:null};
+}
 export function initializeVision(s){
  const factions=[...new Set(s.cities.map(c=>c.owner).filter(f=>f!=='neutral'))];
- s.campaign.vision={version:3,explored:'national',factions:Object.fromEntries(factions.map(f=>[f,{cities:{},dispatches:{},armies:{},towers:{},scouted:[],nextSightId:1,battles:[],chronicle:clone(s.logs)}]))};
+ s.campaign.vision={version:3,explored:'national',factions:Object.fromEntries(factions.map(f=>[f,newVisionRecord(clone(s.logs))]))};
  // Geography and the opening political map are common knowledge; garrisons are not.
  for(const record of Object.values(s.campaign.vision.factions))for(const c of s.cities)record.cities[c.id]={day:null,owner:c.owner,data:null};
  updateVision(s);
@@ -159,7 +166,7 @@ export function updateVision(s){
   for(const n of today){
    if(known.has(n.sourceId))continue;
    if(n.faction!==f){
-    if(!n.cityId||n.phase.startsWith('SCOUT'))continue;
+    if(!n.cityId||n.phase==='revolt-warning'||n.phase.startsWith('SCOUT'))continue;
     if(!sight.has(n.cityId))sight.set(n.cityId,visible(mapNode(s,n.cityId)));
     if(!sight.get(n.cityId))continue;
     // Each side has its own receipt. A third party with sight sees only the capture.
@@ -327,6 +334,11 @@ export function intelligenceWorld(s,faction=playerFaction(s)){
   ...(s.campaign.talent?{talent:{...s.campaign.talent,knowledge:{[faction]:s.campaign.talent.knowledge[faction]||{}},reports:s.campaign.talent.reports.filter(r=>r.faction===faction)}}:{}),
   domestic:{...s.campaign.domestic,...(s.campaign.domestic.leads?{leads:s.campaign.domestic.leads.filter(o=>o.faction===faction)}:{}),loyalty:Object.fromEntries(Object.entries(s.campaign.domestic.loyalty).filter(([id])=>knownLoyaltyIds.has(id))),priorities:{[faction]:s.campaign.domestic.priorities[faction]},orders:s.campaign.domestic.orders.filter(q=>q.faction===faction),assignments:s.campaign.domestic.assignments.filter(a=>ownIds.has(a.officerId)),people:s.campaign.domestic.people.filter(p=>p.fate&&(p.fate.originalFaction===faction||p.fate.captor===faction))},
   activity:projectedActivity};
+ if(s.campaign.revolts){
+  const {warnings,commands}=s.campaign.revolts;
+  campaign.revolts={warnings:Object.fromEntries(Object.entries(warnings).filter(([,w])=>w.parent===faction)),
+   commands:Object.fromEntries(Object.entries(commands).filter(([,x])=>x.faction===faction))};
+ }
  if(faction!==s.campaign.playerFaction)delete campaign.openingScoutLesson;
  const result={...s,cities,armies,campaign,logs:record?.chronicle||[]};result[perspective]=faction;result[origin]=s;
  inheritRoadQueries(s,result);inheritMetropolitanTopology(s,result);scope?.views.set(faction,result);return result;

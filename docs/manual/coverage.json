@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 369,
-  "referenceHash": "1d7e82fe9b64ad0b06b0428e8b9d50b90e7914875bd23171160ebae7a9ab4445",
+  "screenshots": 373,
+  "referenceHash": "2087335aef8b765a26fb7f4f4390ab285b366f144732f2036013e1068322c64d",
   "items": [
     {
       "id": "action-115",
@@ -188,6 +188,7 @@
         "personnel-tactics",
         "personnel-stratagems",
         "officer",
+        "revolt-ambition",
         "officer-current-sight",
         "captive-current-loyalty",
         "battle-unit",
@@ -372,6 +373,8 @@
       "id": "action-20",
       "name": "安排人才工作",
       "screenshots": [
+        "revolt-warning",
+        "revolt-payroll",
         "loyalty-warning",
         "loyalty-talent",
         "loyalty-appointment",
@@ -1030,7 +1033,9 @@
         "incident-optional",
         "reports",
         "report-detail",
-        "career-report"
+        "career-report",
+        "revolt-warning",
+        "revolt-outcome"
       ]
     },
     {

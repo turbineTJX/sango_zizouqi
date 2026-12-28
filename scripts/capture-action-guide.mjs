@@ -66,6 +66,7 @@ const manifestPath=`${out}/captures.json`,manifest=JSON.parse(await readFile(man
  const files=['battle-onboarding.mjs','battle-help.mjs','page-guide-view.mjs','app.js','military-flow.mjs','city-budget.mjs','page-guides.mjs','strategic-command.mjs','battle-council.mjs','army-appointments-view.mjs','combat-comparison.mjs','status-display.mjs','battle-presentation.css','battle-labels.mjs','battle-health-view.mjs','battle-effects.mjs','battle-info.mjs','battle-inspection-view.mjs','art-battle.mjs','art-models.mjs','strategic.css','faction-directory.mjs','detail-panels.mjs','map-object-menu.mjs','strategic-workspace.css','management-ui.css','assignment-picker.mjs','scouting-view.mjs','diplomacy-view.mjs'];
 files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-materials/roundel.svg');
 if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
+if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign-info.mjs','payroll-view.mjs','reward-presentation.mjs','data/design/talent-loyalty.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
 if(group==='peach')files.push('peach-tutorial.mjs','peach-tutorial.css','peach-battle.mjs','peach-affairs.mjs','campaign-worker.mjs','battle-presentation.css');
@@ -960,6 +961,36 @@ const groups={
   await load(s,'真正空身、无部队无伤兵且不携物资的人员调任演示');await command('transfer',c.id);await page.locator(`[data-personnel-choice="${o.unit.id}"]`).check();await shot('light-transfer-person','选择真正空身的调任武将');
   await click('campaign-command-next');await chooseCommandTarget(page,'chenliu');await shot('light-transfer-target','空身人员选择终点，金粮与预备兵保持零');await click('campaign-command-next');
   assert.ok(!(await page.locator('.transport-cargo').innerText()).includes('随行兵力'));await shot('transfer-empty-review','空身调任核阅：无随行部队与物资');
+ },
+ async revolt(){
+  const s=newCampaign(417,'guandu-200','cao'),c=s.cities.find(c=>c.id==='town-18'),id=c.governor;
+  s.campaign.domestic.loyalty[id]=42;s.campaign.revolts.seed=1972;
+  setDomesticAutoApprove(s,true);s.campaign.domestic.incidents.enabled=false;
+  const advance=()=>{assert.equal(beginExecution(s),null);for(let i=0;i<10;i++)assert.equal(advanceCampaignDay(s).dayEnded,true);validateCampaign(JSON.parse(serializeCampaign(s)));};
+  const label='官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作';
+  advance();assert.equal(s.campaign.revolts.warnings[id].city,c.id);
+  await load(s,label,false,true);
+  if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
+  const alert=page.locator('[data-report-node]').filter({hasText:'有自立之意'}).first();
+  await alert.scrollIntoViewIfNeeded();await shot('revolt-warning','异动奏报可直达当地人才事务');
+  await alert.locator('[data-action="domestic-direction-open"]').click();
+  await page.locator('[data-domestic-direction-detail="talent"]').waitFor();
+  await load(structuredClone(s),label);
+  await page.locator('[data-action="faction-directory"][data-kind="officer"]').first().click();
+  await page.locator('[data-action="officer-directory-tab"][data-tab="payroll"]').click();
+  await page.locator('#faction-directory-query').fill('钟繇');
+  await page.locator('[data-payroll-officer="'+id+'"] .payroll-warning').waitFor();
+  await page.locator('.payroll-rules summary').click();
+  await shot('revolt-payroll','在薪册按姓名查找有自立之意的武将，展开查看应对办法');
+  await page.locator('[data-payroll-officer="'+id+'"] [data-action="faction-object"]').click();
+  await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click({timeout:4500});
+  await page.getByText('野心',{exact:true}).first().waitFor({timeout:4500});
+  await shot('revolt-ambition','在武将的能力页对照野心和当前忠诚');
+  advance();assert.notEqual(c.owner,'cao');
+  await load(s,label,false,true);
+  if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
+  const loss=page.locator('[data-report-node]').filter({hasText:'据城反叛'}).first();
+  await loss.scrollIntoViewIfNeeded();await shot('revolt-outcome','失城奏报列出起兵者与拒绝追随的部属');
  },
  async loyalty(){
   const s=newCampaign(203,'guandu-200'),target='person-409';

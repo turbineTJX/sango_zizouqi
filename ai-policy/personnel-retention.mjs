@@ -1,3 +1,4 @@
+import {revoltWarning} from '../revolt-state.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {assignmentFor} from '../domestic-state.mjs';
 import {assignDomestic} from '../domestic-appointments.mjs';
@@ -11,16 +12,16 @@ import {officerCommitments,frontlineMissions,closeFrontlineMission} from './fact
 import {appendActivityNode} from '../activity-nodes.mjs';
 
 export function retentionNeeded(s,c){
- return cityPersonnel(s,c.id).some(o=>(s.campaign.domestic.loyalty[o.unit.id]??85)<Math.min(85,loyaltyWarningThreshold(s,o.unit.id,c.owner)+15));
+ return cityPersonnel(s,c.id).some(o=>revoltWarning(s,c,o.unit.id)||(s.campaign.domestic.loyalty[o.unit.id]??85)<Math.min(85,loyaltyWarningThreshold(s,o.unit.id,c.owner)+15));
 }
 // Only a funded, confirmed local lead can justify a new appointment.
 // Existing frontline commitments may be handed off for urgent loyalty work only.
 function localApplicant(s,c){
  if(c.domestic.focus||!Object.entries(s.campaign.talent.knowledge[c.owner]||{}).some(([id,k])=>
-   k.locationConfirmed&&k.lastKnownCityId===c.id&&firstService(s,id)===c.owner))return false;
+   k.locationConfirmed&&k.lastKnownCityId===c.id&&(firstService(s,id)===c.owner||s.campaign.talent.records[id]?.defeatHistory.length)))return false;
  if(domesticWorkBudget(s,c).gold<TALENT_RULES.localApplicantCost)return false;
  const view=knownTalentWorld(s,c.owner);
- return talentCandidates(view,c,'hire').some(p=>p.check.interest&&view.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id);
+ return talentCandidates(view,c,'hire').some(p=>(p.check.interest||s.campaign.talent.records[p.id]?.defeatHistory.length)&&view.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id);
 }
 export function preparePersonnelRetention(s,c){
  const urgent=retentionNeeded(s,c);

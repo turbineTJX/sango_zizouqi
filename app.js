@@ -128,6 +128,7 @@ import {nationalLobby,nationalDetail,nationalDetailMarkup,nationalStrategies,nat
 import {setFactionStrategies} from './strategic-ai.mjs';
 import {campaignEndingMarkup} from './campaign-ending-view.mjs';
 import {nationalScenario,restoreCustomScenario} from './national-scenarios.mjs';
+import {campaignFactions,restoreHouses} from './revolt-state.mjs';
 import {canTrain} from './domestic.mjs';
 import {art} from './art-assets.mjs';
 import {BattleArt} from './art-battle.mjs';
@@ -2117,6 +2118,7 @@ function restoreUI(opening=null) {
   pageGuides.opening.enter(opening);
   activateOfficerLibrary(state.officerLibrary);
   restoreCustomScenario(state.campaign);
+  restoreHouses(state.campaign);
   rememberLessonVictory(guideStorage,state.testScenario?.lessonId,state.report);
   ui.lessonHintsOpen=false;
   resetCampaignPage(ui);
@@ -2916,7 +2918,7 @@ function handleCampaignAction(action,el){
   save(true,{refreshMap:false,confirmation:'预算已保存'});detailPanels.refreshSource();renderMapUI();return true;
  }
  if(action==='bandit-open'){ui.banditCamp=el.dataset.camp;openModal('bandit-camp');return true;}
- if(action==='observer-next'){const factions=nationalScenario(state.campaign.scenarioId).factions;const error=setObserverFaction(state,factions[(factions.indexOf(playerFaction(state))+1)%factions.length]);if(error)toast(error,'error');else{ui.city=playerHome(state);ui.army=null;ui.mapObject=null;ui.mapFocusKey=null;}save();render();return true;}
+ if(action==='observer-next'){const factions=campaignFactions(state.campaign);const error=setObserverFaction(state,factions[(factions.indexOf(playerFaction(state))+1)%factions.length]);if(error)toast(error,'error');else{ui.city=playerHome(state);ui.army=null;ui.mapObject=null;ui.mapFocusKey=null;}save();render();return true;}
  if(state.campaign.allAI&&/^(campaign-pick|campaign-order|campaign-command|campaign-clear-governor|campaign-project|campaign-relief|campaign-create-army|campaign-transfer|campaign-defense-|city-idle-assign|domestic-dismiss|domestic-assign|domestic-auto|domestic-proposal-|faction-priority-|faction-appoint|scout-|diplomacy-|treasure-grant|treasure-equip|treasure-store|treasure-remove|march-mode-|interruption-)/.test(action)){toast('观战时无法下令');return true;}
  if(action==='activity-alert-record'){const node=state.campaign.activity.nodes.find(n=>n.id===el.dataset.node);if(!node||node.faction!==playerFaction(state))return true;ui.activityRecord={nodeId:node.id,beforeDay:node.day,returnModal:ui.modal};openModal('activity-record');return true;}
  if(action==='harvest-review'){const receipt=state.campaign.activity.nodes.find(n=>n.id===el.dataset.node&&n.phase==='harvest'&&n.faction===playerFaction(state));if(!receipt)return true;ui.harvestReviewId=receipt.id;ui.paused=true;openModal('harvest-review');return true;}
@@ -3365,7 +3367,7 @@ async function calculateCampaign(operation){
   }
   strategicVoice.continueWithState(state,computed.state);
   teamwork.continueWithState(state,computed.state);
-  state=computed.state;const result=computed.result||{};
+  state=computed.state;restoreHouses(state.campaign);const result=computed.result||{};
   // The running clock already started this interval when dispatching the day.
   // Don't add worker time to every step, or catch up after a long calculation.
   if(ui.paused||state.battle||operation==='day'&&performance.now()-ui.lastTime>=MAP_DAY_MS)ui.lastTime=performance.now();

@@ -38,6 +38,8 @@ import {cityForces,cityForce,preparedUnits} from './city-units.mjs';
 import {resolveStrategicOrders,validateStrategicOrders} from './strategic-orders.mjs';
 import {campaignRoads,chosenRoad,roadCost} from './strategic-movement.mjs';
 import {travelPosition as armyPosition} from './road-geometry.mjs';
+import {newRevolts,campaignFactions,validateRevolts} from './revolt-state.mjs';
+import {settleRevolts} from './officer-revolt.mjs';
 import {initializeStrategicAI,manageStrategicEconomy,planStrategicAI,validateStrategicAI} from './strategic-ai.mjs';
 import {nationalScenario,nationalWorld,nationalRoster,registerCustomScenario,hanOfficerLibrary,scenarioCityOverrides} from './national-scenarios.mjs';
 import {FACTIONS,newGame,startBattle,combatUnit,stepBattle,planBattleCouncilAI,planBattleCouncilsAI,lockDeployment,armyCommanders,campaignSaveValidator,log,fillSlots} from './engine.mjs';
@@ -126,7 +128,7 @@ export function newCampaign(seed=521200,scenarioId=null,faction,{allAI=false,tre
 function initializeNationalCampaign(s,scenarioId){
   const spec=nationalScenario(scenarioId);Object.assign(s,nationalWorld(scenarioId));
   if(spec.customDocument){s.campaign.day=scenarioStartDay(spec.customDocument);s.campaign.startDay=s.campaign.day;s.turn=campaignTurn(s.campaign.day);}
-  s.cities.forEach(c=>{c.units=[];c.hunger=0;});s.campaign.scenarioId=scenarioId;s.campaign.archive=[];s.armies=[];s.nextId=3;
+  s.cities.forEach(c=>{c.units=[];c.hunger=0;});s.campaign.scenarioId=scenarioId;s.campaign.revolts=newRevolts(s.seed);s.campaign.archive=[];s.armies=[];s.nextId=3;
   if(spec.customDocument)s.campaign.scenarioDocument=copy(spec.customDocument);
   for(const c of s.cities)Object.assign(c,{order:80,farm:1,commerce:1,barracks:1,walls:c.kind==='gate'?2:1,granary:1,governor:null,project:null,reliefTurn:0,drafted:0});
   initializeCityResources(s);
@@ -160,7 +162,7 @@ function materializeGarrisons(s){
   }
 }
 export function setObserverFaction(s,faction){
- if(!s.campaign.allAI||!nationalScenario(s.campaign.scenarioId)?.factions.includes(faction))return '请选择本剧本的观战势力';
+ if(!s.campaign.allAI||!campaignFactions(s.campaign).includes(faction))return '请选择本剧本的观战势力';
  s.campaign.playerFaction=faction;syncResources(s);return null;
 }
 export function prepareSiegeUnits(s,battleId,ids,types={},reinforce=false,troops={},disbandIds=[],equipment={}, {faction=playerFaction(s)}={}){
@@ -564,7 +566,7 @@ function runCampaignStep(s,wholeDay){
   c.stepInDay=0;c.dayPrepared=false;
   finishDomesticDay(s);advanceCommissionedProjects(s);advanceScouting(s);resolveStrategicOrders(s);
   for(const town of s.cities){const governor=cityGovernor(s,town);if(!governor||activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===town.id))continue;const daily=Math.round((PROGRESSION.governorMinimum+(PROGRESSION.governor-PROGRESSION.governorMinimum)*governor.unit.politics/100)/10);settleOfficerMerit(s,governor.unit,{sourceId:`governor:${town.id}:${c.day}`,amount:daily,faction:town.owner,cityId:town.id,category:'domestic',reason:'治理城务'});}
-  settleMeritCapacity(s);const boundary=isCampaignTurnEnd(c.day);if(boundary)finishTurn(s);
+  settleMeritCapacity(s);const boundary=isCampaignTurnEnd(c.day);if(boundary){finishTurn(s);if(c.scenarioId)settleRevolts(s);}
   recordOfficerActivities(s);updateVision(s);c.day++;activateScheduledScenarioPeople(s);syncResources(s);updateCityBudgetAlerts(s);recordOfficerActivities(s);
   for(const r of c.battles.filter(r=>!r.settled||r.endedDay===c.day-1))captureDay(s,r);
   archiveCampaignBattles(s);
@@ -606,8 +608,9 @@ function validateCampaignInCatalog(value){
   fail(!c.allAI||value.finished===null||value.finished==='victory'&&value.cities[0]?.owner!=='neutral'&&value.cities.every(t=>t.owner===value.cities[0].owner),'全 AI 观战结束状态无效');
   fail(!c.allAI||c.battles.every(r=>r.control==='auto'&&!r.awaiting&&!r.battle.reinforcementCouncil)&&c.focusId===null&&c.resumeId===null,'全 AI 观战不能接管战场');
   fail(value.testScenario===undefined&&value.pending===null&&value.report===null,'战略存档状态不一致');
-  fail(typeof c.playerFaction==='string'&&(c.scenarioId?nationalScenario(c.scenarioId).factions.includes(c.playerFaction):c.playerFaction==='cao'),'玩家势力无效');
-  if(c.scenarioId){const allowed=new Set([...nationalScenario(c.scenarioId).factions,'neutral']);fail(value.cities?.every(x=>allowed.has(x.owner))&&value.armies?.every(a=>allowed.has(a.faction))&&c.idle?.every(o=>allowed.has(o.faction)),'剧本势力不匹配');}
+  validateRevolts(value,fail);
+  fail(typeof c.playerFaction==='string'&&(c.scenarioId?(c.allAI?campaignFactions(c):nationalScenario(c.scenarioId).factions).includes(c.playerFaction):c.playerFaction==='cao'),'玩家势力无效');
+  if(c.scenarioId){const allowed=new Set([...campaignFactions(c),'neutral']);fail(value.cities?.every(x=>allowed.has(x.owner))&&value.armies?.every(a=>allowed.has(a.faction))&&c.idle?.every(o=>allowed.has(o.faction)),'剧本势力不匹配');}
   fail(integer(c.day)&&c.day>=1&&['planning','executing'].includes(c.phase)&&typeof c.dayPrepared==='boolean'&&integer(c.stepInDay,CAMPAIGN.stepsPerDay-1));
   fail(c.startDay===undefined||c.scenarioDocument&&c.startDay===scenarioStartDay(c.scenarioDocument)&&c.day>=c.startDay,'开局日期无效');
   fail(c.phase!=='planning'||isCampaignPlanningDay(c.day,c.startDay)&&!c.dayPrepared&&c.stepInDay===0,'战略筹划日期无效');

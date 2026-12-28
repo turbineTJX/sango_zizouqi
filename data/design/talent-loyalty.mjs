@@ -1,3 +1,19 @@
+// Ambition measures the wish to rule. It neither sets loyalty nor orders a
+// particular historical outcome. The generic scale also covers edited officers.
+export const REVOLT_RULES=Object.freeze({
+ ambition:Object.freeze({
+  cao:97,shao:93,'person-17':96,'person-99':24,'person-102':79,'person-110':85,
+  'person-125':78,'person-178':94,'person-181':88,'person-226':96,'person-229':94,
+  'person-255':22,'person-264':95,'person-289':84,'person-290':30,'person-348':90,
+  'person-366':92,'person-368':92,'person-371':98,'person-396':24,'person-404':96,
+  'person-433':32,'person-494':99,'person-516':88,'person-518':81,'person-575':89,
+  'person-615':90,'person-625':65,'person-636':99,'person-637':80,'person-661':100
+ }),
+ minimumTroops:1000,commandDays:90,secureLoyalty:95,highAmbition:90,tenureBonus:25,
+ minimumSupport:.55,minimumScore:70,maximumChance:.40,refugeDays:180,
+ departureDays:90,musterTroops:500,minimumGrain:500,maximumParty:5
+});
+
 // Shared loyalty risk rules. Probabilities are tunable initial values, not
 // promised departure dates; each eligible officer is checked at most daily.
 export const TALENT_LOYALTY_RULES=Object.freeze({

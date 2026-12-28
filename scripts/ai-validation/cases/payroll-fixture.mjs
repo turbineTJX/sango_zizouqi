@@ -13,6 +13,7 @@ export async function payrollFixture(source,name){
  const {advanceBonds,validBondGrowth}=await load('bonds');
  const {advanceTacticLearning,validTacticLearning}=await load('tactic-learning');
  const {RULES_VERSION}=await load('combat-rules');
+ const {newRevolts}=await load('revolt-state');
  const {initializeStipends}=await load('officer-salaries');
  const {expectedGrade}=await load('talent-core');
  const {newWarDamage}=await load('war-recovery');
@@ -55,10 +56,10 @@ export async function payrollFixture(source,name){
  for(const view of Object.values(c.vision.factions))view.dispatches={};
  for(const town of state.cities)Object.assign(town.domestic,{war:newWarDamage(),watch:[]});
  for(const battle of c.battles)battle.cityWatch=0;
- state.rulesVersion=RULES_VERSION;c.version=CAMPAIGN.version;
+ state.rulesVersion=RULES_VERSION;c.version=CAMPAIGN.version;c.revolts=newRevolts(state.seed);
  const snapshot=serializeCampaign(state);
  // No treasury, person, order, RNG or date from the checkpoint may change.
- state.rulesVersion=171;c.version=74;delete c.stipends;delete c.districts;
+ state.rulesVersion=171;c.version=74;delete c.revolts;delete c.stipends;delete c.districts;
  for(const view of Object.values(c.vision.factions))delete view.dispatches;
  for(const town of state.cities){delete town.domestic.war;delete town.domestic.watch;}
  for(const battle of c.battles)delete battle.cityWatch;

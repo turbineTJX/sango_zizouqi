@@ -29,6 +29,8 @@ import {troopCapacity,armyReinforcementSlots} from './troop-capacity.mjs';
 import {domesticEffects} from './passives.mjs';
 import {relationshipInfo} from './relationships.mjs';
 import {canFundHire} from './personnel-budget.mjs';
+import {revoltWarning} from './revolt-state.mjs';
+import {REVOLT_RULES} from './data/design/talent-loyalty.mjs';
 import {TALENT_RULES,cityReserve,isLord,reassuranceCap,persuasionTargets,disaffectionCandidates} from './talent-core.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {unknownTalent,talentCandidates} from './talent-search.mjs';
@@ -433,7 +435,13 @@ function domesticActionCandidates(s,assignment,{ignoreFunds=false,approving=fals
     cost=fee(candidate);
     score=candidate.score;break;}
    case 'disaffect':{if(o.army)continue;target=disaffectionCandidates(s,c)[0];if(!target)continue;score=target.score;break;}
-   case 'reassure':target=ownTargets(s,c).filter(u=>(d.loyalty[u.id]??85)<85&&!targetBusy(s,u.id,c.owner)).sort((a,b)=>(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id))[0];if(!target)continue;score=60+Math.max(0,85-(d.loyalty[target.id]??85));break;
+   case 'reassure':{
+    const warning=id=>revoltWarning(s,c,id);
+    target=ownTargets(s,c).filter(u=>(d.loyalty[u.id]??85)<(warning(u.id)?REVOLT_RULES.secureLoyalty:85)&&!targetBusy(s,u.id,c.owner))
+     .sort((a,b)=>Number(warning(b.id))-Number(warning(a.id))||(d.loyalty[a.id]??85)-(d.loyalty[b.id]??85)||a.id.localeCompare(b.id))[0];
+    if(!target)continue;
+    score=(warning(target.id)?135:60)+Math.max(0,85-(d.loyalty[target.id]??85));break;
+   }
   }
   if(cost>Math.max(0,cash))continue;
   if(key==='sell'&&supply?.sell&&!mobilizing&&!threat&&!cashGrowth&&cash>=BUILDINGS.commerce.cost&&
