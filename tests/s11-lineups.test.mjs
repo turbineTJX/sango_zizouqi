@@ -105,17 +105,25 @@ for(const key of ['chu-axe','han-wall','han-wall.book','tang-guard','song-last',
   assert.equal(lockDeployment(b),null);
   assert.deepEqual(new Set(battleStratagems(b,0)),new Set(p.orders.split(' ')));
   if(key==='chu-axe'){
-   assert.equal(rank(b,0,'bondMight'),5);
+   assert.equal(rank(b,0,'bondMight'),3);
    assert.equal(rank(b,0,'bondCharm'),0);
   }
-  if(key==='han-wall')assert.equal(b.sides[0].field.relief,p.roster[6].id);
-  if(key==='han-wall.book'){
-   assert.equal(rank(b,0,'bondRelief'),3);
-   assert.equal(rank(b,0,'bondHalberd'),6);
+  if(key==='han-wall'){
+   assert.equal(rank(b,0,'bondRelief'),2);
+   assert.equal(rank(b,0,'bondHalberd'),5);
    assert.equal(b.sides[0].units.find(u=>u.id===p.roster[6].id).status,'reserve');
   }
-  if(key==='tang-guard')assert.equal(rank(b,0,'bondWarlord'),4);
-  if(key==='song-last')assert.equal(rank(b,0,'bondDefiant'),4);
+  if(key==='han-wall.book'){
+   assert.equal(rank(b,0,'bondRelief'),0);
+   assert.equal(rank(b,0,'bondHalberd'),5);
+   assert.equal(b.sides[0].units.find(u=>u.id===p.roster[6].id).status,'reserve');
+  }
+  if(key==='tang-guard')assert.equal(rank(b,0,'bondWarlord'),3);
+  if(key==='song-last'){
+   assert.equal(rank(b,0,'bondDefiant'),4);
+   assert.equal(rank(b,0,'bondEscape'),4);
+   assert.equal(rank(b,0,'bondMight'),4);
+  }
   const step=x=>stepBattle(x,{aiSides:[0,1]});
   for(let i=0;i<5;i++)step(b);
   if(p.naval)assert.ok(b.sides[0].units.every(u=>u.equipment.ship));

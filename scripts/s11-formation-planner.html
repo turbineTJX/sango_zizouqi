@@ -23,6 +23,7 @@ button:hover:not(:disabled) small{color:#f3e6cd}
 button:disabled{cursor:default;opacity:.65}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cc873d;outline-offset:2px}
 .heading{margin-bottom:10px;flex-wrap:wrap}
+#readiness{margin:10px 0 4px;color:var(--ink);font-weight:bold}
 #slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 .slot{min-width:0;min-height:92px;text-align:left;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gold);padding:8px 12px;border-radius:5px}
 .slot b{font-size:20px}
@@ -104,9 +105,10 @@ th:last-child,td:last-child{text-align:right}
 <p class="note">从己方左上角起数，向右数列，向下数行。后备进场才计入羁绊。</p></div>
 </div>
 </section>
-<div class="heading"><h2 id="team"></h2><div class="tools"><button id="demo">西汉示例</button><button id="reset">清空</button></div></div>
+<div class="heading"><h2 id="team"></h2><div class="tools"><button id="gear" aria-pressed="false">计入开局随身宝物</button><button id="demo">西汉示例</button><button id="reset">清空</button></div></div>
 <div id="slots"></div>
-<p class="note">点已选武将移除。按六人同时在场、无宝物试算，不限制跨势力招募。兵种、地形、阵位和出场时机仍会影响实战。</p>
+<p id="readiness" role="status"></p>
+<p class="note">点已选武将移除。下方按所选人员同时在场试算。宝物开关只影响试搭区，按所选剧本的原主计算。上表与试战存档始终按无宝物计算。</p>
 <div class="grid">
 <section>
 <div class="tools"><button id="plans">搭档</button><button id="actors">武将</button><select id="force" aria-label="按开局势力筛选"></select></div>

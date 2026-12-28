@@ -20,7 +20,7 @@ const rosters=BUILTIN_SCENARIOS.filter(s=>s.series==='血色衣冠').map(s=>{
   const actor={...o,biography:'',relations:emptyRelations()},key=JSON.stringify(actor);
   if(!index.has(key))index.set(key,people.push(actor)-1);
   const p=posts.get(o.id);
-  return [index.get(key),p.faction??'',cities.get(p.cityId)??'',p.state,p.troops||0];
+  return [index.get(key),p.faction??'',cities.get(p.cityId)??'',p.debutDate?'future':p.state,p.troops||0];
  });
  return {name:d.name,forces:d.forces.map(f=>[f.id,f.name]),rows};
 });

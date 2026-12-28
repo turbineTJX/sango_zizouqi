@@ -64,10 +64,15 @@ test('each SP11 identity has legal personal branches, attainable upgrades and fi
      const local={
       袁绍:{bondWarlord:1,bondArcher:1},夏侯惇:{bondSpear:1,bondVanguard:1},
       司马炎:{bondWarlord:1},曹丕:{bondWarlord:1},
-      孙策:{bondFleet:1,bondDuel:1,bondVanguard:3},太史慈:{bondRider:1,bondArcher:2,bondDuel:1},
-      赵云:{bondTiger:2,bondEscape:2,bondRider:1,bondArcher:1}
+      孙策:{bondFleet:1,bondDuel:1,bondVanguard:1},太史慈:{bondRider:1,bondArcher:2,bondDuel:1},
+      赵云:{bondTiger:2,bondEscape:1,bondRider:1,bondArcher:1}
      };
-     assert.deepEqual(bondCaps(u),local[name]||bondCaps({id:other}));
+     const base=bondCaps({id:other});
+     if('于禁 王濬 郭嘉 关羽 甘宁 诸葛亮 许褚 孙坚 曹操 黄忠 周瑜 荀彧 曹仁 张飞 张辽 典韦 陆抗 陆逊 司马懿 吕蒙'.split(' ').includes(name)){
+      // 同名将聚在小势力，历代版本只收减原有点数，三国本库和共用战斗规则不变。
+      assert.notDeepEqual(bondCaps(u),base,name);
+      for(const [key,n] of Object.entries(bondCaps(u)))assert.ok(n<=base[key],name+key);
+     }else assert.deepEqual(bondCaps(u),local[name]||base,name);
      assert.equal(officerUpgradeId(id),officerUpgradeId(other));
     }
     const upgraded=new Set();
@@ -110,7 +115,7 @@ test('switching editions, renaming or replacing a companion never leaks a branch
    });
   });
  }
- const pair=library('韩信','张良'),points=()=>partnerIds([unit('韩信'),unit('张良')],'bondAmbush').size;
+ const pair=library('韩信','灌婴'),points=()=>partnerIds([unit('韩信'),unit('灌婴')],'bondAmbush').size;
  withOfficerLibrary(pair,()=>assert.equal(points(),1));
  pair.officers[1].name='另一谋士';
  withOfficerLibrary(pair,()=>assert.equal(points(),0));
@@ -121,16 +126,17 @@ test('Hanzhong companions support surprise and infantry separately before reinfo
  withOfficerLibrary(library(...local,'樊哙','张良'),()=>{
   const units=local.map(n=>({...unit(n),hp:3000,status:'active'}));
   const details=()=>sideBondDetails({sides:[{units}]},0);
-  assert.equal(details().bondHalberd.points,5);
+  assert.equal(details().bondHalberd.points,4);
   assert.equal(details().bondAmbush.points,3);
   for(const name of ['张良','樊哙'])units.push({...unit(name),hp:3000,status:'active'});
-  assert.equal(details().bondAmbush.points,4);
-  assert.equal(details().bondHalberd.points,6);
+  assert.equal(details().bondAmbush.points,3);
+  assert.equal(details().bondHalberd.points,5);
+  assert.equal(details().bondRelief.points,1);
  });
 });
 
 test('historical roles and visible references follow the selected scenario and actual form',()=>{
- const names=['韩信','张良','李牧','廉颇','霍去病','萧何','秦良玉'];
+ const names=['韩信','灌婴','张良','李牧','廉颇','霍去病','萧何','秦良玉'];
  withOfficerLibrary(library(...names),()=>{
   for(const [name,type,move,command] of [
    ['韩信','spear','advanceOrder','reinforce'],['李牧','archer','horseShot','holdFirm'],
@@ -144,21 +150,21 @@ test('historical roles and visible references follow the selected scenario and a
   }
   assert.ok(!unitTactics({...unit('韩信'),type:'archer'}).some(t=>t.upgrade));
   assert.match(JSON.stringify(abilityOverview('stratagem')),/韩信/);
-  assert.match(JSON.stringify(bondReference('bondAmbush')),/张良/);
+  assert.match(JSON.stringify(bondReference('bondAmbush')),/灌婴/);
   assert.deepEqual(bondHolders('bondHeroine').map(o=>o.name),['秦良玉']);
   assert.match(bondList(unit('秦良玉')).find(d=>d.id==='bondHeroine').description,/秦良玉/);
  });
  assert.equal(bondCores.bondHeroine,'吕玲绮');
- assert.doesNotMatch(JSON.stringify(bondReference('bondAmbush')),/张良/);
+ assert.doesNotMatch(JSON.stringify(bondReference('bondAmbush')),/韩信/);
 });
 
 test('live partners, upgraded combat and mid-battle saves use the same scenario snapshot',()=>{
  assert.equal(newGame(11).officerDataVersion,5);
- const own=['卫青','霍去病','赵充国'],rival=['项籍','英布','范增'];
+ const own=['卫青','霍去病','赵充国','灌婴'],rival=['项籍','英布','范增'];
  withOfficerLibrary(library(...own,...rival),()=>{
   const entries=names=>names.map(n=>({id:actor(n).id,type:actor(n).type,troops:3000,level:5,retreatAt:null}));
   const state=generateBattle({terrain:'land',seed:1227,ownTeam:entries(own),enemyTeam:entries(rival)});
-  assert.equal(state.officerDataVersion,10);
+  assert.equal(state.officerDataVersion,11);
   const b=state.battle;
   assert.equal(lockDeployment(b),null);
   assert.equal(sideBondDetails(b,0).bondRider.partnerPoints,1);
@@ -171,7 +177,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
   second.status=status;
   const step=b=>stepBattle(b,{aiSides:[0,1]});
   for(let n=0;n<40&&!b.result;n++)step(b);
-  const old=structuredClone(state);old.officerDataVersion=9;
+  const old=structuredClone(state);old.officerDataVersion=10;
   const original=structuredClone(old);
   assert.throws(()=>validateSave(old),/武将数据版本/);
   assert.deepEqual(old,original);

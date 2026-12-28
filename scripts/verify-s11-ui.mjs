@@ -79,7 +79,7 @@ try{
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
  assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2,siege:1,ship:1});
  const defenders=saved.cities.find(c=>c.name==='汉中').units;
- assert.equal(saved.officerDataVersion,10);
+ assert.equal(saved.officerDataVersion,11);
  const tactics=['sp11-art-132','phalanx','advanceOrder','discern','spearThrust'];
  assert.deepEqual(defenders.find(u=>u.name==='韩信').tactics,tactics);
  assert.ok(defenders.find(u=>u.name==='韩信').treasureIds.includes('divination'));
@@ -126,7 +126,7 @@ try{
  const pairing=overview.locator('tr').filter({hasText:'汉中戟阵'});
  await pairing.locator('summary').click();
  assert.match(await pairing.innerText(),/曹参同场加 1 点/);
- assert.match(await pairing.innerText(),/改领戟兵/);
+ assert.match(await pairing.innerText(),/戟将五点/);
  await page.screenshot({path:join(out,'han-formations.png')});
  await page.locator('.modal-footer [data-action="close"]').last().click();
  await page.locator('.info-dossier [data-action="bond-overview"]').click();
@@ -143,7 +143,7 @@ try{
  assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.screenshot({path:join(out,'lineup-mobile.png')});
  await overview.getByRole('button',{name:'搭档',exact:true}).click();
- assert.equal(await overview.locator('tbody tr').count(),183);
+ assert.equal(await overview.locator('tbody tr').count(),192);
  await filter.fill('韩信 奇兵');
  assert.equal(await overview.locator('tbody tr:visible').count(),1);
  await filter.fill('王审知');

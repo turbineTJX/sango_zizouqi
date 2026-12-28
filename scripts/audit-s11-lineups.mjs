@@ -18,7 +18,31 @@ function withTeams(teams,run){
  assert.equal(officers.length,ids.length,teams.map(p=>p.key).join(' vs '));
  return withOfficerLibrary({...emptyOfficerLibrary(),officers},run);
 }
-if(process.argv[2]==='--appointments'){
+if(process.argv[2]==='--openings'){
+ // 每个势力在陆战、水战中分别只取第一套本部主阵。不同势力同地形交手，双方交换左右场。
+ for(const water of [false,true]){
+  const groups=Object.groupBy(plans.filter(p=>p.key===p.id&&!p.recruits.length&&!!p.naval===water),p=>p.faction);
+  const pool=Object.keys(groups).sort().map(key=>groups[key][0]);
+  const played=new Set();
+  const rounds=process.argv[3]==='--holdout'
+   ?[[2,741203],[Math.floor((pool.length-1)/2),914623]]
+   :[[1,833171],[Math.floor(pool.length/3),552937]];
+  for(const [offset,seed] of rounds){
+   for(const [i,first] of pool.entries()){
+    const other=pool[(i+offset)%pool.length];
+    const pair=[first.key,other.key].sort().join('/');
+    assert.ok(!played.has(pair),pair);
+    played.add(pair);
+    withTeams([first,other],()=>{
+     for(const [left,right] of [[first,other],[other,first]]){
+      const {winner,hp,tick}=faceOff(left,right,seed);
+      console.log(JSON.stringify({water,seed,left:left.key,right:right.key,winner,hp,tick}));
+     }
+    });
+   }
+  }
+ }
+}else if(process.argv[2]==='--appointments'){
  // Same eight generals, formations and opponent. Change just the appointed officers and their two orders.
  for(const [key,roles] of [['tang-guard',[2,5]],['han-wall',[5,2]],['han-ride',[0,4]],['qin-line',[1,5]],['song-spear',[3,5]]]){
   const plan=plans.find(p=>p.key===key);

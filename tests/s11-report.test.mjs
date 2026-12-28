@@ -35,7 +35,7 @@ test('SP11 report shows six independent aptitudes, source grades and the actual 
  assert.equal(report.rows.find(r=>r.name==='白起').raw,null);
  assert.equal(han.upgrade,'激励 · 奋进');
  assert.ok(han.details.some(([name,description])=>name.includes('奋进')&&description.includes('枪兵')&&!description.includes('骑兵')));
- assert.ok(han.partners.some(v=>v.includes('张良（奇兵 +1）')));
+ assert.ok(han.partners.some(v=>v.includes('灌婴（奇兵 +1）')));
  assert.equal(han.orders,'奇兵突入');
  assert.equal(han.initial,'spear');
  assert.equal(han.formed,true);

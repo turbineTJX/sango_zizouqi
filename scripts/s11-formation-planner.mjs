@@ -10,6 +10,7 @@ import {S11_OWNERS,s11TreasureCatalog} from '../data/design/s11-treasures.mjs';
 import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
 import {STRATAGEM_DESIGNS} from '../data/design/stratagems.mjs';
 const treasures=s11TreasureCatalog();
+const ownerItems=Object.groupBy(Object.keys(S11_OWNERS),id=>S11_OWNERS[id]);
 const $=id=>document.getElementById(id),{people,rosters,openings}=JSON.parse($('rosters').textContent);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let catalog,mode='plans',selected=[];
@@ -24,9 +25,10 @@ function load(){
  const {rows,forces}=rosters[$('scenario').selectedIndex],factions=new Map(forces);
  activateOfficerLibrary({...emptyOfficerLibrary(),officers:rows.map(([i])=>people[i])});
  catalog=new Map(rows.map(([i,faction,city,state,troops])=>{
-  const {name,id}=people[i],affiliation=factions.get(faction)??(state==='free'?'在野':'待登场');
+  const {name,id}=people[i],affiliation=state==='future'?'待登场':factions.get(faction)??'在野';
   const wait=state==='serving'&&!troops;
-  return [id,{name,id,faction,wait,grades:people[i].aptitudes,where:[affiliation,city,wait?'待配兵':''].filter(Boolean).join(' · ')}];
+  const gear=state==='future'?[]:ownerItems[Number(id.slice(4))+name]||[];
+  return [id,{name,id,faction,city,state,gear,wait,grades:people[i].aptitudes,where:[affiliation,city,wait?'待配兵':''].filter(Boolean).join(' · ')}];
  }));
  $('force').replaceChildren(option(['','全部势力']),...forces.map(option));
  const previous=$('general').options.length?$('general').value:'s11-132';
@@ -46,8 +48,8 @@ function groups(){
  if(id){
   const role=lineupRole(id),profile=officerTemplate(id),person=actor(id);
   const titles=[...profile.traits.map(k=>TRAIT_DESIGNS[k].name),...profile.stratagems.map(k=>STRATAGEM_DESIGNS[k].name)];
-  const gear=Object.keys(S11_OWNERS).filter(k=>S11_OWNERS[k]===Number(id.slice(4))+name(id)).map(k=>treasures[k].name);
-  const info=[person.where,...titles,gear.length?'本篇携带 '+gear.join('、'):''].filter(Boolean).join(' · ');
+  const gear=person.gear.map(k=>treasures[k].name);
+  const info=[person.where,...titles,gear.length?'开局携带 '+gear.join('、'):''].filter(Boolean).join(' · ');
   $('officer-note').innerHTML='<div><b>'+esc(name(id)+'　'+role.summary)+'</b><p>'+esc(role.job+'　'+profile.deed+'。'+role.note)+'</p><small>'+esc(info)+'</small></div><div><b>'+esc(role.special?.name||'首发分工')+'</b><small>'+esc(role.special?.description||role.text)+'</small></div>';
  }
  variants();
@@ -64,7 +66,7 @@ function pickVariant(){
  const {p,top,from,changes,access,alternatives}=current();
  $('origin').textContent=access;
  $('title').textContent=p.key===p.id?p.name:p.name+' · '+p.title;
- $('top').textContent=top?'满档　'+top:'首发无满档羁绊';
+ $('top').textContent=top?'无宝物首发满档　'+top:'无宝物首发尚无满档羁绊';
  $('tip').textContent=p.tip;
  $('changes').textContent=changes?'相比主阵　'+changes:'';
  $('delta').textContent=from?'换阵影响　'+from:'';
@@ -127,7 +129,17 @@ function choices(reset=true){
 }
 function score(){
  // Give each selected officer one active unit. Use the same tiers and core check as the game.
- const units=selected.map(id=>({id,hp:3000,side:0,status:'active',bondGrowth:{levels:native(id)}}));
+ const equipped=$('gear').getAttribute('aria-pressed')==='true';
+ const people=selected.map(actor),serving=people.filter(o=>o.state==='serving');
+ const count=key=>new Set(serving.map(o=>o[key])).size;
+ const access=count('faction')>1?'跨势力招揽':count('city')>1?'需从 '+count('city')+' 城集结':serving.length?'本城在仕 '+serving.length+' 人':'';
+ const list=(label,test)=>{
+  const names=people.filter(test).map(o=>o.name);
+  return names.length?label+' '+names.join('、'):'';
+ };
+ $('readiness').textContent=[access,list('待配兵',o=>o.wait),list('在野待招',o=>o.state==='free'),list('待登场',o=>o.state==='future')].filter(Boolean).join('　·　');
+ const units=people.map(({id,gear})=>({id,hp:3000,side:0,status:'active',bondGrowth:{levels:native(id)},
+  treasureIds:equipped?gear:[],treasureDesigns:treasures}));
  const details=Object.entries(sideBondDetails({sides:[{units}]},0)).sort((a,b)=>b[1].tier-a[1].tier||b[1].points-a[1].points);
  const plans=scenarioFormations.filter(f=>selected.includes(f.lead)&&f.peers.some(id=>selected.includes(id)));
  $('matched').innerHTML=plans.map(f=>{
@@ -135,14 +147,19 @@ function score(){
   return `<p><b>${esc(f.title)}</b>　${bonds[f.bond].name} +${peers.length}　<small>${esc(name(f.lead))} ＋ ${esc(peers.map(name).join('、'))}</small></p>`;
  }).join('');
  $('stats').textContent=plans.length+' 组同阵 · '+details.filter(([,d])=>d.tier).length+' 项生效';
- $('results').innerHTML=details.map(([id,{tier,points,missing,partnerPoints=0}])=>{
+ $('results').innerHTML=details.map(([id,{tier,points,missing,partnerPoints=0,treasurePoints=0}])=>{
   const d=bonds[id],full=tier===d.thresholds.length;
   const next=missing?'缺核心 '+missing:full?'满档':'下一档差 '+(d.thresholds[tier]-points)+' 点';
-  const base=selected.filter(k=>native(k)[id]).map(k=>name(k)+' '+native(k)[id]).join('、');
+  const sources=selected.filter(k=>native(k)[id]).map(k=>name(k)+' '+native(k)[id]);
+  if(partnerPoints)sources.push('同阵 +'+partnerPoints);
+  for(const u of units)for(const key of u.treasureIds){
+   const item=treasures[key];
+   if(treasurePoints&&item.bondId===id)sources.push(name(u.id)+'的'+item.name+' +'+item.bonus);
+  }
   const meter=d.thresholds.map((n,i)=>'<i class="'+(i<tier?full?'full':'on':'')+'"></i>').join('');
   const changes=tier?bondTierText(d,tier-1):'尚未激活';
   return `<details data-bond="${id}" ${tier?'open':''}><summary><b>${d.name} · ${points} 点</b><span class="score">${esc(next)}</span></summary>
-    <div class="meter">${meter}</div><small>${esc(base)}${partnerPoints?'　同阵 +'+partnerPoints:''}</small>
+    <div class="meter">${meter}</div><small>${esc(sources.join('、'))}</small>
     <p>${esc(changes)}</p>${full?'':'<p class="note">下一档　'+esc(d.actions[tier])+'</p>'}</details>`;
  }).join('')||'<p>选一组阵容，或从武将中逐个加入。</p>';
 }
@@ -175,6 +192,10 @@ $('download').onclick=()=>{
  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 $('demo').onclick=demo;
+$('gear').onclick=()=>{
+ $('gear').setAttribute('aria-pressed',String($('gear').getAttribute('aria-pressed')!=='true'));
+ score();
+};
 $('reset').onclick=()=>{selected=[];render(false);};
 $('query').oninput=$('force').onchange=()=>choices();
 for(const key of ['plans','actors'])$(key).onclick=()=>{mode=key;choices();};

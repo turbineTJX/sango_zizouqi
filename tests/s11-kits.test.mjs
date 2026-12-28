@@ -67,7 +67,7 @@ test('six openings equip only present owners, respect three slots, and round-tri
    const items=s.campaign.treasures.items;
    assert.equal(items.length,160);
    const held=items.filter(t=>t.state==='person');
-   assert.equal(held.length,name.endsWith('六世遗烈')?19:name.endsWith('五胡乱华')?57:62);
+   assert.equal(held.length,name.endsWith('六世遗烈')?18:name.endsWith('五胡乱华')?51:54);
    assert.ok(items.every(t=>['person','hidden'].includes(t.state)));
    for(const t of held){
     const {unit}=treasureOfficer(s,t.holderId);
@@ -75,25 +75,27 @@ test('six openings equip only present owners, respect three slots, and round-tri
     assert.ok(unit.treasureIds.includes(t.id));
     assert.deepEqual(treasureDesign(t.id,unit),treasureDesign(t.id,s));
    }
-   assert.equal(treasureRecord(s,'writing').state,'hidden');
+   for(const id of ['writing','threePointBlade','institutions','guling','liGuangBow','legendaryBow','liaoBlade','pacifier','whiteCloak'])assert.equal(treasureRecord(s,id).state,'hidden',id);
    assert.deepEqual(validateCampaign(JSON.parse(serializeCampaign(s))).campaign.treasures.items,items);
   }
  }finally{activateOfficerLibrary();}
 });
 
-test('Hanzhong can complete the existing fourth relief point with a book or an active companion',()=>{
+test('Hanzhong gains reserve intent with a book or a companion, but needs a recruit for immediate relief',()=>{
  try{
   const s=newCampaign(521,openings[0].id,han.faction);
   const points=(extra=[])=>{
    const units=[132,145,147,151,...extra].map(id=>({...treasureOfficer(s,'s11-'+id).unit,hp:2500,status:'active',side:0}));
    return sideBondDetails({sides:[{units}]},0).bondRelief.points;
   };
-  assert.equal(points(),4);
+  assert.equal(points(),2);
+  assert.equal(points([148]),3);
   assert.equal(storeTreasure(s,'divination'),null);
-  assert.equal(points(),3);
-  assert.equal(points([148]),4);
+  assert.equal(points(),1);
+  assert.equal(points([148]),2);
   assert.equal(grantTreasure(s,'divination','s11-145'),null);
-  assert.equal(points(),4);
+  assert.equal(points(),2);
+  assert.equal(points([148]),3);
   const copy=validateCampaign(JSON.parse(serializeCampaign(s)));
   assert.equal(treasureRecord(copy,'divination').holderId,'s11-145');
   assert.equal(treasureDesign('divination',treasureOfficer(copy,'s11-145').unit).name,'淮阴兵法');

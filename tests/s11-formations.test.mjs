@@ -20,7 +20,7 @@ const team=(...names)=>names.map(n=>unit(idOf(n)));
 const battle=units=>({sides:[{units},{units:[]}],deploymentLocked:true,tick:5});
 
 test('SP11 pairs use real officers from the same city in all 70 main garrisons and scale down to a two-person force',()=>{
- const pairs=new Set(),people=new Set(),types=new Set();
+ const pairs=new Set(),bonuses=new Set(),people=new Set(),types=new Set();
  assert.equal(new Set(S11_FORMATIONS.map(row=>row[0])).size,S11_FORMATIONS.length);
  for(const d of docs)withOfficerLibrary(d.officerLibrary,()=>{
   const serving=d.officers.filter(o=>o.state==='serving');
@@ -39,14 +39,16 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    for(const roster of cities)assert.ok(canPair(roster),roster[0].cityId);
    assert.equal(cities.filter(roster=>canPair(roster.filter(o=>o.troops>0))).length,52);
   }
-  assert.equal(scenarioFormations.length,183);
+  assert.equal(scenarioFormations.length,192);
   for(const {title,bond,lead,peers} of scenarioFormations){
    types.add(bond);
    const n=officerTemplate(lead).bonds[bond];
    assert.ok(n>0,title);
    for(const peer of peers){
-    people.add(OFFICER_BY_ID[lead].name);people.add(OFFICER_BY_ID[peer].name);
-    pairs.add(title+peer);
+    const a=OFFICER_BY_ID[lead].name,buddy=OFFICER_BY_ID[peer].name;
+    people.add(a);people.add(buddy);
+    pairs.add([a,buddy].sort().join('|'));
+    bonuses.add([a,buddy,bond].join('|'));
     const b=battle([unit(lead),unit(peer)]),expected=n+(officerTemplate(peer).bonds[bond]||0)+1;
     const detail=sideBondDetails(b,0)[bond];
     assert.equal(detail.points,expected,title);
@@ -56,7 +58,7 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    }
   }
  });
- assert.deepEqual([pairs.size,types.size,people.size],[291,29,347]);
+ assert.deepEqual([pairs.size,bonuses.size,types.size,people.size],[261,275,29,341]);
  assert.equal(scenarioFormations.length,0);
  assert.ok(!bondOverview().groups.some(g=>g.name==='阵容'));
 });
@@ -118,8 +120,8 @@ test('SP11 plans count each optional companion once and respect the named core, 
 });
 
 for(const [key,names,gear] of [
- ['bondFleet',['杨素','贺若弼','韩擒虎'],'ship'],
- ['bondSiege',['王濬','张华','杜预','羊祜'],'ram'],
+ ['bondFleet',['杨素','贺若弼','韩擒虎','侯瑱'],'ship'],
+ ['bondSiege',['王濬','张华','杜预','卫瓘','蒙骜'],'ram'],
  ['bondEngineer',['鲁班','墨翟']],
  ['bondHeroine',['武曌','萧绰','吕雉','秦良玉']]
 ])test('SP11 full formation produces a real battle receipt and survives reload · '+key,()=>{
