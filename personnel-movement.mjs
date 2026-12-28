@@ -9,7 +9,7 @@ import {addCityGold,grainCapacity} from './city-resources.mjs';
 import {mapNode,mapNodes,isJunction} from './road-network.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
 import {playerFaction} from './player-faction.mjs';
-import {factionsHostile,diplomaticPassage,protectedDiplomaticTraffic} from './diplomacy-relations.mjs';
+import {factionsHostile,diplomaticPassage,passageContract,protectedDiplomaticTraffic} from './diplomacy-relations.mjs';
 import {resolveOfficerLoss,personnelEvent,sendOfficerHome} from './officer-fates.mjs';
 import {loseTreasureTransport} from './treasures.mjs';
 import {transportMerit,settleMeritCapacity,transportRelievesShortage} from './campaign-merit.mjs';
@@ -158,6 +158,7 @@ export function validatePersonnelJourney(s,o){
 // Enemy sweeps and convoy segments use the same day-time interval.
 export function transportEnemy(s,o,next,p0,p1,t0,t1,traffic=[]){
  const hits=[],from=o.location;
+ const permit=o.diplomaticEnvoy&&o.unit?.mission?.type==='diplomacy'?passageContract(o.unit.mission):o.diplomaticContract;
  const crossings=traffic.length?traffic:s.armies.filter(a=>!a.disbanded&&a.units.some(u=>u.troops>0)).map(a=>({id:a.id,faction:a.faction,location:a.location,edge:a.travel?{from:a.travel.from,to:a.travel.to,road:a.travel.road||'main',p0:a.travel.progress/roadDistance(s,a.travel.from,a.travel.to),p1:a.travel.progress/roadDistance(s,a.travel.from,a.travel.to),until:1}:null}));
  for(const e of crossings){if(protectedDiplomaticTraffic(s,o.faction,e.faction,o.diplomaticContract,o.diplomaticEnvoy))continue;
   // Leaving the tactical exit has already escaped this encounter's exact origin.
@@ -182,7 +183,7 @@ export function transportEnemy(s,o,next,p0,p1,t0,t1,traffic=[]){
    if(d0*d1<=0){const time=d0===d1?lo:lo+(hi-lo)*d0/(d0-d1);hits.push({faction:e.faction,time,fraction:cp(time)});}
   }
  }
- if(p0===0&&!o.retreatOrigin&&!isJunction(s,from)&&factionsHostile(s,town(s,from).owner,o.faction)&&!protectedDiplomaticTraffic(s,o.faction,town(s,from).owner,o.diplomaticContract,o.diplomaticEnvoy)&&!diplomaticPassage(s,o.faction,from,o.diplomaticEnvoy?'envoy':'trade',o.diplomaticContract))hits.push({faction:town(s,from).owner,time:t0,fraction:0});
- if(p1>=1&&!isJunction(s,next)&&factionsHostile(s,town(s,next).owner,o.faction)&&!protectedDiplomaticTraffic(s,o.faction,town(s,next).owner,o.diplomaticContract,o.diplomaticEnvoy)&&!diplomaticPassage(s,o.faction,next,o.diplomaticEnvoy?'envoy':'trade',o.diplomaticContract))hits.push({faction:town(s,next).owner,time:t1,fraction:1});
+ if(p0===0&&!o.retreatOrigin&&!isJunction(s,from)&&factionsHostile(s,town(s,from).owner,o.faction)&&!protectedDiplomaticTraffic(s,o.faction,town(s,from).owner,o.diplomaticContract,o.diplomaticEnvoy)&&!diplomaticPassage(s,o.faction,from,o.diplomaticEnvoy?'envoy':'trade',permit))hits.push({faction:town(s,from).owner,time:t0,fraction:0});
+ if(p1>=1&&!isJunction(s,next)&&factionsHostile(s,town(s,next).owner,o.faction)&&!protectedDiplomaticTraffic(s,o.faction,town(s,next).owner,o.diplomaticContract,o.diplomaticEnvoy)&&!diplomaticPassage(s,o.faction,next,o.diplomaticEnvoy?'envoy':'trade',permit))hits.push({faction:town(s,next).owner,time:t1,fraction:1});
  hits.sort((a,b)=>a.time-b.time||a.faction.localeCompare(b.faction));return hits[0];
 }

@@ -10,7 +10,7 @@ import {activityByDay} from './activity-query-index.mjs';
 import {retainFactionMerit,meritChangeText,PROGRESSION} from './progression.mjs';
 import {settleOfficerMerit,settleMeritCapacity} from './campaign-merit.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
-import {dismissDiplomat} from './diplomatic-operations.mjs';
+import {cancelUnsignedProposal,clearDiplomaticAppointments,dismissDiplomat} from './diplomatic-operations.mjs';
 import {recallScout} from './scouting.mjs';
 import {assignDomestic} from './domestic-appointments.mjs';
 import {appointGovernor} from './campaign-personnel.mjs';
@@ -81,6 +81,8 @@ export function activateScheduledScenarioPeople(s){
 // Invitations and local volunteers move the same real person from its actual
 // location, using the existing personnel journey rather than a duplicate.
 function moveFreeTalentIntoService(s,free,unit,faction,homeCity){
+ // Earlier saves can still carry the former employer's appointment.
+ endFormerEmbassy(s,unit.id);
  s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p!==free);
  followTreasureOfficerFaction(s,unit.id,faction);unit.homeCity=homeCity;const recruit={unit,faction,location:free.cityId,destination:free.cityId===homeCity?null:homeCity,remainingDays:0};
  if(recruit.destination)startPersonnelJourney(s,recruit);s.campaign.idle.push(recruit);return recruit;
@@ -358,9 +360,17 @@ export function departForFrontier(s,o,path,hardDays){
  p.travel={path:[...path],progress:0,remainingDays:Math.ceil(roadCost(s,p.cityId,path[0])/lightPersonnelSpeed(p))};
  invalidateLocation(s,p.id,p.cityId);
 }
+// A diplomat leaving service cannot still represent the old faction.
+// Only an unsigned proposal ends here. Signed obligations remain in force.
+function endFormerEmbassy(s,id){
+ const a=diplomaticAssignment(s,id);if(!a)return;
+ cancelUnsignedProposal(s,a.projectId);
+ clearDiplomaticAppointments(s,[id]);
+}
 function freeOfficer(s,o,{hardDays=60,defeat=null,departing=false}={}){
  followTreasureOfficerFaction(s,o.unit.id,'neutral');
  const t=data(s),r=record(s,o.unit.id);s.campaign.idle=s.campaign.idle.filter(x=>x!==o);
+ endFormerEmbassy(s,o.unit.id);
  // A former employee cannot retain a staffing promise after leaving service.
  // Release it in this transition so a same-day year-end save remains valid.
  if(s.campaign.ai)s.campaign.ai.staffing=s.campaign.ai.staffing.filter(p=>p.officerId!==o.unit.id);

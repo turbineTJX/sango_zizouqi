@@ -10,7 +10,7 @@ import {availableForDiplomaticMission} from './ai-policy/diplomatic-handoff.mjs'
 import {PROGRESSION} from './progression.mjs';
 import {settleOfficerMerit,transportMerit} from './campaign-merit.mjs';
 import {DIPLOMACY_RULES as R,DIPLOMACY_DIRECTIONS as DIRECTIONS,DIPLOMACY_GOALS as GOALS,DIPLOMACY_ACTIONS as ACTIONS} from './data/design/diplomacy-rules.mjs';
-import {diplomaticAssignment,diplomaticPair,factionsHostile,diplomaticPassage,militaryAidRestricted} from './diplomacy-relations.mjs';
+import {diplomaticAssignment,diplomaticPair,factionsHostile,diplomaticPassage,passageContract,militaryAidRestricted} from './diplomacy-relations.mjs';
 import {FACTIONS} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {isAIControlled,isPlayerControlled} from './player-faction.mjs';
@@ -160,8 +160,8 @@ function advanceMission(s,u){
  if(!captive)delete m.captiveId;
  const speed=m.purpose==='prisoner'?R.captiveSpeed:m.cargo?R.cargoSpeed:R.lightSpeed;let budget=speed;
  while(m.route.length&&budget>0){const from=m.location,to=m.route[0],cost=roadCost(s,from,to),used=Math.min(budget,cost-m.progress);
-  const destination=town(s,to),allowed=!destination.owner||[m.faction,other,'neutral'].includes(destination.owner)||diplomaticPassage(s,m.faction,to,m.cargo?'trade':'envoy',p.id),blocked=s.campaign.battles.some(r=>!r.settled&&r.cityId===to)||s.armies.some(a=>!a.travel&&a.location===to&&a.units.some(u=>u.troops>0)&&![m.faction,other].includes(a.faction)&&factionsHostile(s,m.faction,a.faction));
-  if(!allowed||blocked){m.blocked='通行路线受阻';if(m.progress===0){const alternative=diplomaticRoute(s,from,m.phase==='return'?m.homeCity:m.targetCity,m.faction,other,m.cargo?'trade':'envoy',p.id);if(alternative&&alternative[0]!==to){m.route=alternative;continue;}}emit(s,p,'blocked',`${u.name}在${town(s,from).name}附近受阻，等待通行或返城。`,{faction:m.faction,officerId:u.id,siteId:from,result:{clauseId:m.clauseId}});break;}
+  const destination=town(s,to),allowed=!destination.owner||[m.faction,other,'neutral'].includes(destination.owner)||diplomaticPassage(s,m.faction,to,m.cargo?'trade':'envoy',passageContract(m)),blocked=s.campaign.battles.some(r=>!r.settled&&r.cityId===to)||s.armies.some(a=>!a.travel&&a.location===to&&a.units.some(u=>u.troops>0)&&![m.faction,other].includes(a.faction)&&factionsHostile(s,m.faction,a.faction));
+  if(!allowed||blocked){m.blocked='通行路线受阻';if(m.progress===0){const alternative=diplomaticRoute(s,from,m.phase==='return'?m.homeCity:m.targetCity,m.faction,other,m.cargo?'trade':'envoy',passageContract(m));if(alternative&&alternative[0]!==to){m.route=alternative;continue;}}emit(s,p,'blocked',`${u.name}在${town(s,from).name}附近受阻，等待通行或返城。`,{faction:m.faction,officerId:u.id,siteId:from,result:{clauseId:m.clauseId}});break;}
   {
    const hit=transportEnemy(s,{unit:u,faction:m.faction,location:from,diplomaticContract:p.id,diplomaticEnvoy:m.cargo||m.captiveId?null:u.id},to,m.progress/cost,(m.progress+used)/cost,0,1);
    if(hit){

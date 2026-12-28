@@ -183,11 +183,32 @@ test('人才与技术的选人预估只按已知线索，隐藏在野人数不�
 });
 test('全国推进保留实际引荐与付费接洽，未达门槛不能预签',()=>{
  const s=state(333),id='person-204',u=officer(s,'张绣','wan');
- // Fix the applicant's job search and the opening hall construction roll.
+ // The seed fixes the national stream, not which draws the hall receives.
  Object.assign(s.campaign.talent.records[id],{phase:'SEEK',phaseUntilDay:181});
  s.campaign.domestic.seed=1;
  assert.equal(assignDomestic(s,'wan','talent',u.id),null);
- turn(s);turn(s);
+ const key=talentKey(id,'cao');
+ let buildId;
+ assert.equal(town(s,'wan').hall,0);
+ for(let i=0;i<3&&!town(s,'wan').hall;i++){
+  turn(s,()=>{
+   const job=assignmentFor(s,u.id).action;
+   assert.equal(job.key,'build_hall');
+   buildId??=job.id;
+   assert.equal(job.id,buildId);
+  });
+  assert.equal(willingness(s,id,'cao').sponsor,undefined);
+  assert.equal(s.campaign.talent.projects[key],undefined);
+  assert.ok(!servingPeople(s).has(id));
+ }
+ assert.equal(town(s,'wan').hall,1);
+ const built=s.campaign.domestic.workHistory[u.id].find(r=>r.actionId===buildId);
+ assert.equal(built.status,'completed');assert.equal(built.startedDay,1);
+ // Only a full idle appointment can introduce the applicant.
+ const inquiryDay=s.campaign.day;
+ turn(s,()=>assert.equal(assignmentFor(s,u.id).inquiryDay,inquiryDay));
+ assert.ok(s.campaign.domestic.events.some(e=>e.phase==='inquiry'&&e.day===inquiryDay+9&&
+  e.cityId==='wan'&&e.officerId===u.id&&e.result.personId===id));
  assert.equal(willingness(s,id,'cao').sponsor.id,u.id);
  assert.equal(domesticOutlook(s,town(s,'wan'),u,'talent').progress,29);
  // The nationwide economy shares its random stream with every other city.
@@ -210,8 +231,7 @@ test('全国推进保留实际引荐与付费接洽，未达门槛不能预签',
  assert.ok(!servingPeople(copy).has(id));
  // Keep the real 150-day window. A partial contact imposes a cooldown and
  // the officer can legally work on other candidates before the next attempt.
- const key=talentKey(id,'cao');
- for(let i=0;i<12&&s.campaign.talent.projects[key].state!=='CLOSED';i++){
+ while(s.campaign.day<=150&&s.campaign.talent.projects[key].state!=='CLOSED'){
   turn(s);
   const p=s.campaign.talent.projects[key];
   assert.ok(p.attempts>=first.attempts&&p.spent>=first.spent);

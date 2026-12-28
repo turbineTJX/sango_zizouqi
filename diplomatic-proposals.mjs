@@ -14,7 +14,7 @@ import {availableForDiplomaticMission} from './ai-policy/diplomatic-handoff.mjs'
 import {PROGRESSION} from './progression.mjs';
 import {settleOfficerMerit} from './campaign-merit.mjs';
 import {withPlanningQueries} from './planning-queries.mjs';
-import {diplomaticAssignment,diplomaticPair,diplomaticClauses,activeDiplomaticClause,factionsHostile,clausePreventsWar,diplomaticProtection,militaryAidRestricted,diplomaticAssetReserve} from './diplomacy-relations.mjs';
+import {diplomaticAssignment,diplomaticPair,passageContract,diplomaticClauses,activeDiplomaticClause,factionsHostile,clausePreventsWar,diplomaticProtection,militaryAidRestricted,diplomaticAssetReserve} from './diplomacy-relations.mjs';
 import {FACTIONS} from './national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.mjs';
@@ -498,7 +498,7 @@ export function decideDiplomaticProposal(s,id,decision,{faction=playerFaction(s)
   if(!seat)return '本方君主尚未驻己方城市，暂不能重新交涉';
   if(f===p.factions[1]){
    if(!m||m.projectId!==p.id||m.purpose!=='envoy'||m.phase!=='work')return '使臣尚未抵达接洽地点，暂不能改赴新驻城';
-   route=diplomaticRoute(s,m.location,seat.id,m.faction,f,'envoy',p.id);
+   route=diplomaticRoute(s,m.location,seat.id,m.faction,f,'envoy',passageContract(m));
    if(!route)return '通往新驻城的道路已断，暂时无法交涉';
   }
  }

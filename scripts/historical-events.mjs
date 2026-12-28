@@ -1,3 +1,4 @@
+import {liuRouteEvents} from './liu-route.mjs';
 // Read-only evidence from one observed campaign. No scenario targets or game imports.
 const sun=name=>['孙坚','孙策','孙权'].includes(name);
 const cao=name=>name==='曹操',yuan=name=>name==='袁绍';
@@ -29,7 +30,7 @@ function rulerHistory({snapshots,changes,rulerChanges}){
 function cooperation(saves,lordAt,date,battles){
  const name='孙刘军事合作',years=[...saves.keys()].map(y=>typeof y==='number'?y+'年':y).join('、');
  const scope=years?'仅核对'+years+'存档时点及留档契约。':'未提供外交存档。';
- const candidates=[];
+ const candidates=[],treaties=[];
  const party=(id,day)=>sun(lordAt(id,day))?'孙':lordAt(id,day)==='刘备'?'刘':null;
  for(const s of saves.values()){
   const {day,diplomacy}=s.campaign;
@@ -45,6 +46,13 @@ function cooperation(saves,lordAt,date,battles){
    for(const c of pact.clauses){
     if(!['alliance','deploy'].includes(c.kind)||!['active','done','expired','waiting'].includes(c.status))continue;
     if(c.from===c.to||!factions.includes(c.from)||!factions.includes(c.to))continue;
+    if(c.kind==='alliance'&&[a,b].some(id=>cao(ruler(id)))&&[a,b].some(id=>yuan(ruler(id)))){
+     const enemy=c.enemy&&ruler(c.enemy);
+     const against=enemy?'，约定共同应对'+enemy:'';
+     const until=c.status==='waiting'?'，待生效':c.untilDay?'，约期至'+date(c.untilDay):'';
+     treaties.push({day:signedDay,asOf:day,opening:signedDay===1&&(day===1||pact.initial),
+      text:date(signedDay)+'曹操与袁绍签订同盟'+against+until+'。'});
+    }
     if(direct){
      const at=cities.get(c.targetId);
      const action=c.kind==='alliance'?'签订同盟'+(c.status==='waiting'?'（待生效）':''):
@@ -83,8 +91,12 @@ function cooperation(saves,lordAt,date,battles){
     (lordAt(a.to,day)??a.to)+'，共同应对'+(lordAt(a.enemy,day)??a.enemy)+'。未据此认定结盟。'});
   }
  }
- const first=candidates.sort((a,b)=>a.day-b.day||(b.asOf??b.day)-(a.asOf??a.day))[0];
- return first?observed(name,first.opening,first.text+scope):unseen(name,'未见孙氏与刘备签订同盟、军援约定，或同期援助同一方抵御同一敌手。'+scope);
+ function earliest(label,rows,missing){
+  const first=rows.sort((a,b)=>a.day-b.day||(b.asOf??b.day)-(a.asOf??a.day))[0];
+  return first?observed(label,first.opening,first.text+scope):unseen(label,missing+scope);
+ }
+ return [earliest(name,candidates,'未见孙氏与刘备签订同盟、军援约定，或同期援助同一方抵御同一敌手。'),
+  earliest('曹袁同盟',treaties,'未见曹操与袁绍签订同盟的契约。')];
 }
 
 export function historicalEvents(report,saves){
@@ -158,9 +170,10 @@ export function historicalEvents(report,saves){
   combat('曹袁',yuan),
   foothold('孙氏据江东','ruler',c=>c.ruler+'据'+c.east.join('、'),'孙氏同一主君在建业、吴、会稽中占两城'),
   takeover('曹军南下荆州',jing,cao),
-  cooperation(saves,lordAt,date,battles),
+  ...cooperation(saves,lordAt,date,battles),
   combat('曹孙',sun),
   combat('曹刘',name=>name==='刘备'),
+  ...liuRouteEvents(report,saves,date,lordAt),
   ...(report.rulerChanges?.length?[observed('主君更替',false,'按首次观测的清晨记录。'+
    report.rulerChanges.map(r=>date(r.day)+'，'+r.previous+' → '+r.name+'。').join(''))]:[])
  ];

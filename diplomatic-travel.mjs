@@ -1,5 +1,5 @@
 import {DIPLOMACY_RULES as R} from './data/design/diplomacy-rules.mjs';
-import {factionsHostile,diplomaticPassage} from './diplomacy-relations.mjs';
+import {factionsHostile,diplomaticPassage,passageContract} from './diplomacy-relations.mjs';
 import {FACTIONS} from './national-scenarios.mjs';
 import {mapNodes,mapNode as town} from './road-network.mjs';
 import {roadCost} from './road-metrics.mjs';
@@ -28,14 +28,14 @@ export function withDiplomaticRouteQueries(s,evaluate){
 }
 
 export function beginMission(s,unit,{faction,homeCity,targetCity,other,projectId,purpose='envoy',clauseId=null,route=null}){
- const path=route||diplomaticRoute(s,homeCity,targetCity,faction,other,purpose==='cargo'?'trade':'envoy',projectId);if(!path)return false;
+ const path=route||diplomaticRoute(s,homeCity,targetCity,faction,other,purpose==='cargo'?'trade':'envoy',passageContract({purpose,projectId}));if(!path)return false;
  unit.mission={type:'diplomacy',actionId:projectId,projectId,clauseId,purpose,faction,homeCity,targetCity,location:homeCity,route:path,progress:0,phase:path.length?'outbound':'work',workDone:false,cancelled:false,lastDay:s.campaign.day,workStartDay:s.campaign.day+1,cargo:null};return true;
 }
 
 export function beginReturn(s,u,{lostHome=false,partner}={}){
  const m=u.mission;if(!m||m.phase==='return'&&!lostHome)return;
  const from=m.location,next=m.route[0],progress=m.progress,other=partner??town(s,m.targetCity)?.owner;
- const homes=s.cities.filter(c=>c.owner===m.faction).map(c=>({c,path:diplomaticRoute(s,from,c.id,m.faction,other,m.cargo?'trade':'envoy',m.projectId)})).filter(x=>x.path).sort((a,b)=>routeDays(s,from,a.path)-routeDays(s,from,b.path)||a.c.id.localeCompare(b.c.id));
+ const homes=s.cities.filter(c=>c.owner===m.faction).map(c=>({c,path:diplomaticRoute(s,from,c.id,m.faction,other,m.cargo?'trade':'envoy',passageContract(m))})).filter(x=>x.path).sort((a,b)=>routeDays(s,from,a.path)-routeDays(s,from,b.path)||a.c.id.localeCompare(b.c.id));
  const home=homes.find(x=>x.c.id===m.homeCity)||homes[0];if(!home){m.blocked='无合法返城路线';return;}
  m.phase='return';m.workDone=true;m.homeCity=home.c.id;delete m.blocked;
  if(lostHome&&progress>0&&home.path[0]===next)m.route=home.path;

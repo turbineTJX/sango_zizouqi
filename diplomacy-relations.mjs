@@ -41,6 +41,10 @@ export function passageDependsOnArmy(s,faction){
  return !!findActiveClause(s,(_,c)=>c.to===faction&&militaryPassageKinds.includes(c.kind)&&
   (c.armyIds?.length||c.officerIds?.length||c.troopCap));
 }
+// A visiting envoy may use any active, applicable envoy pass from a transit
+// ruler. The proposal ID still identifies the visit, not the route permit.
+// Freight, escorts and other duties remain bound to their own contract.
+export const passageContract=m=>m.purpose==='envoy'&&!m.cargo&&!m.captiveId?null:m.projectId;
 export function diplomaticPassage(s,faction,node,kind='military',contractId=null,army=null){
  const owner=(s.cities.find(c=>c.id===node)||s.junctions?.find(c=>c.id===node))?.owner;
  if(!owner||owner==='neutral'||owner===faction)return true;

@@ -15,8 +15,9 @@ import {setBuildingLevel} from './building-fixtures.mjs';
 const town=(s,id='xuchang')=>s.cities.find(c=>c.id===id);
 const who=(s,name)=>cityPersonnel(s,'xuchang').find(o=>o.unit.name===name).unit;
 const restore=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
-const turn=s=>{
+const turn=(s,afterStart)=>{
  assert.equal(beginExecution(s),null);
+ afterStart?.();
  for(let i=0;i<10;i++)assert.ok(advanceCampaignDay(s).dayEnded);
  assert.equal(s.campaign.phase,'planning');
 };
@@ -26,7 +27,7 @@ const setup=(seed=37)=>{
 };
 
 test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈留仍需自行研究',()=>{
- // In this opening Guo Jia chooses research over the eligible workshop.
+ // Compare the unrestricted outlook with and without the same market lead.
  const {s,c,u,source}=setup(9);
  assert.equal(dispatchScout(s,c.id,source.id,'junction:atlas-qiao:xuchang'),null);
  turn(s);
@@ -41,10 +42,20 @@ test('鄢陵商路促成许昌商税法，出使与开市只能用一回，陈�
  assert.equal(serializeCampaign(s),before);
  const without=structuredClone(s);delete without.campaign.domestic.leads;
  assert.notEqual(domesticOutlook(without,town(without),who(without,'郭嘉'),'technology').work?.targetId,'taxation');
- s.campaign.domestic.seed=4;
+ // Isolate ordinary research only on the day the paid appointment starts.
+ // The national stream also selects unrelated work in other cities.
+ for(const [key,d]of Object.entries(ACTIONS))if(d.direction==='technology'&&key!=='research')c.domestic.cooldowns[key]=12;
  assert.equal(assignDomestic(s,c.id,'technology',u.id),null);
- turn(s);
- const result=s.campaign.domestic.events.find(e=>e.cityId===c.id&&e.result.reward?.technologyId==='taxation');
+ let actionId;
+ turn(s,()=>{
+  const job=assignmentFor(s,u.id).action;
+  assert.equal(job.key,'research');assert.equal(job.targetId,'taxation');
+  assert.equal(job.startedDay,11);assert.equal(job.cost,200);
+  actionId=job.id;
+  job.researchRoll=.55;
+ });
+ const result=s.campaign.domestic.events.find(e=>e.cityId===c.id&&e.actionId===actionId&&e.result.reward?.technologyId==='taxation');
+ assert.equal(result.phase,'complete');assert.equal(result.result.factor,1);
  assert.equal(result.day,17);assert.equal(result.officerId,u.id);assert.match(result.text,/商路/);
  assert.ok(c.domestic.techs.includes('taxation'));assert.ok(!town(s,'chenliu').domestic.techs.includes('taxation'));
  assert.equal(localOpportunities(s,c).find(o=>o.kind==='market'),road);

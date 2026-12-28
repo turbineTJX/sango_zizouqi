@@ -20,6 +20,17 @@ const pact=(kind='alliance',from='sun',to='liu',extra={})=>({
 });
 const cooperation=(...contracts)=>byName(historicalEvents(report(),saves(...contracts)),'孙刘军事合作');
 
+test('曹袁同盟区分签约、到期、互不侵犯、未决提案和袁术',()=>{
+ const event=(...contracts)=>byName(historicalEvents(report(),saves(...contracts)),'曹袁同盟');
+ assert.equal(event(pact('nonaggression','cao','shao'),pact('alliance','cao','shu'),
+  {...pact('alliance','cao','shao'),status:'pending'}).status,'未观测');
+ const expired={...pact('alliance','shao','cao',{enemy:'han',status:'expired',untilDay:331}),status:'completed'};
+ const row=event(expired);
+ assert.equal(row.status,'发生');
+ assert.match(row.detail,/190年11月1日曹操与袁绍签订同盟，约定共同应对韩馥，约期至190年12月1日/);
+ assert.equal(event({...expired,signedDay:1,initial:true}).status,'开局已有');
+});
+
 test('只读观测区分易主当日和次日快照，立足与接战各自举证',()=>{
  const r=report(),states=saves();
  r.changes.push(change(30,'邺','han','shao'),change(81,'谯','neutral','cao'),
@@ -28,7 +39,7 @@ test('只读观测区分易主当日和次日快照，立足与接战各自举�
  r.snapshots.push(snap(180,later),snap(360,later));
  const copy=structuredClone([r,states]),rows=historicalEvents(r,states);
  assert.deepEqual([r,states],copy);
- assert.deepEqual(rows.map(x=>x.status),['发生','发生','发生','未观测','发生','发生','未观测','未观测','未观测']);
+ assert.deepEqual(rows.map(x=>x.status),['发生','发生','发生','未观测','发生','发生','未观测','未观测','未观测',...Array(7).fill('未观测')]);
  assert.match(byName(rows,'曹操立足中原').detail,/190年7月1日.*陈留、谯/);
  assert.match(byName(rows,'袁绍取邺').detail,/190年1月30日邺由韩馥转归袁绍/);
  assert.match(byName(rows,'曹袁分据中原河北').detail,/曹操.*袁绍据邺、南皮/);
@@ -41,7 +52,7 @@ test('开局势力不算后来扩张，同姓分家、错期占城、只据宛�
  r.snapshots=[snap(0,{...initial,许昌:'曹操',邺:'袁绍',南皮:'袁术'}),
   snap(180,{...initial,陈留:'刘备',邺:'袁绍'}),snap(360,{...initial,许昌:'曹操',邺:'袁术'})];
  const rows=historicalEvents(r,saves());
- assert.deepEqual(rows.map(x=>x.status),['开局已有','开局已有','未观测','未观测','未观测','未观测','未观测','未观测','未观测']);
+ assert.deepEqual(rows.map(x=>x.status),['开局已有','开局已有','未观测','未观测','未观测','未观测','未观测','未观测','未观测',...Array(7).fill('未观测')]);
 });
 
 test('接战取双方主君、真实日期、战场与战果，不以历史战役名代替',()=>{

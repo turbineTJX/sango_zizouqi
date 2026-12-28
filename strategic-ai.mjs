@@ -66,6 +66,8 @@ import {orderedDomesticRules} from './ai-policy/rule-match.mjs';
 import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
 import {activePlans,offensivePlans,plannedOfficer,plannedGrain,plannedCargo} from './strategic-intent.mjs';
 import {factionsHostile,diplomaticAssignment,diplomaticProtection,diplomaticPassage} from './diplomacy-relations.mjs';
+import {diplomaticActionUnlocked} from './diplomatic-access.mjs';
+import {isMainCity} from './city-classification.mjs';
 import {declareDiplomaticWar} from './diplomatic-operations.mjs';
 import {diplomaticRoute} from './diplomatic-travel.mjs';
 import {planStrategicSupport} from './strategic-support-ai.mjs';
@@ -842,6 +844,15 @@ function reviewPlan(s,faction,defenseShortfalls){
  const profile=frontierProfile(s,context,factionStrategicProfile(s,faction));
  const front=hanFront(context,profile);
  const priority=(id,from)=>(victoryAssessment.targets[id]?.score||0)+(front(from,id)?.score||0);
+ // Seeing one foreign city on the map does not prove it is the last.
+ // With no second seat and a hostile neighbour, keep the peace with a
+ // potential ally until we have current evidence to justify another war.
+ const exposed=context.neighbors.some(f=>context.hostile[f])&&
+  context.territory.cities.filter(c=>c.owner===faction&&isMainCity(c)).length===1;
+ const verifyFirst=new Set(exposed?context.reports.filter(r=>
+  r.owner!=='neutral'&&!context.hostile[r.owner]&&!r.visible&&
+  (!r.known||context.day-r.observedDay>PLANNING.recovery.freshIntelligenceDays)&&
+  diplomaticActionUnlocked(s,faction,r.owner,'alliance')).map(r=>r.id):[]);
  // Information is a prerequisite to choosing a method, not a reward for
  // already having a sufficient army. Observe the selected strategic front
  // before reserving combat officers, even while development is still needed.
@@ -865,6 +876,11 @@ function reviewPlan(s,faction,defenseShortfalls){
  withPlanningQueries(s,()=>{
  const pairs=cities.flatMap(staging=>neighbors(s,staging.id).map(id=>({staging,target:observe(id)})))
   .filter(x=>!committedCities.has(x.staging.id)&&!running.some(p=>p.target===x.target.id)&&x.target.owner!==faction&&!diplomaticProtection(s,faction,x.target.owner)&&!diplomaticProtection(s,x.target.owner,faction)&&!(cityVisible(s,x.target.id,faction)&&besieged(s,x.target.id)))
+  .filter(({staging,target})=>{
+   if(!verifyFirst.has(target.id))return true;
+   explain(staging,target,'guard','仅余一座主城且边境仍有敌手，先查明友邻军情再议开战');
+   return false;
+  })
   .map(x=>{
    if(!defenses.has(x.target.id))defenses.set(x.target.id,cityDefense(s,x.target,faction));
    const path=adjacentCityPath(routeView,x.staging.id,x.target.id),empty=defenses.get(x.target.id)===0;
@@ -1204,38 +1220,54 @@ function captureAssemblyCandidate(s,faction,{staging,target},pool,cities,context
   if(power>required)break;
   prospects.push(donor.u);power=strength(prospects);
  }
- const full=power>required;
- if(!full){
-  // Preparation has its own bounded objective. It need not solve the whole
-  // war before moving a single real soldier toward the selected front.
-  prospects=[...baseline];power=baselinePower;
-  for(const donor of donors){
-   if(prospects.length-baseline.length>=PLANNING.concentration.partialUnits)break;
-   const next=strength([...prospects,donor.u]);
-   if(next>power){prospects.push(donor.u);power=next;}
-  }
-  const progress=(power-baselinePower)/Math.max(1,required-baselinePower);
-  if(progress<PLANNING.concentration.minimumGapProgress)return null;
+ // First price the actual complete formation. A large realm may have
+ // enough people in total, but no depot that can house them all at once.
+ const reached=power>required;
+ if(reached){
+  const ready=priceBatch(prospects,power,true);
+  if(ready||baselinePower>required)return ready;
  }
- if(prospects.length===local.length||!donors.length&&!incoming.length&&!queued.length)return null;
- const intendedIds=prospects.filter(u=>!baseline.some(v=>v.id===u.id)).map(u=>u.id);if(!intendedIds.length)return null;
- const force=plannedCombatForce(s,staging,prospects),days=strategicTravelDays(s,force,path),siegeDays=required?Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(prospects)))):0;
- // A representative officer's route does not prove the assembled roster can
- // traverse it: adding a shipless unit can make a water leg impassable.
- if(!Number.isFinite(days))return null;
- // Only a fully proposed assault must already pass its complete supply
- // forecast. Partial preparation pays for the safe move and funded depot;
- // actual attack admission is deferred until arrival and the next review.
- if(full&&!forecastRouteSupply(s,force,path,days*2+siegeDays+2,{attack:true}).feasible)return null;
- const arrivals=prospects.filter(u=>!staging.units.some(v=>v.id===u.id)),budget=strategicCityBudget(s,staging);
- const preparationDays=Math.max(PLANNING.preparationTurns*10,...donors.filter(d=>intendedIds.includes(d.u.id)).map(d=>d.days+(assignmentFor(s,d.u.id)?.action?.remaining||0)));
- const requirements=[{cityId:staging.id,gold:budget.goldNeed,grain:Math.ceil(homeFood(s,staging)+foodUse(arrivals)*preparationDays+armySupplyCapacity(prospects)),manpower:0,
-  defensePower:Math.ceil(strategicPower(s,cityForce({...staging,units:[...staging.units,...arrivals]})))}];
- const forecast=forecastStrategicPreparation(context,requirements,s.campaign.ai.algorithms);if(!forecast.feasible)return null;
- const victoryValue=victoryAssessment.targets[target.id]||emptyVictoryValue();
- return {candidateId:'capture-assembly:'+staging.id+':'+target.id,kind:'capture',targetFaction:target.owner,targetCity:target.id,staging:staging.id,ready:false,
-  score:OFFENSIVE.objectiveValues.city+victoryValue.score-PLANNING.preparationPenalty-days*OFFENSIVE.dayCost-(full?0:PLANNING.preparationPenalty*(1-Math.min(1,power/Math.max(1,required)))),
-  reason:full?'先经安全道路将真实现役集中到前沿，实际到达后重新核对出征、守备与补给':'先完成一批有实际收益的前沿集结，减少兵力缺口；实际到达后重评，不提前开战',requirements,forecast,victoryValue,concentration:{full,intendedIds}};
+ // A limited preparation must still close a meaningful part of the gap.
+ // Only downsize a failed full proposal. Do not relax existing partial
+ // commitments or fund a new batch on the promise of future deliveries.
+ prospects=[...baseline];power=baselinePower;
+ for(const donor of donors){
+  if(prospects.length-baseline.length>=PLANNING.concentration.partialUnits)break;
+  const next=strength([...prospects,donor.u]);
+  if(next>power){prospects.push(donor.u);power=next;}
+ }
+ while(prospects.length>baseline.length){
+  if((power-baselinePower)/Math.max(1,required-baselinePower)<PLANNING.concentration.minimumGapProgress)return null;
+  if(power<=required){
+   const batch=priceBatch(prospects,power,false);
+   if(batch)return batch;
+  }
+  if(!reached)break;
+  prospects.pop();power=strength(prospects);
+ }
+ return null;
+
+ function priceBatch(prospects,power,full){
+  const intendedIds=prospects.filter(u=>!baseline.some(v=>v.id===u.id)).map(u=>u.id);if(!intendedIds.length)return null;
+  const force=plannedCombatForce(s,staging,prospects),days=strategicTravelDays(s,force,path),siegeDays=required?Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(prospects)))):0;
+  // A representative officer's route does not prove the assembled roster can
+  // traverse it: adding a shipless unit can make a water leg impassable.
+  if(!Number.isFinite(days))return null;
+  // Only a fully proposed assault must already pass its complete supply
+  // forecast. Partial preparation pays for the safe move and funded depot;
+  // actual attack admission is deferred until arrival and the next review.
+  if(full&&!forecastRouteSupply(s,force,path,days*2+siegeDays+2,{attack:true}).feasible)return null;
+  const arrivals=prospects.filter(u=>!staging.units.some(v=>v.id===u.id)),budget=strategicCityBudget(s,staging);
+  const preparationDays=Math.max(PLANNING.preparationTurns*10,...donors.filter(d=>intendedIds.includes(d.u.id)).map(d=>d.days+(assignmentFor(s,d.u.id)?.action?.remaining||0)));
+  const requirements=[{cityId:staging.id,gold:budget.goldNeed,grain:Math.ceil(homeFood(s,staging)+foodUse(arrivals)*preparationDays+armySupplyCapacity(prospects)),manpower:0,
+   defensePower:Math.ceil(strategicPower(s,cityForce({...staging,units:[...staging.units,...arrivals]})))}];
+  if(reached&&!full&&(requirements[0].grain>Math.min(staging.grain,grainCapacity(staging))||requirements[0].gold>staging.gold))return null;
+  const forecast=forecastStrategicPreparation(context,requirements,s.campaign.ai.algorithms);if(!forecast.feasible)return null;
+  const victoryValue=victoryAssessment.targets[target.id]||emptyVictoryValue();
+  return {candidateId:'capture-assembly:'+staging.id+':'+target.id,kind:'capture',targetFaction:target.owner,targetCity:target.id,staging:staging.id,ready:false,
+   score:OFFENSIVE.objectiveValues.city+victoryValue.score-PLANNING.preparationPenalty-days*OFFENSIVE.dayCost-(full?0:PLANNING.preparationPenalty*(1-Math.min(1,power/Math.max(1,required)))),
+   reason:full?'先经安全道路将真实现役集中到前沿，实际到达后重新核对出征、守备与补给':'先完成一批有实际收益的前沿集结，减少兵力缺口；实际到达后重评，不提前开战',requirements,forecast,victoryValue,concentration:{full,intendedIds}};
+ }
 }
 function mobilizationCandidate(s,faction,{staging,target},cities,context,victoryAssessment){
  if(activeConcentration(s,faction)||besieged(s,staging.id)||cityFoodRelief(s,staging).urgent)return null;
@@ -1395,7 +1427,19 @@ function planDepartureBlocked(s,p,c,ids){
   p.reason=`${c.name}等待援军实际接防，主攻部队留城待命`;return true;
  }
  if(observeStrategicThreat(s,c).power>cityDefense(s,c)){cancelPlan(s,p,c.name+'已有真实来袭且守备不足，终止进攻');return true;}
- if(!economicStaffingError(s,c,ids)){
+ // A cash forecast cannot fix an unstaffed farm. Re-form before dispatch
+ // so availableUnits can keep an indispensable worker at home.
+ const staffing=economicStaffingError(s,c,ids);
+ // A manual post is an outside commitment. Preserve the objective while
+ // its owner arranges a replacement, just as for an outstanding delivery.
+ if(staffing&&p.phase==='prepare'&&!p.officerIds.some(id=>ownArmy(s,p.faction,id))&&
+  ids.every(id=>{
+   const job=assignmentFor(s,id);
+   return !job||job.automatic||!['agriculture','commerce'].includes(job.direction);
+  })){
+  cancelPlan(s,p,'本城必要农商岗位无人接替，保留经办人并重新选择出征编组');return true;
+ }
+ if(!staffing){
   const desired=Math.ceil(Math.max(0,reserveNeed(s,c))+strategicPower(s,plannedCombatForce(s,c,c.units.filter(u=>ids.includes(u.id)))));
   let r=p.requirements.find(r=>r.cityId===c.id);if(!r){r={cityId:c.id,gold:strategicCityBudget(s,c).goldNeed,grain:Math.ceil(homeFood(s,c)),manpower:0};p.requirements.push(r);}r.defensePower=desired;
  }
@@ -1654,6 +1698,10 @@ function logistics(s,faction){
   return [c.id,Math.max(intent?.manpowerNeed||0,fundedRefillTarget(s,c,intent,budgetFor(c)))];
  })));
  const minimum=SUPPORT.minimumCargo;
+ // The assembly forecast counts local soldiers as well as units en route.
+ // Ordinary shipments (including empty trips to a depot) must not transfer
+ // those locals away while the incoming batch is still being gathered.
+ const assembly=activeConcentration(s,faction)?.staging;
  const spareMen=x=>x.manpower-reservedMen(x)-Math.max(musterReserve(),targets.get(x.id))-outbound(x.id,'manpower');
  for(const c of cities){
   const intent=ai.cities[c.id],budget=budgetFor(c);
@@ -1668,16 +1716,49 @@ function logistics(s,faction){
   const emergency=need.grain>0&&(c.hunger>0||budget.budget.daysSupply!==null&&budget.budget.daysSupply<ECONOMY_RULES.budget.criticalFoodDays);
   if(need.gold<minimum.gold&&need.grain<minimum.grain&&need.manpower<minimum.manpower)continue;
   const routeView=intelligenceWorld(s,faction);
-  // A road search is useful only when the source can actually load a courier.
+  // A transfer leaves the escort stationed at the destination. A full,
+  // defended depot needs supplies, not another combat formation.
+  const stockedGarrison=!emergency&&intent&&intent.role!=='staging'&&
+   c.units.filter(u=>u.troops&&!u.mission).length>=PLANNING.tempo.jointUnits&&
+   strategicPower(s,cityForce(c))>=intent.defenseNeed;
+  const daily=localFoodUse(c);
   // Recompute for each destination after previous deliveries were ordered.
   // Share read-only depot forecasts within this scan; release the scope before
   // ranking or dispatch can appoint a courier, spend stock or queue an order.
   const sources=withCitySupplyQueries(s,()=>cities.filter(x=>x.id!==c.id).flatMap(x=>{
-   const units=cityPersonnel(s,x.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.wounded&&o.unit.id!==x.governor&&(emergency||!formingCommand(s,x,o.unit.id))&&!busy(s,o.unit.id,emergency)&&!economicStaffingError(s,x,[o.unit.id])&&(!o.unit.troops||!strategicDepartureError(s,{faction,cityId:x.id,target:c.id,officerIds:[o.unit.id]})&&(!personnelCityBorder(s,x)||personnelCityBorder(s,c)||emergency))).map(o=>o.unit);if(!units.length)return [];
+   const keepTroops=stockedGarrison||(!emergency&&x.id===assembly);
+   const units=cityPersonnel(s,x.id).filter(({unit:u,army})=>
+    !army&&!u.mission&&!u.wounded&&u.id!==x.governor&&(!keepTroops||!u.troops)&&
+    (emergency||!formingCommand(s,x,u.id))&&!busy(s,u.id,emergency)&&!economicStaffingError(s,x,[u.id])&&
+    (!u.troops||!strategicDepartureError(s,{faction,cityId:x.id,target:c.id,officerIds:[u.id]})&&
+     (!personnelCityBorder(s,x)||personnelCityBorder(s,c)||emergency))).map(o=>o.unit);
+   if(!units.length)return [];
    const sourceBudget=budgetFor(x),cargo={gold:Math.floor(Math.max(0,Math.min(need.gold,x.gold-Math.max(sourceBudget.goldNeed,ai.cities[x.id]?.goldNeed||0)-1000))),grain:Math.floor(Math.max(0,Math.min(need.grain,x.grain-Math.max(3500,sourceBudget.grainNeed,ai.cities[x.id]?.grainNeed||0)))),manpower:Math.max(0,Math.min(need.manpower,spareMen(x)))};
    if(cargo.gold<minimum.gold&&cargo.grain<minimum.grain&&cargo.manpower<minimum.manpower)return [];
-   const path=safeStrategicTransportRoute(routeView,x.id,c.id,faction);return path?[{c:x,path,units,sourceBudget,cargo}]:[];
-  }).sort((a,b)=>a.path.reduce((n,id,i)=>n+roadCost(s,i?a.path[i-1]:a.c.id,id),0)-b.path.reduce((n,id,i)=>n+roadCost(s,i?b.path[i-1]:b.c.id,id),0)||a.c.id.localeCompare(b.c.id)));
+   const path=safeStrategicTransportRoute(routeView,x.id,c.id,faction);
+   if(!path)return [];
+   const distance=path.reduce((n,id,i)=>n+roadCost(routeView,i?path[i-1]:x.id,id),0);
+   const ordinaryGrain=!emergency&&cargo.grain>0&&!cargo.gold&&!cargo.manpower;
+   if(ordinaryGrain){
+    // An adjacent, well-fed front can also accept a real redistribution.
+    // Moving m soldiers reduces the absolute gap iff 0 < m < source - dest.
+    const redistribute=intent?.role==='front'&&ai.cities[x.id]?.role==='front'&&
+     neighbors(s,c.id).includes(x.id)&&!budget.budget.shortages.grain&&!sourceBudget.budget.shortages.grain;
+    const troops=city=>city.units.reduce((n,u)=>n+u.troops,0);
+    const gap=redistribute?troops(x)-troops(c):0;
+    for(let i=units.length-1;i>=0;i--){
+     const u=units[i];
+     if(!u.troops)continue;
+     const after=localFoodUse({...c,units:[...c.units,u]});
+     if(u.troops<gap&&c.grain>=after*ECONOMY_RULES.ai.foodReserveDays)continue;
+     const added=after-daily;
+     if(cargo.grain<=added*OFFENSIVE.homeFoodDays)units.splice(i,1);
+    }
+    if(!units.length)return [];
+   }
+   const escort=ordinaryGrain?Math.min(...units.map(u=>u.troops)):0;
+   return [{c:x,path,units,sourceBudget,cargo,distance,escort,ordinaryGrain}];
+  }).sort((a,b)=>a.distance-b.distance||a.escort-b.escort||a.c.id.localeCompare(b.c.id)));
   if(!sources.length){
    // A depot with stock but only its governor cannot originate a convoy.
    // Send a real eligible carrier there first; a later turn review may load
@@ -1695,6 +1776,7 @@ function logistics(s,faction){
    let sent=false;
    for(const depot of depots){
     for(const u of carriers){
+     if(!emergency&&c.id===assembly&&u.troops)continue;
      if(fetchMen&&(u.troops||assignmentFor(s,u.id)))continue;
      if(strategicDepartureError(s,{faction,cityId:c.id,target:depot.c.id,officerIds:[u.id]}))continue;
      const days=personnelRouteDays(routeView,{unit:u,location:c.id,destination:depot.c.id,cargo:{gold:0,grain:0,manpower:0}},depot.path);
@@ -1717,7 +1799,7 @@ function logistics(s,faction){
     return c.grain+cargo.grain+inbound(c.id,'grain')>=homeFood(s,c)+foodUse([u])*(days+OFFENSIVE.homeFoodDays);
    });
    const pureGrain=cargo.grain>0&&!cargo.gold&&!cargo.manpower;
-   const u=rankOfficerCandidates(s,units,{task:'transfer',city:x.c.id,destination:c.id,cargo}).sort((a,b)=>Number(staffingOfficer(s,a.unit.id))-Number(staffingOfficer(s,b.unit.id))||Number(a.unit.troops>0)-Number(b.unit.troops>0)||Number(pureGrain&&hasStrategicTrait(b.unit,'cycleCargo'))-Number(pureGrain&&hasStrategicTrait(a.unit,'cycleCargo'))||b.recommendation.score-a.recommendation.score||a.unit.id.localeCompare(b.unit.id))[0]?.unit;if(!u)continue;
+   const u=rankOfficerCandidates(s,units,{task:'transfer',city:x.c.id,destination:c.id,cargo}).sort((a,b)=>Number(staffingOfficer(s,a.unit.id))-Number(staffingOfficer(s,b.unit.id))||Number(a.unit.troops>0)-Number(b.unit.troops>0)||(x.ordinaryGrain?a.unit.troops-b.unit.troops:0)||Number(pureGrain&&hasStrategicTrait(b.unit,'cycleCargo'))-Number(pureGrain&&hasStrategicTrait(a.unit,'cycleCargo'))||b.recommendation.score-a.recommendation.score||a.unit.id.localeCompare(b.unit.id))[0]?.unit;if(!u)continue;
    const cycles=pureGrain&&!u.troops&&hasStrategicTrait(u,'cycleCargo')?Math.min(SUPPORT.maximumCycles,Math.floor(cargo.grain/SUPPORT.minimumCargo.grain),Math.floor(Math.max(0,x.c.grain-sourceBudget.grainNeed)/Math.max(SUPPORT.minimumCargo.grain,Math.ceil(cargo.grain/2)))):0;
    if(cycles>=2)cargo.grain=Math.max(SUPPORT.minimumCargo.grain,Math.ceil(cargo.grain/cycles));
    const relay=hasStrategicTrait(u,'relayCargo')?x.path.slice(0,-1).find(id=>s.cities.some(t=>t.id===id&&t.owner===faction))||null:null;
