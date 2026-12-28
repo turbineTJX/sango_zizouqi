@@ -31,6 +31,10 @@ const behaviorTests={
  treasure:[...cases('treasures','AI allocates a city treasure to an eligible officer in another city without a courier'),...cases('ai-default-policies','AI treasure policy retains an existing lawful equipment choice and never rerolls resources')],
  captive:cases('ai-default-policies','AI captive policy holds a guarded prisoner until lawful release and spends no automatic ransom')
 };
+behaviorTests.captive.push(...cases('succession',
+ 'all-AI play handles funded ransom and unfunded execution without a prompt',
+ 'AI may make the same ordinary offer but never steals a prisoner in transit or in diplomacy',
+ 'refusal causes death then player succession and AI follows the same son rule on execution'));
 behaviorTests.priority.push(...cases('faction-coordination',
  'chronicles reject overlapping people, cumulative stock and road overbooking',
  'chronicles require causal support and reject conflicting effects and precedence',

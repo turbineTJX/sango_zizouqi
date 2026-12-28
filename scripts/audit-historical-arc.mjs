@@ -14,6 +14,56 @@ export const watchPairs=Object.freeze(['曹袁','曹孙','曹刘']);
 export const tracked=Object.freeze(['cao','shao','jia','chu','dun','yuanxia','yu','liao','he','tian','ju','yan','wen',
  ...[17,61,99,117,121,123,146,164,186,246,255,290,291,294,342,366,368,371,390,396,416,420,433,447,462,467,472,494,558,599,625,636,637,661,662,668].map(n=>'person-'+n)]);
 
+export function dailyObserver(s,report,factionLord,name){
+ const owners=new Map(s.cities.map(c=>[c.id,c.owner]));
+ const neutral='neutral';
+ const leader=f=>f===neutral?null:factionLord(s,f);
+ const labelFor=(f,id)=>f===neutral?'中立':id===null?'君主待立':name(id);
+ const label=f=>labelFor(f,leader(f));
+ const watched={cao:'曹',shao:'袁','person-636':'刘','person-366':'孙','person-371':'孙','person-368':'孙'};
+ // Read the ruler at daybreak, before any casualties are resolved. A resumed
+ // checkpoint already describes that morning. A vacancy is an explicit null.
+ const morning=new Map([...new Set(owners.values())].map(f=>[f,leader(f)]));
+ const prior=f=>morning.has(f)?morning.get(f):leader(f);
+ const fights=new Map(report.battles.map(b=>[b.id,b]));
+
+ function inspectDay(){
+  for(const c of s.cities){
+   const old=owners.get(c.id);
+   if(old===c.owner)continue;
+   report.changes.push({day:report.elapsed,city:c.name,from:old,to:c.owner,previous:labelFor(old,prior(old)),owner:label(c.owner)});
+   owners.set(c.id,c.owner);
+  }
+  // Record encounters before archival. Use both real combat sides, never
+  // declarations of war, planned targets, or an undefended occupation.
+  for(const b of s.campaign.battles){
+   if(b.banditCampId||b.settled&&b.endedDay!==report.elapsed)continue;
+   let row=fights.get(b.id);
+   if(!row){
+    if(b.startedDay!==report.elapsed)continue;
+    const sides=b.battle.sides.map(x=>x.faction),lordIds=sides.map(prior);
+    const families=lordIds.map(id=>watched[id]);
+    const pair=watchPairs.find(k=>families.includes(k[0])&&families.includes(k[1]));
+    if(!pair)continue;
+    const lords=lordIds.map(name);
+    row={id:b.id,pair,name:b.name,kind:b.kind,day:b.startedDay,sides,lordIds,lords,attacker:lords[b.attackSide]};
+    fights.set(b.id,row);report.battles.push(row);
+   }
+   if(b.settled)Object.assign(row,{end:b.endedDay,winner:b.report.winner===null?null:row.lords[b.report.winner],reason:b.report.reason});
+  }
+  // Ruler changes never create fictitious city transfers. The new ruler is
+  // witnessed at the next morning, not necessarily at an exact in-day instant.
+  for(const faction of new Set(owners.values())){
+   const lord=leader(faction),old=morning.get(faction);
+   if(morning.has(faction)&&lord!==old){
+    (report.rulerChanges??=[]).push({day:report.elapsed+1,faction,previousId:old,previous:labelFor(faction,old),lord,name:labelFor(faction,lord)});
+   }
+   morning.set(faction,lord);
+  }
+ }
+ return {owners,leader,label,inspectDay};
+}
+
 export async function auditHistoricalArc(argv,log=console.log){
  const {values:args}=parseArgs({args:argv,options:{
   source:{type:'string'},out:{type:'string'},seed:{type:'string'},start:{type:'string'},
@@ -54,39 +104,11 @@ export async function auditHistoricalArc(argv,log=console.log){
  assert.equal(s.campaign.scenarioId,scenario);
  assert.equal(s.seed,seed);
  report.requestedDays=days;
- const owners=new Map(s.cities.map(c=>[c.id,c.owner]));
- const important=new Set('长安 洛阳 陈留 许昌 濮阳 宛 汝南 邺 南皮 平原 蓟 小沛 下邳 寿春 庐江 建业 吴 会稽 柴桑 江夏 新野 襄阳 江陵 长沙 汉中 成都'.split(' '));
- const neutral='neutral',name=id=>OFFICER_BY_ID[id]?.name??id;
- const leader=f=>f===neutral?null:factionLord(s,f);
- const label=f=>f===neutral?'中立':name(leader(f));
- const family=f=>({cao:'曹',shao:'袁','person-636':'刘','person-366':'孙','person-371':'孙','person-368':'孙'})[leader(f)];
+ const important=new Set('长安 洛阳 陈留 许昌 濮阳 宛 汝南 邺 南皮 平原 蓟 小沛 下邳 寿春 庐江 建业 吴 会稽 柴桑 江夏 新野 襄阳 江陵 长沙 汉中 成都 谯 中山 武昌 武陵 桂阳 零陵'.split(' '));
  const date=n=>[start+Math.floor(n/360),1+Math.floor(n%360/30),1+n%30].join('-');
- const fights=new Map(report.battles.map(b=>[b.id,b]));
  const began=Date.now();
-
- function inspectDay(){
-  for(const c of s.cities){
-   const old=owners.get(c.id);
-   if(old===c.owner)continue;
-   report.changes.push({day:report.elapsed,city:c.name,from:old,to:c.owner,previous:label(old),owner:label(c.owner)});
-   owners.set(c.id,c.owner);
-  }
-  // Record encounters before archival. Use both real combat sides, never
-  // declarations of war, planned targets, or an undefended occupation.
-  for(const b of s.campaign.battles){
-   if(b.banditCampId||b.settled&&b.endedDay!==report.elapsed)continue;
-   let row=fights.get(b.id);
-   if(!row){
-    const sides=b.battle.sides.map(x=>x.faction);
-    const families=sides.map(family);
-    const pair=watchPairs.find(k=>families.includes(k[0])&&families.includes(k[1]));
-    if(!pair)continue;
-    row={id:b.id,pair,name:b.name,kind:b.kind,day:b.startedDay,sides,lords:sides.map(label),attacker:label(sides[b.attackSide])};
-    fights.set(b.id,row);report.battles.push(row);
-   }
-   if(b.settled)Object.assign(row,{end:b.endedDay,winner:b.report.winner===null?null:row.lords[b.report.winner],reason:b.report.reason});
-  }
- }
+ const neutral='neutral',name=id=>OFFICER_BY_ID[id]?.name??id;
+ const {owners,leader,label,inspectDay}=dailyObserver(s,report,factionLord,name);
 
  function summarize(){
   const active=servingPeople(s),other=new Map(s.campaign.domestic.people.map(p=>[p.id,p]));

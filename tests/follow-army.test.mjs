@@ -1,3 +1,4 @@
+import {decideCourt,pendingCourt} from '../succession.mjs';
 import {pendingArmyAppointments,confirmPostbattleAppointments} from '../postbattle-appointments.mjs';
 import {recommendArmyAppointments} from '../army-appointments.mjs';
 import {needsSiegeDefense,relinquishSiegeDefense} from '../strategic-campaign.mjs';
@@ -43,6 +44,25 @@ function nextBattle(a,enemy){
  assert.equal(startBattle(s),null);return s.battle;
 }
 
+for(const fate of ['DEAD','CAPTIVE'])test('a real battle pauses for the ruler before another step or appointment, including reload: '+fate,()=>{
+ const {s,r}=fixture();
+ run(s,r,()=>r.battle.sides[0].units.find(u=>u.id==='cao').status==='defeated');
+ // The enemy needs to win to take prisoners. Use the real retreat order,
+ // then select only the strategic casualty roll.
+ if(fate==='CAPTIVE')assert.equal(issueCommand(r.battle,'retreat'),null);
+ while(officerLossResult(fateRoll(s,r.id+':cao'),'yuan')!==fate)s.seed++;
+ run(s,r);
+ if(fate==='CAPTIVE')assert.equal(r.battle.result.winner,1);
+ const q=pendingCourt(s);
+ assert.equal(q?.kind,fate==='DEAD'?'succession':'ransom');assert.equal(q.id,'cao');
+ const t=restore(s),before=serializeCampaign(t);
+ assert.equal(advanceCampaignDay(t).court,true);assert.equal(serializeCampaign(t),before);
+ if(fate==='CAPTIVE'){
+  assert.equal(decideCourt(t,q.key,q.kind,'ransom'),null);
+  assert.ok(t.campaign.idle.some(o=>o.unit.id==='cao'&&o.returningHome));
+ }else assert.equal(decideCourt(t,q.key,q.kind,q.candidates[0].id),null);
+ assert.equal(pendingCourt(restore(t)),null);
+});
 test('Cao survives with his learned abilities, while battle settlement appoints a living troop commander',()=>{
  const {s,a,r}=fixture(),cao=a.units.find(u=>u.id==='cao'),learning=structuredClone(cao.tacticLearning);
  run(s,r,()=>r.battle.sides[0].units.find(u=>u.id==='cao').status==='defeated');

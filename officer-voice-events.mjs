@@ -3,11 +3,11 @@ import {hidden} from './battle-status-rules.mjs';
 import {campaignTurn} from './campaign-calendar.mjs';
 import {officerVoiceLine} from './officer-voice-lines.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
-import {NATIONAL_FACTIONS} from './national-scenarios.mjs';
+import {isLord} from './faction-lord.mjs';
 import {importantActivityNode} from './activity-nodes.mjs';
 
 export function isVoiceRuler(s,id,faction=s.campaign?.playerFaction||'cao'){
- const source=NATIONAL_FACTIONS[faction]?.leaderSourceId;return source!==undefined&&OFFICER_BY_ID[id]?.sourceId===source;
+ return isLord(s,id,faction);
 }
 
 const ranked=(cues,limit=2)=>cues.sort((a,b)=>b.priority-a.priority).slice(0,limit);

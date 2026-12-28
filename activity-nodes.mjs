@@ -57,7 +57,7 @@ export function importantActivityNode(n){
  if(n.category==='diplomacy')return ['effective','expired','expiring'].includes(n.phase)?n.result?.important===true:['pending','signed','fulfilled','blocked','failed','war','city','prisoner','aid','aid-end','withdrawal'].includes(n.phase);
  if(n.category==='treasure')return ['acquired','delivered'].includes(n.phase);
  if(n.category==='battle'||n.category==='occupation')return true;
- if(n.category==='personnel')return ['DEAD','CAPTIVE','ESCAPED','TRANSPORT_LOST','RANSOM','RELEASE','SCOUT_INTEL'].includes(n.phase);
+ if(n.category==='personnel')return ['SUCCESSION','DEAD','CAPTIVE','ESCAPED','TRANSPORT_LOST','RANSOM','RELEASE','SCOUT_INTEL'].includes(n.phase);
  if(n.category==='talent')return ['discovered','signed','career-request','revolt-warning','departed','loyalty-low','resigned','changed-side','offer-paused','project-closed','displaced'].includes(n.phase);
  const kind=ACTIONS[n.key]?.kind,r=n.result;
  if(['hire','persuade'].includes(kind)&&['complete','failure'].includes(n.phase)&&!r?.leveled)return false;

@@ -119,6 +119,9 @@ const mapping=`
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape
 查看内政事务|city-work-count city-work domestic-jobs domestic-job-detail incident-risks incident-review incident-receipt recovery-guard||点己方城市的“委任”，展开“轮值守备”可查当班人员。每班30天，优先让久闲且带兵至少1000的武将值守。轮值减轻治安损失和民户流离，计入任事，仍可派往别处。内政页有城中近况时，点开可看风险、常规工期、经费和负责人。田灾影响到期时能入仓的收成，霉变损及届时仍在仓中的粮食。技术负责人可借来访名匠或缴获器械加快研制。下一旬筹划时，点内政下方的上旬纪事，可核对人物交情、事发时库存和实际得失。内政的“人员事务”表中，点事务名可查地点、费用、计划和太守督办情况。有机会时可查看促成人和用途，已使用时显示实际节省的时间或额外进度。换任后可分别查看各任太守已督办的天数。待命时事务栏显示“—”。
 桃园初战|lobby start-guide peach-appoint peach-harvest peach-troop peach-bench peach-bond peach-deploy peach-command peach-aim peach-win||可直接选章练习。内政单独结算一旬，战斗固定三人各领三千兵。教学不写存档。
+查看武将家谱|lord-family||仅列人物库已收录关系。配偶、义兄弟和收养关系不作为血缘依据。
+决定君主赎回与继位|lord-ransom lord-offer lord-heirs||我方君主被俘或俘获敌君时立刻暂停，赎回后须实际返城。无力支付赎金时只能处决。己方君主战死或被处决，仍有主城则优先从在仕亲生儿子中推举，其次选其他在仕血亲，最后取累计功绩前五名。
+在人才事务处置俘虏|prisoner-list prisoner-recruit||在人才名册使用薪册以外的分栏。筹划时可处置已到押且未进入外交交接的俘虏。招降每人每旬一次，关押城支出100金。成功后留在该城，保留两成功绩。
 `.trim().split('\n').map(line=>line.split('|'));
 
 export async function loadManualContent(root){

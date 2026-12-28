@@ -12,6 +12,9 @@ import {validateGameSave} from './game-save-validation.mjs';
 import {patchMarkup,patchElement,patchStrategicDOM,forgetMarkup} from './strategic-dom.mjs';
 import {appointBattleRoles} from './battle-appointments.mjs';
 import {appointEncounterRoles} from './strategic-campaign.mjs';
+import {pendingCourt,decideCourt} from './succession.mjs';
+import {courtDialog,prisonerPanel,prisonerConfirmation} from './court-view.mjs';
+import {decidePrisoner} from './captive-affairs.mjs';
 import {pendingArmyAppointments,confirmPostbattleAppointments} from './postbattle-appointments.mjs';
 import {reinforcementArrivalMarkup,appointmentResultMarkup,battleStrength,reinforcementWaveText} from './battle-experience-view.mjs';
 import {armyAppointmentCandidates} from './army-appointments.mjs';
@@ -1112,7 +1115,7 @@ function modalShell(title, subtitle, body, footer = '', wide = false) {
   const inspection=state.battle&&['unit-stats','unit-officer','tactic-detail','battle-building','gate'].includes(ui.modal);
   const detail=isObjectDetail(ui);
   const management=!ui.textDetails&&(['faction-directory','campaign-info','info-menu'].includes(ui.modal)||ui.modal==='campaign-affairs'&&ui.affairsTab!=='diplomacy');
-  return `<div class="modal-backdrop ${inspection?'battle-inspection':''} ${detail?'detail-inspection':''} ${management?'management-backdrop':''}"><section class="modal ${wide ? 'wide' : ''} ${management?'management-window':''}" role="dialog" aria-modal="${!detail}" aria-labelledby="modal-title"><header class="modal-header"><div>${subtitle?`<div class="eyebrow">${subtitle}</div>`:''}<h2 id="modal-title">${title}</h2></div><button class="close-button" data-action="close" aria-label="关闭弹窗">×</button></header><div class="modal-body">${body}</div>${footer ? `<footer class="modal-footer">${footer}</footer>` : ''}</section></div>`;
+  return `<div class="modal-backdrop ${inspection?'battle-inspection':''} ${detail?'detail-inspection':''} ${management?'management-backdrop':''}"><section class="modal ${wide ? 'wide' : ''} ${management?'management-window':''}" role="dialog" aria-modal="${!detail}" aria-labelledby="modal-title"><header class="modal-header"><div>${subtitle?`<div class="eyebrow">${subtitle}</div>`:''}<h2 id="modal-title">${title}</h2></div>${ui.modal==='court'?'':'<button class="close-button" data-action="close" aria-label="关闭弹窗">×</button>'}</header><div class="modal-body">${body}</div>${footer ? `<footer class="modal-footer">${footer}</footer>` : ''}</section></div>`;
 }
 function loadoutUnits() {
   return state.battle ? state.battle.sides[0].units : state.armies.filter(a=>a.faction===playerFaction(state)&&(!state.campaign||canEditArmy(state,a))).flatMap(a=>a.units);
@@ -1579,6 +1582,7 @@ function renderModal() {
    html=modalShell('事项详情','',scene?`<div class="report-with-scene">${scene}${detail}</div>`:detail,`<button class="button secondary" data-action="close">${p.returnModal==='harvest-review'?'返回成果':'返回奏报'}</button>`,true);
   }
   if(ui.modal==='city-domestic')html=modalShell('委任',state.cities.find(c=>c.id===ui.city)?.name||'',cityDomesticMarkup(state,ui.city,ui),'<button class="button secondary" data-action="close">'+(ui.affairsReturn?.plan?'返回据点':ui.affairsReturn?'返回内政':'返回地图')+'</button>',true);
+  if(ui.modal==='prisoners')html=modalShell('俘虏处置','人才',prisonerPanel(state),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='domestic-direction')html=modalShell(DIRECTIONS[ui.domesticDirection]||'内政方向',state.cities.find(c=>c.id===ui.city)?.name||'',domesticDirectionMarkup(state,ui.city,ui.domesticDirection),'<button class="button secondary" data-action="close">返回</button>',true);
   if(ui.modal==='city-personnel')html=modalShell((state.cities.find(c=>c.id===ui.personnelCity)?.name||'据点')+' · 武将','',cityRosterMarkup(state,ui,ui.personnelCity),'',true);
   if(ui.modal==='campaign-personnel')html=modalShell('麾下武将','',campaignRosterMarkup(state,ui),'',true);
@@ -1659,6 +1663,12 @@ function renderModal() {
    ui.modal='postbattle-appointments';ui.paused=true;ui.postbattleAppointmentDraft??={};
    html=modalShell('战果与任命','', appointmentResultMarkup(state,pendingArmyAppointments(state),currentScenario()?.name)+pendingArmyAppointments(state).map(p=>{const a=state.armies.find(a=>a.id===p.armyId);return appointmentFields(a,armyAppointmentCandidates(a),ui.postbattleAppointmentDraft[a.id]||a,{kind:'postbattle',locked:true});}).join(''),state.testScenario?scenarioPlaybackActions():'',true);
   }
+  const pending=ui.mode!=='lobby'&&pendingCourt(state);
+  if(pending){
+   ui.modal='court';ui.paused=true;ui.textDetails=null;
+   const m=courtDialog(state,pending,ui.courtConfirm===pending.key);
+   html=modalShell(m.title,m.subtitle,m.body,m.footer,pending.kind==='succession');
+  }
   const overlay=detailPanels.render(html,detailContext());
   for(const input of document.querySelectorAll('[data-city-budget-key]')){const draft=ui.cityBudgetDrafts?.[input.dataset.cityBudgetId];if(draft&&Object.hasOwn(draft,input.dataset.cityBudgetKey))input.value=draft[input.dataset.cityBudgetKey];const status=document.querySelector(`[data-budget-draft-status="${input.dataset.cityBudgetId}"]`);if(status)status.textContent=draft?'未保存':'';}
   if(ui.modal==='campaign-affairs'&&ui.affairsTab==='diplomacy'){
@@ -1695,7 +1705,10 @@ function renderMusterChange(el){
 }
 function openModal(name) { cancelCampaignCalculation();ui.mapObject=null;const mapMenu=document.querySelector('.map-object-menu');if(mapMenu){mapMenu.remove();forgetMarkup($('#app'));}if(!['unit-stats','unit-officer','tactic-detail'].includes(name))ui.commandInspect=false;ui.textDetails=null;ui.textDetailsTab=0;ui.modal = name; if (state.battle) ui.paused = true; renderModal(); if (state.battle&&ui.mode!=='lobby') updateBattle(); }
 function canContinueInspection(b){return b&&b===state.battle&&ui.mode!=='lobby'&&!b.result&&!isBattleCouncil(b)&&!battlePortrait.matches&&!ui.deploymentSelection&&!ui.areaDraft&&!detailPanels.hasSource&&!ui.militaryReturn;}
-function closeModal() {if(ui.modal==='campaign-replay'&&state.testScenario){ui.replayPlaying=false;openModal('report');return;}if(ui.modal==='scenario-journal'){openModal('report');return;}if(ui.modal==='assignment-picker'&&!ui.textDetails){finishAssignmentPicker(false);return;}if(ui.modal==='battle-help'&&ui.battleOnboarding){battleOnboarding.skip();ui.battleOnboarding=false;}if(ui.modal==='map-target'){finishMapTarget(false);return;}if(ui.modal==='postbattle-appointments'){ui.modal=null;save();render();return;}
+function closeModal() {
+ if(ui.modal==='court'){ui.courtConfirm=null;renderModal();return;}
+ if(ui.modal==='prisoners'){openModal(ui.prisonerReturn||'faction-directory');return;}
+ if(ui.modal==='campaign-replay'&&state.testScenario){ui.replayPlaying=false;openModal('report');return;}if(ui.modal==='scenario-journal'){openModal('report');return;}if(ui.modal==='assignment-picker'&&!ui.textDetails){finishAssignmentPicker(false);return;}if(ui.modal==='battle-help'&&ui.battleOnboarding){battleOnboarding.skip();ui.battleOnboarding=false;}if(ui.modal==='map-target'){finishMapTarget(false);return;}if(ui.modal==='postbattle-appointments'){ui.modal=null;save();render();return;}
  if(ui.modal==='campaign-navigation'){cancelCampaignNavigation();return;}
  if(ui.modal==='campaign-confirmation'){restoreCampaignConfirmation();return;}
  if(ui.modal==='office-review'&&!ui.textDetails){openModal('faction-directory');return;}
@@ -1744,6 +1757,7 @@ function closeReport() { if (state.testScenario) return showLobby(); state.repor
 async function act(action, el) {
   if(sceneLoading.busy)return;
   if(ui.archiveBusy)return;
+  if(ui.modal==='court'&&action!=='court-decide')return;
   if(action==='peach-campaign')return showLobby('national');
   if(action?.startsWith('peach-'))return tutorial.handle(action,el);
   if(practice&&(/^(archive-|custom-)/.test(action)||['load','save','import','export','retry-scenario','rematch-scenario','reset'].includes(action)))return;
@@ -2790,7 +2804,7 @@ function restoreCampaignConfirmation(){
  restoreDetailSource(q.returnContext);renderModal();return q;
 }
 function campaignPlaybackBlocked(){
- return !!(state.finished||isPlanning(state)||ui.modal||ui.textDetails||pageGuides.isOpen||document.hidden||(state.battle||ui.observedBattleId)&&battlePortrait.matches||pendingArmyAppointments(state).length||activeBattles(state).some(r=>r.awaiting||r.battle.reinforcementCouncil||r.control==='manual'&&!r.battle.deploymentLocked));
+ return !!(state.finished||isPlanning(state)||ui.modal||ui.textDetails||pageGuides.isOpen||document.hidden||(state.battle||ui.observedBattleId)&&battlePortrait.matches||pendingCourt(state)||pendingArmyAppointments(state).length||activeBattles(state).some(r=>r.awaiting||r.battle.reinforcementCouncil||r.control==='manual'&&!r.battle.deploymentLocked));
 }
 function showBattleOutcome(id){
  // Use the same faction receipt as the journal, even when allied armies fought together.
@@ -2846,6 +2860,36 @@ function handleTurnPlan(action,el){
  openModal('campaign-picker');
 }
 function handleCampaignAction(action,el){
+ if(action==='court-decide'){
+  const {id,kind,choice}=el.dataset;
+  if(kind==='ransom'&&['execute','back'].includes(choice)){
+   ui.courtConfirm=choice==='execute'?id:null;renderModal();return true;
+  }
+  if(kind==='ransom'&&choice==='confirm'&&ui.courtConfirm!==id)return true;
+  const error=decideCourt(state,id,kind,kind==='ransom'&&choice==='confirm'?'execute':choice);
+  if(error){toast(error,'error');return true;}
+  ui.courtConfirm=null;ui.modal=null;ui.paused=true;
+  save();render();return true;
+ }
+ if(action==='prisoner-list'){
+  ui.prisonerReturn=ui.modal;openModal('prisoners');return true;
+ }
+ if(action==='prisoner-order'){
+  const {id,order,confirmed}=el.dataset;
+  if(confirmed!=='true'){
+   const q=prisonerConfirmation(state,id,order);if(!q)return true;
+   ui.pendingAction={action,...q,data:{id,order},returnContext:detailContext()};
+   openModal('campaign-confirmation');return true;
+  }
+  const error=decidePrisoner(state,id,order);
+  if(error)toast(error,'error');
+  else{
+   const refused=order==='recruit'&&state.campaign.domestic.people.some(p=>p.id===id&&p.status==='CAPTIVE');
+   toast(refused?'拒绝归降，本旬不能再劝':({recruit:'已归降，留在关押城待命',ransom:'已付赎金',release:'已释放',execute:'已处决'})[order]);
+   save();
+  }
+  renderMapUI();return true;
+ }
  if(action.startsWith('turn-plan')){handleTurnPlan(action,el);return true;}
  if(action==='opening-toggle'){ui.openingFolded=!ui.openingFolded;renderMapUI();return true;}
  if(action==='opening-scout')action='scout-open';
@@ -3308,7 +3352,7 @@ function runCampaignClock(){
    if(day!==state.campaign.day)save();
    return;
   }
-  if(domesticAlert||previous!==state.battle||!state.battle||result.encounter||result.reinforcement){
+  if(result.court||domesticAlert||previous!==state.battle||!state.battle||result.encounter||result.reinforcement){
    if(result.encounter||result.reinforcement)ui.strategyTab='battles';
    // A turn boundary can also clear the focus without ending the battle.
    const settledBattleId=previous?.result&&!state.battle?focusId:null;
@@ -3316,7 +3360,7 @@ function runCampaignClock(){
    render(false,null,settledBattleId);
   }
   else updateBattle();
-  if(day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment||previous!==state.battle)save();
+  if(result.court||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment||previous!==state.battle)save();
 }
 
 function campaignProgress(){
@@ -3377,7 +3421,7 @@ async function calculateCampaign(operation){
   if(result.encounter||result.reinforcement)ui.strategyTab='battles';
   presentDomesticAlerts();
   // Commit a completed day once. Camera movement may finish before its DOM patch.
-  const persist=operation==='begin'||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment;
+  const persist=result.court||operation==='begin'||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment;
   publishCampaignResult(operation,source,persist,computed.saveRaw);
  }catch(error){ui.campaignComputing=false;ui.paused=true;console.error('Campaign calculation:',error);toast('今日进度已暂停，点“进行”重试','error');campaignProgress();}
 }

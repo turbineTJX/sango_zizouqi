@@ -8,11 +8,29 @@ const jing=['新野','襄阳','江陵','江夏','长沙','武昌','武陵','桂�
 const unseen=(name,detail)=>({name,status:'未观测',detail});
 const observed=(name,opening,detail)=>({name,status:opening?'开局已有':'发生',detail});
 
-function cooperation(saves,lords,date){
+// A faction ID can outlive many successive rulers. Version 1 reports from
+// before court succession still contain dated snapshots and transfers.
+function rulerHistory({snapshots,changes,rulerChanges}){
+ const history=new Map();
+ function record(faction,day,name){
+  if(!history.has(faction))history.set(faction,[]);
+  history.get(faction).push({day,name});
+ }
+ for(const c of changes){
+  record(c.from,c.day,c.previous);
+  record(c.to,c.day+1,c.owner);
+ }
+ for(const snap of snapshots)for(const f of snap.factions)record(f.id,snap.elapsed+1,f.name);
+ for(const r of rulerChanges??[])record(r.faction,r.day,r.name);
+ for(const list of history.values())list.sort((a,b)=>a.day-b.day);
+ return (f,day)=>f==='neutral'?'中立':history.get(f)?.findLast(r=>r.day<=day)?.name;
+}
+
+function cooperation(saves,lordAt,date){
  const name='孙刘军事合作',years=[...saves.keys()].map(y=>typeof y==='number'?y+'年':y).join('、');
  const scope=years?'仅核对'+years+'存档时点及留档契约。':'未提供外交存档。';
  const candidates=[];
- const party=id=>sun(lords.get(id))?'孙':lords.get(id)==='刘备'?'刘':null;
+ const party=(id,day)=>sun(lordAt(id,day))?'孙':lordAt(id,day)==='刘备'?'刘':null;
  for(const s of saves.values()){
   const {day,diplomacy}=s.campaign;
   const cities=new Map(s.cities.map(c=>[c.id,c.name]));
@@ -21,7 +39,8 @@ function cooperation(saves,lords,date){
    const {status,signedDay,factions}=pact;
    if(!['signed','completed'].includes(status)||!Number.isInteger(signedDay)||signedDay<1||signedDay>day)continue;
    const [a,b]=factions;
-   const direct=party(a)&&party(b)&&party(a)!==party(b);
+   const ruler=id=>lordAt(id,signedDay);
+   const direct=party(a,signedDay)&&party(b,signedDay)&&party(a,signedDay)!==party(b,signedDay);
    const sites=factions.map(id=>cities.get(pact.sites?.[id])).filter(Boolean);
    for(const c of pact.clauses){
     if(!['alliance','deploy'].includes(c.kind)||!['active','done','expired','waiting'].includes(c.status))continue;
@@ -29,13 +48,13 @@ function cooperation(saves,lords,date){
     if(direct){
      const at=cities.get(c.targetId);
      const action=c.kind==='alliance'?'签订同盟'+(c.status==='waiting'?'（待生效）':''):
-      '签订军援约定，由'+lords.get(c.from)+'支援'+lords.get(c.to)+(at?'，目标为'+at:'')+
+      '签订军援约定，由'+ruler(c.from)+'支援'+ruler(c.to)+(at?'，目标为'+at:'')+
       (c.arrivedDay?'，'+date(c.arrivedDay)+'援军抵达':'');
-     const sides=lords.get(a)+'与'+lords.get(b);
+     const sides=ruler(a)+'与'+ruler(b);
      const place=sites.length?'（约定城池为'+sites.join('、')+'）':'';
      candidates.push({day:signedDay,opening:signedDay===1&&(day===1||pact.initial),
       text:date(signedDay)+sides+action+place+'。'});
-    }else if(c.kind==='deploy'&&party(c.from)&&!party(c.to)&&c.enemy&&status==='signed'&&
+    }else if(c.kind==='deploy'&&party(c.from,day)&&!party(c.to,day)&&c.enemy&&status==='signed'&&
      c.status==='active'&&c.arrivedDay<=day&&c.effectiveDay<=day&&c.untilDay>=day){
      aid.push(c);
     }
@@ -43,12 +62,12 @@ function cooperation(saves,lords,date){
   }
   // Separate aid contracts only demonstrate joint support if both forces
   // are actually on station in the same save, for the same ally and enemy.
-  for(const a of aid.filter(c=>party(c.from)==='孙')){
-   const b=aid.find(c=>party(c.from)==='刘'&&c.to===a.to&&c.enemy===a.enemy);
+  for(const a of aid.filter(c=>party(c.from,day)==='孙')){
+   const b=aid.find(c=>party(c.from,day)==='刘'&&c.to===a.to&&c.enemy===a.enemy);
    if(!b)continue;
-   const who=c=>lords.get(c.from)+'（'+(cities.get(c.targetId)??c.targetId)+'）';
+   const who=c=>lordAt(c.from,day)+'（'+(cities.get(c.targetId)??c.targetId)+'）';
    candidates.push({day,opening:day===1,text:date(day)+who(a)+'与'+who(b)+'均在援助'+
-    (lords.get(a.to)??a.to)+'，共同应对'+(lords.get(a.enemy)??a.enemy)+'。未据此认定结盟。'});
+    (lordAt(a.to,day)??a.to)+'，共同应对'+(lordAt(a.enemy,day)??a.enemy)+'。未据此认定结盟。'});
   }
  }
  const first=candidates.sort((a,b)=>a.day-b.day)[0];
@@ -62,10 +81,9 @@ export function historicalEvents(report,saves){
   const n=day-1;
   return (start+Math.floor(n/360))+'年'+(1+Math.floor(n%360/30))+'月'+(1+n%30)+'日';
  };
- const lords=new Map([['neutral','中立']]);
- for(const snap of snapshots)for(const f of snap.factions)lords.set(f.id,f.name);
- for(const c of changes){lords.set(c.to,c.owner);lords.set(c.from,c.previous);}
- const opening=Object.fromEntries((saves.get(start)?.cities??[]).map(c=>[c.name,lords.get(c.owner)]));
+ const lordAt=rulerHistory(report);
+ const owners=new Map((saves.get(start)?.cities??[]).map(c=>[c.name,c.owner]));
+ const opening=Object.fromEntries([...owners].map(([name,id])=>[name,lordAt(id,1)]));
  Object.assign(opening,snapshots[0].cities);
  const places={...opening},checks=[];
  let next=0;
@@ -74,8 +92,9 @@ export function historicalEvents(report,saves){
   // The compact snapshot omits some cities, e.g. 谯 and 中山.
   while(next<changes.length&&changes[next].day<=snap.elapsed){
    const c=changes[next++];
-   places[c.city]=c.owner;
+   owners.set(c.city,c.to);
   }
+  for(const [city,id] of owners)places[city]=lordAt(id,snap.elapsed+1);
   Object.assign(places,snap.cities);
   const owned=(list,who)=>list.filter(city=>who(places[city]));
   const south=owned(central,cao),hebei=owned(north,yuan);
@@ -126,8 +145,10 @@ export function historicalEvents(report,saves){
   combat('曹袁',yuan),
   foothold('孙氏据江东','ruler',c=>c.ruler+'据'+c.east.join('、'),'孙氏同一主君在建业、吴、会稽中占两城'),
   takeover('曹军南下荆州',jing,cao),
-  cooperation(saves,lords,date),
+  cooperation(saves,lordAt,date),
   combat('曹孙',sun),
-  combat('曹刘',name=>name==='刘备')
+  combat('曹刘',name=>name==='刘备'),
+  ...(report.rulerChanges?.length?[observed('主君更替',false,'按首次观测的清晨记录。'+
+   report.rulerChanges.map(r=>date(r.day)+'，'+r.previous+' → '+r.name+'。').join(''))]:[])
  ];
 }

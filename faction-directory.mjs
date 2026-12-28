@@ -2,6 +2,7 @@ import {columnHeader} from './column-help.mjs';
 import {icon} from './ui-icons.mjs';
 import {listDetail} from './ui-detail-table.mjs';
 import {campaignDate} from './national-scenarios.mjs';
+import {prisonerLink} from './court-view.mjs';
 import {talentPanel} from './talent-view.mjs';
 import {payrollDirectory} from './payroll-view.mjs';
 import {cityStaffStatus} from './domestic-feedback.mjs';
@@ -46,7 +47,7 @@ function officerDirectoryMarkup(s,filter){
  };
  return `<section class="faction-directory officer-directory" data-directory-kind="officer">
  ${tabs}
- <div class="directory-toolbar"><label class="strategy-field">查找人才<input id="faction-directory-query" type="search" value="${esc(filter.query||'')}" placeholder="姓名 / 字 / 所在 / 任职"></label><p class="personnel-count" aria-live="polite">${query?`显示 ${rows.length} / ${all.length} 人`:`共 ${all.length} 人`}</p></div>
+ <div class="directory-toolbar"><label class="strategy-field">查找人才<input id="faction-directory-query" type="search" value="${esc(filter.query||'')}" placeholder="姓名 / 字 / 所在 / 任职"></label>${prisonerLink(s)}<p class="personnel-count" aria-live="polite">${query?`显示 ${rows.length} / ${all.length} 人`:`共 ${all.length} 人`}</p></div>
  <div class="personnel-table-wrap"><table class="personnel-table" data-officer-page="${tab}"><thead><tr>${columns.map(([k,label])=>['work','traits','bonds','tactics','stratagems'].includes(k)?columnHeader(label):sortHeader('faction-directory',k,label,sort,direction,tab==='aptitudes'&&k!=='name'?label+'适性从高到低为 S、A、B、C。按计划使用的兵种比较人选。':undefined)).join('')}</tr></thead><tbody>${sortRows(rows,sort,direction,value).map(r=>`<tr>${columns.map(([k])=>`<td${typeof value(r,k)==='number'?' class="numeric"':''}>${cell(r,k)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${columns.length}">没有符合条件的人才。</td></tr>`}</tbody></table></div>
  ${tab==='status'?talentPanel(s):''}</section>`;
 }

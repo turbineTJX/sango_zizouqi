@@ -79,8 +79,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "peach",
@@ -167,8 +167,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -263,8 +263,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "observer",
@@ -346,8 +346,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",
@@ -425,8 +425,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -503,8 +503,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "briefing"
@@ -554,8 +554,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -637,9 +637,9 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:19.841Z",
-      "note": "重拍武将编辑器、手工取值与横屏页，核对曹操自动94、54、65，手动85、70、90及恢复自动，桌面和窄屏均已核对。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "officerEditor"
       ]
@@ -727,8 +727,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasure-editor"
@@ -778,8 +778,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "setup"
@@ -856,8 +856,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor",
@@ -935,8 +935,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scenario-editor"
@@ -1013,8 +1013,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:06:07.939Z",
-      "note": "逐项核对剧本、菜单、库管理等步骤和实拍，三维编辑未改变这些画面的选项、布局和返回路径。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review"
@@ -1117,8 +1117,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -1226,8 +1226,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1331,8 +1331,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1446,9 +1446,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:18.715Z",
-      "note": "重拍武将详情、野心、当前视野与俘虏忠诚画面，核对三维与情报可见范围，其他步骤和图逐一复核。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "officerInspection",
         "payroll",
@@ -1571,9 +1571,9 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:18.715Z",
-      "note": "重拍武将详情、野心、当前视野与俘虏忠诚画面，核对三维与情报可见范围，其他步骤和图逐一复核。",
-      "screenshots": "recaptured",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
+      "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
         "information",
@@ -1678,8 +1678,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1783,8 +1783,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -1906,8 +1906,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2035,8 +2035,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -2164,8 +2164,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "appointments",
@@ -2289,8 +2289,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements",
@@ -2417,8 +2417,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2548,8 +2548,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor",
@@ -2676,8 +2676,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2811,8 +2811,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "affairs",
@@ -2937,8 +2937,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3060,8 +3060,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3183,8 +3183,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "proposals"
@@ -3306,8 +3306,8 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "governor"
@@ -3400,8 +3400,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3524,14 +3524,13 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:04.786Z",
-      "note": "核过人才与俸禄操作，原图显示钟繇的叛乱预警，复拍后内容一致，保留已有实拍。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
         "loyalty",
         "officeCommand",
-        "opportunities",
         "payroll",
         "revolt",
         "specialties",
@@ -3632,8 +3631,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -3732,8 +3731,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -3828,8 +3827,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "information",
@@ -3926,8 +3925,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:04:47.531Z",
-      "note": "逐项核过开局、地图、军团、内政委任、城防恢复、提案收支和侦察的步骤与实拍，分镇与三维未改变这些入口及结果。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "scouting"
@@ -4024,8 +4023,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4122,8 +4121,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4220,8 +4219,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "disband",
@@ -4332,8 +4331,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "expeditionSupply",
@@ -4436,8 +4435,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation",
@@ -4535,8 +4534,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "formation"
@@ -4640,8 +4639,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:39:49.127Z",
-      "note": "复核讨伐贼寨入口及编组出征实拍，城内选队、任命与路线步骤一致。最新调整只让 AI 筛除已排定内政到任的候选。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "bandits"
@@ -4738,8 +4737,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4839,8 +4838,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army",
@@ -4939,8 +4938,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyOrders",
@@ -5039,8 +5038,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5138,8 +5137,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5237,8 +5236,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -5336,8 +5335,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5435,8 +5434,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5534,8 +5533,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5633,8 +5632,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "army"
@@ -5726,8 +5725,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "transportMovement"
@@ -5819,8 +5818,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -5913,8 +5912,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "logistics",
@@ -6007,8 +6006,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "extras"
@@ -6105,8 +6104,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6204,8 +6203,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6302,8 +6301,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing"
@@ -6396,8 +6395,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "timing",
@@ -6426,9 +6425,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -6436,6 +6438,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -6448,6 +6452,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -6469,6 +6474,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -6489,6 +6495,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -6505,8 +6512,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -6536,9 +6543,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -6546,6 +6556,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -6558,6 +6570,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -6579,6 +6592,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -6599,6 +6613,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -6615,8 +6630,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6644,9 +6659,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -6654,6 +6672,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -6666,6 +6686,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -6687,6 +6708,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -6707,6 +6729,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -6723,8 +6746,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -6755,9 +6778,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -6765,6 +6791,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -6777,6 +6805,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -6798,6 +6827,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -6818,6 +6848,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -6834,8 +6865,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "refinements"
@@ -6863,9 +6894,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -6873,6 +6907,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -6885,6 +6921,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -6906,6 +6943,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -6926,6 +6964,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -6942,8 +6981,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -6971,9 +7010,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -6981,6 +7023,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -6993,6 +7037,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -7014,6 +7059,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -7034,6 +7080,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -7050,8 +7097,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
@@ -7079,9 +7126,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -7089,6 +7139,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -7101,6 +7153,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -7122,6 +7175,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -7142,6 +7196,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -7158,11 +7213,359 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy"
+      ]
+    },
+    {
+      "id": "action-116",
+      "name": "查看武将家谱",
+      "pending": false,
+      "reasons": [],
+      "changes": [],
+      "groups": [
+        "战略页面与地图选路",
+        "外交与俘虏"
+      ],
+      "sources": [
+        "ai-policy/diplomatic-appointments.mjs",
+        "ai-policy/diplomatic-purpose.mjs",
+        "ai-policy/faction-coordination.mjs",
+        "ai-policy/resource-commitments.mjs",
+        "ai-policy/task-ledger.mjs",
+        "ancient-atlas-terrain.mjs",
+        "app.js",
+        "art-strategic-map.mjs",
+        "assignment-picker.mjs",
+        "campaign-routes.mjs",
+        "campaign-state.mjs",
+        "captive-affairs.mjs",
+        "city-opportunities-view.mjs",
+        "city-opportunities.mjs",
+        "classical.css",
+        "court-view.mjs",
+        "court.css",
+        "data/design/diplomacy-rules.mjs",
+        "data/design/historical-geography.mjs",
+        "data/design/historical-road-plan.mjs",
+        "data/design/officer-fate-rules.mjs",
+        "data/design/road-crossings.mjs",
+        "data/design/road-link-policy.mjs",
+        "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
+        "decision-items.mjs",
+        "diplomacy-relations.mjs",
+        "diplomacy-view.mjs",
+        "diplomacy.mjs",
+        "diplomatic-access.mjs",
+        "diplomatic-balance.mjs",
+        "diplomatic-labels.mjs",
+        "diplomatic-matrix.mjs",
+        "diplomatic-operations.mjs",
+        "diplomatic-proposals.mjs",
+        "diplomatic-traits.mjs",
+        "diplomatic-travel.mjs",
+        "faction-lord.mjs",
+        "index.html",
+        "map-3d-geometry.mjs",
+        "map-3d-renderer.mjs",
+        "map-3d-shaders.mjs",
+        "map-3d-terrain.mjs",
+        "map-camera-renderer.mjs",
+        "map-effect-cache.mjs",
+        "map-gpu-assets.mjs",
+        "map-gpu-city.mjs",
+        "map-gpu-geometry.mjs",
+        "map-gpu-renderer.mjs",
+        "map-gpu-resources.mjs",
+        "map-overview-layout.mjs",
+        "map-route-editor.mjs",
+        "map-screen-labels.mjs",
+        "map-sprite-cache.mjs",
+        "map-target-picker.mjs",
+        "map-terrain-tiles.mjs",
+        "map-texture-worker.mjs",
+        "modal-scroll.mjs",
+        "officer-fates.mjs",
+        "officer-kinship.mjs",
+        "opening-guide.mjs",
+        "page-guide-targets.mjs",
+        "page-guide-view.mjs",
+        "page-guides.css",
+        "page-guides.mjs",
+        "prefecture-village.mjs",
+        "road-crossings.mjs",
+        "road-geometry.mjs",
+        "road-network-view.mjs",
+        "road-network.mjs",
+        "roster-view.mjs",
+        "strategic-army-markers.mjs",
+        "strategic-context.mjs",
+        "strategic-dom.mjs",
+        "strategic-page.mjs",
+        "strategic-scout-model.mjs",
+        "strategic-vision.mjs",
+        "strategic-workspace.css",
+        "strategic.css",
+        "styles.css",
+        "succession.mjs",
+        "technology-opportunities.mjs",
+        "town-geometry.mjs",
+        "town-layout.mjs",
+        "ui-controls.mjs",
+        "ui-fonts/font-face.css",
+        "ui-fonts/noto-serif-sc.woff2",
+        "ui-icons.mjs",
+        "ui-materials/cloud-jade-frame.png",
+        "ui-materials/ink-grain.svg",
+        "ui-materials/ink-silk-panel.png",
+        "ui-materials/menu-brush.svg",
+        "ui-materials/roundel.svg",
+        "ui-theme.css",
+        "ui-tokens.css",
+        "waterway-geometry.mjs"
+      ],
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
+      "screenshots": "unchanged",
+      "captureGroups": [
+        "court"
+      ]
+    },
+    {
+      "id": "action-117",
+      "name": "决定君主赎回与继位",
+      "pending": false,
+      "reasons": [],
+      "changes": [],
+      "groups": [
+        "战略页面与地图选路",
+        "外交与俘虏"
+      ],
+      "sources": [
+        "ai-policy/diplomatic-appointments.mjs",
+        "ai-policy/diplomatic-purpose.mjs",
+        "ai-policy/faction-coordination.mjs",
+        "ai-policy/resource-commitments.mjs",
+        "ai-policy/task-ledger.mjs",
+        "ancient-atlas-terrain.mjs",
+        "app.js",
+        "art-strategic-map.mjs",
+        "assignment-picker.mjs",
+        "campaign-routes.mjs",
+        "campaign-state.mjs",
+        "captive-affairs.mjs",
+        "city-opportunities-view.mjs",
+        "city-opportunities.mjs",
+        "classical.css",
+        "court-view.mjs",
+        "court.css",
+        "data/design/diplomacy-rules.mjs",
+        "data/design/historical-geography.mjs",
+        "data/design/historical-road-plan.mjs",
+        "data/design/officer-fate-rules.mjs",
+        "data/design/road-crossings.mjs",
+        "data/design/road-link-policy.mjs",
+        "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
+        "decision-items.mjs",
+        "diplomacy-relations.mjs",
+        "diplomacy-view.mjs",
+        "diplomacy.mjs",
+        "diplomatic-access.mjs",
+        "diplomatic-balance.mjs",
+        "diplomatic-labels.mjs",
+        "diplomatic-matrix.mjs",
+        "diplomatic-operations.mjs",
+        "diplomatic-proposals.mjs",
+        "diplomatic-traits.mjs",
+        "diplomatic-travel.mjs",
+        "faction-lord.mjs",
+        "index.html",
+        "map-3d-geometry.mjs",
+        "map-3d-renderer.mjs",
+        "map-3d-shaders.mjs",
+        "map-3d-terrain.mjs",
+        "map-camera-renderer.mjs",
+        "map-effect-cache.mjs",
+        "map-gpu-assets.mjs",
+        "map-gpu-city.mjs",
+        "map-gpu-geometry.mjs",
+        "map-gpu-renderer.mjs",
+        "map-gpu-resources.mjs",
+        "map-overview-layout.mjs",
+        "map-route-editor.mjs",
+        "map-screen-labels.mjs",
+        "map-sprite-cache.mjs",
+        "map-target-picker.mjs",
+        "map-terrain-tiles.mjs",
+        "map-texture-worker.mjs",
+        "modal-scroll.mjs",
+        "officer-fates.mjs",
+        "officer-kinship.mjs",
+        "opening-guide.mjs",
+        "page-guide-targets.mjs",
+        "page-guide-view.mjs",
+        "page-guides.css",
+        "page-guides.mjs",
+        "prefecture-village.mjs",
+        "road-crossings.mjs",
+        "road-geometry.mjs",
+        "road-network-view.mjs",
+        "road-network.mjs",
+        "roster-view.mjs",
+        "strategic-army-markers.mjs",
+        "strategic-context.mjs",
+        "strategic-dom.mjs",
+        "strategic-page.mjs",
+        "strategic-scout-model.mjs",
+        "strategic-vision.mjs",
+        "strategic-workspace.css",
+        "strategic.css",
+        "styles.css",
+        "succession.mjs",
+        "technology-opportunities.mjs",
+        "town-geometry.mjs",
+        "town-layout.mjs",
+        "ui-controls.mjs",
+        "ui-fonts/font-face.css",
+        "ui-fonts/noto-serif-sc.woff2",
+        "ui-icons.mjs",
+        "ui-materials/cloud-jade-frame.png",
+        "ui-materials/ink-grain.svg",
+        "ui-materials/ink-silk-panel.png",
+        "ui-materials/menu-brush.svg",
+        "ui-materials/roundel.svg",
+        "ui-theme.css",
+        "ui-tokens.css",
+        "waterway-geometry.mjs"
+      ],
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
+      "screenshots": "unchanged",
+      "captureGroups": [
+        "court"
+      ]
+    },
+    {
+      "id": "action-118",
+      "name": "在人才事务处置俘虏",
+      "pending": false,
+      "reasons": [],
+      "changes": [],
+      "groups": [
+        "战略页面与地图选路",
+        "外交与俘虏"
+      ],
+      "sources": [
+        "ai-policy/diplomatic-appointments.mjs",
+        "ai-policy/diplomatic-purpose.mjs",
+        "ai-policy/faction-coordination.mjs",
+        "ai-policy/resource-commitments.mjs",
+        "ai-policy/task-ledger.mjs",
+        "ancient-atlas-terrain.mjs",
+        "app.js",
+        "art-strategic-map.mjs",
+        "assignment-picker.mjs",
+        "campaign-routes.mjs",
+        "campaign-state.mjs",
+        "captive-affairs.mjs",
+        "city-opportunities-view.mjs",
+        "city-opportunities.mjs",
+        "classical.css",
+        "court-view.mjs",
+        "court.css",
+        "data/design/diplomacy-rules.mjs",
+        "data/design/historical-geography.mjs",
+        "data/design/historical-road-plan.mjs",
+        "data/design/officer-fate-rules.mjs",
+        "data/design/road-crossings.mjs",
+        "data/design/road-link-policy.mjs",
+        "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
+        "decision-items.mjs",
+        "diplomacy-relations.mjs",
+        "diplomacy-view.mjs",
+        "diplomacy.mjs",
+        "diplomatic-access.mjs",
+        "diplomatic-balance.mjs",
+        "diplomatic-labels.mjs",
+        "diplomatic-matrix.mjs",
+        "diplomatic-operations.mjs",
+        "diplomatic-proposals.mjs",
+        "diplomatic-traits.mjs",
+        "diplomatic-travel.mjs",
+        "faction-lord.mjs",
+        "index.html",
+        "map-3d-geometry.mjs",
+        "map-3d-renderer.mjs",
+        "map-3d-shaders.mjs",
+        "map-3d-terrain.mjs",
+        "map-camera-renderer.mjs",
+        "map-effect-cache.mjs",
+        "map-gpu-assets.mjs",
+        "map-gpu-city.mjs",
+        "map-gpu-geometry.mjs",
+        "map-gpu-renderer.mjs",
+        "map-gpu-resources.mjs",
+        "map-overview-layout.mjs",
+        "map-route-editor.mjs",
+        "map-screen-labels.mjs",
+        "map-sprite-cache.mjs",
+        "map-target-picker.mjs",
+        "map-terrain-tiles.mjs",
+        "map-texture-worker.mjs",
+        "modal-scroll.mjs",
+        "officer-fates.mjs",
+        "officer-kinship.mjs",
+        "opening-guide.mjs",
+        "page-guide-targets.mjs",
+        "page-guide-view.mjs",
+        "page-guides.css",
+        "page-guides.mjs",
+        "prefecture-village.mjs",
+        "road-crossings.mjs",
+        "road-geometry.mjs",
+        "road-network-view.mjs",
+        "road-network.mjs",
+        "roster-view.mjs",
+        "strategic-army-markers.mjs",
+        "strategic-context.mjs",
+        "strategic-dom.mjs",
+        "strategic-page.mjs",
+        "strategic-scout-model.mjs",
+        "strategic-vision.mjs",
+        "strategic-workspace.css",
+        "strategic.css",
+        "styles.css",
+        "succession.mjs",
+        "technology-opportunities.mjs",
+        "town-geometry.mjs",
+        "town-layout.mjs",
+        "ui-controls.mjs",
+        "ui-fonts/font-face.css",
+        "ui-fonts/noto-serif-sc.woff2",
+        "ui-icons.mjs",
+        "ui-materials/cloud-jade-frame.png",
+        "ui-materials/ink-grain.svg",
+        "ui-materials/ink-silk-panel.png",
+        "ui-materials/menu-brush.svg",
+        "ui-materials/roundel.svg",
+        "ui-theme.css",
+        "ui-tokens.css",
+        "waterway-geometry.mjs"
+      ],
+      "reviewedAt": "2026-12-28T12:41:56.011Z",
+      "note": "重拍俘虏处置，核对颜良文丑招降、释放、处决及夏侯惇赎回金额，主按钮和名单均可读。",
+      "screenshots": "recaptured",
+      "captureGroups": [
+        "court"
       ]
     },
     {
@@ -7187,9 +7590,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -7197,6 +7603,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -7209,6 +7617,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -7230,6 +7639,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -7250,6 +7660,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -7266,8 +7677,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7295,9 +7706,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -7305,6 +7719,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -7317,6 +7733,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -7338,6 +7755,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -7358,6 +7776,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -7374,8 +7793,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "captive"
@@ -7403,9 +7822,12 @@
         "assignment-picker.mjs",
         "campaign-routes.mjs",
         "campaign-state.mjs",
+        "captive-affairs.mjs",
         "city-opportunities-view.mjs",
         "city-opportunities.mjs",
         "classical.css",
+        "court-view.mjs",
+        "court.css",
         "data/design/diplomacy-rules.mjs",
         "data/design/historical-geography.mjs",
         "data/design/historical-road-plan.mjs",
@@ -7413,6 +7835,8 @@
         "data/design/road-crossings.mjs",
         "data/design/road-link-policy.mjs",
         "data/design/road-network.mjs",
+        "data/design/s11-kin.mjs",
+        "data/design/succession.mjs",
         "decision-items.mjs",
         "diplomacy-relations.mjs",
         "diplomacy-view.mjs",
@@ -7425,6 +7849,7 @@
         "diplomatic-proposals.mjs",
         "diplomatic-traits.mjs",
         "diplomatic-travel.mjs",
+        "faction-lord.mjs",
         "index.html",
         "map-3d-geometry.mjs",
         "map-3d-renderer.mjs",
@@ -7446,6 +7871,7 @@
         "map-texture-worker.mjs",
         "modal-scroll.mjs",
         "officer-fates.mjs",
+        "officer-kinship.mjs",
         "opening-guide.mjs",
         "page-guide-targets.mjs",
         "page-guide-view.mjs",
@@ -7466,6 +7892,7 @@
         "strategic-workspace.css",
         "strategic.css",
         "styles.css",
+        "succession.mjs",
         "technology-opportunities.mjs",
         "town-geometry.mjs",
         "town-layout.mjs",
@@ -7482,8 +7909,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T10:04:54.650Z",
-      "note": "已逐项核过外交菜单、派使、往来与履约图，修复使臣遇截后清除旧委任，仅涉及失去任务时的内部结算，所示步骤和正常返程画面均无变动。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "prisonerExchange"
@@ -7576,8 +8003,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7671,8 +8098,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7766,8 +8193,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "treasures"
@@ -7860,8 +8287,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "diplomacy",
@@ -7928,8 +8355,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -7995,8 +8422,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense",
@@ -8063,8 +8490,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8130,8 +8557,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8201,8 +8628,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8269,8 +8696,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8337,8 +8764,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8406,8 +8833,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8474,8 +8901,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp",
@@ -8542,8 +8969,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8609,8 +9036,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "defense"
@@ -8676,8 +9103,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -8743,8 +9170,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8837,8 +9264,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle",
@@ -8935,8 +9362,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battleHelp"
@@ -9028,8 +9455,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9128,8 +9555,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reserveOrder"
@@ -9228,8 +9655,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle"
@@ -9328,8 +9755,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements",
@@ -9424,8 +9851,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "reinforcements"
@@ -9517,8 +9944,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "navigation"
@@ -9614,8 +10041,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9710,8 +10137,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:32.196Z",
-      "note": "逐项核过军团、出征、城防、战斗及结算的步骤与实拍，核对第22天余兵2440等画面，原有交互仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-review",
@@ -9830,8 +10257,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "opening",
@@ -9948,8 +10375,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "balanceCareer",
@@ -10066,8 +10493,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "localTechnology",
@@ -10181,8 +10608,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "incidentReview",
@@ -10294,8 +10721,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "postbattle",
@@ -10410,8 +10837,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10462,8 +10889,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10519,8 +10946,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "battle-archives",
@@ -10572,8 +10999,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10624,8 +11051,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10680,8 +11107,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10732,8 +11159,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "system"
@@ -10794,8 +11221,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "desktop",
@@ -10848,8 +11275,8 @@
         "ui-theme.css",
         "ui-tokens.css"
       ],
-      "reviewedAt": "2026-12-28T08:05:56.388Z",
-      "note": "逐项核过外交、用人、赏赐与预警等步骤及实拍，补入休战、奉诏分镇说明，原有往来和钟繇叛乱示例仍适用。",
+      "reviewedAt": "2026-12-28T12:41:30.521Z",
+      "note": "复核已审步骤与图片未变，唯一关联代码差异是家谱样式置于共享主题前。实测家谱、两方赎回、推举与招降确认图一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "quickStart",

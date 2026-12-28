@@ -10,6 +10,18 @@ import {scenarios,tracked,watchPairs as pairs} from './audit-historical-arc.mjs'
 import {historicalArcView} from './historical-arc-view.mjs';
 import {historicalEvents} from './historical-events.mjs';
 
+// Former retainers awaiting succession have a faction, but no reigning lord.
+// Keep them distinct from neutral cities, absent officers and one another.
+export function observedLord(s,faction,factionLord,catalogue,names){
+ if(faction==='neutral')return faction;
+ const id=factionLord(s,faction);
+ if(id!==null||s.campaign.court?.rulers?.[faction]!==null)return id;
+ const former=s.campaign.court.losses[faction].id;
+ const key='vacant:'+faction;
+ names.set(key,(catalogue[former]?.name??faction)+'旧部（君主待立）');
+ return key;
+}
+
 // A static match at the later date need not be a change in this period.
 // Compare both endpoints by identity. Intermediate owners remain possible.
 export function compareTransfers(previous,current){
@@ -57,12 +69,13 @@ export async function compareHistoricalArc(argv){
  const names=new Map([['neutral','中立']]);
  function roster(s){
   return withOfficerLibrary(s.officerLibrary,()=>{
-   const lord=f=>f==='neutral'?f:factionLord(s,f);
+   const lord=f=>observedLord(s,f,factionLord,OFFICER_BY_ID,names);
    const sites=new Map(s.cities.map(c=>[c.id,lord(c.owner)]));
    const officers=new Map([...servingPeople(s)].map(([id,o])=>[id,lord(o.faction)]));
    for(const id of [...sites.values(),...officers.values(),...officers.keys()]){
-    assert.ok(id&&(id==='neutral'||OFFICER_BY_ID[id]),'未能识别主君或武将');
-    if(id!=='neutral')names.set(id,OFFICER_BY_ID[id].name);
+    if(names.has(id))continue;
+    assert.ok(id&&OFFICER_BY_ID[id],'未能识别主君或武将');
+    names.set(id,OFFICER_BY_ID[id].name);
    }
    const absent=new Map(s.campaign.domestic.people.map(p=>[p.id,status[p.status]??p.status]));
    return {sites,officers,absent};
@@ -160,6 +173,10 @@ export async function compareHistoricalArc(argv){
    row([year,...[c.strict,c.family,c.retained,c.changed,p.strict,p.family,p.added,p.changed].map(ratio),...pairs.map(k=>clashes[k])]);
   }
   lines.push('','交战按上一节点至本节点实际新开的战斗场次计算。曹袁、曹孙、曹刘分别统计曹操与袁绍、孙坚或孙策或孙权、刘备的交战。开局行只核对输入。');
+  if(report.rulerChanges?.length){
+   lines.push('','## 主君更替','','日期为首次观测到更替的清晨。交战及战果按开战日初的主君标记。','');
+   for(const r of report.rulerChanges)lines.push('- '+date(r.day)+'　'+r.previous+' → '+r.name);
+  }
 
   lines.push('','## 重要事件','');
   for(const e of events)lines.push('- '+e.name+'（'+e.status+'）　'+e.detail);
@@ -183,7 +200,7 @@ export async function compareHistoricalArc(argv){
   return lines.join('\n');
  }
  const {sourceHash,start,seed,elapsed}=report;
- const result={sourceHash,start,seed,elapsed,years,battles,events};
+ const result={sourceHash,start,seed,elapsed,years,battles,events,rulerChanges:report.rulerChanges??[]};
  if(args.html)return historicalArcView(result,report,map);
  return args.json?JSON.stringify(result,null,2):markdown();
 }

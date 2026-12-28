@@ -25,6 +25,7 @@ export async function payrollFixture(source,name){
  assert.throws(()=>validateCampaign(state),/存档不是当前规则版本/);
  assert.ok(c.battles.every(b=>b.settled));
  assert.equal(c.stipends,undefined);
+ assert.equal(c.court,undefined);
  assert.equal(c.districts,undefined);
  assert.ok(state.cities.every(t=>t.payroll.arrears===0));
  // Fixed bonds and tactics are copied into troops, observations and battle
@@ -57,9 +58,11 @@ export async function payrollFixture(source,name){
  for(const town of state.cities)Object.assign(town.domestic,{war:newWarDamage(),watch:[]});
  for(const battle of c.battles)battle.cityWatch=0;
  state.rulesVersion=RULES_VERSION;c.version=CAMPAIGN.version;c.revolts=newRevolts(state.seed);
+ c.court={rulers:{},losses:{}};
  const snapshot=serializeCampaign(state);
  // No treasury, person, order, RNG or date from the checkpoint may change.
  state.rulesVersion=171;c.version=74;delete c.revolts;delete c.stipends;delete c.districts;
+ delete c.court;
  for(const view of Object.values(c.vision.factions))delete view.dispatches;
  for(const town of state.cities){delete town.domestic.war;delete town.domestic.watch;}
  for(const battle of c.battles)delete battle.cityWatch;

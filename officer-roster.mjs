@@ -36,6 +36,7 @@ export function rosterMarkup({query='',sort='source',direction,kind='all',page=0
  <nav class="catalog-pages" aria-label="武将名录分页"><button class="button secondary" data-action="catalog-page" data-page="${page-1}" ${page===0?'disabled':''}>上一页</button><span>${page+1} / ${pages}</span><button class="button secondary" data-action="catalog-page" data-page="${page+1}" ${page+1>=pages?'disabled':''}>下一页</button></nav>`;
 }
 const traitName=(names,value)=>value===null||value===undefined?'未载':value===0?'未设置':names[value]||('未知（'+value+'）');
+import {familyRows,officerKinship} from './officer-kinship.mjs';
 const relationLabels={fatherId:'父亲',motherId:'母亲',spouseIds:'配偶',swornSiblingIds:'义兄弟',likedIds:'亲爱',dislikedIds:'厌恶'};
 export function officerProfileMarkup(u,scores={},types={}){
  if(!u||!Object.hasOwn(OFFICER_BY_ID,u.id))return '';
@@ -54,8 +55,9 @@ export function officerProfileMarkup(u,scores={},types={}){
  };
  return `<section class="officer-profile">
  <dl class="catalog-facts">${facts.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+ <h3 class="stats-section-title">血缘家谱</h3><dl class="catalog-relations">${familyRows(u.id).map(([label,names])=>`<div><dt>${label}</dt><dd>${esc(names)}</dd></div>`).join('')}</dl>
  <h3 class="stats-section-title">初始关系记录</h3><dl class="catalog-relations">${Object.entries(relationLabels).map(([key,label])=>{
-  const value=u.relations?.[key],ids=Array.isArray(value)?value:value?[value]:[];
+  const value=['fatherId','motherId'].includes(key)?officerKinship(u.id)?.[key]:u.relations?.[key],ids=Array.isArray(value)?value:value?[value]:[];
   return `<div><dt>${label}</dt><dd>${ids.length?ids.map(relationName).join(' '):'<span class="muted">未记载</span>'}</dd></div>`;
  }).join('')}</dl></section>`;
 }
