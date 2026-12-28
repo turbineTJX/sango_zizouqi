@@ -1,7 +1,7 @@
 // Presentation only. This module must never be imported by the simulation.
 import {OFFICER_ART_ASSET_KEYS,OFFICER_ART_SOURCE_KEYS,OFFICER_ART_SOURCE_FALLBACKS,OFFICER_ART_VIEWS,officerArtView,validArtCrop} from './officer-art-scenes.mjs';
 import {assetCatalog,applyAssetCatalog,publicAssetURL} from './asset-catalog.mjs';
-import {faceURL,mergeOfficerFaces} from './map-art-delivery.mjs';
+import {faceURL,mergeOfficerFaces,officerFaceId} from './map-art-delivery.mjs';
 import {GENERIC_FACE_RANGES} from './data/design/random-officers.mjs';
 const builtin={version:1,id:'builtin',label:'默认图形',portraits:{},generatedPortraits:{male:[],female:[]},criticals:{},troops:{},models:{},effects:{},backgrounds:{}};
 const MAX_CACHED_IMAGES=64;
@@ -80,7 +80,10 @@ export const art={pack:{...builtin},_officers:{},generatedOfficers:new Map(),has
  get active(){return this.enabled&&(this.pack.id!=='builtin'||this.hasOfficerArt);},
  setGeneratedOfficers(units,custom=[]){
   this.generatedOfficers=new Map(units.filter(u=>u.generatedOfficer&&/^bandit-person-\d+-\d+$/.test(u.id)&&Number.isSafeInteger(u.generatedOfficer.seed)&&u.generatedOfficer.seed>=0&&u.generatedOfficer.seed<=0xffffffff&&[0,1].includes(u.sex)).map(u=>[u.id,{seed:u.generatedOfficer.seed,sex:u.sex}]));
+  this.scenarioFaces=new Map();
   for(const o of custom){
+   const face=officerFaceId(o.id,o.name);
+   if(face!==o.id)this.scenarioFaces.set(o.id,face);
    if(!o.randomProfile||!o.id.startsWith('custom-'))continue;
    const range=GENERIC_FACE_RANGES[o.sex],seed=o.randomProfile.portrait-range?.first;
    if(Number.isInteger(seed)&&seed>=0&&seed<range.count)this.generatedOfficers.set(o.id,{seed,sex:o.sex});
@@ -88,7 +91,8 @@ export const art={pack:{...builtin},_officers:{},generatedOfficers:new Map(),has
  },
  resolvePortrait(id,scene='roster'){
   if(!this.active)return null;
-  const scenes=Object.hasOwn(this.officers,id)?this.officers[id]:{},key=scene==='roster'?'portrait':scene,source=OFFICER_ART_VIEWS[scene]?.source||scene;
+  const face=this.scenarioFaces?.get(id)??id;
+  const scenes=Object.hasOwn(this.officers,face)?this.officers[face]:{},key=scene==='roster'?'portrait':scene,source=OFFICER_ART_VIEWS[scene]?.source||scene;
   const oldFace=(scene==='roster'||scene==='portrait')&&scenes.neutral?.derivedFrom&&scenes.portrait;
   const generated=this.generatedOfficers.get(id),pool=generated?this.pack.generatedPortraits?.[generated.sex===1?'female':'male']||[]:[];
   let generic;for(let i=0;i<pool.length;i++){const url=pool[(generated.seed+i)%pool.length];if(!this.failed.has(url)){generic=url;break;}}

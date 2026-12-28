@@ -5,6 +5,32 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {art,assetURL,sanitizePack,sampleCurve} from '../art-assets.mjs';
 import {serveLocalArt,loadLocalArt} from '../local-art-server.mjs';
+import {mergeOfficerFaces,officerFaceId} from '../map-art-delivery.mjs';
+import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
+test('SP11 shared slots follow the current officer even with partial portrait packs',()=>{
+ const unique=new Set(SP11_PEOPLE.map(o=>officerFaceId(o.id,o.name)));
+ assert.equal(unique.size,SP11_PEOPLE.length);
+ const people=SP11_PEOPLE.filter(o=>o.id!==officerFaceId(o.id,o.name));
+ assert.equal(people.length,6);
+ const files=people.map(({id:slot,name},i)=>{
+  const id=officerFaceId(slot,name);
+  return {id,url:'./assets/officers/faces/0123456789abcdef/'+id+'.webp',width:256,height:256,sha256:String(i).repeat(64)};
+ });
+ const faces={version:1,id:'officer-faces',files};
+ const view=Object.create(art);
+ view.officers=mergeOfficerFaces({},{...faces,files:[files[0]]});
+ const other=people.find(o=>o.id===people[0].id&&o.name!==people[0].name);
+ view.setGeneratedOfficers([],[other]);
+ assert.equal(view.portraitURL(other.id),null);
+ view.officers=mergeOfficerFaces({},faces);
+ assert.equal(view.portraitURL(other.id),files[people.indexOf(other)].url);
+ for(const [i,o] of people.entries()){
+  view.setGeneratedOfficers([],[o]);
+  for(const scene of ['roster','detail','battle'])assert.equal(view.portraitURL(o.id,scene),files[i].url);
+ }
+ view.setGeneratedOfficers([]);
+ assert.equal(view.portraitURL(people.at(-1).id),null);
+});
 test('asset manifest accepts only local opaque asset URLs and valid sprite grids',()=>{
  const url='/local-art/files/'+'a'.repeat(24)+'.png';assert.equal(assetURL(url),url);
  for(const bad of ['https://example.com/a.png','javascript:alert(1)','/local-art/files/../../secret','file:///C:/secret'])assert.equal(assetURL(bad),null);

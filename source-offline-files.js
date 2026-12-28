@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "60a9acccb899cfa36d16de179418535c093ed374aeb5e2562d05815ab8e6f427",
+  "revision": "916cb8831c15b403dfd09f1b74496dd524dc31e07f7b623977c5e5dc64b7644e",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -683,7 +683,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "army-setup-view.mjs": "0e6cd79927797e751b4eb8b9acc9e6e07427daa5f54e1c3bbb07599ebc9cf23f",
     "army-supply.mjs": "1836bb375f2cef3227df7b70dc4d1e8cc0e863b02df32949313dd7b3cbbc9809",
     "army-trait-rules.mjs": "2179772de691e013a6250f0834d4a835c3815ae8e8673d9d8a3098038576a104",
-    "art-assets.mjs": "b2b531f0923329ad0e22b43f50fe586232933d3f6a9d6dacf04227641bf8ad84",
+    "art-assets.mjs": "b7c47a8f27a86a571df5fb8c092c28651dda1fb2faf8f6f16e57074dcb6eb98d",
     "art-battle.mjs": "8cae6533dbec17eab7a1ffeab425c43944a5f382ab4b79c5a5555858a51ef748",
     "art-model-parts.mjs": "4b626c55dac6a1970e3e532a8735666ddb1ec7a1a486d12110cefb8b1c83efb7",
     "art-models.mjs": "4ed2c49ceca8cf06348f9a92f4a0232125fcdee71b3bcdc74e066e87a0a0a7f1",
@@ -964,7 +964,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "map-3d-renderer.mjs": "c39e16c9f40f2f4e00b922473aeecce164385573cf208cfa0d6b9efad89abb1f",
     "map-3d-shaders.mjs": "60c35974f397f0b903dd30bdad75abe8c980e5d7c8b09137b51e286f4a442a74",
     "map-3d-terrain.mjs": "185f5bb95b5cf95ec3850cad884596c350ef796705d475465bc61e97eda52afd",
-    "map-art-delivery.mjs": "3ff9d52ddcd51df3d3a911a85c21a41b623d12311834f40f37415aea20dcb3d7",
+    "map-art-delivery.mjs": "1aa50025f8a68b3d9763e12a29ed04fe4a059568723bedd37610dc697fcfd016",
     "map-camera-renderer.mjs": "171caa849148d97f8a6ba90db826888590c2f3bd546c98239a2191f5d81afcb0",
     "map-detail-level.mjs": "4d0da0a3eeb178bf885518d7e427ea5f38c00234b374c40165f78abfe2698024",
     "map-effect-cache.mjs": "790ccf5642c5e665ea655c82c1f5a74f63925d329942dcc05ac5a24f56d7e343",
