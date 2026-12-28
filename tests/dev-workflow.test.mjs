@@ -46,6 +46,37 @@ function sample(t) {
   return {a, b, origin, base};
 }
 
+test('lint 按运行环境检查源码，跳过第三方库、离线清单和本地输出', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sango lint '));
+  t.after(() => rmSync(dir, {recursive: true, force: true}));
+  cpSync(join(root, '.oxlintrc.json'), join(dir, '.oxlintrc.json'));
+  const lint = [join(root, 'node_modules/oxlint/bin/oxlint'), '--format', 'json'];
+  write(dir, 'app.js', 'document.querySelector("main");');
+  write(dir, 'sw.js', 'importScripts("source-offline-files.js");');
+  write(dir, 'packaging/preload.cjs', 'require("electron");');
+  write(dir, 'scripts/verify-example.mjs', 'console.log(process.argv, document.title);');
+  for (const file of ['vendor/lib.js', 'source-offline-files.js', 'work/probe.mjs', 'dist/app.js', '.local/tmp.js']) {
+    write(dir, file, 'invalid syntax!');
+  }
+  run(dir, node, lint);
+
+  write(dir, 'app.js', 'process.exit();');
+  write(dir, 'campaign-worker.mjs', 'document.title = "test";');
+  write(dir, 'scripts/tool.mjs', 'require("node:fs");');
+  write(dir, 'tests/sample.test.mjs', 'missingHelper();');
+  write(dir, 'data/design/sample.mjs', 'export const unit = {hp: 1, hp: 2};');
+  const {status, stdout, stderr} = spawnSync(node, lint, {cwd: dir, encoding: 'utf8'});
+  assert.equal(status, 1, stderr);
+  const errors = JSON.parse(stdout).diagnostics;
+  assert.deepEqual(Object.fromEntries(errors.map(d => [d.filename.replaceAll('\\', '/'), d.code])), {
+    'app.js': 'eslint(no-undef)',
+    'campaign-worker.mjs': 'eslint(no-undef)',
+    'scripts/tool.mjs': 'eslint(no-restricted-globals)',
+    'tests/sample.test.mjs': 'eslint(no-undef)',
+    'data/design/sample.mjs': 'eslint(no-dupe-keys)'
+  });
+});
+
 test('初始化可重复，检查只读，保留个人钩子且不会只安装一半', t => {
   const {a} = sample(t);
   const before = git(a, 'status', '--porcelain');

@@ -1,4 +1,5 @@
 import {addSaveFixture,importSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {mapResourcesReady} from './map-camera-ui-helpers.mjs';
 import {runCampaignDay} from './time-control-ui-helpers.mjs';
 // Measure real UI handlers in an isolated browser profile. Timing wrappers are
 // served through test routes; production modules and user saves are not edited.

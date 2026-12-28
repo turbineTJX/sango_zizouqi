@@ -1,0 +1,84 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["oxc"],
+  "categories": { "correctness": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "rules": {
+    "no-empty": ["error", { "allowEmptyCatch": true }],
+    "no-fallthrough": "error",
+    "no-redeclare": "error",
+    "no-self-compare": "error",
+    "no-template-curly-in-string": "error",
+    "no-unreachable-loop": "error",
+    "no-undef": "error",
+    "no-unused-vars": "off",
+    "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
+    "no-irregular-whitespace": ["error", { "skipComments": true, "skipTemplates": true }]
+  },
+  "ignorePatterns": ["vendor/", "assets/", "art/", "dist/", ".local/", "outputs/", "work/", "test-results/", "source-offline-files.js"],
+  "overrides": [
+    {
+      "files": ["*.js", "*.mjs"],
+      "excludeFiles": ["scripts/**", "tests/**", "packaging/**", "server.mjs", "asset-{archive,server,workspace}.mjs", "local-art-server.mjs", "design-pending-validation.mjs", "sw.js", "campaign-worker.mjs", "map-texture-worker.mjs"],
+      "env": { "browser": true }
+    },
+    {
+      "files": ["server.mjs", "asset-{archive,server,workspace}.mjs", "local-art-server.mjs", "design-pending-validation.mjs", "packaging/**", "scripts/**", "tests/**"],
+      "excludeFiles": ["scripts/voice-studio/app.js", "scripts/s11-formation-planner.mjs", "scripts/officer-motion-preview.mjs", "scripts/s11-report.mjs"],
+      "env": { "node": true }
+    },
+    {
+      "files": ["*.mjs"],
+      "excludeFiles": ["packaging/desktop.mjs"],
+      "rules": { "no-restricted-globals": ["error", "require", "module", "exports", "__filename", "__dirname"] }
+    },
+    {
+      "files": [
+        "scripts/voice-studio/app.js", "scripts/s11-formation-planner.mjs", "scripts/officer-motion-preview.mjs", "scripts/s11-report.mjs",
+        "packaging/preview-loading.cjs", "scripts/verify-*.mjs", "scripts/*-ui-helpers.mjs", "scripts/voice-studio/verify.mjs",
+        "scripts/audit-ui-latency.mjs", "scripts/capture-action-guide.mjs", "scripts/export-campaign-replay.mjs",
+        "scripts/build-map-assets.mjs", "scripts/render-audio-preview.mjs", "scripts/render-officer-voices.mjs"
+      ],
+      "env": { "browser": true }
+    },
+    { "files": ["tests/battle-effects.test.mjs"], "globals": { "document": "readonly" } },
+    { "files": ["ai-policy/**", "data/**", "packaging/**"], "rules": { "no-unused-vars": ["error", { "args": "none" }] } },
+    {
+      "files": ["battle-map-document.mjs", "officer-library-data.mjs", "runtime-platform.mjs", "scenario-rules.mjs", "treasure-catalog.mjs", "packaging/desktop.mjs", "scripts/voice-studio/engine.mjs"],
+      "rules": { "no-control-regex": "off" }
+    },
+    { "files": ["sw.js"], "env": { "serviceworker": true } },
+    { "files": ["campaign-worker.mjs", "map-texture-worker.mjs"], "env": { "worker": true } },
+
+    { "files": ["scripts/audit-ui-latency.mjs"], "globals": { "__uiAudit": "readonly" } },
+    { "files": ["scripts/verify-android-device.mjs"], "globals": { "Capacitor": "readonly" } },
+    { "files": ["scripts/verify-area-tactics-ui.mjs", "scripts/verify-autochess-positioning-ui.mjs", "scripts/verify-strong-bonds-ui.mjs"], "globals": { "positioningBattle": "readonly" } },
+    { "files": ["scripts/verify-art-performance-ui.mjs"], "globals": { "auditArt": "readonly", "auditDraws": "writable", "auditFrames": "readonly", "auditModelMs": "readonly", "auditSampling": "writable", "draftBeforeArt": "readonly", "firstAppAt": "readonly", "mapBeforeArt": "readonly", "pendingArtInput": "readonly" } },
+    { "files": ["scripts/verify-attack-orbs-ui.mjs"], "globals": { "orbCutins": "readonly", "orbHits": "readonly" } },
+    { "files": ["scripts/verify-audio-ui.mjs"], "globals": { "beats": "readonly", "heard": "readonly", "liveAudio": "readonly", "liveBattle": "readonly" } },
+    { "files": ["scripts/verify-battle-animation.mjs"], "globals": { "actualBattle": "readonly", "fx": "readonly", "invalidCutins": "readonly", "motionFor": "readonly", "sprites": "readonly" } },
+    { "files": ["scripts/verify-battle-cinematic-ui.mjs"], "globals": { "actualBattle": "readonly", "before": "readonly", "fx": "readonly", "stageArt": "readonly" } },
+    { "files": ["scripts/verify-battle-environment-ui.mjs"], "globals": { "environmentArt": "readonly", "environmentBattle": "readonly" } },
+    { "files": ["scripts/verify-battle-model-quality-ui.mjs"], "globals": { "actualBattle": "readonly", "fx": "readonly", "nativeHas": "readonly", "sprites": "readonly" } },
+    { "files": ["scripts/verify-battle-navigation-ui.mjs"], "globals": { "navigationBattles": "readonly" } },
+    { "files": ["scripts/verify-battle-readability.mjs"], "globals": { "actualBattle": "readonly", "bodyView": "readonly", "fx": "readonly" } },
+    { "files": ["scripts/verify-battle-reference-ui.mjs"], "globals": { "actualBattle": "readonly", "sprites": "readonly" } },
+    { "files": ["scripts/verify-battle-signals.mjs"], "globals": { "actualBattle": "readonly", "fx": "readonly", "statusSnapshots": "readonly" } },
+    { "files": ["scripts/verify-battle-transitions-ui.mjs"], "globals": { "bodyView": "readonly", "fx": "readonly", "heard": "readonly" } },
+    { "files": ["scripts/verify-battle-unit-motion-ui.mjs"], "globals": { "actualBattle": "readonly", "auraCalls": "writable", "fontSizes": "readonly", "fx": "readonly", "sprites": "readonly" } },
+    { "files": ["scripts/verify-bond-activation-ui.mjs"], "globals": { "actualBattle": "readonly", "fx": "readonly" } },
+    { "files": ["scripts/verify-bond-trigger-ui.mjs"], "globals": { "actualBattle": "readonly", "bondTrace": "readonly", "fx": "readonly" } },
+    { "files": ["scripts/verify-campaign-responsiveness-ui.mjs"], "globals": { "mapIdentity": "readonly" } },
+    { "files": ["scripts/verify-campaign-start-ui.mjs"], "globals": { "probe": "readonly" } },
+    { "files": ["scripts/verify-desktop-manual.mjs"], "globals": { "all": "readonly", "manual": "readonly" } },
+    { "files": ["scripts/verify-equipment-models-ui.mjs"], "globals": { "equipmentArt": "readonly" } },
+    { "files": ["scripts/verify-formation-behavior-ui.mjs"], "globals": { "formationBattle": "readonly" } },
+    { "files": ["scripts/verify-officer-voice-ui.mjs"], "globals": { "heardExpectedVoice": "readonly", "liveAudio": "readonly", "spoken": "readonly" } },
+    { "files": ["scripts/verify-player-manual-ui.mjs"], "globals": { "manual": "readonly" } },
+    { "files": ["scripts/verify-position-support-ui.mjs"], "globals": { "supportBattle": "readonly" } },
+    { "files": ["scripts/verify-scene-art-ui.mjs"], "globals": { "visualArt": "readonly" } },
+    { "files": ["scripts/verify-troop-animation-ui.mjs"], "globals": { "animationGallery": "readonly" } },
+    { "files": ["scripts/verify-troop-readiness-ui.mjs"], "globals": { "readinessGallery": "readonly" } },
+    { "files": ["scripts/verify-ui-performance.mjs"], "globals": { "artUnderTest": "readonly", "identity": "readonly", "modelDraws": "writable" } }
+  ]
+}

@@ -38,10 +38,10 @@ try{
    };
    const tx=IDBTransaction.prototype,complete=Object.getOwnPropertyDescriptor(tx,'oncomplete');
    Object.defineProperty(tx,'oncomplete',{...complete,set(fn){
-    if(this.mode!=='readwrite'||p.intercepted)return complete.set.call(this,fn);
+    if(this.mode!=='readwrite'||p.intercepted){complete.set.call(this,fn);return;}
     p.intercepted=true;
-    if(fail){queueMicrotask(()=>this.abort());return complete.set.call(this,fn);}
-    return complete.set.call(this,event=>{
+    if(fail){queueMicrotask(()=>this.abort());complete.set.call(this,fn);return;}
+    complete.set.call(this,event=>{
      p.release=()=>{p.released=true;fn.call(this,event);};
      requestAnimationFrame(()=>{p.seen=document.querySelector('.world-turn')?.getAttribute('aria-busy')==='false';p.retained=svg===document.querySelector('.national-world');});
     });

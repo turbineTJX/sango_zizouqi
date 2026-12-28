@@ -127,6 +127,8 @@ EXE、APK 与二进制数据／资源封包的构建和交付见 [发行封包�
 
 | 需要验证的改动 | 命令 |
 | --- | --- |
+| JavaScript 源码、脚本和测试 | `npm run lint`，只检查指定文件用 `npm run lint -- app.js engine.mjs` |
+| 全部静态检查（含界面规范、设计表和模块语法） | `npm run check` |
 | 一个具体模块 | `node --test tests/模块名.test.mjs`，替换为实际文件名 |
 | 模块依赖、战斗与战役推进 | `npm run test:engine` |
 | 战略规划与 AI | `npm run test:strategic-planning` |

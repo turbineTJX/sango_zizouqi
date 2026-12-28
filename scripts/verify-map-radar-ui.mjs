@@ -1,4 +1,5 @@
 import {addSaveFixture} from './save-fixture-ui-helpers.mjs';
+import {readMapView} from './map-camera-ui-helpers.mjs';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';

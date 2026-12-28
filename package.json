@@ -131,7 +131,8 @@
     "test:expedition": "node --test tests/city-expedition.test.mjs tests/strategic-command.test.mjs tests/siege-mobilization.test.mjs",
     "test:siege-defense": "node --test tests/siege-mobilization.test.mjs tests/city-expedition.test.mjs tests/strategic-command.test.mjs tests/military-flow.test.mjs",
     "test:occupation": "node --test tests/city-occupation-resources.test.mjs tests/economic-headroom.test.mjs tests/siege-mobilization.test.mjs",
-    "check": "node scripts/check-ui-style-system.mjs && node scripts/design-tables.mjs check && node scripts/check-module-syntax.mjs",
+    "lint": "oxlint",
+    "check": "npm run lint && node scripts/check-ui-style-system.mjs && node scripts/design-tables.mjs check && node scripts/check-module-syntax.mjs",
     "import:officers": "node scripts/import-officers.mjs",
     "docs:famous": "node scripts/famous-design-doc.mjs",
     "docs:officers": "node scripts/game-officer-table.mjs",
@@ -342,6 +343,7 @@
     "electron-builder": "26.15.3",
     "esbuild": "0.28.2",
     "fflate": "0.8.3",
+    "oxlint": "1.99.0",
     "pixi.js": "8.22.0",
     "playwright": "1.64.0",
     "sharp": "0.35.5"

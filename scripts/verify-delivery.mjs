@@ -33,6 +33,7 @@ async function run(name,args){
  console.log('Passed: '+name+' ('+step.seconds.toFixed(1)+'s)');return log.toString();
 }
 try{
+ await run('lint',['node_modules/oxlint/bin/oxlint','--format','default']);
  await run('docs',['scripts/check-current-docs.mjs']);
  await run('design',['scripts/design-tables.mjs','check']);
  await run('design-sync',['scripts/design-tables.mjs','verify']);

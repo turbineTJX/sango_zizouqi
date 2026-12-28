@@ -2211,7 +2211,7 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
               require(design?.effect==='shield'&&p&&layer.source==='command:'+layer.sourceCommand&&layer.label===design.name&&Number.isInteger(layer.castTick)&&layer.castTick>=0&&layer.castTick<=b.tick&&layer.until===layer.castTick+p.duration+1&&layer.amount<=Math.round(u.maxHp*p.strength),'军略护盾来源或比例无效');
             }
           }
-          if(key==='burn'||key==='burn')require(number(status.amount,1000000) && typeof status.sourceId==='string');
+          if(key==='burn')require(number(status.amount,1000000) && typeof status.sourceId==='string');
           if(key==='burningAttack')require(['martialPower','strategyPower'].includes(status.powerStat)&&[6/280+.03,6/280+.04].includes(status.rate),'燃击威力无效');
           if(key==='burn')require(number(status.baseAmount,1000000)&&Number.isInteger(status.stacks)&&status.stacks>=1&&status.stacks<=3&&status.amount===status.baseAmount*status.stacks,'燃烧层数无效');
         }

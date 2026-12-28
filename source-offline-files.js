@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "6664b18b90dac488cd6998a9fb29d0c0b7d0cb51ea1df4da655939c5f4d030c6",
+  "revision": "b1f8e6ed8a9eb2574d76e20fdf079223e8b133dcf510b757f3bd47f0d2de8168",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -667,7 +667,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "ai-policy/unit-readiness.mjs": "8b76ecea5051646141dd8eda71bf356a63b5c0f9daf0640997002d52c4ceb52e",
     "ai-turn.mjs": "83ee789f2eaf89ce596d8d1509238f795ad92d46f85b10d9b1a6aef42676d6b0",
     "ancient-atlas-terrain.mjs": "d5e5af24cfbb6e231215995c9daa9d5800e33f45d6bd541fa94c8be63a2c8c8d",
-    "app.js": "00ec4768e519d73dca2544e1190e9ce4a3f073d7116fad6b958c8be8ff0f6648",
+    "app.js": "bf95bc9679d6f57d15cd9a8fce95715850bd50ad4fb28992061b243c3b624a80",
     "appointment-methods.mjs": "ee31b00b2219d4a2f1efa6560c2441b1571e3107e6a7e81fef19062b64de1c58",
     "aptitude-display.mjs": "70ce9cb7b3fec5646f193394cb179ecf4fad47910a00e152bc77e58e854d6d9c",
     "archive-reader.mjs": "262a70414a32ae5ccec361df402e9d058976a1a5c778cf9757ee3c9cd51440a0",
@@ -921,7 +921,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "economy.mjs": "e217d3ee1bc6b984f6a6c6c46546ee712a2633dfe549f71e128819aea019ca6a",
     "editor-library-storage.mjs": "bd6aaf2d400de4e82e1d6855e9c68ed7d17276b2531826a0b20146ac6a970ac8",
     "engagement.mjs": "ac8d7cf7e0b58f907522731ddac3d7740862301ff3a04c8362be10ca53751244",
-    "engine.mjs": "729cc35640342a0c84eb04521e7e99e7c20931c3244d6c4da6c9c82ec9a371aa",
+    "engine.mjs": "6e6216b585f048692ad39d22c195f39f26131d856dc32f587cbf559295e78981",
     "expanded-tactics.mjs": "81389d79872f07eae95e20557e8bef8e7903cc2155d53234c94bf4331d3a48d6",
     "faction-affairs.mjs": "a13abfc1786c6e3bbe824adf318bee8053f2e0af454422830eab74c497f8ba6e",
     "faction-directory.mjs": "7eacd4ded745c5bbb5c52de6e0843c9faf82f9659fb3234aca81a425e0262cb9",
