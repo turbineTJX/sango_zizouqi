@@ -97,6 +97,9 @@ export function resolveOfficerLoss(s,{unit,faction,location,enemy,eventId,edge=n
   if(result==='CAPTIVE'&&transferOrigin)prisoner.fate.transferOrigin=transferOrigin;
   if(journey)Object.assign(prisoner,journey);
   s.campaign.domestic.people.push(prisoner);
+  if(factionLord(s,faction)===unit.id&&factionHasMainCity(s,faction)){
+   s.campaign.court.losses[faction]={id:unit.id,eventId};
+  }
  }
  personnelEvent(s,eventId,result,unit,`${unit.name}${reason}：${result==='DEAD'?'战死':result==='CAPTIVE'?`被${FACTIONS[enemy].name}俘获`:escapedHome?`脱身，正沿道路返回${town(s,escapedHome.destination).name}`:'脱身，但已无可归城池，转为在野'}。`,{faction,siteId:location});return result;
 }
@@ -121,10 +124,35 @@ export function interceptCaptive(s,p,captor,edge,eventId){
  const place=encounterPlace(s,location,edge);
  personnelEvent(s,eventId,'CAPTIVE',p.unit,`${p.unit.name}在${place}被${FACTIONS[captor].name}军截获，${p.custody?'押往'+town(s,p.custody.destination).name:'就地关押'}。`,{faction:p.fate.originalFaction,siteId:location,edge});
 }
+export const royalCaptive=(s,p)=>s.campaign.court?.losses[p.fate.originalFaction]?.id===p.id;
+export function executeCaptive(s,p){
+ if(p.status!=='CAPTIVE'||p.diplomaticLock||p.diplomaticEscort)throw Error('拘押状态已变');
+ const {originalFaction,captor,eventId}=p.fate;
+ treasureFate(s,p.id,'DEAD',p.cityId);
+ p.status='DEAD';delete p.custody;
+ p.fate={originalFaction,captor:null,eventId,day:s.campaign.day,reason:'被'+FACTIONS[captor].name+'处决'};
+ personnelEvent(s,eventId+':execution','DEAD',p.unit,p.unit.name+p.fate.reason+'。',{faction:originalFaction,siteId:p.cityId});
+}
+export function settleRoyalCaptive(s,p,choice,{funded,cost,payers,prison}){
+ if(p?.status!=='CAPTIVE'||!royalCaptive(s,p)||p.diplomaticLock)return '君主已不在押';
+ if(choice==='execute'){executeCaptive(s,p);return null;}
+ if(!funded)return '可用赎金不足';
+ let left=cost;
+ for(const c of payers){
+  const paid=Math.min(c.gold,left);addCityGold(s,c,-paid);left-=paid;
+  if(!left)break;
+ }
+ addCityGold(s,prison,cost);
+ const t=p.custody;
+ const edge=t?.route.length?{from:p.cityId,to:t.route[0],fraction:t.progress/roadCost(s,p.cityId,t.route[0])}:null;
+ returnReleasedCaptive(s,p,p.cityId,edge,{ransom:true,cause:'以 '+cost+' 金获赎'});
+ return null;
+}
 export const ransomCost=p=>OFFICER_FATE_RULES.ransom.base+OFFICER_FATE_RULES.ransom.perHighestStat*Math.max(p.unit.leadership,p.unit.force,p.unit.intellect);
 export function releaseCaptive(s,id,{ransom=false,automatic=false,diplomatic=false,faction=playerFaction(s),scheduled=false}={}){
  const p=s.campaign.domestic.people.find(p=>p.id===id&&p.status==='CAPTIVE'&&p.fate);
  if(!p)return '该武将不在被俘状态';
+ if(royalCaptive(s,p))return '请先处理君主赎回';
  if(p.diplomaticLock&&!diplomatic)return '该武将正在外交交接，须按已批准方案办理';
  if(p.custody&&!automatic)return '正在押送，抵达后可办理赎回或释放';
  const f=p.fate.originalFaction;
@@ -144,7 +172,7 @@ function returnReleasedCaptive(s,p,location,edge,{ransom=false,cause=ransom?'已
 }
 export function updateCaptives(s){
  for(const p of [...s.campaign.domestic.people].filter(p=>p.status==='CAPTIVE'&&p.fate)){
-  if(p.diplomaticEscort)continue;
+  if(p.diplomaticEscort||royalCaptive(s,p))continue;
   if(p.custody){const t=p.custody;if(town(s,t.destination).owner!==p.fate.captor){delete p.diplomaticLock;releaseCaptive(s,p.id,{automatic:true});continue;}let budget=50;while(t.route.length&&budget>0){const to=t.route[0],cost=roadCost(s,p.cityId,to),used=Math.min(budget,cost-t.progress);t.progress+=used;budget-=used;if(t.progress>=cost){p.cityId=to;t.route.shift();t.progress=0;}}if(!t.route.length)delete p.custody;continue;}
   if(town(s,p.cityId).owner!==p.fate.captor){delete p.diplomaticLock;releaseCaptive(s,p.id,{automatic:true});}
   else if(!s.campaign.diplomacy&&p.fate.originalFaction!==playerFaction(s)&&s.campaign.day-p.fate.day>=3)releaseCaptive(s,p.id,{ransom:true,automatic:true});

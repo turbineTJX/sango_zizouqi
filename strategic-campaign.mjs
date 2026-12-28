@@ -26,6 +26,8 @@ import {cityMaintenance} from './economy.mjs';
 import {retainPaidStaff} from './personnel-budget.mjs';
 import {validateCityPayroll,validateStipends,initializeStipends,settleStipends} from './officer-salaries.mjs';
 import {siegeDefensePlan} from './siege-defense.mjs';
+import {planPrisoners} from './captive-affairs.mjs';
+import {settleCourt,pendingCourt,validateCourt} from './succession.mjs';
 import {playerFaction,isAIControlled,isPlayerControlled} from './player-faction.mjs';
 import {factionHasMainCity} from './city-classification.mjs';
 import {missionOfficer,residentOfficer} from './city-personnel.mjs';
@@ -103,7 +105,7 @@ export function newCampaign(seed=521200,scenarioId=null,faction,{allAI=false,tre
   if(customDocument)faction=nationalScenario(scenarioId).factionMap[faction]||faction;
   if(typeof allAI!=='boolean'||allAI&&!scenarioId)throw new Error('观战须选择天下剧本');
   const s=newGame(seed);if(treasureDesigns)installTreasureCatalog(s,treasureDesigns);s.cities.forEach(c=>{c.units=[];c.hunger=0;});
-  s.campaign={version:CAMPAIGN.version,playerFaction:faction,allAI,day:1,phase:'planning',dayPrepared:false,stepInDay:0,battles:[],focusId:null,resumeId:null,idle:[],personnelEvents:[],turnReports:[],lastNotice:'筹划中'};
+  s.campaign={version:CAMPAIGN.version,playerFaction:faction,allAI,day:1,phase:'planning',dayPrepared:false,stepInDay:0,battles:[],focusId:null,resumeId:null,idle:[],court:{rulers:{},losses:{}},personnelEvents:[],turnReports:[],lastNotice:'筹划中'};
   if(scenarioId){if(!nationalScenario(scenarioId)?.factions.includes(faction))throw new Error('剧本势力无效');return initializeNationalCampaign(s,scenarioId);}
   s.cities.forEach(c=>Object.assign(c,{grain:8000,manpower:6500,order:80,farm:1,commerce:1,barracks:1,walls:1,granary:1,governor:null,project:null,reliefTurn:0,drafted:0}));
   s.armies.forEach(a=>{
@@ -303,11 +305,14 @@ function enemyOrders(s){
 }
 export function beginExecution(s){
   if(!isPlanning(s))return '当前不在战略筹划阶段';
+  settleCourt(s);
+  if(pendingCourt(s))return '请先处理君主事宜';
   beginHarvestTurn(s);
   for(const a of s.armies)if(a.detached&&!a.route.length)a.detached=false;
   consolidateCityArmies(s);generateDomesticOpportunities(s);
   updateVision(s);
   runFactionPlanning(s,draft=>{
+   planPrisoners(draft);
    retainPaidStaff(draft);
    manageTreasuresAI(draft);
    if(draft.campaign.scenarioId){manageStrategicEconomy(draft);planStrategicAI(draft);}
@@ -537,11 +542,16 @@ export function advanceCampaignStep(s){
   return runCampaignStep(s,false);
 }
 function runCampaignStep(s,wholeDay){
+  if(pendingCourt(s))return {paused:true,court:true};
   if(s.campaign.allAI&&isPlanning(s))beginExecution(s);
   if(pendingArmyAppointments(s).length)return {paused:true,appointments:true};
   const c=s.campaign;if(c.phase!=='executing'||s.finished)return {paused:true};
   if(pendingDomesticProposals(s).length)return {paused:true,proposals:true};
-  prepareDay(s);
+  if(c.stepInDay===CAMPAIGN.stepsPerDay)return finishPreparedDay(s);
+  if(!c.dayPrepared){
+   prepareDay(s);settleCourt(s);
+   if(pendingCourt(s))return {paused:true,court:true};
+  }
   const battles=activeBattles(s);
   if(battles.some(r=>r.awaiting))return {encounter:true};
   if(battles.some(r=>r.battle.reinforcementCouncil))return {reinforcement:true};
@@ -557,17 +567,25 @@ function runCampaignStep(s,wholeDay){
   if(retreating)for(const o of [...c.idle])if(o.retreating&&advancePersonnel(s,o,[],1/CAMPAIGN.stepsPerDay))talentArrived(s,o.unit.id);
   if(c.battles.some(r=>!r.settled)||c.idle.some(o=>o.retreating))recordOfficerActivities(s,{all:false});
   c.stepInDay++;
+  if(retreating)settleCourt(s);
+  if(pendingCourt(s)){updateVision(s);return {paused:true,court:true};}
   if(c.stepInDay<CAMPAIGN.stepsPerDay){
    updateVision(s);
    // Only battles and retreats advance within a prepared day. After either
    // changes, run the next step's pause checks before considering a shortcut.
    if(!wholeDay||battles.length||retreating||hasFullDayChronicle(s))return {stepped:true};
   }
+  return finishPreparedDay(s);
+}
+// A ruler decision at the last battle tick precedes all day-end work. A save
+// at this boundary resumes here without advancing any battle a second time.
+function finishPreparedDay(s){
+  const c=s.campaign;
   c.stepInDay=0;c.dayPrepared=false;
   finishDomesticDay(s);advanceCommissionedProjects(s);advanceScouting(s);resolveStrategicOrders(s);
   for(const town of s.cities){const governor=cityGovernor(s,town);if(!governor||activeBattles(s).some(r=>r.kind==='siege'&&r.cityId===town.id))continue;const daily=Math.round((PROGRESSION.governorMinimum+(PROGRESSION.governor-PROGRESSION.governorMinimum)*governor.unit.politics/100)/10);settleOfficerMerit(s,governor.unit,{sourceId:`governor:${town.id}:${c.day}`,amount:daily,faction:town.owner,cityId:town.id,category:'domestic',reason:'治理城务'});}
   settleMeritCapacity(s);const boundary=isCampaignTurnEnd(c.day);if(boundary){finishTurn(s);if(c.scenarioId)settleRevolts(s);}
-  recordOfficerActivities(s);updateVision(s);c.day++;activateScheduledScenarioPeople(s);syncResources(s);updateCityBudgetAlerts(s);recordOfficerActivities(s);
+  recordOfficerActivities(s);updateVision(s);c.day++;activateScheduledScenarioPeople(s);settleCourt(s);syncResources(s);updateCityBudgetAlerts(s);recordOfficerActivities(s);
   for(const r of c.battles.filter(r=>!r.settled||r.endedDay===c.day-1))captureDay(s,r);
   archiveCampaignBattles(s);
   updateVision(s);
@@ -575,6 +593,7 @@ function runCampaignStep(s,wholeDay){
   if(s.campaign.allAI){const winner=s.cities[0]?.owner;if(winner&&winner!=='neutral'&&s.cities.every(c=>c.owner===winner))s.finished='victory';}
   else if(s.cities.every(c=>c.owner===playerFaction(s)))s.finished='victory';else if(!factionHasMainCity(s,playerFaction(s)))s.finished='defeat';
   if(boundary){c.phase='planning';c.resumeId=c.focusId;c.focusId=null;s.battle=null;c.lastNotice=c.allAI?`第 ${c.day} 天：新旬开始。`:`第 ${c.day} 天：新旬筹划。所有战场暂停，请处理内政与军令后点击进行。`;}
+  if(pendingCourt(s))return {paused:true,court:true,dayEnded:true};
   return {dayEnded:true,planning:boundary&&!s.campaign.allAI,finished:s.finished};
 }
 export function advanceCampaignDay(s){
@@ -609,9 +628,10 @@ function validateCampaignInCatalog(value){
   fail(!c.allAI||c.battles.every(r=>r.control==='auto'&&!r.awaiting&&!r.battle.reinforcementCouncil)&&c.focusId===null&&c.resumeId===null,'全 AI 观战不能接管战场');
   fail(value.testScenario===undefined&&value.pending===null&&value.report===null,'战略存档状态不一致');
   validateRevolts(value,fail);
+  validateCourt(value,fail);
   fail(typeof c.playerFaction==='string'&&(c.scenarioId?(c.allAI?campaignFactions(c):nationalScenario(c.scenarioId).factions).includes(c.playerFaction):c.playerFaction==='cao'),'玩家势力无效');
   if(c.scenarioId){const allowed=new Set([...campaignFactions(c),'neutral']);fail(value.cities?.every(x=>allowed.has(x.owner))&&value.armies?.every(a=>allowed.has(a.faction))&&c.idle?.every(o=>allowed.has(o.faction)),'剧本势力不匹配');}
-  fail(integer(c.day)&&c.day>=1&&['planning','executing'].includes(c.phase)&&typeof c.dayPrepared==='boolean'&&integer(c.stepInDay,CAMPAIGN.stepsPerDay-1));
+  fail(integer(c.day)&&c.day>=1&&['planning','executing'].includes(c.phase)&&typeof c.dayPrepared==='boolean'&&integer(c.stepInDay,CAMPAIGN.stepsPerDay));
   fail(c.startDay===undefined||c.scenarioDocument&&c.startDay===scenarioStartDay(c.scenarioDocument)&&c.day>=c.startDay,'开局日期无效');
   fail(c.phase!=='planning'||isCampaignPlanningDay(c.day,c.startDay)&&!c.dayPrepared&&c.stepInDay===0,'战略筹划日期无效');
   fail(c.dayPrepared||c.stepInDay===0);fail(value.turn===campaignTurn(c.day),'旬与日期不一致');

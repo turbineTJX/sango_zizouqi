@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-27",
-  "workflows": 114,
+  "date": "2026-12-28",
+  "workflows": 117,
   "chapters": 14,
-  "screenshots": 373,
-  "referenceHash": "2087335aef8b765a26fb7f4f4390ab285b366f144732f2036013e1068322c64d",
+  "screenshots": 379,
+  "referenceHash": "5b2dfe4db3cb24d713212b7f8e2d5b8f7797219635d52830f1c653c9fe223260",
   "items": [
     {
       "id": "action-115",
@@ -739,6 +739,30 @@
       "screenshots": [
         "diplomacy-approved",
         "diplomacy-terms"
+      ]
+    },
+    {
+      "id": "action-116",
+      "name": "查看武将家谱",
+      "screenshots": [
+        "lord-family"
+      ]
+    },
+    {
+      "id": "action-117",
+      "name": "决定君主赎回与继位",
+      "screenshots": [
+        "lord-ransom",
+        "lord-offer",
+        "lord-heirs"
+      ]
+    },
+    {
+      "id": "action-118",
+      "name": "在人才事务处置俘虏",
+      "screenshots": [
+        "prisoner-list",
+        "prisoner-recruit"
       ]
     },
     {

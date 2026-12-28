@@ -6,6 +6,7 @@ import {rationStrength,baggagePortion} from './army-supply.mjs';
 import {dispatchWithdrawn,nearestRetreat,diplomaticRetreat} from './strategic-retreat.mjs';
 import {playerFaction} from './player-faction.mjs';
 import {isMainCity,factionHasMainCity} from './city-classification.mjs';
+import {settleCourt} from './succession.mjs';
 import {resolveOfficerLoss,removeOfficer,sendOfficerHome,roadEdgeForArmy,displaceCityOfficers,cityCaptureContext} from './officer-fates.mjs';
 import {settleCapturedWounded,battleWoundCustody,woundPoolFaction} from './battle-aftermath.mjs';
 import {receiveResidentWounded} from './city-wounded.mjs';
@@ -148,6 +149,7 @@ export function settleEncounter(s,r){
     :woundedCapture.transfers.filter(t=>units.some(u=>u.id===t.to)).reduce((n,t)=>n+t.amount,0);
    appendActivityNode(s,{sourceId:`battle:${r.id}:${faction}`,category:'battle',phase:'settled',faction,officerId:OFFICER_BY_ID[leader]?leader:null,officerIds:units.filter(u=>OFFICER_BY_ID[u.id]).map(u=>u.id),cityId:r.cityId,text:`${r.name}结束：${b.result.winner===null?'双方收兵':b.result.winner===side?'本方获胜':'本方败退'}（${b.result.reason==='撤退'&&b.result.winner!==null?(b.result.winner===side?'敌方撤退':'本方撤退'):b.result.reason}）。本方余兵${st.remaining}，收回伤兵${st.retainedWounded}，阵亡${st.killed}。${received?`其中接收敌方伤兵${received}人，待休养恢复。`:""}`,result:{battleId:r.id,winner:b.result.winner===null?null:b.result.winner===side?faction:b.sides[b.result.winner].faction,stats:st}});
   }
+  settleCourt(s);
   preparePostbattleAppointments(s,b,r.armyIds,r.armies);consolidateCityArmies(s);reconcileDomestic(s);syncResources(s);
   if(!r.diplomaticCeasefire)recordBattleCapture(s,city(s,r.cityId),b);
   recordCampaignFrame(r);

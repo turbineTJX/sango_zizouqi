@@ -70,13 +70,14 @@ function openingPlan(s,ui){
  const toggle=button('opening-toggle','首旬筹划'+icon('chevron'),`class="opening-toggle" aria-expanded="${!ui.openingFolded}"`);
  return `<aside class="opening-plan" aria-label="首旬筹划" data-ready="${!!appointed&&(!scout||!!tasks.length)}">${toggle}${ui.openingFolded?'':scout+staff}</aside>`;
 }
+import {factionLord} from './faction-lord.mjs';
 export function strategicHUD(s,ui,approach='balanced'){
- const faction=FACTIONS[playerFaction(s)],leader=Object.values(OFFICER_BY_ID).find(o=>o.sourceId===faction.leaderSourceId),battles=activeBattles(s),blocked=!!s.finished||battles.some(b=>b.awaiting);
+ const faction=FACTIONS[playerFaction(s)],leader=OFFICER_BY_ID[factionLord(s,playerFaction(s))],battles=activeBattles(s),blocked=!!s.finished||battles.some(b=>b.awaiting);
  const turn=campaignTurnControl(s,ui);
  const pendingOffers=s.campaign.diplomacy.proposals.filter(p=>awaitsPlayerReply(s,p)).length;
  const diplomacyPreview=pendingOffers?button('diplomacy-preview','提议','title="查看外交提议" aria-label="查看外交提议"'):'';
  const observer=s.campaign.allAI?`<span>观战 · ${FACTION_STRATEGIES[approach].name}</span>`:'';
- return `<header class="sovereign-hud"><div class="sovereign-portrait" data-art-portrait="${esc(leader?.id)}"><span>${esc(faction.short)}</span></div><div class="sovereign-identity"><small>${campaignDate(s)}</small><h1>${esc(faction.name)}${observer}</h1></div><div class="sovereign-resources"><span title="各城金钱合计">${icon('coin')}金钱 <b>${n(s.gold)}</b></span><span title="各城粮草合计">${icon('grain')}粮草 <b>${n(s.grain)}</b></span></div></header>
+ return `<header class="sovereign-hud"><div class="sovereign-portrait" title="${esc(leader?.name||'等候继任')}" data-art-portrait="${esc(leader?.id||'')}"><span>${esc(faction.short)}</span></div><div class="sovereign-identity"><small>${campaignDate(s)}</small><h1>${esc(s.campaign.court?.rulers[playerFaction(s)]&&leader?leader.name:faction.name)}${observer}</h1></div><div class="sovereign-resources"><span title="各城金钱合计">${icon('coin')}金钱 <b>${n(s.gold)}</b></span><span title="各城粮草合计">${icon('grain')}粮草 <b>${n(s.grain)}</b></span></div></header>
  <div class="world-turn" aria-busy="${!!ui.campaignComputing}"><button class="turn-seal" data-action="${turn.action}" data-running="${turn.running}" ${blocked?'disabled':''}>${turn.label}</button>${turnPlanBadge(s,ui)}</div>
  ${scoutLessonMarkup(s)}${harvestStripMarkup(s)}${ui.rewardMapReport?`<button class="reward-map-return" data-action="reward-return-report">返回报告</button>`:''}
  <nav class="world-commands" aria-label="势力命令">${s.campaign.allAI?button('observer-next','切换视角'):isPlanning(s)?managementCommands(pendingOffers):diplomacyPreview}${button('campaign-battles','战役')}</nav>

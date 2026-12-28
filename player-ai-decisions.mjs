@@ -22,7 +22,7 @@ export const PLAYER_AI_DECISIONS=Object.freeze({
  command:entry(['combat','stratagems'],[['engine.mjs','issueCommand']],[['battle-ai.mjs','chooseEnemyCommand'],['strategic-ai.mjs','planStrategicAI']],'固定条件与优先序、共用选区；一般不因战损比例主动撤退，真实战败及供给失败沿共同规则处理'),
  retreat:entry(['deployment','reinforcements'],[['battle-council.mjs','configureCouncilRetreat'],['strategic-retreat.mjs','retreatDestinations'],['strategic-retreat.mjs','configureRetreatDestination']],[['strategic-retreat.mjs','initializeRetreatDestinations'],['strategic-ai.mjs','planStrategicAI']],'逐队撤离默认继承已保存设置；撤离节点按本方合法情报选最近可达处'),
  treasure:entry(['treasures'],[['treasures.mjs','grantTreasure'],['treasures.mjs','equipTreasure'],['treasures.mjs','storeTreasure']],[['treasures.mjs','manageTreasuresAI']],'按实际收藏与资格授予装备；已有合法装备保留，未分配宝物保留城库'),
- captive:entry(['personnel'],[['officer-fates.mjs','releaseCaptive']],[['diplomacy.mjs','diplomaticCandidates'],['diplomacy.mjs','advanceDiplomacy']],'优先实际外交赎回和交换；未达成保留俘虏，失去关押条件按公共规则释放')
+ captive:entry(['personnel'],[['officer-fates.mjs','releaseCaptive'],['captive-affairs.mjs','decidePrisoner'],['succession.mjs','successionCandidates'],['officer-fates.mjs','settleRoyalCaptive']],[['diplomacy.mjs','diplomaticCandidates'],['diplomacy.mjs','advanceDiplomacy'],['captive-affairs.mjs','planPrisoners'],['succession.mjs','settleCourt']],'旬初依法招降或外交交接。君主有足额赎金即赎回，继位按亲生儿子、其他血亲和累计功绩前五顺序推举')
 });
 export const NON_DECISION_PAGES=Object.freeze({
  'scenario-editor':'编辑开局剧本，已开局的世界保留原有快照',

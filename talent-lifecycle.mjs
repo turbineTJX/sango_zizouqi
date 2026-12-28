@@ -1,6 +1,7 @@
 import {trackOfficeDay,reviewCareer,presentPetitions} from './officer-career.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
-import {conquerTreasures,followTreasureOfficerFaction} from './treasures.mjs';
+import {CAPTIVE_TERMS} from './data/design/succession.mjs';
+import {conquerTreasures,followTreasureOfficerFaction,treasureFate} from './treasures.mjs';
 import {REVOLT_RULES} from './data/design/talent-loyalty.mjs';
 import {workProfile,workQuantity} from './work-traits.mjs';
 import {ACTIONS} from './domestic-designs.mjs';
@@ -82,6 +83,19 @@ function moveFreeTalentIntoService(s,free,unit,faction,homeCity){
  s.campaign.domestic.people=s.campaign.domestic.people.filter(p=>p!==free);
  followTreasureOfficerFaction(s,unit.id,faction);unit.homeCity=homeCity;const recruit={unit,faction,location:free.cityId,destination:free.cityId===homeCity?null:homeCity,remainingDays:0};
  if(recruit.destination)startPersonnelJourney(s,recruit);s.campaign.idle.push(recruit);return recruit;
+}
+export function acceptSurrender(s,p,city,grade){
+ const {unit,id}=p,faction=city.owner,previous=p.fate.originalFaction;
+ const growth=retainFactionMerit(unit);
+ moveFreeTalentIntoService(s,p,unit,faction,city.id);
+ treasureFate(s,id,'RELEASE',city.id);followTreasureOfficerFaction(s,id,faction);
+ s.campaign.domestic.loyalty[id]=CAPTIVE_TERMS.loyalty;
+ setHireGrade(s,id,faction,grade);
+ Object.assign(record(s,id),{meritFaction:faction,idleTurns:0,idleDays:0,idlePenaltyStep:2,workedDays:0,loyaltyWarning:false,lastLoyaltyRiskDay:0,graceUntilDay:day(s)+91,voluntaryFaction:faction});
+ for(const knowledge of Object.values(data(s).knowledge))if(knowledge[id])knowledge[id].locationConfirmed=false;
+ report(s,'signed',id,unit.name+'在'+city.name+'归降，旧功绩保留20%。'+meritChangeText(growth),faction,{grade});
+ report(s,'changed-side',id,unit.name+'被俘后改仕'+FACTIONS[faction].name+'。',previous);
+ refreshTalentDemand(s,true);
 }
 export function welcomeBanditTalent(s,id,faction,homeCity,campName){
  const free=s.campaign.domestic.people.find(p=>p.id===id&&p.status==='FREE'&&!p.travel),home=mapNode(s,homeCity);if(!free||home?.owner!==faction)return false;
@@ -507,6 +521,7 @@ export function validateTalent(s){
   fail(OFFICER_BY_ID[p.id]&&!seen.has(p.id)&&city(p.cityId)&&['FREE','NOT_DEBUTED','CAPTIVE','DEAD','EXCLUDED'].includes(p.status)&&int(p.debutDay),'人才身份或唯一性无效');seen.add(p.id);
   if(p.travel){fail(p.status==='FREE'&&Array.isArray(p.travel.path)&&p.travel.path.length>0&&p.travel.path.length<=mapNodes(s).length&&int(p.travel.remainingDays,100)&&p.travel.remainingDays>0&&Number.isFinite(p.travel.progress)&&p.travel.progress>=0&&p.travel.progress<roadCost(s,p.cityId,p.travel.path[0]));let from=p.cityId;for(const to of p.travel.path){fail(city(to)&&s.roads.some(([a,b])=>a===from&&b===to||b===from&&a===to));from=to;}}
   if(p.fate){fail(['CAPTIVE','DEAD'].includes(p.status)&&factions.has(p.fate.originalFaction)&&(p.status==='DEAD'?p.fate.captor===null:factions.has(p.fate.captor))&&int(p.fate.day,day(s))&&typeof p.fate.eventId==='string'&&typeof p.fate.reason==='string');}
+  if(p.fate?.approachTurn!==undefined)fail(p.status==='CAPTIVE'&&int(p.fate.approachTurn,talentTurn(s)));
   if(p.fate?.transferOrigin!==undefined)fail(p.status==='CAPTIVE'&&s.cities.some(c=>c.id===p.fate.transferOrigin));
   if(p.custody){const t=p.custody;fail(p.status==='CAPTIVE'&&p.fate&&city(t.destination)&&Array.isArray(t.route)&&t.route.length>0&&t.route.length<=mapNodes(s).length&&Number.isFinite(t.progress)&&t.progress>=0&&t.progress<roadCost(s,p.cityId,t.route[0]));let from=p.cityId;for(const to of t.route){fail(Number.isFinite(roadCost(s,from,to)));from=to;}fail(from===t.destination);}
   if(p.unit){fail(p.unit.id===p.id&&city(p.unit.homeCity));const proxy=newGame();if(s.treasureDesigns)proxy.treasureDesigns=s.treasureDesigns;proxy.armies=[{...proxy.armies[0],units:[p.unit],leader:p.id,advisor:p.id,}];validateSave(proxy);}

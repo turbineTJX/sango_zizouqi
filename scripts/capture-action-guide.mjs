@@ -42,6 +42,8 @@ import {recordScenarioFrame} from '../campaign-recording.mjs';
 import {syncCouncilDeployment} from '../battle-council.mjs';
 import {defaultCustomBattle} from '../custom-battle.mjs';
 import {deployUnit,issueCommand,lockDeployment,stepBattle,settleBattle,validateSave} from '../engine.mjs';
+import {settleCourt} from '../succession.mjs';
+import {servingPeople,factionLord} from '../talent-core.mjs';
 import {resolveOfficerLoss,officerLossResult,fateRoll,updateCaptives,ransomCost} from '../officer-fates.mjs';
 import {endingCampaign} from '../tests/helpers/ending-campaign.mjs';
 import {pendingArmyAppointments} from '../postbattle-appointments.mjs';
@@ -66,6 +68,7 @@ const manifestPath=`${out}/captures.json`,manifest=JSON.parse(await readFile(man
  const files=['battle-onboarding.mjs','battle-help.mjs','page-guide-view.mjs','app.js','military-flow.mjs','city-budget.mjs','page-guides.mjs','strategic-command.mjs','battle-council.mjs','army-appointments-view.mjs','combat-comparison.mjs','status-display.mjs','battle-presentation.css','battle-labels.mjs','battle-health-view.mjs','battle-effects.mjs','battle-info.mjs','battle-inspection-view.mjs','art-battle.mjs','art-models.mjs','strategic.css','faction-directory.mjs','detail-panels.mjs','map-object-menu.mjs','strategic-workspace.css','management-ui.css','assignment-picker.mjs','scouting-view.mjs','diplomacy-view.mjs'];
 files.push('ui-controls.mjs','ui-icons.mjs','ui-materials/menu-brush.svg','ui-materials/roundel.svg');
 if(['diplomacy','diplomacyReplies','diplomacyRelations'].includes(group))files.push('diplomatic-matrix.mjs','diplomacy.mjs','diplomatic-labels.mjs','diplomatic-access.mjs');
+if(group==='court')files.push('court-view.mjs','succession.mjs','captive-affairs.mjs','court.css','officer-kinship.mjs','data/design/s11-kin.mjs','campaign-info.mjs','officer-fates.mjs','data/design/succession.mjs','talent-lifecycle.mjs','domestic-direction-view.mjs');
 if(group==='revolt')files.push('officer-revolt.mjs','revolt-state.mjs','campaign-info.mjs','payroll-view.mjs','reward-presentation.mjs','data/design/talent-loyalty.mjs');
 if(['payroll','talentPay','personnel','loyalty'].includes(group))files.push('officer-salaries.mjs','payroll-view.mjs','city-income.mjs','city-commitments.mjs','finance-view.mjs');
 if(group==='system')files.push('audio.css','game-audio.mjs');
@@ -999,6 +1002,7 @@ const groups={
   s.campaign.domestic.loyalty[target]=55;s.campaign.talent.seed=0;
   resolveTalentResignations(s,cancelDomestic);recordOfficerActivities(s);
   await load(s,'低忠诚提醒演示：张勋忠诚55，展示未离职的随机结果；不是自然局验收',false,true);
+  if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
   const reminder=page.locator('.report-dispatch').filter({hasText:'张勋'});
   await reminder.waitFor();assert.match(await reminder.innerText(),/忠诚偏低（55）/);
   assert.doesNotMatch(await reminder.innerText(),/预计|将于|倒计时|30天/);
@@ -1373,11 +1377,12 @@ const groups={
   await page.setViewportSize({width:1440,height:900});
   await page.locator('.domestic-slots .empty:not([disabled])').first().click();
   const estimate=page.locator('.task-personnel .appointment-note');
-  assert.match(await estimate.innerText(),/现任\s*张绣/);
-  assert.deepEqual(await estimate.locator('.contact-estimate>span').allInnerTexts(),['预计登用胡车儿','推进 +29','把握 一般','拟授 二阶','月俸 30 金']);
-  const alternate=page.locator('.task-personnel tbody tr').filter({hasText:'满宠'}).locator('.appointment-outlook');
-  assert.deepEqual((await alternate.allInnerTexts()).slice(0,3),['登用胡车儿','+21','较高']);
-  await shot('talent-rapport','比较人才负责人接洽同一人时的预估进展');
+  assert.match(await estimate.innerText(),/张绣/);
+  const appointments=page.locator('.task-personnel tbody tr');
+  assert.match(await appointments.filter({hasText:'张绣'}).innerText(),/人才负责人/);
+  assert.match(await appointments.filter({hasText:'满宠'}).innerText(),/本城访贤/);
+  assert.deepEqual(await save(),original);
+  await shot('talent-rapport','在人才委任表核对现任、协作参考与预计先办事项');
   let signed;
   for(let i=0;i<24&&!signed;i++){
    advance(t);
@@ -1804,8 +1809,49 @@ const groups={
   const s=newCampaign(1),approaching=fieldFromCity(s,'xuchang',{target:'guandu'});approachDestination(s,approaching,.1);fieldFromCity(s,'guandu',{target:'xuchang'});beginExecution(s);for(let i=0;i<30&&!activeBattles(s).length;i++)advanceCampaignDay(s);const r=activeBattles(s)[0];chooseEncounter(s,r.id,true);lockDeployment(r.battle);for(const u of r.battle.sides.flatMap(v=>v.units)){u.cooldown=999;u.skillReady=Object.fromEntries(u.tactics.map(id=>[id,999]));}const army=s.armies.find(a=>a.id===r.armyIds.find(id=>s.armies.find(a=>a.id===id)?.faction==='cao')),leader=r.battle.sides[0].units.find(u=>u.id===army.leader);Object.assign(leader,{x:0,y:0,retreatAt:leader.hp});advanceCampaignStep(s);for(const u of r.battle.sides[1].units){u.battleDamage+=u.hp;u.hp=0;u.status='defeated';}advanceCampaignStep(s);assert.ok(pendingArmyAppointments(s).length);
   await load(s,'控制伤亡以触发缺职的战后任命机制演示，非自然战果');await shot('postbattle-roles','战后军团缺职时暂停补任');await click('close');assert.ok(await a('postbattle-appointments-confirm').isVisible());const roles=recommendArmyAppointments(army);for(const role of ['leader','advisor']){const sel=page.locator(`[data-postbattle-appointment-role="${role}"][data-army-id="${army.id}"]`);if(!await sel.isDisabled())await sel.selectOption(roles[role]);}await click('postbattle-appointments-confirm');await click('campaign-battles');await shot('battle-history','战场战史与战报入口');await a('campaign-replay').first().click();await page.locator('#campaign-replay-frame').evaluate(el=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}));});assert.ok(r.report.woundedCapture.received>0);await page.locator('.replay-result > summary').click();await page.locator('.battle-wounded-capture').waitFor();await page.locator('.battle-wounded-capture').scrollIntoViewIfNeeded();await shot('battle-report','展开战后战报与部队详情，查看伤亡和接收的伤兵');
  },
+ async court(){
+  const capture=(s,id,at)=>{
+   const {unit,faction,location}=servingPeople(s).get(id),enemy=faction==='cao'?(s.campaign.scenarioId==='red-cliffs-208'?'sunquan':'yuan'):'cao';
+   const eventId=Array.from({length:3000},(_,i)=>'capture-'+id+'-'+i).find(k=>officerLossResult(fateRoll(s,k),enemy)==='CAPTIVE');
+   assert.equal(resolveOfficerLoss(s,{unit,faction,location:at||location,enemy,eventId}),'CAPTIVE');settleCourt(s);
+  };
+  const family=newCampaign(23,'red-cliffs-208','cao');
+  await load(family,'赤壁剧本，核对曹操家谱');await info('officer','cao');
+  await page.locator('[data-action="campaign-info-page"][data-page="家谱"]').click();
+  await shot('lord-family','家谱显示人物库中已收录的血亲','[data-info-section="family"]');
+  const s=newCampaign(23,'red-cliffs-208','cao');capture(s,'cao');
+  await load(s,'赤壁剧本，固定曹操战后被俘的结算结果');
+  await a('court-decide').first().waitFor();await shot('lord-ransom','己方君主被俘，立即决定是否支付赎金');
+  await page.keyboard.press('Escape');await page.locator('[data-choice="execute"]').click();
+  await page.locator('[data-choice="confirm"]').click();
+  const heir=page.locator('[data-kind="succession"][data-choice]').first();await heir.waitFor();
+  assert.equal(await page.locator('[data-kind="succession"]').count(),3);
+  await shot('lord-heirs','曹操有三名在仕亲生儿子，选其中一人继位');
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.locator('.modal-body').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+  const chosen=await heir.getAttribute('data-choice');await heir.click();
+  await page.locator('.sovereign-portrait[data-art-portrait="'+chosen+'"]').waitFor();
+  await page.setViewportSize({width:1440,height:900});
+  const rival=newCampaign(23,'guandu-200','cao');capture(rival,factionLord(rival,'yuan'));
+  await load(rival,'官渡剧本，固定敌君袁绍被俘的结算结果');
+  await a('court-decide').first().waitFor();await shot('lord-offer','俘获敌君后核对赎金和处决后果');
+  await page.locator('[data-choice="ransom"]').click();await a('court-decide').first().waitFor({state:'hidden'});
+  const ordinary=newCampaign(15);fundCities(ordinary,100000);
+  for(const id of ['yan','wen']){capture(ordinary,id,'xuchang');ordinary.campaign.domestic.loyalty[id]=35;}
+  capture(ordinary,'dun','guandu');
+  await load(ordinary,'演示局，预设双方已到押的普通俘虏');
+  await page.locator('[data-action="faction-directory"][data-kind="officer"]').first().click();
+  await click('prisoner-list');await shot('prisoner-list','人才名册内处理关押和被俘武将');
+  await page.locator('[data-order="recruit"]').first().click();await shot('prisoner-recruit','招降前核对本城经费、成功率和改仕后果');
+  await click('campaign-confirm-action');await page.locator('[data-order="execute"]').first().click();
+  await click('campaign-confirm-action');await page.locator('[data-order="ransom"]').click();
+  await click('campaign-confirm-action');await page.locator('[data-order="ransom"]').waitFor({state:'hidden'});
+  await page.waitForTimeout(350);const result=validateCampaign(await save());
+  assert.equal(result.campaign.domestic.people.filter(p=>['yan','wen'].includes(p.id)&&p.status==='DEAD').length,1);
+  assert.ok(servingPeople(result).get('dun')?.destination);
+ },
  async captive(){
-  for(const ransom of [true,false]){const s=newCampaign(15);fundCities(s,100000);const home=s.cities.find(c=>c.id===(ransom?'xuchang':'guandu')),unit=home.units.find(u=>u.id!==home.governor)||home.units[0];let eventId;for(let i=0;i<10000;i++){const key='guide-capture:'+i,roll=fateRoll(s,key);if(officerLossResult(roll,ransom?'yuan':'cao')==='CAPTIVE'){eventId=key;break;}}assert.equal(resolveOfficerLoss(s,{unit,faction:ransom?'cao':'yuan',location:ransom?'guandu':'xuchang',enemy:ransom?'yuan':'cao',eventId}),'CAPTIVE');for(let i=0;i<300&&s.campaign.domestic.people.find(p=>p.id===unit.id)?.custody;i++)updateCaptives(s);await load(s,'固定合法被俘结果的'+(ransom?'赎回':'释放')+'机制演示');await info('officer',unit.id,'all');await shot(ransom?'captive':'prisoner',ransom?'己方被俘武将与赎金':'关押敌方武将与释放入口','[data-info-section="custody"]');const before=await save(),action=ransom?'personnel-ransom':'personnel-release';await click(action);await shot(ransom?'ransom-confirm':'release-confirm',ransom?'确认赎金与返城后果':'释放俘虏前确认对象与后果');await click('close');assert.deepEqual(await save(),before);assert.equal(await a('campaign-confirm-action').count(),0);assert.equal(await page.locator('#detail-source-root .info-directory').count(),1);await click(action);await click('campaign-confirm-action');assert.ok(!(await save()).campaign.domestic.people.some(p=>p.id===unit.id&&p.status==='CAPTIVE'));assert.equal(await a('campaign-confirm-action').count(),0);assert.equal(await page.locator('#detail-source-root .info-directory').count(),ransom?1:0);assert.equal(await page.locator('.info-directory').count(),1);await shot(ransom?'ransom-result':'release-result',ransom?'赎回后沿路返城':'释放后返回更新的名册');}
+  for(const ransom of [true,false]){const s=newCampaign(15);fundCities(s,100000);const home=s.cities.find(c=>c.id===(ransom?'xuchang':'guandu')),unit=home.units.find(u=>u.id!==home.governor&&u.id!==factionLord(s,home.owner));let eventId;for(let i=0;i<10000;i++){const key='guide-capture:'+i,roll=fateRoll(s,key);if(officerLossResult(roll,ransom?'yuan':'cao')==='CAPTIVE'){eventId=key;break;}}assert.equal(resolveOfficerLoss(s,{unit,faction:ransom?'cao':'yuan',location:ransom?'guandu':'xuchang',enemy:ransom?'yuan':'cao',eventId}),'CAPTIVE');for(let i=0;i<300&&s.campaign.domestic.people.find(p=>p.id===unit.id)?.custody;i++)updateCaptives(s);await load(s,'固定合法被俘结果的'+(ransom?'赎回':'释放')+'机制演示');await info('officer',unit.id,'all');await shot(ransom?'captive':'prisoner',ransom?'己方被俘武将与赎金':'关押敌方武将与释放入口','[data-info-section="custody"]');const before=await save(),action=ransom?'personnel-ransom':'personnel-release';await click(action);await shot(ransom?'ransom-confirm':'release-confirm',ransom?'确认赎金与返城后果':'释放俘虏前确认对象与后果');await click('close');assert.deepEqual(await save(),before);assert.equal(await a('campaign-confirm-action').count(),0);assert.equal(await page.locator('#detail-source-root .info-directory').count(),1);await click(action);await click('campaign-confirm-action');assert.ok(!(await save()).campaign.domestic.people.some(p=>p.id===unit.id&&p.status==='CAPTIVE'));assert.equal(await a('campaign-confirm-action').count(),0);assert.equal(await page.locator('#detail-source-root .info-directory').count(),ransom?1:0);assert.equal(await page.locator('.info-directory').count(),1);await shot(ransom?'ransom-result':'release-result',ransom?'赎回后沿路返城':'释放后返回更新的名册');}
  },
  async system(){
   await load();await click('settings');await shot('settings','声音表现与存档设置');await click('save');await page.locator('#archive-name').waitFor();await shot('save-create','命名并新建手动存档');await page.locator('#archive-name').fill('官渡 · 流程演示');await click('archive-create');await page.locator('.archive-card h3').filter({hasText:'官渡 · 流程演示'}).waitFor();await shot('saves','自动档手动档与读取');await a('archive-overwrite').first().click();await shot('save-overwrite','覆盖指定存档前核对名称');await click('archive-cancel');await a('archive-delete').first().click();await shot('save-delete','删除存档前确认');await click('archive-cancel');await click('close');await click('settings');await shot('save-transfer','导入导出当前进度','[data-action="export"]');const download=page.waitForEvent('download');await click('export');await(await download).saveAs('outputs/action-guide/export.json');await page.locator('#import-file').setInputFiles('outputs/action-guide/export.json');await dismiss();await page.keyboard.press('F1');await shot('guide','按需查看当前页面指引');await page.keyboard.press('Escape');

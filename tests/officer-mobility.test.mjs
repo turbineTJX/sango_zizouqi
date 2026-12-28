@@ -48,7 +48,7 @@ test('express transports outrun armies but swept enemy crossings cause total los
  assert.ok(escaped?.returningHome);assert.equal(escaped.unit.troops,0);assert.equal(escaped.unit.wounded,0);
 });
 test('death, captivity and escape preserve exactly one person; ransom is paid once and return takes time',()=>{
- for(const kind of ['DEAD','CAPTIVE','ESCAPED']){const s=newCampaign(23),c=s.cities.find(c=>c.id==='xuchang'),unit=c.units[0];let key;for(let i=0;i<10000;i++){const k='case:'+i,r=fateRoll(s,k);if(officerLossResult(r,'yuan')===kind){key=k;break;}}assert.ok(key);
+ for(const kind of ['DEAD','CAPTIVE','ESCAPED']){const s=newCampaign(23),c=s.cities.find(c=>c.id==='xuchang'),unit=c.units.find(u=>u.id!=='cao');let key;for(let i=0;i<10000;i++){const k='case:'+i,r=fateRoll(s,k);if(officerLossResult(r,'yuan')===kind){key=k;break;}}assert.ok(key);
   assert.equal(resolveOfficerLoss(s,{unit,faction:'cao',location:c.id,enemy:'yuan',eventId:key}),kind);restore(s);assert.equal(resolveOfficerLoss(s,{unit,faction:'cao',location:c.id,enemy:'yuan',eventId:key}),null);
   if(kind==='CAPTIVE'){let p=s.campaign.domestic.people.find(p=>p.id===unit.id);assert.ok(p.custody);assert.ok(releaseCaptive(s,unit.id,{ransom:true}));for(let i=0;i<30&&p.custody;i++)updateCaptives(s);assert.equal(p.custody,undefined);const gold=s.gold,cost=ransomCost(p);assert.equal(releaseCaptive(s,unit.id,{ransom:true}),null);assert.equal(s.gold,gold-cost);assert.ok(releaseCaptive(s,unit.id,{ransom:true}));const traveler=s.campaign.idle.find(o=>o.unit.id===unit.id);assert.ok(traveler.destination);assert.equal(residentOfficer(s,unit.id),undefined);restore(s);}
  }

@@ -22,6 +22,8 @@ import {sortRows,sortHeader} from './list-sort.mjs';
 import {traitChips} from './trait-display.mjs';
 import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup,aptitudeGrade} from './aptitude-display.mjs';
+import {familyRows} from './officer-kinship.mjs';
+import {factionLord} from './faction-lord.mjs';
 import {ransomCost} from './officer-fates.mjs';
 import {campaignCurrentStatus,factionBattles,armyDestinationLabel,personnelPosition} from './campaign-info-status.mjs';
 import {officerActivityMarkup,siteActivityMarkup} from './officer-activity-view.mjs';
@@ -118,7 +120,7 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
  }else {
   const cities=ix.city.filter(c=>c.owner===id&&cityInformation(s,c.id).state!=='unknown'),armies=ix.army.filter(a=>a.faction===id),people=ix.officer.filter(r=>r.faction===id&&!r.personFate),troops=ix.unit.filter(r=>r.faction===id);
   const partial=!administrationKnown(s,id),grain=cities.some(c=>Number.isFinite(c.grain))?cities.reduce((sum,c)=>sum+(c.grain??0),0):null;
-  sections=[section('overview','势力概况',fields([[partial?'已知据点':'据点',n(cities.length)],[partial?'可见军团':'军团',armies.length?infoLink('faction',id,n(armies.length),'城池与军团'):'0'],[partial?'可见部队':'部队',n(troops.length)],[partial?'可见武将':'武将',n(people.length)],[partial?'可见现役兵':'现役兵力',n(troops.reduce((sum,r)=>sum+r.unit.troops,0))],[partial?'已知存粮':'据点存粮',grain===null?'未知':n(grain)]])),section('cities',partial?'已知据点':'所属据点',links(cities,c=>city(c.id))),section('armies',partial?'可见军团':'出征军团',factionArmyTable(s,armies)),section('units',partial?'可见部队':'所属部队',units(troops)),section('officers',partial?'可见武将':'麾下武将',links(people,r=>person(r.unit.id)))];
+  sections=[section('overview','势力概况',fields([...(id===playerFaction(s)?[['君主',person(factionLord(s,id))]]:[]),[partial?'已知据点':'据点',n(cities.length)],[partial?'可见军团':'军团',armies.length?infoLink('faction',id,n(armies.length),'城池与军团'):'0'],[partial?'可见部队':'部队',n(troops.length)],[partial?'可见武将':'武将',n(people.length)],[partial?'可见现役兵':'现役兵力',n(troops.reduce((sum,r)=>sum+r.unit.troops,0))],[partial?'已知存粮':'据点存粮',grain===null?'未知':n(grain)]])),section('cities',partial?'已知据点':'所属据点',links(cities,c=>city(c.id))),section('armies',partial?'可见军团':'出征军团',factionArmyTable(s,armies)),section('units',partial?'可见部队':'所属部队',units(troops)),section('officers',partial?'可见武将':'麾下武将',links(people,r=>person(r.unit.id)))];
   const battles=factionBattles(s,id);
   if(battles.length)sections.unshift(section('battles','当前战事','<ul>'+battles.map(b=>'<li>'+esc(b.name)+'</li>').join('')+'</ul>'));
  }
@@ -138,6 +140,7 @@ export function campaignInfoDetail(s,type,id,{activityBefore=null,finance=true}=
    ['常用兵种',esc(TROOPS[o.type]?.name)],['出生年',officerYear(o,'birthYear')],['死亡年',officerYear(o,'deathYear')]
   ])+'<details><summary>人物生平</summary><p class="catalog-biography">'+esc(o.biography)+'</p></details>'));
  }
+ if(type==='officer')sections.push(section('family','血缘家谱',fields(familyRows(id).map(([label,names])=>[label,esc(names)]))));
  if(type==='officer')sections=sections.filter(section=>section.id!=='combat'&&(section.id!=='troops'||entry.prepared));
  if(type==='unit')sections.unshift(section('visual','部队能力',unitVisualSummary(entry.unit)));
  if(type==='officer'&&(!visionEnabled(s)||entry.faction===playerFaction(s)))sections.push(section('activity','动态',officerActivityMarkup(s,id,activityBefore)));
@@ -161,7 +164,7 @@ const dossierPages={
  city:[['基本',['status','overview','resources']],['都市圈',['metropolis']],['收支预算',['finance']],['驻军',['units','armies']],['武将与内政',['officers','work']],['当前动态',['activity']]],
  army:[['基本',['status','overview','supply']],['所属部队',['units','followers']],['指挥与军略',['command','strategy','bonds']]],
  unit:[['基本',['visual','status','overview','troops','custody','treasure']],['能力',['combat']],['战法',['tactics']],['军略',['stratagems']],['特性',['traits']],['羁绊',['bonds']],['所属武将',['attributes','aptitudes','work','historicalProfile']]],
- officer:[['基本',['status','overview','work','payroll','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes','historicalProfile']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']]],
+ officer:[['基本',['status','overview','work','payroll','troops','custody','treasure']],['当前动态',['activity']],['能力',['attributes','historicalProfile']],['兵种适性',['aptitudes']],['特性',['traits']],['羁绊',['bonds']],['战法',['tactics']],['军略',['stratagems']],['家谱',['family']]],
  faction:[['基本',['status','overview']],['收支预算',['finance']],['城池与军团',['battles','cities','armies']],['部队与武将',['units','officers']]]
 };
 function dossierMarkup(s,type,view,ix,detail){

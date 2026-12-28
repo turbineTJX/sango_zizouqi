@@ -1,0 +1,16 @@
+#overlay-root .court-list{list-style:none;margin:10px 0;padding:0}
+#overlay-root :is(.court-list>li,.court-offer){display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #baaa8452}
+#overlay-root .court-offer{grid-template-columns:86px minmax(0,1fr);border:0}
+#overlay-root .court-portrait{display:grid;place-items:center;aspect-ratio:1;position:relative;overflow:hidden;border:1px solid #bfad83;border-radius:4px;background:#393c35;color:#fff1cc}
+#overlay-root :is(.court-list,.court-offer) p{margin:5px 0;line-height:1.55;font-size:14px}
+#overlay-root .prisoner-orders{display:flex;gap:6px;flex-wrap:wrap}
+#overlay-root .button.court-danger{color:#ffe5d6;background:#712f27;border:1px solid #c18369}
+#overlay-root .court-warning{color:#edb399}
+#overlay-root .prisoner-link{flex-shrink:0;white-space:nowrap;min-height:32px;font-size:14px;padding:4px 10px}
+#overlay-root .task-personnel-heading:has(.prisoner-link){flex-wrap:wrap;gap:6px}
+@media(max-width:640px){
+ #overlay-root .court-list>li{grid-template-columns:42px minmax(0,1fr) auto;gap:8px}
+ #overlay-root .prisoner-orders{grid-column:1/-1}
+ #overlay-root .court-offer{grid-template-columns:54px minmax(0,1fr)}
+ #overlay-root .court-list p{font-size:12px}
+}
