@@ -3,24 +3,25 @@ import {attachStrategicMap,detachStrategicMap} from './art-strategic-map.mjs';
 import {patchStrategicDOM,rememberStrategicDOM} from './strategic-dom.mjs';
 import {cityIntelligence,withIntelligenceQueries} from './strategic-vision.mjs';
 import {banditMapMarkup} from './bandit-view.mjs';
-import {projectSiteId} from './metropolitan-areas.mjs';
 import {strategicView} from './strategic-view.mjs';
 import {mapSeasonForDay} from './national-map-view.mjs';
 
 export const MAP_DAY_MS=3000;
 
-// Ownership, revealed places and construction badges affect more than one
+// Ownership, revealed places and bandits still affect more than one
 // map layer. Fall back to mounting the complete map when its layout changes.
 function mapLayout(s){
  return withIntelligenceQueries(s,()=>{
   return JSON.stringify([s.campaign.playerFaction,banditMapMarkup(s),s.cities.map(c=>{
    const info=cityIntelligence(s,c.id);
-   return [c.id,info.owner,info.visible,!!info.data,info.data?.project&&projectSiteId(info.data)];
+   return [c.id,info.owner,info.visible,!!info.data];
   })]);
  });
 }
 export function canRefreshMapDay(root,source,state){
- return state.campaign.day===source.campaign.day+1&&state.campaign.scenarioId===source.campaign.scenarioId&&
+ const before=source.campaign,after=state.campaign;
+ const begin=after.day===before.day&&before.phase==='planning'&&after.phase==='executing';
+ return (begin||after.day===before.day+1)&&after.scenarioId===before.scenarioId&&
   !!root.querySelector('.national-world.map-gpu-active [data-map-forces]')&&mapLayout(source)===mapLayout(state);
 }
 

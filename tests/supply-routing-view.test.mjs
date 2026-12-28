@@ -2,8 +2,42 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCampaign,supplyConnection,dailyConsumption,serializeCampaign,advanceCampaignDay,activeBattles} from '../strategic-campaign.mjs';
 import {intelligenceWorld,supplyRoutingWorld,updateVision} from '../strategic-vision.mjs';
-import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries,cityFoodRequirement} from '../city-logistics.mjs';
+import {citySupplyBudgets,forecastArmySupply,withCitySupplyQueries,withFixedArmyRoutes,cityFoodRequirement,sharePersonnelSupplyRoutes} from '../city-logistics.mjs';
 import {fieldFromCity,approachDestination} from './helpers/field-campaign.mjs';
+import {receiveResidentWounded} from '../city-wounded.mjs';
+
+test('assigning domestic work can admit field wounded without retaining yesterday’s ration or depot forecast',()=>{
+ const s=newCampaign(81,'guandu-200'),a=fieldFromCity(s,'xuchang');
+ const home=s.cities.find(c=>c.id===a.location);
+ a.supply=0;a.units[0].wounded=400;home.grain=10000;
+ withFixedArmyRoutes(s,()=>{
+  const before=citySupplyBudgets(s).find(x=>x.army===a);
+  receiveResidentWounded(s);
+  const current=citySupplyBudgets(s);
+  assert.equal(current.find(x=>x.army===a).need,before.need-2);
+  assert.deepEqual(current,originalBudgets(s));
+  assert.deepEqual(forecastArmySupply(s,{supplies:current}),forecastArmySupply(s,{supplies:originalBudgets(s)}));
+ });
+ home.grain=0;
+ assert.deepEqual(withFixedArmyRoutes(s,()=>citySupplyBudgets(s)),originalBudgets(s));
+});
+
+test('moving a resident in a preview retains field traffic but changes local rations and keeps the original world intact',()=>{
+ const s=newCampaign(81,'guandu-200'),home=s.cities.find(c=>c.id==='xuchang');
+ const [deployed,resident]=home.units.filter(u=>!u.cityGuard&&u.troops>100);
+ fieldFromCity(s,home.id,{ids:[deployed.id]});
+ const before=serializeCampaign(s);
+ const preview={...s,cities:s.cities.map(c=>({...c,units:c.units.filter(u=>u!==resident)})),
+  campaign:{...s.campaign,idle:[...s.campaign.idle,{unit:resident,faction:home.owner,location:'chenliu'}]}};
+ const town=preview.cities.find(c=>c.id===home.id),expected=cityFoodRequirement(preview,town);
+ withCitySupplyQueries(s,()=>{
+  sharePersonnelSupplyRoutes(s,preview);
+  assert.deepEqual(citySupplyBudgets(s),citySupplyBudgets(preview));
+  assert.equal(cityFoodRequirement(preview,town),expected);
+  assert.ok(expected<cityFoodRequirement(s,home));
+ });
+ assert.equal(serializeCampaign(s),before);
+});
 
 test('local food demand matches full road allocation for supplying and idle depots under fog',()=>{
  const s=newCampaign(81,'guandu-200'),own=fieldFromCity(s,'xuchang'),enemy=fieldFromCity(s,'ye');

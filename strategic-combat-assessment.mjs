@@ -51,14 +51,25 @@ function terrainFactor(type,terrain){
  if(['archer','siege'].includes(family))return terrain==='hill'?1.07:terrain==='forest'?.95:1;
  return 1;
 }
-function counterFactor(type,opponents){
- const total=opponents.reduce((n,u)=>n+(u.hp??u.troops??0),0);if(!total)return 1;
- return opponents.reduce((n,u)=>{const t=TROOPS[combatType(u)],own=TROOPS[type];return n+(u.hp??u.troops??0)*(own.beats===t.family?1.28:t.beats===own.family?.84:1);},0)/total;
+function opposition(opponents,weights){
+ const total=opponents.reduce((n,u)=>n+(u.hp??u.troops??0),0);
+ const weight=u=>{
+  if(weights?.has(u))return weights.get(u);
+  const value=Math.min(.25,unitTactics(u).filter(t=>t.category==='intellect'&&t.mode!=='support').length*.07);
+  weights?.set(u,value);return value;
+ };
+ const intellectShare=total?opponents.reduce((n,u)=>n+(u.hp??u.troops??0)*weight(u),0)/total:.1;
+ const counters=new Map();
+ return {intellectShare,counter(type){
+  if(!total)return 1;
+  if(!counters.has(type)){
+   const own=TROOPS[type];
+   counters.set(type,opponents.reduce((n,u)=>{const t=TROOPS[combatType(u)];return n+(u.hp??u.troops??0)*(own.beats===t.family?1.28:t.beats===own.family?.84:1);},0)/total);
+  }
+  return counters.get(type);
+ }};
 }
-
-// Both sides use exactly this measurement. Inputs must already be the caller's
-// own forces or dated observations; this function cannot inspect world state.
-export function assessCombatForce(army,{opponents=[],terrain='land',tick=0}={}){
+function formation(army,tick,enemyCount){
  const units=army.units.filter(u=>(u.hp??u.troops??0)>0),capacity=armyFrontlineCapacity({...army,leader:units.some(u=>u.id===army.leader)?army.leader:null});
  const leader=units.find(u=>u.id===army.leader),advisor=units.find(u=>u.id===army.advisor);
  const measured=units.map((u,i)=>({...u,hp:u.hp??u.troops,maxHp:u.maxHp??u.troops,side:0,status:i<capacity?'active':'reserve',x:-100,y:-100,
@@ -66,20 +77,50 @@ export function assessCombatForce(army,{opponents=[],terrain='land',tick=0}={}){
  // AI assessment deliberately excludes bonds, their entry benefits and combinations.
  // Actual combat still resolves them for both sides through the shared engine.
  const context={tick,sides:[{units:measured,commanders:[]},{units:[]}]};
- const opponentMen=opponents.reduce((n,u)=>n+(u.hp??u.troops??0),0);
- const intellectShare=opponentMen?opponents.reduce((n,u)=>n+(u.hp??u.troops??0)*Math.min(.25,unitTactics(u).filter(t=>t.category==='intellect'&&t.mode!=='support').length*.07),0)/opponentMen:.1;
- let men=0,output=0,durability=0,tacticOutput=0,sustain=0,control=0;
- const hunger=1-Math.min(.4,(army.hunger||0)*.1);
- for(const u of measured){
-  const p=unitAttributes(u,context,{ignoreBonds:true}),t=tacticBudget(u,p,Math.min(capacity,units.length),opponents.length?Math.min(6,opponents.length):6),type=combatType(u);
+ const rows=measured.map(u=>{
+  const p=unitAttributes(u,context,{ignoreBonds:true}),t=tacticBudget(u,p,Math.min(capacity,units.length),enemyCount);
   const reserve=u.status==='reserve'?R.reserveShare:1;
   const basic=p.attack/p.attackInterval*100/250,skills=t.physical*100/250+t.magical*100/180;
-  const offense=(basic+skills)*counterFactor(type,opponents)*terrainFactor(type,terrain)*(1+t.control);
-  const hp=u.hp*(100+p.defense*(1-intellectShare)+p.discipline*intellectShare)/250*(1+t.sustain);
-  men+=u.hp;output+=offense*reserve;durability+=hp*reserve;tacticOutput+=skills*reserve;sustain+=u.hp*t.sustain;control+=u.hp*t.control;
+  return {hp:u.hp,type:combatType(u),defense:p.defense,discipline:p.discipline,reserve,basic,skills,t};
+ });
+ return {rows,capacity};
+}
+
+// A review owns a fixed set of units and reports. A different report or a
+// projected copy of the same officer gets a different identity. Never retain
+// this index across orders, combat steps or changes to a unit.
+export function createCombatReview(){
+ const ids=new WeakMap(),formations=new Map(),weights=new WeakMap(),oppositionByRoster=new WeakMap();
+ let next=0;
+ function token(u){if(!ids.has(u))ids.set(u,++next);return ids.get(u);}
+ return {
+  formation(army,tick,enemyCount){
+   const key=JSON.stringify([tick,enemyCount,army.leader,army.advisor,...army.units.map(token)]);
+   if(!formations.has(key))formations.set(key,formation(army,tick,enemyCount));
+   return formations.get(key);
+  },
+  opposition(units){
+   if(!oppositionByRoster.has(units))oppositionByRoster.set(units,opposition(units,weights));
+   return oppositionByRoster.get(units);
+  }
+ };
+}
+
+// Both sides use exactly this measurement. Inputs must already be the caller's
+// own forces or dated observations; this function cannot inspect world state.
+export function assessCombatForce(army,{opponents=[],terrain='land',tick=0,review=null}={}){
+ const enemyCount=opponents.length?Math.min(6,opponents.length):6;
+ const {rows,capacity}=review?review.formation(army,tick,enemyCount):formation(army,tick,enemyCount);
+ const {intellectShare,counter}=review?review.opposition(opponents):opposition(opponents);
+ let men=0,output=0,durability=0,tacticOutput=0,sustain=0,control=0;
+ const hunger=1-Math.min(.4,(army.hunger||0)*.1);
+ for(const {hp,type,defense,discipline,reserve,basic,skills,t} of rows){
+  const offense=(basic+skills)*counter(type)*terrainFactor(type,terrain)*(1+t.control);
+  const health=hp*(100+defense*(1-intellectShare)+discipline*intellectShare)/250*(1+t.sustain);
+  men+=hp;output+=offense*reserve;durability+=health*reserve;tacticOutput+=skills*reserve;sustain+=hp*t.sustain;control+=hp*t.control;
  }
  const power=Math.sqrt(Math.max(0,output*R.powerScale*durability))*hunger;
- return {power,men,output,durability,tacticOutput,sustain:men?sustain/men:0,control:men?control/men:0,capacity,reserveUnits:Math.max(0,units.length-capacity)};
+ return {power,men,output,durability,tacticOutput,sustain:men?sustain/men:0,control:men?control/men:0,capacity,reserveUnits:Math.max(0,rows.length-capacity)};
 }
 
 // Closed-form attrition approximation. It runs once, never updates soldiers or

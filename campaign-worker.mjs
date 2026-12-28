@@ -1,9 +1,11 @@
 // Release tables must be installed before loading the synchronous engine graph.
 // The worker calls the same handlers as the foreground and headless audits.
-let engine,peachAffairs;
+let engineReady,peachAffairs;
+const loadEngine=()=>engineReady??=import('./strategic-campaign.mjs');
 self.onmessage=async({data})=>{
  if(!data.id){
   if(data.runtimeData)globalThis[Symbol.for('sango.runtime-data')]=data.runtimeData;
+  if(data.preload)void loadEngine().catch(()=>{engineReady=null;});
   // The lesson runs in a separate worker instance and receives only snapshots.
   if(data.action){
    try{
@@ -17,7 +19,7 @@ self.onmessage=async({data})=>{
  }
  const {id,state,operation}=data;
  try{
-  engine??=await import('./strategic-campaign.mjs');
+  const engine=await loadEngine();
   if(operation==='archive'){
    const {inspectArchiveRaw}=await import('./save-archives.mjs'),{validateGameSave}=await import('./game-save-validation.mjs');
    const archive=inspectArchiveRaw(data.raw,data.manual,validateGameSave);
@@ -34,7 +36,7 @@ self.onmessage=async({data})=>{
   // Finish the usual autosave preparation on this detached world. The UI
   // still owns cancellation, the commit and the actual storage transaction.
   let saveRaw;
-  if(data.prepareSave&&state.campaign.day!==day){
+  if(data.prepareSave&&(state.campaign.day!==day||operation==='begin'&&!result)){
    const {updateCityBudgetAlerts}=await import('./city-budget.mjs');
    const {recordOfficerActivities}=await import('./officer-activity.mjs');
    updateCityBudgetAlerts(state);recordOfficerActivities(state);

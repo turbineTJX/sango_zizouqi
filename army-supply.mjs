@@ -40,7 +40,14 @@ export function supplyRoadKeys(a,link){
 }
 export function allocateSupply(a,link,grain,budgets,edges){
  if(!link)return 0;
- const legs=supplyRoadKeys(a,link),amount=Math.max(0,Math.floor(Math.min(a.supplyCapacity-a.supply,grain,budgets.get(link.source)||0,link.rate,...legs.map(k=>360-(edges.get(k)||0)))));
+ return allocateSupplyOnRoads(link,supplyRoadKeys(a,link),a.supplyCapacity-a.supply,grain,budgets,edges);
+}
+// Fixed-position forecasts traverse the same legs every day. Only the
+// remaining room, warehouse and shared daily road budgets change.
+export function allocateSupplyOnRoads(link,legs,room,grain,budgets,edges){
+ let limit=Math.min(room,grain,budgets.get(link.source)||0,link.rate);
+ for(const k of legs)limit=Math.min(limit,360-(edges.get(k)||0));
+ const amount=Math.max(0,Math.floor(limit));
  budgets.set(link.source,(budgets.get(link.source)||0)-amount);for(const key of legs)edges.set(key,(edges.get(key)||0)+amount);
  return amount;
 }

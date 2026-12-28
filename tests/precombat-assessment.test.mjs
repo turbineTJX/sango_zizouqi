@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {makeOfficer} from '../engine.mjs';
 import {initializeTacticLearning} from '../tactic-learning.mjs';
 import {unitTactics} from '../tactics.mjs';
-import {assessCombatForce,estimateCombatLossFraction} from '../strategic-combat-assessment.mjs';
+import {assessCombatForce,createCombatReview,estimateCombatLossFraction} from '../strategic-combat-assessment.mjs';
 import {strategicCapabilities,strategicPower,offensiveFacts,evaluateOffensive} from '../strategic-ai.mjs';
 import {planningFront} from './helpers/strategic-planning.mjs';
 import {initializeVision} from '../strategic-vision.mjs';
@@ -77,6 +77,24 @@ test('only selected actual commanders contribute appointment stats and frontage'
 test('static assessment preserves inputs and cannot use hidden orders or a future random seed',()=>{
  const a=force(['cao','dun','liao']),before=structuredClone(a),value=assessCombatForce(a);
  assert.deepEqual(a,before);assert.deepEqual(assessCombatForce({...a,seed:991,secretOrder:'ambush',futureWinner:1}),value);
+});
+test('a single review prices different observed rosters and counter matchups exactly as separate assessments',()=>{
+ const a=force(['cao','dun','liao','chu','jia','yu','jin'],{type:'archer'});
+ const b=force(['yan','wen','ju','shao','gao','he','tian'],{type:'cavalry'});
+ const copy=structuredClone(a),review=createCombatReview();
+ copy.units[0].troops=438;copy.units[1].troops=0;
+ a.units[0].statuses={valor:{until:4}};
+ assert.ok(assessCombatForce(a,{tick:3}).power>assessCombatForce(a,{tick:4}).power);
+ const reports=[[],b.units.slice(0,1),b.units,b.units.slice(0,3),copy.units,b.units];
+ const rosters=[a,copy,{...a,leader:'chu',advisor:'cao'},{...a,units:[...a.units].reverse()},{...a,hunger:3},a];
+ for(const army of rosters)for(const opponents of reports)for(const terrain of ['land','hill'])for(const tick of [3,4]){
+  const options={opponents,terrain,tick};
+  const expected=assessCombatForce(army,options);
+  const rated=assessCombatForce(army,{...options,review});
+  assert.deepEqual(rated,expected);
+  rated.output=-1;
+  assert.deepEqual(assessCombatForce(army,{...options,review}),expected);
+ }
 });
 test('closed form losses fall nonlinearly with advantage and remain bounded at parity',()=>{
  assert.equal(estimateCombatLossFraction(10000,0),0);assert.equal(estimateCombatLossFraction(10000,10000),.8);

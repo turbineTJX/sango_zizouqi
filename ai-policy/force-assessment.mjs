@@ -14,10 +14,14 @@ export function strategicPower(s,a,options={}){
  const b=fighting(s,a.id),units=b?b.battle.sides.flatMap(x=>x.units).filter(u=>u.armyId===a.id):a.units;
  return assessCombatForce({...a,units},{...options,tick:b?.battle.tick||0}).power;
 }
-export function dailyGateDamage(units){
+export function dailyGateDamage(units,cache=null){
  // At most six units attack at once. Use basic gate damage per calendar day;
  // learned bursts and temporary buffs are not guaranteed sustained production.
- return units.slice(0,6).reduce((n,u)=>{const p=unitAttributes(u,null,{ignoreBonds:true});return n+p.siege*COMBAT.damageScale*CAMPAIGN_TIME.stepsPerDay/p.attackInterval;},0);
+ return units.slice(0,6).reduce((n,u)=>{
+  if(cache?.has(u))return n+cache.get(u);
+  const p=unitAttributes(u,null,{ignoreBonds:true}),damage=p.siege*COMBAT.damageScale*CAMPAIGN_TIME.stepsPerDay/p.attackInterval;
+  cache?.set(u,damage);return n+damage;
+ },0);
 }
 // Estimates affect choices only, never battle stats or learned tactics.
 export function strategicCapabilities(s,a,options={}){

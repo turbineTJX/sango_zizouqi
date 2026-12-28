@@ -23,10 +23,37 @@ export const CITY_SCENE_SCALE=TOWN_MAP_SCALE;
 export const CITY_DETAIL_THRESHOLD=SETTLEMENT_DETAIL_THRESHOLD;
 export const CITY_INTERIOR_SIZE=32;
 
+// Build once for this map paint, from the observer's projected world only.
+// A suspended remote project can still have HP without a completed floor.
+// Keep its durability separate from the sources of jobs and production.
+export function citySceneIndex(s,activities=officerActivities(s,{all:false})){
+ const sites=new Map();
+ function site(id){
+  if(!sites.has(id))sites.set(id,{sources:[],cities:[],jobs:[],people:[]});
+  return sites.get(id);
+ }
+ for(const c of s.cities){
+  const locations=new Set([c.id]);
+  for(const ids of Object.values(c.domestic?.buildingSites||{}))for(const id of ids)locations.add(id);
+  if(c.project)locations.add(projectSiteId(c));
+  for(const id of locations)site(id).sources.push(c);
+  const durable=new Set();
+  for(const records of Object.values(c.buildings||{}))for(const id of Object.keys(records))durable.add(id);
+  for(const id of durable)site(id).cities.push(c);
+ }
+ for(const a of s.campaign?.domestic.assignments||[])if(a.action)site(a.action.siteId||a.cityId).jobs.push(a);
+ for(const o of activities.values())site(o.siteId).people.push(o);
+ for(const n of s.junctions||[])site(n.id);
+ return {activities,sites};
+}
+
 // Derived from live, already saved city data. Viewing a model never starts work.
-export function citySceneState(s,c,{activities=officerActivities(s,{all:false})}={}){
+export function citySceneState(s,c,{activities=officerActivities(s,{all:false}),sites}={}){
  const assignments=s.campaign?.domestic.assignments||[];
- const sources=s.cities.filter(source=>source.id===c.id||Object.values(source.domestic?.buildingSites||{}).some(sites=>sites.includes(c.id))||source.project&&projectSiteId(source)===c.id);
+ const site=sites?.get(c.id);
+ const sources=site?.sources??s.cities.filter(source=>source.id===c.id||Object.values(source.domestic?.buildingSites||{}).some(ids=>ids.includes(c.id))||source.project&&projectSiteId(source)===c.id);
+ const people=site?.people??[...activities.values()].filter(o=>o.siteId===c.id);
+ const localJobs=site?.jobs??assignments.filter(a=>a.action&&(a.action.siteId||a.cityId)===c.id);
  const turn=Math.floor(((s.campaign?.day||1)-1)/10)+1;
  const projectOwner=sources.find(source=>source.project&&DURABLE_BUILDINGS[source.project.key]&&projectSiteId(source)===c.id);
  const project=projectOwner?.project;
@@ -36,18 +63,19 @@ export function citySceneState(s,c,{activities=officerActivities(s,{all:false})}
  const levels=Object.fromEntries(Object.keys(BUILDINGS).map(k=>[k,sources.reduce((n,source)=>n+localBuildingLevel(source,k,c.id),0)]));
  const center=metropolitanCenter(s,c),resourceCity=c.kind==='junction'?center:c,grain=Number.isFinite(resourceCity.grain)?Math.floor(resourceCity.grain):c.kind==='junction'?null:0;
  const capacity=grainCapacity(resourceCity);
- const gate=siteBuildingDurability(s,c.id,'walls'),maxGate=gate.maxHp;
+ const gate=siteBuildingDurability(site||s,c.id,'walls'),maxGate=gate.maxHp;
+ const host=s.cities.find(t=>t.id===c.id)||center;
  const districts=Object.entries(BUILDINGS).map(([key,b])=>{
-  const jobs=assignments.filter(a=>a.action&&(a.action.siteId||a.cityId)===c.id&&ACTIONS[a.action.key]?.kind!=='build'&&jobSite(ACTIONS[a.action.key])===key);
-  const durability=siteBuildingDurability(s,c.id,key);
+  const jobs=localJobs.filter(a=>ACTIONS[a.action.key]?.kind!=='build'&&jobSite(ACTIONS[a.action.key])===key);
+  const durability=siteBuildingDurability(site||s,c.id,key);
   const buildingProject=project?.key===key?{...details,mode:project.mode,targetLevel:levels[key]+(project.mode==='build'?1:0),cityId:projectOwner.id,cityName:projectOwner.name}:null;
   const administrators=sources.map(source=>({id:source.id,name:source.name,level:localBuildingLevel(source,key,c.id)})).filter(source=>source.level>0);
-  const officers=[...activities.values()].filter(o=>o.siteId===c.id&&o.buildingKey===key).map(o=>({id:o.id,name:o.name,action:o.action,paused:o.paused,artScene:workArtScene({...o,kind:ACTIONS[assignments.find(a=>a.officerId===o.id)?.action?.key]?.kind})}));
-  return {key,...b,...durability,condition:durability.maxHp?durability.hp/durability.maxHp:1,level:levels[key],limit:localBuildingLimit(s,s.cities.find(t=>t.id===c.id)||metropolitanCenter(s,c),key,c.id),administrators,officers,jobs:jobs.map(a=>({name:ACTIONS[a.action.key].name,paused:!!a.action.paused})),project:buildingProject,
+  const officers=people.filter(o=>o.buildingKey===key).map(o=>({id:o.id,name:o.name,action:o.action,paused:o.paused,artScene:workArtScene({...o,kind:ACTIONS[assignments.find(a=>a.officerId===o.id)?.action?.key]?.kind})}));
+  return {key,...b,...durability,condition:durability.maxHp?durability.hp/durability.maxHp:1,level:levels[key],limit:localBuildingLimit(s,host,key,c.id),administrators,officers,jobs:jobs.map(a=>({name:ACTIONS[a.action.key].name,paused:!!a.action.paused})),project:buildingProject,
    busy:jobs.some(a=>!a.action.paused)||!!buildingProject&&!paused||key==='commerce'&&effects.some(e=>e.key==='gold')||key==='farm'&&effects.some(e=>e.key==='grain')};
  });
  return {id:c.id,name:c.name,kind:c.kind||'city',citySize:c.citySize||'small',layout:townLayout(c),metropolis:{id:center.id,name:center.name},resourceCity:{id:resourceCity.id,name:resourceCity.name},levels,districts,grain,capacity,grainFill:grain===null?0:clamp(grain/capacity,0,1),gateHp:gate.hp,maxGate,gateCondition:maxGate?clamp(gate.hp/maxGate,0,1):1,
-  watchtowerPosition:c.domestic?.watchtowerPosition,watchtowerRadius:cityVisionRadius(c,0),watchtower:siteBuildingDurability(s,c.id,'watchtower'),research:c.domestic?.research,techs:resourceCity.domestic?.techs||[],effects,project:project?{key:project.key,progress,paused,cityId:projectOwner.id,siteId:c.id}:null};
+  watchtowerPosition:c.domestic?.watchtowerPosition,watchtowerRadius:cityVisionRadius(c,0),watchtower:siteBuildingDurability(site||s,c.id,'watchtower'),research:c.domestic?.research,techs:resourceCity.domestic?.techs||[],effects,project:project?{key:project.key,progress,paused,cityId:projectOwner.id,siteId:c.id}:null};
 }
 
 

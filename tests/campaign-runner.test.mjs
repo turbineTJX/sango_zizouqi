@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Worker as Thread} from 'node:worker_threads';
 import {CampaignRunner} from '../campaign-runner.mjs';
-import {newCampaign,advanceCampaignDay,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validateCampaign} from '../strategic-campaign.mjs';
+import {updateCityBudgetAlerts} from '../city-budget.mjs';
+import {recordOfficerActivities} from '../officer-activity.mjs';
 
 class FakeWorker {
  messages=[];terminated=false;
@@ -10,6 +12,16 @@ class FakeWorker {
  terminate(){this.terminated=true;}
  reply(data){this.onmessage({data});}
 }
+test('preloading the campaign engine never starts a turn or prevents a retry',async()=>{
+ const workers=[],runner=new CampaignRunner({createWorker:()=>{const w=new FakeWorker();workers.push(w);return w;}});
+ runner.preload();runner.preload();
+ assert.equal(runner.busy,false);assert.equal(workers.length,1);
+ assert.ok(workers[0].messages.every(message=>!message.state&&!message.operation));
+ workers[0].onerror({message:'cold load failed'});
+ const p=runner.run({day:1},'begin'),id=workers[1].messages.at(-1).id;
+ workers[1].reply({id,state:{day:1,phase:'executing'}});
+ assert.equal((await p).state.phase,'executing');runner.destroy();
+});
 test('cancellation discards late results and permits a fresh calculation without mutating the input',async()=>{
  const workers=[],runner=new CampaignRunner({createWorker:()=>{const w=new FakeWorker();workers.push(w);return w;}}),state={day:1};
  const old=runner.run(state);assert.equal(runner.busy,true);assert.throws(()=>runner.run(state),/already running/);
@@ -40,13 +52,34 @@ test('pausing after receiving a daily snapshot still cancels the pending paint',
  workers[1].reply({id:workers[1].messages.at(-1).id,state:{day:2}});
  assert.equal((await next).state.day,2);
 });
-test('background natural all-AI days and saved continuations match the common engine byte for byte',async t=>{
+function threadedRunner(t){
  const url=new URL('../campaign-worker.mjs',import.meta.url).href;
  const createWorker=()=>{
   const w=new Thread(`const {parentPort}=require('node:worker_threads');globalThis.self={postMessage:data=>parentPort.postMessage(data)};import(${JSON.stringify(url)}).then(()=>parentPort.on('message',data=>self.onmessage({data})));`,{eval:true});
   w.on('message',data=>w.onmessage?.({data}));w.on('error',error=>w.onerror?.({message:error.message}));return w;
  };
  const runner=new CampaignRunner({createWorker});t.after(()=>runner.destroy());
+ return runner;
+}
+test('a preloaded worker prepares the same opening and first day saves as the foreground',async t=>{
+ const runner=threadedRunner(t);runner.preload();
+ const direct=newCampaign(81,'guandu-200','cao',{allAI:true});
+ let start=structuredClone(direct);
+ for(const operation of ['begin','day']){
+  const before=serializeCampaign(start);
+  const pending=runner.request({state:start,operation,prepareSave:true});
+  const expected=operation==='begin'?beginExecution(direct):advanceCampaignDay(direct);
+  updateCityBudgetAlerts(direct);recordOfficerActivities(direct);
+  const {state,result,saveRaw}=await pending;
+  assert.deepEqual(result,expected);assert.equal(serializeCampaign(start),before);
+  assert.equal(saveRaw,serializeCampaign(direct));assert.equal(saveRaw,serializeCampaign(state));
+  start=validateCampaign(JSON.parse(saveRaw));
+ }
+ const rejected=await runner.request({state:start,operation:'begin',prepareSave:true});
+ assert.ok(rejected.result);assert.equal(rejected.saveRaw,undefined);
+});
+test('background natural all-AI days and saved continuations match the common engine byte for byte',async t=>{
+ const runner=threadedRunner(t);
  let direct=newCampaign(81,'guandu-200','cao',{allAI:true}),background=structuredClone(direct);
  for(let i=0;i<12;i++){
   const before=serializeCampaign(background),result=await runner.run(background);

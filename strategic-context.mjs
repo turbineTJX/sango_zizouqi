@@ -34,7 +34,7 @@ export function strategicContext(s,faction){
  return withPlanningQueries(s,()=>readStrategicContext(s,faction));
 }
 function readStrategicContext(s,faction){
- const view=intelligenceWorld(s,faction),supplies=citySupplyBudgets(s).filter(x=>x.army.faction===faction),supplyForecast=forecastArmySupply(s,{supplies});
+ const view=intelligenceWorld(s,faction),supplies=citySupplyBudgets(s,{faction}),supplyForecast=forecastArmySupply(s,{supplies});
  const own=view.cities.filter(c=>c.owner===faction),ids=new Set(own.map(c=>c.id)),edges=cityRoads(s);
  const frontier=new Set(edges.flatMap(([a,b])=>ids.has(a)&&!ids.has(b)?[b]:ids.has(b)&&!ids.has(a)?[a]:[]));
  const cities=view.cities.map(c=>{const i=cityIntelligence(s,c.id,faction),known=!!i.data;

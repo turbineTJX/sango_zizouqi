@@ -1,4 +1,4 @@
-import {intelligenceWorld,observedArmies} from '../strategic-vision.mjs';
+import {supplyRoutingWorld,observedArmies} from '../strategic-vision.mjs';
 import {factionsHostile} from '../diplomacy-relations.mjs';
 import {cityRoads,isJunction} from '../road-network.mjs';
 import {findCampaignRoute} from '../campaign-routes.mjs';
@@ -21,7 +21,7 @@ export function macroDefenseThreats(s,c,{prospectiveFaction=null}={}){
  let view;
  for(const a of observedArmies(s,c.owner)){
   if(a.disbanded||!a.units.some(u=>u.troops>0)||!factionsHostile(s,a.faction,c.owner)&&a.faction!==prospectiveFaction)continue;
-  view??=intelligenceWorld(s,c.owner);
+  view??=supplyRoutingWorld(s,c.owner);
   const battle=view.campaign.battles.find(b=>!b.settled&&b.armyIds.includes(a.id));
   if(battle){if(battle.cityId===c.id)rows.push({army:a,power:strategicPower(view,a),point:null});continue;}
   if(a.travel?.to===c.id){rows.push({army:a,power:strategicPower(view,a),point:isJunction(view,a.travel.from)?a.travel.from:null});continue;}
@@ -47,7 +47,9 @@ export const neighbors=(s,id)=>cityRoads(s).flatMap(([a,b])=>a===id?[b]:b===id?[
 export const forces=s=>[...s.armies.filter(a=>!a.disbanded),...cityForces(s)];
 // Military assessments use observed positions; enemy orders remain private.
 export function observeStrategicThreat(s,c,{prospectiveFaction=null}={}){
- const view=intelligenceWorld(s,c.owner);
+ // Threats need full observed units and ongoing battles, never the
+ // personnel directory, contracts with officers or activity history.
+ const view=supplyRoutingWorld(s,c.owner);
  const hostile=f=>factionsHostile(s,f,c.owner)||f===prospectiveFaction;
  const rows=macroDefenseThreats(view,c,{prospectiveFaction}).map(r=>({power:r.power,eta:arrivalDays(view,r.army,c.id)}));
  const adjacent=new Set(neighbors(s,c.id));

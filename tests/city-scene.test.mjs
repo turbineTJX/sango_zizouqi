@@ -6,11 +6,27 @@ import {newCampaign,beginExecution,advanceCampaignDay,serializeCampaign,validate
 import {assignDomestic,cancelDomestic,ACTIONS} from '../domestic.mjs';
 import {cityStaffStatus,constructionProjectStatus} from '../domestic-feedback.mjs';
 import {beginBuildingWork,buildingWorkQuote,restoreBuilding} from '../building-durability.mjs';
-import {citySceneState,citySceneMarkup,cityCompactMarkup,cityBuildingInfo} from '../city-scene.mjs';
+import {citySceneIndex,citySceneState,citySceneMarkup,cityCompactMarkup,cityBuildingInfo} from '../city-scene.mjs';
 import {clampMapView,operationMapView,MIN_MAP_SIZE} from '../strategic-map-camera.mjs';
 import {nationalArtMap} from '../national-map-view.mjs';
+import {canRefreshMapDay} from '../strategic-page.mjs';
+import {metropolitanMapGroups,metropolitanProjectBadge} from '../metropolitan-map.mjs';
 import {peacefulCities} from './helpers/field-campaign.mjs';
-import {cityIntelligence,updateVision} from '../strategic-vision.mjs';
+import {cityIntelligence,updateVision,intelligenceWorld} from '../strategic-vision.mjs';
+
+test('one map paint matches independent site reads across fog, remote work and suspended building HP',()=>{
+ const s=newCampaign(81,'guandu-200','cao'),c=s.cities.find(x=>x.id==='xuchang'),n=s.junctions[0];
+ c.buildings.granary[n.id]={hp:100,maxHp:500};
+ c.domestic.buildingSites.farm.push(n.id,n.id);
+ c.farm+=2;
+ updateVision(s);
+ for(const view of [s,intelligenceWorld(s,'cao'),intelligenceWorld(s,'yuan')]){
+  const scene=citySceneIndex(view);
+  for(const place of [...view.cities,...view.junctions]){
+   assert.deepEqual(citySceneState(view,place,scene),citySceneState(view,place,{activities:scene.activities}),place.id);
+  }
+ }
+});
 
 function construction(){
  const s=peacefulCities(newCampaign(81)),c=s.cities.find(c=>c.id==='xuchang');fundCities(s,40000);
@@ -18,6 +34,26 @@ function construction(){
  const u=cityStaffStatus(s,c).idle[0].unit;assert.equal(assignDomestic(s,c.id,'commerce',u.id),null);
  return {s,c,u};
 }
+test('a project changes the metropolis badge without invalidating the whole GPU map',()=>{
+ const s=newCampaign(81,'guandu-200','cao'),c=s.cities.find(x=>x.id==='xuchang');
+ const before=structuredClone(s);
+ s.campaign.phase='executing';
+ c.project={key:'farm',mode:'build',siteId:c.id,actionId:null,domestic:true};
+ const root={querySelector:()=>true};
+ const count=world=>metropolitanMapGroups(world).find(g=>g.center.id===c.id).projects;
+ assert.equal(count(s),count(before)+1);
+ assert.match(metropolitanProjectBadge(64,count(s)),new RegExp('<title>'+count(s)+'项建设</title>'));
+ assert.equal(metropolitanProjectBadge(64,0),'');
+ assert.equal(canRefreshMapDay(root,before,s),true);
+ const next=structuredClone(s);
+ next.campaign.day++;
+ next.cities.find(x=>x.id===c.id).project=null;
+ assert.equal(count(next),count(before));
+ assert.equal(canRefreshMapDay(root,s,next),true);
+ assert.equal(canRefreshMapDay({querySelector:()=>null},s,next),false);
+ next.campaign.playerFaction='yuan';
+ assert.equal(canRefreshMapDay(root,s,next),false);
+});
 test('a real domestic project appears as construction, completes as an expanded city, and survives saving',()=>{
  const {s,c}=construction(),initial=citySceneState(s,c),exterior=cityCompactMarkup(initial),interior=citySceneMarkup(initial);
  beginExecution(s);const active=citySceneState(s,c);assert.equal(active.project.key,'commerce');assert.equal(active.levels.commerce,initial.levels.commerce);

@@ -36,10 +36,15 @@ export function factionsHostile(s,a,b){
  return s.campaign.diplomacy.wars[diplomaticPair(a,b)]?.active===true;
 }
 export const factionsAllied=(s,a,b)=>a===b||!!findActiveClause(s,(p,c)=>c.kind==='alliance'&&p.factions.includes(a)&&p.factions.includes(b));
+const militaryPassageKinds=['militaryPass','station'];
+export function passageDependsOnArmy(s,faction){
+ return !!findActiveClause(s,(_,c)=>c.to===faction&&militaryPassageKinds.includes(c.kind)&&
+  (c.armyIds?.length||c.officerIds?.length||c.troopCap));
+}
 export function diplomaticPassage(s,faction,node,kind='military',contractId=null,army=null){
  const owner=(s.cities.find(c=>c.id===node)||s.junctions?.find(c=>c.id===node))?.owner;
  if(!owner||owner==='neutral'||owner===faction)return true;
- const kinds=kind==='trade'?['tradePass']:kind==='envoy'?['envoyPass']:kind==='station'?['station']:['militaryPass','station'];
+ const kinds=kind==='trade'?['tradePass']:kind==='envoy'?['envoyPass']:kind==='station'?['station']:militaryPassageKinds;
  return !!findActiveClause(s,(p,c)=>c.from===owner&&c.to===faction&&kinds.includes(c.kind)&&(!contractId||p.id===contractId)&&(!c.cityId||c.cityId===node)&&(!c.route?.length||c.route.includes(node))&&(!army||(!c.armyIds?.length||c.armyIds.includes(army.id))&&(!c.officerIds?.length||army.units.every(u=>c.officerIds.includes(u.id)))&&(!c.troopCap||army.units.reduce((n,u)=>n+u.troops,0)<=c.troopCap)));
 }
 export function militaryAidRestricted(s,from,recipient){return !!findActiveClause(s,(p,c)=>c.kind==='restrictAid'&&c.from===from&&c.enemy===recipient);}

@@ -12,6 +12,9 @@ export function metropolitanMapGroups(s){
   return {center,members,counts,projects};
  });
 }
+export function metropolitanProjectBadge(width,projects){
+ return projects?'<circle class="metropolis-construction" cx="'+(width/2-3)+'" cy="-58" r="4"><title>'+projects+'项建设</title></circle>':'';
+}
 export function metropolitanMapMarkup(s,ui){
  const groups=metropolitanMapGroups(s),regions=metropolitanRegions(s);
  const footprints=groups.map(({center:c,members})=>{
@@ -24,7 +27,7 @@ export function metropolitanMapMarkup(s,ui){
    <rect class="metropolis-label" x="${-width/2}" y="-58" width="${width}" height="24" rx="2"/>
    <rect class="metropolis-halo" x="${-width/2+6}" y="-53" width="14" height="14" rx="1"/>
    <text class="metropolis-symbol" x="${-width/2+13}" y="-42.4">${esc(force.short)}</text>
-   <text class="metropolis-name" x="9" y="-41.5">${esc(c.name)}</text>${projects?'<circle class="metropolis-construction" cx="'+(width/2-3)+'" cy="-58" r="4"><title>'+projects+'项建设</title></circle>':''}</g><title>${esc(c.name)}都市圈</title></g>`;
+   <text class="metropolis-name" x="9" y="-41.5">${esc(c.name)}</text><g data-metropolis-projects="${projects}">${metropolitanProjectBadge(width,projects)}</g></g><title>${esc(c.name)}都市圈</title></g>`;
  }).join('');
  return `<g class="metropolis-footprints" clip-path="url(#territory-land)" mask="url(#territory-dry-land)" aria-hidden="true">${footprints}</g><g class="map-metropolises">${markers}</g>`;
 }

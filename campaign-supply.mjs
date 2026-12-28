@@ -2,11 +2,11 @@ import {foodConsumption,citySupplyCapacity,depotDeliveryRate} from './army-suppl
 import {isJunction,junctionBlocked,edgeKey,mapNode as city} from './road-network.mjs';
 import {withRoadMetricQueries,roadNeighborMap} from './road-metrics.mjs';
 import {RouteQueue} from './route-queue.mjs';
-import {cachedRead,readQueryCache} from './read-query-scope.mjs';
+import {readQueryCache} from './read-query-scope.mjs';
 import {campaignRoads,roadCost} from './strategic-movement.mjs';
 import {armyTroops} from './troop-capacity.mjs';
 import {battleWounded} from './combat-rules.mjs';
-import {factionsHostile,diplomaticPassage} from './diplomacy-relations.mjs';
+import {factionsHostile,diplomaticPassage,passageDependsOnArmy} from './diplomacy-relations.mjs';
 import {CAMPAIGN,roundCampaignValue,armyBattle,roadLength} from './campaign-state.mjs';
 import {sameEdge} from './campaign-routes.mjs';
 import {campaignBattleSide} from './campaign-battlefield.mjs';
@@ -28,6 +28,8 @@ function readSupplyConnection(s,a,{siegeEndpoint:plannedEndpoint=null}={}){
   // Read-only planning may query a prospective attacking camp, never a depot.
   // Actual settlement always derives this endpoint from the actual encounter.
   const siegeEndpoint=plannedEndpoint||(!a.travel&&encounter?.kind==='siege'&&encounter.cityId===a.location&&campaignBattleSide(s,encounter,a)===encounter.attackSide?a.location:null);
+  const network=supplyNetwork(s,a.faction);
+  if(!network.capacities.size)return null;
   // Supply reaches a physical point on a road from either endpoint. Heading
   // changes neither the point nor which hostile columns lie between it and a depot.
   const approaches=a.travel?[a,{...a,location:a.travel.to,travel:{...a.travel,from:a.travel.to,to:a.travel.from,progress:Math.max(0,roadLength(s,a.travel.from,a.travel.to)-a.travel.progress)}}]:[a];
@@ -36,11 +38,19 @@ function readSupplyConnection(s,a,{siegeEndpoint:plannedEndpoint=null}={}){
     const t=approach.travel;
     if(t&&s.armies.some(e=>sameEdge(e.travel,t.from,t.to,t.road||'main')&&factionsHostile(s,e.faction,a.faction)&&liveSoldiers(s,e)>0&&((e.travel.from===t.from?e.travel.progress:roadLength(s,t.from,t.to)-e.travel.progress)<t.progress-.01)))continue;
     const progress=t?t.progress/roadLength(s,t.from,t.to)*roadCost(s,t.from,t.to,t.road||'main'):0;
-    const key=JSON.stringify([a.id,a.faction,approach.location,siegeEndpoint,(a.units||[]).map(u=>[u.id,u.troops]),progress]);
-    const source=cachedRead(s,'supply-depot',key,()=>readSupplyDepot(s,approach,siegeEndpoint,progress));
+    // Sight and blockades already belong to this exact view. Rosters matter
+    // to a depot search only under an army-specific right of passage.
+    const {depots,restricted}=network;
+    const key=depots&&JSON.stringify([approach.location,siegeEndpoint,progress,
+      restricted?[a.id,(a.units||[]).map(u=>[u.id,u.troops])]:null]);
+    let source=depots?.get(key);
+    if(source===undefined){
+      source=readSupplyDepot(s,approach,siegeEndpoint,progress,network);
+      depots?.set(key,source);
+    }
     if(source){const distance=source.distance+progress,rate=depotDeliveryRate(source.dispatchCapacity,distance);if(!best||rate>best.rate||rate===best.rate&&(source.source<best.source||source.source===best.source&&(distance<best.distance||distance===best.distance&&source.path.join(':')<best.path.join(':'))))best={source:source.source,path:source.path,roads:source.roads,distance:roundCampaignValue(distance),rate};}
   }
-  return best;
+  return best&&network.depots?{...best,path:[...best.path],roads:[...best.roads]}:best;
 }
 function supplyNetwork(s,faction){
   const cache=readQueryCache(s,'supply-network');
@@ -51,12 +61,12 @@ function supplyNetwork(s,faction){
   // Stocks, dispatch capacity, visible blockades and roads all belong to this
   // exact world. A new read scope or a counterfactual sees a different network.
   const network={capacities,maximumCapacity:Math.max(...capacities.values()),firstSourceId:[...capacities.keys()].sort()[0],
-    neighbors,variants:new Map(),blockedNodes:new Map()};
+    neighbors,variants:new Map(),blockedNodes:new Map(),
+    depots:cache?new Map():null,restricted:!!cache&&passageDependsOnArmy(s,faction)};
   cache?.set(faction,network);return network;
 }
-function readSupplyDepot(s,a,siegeEndpoint,progress){
-  const {capacities,maximumCapacity,firstSourceId,neighbors,variants,blockedNodes}=supplyNetwork(s,a.faction);
-  if(!capacities.size)return null;
+function readSupplyDepot(s,a,siegeEndpoint,progress,network){
+  const {capacities,maximumCapacity,firstSourceId,neighbors,variants,blockedNodes}=network;
   let bestSettled=null;
   const allowed=new Map();
   const nodeBlocked=id=>{if(!blockedNodes.has(id))blockedNodes.set(id,junctionBlocked(s,id,a.faction));return blockedNodes.get(id);};

@@ -5,11 +5,70 @@ import {officeScenario,commanderId} from './helpers/office-petitions.mjs';
 import {servingPeople} from '../serving-people.mjs';
 import {plannedCombatForce} from '../ai-policy/faction-assessment.mjs';
 import {rankOfficerCandidates} from '../officer-recommendation.mjs';
-import {offensiveFacts,evaluateOffensive} from '../strategic-ai.mjs';
+import {offensiveFacts,evaluateOffensive,planStrategicAI} from '../strategic-ai.mjs';
+import {registerStrategicAlgorithm} from '../strategic-algorithms.mjs';
+import {predictAttritionV3} from '../strategic-algorithm-defaults.mjs';
+import {blockedOperation,fundedOperationAdvantage} from '../ai-policy/operation-risk.mjs';
+import {recoveryAdvantageRequirement} from '../strategic-recovery.mjs';
+import {temperamentAdvantage,temperamentTolerance} from '../strategic-temperament.mjs';
 import {cityReserve} from '../talent-core.mjs';
 import {withPlanningQueries} from '../planning-queries.mjs';
-import {initializeVision} from '../strategic-vision.mjs';
+import {initializeVision,updateVision} from '../strategic-vision.mjs';
 import {serializeCampaign} from '../strategic-campaign.mjs';
+
+test('缺粮时只在攻守优势的上下限给出相同结论时跳过战后预算',()=>{
+ const day=91,ratio=1.7,defense=3010.47;
+ const facts={supply:{feasible:false},intelligence:{known:true,observedDay:day},day,defense,men:10000,sourcesSupplied:true};
+ const normal=temperamentTolerance(null,0,{feasible:true});
+ const check=(power,tolerance=normal)=>blockedOperation({...facts,fieldPower:power},ratio,tolerance);
+ assert.equal(check(defense*1.2),'weak');
+ assert.equal(check(defense*ratio),null);
+ assert.equal(check(defense*ratio+.001),'carry');
+ assert.equal(blockedOperation({...facts,supply:{feasible:true},fieldPower:0},ratio,normal),null);
+ for(const observedDay of [1,day])for(const personality of [1,3,4]){
+  facts.intelligence.observedDay=observedDay;
+  const intent={willing:true,personality},maximum=temperamentTolerance(intent,0,{feasible:true});
+  for(const currentCoverage of [0,1,1.25,1.75,2,5])for(const estimatedLosses of [0,5500,5501]){
+   const recovery={feasible:currentCoverage>=1,currentCoverage,projectedCoverage:2};
+   const tolerance=temperamentTolerance(intent,estimatedLosses/facts.men,recovery);
+   const base=temperamentAdvantage(recoveryAdvantageRequirement(ratio,recovery,facts.intelligence,day),tolerance);
+   const required=fundedOperationAdvantage(base,{facts,recovery,prediction:{estimatedLosses}});
+   const limit=defense*required;
+   for(const power of [0,limit-.001,limit,limit+.001,2*defense]){
+    const decision=check(power,maximum);
+    if(decision)assert.equal(decision,power<=limit?'weak':'carry');
+   }
+  }
+ }
+});
+
+test('过时军情下按原顺序复核侦察与粮道，完整逐案推演与快速判定的存档一致',t=>{
+ // Same predictor under an extension ID forces a complete assessment for
+ // every candidate. Only the recorded predictor ID differs between runs.
+ const id='test-full-attrition-v3',seen=[];
+ t.after(registerStrategicAlgorithm('battlePredictor',{id,run(input){
+  const f=input.facts;
+  if(f.faction==='yuan')seen.push({fresh:f.intelligence.observedDay===f.day,feasible:f.supply.feasible});
+  return predictAttritionV3(input);
+ }}));
+ for(const distance of [100,200,240]){
+  seen.length=0;
+  const {s,home,target}=planningFront();
+  target.gold=target.manpower=0;
+  for(const u of target.units)u.troops=500;
+  s.roadSegments[[home.id,target.id].sort().join(':')].distance=distance;
+  initializeVision(s);
+  target.x=150;s.campaign.day=91;s.turn=10;updateVision(s);
+  const reference=structuredClone(s),original=s.campaign.ai.algorithms.battlePredictor;
+  reference.campaign.ai.algorithms.battlePredictor=id;
+  planStrategicAI(s);planStrategicAI(reference);
+  assert.ok(seen.some(x=>!x.fresh&&!x.feasible));
+  assert.equal(seen.some(x=>x.fresh&&x.feasible),distance<240);
+  assert.equal(seen.some(x=>x.fresh&&!x.feasible),distance>=200);
+  const expected=serializeCampaign(reference).replaceAll('"battlePredictor":"'+id+'"','"battlePredictor":"'+original+'"');
+  assert.ok(serializeCampaign(s)===expected,'路线长度 '+distance);
+ }
+});
 
 test('军团长与军师按本次编组、出兵城和武将实际能力独立推荐',()=>{
  const s=officeScenario(),people=servingPeople(s);

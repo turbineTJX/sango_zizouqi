@@ -192,6 +192,9 @@ const fmt = value => Math.round(value).toLocaleString('zh-CN');
 const compact = fmt;
 const saveStorage=await openSaveStorage();
 const automaticSnapshots=new WeakMap();
+// The first map interval starts on the player's click. Even when planning
+// outlasts that interval, show and durably save its result before advancing.
+const turnStartPainted=new WeakMap();
 function restoreAutomaticSave(raw,restored=validateSave(JSON.parse(raw))){
  automaticSnapshots.set(restored,{raw,write:null});
  return restored;
@@ -422,6 +425,7 @@ async function save(silent = true,{refreshMap=true,preparedRaw,confirmation}={})
     }
     await snapshot.write;
     if(state===current&&automaticSnapshots.get(current)===snapshot){
+      snapshot.committed=true;
       ui.savedAt=new Date();
       if(confirmation)toast(confirmation);
       else if(!silent)toast(current.testScenario?'战役进度已单独保存':'进度已保存到本机');
@@ -1096,6 +1100,11 @@ function render(keepMap=false,daySource=null,settledBattleId=null) {
   syncAudioScene();
   pageGuides.schedule();
   if(page==='map'||page==='observe')campaignProgress();
+  if(page==='map'&&isPlanning(state)&&typeof Worker!=='undefined'&&!campaignRunner.worker){
+   const current=state;
+   const preload=()=>{if(state===current&&!document.hidden&&ui.mode!=='lobby')campaignRunner.preload();};
+   if(globalThis.requestIdleCallback)requestIdleCallback(preload);else setTimeout(preload,0);
+  }
   mapNeedsRefresh=false;renderedWorld=state;renderedMapView=mapViewKey();
 }
 function modalShell(title, subtitle, body, footer = '', wide = false) {
@@ -3233,8 +3242,13 @@ function handleCampaignAction(action,el){
   if(action==='campaign-begin'){
     ui.keptProposals?.clear();
     ui.domesticAlertDeferred=false;ui.domesticProposalDeferred=false;
+    ui.lastTime=performance.now();
     if(!state.battle&&typeof Worker!=='undefined'){ui.paused=false;void calculateCampaign('begin');return true;}
-    error=beginExecution(state);if(!error){ui.paused=false;ui.lastTime=performance.now();presentDomesticAlerts();}
+    error=beginExecution(state);
+    if(!error){
+     ui.paused=false;if(state.battle)ui.lastTime=performance.now();
+     presentDomesticAlerts();publishCampaignResult('begin',null,true);return true;
+    }
   }
   else if(action==='campaign-run'){ui.domesticAlertDeferred=false;ui.domesticProposalDeferred=false;ui.paused=!ui.paused;ui.lastTime=performance.now();saveCurrent();renderMapUI();return true;}
   else if(action==='campaign-day'){
@@ -3260,6 +3274,10 @@ function handleCampaignAction(action,el){
 function runCampaignClock(){
   if(campaignRunner.busy)return;
   if(ui.mode==='lobby'||ui.paused||ui.modal||pageGuides.isOpen||document.hidden){ui.lastTime=performance.now();return;}
+  if(turnStartPainted.has(state)){
+   if(!turnStartPainted.get(state)||!automaticSnapshots.get(state)?.committed)return;
+   turnStartPainted.delete(state);
+  }
   if((isPlanning(state)&&!state.campaign.allAI)||state.finished){ui.paused=true;render();return;}
   if(state.battle&&battleFx?.isPresentationPlaying())return;
   if(state.battle?.result&&battleFx?.isBusy())return;
@@ -3323,10 +3341,23 @@ function campaignProgress(){
  const navigation=map.querySelector('.faction-navigation');
  if(navigation)navigation.inert=mapRunning;
 }
+function publishCampaignResult(operation,source,persist,preparedRaw){
+ const current=state;
+ if(operation==='begin')turnStartPainted.set(current,false);
+ if(persist)void save(true,{preparedRaw});
+ const refresh=()=>{
+  if(state!==current)return;
+  if(source&&$('#app .map-camera-moving,#app [data-map-camera-moving="true"]')){setTimeout(refresh,100);return;}
+  if(source)withIntelligenceQueries(state,()=>render(false,source));
+  else render();
+  if(operation==='begin')requestAnimationFrame(()=>requestAnimationFrame(()=>turnStartPainted.set(current,true)));
+ };
+ refresh();
+}
 async function calculateCampaign(operation){
  const source=state,day=source.campaign.day;ui.campaignComputing=true;campaignProgress();
  try{
-  const computed=await campaignRunner.request({state:source,operation,prepareSave:operation==='day'});
+  const computed=await campaignRunner.request({state:source,operation,prepareSave:true});
   if(!computed||state!==source)return;
   ui.campaignComputing=false;
   if(typeof computed.result==='string'&&computed.result){ui.paused=true;toast(computed.result,'error');campaignProgress();return;}
@@ -3338,25 +3369,19 @@ async function calculateCampaign(operation){
   state=computed.state;const result=computed.result||{};
   // The running clock already started this interval when dispatching the day.
   // Don't add worker time to every step, or catch up after a long calculation.
-  if(operation!=='day'||ui.paused||performance.now()-ui.lastTime>=MAP_DAY_MS)ui.lastTime=performance.now();
+  if(ui.paused||state.battle||operation==='day'&&performance.now()-ui.lastTime>=MAP_DAY_MS)ui.lastTime=performance.now();
   if(operation==='day')mapMarchDay=state.campaign.day;
   if(result.proposals)ui.domesticProposalDeferred=false;
   else if(result.appointments||result.paused||result.encounter||result.reinforcement||result.deployment||result.planning||(isPlanning(state)&&!state.campaign.allAI)||state.finished)ui.paused=true;
   if(result.encounter||result.reinforcement)ui.strategyTab='battles';
   presentDomesticAlerts();
   // Commit a completed day once. Camera movement may finish before its DOM patch.
-  if(operation==='begin'||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment)void save(true,{preparedRaw:computed.saveRaw});
-  const refresh=()=>{
-   if(state!==computed.state)return;
-   if($('#app .map-camera-moving,#app [data-map-camera-moving="true"]')){setTimeout(refresh,100);return;}
-   if(operation==='day')withIntelligenceQueries(state,()=>render(false,source));
-   else render();
-  };
-  refresh();
+  const persist=operation==='begin'||day!==state.campaign.day||result.encounter||result.reinforcement||result.deployment;
+  publishCampaignResult(operation,source,persist,computed.saveRaw);
  }catch(error){ui.campaignComputing=false;ui.paused=true;console.error('Campaign calculation:',error);toast('今日进度已暂停，点“进行”重试','error');campaignProgress();}
 }
 
-document.addEventListener('visibilitychange', () => { void audio.setHidden(document.hidden); if (document.hidden){clearTeamworkNotice();teamwork.read(state,{active:false});battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});saveOnBackground();} });
+document.addEventListener('visibilitychange', () => { if(state.campaign)ui.lastTime=performance.now();void audio.setHidden(document.hidden); if (document.hidden){clearTeamworkNotice();teamwork.read(state,{active:false});battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});saveOnBackground();} });
 window.addEventListener('pagehide', () => {campaignRunner.destroy();archiveReader.destroy();battleFx?.clearVoiceAudio();strategicVoice.read(state,{audible:false});void audio.setHidden(true);saveOnBackground();});
 window.addEventListener('pageshow', () => {if(!document.hidden)void audio.setHidden(false);});
 if (!isNativeApplication()&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{void audio.officerVoice.warmLibrary();},{once:true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(() => {});}

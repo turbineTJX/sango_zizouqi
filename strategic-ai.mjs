@@ -22,14 +22,14 @@ import {isAITurnStart} from './ai-turn.mjs';
 import {gateDurability} from './building-durability.mjs';
 import {armySupplyCapacity} from './army-supply.mjs';
 import {cityBudget} from './city-budget.mjs';
-import {citySupplyBudgets,forecastArmySupply,cityFoodRequirement,localFoodUse,withCitySupplyQueries} from './city-logistics.mjs';
+import {citySupplyBudgets,forecastArmySupply,cityFoodRequirement,localFoodUse,withCitySupplyQueries,sharePersonnelSupplyRoutes} from './city-logistics.mjs';
 import {economicStaffingError,cityNeedsAgriculture,cityNeedsCommerce,sustainableRecruitment} from './economy.mjs';
 import {cityWoundedRecovery} from './city-wounded.mjs';
 import {domesticStaffing} from './domestic-staffing.mjs';
 import {personnelCityBorder,personnelCityRole,personnelCityProfile,staffingDepartureError,personnelRoleScore} from './strategic-personnel.mjs';
 import {personnelRouteDays} from './personnel-journey.mjs';
 import {troopTypes,equipmentTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
-import {cityIntelligence,cityObservation,visionEnabled,cityVisible,intelligenceWorld,withIntelligenceQueries} from './strategic-vision.mjs';
+import {cityIntelligence,cityObservation,visionEnabled,cityVisible,intelligenceWorld,withIntelligenceQueries,supplyRoutingWorld} from './strategic-vision.mjs';
 import {planStrategicScouting,waitingForStrategicScout} from './strategic-scouting-ai.mjs';
 import {committedAssaultHolds,frontierPreference,regionalPreference,validApproach} from './ai-policy/faction-methods.mjs';
 import {scoutAssignment} from './scouting-state.mjs';
@@ -72,7 +72,7 @@ import {secureApproach} from './ai-policy/frontier-screen.mjs';
 import {STRATEGIC_SUPPORT_RULES as SUPPORT} from './data/design/strategic-support-rules.mjs';
 import {hasStrategicTrait,armyStrategicTrait} from './strategic-traits.mjs';
 import {assessRecoveryCapacity,recoveryCityFacts} from './ai-policy/pool-recovery.mjs';
-import {fundedOperationAdvantage} from './ai-policy/operation-risk.mjs';
+import {blockedOperation,fundedOperationAdvantage} from './ai-policy/operation-risk.mjs';
 import {occupationSupply,jointAdvanceFunded} from './ai-policy/occupation-supply.mjs';
 import {reviewExpeditionSupply} from './ai-policy/expedition-march-supply.mjs';
 import {cityBaseIncome as observedBaseIncome} from './city-income.mjs';
@@ -91,7 +91,7 @@ import {manageArmyManagementAI} from './strategic-management-ai.mjs';
 import {staffingOfficer,progressStrategicStaffing,validateStrategicStaffing} from './strategic-staffing.mjs';
 import {forecastRouteSupply,withRouteSupplyQueries} from './strategic-route-supply.mjs';
 import {rememberedGarrison,assessStrategicOpposition} from './strategic-opposition.mjs';
-import {assessCombatForce,estimateCombatLossFraction} from './strategic-combat-assessment.mjs';
+import {assessCombatForce,createCombatReview,estimateCombatLossFraction} from './strategic-combat-assessment.mjs';
 import {foodUse,dailyGateDamage,strategicPower,strategicCapabilities,strategicTravelDays,strategicArrivalDays} from './ai-policy/force-assessment.mjs';
 import {safeStrategicTransportRoute} from './ai-policy/transport-route.mjs';
 import {STYLES,style,neighbors,forces,observeStrategicThreat,reserveNeed} from './ai-policy/defense-threats.mjs';
@@ -123,7 +123,7 @@ function observedForces(view){
  if(!cache.has('roster'))cache.set('roster',forces(view));
  return cache.get('roster');
 }
-function occupationCounterRisk(s,view,faction,target,opposition,deadline){
+function occupationCounterRisk(s,view,faction,target,opposition,deadline,powers){
  const fought=new Set([...opposition.reinforcements,...opposition.contenders].map(r=>r.id));
  const late=new Map(opposition.lateArrivals.map(r=>[r.id,r]));
  const adjacent=new Set(neighbors(view,target.id)),byFaction={},immediate={};
@@ -135,7 +135,8 @@ function occupationCounterRisk(s,view,faction,target,opposition,deadline){
   if(!known&&next!==target.id&&!adjacent.has(next))continue;
   const eta=known?.eta??(arrivalDays(view,e,target.id)+(e.cityForce?PLANNING.opposition.cityResponseDays:0));
   if(!Number.isFinite(eta)||eta>deadline)continue;
-  const available=strategicPower(view,e)*(e.cityForce?1-style(s,faction).reserve:1);
+  if(powers&&!powers.has(e))powers.set(e,strategicPower(view,e));
+  const available=(powers?powers.get(e):strategicPower(view,e))*(e.cityForce?1-style(s,faction).reserve:1);
   byFaction[e.faction]=(byFaction[e.faction]||0)+available;
   // A response within the contact window leaves no time for a trip home
   // to refill. Its estimated strength already retains its own home reserve.
@@ -152,7 +153,7 @@ function observedOpponents(view,target,opposition){
  const known=rememberedGarrison(view,target).flatMap(r=>r.army?.units||[]);
  return observedForces(view).filter(a=>a.location===target.id&&!a.travel||ids.has(a.id)).flatMap(a=>a.units).concat(known);
 }
-const perceivedRoute=(s,from,to,faction)=>findCampaignRoute(intelligenceWorld(s,faction),from,to,faction);
+const perceivedRoute=(s,from,to,faction)=>findCampaignRoute(supplyRoutingWorld(s,faction,{blockadesOnly:true}),from,to,faction);
 // A stable, bounded assessment error, not a combat bonus or a rerolled daily die.
 // Own resources, legal routes and physical presence are always checked exactly.
 export function estimateStrategicEnemy(s,faction,targetId,power){
@@ -176,25 +177,32 @@ function departureDefense(s,c,prospectiveFaction){
 export function offensiveFacts(s,proposal){
  return measureOffensive(s,proposal);
 }
-function measureOffensive(s,{faction,staging,target,groups,assaultDays,siegeDays,columns=null,victoryAssessment=null,context=null},review=null){
+function offensiveFront(s,{faction,staging,target,groups,assaultDays,siegeDays,columns=null},review){
  target=observedCity(s,target,faction);const view=intelligenceWorld(s,faction);
- const units=groups.flatMap(g=>g.units),force=plannedCombatForce(s,staging,units),terrain=campaignBattleTerrain(s,staging.id,target.id),profile=factionStrategicProfile(s,faction);
- const assembly=columns?0:Math.max(0,...groups.map(g=>g.days)),selected=new Set(units.map(u=>u.id));
- const gateDays=Math.max(siegeDays,2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(units))));
- const opposition=assessStrategicOpposition(s,{faction,target,approachDays:assembly+assaultDays,siegeDays:gateDays,power:(v,a)=>strategicPower(v,a,{opponents:units,terrain}),arrivalDays});
- const cap=strategicCapabilities(s,force,{opponents:observedOpponents(view,target,opposition),terrain});
+ const units=groups.flatMap(g=>g.units),force=plannedCombatForce(s,staging,units),terrain=campaignBattleTerrain(s,staging.id,target.id);
+ const assembly=columns?0:Math.max(0,...groups.map(g=>g.days));
+ const gateDays=Math.max(siegeDays,2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(units,review?.gateDamage))));
+ const matchup={opponents:units,terrain,review:review?.combat};
+ const opposition=assessStrategicOpposition(s,{faction,target,approachDays:assembly+assaultDays,siegeDays:gateDays,power:(v,a)=>strategicPower(v,a,matchup),arrivalDays});
+ const assessment=assessCombatForce(force,{opponents:observedOpponents(view,target,opposition),terrain,review:review?.combat});
  siegeDays=opposition.total===0?0:gateDays;
  const defense=estimateStrategicEnemy(s,faction,target.id,opposition.total);
- const counter=occupationCounterRisk(s,view,faction,target,opposition,assembly+assaultDays+siegeDays+PLANNING.assemblyDays);
+ const intel=cityIntelligence(s,target.id,faction),intelligence={known:!!intel.data,visible:intel.visible,observedDay:intel.day},day=s.campaign.day;
+ const logistics=occupationSupply(s,{force:{...cityForce(staging),units},path:perceivedRoute(view,staging.id,target.id,faction),target,columns,approachDays:assaultDays,siegeDays,intelligence,day});
+ return {target,view,units,assembly,siegeDays,opposition,assessment,defense,intelligence,day,logistics};
+}
+function measureOffensive(s,proposal,review=null,front=offensiveFront(s,proposal,review)){
+ const {faction,staging,groups,assaultDays,columns=null,victoryAssessment=null,context=null}=proposal;
+ const {target,view,units,assembly,siegeDays,opposition,assessment,defense,intelligence,logistics}=front;
+ const profile=factionStrategicProfile(s,faction),selected=new Set(units.map(u=>u.id)),supply=logistics.supply;
+ const counter=occupationCounterRisk(s,view,faction,target,opposition,assembly+assaultDays+siegeDays+PLANNING.assemblyDays,review?.counterPowers);
  const budget=c=>review?review.budget(c):strategicCityBudget(s,c);
  const sources=groups.map(g=>({
   cityId:g.c.id,men:g.units.reduce((n,u)=>n+u.troops,0),days:g.days,foodUse:foodUse(g.units),carry:armySupplyCapacity(g.units),
   manpower:g.c.manpower-reservedMen(g.c)-plannedCargo(s,g.c.id,'manpower'),gold:g.c.gold-budget(g.c).goldNeed,
   remainingPower:review?review.remainingPower(g):strategicPower(s,cityForce({...g.c,units:g.c.units.filter(u=>!selected.has(u.id))})),defenseNeed:departureDefense(s,g.c,target.owner),
   staffingError:economicStaffingError(s,g.c,g.units.map(u=>u.id))||null}));
- const intel=cityIntelligence(s,target.id,faction);
  const victoryValue=(victoryAssessment||planVictoryStrategy(victoryContext(s,faction,view),s.campaign.ai?.factions[faction]?.strategy.victory)).targets[target.id]||emptyVictoryValue();
- const logistics=occupationSupply(s,{force:{...cityForce(staging),units},path:perceivedRoute(view,staging.id,target.id,faction),target,columns,approachDays:assaultDays,siegeDays,intelligence:{known:!!intel.data,observedDay:intel.day},day:s.campaign.day}),supply=logistics.supply;
  const sourceSupply=!!columns||groups.every(g=>forecastRouteSupply(s,{...cityForce(g.c),units:g.units},perceivedRoute(view,g.c.id,staging.id,faction),g.days+2).feasible);
  const ownContext=context||strategicContext(s,faction),duration=assembly+assaultDays*2+siegeDays+2;
  // A centrally assembled army actually returns to the staging depot. Assess
@@ -222,10 +230,11 @@ function measureOffensive(s,{faction,staging,target,groups,assaultDays,siegeDays
   depot.baggage={start,days,daily,paid:Math.min(carry,Math.max(0,days*daily-draw))};
  }
  if(arrivals.length)recoveryInputs.cities[0].dailyFood+=foodUse(arrivals);
- const payoff=occupationPayoff(view,target,{intelligence:{known:!!intel.data,visible:intel.visible,observedDay:intel.day},day:s.campaign.day,units,foodUse:foodUse(units),approachDays:assembly+assaultDays,siegeDays,ownLosses:Math.ceil(units.reduce((n,u)=>n+u.troops,0)*estimateCombatLossFraction(cap.field,defense))});
- return {facts:{version:5,faction,day:s.campaign.day,target:{id:target.id,kind:target.kind,commerce:target.commerce,grain:target.grain},occupationPayoff:payoff,observedStockValue:observedTargetStockValue({known:!!intel.data,observedDay:intel.day},target,s.campaign.day),victoryValue,opposition,oppositionLossFactor:PLANNING.opposition.lossFactor,combatLossFraction:estimateCombatLossFraction(cap.field,defense),combatAssessment:cap.assessment,recoveryInputs,siegeDays,intelligence:{known:!!intel.data,visible:intel.visible,observedDay:intel.day},
+ const men=units.reduce((n,u)=>n+u.troops,0),use=foodUse(units),combatLossFraction=estimateCombatLossFraction(assessment.power,defense);
+ const payoff=occupationPayoff(view,target,{intelligence,day:s.campaign.day,units,foodUse:use,approachDays:assembly+assaultDays,siegeDays,ownLosses:Math.ceil(men*combatLossFraction)});
+ return {facts:{version:5,faction,day:s.campaign.day,target:{id:target.id,kind:target.kind,commerce:target.commerce,grain:target.grain},occupationPayoff:payoff,observedStockValue:observedTargetStockValue(intelligence,target,s.campaign.day),victoryValue,opposition,oppositionLossFactor:PLANNING.opposition.lossFactor,combatLossFraction,combatAssessment:assessment,recoveryInputs,siegeDays,intelligence,
   purposeNeeds:{grain:ownContext.ownCities.reduce((n,c)=>n+c.costs.grain*2,0),gold:ownContext.ownCities.reduce((n,c)=>n+c.costs.gold*2,0),manpower:ownContext.ownCities.reduce((n,c)=>n+c.troops*.2+c.wounded,0),standingTroops:ownContext.ownCities.reduce((n,c)=>n+c.troops,0)},
-  fieldPower:cap.field,defense,men:units.reduce((n,u)=>n+u.troops,0),foodUse:foodUse(units),carry:armySupplyCapacity(units),supply,sourcesSupplied:sourceSupply,
+  fieldPower:assessment.power,defense,men,foodUse:use,carry:armySupplyCapacity(units),supply,sourcesSupplied:sourceSupply,
   duration:logistics.conditional?assembly+logistics.days:duration,assaultSupplyDays:logistics.days,
   assemblyGrain:columns?0:groups.reduce((n,g)=>n+foodUse(g.units)*g.days,0),
   refillGoldWeight:recoveryGroups.reduce((n,g)=>n+g.units.reduce((m,u)=>m+u.troops*trainingRate(u,g.c),0),0),
@@ -299,24 +308,37 @@ function evaluateOffensiveFacts(s,proposal,{facts:f,profile}){
 // A conditional observation method, never an attack authorization. Its only
 // possible effect is paying for one ordinary scouting assignment. No enemy
 // state is changed or consulted beyond the faction's saved report.
-function usefulOperationObservation(s,proposal,measured){
- const {facts:f}=measured;
- if(!f.intelligence.known||f.intelligence.visible||!f.opposition.staleMargin||!f.sourcesSupplied||f.sources.some(c=>c.staffingError||c.remainingPower<c.defenseNeed))return null;
- const observation=operationObservationContext(s,proposal.faction,proposal.target.id,f.intelligence.observedDay);
+function observationEstimate(s,faction,{target:city,intelligence,view,day}){
+ const observation=operationObservationContext(s,faction,city.id,intelligence.observedDay);
  if(observation.repeated)return null;
- const view=intelligenceWorld(s,proposal.faction),observed=view.cities.find(c=>c.id===proposal.target.id),units=proposal.groups.flatMap(g=>g.units);
+ const observed=view.cities.find(c=>c.id===city.id);
  // Only a value-of-information upper bound: known ordinary production could
  // have replenished an old warehouse. New appointments and unseen facilities
  // are excluded. This object never becomes intelligence or spendable stock.
- const age=Math.min(PLANNING.recovery.maximumForecastDays,Math.max(0,f.day-f.intelligence.observedDay)),income=observedBaseIncome(view,observed);
+ const age=Math.min(PLANNING.recovery.maximumForecastDays,Math.max(0,day-intelligence.observedDay)),income=observedBaseIncome(view,observed);
  const target={...observed,grain:Math.min(grainCapacity(observed),observed.grain+Math.floor(income.grain*age/10))};
+ return {observation,target};
+}
+function usefulOperationObservation(s,{proposal,front,measured},review){
+ if(!front.intelligence.known||front.intelligence.visible||!front.opposition.staleMargin)return null;
+ const estimate=review.observation(front);
+ if(!estimate)return null;
+ const {observation,target}=estimate,{view,units,day}=front;
+ const intelligence={known:true,visible:false,observedDay:day};
+ const logistics=occupationSupply(s,{force:{...cityForce(proposal.staging),units},path:perceivedRoute(view,proposal.staging.id,target.id,proposal.faction),target,columns:proposal.columns,approachDays:proposal.assaultDays,siegeDays:proposal.siegeDays,intelligence,day});
+ // Even the favourable report cannot pay for the approach. Otherwise finish
+ // measuring the original proposal before repricing it, including its return
+ // baggage and source checks. A scout may reopen a previously blocked route.
+ if(review.standard&&!logistics.supply.feasible)return null;
+ measured??=measureOffensive(s,proposal,review,front);
+ const {facts:f}=measured;
+ if(!f.sourcesSupplied||f.sources.some(c=>c.staffingError||c.remainingPower<c.defenseNeed))return null;
  // A stale report is an interval, not a promise that the old garrison can
  // only grow. Test the favourable end solely to price fresh observation.
  // Only the real scout's result can enter a subsequent attack authorization.
- const intelligence={known:true,visible:false,observedDay:f.day},uncertainty=(1-f.opposition.staleMargin)/(1+f.opposition.staleMargin);
+ const uncertainty=(1-f.opposition.staleMargin)/(1+f.opposition.staleMargin);
  const stillObserved=f.opposition.reinforcementPower+f.opposition.contestingPower+f.opposition.emergencyPower;
  const defense=observation.changedFront?estimateStrategicEnemy(s,proposal.faction,proposal.target.id,stillObserved+(stillObserved>0?f.opposition.walls:0)):f.defense*uncertainty;
- const logistics=occupationSupply(s,{force:{...cityForce(proposal.staging),units},path:perceivedRoute(view,proposal.staging.id,target.id,proposal.faction),target,columns:proposal.columns,approachDays:proposal.assaultDays,siegeDays:proposal.siegeDays,intelligence,day:f.day});
  const confirmed={...f,defense,intelligence,supply:logistics.supply,assaultSupplyDays:logistics.days,duration:logistics.conditional?(proposal.columns?0:Math.max(0,...proposal.groups.map(g=>g.days)))+logistics.days:f.duration,combatLossFraction:estimateCombatLossFraction(f.fieldPower,defense),opposition:{...f.opposition,total:f.opposition.total*uncertainty,staleMargin:0},
   observedStockValue:observedTargetStockValue(intelligence,target,f.day),
   occupationPayoff:occupationPayoff(view,target,{intelligence,day:f.day,units,foodUse:f.foodUse,approachDays:proposal.assaultDays,siegeDays:proposal.siegeDays,ownLosses:Math.ceil(f.men*estimateCombatLossFraction(f.fieldPower,defense))})};
@@ -571,6 +593,7 @@ function policy_manageStrategicEconomy(s){
  const floors=Object.fromEntries([...budgets.keys()].map(id=>[id,Math.max(trainingFloors[id],ai.cities[id]?.goldNeed||0)]));
  for(const c of s.cities.filter(c=>Object.hasOwn(ai.factions,c.owner))){
   if(besieged(s,c.id)||budgets.get(c.id).budget.shortages.grain)continue;
+  const {view,needsShip,siegeOfficer,siegeType,usefulSiege}=withPlanningQueries(s,()=>{
   const plan=offensivePlans(s).find(p=>p.faction===c.owner&&p.staging===c.id),path=plan&&perceivedRoute(s,c.id,plan.target,c.owner);
   const view=intelligenceWorld(s,c.owner),front=neighbors(s,c.id).filter(id=>factionsHostile(s,town(view,id).owner,c.owner));
   const needsShip=path?.some((id,i)=>chosenRoad(s,i?path[i-1]:c.id,id)?.terrain==='water')||front.some(id=>adjacentCityPath(s,c.id,id)?.some((next,i,route)=>chosenRoad(s,i?route[i-1]:c.id,next)?.terrain==='water'));
@@ -581,6 +604,8 @@ function policy_manageStrategicEconomy(s){
   const siegeTargets=plan?[plan.target]:front;
   const siegeType=equipmentTypes('siege').filter(id=>canEquip(c,id)).sort((a,b)=>TROOP_DESIGNS[b].tier-TROOP_DESIGNS[a].tier||TROOP_DESIGNS[a].goldPerThousand-TROOP_DESIGNS[b].goldPerThousand)[0]||null;
   const usefulSiege=needsSiege&&usefulSiegeEquipment(s,c,siegeOfficer,siegeType,siegeRoster,siegeTargets);
+  return {view,needsShip,siegeOfficer,siegeType,usefulSiege};
+  });
   // These optional upgrades outfit expeditions. A committed local defender
   // retains the paid muster configuration and still receives ordinary refills.
   const guards=new Set(ai.supports.filter(q=>q.faction===c.owner&&q.kind==='city-relief'&&q.target===c.id).flatMap(q=>q.officerIds));
@@ -828,9 +853,18 @@ function reviewPlan(s,faction,defenseShortfalls){
  // Prefixes repeat across joint armies. This pool has one real unit per id
  // and one group per depot. Only reuse the part independent of other cities,
  // the destination and the schedule. Reassess load and timing for every expedition.
- const groupPowers=new Map(),budgets=new Map(),remaining=new Map(),recovery=new Map();
+ const groupPowers=new Map(),budgets=new Map(),remaining=new Map(),recovery=new Map(),observations=new Map();
+ const ratio=offensivePolicy(s,faction).ratio;
  const groupKey=g=>JSON.stringify([g.c.id,...g.units.map(u=>u.id)]);
  const review={
+  // Registered extensions still see every measured candidate in order.
+  standard:ai.algorithms.battlePredictor==='attrition-v3'&&['cost-benefit-v3','action-purpose-v1'].includes(ai.algorithms.offensiveEvaluator),
+  combat:createCombatReview(),gateDamage:new WeakMap(),counterPowers:new WeakMap(),
+  observation(front){
+   const id=front.target.id;
+   if(!observations.has(id))observations.set(id,observationEstimate(s,faction,front));
+   return observations.get(id);
+  },
   budget(c){
    if(!budgets.has(c))budgets.set(c,strategicCityBudget(s,c));
    return budgets.get(c);
@@ -860,8 +894,12 @@ function reviewPlan(s,faction,defenseShortfalls){
  // Keep each forecast with the exact formation it describes. An observation
  // reprices this same snapshot, including when the packed column replaces it.
  function assess(proposal){
-  const measured=measureOffensive(s,proposal,review);
-  return {proposal,measured,evaluation:evaluateOffensiveFacts(s,proposal,measured)};
+  const front=offensiveFront(s,proposal,review);
+  const blocked=review.standard&&blockedOperation({supply:front.logistics.supply,fieldPower:front.assessment.power,
+   defense:front.defense,intelligence:front.intelligence,day:front.day},ratio,candidateTolerance);
+  if(blocked)return {proposal,front,blocked};
+  const measured=measureOffensive(s,proposal,review,front);
+  return {proposal,front,measured,evaluation:evaluateOffensiveFacts(s,proposal,measured)};
  }
  function assaultPool(target){
   if(!builders.length)return pool;
@@ -954,32 +992,32 @@ function reviewPlan(s,faction,defenseShortfalls){
    if(coordinated&&!columns){const packed=operationColumns(s,faction,target,selected,CAMPAIGN.maxUnits,candidates!==primary||units.length===candidates.length);if(packed?.length>1)columns=packed;}
    if(coordinated&&!columns){assemblyPairs.push({staging,target});continue;}
    if(!columns&&selected.some(g=>!Number.isFinite(g.days)||g.days>tempo.assemblyDays))continue;
-   let assaultDays=columns?Math.max(...columns.map(c=>c.days)):strategicTravelDays(s,a,[target.id]);const siegeDays=defense===0?0:Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(units))));
+   let assaultDays=columns?Math.max(...columns.map(c=>c.days)):strategicTravelDays(s,a,[target.id]);const siegeDays=defense===0?0:Math.max(2,Math.ceil(gateDurability(target).hp/Math.max(1,dailyGateDamage(units,review.gateDamage))));
    if(!Number.isFinite(assaultDays))continue;
    let assessed=assess({faction,staging,target,groups:selected,assaultDays,siegeDays,columns,victoryAssessment,context});
    // Pack a shared road only when the ordinary six-unit columns cannot feed
    // themselves and the legal ten-unit alternative demonstrably can.
    // jointFormations divides each city's ordered roster evenly. If packing
    // cannot change any column count, it yields the same review or no army.
-   if(columns&&!assessed.evaluation.supplyForecast.feasible&&
+   if(columns&&!assessed.front.logistics.supply.feasible&&
     selected.some(g=>Math.ceil(g.units.length/CAMPAIGN.maxUnits)!==columns.filter(col=>col.cityId===g.c.id).length)){
     const packed=operationColumns(s,faction,target,selected,CAMPAIGN.maxUnits,units.length===candidates.length);
     if(packed&&packed.length>1){
      const days=Math.max(...packed.map(c=>c.days)),alternative=assess({...assessed.proposal,columns:packed,assaultDays:days});
-     if(alternative.evaluation.supplyForecast.feasible){columns=packed;assaultDays=days;assessed=alternative;}
-     else if(!informationMethods.some(m=>m.target===target.id)){const observation=usefulOperationObservation(s,alternative.proposal,alternative.measured);if(observation)informationMethods.push(observation);}
+     if(alternative.front.logistics.supply.feasible){columns=packed;assaultDays=days;assessed=alternative;}
+     else if(!informationMethods.some(m=>m.target===target.id)){const observation=usefulOperationObservation(s,alternative,review);if(observation)informationMethods.push(observation);}
     }
    }
-   const {evaluation,proposal,measured}=assessed;
-   if(!evaluation.accepted&&!informationMethods.some(m=>m.target===target.id)){
-    const observation=usefulOperationObservation(s,proposal,measured);if(observation)informationMethods.push(observation);
+   const {evaluation,blocked,front}=assessed;
+   if(!evaluation?.accepted&&!informationMethods.some(m=>m.target===target.id)){
+    const observation=usefulOperationObservation(s,assessed,review);if(observation)informationMethods.push(observation);
    }
    // Continue adding actual troops after a weak force fails admission. Such a
    // force must not exhaust the three genuinely viable composition alternatives.
-   if(evaluation.reason==='预计攻守优势不足')continue;
-   const supplyDays=evaluation.supplyDays,grain=armySupplyCapacity(units);
-   const routeSupply=evaluation.supplyForecast;
+   if(blocked==='weak'||evaluation?.reason==='预计攻守优势不足')continue;
+   const routeSupply=front.logistics.supply;
    if(!routeSupply.feasible||!columns&&selected.some(x=>!forecastRouteSupply(s,{...cityForce(x.c),units:x.units},x.path,x.days+2).feasible)){explain(staging,target,'carry','实际携粮与安全粮道不足以完成本次往返与攻城',units);assemblyPairs.push({staging,target});continue;}
+   const supplyDays=evaluation.supplyDays,grain=armySupplyCapacity(units);
    const origins=selected.map(x=>({cityId:x.c.id,officerIds:x.units.map(u=>u.id),grain:armySupplyCapacity(x.units)}));
    const waiting=waitingForStrategicScout(s,faction,target.id);
    const men=units.reduce((n,u)=>n+u.troops,0),requirements=selected.map(g=>({cityId:g.c.id,
@@ -1711,7 +1749,7 @@ function policy_planStrategicPersonnel(s,faction){
      const days=personnelRouteDays(s,{unit:u,location:from.id,destination:c.id,cargo:{gold:0,grain:0,manpower:0}},path);if(days+(current?.action?.remaining||0)>PLANNING.preparationTurns*10||score-days*5<=0)continue;
      if(u.troops+u.wounded>0&&(c.grain<homeFood(s,c)+foodUse([u])*OFFENSIVE.homeFoodDays||strategicDepartureError(s,{faction,cityId:from.id,target:c.id,officerIds:[u.id]})))continue;
      const preview={...s,cities:s.cities.map(x=>({...x,units:x.units.filter(v=>v.id!==u.id)})),campaign:{...s.campaign,idle:[...s.campaign.idle.filter(x=>x.unit.id!==u.id),{unit:u,faction,location:c.id}]}};
-     inheritMetropolitanTopology(s,preview);inheritRoadQueries(s,preview);
+     inheritMetropolitanTopology(s,preview);inheritRoadQueries(s,preview);sharePersonnelSupplyRoutes(s,preview);
      const match=rankOfficerCandidates(preview,[u],{task:'domestic',city:c.id,direction})[0];if(!match?.recommendation.available)continue;
      if(u.troops>0&&fromProfile.role==='front'&&roles.get(c.id)==='rear'){
       const shortages=strategicCityBudget(s,c).budget.fundingShortages;

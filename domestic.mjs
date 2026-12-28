@@ -1,5 +1,6 @@
 import {runCoordinatedAction,runDecisionModule} from './ai-policy/action-runtime.mjs';
 import {receiveResidentWounded,recoverCityWounded} from './city-wounded.mjs';
+import {withFixedArmyRoutes} from './city-logistics.mjs';
 import {integerText,progressText,gainText} from './number-rules.mjs';
 import {campaignDate,FACTIONS} from './national-scenarios.mjs';
 import {ensureWatchtowerPosition,watchtowerPositionValid} from './regional-watchtower.mjs';
@@ -314,8 +315,13 @@ function shared_start(s,a,c,pick,{approved=false,siteId:approvedSite=null,allowP
 }
 function policy_beginDomesticTurn(s){
  if(!domesticApprovalPhase(s))return;
- reconcileDomestic(s);refreshTalentDemand(s);refreshTalentProjects(s);prepareEnemyDomestic(s);prepareCityAppointments(s);
- startAssignedDomesticWork(s,s.campaign.domestic.assignments,{newTurn:true,allowProposals:true});
+ reconcileDomestic(s);refreshTalentDemand(s);refreshTalentProjects(s);
+ // Appointments and starting work can change staff, money and wounded
+ // admissions. Construction and grain transactions settle later.
+ withFixedArmyRoutes(s,()=>{
+  prepareEnemyDomestic(s);prepareCityAppointments(s);
+  startAssignedDomesticWork(s,s.campaign.domestic.assignments,{newTurn:true,allowProposals:true});
+ });
 }
 // Only authors whose actual work has ended may continue once on the next day.
 // No new appointment, proposal, approval, or retry of idle workers occurs here.
@@ -323,7 +329,7 @@ export function continueDomesticWork(s){
  const ready=s.campaign.domestic.assignments.filter(a=>a.routineDay>0&&a.routineDay<=day(s));
  for(const a of ready)a.routineDay=0;
  if(s.finished||(day(s)-1)%10===0)return;
- startAssignedDomesticWork(s,ready,{newTurn:false,allowProposals:false});
+ if(ready.length)withFixedArmyRoutes(s,()=>startAssignedDomesticWork(s,ready,{newTurn:false,allowProposals:false}));
 }
 // The first worker can occupy the city's only construction slot. At the
 // planning boundary only, let an idle automatic appointee cover an actual

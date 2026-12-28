@@ -280,12 +280,15 @@ function readSupplyRoutingWorld(s,faction,blockadesOnly){
  const base=s[origin]||s,scope=queryScopes.get(base);
  const cache=blockadesOnly?scope.blockadeViews:scope.supplyViews;
  if(cache.has(faction))return cache.get(faction);
+ // Routing and personnel queries can use the same city reports, but the
+ // lighter blockade projection must never stand in for a combat roster.
+ const prior=scope.views.get(faction)||scope.supplyViews.get(faction)||scope.blockadeViews.get(faction);
  const sources=visionSources(base,faction),result={
-  cities:base.cities.map(c=>projectedCity(base,c,faction,c.owner===faction||pointVisible(base,c,faction,sources),scope)),
+  cities:prior?.cities??base.cities.map(c=>projectedCity(base,c,faction,c.owner===faction||pointVisible(base,c,faction,sources),scope)),
   armies:blockadesOnly?observedBlockades(base,faction,sources,scope):observedArmies(s,faction),
   roads:base.roads,junctions:base.junctions,roadSegments:base.roadSegments,
   campaign:{day:base.campaign.day,scenarioId:base.campaign.scenarioId,playerFaction:faction,
-   battles:s[perspective]===faction?s.campaign.battles:observedBattles(base,faction,sources),diplomacy:base.campaign.diplomacy}
+   battles:prior?.campaign.battles??observedBattles(base,faction,sources),diplomacy:base.campaign.diplomacy}
  };
  inheritRoadQueries(base,result);inheritMetropolitanTopology(base,result);cache.set(faction,result);return result;
 }
@@ -293,7 +296,7 @@ function readSupplyRoutingWorld(s,faction,blockadesOnly){
 export function intelligenceWorld(s,faction=playerFaction(s)){
  if(!visionEnabled(s)||s[perspective]===faction)return s;
  s=s[origin]||s;const scope=queryScopes.get(s);if(scope?.views.has(faction))return scope.views.get(faction);
- const record=s.campaign.vision.factions[faction],sources=visionSources(s,faction),visibleCities=new Set(s.cities.filter(c=>cityVisible(s,c.id,faction,sources)).map(c=>c.id));
+ const record=s.campaign.vision.factions[faction],sources=visionSources(s,faction),visibleCities=new Set(s.cities.filter(c=>pointVisible(s,c,faction,sources)).map(c=>c.id));
  const cities=s.cities.map(c=>projectedCity(s,c,faction,visibleCities.has(c.id),scope));
  const armies=observedArmies(s,faction);
  const idle=s.campaign.idle.filter(o=>o.faction===faction||!o.unit.mission&&!o.destination&&!o.retreating&&visibleCities.has(o.location));

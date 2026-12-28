@@ -43,8 +43,8 @@ const mapping=`
 切换行军方式|army-menu march-mode
 调整军团编制|army-adjust army-roles army-review
 拆分军团|army-split army-split-roles army-split-review
-合并军团|army-merge army-merge-review|驻守军团 → 整军 → 合并军团 → 选择同地军团 → 核对两军兵力、携粮与合并队数 → 确认|一个军团最多十支有现役兵的部队。零兵武将继续随军待整编，有空位时可在友城整补成队。
-征募整补|army-recruit army-recruit-review army-recruit-units|驻守友城的军团 → 征募整补 → 勾选部队并核对各队本次补入人数 → 核阅花费 → 逐队补员 → 返回 → 确认|伤兵入城治好后转为预备兵，编回现役仍需付费。同一批所选部队共用本城可用预备兵和金。编制缺额已扣除伤兵，本次获配人数可为零。
+合并军团|army-merge army-merge-review|驻守军团 → 管理 → 调整编制 → 在“整军”页点“合并军团” → 选择同地军团 → 核对两军兵力、携粮与合并队数 → 确认|一个军团最多十支有现役兵的部队。零兵武将继续随军待整编，有空位时可在友城整补成队。
+征募整补|army-recruit army-recruit-review army-recruit-units|驻守友城的军团 → 管理 → 征募整补 → 勾选部队并核对各队本次补入人数 → 核阅花费 → 逐队补员 → 返回 → 确认|伤兵入城治好后转为预备兵，编回现役仍需付费。同一批所选部队共用本城可用预备兵和金。编制缺额已扣除伤兵，本次获配人数可为零。
 纯人员调任|light-transfer-person light-transfer-target transfer-empty-review|来源城市 → 人事、调任 → 选择空身人员 → 地图选友城 → 物资留零 → 核阅下令|须未携带现役、伤兵与物资；武将已编制的部队会随行，此时属于运输队。
 携兵或携物资运输|transfer-person transport transport-review transport-running transport-detail transport-detail-landscape transport-landscape|来源城市 → 人事、调任 → 选人并核对随行部队 → 地图选友城 → 填金、粮、预备兵 → 核对预计抵达 → 下令 → 地图点运输队查看进度|运兵、运物资与混载同速，统一为常行步兵军团基准的1.5倍；沿实际道路逐段移动，每天至多完成一段。途中遇敌损失随行部队和物资。到城后先卸能入库的货物；粮仓满时，点运输队可查看等候地点与车上余粮。腾出仓位后继续卸粮。
 接力运输|transport-options transport-relay transport-review||具备转漕特性时可设置一个己方接力城；抵达后检查再继续，同样使用统一运输速度。
@@ -97,7 +97,7 @@ const mapping=`
 新建或修改地图|map-editor map-preview map-library|地图编辑器 → 选择用途分类 → 新图或载入 → 绘制地形与道路 → 预览 → 保存或用于战役
 管理地图包|map-library|地图库 → 导入地图或导出已保存地图包|草稿尚未完成时也可导出已有地图。若另一窗口改了同一张地图，可以另存副本后保存手头的修改，或从目录重新选择最新地图。
 重试战役|standalone-report standalone-retry-deployment|独立战役结束 → 完成必要的战后补任 → 选择“同局重试”或“换局再战”|同局重试沿用原局，可重新布阵。换局再战会更换随机种子。
-进行|turn-overview opening-ready turn-ready turn-proposal teamwork-live harvest|筹划时点“进行” → 需要时点“暂停”，再点“进行”继续 → 下一旬查看收获栏|每旬十天。遇到提案或战前准备，先处理弹窗。想检查还有哪些事能做，点人像查武将、城楼查委任、兵刃查战场。数字表示还剩多少人、多少城、几处战场尚未安排。三处都安排好时亮起绿勾。卷轴与绿勾可同时出现。点“维持原任”收起提议，点“查看改任”先核对原职。也可留人听用，直接过旬。连携时左侧是相助者，右侧是经办人，错过可在旬收获里查看。
+进行|turn-overview opening-ready turn-ready turn-proposal teamwork-live harvest|筹划时点“进行” → 需要时点“暂停”，再点“进行”继续 → 下一旬查看收获栏|每旬十天。旬初点“进行”就开始计时，筹划用时计入首日的 3 秒。筹划结果显示并保存成功后，才会推进到下一天。暂停或切到后台时不补跑。遇到提案或战前准备，先处理弹窗。想检查还有哪些事能做，点人像查武将、城楼查委任、兵刃查战场。数字表示还剩多少人、多少城、几处战场尚未安排。三处都安排好时亮起绿勾。卷轴与绿勾可同时出现。点“维持原任”收起提议，点“查看改任”先核对原职。也可留人听用，直接过旬。连携时左侧是相助者，右侧是经办人，错过可在旬收获里查看。
 处理奏报|journal-reports incident-optional reports report-detail career-report|暂停或在筹划时点日志 → 查看奏报 → 选一条消息点查看事项 → 按需查看城市、武将或战场 → 返回奏报 → 返回日志|本旬与上旬的灾损、人物纪事和签约等已结算消息不会打断推进。武将提出的诉求还在办理时，点奏报上的“查看诉求”可直达本方薪册。钱粮缺口为当时的预测。只有需要你答复的外交提议会主动弹出战略奏报。点“核阅方案”处理，或点“稍后处理”，在截止前从外交页答复。
 查看旬收获|harvest opening-intel teamwork-harvest teamwork-detail-mobile teamwork-harvest-mobile teamwork-market opportunity-harvest opportunity-market appointment-results appointment-results-mobile governor-income harvest-outcomes report-facility local-breakthrough||点探报查看上旬侦察发现和实际收获。斥候还在路上时可查所剩天数。有连携时，收获栏显示一项配合。展开后点“本旬连携”旁的次数，逐项回看两位武将的配合。可核对协作前后的数值和交情变化。建设或研究因协作省钱时，在“额外成果”中查实省金额。增量已经计入实际结果。点“查看成果”核对技术在哪座城生效和新增用途。在设施卡上点“查看事项”，镜头会推近到实际工地。点“看全景”可对照周围建筑，点“查看设施”可在地图上定位。机会从下一旬起保留两旬，由本城其他武将自动使用一次。同类不叠加，逾期或失城即清除。点“任职成效”查看具体事务和督办结果，点“太守常规增收”逐城核对实际入库。
 查看当前动态与日志|journal-reports journal-capture journal-loss officer||日志“全部”中，一次易主只记一笔。失守方看失守记录，占领方和能看见城池的其他势力看占领记录。点“查看奏报”打开失守事项，可核对占领方接收的钱粮和预备兵。本方有奏报时，日志上方显示条数。点“查看奏报”能查到本旬和上旬的消息。己方军团从运输队接粮后，在日志“全部”可核对交接地点、运输人、接粮军团、实收粮数和车上余粮。
@@ -113,7 +113,7 @@ const mapping=`
 设置指引偏好|settings guide
 查看战场指引|battle-help-first battle-help-first-landscape battle-help-first-combat battle-help-basics battle-help-controls battle-help-tactics battle-help-statuses|首次进入非教学战斗 → 入门 → 操作 → 先去布阵，开战后继续 → 用兵 → 状态 → 完成新手指引|指引期间暂停。点“关闭全部新手指引”、叉号或按 Esc 跳过剩余指引，后续不再自动弹出。右上问号可重看战场指引，F1 打开当前页面的分步导览。
 编辑普通剧本|scenario-editor-overview scenario-city-development scenario-person-appointment scenario-person-schedule scenario-custom-force scenario-initial-diplomacy scenario-landscape-schedule|普通模式 → 剧本编辑器 → 模板、同步武将库 → 设置年月日及城池发展科技 → 配置势力、人物身份与任职、登场及在野日期 → 设置初始外交 → 修正检查 → 保存 → 选择势力 → 开始游戏|七个三国模板自带832名公共人物和128名地方人物，各城已配好驻将和兵力。六个血色衣冠模板自带独立人物，修改后保存为副本。来源只到年份，按1月1日处理；日期按每月30日填写。在野起始日期只控制何时进入在野，不安排在仕人物定时离职；“和平无约”允许开局后宣战。停战、互不侵犯和同盟按设定天数生效，初始条约不产生费用或功绩。游戏保留剧本及人物快照。
-交换与管理剧本|scenario-editor-overview scenario-editor-factions|剧本编辑器 → 导入剧本、导出剧本或目录删除 → 确认|导入完整校验后写入，重复编号另存副本；删除前确认，不影响已开局进度。若另一窗口已修改同一剧本，可将本窗草稿另存副本。
+交换与管理剧本|scenario-editor-overview scenario-editor-factions|剧本编辑器 → 导入剧本并按提示确认替换草稿，或直接导出剧本，或在目录中点删除并确认|导入完整校验后写入，重复编号另存副本；删除前确认，不影响已开局进度。若另一窗口已修改同一剧本，可将本窗草稿另存副本。
 编辑宝物配置|treasure-editor treasure-editor-landscape|首页点“宝物编辑”，或在战役页点“宝物编辑器” → 按名称、原主或羁绊查找 → 选择宝物 → 修改名称与效果，可选26种羁绊之一并设为加1、2或3点，或调整武器属性增幅 → 保存配置|《吴子》默认加先锋2点，详情可查兵书取意。保存后用于新局，已有存档保留开局配置。导入后须保存，导出可备份；撤销、重做与恢复默认可回退。两窗可分别改不同宝物。同一件发生冲突时，可先导出本窗草稿，再刷新查看已保存配置。
 编辑武将|officer-editor officer-editor-custom officer-editor-landscape|首页点“武将编辑”，或战役页点“武将编辑器” → 查找人物、新建或复制新建 → 修改五项能力、适性和人物资料 → 保存|保存用于新局；自建人物可在战役选用并进入普通模式人才池。未保存返回须选择保存、舍弃或取消；导入确认后覆盖同编号记录，已有存档保留开局资料。
 就地驻守|army-card army-hold army-card-landscape army-hold-landscape

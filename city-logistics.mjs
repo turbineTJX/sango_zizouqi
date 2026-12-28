@@ -3,7 +3,7 @@ import {withRoadQueries} from './road-network.mjs';
 import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
 import {cityRecurringIncome} from './city-income.mjs';
 import {dailyConsumption,supplyConnection} from './campaign-supply.mjs';
-import {citySupplyCapacity,allocateSupply,foodConsumption} from './army-supply.mjs';
+import {citySupplyCapacity,allocateSupplyOnRoads,supplyRoadKeys,foodConsumption} from './army-supply.mjs';
 import {grainCapacity,unloadArmyGrain,harvestGrain} from './city-resources.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {withDiplomaticQueries} from './diplomacy-relations.mjs';
@@ -11,11 +11,27 @@ import {withReadQueries} from './read-query-scope.mjs';
 
 export const localFoodUse=c=>foodConsumption(c.units.reduce((n,u)=>n+u.troops,0),(c.wounded||0)+c.units.reduce((n,u)=>n+u.wounded,0));
 const supplyQueryScopes=new WeakMap();
+// Appointments and issuing work orders leave roads, operational depots,
+// field forces, sight and treaties in place. Share just the selected links,
+// never costs, wounded counts, stocks, forecasts or hypothetical unloads.
+const fixedLinks=new WeakMap();
+export function withFixedArmyRoutes(s,evaluate){
+ if(fixedLinks.has(s))return evaluate();
+ fixedLinks.set(s,new Map());
+ try{return evaluate();}finally{fixedLinks.delete(s);}
+}
 let queryFamily=null;
 function supplyScope(s){
  let scope=supplyQueryScopes.get(s)||queryFamily?.get(s);
  if(!scope&&queryFamily){scope={supplies:new Map(),fundedSupplies:new Map(),forecasts:new WeakMap()};queryFamily.set(s,scope);}
  return scope;
+}
+// A personnel preview moves one resident to the idle roster. It changes
+// local food use but no field army, depot, sight source or passage rule.
+// Keep the forecast and possible grain unloads specific to the preview.
+export function sharePersonnelSupplyRoutes(s,preview){
+ if(!queryFamily)return;
+ supplyScope(preview).supplies=supplyScope(s).supplies;
 }
 // Only synchronous read-only candidate evaluation may share a supply query.
 // Closing the scope always drops it, before appointments, payments or movement.
@@ -35,8 +51,9 @@ function readCitySupplyBudgets(s,includeUnloads,faction=null){
   const matching=cache.get(null).filter(row=>row.army.faction===faction);
   cache.set(faction,matching);return matching;
  }
- const views=new Map();
+ const views=new Map(),links=!includeUnloads&&fixedLinks.get(s);
  const result=s.armies.filter(a=>!a.disbanded&&(faction===null||a.faction===faction)).map(a=>{
+  if(links&&links.has(a))return {army:a,link:links.get(a),need:dailyConsumption(s,a)};
   if(!views.has(a.faction)){
    let view=supplyRoutingWorld(s,a.faction,{blockadesOnly:true});
    if(includeUnloads)view=inheritMetropolitanTopology(view,{...view,cities:view.cities.map(c=>{
@@ -47,7 +64,9 @@ function readCitySupplyBudgets(s,includeUnloads,faction=null){
   }
   const entry=views.get(a.faction),link=supplyConnection(entry.view,a);
   if(!link)entry.empty??=inheritMetropolitanTopology(entry.view,{...entry.view,cities:entry.view.cities.map(c=>c.grain>0?c:{...c,grain:1})});
-  return {army:a,link:link||supplyConnection(entry.empty,a),need:dailyConsumption(s,a)};
+  const selected=link||supplyConnection(entry.empty,a);
+  if(links)links.set(a,selected);
+  return {army:a,link:selected,need:dailyConsumption(s,a)};
  });
  cache.set(faction,result);return result;
 }
@@ -70,11 +89,13 @@ export function forecastArmySupply(s,{days=ECONOMY_RULES.budget.days,funded=fals
   }
  }
  const dispatchBudgets=sources.map(c=>[c.id,citySupplyCapacity(c,s)]);
+ const priority=rows.map((row,index)=>({row,index,legs:row.link?supplyRoadKeys(row.army,row.link):null}));
  for(let day=1;day<=days&&rows.length;day++){
   if(funded)for(const c of sources)cities[c.id].stock=Math.max(0,cities[c.id].stock-localFoodUse(c));
   const budgets=new Map(dispatchBudgets),edges=new Map(),withdrawals=new Map();
-  for(const x of [...rows].sort((a,b)=>a.stock/Math.max(1,a.need)-b.stock/Math.max(1,b.need)||a.army.id.localeCompare(b.army.id))){
-   const amount=allocateSupply({...x.army,supply:x.stock},x.link,funded&&x.link?cities[x.link.source].stock:Infinity,budgets,edges);
+  priority.sort(({row:a,index:i},{row:b,index:j})=>a.stock/Math.max(1,a.need)-b.stock/Math.max(1,b.need)||a.army.id.localeCompare(b.army.id)||i-j);
+  for(const {row:x,legs} of priority){
+   const amount=x.link?allocateSupplyOnRoads(x.link,legs,x.army.supplyCapacity-x.stock,funded?cities[x.link.source].stock:Infinity,budgets,edges):0;
    x.stock+=amount;const paid=Math.min(x.need,x.stock);x.stock-=paid;x.delivered+=amount;x.unfed+=x.need-paid;
    if(paid<x.need-.001)x.firstShortDay??=day;
    x.daily.push(amount);x.stocks.push(x.stock);if(funded&&x.link)cities[x.link.source].stock-=amount;if(x.link)withdrawals.set(x.link.source,(withdrawals.get(x.link.source)||0)+amount);

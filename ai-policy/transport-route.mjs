@@ -1,4 +1,4 @@
-import {intelligenceWorld} from '../strategic-vision.mjs';
+import {supplyRoutingWorld} from '../strategic-vision.mjs';
 import {roadCost,threatenedTransportRoute} from '../strategic-movement.mjs';
 import {withRoadQueries} from '../road-network.mjs';
 import {roadNeighborMap} from '../road-metrics.mjs';
@@ -7,7 +7,7 @@ import {readQueryCache} from '../read-query-scope.mjs';
 
 export function safeStrategicTransportRoute(s,from,to,faction){
  if(from===to)return [];
- const view=intelligenceWorld(s,faction);
+ const view=supplyRoutingWorld(s,faction,{blockadesOnly:true});
  // A donor can be considered for several destinations during one read-only
  // review. Resume the shortest-path search only in the same faction's view.
  const cache=readQueryCache(view,'safe-transport'),key=JSON.stringify([faction,from]);
