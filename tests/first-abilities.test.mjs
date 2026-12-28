@@ -6,7 +6,8 @@ import {OFFICER_DESIGNS} from '../data/design/officers.mjs';
 import {HAN_REGIONAL,regionalOfficerId} from '../data/design/han-regional.mjs';
 import {RANDOM_OFFICER_TEMPLATES} from '../data/design/random-officers.mjs';
 import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
-import {s11Template} from '../data/design/s11-abilities.mjs';
+import {S11_TRAIT_IDS} from '../data/design/traits.mjs';
+import {S11_ELITE,s11Identity,s11Template} from '../data/design/s11-abilities.mjs';
 import {TREASURE_DESIGNS} from '../data/design/treasures.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 import {rosterMarkup,officerDetailMarkup} from '../officer-roster.mjs';
@@ -25,11 +26,12 @@ import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 
 // Only shipping data here. Validate actual units and instructions in addition to catalogue sizes.
 const only=(ids,allowed)=>assert.ok(ids.length<=1&&ids.every(id=>allowed.includes(id)),JSON.stringify(ids));
-function checkProfile({traits=[],stratagems=[],bonds={},specialTactic}){
- only(traits,TRAIT_IDS);
+function checkProfile({traits=[],stratagems=[],bonds={},specialTactic},o=null){
+ only(traits,o?[...TRAIT_IDS,...S11_TRAIT_IDS]:TRAIT_IDS);
  only(stratagems,STRATAGEM_IDS);
  assert.ok(Object.keys(bonds).length<=4&&Object.keys(bonds).every(id=>BOND_IDS.includes(id)));
- if(specialTactic)assert.ok(TACTIC_IDS.includes(specialTactic)&&TACTICS_BOOK[specialTactic].special);
+ if(o)assert.equal(specialTactic??null,S11_ELITE.includes(s11Identity(o))?'sp11-art-'+Number(o.id.slice(4)):null);
+ else if(specialTactic)assert.ok(TACTIC_IDS.includes(specialTactic)&&TACTICS_BOOK[specialTactic].special);
 }
 function checkUnit(u){
  const actions=unitTactics(u);
@@ -67,7 +69,7 @@ test('all playable sources use the same small catalogue, including regional, ran
  for(const [seen,allowed] of [[actions,TACTIC_IDS],[traits,TRAIT_IDS],[bonds,BOND_IDS],[orders,STRATAGEM_IDS]])assert.deepEqual(seen,new Set(allowed));
  for(const d of HAN_REGIONAL){checkProfile(d);assert.deepEqual(bondCaps({id:regionalOfficerId(d.serial)}),d.bonds);}
  for(const d of Object.values(RANDOM_OFFICER_TEMPLATES))checkProfile(d);
- for(const o of SP11_PEOPLE)for(const s11Edition of [1,2])checkProfile(s11Template({...o,s11Edition})??{});
+ for(const o of SP11_PEOPLE)for(const s11Edition of [1,2])checkProfile(s11Template({...o,s11Edition})??{},o);
  for(const d of Object.values(TREASURE_DESIGNS))if(d.kind==='bond')assert.ok(bonds.has(d.bondId));
 });
 test('战法简述用文字交代强弱，展开与军略详情保留精确数值',()=>{

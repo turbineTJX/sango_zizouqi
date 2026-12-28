@@ -6,8 +6,6 @@ import {treasureDesign} from './data/design/treasures.mjs';
 import {equippedTreasureIds,validTreasureLoadout} from './treasure-equipment.mjs';
 import {pointsOf,nativePointsOf,partnerIds,mirrorControlDuration} from './field-rules.mjs';
 import {insideHexGrid} from './hex-grid.mjs';
-import {officerLead,supportsLeads} from './field-leads.mjs';
-import {LEAD_RULES} from './data/design/field-leads.mjs';
 
 const integer=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 // At most one lower, later fire value can remain for each future tick.
@@ -57,33 +55,7 @@ export function validRushAdvance(side,u,tick){
   TACTIC_BONDS.rush.bonds.some(id=>side.field?.full?.[id]?.tick<=tick);
 }
 const keys=(obj,allowed)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowed.includes(k));
-const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate leads'.split(' ');
-function validLeads(b,side){
- const history=side.field.leads;
- if(history!==undefined){
-  if(!supportsLeads(b)||!Array.isArray(history)||!history.length||history.length>LEAD_RULES.limit)return false;
-  let next=LEAD_RULES.first;
-  const used=new Set();
-  for(const entry of history){
-   if(!keys(entry,['id','tick','targets'])||typeof entry.id!=='string'||!integer(entry.tick,b.tick)||entry.tick<next||used.has(entry.id))return false;
-   const actor=side.units.find(u=>u.id===entry.id&&!u.isDecoy);
-   const d=actor&&officerLead(actor.id);
-   if(!d||!(actor.bondEntry?.tick<=entry.tick)||!unique(entry.targets)||!entry.targets.length||entry.targets.length>d.limit)return false;
-   const recipients=d.enemy?b.sides[1-actor.side]:side;
-   if(!entry.targets.every(id=>recipients.units.some(t=>!t.isDecoy&&t.id===id&&t.bondEntry?.tick<=entry.tick)))return false;
-   if(d.range===0&&entry.targets[0]!==entry.id)return false;
-   next=entry.tick+LEAD_RULES.interval;
-   used.add(entry.id);
-  }
- }
- for(const u of side.units)for(const layer of u.statuses?.shield?.layers??[]){
-  if(typeof layer?.source!=='string'||!layer.source.startsWith('lead:'))continue;
-  const entry=history?.find(e=>e.id===layer.sourceId),d=entry&&officerLead(entry.id);
-  if(!d?.shield||layer.source!=='lead:'+entry.id||!entry.targets.includes(u.id)||layer.label!==d.name||
-   layer.amount>Math.round(u.initial*d.shield)||layer.until!==entry.tick+d.steps+1)return false;
- }
- return true;
-}
+const sideKeys='order full receipts relief fire shield charmed charged second intercepts innerGate'.split(' ');
 const flags='wing basic melee ambush forest heroine half revived disarmSafe hostile'.split(' ');
 const timers={turnedUntil:8,dividedAt:0,standUntil:8,poisonUntil:9,branchAt:6,boltAt:3,fireTick:0,disarmUntil:5,counterAt:0,mightAt:0};
 const unitKeys=[...flags,...Object.keys(timers),'order','front','used','contacts','pending','duel','debated','escape','poisonLoss','lostBondItems'];
@@ -91,7 +63,7 @@ export function validFieldBonds(b,side,strategic=false){
  const a=side.field;
  if(!b.deploymentLocked)return !a&&side.units.every(u=>!u.field);
  const entered=side.units.filter(u=>u.bondEntry&&!u.isDecoy);
- if(!keys(a,sideKeys)||a.order!==entered.length||!unique(entered.map(u=>u.field?.order))||!validLeads(b,side))return false;
+ if(!keys(a,sideKeys)||a.order!==entered.length||!unique(entered.map(u=>u.field?.order)))return false;
  const all=b.sides.flatMap(s=>s.units),find=id=>all.find(t=>t.id===id);
  // A conquest can confiscate several items from different officers in one tick.
  // Only reconstruct historical equipment for validation, never for live ranks.

@@ -4762,29 +4762,5 @@
     },
     "capturedAt": "2026-12-27T17:57:49.318Z",
     "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
-  },
-  "field-leads-ready": {
-    "title": "战斗中从底栏打开点将",
-    "file": "images/player-actions/field-leads-ready.webp",
-    "group": "field-leads",
-    "sample": "血色衣冠，岳家突阵第 5 回合，隔离试战存档",
-    "viewport": {
-      "width": 1440,
-      "height": 900
-    },
-    "capturedAt": "2026-12-28T00:46:00.150Z",
-    "sourceHash": "f3c5813756992372fa7103031c4fea188f6343b0f5962eb236de0e5fa63efb22"
-  },
-  "field-leads": {
-    "title": "选择岳飞，查看撼山难能保护哪些队伍",
-    "file": "images/player-actions/field-leads.webp",
-    "group": "field-leads",
-    "sample": "血色衣冠，岳家突阵第 5 回合，隔离试战存档",
-    "viewport": {
-      "width": 1440,
-      "height": 900
-    },
-    "capturedAt": "2026-12-28T00:46:00.255Z",
-    "sourceHash": "f3c5813756992372fa7103031c4fea188f6343b0f5962eb236de0e5fa63efb22"
   }
 }

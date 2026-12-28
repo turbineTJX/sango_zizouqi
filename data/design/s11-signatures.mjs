@@ -1,4 +1,4 @@
-// SP11 edition 2. Each entry is tied to the original slot AND name. The last
+// Both SP11 editions. Each entry is tied to the original slot AND name. The last
 // part of the identity records the exported 特技 used as the design brief.
 import {STATUS_LIBRARY as STATUS_DEFINITIONS} from './battle-statuses.mjs';
 import {TACTIC_DESIGNS} from './tactics.mjs';
@@ -58,7 +58,7 @@ function define(identity,name,category,threshold,uses,range,params){
  if(S11_TACTICS[id]||!sourceSkill)throw Error('剧本战法身份错误 '+identity);
  const s={id,name,category,special:true,effect:'famous',learningTier:'special',tempoRole:uses===1?'决胜专属':'交锋专属',
   intentCost:0,maxUses:uses,threshold,cooldown:uses===1?36:24,range,targets:1,...params};
- s.description=explain(s);
+ s.description='【'+sourceSkill+'】'+explain(s);
  S11_TACTICS[id]=s;
  S11_SPECIALISTS.set(key,{sourceSkill,specialTactic:id});
 }
@@ -73,40 +73,40 @@ function aid(who,name,t,n,targets,params){
 }
 
 // 统军与兵法。用武智合成威力承接统帅，军略另按统智计算。
-plan('113孙武/兵圣','伐谋制胜',58,2,4,1.15,{...burst(3),debuff:'seal',steps:4,drain:24,...counter(60,.6,16)});
-combined('50吴起/兵神','武卒争先',58,2,2,1.95,{...line(2),debuff:'armorBreak',steps:8,...cover(28,8),...inspire(12)});
-combined('132韩信/兵仙','背水一战',68,1,3,1.95,{...burst(3,1),...moment('last',1.4),control:'confuse',steps:3,...inspire(26,3)});
-combined('71白起/战神','长平合围',78,1,3,2.1,{...burst(3),debuff:'despair',steps:10,execute:1.5,...exploit(.65,'armorBreak','slow')});
-combined('485李靖/奇正','定襄奇袭',60,2,4,2.25,{targetRear:true,...moment('rear',.95),debuff:'seal',steps:4,...cover(20,6)});
-force('653岳飞/神将','撼山难移',56,2,2,1.95,{...line(2),...moment('cavalry',1.2),selfCleanse:true,...cover(36,8),...inspire(14)});
-combined('475李世民/天命','玄甲决胜',74,1,3,2.45,{...line(),debuff:'armorBreak',steps:9,...exploit(.85),...inspire(24,3)});
-combined('481刘秀/枪神','昆阳突阵',64,2,3,1.75,{...line(),...moment('outnumbered',.95),...inspire(18),...cover(18,6)});
-combined('72王翦/工神','蓄锐平楚',70,1,3,2.25,{...burst(3),debuff:'armorBreak',steps:10,...exploit(1,'slow','weaken'),...cover(32,10)});
+plan('113孙武/兵圣','伐谋制胜',38,2,4,1.15,{...burst(3),debuff:'seal',steps:4,drain:24,...counter(60,.6,16)});
+combined('50吴起/兵神','武卒争先',32,2,2,1.95,{...line(2),debuff:'armorBreak',steps:8,...cover(28,8),...inspire(12)});
+combined('132韩信/兵仙','背水一战',48,1,3,1.95,{...burst(3,1),...moment('last',1.4),control:'confuse',steps:3,...inspire(26,3)});
+combined('71白起/战神','长平合围',55,1,3,2.1,{...burst(3),debuff:'armorBreak',steps:8,execute:1.5,...exploit(.65,'stun','confuse')});
+combined('485李靖/奇正','定襄奇袭',34,2,4,2.25,{targetRear:true,...moment('rear',.95),debuff:'seal',steps:4,...cover(20,6)});
+force('653岳飞/神将','撼山难移',34,2,2,1.95,{...line(2),...moment('cavalry',1.2),selfCleanse:true,...cover(36,8),...inspire(14)});
+combined('475李世民/天命','玄甲决胜',50,1,3,2.45,{...line(),debuff:'armorBreak',steps:9,...exploit(.85),...inspire(24,3)});
+combined('481刘秀/枪神','昆阳突阵',42,2,3,1.75,{...line(),...moment('outnumbered',.95),...inspire(18),...cover(18,6)});
+combined('72王翦/工神','蓄锐平楚',50,1,3,2.25,{...burst(3),debuff:'armorBreak',steps:10,...exploit(1,'armorBreak','stun'),...cover(32,10)});
 combined('119乐毅/攻心','连城归心',55,2,4,1.25,{...burst(),debuff:'weaken',steps:8,drain:18,...inspire(16)});
 combined('23先轸/奇正','城濮设伏',68,1,3,1.8,{...burst(),debuff:'slow',steps:7,...counter(55,1,18),drain:16});
-combined('231谢玄/戟神','北府渡淝',62,2,1,1.8,{...fan(),...moment('outnumbered',.85),control:'confuse',steps:2});
+combined('231谢玄/戟神','北府渡淝',36,2,1,1.8,{...fan(),...moment('outnumbered',.85),control:'confuse',steps:2});
 combined('182徐达/驱逐','北伐逐敌',65,2,3,1.7,{...line(),debuff:'weaken',steps:7,execute:1,...cover(24,6)});
 combined('319刘裕/驱逐','金戈北伐',70,1,3,2.15,{...burst(),...moment('cavalry',1.1),control:'root',steps:3,...inspire(16)});
 combined('270慕容垂/奇正','燕骑迂回',54,2,3,2.25,{targetRear:true,...exploit(1),drain:26,selfCleanse:true});
 plan('486李绩/积蓄','厚积待发',62,2,4,1.4,{...burst(2),...counter(55,.8,14),drain:18,...inspire(15)});
-combined('359陈庆之/破竹','白袍破阵',60,2,3,1.8,{...line(),...moment('outnumbered',1.15),debuff:'armorBreak',steps:6});
+combined('359陈庆之/破竹','白袍破阵',36,2,3,1.8,{...line(),...moment('outnumbered',1.15),debuff:'armorBreak',steps:6});
 combined('114伍员/看破','洞察追击',62,2,3,2.2,{...counter(55,.7,18),drain:18,debuff:'seal',steps:4});
 combined('248朱棣/遁走','靖难转进',55,2,3,1.95,{selfCleanse:true,...cover(32,7),targetRear:true,execute:1.15});
 combined('454杨素/水神','楼船破浪',68,1,4,2,{...burst(),...moment('ship',1.25),debuff:'armorBreak',steps:7,burn:34});
-force('655韩世忠/水将','黄天荡潮',60,2,3,1.5,{...burst(2),...moment('ship',1.35),control:'root',steps:3});
-combined('692郑成功/强渡','渡海复土',72,1,3,2.2,{...line(),...moment('ship',1),...inspire(20),...cover(25,7)});
+force('655韩世忠/水将','黄天荡潮',34,2,3,1.5,{...burst(2),...moment('ship',1.35),control:'stun',steps:2});
+combined('692郑成功/强渡','渡海复土',40,1,3,2.2,{...line(),...moment('ship',1),...inspire(20),...cover(25,7)});
 
 // 猛将、骑军与神射。后排、兵力差及兵种条件取实际命中时的目标。
-force('660项籍/霸王','破釜沉舟',60,1,1,2.55,{...fan(),...moment('last',1.6),execute:1.1,selfCleanse:true,...cover(30,6),
+force('660项籍/霸王','破釜沉舟',46,1,1,2.55,{...fan(),...moment('last',1.6),execute:1.1,selfCleanse:true,...cover(30,6),
  holdLine:{threshold:25,targets:2,scale:3.35,ward:45,steps:9}});
-force('560李存孝/勇将','独骑拔寨',62,2,2,1.35,{hits:2,...moment('outnumbered',.55),debuff:'armorBreak',steps:6});
-force('663杨再兴/金刚','小商河战',58,2,2,2.3,{...moment('last',1.35),...cover(45,6),selfRiposte:6});
-force('491薛仁贵/神将','天山三箭',70,1,5,1.2,{hits:3,drain:32,...exploit(.35),targetRear:true});
-force('164霍去病/疾驰','封狼居胥',50,2,4,2.4,{targetRear:true,...moment('rear',1.05),execute:.85,...cover(20,5)});
-force('162卫青/驱逐','漠北合击',60,2,2,1.95,{...line(2),debuff:'armorBreak',steps:8,...inspire(20),...moment('cavalry',.75)});
-force('40李牧/弓神','雁门伏弩',55,2,5,1.65,{...burst(3,1),...moment('cavalry',1.45),debuff:'slow',steps:7});
+force('560李存孝/勇将','独骑拔寨',34,2,2,1.35,{hits:2,...moment('outnumbered',.55),debuff:'armorBreak',steps:6});
+force('663杨再兴/金刚','小商河战',42,2,2,2.3,{...moment('last',1.35),...cover(45,6),selfCleanse:true});
+force('491薛仁贵/神将','天山三箭',48,1,5,1.2,{hits:3,drain:32,...exploit(.35),targetRear:true});
+force('164霍去病/疾驰','封狼居胥',32,2,4,2.4,{targetRear:true,...moment('rear',1.05),execute:.85,...cover(20,5)});
+force('162卫青/驱逐','漠北合击',34,2,2,1.95,{...line(2),debuff:'armorBreak',steps:8,...inspire(20),...moment('cavalry',.75)});
+force('40李牧/弓神','雁门伏弩',34,2,5,1.65,{...burst(3,1),...moment('cavalry',1.45),drain:20});
 force('92养由基/狙击','穿杨一矢',58,2,6,2.8,{execute:1.1,...exploit(.65,'slow','root')});
-force('170李广/飞将','龙城飞骑',50,2,5,2.1,{targetRear:true,control:'root',steps:3,...moment('rear',.75)});
+force('170李广/飞将','龙城飞骑',32,2,5,2.1,{targetRear:true,control:'stun',steps:2,...moment('rear',.75)});
 force('377拓跋焘/骑神','魏骑横绝',70,1,3,2.4,{...line(),...moment('rear',1.2),debuff:'weaken',steps:8});
 force('180拓跋珪/疾驰','代北驰袭',50,2,3,2.1,{targetRear:true,drain:28,...inspire(16,1)});
 force('700冒顿单于/疾驰','鸣镝齐发',65,1,4,1.85,{...burst(3,1),debuff:'armorBreak',steps:8,...inspire(24,3)});
@@ -123,10 +123,10 @@ force('36廉颇/百战','老将当关',48,2,1,1.75,{...fan(2),...cover(42,9),sel
 force('11田单/火攻','即墨火阵',66,1,3,1.85,{...burst(),burn:42,steps:7,...moment('last',1.05)});
 
 // 谋略和反制。低武谋士依靠谋略威力，支援型文臣使用营务威力。
-plan('289张良/神算','帷幄决胜',52,2,5,1.45,{...burst(),drain:30,...counter(55,.75,20),...inspire(18)});
-plan('12孙膑/虚实','减灶诱敌',58,2,5,1.25,{...burst(),control:'root',steps:4,...exploit(1.1,'slow','armorBreak')});
+plan('289张良/神算','帷幄决胜',36,2,5,1.45,{...burst(),drain:30,...counter(55,.75,20),...inspire(18)});
+plan('12孙膑/虚实','减灶诱敌',36,2,5,1.25,{...burst(),control:'confuse',steps:3,...exploit(1.1,'armorBreak','burn')});
 plan('137陈平/反计','离间解围',55,2,4,1.1,{...burst(2),control:'confuse',steps:4,...counter(50,.8,20),drain:16});
-plan('163刘基/奇谋','决机破局',64,2,4,1.65,{...burst(2),debuff:'seal',steps:4,...exploit(.95)});
+plan('163刘基/奇谋','决机破局',40,2,4,1.65,{...burst(2),debuff:'seal',steps:4,...exploit(.95)});
 plan('513李泌/鬼谋','避实捣虚',60,2,5,2.35,{targetRear:true,...moment('rear',.9),debuff:'weaken',steps:8});
 plan('266姚广孝/鬼谋','黑衣定计',70,1,4,1.9,{...burst(),drain:30,link:{steps:6,fraction:.26}});
 plan('390崔浩/鬼谋','洞见先机',52,2,4,1.75,{...counter(50,1,25),drain:23,debuff:'seal',steps:4});
@@ -138,7 +138,7 @@ plan('365朱元璋/威压','洪武振威',65,2,4,1.45,{...burst(),drain:26,...in
 plan('103老聃/仙君','以柔克刚',54,2,4,1.15,{...burst(2),...counter(45,1,20),debuff:'weaken',steps:8,drain:20});
 plan('38蔺相如/反计','完璧折冲',50,2,4,1.6,{...counter(55,.8,22),drain:22,...inspire(16)});
 aid('1管夷吾/王佐','九合诸侯',50,2,3,{...rally(24,4),shield:.13});
-aid('143萧何/后勤','关中转饷',46,2,3,{heal:.14,shield:.1,cooldownReduction:5});
+aid('143萧何/后勤','关中转饷',34,2,3,{heal:.14,shield:.1,cooldownReduction:5});
 aid('62商鞅/变法','军功授爵',52,2,3,{...camp(.25,.18,10),intent:18});
 aid('678张居正/变法','考成督办',50,2,3,{...rally(16,8),cleanse:true});
 aid('17孔丘/圣人','仁者安众',48,2,3,{cleanse:true,heal:.12,intent:16});
@@ -150,13 +150,13 @@ aid('635刘邦/天命','汉王驭将',56,2,4,{...camp(.25,.2,10),...rally(26,3),
 aid('225赵匡胤/仁政','抚军定邦',54,2,3,{heal:.13,...camp(.18,.25,10),intent:12});
 aid('404宇文泰/激励','府兵同心',55,2,3,{...camp(.22,.24,9),intent:25});
 aid('664完颜旻/激励','金军奋起',50,2,3,{...camp(.25,.14,9),...rally(21,3)});
-aid('506郭子仪/攻心','单骑定盟',52,2,3,{cleanse:true,...guard(.13,22),intent:18});
+aid('506郭子仪/攻心','单骑定盟',36,2,3,{cleanse:true,...guard(.13,22),intent:18});
 aid('507李光弼/治军','整旅守御',48,2,3,{cleanse:true,...camp(.14,.25,10)});
 aid('151周亚夫/治军','细柳严军',54,2,3,{...guard(.16,28),intent:12});
 aid('358韦叡/拱戍','韦公持节',48,2,3,{shield:.22,heal:.1,cleanse:true});
 aid('427段韶/拱戍','临机固守',50,2,3,{...guard(.14,24),cooldownReduction:5});
 aid('671孟珙/拱戍','联城互援',54,2,4,{shield:.16,heal:.09});
-aid('526张巡/坚城','睢阳死守',55,2,3,{...guard(.23,30),requiresWounded:true});
-aid('681戚继光/布阵','鸳鸯成阵',48,2,3,{...camp(.24,.25,10),ward:22,cleanse:true});
+aid('526张巡/坚城','睢阳死守',32,2,3,{...guard(.23,30),requiresWounded:true});
+aid('681戚继光/布阵','鸳鸯成阵',32,2,3,{...guard(.14,24),cleanse:true,intent:14});
 
 export const COMBAT_TACTICS={...TACTIC_DESIGNS,...S11_TACTICS};

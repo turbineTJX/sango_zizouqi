@@ -7,7 +7,6 @@ import {battleOutcomeTags} from './battle-presentation.mjs';
 
 export function isHighlightedAbility(e){
  if(!e||e.traitEffective===false)return false;
- if(e.lead)return true;
  if(e.abilityKind==='trait')return TRAIT_DESIGNS[e.traitId]?.tier==='专属';
  if(e.ongoing||!e.skill)return false;
  const tactic=Object.values(TACTIC_DESIGNS).find(t=>t.name===e.label);
@@ -58,11 +57,10 @@ export class AbilityCues {
    const body=document.createElement('span');body.className='ability-body';
    const owner=document.createElement('span');owner.className='ability-owner';owner.textContent=`${side?'敌军':'我军'} · ${cue.name}`;
    const title=document.createElement('strong');title.textContent=cue.label;
-   const kind=document.createElement('span');kind.className='ability-kind';kind.textContent=(cue.events[0].lead?'点将':cue.trait?'特性':'战法')+(cue.count>1?' ×'+cue.count:'');
+   const kind=document.createElement('span');kind.className='ability-kind';kind.textContent=(cue.trait?'特性':'战法')+(cue.count>1?' ×'+cue.count:'');
    const detail=document.createElement('span');detail.className='ability-detail';
    const outcomes=[...battleOutcomeTags(cue.events).values()],names=[...new Set(outcomes.map(o=>o.name))],tags=[...new Set(outcomes.flatMap(o=>o.tags))];
    detail.textContent=outcomes.length?[names.join('、'),tags.slice(0,2).join(' · '),outcomes.reduce((n,o)=>n+(o.damage||0),0)?'损兵 '+outcomes.reduce((n,o)=>n+(o.damage||0),0):'',outcomes.reduce((n,o)=>n+(o.healing||0),0)?'救治 '+outcomes.reduce((n,o)=>n+(o.healing||0),0):''].filter(Boolean).join(' · '):outcomeLines(cue.events).join(' / ');
-   if(cue.events[0].lead)detail.textContent=cue.events.length+' 队 · '+cue.events[0].text;
    const hint=document.createElement('span');hint.className='ability-hint';hint.textContent=`点击暂停查看${this.waiting[side].length?' · 另有'+this.waiting[side].length+'项':''}`;
    body.append(owner,title,kind,detail,hint);card.append(portrait,body);card.title=`${owner.textContent}「${cue.label}」\n${detail.textContent}`;card.setAttribute('aria-label',card.title+' · 暂停查看');this.root.append(card);
   }

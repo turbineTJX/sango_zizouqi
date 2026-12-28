@@ -1241,3 +1241,26 @@ export const TRAIT_DESIGNS = {
     "description": "本人审势办理攻坚或访匠时，每日研究进度提高75%；部分成果至少90%，失败仍保留75%进度，目标或机会失效不保底。"
   }
 };
+
+// 剧本限定。沿用征募、巡备和行军结算，保留原产能上限、携粮代价与士气消耗。
+export const S11_TRAIT_IDS=Object.freeze(['s11Wuzu','s11Coast','s11Raid','s11Rush']);
+TRAIT_DESIGNS.s11Wuzu={
+ ...TRAIT_DESIGNS.recruitFill,name:'武卒',tier:'专属',
+ work:{...TRAIT_DESIGNS.recruitFill.work,quantity:1.5,capacityMultiplier:2,failureFloor:.8},
+ description:'本人征募时，预备兵成果提高150%，军务产能上限提高至基础的2倍。部分成果足额兑现，失败仍保留80%。'
+};
+TRAIT_DESIGNS.s11Coast={
+ ...TRAIT_DESIGNS.patrolReadiness,name:'海防',tier:'专属',
+ work:{...TRAIT_DESIGNS.patrolReadiness.work,durationDays:75,effect:1},
+ description:'本人巡备时，本次守城护盾准备提高100%，有效期延长至75天。只供本城下一场守城战使用，合计护盾最多60%。'
+};
+TRAIT_DESIGNS.s11Raid={
+ ...TRAIT_DESIGNS.lightMarch,name:'奔袭',tier:'专属',
+ strategic:{...TRAIT_DESIGNS.lightMarch.strategic,speed:1.8},
+ description:'任军团长且仍有兵力时，可在己方城市改为轻装，携粮上限降至75%，行军速度提高80%。城仓须能存下多余粮草。'
+};
+TRAIT_DESIGNS.s11Rush={
+ ...TRAIT_DESIGNS.forcedMarch,name:'疾进',tier:'专属',
+ strategic:{...TRAIT_DESIGNS.forcedMarch.strategic,speed:2},
+ description:'任军团长且仍有兵力、粮草充足、士气不低于40时，可下令急行。行军速度翻倍，每行军一天消耗4点士气，停止后休整1天。'
+};

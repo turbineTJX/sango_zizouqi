@@ -3,7 +3,10 @@ import {factionHasMainCity} from './city-classification.mjs';
 import {TREASURE_OPENING_ORDER,equippedTreasureIds,validTreasureLoadout,treasureSlot,treasureInSlot,setTreasureEquipment,removeTreasureEquipment} from './treasure-equipment.mjs';
 import {TREASURE_DESIGNS,TREASURE_IDS,TREASURE_RULES,EYE_ACTIONS,TREASURE_HIDE_REGIONS,DISCOVERY_CATEGORIES,treasureDesign,validTreasureId} from './data/design/treasures.mjs';
 import {treasureOrigin} from './data/design/treasure-origins.mjs';
-import {NATIONAL_SCENARIO_DESIGNS} from './data/design/national-scenarios.mjs';
+import {S11_OWNERS,s11TreasureCatalog} from './data/design/s11-treasures.mjs';
+import {s11Identity} from './data/design/s11-abilities.mjs';
+import {installTreasureCatalog} from './treasure-catalog.mjs';
+import {NATIONAL_SCENARIO_DESIGNS,SP11_OPENINGS} from './data/design/national-scenarios.mjs';
 import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {hasStrategicTrait} from './strategic-traits.mjs';
 import {mapNode,mapNodes} from './road-network.mjs';
@@ -59,10 +62,14 @@ function announce(s,id,phase,faction,officerId,cityId,text,result={}){
  appendActivityNode(s,{sourceId:'treasure:'+id,category:'treasure',phase,faction,officerId,cityId,text,result});
 }
 export function initializeTreasures(s){
+ const historical=SP11_OPENINGS.some(o=>o.runtimeId===s.campaign.scenarioId);
+ const officers=historical&&new Map(s.officerLibrary.officers.filter(o=>o.s11Edition).map(o=>[s11Identity(o),o.id]));
+ if(historical)installTreasureCatalog(s,s11TreasureCatalog(s.treasureDesigns));
  const spec=NATIONAL_SCENARIO_DESIGNS.find(x=>x.id===s.campaign.scenarioId),towns=[...s.cities].sort((a,b)=>a.id.localeCompare(b.id));
  s.campaign.treasures={version:TREASURE_RULES.version,seed:hash(s.seed+':treasures'),items:[],events:[],sources:[],lastDiscovery:{},lastTurn:{}};
  for(const id of TREASURE_IDS){
-  const {absent,owner:holder}=treasureOrigin(id,spec),o=holder&&treasureOfficer(s,holder);
+  const {absent,owner:holder}=historical?{owner:officers.get(S11_OWNERS[id])}:treasureOrigin(id,spec);
+  const o=holder&&treasureOfficer(s,holder);
   const regions=TREASURE_HIDE_REGIONS[TREASURE_DESIGNS[id].category],regional=towns.filter(c=>regions.includes(c.province)),places=regional.length?regional:towns;
   const t={id,state:absent?'absent':o&&['city','army','free'].includes(o.kind)?'person':'hidden',holderId:null,cityId:places[hash(s.seed+':hide:'+id)%places.length].id};
   if(t.state==='person'){t.holderId=holder;t.cityId=null;}

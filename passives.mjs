@@ -14,7 +14,6 @@ export const commonRouteName=()=> '羁绊成长';
 export const officerLevel=u=>u.level??1;
 export const skillRoute=officerTraits;
 export const hasPassive=(u,id)=>!!u&&skillRoute(u).includes(id);
-export const adjustedIntentLoss=(unit,amount,source)=>Math.round(Math.max(0,amount)*(hasPassive(source,'suppress')?1.2:1)*(hasPassive(unit,'calm')?.8:1));
 export const domesticEffects=u=>u?skillRoute(u).filter(id=>PASSIVES[id]?.effects).reduce((sum,id)=>{for(const [key,value] of Object.entries(PASSIVES[id].effects))sum[key]=(sum[key]||0)+value;return sum;},{}):{};
 export function intentIncome(u,b=null){
  const base=TROOP_INTENT[combatType(u)],factor=bondIntentIncomeFactor(b,u);

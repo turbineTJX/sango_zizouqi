@@ -3,9 +3,13 @@ import {emptyOfficerLibrary} from '../officer-library-data.mjs';
 import {sideBondDetails} from '../bond-state.mjs';
 import {BOND_DESIGNS as bonds} from '../data/design/bonds.mjs';
 import {bondTierText} from '../bond-reference.mjs';
-import {lineupGuide,lineupForm,lineupOrders} from '../s11-lineup-reference.mjs';
+import {lineupGuide,lineupForm,lineupOrders,lineupRole,lineupTroop} from '../s11-lineup-reference.mjs';
 import {TROOP_DESIGNS} from '../data/design/troops.mjs';
 
+import {S11_OWNERS,s11TreasureCatalog} from '../data/design/s11-treasures.mjs';
+import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
+import {STRATAGEM_DESIGNS} from '../data/design/stratagems.mjs';
+const treasures=s11TreasureCatalog();
 const $=id=>document.getElementById(id),{people,rosters,openings}=JSON.parse($('rosters').textContent);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let catalog,mode='plans',selected=[];
@@ -22,13 +26,30 @@ function load(){
  catalog=new Map(rows.map(([i,faction,city,state,troops])=>{
   const {name,id}=people[i],affiliation=factions.get(faction)??(state==='free'?'在野':'待登场');
   const wait=state==='serving'&&!troops;
-  return [id,{name,id,faction,wait,where:[affiliation,city,wait?'待配兵':''].filter(Boolean).join(' · ')}];
+  return [id,{name,id,faction,wait,grades:people[i].aptitudes,where:[affiliation,city,wait?'待配兵':''].filter(Boolean).join(' · ')}];
  }));
  $('force').replaceChildren(option(['','全部势力']),...forces.map(option));
- const previous=$('group').value||'family';
- const groups=lineupGuide().filter(({p})=>p.id===p.key);
- $('group').replaceChildren(...groups.map(({p})=>option([p.id,p.reference.name+' → '+p.name])));
- $('group').value=previous;
+ const previous=$('general').options.length?$('general').value:'s11-132';
+ const generals=[...catalog.keys()].map(id=>({id,...lineupRole(id)})).filter(o=>o.total)
+  .sort((a,b)=>Number(!!b.special)-Number(!!a.special)||b.total-a.total||name(a.id).localeCompare(name(b.id),'zh'));
+ $('general').replaceChildren(option(['','全部首发']),...generals.map(o=>option([o.id,name(o.id)+' · '+o.total+' 套'])));
+ $('general').value=previous;
+ $('heroes').innerHTML=generals.filter(o=>o.special).map(o=>'<tr><td><button data-general="'+o.id+'">'+esc(name(o.id))+'</button></td><td>'+o.native+'</td><td>'+o.extra+'</td><td>'+esc(o.special.name)+'</td><td>'+esc(o.note)+'</td></tr>').join('');
+ groups();
+}
+function groups(){
+ const id=$('general').value,previous=$('group').value;
+ const rows=lineupGuide().filter(({p})=>p.id===p.key&&(!id||p.roster.slice(0,6).some(u=>u.id===id)));
+ $('group').replaceChildren(...rows.map(({p})=>option([p.id,p.force+' · '+p.name+(p.recruits.length?'（招募）':'')])));
+ if(rows.some(({p})=>p.id===previous))$('group').value=previous;
+ $('officer-note').innerHTML='';
+ if(id){
+  const role=lineupRole(id),profile=officerTemplate(id),person=actor(id);
+  const titles=[...profile.traits.map(k=>TRAIT_DESIGNS[k].name),...profile.stratagems.map(k=>STRATAGEM_DESIGNS[k].name)];
+  const gear=Object.keys(S11_OWNERS).filter(k=>S11_OWNERS[k]===Number(id.slice(4))+name(id)).map(k=>treasures[k].name);
+  const info=[person.where,...titles,gear.length?'本篇携带 '+gear.join('、'):''].filter(Boolean).join(' · ');
+  $('officer-note').innerHTML='<div><b>'+esc(name(id)+'　'+role.summary)+'</b><p>'+esc(role.note||profile.role)+'</p><small>'+esc(info)+'</small></div><div><b>'+esc(role.special?.name||'首发分工')+'</b><small>'+esc(role.special?.description||role.text)+'</small></div>';
+ }
  variants();
 }
 const current=()=>lineupGuide().find(({p})=>p.key===$('variant').value);
@@ -40,20 +61,23 @@ function variants(){
  pickVariant();
 }
 function pickVariant(){
- const {p,top,from,changes,different}=current(),ref=p.reference;
- $('origin').textContent=ref.name+' · '+ref.title;
- $('title').textContent=p.name+' · '+p.title;
+ const {p,top,from,changes,access,alternatives}=current();
+ $('origin').textContent=access;
+ $('title').textContent=p.key===p.id?p.name:p.name+' · '+p.title;
  $('top').textContent=top?'满档　'+top:'首发无满档羁绊';
  $('tip').textContent=p.tip;
  $('changes').textContent=changes?'相比主阵　'+changes:'';
  $('delta').textContent=from?'换阵影响　'+from:'';
- $('difference').textContent=different?'与三国原阵相比　'+different:'';
+ const id=$('general').value,index=p.roster.findIndex(u=>u.id===id);
+ $('difference').textContent=id?name(id)+(index<0?'未参与此变式':(index<6?'首发':'后备')+' · '+lineupTroop(p.roster[index])):'';
+ $('alternatives').textContent=alternatives?'改任可换用　'+alternatives:'';
  $('form').textContent=lineupForm(p)+'　军团长 '+p.roster[p.roles[0]].name+'　军师 '+p.roster[p.roles[1]].name;
  $('orders').textContent='用令顺序　'+lineupOrders(p);
  $('seats').innerHTML=p.roster.map((u,i)=>{
   const pos=i<6?(u.x+1)+'列'+(u.y+1)+'行':'后备 '+(i-5);
-  const original=ref.roster[i],n=original.troops;
-  const cells=[pos,original.name,u.name,TROOP_DESIGNS[u.type].name,n===u.troops?n:n+' → '+u.troops];
+  const grades=actor(u.id).grades;
+  const rank='CBAS'[grades[TROOP_DESIGNS[u.type].family]]+(u.ship?'／'+'CBAS'[grades.ship]:'');
+  const cells=[pos,u.name,lineupTroop(u),rank,u.troops];
   return '<tr>'+cells.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>';
  }).join('');
  $('download').hidden=$('downloadHint').hidden=!openings[p.key];
@@ -129,6 +153,11 @@ function render(reset=true){
 }
 $('scenario').replaceChildren(...rosters.map((d,i)=>option([i,d.name])));
 $('scenario').onchange=load;
+$('general').onchange=groups;
+$('heroes').onclick=e=>{
+ const id=e.target.closest('button')?.dataset.general;
+ if(id){$('general').value=id;$('kit-index').open=false;groups();$('guide').scrollIntoView();}
+};
 $('group').onchange=variants;
 $('variant').onchange=$('restore').onclick=pickVariant;
 $('download').onclick=()=>{

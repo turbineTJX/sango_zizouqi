@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {nationalScenario,BUILTIN_SCENARIOS} from '../national-scenarios.mjs';
 import {emptyOfficerLibrary} from '../officer-library-data.mjs';
-import {emptyRelations,withOfficerLibrary} from '../officer-catalog.mjs';
+import {emptyRelations,withOfficerLibrary,officerTemplate} from '../officer-catalog.mjs';
 import {validateSave} from '../engine.mjs';
 import {s11Lineups} from '../data/design/s11-lineups.mjs';
 import {audit,validation,faceOff} from './audit-player-lineups.mjs';
@@ -18,14 +18,25 @@ function withTeams(teams,run){
  assert.equal(officers.length,ids.length,teams.map(p=>p.key).join(' vs '));
  return withOfficerLibrary({...emptyOfficerLibrary(),officers},run);
 }
-if(process.argv[2]==='--switches'){
+if(process.argv[2]==='--appointments'){
+ // Same eight generals, formations and opponent. Change just the appointed officers and their two orders.
+ for(const [key,roles] of [['tang-guard',[2,5]],['han-wall',[5,2]],['han-ride',[0,4]],['qin-line',[1,5]],['song-spear',[3,5]]]){
+  const plan=plans.find(p=>p.key===key);
+  withTeams([plan],()=>{
+   const orders=roles.flatMap(i=>officerTemplate(plan.roster[i].id).stratagems);
+   assert.equal(new Set(orders).size,2);
+   for(const p of [plan,{...plan,roles,orders:orders.join(' ')}]){
+    const runs=validation.map(seed=>audit(p,seed).player);
+    console.log(key,p.roles.map(i=>p.roster[i].name).join('、'),p.orders,runs.map(r=>r.hp[0]-r.hp[1]).join(' '));
+   }
+  });
+ }
+}else if(process.argv[2]==='--switches'){
  // Compare the same two versions on both sides, using the original three validation seeds.
  const byKey=new Map(plans.map(p=>[p.key,p]));
  for(const [main,variant,rival] of [
-  ['family','family-broken','lu'],['family-wing','family-restore','lu'],
-  ['caoRide','caoRide-ma','lu'],['caoRide','caoRide-ma','family'],['caoRide','caoRide-ma','kong-bolt'],
-  ['wei','wei-budget','lu'],['sima-veteran','sima-veteran-line','lu'],
-  ['sima-veteran','sima-veteran-line','charm'],['arrows','arrows-ward','charm']
+  ['tang-guard','tang-guard.raid','qin-line'],['han-wall','han-wall.book','chu-axe'],
+  ['han-ride','han-ride.split','song-spear'],['song-bow','song-rush','tang-night']
  ]){
   const foe=byKey.get(rival);
   for(const key of [main,variant]){
@@ -47,7 +58,7 @@ function exportTrials(){
  for(const plan of plans){
   if(plan.key===plan.id){group++;variant=0;}
   const file=pad(group)+'-'+pad(variant++)+' '+plan.name+' · '+plan.title+'.json';
-  // Only these eight historical people are needed to replay the fight. The fixed
+  // Only the members of this historical team are needed to replay the fight. The fixed
   // Yuan Shao control is from the base roster, just like the Three Kingdoms audit.
   const {auto,player}=withTeams([plan],()=>audit(plan,seed,false,{player:(s,phase)=>{
    if(phase!=='setup')return;
@@ -55,14 +66,14 @@ function exportTrials(){
    validateSave(JSON.parse(raw));
    writeFileSync(join(target,file),raw);
   }}));
-  report.push({file,reference:plan.reference.name,auto:auto.winner,player:player.winner,full:player.full});
+  report.push({file,force:plan.force,auto:auto.winner,player:player.winner,full:player.full});
   console.log(plan.key,player.full.join('、'),player.winner,player.hp[0],auto.winner,auto.hp[0]);
  }
  writeFileSync(join(target,'index.txt'),[
-  '血色衣冠 · 三国阵容试战',
+  '血色衣冠 · 本篇分势力试战',
   '解压后从游戏设置导入单个 JSON。先把原有进度另存。每局停在军议后、开战前。',
-  '编号 00 是主阵，后续是同一套的变式。双方各三万人，对手为袁绍军。固定种子 '+seed+'。',
-  ...report.map(r=>r.file+'　／　'+r.reference+'　／　首发满档 '+(r.full.join('、')||'无'))
+  '编号 00 是主阵，后续是同一套的变式。试战不含宝物，水战双方携船。双方各三万人，对手为袁绍军。固定种子 '+seed+'。',
+  ...report.map(r=>r.file+'　／　'+r.force+'　／　首发满档 '+(r.full.join('、')||'无'))
  ].join('\r\n'));
  console.log('plans',report.length,'wins',...['auto','player'].map(k=>report.filter(r=>r[k]===0).length));
 }

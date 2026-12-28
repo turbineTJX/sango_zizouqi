@@ -40,11 +40,11 @@ test('SP11 report shows six independent aptitudes, source grades and the actual 
  assert.equal(han.initial,'spear');
  assert.equal(han.formed,true);
  assert.deepEqual(Object.keys(han.kits).sort(),[...troopTypes(),...equipmentTypes('siege'),...equipmentTypes('ship')].sort());
- assert.equal(han.kits.spear,'列阵、奋进、识破、突刺');
- assert.equal(han.kits.whiteHorse,'伏射、截道、扰后');
- assert.equal(han.kits.cavalry,'冲阵、截道、扰后');
- assert.equal(han.kits.archer,'伏射、封谋、乱射');
- assert.equal(han.kits.ship,'舷射、封谋、识破');
+ assert.equal(han.kits.spear,'背水一战、列阵、奋进、识破、突刺');
+ assert.equal(han.kits.whiteHorse,'背水一战、伏射、截道、扰后');
+ assert.equal(han.kits.cavalry,'背水一战、冲阵、截道、扰后');
+ assert.equal(han.kits.archer,'背水一战、伏射、封谋、乱射');
+ assert.equal(han.kits.ship,'舷射、背水一战、封谋、识破');
  assert.equal((reportPage([{name:'</script>',rows:[han]}]).match(/<\/script>/g)||[]).length,1);
  const post=doc.officers.find(o=>o.id==='s11-132');
  const unit=state=>state.cities.find(c=>c.id===post.cityId).units.find(u=>u.id===post.id);
@@ -57,7 +57,7 @@ test('SP11 report shows six independent aptitudes, source grades and the actual 
    assert.ok(!changed.error,changed.error);
    const u=unit(changed.state);
    assert.equal(u.type,type);
-   assert.ok(!u.tactics.includes('sp11-art-132'));
+   assert.equal(u.tactics[0],'sp11-art-132');
    assert.equal(unitTactics(u).map(t=>t.name).join('、'),han.kits[type]);
    assert.equal(unit(state).type,'spear');
    if(type==='cavalry'){

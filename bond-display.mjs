@@ -1,9 +1,6 @@
-import {detailLink} from './ui-detail-table.mjs';
-import {leadRange} from './field-lead-view.mjs';
-import {officerLead,supportsLeads} from './field-leads.mjs';
 import {contributes,partnerIds} from './field-rules.mjs';
 import {bondReference,bondGradeLabel,formationRows} from './bond-reference.mjs';
-import {lineupGroup} from './s11-lineup-reference.mjs';
+import {lineupGroup,lineupRole} from './s11-lineup-reference.mjs';
 import {scenarioFormations,scenarioOfficers,OFFICER_BY_ID} from './officer-catalog.mjs';
 import {armyFrontlineCapacity} from './army-trait-rules.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
@@ -17,16 +14,14 @@ function formationButton(person,opening){
  const rows=formationRows(person,opening);
  const groups=rows.length?[{name:'搭档',rows}]:[];
  const guide=lineupGroup(person,opening);
- if(guide)groups.push(guide);
+ if(guide){
+  if(person)groups.unshift(guide);
+  else groups.push(guide);
+ }
  if(!groups.length)return '';
+ const label=person&&guide?'首发 '+lineupRole(person).total+' 套 · 搭档 '+rows.length+' 组':(guide?'配阵':'搭档')+' '+(rows.length+(guide?.rows.length||0));
  const data={overview:true,title:person?'搭档与阵容':'首发配阵',groups};
- return ` <button class="text-button" data-formations data-action="text-details" data-details="${esc(JSON.stringify(data))}">${guide?'配阵':'搭档'} ${rows.length+(guide?.rows.length||0)}</button>`;
-}
-function leadButton(u,b){
- const d=scenarioOfficers.length&&(b?supportsLeads(b):u.id?.startsWith('s11-'))&&officerLead(u.id);
- if(!d)return '';
- const rows=[[d.name,'',leadRange(d)+'。'+d.description],['时机','','开战后点底栏“点将”查看目标。第 3 回合起每方共两次，间隔 15 回合，每人限一次，不耗军略。']];
- return ' '+detailLink('点将 · '+u.name,[{name:'领战',rows}],'领战 · '+d.name);
+ return ` <button class="text-button" data-formations data-action="text-details" data-details="${esc(JSON.stringify(data))}">${label}</button>`;
 }
 export function personalBondsMarkup(u,b=null,{compact=false}={}){
  const {base,levels,points,treasurePoints}=personalBondStrength(u),active=new Set(activeBonds(b,u).filter(d=>d.special!=='entryPower'||(u.bondEntry?.powerUntil||0)>(b?.tick||0)).map(d=>d.id));
@@ -34,7 +29,7 @@ export function personalBondsMarkup(u,b=null,{compact=false}={}){
  if(!adjacentBondAlly(b,u))active.delete('bondMuster');
  if(!bondSwiftEffect(b,u))active.delete('bondSwift');
  if(adjacentBondAlly(b,u))active.delete('bondSpread');
- return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${points} 点${treasurePoints?'（含宝物 +'+treasurePoints+'）':''}</small> <button class="text-button" data-action="bond-overview">一览</button>${formationButton(u.id)}${leadButton(u,b)}</h4>`}${Object.keys(levels).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${levels[id]>(base[id]||0)?'（'+(base[id]?base[id]+'＋':'')+'宝物'+(levels[id]-(base[id]||0))+'）':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
+ return `<section class="personal-bonds">${compact?'':`<h4>羁绊 <small>合计 ${points} 点${treasurePoints?'（含宝物 +'+treasurePoints+'）':''}</small> <button class="text-button" data-action="bond-overview">一览</button>${formationButton(u.id)}</h4>`}${Object.keys(levels).map(id=>`<span class="bond-personal ${(levels[id]||0)>0?'learned':''}">${link(id,`${BOND_DESIGNS[id].name}${levels[id]||0}${levels[id]>(base[id]||0)?'（'+(base[id]?base[id]+'＋':'')+'宝物'+(levels[id]-(base[id]||0))+'）':''}${active.has(id)?' · 生效':''}`)}</span>`).join('')}</section>`;
 }
 export function bondSummary(units,b=null,side=0){
  const eligible=b?(b.sides[side]?.units||[]).filter(u=>contributes(b,u)):units.filter(u=>(u.hp??u.troops)>0&&!u.isDecoy);

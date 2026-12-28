@@ -73,7 +73,7 @@ test('all eight equipment forms use their own grades, even for zero and when swi
     for(const v of forms){
      assert.equal(troopAptitude(v),grade);
      const ids=branchIds(v.id,formType);
-     assert.deepEqual(learnedTacticIds(v),ids);
+     assert.deepEqual(learnedTacticIds(v),name==='周瑜'?ids:['sp11-art-'+Number(o.id.slice(4)),...ids]);
      assert.deepEqual(tacticLearningLimits(v),Object.fromEntries(['low','high'].map(tier=>[tier,ids.filter(id=>TACTICS_BOOK[id].learningTier===tier).length])));
      if(slot==='siege')assert.equal(ids.length,1);
      assert.deepEqual(learnedTacticIds(v),learnedTacticIds(forms[0]));

@@ -11,15 +11,18 @@ import {TACTICS_BOOK} from './tactics.mjs';
 import {PASSIVES} from './passives.mjs';
 import {OFFICER_DESIGNS} from './data/design/officers.mjs';
 import {officerUpgradeId,officerTemplate,scenarioOfficers} from './officer-catalog.mjs';
+import {S11_TRAIT_IDS,TRAIT_DESIGNS} from './data/design/traits.mjs';
+const scenarioTrait=id=>S11_TRAIT_IDS.includes(id)&&scenarioOfficers.some(o=>officerTemplate(o.id)?.traits.includes(id));
 export function abilityReference(kind,id){
 
  if(kind==='bond'||(kind==='trait'&&bondReference(id)))return bondReference(id);
- if(kind==='trait'&&!TRAIT_IDS.includes(id)||kind==='tactic'&&!TACTIC_IDS.includes(id))return null;
+ if(kind==='trait'&&!TRAIT_IDS.includes(id)&&!scenarioTrait(id))return null;
+ if(kind==='tactic'&&!TACTIC_IDS.includes(id)&&!scenarioOfficers.some(o=>officerTemplate(o.id)?.specialTactic===id))return null;
  const tactic=kind==='tactic',catalog=tactic?TACTICS_BOOK:kind==='stratagem'?STRATAGEMS:PASSIVES,item=catalog[id];
  if(!item)return null;
  const row=t=>[t.name,'',[t.description,...(tactic?[t.powerDescription,t.terrainDescription,t.tradeoff]:[])].filter(Boolean).join('\n')];
  const rows=[row(item)];
- if(tactic){
+ if(tactic&&MOVES[id]){
   const move=MOVES[id];
   rows.push([move.advanced,move.trait,move.trait+'使'+item.name+'进阶。'+move.enhancement+move.bonus+tacticBondText(id)]);
   for(const [who,variant] of Object.entries(PERSONAL_UPGRADES))if(UPGRADES[who]===id)
@@ -41,12 +44,14 @@ export function shipLoadoutMarkup(u){
   (orders.length?'　水陆通用 '+links(orders):'')+'</small>';
 }
 export function branchMarkup(u){
+ const special=unitTactics(u).find(t=>t.special);
+ const extra=special?'<small>专属战法 '+abilityButton('tactic',special.id,special.name)+'</small>':'';
  const grid=tacticGrid(u),upgrade=PERSONAL_UPGRADES[u.id]||MOVES[officerUpgradeId(u.id)];
  const weaponId=learnedWeaponTactic(u),weapon=weaponId&&personalTactic(u,weaponId);
  const reason=upgrade&&!weapon?.upgrade&&!grid.some(r=>r.skill.upgrade)?upgrade.trait+'未生效，'+(grid.some(r=>r.skill.name===upgrade.name)?'本分支未掌握':'当前兵种没有')+upgrade.name:'';
  return '<div class="branch-grid">'+grid.map(({skill,known})=>{
   return known?abilityButton('tactic',skill.id,skill.name,skill.upgrade?skill.baseName+'由'+skill.upgrade+'进阶为'+skill.name:''):'<span class="muted">'+esc(skill.name)+'（未掌握）</span>';
- }).join('')+'</div>'+(weapon?'<small>兵器战法 '+abilityButton('tactic',weapon.id,weapon.name)+'</small>':'')+shipLoadoutMarkup(u)+(reason?'<small>'+esc(reason)+'</small>':'');
+ }).join('')+'</div>'+extra+(weapon?'<small>兵器战法 '+abilityButton('tactic',weapon.id,weapon.name)+'</small>':'')+shipLoadoutMarkup(u)+(reason?'<small>'+esc(reason)+'</small>':'');
 }
 export function abilityOverview(kind){
  if(kind==='tactic'){
@@ -55,15 +60,24 @@ export function abilityOverview(kind){
    return {name,rows:ids.map(id=>[TACTICS_BOOK[id].name,'',TACTIC_HINTS[id],abilityReference(kind,id).groups[0].rows.map(r=>r[0]+'　'+r[2]).join('\n')])};
   });
 
+  const rows=[];
+  for(const o of scenarioOfficers){
+   const p=officerTemplate(o.id),s=TACTICS_BOOK[p?.specialTactic];
+   if(s)rows.push([s.name,'',o.name+' · '+p.sourceSkill,abilityReference(kind,s.id).groups[0].rows[0][2]]);
+  }
+  if(rows.length)groups.push({name:'名将专属',rows});
   return {overview:true,title:'战法一览',groups};
  }
  if(kind!=='trait'&&kind!=='stratagem')return null;
  const trait=kind==='trait',hints=trait?TRAIT_HINTS:STRATAGEM_HINTS;
- const sections=trait?TRAIT_GROUPS:[{name:'全部',ids:Object.keys(STRATAGEMS)}];
+ const sections=trait?TRAIT_GROUPS.map(g=>{
+  const extra=S11_TRAIT_IDS.filter(id=>g.ids.includes(TRAIT_DESIGNS[id].domain==='movement'?'lightMarch':'recruitFill')&&scenarioTrait(id));
+  return {...g,ids:[...g.ids,...extra]};
+ }):[{name:'全部',ids:Object.keys(STRATAGEMS)}];
  return {overview:true,title:trait?'特性一览':'军略一览',groups:sections.map(({name,ids})=>({name,rows:ids.map(id=>{
   const [label,,details]=abilityReference(kind,id).groups[0].rows[0];
   const names=scenarioOfficers.length?scenarioOfficers.filter(o=>officerTemplate(o.id)?.[trait?'traits':'stratagems'].includes(id)).map(o=>o.name):
    trait?Object.keys(OFFICER_ASSIGNMENTS).filter(k=>OFFICER_ASSIGNMENTS[k].traits.includes(id)).map(k=>OFFICER_DESIGNS[k].name):[];
-  return [label,'',hints[id],details+(names.length?'\n代表人物　'+names.slice(0,4).join('、'):'')];
+  return [label,'',hints[id]||{s11Wuzu:'征募增兵，失败保留八成',s11Coast:'巡备护盾翻倍，延至75天',s11Raid:'轻装提速八成',s11Rush:'急行速度翻倍'}[id],details+(names.length?'\n代表人物　'+names.slice(0,4).join('、'):'')];
  })}))};
 }

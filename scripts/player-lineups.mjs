@@ -9,10 +9,11 @@ import {appointBattleRoles} from '../battle-appointments.mjs';
 import {chooseBattleFormation} from '../battle-formations.mjs';
 
 export const opponent=parseLineupRoster('袁绍/枪/4.5/43 颜良/骑/6/40 文丑/骑/5/41 张郃/枪/4.5/42 沮授/弩/3/32 田丰/弓/3/33 审配/弩/2 高览/戟/2');
-const entry=({id,type,troops})=>({id,type,troops,level:10,retreatAt:null});
+const entry=naval=>({id,type,troops,ship})=>({id,type,troops,level:10,retreatAt:null,...(naval?{equipment:{siege:null,ship:ship||'ship'}}:{})});
 export function lineupDraft(plan,seed=198198,rival=null){
- return {...defaultCustomBattle(),seed,terrain:'land',mapId:'plain-open',battleKind:'field',limit:480,shieldPercent:0,events:[],
-   ownTroopBudget:30000,ownTeam:plan.roster.map(entry),enemyTeam:(rival?.roster??opponent).map(entry)};
+ const naval=plan.naval||rival?.naval;
+ return {...defaultCustomBattle(),seed,terrain:naval?'river':'land',mapId:naval?'river-crossing':'plain-open',battleKind:'field',limit:480,shieldPercent:0,events:[],
+   ownTroopBudget:30000,ownTeam:plan.roster.map(entry(naval)),enemyTeam:(rival?.roster??opponent).map(entry(naval))};
 }
 function check(error){if(error)throw Error(error);}
 export const counterPlan={

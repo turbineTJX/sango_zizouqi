@@ -859,29 +859,3 @@ body.battle-view{overflow:hidden}
  #deployment-guide .formation-option{font-size:13px}
  .arena-page .formation-choice header span{font-size:12px}
 }
-
-#app #lead-cue{display:grid;align-content:center;justify-items:center;gap:1px;line-height:1.2;min-width:92px;padding:3px 10px;font-size:15px}
-#app #lead-cue[hidden]{display:none}
-#lead-cue small{font-size:11px;color:var(--ui-muted)}
-#app #lead-cue.can-lead{background:var(--ui-command-active);color:var(--ui-hot-gold);box-shadow:inset 0 0 0 1px var(--ui-gilding)}
-#lead-cue.can-lead small{color:inherit}
-.lead-picker>p{margin:0 0 10px;color:var(--ui-muted);line-height:1.5}
-.lead-picker .lead-used{color:var(--ui-accent)}
-.lead-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.lead-choice{display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;color:var(--ui-paper);background:var(--ui-surface-light);border:1px solid var(--ui-line);padding:12px;line-height:1.45;font:inherit;cursor:pointer}
-.lead-choice:not(:disabled):is(:hover,:focus-visible),.lead-choice[aria-pressed=true]{border-color:var(--ui-gilding);box-shadow:inset 3px 0 var(--ui-gilding);background:var(--ui-command-active)}
-.lead-choice:disabled{cursor:default;opacity:.65}
-.lead-hero{display:flex;align-items:center;gap:10px}
-.lead-hero b,.lead-hero small{display:block}
-.lead-hero b{font-family:var(--ui-font-title);color:var(--ui-hot-gold);font-size:18px}
-.lead-hero small,.lead-rule{color:var(--ui-muted);font-size:13px;line-height:1.45}
-.lead-impact{display:flex;flex-wrap:wrap;gap:1px 1em;margin-top:auto;border-top:1px solid var(--ui-line-soft);padding-top:6px;line-height:1.5;font-size:14px}
-.lead-impact>span{max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
-@media(max-width:760px),(max-height:450px){
- #app #lead-cue{min-width:58px;padding:2px 5px;font-size:13px}
- .lead-list{gap:6px}
- .lead-choice{padding:8px;gap:4px}
- .lead-hero b{font-size:15px}
- .lead-hero small,.lead-rule,.lead-impact{font-size:12px}
-}
-@media(max-width:540px){.lead-list{grid-template-columns:minmax(0,1fr)}}

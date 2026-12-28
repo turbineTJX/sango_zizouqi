@@ -48,9 +48,10 @@ function fight(names,side,seed,types){
   validateSave(structuredClone(state));
   const hp=i=>b.sides[i].units.reduce((n,u)=>n+u.hp,0);
   const own=b.sides[side];
+  const signatures=own.units.reduce((n,u)=>n+unitTactics(u).filter(t=>t.special).reduce((m,t)=>m+(u.tacticCasts[t.id]||0),0),0);
   const upgrades=own.units.flatMap(u=>unitTactics(u).filter(t=>t.upgrade).map(t=>u.tacticCasts[t.id]||0));
   return {win:Number(b.result.winner===side),draw:Number(b.result.winner===null),margin:hp(side)-hp(1-side),
-   upgrades:upgrades.reduce((n,v)=>n+v,0),orders};
+   upgrades:upgrades.reduce((n,v)=>n+v,0),signatures,orders};
  });
 }
 const total=rows=>Object.fromEntries(Object.keys(rows[0]).map(k=>[k,rows.reduce((sum,row)=>sum+row[k],0)]));

@@ -4,7 +4,7 @@ import {fundCities} from './resource-fixtures.mjs';
 import {cityWorkLimit} from '../economy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TRAIT_DESIGNS as traits} from '../data/design/traits.mjs';
+import {TRAIT_DESIGNS as traits,S11_TRAIT_IDS} from '../data/design/traits.mjs';
 import {DOMESTIC_COOPERATION_RULES} from '../data/design/domestic-actions.mjs';
 import {OFFICER_ASSIGNMENTS as assignments} from '../data/design/assignments.mjs';
 import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
@@ -39,7 +39,7 @@ function fixture(key,id,seed=71){
 }
 function finish(f){const duration=f.a.action.remaining;for(let i=0;i<duration&&f.a.action?.id===f.actionId;i++){f.s.campaign.day++;finishDomesticDay(f.s);}return f.s.campaign.domestic.events.find(e=>e.actionId===f.actionId&&e.result.factor!==undefined);}
 test('work traits have real holders and reference current command snapshots',()=>{
- const pool=Object.entries(traits).filter(([,t])=>t.work);assert.equal(pool.length,50);
+ const pool=Object.entries(traits).filter(([id,t])=>t.work&&!S11_TRAIT_IDS.includes(id));assert.equal(pool.length,50);
  for(const [id,t]of pool){assert.ok(holders(id).length);if(t.tier==='专属')assert.equal(holders(id).length,1);for(const key of t.work.actions){assert.ok(taskTraits({id:holders(id)[0]},ACTIONS[key]).includes(id));const other=Object.values(ACTIONS).find(d=>!t.work.actions.includes(d.id));assert.ok(!taskTraits({id:holders(id)[0]},other).includes(id));}assert.ok(traitExpansionMarkdown().includes(t.name));}
  const bad=structuredClone(DESIGN_TABLES);bad.traits.marketYield.work.actions=['new-command'];assert.ok(validateDesignTables(bad).some(e=>e.includes('未知或重复内政命令')));
 });

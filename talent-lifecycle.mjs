@@ -464,7 +464,7 @@ export function validateTalent(s){
   if(p.fate){fail(['CAPTIVE','DEAD'].includes(p.status)&&factions.has(p.fate.originalFaction)&&(p.status==='DEAD'?p.fate.captor===null:factions.has(p.fate.captor))&&int(p.fate.day,day(s))&&typeof p.fate.eventId==='string'&&typeof p.fate.reason==='string');}
   if(p.fate?.transferOrigin!==undefined)fail(p.status==='CAPTIVE'&&s.cities.some(c=>c.id===p.fate.transferOrigin));
   if(p.custody){const t=p.custody;fail(p.status==='CAPTIVE'&&p.fate&&city(t.destination)&&Array.isArray(t.route)&&t.route.length>0&&t.route.length<=mapNodes(s).length&&Number.isFinite(t.progress)&&t.progress>=0&&t.progress<roadCost(s,p.cityId,t.route[0]));let from=p.cityId;for(const to of t.route){fail(Number.isFinite(roadCost(s,from,to)));from=to;}fail(from===t.destination);}
-  if(p.unit){fail(p.unit.id===p.id&&city(p.unit.homeCity));const proxy=newGame();proxy.armies=[{...proxy.armies[0],units:[p.unit],leader:p.id,advisor:p.id,}];validateSave(proxy);}
+  if(p.unit){fail(p.unit.id===p.id&&city(p.unit.homeCity));const proxy=newGame();if(s.treasureDesigns)proxy.treasureDesigns=s.treasureDesigns;proxy.armies=[{...proxy.armies[0],units:[p.unit],leader:p.id,advisor:p.id,}];validateSave(proxy);}
  }
  fail(seen.size===OFFICER_CATALOG.length,'人物池存在遗漏');
  const orders=new Set();

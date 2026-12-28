@@ -38,7 +38,7 @@ function treasureButton(id,context){
  const d=treasureDesign(id,context),rows=treasureEffectRows(d).map(([label,value])=>[label,'',value]);
  const note=treatiseNote(id,d);
  if(note)rows.splice(1,0,['取意','',note]);
- if(treasureClass(id)!=='未发现')rows.unshift(['类别','',treasureClass(id)]);
+ if(d.name===TREASURE_DESIGNS[id].name&&treasureClass(id)!=='未发现')rows.unshift(['类别','',treasureClass(id)]);
  const details={title:d.name,treasureId:id,groups:[{name:'效果',rows}]};
  return '<button class="unit-trait-name treasure-name" data-action="text-details" data-details="'+esc(JSON.stringify(details))+'">'+treasureImageMarkup(id,context)+'<span>'+esc(d.name)+' ↗'+(d.kind==='bond'?'<small>'+BOND_DESIGNS[d.bondId].name+' +'+d.bonus+'</small>':'')+'</span></button>';
 }

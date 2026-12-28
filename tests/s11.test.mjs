@@ -18,7 +18,8 @@ import {frontlineCapacity} from '../army-trait-rules.mjs';
 import {withOfficerLibrary,officerTemplate} from '../officer-catalog.mjs';
 import {OFFICER_STATS} from '../officer-library-data.mjs';
 import {officerTraits} from '../officer-traits.mjs';
-import {TRAIT_DESIGNS} from '../data/design/traits.mjs';
+import {s11Identity,S11_ELITE} from '../data/design/s11-abilities.mjs';
+import {TRAIT_DESIGNS,S11_TRAIT_IDS} from '../data/design/traits.mjs';
 import {bondCaps} from '../bonds.mjs';
 import {BOND_IDS} from '../data/design/bond-assignments.mjs';
 import {commanderStratagems,STRATAGEMS} from '../stratagems.mjs';
@@ -158,11 +159,11 @@ function checkProfiles(source,doc){
   assert.ok(validTacticLearning(u));
   assert.ok(u.tactics.every(k=>availableTactics(u).some(t=>t.id===k)));
   assert.ok(p.stratagems.every(k=>Object.hasOwn(STRATAGEMS,k)));
-  assert.ok(p.traits.every(k=>TRAIT_DESIGNS[k]&&(p.counterpart||TRAIT_DESIGNS[k].tier!=='专属')));
+  assert.ok(p.traits.every(k=>TRAIT_DESIGNS[k]&&(p.counterpart||S11_TRAIT_IDS.includes(k)||TRAIT_DESIGNS[k].tier!=='专属')));
   assert.deepEqual(bondCaps(u),u.bondGrowth.levels);
   assert.deepEqual(bondCaps(u),p.bonds,o.name);
   assert.ok(Object.keys(p.bonds).length<=4&&Object.entries(p.bonds).every(([id,n])=>BOND_IDS.includes(id)&&[1,2,3].includes(n)),o.name);
-  assert.equal(specialTacticId(u.id)??null,null,o.name);
+  assert.equal(specialTacticId(u.id),S11_ELITE.includes(s11Identity(o))?'sp11-art-'+Number(o.id.slice(4)):undefined,o.name);
  }
  const levels=[...scores].sort(([a],[b])=>a-b);
  assert.equal(levels.length,100);

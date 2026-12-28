@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>血色衣冠 · 阵容试搭</title>
+<title>血色衣冠 · 名将兵种与阵容</title>
 <style>
 :root{color-scheme:light;--ink:#1a3633;--gray:#5c6962;--gold:#a77236;--line:#d9d6c9;--red:#993e2f;--paper:#fffdf7}
 *{box-sizing:border-box}
@@ -68,21 +68,39 @@ td:nth-child(3){font-weight:bold}
 th:last-child,td:last-child{text-align:right}
 @media(max-width:850px){#guide .grid{gap:12px}#guide .tools select{font-size:14px}#guide h2{font-size:21px}th,td{padding:4px 2px;white-space:normal}table{font-size:13px}}
 @media(max-width:850px){#slots{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:1fr}#choices{max-height:44vh}header>div{flex-wrap:wrap}section{padding:13px}.slot{padding:6px;min-height:83px}.slot b{font-size:17px}#slots{gap:5px}.slot small{font-size:12px}.heading{gap:6px}}
+#guide .tools{flex-wrap:wrap;min-width:0}
+#officer-note{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:14px 0;padding:14px;background:#eff3e9;border-left:4px solid var(--gold)}
+#officer-note p{margin:3px 0}
+#officer-note b{font-size:18px}
+#officer-note small{display:block;white-space:pre-line}
+#officer-note:empty{display:none}
+#origin{color:var(--red);font-weight:bold}
+#kit-index{margin:12px 0}
+#kit-index>summary{font-weight:bold;font-size:16px}
+#kit-index button{min-height:30px;padding:4px 7px;white-space:nowrap}
+#kit-index table{width:100%}
+#kit-index td{white-space:normal}
+#kit-index td:last-child{max-width:38em}
+@media(max-width:850px){#officer-note{grid-template-columns:1fr;gap:8px}#guide .heading .tools{width:100%}#guide select{max-width:100%;flex:auto}#kit-index th:nth-child(4),#kit-index td:nth-child(4){display:none}}
 </style>
-<header><div><div><small>三国君临　／　阵容试搭</small><h1>血色衣冠 · 阵容羁绊</h1></div><select id="scenario" aria-label="选择剧本"></select></div></header>
+<header><div><div><small>三国君临　／　阵容试搭</small><h1>血色衣冠 · 名将兵种与阵容</h1></div><select id="scenario" aria-label="选择剧本"></select></div></header>
 <main>
 <section id="guide">
-<div class="heading"><h2>三国原阵与华夏变式</h2><div class="tools"><select id="group" aria-label="原阵与华夏阵"></select><select id="variant" aria-label="主阵与变式"></select></div></div>
+<div class="heading"><h2>按武将看打法</h2><div class="tools"><select id="general" aria-label="选择首发武将"></select><select id="group" aria-label="本篇势力与阵容"></select><select id="variant" aria-label="主阵与变式"></select></div></div>
+<p class="note">按本篇开局归属分组，首发主阵只计一次。换将变式与后备另列。选择其他剧本可核对实际人选和驻地。</p>
+<div id="officer-note"></div>
+<details id="kit-index"><summary>28 位名将的兵种与首发套数</summary>
+<table><thead><tr><th>名将</th><th>本部</th><th>招募</th><th>专属战法</th><th>带兵分工</th></tr></thead><tbody id="heroes"></tbody></table></details>
 <div class="grid">
 <div>
 <p id="origin" class="note"></p><h2 id="title"></h2>
 <p id="top" class="summary"></p><p id="tip"></p>
 <p id="changes" class="note"></p><p id="delta"></p><p id="difference" class="note"></p>
-<div class="commands"><p id="form"></p><p id="orders"></p></div>
+<div class="commands"><p id="form"></p><p id="orders"></p><small id="alternatives"></small></div>
 <div class="tools"><button id="download">下载本阵试战存档</button><button id="restore">恢复这套首发</button><small id="custom" role="status"></small></div>
-<small id="downloadHint">试战固定使用表中八将，对阵袁绍军。请先另存当前进度，再从游戏设置导入下载的 JSON。</small>
+<small id="downloadHint">试战固定使用表中武将，无宝物，对阵袁绍军。请先另存当前进度，再从游戏设置导入下载的 JSON。</small>
 </div>
-<div><table><thead><tr><th>阵位</th><th>三国</th><th>华夏</th><th>兵种</th><th>兵力</th></tr></thead><tbody id="seats"></tbody></table>
+<div><table><thead><tr><th>阵位</th><th>武将</th><th>兵种</th><th>适性</th><th>兵力</th></tr></thead><tbody id="seats"></tbody></table>
 <p class="note">从己方左上角起数，向右数列，向下数行。后备进场才计入羁绊。</p></div>
 </div>
 </section>

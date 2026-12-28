@@ -1,7 +1,7 @@
 import './helpers/library-statuses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {s11Template} from '../data/design/s11-abilities.mjs';
+import {s11Template,S11_ELITE} from '../data/design/s11-abilities.mjs';
 import {SP11_PEOPLE} from '../data/design/s11-openings.mjs';
 import {S11_SPECIALISTS,S11_TACTICS} from '../data/design/s11-signatures.mjs';
 import {S11_COMMANDS,S11_COMMANDERS} from '../data/design/s11-commands.mjs';
@@ -40,15 +40,17 @@ test('SP11 signature lists match the exported 特技, are named uniquely and cov
   assert.equal(roster.get(k).s11Edition,2);
  }
 });
-test('neither edition automatically activates the supplemental signature and command library',()=>{
+test('both editions enable only the selected elite tactics and keep the ten shared orders',()=>{
+ assert.equal(new Set(S11_ELITE).size,28);
  for(const edition of [1,2])for(const o of SP11_PEOPLE){
   const profile=s11Template({...o,s11Edition:edition});
-  assert.ok(!S11_TACTICS[profile?.specialTactic],o.name);
+  const expected=S11_ELITE.includes(key(o))?S11_SPECIALISTS.get(key(o)).specialTactic:undefined;
+  assert.equal(profile?.specialTactic??undefined,expected,o.name);
   assert.ok(!profile?.stratagems.some(key=>S11_COMMANDS[key]),o.name);
  }
  const h=roster.get('132韩信');
  use([h],()=>{
-  assert.equal(specialTacticId(h.id),undefined);
+  assert.equal(specialTacticId(h.id),'sp11-art-132');
   assert.deepEqual(officerStratagems(h.id),['reinforce']);
   assert.equal(STRATAGEMS['sp11-hanxin'],undefined);
  });

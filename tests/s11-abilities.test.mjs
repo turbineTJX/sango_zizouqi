@@ -67,9 +67,10 @@ test('each SP11 identity has legal personal branches, attainable upgrades and fi
     for(const [type,index] of Object.entries(FORM_BRANCH)){
      const ids=branchIds(id,type),kit=unitTactics({...u,formType:type});
      assert.ok(ids.length>=1&&ids.length<=4&&new Set(ids).size===ids.length&&ids.every(key=>BRANCHES[index].includes(key)),name+' '+type);
-     assert.deepEqual(kit.map(t=>t.id),ids);
+     assert.deepEqual(kit.map(t=>t.id),profile.specialTactic?[profile.specialTactic,...ids]:ids);
      if(other)assert.deepEqual(ids,branchIds(other,type));
      for(const t of kit){
+      if(t.special){assert.equal(t.id,profile.specialTactic);continue;}
       moves.add(t.id);
       if(t.upgrade)upgraded.add(t.id);
       assert.equal(t.name,t.id===profile.upgrade?MOVES[t.id].advanced:MOVES[t.id].name);
@@ -150,7 +151,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
  withOfficerLibrary(library(...own,...rival),()=>{
   const entries=names=>names.map(n=>({id:actor(n).id,type:actor(n).type,troops:3000,level:5,retreatAt:null}));
   const state=generateBattle({terrain:'land',seed:1227,ownTeam:entries(own),enemyTeam:entries(rival)});
-  assert.equal(state.officerDataVersion,8);
+  assert.equal(state.officerDataVersion,9);
   const b=state.battle;
   assert.equal(lockDeployment(b),null);
   assert.equal(sideBondDetails(b,0).bondRider.partnerPoints,1);
@@ -163,7 +164,7 @@ test('live partners, upgraded combat and mid-battle saves use the same scenario 
   second.status=status;
   const step=b=>stepBattle(b,{aiSides:[0,1]});
   for(let n=0;n<40&&!b.result;n++)step(b);
-  const old=structuredClone(state);old.officerDataVersion=7;
+  const old=structuredClone(state);old.officerDataVersion=8;
   const original=structuredClone(old);
   assert.throws(()=>validateSave(old),/武将数据版本/);
   assert.deepEqual(old,original);

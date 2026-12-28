@@ -481,24 +481,6 @@
       ]
     },
     {
-      "name": "血色衣冠点将",
-      "sources": [
-        "data/design/field-leads.mjs",
-        "field-leads.mjs",
-        "field-lead-view.mjs",
-        "bond-display.mjs",
-        "passives.mjs",
-        "ability-cues.mjs"
-      ],
-      "actions": [
-        "开始战斗",
-        "查阅人物与部队"
-      ],
-      "chapters": [
-        "战斗与战后"
-      ]
-    },
-    {
       "name": "战前准备与布阵",
       "sources": [
         "battle-roster.mjs",

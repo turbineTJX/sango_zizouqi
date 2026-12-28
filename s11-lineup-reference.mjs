@@ -1,10 +1,12 @@
-// Player reference only. Compare both sets of six starters using the combat scorer.
-import {s11Lineups} from './data/design/s11-lineups.mjs';
-import {scenarioOfficers} from './officer-catalog.mjs';
+// Player reference only. Count actual starters by troop and score only live formations.
+import {s11Lineups,S11_TROOP_ROLES} from './data/design/s11-lineups.mjs';
+import {scenarioOfficers,officerTemplate,OFFICER_BY_ID} from './officer-catalog.mjs';
 import {bondCaps,sideBondDetails} from './bond-state.mjs';
 import {BATTLE_FORMATIONS} from './data/design/battle-formations.mjs';
 import {STRATAGEM_DESIGNS} from './data/design/stratagems.mjs';
 import {TROOP_DESIGNS} from './data/design/troops.mjs';
+import {BRANCHES,MOVES,FORM_BRANCH} from './data/design/battle-branches.mjs';
+import {S11_TACTICS} from './data/design/s11-signatures.mjs';
 import {FIELD_BONDS} from './data/design/field-bonds.mjs';
 
 export function lineupDetails(plan){
@@ -36,30 +38,37 @@ function changeText(original,p){
 }
 export const lineupOrders=p=>p.orders.split(' ').map(id=>STRATAGEM_DESIGNS[id].name).join(' → ');
 export const lineupForm=p=>BATTLE_FORMATIONS[p.form].name;
-export const lineupSeat=(u,i)=>u.name+' '+TROOP_DESIGNS[u.type].name+' '+u.troops+(i<6?'　'+(u.x+1)+'列'+(u.y+1)+'行':'');
+export const lineupTroop=u=>TROOP_DESIGNS[u.type].name+(u.ship?'／'+TROOP_DESIGNS[u.ship].name:'');
+export function lineupSeat(u,i){
+ const o=OFFICER_BY_ID[u.id],p=officerTemplate(u.id),move=p.upgrade;
+ const family=TROOP_DESIGNS[u.type].family;
+ const active=move&&[u.type,u.ship].some(t=>t&&BRANCHES[FORM_BRANCH[t]].includes(move));
+ return u.name+' '+lineupTroop(u)+' '+('CBAS'[o.aptitudes[family]]+(u.ship?'／'+'CBAS'[o.aptitudes.ship]:''))+' '+u.troops+(active?' · '+MOVES[move].advanced:'')+
+  (i<6?'　'+(u.x+1)+'列'+(u.y+1)+'行':'');
+}
 function describe(p,base){
- const ref=p.reference,details=lineupDetails(p),main=p.key===p.id;
+ const details=lineupDetails(p),main=p.key===p.id;
  const starter=p.roster.slice(0,6),reserves=p.roster.slice(6);
- const top=full(details),different=compare(lineupDetails(ref),details);
- const from=base&&!main?compare(lineupDetails(base),details):'';
+ const alternatives=starter.flatMap(u=>officerTemplate(u.id).stratagems.filter(id=>!p.orders.split(' ').includes(id)).map(id=>u.name+'·'+STRATAGEM_DESIGNS[id].name)).join('、');
+ const top=full(details),from=base&&!main?compare(lineupDetails(base),details):'';
  const changes=base&&!main?changeText(base,p):'';
- const summary=ref.name+' · '+p.title+'　'+(top?'满档 '+top:'未满档')+'\n'+starter.map(u=>u.name).join('、');
+ const access='本篇·'+p.force+(p.recruits.length?'　需招募 '+p.recruits.join('、'):'　同势力');
+ const summary=access+(top?'　满档 '+top:'')+'\n'+starter.map(u=>u.name).join('、');
  const lines=[
   p.tip,
-  '三国原阵　'+ref.name+' · '+ref.title,
-  '岗位对应　'+ref.roster.map((u,i)=>u.name+'→'+p.roster[i].name).join('、'),
   changes?'相对主阵　'+changes:'',
   from?'换阵影响　'+from:'',
-  different?'与三国原阵的高档差异　'+different:'',
   lineupForm(p)+'　军团长 '+p.roster[p.roles[0]].name+'　军师 '+p.roster[p.roles[1]].name,
   '用令顺序　'+lineupOrders(p),
-  '首发　从我方左上角起，列从左往右，行从上往下。',
+  alternatives?'改任军团长或军师可换用　'+alternatives:'',
+  '首发　从己方左上角起数，按适性、兵数、进阶和站位列出。'+(p.naval?'全军携船，入水改用水战适性。':''),
   ...starter.map(lineupSeat),
-  '后备　'+reserves.map((u,i)=>lineupSeat(u,i+6)).join(' → ')
+  reserves.length?'后备　'+reserves.map((u,i)=>lineupSeat(u,i+6)).join(' → '):'本阵没有后备。',
+  '归属以血色衣冠本篇开局为准。其他剧本和战中招揽以当前名册为准，满档按无宝物试算。'
  ];
  const text=lines.filter(Boolean).join('\n');
- return {p,top,details,from,different,changes,summary,text,
-  row:[p.name+' · '+(main?'主阵':'变式'),'',summary,text,[ref.title,...ref.roster.map(u=>u.name),...reserves.map(u=>u.name),lineupForm(p),lineupOrders(p)].join(' ')]};
+ return {p,top,details,from,changes,summary,text,access,alternatives,
+  row:[main?p.name:p.name+' · '+p.title+'（变式）','',summary,text,[p.force,...reserves.map(u=>u.name),lineupForm(p),lineupOrders(p)].join(' ')]};
 }
 
 // The active catalog is replaced on a library switch, even in nested previews.
@@ -73,14 +82,44 @@ export function lineupGuide(){
  }
  return entries;
 }
+// 一个主阵只计一次。换位、改任、单人替补和后备都不额外增加首发套数。
+export function lineupRole(person){
+ const profile=officerTemplate(person),o=OFFICER_BY_ID[person];
+ if(!o||!profile)return null;
+ const mains=lineupGuide().filter(({p})=>p.key===p.id&&p.roster.slice(0,6).some(u=>u.id===person));
+ const native=mains.filter(({p})=>!p.recruits.length).length,extra=mains.length-native;
+ const routes=new Map();
+ for(const {p} of mains){
+  const seat=p.roster.find(u=>u.id===person);
+  const type=seat.ship?'水战':({spear:'枪兵',halberd:'戟兵',cavalry:'骑兵',archer:'弓弩'})[TROOP_DESIGNS[seat.type].family];
+  if(!routes.has(type))routes.set(type,[]);
+  routes.get(type).push(p.title);
+ }
+ const special=S11_TACTICS[profile.specialTactic];
+ const summary='本篇首发 '+mains.length+' 套（同势力 '+native+'，需招募 '+extra+'）';
+ const note=special?S11_TROOP_ROLES[o.name]:'';
+ const text=[summary,note,...[...routes].map(([kind,titles])=>kind+'　'+titles.join('、'))].filter(Boolean).join('\n');
+ return {native,extra,total:mains.length,routes,special,note,summary,text};
+}
 export function lineupGroup(person=null,opening=null){
  const entries=lineupGuide().filter(({p})=>!person||p.roster.some(u=>u.id===person));
+ const reserve=e=>Number(e.p.roster.findIndex(u=>u.id===person)>=6);
+ if(person)entries.sort((a,b)=>reserve(a)-reserve(b));
  // Compare only the player's own starters. A reserve is listed in the
- // eight-person reference but cannot fill a vacancy until it comes on.
+ // reference but cannot fill a vacancy until it comes on.
  const rows=opening?entries.map(({p,row})=>{
   const missing=p.roster.slice(0,6).filter(u=>!opening.has(u.id));
   const note=missing.length?'已有 '+(6-missing.length)+'/6　首发还缺 '+missing.map(u=>u.name).join('、'):'首发六人已齐';
   return {missing:missing.length,row:[row[0],row[1],note+'\n'+row[2],row[3],row[4]]};
  }).filter(e=>e.missing<6).sort((a,b)=>a.missing-b.missing).map(e=>e.row):entries.map(e=>e.row);
- return rows.length?{name:'阵容',search:'查三国原阵、华夏阵、武将或满档羁绊',rows}:null;
+ if(!rows.length)return null;
+ if(person&&!opening){
+  const role=lineupRole(person);
+  for(const [i,{p,row}] of entries.entries()){
+   const index=p.roster.findIndex(u=>u.id===person),seat=p.roster[index];
+   rows[i]=[row[0],row[1],(index<6?'首发':'后备')+' · '+lineupTroop(seat)+'　'+row[2],row[3],row[4]];
+  }
+  rows.unshift([OFFICER_BY_ID[person].name+' · 兵种定位','',role.summary,role.text.split('\n').slice(1).join('\n')||'本篇仅列为后备，未计入首发。']);
+ }
+ return {name:'阵容',search:'查势力、武将、兵种或阵名',rows};
 }

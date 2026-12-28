@@ -1,9 +1,9 @@
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {OFFICER_BY_ID,scenarioOfficers,officerTemplate} from './officer-catalog.mjs';
 
-import {TRAIT_DESIGNS} from './data/design/traits.mjs';
+import {TRAIT_DESIGNS,S11_TRAIT_IDS} from './data/design/traits.mjs';
 import {OFFICER_ASSIGNMENTS,TRAIT_IDS} from './data/design/assignments.mjs';
 import {workTraitIds} from './work-traits.mjs';
-export const WORK_TRAITS=Object.fromEntries(Object.entries(TRAIT_DESIGNS).filter(([id,t])=>TRAIT_IDS.includes(id)&&t.scope&&t.domain!=='command').map(([id,t])=>[id,structuredClone(t)]));
+export const WORK_TRAITS=Object.fromEntries(Object.entries(TRAIT_DESIGNS).filter(([id,t])=>[...TRAIT_IDS,...S11_TRAIT_IDS].includes(id)&&t.scope&&t.domain!=='command').map(([id,t])=>[id,structuredClone(t)]));
 export const COMMAND_TRAITS=Object.fromEntries(Object.entries(TRAIT_DESIGNS).filter(([,t])=>t.domain==='command').map(([id,t])=>[id,structuredClone(t)]));
 export const COMMAND_TRAIT_HOLDERS=Object.freeze(Object.fromEntries(Object.entries(OFFICER_ASSIGNMENTS).map(([id,a])=>[id,a.traits.filter(t=>COMMAND_TRAITS[t])]).filter(([,ids])=>ids.length)));
 export const roleTraits=(u,role)=>officerTraits(u).filter(id=>COMMAND_TRAITS[id]?.role===role);
@@ -29,6 +29,6 @@ export const taskTraits=(u,def)=>officerTraits(u).filter(id=>traitMatchesTask(WO
 // Appointments include command effects and real cooperation/discovery hooks.
 // Military roles, transport and battle traits do not supply domestic effects.
 const domesticTraitMatchesDirection=(t,defs)=>t?.domain==='domestic'&&(defs.some(def=>traitMatchesTask(t,def)||t.strategic?.effect==='treasureDiscovery'&&t.strategic.actions.includes(def.id))||defs.length>0&&(t.scope==='cooperation'||t.strategic?.effect==='crossCooperate'));
-export const domesticDirectionTraitCatalog=defs=>Object.entries(WORK_TRAITS).filter(([,t])=>domesticTraitMatchesDirection(t,defs)).map(([id,t])=>({id,...t}));
+export const domesticDirectionTraitCatalog=defs=>Object.entries(WORK_TRAITS).filter(([id,t])=>domesticTraitMatchesDirection(t,defs)&&(!S11_TRAIT_IDS.includes(id)||scenarioOfficers.some(o=>officerTemplate(o.id)?.traits.includes(id)))).map(([id,t])=>({id,...t}));
 export const domesticDirectionTraits=(u,defs)=>officerTraits(u).filter(id=>domesticTraitMatchesDirection(WORK_TRAITS[id],defs));
 export const taskTraitBonus=(u,def,key)=>u?taskTraits(u,def).reduce((n,id)=>Math.max(n,WORK_TRAITS[id][key]||0),0):0;
