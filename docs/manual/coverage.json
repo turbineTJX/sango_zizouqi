@@ -2,8 +2,8 @@
   "date": "2026-12-27",
   "workflows": 114,
   "chapters": 14,
-  "screenshots": 369,
-  "referenceHash": "f264cdbb6fa89d902522456d629084994cf04a1ed3425eb629879b56ed4e2eb0",
+  "screenshots": 371,
+  "referenceHash": "c724ff2a40508d956dc8753cfc130854938cb83c934abf477a5234b4f359d0f5",
   "items": [
     {
       "id": "action-115",
@@ -904,7 +904,9 @@
       "name": "开始战斗",
       "screenshots": [
         "battlefield",
-        "council"
+        "council",
+        "field-leads-ready",
+        "field-leads"
       ]
     },
     {

@@ -1,4 +1,6 @@
 import {validFieldBonds,validRushAdvance,savedStunDuration} from './field-save.mjs';
+import {automaticLead,officerLead,resolveLead} from './field-leads.mjs';
+export {leadOptions,leadWindow,officerLead} from './field-leads.mjs';
 import {castStart,afterTactic,singleTargets,reflectedTargets,offensive,ordinary,expandCells,tacticBond,finishTacticBond,rallyUpgrades} from './field-tactics.mjs';
 import {alive,rank,pointsOf,fieldSide,fieldUnits,baseBonus,fieldMultiplier,siegeCover,fieldGuard,turned,opponent,weakestFirst,receipt,healLimit,canFight,controlBlocked} from './field-rules.mjs';
 import {fieldEntries,syncField,fieldFatal,halfStrength,firstOffense,fieldPulse,forestTrap,commandSpend,charm} from './field-events.mjs';
@@ -68,7 +70,7 @@ import {createTacticAim,tacticAimTargets,validTacticAim} from './tactic-aim.mjs'
 import {reserveEntryCells,validReserveEntryPoint,planReserveEntriesAI} from './reserve-entry.mjs';
 import { TROOPS, unitAttributes, disciplineDuration, isRear } from './unit-stats.mjs';
 import {BATTLE_MAPS} from './data/design/battle-maps.mjs';
-import {intentIncome, hasPassive, initialPassiveState, moved as recordMovement, recordBasicAttack, passiveDamageMultiplier, passiveDamageTaken, supportMultiplier, SKILL_ROUTES, commonRouteName} from './passives.mjs';
+import {intentIncome, adjustedIntentLoss, hasPassive, initialPassiveState, moved as recordMovement, recordBasicAttack, passiveDamageMultiplier, passiveDamageTaken, supportMultiplier, SKILL_ROUTES, commonRouteName} from './passives.mjs';
 import {TACTIC_RECOVERY_STEPS,tacticUsesLeft,tacticReadyAt,tacticSlot,tacticSlotTotal,tacticUseLimit,canRestoreTactic,useRecoveryTargets,recoverTacticUses} from './tactic-tempo.mjs';
 import {changeMerit, emptyContribution, recordContribution, battleMerit, battleMeritResult, meritChangeText, validMeritGrowth} from './progression.mjs';
 import {allLearnedTacticIds,initializeTacticLearning} from './tactic-learning.mjs';
@@ -158,7 +160,7 @@ function gainIntent(unit, amount,source=null) { const before=unit.intent||0;unit
 export function lowerIntent(unit, amount, source=null,b=null) {
   if(bondBlocksEffect(b,unit,source))return 0;
   const before=unit.intent||0;
-  const adjusted=Math.round(Math.max(0,amount)*(source&&hasPassive(source,'suppress')?1.2:1)*(hasPassive(unit,'calm')?.8:1));
+  const adjusted=adjustedIntentLoss(unit,amount,source);
   unit.intent=Math.max(0,before-adjusted);return before-unit.intent;
 }
 export function skillVisual(unit) {
@@ -563,6 +565,21 @@ function prepareBattleCommand(b, command, targetId, side, selecting) {
   if(effect==='heal'&&!activeUnits(b,side).some(u=>battleWounded(u)>0))return '在场部队暂无可救治的本场伤兵';
   if(effect==='firestorm'&&(!activeUnits(b,side).length||!activeUnits(b,other).length))return '当前没有合法的火攻目标';
   return {resource,other,effect,profile,area,targets,targetId,plan};
+}
+export function issueLead(b,id,side=0){
+  return resolveLead(b,id,side,{
+    gain:gainIntent,lower:lowerIntent,heal:healWounded,credit:recordContribution,
+    strip:(u,amount)=>peachBatch(b,()=>absorbBattleShield(b,u,amount)),
+    control:(u,steps,source)=>{
+      if(!applyControl(b,u,steps,'stun',source)||!u.tacticAim)return;
+      const aim=u.tacticAim;u.tacticAim=null;
+      missTacticAim(b,u,aim,personalTactic(u,aim.skillId),true);
+    },
+    signal:(u,t,name,text,healed)=>{
+      if(!healed)combatEffect(b,u,t,true,0,'impact',{name,visual:'banner'},{text,ongoing:true});
+      Object.assign(b.effects.at(-1),{lead:true,journaled:true});
+    }
+  });
 }
 export function commandUnavailableReason(b,command,side=0){
   const prepared=prepareBattleCommand(b,command,null,side,true);
@@ -1841,6 +1858,10 @@ export function stepBattle(b, {aiSides=[1],pauseForReinforcements=!aiSides.inclu
   // the player can only respond after stepBattle returns. Finished fights do
   // not accept a last order that could alter the already resolved outcome.
   if(b.result)b.reinforcementCouncil=null;
+  if(!b.result)for(const side of sequence)if(aiSides.includes(side)){
+    const id=automaticLead(b,side);
+    if(id)issueLead(b,id,side);
+  }
   for(const side of [1,0])if(aiSides.includes(side)&&!b.result&&((side?b.enemyCommand:b).commandProgress>=COMMAND_RESOURCE.capacity||b.sides[side].field?.second)){
     const command=chooseEnemyCommand(b,battleStratagems(b,side),STRATAGEMS,side);
     if(command)issueCommand(b,command,chooseStratagemPoint(b,STRATAGEMS[command],side),side,{ai:true});
@@ -2266,6 +2287,11 @@ function validateSaveInCatalog(value, { strategic = false } = {}, referenceMap=n
     require(Array.isArray(b.effects) && b.effects.length <= 256 && b.effects.every(e => e && !e.intentOnly && unitIds.has(e.from) && unitIds.has(e.to) && number(e.damage) && typeof e.skill === 'boolean' && number(e.x, 13) && number(e.y, 7) && (e.text===undefined || text(e.text))));
     require(Array.isArray(b.comboCounts)&&b.comboCounts.length===2&&b.comboCounts.every(n=>n===0)&&Array.isArray(b.comboWindows)&&!b.comboWindows.length,'连携记录无效');
     for(const e of b.effects) {
+      if(e.lead!==undefined){
+        const issued=b.sides[e.side]?.field?.leads?.find(r=>r.id===e.from&&r.tick===b.tick);
+        require(e.lead===true&&e.skill&&e.phase==='impact'&&e.ongoing===true&&e.journaled===true&&
+          issued?.targets.includes(e.to)&&officerLead(e.from)?.name===e.label,'点将记录与战场效果不符');
+      }
       if(e.journaled!==undefined)require(typeof e.journaled==='boolean','战斗日志标记无效');
       if(e.abilityKind!==undefined||e.traitId!==undefined){const source=b.sides.flatMap(s=>s.units).find(u=>u.id===e.from);require(e.abilityKind==='trait'&&(e.ongoing===true||e.skill===false&&mechanicEntries(source).some(t=>t.id===e.traitId&&t.rule.effect==='areaBasic'))&&mechanicEntries(source).some(t=>t.id===e.traitId&&t.name===e.label),'特性发动来源无效');}
       if(e.traitEffective!==undefined)require(e.abilityKind==='trait'&&typeof e.traitEffective==='boolean','特性发动结果无效');
