@@ -48,6 +48,7 @@ import {pendingArmyAppointments} from '../postbattle-appointments.mjs';
 import {recommendArmyAppointments} from '../army-appointments.mjs';
 import {setStatus} from '../tactics.mjs';
 
+if(process.argv[2]==='field-leads'){process.argv.push('--capture');await import('./verify-field-leads-ui.mjs');process.exit(0);}
 if(process.argv[2]==='desktop'){process.argv.push('--capture');await import('./verify-desktop-manual.mjs');process.exit(0);}
 if(process.argv[2]==='navigation'){process.argv.push('--capture');await import('./verify-battle-navigation-ui.mjs');process.exit(0);}
 if(process.argv[2]==='position-support'){process.argv.push('--manual');await import('./verify-position-support-ui.mjs');process.exit(0);}

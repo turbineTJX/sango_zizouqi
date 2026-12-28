@@ -5,13 +5,14 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export const BATTLE_HELP_TOPICS={basics:'入门',controls:'操作',tactics:'用兵',statuses:'状态'};
 const row=(symbol,name,operation,effect)=>`<div class="battle-help-row"><span class="battle-help-symbol" aria-hidden="true">${symbol}</span><div><h3>${esc(name)}</h3><p>${esc(operation)}</p>${effect?`<small>${esc(effect)}</small>`:''}</div></div>`;
 const control=(symbol,...args)=>row(icon(symbol),...args);
-export function battleHelpMarkup(topic='basics',{guided=false}={}){
+export function battleHelpMarkup(topic='basics',{guided=false,leads=false}={}){
  if(!Object.hasOwn(BATTLE_HELP_TOPICS,topic))topic='basics';
  const pages={
   basics:()=>`<ol class="battle-help-steps">
    <li><h3>布阵</h3><p>拖到空格换位，拖到友军身上交换，松手即生效。</p></li>
    <li><h3>后备</h3><p>将后备拖上空格或与首发交换。拖动后备可调整出场顺序。待援部队抵达后才能上阵。</p></li>
    <li><h3>开战</h3><p>开战后锁定站位，部队自动接敌、施放战法。按空格暂停，点倍率变速。</p></li>
+   ${leads?'<li><h3>点将</h3><p>点底栏“点将”暂停并预览受影响的队伍。第 3 回合起每方可点两次，间隔 15 回合，每人限一次。点将不耗军略。</p></li>':''}
    <li><h3>军略</h3><p>军略条蓄满后可施放。范围军略需确认落点，全军军略选中即施放。</p></li>
    <li><h3>战况</h3><p>点部队暂停并查看详情，点卷轴查日志。关闭详情后点“继续战斗”。</p></li>
   </ol>${guided?'':'<button class="button secondary" data-action="battle-help-tour">跟随指引</button>'}`,
