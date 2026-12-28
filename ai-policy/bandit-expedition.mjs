@@ -10,6 +10,7 @@ import {strategicDepartureError} from './departure.mjs';
 import {strategicCityBudget} from './faction-assessment.mjs';
 import {marchItinerary} from '../strategic-movement.mjs';
 import {plannedOfficer} from '../strategic-intent.mjs';
+import {staffingOfficer} from '../strategic-staffing.mjs';
 import {cityPersonnel} from '../city-personnel.mjs';
 import {cityReserve} from '../talent-core.mjs';
 import {assessCombatForce} from '../strategic-combat-assessment.mjs';
@@ -27,7 +28,7 @@ function policy_planBanditExpedition(s,faction){
  const candidates=[];
  for(const c of s.cities.filter(c=>c.owner===faction)){
   if(s.campaign.battles.some(r=>!r.settled&&r.kind==='siege'&&r.cityId===c.id)||c.gold<cityReserve(s,c))continue;
-  const local=cityPersonnel(s,c.id),free=c.units.filter(u=>u.troops>0&&!u.mission&&!u.scouting&&c.governor!==u.id&&!plannedOfficer(s,u.id)&&!d.assignments.some(a=>a.officerId===u.id&&(a.action||['agriculture','commerce'].includes(a.direction)))&&!d.orders.some(q=>q.officerIds.includes(u.id))&&!s.campaign.diplomacy.assignments.some(a=>a.officerId===u.id)).sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id));
+  const local=cityPersonnel(s,c.id),free=c.units.filter(u=>u.troops>0&&!u.mission&&!u.scouting&&c.governor!==u.id&&!plannedOfficer(s,u.id)&&!staffingOfficer(s,u.id)&&!d.assignments.some(a=>a.officerId===u.id&&(a.action||['agriculture','commerce'].includes(a.direction)))&&!d.orders.some(q=>q.officerIds.includes(u.id))&&!s.campaign.diplomacy.assignments.some(a=>a.officerId===u.id)).sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id));
   if(free.length<=R.aiReserveUnits||local.length<3)continue;
   const budget=strategicCityBudget(s,c);if(c.gold<budget.goldNeed)continue;
   for(const camp of known){

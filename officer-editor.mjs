@@ -1,6 +1,7 @@
 import {columnHelp} from './column-help.mjs';
 import {BASE_OFFICER_CATALOG,officerLibraryCatalog,PERSONALITY_NAMES,RIGHTEOUSNESS_NAMES} from './officer-catalog.mjs';
-import {OFFICER_STATS,OFFICER_FAMILIES,emptyOfficerLibrary,officerEdit,newOfficerDocument,validateOfficerDocument,validateOfficerLibrary,mergeOfficerLibrary,customOfficerId,regionalOfficerPack,remainingOfficerSlots} from './officer-library-data.mjs';
+import {OFFICER_STATS,OFFICER_STRATEGY_FIELDS,OFFICER_FAMILIES,emptyOfficerLibrary,officerEdit,newOfficerDocument,validateOfficerDocument,validateOfficerLibrary,mergeOfficerLibrary,customOfficerId,regionalOfficerPack,remainingOfficerSlots} from './officer-library-data.mjs';
+import {strategyTraits} from './officer-strategy.mjs';
 import {openOfficerLibrary} from './officer-library.mjs';
 import {exportSaveFile} from './runtime-platform.mjs';
 import {generateCandidates,drawPortrait,drawVoice} from './random-officers.mjs';
@@ -10,6 +11,17 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const button=(action,label,extra='')=>`<button type="button" class="button secondary" data-officer-edit-action="${action}" ${extra}>${label}</button>`;
 const grades=['C','B','A','S'];
 const baseById=new Map(BASE_OFFICER_CATALOG.map(o=>[o.id,o]));
+const strategyMode=d=>d.strategyTraits?'手动设定':'自动推算';
+function strategyMarkup(d){
+ const values=strategyTraits(d);
+ return `<section class="officer-strategy">
+  <header><h3>战略倾向</h3><span data-strategy-mode>${strategyMode(d)}</span>
+   ${button('auto-strategy','恢复自动',d.strategyTraits?'':'disabled')}</header>
+  <div class="officer-editor-fields">${OFFICER_STRATEGY_FIELDS.map(([key,label])=>
+   `<label>${label}<input data-officer-edit-field="strategyTraits:${key}" type="number" min="0" max="100" step="1" required value="${esc(values[key])}"></label>`).join('')}</div>
+  <small class="ui-muted">进取越高越愿拓土，尊汉越高越倾向扶汉平乱，重情越高越看重故交。各项为 0～100 的整数，修改后整组保存。</small>
+ </section>`;
+}
 export class OfficerEditor{
  constructor({library=emptyOfficerLibrary(),storage=null,onRender=()=>{},onBack=()=>{},onMessage=()=>{},previewVoice=()=>{},stopPreview=()=>{},warning=''}={}){
   Object.assign(this,{previewVoice,stopPreview,candidates:null,needsRoll:false});
@@ -87,6 +99,7 @@ export class OfficerEditor{
    if(action==='discard-candidate')this.candidates=this.candidates.filter(o=>o!==row);
    if(action==='draw-face'&&row?.randomProfile)this.changePortrait(row);
    if(action==='draw-voice'&&row?.randomProfile)row.personality=drawVoice(row.personality);
+   if(action==='auto-strategy')delete this.draft.strategyTraits;
    if(action==='save')await this.save();
    if(action==='regional'){
     if(this.dirty)throw Error('请先保存或舍弃当前草稿，再添加地方人物');
@@ -136,9 +149,21 @@ export class OfficerEditor{
  update(input){
   const field=input.dataset.officerEditField;
   if(field.startsWith('aptitude:'))this.draft.aptitudes[field.slice(9)]=Number(input.value);
+  else if(field.startsWith('strategyTraits:')){
+   this.draft.strategyTraits??=strategyTraits(this.draft);
+   this.draft.strategyTraits[field.split(':')[1]]=input.value===''?'':Number(input.value);
+   if(this.root){
+    this.root.querySelector('[data-strategy-mode]').textContent=strategyMode(this.draft);
+    this.root.querySelector('[data-officer-edit-action="auto-strategy"]').disabled=false;
+   }
+  }
   else if(['name','courtesy','biography','type'].includes(field))this.draft[field]=input.value;
   else this.draft[field]=input.value===''?(['personality','righteousness','compatibility','sex','birthYear','deathYear'].includes(field)?null:''):Number(input.value);
   if(this.draft.randomProfile&&field==='sex')this.changePortrait(this.draft);
+  if(this.root&&!this.draft.strategyTraits){
+   const values=strategyTraits(this.draft);
+   for(const [key] of OFFICER_STRATEGY_FIELDS)this.root.querySelector(`[data-officer-edit-field="strategyTraits:${key}"]`).value=values[key];
+  }
   input.removeAttribute('aria-invalid');
   const status=this.root?.querySelector('[data-officer-save-status]');if(status)status.textContent=this.dirty?'未保存':'已保存';
  }
@@ -179,7 +204,7 @@ export class OfficerEditor{
   const d=this.draft,custom=customOfficerId(d.id),saved=this.library.officers.some(o=>o.id===d.id);
   const input=(k,label,min,max,nullable=false)=>`<label>${label}<input data-officer-edit-field="${k}" type="number" min="${min}" max="${max}" step="1" ${nullable?'':'required'} value="${esc(d[k])}"></label>`;
   const select=(k,label,items)=>`<label>${label}<select data-officer-edit-field="${k}">${items.map(([v,n])=>`<option value="${v}" ${String(d[k]??'')===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
-  return `<main class="campaign-lobby officer-editor"><header class="lobby-nav"><h1>武将编辑器</h1>${button('back','返回')}</header><div class="officer-editor-toolbar">${button('new','新建武将')}${button('random','随机武将')}${button('copy','复制新建')}${button('regional','添加汉末地方人物')}${button('import','导入')}${button('export-all','导出武将包')}<input type="file" accept=".json,application/json" data-officer-import hidden><span class="ui-muted">仅用于新局</span></div><div class="officer-editor-workspace"><aside class="ui-panel officer-editor-library"><div class="officer-editor-search"><label>查找<input type="search" data-officer-search value="${esc(this.query)}" placeholder="姓名、字或编号"></label><label>范围<select data-officer-filter>${[['all','全部武将'],['edited','已修改'],['custom','自建武将']].map(([id,label])=>`<option value="${id}" ${this.filter===id?'selected':''}>${label}</option>`).join('')}</select></label></div><div data-officer-directory>${this.directoryMarkup()}</div></aside><section class="ui-panel officer-editor-detail"><div class="ui-panel-header"><h2>${esc(d.name)}</h2><span data-officer-save-status role="status">${this.dirty?'未保存':saved?'已保存':'默认资料'}</span></div><div class="officer-editor-form">${this.confirmationMarkup()}${randomProfileMarkup(d)}${this.warning?`<p class="officer-editor-error" role="alert">${esc(this.warning)}</p>`:''}<div class="officer-editor-fields"><label>姓名<input type="text" maxlength="20" required data-officer-edit-field="name" value="${esc(d.name)}"></label><label>字<input type="text" maxlength="20" data-officer-edit-field="courtesy" value="${esc(d.courtesy)}"></label>${select('sex','性别',[...d.randomProfile?[]:[['','未载']],[0,'男'],[1,'女']])}</div><div class="officer-editor-stats">${OFFICER_STATS.map(([k,n])=>input(k,n,0,100)).join('')}</div><h3>兵种适性</h3><div class="officer-editor-aptitudes">${OFFICER_FAMILIES.map(([k,n])=>`<label>${n}<select data-officer-edit-field="aptitude:${k}">${grades.map((g,v)=>`<option value="${v}" ${d.aptitudes[k]===v?'selected':''}>${g}</option>`).join('')}</select></label>`).join('')}</div><div class="officer-editor-fields">${select('type','常用兵种',OFFICER_FAMILIES)}${select('personality','性格',[...d.randomProfile?[]:[['','未载'],[0,'未设置']],...Object.entries(PERSONALITY_NAMES)])}${select('righteousness','义理',[['','未载'],[0,'未设置'],...Object.entries(RIGHTEOUSNESS_NAMES)])}${input('compatibility','相性',0,149,true)}${input('birthYear','出生年',0,999,true)}${input('deathYear','死亡年',0,999,true)}</div><label>人物生平<textarea rows="6" maxlength="6000" data-officer-edit-field="biography">${esc(d.biography)}</textarea></label></div><footer class="ui-panel-footer officer-editor-footer"><button type="button" class="button primary" data-officer-edit-action="save">保存</button>${button('export','导出此将')}${custom?button('delete','删除'):button('reset','恢复默认')}</footer></section></div></main>`;
+  return `<main class="campaign-lobby officer-editor"><header class="lobby-nav"><h1>武将编辑器</h1>${button('back','返回')}</header><div class="officer-editor-toolbar">${button('new','新建武将')}${button('random','随机武将')}${button('copy','复制新建')}${button('regional','添加汉末地方人物')}${button('import','导入')}${button('export-all','导出武将包')}<input type="file" accept=".json,application/json" data-officer-import hidden><span class="ui-muted">仅用于新局</span></div><div class="officer-editor-workspace"><aside class="ui-panel officer-editor-library"><div class="officer-editor-search"><label>查找<input type="search" data-officer-search value="${esc(this.query)}" placeholder="姓名、字或编号"></label><label>范围<select data-officer-filter>${[['all','全部武将'],['edited','已修改'],['custom','自建武将']].map(([id,label])=>`<option value="${id}" ${this.filter===id?'selected':''}>${label}</option>`).join('')}</select></label></div><div data-officer-directory>${this.directoryMarkup()}</div></aside><section class="ui-panel officer-editor-detail"><div class="ui-panel-header"><h2>${esc(d.name)}</h2><span data-officer-save-status role="status">${this.dirty?'未保存':saved?'已保存':'默认资料'}</span></div><div class="officer-editor-form">${this.confirmationMarkup()}${randomProfileMarkup(d)}${this.warning?`<p class="officer-editor-error" role="alert">${esc(this.warning)}</p>`:''}<div class="officer-editor-fields"><label>姓名<input type="text" maxlength="20" required data-officer-edit-field="name" value="${esc(d.name)}"></label><label>字<input type="text" maxlength="20" data-officer-edit-field="courtesy" value="${esc(d.courtesy)}"></label>${select('sex','性别',[...d.randomProfile?[]:[['','未载']],[0,'男'],[1,'女']])}</div><div class="officer-editor-stats">${OFFICER_STATS.map(([k,n])=>input(k,n,0,100)).join('')}</div><h3>兵种适性</h3><div class="officer-editor-aptitudes">${OFFICER_FAMILIES.map(([k,n])=>`<label>${n}<select data-officer-edit-field="aptitude:${k}">${grades.map((g,v)=>`<option value="${v}" ${d.aptitudes[k]===v?'selected':''}>${g}</option>`).join('')}</select></label>`).join('')}</div><div class="officer-editor-fields">${select('type','常用兵种',OFFICER_FAMILIES)}${select('personality','性格',[...d.randomProfile?[]:[['','未载'],[0,'未设置']],...Object.entries(PERSONALITY_NAMES)])}${select('righteousness','义理',[['','未载'],[0,'未设置'],...Object.entries(RIGHTEOUSNESS_NAMES)])}${input('compatibility','相性',0,149,true)}${input('birthYear','出生年',0,999,true)}${input('deathYear','死亡年',0,999,true)}</div>${strategyMarkup(d)}<label>人物生平<textarea rows="6" maxlength="6000" data-officer-edit-field="biography">${esc(d.biography)}</textarea></label></div><footer class="ui-panel-footer officer-editor-footer"><button type="button" class="button primary" data-officer-edit-action="save">保存</button>${button('export','导出此将')}${custom?button('delete','删除'):button('reset','恢复默认')}</footer></section></div></main>`;
  }
 }
 export async function createOfficerEditor(options={}){

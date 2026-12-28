@@ -7,6 +7,7 @@ import {readQueryCache} from '../read-query-scope.mjs';
 import {cityForce} from '../city-units.mjs';
 import {residentOfficer} from '../city-personnel.mjs';
 import {cityFoodReserve} from '../domestic-state.mjs';
+import {strategyTraits} from '../officer-strategy.mjs';
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {factionLord,cityReserve} from '../talent-core.mjs';
 import {offensivePlans,plannedGrain} from '../strategic-intent.mjs';
@@ -40,7 +41,10 @@ export function factionStrategicProfile(s,faction){
  const judgment=stat('leadership')*OFFENSIVE.judgmentLeadershipWeight+stat('intellect')*(1-OFFENSIVE.judgmentLeadershipWeight);
  const approach=s.campaign.ai?.factions?.[faction]?.approach??'balanced';
  const style=FACTION_STRATEGIES[approach]?.style||disposition;
- return {lordId:id,name:lord?.name||'君主',personality:[1,2,3,4].includes(lord?.personality)?lord.personality:3,leadership:stat('leadership'),intellect:stat('intellect'),politics:stat('politics'),style,approach,judgment,errorBound:(1-judgment/100)*OFFENSIVE.maxEstimateError,developmentWeight:.75+stat('politics')/100};
+ // Army and garrison records carry combat stats only. Read the ruler's
+ // preferences from this campaign's active officer catalogue in every post.
+ const ruler=OFFICER_BY_ID[id]??lord;
+ return {lordId:id,traits:strategyTraits(ruler),manualTraits:!!ruler?.strategyTraits,scenarioId:s.campaign.scenarioId,name:lord?.name||'君主',personality:[1,2,3,4].includes(lord?.personality)?lord.personality:3,leadership:stat('leadership'),intellect:stat('intellect'),politics:stat('politics'),style,approach,judgment,errorBound:(1-judgment/100)*OFFENSIVE.maxEstimateError,developmentWeight:.75+stat('politics')/100};
 }
 export function occupationRoster(s,c){
  const outgoing=s.campaign.domestic.orders.filter(q=>q.faction===c.owner&&q.cityId===c.id&&q.target!==c.id&&['transfer','expedition','march'].includes(q.kind));

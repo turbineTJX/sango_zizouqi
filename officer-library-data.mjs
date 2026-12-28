@@ -9,6 +9,7 @@ const maxRecords=Object.keys(OFFICER_DESIGNS).length+CUSTOM_OFFICER_LIMIT;
 export const remainingOfficerSlots=rows=>CUSTOM_OFFICER_LIMIT-rows.filter(o=>customOfficerId(o.id)).length;
 
 export const OFFICER_STATS=[['leadership','统率'],['force','武力'],['intellect','智力'],['politics','政治'],['charm','魅力']];
+export const OFFICER_STRATEGY_FIELDS=[['initiative','进取'],['han','尊汉'],['attachment','重情']];
 export const OFFICER_FAMILIES=[['spear','枪兵'],['halberd','戟兵'],['cavalry','骑兵'],['archer','弓兵']];
 export const EQUIPMENT_APTITUDES=[['siege','兵器'],['ship','舰船']];
 export function officerYear(o,field){
@@ -25,6 +26,7 @@ const integer=(value,min,max,label,nullable=false)=>{if(nullable&&value===null)r
 const text=(value,max,label,required=false)=>{if(typeof value!=='string'||value.length>max||required&&!value.trim()||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value))fail(`${label}${required?'不能为空，且':''}最多 ${max} 字`);if(label!=='生平'&&/[<>"'&\r\n\t]/.test(value))fail(`${label}不能包含换行或 < > " ' &`);return value.trim();};
 export function officerEdit(source){
  const result={id:source.id,...Object.fromEntries(OFFICER_EDIT_FIELDS.map(k=>[k,structuredClone(source[k]??(k==='biography'?'':null))]))};
+ if(source.strategyTraits)result.strategyTraits=structuredClone(source.strategyTraits);
  if(source.randomProfile)result.randomProfile=structuredClone(source.randomProfile);
  return result;
 }
@@ -43,7 +45,7 @@ export function validateOfficerDocument(value){
 export const s11OfficerId=id=>typeof id==='string'&&/^s11-(?:[0-7]\d{2}|8[0-4]\d)$/.test(id);
 function validateRecord(value,imported,legacy=false){
  if(!value||typeof value!=='object'||Array.isArray(value)||!(imported?s11OfficerId(value.id):Object.hasOwn(OFFICER_DESIGNS,value.id)||customOfficerId(value.id)))fail('武将编号无效');
- if(Object.keys(value).some(k=>k!=='id'&&k!=='randomProfile'&&!OFFICER_EDIT_FIELDS.includes(k)))fail('武将含有不支持的字段');
+ if(Object.keys(value).some(k=>k!=='id'&&k!=='randomProfile'&&k!=='strategyTraits'&&!OFFICER_EDIT_FIELDS.includes(k)))fail('武将含有不支持的字段');
  const d={id:value.id,name:text(value.name,20,'姓名',true),courtesy:text(value.courtesy,20,'字')};
  for(const [k,label]of OFFICER_STATS)d[k]=integer(value[k],0,legacy?120:100,label);
  for(const [k,max,label]of [['personality',4,'性格'],['righteousness',5,'义理'],['compatibility',149,'相性'],['sex',1,'性别']])d[k]=integer(value[k],0,max,label,true);
@@ -56,6 +58,14 @@ function validateRecord(value,imported,legacy=false){
  if(!value.aptitudes||Object.keys(value.aptitudes).length!==fields.length)fail('请填写完整的兵种适性');
  d.aptitudes=Object.fromEntries(fields.map(([k,label])=>[k,integer(value.aptitudes[k],0,3,label+'适性')]));
  text(value.biography,6000,'生平');d.biography=value.biography;
+ // Omission keeps the campaign's automatic calculation. A manual profile
+ // always carries all three values, including deliberate zeroes.
+ if(Object.hasOwn(value,'strategyTraits')){
+  const p=value.strategyTraits;
+  if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==OFFICER_STRATEGY_FIELDS.length||
+     !OFFICER_STRATEGY_FIELDS.every(([key])=>Object.hasOwn(p,key)))fail('战略倾向须完整填写进取、尊汉、重情');
+  d.strategyTraits=Object.fromEntries(OFFICER_STRATEGY_FIELDS.map(([key,label])=>[key,integer(p[key],0,100,label)]));
+ }
  if(Object.hasOwn(value,'randomProfile')){
   const p=value.randomProfile,range=GENERIC_FACE_RANGES[d.sex];
   if(!customOfficerId(d.id)||REGIONAL_BY_ID[d.id]||!p||Object.keys(p).sort().join(',')!=='cityId,portrait,template'

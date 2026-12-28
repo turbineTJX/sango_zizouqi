@@ -32,7 +32,7 @@ import {recordOfficerActivities} from './officer-activity.mjs';
 import {requestFactionOrder} from './strategic-orders.mjs';
 import {diplomaticRetreat} from './strategic-retreat.mjs';
 import {diplomaticRoute,beginMission,beginReturn,escortedCaptive,updateEscortedPosition,validateDiplomaticMission} from './diplomatic-travel.mjs';
-import {emit,closePendingReports,cancelUnsignedProposal,declareDiplomaticWar} from './diplomatic-operations.mjs';
+import {emit,closePendingReports,cancelUnsignedProposal,declareDiplomaticWar,clearDiplomaticAppointments} from './diplomatic-operations.mjs';
 import {factions,lordCity,diplomaticResources,context,leg,mutual,terms,cityTransferError,clauseError,reviewFinalProposal,signProposal,prepareDiplomaticAssignment} from './diplomatic-proposals.mjs';
 import {mapNode as town} from './road-network.mjs';
 
@@ -44,6 +44,7 @@ export {diplomaticAIPlan} from './ai-policy/diplomatic-appointments.mjs';
 
 import {exchangeDispatches,dispatchText} from './strategic-vision.mjs';
 import {openingDiplomacy} from './data/design/diplomacy-rules.mjs';
+import {HAN_COURT,HAN_MANDATE,YELLOW_TURBANS} from './data/design/han-commands.mjs';
 
 // Only this layer coordinates turn planning, contract execution and deferred orders.
 const newDiplomaticPolicy=()=>({goal:'auto',target:null,goldReserve:R.goldReserve,grainReserve:R.grainReserve,manpowerReserve:R.manpowerReserve,feeBudget:R.feeBudget,fees:0,feeTurn:0});
@@ -67,9 +68,32 @@ export function initializeDiplomacy(s){
   const a=spec.factionMap?.[row.a]??row.a,b=spec.factionMap?.[row.b]??row.b,pair=diplomaticPair(a,b);
   d.wars[pair]={active:row.state==='war',day:s.campaign.day};d.relations[pair]=row.relation;
   if(row.state==='war'||row.state==='neutrality')continue;
-  const sites={[a]:lordCity(s,a).id,[b]:lordCity(s,b).id},clauses=mutual(row.state,a,b,row.days).map((c,i)=>({...c,id:i+1,status:'active',effectiveDay:s.campaign.day,untilDay:s.campaign.day+row.days-1}));
-  const p={id:d.nextId++,version:1,initial:true,factions:[a,b],officerId:factionLord(s,a),direction:'negotiation',goal:'auto',sites,clauses,status:'signed',approvals:{},createdDay:s.campaign.day,expiresDay:s.campaign.day+row.days,workDays:0,progress:0,expenses:{},attempts:0,reason:'剧本初始外交',escrow:[],receivers:{},signedDay:s.campaign.day,deadline:s.campaign.day+row.days,meritAwards:{effective:null,fulfilled:null}};
-  p.signedTerms=terms({...p,clauses:p.clauses.map(({status,effectiveDay,untilDay,...c})=>c)});for(const f of p.factions)p.approvals[f]={version:1,day:s.campaign.day,controller:isPlayerControlled(s,f)?'player':'ai',terms:p.signedTerms};d.contracts.push(p);
+  foundingTreaty(s,a,b,row.state,row.days,'剧本初始外交');
+ }
+}
+function foundingTreaty(s,a,b,state,days,reason){
+ const {day,diplomacy:d}=s.campaign;
+ const sites=Object.fromEntries([a,b].map(f=>[f,lordCity(s,f)?.id??s.cities.find(c=>c.owner===f).id]));
+ const clauses=mutual(state,a,b,days).map((c,i)=>({...c,id:i+1,status:'active',effectiveDay:day,untilDay:day+days-1}));
+ const p={id:d.nextId++,version:1,initial:true,factions:[a,b],officerId:factionLord(s,a),direction:'negotiation',goal:'auto',sites,clauses,status:'signed',approvals:{},createdDay:day,expiresDay:day+days,workDays:0,progress:0,expenses:{},attempts:0,reason,escrow:[],receivers:{},signedDay:day,deadline:day+days,meritAwards:{effective:null,fulfilled:null}};
+ p.signedTerms=terms({...p,clauses:p.clauses.map(({status,effectiveDay,untilDay,...c})=>c)});
+ for(const f of p.factions)p.approvals[f]={version:1,day,controller:isPlayerControlled(s,f)?'player':'ai',terms:p.signedTerms};
+ d.contracts.push(p);
+}
+
+// A delegated command inherits only the court's ongoing rebellion, never
+// its other wars. A regular, expiring pact can be broken or renewed normally.
+export function registerHanCommandDiplomacy(s,faction){
+ const {day,diplomacy:d,revolts}=s.campaign;
+ const rebels=diplomaticPair(faction,YELLOW_TURBANS);
+ if(factionsHostile(s,HAN_COURT,YELLOW_TURBANS)){
+  d.wars[rebels]={active:true,day};d.relations[rebels]=0;
+ }
+ const peers=revolts.foundings.filter(r=>r.kind==='mandate'&&r.id!==faction).map(r=>r.id);
+ for(const f of [HAN_COURT,...peers]){
+  if(!s.cities.some(c=>c.owner===f))continue;
+  d.relations[diplomaticPair(faction,f)]=f===HAN_COURT?75:55;
+  foundingTreaty(s,faction,f,'nonaggression',HAN_MANDATE.truceEnd-day+1,'奉诏分镇，协力平乱');
  }
 }
 
@@ -149,6 +173,9 @@ function advanceMission(s,u){
     const saved=s.cities.find(t=>t.units.includes(u));
     if(saved)saved.manpower+=u.troops+u.wounded;
     u.troops=0;u.wounded=0;delete u.mission;
+    // The envoy lost this posting, even if he escapes to a friendly city.
+    // A carrier may have a separate, suspended posting which must survive.
+    if(m.purpose==='envoy'&&diplomaticAssignment(s,u.id)?.projectId===m.projectId)clearDiplomaticAppointments(s,[u.id]);
     resolveOfficerLoss(s,{unit:u,faction:m.faction,location:from,enemy:hit.faction,eventId,edge,reason:m.cargo||captive?'外交押运遇敌':'使臣出行遇敌'});
     if(p.signedDay!==undefined)failContract(s,p,p.factions.includes(hit.faction)?'外交人员遭对方截获':'外交人员遭第三方截获');
     else if(['outbound','negotiating','pending','approved'].includes(p.status)){

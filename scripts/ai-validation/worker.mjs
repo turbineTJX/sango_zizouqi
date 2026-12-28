@@ -95,7 +95,7 @@ async function campaign() {
     s = validateCampaign(JSON.parse(await readFile(join(task.previous, 'campaign-save.json'), 'utf8')));
     assert.equal(s.campaign.day, acc.completedDay);
   } else {
-    s = newCampaign(task.seed, task.scenario, 'cao', { allAI: true });
+    s = newCampaign(task.seed, task.scenario, spec.factions.includes('cao') ? 'cao' : spec.factions[0], { allAI: true });
     assert.equal(s.campaign.day, 1);
     acc = { scenario: task.scenario, seed: task.seed, sourceHash: task.sourceHash, freshOrigin: true,
       startDay: 1, completedDay: 1, hunger: 0, exposure: 0, troopExposure: 0, checkpoints: 0,

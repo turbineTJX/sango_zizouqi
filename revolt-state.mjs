@@ -3,8 +3,9 @@ import {registerRuntimeFaction} from './faction-registry.mjs';
 import {nationalScenario} from './national-scenarios.mjs';
 import {isMainCity} from './city-classification.mjs';
 import {REVOLT_RULES as R} from './data/design/talent-loyalty.mjs';
+import {HAN_COMMANDS,HAN_COURT,HAN_MANDATE} from './data/design/han-commands.mjs';
 
-export const revoltKinds=Object.freeze({governor:'据城反叛',conquest:'领兵自立',frontier:'占地自立',departure:'出走起兵'});
+export const revoltKinds=Object.freeze({governor:'据城反叛',conquest:'领兵自立',frontier:'占地自立',departure:'出走起兵',mandate:'奉诏分镇'});
 export function officerAmbition(id){
  const u=OFFICER_BY_ID[id];
  if(!u)return 0;
@@ -14,7 +15,7 @@ export function officerAmbition(id){
 }
 export function revoltWarning(s,c,id){
  const w=s.campaign.revolts?.warnings[id];
- return !!w&&w.parent===c.owner&&w.city===c.id;
+ return !!w&&w.kind!=='mandate'&&w.parent===c.owner&&w.city===c.id;
 }
 export const newRevolts=seed=>({seed:(seed^0x7db57a1b)>>>0,foundings:[],commands:{},warnings:{},parties:[],lastDay:0});
 export function campaignFactions(c){
@@ -52,18 +53,20 @@ export function validateRevolts(s,fail){
  const map=v=>v&&typeof v==='object'&&!Array.isArray(v),date=n=>Number.isSafeInteger(n)&&n>0&&n<=c.day;
  const officer=id=>typeof id==='string'&&Object.hasOwn(OFFICER_BY_ID,id);
  const cities=new Set(s.cities.filter(isMainCity).map(x=>x.id)),ids=new Set(nationalScenario(c.scenarioId).factions);
+ const validMandate=(leader,row,leadTime)=>row.kind!=='mandate'||c.scenarioId==='yellow-184'&&row.parent===HAN_COURT&&
+  row.day<=HAN_MANDATE.lastDay&&HAN_COMMANDS.some(q=>q.leader===leader&&q.seats.includes(row.city)&&row.day>=q.first+leadTime);
  check(map(r)&&Number.isSafeInteger(r.seed)&&r.seed>=0&&r.seed<=0xffffffff&&Array.isArray(r.foundings)&&map(r.commands)&&map(r.warnings)&&
   Array.isArray(r.parties)&&Number.isSafeInteger(r.lastDay)&&r.lastDay>=0&&r.lastDay<=c.day&&r.lastDay%10===0);
  let last=0;
  for(const [i,row] of r.foundings.entries()){
   check(map(row)&&Object.keys(row).length===6&&officer(row.leader)&&date(row.day)&&row.day%10===0&&row.day>=last&&
-   cities.has(row.city)&&ids.has(row.parent)&&Object.hasOwn(revoltKinds,row.kind)&&house(row,i).id===row.id&&!ids.has(row.id));
+   cities.has(row.city)&&ids.has(row.parent)&&Object.hasOwn(revoltKinds,row.kind)&&validMandate(row.leader,row,10)&&house(row,i).id===row.id&&!ids.has(row.id));
   ids.add(row.id);last=row.day;
  }
  for(const [city,x] of Object.entries(r.commands))check(cities.has(city)&&map(x)&&Object.keys(x).length===4&&officer(x.leader)&&
   date(x.day)&&ids.has(x.faction)&&typeof x.neutral==='boolean');
  for(const [leader,w] of Object.entries(r.warnings))check(officer(leader)&&map(w)&&Object.keys(w).length===4&&date(w.day)&&w.day%10===0&&
-  cities.has(w.city)&&ids.has(w.parent)&&Object.hasOwn(revoltKinds,w.kind));
+  cities.has(w.city)&&ids.has(w.parent)&&Object.hasOwn(revoltKinds,w.kind)&&validMandate(leader,w,0));
  const travelling=new Set(),free=new Map(c.domestic.people.filter(p=>p.status==='FREE').map(p=>[p.id,p]));
  for(const q of r.parties){
   check(map(q)&&Object.keys(q).length===4&&date(q.day)&&q.day%10===0&&ids.has(q.parent)&&cities.has(q.target)&&

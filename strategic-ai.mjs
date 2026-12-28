@@ -31,6 +31,7 @@ import {personnelRouteDays} from './personnel-journey.mjs';
 import {troopTypes,equipmentTypes,canEquip,equipmentCost} from './troop-equipment.mjs';
 import {cityIntelligence,cityObservation,visionEnabled,cityVisible,intelligenceWorld,withIntelligenceQueries,supplyRoutingWorld} from './strategic-vision.mjs';
 import {planStrategicScouting,waitingForStrategicScout} from './strategic-scouting-ai.mjs';
+import {formingCommand,hanFront,frontierProfile} from './ai-policy/han-fronts.mjs';
 import {committedAssaultHolds,frontierPreference,regionalPreference,validApproach} from './ai-policy/faction-methods.mjs';
 import {scoutAssignment} from './scouting-state.mjs';
 import {MOVEMENT_RULES} from './data/design/movement-rules.mjs';
@@ -399,7 +400,7 @@ function occupationReinforcements(s,c){
 }
 function availableUnits(s,c,{ignoreConcentration=false,militaryRank=false,defenseTarget=null}={}){
  return withPlanningQueries(s,()=>{
- const a=cityForce(c),available=a.units.filter(u=>u.troops>0&&!busy(s,u.id,false,ignoreConcentration));
+ const a=cityForce(c),available=a.units.filter(u=>u.troops>0&&(defenseTarget||!formingCommand(s,c,u.id))&&!busy(s,u.id,false,ignoreConcentration));
  const ranked=militaryRank?available.map(u=>({u,power:strategicPower(s,plannedCombatForce(s,c,[u]))})).sort((a,b)=>b.power-a.power||a.u.id.localeCompare(b.u.id)).map(x=>x.u)
   :rankOfficerCandidates(s,available,{task:'expedition',city:c.id}).map(x=>x.unit);
  const selected=[],need=Math.max(0,reserveNeed(s,c,observeStrategicThreat(s,c),defenseTarget));
@@ -838,13 +839,16 @@ function reviewPlan(s,faction,defenseShortfalls){
  context.defenseShortfalls=defenseShortfalls;
  const victoryAssessment=planVictoryStrategy(context,previous.victory);
  const focus=victoryAssessment.victory.focus;
+ const profile=frontierProfile(s,context,factionStrategicProfile(s,faction));
+ const front=hanFront(context,profile);
+ const priority=(id,from)=>(victoryAssessment.targets[id]?.score||0)+(front(from,id)?.score||0);
  // Information is a prerequisite to choosing a method, not a reward for
  // already having a sufficient army. Observe the selected strategic front
  // before reserving combat officers, even while development is still needed.
  const observationFronts=[...new Set(s.cities.filter(c=>c.owner===faction).flatMap(c=>neighbors(s,c.id)))].filter(id=>{
   const owner=cityObservation(s,id,faction)?.owner;
   return owner!==faction&&!diplomaticProtection(s,faction,owner)&&!diplomaticProtection(s,owner,faction);
- }).sort((a,b)=>Number(b===focus?.targetCity)-Number(a===focus?.targetCity)||(victoryAssessment.targets[b]?.score||0)-(victoryAssessment.targets[a]?.score||0)||a.localeCompare(b)).slice(0,2);
+ }).sort((a,b)=>(front(null,b)?.score||0)-(front(null,a)?.score||0)||Number(b===focus?.targetCity)-Number(a===focus?.targetCity)||(victoryAssessment.targets[b]?.score||0)-(victoryAssessment.targets[a]?.score||0)||a.localeCompare(b)).slice(0,2);
  planStrategicScouting(s,faction,{prospectiveTarget:focus?.targetCity,prospectiveTargets:observationFronts});
  const cities=s.cities.filter(c=>c.owner===faction&&!besieged(s,c.id)),pool=withPlanningQueries(s,()=>new Map(cities.map(c=>[c.id,availableUnits(s,c,{ignoreConcentration:true,militaryRank:true}).filter(recovered)]))),options=[],goals=[],admission=[];
  const tempo=assessWarTempo(context,pool),canPlan=!existing||policy.approach!=='guard'&&running.length<tempo.operationLimit&&running.every(p=>p.phase==='attack')&&!context.critical;
@@ -867,7 +871,7 @@ function reviewPlan(s,faction,defenseShortfalls){
    return {...x,empty,visible:empty&&cityVisible(s,x.target.id,faction),
     distance:path?path.reduce((n,id,i)=>n+roadCost(routeView,i?path[i-1]:x.staging.id,id),0):Infinity};
   })
-  .sort((a,b)=>Number(b.target.id===previous.goal?.targetCity)-Number(a.target.id===previous.goal?.targetCity)||Number(b.empty)-Number(a.empty)||(victoryAssessment.targets[b.target.id]?.score||0)-(victoryAssessment.targets[a.target.id]?.score||0)||a.distance-b.distance||b.target.commerce-a.target.commerce||a.target.id.localeCompare(b.target.id)||a.staging.id.localeCompare(b.staging.id));
+  .sort((a,b)=>Number(b.target.id===previous.goal?.targetCity)-Number(a.target.id===previous.goal?.targetCity)||Number(b.empty)-Number(a.empty)||priority(b.target.id,b.staging.id)-priority(a.target.id,a.staging.id)||a.distance-b.distance||b.target.commerce-a.target.commerce||a.target.id.localeCompare(b.target.id)||a.staging.id.localeCompare(b.staging.id));
  const orderedPairs=coordinationPairs(s,faction,pairs,PLANNING.pairLimit);
  // Candidate fronts often draw the same ranked units from a depot.
  // The estimates below expire when this read-only comparison ends.
@@ -1113,10 +1117,10 @@ function reviewPlan(s,faction,defenseShortfalls){
   const assigned=s.campaign.scouting.tasks.find(t=>t.faction===faction&&t.targetCity===method.target);
   if(assigned){rememberOperationObservation(s,method);recordFactionMethod(s,{...method,taskId:assigned.id,continued:before.has(assigned.id)});}
  }
- policy.strategy=chooseFactionStrategy(context,factionStrategicProfile(s,faction),previous,goals,{activePlan:existing,force:previous.critical!==context.critical,algorithms:ai.algorithms,admission,temperament:policy.temperament});
+ policy.strategy=chooseFactionStrategy(context,profile,previous,goals,{activePlan:existing,force:previous.critical!==context.critical,algorithms:ai.algorithms,admission,temperament:policy.temperament});
  if(existing&&!canPlan)return;
  options.sort((a,b)=>b.score-a.score||a.target.id.localeCompare(b.target.id)||a.staging.id.localeCompare(b.staging.id));
- const goal=existing?chooseFactionStrategy(context,factionStrategicProfile(s,faction),{...previous,goal:null,trace:[]},goals.filter(g=>g.ready),{force:true,algorithms:ai.algorithms,admission,temperament:policy.temperament}).goal:policy.strategy.goal;
+ const goal=existing?chooseFactionStrategy(context,profile,{...previous,goal:null,trace:[]},goals.filter(g=>g.ready),{force:true,algorithms:ai.algorithms,admission,temperament:policy.temperament}).goal:policy.strategy.goal;
  if(!existing)adoptConcentration(s,faction,goals.find(g=>g.candidateId===goal?.candidateId));
  const best=goal?.kind==='capture'&&options.find(o=>o.candidateId===goal.candidateId&&(!existing||o.ready));if(!best){
   for(const m of frontlineMissions(s,faction))if(!goals.some(g=>g.staging===m.cityId&&g.targetCity===m.target&&g.forecast?.feasible)){
@@ -1245,7 +1249,7 @@ function mobilizationCandidate(s,faction,{staging,target},cities,context,victory
  const donors=cities.filter(c=>c.id!==staging.id&&rearOperatingSurplus(s,c)).sort((a,b)=>Math.hypot(a.x-staging.x,a.y-staging.y)-Math.hypot(b.x-staging.x,b.y-staging.y)||a.id.localeCompare(b.id));
  for(const from of donors){
   const route=safeStrategicTransportRoute(view,from.id,staging.id,faction);if(!route)continue;
-  const eligible=cityPersonnel(s,from.id).filter(o=>!o.army&&!o.destination&&!o.unit.troops&&!o.unit.wounded&&!o.unit.mission&&!o.unit.scouting&&!busy(s,o.unit.id)&&canRefill(staging,o.unit)&&mayReleaseRearWorker(s,from,o.unit.id,{afterWork:true,operationalDemand:true})&&!economicStaffingError(s,from,[o.unit.id]));
+  const eligible=cityPersonnel(s,from.id).filter(o=>!o.army&&!o.destination&&!o.unit.troops&&!o.unit.wounded&&!o.unit.mission&&!o.unit.scouting&&!formingCommand(s,from,o.unit.id)&&!busy(s,o.unit.id)&&canRefill(staging,o.unit)&&mayReleaseRearWorker(s,from,o.unit.id,{afterWork:true,operationalDemand:true})&&!economicStaffingError(s,from,[o.unit.id]));
   for(const {unit:u}of rankOfficerCandidates(s,eligible.map(o=>o.unit),{task:'expedition',city:from.id})){
    const days=personnelRouteDays(view,{unit:u,location:from.id,destination:staging.id,cargo:{gold:0,grain:0,manpower:0}},route)+(assignmentFor(s,u.id)?.action?.remaining||0);
    if(!Number.isFinite(days))continue;
@@ -1669,7 +1673,7 @@ function logistics(s,faction){
   // Share read-only depot forecasts within this scan; release the scope before
   // ranking or dispatch can appoint a courier, spend stock or queue an order.
   const sources=withCitySupplyQueries(s,()=>cities.filter(x=>x.id!==c.id).flatMap(x=>{
-   const units=cityPersonnel(s,x.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.wounded&&o.unit.id!==x.governor&&!busy(s,o.unit.id,emergency)&&!economicStaffingError(s,x,[o.unit.id])&&(!o.unit.troops||!strategicDepartureError(s,{faction,cityId:x.id,target:c.id,officerIds:[o.unit.id]})&&(!personnelCityBorder(s,x)||personnelCityBorder(s,c)||emergency))).map(o=>o.unit);if(!units.length)return [];
+   const units=cityPersonnel(s,x.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.wounded&&o.unit.id!==x.governor&&(emergency||!formingCommand(s,x,o.unit.id))&&!busy(s,o.unit.id,emergency)&&!economicStaffingError(s,x,[o.unit.id])&&(!o.unit.troops||!strategicDepartureError(s,{faction,cityId:x.id,target:c.id,officerIds:[o.unit.id]})&&(!personnelCityBorder(s,x)||personnelCityBorder(s,c)||emergency))).map(o=>o.unit);if(!units.length)return [];
    const sourceBudget=budgetFor(x),cargo={gold:Math.floor(Math.max(0,Math.min(need.gold,x.gold-Math.max(sourceBudget.goldNeed,ai.cities[x.id]?.goldNeed||0)-1000))),grain:Math.floor(Math.max(0,Math.min(need.grain,x.grain-Math.max(3500,sourceBudget.grainNeed,ai.cities[x.id]?.grainNeed||0)))),manpower:Math.max(0,Math.min(need.manpower,spareMen(x)))};
    if(cargo.gold<minimum.gold&&cargo.grain<minimum.grain&&cargo.manpower<minimum.manpower)return [];
    const path=safeStrategicTransportRoute(routeView,x.id,c.id,faction);return path?[{c:x,path,units,sourceBudget,cargo}]:[];
@@ -1686,7 +1690,7 @@ function logistics(s,faction){
      return need.grain>=300&&x.grain-Math.max(b.grainNeed,ai.cities[x.id]?.grainNeed||0)>=3000||need.gold>=100&&x.gold-Math.max(b.goldNeed,ai.cities[x.id]?.goldNeed||0)>=1000;
     })
     .map(x=>({c:x,path:safeStrategicTransportRoute(routeView,c.id,x.id,faction)})).filter(x=>x.path);
-   const carriers=cityPersonnel(s,c.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.wounded&&o.unit.id!==c.governor&&!busy(s,o.unit.id)&&!economicStaffingError(s,c,[o.unit.id]))
+   const carriers=cityPersonnel(s,c.id).filter(o=>!o.army&&!formingCommand(s,c,o.unit.id)&&!o.unit.mission&&!o.unit.wounded&&o.unit.id!==c.governor&&!busy(s,o.unit.id)&&!economicStaffingError(s,c,[o.unit.id]))
     .map(o=>o.unit).sort((a,b)=>a.troops-b.troops||a.id.localeCompare(b.id));
    let sent=false;
    for(const depot of depots){
@@ -1705,8 +1709,11 @@ function logistics(s,faction){
   for(const x of sources){
    const {sourceBudget,cargo}=x;
    const units=x.units.filter(u=>{
-    if(!u.troops)return true;
+    const reserved=formingCommand(s,x.c,u.id);
+    if(!u.troops&&!reserved)return true;
     const days=personnelRouteDays(routeView,{unit:u,location:x.c.id,destination:c.id,cargo},x.path);
+    if(days>20&&reserved)return false;
+    if(!u.troops)return true;
     return c.grain+cargo.grain+inbound(c.id,'grain')>=homeFood(s,c)+foodUse([u])*(days+OFFENSIVE.homeFoodDays);
    });
    const pureGrain=cargo.grain>0&&!cargo.gold&&!cargo.manpower;
@@ -1760,7 +1767,7 @@ function policy_planStrategicPersonnel(s,faction){
     if(!paths.has(from.id))paths.set(from.id,safeStrategicTransportRoute(s,from.id,c.id,faction));
     const path=paths.get(from.id);if(!path)continue;
     if(!profiles.has(from))profiles.set(from,personnelCityProfile(s,from));
-    const fromProfile=profiles.get(from),people=residents(from).filter(o=>!o.army&&!o.unit.wounded&&o.unit.id!==from.governor);
+    const fromProfile=profiles.get(from),people=residents(from).filter(o=>!formingCommand(s,from,o.unit.id)&&!o.army&&!o.unit.wounded&&o.unit.id!==from.governor);
     const ordered=orderedDomesticRules(people.map(o=>o.unit),direction,(u,score)=>personnelRoleScore(s,u,from,score,roles.get(from.id),roles.get(c.id)));
     for(const {unit:u,score}of ordered){
      if(score<=0)continue;
@@ -1844,9 +1851,9 @@ function policy_planStrategicAI(s){
   runDecisionModule('observeOperationalNeeds',[s,faction],()=>{
   const context=victoryContext(s,faction);
   const {targets}=planVictoryStrategy(context,ai.factions[faction].strategy.victory);
-  const profile=factionStrategicProfile(s,faction),regional=regionalPreference(context,profile);
+  const profile=frontierProfile(s,context,factionStrategicProfile(s,faction)),regional=regionalPreference(context,profile),front=hanFront(context,profile);
   planStrategicScouting(s,faction,{frontierValue:(staging,targetCity,days)=>
-   (targets[targetCity]?.score||0)+(regional({staging,targetCity})?6:0)-1.5*days+frontierPreference(profile.approach,targets[targetCity],days)});
+   (targets[targetCity]?.score||0)+(front(staging,targetCity,{assaultDays:days})?.score||0)+(regional({staging,targetCity})?6:0)-1.5*days+frontierPreference(profile.approach,targets[targetCity],days)});
   });
   const policy=ai.factions[faction],review=policy.lastReviewTurn!==s.turn;policy.style=factionStrategicProfile(s,faction).style;
   let defenseShortfalls;

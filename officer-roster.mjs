@@ -1,4 +1,5 @@
 import {officerAmbition} from './revolt-state.mjs';
+import {strategyTraits} from './officer-strategy.mjs';
 import {personalBondsMarkup} from './bond-display.mjs';
 import {aptitudesMarkup} from './aptitude-display.mjs';
 import {officerYear} from './officer-library-data.mjs';
@@ -38,9 +39,11 @@ const traitName=(names,value)=>value===null||value===undefined?'未载':value===
 const relationLabels={fatherId:'父亲',motherId:'母亲',spouseIds:'配偶',swornSiblingIds:'义兄弟',likedIds:'亲爱',dislikedIds:'厌恶'};
 export function officerProfileMarkup(u,scores={},types={}){
  if(!u||!Object.hasOwn(OFFICER_BY_ID,u.id))return '';
+ const {initiative,han,attachment}=strategyTraits(OFFICER_BY_ID[u.id]);
  const facts=[
   ['性格',traitName(PERSONALITY_NAMES,u.personality)],
   ['义理',traitName(RIGHTEOUSNESS_NAMES,u.righteousness)],['野心',officerAmbition(u.id)],
+  ['进取',initiative],['尊汉',han],['重情',attachment],
   ['相性',u.compatibility??'未载'],['性别',u.sex===0?'男':u.sex===1?'女':'未载'],
   ['出生年',officerYear(u,'birthYear')],['死亡年',officerYear(u,'deathYear')]
  ];

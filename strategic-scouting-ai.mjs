@@ -14,13 +14,18 @@ import {STRATEGIC_SCOUTING_RULES as RULES} from './data/design/strategic-scoutin
 import {staffingOfficer} from './strategic-staffing.mjs';
 import {cityGoldCommitment} from './city-budget.mjs';
 import {scoutNeedsGarrison} from './ai-policy/frontline-garrison.mjs';
+import {formingCommand} from './ai-policy/han-fronts.mjs';
 
 const adjacent=(s,id)=>cityRoads(s).flatMap(([a,b])=>a===id?[b]:b===id?[a]:[]);
 const besieged=(s,id)=>s.campaign.battles.some(b=>!b.settled&&b.kind==='siege'&&b.cityId===id);
 const localWorkers=(s,c)=>cityPersonnel(s,c.id).filter(o=>!o.army&&!o.unit.mission&&!o.unit.scouting&&!diplomaticAssignment(s,o.unit.id)&&!plannedOfficer(s,o.unit.id)&&!s.campaign.domestic.orders.some(q=>q.officerIds.includes(o.unit.id))).length;
 function availableScout(s,c,faction){
- if(localWorkers(s,c)<=RULES.minimumLocalWorkers)return null;
- const available=o=>!scoutNeedsGarrison(s,c,o.unit.id);
+ const staff=localWorkers(s,c);
+ if(staff<=RULES.minimumLocalWorkers)return null;
+ // Leave a second clerk for local appointments at a newly formed seat.
+ if(staff===RULES.minimumLocalWorkers+1&&s.campaign.revolts?.foundings?.some(r=>
+  r.kind==='mandate'&&r.id===faction&&r.city===c.id&&s.campaign.day-r.day<=120))return null;
+ const available=o=>!formingCommand(s,c,o.unit.id)&&!scoutNeedsGarrison(s,c,o.unit.id);
  const free=scoutCandidates(s,c.id,faction).find(available);if(free)return free;
  const d=s.campaign.domestic,waiting=new Set(d.assignments.filter(a=>a.cityId===c.id&&!a.action&&!staffingOfficer(s,a.officerId)&&!['agriculture','commerce'].includes(a.direction)).map(a=>a.officerId));
  if(!waiting.size)return null;

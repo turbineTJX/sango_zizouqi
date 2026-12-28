@@ -3,7 +3,7 @@ import {cityPersonnel} from '../city-personnel.mjs';
 import {assignmentFor} from '../domestic-state.mjs';
 import {assignDomestic} from '../domestic-appointments.mjs';
 import {diplomaticAssignment} from '../diplomacy-relations.mjs';
-import {TALENT_RULES,loyaltyWarningThreshold,firstService,knownTalentWorld} from '../talent-core.mjs';
+import {TALENT_RULES,loyaltyWarningThreshold,knownTalentWorld} from '../talent-core.mjs';
 import {talentCandidates} from '../talent-search.mjs';
 import {domesticWorkBudget} from '../domestic-candidates.mjs';
 import {cityNeedsAgriculture,cityNeedsCommerce} from '../economy.mjs';
@@ -17,11 +17,14 @@ export function retentionNeeded(s,c){
 // Only a funded, confirmed local lead can justify a new appointment.
 // Existing frontline commitments may be handed off for urgent loyalty work only.
 function localApplicant(s,c){
- if(c.domestic.focus||!Object.entries(s.campaign.talent.knowledge[c.owner]||{}).some(([id,k])=>
-   k.locationConfirmed&&k.lastKnownCityId===c.id&&(firstService(s,id)===c.owner||s.campaign.talent.records[id]?.defeatHistory.length)))return false;
+ if(c.domestic.focus||!Object.values(s.campaign.talent.knowledge[c.owner]||{}).some(k=>
+   k.locationConfirmed&&k.lastKnownCityId===c.id))return false;
  if(domesticWorkBudget(s,c).gold<TALENT_RULES.localApplicantCost)return false;
  const view=knownTalentWorld(s,c.owner);
- return talentCandidates(view,c,'hire').some(p=>(p.check.interest||s.campaign.talent.records[p.id]?.defeatHistory.length)&&view.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id);
+ // An unseen former patron's last seat must not change this appointment.
+ return talentCandidates(view,c,'hire').some(p=>
+   view.campaign.talent.knowledge[c.owner][p.id].lastKnownCityId===c.id&&
+   (p.check.interest||view.campaign.talent.records[p.id]?.defeatHistory.length));
 }
 export function preparePersonnelRetention(s,c){
  const urgent=retentionNeeded(s,c);

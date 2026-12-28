@@ -30,15 +30,18 @@ function requestMarkup(s,full,id,label){
 }
 function ledger(s,rows,filter){
  const full=!!filter,canChange=editable(s),requests=new Map(rows.map(o=>[o.id,petition(s,o.id)]).filter(([,note])=>note));
- const warning=id=>s.campaign.revolts?.warnings[id]?.parent===playerFaction(s);
+ const warning=id=>{
+  const w=s.campaign.revolts?.warnings[id];
+  return w?.parent===playerFaction(s)?w.kind==='mandate'?'将奉诏分镇':'有自立之意':'';
+ };
  const columns=[['name','姓名'],...(full?[['city','发薪城']]:[]),['grade','官阶'],['gold','月俸（金）'],['arrears','欠薪（金）'],['loyalty','忠诚']];
  const sort=columns.some(([k])=>k===filter?.sort)?filter.sort:'arrears',direction=sort===filter?.sort?filter.direction||'desc':'desc';
  const value=(r,k)=>k==='city'?r.city.name:r[k];
  if(requests.size&&!filter?.sort)rows=[...rows].sort((a,b)=>Number(requests.has(b.id))-Number(requests.has(a.id)));
- if(!filter?.sort&&rows.some(o=>warning(o.id)))rows=[...rows].sort((a,b)=>Number(warning(b.id))-Number(warning(a.id)));
+ if(!filter?.sort&&rows.some(o=>warning(o.id)))rows=[...rows].sort((a,b)=>Number(!!warning(b.id))-Number(!!warning(a.id)));
  const head=columns.map(([k,label])=>full?sortHeader('faction-directory',k,label,sort,direction):columnHeader(label)).join('');
  const body=withServingPeopleQueries(()=>sortRows(rows,sort,direction,value).map(o=>`<tr data-payroll-officer="${esc(o.id)}">
- <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button>${warning(o.id)?'<strong class="payroll-warning">有自立之意</strong>':''}${requestMarkup(s,full,o.id,requests.get(o.id))}</td>
+ <td data-field="person"><button class="personnel-name" data-action="${full?'faction-object':'campaign-info-detail'}" data-kind="officer" data-id="${esc(o.id)}">${esc(o.name)}</button>${warning(o.id)?'<strong class="payroll-warning">'+warning(o.id)+'</strong>':''}${requestMarkup(s,full,o.id,requests.get(o.id))}</td>
  ${full?`<td data-field="city">${cityLink(o.city)}</td>`:''}<td data-field="grade" data-short="官阶">${gradeLabel(o.grade)}</td><td data-field="pay" data-short="月俸" class="numeric">${fmt(o.gold)}</td>
  <td data-field="debt" data-short="欠薪" class="numeric">${o.arrears?`<strong class="payroll-warning">${fmt(o.arrears)}</strong>`:'—'}</td>
  <td data-field="loyalty" data-short="忠诚" class="numeric">${fmt(o.loyalty)}</td>${canChange?`<td data-field="order">${gradePicker(s,o)}</td>`:''}</tr>`).join(''));

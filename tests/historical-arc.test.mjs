@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import {appendFile,mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import test from 'node:test';
+import {fileURLToPath} from 'node:url';
+import {auditHistoricalArc} from '../scripts/audit-historical-arc.mjs';
+import {compareHistoricalArc,compareTransfers} from '../scripts/compare-historical-arc.mjs';
+import {sha} from '../scripts/ai-validation/storage.mjs';
+import {advanceCampaignDay,newCampaign,serializeCampaign} from '../strategic-campaign.mjs';
+
+test('两期归属排除中立、新仕和未换主者，提前占有只计期末吻合',()=>{
+ const row=(id,lord,match=true,group='change')=>({id,lord,match,group});
+ const old=[row(1,'a'),row(2,'a',false),row(3,'a'),row(4,'neutral'),row(5,'a'),row(6,'b')];
+ const now=[row(7,'b',true,'new'),row(6,'b',true,'retain'),row(5,'neutral'),row(4,'b'),row(3,'b',false),row(2,'b'),row(1,'b')];
+ assert.deepEqual(compareTransfers(old,now),{both:1,end:2,total:3});
+});
+
+test('编年观战可从开局续行，节点保持原样且按独立剧本核对',async t=>{
+ const source=fileURLToPath(new URL('../',import.meta.url));
+ const out=await mkdtemp(join(tmpdir(),'sango-arc-'));
+ t.after(()=>rm(out,{recursive:true,force:true}));
+ const args=['--source',source,'--out',out];
+ const run=(...options)=>auditHistoricalArc([...args,...options],()=>{});
+ const opening=await run('--start=190','--seed=417','--days=0');
+ assert.deepEqual(opening.snapshots.map(s=>s.elapsed),[0]);
+ assert.equal(opening.saves[0].replayedDays,1);
+ const path=join(out,'190.json');
+ const bytes=await readFile(path,'utf8');
+ assert.equal(sha(bytes),opening.saves[0].sha256);
+ const direct=newCampaign(417,'coalition-190',undefined,{allAI:true});
+ assert.ok(bytes===serializeCampaign(direct),'开局快照应完整保留新局');
+ await assert.rejects(run('--days=0'),/已有报告/);
+ await assert.rejects(run('--resume','--seed=418','--days=1'),/与检查点不符/);
+ const resumed=await run('--resume','--days=1');
+ assert.deepEqual(resumed.snapshots.map(s=>s.elapsed),[0,1]);
+ assert.deepEqual(resumed.saves.map(s=>s.replayedDays),[1,1]);
+ assert.ok(bytes===await readFile(path,'utf8'),'续行不应覆盖上一节点');
+ const checkpoint=JSON.parse(await readFile(join(out,'latest.json'),'utf8'));
+ assert.equal(checkpoint.save.campaign.day,2);
+ advanceCampaignDay(direct);
+ assert.equal(checkpoint.sha256,sha(serializeCampaign(direct)));
+ assert.deepEqual(checkpoint.report,resumed);
+
+ const result=JSON.parse(await compareHistoricalArc([...args,'--json']));
+ assert.equal(result.elapsed,1);
+ assert.equal(result.years.length,1);
+ const [first]=result.years;
+ assert.equal(first.year,190);
+ assert.deepEqual(first.cities.strict,{hit:76,total:76});
+ assert.deepEqual(first.cities.family,first.cities.strict);
+ assert.deepEqual(first.personnel.strict,{hit:210,total:210});
+ assert.deepEqual(first.personnel.family,first.personnel.strict);
+ assert.equal(first.officers.find(o=>o.id==='cao').actual,'cao');
+ assert.deepEqual(first.clashes,{曹袁:0,曹孙:0,曹刘:0});
+ const table=await compareHistoricalArc(args);
+ assert.match(table,/190 \| 76\/76/);
+ assert.match(table,/袁绍家/);
+ const html=await compareHistoricalArc([...args,'--html']);
+ const data=JSON.parse(html.match(/<script type="application\/json" id="data">(.+?)<\/script>/s)[1]);
+ assert.equal(data.years[0].sites.length,76);
+ assert.equal(data.years[0].officers.find(o=>o.id==='cao').observedHouse,'曹氏');
+ assert.ok(!html.includes('<script src='));
+ await appendFile(path,'\n');
+ await assert.rejects(compareHistoricalArc(args),/年份存档校验失败/);
+});

@@ -1,0 +1,133 @@
+// Read-only evidence from one observed campaign. No scenario targets or game imports.
+const sun=name=>['孙坚','孙策','孙权'].includes(name);
+const cao=name=>name==='曹操',yuan=name=>name==='袁绍';
+const central=['陈留','许昌','濮阳','汝南','谯'];
+const north=['邺','南皮','平原','中山','蓟'];
+const east=['建业','吴','会稽'];
+const jing=['新野','襄阳','江陵','江夏','长沙','武昌','武陵','桂阳','零陵'];
+const unseen=(name,detail)=>({name,status:'未观测',detail});
+const observed=(name,opening,detail)=>({name,status:opening?'开局已有':'发生',detail});
+
+function cooperation(saves,lords,date){
+ const name='孙刘军事合作',years=[...saves.keys()].map(y=>typeof y==='number'?y+'年':y).join('、');
+ const scope=years?'仅核对'+years+'存档时点及留档契约。':'未提供外交存档。';
+ const candidates=[];
+ const party=id=>sun(lords.get(id))?'孙':lords.get(id)==='刘备'?'刘':null;
+ for(const s of saves.values()){
+  const {day,diplomacy}=s.campaign;
+  const cities=new Map(s.cities.map(c=>[c.id,c.name]));
+  const aid=[];
+  for(const pact of diplomacy?.contracts??[]){
+   const {status,signedDay,factions}=pact;
+   if(!['signed','completed'].includes(status)||!Number.isInteger(signedDay)||signedDay<1||signedDay>day)continue;
+   const [a,b]=factions;
+   const direct=party(a)&&party(b)&&party(a)!==party(b);
+   const sites=factions.map(id=>cities.get(pact.sites?.[id])).filter(Boolean);
+   for(const c of pact.clauses){
+    if(!['alliance','deploy'].includes(c.kind)||!['active','done','expired','waiting'].includes(c.status))continue;
+    if(c.from===c.to||!factions.includes(c.from)||!factions.includes(c.to))continue;
+    if(direct){
+     const at=cities.get(c.targetId);
+     const action=c.kind==='alliance'?'签订同盟'+(c.status==='waiting'?'（待生效）':''):
+      '签订军援约定，由'+lords.get(c.from)+'支援'+lords.get(c.to)+(at?'，目标为'+at:'')+
+      (c.arrivedDay?'，'+date(c.arrivedDay)+'援军抵达':'');
+     const sides=lords.get(a)+'与'+lords.get(b);
+     const place=sites.length?'（约定城池为'+sites.join('、')+'）':'';
+     candidates.push({day:signedDay,opening:signedDay===1&&(day===1||pact.initial),
+      text:date(signedDay)+sides+action+place+'。'});
+    }else if(c.kind==='deploy'&&party(c.from)&&!party(c.to)&&c.enemy&&status==='signed'&&
+     c.status==='active'&&c.arrivedDay<=day&&c.effectiveDay<=day&&c.untilDay>=day){
+     aid.push(c);
+    }
+   }
+  }
+  // Separate aid contracts only demonstrate joint support if both forces
+  // are actually on station in the same save, for the same ally and enemy.
+  for(const a of aid.filter(c=>party(c.from)==='孙')){
+   const b=aid.find(c=>party(c.from)==='刘'&&c.to===a.to&&c.enemy===a.enemy);
+   if(!b)continue;
+   const who=c=>lords.get(c.from)+'（'+(cities.get(c.targetId)??c.targetId)+'）';
+   candidates.push({day,opening:day===1,text:date(day)+who(a)+'与'+who(b)+'均在援助'+
+    (lords.get(a.to)??a.to)+'，共同应对'+(lords.get(a.enemy)??a.enemy)+'。未据此认定结盟。'});
+  }
+ }
+ const first=candidates.sort((a,b)=>a.day-b.day)[0];
+ return first?observed(name,first.opening,first.text+scope):unseen(name,'未见孙氏与刘备签订同盟、军援约定，或同期援助同一方抵御同一敌手。'+scope);
+}
+
+export function historicalEvents(report,saves){
+ const {start,elapsed,snapshots,changes,battles}=report;
+ // Day 1 is the first day played. An elapsed count points to the *next* morning.
+ const date=day=>{
+  const n=day-1;
+  return (start+Math.floor(n/360))+'年'+(1+Math.floor(n%360/30))+'月'+(1+n%30)+'日';
+ };
+ const lords=new Map([['neutral','中立']]);
+ for(const snap of snapshots)for(const f of snap.factions)lords.set(f.id,f.name);
+ for(const c of changes){lords.set(c.to,c.owner);lords.set(c.from,c.previous);}
+ const opening=Object.fromEntries((saves.get(start)?.cities??[]).map(c=>[c.name,lords.get(c.owner)]));
+ Object.assign(opening,snapshots[0].cities);
+ const places={...opening},checks=[];
+ let next=0;
+ for(const snap of snapshots){
+  if(snap.elapsed%180)continue;
+  // The compact snapshot omits some cities, e.g. 谯 and 中山.
+  while(next<changes.length&&changes[next].day<=snap.elapsed){
+   const c=changes[next++];
+   places[c.city]=c.owner;
+  }
+  Object.assign(places,snap.cities);
+  const owned=(list,who)=>list.filter(city=>who(places[city]));
+  const south=owned(central,cao),hebei=owned(north,yuan);
+  const base=south.length>=2&&(south.includes('陈留')||south.includes('许昌'));
+  const divided=base&&hebei.length>=2&&hebei.includes('邺');
+  // Different rival Sun rulers cannot pool their territories into one seat.
+  const ruler=east.map(c=>places[c]).find(n=>sun(n)&&east.filter(c=>places[c]===n).length>=2);
+  checks.push({day:snap.elapsed+1,base,divided,south,hebei,ruler,east:ruler?owned(east,n=>n===ruler):[]});
+ }
+ const last=checks.at(-1);
+ function foothold(name,key,describe,condition){
+  const check=checks.find(c=>c[key]);
+  return check?observed(name,check.day===1,date(check.day)+'观测到'+describe(check)+'。'):
+   unseen(name,'截至'+date(last.day)+'的半年观测中，未见'+condition+'。');
+ }
+ function takeover(name,sites,who){
+  const initial=sites.filter(c=>who(opening[c]));
+  const first=changes.find(c=>sites.includes(c.city)&&who(c.owner)&&!who(c.previous));
+  if(!initial.length&&!first)return unseen(name,'截至'+date(elapsed+1)+'，未见'+(who===cao?'曹操取得':'袁绍取得')+sites.join('、')+'。');
+  const city=initial[0]??first.city;
+  const evidence=initial.length?date(1)+initial.join('、')+'归'+opening[city]:
+   date(first.day)+city+'由'+first.previous+'转归'+first.owner;
+  const latest=changes.findLast(c=>c.city===city);
+  const after=latest&&latest.day>(initial.length?0:first.day)?'。'+date(latest.day)+city+'由'+latest.previous+'转归'+latest.owner:'';
+  return observed(name,initial.length>0,evidence+after+'。');
+ }
+ function combat(pair,other){
+  const name=pair+'接战';
+  const fights=battles.filter(b=>b.pair===pair&&b.lords.some(cao)&&b.lords.some(other));
+  if(!fights.length)return unseen(name,'截至'+date(elapsed+1)+'，未见双方接战的战报。');
+  const describe=b=>{
+   const result=!b.end?'交战中':date(b.end)+(b.winner?b.winner+'胜':'无胜方')+(b.reason?'（'+b.reason+'）':'');
+   return date(b.day)+(b.name||'地点未记')+'，'+b.lords.join('与')+'交战，'+b.attacker+'主攻，'+result+'。';
+  };
+  const results=new Map();
+  for(const b of fights){
+   const outcome=!b.end?'交战中':b.winner?b.winner+'胜':'无胜方';
+   results.set(outcome,(results.get(outcome)??0)+1);
+  }
+  const tally=fights.length>2?'，'+[...results].map(([result,n])=>result+' '+n+' 场').join('，'):'';
+  return observed(name,false,'共 '+fights.length+' 场'+tally+'。'+describe(fights[0])+(fights.length>1?'最近一场为'+describe(fights.at(-1)):''));
+ }
+ return [
+  foothold('曹操立足中原','base',c=>'曹操据'+c.south.join('、'),'曹操在陈留、许昌、濮阳、汝南、谯中占两城且有陈留或许昌'),
+  takeover('袁绍取邺',['邺'],yuan),
+  foothold('曹袁分据中原河北','divided',c=>'曹操据'+c.south.join('、')+'，袁绍据'+c.hebei.join('、'),
+   '曹操立足中原且袁绍同时据邺及另一座河北主城'),
+  combat('曹袁',yuan),
+  foothold('孙氏据江东','ruler',c=>c.ruler+'据'+c.east.join('、'),'孙氏同一主君在建业、吴、会稽中占两城'),
+  takeover('曹军南下荆州',jing,cao),
+  cooperation(saves,lords,date),
+  combat('曹孙',sun),
+  combat('曹刘',name=>name==='刘备')
+ ];
+}

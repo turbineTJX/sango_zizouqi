@@ -152,8 +152,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:01:04.915Z",
-    "sourceHash": "bf6592464190bfe3527b9399d0993bdfde1ddbe4e49d875d2565b8aa562bc50b"
+    "capturedAt": "2026-12-28T07:04:01.602Z",
+    "sourceHash": "93d5395adecc0d7b5653141e84dd323c0aefcf2e053172376a12b3e9b494b109"
   },
   "city-directory": {
     "title": "筛选有空闲武将的城市",
@@ -848,8 +848,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T01:24:10.093Z",
-    "sourceHash": "954b500307bf9ebd7dcc160b7ca5415d5c6991dbd90b607ff8cca112fc5c8835"
+    "capturedAt": "2026-12-28T07:05:08.469Z",
+    "sourceHash": "3f41d58d3759039c25ca4dd49ed038ce04ecf08a1f7c196906b9a3ed19872ec5"
   },
   "lobby": {
     "title": "游戏主菜单",
@@ -2400,7 +2400,7 @@
     "sourceHash": "f85efce80af3ee9751ab4e0eb212b4728360af0b260c023865234ff2c7b09cb2"
   },
   "officer-editor": {
-    "title": "武将查找、五项能力与人物资料",
+    "title": "查找曹操，查看自动推算的进取、尊汉和重情",
     "file": "images/player-actions/officer-editor.webp",
     "group": "officerEditor",
     "sample": "武将编辑与自建人物的隔离演示",
@@ -2408,11 +2408,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:20:52.309Z",
-    "sourceHash": "73cea4e8bdea72e9770e14df31dcc7e9c09a2fdabd7affc233742e77ccef9b4c"
+    "capturedAt": "2026-12-28T06:59:32.109Z",
+    "sourceHash": "7b1c87cc1c0f070b4fe648727f86c05d2fe421654093ebac3e8222d4fd6d0883"
   },
   "officer-editor-custom": {
-    "title": "自建武将保存与导入导出",
+    "title": "为云台将军手动设定三项战略倾向并保存",
     "file": "images/player-actions/officer-editor-custom.webp",
     "group": "officerEditor",
     "sample": "武将编辑与自建人物的隔离演示",
@@ -2420,11 +2420,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-13T10:16:06.560Z",
-    "sourceHash": "98f162d9f37c7c38f0b304593340537a102c92c7a060bc598f6966834408e5f1"
+    "capturedAt": "2026-12-28T06:59:36.119Z",
+    "sourceHash": "7b1c87cc1c0f070b4fe648727f86c05d2fe421654093ebac3e8222d4fd6d0883"
   },
   "officer-editor-landscape": {
-    "title": "武将编辑器手机横屏",
+    "title": "横屏查看已保存的数值与“恢复自动”按钮",
     "file": "images/player-actions/officer-editor-landscape.webp",
     "group": "officerEditor",
     "sample": "武将编辑与自建人物的隔离演示",
@@ -2432,8 +2432,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-13T10:16:06.948Z",
-    "sourceHash": "98f162d9f37c7c38f0b304593340537a102c92c7a060bc598f6966834408e5f1"
+    "capturedAt": "2026-12-28T06:59:36.551Z",
+    "sourceHash": "7b1c87cc1c0f070b4fe648727f86c05d2fe421654093ebac3e8222d4fd6d0883"
   },
   "scenario-city-development": {
     "title": "城池设施、科技与城防",
@@ -2588,8 +2588,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-26T09:24:31.770Z",
-    "sourceHash": "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd"
+    "capturedAt": "2026-12-28T07:04:54.134Z",
+    "sourceHash": "d66c105dff9dffc7e523361e867a6d5b080370f74f8a4184b43a16c1f1e01076"
   },
   "captive-current-loyalty": {
     "title": "我方关押的俘虏可查看当前能力与忠诚",
@@ -2600,8 +2600,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-26T09:24:31.900Z",
-    "sourceHash": "c161b4064ff2f209dd951733d764d3bd9f15f5f1675e39f177da28e41f6f15cd"
+    "capturedAt": "2026-12-28T07:04:54.246Z",
+    "sourceHash": "d66c105dff9dffc7e523361e867a6d5b080370f74f8a4184b43a16c1f1e01076"
   },
   "officer-lost-sight": {
     "title": "失去视野后人物详情退出当前名册",
@@ -4808,7 +4808,7 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T05:58:32.531Z",
-    "sourceHash": "181a3b701aa2d0f74f7dfb2068b6561b7931ba0d66c85c20b703642ee0a27969"
+    "capturedAt": "2026-12-28T07:04:24.297Z",
+    "sourceHash": "9593450e1f98d6e32fa27d9a3f64d5ab506d52d4138af10f4689c4c781cacd78"
   }
 }

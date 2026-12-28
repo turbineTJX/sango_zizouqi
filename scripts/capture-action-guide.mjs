@@ -80,7 +80,7 @@ if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-
 if(group==='treasure-editor')files.push('treasure-editor.mjs','treasure-editor.css','treasure-catalog.mjs','data/design/treasures.mjs');
 if(group==='lessons')files.push('campaign-lessons.mjs','campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','battle-report-view.mjs','battle-log.mjs','opening-scout-lesson.mjs','national-lobby.mjs','strategic-hud.mjs','scouting.mjs');
 if(group==='interface')files.push('campaign-lobby.mjs','campaign-lobby.css','historical-battle-library.mjs','national-lobby.mjs','strategic-hud.mjs','ancient-atlas-terrain.mjs','strategic-relief.mjs','battle-environment-art.mjs','ui-icons.mjs','ui-materials/river-command.webp','ui-materials/selection-atlas.webp','ui-materials/battle-ground.webp','ui-materials/battle-trees.webp','ui-materials/battle-water.webp');
-if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','campaign-lobby.mjs');
+if(group==='officerEditor')files.push('officer-editor.mjs','officer-editor.css','officer-library.mjs','officer-library-data.mjs','officer-catalog.mjs','officer-strategy.mjs','data/design/officer-strategy.mjs','data/design/talent-loyalty.mjs','campaign-lobby.mjs');
 if(group==='treasures')files.push('treasures.mjs','treasure-view.mjs','treasure-art.mjs','treasure-equipment.mjs','treasure-appearance.mjs','treasure-battle.mjs','treasure-statuses.mjs','data/design/treasures.mjs');
 if(group==='warRecovery')files.push('tests/helpers/war-damage.mjs','war-recovery.mjs','war-recovery-view.mjs','domestic-direction-view.mjs','strategic-view.mjs','strategic.css','domestic.mjs','data/design/domestic-actions.mjs');
 if(group==='officeCommand')files.push('office-view.mjs','office-decisions.mjs','district-governance.mjs','governor-supervision.mjs','officer-career.mjs','payroll-view.mjs','strategic.css','talent-lifecycle.mjs','data/design/talent-loyalty.mjs');
@@ -2111,9 +2111,17 @@ const groups={
  async officerEditor(){
   await load(null,'武将编辑与自建人物的隔离演示');await click('officer-editor');
   const edit=x=>page.locator(`[data-officer-edit-action="${x}"]`),field=x=>page.locator(`[data-officer-edit-field="${x}"]`);
-  await page.locator('[data-officer-search]').fill('曹操');await edit('load').click();await shot('officer-editor','武将查找、五项能力与人物资料');
-  await edit('new').click();await field('name').fill('云台将军');await field('courtesy').fill('子衡');await field('force').fill('88');await field('charm').fill('93');await field('aptitude:spear').selectOption('3');await edit('save').click();await page.waitForFunction(()=>document.querySelector('[data-officer-save-status]')?.textContent==='已保存');await page.locator('[data-officer-filter]').selectOption('custom');await page.locator('[data-officer-search]').fill('');await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'));await shot('officer-editor-custom','自建武将保存与导入导出');
-  await page.setViewportSize({width:844,height:390});await shot('officer-editor-landscape','武将编辑器手机横屏');
+  await page.locator('[data-officer-search]').fill('曹操');await edit('load').click();
+  assert.ok(await edit('auto-strategy').isDisabled());
+  await shot('officer-editor','查找曹操，查看自动推算的进取、尊汉和重情');
+  await edit('new').click();await field('name').fill('云台将军');await field('courtesy').fill('子衡');await field('force').fill('88');await field('charm').fill('93');await field('aptitude:spear').selectOption('3');
+  await field('strategyTraits:initiative').fill('85');await field('strategyTraits:han').fill('70');await field('strategyTraits:attachment').fill('90');
+  await edit('save').click();await page.waitForFunction(()=>document.querySelector('[data-officer-save-status]')?.textContent==='已保存');
+  await page.locator('[data-officer-filter]').selectOption('custom');await page.locator('[data-officer-search]').fill('');
+  await page.waitForFunction(()=>!document.querySelector('#toast').classList.contains('show'));
+  assert.ok(await edit('auto-strategy').isEnabled());
+  await shot('officer-editor-custom','为云台将军手动设定三项战略倾向并保存');
+  await page.setViewportSize({width:844,height:390});await shot('officer-editor-landscape','横屏查看已保存的数值与“恢复自动”按钮');
  },
  async observer(){
   await load(null,'官渡风云观战');await click('strategy');

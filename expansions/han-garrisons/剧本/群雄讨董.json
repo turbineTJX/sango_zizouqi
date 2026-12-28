@@ -6209,7 +6209,7 @@
       "id": "gao",
       "state": "serving",
       "faction": "yuan",
-      "cityId": "atlas-leling",
+      "cityId": "town-4",
       "troops": 2000,
       "wounded": 0,
       "debutDate": {
@@ -8446,7 +8446,7 @@
       "id": "person-349",
       "state": "serving",
       "faction": "force-19",
-      "cityId": "town-9",
+      "cityId": "town-10",
       "troops": 1500,
       "wounded": 0,
       "debutDate": {
@@ -9885,8 +9885,8 @@
       "id": "person-456",
       "state": "serving",
       "faction": "force-19",
-      "cityId": "atlas-guangling",
-      "troops": 2500,
+      "cityId": "atlas-pengcheng",
+      "troops": 1500,
       "wounded": 0,
       "debutDate": {
         "year": 188,
@@ -10271,7 +10271,7 @@
       "state": "serving",
       "faction": "force-19",
       "cityId": "town-9",
-      "troops": 1500,
+      "troops": 2500,
       "wounded": 0,
       "debutDate": {
         "year": 184,
@@ -15634,6 +15634,27 @@
       "state": "neutrality",
       "relation": 55,
       "days": 60
+    },
+    {
+      "a": "yuan",
+      "b": "force-2",
+      "state": "nonaggression",
+      "relation": 45,
+      "days": 360
+    },
+    {
+      "a": "force-12",
+      "b": "yuan",
+      "state": "nonaggression",
+      "relation": 42,
+      "days": 180
+    },
+    {
+      "a": "force-3",
+      "b": "force-7",
+      "state": "peace",
+      "relation": 35,
+      "days": 240
     }
   ]
 }

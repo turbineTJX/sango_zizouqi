@@ -19,6 +19,7 @@ import {lightPersonnelSpeed,startPersonnelJourney} from './personnel-journey.mjs
 import {roadCost} from './strategic-movement.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
 import {OFFICER_BY_ID,OFFICER_CATALOG} from './officer-catalog.mjs';
+import {strategyTraits} from './officer-strategy.mjs';
 import {passiveList} from './passives.mjs';
 import {makeOfficer,newGame,validateSave,log,FACTIONS} from './engine.mjs';
 import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} from './national-scenarios.mjs';
@@ -156,7 +157,7 @@ export function completeTalentProject(s,a,c,factor){
  const gain=basic+extra+interest;p.progress+=gain;p.lastContactDay=day(s);p.lastDecayDay=day(s);
  p.nextAttemptDay=day(s)+(factor<1?20:0)+1;
  if(gain&&a.officerId!==p.personId){const info=relationshipInfo(a.officerId,p.personId,s.relationshipScores,s.relationshipTypes);if(info.type!=='disliked'&&info.score<65)changeRelationshipScore({relationshipScores:s.relationshipScores,relationshipTypes:s.relationshipTypes},a.officerId,p.personId,1);}
- return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，有意来投多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
+ return {actual:gain,details:`接洽进度+${gain}（${p.progress}/${projectNeed(p.personId,p.mode)}）${assisted?'，延揽多推进'+assisted+'点':''}${extra?'，其中'+OFFICER_BY_ID[check.sponsor.id].name+'举荐助力+'+extra:''}${interest?'，'+(check.refuge?.reason||'有意来投')+'多推进'+interest:''}${p.progress>=projectNeed(p.personId,p.mode)?'，等待旬末统一签约':factor<1?'，进入接洽冷却':''}`};
 }
 function signingCredit(p){
  const executor=OFFICER_BY_ID[p.executorId].name;
@@ -232,7 +233,7 @@ export function resolveTalentOffers(s,cancel){
   // Preserve the actual signatories before later transfers or lost sight.
   if(p.mode==='hire'&&e.sponsor?.bonus)p.referredBy=e.sponsor.id;
   if(e.veteran)delete t.records[e.veteran.id].endorsement;
-  const note=(e.veteran?OFFICER_BY_ID[e.veteran.id].name+'保举故旧，':'')+(e.fit?'可补'+mapNode(s,p.cityId).name+e.fit.role+'，':'');
+  const note=(e.refuge?e.refuge.reason+'，':e.veteran?OFFICER_BY_ID[e.veteran.id].name+'保举故旧，':'')+(e.fit?'可补'+mapNode(s,p.cityId).name+e.fit.role+'，':'');
   const signing=signingCredit(p);
   report(s,'signed',p.personId,`${note}${signing}，${unit.name}完成接洽，加入${mapNode(s,p.cityId).name}${location===p.cityId?'':'，正沿道路赴任'}。`,p.factionId,{grade:p.grade,signing,...(e.fit?{role:e.fit.role}:{}),...(e.veteran?{endorsedBy:e.veteran.id}:{}),...(p.referredBy?{referredBy:p.referredBy}:{}),attempts:p.attempts,cost:p.spent,elapsed:day(s)-p.createdDay+1,reward:{kind:'officer',officerId:unit.id,stats:Object.fromEntries(['leadership','force','intellect','politics','charm'].map(k=>[k,unit[k]])),traits:passiveList(unit).filter(t=>!t.cap).map(t=>({id:t.id,name:t.name})),location,destination:recruit.destination}});
   const executor=servingPeople(s).get(p.executorId);
@@ -247,17 +248,27 @@ function invalidateLocation(s,id,cityId){
 // During the first six months a new applicant can approach a nearby main
 // city. Only physical arrival creates a lead. A paid courtship gets to finish.
 function seekFirstPost(s,p,r){
- const age=day(s)-p.debutDay+1;
- if(age<10||age>TALENT_RULES.seekDays||r.hardWaitUntilDay>day(s))return;
+ const yellow=s.campaign.scenarioId==='yellow-184';
+ if(day(s)<p.debutDay+9||r.hardWaitUntilDay>day(s)||(!yellow&&day(s)-p.debutDay>=TALENT_RULES.seekDays))return;
  const faction=firstService(s,p.id);
- if(!faction||age<10+10*Math.floor(stableRank(s,p.id+':seek')*8))return;
+ if(!faction)return;
+ // A new house can appear years after the applicant. Only world settlement
+ // needs its foundation date. Never move the debut or grant a second career.
+ const founded=yellow?s.campaign.revolts.foundings.find(h=>h.id===faction)?.day:0;
+ const age=day(s)-Math.max(p.debutDay,founded||0)+1;
+ if(age>TALENT_RULES.seekDays||age<10+10*Math.floor(stableRank(s,p.id+':seek')*8))return;
  if(Object.values(data(s).projects).some(q=>q.personId===p.id&&q.state!=='CLOSED'&&day(s)-q.lastContactDay<=30)
-   ||s.campaign.domestic.assignments.some(a=>(a.action||a.proposal?.pick)?.targetId===p.id))return;
+   ||s.campaign.domestic.assignments.some(a=>(a.action||a.proposal?.pick)?.targetId===p.id)){
+  // A prior search period can expire on this very tick. Keep a new patron
+  // from displacing an ongoing visit via the ordinary wandering step below.
+  if(founded&&r.phase==='SEEK'&&day(s)+1>=r.phaseUntilDay)r.phaseUntilDay=day(s)+30;
+  return;
+ }
  const home=mapNode(s,p.cityId);
  if(cityBesieged(s,p.cityId))return;
  const w=willingness(s,p.id,faction);
  if(!w.interest||w.W<60)return;
- if(r.phase==='WAIT'){r.phase='SEEK';r.phaseUntilDay=day(s)+TALENT_RULES.seekDays;}
+ if(r.phase==='WAIT'||founded&&day(s)+1>=r.phaseUntilDay){r.phase='SEEK';r.phaseUntilDay=day(s)+TALENT_RULES.seekDays;}
  if(home.owner===faction&&isMainCity(home)){
   if(!data(s).knowledge[faction]?.[p.id]?.locationConfirmed)discoverTalent(s,p.id,faction);
   return;
@@ -278,11 +289,17 @@ function seekFirstPost(s,p,r){
 // old comrade is a reason to travel, not a substitute for a paid appointment.
 function seekRefuge(s,p,r){
  const loss=r.defeatHistory.at(-1),now=day(s);
- if(!loss||now<p.debutDay||now<r.hardWaitUntilDay||now-p.debutDay>REVOLT_RULES.refugeDays||
+ if(!loss||r.meritFaction!==loss.oldFactionId||now<p.debutDay||now<r.hardWaitUntilDay||now-p.debutDay>REVOLT_RULES.refugeDays||
     loss.defeatedTurn<Math.floor((p.debutDay-1)/10)-1||cityBesieged(s,p.cityId))return false;
  if(Object.values(data(s).projects).some(q=>q.personId===p.id&&q.state!=='CLOSED'&&now-q.lastContactDay<=30)||
     s.campaign.domestic.assignments.some(a=>(a.action||a.proposal?.pick)?.targetId===p.id))return true;
  const context=talentContext(s),patron=context.serving.get(loss.formerLordId)?.faction;
+ const {attachment}=strategyTraits(OFFICER_BY_ID[p.id]);
+ const close=p.id!==loss.formerLordId&&relation(s,p.id,loss.formerLordId)>=70;
+ const former=close&&!patron&&data(s).records[loss.formerLordId];
+ const exile=former&&former.defeatHistory.at(-1)?.eventId===loss.eventId&&former.phase==='SEEK'
+  ?s.campaign.domestic.people.find(q=>q.id===loss.formerLordId&&q.status==='FREE'):null;
+ const destination=exile?.travel?.path.at(-1)??exile?.cityId;
  const here=mapNode(s,p.cityId);
  const seats=[];
  for(const seat of s.cities){
@@ -290,7 +307,8 @@ function seekRefuge(s,p,r){
   if(f==='neutral'||!isMainCity(seat)||cityBesieged(s,seat.id)||now<(r.rejoinBlocks[f]||0))continue;
   const w=willingness(s,p.id,f,context,seat.id);
   if(w.W<60)continue;
-  const score=w.W+(patron===f&&relation(s,p.id,loss.formerLordId)>=70?35:0)-
+  const follow=close&&(patron===f||seat.id===destination&&f!==loss.defeatingFactionId);
+  const score=w.W+(w.refuge?12:0)+(follow?10+.5*attachment:0)-
    Math.hypot(seat.x-here.x,seat.y-here.y)/6;
   seats.push({seat,score});
  }

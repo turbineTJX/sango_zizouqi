@@ -1,4 +1,6 @@
-import {HISTORICAL_SERVICE} from './data/design/historical-service.mjs';
+import {HAN_FIRST_PATRONS,HISTORICAL_SERVICE,REFUGE_PATRONS} from './data/design/historical-service.mjs';
+import {strategyTraits,personalTies,politicalFit} from './officer-strategy.mjs';
+import {nationalScenario} from './national-scenarios.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
 import {cityRoads,adjacentCityPath} from './road-network.mjs';
@@ -12,7 +14,7 @@ import {compatibilityInfo} from './domestic-cooperation.mjs';
 import {diplomaticFeeReserve,diplomaticAssetReserve,diplomaticProtection} from './diplomacy-relations.mjs';
 import {cityPayroll,initialGrade,officerGrade} from './officer-salaries.mjs';
 import {cityVisible,intelligenceWorld,observedArmies,visionSources} from './strategic-vision.mjs';
-import {TALENT_LOYALTY_RULES as LOYALTY,CAREER_RULES} from './data/design/talent-loyalty.mjs';
+import {TALENT_LOYALTY_RULES as LOYALTY,CAREER_RULES,REVOLT_RULES} from './data/design/talent-loyalty.mjs';
 import {cachedRead,readQueryCache} from './read-query-scope.mjs';
 
 export const TALENT_RULES=Object.freeze({version:3,standardSoldiers:6000,adultAge:16,seekDays:180,graceDays:90,localApplicantCost:30});
@@ -130,10 +132,18 @@ export function introductionProgress(s,id,faction,actorId){
 // Only the first appointment in a built-in historical campaign has a preference.
 // A governor losing the city, a resignation or a defeat never rewrites past service.
 export function firstService(s,id){
- const target=HISTORICAL_SERVICE[s.campaign.scenarioId]?.[id];
- if(!target)return null;
+ const scenario=s.campaign.scenarioId,target=HISTORICAL_SERVICE[scenario]?.[id];
+ const patrons=scenario==='yellow-184'&&HAN_FIRST_PATRONS[id];
+ if(!target&&!patrons)return null;
  const r=s.campaign.talent.records[id];
- return r&&!r.meritFaction&&!r.voluntaryFaction&&!r.defeatHistory.length&&factionHasMainCity(s,target)?target:null;
+ if(!r||r.meritFaction||r.voluntaryFaction||r.defeatHistory.length)return null;
+ // A planning view has only its own and reported cities, never the private
+ // founding log. A listed officer must actually rule a surviving house.
+ if(patrons)for(const patron of patrons){
+  const seat=s.cities.find(c=>c.owner!=='neutral'&&isMainCity(c)&&factionLord(s,c.owner)===patron);
+  if(seat)return seat.owner;
+ }
+ return target&&factionHasMainCity(s,target)?target:null;
 }
 export function willingToTalk(r,w){
  return r.phase==='SEEK'||w.W>=85&&Math.max(w.friend,w.R)>=80;
@@ -179,6 +189,31 @@ export function veteranEndorsement(s,id,faction,context){
  }
  return null;
 }
+// A refugee can be introduced by a member of the same displaced household
+// who actually joined this court. No enquiry into another employer's roster.
+function refugeLink(s,id,faction,context){
+ const t=s.campaign.talent,r=t.records[id],loss=r?.defeatHistory.at(-1),now=s.campaign.day;
+ if(!loss||context.observer||context.serving.has(id)||r.meritFaction!==loss.oldFactionId||
+    now<r.hardWaitUntilDay||now<(r.rejoinBlocks[faction]||0)||
+    now>(loss.defeatedTurn+1)*10+REVOLT_RULES.refugeDays)return null;
+ const lord=factionLord(s,faction),former=loss.formerLordId;
+ if(context.serving.get(lord)?.faction!==faction||!factionHasMainCity(s,faction)||relation(s,id,lord)<30)return null;
+ const traits=strategyTraits(OFFICER_BY_ID[id]);
+ if(HISTORICAL_SERVICE[s.campaign.scenarioId]&&REFUGE_PATRONS[former]?.[id]===lord)
+  return {reason:'旧部来投',bonus:30};
+ if(id===former&&relation(s,id,lord)>=60)return {reason:'故主来投',bonus:14};
+ let friend=null;
+ for(const u of context.factions[faction]?.units||[]){
+  const pay=s.campaign.stipends[u.id],record=t.records[u.id];
+  if(!pay||pay.faction!==faction||pay.arrears||pay.broken||record?.voluntaryFaction!==faction||
+     !record.defeatHistory.some(h=>h.eventId===loss.eventId&&h.oldFactionId===loss.oldFactionId))continue;
+  const tie=relation(s,id,u.id);
+  if(tie<70)continue;
+  const bonus=Math.round((u.id===former?16:8)+traits.attachment*.12);
+  if(!friend||bonus>friend.bonus)friend={reason:u.name+'保举故旧',bonus};
+ }
+ return friend;
+}
 export function willingness(s,id,faction,context=talentContext(s),cityId=null){
  const f=context.factions[faction]||{N:0,D:1,median:0,lord:factionLord(s,faction),units:[]},q=talentQuality(context.serving.get(id)?.unit||OFFICER_BY_ID[id]);
  const O=f.N<f.D?15:f.N>=Math.ceil(1.25*f.D)?-30:q>=f.median+10?5:-15;
@@ -190,13 +225,24 @@ export function willingness(s,id,faction,context=talentContext(s),cityId=null){
  }
  const sponsor=talentSponsor(s,id,faction,context.serving);
  const preferred=!context.serving.has(id)&&firstService(s,id)===faction;
+ const traits=strategyTraits(OFFICER_BY_ID[id]);
+ const scenario=s.campaign.scenarioId;
+ const displaced=!context.observer&&!context.serving.has(id)&&s.campaign.talent.records[id]?.defeatHistory.length&&
+  HISTORICAL_SERVICE[scenario]&&nationalScenario(scenario).year<220;
+ const affinity=scenario==='yellow-184'||displaced?politicalFit(traits,strategyTraits(OFFICER_BY_ID[f.lord])):0;
+ // A severe disagreement over the Han requires personal trust in the
+ // actual ruler. Referrals and staff shortages cannot supply that trust.
+ const divided=displaced&&affinity<=-5&&R<60;
+ const ties=personalTies(traits,R);
  const interest=preferred&&R>=30?25-Math.min(0,O):0;
  const fit=cityId&&localTalentFit(s,id,faction,cityId,context);
  // A real opening can offset the overcrowding penalty, never stack it
  // with the same exemption for a historical first employer.
- const opportunity=fit&&!interest?Math.max(0,10-O):0;
+ const refuge=refugeLink(s,id,faction,context);
+ const opportunity=fit&&!interest&&!refuge?Math.max(0,10-O):0;
  const veteran=veteranEndorsement(s,id,faction,context);
- return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H+interest+opportunity+(sponsor?.bonus||0)+(veteran?.bonus||0),0,100),A,R,F,O,H,friend,...(fit?{fit,opportunity}:{}),...(veteran?{veteran}:{}),N:f.N,D:f.D,Q:q,...(interest?{interest}:{}),...(sponsor?{sponsor}:{})};
+ const support=refuge?refuge.bonus-Math.min(0,O):0;
+ return {W:clamp(50+.4*(A-50)+.4*(R-50)+F+O-H+affinity+ties+interest+opportunity+support+(sponsor?.bonus||0)+(veteran?.bonus||0),0,divided?59:100),A,R,F,O,H,friend,affinity,ties,...(refuge?{refuge}:{}),...(fit?{fit,opportunity}:{}),...(veteran?{veteran}:{}),N:f.N,D:f.D,Q:q,...(interest?{interest}:{}),...(sponsor?{sponsor}:{})};
 }
 export const projectNeed=(id,mode='hire')=>Math.round(80+2*Math.max(talentQuality(OFFICER_BY_ID[id])-70,0))+(mode==='persuade'?40:0);
 export const progressFor=factor=>factor>1?20:factor===1?12:factor>0?6:0;
@@ -209,7 +255,15 @@ export function contactProgress(actor,factor,multiplier=1){
 // A willing first-time applicant needs fewer successful meetings. Ordinary
 // searches, persuasion and failure cooldowns have their own unchanged rules.
 export function serviceProgress(s,id,faction,factor){
- if(factor<=0||firstService(s,id)!==faction||relation(s,id,factionLord(s,faction))<30)return 0;
+ if(factor<=0)return 0;
+ if(s.campaign.talent.records[id]?.defeatHistory.length){
+  const k=s.campaign.talent.knowledge[faction]?.[id];
+  if(!k?.locationConfirmed||!s.cities.some(c=>c.id===k.lastKnownCityId&&c.owner===faction&&isMainCity(c))||
+     !refugeLink(s,id,faction,talentContext(s)))return 0;
+  const share=factor>1?2/3:factor===1?1/2:1/5;
+  return Math.max(0,Math.ceil(projectNeed(id)*share)-progressFor(factor));
+ }
+ if(firstService(s,id)!==faction||relation(s,id,factionLord(s,faction))<30)return 0;
  const share=factor>1 ? 1 : factor===1 ? .5 : .25;
  return Math.ceil(projectNeed(id)*share)-progressFor(factor);
 }

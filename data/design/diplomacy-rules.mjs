@@ -31,7 +31,14 @@ export const DIPLOMACY_RELATION_ACTIONS=Object.freeze({
 
 // [first faction, second faction, relation, state, duration]. Omitted state is unbound neutrality.
 export const OPENING_RELATIONS=Object.freeze({
- 'coalition-190':[['cao','yuan',62],['force-2','force-12',55],['force-3','force-9',50],['force-19','force-17',42],['zhangyang','yuan',48],['cao','force-18',45],['yuan','force-15',48],['cao','force-9',42],['force-2','force-17',55]],
+ // Temporary arrangements for the coalition opening. The duration is a
+ // scenario balance choice. Expiry and early termination use normal rules.
+ 'coalition-190':[
+  ['cao','yuan',62],['force-2','force-12',55],['force-3','force-9',50],['force-19','force-17',42],
+  ['zhangyang','yuan',48],['cao','force-18',45],['yuan','force-15',48],['cao','force-9',42],['force-2','force-17',55],
+  ['yuan','force-2',45,'nonaggression',360],['force-12','yuan',42,'nonaggression',180],
+  ['force-3','force-7',35,'peace',240]
+ ],
  'warlords-194':[['force-2','force-19',65],['force-17','force-2',52],['force-12','force-17',35],['force-24','force-23',50],['force-7','liuzhang',35],['sunce','force-9',55],['zhangyang','force-11',58],['cao','yuan',60]],
  'guandu-200':[['yuan','force-7',62],['sunce','force-7',15,'war'],['yuan','force-2',68],['cao','force-4',43],['force-10','force-4',40]],
  'red-cliffs-208':[['sunquan','force-2',65],['force-2','force-7',70],['force-7','liuzhang',45],['force-4','liuzhang',32],['cao','force-4',46],['cao','gongsunkang',52]],

@@ -75,3 +75,36 @@ period('wuzhang-234','qishan-228',{},[['liushan',[137]]]);
 period('gaoping-249','wuzhang-234',{caorui:'caofang'},[]);
 period('jiange-263','gaoping-249',{caofang:'caohuan',sunquan:'sunxiu'},[]);
 export const HISTORICAL_SERVICE=Object.freeze(service);
+
+// Former ruler -> displaced officer -> possible patron. These are IDs of
+// people, never the faction slots or holdings of a subsequent scenario.
+export const REFUGE_PATRONS=Object.freeze({
+ 'person-121':Object.freeze({he:'shao',ju:'shao',tian:'shao'}), // 韩馥旧部
+ 'person-494':Object.freeze({liao:'person-661'}), // 董卓旧部
+ 'person-661':Object.freeze({liao:'cao'}), // 吕布旧部
+ 'person-181':Object.freeze({'person-396':'person-636'}), // 赵云
+ shao:Object.freeze({he:'cao',gao:'cao'}) // 张郃、高览
+});
+
+// 黄巾开局的诸侯还在汉军中。借用讨董人事的主家指向，实际匹配的是
+// 本局起兵的君主本人，不使用另一个剧本的势力编号、疆域或在职名单。
+const patrons={
+ cao:['cao',348,329,350,330],yuan:['shao',21,14,18],
+ 'force-2':[636,630],'force-3':[366,371,368,363],'force-4':[518,516],
+ 'force-5':[615,625],'force-6':[494],'force-7':[637],'force-9':[17],
+ 'force-12':[181,636],'force-15':[121,'shao']
+};
+const personId=n=>typeof n==='number'?'person-'+n:n;
+const applicants={...service['coalition-190']};
+for(const [f,ids] of [
+ [cao,[70,87,329,330,332,337,338,339,340,341,346,348,350,447,610]], // 曹氏、夏侯氏、乐进、陈宫、李典
+ [yuan,[14,18,21,72,146,165,256,553]], // 袁绍诸子及河北部属
+ ['force-9',[11,20,67,98,139,460,573,594]], // 袁术部属
+ [bei,[108,109,122,367,435,534,630,641]], // 关张子弟、孙乾、糜芳、刘氏
+ ['force-3',[363,364,368,371,376,381,383,386]], // 孙氏
+ ['force-5',[424]],['force-6',[280]] // 张任、徐荣
+])for(const id of ids)applicants[personId(id)]=f;
+export const HAN_FIRST_PATRONS=Object.freeze(Object.fromEntries(
+ Object.entries(applicants).filter(([,f])=>f).map(([id,f])=>
+  [id,Object.freeze(patrons[f].map(personId).filter(lord=>lord!==id))])
+));

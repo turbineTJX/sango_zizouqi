@@ -3,6 +3,7 @@ import {runStrategicAlgorithm,strategicAlgorithmProfile} from './strategic-algor
 import {emptyVictory,planVictoryStrategy} from './strategic-victory.mjs';
 import {offensivePlans} from './strategic-intent.mjs';
 import {capturePreference,regionalPreference} from './ai-policy/faction-methods.mjs';
+import {hanFront} from './ai-policy/han-fronts.mjs';
 import {grainCapacity} from './city-resources.mjs';
 import {localFoodUse} from './city-logistics.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
@@ -41,11 +42,14 @@ export function chooseFactionStrategy(context,profile,previous,candidates,{activ
  const recovery=context.ownCities.filter(c=>c.shortages.gold||c.shortages.grain||c.wounded).sort((a,b)=>(b.shortages.grain+ b.shortages.gold-a.shortages.grain-a.shortages.gold)||a.id.localeCompare(b.id));
  goals.push({kind:recovery.length?'recover':'develop',targetFaction:null,targetCity:recovery[0]?.id||null,staging:null,ready:true,score:0,reason:recovery.length?'恢复本城预算、伤兵与持续生产，为统一准备下一次行动':'发展可用产能，为统一全国积累真实兵粮'});
  const methods=algorithms.selector==='faction-methods-v1',regional=regionalPreference(context,profile);
+ const front=hanFront(context,profile);
  const readyAttack=g=>g.kind==='capture'&&!!g.ready&&g.utility>=0;
  goals.forEach((g,i)=>{
   g.id=g.candidateId||key(g)+':'+i;
   g.utility=runStrategicAlgorithm('goalEvaluator',algorithms,{candidate:g,context,profile,rules:R}).score;
   if(methods&&g.kind==='capture'&&g.utility>=0)g.utility+=capturePreference(profile.approach,g);
+  const aim=methods&&readyAttack(g)&&front(g.staging,g.targetCity,g);
+  if(aim?.preference){g.utility+=aim.preference;g.reason+='，'+aim.reason;}
   if(methods&&readyAttack(g)&&regional(g)){
    g.utility+=6;
    g.reason+='，顺势巩固根据地周边';

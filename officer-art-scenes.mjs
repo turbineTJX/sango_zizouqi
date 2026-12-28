@@ -54,6 +54,7 @@ export function workArtScene({kind,direction,buildingKey}={}){
  return 'domestic';
 }
 export function reportArtScene(node={}){
+ if(node.result?.revolt==='mandate')return 'report';
  if(node.category==='occupation'&&node.phase==='lost')return 'report-concern';
  if(node.category==='battle'&&node.phase==='settled'&&node.result?.winner&&node.result.winner!==node.faction)return 'report-concern';
  const concern=['event','pause','failure','cancel','blocked','failed','war','DEAD','CAPTIVE','TRANSPORT_LOST','revolt-warning','departed','loyalty-low','resigned','changed-side','offer-paused','displaced'];

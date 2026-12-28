@@ -49,7 +49,10 @@ export function personnelDepartureError(name,args){
   const target=pick.key==='hire'?s.campaign.talent.knowledge[c.owner]?.[pick.targetId]?.lastKnownCityId
    :(pick.key==='persuade'?persuasionTargets(s,c.owner):disaffectionTargets(s,c.owner)).find(o=>o.unit.id===pick.targetId)?.location;
   if(!target||target===c.id)return null;
-  if(lastFrontlineDefender(s,c,a.officerId,{gold:pick.cost}))a.waiting=wait;
+  const notices=s.campaign.revolts?.warnings;
+  if(notices&&Object.values(notices).some(w=>w.kind==='mandate'&&w.parent===c.owner&&w.city===c.id)){
+   a.waiting='下旬交接军政，暂缓外出接洽';
+  }else if(lastFrontlineDefender(s,c,a.officerId,{gold:pick.cost}))a.waiting=wait;
   else if(talentVisitNeedsDefender(s,c,a.officerId,target,pick))a.waiting='敌军可能在返城前抵达，留守本城';
   else return null;
   return a.waiting;

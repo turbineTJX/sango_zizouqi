@@ -10,7 +10,7 @@ import {cancelDomestic,reconcileDomestic} from './domestic-appointments.mjs';
 import {recallScout,reconcileScouting} from './scouting.mjs';
 import {diplomaticAssignment} from './diplomacy-relations.mjs';
 import {dismissDiplomat} from './diplomatic-operations.mjs';
-import {registerIndependentDiplomacy} from './diplomacy.mjs';
+import {registerIndependentDiplomacy,registerHanCommandDiplomacy} from './diplomacy.mjs';
 import {registerIndependentVision} from './strategic-vision.mjs';
 import {newFactionAI,releaseRevoltCommitments} from './strategic-ai.mjs';
 import {officerReturnCity,sendOfficerHome} from './officer-fates.mjs';
@@ -25,7 +25,10 @@ import {canRefill,reservedMen} from './domestic-state.mjs';
 import {trainingCost} from './troop-training.mjs';
 import {disbandCityUnits,recruitLocalUnits} from './campaign-muster.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
-import {isJunction} from './road-network.mjs';
+import {isJunction,cityRoads} from './road-network.mjs';
+import {HAN_COMMANDS,HAN_COURT,HAN_MANDATE} from './data/design/han-commands.mjs';
+import {strategyTraits,acceptsCommand} from './officer-strategy.mjs';
+import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {troopCapacity} from './troop-capacity.mjs';
 
 const loyalty=(s,id)=>s.campaign.domestic.loyalty[id]??85;
@@ -49,6 +52,9 @@ function localContest(s,c,people,leader,command){
  const led=command?.leader===id&&command.faction===c.owner&&s.campaign.day-command.day<=R.commandDays;
  if(!led&&id!==c.governor)return null;
  const cause=!!(pay?.broken||pay?.arrears);
+ // Loyal officers in line for regional command need more than ambition to rebel.
+ if(!cause&&!ex&&trust>=75&&c.owner===HAN_COURT&&s.campaign.scenarioId==='yellow-184'&&
+    s.campaign.day<=HAN_MANDATE.lastDay&&HAN_COMMANDS.some(q=>q.leader===id&&q.seats.includes(c.id)))return null;
  if(!cause&&!ex&&trust>=75&&ambition<R.highAmbition)return null;
  const followers=people.filter(o=>backsLeader(s,o.unit.id,id,lord));
  const troops=strength(followers),total=strength(people)+c.garrison;
@@ -57,7 +63,9 @@ function localContest(s,c,people,leader,command){
  const entrenched=ambition>=R.highAmbition&&id===c.governor&&pay?.career?.seat===c.id&&pay.career.tenure>=CAREER_RULES.districtTenure;
  if(!ex&&!cause&&trust>=75&&!led&&!entrenched&&followers.length===1)return null;
  const authority=entrenched?R.tenureBonus:led?10:0;
- const score=Math.round(.7*ambition+(75-trust)*1.1+(ex?18:0)+authority+(cause?15:0)+
+ const {initiative,han}=strategyTraits(OFFICER_BY_ID[id]);
+ const politics=s.campaign.scenarioId==='yellow-184'&&c.owner===HAN_COURT?(50-han)*.25:0;
+ const score=Math.round(.7*ambition+(initiative-50)*.1+politics+(75-trust)*1.1+(ex?18:0)+authority+(cause?15:0)+
   Math.min(12,(followers.length-1)*5)+(50-relation(s,id,lord))*.4+(troops/total-.7)*20-.10*righteousness(id));
  if(score<R.minimumScore)return null;
  const kind=led?(command.neutral?'frontier':'conquest'):'governor';
@@ -147,6 +155,89 @@ function secede(s,c,contest){
  }
 }
 
+// The court delegates command of actual local garrisons. It cannot recall
+// a general in the field, appoint a captive or convey territory it has lost.
+function commandGarrison(s,c){
+ const camp=s.campaign;
+ if(c?.owner!==HAN_COURT||c.grain<HAN_MANDATE.minimumGrain||
+    camp.battles.some(b=>!b.settled&&b.cityId===c.id)||
+    s.armies.some(a=>!a.disbanded&&!a.travel&&a.location===c.id)||
+    camp.districts.some(d=>d.home===c.id||d.peer===c.id)||
+    c.units.some(u=>u.mission)||camp.idle.some(o=>o.unit.mission?.homeCity===c.id)||
+    camp.domestic.people.some(p=>p.status==='CAPTIVE'&&!p.custody&&p.cityId===c.id))return null;
+ const people=cityPersonnel(s,c.id);
+ if(strength(people)<HAN_MANDATE.minimumTroops||people.some(o=>o.unit.id===factionLord(s,HAN_COURT)))return null;
+ return {c,people};
+}
+
+function commandDistrict(s,q,seat,mainCount){
+ const rows=[seat],roads=cityRoads(s);
+ const pending=new Set(q.district);pending.delete(seat.c.id);
+ let left=mainCount-1;
+ for(const {c} of rows)for(const id of pending){
+  // A trail between junctions may bypass a hostile town (陈留—谯).
+  if(!roads.some(([a,b])=>a===id&&b===c.id||b===id&&a===c.id)){
+   const path=findCampaignRoute(s,c.id,id,HAN_COURT);
+   if(!path||!path.slice(0,-1).every(node=>isJunction(s,node)))continue;
+  }
+  pending.delete(id);
+  const row=commandGarrison(s,s.cities.find(t=>t.id===id));
+  if(!row||row.people.some(o=>HAN_COMMANDS.some(h=>h.leader===o.unit.id)))continue;
+  if(isMainCity(row.c)){if(left<=1)continue;left--;}
+  rows.push(row);
+ }
+ return rows;
+}
+
+function settleHanCommand(s,prior){
+ const camp=s.campaign,r=camp.revolts,day=camp.day;
+ if(camp.scenarioId!=='yellow-184'||day>HAN_MANDATE.lastDay)return false;
+ const mainCount=s.cities.filter(c=>c.owner===HAN_COURT&&isMainCity(c)).length;
+ if(mainCount<HAN_MANDATE.minimumMainCities)return false;
+ for(const q of HAN_COMMANDS){
+  const id=q.leader;
+  if(day<q.first||r.foundings.some(f=>f.leader===id))continue;
+  for(const seatId of q.seats){
+   const seat=commandGarrison(s,s.cities.find(c=>c.id===seatId));
+   const leader=seat?.people.find(o=>o.unit.id===id);
+   if(!leader||leader.unit.scouting||!leader.unit.troops||!acceptsCommand(strategyTraits(OFFICER_BY_ID[id]),loyalty(s,id))||diplomaticAssignment(s,id)||
+      seat.people.some(o=>o.unit.id!==id&&HAN_COMMANDS.some(h=>h.leader===o.unit.id)))continue;
+   const {c}=seat,parent=HAN_COURT,kind='mandate',w=prior[id];
+   const rows=commandDistrict(s,q,seat,mainCount);
+   const places=rows.map(row=>row.c.name).join('、');
+   if(w?.kind!==kind||w.city!==seatId||w.day!==day-10){
+    if(day===HAN_MANDATE.lastDay)return false;
+    r.warnings[id]={day,parent,city:seatId,kind};
+    report(s,'revolt-warning',id,'朝廷拟命'+leader.unit.name+'驻节'+c.name+'，分领'+places+'军政。下旬末按实际驻军交接，调离主将可中止。',parent,{revolt:kind});
+    return false;
+   }
+   const faction=foundHouse(camp,{day,leader:id,city:seatId,parent,kind});
+   for(const row of rows){
+    releasePosts(s,row.c,row.people);
+    row.c.owner=faction;
+    for(const o of row.people)if(!o.cityUnit)o.faction=faction;
+    delete r.commands[row.c.id];
+   }
+   c.governor=id;
+   startGovernment(s,c,faction,parent,true);
+   registerHanCommandDiplomacy(s,faction);
+   for(const row of rows){
+    for(const o of row.people)changeAllegiance(s,row.c,o.unit,faction,id);
+    for(const side of [parent,faction]){
+     const phase=side===faction?'captured':'lost';
+     appendActivityNode(s,{sourceId:'mandate:'+faction+':'+row.c.id+':'+phase,category:'occupation',phase,faction:side,
+      officerId:id,officerIds:row.people.map(o=>o.unit.id),cityId:row.c.id,
+      text:leader.unit.name+'奉诏分镇'+c.name+'，'+row.c.name+'驻军归其节制，与汉军约定互不侵犯。',
+      result:{previous:parent,owner:faction,revolt:kind}});
+    }
+   }
+   reconcileDomestic(s);reconcileScouting(s);settleMeritCapacity(s);refreshTalentDemand(s,true);
+   return true;
+  }
+ }
+ return false;
+}
+
 // An officer without a city can take willing comrades, but never the
 // employer's army or stores. A remembered vacancy may already be occupied.
 function departureRisk(s,c){
@@ -230,7 +321,7 @@ export function settleRevolts(s){
  r.lastDay=camp.day;
  settleParties(s);
  const prior=r.warnings;r.warnings={};
- const affected=new Set();
+ const affected=new Set(),delegated=settleHanCommand(s,prior);
  for(const c of s.cities){
   const command=r.commands[c.id];
   if(command&&(command.faction!==c.owner||camp.day-command.day>R.commandDays))delete r.commands[c.id];
@@ -238,7 +329,15 @@ export function settleRevolts(s){
   const contest=revoltRisk(s,c)||departureRisk(s,c);
   if(!contest)continue;
   const {id,leader,kind,ex,cause}=contest,w=prior[id];
-  if(w?.parent!==c.owner||w.city!==c.id||w.kind!==kind){
+  if(r.warnings[id]?.kind==='mandate')continue;
+  const same=w?.parent===c.owner&&w.city===c.id&&w.kind===kind;
+  // The court already transferred a command. Keep a still valid warning
+  // elsewhere without issuing it again or drawing until the next turn.
+  if(delegated&&c.owner===HAN_COURT){
+   if(same)r.warnings[id]=w;
+   continue;
+  }
+  if(!same){
    r.warnings[id]={day:camp.day,parent:c.owner,city:c.id,kind};
    const motive=cause?'俸禄或官阶失信':ex?'曾为一方之主':loyalty(s,id)<75?'对主家不满':'素有大志';
    const sign=kind==='departure'?'正联络同僚，可能结伴出走':'已有足够兵力'+revoltKinds[kind];
