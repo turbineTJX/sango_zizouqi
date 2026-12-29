@@ -1,7 +1,7 @@
 // Generated from the actual HTML, JavaScript and CSS dependency graph.
 self.SANGO_SOURCE_OFFLINE = {
   "version": 1,
-  "revision": "ac4ef99b16a023e9e3fc4c9849c90f3fccd3c2dd2c281e585d557acc0e099674",
+  "revision": "d3949670f205b4e2a5805572566155cbcbbfe7b5a4ac60fa27bde16f2aa3a242",
   "files": [
     "./",
     "./ability-cues.mjs",
@@ -796,7 +796,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "campaign-ending.css": "51418e41ca17a3d8cbb43b62af07f97b85ad93b788ac8ecc3cedab676d464d3d",
     "campaign-ending.mjs": "e922ba90acc300f2085f693ef8bad815a75c27d5b74789805b3fef54d27b2f3b",
     "campaign-info-status.mjs": "313b5143976165eb2260ea951e7efacc77432068288fe78c792a9493c8ca6279",
-    "campaign-info.mjs": "4f5058a6794ffb5183c320fe8d8b29ab0187a2ea2675e4a65be171fb223b6709",
+    "campaign-info.mjs": "968e487eb4a6f23611948bcac6b3b815be2c1d07df15b81d3745bbf1e55a0139",
     "campaign-lessons.mjs": "058a25408dddf0294ffb2fea03976d74849695fc7c333f32cfa9b8ffe6be6dd1",
     "campaign-lobby.css": "a0a9965cdd35c4db2ed2ccd8174ac2de6c62e72ac2ca9071dc156a7695659746",
     "campaign-lobby.mjs": "adb3a997b91c701122e2ad3452a60536bdc647577bd25ba2b591ea1a49c9fb30",
@@ -1061,7 +1061,7 @@ self.SANGO_SOURCE_OFFLINE = {
     "page-guides.css": "26e6a8bfea4db9961552249d5846c6fd42d4e890d8e90cb3920e13ab0c5d1a19",
     "page-guides.mjs": "1cb78c2a444fcf509620c1d9ca1935b0871b31be82db872c5191eb4386217133",
     "passives.mjs": "4734ceaff8549ca656b18dfa7514d1aee32aa56665694713fd6562d957a3287d",
-    "payroll-view.mjs": "4a38428b1704def5471901aafd7642bd552280e40a26dceaa59898518e1df100",
+    "payroll-view.mjs": "d2c1d180f429180f24e0ba67e70294f30a214511f0da05eb5b6b44e807dfd3d1",
     "peach-affairs.mjs": "b0cfbf2dcbcddd4cfeaba1eb108ee85bf9ba8cc4ff6439c736a936261af4223d",
     "peach-battle.mjs": "71ff1871adedc3ca77f13053f5f9e11a3b6135dd9df7df213b1f30861a39b652",
     "peach-tutorial.css": "0c89ae1f2b30992e92e78d8247c3b6a90e327255abfb4e4f72d41215f28813e1",

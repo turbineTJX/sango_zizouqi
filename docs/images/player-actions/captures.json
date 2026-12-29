@@ -4782,10 +4782,10 @@
     "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
     "viewport": {
       "width": 1440,
-      "height": 900
+      "height": 1080
     },
-    "capturedAt": "2026-12-29T07:36:18.799Z",
-    "sourceHash": "0bb5262e4e2c6303c97f3a7facfcc1863cbdf23006b4bada5be46bd738cff2ec"
+    "capturedAt": "2026-12-29T12:06:49.724Z",
+    "sourceHash": "6927634d7fbdf4fca44e5fc5c9902b81085553a40ac2395d049f83d2bc9f5885"
   },
   "revolt-outcome": {
     "title": "失城奏报列出起兵者与拒绝追随的部属",
@@ -4896,16 +4896,16 @@
     "sourceHash": "9d777539eecfb52cae05b9b7fcb1f2115ad720718a4e954ea0c08c087961c619"
   },
   "officer-loyalty": {
-    "title": "在武将基本页展开忠诚变化，查看在现任主君麾下的个人预估",
+    "title": "在武将基本页直接查看当前忠诚和与主君的交情",
     "file": "images/player-actions/officer-loyalty.webp",
     "group": "revolt",
     "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
     "viewport": {
       "width": 1440,
-      "height": 900
+      "height": 1080
     },
-    "capturedAt": "2026-12-29T07:36:19.505Z",
-    "sourceHash": "0bb5262e4e2c6303c97f3a7facfcc1863cbdf23006b4bada5be46bd738cff2ec"
+    "capturedAt": "2026-12-29T12:06:50.253Z",
+    "sourceHash": "6927634d7fbdf4fca44e5fc5c9902b81085553a40ac2395d049f83d2bc9f5885"
   },
   "submission-goal": {
     "title": "选择势力劝降，确认交涉方向与预计安置费",
@@ -4978,5 +4978,17 @@
     },
     "capturedAt": "2026-12-29T09:57:01.739Z",
     "sourceHash": "e37b0add8a2f64066fc01105671394784cdd27261d2306f716f0f5349d7ff530"
+  },
+  "officer-loyalty-mobile": {
+    "title": "手机上查看武将的当前忠诚",
+    "file": "images/player-actions/officer-loyalty-mobile.webp",
+    "group": "revolt",
+    "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "capturedAt": "2026-12-29T12:06:50.934Z",
+    "sourceHash": "6927634d7fbdf4fca44e5fc5c9902b81085553a40ac2395d049f83d2bc9f5885"
   }
 }

@@ -1117,8 +1117,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
+      "reviewedAt": "2026-12-29T12:21:03.750Z",
+      "note": "核对城市命令、闲员名单、军团战线、城内建筑和地图选路。改动仅在武将基本资料的归属栏，以上图例均未进入该栏，步骤与实拍保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapSelection",
@@ -1226,8 +1226,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
+      "reviewedAt": "2026-12-29T12:21:03.750Z",
+      "note": "核对城市命令、闲员名单、军团战线、城内建筑和地图选路。改动仅在武将基本资料的归属栏，以上图例均未进入该栏，步骤与实拍保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "cityDirectory",
@@ -1331,8 +1331,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
+      "reviewedAt": "2026-12-29T12:21:03.750Z",
+      "note": "核对城市命令、闲员名单、军团战线、城内建筑和地图选路。改动仅在武将基本资料的归属栏，以上图例均未进入该栏，步骤与实拍保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "armyStats",
@@ -1451,8 +1451,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:33.070Z",
-      "note": "已检查名册按舰船排序、战场武将资料和武将编辑器。重拍孙权军名册、五项适性及编辑保存画面，核实横屏显示。",
+      "reviewedAt": "2026-12-29T12:21:14.144Z",
+      "note": "从薪册打开钟繇资料，核对桌面与手机基本页直接显示忠诚42，与主君交情50单列。核对能力页和薪册同值，更新步骤及实拍。",
       "screenshots": "recaptured",
       "captureGroups": [
         "navalRoster",
@@ -1578,8 +1578,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
+      "reviewedAt": "2026-12-29T12:21:09.171Z",
+      "note": "查敌实测当前视野和俘虏的能力页，失去视野后名册隐藏，旧图与这些步骤相符。预算保存、收支及补薪示例未展开规则说明，也不进入武将资料。",
       "screenshots": "unchanged",
       "captureGroups": [
         "abilityOverview",
@@ -1685,8 +1685,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
+      "reviewedAt": "2026-12-29T12:21:03.750Z",
+      "note": "核对城市命令、闲员名单、军团战线、城内建筑和地图选路。改动仅在武将基本资料的归属栏，以上图例均未进入该栏，步骤与实拍保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "construction",
@@ -1790,8 +1790,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
+      "reviewedAt": "2026-12-29T12:21:03.750Z",
+      "note": "核对城市命令、闲员名单、军团战线、城内建筑和地图选路。改动仅在武将基本资料的归属栏，以上图例均未进入该栏，步骤与实拍保持一致。",
       "screenshots": "unchanged",
       "captureGroups": [
         "mapTargets"
@@ -3464,8 +3464,8 @@
         "ui-tokens.css",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
+      "reviewedAt": "2026-12-29T12:21:09.171Z",
+      "note": "查敌实测当前视野和俘虏的能力页，失去视野后名册隐藏，旧图与这些步骤相符。预算保存、收支及补薪示例未展开规则说明，也不进入武将资料。",
       "screenshots": "unchanged",
       "captureGroups": [
         "payroll",
@@ -3593,9 +3593,9 @@
         "war-recovery.mjs",
         "waterway-geometry.mjs"
       ],
-      "reviewedAt": "2026-12-29T10:24:53.574Z",
-      "note": "核对地图、城内、情报、委任、提案、预算、人才事务与薪册原图。舰船列位于兵种适性页，这些操作未经过配船和水战。",
-      "screenshots": "unchanged",
+      "reviewedAt": "2026-12-29T12:21:14.144Z",
+      "note": "从薪册打开钟繇资料，核对桌面与手机基本页直接显示忠诚42，与主君交情50单列。核对能力页和薪册同值，更新步骤及实拍。",
+      "screenshots": "recaptured",
       "captureGroups": [
         "balanceCareer",
         "loyalty",

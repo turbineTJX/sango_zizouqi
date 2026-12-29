@@ -1,11 +1,5 @@
 import {officeKinds} from './district-governance.mjs';
 import {careerText} from './officer-career.mjs';
-import {strategyTraits} from './officer-strategy.mjs';
-import {serviceOutlook,loyaltyAction} from './officer-reactions.mjs';
-import {factionLord} from './faction-lord.mjs';
-import {DOMESTIC_ACTION_DESIGNS} from './data/design/domestic-actions.mjs';
-import {relationshipScore} from './relationships.mjs';
-import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {columnHeader} from './column-help.mjs';
 import {cityPayroll,gradeSalary,gradeChangeError,gradeChangePenalty} from './officer-salaries.mjs';
 import {playerFaction,isPlayerControlled} from './player-faction.mjs';
@@ -60,7 +54,7 @@ const payRules=()=>`<details class="payroll-rules"><summary>发薪、忠诚与�
  <p>筹划时可调阶。升阶不直接增加忠诚。每降一阶立即扣12点忠诚，到任90天内首次低于招揽承诺再扣15点。</p>
  <p>求任要连续任事30天。求历练需在提出后新立30点功绩。求晋阶须调至所请官阶并按月实领。补清欠薪并兑现诉求后可提高忠诚，进取者尤其看重任用。</p>
  <p>请领军要当军团长，带至少3000人在外行军、驻防或作战累计10天。请任太守要在同一主城连续任职30天。都督兼顾两城90天，本城督办留七成，邻城可借八成。点姓名下的请命查看或答复。</p>
- <p>晋阶、历练或请命久候60天后，每30天可能降低忠诚，累计最多16点。闲置或欠薪时不重复扣。点姓名，在“基本”页展开“忠诚变化”可查个人预估。</p></details>`;
+ <p>晋阶、历练或请命久候60天后，每30天可能降低忠诚，累计最多16点。闲置或欠薪时不重复扣。</p></details>`;
 
 export function cityPayrollMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';
@@ -98,41 +92,12 @@ function factionFinanceLink(s){
  return `<button class="personnel-name" data-action="campaign-info-detail" data-kind="faction" data-id="${esc(playerFaction(s))}" data-page="收支预算">收支预算</button>`;
 }
 
-function loyaltyDetails(s,id,faction){
- const lord=factionLord(s,faction);
- if(!lord||lord===id)return '';
- const tie=relationshipScore(id,lord,s.relationshipScores,s.relationshipTypes);
- const {initiative,han,attachment}=strategyTraits(OFFICER_BY_ID[id]);
- const ruler=OFFICER_BY_ID[lord];
- const outlook=(kind,condition)=>{
-  const {chance,delta}=serviceOutlook(s,id,faction,kind);
-  return '<tr><td>'+condition+'</td><td class="numeric">'+chance+'%</td><td class="numeric">'+(delta>0?'+':'')+delta+'</td></tr>';
- };
- const action=kind=>{
-  const {chanceBonus,amount}=loyaltyAction(s,id,faction,kind,DOMESTIC_ACTION_DESIGNS[kind].value);
-  const n=Math.round(chanceBonus*100);
-  return '把握'+(n?(n>0?'提高':'降低')+Math.abs(n)+'个百分点':'不变')+'，普通成功'+(kind==='reassure'?'增加':'减少')+amount+'点';
- };
- return `<details class="payroll-rules"><summary>忠诚变化</summary>
-  <p>当前忠诚 ${s.campaign.domestic.loyalty[id]??85}。与主君${esc(ruler.name)}的交情为 ${tie}。</p>
-  <p>进取 ${initiative}，重情 ${attachment}，尊汉 ${han}。主君尊汉 ${strategyTraits(ruler).han}。</p>
-  <div class="personnel-table-wrap payroll-table"><table class="personnel-table">
-   <thead><tr><th>情形</th><th>变化概率</th><th>忠诚变化</th></tr></thead><tbody>
-   ${outlook('duty','连续任事满30天并足额领俸')}
-   ${outlook('idle','闲置满90天')}
-   ${outlook('waiting','诉求久候满60天')}
-   ${outlook('fulfilled','兑现诉求且无欠薪')}
-   </tbody></table></div>
-  <p>前三项每30天判定一次。领俸最多升至95。闲置或欠薪时免扣久候损失，每件诉求最多扣16点。</p>
-  <p>受安抚时，${action('reassure')}。遭离间时，${action('disaffect')}。</p>
-  <p>以上为性格和主君交情带来的影响。实际忠诚限于0至100。</p></details>`;
-}
 export function officerPayrollMarkup(s,id){
  for(const city of s.cities.filter(c=>c.owner===playerFaction(s))){
   const o=cityPayroll(s,city).officers.find(o=>o.id===id);
   if(o)return `<div class="officer-payroll"><span>${gradeLabel(o.grade)}</span><span>月俸 ${fmt(o.gold)} 金</span>
    <span>发薪城 ${cityLink(city)}</span>${petition(s,id)?'<strong class="career-request">'+esc(petition(s,id))+'</strong>':''}${o.arrears?`<strong class="payroll-warning">欠薪 ${fmt(o.arrears)} 金</strong>`:''}
-   ${editable(s)?gradePicker(s,o):''}</div>${loyaltyDetails(s,id,city.owner)}`;
+   ${editable(s)?gradePicker(s,o):''}</div>`;
  }
  return '';
 }

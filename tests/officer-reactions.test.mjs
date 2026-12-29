@@ -7,7 +7,6 @@ import {setRelationshipType,relationshipScore,relationshipKey} from '../relation
 import {loyaltyAction,serviceOutlook,settleService,relationshipOutlook,relationshipDelta,socialGain} from '../officer-reactions.mjs';
 import {actionChance} from '../domestic-candidates.mjs';
 import {growCooperationRelationship} from '../domestic-cooperation.mjs';
-import {officerPayrollMarkup} from '../payroll-view.mjs';
 import {ACTIONS} from '../domestic-designs.mjs';
 import {reviewCareer} from '../officer-career.mjs';
 import {servingPeople} from '../serving-people.mjs';
@@ -86,14 +85,12 @@ test('协作未增交情也占用本旬机会，接洽最多到65，日常接触
  assert.equal(growCooperationRelationship(s,a,b,121),0);
  assert.equal(socialGain(s,a.id,b.id,'contact',1,1),0);assert.equal(score(),20);
 });
-test('本方能预估，读档沿用编辑后的三维和同一结果，不推进其他随机序列',()=>{
+test('读档沿用编辑后的三维和同一结果，不推进其他随机序列',()=>{
  officers({liao:{initiative:100,han:0,attachment:0},cao:{han:100}},()=>{
   const s=newCampaign(137),id='liao',before=serializeCampaign(s);
-  const {chance,delta}=serviceOutlook(s,id,'cao','idle');
-  assert.ok(officerPayrollMarkup(s,id).includes('闲置满90天</td><td class="numeric">'+chance+'%</td><td class="numeric">'+delta));
-  for(const lord of ['cao','shao'])assert.doesNotMatch(officerPayrollMarkup(s,lord),/忠诚变化/);
-  assert.equal(serializeCampaign(s),before);
   const copy=restored(s);
+  assert.deepEqual(serviceOutlook(copy,id,'cao','idle'),serviceOutlook(s,id,'cao','idle'));
+  assert.equal(serializeCampaign(s),before);
   for(const state of [s,copy]){
    const d=state.campaign.domestic,seed=d.seed;
    for(let i=1;i<=12;i++){

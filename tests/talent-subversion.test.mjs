@@ -24,6 +24,9 @@ for(const faction of ['cao','yuan'])test(`${faction} current city sight reveals 
  assert.equal(serializeCampaign(s),before,'viewing is read-only');
  const report=JSON.stringify(s.campaign.vision.factions[faction].cities[city.id]);s.campaign.domestic.loyalty[id]=73;
  assert.equal(intelligenceWorld(s,faction).campaign.domestic.loyalty[id],73,'current loyalty changes without another report');
+ const overview=campaignInfoDetail(intelligenceWorld(s,faction),'officer',id).sections.find(x=>x.id==='overview').html;
+ assert.match(overview,/<dt>忠诚<\/dt><dd>73<\/dd>/);
+ assert.doesNotMatch(overview,/与主君交情/);
  assert.equal(JSON.stringify(s.campaign.vision.factions[faction].cities[city.id]),report);
  s.campaign.vision.factions[faction].scouted=[];updateVision(s);assert.ok(!cityVisible(s,city.id,faction));
  assert.equal(intelligenceWorld(s,faction).campaign.domestic.loyalty[id],undefined);
@@ -78,6 +81,7 @@ for(const faction of ['cao','yuan'])test(`${faction} custody reveals current cap
  assert.equal(campaignInfoIndex(view).officer.find(r=>r.unit.id===id).faction,rival,'custody does not change allegiance');
  const before=serializeCampaign(s);assert.match(campaignInfoDetail(view,'officer',id).sections.find(x=>x.id==='attributes').html,/>99</);assert.equal(serializeCampaign(s),before);
  s.campaign.domestic.loyalty[id]=81;assert.equal(intelligenceWorld(s,faction).campaign.domestic.loyalty[id],81);
+ assert.match(campaignInfoDetail(intelligenceWorld(s,faction),'officer',id).sections.find(x=>x.id==='overview').html,/<dt>忠诚<\/dt><dd>81<\/dd>/);
  const copy=validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(intelligenceWorld(copy,faction).campaign.domestic.loyalty[id],81);
  const detained=copy.campaign.domestic.people.find(p=>p.id===id);
  detained.diplomaticLock='signed-prisoner-exchange';

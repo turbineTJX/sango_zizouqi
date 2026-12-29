@@ -4,6 +4,7 @@ import {newCampaign,launchExpedition} from './helpers/auto-domestic-campaign.mjs
 import {campaignOfficers} from '../strategic-roster.mjs';
 import {factionDirectoryMarkup,factionDirectoryRows} from '../faction-directory.mjs';
 import {campaignInfoDetail,campaignInfoMarkup,campaignInfoIndex} from '../campaign-info.mjs';
+import {setRelationshipType} from '../relationships.mjs';
 import {officerDetailMarkup} from '../officer-roster.mjs';
 import {OFFICER_CATALOG} from '../officer-catalog.mjs';
 import {aptitudesMarkup} from '../aptitude-display.mjs';
@@ -33,6 +34,24 @@ test('roster aptitude columns sort by actual rank in both directions without cha
   assert.deepEqual(actual,[...actual].sort((a,b)=>direction==='asc'?a-b:b-a));
  }
  assert.equal(JSON.stringify(s),before);
+});
+
+test('武将默认页直接显示与能力页和薪册一致的当前忠诚，与主君的交情单列',()=>{
+ const s=newCampaign(417,'guandu-200','cao'),id=s.cities.find(c=>c.id==='town-18').governor;
+ assert.equal(setRelationshipType(s,id,'cao','friendly',64),null);
+ for(const value of [42,0,100]){
+  s.campaign.domestic.loyalty[id]=value;
+  const before=JSON.stringify(s),field='<dt>忠诚</dt><dd>'+value+'</dd>';
+  const basic=campaignInfoMarkup(s,{type:'officer',id,objectOnly:true}).body;
+  assert.ok(basic.includes(field));
+  assert.ok(basic.includes('<dt>与主君交情</dt><dd>64</dd>'));
+  assert.doesNotMatch(basic,/忠诚变化|变化概率/);
+  assert.ok(campaignInfoMarkup(s,{type:'officer',id,page:'能力'}).body.includes(field));
+  const payroll=factionDirectoryMarkup(s,'officer',{tab:'payroll',query:'钟繇'});
+  assert.equal(payroll.match(/data-field="loyalty"[^>]*>(\d+)<\/td>/)?.[1],String(value));
+  assert.equal(JSON.stringify(s),before);
+ }
+ assert.doesNotMatch(campaignInfoMarkup(s,{type:'officer',id:'cao'}).body,/与主君交情/);
 });
 
 test('information categories stay separate, display live loyalty and do not invent a troop for unprepared officers',()=>{

@@ -29,7 +29,10 @@ try{
   await open();const detail=page.locator(`[data-action="campaign-info-detail"][data-kind="officer"][data-id="${target.unit.id}"]`);
   if(kind==='fogged')assert.equal(await detail.count(),0);
   else{
-   await detail.click();await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();assert.match(await page.locator('[data-info-section="attributes"]').innerText(),/忠诚\s+99/);
+   await detail.click();
+   const overview=await page.locator('[data-info-section="overview"]').innerText();
+   assert.match(overview,/忠诚\s+99/);assert.doesNotMatch(overview,/与主君交情/);
+   await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();assert.match(await page.locator('[data-info-section="attributes"]').innerText(),/忠诚\s+99/);
    for(const label of ['兵种适性','特性','羁绊','战法','军略'])assert.ok(await page.locator(`[data-action="campaign-info-page"][data-page="${label}"]`).count());
    if(kind==='captive'){await page.locator('[data-action="campaign-info-page"][data-page="基本"]').click();assert.match(await page.locator('[data-info-section="custody"]').innerText(),/释放/);await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click();}
   }
