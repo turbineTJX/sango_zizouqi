@@ -1,5 +1,5 @@
-// Ambition measures the wish to rule. It neither sets loyalty nor orders a
-// particular historical outcome. The generic scale also covers edited officers.
+// Authored ambition feeds the default initiative. Never add it a second
+// time to the three strategic traits when deciding whether to defect.
 export const REVOLT_RULES=Object.freeze({
  ambition:Object.freeze({
   cao:97,shao:93,'person-17':96,'person-99':24,'person-102':79,'person-110':85,
@@ -9,8 +9,9 @@ export const REVOLT_RULES=Object.freeze({
   'person-433':32,'person-494':99,'person-516':88,'person-518':81,'person-575':89,
   'person-615':90,'person-625':65,'person-636':99,'person-637':80,'person-661':100
  }),
- minimumTroops:1000,commandDays:90,secureLoyalty:95,highAmbition:90,tenureBonus:25,
- minimumSupport:.55,minimumScore:70,maximumChance:.40,refugeDays:180,
+ minimumTroops:1000,commandDays:90,secureLoyalty:95,highAmbition:85,tenureBonus:25,
+ initiativeWeight:.5,attachmentWeight:.65,formerLordBonus:60,rumorChance:.01,
+ minimumSupport:.55,minimumScore:70,maximumChance:.40,fullRiskLoyalty:70,refugeDays:180,
  departureDays:90,musterTroops:500,minimumGrain:500,maximumParty:5
 });
 
@@ -20,7 +21,7 @@ export const TALENT_LOYALTY_RULES=Object.freeze({
  maximum:100,
  warningThreshold:60,
  steadfastThreshold:40,
- steadfastRighteousness:80,
+ steadfastAttachment:80,
  steadfastRelation:80,
  minimumDailyResignationChance:.002,
  maximumDailyResignationChance:.04,
@@ -34,5 +35,5 @@ export const CAREER_RULES=Object.freeze({
  salaryBuffer:3,staffingBonus:8,unmetOpportunity:10,
  officeService:180,officeMerit:600,officeAbility:85,commandDays:10,commandTroops:3000,
  governorDays:30,districtTenure:60,districtDays:90,homeShare:.7,peerShare:.8,
- declineLoss:4,recallLoss:10,officePriority:135,officeBonus:8
+ declineLoss:4,recallLoss:10,governorLoss:8,officePriority:135,officeBonus:8
 });

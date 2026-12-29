@@ -66,7 +66,7 @@ export function validateRevolts(s,fail){
  for(const [city,x] of Object.entries(r.commands))check(cities.has(city)&&map(x)&&Object.keys(x).length===4&&officer(x.leader)&&
   date(x.day)&&ids.has(x.faction)&&typeof x.neutral==='boolean');
  for(const [leader,w] of Object.entries(r.warnings))check(officer(leader)&&map(w)&&Object.keys(w).length===4&&date(w.day)&&w.day%10===0&&
-  cities.has(w.city)&&ids.has(w.parent)&&Object.hasOwn(revoltKinds,w.kind)&&validMandate(leader,w,0));
+  cities.has(w.city)&&ids.has(w.parent)&&(w.kind==='rumor'||Object.hasOwn(revoltKinds,w.kind))&&validMandate(leader,w,0));
  const travelling=new Set(),free=new Map(c.domestic.people.filter(p=>p.status==='FREE').map(p=>[p.id,p]));
  for(const q of r.parties){
   check(map(q)&&Object.keys(q).length===4&&date(q.day)&&q.day%10===0&&ids.has(q.parent)&&cities.has(q.target)&&

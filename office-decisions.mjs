@@ -5,7 +5,7 @@ import {servingPeople} from './serving-people.mjs';
 import {residentOfficer} from './city-personnel.mjs';
 import {isMainCity} from './city-classification.mjs';
 import {isLord} from './faction-lord.mjs';
-import {appointGovernor} from './campaign-personnel.mjs';
+import {appointGovernor,governorDismissalLoss} from './campaign-personnel.mjs';
 import {closeOffice} from './officer-career.mjs';
 import {report} from './talent-search.mjs';
 import {districtOf,districtOptions,governorInSeat,officeDays,officeKinds,officeName} from './district-governance.mjs';
@@ -29,8 +29,8 @@ export function officeConfirmation(s,{id,choice,peer},{faction=playerFaction(s),
  if(choice==='governor'&&q.kind==='governor'){
   if(home.governor===id)return {error:'已在本城担任太守'};
   if(districtOf(s,home.governor))return {error:'现任太守仍在督领两城，请先核对都督任期'};
-  const old=servingPeople(s).get(home.governor)?.unit.name;
-  return {title:'任命太守',data,consequence:name+'出任'+home.name+'太守，须连续在任'+R.governorDays+'天。'+(old?'将替换'+old+'，原太守的审批委托同时解除。':'')+'若有使臣委任，将一并解除。'};
+  const old=servingPeople(s).get(home.governor)?.unit.name,loss=governorDismissalLoss(s,home);
+  return {title:'任命太守',data,consequence:name+'出任'+home.name+'太守，须连续在任'+R.governorDays+'天。'+(old?'将替换'+old+(loss?'，其忠诚降低'+loss+'点':'')+'，原太守的审批委托同时解除。':'')+'若有使臣委任，将一并解除。'};
  }
  if(choice!=='district'||q.kind!=='district'||home.id!==q.home)return {error:'请命与任命不符'};
  const target=districtOptions(s,home,id).find(c=>c.id===peer);

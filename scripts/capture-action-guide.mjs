@@ -976,7 +976,7 @@ const groups={
   await load(s,label,false,true);
   if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}
   const alert=page.locator('[data-report-node]').filter({hasText:'有自立之意'}).first();
-  await alert.scrollIntoViewIfNeeded();await shot('revolt-warning','异动奏报可直达当地人才事务');
+  await alert.scrollIntoViewIfNeeded();await shot('revolt-warning','自立传闻尚未证实，可从奏报前往当地人才事务');
   await alert.locator('[data-action="domestic-direction-open"]').click();
   await page.locator('[data-domestic-direction-detail="talent"]').waitFor();
   await load(structuredClone(s),label);
@@ -985,11 +985,11 @@ const groups={
   await page.locator('#faction-directory-query').fill('钟繇');
   await page.locator('[data-payroll-officer="'+id+'"] .payroll-warning').waitFor();
   await page.locator('.payroll-rules summary').click();
-  await shot('revolt-payroll','在薪册按姓名查找有自立之意的武将，展开查看应对办法');
+  await shot('revolt-payroll','在薪册按姓名核对自立传闻，展开查看应对办法');
   await page.locator('[data-payroll-officer="'+id+'"] [data-action="faction-object"]').click();
   await page.locator('[data-action="campaign-info-page"][data-page="能力"]').click({timeout:4500});
-  await page.getByText('野心',{exact:true}).first().waitFor({timeout:4500});
-  await shot('revolt-ambition','在武将的能力页对照野心和当前忠诚');
+  await page.getByText('重情',{exact:true}).first().waitFor({timeout:4500});
+  await shot('revolt-ambition','在武将的能力页对照进取、尊汉、重情和当前忠诚');
   advance();assert.notEqual(c.owner,'cao');
   await load(s,label,false,true);
   if(!await page.locator('.report-dispatch').count()){await click('journal');await click('journal-reports');}

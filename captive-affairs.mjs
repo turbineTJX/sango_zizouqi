@@ -3,7 +3,9 @@ import {isAIControlled,playerFaction} from './player-faction.mjs';
 import {executeCaptive,releaseCaptive,royalCaptive,ransomCost,fateRoll} from './officer-fates.mjs';
 import {factionFundingCity,addCityGold} from './city-resources.mjs';
 import {canFundHire} from './personnel-budget.mjs';
-import {expectedGrade,righteousness,relation,factionLord,talentTurn} from './talent-core.mjs';
+import {expectedGrade,officerAffinity,factionLord,talentTurn} from './talent-core.mjs';
+import {strategyTraits} from './officer-strategy.mjs';
+import {OFFICER_BY_ID} from './officer-catalog.mjs';
 import {acceptSurrender} from './talent-lifecycle.mjs';
 import {report} from './talent-search.mjs';
 import {CAPTIVE_TERMS as TERMS} from './data/design/succession.mjs';
@@ -21,8 +23,9 @@ export function prisonerTerms(s,p,faction=playerFaction(s)){
  const {originalFaction}=p.fate,loyalty=s.campaign.domestic.loyalty[p.id]??85;
  const defeated=!factionHasMainCity(s,originalFaction);
  const grade=expectedGrade(s,p.id,faction),fee=TERMS.visitGold;
- const rapport=relation(s,p.id,factionLord(s,faction))-50;
- const chance=Math.max(0,Math.min(95,Math.round(95-loyalty*.8-righteousness(p.id)*.35+rapport*.5+(defeated?TERMS.defeatedBonus:0))));
+ const rapport=officerAffinity(s,p.id,factionLord(s,faction));
+ const old=defeated?-TERMS.defeatedBonus:officerAffinity(s,p.id,factionLord(s,originalFaction));
+ const chance=Math.max(0,Math.min(95,Math.round(95-loyalty*.8-strategyTraits(OFFICER_BY_ID[p.id]).attachment*.35+rapport-old)));
  const reason=blocked||(p.fate.approachTurn===talentTurn(s)?'本旬已招降':
   !chance?'坚拒归降':!canFundHire(s,city,grade,fee)?'本城经费或俸禄不足':'');
  return {own,blocked,city,fee,grade,chance,reason,loyalty};

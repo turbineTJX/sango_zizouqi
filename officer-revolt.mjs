@@ -1,9 +1,9 @@
 import {CAREER_RULES,REVOLT_RULES as R} from './data/design/talent-loyalty.mjs';
-import {foundHouse,officerAmbition,revoltKinds} from './revolt-state.mjs';
+import {foundHouse,revoltKinds} from './revolt-state.mjs';
 import {FACTIONS} from './national-scenarios.mjs';
 import {isMainCity} from './city-classification.mjs';
 import {cityPersonnel} from './city-personnel.mjs';
-import {factionLord,relation,righteousness,refreshTalentDemand} from './talent-core.mjs';
+import {factionLord,relation,officerAffinity,refreshTalentDemand} from './talent-core.mjs';
 import {report} from './talent-search.mjs';
 import {DIRECTIONS} from './domestic-designs.mjs';
 import {cancelDomestic,reconcileDomestic} from './domestic-appointments.mjs';
@@ -13,7 +13,7 @@ import {dismissDiplomat} from './diplomatic-operations.mjs';
 import {registerIndependentDiplomacy,registerHanCommandDiplomacy} from './diplomacy.mjs';
 import {registerIndependentVision} from './strategic-vision.mjs';
 import {newFactionAI,releaseRevoltCommitments} from './strategic-ai.mjs';
-import {officerReturnCity,sendOfficerHome} from './officer-fates.mjs';
+import {officerReturnCity,sendOfficerHome,fateRoll} from './officer-fates.mjs';
 import {redirectRetreat} from './strategic-retreat.mjs';
 import {retainFactionMerit} from './progression.mjs';
 import {settleMeritCapacity} from './campaign-merit.mjs';
@@ -34,24 +34,29 @@ import {troopCapacity} from './troop-capacity.mjs';
 const loyalty=(s,id)=>s.campaign.domestic.loyalty[id]??85;
 const strength=rows=>rows.reduce((n,o)=>n+o.unit.troops,0);
 const formerLord=(s,id)=>s.campaign.talent.records[id]?.defeatHistory.some(h=>h.formerLordId===id);
+function inclination(s,id,lord,ex){
+ const {initiative,attachment}=strategyTraits(OFFICER_BY_ID[id]);
+ return Math.max(0,Math.min(100,Math.round(50+(initiative-50)*R.initiativeWeight-
+  (attachment-50)*R.attachmentWeight-officerAffinity(s,id,lord)+(ex?R.formerLordBonus:0))));
+}
 function backsLeader(s,id,leader,lord){
  if(id===leader)return true;
  if(id===lord||loyalty(s,id)>=R.secureLoyalty)return false;
  const tie=relation(s,id,leader),old=s.campaign.talent.records[id]?.defeatHistory.some(h=>h.formerLordId===leader);
  const pay=s.campaign.stipends[id];
- return tie>=40&&tie-relation(s,id,lord)+(old?26:0)+(pay?.arrears?10:0)+
-  (70-loyalty(s,id))-.12*righteousness(id)>=15;
+ return tie>=40&&officerAffinity(s,id,leader)-officerAffinity(s,id,lord)+(old?26:0)+(pay?.arrears?10:0)+
+  (70-loyalty(s,id))-.12*strategyTraits(OFFICER_BY_ID[id]).attachment>=15;
 }
 
 // Only local authority counts. An absent general, a besieged governor, and
 // an army fighting on another front cannot turn their base over remotely.
 function localContest(s,c,people,leader,command){
  const id=leader.unit.id,pay=s.campaign.stipends[id],lord=factionLord(s,c.owner);
- const ambition=officerAmbition(id),trust=loyalty(s,id),ex=formerLord(s,id);
- if(id===lord||trust>=R.secureLoyalty||!ambition)return null;
+ const trust=loyalty(s,id),ex=formerLord(s,id);
+ if(id===lord||trust>=R.secureLoyalty)return null;
  const led=command?.leader===id&&command.faction===c.owner&&s.campaign.day-command.day<=R.commandDays;
  if(!led&&id!==c.governor)return null;
- const cause=!!(pay?.broken||pay?.arrears);
+ const cause=!!(pay?.broken||pay?.arrears),ambition=inclination(s,id,lord,ex);
  // Loyal officers in line for regional command need more than ambition to rebel.
  if(!cause&&!ex&&trust>=75&&c.owner===HAN_COURT&&s.campaign.scenarioId==='yellow-184'&&
     s.campaign.day<=HAN_MANDATE.lastDay&&HAN_COMMANDS.some(q=>q.leader===id&&q.seats.includes(c.id)))return null;
@@ -63,13 +68,13 @@ function localContest(s,c,people,leader,command){
  const entrenched=ambition>=R.highAmbition&&id===c.governor&&pay?.career?.seat===c.id&&pay.career.tenure>=CAREER_RULES.districtTenure;
  if(!ex&&!cause&&trust>=75&&!led&&!entrenched&&followers.length===1)return null;
  const authority=entrenched?R.tenureBonus:led?10:0;
- const {initiative,han}=strategyTraits(OFFICER_BY_ID[id]);
- const politics=s.campaign.scenarioId==='yellow-184'&&c.owner===HAN_COURT?(50-han)*.25:0;
- const score=Math.round(.7*ambition+(initiative-50)*.1+politics+(75-trust)*1.1+(ex?18:0)+authority+(cause?15:0)+
-  Math.min(12,(followers.length-1)*5)+(50-relation(s,id,lord))*.4+(troops/total-.7)*20-.10*righteousness(id));
+ // Even the closest bond leaves a chance at zero loyalty with enough troops.
+ const score=Math.round(.8*ambition-8+(75-trust)*1.1+authority+(cause?15:0)+
+  Math.min(12,(followers.length-1)*5)+(troops/total-.7)*20);
  if(score<R.minimumScore)return null;
  const kind=led?(command.neutral?'frontier':'conquest'):'governor';
- return {kind,id,score,followers,troops,leader,ex,cause,chance:Math.min(R.maximumChance,(score-R.minimumScore+3)/100)};
+ const resolve=Math.min(1,(R.secureLoyalty-trust)/(R.secureLoyalty-R.fullRiskLoyalty));
+ return {kind,id,score,followers,troops,leader,ex,cause,chance:Math.min(R.maximumChance,(score-R.minimumScore+3)*resolve/100)};
 }
 export function revoltRisk(s,c){
  const camp=s.campaign;
@@ -249,8 +254,10 @@ function departureRisk(s,c){
   !o.unit.scouting&&!diplomaticAssignment(s,o.unit.id)&&!o.unit.wounded&&(o.cityUnit||!o.unit.troops));
  if(people.length<2)return null;
  for(const leader of people){
-  const id=leader.unit.id,trust=loyalty(s,id),ex=formerLord(s,id),ambition=officerAmbition(id);
-  if(trust>=R.secureLoyalty||(!ex&&(trust>=65||ambition<R.highAmbition))||ambition<70||ambition+15<=trust)continue;
+  const id=leader.unit.id,trust=loyalty(s,id),ex=formerLord(s,id);
+  if(trust>=(ex?R.secureLoyalty:65))continue;
+  const ambition=inclination(s,id,lord,ex);
+  if(ambition<(ex?70:R.highAmbition)||ambition+15<=trust)continue;
   const followers=[leader,...people.filter(o=>o!==leader&&backsLeader(s,o.unit.id,id,lord))].slice(0,R.maximumParty);
   if(followers.length<2)continue;
   const reports=camp.vision.factions[parent].cities;
@@ -313,6 +320,29 @@ function settleParties(s){
  });
 }
 
+function warn(s,c,id,kind){
+ const {day,revolts}=s.campaign;
+ revolts.warnings[id]={day,parent:c.owner,city:c.id,kind};
+ const sign=kind==='departure'?'可能结伴出走':'可能据城自立';
+ report(s,'revolt-warning',id,c.name+'传言'+OFFICER_BY_ID[id].name+sign+'，尚未证实。请核对交情、忠诚和兵权，撤换太守会降低其忠诚。',c.owner);
+}
+
+// One roll per quiet faction, independent of the number of cities. A rumor
+// must never count as the previous turn of a newly genuine contest.
+function settleRumors(s,affected){
+ const {day,revolts}=s.campaign;
+ for(const w of Object.values(revolts.warnings))affected.add(w.parent);
+ for(const f of new Set(s.cities.map(c=>c.owner))){
+  if(f==='neutral'||affected.has(f)||fateRoll(s,'rumor:'+day+':'+f)>=R.rumorChance)continue;
+  const lord=factionLord(s,f);
+  const seats=s.cities.filter(c=>c.owner===f&&isMainCity(c)&&c.governor&&c.governor!==lord&&
+   cityPersonnel(s,c.id).some(o=>o.unit.id===c.governor));
+  if(!seats.length)continue;
+  const c=seats[Math.floor(fateRoll(s,'rumor-seat:'+day+':'+f)*seats.length)];
+  warn(s,c,c.governor,'rumor');
+ }
+}
+
 // Once per completed ten-day period. Only the simulation draws, and only
 // after a full planning window with the same leader and site under warning.
 export function settleRevolts(s){
@@ -328,7 +358,7 @@ export function settleRevolts(s){
   if(affected.has(c.owner))continue;
   const contest=revoltRisk(s,c)||departureRisk(s,c);
   if(!contest)continue;
-  const {id,leader,kind,ex,cause}=contest,w=prior[id];
+  const {id,kind}=contest,w=prior[id];
   if(r.warnings[id]?.kind==='mandate')continue;
   const same=w?.parent===c.owner&&w.city===c.id&&w.kind===kind;
   // The court already transferred a command. Keep a still valid warning
@@ -338,10 +368,7 @@ export function settleRevolts(s){
    continue;
   }
   if(!same){
-   r.warnings[id]={day:camp.day,parent:c.owner,city:c.id,kind};
-   const motive=cause?'俸禄或官阶失信':ex?'曾为一方之主':loyalty(s,id)<75?'对主家不满':'素有大志';
-   const sign=kind==='departure'?'正联络同僚，可能结伴出走':'已有足够兵力'+revoltKinds[kind];
-   report(s,'revolt-warning',id,c.name+'的'+leader.unit.name+motive+'，'+sign+'。可调离本人、分散兵权或提高忠诚。',c.owner);
+   warn(s,c,id,kind);
    continue;
   }
   r.seed=(Math.imul(r.seed,1664525)+1013904223)>>>0;
@@ -350,4 +377,5 @@ export function settleRevolts(s){
   if(kind==='departure')depart(s,c,contest);
   else secede(s,c,contest);
  }
+ settleRumors(s,affected);
 }

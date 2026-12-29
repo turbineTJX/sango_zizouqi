@@ -27,7 +27,7 @@ import {nationalScenario,nationalWorld,nationalPersonnel,talentScenarioEntry} fr
 import {relationshipInfo,changeRelationshipScore} from './relationships.mjs';
 import {setHireGrade} from './officer-salaries.mjs';
 import {canFundHire} from './personnel-budget.mjs';
-import {expectedGrade,failPersuasion,persuasionStep,contactProgress,firstService,serviceProgress,willingToTalk,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
+import {expectedGrade,failPersuasion,persuasionStep,contactProgress,firstService,serviceProgress,willingToTalk,introductionProgress,TALENT_RULES,talentTurn,talentKey,righteousness,relation,servingPeople,factionLord,isLord,steadfastOfficer,loyaltyWarningThreshold,loyaltyResignationChance,legalRoad,cityBesieged,refreshTalentDemand,talentContext,willingness,projectNeed,talentEligibility,persuasionEligibility,TALENT_REASONS} from './talent-core.mjs';
 import {scenarioDateDay} from './scenario-date.mjs';
 import {configuredScenarioOfficer} from './scenario-opening.mjs';
 import {data,day,talentRandom,report,record,discoverTalent} from './talent-search.mjs';
@@ -463,7 +463,7 @@ export function finishTalentDay(s,cancel,{deferResignations=false}={}){
   trackOfficeDay(s,o,seats);
   r.idleTurns=Math.floor(r.idleDays/10);
   if(day(s)%10||isLord(s,o.unit.id,o.faction))continue;
-  const high=righteousness(o.unit.id)>=80||relation(s,o.unit.id,factionLord(s,o.faction))>=80;let loyalty=s.campaign.domestic.loyalty[o.unit.id]??85;
+  const high=steadfastOfficer(s,o.unit.id,o.faction);let loyalty=s.campaign.domestic.loyalty[o.unit.id]??85;
   const penaltyStep=Math.floor(r.idleDays/30);
   if(day(s)>=r.graceUntilDay&&!hasDuty(s,o,completedScouts)&&penaltyStep>r.idlePenaltyStep){loyalty=Math.max(0,loyalty-(high?2:5)*(penaltyStep-r.idlePenaltyStep));r.idlePenaltyStep=penaltyStep;}
   // Monthly duty loyalty is awarded by settleStipends only after actual pay.

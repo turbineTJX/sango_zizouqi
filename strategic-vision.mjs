@@ -336,7 +336,8 @@ export function intelligenceWorld(s,faction=playerFaction(s)){
   activity:projectedActivity};
  if(s.campaign.revolts){
   const {warnings,commands}=s.campaign.revolts;
-  campaign.revolts={warnings:Object.fromEntries(Object.entries(warnings).filter(([,w])=>w.parent===faction)),
+  campaign.revolts={warnings:Object.fromEntries(Object.entries(warnings).filter(([,w])=>w.parent===faction)
+   .map(([id,w])=>[id,w.kind==='rumor'?{...w,kind:'governor'}:w])),
    commands:Object.fromEntries(Object.entries(commands).filter(([,x])=>x.faction===faction))};
  }
  if(faction!==s.campaign.playerFaction)delete campaign.openingScoutLesson;
