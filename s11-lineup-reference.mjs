@@ -64,7 +64,7 @@ function describe(p,base){
   '首发　从己方左上角起数，按适性、兵数、进阶和站位列出。'+(p.naval?'全军携船，入水改用水战适性。':''),
   ...starter.map(lineupSeat),
   reserves.length?'后备　'+reserves.map((u,i)=>lineupSeat(u,i+6)).join(' → '):'本阵没有后备。',
-  '归属以血色衣冠本篇开局为准。其他剧本和战中招揽以当前名册为准，满档按无宝物试算。'
+  '归属以血色衣冠本篇开局为准。兵种和兵力按集结养成后演示，满档按无宝物试算。其他剧本和战中招揽以当前名册为准。'
  ];
  const text=lines.filter(Boolean).join('\n');
  return {p,top,details,from,changes,summary,text,access,alternatives,
@@ -99,7 +99,7 @@ export function lineupRole(person){
  const summary='本篇首发 '+mains.length+' 套（同势力 '+native+'，需招募 '+extra+'）';
  const note=(special&&S11_TROOP_ROLES[o.name])||profile.advice;
  const job=profile.role+' · '+profile.posting,history=profile.deed;
- const text=[summary,job+' · '+history+'。',note,...[...routes].map(([kind,titles])=>kind+'　'+titles.join('、'))].filter(Boolean).join('\n');
+ const text=[summary,job+' · '+history+'。',special?'专属战法　'+special.name:'',note,...[...routes].map(([kind,titles])=>kind+'　'+titles.join('、'))].filter(Boolean).join('\n');
  return {native,extra,total:mains.length,routes,special,note,job,history,summary,text};
 }
 export function lineupGroup(person=null,opening=null){
@@ -120,7 +120,7 @@ export function lineupGroup(person=null,opening=null){
    const index=p.roster.findIndex(u=>u.id===person),seat=p.roster[index];
    rows[i]=[row[0],row[1],(index<6?'首发':'后备')+' · '+lineupTroop(seat)+'　'+row[2],row[3],row[4]];
   }
-  const access=role.total?role.summary:entries.length?'只列后备或变式，未计首发':'未列入本篇推荐阵容，可自行编组';
+  const access=role.total?role.summary:entries.length?'只列后备或变式，未计首发':role.special?role.special.name+' · 自由编组':'未列入本篇推荐阵容，可自行编组';
   rows.unshift([OFFICER_BY_ID[person].name+(entries.length?' · 兵种定位':' · 用人定位'),'',role.job+'　'+access,role.text.split('\n').slice(1).join('\n')]);
  }
  if(!rows.length)return null;

@@ -57,6 +57,7 @@ if(process.argv[2]==='reserve-entry'){process.argv.push('--manual');await import
 if(process.argv[2]==='replay'){process.argv.push('--capture');await import('./verify-campaign-replay-ui.mjs');process.exit(0);}
 if(process.argv[2]==='scenario-editor'){process.argv.push('--manual');await import('./verify-scenario-editor-ui.mjs');process.exit(0);}
 if(process.argv[2]==='scenario-opening'){process.argv.push('--manual');await import('./verify-scenario-opening-ui.mjs');process.exit(0);}
+if(process.argv[2]==='s11-pursuits'){process.argv.push('--manual');await import('./verify-s11-ui.mjs');process.exit(0);}
 if(process.argv[2]==='talent-subversion'){
  const capturePort=String(process.env.ACTION_GUIDE_PORT||4383),server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:capturePort},windowsHide:true,stdio:'pipe'});
  try{await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);});process.env.GAME_URL=`http://127.0.0.1:${capturePort}`;process.argv.push('--manual');await import('./verify-talent-subversion-ui.mjs');}

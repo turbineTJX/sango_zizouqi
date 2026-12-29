@@ -16,8 +16,8 @@ export const saveInteger = (v, max = Number.MAX_SAFE_INTEGER) => Number.isSafeIn
 export const saveText = (v, max = 250) => typeof v === 'string' && v.length <= max && !/[<>"'&]/.test(v);
 
 export const SAVE_VERSION=2;
-// Only SP11 snapshots changed their saved learned orders and bond histories.
-export const officerDataVersion=library=>Array.isArray(library?.officers)&&library.officers.some(o=>o?.s11Edition)?11:5;
+// Only SP11 snapshots changed the active personal tactics and formation partners.
+export const officerDataVersion=library=>Array.isArray(library?.officers)&&library.officers.some(o=>o?.s11Edition)?12:5;
 
 export function validateSaveHeader(value){
   requireSave(value?.version===SAVE_VERSION,'存档版本不兼容，请重新开始');

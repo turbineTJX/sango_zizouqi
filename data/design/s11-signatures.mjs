@@ -81,6 +81,8 @@ combined('485李靖/奇正','定襄奇袭',34,2,4,2.25,{targetRear:true,...momen
 force('653岳飞/神将','撼山难移',34,2,2,1.95,{...line(2),...moment('cavalry',1.2),selfCleanse:true,...cover(36,8),...inspire(14)});
 combined('475李世民/天命','玄甲决胜',50,1,3,2.45,{...line(),debuff:'armorBreak',steps:9,...exploit(.85),...inspire(24,3)});
 combined('481刘秀/枪神','昆阳突阵',42,2,3,1.75,{...line(),...moment('outnumbered',.95),...inspire(18),...cover(18,6)});
+// 冯异限制已攒足战意的追兵，给侧翼留出反击的时间。分散站位可减少波及。
+combined('192冯异/攻心','回谿再战',44,2,3,1.35,{...burst(2,1),...counter(55,.7,16),drain:14,...inspire(12,2)});
 combined('72王翦/工神','蓄锐平楚',50,1,3,2.25,{...burst(3),debuff:'armorBreak',steps:10,...exploit(1,'armorBreak','stun'),...cover(32,10)});
 combined('119乐毅/攻心','连城归心',55,2,4,1.25,{...burst(),debuff:'weaken',steps:8,drain:18,...inspire(16)});
 combined('23先轸/奇正','城濮设伏',68,1,3,1.8,{...burst(),debuff:'slow',steps:7,...counter(55,1,18),drain:16});

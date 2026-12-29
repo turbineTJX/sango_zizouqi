@@ -61,9 +61,13 @@ test('counts use distinct starting jobs, exclude substitutes and never require i
  const lib=main.officerLibrary;
  withOfficerLibrary(lib,()=>{
   const id=name=>lib.officers.find(o=>o.name===name).id;
+  const fewerSeats={嬴政:1,商鞅:0,杨素:1,高熲:1,慕容恪:1,拓跋焘:1,乐毅:0};
   for(const o of lib.officers.filter(o=>S11_ELITE.includes(s11Identity(o)))){
    const role=lineupRole(o.id);
-   assert.ok(role.note&&role.special&&role.total>=2,o.name);
+   assert.ok(role.note&&role.special,o.name);
+   if(Object.hasOwn(fewerSeats,o.name))assert.equal(role.total,fewerSeats[o.name],o.name);
+   else assert.ok(role.total>=2,o.name);
+   if(!role.total)assert.ok(lineupGroup(o.id).rows[0][3].includes(role.special.name));
   }
   const han=lineupRole(id('韩信'));
   assert.deepEqual([han.native,han.extra,han.total],[3,0,3]);

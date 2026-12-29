@@ -23,7 +23,7 @@ test('SP11 named tactics and four stronger traits are accessible only in a match
  assert.equal(abilityReference('tactic',special),null);
  withOfficerLibrary(main.officerLibrary,()=>{
   const tactics=abilityOverview('tactic').groups.flatMap(g=>g.rows);
-  assert.equal(tactics.length,29+28);
+  assert.equal(tactics.length,29+44);
   assert.equal(abilityOverview('trait').groups.flatMap(g=>g.rows).length,18+4+6);
   assert.match(branchMarkup(makeOfficer(han.id,2500)),/背水一战/);
   assert.match(abilityReference('tactic',special).groups[0].rows[0][2],/兵力不高于上限六成/);

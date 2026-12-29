@@ -1,5 +1,5 @@
 import {roundResult} from './number-rules.mjs';
-import {lineupGroup} from './s11-lineup-reference.mjs';
+import {lineupGroup,lineupDetails} from './s11-lineup-reference.mjs';
 import {equipmentText} from './bond-equipment.mjs';
 import {BOND_DESIGNS} from './data/design/bonds.mjs';
 import {BOND_ASSIGNMENTS,BOND_IDS} from './data/design/bond-assignments.mjs';
@@ -13,6 +13,28 @@ const partnerText=id=>scenarioOfficers.length
  ?scenarioFormations.filter(f=>f.bond===id).map(f=>f.title+'　'+pairing(f)).join('\n')
  :Object.entries(FIELD_PARTNERS[id]||{}).map(([lead,peers])=>nameOf(lead)+'在场时，'+peers.map(nameOf).join('、')+'同场各加 1 点。').join('\n');
 
+// The main scenario supplies a goal, never a live location or a faction requirement.
+function pursuitRows(){
+ const rows=[];
+ for(const f of scenarioFormations){
+  if(!f.pursuit)continue;
+  const {title,bond,lead,peers,guest,hint}=f,d=BOND_DESIGNS[bond];
+  const home=lead===guest?peers[0]:lead;
+  const roster=[lead,...peers].map(id=>({id,troops:1}));
+  const {points,tier}=lineupDetails({roster})[bond];
+  const line='寻'+nameOf(guest)+'　配'+nameOf(home)+'\n'+title+' · '+d.name+' '+points+' 点';
+  const details=[
+   '二人同场（无宝物）　'+d.name+' '+points+' 点　'+bondTierText(d,tier-1),
+   hint,
+   tier<d.actions.length?'下一档　'+d.thresholds[tier]+' 点　'+d.actions[tier]:'',
+   bondCores[bond]?'满档需'+bondCores[bond]+'在场':'',
+   pairing(f)+'后备入场才算。行踪和出仕意愿以本局为准。'
+  ];
+  rows.push(['本篇·'+f.pursuit.house,'',line,details.filter(Boolean).join('\n')]);
+ }
+ return rows;
+}
+
 // A zero-point companion can look up their role too. These are team points only.
 export function formationRows(person=null,opening=null){
  const rows=[],active=[];
@@ -23,7 +45,8 @@ export function formationRows(person=null,opening=null){
   if(opening&&!opening.has(lead)&&!present.length)continue;
   const joined=opening?.has(lead)&&present.length>0;
   const status=!opening?'':joined?'同阵 +'+present.length:opening.has(lead)?'待搭档':'待'+nameOf(lead);
-  const line=d.name+(status?' · '+status:'')+'　'+nameOf(lead)+' ＋ '+peers.map(nameOf).join('、');
+  let line=d.name+(status?' · '+status:'')+'　'+nameOf(lead)+' ＋ '+peers.map(nameOf).join('、');
+  if(f.pursuit)line+='\n本篇·'+f.pursuit.house+'　寻'+nameOf(f.guest);
   const rule=pairing(f)+'同一人对同一羁绊只补一次，后备入场才算。';
   const base=[lead,...peers].filter(id=>officerTemplate(id).bonds[bond]).map(id=>nameOf(id)+' '+officerTemplate(id).bonds[bond]+' 点');
   const current=joined?'本阵加点　'+present.map(nameOf).join('、'):'';
@@ -97,6 +120,8 @@ export function bondOverview(){
  })}));
  const guide=lineupGroup();
  if(guide)groups.push(guide);
+ const pursuits=pursuitRows();
+ if(pursuits.length)groups.push({name:'求贤',search:'查本篇势力、武将或羁绊',rows:pursuits});
  if(scenarioFormations.length)groups.push({name:'搭档',search:'查同阵名称、武将或羁绊',rows:formationRows()});
  return {overview:true,title:'羁绊一览',groups};
 }

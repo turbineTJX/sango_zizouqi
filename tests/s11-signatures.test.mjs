@@ -26,7 +26,7 @@ function use(records,run,edition=2){
 }
 test('SP11 signature lists match the exported 特技, are named uniquely and cover the highest five-stat tiers',()=>{
  const taken=new Set([...Object.values(TACTICS_BOOK).filter(t=>!S11_TACTICS[t.id]),...Object.values(STRATAGEMS),...Object.values(STATUS_DEFINITIONS),...Object.values(BOND_DESIGNS)].map(t=>t.name));
- assert.equal(S11_SPECIALISTS.size,80);
+ assert.equal(S11_SPECIALISTS.size,81);
  assert.equal(S11_COMMANDERS.size,55);
  assert.equal(Object.keys(S11_COMMANDS).length,19);
  for(const d of [...Object.values(S11_TACTICS),...Object.values(S11_COMMANDS)]){
@@ -41,7 +41,7 @@ test('SP11 signature lists match the exported 特技, are named uniquely and cov
  }
 });
 test('both editions enable only the selected elite tactics and keep the ten shared orders',()=>{
- assert.equal(new Set(S11_ELITE).size,28);
+ assert.equal(new Set(S11_ELITE).size,44);
  for(const edition of [1,2])for(const o of SP11_PEOPLE){
   const profile=s11Template({...o,s11Edition:edition});
   const expected=S11_ELITE.includes(key(o))?S11_SPECIALISTS.get(key(o)).specialTactic:undefined;
@@ -97,7 +97,8 @@ function battle(o){
 }
 for(const [k,special] of S11_SPECIALISTS)test(k+' '+S11_TACTICS[special.specialTactic].name+' · cast, resolve, stock, cooldown and save',()=>{
  const o=roster.get(k);
- probe([o],()=>{
+ const install=S11_ELITE.includes(k)?use:probe;
+ install([o],()=>{
   const {s,state,u,b,ally,front,rear}=battle(o);
   assert.ok(officerDetailMarkup(o.id).includes(s.name));
   assert.equal(unitTactics(u)[0].id,s.id);

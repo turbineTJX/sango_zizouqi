@@ -2,8 +2,8 @@
   "date": "2026-12-28",
   "workflows": 117,
   "chapters": 14,
-  "screenshots": 379,
-  "referenceHash": "0094b731869d35613cd245769a2f6d2e915d0e9c86205edb8deff2538cb95d57",
+  "screenshots": 380,
+  "referenceHash": "8b9e1304eb030a14c041581632a2a49142e1e9dffc372b46c63b80e4abcabee3",
   "items": [
     {
       "id": "action-115",
@@ -185,6 +185,7 @@
         "personnel-abilities",
         "personnel-aptitudes",
         "personnel-bonds",
+        "s11-pursuits",
         "personnel-tactics",
         "personnel-stratagems",
         "officer",
