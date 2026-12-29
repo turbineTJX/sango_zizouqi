@@ -56,10 +56,10 @@ test('调阶不替代太守任职，卸任中断，复任后重新计三旬，�
   for(let i=0;i<n;i++)trackOfficeDay(s,o,new Map([[chen,home]]));
  };
  days(29);assert.equal(career(s,chen).request.progress,29);
- assert.equal(appointGovernor(s,home.id,null),null);days(1);assert.equal(career(s,chen).request.progress,0);
+ assert.equal(appointGovernor(s,home.id,null),null);assert.equal(loyalty(s,chen),74);days(1);assert.equal(career(s,chen).request.progress,0);
  reply(s,chen,'governor');days(30);s.campaign.day=260;
  reviewCareer(s,o,s.campaign.talent.records[chen],false,()=>{},new Map());
- assert.ok(career(s,chen).governed);assert.equal(career(s,chen).request,null);assert.equal(loyalty(s,chen),87);
+ assert.ok(career(s,chen).governed);assert.equal(career(s,chen).request,null);assert.equal(loyalty(s,chen),74+R.loyaltyReward);
 });
 test('都督将督办分给邻城。两边各取一人，原有审批和资源不被搬走，收权后恢复',()=>{
  const s=officeScenario(),home=town(s,'xuchang'),peer=town(s,'chenliu'),gold=home.gold,grain=peer.grain,before=profile(s,home.id);

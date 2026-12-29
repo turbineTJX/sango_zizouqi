@@ -32,3 +32,9 @@ export function politicalFit(person,patron){
  // A neutral attitude (50) neither confers a bonus nor blocks service.
  return Math.round((person.han-50)*(patron.han-50)/250)||0;
 }
+
+// Compare the officer with the actual person on each side. Neutral ties
+// and a neutral stance on the Han contribute nothing.
+export function serviceAffinity(person,patron,tie){
+ return .7*(tie-50)+personalTies(person,tie)+politicalFit(person,patron);
+}

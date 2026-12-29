@@ -18,7 +18,7 @@ import {DIRECTIONS} from './domestic-designs.mjs';
 import {TECHS} from './city-technology.mjs';
 import {assignmentFor,actionName} from './domestic-state.mjs';
 import {assignDomestic,dismissDomestic,interruptDomesticWork,cancelOrdersFor,removeDomesticOrder,recordDomesticOrder} from './domestic-appointments.mjs';
-import {appointGovernor,transferOfficer} from './campaign-personnel.mjs';
+import {appointGovernor,transferOfficer,governorDismissalLoss} from './campaign-personnel.mjs';
 import {prepareDepartureUnits} from './campaign-muster.mjs';
 import {expeditionError,launchExpedition,orderCampaignArmy,holdCampaignArmy} from './campaign-armies.mjs';
 import {isPlanning,armyBattle} from './campaign-state.mjs';
@@ -122,12 +122,13 @@ export function preparePlayerReassignment(s,ids){
  for(const id of ids){
   const o=residentOfficer(s,id);if(!o||o.faction!==faction||o.destination||o.retreating||o.unit.mission||o.army)continue;
   const labels=[],c=s.cities.find(c=>c.owner===faction&&c.governor===id);
+  const loss=governorDismissalLoss(s,c);
   if(c){labels.push('太守');appointGovernor(s,c.id,null,{faction});}
   if(o.unit.scouting){labels.push('侦察');recallScout(s,id,{faction});}
   const domestic=assignmentFor(s,id);if(domestic)labels.push(DIRECTIONS[domestic.direction]+'负责人');
   const diplomatic=s.campaign.diplomacy.assignments.find(a=>a.officerId===id);
   if(diplomatic&&!diplomatic.projectId){labels.push('外交委任');clearDiplomaticAppointments(s,[id]);}
-  if(labels.length)duties.push({officerId:id,name:o.unit.name,titles:labels});
+  if(labels.length)duties.push({officerId:id,name:o.unit.name,titles:labels,...(loss?{loss}:{})});
  }
  return duties;
 }

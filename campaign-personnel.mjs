@@ -11,6 +11,10 @@ import {addCityGold} from './talent-core.mjs';
 import {activeBattles,isPlanning,syncResources} from './campaign-state.mjs';
 import {findCampaignRoute} from './campaign-routes.mjs';
 import {mapNode as city} from './road-network.mjs';
+import {isLord} from './faction-lord.mjs';
+import {OFFICER_BY_ID} from './officer-catalog.mjs';
+import {strategyTraits} from './officer-strategy.mjs';
+import {CAREER_RULES} from './data/design/talent-loyalty.mjs';
 
 function shared_transferOfficer(s,id,destination,{scheduled=false,cargo={gold:0,grain:0,manpower:0},relay=null,cycles=0,route:plannedRoute,checkOnly=false,faction=playerFaction(s)}={}){
   const resident=residentOfficer(s,id),c=city(s,destination),from=resident&&city(s,resident.location);
@@ -38,6 +42,12 @@ function shared_transferOfficer(s,id,destination,{scheduled=false,cargo={gold:0,
   if(relay&&plannedRoute){const index=plannedRoute.indexOf(relay);o.relayRoute=plannedRoute.slice(index+1);startPersonnelJourney(s,o,plannedRoute.slice(0,index+1));}else startPersonnelJourney(s,o,plannedRoute);
   if(cycles&&plannedRoute)o.convoyCycle.route=[from.id,...plannedRoute];syncResources(s);return null;
 }
+export function governorDismissalLoss(s,c){
+  const id=c?.governor;
+  if(!id||isLord(s,id,c.owner))return 0;
+  const {initiative}=strategyTraits(OFFICER_BY_ID[id]);
+  return Math.min(s.campaign.domestic.loyalty[id]??85,Math.round(CAREER_RULES.governorLoss+(initiative-50)*.08));
+}
 function shared_appointGovernor(s,cityId,id,{faction=playerFaction(s),scheduled=false}={}){
   const c=city(s,cityId);if(s.finished||!scheduled&&(s.campaign.allAI||!isPlanning(s))||c?.owner!==faction)return '只能在筹划阶段任命';
   if(c.governor&&c.governor!==id&&s.campaign.districts.some(d=>d.id===c.governor&&d.home===c.id))return '请先在人才名册的薪册收回都督职权';
@@ -46,7 +56,11 @@ function shared_appointGovernor(s,cityId,id,{faction=playerFaction(s),scheduled=
   if(officer?.unit.scouting)return '该武将正在负责侦察，请先停止侦察';
   if(id&&s.campaign.domestic.orders.some(q=>q.officerIds.includes(id)))return '该武将已有待执行命令';
   if(id)s.campaign.diplomacy.assignments=s.campaign.diplomacy.assignments.filter(a=>a.officerId!==id);
-  if(c.governor!==(id||null))c.domestic.approvalGovernor=null;
+  if(c.governor!==(id||null)){
+    const loss=governorDismissalLoss(s,c),loyal=s.campaign.domestic.loyalty;
+    if(loss)loyal[c.governor]=(loyal[c.governor]??85)-loss;
+    c.domestic.approvalGovernor=null;
+  }
   c.governor=id||null;return null;
 }
 export function transferOfficer(...args){return runCoordinatedAction('transferOfficer',args,()=>shared_transferOfficer(...args));}

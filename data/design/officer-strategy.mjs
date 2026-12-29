@@ -18,6 +18,7 @@ export const STRATEGY_PROFILES=Object.freeze({
  'person-181':            [85,51,52], // 公孙瓒
  'person-518':            [63,66,75], // 马腾
  'person-661':            [96,24,16], // 吕布
+ 'person-226':            [90,50,26], // 司马懿
  'person-485':            [23,75,63], // 陶谦
  'person-99':             [77,94,99], // 关羽
  'person-433':            [93,86,97], // 张飞

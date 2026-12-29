@@ -1,5 +1,5 @@
 import {HAN_FIRST_PATRONS,HISTORICAL_SERVICE,REFUGE_PATRONS} from './data/design/historical-service.mjs';
-import {strategyTraits,personalTies,politicalFit} from './officer-strategy.mjs';
+import {strategyTraits,personalTies,politicalFit,serviceAffinity} from './officer-strategy.mjs';
 import {nationalScenario} from './national-scenarios.mjs';
 import {factionHasMainCity,isMainCity} from './city-classification.mjs';
 import {strategicTraits} from './strategic-traits.mjs';
@@ -24,6 +24,9 @@ export const talentKey=(id,faction)=>`${id}:${faction}`;
 export const talentQuality=u=>Math.max(...['leadership','force','intellect','politics','charm'].map(k=>u[k]??0));
 export const righteousness=id=>{const raw=OFFICER_BY_ID[id]?.righteousness;return raw>=1&&raw<=5?(raw-1)*25:50;};
 export const relation=(s,a,b)=>!a||!b?50:a===b?100:relationshipScore(a,b,s.relationshipScores,s.relationshipTypes);
+export function officerAffinity(s,id,patron){
+ return serviceAffinity(strategyTraits(OFFICER_BY_ID[id]),strategyTraits(OFFICER_BY_ID[patron]),relation(s,id,patron));
+}
 export function affinityFit(a,b){const {distance}=compatibilityInfo(OFFICER_BY_ID[a],OFFICER_BY_ID[b]);return distance===null?50:100-distance*100/75;}
 import {factionLord,isLord} from './faction-lord.mjs';
 export {factionLord,isLord} from './faction-lord.mjs';
@@ -268,7 +271,9 @@ export function serviceProgress(s,id,faction,factor){
  return Math.ceil(projectNeed(id)*share)-progressFor(factor);
 }
 export function reassuranceCap(){return LOYALTY.maximum;}
-export const loyaltyWarningThreshold=(s,id,faction)=>righteousness(id)>=LOYALTY.steadfastRighteousness||relation(s,id,factionLord(s,faction))>=LOYALTY.steadfastRelation?LOYALTY.steadfastThreshold:LOYALTY.warningThreshold;
+export const steadfastOfficer=(s,id,faction)=>strategyTraits(OFFICER_BY_ID[id]).attachment>=LOYALTY.steadfastAttachment||
+ relation(s,id,factionLord(s,faction))>=LOYALTY.steadfastRelation;
+export const loyaltyWarningThreshold=(s,id,faction)=>steadfastOfficer(s,id,faction)?LOYALTY.steadfastThreshold:LOYALTY.warningThreshold;
 export function loyaltyResignationChance(s,id,faction){
  const loyalty=s.campaign.domestic.loyalty[id]??85,threshold=loyaltyWarningThreshold(s,id,faction);
  return loyalty>=threshold?0:Math.max(LOYALTY.minimumDailyResignationChance,LOYALTY.maximumDailyResignationChance*((threshold-loyalty)/threshold)**LOYALTY.severityExponent);
@@ -284,7 +289,7 @@ export function expectedGrade(s,id,faction,mode='hire'){
  return Math.min(5,Math.max(base,current+(lateral?0:1)));
 }
 export function transferLoyaltyLimit(s,id,oldFaction){
- return righteousness(id)>=75||relation(s,id,factionLord(s,oldFaction))>=80?50:70;
+ return strategyTraits(OFFICER_BY_ID[id]).attachment>=75||relation(s,id,factionLord(s,oldFaction))>=80?50:70;
 }
 export const persuasionStep=id=>Math.ceil(projectNeed(id,'persuade')/2);
 function protectedHire(s,id,faction){
@@ -328,7 +333,7 @@ function transferPath(s,id,faction,cityId,context,owned,w,p){
    request.kind==='command'?s.cities.some(x=>x.id===cityId&&x.owner===faction&&x.manpower>=CAREER_RULES.commandTroops):
    request.kind==='district'?false:!!w.fit);
  const oldW=willingness(s,id,owned.faction,context,owned.location).W-(betterPost?CAREER_RULES.unmetOpportunity:0);
- const better=w.W-oldW>=15+.2*righteousness(id);
+ const better=w.W-oldW>=15+.2*strategyTraits(OFFICER_BY_ID[id]).attachment;
  if(patron&&better)return {ok:true,transferPath:'patron'};
  if(sponsor&&Math.min(2,next.length)>Math.min(2,former.length)&&w.W>=oldW)
   return {ok:true,transferPath:'friend',introducerId:sponsor};

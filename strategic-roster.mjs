@@ -1,5 +1,6 @@
 import {opportunityName,opportunityBenefit,opportunityUse} from './city-opportunities.mjs';
 import {proposedPay} from './talent-view.mjs';
+import {governorDismissalLoss} from './campaign-personnel.mjs';
 import {icon} from './ui-icons.mjs';
 import {administrationStyle} from './appointment-methods.mjs';
 import {supervisionProfile,supervisionLabel,supervisionBonus} from './governor-supervision.mjs';
@@ -248,7 +249,8 @@ export function taskPickerMarkup(s,ui,pick,rows,recs,sort,adapter={}){
  const incumbent=staffing&&s.campaign.domestic.assignments.find(a=>a.cityId===pick.city&&a.direction===pick.direction);
  const partnerId=staffing&&(pick.selected[0]||incumbent?.officerId);
  const partner=partnerId&&source.find(r=>r.unit.id===partnerId&&!r.unit.mission)?.unit;
- let selectionEffect='';
+ const loss=pick.task==='governor'?governorDismissalLoss(s,city):0;
+ let selectionEffect=loss?`<span>撤换${esc(OFFICER_BY_ID[city.governor].name)}，忠诚 −${loss}</span>`:'';
  const reason=adapter.reason||(r=>pickerReason(s,r,pick));
  const preview=appointment?withPlanningQueries(s,()=>new Map(rows.map(r=>{
   const u=r.unit,unavailable=reason(r);

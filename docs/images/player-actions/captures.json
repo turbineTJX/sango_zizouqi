@@ -80,8 +80,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:05:03.396Z",
-    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
+    "capturedAt": "2026-12-29T06:54:25.324Z",
+    "sourceHash": "3df964c3c755b6ac5c70e5158d9cd3111e5ae496c5cbc429e0a5bede67cb1597"
   },
   "budget": {
     "title": "城市钱粮预算",
@@ -1500,16 +1500,16 @@
     "sourceHash": "32b8742de0172ea67d11b1347135dc0138de623252c5e702e89687d30356a5c7"
   },
   "governor-assigned": {
-    "title": "现任太守与解除任命",
+    "title": "城市管理中的现任太守、审批开关与解除入口",
     "file": "images/player-actions/governor-assigned.webp",
-    "group": "refinements",
-    "sample": "官渡剧本演示开局",
+    "group": "governor",
+    "sample": "官渡剧本陈留：实际选人任命太守、另行委托审批及解除",
     "viewport": {
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-26T09:25:00.600Z",
-    "sourceHash": "32b8742de0172ea67d11b1347135dc0138de623252c5e702e89687d30356a5c7"
+    "capturedAt": "2026-12-29T06:54:44.440Z",
+    "sourceHash": "3df964c3c755b6ac5c70e5158d9cd3111e5ae496c5cbc429e0a5bede67cb1597"
   },
   "diplomat-assigned": {
     "title": "已委任使臣与召回入口",
@@ -2288,8 +2288,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:05:14.549Z",
-    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
+    "capturedAt": "2026-12-29T06:54:52.390Z",
+    "sourceHash": "3df964c3c755b6ac5c70e5158d9cd3111e5ae496c5cbc429e0a5bede67cb1597"
   },
   "treasure-returned": {
     "title": "原物收回势力国库",
@@ -3308,8 +3308,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-20T16:05:04.146Z",
-    "sourceHash": "6f41c785d038b97610d8d0aced207afabeac7bbb18d2174ec3203787ad9ad697"
+    "capturedAt": "2026-12-29T06:54:26.488Z",
+    "sourceHash": "3df964c3c755b6ac5c70e5158d9cd3111e5ae496c5cbc429e0a5bede67cb1597"
   },
   "governor-duties": {
     "title": "按许昌在办事务与经办人比较太守督办预估",
@@ -4764,7 +4764,7 @@
     "sourceHash": "b802b3f5a8054dccf466b9a170d000061bc8a3bd82f80a0c69815ff1855a55ae"
   },
   "revolt-warning": {
-    "title": "异动奏报可直达当地人才事务",
+    "title": "自立传闻尚未证实，可从奏报前往当地人才事务",
     "file": "images/player-actions/revolt-warning.webp",
     "group": "revolt",
     "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
@@ -4772,11 +4772,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T11:41:21.895Z",
-    "sourceHash": "542e8a1ed467fee68b02533e0cfb6af56cf5701949bd4240d91d8870712865b9"
+    "capturedAt": "2026-12-29T06:53:54.351Z",
+    "sourceHash": "fbb2bf6261615221da480a190549d3fb1df2c21ec2240972dde4e3c819e3ee92"
   },
   "revolt-payroll": {
-    "title": "在薪册按姓名查找有自立之意的武将，展开查看应对办法",
+    "title": "在薪册按姓名核对自立传闻，展开查看应对办法",
     "file": "images/player-actions/revolt-payroll.webp",
     "group": "revolt",
     "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
@@ -4784,8 +4784,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T11:41:26.254Z",
-    "sourceHash": "542e8a1ed467fee68b02533e0cfb6af56cf5701949bd4240d91d8870712865b9"
+    "capturedAt": "2026-12-29T06:53:59.470Z",
+    "sourceHash": "fbb2bf6261615221da480a190549d3fb1df2c21ec2240972dde4e3c819e3ee92"
   },
   "revolt-outcome": {
     "title": "失城奏报列出起兵者与拒绝追随的部属",
@@ -4796,11 +4796,11 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T11:41:34.975Z",
-    "sourceHash": "542e8a1ed467fee68b02533e0cfb6af56cf5701949bd4240d91d8870712865b9"
+    "capturedAt": "2026-12-29T06:54:08.922Z",
+    "sourceHash": "fbb2bf6261615221da480a190549d3fb1df2c21ec2240972dde4e3c819e3ee92"
   },
   "revolt-ambition": {
-    "title": "在武将的能力页对照野心和当前忠诚",
+    "title": "在武将的能力页对照进取、尊汉、重情和当前忠诚",
     "file": "images/player-actions/revolt-ambition.webp",
     "group": "revolt",
     "sample": "官渡演示，预设长安太守忠诚42及反叛抽签种子，按旬正常结算，仅演示操作",
@@ -4808,8 +4808,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T11:41:26.879Z",
-    "sourceHash": "542e8a1ed467fee68b02533e0cfb6af56cf5701949bd4240d91d8870712865b9"
+    "capturedAt": "2026-12-29T06:54:00.119Z",
+    "sourceHash": "fbb2bf6261615221da480a190549d3fb1df2c21ec2240972dde4e3c819e3ee92"
   },
   "lord-ransom": {
     "title": "己方君主被俘，立即决定是否支付赎金",
@@ -4856,8 +4856,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T12:40:38.404Z",
-    "sourceHash": "aee08929efd7b5218272634e583dd97d739e6ae16e2630e65e9cbff364a648b7"
+    "capturedAt": "2026-12-29T06:36:55.267Z",
+    "sourceHash": "71a6652752f1bda14504060d38aaf4e4256befaca4748fc089740c3c15b7028f"
   },
   "prisoner-recruit": {
     "title": "招降前核对本城经费、成功率和改仕后果",
@@ -4868,8 +4868,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T10:16:03.646Z",
-    "sourceHash": "937d40f76c492053165d9ec171e8cfbc649e602694c8af3e29db58406284f373"
+    "capturedAt": "2026-12-29T06:36:55.718Z",
+    "sourceHash": "71a6652752f1bda14504060d38aaf4e4256befaca4748fc089740c3c15b7028f"
   },
   "lord-family": {
     "title": "家谱显示人物库中已收录的血亲",

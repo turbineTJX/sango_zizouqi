@@ -32,7 +32,7 @@ function ledger(s,rows,filter){
  const full=!!filter,canChange=editable(s),requests=new Map(rows.map(o=>[o.id,petition(s,o.id)]).filter(([,note])=>note));
  const warning=id=>{
   const w=s.campaign.revolts?.warnings[id];
-  return w?.parent===playerFaction(s)?w.kind==='mandate'?'将奉诏分镇':'有自立之意':'';
+  return w?.parent===playerFaction(s)?w.kind==='mandate'?'将奉诏分镇':'传闻有自立之意':'';
  };
  const columns=[['name','姓名'],...(full?[['city','发薪城']]:[]),['grade','官阶'],['gold','月俸（金）'],['arrears','欠薪（金）'],['loyalty','忠诚']];
  const sort=columns.some(([k])=>k===filter?.sort)?filter.sort:'arrears',direction=sort===filter?.sort?filter.direction||'desc':'desc';
@@ -49,12 +49,12 @@ function ledger(s,rows,filter){
  <tbody>${body||`<tr><td colspan="${columns.length+Number(canChange)}">暂无符合条件的在仕武将。</td></tr>`}</tbody></table></div>`;
 }
 const payRules=()=>`<details class="payroll-rules"><summary>发薪、忠诚与自立</summary>
- <p>有野心的太守或新近夺城的军团长，得到当地至少55%兵力支持后可能自立。野心达到90的太守在同一主城连续任职60天后，风险会增加。欠薪、失信、低忠诚和亡国经历都会影响判断。出现异动可调离本人、分调驻军或安抚。忠诚达到95时不会参与兵变。不得志的武将也可能交还兵权，结伴去中立主城起兵。</p>
+ <p>自立传闻可能有误。请核对忠诚、进取、重情、与主君的交情和尊汉立场。太守或新近夺城的主将须获当地至少55%兵力支持才能据城。久任60天、欠薪或失信都可能增加风险。可分兵或安抚，撤换太守会降低忠诚。忠诚达到95时不会参与兵变。不得志的武将也可能结伴出走。</p>
  <p>每月月底按官阶发薪，每旬自动补发欠薪。整月未付时，首月忠诚减4，连续第二月减6，之后每月减8。部分拖欠按比例扣减，补齐只恢复欠薪所损忠诚的一半。</p>
  <p>筹划时可调阶。升阶不直接增加忠诚。每降一阶立即扣12点忠诚，到任90天内首次低于招揽承诺再扣15点。</p>
  <p>求任要连续任事30天。求历练需在提出后新立30点功绩。求晋阶须调至所请官阶并按月实领。解决诉求后忠诚增加6点，最高100。欠薪须先补清。</p>
  <p>请领军要当军团长，带至少3000人在外行军、驻防或作战累计10天。请任太守要在同一主城连续任职30天。都督兼顾两城90天，本城督办留七成，邻城可借八成。点姓名下的请命查看或答复。</p>
- <p>晋阶、历练或请命久候60天后，每30天扣4点忠诚，重义或深交者减半，累计最多16点。闲置或欠薪不重复扣。</p></details>`;
+ <p>晋阶、历练或请命久候60天后，每30天扣4点忠诚，重情或与主君交情达到80者减半，累计最多16点。闲置或欠薪不重复扣。</p></details>`;
 
 export function cityPayrollMarkup(s,c){
  if(c.owner!==playerFaction(s))return '';
