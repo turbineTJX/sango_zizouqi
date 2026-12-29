@@ -14,6 +14,7 @@ const ownerItems=Object.groupBy(Object.keys(S11_OWNERS),id=>S11_OWNERS[id]);
 const $=id=>document.getElementById(id),{people,rosters,openings}=JSON.parse($('rosters').textContent);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let catalog,mode='plans',selected=[];
+const modes=['pursuits','plans','actors'];
 const actor=id=>catalog.get(id);
 const native=id=>officerTemplate(id).bonds;
 const caps=id=>Object.entries(native(id)).map(([key,n])=>bonds[key].name+n).join(' · ');
@@ -31,10 +32,12 @@ function load(){
   return [id,{name,id,faction,city,state,gear,wait,grades:people[i].aptitudes,where:[affiliation,city,wait?'待配兵':''].filter(Boolean).join(' · ')}];
  }));
  $('force').replaceChildren(option(['','全部势力']),...forces.map(option));
+ const houses=new Set(scenarioFormations.filter(f=>f.pursuit).map(f=>f.pursuit.house));
+ $('house').replaceChildren(option(['','本篇各势力']),...[...houses].map(h=>option([h,h])));
  const previous=$('general').options.length?$('general').value:'s11-132';
- const generals=[...catalog.keys()].map(id=>({id,...lineupRole(id)})).filter(o=>o.total)
+ const generals=[...catalog.keys()].map(id=>({id,...lineupRole(id)})).filter(o=>o.total||o.special)
   .sort((a,b)=>Number(!!b.special)-Number(!!a.special)||b.total-a.total||name(a.id).localeCompare(name(b.id),'zh'));
- $('general').replaceChildren(option(['','全部首发']),...generals.map(o=>option([o.id,name(o.id)+' · '+o.total+' 套'])));
+ $('general').replaceChildren(option(['','全部首发']),...generals.filter(o=>o.total).map(o=>option([o.id,name(o.id)+' · '+o.total+' 套'])));
  $('general').value=previous;
  $('heroes').innerHTML=generals.filter(o=>o.special).map(o=>'<tr><td><button data-general="'+o.id+'">'+esc(name(o.id))+'</button></td><td>'+o.native+'</td><td>'+o.extra+'</td><td>'+esc(o.special.name)+'</td><td>'+esc(o.note)+'</td></tr>').join('');
  groups();
@@ -98,18 +101,22 @@ function member(id){
 }
 function choices(reset=true){
  const list=$('choices'),pos=list.scrollTop,rows=[],words=$('query').value.trim().split(/\s+/);
- const match=text=>words.every(w=>text.includes(w)),allowed=id=>!$('force').value||actor(id).faction===$('force').value;
+ const seeking=mode==='pursuits';
+ $('force').hidden=seeking;$('house').hidden=!seeking;
+ const match=text=>words.every(w=>text.includes(w)),allowed=id=>seeking||!$('force').value||actor(id).faction===$('force').value;
  const format=id=>{
   const p=officerTemplate(id);
   return [name(id),actor(id).where,p.role,p.posting,p.deed,...p.traits.map(k=>TRAIT_DESIGNS[k].name),...p.stratagems.map(k=>STRATAGEM_DESIGNS[k].name)].join(' ');
  };
- for(const key of ['plans','actors'])$(key).setAttribute('aria-pressed',String(key===mode));
- if(mode==='plans'){
-  for(const {title,bond,lead,peers,hint} of scenarioFormations){
+ for(const key of modes)$(key).setAttribute('aria-pressed',String(key===mode));
+ if(mode!=='actors'){
+  for(const {title,bond,lead,peers,hint,pursuit,guest} of scenarioFormations){
+   if(seeking&&(!pursuit||($('house').value&&pursuit.house!==$('house').value)))continue;
    const ids=[lead,...peers.filter(allowed)];
-   if(!allowed(lead)||ids.length<2||!match([title,bonds[bond].name,...ids.map(format)].join(' ')))continue;
+   const label=pursuit?'本篇·'+pursuit.house+' 求贤 · '+name(guest)+'　'+title:title;
+   if(!allowed(lead)||ids.length<2||!match([label,bonds[bond].name,...ids.map(format)].join(' ')))continue;
    const ready=selected.includes(lead)&&ids.slice(1).some(id=>selected.includes(id));
-   rows.push(`<article><div class="spread"><b>${esc(title)}<em>${bonds[bond].name}${ready?' · 已同阵':''}</em></b><button data-use="${ids.join(',')}">换用此组</button></div>
+   rows.push(`<article><div class="spread"><b>${esc(label)}<em>${bonds[bond].name}${ready?' · 已同阵':''}</em></b><button data-use="${ids.join(',')}">换用此组</button></div>
     <p class="note">${esc(name(lead))}在场，${esc(ids.slice(1).map(name).join('、'))}${ids.length>2?'各':''}加 1 点。</p>
     <p>${esc(hint)}</p><div class="members">${ids.map(member).join('')}</div></article>`);
   }
@@ -123,7 +130,7 @@ function choices(reset=true){
     <small>${esc(kit.join(' · ')||'无原生羁绊')}</small></article>`);
   }
  }
- $('count').textContent=rows.length+(mode==='plans'?' 组 · 点名字单独加入，换组会替换已选武将':' 人 · 开局归属');
+ $('count').textContent=rows.length+(mode==='actors'?' 人 · 开局归属':' 组 · 点名字单独加入，换组会替换已选武将');
  list.innerHTML=rows.join('')||'<p>没有符合条件的人选。可切换到全部势力或清除搜索。</p>';
  list.scrollTop=reset?0:pos;
 }
@@ -180,7 +187,15 @@ $('scenario').onchange=load;
 $('general').onchange=groups;
 $('heroes').onclick=e=>{
  const id=e.target.closest('button')?.dataset.general;
- if(id){$('general').value=id;$('kit-index').open=false;groups();$('guide').scrollIntoView();}
+ if(!id)return;
+ $('kit-index').open=false;
+ if(lineupRole(id).total){
+  $('general').value=id;groups();$('guide').scrollIntoView();
+ }else{
+  const route=scenarioFormations.find(f=>f.guest===id);
+  selected=route?[route.lead,...route.peers]:[id];
+  mode=route?'pursuits':'plans';$('house').value='';$('force').value='';$('query').value=name(id);render();$('team').scrollIntoView();
+ }
 };
 $('group').onchange=variants;
 $('variant').onchange=$('restore').onclick=pickVariant;
@@ -197,8 +212,8 @@ $('gear').onclick=()=>{
  score();
 };
 $('reset').onclick=()=>{selected=[];render(false);};
-$('query').oninput=$('force').onchange=()=>choices();
-for(const key of ['plans','actors'])$(key).onclick=()=>{mode=key;choices();};
+$('query').oninput=$('force').onchange=$('house').onchange=()=>choices();
+for(const key of modes)$(key).onclick=()=>{mode=key;choices();};
 $('slots').onclick=e=>{
  const id=e.target.closest('button')?.dataset.remove;
  if(id){selected=selected.filter(k=>k!==id);render(false);}

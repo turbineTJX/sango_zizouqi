@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILTIN_SCENARIOS,nationalScenario} from '../national-scenarios.mjs';
 import {S11_FORMATIONS} from '../data/design/s11-formations.mjs';
+import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
 import {OFFICER_BY_ID,emptyRelations,officerTemplate,scenarioFormations,withOfficerLibrary} from '../officer-catalog.mjs';
 import {lockDeployment,makeOfficer,stepBattle,validateSave} from '../engine.mjs';
 import {generateBattle} from '../battle-generator.mjs';
@@ -39,7 +40,7 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    for(const roster of cities)assert.ok(canPair(roster),roster[0].cityId);
    assert.equal(cities.filter(roster=>canPair(roster.filter(o=>o.troops>0))).length,52);
   }
-  assert.equal(scenarioFormations.length,192);
+  assert.equal(scenarioFormations.length,241);
   for(const {title,bond,lead,peers} of scenarioFormations){
    types.add(bond);
    const n=officerTemplate(lead).bonds[bond];
@@ -58,9 +59,57 @@ test('SP11 pairs use real officers from the same city in all 70 main garrisons a
    }
   }
  });
- assert.deepEqual([pairs.size,bonuses.size,types.size,people.size],[261,275,29,341]);
+ assert.deepEqual([pairs.size,bonuses.size,types.size,people.size],[308,324,29,373]);
  assert.equal(scenarioFormations.length,0);
  assert.ok(!bondOverview().groups.some(g=>g.name==='阵容'));
+ assert.ok(!bondOverview().groups.some(g=>g.name==='求贤'));
+});
+
+test('本篇求贤只给收集线索，七大势力各两条，小势力在境内有机会招到搭档',()=>{
+ withOfficerLibrary(doc.officerLibrary,()=>{
+  const large=['秦','西汉','东汉','隋','李唐','赵宋','明'];
+  const pursuits=scenarioFormations.filter(f=>f.pursuit);
+  const rows=bondOverview().groups.find(g=>g.name==='求贤').rows;
+  assert.equal(rows.length,49);
+  assert.equal(pursuits.length,49);
+  let small=0;
+  for(const force of doc.forces){
+   const house=force.name.split('·')[0],routes=pursuits.filter(f=>f.pursuit.house===house);
+   const home=doc.officers.filter(o=>o.faction===force.id&&o.state==='serving');
+   assert.equal(routes.length,large.includes(house)?2:1,house);
+   if(home.length<6)small++;
+   for(const {title,lead,peers,guest,bond} of routes){
+    const host=lead===guest?peers[0]:lead;
+    assert.ok(home.some(o=>o.id===host),house);
+    const target=doc.officers.find(o=>o.id===guest);
+    assert.equal(target.state,'free',title);
+    if(home.length<6)assert.equal(doc.cities.find(c=>c.id===target.cityId).owner,force.id,house);
+    const b=battle([unit(host),unit(guest)]),details=()=>sideBondDetails(b,0)[bond];
+    assert.equal(details().partnerPoints,1,title);
+    assert.ok(details().tier<FIELD_BONDS[bond].actions.length,title);
+    const row=rows.find(r=>r[0]==='本篇·'+house&&r[2].includes(title));
+    assert.ok(row[2].includes(OFFICER_BY_ID[guest].name),title);
+    assert.ok(row[2].endsWith(' '+details().points+' 点'),title);
+    assert.ok(row[3].split('\n')[0].includes(' '+details().points+' 点'),title);
+    b.sides[0].units[1].status='reserve';
+    assert.equal(details()?.partnerPoints,undefined,title);
+   }
+  }
+  assert.equal(small,11);
+  const points=(key,...names)=>sideBondDetails(battle(team(...names)),0)[key].points;
+  assert.equal(points('bondSpear','白起','姜维'),5);
+  assert.equal(points('bondSpear','白起','姜维','王翦'),6);
+  assert.equal(points('bondVanguard','苏定方','罗士信','秦琼','李世民'),4);
+  assert.equal(points('bondWind','田单','诸葛恪'),4);
+  assert.equal(points('bondWind','岑彭','甘宁'),4);
+  assert.equal(points('bondFleet','周瑜','甘宁'),4);
+  assert.equal(points('bondFleet','顾全武','钱元瓘','郑和'),5);
+  assert.equal(points('bondFleet','王潮','俞大猷'),2);
+  assert.equal(points('bondFleet','王潮','俞大猷','郑成功'),4);
+  const altered=structuredClone(doc.officerLibrary);
+  altered.officers.find(o=>o.name==='俞大猷').name='同槽新人';
+  withOfficerLibrary(altered,()=>assert.doesNotMatch(JSON.stringify(bondOverview()),/闽海募舟/));
+ });
 });
 
 test('a non-holder can discover their partner without acquiring a personal bonus or counting before arrival',()=>{

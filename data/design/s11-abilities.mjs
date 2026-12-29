@@ -535,7 +535,18 @@ for(const [id,groups] of Object.entries(bonds))groups.forEach((keys,i)=>{
 });
 
 // 仅这批人物在兵种分支之外自带专属战法。保留两版共用的编号和姓名双校验。
-export const S11_ELITE=Object.freeze('113孙武 50吴起 132韩信 71白起 485李靖 653岳飞 475李世民 481刘秀 72王翦 231谢玄 359陈庆之 660项籍 560李存孝 663杨再兴 491薛仁贵 164霍去病 162卫青 40李牧 170李广 289张良 12孙膑 143萧何 681戚继光 506郭子仪 655韩世忠 692郑成功 163刘基 526张巡'.split(' '));
+export const S11_ELITE=Object.freeze([
+ // 本篇各朝的主力及可访求的名将。战法随本人，换主、换剧本不按势力发放。
+ '71白起 72王翦 73嬴政 62商鞅',
+ '132韩信 143萧何 151周亚夫 162卫青 164霍去病 170李广 289张良',
+ '481刘秀 192冯异',
+ '454杨素 455高熲',
+ '475李世民 485李靖 492苏定方 491薛仁贵 506郭子仪 526张巡',
+ '225赵匡胤 653岳飞 655韩世忠 663杨再兴',
+ '163刘基 182徐达 198常遇春 681戚继光 692郑成功',
+ '12孙膑 11田单 36廉颇 660项籍 231谢玄 269慕容恪 359陈庆之 358韦叡 377拓跋焘 560李存孝',
+ '113孙武 50吴起 40李牧 119乐毅'
+].flatMap(group=>group.split(' ')));
 for(const key of S11_ELITE){
  const d=entry(key),special=S11_SPECIALISTS.get(key);
  if(d.counterpart||d.specialTactic||!special)throw Error('剧本专属战法错误 '+key);
@@ -544,13 +555,13 @@ for(const key of S11_ELITE){
 
 // 让阵容说明和实际同阵加点共享一份名单。三国搭档也只取本剧本中身份吻合者。
 const byBase=new Map(Object.entries(counterparts).map(([key,id])=>[id,key]));
-const formations=S11_FORMATIONS.map(([title,bond,lead,other,hint])=>{
+const formations=S11_FORMATIONS.map(([title,bond,lead,other,hint,pursuit])=>{
  const leader=entry(lead);
  const peers=other===null?FIELD_PARTNERS[bond]?.[leader.counterpart]?.map(id=>byBase.get(id)).filter(Boolean):other.split(' ');
  if(!leader.bonds[bond]||!peers?.length||!title||!hint||new Set([lead,...peers]).size!==peers.length+1)
   throw Error('剧本同阵配置错误 '+title+' '+lead);
  for(const peer of peers)entry(peer);
- return {title,bond,lead,peers,hint};
+ return {title,bond,lead,peers,hint,pursuit};
 });
 export function s11Formations(officers){
  const active=new Map(officers.filter(s11Template).map(o=>[s11Identity(o),o.id])),rows=[],partners={};
@@ -562,7 +573,7 @@ export function s11Formations(officers){
   const group=partners[row.bond]??={};
   if(group[lead])throw Error('剧本同阵重复 '+row.title);
   group[lead]=peers;
-  rows.push({...row,lead,peers});
+  rows.push({...row,lead,peers,...(row.pursuit?{guest:active.get(row.pursuit.guest)}:{})});
  }
  return {rows,partners};
 }

@@ -1,7 +1,7 @@
 // Run in an isolated browser context. Pass --release to test the binary data pack.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {BUILTIN_SCENARIOS} from '../national-scenarios.mjs';
@@ -79,7 +79,7 @@ try{
  assert.equal(saved.officerLibrary.officers.find(o=>o.name==='韩信').s11Edition,2);
  assert.deepEqual(saved.officerLibrary.officers.find(o=>o.name==='韩信').aptitudes,{spear:3,halberd:3,cavalry:1,archer:2,siege:1,ship:1});
  const defenders=saved.cities.find(c=>c.name==='汉中').units;
- assert.equal(saved.officerDataVersion,11);
+ assert.equal(saved.officerDataVersion,12);
  const tactics=['sp11-art-132','phalanx','advanceOrder','discern','spearThrust'];
  assert.deepEqual(defenders.find(u=>u.name==='韩信').tactics,tactics);
  assert.ok(defenders.find(u=>u.name==='韩信').treasureIds.includes('divination'));
@@ -142,8 +142,18 @@ try{
  assert.match(await overview.innerText(),/改任军团长或军师可换用/);
  assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.screenshot({path:join(out,'lineup-mobile.png')});
+ await overview.getByRole('button',{name:'求贤',exact:true}).click();
+ assert.equal(await overview.locator('tbody tr').count(),49);
+ for(const [query,detail] of [['秦 姜维',/二人同场（无宝物）　枪将 5 点/],['闽 俞大猷',/二人同场（无宝物）　水将 2 点/]]){
+  await filter.fill(query);
+  assert.equal(await overview.locator('tbody tr:visible').count(),1);
+  await overview.locator('tr:visible summary').click();
+  assert.match(await overview.innerText(),detail);
+  assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ }
+ await page.screenshot({path:join(out,'pursuits-mobile.png')});
  await overview.getByRole('button',{name:'搭档',exact:true}).click();
- assert.equal(await overview.locator('tbody tr').count(),192);
+ assert.equal(await overview.locator('tbody tr').count(),241);
  await filter.fill('韩信 奇兵');
  assert.equal(await overview.locator('tbody tr:visible').count(),1);
  await filter.fill('王审知');
@@ -167,5 +177,16 @@ try{
  await editor.locator('.scenario-editor-toolbar [role=status]').filter({hasText:'已保存'}).waitFor();
  assert.equal(await templates.count(),BUILTIN_SCENARIOS.length+1);
  assert.deepEqual(errors,[]);
+ if(process.argv.includes('--manual')){
+  const {default:sharp}=await import('sharp'),{runtimeSources,sha}=await import('./player-manual-sync.mjs');
+  const sourceHash=sha(JSON.stringify(await runtimeSources(ROOT)));
+  const file='images/player-actions/s11-pursuits.webp',path=join(ROOT,'docs/images/player-actions/captures.json');
+  await sharp(join(out,'pursuits-mobile.png')).webp({quality:90}).toFile(join(ROOT,'docs',file));
+  const captures=JSON.parse(await readFile(path,'utf8'));
+  captures['s11-pursuits']={title:'血色衣冠 · 在羁绊一览中查求贤搭档',file,group:'s11-pursuits',
+   sample:'本篇开局，查闽的求贤建议。两人同阵按无宝物试算，实际出仕和配船另计。',
+   viewport:{width:390,height:844},capturedAt:new Date().toISOString(),sourceHash};
+  await writeFile(path,JSON.stringify(captures,null,2)+'\n');
+ }
  console.log('PASS '+(release?'binary release':'source')+' · '+BUILTIN_SCENARIOS.length+' scenarios, 6 SP11 previews, mobile, Song and Han garrisons, free officers, launch and reload');
 }finally{await browser?.close();server.kill();}

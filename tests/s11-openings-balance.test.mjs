@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILTIN_SCENARIOS,nationalScenario} from '../national-scenarios.mjs';
 import {newCampaign} from '../strategic-campaign.mjs';
-import {activateOfficerLibrary} from '../officer-catalog.mjs';
+import {activateOfficerLibrary,scenarioFormations} from '../officer-catalog.mjs';
+import {unknownTalent} from '../talent-search.mjs';
 import {treasureOfficerRows} from '../treasures.mjs';
 import {sideBondDetails} from '../bond-state.mjs';
 import {FIELD_BONDS} from '../data/design/field-bonds.mjs';
@@ -53,6 +54,15 @@ for(const {id,name} of openings)test(name+' · 初始随身宝物、同城配兵
   }
   assert.equal(expected.size,4);
   assert.equal(forces.length,42);
+  const opening=nationalScenario(id).customDocument;
+  for(const f of opening.forces){
+   if(opening.officers.filter(o=>o.faction===f.id&&o.state==='serving').length>=6)continue;
+   const city=s.cities.find(c=>c.id===f.capitalId);
+   const route=scenarioFormations.find(r=>r.pursuit?.house===f.name.split('·')[0]);
+   const pool=unknownTalent(s,city.id,city.owner);
+   assert.ok(pool.some(p=>p.id===route.guest&&p.cityId===city.id),f.name);
+   assert.ok(!s.campaign.talent.knowledge[city.owner]?.[route.guest]?.locationConfirmed,f.name);
+  }
   for(const us of forces){
    const faction=serving.find(r=>r.unit.id===us[0].id).faction;
    assert.deepEqual(full(us),expected.get(faction)||[],us.map(u=>u.name).join(' '));

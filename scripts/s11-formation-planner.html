@@ -32,7 +32,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin-top:14px}
 section{background:var(--paper);padding:18px;border:1px solid var(--line);min-width:0;border-radius:7px}
 .tools{flex-wrap:wrap}
-#force{flex:1;min-width:100px}
+#force,#house{flex:1;min-width:100px}
 #query{width:100%;margin:10px 0 4px}
 #choices{overflow:auto;max-height:62vh;padding-right:5px}
 article,details{border-top:1px solid var(--line);padding:11px 0}
@@ -88,9 +88,9 @@ th:last-child,td:last-child{text-align:right}
 <main>
 <section id="guide">
 <div class="heading"><h2>按武将看打法</h2><div class="tools"><select id="general" aria-label="选择首发武将"></select><select id="group" aria-label="本篇势力与阵容"></select><select id="variant" aria-label="主阵与变式"></select></div></div>
-<p class="note">按本篇开局归属分组，首发主阵只计一次。换将变式与后备另列。选择其他剧本可核对实际人选和驻地。</p>
+<p class="note">这里演示成军后的配兵。下方「求贤」可从两人开始试搭。换将变式与后备不计入首发主阵，选择其他剧本可核对实际人选和驻地。</p>
 <div id="officer-note"></div>
-<details id="kit-index"><summary>28 位名将的兵种与首发套数</summary>
+<details id="kit-index"><summary>名将的战法、兵种与首发套数</summary>
 <table><thead><tr><th>名将</th><th>本部</th><th>招募</th><th>专属战法</th><th>带兵分工</th></tr></thead><tbody id="heroes"></tbody></table></details>
 <div class="grid">
 <div>
@@ -111,7 +111,7 @@ th:last-child,td:last-child{text-align:right}
 <p class="note">点已选武将移除。下方按所选人员同时在场试算。宝物开关只影响试搭区，按所选剧本的原主计算。上表与试战存档始终按无宝物计算。</p>
 <div class="grid">
 <section>
-<div class="tools"><button id="plans">搭档</button><button id="actors">武将</button><select id="force" aria-label="按开局势力筛选"></select></div>
+<div class="tools"><button id="pursuits">求贤</button><button id="plans">搭档</button><button id="actors">武将</button><select id="force" aria-label="按开局势力筛选"></select><select hidden id="house" aria-label="按本篇求贤势力筛选"></select></div>
 <input id="query" type="search" aria-label="搜索" placeholder="搜索姓名、事迹、职责、城池或羁绊">
 <div class="heading"><small id="count"></small><span id="notice" role="status"></span></div>
 <div id="choices"></div>

@@ -4882,5 +4882,17 @@
     },
     "capturedAt": "2026-12-28T10:15:46.016Z",
     "sourceHash": "937d40f76c492053165d9ec171e8cfbc649e602694c8af3e29db58406284f373"
+  },
+  "s11-pursuits": {
+    "title": "血色衣冠 · 在羁绊一览中查求贤搭档",
+    "file": "images/player-actions/s11-pursuits.webp",
+    "group": "s11-pursuits",
+    "sample": "本篇开局，查闽的求贤建议。两人同阵按无宝物试算，实际出仕和配船另计。",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "capturedAt": "2026-12-29T06:47:55.044Z",
+    "sourceHash": "9d777539eecfb52cae05b9b7fcb1f2115ad720718a4e954ea0c08c087961c619"
   }
 }
