@@ -47,7 +47,10 @@ try{
   await focused.dispose();
  }
  await ime.detach();checks.push('Chinese IME commits and cancellation preserve search focus, results and saved status');
- await tab('cities').click();await page.locator('g[data-se-action="city"][data-id="xuchang"]').click();await field('city-gold').fill('12345');await field('city-gold').blur();await field('city-grain').fill('9876');await field('city-grain').blur();await shot('cities');
+ await tab('cities').click();await page.locator('g[data-se-action="city"][data-id="xuchang"]').click();await field('city-gold').fill('12345');await field('city-gold').blur();await field('city-grain').fill('9876');await field('city-grain').blur();
+ assert.equal(await page.locator('[data-se-status]').innerText(),'草稿');
+ assert.equal(await page.locator('.scenario-editor-toolbar [role=status]').innerText(),'','a city edit clears the previous save notice');
+ checks.push('draft status after editing city resources');await shot('cities');
  await a('undo').click();assert.equal(await field('city-grain').inputValue(),'20000');await a('redo').click();assert.equal(await field('city-grain').inputValue(),'9876');checks.push('undo redo');
  await tab('officers').click();await field('query').fill('郭嘉');await page.locator('[data-se-action="officer"][data-id="jia"]').click();await field('officer-city').selectOption('chenliu');await a('save').click();await page.locator('.scenario-editor-toolbar [role=status]').filter({hasText:'已保存'}).waitFor();await shot('officers');
  await page.reload();await page.locator('[data-action="strategy"]').click();await page.locator('.scenario-ribbon').first().waitFor();assert.equal(await page.locator('[data-action="select-national-scenario"]').count(),BUILTIN_SCENARIOS.length+1);await page.locator('[data-action="scenario-editor"]').click();await tab('officers').click();await field('query').fill('郭嘉');await a('officer').filter({hasText:'郭嘉'}).click();assert.equal(await field('officer-city').inputValue(),'chenliu');

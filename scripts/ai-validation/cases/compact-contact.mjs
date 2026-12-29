@@ -4,8 +4,8 @@ import {pathToFileURL} from 'node:url';
 import {payrollFixture} from './payroll-fixture.mjs';
 
 // Six-city development checkpoint, seed 643, before the review on day 571.
-// The first branch is unaltered. The following two isolate scheduling and
-// revalidation. Neither road lengths nor combat outcomes are overridden.
+// All branches share a controlled depot split. The last two isolate scheduling
+// and revalidation. Neither road lengths nor combat outcomes are overridden.
 export async function exercise({source}){
  const load=f=>import(pathToFileURL(join(source,f+'.mjs')));
  const api={...await load('national-scenarios'),...await load('road-network'),...await load('officer-catalog')};
@@ -15,7 +15,15 @@ export async function exercise({source}){
  const {planStrategicAI}=await load('strategic-ai');
  const {validateCampaign,serializeCampaign,advanceCampaignDay}=await load('strategic-campaign');
  const bytes=await payrollFixture(source,'compact-six-cities-643-day571');
- const fresh=()=>validateCampaign(JSON.parse(bytes)),resume=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
+ const resume=s=>validateCampaign(JSON.parse(serializeCampaign(s)));
+ function fresh(){
+  const s=validateCampaign(JSON.parse(bytes));
+  // Xun Yu's escort can now draw more grain en route. Fund that draw in
+  // Chenliu while keeping total faction supplies and all formations intact.
+  s.cities.find(c=>c.id==='xuchang').grain-=1000;
+  s.cities.find(c=>c.id==='chenliu').grain+=1000;
+  return resume(s);
+ }
  const plan=s=>s.campaign.ai.plans.find(p=>p.faction==='cao'&&p.createdDay===571&&p.target==='town-10');
  const column=(p,id)=>p?.columns?.find(c=>c.cityId===id);
  const near='town-12',far='chenliu';

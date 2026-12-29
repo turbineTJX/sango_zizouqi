@@ -32,10 +32,13 @@ export function diplomaticClauseText(s,c){
  if(['gold','grain','manpower'].includes(c.kind))return `${ACTIONS[c.kind]} ${fmt(c.amount)}${c.deferred?`（签署后第${c.dueOffset}天偿付）`:c.milestone?'（援军抵达后支付）':''}`;
  if(c.kind==='city'||c.kind==='spoils')return `${ACTIONS[c.kind]} · ${target}`;
  if(c.kind==='prisoner')return '释放俘虏 · '+OFFICER_BY_ID[c.officerId]?.name;
- if(c.kind==='deploy')return `${c.task==='defend'?'防守':'出兵'}${target} · ${c.officerIds.length}队／${fmt(c.troops)}人 · ${campaignDate(s,{day:c.deadline})}前抵达`;
+ if(c.kind==='deploy'){
+  const roster=c.officerIds.map(id=>OFFICER_BY_ID[id]?.name||id).join('、');
+  return `${target}派${roster}${c.task==='defend'?'协防':'进攻'}${mapNode(s,c.targetId)?.name} · ${c.officerIds.length}队／${fmt(c.troops)}人 · ${campaignDate(s,{day:c.deadline})}前抵达，驻留${c.duration}天`;
+ }
  if(c.kind==='declare')return '向'+FACTIONS[c.enemy]?.name+'宣战';
  if(c.kind==='restrictAid')return c.duration+'天内不向'+FACTIONS[c.enemy]?.name+'提供军事支援';
- if(c.kind==='alliance'&&c.enemy)return '共同防备'+FACTIONS[c.enemy].name+' · '+c.duration+'天 · 不含出兵';
+ if(c.kind==='alliance'&&c.enemy)return '共同防备'+FACTIONS[c.enemy].name+' · '+c.duration+'天 · 出兵以派军条款为准';
  if(c.kind==='intelligence')return '互换'+FACTIONS[c.enemy].name+'驻兵军报 · 各交近60天亲察记录1至3份，沿用原日期。缺少新报则双方均不交付';
  if(c.kind==='supply')return `君主城补给 · 累计${fmt(c.amount)}粮`;
  if(c.kind==='withdraw')return `${s.armies.find(a=>a.id===c.armyId)?.name||'撤离军团'}撤往${target}`;
@@ -125,7 +128,7 @@ function directionMarkup(s,key,def,draft,editable,people){
 }
 const treatyIntent={
  contain:'共同强敌压境时可约定60天互不侵犯，双方均不支援该敌。 ',
- alliance:'约定180天互不侵犯并限制对共同敌人的援助，派军须另谈。 ',
+ alliance:'180天互不侵犯并限制援敌。折冲使臣可提议派兵协防。请对方出兵须另谈。',
  aid:'请对方派出实际部队，核对守城、行程和抵达报酬。 ',
  intelligence:'双方各交近60天亲察的共同敌军驻兵数，缺少新报就不交换。 '
 };

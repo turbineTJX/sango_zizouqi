@@ -5,6 +5,7 @@ import {NATIONAL_SCENARIOS,NATIONAL_FACTIONS,nationalWorld,nationalRoster,nation
 import {OFFICER_BY_ID} from '../officer-catalog.mjs';
 import {campaignOfficers} from '../strategic-roster.mjs';
 import {playerHome} from '../player-faction.mjs';
+import {scenarioDateDay,scenarioStartDay} from '../scenario-date.mjs';
 import {createScenarioDocument} from '../scenario-document.mjs';
 import {servingPeople} from '../talent-core.mjs';
 import {discoverTalent,activateScheduledScenarioPeople} from '../talent-lifecycle.mjs';
@@ -55,7 +56,7 @@ for(const spec of added){
 }
 test('full source scenario preserves the project city owners and serving public people; the historical eras really differ',()=>{
  const w=nationalWorld('all-heroes-251'),r=nationalRoster('all-heroes-251',w.cities).filter(o=>!o.id.startsWith('custom-')),faction=n=>n===1?'cao':n===8?'yuan':n?`force-${n}`:'neutral';
- assert.equal(NATIONAL_SCENARIOS.length,17);assert.equal(NATIONAL_SCENARIOS.find(s=>s.id==='all-heroes-251').factions.length,37);assert.equal(REFERENCE_SCENARIO.people.length,832);
+ assert.equal(NATIONAL_SCENARIOS.length,19);assert.equal(NATIONAL_SCENARIOS.find(s=>s.id==='all-heroes-251').factions.length,37);assert.equal(REFERENCE_SCENARIO.people.length,832);
  for(const c of REFERENCE_SCENARIO.cities)assert.equal(w.cities.find(x=>x.sourceId===c.sourceId).owner,faction(c.forceId));
  const sourceActive=REFERENCE_SCENARIO.people.filter(p=>[1,2,3,4].includes(p.state)&&REFERENCE_SCENARIO.forces.some(f=>f.sourceId===p.forceId));assert.equal(r.length,sourceActive.length);
  for(const p of sourceActive){const row=r.find(o=>OFFICER_BY_ID[o.id].sourceId===p.sourceId);assert.equal(row.faction,faction(p.forceId));assert.equal(w.cities.find(c=>c.id===row.cityId).owner,row.faction);}
@@ -69,7 +70,20 @@ test('reference snapshot carries all public source years and reproducible proven
  assert.deepEqual([REFERENCE_SCENARIO.source.year,REFERENCE_SCENARIO.source.month,REFERENCE_SCENARIO.source.day],[251,1,1]);
  assert.equal(REFERENCE_SCENARIO.source.relatedFiles.length,3);assert.match(REFERENCE_SCENARIO.source.sha256,/^[a-f0-9]{64}$/);
  for(const p of REFERENCE_SCENARIO.people){assert.ok([p.debutYear,p.birthYear,p.deathYear].every(Number.isSafeInteger));assert.equal(p.command,undefined);assert.equal(p.strength,undefined);}
- for(const [sourceId,year]of [[226,198],[290,208],[137,225],[482,216]])assert.equal(REFERENCE_SCENARIO.people.find(p=>p.sourceId===sourceId).debutYear,year);
+ for(const [sourceId,year]of [[226,198],[290,208],[137,225],[482,216],[631,207]])assert.equal(REFERENCE_SCENARIO.people.find(p=>p.sourceId===sourceId).debutYear,year);
+});
+
+test('刘琮仅在三个荆州开局及其副本按来源年登场，其他历史模板不放宽年龄',()=>{
+ const cong=OFFICER_BY_ID['person-631'];
+ assert.deepEqual([cong.birthYear,cong.deathYear],[195,208]);
+ for(const spec of NATIONAL_SCENARIOS.filter(s=>s.kind==='historical')){
+  const eligible=['liucheng-207','red-cliffs-208','changban-208'].includes(spec.id);
+  for(const template of [spec,createScenarioDocument(spec.id)]){
+   for(const year of [206,207,208,209]){
+    assert.equal(scenarioOfficerEligible({...template,year},cong),eligible&&[207,208].includes(year),spec.id+' '+year);
+   }
+  }
+ }
 });
 
 test('all Han editor templates carry every person, allegiance, source location and availability date',()=>{
@@ -81,7 +95,9 @@ test('all Han editor templates carry every person, allegiance, source location a
    if(serving.has(o.id)){assert.equal(o.state,'serving');assert.equal(serving.get(o.id).faction,o.faction);continue;}
    assert.equal(person.cityId,o.cityId);
    if(['dead','excluded'].includes(o.state)){assert.equal(person.status,o.state.toUpperCase());continue;}
-   const expected=(o.debutDate.year-spec.year)*360+1;assert.equal(person.debutDay,Math.max(1,expected));assert.equal(person.status,expected>1?'NOT_DEBUTED':'FREE');
+   const first=scenarioStartDay(doc),expected=scenarioDateDay(doc,o.debutDate);
+   assert.equal(person.debutDay,Math.max(first,expected));
+   assert.equal(person.status,expected>first?'NOT_DEBUTED':'FREE');
    if(o.state==='free')assert.deepEqual(o.freeDate,o.debutDate);
   }
  }

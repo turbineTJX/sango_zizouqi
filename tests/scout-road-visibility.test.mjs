@@ -81,9 +81,12 @@ function scoutOnLastLeg(player,progress){
   assert.equal(dispatchScout(s,home,officer,wuchang,{faction}),null);
   const task=scoutAssignment(s,officer);
   assert.deepEqual(task.route,['town-81',port,wuchang]);
-  assert.equal(before-city.gold,120);
+  assert.deepEqual(scoutJourney(s,home,task.route),{days:29,gold:80});
+  assert.equal(before-city.gold,80);
   // Start this mechanism check on the final leg of the paid, legal route.
-  Object.assign(task,{location:port,route:[wuchang],progress});
+  // The sample is 40% of the way around the bend. Keep its geometric
+  // position when the riverside approach has a different movement cost.
+  Object.assign(task,{location:port,route:[wuchang],progress:progress/45*roadCost(s,port,wuchang)});
   return {s,task};
 }
 
@@ -115,8 +118,9 @@ for(const player of [faction,other])test(`passing the bend does not reveal off-r
   assert.ok(!intelligenceWorld(s,other).campaign.scouting.tasks.some(t=>t.id===task.id));
 
   const wards=s.campaign.vision.factions[faction].scouted;
-  assert.equal(wards.length,1);
+  assert.equal(wards.length,2);
   assertPosition(wards[0],first);
+  assertPosition(wards[1],end);
   const original=structuredClone(wards);
   const saved=serializeCampaign(s),restored=validateCampaign(JSON.parse(saved));
   assert.equal(serializeCampaign(restored),saved);
@@ -160,12 +164,12 @@ test('loading a pre-fix ward keeps its saved center and original expiry',()=>{
   const data=JSON.parse(serializeCampaign(s)),[ward]=data.campaign.vision.factions[faction].scouted;
   // The pre-fix calculation put this sample on the straight line between nodes.
   Object.assign(ward,{x:784.1800000000001,y:605.92});
-  const original=structuredClone(ward),loaded=validateCampaign(data);
+  const original=structuredClone(ward),savedWards=structuredClone(data.campaign.vision.factions[faction].scouted),loaded=validateCampaign(data);
   assert.equal(cityVisible(loaded,lujiang,faction),false);
   assertPosition(visionSources(loaded,faction).find(v=>v.kind==='scout'&&v.id===ward.id),original);
   assert.equal(recallScout(loaded,officer,{faction}),null);
   assert.equal(cityVisible(loaded,lujiang,faction),false);
-  assert.deepEqual(loaded.campaign.vision.factions[faction].scouted,[original]);
+  assert.deepEqual(loaded.campaign.vision.factions[faction].scouted,savedWards);
 });
 
 test('moving armies observe and are observed on the same curve in both directions',()=>{

@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {payrollFixture} from './payroll-fixture.mjs';
 
-// Unmodified nationwide save. The paid project in Pengcheng was inherited
+// Nationwide checkpoint. The paid project in Pengcheng was inherited
 // during a capture. Its site in Xiapi is still held by another faction.
 export async function exercise({source,save}){
  const load=file=>import(pathToFileURL(join(source,file+'.mjs')));

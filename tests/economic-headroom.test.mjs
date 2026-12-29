@@ -8,14 +8,32 @@ import {trainingCost} from '../troop-training.mjs';
 import {foodConsumption} from '../army-supply.mjs';
 import {validateDesignTables,DESIGN_TABLES} from '../design-catalog.mjs';
 
+// Stocks before seven Cao cities each sent 1,500 gold and 1,000 grain to Jiangling.
+const changbanDonors={'town-3':19200,jinyang:18000,ye:19200,'town-12':19800,chenliu:18600,luoyang:19200,wan:18600};
+
 test('original scenarios share player and AI headroom while neutral cities start with small local stocks',()=>{
  for(const spec of NATIONAL_SCENARIOS){
   const s=newCampaign(20261011,spec.id),observer=newCampaign(20261011,spec.id,spec.factions[0],{allAI:true});
+  const changban=spec.id==='changban-208';
   for(const c of s.cities){
-   const size=c.citySize==='small'?'small':'large',opening=c.owner==='neutral'?ECONOMY_RULES.neutralOpening:ECONOMY_RULES.opening;assert.equal(c.gold,opening.gold[size]);
-   assert.equal(c.manpower,opening.manpower[size]);assert.ok(c.grain>=opening.grain[size]&&c.grain<=20000);
+   const size=c.citySize==='small'?'small':'large',opening=c.owner==='neutral'?ECONOMY_RULES.neutralOpening:ECONOMY_RULES.opening;
+   if(changban&&Object.hasOwn(changbanDonors,c.id)){
+    assert.deepEqual([c.owner,c.gold,c.grain],['cao',10000-1500,changbanDonors[c.id]-1000],c.name);
+   }else if(changban&&c.id==='town-31'){
+    assert.deepEqual([c.owner,c.gold,c.grain],['cao',10000+7*1500-10500,18000+7*1000],c.name);
+   }else if(changban&&c.id==='town-27'){
+    assert.deepEqual([c.owner,c.gold,c.grain],['sunquan',5000-875-700,19000],c.name);
+   }else{
+    assert.equal(c.gold,opening.gold[size]);
+    assert.ok(c.grain>=opening.grain[size]&&c.grain<=20000);
+   }
+   assert.equal(c.manpower,opening.manpower[size]);
    if(c.owner==='neutral')assert.equal(c.grain,opening.grain[size]);
    const other=observer.cities.find(o=>o.id===c.id);assert.deepEqual([other.gold,other.grain,other.manpower],[c.gold,c.grain,c.manpower]);
+  }
+  if(changban){
+   const cao=s.cities.filter(c=>c.owner==='cao'),total=key=>cao.reduce((n,c)=>n+c[key],0);
+   assert.deepEqual([total('gold')+10500,total('grain'),total('manpower')],[335000,630200,603000]);
   }
   assert.equal(s.gold,s.cities.filter(c=>c.owner===s.campaign.playerFaction).reduce((n,c)=>n+c.gold,0));
   const saved=serializeCampaign(s);assert.equal(serializeCampaign(validateCampaign(JSON.parse(saved))),saved);

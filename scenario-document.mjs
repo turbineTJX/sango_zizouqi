@@ -20,7 +20,7 @@ export function createScenarioDocument(sourceId=NATIONAL_SCENARIOS[0].id){
 }
 function createHanDocument(spec){
  const sourceId=spec.id,world=nationalWorld(sourceId),assigned=nationalRoster(sourceId,world.cities);
- const grain=new Map(scenarioCityOverrides(spec).map(c=>[c.id,c.grain]));
+ const stores=new Map(scenarioCityOverrides(spec).map(c=>[c.id,Object.fromEntries(['gold','grain','manpower'].filter(key=>c[key]!==undefined).map(key=>[key,c[key]]))]));
  const forces=spec.factions.map(id=>{const f=NATIONAL_FACTIONS[id],leaderId=Object.values(OFFICER_BY_ID).find(u=>u.sourceId===f.leaderSourceId)?.id;return {id,name:f.name,color:scenarioColor(f.color),leaderId,capitalId:assigned.find(o=>o.id===leaderId)?.cityId||world.cities.find(c=>c.owner===id)?.id};});
- return {format:'sango-scenario',version:2,id:newScenarioId(),sourceScenario:sourceId,name:spec.name+' 副本',description:'',year:spec.year,month:1,day:1,kind:spec.kind,level:3,officerLibrary:currentOfficerLibrary(),factions:[...spec.factions],forces,cities:world.cities.map(c=>({id:c.id,owner:c.owner,...(grain.get(c.id)===undefined?{}:{grain:grain.get(c.id)})})),officers:nationalPersonnel(sourceId,world.cities),diplomacy:openingDiplomacy(sourceId)};
+ return {format:'sango-scenario',version:2,id:newScenarioId(),sourceScenario:sourceId,name:spec.name+' 副本',description:'',year:spec.year,month:spec.month??1,day:spec.day??1,kind:spec.kind,level:3,officerLibrary:currentOfficerLibrary(),factions:[...spec.factions],forces,cities:world.cities.map(c=>({id:c.id,owner:c.owner,...stores.get(c.id)})),officers:nationalPersonnel(sourceId,world.cities),diplomacy:openingDiplomacy(sourceId)};
 }

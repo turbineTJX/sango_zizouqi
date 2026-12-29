@@ -872,8 +872,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T05:13:52.701Z",
-    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
+    "capturedAt": "2026-12-29T04:33:04.839Z",
+    "sourceHash": "850a40437b28c735c2c20e311912a2c217a8be032c3d7dd912a315a698581766"
   },
   "faction": {
     "title": "选择势力",
@@ -2324,8 +2324,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-28T05:12:49.585Z",
-    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
+    "capturedAt": "2026-12-29T05:11:48.706Z",
+    "sourceHash": "155537387cc36471cfc3816d49a5e9b6095fec3eeb6ca9436d53e88afb26bf87"
   },
   "scenario-editor-cities": {
     "title": "城池归属与开局资源",
@@ -2336,8 +2336,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-28T05:12:49.758Z",
-    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
+    "capturedAt": "2026-12-29T05:11:48.920Z",
+    "sourceHash": "155537387cc36471cfc3816d49a5e9b6095fec3eeb6ca9436d53e88afb26bf87"
   },
   "scenario-editor-officers": {
     "title": "武将驻地安排",
@@ -2348,8 +2348,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-28T05:12:49.893Z",
-    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
+    "capturedAt": "2026-12-29T05:11:49.090Z",
+    "sourceHash": "155537387cc36471cfc3816d49a5e9b6095fec3eeb6ca9436d53e88afb26bf87"
   },
   "scenario-editor-factions": {
     "title": "势力目录与增减",
@@ -2360,8 +2360,8 @@
       "width": 1440,
       "height": 1000
     },
-    "capturedAt": "2026-12-28T05:12:50.071Z",
-    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
+    "capturedAt": "2026-12-29T05:11:49.269Z",
+    "sourceHash": "155537387cc36471cfc3816d49a5e9b6095fec3eeb6ca9436d53e88afb26bf87"
   },
   "scenario-editor-landscape": {
     "title": "手机横屏武将表与排序",
@@ -2372,8 +2372,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-28T05:12:50.196Z",
-    "sourceHash": "be0fc995b8cf174860b86060f76a3bd580ccd5fe8a86a52ed8b6a05b15e6dffb"
+    "capturedAt": "2026-12-29T05:11:49.403Z",
+    "sourceHash": "155537387cc36471cfc3816d49a5e9b6095fec3eeb6ca9436d53e88afb26bf87"
   },
   "treasure-editor": {
     "title": "吴子的羁绊与用兵取意",
@@ -4208,8 +4208,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-28T05:13:53.124Z",
-    "sourceHash": "51cf45d0ebb76663af40902de0766bed42fb98ec8da8752ca8bbc865875ec0cf"
+    "capturedAt": "2026-12-29T04:33:05.348Z",
+    "sourceHash": "850a40437b28c735c2c20e311912a2c217a8be032c3d7dd912a315a698581766"
   },
   "first-faction": {
     "title": "选曹操，保留观战未勾选",
@@ -4424,8 +4424,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T06:09:51.377Z",
-    "sourceHash": "3f945f714034c0a9f0a234e3eec969c91d804374154a7132b686b98f9247d2b2"
+    "capturedAt": "2026-12-29T05:48:30.104Z",
+    "sourceHash": "e1cdac0a80db033cbd6168e9209ff7329b73af4158f04debd48506acb67b0282"
   },
   "expedition-intelligence": {
     "title": "出征前比较停战余期、去程和邻城军报",
@@ -4436,8 +4436,8 @@
       "width": 1440,
       "height": 900
     },
-    "capturedAt": "2026-12-27T17:51:02.089Z",
-    "sourceHash": "3e38f595832eddd38bef63fd06a3495d3d051847b3213e0c1d5e32c3af9fdd80"
+    "capturedAt": "2026-12-29T06:58:16.725Z",
+    "sourceHash": "4fe55fed47c82c6d6090682a021d7968dcc787c1d8f39d4ce4ba1a24df9c512a"
   },
   "expedition-intelligence-mobile": {
     "title": "手机横屏核对合肥守军与寿春方向",
@@ -4448,8 +4448,8 @@
       "width": 844,
       "height": 390
     },
-    "capturedAt": "2026-12-27T17:51:02.969Z",
-    "sourceHash": "3e38f595832eddd38bef63fd06a3495d3d051847b3213e0c1d5e32c3af9fdd80"
+    "capturedAt": "2026-12-29T06:58:17.665Z",
+    "sourceHash": "4fe55fed47c82c6d6090682a021d7968dcc787c1d8f39d4ce4ba1a24df9c512a"
   },
   "balance-coalition": {
     "title": "孙权按所知形势比较合纵伙伴和助饷方向",

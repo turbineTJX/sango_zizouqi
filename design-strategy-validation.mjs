@@ -120,9 +120,10 @@ export function validateStrategyDesigns(t){
    bonus.every((n,i)=>Number.isSafeInteger(n)&&(!i||n>=bonus[i-1])),
    'economy.capacity.granaryBonusByLevel','基础与一级额外库容应为零，累计额外库容应为非递减整数');
   check(cap.grainHeadroom<cap.grainBase&&cap.manpowerHeadroom<cap.manpowerMax,'economy.capacity','预留空间须小于基础容量');
+  check(cap.escortRoadGrain>cap.roadGrain,'economy.capacity.escortRoadGrain','随军运粮上限须高于普通路段上限');
   check(cap.openingGrainLimit<=cap.grainBase+cap.grainPerGranary&&cap.openingGrainLimit>=economy.opening?.grain?.large,'economy.capacity','开局粮食上限须能容纳大城起始粮且在一级粮仓容量以内');
  }
- for(const [group,keys] of Object.entries({income:['gold','grain','manpower','governorPoliticsDivisor'],capacity:['grainBase','grainPerGranary','manpowerMax','armyFoodDays','openingGrainLimit','grainHeadroom','manpowerHeadroom'],ai:['foodReserveDays','recruitReserveDays','economicWorkersPerDirection','cityTroopTarget','rearUnitTarget','rearTroopTarget']})){
+ for(const [group,keys] of Object.entries({income:['gold','grain','manpower','governorPoliticsDivisor'],capacity:['grainBase','grainPerGranary','manpowerMax','armyFoodDays','roadGrain','escortRoadGrain','openingGrainLimit','grainHeadroom','manpowerHeadroom'],ai:['foodReserveDays','recruitReserveDays','economicWorkersPerDirection','cityTroopTarget','rearUnitTarget','rearTroopTarget']})){
   const row=economy?.[group];if(!fields(row,group==='ai'?[...keys,'offensive']:group==='capacity'?[...keys,'granaryBonusByLevel']:keys,'economy.'+group))continue;
   for(const key of keys){
    const value=row[key],path='economy.'+group+'.'+key;
@@ -309,7 +310,12 @@ export function validateStrategyDesigns(t){
    const key=center+':'+ends.sort().join(':');check(!seen.has(key),path,'重复小路');seen.add(key);
   }
  }
- const m=t.movement;if(!fields(m,['distance','roadVariants','army','personnel','vision','scouting'],'movement'))return errors;
+ const m=t.movement;if(!fields(m,['distance','roadVariants','portCostFactors','army','personnel','vision','scouting'],'movement'))return errors;
+ const portLinks=new Set(t.roads.filter(e=>e.some(id=>t.cities.some(c=>c.id===id&&c.kind==='port'))).map(e=>[...e].sort().join(':')));
+ check(!!m.portCostFactors&&typeof m.portCostFactors==='object'&&!Array.isArray(m.portCostFactors),'movement.portCostFactors','须为港口路段倍率表');
+ for(const [key,factor] of Object.entries(m.portCostFactors||{})){
+  check(portLinks.has(key)&&num(factor,Number.EPSILON,1),'movement.portCostFactors.'+key,'须为连接港口的实际路段，倍率大于0且不超过1');
+ }
  if(fields(m.scouting,['speed','daysPerFee','goldPerFee','minimumDays','baseMaximumDays','intellectExtension','randomSpread'],'movement.scouting')){check(num(m.scouting.speed,Number.EPSILON),'movement.scouting.speed','斥候每日行程须大于0');check(Number.isSafeInteger(m.scouting.daysPerFee)&&m.scouting.daysPerFee>0,'movement.scouting.daysPerFee','侦察计费天数须为正整数');for(const key of ['goldPerFee','minimumDays','baseMaximumDays','intellectExtension','randomSpread'])check(Number.isSafeInteger(m.scouting[key])&&m.scouting[key]>=0,'movement.scouting.'+key,'须为非负整数');check(m.scouting.minimumDays>=1&&m.scouting.baseMaximumDays>=m.scouting.minimumDays,'movement.scouting','持续天数范围无效');}
  if(fields(m.vision,['city','army','armyIntellectPerPoint','cityDetailFactor','scout','scoutTrail','unknownDefense','unknownGateHp'],'movement.vision')){
   for(const key of ['city','army','scout','unknownDefense','unknownGateHp'])check(num(m.vision[key],Number.EPSILON),'movement.vision.'+key,'须大于0');

@@ -22,10 +22,67 @@ const freePerson=d=>d.officers.find(o=>o.state==='free'&&scenarioOfficerEligible
 const opening=s=>[...s.cities.flatMap(c=>c.units.map(u=>({id:u.id,faction:originalFaction(s,c.owner),cityId:c.id}))),...s.campaign.idle.map(o=>({id:o.unit.id,faction:originalFaction(s,o.faction),cityId:o.location}))].sort((a,b)=>a.id.localeCompare(b.id));
 for(const spec of NATIONAL_SCENARIOS)test(spec.name+': editable template preserves the actual opening and geography',()=>{
  const document=validateScenarioDocument(createScenarioDocument(spec.id)),original=newCampaign(217,spec.id,spec.factions[0]),id=registerCustomScenario(document),s=newCampaign(217,id,document.factions[0]);
+ assert.equal(campaignDate(s),campaignDate(original));
+ assert.equal(s.campaign.day,original.campaign.day);
  assert.equal(s.cities.length,76);assert.deepEqual(s.roads,original.roads);assert.deepEqual(s.roadSegments,original.roadSegments);assert.deepEqual(opening(s),opening(original));
  assert.deepEqual(s.cities.map(c=>[c.id,originalFaction(s,c.owner),c.gold,c.grain,c.manpower]),original.cities.map(c=>[c.id,c.owner,c.gold,c.grain,c.manpower]));
  assert.deepEqual(nationalRoster(id,nationalWorld(id).cities).map(o=>({id:o.id,faction:originalFaction(s,o.faction),cityId:o.cityId})).sort((a,b)=>a.id.localeCompare(b.id)),opening(s));
- validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(NATIONAL_SCENARIOS.length,17);
+ validateCampaign(JSON.parse(serializeCampaign(s)));assert.equal(NATIONAL_SCENARIOS.length,19);
+});
+
+test('编辑器配船可取消、撤销，换驻城按新城结算，调离水域或离职会撤单',async t=>{
+ const e=new ScenarioEditor();t.after(()=>clearTimeout(e.timer));
+ e.load('changban-208');e.tab='officers';e.officerId='person-220';
+ const officer=()=>e.draft.officers.find(o=>o.id===e.officerId);
+ const open=()=>{
+  const s=newCampaign(281,registerCustomScenario(e.draft));
+  const gold=id=>s.cities.find(c=>c.id===id).gold;
+  return [gold('town-31'),gold('town-30'),servingPeople(s).get(e.officerId)?.unit.equipment.ship];
+ };
+ assert.match(e.markup(),/走舸 · 2275 金/);
+ e.change('officer-ship','');
+ assert.equal(officer().ship,undefined);assert.match(e.notice,/取消开局配船/);
+ assert.deepEqual(open(),[12275,10000,null]);
+ await e.action('undo');
+ assert.deepEqual(open(),[10000,10000,'ship']);
+ e.change('officer-city','town-30');
+ assert.match(e.notice,/改由襄阳支付开局配船费 2275 金/);
+ assert.deepEqual(open(),[12275,7725,'ship']);
+ e.cityId='town-30';e.change('tech-militaryRegistry',true);e.change('tech-militarySupply',true);
+ assert.match(e.markup(),/走舸 · 1707 金/);
+ assert.deepEqual(open(),[12275,8293,'ship']);
+ e.change('officer-city','xuchang');
+ assert.equal(officer().ship,undefined);assert.match(e.notice,/许昌没有可用水域/);
+ assert.deepEqual(open(),[12275,10000,null]);
+ e.change('officer-city','town-31');e.change('officer-ship','ship');
+ e.change('officer-state','free');
+ assert.equal(officer().ship,undefined);assert.match(e.notice,/取消开局配船/);
+ assert.deepEqual(open(),[12275,10000,undefined]);
+});
+
+test('开局舟船按同城现役汇总费用，入城疗伤者不计费，欠金可存草稿并显示差额',t=>{
+ const e=new ScenarioEditor();t.after(()=>clearTimeout(e.timer));
+ e.load('changban-208');e.cityId='town-31';e.officerId='person-220';
+ e.change('officer-wounded',100);e.change('city-gold',10499);
+ const draft=validateScenarioDocument(e.draft,{playable:false});
+ assert.throws(()=>validateScenarioDocument(draft),/江陵开局配船共需 10500 金，城库有 10499 金，还差 1 金/);
+ assert.match(e.markup(),/还差 1 金/);
+ e.change('city-gold',10500);
+ const s=newCampaign(281,preflightScenario(e.draft));
+ const c=s.cities.find(c=>c.id===e.cityId);
+ assert.deepEqual([c.gold,c.wounded],[0,100]);
+ assert.equal(e.draft.cities.find(c=>c.id===e.cityId).gold,10500);
+});
+
+test('导入剧本拒绝无水域、未登场、无现役或非在仕人员的配船及无效船型',()=>{
+ const d=createScenarioDocument('changban-208'),o=d.officers.find(o=>o.id==='person-220'),valid={...o};
+ for(const [patch,reason] of [
+  [{ship:'ram'},/开局舟船无效/],[{cityId:'xuchang'},/没有可用水域/],
+  [{debutDate:{year:208,month:10,day:2}},/须在开局时已登场/],
+  [{troops:0},/须在仕并有现役兵/],[{state:'free',faction:null,troops:0},/须在仕并有现役兵/]
+ ]){
+  Object.assign(o,valid,patch);assert.throws(()=>validateScenarioDocument(d),reason);
+ }
 });
 
 test('authoring rejects duplicate or unknown people, missing rulers, invalid homes, malformed files and illegal dates',()=>{

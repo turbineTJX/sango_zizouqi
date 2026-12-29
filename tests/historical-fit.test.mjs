@@ -9,8 +9,13 @@ const site=(target,actual,main=true)=>({main,name:'城',expectedHouse:target,obs
 const snapshot=(year,success)=>({year,sites:[site('曹氏',success?'曹氏':'袁绍家')]});
 const arc=(start,years,seed=1)=>({start,years,seed,sourceHash:'same'});
 
-test('编年入口按正式年份排列，第一至第十个剧本含九段',()=>{
- const list=NATIONAL_SCENARIOS.filter(s=>s.kind==='historical').sort((a,b)=>a.year-b.year);
+test('补充开局不改变编年评分顺序，首十个评分起点仍含九段',()=>{
+ const playable=NATIONAL_SCENARIOS.filter(s=>s.kind==='historical').sort((a,b)=>a.year-b.year);
+ const list=playable.filter(s=>!s.supplemental);
+ assert.deepEqual(playable.filter(s=>s.supplemental).map(s=>s.id),['liucheng-207','changban-208']);
+ assert.deepEqual(playable.filter(s=>s.year===208).map(s=>s.id),['red-cliffs-208','changban-208']);
+ assert.equal(scenarios[208],'red-cliffs-208');
+ assert.equal(list.length,15);
  assert.deepEqual(Object.values(scenarios),list.map(s=>s.id));
  assert.deepEqual(Object.keys(scenarios).map(Number),list.map(s=>s.year));
  const report=historicalFit([arc(184,[snapshot(184,true),snapshot(222,false)])],184,222);

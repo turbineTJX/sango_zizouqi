@@ -1,9 +1,11 @@
-import {NATIONAL_SCENARIO_DESIGNS,BUILTIN_PERSONNEL_EXCLUSIONS,HAN_DEBUT_FLOORS,HAN_LAST_YEARS} from './data/design/national-scenarios.mjs';
+import {NATIONAL_SCENARIO_DESIGNS,BUILTIN_PERSONNEL_EXCLUSIONS,HAN_DEBUT_FLOORS,HAN_LAST_YEARS,HAN_COURT_DEBUT_AGES} from './data/design/national-scenarios.mjs';
 import {REGIONAL_BY_ID} from './data/design/han-regional.mjs';
 import {REFERENCE_SCENARIO} from './data/design/reference-scenario.mjs';
 import {officerLibraryCatalog} from './officer-catalog.mjs';
 import {validateOfficerSnapshot,emptyOfficerLibrary} from './officer-library-data.mjs';
 import {CITY_DESIGNS} from './data/design/cities.mjs';
+import {NATIONAL_ROAD_DESIGNS} from './data/design/roads.mjs';
+import {canEquip,equipmentCost} from './troop-equipment.mjs';
 import {BUILDING_DESIGNS} from './data/design/buildings.mjs';
 import TECHNOLOGIES from './data/design/technologies.mjs';
 import {CITY_TECHNOLOGY_PROFILES} from './data/design/city-technologies.mjs';
@@ -23,7 +25,9 @@ export const scenarioDebutYear=u=>u.sourceKind==='common'?referencePerson(u.sour
 // Han chronology only while constructing a built-in historical opening.
 export function scenarioOfficerWindow(spec,u){
  const han=spec.layout==='historical'&&!spec.customDocument&&u.sourceKind==='common';
- const from=Math.max(u.birthYear?u.birthYear+16:1,scenarioDebutYear(u)||spec.year,han?HAN_DEBUT_FLOORS[u.sourceId]||1:1);
+ const opening=spec.customDocument?.sourceScenario??spec.sourceScenario??spec.id;
+ const age=u.sourceKind==='common'?(HAN_COURT_DEBUT_AGES[opening]?.[u.sourceId]??16):16;
+ const from=Math.max(u.birthYear?u.birthYear+age:1,scenarioDebutYear(u)||spec.year,han?HAN_DEBUT_FLOORS[u.sourceId]||1:1);
  const death=Math.min(u.deathYear||Infinity,han?HAN_LAST_YEARS[u.sourceId]||Infinity:Infinity);
  const through=spec.layout==='historical'&&!spec.customDocument?REGIONAL_BY_ID[u.id]?.through??Infinity:Infinity;
  return {from,death,through};
@@ -52,6 +56,25 @@ export const SCENARIO_BUILDINGS=BUILDING_DESIGNS;
 export const SCENARIO_DUTIES=DOMESTIC_DIRECTIONS;
 export const SCENARIO_STATES={serving:'在仕',free:'在野',captive:'被俘',dead:'死亡',excluded:'不登场'};
 const towns=CITY_DESIGNS.filter(c=>c.kind==='city'),fail=(ok,message)=>{if(!ok)throw Error(message);};
+// A river city or a city with a direct approach to a port can outfit ships.
+// Use the same geography for the editor, opening checks and actual campaign.
+const ports=new Set(CITY_DESIGNS.filter(c=>c.kind==='port').map(c=>c.id));
+const waterside=new Set(['atlas-pengcheng','atlas-fuling','atlas-yuzhang','atlas-panyu','atlas-longbian','atlas-wuchang','atlas-zhongli','atlas-hefei','atlas-guangling','atlas-jingkou','atlas-houguan','atlas-xunyang','atlas-baling','atlas-linchuan']);
+export const scenarioWater=c=>c.kind==='port'||[9,11,23,24,25,26,27,28,30,31,32,33,34,35,36,39].includes(c.sourceId)||waterside.has(c.id)||
+ c.kind==='city'&&NATIONAL_ROAD_DESIGNS.some(([a,b])=>a===c.id&&ports.has(b)||b===c.id&&ports.has(a));
+
+export function openingShipQuote(d,o){
+ const c=d.cities.find(c=>c.id===o.cityId),town=scenarioTown(d,towns.find(t=>t.id===o.cityId));
+ if(!c||!town)return {error:'须先选择驻城'};
+ if(o.state!=='serving'||!(o.troops>0))return {error:'须在仕并有现役兵'};
+ if(scenarioDateDay(d,o.debutDate)>scenarioStartDay(d))return {error:'须在开局时已登场'};
+ const site={...town,water:scenarioWater(town),domestic:{techs:c.techs||[]}};
+ if(!canEquip(site,'ship'))return {error:town.name+'没有可用水域'};
+ const gold=c.gold??ECONOMY_RULES.opening.gold[town.citySize==='small'?'small':'large'];
+ // Opening consolidation sends the wounded to the city's infirmary before outfitting.
+ const cost=equipmentCost({ship:'ship'},null,o.troops,site);
+ return {name:town.name,gold,cost};
+}
 const text=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[<>\x00-\x1f]/.test(v);
 const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export const scenarioPeople=d=>officerLibraryCatalog(d.officerLibrary||emptyOfficerLibrary());
@@ -84,7 +107,7 @@ export function scenarioDocumentErrors(d){
   if(!leader||leader.cityId!==f.capitalId||scenarioDateDay(d,leader.debutDate)>scenarioStartDay(d))errors.push('请将'+f.name+'君主安排在本城并于开局前登场');
   if(cities.get(f.capitalId)?.owner!==f.id)errors.push(f.name+'的本城归属不符');
  }
- const governors=new Set();
+ const governors=new Set(),shipCosts=new Map();
  for(const o of d.officers){
   const u=people.get(o.id),name=u.name,level=o.level??d.level;
   if(o.state==='serving'&&cities.get(o.cityId)?.owner!==o.faction)errors.push(name+'的驻城不属于本势力');
@@ -96,12 +119,20 @@ export function scenarioDocumentErrors(d){
   if(o.merit!==undefined&&!integer(o.merit,0,meritMax))errors.push(name+'的功绩余量超出本级范围');
   if(o.loyalty!==undefined&&!integer(o.loyalty,0,100))errors.push(name+'的忠诚须为0～100');
   if((o.troops!==undefined&&!integer(o.troops,0,100000))||(o.wounded!==undefined&&!integer(o.wounded,0,100000))||(o.troops||0)+(o.wounded||0)>troopCapacity({...u,level}))errors.push(name+'的现役及伤兵超过带兵上限');
+  if(o.ship){
+   const quote=openingShipQuote(d,o);
+   if(quote.error)errors.push(name+'无法配船，'+quote.error);
+   else shipCosts.set(o.cityId,{...quote,cost:quote.cost+(shipCosts.get(o.cityId)?.cost??0)});
+  }
   if(o.state!=='serving'&&((o.troops||0)>0||(o.wounded||0)>0))errors.push(name+'未在仕，不能带有兵员');
   for(const date of [o.debutDate,o.freeDate])if(date&&!validScenarioDate(date))errors.push(name+'的日期无效');
   if(o.debutDate&&o.freeDate&&scenarioDateNumber(o.freeDate)<scenarioDateNumber(o.debutDate))errors.push(name+'的在野日期不能早于登场日期');
   if(o.freeDate&&o.state!=='free')errors.push(name+'只有在野身份可设置在野日期');
   if(o.state==='serving'&&o.role==='governor'){if(governors.has(o.cityId))errors.push('同一城只能指定一名太守');governors.add(o.cityId);}
   if(o.role&&o.state!=='serving')errors.push(name+'未在仕，不能预设任职');
+ }
+ for(const {name,gold,cost} of shipCosts.values()){
+  if(cost>gold)errors.push(name+'开局配船共需 '+cost+' 金，城库有 '+gold+' 金，还差 '+(cost-gold)+' 金');
  }
  if(new Set(d.forces.map(f=>f.leaderId)).size!==d.forces.length)errors.push('同一武将不能担任两个势力的君主');
  for(const r of d.diplomacy)if(!integer(r.relation,0,100)||!integer(r.days,1,36000))errors.push('外交关系须为0～100，期限须为1～36000天');
@@ -133,12 +164,13 @@ export function validateScenarioDocument(input,{playable=true}={}){
   fail(!o.captor||factions.includes(o.captor),'俘获势力无效');
   fail(!o.role||o.role==='governor'||Object.hasOwn(DOMESTIC_DIRECTIONS,o.role),'开局任职无效');
   for(const k of ['level','merit','loyalty','troops','wounded'])fail(o[k]===undefined||Number.isFinite(o[k]),'武将初始数值无效');
+  fail(o.ship===undefined||o.ship==='ship','开局舟船无效');
   fail(!o.type||['spear','halberd','cavalry','archer'].includes(o.type),'初始兵种无效');
   for(const v of [o.debutDate,o.freeDate])fail(!v||typeof v==='object'&&[v.year,v.month,v.day].every(Number.isFinite),'人物日期无效');
  }
  fail(Array.isArray(diplomacy)&&diplomacy.length<=2016,'外交配置无效');
  const pairs=new Set();for(const r of diplomacy){const key=[r.a,r.b].sort().join(':');fail(factions.includes(r.a)&&factions.includes(r.b)&&r.a!==r.b&&!pairs.has(key)&&['war','neutrality','peace','nonaggression','alliance'].includes(r.state)&&[r.relation,r.days].every(Number.isFinite),'外交对象、状态或重复关系无效');pairs.add(key);}
- const d={format:'sango-scenario',version:2,id,sourceScenario,name:name.trim(),description,year,month,day,kind,level,officerLibrary:library,factions:[...factions],forces:forces.map(({id,name,color,leaderId,capitalId})=>({id,name,color,leaderId,capitalId})),cities:cities.map(c=>({id:c.id,owner:c.owner,...Object.fromEntries(['gold','grain','manpower','order','wallIntegrity','buildings','techs'].filter(k=>c[k]!==undefined).map(k=>[k,structuredClone(c[k])]))})),officers:officers.map(o=>Object.fromEntries(['id','state','faction','cityId','level','merit','loyalty','troops','wounded','type','role','debutDate','freeDate','captor'].filter(k=>o[k]!==undefined).map(k=>[k,structuredClone(o[k])]))),diplomacy:diplomacy.map(({a,b,state,relation,days})=>({a,b,state,relation,days}))};
+ const d={format:'sango-scenario',version:2,id,sourceScenario,name:name.trim(),description,year,month,day,kind,level,officerLibrary:library,factions:[...factions],forces:forces.map(({id,name,color,leaderId,capitalId})=>({id,name,color,leaderId,capitalId})),cities:cities.map(c=>({id:c.id,owner:c.owner,...Object.fromEntries(['gold','grain','manpower','order','wallIntegrity','buildings','techs'].filter(k=>c[k]!==undefined).map(k=>[k,structuredClone(c[k])]))})),officers:officers.map(o=>Object.fromEntries(['id','state','faction','cityId','level','merit','loyalty','troops','wounded','type','ship','role','debutDate','freeDate','captor'].filter(k=>o[k]!==undefined).map(k=>[k,structuredClone(o[k])]))),diplomacy:diplomacy.map(({a,b,state,relation,days})=>({a,b,state,relation,days}))};
  if(input.mapVariant!==undefined){
   fail(input.mapVariant==='s11-sp11'&&library.officers.some(o=>o.id.startsWith('s11-')),'剧本地图与人物库不匹配');
   d.mapVariant=input.mapVariant;

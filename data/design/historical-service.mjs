@@ -26,6 +26,7 @@ const groups=[
  [[teng,teng,teng,teng,cao],[559]], // 庞德
  [[teng,teng,teng,teng,bei],[516,513]], // 马超、马岱
  [[biao,biao,biao,biao,cao],[547,34,111]], // 文聘、王粲、韩嵩
+ [[null,null,null,biao,null],[631]], // 刘琮，长坂开局已随荆州降曹
  [[biao,biao,biao,biao,bei],[186,524,604,279]], // 黄忠、潘濬、李严、向朗
  // 蜀书。官渡刘备仍在徐州，赵云另从常山在野起步。
  [shu,[99,433,290,558,520,263,480,529,457,653,646,515]],
@@ -64,6 +65,9 @@ period('yellow-184',null,{},[
  ['force-29',[404,436,441,510,437,59,640,140,101,399]]
 ]);
 period('wan-197','guandu-200',{},[[bei,[449]],['force-11',['liao']],['force-26',[61]]]);
+period('liucheng-207','red-cliffs-208',{},[]);
+// 刘表去世后，徐庶随曹军，黄忠、潘濬在长沙，李严入蜀，向朗随刘备。
+period('changban-208','red-cliffs-208',{[biao]:cao},[[cao,[294]],['force-32',[186,524]],[zhang,[604]],[bei,[279]]]);
 period('tong-211','hanzhong-219',{},[
  ['machao',[559,516,513]],[zhang,[604,480,557,167,163,481,598,307,213,144,634]]
 ]);

@@ -150,12 +150,17 @@ export function diplomaticPriorities(s,faction){
   }
   if(kind==='contain'||kind==='alliance'){
    const enemy=clauses.find(c=>c.kind==='restrictAid').enemy;
-   if(needGrain||needGold||!pressure.has(enemy)&&!dispatchOffers(s,faction,enemy).length)return null;
+   const relief=kind==='alliance'&&clauses.some(c=>c.kind==='deploy'&&c.task==='defend'&&c.from===faction&&c.to===other&&c.enemy===enemy);
+   if(needGrain||needGold||!relief&&!pressure.has(enemy)&&!dispatchOffers(s,faction,enemy).length)return null;
    if(credit(other)<65||!commonFront(s,faction,other).some(x=>x.enemy===enemy))return null;
    // Do not lock every possible front, or open concurrent identical bargains.
    if([...pending,...d.contracts.filter(p=>p.status==='signed'&&p.factions.includes(faction))].some(p=>
      p.clauses.some(c=>c.kind==='restrictAid'&&c.enemy===enemy&&c.from===faction)))return null;
    const urgent=pressure.has(enemy)||attacking.has(enemy);
+   if(relief){
+    if(totalPressure||credit(other)<75)return null;
+    return motive(90,'共同强敌压境，结盟并提前派兵协防边城');
+   }
    return motive((kind==='alliance'?65:50)+(urgent?12:0),kind==='alliance'?'结盟应对共同强敌，保留本方兵力':'限期稳住侧翼，约定双方不助共同强敌');
   }
   if(kind==='aid'){

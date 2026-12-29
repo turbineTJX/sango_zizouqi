@@ -42,7 +42,8 @@ function calculateRoads(s,a,b){
  const terrain=data?.terrain||(x.kind==='port'&&y.kind==='port'?'water':x.kind==='gate'||y.kind==='gate'?'mountain':'land');
  // Embarkation and landing are physical port nodes, never arbitrary banks.
  if(terrain==='water'&&(x.kind!=='port'||y.kind!=='port'))return [];
- return Object.entries(RULES.roadVariants).map(([id,r])=>({id,name:data?.trail?'乡野小路':r.names[terrain],cost:Math.ceil(distance*r.costFactors[terrain]*(data?.costFactor||1)),terrain,offset:r.offset}));
+ const access=RULES.portCostFactors[edge(a,b)]??1;
+ return Object.entries(RULES.roadVariants).map(([id,r])=>({id,name:data?.trail?'乡野小路':r.names[terrain],cost:Math.ceil(distance*r.costFactors[terrain]*(data?.costFactor||1)*access),terrain,offset:r.offset}));
 }
 export function campaignRoads(s,a,b){return variants(s,a,b).map(r=>({...r}));}
 const selectRoad=(roads,policy)=>policy==='auto'?roads.reduce((best,r)=>!best||r.cost<best.cost?r:best,null):roads.find(r=>r.id===policy);

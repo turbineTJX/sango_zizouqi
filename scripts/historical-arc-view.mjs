@@ -51,6 +51,7 @@ function atlas(cities,sites){
 
 export function historicalArcView(comparison,report,cities){
  for(const key of ['start','seed','sourceHash','elapsed'])assert.equal(comparison[key],report[key],'观战报告与对照不一致');
+ assert.equal(comparison.startDay??1,report.startDay??1,'观战开局日期与对照不一致');
  assert.ok(comparison.years.length,'没有可用节点');
  const map=atlas(cities,comparison.years[0].sites);
  const years=comparison.years.map(y=>{
@@ -60,7 +61,7 @@ export function historicalArcView(comparison,report,cities){
  });
  const {start,seed,elapsed,battles,sourceHash}=comparison;
  // A JSON script element still ends at a literal closing script tag.
- const data=JSON.stringify({map,start,seed,elapsed,years,battles,sourceHash,changes:report.changes,history:comparison.events})
+ const data=JSON.stringify({map,start,startDay:report.startDay??1,seed,elapsed,years,battles,sourceHash,changes:report.changes,history:comparison.events})
   .replace(/[<>&\u2028\u2029]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'));
  return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -179,7 +180,8 @@ th,td{padding:8px 3px;font-size:12px}#query{width:100%;font-size:16px}#town{padd
 function render(){
  const {document,window}=globalThis;
  const $=id=>document.getElementById(id);
- const {map,start,seed,elapsed,years,battles,changes,sourceHash,history}=JSON.parse($('data').textContent);
+ const {map,start,startDay,seed,elapsed,years,battles,changes,sourceHash,history}=JSON.parse($('data').textContent);
+ const offset=startDay-1;
  const node=(tag,text,cls)=>{
   const e=document.createElement(tag);
   if(text!=null)e.textContent=text;
@@ -200,6 +202,8 @@ function render(){
  const pushed=(e,b)=>e.setAttribute('aria-pressed',String(b));
  const scenarios={184:'黄巾蜂起',190:'群雄讨董',194:'群雄割据',197:'宛城之危',200:'官渡风云',208:'赤壁风云',
   211:'潼关风雷',215:'湘水争衡',219:'汉中争雄',222:'夷陵交锋',225:'南征平叛',228:'祁山北伐',234:'五丈原',249:'高平陵',263:'魏军伐蜀'};
+ if(years[0].scenario==='liucheng-207')scenarios[start]='柳城风急';
+ if(years[0].scenario==='changban-208')scenarios[start]='长坂余波';
  const palette=new Map(Object.entries({'曹氏':'#285894','袁绍家':'#af6513','孙氏':'#bd432c','刘备家':'#217447',
   '刘表':'#7b4f96','董卓':'#513d3e','袁术':'#9a4569','益州刘氏':'#117577','马氏':'#8d7537','中立':'#8d948a'}));
  const others=['#52778e','#747b29','#9a5471','#4c7162','#854c30','#415689','#4c8e8c','#70689e','#984b46','#596b32','#935671','#5d696f','#715238','#6d797e'];
@@ -356,7 +360,7 @@ function render(){
   }
  }
  function fights(){
-  const full=$('range').value==='all',begin=full?0:previous,end=full?elapsed:year.elapsed;
+  const full=$('range').value==='all',begin=offset+(full?0:previous),end=offset+(full?elapsed:year.elapsed);
   const rows=battles.filter(b=>b.day>begin&&b.day<=end);
   $('battleperiod').textContent=end===begin?'开局尚未推进。':date(begin)+' 至 '+date(end-1)+' 新开战斗，战果截至该时段末。';
   $('counts').replaceChildren(...Object.keys(year.clashes).map(k=>node('span',k+' '+rows.filter(b=>b.pair===k).length+' 场')));
@@ -372,9 +376,9 @@ function render(){
  }
  function switchYear(next){
   year=next;previous=years[years.indexOf(next)-1]?.elapsed||0;
-  deltas=changes.filter(d=>d.day>previous&&d.day<=year.elapsed);
+  deltas=changes.filter(d=>d.day>previous+offset&&d.day<=year.elapsed+offset);
   for(const b of $('years').children)pushed(b,Number(b.dataset.year)===year.year);
-  $('caption').textContent=year.year+'年正月 · '+(year.elapsed?'连续推进 '+year.elapsed+' 天，以下按同家统计。':'开局仅核对输入。')+
+  $('caption').textContent=date(year.elapsed+offset)+' · '+(year.elapsed?'连续推进 '+year.elapsed+' 天，以下按同家统计。':'开局仅核对输入。')+
    (years.at(-1).elapsed<elapsed?' 最新整期之后的交战可切到“全程”查看。':'');
   const {cities:c,personnel:p}=year;
   const stats=$('stats');stats.replaceChildren();
@@ -418,6 +422,6 @@ function render(){
  $('reset').onclick=()=>filterHouse('');
  $('group').onchange=$('matching').onchange=$('query').oninput=people;
  $('range').onchange=fights;
- $('meta').textContent='种子 '+seed+'　'+start+' 年起 · 已推进 '+elapsed+' 天';
+ $('meta').textContent='种子 '+seed+'　'+date(offset)+' 起 · 已推进 '+elapsed+' 天';
  switchYear(year);
 }

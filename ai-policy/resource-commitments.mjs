@@ -2,9 +2,19 @@ import {armySupplyCapacity} from '../army-supply.mjs';
 import {isAIControlled} from '../player-faction.mjs';
 import {diplomaticAssetReserve} from '../diplomacy-relations.mjs';
 
-// A request can name another faction's officers from an old sighting. Only
-// a signed clause owns the departure. Once formed, the army owns its load.
+// A request based on an old sighting has no authority over another
+// faction. The sender can earmark only its own voluntary contingent while
+// the envoy travels. Rejection or recall releases it with the proposal.
 export function* pendingAidDeployments(s,excludeDiplomacyId=null){
+ for(const contract of s.campaign.diplomacy?.proposals||[]){
+  if(contract.id===excludeDiplomacyId||contract.goal!=='alliance'||!['outbound','negotiating','pending','approved'].includes(contract.status))continue;
+  for(const clause of contract.clauses){
+   if(clause.kind!=='deploy'||clause.task!=='defend')continue;
+   // The host's optional port guard only commits after it accepts this
+   // exact roster. No request can commandeer a foreign garrison.
+   if(clause.from===contract.factions[0]||contract.approvals[clause.from]?.version===contract.version)yield {contract,clause};
+  }
+ }
  for(const contract of s.campaign.diplomacy?.contracts||[]){
   if(contract.status!=='signed'||contract.id===excludeDiplomacyId)continue;
   for(const clause of contract.clauses)if(clause.kind==='deploy'&&clause.status==='waiting'&&!clause.armyId)yield {contract,clause};

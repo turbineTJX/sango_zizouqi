@@ -1,4 +1,5 @@
 import {liuRouteEvents} from './liu-route.mjs';
+import {coalitionEvents} from './coalition-events.mjs';
 // Read-only evidence from one observed campaign. No scenario targets or game imports.
 const sun=name=>['孙坚','孙策','孙权'].includes(name);
 const cao=name=>name==='曹操',yuan=name=>name==='袁绍';
@@ -11,7 +12,7 @@ const observed=(name,opening,detail)=>({name,status:opening?'开局已有':'发�
 
 // A faction ID can outlive many successive rulers. Version 1 reports from
 // before court succession still contain dated snapshots and transfers.
-function rulerHistory({snapshots,changes,rulerChanges}){
+function rulerHistory({startDay=1,snapshots,changes,rulerChanges}){
  const history=new Map();
  function record(faction,day,name){
   if(!history.has(faction))history.set(faction,[]);
@@ -21,14 +22,15 @@ function rulerHistory({snapshots,changes,rulerChanges}){
   record(c.from,c.day,c.previous);
   record(c.to,c.day+1,c.owner);
  }
- for(const snap of snapshots)for(const f of snap.factions)record(f.id,snap.elapsed+1,f.name);
+ for(const snap of snapshots)for(const f of snap.factions)record(f.id,snap.elapsed+startDay,f.name);
  for(const r of rulerChanges??[])record(r.faction,r.day,r.name);
  for(const list of history.values())list.sort((a,b)=>a.day-b.day);
  return (f,day)=>f==='neutral'?'中立':history.get(f)?.findLast(r=>r.day<=day)?.name;
 }
 
-function cooperation(saves,lordAt,date,battles){
- const name='孙刘军事合作',years=[...saves.keys()].map(y=>typeof y==='number'?y+'年':y).join('、');
+function cooperation(saves,lordAt,date,battles,startDay){
+ const name='孙刘军事合作',years=[...saves].map(([y,s])=>
+  startDay>1&&s.campaign.day===startDay?date(startDay):typeof y==='number'?y+'年':y).join('、');
  const scope=years?'仅核对'+years+'存档时点及留档契约。':'未提供外交存档。';
  const candidates=[],treaties=[];
  const party=(id,day)=>sun(lordAt(id,day))?'孙':lordAt(id,day)==='刘备'?'刘':null;
@@ -38,7 +40,7 @@ function cooperation(saves,lordAt,date,battles){
   const aid=[];
   for(const pact of diplomacy?.contracts??[]){
    const {status,signedDay,factions}=pact;
-   if(!['signed','completed'].includes(status)||!Number.isInteger(signedDay)||signedDay<1||signedDay>day)continue;
+   if(!['signed','completed'].includes(status)||!Number.isInteger(signedDay)||signedDay<startDay||signedDay>day)continue;
    const [a,b]=factions;
    const ruler=id=>lordAt(id,signedDay);
    const direct=party(a,signedDay)&&party(b,signedDay)&&party(a,signedDay)!==party(b,signedDay);
@@ -50,7 +52,7 @@ function cooperation(saves,lordAt,date,battles){
      const enemy=c.enemy&&ruler(c.enemy);
      const against=enemy?'，约定共同应对'+enemy:'';
      const until=c.status==='waiting'?'，待生效':c.untilDay?'，约期至'+date(c.untilDay):'';
-     treaties.push({day:signedDay,asOf:day,opening:signedDay===1&&(day===1||pact.initial),
+     treaties.push({day:signedDay,asOf:day,opening:signedDay===startDay&&(day===startDay||pact.initial),
       text:date(signedDay)+'曹操与袁绍签订同盟'+against+until+'。'});
     }
     if(direct){
@@ -73,7 +75,7 @@ function cooperation(saves,lordAt,date,battles){
         date(b.day)+ruler(factions[i])+'参加'+(b.name||'战斗')).join('，')+'。分开统计，不能据此认定联军会战。';
       }
      }
-     candidates.push({day:signedDay,asOf:day,opening:signedDay===1&&(day===1||pact.initial),
+     candidates.push({day:signedDay,asOf:day,opening:signedDay===startDay&&(day===startDay||pact.initial),
       text:date(signedDay)+sides+action+place+'。'+evidence});
     }else if(c.kind==='deploy'&&party(c.from,day)&&!party(c.to,day)&&c.enemy&&status==='signed'&&
      c.status==='active'&&c.arrivedDay<=day&&c.effectiveDay<=day&&c.untilDay>=day){
@@ -87,7 +89,7 @@ function cooperation(saves,lordAt,date,battles){
    const b=aid.find(c=>party(c.from,day)==='刘'&&c.to===a.to&&c.enemy===a.enemy);
    if(!b)continue;
    const who=c=>lordAt(c.from,day)+'（'+(cities.get(c.targetId)??c.targetId)+'）';
-   candidates.push({day,opening:day===1,text:date(day)+who(a)+'与'+who(b)+'均在援助'+
+   candidates.push({day,opening:day===startDay,text:date(day)+who(a)+'与'+who(b)+'均在援助'+
     (lordAt(a.to,day)??a.to)+'，共同应对'+(lordAt(a.enemy,day)??a.enemy)+'。未据此认定结盟。'});
   }
  }
@@ -100,26 +102,27 @@ function cooperation(saves,lordAt,date,battles){
 }
 
 export function historicalEvents(report,saves){
- const {start,elapsed,snapshots,changes,battles}=report;
- // Day 1 is the first day played. An elapsed count points to the *next* morning.
+ const {start,startDay=1,elapsed,snapshots,changes,battles}=report;
+ // Campaign days count from January 1. Elapsed days count from the opening.
  const date=day=>{
   const n=day-1;
   return (start+Math.floor(n/360))+'年'+(1+Math.floor(n%360/30))+'月'+(1+n%30)+'日';
  };
  const lordAt=rulerHistory(report);
  const owners=new Map((saves.get(start)?.cities??[]).map(c=>[c.name,c.owner]));
- const opening=Object.fromEntries([...owners].map(([name,id])=>[name,lordAt(id,1)]));
+ const opening=Object.fromEntries([...owners].map(([name,id])=>[name,lordAt(id,startDay)]));
  Object.assign(opening,snapshots[0].cities);
  const places={...opening},checks=[];
  let next=0;
  for(const snap of snapshots){
-  if(snap.elapsed%180)continue;
+  const day=startDay+snap.elapsed;
+  if(snap.elapsed&&(day-1)%180)continue;
   // The compact snapshot omits some cities, e.g. 谯 and 中山.
-  while(next<changes.length&&changes[next].day<=snap.elapsed){
+  while(next<changes.length&&changes[next].day<day){
    const c=changes[next++];
    owners.set(c.city,c.to);
   }
-  for(const [city,id] of owners)places[city]=lordAt(id,snap.elapsed+1);
+  for(const [city,id] of owners)places[city]=lordAt(id,day);
   Object.assign(places,snap.cities);
   const owned=(list,who)=>list.filter(city=>who(places[city]));
   const south=owned(central,cao),hebei=owned(north,yuan);
@@ -127,20 +130,20 @@ export function historicalEvents(report,saves){
   const divided=base&&hebei.length>=2&&hebei.includes('邺');
   // Different rival Sun rulers cannot pool their territories into one seat.
   const ruler=east.map(c=>places[c]).find(n=>sun(n)&&east.filter(c=>places[c]===n).length>=2);
-  checks.push({day:snap.elapsed+1,base,divided,south,hebei,ruler,east:ruler?owned(east,n=>n===ruler):[]});
+  checks.push({day,base,divided,south,hebei,ruler,east:ruler?owned(east,n=>n===ruler):[]});
  }
  const last=checks.at(-1);
  function foothold(name,key,describe,condition){
   const check=checks.find(c=>c[key]);
-  return check?observed(name,check.day===1,date(check.day)+'观测到'+describe(check)+'。'):
+  return check?observed(name,check.day===startDay,date(check.day)+'观测到'+describe(check)+'。'):
    unseen(name,'截至'+date(last.day)+'的半年观测中，未见'+condition+'。');
  }
  function takeover(name,sites,who){
   const initial=sites.filter(c=>who(opening[c]));
   const first=changes.find(c=>sites.includes(c.city)&&who(c.owner)&&!who(c.previous));
-  if(!initial.length&&!first)return unseen(name,'截至'+date(elapsed+1)+'，未见'+(who===cao?'曹操取得':'袁绍取得')+sites.join('、')+'。');
+  if(!initial.length&&!first)return unseen(name,'截至'+date(elapsed+startDay)+'，未见'+(who===cao?'曹操取得':'袁绍取得')+sites.join('、')+'。');
   const city=initial[0]??first.city;
-  const evidence=initial.length?date(1)+initial.join('、')+'归'+opening[city]:
+  const evidence=initial.length?date(startDay)+initial.join('、')+'归'+opening[city]:
    date(first.day)+city+'由'+first.previous+'转归'+first.owner;
   const latest=changes.findLast(c=>c.city===city);
   const after=latest&&latest.day>(initial.length?0:first.day)?'。'+date(latest.day)+city+'由'+latest.previous+'转归'+latest.owner:'';
@@ -149,7 +152,7 @@ export function historicalEvents(report,saves){
  function combat(pair,other){
   const name=pair+'接战';
   const fights=battles.filter(b=>b.pair===pair&&b.lords.some(cao)&&b.lords.some(other));
-  if(!fights.length)return unseen(name,'截至'+date(elapsed+1)+'，未见双方接战的战报。');
+  if(!fights.length)return unseen(name,'截至'+date(elapsed+startDay)+'，未见双方接战的战报。');
   const describe=b=>{
    const result=!b.end?'交战中':date(b.end)+(b.winner?b.winner+'胜':'无胜方')+(b.reason?'（'+b.reason+'）':'');
    return date(b.day)+(b.name||'地点未记')+'，'+b.lords.join('与')+'交战，'+b.attacker+'主攻，'+result+'。';
@@ -170,11 +173,12 @@ export function historicalEvents(report,saves){
   combat('曹袁',yuan),
   foothold('孙氏据江东','ruler',c=>c.ruler+'据'+c.east.join('、'),'孙氏同一主君在建业、吴、会稽中占两城'),
   takeover('曹军南下荆州',jing,cao),
-  ...cooperation(saves,lordAt,date,battles),
+  ...cooperation(saves,lordAt,date,battles,startDay),
   combat('曹孙',sun),
   combat('曹刘',name=>name==='刘备'),
   ...liuRouteEvents(report,saves,date,lordAt),
   ...(report.rulerChanges?.length?[observed('主君更替',false,'按首次观测的清晨记录。'+
-   report.rulerChanges.map(r=>date(r.day)+'，'+r.previous+' → '+r.name+'。').join(''))]:[])
+   report.rulerChanges.map(r=>date(r.day)+'，'+r.previous+' → '+r.name+'。').join(''))]:[]),
+  ...coalitionEvents(report,date)
  ];
 }

@@ -30,7 +30,7 @@ const theatres=[
  [['town-11','town-26','wan'],['runan','town-11','atlas-hefei','town-26'],14,'经略淮南'],
  [['town-18','town-20','luoyang'],['luoyang','town-18','town-20'],15,'控制两京']
 ];
-const history=new Set(['yellow-184','coalition-190','warlords-194','wan-197','guandu-200','red-cliffs-208']);
+const history=new Set(['yellow-184','coalition-190','warlords-194','wan-197','guandu-200','liucheng-207','red-cliffs-208','changban-208']);
 
 // Public ruler identities and relationships, never enemy units or plans.
 export function frontierProfile(s,context,profile){

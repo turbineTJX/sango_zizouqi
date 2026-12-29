@@ -67,6 +67,8 @@ export const ECONOMY_RULES = {
   },
   "capacity": {
     "armyFoodDays": 30,
+    "roadGrain": 360,
+    "escortRoadGrain": 420,
     "grainBase": 15000,
     "grainPerGranary": 10000,
     // Cumulative storage above the basic rate. Outlying sites keep the last bonus.

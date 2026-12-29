@@ -34,6 +34,11 @@ test('志向名单使用正式编号和实际势力，未给缺席主家或自�
   const rows=nationalPersonnel(spec.id,nationalWorld(spec.id).cities);
   for(const p of rows)if(expected[p.id]&&p.state==='serving')assert.equal(p.faction,expected[p.id],spec.id+' '+p.id);
  }
+ const early=HISTORICAL_SERVICE['red-cliffs-208'],late=HISTORICAL_SERVICE['changban-208'];
+ assert.deepEqual(HISTORICAL_SERVICE['liucheng-207'],early);
+ assert.equal(early['person-294'],'force-2');
+ assert.equal(early['person-547'],'force-7');
+ assert.deepEqual([294,547,186,524,604,279].map(n=>late['person-'+n]),['cao','cao','force-32','force-32','liuzhang','force-2']);
  const guandu=newCampaign(417,'guandu-200');
  assert.equal(firstService(guandu,'person-99'),null);
  assert.equal(servingPeople(guandu).get('person-99').faction,'force-2');

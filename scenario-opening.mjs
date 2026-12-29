@@ -1,5 +1,6 @@
 import {makeOfficer} from './battle-roster.mjs';
-import {nationalScenario} from './national-scenarios.mjs';
+import {nationalScenario,scenarioCityOverrides} from './national-scenarios.mjs';
+import {equipCityUnit} from './campaign-muster.mjs';
 import {initializeBuildingDurability,completeTechnologyBuilding} from './building-durability.mjs';
 import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
 import {assignDomestic} from './domestic-appointments.mjs';
@@ -19,7 +20,16 @@ export function applyScenarioCities(s){
  }
 }
 export function applyScenarioAppointments(s){
- const spec=nationalScenario(s.campaign.scenarioId),d=spec?.customDocument;if(!d)return;
+ const spec=nationalScenario(s.campaign.scenarioId),d=spec?.customDocument;
+ if(!spec)return;
+ const ships=d?d.officers.filter(o=>o.ship):scenarioCityOverrides(spec).flatMap(c=>Object.entries(c.ships||{}).map(([id,ship])=>({id,ship,cityId:c.id})));
+ for(const o of ships){
+  const c=s.cities.find(c=>c.id===o.cityId),u=c?.units.find(u=>u.id===o.id);
+  if(!u)throw Error('开局配船须有驻军');
+  const error=equipCityUnit(s,c.id,o.id,{...u.equipment,ship:o.ship},{scheduled:true,faction:c.owner});
+  if(error)throw Error(c.name+'为'+u.name+'配船失败，'+error);
+ }
+ if(!d)return;
  for(const o of d.officers.filter(o=>o.state==='serving'&&scenarioDateDay(d,o.debutDate)<=scenarioStartDay(d))){
   if(o.loyalty!==undefined)s.campaign.domestic.loyalty[o.id]=o.loyalty;
   if(o.role==='governor'){const c=s.cities.find(c=>c.id===o.cityId);c.governor=o.id;c.domestic.approvalGovernor=null;}

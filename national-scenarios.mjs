@@ -13,7 +13,7 @@ import {OFFICER_CATALOG,OFFICER_BY_ID,currentOfficerLibrary,withOfficerLibrary,o
 import {regionalOfficerPack,s11OfficerId} from './officer-library-data.mjs';
 import {HAN_OPENINGS} from './data/design/han-openings.mjs';
 import {NATIONAL_SCENARIOS,referenceFaction,referencePerson,scenarioOfficerWindow,scenarioOfficerEligible,
- validateScenarioDocument,scenarioRuntimeId,scenarioPeople,scenarioTown} from './scenario-rules.mjs';
+ validateScenarioDocument,scenarioRuntimeId,scenarioPeople,scenarioTown,scenarioWater} from './scenario-rules.mjs';
 export {NATIONAL_SCENARIOS,scenarioDebutYear,scenarioOfficerEligible} from './scenario-rules.mjs';
 import {attachFactionTable,registerRuntimeFaction} from './faction-registry.mjs';
 import {scenarioDateDay,scenarioStartDay} from './scenario-date.mjs';
@@ -135,13 +135,11 @@ export function nationalWorld(id){
   return w;
  }
  if(!spec)throw new Error('未知天下剧本');
- const cities=NATIONAL_MAP.cities.map(c=>({...c,water:c.kind==='port'||[9,11,23,24,25,26,27,28,30,31,32,33,34,35,36,39].includes(c.sourceId),garrison:0}));
+ const cities=NATIONAL_MAP.cities.map(c=>({...c,water:scenarioWater(c),garrison:0}));
  const owners=scenarioCityOwners(spec),allowed=spec.factions;
- for(const c of cities)if(['atlas-pengcheng','atlas-fuling','atlas-yuzhang','atlas-panyu','atlas-longbian','atlas-wuchang','atlas-zhongli','atlas-hefei','atlas-guangling','atlas-jingkou','atlas-houguan','atlas-xunyang','atlas-baling','atlas-linchuan'].includes(c.id))c.water=true;
  for(const c of cities){const parent=NATIONAL_MAP.portParents[c.id]||(gateParents[c.sourceId]?key(gateParents[c.sourceId]):null),owner=owners[c.id]||owners[parent];c.owner=allowed.includes(owner)?owner:'neutral';}
  for(const faction of allowed)if(!factionHasMainCity({cities},faction))throw Error('剧本势力缺少开局主城：'+faction);
  const network=buildRoadNetwork(cities,NATIONAL_MAP.roads);
- for(const c of cities)if(c.kind==='city'&&NATIONAL_MAP.roads.some(e=>e.includes(c.id)&&cities.some(p=>p.kind==='port'&&p.id===e.find(id=>id!==c.id))))c.water=true;
  // Ports and passes are road nodes, never economic or officer residence cities.
  const nodes=cities.filter(c=>c.kind!=='city').map(({id,name,kind,x,y,province,sourceId})=>({id,name,kind,x,y,province,sourceId,owner:'neutral'}));
  return {cities:cities.filter(c=>c.kind==='city'),...network,junctions:[...network.junctions,...nodes]};
@@ -165,7 +163,7 @@ export function nationalRoster(id,cities,{includeFuture=false}={}){
 }
 function hanRoster(spec,cities,includeFuture){
   const roster=[],owners=new Map(cities.map(c=>[c.id,c.owner]));
-  for(const {id:cityId,owner:faction,troops} of HAN_OPENINGS[spec.id].cities){
+  for(const {id:cityId,owner:faction,troops,ships} of HAN_OPENINGS[spec.id].cities){
    if(owners.get(cityId)!==faction)throw Error('剧本人物缺少声明驻地或势力不匹配：'+cityId);
    for(const [personId,count] of Object.entries(troops)){
     const u=OFFICER_BY_ID[personId];
@@ -176,6 +174,7 @@ function hanRoster(spec,cities,includeFuture){
     if(count!==null&&current){
      row.troops=count;
      row.wounded=0;
+     if(ships?.[personId])row.ship=ships[personId];
      if(REGIONAL_BY_ID[personId])row.level=1;
     }
     roster.push(row);

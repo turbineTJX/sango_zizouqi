@@ -20,8 +20,11 @@ export async function exercise({source,save}){
  const {forecastRouteSupply}=await load('strategic-route-supply.mjs');
  const {STRATEGIC_PLANNING_RULES:rules}=await load('data/design/strategic-planning-rules.mjs');
  const limit=rules.concentration.partialUnits,checks={};
- function fixture({road=1,rear=40,small=false,enemy=5500}={}){
+ function fixture({road=1,rear=40,small=false,enemy=6600}={}){
   const f=concentratedFront({rearDistance:rear}),{s,home,target}=f;
+  // Scale both sides by 6/5. The supplied column includes a relay officer,
+  // so the long road must exhaust baggage even at the escorted rate.
+  for(const c of f.sources)for(const u of c.units)u.troops=3600;
   target.units.forEach(u=>u.troops=enemy);
   s.roadSegments[[home.id,target.id].sort().join(':')]={distance:road};
   if(small)Object.assign(home,{granary:0,grain:14500});
@@ -66,7 +69,8 @@ export async function exercise({source,save}){
  const force=plannedCombatForce(far.s,far.home,units),path=[far.target.id];
  const days=strategicTravelDays(far.s,force,path);
  const siege=Math.max(2,Math.ceil(gateDurability(far.target).hp/Math.max(1,dailyGateDamage(units))));
- assert.ok(Number.isFinite(days)&&!forecastRouteSupply(far.s,force,path,2*days+siege+2,{attack:true}).feasible);
+ const supply=forecastRouteSupply(far.s,force,path,2*days+siege+2,{attack:true});
+ assert.ok(Number.isFinite(days)&&supply.delivered>0&&!supply.feasible);
  assert.ok(full.requirements[0].grain>grainCapacity(small.home));
  const copy=JSON.parse(serializeCampaign(far.s));
  checks.blockedAssaultStillStages=partial(plan(far));
@@ -75,7 +79,7 @@ export async function exercise({source,save}){
  checks.smallDepotStillStages=partial(plan(small));
  const reduced=plan(narrow);
  checks.batchFitsActualStores=partial(reduced)&&reduced.intendedIds.length<limit;
- checks.ordinaryPartialPreserved=partial(plan(fixture({enemy:8000})));
+ checks.ordinaryPartialPreserved=partial(plan(fixture({enemy:9600})));
  for(const missing of ['grain','gold','road']){
   const f=fixture({road:70});
   if(missing==='road'){

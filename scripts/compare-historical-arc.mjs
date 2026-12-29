@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
-import {scenarios,tracked,watchPairs as pairs} from './audit-historical-arc.mjs';
+import {observationDays,observationOpening,scenarios,tracked,watchPairs as pairs} from './audit-historical-arc.mjs';
 import {historicalArcView} from './historical-arc-view.mjs';
 import {historicalEvents} from './historical-events.mjs';
 
@@ -47,7 +47,9 @@ export async function compareHistoricalArc(argv){
  const {fingerprint,readJSON,sha}=await load('scripts/ai-validation/storage');
  const report=await readJSON(join(out,'report.json'));
 
- assert.ok(report.version===1&&scenarios[report.start]===report.scenario&&report.scenario,'报告格式或起点无效');
+ const {scenario:opening,startDay}=observationOpening(report.start,report.scenario);
+ assert.ok(report.version===1&&opening===report.scenario&&(report.startDay??1)===startDay,'报告格式或起点无效');
+ const offset=startDay-1;
  assert.equal((await fingerprint(source)).hash,report.sourceHash,'请指定生成此报告的冻结源码');
  const {newCampaign,validateCampaign}=await load('strategic-campaign');
  const {servingPeople}=await load('serving-people');
@@ -109,9 +111,11 @@ export async function compareHistoricalArc(argv){
   const n=day-1;
   return (report.start+Math.floor(n/360))+'年'+(Math.floor(n%360/30)+1)+'月'+(n%30+1)+'日';
  };
- let previous=null,priorDay=0,map;
- for(const [y,scenario] of Object.entries(scenarios)){
-  const year=Number(y),elapsed=(year-report.start)*360;
+ let previous=null,priorDay=offset,map;
+ // A supplemental start has its own opening reference. Keep the later
+ // January checkpoints of the regular timeline without changing that list.
+ for(const [y,scenario] of Object.entries({...scenarios,[report.start]:opening})){
+  const year=Number(y),elapsed=observationDays(report.start,startDay,year);
   if(elapsed<0||elapsed>report.elapsed)continue;
   const save=report.saves.find(r=>r.elapsed===elapsed);
   const snap=report.snapshots.find(r=>r.elapsed===elapsed);
@@ -120,7 +124,7 @@ export async function compareHistoricalArc(argv){
   const bytes=await readFile(join(out,save.file));
   assert.equal(sha(bytes),save.sha256,'年份存档校验失败');
   const s=validateCampaign(JSON.parse(bytes));
-  assert.ok(s.seed===report.seed&&s.campaign.allAI&&s.campaign.day===elapsed+1&&s.campaign.scenarioId===report.scenario,'年份存档与观战进度不符');
+  assert.ok(s.seed===report.seed&&s.campaign.allAI&&s.campaign.day===elapsed+startDay&&s.campaign.scenarioId===report.scenario,'年份存档与观战进度不符');
   const current=roster(s);
   remember(year,s);
   map??=s.cities;
@@ -141,14 +145,15 @@ export async function compareHistoricalArc(argv){
     officers:tally(people),missing:land.filter(r=>!r.match).map(r=>r.name+'（'+r.observed+'）'),
     misplaced:people.filter(r=>!r.match&&keyOfficers.has(r.id)).map(r=>r.name+'（'+r.observed+'）')});
   }
-  const fights=battles.filter(b=>b.day>priorDay&&b.day<=elapsed);
+  const lastDay=elapsed+offset;
+  const fights=battles.filter(b=>b.day>priorDay&&b.day<=lastDay);
   const clashes=Object.fromEntries(pairs.map(k=>[k,fights.filter(b=>b.pair===k).length]));
-  for(const k of pairs)assert.equal(snap.clashes[k],battles.filter(b=>b.pair===k&&b.day<=elapsed).length,'交战记录不匹配');
+  for(const k of pairs)assert.equal(snap.clashes[k],battles.filter(b=>b.pair===k&&b.day<=lastDay).length,'交战记录不匹配');
   const prior=years.at(-1);
   const transfers=prior?{from:prior.year,land:compareTransfers(prior.sites,sites),people:compareTransfers(prior.officers,officers)}:null;
   years.push({year,scenario,elapsed,sha256:save.sha256,transfers,cities:summarize(sites),personnel:summarize(officers),
    clashes,factions,sites,officers});
-  previous=ref;priorDay=elapsed;
+  previous=ref;priorDay=lastDay;
  }
  assert.ok(years.length,'尚无可用的整年存档');
  // An observation ending between scenarios can also witness a pact.
@@ -157,13 +162,13 @@ export async function compareHistoricalArc(argv){
   const latest=await readJSON(join(out,'latest.json'));
   assert.equal(sha(JSON.stringify(latest.save)),tail.sha256,'期末存档校验失败');
   const s=validateCampaign(latest.save);
-  assert.ok(s.seed===report.seed&&s.campaign.allAI&&s.campaign.scenarioId===report.scenario&&s.campaign.day===tail.elapsed+1);
-  remember(date(tail.elapsed+1),s);
+  assert.ok(s.seed===report.seed&&s.campaign.allAI&&s.campaign.scenarioId===report.scenario&&s.campaign.day===tail.elapsed+startDay);
+  remember(date(tail.elapsed+startDay),s);
  }
  const events=historicalEvents(report,evidence);
  function markdown(){
   const lines=['# 编年观战对照','',
-   '种子 '+report.seed+'，从 '+report.start+' 年推进 '+report.elapsed+' 天。只比较已保存的编年节点。','',
+   '种子 '+report.seed+'，从 '+date(startDay)+' 推进 '+report.elapsed+' 天。只比较已保存的编年节点。','',
    '同主按君主本人核对。同家合并曹氏、袁绍父子、刘备父子、孙氏、益州刘氏、辽东公孙氏和马氏。中立城也计入版图。','',
    '保留与易主按照相邻两期剧本的同家归属分组，分子是本次观战在该节点与目标一致的数量。新仕指上一期剧本未在仕、本期在仕的人物。转仕指两期均在仕且主家有变。','',
    '| 年份 | 城府同主 | 城府同家 | 应保留 | 应易主 | 在仕同主 | 在仕同家 | 新仕 | 转仕 | 曹袁交战 | 曹孙交战 | 曹刘交战 |',
@@ -200,7 +205,7 @@ export async function compareHistoricalArc(argv){
   return lines.join('\n');
  }
  const {sourceHash,start,seed,elapsed}=report;
- const result={sourceHash,start,seed,elapsed,years,battles,events,rulerChanges:report.rulerChanges??[]};
+ const result={sourceHash,start,startDay,seed,elapsed,years,battles,events,rulerChanges:report.rulerChanges??[]};
  if(args.html)return historicalArcView(result,report,map);
  return args.json?JSON.stringify(result,null,2):markdown();
 }

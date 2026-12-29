@@ -129,7 +129,7 @@ export function newCampaign(seed=521200,scenarioId=null,faction,{allAI=false,tre
 }
 function initializeNationalCampaign(s,scenarioId){
   const spec=nationalScenario(scenarioId);Object.assign(s,nationalWorld(scenarioId));
-  if(spec.customDocument){s.campaign.day=scenarioStartDay(spec.customDocument);s.campaign.startDay=s.campaign.day;s.turn=campaignTurn(s.campaign.day);}
+  if(spec.customDocument||spec.month){s.campaign.day=scenarioStartDay(spec.customDocument??{month:spec.month,day:spec.day??1});s.campaign.startDay=s.campaign.day;s.turn=campaignTurn(s.campaign.day);}
   s.cities.forEach(c=>{c.units=[];c.hunger=0;});s.campaign.scenarioId=scenarioId;s.campaign.revolts=newRevolts(s.seed);s.campaign.archive=[];s.armies=[];s.nextId=3;
   if(spec.customDocument)s.campaign.scenarioDocument=copy(spec.customDocument);
   for(const c of s.cities)Object.assign(c,{order:80,farm:1,commerce:1,barracks:1,walls:c.kind==='gate'?2:1,granary:1,governor:null,project:null,reliefTurn:0,drafted:0});
@@ -632,7 +632,9 @@ function validateCampaignInCatalog(value){
   fail(typeof c.playerFaction==='string'&&(c.scenarioId?(c.allAI?campaignFactions(c):nationalScenario(c.scenarioId).factions).includes(c.playerFaction):c.playerFaction==='cao'),'玩家势力无效');
   if(c.scenarioId){const allowed=new Set([...campaignFactions(c),'neutral']);fail(value.cities?.every(x=>allowed.has(x.owner))&&value.armies?.every(a=>allowed.has(a.faction))&&c.idle?.every(o=>allowed.has(o.faction)),'剧本势力不匹配');}
   fail(integer(c.day)&&c.day>=1&&['planning','executing'].includes(c.phase)&&typeof c.dayPrepared==='boolean'&&integer(c.stepInDay,CAMPAIGN.stepsPerDay));
-  fail(c.startDay===undefined||c.scenarioDocument&&c.startDay===scenarioStartDay(c.scenarioDocument)&&c.day>=c.startDay,'开局日期无效');
+  const opening=c.scenarioDocument??nationalScenario(c.scenarioId);
+  const startDay=opening?.month?scenarioStartDay({month:opening.month,day:opening.day??1}):undefined;
+  fail(c.startDay===startDay&&c.day>=(startDay??1),'开局日期无效');
   fail(c.phase!=='planning'||isCampaignPlanningDay(c.day,c.startDay)&&!c.dayPrepared&&c.stepInDay===0,'战略筹划日期无效');
   fail(c.dayPrepared||c.stepInDay===0);fail(value.turn===campaignTurn(c.day),'旬与日期不一致');
   fail(Array.isArray(c.battles)&&c.battles.length<=1000&&Array.isArray(c.idle)&&c.idle.length<=Object.keys(OFFICER_BY_ID).length&&Array.isArray(c.turnReports)&&c.turnReports.length<=12);

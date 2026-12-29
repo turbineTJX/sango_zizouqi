@@ -6,6 +6,17 @@ export const MOVEMENT_RULES = {
     "minimum": 30,
     "coordinateScale": 0.5
   },
+  // Busy river crossings and their approaches. This changes movement cost
+  // in both directions without changing geography or skipping a port.
+  "portCostFactors": {
+    "town-27:town-74": 0.5,
+    "town-74:town-78": 0.55,
+    "town-31:town-81": 0.5,
+    "town-75:town-81": 0.79,
+    "town-75:town-78": 0.85,
+    "town-28:town-78": 0.4,
+    "atlas-wuchang:town-75": 0.52
+  },
   "roadVariants": {
     "main": {
       "offset": 0,

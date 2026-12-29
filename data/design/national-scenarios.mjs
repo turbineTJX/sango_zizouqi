@@ -4,6 +4,7 @@
 export {SP11_OPENINGS} from './s11-openings.mjs';
 import {regionalOfficerId} from './han-regional.mjs';
 export const EXTRA_FACTION_DESIGNS = {
+ yuanshang:{name:'袁尚',leaderName:'袁尚',short:'袁',color:'#a55451'},
  machao:{name:'马超',leaderName:'马超',short:'马',color:'#995642'},
  caopi:{name:'曹丕',leaderName:'曹丕',short:'曹',color:'#507ea1'},
  caorui:{name:'曹叡',leaderName:'曹叡',short:'曹',color:'#507ea1'},
@@ -49,6 +50,11 @@ export const HAN_DEBUT_FLOORS=Object.freeze({
 // Inclusive last year for new openings only. 632 is the inspector of Yan,
 // not the later officer of Cao Cao who also bore the name Liu Dai.
 export const HAN_LAST_YEARS=Object.freeze({466:189,632:192,390:206});
+
+// 刘琮在来源表已于 207 年登场。仅荆州交接前后的三个开局取宗子入仕年龄。
+export const HAN_COURT_DEBUT_AGES=Object.freeze({
+ 'liucheng-207':{631:12},'red-cliffs-208':{631:12},'changban-208':{631:12}
+});
 // Generic tribe actors belong to the reference game's encounters, not its
 // recruitable cast. Keep their catalogue records; exclude them in every template.
 export const BUILTIN_PERSONNEL_EXCLUSIONS=Object.freeze([722,723,724,725,726,727,728,729]);
@@ -61,8 +67,12 @@ export const NATIONAL_SCENARIO_DESIGNS = [
  {id:'warlords-194',change:'董卓已死，李傕据长安。袁绍取得邺城，孙策承父业，吕布转战兖州。',name:'群雄割据',year:194,era:'兴平元年',kind:'historical',capital:'chenliu',layout:'historical',rosterDistribution:'reference',description:'吕布乘曹操东征占据濮阳，刘备驻小沛，陶谦守下邳。孙策在庐江自立，与袁术交好，隔江面对刘繇。',hint:'曹操可回师争兖州，孙策可稳住北面，再渡江攻建业。',note:historicalNote,
   officerExclusions:[615,185],
   cityGroups:{cao:[13,14,15],yuan:[4,7,1005,1006,1007],'force-2':[10],'force-11':[12],lijue:[16,18,20],'force-4':[21,22],liuzhang:[36,38,39,40,41,42],'force-10':[37],'force-7':[19,28,29,30,31,32,33,34,35],'force-9':[11,17],sunce:[26],'force-12':[2,3,5],'force-13':[1],'force-17':[8],'force-19':[9],'force-23':[25],'force-24':[24],'force-25':[23,27],zhangyang:[6],shixie:[1015,1016]}},
- {id:'red-cliffs-208',change:'袁氏败亡，张郃已归曹操。孙权接掌江东，刘备南下依附刘表。',name:'赤壁风云',year:208,era:'建安十三年',kind:'historical',capital:'xuchang',layout:'historical',rosterDistribution:'reference',description:'曹操据有北方，刘备驻新野，孙权经营江东。荆襄、汉中与益州仍有独立势力。',hint:'荆州位于多方交界，港口驻军与实际粮道决定进退。',note:historicalNote,
+ {id:'liucheng-207',change:'袁绍、袁谭已亡，袁氏余众退往辽西。孙权接掌江东，刘备依附刘表，驻新野。',name:'柳城风急',year:207,era:'建安十二年',kind:'historical',capital:'xuchang',layout:'historical',rosterDistribution:'reference',description:'袁尚、袁熙投奔乌桓，合据柳城。曹军北向，刘备驻新野，刘表守荆襄。孙权与黄祖争夺江夏。',hint:'曹操须取舍北征与南防。刘备与刘表结盟，屯新野守荆北。孙权正攻刘表，与刘备尚无同盟。',note:'柳城代表袁氏余众所依的乌桓据地。按年初战局分驻，人物登场沿用本作年表。',supplemental:true,
+  cityGroups:{cao:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],yuanshang:[1017],'force-2':[29],sunquan:[23,24,25,26,27],'force-7':[19,28,30,31,32,33,34,35],liuzhang:[36,38,39,40,41,42],'force-10':[37],'force-4':[20,21,22],gongsunkang:[1],shixie:[1015,1016]}},
+ {id:'red-cliffs-208',change:'袁氏败亡，张郃已归曹操。孙权接掌江东，刘备南下依附刘表。',name:'赤壁风云',year:208,era:'建安十三年',kind:'historical',capital:'xuchang',layout:'historical',rosterDistribution:'reference',description:'曹操据有北方，刘备驻新野，孙权经营江东。荆襄、汉中与益州仍有独立势力。',hint:'刘备与刘表结盟，刘琮在襄阳。江东与新野各有打算，港口驻军与粮道决定进退。',note:historicalNote,
   cityGroups:{cao:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],'force-2':[29],sunquan:[23,24,25,26,27],'force-7':[19,28,30,31,32,33,34,35],liuzhang:[36,38,39,40,41,42],'force-10':[37],'force-4':[20,21,22],gongsunkang:[1],shixie:[1015,1016]}},
+ {id:'changban-208',change:'刘表去世，刘琮继位后降曹。刘备退往江夏，曹操进驻江陵。荆南四郡分守，江东与曹军隔江相望。',name:'长坂余波',year:208,era:'建安十三年',kind:'historical',capital:'xuchang',layout:'historical',rosterDistribution:'reference',description:'刘表病故，曹操领军江陵。刘备与刘琦守江夏、武昌，孙权在柴桑整军。孙刘尚未订盟。',hint:'江陵至江夏须经水路。柴桑可经夏口港驰援江夏，也可从陆路进入武昌。出兵仍须备妥船粮，跨境援军须另议军约。',note:'本局取长坂之后、孙刘结盟之前的局势。江夏和武昌共表刘琦与刘备的江夏防区，荆南四郡由各地守将独立经营。兵数沿用游戏规模。',officerExclusions:[80,176,191,532,637],supplemental:true,month:10,
+  cityGroups:{cao:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,29,30,31],'force-2':[28],sunquan:[23,24,25,26,27],'force-32':[32],'force-33':[33],'force-34':[34],'force-35':[35],liuzhang:[36,38,39,40,41,42],'force-10':[37],'force-4':[20,21,22],gongsunkang:[1],shixie:[1015,1016]}},
  {id:'hanzhong-219',change:'曹操已取汉中，张鲁归降。荆南由孙刘分治，关羽守江陵，孙权得长沙、桂阳。',name:'汉中争雄',year:219,era:'建安二十四年',kind:'historical',capital:'xuchang',layout:'historical',rosterDistribution:'reference',description:'夏侯渊、张郃守汉中，刘备与黄忠屯兵梓潼。关羽在荆州牵制曹军，孙权已领交州。',hint:'蜀地依托关隘北进，江东可沿长江转向荆州。',note:historicalNote,
   officerExclusions:[625],
   cityGroups:{cao:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,29,30,37],'force-2':[31,33,35,36,38,39,40,41,42],sunquan:[23,24,25,26,27,28,32,34,1015,1016],gongsungong:[1]}},

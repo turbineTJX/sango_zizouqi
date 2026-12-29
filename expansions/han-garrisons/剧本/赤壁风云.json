@@ -10949,8 +10949,16 @@
     },
     {
       "id": "person-631",
-      "state": "dead",
-      "cityId": "town-30"
+      "state": "serving",
+      "faction": "force-7",
+      "cityId": "town-30",
+      "troops": 0,
+      "wounded": 0,
+      "debutDate": {
+        "year": 207,
+        "month": 1,
+        "day": 1
+      }
     },
     {
       "id": "person-632",
@@ -13998,9 +14006,9 @@
     {
       "a": "force-2",
       "b": "force-7",
-      "state": "neutrality",
+      "state": "alliance",
       "relation": 70,
-      "days": 60
+      "days": 720
     },
     {
       "a": "force-7",

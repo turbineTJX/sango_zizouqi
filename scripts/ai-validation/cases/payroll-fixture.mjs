@@ -31,6 +31,21 @@ export async function payrollFixture(source,name){
  // Fixed bonds and tactics are copied into troops, observations and battle
  // templates. Refresh only those copies, retaining the original evidence.
  const previous=[];
+ // Rule 171 measured progress on each road before the port discounts.
+ // Preserve the exact fraction travelled on the same leg of each journey.
+ const {chosenRoad,roadDistance}=await load('road-metrics');
+ const {MOVEMENT_RULES}=await load('data/design/movement-rules');
+ for(const {location,journey} of c.idle){
+  if(!journey?.progress)continue;
+  const to=journey.route[0],key=[location,to].sort().join(':');
+  if(!MOVEMENT_RULES.portCostFactors[key])continue;
+  const {id,terrain,cost}=chosenRoad(state,location,to);
+  const factor=MOVEMENT_RULES.roadVariants[id].costFactors[terrain];
+  const old=Math.ceil(roadDistance(state,location,to)*factor*(state.roadSegments[key]?.costFactor||1));
+  assert.ok(journey.progress<old);
+  previous.push([journey,{progress:journey.progress}]);
+  journey.progress=journey.progress/old*cost;
+ }
  function refreshAssignments(node){
   if(!node||typeof node!=='object')return;
   if(node.bondGrowth&&!validBondGrowth(node)){

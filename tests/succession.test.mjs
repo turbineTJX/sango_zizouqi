@@ -63,6 +63,24 @@ test('maternal sons, daughters, siblings, grandchildren and unrelated co-parents
  assert.equal(rows.get('d').relatives.find(o=>o.id==='c').label,'兄弟');
  assert.ok(!rows.get('a').relatives.some(o=>o.id==='b'));
 });
+test('刘表在柳城与赤壁两局可由刘琦或刘琮继承，选择刘琮后读档仍领原势力',()=>{
+ for(const id of ['liucheng-207','red-cliffs-208']){
+  const s=newCampaign(23,id,'force-7');
+  const before=successionCandidates(s,'force-7','person-637');
+  assert.deepEqual(before.map(o=>o.id).sort(),['person-618','person-631']);
+  assert.ok(before.every(o=>o.son));
+  // Force one casualty only to exercise the existing player succession decision.
+  const key=loss(s,'person-637');settleCourt(s);
+  const t=reload(s),q=pendingCourt(t);
+  assert.equal(q.kind,'succession');
+  assert.deepEqual(q.candidates.map(o=>o.id).sort(),['person-618','person-631']);
+  assert.equal(decideCourt(t,key,'succession','person-631'),null);
+  const restored=reload(t);
+  assert.equal(factionLord(restored,'force-7'),'person-631');
+  assert.equal(servingPeople(restored).get('person-618').faction,'force-7');
+ }
+});
+
 test('only serving sons qualify first, dead and captive sons disappear and a selection survives reload',()=>{
  const s=newCampaign(23,'red-cliffs-208','cao'),key=loss(s,'cao');
  assert.deepEqual(successionCandidates(s,'cao','cao').map(o=>o.name).sort(),['曹彰','曹植','曹丕'].sort());

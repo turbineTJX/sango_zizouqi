@@ -17,6 +17,8 @@ export function envoyMethod(u,direction){
  const prudent=[1,2].includes(u?.personality);
  if(direction==='negotiation'){
   const days=prudent?TERMS.longPeace:TERMS.shortPeace;
+  if(diplomaticTraits(u,direction).some(t=>t.id==='mediator'))
+   return {label:`争取停战${days}天，可随同盟派兵协防`,short:'可协防盟友',days,relief:true};
   return {label:`争取停战${days}天`,short:`停战${days}天`,days};
  }
  if(direction==='commerce'){

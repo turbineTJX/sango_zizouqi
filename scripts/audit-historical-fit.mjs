@@ -47,6 +47,8 @@ export function historicalFit(comparisons,start,through){
  for(const arc of comparisons){
   assert.equal(arc.sourceHash,sourceHash,'不同版本的对局不能拼成一组');
   assert.ok(years.includes(arc.start),'观战起点不在评估区间内');
+  const opening=arc.years.find(y=>y.year===arc.start)?.scenario;
+  assert.ok((arc.startDay??1)===1&&(!opening||opening===scenarios[arc.start]),'补充开局仅供独立观测，不能计入编年评分');
   if(!bySeed.has(arc.seed))bySeed.set(arc.seed,new Map());
   const inputs=bySeed.get(arc.seed);
   assert.ok(!inputs.has(arc.start),'同一种子同一开局重复');

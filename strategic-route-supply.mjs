@@ -1,6 +1,6 @@
 import {supplyConnection} from './campaign-supply.mjs';
 import {citySupplyBudgets,forecastArmySupply,localFoodUse} from './city-logistics.mjs';
-import {foodConsumption,citySupplyCapacity,supplyRoadKeys,armySupplyCapacity} from './army-supply.mjs';
+import {foodConsumption,citySupplyCapacity,supplyRoadCapacity,supplyRoadKeys,armySupplyCapacity} from './army-supply.mjs';
 import {chosenRoad,roadDistance,movementPoints} from './strategic-movement.mjs';
 import {intelligenceWorld} from './strategic-vision.mjs';
 import {plannedGrain,activePlans} from './strategic-intent.mjs';
@@ -85,12 +85,14 @@ function forecast(view,army,path,days,attack,scope,joint=null,offset=0,departure
  if(!joint)for(const id of sourceIds){const c=view.cities.find(c=>c.id===id),staying={...c,units:c.units.filter(u=>!leaving.has(u.id))};remaining.set(id,Math.max(0,c.grain-localFoodUse(staying)*(days+2)-(c.budget?.grainReserve||0)-existing.cities[id].grain-(id===from?loaded:0)));}
  const roadUse=existing.armies.map(x=>({...x,keys:new Set(x.link?supplyRoadKeys(x.army,x.link):[])}));
  const links=samples.map(x=>({...x,keys:x.link?supplyRoadKeys(x.a,x.link):[]}));
+ const roadCapacity=supplyRoadCapacity(army);
  let stock=loaded,delivered=0;
  for(let day=0;day<days;day++){
   let rate=0;const {a,link,keys}=links[day];
   if(link){
    const date=day+offset,c=view.cities.find(c=>c.id===link.source),sourceRate=citySupplyCapacity(c,view)-existing.cities[c.id].daily[date]-(joint?.cities[date].get(c.id)||0);
-   const edgeRate=Math.min(departure?Infinity:360,...keys.map(key=>360-roadUse.reduce((n,x)=>n+(x.keys.has(key)?x.daily[date]:0),0)-(joint?.roads[date].get(key)||0)));
+   // Without a road leg, only depot and baggage limits apply, as in settlement.
+   const edgeRate=Math.min(...keys.map(key=>roadCapacity-roadUse.reduce((n,x)=>n+(x.keys.has(key)?x.daily[date]:0),0)-(joint?.roads[date].get(key)||0)));
    rate=Math.min(link.rate,sourceRate,edgeRate,remaining.get(link.source));
   }
   const amount=Math.max(0,Math.floor(Math.min(capacity-stock,rate)));stock+=amount;delivered+=amount;

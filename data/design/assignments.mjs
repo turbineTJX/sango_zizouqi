@@ -93,7 +93,7 @@ export const TRAIT_HINTS={
  architect:'本人经办或在城任太守，图志能帮建设，工匠能帮研究。',
  zhugeCoordination:'诸葛亮研究时可请一名空闲同僚帮忙，研究进度翻倍。',
  armyFarm:'让驻军留下屯田，粮食成果最多翻倍。',
- provision:'购粮工期减半，购足一批还能备齐军粮。',
+ provision:'购粮工期减半，购足一批可备齐军粮。带兵随军可提高粮道运力。',
  headhunter:'入城侦察、寻访或本城访贤可荐两人，合得来的人更愿入仕。',
  recruiter:'登用在野人才成功时，一次会面推进两次基础进度。',
  trailblazer:'沿途视野取最长，抵达兼得商路和图志，不访贤。',
@@ -103,8 +103,8 @@ export const TRAIT_HINTS={
  patrolReadiness:'巡备多备五成守城护盾，有效期延至60天。',
  forcedMarch:'军团长可花士气急行，速度提高65%。',
  lightMarch:'军团长可在己城少带四分之一粮，速度提高50%。',
- receiveGrain:'军团长可在途中接收同处友军运输队的粮食。',
- relayCargo:'运粮途中可安排一次停靠，检查后继续送达。',
+ receiveGrain:'任军团长可接收同处己方粮车的粮食。带兵随军可提高粮道运力。',
+ relayCargo:'运粮可安排一次中转。带兵随军可提高粮道运力。',
  cycleCargo:'空身运粮时可往返同一路线，最多送五批。',
 };
 export const STRATAGEM_HINTS={

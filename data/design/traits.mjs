@@ -1,4 +1,6 @@
 import {EYE_ACTIONS,TREASURE_RULES} from './treasures.mjs';
+import {ECONOMY_RULES} from './economy-rules.mjs';
+const supplyEscort=`本人带兵随军时，本军每段粮道每日可用的运力上限从${ECONOMY_RULES.capacity.roadGrain}粮提高到${ECONOMY_RULES.capacity.escortRoadGrain}粮。同路军团共用运力，多人随军不叠加。`;
 export const TRAIT_DESIGNS = {
  architect:{name:'营造',tier:'普通',domain:'domestic',scope:'actor',kinds:['build','research'],strategic:{effect:'adaptPlans'},
   description:'本人经办建设并完工可省已付费用的20%，与协作、完工节省合计最多50%。本人经办或在城任太守，地方图志每2点可折1天施工，工匠每1天可折8点研究进度。优先使用原用途。只在实际推进时用一份，仍须由促成人以外的武将承办。'},
@@ -9,7 +11,7 @@ export const TRAIT_DESIGNS = {
  trailblazer:{name:'踏勘',tier:'普通',domain:'scouting',scope:'actor',kinds:[],strategic:{effect:'surveyRoad'},
   description:'本人负责侦察，道路和据点视野都取侦察上限70天。新探终点同时带回商路与图志，不访贤。原有同类机会不叠加、不延期。'},
  mediator:{name:'折冲',tier:'普通',domain:'diplomacy',scope:'actor',kinds:[],strategic:{effect:'dualReturn'},diplomacy:{directions:['friendship','negotiation'],rate:2},
-  description:'本人负责交好或交涉，洽谈进度翻倍。首次实际履约可为派出城同时带回名士荐书与工匠。已持有的同类机会不叠加。路程、行资、双方批准与交付照常。'},
+  description:'本人负责交好或交涉，洽谈进度翻倍。交情60起，面对共同强敌，结盟时可主动派本方军队协防盟友边城。向对方求援仍需交情70。首次实际履约可为派出城同时带回名士荐书与工匠。已持有的同类机会不叠加。路程、行资、双方批准与交付照常。'},
  treasureEye:{name:'眼力',tier:'普通',domain:'domestic',scope:'actor',kinds:[],strategic:{effect:'treasureDiscovery',chance:TREASURE_RULES.eyeChance,actions:EYE_ACTIONS},description:'主办内政取得成果，或参战立功且生还、未被俘时，发现宝物的单次概率由2%提高到4%；不叠加、不缩短30日发现间隔。'},
  treasurePlunder:{name:'夺宝',tier:'普通',domain:'personnel',scope:'actor',kinds:[],strategic:{effect:'treasureCapture',chance:TREASURE_RULES.plunderChance,damage:TREASURE_RULES.plunderDamage},description:'本方获胜且本人参战、生还、未被俘时，若本人使持宝者损失至少10%的初始兵力，缴获其宝物的概率由5%提高到10%。'},
   "hero-person-368": {
@@ -146,7 +148,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "provision"
     },
-    "description": "购粮工期减半。部分成交按全额计算，失败仍可买到60%。购粮须有需求、道路和仓储余量，购入量不超过已付货款对应的数量。购足1200粮后还可为本城备齐军粮。",
+    "description": "购粮工期减半。部分成交按全额计算，失败仍可买到60%。购粮须有需求、道路和仓储余量，购入量不超过已付货款对应的数量。购足1200粮后还可为本城备齐军粮。"+supplyEscort,
     "work": {
       "actions": [
         "buy"
@@ -341,7 +343,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "receiveGrain"
     },
-    "description": "任军团长且仍有兵力时，可与抵达同一节点的己方粮食运输队交接；先检查敌军拦截，转移不超过携粮空额，运输队货物等量减少。"
+    "description": "任军团长且仍有兵力时，可与抵达同一节点的己方粮食运输队交接。先检查敌军拦截，转移不超过携粮空额，运输队货物等量减少。"+supplyEscort
   },
   "resupplyStop": {
     "name": "留粮",
@@ -363,7 +365,7 @@ export const TRAIT_DESIGNS = {
     "strategic": {
       "effect": "relayCargo"
     },
-    "description": "运粮出发时可预定一个己方接力据点，先在中转点停驻检查，再携原货继续送达；不重复装货、不瞬移，运输途中照常遇敌损失。 运输统一按常行步兵军团的150%速度逐段移动，不因运粮额外提速，真实路程、货物与截击照常。"
+    "description": "运粮出发时可预定一个己方接力据点，先在中转点停驻检查，再携原货继续送达。运输统一按常行步兵军团的150%速度逐段移动，途中照常遇敌损失。"+supplyEscort
   },
   "lightMarch": {
     "name": "轻装",

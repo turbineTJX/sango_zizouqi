@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
+import {coalitionObserver} from './coalition-observer.mjs';
 
 export const scenarios=Object.freeze({
  184:'yellow-184',190:'coalition-190',194:'warlords-194',197:'wan-197',200:'guandu-200',208:'red-cliffs-208',
@@ -11,6 +12,19 @@ export const scenarios=Object.freeze({
  234:'wuzhang-234',249:'gaoping-249',263:'jiange-263'
 });
 export const watchPairs=Object.freeze(['曹袁','曹孙','曹刘']);
+// Additional playable openings are independent observations. Never insert
+// them into the fixed comparison sequence or replace January 208.
+const supplemental=Object.freeze({207:'liucheng-207',208:'changban-208'});
+export function observationOpening(start,opening){
+ const scenario=opening??scenarios[start]??supplemental[start];
+ assert.ok(Number.isInteger(start)&&scenario&&(scenario===scenarios[start]||scenario===supplemental[start]),'观战起点与剧本不符');
+ return {scenario,startDay:scenario==='changban-208'?271:1};
+}
+// A later year denotes its January checkpoint. In the opening year,
+// count from the actual opening so --through=208 can inspect either start.
+export function observationDays(start,startDay,through,extra=0){
+ return (through-start)*360+extra-(through===start?0:startDay-1);
+}
 export const tracked=Object.freeze(['cao','shao','jia','chu','dun','yuanxia','yu','liao','he','tian','ju','yan','wen',
  ...[17,61,99,117,121,123,146,164,186,246,255,290,291,294,342,366,368,371,390,396,416,420,433,447,462,467,472,494,558,599,625,636,637,661,662,668].map(n=>'person-'+n)]);
 
@@ -26,21 +40,24 @@ export function dailyObserver(s,report,factionLord,name){
  const morning=new Map([...new Set(owners.values())].map(f=>[f,leader(f)]));
  const prior=f=>morning.has(f)?morning.get(f):leader(f);
  const fights=new Map(report.battles.map(b=>[b.id,b]));
+ const inspectCoalitions=coalitionObserver(s,report,prior,name);
 
  function inspectDay(){
+  const day=(report.startDay??1)-1+report.elapsed;
+  inspectCoalitions();
   for(const c of s.cities){
    const old=owners.get(c.id);
    if(old===c.owner)continue;
-   report.changes.push({day:report.elapsed,city:c.name,from:old,to:c.owner,previous:labelFor(old,prior(old)),owner:label(c.owner)});
+   report.changes.push({day,city:c.name,from:old,to:c.owner,previous:labelFor(old,prior(old)),owner:label(c.owner)});
    owners.set(c.id,c.owner);
   }
   // Record encounters before archival. Use both real combat sides, never
   // declarations of war, planned targets, or an undefended occupation.
   for(const b of s.campaign.battles){
-   if(b.banditCampId||b.settled&&b.endedDay!==report.elapsed)continue;
+   if(b.banditCampId||b.settled&&b.endedDay!==day)continue;
    let row=fights.get(b.id);
    if(!row){
-    if(b.startedDay!==report.elapsed)continue;
+    if(b.startedDay!==day)continue;
     const sides=b.battle.sides.map(x=>x.faction),lordIds=sides.map(prior);
     const families=lordIds.map(id=>watched[id]);
     const pair=watchPairs.find(k=>families.includes(k[0])&&families.includes(k[1]));
@@ -56,7 +73,7 @@ export function dailyObserver(s,report,factionLord,name){
   for(const faction of new Set(owners.values())){
    const lord=leader(faction),old=morning.get(faction);
    if(morning.has(faction)&&lord!==old){
-    (report.rulerChanges??=[]).push({day:report.elapsed+1,faction,previousId:old,previous:labelFor(faction,old),lord,name:labelFor(faction,lord)});
+    (report.rulerChanges??=[]).push({day:day+1,faction,previousId:old,previous:labelFor(faction,old),lord,name:labelFor(faction,lord)});
    }
    morning.set(faction,lord);
   }
@@ -66,19 +83,20 @@ export function dailyObserver(s,report,factionLord,name){
 
 export async function auditHistoricalArc(argv,log=console.log){
  const {values:args}=parseArgs({args:argv,options:{
-  source:{type:'string'},out:{type:'string'},seed:{type:'string'},start:{type:'string'},
+  source:{type:'string'},out:{type:'string'},seed:{type:'string'},start:{type:'string'},opening:{type:'string'},
   through:{type:'string'},extra:{type:'string'},days:{type:'string'},resume:{type:'boolean'}
  }});
  const source=resolve(args.source||'.');
  const load=file=>import(pathToFileURL(join(source,file+'.mjs')));
  const {fingerprint,atomic,writeJSON,readJSON,sha,exists}=await load('scripts/ai-validation/storage');
- const out=resolve(args.out||'.local/arc-'+(args.start||190)+'-'+(args.seed||417));
+ const out=resolve(args.out||'.local/arc-'+(args.opening||args.start||190)+'-'+(args.seed||417));
  const latest=join(out,'latest.json'),reportPath=join(out,'report.json');
  if(!args.resume)assert.ok(!await exists(latest)&&!await exists(reportPath),'已有报告，请另选 --out 或加 --resume');
  const checkpoint=args.resume?await readJSON(latest):null;
  const seed=Number(args.seed??checkpoint?.report.seed??417),start=Number(args.start??checkpoint?.report.start??190);
- const scenario=scenarios[start],through=Number(args.through??Math.max(start,208)),extra=Number(args.extra??0);
- const days=Number(args.days??((through-start)*360+extra));
+ const {scenario,startDay}=observationOpening(start,args.opening??checkpoint?.report.scenario);
+ const through=Number(args.through??Math.max(start,208)),extra=Number(args.extra??0),offset=startDay-1;
+ const days=Number(args.days??observationDays(start,startDay,through,extra));
  assert.ok(scenario&&Number.isSafeInteger(seed)&&seed>=0&&seed<=0xffffffff,'起点或种子无效');
  assert.ok(args.days===undefined||(args.through===undefined&&args.extra===undefined),'--days 为自开局起的总天数，不能同时指定 --through 或 --extra');
  assert.ok(Number.isInteger(through)&&through>=start&&Number.isInteger(extra)&&extra>=0&&extra<360&&Number.isSafeInteger(days)&&days>=0,'年份、追加天数或总天数无效');
@@ -89,7 +107,8 @@ export async function auditHistoricalArc(argv,log=console.log){
  const {factionLord}=await load('faction-lord');
  const {OFFICER_BY_ID,activateOfficerLibrary}=await load('officer-catalog');
  const {isAIControlled}=await load('player-faction');
- const report=checkpoint?.report??{version:1,sourceHash,seed,start,scenario,elapsed:0,snapshots:[],changes:[],battles:[],saves:[]};
+ const report=checkpoint?.report??{version:1,sourceHash,seed,start,startDay,scenario,elapsed:0,snapshots:[],changes:[],battles:[],saves:[]};
+ assert.equal(report.startDay??1,startDay,'起始日期与检查点不符');
  assert.ok(report.version===1&&report.sourceHash===sourceHash&&report.seed===seed&&report.start===start&&report.scenario===scenario,'源代码、剧本或种子与检查点不符');
  assert.ok(days>=report.elapsed,'目标时间早于已有进度');
  if(checkpoint){
@@ -100,7 +119,7 @@ export async function auditHistoricalArc(argv,log=console.log){
  // validateCampaign scopes its catalogue to validation. The subsequent
  // observer reads must also resolve the saved regional officer identities.
  if(checkpoint)activateOfficerLibrary(s.officerLibrary);
- assert.equal(s.campaign.day,report.elapsed+1);
+ assert.equal(s.campaign.day,report.elapsed+startDay);
  assert.equal(s.campaign.scenarioId,scenario);
  assert.equal(s.seed,seed);
  report.requestedDays=days;
@@ -126,18 +145,18 @@ export async function auditHistoricalArc(argv,log=console.log){
    return [name(id),o?label(o.faction):p?.status??'UNKNOWN'];
   }));
   const clashes=Object.fromEntries(watchPairs.map(k=>[k,report.battles.filter(b=>b.pair===k).length]));
-  return {elapsed:report.elapsed,date:date(report.elapsed),factions,cities,people,clashes,changes:report.changes.length};
+  return {elapsed:report.elapsed,date:date(offset+report.elapsed),factions,cities,people,clashes,changes:report.changes.length};
  }
 
  async function record(){
-  const n=report.elapsed,year=start+n/360,milestone=Object.hasOwn(scenarios,year);
+  const n=report.elapsed,year=n?start+(offset+n)/360:start,milestone=!n||Object.hasOwn(scenarios,year);
   const finish=s.finished||n===days;
   const summary=summarize();
   if(report.snapshots.at(-1)?.elapsed!==n)report.snapshots.push(summary);
   report.finished=s.finished||null;
   log(summary.date,'推进',n,'天，耗时',Math.round((Date.now()-began)/1000),'秒，易主',summary.changes,
    '次，交战',JSON.stringify(summary.clashes),'主城/城府',summary.factions.filter(f=>f.id!==neutral).map(f=>f.name+f.main+'/'+f.sites).join(' '));
-  if(n%360===0||finish){
+  if(!n||(offset+n)%360===0||finish){
    const bytes=serializeCampaign(s),sha256=sha(bytes);
    const restored=validateCampaign(JSON.parse(bytes));
    assert.ok(serializeCampaign(restored)===bytes,'存档往返不一致');
@@ -145,7 +164,7 @@ export async function auditHistoricalArc(argv,log=console.log){
    if(replay){
     const direct=structuredClone(s);
     advanceCampaignDay(direct);advanceCampaignDay(restored);
-    assert.equal(direct.campaign.day,n+2);
+    assert.equal(direct.campaign.day,n+startDay+1);
     assert.ok(serializeCampaign(direct)===serializeCampaign(restored),'存读后下一日不一致');
    }
    if(milestone||finish)assert.equal((await fingerprint(source)).hash,sourceHash,'观测期间源码变化');
@@ -168,9 +187,9 @@ export async function auditHistoricalArc(argv,log=console.log){
   if(!checkpoint||report.elapsed===days||s.finished)await record();
   while(report.elapsed<days&&!s.finished){
    advanceCampaignDay(s);
-   assert.equal(s.campaign.day,report.elapsed+2,'全 AI 未能推进一天');
+   assert.equal(s.campaign.day,report.elapsed+startDay+1,'全 AI 未能推进一天');
    report.elapsed++;inspectDay();
-   if(report.elapsed%180===0||report.elapsed===days||s.finished)await record();
+   if((offset+report.elapsed)%180===0||report.elapsed===days||s.finished)await record();
   }
   log('完成',report.elapsed,'天',report.finished||'未结束',reportPath);
   return report;

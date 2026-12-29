@@ -3,7 +3,7 @@ import {withRoadQueries} from './road-network.mjs';
 import {inheritMetropolitanTopology} from './metropolitan-areas.mjs';
 import {cityRecurringIncome} from './city-income.mjs';
 import {dailyConsumption,supplyConnection} from './campaign-supply.mjs';
-import {citySupplyCapacity,allocateSupplyOnRoads,supplyRoadKeys,foodConsumption} from './army-supply.mjs';
+import {citySupplyCapacity,allocateSupplyOnRoads,supplyRoadCapacity,supplyRoadKeys,foodConsumption} from './army-supply.mjs';
 import {grainCapacity,unloadArmyGrain,harvestGrain} from './city-resources.mjs';
 import {ECONOMY_RULES} from './data/design/economy-rules.mjs';
 import {withDiplomaticQueries} from './diplomacy-relations.mjs';
@@ -89,13 +89,13 @@ export function forecastArmySupply(s,{days=ECONOMY_RULES.budget.days,funded=fals
   }
  }
  const dispatchBudgets=sources.map(c=>[c.id,citySupplyCapacity(c,s)]);
- const priority=rows.map((row,index)=>({row,index,legs:row.link?supplyRoadKeys(row.army,row.link):null}));
+ const priority=rows.map((row,index)=>({row,index,cap:supplyRoadCapacity(row.army),legs:row.link?supplyRoadKeys(row.army,row.link):null}));
  for(let day=1;day<=days&&rows.length;day++){
   if(funded)for(const c of sources)cities[c.id].stock=Math.max(0,cities[c.id].stock-localFoodUse(c));
   const budgets=new Map(dispatchBudgets),edges=new Map(),withdrawals=new Map();
   priority.sort(({row:a,index:i},{row:b,index:j})=>a.stock/Math.max(1,a.need)-b.stock/Math.max(1,b.need)||a.army.id.localeCompare(b.army.id)||i-j);
-  for(const {row:x,legs} of priority){
-   const amount=x.link?allocateSupplyOnRoads(x.link,legs,x.army.supplyCapacity-x.stock,funded?cities[x.link.source].stock:Infinity,budgets,edges):0;
+  for(const {row:x,legs,cap} of priority){
+   const amount=x.link?allocateSupplyOnRoads(x.link,legs,x.army.supplyCapacity-x.stock,funded?cities[x.link.source].stock:Infinity,budgets,edges,cap):0;
    x.stock+=amount;const paid=Math.min(x.need,x.stock);x.stock-=paid;x.delivered+=amount;x.unfed+=x.need-paid;
    if(paid<x.need-.001)x.firstShortDay??=day;
    x.daily.push(amount);x.stocks.push(x.stock);if(funded&&x.link)cities[x.link.source].stock-=amount;if(x.link)withdrawals.set(x.link.source,(withdrawals.get(x.link.source)||0)+amount);
